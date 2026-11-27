@@ -772,10 +772,15 @@ window` (`e2e/web/layout.spec.ts`).
   (`nextPaint`). The heading is Home's largest text, so it paints without waiting for the
   cards' work, and what follows appears below it without moving it. Home's panel keeps
   its scrollbar's room (`scrollbar-gutter: stable`), so the cards' arrival never narrows
-  the column. A new link (`/#/new/<type>`) opens its tab only after that first frame.
+  the column. That room comes off the inline-end gutter (Home measures it as
+  `--home-scrollbar`), so the column is as wide as with no scrollbar and the create rows
+  keep the sums of Balanced create rows (6 + 5 at 1366 px, 2026-11-27). A new link
+  (`/#/new/<type>`) opens its tab only after that first frame.
   Mounted on its own (the unit tests), Home draws everything at once. Acceptance: `Home
-draws its heading first and the rest after the first paint`
-  (`apps/web/tests/components/home.test.ts`).
+draws its heading first and the rest after the first paint`, `Home takes its scrollbar's
+room off the inline-end gutter, so the create rows keep their sums`
+  (`apps/web/tests/components/home.test.ts`), `Home create cards wrap into two balanced rows
+of up to seven (6 + 5 for eleven), never a lonely card` (`e2e/web/home-layout.spec.ts`).
 - **Balanced create rows** (owner, 2026-11-11; two rows of up to seven, owner,
   2026-11-12). The create cards wrap into rows that differ by at most one card, the
   fuller rows first, never a lonely card on its own row. A row holds at most seven

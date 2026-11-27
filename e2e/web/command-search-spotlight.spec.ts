@@ -6,7 +6,7 @@
 // scrolls a command is opened and scrolled before it is spotlit.
 import { expect, test, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, type EditorRoot } from './helpers'
-import { expectSpotlight } from './helpers/command-search'
+import { expectSpotlight, recordSpotlight } from './helpers/command-search'
 
 async function open(page: Page, card: string, frame: 'docs' | 'design' | 'slides') {
   await fallbackFileApis(page)
@@ -27,6 +27,8 @@ async function show(page: Page, root: EditorRoot, query: string, name: string) {
   )
   await field.fill(query)
   await expect(root.locator('.gladoffice-command-search-name').first()).toHaveText(name)
+  // it shows for about 2 s, which the checks after it can outlast on a loaded machine
+  await recordSpotlight(page)
   await page.keyboard.press('Enter')
   await expect(root.locator('.gladoffice-command-search')).toHaveCount(0)
 }
