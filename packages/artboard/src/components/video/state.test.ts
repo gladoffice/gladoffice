@@ -29,15 +29,15 @@ it('the timeline leaves the canvas at least 240 px', () => {
 })
 
 it('the snapping choice is kept in this browser', async () => {
-  localStorage.removeItem('artboard:timeline-snap')
+  localStorage.removeItem('gladoffice.video.timelineSnap')
   expect(timeline.snap).toBe(true)
   timeline.toggleSnap()
   expect(timeline.snap).toBe(false)
-  expect(localStorage.getItem('artboard:timeline-snap')).toBe('0')
+  expect(localStorage.getItem('gladoffice.video.timelineSnap')).toBe('0')
   timeline.toggleSnap()
-  expect(localStorage.getItem('artboard:timeline-snap')).toBe('1')
+  expect(localStorage.getItem('gladoffice.video.timelineSnap')).toBe('1')
   // a new visit reads it back
-  localStorage.setItem('artboard:timeline-snap', '0')
+  localStorage.setItem('gladoffice.video.timelineSnap', '0')
   vi.resetModules()
   const fresh = await import('./state.svelte')
   expect(fresh.timeline.snap).toBe(false)
@@ -55,5 +55,5 @@ it('the snapping choice is kept in this browser', async () => {
   expect(blocked.snap).toBe(false)
   get.mockRestore()
   set.mockRestore()
-  localStorage.removeItem('artboard:timeline-snap')
+  localStorage.removeItem('gladoffice.video.timelineSnap')
 })

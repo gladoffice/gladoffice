@@ -439,7 +439,7 @@ describe('music score view', () => {
     flushSync()
     expect(first.toggle().getAttribute('aria-pressed')).toBe('false')
     expect(first.handle.showAccompaniment()).toBe(false)
-    expect(localStorage.getItem('gladoffice-music-accompaniment:song-1')).toBe('off')
+    expect(localStorage.getItem('gladoffice.music.accompaniment:song-1')).toBe('off')
     first.handle.dispose()
     // the same document opens with it hidden again; another one shows it
     const again = await open('song-1')

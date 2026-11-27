@@ -238,7 +238,9 @@ test.describe('install', () => {
     await others.locator('summary').click()
     await expect(others.locator('dt')).toHaveCount(8)
     // the choice waits for the installed app: nothing is downloaded in the tab
-    expect(await page.evaluate(() => localStorage.getItem('gladoffice-offline-mode'))).toBe('full')
+    expect(await page.evaluate(() => localStorage.getItem('gladoffice.shell.offlineMode'))).toBe(
+      'full',
+    )
     await page.waitForTimeout(500)
     expect(requested).toEqual([])
   })
@@ -261,14 +263,18 @@ test.describe('install', () => {
     // Cancel stops it and goes back to light
     await progress.getByRole('button', { name: 'Cancel' }).click()
     await expect(progress).toHaveCount(0)
-    expect(await page.evaluate(() => localStorage.getItem('gladoffice-offline-mode'))).toBe('light')
+    expect(await page.evaluate(() => localStorage.getItem('gladoffice.shell.offlineMode'))).toBe(
+      'light',
+    )
 
     // full again, from a new prompt: the converter's piece arrives and it is done
     release()
     await offerPrompt(page)
     await dialog.locator('#install-full').click()
     await expect(dialog.locator('#install-done')).toHaveText('✓ Everything here works offline.')
-    expect(await page.evaluate(() => localStorage.getItem('gladoffice-offline-mode'))).toBe('full')
+    expect(await page.evaluate(() => localStorage.getItem('gladoffice.shell.offlineMode'))).toBe(
+      'full',
+    )
     expect(await page.evaluate(() => (window as unknown as { prompted: number }).prompted)).toBe(2)
   })
 
@@ -294,7 +300,9 @@ test.describe('install', () => {
     await dialog.getByRole('button', { name: 'Switch to light' }).click()
     await expect(dialog.locator('#install-done')).toHaveCount(0)
     await expect(dialog.locator('.install-actions td[data-column="light"]')).toHaveText('Installed')
-    expect(await page.evaluate(() => localStorage.getItem('gladoffice-offline-mode'))).toBe('light')
+    expect(await page.evaluate(() => localStorage.getItem('gladoffice.shell.offlineMode'))).toBe(
+      'light',
+    )
   })
 
   test('the Home install hint opens the dialog and stays dismissed after a reload', async ({

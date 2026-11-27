@@ -30,7 +30,7 @@ export function removeLocalPref(key: string): void {
 }
 
 /** where the app keeps the viewer's Motion setting (docs/spec/motion.md, 1.5) */
-export const MOTION_KEY = 'gladoffice-motion'
+export const MOTION_KEY = 'gladoffice.ui.motion'
 
 /** the stored Motion setting, or null when the system decides (none, unknown or blocked) */
 export function storedMotion(): 'full' | 'reduced' | 'off' | null {

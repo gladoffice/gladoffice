@@ -37,9 +37,9 @@ export interface ExportPreset {
   gif?: { resolution: '360' | '480' | '720'; fps: 10 | 15 }
 }
 
-const PAGES_KEY = 'artboard:pages-collapsed'
+const PAGES_KEY = 'gladoffice.artboard.pagesCollapsed'
 /** a video's pages bar, folded unless shown (docs/spec/video.md, 2) */
-const SCENES_KEY = 'artboard:scenes-collapsed'
+const SCENES_KEY = 'gladoffice.video.scenesCollapsed'
 function readPagesCollapsed(): boolean {
   try {
     const v = localStorage.getItem(PAGES_KEY)

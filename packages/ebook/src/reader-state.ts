@@ -3,11 +3,11 @@
  * What the reader remembers (docs/spec/viewers.md, E-book): per book its position,
  * bookmarks, highlights and notes, keyed by the book's identifier, else a hash of its
  * bytes, at most 200 books with the oldest dropped first; and the appearance, for every
- * book. All in `localStorage['gladoffice-ebook']`; without storage nothing is kept.
+ * book. All in `localStorage['gladoffice.ebook.readerState']`; without storage nothing is kept.
  */
 import { writeLocalPref } from '@gladoffice/platform/local-pref'
 
-const STORAGE_KEY = 'gladoffice-ebook'
+const STORAGE_KEY = 'gladoffice.ebook.readerState'
 export const MAX_BOOKS = 200
 
 export interface Bookmark {

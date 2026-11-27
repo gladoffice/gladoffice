@@ -234,7 +234,7 @@ for (const profile of mobileProfiles) {
       page,
     }, info) => {
       await startMobile(page, profile.lang, {
-        'gladoffice-pdf-view-preferences': JSON.stringify({ sidebarWidth: 320 }),
+        'gladoffice.pdf.viewPreferences': JSON.stringify({ sidebarWidth: 320 }),
       })
       const { frame, bytes } = await openFixture(page, true)
       for (const id of ['pages', 'bookmarks', 'attachments', 'signatures', 'comments'])

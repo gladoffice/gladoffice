@@ -24,7 +24,7 @@ export async function startMobile(
   await fallbackFileApis(page)
   await page.addInitScript(
     ({ lang, preferences }) => {
-      localStorage.setItem('gladoffice-lang', lang)
+      localStorage.setItem('gladoffice.ui.language', lang)
       for (const [key, value] of Object.entries(preferences)) localStorage.setItem(key, value)
     },
     { lang, preferences },

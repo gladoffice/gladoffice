@@ -23,7 +23,7 @@ test('manual sheet insertion stays undoable before the first AI request', async 
 test('new sheet names keep their creation language while tab labels switch live', async ({
   page,
 }) => {
-  await page.addInitScript(() => localStorage.setItem('gladoffice-lang', 'fr'))
+  await page.addInitScript(() => localStorage.setItem('gladoffice.ui.language', 'fr'))
   await page.goto('/new/sheet')
   const frame = await editor(page, 'sheets')
   await expect(frame.getByRole('tab', { name: 'Feuil1', exact: true })).toBeVisible()

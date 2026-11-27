@@ -9,6 +9,7 @@
 // narrower CSS moves the intro to the end of the page (knowledge.css, .glad).
 import type { KnowledgeLang } from '../lib/content'
 import { glyphUse } from '../lib/format-icon'
+import { INTRO_KEY } from '../lib/site'
 import { renderText } from '../lib/text'
 import { knowledgeStrings, type KnowledgeKey } from '../i18n/strings'
 import { BRAND_TOKEN, brandHtml } from '@gladoffice/web/src/wordmark'
@@ -68,7 +69,7 @@ const CARDS: [glyph: string, title: KnowledgeKey, text: KnowledgeKey][] = [
     }
   </ul>
   {/* the same text on every page, so the content security policy holds one hash for it */}
-  <script is:inline>
+  <script is:inline define:vars={{ introKey: INTRO_KEY }}>
     ;(function () {
       var root = document.documentElement
       var button = document.querySelector('.glad-toggle')
@@ -83,7 +84,7 @@ const CARDS: [glyph: string, title: KnowledgeKey, text: KnowledgeKey][] = [
         var min = !root.classList.contains('glad-min')
         show(min)
         try {
-          localStorage.setItem('gladoffice-knowledge-intro', min ? 'closed' : 'open')
+          localStorage.setItem(introKey, min ? 'closed' : 'open')
         } catch (e) {}
       })
     })()

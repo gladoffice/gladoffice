@@ -3,7 +3,7 @@ import type { Lang } from '@gladoffice/i18n';
 import { setCjkRegion, type CjkRegion } from '@/engine/text/config';
 
 export type CjkPreference = 'auto' | CjkRegion;
-export const CJK_PREFERENCE_KEY = 'gladoffice-pdf-cjk-region';
+export const CJK_PREFERENCE_KEY = 'gladoffice.pdf.cjkRegion';
 type PreferenceStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 function valid(value: unknown): value is CjkPreference {

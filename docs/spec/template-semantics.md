@@ -283,11 +283,11 @@ computed in the browser from bundled data; nothing is sent anywhere.
 - **Tiers** (`tier` of each occasion, Occasions). The numbers live in one place,
   `OCCASION_TIERS` in `packages/templates/src/importance.ts`:
 
-  | tier | occasions | `L` (days) | `B` |
-  | --- | --- | --- | --- |
-  | `major` | Christmas, Chinese New Year, Black Friday, Cyber Monday, Thanksgiving, Eid al-Fitr, Diwali, Easter, Halloween, Valentine's Day, Mother's Day, Father's Day, New Year's Day, New Year's Eve | 42 | 40 |
-  | `normal` | the other cultural, religious, commercial and seasonal days | 14 | 25 |
-  | `minor` | UN, international, awareness, fun and science days | 7 | 12 |
+  | tier     | occasions                                                                                                                                                                                  | `L` (days) | `B` |
+  | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | --- |
+  | `major`  | Christmas, Chinese New Year, Black Friday, Cyber Monday, Thanksgiving, Eid al-Fitr, Diwali, Easter, Halloween, Valentine's Day, Mother's Day, Father's Day, New Year's Day, New Year's Eve | 42         | 40  |
+  | `normal` | the other cultural, religious, commercial and seasonal days                                                                                                                                | 14         | 25  |
+  | `minor`  | UN, international, awareness, fun and science days                                                                                                                                         | 7          | 12  |
 
 - **Region.** The user's region is the region subtag of the browser's language
   (`navigator.language`: `en-CA` → `CA`), else of the interface language (`zh-TW` → `TW`),
@@ -948,8 +948,8 @@ top level, after `pages`:
   - a **synthesized sound** on the `sfx` lane: `synth` holds one recipe as data
     (`{ recipe, params?, seed, gainDb, pan? }`, video.md, 1, Audio tracks; the recipes and
     their ranges in sound-effects.md, Recipes) and `src` is `""`.
-  A clip has no `score`: a template names library music by its id only, so it follows
-  library updates; a document made from it stores the score (video.md, 1, Score snapshot).
+    A clip has no `score`: a template names library music by its id only, so it follows
+    library updates; a document made from it stores the score (video.md, 1, Score snapshot).
 - **Music and effects only from our own sources** (owner decision, 2026-11-25, reversing
   the sound file of 2026-11-21): a template's music is music-library pieces (clips naming
   a piece id, with their cut, volume and fades) and its sound effects are clips on the
@@ -1414,7 +1414,7 @@ template; a little overflow is reported, not a page`). The new page: the templat
   the current page has something to keep for a template in the panel's scope (the page
   holds content and the panel lists templates of the document's kind, not in Slide
   Master view), that is, exactly when the two previews would differ. The choice is
-  remembered in this browser (`localStorage['gladoffice-template-preview']`, `content`
+  remembered in this browser (`localStorage['gladoffice.artboard.templatePreview']`, `content`
   or `template`, read and written in try/catch). With "My content", where applying a
   tile's template would keep content (the document holds content and the template is of
   its kind) the tile draws the current page's own content laid out in the template (the

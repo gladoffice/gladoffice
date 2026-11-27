@@ -1235,7 +1235,7 @@
   }
 
   /** The on-screen piano: a key writes its note at the cursor; Shift adds it to the chord. */
-  const PIANO_KEY = 'gladoffice-music-piano'
+  const PIANO_KEY = 'gladoffice.music.piano'
   let piano = $state(
     (() => {
       try {

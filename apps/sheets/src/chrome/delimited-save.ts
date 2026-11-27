@@ -2,7 +2,7 @@
 import type { SheetsChrome } from './store.svelte'
 import type { DelimitedFormat } from '../renderer/csv-export'
 
-export const DELIMITED_SAVE_NO_WARNING = 'gladoffice-sheets-delimited-save-no-warning'
+export const DELIMITED_SAVE_NO_WARNING = 'gladoffice.sheets.delimitedSaveNoWarning'
 
 /** The preference means keep the text format, for CSV, TSV and JSON alike. */
 export function chooseDelimitedSave(

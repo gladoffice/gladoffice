@@ -23,8 +23,8 @@ type DocsWindow = Window & { __gladofficeDocs?: { editor: Editor } }
 async function openDocs(page: Page, lang: Lang) {
   await fallbackFileApis(page)
   await page.addInitScript((language) => {
-    localStorage.setItem('gladoffice-lang', language)
-    localStorage.setItem('gladoffice-docs.ribbonCollapsed', 'full')
+    localStorage.setItem('gladoffice.ui.language', language)
+    localStorage.setItem('gladoffice.docs.ribbonCollapsed', 'full')
   }, lang)
   await page.goto('/')
   const bytes = await buildDocx({

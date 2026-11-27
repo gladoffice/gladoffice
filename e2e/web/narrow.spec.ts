@@ -285,7 +285,7 @@ for (const [name, kind] of Object.entries(RIBBON_EDITORS)) {
         page,
       }) => {
         test.slow()
-        await startMobile(page, profile.lang, { 'gladoffice-theme': 'light' })
+        await startMobile(page, profile.lang, { 'gladoffice.ui.theme': 'light' })
         const frame = await kind.open(page)
         await expect(frame.locator('html')).toHaveAttribute(
           'dir',
@@ -427,7 +427,10 @@ for (const viewport of [
       test(`the ${lang} language menu stays inside the window and scrolls when taller at ${viewport.width} × ${viewport.height}`, async ({
         page,
       }) => {
-        await page.addInitScript((code) => localStorage.setItem('gladoffice-lang', code), lang)
+        await page.addInitScript(
+          (code) => localStorage.setItem('gladoffice.ui.language', code),
+          lang,
+        )
         await page.reload()
         await expect(page.locator('html')).toHaveAttribute('dir', lang === 'en' ? 'ltr' : 'rtl')
         await expectLanguageMenuInside(page)

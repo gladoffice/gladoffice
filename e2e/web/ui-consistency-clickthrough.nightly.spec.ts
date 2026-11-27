@@ -21,7 +21,7 @@ test.describe('ui consistency: click-through findings', () => {
 
   async function start(page: Page, theme: 'light' | 'dark'): Promise<void> {
     await page.goto('./')
-    await page.evaluate((t) => localStorage.setItem('gladoffice-theme', t), theme)
+    await page.evaluate((t) => localStorage.setItem('gladoffice.ui.theme', t), theme)
     await page.reload()
     await expect(page.locator('.create-card').first()).toBeVisible()
   }

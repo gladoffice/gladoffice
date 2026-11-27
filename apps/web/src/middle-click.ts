@@ -5,7 +5,7 @@ import { platform } from '@gladoffice/platform'
 import { readLocalPref } from '@gladoffice/platform/local-pref'
 import { inAppClicks } from '@gladoffice/ui/in-app-clicks'
 
-export const MIDDLE_CLICK_KEY = 'gladoffice-middle-click'
+export const MIDDLE_CLICK_KEY = 'gladoffice.shell.middleClick'
 
 /** True while middle, Ctrl and ⌘ clicks are the browser's; never in the desktop app. */
 export function middleClickInBrowser(): boolean {

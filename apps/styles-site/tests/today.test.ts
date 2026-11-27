@@ -370,7 +370,7 @@ describe("today's occasion", () => {
   })
 
   it('the head script reads and stores the choice in try/catch', () => {
-    expect(todayHead(T)).toContain(`'${CHOICE_KEY}'`)
+    expect(todayHead(T)).toContain(JSON.stringify(CHOICE_KEY))
     // stored: shown
     const chosen = runHead('?today=2027-01-14', { [CHOICE_KEY]: 'halloween|2026-10-31' })
     expect(chosen.written).toEqual([

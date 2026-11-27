@@ -85,11 +85,11 @@ describe('loadCrossHighlightPreference', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('reads the stored flag', () => {
-    const store = new Map<string, string>([['ai-sheets-cross-highlight', '1']])
+    const store = new Map<string, string>([['gladoffice.sheets.crossHighlight', '1']])
     // read through globalThis.localStorage (@gladoffice/platform/local-pref)
     vi.stubGlobal('localStorage', { getItem: (key: string) => store.get(key) ?? null })
     expect(loadCrossHighlightPreference()).toBe(true)
-    store.set('ai-sheets-cross-highlight', '0')
+    store.set('gladoffice.sheets.crossHighlight', '0')
     expect(loadCrossHighlightPreference()).toBe(false)
   })
 

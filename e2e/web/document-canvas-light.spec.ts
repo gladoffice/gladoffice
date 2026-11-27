@@ -9,7 +9,7 @@ import { openPdf } from './pdf-helpers'
 test.use({ colorScheme: 'dark' })
 test.beforeEach(async ({ page, colorScheme }) => {
   await fallbackFileApis(page)
-  await page.addInitScript(() => localStorage.setItem('gladoffice-theme', 'dark'))
+  await page.addInitScript(() => localStorage.setItem('gladoffice.ui.theme', 'dark'))
   await keepColorScheme(page, colorScheme)
 })
 

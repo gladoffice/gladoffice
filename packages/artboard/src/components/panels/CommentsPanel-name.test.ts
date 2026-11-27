@@ -34,20 +34,19 @@ it('the Comments panel shows and edits the one name', () => {
   name.value = 'Grace'
   name.dispatchEvent(new Event('input', { bubbles: true }))
   expect(first.post('Looks good')).toBe('Grace')
-  expect(localStorage.getItem('gladoffice-name')).toBe('Grace')
-  expect(localStorage.getItem('gladoffice-comment-author')).toBeNull()
+  expect(localStorage.getItem('gladoffice.ui.userName')).toBe('Grace')
   void unmount(first.app)
   document.body.replaceChildren()
 
-  // an old comment author moves over; the panel does not ask again
+  // the app already knows the user's name, so the panel does not ask again
   localStorage.clear()
-  localStorage.setItem('gladoffice-comment-author', 'Ada')
+  localStorage.setItem('gladoffice.ui.userName', 'Ada')
   const second = panel()
   expect(second.target.querySelector('[data-comment-author]')).toBeNull()
   expect(second.post('Hi')).toBe('Ada')
   // a change made in Settings reaches the open panel
-  localStorage.setItem('gladoffice-name', 'Lin')
-  window.dispatchEvent(new StorageEvent('storage', { key: 'gladoffice-name' }))
+  localStorage.setItem('gladoffice.ui.userName', 'Lin')
+  window.dispatchEvent(new StorageEvent('storage', { key: 'gladoffice.ui.userName' }))
   flushSync()
   expect(second.post('Again')).toBe('Lin')
   void unmount(second.app)

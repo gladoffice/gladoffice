@@ -85,7 +85,7 @@ durations display negatives and rounded zero`.
     file's folder), "numfile" (the sheets), "origin" (`$A:$A$1`), "recalc" (`Automatic` or
     `Manual`), "release" (`16.0`) and "system" (`pcdos`, `mac` on a Mac), `#N/A` for the
     memory types Excel retired and for "osversion"; `GROUPBY(row_fields, values, function,
-    [field_headers], [total_depth], [sort_order], [filter_array])` with the function given
+[field_headers], [total_depth], [sort_order], [filter_array])` with the function given
     by name (`_xleta.SUM` in the file): one row per distinct key, keys ascending (sort order
     −1 descending), a `Total` row unless total depth is 0 (at the top when negative), the
     header row detected when field headers is omitted (text over a number); `SUM`,
@@ -166,7 +166,7 @@ durations display negatives and rounded zero`.
     `sheet apply` that recalculates them answers `#NAME?`. Owner decision, 2026-11-25:
     IronCalc stays unvendored for Alpha; the gaps are reported upstream and listed for the
     user in `packages/cli/README.md` (Formula engine limits), which `gladoffice guide
-    sheets` and the agent skill point to.
+sheets` and the agent skill point to.
 
 - **Excel cell display:** Auto rows grow for fonts and wrapping; fixed and spacer heights
   stay unchanged, and unwrapped fonts never shrink stored heights. Whole-cell baseline
@@ -287,7 +287,7 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       keeps the format; **Save as .xlsx** uses the shell's Save As picker and reopens
       the tab as that XLSX. Cancel, backdrop or Escape write nothing.
     - **Don't ask again** is stored as `1` at
-      `localStorage['gladoffice-sheets-delimited-save-no-warning']` only when the
+      `localStorage['gladoffice.sheets.delimitedSaveNoWarning']` only when the
       user chooses to keep CSV/TSV. It skips this warning for both formats, retaining
       the text format. The live workbook keeps its features until closed; background
       recovery captures are XLSX so recovery does not discard those features.

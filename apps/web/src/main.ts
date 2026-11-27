@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import '@gladoffice/platform/trusted-types-default'
+import './settings/migrate-on-startup'
 // next, before any request: the page's connect-src (architecture.md, Connections narrowed at startup)
 import './connect-meta'
 // next, before any editor module: zod must not probe for code from strings when an editor defines its schemas
@@ -60,6 +61,7 @@ import { registerServiceWorker, takeNewestWorker } from './service-worker'
 import { isStalePreload, sessionStore, STALE_BUILD_EVENT, staleChunkHandler } from './stale-build'
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 import { startTitleBar } from './lib/title-bar.svelte'
+import { migrateStoredAiConfiguration } from './settings/stored-keys'
 
 // before anything awaits: Chromium offers its install prompt once, early
 watchInstall()
@@ -98,7 +100,11 @@ if (pageAddress !== undefined) history.replaceState(history.state, '', pageAddre
 // a deep link's template wins over a new link's kind: one document, never two
 const startupNew = deepLink.template || deepLink.format ? undefined : newRoute(startupRoute)
 // Strings load before anything renders; English needs no extra request.
-applyDocumentLanguage(await setLanguage(deepLink.lang ?? resolveLanguage()))
+const [language] = await Promise.all([
+  setLanguage(deepLink.lang ?? resolveLanguage()),
+  platform.keychain ? undefined : migrateStoredAiConfiguration(platform.settings),
+])
+applyDocumentLanguage(language)
 // the top bar is the title bar of the desktop app and the installed app (shell.md, Header)
 startTitleBar()
 mount(App, { target: document.querySelector('#app')! })
