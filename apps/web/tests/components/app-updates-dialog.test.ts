@@ -96,14 +96,21 @@ it('a .deb install names apt for uninstalling and its system updater for updates
   expect(document.querySelector('#app-updates-deb')?.textContent).toContain('software updater')
 })
 
-it('a Store install names Windows for uninstalling', async () => {
-  // the Microsoft Store's MSIX (docs/spec/desktop.md, Microsoft Store package)
+it('a Store install names Windows for uninstalling and the Store for updates', async () => {
+  // the Microsoft Store's MSIX (docs/spec/desktop.md, Microsoft Store package): the Store
+  // updates it, so one line takes the place of the three update choices
   fakeApp({ ...base, package: 'store' })
   await open()
   const steps = [...document.querySelectorAll('#app-uninstall li')]
   expect(steps.map((li) => li.getAttribute('data-step'))).toEqual(['store'])
   expect(steps[0]?.textContent).toContain('Settings › Apps › Installed apps')
   expect(document.querySelector('#app-updates-deb')).toBeNull()
+  expect(document.querySelectorAll('#app-updates-mode input')).toHaveLength(0)
+  expect(document.querySelector('#app-updates-store')?.textContent).toBe(
+    'Updated automatically by the Microsoft Store',
+  )
+  // the check button stays
+  expect(document.querySelector('#app-updates-check')).not.toBeNull()
 })
 
 it('the update setting and a check for updates go to the app, and an update found can be installed', async () => {

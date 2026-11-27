@@ -569,6 +569,7 @@ export default {
   appUpdatesDebApt: 'مثبّت من حزمة ‎.deb‎: يثبّت مُحدِّث البرامج في نظامك الإصدارات الجديدة.',
   appUpdatesDebManual:
     'مثبّت من حزمة ‎.deb‎: يخبرك GladOffice بوجود إصدار جديد ويوفّر رابط تنزيله.',
+  appUpdatesStore: 'Updated automatically by the Microsoft Store',
   appStorageClearCached: 'مسح القوالب والخطوط والصور والموسيقى المخزّنة مؤقتًا',
   appStorageClearCachedWithSize:
     'مسح القوالب والخطوط والصور والموسيقى المخزّنة مؤقتًا (نحو {size})',

@@ -145,26 +145,31 @@
           {/if}
         {/if}
       </div>
-      <fieldset class="app-updates-mode" id="app-updates-mode">
-        <legend>{t('appUpdatesSetting')}</legend>
-        {#each UPDATE_MODES as mode (mode)}
-          <label>
-            <input
-              type="radio"
-              name="app-updates-mode"
-              value={mode}
-              checked={info.mode === mode}
-              onchange={() => choose(mode)}
-            />
-            {t(`appUpdatesMode_${mode}`)}
-          </label>
-        {/each}
-        {#if info.package === 'deb'}
-          <p class="app-updates-note" id="app-updates-deb">
-            {t(info.aptSource ? 'appUpdatesDebApt' : 'appUpdatesDebManual')}
-          </p>
-        {/if}
-      </fieldset>
+      {#if info.package === 'store'}
+        <!-- the Microsoft Store updates its package (docs/spec/desktop.md) -->
+        <p class="app-updates-note" id="app-updates-store">{t('appUpdatesStore')}</p>
+      {:else}
+        <fieldset class="app-updates-mode" id="app-updates-mode">
+          <legend>{t('appUpdatesSetting')}</legend>
+          {#each UPDATE_MODES as mode (mode)}
+            <label>
+              <input
+                type="radio"
+                name="app-updates-mode"
+                value={mode}
+                checked={info.mode === mode}
+                onchange={() => choose(mode)}
+              />
+              {t(`appUpdatesMode_${mode}`)}
+            </label>
+          {/each}
+          {#if info.package === 'deb'}
+            <p class="app-updates-note" id="app-updates-deb">
+              {t(info.aptSource ? 'appUpdatesDebApt' : 'appUpdatesDebManual')}
+            </p>
+          {/if}
+        </fieldset>
+      {/if}
       <StorageSection store={storage} open={install.open}>
         <details class="app-uninstall" id="app-uninstall">
           <summary>{t('installUninstall')}</summary>

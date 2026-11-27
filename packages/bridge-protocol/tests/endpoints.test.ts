@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Endpoint discovery on disk (docs/spec/browser-bridge.md, Hop B).
-import { mkdtemp, readdir, readFile, rm, stat, writeFile, chmod } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile, chmod } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { createConnection, createServer } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -12,6 +12,7 @@ import {
   ensureEndpointDirectory,
   isProcessAlive,
   listEndpoints,
+  packagedEndpointDirectories,
   pickEndpoint,
   prepareEndpointAddress,
   removeEndpoint,
@@ -168,6 +169,50 @@ describe('endpoint manifests', () => {
     expect((await readdir(root)).sort()).toEqual(
       ['desktop-204.json', 'notes.txt', 'web-202.json', 'web-202.sock', 'web-203.sock'].sort(),
     )
+  })
+
+  it("on Windows the listing also finds the Store app's endpoints in its package's private copy", async () => {
+    // %LOCALAPPDATA% with the shared endpoint directory and the redirected copies of
+    // packaged apps (docs/spec/browser-bridge.md, Hop B, The Microsoft Store package)
+    const local = join(root, 'Local')
+    const dir = join(local, 'GladOffice', 'run')
+    const store = join(local, 'Packages', '12345TomChen.GladOffice_8wekyb3d8bbwe')
+    const packaged = join(store, 'LocalCache', 'Local', 'GladOffice', 'run')
+    await mkdir(dir, { recursive: true })
+    await mkdir(packaged, { recursive: true })
+    await mkdir(join(local, 'Packages', 'Microsoft.Other_8wekyb3d8bbwe', 'LocalCache'), {
+      recursive: true,
+    })
+    await writeFile(join(local, 'Packages', 'stray.txt'), '')
+    await writeEndpointManifest(dir, { kind: 'web', pid: 301, startedAt: 1, label: 'Chrome' })
+    await writeEndpointManifest(packaged, {
+      kind: 'desktop',
+      pid: 302,
+      startedAt: 2,
+      label: 'GladOffice desktop',
+    })
+    await writeEndpointManifest(packaged, { kind: 'desktop', pid: 303, startedAt: 3, label: 'x' })
+    const options = {
+      platform: 'win32' as const,
+      user: 'tom',
+      isAlive: (pid: number) => pid !== 303,
+    }
+    expect(await packagedEndpointDirectories(dir)).toEqual([packaged])
+    const live = await listEndpoints(dir, options)
+    expect(live.map((endpoint) => [endpoint.pid, endpoint.address])).toEqual([
+      [302, '\\\\.\\pipe\\gladoffice-tom-desktop-302'],
+      [301, '\\\\.\\pipe\\gladoffice-tom-web-301'],
+    ])
+    // a dead process's files go from the private copy too
+    expect(await readdir(packaged)).toEqual(['desktop-302.json'])
+    // only on Windows, and only for an endpoint directory named GladOffice\run
+    expect((await listEndpoints(dir, { isAlive: () => true })).map((e) => e.pid)).toEqual(
+      process.platform === 'win32' ? [302, 301] : [301],
+    )
+    expect(await packagedEndpointDirectories(join(root, 'elsewhere'))).toEqual([])
+    // the same when the Store app made the only folder
+    await rm(dir, { recursive: true })
+    expect((await listEndpoints(dir, options)).map((endpoint) => endpoint.pid)).toEqual([302])
   })
 
   it('endpoint listing answers nothing when the directory does not exist', async () => {

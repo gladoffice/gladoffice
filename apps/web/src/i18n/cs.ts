@@ -582,6 +582,7 @@ export default {
     'Nainstalováno z balíčku .deb: nové verze instaluje správce aktualizací v systému.',
   appUpdatesDebManual:
     'Nainstalováno z balíčku .deb: GladOffice upozorní na novou verzi a odkáže na její stažení.',
+  appUpdatesStore: 'Updated automatically by the Microsoft Store',
   appStorageClearCached: 'Vymazat šablony, písma, obrázky a hudbu z mezipaměti',
   appStorageClearCachedWithSize:
     'Vymazat šablony, písma, obrázky a hudbu z mezipaměti (asi {size})',
