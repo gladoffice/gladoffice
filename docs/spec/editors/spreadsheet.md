@@ -178,6 +178,19 @@ durations display negatives and rounded zero`.
   - `FORMULATEXT` of a dynamic-array formula: the reader writes `_xlfn.ANCHORARRAY(F2)` and
     `_xlfn.SINGLE(x)` back as `F2#` and `@x` without the spaces and `@` Excel shows
     (`=A42#+ H5#` reads `=A42#+H5#`).
+  - Circular references (2026-11-27 run, 12 cells): Excel without iteration leaves a cycle's
+    dependents at the value they had (circular.xlsx caches 0 for `=B2+1` over the cycle
+    `B2=B2`), and with iteration stops after its own count and change limits
+    (57535.xlsx, `=G2+1` of 00D4EE78301DA16F3BF92631CA9B68E6.xlsx); Univer iterates to its
+    own end. Neither is a rule a recalculation can follow.
+  - `CELL("width")` (47804.xlsx, 9 cells): Univer answers the column width in pixels as a
+    two-value array that spills; Excel's legacy formula shows the width in characters of the
+    Normal font. The cells keep the file's value through the cached-value fallback.
+  - `XLOOKUP` binary search (search mode 2 or −2) over mixed numbers and text (xlookup.xlsx):
+    Excel compares across types (numbers before text), Univer searches each type apart.
+  - `VLOOKUP` of an empty lookup value with column index 0 (errors.xlsx) answers `#N/A` in
+    Excel, `#REF!` in Univer; `VAR.P` over a hidden-row `AGGREGATE` (functions-excel-2010.xlsx
+    M22) differs from Excel in the 16th digit, visible only to `ROUND(…,12)`.
   - IronCalc (the CLI and the recalculation overlay) still answers `#VALUE!` for 3D
     references and for `OFFSET` with a negative height or width, `#REF!` for `INDIRECT`
     of a defined name and for a quoted reference to another workbook (the file's
