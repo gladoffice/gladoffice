@@ -523,7 +523,7 @@ async function svgDrawing(page: Page, lang = 'en'): Promise<Locator> {
   if (lang !== 'en')
     await page.addInitScript((lang) => {
       try {
-        localStorage.setItem('gladoffice-lang', lang)
+        localStorage.setItem('gladoffice.ui.language', lang)
       } catch {
         // an opaque frame has no storage
       }

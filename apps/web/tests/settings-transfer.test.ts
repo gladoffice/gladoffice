@@ -2,10 +2,16 @@
 // Export settings and Import settings (docs/spec/shell.md, Settings › Back up).
 import { globSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { strToU8 } from 'fflate'
 import type { OfficeFile } from '@gladoffice/platform'
 import { classified, EXCLUDED_KEYS, LOCAL_KEYS } from '../src/settings/transfer-keys'
+import {
+  LEGACY_LOCAL_KEYS,
+  migrateStoredAiConfiguration,
+  migrateStoredKeys,
+  renamedLocalKey,
+} from '../src/settings/stored-keys'
 import {
   applySettings,
   backupZip,
@@ -84,11 +90,17 @@ function host(options: { desktop?: boolean } = {}) {
  */
 const NOT_STORAGE = new Set(['gladoffice-key-held-by-the-shell'])
 
+const MIGRATION_SOURCE = 'apps/web/src/settings/stored-keys.ts'
+const sourceFiles = (pattern: string) =>
+  globSync(pattern, { cwd: repo }).filter(
+    (file) =>
+      file !== MIGRATION_SOURCE &&
+      !/\.test\.|\/tests?\/|\/vendor\/|node_modules|\.d\.ts$/.test(file),
+  )
+
 /** every key a storage call or a key constant names in the app's sources */
 function storedKeys(): string[] {
-  const sources = globSync('{apps,packages}/*/src/**/*.{ts,tsx,svelte,js,mjs}', {
-    cwd: repo,
-  }).filter((file) => !/\.test\.|\/tests?\/|\/vendor\/|node_modules|\.d\.ts$/.test(file))
+  const sources = sourceFiles('{apps,packages}/*/src/**/*.{ts,tsx,svelte,js,mjs}')
   const literal = `(['"\`])([A-Za-z][^'"\`$\\s]*[.:-][^'"\`$\\s]*)\\1`
   const keys = new Set<string>()
   for (const file of sources) {
@@ -110,11 +122,118 @@ function storedKeys(): string[] {
 }
 
 describe('settings transfer', () => {
+  it('startup migration moves stored values and removes old keys', () => {
+    const { local } = host()
+    const formerCertificateKey = ['one', 'true', 'pdf'].join('') + '-trusted-certificates-v1'
+    local.setItem('gladoffice-docs.navWidth', '240')
+    local.setItem('artboard:panel-width:design', '320')
+    local.setItem('gladoffice-music-accompaniment:id:one', 'off')
+    local.setItem('gladoffice-svg-editor', 'image')
+    local.setItem('artboard:snapping', '0')
+    local.setItem(formerCertificateKey, '[]')
+    local.setItem('gladoffice-pdf-trusted-certificates-v1', '[{"fingerprint":"ab"}]')
+    local.setItem('otp.author', 'PDF author')
+    local.setItem('gladoffice-comment-author', 'Comments author')
+    local.setItem('other.storageKey', 'untouched')
+
+    migrateStoredKeys(local)
+
+    expect(Object.fromEntries(local.map)).toEqual({
+      'gladoffice.docs.navWidth': '240',
+      'gladoffice.artboard.panelWidth:design': '320',
+      'gladoffice.music.accompaniment:id:one': 'off',
+      'gladoffice.shell.openWith:svg': 'image',
+      'gladoffice.artboard.snapping': '0',
+      'gladoffice.pdf.trustedCertificates': '[{"fingerprint":"ab"}]',
+      'gladoffice.ui.userName': 'Comments author',
+      'other.storageKey': 'untouched',
+    })
+  })
+
+  it('remembered AI configuration moves within IndexedDB without entering localStorage', async () => {
+    const { host: app, stored, local } = host()
+    const previous = 'gladoffice.ai.configuration.v1'
+    const current = 'gladoffice.ai.configuration'
+    const secret = { apiKey: 'provider-secret' }
+    stored.set(previous, secret)
+    await migrateStoredAiConfiguration(app.settings)
+    expect(stored.get(current)).toEqual(secret)
+    expect(stored.get(previous)).toBeNull()
+    expect(local.length).toBe(0)
+    stored.set(previous, secret)
+    stored.set(current, null)
+    await migrateStoredAiConfiguration(app.settings)
+    expect(stored.get(current)).toBeNull()
+  })
+
+  it('startup migration keeps existing new values and is idempotent', () => {
+    const { local } = host()
+    local.setItem('otp.author', 'PDF author')
+    local.setItem('gladoffice-comment-author', 'Comments author')
+    local.setItem('gladoffice-name', 'Shared name')
+    local.setItem('gladoffice.ui.userName', '')
+    local.setItem('artboard:panel-width:design', '400')
+    local.setItem('gladoffice.artboard.panelWidth:design', '300')
+
+    migrateStoredKeys(local)
+    const expected = {
+      'gladoffice.ui.userName': '',
+      'gladoffice.artboard.panelWidth:design': '300',
+    }
+    expect(Object.fromEntries(local.map)).toEqual(expected)
+    migrateStoredKeys(local)
+    expect(Object.fromEntries(local.map)).toEqual(expected)
+  })
+
+  it('startup migration preserves values when storage refuses writes', () => {
+    const { local } = host()
+    local.setItem('gladoffice-docs.navWidth', '240')
+    const set = vi.spyOn(local, 'setItem').mockImplementation(() => {
+      throw new DOMException('Storage is full', 'QuotaExceededError')
+    })
+    expect(() => migrateStoredKeys(local)).not.toThrow()
+    expect(local.getItem('gladoffice-docs.navWidth')).toBe('240')
+    set.mockRestore()
+    vi.spyOn(local, 'length', 'get').mockImplementation(() => {
+      throw new DOMException('Storage is blocked', 'SecurityError')
+    })
+    expect(() => migrateStoredKeys(local)).not.toThrow()
+  })
+
+  it('settings import accepts legacy names and prefers new names when both are present', async () => {
+    const to = host()
+    const { settings } = readBackup(
+      strToU8(
+        JSON.stringify({
+          'gladoffice-settings': 1,
+          categories: {
+            appearance: {
+              local: {
+                'gladoffice.ui.theme': 'light',
+                'gladoffice-theme': 'dark',
+                'gladoffice-lang': 'de',
+              },
+            },
+            editors: { local: { 'artboard:rail-width:slides': '240', 'otp.signatures': '[]' } },
+            offline: { local: { 'gladoffice-pdf-editor': 'pdf' } },
+          },
+        }),
+      ),
+    )!
+    await applySettings(to.host, settings, ['appearance', 'editors', 'offline'])
+    expect(Object.fromEntries(to.local.map)).toEqual({
+      'gladoffice.ui.theme': 'light',
+      'gladoffice.ui.language': 'de',
+      'gladoffice.artboard.railWidth:slides': '240',
+      'gladoffice.shell.openWith:pdf': 'pdf',
+    })
+  })
+
   it('every stored settings key is exported or excluded', () => {
     const keys = storedKeys()
     // the scan finds the app's keys at all
-    expect(keys).toContain('gladoffice-theme')
-    expect(keys).toContain('gladoffice.ai.configuration.v1')
+    expect(keys).toContain('gladoffice.ui.language')
+    expect(keys).toContain('gladoffice.ai.configuration')
     const unclassified = keys.filter((key) => !classified(key))
     expect(unclassified, 'add each to transfer-keys.ts, exported or excluded').toEqual([])
     // and no key is both
@@ -123,19 +242,39 @@ describe('settings transfer', () => {
         if (typeof key === 'string') expect(EXCLUDED_KEYS).not.toContain(key)
   })
 
+  it('runtime sources use only the new stored key names', () => {
+    const sources = sourceFiles(
+      '{{apps,packages}/*/src,apps/web/config,apps/web/site}/**/*.{ts,tsx,js,mjs,svelte,astro}',
+    ).concat('apps/web/index.html')
+    const legacyTemplates = new Set([
+      'gladoffice-${choice.id}-editor',
+      'gladoffice-home-${name}',
+      'artboard:${pane.name}:${kind}',
+    ])
+    const stale: string[] = []
+    for (const file of sources) {
+      const source = readFileSync(resolve(repo, file), 'utf8')
+      for (const [, , key] of source.matchAll(/(['"`])([a-z][\w.:${}-]*)\1/gi))
+        if (renamedLocalKey(key!) || legacyTemplates.has(key!)) stale.push(`${file}: ${key}`)
+    }
+    expect(stale).toEqual([])
+    for (const name of LEGACY_LOCAL_KEYS.values())
+      expect(name).toMatch(/^gladoffice\.[a-z]+\.[a-z][a-zA-Z]*$/)
+  })
+
   it('settings export and import round trip by category', async () => {
     const from = host({ desktop: true })
-    from.local.setItem('gladoffice-theme', 'dark')
-    from.local.setItem('gladoffice-lang', 'de')
-    from.local.setItem('gladoffice-name', 'Ada')
-    from.local.setItem('gladoffice-motion', 'reduced')
-    from.local.setItem('gladoffice-home-layout', '{"version":1}')
-    from.local.setItem('gladoffice-docs.measurementUnit', 'cm')
-    from.local.setItem('artboard:rail-width:slides', '240')
-    from.local.setItem('gladoffice-music-accompaniment:doc-1', 'off')
-    from.local.setItem('gladoffice-pdf-editor', 'pdf')
-    from.local.setItem('gladoffice-offline-mode', 'full')
-    from.local.setItem('gladoffice-ocr-language', 'fra')
+    from.local.setItem('gladoffice.ui.theme', 'dark')
+    from.local.setItem('gladoffice.ui.language', 'de')
+    from.local.setItem('gladoffice.ui.userName', 'Ada')
+    from.local.setItem('gladoffice.ui.motion', 'reduced')
+    from.local.setItem('gladoffice.home.layout', '{"version":1}')
+    from.local.setItem('gladoffice.docs.measurementUnit', 'cm')
+    from.local.setItem('gladoffice.artboard.railWidth:slides', '240')
+    from.local.setItem('gladoffice.music.accompaniment:doc-1', 'off')
+    from.local.setItem('gladoffice.shell.openWith:pdf', 'pdf')
+    from.local.setItem('gladoffice.shell.offlineMode', 'full')
+    from.local.setItem('gladoffice.ui.ocrLanguage', 'fra')
     from.stored.set('gladoffice.ai.instructions.v1', 'Be brief.')
     from.stored.set('shell.recentSort', 'name')
     from.files.push(doc('a', 'a.txt', 'A'))
@@ -148,9 +287,9 @@ describe('settings transfer', () => {
       ['ai', 'appearance', 'editors', 'home', 'ocr', 'offline', 'settings', 'updates'].sort(),
     )
     expect(file.categories.editors?.local).toEqual({
-      'gladoffice-docs.measurementUnit': 'cm',
-      'artboard:rail-width:slides': '240',
-      'gladoffice-music-accompaniment:doc-1': 'off',
+      'gladoffice.docs.measurementUnit': 'cm',
+      'gladoffice.artboard.railWidth:slides': '240',
+      'gladoffice.music.accompaniment:doc-1': 'off',
     })
     expect(file.categories.updates?.updateMode).toBe('auto')
     // the recent files are no part of the settings file
@@ -161,9 +300,9 @@ describe('settings transfer', () => {
 
     // a JSON file read back: the chosen categories replace the current ones
     const to = host({ desktop: true })
-    to.local.setItem('gladoffice-theme', 'light')
-    to.local.setItem('gladoffice-docs.spellcheck', 'off')
-    to.local.setItem('gladoffice-lang', 'fr')
+    to.local.setItem('gladoffice.ui.theme', 'light')
+    to.local.setItem('gladoffice.docs.spellcheck', 'off')
+    to.local.setItem('gladoffice.ui.language', 'fr')
     // an older file's recent-files names are ignored
     const read = readBackup(
       strToU8(JSON.stringify({ ...file, recent: [{ name: 'a.txt', mimeType: 'text/plain' }] })),
@@ -171,27 +310,27 @@ describe('settings transfer', () => {
     expect(read.settings).not.toHaveProperty('recent')
     expect(read.documents).toEqual({ files: [], recovery: [] })
     await applySettings(to.host, read.settings, ['appearance', 'editors', 'ai', 'updates'])
-    expect(to.local.getItem('gladoffice-theme')).toBe('dark')
-    expect(to.local.getItem('gladoffice-lang')).toBe('de')
+    expect(to.local.getItem('gladoffice.ui.theme')).toBe('dark')
+    expect(to.local.getItem('gladoffice.ui.language')).toBe('de')
     // an editor key the file does not have goes: the category is replaced
-    expect(to.local.getItem('gladoffice-docs.spellcheck')).toBeNull()
-    expect(to.local.getItem('gladoffice-docs.measurementUnit')).toBe('cm')
+    expect(to.local.getItem('gladoffice.docs.spellcheck')).toBeNull()
+    expect(to.local.getItem('gladoffice.docs.measurementUnit')).toBe('cm')
     expect(to.stored.get('gladoffice.ai.instructions.v1')).toBe('Be brief.')
     // categories left unchecked stay as they were
-    expect(to.local.getItem('gladoffice-name')).toBeNull()
-    expect(to.local.getItem('gladoffice-offline-mode')).toBeNull()
+    expect(to.local.getItem('gladoffice.ui.userName')).toBeNull()
+    expect(to.local.getItem('gladoffice.shell.offlineMode')).toBeNull()
     await applySettings(to.host, read.settings, ['settings', 'offline'])
-    expect(to.local.getItem('gladoffice-name')).toBe('Ada')
-    expect(to.local.getItem('gladoffice-motion')).toBe('reduced')
-    expect(to.local.getItem('gladoffice-pdf-editor')).toBe('pdf')
+    expect(to.local.getItem('gladoffice.ui.userName')).toBe('Ada')
+    expect(to.local.getItem('gladoffice.ui.motion')).toBe('reduced')
+    expect(to.local.getItem('gladoffice.shell.openWith:pdf')).toBe('pdf')
   })
 
   it('keys never exported are neither written nor read back', async () => {
     const from = host()
-    from.stored.set('gladoffice.ai.configuration.v1', { apiKey: 'secret' })
-    from.local.setItem('gladoffice-connect-hosts', '["evil"]')
-    from.local.setItem('otp.signatures', '[]')
-    from.local.setItem('gladoffice-theme', 'dark')
+    from.stored.set('gladoffice.ai.configuration', { apiKey: 'secret' })
+    from.local.setItem('gladoffice.ai.connectHosts', '["evil"]')
+    from.local.setItem('gladoffice.pdf.signatures', '[]')
+    from.local.setItem('gladoffice.ui.theme', 'dark')
     const file = await collectSettings(from.host, { version: '1' })
     const text = JSON.stringify(file)
     expect(text).not.toContain('secret')
@@ -205,16 +344,16 @@ describe('settings transfer', () => {
         { local?: Record<string, string>; stored?: Record<string, unknown> }
       >
     }
-    edited.categories.appearance!.local!['gladoffice-connect-hosts'] = '["evil"]'
-    edited.categories.appearance!.local!['gladoffice-name'] = 'Mallory'
-    edited.categories.ai = { stored: { 'gladoffice.ai.configuration.v1': { apiKey: 'stolen' } } }
+    edited.categories.appearance!.local!['gladoffice.ai.connectHosts'] = '["evil"]'
+    edited.categories.appearance!.local!['gladoffice.ui.userName'] = 'Mallory'
+    edited.categories.ai = { stored: { 'gladoffice.ai.configuration': { apiKey: 'stolen' } } }
     const to = host()
     const read = readBackup(strToU8(JSON.stringify(edited)))!
     await applySettings(to.host, read.settings, ['appearance', 'ai'])
-    expect(to.local.getItem('gladoffice-theme')).toBe('dark')
-    expect(to.local.getItem('gladoffice-connect-hosts')).toBeNull()
-    expect(to.local.getItem('gladoffice-name')).toBeNull()
-    expect(to.stored.has('gladoffice.ai.configuration.v1')).toBe(false)
+    expect(to.local.getItem('gladoffice.ui.theme')).toBe('dark')
+    expect(to.local.getItem('gladoffice.ai.connectHosts')).toBeNull()
+    expect(to.local.getItem('gladoffice.ui.userName')).toBeNull()
+    expect(to.stored.has('gladoffice.ai.configuration')).toBe(false)
   })
 
   it('invalid files are refused with nothing changed', async () => {
@@ -234,7 +373,7 @@ describe('settings transfer', () => {
 
   it('a backup zip carries settings and documents and restores them beside existing ones', async () => {
     const from = host()
-    from.local.setItem('gladoffice-theme', 'dark')
+    from.local.setItem('gladoffice.ui.theme', 'dark')
     from.files.push(doc('report', 'report.docx', 'one'), doc('notes', 'notes', 'two'))
     from.recovery.push(doc('draft', 'draft.txt', 'unsaved'))
     const documents = await collectDocuments(from.host)
@@ -249,7 +388,7 @@ describe('settings transfer', () => {
     // a document with the same id is already here: both are kept
     to.files.push(doc('report', 'report.docx', 'mine'))
     const read = readBackup(zip)!
-    expect(read.settings.categories.appearance?.local).toEqual({ 'gladoffice-theme': 'dark' })
+    expect(read.settings.categories.appearance?.local).toEqual({ 'gladoffice.ui.theme': 'dark' })
     expect(read.documents.files.map((file) => file.name).sort()).toEqual(['notes', 'report.docx'])
     expect(await restoreDocuments(to.host, read.documents)).toBe(3)
     expect(to.files.map((file) => [file.id, file.name])).toEqual([

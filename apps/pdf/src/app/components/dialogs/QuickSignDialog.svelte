@@ -27,7 +27,7 @@
     height: number;
   }
 
-  const KEY = 'otp.signatures';
+  const KEY = 'gladoffice.pdf.signatures';
 
   function loadSaved(): SavedSignature[] {
     try {

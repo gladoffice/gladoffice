@@ -219,7 +219,7 @@ async function shownAspect(frame: FrameLocator, n: number) {
 
 /** the file the SVG editor saves for `metadataOnly`: opened in it, then Save As */
 async function saveInSvgEditor(page: Page, testInfo: TestInfo) {
-  await page.addInitScript(() => localStorage.setItem('gladoffice-svg-editor', 'svg'))
+  await page.addInitScript(() => localStorage.setItem('gladoffice.shell.openWith:svg', 'svg'))
   await page.goto('/')
   const path = testInfo.outputPath('mover-source.svg')
   await writeFile(path, metadataOnly)

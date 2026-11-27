@@ -57,7 +57,10 @@ for (const viewport of viewports) {
     for (const lang of LANGS) {
       test(`Home fits in ${lang}`, async ({ page }) => {
         await fallbackFileApis(page)
-        await page.addInitScript((value) => localStorage.setItem('gladoffice-lang', value), lang)
+        await page.addInitScript(
+          (value) => localStorage.setItem('gladoffice.ui.language', value),
+          lang,
+        )
         await page.goto('/')
         // the cards this build shows (docs/spec/architecture.md, Feature switches)
         await expect(page.locator('.create-card')).toHaveCount(
@@ -178,7 +181,10 @@ test.describe('editor chrome in long languages', () => {
   for (const lang of longest) {
     test(`Sheets ribbon and Code & Text toolbar fit in ${lang}`, async ({ page }) => {
       await fallbackFileApis(page)
-      await page.addInitScript((value) => localStorage.setItem('gladoffice-lang', value), lang)
+      await page.addInitScript(
+        (value) => localStorage.setItem('gladoffice.ui.language', value),
+        lang,
+      )
       await page.setViewportSize({ width: 1280, height: 800 })
       await page.goto('/')
       await page.locator('.create-card.sheets').click()

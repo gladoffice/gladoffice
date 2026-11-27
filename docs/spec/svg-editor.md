@@ -67,7 +67,7 @@ Alpha ships it on, with no Preview label. With it off:
   beta **SVG** is the default (edit as a drawing; owner decision, 2026-11-12), then
   **Code & Text** (source with a preview), then **Image** (rasterised); `next`, which has
   no SVG editor, keeps Code & Text first. File › Open with and Home's recent files offer
-  the three, and the choice is remembered per format (`gladoffice-svg-editor`), like
+  the three, and the choice is remembered per format (`gladoffice.shell.openWith:svg`), like
   Markdown and CSV. `image/svg+xml` files without a `.svg` name follow the same choice
   (`fileKind` maps the type to the default). No strip
   above the tab (the strip stays for Markdown and CSV only).
@@ -493,7 +493,7 @@ the mode switch open what they name`.
     Document, Ids, Numbers and paths, Colours, Styles, Structure and Attributes, each a
     checkbox with a short label and an info tip saying what it does, plus Transform
     precision (`transformPrecision`, default 5). **Reset to defaults** sets them all back.
-    The last choices are remembered per browser (`localStorage['gladoffice-svg-optimize']`
+    The last choices are remembered per browser (`localStorage['gladoffice.svg.optimizeOptions']`
     through `@gladoffice/platform/local-pref`); a stored option that no longer exists is
     ignored.
   - **Defaults** are SVGO's own `preset-default`, except where it breaks the editor's files
@@ -520,7 +520,7 @@ the mode switch open what they name`.
     `addAttributesToSVGElement` and `addClassesToSVGElement` off (they need values only a
     build tool knows).
   - **CLI/MCP**: `gladoffice svg export <file.svg> --format optimized --out <file.svg>
-    [--svgo <json|file>]`, where the JSON holds the same option names as the dialog
+[--svgo <json|file>]`, where the JSON holds the same option names as the dialog
     (`{"floatPrecision": 2, "multipass": true, "plugins": {"removeTitle": true}}`; an
     unknown name is refused, naming it), and the MCP `convert` tool's `.svg` → `svg`
     route with `options.svgo`. Same code, same defaults.
@@ -530,7 +530,7 @@ keeps the bone animation playing and drops the editor model`): `the optimized SV
 attributes and keeps keyframes, SMIL, title and desc`, `a shape that fades in from opacity 0
 is kept`, `a bone character keeps its wrapper groups`, `an animated rect keeps its
 geometry attributes`, `the options are SVGO's defaults but for the documented ones`,
-`unknown options are refused, numbers are clamped`, `the tab loads SVGO only when chosen and
+    `unknown options are refused, numbers are clamped`, `the tab loads SVGO only when chosen and
 downloads the optimized file`, `the choices are
 remembered and Reset to defaults restores them`, `svg export --format optimized writes the
 same bytes as the dialog`.
@@ -675,8 +675,8 @@ fill`.
     show the chosen output (the preview shows Font names only until the fonts are ready).
     The Embed fonts list and its string keys (`utils/font-embed-keys.ts`) load with the
     export dialog, never at the editor's opening (`SVG first open holds no font embedding
-    list`, tools/check-web-build).
-  - The choice is remembered per browser (`localStorage['gladoffice-svg-export-text']`),
+list`, tools/check-web-build).
+  - The choice is remembered per browser (`localStorage['gladoffice.svg.exportText']`),
     for both SVG tabs.
   - Other formats: **Lottie** has no text layers in this exporter: a text layer is
     skipped with its warning, as before. **PNG, Video, GIF and Frame sequence** draw each
@@ -931,7 +931,7 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
 - **Inspector tabs, loading:** Properties is in the editor's first open; Layers, Bones and
   Swatches load when their tab is first chosen (`@gladoffice/ui/svelte/lazy-part`), so the
   first open does not carry them (quality.md, Budgets; `SVG first open holds no inspector
-  tab but Properties`, tools/check-web-build).
+tab but Properties`, tools/check-web-build).
 - **Phone layout** (owner, 2026-11-12): at 720 px and narrower the inspector (Properties,
   Layers, Bones) is a band under the canvas, as the annotate bar on a phone (editors.md),
   so the canvas keeps the width beside the tool rail. An **Inspector** button

@@ -74,8 +74,8 @@ const settle = async () => {
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
 it('exporting shows the size and importing lists the categories with the warning', async () => {
-  localStorage.setItem('gladoffice-theme', 'dark')
-  localStorage.setItem('gladoffice.ai.configuration.v1', 'secret')
+  localStorage.setItem('gladoffice.ui.theme', 'dark')
+  localStorage.setItem('gladoffice.ai.configuration', 'secret')
   component = mount(SettingsBackup, { target: document.body })
   flushSync()
   expect(byId('settings-export-keys').textContent).toBe('AI provider keys are never exported.')
@@ -84,7 +84,7 @@ it('exporting shows the size and importing lists the categories with the warning
   await vi.waitFor(() => expect(f.exported).toHaveLength(1))
   expect(f.exported[0]!.name).toMatch(/^gladoffice-settings-\d{4}-\d{2}-\d{2}\.json$/)
   const text = new TextDecoder().decode(f.exported[0]!.bytes)
-  expect(JSON.parse(text).categories.appearance.local).toEqual({ 'gladoffice-theme': 'dark' })
+  expect(JSON.parse(text).categories.appearance.local).toEqual({ 'gladoffice.ui.theme': 'dark' })
   expect(text).not.toContain('secret')
   // with the documents: their size first, then a zip
   fireEvent.click(byId('settings-export-documents'))
@@ -127,11 +127,11 @@ it('exporting shows the size and importing lists the categories with the warning
   expect(byId('settings-import-warning').textContent).toBe(
     'This replaces your current settings for the checked categories.',
   )
-  localStorage.setItem('gladoffice-theme', 'light')
+  localStorage.setItem('gladoffice.ui.theme', 'light')
   fireEvent.click(byId('settings-import-apply'))
   await vi.waitFor(() => expect(f.restored).toBe(1))
   await settle()
-  expect(localStorage.getItem('gladoffice-theme')).toBe('dark')
+  expect(localStorage.getItem('gladoffice.ui.theme')).toBe('dark')
   expect(f.applied).toEqual([['appearance']])
   expect(f.restored).toBe(1)
   expect(byId('settings-import-panel')).toBeNull()

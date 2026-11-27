@@ -49,9 +49,9 @@ test('Open with opens a recent CSV in Code & Text and remembers it', async ({ pa
   const code = await editor(page, 'code')
   await expect(page.locator('.tab')).toHaveCount(1)
   await expect(code.locator('.cm-content')).toContainText('Region,Sales')
-  expect(await page.evaluate(() => localStorage.getItem('gladoffice-delimited-editor'))).toBe(
-    'code',
-  )
+  expect(
+    await page.evaluate(() => localStorage.getItem('gladoffice.shell.openWith:delimited')),
+  ).toBe('code')
   // the next CSV opens there too, and File › Open with offers Sheets back
   await dropFile(page, 'more.csv', Buffer.from('a,b\n1,2\n'), 'text/csv')
   const more = await editor(page, 'code')

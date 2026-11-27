@@ -158,7 +158,7 @@ it("File New opens a blank document of the tab's kind; Open with reopens and rem
   )
   await vi.waitFor(() => expect(workspace.workspace.tabs[at]?.kind).toBe('sheets'))
   expect(workspace.workspace.tabs[at]!.file?.id).toBe('sales')
-  expect(localStorage.getItem('gladoffice-delimited-editor')).toBe('sheets')
+  expect(localStorage.getItem('gladoffice.shell.openWith:delimited')).toBe('sheets')
   // New in a page editor: the window event reaches the shell for the active tab
   const count = workspace.workspace.tabs.length
   workspace.activate(text.id)
@@ -201,7 +201,7 @@ it("Home's Open with opens a recent file in the chosen editor and remembers it",
   await workspace.openFileWith(csv, 'code')
   await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(1))
   expect(workspace.workspace.tabs[0]).toMatchObject({ kind: 'code' })
-  expect(localStorage.getItem('gladoffice-delimited-editor')).toBe('code')
+  expect(localStorage.getItem('gladoffice.shell.openWith:delimited')).toBe('code')
   // already open: it reopens in that tab's place
   await workspace.openFileWith(csv, 'sheets')
   await vi.waitFor(() => expect(workspace.workspace.tabs[0]?.kind).toBe('sheets'))
@@ -209,7 +209,7 @@ it("Home's Open with opens a recent file in the chosen editor and remembers it",
   // an editor the format has no place for is never used
   await workspace.openFileWith(csv, 'docs')
   expect(workspace.workspace.tabs).toHaveLength(1)
-  expect(localStorage.getItem('gladoffice-delimited-editor')).toBe('sheets')
+  expect(localStorage.getItem('gladoffice.shell.openWith:delimited')).toBe('sheets')
 })
 
 it('File New from template opens the scene list in a new 3D tab', async () => {

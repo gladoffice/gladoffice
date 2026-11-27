@@ -1,24 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 import { tick } from 'svelte'
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
+import { THEME_KEY } from '../settings/stored-keys'
 import { setTheme } from '../protocol'
 import { revealTheme } from './theme-reveal'
 
 type ThemeChoice = 'light' | 'dark' | 'system'
 // The reader's explicit choice lives in localStorage so it applies before the
 // first paint. Until they choose, GladOffice follows the system setting.
-const themeKey = 'gladoffice-theme'
 
 function storedTheme(): ThemeChoice {
-  const value = readLocalPref(themeKey)
+  const value = readLocalPref(THEME_KEY)
   return value === 'light' || value === 'dark' ? value : 'system'
 }
 
 const darkScheme = window.matchMedia('(prefers-color-scheme: dark)')
-let choice = $state<ThemeChoice>(storedTheme())
+const initialChoice = storedTheme()
+let choice = $state(initialChoice)
 let systemDark = $state(darkScheme.matches)
 darkScheme.addEventListener('change', () => (systemDark = darkScheme.matches))
-setTheme(choice)
+setTheme(initialChoice)
 
 export const theme = {
   /** 'system' until the reader picks one (editors receive `effective`). */
@@ -42,7 +43,7 @@ export function toggleTheme(origin?: Element | null): void {
       choice = next
       setTheme(choice)
       // private modes may refuse storage; the choice still applies to this visit
-      writeLocalPref(themeKey, choice)
+      writeLocalPref(THEME_KEY, choice)
       // the shell's effects send the theme to the editors
       await tick()
     },

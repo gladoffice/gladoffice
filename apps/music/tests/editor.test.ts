@@ -1339,7 +1339,7 @@ describe('music editor interaction fixes', () => {
   })
 
   it('the palette has labelled buttons and remembers play on entry', async () => {
-    localStorage.removeItem('gladoffice-music-play-on-entry')
+    localStorage.removeItem('gladoffice.music.playOnEntry')
     const { host } = await open()
     const palette = host.querySelector('.music-palette')!
     expect(palette.getAttribute('role')).toBe('toolbar')
@@ -1352,14 +1352,14 @@ describe('music editor interaction fixes', () => {
     sound.click()
     flushSync()
     expect(sound.getAttribute('aria-pressed')).toBe('false')
-    expect(localStorage.getItem('gladoffice-music-play-on-entry')).toBe('off')
+    expect(localStorage.getItem('gladoffice.music.playOnEntry')).toBe('off')
     const again = await open()
     expect(
       again.host
         .querySelector(`.music-palette [aria-label="${en.playOnEntry}"]`)!
         .getAttribute('aria-pressed'),
     ).toBe('false')
-    localStorage.removeItem('gladoffice-music-play-on-entry')
+    localStorage.removeItem('gladoffice.music.playOnEntry')
   })
 })
 

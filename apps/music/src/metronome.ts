@@ -13,8 +13,8 @@ export interface MetronomeSettings {
   countIn: 0 | 1 | 2
 }
 
-const ON_KEY = 'gladoffice-music-metronome'
-const COUNT_IN_KEY = 'gladoffice-music-count-in'
+const ON_KEY = 'gladoffice.music.metronome'
+const COUNT_IN_KEY = 'gladoffice.music.countIn'
 
 export function readMetronome(): MetronomeSettings {
   const count = Number(readLocalPref(COUNT_IN_KEY))

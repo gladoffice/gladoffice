@@ -22,7 +22,7 @@ vi.mock('../../keep/apply', async (original) => {
   }
 })
 
-const KEY = 'gladoffice-template-preview'
+const KEY = 'gladoffice.artboard.templatePreview'
 
 const poster: Template = {
   id: 'poster-1',

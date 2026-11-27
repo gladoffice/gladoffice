@@ -210,19 +210,19 @@ describe('explicit local key storage', () => {
   it('stores keys only in memory by default and clears a previous remembered copy', async () => {
     const store = storage()
     await setConfiguration(config)
-    expect(store.set).toHaveBeenCalledWith('gladoffice.ai.configuration.v1', null)
+    expect(store.set).toHaveBeenCalledWith('gladoffice.ai.configuration', null)
     expect((await getConfiguration())?.apiKey).toBe(config.apiKey)
   })
   it('writes a key only after the user chooses remember and forget removes it', async () => {
     const store = storage()
     await setConfiguration({ ...config, remember: true })
     expect(store.set).toHaveBeenCalledWith(
-      'gladoffice.ai.configuration.v1',
+      'gladoffice.ai.configuration',
       expect.objectContaining({ remember: true }),
     )
     await forgetConfiguration()
     expect(await getConfiguration()).toBeNull()
-    expect(store.set).toHaveBeenLastCalledWith('gladoffice.ai.configuration.v1', null)
+    expect(store.set).toHaveBeenLastCalledWith('gladoffice.ai.configuration', null)
   })
   it('reports quota failure rather than pretending the key was saved', async () => {
     const store = storage()

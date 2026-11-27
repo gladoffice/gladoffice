@@ -61,7 +61,7 @@ for (const kind of ['Design', 'Web'] as const) {
   })
 
   test(`${kind} phone templates and command dialogs remain operable`, async ({ page }) => {
-    await startMobile(page, 'en', { 'gladoffice-theme': 'dark' })
+    await startMobile(page, 'en', { 'gladoffice.ui.theme': 'dark' })
     await clickReachable(page.locator(`.create-card.${kind.toLowerCase()}`))
     const frame = await editor(page, 'design')
     await clickReachable(frame.getByRole('button', { name: 'Templates', exact: true }).first())

@@ -72,7 +72,7 @@ Part of [music.md](../music.md).
   go to its ends, Enter or Space opens the chord or selects the bar), so a long score
   does not put hundreds of stops before the panel. Test
   (`apps/music/tests/editor.test.ts`): `chord symbols and bar numbers are one tab stop
-  each and arrows move along them`. Alt+↑/↓ switches notes tracks at the same musical
+each and arrows move along them`. Alt+↑/↓ switches notes tracks at the same musical
   position, and ←/→ starts or moves note selection across bars. Shortcuts run only on
   the score surface or editor body; native controls keep Space and Enter activation. A
   pointer click (mouse, pen or touch) on a toolbar or palette button gives focus back to
@@ -80,7 +80,7 @@ Part of [music.md](../music.md).
   so the note keys and Space work right after picking a value with the mouse; a button
   pressed with the keyboard keeps focus, so keyboard users tab on through the palette.
   Test (`apps/music/tests/editor.test.ts`): `a pointer click on a palette button gives
-  focus back to the score, a keyboard press keeps it`.
+focus back to the score, a keyboard press keeps it`.
 - **Insert**: clicking a rest on the staff writes a note of the palette's value at the
   clicked pitch (the key signature's accidental applies) and selects the next event
   (Note entry and editing). N, which inserted a copy of the selected note, is retired.
@@ -95,13 +95,13 @@ Part of [music.md](../music.md).
   End go to the first and last, Escape closes it and gives focus back to the score.
   The palette's "Shorter notes" menu (•••) closes on Escape and on a press outside it.
   Tests (`apps/music/tests/editor.test.ts`): `the bar menu takes arrow keys, Home, End
-  and Escape, and opens from the bar-number strip and a touch press`, `Shorter notes
-  closes on Escape and on a press outside`.
+and Escape, and opens from the bar-number strip and a touch press`, `Shorter notes
+closes on Escape and on a press outside`.
 - **No native tooltip on the score**: the score surface carries the keyboard summary
   (`keyboardShortcuts`) as its accessible description (`aria-describedby`), not as a
   `title`, so no tooltip covers the staff while notes are placed. Test
   (`apps/music/tests/editor.test.ts`): `the score has no tooltip and describes its keys
-  to assistive technology`.
+to assistive technology`.
   Bar toolbar actions use the explicitly selected bars and are disabled without one;
   with a range of bars selected each acts on the whole range, as one undo step: Add bar
   adds as many empty bars after it, Duplicate copies it as a block after it
@@ -111,8 +111,8 @@ Part of [music.md](../music.md).
   the range ended the score). With bars selected, Delete, Backspace, 0 and the palette's
   rest button clear them as Ctrl/⌘+X does (`clear_bars` with the chord symbols, every
   notes track), without copying. Tests (`apps/music/tests/editor.test.ts`): `the toolbar's
-  bar commands act on the whole selected range and keep a selection`, `Delete clears the
-  selected bars as cut does, without copying`.
+bar commands act on the whole selected range and keep a selection`, `Delete clears the
+selected bars as cut does, without copying`.
 - **Top row** (owner, 2026-11-17): the File row's menu buttons, menus and toolbar buttons
   are the SVG family's (shell.md, Editor families): no border box at rest, the kind colour
   for a pressed one, menus with the File menu's surface and rows. Music's toolbar buttons
@@ -123,7 +123,7 @@ Part of [music.md](../music.md).
   Metronome, Marks, Suggest chords); a pressed button's label and icon take the kind's hover
   shade (`--kind-music-accent-hover`), which reaches 4.5:1 on that fill in both themes where
   the plain accent does not in dark (3.9:1). Test: `a pressed toolbar button's label reaches
-  4.5:1 on its kind fill in both themes` (`apps/music/tests/theme.test.ts`). The groups (view, transport, marks, bars) are parted
+4.5:1 on its kind fill in both themes` (`apps/music/tests/theme.test.ts`). The groups (view, transport, marks, bars) are parted
   by the shared 16 px divider (`.gladoffice-tool-separator`); Keyboard shortcuts left the
   row for the status bar (owner request, 2026-11-20). Library, right after quick access, is
   the shared library button (shell.md, Editor families › Library button), whose look was
@@ -226,7 +226,7 @@ clicking, drags a note, adds a chord note, deletes and undoes`.
   outside an instrument's range is written as a note name ("Pitch E9 is outside
   Electric piano’s range A0–C8."), sharps for black keys. Test
   (`apps/music/tests/editor.test.ts`): `the issue count is a button that describes
-  every issue, with note names`.
+every issue, with note names`.
 - **Problems list** (owner decision #26, M-N7, 2026-11-14): the count opens a list
   (a popover above the status line, `aria-expanded` on the count) with one row per
   issue in the same words. A row with a place goes there and closes the list: an issue
@@ -394,7 +394,7 @@ one left).
   "That note would be outside the playable range." (`pitchOutOfRange`) and changes
   nothing; a note already outside may still be moved, so it can be brought back. Test
   (`apps/music/tests/editor.test.ts`): `a move out of the instrument's range is refused
-  with a message`.
+with a message`.
 - **Bars always stay full** (Bar integrity): Delete, Backspace and 0 turn the selected
   notes into rests of the same length. A shorter value leaves rests (in the meter's
   groups); a longer one consumes the following notes and rests. A note that would cross
@@ -450,7 +450,7 @@ one left).
   Korean commas) and each part at its first colon into keys and name, in two columns
   (`src/shortcut-rows.ts`, loaded with the list on first use). Escape and its close button
   close it. Tests: (`apps/music/tests/editor.test.ts`) `the shortcuts button is the last
-  control before Zoom out and opens the list`; (`apps/music/tests/shortcut-rows.test.ts`)
+control before Zoom out and opens the list`; (`apps/music/tests/shortcut-rows.test.ts`)
   `the shortcut summary splits into keys and names in every language`.
 
 - **Selection**: click a note, Shift-click to extend, or drag a box over the staff
@@ -465,7 +465,7 @@ one left).
   fits and says so in the status line: "The paste stopped at the end of the section;
   the rest of the clip was left out." (`pasteCut`). Test
   (`apps/music/tests/editor.test.ts`): `a paste cut at the end of the section says what
-  was left out`. These shortcuts reach the native clipboard in Chromium,
+was left out`. These shortcuts reach the native clipboard in Chromium,
   Firefox and WebKit and return keyboard focus to the score after the operation.
   **Paste as new bars** (owner decision #26, M-N4, 2026-11-14): Ctrl/⌘+Shift+V and the
   bar menu's "Paste as new bars" insert the clip as new bars after the selected bar (the
@@ -479,14 +479,14 @@ one left).
   where the browser lets it (`navigator.clipboard.readText`), else the editor's last
   copy; with nothing to paste the status line says "Copy notes or bars first, then paste
   them." (`pasteNothing`). Test (`apps/music/tests/editor.test.ts`): `paste as new bars
-  inserts the clip after the selected bar instead of overwriting`.
+inserts the clip after the selected bar instead of overwriting`.
 - **Second voice**: the palette's voice toggle (and V) edits voice 2 of the staff. A
   bar without voice 2 offers a full-bar rest there to write into; clicking a note of the
   other voice switches to it.
 - **Play on entry**: a written, chorded, dragged or moved note sounds for 0.6 s with the
   track's instrument (rendered in a separate render Worker from a one-beat score). The
   speaker toggle turns it off; the choice is kept per browser in
-  `localStorage['gladoffice-music-play-on-entry']` (`on` / `off`, wrapped in try/catch).
+  `localStorage['gladoffice.music.playOnEntry']` (`on` / `off`, wrapped in try/catch).
 - **Phone layout**: at 760 px and below the side panel is a bottom sheet that starts
   collapsed to its tab strip, so the score gets most of the screen; a tab, its handle
   (an expand button with `aria-expanded`) or the Marks button opens it, up to 60 % of
@@ -506,10 +506,10 @@ one left).
     writes" changes the piece (the edit 8.3 saw on touch), "select first" does not;
   - the second note landing at the wrong pitch (1.2) came from the banner moving the
     staff, fixed by the overlay banners, not from the rule.
-  So the desktop keeps "the first click selects, a click at a rest then writes": one
-  extra click per melody against a mouse that can never select a rest and accidental
-  edits. Test (`apps/music/tests/entry.test.ts`): `a click at a rest writes only once a
-  rest is selected; on touch only a second tap on the selected rest writes`.
+    So the desktop keeps "the first click selects, a click at a rest then writes": one
+    extra click per melody against a mouse that can never select a rest and accidental
+    edits. Test (`apps/music/tests/entry.test.ts`): `a click at a rest writes only once a
+rest is selected; on touch only a second tap on the selected rest writes`.
 - **Touch**: tap to select, tap the selected rest again to write, drag a note to move it (the page does not scroll
   while a note is dragged), long press for a chord note. The palette wraps on narrow
   screens and its buttons keep at least the control height.
@@ -525,7 +525,7 @@ one left).
   the toolbar and palette tools, panel tabs, toggles, chips, steps, selects, fields,
   menu rows and the bar-number strip grow to 44 px. Test
   (`apps/music/tests/theme.test.ts`): `music controls meet the desktop hit-area sizes
-  and grow to 44 px on touch`.
+and grow to 44 px on touch`.
 
 Tests (`apps/music/tests/entry.test.ts`): `splits a rest into rests of the picked value
 by the meter's beat groups`, `a value as long as the rest leaves it`, `writes a note
@@ -578,10 +578,9 @@ jumps; repeats are not written out, and playback still expands them.
   (the drum kit freezes every drum track), one undo step.
 - **Show accompaniment tracks**: a toolbar toggle, on by default, hides or shows the
   accompaniment staves. It is remembered per document in this browser
-  (`localStorage['gladoffice-music-accompaniment:<file id>']`, `on` / `off`, wrapped so a
-  blocked storage only loses the memory); the old `gladoffice-music-view:<file id>` key
-  is no longer read. The editor exposes the state (`EditorHandle.showAccompaniment()`)
-  for the PDF and image export.
+  (`localStorage['gladoffice.music.accompaniment:<file id>']`, `on` / `off`, wrapped so a
+  blocked storage only loses the memory). The editor exposes the state
+  (`EditorHandle.showAccompaniment()`) for the PDF and image export.
 - A score with only auto tracks just shows them.
 - Systems break by the page width and never run past the page.
 - Tests (`apps/music/tests/full-score.test.ts`): `music score draws auto tracks with the
@@ -634,7 +633,7 @@ banner closes with its × button and the staff stays put`.
   "tune"); an opened or saved `.gladmusic` file keeps its file name, extension included
   (shell.md, Tabs › Names). Saving still writes `<name>.gladmusic`. Test
   (`apps/music/tests/mount.test.ts`): `an unsaved song's tab name has no extension, an
-  opened file keeps its file name`.
+opened file keeps its file name`.
 - **The example song** is Pachelbel's Canon from the music library (owner, 2026-10-25;
   `classical-pachelbel-canon`, fetched through `@gladoffice/music-library/files` from our
   own origin when asked for, never bundled). It opens in its own tab named after its
@@ -661,8 +660,8 @@ step (owner, 2026-10-25):
   whose instrument's range centres below middle C (cello, bass instruments) starts near
   that centre rather than in the treble octave. Test (`apps/music/tests/ui2.test.ts`):
   `a new notes track gets a numbered name, is selected and starts in its instrument's
-  octave`. Test (`apps/music/tests/ui2.test.ts`): `Add track sits at the top of the
-  Tracks tab, above the tracks`.
+octave`. Test (`apps/music/tests/ui2.test.ts`): `Add track sits at the top of the
+Tracks tab, above the tracks`.
 - **Mixer rows** (owner, 2026-11-14, #27, M-N5: every setting of every track open made
   the tab about 1700 px long for the starter's seven tracks). Each track is one compact
   mixer row of two 28 px lines in the 300 px panel (one line cannot hold six usable
@@ -672,15 +671,15 @@ step (owner, 2026-10-25):
   rest: Move up, Move down, Duplicate, Delete, the Name field, the reverb send, the
   accompaniment pattern (drum steps, arpeggio speed, lowest note) and the Sound
   parameters; every track starts closed. Tests (`apps/music/tests/ui2.test.ts`): `each
-  track is a compact mixer row: name, instrument, level, pan, mute and solo, the rest
-  behind Track settings`.
+track is a compact mixer row: name, instrument, level, pan, mute and solo, the rest
+behind Track settings`.
 - **Mix for** (owner, 2026-11-14, #28): a select above the rows, Whole song (the default)
   or a section by name. With a section chosen, each row's Level and M are that track's
   level and mute in that section (`set_section_mix`; the level reads from −24 to +12 dB,
   0 = the track's own level); the instrument, pan, solo and the settings stay the song's,
   as solo is song-wide (Score model, Section mix). A deleted section falls back to Whole
   song. Test (`apps/music/tests/ui2.test.ts`): `Mix for a section sets that section's level
-  and mute, one undoable step each`.
+and mute, one undoable step each`.
 - **Delete**, **Duplicate**, **Move up** and **Move down** buttons on every track run
   `delete_track` (refused for the last track; the status bar says that undo brings it
   back), `duplicate_track` and `move_track`. A grip (⠿) drags a track onto another
@@ -694,7 +693,7 @@ step (owner, 2026-10-25):
   (`aria-label`); a muted track's name on the score is dimmed (opacity, no colour of
   its own). An accompaniment track's **Lowest note** shows the note's name ("A3")
   beside its number. Test (`apps/music/tests/ui2.test.ts`): `mute and solo are named in
-  full, a muted staff is dimmed and the lowest note shows its name`.
+full, a muted staff is dimmed and the lowest note shows its name`.
 - **Rename** (owner, 2026-11-02): double-clicking a track's name in its header, or
   pressing Enter or F2 on the focused name, turns it into a text field holding the name
   as shown; the track's settings also have a **Name** field under its buttons. Enter or
@@ -742,9 +741,9 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   runs the ops and the select goes back to its first option. It is hidden while the score
   has no auto track.
 - Tests (`packages/music-core/tests/styles.test.ts`): `every accompaniment style sets the
-  band's patterns, keeping registers, overrides and other drum voices`, `styles are offered
-  by meter and their drum rows fit the bar`; (`apps/music/tests/ui2.test.ts`): `an
-  accompaniment style sets the band's patterns in one undoable step`.
+band's patterns, keeping registers, overrides and other drum voices`, `styles are offered
+by meter and their drum rows fit the bar`; (`apps/music/tests/ui2.test.ts`): `an
+accompaniment style sets the band's patterns in one undoable step`.
 
 ### Suggest chords
 
@@ -771,8 +770,8 @@ M-P12, 2026-11-14).
 
 The transport has a **Metronome** toggle and a **Count-in** menu (No count-in, 1 bar,
 2 bars) (owner, 2026-10-25). Both are this browser's preferences
-(`localStorage['gladoffice-music-metronome']` `on`/`off` and
-`['gladoffice-music-count-in']` `0`/`1`/`2`, wrapped in try/catch), never the document's
+(`localStorage['gladoffice.music.metronome']` `on`/`off` and
+`['gladoffice.music.countIn']` `0`/`1`/`2`, wrapped in try/catch), never the document's
 (Metronome and count-in).
 
 - The player takes the clicks from the core (`metronomeClicks` over `arrange()`, the
@@ -795,7 +794,7 @@ playing`, `music metronome schedules clicks inside a loop as it wraps`
 The palette's **Piano keyboard** toggle (`aria-expanded`) shows a keyboard under the
 score, C2 to C7, scrolled so middle C is near its start; it scrolls sideways on narrow
 screens, where its keys are larger (40 px white keys). The choice is kept per browser
-(`localStorage['gladoffice-music-piano']`). A key writes its pitch at the cursor with the
+(`localStorage['gladoffice.music.piano']`). A key writes its pitch at the cursor with the
 note-entry model: on a rest the palette's input value, on a note its pitch only, then
 auto-advance, and play on entry sounds it; with nothing selected it starts at the
 track's first event. Shift+click adds the pitch to the selected note's chord. Keys are
@@ -818,11 +817,11 @@ those bars of every notes track (chords and keys stay).
   20–300 (`BPM_RANGE`), or none, is refused: the field shows the song's tempo again and
   the status line says "Tempo must be between 20 and 300." (`tempoRange`). Test
   (`apps/music/tests/editor.test.ts`): `the tempo field refuses a value out of range,
-  names the limits and shows the tempo in use`. The score shows no
+names the limits and shows the tempo in use`. The score shows no
   opening tempo mark unless **Show tempo on the score** (Song tab, off by default) is
   on; tempo changes written in bars (`tempo`, ramps, mid-bar tempos) always show. The
   choice is remembered per document in this browser
-  (`localStorage['gladoffice-music-tempo-mark:<file id>']`) and the PDF and image
+  (`localStorage['gladoffice.music.tempoMark:<file id>']`) and the PDF and image
   exports follow it (`ScoreExportOptions.tempo`, default off; the CLI's `music render`
   too).
 - **The title in place** (owner decision #26, M-N8, 2026-11-14): a double click on the
@@ -830,13 +829,13 @@ those bars of every notes track (chords and keys stay).
   or leaving it sets the title (`set_meta {title}`, one undo step), Escape keeps the old
   one, and an empty or blank title keeps the old one. The Song tab's Title field stays.
   Test (`apps/music/tests/editor.test.ts`): `a double click on the title renames the
-  song in place`.
+song in place`.
 - **Key and time signature** of the song stay in the Song tab (`set_global`). A time
   signature change (here or at a bar) that leaves fewer notes, because they no longer
   fit the shorter bars (Bar integrity), says so in the status line: "Notes that no
   longer fit the new time signature were removed: 6. Undo brings them back."
   (`timeSigRemoved`). Test (`apps/music/tests/ui2.test.ts`): `a time signature change
-  that removes notes says how many`.
+that removes notes says how many`.
 - **Pickup (anacrusis)**: None, or 1 to n−1 beats of the time signature ("1/4", "2/4",
   …) for the first bar of the first played section (`set_bar {partial}`).
 - **Changes at bar N**: with a bar selected, its key change, time signature change
@@ -849,7 +848,7 @@ those bars of every notes track (chords and keys stay).
   and the field shows the bar's ending again. Every change is one undo step, and the
   score, playback and the exports follow (they already draw, play, import and export
   repeats). Test (`apps/music/tests/ui2.test.ts`): `music song tab writes repeat signs
-  and voltas at the selected bar`.
+and voltas at the selected bar`.
 
 Tests (`apps/music/tests/ui2.test.ts`): `music tracks: add, duplicate, reorder and
 delete as undoable steps`, `music suggest chords previews in colour and accepts as one
@@ -949,18 +948,18 @@ the drawn staff reports (`DrawnStaff.lyrics`).
   note to its new system and keeps what was typed and the caret.
 - **Keys in the field**:
 
-  | Key                | Action                                                                                                         |
-  | ------------------ | -------------------------------------------------------------------------------------------------------------- |
-  | Space              | write the syllable as the end of its word and go to the next sung note                                         |
-  | - (hyphen)         | write the syllable as a part of a word (a dashed link to the next syllable) and go to the next sung note       |
-  | _ (underscore)     | write the syllable holding over the next note (`extend`, a melisma line) and go to the note after that         |
-  | Tab / Shift+Tab    | write the syllable and go to the first sung note of the next / previous bar                                    |
-  | Shift+Space        | write the syllable and go back to the previous sung note                                                       |
-  | ↓ / ↑              | write the syllable and go to the next / previous verse of the same note (verses 1–8)                           |
-  | Enter, Escape      | write the syllable and leave; the note stays selected and the score has focus again                            |
+  | Key             | Action                                                                                                   |
+  | --------------- | -------------------------------------------------------------------------------------------------------- |
+  | Space           | write the syllable as the end of its word and go to the next sung note                                   |
+  | - (hyphen)      | write the syllable as a part of a word (a dashed link to the next syllable) and go to the next sung note |
+  | _ (underscore)  | write the syllable holding over the next note (`extend`, a melisma line) and go to the note after that   |
+  | Tab / Shift+Tab | write the syllable and go to the first sung note of the next / previous bar                              |
+  | Shift+Space     | write the syllable and go back to the previous sung note                                                 |
+  | ↓ / ↑           | write the syllable and go to the next / previous verse of the same note (verses 1–8)                     |
+  | Enter, Escape   | write the syllable and leave; the note stays selected and the score has focus again                      |
 
   "Write the syllable" means one `set_lyric {section, bar, note, track, voice, verse,
-  text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `extend`),
+text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `extend`),
   and nothing when it did not. An empty
   field removes the note's syllable of that verse (`text: null`). `syllabic` follows from
   how the user ends the syllable and from the syllable before it in the verse: a hyphen
@@ -981,6 +980,7 @@ the drawn staff reports (`DrawnStaff.lyrics`).
   Enter, Escape and a press outside the score close the field even when the syllable
   cannot be written (its note has become a rest meanwhile, as an agent's edit through the
   live surface can do); other keys that are refused keep the field where it is.
+
 - **Touch and the on-screen keyboard**: the field is a real `<input>` (`inputmode="text"`,
   `enterkeyhint="next"`, autocapitalise and autocorrect off), so a phone's keyboard opens
   for it and its Enter key leaves. On-screen keyboards often send no key codes for Space
@@ -1037,11 +1037,11 @@ Owner decision, 2026-11-13 (Alpha; report M-B3, M-D3, M-N3).
   - at least the room to write two ledger lines above and below the staff (where the
     ghost note can go), and 14 px clear between one staff's lowest mark and the next
     one's highest, as print spacing keeps.
-  A staff of notes inside the staff with no marks then takes about a third less height
-  than before, and a staff with high notes, several verses or many marks takes more, so
-  staves never overlap. The system's height follows (`SystemSpec.staffTops` and
-  `height`, which print spacing already uses). Print spacing (Score PDF and image) keeps
-  its measured second drawing; the editor's estimate is its first drawing.
+    A staff of notes inside the staff with no marks then takes about a third less height
+    than before, and a staff with high notes, several verses or many marks takes more, so
+    staves never overlap. The system's height follows (`SystemSpec.staffTops` and
+    `height`, which print spacing already uses). Print spacing (Score PDF and image) keeps
+    its measured second drawing; the editor's estimate is its first drawing.
 - **Zoom**: the score zooms from 50 % to 200 %. Zooming scales the drawn music (CSS
   `zoom` on the page, so the notation, its overlays and the lyrics field scale together
   and pointer positions are divided by the zoom) and lays the systems out again for the
@@ -1141,9 +1141,9 @@ and a stray tap on a rest wrote a note into a piece the user only wanted to hear
 - **Edit** switches to the editing layout for the rest of the session: one control, no way
   back short of reopening (owner: "one control to switch to editing").
 - Tests (`apps/music/tests/ui2.test.ts`): `a phone-sized window opens a score in the listen
-  layout, which cannot edit it until Edit`, `a new song on a phone opens for editing`.
+layout, which cannot edit it until Edit`, `a new song on a phone opens for editing`.
   E2E (`e2e/web/music-phone-listen.spec.ts`): `music phone opens a score to listen, Edit
-  switches to editing`.
+switches to editing`.
 
 ### Agent surface
 
@@ -1192,7 +1192,7 @@ changed in plain words, in the interface language`).
   score (the score's sections in order). The run budget treats such an edit as still
   composing, as a deck with empty pages (ai.md, Run budget; owner, 2026-11-14, #21).
   Acceptance (`apps/music/tests/surface.test.ts`): `music_apply lists the bars still to
-  write after the written notes`.
+write after the written notes`.
 - `music_check {}`: the checker's findings as JSON (`code`, `severity`, section, bar,
   note, track, message), the same list `music_check` gives outside agents.
 - `music_harmonize {section, bar?, toBar?, track?, voice?}`: chord suggestions from the
@@ -1203,7 +1203,7 @@ changed in plain words, in the interface language`).
   dock (music-library.md › Agent tools); the prompt names them for "find a piece" requests.
 - `scoreText` lives in `music-core` (`score-text.ts`), so the CLI's `music_read` gives the
   same text. A section's line names its id as such (`Section id "a", name "Verse" (8
-  bars)`): models used the name where ops take the id.
+bars)`): models used the name where ops take the id.
   A track's line ends with its clef when one is set (`; clef tenor`), so a model sees the
   clef `set_track_clef` set (owner decision #5, 2026-11-14). Test
   (`apps/music/tests/agent-read.test.ts`): `a track's line names its clef when one is set`.
@@ -1220,8 +1220,8 @@ selection reads as track, section and bars, once`.
   `set_section_mix` lowers, raises or mutes a track there. `music_read` lists a section's
   mix under its line (`  mix in this section: kick muted, pad +4 dB`). Acceptance
   (`apps/music/tests/agent-read.test.ts`): `the prompt and the guide point one section's mix
-  to set_section_mix`; (`packages/music-core/tests/ops.test.ts`): `the score text lists a
-  section's mix`.
+to set_section_mix`; (`packages/music-core/tests/ops.test.ts`): `the score text lists a
+section's mix`.
 - Acceptance: `music surface checks the score and suggests chords without
 editing` (`apps/music/tests/surface.test.ts`).
 - Run undo undoes a run's batches while they are still the latest changes, and answers

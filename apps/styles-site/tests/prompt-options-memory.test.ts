@@ -90,7 +90,9 @@ it('the prompt box opens with the options chosen last time', async () => {
   await fireEvent.change(fonts, { target: { value: 'google' } })
   await fireEvent.click(links!)
   await fireEvent.click(short!)
-  await waitFor(() => expect(localStorage.getItem('gladoffice-style-prompt')).toContain('deck'))
+  await waitFor(() =>
+    expect(localStorage.getItem('gladoffice.styles.promptOptions')).toContain('deck'),
+  )
   cleanup()
 
   const second = await box()
@@ -109,7 +111,7 @@ it('the prompt box opens with the options chosen last time', async () => {
   expect(short2!.checked).toBe(true)
   // unknown stored values are ignored
   cleanup()
-  localStorage.setItem('gladoffice-style-prompt', '{"kind":"rocket","lang":"xx"}')
+  localStorage.setItem('gladoffice.styles.promptOptions', '{"kind":"rocket","lang":"xx"}')
   const third = await box()
   expect((third.container.querySelector('select.prompt-kind') as HTMLSelectElement).value).toBe(
     'any',

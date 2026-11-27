@@ -692,7 +692,7 @@ with text to the end of the video`.
   its absolute start, and writes `at` on the scene's automatic steps (`toAbsolute`, 1:
   the moved one at its new start, never before its element's start, every other at the
   start it had), so no other step moves whatever followed the moved one. Snapping (on by default; the choice is remembered in this
-  browser as the panel's fold and zoom are, `localStorage['artboard:timeline-snap']`, so a
+  browser as the panel's fold and zoom are, `localStorage['gladoffice.video.timelineSnap']`, so a
   blocked storage keeps it for the visit: `components/video/state.test.ts` `the snapping
 choice is kept in this browser`): to the playhead, to other bars' edges, to
   scene ends, to 100 ms. Every drag is one undo step.

@@ -92,7 +92,7 @@ const WAIT = { timeout: 20_000 }
 afterEach(() => {
   f.uses = []
   f.prepared = []
-  localStorage.removeItem('gladoffice-svg-export-text')
+  localStorage.removeItem('gladoffice.svg.exportText')
   document.body.replaceChildren()
 })
 

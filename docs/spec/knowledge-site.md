@@ -65,8 +65,8 @@ visual reference; this spec is what the built site must do.
   page's app (`appDoes`, `lib/apps.ts`: Presentation also does a `.glad` deck's), and a format
   that some app opens but none writes, its own file included, is open-only (`isOpenOnly`). App
   names come from the shell dictionary (`label_<kind>`, the Home card titles). Tests: `every
-  conversion page's pair is a real capability`, `an open-only format is never a target and the
-  map marks it`.
+conversion page's pair is a real capability`, `an open-only format is never a target and the
+map marks it`.
 - **Verified facts only.** Every statement about GladOffice in a page is backed by a spec, the
   code or a test, and the English content file records where (`src`, below). What the specs
   plan but the app does not do yet is either left out or marked **coming**; a page never says
@@ -113,12 +113,12 @@ visual reference; this spec is what the built site must do.
   Grotesque, more under a CJK face), so the link never makes the sentence's line taller;
   `white-space: nowrap` keeps the mark with its name. Acceptance
   (`e2e/styles-site/knowledge.spec.ts`): `the intro's logo sits on its name like the top
-  bar's logo, scaled to the text` (the centres within 1 px, the ring and the gap within 1 px
+bar's logo, scaled to the text` (the centres within 1 px, the ring and the gap within 1 px
   of the bar's scaled by the name's size, the line height unchanged).
   The rest of the sentence stays plain text outside the link, wherever `{brand}` sits in a
   language. Acceptance (`apps/styles-site/tests/knowledge-brand.test.ts`): `the intro's logo
-  and name are one link to home with the shared smile hook`, `the shared smile rule plays on
-  hover and keyboard focus and stops for reduced motion`.
+and name are one link to home with the shared smile hook`, `the shared smile rule plays on
+hover and keyboard focus and stops for reduced motion`.
   The words are site-wide strings (`introLead`, `intro<Card>` and `intro<Card>Text` in
   `src/knowledge/i18n/en.ts`, rendered with the text marks) and the glyphs one list in
   `components/GladLine.astro`; the intro is the only place the suite's promises are stated:
@@ -131,7 +131,7 @@ visual reference; this spec is what the built site must do.
   chevron button at the end of the lead line ("Show or hide the details", `introToggle`,
   `aria-expanded`, `aria-controls` the cards) folds the intro to the lead line alone and opens
   it again; the chevron points up while open, down while folded. The choice is remembered per
-  viewer in `localStorage['gladoffice-knowledge-intro']` (`closed` or `open`), every access in
+  viewer in `localStorage['gladoffice.knowledge.intro']` (`closed` or `open`), every access in
   a `try`; a small inline script in the head sets the class `glad-min` on `<html>` before the
   first paint, so a folded intro never flashes open. Without script, or without storage, the
   page shows the intro open and the button stays hidden. At 760 px and narrower it moves to
@@ -156,13 +156,13 @@ visual reference; this spec is what the built site must do.
 
 ## URLs
 
-| Page            | English                   | Other languages                  |
-| --------------- | ------------------------- | -------------------------------- |
-| Hub             | `/knowledge`              | `/<lang>/knowledge`              |
-| All apps        | `/apps`                   | `/<lang>/apps`                   |
-| An app          | `/apps/<slug>`            | `/<lang>/apps/<slug>`            |
-| All formats     | `/formats`                | `/<lang>/formats`                |
-| A format        | `/formats/<ext>`          | `/<lang>/formats/<ext>`          |
+| Page            | English                       | Other languages                      |
+| --------------- | ----------------------------- | ------------------------------------ |
+| Hub             | `/knowledge`                  | `/<lang>/knowledge`                  |
+| All apps        | `/apps`                       | `/<lang>/apps`                       |
+| An app          | `/apps/<slug>`                | `/<lang>/apps/<slug>`                |
+| All formats     | `/formats`                    | `/<lang>/formats`                    |
+| A format        | `/formats/<ext>`              | `/<lang>/formats/<ext>`              |
 | All conversions | `/conversions`                | `/<lang>/conversions`                |
 | A conversion    | `/conversions/<from>-to-<to>` | `/<lang>/conversions/<from>-to-<to>` |
 
@@ -174,7 +174,7 @@ visual reference; this spec is what the built site must do.
   `convert`; only the address changes, in one place (`pathOf`, `lib/links.ts`), which every
   link, canonical, hreflang, sitemap entry, breadcrumb and JSON-LD address goes through.
   Nothing was published under `/convert`, so there are no redirects. Test: `conversion pages
-  live under /conversions and nothing links to /convert`.
+live under /conversions and nothing links to /convert`.
 - **App slugs** are the app's new-link slugs: `doc`, `sheet`, `slides`, `pdf`, `design`,
   `site`, `movie`, `text`, `music`, `image`, `svg`, `audio`; viewers by kind id: `ebook`,
   `archive`, `font`, `email`, `calendar`, `notebook`, `video`, `model`, `paged`, `cad`. The
@@ -653,28 +653,28 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   the word for app stays an app (OpenCC's word, never the interface's Apply) and the Slides
   app takes Taiwan's word for a presentation, as its interface name does (2026-11-17).
   Acceptance (`tools/tests/zh-tw.test.mjs`): `the Knowledge pages get zh-TW from zh,
-  git-ignored, with the app word kept as an app`.
+git-ignored, with the app word kept as an app`.
 - Translation follows AGENTS.md (the interface translator with `docs/spec/i18n.md`'s
   glossary); nothing in this spec is translated by the coordinating model. The site's own words
   are one dictionary a language, `src/knowledge/i18n/<lang>.ts`, `satisfies Record<KnowledgeKey,
-  string>` against English, so a missing key is a type error; the zh-TW one is generated from
+string>` against English, so a missing key is a type error; the zh-TW one is generated from
   zh like the other interface dictionaries (`OPTIONAL_UI_SOURCES` in `tools/zh-tw.mjs`,
   git-ignored), with the word for app kept as an app, as on the pages. Every language has one
   (KT1, 2026-11-17). It is one of the dictionary sets of `tools/i18n-untranslated.mjs`, so a
   value left in English is listed and sent with the next interface translation package (2026-11-20). Acceptance (`apps/styles-site/tests/knowledge-chrome.test.ts`): `every
-  language has the Knowledge interface strings, with English's placeholders and marks`.
+language has the Knowledge interface strings, with English's placeholders and marks`.
 - **App names** in a language are the shell's names in that language (`label_<card>` of
   `apps/web/src/i18n/<lang>.ts`), on buttons, breadcrumbs, cards and maps, so the page names the
   app the way the app's Home does. Acceptance: `app names in a language are the shell's names in
-  that language`.
+that language`.
 - **Right to left** (ar, he). The page is `dir="rtl"`; what is Latin and ordered stays left to
   right inside it: each extension chip and each linked format icon is `dir="ltr"` (so `.pdf`
   never reads `pdf.`), and inline code is `direction: ltr; unicode-bidi: isolate`. Arrows that
   point from one format to the other follow the reading direction: the conversion page's big
   arrow and the small pair arrow are mirrored, so they point at the target, and the breadcrumbs'
   separators sit on the inline-start side. Acceptance (unit): `chips and linked format icons are
-  left to right`; (E2E, `e2e/styles-site/knowledge.spec.ts`): `a right-to-left page keeps
-  extensions left to right and points the conversion arrow at the target` (2026-11-17).
+left to right`; (E2E, `e2e/styles-site/knowledge.spec.ts`): `a right-to-left page keeps
+extensions left to right and points the conversion arrow at the target` (2026-11-17).
 
 ## Search engines
 

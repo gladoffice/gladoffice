@@ -917,11 +917,11 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
     frames' `<base target>` has no address). The CSP allows no form submissions (`form-action 'none'`) and no code made
     from strings (no `'unsafe-eval'`): zod, which probes for `new Function` before it
     compiles its object parsers, runs `jitless` in the shell and the editor frame, set
-    before anything else loads except the Trusted Types default policy and the
-    connect-src meta (Connections narrowed at startup), which come first and never reach
-    zod (`apps/web/src/zod-jitless.ts`;
+    after the Trusted Types default policy, the shell's stored-key migration and the
+    connect-src meta (Connections narrowed at startup). Those modules never reach zod
+    (`apps/web/src/zod-jitless.ts`;
     `apps/web/tests/zod-jitless.test.ts`: `zod parses without making code from strings`,
-    `the shell and the editor frame set it before anything but the Trusted Types policy and connect-meta`). It is a header
+    `the shell and editor frame disable zod JIT before loading the app`). It is a header
     only: the desktop app loads the same `dist/` under its own CSP, and a second policy
     in a `<meta>` tag would also apply there and block its IPC.
     `frame-src` allows `https:` for embeds the user added and previews
@@ -1009,11 +1009,11 @@ submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
     `_headers` keeps a broad `connect-src` (`'self' blob: https:` and local http): a static
     file cannot know the hosts a user adds. Every page of the app on the web (the shell,
     each editor frame and the HTML-to-Word frame; not the content origin's pages, which
-    have their own policy) inserts, right after the Trusted Types default policy and before
-    any request,
-    `<meta http-equiv="Content-Security-Policy" content="connect-src …">`
-    (`apps/web/src/connect-meta.ts`). A second policy can only narrow, so the page may
-    then connect only to:
+    have their own policy) inserts a
+    `<meta http-equiv="Content-Security-Policy" content="connect-src …">` before any
+    request (`apps/web/src/connect-meta.ts`). The shell first migrates stored keys so the
+    policy reads the user's current allowed hosts. A second policy can only narrow, so the
+    page may then connect only to:
     - `'self'` and `blob:` (the header has no `data:` either);
     - our own sites the build names: the font, template, picture and music sites
       (`GLADOFFICE_FONTS_URL`, `GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_IMAGES_URL`,
@@ -1033,7 +1033,7 @@ submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
       settings refuse `[::1]`;
     - the hosts the user added: the AI settings dialog has one field, "Other hosts the app
       may connect to", one per line, saved in this browser (`localStorage`
-      `gladoffice-connect-hosts`, read synchronously at startup; HTTPS origins and local
+      `gladoffice.ai.connectHosts`, read synchronously at startup; HTTPS origins and local
       http only, at most 20; a bare wildcard such as `*` and a host with characters outside a
       host name, such as `;` or an encoded `%3B`, are refused, so an entry can never widen the
       list or add a directive). Because a policy cannot be widened, an added host works after
@@ -1061,7 +1061,7 @@ submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
     - Acceptance: `apps/web/tests/connect-meta.test.ts` (`narrows connect-src to our sites,
 the providers, local http and the added hosts`, `every source
 the meta allows is allowed by _headers`, `inserts nothing in the desktop app or on the
-dev server`, `every page entry imports it first, after the Trusted Types default policy`), `packages/ai-web/tests/connect-hosts.test.ts`
+dev server`, `every page entry narrows connections before loading the app`), `packages/ai-web/tests/connect-hosts.test.ts`
       (`every provider address the app knows is on the list`, `reads and keeps only valid
 added hosts`, `tells whether an address is allowed by a list of sources`), `packages/ai-web/tests/panel-hosts.test.ts` (`a custom endpoint on a host the
 page does not allow says to add it and reload`), Chromium `e2e/web/connect-meta.spec.ts`

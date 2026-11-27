@@ -36,7 +36,9 @@ describe('reader state', () => {
     expect(back.fraction).toBe(0.25)
     expect(back.bookmarks).toEqual([{ cfi: 'epubcfi(/6/4!/4/2/1:0)', label: 'Chapter One' }])
     expect(back.notes[0]).toMatchObject({ text: 'Hello', note: 'mine' })
-    expect(JSON.parse(localStorage.getItem('gladoffice-ebook')!).books[key]).toBeDefined()
+    expect(
+      JSON.parse(localStorage.getItem('gladoffice.ebook.readerState')!).books[key],
+    ).toBeDefined()
     // a book without an identifier is keyed by its bytes
     const a = await bookKey(undefined, new Uint8Array([1, 2, 3]))
     expect(a).toMatch(/^sha256:[0-9a-f]{64}$/)
@@ -48,7 +50,7 @@ describe('reader state', () => {
     let now = 1_000
     for (let i = 0; i <= MAX_BOOKS; i++)
       saveBook(`id:${i}`, { bookmarks: [], notes: [{ cfi: 'x', text: `book ${i}` }] }, now++)
-    const books = JSON.parse(localStorage.getItem('gladoffice-ebook')!).books
+    const books = JSON.parse(localStorage.getItem('gladoffice.ebook.readerState')!).books
     expect(Object.keys(books)).toHaveLength(MAX_BOOKS)
     expect(loadBook('id:0').notes).toEqual([])
     expect(loadBook('id:1').notes).toHaveLength(1)

@@ -576,7 +576,7 @@ describe('TemplateCard of a video template', () => {
     expect(system.clip()).toBeNull()
     vi.unstubAllGlobals()
     for (const level of ['reduced', 'off']) {
-      localStorage.setItem('gladoffice-motion', level)
+      localStorage.setItem('gladoffice.ui.motion', level)
       const set = renderFilm()
       await fireEvent.pointerEnter(set.card, { pointerType: 'mouse' })
       set.card.focus()

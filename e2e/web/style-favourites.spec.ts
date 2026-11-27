@@ -7,7 +7,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { fallbackFileApis } from './helpers'
 
-const KEY = 'gladoffice-style-favourites'
+const KEY = 'gladoffice.styles.favourites'
 
 test.beforeEach(async ({ page, request }) => {
   // a server without the style site answers with the app's own page (its SPA fallback)

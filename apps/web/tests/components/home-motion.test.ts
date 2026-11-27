@@ -116,7 +116,7 @@ it('hiding morphs the item into the hidden pill and moves the rest', async () =>
   expect(after.get(section)).toBe(recent)
   expect(document.documentElement.classList).toContain('home-motion')
   // the layout is saved as without motion
-  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toEqual(['docs'])
+  expect(JSON.parse(localStorage.getItem('gladoffice.home.layout')!).hidden).toEqual(['docs'])
   finish[0]!()
   await vi.waitFor(() => expect(names().size).toBe(0))
   expect(document.documentElement.classList).not.toContain('home-motion')

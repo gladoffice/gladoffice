@@ -106,7 +106,7 @@ with a name, a one-line description, a live preview and its parameters.
 - **Picker** (selection): "Starts" picks the trigger first (the current effect's trigger;
   a trigger the effect does not allow only changes the list until an effect is picked).
   Then a search box and the grouped list: Recently used (the last eight effects picked
-  anywhere, `localStorage['gladoffice-motion-recent']`, ignored where storage is blocked),
+  anywhere, `localStorage['gladoffice.artboard.motionRecent']`, ignored where storage is blocked),
   then the groups in the order of the table above. Search matches the label and the
   description in the UI language and in English and the id, every word of the query,
   accents and case ignored. Each entry is a button with its label; hovering or focusing it

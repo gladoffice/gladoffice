@@ -10,12 +10,15 @@ import { isLang } from '@gladoffice/i18n'
 import { setUpdateMode, updateInfo, type UpdateMode } from '../lib/desktop-updates'
 import { theme, toggleTheme } from '../lib/theme.svelte'
 import { changeLanguage } from '../lib/language-switch'
+import { LANGUAGE_KEY } from '../language'
+import { OFFLINE_MODE_KEY } from '../install-offer'
 import { currentLang } from '../i18n/runtime.svelte'
 import { hiddenHome, ui } from '../lib/ui.svelte'
 import { recent, refreshRecent } from '../lib/workspace.svelte'
 import { chooseOfflineMode } from '../lib/offline-mode.svelte'
 import type { Category } from './transfer-keys'
 import type { TransferHost } from './transfer'
+import { THEME_KEY } from './stored-keys'
 
 /** this browser (or the desktop app) as the export reads it and the import writes it */
 export const appHost = (): TransferHost => ({
@@ -57,13 +60,13 @@ export async function applyOnScreen(categories: readonly Category[]): Promise<vo
     recent.sort = sort === 'name' ? 'name' : 'date'
   }
   if (categories.includes('appearance')) {
-    const stored = readLocalPref('gladoffice-theme')
+    const stored = readLocalPref(THEME_KEY)
     if ((stored === 'dark' || stored === 'light') && stored !== theme.effective) toggleTheme()
-    const lang = readLocalPref('gladoffice-lang')
+    const lang = readLocalPref(LANGUAGE_KEY)
     if (lang && isLang(lang) && lang !== currentLang()) await changeLanguage(lang)
   }
   if (categories.includes('offline'))
-    chooseOfflineMode(readLocalPref('gladoffice-offline-mode') === 'full' ? 'full' : 'light', {
+    chooseOfflineMode(readLocalPref(OFFLINE_MODE_KEY) === 'full' ? 'full' : 'light', {
       start: false,
     })
 }

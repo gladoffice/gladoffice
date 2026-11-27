@@ -13,10 +13,10 @@ const TEMPLATE = 'presentation-brno-quiet-circle-report-g8302'
 
 test('lang overrides a stored choice and leaves the address', async ({ page }) => {
   await page.goto('/')
-  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'de'))
+  await page.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'de'))
   await page.goto('/?lang=fr&keep=1#/home')
   await expect(page.locator('html')).toHaveAttribute('lang', /^fr\b/)
-  expect(await page.evaluate(() => localStorage.getItem('gladoffice-lang'))).toBe('fr')
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice.ui.language'))).toBe('fr')
   // the route and other parameters stay; lang is gone, so a reload keeps the saved choice only
   await expect(page).toHaveURL(/\/\?keep=1#\/home$/)
   await page.goto('/?lang=xx')
