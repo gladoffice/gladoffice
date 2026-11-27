@@ -731,7 +731,7 @@ Depth road (`stage/road/*.test.ts`):
 Editor (`components/stage/*.test.ts`):
 
 - `Stage switches between Page mode and Stage mode`
-- `a deck without a stage offers the three kinds`
+- `a deck without a stage offers the kinds`
 - `the ribbon shows a marker per slide and dragging between two sets the gap`
 - `a stage edit is one undo step`
 - `in Page mode the stage is locked and a click goes through to the page`

@@ -3045,4 +3045,18 @@ export default {
   'Night|road scenery': '夜',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': '各セクションが停止位置になります',
+  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10); English until translated
+  '2D canvas|stage kind': '2D canvas',
+  'Slight depth|canvas stage': 'Slight depth',
+  'Decorations|canvas stage': 'Decorations',
+  'Shape|canvas decoration': 'Shape',
+  'Text|canvas decoration': 'Text',
+  'Picture…|canvas decoration': 'Picture…',
+  'Lift|canvas decoration': 'Lift',
+  'Remove|canvas decoration': 'Remove',
+  'Move the selected elements onto the plane|canvas stage': 'Move the selected elements onto the plane',
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage': 'Drag boards and decorations on the map; the corner handle scales, the round one turns.',
+  'Canvas map|canvas stage': 'Canvas map',
+  'Scale|canvas map': 'Scale',
+  'Turn|canvas map': 'Turn',
 } satisfies Record<MessageKey, string>

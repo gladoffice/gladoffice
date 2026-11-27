@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The reader's clean-up of a canvas stage (docs/spec/slides-stage.md, 10.1): string tests
 // only, no DOM. Unknown fields are kept as written; known ones are checked, clamped or dropped.
-import type { Element } from '../../types'
+import type { CanvasElement } from '../../types'
 import type { CanvasBoard, CanvasDecoration, CanvasStage, StageStop } from '../../types-stage'
 
 /** at most this many decorations */
@@ -38,7 +38,7 @@ function cleanDecorations(v: unknown): CanvasDecoration[] | undefined {
   for (const d of v) {
     // the shape of an element here; the reader also runs its own element check (elementProblem)
     if (!obj(d) || !obj(d.element)) continue
-    const element = d.element as unknown as Element & Raw
+    const element = d.element as unknown as CanvasElement & Raw
     if (typeof element.id !== 'string' || !element.id || typeof element.type !== 'string') continue
     if (!['x', 'y', 'width', 'height'].every((k) => num(element[k]))) continue
     if (ids.has(element.id)) continue

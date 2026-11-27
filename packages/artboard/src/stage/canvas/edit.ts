@@ -2,7 +2,7 @@
 // The canvas stage's edits (docs/spec/slides-stage.md, 10.7 and 10.8): pure functions on a
 // draft document, run by the ops inside their batch and by Stage mode inside
 // `editor.mapDocument` (one undo step each).
-import type { ArtboardDocument, Element } from '../../types'
+import type { ArtboardDocument, CanvasElement } from '../../types'
 import type { CanvasBoard, CanvasDecoration, CanvasStage } from '../../types-stage'
 import { stageOf, type StageTarget } from '../edit'
 import { MAX_DECORATIONS } from './sanitize'
@@ -35,11 +35,11 @@ export function addCanvasDecoration(stage: CanvasStage, decoration: CanvasDecora
 export function setCanvasDecoration(
   stage: CanvasStage,
   id: string,
-  patch: { element?: Partial<Element>; lift?: number | null },
+  patch: { element?: Partial<CanvasElement>; lift?: number | null },
 ): boolean {
   const d = stage.decorations?.find((x) => x.element.id === id)
   if (!d) return false
-  if (patch.element) d.element = { ...d.element, ...patch.element, id } as Element
+  if (patch.element) d.element = { ...d.element, ...patch.element, id } as CanvasElement
   if (patch.lift === null) delete d.lift
   else if (patch.lift !== undefined) d.lift = patch.lift
   return true

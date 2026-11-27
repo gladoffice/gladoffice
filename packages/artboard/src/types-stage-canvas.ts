@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The canvas stage: boards anywhere on one plane, decorations between them
 // (docs/spec/slides-stage.md, 10.1). Plane units: one unit is one pixel of a 1080 px high frame.
-import type { Element } from './types'
+import type { CanvasElement } from './types'
 
 /** where a stop's board lies on the plane */
 export interface CanvasBoard {
@@ -19,7 +19,7 @@ export interface CanvasBoard {
 /** an ordinary element lying on the plane, optionally raised */
 export interface CanvasDecoration {
   /** its x, y, width, height and rotation in plane units */
-  element: Element
+  element: CanvasElement
   /** units above the plane, 0–1000; absent 0 */
   lift?: number
 }

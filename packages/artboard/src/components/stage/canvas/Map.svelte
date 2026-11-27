@@ -2,7 +2,7 @@
 <script lang="ts">
   import { t } from '../../../i18n'
   import { editor } from '../../../store/editorStore.svelte'
-  import type { Element } from '../../../types'
+  import type { CanvasElement } from '../../../types'
   import type { CanvasDecoration } from '../../../types-stage'
   import { stageStops, type StageTarget } from '../../../stage/edit'
   import { stageTrack } from '../../../stage/track'
@@ -65,7 +65,7 @@
   )
 
   /** a decoration's markup, once per element object */
-  const markups = new WeakMap<Element, string>()
+  const markups = new WeakMap<CanvasElement, string>()
   const markup = (d: CanvasDecoration, box: CanvasNode) => {
     let svg = markups.get(d.element)
     if (svg === undefined) markups.set(d.element, (svg = decorationSvg(d, `map-${artPrefix(d)}`)))
@@ -106,7 +106,14 @@
   type Drag = {
     mode: 'move' | 'scale' | 'turn' | 'pan'
     pick: MapPick | null
-    base: ReturnType<typeof pickedPlace> & { width?: number; height?: number }
+    base: {
+      x: number
+      y: number
+      rotation: number
+      scale: number
+      width?: number
+      height?: number
+    } | null
     sx: number
     sy: number
     view: { x: number; y: number }
