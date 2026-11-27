@@ -5,7 +5,7 @@
  * the batch (one undo step in the app); the result passes the reader's `sanitizeStage`.
  */
 import { z } from 'zod'
-import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
+import { didYouMean, OpError, type GuideTopic } from '@gladoffice/platform/op-catalog'
 import { glbBounds, glbBytes, glbJson } from '@gladoffice/scene3d-core/embed'
 import type { ArtboardDocument, CanvasElement } from '../types'
 import type { CanvasDecoration, CanvasStage, SpaceStage, Stage, StageKind } from '../types-stage'

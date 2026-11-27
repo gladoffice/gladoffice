@@ -30,8 +30,8 @@ const LAYERS = new Set(['far', 'mid', 'near', 'front'])
 const MOTIONS = new Set(['straight', 'spin', 'bounce', 'burst'])
 const POSTER = /^data:image\/(png|jpeg|webp);base64,/
 
-export const obj = (v: unknown): v is Record<string, unknown> =>
-  !!v && typeof v === 'object' && !Array.isArray(v)
+type Raw = Record<string, unknown>
+export const obj = (v: unknown): v is Raw => !!v && typeof v === 'object' && !Array.isArray(v)
 export const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 export const str = (v: unknown): v is string => typeof v === 'string' && v.length > 0
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
@@ -181,7 +181,13 @@ export function stageStopIds(holder: ArtboardDocument | Page): StageStopRef[] {
 }
 
 /** the kinds this version draws; a new kind is a type error here until it is handled */
-const KINDS: Record<Stage['kind'], true> = { strip: true, model: true, road: true, canvas: true }
+const KINDS: Record<Stage['kind'], true> = {
+  strip: true,
+  model: true,
+  road: true,
+  canvas: true,
+  space: true,
+}
 
 /**
  * A stage of a kind this version does not know, whose kind is a name (docs/spec/slides-stage.md,
