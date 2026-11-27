@@ -8,6 +8,7 @@
  *   significance whose quotient Excel reads to 15 significant digits: 0.1 over a significance of
  *   0.0999999999999996 is one multiple, not two.
  * - AGGREGATE's COUNTA (function 3) skips error values when the option says so (2, 3, 6, 7).
+ * - ROUND, ROUNDUP and ROUNDDOWN round the number read to 15 significant digits.
  * - VAR.S, VAR, STDEV.S and STDEV of fewer than two numbers are #DIV/0!.
  * - Beta-based distributions use a near-double-precision incomplete beta function and inverse.
  * - FORMULATEXT of a cell whose formula the editor shows as its cached value (a function Univer
@@ -99,6 +100,42 @@ class RoundToMultiple extends BaseFunction {
     })
   }
 }
+
+type DigitRounding = 'half' | 'up' | 'down'
+
+/**
+ * `number` rounded to `digits` decimals (left of the point when negative) as Excel's ROUND (half
+ * away from zero), ROUNDUP (away from zero) and ROUNDDOWN (toward zero) do: on the number read to
+ * 15 significant digits, so 2.675 is 2.68 and the binary noise past the 15th digit never decides.
+ */
+export function roundDigits(rounding: DigitRounding, number: number, digits: number): number {
+  if (number === 0 || !Number.isFinite(number)) return number
+  const [mantissa, exponent] = Math.abs(number).toExponential(14).split('e')
+  const significant = mantissa!.replace('.', '')
+  // the 15 digits are significant × 10^shift
+  const shift = Number(exponent) - 14
+  const drop = -(shift + Math.trunc(digits))
+  if (drop <= 0) return Number(`${number < 0 ? '-' : ''}${significant}e${shift}`)
+  const kept = drop >= 15 ? 0 : Number(significant.slice(0, 15 - drop))
+  const rest = drop >= 15 ? significant : significant.slice(15 - drop)
+  const carry =
+    rounding === 'half' ? drop <= 15 && rest[0]! >= '5' : rounding === 'up' && /[1-9]/.test(rest)
+  const rounded = Number(`${kept + (carry ? 1 : 0)}e${-Math.trunc(digits)}`)
+  return number < 0 ? -rounded : rounded
+}
+
+/// ROUND, ROUNDUP and ROUNDDOWN through `roundDigits`; Univer's checks and errors stay (its
+/// rounding added an epsilon that carried at 12 decimals of 939.01382419233744).
+const digitRounding = (name: string, rounding: DigitRounding): BaseFunction =>
+  new (class extends builtin(functionMath, name) {
+    override calculate(number: BaseValueObject, digits: BaseValueObject): BaseValueObject {
+      return elementwise([number, digits], (n, d) => {
+        const result = super.calculate(n, d) as BaseValueObject
+        if (!result.isNumber() || !n.isNumber() || !d.isNumber()) return result
+        return NumberValueObject.create(roundDigits(rounding, +n.getValue(), +d.getValue()))
+      })
+    }
+  })(name)
 
 const BuiltinAggregate = builtin(functionMath, 'AGGREGATE')
 
@@ -216,6 +253,9 @@ export function installFormulaExcelFixes(
     new RoundToMultiple('FLOOR.PRECISE', 'floor', false),
     new AggregateCountaSkipsErrors('AGGREGATE'),
     new FormulatextOfKeptCells('FORMULATEXT', keptFormulaText),
+    digitRounding('ROUND', 'half'),
+    digitRounding('ROUNDUP', 'up'),
+    digitRounding('ROUNDDOWN', 'down'),
     ...betaPrecisionExecutors(),
     sampleStatistic(functionStatistical, 'VAR.S'),
     sampleStatistic(functionStatistical, 'STDEV.S'),

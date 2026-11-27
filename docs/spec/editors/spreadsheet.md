@@ -58,6 +58,10 @@ durations display negatives and rounded zero`.
     `FDIST`, `FINV`, `TDIST`, `TINV`) agree with Excel to about 1e-15 relative; Univer's
     stopped at 1e-8, so `ROUND(…,12)` of them differed (functions-excel-2010.xlsx). Univer
     still checks the arguments and answers every error.
+  - `ROUND`, `ROUNDUP` and `ROUNDDOWN` round the number read to 15 significant digits
+    (half away from zero, away from zero, toward zero): `ROUND(2.675,2)` is 2.68,
+    `ROUNDUP(0.1+0.2,15)` is 0.3, and `ROUND(939.01382419233744,12)` is
+    939.013824192337 (Univer's epsilon carried it to …338).
   - `VAR.S`, `VAR`, `STDEV.S` and `STDEV` of fewer than two numbers are `#DIV/0!`, also
     when the references hold no number at all (Univer answered 0 there:
     `VAR.S($I$3)` of a text cell).
@@ -121,6 +125,7 @@ durations display negatives and rounded zero`.
   `TEXT formats with the grid formatter in the workbook epoch`,
   `WEEKNUM with return type 21 is the ISO week`,
   `WORKDAY.INTL reads a start date given as a cell`,
+  `ROUND, ROUNDUP and ROUNDDOWN read the number to 15 significant digits`,
   `a sample variance or deviation of fewer than two numbers is #DIV/0!`,
   `AGGREGATE COUNTA skips error values when the option ignores them`,
   `AGGREGATE skips hidden rows and nested subtotals as its option says`,

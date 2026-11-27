@@ -223,6 +223,32 @@ describe('FORMULATEXT', () => {
   }, 30_000)
 })
 
+describe('ROUND', () => {
+  it('ROUND, ROUNDUP and ROUNDDOWN read the number to 15 significant digits', async () => {
+    // functions-excel-2010.xlsx, Sheet2!L44: =ROUND(L22,12)=ROUND(L33,12) is TRUE in Excel
+    const cells = { A1: 939.0138241923368, A2: 939.01382419233744, A3: 701.2085950413224 }
+    expect(
+      await results(
+        [
+          '=ROUND(A1,12)=ROUND(A2,12)',
+          '=ROUND(A3,12)',
+          '=ROUND(2.675,2)',
+          '=ROUND(-2.5,0)',
+          '=ROUND(1234.5678,-2)',
+          '=ROUND(1.005,2)',
+          '=ROUNDUP(0.1+0.2,15)',
+          '=ROUNDUP(-1.0000001,0)',
+          '=ROUNDDOWN(0.29*100,0)',
+          '=ROUNDDOWN(-1.99,1)',
+          '=ROUND(1E+300,2)',
+          '=ROUND(0,3)',
+        ],
+        cells,
+      ),
+    ).toEqual([true, 701.208595041322, 2.68, -3, 1200, 1.01, 0.3, -2, 29, -1.9, 1e300, 0])
+  }, 30_000)
+})
+
 describe('sample variance', () => {
   it('a sample variance or deviation of fewer than two numbers is #DIV/0!', async () => {
     // StDevAndVar.xlsx, STDEVandVAR!D17: =VAR.S($I$3), I3 a text cell
