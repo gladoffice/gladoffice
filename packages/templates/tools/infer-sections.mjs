@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 /**
  * Label website template bands and pages without reformatting the template JSON.
- *   node tools/infer-sections.mjs [slug…] [--write] [--report <dir>]
- *   node tools/infer-sections.mjs apply <labels.jsonl>…
+ *   node tools/infer-sections.mjs [slug…] [--write] [--report <dir>] [--dir <templates>]
+ *   node tools/infer-sections.mjs apply <labels.jsonl>… [--dir <templates>]
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -41,7 +41,12 @@ function writeReport(dir, summary, reports, pagesForAi) {
 }
 
 function run(args) {
-  const dir = join(import.meta.dirname, '..', 'templates')
+  const { positionals, values } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: { write: { type: 'boolean' }, report: { type: 'string' }, dir: { type: 'string' } },
+  })
+  const dir = values.dir ?? join(import.meta.dirname, '..', 'templates')
   const fileOf = (slug) => join(dir, `${slug}.json`)
   const slugs = new Set(
     readdirSync(dir)
@@ -49,9 +54,9 @@ function run(args) {
       .sort()
       .map((file) => file.slice(0, -5)),
   )
-  if (args[0] === 'apply') {
-    if (args.length === 1) throw new Error('apply needs one or more JSONL label files')
-    const rows = readLabels(args.slice(1))
+  if (positionals[0] === 'apply') {
+    if (positionals.length === 1) throw new Error('apply needs one or more JSONL label files')
+    const rows = readLabels(positionals.slice(1))
     const sources = new Map()
     for (const row of rows) {
       if (slugs.has(row?.t) && !sources.has(row.t))
@@ -63,11 +68,6 @@ function run(args) {
     return
   }
 
-  const { positionals, values } = parseArgs({
-    args,
-    allowPositionals: true,
-    options: { write: { type: 'boolean' }, report: { type: 'string' } },
-  })
   const chosen = positionals.length ? new Set(positionals) : slugs
   const unknown = positionals.filter((slug) => !slugs.has(slug))
   if (unknown.length) throw new Error(`unknown templates: ${unknown.join(', ')}`)

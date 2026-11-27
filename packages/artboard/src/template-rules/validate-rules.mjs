@@ -34,9 +34,8 @@ import {
   SECTION_KINDS,
   SITE_PAGE_ROLES,
   TEXT_ROLES,
-  retiredPageRole,
   semanticErrors,
-  semanticWarnings,
+  semanticChecks,
 } from './semantic-rules.mjs'
 export {
   APP_PAGE_ROLES,
@@ -1508,7 +1507,7 @@ export function validatePages(
     if (p.name !== undefined && (typeof p.name !== 'string' || !p.name.trim()))
       errors.push(`page ${i}: name must be a non-empty string`)
     checkCustom(errors, p.custom, `page ${i}`, catWithUsage)
-    if (p.role !== undefined && !retiredPageRole(kind, p.role, i, warnings)) {
+    if (p.role !== undefined) {
       if (!ALL_PAGE_ROLES.has(p.role)) errors.push(`page ${i}: unknown page role "${p.role}"`)
       else if (kindRoles && !kindRoles.has(p.role))
         errors.push(`page ${i}: page role "${p.role}" is not one of a ${kind}'s`)
@@ -1590,7 +1589,7 @@ export function validatePages(
         message: `page ${f.page}#${f.id}: pulled ${-f.margin} px up into the text above it (${f.prev}), its ink may cover that text; run node tools/no-negative-text-gap.mjs ${t.id} --write`,
       })
   // a website template's bands, title and alt texts (template-semantics.md, Semantic websites)
-  if (kind === 'site' && requireRoles) semanticWarnings(t.pages, warnings)
+  if (kind === 'site' && requireRoles) semanticChecks(t.pages, errors, warnings)
   return { errors, warnings }
 }
 
