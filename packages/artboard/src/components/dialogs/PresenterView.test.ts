@@ -169,7 +169,8 @@ describe('the mouse wheel in presenter view', () => {
   /** a wheel event on a window or an element of it, `gap` ms after the one before */
   let clock = 0
   const wheel = (on: Window | Element, deltaY: number, gap = 400) => {
-    const win = 'document' in on ? on : on.ownerDocument.defaultView!
+    const win = ('document' in on ? on : on.ownerDocument.defaultView!) as Window &
+      typeof globalThis
     // the show's clock is the presenter's window's, whichever window the wheel turns in
     vi.spyOn(performance, 'now').mockReturnValue((clock += gap))
     on.dispatchEvent(new win.WheelEvent('wheel', { deltaY, bubbles: true }))
@@ -217,4 +218,3 @@ describe('the mouse wheel in presenter view', () => {
     void unmount(app)
   })
 })
-
