@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest'
 import { strFromU8, unzipSync } from 'fflate'
-import { exportedSite, exportHtml, htmlPageFiles } from '../export/html/bundle'
+import { exportHtml, htmlPageFiles } from '../export/html/bundle'
 import { buildPresentedExport } from '../export/html/present'
 import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import type { PagePost } from './settings'
