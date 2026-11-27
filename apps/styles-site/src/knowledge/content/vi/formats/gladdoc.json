@@ -23,7 +23,7 @@
     },
     {
       "label": "Phiên bản",
-      "value": "Lược đồ 1"
+      "value": "Lược đồ 1, phiên bản phụ 0. Tệp được tạo bằng phiên bản phụ mới hơn sẽ mở ở chế độ chỉ đọc"
     },
     {
       "label": "Đặc tả",
@@ -59,7 +59,8 @@
       "h2": "Lưu tài liệu trong git",
       "paragraphs": [
         "Trong mục Lưu thành, chọn **Tài liệu GladOffice (.gladdoc)** để lưu tài liệu. Để lưu dưới dạng thư mục và cho phép git theo dõi từng tệp, hãy chọn **Thư mục tài liệu GladOffice (.gladdoc)** trong Chrome, Edge hoặc ứng dụng máy tính. Những lần lưu sau chỉ ghi lại các tệp đã thay đổi và không bao giờ đụng đến `.git`.",
-        "Bạn chỉ cần git để hợp nhất tài liệu. Nếu hai chỉnh sửa tác động đến cùng một dòng, git sẽ đánh dấu xung đột trong tệp văn bản như với mã nguồn. Sửa các dòng xung đột là bạn có thể mở lại tài liệu."
+        "Bạn chỉ cần git để hợp nhất tài liệu. Nếu hai chỉnh sửa tác động đến cùng một dòng, git sẽ đánh dấu xung đột trong tệp văn bản như với mã nguồn. Sửa các dòng xung đột là bạn có thể mở lại tài liệu.",
+        "Tên thư mục không được lưu trong chính thư mục đó, nên việc đổi tên không làm thay đổi tệp nào. Một dòng trong `.gitattributes` giữ kiểu xuống dòng LF cho các tệp văn bản trên mọi máy. Bạn vẫn có thể mở thư mục nếu Windows đã chuyển các tệp sang CRLF."
       ]
     }
   ],

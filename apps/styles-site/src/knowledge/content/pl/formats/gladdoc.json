@@ -23,7 +23,7 @@
     },
     {
       "label": "Wersja",
-      "value": "Schemat 1"
+      "value": "Schemat 1, wersja podrzędna 0. Plik utworzony w nowszej wersji podrzędnej schematu otwiera się w trybie tylko do odczytu"
     },
     {
       "label": "Specyfikacja",
@@ -59,7 +59,8 @@
       "h2": "Przechowywanie dokumentu w systemie git",
       "paragraphs": [
         "W oknie Zapisz jako wybierz **Dokument GladOffice (.gladdoc)**. Aby przechowywać dokument jako folder, w którym git śledzi każdy plik z osobna, wybierz **Folder dokumentu GladOffice (.gladdoc)** w Chrome, Edge lub aplikacji komputerowej. Później aplikacja zapisuje tylko zmienione pliki i nigdy nie modyfikuje `.git`.",
-        "Do scalania zmian wystarczy sam git. Jeśli dwie zmiany dotyczą tego samego wiersza, git oznaczy konflikt w pliku tekstowym, tak jak w kodzie. Popraw wiersze, w których wystąpił konflikt, a znów otworzysz dokument."
+        "Do scalania zmian wystarczy sam git. Jeśli dwie zmiany dotyczą tego samego wiersza, git oznaczy konflikt w pliku tekstowym, tak jak w kodzie. Popraw wiersze, w których wystąpił konflikt, a znów otworzysz dokument.",
+        "Nazwa folderu nie jest zapisywana w jego zawartości. Możesz więc zmienić nazwę folderu, a wszystkie pliki pozostaną bez zmian. Jeden wpis w `.gitattributes` wystarczy, by pliki tekstowe miały zakończenia wierszy LF na każdym komputerze. Folder otworzysz także wtedy, gdy Windows zmienił te zakończenia na CRLF."
       ]
     }
   ],

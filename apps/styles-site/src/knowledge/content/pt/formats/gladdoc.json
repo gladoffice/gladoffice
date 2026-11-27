@@ -23,7 +23,7 @@
     },
     {
       "label": "Versão",
-      "value": "Esquema 1"
+      "value": "Esquema 1, versão secundária 0. Um arquivo criado com uma versão secundária mais recente abre no modo somente leitura"
     },
     {
       "label": "Especificação",
@@ -59,7 +59,8 @@
       "h2": "Como manter o documento no git",
       "paragraphs": [
         "Em Salvar como, escolha **Documento do GladOffice (.gladdoc)**. Para manter o documento em uma pasta que o git acompanha arquivo por arquivo, escolha **Pasta de documento do GladOffice (.gladdoc)** no Chrome, no Edge ou no aplicativo para desktop. Sempre que você salvar de novo, só serão gravados os arquivos alterados. A pasta `.git` nunca é modificada.",
-        "O próprio git faz a mesclagem. Se duas alterações atingirem a mesma linha, o git marca um conflito no arquivo de texto, como faz no código. Corrija as linhas afetadas para poder abrir o documento de novo."
+        "O próprio git faz a mesclagem. Se duas alterações atingirem a mesma linha, o git marca um conflito no arquivo de texto, como faz no código. Corrija as linhas afetadas para poder abrir o documento de novo.",
+        "O nome da pasta não é armazenado nela. Por isso, renomeá-la não altera nenhum arquivo. Uma linha no `.gitattributes` mantém os arquivos de texto com quebras de linha LF em qualquer máquina. Se o Windows converter essas quebras de linha para CRLF, a pasta ainda abre."
       ]
     }
   ],

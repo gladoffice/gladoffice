@@ -23,7 +23,7 @@
     },
     {
       "label": "Versión",
-      "value": "Esquema 1"
+      "value": "Esquema 1, versión menor 0. Un archivo creado con una versión menor posterior se abre en modo de solo lectura"
     },
     {
       "label": "Especificación",
@@ -59,7 +59,8 @@
       "h2": "Cómo guardarlo en git",
       "paragraphs": [
         "En el cuadro Guardar como, selecciona **Documento de GladOffice (.gladdoc)**. Para guardarlo como carpeta y que git pueda seguir los cambios archivo por archivo, elige **Carpeta de documento de GladOffice (.gladdoc)** en Chrome, Edge o la aplicación de escritorio. Las próximas veces que guardes, solo se escribirán los archivos modificados y nunca se tocará `.git`.",
-        "Para fusionar los cambios basta con git. Si dos cambios afectan a la misma línea, git marca un conflicto en el archivo de texto, igual que en el código. Corrige las líneas afectadas y podrás volver a abrir el documento."
+        "Para fusionar los cambios basta con git. Si dos cambios afectan a la misma línea, git marca un conflicto en el archivo de texto, igual que en el código. Corrige las líneas afectadas y podrás volver a abrir el documento.",
+        "El nombre de la carpeta no se guarda dentro de ella. Si cambias el nombre, no se modifica ningún archivo. Una línea en `.gitattributes` conserva los finales de línea LF de los archivos de texto en todos los equipos. Puedes seguir abriendo la carpeta aunque Windows haya cambiado esos finales de línea a CRLF."
       ]
     }
   ],
