@@ -3,7 +3,7 @@ id: buildings-td-library-pixel
 name: Library
 tags: library, book, civic, pillars, skylight, reading
 category: buildings
-view: top-down
+view: top
 grid: 64x48
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

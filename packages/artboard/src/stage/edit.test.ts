@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import {
   addStripItem,
+  docStaged,
   pruneStage,
   removeStripItem,
   setStage,
@@ -46,6 +47,22 @@ describe('stage edits', () => {
     setStage(site, { kind: 'road', theme: 'neon' }, { page: 'home' })
     expect(stageOf(site, { page: 'home' })?.kind).toBe('road')
     expect(stageOf(site)).toBeUndefined()
+  })
+
+  it("a video's stage is its document's and its scenes are the stops", () => {
+    const video = { ...deck(), kind: 'video' } as ArtboardDocument
+    expect(docStaged(video)).toBe(true)
+    expect(docStaged(deck())).toBe(true)
+    expect(docStaged({ ...deck(), kind: 'design' } as ArtboardDocument)).toBe(false)
+    expect(docStaged({ ...deck(), kind: 'site' } as ArtboardDocument)).toBe(false)
+    expect(stageStops(video).map((s) => s.id)).toEqual(['a', 'c'])
+    setStage(video, { kind: 'strip', theme: 'meadow' })
+    expect(stageOf(video)?.kind).toBe('strip')
+    setStageStop(video, 'c', { duration: 900 })
+    expect(video.stage?.stops?.c).toEqual({ duration: 900 })
+    // a design holds none, whatever its document says
+    const design = { ...deck(), kind: 'design', stage: { kind: 'road', theme: 'neon' } }
+    expect(stageOf(design as ArtboardDocument)).toBeUndefined()
   })
 
   it('stops and items are set, cleared and pruned with their stop', () => {

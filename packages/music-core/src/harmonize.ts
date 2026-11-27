@@ -39,7 +39,7 @@ export interface ChordChoice {
 export interface SuggestedChord extends ChordChoice {
   /** 1-based bar of the section */
   bar: number
-  /** 1-based beat of the bar, as `set_chord` takes it */
+  /** 1-based beat of the bar, as `setChord` takes it */
   beat: number
   /** the next best chords for this slot by fit, best first (at most 3) */
   alternatives: ChordChoice[]

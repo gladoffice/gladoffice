@@ -348,7 +348,7 @@ describe('importLottie', () => {
       },
     ]
     const source: Project = {
-      version: 1,
+      schema: 1,
       id: 'round-trip',
       name: 'Round trip',
       width: 320,
@@ -398,7 +398,7 @@ describe('importLottie', () => {
     const group = createGroup({ id: 'group', name: 'Group', children: [rect.id, ellipse.id] })
     const nodes: SceneNode[] = [group, rect, ellipse]
     const source: Project = {
-      version: 1,
+      schema: 1,
       id: 'markers',
       name: 'Markers',
       width: 100,
@@ -528,7 +528,7 @@ describe('importLottie', () => {
       transform: { x: 5, y: 6, rotation: 10, scaleX: 1, scaleY: 1, skewX: 25 },
     })
     const source: Project = {
-      version: 1,
+      schema: 1,
       id: 'skew-scale',
       name: 'Skew and scale',
       width: 100,
@@ -613,7 +613,7 @@ describe('importLottie', () => {
       },
     })
     const source: Project = {
-      version: 1,
+      schema: 1,
       id: 'skew',
       name: 'Skew',
       width: 100,
@@ -792,7 +792,7 @@ describe('importLottie', () => {
     const top = createRect({ id: 'top', name: 'Top', fill: { kind: 'solid', color: '#ffffff' } })
     const nodes: SceneNode[] = [outer, inner, a, b, c, top]
     const source: Project = {
-      version: 1,
+      schema: 1,
       id: 'order',
       name: 'Order',
       width: 100,

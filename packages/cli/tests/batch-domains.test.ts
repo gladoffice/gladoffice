@@ -9,6 +9,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { writeWav } from '@gladoffice/audio-core/wav'
 import { camelCase, snakeCase } from '@gladoffice/platform/op-catalog'
 import { defaultRegistry } from '../src/cli'
+import { GUIDE_DOMAINS } from '../src/commands/guide'
+import { loadCatalog } from '../src/commands/guide-run'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { resolveTools } from '../src/mcp/tools'
@@ -74,12 +76,12 @@ const CASES: Case[] = [
       return made(['create', '--type', 'xlsx', '--from', 'table.json'], dir, 'book.xlsx')
     },
     good: (mark) => ({
-      op: 'set_cell',
+      op: 'setCell',
       sheet: 'table',
       address: `C${Number(mark.at(-1)) + 1}`,
       value: mark,
     }),
-    bad: { op: 'set_cell', sheet: 'Nope', address: 'A1', value: 'x' },
+    bad: { op: 'setCell', sheet: 'Nope', address: 'A1', value: 'x' },
     seen: readJson('sheet', ['--range', 'C1:C9']),
   },
   {
@@ -116,8 +118,8 @@ const CASES: Case[] = [
     domain: 'music',
     tool: 'music_apply',
     make: (dir) => made(['music', 'create'], dir, 's.gladmusic'),
-    good: (mark) => ({ op: 'add_track', role: 'bass', name: mark }),
-    bad: { op: 'set_track_name', track: 'ghost', name: 'x' },
+    good: (mark) => ({ op: 'addTrack', role: 'bass', name: mark }),
+    bad: { op: 'setTrackName', track: 'ghost', name: 'x' },
     seen: fileText,
   },
   {
@@ -254,6 +256,35 @@ async function call(name: string, args: Record<string, unknown>) {
   expect(JSON.parse(envelope)).toEqual(r.structuredContent)
   return { isError: r.isError === true, json: () => JSON.parse(envelope) }
 }
+
+it('every domain catalogue uses camelCase op names with the PDF prefix exception', async () => {
+  const invalid = []
+  for (const domain of new Set([...GUIDE_DOMAINS, '3d', 'svg'] as const)) {
+    const { ops } = await loadCatalog(domain)
+    const naming = domain === 'pdf' ? /^pdf_[a-z]+(?:_[a-z]+)*$/ : /^[a-z][a-zA-Z0-9]*$/
+    invalid.push(...ops.filter(({ op }) => !naming.test(op)).map(({ op }) => `${domain}: ${op}`))
+  }
+  expect(invalid).toEqual([])
+}, 120_000)
+
+it.each([
+  ['music', 'add_track', 'addTrack'],
+  ['sheet', 'set_cell', 'setCell'],
+])('%s apply runs %s and reports %s as its canonical name', async (domain, sent, op) => {
+  const c = CASES.find((entry) => entry.domain === domain)!
+  const dir = tempDir()
+  const file = await c.make(dir)
+  const legacy = { ...c.good('mark0'), op: sent }
+  const r = await cli([domain, 'apply', file, '--ops', opsAt(dir, 'legacy', [legacy])], dir)
+  expect(r.code, r.stdout).toBe(0)
+  expect(r.json().detail.aliased).toEqual([{ index: 0, sent, op }])
+  expect(await goods(c, file, dir)).toBe(1)
+
+  const viaMcp = await call(c.tool, { file, ops: [{ ...c.good('mark2'), op: sent }] })
+  expect(viaMcp.isError, JSON.stringify(viaMcp.json())).toBe(false)
+  expect(viaMcp.json().detail.aliased).toEqual([{ index: 0, sent, op }])
+  expect(await goods(c, file, dir)).toBe(2)
+})
 
 describe.each(CASES)('$domain apply batches', (c) => {
   it(`${c.domain} apply reads the ops from a file on the CLI and from ops_file over MCP`, async () => {

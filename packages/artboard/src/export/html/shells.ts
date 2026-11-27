@@ -627,7 +627,7 @@ const PAGE_RUNTIME = `
 const PAUSE_RUNTIME = `
 function artboardPause(label) {
   if (!document.getAnimations) return;
-  var KEY = 'gladoffice-motion-paused', paused = false, animate = Element.prototype.animate;
+  var KEY = 'gladoffice.export.motionPaused', paused = false, animate = Element.prototype.animate;
   var endless = function (a) { var t = a.effect && a.effect.getTiming(); return t && t.iterations === Infinity; };
   if (animate) Element.prototype.animate = function () {
     var a = animate.apply(this, arguments);

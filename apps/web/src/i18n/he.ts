@@ -561,6 +561,7 @@ export default {
   appUpdatesMode_off: 'לא לבדוק',
   appUpdatesDebApt: 'הותקן מחבילת ‎.deb‎: מעדכן התוכנה של המערכת מתקין גרסאות חדשות.',
   appUpdatesDebManual: 'הותקן מחבילת ‎.deb‎: GladOffice מודיע על גרסה חדשה ומציג קישור להורדתה.',
+  appUpdatesStore: 'Updated automatically by the Microsoft Store',
   appStorageClearCached: 'ניקוי תבניות, גופנים, תמונות ומוזיקה השמורים במטמון',
   appStorageClearCachedWithSize: 'ניקוי תבניות, גופנים, תמונות ומוזיקה השמורים במטמון (כ-{size})',
   appUninstall_nsis:

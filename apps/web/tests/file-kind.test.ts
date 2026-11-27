@@ -403,7 +403,7 @@ describe('Home categories', () => {
     })
   })
 
-  it('saves and exports never share a format, but for a card\'s alsoSaved', () => {
+  it("saves and exports never share a format, but for a card's alsoSaved", () => {
     for (const { id, saves, exports } of homeCategories) {
       const card = (homeCardRegistry as readonly HomeCardEntry[]).find((entry) => entry.id === id)!
       for (const format of exports)
@@ -493,10 +493,7 @@ describe('Home categories', () => {
     }
     // the 3D editor's Export video writes what DIALOG_ONLY lists
     expect(
-      readFileSync(
-        new URL('../../scene3d/src/video/VideoDialog.svelte', import.meta.url),
-        'utf8',
-      ),
+      readFileSync(new URL('../../scene3d/src/video/VideoDialog.svelte', import.meta.url), 'utf8'),
     ).toContain("{ webm: 'WebM', mp4: 'MP4', gif: 'GIF' }")
     // the SVG editor's File › Import Lottie… reads what it lists
     expect(editors.svg.imports).toEqual(['lottie', 'json'])
@@ -515,7 +512,10 @@ describe('Home categories', () => {
       ),
     ).toEqual(['video png'])
     expect(
-      readFileSync(new URL('../../../packages/viewer-video/src/viewer.svelte.ts', import.meta.url), 'utf8'),
+      readFileSync(
+        new URL('../../../packages/viewer-video/src/viewer.svelte.ts', import.meta.url),
+        'utf8',
+      ),
     ).toContain("mimeType: 'image/png'")
   })
 
@@ -529,9 +529,9 @@ describe('Home categories', () => {
     // Code & Text's data and subtitle conversions are copies (apps/code/src/save-formats.ts:
     // every one drops comments, value types or cue numbers from some source)
     const code = homeCategories.find((c) => c.id === 'code')!
-    const conversions_ = conversions.find((e) => e.kind === 'code')!.targets.filter(
-      (t) => t.via === 'save' && t.from?.some((source) => source !== t.ext),
-    )
+    const conversions_ = conversions
+      .find((e) => e.kind === 'code')!
+      .targets.filter((t) => t.via === 'save' && t.from?.some((source) => source !== t.ext))
     expect(conversions_.length).toBeGreaterThan(0)
     for (const { ext } of conversions_) {
       expect(code.exports, `code .${ext}`).toContain(`.${ext}`)
@@ -657,8 +657,8 @@ describe('Open with', () => {
       expect(kindForFile(logo)).toBe('svg')
       rememberEditor(editorChoiceFor('page.htm')!, 'docs')
       rememberEditor(editorChoiceFor('logo.svg')!, 'image')
-      expect(store.get('gladoffice-html-editor')).toBe('docs')
-      expect(store.get('gladoffice-svg-editor')).toBe('image')
+      expect(store.get('gladoffice.shell.openWith:html')).toBe('docs')
+      expect(store.get('gladoffice.shell.openWith:svg')).toBe('image')
       expect(kindForFile(page)).toBe('docs')
       expect(kindForFile(logo)).toBe('image')
     } finally {
@@ -694,7 +694,7 @@ it('an svg opens in the SVG editor by default and File › Open with offers Code
     expect(kindForFile(logo)).toBe('svg')
     expect(kindForFile(nameless)).toBe('svg')
     rememberEditor(editorChoiceFor(logo.name)!, 'code')
-    expect(store.get('gladoffice-svg-editor')).toBe('code')
+    expect(store.get('gladoffice.shell.openWith:svg')).toBe('code')
     expect(kindForFile(logo)).toBe('code')
     expect(kindForFile(nameless)).toBe('code')
     // the other formats keep their own choices
@@ -930,7 +930,7 @@ it('the template gallery has no svg category', async () => {
 it('a remembered image editor choice opens in Image', () => {
   // the Image editor's kind id was picture (shell.md, Stored data from older versions)
   vi.stubGlobal('localStorage', {
-    getItem: (k: string) => (k === 'gladoffice-svg-editor' ? 'picture' : null),
+    getItem: (k: string) => (k === 'gladoffice.shell.openWith:svg' ? 'picture' : null),
     setItem: () => {},
   })
   try {

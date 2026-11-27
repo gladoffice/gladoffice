@@ -98,17 +98,17 @@ describe('gladmusic extensions', () => {
     }
   })
 
-  it('music ops carry extensions through and duplicate_section and duplicate_track copy them', () => {
+  it('music ops carry extensions through and duplicateSection and duplicateTrack copy them', () => {
     const doc = withExtensions()
     const section = doc.sections[0]!
     const track = doc.tracks[0]!
     const out = undoable(doc, [
-      { op: 'rename_section', section: section.id, name: 'Renamed' },
-      { op: 'set_track_mix', track: track.id, gainDb: -2 },
-      { op: 'set_track_name', track: track.id, name: 'Lead' },
-      { op: 'set_global', bpm: 90 },
-      { op: 'duplicate_section', section: section.id },
-      { op: 'duplicate_track', track: track.id },
+      { op: 'renameSection', section: section.id, name: 'Renamed' },
+      { op: 'setTrackMix', track: track.id, gainDb: -2 },
+      { op: 'setTrackName', track: track.id, name: 'Lead' },
+      { op: 'setGlobal', bpm: 90 },
+      { op: 'duplicateSection', section: section.id },
+      { op: 'duplicateTrack', track: track.id },
     ])
     expect(out.extensions).toEqual(BIG)
     expect(out.sections[0]!.extensions).toEqual(BIG)

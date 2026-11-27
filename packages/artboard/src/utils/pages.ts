@@ -43,7 +43,6 @@ export function wcagScale(doc: { kind?: DocKind; width: number; height: number }
   return 1
 }
 
-
 /** document kind for a template category */
 export function docKindFor(category: string): DocKind {
   if (category === 'presentation') return 'deck'
@@ -145,6 +144,12 @@ export function stepShown(pages: Page[], from: number, dir: 1 | -1, order?: numb
   return from
 }
 
+/** PowerPoint's H in a show: the slide after `from` (in the show's order) when it is hidden, else null. */
+export function hiddenNext(pages: Page[], from: number, order?: number[]): number | null {
+  const next = order ? order[order.indexOf(from) + 1] : from + 1
+  return next !== undefined && pages[next]?.hidden ? next : null
+}
+
 /** A custom show's slides as page indices, each once, in its order (undefined: no such show). */
 export function showOrder(
   doc: Pick<ArtboardDocument, 'pages' | 'customShows'>,
@@ -169,4 +174,23 @@ export function growSitePages(doc: ArtboardDocument): void {
     const bottom = Math.max(...page.elements.map((el) => el.y + el.height))
     if (bottom > pageHeight(doc, page)) page.height = Math.ceil(bottom)
   }
+}
+
+/** the list holding element `id` (the page's or a group's) and its index there */
+export function findContainer(
+  page: Page,
+  id: string,
+): { list: CanvasElement[]; index: number } | undefined {
+  const visit = (list: CanvasElement[]): { list: CanvasElement[]; index: number } | undefined => {
+    for (let i = 0; i < list.length; i++) {
+      const el = list[i]
+      if (el.id === id) return { list, index: i }
+      if (el.type === 'group') {
+        const hit = visit(el.children)
+        if (hit) return hit
+      }
+    }
+    return undefined
+  }
+  return visit(page.elements)
 }

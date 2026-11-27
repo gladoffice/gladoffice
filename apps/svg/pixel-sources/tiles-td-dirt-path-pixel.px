@@ -3,7 +3,7 @@ id: tiles-td-dirt-path-pixel
 name: Dirt path tile
 tags: dirt, footpath, gravel, earth, ground
 category: tiles
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: fill

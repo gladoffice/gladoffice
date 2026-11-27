@@ -6,7 +6,7 @@ import { sample } from './helpers'
 /** A short score: the sample's intro and first A bars. */
 function short(): MusicDoc {
   const doc = sample()
-  const result = applyMusicOps(doc, [{ op: 'set_form', form: ['intro'] }])
+  const result = applyMusicOps(doc, [{ op: 'setForm', form: ['intro'] }])
   if ('failure' in result) throw new Error('rejected')
   const a = result.doc.sections[1]!
   result.doc.sections[0]!.bars.push(...a.bars.slice(0, 2).map((b) => structuredClone(b)))
@@ -58,7 +58,7 @@ describe('music synth', () => {
     const first = renderer.update(doc)
     expect(first.stats.full).toBe(true)
     const edited = applyMusicOps(doc, [
-      { op: 'set_note', section: 'intro', bar: 3, note: 1, pitch: 'A5' },
+      { op: 'setNote', section: 'intro', bar: 3, note: 1, pitch: 'A5' },
     ])
     if ('failure' in edited) throw new Error('rejected')
     const second = renderer.update(edited.doc)
@@ -68,7 +68,7 @@ describe('music synth', () => {
     const fresh = renderScore(edited.doc)
     expect(maxDiff(second.left, fresh.left)).toBeLessThan(1e-4)
     // a mix change renders nothing new
-    const muted = applyMusicOps(edited.doc, [{ op: 'set_track_mix', track: 'pad', mute: true }])
+    const muted = applyMusicOps(edited.doc, [{ op: 'setTrackMix', track: 'pad', mute: true }])
     if ('failure' in muted) throw new Error('rejected')
     const third = renderer.update(muted.doc)
     expect(third.stats).toMatchObject({ rendered: 0, full: false })
@@ -86,16 +86,16 @@ describe('music section mix', () => {
     const doc = short()
     // two sections: the intro's two bars, then two bars of A
     const split = apply(doc, [
-      { op: 'add_section', name: 'Next', bars: 2 },
-      { op: 'set_form', form: ['intro', 'next'] },
+      { op: 'addSection', name: 'Next', bars: 2 },
+      { op: 'setForm', form: ['intro', 'next'] },
     ])
     split.sections.find((s) => s.id === 'next')!.bars = split.sections[0]!.bars.splice(2)
     // muting the pad in the second section sounds as silencing its pattern there
     const muted = renderScore(
-      apply(split, [{ op: 'set_section_mix', section: 'next', track: 'pad', mute: true }]),
+      apply(split, [{ op: 'setSectionMix', section: 'next', track: 'pad', mute: true }]),
     )
     const silenced = renderScore(
-      apply(split, [{ op: 'set_track_pattern', track: 'pad', section: 'next', pattern: null }]),
+      apply(split, [{ op: 'setTrackPattern', track: 'pad', section: 'next', pattern: null }]),
     )
     // (the muted render can be longer by the pad's silent ring-out)
     const n = Math.min(muted.left.length, silenced.left.length)
@@ -103,7 +103,7 @@ describe('music section mix', () => {
     // a lower level changes nothing before the section starts, and the sound after it
     const plain = renderScore(split)
     const lower = apply(split, [
-      { op: 'set_section_mix', section: 'next', track: 'melody', gainDb: -12 },
+      { op: 'setSectionMix', section: 'next', track: 'melody', gainDb: -12 },
     ])
     const quieter = renderScore(lower)
     expect(maxDiff(quieter.left.slice(0, 1000), plain.left.slice(0, 1000))).toBe(0)

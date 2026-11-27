@@ -23,7 +23,7 @@
     },
     {
       "label": "Versi",
-      "value": "Skema 1"
+      "value": "Skema 1, versi minor 0. File yang dibuat dengan versi minor yang lebih baru dibuka dalam mode baca saja"
     }
   ],
   "sections": [
@@ -55,14 +55,15 @@
       "h2": "Menyimpan buku kerja di git",
       "paragraphs": [
         "Di Simpan Sebagai, simpan buku kerja sebagai **Spreadsheet GladOffice (.gladsheet)**. Agar git bisa melacak setiap berkas di dalam folder, pilih **Folder spreadsheet GladOffice (.gladsheet)** di Chrome, Edge, atau aplikasi desktop. Setiap kali Anda menyimpan lagi, hanya berkas yang berubah yang ditulis ulang. Folder `.git` tidak disentuh.",
-        "git bisa menggabungkan perubahan tanpa alat tambahan. Suntingan pada sel yang berbeda, lembar baru, format baru, bahkan penyisipan baris di satu cabang dan penyuntingan sel di cabang lain dapat digabungkan tanpa konflik. Jika kedua cabang mengubah baris teks yang sama, git menunjukkan konflik dalam berkas itu, seperti pada kode sumber. Selesaikan konflik pada baris tersebut agar buku kerja dapat dibuka kembali."
+        "git bisa menggabungkan perubahan tanpa alat tambahan. Suntingan pada sel yang berbeda, lembar baru, format baru, bahkan penyisipan baris di satu cabang dan penyuntingan sel di cabang lain dapat digabungkan tanpa konflik. Jika kedua cabang mengubah baris teks yang sama, git menunjukkan konflik dalam berkas itu, seperti pada kode sumber. Selesaikan konflik pada baris tersebut agar buku kerja dapat dibuka kembali.",
+        "Isi folder tidak bergantung pada namanya, jadi mengganti nama folder tidak mengubah file apa pun. Satu baris di `.gitattributes` memastikan file lembar kerja tetap memakai LF sebagai penanda akhir baris di setiap komputer. Buku kerja tetap bisa dibuka meski Windows mengubah akhir baris file tersebut menjadi CRLF."
       ]
     },
     {
       "h2": "Pemeriksaan setelah penggabungan",
       "paragraphs": [
         "Ada penggabungan yang tidak memicu konflik di git tetapi perlu diperiksa: kedua cabang menyisipkan atau menghapus baris pada lembar yang sama, atau satu cabang memindahkan baris dan cabang lain menulis rumus yang merujuk ke nomor baris tersebut. Saat menyimpan, aplikasi menambahkan catatan singkat jika ada baris yang dipindah atau rumus seperti itu yang ditulis. Dengan demikian, kasus ini dapat dideteksi dari berkas saja.",
-        "Jika aplikasi Spreadsheet menemukan kasus tersebut saat membuka buku kerja hasil penggabungan, muncul pesan: “Buku kerja ini digabungkan di git. Periksa baris dan rumus berikut:” Aplikasi mencantumkan hingga delapan sel, lalu menyebutkan berapa sel lagi yang perlu diperiksa. Periksa sel tersebut, perbaiki yang salah, lalu simpan untuk menandainya sebagai sudah diperiksa. Di luar aplikasi, `gladoffice gladsheet check` mencantumkan sel yang sama."
+        "Jika aplikasi Spreadsheet menemukan kasus seperti itu saat membuka buku kerja hasil penggabungan, aplikasi menampilkan pesan “Buku kerja ini telah digabungkan di git. Periksa baris dan rumus berikut:” dan mencantumkan hingga delapan sel. Jika ada sel lainnya, aplikasi menyebutkan jumlahnya. Periksa sel tersebut, perbaiki yang salah, lalu simpan untuk menandainya sebagai sudah diperiksa. Di luar aplikasi, `gladoffice gladsheet check` mencantumkan sel yang sama. Jika dua cabang memindahkan baris yang sama, sel yang dicantumkan menunjukkan lokasi persis setiap rumus yang ditulis pada baris tersebut, baik oleh cabang yang satu maupun yang lain. Anda bisa langsung melihat rumus tersebut tanpa memeriksa seluruh lembar kerja."
       ]
     }
   ],
@@ -73,20 +74,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Mempertahankan seluruh isi",
-      "Dibuka di",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Mempertahankan seluruh isi", "Dibuka di", "Cocok untuk"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "Ya",
-          "GladOffice",
-          "Menyimpan buku kerja di git"
-        ]
+        "cells": ["Ya", "GladOffice", "Menyimpan buku kerja di git"]
       },
       {
         "label": "XLSX",
@@ -124,9 +116,5 @@
       "a": "Tidak. Catatan yang digunakan dalam pemeriksaan hanya ditulis saat Anda menyimpan di GladOffice atau melalui perintah `gladoffice`. Hasil penggabungan suntingan manual tidak diperiksa."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

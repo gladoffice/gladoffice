@@ -6,7 +6,7 @@
   import { ChevronLeft, ChevronRight, Volume2, VolumeX, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { pageHeight, showOrder, stepShown } from '../../utils/pages'
+  import { hiddenNext, pageHeight, showOrder, stepShown } from '../../utils/pages'
   import { safeLinkUrl } from '../../utils/links'
   import { sectionRanges } from '../../sections/sections'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
@@ -30,6 +30,7 @@
   import { fillToCss } from '../../utils/fills'
   import InkLayer from '../show/InkLayer.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
+  import { ShowWheel } from '../show/wheel'
   import { showSession, showSounds, showTimeline } from '../show/stage'
   import ShowToolButtons from '../show/ShowToolButtons.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -38,9 +39,9 @@
 
   /**
    * Full-screen presenter: one page at a time, scaled to fit.
-   * → / Space / PageDown / click = next build or page · ← / PageUp = back (shown finished)
-   * · Home/End · Esc = exit. Entrance animations, click builds, page transitions and links play.
-   * The pen, the laser pointer and a black or white screen work as in PowerPoint.
+   * → / Space / PageDown / click / wheel down = next build or page · ← / PageUp / wheel up =
+   * back (shown finished) · Home/End · Esc = exit. Entrance animations, click builds, page
+   * transitions and links play. The pen, the laser pointer and a black or white screen work as in PowerPoint.
    */
   type Nav = 'forward' | 'back'
   // an embed loads in the show when it is clicked (docs/spec/editors.md, Embeds)
@@ -154,6 +155,8 @@
   /** the show's right-click menu and its slide grid (See All Slides) */
   let menu = $state<{ x: number; y: number } | null>(null)
   let grid = $state(false)
+  /** S or +: an automatic show waits until it is resumed */
+  let paused = false
 
   /** Rehearse Timings: how long each slide stayed (ms, by page index) */
   const rehearsing = untrack(() => ui.rehearse)
@@ -230,6 +233,32 @@
     else if (prevIndex !== index) go(prevIndex, 'back')
   }
 
+  /** what each of the keys' moves does; the wheel's steps are two of them */
+  const moves = {
+    next: forward,
+    previous: back,
+    first: () => go(stepShown(doc.pages, -1, 1, order)),
+    last: () => go(stepShown(doc.pages, doc.pages.length, -1, order), 'back'),
+    end: exit,
+    pause: () => (paused = !paused),
+    hidden: () => {
+      const at = hiddenNext(doc.pages, index, order)
+      if (at !== null) go(at, 'forward')
+    },
+  }
+  const wheel = new ShowWheel()
+  /** the mouse wheel steps as PowerPoint's does (docs/spec/editors/design-slide-tools.md, Mouse wheel) */
+  const onWheel = (e: WheelEvent) => {
+    // the show's menu and its slide grid take the wheel themselves
+    if (menu || grid) return
+    const step = wheel.step(e, root)
+    if (!step) return
+    typed = ''
+    // any key brings a blanked screen back; so does a step
+    if (tools.screen !== 'none') tools.screen = 'none'
+    else moves[step]()
+  }
+
   const poke = () => {
     chrome = true
     clearTimeout(hideTimer)
@@ -304,7 +333,14 @@
       typed = ''
       // on a long page the up/down arrows scroll it instead of turning pages
       if (long && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) return
-      const move = showMove(e.key)
+      // Alt+F5: the presenter view of a deck, at the slide on show
+      if (e.key === 'F5' && e.altKey && doc.kind === 'deck') {
+        e.preventDefault()
+        exit()
+        ui.presenter = true
+        return
+      }
+      const move = showMove(e.key, !(e.ctrlKey || e.metaKey || e.altKey))
       if (!move) return
       if (e.key === 'Escape') {
         const esc = showEscapeDown(escLock.held, e.repeat)
@@ -315,13 +351,7 @@
           return
         }
       }
-      ;({
-        next: forward,
-        previous: back,
-        first: () => go(stepShown(doc.pages, -1, 1, order)),
-        last: () => go(stepShown(doc.pages, doc.pages.length, -1, order), 'back'),
-        end: exit,
-      })[move]()
+      moves[move]()
       e.preventDefault()
       e.stopPropagation()
     }
@@ -329,11 +359,13 @@
     document.addEventListener('fullscreenchange', onFs)
     window.addEventListener('keydown', onKey, true)
     window.addEventListener('keyup', onKeyUp, true)
+    window.addEventListener('wheel', onWheel, { passive: true })
     return () => {
       window.removeEventListener('resize', onResize)
       document.removeEventListener('fullscreenchange', onFs)
       window.removeEventListener('keydown', onKey, true)
       window.removeEventListener('keyup', onKeyUp, true)
+      window.removeEventListener('wheel', onWheel)
       escLock.unlock()
       clearTimeout(hideTimer)
     }
@@ -377,7 +409,8 @@
         timer = setTimeout(() => {
           // this slide's timer only: once the show has moved on it stops
           if (stopped || index !== shown) return
-          if (tools.tool !== 'arrow' || tools.screen !== 'none' || menu || grid) return tick()
+          if (paused || tools.tool !== 'arrow' || tools.screen !== 'none' || menu || grid)
+            return tick()
           forward()
           // still on this slide (a build played): wait again
           if (index === shown && !ended) tick()
@@ -433,9 +466,8 @@
       if (safe) window.open(safe, '_blank', 'noopener')
       return
     }
-    // left part goes back, the rest forward (like most slide viewers)
-    if (e.clientX < window.innerWidth * 0.3) back()
-    else forward()
+    // anywhere on the slide moves on, as PowerPoint (no "back" zone)
+    forward()
   }
 </script>
 

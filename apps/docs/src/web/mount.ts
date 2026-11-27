@@ -42,8 +42,7 @@ import {
 import type { DocsHost } from './host'
 import { bindFontEmbedding, currentFontEmbedding, storeFontEmbedding } from './font-embedding'
 import { documentProperties } from '../renderer/document-properties.svelte'
-import { createMarkdownSession, type MarkdownSaveReceipt } from './markdown-session'
-import { createTextFormatAdapter } from './text-format-adapter'
+import type { MarkdownSaveReceipt } from './markdown-session'
 import { installEditState } from './edit-state'
 import {
   docsFormatForName,
@@ -98,6 +97,7 @@ import '@gladoffice/ui/image-viewer.css'
 import { linkHost } from '../web-svelte/link-host'
 import '../renderer/tiptap.css'
 import '../renderer/styles.css'
+import '../renderer/styles-table-dialogs.css'
 import '../renderer/styles-chart.css'
 import '../renderer/styles-notes-math.css'
 import '../renderer/styles-track-changes.css'
@@ -399,15 +399,16 @@ export async function mountEditor(
       if (formatDiagnostics.length) reportFormat(formatDiagnostics)
     }
     cleanups.push(common.onLanguageChanged(whenLoaded(setLang)))
+    // only a text file's opening loads its session (docs-print chunk; docs-word-fidelity.md, Budgets)
     const markdown = textFile
-      ? createMarkdownSession(
+      ? (await import('./markdown-session')).createMarkdownSession(
           {
             initializeDocx: (input) => controller!.initializeDocument(input),
             readDocument: () =>
               controller && !controller.editor.isDestroyed ? controller.editor.getJSON() : null,
           },
           sourceFormat === 'txt' || sourceFormat === 'html'
-            ? createTextFormatAdapter(sourceFormat)
+            ? (await import('./text-format-adapter')).createTextFormatAdapter(sourceFormat)
             : undefined,
         )
       : undefined

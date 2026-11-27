@@ -515,6 +515,15 @@ A website template is a small site: **3–4 pages that scroll** and link to each
   `nav-link-about` …), identical geometry, fonts and colors. Only the active link changes, and
   only through its nav state (below).
 - Every nav link carries a `link` to its page; the logo links home. Footer may repeat the links.
+- **First-view entrances end within 1.5 s; each entrance lasts at least 300 ms** (owner,
+  2026-11-27; docs/spec/motion/camera-and-web.md, 6.1). The elements that start in the first
+  1440 × 900 view play their entrances with the page: the last one must end within 1500 ms
+  of the page being shown (its section's start plus its delay plus its duration; a section's
+  stagger is capped at 1.2 s), and none lasts under 300 ms. In practice: no entrance in the
+  first view longer than 1.5 s (a slow reveal belongs below the first view or in a loop),
+  few long staggers. Loops, hovers and emphasis do not count. The validator fails a website
+  template that breaks it (`scripts/first-view-gate.mjs`; `node scripts/first-view-gate.mjs
+<id>` checks one); `node tools/first-view-fit.mjs <id>` shortens an existing one.
 - **Semantic structure** (owner decision, 2026-11-27; docs/spec/template-semantics.md,
   Semantic websites, Checks). The export turns roles into HTML tags, so a website template is
   authored to the same rules the validator checks (notes while the existing templates are
@@ -1753,6 +1762,8 @@ Check with `bun tools/stage-check.ts <slug>` (the reader must keep the stage unc
   `background` field at all, and no full-bleed picture or band covers the stage. Text sits where the stage is calm
   (a road's dark centre band, a strip's sky above the ground line, the side of the frame the 3D
   object leaves free), with the contrast the text rules ask for; a card behind text is fine.
+- **Styles.** `styles` names the artwork you drew, as everywhere; to choose one, start from the
+  list for the stage's kind (docs/spec/slides-stage.md, 6.1).
 - **The move is the transition.** Pages of a deck with a stage have no `transition`.
 - **Review the moves too:** `node tools/render.mjs <slug>` shows each page at its stop;
   `node tools/render.mjs <slug> --stage-t 0.5,1.5,2.5` draws frames between stops (a website:

@@ -31,12 +31,12 @@ async function fixture(
   return { path, apply }
 }
 
-it('clear_cell removes a saved value and formula while keeping neighboring cells', async () => {
+it('clearCell removes a saved value and formula while keeping neighboring cells', async () => {
   const { path, apply } = await fixture()
   expect((await cells(path, 'xl/worksheets/sheet1.xml')).get('B2')?.formula).toBe('A2*2')
   await apply([
-    { op: 'clear_cell', sheet: 'table', address: 'B1' },
-    { op: 'clear_cell', sheet: 'table', address: 'B2' },
+    { op: 'clearCell', sheet: 'table', address: 'B1' },
+    { op: 'clearCell', sheet: 'table', address: 'B2' },
   ])
   const saved = await cells(path, 'xl/worksheets/sheet1.xml')
   expect(saved.get('B1')?.value ?? null).toBeNull()
@@ -47,13 +47,13 @@ it('clear_cell removes a saved value and formula while keeping neighboring cells
   expect(await part(path, 'xl/worksheets/sheet1.xml')).not.toContain('<f>A2*2</f>')
 })
 
-it('protect_sheet changes only the named Archive sheet and false removes saved protection', async () => {
+it('protectSheet changes only the named Archive sheet and false removes saved protection', async () => {
   // Keep the unrelated sheet formula-free so recalculation cannot rewrite its XML.
   const { path, apply } = await fixture([
     ['Keep', 'Erase'],
     [7, 14],
   ])
-  await apply([{ op: 'add_sheet', name: 'Archive' }])
+  await apply([{ op: 'addSheet', name: 'Archive' }])
   const workbook = await part(path, 'xl/workbook.xml')
   const relId = /<sheet\b[^>]*name="Archive"[^>]*r:id="([^"]+)"/.exec(workbook)?.[1]
   expect(relId).toBeDefined()
@@ -65,24 +65,24 @@ it('protect_sheet changes only the named Archive sheet and false removes saved p
   expect(target).toBeDefined()
   const archivePart = target!.startsWith('/') ? target!.slice(1) : `xl/${target}`
   const untouched = await part(path, 'xl/worksheets/sheet1.xml')
-  await apply([{ op: 'protect_sheet', sheet: 'Archive', protected: true }])
+  await apply([{ op: 'protectSheet', sheet: 'Archive', protected: true }])
   expect(await part(path, archivePart)).toMatch(/<sheetProtection\b[^>]*sheet="1"/)
   expect(await part(path, 'xl/worksheets/sheet1.xml')).toBe(untouched)
-  await apply([{ op: 'protect_sheet', sheet: 'Archive', protected: false }])
+  await apply([{ op: 'protectSheet', sheet: 'Archive', protected: false }])
   expect(await part(path, archivePart)).not.toMatch(/<sheetProtection\b/)
   expect(await part(path, 'xl/worksheets/sheet1.xml')).toBe(untouched)
 })
 
-it('unmerge_cells removes the selected saved merge and keeps another merge and its anchor values', async () => {
+it('unmergeCells removes the selected saved merge and keeps another merge and its anchor values', async () => {
   const { path, apply } = await fixture()
   await apply([
-    { op: 'merge_cells', sheet: 'table', range: 'A4:C4' },
-    { op: 'merge_cells', sheet: 'table', range: 'A6:B6' },
-    { op: 'set_cell', sheet: 'table', address: 'A4', value: 'Unmerged title' },
-    { op: 'set_cell', sheet: 'table', address: 'A6', value: 'Merged title' },
+    { op: 'mergeCells', sheet: 'table', range: 'A4:C4' },
+    { op: 'mergeCells', sheet: 'table', range: 'A6:B6' },
+    { op: 'setCell', sheet: 'table', address: 'A4', value: 'Unmerged title' },
+    { op: 'setCell', sheet: 'table', address: 'A6', value: 'Merged title' },
   ])
   expect(await part(path, 'xl/worksheets/sheet1.xml')).toContain('<mergeCell ref="A4:C4"/>')
-  await apply([{ op: 'unmerge_cells', sheet: 'table', range: 'A4:C4' }])
+  await apply([{ op: 'unmergeCells', sheet: 'table', range: 'A4:C4' }])
   const xml = await part(path, 'xl/worksheets/sheet1.xml')
   expect(xml).not.toContain('<mergeCell ref="A4:C4"')
   expect(xml).toContain('<mergeCell ref="A6:B6"/>')

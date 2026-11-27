@@ -57,7 +57,7 @@ test('a JSON list opens in Sheets through Open with and saves back as JSON', asy
 })
 
 test('JSON that is not a table does not open in Sheets', async ({ page }) => {
-  await page.evaluate(() => localStorage.setItem('gladoffice-json-editor', 'sheets'))
+  await page.evaluate(() => localStorage.setItem('gladoffice.shell.openWith:json', 'sheets'))
   await dropFile(page, 'Settings.json', Buffer.from('{"theme":"dark"}'), 'application/json')
   await expect(page.locator('.editor-panel:not([hidden])')).toContainText(
     'This JSON is not a table.',

@@ -117,11 +117,11 @@ describe('numbers in the app language', () => {
 })
 
 describe('ribbon', () => {
-  it('the ribbon collapse state persists under gladoffice-sheets.ribbonCollapsed', () => {
+  it('the ribbon collapse state persists under gladoffice.sheets.ribbonCollapsed', () => {
     mounted = mountChromePart(Chrome, {})
     keydown(window, { key: 'F1', ctrlKey: true })
     flushSync()
-    expect(localStorage.getItem('gladoffice-sheets.ribbonCollapsed')).toBe('1')
+    expect(localStorage.getItem('gladoffice.sheets.ribbonCollapsed')).toBe('1')
     expect(localStorage.getItem('ai-sheets-ribbon-collapsed')).toBeNull()
   })
 

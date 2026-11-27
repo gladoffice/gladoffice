@@ -12,7 +12,7 @@ import {
   type AgentAccessChangeReason,
 } from './settings-session'
 
-const STORAGE_KEY = 'gladoffice.ai.configuration.v1'
+const STORAGE_KEY = 'gladoffice.ai.configuration'
 /** The desktop app's keychain entry for the remembered configuration, keys included. */
 const KEYCHAIN_ENTRY = 'ai-configuration'
 /** Where the shell offers its AI to its editor frames: key-free calls, never the key. */

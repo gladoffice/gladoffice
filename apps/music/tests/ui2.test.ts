@@ -531,7 +531,7 @@ describe('music transpose, piano and song settings', () => {
     expect(ui.host.querySelector('.music-piano')).toBeNull()
     ui.click(en.pianoKeyboard)
     expect(ui.button(en.pianoKeyboard).getAttribute('aria-expanded')).toBe('true')
-    expect(localStorage.getItem('gladoffice-music-piano')).toBe('on')
+    expect(localStorage.getItem('gladoffice.music.piano')).toBe('on')
     const key = (pitch: number) =>
       ui.host.querySelector<HTMLButtonElement>(`.music-piano-key[data-pitch="${pitch}"]`)!
     expect(key(61).getAttribute('aria-label')).toBe('C#4')
@@ -587,7 +587,7 @@ describe('music transpose, piano and song settings', () => {
     const show = field(en.showTempo).querySelector('input')!
     expect(show.checked).toBe(false)
     flushSync(() => show.click())
-    expect(localStorage.getItem('gladoffice-music-tempo-mark:f1')).toBe('on')
+    expect(localStorage.getItem('gladoffice.music.tempoMark:f1')).toBe('on')
     ui.choose(field(en.pickup).querySelector('select')!, '48')
     expect((await ui.saved()).sections[0]!.bars[0]!.partial).toBe(48)
     // a bar picked: its key, time and tempo changes

@@ -139,7 +139,7 @@ describe('gladoffice and .gladsheet', () => {
     mkdirSync(join(folder, '.git'))
     writeFileSync(join(folder, '.git', 'HEAD'), 'ref: refs/heads/main\n')
     const before = gstFiles(folder)
-    const edit = ops(dir, [{ op: 'set_cell', address: 'B8', value: 4 }])
+    const edit = ops(dir, [{ op: 'setCell', address: 'B8', value: 4 }])
     let written: string[] = []
     for (const path of [zip, folder]) {
       const r = await run(['sheet', 'apply', path, '--ops', edit, '--json'])
@@ -225,7 +225,16 @@ describe('gladoffice and .gladsheet', () => {
     expect((await cells(folder)).rows.length).toBeGreaterThan(0)
     // a copy elsewhere is the Save As, at minor 0
     const copy = join(dir, 'copy.gladsheet')
-    const saved = await run(['sheet', 'apply', folder, '--cells', cellsFile, '--out', copy, '--json'])
+    const saved = await run([
+      'sheet',
+      'apply',
+      folder,
+      '--cells',
+      cellsFile,
+      '--out',
+      copy,
+      '--json',
+    ])
     expect(saved.code, saved.stderr).toBe(0)
     const copied = unpackGladsheet(new Uint8Array(readFileSync(copy)))
     expect(JSON.parse(Buffer.from(copied.get('workbook.json')!).toString('utf-8'))).toMatchObject({
@@ -272,7 +281,7 @@ describe('gladoffice and .gladsheet', () => {
         'apply',
         copy,
         '--ops',
-        ops(dir, [{ op: 'insert_rows', row, count: 1 }]),
+        ops(dir, [{ op: 'insertRows', row, count: 1 }]),
         '--json',
       ])
       expect(r.code, r.stderr).toBe(0)

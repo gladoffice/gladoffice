@@ -20,6 +20,7 @@ import {
   templateFromDeck,
 } from './myTemplates.svelte'
 import { loadLazyParts } from '../lazy-parts'
+import { fromBase64 } from '@gladoffice/platform/base64'
 
 // the dialogs, panels and mode bars load when first shown; the app's idle preload fetches them early
 beforeAll(() => loadLazyParts())
@@ -28,6 +29,12 @@ const stored = new Map<string, unknown>()
 const storage = {
   get: async <T>(key: string, fallback: T) => (stored.has(key) ? (stored.get(key) as T) : fallback),
   set: async <T>(key: string, value: T) => void stored.set(key, value),
+}
+/** the stored `.glad` files of My templates (docs/spec/editors/design-slides-more.md, Storage) */
+const storedFiles = () => {
+  const value = stored.get('artboard.my-templates') as { v: number; files: string[] }
+  expect(value.v).toBe(1)
+  return value.files
 }
 
 const media = (id: string): MediaElement =>
@@ -162,14 +169,36 @@ describe('my templates', () => {
     await loadMyTemplates(storage)
     expect(myTemplates.list.map((tpl) => tpl.id)).toEqual([b.id, a.id])
     await deleteMyTemplate(storage, b.id)
-    expect((stored.get('artboard.my-templates') as { id: string }[]).map((tpl) => tpl.id)).toEqual([
-      a.id,
-    ])
+    expect(myTemplates.list.map((tpl) => tpl.id)).toEqual([a.id])
     // at most MAX_MY_TEMPLATES, the oldest go
     for (let i = 0; i < MAX_MY_TEMPLATES + 2; i++)
       await saveMyTemplate(storage, templateFromDeck(sampleDeck(), `T${i}`))
     expect(myTemplates.list).toHaveLength(MAX_MY_TEMPLATES)
     expect(myTemplates.list[0]!.name).toBe(`T${MAX_MY_TEMPLATES + 1}`)
+  })
+
+  it('my templates are stored as .glad files; a stored list of template objects is converted once', async () => {
+    const old = templateFromDeck(sampleDeck(), 'Old')
+    stored.set('artboard.my-templates', [old])
+    await loadMyTemplates(storage)
+    expect(myTemplates.list.map((tpl) => [tpl.id, tpl.name])).toEqual([[old.id, 'Old']])
+    const [file] = storedFiles()
+    const doc = await readGlad(fromBase64(file!))
+    expect(doc).toMatchObject({ kind: 'deck', name: 'Old', template: old.id })
+    // read back from the file
+    myTemplates.loaded = false
+    await loadMyTemplates(storage)
+    expect(myTemplates.list.map((tpl) => [tpl.id, tpl.name, tpl.pageCount])).toEqual([
+      [old.id, 'Old', old.pageCount],
+    ])
+    // a newer version's store is neither shown nor written over
+    const newer = { v: 2, files: ['x'] }
+    stored.set('artboard.my-templates', newer)
+    myTemplates.loaded = false
+    await loadMyTemplates(storage)
+    expect(myTemplates.list).toEqual([])
+    await saveMyTemplate(storage, templateFromDeck(sampleDeck(), 'New'))
+    expect(stored.get('artboard.my-templates')).toEqual(newer)
   })
 
   /** the editor on a deck with the Templates panel open; `exported` hears its exports */
@@ -209,7 +238,8 @@ describe('my templates', () => {
     const { button, exported } = await panel()
     button('Save as template')!.click()
     await vi.waitFor(() => expect(exported).toHaveLength(1))
-    const [cached] = stored.get('artboard.my-templates') as { id: string; name: string }[]
+    expect(storedFiles()).toHaveLength(1)
+    const [cached] = myTemplates.list
     expect(cached!.name).toBe('Quarterly review')
     expect(exported[0]!.name).toBe('Quarterly review template.glad')
     const doc = await readGlad(exported[0]!.bytes)
@@ -235,7 +265,7 @@ describe('my templates', () => {
     await applying
     expect(editor.doc.pages.length).toBe(pages + 2)
     expect(myTemplates.list.map((tpl) => tpl.name)).toEqual(['Brand'])
-    expect(stored.get('artboard.my-templates')).toHaveLength(1)
+    expect(storedFiles()).toHaveLength(1)
     // the same file again replaces its browser copy
     const again = applyTemplateFile(storage, file)
     await vi.waitFor(() => expect(document.body.textContent).toContain('Add as new pages'))
@@ -269,7 +299,7 @@ describe('my templates', () => {
   it('my templates head the Slides Templates panel and apply like library templates', async () => {
     const { host, button } = await panel()
     button('Save as template')!.click()
-    await vi.waitFor(() => expect(stored.get('artboard.my-templates')).toHaveLength(1))
+    await vi.waitFor(() => expect(storedFiles()).toHaveLength(1))
     flushSync()
     await tick()
     const tile = host.querySelector<HTMLButtonElement>('[data-my-template] > button')!
@@ -281,6 +311,6 @@ describe('my templates', () => {
     finishDialog('add')
     await vi.waitFor(() => expect(editor.doc.pages.length).toBe(pages + 2))
     button('Delete template')!.click()
-    await vi.waitFor(() => expect(stored.get('artboard.my-templates')).toEqual([]))
+    await vi.waitFor(() => expect(storedFiles()).toEqual([]))
   })
 })

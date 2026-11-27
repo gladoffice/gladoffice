@@ -7,7 +7,7 @@ import { deserializeProject, serializeProject } from './project-file'
 
 /** A project file as this editor wrote it before bones existed. */
 const FILE_WITHOUT_BONES =
-  '{"version":1,"id":"p","name":"Walk","width":320,"height":240,"background":"#ffffff","fps":30,"duration":2000,' +
+  '{"format":"glad-svg","schema":1,"id":"p","name":"Walk","width":320,"height":240,"background":"#ffffff","fps":30,"duration":2000,' +
   '"nodes":{"g":{"id":"g","name":"Group","visible":true,"locked":false,"opacity":1,' +
   '"transform":{"x":0,"y":0,"rotation":0,"scaleX":1,"scaleY":1,"anchorX":0,"anchorY":0},' +
   '"fill":{"kind":"none"},"stroke":null,"type":"group","children":["box"]},' +
@@ -137,7 +137,8 @@ describe('project files', () => {
 
     const restored = deserializeProject(JSON.stringify(legacy))
     expect(restored.warnings).toEqual([])
-    expect(restored.project).toEqual(legacy)
+    const { version, ...model } = legacy
+    expect(restored.project).toEqual({ schema: version, ...model })
     expect('skewX' in restored.project.nodes.box.transform).toBe(false)
     expect('preserved' in restored.project).toBe(false)
   })
@@ -158,7 +159,7 @@ describe('project files', () => {
       bbox: { x: 1, y: 2, width: 30, height: 40 },
     })
     const project: Project = {
-      version: 1,
+      schema: 1,
       id: 'preserved',
       name: 'Preserved',
       width: 200,
@@ -386,7 +387,7 @@ describe('project files', () => {
       'Unable to open project: the file is not valid JSON.',
     )
     expect(() => deserializeProject('[]')).toThrow(/Unable to open project/)
-    expect(() => deserializeProject('{"version":2}')).toThrow(/version/)
+    expect(() => deserializeProject('{"format":"different","schema":1}')).toThrow(/format/)
     expect(() => deserializeProject('{"version":1}')).toThrow(/Unable to open project/)
   })
 })

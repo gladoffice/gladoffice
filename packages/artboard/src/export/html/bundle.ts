@@ -184,7 +184,7 @@ export function buildHtmlFiles(
   menu = responsive?.menu,
   /** a website's or app's two colour schemes (docs/spec/editors.md, Light and dark colours) */
   scheme?: SchemeExport,
-  /** a deck's stage with each slide's still, by page id (`stageStillsFor`) */
+  /** a deck's or a video's stage with each page's still, by page id (`stageStillsFor`) */
   stills?: Map<string, StageShot>,
   semanticLabels?: SemanticLabels,
 ): Map<string, string | Uint8Array> {
@@ -299,6 +299,8 @@ export function buildHtmlFiles(
           return file + query
         },
         fileFor,
+        // a video's scene: its stop's still behind it (slides-stage.md, 2.7)
+        stillShot(stills?.get(doc.pages[i]!.id), i, files),
       ),
     )
     const flow = kind === 'site' && responsive
@@ -570,7 +572,7 @@ export async function exportHtmlFiles(
   const schemes = both
     ? schemeExport(both, await textIn(lang, 'Switch between light and dark'))
     : undefined
-  // a deck's stage: each slide's still behind it (docs/spec/slides-stage.md, 5)
+  // a deck's or a video's stage: each slide's or scene's still behind it (slides-stage.md, 5)
   const stills = ready.stage
     ? await (await import('../../stage/site/export')).stageStillsFor(ready, kind)
     : undefined

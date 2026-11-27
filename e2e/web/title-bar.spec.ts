@@ -23,8 +23,8 @@ const box = async (page: Page, selector: string) =>
 async function start(page: Page, theme: 'light' | 'dark' = 'light', lang = 'en'): Promise<void> {
   await page.addInitScript(
     ([theme, lang]) => {
-      localStorage.setItem('gladoffice-theme', theme!)
-      localStorage.setItem('gladoffice-lang', lang!)
+      localStorage.setItem('gladoffice.ui.theme', theme!)
+      localStorage.setItem('gladoffice.ui.language', lang!)
     },
     [theme, lang],
   )

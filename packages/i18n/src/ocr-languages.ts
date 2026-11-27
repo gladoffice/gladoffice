@@ -72,16 +72,20 @@ export function ocrLanguagesFor(locale: string): string[] {
 }
 
 /** The localStorage key both OCR dialogs (PDF and image editor) keep the last chosen language in. */
-export const OCR_LANGUAGE_KEY = 'gladoffice-ocr-language'
+export const OCR_LANGUAGE_KEY = 'gladoffice.ui.ocrLanguage'
 
 type OcrStore = Pick<Storage, 'getItem' | 'setItem'>
-const pageStore = (): OcrStore | undefined => (typeof localStorage === 'undefined' ? undefined : localStorage)
+const pageStore = (): OcrStore | undefined =>
+  typeof localStorage === 'undefined' ? undefined : localStorage
 
 /**
  * The OCR dialogs' language: the last one chosen in either editor, else the UI language's
  * tessdata code (English when it has none). Blocked or broken storage counts as nothing stored.
  */
-export function rememberedOcrLanguage(locale: string, store: () => OcrStore | undefined = pageStore): string {
+export function rememberedOcrLanguage(
+  locale: string,
+  store: () => OcrStore | undefined = pageStore,
+): string {
   try {
     const code = store()?.getItem(OCR_LANGUAGE_KEY)
     if (code && OCR_LANGUAGE_CODES.includes(code)) return code
@@ -92,7 +96,10 @@ export function rememberedOcrLanguage(locale: string, store: () => OcrStore | un
 }
 
 /** keeps `code` as both OCR dialogs' language; nothing happens when storage is blocked */
-export function rememberOcrLanguage(code: string, store: () => OcrStore | undefined = pageStore): void {
+export function rememberOcrLanguage(
+  code: string,
+  store: () => OcrStore | undefined = pageStore,
+): void {
   try {
     store()?.setItem(OCR_LANGUAGE_KEY, code)
   } catch {

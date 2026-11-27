@@ -92,7 +92,7 @@ describe('connections narrowed at startup', () => {
     expect((globalThis as Host)[APPLIED_SOURCES_KEY]).toBeUndefined()
   })
 
-  it('every page entry imports it first, after the Trusted Types default policy', () => {
+  it('every page entry narrows connections before loading the app', () => {
     for (const entry of ['src/main.ts', 'src/editor-runtime.ts', 'src/html2docx-host.ts']) {
       const imports = [
         ...readFileSync(resolve(__dirname, '..', entry), 'utf8')
@@ -100,8 +100,10 @@ describe('connections narrowed at startup', () => {
           .replace(/^\/\/.*$/gm, '')
           .matchAll(/^import\s+(?:[^'"]*from\s+)?['"]([^'"]+)['"]/gm),
       ].map((m) => m[1])
-      expect(imports.slice(0, 2), entry).toEqual([
+      const migration = entry === 'src/main.ts' ? ['./settings/migrate-on-startup'] : []
+      expect(imports.slice(0, 2 + migration.length), entry).toEqual([
         '@gladoffice/platform/trusted-types-default',
+        ...migration,
         './connect-meta',
       ])
     }

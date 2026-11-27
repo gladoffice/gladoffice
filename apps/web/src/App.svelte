@@ -244,7 +244,7 @@
 <div class="workspace-body">
   <main id="panels">
     <!-- docs/spec/quality.md, Bug reports: a broken Home never takes the editors with it -->
-    <CrashBoundary hidden={workspace.active !== 'home'}><Home /></CrashBoundary>
+    <CrashBoundary hidden={workspace.active !== 'home'}><Home staged /></CrashBoundary>
     {#if HomePage && workspace.active === 'home'}<HomePage query={ui.pageQuery} />{/if}
     <!-- in the order tabs were opened: a moved frame would reload its editor -->
     {#each panelOrder() as tab (tab.id)}

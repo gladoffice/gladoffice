@@ -3,7 +3,7 @@ id: tiles-td-tile-floor-check-pixel
 name: Checked tile floor tile
 tags: tile, floor, checker, clay, interior, grout
 category: tiles
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: fill

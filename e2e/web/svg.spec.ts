@@ -205,7 +205,9 @@ test('an SVG opens in the SVG Vector editor and Open with offers Code & Text and
   await svg.getByRole('menuitemcheckbox', { name: 'Code & Text', exact: true }).click()
   await editor(page, 'code')
   await expect(page.locator('.tab')).toHaveCount(1)
-  expect(await page.evaluate(() => localStorage.getItem('gladoffice-svg-editor'))).toBe('code')
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice.shell.openWith:svg'))).toBe(
+    'code',
+  )
   // Home's recent files offer the three editors too
   await page.getByRole('button', { name: 'GladOffice home' }).click()
   const file = page.locator('.recent-file', { hasText: 'logo.svg' })

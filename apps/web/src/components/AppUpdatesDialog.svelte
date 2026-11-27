@@ -88,6 +88,8 @@
   /** the uninstall steps for this package; every one for a build of unknown kind */
   const UNINSTALL: Record<Exclude<UpdatePackage, 'other'>, string> = {
     nsis: 'appUninstall_nsis',
+    // the Store's package uninstalls where the installer's does
+    store: 'appUninstall_nsis',
     deb: 'appUninstall_deb',
     appimage: 'appUninstall_appimage',
   }
@@ -109,7 +111,8 @@
 >
   <div class="gladoffice-dialog-header">
     <h2 id="app-updates-title" class="gladoffice-dialog-title">{t('appUpdatesStorage')}</h2>
-    <button data-close
+    <button
+      data-close
       type="button"
       class="gladoffice-dialog-close"
       aria-label={t('close')}
@@ -143,26 +146,31 @@
           {/if}
         {/if}
       </div>
-      <fieldset class="app-updates-mode" id="app-updates-mode">
-        <legend>{t('appUpdatesSetting')}</legend>
-        {#each UPDATE_MODES as mode (mode)}
-          <label>
-            <input
-              type="radio"
-              name="app-updates-mode"
-              value={mode}
-              checked={info.mode === mode}
-              onchange={() => choose(mode)}
-            />
-            {t(`appUpdatesMode_${mode}`)}
-          </label>
-        {/each}
-        {#if info.package === 'deb'}
-          <p class="app-updates-note" id="app-updates-deb">
-            {t(info.aptSource ? 'appUpdatesDebApt' : 'appUpdatesDebManual')}
-          </p>
-        {/if}
-      </fieldset>
+      {#if info.package === 'store'}
+        <!-- the Microsoft Store updates its package (docs/spec/desktop.md) -->
+        <p class="app-updates-note" id="app-updates-store">{t('appUpdatesStore')}</p>
+      {:else}
+        <fieldset class="app-updates-mode" id="app-updates-mode">
+          <legend>{t('appUpdatesSetting')}</legend>
+          {#each UPDATE_MODES as mode (mode)}
+            <label>
+              <input
+                type="radio"
+                name="app-updates-mode"
+                value={mode}
+                checked={info.mode === mode}
+                onchange={() => choose(mode)}
+              />
+              {t(`appUpdatesMode_${mode}`)}
+            </label>
+          {/each}
+          {#if info.package === 'deb'}
+            <p class="app-updates-note" id="app-updates-deb">
+              {t(info.aptSource ? 'appUpdatesDebApt' : 'appUpdatesDebManual')}
+            </p>
+          {/if}
+        </fieldset>
+      {/if}
       <StorageSection store={storage} open={install.open}>
         <details class="app-uninstall" id="app-uninstall">
           <summary>{t('installUninstall')}</summary>

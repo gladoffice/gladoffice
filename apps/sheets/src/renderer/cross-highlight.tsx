@@ -110,7 +110,7 @@ export function crossHighlightRects(
   return rects
 }
 
-const STORAGE_KEY = 'ai-sheets-cross-highlight'
+const STORAGE_KEY = 'gladoffice.sheets.crossHighlight'
 
 /** The persisted View-tab toggle; defaults to off (also headless-safe). */
 export const loadCrossHighlightPreference = (): boolean => readLocalPref(STORAGE_KEY) === '1'

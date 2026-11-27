@@ -168,10 +168,12 @@ export const pdfIdle =
  * (`@gladoffice/docs-core` protected-render `chart-svg`, `chart-axes`, `chart-plots`), which a
  * chart block loads when it first draws: ONE chunk, `docs-print`, so the drawing leaves Docs'
  * first open without a chunk of its own (owner, 2026-11-25; docs/spec/docs-word-fidelity.md,
- * Budgets). A document without charts loads it only to print or export.
+ * Budgets). A document without charts loads it only to print or export. The plain-text
+ * session of Markdown, text and HTML files (`web/markdown-session.ts`,
+ * `web/text-format-adapter.ts`) joins it: only such a file's opening loads it.
  */
 export const docsPrintParts =
-  /\/(?:apps\/docs\/src\/web\/pdf-export\/[^/]+|apps\/docs\/src\/renderer\/html-export|packages\/docs-core\/src\/editor\/protected-render\/chart-(?:svg|axes|plots))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:pdf-export\/[^/]+|markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/html-export|packages\/docs-core\/src\/editor\/protected-render\/chart-(?:svg|axes|plots))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,

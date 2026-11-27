@@ -23,7 +23,7 @@
     },
     {
       "label": "Version",
-      "value": "Schéma 1"
+      "value": "Schéma 1, version mineure 0. Un fichier créé avec une version mineure plus récente s’ouvre en lecture seule"
     }
   ],
   "sections": [
@@ -55,14 +55,15 @@
       "h2": "Suivre un classeur dans git",
       "paragraphs": [
         "Dans Enregistrer sous, choisissez **Classeur GladOffice (.gladsheet)**. Pour obtenir un dossier dont git peut suivre chaque fichier, choisissez **Dossier de classeur GladOffice (.gladsheet)** dans Chrome, Edge ou l’application de bureau. Par la suite, chaque enregistrement ne réécrit que les fichiers modifiés et ne touche pas au dossier `.git`.",
-        "La fusion ne nécessite que git. Les modifications de cellules différentes, les nouvelles feuilles et les nouveaux formats se fusionnent sans conflit. Il en va de même si une branche insère une ligne et l’autre modifie une cellule. Si les deux branches modifient la même ligne de texte, git signale un conflit dans le fichier, comme pour du code source. Réglez le conflit sur les lignes concernées pour pouvoir rouvrir le classeur."
+        "La fusion ne nécessite que git. Les modifications de cellules différentes, les nouvelles feuilles et les nouveaux formats se fusionnent sans conflit. Il en va de même si une branche insère une ligne et l’autre modifie une cellule. Si les deux branches modifient la même ligne de texte, git signale un conflit dans le fichier, comme pour du code source. Réglez le conflit sur les lignes concernées pour pouvoir rouvrir le classeur.",
+        "Le contenu du dossier ne dépend pas de son nom. Vous pouvez donc le renommer sans modifier aucun fichier. Une ligne dans `.gitattributes` conserve les fins de ligne LF dans les fichiers des feuilles de calcul sur toutes les machines. Le classeur s’ouvre même si Windows a converti ces fins de ligne en CRLF."
       ]
     },
     {
       "h2": "Vérifier une fusion",
       "paragraphs": [
         "Même si git ne signale aucun conflit, certaines fusions doivent être vérifiées. C’est le cas si les deux branches ont inséré ou supprimé des lignes dans la même feuille, ou si l’une a déplacé des lignes alors que l’autre a ajouté une formule qui les désigne par leur numéro. L’enregistrement d’un déplacement de lignes ou d’une telle formule ajoute une courte note. Les fichiers suffisent donc pour repérer ces cas.",
-        "À l’ouverture d’un classeur fusionné qui présente l’un de ces cas, l’application Tableur indique : « Ce classeur a été fusionné dans git. Vérifiez les lignes et les formules suivantes : » Elle liste jusqu’à huit cellules, puis indique combien il en reste. Vérifiez-les, corrigez les erreurs et enregistrez : les cellules seront marquées comme vérifiées. En dehors de l’application, `gladoffice gladsheet check` indique les mêmes cellules."
+        "À l’ouverture d’un classeur fusionné qui présente l’un de ces cas, l’application Tableur affiche « Ce classeur a été fusionné avec git. Vérifiez les lignes et les formules suivantes : ». Elle liste jusqu’à huit cellules, puis indique combien il en reste. Vérifiez-les, corrigez les erreurs et enregistrez. L’enregistrement marque ces cellules comme vérifiées. En dehors de l’application, `gladoffice gladsheet check` indique les mêmes cellules. Si deux branches ont déplacé les mêmes lignes, la liste indique précisément les cellules concernées. Elle indique la cellule de chaque formule écrite dans ces lignes par l’une ou l’autre branche. Vous pouvez ainsi examiner chaque formule sans parcourir toute la feuille."
       ]
     }
   ],
@@ -73,28 +74,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Conserve tout",
-      "S’ouvre dans",
-      "Idéal pour"
-    ],
+    "columns": ["Format", "Conserve tout", "S’ouvre dans", "Idéal pour"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "Oui",
-          "GladOffice",
-          "Suivre un classeur dans git"
-        ]
+        "cells": ["Oui", "GladOffice", "Suivre un classeur dans git"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Oui",
-          "Excel et la plupart des tableurs",
-          "Partager un classeur à modifier"
-        ]
+        "cells": ["Oui", "Excel et la plupart des tableurs", "Partager un classeur à modifier"]
       },
       {
         "label": "CSV",
@@ -124,9 +112,5 @@
       "a": "Non. Les notes nécessaires à la vérification ne sont écrites que lors d’un enregistrement dans GladOffice ou avec la commande `gladoffice`. Une fusion portant sur des modifications manuelles n’est donc pas vérifiée."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

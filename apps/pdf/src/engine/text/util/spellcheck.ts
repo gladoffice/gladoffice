@@ -41,7 +41,7 @@ export const DEFAULT_SPELLCHECK_PREFERENCE: SpellcheckPreference = Object.freeze
   lang: SPELLCHECK_AUTO,
 });
 
-const STORAGE_KEY = 'stirling.pdfTextEditor.spellcheck';
+const STORAGE_KEY = 'gladoffice.pdf.spellcheck';
 
 // Deliberately loose: enough to reject junk ("not a tag", "") without
 // re-implementing BCP-47, which the browser validates anyway.

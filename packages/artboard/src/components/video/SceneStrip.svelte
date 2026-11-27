@@ -8,6 +8,7 @@
   import { snapTime } from '../../video/retime'
   import type { SceneBlock } from '../../video/rows'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
+  import { pageShot } from '../../stage/shot'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { addScene, deletePageWithUndo } from '../actions'
   import { drag } from './drag'
@@ -19,6 +20,8 @@
    * adds a scene after the selected one, the wedge on its left edge is its transition.
    */
   let { blocks, px }: { blocks: SceneBlock[]; px: (ms: number) => number } = $props()
+  /** a video with a stage plays its moves, not the scenes' transitions (slides-stage.md, 2.7) */
+  const wedges = $derived(!editor.doc.stage)
 
   const THUMB_H = 34
   const thumbW = $derived(Math.round((THUMB_H * editor.doc.width) / editor.doc.height))
@@ -122,7 +125,7 @@
         }}
       >
         <!-- a transition's wedge takes the left edge: the number starts after it -->
-        <div class="scene-head" class:after-wedge={block.page.transition && k > 0}>
+        <div class="scene-head" class:after-wedge={wedges && block.page.transition && k > 0}>
           <span class="scene-number">{k + 1}</span>
           {#if w > thumbW + 28}
             <div class="scene-thumb" style:width="{thumbW}px" style:height="{THUMB_H}px">
@@ -131,13 +134,14 @@
                 width={editor.doc.width}
                 height={editor.doc.height}
                 targetWidth={thumbW}
+                stage={pageShot(editor.doc, block.page, 'still', true)}
                 defer
               />
             </div>
           {/if}
         </div>
       </div>
-      {#if block.page.transition && k > 0}
+      {#if wedges && block.page.transition && k > 0}
         <button
           type="button"
           class="wedge"

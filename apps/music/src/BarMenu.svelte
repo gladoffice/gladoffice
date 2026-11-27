@@ -29,10 +29,10 @@
   /** Each row by its label's key, and what it does on bar `m`. */
   const barMenuRows = (env: BarMenuEnv, m: BarMenuAt) =>
     [
-      ['addBarBefore', () => env.apply([{ op: 'add_bar', section: m.section, at: m.bar }])],
-      ['addBarAfter', () => env.apply([{ op: 'add_bar', section: m.section, at: m.bar + 1 }])],
-      ['duplicateBar', () => env.apply([{ op: 'duplicate_bar', section: m.section, bar: m.bar }])],
-      ['deleteBar', () => env.apply([{ op: 'delete_bar', section: m.section, bar: m.bar }])],
+      ['addBarBefore', () => env.apply([{ op: 'addBar', section: m.section, at: m.bar }])],
+      ['addBarAfter', () => env.apply([{ op: 'addBar', section: m.section, at: m.bar + 1 }])],
+      ['duplicateBar', () => env.apply([{ op: 'duplicateBar', section: m.section, bar: m.bar }])],
+      ['deleteBar', () => env.apply([{ op: 'deleteBar', section: m.section, bar: m.bar }])],
       ['editChord', () => env.editChord(m)],
       ['pasteAsNewBars', () => void env.paste(m.section, m.bar)],
     ] as const

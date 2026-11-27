@@ -125,6 +125,34 @@ function runIdle() {
   flushSync()
 }
 
+it('Home draws its heading first and the rest after the first paint', async () => {
+  let frame: FrameRequestCallback | undefined
+  vi.stubGlobal(
+    'requestAnimationFrame',
+    vi.fn((callback: FrameRequestCallback) => {
+      frame = callback
+      return 1
+    }),
+  )
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const target = document.createElement('div')
+  document.body.append(target)
+  component = mount(Home, { target, props: { staged: true } })
+  flushSync()
+  expect(target.querySelector('.home-heading h1')?.textContent).toBe(t('slogan'))
+  expect(target.querySelector('.create-card')).toBeNull()
+  expect(target.querySelector('.site-footer')).toBeNull()
+  // the frame callback runs before that frame paints: still only the heading
+  frame?.(0)
+  flushSync()
+  expect(target.querySelector('.create-card')).toBeNull()
+  // the task after it runs once the frame has painted
+  await vi.advanceTimersByTimeAsync(0)
+  flushSync()
+  expect(target.querySelectorAll('.create-card').length).toBe(readHomeLayout().cards.length)
+  expect(target.querySelector('.site-footer')).not.toBeNull()
+})
+
 it('Home lazily shows the catalogue piece count, switches its language and opens the music library', async () => {
   let respond!: (response: Response) => void
   const fetcher = vi.fn(
@@ -537,7 +565,9 @@ it('format bubbles list each format once, and the tooltip names an alsoSaved exp
   const svg = homeCategories.find(({ id }) => id === 'svg')!
   expect(svg.exports).toContain('.svg')
   expect(svg.saves).toContain('.svg')
-  const end = target.querySelector<HTMLButtonElement>('.card-formats.svg[data-formats="savesAndExports"]')!
+  const end = target.querySelector<HTMLButtonElement>(
+    '.card-formats.svg[data-formats="savesAndExports"]',
+  )!
   expect(
     [...end.querySelectorAll('.card-format-list > span')].filter((s) => s.textContent === '.svg'),
   ).toHaveLength(1)
@@ -741,7 +771,7 @@ it('Home hides every card in one menu and restores the saved layout after remoun
   target = showHome()
   expect(target.querySelectorAll('.create-card')).toHaveLength(1)
   expect(target.querySelector('.create-card.docs')).not.toBeNull()
-  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).version).toBe(1)
+  expect(JSON.parse(localStorage.getItem('gladoffice.home.layout')!).version).toBe(1)
 })
 
 it('hidden Home items open without losing their saved hidden choice', () => {
@@ -766,7 +796,7 @@ it('hidden Home items open without losing their saved hidden choice', () => {
     }),
   )
   expect(install.open).toBe(true)
-  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toEqual([
+  expect(JSON.parse(localStorage.getItem('gladoffice.home.layout')!).hidden).toEqual([
     'code',
     'install',
   ])
@@ -777,14 +807,14 @@ it('Home sections move and hide with keyboard controls', () => {
   expect(target.querySelector('[draggable="true"]')).toBeNull()
   fireEvent.click(within(target).getByRole('button', { name: 'Move Recent files up' }))
   flushSync()
-  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).sections).toEqual([
+  expect(JSON.parse(localStorage.getItem('gladoffice.home.layout')!).sections).toEqual([
     'templates',
     'recent',
     'music',
   ])
   fireEvent.click(within(target).getByRole('button', { name: 'Move Recent files up' }))
   flushSync()
-  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).sections).toEqual([
+  expect(JSON.parse(localStorage.getItem('gladoffice.home.layout')!).sections).toEqual([
     'recent',
     'templates',
     'music',
@@ -805,12 +835,12 @@ it('Home sections move and hide with keyboard controls', () => {
   )
   flushSync()
   expect(within(target).getByRole('heading', { name: 'Recent files' })).toBeTruthy()
-  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toEqual([])
+  expect(JSON.parse(localStorage.getItem('gladoffice.home.layout')!).hidden).toEqual([])
 })
 
 it('hidden Templates and Music open their libraries and Recent files has no Open', () => {
   localStorage.setItem(
-    'gladoffice-home-layout',
+    'gladoffice.home.layout',
     JSON.stringify({
       version: 1,
       hidden: ['templates', 'music', 'recent'],
@@ -846,7 +876,7 @@ it('hidden Templates and Music open their libraries and Recent files has no Open
   // opening a library neither shows nor restores the section
   expect(target.querySelector<HTMLElement>('[data-home-section="templates"]')!.hidden).toBe(true)
   expect(target.querySelector<HTMLElement>('[data-home-section="music"]')!.hidden).toBe(true)
-  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toEqual([
+  expect(JSON.parse(localStorage.getItem('gladoffice.home.layout')!).hidden).toEqual([
     'templates',
     'music',
     'recent',
@@ -880,7 +910,7 @@ it('Restore all appears with two or more hidden items and restores them all', ()
   expect(target.querySelector('.create-card.docs')).not.toBeNull()
   expect(target.querySelector('.create-card.sheets')).not.toBeNull()
   expect(within(target).getByRole('heading', { name: 'Recent files' })).toBeTruthy()
-  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toEqual([])
+  expect(JSON.parse(localStorage.getItem('gladoffice.home.layout')!).hidden).toEqual([])
 })
 
 it("Home's footer is the site footer with every link in a new tab", async () => {
@@ -925,7 +955,7 @@ it("Home's footer is the site footer with every link in a new tab", async () => 
 
 it('a hidden Home Music section is listed among the hidden items and restores', () => {
   localStorage.setItem(
-    'gladoffice-home-layout',
+    'gladoffice.home.layout',
     JSON.stringify({
       version: 1,
       hidden: ['music'],
@@ -942,14 +972,14 @@ it('a hidden Home Music section is listed among the hidden items and restores', 
     }),
   )
   flushSync()
-  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toEqual([])
+  expect(JSON.parse(localStorage.getItem('gladoffice.home.layout')!).hidden).toEqual([])
 })
 
 it('a Home layout saved with the picture card keeps the Image card', () => {
   // the Image editor's kind id was picture (shell.md, Stored data from older versions)
   const old = ['picture', ...homeCards.filter((id) => id !== 'image')]
   localStorage.setItem(
-    'gladoffice-home-layout',
+    'gladoffice.home.layout',
     JSON.stringify({
       version: 1,
       hidden: ['picture', 'recent'],
@@ -1002,9 +1032,7 @@ it('Home shows SVG Vector, Audio and one Other viewers card after Image', () => 
   expect(svg.textContent).toContain('Vector drawings, icons and animations')
   expect(svg.querySelector('.file-icon svg.svg')).not.toBeNull()
   expect(
-    target
-      .querySelector('.card-formats.svg[data-formats="opens"]')
-      ?.getAttribute('aria-label'),
+    target.querySelector('.card-formats.svg[data-formats="opens"]')?.getAttribute('aria-label'),
   ).toContain('.svg .lottie .json')
   fireEvent.click(svg)
   expect(createTab).toHaveBeenLastCalledWith('svg')
@@ -1134,7 +1162,7 @@ it('a Home layout saved before Audio, SVG, 3D and Video gets them in place and O
   )
   const moved = [before[1]!, before[0]!, ...before.slice(2)]
   localStorage.setItem(
-    'gladoffice-home-layout',
+    'gladoffice.home.layout',
     JSON.stringify({
       version: 1,
       hidden: ['docs'],
@@ -1176,7 +1204,7 @@ it('a Home layout saved before Music gets Music right after Templates', () => {
     ],
   ]) {
     localStorage.setItem(
-      'gladoffice-home-layout',
+      'gladoffice.home.layout',
       JSON.stringify({ version: 1, hidden: ['templates'], sections: saved, cards }),
     )
     expect(readHomeLayout()).toEqual({ version: 1, hidden: ['templates'], sections, cards })
@@ -1187,7 +1215,7 @@ it('a Home layout saved before Music gets Music right after Templates', () => {
     ['templates', 'x', 'recent'],
   ]) {
     localStorage.setItem(
-      'gladoffice-home-layout',
+      'gladoffice.home.layout',
       JSON.stringify({ version: 1, hidden: [], sections, cards }),
     )
     expect(readHomeLayout().sections).toEqual(['templates', 'music', 'recent'])
@@ -1234,7 +1262,7 @@ it('Home uses its default layout when stored choices are invalid', async () => {
       cards: cards.slice(1),
     }),
   ]) {
-    localStorage.setItem('gladoffice-home-layout', saved)
+    localStorage.setItem('gladoffice.home.layout', saved)
     const target = showHome()
     expect(target.querySelectorAll('.create-card')).toHaveLength(homeCards.length)
     expect(within(target).getByRole('heading', { name: 'Recent files' })).toBeTruthy()

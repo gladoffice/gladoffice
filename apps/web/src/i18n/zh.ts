@@ -546,6 +546,7 @@ export default {
   appUpdatesMode_off: '不检查',
   appUpdatesDebApt: '已从.deb软件包安装：新版本由系统的软件更新器安装。',
   appUpdatesDebManual: '已从.deb软件包安装：有新版本时，GladOffice会通知你并提供下载链接。',
+  appUpdatesStore: 'Updated automatically by the Microsoft Store',
   appStorageClearCached: '清除缓存的模板、字体、图片和音乐',
   appStorageClearCachedWithSize: '清除缓存的模板、字体、图片和音乐（约{size}）',
   appUninstall_nsis: 'Windows：设置 › 应用 › 已安装的应用，然后选择GladOffice › 卸载。',

@@ -362,6 +362,7 @@ export interface MusicDoc {
   format: 'gladmusic'
   /** the file format's version (docs/spec/music/format-ops.md, File format) */
   schema: 2
+  synth?: number // the synth version it was made for (absent: 1; docs/format/gladmusic.md)
   meta: { title: string; composer?: string; source?: ScoreSource }
   global: Global
   seed: number
@@ -787,7 +788,7 @@ export const DRUM_PRESETS: InstrumentPreset[] = [
 ]
 
 export function paramSpecs(preset: InstrumentPreset): Record<string, ParamSpec> {
-  return PRESETS[preset].params as Record<string, ParamSpec>
+  return (PRESETS[preset] ?? PRESETS.piano).params as Record<string, ParamSpec>
 }
 
 export function defaultParams(preset: InstrumentPreset): Record<string, number> {
@@ -796,7 +797,9 @@ export function defaultParams(preset: InstrumentPreset): Record<string, number> 
 
 /** The preset's parameters with defaults for any the track leaves out. */
 export function effectiveParams(track: Pick<Track, 'instrument'>): Record<string, number> {
-  return { ...defaultParams(track.instrument.preset), ...track.instrument.params }
+  // an unknown preset plays as the piano with its defaults (played-track.ts)
+  const { preset, params } = track.instrument
+  return { ...defaultParams(preset), ...(preset in PRESETS ? params : {}) }
 }
 
 export const REVERB_RANGES = {

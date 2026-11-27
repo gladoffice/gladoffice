@@ -3,7 +3,7 @@ id: objects-td-counter-inn-pixel
 name: Inn reception desk
 tags: inn, desk, bell, guestbook, reception
 category: objects
-view: top-down
+view: top
 grid: 32x16
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

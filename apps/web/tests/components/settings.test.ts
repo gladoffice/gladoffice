@@ -20,9 +20,9 @@ it("each setting defaults to the owner's choice and stores only a change", async
   setSetting('middleClickInBrowser', true)
   setSetting('homeHeading', false)
   setSetting('homeDescriptions', false)
-  expect(localStorage.getItem('gladoffice-middle-click')).toBe('browser')
-  expect(localStorage.getItem('gladoffice-home-heading')).toBe('hidden')
-  expect(localStorage.getItem('gladoffice-home-descriptions')).toBe('hidden')
+  expect(localStorage.getItem('gladoffice.shell.middleClick')).toBe('browser')
+  expect(localStorage.getItem('gladoffice.home.heading')).toBe('hidden')
+  expect(localStorage.getItem('gladoffice.home.descriptions')).toBe('hidden')
   // applied at once, and read on each click
   expect(settings()).toEqual({ homeHeading: false, homeDescriptions: false })
   expect(middleClickInBrowser()).toBe(true)

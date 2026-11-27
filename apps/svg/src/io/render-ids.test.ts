@@ -20,7 +20,7 @@ function project(): Project {
     markup: '<use xlink:href="#card" data-id="keep"/>',
   })
   return {
-    version: 1,
+    schema: 1,
     id: 'p',
     name: 'Ids',
     width: 20,

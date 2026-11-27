@@ -196,7 +196,7 @@ export function dvWireRule(rule: DvRule): DvWireRule['rule'] {
   }
 }
 
-/** The chart the in-memory workbook built for add_chart → the gateway's chart part input (the app's toSaveVisualAdds). */
+/** The chart the in-memory workbook built for addChart → the gateway's chart part input (the app's toSaveVisualAdds). */
 export function chartAddFromVisual(chart: ChartVisualState): ChartAdd | null {
   const types = chart.chartTypes
   const chartType: ChartAdd['chartType'] | null =
@@ -308,8 +308,8 @@ export async function loadImage(
 function reject_(index: number, message: string): never {
   throw new CliError(
     EXIT.usage,
-    `ops[${index}] (add_image) rejected: ${message}`,
-    { failures: [classifyOpError(index, 'add_image', message)] },
+    `ops[${index}] (addImage) rejected: ${message}`,
+    { failures: [classifyOpError(index, 'addImage', message)] },
     { reason: 'op_rejected' },
   )
 }

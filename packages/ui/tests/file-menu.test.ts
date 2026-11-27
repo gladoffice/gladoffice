@@ -441,3 +441,25 @@ it('File lists Open folder… under Open only when the shell offers it', () => {
   // a browser's shell offers none: no row
   expect(rows().list).not.toContain('file-menu.openFolder')
 })
+
+it('a File menu row keeps its element when opening the menu adds rows above it', () => {
+  // docs/spec/command-search.md, The spotlight: the row command search shows is the row that
+  // stays spotlit; the shell's offer is read again as the menu opens and may add rows
+  Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })
+  globalThis.gladofficeFileMenu = { app: false, fromTemplate: false, openWith: [] }
+  const target = document.body.appendChild(document.createElement('div'))
+  const menu = mount(FileMenu, {
+    target,
+    props: { lang: 'en', onOpen() {}, onSave() {}, onSaveAs() {} },
+  })
+  flushSync()
+  const saveAs = target.querySelector('[data-command="file-menu.saveAs"]')!
+  globalThis.gladofficeFileMenu = { app: false, fromTemplate: true, newFrom: 'asset', openWith: [] }
+  target.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+  flushSync()
+  expect(target.querySelector('[data-command="file-menu.saveAs"]')).toBe(saveAs)
+  expect(saveAs.getAttribute('data-command')).toBe('file-menu.saveAs')
+  unmount(menu)
+  target.remove()
+  globalThis.gladofficeFileMenu = undefined
+})

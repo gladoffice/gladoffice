@@ -249,7 +249,7 @@ test.describe('music AI', () => {
     const requests = await mockMessages(page, [
       toolReply('music_read', { section: 'a' }),
       toolReply('guide', { topic: 'notes' }),
-      textReply('The score is in D major at 96 BPM; set_note edits its notes.'),
+      textReply('The score is in D major at 96 BPM; setNote edits its notes.'),
     ])
     await openFile(page, sample)
     const music = await editor(page, 'music')
@@ -266,7 +266,7 @@ test.describe('music AI', () => {
     await composer.fill('Read section a and the notes guide. What is the key and tempo?')
     await composer.press('Enter')
     await expect(dock.getByRole('log', { name: 'Conversation' })).toContainText(
-      'The score is in D major at 96 BPM; set_note edits its notes.',
+      'The score is in D major at 96 BPM; setNote edits its notes.',
     )
     expect(JSON.parse(requests[0]!).tools.map((tool: { name: string }) => tool.name)).toEqual(
       expect.arrayContaining(['music_read', 'music_apply', 'guide']),
@@ -280,7 +280,7 @@ test.describe('music AI', () => {
           : [],
     )
     expect(results.join('\n')).toContain('bar 1 | D')
-    expect(results.join('\n')).toContain('set_note')
+    expect(results.join('\n')).toContain('setNote')
   })
 })
 

@@ -3,7 +3,7 @@ id: people-td-knight-teal-pixel
 name: Knight in teal armour, top-down
 tags: knight, plume, armour, guard, rpg
 category: people
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 6

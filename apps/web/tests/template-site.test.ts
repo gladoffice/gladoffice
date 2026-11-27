@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/architecture.md, Templates: what the build writes for the template site.
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, onTestFinished } from 'vitest'
@@ -87,13 +95,15 @@ describe('template site build', () => {
     expect(() => readdirSync(none)).toThrow()
   })
 
-  it('writes the svg library beside the svg samples', () => {
+  it('writes the svg library beside the svg samples with a schema 1 index', () => {
     // docs/spec/svg-asset-library.md, 14: the whole folder into the template files' svg/library/
     const root = tempDir('gladoffice-svg-library-')
     const library = join(root, 'library')
     mkdirSync(join(library, 'bundles'), { recursive: true })
     mkdirSync(join(library, 'translations'))
-    writeFileSync(join(library, 'index.json'), '{}')
+    const packedIndex = '{"version":1,"license":"CC0-1.0","assets":[{"view":"top-down"}]}'
+    writeFileSync(join(library, 'index.json'), packedIndex)
+    chmodSync(join(library, 'index.json'), 0o444)
     writeFileSync(join(library, 'bundles', 'objects--flat-cut.json'), '{"version":1,"assets":{}}')
     writeFileSync(join(library, 'translations', 'pending.json'), '{}')
     const samples = join(root, 'samples')
@@ -104,6 +114,13 @@ describe('template site build', () => {
       writeSvgSamples(samples, svg)
       const out = join(svg, 'library')
       expect(writeSvgLibrary(library, out)).toBe(3)
+      expect(JSON.parse(readFileSync(join(out, 'index.json'), 'utf8'))).toEqual({
+        format: 'glad-svg-library',
+        schema: 1,
+        license: 'CC0-1.0',
+        assets: [{ view: 'top' }],
+      })
+      expect(readFileSync(join(library, 'index.json'), 'utf8')).toBe(packedIndex)
       expect(readdirSync(svg, { recursive: true }).map(String).sort()).toEqual([
         'library',
         'library/bundles',
@@ -129,7 +146,10 @@ describe('template site build', () => {
     expect(svgLibraryCount(join(root, 'missing'))).toBe(0)
     writeFileSync(join(root, 'index.json'), 'not json')
     expect(svgLibraryCount(root)).toBe(0)
-    writeFileSync(join(root, 'index.json'), JSON.stringify({ version: 1, assets: [{}, {}, {}] }))
+    writeFileSync(
+      join(root, 'index.json'),
+      JSON.stringify({ format: 'glad-svg-library', schema: 1, assets: [{}, {}, {}] }),
+    )
     expect(svgLibraryCount(root)).toBe(3)
   })
 

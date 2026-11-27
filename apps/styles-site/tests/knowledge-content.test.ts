@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Knowledge site's content files (docs/spec/knowledge-site.md, Content files, Acceptance).
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { makeContent } from '../src/knowledge/lib/content'
 import { CONTENT } from '../src/knowledge/lib/content-files'
@@ -68,22 +70,59 @@ describe('knowledge content', () => {
     )
     expect(headings('apps/slides', ['Limits', 'Limits']).join()).toContain('comes after')
     // and every page does
-    expect(CONTENT.issues.filter((i) => i.field.startsWith('sections')).map(formatIssue)).toEqual([])
+    expect(CONTENT.issues.filter((i) => i.field.startsWith('sections')).map(formatIssue)).toEqual(
+      [],
+    )
   })
 
   it('no sentence is said twice on a page or on two app or format pages', () => {
     expect(
       repeatedSentences([
-        ['apps/a', { lead: 'The file stays on your own device. It opens fast.', glance: [{ label: 'X', text: 'The file stays on your own device.' }] }],
+        [
+          'apps/a',
+          {
+            lead: 'The file stays on your own device. It opens fast.',
+            glance: [{ label: 'X', text: 'The file stays on your own device.' }],
+          },
+        ],
         ['apps/b', { lead: 'Saving ends with a check that fixes what Excel would refuse.' }],
-        ['formats/c', { faq: [{ q: 'Q?', a: 'Saving ends with a check that fixes what Excel would refuse.' }] }],
+        [
+          'formats/c',
+          { faq: [{ q: 'Q?', a: 'Saving ends with a check that fixes what Excel would refuse.' }] },
+        ],
         // short sentences, meta fields and table cells may repeat
-        ['formats/d', { title: 'The file stays on your device.', lead: 'It opens fast.', compare: { rows: [{ label: 'a', cells: ['Every browser and program, everywhere', 'Every browser and program, everywhere'] }] } }],
+        [
+          'formats/d',
+          {
+            title: 'The file stays on your device.',
+            lead: 'It opens fast.',
+            compare: {
+              rows: [
+                {
+                  label: 'a',
+                  cells: [
+                    'Every browser and program, everywhere',
+                    'Every browser and program, everywhere',
+                  ],
+                },
+              ],
+            },
+          },
+        ],
         // a sentence on four conversion pages, outside the steps, is boilerplate
-        ...['a', 'b', 'c', 'd'].map((k): [string, unknown] => [`convert/${k}-to-x`, { kept: [{ text: 'The pixel size, up to 4096 pixels on the longer side.' }] }]),
+        ...['a', 'b', 'c', 'd'].map((k): [string, unknown] => [
+          `convert/${k}-to-x`,
+          { kept: [{ text: 'The pixel size, up to 4096 pixels on the longer side.' }] },
+        ]),
         // three, or in the steps, is not
-        ...['e', 'f', 'g'].map((k): [string, unknown] => [`convert/${k}-to-x`, { kept: [{ text: 'Mono stays mono and stereo stays stereo, always.' }] }]),
-        ...['h', 'i', 'j', 'k'].map((k): [string, unknown] => [`convert/${k}-to-x`, { steps: [{ text: 'Choose File › Save As… and pick JPEG Image (.jpg).' }] }]),
+        ...['e', 'f', 'g'].map((k): [string, unknown] => [
+          `convert/${k}-to-x`,
+          { kept: [{ text: 'Mono stays mono and stereo stays stereo, always.' }] },
+        ]),
+        ...['h', 'i', 'j', 'k'].map((k): [string, unknown] => [
+          `convert/${k}-to-x`,
+          { steps: [{ text: 'Choose File › Save As… and pick JPEG Image (.jpg).' }] },
+        ]),
       ]),
     ).toEqual([
       'apps/a: "the file stays on your own device" twice (lead, glance[0].text)',
@@ -267,5 +306,21 @@ describe('knowledge content', () => {
     expect(content.issues).toEqual([])
     expect(content.byId.get('convert/heic-to-jpg')!.translated).toEqual(['de'])
     expect(content.byId.get('convert/docx-to-pdf')!.translated).toEqual([])
+  })
+
+  it('the .gladmusic page names, in every language, the schema its format description names', () => {
+    const doc = readFileSync(
+      fileURLToPath(new URL('../../../docs/format/gladmusic.md', import.meta.url)),
+      'utf8',
+    )
+    const schema = /\| Version field \| `"schema": (\d+)`/.exec(doc)?.[1]
+    expect(schema).toBeTruthy()
+    const page = CONTENT.byId.get('formats/gladmusic')!
+    expect((page.en as { facts: { label: string }[] }).facts[4]!.label).toBe('Versions')
+    const versions = [page.en, ...Object.values(page.byLang)].map(
+      (data) => (data as { facts: { value: string }[] }).facts[4]!.value,
+    )
+    expect(versions).toHaveLength(page.translated.length + 1)
+    for (const value of versions) expect(value.replace(/\D/g, ''), value).toBe(schema)
   })
 })

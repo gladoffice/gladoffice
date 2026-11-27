@@ -32,14 +32,14 @@ async function show(page: Page, root: EditorRoot, query: string, name: string) {
 }
 
 /** the target is in the window, has the keyboard and is spotlit */
-async function expectShown(root: EditorRoot, id: string) {
+async function expectShown(page: Page, root: EditorRoot, id: string) {
   const target = root.locator(`[data-command="${id}"]:visible`).first()
   // (a part of a pixel may round off at the panel's edge)
   await expect(target).toBeInViewport({ ratio: 0.95 })
   await expect(target).toBeFocused()
   await expectSpotlight(target)
   // it goes after about 2 s and a fade
-  await expect(root.locator('.gladoffice-spotlight')).toHaveCount(0, { timeout: 4_000 })
+  await expect(page.locator('.gladoffice-spotlight')).toHaveCount(0, { timeout: 4_000 })
 }
 
 /** the look of the popover's parts: what differs when an editor's CSS wins over it */
@@ -80,7 +80,7 @@ test('a File menu row is spotlit inside its open menu', async ({ page }) => {
   const root = await open(page, 'docs', 'docs')
   await show(page, root, 'save as', 'Save As…')
   await expect(root.getByRole('menu', { name: 'File' })).toBeVisible()
-  await expectShown(root, 'file-menu.saveAs')
+  await expectShown(page, root, 'file-menu.saveAs')
 })
 
 test("Design: a closed side panel's control is found, its panel opens and it is spotlit", async ({
@@ -95,18 +95,18 @@ test("Design: a closed side panel's control is found, its panel opens and it is 
     'aria-pressed',
     'true',
   )
-  await expectShown(root, 'panel.draw.Eraser')
+  await expectShown(page, root, 'panel.draw.Eraser')
   // a click goes straight through the scrim to the control, and ends the spotlight
   await show(page, root, 'pen', 'Pen')
   const pen = root.locator('[data-command="panel.draw.pen.0"]')
   await expectSpotlight(pen)
   await pen.click()
   await expect(pen).toHaveAttribute('aria-pressed', 'true')
-  await expect(root.locator('.gladoffice-spotlight')).toHaveCount(0)
+  await expect(page.locator('.gladoffice-spotlight')).toHaveCount(0)
   await page.keyboard.press('Escape')
   // a control of another closed panel
   await show(page, root, 'icon set', 'Icon set')
-  await expectShown(root, 'panel.icons.Icon set')
+  await expectShown(page, root, 'panel.icons.Icon set')
 })
 
 for (const [size, width, height] of [
@@ -120,9 +120,9 @@ for (const [size, width, height] of [
     const root = await open(page, 'docs', 'docs')
     // the far end of Home and another tab's control
     await show(page, root, 'styles pane', 'Styles Pane')
-    await expectShown(root, 'home.styles-pane')
+    await expectShown(page, root, 'home.styles-pane')
     await show(page, root, 'page color', 'Page Color')
-    await expectShown(root, 'design.pagecolor')
+    await expectShown(page, root, 'design.pagecolor')
   })
 
   test(`${size}: Slides: a folded command is opened, scrolled into view and spotlit`, async ({
@@ -133,9 +133,31 @@ for (const [size, width, height] of [
     const root = await open(page, 'slides', 'slides')
     // the last control of the Animate panel: its sheet (phone) or panel opens and scrolls
     await show(page, root, 'rehearse timings', 'Rehearse timings')
-    await expectShown(root, 'panel.animate.Rehearse timings')
+    await expectShown(page, root, 'panel.animate.Rehearse timings')
     // the top bar's Export
     await show(page, root, 'export', 'Export')
-    await expectShown(root, 'toolbar.top.Export')
+    await expectShown(page, root, 'toolbar.top.Export')
   })
 }
+
+test("phone: Slides and Website & App: the status bar's views fold into More and the search shows Slide Sorter and Stage there", async ({
+  page,
+}) => {
+  test.slow()
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const [card, query, name, id] of [
+    ['slides', 'slide sorter', 'Slide Sorter', 'panel.status.Slide Sorter'],
+    ['web', 'stage', 'Stage', 'panel.status.stage'],
+  ] as const) {
+    const root = await open(page, card, card === 'slides' ? 'slides' : 'design')
+    // the views are folded: only More shows at the bar's end
+    const more = root.locator('.status-bar .gladoffice-toolbar-more')
+    await expect(more).toBeVisible()
+    await expect(root.locator(`.status-bar [data-command="${id}"]:visible`)).toHaveCount(0)
+    // the search opens More and spotlights the row
+    await show(page, root, query, name)
+    await expect(more).toHaveAttribute('aria-expanded', 'true')
+    await expectShown(page, root, id)
+    await expect(root.locator(`.gladoffice-menu [data-command="${id}"]`)).toBeVisible()
+  }
+})

@@ -29,7 +29,7 @@
   const chrome = getChrome()
   const s = $derived(chrome.snapshot)
   const t = $derived(chrome.t)
-  const collapse = new RibbonCollapse('gladoffice-sheets.ribbonCollapsed')
+  const collapse = new RibbonCollapse('gladoffice.sheets.ribbonCollapsed')
   let activeTab: RibbonTabId = $state('Home')
   let statsMenuAt: { x: number; y: number } | null = $state(null)
   const tabs = $derived(RIBBON.filter((tab) => tab.contextual?.(s) ?? true))

@@ -174,8 +174,9 @@ const BLOOM_KEYS = ['threshold', 'radius', 'gain', 'keys'] as const
 const typesMatch: [
   Same<(typeof TEMPLATE_KEYS)[number], keyof Template | 'motion'>,
   Same<(typeof I18N_KEYS)[number], keyof I18nEntry | 'source'>,
-  // a template carries no other tool's data: `extensions` is a .glad file's (design.md)
-  Same<(typeof PAGE_KEYS)[number], Exclude<keyof Page, 'extensions'>>,
+  // a template carries no other tool's data: `extensions` is a .glad file's (design.md);
+  // `generated` marks a generated standard page in memory, never stored (site/standard.ts)
+  Same<(typeof PAGE_KEYS)[number], Exclude<keyof Page, 'extensions' | 'generated'>>,
   Same<(typeof ELEMENT_KEYS)[number], Exclude<keyof CanvasElement, 'extensions'>>,
   Same<(typeof MOTION_KEYS)[number], keyof DocMotion>,
   Same<(typeof SCHEME_KEYS)[number], keyof ColorScheme>,

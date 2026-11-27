@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The command search's index (docs/spec/command-search.md, The index and the adapters): built
 // when the search opens, from the adapter's live commands and the editor's aliases.
-import { normalize, scoreFields } from './match'
+import { normalize, rank } from '@gladoffice/i18n/search-rank'
 import type { SearchCommand } from './types'
 
 /** Alias lists keyed by command id: `'image.rotate': 'turn, angle, tilt'`. */
@@ -13,6 +13,8 @@ export interface IndexEntry {
   name: string
   nameEn: string
   aliases: string[]
+  /** its menu path, as one text */
+  path: string
   /** the editor's order, which breaks ties */
   order: number
 }
@@ -36,6 +38,7 @@ export function buildIndex(
       name: normalize(command.name),
       nameEn: command.nameEn ? normalize(command.nameEn) : '',
       aliases,
+      path: normalize(command.path.join(' ')),
       order: entries.length,
     })
   }
@@ -46,27 +49,30 @@ export function buildIndex(
 const MAX_RESULTS = 50
 
 /**
- * The results for `query`, best first: the matcher's tiers, then a small boost for the
- * recently used (`recent`, most recent first), then the editor's order. An empty query lists
- * the recently used first and then the rest in order.
+ * The results for `query`, best first (docs/spec/command-search.md, Ranking): the shared
+ * tiers of `search-rank` over the name, the English name, the aliases and the menu path; ties:
+ * available before disabled, the shorter name, the editor's order. An empty query lists the
+ * recently used (`recent`, most recent first) and then the rest in the editor's order.
  */
 export function search(
   entries: readonly IndexEntry[],
   query: string,
   recent: readonly string[] = [],
+  lang = 'en',
 ): SearchCommand[] {
-  const q = normalize(query)
-  const boost = (id: string) => {
-    const at = recent.indexOf(id)
-    return at < 0 ? 0 : 30 - at
-  }
-  const scored = entries
-    .map((entry) => ({
-      entry,
-      score: q ? scoreFields(q, entry) : 1,
-    }))
-    .filter(({ score }) => score > 0)
-    .map(({ entry, score }) => ({ entry, score: score + boost(entry.command.id) }))
-  scored.sort((a, b) => b.score - a.score || a.entry.order - b.entry.order)
-  return scored.slice(0, MAX_RESULTS).map(({ entry }) => entry.command)
+  const found = normalize(query)
+    ? rank(
+        entries,
+        query,
+        (entry) => ({
+          name: entry.name,
+          others: [entry.nameEn, ...entry.aliases, entry.path].filter(Boolean),
+        }),
+        { lang, first: (entry) => !entry.command.disabled },
+      )
+    : [
+        ...recent.flatMap((id) => entries.filter((entry) => entry.command.id === id)),
+        ...entries.filter((entry) => !recent.includes(entry.command.id)),
+      ]
+  return found.slice(0, MAX_RESULTS).map((entry) => entry.command)
 }

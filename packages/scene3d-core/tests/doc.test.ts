@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import {
   BoxGeometry,
   BufferAttribute,
@@ -64,6 +64,20 @@ const state = (doc: SceneDoc) => {
 const box = (o: Object3D) => {
   o.updateWorldMatrix(true, true)
   return new Box3().setFromObject(o)
+}
+
+async function glbWithSceneExtras(version: Record<string, unknown>): Promise<Uint8Array> {
+  const scene = new Scene()
+  scene.userData.gladoffice = { ...version, background: '#203040' }
+  const mesh = new Mesh(new BoxGeometry(3, 1, 1))
+  mesh.userData.gladoffice = {
+    id: 'box',
+    kind: 'primitive',
+    shape: 'box',
+    params: { width: 2 },
+  }
+  scene.add(mesh)
+  return writeGlb(scene)
 }
 
 const OBJ = `o part
@@ -440,6 +454,50 @@ describe('the scene document', () => {
     await expect(
       doc.apply([{ op: 'material', id: tree[0]!.id, slot: 'nope', material: { roughness: 0.1 } }]),
     ).rejects.toThrow(/no material named "nope"/)
+  })
+
+  test('writes schema 1 scene extras', async () => {
+    const doc = newDoc()
+    await doc.apply([{ op: 'scene', background: '#203040' }])
+    const json = gltfJson(await doc.save()) as unknown as {
+      scenes: { extras: { gladoffice: object } }[]
+    }
+    const extras = json.scenes[0]!.extras.gladoffice
+    expect(Object.keys(extras).slice(0, 2)).toEqual(['format', 'schema'])
+    expect(extras).toMatchObject({ format: 'glad-scene3d', schema: 1, background: '#203040' })
+    expect(extras).not.toHaveProperty('version')
+    expect(extras).not.toHaveProperty('minor')
+  })
+
+  test('opens legacy scene extras with their settings and editable nodes', async () => {
+    const glb = await glbWithSceneExtras({ version: 1 })
+    const doc = await SceneDoc.open(glb, 'legacy.glb', { buildRecipe })
+    expect(doc.scene.background).toBe('#203040')
+    expect(doc.describe()[0]).toMatchObject({ id: 'box', kind: 'primitive', shape: 'box' })
+    expect(box(doc.node('box')!).getSize(new Vector3()).x).toBe(2)
+  })
+
+  test("opens a newer major as the file's own geometry", async () => {
+    const glb = await glbWithSceneExtras({ format: 'glad-scene3d', schema: 2 })
+    const doc = await SceneDoc.open(glb, 'future.glb', { buildRecipe })
+    expect(doc.scene).toEqual(newDoc().scene)
+    const node = doc.describe()[0]!
+    expect(node.kind).toBe('model')
+    expect(box(doc.node(node.id)!).getSize(new Vector3()).x).toBe(3)
+  })
+
+  test('reports a newer minor and opens its known scene settings', async () => {
+    const glb = await glbWithSceneExtras({
+      format: 'glad-scene3d',
+      schema: 1,
+      minor: 2,
+      future: true,
+    })
+    const onNewerMinor = vi.fn()
+    const doc = await SceneDoc.open(glb, 'future.glb', { buildRecipe, onNewerMinor })
+    expect(doc.scene.background).toBe('#203040')
+    expect(doc.describe()[0]).toMatchObject({ kind: 'primitive' })
+    expect(onNewerMinor).toHaveBeenCalledWith({ schema: 1, minor: 2 })
   })
 
   test('an OBJ and an STL open as one model node', async () => {

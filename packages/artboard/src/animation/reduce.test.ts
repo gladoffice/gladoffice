@@ -131,11 +131,11 @@ describe('the Motion setting (docs/spec/shell.md, Settings › Motion)', () => {
       reduce.matches = false
       expect(motionLevel()).toBe('full')
       // a choice wins, at once
-      store.set('gladoffice-motion', 'off')
+      store.set('gladoffice.ui.motion', 'off')
       expect(motionLevel()).toBe('off')
-      store.set('gladoffice-motion', 'reduced')
+      store.set('gladoffice.ui.motion', 'reduced')
       expect(motionLevel()).toBe('reduced')
-      store.set('gladoffice-motion', 'full')
+      store.set('gladoffice.ui.motion', 'full')
       reduce.matches = true
       expect(motionLevel()).toBe('full')
     } finally {

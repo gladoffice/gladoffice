@@ -22,7 +22,7 @@ Part of [editors.md](../editors.md).
   file in the other in the same place (asking about unsaved changes first); for every
   format in the list, File › Open with and Home's recent-file menu do the same
   (shell.md, Shared editor File menu › New and Open with). The choice is
-  remembered per format in `localStorage['gladoffice-<format>-editor']`. Acceptance:
+  remembered per format in `localStorage['gladoffice.shell.openWith:<format>']`. Acceptance:
   `Markdown opens in the chosen editor`, `a Markdown tab switches between source and
 document editing`, `a CSV opens in Sheets and switches to text with a table preview`.
 

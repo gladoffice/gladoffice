@@ -6,8 +6,8 @@
 import { jsonSpans } from '../images/shape-pictures-core.mjs'
 
 /** the node a path names, with its parent and its index there (null node when missing) */
-function locate(text, path) {
-  let node = jsonSpans(text)
+function locate(text, path, root = jsonSpans(text)) {
+  let node = root
   let parent = null
   let index = -1
   for (const step of path) {
@@ -87,6 +87,25 @@ export function setAt(text, path, value, after = []) {
   const multiline = sep.includes('\n')
   const body = `${sep}${key}: ${format(value, multiline, lineIndent(text, last.kStart))}`
   return text.slice(0, last.node.end) + body + text.slice(last.node.end)
+}
+
+/**
+ * the text with the scalars at many existing paths replaced at once (the text is read once, so
+ * a bulk edit of a large file costs one pass instead of one per path)
+ * @param {string} text
+ * @param {{ path: (string|number)[], value: string | number | boolean | null }[]} edits
+ */
+export function setScalarsAt(text, edits) {
+  const root = jsonSpans(text)
+  const spans = edits.map(({ path, value }) => {
+    const { node } = locate(text, path, root)
+    if (!node) throw new Error(`nothing at ${JSON.stringify(path)}`)
+    return { start: node.start, end: node.end, text: JSON.stringify(value) }
+  })
+  let out = text
+  for (const s of spans.sort((a, b) => b.start - a.start))
+    out = out.slice(0, s.start) + s.text + out.slice(s.end)
+  return out
 }
 
 /**

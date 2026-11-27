@@ -3,7 +3,7 @@ id: buildings-td-castle-tower-pixel
 name: Castle tower
 tags: castle, tower, turret, stone, pennant, gate
 category: buildings
-view: top-down
+view: top
 grid: 32x64
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

@@ -34,9 +34,9 @@ describe('pane sizes', () => {
     expect(readSize(RAIL, 'site')).toBe(RAIL.max)
     expect(readSize(RAIL, 'design')).toBe(RAIL.default)
     // a stored value that is out of bounds or not a number
-    localStorage.setItem('artboard:rail-width:deck', '50')
+    localStorage.setItem('gladoffice.artboard.railWidth:deck', '50')
     expect(readSize(RAIL, 'deck')).toBe(RAIL.min)
-    localStorage.setItem('artboard:rail-width:deck', 'wide')
+    localStorage.setItem('gladoffice.artboard.railWidth:deck', 'wide')
     expect(readSize(RAIL, 'deck')).toBe(RAIL.default)
   })
 
@@ -51,8 +51,8 @@ describe('pane sizes', () => {
     expect(readSize(SIDE_PANEL, 'deck')).toBe(SIDE_PANEL.default)
     expect(readSize(NOTES, 'deck')).toBe(NOTES.max)
     // each pane has its own key: the rail's width is not the panel's
-    expect(localStorage.getItem('artboard:panel-width:design')).toBe('420')
-    expect(localStorage.getItem('artboard:notes-height:deck')).toBe('400')
+    expect(localStorage.getItem('gladoffice.artboard.panelWidth:design')).toBe('420')
+    expect(localStorage.getItem('gladoffice.artboard.notesHeight:deck')).toBe('400')
     expect(readSize(RAIL, 'design')).toBe(RAIL.default)
   })
 

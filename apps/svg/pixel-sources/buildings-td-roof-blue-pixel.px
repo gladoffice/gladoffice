@@ -3,7 +3,7 @@ id: buildings-td-roof-blue-pixel
 name: Blue slate roof
 tags: roof, slate, blue, tile, building
 category: buildings
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: fill

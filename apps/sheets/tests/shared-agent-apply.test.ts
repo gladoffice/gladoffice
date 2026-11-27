@@ -19,14 +19,14 @@ const run = (operations: Record<string, unknown>[]) => ({ summary: 'Edit', opera
 // Univer's HorizontalAlign: LEFT 1, CENTER 2, RIGHT 3
 const RIGHT = 3
 
-it('format_range aligns right and a null alignment clears it', async () => {
+it('formatRange aligns right and a null alignment clears it', async () => {
   const f = fixture()
   const sheet = f.workbook.getSheetBySheetId('data')!
   await f.begin()
   const aligned = value(
     await f.execute(
       run([
-        { op: 'format_range', sheetId: 'data', range: 'A1', format: { horizontalAlign: 'right' } },
+        { op: 'formatRange', sheetId: 'data', range: 'A1', format: { horizontalAlign: 'right' } },
       ]),
     ),
   )
@@ -34,9 +34,7 @@ it('format_range aligns right and a null alignment clears it', async () => {
   expect(sheet.getRange('A1').getCellStyleData()?.ht).toBe(RIGHT)
   const cleared = value(
     await f.execute(
-      run([
-        { op: 'format_range', sheetId: 'data', range: 'A1', format: { horizontalAlign: null } },
-      ]),
+      run([{ op: 'formatRange', sheetId: 'data', range: 'A1', format: { horizontalAlign: null } }]),
     ),
   )
   expect(cleared.isError).not.toBe(true)
@@ -53,8 +51,8 @@ it('a plan that fails part-way leaves the workbook unchanged and says so', async
   const result = value(
     await f.execute(
       run([
-        { op: 'set_cell', sheetId: 'data', address: 'B1', value: 'written' },
-        { op: 'format_range', sheetId: 'data', range: 'A1', format: { bold: true } },
+        { op: 'setCell', sheetId: 'data', address: 'B1', value: 'written' },
+        { op: 'formatRange', sheetId: 'data', range: 'A1', format: { bold: true } },
       ]),
     ),
   )
@@ -72,11 +70,11 @@ it('a run continued under the same id undoes all its edits in one step', async (
   const f = fixture()
   const sheet = f.workbook.getSheetBySheetId('data')!
   await f.begin()
-  value(await f.execute(run([{ op: 'set_cell', sheetId: 'data', address: 'B1', value: 'one' }])))
+  value(await f.execute(run([{ op: 'setCell', sheetId: 'data', address: 'B1', value: 'one' }])))
   await f.end()
   // Continue: the dock sends the next turn under the same run id
   await f.begin()
-  value(await f.execute(run([{ op: 'set_cell', sheetId: 'data', address: 'B2', value: 'two' }])))
+  value(await f.execute(run([{ op: 'setCell', sheetId: 'data', address: 'B2', value: 'two' }])))
   await f.end()
   expect(await f.undo()).toBe('undone')
   expect(sheet.getRange('B1').getValue() ?? null).toBeNull()

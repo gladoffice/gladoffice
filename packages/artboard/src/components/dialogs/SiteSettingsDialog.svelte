@@ -1,9 +1,4 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<script module lang="ts">
-  // The website dialogs share the existing lazy chunk.
-  export { default as PostDetailsDialog } from './PostDetailsDialog.svelte'
-</script>
-
 <script lang="ts">
   import { untrack } from 'svelte'
   import { LANGS } from '@gladoffice/i18n'
@@ -20,7 +15,8 @@
     type SiteSettings,
     type StandardPages,
   } from '../../site/settings'
-  import StandardPagesBlock from '../panels/StandardPagesBlock.svelte'
+  import LazyPart from '../LazyPart.svelte'
+  import { lazyParts } from '../lazy-parts'
   import Modal from '../ui/Modal.svelte'
   import { ui } from '../uiState.svelte'
 
@@ -225,7 +221,11 @@
           : t('Without an address the forms send nothing')}
       </span>
     </div>
-    <StandardPagesBlock value={standardPages} onChange={(value) => (standardPages = value)} />
+    <LazyPart
+      part={lazyParts.standardPages}
+      value={standardPages}
+      onChange={(value: StandardPages | undefined) => (standardPages = value)}
+    />
     <div class="gladoffice-dialog-actions">
       <button type="button" onclick={close}>{t('Cancel')}</button>
       <button type="button" class="gladoffice-dialog-primary" data-site-save onclick={save}

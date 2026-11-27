@@ -61,6 +61,40 @@ describe('makeGapHfEl strip strut', () => {
     expect(el.style.fontSize).toBe('min(8pt, var(--hf-default-fs, 10.5pt))')
   })
 
+  // FDO78292: four 10 pt lines under a 20 pt one are 12.2 pt apart in Word's PDF
+  it('a paragraph whose runs all declare a smaller size takes it', () => {
+    const el = makeGapHfEl({
+      kind: 'footer',
+      value: {
+        text: '',
+        paras: [
+          p([{ text: 'U.S. Department of the Interior', sizeHalfPoints: 20 }]),
+          p([{ text: 'If you require assistance', sizeHalfPoints: 40 }]),
+        ],
+      } as never,
+      pageNo: 1,
+      pageTotal: 1,
+    })
+    const [small, large] = el.querySelectorAll<HTMLElement>('.page-hf-para')
+    expect(small.style.fontSize).toBe('min(10pt, var(--hf-default-fs, 10.5pt))')
+    // the strip base already follows the largest paragraph
+    expect(el.style.fontSize).toBe('min(20pt, var(--hf-default-fs, 10.5pt))')
+    expect(large.style.fontSize).toBe('')
+  })
+
+  it('a paragraph with an inheriting run keeps the strip base', () => {
+    const el = makeGapHfEl({
+      kind: 'footer',
+      value: {
+        text: '',
+        paras: [p([{ text: 'a', sizeHalfPoints: 20 }, { text: 'b' }])],
+      } as never,
+      pageNo: 1,
+      pageTotal: 1,
+    })
+    expect(el.querySelector<HTMLElement>('.page-hf-para')!.style.fontSize).toBe('')
+  })
+
   it('leaves the strip base when a run inherits its size', () => {
     const el = makeGapHfEl({
       kind: 'header',

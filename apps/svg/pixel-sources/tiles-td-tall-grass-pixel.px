@@ -3,7 +3,7 @@ id: tiles-td-tall-grass-pixel
 name: Tall grass tile
 tags: grass, tall, meadow, blades, breeze, clumps
 category: tiles
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: fill

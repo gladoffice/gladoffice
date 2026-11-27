@@ -60,12 +60,12 @@ test('Settings opens from the top bar and the Menu and its choices apply at once
   const open = page.locator('.tab-strip + #bar-open-button')
   await expect(open).toBeVisible()
   await expect(open).toHaveAttribute('title', /^Open or drop a file \((Ctrl\+O|⌘O)\)$/)
-  expect(await page.evaluate(() => localStorage.getItem('gladoffice-home-heading'))).toBe('hidden')
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice.home.heading'))).toBe('hidden')
   // the card descriptions off
   await descriptions.uncheck()
   await expect(page.locator('#home-panel')).toHaveClass(/\bno-card-descriptions\b/)
   await expect(page.locator('.create-card.docs .card-description')).toBeHidden()
-  expect(await page.evaluate(() => localStorage.getItem('gladoffice-home-descriptions'))).toBe(
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice.home.descriptions'))).toBe(
     'hidden',
   )
   await closeSettings(page)
@@ -93,7 +93,7 @@ test('Settings opens from the top bar and the Menu and its choices apply at once
   await expect(descriptions).not.toBeChecked()
   await dialog.locator('#settings-restore-layout').click()
   await expect(page.locator('.create-card.docs')).toHaveCount(1)
-  expect(await page.evaluate(() => localStorage.getItem('gladoffice-home-layout'))).toBeNull()
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice.home.layout'))).toBeNull()
   await closeSettings(page)
   const notice = page.locator('#notices .notice', { hasText: 'Home layout restored.' })
   await expect(notice).toBeVisible()
@@ -179,7 +179,9 @@ test('a middle click on a Home card opens a new document in the app unless the b
   await page.locator('#settings-button').click()
   const dialog = settingsDialog(page)
   await dialog.locator('#settings-middle-click').check()
-  expect(await page.evaluate(() => localStorage.getItem('gladoffice-middle-click'))).toBe('browser')
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice.shell.middleClick'))).toBe(
+    'browser',
+  )
   await closeSettings(page)
   const popup = context.waitForEvent('page')
   await page.locator('a.create-card.docs').click({ button: 'middle' })
@@ -195,8 +197,8 @@ test('a middle click on a Home card opens a new document in the app unless the b
 test('settings export and import round trip in the browser', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.evaluate(() => {
-    localStorage.setItem('gladoffice-name', 'Ada')
-    localStorage.setItem('gladoffice-docs.measurementUnit', 'cm')
+    localStorage.setItem('gladoffice.ui.userName', 'Ada')
+    localStorage.setItem('gladoffice.docs.measurementUnit', 'cm')
   })
   await page.locator('#settings-button').click()
   const dialog = settingsDialog(page)
@@ -215,8 +217,8 @@ test('settings export and import round trip in the browser', async ({ page }) =>
 
   // the settings change, then come back from the file
   await page.evaluate(() => {
-    localStorage.setItem('gladoffice-name', 'Someone else')
-    localStorage.removeItem('gladoffice-docs.measurementUnit')
+    localStorage.setItem('gladoffice.ui.userName', 'Someone else')
+    localStorage.removeItem('gladoffice.docs.measurementUnit')
   })
   await dialog.locator('input[type=file]').setInputFiles(path)
   const panel = dialog.locator('#settings-import-panel')
@@ -230,8 +232,8 @@ test('settings export and import round trip in the browser', async ({ page }) =>
   await expect(panel).toBeHidden()
   expect(
     await page.evaluate(() => [
-      localStorage.getItem('gladoffice-name'),
-      localStorage.getItem('gladoffice-docs.measurementUnit'),
+      localStorage.getItem('gladoffice.ui.userName'),
+      localStorage.getItem('gladoffice.docs.measurementUnit'),
     ]),
   ).toEqual(['Ada', 'cm'])
 

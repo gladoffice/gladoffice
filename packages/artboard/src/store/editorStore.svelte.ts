@@ -31,7 +31,7 @@ import { stackAdded } from './stack'
 import { copiedSlides, copySlides, type CopiedSlides } from './slideClipboard'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
-import { findElement, forEachElement, pageHeight } from '../utils/pages'
+import { findContainer, findElement, forEachElement, pageHeight } from '../utils/pages'
 import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
 import { shapeGeometry } from '../data/shapes'
 import { withMasters } from '../masters/derive'
@@ -129,25 +129,6 @@ export interface UpdateOpts {
   transient?: boolean
   /** derived data sync (auto-height, natural aspect) — never makes history */
   noHistory?: boolean
-}
-
-/** Find the array containing an element + its index (supports nesting) */
-function findContainer(
-  page: Page,
-  id: string,
-): { list: CanvasElement[]; index: number } | undefined {
-  const visit = (list: CanvasElement[]): { list: CanvasElement[]; index: number } | undefined => {
-    for (let i = 0; i < list.length; i++) {
-      const el = list[i]
-      if (el.id === id) return { list, index: i }
-      if (el.type === 'group') {
-        const hit = visit(el.children)
-        if (hit) return hit
-      }
-    }
-    return undefined
-  }
-  return visit(page.elements)
 }
 
 function allIds(page: Page): Set<string> {
@@ -1488,6 +1469,10 @@ class EditorStore {
     this.textSelection = null
     this.#clearTextHistory()
     const el = findElement(this.page, id)
+    const start = this.#gestureStart?.pages[this.pageIndex]
+    // a text made for this edit (a shape's) and left empty: the page as it was, no undo step
+    if (el?.type === 'text' && !el.text.trim() && start && !findElement(start, id))
+      this.doc = this.#gestureStart!
     this.endGesture()
     if (el?.type === 'text' && !el.placeholder && !el.text.trim()) this.deleteElements([id])
   }

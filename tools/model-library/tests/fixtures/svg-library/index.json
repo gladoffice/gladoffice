@@ -1,5 +1,6 @@
 {
-  "version": 1,
+  "format": "glad-svg-library",
+  "schema": 1,
   "license": "CC0-1.0",
   "assets": [
     {

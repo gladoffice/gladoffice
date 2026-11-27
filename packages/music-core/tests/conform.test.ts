@@ -59,7 +59,7 @@ describe('music conform', () => {
     // the rest bar is its own section, with cutTails in the ops
     expect(rest.section).not.toBe(rit.section)
     expect(plan.ops).toContainEqual({
-      op: 'set_section_mix',
+      op: 'setSectionMix',
       section: rest.section,
       cutTails: true,
     })
@@ -158,8 +158,8 @@ describe('music conform', () => {
 
   it("scoreTimeline gives each played bar's start second, tempo and meter in form order", () => {
     const doc = applied(newScore(), [
-      { op: 'set_bar', section: 'a', bar: 2, tempo: 120, timeSig: [3, 4] },
-      { op: 'set_form', form: ['a', 'a'] },
+      { op: 'setBar', section: 'a', bar: 2, tempo: 120, timeSig: [3, 4] },
+      { op: 'setForm', form: ['a', 'a'] },
     ])
     const { bars, end } = scoreTimeline(doc)
     expect(bars.length).toBe(8)

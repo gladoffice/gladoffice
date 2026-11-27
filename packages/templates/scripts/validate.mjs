@@ -4,7 +4,8 @@
 /**
  * Template validator CLI. Checks every templates/*.json against the document
  * schema, catalog constraints (fonts, shapes, categories), script/font coverage,
- * layout sanity, a video's motion (motion-gate.mjs), the pieces of joined paths
+ * layout sanity, a video's motion (motion-gate.mjs), a website's first view
+ * (first-view-gate.mjs), the pieces of joined paths
  * (tools/fix-winding.ts --check, run by Bun) and figures as the library draws them
  * (tools/figure-check.ts --check). The actual rules live in validate-core.mjs (shared
  * with the test suite).
@@ -32,6 +33,7 @@ import { chineseScriptProblems } from './build-translations.mjs'
 import { pendingMetaProblems, readPendingMeta } from './pending-meta.mjs'
 import { staleCounts, staleTranslations } from './translation-sources.mjs'
 import { motionGate } from './motion-gate.mjs'
+import { firstViewGate } from './first-view-gate.mjs'
 import { REPO_ROOT, readLock, status } from '../../../tools/packs/packs-lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -78,6 +80,10 @@ if (motion.notes.length)
   console.warn(
     `! motion, ${motion.checked} video template(s) checked:\n  ${motion.notes.join('\n  ')}`,
   )
+
+// websites' first view (docs/spec/motion/camera-and-web.md, 6.1): its entrances end within
+// 1.5 s and last at least 300 ms; a fail blocks
+errors.push(...firstViewGate(parsed).errors)
 
 // pieces of one path (svg-asset-library.md, 13): joined shapes whose pieces cancel. The check
 // needs the editor's path code (TypeScript), so Bun runs it, as import-delivery does

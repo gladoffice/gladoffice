@@ -232,7 +232,7 @@ it('a website export uses one URL scheme: blog/, blog/2/, blog/<post>/, category
     'blog/weekend/index.html',
     'blog/cafe/index.html',
     'blog/cafe-2/index.html',
-    'blog/2-2/index.html',
+    'blog/post-2/index.html',
     ...otherPosts,
     '404.html',
     'blog/index.html',
@@ -338,4 +338,17 @@ it("a tag links to its tag page when List pages is on, from the page's folder", 
   const off = await websiteZip(doc)
   expect(off['tag/clay/index.html']).toBeUndefined()
   expect(strFromU8(off['about.html']!)).not.toContain('tag/clay')
+})
+
+it('a post named with digits only does not take a list page address', async () => {
+  const posts = Array.from({ length: 11 }, (_, i) =>
+    postPage(`p${i}`, { date: `2026-11-${10 + i}` }),
+  )
+  posts[0]!.name = '2'
+  const doc = website(...posts)
+  doc.site = { standardPages: { lists: true } }
+  const files = Object.keys(await websiteZip(doc))
+  // blog/2/ is the list's second page, the post is post-2
+  expect(files).toEqual(expect.arrayContaining(['blog/2/index.html', 'blog/post-2/index.html']))
+  expect(htmlPageFiles(doc, 'site')).toContain('blog/post-2/index.html')
 })

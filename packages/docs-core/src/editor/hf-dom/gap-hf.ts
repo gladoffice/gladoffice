@@ -117,6 +117,11 @@ export function makeGapHfEl(opts: {
     p.className = 'page-hf-para'
     const lh = hfParaLineHeightCss(para)
     if (lh) p.style.lineHeight = lh
+    // each paragraph's own runs size its lines, under a larger one elsewhere in
+    // the strip too (FDO78292's 10 pt footer lines below a 20 pt line); shrink-only
+    const paraStrutPt = para.cells ? null : hfDeclaredStrutPt([para])
+    if (paraStrutPt != null && paraStrutPt !== strutPt)
+      p.style.fontSize = `min(${paraStrutPt}pt, var(--hf-default-fs, 10.5pt))`
     // floating-box content: displayed in the strip, but the push-down probe
     // excludes it (Word draws it at the anchor, off the strip flow)
     if (para.boxAnchored) p.classList.add('page-hf-box-anchored')

@@ -3,7 +3,7 @@ id: objects-td-stove-pixel
 name: Cast-iron stove
 tags: stove, iron, hotplate, firebox, kitchen
 category: objects
-view: top-down
+view: top
 grid: 16x32
 palette: hearth-16
 fps: 6

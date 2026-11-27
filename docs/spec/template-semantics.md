@@ -1957,7 +1957,7 @@ template; a little overflow is reported, not a page`). The new page: the templat
   the current page has something to keep for a template in the panel's scope (the page
   holds content and the panel lists templates of the document's kind, not in Slide
   Master view), that is, exactly when the two previews would differ. The choice is
-  remembered in this browser (`localStorage['gladoffice-template-preview']`, `content`
+  remembered in this browser (`localStorage['gladoffice.artboard.templatePreview']`, `content`
   or `template`, read and written in try/catch). With "My content", where applying a
   tile's template would keep content (the document holds content and the template is of
   its kind) the tile draws the current page's own content laid out in the template (the

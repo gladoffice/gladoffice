@@ -28,7 +28,7 @@ import { setChartPartPatch } from '@gladoffice/xlsx-gateway/gateway/xlsx-chart'
 import { chartAxesPatch } from '@gladoffice/sheets-core/chart-axes'
 import { EMPTY_PAYLOADS, type GatewayPayloads } from './xlsx-gateway-ops'
 
-// edit_chart's major unit, secondary axes and trendlines (docs/spec/sheets-agent.md, Chart axes)
+// editChart's major unit, secondary axes and trendlines (docs/spec/sheets-agent.md, Chart axes)
 setChartPartPatch(chartAxesPatch)
 import {
   workbookStyleEditSchema,
@@ -97,7 +97,7 @@ function checkCellFields(input: CellInput, i: number): void {
   }
 }
 
-/** format_range's names a cells style may use beside the style delta's own (the tool says format fields) */
+/** formatRange's names a cells style may use beside the style delta's own (the tool says format fields) */
 export const FORMAT_ONLY_STYLE = ['horizontalAlign', 'verticalAlign', 'border'] as const
 
 export interface TableInput {

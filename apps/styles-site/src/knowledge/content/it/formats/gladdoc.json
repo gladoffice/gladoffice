@@ -23,7 +23,7 @@
     },
     {
       "label": "Versione",
-      "value": "Schema 1"
+      "value": "Schema 1, versione secondaria 0. Un file creato con una versione secondaria più recente si apre in sola lettura"
     },
     {
       "label": "Specifica",
@@ -59,7 +59,8 @@
       "h2": "Come tenere il documento in git",
       "paragraphs": [
         "In Salva con nome, scegli **Documento GladOffice (.gladdoc)**. Se vuoi che git tenga traccia dei singoli file in una cartella, scegli **Cartella di un documento GladOffice (.gladdoc)** in Chrome, Edge o nell’app desktop. I salvataggi successivi scrivono solo i file modificati, senza mai toccare `.git`.",
-        "Per unire le modifiche basta git. Se due modifiche interessano la stessa riga, git segnala un conflitto nel file di testo, come fa nel codice. Correggi le righe in conflitto e potrai riaprire il documento."
+        "Per unire le modifiche basta git. Se due modifiche interessano la stessa riga, git segnala un conflitto nel file di testo, come fa nel codice. Correggi le righe in conflitto e potrai riaprire il documento.",
+        "Il nome della cartella non è salvato al suo interno, quindi puoi rinominarla senza modificare alcun file. Una riga in `.gitattributes` mantiene le terminazioni di riga LF nei file di testo su ogni computer. Puoi comunque aprire la cartella se Windows ha convertito le terminazioni di riga in CRLF."
       ]
     }
   ],
@@ -70,20 +71,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Conserva tutto",
-      "Si apre in",
-      "Ideale per"
-    ],
+    "columns": ["Formato", "Conserva tutto", "Si apre in", "Ideale per"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "Sì",
-          "GladOffice",
-          "Un documento da tenere in git"
-        ]
+        "cells": ["Sì", "GladOffice", "Un documento da tenere in git"]
       },
       {
         "label": "DOCX",
@@ -113,10 +105,5 @@
       "a": "No. Per unire i file `.gladdoc` basta git, senza installare alcun driver di unione."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

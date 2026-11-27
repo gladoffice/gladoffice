@@ -63,4 +63,19 @@ describe('show navigation', () => {
     ])
     expect(showMove('x')).toBeNull()
   })
+
+  it('N, P, S, + and H are show keys only without a modifier', () => {
+    expect(['n', 'N', 'p', 'P', 's', '+', 'h'].map((k) => showMove(k))).toEqual([
+      'next',
+      'next',
+      'previous',
+      'previous',
+      'pause',
+      'pause',
+      'hidden',
+    ])
+    for (const k of ['n', 'p', 's', '+', 'h']) expect(showMove(k, false)).toBeNull()
+    // the arrows move with a modifier too, as before
+    expect(showMove('ArrowRight', false)).toBe('next')
+  })
 })

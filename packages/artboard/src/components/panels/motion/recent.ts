@@ -3,7 +3,7 @@
 // eight picked anywhere, in this browser; ignored where storage is blocked.
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 
-const KEY = 'gladoffice-motion-recent'
+const KEY = 'gladoffice.artboard.motionRecent'
 const MAX = 8
 
 export type RecentList = 'effects' | 'transitions' | 'camera'

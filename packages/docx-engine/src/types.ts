@@ -1311,6 +1311,10 @@ export interface TableCell {
   textDirection?: 'tbRl' | 'btLr' | 'lrTb'
   /** w:noWrap: the cell never wraps its text */
   noWrap?: boolean
+  /** w:hideMark: the end-of-cell mark does not size the row (display-only; kept in rawTcPr) */
+  hideMark?: boolean
+  /** display-only (docs-core autofit): a noWrap line wider than its final columns wraps */
+  noWrapSpill?: boolean
   /** the editor changed textDirection / cellMarTwips / noWrap: regeneration writes them
    *  from the model instead of keeping the rawTcPr bytes */
   tcPrEdited?: boolean

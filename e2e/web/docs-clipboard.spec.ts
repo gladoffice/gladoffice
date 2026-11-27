@@ -222,7 +222,7 @@ test('Docs paste options remember the default and dismiss with Escape', async ({
     .poll(() =>
       frame
         .locator('body')
-        .evaluate(() => localStorage.getItem('gladoffice-docs.pasteFromOtherApps')),
+        .evaluate(() => localStorage.getItem('gladoffice.docs.pasteFromOtherApps')),
     )
     .toBe('text')
   await frame.getByRole('button', { name: 'Select All', exact: true }).click()

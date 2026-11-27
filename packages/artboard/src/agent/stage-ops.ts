@@ -15,24 +15,31 @@ import { GLB_DATA_URL } from '../model3d/glb-url'
 import { isEasingId } from '../animation/easing'
 import {
   addStripItem,
+  docStaged,
   removeStripItem,
   setStage,
   setStageStop,
   setStripItem,
   stageOf,
   stageStops,
+  unknownStageOf,
   type StageTarget,
 } from '../stage/edit'
 import { sanitizeStage } from '../stage/sanitize'
 import { STAGE_KIND_NAMES } from '../stage/names'
+import { STAGE_STYLES } from '../stage/styles'
 import { uid } from '../utils/id'
 import { pageIndex, pageRef, type OpRecord } from './op-common'
 import { dropDesignOpGroup, registerDesignOpGroup, type DesignOpGroup } from './design-ops'
 
-const page = pageRef.optional().describe('a website: the page whose stage it is; a deck ignores it')
+const page = pageRef
+  .optional()
+  .describe('a website: the page whose stage it is; a deck or a video ignores it')
 const stop = z
   .string()
-  .describe("the stop: a slide's page id (a deck) or a section's element id (a website page)")
+  .describe(
+    "the stop: a slide's or a scene's page id (a deck, a video) or a section's element id (a website page)",
+  )
 const nullable = <T extends z.ZodType>(t: T) => t.nullable().optional()
 const pose = z.object({
   x: z
@@ -84,6 +91,13 @@ const itemFields = {
   layer: z.enum(['far', 'mid', 'near', 'front']).optional().describe('props only'),
 }
 
+/** `strip: a, b; model: c, d`: the recommended styles of every kind that has a name (stage/styles.ts) */
+function stageStyleLines(): string {
+  return (Object.keys(STAGE_KIND_NAMES) as StageKind[])
+    .map((k) => `${k}: ${STAGE_STYLES[k].join(', ')}`)
+    .join('; ')
+}
+
 const STAGE_OP_SCHEMAS = {
   setStage: z
     .object({
@@ -110,7 +124,7 @@ const STAGE_OP_SCHEMAS = {
       page,
     })
     .describe(
-      'Add, replace or remove the continuous stage: a scene behind the whole deck (or website page) with a camera stop per slide (section); the same kind keeps its stops and items (one undo step)',
+      `Add, replace or remove the continuous stage: a scene behind the whole deck (or website page) with a camera stop per slide (section); the same kind keeps its stops and items (one undo step). Styles that suit a kind (style ids, best fit first; advice, any style works): ${stageStyleLines()}. Recipes per kind: guide topic stage-recipes.`,
     ),
   setStageStop: z
     .object({
@@ -214,6 +228,11 @@ function applyStageOp(doc: ArtboardDocument, op: StageOp): OpRecord {
       setStage(doc, null, target)
       return { op: op.op }
     }
+    const unknown = unknownStageOf(doc, target)
+    if (unknown)
+      throw new OpError(
+        `the stage is a ${String(unknown.kind)} stage of a newer GladOffice, which this version keeps but cannot edit: remove it first (kind null)`,
+      )
     const clean = sanitizeStage(newStage(doc, op, op.kind, stageOf(doc, target)))
     if (!clean) throw new OpError('the stage is not well formed')
     setStage(doc, clean, target)
@@ -268,15 +287,15 @@ function describeStage(stage: Stage, stops: { id: string }[]) {
 }
 
 function describe(doc: ArtboardDocument): Record<string, unknown> {
-  if (resolveKind(doc) === 'deck')
-    return doc.stage ? { stage: describeStage(doc.stage, stageStops(doc)) } : {}
+  if (docStaged(doc)) return doc.stage ? { stage: describeStage(doc.stage, stageStops(doc)) } : {}
   const pages = doc.pages.flatMap((p) =>
     p.stage ? [{ page: p.id, ...describeStage(p.stage, stageStops(doc, { page: p.id })) }] : [],
   )
   return pages.length ? { stages: pages } : {}
 }
 
-const GUIDE = `The continuous stage (docs/spec/slides-stage.md): one scene behind a whole deck, or behind a website page, with a camera stop per slide (per section on a website, top to bottom). Moving to the next slide moves the camera; scrolling a website moves it continuously. The slides' own elements stay ordinary elements. Everything about a move belongs to the stop it arrives at (as a transition is the arriving slide's); the stage's move replaces the slides' transitions.
+/** the `stage-recipes` guide topic: one recipe per kind (the CLI and MCP guide print it too) */
+export const STAGE_GUIDE = `The continuous stage (docs/spec/slides-stage.md): one scene behind a whole deck, or behind a website page, with a camera stop per slide (per section on a website, top to bottom). Moving to the next slide moves the camera; scrolling a website moves it continuously. The slides' own elements stay ordinary elements. Everything about a move belongs to the stop it arrives at (as a transition is the arriving slide's); the stage's move replaces the slides' transitions.
 
 Kinds: ${(['strip', 'model', 'road'] as const).map((k) => `${k} (${STAGE_KIND_NAMES[k].split('|')[0]})`).join(', ')}. Defaults: strip gap = the slide's width, 1600 ms, glide; model 1400 ms, settle; road gap 3000, 1500 ms, glide.
 
@@ -288,22 +307,23 @@ On a website give page (the page whose sections are the stops). design read show
 
 const TOPICS: GuideTopic[] = [
   {
-    name: 'stage',
+    name: 'stage-recipes',
     summary: 'the continuous stage: a platformer, a 3D object or a depth road behind every slide',
-    text: () => GUIDE,
+    text: () => STAGE_GUIDE,
   },
 ]
 
 /** the stage op group (design-ops.ts, DesignOpGroup) */
 const STAGE_OPS: DesignOpGroup = {
   name: 'stage',
-  summary: 'the continuous stage behind a deck or website page: its kind, stops, moves and items',
+  summary:
+    'the continuous stage behind a deck, a video or a website page: its kind, stops, moves and items',
   schemas: STAGE_OP_SCHEMAS,
-  accepts: (doc) => doc.kind === 'deck' || doc.kind === 'site',
-  refusal: 'this op works on a deck or a website only (kind deck or site)',
+  accepts: (doc) => doc.kind === 'deck' || doc.kind === 'video' || doc.kind === 'site',
+  refusal: 'this op works on a deck, a video or a website only (kind deck, video or site)',
   apply: (doc, op) => applyStageOp(doc, op as StageOp),
   describe,
-  notes: ['The continuous stage: guide stage.'],
+  notes: ['The continuous stage: recipes per kind in guide stage-recipes.'],
   topics: TOPICS,
 }
 

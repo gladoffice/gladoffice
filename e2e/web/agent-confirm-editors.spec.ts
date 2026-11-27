@@ -49,7 +49,7 @@ test('Sheets asks before deleting many rows', async ({ page }) => {
         summary: 'Delete rows',
         operations: [
           {
-            op: 'delete_rows',
+            op: 'deleteRows',
             sheetId: /\(id=([^,)\\]+)/.exec(body)?.[1] ?? '',
             row: 1,
             count: 15,

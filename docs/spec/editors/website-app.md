@@ -908,7 +908,8 @@ with post metadata, newest first, no drafts` (`packages/artboard/src/site/role-s
   first and the last `nav` text of the article band) link the older and newer posts, hidden at
   the ends. When List pages is on, the footer of every generated page gets a link to the list
   page (the designed header is not changed).
-  Posts use `blog/<slug>/index.html`. Home uses `index.html` and other designed pages use
+  Posts use `blog/<slug>/index.html`; a slug of digits only gets `post-` (`blog/post-2/`), since
+  `blog/2/` is the list's second page (`postSlug`, the same rule in the Astro project). Home uses `index.html` and other designed pages use
   `<slug>.html`, with `blog-page.html`, `category-page.html`, `tag-page.html` and `404-page.html`
   for the reserved names. A page in a folder names its links, pictures, fonts, stylesheets and
   scripts relative to its folder (`../`), and its canonical address is the folder

@@ -43,7 +43,8 @@ export function mountModelLayer(
     const poster = track.stops[nearest(track, t)]?.stop.poster
     if (poster) img.src = poster
     else img.removeAttribute('src')
-    img.hidden = !poster || live !== null
+    // inline: an exported page's img{display:block} beats the hidden attribute
+    img.style.display = !poster || live !== null ? 'none' : ''
   }
 
   const refresh = () => {

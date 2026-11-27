@@ -14,7 +14,7 @@ const close = (a: number, b: number) => Math.abs(a - b) < 1e-9
 
 describe('music metronome', () => {
   it('music metronome clicks each beat, accents beat 1 and follows tempo changes', () => {
-    const doc = undoable(newScore(), [{ op: 'set_bar', section: 'a', bar: 3, tempo: 120 }])
+    const doc = undoable(newScore(), [{ op: 'setBar', section: 'a', bar: 3, tempo: 120 }])
     const { clicks, countInSeconds } = metronomeClicks(arrange(doc))
     expect(countInSeconds).toBe(0)
     expect(clicks).toHaveLength(16)
@@ -27,7 +27,7 @@ describe('music metronome', () => {
   })
 
   it('music metronome counts in one or two bars at the opening tempo and meter', () => {
-    const doc = undoable(newScore(), [{ op: 'set_global', timeSig: [3, 4], bpm: 120 }])
+    const doc = undoable(newScore(), [{ op: 'setGlobal', timeSig: [3, 4], bpm: 120 }])
     const one = metronomeClicks(arrange(doc), { countIn: 1 })
     expect(one.countInSeconds).toBe(1.5)
     const counting = one.clicks.filter((c) => c.countIn)
@@ -42,7 +42,7 @@ describe('music metronome', () => {
   })
 
   it('music metronome clicks dotted quarters in 6/8 and counts a pickup back from its end', () => {
-    const compound = undoable(newScore(), [{ op: 'set_global', timeSig: [6, 8] }])
+    const compound = undoable(newScore(), [{ op: 'setGlobal', timeSig: [6, 8] }])
     const clicks = metronomeClicks(arrange(compound)).clicks
     expect(clicks.slice(0, 4).map((c) => [c.beat, c.accent])).toEqual([
       [0, true],
@@ -51,7 +51,7 @@ describe('music metronome', () => {
       [4.5, false],
     ])
     // a pickup of a dotted quarter in 4/4: one click on beat 4, then bar 2's beat 1
-    const pickup = undoable(newScore(), [{ op: 'set_bar', section: 'a', bar: 1, partial: 72 }])
+    const pickup = undoable(newScore(), [{ op: 'setBar', section: 'a', bar: 1, partial: 72 }])
     const p = metronomeClicks(arrange(pickup), { countIn: 1 }).clicks
     expect(p.filter((c) => c.countIn)).toHaveLength(4)
     expect(

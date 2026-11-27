@@ -32,7 +32,7 @@ describe('sanitizeStage', () => {
         scale: 3.6,
         seed: -7.2,
         stops: {
-          a: { gap: -5, duration: 50, ease: 'nope', bend: 3, poster: 'https://x/y.png', zzz: 1 },
+          a: { gap: -5, duration: 50, ease: 'no pe', bend: 3, poster: 'https://x/y.png', zzz: 1 },
           gone: { gap: 10 },
         },
         hero: {

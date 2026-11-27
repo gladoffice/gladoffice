@@ -177,3 +177,36 @@ not established from a loaded run; the long TBT (main-thread work while the edit
 the likely common factor, largest in Video, Design, PDF and Slides. Music's CLS 0.162 on mobile
 is a layout shift of its own and does not depend on load. Accessibility, best practices and
 SEO were at least 96 on every page.
+
+## Heading first and Music's layout shift (perf/lcp-mobile, 2026-11-27)
+
+Cause found on every page: the LCP element is Home's heading (an editor's new link opens on
+Home first), and it waited for one task that mounted the whole app (top bar, Home's cards,
+sections and footer) before the first paint; in a 4× CPU trace the cards alone were a third of
+it and the editors none. Lighthouse's mobile preset multiplies that task by four, so machine load
+moved every LCP. Fixes: Home's heading paints alone first and the rest follows after that frame
+(shell.md, Home › Heading first); a new link opens its tab after that frame; Music's page is
+drawn only once the score area has a size, and its status bar keeps the zoom group's room while
+the group loads (music/editor.md, Zoom and system spacing › Nothing moves while it opens).
+
+Measured A/B, `node tools/lighthouse-pages.mjs … --runs 3 --presets mobile --perf-report-only`,
+the build before (45b959c570) and after (faf529696d) served in turn by `vite preview` on 4211,
+page by page, so both saw about the same load (`../tmp/lcp/ab.sh`). Load average (1 min) about
+15–25, rising to 40–57 for Home, Docs and Code. Medians of three runs:
+
+| Page   | Load (before / after) | Mobile LCP before → after (s) | CLS before → after | Score before → after |
+| ------ | --------------------- | ----------------------------- | ------------------ | -------------------- |
+| music  | 24 / 17               | 3.61 → 2.77                   | 0.162 → 0.007      | 43 → 53              |
+| movie  | 15 / 22               | 4.03 → 2.51                   | 0.012 → 0.012      | 43 → 71              |
+| pdf    | 19 / 16               | 2.74 → 2.46                   | 0.007 → 0.001      | 72 → 70              |
+| slides | 18 / 23               | 5.87 → 2.98                   | 0.007 → 0.007      | 30 → 50              |
+| design | 22 / 19               | 3.72 → 3.01                   | 0.009 → 0.009      | 50 → 50              |
+| home   | 25 / 42               | 6.71 → 2.42                   | 0.000 → 0.001      | 30 → 69              |
+| docs   | 39 / 47               | 7.39 → 2.68                   | 0.008 → 0.006      | 27 → 56              |
+| code   | 51 / 57               | 6.86 → 3.41                   | 0.006 → 0.009      | 28 → 46              |
+
+After the fix the observed first paint is about 0.2 s on a quiet run, and the simulated LCP is
+mostly the initial JavaScript and CSS on the preset's network (about 200 KB gzip before the
+first paint). Runs whose LCP stayed over 2.5 s had a slow first paint in the observed trace
+(the preview server and the mount task slowed by load: initial requests ending at 0.6–1 s
+instead of 0.2 s). The release measurement on an idle machine is still to be done.

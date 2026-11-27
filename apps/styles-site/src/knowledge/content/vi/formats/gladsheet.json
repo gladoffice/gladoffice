@@ -23,7 +23,7 @@
     },
     {
       "label": "Phiên bản",
-      "value": "Lược đồ 1"
+      "value": "Lược đồ 1, phiên bản phụ 0. Tệp được tạo bằng phiên bản phụ mới hơn sẽ mở ở chế độ chỉ đọc"
     }
   ],
   "sections": [
@@ -55,14 +55,15 @@
       "h2": "Lưu sổ tính trong git",
       "paragraphs": [
         "Trong hộp thoại Lưu dưới dạng, chọn **Bảng tính GladOffice (.gladsheet)** để lưu sổ tính. Để lưu thành thư mục mà git theo dõi được từng tệp, hãy chọn **Thư mục bảng tính GladOffice (.gladsheet)** trong Chrome, Edge hoặc ứng dụng máy tính. Những lần lưu sau chỉ ghi lại các tệp đã thay đổi, không đụng đến thư mục `.git`.",
-        "Bạn có thể hợp nhất bằng git mà không cần công cụ bổ sung. Các thay đổi ở những ô khác nhau, trang tính mới, định dạng mới hay việc một bên chèn hàng trong khi bên kia sửa ô đều hợp nhất được mà không xung đột. Khi cả hai bên sửa cùng một dòng, git báo xung đột trong tệp văn bản đó như với mã nguồn. Giải quyết xung đột ở những dòng này là bạn mở lại được sổ tính."
+        "Bạn có thể hợp nhất bằng git mà không cần công cụ bổ sung. Các thay đổi ở những ô khác nhau, trang tính mới, định dạng mới hay việc một bên chèn hàng trong khi bên kia sửa ô đều hợp nhất được mà không xung đột. Khi cả hai bên sửa cùng một dòng, git báo xung đột trong tệp văn bản đó như với mã nguồn. Giải quyết xung đột ở những dòng này là bạn mở lại được sổ tính.",
+        "Không có gì trong thư mục phụ thuộc vào tên thư mục, nên việc đổi tên không làm thay đổi tệp nào. Một dòng trong `.gitattributes` giữ kiểu xuống dòng LF cho các tệp trang tính trên mọi máy. Bạn vẫn có thể mở sổ làm việc nếu Windows đã chuyển các tệp đó sang CRLF."
       ]
     },
     {
       "h2": "Kiểm tra sau khi hợp nhất",
       "paragraphs": [
         "Có những trường hợp git hợp nhất mà không báo xung đột nhưng vẫn cần người kiểm tra: cả hai nhánh đều chèn hoặc xóa hàng trong cùng một trang tính, hoặc một nhánh di chuyển hàng còn nhánh kia viết công thức tham chiếu đến các hàng đó theo số hàng. Khi lưu, nếu có hàng được di chuyển hoặc có người viết công thức như vậy, ứng dụng sẽ ghi lại một ghi chú ngắn. Chỉ cần đọc các tệp là có thể nhận ra những trường hợp này.",
-        "Nếu mở sổ tính đã hợp nhất và gặp trường hợp như trên, ứng dụng Bảng tính thông báo: “Sổ tính này đã được hợp nhất trong git. Hãy kiểm tra các hàng và công thức sau:” Ứng dụng liệt kê tối đa tám ô, rồi cho biết còn bao nhiêu ô nữa. Hãy kiểm tra, sửa chỗ sai và lưu lại để đánh dấu các ô là đã kiểm tra. Ngoài ứng dụng, lệnh `gladoffice gladsheet check` cũng liệt kê đúng những ô đó."
+        "Khi mở sổ làm việc đã hợp nhất và gặp trường hợp như trên, ứng dụng Bảng tính thông báo: “Sổ làm việc này đã được hợp nhất trong git. Hãy kiểm tra các hàng và công thức sau:” Ứng dụng liệt kê tối đa tám ô, rồi cho biết còn bao nhiêu ô nữa. Hãy kiểm tra các ô đó, sửa chỗ sai và lưu lại. Khi bạn lưu, ứng dụng đánh dấu các ô là đã kiểm tra. Ngoài ứng dụng, lệnh `gladoffice gladsheet check` cũng liệt kê đúng những ô đó. Khi hai nhánh di chuyển cùng các hàng, danh sách chỉ rõ từng ô chứa công thức mà một trong hai nhánh đã ghi vào các hàng đó. Bạn có thể xem từng công thức đó mà không cần xem cả trang tính."
       ]
     }
   ],
@@ -73,20 +74,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Giữ lại mọi thứ",
-      "Mở trong",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Giữ lại mọi thứ", "Mở trong", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "Có",
-          "GladOffice",
-          "Sổ tính lưu trong git"
-        ]
+        "cells": ["Có", "GladOffice", "Sổ tính lưu trong git"]
       },
       {
         "label": "XLSX",
@@ -124,9 +116,5 @@
       "a": "Không. Chỉ khi lưu bằng GladOffice hoặc lệnh `gladoffice` thì các ghi chú dùng để kiểm tra mới được ghi lại. Vì vậy, ứng dụng không kiểm tra kết quả hợp nhất của những thay đổi bạn viết trực tiếp vào tệp."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

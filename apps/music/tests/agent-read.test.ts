@@ -11,12 +11,12 @@ describe('music agent read', () => {
   })
   it('music surface reads lyrics and blended chords', () => {
     const result = applyMusicOps(newScore(), [
-      { op: 'set_note', section: 'a', bar: 1, note: 1, pitch: 'C4', dur: '2' },
-      { op: 'set_note', section: 'a', bar: 1, note: 2, pitch: 'D4', dur: '2' },
-      { op: 'set_lyrics', section: 'a', bar: 1, text: 'Hel-lo_' },
-      { op: 'set_lyric', section: 'a', bar: 1, note: 1, verse: 2, text: 'Oh' },
+      { op: 'setNote', section: 'a', bar: 1, note: 1, pitch: 'C4', dur: '2' },
+      { op: 'setNote', section: 'a', bar: 1, note: 2, pitch: 'D4', dur: '2' },
+      { op: 'setLyrics', section: 'a', bar: 1, text: 'Hel-lo_' },
+      { op: 'setLyric', section: 'a', bar: 1, note: 1, verse: 2, text: 'Oh' },
       {
-        op: 'set_note',
+        op: 'setNote',
         section: 'a',
         bar: 2,
         note: 1,
@@ -49,18 +49,18 @@ describe('music agent prompt and labels', () => {
 
   it('the prompt keeps batches short and the tempo global', () => {
     expect(MUSIC_SYSTEM_PROMPT).toContain('at most 4 bars per music_apply')
-    expect(MUSIC_SYSTEM_PROMPT).toContain('set_global')
+    expect(MUSIC_SYSTEM_PROMPT).toContain('setGlobal')
     expect(MUSIC_SYSTEM_PROMPT).toContain('never its name')
   })
 
-  it("the prompt and the guide point one section's mix to set_section_mix", () => {
+  it("the prompt and the guide point one section's mix to setSectionMix", () => {
     expect(MUSIC_SYSTEM_PROMPT).toContain(
-      'The mix (set_track_mix) applies to the whole song, in every section; for one section only (mute the drums in the intro, a louder pad in the chorus) use set_section_mix.',
+      'The mix (setTrackMix) applies to the whole song, in every section; for one section only (mute the drums in the intro, a louder pad in the chorus) use setSectionMix.',
     )
-    const note = musicOpCatalogBody().ops.find((o) => o.op === 'set_track_mix')?.note
+    const note = musicOpCatalogBody().ops.find((o) => o.op === 'setTrackMix')?.note
     expect(note).toContain('whole song')
-    expect(note).toContain('set_section_mix')
-    expect(musicOpCatalogBody().ops.find((o) => o.op === 'set_section_mix')?.note).toContain(
+    expect(note).toContain('setSectionMix')
+    expect(musicOpCatalogBody().ops.find((o) => o.op === 'setSectionMix')?.note).toContain(
       'one section',
     )
   })

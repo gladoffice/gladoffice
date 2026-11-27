@@ -99,7 +99,7 @@ describe('exportStaticSvg', () => {
       [text.id]: text,
     }
     const project: Project = {
-      version: 1,
+      schema: 1,
       id: 'project',
       name: 'Round trip',
       width: 240,
@@ -144,7 +144,7 @@ describe('exportStaticSvg', () => {
       transform: { x: 4, y: 6, anchorX: 0, anchorY: 0, skewX: 26.565051 },
     })
     const project: Project = {
-      version: 1,
+      schema: 1,
       id: 'skew',
       name: 'Skew',
       width: 100,
@@ -172,7 +172,7 @@ describe('exportStaticSvg', () => {
       transform: { x: 5, y: 6, anchorX: 0, anchorY: 0 },
     })
     const project: Project = {
-      version: 1,
+      schema: 1,
       id: 'foreign',
       name: 'Foreign',
       width: 100,
@@ -211,7 +211,7 @@ describe('exportStaticSvg', () => {
       transform: { anchorX: 0, anchorY: 0 },
     })
     const project: Project = {
-      version: 1,
+      schema: 1,
       id: 'preserve',
       name: 'Preserve',
       width: 100,
@@ -265,7 +265,7 @@ describe('exportStaticSvg', () => {
       fill: { kind: 'solid', color: '#000000' },
     })
     const project: Project = {
-      version: 1,
+      schema: 1,
       id: 'animation',
       name: 'Animation',
       width: 100,

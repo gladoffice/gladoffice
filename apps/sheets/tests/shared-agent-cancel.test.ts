@@ -15,7 +15,7 @@ function deferred<T>() {
   return { promise, resolve }
 }
 const chart = {
-  op: 'add_chart',
+  op: 'addChart',
   sheetId: 'data',
   chartType: 'column',
   dataRange: 'A1:B2',

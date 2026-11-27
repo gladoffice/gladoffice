@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { workbookOperationSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { sheetOpEntries, sheetOpName } from '@gladoffice/sheets-core/op-catalog'
 import { z } from 'zod'
 import {
   FIELD_NOTATION,
@@ -18,65 +19,65 @@ import { DOC_INFO_OP, docInfoEntry } from './doc-info'
 /** Presentation order of the guide; a test asserts every supported op sits in exactly one group. */
 export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
   content: [
-    'set_cell',
-    'set_formula',
-    'set_range',
-    'clear_cell',
-    'clear_range',
-    'fill_range',
-    'copy_range',
-    'find_replace',
-    'sort_range',
-    'convert_to_values',
-    'remove_duplicates',
-    'text_to_columns',
+    'setCell',
+    'setFormula',
+    'setRange',
+    'clearCell',
+    'clearRange',
+    'fillRange',
+    'copyRange',
+    'findReplace',
+    'sortRange',
+    'convertToValues',
+    'removeDuplicates',
+    'textToColumns',
   ],
   format: [
-    'format_range',
-    'apply_cell_style',
-    'add_conditional_format',
-    'clear_conditional_formats',
-    'set_data_validation',
+    'formatRange',
+    'applyCellStyle',
+    'addConditionalFormat',
+    'clearConditionalFormats',
+    'setDataValidation',
   ],
   layout: [
-    'merge_cells',
-    'unmerge_cells',
-    'set_row_height',
-    'set_col_width',
-    'set_rows_hidden',
-    'set_cols_hidden',
-    'group_rows',
-    'group_cols',
-    'set_freeze',
-    'set_filter',
-    'set_filter_criteria',
-    'clear_filter',
-    'set_page_setup',
-    'protect_sheet',
-    'protect_workbook',
-    'set_tab_color',
+    'mergeCells',
+    'unmergeCells',
+    'setRowHeight',
+    'setColWidth',
+    'setRowsHidden',
+    'setColsHidden',
+    'groupRows',
+    'groupCols',
+    'setFreeze',
+    'setFilter',
+    'setFilterCriteria',
+    'clearFilter',
+    'setPageSetup',
+    'protectSheet',
+    'protectWorkbook',
+    'setTabColor',
   ],
   data: [
-    'set_hyperlink',
-    'set_note',
-    'add_defined_name',
-    'delete_defined_name',
-    'add_table',
-    'add_pivot',
+    'setHyperlink',
+    'setNote',
+    'addDefinedName',
+    'deleteDefinedName',
+    'addTable',
+    'addPivot',
     'subtotal',
   ],
-  visuals: ['add_chart', 'edit_chart', 'add_image', 'add_shape', 'add_sparkline'],
+  visuals: ['addChart', 'editChart', 'addImage', 'addShape', 'addSparkline'],
   structure: [
-    'insert_rows',
-    'delete_rows',
-    'insert_cols',
-    'delete_cols',
-    'add_sheet',
-    'delete_sheet',
-    'rename_sheet',
-    'duplicate_sheet',
-    'move_sheet',
-    'set_sheet_hidden',
+    'insertRows',
+    'deleteRows',
+    'insertCols',
+    'deleteCols',
+    'addSheet',
+    'deleteSheet',
+    'renameSheet',
+    'duplicateSheet',
+    'moveSheet',
+    'setSheetHidden',
   ],
 }
 
@@ -91,53 +92,53 @@ const GROUP_SUMMARIES: Record<string, string> = {
 }
 
 const NOTES: Record<string, string> = {
-  set_cell:
+  setCell:
     'a string value starting with "=" is written as a formula; type: "text" keeps such a string as literal cell text',
-  set_range: 'start is the top-left cell; range, when given instead, must match the values grid',
-  format_range:
+  setRange: 'start is the top-left cell; range, when given instead, must match the values grid',
+  formatRange:
     'null clears a property; colors are #RRGGBB or theme slots ("accent1", "accent1+40%", "dk2-25%", {theme, tint}) that follow the workbook theme; fill = {pattern, fg, bg?} or {gradient: {angle?, stops}}; border type none removes all borders',
-  apply_cell_style: 'a Cell Styles gallery style, as format_range patches',
-  add_conditional_format:
-    'adds to the rules the sheet already has (clear_conditional_formats first to start over); format = {fillColor?, fontColor?, bold?, italic?}; thresholds (colorScale min/mid/max, dataBar min/max, iconSet thresholds) = {type, value?}: min and max take no value, percent and percentile 0-100, formula "=…"; iconSet thresholds: one per icon above the lowest, ascending, default an even percent split',
-  clear_conditional_formats:
-    'removes every rule of the sheet; later add_conditional_format ops in the batch rebuild from scratch',
-  set_data_validation:
+  applyCellStyle: 'a Cell Styles gallery style, as formatRange patches',
+  addConditionalFormat:
+    'adds to the rules the sheet already has (clearConditionalFormats first to start over); format = {fillColor?, fontColor?, bold?, italic?}; thresholds (colorScale min/mid/max, dataBar min/max, iconSet thresholds) = {type, value?}: min and max take no value, percent and percentile 0-100, formula "=…"; iconSet thresholds: one per icon above the lowest, ascending, default an even percent split',
+  clearConditionalFormats:
+    'removes every rule of the sheet; later addConditionalFormat ops in the batch rebuild from scratch',
+  setDataValidation:
     'adds to the rules the sheet already has; on a range that has one it replaces it, null removes it',
-  set_freeze: '0/0 unfreezes',
-  set_tab_color: 'null removes the color',
-  protect_workbook: 'locks the sheet structure; no password',
-  set_filter_criteria: 'needs a filter without criteria; null clears the column',
-  set_page_setup:
+  setFreeze: '0/0 unfreezes',
+  setTabColor: 'null removes the color',
+  protectWorkbook: 'locks the sheet structure; no password',
+  setFilterCriteria: 'needs a filter without criteria; null clears the column',
+  setPageSetup:
     'paperSize 9 = A4, 1 = Letter; scale and fitToWidth/fitToHeight are exclusive; margins normal|wide|narrow; printArea/printTitles/header/footer null clears; rowBreaks/colBreaks replace the manual breaks',
-  add_pivot:
+  addPivot:
     'sourceRange first row = field names; the output is written as cells at targetCell (must be empty) plus a native pivot Excel can refresh; targetSheet must already exist in the file; not in a batch with sheet or row/column ops',
-  add_sparkline:
+  addSparkline:
     'one sparkline per row of dataRange (at most 200 rows per op), in the column right of it unless targetCell; type line|column|stacked',
-  convert_to_values:
+  convertToValues:
     'replaces the formulas in range with the values the workbook engine computes; cells that evaluate to an error keep their formula',
-  set_col_width: 'px',
-  set_row_height: 'pt',
-  add_defined_name: 'ref like "Sheet1!$A$2:$A$9"; not in a batch with sheet or row/column ops',
-  delete_defined_name: 'not in a batch with sheet or row/column ops',
-  add_table:
+  setColWidth: 'px',
+  setRowHeight: 'pt',
+  addDefinedName: 'ref like "Sheet1!$A$2:$A$9"; not in a batch with sheet or row/column ops',
+  deleteDefinedName: 'not in a batch with sheet or row/column ops',
+  addTable:
     'first row = unique, non-empty column names; not in a batch with row/column, merge or size ops on the same sheet',
-  add_chart:
+  addChart:
     'header row and a leading category column are detected; the chart lands two columns right of the data unless anchorCell',
-  edit_chart:
+  editChart:
     'chartPath: a chart id from sheet read (features.charts, visual-1) or its part (xl/charts/chart1.xml); repointing a series at other cells needs the app; valueAxis {min?, max?, majorUnit?} sets the value axis, null resets one to automatic; seriesAxis {"1": "secondary"|"primary"} and trendlines {"0": "linear"|"none"} are keyed by series index',
-  add_image: 'path is a local file (absolute or relative) or an https URL',
-  add_shape: 'shapeType "textbox" for a text box',
-  sort_range:
+  addImage: 'path is a local file (absolute or relative) or an https URL',
+  addShape: 'shapeType "textbox" for a text box',
+  sortRange:
     'hasHeader keeps the first row in place; formulas that stay in their own row (a row total =SUM(B2:D2)) move with their rows, one that refers to another row of the block is refused',
-  remove_duplicates: 'keeps each first row (columns: which decide); kept rows move up as values',
-  text_to_columns:
+  removeDuplicates: 'keeps each first row (columns: which decide); kept rows move up as values',
+  textToColumns:
     'splits one column at the delimiter into the cells to its right (overwritten); numeric fields become numbers',
   subtotal:
     'range starts with its header row; inserts a "<value> Total" row after each group and a Grand Total row, so later ops address the shifted grid',
-  group_rows:
+  groupRows:
     'group/ungroup move the outline level by one (0-7); hide_detail/show_detail hide or show the span and mark the next row as its summary',
-  copy_range: 'paste values|formulas|formats and transpose are Paste Special; formats need the app',
-  duplicate_sheet: 'the copy is cloned from the file; cell edits of the same batch are not in it',
+  copyRange: 'paste values|formulas|formats and transpose are Paste Special; formats need the app',
+  duplicateSheet: 'the copy is cloned from the file; cell edits of the same batch are not in it',
 }
 
 /**
@@ -145,24 +146,24 @@ const NOTES: Record<string, string> = {
  * a dry run on a book made from a table (tests/guide-completeness.test.ts).
  */
 const EXAMPLES: Record<string, readonly string[]> = {
-  set_formula: ['{"op":"set_formula","address":"D2","formula":"=B2*C2"}'],
-  set_range: ['{"op":"set_range","start":"A5","values":[["Fig",4,1.2]]}'],
-  format_range: [
-    '{"op":"format_range","range":"A1:C1","format":{"bold":true,"fillColor":"accent1+40%"}}',
+  setFormula: ['{"op":"setFormula","address":"D2","formula":"=B2*C2"}'],
+  setRange: ['{"op":"setRange","start":"A5","values":[["Fig",4,1.2]]}'],
+  formatRange: [
+    '{"op":"formatRange","range":"A1:C1","format":{"bold":true,"fillColor":"accent1+40%"}}',
   ],
-  add_conditional_format: [
-    '{"op":"add_conditional_format","range":"B2:B4","rule":{"kind":"number","operator":"greaterThan","value":3,"format":{"fillColor":"#FFF2CC"}}}',
+  addConditionalFormat: [
+    '{"op":"addConditionalFormat","range":"B2:B4","rule":{"kind":"number","operator":"greaterThan","value":3,"format":{"fillColor":"#FFF2CC"}}}',
   ],
-  set_freeze: ['{"op":"set_freeze","rows":1,"columns":0}'],
-  set_col_width: ['{"op":"set_col_width","column":"A","widthPx":120}'],
-  set_page_setup: [
-    '{"op":"set_page_setup","orientation":"landscape","paperSize":9,"fitToWidth":1,"fitToHeight":0}',
+  setFreeze: ['{"op":"setFreeze","rows":1,"columns":0}'],
+  setColWidth: ['{"op":"setColWidth","column":"A","widthPx":120}'],
+  setPageSetup: [
+    '{"op":"setPageSetup","orientation":"landscape","paperSize":9,"fitToWidth":1,"fitToHeight":0}',
   ],
-  set_note: ['{"op":"set_note","address":"C1","text":"Unit price in EUR"}'],
-  add_table: ['{"op":"add_table","range":"A1:C4","name":"Fruit"}'],
-  add_chart: ['{"op":"add_chart","chartType":"column","dataRange":"A1:B4","title":"Quantity"}'],
-  insert_rows: ['{"op":"insert_rows","row":2,"count":1}'],
-  add_sheet: ['{"op":"add_sheet","name":"Summary"}'],
+  setNote: ['{"op":"setNote","address":"C1","text":"Unit price in EUR"}'],
+  addTable: ['{"op":"addTable","range":"A1:C4","name":"Fruit"}'],
+  addChart: ['{"op":"addChart","chartType":"column","dataRange":"A1:B4","title":"Quantity"}'],
+  insertRows: ['{"op":"insertRows","row":2,"count":1}'],
+  addSheet: ['{"op":"addSheet","name":"Summary"}'],
 }
 
 const HEADER = [
@@ -207,24 +208,27 @@ function opSchemas(): Map<string, JsonSchema> {
   const out = new Map<string, JsonSchema>()
   for (const variant of json.oneOf ?? json.anyOf ?? []) {
     const name = variant.properties?.op?.const
-    if (typeof name === 'string') out.set(name, cliSurface(variant))
+    if (typeof name === 'string') out.set(sheetOpName(name), cliSurface(variant))
   }
   return out
 }
 
 /** Fields the app's schema accepts but `sheet apply` rejects headless. */
 const CLI_UNSUPPORTED_FIELDS: Record<string, readonly string[]> = {
-  edit_chart: ['seriesData'],
+  editChart: ['seriesData'],
 }
 
 /** The app addresses sheets by id; the CLI takes the name, defaulting to the active sheet. */
 function cliSurface(schema: JsonSchema, nested = false): JsonSchema {
-  const op = schema.properties?.op?.const
-  const dropped = typeof op === 'string' ? (CLI_UNSUPPORTED_FIELDS[op] ?? []) : []
+  const engineOp = schema.properties?.op?.const
+  const op = typeof engineOp === 'string' ? sheetOpName(engineOp) : undefined
+  const dropped = op ? (CLI_UNSUPPORTED_FIELDS[op] ?? []) : []
   const properties: Record<string, JsonSchema> = {}
   for (const [key, value] of Object.entries(schema.properties ?? {})) {
     if (dropped.includes(key)) continue
-    if (key === 'sheetId') {
+    if (key === 'op' && op) {
+      properties.op = { ...value, const: op }
+    } else if (key === 'sheetId') {
       properties.sheet = {
         type: 'string',
         description: nested ? 'worksheet name' : 'worksheet name; omitted = the active sheet',
@@ -259,13 +263,17 @@ let cached: OpCatalog | undefined
 export function sheetCatalog(): OpCatalog {
   if (cached) return cached
   const schemas = opSchemas()
+  const names = new Map<string, (typeof sheetOpEntries)[number]>(
+    sheetOpEntries.map((entry) => [entry.op, entry]),
+  )
   const ops: OpEntry[] = []
-  const groups = Object.entries(SHEET_OP_GROUPS).map(([name, names]) => {
-    for (const op of names) {
+  const groups = Object.entries(SHEET_OP_GROUPS).map(([name, groupOps]) => {
+    for (const op of groupOps) {
       const schema = schemas.get(op)
       if (!schema) throw new Error(`sheet op catalog: ${op} has no schema`)
       ops.push({
         op,
+        ...names.get(op),
         group: name,
         signature: signatureFromSchema(schema),
         ...(NOTES[op] ? { note: NOTES[op] } : {}),
@@ -273,13 +281,14 @@ export function sheetCatalog(): OpCatalog {
         ...(EXAMPLES[op] ? { examples: [...EXAMPLES[op]] } : {}),
       })
     }
-    return { name, summary: GROUP_SUMMARIES[name], ops: [...names] }
+    return { name, summary: GROUP_SUMMARIES[name], ops: [...groupOps] }
   })
   const refused = Object.keys(REFUSED_DSL_OPS)
   for (const op of refused) {
     const schema = schemas.get(op)
     ops.push({
       op,
+      ...names.get(op),
       group: 'editor-only',
       signature: schema ? signatureFromSchema(schema) : '{}',
       available: false,
@@ -377,7 +386,7 @@ export function unknownOpField(
     rawSchemas = new Map()
     for (const variant of json.oneOf ?? json.anyOf ?? []) {
       const name = variant.properties?.op?.const
-      if (typeof name === 'string') rawSchemas.set(name, variant)
+      if (typeof name === 'string') rawSchemas.set(sheetOpName(name), variant)
     }
   }
   const schema = typeof op.op === 'string' ? rawSchemas.get(op.op) : undefined

@@ -3,7 +3,7 @@ id: tiles-td-shore-fill-pixel
 name: Water and shore, fill
 tags: pond, water, ripples, waves, seamless
 category: tiles
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: edge13 set td-shore piece fill

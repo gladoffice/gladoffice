@@ -583,6 +583,7 @@ export default {
     'Dipasang dari paket .deb: pemutakhir perangkat lunak di sistem Anda memasang versi baru.',
   appUpdatesDebManual:
     'Dipasang dari paket .deb: GladOffice memberi tahu Anda tentang versi baru dan menautkan unduhannya.',
+  appUpdatesStore: 'Updated automatically by the Microsoft Store',
   appStorageClearCached: 'Hapus template, font, gambar, dan musik yang tersimpan di cache',
   appStorageClearCachedWithSize:
     'Hapus template, font, gambar, dan musik yang tersimpan di cache (sekitar {size})',

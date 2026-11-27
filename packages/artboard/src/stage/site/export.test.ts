@@ -100,6 +100,23 @@ describe('the stage in the HTML export', () => {
     }
   })
 
+  it("a video's HTML export puts each scene's still behind it", async () => {
+    const doc = { ...deck(), kind: 'video' as const }
+    doc.pages = doc.pages.map((p) => ({ ...p, hidden: false }))
+    const files = await exportHtmlFiles(doc, 'video')
+    const pages = htmlPageFiles(doc, 'video')
+    expect(pages).toHaveLength(3)
+    const srcs = pages.map((path) => {
+      const html = new DOMParser().parseFromString(files.get(path) as string, 'text/html')
+      return html.querySelector('[data-stage-still]')?.getAttribute('src')
+    })
+    expect(srcs).toEqual(['assets/stage-1.png', 'assets/stage-2.png', 'assets/stage-3.png'])
+    expect(files.has('assets/stage-3.png')).toBe(true)
+    // the scenes are pages: no runtime moves between them
+    const out = await withStage(files, doc, 'video', false, pages, script)
+    expect([...out.keys()].some((k) => k.startsWith('js/stage-'))).toBe(false)
+  })
+
   it('a deck without a stage writes nothing of it', async () => {
     const doc = { ...deck(), stage: undefined }
     const files = await exportHtmlFiles(doc, 'deck')

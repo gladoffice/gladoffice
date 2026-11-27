@@ -3,7 +3,7 @@ id: vehicles-td-bicycle-pixel
 name: Bicycle
 tags: bicycle, cycle, spokes, wheels, pedal, transport
 category: vehicles
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 8

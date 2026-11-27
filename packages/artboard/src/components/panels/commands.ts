@@ -9,12 +9,16 @@ import { CHART_TYPE_UI } from '../../chart/types-ui'
 import { resolveKind } from '../../export/html/kind'
 import { SMARTART_LAYOUTS } from '../../smartart/smartart'
 import { editor, type PanelId } from '../../store/editorStore.svelte'
+import { HIGHLIGHTER_WIDTHS, PEN_WIDTHS, penWidthName } from '../../utils/ink'
 import { isVideo } from '../../video/model'
 
 interface PanelCommand {
   /** the control's `data-command` */
   id: string
-  /** its name, a translation key (a video's may differ: scenes for pages) */
+  /**
+   * its name, a translation key (a video's may differ: scenes for pages), or the name itself
+   * where it is made of two (a pen width: "Thickness 4 px")
+   */
   label: string | (() => string)
   panel: PanelId
   /** drawn only when this holds (the document's kind, nothing selected) */
@@ -76,6 +80,14 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
     when: deck,
   },
   { id: 'panel.templates.openFile', label: 'Open template file…', panel: 'templates', when: deck },
+  // a saved template's own button: the first one's
+  {
+    id: 'panel.templates.Delete template',
+    label: 'Delete template',
+    panel: 'templates',
+    when: deck,
+    stateful: true,
+  },
   // Design
   {
     id: 'panel.design.Back to the template’s design',
@@ -187,6 +199,13 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
   { id: 'panel.draw.pen.0', label: 'Pen', panel: 'draw' },
   { id: 'panel.draw.pen.3', label: 'Highlighter', panel: 'draw' },
   { id: 'panel.draw.Eraser', label: 'Eraser', panel: 'draw' },
+  // the widths of the pen taken up
+  ...[...PEN_WIDTHS, ...HIGHLIGHTER_WIDTHS].map((width) => ({
+    id: `panel.draw.width.${width}`,
+    label: () => penWidthName(width),
+    panel: 'draw' as const,
+    stateful: true as const,
+  })),
   {
     id: 'panel.draw.Erase all ink on the slide',
     label: 'Erase all ink on the slide',
@@ -244,4 +263,11 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
   { id: 'panel.comments.New comment', label: 'New comment', panel: 'comments' },
   { id: 'panel.comments.Your name', label: 'Your name', panel: 'comments', stateful: true },
   { id: 'panel.comments.Post', label: 'Post', panel: 'comments' },
+  // a comment's own button: the first one's
+  {
+    id: 'panel.comments.Delete comment',
+    label: 'Delete comment',
+    panel: 'comments',
+    stateful: true,
+  },
 ]

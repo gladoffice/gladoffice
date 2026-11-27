@@ -15,13 +15,31 @@ export interface StageTarget {
 
 const isSite = (doc: ArtboardDocument) => resolveKind(doc) === 'site'
 
+/**
+ * a document that holds its own stage (`ArtboardDocument.stage`): a deck, its slides the stops,
+ * or a video, its scenes the stops (docs/spec/slides-stage.md, 1 and 2.7)
+ */
+export function docStaged(doc: ArtboardDocument): boolean {
+  const kind = resolveKind(doc)
+  return kind === 'deck' || kind === 'video'
+}
+
 const targetPage = (doc: ArtboardDocument, target: StageTarget): Page | undefined =>
   target.page === undefined ? undefined : doc.pages.find((p) => p.id === target.page)
 
-/** the stage of a deck, or of a website page; undefined when it has none */
+/** the stage of a deck or a video, or of a website page; undefined when it has none */
 export function stageOf(doc: ArtboardDocument, target: StageTarget = {}): Stage | undefined {
   if (isSite(doc)) return targetPage(doc, target)?.stage
-  return resolveKind(doc) === 'deck' ? doc.stage : undefined
+  return docStaged(doc) ? doc.stage : undefined
+}
+
+/** the stage of a kind this version does not know (slides-stage.md, 1), where `stageOf` looks */
+export function unknownStageOf(
+  doc: ArtboardDocument,
+  target: StageTarget = {},
+): Record<string, unknown> | undefined {
+  if (isSite(doc)) return targetPage(doc, target)?.unknownStage
+  return resolveKind(doc) === 'deck' ? doc.unknownStage : undefined
 }
 
 /** a website page's sections in order from the top: its stops */
@@ -32,7 +50,7 @@ export function sectionStops(page: Page): StageStopRef[] {
     .map((el) => ({ id: el.id }))
 }
 
-/** the stops of a deck (its slides that are not hidden) or of a website page (its sections) */
+/** the stops of a deck or a video (its slides or scenes that are not hidden) or of a website page (its sections) */
 export function stageStops(doc: ArtboardDocument, target: StageTarget = {}): StageStopRef[] {
   if (isSite(doc)) {
     const page = targetPage(doc, target)
@@ -47,10 +65,16 @@ export function setStage(
   stage: Stage | null,
   target: StageTarget = {},
 ): void {
-  const holder: { stage?: Stage } | undefined = isSite(doc) ? targetPage(doc, target) : doc
+  const holder: { stage?: Stage; unknownStage?: unknown } | undefined = isSite(doc)
+    ? targetPage(doc, target)
+    : doc
   if (!holder) return
   if (stage) holder.stage = stage
-  else delete holder.stage
+  else {
+    delete holder.stage
+    // removing is the one edit a stage of an unknown kind takes (slides-stage.md, 1)
+    delete holder.unknownStage
+  }
 }
 
 /** merge `patch` into a stop's entry; a null field is cleared */

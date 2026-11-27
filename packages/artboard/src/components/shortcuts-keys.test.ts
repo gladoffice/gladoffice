@@ -196,3 +196,96 @@ describe('auto layout keys on a website', () => {
     expect(order()).toEqual(['a', 'b', 'c'])
   })
 })
+
+describe('PowerPoint habits (docs/spec/editors/design-editing.md, PowerPoint and Canva habits)', () => {
+  const canvas = () => {
+    const v = document.body.firstElementChild!.appendChild(document.createElement('div'))
+    v.className = 'artboard-viewport'
+    return v
+  }
+  const on = (target: Element, key: string, init: KeyboardEventInit = {}) => {
+    const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })
+    target.dispatchEvent(e)
+    return e.defaultPrevented
+  }
+
+  it("Ctrl+M adds a page after the current one, a deck's with the next layout", () => {
+    open([], 'deck')
+    editor.addPage()
+    editor.setPageIndex(0)
+    const first = editor.doc.pages.map((p) => p.id)
+    expect(on(document.body, 'm', { ctrlKey: true, code: 'KeyM' })).toBe(true)
+    expect(editor.doc.pages).toHaveLength(3)
+    expect(editor.pageIndex).toBe(1)
+    expect(editor.doc.pages[2]!.id).toBe(first[1])
+    // a deck's new slide comes with the layout New Slide gives
+    expect(editor.doc.pages[1]!.layout).toBeTruthy()
+    // a design adds a plain page; ⌘M on a Mac too
+    unbind?.()
+    open([], 'design')
+    expect(on(document.body, 'm', { metaKey: true, code: 'KeyM' })).toBe(true)
+    expect(editor.doc.pages).toHaveLength(2)
+    expect(editor.pageIndex).toBe(1)
+  })
+
+  it('Page Down and Page Up on the canvas go to the next and previous page', () => {
+    open()
+    editor.addPage()
+    editor.addPage()
+    editor.setPageIndex(0)
+    const v = canvas()
+    expect(on(v, 'PageDown')).toBe(true)
+    expect(editor.pageIndex).toBe(1)
+    on(v, 'PageDown')
+    on(v, 'PageDown')
+    expect(editor.pageIndex).toBe(2)
+    expect(on(v, 'PageUp')).toBe(true)
+    expect(editor.pageIndex).toBe(1)
+  })
+
+  it("Ctrl+] and Ctrl+[ change a selected text box's size by 1 pt and keep the layer order for other elements", () => {
+    open([createText({ id: 't', fontSize: 40 }), box('a'), box('b')], 'deck')
+    const size = () => (els()[0] as { fontSize: number }).fontSize
+    editor.select(['t'])
+    press(']', { ctrlKey: true })
+    // 1 pt is 2 px in a deck
+    expect(size()).toBe(42)
+    press('[', { ctrlKey: true })
+    press('[', { ctrlKey: true })
+    expect(size()).toBe(38)
+    expect(els().map((e) => e.id)).toEqual(['t', 'a', 'b'])
+    // a shape: layer order as before
+    editor.select(['a'])
+    press(']', { ctrlKey: true })
+    expect(els().map((e) => e.id)).toEqual(['t', 'b', 'a'])
+    // in a design 1 pt is the size field's 1 px
+    unbind?.()
+    open([createText({ id: 't', fontSize: 40 })])
+    editor.select(['t'])
+    press(']', { metaKey: true })
+    expect(size()).toBe(41)
+  })
+
+  it('letter keys insert only from the canvas, never from the outline view or the notes', () => {
+    open([createText({ id: 'keep', text: 'Keep me' })], 'deck')
+    const root = document.body.firstElementChild!
+    const outline = root.appendChild(document.createElement('div'))
+    outline.setAttribute('data-outline-view', '')
+    const button = outline.appendChild(document.createElement('button'))
+    const notes = root.appendChild(document.createElement('textarea'))
+    for (const target of [button, notes]) {
+      expect(on(target, 't')).toBe(false)
+      expect(on(target, 'r')).toBe(false)
+    }
+    // a selected text box is not typed into from there either
+    editor.select(['keep'])
+    expect(on(button, 'x')).toBe(false)
+    expect(editor.editingTextId).toBeNull()
+    expect(els()).toHaveLength(1)
+    // from the canvas (and the page body) they insert as before
+    editor.clearSelection()
+    on(canvas(), 'r')
+    on(document.body, 'c')
+    expect(els()).toHaveLength(3)
+  })
+})

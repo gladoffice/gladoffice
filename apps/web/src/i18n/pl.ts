@@ -586,6 +586,7 @@ export default {
     'Zainstalowano z pakietu .deb: nowe wersje instaluje narzędzie do aktualizacji oprogramowania w systemie.',
   appUpdatesDebManual:
     'Zainstalowano z pakietu .deb: GladOffice informuje o nowej wersji i podaje link do jej pobrania.',
+  appUpdatesStore: 'Updated automatically by the Microsoft Store',
   appStorageClearCached: 'Wyczyść szablony, czcionki, obrazy i muzykę z pamięci podręcznej',
   appStorageClearCachedWithSize:
     'Wyczyść szablony, czcionki, obrazy i muzykę z pamięci podręcznej (około {size})',

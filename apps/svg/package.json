@@ -39,6 +39,7 @@
   "dependencies": {
     "@gladoffice/artboard": "*",
     "@gladoffice/fonts": "*",
+    "@gladoffice/gladformat": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/pdf-text": "*",
     "@gladoffice/platform": "*",

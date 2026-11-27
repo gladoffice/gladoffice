@@ -99,11 +99,13 @@ interface RoadStage extends StageBase {
 type Stage = StripStage | ModelStage | RoadStage
 ```
 
-- **Where it lives.** A deck's stage is `ArtboardDocument.stage`. A website page's stage is
-  `Page.stage` (each page of a site scrolls on its own). Designs, apps and videos have none in
-  Alpha; the reader drops one there.
+- **Where it lives.** A deck's stage is `ArtboardDocument.stage`, and so is a video's (owner
+  decision, 2026-11-27, Alpha; 2.7). A website page's stage is `Page.stage` (each page of a
+  site scrolls on its own). Designs and apps have none in Alpha; the reader drops one there.
+  One test says which documents hold their own stage: `docStaged(doc)` (`stage/edit.ts`, a
+  deck or a video); every host, reader, op and export asks it rather than naming the kinds.
 - **Stops.** The host lists its stops in order: a deck its slides that are not hidden, by
-  page id; a website page its sections (`role: 'section'` groups, top to bottom), by element
+  page id; a video its scenes that are not hidden, by page id; a website page its sections (`role: 'section'` groups, top to bottom), by element
   id. Everything about the move that **arrives** at a stop is that stop's (as a PowerPoint
   transition is the arriving slide's). A new slide or section is a stop at once, with the
   defaults: the stage extends by itself. A stop that leaves (a deleted slide) takes its
@@ -111,7 +113,7 @@ type Stage = StripStage | ModelStage | RoadStage
   from a template, a template taken whole into an open document, pages copied or inserted)
   keys the stage's stops and strip items by the new ids (`rekeyStage`). Acceptance
   (`utils/take-template.test.ts`): `taking a template keeps its stage on the copied
-  sections and slides` (owner report, 2026-11-27: a website's model never turned).
+sections and slides` (owner report, 2026-11-27: a website's model never turned).
 - **Defaults per kind:**
 
   | Kind    | `gap`       | `duration` | `ease`   |
@@ -124,7 +126,7 @@ type Stage = StripStage | ModelStage | RoadStage
   field of the open format (it is part of what the document shows, as `transition` and
   `camera` are), on `document.json` and on page files, never in `app`. The JSON Schema
   (`tools/gen-glad-schema.ts`, `glad-schema-values.ts`) describes it. The reader cleans it
-  with `sanitizeStage` (`stage/sanitize.ts`): an unknown `kind` drops the stage; numbers are
+  with `sanitizeStage` (`stage/sanitize.ts`): numbers are
   clamped into their ranges; a strip's `assets` keep only SVG markup that passes
   `safeStageSvg` (a string gate, so the CLI reads it too: no script, event handler, foreign
   content, `@import` or reference outside the asset but `#id` and picture data URLs), at most
@@ -135,6 +137,19 @@ type Stage = StripStage | ModelStage | RoadStage
   (`stageStopIds`), on reading and on saving (`pruneStage`); a `poster` that is not a PNG,
   JPEG or WebP data URL is dropped. Templates: `tools/stage-check.ts` (run by `validate.mjs`)
   refuses a stage that `sanitizeStage` would change.
+- **A kind or a strip item role this version does not know** (coordinator decision,
+  2026-11-27: kinds will be added after Alpha, and an older app saving a newer file must not
+  lose its stage). A stage whose `kind` is a name (docs/format/README.md, Names from a growing
+  list) this version does not know is kept verbatim (in memory `unknownStage` beside
+  `stage`, written back as `stage`); nothing draws it, so the slides or the page show
+  without a stage, and no op edits it: `setStage` with `kind: null` removes it, any other
+  `setStage` is refused until it is removed. A strip item whose `role` is a name this
+  version does not know is kept verbatim in the same way (in memory the strip's
+  `unknownItems`, written back after its `items`) and not drawn; the stop filter still
+  applies to it. A malformed stage (no name for a kind) is dropped as before.
+  - `an unknown stage kind is kept verbatim, written back and not drawn`
+  - `setStage refuses to replace an unknown stage and removes it with kind null`
+  - `an unknown strip item role is kept verbatim and written back`
 
 ## 2. The engine
 
@@ -337,6 +352,69 @@ parallax (it stands still) and draws the hero at 12 frames a second; a road draw
 field with a third of the strands and specks and no bloom, and no billboard past the next
 one; a model draws at device pixel ratio 1 and plays `burst` as `straight`.
 
+### 2.7 Videos
+
+Owner decision, 2026-11-27 (Alpha): the continuous stage works in the Video editor
+(docs/spec/video.md). A video's stage is its document's (`ArtboardDocument.stage`), its stops
+are its scenes in order, and everything below reuses the deck's parts: no kind, layer or
+driver of its own.
+
+- **The driver from the timeline.** Each scene is a camera stop. The move between two scenes
+  is the arriving scene's transition: it starts with the scene, lasts the arriving stop's
+  `duration` (at most the scene's length; a shorter scene plays it faster, as on a deck in
+  the video export, 5) and is eased as the stop says. While a scene plays on after its move,
+  the camera rests at its stop (no kind drifts). So at `T` ms on the video's clock `t` is the
+  scene's stop at rest, and within a move `t = moveT(track, from, to, u · full)` with `u` the
+  share of the move played (`stageDrive(stage, stops, videoAt(plan, T))`,
+  `export/video/stage-frames.ts`): the one function the export's frames and the editor's
+  preview read, so they agree frame for frame.
+  The scene's own `transition` is kept but not played (as a deck's slide's), the Animate
+  panel says "The stage moves between scenes" in place of the transition picker, and the
+  timeline's scene strip draws no transition wedge on a video with a stage.
+- **The preview and Play full screen** (video.md, 3; Play full screen is a video's Present)
+  draw the stage as the export does: at rest the scene's fill, the stage's live layer at its
+  stop (`StageBackdrop`, `mode: 'show'`, the layer Present mounts), then the scene; in a move
+  both scenes' fills (the arriving one fading in by the move's progress), the layer at `t`
+  drawn as moving (the hero walks), and the two scenes laid out by the kind's `planes(track,
+t)` as the export's 2-D matrices (`planeMatrix`), nearer in front. Paused, the frame at the
+  playhead; playing, the same as the playhead runs.
+- **Reduced motion** (the system setting): a cut, as in Present (2.4): from the move's first
+  moment the stage stands at the arriving stop and only the arriving scene shows. The export
+  always plays the move.
+- **Phones:** the preview's layer draws in the light mode (2.6) on a phone-width window. A
+  kind that shows stills on phones in place of a live layer (`stillsOnPhone`, website
+  branch) keeps that rule wherever its live layer is mounted.
+- **Editing:** Page mode and Stage mode as on a deck (4.1): the Stage toggle in the status
+  bar, the kind chooser, the kinds' panels, the ribbon (under the timeline, above the pages
+  bar; the timeline keeps its place), the transition chips and Preview transition. The words
+  follow Video's rule (video.md, 2, Words): "Pose on this scene", "Move to this scene", "Drag
+  a piece onto the scene to place it."
+- **Thumbnails:** the scene strip, the pages bar and the gallery draw each scene's stop as a
+  still (2.3).
+- **Exports:** MP4, WebM, GIF, APNG and animated WebP play the moves frame by frame (5, Video
+  export); PNG, JPEG, PDF and SVG draw each scene's stop as a still behind it; the HTML export
+  writes a video's scenes as pages (video.md, 2), each with its stop's still behind it.
+- **Templates:** a video template carries its stage at the top level as a deck's does; making
+  a document from it copies the stage (4.1, Templates).
+- **AI, the CLI and MCP:** the stage ops (6) take a video; a stop is a scene's page id.
+- **Other kinds:** the video side knows no kind. A kind works in videos once it gives
+  `mount`, `still` and `planes` (2.2), its planes' transforms use the CSS functions
+  `planeMatrix` reads (`translate`, `translate3d`, `translateX/Y/Z`, `scale`, `rotate`,
+  `rotateX/Y/Z`), and a kind laid out in perspective names it where the road's is
+  (`perspectiveOf`, `stage-frames.ts`).
+- Acceptance: `a video's stage is its document's and its scenes are the stops`
+  (`stage/edit.test.ts`), `the reader keeps a video's stage and drops a design's`
+  (`stage/glad.test.ts`), `the video driver rests at each scene's stop and eases through the
+move a scene enters with`, `a video with a stage exports frames whose scene changes show the
+move` (`export/video/stage.test.ts`), `the preview draws the stage at the playhead's driver
+and lays a move's scenes out by planes`, `reduced motion cuts a video's stage to the
+arriving stop` (`components/video/PreviewStage-stage.test.ts`), `Stage is offered on a
+video` (`components/stage/stage-mode.test.ts`), `stage ops accept a video`
+  (`agent/stage-ops.test.ts`), `a video template keeps its stage`
+  (`stage/glad.test.ts`), `a video's HTML export puts each scene's still behind it`
+  (`stage/site/export.test.ts`), `a deck or a video template carries a stage at its top
+level, a website on its pages` (`packages/templates/src/stage-validate.test.ts`).
+
 ## 3. The kinds
 
 ### 3.1 Platformer strip (`strip`)
@@ -363,9 +441,9 @@ one; a model draws at device pixel ratio 1 and plays `burst` as `straight`.
     that style: `park` (flat-cut) and `toytown` (rounded-cartoon). Their ground is drawn as
     the theme's flat band and edge colours (no pixel tiles), their blocks, coins and props are
     that style's objects.
-  Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
-  open; choosing a pixel theme also sets `scale` to 6 when the stage has none, and items whose
-  own asset is of another style fall back to the role's piece. Acceptance: `every theme's hero
+    Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
+    open; choosing a pixel theme also sets `scale` to 6 when the stage has none, and items whose
+    own asset is of another style fall back to the role's piece. Acceptance: `every theme's hero
 and world assets share one style`, `the hero picker offers only the theme's style`.
 - **Ground.** At `ground` × height, tiled with the theme's ground top and fill pieces at
   `scale` (the top row's end pieces where the ground drops). A `step` raises the ground to `h`
@@ -441,7 +519,10 @@ and world assets share one style`, `the hero picker offers only the theme's styl
   `poster`, drawn by scene3d-core's `renderPicture` at the pose, stored without an undo step
   and redrawn when stale (`posterOf` ≠ the pose key), exactly as a 3D model element's poster
   (docs/spec/scene3d-embed.md). The move plays live on one WebGL canvas
-  (`stage/model/live.ts`, three.js through `@gladoffice/scene3d-core/embed`).
+  (`stage/model/live.ts`, three.js through `@gladoffice/scene3d-core/embed`); once it draws,
+  the poster under it is hidden by an inline `display: none`, which an exported page's
+  `img{display:block}` cannot undo (owner report, 2026-11-27: two chairs; `a hidden poster
+  stays hidden under an exported page's img{display:block}`).
 - **Available in Alpha without `FEATURE_3D`.** The model kind and the 3D model element's
   insert, poster, turn and PowerPoint parts are in Slides and Website & App whatever the
   switch says; the 3D editor, Edit in 3D editor, and the model library's own editor-side
@@ -466,10 +547,10 @@ and world assets share one style`, `the hero picker offers only the theme's styl
   most 8°, eased to 0 at each stop by `sin(π u)` of the move's progress, so a billboard at
   rest is never seen turned).
 - **Planes** (`roadPlanes`). At rest only the stop itself shows (`translate3d(0px, 0px,
-  0px)`, opacity 1). In flight: the stops passed fade out over `0.6 D` past their stop
+0px)`, opacity 1). In flight: the stops passed fade out over `0.6 D` past their stop
   (gone before the camera reaches their plane, `D` past it); the arriving stop fades in over
   the first 25 % of the move and, like every stop ahead, by its distance (`1 − ahead /
-  9000`); the one or two past it show only in flight (`× sin(π u)`). A turned camera turns
+9000`); the one or two past it show only in flight (`× sin(π u)`). A turned camera turns
   the planes about itself: `translateZ(D) rotateY(yaw) translateZ(−D)` before each
   plane's `translate3d`. Nearer is in front (`z = n − i`).
 - **Scenery** (`stage/road/themes.ts`, `scene.ts`). A light field (docs/spec/video.md, 14)
@@ -508,7 +589,7 @@ and world assets share one style`, `the hero picker offers only the theme's styl
 ### 4.1 Two modes
 
 - **Stage** (a toggle button in the status bar next to Slide Sorter, `data-command="panel.status.stage"`,
-  on decks and website pages, never on app screens; the artboard editors have no View menu, so
+  on decks, videos (2.7) and website pages, never on app screens; the artboard editors have no View menu, so
   command search finds it by that id and its aliases): switches between **Page mode** (the
   default; slides are edited as today, the stage shows behind them, locked) and **Stage
   mode**. On a deck without a stage, Stage opens the kind chooser: Platformer, 3D object,
@@ -611,7 +692,7 @@ canvas from the current section to the next one. App screens have no stage in Al
   slides themselves out by `planes`. While its live layer draws, the slides' stills are hidden
   and their fills are transparent (a stage's slides have none). A website page's backdrop is
   a sticky box at the top of its body (`z-index: -1`, under the page's content).
-- **Video export** (`export/video/stage.ts`): a deck with a stage plans each slide's stop and
+- **Video export** (`export/video/stage.ts`): a deck or a video (2.7) with a stage plans each slide's stop and
   the move it enters with (`moveDuration`, at most the slide's time; a shorter slide plays it
   faster) in place of its transition. Every frame draws the slide's fill (captured on its own,
   without the elements), the stage's picture at the frame's t, then the slide; in a move both
@@ -651,11 +732,20 @@ canvas from the current section to the next one. App screens have no stage in Al
 - **The CLI** (`gladoffice convert`, `render`): a strip's stills are made in Node (SVG); a
   model's stored posters are used; a road needs a canvas, so without the browser bridge its
   stills are left out with a notice.
+- **`render` and the MCP `render`** (owner request, 2026-11-27, so agents see the moves):
+  every page of a deck or a video with a stage is drawn over its stop's still (the headless
+  page's `mountRenderedPage` with `pageShot`). With `--transitions` (MCP `transitions`) and
+  `--time`, a frame inside a move is drawn as the video export draws it: both pages' fills
+  (the arriving one fading in), the stage's still at `stageDrive`'s t, and the two pages
+  without their fills laid out by the kind's planes (`planeMatrix`). A video's time is its
+  clock; a deck with a stage takes `--time` on its video export's clock (each slide's time
+  and its move, `planVideo`). Acceptance (`packages/cli/tests/render-stage.test.ts`): `a
+rendered frame mid-move differs from both rest frames and matches the export's frame`.
 
 ## 6. AI, the CLI and MCP
 
-The design op catalog (`packages/artboard/src/agent/design-ops.ts`, group `stage`), on decks
-and website pages (`page` names the website page; a deck ignores it):
+The design op catalog (`packages/artboard/src/agent/design-ops.ts`, group `stage`), on decks, videos
+and website pages (`page` names the website page; a deck or a video ignores it):
 
 | Op                | Fields                                                                                                          | Does                                                                   |
 | ----------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -671,7 +761,32 @@ the CLI registers it on start, the in-app agent while a deck or website is open
 (agent/lazy.ts), so design-ops.ts and every first open stay as they were. `setStage` keeps
 the stops and items when the kind stays; `hero` names an asset already in the stage's
 `assets` (the strip line's theme and hero pickers copy the SVGs and sample the frames). The CLI and the MCP server take the same ops (`design apply`); the guide gets a
-**stage** topic with one recipe per kind. Every op is one undo step in the app.
+**stage-recipes** topic with one recipe per kind (`guide design stage-recipes`, the MCP
+`guide("design", "stage-recipes")` and the `gladoffice://guide/design/stage-recipes` resource, and the
+in-app `guide` tool; `guide design stage` stays the op listing). Every op is one undo step in the app.
+
+### 6.1 Recommended styles
+
+Each kind has a short list of styles from the style catalogue
+(`packages/stylepick/data/styles.json`, the ids a template's `styles` and `design create
+--style` take), the best fit first. They are advice for the AI, the CLI, the MCP server and
+template authors, not a rule: any style may sit on any stage, and no UI shows them. The code is
+`stage/styles.ts` (`STAGE_STYLES`); the `setStage` op's description, which `guide design stage`,
+the MCP `guide` tool and the in-app agent all print, lists it for every kind that exists, and
+this table is the same list (`stage/styles.test.ts` compares them).
+
+| Kind     | Styles                                                                            | Why                                                                 |
+| -------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `strip`  | `pixel-platformer`, `pixel`, `retro-console-3d`, `flat-vector`, `bold-cartoon`    | the pixel themes (meadow, cave) and the vector ones (park, toytown) |
+| `model`  | `minimalism`, `soft-3d`, `glassmorphism`, `liquid-glass`, `product-design-sketch` | one object on calm slides, like a product shot                      |
+| `road`   | `retro-futurism`, `synthwave`, `neon`, `cyberpunk`, `vaporwave`                   | the light field's neon, sunset and night roads                      |
+| `canvas` | `isometric`, `paper-layers`, `paper-sculpture`, `editorial`                       | a scene that is drawn or built; any style works                     |
+| `space`  | `immersive-3d`, `soft-3d`, `clay`, `space`, `holographic`                         | a scene in depth; `space` is the catalogue's "Deep space"           |
+
+`canvas` and `space` are listed here for the kinds specced in their own sections; the code
+and the op's description take them when the kinds exist (`STAGE_STYLES` is keyed by every kind).
+The nine stage templates keep the styles they were drawn in (`styles` names the artwork, not
+the stage).
 
 ## 7. Budgets
 
@@ -694,7 +809,7 @@ Engine (`packages/artboard/src/stage/*.test.ts`):
 - `a jump of several stops is one move at most 1.6 times the arriving duration`
 - `scrollT maps a page's scroll to t over its sections' tops`
 - `reduced motion cuts: t goes straight to the arriving stop`
-- `sanitizeStage clamps numbers, drops unknown kinds, stray stops, foreign assets and outside references`
+- `sanitizeStage clamps numbers, drops stray stops, foreign assets and outside references`
 - `a stage saves to .glad as a core field and opens with its stops and items`
 - `the JSON Schema accepts a file with a stage and the reader opens it`
 - `the stage modules are imported only on use`
@@ -752,6 +867,8 @@ Exports and ops:
 - `a single file of a multi-page website gets each page's stage and each kind's runtime once` (`stage/site/export.test.ts`)
 - `stage ops set the stage, its stops and items and undo as one step` (`agent/stage-ops.test.ts`)
 - `every stage op is in the CLI and MCP catalogs` (catalog parity)
+- `guide design stage-recipes returns the stage recipes` (`packages/cli/tests/guide.test.ts`, the MCP resource in `mcp.test.ts`)
+- `each stage kind lists styles that exist, the setStage description shows them and the spec table matches` (`stage/styles.test.ts`)
 - `the stage runtimes stay within their budgets` (`tools/tests/check-web-build-lazy.test.mjs`)
 
 E2E (`e2e/web/slides-stage.spec.ts`, Chromium; Firefox and WebKit at the end of the block):

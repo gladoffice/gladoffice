@@ -70,7 +70,7 @@ describe('lyrics entry', () => {
     expect(lyricStart(doc, 'melody', 1, undefined)).toEqual(at(1, 1))
     const step = endLyric(doc, 'melody', field(1, 1), 'Hel', 'space')
     expect(step.ops).toEqual([
-      { op: 'set_lyric', section: 'a', bar: 1, note: 1, track: 'melody', verse: 1, text: 'Hel' },
+      { op: 'setLyric', section: 'a', bar: 1, note: 1, track: 'melody', verse: 1, text: 'Hel' },
     ])
     expect(step.next).toEqual(field(1, 4))
     doc = run(doc, step.ops)
@@ -161,13 +161,13 @@ describe('lyrics entry', () => {
 
   it('music lyrics entry: an empty field removes the syllable and an unchanged one writes nothing', () => {
     let doc = run(score(), [
-      { op: 'set_lyric', section: 'a', bar: 1, note: 1, track: 'melody', text: 'la' },
+      { op: 'setLyric', section: 'a', bar: 1, note: 1, track: 'melody', text: 'la' },
     ])
     expect(endLyric(doc, 'melody', field(1, 1), 'la', 'space').ops).toEqual([])
     expect(endLyric(doc, 'melody', field(1, 1), 'la', 'leave').ops).toEqual([])
     const step = endLyric(doc, 'melody', field(1, 1), '  ', 'space')
     expect(step.ops).toEqual([
-      { op: 'set_lyric', section: 'a', bar: 1, note: 1, track: 'melody', verse: 1, text: null },
+      { op: 'setLyric', section: 'a', bar: 1, note: 1, track: 'melody', verse: 1, text: null },
     ])
     doc = run(doc, step.ops)
     expect(lyric(doc, 1, 1)).toBeUndefined()

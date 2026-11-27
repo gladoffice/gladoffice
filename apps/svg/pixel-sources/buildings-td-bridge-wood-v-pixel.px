@@ -3,7 +3,7 @@ id: buildings-td-bridge-wood-v-pixel
 name: Wooden bridge, vertical
 tags: bridge, wooden, planks, deck, crossing, vertical
 category: buildings
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: strip-y

@@ -582,6 +582,7 @@ export default {
     '.debパッケージからインストール済み：新しいバージョンはシステムのソフトウェア更新ツールがインストールします。',
   appUpdatesDebManual:
     '.debパッケージからインストール済み：新しいバージョンがあるとGladOfficeが通知し、ダウンロードへのリンクを表示します。',
+  appUpdatesStore: 'Updated automatically by the Microsoft Store',
   appStorageClearCached: 'キャッシュされたテンプレート、フォント、画像、音楽を消去',
   appStorageClearCachedWithSize:
     'キャッシュされたテンプレート、フォント、画像、音楽を消去（約{size}）',

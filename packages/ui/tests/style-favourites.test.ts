@@ -22,7 +22,7 @@ function memory(initial?: string) {
 
 describe('style favourites', () => {
   it('favourites are one list of style ids, newest first, without repeats', () => {
-    expect(STYLE_FAVOURITES_KEY).toBe('gladoffice-style-favourites')
+    expect(STYLE_FAVOURITES_KEY).toBe('gladoffice.styles.favourites')
     const store = memory()
     let list = toggledFavourites([], 'woodcut')
     list = toggledFavourites(list, 'memphis')
@@ -64,7 +64,7 @@ describe('style favourites', () => {
     const storage = (key: string | null) =>
       Object.assign(new Event('storage'), { key, newValue: store.data.get(key ?? '') ?? null })
     target.dispatchEvent(storage(STYLE_FAVOURITES_KEY))
-    target.dispatchEvent(storage('gladoffice-theme'))
+    target.dispatchEvent(storage('gladoffice.ui.theme'))
     // a cleared storage (key null) reads again
     store.data.clear()
     target.dispatchEvent(storage(null))

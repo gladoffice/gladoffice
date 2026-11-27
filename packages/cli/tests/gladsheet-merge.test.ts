@@ -33,20 +33,20 @@ const TOTAL = LAST + 2
 
 type Op = Record<string, unknown>
 const sc = (sheet: string, address: string, value: unknown): Op => ({
-  op: 'set_cell',
+  op: 'setCell',
   sheet,
   address,
   value,
 })
-const ins = (row: number, count = 1): Op => ({ op: 'insert_rows', sheet: 'Orders', row, count })
+const ins = (row: number, count = 1): Op => ({ op: 'insertRows', sheet: 'Orders', row, count })
 const fmt = (range: string, format: Record<string, unknown>): Op => ({
-  op: 'format_range',
+  op: 'formatRange',
   sheet: 'Orders',
   range,
   format,
 })
 const formula = (sheet: string, address: string, text: string): Op => ({
-  op: 'set_formula',
+  op: 'setFormula',
   sheet,
   address,
   formula: text,
@@ -109,22 +109,22 @@ async function baseWorkbook(): Promise<string> {
   expect(c.code, c.stdout + c.stderr).toBe(0)
   const fill = { fillColor: '#DDEBF7' }
   await apply(xlsx, [
-    { op: 'merge_cells', sheet: 'Orders', range: 'A1:H1' },
+    { op: 'mergeCells', sheet: 'Orders', range: 'A1:H1' },
     fmt('A1', { bold: true, fontSize: 14 }),
     fmt('A3:H3', { bold: true, ...fill, border: { type: 'bottom' } }),
     fmt(`B4:B${LAST}`, { numberFormat: 'yyyy-mm-dd' }),
     fmt(`F4:G${TOTAL}`, { numberFormat: '#,##0.00' }),
     fmt(`F${TOTAL}`, { bold: true }),
     ...[90, 90, 70, 90, 60, 70, 90, 70].map((widthPx, i) => ({
-      op: 'set_col_width',
+      op: 'setColWidth',
       sheet: 'Orders',
       column: 'ABCDEFGH'[i],
       widthPx,
     })),
-    { op: 'set_freeze', sheet: 'Orders', rows: 3, columns: 0 },
-    { op: 'format_range', sheet: 'Summary', range: 'A3:C3', format: { bold: true, ...fill } },
+    { op: 'setFreeze', sheet: 'Orders', rows: 3, columns: 0 },
+    { op: 'formatRange', sheet: 'Summary', range: 'A3:C3', format: { bold: true, ...fill } },
   ])
-  await apply(xlsx, [{ op: 'add_defined_name', name: 'TaxRate', ref: 'Summary!$B$1' }])
+  await apply(xlsx, [{ op: 'addDefinedName', name: 'TaxRate', ref: 'Summary!$B$1' }])
   return xlsx
 }
 
@@ -160,48 +160,48 @@ const S = (
   ...(names ? { names } : {}),
 })
 const chart = (sheet: string, dataRange: string, title: string, anchorCell: string): Op => ({
-  op: 'add_chart',
+  op: 'addChart',
   sheet,
   chartType: sheet === 'Notes' ? 'pie' : 'column',
   dataRange,
   title,
   anchorCell,
 })
-const name2 = { op: 'add_defined_name', name: 'Rate2', ref: 'Summary!$B$1' }
-const disc = { op: 'add_defined_name', name: 'Disc', ref: 'Summary!$B$9' }
+const name2 = { op: 'addDefinedName', name: 'Rate2', ref: 'Summary!$B$1' }
+const disc = { op: 'addDefinedName', name: 'Disc', ref: 'Summary!$B$9' }
 const cfA = {
-  op: 'add_conditional_format',
+  op: 'addConditionalFormat',
   sheet: 'Orders',
   range: 'E4:E100',
   rule: { kind: 'number', operator: 'greaterThan', value: 30, format: { fillColor: '#FFC7CE' } },
 }
 const cfB = {
-  op: 'add_conditional_format',
+  op: 'addConditionalFormat',
   sheet: 'Orders',
   range: 'F4:F100',
   rule: { kind: 'number', operator: 'lessThan', value: 40, format: { fillColor: '#C6EFCE' } },
 }
 const dvA = {
-  op: 'set_data_validation',
+  op: 'setDataValidation',
   sheet: 'Orders',
   range: 'C4:C100',
   validation: { kind: 'list', values: ['North', 'South', 'East', 'West'] },
 }
 const dvB = {
-  op: 'set_data_validation',
+  op: 'setDataValidation',
   sheet: 'Orders',
   range: 'H4:H100',
   validation: { kind: 'list', values: ['Open', 'Paid'] },
 }
-const note = { op: 'set_note', sheet: 'Orders', address: 'A10', text: 'Check this' }
+const note = { op: 'setNote', sheet: 'Orders', address: 'A10', text: 'Check this' }
 const link = {
-  op: 'set_hyperlink',
+  op: 'setHyperlink',
   sheet: 'Orders',
   address: 'A20',
   target: 'https://example.org/x',
 }
 const notesData = {
-  op: 'set_range',
+  op: 'setRange',
   sheet: 'Notes',
   start: 'A5',
   values: [
@@ -268,19 +268,19 @@ const SCENARIOS: Scenario[] = [
   ),
   S(
     's12',
-    [{ op: 'add_sheet', name: 'Archive' }],
-    [{ op: 'add_sheet', name: 'Budget' }],
+    [{ op: 'addSheet', name: 'Archive' }],
+    [{ op: 'addSheet', name: 'Budget' }],
     [
-      { op: 'add_sheet', name: 'Archive' },
-      { op: 'add_sheet', name: 'Budget' },
+      { op: 'addSheet', name: 'Archive' },
+      { op: 'addSheet', name: 'Budget' },
     ],
     'clean',
   ),
   S(
     's13',
-    [{ op: 'add_sheet', name: 'Archive' }],
-    [{ op: 'add_sheet', name: 'Archive' }],
-    [{ op: 'add_sheet', name: 'Archive' }],
+    [{ op: 'addSheet', name: 'Archive' }],
+    [{ op: 'addSheet', name: 'Archive' }],
+    [{ op: 'addSheet', name: 'Archive' }],
     'may',
   ),
   S(
@@ -309,25 +309,25 @@ const SCENARIOS: Scenario[] = [
   ),
   S(
     's17',
-    [{ op: 'delete_rows', sheet: 'Orders', row: 100, count: 1 }],
+    [{ op: 'deleteRows', sheet: 'Orders', row: 100, count: 1 }],
     [sc('Orders', 'E100', 99)],
     undefined,
     'conflict',
   ),
   S(
     's18',
-    [{ op: 'insert_cols', sheet: 'Orders', column: 'D', count: 1 }],
+    [{ op: 'insertCols', sheet: 'Orders', column: 'D', count: 1 }],
     [sc('Orders', 'H250', 'Void')],
-    [{ op: 'insert_cols', sheet: 'Orders', column: 'D', count: 1 }, sc('Orders', 'I250', 'Void')],
+    [{ op: 'insertCols', sheet: 'Orders', column: 'D', count: 1 }, sc('Orders', 'I250', 'Void')],
     'may',
   ),
   S(
     's19',
-    [{ op: 'set_col_width', sheet: 'Orders', column: 'C', widthPx: 150 }],
-    [{ op: 'set_col_width', sheet: 'Orders', column: 'E', widthPx: 90 }],
+    [{ op: 'setColWidth', sheet: 'Orders', column: 'C', widthPx: 150 }],
+    [{ op: 'setColWidth', sheet: 'Orders', column: 'E', widthPx: 90 }],
     [
-      { op: 'set_col_width', sheet: 'Orders', column: 'C', widthPx: 150 },
-      { op: 'set_col_width', sheet: 'Orders', column: 'E', widthPx: 90 },
+      { op: 'setColWidth', sheet: 'Orders', column: 'C', widthPx: 150 },
+      { op: 'setColWidth', sheet: 'Orders', column: 'E', widthPx: 90 },
     ],
     'clean',
   ),

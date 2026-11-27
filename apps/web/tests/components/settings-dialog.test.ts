@@ -76,7 +76,7 @@ it('the Settings dialog lists Links and Home and applies each change at once', a
   fireEvent.click(box('settings-home-heading'))
   fireEvent.click(box('settings-home-descriptions'))
   expect([ui.homeHeading, ui.homeDescriptions]).toEqual([false, false])
-  expect(localStorage.getItem('gladoffice-middle-click')).toBe('browser')
+  expect(localStorage.getItem('gladoffice.shell.middleClick')).toBe('browser')
   // the close button closes it
   fireEvent.click(dialog.querySelector('.gladoffice-dialog-close')!)
   flushSync()
@@ -107,28 +107,26 @@ it('the desktop app has no Links section', async () => {
 })
 
 it('Name on comments and Motion are stored at once and Follow the system stores nothing', async () => {
-  // the comment author's old name moves over
-  localStorage.setItem('gladoffice-comment-author', 'Ada')
+  localStorage.setItem('gladoffice.ui.userName', 'Ada')
   await open()
   const name = box('settings-name')
   expect(name.closest('label')?.textContent).toBe('Name on comments')
   expect(name.value).toBe('Ada')
   name.value = 'Grace'
   fireEvent.input(name)
-  expect(localStorage.getItem('gladoffice-name')).toBe('Grace')
-  expect(localStorage.getItem('gladoffice-comment-author')).toBe('Ada')
+  expect(localStorage.getItem('gladoffice.ui.userName')).toBe('Grace')
 
   const motion = document.getElementById('settings-motion') as HTMLSelectElement
   motion.value = 'reduced'
   fireEvent.change(motion)
-  expect(localStorage.getItem('gladoffice-motion')).toBe('reduced')
+  expect(localStorage.getItem('gladoffice.ui.motion')).toBe('reduced')
   motion.value = 'system'
   fireEvent.change(motion)
-  expect(localStorage.getItem('gladoffice-motion')).toBeNull()
+  expect(localStorage.getItem('gladoffice.ui.motion')).toBeNull()
 })
 
 it('motion is a select with the same choices', async () => {
-  localStorage.setItem('gladoffice-motion', 'off')
+  localStorage.setItem('gladoffice.ui.motion', 'off')
   await open()
   const motion = document.getElementById('settings-motion') as HTMLSelectElement
   expect(motion.tagName).toBe('SELECT')
@@ -150,11 +148,11 @@ it('motion is a select with the same choices', async () => {
 it('Restore default Home layout resets the layout and Undo brings it back', async () => {
   const moved = { ...readHomeLayout(), hidden: ['docs' as const] }
   writeHomeLayout(moved)
-  const stored = localStorage.getItem('gladoffice-home-layout')
+  const stored = localStorage.getItem('gladoffice.home.layout')
   const before = ui.homeLayout
   await open()
   fireEvent.click(document.getElementById('settings-restore-layout')!)
-  expect(localStorage.getItem('gladoffice-home-layout')).toBeNull()
+  expect(localStorage.getItem('gladoffice.home.layout')).toBeNull()
   expect(readHomeLayout().hidden).toEqual([])
   expect(ui.homeLayout).toBe(before + 1)
   const notice = notices.at(-1)!
@@ -164,6 +162,6 @@ it('Restore default Home layout resets the layout and Undo brings it back', asyn
   const undo = notice.actions[0]!
   expect(typeof undo.label === 'function' ? undo.label() : undo.label).toBe('Undo')
   ;(undo as { run(): void }).run()
-  expect(localStorage.getItem('gladoffice-home-layout')).toBe(stored)
+  expect(localStorage.getItem('gladoffice.home.layout')).toBe(stored)
   expect(ui.homeLayout).toBe(before + 2)
 })

@@ -23,7 +23,7 @@
     },
     {
       "label": "Versies",
-      "value": "Eén versie, schema 1"
+      "value": "Eén versie, schema 2"
     },
     {
       "label": "Specificatie",
@@ -84,35 +84,19 @@
     "rows": [
       {
         "label": "GLADMUSIC",
-        "cells": [
-          "Ja",
-          "Ja",
-          "Ja"
-        ]
+        "cells": ["Ja", "Ja", "Ja"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Ja",
-          "Nee",
-          "Nee"
-        ]
+        "cells": ["Ja", "Nee", "Nee"]
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Ja, zoals gespeeld",
-          "Nee",
-          "Alleen programmanummers"
-        ]
+        "cells": ["Ja, zoals gespeeld", "Nee", "Alleen programmanummers"]
       },
       {
         "label": "ABC",
-        "cells": [
-          "Ja",
-          "Nee",
-          "Alleen programmanummers"
-        ]
+        "cells": ["Ja", "Nee", "Alleen programmanummers"]
       }
     ]
   },
@@ -130,10 +114,5 @@
       "a": "Elk bestand vermeldt welke versie van het formaat het gebruikt. Is het hoofdversienummer hoger, dan opent het bestand niet en krijg je de melding dat je GladOffice moet bijwerken. Is alleen het subversienummer hoger, dan kun je het bestand alleen lezen. Onderdelen die de oudere app niet kent, worden weggelaten. Wil je het bestand bewerken, sla dan een kopie op met ‘Opslaan als’. Zo wordt het origineel niet overschreven met een versie waarin iets ontbreekt."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/abc",
-    "formats/glad"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/abc", "formats/glad"]
 }

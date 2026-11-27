@@ -171,11 +171,6 @@
       },
       "additionalProperties": false
     },
-    "createdAt": {
-      "type": "number",
-      "minimum": -1.7976931348623157e308,
-      "maximum": 1.7976931348623157e308
-    },
     "customShows": {
       "type": "array",
       "items": {
@@ -333,7 +328,9 @@
               "required": ["role", "x", "y", "width", "height", "fontSize"],
               "properties": {
                 "role": {
-                  "enum": ["title", "subtitle", "body", "body2", "heading", "heading2"]
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                  "examples": ["title", "subtitle", "body", "body2", "heading", "heading2"]
                 },
                 "x": {
                   "type": "number",
@@ -548,7 +545,9 @@
                   "ease": {
                     "anyOf": [
                       {
-                        "enum": [
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                        "examples": [
                           "settle",
                           "reveal",
                           "glide",
@@ -809,7 +808,9 @@
                   "ease": {
                     "anyOf": [
                       {
-                        "enum": [
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                        "examples": [
                           "settle",
                           "reveal",
                           "glide",
@@ -933,7 +934,9 @@
                   "ease": {
                     "anyOf": [
                       {
-                        "enum": [
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                        "examples": [
                           "settle",
                           "reveal",
                           "glide",
@@ -1128,15 +1131,13 @@
         }
       }
     },
-    "updatedAt": {
-      "type": "number",
-      "minimum": -1.7976931348623157e308,
-      "maximum": 1.7976931348623157e308
-    },
     "width": {
       "type": "number",
       "exclusiveMinimum": 0,
       "maximum": 1.7976931348623157e308
+    },
+    "format": {
+      "const": "glad"
     },
     "minor": {
       "description": "the minor version (absent: 0); this schema describes minor 0",
@@ -1442,7 +1443,9 @@
               "required": ["effect"],
               "properties": {
                 "effect": {
-                  "enum": [
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                  "examples": [
                     "fade",
                     "push",
                     "zoom",
@@ -1522,7 +1525,9 @@
       "required": ["effect", "duration", "delay", "order", "trigger"],
       "properties": {
         "effect": {
-          "enum": [
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+          "examples": [
             "fade",
             "fly-left",
             "fly-right",
@@ -1739,7 +1744,9 @@
         "easing": {
           "anyOf": [
             {
-              "enum": [
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+              "examples": [
                 "settle",
                 "reveal",
                 "glide",
@@ -1772,7 +1779,9 @@
         "sound": {
           "anyOf": [
             {
-              "enum": [
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+              "examples": [
                 "applause",
                 "arrow",
                 "breeze",
@@ -1919,7 +1928,9 @@
         "required": ["effect", "duration", "delay", "order", "trigger"],
         "properties": {
           "effect": {
-            "enum": [
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+            "examples": [
               "fade",
               "fly-left",
               "fly-right",
@@ -2136,7 +2147,9 @@
           "easing": {
             "anyOf": [
               {
-                "enum": [
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                "examples": [
                   "settle",
                   "reveal",
                   "glide",
@@ -2169,7 +2182,9 @@
           "sound": {
             "anyOf": [
               {
-                "enum": [
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                "examples": [
                   "applause",
                   "arrow",
                   "breeze",
@@ -3194,7 +3209,9 @@
           "required": ["move"],
           "properties": {
             "move": {
-              "enum": ["drift", "push-in", "pull-out", "depth-parallax"]
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+              "examples": ["drift", "push-in", "pull-out", "depth-parallax"]
             },
             "amount": {
               "type": "number",
@@ -3754,7 +3771,9 @@
                       "ease": {
                         "anyOf": [
                           {
-                            "enum": [
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                            "examples": [
                               "settle",
                               "reveal",
                               "glide",
@@ -4015,7 +4034,9 @@
                       "ease": {
                         "anyOf": [
                           {
-                            "enum": [
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                            "examples": [
                               "settle",
                               "reveal",
                               "glide",
@@ -4139,7 +4160,9 @@
                       "ease": {
                         "anyOf": [
                           {
-                            "enum": [
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                            "examples": [
                               "settle",
                               "reveal",
                               "glide",
@@ -4249,7 +4272,9 @@
           "required": ["effect", "duration"],
           "properties": {
             "effect": {
-              "enum": [
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+              "examples": [
                 "fade",
                 "push",
                 "zoom",
@@ -4313,7 +4338,9 @@
         "transitionSound": {
           "anyOf": [
             {
-              "enum": [
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+              "examples": [
                 "applause",
                 "arrow",
                 "breeze",
@@ -4458,7 +4485,9 @@
               "uniqueItems": true
             },
             "role": {
-              "enum": [
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+              "examples": [
                 "title",
                 "section",
                 "content",
@@ -4627,7 +4656,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -4641,10 +4672,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -4687,7 +4722,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -4945,7 +4982,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -4959,10 +4998,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -5005,7 +5048,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -5158,7 +5203,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -5172,10 +5219,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -5218,7 +5269,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -5424,7 +5477,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -5438,10 +5493,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -5484,7 +5543,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -5696,6 +5757,13 @@
                   "assetId": {
                     "type": "string"
                   },
+                  "assetIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "uniqueItems": true
+                  },
                   "assetPack": {
                     "type": "string"
                   },
@@ -5710,7 +5778,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -5724,10 +5794,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -5770,7 +5844,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -5951,7 +6027,9 @@
                 "$ref": "#/$defs/element-locked"
               },
               "mask": {
-                "enum": [
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                "examples": [
                   "rect",
                   "rounded-rect",
                   "prst:snip1Rect",
@@ -6303,6 +6381,13 @@
                   "assetId": {
                     "type": "string"
                   },
+                  "assetIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "uniqueItems": true
+                  },
                   "assetPack": {
                     "type": "string"
                   },
@@ -6317,7 +6402,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -6378,7 +6465,9 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "picture": {
                     "type": "string",
@@ -6389,7 +6478,9 @@
                     "pattern": "^[a-z0-9][a-z0-9-]*\\.(webp|svg|png|jpg)$"
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -6432,7 +6523,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -6585,7 +6678,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -6599,10 +6694,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -6645,7 +6744,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -6975,7 +7076,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -6989,10 +7092,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -7035,7 +7142,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -7234,7 +7343,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -7248,10 +7359,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -7294,7 +7409,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -7493,7 +7610,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -7507,10 +7626,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -7553,7 +7676,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -8041,7 +8166,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -8055,10 +8182,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -8101,7 +8232,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -8678,7 +8811,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -8692,10 +8827,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -8738,7 +8877,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -9117,7 +9258,9 @@
                 "minItems": 1
               },
               "placeholder": {
-                "enum": ["title", "subtitle", "body", "body2", "heading", "heading2"]
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                "examples": ["title", "subtitle", "body", "body2", "heading", "heading2"]
               },
               "poster": {
                 "$ref": "#/$defs/element-poster"
@@ -9198,7 +9341,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -9212,10 +9357,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -9258,7 +9407,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",

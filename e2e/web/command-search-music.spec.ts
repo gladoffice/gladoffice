@@ -2,7 +2,7 @@
 // Music's command search (docs/spec/command-search.md): the quick-access button and the key
 // open it, Enter shows the command where it lives and highlights it, and nothing runs.
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { editor } from './helpers'
+import { editor, fallbackFileApis } from './helpers'
 import { expectPulse, recordPulses } from './helpers/command-search'
 
 test.setTimeout(120_000)
@@ -65,6 +65,45 @@ test('music: search, Enter and the target is highlighted', async ({ page }) => {
   // nothing ran: no step to undo, the metronome kept its state
   await expect(undo).toBeDisabled()
   await expect(metronome).toHaveAttribute('aria-pressed', pressed!)
+})
+
+// Save as and export types (docs/spec/command-search.md, Save as and export types): Music saves
+// one type, so there is no "Save as <type>" entry ("folder" and "markdown" find nothing), and its
+// export formats are found as the File › Export rows they are: "midi" shows MIDI… in its open
+// submenu and runs nothing.
+test('music: "midi" shows File › Export › MIDI…; one type has no Save as entry', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  const root = await open(page)
+  let downloads = 0
+  page.on('download', () => (downloads += 1))
+  const field = root.locator(
+    '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
+  )
+  const rows = root.locator('.gladoffice-command-search-list [role="option"]')
+
+  await root.locator('[data-command="quick.search"]').click()
+  await recordPulses(field)
+  await field.fill('midi')
+  await expect(rows.first()).toContainText('MIDI…')
+  await expect(rows.first()).toContainText('Export')
+  await page.keyboard.press('Enter')
+  const midi = root.getByRole('menuitem', { name: /^MIDI…/ })
+  await expect(midi).toBeVisible()
+  await expectPulse(midi)
+  await page.keyboard.press('Escape')
+  expect(downloads).toBe(0)
+
+  // no type to choose, so no "Save as ..." entry for any name a type has
+  for (const query of ['folder', 'markdown', 'save as']) {
+    await root.locator('[data-command="quick.search"]').click()
+    await field.fill(query)
+    await expect(
+      root.locator('.gladoffice-command-search-list [role="option"]', { hasText: /^Save as .+/ }),
+    ).toHaveCount(0)
+    await page.keyboard.press('Escape')
+  }
 })
 
 test('music: Run executes a command, Undo reverts it, value pickers have no Run', async ({

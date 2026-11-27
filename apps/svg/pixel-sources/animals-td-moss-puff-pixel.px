@@ -3,7 +3,7 @@ id: animals-td-moss-puff-pixel
 name: Moss puff, top-down
 tags: moss, clump, mound, bounce, woodland
 category: animals
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 8

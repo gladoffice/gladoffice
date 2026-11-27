@@ -84,7 +84,7 @@ const after = await cliSources(current)
 const browser = await chromium.launch()
 let siteFiles = {}
 const siteServer = createServer((request, response) => {
-  const path = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname).slice(1)
+  const path = decodeURIComponent(new URL(request.url ?? '/', 'http://127.0.0.1').pathname).slice(1)
   const body = siteFiles[path]
   if (!body) {
     response.writeHead(404).end()
@@ -112,7 +112,7 @@ const siteServer = createServer((request, response) => {
 try {
   siteServer.listen(0, '127.0.0.1')
   await once(siteServer, 'listening')
-  const captureOrigin = `http://127.0.0.1:${siteServer.address().port}`
+  const captureOrigin = `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (siteServer.address()).port}`
   const context = await browser.newContext({
     deviceScaleFactor: 1,
     reducedMotion: 'reduce',

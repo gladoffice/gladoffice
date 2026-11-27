@@ -43,16 +43,27 @@ export async function expectPulse(target: Locator): Promise<void> {
 }
 
 /**
- * Check the spotlight is drawn over `target`: its ring is in the top layer, its cut-out holds
+ * Check the spotlight is drawn over `target` (in the page around its editor's frame): its ring is in the top layer, its cut-out holds
  * the target's box and nothing of the ring catches a click.
  */
 export async function expectSpotlight(target: Locator): Promise<void> {
   await expect
     .poll(() =>
       target.evaluate((element) => {
-        const ring = element.ownerDocument.querySelector<HTMLElement>('.gladoffice-spotlight')
+        // drawn in the page around the editor's frame (the tab bar is under the scrim too)
+        let x = 0
+        let y = 0
+        let view = element.ownerDocument.defaultView!
+        for (let frame = view.frameElement; frame; frame = view.frameElement) {
+          const at = frame.getBoundingClientRect()
+          x += at.left + frame.clientLeft
+          y += at.top + frame.clientTop
+          view = frame.ownerDocument.defaultView!
+        }
+        const ring = view.document.querySelector<HTMLElement>('.gladoffice-spotlight')
         if (!ring) return 'no spotlight'
-        const box = element.getBoundingClientRect()
+        const inner = element.getBoundingClientRect()
+        const box = new DOMRect(inner.left + x, inner.top + y, inner.width, inner.height)
         const cut = ring.getBoundingClientRect()
         const style = getComputedStyle(ring)
         if (style.pointerEvents !== 'none') return 'takes pointer events'

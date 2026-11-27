@@ -90,6 +90,9 @@ export interface StripStage extends StageBase {
   hero?: StripHero | null
   /** at most 400 */
   items?: StripItem[]
+  /** items of a role this version does not know, kept verbatim and written back after `items`;
+   * not drawn (docs/spec/slides-stage.md, 1) */
+  unknownItems?: Record<string, unknown>[]
   /** library asset id → its SVG: every asset the stage draws */
   assets?: Record<string, string>
 }

@@ -25,6 +25,13 @@ export interface VersionEntry {
 }
 
 const INDEX = 'index'
+/** the index's version (docs/spec/version-history.md, Storage and retention) */
+const INDEX_VERSION = 1
+type StoredIndex = { v: number; entries: VersionEntry[] } | VersionEntry[] | undefined
+
+/** the entries of a stored index; a bare list is version 1; null for a newer version's */
+const entriesOf = (stored: StoredIndex): VersionEntry[] | null =>
+  !stored ? [] : Array.isArray(stored) ? stored : stored.v <= INDEX_VERSION ? stored.entries : null
 
 export function createVersionStore({
   storage = new IndexedDbStorage('gladoffice-versions-v1'),
@@ -40,7 +47,7 @@ export function createVersionStore({
   maxPerFile?: number
   maxTotalBytes?: number
 } = {}) {
-  const readIndex = async () => (await storage.get<VersionEntry[]>('settings', INDEX)) ?? []
+  const readIndex = async () => entriesOf(await storage.get<StoredIndex>('settings', INDEX)) ?? []
 
   /**
    * Read the index, change it and write it with its bytes in one transaction, so no other
@@ -53,20 +60,21 @@ export function createVersionStore({
       added?: { entry: VersionEntry; bytes: Uint8Array }[]
     },
   ) =>
-    storage.update<VersionEntry[]>(
-      { store: 'settings', key: INDEX },
-      'files',
-      (index = [], keys) => {
-        const { entries, added = [] } = plan(index)
-        const kept = new Set(entries.map((entry) => entry.id))
-        const mutations: StorageMutation[] = [{ store: 'settings', key: INDEX, value: entries }]
-        for (const { entry, bytes } of added)
-          if (kept.has(entry.id)) mutations.push({ store: 'files', key: entry.id, value: bytes })
-        for (const key of keys)
-          if (!kept.has(key)) mutations.push({ store: 'files', key, delete: true })
-        return mutations
-      },
-    )
+    storage.update<StoredIndex>({ store: 'settings', key: INDEX }, 'files', (stored, keys) => {
+      const index = entriesOf(stored)
+      // a newer version's index is never written over
+      if (!index) return []
+      const { entries, added = [] } = plan(index)
+      const kept = new Set(entries.map((entry) => entry.id))
+      const mutations: StorageMutation[] = [
+        { store: 'settings', key: INDEX, value: { v: INDEX_VERSION, entries } },
+      ]
+      for (const { entry, bytes } of added)
+        if (kept.has(entry.id)) mutations.push({ store: 'files', key: entry.id, value: bytes })
+      for (const key of keys)
+        if (!kept.has(key)) mutations.push({ store: 'files', key, delete: true })
+      return mutations
+    })
 
   const entryFor = (file: OfficeFile, savedAt: number, digest: string): VersionEntry => ({
     id: createId(),

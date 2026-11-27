@@ -4,9 +4,10 @@ import { homePageCards, type HomePageId } from '../shell-registry'
 import { hashOverlay } from './hash-overlay'
 
 /** where a Home choice of the Settings dialog is kept, `hidden` when off (docs/spec/shell.md, Settings) */
-export const homeKey = (name: 'heading' | 'descriptions') => `gladoffice-home-${name}`
+export const homeKey = (name: 'heading' | 'descriptions') => `gladoffice.home.${name}`
 /** whether that Home choice is off */
-export const hiddenHome = (name: 'heading' | 'descriptions') => readLocalPref(homeKey(name)) === 'hidden'
+export const hiddenHome = (name: 'heading' | 'descriptions') =>
+  readLocalPref(homeKey(name)) === 'hidden'
 
 /** Shell-level overlays that editors can also ask for (Ctrl+K inside an editor). */
 export const ui = $state<{

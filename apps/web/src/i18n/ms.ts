@@ -585,6 +585,7 @@ export default {
     'Dipasang daripada pakej .deb: pengemas kini perisian sistem anda memasang versi baharu.',
   appUpdatesDebManual:
     'Dipasang daripada pakej .deb: GladOffice memberitahu anda tentang versi baharu dan memautkan muat turunnya.',
+  appUpdatesStore: 'Updated automatically by the Microsoft Store',
   appStorageClearCached: 'Kosongkan templat, fon, imej dan muzik dalam cache',
   appStorageClearCachedWithSize:
     'Kosongkan templat, fon, imej dan muzik dalam cache (kira-kira {size})',

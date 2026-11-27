@@ -69,6 +69,17 @@ describe('stage ops', () => {
     agent.dispose()
   })
 
+  it('setStage refuses to replace an unknown stage and removes it with kind null', () => {
+    const doc = { ...deck(), unknownStage: { kind: 'future-space', stops: {} } }
+    const out = applyDesignOps(doc, [{ op: 'setStage', kind: 'strip', theme: 'meadow' }])
+    expect('failure' in out && out.failure.error).toMatch(/newer GladOffice/)
+    expect(doc.unknownStage).toBeDefined()
+    expect(doc.stage).toBeUndefined()
+    const removed = applyDesignOps(doc, [{ op: 'setStage', kind: null }])
+    if ('failure' in removed) throw new Error(removed.failure.error)
+    expect(removed.doc.unknownStage).toBeUndefined()
+  })
+
   it('the ops refuse what the stage cannot hold', () => {
     const fail =
       (ops: Record<string, unknown>[], doc = deck()) =>
@@ -96,6 +107,18 @@ describe('stage ops', () => {
     expect(fail([{ op: 'setStage', kind: 'road', theme: 'neon' }], design)).toThrow()
   })
 
+  it('stage ops accept a video', () => {
+    const video = { ...deck(), kind: 'video' as const }
+    const out = applyDesignOps(video, [
+      { op: 'setStage', kind: 'strip', theme: 'meadow' },
+      { op: 'setStageStop', stop: 's2', duration: 900 },
+    ])
+    if ('failure' in out) throw new Error(out.failure.error)
+    const doc = out.doc
+    expect(doc.stage).toMatchObject({ kind: 'strip', stops: { s2: { duration: 900 } } })
+    expect(describeDesign(doc)).toMatchObject({ stage: { kind: 'strip' } })
+  })
+
   it("a website page's stage takes its sections as the stops", () => {
     const site = createDocument({ name: 'Site', width: 1440, height: 900 })
     site.kind = 'site'
@@ -112,7 +135,7 @@ describe('stage ops', () => {
     })
   })
 
-  it('the catalog has a stage group and the guide a stage topic', () => {
+  it('the catalog has a stage group and the guide a stage-recipes topic', () => {
     const group = designOpCatalogBody().groups.find((g) => g.name === 'stage')!
     expect(group.ops).toEqual([
       'setStage',
@@ -121,6 +144,9 @@ describe('stage ops', () => {
       'setStageItem',
       'removeStageItem',
     ])
-    expect(designGuideTopics().map((t) => t.name)).toContain('stage')
+    const topics = designGuideTopics()
+    expect(topics.map((t) => t.name)).toContain('stage')
+    // the recipes are their own topic: a topic named like the group would hide behind its op list
+    expect(topics.find((t) => t.name === 'stage-recipes')?.text()).toContain('Recipes:')
   })
 })

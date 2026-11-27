@@ -121,7 +121,7 @@ describe('WebP pictures in the Office files the CLI writes', () => {
       const xlsxOps = join(dir, 'xlsx-ops.json')
       writeFileSync(
         xlsxOps,
-        JSON.stringify([{ op: 'add_image', path: 'photo.webp', anchorCell: 'C2' }]),
+        JSON.stringify([{ op: 'addImage', path: 'photo.webp', anchorCell: 'C2' }]),
       )
       expect((await run(['sheet', 'apply', book, '--ops', xlsxOps], { cwd: dir })).code).toBe(0)
       const excel = Object.keys((await JSZip.loadAsync(readFileSync(book))).files)

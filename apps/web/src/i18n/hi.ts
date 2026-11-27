@@ -574,6 +574,7 @@ export default {
     '.deb पैकेज से इंस्टॉल किया गया: नए वर्शन आपके सिस्टम का सॉफ़्टवेयर अपडेटर इंस्टॉल करता है।',
   appUpdatesDebManual:
     '.deb पैकेज से इंस्टॉल किया गया: GladOffice नए वर्शन के बारे में बताता है और उसका डाउनलोड लिंक देता है।',
+  appUpdatesStore: 'Updated automatically by the Microsoft Store',
   appStorageClearCached: 'कैश किए गए टेम्पलेट, फ़ॉन्ट, इमेज और संगीत साफ़ करें',
   appStorageClearCachedWithSize:
     'कैश किए गए टेम्पलेट, फ़ॉन्ट, इमेज और संगीत साफ़ करें (लगभग {size})',

@@ -10,10 +10,11 @@
     clickFormatBackground,
     deletePageWithUndo,
     insertElements,
+    newPageAfter,
     pickBackgroundPicture,
   } from '../actions'
   import { newComment } from '../canvas/contextMenu'
-  import { errorToast, showContextMenu, toast } from '../overlays.svelte'
+  import { showContextMenu, toast } from '../overlays.svelte'
   import { sectionRanges } from '../../sections/sections'
   import { copiedSlides } from '../../store/slideClipboard'
   import { createImage } from '../../utils/factory'
@@ -28,7 +29,9 @@
   import { ui } from '../uiState.svelte'
   import { RAIL_CHROME } from './paneSize'
   import { dropLineStyle, PageDrag } from './pageDrag.svelte'
-  import StandardPagesBlock from './StandardPagesBlock.svelte'
+  import LazyPart from '../LazyPart.svelte'
+  import { lazyParts } from '../lazy-parts'
+  import type { StandardPages } from '../../site/settings'
 
   /**
    * Page thumbnails: switch, duplicate, delete, reorder, add. A strip under the canvas
@@ -392,7 +395,12 @@
               if (!editor.masterView) pageMenu(e.clientX, e.clientY, i)
             }}
             onkeydown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') editor.setPageIndex(i)
+              // PowerPoint: Enter on a thumbnail adds a page after it; Space opens it
+              if (e.key === 'Enter' && !editor.masterView) {
+                e.preventDefault()
+                e.stopPropagation()
+                newPageAfter(i)
+              } else if (e.key === 'Enter' || e.key === ' ') editor.setPageIndex(i)
             }}
             class="page-thumb"
             class:active
@@ -420,7 +428,7 @@
               />
             </div>
             {#if generated}
-              <span class="generated-badge">{t('Auto-generated')}</span>
+              <LazyPart part={lazyParts.generatedBadge} />
             {/if}
           </div>
           {#if !generated}
@@ -489,8 +497,7 @@
         type="button"
         data-add-slide
         data-command="pages.Add page"
-        onclick={() =>
-          editor.addPage(editor.pageIndex, nextLayout(layoutsOf(editor.doc), editor.page.layout))}
+        onclick={() => newPageAfter()}
         class="add-slide"
       >
         <Icon icon={Plus} size={14} />
@@ -538,63 +545,26 @@
         >
           <Icon icon={Plus} size={16} />
         </button>
-        {#if website}
-          <Popover width={180}>
-            {#snippet trigger(open)}
-              <button
-                type="button"
-                data-add-page-menu
-                aria-label={t('Add page')}
-                title={t('Add page')}
-                class="add-slide-layout add-page-menu"
-                class:open
-              >
-                <Icon icon={ChevronDown} size={14} />
-              </button>
-            {/snippet}
-            {#snippet children(close)}
-              <div class="add-page-options">
-                <button
-                  type="button"
-                  onclick={() => {
-                    close()
-                    addScene()
-                  }}>{t('Add page')}</button
-                >
-                <button
-                  type="button"
-                  data-new-article
-                  onclick={() => {
-                    close()
-                    editor.standard
-                      .addArticle()
-                      .catch((error) => errorToast(t('The design could not be changed.'), error))
-                  }}>{t('New article')}</button
-                >
-              </div>
-            {/snippet}
-          </Popover>
-        {/if}
+        <LazyPart part={lazyParts.siteAddMenu} when={website} />
       </div>
       <div class="add-scene-spacer" aria-hidden="true">&nbsp;</div>
     </div>
-    {#if website}
-      <StandardPagesBlock
-        compact
-        value={doc.site?.standardPages}
-        onChange={(value) => editor.standard.setSwitches(value)}
-      />
-    {/if}
+    <LazyPart
+      part={lazyParts.standardPages}
+      when={website}
+      compact
+      value={doc.site?.standardPages}
+      onChange={(value: StandardPages | undefined) => editor.standard.setSwitches(value)}
+    />
   {/if}
 </div>
 
 {#if website && postDetailsIndex !== undefined}
-  {#await import('../dialogs/SiteSettingsDialog.svelte') then dialog}
-    <dialog.PostDetailsDialog
-      index={postDetailsIndex}
-      onClose={() => (postDetailsIndex = undefined)}
-    />
-  {/await}
+  <LazyPart
+    part={lazyParts.postDetails}
+    index={postDetailsIndex}
+    onClose={() => (postDetailsIndex = undefined)}
+  />
 {/if}
 
 <style>
@@ -779,19 +749,6 @@
     opacity: 40%;
   }
 
-  .generated-badge {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    padding: 0.125rem 0.25rem;
-    border-radius: 0 0 0.375rem 0.375rem;
-    background: var(--color-ink-100);
-    color: var(--color-ink-800);
-    font-size: 0.625rem;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-
   /* Duplicate, Hide and Delete show on the page's hover */
   .page-actions {
     position: absolute;
@@ -860,7 +817,6 @@
   .add-slide,
   .add-slide-layout,
   .add-scene-btn {
-    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -892,29 +848,6 @@
   .add-slide-layout.open {
     border-color: var(--color-brand-400);
     color: var(--color-brand-600);
-  }
-
-  .add-page-menu {
-    height: 4rem;
-    width: 1.5rem;
-  }
-
-  .add-page-options {
-    display: grid;
-    padding: 0.25rem;
-  }
-
-  .add-page-options button {
-    padding: 0.375rem 0.5rem;
-    border-radius: var(--radius-sm);
-    color: var(--color-ink-800);
-    font-size: 0.8125rem;
-    text-align: start;
-    cursor: pointer;
-  }
-
-  .add-page-options button:hover {
-    background: var(--color-ink-100);
   }
 
   .add-scene {

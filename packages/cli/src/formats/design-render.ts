@@ -16,6 +16,7 @@ import { codePoints, FONT_FALLBACK, hostedFaceRules, type FontReport } from './d
 import { readDesignFile } from './design'
 import { frameAt, frameTimes } from './design-video'
 import { isVideo } from '@gladoffice/artboard/video/model'
+import { stageOf } from '@gladoffice/artboard/stage/edit'
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import { DiagramBrowser, findBrowser, localFile, type PageFiles } from './diagrams'
 import type { RenderedFile, RenderOptions } from './render'
@@ -91,8 +92,10 @@ export async function renderDesignToPngs(
           index,
         }))
     const files: RenderedFile[] = []
-    // with transitions, a frame of a video's clock inside one draws it (render --transitions)
-    const moments = !!opts.transitions && opts.only === undefined && isVideo(doc)
+    // with transitions, a frame of a video's clock inside one draws it (render --transitions);
+    // a deck with a stage plays on its video export's clock, its moves drawn (slides-stage.md, 5)
+    const moments =
+      !!opts.transitions && opts.only === undefined && (isVideo(doc) || !!stageOf(doc))
     for (const { index, local, time } of shots) {
       const size = (await browser.limit(
         browser.evaluate(

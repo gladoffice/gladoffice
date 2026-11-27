@@ -300,8 +300,8 @@ describe('the gallery filters', () => {
       [...panel.querySelectorAll<HTMLElement>('[data-look]')].map((l) =>
         l.textContent!.replace(/\s+/g, ' ').trim(),
       )
-    // most templates first, then by name
-    expect(rows()).toEqual(['Still life 2', 'Full bleed 1', 'Typographic 1'])
+    // by group (Layout, Type, Pictures), not by count
+    expect(rows()).toEqual(['Full bleed 1', 'Typographic 1', 'Still life 2'])
     const box = (id: string) =>
       panel.querySelector<HTMLInputElement>(`[data-look="${id}"] input[type="checkbox"]`)!
     await fireEvent.click(box('full-bleed'))
@@ -326,6 +326,80 @@ describe('the gallery filters', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Looks' })).toBeNull())
   })
 
+  // docs/spec/shell.md, Gallery filters › Looks: the groups
+  it('a look group heading chooses its looks together, and shows when all of them are chosen', async () => {
+    const grouped = [
+      meta('x', [], ['full-bleed', 'asymmetric']),
+      meta('y', [], ['asymmetric']),
+      meta('z', [], ['typographic']),
+    ]
+    render(TemplateGallery, {
+      library: {
+        ...library,
+        index: grouped,
+        loadCategory: async () => grouped,
+        loadLookNames: async () => ({
+          'full-bleed': 'Full bleed',
+          asymmetric: 'Asymmetric',
+          typographic: 'Typographic',
+        }),
+      },
+      onPreview: vi.fn(),
+    })
+    await waitFor(() => expect(count()).toBe('3 templates'))
+    await fireEvent.click(screen.getByRole('button', { name: 'Looks' }))
+    const panel = await screen.findByRole('dialog', { name: 'Looks' })
+    await waitFor(() => expect(panel.querySelectorAll('[data-look]')).toHaveLength(3))
+    const headings = () => [...panel.querySelectorAll<HTMLElement>('[data-look-group]')]
+    const heading = (id: string) =>
+      panel.querySelector<HTMLButtonElement>(`[data-look-group="group-${id}"]`)!
+    const box = (id: string) =>
+      panel.querySelector<HTMLInputElement>(`[data-look="${id}"] input[type="checkbox"]`)!
+    const pressed = (id: string) => heading(id).getAttribute('aria-pressed')
+    // the groups in their fixed order, each with its looks most used first
+    expect(headings().map((h) => h.textContent!.trim())).toEqual(['Layout & composition', 'Type'])
+    expect(
+      [...panel.querySelectorAll<HTMLElement>('[data-look]')].map((l) => l.dataset.look),
+    ).toEqual(['asymmetric', 'full-bleed', 'typographic'])
+    // some of the group's looks chosen by hand: not pressed; all of them: pressed
+    expect(pressed('layout')).toBe('false')
+    await fireEvent.click(box('full-bleed'))
+    await waitFor(() => expect(count()).toBe('1 template'))
+    expect(pressed('layout')).toBe('false')
+    await fireEvent.click(box('asymmetric'))
+    await waitFor(() => expect(count()).toBe('2 templates'))
+    expect(pressed('layout')).toBe('true')
+    expect(pressed('type')).toBe('false')
+    // pressed again: every look of the group is unchosen
+    await fireEvent.click(heading('layout'))
+    await waitFor(() => expect(count()).toBe('3 templates'))
+    expect(pressed('layout')).toBe('false')
+    expect(box('full-bleed').checked || box('asymmetric').checked).toBe(false)
+    // pressed: every look of the group is chosen, also when only some were
+    await fireEvent.click(box('full-bleed'))
+    await fireEvent.click(heading('layout'))
+    await waitFor(() => expect(count()).toBe('2 templates'))
+    expect(box('full-bleed').checked && box('asymmetric').checked).toBe(true)
+    expect(pressed('layout')).toBe('true')
+    expect(document.querySelectorAll('[data-filter-chip="look"]')).toHaveLength(2)
+    // a look unchosen by hand lets the heading go
+    await fireEvent.click(box('asymmetric'))
+    expect(pressed('layout')).toBe('false')
+    // a search lists the matching looks flat, without headings
+    await fireEvent.input(panel.querySelector('input[type="search"]')!, {
+      target: { value: 'typo' },
+    })
+    expect(headings()).toHaveLength(0)
+    expect(
+      [...panel.querySelectorAll<HTMLElement>('[data-look]')].map((l) => l.dataset.look),
+    ).toEqual(['typographic'])
+    expect(panel.querySelector('[data-look="typographic"]')!.classList.contains('nested')).toBe(
+      false,
+    )
+    await fireEvent.input(panel.querySelector('input[type="search"]')!, { target: { value: '' } })
+    expect(headings()).toHaveLength(2)
+  })
+
   it(
     'a style and looks combine, and each filter counts with the other',
     { timeout: 30_000 },
@@ -348,7 +422,7 @@ describe('the gallery filters', () => {
       await waitFor(() =>
         expect(
           [...panel.querySelectorAll<HTMLElement>('[data-look]')].map((l) => l.dataset.look),
-        ).toEqual(['still-life', 'full-bleed']),
+        ).toEqual(['full-bleed', 'still-life']),
       )
       await fireEvent.click(
         panel.querySelector<HTMLInputElement>('[data-look="full-bleed"] input[type="checkbox"]')!,
@@ -620,10 +694,14 @@ describe('the gallery filters', () => {
       [...panel.querySelectorAll<HTMLElement>('[data-model]')].map((row) => row.dataset.model),
     ).toEqual(['Opus 5.5 xhigh', 'Opus 4.8 max', 'GPT 6 Astra xhigh', 'Fable 5 high'])
     const address = () => screen.getByTestId('address').textContent
-    await fireEvent.click(panel.querySelector<HTMLInputElement>('[data-model="Opus 4.8 max"] input')!)
+    await fireEvent.click(
+      panel.querySelector<HTMLInputElement>('[data-model="Opus 4.8 max"] input')!,
+    )
     await waitFor(() => expect(count()).toBe('1 template'))
     expect(address()).toBe('model=Opus+4.8+max')
-    await fireEvent.click(panel.querySelector<HTMLInputElement>('[data-model="Fable 5 high"] input')!)
+    await fireEvent.click(
+      panel.querySelector<HTMLInputElement>('[data-model="Fable 5 high"] input')!,
+    )
     await waitFor(() => expect(count()).toBe('2 templates'))
     // the search box narrows the list
     await fireEvent.input(within(panel).getByRole('searchbox'), { target: { value: 'gpt' } })
@@ -635,5 +713,4 @@ describe('the gallery filters', () => {
     await fireEvent.click(within(panel).getByRole('button', { name: 'Done' }))
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Made with' })).toBeNull())
   })
-
 })

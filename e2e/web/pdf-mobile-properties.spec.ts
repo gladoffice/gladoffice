@@ -20,7 +20,7 @@ for (const viewport of [
       page,
     }, info) => {
       await startMobile(page, 'en', {
-        'gladoffice-pdf-view-preferences': JSON.stringify({ sidebarWidth: 320 }),
+        'gladoffice.pdf.viewPreferences': JSON.stringify({ sidebarWidth: 320 }),
       })
       const frame = await openPdf(page)
       const separator = frame.getByRole('separator', { name: 'Resize sidebar' })
@@ -28,7 +28,7 @@ for (const viewport of [
       await separator.press('ArrowLeft')
       const preference = await frame
         .locator('html')
-        .evaluate(() => localStorage.getItem('gladoffice-pdf-view-preferences'))
+        .evaluate(() => localStorage.getItem('gladoffice.pdf.viewPreferences'))
       // a narrow strip moves the tabs that do not fit into its "…" menu
       const edit = frame.getByTestId('tab-edit')
       if (await edit.isVisible()) {
@@ -80,7 +80,7 @@ for (const viewport of [
       expect(
         await frame
           .locator('html')
-          .evaluate(() => localStorage.getItem('gladoffice-pdf-view-preferences')),
+          .evaluate(() => localStorage.getItem('gladoffice.pdf.viewPreferences')),
       ).toBe(preference)
       await toggle.tap()
       await page.setViewportSize({ width: 1280, height: 800 })

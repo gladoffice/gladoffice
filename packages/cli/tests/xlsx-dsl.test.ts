@@ -14,15 +14,15 @@ async function part(path: string, name: string): Promise<string> {
 }
 
 describe('gladoffice sheet apply --ops (workbook DSL)', () => {
-  it('set_cell writes a string starting with "=" as a formula unless type is text', async () => {
+  it('setCell writes a string starting with "=" as a formula unless type is text', async () => {
     const dir = tempDir()
     const out = await book(dir, [['a', 1]])
     const ops = join(dir, 'ops.json')
     writeFileSync(
       ops,
       JSON.stringify([
-        { op: 'set_cell', sheet: 'table', address: 'C1', value: '=B1*2' },
-        { op: 'set_cell', sheet: 'table', address: 'D1', value: '=B1*2', type: 'text' },
+        { op: 'setCell', sheet: 'table', address: 'C1', value: '=B1*2' },
+        { op: 'setCell', sheet: 'table', address: 'D1', value: '=B1*2', type: 'text' },
       ]),
     )
     expect((await run(['sheet', 'apply', out, '--ops', ops])).code).toBe(0)
@@ -43,21 +43,21 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
       ops,
       JSON.stringify([
         {
-          op: 'set_range',
+          op: 'setRange',
           sheet: 'table',
           range: 'D1:D3',
           values: [['total'], ['=B2*C2'], ['=B3*C3']],
         },
         {
-          op: 'format_range',
+          op: 'formatRange',
           sheet: 'table',
           range: 'A1:D1',
           format: { bold: true, fillColor: '#FFFF00', horizontalAlign: 'center' },
         },
-        { op: 'find_replace', sheet: 'table', range: 'A1:A3', find: 'Pear', replace: 'Plum' },
-        { op: 'merge_cells', sheet: 'table', range: 'A5:D5' },
-        { op: 'set_col_width', sheet: 'table', column: 'A', widthPx: 140 },
-        { op: 'set_row_height', sheet: 'table', row: 1, heightPoints: 24 },
+        { op: 'findReplace', sheet: 'table', range: 'A1:A3', find: 'Pear', replace: 'Plum' },
+        { op: 'mergeCells', sheet: 'table', range: 'A5:D5' },
+        { op: 'setColWidth', sheet: 'table', column: 'A', widthPx: 140 },
+        { op: 'setRowHeight', sheet: 'table', row: 1, heightPoints: 24 },
       ]),
     )
     const dry = await run(['sheet', 'apply', out, '--ops', ops, '--dry-run', '--json'])
@@ -92,9 +92,9 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     writeFileSync(
       ops,
       JSON.stringify([
-        { op: 'insert_rows', sheet: 'table', row: 1, count: 1 },
-        { op: 'add_sheet', name: 'Notes' },
-        { op: 'rename_sheet', sheet: 'table', name: 'Data' },
+        { op: 'insertRows', sheet: 'table', row: 1, count: 1 },
+        { op: 'addSheet', name: 'Notes' },
+        { op: 'renameSheet', sheet: 'table', name: 'Data' },
       ]),
     )
     const r = await run(['sheet', 'apply', out, '--ops', ops, '--json'])
@@ -115,20 +115,20 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
       ['Apple', 2],
     ])
     const add = join(dir, 'add.json')
-    writeFileSync(add, JSON.stringify([{ op: 'add_sheet', name: 'Notes' }]))
+    writeFileSync(add, JSON.stringify([{ op: 'addSheet', name: 'Notes' }]))
     expect((await run(['sheet', 'apply', out, '--ops', add, '--json'])).code).toBe(0)
     const copy = join(dir, 'copy.json')
     writeFileSync(
       copy,
       JSON.stringify([
-        { op: 'copy_range', sheet: 'Notes', sourceSheet: 'table', source: 'A1:B2', target: 'A1' },
+        { op: 'copyRange', sheet: 'Notes', sourceSheet: 'table', source: 'A1:B2', target: 'A1' },
       ]),
     )
     expect((await run(['sheet', 'apply', out, '--ops', copy, '--json'])).code).toBe(0)
     const notes = await part(out, 'xl/worksheets/sheet2.xml')
     expect(notes).toMatch(/<c r="A2"[^>]*>/)
     expect(notes).toMatch(/<c r="B2"[^>]*><v>2<\/v>/)
-    const guide = await run(['guide', 'sheets', 'copy_range'])
+    const guide = await run(['guide', 'sheets', 'copyRange'])
     expect(guide.stdout).toContain('sourceSheet?')
     expect(guide.stdout).not.toContain('sourceSheetId')
   })
@@ -143,7 +143,7 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     writeFileSync(
       ops,
       JSON.stringify([
-        { op: 'copy_range', sheet: 'table', source: 'A1:B2', target: 'D1', transpose: true },
+        { op: 'copyRange', sheet: 'table', source: 'A1:B2', target: 'D1', transpose: true },
       ]),
     )
     expect((await run(['sheet', 'apply', out, '--ops', ops])).code).toBe(0)
@@ -154,7 +154,7 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     writeFileSync(
       formats,
       JSON.stringify([
-        { op: 'copy_range', sheet: 'table', source: 'A1:B2', target: 'D1', paste: 'formats' },
+        { op: 'copyRange', sheet: 'table', source: 'A1:B2', target: 'D1', paste: 'formats' },
       ]),
     )
     const r = await run(['sheet', 'apply', out, '--ops', formats, '--json'])
@@ -173,9 +173,7 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     const ops = join(dir, 'dedupe.json')
     writeFileSync(
       ops,
-      JSON.stringify([
-        { op: 'remove_duplicates', sheet: 'table', range: 'A1:B4', hasHeader: true },
-      ]),
+      JSON.stringify([{ op: 'removeDuplicates', sheet: 'table', range: 'A1:B4', hasHeader: true }]),
     )
     expect((await run(['sheet', 'apply', out, '--ops', ops])).code).toBe(0)
     const sheet = await cells(out, 'xl/worksheets/sheet1.xml')
@@ -190,7 +188,7 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     const ops = join(dir, 'style.json')
     writeFileSync(
       ops,
-      JSON.stringify([{ op: 'apply_cell_style', sheet: 'table', range: 'A1', style: 'good' }]),
+      JSON.stringify([{ op: 'applyCellStyle', sheet: 'table', range: 'A1', style: 'good' }]),
     )
     expect((await run(['sheet', 'apply', out, '--ops', ops])).code).toBe(0)
     const styles = await part(out, 'xl/styles.xml')
@@ -202,16 +200,13 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     const dir = tempDir()
     const out = await book(dir, [['a']])
     const color = join(dir, 'tab.json')
-    writeFileSync(
-      color,
-      JSON.stringify([{ op: 'set_tab_color', sheet: 'table', color: '#ff0000' }]),
-    )
+    writeFileSync(color, JSON.stringify([{ op: 'setTabColor', sheet: 'table', color: '#ff0000' }]))
     expect((await run(['sheet', 'apply', out, '--ops', color])).code).toBe(0)
     expect(await part(out, 'xl/worksheets/sheet1.xml')).toMatch(
       /<sheetPr\b[^>]*>\s*<tabColor rgb="FFFF0000"\/>/,
     )
     const clear = join(dir, 'untab.json')
-    writeFileSync(clear, JSON.stringify([{ op: 'set_tab_color', sheet: 'table', color: null }]))
+    writeFileSync(clear, JSON.stringify([{ op: 'setTabColor', sheet: 'table', color: null }]))
     expect((await run(['sheet', 'apply', out, '--ops', clear])).code).toBe(0)
     expect(await part(out, 'xl/worksheets/sheet1.xml')).not.toContain('tabColor')
   })
@@ -220,11 +215,11 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     const dir = tempDir()
     const out = await book(dir, [['a']])
     const lock = join(dir, 'lock.json')
-    writeFileSync(lock, JSON.stringify([{ op: 'protect_workbook', protected: true }]))
+    writeFileSync(lock, JSON.stringify([{ op: 'protectWorkbook', protected: true }]))
     expect((await run(['sheet', 'apply', out, '--ops', lock])).code).toBe(0)
     expect(await part(out, 'xl/workbook.xml')).toMatch(/<workbookProtection[^>]*lockStructure="1"/)
     const unlock = join(dir, 'unlock.json')
-    writeFileSync(unlock, JSON.stringify([{ op: 'protect_workbook', protected: false }]))
+    writeFileSync(unlock, JSON.stringify([{ op: 'protectWorkbook', protected: false }]))
     expect((await run(['sheet', 'apply', out, '--ops', unlock])).code).toBe(0)
     expect(await part(out, 'xl/workbook.xml')).not.toContain('lockStructure="1"')
   })
@@ -232,11 +227,11 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
   it('refuses editor-only ops with the reason and points to the app', async () => {
     const dir = tempDir()
     const out = await book(dir, [['a,b']])
-    // text_to_columns, group_rows/group_cols and subtotal run headless (xlsx-headless-ops.test.ts)
+    // textToColumns, groupRows/groupCols and subtotal run headless (xlsx-headless-ops.test.ts)
     for (const op of [
-      { op: 'insert_cells', sheet: 'table', range: 'A1', shift: 'right' },
-      { op: 'delete_cells', sheet: 'table', range: 'A1', shift: 'up' },
-      { op: 'set_allow_edit_ranges', sheet: 'table', ranges: [] },
+      { op: 'insertCells', sheet: 'table', range: 'A1', shift: 'right' },
+      { op: 'deleteCells', sheet: 'table', range: 'A1', shift: 'up' },
+      { op: 'setAllowEditRanges', sheet: 'table', ranges: [] },
     ]) {
       const ops = join(dir, `${op.op}.json`)
       writeFileSync(ops, JSON.stringify([op]))
@@ -262,19 +257,19 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     const dir = tempDir()
     const out = await book(dir, [['a']])
     const bad = join(dir, 'bad.json')
-    writeFileSync(bad, JSON.stringify([{ op: 'refresh_pivot', sheet: 'table' }]))
+    writeFileSync(bad, JSON.stringify([{ op: 'refreshPivot', sheet: 'table' }]))
     const r = await run(['sheet', 'apply', out, '--ops', bad, '--json'])
     expect(r.code).toBe(4)
     expect(r.json().message).toContain('not available headless')
-    expect(r.json().detail.supported).toContain('set_range')
-    expect(r.json().detail.supported).toContain('add_chart')
+    expect(r.json().detail.supported).toContain('setRange')
+    expect(r.json().detail.supported).toContain('addChart')
 
     const mixed = join(dir, 'mixed.json')
     writeFileSync(
       mixed,
       JSON.stringify([
-        { op: 'insert_rows', sheet: 'table', row: 1, count: 1 },
-        { op: 'set_cell', sheet: 'table', address: 'A1', value: 'x' },
+        { op: 'insertRows', sheet: 'table', row: 1, count: 1 },
+        { op: 'setCell', sheet: 'table', address: 'A1', value: 'x' },
       ]),
     )
     const m = await run(['sheet', 'apply', out, '--ops', mixed, '--json'])
@@ -287,7 +282,7 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     const nosheet = join(dir, 'nosheet.json')
     writeFileSync(
       nosheet,
-      JSON.stringify([{ op: 'set_cell', sheet: 'Nope', address: 'A1', value: 1 }]),
+      JSON.stringify([{ op: 'setCell', sheet: 'Nope', address: 'A1', value: 1 }]),
     )
     expect((await run(['sheet', 'apply', out, '--ops', nosheet, '--json'])).code).toBe(1)
   })
@@ -379,9 +374,9 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     writeFileSync(
       ops,
       JSON.stringify([
-        { op: 'format_range', range: 'A1:C1', format: { bold: true } },
-        { op: 'format_range', range: 'A1:A1', format: { fillColor: '#00FF00' } },
-        { op: 'merge_cells', range: 'A2:B2' },
+        { op: 'formatRange', range: 'A1:C1', format: { bold: true } },
+        { op: 'formatRange', range: 'A1:A1', format: { fillColor: '#00FF00' } },
+        { op: 'mergeCells', range: 'A2:B2' },
       ]),
     )
     expect((await run(['sheet', 'apply', out, '--ops', ops])).code).toBe(0)
@@ -392,7 +387,7 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     expect(styles).toContain('<b/>')
 
     const overlap = join(dir, 'overlap.json')
-    writeFileSync(overlap, JSON.stringify([{ op: 'merge_cells', range: 'B2:C2' }]))
+    writeFileSync(overlap, JSON.stringify([{ op: 'mergeCells', range: 'B2:C2' }]))
     const r = await run(['sheet', 'apply', out, '--ops', overlap, '--json'])
     expect(r.code).toBe(1)
     expect(r.json().message).toMatch(/merge/i)
@@ -419,15 +414,15 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
       ops,
       JSON.stringify([
         {
-          op: 'format_range',
+          op: 'formatRange',
           range: 'A1:C1',
           format: { fill: { pattern: 'lightGray', fg: '#445566' } },
         },
-        { op: 'format_range', range: 'A1', format: { fillColor: '#00FF00' } },
-        { op: 'format_range', range: 'B1', format: { fill: gradient } },
-        { op: 'format_range', range: 'B1', format: { fillColor: null } },
-        { op: 'format_range', range: 'C1', format: { fillColor: '#FF0000' } },
-        { op: 'format_range', range: 'C1', format: { fill: gradient } },
+        { op: 'formatRange', range: 'A1', format: { fillColor: '#00FF00' } },
+        { op: 'formatRange', range: 'B1', format: { fill: gradient } },
+        { op: 'formatRange', range: 'B1', format: { fillColor: null } },
+        { op: 'formatRange', range: 'C1', format: { fillColor: '#FF0000' } },
+        { op: 'formatRange', range: 'C1', format: { fill: gradient } },
       ]),
     )
     expect((await run(['sheet', 'apply', out, '--ops', ops])).code).toBe(0)
@@ -448,8 +443,8 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     writeFileSync(
       ops,
       JSON.stringify([
-        { op: 'rename_sheet', sheet: 'table', name: 'Data' },
-        { op: 'set_cell', sheet: 'table', address: 'C1', value: '=A1+B1' },
+        { op: 'renameSheet', sheet: 'table', name: 'Data' },
+        { op: 'setCell', sheet: 'table', address: 'C1', value: '=A1+B1' },
       ]),
     )
     const r = await run(['sheet', 'apply', out, '--ops', ops, '--json'])
@@ -475,7 +470,7 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     expect((await run(['create', '--type', 'xlsx', '--from', multi, '--out', out])).code).toBe(0)
     const ops = join(dir, 'ops.json')
     // no "sheet": the active tab (the first one, with the escaped name) receives the write
-    writeFileSync(ops, JSON.stringify([{ op: 'set_cell', address: 'B1', value: 'hit' }]))
+    writeFileSync(ops, JSON.stringify([{ op: 'setCell', address: 'B1', value: 'hit' }]))
     const r = await run(['sheet', 'apply', out, '--ops', ops, '--json'])
     expect(r.code).toBe(0)
     expect(await part(out, 'xl/worksheets/sheet1.xml')).toContain('hit')

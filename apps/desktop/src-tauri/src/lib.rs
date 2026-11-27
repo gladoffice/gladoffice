@@ -699,7 +699,7 @@ pub fn run() {
                 };
                 app.manage(updates::Updates::new(config.join("updates.json"), cache.join("updates")));
                 updates::install_pending(app.handle());
-                if updates::package() != updates::Package::Other
+                if updates::checks_by_itself(updates::package())
                     || std::env::var_os(updates::ENDPOINT_VARIABLE).is_some()
                 {
                     updates::schedule(app.handle().clone());

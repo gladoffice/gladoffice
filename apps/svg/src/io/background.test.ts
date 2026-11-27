@@ -15,7 +15,7 @@ import { importSvg } from './svg-import'
 function drawing(background: string): Project {
   const card = createRect({ id: 'card', name: 'Card', width: 40, height: 20 })
   return {
-    version: 1,
+    schema: 1,
     id: 'background',
     name: 'Background',
     width: 200,

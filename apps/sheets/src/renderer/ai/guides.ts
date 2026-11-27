@@ -28,17 +28,17 @@ interface GuideEntry {
 const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   writing: {
     description:
-      'Content writing: field definitions for set_cell/set_formula/set_range/clear_*, copy_range (incl. Paste Special values/formulas/formats/transpose), formula rules, share columns and value/unit conventions',
+      'Content writing: field definitions for setCell, setFormula, setRange, clearCell, clearRange and copyRange (incl. Paste Special values/formulas/formats/transpose), formula rules, share columns and value/unit conventions',
     content: writingGuide,
   },
   formatting: {
     description:
-      'Formatting: all format_range fields (incl. borders), number formats, gallery cell styles (apply_cell_style), workbook theme (set_theme), table style rules (headers/alignment/total rows/financial palette)',
+      'Formatting: all formatRange fields (incl. borders), number formats, gallery cell styles (applyCellStyle), workbook theme (setTheme), table style rules (headers/alignment/total rows/financial palette)',
     content: formattingGuide,
   },
   layout: {
     description:
-      'Sorting & layout: sort_range semantics and limits, merge/unmerge, row heights/column widths, hiding rows/columns, group/outline',
+      'Sorting & layout: sortRange semantics and limits, merge/unmerge, row heights/column widths, hiding rows/columns, group/outline',
     content: layoutGuide,
   },
   structure: {
@@ -48,7 +48,7 @@ const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   },
   charts: {
     description:
-      'Charts & shapes: add_chart to create charts from data ranges, edit_chart to edit existing charts, add_shape to insert shapes/text boxes',
+      'Charts & shapes: addChart to create charts from data ranges, editChart to edit existing charts, addShape to insert shapes/text boxes',
     content: chartsGuide,
   },
   data: {
@@ -68,17 +68,17 @@ const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   },
   table: {
     description:
-      'Structured tables: add_table creates native Table objects (built-in styles/banding/filter) + add/delete_table_row/column row-column editing',
+      'Structured tables: addTable creates native Table objects (built-in styles/banding/filter). Use addTableRow, deleteTableRow, addTableColumn and deleteTableColumn to edit their rows and columns.',
     content: tableGuide,
   },
   pivot: {
     description:
-      'Pivot tables: add_pivot creates native PivotTables (real OOXML, recognized and refreshable in Excel), edit_pivot changes an existing pivot layout, refresh_pivot recomputes existing pivot tables',
+      'Pivot tables: addPivot creates native PivotTables (real OOXML, recognized and refreshable in Excel), editPivot changes an existing pivot layout, refreshPivot recomputes existing pivot tables',
     content: pivotGuide,
   },
   'shape-image': {
     description:
-      'Shapes & images: add_shape shapes/text boxes, SPARKLINE in-cell mini charts, embedded IMAGE/HYPERLINK',
+      'Shapes & images: addShape shapes/text boxes, SPARKLINE in-cell mini charts, embedded IMAGE/HYPERLINK',
     content: shapeImageGuide,
   },
 }

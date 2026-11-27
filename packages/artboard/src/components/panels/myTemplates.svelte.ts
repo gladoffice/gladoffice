@@ -8,6 +8,7 @@ import type { ArtboardDocument, CanvasElement, Page, Template } from '../../type
 import { documentColors } from '../../utils/color'
 import { docFromTemplate, gladofficeFileName } from '../../utils/factory'
 import { uid } from '../../utils/id'
+import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { copyPages } from '../../utils/resize'
 import type { EditorConfig, EditorStorage } from '../config'
 import { errorToast, toast } from '../overlays.svelte'
@@ -69,21 +70,68 @@ export function templateFromDeck(
   }
 }
 
-/** Read the user's templates from the store (once). */
+/**
+ * What the store holds (docs/spec/editors/design-slides-more.md, My templates, Storage): the
+ * templates' `.glad` decks as base64, newest first; before the format freeze, Template[].
+ */
+const STORE_VERSION = 1
+type Stored = { v: number; files: string[] } | Template[] | null
+
+/** each template's stored file, by id (made once per template) */
+const files = new Map<string, string>()
+/** a newer version's store: shown as empty and never written over */
+let newerStore = false
+
+/** a template as its `.glad` file, base64 */
+async function fileOf(template: Template): Promise<string> {
+  const { writeGlad } = await import('../../export/glad-package')
+  return toBase64(await writeGlad(docFromTemplate(template)))
+}
+
+/** a stored file as a template (its id the deck's `template`), or null when it does not read */
+async function templateOf(file: string): Promise<Template | null> {
+  try {
+    const { readGlad } = await import('../../export/glad-package')
+    const doc = await readGlad(fromBase64(file))
+    return templateFromDeck(doc, doc.name, doc.template ?? `my-${uid()}`)
+  } catch {
+    return null
+  }
+}
+
+/** Read the user's templates from the store (once); a list from before is converted. */
 export async function loadMyTemplates(storage: EditorStorage | undefined): Promise<void> {
   if (myTemplates.loaded) return
-  const list = await (storage?.get<Template[]>(MY_TEMPLATES_KEY, []) ?? Promise.resolve([])).catch(
-    () => [],
-  )
+  files.clear()
+  newerStore = false
+  const stored = await (
+    storage?.get<Stored>(MY_TEMPLATES_KEY, null) ?? Promise.resolve(null)
+  ).catch(() => null)
+  let list: Template[] = []
+  if (Array.isArray(stored))
+    list = stored // from before the freeze: converted below
+  else if (stored && stored.v > STORE_VERSION) newerStore = true
+  else if (stored)
+    for (const file of stored.files) {
+      const template = await templateOf(file)
+      if (!template) continue
+      files.set(template.id, file)
+      list.push(template)
+    }
   if (myTemplates.loaded) return
-  myTemplates.list = Array.isArray(list) ? list : []
+  myTemplates.list = list
   myTemplates.loaded = true
+  if (Array.isArray(stored)) await store(storage, list)
 }
 
 async function store(storage: EditorStorage | undefined, list: Template[]): Promise<void> {
   myTemplates.list = list
+  if (newerStore) return
+  for (const template of list)
+    if (!files.has(template.id)) files.set(template.id, await fileOf(template))
+  const value = { v: STORE_VERSION, files: list.map((template) => files.get(template.id)!) }
   // without a store (or with it full) they last this session
-  await storage?.set(MY_TEMPLATES_KEY, list).catch(() => undefined)
+  await storage?.set(MY_TEMPLATES_KEY, value).catch(() => undefined)
 }
 
 /** Keep a template first in the list; the oldest beyond the limit go. */
@@ -94,6 +142,7 @@ export async function saveMyTemplate(
   await loadMyTemplates(storage)
   // one of the same id (its file opened again) is replaced
   const others = myTemplates.list.filter((own) => own.id !== template.id)
+  files.delete(template.id)
   await store(storage, [template, ...others].slice(0, MAX_MY_TEMPLATES))
   return template
 }

@@ -159,17 +159,17 @@ describe('music command', () => {
     const path = await song(dir)
     const ops = writeOps(dir, [
       { op: 'paste', section: 'a', bar: 1, clip: TWINKLE },
-      { op: 'set_lyrics', section: 'a', bar: 1, text: 'Twin-kle twin-kle lit-tle star' },
-      { op: 'set_expression', section: 'a', bar: 1, note: 1, dyn: 'mf' },
+      { op: 'setLyrics', section: 'a', bar: 1, text: 'Twin-kle twin-kle lit-tle star' },
+      { op: 'setExpression', section: 'a', bar: 1, note: 1, dyn: 'mf' },
       { op: 'harmonize', section: 'a', bar: 1, toBar: 2 },
       { op: 'transpose', section: 'a', steps: 1 },
-      { op: 'add_bar', section: 'a' },
-      { op: 'add_track', role: 'bass', name: 'Bass 2' },
-      { op: 'freeze_track', track: 'arp' },
-      { op: 'set_track_name', track: 'arp', name: 'Harp' },
-      { op: 'set_track_mix', track: 'pad', gainDb: -18 },
-      { op: 'set_master', compression: 0.5 },
-      { op: 'set_meta', title: 'Twinkle', composer: 'Trad.' },
+      { op: 'addBar', section: 'a' },
+      { op: 'addTrack', role: 'bass', name: 'Bass 2' },
+      { op: 'freezeTrack', track: 'arp' },
+      { op: 'setTrackName', track: 'arp', name: 'Harp' },
+      { op: 'setTrackMix', track: 'pad', gainDb: -18 },
+      { op: 'setMaster', compression: 0.5 },
+      { op: 'setMeta', title: 'Twinkle', composer: 'Trad.' },
     ])
     const dry = await cli(['music', 'apply', path, '--ops', ops, '--dry-run'], dir)
     expect(dry.code, dry.stdout).toBe(0)
@@ -192,15 +192,15 @@ describe('music command', () => {
     const path = await song(dir)
     const before = readFileSync(path, 'utf8')
     const bad = writeOps(dir, [
-      { op: 'set_meta', title: 'Changed' },
-      { op: 'set_note', section: 'a', bar: 99, note: 1, pitch: 'C5' },
+      { op: 'setMeta', title: 'Changed' },
+      { op: 'setNote', section: 'a', bar: 99, note: 1, pitch: 'C5' },
     ])
     const r = await cli(['music', 'apply', path, '--ops', bad], dir)
     expect(r.code).toBe(1)
     const err = r.json()
     expect(err.code).toBe('out_of_range')
-    expect(err.message).toMatch(/^op 1 \(set_note\) rejected: bar 99 out of range \(1-8\)/)
-    expect(err.detail.failures[0]).toMatchObject({ index: 1, op: 'set_note', valid_range: [1, 8] })
+    expect(err.message).toMatch(/^op 1 \(setNote\) rejected: bar 99 out of range \(1-8\)/)
+    expect(err.detail.failures[0]).toMatchObject({ index: 1, op: 'setNote', valid_range: [1, 8] })
     expect(err.detail.batch).toEqual({ total: 2, applied: 0, failed: 1, skipped: 1 })
     expect(err.suggestion).toContain('--mode best-effort')
     const typo = await cli(
@@ -208,13 +208,13 @@ describe('music command', () => {
       dir,
     )
     expect(typo.json()).toMatchObject({ code: 'unknown_op' })
-    expect(typo.json().detail.failures[0].did_you_mean).toBe('set_note')
+    expect(typo.json().detail.failures[0].did_you_mean).toBe('setNote')
     const field = await cli(
-      ['music', 'apply', path, '--ops', writeOps(dir, [{ op: 'set_global', bpm: 'fast' }])],
+      ['music', 'apply', path, '--ops', writeOps(dir, [{ op: 'setGlobal', bpm: 'fast' }])],
       dir,
     )
     expect(field.json().code).toBe('op_rejected')
-    expect(field.json().detail.failures[0].usage).toMatch(/^Usage: set_global /)
+    expect(field.json().detail.failures[0].usage).toMatch(/^Usage: setGlobal /)
     expect(readFileSync(path, 'utf8')).toBe(before)
   })
 
@@ -226,7 +226,7 @@ describe('music command', () => {
     file.sections[0].bars[0].glow = 'C4/4'
     writeFileSync(path, JSON.stringify(file, null, 2))
     const before = readFileSync(path, 'utf8')
-    const ops = writeOps(dir, [{ op: 'set_global', bpm: 90 }])
+    const ops = writeOps(dir, [{ op: 'setGlobal', bpm: 90 }])
     expect((await cli(['music', 'check', path], dir)).json().detail.counts.error).toBe(0)
     const refused = await cli(['music', 'apply', path, '--ops', ops], dir)
     expect(refused.code).not.toBe(0)
@@ -563,10 +563,10 @@ describe('music command', () => {
     for (const group of ['Notes', 'Lyrics', 'Clipboard', 'Harmony', 'Tracks', 'Sound', 'Song'])
       expect(all.stdout).toContain(`${group} (`)
     const tracks = await run(['guide', 'music', 'tracks'], { cwd: dir, env })
-    expect(tracks.stdout).toContain('freeze_track {track')
-    expect(tracks.stdout).toContain('set_track_name {track')
-    expect(tracks.stdout).not.toContain('set_note')
-    const op = await cli(['guide', 'music', 'set_lyrics'], dir)
+    expect(tracks.stdout).toContain('freezeTrack {track')
+    expect(tracks.stdout).toContain('setTrackName {track')
+    expect(tracks.stdout).not.toContain('setNote')
+    const op = await cli(['guide', 'music', 'setLyrics'], dir)
     expect(op.json().detail.schema.properties.text).toBeDefined()
   })
 })

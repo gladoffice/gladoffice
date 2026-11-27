@@ -23,10 +23,10 @@ const ZOOM_MIN = 0.5
 const ZOOM_MAX = 640
 const ZOOM_DEFAULT = 80
 
-const FOLD_KEY = 'artboard:timeline-collapsed'
-const ZOOM_KEY = 'artboard:timeline-zoom'
-const BEATS_KEY = 'artboard:timeline-beats'
-const SNAP_KEY = 'artboard:timeline-snap'
+const FOLD_KEY = 'gladoffice.video.timelineCollapsed'
+const ZOOM_KEY = 'gladoffice.video.timelineZoom'
+const BEATS_KEY = 'gladoffice.video.timelineBeats'
+const SNAP_KEY = 'gladoffice.video.timelineSnap'
 
 const clampZoom = (z: number) =>
   Number.isFinite(z) ? Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)) : ZOOM_DEFAULT

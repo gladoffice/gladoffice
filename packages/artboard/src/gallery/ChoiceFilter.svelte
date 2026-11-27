@@ -9,8 +9,10 @@
    * A gallery filter of several choices, the Looks, Use and model filters (docs/spec/shell.md,
    * Home › Templates › Gallery filters): a button that opens the choices in scope as
    * checkboxes with their template counts (a sheet on phones), a search box, Clear and Done.
-   * A choice marked `group` heads the choices below it (the Use filter's groups). Nothing
-   * chosen is the default.
+   * A choice marked `group` heads the choices below it (the Use filter's groups); one with
+   * `members` is a button that chooses those choices together (the Looks filter's groups),
+   * pressed while all of them are chosen. A search lists the matching choices, without headings
+   * of the second kind. Nothing chosen is the default.
    */
   let {
     label,
@@ -52,13 +54,24 @@
     if (search) return search(choices ?? [], query)
     const fold = (s: string) => foldDiacritics(s).toLowerCase()
     const q = fold(query.trim())
-    return q ? (choices ?? []).filter((c) => fold(c.name).includes(q)) : (choices ?? [])
+    return q
+      ? (choices ?? []).filter((c) => !c.members && fold(c.name).includes(q))
+      : (choices ?? [])
   })
 
-  const hasGroups = $derived(!!choices?.some((choice) => choice.group))
+  const hasGroups = $derived(shown.some((choice) => choice.group || choice.members))
 
   function toggle(id: string, on: boolean) {
     selected = on ? [...selected, id] : selected.filter((x) => x !== id)
+  }
+
+  const allChosen = (members: string[]) => members.every((id) => selected.includes(id))
+
+  /** a group's button: choose all of its choices, or unchoose them when all are chosen */
+  function toggleGroup(members: string[]) {
+    selected = allChosen(members)
+      ? selected.filter((id) => !members.includes(id))
+      : [...selected, ...members.filter((id) => !selected.includes(id))]
   }
 </script>
 
@@ -102,22 +115,36 @@
       <fieldset>
         <legend class="hidden-legend">{label}</legend>
         {#each shown as choice (choice.id)}
-          <label
-            class="choice"
-            class:heading={choice.group}
-            class:nested={!choice.group && hasGroups}
-            {...{ [`data-${item}`]: choice.id }}
-            data-group={choice.group ? '' : undefined}
-          >
-            <input
-              type="checkbox"
-              checked={selected.includes(choice.id)}
-              onchange={(e) => toggle(choice.id, e.currentTarget.checked)}
-              class="check"
-            />
-            <span class="choice-name">{choice.name}</span>
-            <span class="choice-count">{choice.count}</span>
-          </label>
+          {#if choice.members}
+            {@const members = choice.members}
+            <button
+              type="button"
+              class="choice heading group-button"
+              class:on={allChosen(members)}
+              aria-pressed={allChosen(members)}
+              onclick={() => toggleGroup(members)}
+              {...{ [`data-${item}-group`]: choice.id }}
+            >
+              <span class="choice-name">{choice.name}</span>
+            </button>
+          {:else}
+            <label
+              class="choice"
+              class:heading={choice.group}
+              class:nested={!choice.group && hasGroups}
+              {...{ [`data-${item}`]: choice.id }}
+              data-group={choice.group ? '' : undefined}
+            >
+              <input
+                type="checkbox"
+                checked={selected.includes(choice.id)}
+                onchange={(e) => toggle(choice.id, e.currentTarget.checked)}
+                class="check"
+              />
+              <span class="choice-name">{choice.name}</span>
+              <span class="choice-count">{choice.count}</span>
+            </label>
+          {/if}
         {/each}
       </fieldset>
     {/if}
@@ -252,6 +279,26 @@
 
   .nested {
     padding-inline-start: 1.75rem;
+  }
+
+  .group-button {
+    width: 100%;
+    cursor: pointer;
+    border-width: 0;
+    background-color: transparent;
+    text-align: start;
+  }
+
+  /* every look of the group is chosen */
+  .group-button.on {
+    background-color: var(--color-brand-100);
+    color: var(--color-brand-700);
+  }
+
+  @media (hover: hover) {
+    .group-button.on:hover {
+      background-color: var(--color-brand-100);
+    }
   }
 
   .check {

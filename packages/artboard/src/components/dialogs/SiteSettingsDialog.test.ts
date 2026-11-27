@@ -15,7 +15,8 @@ async function openSettings() {
   )
   flushSync(() => cmd('file.siteSettings')!.click())
   await vi.waitFor(
-    () => expect(document.querySelector('dialog[open] [data-site-settings]')).toBeTruthy(),
+    // the dialog, and its Standard pages block loaded on use
+    () => expect(document.querySelector('dialog[open] .standard-pages')).toBeTruthy(),
     { timeout: 15_000 },
   )
   return within(document.querySelector('dialog[open]') as HTMLElement)
@@ -32,9 +33,14 @@ it('Website settings save standard pages and the site title together, and Cancel
   await fireEvent.click(dialog.getByRole('button', { name: 'Save' }))
   expect(editor.doc.site).toEqual({ title: 'News', standardPages: { article: true } })
   expect(editor.past.length).toBe(steps + 1)
-  expect(
-    document.querySelector<HTMLInputElement>('[data-page-strip] [data-standard-article]')?.checked,
-  ).toBe(true)
+  await vi.waitFor(
+    () =>
+      expect(
+        document.querySelector<HTMLInputElement>('[data-page-strip] [data-standard-article]')
+          ?.checked,
+      ).toBe(true),
+    { timeout: 15_000 },
+  )
 
   const reopened = await openSettings()
   expect(reopened.getByLabelText<HTMLInputElement>(article).checked).toBe(true)
