@@ -30,7 +30,7 @@ function drawing(): Project {
     ]),
   )
   return {
-    version: 1,
+    schema: 1,
     id: 'drawing',
     name: 'Boxes',
     width: 400,

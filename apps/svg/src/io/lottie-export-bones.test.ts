@@ -74,7 +74,7 @@ function plainProject(): Project {
     },
   ]
   return {
-    version: 1,
+    schema: 1,
     id: 'plain',
     name: 'Plain',
     width: 640,

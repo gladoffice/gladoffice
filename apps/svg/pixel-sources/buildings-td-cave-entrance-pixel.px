@@ -3,7 +3,7 @@ id: buildings-td-cave-entrance-pixel
 name: Cave entrance
 tags: cave, entrance, rock, hillside, stalactites, path
 category: buildings
-view: top-down
+view: top
 grid: 48x32
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

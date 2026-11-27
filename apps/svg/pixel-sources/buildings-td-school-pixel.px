@@ -3,7 +3,7 @@ id: buildings-td-school-pixel
 name: Schoolhouse
 tags: schoolhouse, bell, cupola, pennant, classroom, porch
 category: buildings
-view: top-down
+view: top
 grid: 64x48
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

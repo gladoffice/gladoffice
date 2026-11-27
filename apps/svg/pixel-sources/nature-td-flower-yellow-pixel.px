@@ -3,7 +3,7 @@ id: nature-td-flower-yellow-pixel
 name: Yellow flowers
 tags: flowers, daisies, yellow, petals, clump
 category: nature
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

@@ -3,7 +3,7 @@ id: vehicles-td-train-engine-pixel
 name: Steam engine
 tags: locomotive, steam, engine, railway, rail, boiler
 category: vehicles
-view: top-down
+view: top
 grid: 32x32
 palette: hearth-16
 fps: 8

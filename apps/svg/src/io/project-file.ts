@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readVersion, type FormatVersion } from '@gladoffice/gladformat/version'
+import { formatJsonLines, type JsonLinesLayout } from '@gladoffice/platform/json-lines'
 import { readEffects } from '../model/effects'
 import type {
   AnimTrack,
@@ -24,13 +26,25 @@ import type { TranslationMessage } from '../i18n'
 import { isSafeImageHref, isUnsafeAttribute, sanitizeMarkup } from './svg-preserve'
 
 type JsonObject = Record<string, unknown>
+const SVG_FORMAT = 'glad-svg'
+const SVG_VERSION = { schema: 1, minor: 0 } as const
+
+export class NewerSvgSchemaError extends Error {
+  constructor(schema: number) {
+    super(
+      `This drawing was made with a newer GladOffice (file schema ${schema}; this version reads ${SVG_VERSION.schema}). Update GladOffice to open it.`,
+    )
+  }
+}
+
 interface WarningList {
   legacy: string[]
   messages: TranslationMessage[]
+  ignoreUnknown: boolean
 }
 
-function createWarningList(): WarningList {
-  return { legacy: [], messages: [] }
+function createWarningList(ignoreUnknown = false): WarningList {
+  return { legacy: [], messages: [], ignoreUnknown }
 }
 
 const BASE_NODE_FIELDS = [
@@ -164,6 +178,7 @@ function warnUnknown(
   path: string,
   warnings: WarningList,
 ): void {
+  if (warnings.ignoreUnknown) return
   const known = new Set(fields)
   for (const field of Object.keys(object)) {
     if (!known.has(field)) {
@@ -618,6 +633,11 @@ export function readAssetFrames(value: unknown): AssetFrames | undefined {
   return { fps: Math.min(30, Math.max(1, value.fps)), clips }
 }
 
+export function readAssetView(value: unknown): string {
+  if (value === 'top-down') return 'top'
+  return typeof value === 'string' ? value : 'side'
+}
+
 function readAsset(value: unknown): AssetInfo | undefined {
   if (!isObject(value) || typeof value.id !== 'string' || typeof value.rig !== 'string')
     return undefined
@@ -633,7 +653,7 @@ function readAsset(value: unknown): AssetInfo | undefined {
   return {
     id: value.id,
     rig: value.rig,
-    view: typeof value.view === 'string' ? value.view : 'side',
+    view: readAssetView(value.view),
     ...(Object.keys(poses).length ? { poses } : {}),
     ...(readAssetFrames(value.frames) ? { frames: readAssetFrames(value.frames) } : {}),
   }
@@ -690,14 +710,22 @@ function validateBones(project: Project): Project {
   }
 }
 
-export function serializeProject(project: Project): string {
-  return JSON.stringify(project)
+export function serializeProject(project: Project, layout?: JsonLinesLayout): string {
+  const { schema, ...fields } = project
+  const model = {
+    format: SVG_FORMAT,
+    schema,
+    ...(SVG_VERSION.minor > 0 ? { minor: SVG_VERSION.minor } : {}),
+    ...fields,
+  }
+  return layout ? formatJsonLines(model, layout) : JSON.stringify(model)
 }
 
-export function deserializeProject(json: string): {
+export function deserializeProject(json: string, legacyAttribute = false): {
   project: Project
   warnings: string[]
   warningMessages: TranslationMessage[]
+  newer?: FormatVersion
 } {
   let value: unknown
   try {
@@ -706,12 +734,24 @@ export function deserializeProject(json: string): {
     fail('the file is not valid JSON')
   }
 
-  const warnings = createWarningList()
   const object = objectAt(value, 'project')
+  const legacy = object.format === undefined && (object.version === 1 || legacyAttribute)
+  if (object.format !== SVG_FORMAT && !legacy) fail('the project format is not glad-svg')
+  const envelope = legacy ? { ...object, schema: object.schema ?? 1 } : object
+  const schema = envelope.schema
+  const newer = readVersion(envelope, SVG_VERSION, 'drawing', (code, message) => {
+    if (code === 'schema' && typeof schema === 'number' && schema > SVG_VERSION.schema)
+      throw new NewerSvgSchemaError(schema)
+    fail(message)
+  })
+  const warnings = createWarningList(newer)
   warnUnknown(
     object,
     [
-      'version',
+      'format',
+      'schema',
+      'minor',
+      ...(legacy ? ['version'] : []),
       'id',
       'name',
       'width',
@@ -733,8 +773,6 @@ export function deserializeProject(json: string): {
     'project',
     warnings,
   )
-  if (object.version !== 1) fail('the project version is missing or unsupported')
-
   const nodesValue = objectAt(object.nodes, 'project.nodes')
   const nodes = Object.create(null) as Record<string, SceneNode>
   for (const [id, node] of Object.entries(nodesValue)) {
@@ -742,7 +780,7 @@ export function deserializeProject(json: string): {
   }
 
   const parsed: Project = {
-    version: 1,
+    schema: SVG_VERSION.schema,
     id: stringAt(object.id, 'project.id'),
     name: stringAt(object.name, 'project.name'),
     width: numberAt(object.width, 'project.width'),
@@ -777,5 +815,10 @@ export function deserializeProject(json: string): {
   if (project.fps <= 0 || project.duration < 0)
     fail('fps must be positive and duration cannot be negative')
   validateReferences(project)
-  return { project, warnings: warnings.legacy, warningMessages: warnings.messages }
+  return {
+    project,
+    warnings: warnings.legacy,
+    warningMessages: warnings.messages,
+    ...(newer ? { newer: { schema: SVG_VERSION.schema, minor: object.minor as number } } : {}),
+  }
 }

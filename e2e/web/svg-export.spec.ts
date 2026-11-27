@@ -42,7 +42,7 @@ function part(id: string, x: number, y: number, size: number, color: string, bon
 
 /** An arm on a hip: the hip turns linearly, the arm with easing; one part on each. */
 const project: Project = {
-  version: 1,
+  schema: 1,
   id: 'svg-export-fixture',
   name: 'rig',
   width: 120,
@@ -91,8 +91,8 @@ const project: Project = {
  */
 const fixture = Buffer.from(
   '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80">' +
-    '<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1">' +
-    JSON.stringify(project) +
+    '<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1">' +
+    JSON.stringify({ format: 'glad-svg', ...project }) +
     '</gladoffice:svg></metadata>' +
     '<rect x="30" y="30" width="20" height="20" fill="#3276cd"/>' +
     '<rect x="65" y="35" width="10" height="10" fill="#e01010"/></svg>',
@@ -391,8 +391,8 @@ const textFixture = (() => {
   }
   return Buffer.from(
     '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80">' +
-      '<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1">' +
-      JSON.stringify(words) +
+      '<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1">' +
+      JSON.stringify({ format: 'glad-svg', ...words }) +
       '</gladoffice:svg></metadata>' +
       '<text x="10" y="50" font-family="Inter" font-size="32">Hello</text></svg>',
   )

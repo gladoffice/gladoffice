@@ -3,7 +3,7 @@ id: people-td-farmer-pixel
 name: Farmer with straw hat, top-down
 tags: farmer, straw, braid, worker, walk
 category: people
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 6

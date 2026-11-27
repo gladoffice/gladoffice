@@ -3,7 +3,7 @@ id: objects-td-game-console-pixel
 name: Game console under TV
 tags: console, gamepad, controller, disc, wired, gaming
 category: objects
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

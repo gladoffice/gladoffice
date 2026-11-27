@@ -110,6 +110,9 @@ test('import puts approved assets into their bundles and rebuilds the index', as
     readIndex(out).assets.map((a) => a.id),
     [DOG, PERSON],
   )
+  assert.equal(readIndex(out).format, 'glad-svg-library')
+  assert.equal(readIndex(out).schema, 1)
+  assert.equal(readIndex(out).version, undefined)
   // every translated language misses the new names
   const pending = JSON.parse(readFileSync(join(out, 'translations', 'pending.json'), 'utf8'))
   assert.deepEqual(pending.pending, [...TARGETS].sort())

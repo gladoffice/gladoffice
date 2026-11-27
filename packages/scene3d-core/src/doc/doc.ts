@@ -114,6 +114,8 @@ export interface SceneDocOptions {
   buildRecipe?: RecipeBuilder
   /** `open`: a renderer for the file's KTX2 textures (`./io`'s `loadModel`) */
   renderer?: LoadOptions['renderer']
+  /** `open`: the scene's extras can be read, but the first Save must make a copy. */
+  onNewerMinor?(version: { schema: number; minor: number }): void
 }
 
 interface Undo {
@@ -236,7 +238,7 @@ export class SceneDoc {
   /** a document from a glb, gltf, obj or stl file */
   static async open(bytes: Uint8Array, name: string, options?: SceneDocOptions): Promise<SceneDoc> {
     const doc = new SceneDoc(options)
-    await openInto(doc, bytes, name, doc.buildRecipe, options?.renderer)
+    await openInto(doc, bytes, name, doc.buildRecipe, options)
     return doc
   }
 

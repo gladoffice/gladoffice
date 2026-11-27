@@ -112,7 +112,7 @@ export function importLottie(
     context,
   )
   const project: Project = {
-    version: 1,
+    schema: 1,
     id: crypto.randomUUID(),
     name: typeof root.nm === 'string' && root.nm.trim() ? root.nm : 'Imported Lottie',
     width,

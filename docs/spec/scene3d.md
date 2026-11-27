@@ -304,14 +304,20 @@ three.js reads it`).
 
 - `save()` writes a GLB with three.js `GLTFExporter`. Lights use `KHR_lights_punctual`;
   cameras are glTF cameras. Each of our nodes carries `extras.gladoffice` (`NodeData`),
-  and the scene carries `extras.gladoffice` with `{ version: 1, background, ambient,
-ambientColor, activeCamera }`. A primitive or a recipe is written as its mesh, so
+  and the scene carries `extras.gladoffice` with `{ format: "glad-scene3d", schema: 1,
+background, ambient, ambientColor, activeCamera }`. The optional `minor` is written
+  above 0. A primitive or a recipe is written as its mesh, so
   Blender and every other program read the file as plain geometry.
-- `open()` reads through `./io`. A node with `extras.gladoffice` becomes that kind again,
+- `open()` reads through `./io`. In a scene with supported extras, a node with
+  `extras.gladoffice` becomes that kind again,
   and its geometry is built from `shape`, `params` and `recipe`, not taken from the file,
   so it stays adjustable. Every other mesh subtree directly under the scene becomes a
   `model` node, a glTF light or camera a `light` or `camera` node. Ids missing in the
   file are minted.
+- Scene extras with `version: 1` and no `format` read as schema 1. A higher major opens
+  the GLB or glTF as plain geometry with its standard glTF lights, cameras and animations.
+  A higher minor of schema 1 skips unknown fields, shows the shell's newer-version
+  notice and makes the first Save a Save As.
 - Outside files are never fetched ([viewers.md](viewers.md), 3D model).
 - **Textures** (`src/io/pictures.ts`, two plugins on three.js's own `GLTFLoader` and
   `GLTFExporter`, no other dependency). A picture inside the file (a buffer view or a
@@ -386,6 +392,11 @@ Acceptance (`packages/scene3d-core/tests/doc*.test.ts`):
 - `set rebuilds a primitive's geometry from its parameters`
 - `a saved document opens with the same tree, parameters, materials, lights and cameras`
 - `a saved primitive is plain geometry to a reader that ignores extras`
+- `writes schema 1 scene extras`
+- `opens legacy scene extras with their settings and editable nodes`
+- `opens a newer major as the file's own geometry`
+- `reports a newer minor and opens its known scene settings`
+- `a newer minor scene asks the shell for Save As` (`apps/scene3d/tests/save.test.ts`)
 - `a GLB without extras opens as model nodes, lights and cameras`
 - `an OBJ and an STL open as one model node`
 - `an operation that passes the triangle limit is rejected`

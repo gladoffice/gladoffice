@@ -3,7 +3,7 @@ id: objects-td-well-pixel
 name: Stone well
 tags: well, stone, bucket, water, roof, crank
 category: objects
-view: top-down
+view: top
 grid: 32x32
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

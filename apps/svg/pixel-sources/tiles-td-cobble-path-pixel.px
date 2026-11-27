@@ -3,7 +3,7 @@ id: tiles-td-cobble-path-pixel
 name: Cobblestone path tile
 tags: cobble, paving, stones, moss, walkway
 category: tiles
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: fill

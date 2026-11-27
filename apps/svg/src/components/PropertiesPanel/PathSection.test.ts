@@ -9,7 +9,7 @@ import PathSection from './PathSection.svelte'
 
 function projectWith(nodes: SceneNode[]): Project {
   return {
-    version: 1,
+    schema: 1,
     id: 'path-section-project',
     name: 'Path section test',
     width: 800,

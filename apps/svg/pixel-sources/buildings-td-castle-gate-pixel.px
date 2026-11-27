@@ -3,7 +3,7 @@ id: buildings-td-castle-gate-pixel
 name: Castle gate
 tags: castle, gatehouse, portcullis, rampart, tower
 category: buildings
-view: top-down
+view: top
 grid: 64x64
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

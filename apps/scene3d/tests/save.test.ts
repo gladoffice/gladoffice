@@ -3,11 +3,11 @@
 // the WebGL view is a stand-in.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
-import type { Mesh, Object3D } from 'three'
+import { Scene, type Mesh, type Object3D } from 'three'
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
-import { triangles } from '@gladoffice/scene3d-core/io'
+import { saveModel, triangles } from '@gladoffice/scene3d-core/io'
 import { FakeView } from './fake-doc'
 
 /** the document the last mount made */
@@ -25,7 +25,7 @@ vi.mock('../src/core', async (importOriginal) => {
 const { mountEditor } = await import('../src/index')
 
 const handles: EditorHandle[] = []
-async function open(file?: OfficeFile) {
+async function open(file?: OfficeFile, callbacks: Partial<EditorContext> = {}) {
   const host = document.body.appendChild(document.createElement('div'))
   const context: EditorContext = {
     file,
@@ -34,6 +34,7 @@ async function open(file?: OfficeFile) {
     onDirty: vi.fn(),
     onTitle: vi.fn(),
     exportFile: vi.fn(async () => true),
+    ...callbacks,
   }
   const handle = await mountEditor(host, context)
   handles.push(handle)
@@ -65,6 +66,27 @@ afterEach(() => {
 })
 
 describe('saving', () => {
+  it('a newer minor scene asks the shell for Save As', async () => {
+    const scene = new Scene()
+    scene.userData.gladoffice = { format: 'glad-scene3d', schema: 1, minor: 2 }
+    const file = {
+      id: 'future',
+      name: 'future.glb',
+      bytes: await saveModel(scene, 'glb'),
+      mimeType: 'model/gltf-binary',
+      lastModified: 1,
+    }
+    const onSaveAsFirst = vi.fn()
+    const onImportReport = vi.fn()
+    await open(file, { onSaveAsFirst, onImportReport })
+    expect(onSaveAsFirst).toHaveBeenCalledOnce()
+    expect(onImportReport).toHaveBeenCalledWith({
+      compat: [],
+      items: [],
+      newer: { schema: 1, minor: 2 },
+    })
+  })
+
   it('a new scene saves as GLB and opens again with the same tree', async () => {
     const { host, handle } = await open()
     const click = (name: string) =>

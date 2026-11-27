@@ -54,7 +54,7 @@ gggGgggGggGgggGg
 - **Header** (`key: value`, in any order before `legend:`): `id` (kebab-case, ends in
   `-pixel`, equals the file name), `name` (English, at most 40 characters), `tags` (3–8,
   comma-separated), `category` (`people`, `animals`, `objects`, `vehicles`, `buildings`,
-  `nature`, `symbols`, `tiles`), `view` (`side`: side view facing right; `top-down`: the
+  `nature`, `symbols`, `tiles`), `view` (`side`: side view facing right; `top`: the
   ground seen from above, standing things showing their front; `icon`: UI and effects),
   `grid` (`WxH` art pixels, 1–256 each), `palette` (a file of `palettes/`), `author`.
   Optional: `tile` (below); for animated assets `fps` (1–30) and one `clip:` line per clip.

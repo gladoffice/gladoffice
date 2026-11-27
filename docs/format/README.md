@@ -35,9 +35,13 @@ them.
 
 The **SVG Vector editor** saves an ordinary `.svg` that every browser shows and plays,
 not a format of its own. It adds its project model (layers, keyframes, bones) as JSON in a
-`<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1">`
-element right after the root's start tag. The file is laid out for git: one element per
-line, the JSON a field or an item per line in a fixed key order, the same bytes for the
+`<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1">`
+element right after the root's start tag. The JSON starts with `"format": "glad-svg"`,
+`"schema": 1` and, above 0, `"minor"`. A higher major refuses to open the drawing.
+A higher minor opens read-only and ignores unknown fields with the shell's newer-version
+notice. At minor 0 the reader warns about unknown fields and ignores them. Pre-Alpha
+drawings with version 1 and no `format` read as schema 1. The file is laid out for git:
+one element per line, the JSON a field or an item per line in a fixed key order, the same bytes for the
 same drawing. When the markup and the model disagree, the editor opens the model and offers
 the markup instead ([docs/spec/svg-editor.md](../spec/svg-editor.md), File format). Its
 Optimized SVG export drops the model and is a plain SVG.

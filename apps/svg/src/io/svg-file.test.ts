@@ -38,8 +38,49 @@ describe('SVG file format', () => {
     const element = new DOMParser()
       .parseFromString(text, 'image/svg+xml')
       .getElementsByTagNameNS(GLADOFFICE_SVG_NAMESPACE, 'svg')[0]
-    expect(element?.getAttribute('version')).toBe('1')
+    expect(element?.hasAttribute('version')).toBe(false)
     expect(readSvgFile(text, 'a.svg')).toMatchObject({ fromMetadata: true, project })
+  })
+
+  it('refuses a drawing from a newer major schema', () => {
+    const text = serializeSvgFile(createDefaultProject()).replace('"schema": 1', '"schema": 7')
+    expect(() => readSvgFile(text, 'future.svg')).toThrow(
+      /^This drawing was made with a newer GladOffice \(file schema 7; this version reads 1\)\. Update GladOffice to open it\.$/,
+    )
+  })
+
+  it('opens a newer minor and ignores its unknown fields', () => {
+    const project = createDefaultProject()
+    const text = serializeSvgFile(project).replace(
+      '"schema": 1,',
+      '"schema": 1,\n  "minor": 2,\n  "futureSetting": true,',
+    )
+    const opened = readSvgFile(text, 'future.svg')
+    expect(opened).toMatchObject({
+      fromMetadata: true,
+      newer: { schema: 1, minor: 2 },
+      warnings: [],
+    })
+    expect(opened.project).toEqual(project)
+  })
+
+  it('opens a legacy schema 1 drawing', () => {
+    const project = createDefaultProject()
+    const text = serializeSvgFile(project).replace('  "format": "glad-svg",\n', '')
+    const withAttribute = text.replace(
+      `${GLADOFFICE_SVG_NAMESPACE}">`,
+      `${GLADOFFICE_SVG_NAMESPACE}" version="1">`,
+    )
+    const withJsonVersion = (svg: string) => svg.replace('"schema": 1,', '"version": 1,')
+    for (const legacy of [
+      withJsonVersion(text),
+      withJsonVersion(withAttribute),
+      withAttribute.replace('  "schema": 1,\n', ''),
+    ]) {
+      const opened = readSvgFile(legacy, 'legacy.svg')
+      expect(opened).toMatchObject({ fromMetadata: true, warnings: [] })
+      expect(opened.project).toEqual(project)
+    }
   })
 
   it('is static without tracks and animated through CSS with them', () => {
@@ -192,7 +233,8 @@ describe('SVG file format', () => {
   it('an old file with a matching hash opens from its model, one changed after it with a notice', () => {
     const project = createDefaultProject()
     const artwork = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="4" height="4"/></svg>'
-    const json = JSON.stringify(project)
+    const { schema, ...model } = project
+    const json = JSON.stringify({ version: schema, ...model })
     const hashOf = (text: string) => {
       let hash = 0x811c9dc5
       for (let i = 0; i < text.length; i += 1) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193)
@@ -228,13 +270,18 @@ describe('SVG file format', () => {
     expect(serializeSvgFile(reordered)).toBe(saved)
     expect(saved.endsWith('</svg>\n')).toBe(true)
     expect(saved).not.toMatch(/[ \t]$|\r/m)
-    // the model a field per line, after the root's start tag
+    expect(saved).toContain('\n  "nodes": {\n')
+  })
+
+  it('writes format and schema first in the model JSON', () => {
+    const saved = serializeSvgFile(createDefaultProject())
     const lines = saved.split('\n')
     expect(lines[1]).toBe('  <metadata>')
-    expect(lines[2]).toMatch(/^ {4}<gladoffice:svg xmlns:gladoffice="[^"]+" version="1">$/)
+    expect(lines[2]).toBe(`    <gladoffice:svg xmlns:gladoffice="${GLADOFFICE_SVG_NAMESPACE}">`)
     expect(lines[3]).toBe('{')
-    expect(lines[4]).toBe('  "version": 1,')
-    expect(saved).toContain('\n  "nodes": {\n')
+    expect(lines[4]).toBe('  "format": "glad-svg",')
+    expect(lines[5]).toBe('  "schema": 1,')
+    expect(lines[6]).toMatch(/^  "id":/)
   })
 
   it('a document with attached parts and no tracks saves its bone wrappers and reopens with its bones', () => {

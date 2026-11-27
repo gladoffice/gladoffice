@@ -3,7 +3,7 @@ id: buildings-td-wall-stone-pixel
 name: Stone wall
 tags: stone, wall, ashlar, mortar, building
 category: buildings
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: wrap-x
