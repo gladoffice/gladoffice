@@ -423,17 +423,18 @@ Tests (`packages/docx-engine/tests/row-cell-margin-exception.test.ts`):
 - **`w:noWrap` in a fixed-layout table.** In a table with `w:tblLayout w:type="fixed"` a cell
   wraps at its column like any cell, `w:noWrap` or not (Word's PDF of
   `technical_dictionary_es_client_outcomes_22-23_fr`: 21 tall rows need five pages, not two). An
-  autofit table keeps a `w:noWrap` cell on one line (`media-expenditure-by-campaign`, `tdf149649`):
-  its column grows to the whole line like it grows to a long word, and takes the room from the
-  other columns. When the widened table cannot fit the page, Word wraps the cell like any
-  other (`054_contextual_documentation`: its definition cells run past the paper edge on one
-  line where Word's PDF wraps them, one page more).
+  autofit table keeps a `w:noWrap` cell on one line (`media-expenditure-by-campaign`, `tdf149649`).
+  A line wider than the page cannot stay on one line: Word wraps that cell like any other
+  (`054_contextual_documentation`: its definition cells ran past the paper edge on one line
+  where Word's PDF wraps them, one page more). Growing the column to the whole line instead
+  (tried 2026-11-27) took the room from the other columns and ran `media-expenditure` from 7
+  to 12 pages; wrapping every line wider than its column ran it to 8.
 
 Tests (`apps/docs/tests/table-cell-nowrap-width.test.ts`):
 
 - `a noWrap cell of a fixed-layout table wraps at its column`
 - `a noWrap cell of an autofit table keeps its text on one line`
-- `an autofit column grows to its noWrap line`
+- `a noWrap line narrower than the page stays on one line`
 - `a noWrap line wider than the page wraps`
 
 - **A merged cell over exact-height rows grows the group's last row.** When the text of a

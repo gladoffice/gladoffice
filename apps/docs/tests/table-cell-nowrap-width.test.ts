@@ -68,10 +68,10 @@ const noWrapModel = (text: string): TableModel => ({
   layoutGrid: true,
 })
 
-it('an autofit column grows to its noWrap line', () => {
-  // 'one two three' at the 12 pt measuring default: 13 x 8 px = 104 px = 1560 twips + 2 x 108
+it('a noWrap line narrower than the page stays on one line', () => {
+  // 'one two three' at the 12 pt measuring default: 13 x 8 px = 1560 twips, wider than its
+  // 1000-twip column but well inside the page (media-expenditure-by-campaign)
   const out = expandAutofitColWidths(noWrapModel('one two three'), 9638, 9638, metrics, false)
-  expect(out.colWidthsTwips![0]).toBe(1776)
   expect(out.rows[0][0].noWrapSpill).toBeUndefined()
 })
 

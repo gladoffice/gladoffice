@@ -276,7 +276,7 @@ function minContentColTwips(
         const ntMin = nestedTableMinTwips(nt, metrics, defaults)
         if (ntMin > 0) mins[start] = Math.max(mins[start], ntMin + pad)
       }
-      let wordPx = cellMaxWordPx(cell, metrics, defaults, !!cell.noWrap)
+      let wordPx = cellMaxWordPx(cell, metrics, defaults)
       if (wordPx <= 0) continue
       if (metrics && !bare) wordPx += MEASURED_EDGE_PX
       mins[start] = Math.max(mins[start], Math.ceil(wordPx * slack * 15) + pad)
@@ -506,18 +506,20 @@ export function expandAutofitColWidths(
     expandAutofitColWidths(nt, avail, avail, metrics, true, false, defaults),
   )
   const spill = (m: TableModel) =>
-    autofit && widths ? markNoWrapSpill(m, widths, metrics, defaults) : m
+    autofit && widths ? markNoWrapSpill(m, widths, budget, metrics, defaults) : m
   if (!widthsChanged && !rowsChanged) return spill(model)
   const result = withColWidths(model, rows, widthsChanged ? widths : undefined)
   if (widthsChanged && resolvedPct) delete result.widthPct
   return spill(result)
 }
 
-/** autofit w:noWrap cells whose line the final columns cannot hold wrap like any
- *  cell (Word, 054_contextual_documentation); display-only */
+/** autofit w:noWrap cells whose line is wider than the page wrap like any cell
+ *  (Word, 054_contextual_documentation); a shorter line stays on one line
+ *  (media-expenditure-by-campaign); display-only */
 function markNoWrapSpill(
   model: TableModel,
   widths: number[],
+  budget: number,
   metrics: FontMetricsProvider | null,
   defaults?: RunDefaults,
 ): TableModel {
@@ -530,7 +532,8 @@ function markNoWrapSpill(
       if (!cell.noWrap) return cell
       const mar = cell.cellMarTwips ?? model.cellMarTwips
       const pad = (mar?.left ?? DEFAULT_CELL_MAR) + (mar?.right ?? DEFAULT_CELL_MAR)
-      const room = widths.slice(start, column).reduce((a, b) => a + b, 0) - pad
+      const cols = widths.slice(start, column).reduce((a, b) => a + b, 0)
+      const room = Math.max(cols, budget) - pad
       if (cellMaxWordPx(cell, metrics, defaults, true) * 15 <= room) return cell
       changed = true
       return { ...cell, noWrapSpill: true }
