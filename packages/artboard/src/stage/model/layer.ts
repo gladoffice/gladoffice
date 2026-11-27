@@ -51,12 +51,14 @@ export function mountModelLayer(
     if (frame.mode === 'edit') staleRefresh?.(stage, track)
   }
 
+  /** where the poses are placed: a website's design size, scaled by the viewport's height (2.5) */
+  const space = (of: Track): Track => (frame.design ? { ...of, ...frame.design } : of)
   let live: StageLive | null = null
   let destroyed = false
   const startLive = async () => {
     try {
       const { stageLive } = await import('./live')
-      const made = await stageLive(box, stage, track, {
+      const made = await stageLive(box, stage, space(track), {
         pixelRatio: frame.light ? 1 : Math.min(2, globalThis.devicePixelRatio || 1),
         seed: stage.seed ?? 1,
       })
@@ -73,7 +75,9 @@ export function mountModelLayer(
     draw(next) {
       t = next
       showPoster()
-      live?.draw(poseAt(track, frame.reduced ? nearest(track, t) : t, { light: frame.light }))
+      live?.draw(
+        poseAt(space(track), frame.reduced ? nearest(track, t) : t, { light: frame.light }),
+      )
     },
     resize() {
       if (live) layer.draw(t)

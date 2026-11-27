@@ -407,6 +407,95 @@ for (const [name, kind] of [
     expect(errors.filter((e) => /Content Security Policy|Refused|stage/i.test(e))).toEqual([])
   })
 
+/** the box of what differs from the picture's corner colour, CSS px: the object on a plain ground */
+async function drawnBox(page: Page, png: Buffer) {
+  return page.evaluate(
+    async (url) => {
+      const img = new Image()
+      img.src = url
+      await img.decode()
+      const c = document.createElement('canvas')
+      c.width = img.width
+      c.height = img.height
+      const g = c.getContext('2d')!
+      g.drawImage(img, 0, 0)
+      const d = g.getImageData(0, 0, c.width, c.height).data
+      const [r0, g0, b0] = [d[0]!, d[1]!, d[2]!]
+      let [x0, y0, x1, y1] = [c.width, c.height, -1, -1]
+      for (let y = 0; y < c.height; y++)
+        for (let x = 0; x < c.width; x++) {
+          const i = (y * c.width + x) * 4
+          if (Math.abs(d[i]! - r0) + Math.abs(d[i + 1]! - g0) + Math.abs(d[i + 2]! - b0) < 40)
+            continue
+          x0 = Math.min(x0, x)
+          x1 = Math.max(x1, x)
+          y0 = Math.min(y0, y)
+          y1 = Math.max(y1, y)
+        }
+      return { width: x1 - x0, height: y1 - y0, right: x1, frame: c.width }
+    },
+    `data:image/png;base64,${png.toString('base64')}`,
+  )
+}
+
+test('a presented model stage keeps its proportions at every width and shows stills on a phone', async ({
+  page,
+}) => {
+  // slides-stage.md, 2.5, Breakpoints and Phones (owner decision, 2026-11-27)
+  const frame = await fromTemplate(page, 'A Chair in the Round', undefined, '[data-stage-toggle]')
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+  const shown = frame.locator('[data-web-present-frame]')
+  await expect(shown).toHaveAttribute('data-web-present-shown', 'true', { timeout: 30_000 })
+  const site = frame.frameLocator('[data-web-present-frame]')
+  // the stage alone, on the page's ground
+  await site
+    .locator('body')
+    .evaluate(() =>
+      document.head.insertAdjacentHTML(
+        'beforeend',
+        '<style>[data-el-id]{visibility:hidden!important}</style>',
+      ),
+    )
+  await frame.locator('[data-web-present-mode]').click()
+  const slider = frame.locator('[data-web-present-width]')
+  const at = async (width: number) => {
+    await slider.focus()
+    await page.keyboard.press('End')
+    const now = Number(await slider.getAttribute('aria-valuenow'))
+    for (let w = now; w > width; w -= 10) await page.keyboard.press('ArrowLeft')
+    await page.waitForTimeout(1500)
+  }
+  // tablet and wider: the live object, its proportions the same at every width
+  await at(2000)
+  const canvas = site.locator('.gladoffice-stage-layer canvas')
+  await expect(canvas).toHaveCount(1)
+  const wide = await drawnBox(page, await shown.screenshot())
+  await at(1100)
+  const narrower = await drawnBox(page, await shown.screenshot())
+  expect(narrower.right).toBeLessThan(narrower.frame - 2)
+  expect(Math.abs(narrower.width / narrower.height / (wide.width / wide.height) - 1)).toBeLessThan(
+    0.03,
+  )
+  // the canvas is never stretched: its drawing buffer has its box's shape
+  await at(820)
+  await expect(canvas).toHaveCount(1)
+  const shape = await canvas.evaluate((c: HTMLCanvasElement) => {
+    const r = c.getBoundingClientRect()
+    return c.width / c.height / (r.width / r.height)
+  })
+  expect(Math.abs(shape - 1)).toBeLessThan(0.01)
+  // a phone: no live layer, the section's still, cover-fitted
+  await at(390)
+  await expect(site.locator('.gladoffice-stage-layer')).toHaveCount(0)
+  await expect(site.locator('canvas')).toHaveCount(0)
+  const still = site.locator('.gladoffice-stage-backdrop > img')
+  await expect(still).toHaveCSS('visibility', 'visible')
+  await expect(still).toHaveCSS('object-fit', 'cover')
+  await expect
+    .poll(() => still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+    .toBeGreaterThan(0)
+})
+
 test('a 3D model that turns on the web turns in Present too', async ({ page }) => {
   // a model of the library (fetched with the assets), uncompressed
   const banana = resolve(repoRoot, 'packages/model-library/files/models/kenney-food-banana.glb')

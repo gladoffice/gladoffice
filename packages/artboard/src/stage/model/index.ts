@@ -18,6 +18,8 @@ const FADE = 0.4
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 
 export const kind: StageKindModule = {
+  // a phone shows each section's still, not a live object over the text (2.5, Phones)
+  stillsOnPhone: true,
   mount: mountModelLayer,
   async still(stage, track, t) {
     const model = stage as ModelStage

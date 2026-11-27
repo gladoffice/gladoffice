@@ -39,6 +39,42 @@ describe('a pose in the scene', () => {
     expect(tip[2]! - c[2]!).toBeCloseTo(-1, 3)
   })
 
+  it("keeps a website's object in proportion at every viewport: placed by the height about the centre", () => {
+    // poses in the design's px (1440 × 900), drawn on viewports of other sizes (slides-stage.md, 2.5)
+    const design = { width: 1440, height: 900 }
+    const pose = { x: 1064, y: 427, size: 650, rx: 24, ry: -40, rz: -17 }
+    const m = poseMatrix(stage, pose, design)
+    const shown = (view: { width: number; height: number }) => {
+      const f = view.height / 2 / Math.tan((15 * Math.PI) / 180)
+      const at = ([x, y, z]: number[]) => [
+        view.width / 2 + (f * x!) / -z!,
+        view.height / 2 - (f * y!) / -z!,
+      ]
+      const c = apply(m, stage.bounds.center)
+      const [cx, cy] = at(c)
+      // the outline's reach on each axis (a sphere: the same both ways at any aspect)
+      const r = apply(m, [1 + 2, 2, 3])
+      const u = apply(m, [1, 2 + 2, 3])
+      const across = Math.hypot(at(r)[0]! - cx!, at(r)[1]! - cy!)
+      const up = Math.hypot(at(u)[0]! - cx!, at(u)[1]! - cy!)
+      return {
+        cx: cx!,
+        cy: cy!,
+        size: (2 * Math.hypot(across, up)) / Math.SQRT2,
+        aspect: across / up,
+      }
+    }
+    const wide = shown(design)
+    for (const view of [design, { width: 820, height: 900 }, { width: 390, height: 844 }]) {
+      const k = view.height / design.height
+      const s = shown(view)
+      expect(s.cx).toBeCloseTo(view.width / 2 + (pose.x - design.width / 2) * k, 0)
+      expect(s.cy).toBeCloseTo(view.height / 2 + (pose.y - design.height / 2) * k, 0)
+      expect(s.size / wide.size).toBeCloseTo(k, 2)
+      expect(Math.abs(s.aspect / wide.aspect - 1)).toBeLessThan(0.03)
+    }
+  })
+
   it('makes the object a frame-wide 3D model element named for Morph', () => {
     const pose = { x: 800, y: 450, size: 300, rx: 10, ry: 20, rz: 30 }
     const el = stageElement(stage, pose, frame, 'data:image/png;base64,AA')
