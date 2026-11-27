@@ -164,6 +164,26 @@ for (const kind of ['slides', 'design'] as const) {
     expect(await boxOf(original)).toEqual(before)
   })
 
+  test(`${kind}: Snapping off in the View items lets a drag land off the snap line`, async ({
+    page,
+  }) => {
+    const { frame, canvas, sheet } = await open(page, kind)
+    const shape = await insertRectangle(page, canvas, sheet)
+    await page.keyboard.press('Escape')
+    // to 3 screen px right of the page's left edge: within the snap distance (6 px)
+    const toEdge = async () => {
+      const dx = (await boxOf(sheet)).x + 3 - (await boxOf(shape)).x
+      await drag(page, shape, dx, 0)
+      return (await boxOf(shape)).x - (await boxOf(sheet)).x
+    }
+    expect(Math.abs(await toEdge())).toBeLessThan(1)
+    await page.keyboard.press(`${MOD}+z`)
+    await page.keyboard.press('Escape')
+    await canvas.click({ button: 'right', position: { x: 10, y: 10 } })
+    await frame.getByRole('menuitem', { name: /^Snapping/ }).click()
+    expect(Math.abs((await toEdge()) - 3)).toBeLessThan(1.5)
+  })
+
   test(`${kind}: corner resizing follows the kind, Shift and Ctrl`, async ({ page }) => {
     const { canvas, sheet } = await open(page, kind)
     const shape = await insertRectangle(page, canvas, sheet)

@@ -921,6 +921,16 @@ double-click on a shape with text edits its text`.
   a text field, the notes, the outline view or the pages rail. Acceptance
   (`shortcuts-keys.test.ts`): `letter keys insert only from the canvas, never from the
 outline view or the notes`.
+- **Snapping** (owner decision, 2026-11-27): now that Ctrl copies, View › Snapping turns
+  snapping off and on. The artboard's view items (ruler, gridlines, guides) sit on the page
+  background's right-click menu, so Snapping sits there too, its state as the item's second
+  line (On or Off), and command search finds it. On by default and kept per user
+  (`artboard:snapping` in local storage). Off, a dragged selection lands where it is dropped:
+  no snapping to the page, siblings or guides, and no snap lines (resizing does not snap
+  either way). Acceptance (`canvas/canvas-gestures.test.ts`): `with View › Snapping off a
+drag lands where it is dropped, and the choice is kept`; E2E
+  (`e2e/web/design-ux-habits.spec.ts`): `Snapping off in the View items lets a drag land off
+the snap line`.
 - **Kept on purpose:** the arrow keys nudge 1 px and Shift+arrow 10 px (the Figma and Canva
   convention), not PowerPoint's grid step.
 - E2E (`e2e/web/design-ux-habits.spec.ts`, Chromium, each for Slides and Design): `a
