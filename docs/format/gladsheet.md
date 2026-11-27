@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# The `.gladsheet` format (schema 1, preview)
+# The `.gladsheet` format (schema 1)
 
 A `.gladsheet` file is an Excel workbook kept in a form that git can diff and merge. It holds
 exactly what the `.xlsx` holds: every worksheet is one text file in which every non-empty cell
@@ -8,8 +8,8 @@ is one line under a row block with a stable id, every cell format is a small fil
 content, the defined names are one line each, and everything else is kept as canonical XML
 next to them. The same entries are either a ZIP file or an unpacked folder.
 
-**Status: preview.** The format may change before GladOffice 1.0, and no backward
-compatibility is promised until then ([README.md](README.md)).
+**Status: compatible from Alpha on.** From Alpha on, changes are additive and compatible;
+a file of a newer minor version opens read-only ([README.md](README.md), Status).
 
 |                 |                                          |
 | --------------- | ---------------------------------------- |

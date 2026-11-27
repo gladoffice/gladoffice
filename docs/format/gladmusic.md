@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# The `.gladmusic` format (schema 2, preview)
+# The `.gladmusic` format (schema 2)
 
 A `.gladmusic` file is a song or score made in the GladOffice Music & Scores app. It is
 UTF-8 JSON: a small envelope for the structure (meta, global settings, play order,
@@ -10,8 +10,8 @@ holds one string per track playing in it and its own bar string. Any JSON tool o
 a change to one track in one bar is a one-line diff, and two people who add a bar and a
 track on two git branches get a file that merges and opens.
 
-**Status: preview.** The format may change before GladOffice 1.0, and no backward
-compatibility is promised until then ([README.md](README.md)).
+**Status: compatible from Alpha on.** From Alpha on, changes are additive and compatible;
+a file of a newer minor version opens read-only ([README.md](README.md), Status).
 
 |               |                                          |
 | ------------- | ---------------------------------------- |

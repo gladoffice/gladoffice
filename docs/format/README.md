@@ -42,11 +42,13 @@ same drawing. When the markup and the model disagree, the editor opens the model
 the markup instead ([docs/spec/svg-editor.md](../spec/svg-editor.md), File format). Its
 Optimized SVG export drops the model and is a plain SVG.
 
-## Status: preview
+## Status: compatible from Alpha on
 
-These are **preview** descriptions. The formats may change before GladOffice 1.0, and no
-backward compatibility is promised until 1.0: a file written today may need converting,
-or may not open, in a later preview.
+From Alpha on, changes are additive and compatible; a newer minor opens read-only (owner
+decision, 2026-11-27). A file a released GladOffice writes opens in every later version of
+the same major, and a later version's file of the same major opens read-only in an earlier
+one (Versions and extensions, below). Before Alpha the formats changed without
+compatibility, and GladOffice's own templates and data were converted.
 
 ## Versions and extensions
 

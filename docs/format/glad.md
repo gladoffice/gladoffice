@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# The `.glad` format (schema 6, preview)
+# The `.glad` format (schema 6)
 
 A `.glad` file is a document of the GladOffice canvas apps: a design, a presentation, a
 website, a set of app screens or a video. It is a ZIP package (or a folder with the same
@@ -9,8 +9,8 @@ order of its pages, and one file per page. Every picture, sound, video, 3D model
 score the document uses is stored once beside them. Fonts are named by their family; a
 document may also carry the files of the fonts it uses (`fonts`, below).
 
-**Status: preview.** The format may change before GladOffice 1.0, and no backward
-compatibility is promised until then ([README.md](README.md)).
+**Status: compatible from Alpha on.** From Alpha on, changes are additive and compatible;
+a file of a newer minor version opens read-only ([README.md](README.md), Status).
 
 |                 |                                          |
 | --------------- | ---------------------------------------- |

@@ -609,11 +609,11 @@ files. `gladoffice setup` installs both as well, and `setup --remove` removes bo
 - **API version.** `api` is an integer, separate from the package version: 1 since
   2026-11-19. It goes up with every breaking change to the tools, parameters, ops, fields,
   error and issue codes or result shapes listed below.
-- **Before 1.0.0** (the `1.0.0-alpha` and `-beta` prereleases) a breaking change is
-  allowed, but only with an `api` bump and a "Breaking" line in `CHANGELOG.md`.
-- **From 1.0.0** changes are additive only. A rename goes through an alias: the old name
+- **From Alpha on** (`1.0.0-alpha` and every later release) changes are additive and
+  compatible (owner decision, 2026-11-27). A rename goes through an alias: the old name
   keeps working and answers a `deprecated` warning for at least one release before it
-  goes.
+  goes. The file formats follow the same rule: a newer minor opens read-only
+  (docs/format/README.md, Status).
 - **Inputs are closed, outputs are open.** An unknown parameter, option, op or field is
   refused (a typo never runs silently); a client must ignore result fields, warning codes,
   issue codes and error codes it does not know.
