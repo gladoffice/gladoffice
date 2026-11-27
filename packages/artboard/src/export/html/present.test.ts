@@ -109,6 +109,36 @@ describe('Present for websites and apps', () => {
     expect(html).toContain('href="https://example.com/shop"')
   })
 
+  it("a presented page carries the folder's runtimes inline and starts its first view when shown", () => {
+    const files = new Map<string, string | Uint8Array>([
+      [
+        'index.html',
+        '<!doctype html><html><body><div class="gladoffice-stage-backdrop"><img src="assets/stage-1-1.png"></div>' +
+          '<script type="application/json" id="gladoffice-stage">{"a":1,"stills":["assets/stage-1-1.png"],"page":"index.html"}</script>' +
+          '<script type="module" src="js/stage-strip.js"></script></body></html>',
+      ],
+      ['js/stage-strip.js', 'console.log("stage")'],
+      ['assets/stage-1-1.png', new Uint8Array([1])],
+    ])
+    const page = parse(presentedExport(files, ['index.html']).page('index.html')!)
+    // a stage's runtime (docs/spec/slides-stage.md) comes inline, still a module
+    const run = page.querySelector('script[type="module"]')!
+    expect(run.hasAttribute('src')).toBe(false)
+    expect(run.textContent).toBe('console.log("stage")')
+    // its stills as data, wherever the page names them
+    const png = `data:image/png;base64,${btoa('\x01')}`
+    expect(JSON.parse(page.getElementById('gladoffice-stage')!.textContent!)).toEqual({
+      a: 1,
+      stills: [png],
+      page: 'index.html',
+    })
+    expect(page.querySelector('.gladoffice-stage-backdrop img')?.getAttribute('src')).toBe(png)
+    // the runtime waits for Present's reveal before the first view's entrances (website-app.md, Reveal)
+    expect(page.documentElement.hasAttribute('data-present')).toBe(true)
+    // a downloaded single file plays as the export does
+    expect(singleHtmlFile(files, ['index.html'])).not.toContain('data-present')
+  })
+
   it("presented pages are the export's files, page by page, for a website and an app", () => {
     expect(build(site(), 'site').pages).toEqual(['index.html', 'menu.html'])
     const app = build(site('app'), 'app')

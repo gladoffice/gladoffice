@@ -560,8 +560,10 @@ const PAGE_RUNTIME = `
         });
       };
       if (R) addEventListener('load', function () { measured = false; if (check) check(); });
+      var waiting = document.documentElement.hasAttribute('data-present');
       check = function () {
         queued = 0;
+        if (waiting) return;
         if (R && !measured) measure();
         var y = scrollY, vh = innerHeight, now = performance.now(), v = (y - top) / k;
         // at the end of the page everything left is in view: what is low in it can never
@@ -583,8 +585,10 @@ const PAGE_RUNTIME = `
       addEventListener('scroll', function () {
         if (!queued) queued = requestAnimationFrame(check);
       }, { passive: true });
-      check();
-      line = 0.85;
+      // on load the first view plays; in Present once the page shows, complete (editors/website-app.md, Reveal)
+      var first = function () { waiting = false; check(); line = 0.85; };
+      if (waiting) addEventListener('gladoffice-present-shown', first, { once: true });
+      else first();
     }
   }
   // in-page links scroll there smoothly, unless the viewer asks for less motion; Present

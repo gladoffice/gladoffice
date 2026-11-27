@@ -48,7 +48,9 @@ export function contentOrigin(): string {
   if (tauri)
     return plainHttp ? 'http://gladoffice-content.localhost' : 'gladoffice-content://localhost'
   const { protocol, hostname, port } = globalThis.location
-  if (hostname === 'localhost' || hostname === '127.0.0.1')
+  // a local app (this machine, or a preview on the LAN by its address): its own scheme and
+  // host, ten ports up
+  if (hostname === 'localhost' || /^(\d+\.){3}\d+$|^\[/.test(hostname))
     return `${protocol}//${hostname}:${Number(port || (protocol === 'https:' ? 443 : 80)) + 10}`
   const site = contentSiteUrl()
   if (site) return new URL(site).origin

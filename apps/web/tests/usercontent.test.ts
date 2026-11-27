@@ -13,6 +13,7 @@ import {
   writeContentSite,
   type ContentPage,
 } from '../config/usercontent'
+import { localAppOrigins, localContentOrigins } from '../config/usercontent-site'
 
 const APP = 'https://gladoffice.com'
 const site = contentSite([APP, ...DESKTOP_APP_ORIGINS])
@@ -78,12 +79,13 @@ describe('the content site', () => {
   it('a page takes content only from the app that framed it', () => {
     const receiver = scriptsOf('show')[0]!
     /** runs the page's script with a parent and the given origin's message; what it showed */
-    const run = (origin: string, port = '', parentIsSelf = false) => {
+    const run = (origin: string, port = '', parentIsSelf = false, at = 'http://localhost') => {
       const shown: unknown[] = []
       const listeners: ((event: unknown) => void)[] = []
       const parent = { postMessage: () => undefined }
+      const { protocol, hostname } = new URL(port ? at : 'https://usercontent.gladoffice.com')
       const context = {
-        location: { hostname: port ? 'localhost' : 'usercontent.gladoffice.com', port },
+        location: { protocol, hostname, port },
         parent,
         self: parentIsSelf ? parent : {},
         addEventListener: (_: string, listener: (event: unknown) => void) =>
@@ -108,8 +110,63 @@ describe('the content site', () => {
     expect(run('http://localhost:4174', '4184')).toEqual(['<p>x</p>'])
     expect(run('http://localhost:4175', '4184')).toEqual([])
     expect(run('http://127.0.0.1:4174', '4184')).toEqual([])
+    // a preview on the LAN by its address, over HTTPS: the same scheme and host only
+    const lan = 'https://192.168.1.3'
+    expect(run('https://192.168.1.3:4443', '4453', false, lan)).toEqual(['<p>x</p>'])
+    expect(run('http://192.168.1.3:4443', '4453', false, lan)).toEqual([])
+    expect(run('https://192.168.1.4:4443', '4453', false, lan)).toEqual([])
+    // Present's page checks the same
+    const present = scriptsOf('present')[0]!
+    const presented = (origin: string) => {
+      const listeners: ((event: unknown) => void)[] = []
+      const parent = { postMessage: () => undefined }
+      let parsed = 0
+      runInNewContext(present, {
+        location: { protocol: 'https:', hostname: '192.168.1.3', port: '4453' },
+        parent,
+        window: {},
+        addEventListener: (_: string, listener: (event: unknown) => void) =>
+          listeners.push(listener),
+        DOMParser: class {
+          parseFromString() {
+            parsed++
+            throw new Error('parsed')
+          }
+        },
+      })
+      for (const listener of listeners)
+        try {
+          listener({ source: parent, origin, data: { type: 'gladoffice-present-page', html: '' } })
+        } catch {
+          /* the stub stops at the parse */
+        }
+      return parsed
+    }
+    expect(presented('https://192.168.1.3:4443')).toBe(1)
+    expect(presented('https://attacker.example:4443')).toBe(0)
     // opened at the top of a tab: nothing
     expect(run(APP, '', true)).toEqual([])
+  })
+
+  it('a local content server is framed by its app at the address it was reached by', () => {
+    // the app's origins: this machine's, and the request's host when it is an address (a LAN preview)
+    expect(localAppOrigins('http:', 4174)).toEqual([
+      'http://localhost:4174',
+      'http://127.0.0.1:4174',
+    ])
+    expect(localAppOrigins('https:', 4443, '192.168.1.3:4453')).toEqual([
+      'https://localhost:4443',
+      'https://127.0.0.1:4443',
+      'https://192.168.1.3:4443',
+    ])
+    expect(localAppOrigins('http:', 4174, '[::1]:4184')).toContain('http://[::1]:4174')
+    // a name or anything else in the Host header adds nothing
+    expect(localAppOrigins('http:', 4174, 'attacker.example:4184')).toHaveLength(2)
+    expect(localAppOrigins('http:', 4174, '1.2.3.4; script-src *')).toHaveLength(2)
+    // the app frames its content server the same way, ten ports up
+    expect(localContentOrigins('https:', 4443, '192.168.1.3:4443')).toContain(
+      'https://192.168.1.3:4453',
+    )
   })
 
   it('the measuring page runs only its measuring script and answers only its parent', async () => {

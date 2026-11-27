@@ -237,7 +237,12 @@ ground colour exports one link that carries both, with no SVG`.
     (`exportHtmlFiles`, the function the zip is made from; no second renderer). Each page
     is turned into one self-contained document (`presentedExport`,
     `packages/artboard/src/export/html/present.ts`): its stylesheets inline, its
-    pictures, clips and font files as data URLs, its scripts as they are. A file of
+    pictures, clips and font files as data URLs, its scripts inline. The pages are the
+    export's as the website plays them (`playedHtmlFiles`): with a stage's data and runtime
+    ([slides-stage.md](../slides-stage.md), 5), its runtime from `js/stage-<kind>.js` inline
+    and the files its data names (the stills) as data (owner report, 2026-11-27: the stage
+    sites showed no backdrop and no motion); an interactive 3D model turns, its GLB a data
+    URL however big, which the viewer reads in memory ([scene3d-embed.md](../scene3d-embed.md)). A file of
     64 KB or more (a clip, a large picture) is not inlined: the page names it by a token
     (`gladoffice-file:<n>:`) and goes to the frame with the file as a `Blob`
     (`PresentedExport.files`); the frame makes a `blob:` URL of its own for each token
@@ -254,12 +259,26 @@ ground colour exports one link that carries both, with no SVG`.
     our own static page, the content origin's `present` page
     (`apps/web/usercontent/present.html`; [architecture.md](../architecture.md), Outside
     content), which receives each page by `postMessage` from the editor alone, turns its
-    inline scripts into `blob:` scripts and writes it. A `srcdoc` or `blob:` frame cannot be
+    inline scripts into `blob:` scripts (a module stays a module; a data script, such as a
+    stage's `application/json`, stays as it is) and writes it. A `srcdoc` or `blob:` frame cannot be
     used: it inherits the app's CSP, which forbids inline scripts, and the export's pages
     need theirs. The page has its own CSP (`apps/web/config/usercontent.ts`): `default-src
 'none'`, scripts only its own bootstrap (by hash) and `blob:`, styles inline, pictures,
     clips and fonts only `data:` and `blob:`, no connections, no forms, framed only by the
     app, `sandbox allow-scripts`.
+  - **Reveal** (owner report and decision, 2026-11-27: white, then elements popping in and
+    jumping). The wait spinner stays until the page is complete, and the page then shows at
+    once, as it will stay: the frame is transparent until its page has loaded (scripts,
+    pictures), its fonts are ready (no text paints in a fallback font that is seen) and the
+    pictures in view are decoded (at most 4 s); then the frame dispatches
+    `gladoffice-present-shown` in the page and tells the editor, which shows it. The first
+    view's designed entrances play from that moment (`data-present` on the page: the
+    runtime holds its first check until the event, motion.md 6.1), starting from their
+    hidden start state; everything else is drawn and does not shift. Below the fold the
+    scroll reveals play as they scroll in. Acceptance (Chromium
+    `e2e/web/web-present.spec.ts`): `a presented website shows its first view complete at
+once and nothing shifts after it shows`, `a presented website's stage is drawn and moves
+with the scroll` (strip, road, model).
   - **Links.** A link to another page of the site opens that page in the frame, from its
     top, or at the element it names; a link to an element of the same page scrolls there
     (docs/spec/motion/build-batches.md, 9.11, In-page links). A web, mail or phone link opens in a new tab, as in the export and the slide show
@@ -528,7 +547,7 @@ only`, `a click on a picture sets its focal point`; (`preview.test.ts`)
 preset's at the document's width`, `a switch button keeps the zoom`, `an app offers its phone
 sizes and a tablet, whose override starts at 600 px`, `is offered for websites and apps
 only`; (`WidthSwitch.test.ts`) `the size fields apply a typed width and height, clamped`,
-`Escape restores the size fields`; (`page-actions.test.ts`) `the height handle drags, steps,
+  `Escape restores the size fields`; (`page-actions.test.ts`) `the height handle drags, steps,
 clamps and goes back to the design height`, `the height handle sits left of the frame at the
 viewport's bottom edge`; E2E (`e2e/web/responsive-editor.spec.ts`, one browser): `the width switch previews
 a website at tablet and phone` (with the burger opening its menu), `the width switch keeps the

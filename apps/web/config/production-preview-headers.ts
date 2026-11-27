@@ -15,10 +15,12 @@ export function productionPreviewHeaders(): Plugin {
       if (!existsSync(path))
         throw new Error('Build the static distribution before previewing its security headers.')
       const rules = staticHeadersFile(path)
-      const contentFrames = localContentOrigins(server.config.preview.port ?? 4173).join(' ')
+      const port = server.config.preview.port ?? 4173
+      const scheme = server.config.preview.https ? 'https:' : 'http:'
       const served = resolve(server.config.root, server.config.build.outDir)
       server.middlewares.use((request, response, next) => {
         const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
+        const contentFrames = localContentOrigins(scheme, port, request.headers.host).join(' ')
         for (const [name, value] of Object.entries(headersForPath(rules(), pathname)))
           response.setHeader(
             name,

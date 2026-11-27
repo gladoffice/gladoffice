@@ -937,7 +937,12 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
       app's origin: production `https://usercontent.gladoffice.com` (Cloudflare Pages,
       static only; a self-hosted build sets `GLADOFFICE_USERCONTENT_URL`, else
       `usercontent.<its host>`), a local app's own port + 10 (the dev server 4173 → 4183,
-      `vite preview` 4174 → 4184 and 4179 → 4189, started with it), and in the desktop and
+      `vite preview` 4174 → 4184 and 4179 → 4189, started with it), on the app's own scheme
+      and host: a local app is one on `localhost` or an IP address, so a preview on the LAN
+      (`https://192.168.1.3:4443`) frames `https://192.168.1.3:4453`; the local content
+      server speaks HTTPS when its app server does, with the same certificate, listens where
+      it listens, and lets the app at the address a request reached it by frame its pages
+      (`localAppOrigins`, `apps/web/config/usercontent-site.ts`), and in the desktop and
       mobile app the `gladoffice-content` scheme (`gladoffice-content://localhost`, or
       `http://gladoffice-content.localhost` on Windows and Android). One place names its
       origins, pages and policies: `apps/web/config/usercontent.ts`; the app asks through
@@ -963,8 +968,8 @@ allow-scripts` (with popups for `show` and `embed`): an opaque origin however it
       - Messages, checked both ways: the page sends `gladoffice-content-ready` to its
         parent; the app answers that frame only (its `source`, origin `null`) with
         `{ type: 'gladoffice-content', … }`; the page takes it only from its parent, only from
-        the app's origins (production, the desktop app's, or a local app on its own host ten
-        ports down), and only once. Present keeps its own messages with the same checks.
+        the app's origins (production, the desktop app's, or a local app on its own scheme and
+        host ten ports down), and only once. Present keeps its own messages with the same checks.
         `measure-hyperframes` answers its parent alone with `gladoffice-measured` (plain
         data), which the app takes only from that frame and checks field by field.
       - The app's CSP frames it: `frame-src … https:` on the web (the preview server adds
@@ -982,7 +987,8 @@ allow-scripts` (with popups for `show` and `embed`): an opaque origin however it
         Acceptance (`apps/web/tests/usercontent.test.ts`): `every page keeps an opaque origin,
 is framed by the app only and runs only its own scripts`, `previews run no script of their
 own and load nothing; only an embed reaches other sites`, `a page takes content only from the
-app that framed it`, `the build writes the pages and host headers that say the same`;
+app that framed it`, `a local content server is framed by its app at the address it was
+reached by`, `the build writes the pages and host headers that say the same`;
         `the app serves no frame of outside content: those are on the content origin`
         (`apps/web/tests/static-headers.test.ts`); the desktop scheme's `only the pages are
 served and nothing outside them` (`apps/desktop/src-tauri/src/usercontent.rs`, run by the
