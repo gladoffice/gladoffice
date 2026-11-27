@@ -562,8 +562,9 @@ describe('artboard agent template tools', () => {
     // people-set rule in svg_asset_search (owner, 2026-11-21), then 39,287 with the input
     // fields' repeats of their schemas and of the tool text dropped (2026-11-22); 39,312 with
     // addModel3d offered without the 3D switch (owner approval, 2026-11-25, slides-stage.md 3.2);
-    // 39,324 with the merged website page roles (events, article, archive; owner, 2026-11-27).
-    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_324)
+    // 39,324 with the merged website page roles (events, article, archive; owner, 2026-11-27);
+    // 39,336 with the not-found page role (a converted Page not found, website-app.md).
+    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_336)
   })
 })
 

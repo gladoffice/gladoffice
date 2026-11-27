@@ -9,6 +9,7 @@
   import { host } from './components/host.svelte'
   import { bindShortcuts } from './components/shortcuts'
   import { ui } from './components/uiState.svelte'
+  import { bindGeneratedEditToast } from './components/overlays.svelte'
   import OverlayHost from './components/OverlayHost.svelte'
   import CanvasViewport from './components/canvas/CanvasViewport.svelte'
   import LazyPart from './components/LazyPart.svelte'
@@ -60,6 +61,7 @@
   const narrow = new MediaQuery('(max-width: 639px)')
 
   const kind = $derived(resolveKind(editor.doc))
+  $effect(() => (kind === 'site' ? bindGeneratedEditToast(editor) : undefined))
   /** a deck edits like slides: a slide rail beside the canvas and speaker notes under it */
   const deck = $derived(kind === 'deck')
   /** the accent follows the kind of document (theme.css): Website & App share one */

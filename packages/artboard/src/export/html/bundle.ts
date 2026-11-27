@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { isFontFamilyName, isPlainColor } from '../../text/runs'
 import { tableTexts } from '../../utils/table'
@@ -22,7 +23,7 @@ import { fillToCss } from '../../utils/fills'
 import { forEachElement, pageHeight } from '../../utils/pages'
 import { designPalette } from '../../utils/recolor'
 import { blobToDataUrl } from '@gladoffice/platform/base64'
-import { extractAssets, pageSlugs } from './assets'
+import { extractAssets, pageSlugs, uniqueSlug } from './assets'
 import { buildReadme } from './readme'
 import { formMarkup, renderPageMarkup } from './render'
 import { resolveKind } from './kind'
@@ -31,7 +32,7 @@ import { responsiveMarkup } from './responsive/emit'
 import { FLOW_CSS, FLOW_REDUCED_MOTION_CSS, flowMarkup } from './flow'
 import { linkCss, paintGrounds, retargetTimeline, semanticMarkup } from './semantic'
 import { semanticTags, semanticTagsCss, type SemanticLabels } from './semantic-tags'
-import { postsOf } from '../../site/posts'
+import { postsOf, taxonomiesOf } from '../../site/posts'
 import {
   SchemeVars,
   otherColourOf,
@@ -59,6 +60,7 @@ import { documentText } from '../../layout/direction'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'
 import { siteFileName, siteHeadTags, sitePageTitle } from '../../site/settings'
+import { standardExportDoc, taxonomySlugs } from '../../site/standard-export'
 import type { EffectSound } from '../../types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { hasResults } from '../../calc/model'
@@ -126,14 +128,14 @@ function soundPath(key: string, sound: EffectSound): string {
 }
 
 /**
- * The file each page is exported to, in page order: a deck is one `index.html`, a website
- * `index.html` then one file per page name, an app `screen-<n>-<name>.html`.
+ * The file each page is exported to, in page order. Sites give posts and standard pages
+ * their own paths; a deck is one `index.html`, and an app has `screen-<n>-<name>.html`.
  */
 export function htmlPageFiles(doc: Pick<ArtboardDocument, 'pages'>, kind: DocKind): string[] {
   if (kind === 'deck') return doc.pages.map(() => 'index.html')
   return kind === 'app'
     ? pageSlugs(doc, { firstIsIndex: false }).map((s, i) => `screen-${i + 1}-${s}.html`)
-    : pageSlugs(doc).map((s) => `${s}.html`)
+    : pageSlugs(doc, { site: kind === 'site' }).map((s) => `${s}.html`)
 }
 
 /**
@@ -270,6 +272,10 @@ export function buildHtmlFiles(
     const indexOf = new Map(doc.pages.map((p, i) => [p.id, i]))
     const posts = site ? postsOf(doc) : []
     const postIds = new Set(posts.map((post) => post.id))
+    // a tag links to its tag page when the export writes one (List pages; website-app.md)
+    const tagSlugs = taxonomySlugs(taxonomiesOf(posts).tags)
+    const tagFiles = new Map(doc.pages.map((p) => [p.generated, fileOf.get(p.id)]))
+    const tagHref = (tag: string) => tagFiles.get(`tag/${tagSlugs.get(tag)}`)
     // an app's links carry the transition the next screen arrives with (docs/spec/motion.md,
     // 9.12); each screen's CSS has the forms its links bring
     const arrivals = doc.pages.map(() => new Set<string>())
@@ -385,6 +391,7 @@ export function buildHtmlFiles(
             title: siteTitle,
             pageName: (id) => doc.pages[indexOf.get(id) ?? -1]?.name || siteTitle,
             postIds,
+            tagHref,
           })
         : markup
       if (site) css[i] += semanticTagsCss(flowing(p))
@@ -393,7 +400,17 @@ export function buildHtmlFiles(
         pageHtml({
           title: title(i),
           ...language,
-          ...(site ? { meta: siteHeadTags(site, title(i), sitePictures, pageFiles[i]) } : {}),
+          ...(site
+            ? {
+                meta: siteHeadTags(
+                  site,
+                  title(i),
+                  sitePictures,
+                  pageFiles[i],
+                  p.role === 'article' && !p.generated ? p.post : undefined,
+                ),
+              }
+            : {}),
           fonts: withFonts,
           css: roles
             ? schemeCss(css[i]!, roles) +
@@ -502,6 +519,12 @@ interface HtmlExportOptions {
    * absent: the document's own, else one scheme as designed
    */
   scheme?: ColorScheme
+}
+
+/** a website as its HTML export and Present show it: with the standard pages that are on
+ * (docs/spec/editors/website-app.md, Standard pages) */
+export function exportedSite(doc: ArtboardDocument, uiLang = 'en'): Promise<ArtboardDocument> {
+  return standardExportDoc(doc, doc.site?.lang ?? documentLanguage(documentText(doc), uiLang).lang)
 }
 
 /**
@@ -625,7 +648,7 @@ export async function exportHtml(
   options: HtmlExportOptions = {},
 ): Promise<Blob> {
   if ((options.format ?? (kind === 'site' || kind === 'app' ? 'folder' : 'single')) === 'single') {
-    doc = await withSharePicture(doc, kind)
+    doc = await withSharePicture(doc, kind, options.uiLang)
     const files = await exportHtmlFiles(doc, kind, options)
     const { singleHtmlFile } = await import('./present')
     const html = singleHtmlFile(await withLiveModels(files, doc), htmlPageFiles(doc, kind))
@@ -639,12 +662,24 @@ export async function exportHtml(
     ).get('index.html') as string
     return new Blob([page], { type: 'text/html' })
   }
-  return zipFiles(await htmlFolder(doc, kind, options))
+  // a page in a folder of its own (blog/2/, tag/<slug>/) links its assets from that folder
+  const folder = await htmlFolder(doc, kind, options)
+  for (const [path, contents] of folder) {
+    const depth = path.split('/').length - 1
+    if (depth && path.endsWith('.html') && typeof contents === 'string')
+      folder.set(path, nestedPageHtml(contents, '../'.repeat(depth)))
+  }
+  return zipFiles(folder)
 }
 
-/** a website's link preview: its first page's top unless it has a share picture of its own */
-const withSharePicture = async (doc: ArtboardDocument, kind: DocKind) =>
-  kind === 'site' ? (await import('../../site/share')).withShareImage(doc) : doc
+/**
+ * A website as exported: with its generated standard pages (`exportedSite`), and its link
+ * preview, its first page's top unless it has a share picture of its own
+ */
+const withSharePicture = async (doc: ArtboardDocument, kind: DocKind, uiLang?: string) =>
+  kind === 'site'
+    ? (await import('../../site/share')).withShareImage(await exportedSite(doc, uiLang))
+    : doc
 
 /**
  * The website folder's files, as its zip holds them: pages, CSS and scripts as files, the
@@ -655,7 +690,7 @@ export async function htmlFolder(
   kind = resolveKind(doc),
   options: HtmlExportOptions = {},
 ): Promise<Map<string, string | Uint8Array>> {
-  doc = await withSharePicture(doc, kind)
+  doc = await withSharePicture(doc, kind, options.uiLang)
   const files = await exportHtmlFiles(doc, kind, options)
   return withStageRuntime(
     folderHtmlFiles(await withVideoClips(await withLiveModels(files, doc), doc, false)),
@@ -738,6 +773,7 @@ export function folderHtmlFiles(
   const files = new Map(source)
   const common = new Set<string>()
   const scripts: string[] = []
+  const stylesheets = new Set(['site'])
   const cssUrls = (css: string) =>
     css.replace(/url\((["']?)(assets\/[^)'"\s]+)\1\)/g, 'url($1../$2$1)')
   for (const [path, value] of source) {
@@ -745,7 +781,8 @@ export function folderHtmlFiles(
     const doc = new DOMParser().parseFromString(trustedHtml(value), 'text/html')
     const styles = [...doc.querySelectorAll('style')]
     common.add(cssUrls(styles.shift()?.textContent ?? ''))
-    const css = `css/${path.replace(/\.html$/, '.css')}`
+    const stem = path.slice(0, -'.html'.length).replaceAll('/', '-')
+    const css = `css/${uniqueSlug(stem, stylesheets)}.css`
     files.set(css, styles.map((style) => cssUrls(style.textContent ?? '')).join('\n'))
     for (const style of doc.querySelectorAll('style')) style.remove()
     for (const href of ['css/site.css', css]) {
@@ -781,4 +818,86 @@ export function folderHtmlFiles(
     `switch(document.currentScript.dataset.script){\n${scripts.map((script, i) => `case '${i}':(function(){\n${script}\n})();break;`).join('\n')}\n}`,
   )
   return files
+}
+
+/** In the zip, a nested page resolves links and assets from its own folder. */
+function nestedPageHtml(html: string, parent: string): string {
+  const doc = new DOMParser().parseFromString(trustedHtml(html), 'text/html')
+  const fromHere = (url: string) => {
+    const value = url.trimStart()
+    return !value || /^(?:[#/]|[a-z][a-z0-9+.-]*:)/i.test(value)
+      ? url
+      : `${url.slice(0, url.length - value.length)}${parent}${value}`
+  }
+  const cssUrls = (css: string) =>
+    css.replace(
+      /(url\(\s*)(["']?)(.*?)\2(\s*\))/gi,
+      (_, open, quote, url, close) => `${open}${quote}${fromHere(url)}${quote}${close}`,
+    )
+  const attrs = ['href', 'src', 'poster', 'data-src', 'data-href', 'data-model3d-src']
+  for (const attr of attrs)
+    for (const el of doc.querySelectorAll(`[${attr}]`)) {
+      if (attr !== 'src' || el.localName !== 'script')
+        el.setAttribute(attr, fromHere(el.getAttribute(attr)!))
+    }
+  // A URL can contain commas (including a data URL). The trailing commas or the comma
+  // after its descriptor separate candidates.
+  for (const el of doc.querySelectorAll('[srcset]'))
+    el.setAttribute(
+      'srcset',
+      el
+        .getAttribute('srcset')!
+        .replace(
+          /([^\s,]\S*?)(?:(,+)(?=\s|$)|(?=\s|$)(\s+[^,]*)?)/g,
+          (_, url: string, commas?: string, descriptor?: string) =>
+            fromHere(url) + (commas ?? descriptor ?? ''),
+        ),
+    )
+  for (const el of doc.querySelectorAll('[style]'))
+    el.setAttribute('style', cssUrls(el.getAttribute('style')!))
+  for (const style of doc.querySelectorAll('style'))
+    style.textContent = cssUrls(style.textContent ?? '')
+
+  const canonical = doc.head.querySelector('link[rel="canonical"][href]')
+  if (canonical)
+    canonical.setAttribute('href', canonical.getAttribute('href')!.replace(/\/index\.html$/, '/'))
+  const ogUrl = doc.head.querySelector('meta[property="og:url"][content]')
+  if (ogUrl)
+    ogUrl.setAttribute('content', ogUrl.getAttribute('content')!.replace(/\/index\.html$/, '/'))
+  const share = doc.head.querySelector('meta[property="og:image"][content]')
+  if (share) share.setAttribute('content', fromHere(share.getAttribute('content')!))
+
+  // Serialize script changes as text to keep them out of the DOM's Trusted Types sinks.
+  const refs: string[] = []
+  const mark = `glad-path-${crypto.randomUUID()}-`
+  const replaceScript = (script: Element, markup: string) => {
+    script.replaceWith(doc.createComment(`${mark}${refs.length}`))
+    refs.push(markup)
+  }
+  for (const script of doc.querySelectorAll('script[src]')) {
+    const ref = script.getAttribute('src')!
+    const url = fromHere(ref)
+    if (url !== ref)
+      replaceScript(
+        script,
+        script.outerHTML.replace(/\ssrc="[^"]*"/, () => ` src="${escapeMarkup(url)}"`),
+      )
+  }
+  const stage = doc.querySelector('script#gladoffice-stage')
+  if (stage) {
+    const data = JSON.parse(stage.textContent!) as { stills?: string[] }
+    if (data.stills) {
+      data.stills = data.stills.map(fromHere)
+      const json = JSON.stringify(data).replace(/</g, '\\u003c')
+      replaceScript(
+        stage,
+        stage.outerHTML.replace(/>[\s\S]*<\/script>$/, () => `>${json}</script>`),
+      )
+    }
+  }
+  const out = doc.documentElement.outerHTML.replace(
+    new RegExp(`<!--${mark}(\\d+)-->`, 'g'),
+    (_, i: string) => refs[Number(i)]!,
+  )
+  return `<!doctype html>\n${out}`
 }
