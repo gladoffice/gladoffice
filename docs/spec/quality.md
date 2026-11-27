@@ -643,6 +643,20 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
 - Initial shell JavaScript: at most 150 KB Brotli. It was 65.6 KiB on 2026-10-15. Record the
   new baseline in `TODO.md` whenever it moves by more than 5 KB.
 - No editor, engine, WASM or font request before first contentful paint.
+- **Reproducible builds** (2026-11-27). A build does not depend on the folder it is made in:
+  the same commit built in two checkouts gives the same files byte for byte, so a budget does
+  not move between worktrees. Svelte hashes a component's absolute path into its scoped class
+  names (`svelte-1abc2d`) and into the marker of a `<svelte:head>` block, which moved the shell
+  by a few hundred bytes Brotli between worktrees; `apps/web/svelte.config.js` (`cssHash`) and
+  `apps/web/config/svelte-head-hash.ts` use the path inside the repository instead, and
+  `gladoffice-build.json` lists its worker graphs in key order (the worker builds finish in any
+  order). Anything else that varies between two builds of one commit is a bug. `node tools/compare-builds.mjs <dist>
+<dist>` lists the files in which two builds differ. Acceptance
+  (`tools/tests/reproducible-build.test.mjs`): `a component's class name is the same in two
+checkouts`, `a class name follows the path inside the repository`, `two builds are compared
+file by file`; (`apps/web/tests/svelte-head-hash.test.ts`): `is the same for a component in
+two checkouts and follows the component's path`, `is what Svelte writes when it is given the
+path inside the repository`.
 - **First-open time** (owner decision, 2026-11-21; it replaces the request budgets of
   2026-11-10). Each editor's first open has a budget of modelled milliseconds on a
   reference profile, the first open of an uncached browser tab. The desktop app and the

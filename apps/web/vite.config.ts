@@ -26,6 +26,7 @@ import { captureWorkerGraph } from './config/capture-worker-graph'
 import { selfContainedWorkers, STAGE_RUNTIMES } from './config/self-contained-workers'
 import { retireServiceWorkerInDev } from './config/retire-service-worker-in-dev'
 import { productionPreviewHeaders } from './config/production-preview-headers'
+import { relativeHeadHash } from './config/svelte-head-hash'
 import { staticOutput } from './config/static-output'
 import { DESKTOP_APP_ORIGINS, contentSite, productionAppOrigins } from './config/usercontent'
 import { devContentPages, usercontentSite } from './config/usercontent-site'
@@ -79,6 +80,8 @@ export default defineConfig(({ command }) => ({
     localSites(repoRoot),
     translationsPlugin(),
     svelte(),
+    // the build does not depend on its folder (docs/spec/quality.md, Budgets; svelte.config.js)
+    relativeHeadHash(repoRoot),
     ...gladofficePdf(),
     heavyFilesDev(),
     mediabunnyWithoutNode(),
