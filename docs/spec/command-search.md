@@ -209,7 +209,10 @@ control, and a side panel's contents.
   the outermost page of the same origin (the shell), its place offset by the frame's, so the
   tab bar is under the scrim too; a press, key, wheel or resize there ends it as one in the
   editor does.
-- The target carries `data-spotlight` while it is spotlit (for tests).
+- The target carries `data-spotlight` while it is spotlit (for tests). The E2E specs record
+  the spotlight from the press that reveals the command on (`recordSpotlight`,
+  `e2e/web/helpers/command-search.ts`) and check what it drew while it showed: a loaded
+  machine's checks before it (in view, focused) can outlast its 2 s (2026-11-27).
 
 ### Narrow screens
 

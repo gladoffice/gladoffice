@@ -74,6 +74,18 @@
   const headingFirst = untrack(() => staged)
   let painted = $state(!headingFirst)
   if (headingFirst) void nextPaint().then(() => (painted = true))
+  // the room the panel keeps for its scrollbar (scrollbar-gutter), which styles.css takes off
+  // the inline-end gutter: the column is as wide as with no scrollbar (shell.md, Heading first)
+  let panel = $state<HTMLElement>()
+  $effect(() => {
+    const at = panel
+    if (!at || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() =>
+      at.style.setProperty('--home-scrollbar', `${at.offsetWidth - at.clientWidth}px`),
+    )
+    observer.observe(at)
+    return () => observer.disconnect()
+  })
 
   const openShortcut = $derived(platformShortcuts('⌘O', currentLang()))
 
@@ -431,6 +443,7 @@
 
 <section
   id="home-panel"
+  bind:this={panel}
   aria-label={t('home')}
   class="home-panel"
   class:no-card-descriptions={!ui.homeDescriptions}

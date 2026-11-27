@@ -153,6 +153,29 @@ it('Home draws its heading first and the rest after the first paint', async () =
   expect(target.querySelector('.site-footer')).not.toBeNull()
 })
 
+it("Home takes its scrollbar's room off the inline-end gutter, so the create rows keep their sums", async () => {
+  const observed: (() => void)[] = []
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: () => void) {
+        observed.push(callback)
+      }
+      observe() {}
+      disconnect() {}
+    },
+  )
+  const panel = showHome().querySelector<HTMLElement>('#home-panel')!
+  Object.defineProperty(panel, 'offsetWidth', { value: 1366 })
+  Object.defineProperty(panel, 'clientWidth', { value: 1351 })
+  for (const callback of observed) callback()
+  expect(panel.style.getPropertyValue('--home-scrollbar')).toBe('15px')
+  const css = await readFile('src/styles.css', 'utf8')
+  expect(css).toMatch(/--home-gutter-end: max\(0px, var\(--home-gutter\) - var\(--home-scrollbar/)
+  expect(css).toContain('[content-end] minmax(var(--home-gutter-end), 1fr)')
+  expect(css).toContain('padding-inline: var(--home-gutter) var(--home-gutter-end);')
+})
+
 it('Home lazily shows the catalogue piece count, switches its language and opens the music library', async () => {
   let respond!: (response: Response) => void
   const fetcher = vi.fn(
