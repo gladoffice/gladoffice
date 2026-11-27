@@ -46,7 +46,7 @@ export function spaceField(
 ): LightField | null {
   const env = stage.environment
   if (!env || !hasField(stage)) return null
-  const { stops, camera } = spaceShot(track, t)
+  const { stops, camera } = spaceShot(track, t, stage)
   const [x, y, z] = camera.eye
   const [tx, ty, tz] = camera.target
   return themeField(

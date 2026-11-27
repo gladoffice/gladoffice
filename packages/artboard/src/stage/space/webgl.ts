@@ -24,13 +24,10 @@ import { glbBytes } from '@gladoffice/scene3d-core/embed'
 import { disposeObject } from '@gladoffice/scene3d-core/io/dispose'
 import type { SpaceObject, SpaceStage } from '../../types-stage'
 import type { Track } from '../track'
-import { UNIT_HEIGHT } from '../road/camera'
 import { burstParts, partsOf, type Part } from '../model/live'
-import { objectPoseAt } from './motion'
+import { OBJECT_SIZE, objectPoseAt } from './motion'
 import { spaceShot } from './planes'
-
-/** an object of scale 1 stands as tall as a board: its bounding sphere 1080 units across */
-const OBJECT_SIZE = UNIT_HEIGHT
+import { addScenery, bodyObject, type BodyMaps, type Scenery } from './scenery'
 
 export interface SpaceGl {
   canvas: HTMLCanvasElement
@@ -50,7 +47,20 @@ interface Loaded {
   radius: number
 }
 
-async function loadObject(object: SpaceObject, seed: number): Promise<Loaded | null> {
+async function loadObject(
+  object: SpaceObject,
+  seed: number,
+  bodies: { maps: BodyMaps; light: boolean; doc: Document },
+): Promise<Loaded | null> {
+  if (object.body) {
+    // a unit sphere: centred, radius 1
+    const body = bodyObject(object.body, bodies.maps, bodies)
+    if (!body) return null
+    const root = new Group()
+    root.matrixAutoUpdate = false
+    root.add(body)
+    return { object, root, parts: [], center: new Vector3(), radius: 1 }
+  }
   if (!object.src) return null
   const glb = glbBytes(object.src)
   if (!glb) return null
@@ -68,16 +78,22 @@ async function loadObject(object: SpaceObject, seed: number): Promise<Loaded | n
   }
 }
 
-const sources = (stage: SpaceStage) => (stage.objects ?? []).map((o) => `${o.id}|${o.src ?? ''}`)
+const sources = (stage: SpaceStage) =>
+  (stage.objects ?? []).map((o) => `${o.id}|${o.body ?? ''}|${o.src ?? ''}`)
 
-/** A WebGL view of the space's 3D scene filling `host` (appended to it). */
+/**
+ * A WebGL view of the space's 3D scene filling `host` (appended to it); `maps` the built-in
+ * bodies' pictures on our own origin
+ */
 export async function spaceGl(
   host: HTMLElement,
   first: SpaceStage,
   firstTrack: Track,
   frame: { width: number; height: number },
-  opts: { pixelRatio: number; light: boolean },
+  opts: { pixelRatio: number; light: boolean; maps?: BodyMaps },
 ): Promise<SpaceGl> {
+  const doc = host.ownerDocument
+  const bodies = { maps: opts.maps ?? {}, light: opts.light, doc }
   let stage = first
   let track = firstTrack
   const renderer = new WebGLRenderer({ alpha: true, antialias: !opts.light })
@@ -88,14 +104,23 @@ export async function spaceGl(
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
   canvas.setAttribute('aria-hidden', 'true')
   const scene = new Scene()
-  scene.add(new HemisphereLight(0xffffff, 0x808080, 1.6))
+  const fill = new HemisphereLight(0xffffff, 0x808080, 1.6)
+  scene.add(fill)
   const key = new DirectionalLight(0xffffff, 1.4)
   scene.add(key, key.target)
   const camera = new PerspectiveCamera(42, 1, 10, 4_000_000)
   let loaded: Loaded[] = []
   let loadedFrom = ''
+  let scenery: Scenery | null = null
+  let sceneryOf = ''
 
   const load = async () => {
+    const env = JSON.stringify([stage.environment ?? {}, stage.seed ?? 1])
+    if (env !== sceneryOf) {
+      scenery?.dispose()
+      scenery = addScenery(scene, stage, { light: opts.light, doc })
+      sceneryOf = env
+    }
     const wanted = sources(stage).join('\n')
     if (wanted === loadedFrom) {
       // same models: only their poses and names changed
@@ -105,7 +130,7 @@ export async function spaceGl(
     }
     const next = (
       await Promise.all(
-        (stage.objects ?? []).map((o) => loadObject(o, stage.seed ?? 1).catch(() => null)),
+        (stage.objects ?? []).map((o) => loadObject(o, stage.seed ?? 1, bodies).catch(() => null)),
       )
     ).filter((l): l is Loaded => l !== null)
     for (const l of loaded) {
@@ -132,7 +157,7 @@ export async function spaceGl(
       const h = Math.max(1, host.clientHeight || frame.height)
       renderer.setPixelRatio(opts.pixelRatio)
       renderer.setSize(w, h, false)
-      const shot = spaceShot(track, t)
+      const shot = spaceShot(track, t, stage)
       const c = shot.camera
       camera.fov = c.fov
       camera.aspect = w / h
@@ -142,16 +167,24 @@ export async function spaceGl(
       if (c.roll) camera.rotateZ((c.roll * Math.PI) / 180)
       camera.updateProjectionMatrix()
       camera.updateMatrixWorld(true)
-      // the key light from the camera's upper left unless the stage sets the sun's direction
+      // the key light: along the stage's sun direction, else from a Sun body, else from the
+      // camera's upper left
       const sun = stage.environment?.light?.sun
+      const sunBody = loaded.find((l) => l.object.body === 'sun')?.object
       key.position.copy(camera.position)
+      key.target.position.copy(camera.position).add(camera.getWorldDirection(new Vector3()))
       if (sun) key.position.add(new Vector3(...sun).multiplyScalar(-1000))
-      else
+      else if (sunBody) {
+        key.position.set(...objectPoseAt(sunBody, track, t, { still: true }).at)
+        key.target.position.set(...c.target)
+      } else
         key.position.add(
           new Vector3(-1, 2, 1).applyQuaternion(camera.quaternion).multiplyScalar(1000),
         )
-      key.target.position.copy(camera.position).add(camera.getWorldDirection(new Vector3()))
-      key.intensity = 1.4 * (stage.environment?.light?.intensity ?? 1)
+      key.intensity = (sunBody ? 2.4 : 1.4) * (stage.environment?.light?.intensity ?? 1)
+      // in space the night side stays dark
+      fill.intensity = sunBody || stage.environment?.sky === 'space' ? 0.15 : 1.6
+      scenery?.update(camera)
       for (const l of loaded) {
         const pose = objectPoseAt(l.object, track, t, { light: opts.light, still: drawOpts.still })
         const k = (OBJECT_SIZE * pose.scale) / (2 * l.radius)
@@ -179,6 +212,7 @@ export async function spaceGl(
     },
     dispose() {
       canvas.remove()
+      scenery?.dispose()
       for (const l of loaded) disposeObject(l.root)
       renderer.dispose()
       renderer.forceContextLoss()

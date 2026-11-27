@@ -45,8 +45,48 @@ function hermite(points: Vec3[], at: number[], i: number, u: number): Vec3 {
   ) as Vec3
 }
 
+const unit = (v: Vec3): Vec3 => {
+  const l = Math.hypot(...v) || 1
+  return [v[0] / l, v[1] / l, v[2] / l]
+}
+const same = (a: Vec3, b: Vec3) => dist(a, b) < 1e-6
 /** the shortest turn from angle a to b, degrees, at u */
-const angle = (a: number, b: number, u: number) => a + (((((b - a) % 360) + 540) % 360) - 180) * u
+const turnTo = (a: number, b: number, u: number) => a + (((((b - a) % 360) + 540) % 360) - 180) * u
+
+/**
+ * Between two city stops over the same globe: the eye along the great circle at the stops'
+ * heights, raised in the middle by 0.4 × the angle × the radius (at most 1.5 radii), looking
+ * down at the surface, so the camera never goes through the planet (9.3); null otherwise
+ */
+function globeFlight(a: ResolvedStop, b: ResolvedStop, u: number): SpaceCamera | null {
+  const oa = a.orbit
+  const ob = b.orbit
+  if (!oa || !ob || !same(oa.center, ob.center) || oa.radius !== ob.radius) return null
+  const c = oa.center
+  const da = unit(a.view.eye.map((v, k) => v - c[k]!) as Vec3)
+  const db = unit(b.view.eye.map((v, k) => v - c[k]!) as Vec3)
+  const cos = Math.max(-1, Math.min(1, da[0] * db[0] + da[1] * db[1] + da[2] * db[2]))
+  const angle = Math.acos(cos)
+  let dir: Vec3
+  if (angle < 1e-6) dir = da
+  else {
+    const s = Math.sin(angle)
+    const wa = Math.sin((1 - u) * angle) / s
+    const wb = Math.sin(u * angle) / s
+    dir = unit([0, 1, 2].map((k) => da[k]! * wa + db[k]! * wb) as Vec3)
+  }
+  const lift = Math.min(0.4 * angle * oa.radius, 1.5 * oa.radius) * Math.sin(Math.PI * u)
+  const alt = oa.alt + (ob.alt - oa.alt) * u + lift
+  const at = (r: number) => [0, 1, 2].map((k) => c[k]! + dir[k]! * r) as Vec3
+  const up = [0, 1, 2].map((k) => a.up[k]! + (b.up[k]! - a.up[k]!) * u) as Vec3
+  return {
+    eye: at(oa.radius + alt),
+    target: at(oa.radius),
+    up,
+    fov: a.view.fov + (b.view.fov - a.view.fov) * u,
+    roll: turnTo(a.view.roll, b.view.roll, u),
+  }
+}
 
 /**
  * The camera at driver t over the resolved stops, `at` their path lengths (`pathLengths`,
@@ -67,6 +107,8 @@ export function spaceCameraAt(
   if (i === last || u <= 0) return { ...a.view, up: a.up }
   const b = stops[i + 1]!
   if (u >= 1) return { ...b.view, up: b.up }
+  const flight = globeFlight(a, b, u)
+  if (flight) return flight
   // equal path lengths (a stop whose eye did not move): spread the segment over u alone
   const lengths = at[i + 1]! > at[i]! ? at : stops.map((_, k) => k)
   const eyes = stops.map((s) => s.view.eye)
@@ -77,6 +119,6 @@ export function spaceCameraAt(
     target: hermite(targets, lengths, i, u),
     up,
     fov: a.view.fov + (b.view.fov - a.view.fov) * u,
-    roll: angle(a.view.roll, b.view.roll, u),
+    roll: turnTo(a.view.roll, b.view.roll, u),
   }
 }

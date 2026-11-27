@@ -17,7 +17,10 @@ const loaders: Record<StageKind, () => Promise<{ kind: StageKindModule }>> = {
   // three.js only when a space needs WebGL; the plain runtime (site/space.ts) has none
   space: () =>
     import('./space/index').then((m) => {
-      m.setSpaceGl(() => import('./space/webgl'))
+      m.setSpaceGl(
+        () => import('./space/webgl'),
+        () => import('./space/bodies/maps').then((b) => b.BODY_MAPS),
+      )
       return m
     }),
 }

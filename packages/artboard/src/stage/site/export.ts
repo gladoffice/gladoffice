@@ -8,6 +8,7 @@
  * section's still, and every section's still for reduced motion. Loaded only on export.
  */
 import type { ArtboardDocument, DocKind } from '../../types'
+import type { Stage } from '../../types-stage'
 import { stageRuntime, type StageRuntime } from '../space/needs'
 import { stageOf, stageStops } from '../edit'
 import { pageShot, type StageShot } from '../shot'
@@ -24,6 +25,13 @@ const STAGE_CSS =
   // a website page's fill goes under its stage (the backdrop carries it), its page box clear
   '.gladoffice-stage-backdrop~* [data-artboard-page],.gladoffice-stage-backdrop~[data-artboard-page]{background:transparent!important}' +
   '.gladoffice-stage-backdrop>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}'
+
+/** a space's body maps for the runtime (`./space-assets`, loaded only for a space) */
+async function assetsOf(stage: Stage, single: boolean, out: Map<string, string | Uint8Array>) {
+  if (stage.kind !== 'space' || !stage.objects?.some((o) => o.body)) return {}
+  const assets = await (await import('./space-assets')).spaceAssets(stage, single, out)
+  return assets ? { assets } : {}
+}
 
 /** JSON safe inside a script element */
 const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
@@ -105,6 +113,7 @@ export async function withStage(
         fills: stageStops(doc).map((s) =>
           fillToCss(doc.pages.find((p) => p.id === s.id)!.background),
         ),
+        ...(await assetsOf(doc.stage, single, out)),
       }
       out.set(
         'index.html',
@@ -135,7 +144,14 @@ export async function withStage(
           stills.push(file)
         }
       }
-      const data: StageData = { host: 'site', stage, stops: rest.stops, ...size, stills }
+      const data: StageData = {
+        host: 'site',
+        stage,
+        stops: rest.stops,
+        ...size,
+        stills,
+        ...(await assetsOf(stage, single, out)),
+      }
       // the page's fill under the stage (page fill, stage, content, as in the editor)
       const fill = fillToCss(page.background).replace(/"/g, '&quot;')
       const backdrop = `<div class="gladoffice-stage-backdrop" aria-hidden="true" style="background:${fill}"><img alt="" src="${stills[0]}"></div>`

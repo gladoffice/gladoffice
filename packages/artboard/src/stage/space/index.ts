@@ -14,18 +14,24 @@ import type { Track } from '../track'
 import { spaceNeedsGl } from './needs'
 import { hasField, paintSpace } from './paint'
 import { rememberSpace, spacePlanes } from './planes'
+import type { BodyMaps } from './scenery'
 import type { SpaceGl } from './webgl'
 
 const loadDraw = () => import('../../lightfield/draw').then((m) => m.drawField)
 
 type LoadGl = () => Promise<typeof import('./webgl')>
+type LoadMaps = () => Promise<BodyMaps>
 /**
  * The WebGL part (three.js), given by the host: the editor's `loadStageKind` imports it on
- * use, `stage-space-3d.js` bundles it, `stage-space.js` has none (its stages need none)
+ * use, `stage-space-3d.js` bundles it, `stage-space.js` has none (its stages need none).
+ * `maps`: the bodies' pictures where a frame brings none (the editor's own; an export's
+ * frame carries its copies, `StageFrame.assets`).
  */
 let loadGl: LoadGl | null = null
-export function setSpaceGl(load: LoadGl): void {
+let loadMaps: LoadMaps = async () => ({})
+export function setSpaceGl(load: LoadGl, maps?: LoadMaps): void {
   loadGl = load
+  if (maps) loadMaps = maps
 }
 
 const asSpace = (stage: Stage): SpaceStage => (stage.kind === 'space' ? stage : { kind: 'space' })
@@ -91,11 +97,13 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
       return Promise.resolve()
     }
     if (gl) return gl.update(space, current).then(paint)
-    glStarting ??= loadGl()
-      .then((m) =>
+    const gl3d = loadGl
+    glStarting ??= Promise.all([gl3d(), frame.assets ?? loadMaps()])
+      .then(([m, maps]) =>
         m.spaceGl(glBox, space, current, frame, {
           pixelRatio: frame.light ? 1 : Math.min(2, doc.defaultView?.devicePixelRatio ?? 1),
           light: frame.light,
+          maps,
         }),
       )
       .then((made) => {
@@ -213,7 +221,8 @@ async function still(
     // the 3D scene drawn once off the page, over the field
     const box = document.createElement('div')
     try {
-      const gl = await (await loadGl()).spaceGl(box, space, track, px, { pixelRatio: 1, light })
+      const [m, maps] = await Promise.all([loadGl(), loadMaps()])
+      const gl = await m.spaceGl(box, space, track, px, { pixelRatio: 1, light, maps })
       gl.draw(t)
       ctx.drawImage(gl.canvas, 0, 0, px.width, px.height)
       gl.dispose()

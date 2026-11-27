@@ -27,6 +27,8 @@ export interface StageData {
   stills?: string[]
   /** a deck: each stop's slide fill (CSS), painted under the live layer */
   fills?: string[]
+  /** the kind's built-in pictures the export copied, by name (a space's body maps) */
+  assets?: Record<string, string>
 }
 
 /** the deck runtime's event on every slide change (export/html/shells.ts DECK_RUNTIME) */
@@ -128,6 +130,7 @@ export function runDeck(kind: StageKindModule, data: StageData, doc: Document = 
     mode: 'show',
     reduced,
     light: lightMode(),
+    ...(data.assets ? { assets: data.assets } : {}),
   })
   const fill = fillHost(stageBox, data)
   // the live layer draws: the slides' stills and fills step aside
@@ -248,6 +251,7 @@ export function runSite(
     mode: 'show',
     reduced: false,
     light,
+    ...(data.assets ? { assets: data.assets } : {}),
   })
   linked?.(host, track, tops, max, light)
   if (still) still.style.visibility = 'hidden'

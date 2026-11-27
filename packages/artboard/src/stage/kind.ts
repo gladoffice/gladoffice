@@ -14,6 +14,8 @@ export interface StageFrame {
   reduced: boolean
   /** phones and thumbnails (docs/spec/slides-stage.md, 2.6) */
   light: boolean
+  /** an export's addresses of the kind's built-in pictures by name (a space's body maps, 9.7) */
+  assets?: Readonly<Record<string, string>>
 }
 
 export interface StageLayer {

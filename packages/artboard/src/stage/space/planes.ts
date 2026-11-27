@@ -11,7 +11,8 @@ import type { Track } from '../track'
 import { focalPx, placeMatrix, planeCss, viewMatrix, type Mat4 } from '../view'
 import { UNIT_HEIGHT } from '../road/camera'
 import { pathLengths, spaceCameraAt, type SpaceCamera } from './path'
-import { resolveSpace, type ResolvedStop } from './resolve'
+import { OBJECT_SIZE, objectPoseAt } from './motion'
+import { resolveSpace, type GlobeAt, type ResolvedStop } from './resolve'
 
 /** a board farther than this (units) has faded out; it fades over the last fifth */
 export const SHOW_FAR = 40000
@@ -37,9 +38,22 @@ export interface SpaceShot {
   view: Mat4
 }
 
+/** the first Earth's place at each stop, for city stops (9.5) */
+function globeAt(track: Track, stage: SpaceStage | undefined) {
+  const earth = stage?.objects?.find((o) => o.body === 'earth')
+  if (!earth) return undefined
+  return (i: number): GlobeAt => {
+    const pose = objectPoseAt(earth, track, i)
+    return { center: pose.at, radius: (OBJECT_SIZE * pose.scale) / 2, quat: pose.quat }
+  }
+}
+
 /** the resolved stops and the camera at t */
-export function spaceShot(track: Track, t: number): SpaceShot {
-  const stops = resolveSpace(track.stops.map((s) => s.stop))
+export function spaceShot(track: Track, t: number, stage = stages.get(track)): SpaceShot {
+  const stops = resolveSpace(
+    track.stops.map((s) => s.stop),
+    globeAt(track, stage),
+  )
   const camera = spaceCameraAt(stops, pathLengths(stops), t)
   return { stops, camera, view: viewMatrix(camera.eye, camera.target, camera.up, camera.roll) }
 }
@@ -54,7 +68,7 @@ function facing(plane: Mat4, eye: readonly number[]): boolean {
 
 export function spacePlanes(track: Track, t: number, stage = stages.get(track)): PlaneShot[] {
   if (!track.stops.length) return []
-  const { stops, camera, view } = spaceShot(track, t)
+  const { stops, camera, view } = spaceShot(track, t, stage)
   const k = spaceUnitPx(track)
   const perspective = `perspective(${r2(focalPx(track.height, camera.fov))}px) `
   const [a, b] = between(track, t)

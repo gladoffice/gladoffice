@@ -10,6 +10,9 @@ import type { Track } from '../track'
 import { UNIT_HEIGHT } from '../road/camera'
 import { axisQ, BOUNCE_ARC, mulQ, quatOfPose, slerp, SQUASH_SPAN, type Quat } from '../model/motion'
 
+/** an object of scale 1 stands as tall as a board: its bounding sphere 1080 units across */
+export const OBJECT_SIZE = UNIT_HEIGHT
+
 /** a pose on its way: `burst` 0 → 1 → 0 while the meshes fly apart; `sx`, `sy` the squash */
 export interface MovingSpacePose {
   at: Vec3
