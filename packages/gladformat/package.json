@@ -6,8 +6,7 @@
   "type": "module",
   "description": "Package plumbing shared by the git-friendly formats (.gladdoc, .gladsheet): XML, deterministic ZIP, OPC relationships, stable JSON",
   "exports": {
-    ".": "./src/index.ts",
-    "./version": "./src/version.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

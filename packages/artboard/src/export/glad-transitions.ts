@@ -5,7 +5,7 @@
  * growing list). A list of names only, so the reader loads no motion code (the effects
  * themselves are animation/effects/transitions.ts, docs/spec/motion.md).
  */
-import { isCatalogName } from '@gladoffice/gladformat/version'
+import { isCatalogName } from '@gladoffice/platform/catalog-name'
 
 export const GLAD_TRANSITIONS: ReadonlySet<string> = new Set([
   ...['fade', 'push', 'zoom', 'wipe', 'split', 'circle', 'cover', 'uncover', 'dissolve'],

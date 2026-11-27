@@ -2,7 +2,7 @@
 // An instrument this version does not know (docs/format/README.md, Names from a growing list):
 // kept verbatim with its parameters, written back, played as the piano.
 import { describe, expect, it } from 'vitest'
-import { CATALOG_NAME } from '@gladoffice/gladformat/version'
+import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 import {
   MusicFileError,
   PRESET_NAMES,

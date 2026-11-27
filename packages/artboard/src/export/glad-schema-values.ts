@@ -19,7 +19,7 @@ import { BLEND_MODES } from '../template-rules/composite-rules.mjs'
 import { GRAIN_KINDS } from '../textures/grain'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
 import { GLAD_TRANSITIONS } from './glad-transitions'
-import { CATALOG_NAME } from '@gladoffice/gladformat/version'
+import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 
 export type Schema = Record<string, unknown>
 /** a level's fields and their schemas (`false`: never written, `true`: any value) */

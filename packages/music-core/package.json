@@ -29,7 +29,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@gladoffice/gladformat": "*",
     "@gladoffice/platform": "*",
     "@tonaljs/chord": "6.2.1",
     "@tonaljs/key": "4.11.4",

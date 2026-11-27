@@ -4,7 +4,7 @@
 import type { ArtboardDocument, Page } from '../types'
 import type { ModelPose, Stage, StageStop, StripHero, StripItem, StripRole } from '../types-stage'
 import { isEasingId } from '../animation/easing'
-import { isCatalogName } from '@gladoffice/gladformat/version'
+import { isCatalogName } from '@gladoffice/platform/catalog-name'
 import { GLB_DATA_URL } from '../model3d/glb-url'
 import { glbLoadsOutside } from '../model3d/glad'
 import { sanitizeField } from '../lightfield/params'

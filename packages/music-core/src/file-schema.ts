@@ -8,7 +8,7 @@
 import { MAX_BARS, MAX_FORM, MAX_SECTIONS, MAX_TRACKS } from './file'
 import { BAR_KEY, FILE_SCHEMA } from './file-text'
 import { PRESET_NAMES, TRACK_CLEFS } from './model'
-import { CATALOG_NAME } from '@gladoffice/gladformat/version'
+import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 
 const object = (
   properties: Record<string, unknown>,

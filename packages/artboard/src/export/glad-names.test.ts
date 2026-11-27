@@ -3,7 +3,7 @@
 // kept verbatim and written back; a malformed one is still dropped.
 import { describe, expect, it } from 'vitest'
 import { packPackage, unpackPackage } from '@gladoffice/platform/package-folder'
-import { CATALOG_NAME } from '@gladoffice/gladformat/version'
+import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 import { GLADOFFICE_MIME } from './formats'
 import { newNotes } from './glad-files'
 import { readGlad, writeGlad } from './glad-package'

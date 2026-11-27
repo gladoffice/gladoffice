@@ -13,7 +13,7 @@ import {
   writeMusicText,
 } from './file-text'
 import { sectionMixFields } from './section-mix'
-import { CATALOG_NAME } from '@gladoffice/gladformat/version'
+import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 import {
   ARTICULATIONS,
   DURATION_BASES,

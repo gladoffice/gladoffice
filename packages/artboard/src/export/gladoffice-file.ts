@@ -55,7 +55,7 @@ import { GLAD_DOC_KINDS, GLAD_FORMAT, GLAD_SCHEMA_VERSION, GLAD_MUSIC_SCORE } fr
 import { sanitizeChart } from './glad-chart'
 import { validCamera } from './glad-transitions'
 import { layoutOfPage } from '../masters/masters'
-import { isCatalogName } from '@gladoffice/gladformat/version'
+import { isCatalogName } from '@gladoffice/platform/catalog-name'
 import { checkSchemaAndFields, dropStrays, elementProblem, isFiniteNumber } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
 import { isDefaultFonts, sanitizeFonts } from './glad-fonts'
