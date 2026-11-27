@@ -1061,12 +1061,11 @@ function sanitizeExtras(doc: ArtboardDocument) {
     visit(page.elements)
   }
   // a canvas stage's decorations are elements too (docs/spec/slides-stage.md, 10.1)
-  for (const holder of [doc, ...doc.pages]) {
-    const stage = holder.stage
+  for (const { stage } of [doc, ...doc.pages]) {
     if (stage?.kind !== 'canvas' || !stage.decorations) continue
     stage.decorations = stage.decorations.filter((d) => elementProblem(d.element) === null)
-    if (!stage.decorations.length) delete stage.decorations
-    visit((stage.decorations ?? []).map((d) => d.element))
+    if (stage.decorations.length) visit(stage.decorations.map((d) => d.element))
+    else delete stage.decorations
   }
 }
 

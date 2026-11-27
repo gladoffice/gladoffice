@@ -213,10 +213,9 @@ const LIBRARY: ShapeDef[] = [
   },
   {
     id: 'circle',
-    name: 'Circle',
+    name: 'Circle', // two half circles: one arc ending where it starts draws nothing once rounded
     group: 'basic',
     tags: ['ellipse', 'oval', 'round'],
-    // two half circles: one arc that ends where it starts draws nothing once rounded
     path: 'M50,0 A50,50 0 1,1 50,100 A50,50 0 1,1 50,0Z',
   },
   { id: 'triangle', name: 'Triangle', group: 'basic', tags: ['delta'], path: 'M50,0L100,100H0Z' },
