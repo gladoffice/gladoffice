@@ -3121,6 +3121,31 @@ export const en = {
   'Move|3D object gizmo': 'Move|3D object gizmo',
   'Resize|3D object gizmo': 'Resize|3D object gizmo',
   'Turn|3D object gizmo': 'Turn|3D object gizmo',
+  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10)
+  '2D canvas|stage kind': '2D canvas|stage kind',
+  'Slight depth|canvas stage': 'Slight depth|canvas stage',
+  'Decorations|canvas stage': 'Decorations|canvas stage',
+  'Shape|canvas decoration': 'Shape|canvas decoration',
+  'Text|canvas decoration': 'Text|canvas decoration',
+  'Picture…|canvas decoration': 'Picture…|canvas decoration',
+  'Lift|canvas decoration': 'Lift|canvas decoration',
+  'Remove|canvas decoration': 'Remove|canvas decoration',
+  'Move the selected elements onto the plane|canvas stage':
+    'Move the selected elements onto the plane|canvas stage',
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+    'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage',
+  'Canvas map|canvas stage': 'Canvas map|canvas stage',
+  'Scale|canvas map': 'Scale|canvas map',
+  'Turn|canvas map': 'Turn|canvas map',
+  // ── continuous stage: what PowerPoint does not play (docs/spec/slides-stage.md, 5)
+  'PowerPoint leaves out: {list}|stage pptx notice':
+    'PowerPoint leaves out: {list}|stage pptx notice',
+  "the hero's walk and jumps|stage pptx loss": "the hero's walk and jumps|stage pptx loss",
+  'the parallax layers|stage pptx loss': 'the parallax layers|stage pptx loss',
+  'the flight along the road|stage pptx loss': 'the flight along the road|stage pptx loss',
+  'the bounce and burst moves|stage pptx loss': 'the bounce and burst moves|stage pptx loss',
+  "the plane's lean|stage pptx loss": "the plane's lean|stage pptx loss",
+  "the decorations' lift|stage pptx loss": "the decorations' lift|stage pptx loss",
   // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
   'Depth road|stage kind': 'Depth road|stage kind',
   'Route map|depth road': 'Route map|depth road',

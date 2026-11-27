@@ -10,17 +10,17 @@ import PageRenderer from './PageRenderer.svelte'
 
 // the road's billboards ahead: which pictures the backdrop hands the layer
 const faceCalls = vi.hoisted(() => [] as unknown[][])
-vi.mock('../../stage/road/faces', async (importOriginal) => {
-  const real = await importOriginal<typeof import('../../stage/road/faces')>()
+vi.mock('../../stage/faces', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../../stage/faces')>()
   return {
     ...real,
-    setRoadFaces: (...args: Parameters<typeof real.setRoadFaces>) => {
+    setStageFaces: (...args: Parameters<typeof real.setStageFaces>) => {
       faceCalls.push(args)
-      real.setRoadFaces(...args)
+      real.setStageFaces(...args)
     },
   }
 })
-vi.mock('../../stage/road/slide-faces', () => ({
+vi.mock('../../stage/slide-faces', () => ({
   slideFace: async (_doc: unknown, id: string | undefined) => `data:image/png;base64,${id}`,
 }))
 

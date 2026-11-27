@@ -10,6 +10,7 @@ import { glbLoadsOutside } from '../model3d/glad'
 import { sanitizeField } from '../lightfield/params'
 import type { StageStopRef } from './track'
 import { MAX_STRIP_ITEMS } from './edit'
+import { sanitizeCanvas } from './canvas/sanitize'
 
 /** at most this much SVG in a strip's `assets` (chars) */
 const MAX_ASSET_CHARS = 2 * 1024 * 1024
@@ -231,6 +232,8 @@ export function sanitizeStage(raw: unknown, stops?: readonly StageStopRef[]): St
         width: num(raw.width) && raw.width > 0 ? Math.min(raw.width, 1_000_000) : undefined,
       })
     }
+    case 'canvas':
+      return sanitizeCanvas(raw, base, ids)
     default:
       return null
   }
@@ -248,6 +251,10 @@ export function rekeyStage(stage: Stage, ids: ReadonlyMap<string, string>): Stag
         const to = ids.get(id)
         return to === undefined ? [] : [[to, stop]]
       }),
+    )
+  if (copy.kind === 'canvas' && copy.boards)
+    copy.boards = Object.fromEntries(
+      Object.entries(copy.boards).flatMap(([id, b]) => (ids.has(id) ? [[ids.get(id)!, b]] : [])),
     )
   if (copy.kind === 'strip' && copy.items)
     copy.items = copy.items.flatMap((item) => {

@@ -1075,6 +1075,14 @@ function sanitizeExtras(doc: ArtboardDocument) {
     sanitizeLayout(page as unknown as Record<string, unknown>, 'page')
     visit(page.elements)
   }
+  // a canvas stage's decorations are elements too (docs/spec/slides-stage.md, 10.1)
+  for (const holder of [doc, ...doc.pages]) {
+    const stage = holder.stage
+    if (stage?.kind !== 'canvas' || !stage.decorations) continue
+    stage.decorations = stage.decorations.filter((d) => elementProblem(d.element) === null)
+    if (!stage.decorations.length) delete stage.decorations
+    visit((stage.decorations ?? []).map((d) => d.element))
+  }
 }
 
 /** Parse + validate a document as the model holds it, as JSON text (every page inline, the

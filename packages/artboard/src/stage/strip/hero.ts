@@ -47,7 +47,10 @@ export function sampleHeroFrames(
   const tree = Object.fromEntries(
     Object.entries(meta.bones)
       .filter(([, b]) => b.pivot)
-      .map(([id, b]) => [id, { parent: rig.bones[id]?.parent ?? b.parent ?? null, pivot: b.pivot! }]),
+      .map(([id, b]) => [
+        id,
+        { parent: rig.bones[id]?.parent ?? b.parent ?? null, pivot: b.pivot! },
+      ]),
   )
   const ground = typeof meta.ground === 'number' ? meta.ground : null
   const asset = { view: meta.view ?? 'side', poses: meta.poses }
@@ -58,7 +61,11 @@ export function sampleHeroFrames(
     if (motion) {
       const keys = cycleKeys(motion, rig, asset)
       const names = [...new Set(keys.flatMap((key) => Object.keys(key.values)))]
-      matrices = boneMatrices(tree, ground, motionAt(keys, motion, names, share * motion.duration).values)
+      matrices = boneMatrices(
+        tree,
+        ground,
+        motionAt(keys, motion, names, share * motion.duration).values,
+      )
     }
     // the lowest foot on the ground line: the arc, not the motion, lifts the hero
     if (ground !== null && feet.length) {
@@ -70,7 +77,9 @@ export function sampleHeroFrames(
         ),
       )
       const shift = translate(0, ground - lowest)
-      matrices = Object.fromEntries(Object.entries(matrices).map(([id, m]) => [id, multiply(shift, m)]))
+      matrices = Object.fromEntries(
+        Object.entries(matrices).map(([id, m]) => [id, multiply(shift, m)]),
+      )
     }
     return Object.fromEntries(Object.entries(matrices).map(([id, m]) => [id, round(m)]))
   }

@@ -320,7 +320,7 @@
         if (!config.toPptx) return
         // one slide size: a design's pages of other heights fit the first page's
         const { pptxDocument } = await import('../../export/pptx-pages')
-        const { bytes, skipped } = await config.toPptx(pptxDocument(doc))
+        const { bytes, skipped, stageLosses } = await config.toPptx(pptxDocument(doc))
         saved = await save(
           new Blob([bytes.slice()], {
             type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -329,6 +329,11 @@
         )
         if (saved && skipped)
           toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
+        // the stage's moves PowerPoint does not play (docs/spec/slides-stage.md, 5)
+        if (saved && stageLosses?.length)
+          toast(
+            t('PowerPoint leaves out: {list}|stage pptx notice', { list: stageLosses.join(', ') }),
+          )
       } else if (format === 'docx') {
         // Design → Word (docs/spec/design-docx-export.md): the converter loads on this
         // export; the document's fonts load first, or text is measured in fallback faces

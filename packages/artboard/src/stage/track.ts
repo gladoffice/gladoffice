@@ -41,6 +41,7 @@ export const KIND_DEFAULTS: Record<
   strip: { gap: 'width', duration: 1600, ease: 'glide' },
   model: { gap: 1, duration: 1400, ease: 'settle' },
   road: { gap: 3000, duration: 1500, ease: 'glide' },
+  canvas: { gap: 1, duration: 1500, ease: 'glide' },
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
@@ -56,8 +57,13 @@ export function stageTrack(
   let at = 0
   const stops = refs.map(({ id }, index): TrackStop => {
     const stop = stage.stops?.[id] ?? {}
-    // a model's stops are its indices: it has no world distance
-    const gap = index === 0 ? 0 : stage.kind === 'model' ? 1 : Math.max(0, stop.gap ?? defaultGap)
+    // a model's and a canvas's stops are their indices: they have no world distance
+    const gap =
+      index === 0
+        ? 0
+        : KIND_DEFAULTS[stage.kind].gap === 1
+          ? 1
+          : Math.max(0, stop.gap ?? defaultGap)
     at += gap
     return {
       id,

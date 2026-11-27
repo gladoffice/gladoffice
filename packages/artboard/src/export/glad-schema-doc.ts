@@ -156,6 +156,31 @@ export const STAGE: Schema = {
       ['kind', 'theme'],
       true,
     ),
+    // a canvas keeps fields it does not know (docs/spec/slides-stage.md, 10.1)
+    obj(
+      {
+        kind: { const: 'canvas' },
+        ...stageBase,
+        boards: {
+          type: 'object',
+          additionalProperties: obj(
+            { x: at(1e6), y: at(1e6), rotation: at(180), scale: range(0.05, 20), fill: str },
+            ['x', 'y'],
+          ),
+        },
+        decorations: list(
+          obj({ element: { $ref: '#/$defs/element' }, lift: range(0, 1000) }, ['element']),
+          { maxItems: 200 },
+        ),
+        plane: str,
+        card: {
+          anyOf: [{ type: 'null' }, obj({ fill: str, radius: range(0, 2000), shadow: bool })],
+        },
+        depth: { anyOf: [{ type: 'null' }, obj({ tilt: range(0, 20) })] },
+        tiltAtRest: bool,
+      },
+      ['kind'],
+    ),
   ],
 }
 

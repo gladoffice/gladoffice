@@ -16,6 +16,7 @@ import { stillPolicy } from '../../animation/reduce'
 import { drawableDocument } from '../../media/unknown-appearance'
 import { t, textIn } from '../../i18n'
 import { collectFonts, embeddedFontCss, type ExportFonts } from '../../fonts/embed'
+import { decorationPages } from '../../stage/edit'
 import type { ArtboardDocument, CanvasElement, ColorScheme, DocKind, Page } from '../../types'
 import type { StageShot } from '../../stage/shot'
 import { overrideAt } from '../../layout/breakpoints'
@@ -549,7 +550,8 @@ export async function exportHtmlFiles(
     kind === 'site' || kind === 'app'
       ? { ...inlined, pages: inlined.pages.map((p) => hoverReadable(p)) }
       : inlined
-  const embedded = await collectFonts(ready.pages)
+  // a canvas stage's decorations draw text too: their fonts go with the pages' (slides-stage.md, 10.4)
+  const embedded = await collectFonts([...ready.pages, ...decorationPages(ready)])
   onMissingFonts?.(embedded.missing)
   // the pause toggle speaks the document's language; only motion that never ends needs it
   // (docs/spec/motion.md, 1.5)

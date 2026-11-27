@@ -2,7 +2,7 @@
 /**
  * The depth road stage kind (docs/spec/slides-stage.md, 3.3): one canvas the frame's size
  * drawing the scenery's light field with the road's camera, the slides ahead as billboards
- * in `edit` mode (their pictures from `setRoadFaces`, `./faces`), stills as PNG, and the
+ * in `edit` mode (their pictures from `setStageFaces`, `../faces`), stills as PNG, and the
  * billboard planes the host lays the slides out by.
  */
 import { canonicalJson } from '@gladoffice/platform/canonical-json'
@@ -14,7 +14,7 @@ import type { RoadStage, Stage } from '../../types-stage'
 import type { StageFrame, StageKindModule, StageLayer } from '../kind'
 import type { Track } from '../track'
 import { rememberStage, roadPlanes } from './camera'
-import { onRoadFaces, type RoadFaces } from './faces'
+import { onStageFaces, type StageFaces } from '../faces'
 import { facesAhead, paintRoad, type FacePicture } from './paint'
 
 const loadDraw = () => import('../../lightfield/draw').then((m) => m.drawField)
@@ -36,7 +36,7 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
   rememberStage(current, road)
   let draw: Awaited<ReturnType<typeof loadDraw>> | null = null
   let lastT: number | null = null
-  let faces: RoadFaces | null = null
+  let faces: StageFaces | null = null
   /** the pictures asked for, by stop index (a promise while it loads) */
   const pictures = new Map<number, FacePicture | null | Promise<void>>()
   let gone = false
@@ -117,7 +117,7 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
       canvas.remove()
     },
   }
-  onRoadFaces(layer, (next) => {
+  onStageFaces(layer, (next) => {
     faces = next
     pictures.clear()
     paint()

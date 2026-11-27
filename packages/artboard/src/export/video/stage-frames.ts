@@ -110,6 +110,8 @@ export function planeMatrix(transform: string, w: number, h: number, perspective
   )
   const cx = w / 2
   const cy = h / 2
+  // a plane may carry its own perspective first (a canvas's lean, slides-stage.md 10.3)
+  if (fns[0]?.[0] === 'perspective') perspective = parseFloat(fns.shift()![1][0]!) || perspective
   const at = (px: number, py: number): [number, number] => {
     // CSS applies the last function first, about the transform origin
     let p: Point = [px - cx, py - cy, 0]

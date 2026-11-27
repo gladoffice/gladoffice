@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createDocument, createPage } from '../utils/factory'
 import type { ArtboardDocument } from '../types'
 import * as models from './model/pptx'
-import { withStagePptx } from './pptx'
+import { stagePptxLosses, withStagePptx } from './pptx'
 
 // a test kind with a fixed still: the real kinds draw with a canvas (a road) or as SVG (a
 // strip); the exports' handling of each still's type is what these tests check
@@ -64,5 +64,33 @@ describe('the stage in PowerPoint', () => {
   it('a deck without a stage is left as it is', async () => {
     const doc = { ...deck('strip'), stage: undefined }
     expect(await withStagePptx(doc)).toBe(doc)
+  })
+
+  it('the PowerPoint notice names what the stage loses, per kind', () => {
+    expect(stagePptxLosses({ kind: 'strip', theme: 'meadow' })).toEqual([
+      "the hero's walk and jumps|stage pptx loss",
+      'the parallax layers|stage pptx loss',
+    ])
+    expect(stagePptxLosses({ kind: 'road', theme: 'neon' })).toEqual([
+      'the flight along the road|stage pptx loss',
+    ])
+    const model = {
+      kind: 'model' as const,
+      src: '',
+      bounds: { center: [0, 0, 0] as [number, number, number], radius: 1 },
+    }
+    // a model's straight and spin moves map to Morph; bounce and burst do not
+    expect(stagePptxLosses(model)).toEqual([])
+    expect(stagePptxLosses({ ...model, stops: { a: { motion: 'burst' } } })).toEqual([
+      'the bounce and burst moves|stage pptx loss',
+    ])
+    // a flat canvas maps whole; depth loses its lean, and lift only with depth
+    expect(stagePptxLosses({ kind: 'canvas' })).toEqual([])
+    const lifted = [{ element: { id: 'd' } as never, lift: 200 }]
+    expect(stagePptxLosses({ kind: 'canvas', decorations: lifted })).toEqual([])
+    expect(stagePptxLosses({ kind: 'canvas', depth: {}, decorations: lifted })).toEqual([
+      "the plane's lean|stage pptx loss",
+      "the decorations' lift|stage pptx loss",
+    ])
   })
 })

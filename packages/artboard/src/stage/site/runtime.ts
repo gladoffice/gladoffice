@@ -26,6 +26,8 @@ export interface StageData {
   stills?: string[]
   /** a deck: each stop's slide fill (CSS), painted under the live layer */
   fills?: string[]
+  /** a canvas: each decoration's SVG markup, by its element id (10.4) */
+  art?: Record<string, string>
 }
 
 /** the deck runtime's event on every slide change (export/html/shells.ts DECK_RUNTIME) */

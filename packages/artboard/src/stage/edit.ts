@@ -156,4 +156,24 @@ export function pruneStage(stage: Stage, stops: readonly StageStopRef[]): void {
   }
   if (stage.kind === 'strip' && stage.items)
     stage.items = stage.items.filter((i) => ids.has(i.stop))
+  if (stage.kind === 'canvas' && stage.boards)
+    for (const id of Object.keys(stage.boards)) if (!ids.has(id)) delete stage.boards[id]
+}
+
+/**
+ * A canvas stage's decorations as pages (one per stage that has any), so the exports collect
+ * their fonts with the pages' own (docs/spec/slides-stage.md, 10.4)
+ */
+export function decorationPages(doc: ArtboardDocument): Page[] {
+  return [doc, ...doc.pages].flatMap((holder) => {
+    const stage = holder.stage
+    if (stage?.kind !== 'canvas' || !stage.decorations?.length) return []
+    return [
+      {
+        id: 'canvas-decorations',
+        background: 'transparent',
+        elements: stage.decorations.map((d) => d.element),
+      } as Page,
+    ]
+  })
 }

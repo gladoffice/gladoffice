@@ -127,13 +127,13 @@ describe('Stage mode in a video', () => {
 })
 
 describe('the kind chooser', () => {
-  it('a deck without a stage offers the three kinds', async () => {
+  it('a deck without a stage offers the kinds', async () => {
     await openDeck([page('a'), page('b')])
     await enterStage()
     const kinds = [...document.querySelectorAll<HTMLElement>('[data-stage-kind]')].map(
       (b) => b.dataset.stageKind,
     )
-    expect(kinds).toEqual(['strip', 'model', 'road', 'none'])
+    expect(kinds).toEqual(['strip', 'model', 'road', 'canvas', 'none'])
     // a choice sets the kind's default stage, one undo step
     const before = editor.past.length
     document.querySelector<HTMLElement>('[data-stage-kind="road"]')!.click()

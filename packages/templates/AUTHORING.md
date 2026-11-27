@@ -1756,7 +1756,18 @@ Check with `bun tools/stage-check.ts <slug>` (the reader must keep the stage unc
 
 - **Kinds:** `strip` (platformer: `theme`, `hero`, `items`, `assets`), `model` (a 3D object posed
   per stop: `src` GLB data URL, `bounds`, each stop's `pose` and `motion`), `road` (billboards
-  on a light-field road: `theme`, each stop's `bend` and `gap`). Spec section 1 has every field.
+  on a light-field road: `theme`, each stop's `bend` and `gap`), `canvas` (Prezi-like: every
+  slide or section a board placed on one plane by `boards[stopId] = { x, y, rotation, scale }`
+  in plane units, one unit a pixel of a 1080 px high frame; `decorations` are ordinary elements
+  on the plane between the boards, each with an optional `lift`; `plane`, `card`, `depth`;
+  spec section 10). Spec section 1 has every field.
+- **Canvas.** Place the boards so each move tells something (a tilted board, a smaller board
+  zoomed into, a turn); keep at least half a board's height of plane between boards so the
+  zoom-out shows the path. A detail board lying on a larger board must sit on an empty part
+  of that slide: the larger slide's text is drawn over every card while it is in view.
+  Decorations belong between the boards, rarely over them. The card
+  is the slide's background (white unless `card.fill` or a board's `fill` says otherwise), so
+  the slide's own text needs contrast against the card, not the plane.
 - **Let the stage show.** A deck page with a stage has `"background": "transparent"` (a website
   page may keep a calm page colour: it is painted under the stage); section groups have no
   `background` field at all, and no full-bleed picture or band covers the stage. Text sits where the stage is calm

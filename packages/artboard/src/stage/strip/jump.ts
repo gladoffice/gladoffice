@@ -39,7 +39,8 @@ const smooth = (s: number) => s * s * (3 - 2 * s)
 /** the ground's height at x: the highest step over it (a gap is jumped, never stood in) */
 export function groundAt(obstacles: readonly Obstacle[], x: number): number {
   let g = 0
-  for (const o of obstacles) if (o.role === 'step' && x >= o.left && x < o.right) g = Math.max(g, o.top)
+  for (const o of obstacles)
+    if (o.role === 'step' && x >= o.left && x < o.right) g = Math.max(g, o.top)
   return g
 }
 
@@ -60,20 +61,38 @@ function needs(obstacles: readonly Obstacle[], H: number): Need[] {
     const across = (top: number): [number, number][] =>
       Array.from({ length: 9 }, (_, i) => [o.left + ((o.right - o.left) * i) / 8, top])
     // a piece floating above the hero's head is walked under
-    if ((o.role === 'block' || o.role === 'hazard') && o.bottom - groundAt(obstacles, o.left) > 1.05 * H)
+    if (
+      (o.role === 'block' || o.role === 'hazard') &&
+      o.bottom - groundAt(obstacles, o.left) > 1.05 * H
+    )
       continue
     if (o.role === 'block' || o.role === 'hazard')
-      out.push({ x0: o.left - reach, x1: o.right + reach, points: across(o.top + clear), coin: false })
+      out.push({
+        x0: o.left - reach,
+        x1: o.right + reach,
+        points: across(o.top + clear),
+        coin: false,
+      })
     else if (o.role === 'gap') {
       const edge = Math.max(groundAt(obstacles, o.left - 1e-6), groundAt(obstacles, o.right))
-      out.push({ x0: o.left - reach, x1: o.right + reach, points: across(edge + clear), coin: false })
+      out.push({
+        x0: o.left - reach,
+        x1: o.right + reach,
+        points: across(edge + clear),
+        coin: false,
+      })
     } else if (o.role === 'step') {
       const below = groundAt(
         obstacles.filter((s) => s !== o),
         o.left - 1e-6,
       )
       if (o.top > below)
-        out.push({ x0: o.left - reach, x1: o.left + reach, points: [[o.left, o.top + clear]], coin: false })
+        out.push({
+          x0: o.left - reach,
+          x1: o.left + reach,
+          points: [[o.left, o.top + clear]],
+          coin: false,
+        })
       out.push({ x0: o.right, x1: o.right + DROP * H, points: [], coin: false })
     } else if (o.role === 'coin') {
       const mid = (o.left + o.right) / 2
@@ -153,7 +172,7 @@ export function heroPose(
     const s = (x - arc.x0) / (arc.x1 - arc.x0)
     const along = way > 0 ? s : 1 - s
     if (dir !== 0 && along < 0.08) return 'jump-crouch'
-    const rising = (feetAt(arcs, obstacles, x + way) - feetAt(arcs, obstacles, x - way)) > 0
+    const rising = feetAt(arcs, obstacles, x + way) - feetAt(arcs, obstacles, x - way) > 0
     return rising ? 'jump-up' : 'jump-down'
   }
   if (dir === 0) return 'idle'

@@ -3042,4 +3042,28 @@ export default {
     'A quick round of show and tell can give everyone an idea for their next project.',
   'The page you are looking for is not here.': 'The page you are looking for is not here.',
   'Back to the home page': 'Back to the home page',
+  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10); English until translated
+  '2D canvas|stage kind': '2D canvas',
+  'Slight depth|canvas stage': 'Slight depth',
+  'Decorations|canvas stage': 'Decorations',
+  'Shape|canvas decoration': 'Shape',
+  'Text|canvas decoration': 'Text',
+  'Picture…|canvas decoration': 'Picture…',
+  'Lift|canvas decoration': 'Lift',
+  'Remove|canvas decoration': 'Remove',
+  'Move the selected elements onto the plane|canvas stage':
+    'Move the selected elements onto the plane',
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+    'Drag boards and decorations on the map; the corner handle scales, the round one turns.',
+  'Canvas map|canvas stage': 'Canvas map',
+  'Scale|canvas map': 'Scale',
+  'Turn|canvas map': 'Turn',
+  // ── continuous stage: PowerPoint notice (docs/spec/slides-stage.md, 5); English until translated
+  'PowerPoint leaves out: {list}|stage pptx notice': 'PowerPoint leaves out: {list}',
+  "the hero's walk and jumps|stage pptx loss": "the hero's walk and jumps",
+  'the parallax layers|stage pptx loss': 'the parallax layers',
+  'the flight along the road|stage pptx loss': 'the flight along the road',
+  'the bounce and burst moves|stage pptx loss': 'the bounce and burst moves',
+  "the plane's lean|stage pptx loss": "the plane's lean",
+  "the decorations' lift|stage pptx loss": "the decorations' lift",
 } satisfies Record<keyof typeof en, string>
