@@ -238,8 +238,9 @@ change to a few lines, and two people's changes to different parts of it merge w
   `elements` and `children` are always one field or one item per line, so adding an element
   adds lines and changing a field changes that line only.
 - Numbers are JSON's shortest text that reads back as the same number.
-- No save times and no counters: GladOffice does not write `createdAt` or `updatedAt`
-  (two branches would always change that line), and every id it makes is a random
+- No save times and no counters: a document has no `createdAt` or `updatedAt` (a field the
+  format does not define: a reader ignores them; two branches would always
+  change that line), and every id it makes is a random
   10-character string, so two branches that each add things never make the same id.
 
 The same document always saves to the same bytes. The layout costs little: on our sample
@@ -259,8 +260,7 @@ times its minified size).
 | `pages`       | yes | the pages in order, as the names of their files: at least one (Pages, below); a video's pages are its scenes |
 | `id`          | written | a string that names the document |
 | `kind`        | no | `design`, `deck`, `site`, `app` or `video` (Kinds, below); another value is dropped |
-| `createdAt`, `updatedAt` | no | milliseconds since 1970; GladOffice reads and keeps them but does not write them (Layout, above) |
-| `layouts`     | no | a deck's slide layouts; absent: the built-in set |
+| `layouts`     | no | a deck's slide layouts when it has no `masters` (a deck imported from PowerPoint); with `masters` they are derived from the layout pages and not written; absent: the built-in set |
 | `masters`     | no | a deck's slide master and layouts, as pages (`{id, name, kind: "master" \| "layout", page, …}`), inline |
 | `sections`    | no | a deck's sections, in order: `{id, name, start}` (`start` is the page id of its first slide) |
 | `stage`       | no | a deck's continuous stage: its `kind` (`strip`, `model` or `road`), its `stops` keyed by page id, its items and settings; an unknown kind drops it ([docs/spec/slides-stage.md](../spec/slides-stage.md), 1) |
@@ -356,7 +356,7 @@ Each type adds its own fields. The required ones decide whether the file opens:
 
 | Type         | Required besides the common fields | Main other fields |
 | ------------ | ---------------------------------- | ----------------- |
-| `text`       | (none) | `text` (`\n` between paragraphs), `paragraphs` (rich text runs; runs that do not join to `text` are dropped), `fontFamily`, `fontSize`, `fontWeight`, `color`, `align`, `lineHeight`, `letterSpacing`, `italic`, `underline`, `strike`, `verticalAlign`, `autoHeight` |
+| `text`       | (none) | `text` (`\n` between paragraphs), `paragraphs` (rich text runs; runs that do not join to `text` are dropped. `text` is written even when `paragraphs` holds the same words, on purpose: a tool that knows only plain text reads, searches and diffs the words, and the reader checks the runs against it), `fontFamily`, `fontSize`, `fontWeight`, `color`, `align`, `lineHeight`, `letterSpacing`, `italic`, `underline`, `strike`, `verticalAlign`, `autoHeight` |
 | `image`      | (none) | `src`, `cropX`, `cropY`, `cropScale`, `radius` (px or `"circle"`), `flipH`, `flipV`, `filters`, `mask`, `living` (a Living Photo) |
 | `shape`      | (none) | `shapeId`, `fill` (a colour, `"transparent"` or a gradient), `stroke`, `strokeWidth`, `path` |
 | `line`       | (none) | `stroke`, `strokeWidth`, `strokeStyle`, `startCap`, `endCap` |

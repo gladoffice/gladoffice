@@ -23,7 +23,9 @@ import {
 type Json = Record<string, unknown>
 const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v)
 
-const DOC = new Set(DOC_FIELDS)
+// the editor's in-memory edit stamps: not fields of the format, ignored when a model's own JSON
+// has them (docs/spec/editors/design.md, No save times); the reader sets them to 0
+const DOC = new Set([...DOC_FIELDS, 'createdAt', 'updatedAt'])
 const PAGE = new Set(PAGE_FIELDS)
 const ELEMENT = new Map(Object.entries(ELEMENT_FIELDS).map(([type, keys]) => [type, new Set(keys)]))
 

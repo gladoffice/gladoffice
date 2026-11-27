@@ -43,7 +43,8 @@ export function gladFields(): {
     if (type !== 'unknown') elements[type] = names(member)
   }
   return {
-    doc: names(exported('ArtboardDocument')),
+    // the editor's in-memory edit stamps are not fields of the format (design.md, No save times)
+    doc: names(exported('ArtboardDocument')).filter((n) => n !== 'createdAt' && n !== 'updatedAt'),
     page: names(exported('Page')),
     common: names(exported('ElementBase')),
     elements,

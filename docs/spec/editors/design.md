@@ -564,8 +564,10 @@ Video).
     they always did). The reader reads any valid JSON, minified included.
   - **No save times, no counters.** `createdAt` and `updatedAt` are in-memory only (an
     edit stamp for the editor); `document.json` does not carry them, since two branches
-    would always change that line. The reader still accepts them (another tool may write
-    them) and keeps them, else 0. Every id the editor, the agent tools, imports and
+    would always change that line. They are not fields of the format (format freeze,
+    2026-11-27): no published schema has them and a reader ignores them (the model's own JSON,
+    which has them, still reads); else 0. A deck's `layouts` are written only when it has no `masters`; with
+    `masters` the reader derives them from the layout pages (`layoutOfPage`). Every id the editor, the agent tools, imports and
     templates make (document, page, element, master, layout, section, custom show, audio
     clip, caption cue, comment) is a random 10-character `uid()`
     (`packages/artboard/src/utils/id.ts`, about 59 bits): two branches that each add things
@@ -578,6 +580,8 @@ Video).
     - `document.json has LF line ends, no trailing whitespace and a final newline`
     - `an unchanged document saves to the same bytes after a reopen`
     - `document.json carries no createdAt or updatedAt`
+    - `createdAt and updatedAt are no fields of the published schema, and the reader ignores them`
+    - `a deck with masters writes no layouts and reads them back from its layout pages`
     - `a minified document.json reads as the laid-out one`
     - `git merges two branches that add elements to different pages`
     - `git merges two branches that change different elements of one page`

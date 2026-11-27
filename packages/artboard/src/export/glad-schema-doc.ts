@@ -211,8 +211,6 @@ const name = { type: 'string', minLength: 1, maxLength: 256, pattern: '\\S' }
 /** the document's own fields (types.ts ArtboardDocument) */
 export const DOC_VALUES: Record<string, Schema> = {
   id: str,
-  createdAt: finite,
-  updatedAt: finite,
   // a clip's score snapshot (docs/spec/video.md, 1): the `.gladmusic` file, shared in media/
   audio: list(obj({ score: dataOr(MUSIC_SCORE_URL, ['gladmusic']) }), {
     minItems: 1,

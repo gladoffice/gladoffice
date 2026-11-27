@@ -54,6 +54,7 @@ import { isEffectSound } from '../sound/sounds'
 import { GLAD_DOC_KINDS, GLAD_SCHEMA_VERSION, GLAD_MUSIC_SCORE } from './glad-schema'
 import { sanitizeChart } from './glad-chart'
 import { validCamera } from './glad-transitions'
+import { layoutOfPage } from '../masters/masters'
 import { isCatalogName } from '@gladoffice/gladformat/version'
 import { checkSchemaAndFields, dropStrays, elementProblem, isFiniteNumber } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
@@ -77,17 +78,22 @@ const keptSound = (v: unknown) => isEffectSound(v) || isCatalogName(v)
 
 /** The document as its package holds it, before the files are split: without its defaults
  * and without the in-memory times (`createdAt`, `updatedAt`), which would make every save of
- * two branches differ. */
+ * two branches differ. A deck's `layouts` go when its master pages hold them (the reader
+ * derives them: `layoutOfPage`). */
 export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
-  const { createdAt: _created, updatedAt: _updated, fonts, info, ...rest } = doc
+  const { createdAt: _created, updatedAt: _updated, fonts, info, layouts, ...rest } = doc
   return omitDefaults({
     ...rest,
+    ...(layouts && !hasLayoutPages(doc) ? { layouts } : {}),
     ...prunedStages(doc),
     ...(isDefaultFonts(fonts) ? {} : { fonts }),
     ...(isEmptyInfo(info) ? {} : { info: cleanDocInfo(info!) }),
     schema: GLAD_SCHEMA_VERSION,
   })
 }
+
+const hasLayoutPages = (doc: Pick<ArtboardDocument, 'masters'>) =>
+  !!doc.masters?.some((m) => m.kind === 'layout')
 
 /** The document as the model's JSON text, every page inline (what `parseGladOfficeFile`
  * reads back): a round trip through the reader's checks without a package. */
@@ -1134,7 +1140,10 @@ export function parseGladModel(raw: unknown, options: GladModelOptions = {}): Ar
   sanitizeFonts(d)
   sanitizeInfo(d)
   if (before) options.notes!.resets!.push(...resetsOf(nestApp(before), nestApp(d)).map(where))
-  // not written (documentObject): kept when another tool wrote them, else 0
+  // a deck's layouts come from its layout pages when it has them (documentObject)
+  if (hasLayoutPages(doc))
+    doc.layouts = doc.masters!.filter((m) => m.kind === 'layout').map(layoutOfPage)
+  // in-memory edit stamps, not fields of the format: a model's own JSON keeps them, else 0
   return {
     ...doc,
     schema: d.schema as ArtboardDocument['schema'],

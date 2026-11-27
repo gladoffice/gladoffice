@@ -7,7 +7,6 @@ export const DOC_FIELDS: readonly string[] = [
   'audio',
   'captions',
   'colorScheme',
-  'createdAt',
   'customShows',
   'defaultShape',
   'design',
@@ -31,7 +30,6 @@ export const DOC_FIELDS: readonly string[] = [
   'stage',
   'template',
   'theme',
-  'updatedAt',
   'width',
 ]
 export const PAGE_FIELDS: readonly string[] = [
