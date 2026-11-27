@@ -13,7 +13,11 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { editor } from '../store/editorStore.svelte'
 import { createImage, createShape, createText } from '../utils/factory'
 import type { ArtboardDocument, CanvasElement } from '../types'
-import { commandlessControls, type GuardException } from '../../../ui/tests/command-guard'
+import {
+  commandlessControls,
+  expectRanksFirst,
+  type GuardException,
+} from '../../../ui/tests/command-guard'
 import { source } from './command-search'
 import { loadLazyParts } from './lazy-parts'
 import { PANEL_COMMANDS } from './panels/commands'
@@ -126,6 +130,10 @@ async function locate(kind: ArtboardDocument['kind'], elements: CanvasElement[],
   ).toEqual([])
 
   const commands = await search.commands()
+
+  // docs/spec/command-search.md, Ranking: a well-known command ranks first for its exact name
+
+  expectRanksFirst(commands, 'Export', 'toolbar.top.Export')
   const ids = commands.map((command) => command.id)
   expect(new Set(ids).size, 'ids are unique').toBe(ids.length)
   // the File menu's rows are listed by the shared search, and may have aliases

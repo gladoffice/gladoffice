@@ -32,7 +32,8 @@ export const words = (text: string): string[] => (text ? text.split(' ') : [])
 
 /** words no search needs, per language (normalized as queries are) */
 const STOP: Record<string, string> = {
-  en: 'the a an of and or to in on for with as by at from',
+  // not "as": it names commands (Save as, Export as)
+  en: 'the a an of and or to in on for with by at from',
   fr: 'le la les l un une des de du d et ou a au aux en pour par sur avec',
   de: 'der die das den dem des ein eine einen einem einer und oder zu im in von mit fur auf am',
   es: 'el la los las un una unos unas de del y o a al en con por para',

@@ -392,9 +392,13 @@ the recently used commands come first (the last eight per editor, kept in `local
 where it is available), then the rest in the editor's order; a typed query is not boosted by
 recent use.
 
-Tests: `search-rank` tier tests (`packages/ui/tests/search-rank.test.ts`), and `<editor>: a
-well-known command ranks first for its exact name` for each editor family (docs, sheets,
-artboard, svg, music, code and audio, pdf, image) in `packages/ui/tests/command-search-match.test.ts`.
+Tests: `search-rank` tier tests (`packages/ui/tests/search-rank.test.ts`), the command
+index's (`packages/ui/tests/command-search-match.test.ts`), and in each editor family's own
+command search test (Docs, Sheets, the artboard, SVG Vector, Music, Code & Text, Audio, PDF,
+Image), over its live commands, a well-known command ranks first for its exact name
+(`expectRanksFirst`, `packages/ui/tests/command-guard.ts`): Bold, Freeze Top Row, Export,
+Snap, Metronome, Wrap lines, Reverb, Rotate Right 90°, Crop. Stop words leave out "as", which
+names commands (Save as, Export as).
 
 ## Strings
 
