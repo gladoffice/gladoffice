@@ -99,11 +99,13 @@ interface RoadStage extends StageBase {
 type Stage = StripStage | ModelStage | RoadStage
 ```
 
-- **Where it lives.** A deck's stage is `ArtboardDocument.stage`. A website page's stage is
-  `Page.stage` (each page of a site scrolls on its own). Designs, apps and videos have none in
-  Alpha; the reader drops one there.
+- **Where it lives.** A deck's stage is `ArtboardDocument.stage`, and so is a video's (owner
+  decision, 2026-11-27, Alpha; 2.7). A website page's stage is `Page.stage` (each page of a
+  site scrolls on its own). Designs and apps have none in Alpha; the reader drops one there.
+  One test says which documents hold their own stage: `docStaged(doc)` (`stage/edit.ts`, a
+  deck or a video); every host, reader, op and export asks it rather than naming the kinds.
 - **Stops.** The host lists its stops in order: a deck its slides that are not hidden, by
-  page id; a website page its sections (`role: 'section'` groups, top to bottom), by element
+  page id; a video its scenes that are not hidden, by page id; a website page its sections (`role: 'section'` groups, top to bottom), by element
   id. Everything about the move that **arrives** at a stop is that stop's (as a PowerPoint
   transition is the arriving slide's). A new slide or section is a stop at once, with the
   defaults: the stage extends by itself. A stop that leaves (a deleted slide) takes its
@@ -337,6 +339,69 @@ parallax (it stands still) and draws the hero at 12 frames a second; a road draw
 field with a third of the strands and specks and no bloom, and no billboard past the next
 one; a model draws at device pixel ratio 1 and plays `burst` as `straight`.
 
+### 2.7 Videos
+
+Owner decision, 2026-11-27 (Alpha): the continuous stage works in the Video editor
+(docs/spec/video.md). A video's stage is its document's (`ArtboardDocument.stage`), its stops
+are its scenes in order, and everything below reuses the deck's parts: no kind, layer or
+driver of its own.
+
+- **The driver from the timeline.** Each scene is a camera stop. The move between two scenes
+  is the arriving scene's transition: it starts with the scene, lasts the arriving stop's
+  `duration` (at most the scene's length; a shorter scene plays it faster, as on a deck in
+  the video export, 5) and is eased as the stop says. While a scene plays on after its move,
+  the camera rests at its stop (no kind drifts). So at `T` ms on the video's clock `t` is the
+  scene's stop at rest, and within a move `t = moveT(track, from, to, u · full)` with `u` the
+  share of the move played (`stageDrive(stage, stops, videoAt(plan, T))`,
+  `export/video/stage-frames.ts`): the one function the export's frames and the editor's
+  preview read, so they agree frame for frame.
+  The scene's own `transition` is kept but not played (as a deck's slide's), the Animate
+  panel says "The stage moves between scenes" in place of the transition picker, and the
+  timeline's scene strip draws no transition wedge on a video with a stage.
+- **The preview and Play full screen** (video.md, 3; Play full screen is a video's Present)
+  draw the stage as the export does: at rest the scene's fill, the stage's live layer at its
+  stop (`StageBackdrop`, `mode: 'show'`, the layer Present mounts), then the scene; in a move
+  both scenes' fills (the arriving one fading in by the move's progress), the layer at `t`
+  drawn as moving (the hero walks), and the two scenes laid out by the kind's `planes(track,
+t)` as the export's 2-D matrices (`planeMatrix`), nearer in front. Paused, the frame at the
+  playhead; playing, the same as the playhead runs.
+- **Reduced motion** (the system setting): a cut, as in Present (2.4): from the move's first
+  moment the stage stands at the arriving stop and only the arriving scene shows. The export
+  always plays the move.
+- **Phones:** the preview's layer draws in the light mode (2.6) on a phone-width window. A
+  kind that shows stills on phones in place of a live layer (`stillsOnPhone`, website
+  branch) keeps that rule wherever its live layer is mounted.
+- **Editing:** Page mode and Stage mode as on a deck (4.1): the Stage toggle in the status
+  bar, the kind chooser, the kinds' panels, the ribbon (under the timeline, above the pages
+  bar; the timeline keeps its place), the transition chips and Preview transition. The words
+  follow Video's rule (video.md, 2, Words): "Pose on this scene", "Move to this scene", "Drag
+  a piece onto the scene to place it."
+- **Thumbnails:** the scene strip, the pages bar and the gallery draw each scene's stop as a
+  still (2.3).
+- **Exports:** MP4, WebM, GIF, APNG and animated WebP play the moves frame by frame (5, Video
+  export); PNG, JPEG, PDF and SVG draw each scene's stop as a still behind it; the HTML export
+  writes a video's scenes as pages (video.md, 2), each with its stop's still behind it.
+- **Templates:** a video template carries its stage at the top level as a deck's does; making
+  a document from it copies the stage (4.1, Templates).
+- **AI, the CLI and MCP:** the stage ops (6) take a video; a stop is a scene's page id.
+- **Other kinds:** the video side knows no kind. A kind works in videos once it gives
+  `mount`, `still` and `planes` (2.2), its planes' transforms use the CSS functions
+  `planeMatrix` reads (`translate`, `translate3d`, `translateX/Y/Z`, `scale`, `rotate`,
+  `rotateX/Y/Z`), and a kind laid out in perspective names it where the road's is
+  (`perspectiveOf`, `stage-frames.ts`).
+- Acceptance: `a video's stage is its document's and its scenes are the stops`
+  (`stage/edit.test.ts`), `the reader keeps a video's stage and drops a design's`
+  (`stage/glad.test.ts`), `the video driver rests at each scene's stop and eases through the
+move a scene enters with`, `a video with a stage exports frames whose scene changes show the
+move` (`export/video/stage.test.ts`), `the preview draws the stage at the playhead's driver
+and lays a move's scenes out by planes`, `reduced motion cuts a video's stage to the
+arriving stop` (`components/video/PreviewStage-stage.test.ts`), `Stage is offered on a
+video` (`components/stage/stage-mode.test.ts`), `stage ops accept a video`
+  (`agent/stage-ops.test.ts`), `a video template keeps its stage`
+  (`stage/glad.test.ts`), `a video's HTML export puts each scene's still behind it`
+  (`stage/site/export.test.ts`), `a deck or a video template carries a stage at its top
+level, a website on its pages` (`packages/templates/src/stage-validate.test.ts`).
+
 ## 3. The kinds
 
 ### 3.1 Platformer strip (`strip`)
@@ -511,7 +576,7 @@ and world assets share one style`, `the hero picker offers only the theme's styl
 ### 4.1 Two modes
 
 - **Stage** (a toggle button in the status bar next to Slide Sorter, `data-command="panel.status.stage"`,
-  on decks and website pages, never on app screens; the artboard editors have no View menu, so
+  on decks, videos (2.7) and website pages, never on app screens; the artboard editors have no View menu, so
   command search finds it by that id and its aliases): switches between **Page mode** (the
   default; slides are edited as today, the stage shows behind them, locked) and **Stage
   mode**. On a deck without a stage, Stage opens the kind chooser: Platformer, 3D object,
@@ -614,7 +679,7 @@ canvas from the current section to the next one. App screens have no stage in Al
   slides themselves out by `planes`. While its live layer draws, the slides' stills are hidden
   and their fills are transparent (a stage's slides have none). A website page's backdrop is
   a sticky box at the top of its body (`z-index: -1`, under the page's content).
-- **Video export** (`export/video/stage.ts`): a deck with a stage plans each slide's stop and
+- **Video export** (`export/video/stage.ts`): a deck or a video (2.7) with a stage plans each slide's stop and
   the move it enters with (`moveDuration`, at most the slide's time; a shorter slide plays it
   faster) in place of its transition. Every frame draws the slide's fill (captured on its own,
   without the elements), the stage's picture at the frame's t, then the slide; in a move both
@@ -657,8 +722,8 @@ canvas from the current section to the next one. App screens have no stage in Al
 
 ## 6. AI, the CLI and MCP
 
-The design op catalog (`packages/artboard/src/agent/design-ops.ts`, group `stage`), on decks
-and website pages (`page` names the website page; a deck ignores it):
+The design op catalog (`packages/artboard/src/agent/design-ops.ts`, group `stage`), on decks, videos
+and website pages (`page` names the website page; a deck or a video ignores it):
 
 | Op                | Fields                                                                                                          | Does                                                                   |
 | ----------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |

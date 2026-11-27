@@ -15,6 +15,7 @@ import { GLB_DATA_URL } from '../model3d/glb-url'
 import { isEasingId } from '../animation/easing'
 import {
   addStripItem,
+  docStaged,
   removeStripItem,
   setStage,
   setStageStop,
@@ -30,10 +31,14 @@ import { uid } from '../utils/id'
 import { pageIndex, pageRef, type OpRecord } from './op-common'
 import { dropDesignOpGroup, registerDesignOpGroup, type DesignOpGroup } from './design-ops'
 
-const page = pageRef.optional().describe('a website: the page whose stage it is; a deck ignores it')
+const page = pageRef
+  .optional()
+  .describe('a website: the page whose stage it is; a deck or a video ignores it')
 const stop = z
   .string()
-  .describe("the stop: a slide's page id (a deck) or a section's element id (a website page)")
+  .describe(
+    "the stop: a slide's or a scene's page id (a deck, a video) or a section's element id (a website page)",
+  )
 const nullable = <T extends z.ZodType>(t: T) => t.nullable().optional()
 const pose = z.object({
   x: z
@@ -276,8 +281,7 @@ function describeStage(stage: Stage, stops: { id: string }[]) {
 }
 
 function describe(doc: ArtboardDocument): Record<string, unknown> {
-  if (resolveKind(doc) === 'deck')
-    return doc.stage ? { stage: describeStage(doc.stage, stageStops(doc)) } : {}
+  if (docStaged(doc)) return doc.stage ? { stage: describeStage(doc.stage, stageStops(doc)) } : {}
   const pages = doc.pages.flatMap((p) =>
     p.stage ? [{ page: p.id, ...describeStage(p.stage, stageStops(doc, { page: p.id })) }] : [],
   )
@@ -306,10 +310,11 @@ const TOPICS: GuideTopic[] = [
 /** the stage op group (design-ops.ts, DesignOpGroup) */
 const STAGE_OPS: DesignOpGroup = {
   name: 'stage',
-  summary: 'the continuous stage behind a deck or website page: its kind, stops, moves and items',
+  summary:
+    'the continuous stage behind a deck, a video or a website page: its kind, stops, moves and items',
   schemas: STAGE_OP_SCHEMAS,
-  accepts: (doc) => doc.kind === 'deck' || doc.kind === 'site',
-  refusal: 'this op works on a deck or a website only (kind deck or site)',
+  accepts: (doc) => docStaged(doc) || resolveKind(doc) === 'site',
+  refusal: 'this op works on a deck, a video or a website only (kind deck, video or site)',
   apply: (doc, op) => applyStageOp(doc, op as StageOp),
   describe,
   notes: ['The continuous stage: recipes per kind in guide stage-recipes.'],

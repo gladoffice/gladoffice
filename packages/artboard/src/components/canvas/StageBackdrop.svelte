@@ -5,7 +5,8 @@
   import type { StageKindModule, StageLayer } from '../../stage/kind'
   import type { Track } from '../../stage/track'
   import { loadStageKind } from '../../stage/load'
-  import { shotTrack, stageStill } from '../../stage/still'
+  import { stageStill } from '../../stage/still'
+  import { stageTrack } from '../../stage/track'
   import { setRoadFaces } from '../../stage/road/faces'
 
   /**
@@ -26,12 +27,17 @@
     onlayer?: (layer: StageLayer, kind: StageKindModule, track: Track) => void
   } = $props()
 
-  const frame = $derived(shot.frame ?? { width, height })
-  // primitives: a new shot with the same mode and kind keeps the mounted layer
+  // primitives and the stage's own objects: a new shot with the same stage, stops, size, mode
+  // and kind keeps the mounted layer and its track (a video's preview gives one every frame)
+  const frameWidth = $derived(shot.frame?.width ?? width)
+  const frameHeight = $derived(shot.frame?.height ?? height)
+  const frame = $derived({ width: frameWidth, height: frameHeight })
   const shotMode = $derived(shot.mode)
   const shotLight = $derived(!!shot.light)
   const shotKind = $derived(shot.stage.kind)
-  const track = $derived(shotTrack(shot, frame))
+  const shotStage = $derived(shot.stage)
+  const shotStops = $derived(shot.stops)
+  const track = $derived(stageTrack(shotStage, shotStops, frame))
   let still = $state<string | undefined>()
   let host = $state<HTMLElement>()
   let layer: StageLayer | undefined
@@ -91,17 +97,19 @@
   // an edit of the stage or its stops, a new size, a new t
   $effect(() => {
     const t = track
-    const stage = shot.stage
+    const stage = shotStage
     layer?.update(stage, t)
   })
   // read before the layer is there, so each effect runs again when its value changes
   $effect(() => {
-    const { width: w, height: h } = frame
+    const w = frameWidth
+    const h = frameHeight
     layer?.resize(w, h)
   })
   $effect(() => {
     const t = shot.t
-    layer?.draw(t)
+    const moving = !!shot.moving
+    layer?.draw(t, moving)
   })
   // the slides changed: the billboards are asked for anew
   $effect(() => {

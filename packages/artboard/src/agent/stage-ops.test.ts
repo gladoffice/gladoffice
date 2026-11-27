@@ -96,6 +96,18 @@ describe('stage ops', () => {
     expect(fail([{ op: 'setStage', kind: 'road', theme: 'neon' }], design)).toThrow()
   })
 
+  it('stage ops accept a video', () => {
+    const video = { ...deck(), kind: 'video' as const }
+    const out = applyDesignOps(video, [
+      { op: 'setStage', kind: 'strip', theme: 'meadow' },
+      { op: 'setStageStop', stop: 's2', duration: 900 },
+    ])
+    if ('failure' in out) throw new Error(out.failure.error)
+    const doc = out.doc
+    expect(doc.stage).toMatchObject({ kind: 'strip', stops: { s2: { duration: 900 } } })
+    expect(describeDesign(doc)).toMatchObject({ stage: { kind: 'strip' } })
+  })
+
   it("a website page's stage takes its sections as the stops", () => {
     const site = createDocument({ name: 'Site', width: 1440, height: 900 })
     site.kind = 'site'

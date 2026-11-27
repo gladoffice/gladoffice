@@ -126,6 +126,10 @@ counts from it`, `at wins over sync`, `at on a click or loop step is ignored`, `
 survives save and reopen`, `a malformed at or one on another trigger is dropped and the
 step kept`, `the validator accepts at on auto steps`, `toAbsolute and toChain keep
 every start`, `PowerPoint gets at steps as a chain`.
+- **The continuous stage** (owner decision, 2026-11-27, Alpha): a video may have a stage
+  behind its scenes (`ArtboardDocument.stage`), each scene a camera stop and the move
+  between two scenes the arriving scene's transition; the preview, Play full screen and the
+  exports draw it as the video export draws a deck's: [slides-stage.md](slides-stage.md), 2.7.
 - **Film post** (2026-11-15). `ArtboardDocument.film` (motion blur in the MP4 and WebM
   export, on by default; one grade, vignette and grain over every frame; an opt-in bloom
   with keyframable gain, 2026-11-21) and `ElementBase.motionBlur: false`:
