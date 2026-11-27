@@ -3094,9 +3094,19 @@ export default {
   'Picture…|canvas decoration': 'Picture…',
   'Lift|canvas decoration': 'Lift',
   'Remove|canvas decoration': 'Remove',
-  'Move the selected elements onto the plane|canvas stage': 'Move the selected elements onto the plane',
-  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage': 'Drag boards and decorations on the map; the corner handle scales, the round one turns.',
+  'Move the selected elements onto the plane|canvas stage':
+    'Move the selected elements onto the plane',
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+    'Drag boards and decorations on the map; the corner handle scales, the round one turns.',
   'Canvas map|canvas stage': 'Canvas map',
   'Scale|canvas map': 'Scale',
   'Turn|canvas map': 'Turn',
+  // ── continuous stage: PowerPoint notice (docs/spec/slides-stage.md, 5); English until translated
+  'PowerPoint leaves out: {list}|stage pptx notice': 'PowerPoint leaves out: {list}',
+  "the hero's walk and jumps|stage pptx loss": "the hero's walk and jumps",
+  'the parallax layers|stage pptx loss': 'the parallax layers',
+  'the flight along the road|stage pptx loss': 'the flight along the road',
+  'the bounce and burst moves|stage pptx loss': 'the bounce and burst moves',
+  "the plane's lean|stage pptx loss": "the plane's lean",
+  "the decorations' lift|stage pptx loss": "the decorations' lift",
 } satisfies Record<MessageKey, string>

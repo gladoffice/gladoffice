@@ -643,8 +643,14 @@ canvas from the current section to the next one. App screens have no stage in Al
   PowerPoint's **Morph** (written as each slide's transition) moves it between its poses, with
   the stop's poster as its fallback picture (`withStageModels`, `stage/model/pptx.ts`: a
   frame-wide 3D model, first on the slide so it stands behind the slide's elements, the pose
-  in its `am3d:trans`). The export notice names what does not map (the
-  hero's walk, bounce, burst, the road's flight).
+  in its `am3d:trans`).
+- **The PowerPoint notice** (`stagePptxLosses`, `stage/pptx.ts`, one case per kind): after a
+  PowerPoint export the app says "PowerPoint leaves out: …" (a toast; the CLI warns
+  `stage_not_in_pptx`), naming only what this stage uses that PowerPoint does not play: a
+  strip's hero's walk and jumps and its parallax layers; a road's flight along the road; a
+  model's bounce and burst moves (straight and spin map to Morph); a canvas's lean (with
+  depth) and its decorations' lift (with depth). A stage that maps whole names nothing.
+  Acceptance (`stage/pptx.test.ts`): `the PowerPoint notice names what the stage loses, per kind`.
 - **The CLI** (`gladoffice convert`, `render`): a strip's stills are made in Node (SVG); a
   model's stored posters are used; a road needs a canvas, so without the browser bridge its
   stills are left out with a notice.
@@ -858,7 +864,10 @@ interface CanvasStage extends StageBase {
   `pageToSvg` (`stage/canvas/art.ts`, editor side, given to the kind with `setCanvasArt` as
   the model's poster refresh is: never in the runtime); the exported runtime reads the same
   markup from the stage data (`StageData.art`, by element id). The markup goes into the DOM as
-  inline SVG (the page's fonts apply), its ids prefixed per decoration.
+  inline SVG (the page's fonts apply), its ids prefixed per decoration. The HTML and website
+  export carries the decorations' fonts with the pages' own (`decorationPages`, `stage/edit.ts`,
+  into the same font collection). Acceptance (`fonts/embed.test.ts`): `a decoration in a font no
+page text uses gets its @font-face in the website export`.
 - **Edit mode** also draws the other boards' slides as pictures on their cards (the host's
   slide faces, as a road's billboards), so the canvas shows where the neighbours lie.
 - **Stills** are SVG made without a canvas (the CLI makes them too): the same nodes with each
@@ -881,12 +890,12 @@ desktop's wide one). The runtime: `js/stage-canvas.js`, at most **8 KiB** (Brotl
 
 ### 10.6 Outputs
 
-| Output                              | The canvas                                                                                                                                                                                                                                                                                                                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Present, presenter, HTML            | the move (2.4, 5) with the slides laid out by `canvasPlanes`                                                                                                                                                                                                                                                                                                       |
-| PNG, JPEG, PDF, print, SVG          | each slide's stop as a still behind its elements (5)                                                                                                                                                                                                                                                                                                               |
-| Video                               | as 5: the still at the frame's t under the planes (the lean drawn flat, as other 3-D turns)                                                                                                                                                                                                                                                                        |
-| PowerPoint (`stage/canvas/pptx.ts`) | the plane's colour as each slide's background, and the whole plane (cards and decorations, without lift) as one SVG picture named `!!canvas-plane`, first on every slide, placed and turned by that slide's camera, with **Morph** as the transition: PowerPoint pans, zooms and turns it between slides. The notice names what does not map (the lean, the lift). |
+| Output                              | The canvas                                                                                                                                                                                                                                                                                                                                                             |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Present, presenter, HTML            | the move (2.4, 5) with the slides laid out by `canvasPlanes`                                                                                                                                                                                                                                                                                                           |
+| PNG, JPEG, PDF, print, SVG          | each slide's stop as a still behind its elements (5)                                                                                                                                                                                                                                                                                                                   |
+| Video                               | as 5: the still at the frame's t under the planes (the lean drawn flat, as other 3-D turns)                                                                                                                                                                                                                                                                            |
+| PowerPoint (`stage/canvas/pptx.ts`) | the plane's colour as each slide's background, and the whole plane (cards and decorations, without lift) as one SVG picture named `!!canvas-plane`, first on every slide, placed and turned by that slide's camera, with **Morph** as the transition: PowerPoint pans, zooms and turns it between slides. The notice (5) names the lean and the lift when depth is on. |
 
 ### 10.7 AI, the CLI and MCP
 
