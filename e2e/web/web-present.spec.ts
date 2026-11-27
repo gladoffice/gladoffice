@@ -386,7 +386,20 @@ for (const [name, kind] of [
     expect((await shown.screenshot()).equals(top)).toBe(false)
     await site.locator('body').evaluate(() => document.getElementById('no-stage')!.remove())
     // a model's object is drawn by WebGL in the layer
-    if (kind === 'model') await expect(layer.locator('canvas')).toHaveCount(1)
+    if (kind === 'model') {
+      // one object: the live canvas alone, its stop poster not drawn under it, in a window too
+      await expect(layer.locator('canvas')).toHaveCount(1)
+      const poster = layer.locator('img[data-stage-model-poster]')
+      await expect(poster).toHaveCSS('display', 'none')
+      await frame.locator('[data-web-present-mode]').click()
+      await expect(frame.locator('[data-web-present-mode]')).toHaveAttribute(
+        'data-web-present-mode',
+        'window',
+      )
+      await expect(layer.locator('canvas')).toHaveCount(1)
+      await expect(poster).toHaveCSS('display', 'none')
+      await frame.locator('[data-web-present-mode]').click()
+    }
     const down = await picture(900)
     await testInfo.attach(`stage-${kind}-top.png`, { body: top, contentType: 'image/png' })
     await testInfo.attach(`stage-${kind}-down.png`, { body: down, contentType: 'image/png' })
