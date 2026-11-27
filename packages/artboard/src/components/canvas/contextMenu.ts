@@ -327,6 +327,12 @@ export function pageItems(): MenuItem[] {
         if (ui.guides) editor.showGuides()
       },
     },
+    // View › Snapping: on by default, remembered per user (design-editing.md, Snapping)
+    {
+      label: t('Snapping'),
+      hint: ui.snapping ? t('On') : t('Off'),
+      onClick: () => ui.toggleSnapping(),
+    },
     ...(ui.guides
       ? [
           { label: t('Add vertical guide'), onClick: () => editor.addGuide('v') },

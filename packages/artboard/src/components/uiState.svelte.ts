@@ -40,6 +40,8 @@ export interface ExportPreset {
 const PAGES_KEY = 'artboard:pages-collapsed'
 /** a video's pages bar, folded unless shown (docs/spec/video.md, 2) */
 const SCENES_KEY = 'artboard:scenes-collapsed'
+/** View › Snapping on the canvas, on unless turned off (kept per user) */
+const SNAP_KEY = 'artboard:snapping'
 function readPagesCollapsed(): boolean {
   try {
     const v = localStorage.getItem(PAGES_KEY)
@@ -82,6 +84,8 @@ class UiState {
   gridlines = $state(false)
   /** ruler guides on show (the document keeps where they are) */
   guides = $state(false)
+  /** moving elements snap to the page, their siblings and shown guides (View › Snapping) */
+  snapping = $state(readLocalPref(SNAP_KEY) !== '0')
   /** the Find (Ctrl/⌘+F) or Find and Replace (Ctrl/⌘+H) bar */
   find = $state<'find' | 'replace' | null>(null)
   /** Format Painter: the next click (`once`) or every click (`sticky`) takes the copied style */
@@ -188,6 +192,11 @@ class UiState {
   putToolsDown() {
     this.pen = null
     this.drawShape = null
+  }
+
+  toggleSnapping() {
+    this.snapping = !this.snapping
+    writeLocalPref(SNAP_KEY, this.snapping ? '1' : '0')
   }
 
   togglePages(video = false) {

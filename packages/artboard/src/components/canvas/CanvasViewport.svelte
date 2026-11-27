@@ -363,7 +363,7 @@
           if (Math.abs(pdx) > Math.abs(pdy)) pdy = 0
           else pdx = 0
         }
-        if (snapCandidates && startBox) {
+        if (ui.snapping && snapCandidates && startBox) {
           const moved = { ...startBox, x: startBox.x + pdx, y: startBox.y + pdy }
           const snap = snapRect(moved, snapCandidates, SNAP_THRESHOLD / editor.zoom)
           pdx += snap.dx

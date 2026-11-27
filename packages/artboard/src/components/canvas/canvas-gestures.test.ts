@@ -11,6 +11,7 @@ import { editor } from '../../store/editorStore.svelte'
 import { createImage, createShape } from '../../utils/factory'
 import type { GroupElement } from '../../types'
 import { ui } from '../uiState.svelte'
+import { pageItems } from './contextMenu'
 import {
   closeEditor,
   cmd,
@@ -123,6 +124,24 @@ describe('dragging elements', () => {
     // a's right edge ends 4 px left of b's left edge
     drag(nodeOf('a'), { x: 150, y: 150 }, { x: 346, y: 150 })
     expect(at('a')).toEqual({ x: 300, y: 100 })
+  })
+
+  it('with View › Snapping off a drag lands where it is dropped, and the choice is kept', async () => {
+    await openEditor([box('a', 100, 100), box('b', 400, 300)])
+    const item = () =>
+      pageItems().find((i) => typeof i === 'object' && 'label' in i && i.label === 'Snapping') as {
+        hint: string
+        onClick: () => void
+      }
+    expect(item().hint).toBe('On')
+    item().onClick()
+    expect(ui.snapping).toBe(false)
+    expect(localStorage.getItem('artboard:snapping')).toBe('0')
+    expect(item().hint).toBe('Off')
+    drag(nodeOf('a'), { x: 150, y: 150 }, { x: 346, y: 150 })
+    expect(at('a')).toEqual({ x: 296, y: 100 })
+    ui.toggleSnapping()
+    expect(localStorage.getItem('artboard:snapping')).toBe('1')
   })
 
   it('a Ctrl-drag (⌘ on a Mac) moves a copy and still snaps', async () => {
