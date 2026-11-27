@@ -122,7 +122,11 @@ const fillOf = (project: Project, id: string) =>
 describe('the saved file under git merge', () => {
   it('edits to different shapes merge cleanly and open from the model', () => {
     const base = drawing()
-    const { clean, text } = merge(base, recolour(base, 'a', '#ff0000'), recolour(base, 'e', '#00ff00'))
+    const { clean, text } = merge(
+      base,
+      recolour(base, 'a', '#ff0000'),
+      recolour(base, 'e', '#00ff00'),
+    )
     expect(clean).toBe(true)
     const opened = readSvgFile(text, 'drawing.svg')
     expect(opened).toMatchObject({ fromMetadata: true, markupDiffers: false })

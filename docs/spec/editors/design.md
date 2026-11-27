@@ -338,7 +338,7 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
       of one thread had one share. A catalogue under 1,500 templates (a category), a page
       without workers (Node, the CLI, unit tests) or a worker that fails stages on the main
       thread in slices, as before. The first search in All is measured with `node tools/measure-template-search.mjs
-      <preview URL>` (the gallery's cards drawn, then a word typed; median of three runs).
+<preview URL>` (the gallery's cards drawn, then a word typed; median of three runs).
       Measured 2026-11-26 (12,102 templates, Chromium, production previews, "birthday" in
       All, the build before and after alternated): at load average 21–30, 9.9 → 4.5 s
       to the results; at 10–13, 4.6 and 5.3 s (noisy). The search files are in 0.6–0.9 s
@@ -536,13 +536,13 @@ Video).
   `pictureOrigin`, `slot`. They round-trip unchanged; in memory they stay flat (`nestApp` on
   write, lifted on read). One of them outside `app`, or anything else inside it, is refused
   with its file and path. Acceptance: `GladOffice's own fields are written in app objects
-  and read back`, `an app field outside app, or an unknown field inside it, is refused with
-  its file and path`.
+and read back`, `an app field outside app, or an unknown field inside it, is refused with
+its file and path`.
 - **The name is the document's** (owner decision, 2026-11-25). `name` is a field of
   `document.json`, set by the user (Rename) or by the tool that made the file; it is never
   taken from the file's or the folder's name, and no entry's name carries it, so renaming a
   `.glad` folder or file changes no byte inside it. Acceptance: `renaming the document
-  changes one line, and no file name carries the name`.
+changes one line, and no file name carries the name`.
 - **Git-friendly** (owner decision, 2026-11-24, Alpha; the research behind it is the
   `.gladdoc` proof of concept: stable random ids, no global counters, one item per line).
   A `.glad` kept in git diffs by lines and merges with plain `git merge` when two people
@@ -700,10 +700,10 @@ Chromium holds mimetype, kind, document.json and media and reopens from Recent` 
   - The same or a lower minor: an unknown field is an error (Strict fields, above).
   - Acceptance: `a newer minor opens with the fields it does not know dropped and says so`
     (`glad-files.test.ts`), `a file made with a newer GladOffice is refused, never opened
-    with fields dropped` (`glad-package.test.ts`), `a file of a newer minor reports newer to
-    the shell, which keeps it read-only` (`mount.test.ts`: the editor sends
+with fields dropped` (`glad-package.test.ts`), `a file of a newer minor reports newer to
+the shell, which keeps it read-only` (`mount.test.ts`: the editor sends
     `ImportSummary.newer` through `onImportReport`), `a file of a newer version shows its
-    notice with nothing to list` (`apps/web/tests/import-report.test.ts`: the strip's
+notice with nothing to list` (`apps/web/tests/import-report.test.ts`: the strip's
     headline `importNewer`, no Details button).
 - **Resets are named** (owner decision, 2026-11-25). The reader still opens a file with a
   malformed optional value (`fontSize: "huge"`, `opacity: 7`): it resets the value to its
@@ -712,7 +712,7 @@ Chromium holds mimetype, kind, document.json and media and reopens from Recent` 
   comparison of the document before and after the checks, written in the file's shape), and
   `gladoffice design check` and the MCP `design_check` report each as a warning. A file
   GladOffice wrote resets nothing. Acceptance: `the reader names each value it resets or
-  drops in its notes`, and `read(write(doc)) equals doc for templates of every kind` with no
+drops in its notes`, and `read(write(doc)) equals doc for templates of every kind` with no
   reset.
 - **The published JSON Schema** (`gladSchema()`, `/schema/glad.json` and
   `/schema/glad-6.0.json`; architecture.md, Site metadata) describes `document.json` at its

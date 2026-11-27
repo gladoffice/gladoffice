@@ -56,7 +56,6 @@ export const ENVELOPE_SCHEMA_FILES = ENVELOPE_SCHEMAS.flatMap(([name, major, min
 export const envelopeSchemaFile = (siteUrl: string, file: string): Record<string, unknown> =>
   ENVELOPE_SCHEMAS.find(([name]) => file.startsWith(`schema/${name}`))![3](siteUrl + file)
 
-
 /** what the home page says about the app to search engines (schema.org) */
 export function siteJsonLd(siteUrl: string): Record<string, unknown> {
   return {

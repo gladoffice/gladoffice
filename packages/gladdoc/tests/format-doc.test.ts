@@ -126,7 +126,9 @@ describe('docs/format/gladdoc.md', () => {
     expect(code(relRow[2]!).sort()).toEqual(Object.keys(KNOWN_REL_TYPES).sort())
     // the prefixes a reader declares when a part's root does not
     expect(
-      Object.fromEntries(table('| Prefix | Namespace').map((r) => [code(r[0]!)[0], code(r[1]!)[0]])),
+      Object.fromEntries(
+        table('| Prefix | Namespace').map((r) => [code(r[0]!)[0], code(r[1]!)[0]]),
+      ),
     ).toEqual(KNOWN_NAMESPACES)
   })
 

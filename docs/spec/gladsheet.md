@@ -248,7 +248,7 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
   collapsed and exits 0 when no error is left. `sheet check` on a `.gladsheet` reports the
   package's issues first.
 - **A file of a newer minor is read-only for the CLI** (2026-11-25): `gladsheet check` and `sheet
-  check` print the `newer-minor` warning (exit 0), `sheet read` and every conversion out of it
+check` print the `newer-minor` warning (exit 0), `sheet read` and every conversion out of it
   work, and every write over it (`sheet apply` in place, `convert … --force` onto it,
   `gladsheet check --reviewed`, the MCP tools the same) is refused with the code `output_exists`
   and "write a copy with --out <path> (Save As), or update GladOffice"; `--out` another path

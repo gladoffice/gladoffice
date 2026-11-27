@@ -721,7 +721,10 @@ export function serializeProject(project: Project, layout?: JsonLinesLayout): st
   return layout ? formatJsonLines(model, layout) : JSON.stringify(model)
 }
 
-export function deserializeProject(json: string, legacyAttribute = false): {
+export function deserializeProject(
+  json: string,
+  legacyAttribute = false,
+): {
   project: Project
   warnings: string[]
   warningMessages: TranslationMessage[]

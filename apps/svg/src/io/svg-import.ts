@@ -739,11 +739,25 @@ function importElement(
 }
 
 /** CSS px per physical unit, 96 to the inch, as a browser draws them */
-const PX_PER_UNIT: Record<string, number> = { in: 96, cm: 96 / 2.54, mm: 96 / 25.4, pt: 96 / 72, pc: 16 }
+const PX_PER_UNIT: Record<string, number> = {
+  in: 96,
+  cm: 96 / 2.54,
+  mm: 96 / 25.4,
+  pt: 96 / 72,
+  pc: 16,
+}
 
 /** the root's width or height in CSS px: physical units converted, px and plain numbers as they are */
-function rootLength(value: string | null, fallback: number, warnings: WarningList, label: string): number {
-  const unit = value?.trim().match(/(in|cm|mm|pt|pc)$/i)?.[1]?.toLowerCase()
+function rootLength(
+  value: string | null,
+  fallback: number,
+  warnings: WarningList,
+  label: string,
+): number {
+  const unit = value
+    ?.trim()
+    .match(/(in|cm|mm|pt|pc)$/i)?.[1]
+    ?.toLowerCase()
   const n = numeric(value, fallback, warnings, label)
   return unit && Number.isFinite(Number.parseFloat(value!)) ? n * PX_PER_UNIT[unit]! : n
 }

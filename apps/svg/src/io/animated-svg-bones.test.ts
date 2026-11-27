@@ -119,7 +119,12 @@ describe('animated SVG with bones', () => {
     )
     const saved = serializeSvgFile(project)
     // the saved file is that artwork laid out one element per line, with the model
-    expect(saved.replace(/\n *<metadata>\s*<gladoffice:svg [\s\S]*?<\/gladoffice:svg>\s*<\/metadata>/, '')).toBe(prettySvg(BONELESS_ANIMATED))
+    expect(
+      saved.replace(
+        /\n *<metadata>\s*<gladoffice:svg [\s\S]*?<\/gladoffice:svg>\s*<\/metadata>/,
+        '',
+      ),
+    ).toBe(prettySvg(BONELESS_ANIMATED))
   })
 
   it('animated SVG wraps an attached part in its bone chain and keeps the draw order', () => {

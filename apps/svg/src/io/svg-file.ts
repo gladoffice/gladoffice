@@ -114,7 +114,9 @@ export function serializeSvgFile(unsorted: Project): string {
   const artwork = savedArtwork(project)
   // The root start tag ends at the first `>`: attribute values escape theirs.
   const rootEnd = artwork.indexOf('>') + 1
-  return prettySvg(`${artwork.slice(0, rootEnd)}${metadataMarkup(project)}${artwork.slice(rootEnd)}`)
+  return prettySvg(
+    `${artwork.slice(0, rootEnd)}${metadataMarkup(project)}${artwork.slice(rootEnd)}`,
+  )
 }
 
 /** False when the markup is not the model's own (changed elsewhere, merged, older writer). */

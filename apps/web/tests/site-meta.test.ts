@@ -245,7 +245,9 @@ describe('the .gladdoc and .gladsheet JSON Schemas', () => {
       expect(published).toEqual(envelopeSchemaFile(SITE, file))
       expect(new Ajv2020({ strict: true }).compile(published)).toBeTypeOf('function')
     }
-    expect(JSON.parse(files['schema/gladdoc.json']!).properties.format).toEqual({ const: 'gladdoc' })
+    expect(JSON.parse(files['schema/gladdoc.json']!).properties.format).toEqual({
+      const: 'gladdoc',
+    })
     expect(JSON.parse(files['schema/gladsheet-1.0.json']!).properties.format).toEqual({
       const: 'gladsheet',
     })

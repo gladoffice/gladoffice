@@ -44,7 +44,13 @@ export const CATEGORIES = [
   'nature',
   'symbols',
 ]
-export const STYLES = ['flat-cut', 'mono-line', 'rounded-cartoon', 'shaded-game', ...Object.keys(SET_STYLES)]
+export const STYLES = [
+  'flat-cut',
+  'mono-line',
+  'rounded-cartoon',
+  'shaded-game',
+  ...Object.keys(SET_STYLES),
+]
 const VIEWS = ['side', 'front', 'three-quarter', 'top', 'icon']
 const RIG_IDS = [...Object.keys(RIGS), 'parts', 'none']
 /** Padding (1): a drawing without a standard rig spans this share of its box on one axis. */
@@ -601,7 +607,12 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
       overall.maxY > H + 0.5
     )
       error('bounds', `the drawing goes outside the viewBox (${fmtBox(overall)})`)
-    if (typeof m.ground === 'number' && !offGround && !selfMoved && Math.abs(overall.maxY - m.ground) > 3)
+    if (
+      typeof m.ground === 'number' &&
+      !offGround &&
+      !selfMoved &&
+      Math.abs(overall.maxY - m.ground) > 3
+    )
       error(
         'ground',
         `the lowest painted point is at y ${overall.maxY.toFixed(1)}, not on the ground line ${m.ground}`,
@@ -627,7 +638,8 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
     const colours = new Map()
     for (const sw of Array.isArray(m.swatches) ? m.swatches : []) {
       colours.set(sw?.id, sw?.color)
-      for (const [tone, colour] of Object.entries(sw?.tones ?? {})) colours.set(`${sw.id}.${tone}`, colour)
+      for (const [tone, colour] of Object.entries(sw?.tones ?? {}))
+        colours.set(`${sw.id}.${tone}`, colour)
     }
     checkSkin({ m, shapes, colours, warn })
     checkVehicle({ m, shapes, warn, groundLine: !offGround })

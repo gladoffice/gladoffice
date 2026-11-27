@@ -191,7 +191,10 @@ describe('samples contract checks', () => {
   it('a file edited outside the editor, a wrong size or fps is refused', () => {
     const good = serializeSvgFile(project([card()]))
     // the markup alone changed: its model's own artwork differs from it
-    expect(fileProblems(sample(), good.replace(/(<\/metadata>[\s\S]*?)#336699/, '$1#000000'), 1).problems).toEqual([
+    expect(
+      fileProblems(sample(), good.replace(/(<\/metadata>[\s\S]*?)#336699/, '$1#000000'), 1)
+        .problems,
+    ).toEqual([
       'svg-test-card.svg: not an SVG editor file (no metadata, or edited outside the editor)',
     ])
     expect(fileProblems(sample({ width: 800 }), good, 1).problems[0]).toMatch(

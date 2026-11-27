@@ -6,7 +6,8 @@ import type { Project } from '../model/types'
 import { GLADOFFICE_SVG_NAMESPACE, readSvgFile, serializeSvgFile } from './svg-file'
 
 /** the saved metadata block, so the rest is the artwork */
-const ARTWORK_METADATA = /\n *<metadata>\s*<gladoffice:svg [\s\S]*?<\/gladoffice:svg>\s*<\/metadata>/
+const ARTWORK_METADATA =
+  /\n *<metadata>\s*<gladoffice:svg [\s\S]*?<\/gladoffice:svg>\s*<\/metadata>/
 
 function animated(project: Project): Project {
   return {
@@ -29,9 +30,8 @@ describe('SVG file format', () => {
   it('writes the model as metadata text that needs no XML escaping', () => {
     const project = { ...createDefaultProject(), name: 'A <b> & ]]> </gladoffice:svg>' }
     const text = serializeSvgFile(project)
-    const metadata = /<metadata>\s*<gladoffice:svg [^>]*>([^<]*)<\/gladoffice:svg>\s*<\/metadata>/.exec(
-      text,
-    )
+    const metadata =
+      /<metadata>\s*<gladoffice:svg [^>]*>([^<]*)<\/gladoffice:svg>\s*<\/metadata>/.exec(text)
     expect(metadata).not.toBeNull()
     expect(metadata![1]).not.toMatch(/[<>&]/)
     expect(text.indexOf('<metadata>')).toBe(text.indexOf('>') + 4)
@@ -232,12 +232,14 @@ describe('SVG file format', () => {
 
   it('an old file with a matching hash opens from its model, one changed after it with a notice', () => {
     const project = createDefaultProject()
-    const artwork = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="4" height="4"/></svg>'
+    const artwork =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="4" height="4"/></svg>'
     const { schema, ...model } = project
     const json = JSON.stringify({ version: schema, ...model })
     const hashOf = (text: string) => {
       let hash = 0x811c9dc5
-      for (let i = 0; i < text.length; i += 1) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193)
+      for (let i = 0; i < text.length; i += 1)
+        hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193)
       return (hash >>> 0).toString(16).padStart(8, '0')
     }
     const old = (hash: string) =>
