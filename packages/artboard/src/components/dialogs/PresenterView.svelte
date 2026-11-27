@@ -9,7 +9,7 @@
   import { policyMotionLevel } from '../../animation/reduce'
   import { createSoundPlayer, type AudioLike } from '../../sound/player'
   import { documentSounds, nearSounds } from '../../sound/sounds'
-  import { pageHeight, showOrder, stepShown } from '../../utils/pages'
+  import { hiddenNext, pageHeight, showOrder, stepShown } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import { pageShot } from '../../stage/shot'
@@ -86,6 +86,8 @@
   }
   /** Advance Slide › After: counted from when the page appeared, once its automatic steps played */
   let advance: ReturnType<typeof setTimeout> | undefined
+  /** S or +: an automatic show waits until it is resumed */
+  let paused = false
   let appeared = Date.now()
   const played = () => {
     const wait = page.advanceAfter
@@ -95,7 +97,7 @@
     const tick = (ms: number) => {
       advance = setTimeout(() => {
         if (show.index !== shown) return
-        if (tools.tool !== 'arrow' || tools.screen !== 'none') return tick(wait)
+        if (paused || tools.tool !== 'arrow' || tools.screen !== 'none') return tick(wait)
         const clicks = show.clicks
         forward()
         // still on this slide (a build played): wait again
@@ -159,7 +161,7 @@
       e.stopPropagation()
       return
     }
-    const move = showMove(e.key)
+    const move = showMove(e.key, !(e.ctrlKey || e.metaKey || e.altKey))
     if (!move) return
     ;({
       next: forward,
@@ -167,6 +169,11 @@
       first: () => go(stepShown(show.doc.pages, -1, 1, order)),
       last: () => go(stepShown(show.doc.pages, show.doc.pages.length, -1, order)),
       end,
+      pause: () => (paused = !paused),
+      hidden: () => {
+        const at = hiddenNext(show.doc.pages, show.index, order)
+        if (at !== null) go(at, 'forward')
+      },
     })[move]()
     e.preventDefault()
     e.stopPropagation()

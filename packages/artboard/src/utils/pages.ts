@@ -43,7 +43,6 @@ export function wcagScale(doc: { kind?: DocKind; width: number; height: number }
   return 1
 }
 
-
 /** document kind for a template category */
 export function docKindFor(category: string): DocKind {
   if (category === 'presentation') return 'deck'
@@ -143,6 +142,12 @@ export function stepShown(pages: Page[], from: number, dir: 1 | -1, order?: numb
   }
   for (let i = from + dir; i >= 0 && i < pages.length; i += dir) if (!pages[i]!.hidden) return i
   return from
+}
+
+/** PowerPoint's H in a show: the slide after `from` (in the show's order) when it is hidden, else null. */
+export function hiddenNext(pages: Page[], from: number, order?: number[]): number | null {
+  const next = order ? order[order.indexOf(from) + 1] : from + 1
+  return next !== undefined && pages[next]?.hidden ? next : null
 }
 
 /** A custom show's slides as page indices, each once, in its order (undefined: no such show). */
