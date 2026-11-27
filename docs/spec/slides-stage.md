@@ -352,10 +352,10 @@ scroll()')`), the parts that are linear in the world position (a strip's paralla
   page scales it to the viewport's width, both from the viewport's top; the layer's box is
   that frame, so the object is the editor's picture of the stop, scaled (owner report,
   2026-11-27: the chair beside its floor, squashed or off-screen). Acceptance: `places a
-  website's design frame as its page places its content` (`stage/model/pose.test.ts`), `a
-  phone shows the sections' stills and makes no live layer; wider, the live layer in the
-  design's space` (`stage/site/runtime.test.ts`), Chromium `a presented model stage draws
-  each stop as the editor's stage view does` (`e2e/web/web-present.spec.ts`).
+website's design frame as its page places its content` (`stage/model/pose.test.ts`), `a
+phone shows the sections' stills and makes no live layer; wider, the live layer in the
+design's space` (`stage/site/runtime.test.ts`), Chromium `a presented model stage draws
+each stop as the editor's stage view does` (`e2e/web/web-present.spec.ts`).
 - **The last sections** (owner report, 2026-11-27: the chair shrank at once at the very end):
   a section whose top lies below the end of the page's scroll cannot be scrolled to; the
   stops of those sections are spread evenly between the last top the page reaches and the
