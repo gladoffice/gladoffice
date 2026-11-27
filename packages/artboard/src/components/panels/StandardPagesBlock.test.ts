@@ -17,14 +17,23 @@ const standard = () =>
 const checkbox = (kind: 'article' | 'lists') =>
   standard().querySelector<HTMLInputElement>(`[data-standard-${kind}]`)!
 const toggle = (kind: 'article' | 'lists') => flushSync(() => checkbox(kind).click())
+/** a website editor with its pages bar's lazily loaded parts in place */
+async function openSite() {
+  await openEditor([], { kind: 'site' })
+  await vi.waitFor(() => expect(standard()).toBeTruthy(), lazyLoad)
+  await vi.waitFor(
+    () => expect(document.querySelector('[data-add-page-menu]')).toBeTruthy(),
+    lazyLoad,
+  )
+}
 
 it('a generated page is marked Auto-generated and offers only Convert to ordinary page', async () => {
-  await openEditor([], { kind: 'site' })
+  await openSite()
   toggle('lists')
   await vi.waitFor(() => expect(thumb('standard-blog')).toBeTruthy(), lazyLoad)
   const generated = thumb('standard-blog')
   expect(generated.hasAttribute('data-auto-generated')).toBe(true)
-  expect(generated.textContent).toContain('Auto-generated')
+  await vi.waitFor(() => expect(generated.textContent).toContain('Auto-generated'), lazyLoad)
   expect(generated.draggable).toBe(false)
   expect(generated.parentElement!.querySelectorAll('button')).toHaveLength(0)
   flushSync(() =>
@@ -39,7 +48,7 @@ it('a generated page is marked Auto-generated and offers only Convert to ordinar
 })
 
 it('the Standard pages block toggles each switch', async () => {
-  await openEditor([], { kind: 'site' })
+  await openSite()
   const steps = editor.past.length
   expect(standard().textContent).toContain('Standard pages')
   expect(checkbox('article').checked).toBe(false)
@@ -61,7 +70,7 @@ it('the Standard pages block toggles each switch', async () => {
 })
 
 it('refused edits share one conversion toast', async () => {
-  await openEditor([], { kind: 'site' })
+  await openSite()
   toggle('lists')
   await vi.waitFor(() => expect(thumb('standard-blog')).toBeTruthy(), lazyLoad)
   flushSync(() => thumb('standard-blog').click())
@@ -92,7 +101,7 @@ it('refused edits share one conversion toast', async () => {
 })
 
 it("New article is in the website's add menu", async () => {
-  await openEditor([], { kind: 'site' })
+  await openSite()
   const addMenu = () => flushSync(() => button('[data-add-page-menu]').click())
   addMenu()
   const article = button('[data-new-article]')
