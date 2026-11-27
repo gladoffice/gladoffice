@@ -407,48 +407,53 @@ for (const [name, kind] of [
     expect(errors.filter((e) => /Content Security Policy|Refused|stage/i.test(e))).toEqual([])
   })
 
-/** the box of what differs from the picture's corner colour, CSS px: the object on a plain ground */
-async function drawnBox(page: Page, png: Buffer) {
-  return page.evaluate(
-    async (url) => {
-      const img = new Image()
-      img.src = url
-      await img.decode()
-      const c = document.createElement('canvas')
-      c.width = img.width
-      c.height = img.height
-      const g = c.getContext('2d')!
-      g.drawImage(img, 0, 0)
-      const d = g.getImageData(0, 0, c.width, c.height).data
-      const [r0, g0, b0] = [d[0]!, d[1]!, d[2]!]
-      let [x0, y0, x1, y1] = [c.width, c.height, -1, -1]
-      for (let y = 0; y < c.height; y++)
-        for (let x = 0; x < c.width; x++) {
-          const i = (y * c.width + x) * 4
-          if (Math.abs(d[i]! - r0) + Math.abs(d[i + 1]! - g0) + Math.abs(d[i + 2]! - b0) < 40)
-            continue
-          x0 = Math.min(x0, x)
-          x1 = Math.max(x1, x)
-          y0 = Math.min(y0, y)
-          y1 = Math.max(y1, y)
-        }
-      return { left: x0, top: y0, width: x1 - x0, height: y1 - y0, right: x1, frame: c.width }
-    },
-    `data:image/png;base64,${png.toString('base64')}`,
-  )
+/**
+ * the box of what differs from a picture's corner colour, px, and the picture's size: the
+ * object on a plain ground; read in `where` (a page or a frame, for its own blob: URLs)
+ */
+async function boxIn(where: Locator, url: string) {
+  return where.evaluate(async (_, src) => {
+    const img = new Image()
+    img.src = src
+    await img.decode()
+    const c = document.createElement('canvas')
+    c.width = img.width
+    c.height = img.height
+    const g = c.getContext('2d')!
+    g.drawImage(img, 0, 0)
+    const d = g.getImageData(0, 0, c.width, c.height).data
+    const [r0, g0, b0] = [d[0]!, d[1]!, d[2]!]
+    let [x0, y0, x1, y1] = [c.width, c.height, -1, -1]
+    for (let y = 0; y < c.height; y++)
+      for (let x = 0; x < c.width; x++) {
+        const i = (y * c.width + x) * 4
+        if (Math.abs(d[i]! - r0) + Math.abs(d[i + 1]! - g0) + Math.abs(d[i + 2]! - b0) < 40)
+          continue
+        x0 = Math.min(x0, x)
+        x1 = Math.max(x1, x)
+        y0 = Math.min(y0, y)
+        y1 = Math.max(y1, y)
+      }
+    return { left: x0, top: y0, width: x1 - x0, height: y1 - y0, size: [c.width, c.height] }
+  }, url)
 }
 
+/** the object's centre and size in a picture, as shares of its width and height */
+const shares = (b: Awaited<ReturnType<typeof boxIn>>) => ({
+  cx: (b.left + b.width / 2) / b.size[0]!,
+  cy: (b.top + b.height / 2) / b.size[1]!,
+  w: b.width / b.size[0]!,
+  h: b.height / b.size[1]!,
+})
+
 /** the drawn object's box in an element's picture, as shares of the element's width and height */
-async function objectIn(page: Page, element: Locator) {
-  const box = await drawnBox(page, await element.screenshot())
-  const size = (await element.boundingBox())!
-  return {
-    cx: (box.left + box.width / 2) / size.width,
-    cy: (box.top + box.height / 2) / size.height,
-    w: box.width / size.width,
-    h: box.height / size.height,
-  }
-}
+const objectIn = async (page: Page, element: Locator) =>
+  shares(
+    await boxIn(
+      page.locator('body'),
+      `data:image/png;base64,${(await element.screenshot()).toString('base64')}`,
+    ),
+  )
 
 for (const viewport of [
   { width: 1440, height: 900 },
@@ -461,27 +466,6 @@ for (const viewport of [
     test.setTimeout(300_000)
     await page.setViewportSize(viewport)
     const frame = await fromTemplate(page, 'A Chair in the Round', undefined, '[data-stage-toggle]')
-    // the editor's Stage mode: each stop's picture in the design frame, the page's elements hidden
-    await frame.locator('[data-command="panel.status.stage"]').click()
-    await frame
-      .locator('body')
-      .evaluate(() =>
-        document.head.insertAdjacentHTML(
-          'beforeend',
-          '<style>[data-artboard-page] > [data-el-id]{visibility:hidden!important}</style>',
-        ),
-      )
-    const markers = frame.locator('[data-stage-marker]')
-    await expect(markers).toHaveCount(6)
-    const backdrop = frame.locator('.artboard-viewport .stage-backdrop').first()
-    const inEditor = []
-    for (let i = 0; i < 6; i++) {
-      await markers.nth(i).click()
-      await expect(markers.nth(i)).toHaveAttribute('aria-current', 'step')
-      await page.waitForTimeout(800)
-      inEditor.push(await objectIn(page, backdrop))
-    }
-    await frame.locator('[data-command="panel.status.stage"]').click()
     // Present: the same stops, each at the scroll that reaches it, the last at the very end
     await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
     const shown = frame.locator('[data-web-present-frame]')
@@ -517,6 +501,19 @@ for (const viewport of [
       .locator('[data-web-present-controls]')
       .evaluate((row: HTMLElement) => (row.style.visibility = 'hidden'))
     const designBox = site.locator('.gladoffice-stage-layer > div').first()
+    // the editor's picture of each stop, in the design frame: the stills the page carries,
+    // drawn by the editor's own code (stageStill, its Stage view and thumbnails)
+    const stills = await site.locator('body').evaluate(
+      () =>
+        (
+          JSON.parse(document.getElementById('gladoffice-stage')!.textContent!) as {
+            stills: string[]
+          }
+        ).stills,
+    )
+    const inEditor = []
+    for (const still of stills) inEditor.push(shares(await boxIn(site.locator('body'), still)))
+    expect(inEditor).toHaveLength(6)
     for (let i = 0; i < 6; i++) {
       await site.locator('body').evaluate((_, y) => scrollTo(0, y), stopsAt[i]!)
       await page.waitForTimeout(1500)
