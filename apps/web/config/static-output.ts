@@ -35,6 +35,10 @@ import {
   templatesUrl,
 } from './build-env'
 
+/** a record with its keys in order: the worker builds finish in any order (a build must not depend on it) */
+const byKey = <T>(record: Record<string, T>): Record<string, T> =>
+  Object.fromEntries(Object.entries(record).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+
 export function staticOutput(): Plugin {
   let initialAssets: string[] = []
   let runtimeAssets: string[] = []
@@ -66,7 +70,7 @@ export function staticOutput(): Plugin {
           /\.(?:js|css)$/.test(file),
         )
         moduleGraph = {
-          ...workerModuleGraph,
+          ...byKey(workerModuleGraph),
           ...Object.fromEntries(
             chunks.map((chunk) => [
               chunk.fileName,
@@ -204,7 +208,7 @@ export function staticOutput(): Plugin {
         sizes,
         modules: moduleGraph,
         // the chunks each worker chunk loads (tools/check-web-build: a stage runtime loads none)
-        workerImports: workerImportGraph,
+        workerImports: byKey(workerImportGraph),
       }
       writeFileSync(resolve(outDir, 'gladoffice-build.json'), JSON.stringify(report, null, 2))
       if (report.initialJavaScriptBrotli > 150 * 1024)
