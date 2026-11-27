@@ -347,7 +347,15 @@ it('uses a real website template for the article and its linked post cards', () 
       expect.objectContaining({ role: 'picture', src: post.picture }),
     ]),
   )
-  expect(blog.elements.map((el) => el.section)).toEqual(['hero', 'posts'])
+  // the template's own header and footer bands (as labelled) frame the generated bands
+  const home = doc.pages.find((p) => p.role === 'home') ?? doc.pages[0]!
+  const chrome = (kind: 'nav' | 'footer') => home.elements.some((el) => el.section === kind)
+  expect(blog.elements.map((el) => el.section)).toEqual([
+    ...(chrome('nav') ? ['nav'] : []),
+    'hero',
+    'posts',
+    ...(chrome('footer') ? ['footer'] : []),
+  ])
   expect(findElement(blog, 'blog-prev')).toMatchObject({ link: { page: 'older' } })
   expect(visible(blog).some((el) => el.id === 'blog-next')).toBe(false)
 })
