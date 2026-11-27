@@ -400,7 +400,9 @@
     role={open ? 'menu' : undefined}
     aria-label={labels.file}
   >
-    {#each items as item, index (index)}
+    <!-- keyed by command: the shell's offer is read again as the menu opens and may add a row
+      above one the command search has just taken, which must stay that row's element -->
+    {#each items as item, index (item.command ?? `row:${index}`)}
       {#if item.separatorBefore}<div
           class="gladoffice-file-menu-separator"
           role="separator"

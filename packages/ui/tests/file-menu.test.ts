@@ -400,6 +400,32 @@ it('File menu and its submenu keep the 8 px margin at phone width', () => {
   Object.assign(window, { innerWidth: width, innerHeight: height })
 })
 
+it('a File row keeps its element when the shell offers a row above it as the menu opens', () => {
+  // docs/spec/command-search.md, Save as and export types: the search takes the Save As… row
+  // right as it opens the menu, and the menu then reads the shell's offer again, which adds
+  // New from template… and Version history…; rows are keyed by command, so the search's element
+  // is still Save As…, not the row that took its place
+  Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })
+  globalThis.gladofficeFileMenu = { app: false, fromTemplate: false, openWith: [] }
+  const target = document.body.appendChild(document.createElement('div'))
+  const menu = mount(FileMenu, {
+    target,
+    props: { lang: 'en', onOpen() {}, onSave() {}, onSaveAs() {} },
+  })
+  flushSync()
+  const saveAs = target.querySelector<HTMLElement>('[data-command="file-menu.saveAs"]')!
+  expect(target.querySelector('[data-command="file-menu.newFromTemplate"]')).toBeNull()
+  globalThis.gladofficeFileMenu = { app: false, fromTemplate: true, openWith: [] }
+  target.querySelector<HTMLElement>('.gladoffice-file-menu-trigger')!.click()
+  flushSync()
+  expect(target.querySelector('[data-command="file-menu.newFromTemplate"]')).not.toBeNull()
+  expect(saveAs.dataset.command).toBe('file-menu.saveAs')
+  expect(target.querySelector('[data-command="file-menu.saveAs"]')).toBe(saveAs)
+  unmount(menu)
+  target.remove()
+  globalThis.gladofficeFileMenu = undefined
+})
+
 it('File lists Open folder… under Open only when the shell offers it', () => {
   // docs/spec/shell.md, New and Open with › Open folder… (the desktop app only)
   Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })
