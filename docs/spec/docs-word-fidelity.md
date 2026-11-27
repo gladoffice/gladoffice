@@ -411,6 +411,18 @@ Tests (`apps/docs/tests/table-row-split-merged.test.ts`):
 - `a merged cell line below its first row does not lengthen that row`
 - `a split row opening a vMerge group ends at its own bottom; the group runs on`
 
+- **The last pass's page gaps do not shape the rows.** A table's rows are measured with the
+  page gaps of the previous pass folded away (gap rows, repeated header rows, gaps inside
+  cells). A gap row that lands inside the rows a merged cell spans, or a gap inside that
+  cell, reshapes every spanned row, which no per-row subtraction can undo, so a row's height
+  depended on where the previous pass had put the breaks (`Rec2013_035`: a 22 px row measured
+  588 px and its page ended 600 px early; the file came out 31 or 32 pages from run to run,
+  Word 31).
+
+Tests (`apps/docs/tests/table-row-merged-gap.test.ts`):
+
+- `the page gaps are folded away while a table's rows are measured`
+
 - **A row's own cell margins.** A row's table property exception (`w:tblPrEx/w:tblCellMar`)
   replaces the table's cell margins for the cells of that row; a cell's own `w:tcMar` side still
   wins (`tdf164907_rowHeightAtLeast`: the body rows reset the table's 284-twip top and bottom
