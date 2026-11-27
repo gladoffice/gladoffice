@@ -122,7 +122,7 @@ describe('names from a growing list', () => {
     expect(byId('i').mask).toBe('future-mask')
     // a value that is not a name is still malformed
     expect(byId('bad').app).toBeUndefined()
-    expect(notes.resets.join(' ')).toContain('role')
+    expect(notes.resets!.join(' ')).toContain('role')
   })
 
   it('a stage stop keeps an unknown easing', () => {
@@ -135,6 +135,6 @@ describe('names from a growing list', () => {
   })
 
   it('an unknown effect degrades to an entrance without motion', () => {
-    expect(effectOf('future-bounce').keyframes({} as never)).toEqual([])
+    expect(effectOf('future-bounce').keyframes?.({} as never)).toEqual([])
   })
 })
