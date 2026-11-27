@@ -229,6 +229,8 @@ describe("PDF's idle part", () => {
       'packages/docs-core/src/editor/protected-render/chart-svg.ts',
       'packages/docs-core/src/editor/protected-render/chart-axes.ts',
       'packages/docs-core/src/editor/protected-render/chart-plots.ts',
+      // the HTML export writer, loaded when an HTML export starts
+      'apps/docs/src/renderer/html-export.ts',
     ])
       expect(sharedLibraryChunk(`/repo/${file}`)).toBe('docs-print')
     // the chart block's markup and editing stay with the canvas
