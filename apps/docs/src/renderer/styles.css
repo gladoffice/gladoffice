@@ -5645,6 +5645,13 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   display: block;
 }
 
+/* ProseMirror's caret separator ahead of that block would sit on a line of its own:
+   one blank line too many before the text (3401.0overseasarrivals: a paragraph
+   opening with a w:br ran 18 px long) */
+.doc-page .ProseMirror-separator:first-child:has(+ .doc-br-line) {
+  display: none !important;
+}
+
 /* a field the layout evaluates (PAGEREF, layout-field-decos): the cached result
    hides behind the widget that shows the page's value (docs-layout-fields.md) */
 .doc-field-cached {
@@ -5856,6 +5863,14 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
    rule-run or text size and any auto line spacing; a rule alone or after text keeps
    the full line) */
 .doc-inline-rule[data-lead-rule] {
+  padding-top: 5.5pt;
+  padding-bottom: 0;
+}
+
+/* the last paragraph of a w:hideMark cell has no mark line: a rule alone there sits
+   like a leading rule, ~5.5pt under the row top (3401.0overseasarrivals: 1.5pt rule
+   rows about 6.5pt tall in Word's PDF) */
+.doc-mark-hidden > .doc-inline-rule {
   padding-top: 5.5pt;
   padding-bottom: 0;
 }

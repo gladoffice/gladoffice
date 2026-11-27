@@ -9,6 +9,25 @@ const css = readFileSync(join(__dirname, '../src/renderer/styles.css'), 'utf8').
   '',
 )
 
+it('the caret separator before a leading break line takes no line', () => {
+  const m = /([^{}]*\.ProseMirror-separator[^{]*\.doc-br-line[^{]*)\{([^}]*)\}/.exec(css)
+  expect(m, 'separator rule').not.toBeNull()
+  expect(m![2]).toMatch(/display:\s*none/)
+  const host = document.createElement('div')
+  host.className = 'doc-page'
+  // 3401.0overseasarrivals: a paragraph opening with a w:br before its bold heading
+  host.innerHTML =
+    '<p><span><img class="ProseMirror-separator"><span class="doc-br-line"><br></span></span>x</p>' +
+    '<p><span>x<img class="ProseMirror-separator"><br></span></p>'
+  document.body.appendChild(host)
+  try {
+    const seps = Array.from(host.querySelectorAll('img.ProseMirror-separator'))
+    expect(seps.map((s) => s.matches(m![1].trim()))).toEqual([true, false])
+  } finally {
+    host.remove()
+  }
+})
+
 it('the phantom line after a page break inside nested run marks is hidden', () => {
   const m = /([^{}]*br\.doc-page-br \+ br\.ProseMirror-trailingBreak[^{]*)\{([^}]*)\}/.exec(css)
   expect(m, 'phantom rule').not.toBeNull()

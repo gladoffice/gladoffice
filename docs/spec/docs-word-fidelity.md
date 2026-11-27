@@ -164,6 +164,16 @@ Tests:
 - `apps/docs/tests/paragraph-strut-size.test.ts`: `a leading page break without a size keeps
 the inherited strut`, `a sized leading page break sizes the strut by its own size`
 
+- **A leading line break is one line.** A paragraph that opens with a sized `w:br` (a text
+  wrapping break) has one blank line before its text, as tall as the break run. The editor
+  lays that break line as its own block; ProseMirror's caret separator ahead of it must not
+  open a second line (`3401.0overseasarrivals…`: every such paragraph came out a line taller
+  than Word's and the file ran one page long).
+
+Tests (`apps/docs/tests/page-break-phantom-css.test.ts`):
+
+- `the caret separator before a leading break line takes no line`
+
 - `apps/docs/tests/paragraph-breaks-tab.test.ts`: `a table breaks before itself when its first
 cell paragraph has pageBreakBefore, direct or from its style`
 - `apps/docs/tests/paragraph-breaks-tab.test.ts`: `a page break before an inline picture with no
@@ -413,14 +423,19 @@ Tests (`packages/docx-engine/tests/row-cell-margin-exception.test.ts`):
 - **`w:noWrap` in a fixed-layout table.** In a table with `w:tblLayout w:type="fixed"` a cell
   wraps at its column like any cell, `w:noWrap` or not (Word's PDF of
   `technical_dictionary_es_client_outcomes_22-23_fr`: 21 tall rows need five pages, not two). An
-  autofit table keeps a `w:noWrap` cell on one line (`media-expenditure-by-campaign`, `tdf149649`);
-  Word wraps it only when the widened table cannot fit the page (`054_contextual_documentation`),
-  which is open.
+  autofit table keeps a `w:noWrap` cell on one line (`media-expenditure-by-campaign`, `tdf149649`).
+  A line wider than the page cannot stay on one line: Word wraps that cell like any other
+  (`054_contextual_documentation`: its definition cells ran past the paper edge on one line
+  where Word's PDF wraps them, one page more). Growing the column to the whole line instead
+  (tried 2026-11-27) took the room from the other columns and ran `media-expenditure` from 7
+  to 12 pages; wrapping every line wider than its column ran it to 8.
 
 Tests (`apps/docs/tests/table-cell-nowrap-width.test.ts`):
 
 - `a noWrap cell of a fixed-layout table wraps at its column`
 - `a noWrap cell of an autofit table keeps its text on one line`
+- `a noWrap line narrower than the page stays on one line`
+- `a noWrap line wider than the page wraps`
 
 - **A merged cell over exact-height rows grows the group's last row.** When the text of a
   vertically merged cell is taller than the exact-height rows it spans, Word keeps every row of
@@ -487,6 +502,23 @@ Tests (`apps/docs/tests/table-autofit-style-size.test.ts`):
 - `a cell word is measured at its paragraph style size`
 - `a run's own size still wins over its paragraph style`
 
+- **`w:hideMark`: the end-of-cell mark does not size the row.** In a cell with `w:hideMark`
+  the mark of the cell's last paragraph is left out of the row height: when that paragraph
+  holds no text (empty, spaces only, or only a picture or horizontal rule), its line is as
+  tall as its picture, or nothing; a horizontal rule alone sits like a rule that opens a
+  paragraph, about 5.5 pt under the row top. A row whose cells are all like that collapses
+  to its borders and padding. `3401.0overseasarrivals…` lays its tables out with such rows
+  (a 1.5 pt horizontal rule row about 6.5 pt tall in Word's PDF, 1 px spacer pictures);
+  we drew a full line each and ran one page long. Paragraphs with text keep their line
+  height.
+
+Tests (`apps/docs/tests/cell-hide-mark.test.ts`):
+
+- `hideMark is read from the cell properties`
+- `the last empty paragraph of a hideMark cell has no line height`
+- `a hideMark cell paragraph with text keeps its line height`
+- `a cell without hideMark keeps its empty line`
+
 ## 10. Tracked paragraph revisions in the Markup views
 
 Word opens a document with tracked changes in Simple Markup, which shows the text as if every
@@ -525,6 +557,29 @@ Tests:
 
 - `apps/docs/tests/doc-style-css-char-format.test.ts`: `a defined TOC style indents by its
 own w:ind, without the level ladder`
+
+## 12. Header and footer height
+
+- **The header line a page colour adds.** A document with a page colour (`w:background`)
+  lays out one extra empty paragraph in the default paragraph style after the header of
+  section 1 (`apps/docs/src/renderer/hf-phantom.ts`). Word does this only in its legacy
+  layout: a document saved in Word 2007 mode or later (`w:compatSetting compatibilityMode`
+  12 or more) gets no extra line. `tdf128959` (mode 12, white page colour) starts its body at
+  the top margin in Word's PDF; with the extra line we started it 25 pt lower and ran one
+  page long. `endnote` and `background_-_texture` (no compatibility mode) keep it, as Word's
+  PDFs show.
+- **Each strip paragraph is sized by its own runs.** A header or footer paragraph whose text
+  runs all declare a size lays its lines at that size (the largest of them), even when
+  another paragraph of the strip is larger: `FDO78292`'s footer has four 10 pt lines under
+  a 20 pt one, 12.2 pt apart in Word's PDF. Laid at the strip's 10.5 pt base they were
+  3 px taller together, and the last body line moved to a second page. Shrink-only, like
+  the strip base.
+
+Tests:
+
+- `apps/docs/tests/hf-page-background-phantom.test.ts`: `no phantom in Word 2007 mode or later`
+- `apps/docs/tests/hf-strut-size.test.ts`: `a paragraph whose runs all declare a smaller size
+takes it`, `a paragraph with an inheriting run keeps the strip base`
 
 ## Budgets
 
