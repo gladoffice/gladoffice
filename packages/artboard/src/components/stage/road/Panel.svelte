@@ -36,7 +36,9 @@
         ? t('Sunset|road scenery')
         : id === 'night'
           ? t('Night|road scenery')
-          : id
+          : id === 'snow'
+            ? t('Snow|road scenery')
+            : id
 
   const road = $derived.by((): RoadStage | undefined => {
     const s = stageOf(editor.doc, target)

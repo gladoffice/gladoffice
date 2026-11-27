@@ -3179,6 +3179,8 @@ export const en = {
   'the sky, stars and clouds in motion|stage pptx loss':
     'the sky, stars and clouds in motion|stage pptx loss',
   'the flights over the globe|stage pptx loss': 'the flights over the globe|stage pptx loss',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow|road scenery',
 }
 
 export type MessageKey = keyof typeof en

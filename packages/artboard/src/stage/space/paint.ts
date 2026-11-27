@@ -10,6 +10,8 @@ import type { LightField } from '../../types-lightfield'
 import type { SpaceStage } from '../../types-stage'
 import type { Track } from '../track'
 import { drawBand, drawSky } from '../road/paint'
+import { paintLandscape } from '../road/landscape'
+import { roadTheme } from '../road/themes'
 import { sceneMs, themeField } from '../road/scene'
 import { spaceShot } from './planes'
 
@@ -58,7 +60,25 @@ export function paintSpace(
   const theme = stage.environment?.theme
   if (!theme) return
   ctx.save()
-  if (!field.background) drawSky(ctx, { theme }, w, h)
+  const landscape = roadTheme(theme).landscape
+  if (landscape) {
+    // the road's landscape seen from the space camera's place and heading (3.3, Landscapes)
+    const { camera, travel } = spaceShot(track, t, stage)
+    const [dx, , dz] = camera.target.map((v, k) => v - camera.eye[k]!)
+    paintLandscape(
+      ctx,
+      landscape,
+      {
+        x: camera.eye[0],
+        z: camera.eye[2],
+        yaw: (Math.atan2(dx!, -dz!) * 180) / Math.PI || 0,
+        travel,
+      },
+      w,
+      h,
+      { half: 960, ms: sceneMs(t), seed: stage.seed ?? 1, light: opts.light },
+    )
+  } else if (!field.background) drawSky(ctx, { theme }, w, h)
   drawBand(ctx, { theme }, w, h)
   ctx.restore()
 }

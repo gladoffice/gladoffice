@@ -10,6 +10,7 @@
  * and the dust still in the world as it flies.
  */
 import type { LightField } from '../../types-lightfield'
+import type { Landscape } from './landscape'
 
 /** a colour stop of the sky under the light, `at` 0 the frame's top, 1 its bottom */
 export interface SkyStop {
@@ -25,6 +26,8 @@ export interface RoadTheme {
   sky?: SkyStop[]
   /** the darker centre band behind the slide's text: its colour and its darkness, 0–1 */
   band: { color: string; alpha: number }
+  /** an outdoor scene painted under the light (./landscape.ts) */
+  landscape?: Landscape
 }
 
 /** the near ends of the tubes lie this far behind the camera, out of view */
@@ -155,6 +158,35 @@ export const ROAD_THEMES: RoadTheme[] = [
       ],
     },
     band: { color: '#02040c', alpha: 0.45 },
+  },
+  {
+    // a ski course between snowy pines, under a blue sky with white mountains
+    id: 'snow',
+    field: { seed: 3, layers: [] },
+    band: { color: '#ffffff', alpha: 0 },
+    landscape: {
+      sky: [
+        { at: 0, color: '#3d7fd1' },
+        { at: 0.32, color: '#7fb2e6' },
+        { at: 0.5, color: '#dcebf7' },
+      ],
+      sun: { x: 0.78, y: 0.14, size: 34, color: '#fff8e1' },
+      clouds: { count: 7, color: '#ffffff', alpha: 0.85, speed: 14 },
+      mountains: [
+        { color: '#9fb3c8', snow: '#f4f8fc', height: 0.62, snowline: 0.3, peaks: 3 },
+        { color: '#7f97b0', snow: '#ffffff', height: 0.42, snowline: 0.26, peaks: 5 },
+      ],
+      ground: { far: '#e3edf6', near: '#ffffff', edges: 'rgba(80,130,190,0.35)' },
+      trees: {
+        spacing: 700,
+        offset: 260,
+        rows: 2,
+        height: [650, 1150],
+        color: '#1f4d3a',
+        snow: '#f7fbff',
+      },
+      snow: { count: 140, size: 2.6, speed: 70 },
+    },
   },
 ]
 

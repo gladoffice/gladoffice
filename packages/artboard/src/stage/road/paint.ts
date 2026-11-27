@@ -9,7 +9,16 @@ import type { Ctx2D, MakeCanvas } from '../../lightfield/draw'
 import type { LightField } from '../../types-lightfield'
 import type { RoadStage } from '../../types-stage'
 import type { Track } from '../track'
-import { AHEAD, billboards, distanceFade, REST_DISTANCE, UNIT_HEIGHT } from './camera'
+import {
+  AHEAD,
+  billboards,
+  distanceFade,
+  REST_DISTANCE,
+  UNIT_HEIGHT,
+  unitPx,
+  type Billboard,
+} from './camera'
+import { paintLandscape } from './landscape'
 import { cameraAt } from './space'
 import { sceneField, sceneMs } from './scene'
 import { roadTheme } from './themes'
@@ -151,6 +160,19 @@ function drawFaces(
   ctx.globalAlpha = 1
 }
 
+/** the course's middle at a place along the road: between the billboards it passes, linearly */
+function courseMiddle(boards: Billboard[]): (z: number) => number {
+  return (z) => {
+    if (!boards.length) return 0
+    for (let i = 1; i < boards.length; i++) {
+      const a = boards[i - 1]!
+      const b = boards[i]!
+      if (z >= b.z && b.z < a.z) return a.x + ((b.x - a.x) * (a.z - z)) / (a.z - b.z)
+    }
+    return z > boards[0]!.z ? boards[0]!.x : boards[boards.length - 1]!.x
+  }
+}
+
 /** paint the road at driver t over the whole `w` × `h` of `ctx` */
 export function paintRoad(
   draw: DrawField,
@@ -165,7 +187,17 @@ export function paintRoad(
   const field = sceneField(stage, track, t, opts.light)
   draw(ctx, field, sceneMs(t), w, h, opts.make)
   ctx.save()
-  if (!field.background) drawSky(ctx, stage, w, h)
+  const theme = roadTheme(stage.theme)
+  if (theme.landscape)
+    paintLandscape(ctx, theme.landscape, cameraAt(track, t, stage), w, h, {
+      // the course is a slide wide, its middle following the billboards' bends
+      half: track.width / unitPx(track) / 2,
+      center: courseMiddle(billboards(track, stage)),
+      ms: sceneMs(t),
+      seed: stage.seed ?? theme.field.seed ?? 1,
+      light: opts.light,
+    })
+  else if (!field.background) drawSky(ctx, stage, w, h)
   drawFaces(ctx, stage, track, t, w, h, opts)
   drawBand(ctx, stage, w, h)
   ctx.restore()

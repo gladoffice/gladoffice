@@ -488,6 +488,57 @@ and world assets share one style`, `the hero picker offers only the theme's styl
   band (the theme's colour, darkest from 16 % to 64 % of the height) laid over the light.
   Drawn by `lightfield/draw.ts` (`import()`) on a canvas the frame's size at the device
   pixel ratio (at most 2048 a side).
+- **Landscapes** (coordinator and owner, 2026-11-27, Alpha; the ski and racing pilots needed
+  real outdoor scenes). One general mechanism, not per-template drawing: a theme may carry a
+  `landscape` (`stage/road/landscape.ts`, pure 2D canvas drawing, seeded, no WebGL and no
+  pictures, so the non-WebGL runtime stays within its 40 KiB), painted with the road's camera
+  (fov 42°) under the light field. Its parts, each optional but the ground:
+  - **backdrop**: a sky gradient, a sun with its glow, soft clouds drifting by the driver's
+    clock, mountain or hill ridges (snow above a snowline where they have one); far away,
+    they turn with the camera's yaw and never come nearer;
+  - **ground**: the plane `groundY` units below the camera's level (absent −540, the frame's
+    bottom at rest; lower lifts every board on posts), its colour from the horizon to the
+    frame's bottom; and the **course** along the camera's own path (it follows the bends
+    and the rises, 3.3 World): a surface of its colour and half width (absent the slide's),
+    with kerbs (stripes of two colours along both edges) or plain edge lines;
+  - **trackside props**: rows along both sides of the course, at a spacing and an offset
+    from its edge, one of `pine` (a snowy pine), `tyres` (a wall of stacked tyres),
+    `armco` (a steel barrier on posts), `grandstand` (stepped stands with a seeded crowd),
+    `cone`; seeded per slot along the road, so the same props stand at the same places
+    whoever draws them, scaled by distance and fading into the haze, so the camera flies
+    past them;
+  - **gantries** (`posts`): every billboard stands on two posts from its bottom edge to the
+    ground, the boards held beside or over the course; with `start`, the first board
+    carries a row of five start lights, red while the driver is below 0.05 and green from
+    there (the move from the first slide to the second turns them green and the camera
+    launches); with `finish`, the last board carries a chequered banner and a chequered
+    stripe crosses the course under it;
+  - **weather**: falling snow (screen flakes falling by the clock and drifting with the
+    travel);
+  - **foreground**: a first-person view in the frame's bottom margin, under the slide's
+    content (the stage is always behind the elements) and never above 14 % of the frame's
+    height: `skis` (two ski tips and the pole tips) or `car` (a single-seater's nose, front
+    wing and front wheels; generic racing, never a real series' or team's name, logo or
+    livery); still at rest, swaying a little in flight (`sin(π u)` of the move).
+    The light mode draws one row of props a side, a third of the flakes, no cloud softness and
+    no kerb stripes; reduced motion holds the clock at each stop (cuts), so nothing falls,
+    drifts or sways. A stop's `rise` (road: units, −3000 … 3000, absent 0) lifts its billboard
+    and the camera's path and the course with it (gentle elevation); the bends stay `bend`.
+    Themes: `snow` (a ski course between snowy pines under a blue sky with white mountains,
+    falling snow, `skis` optional through the stage's `foreground`), `circuit` (an asphalt
+    race track with red and white kerbs, tyre walls, armco and grandstands on green grass
+    under a summer sky with hills, every slide on a gantry, start lights and a chequered
+    finish, the `car` foreground optional). A road's own `foreground` (`'skis'`, `'car'`
+    or `null`; absent: the theme's, none for both) chooses the first-person view. Their
+    light fields are empty and their bands off. The theme chooser (4.6, Scenery) and
+    `setStage {theme, foreground}` offer them; a 3D space's `environment.theme` takes them
+    too (drawn with the space camera's place and heading, without gantries).
+    Acceptance (`stage/road/landscape.test.ts`): `the snow landscape draws its sky, mountains,
+ground, trees and snow under the light`, `trees stand in the world as the camera flies
+past them`, `the light mode draws fewer trees and flakes`, `reduced motion holds the snow
+still`, `the start lights are red at the first stop and green once the move starts`,
+    `the course follows the camera's bends and rises`, `the foreground stays in the bottom
+margin and sways only in flight`; the other themes draw as before.
 - **Billboards.** In `show` mode the host lays out the slides by `planes` (2.4); in `edit`
   mode the backdrop draws the next three billboards ahead (light: the next one) as still
   pictures of those slides on the road, so the page mode shows where the road goes: each a

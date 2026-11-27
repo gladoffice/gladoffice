@@ -43,6 +43,8 @@ export interface StageStop extends SpaceStopFields {
   posterOf?: string
   /** road: the billboard's sideways place, -1 … 1 of the road's half width; absent 0 */
   bend?: number
+  /** road: the billboard's height above the course's start, units, -3000 … 3000; absent 0 */
+  rise?: number
 }
 
 interface StageBase {
@@ -114,6 +116,8 @@ export interface RoadStage extends StageBase {
   field?: LightField
   /** the road's half width in units; absent: the frame's width */
   width?: number
+  /** a landscape theme's first-person view (3.3, Landscapes); absent: none; null: none */
+  foreground?: 'skis' | 'car' | null
 }
 
 /** a 3D world of boards, objects and an environment (docs/spec/slides-stage.md, 9) */
