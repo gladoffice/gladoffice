@@ -649,13 +649,13 @@
       return
     }
     if (e.shiftKey) {
-      // Shift held before the press: a drag moves the selection along one axis, a click
-      // adds or removes the element (with Ctrl/⌘ the deepest)
+      // Shift: a click toggles the element, a drag moves the selection along one axis
       const pick = deep ?? id
       const was = editor.selection.includes(pick)
-      if (!was) editor.select([pick], { additive: true })
-      if (!el.locked && !preview.active)
-        beginMove(e, pick, () => was && editor.select([pick], { additive: true }))
+      const toggle = () => editor.select([pick], { additive: true })
+      if (!was || el.locked || preview.active || reordersOnDrag(pick)) toggle()
+      if (!el.locked && !preview.active && !reordersOnDrag(pick))
+        beginMove(e, pick, () => was && toggle())
       return
     }
     if (!editor.selection.includes(id)) editor.select([id])
@@ -666,7 +666,7 @@
       beginFlowMove(e, id, {
         toPagePoint,
         root: node!,
-        onClick: (ev) => clickPlaceholder(id, ev),
+        onClick: (ev) => (deep && deep !== id ? editor.select([deep]) : clickPlaceholder(id, ev)),
       })
     // at a preview width any other element's place is the layout's: it is selected, not moved
     else if (!preview.active)
