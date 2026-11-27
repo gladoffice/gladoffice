@@ -24,13 +24,15 @@ Part of [editors.md](../editors.md).
 - **Keyboard:** Enter or F2 edits a selected text box (or the picked table cell); typing
   with a text box selected replaces its text, as in PowerPoint. Tab and Shift+Tab step
   through the slide's elements in z-order while the canvas has the keyboard focus; past
-  the last (or first) element, and anywhere else, they move the focus as usual, so the
-  keyboard never gets stuck on the canvas. Keys pressed inside a modal dialog
+  the last element Tab wraps to the first, and Shift+Tab past the first to the last, as
+  PowerPoint does (2026-11-27). The canvas keeps Tab as the Docs page and a sheet do: F6
+  leaves it (accessibility.md, No trap), and a page with no element, and anywhere else,
+  Tab moves the focus as usual. Keys pressed inside a modal dialog
   (`aria-modal`) never reach the editor's shortcuts, also for dialogs that keep their
   own open state (Edit data, Insert table). Acceptance (`shortcuts.test.ts`): `keys
 pressed in a modal dialog leave the slide behind it alone`, `Tab on the page body moves
-the focus, not the selection`, `Tab steps through the elements on the canvas and leaves
-it past either end`.
+the focus, not the selection`, `Tab steps through the elements on the canvas and wraps
+past either end`.
 - **Change Shape:** the shape toolbar's gallery swaps a shape's outline and keeps its
   box, fill, line and text; the new shape's yellow handles start from their defaults.
 - **Shape gallery:** Insert › Shapes and Change Shape offer PowerPoint's gallery, in its
@@ -95,6 +97,14 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
   shows (what the import gave it), else of the master's shapes (unless the layout
   hides them, `hidesMaster`) and the layout's own, never their date and slide-number
   boxes (a slide shows those only in boxes of its own).
+- **The content placeholder** (Slides only; 2026-11-27): the body placeholder of a
+  built-in layout (Title and Content, Two Content, Comparison) is a bulleted list
+  (`listStyle: 'bullet'`) that shrinks its text on overflow (`autofit: 'shrink'`, a fixed
+  height), as PowerPoint's is; the bullets show while it is typed into as well (the editing
+  box marks its paragraphs as list items, `text/dom.ts` `writeEditorDom`). A deck's own
+  layouts keep what their file says. Acceptance (`layouts/layouts.test.ts`): `a built-in
+content placeholder is a bulleted list that shrinks on overflow`;
+  (`components/canvas/habits-text.test.ts`): `a list shows its bullets while it is edited`.
 - **Change layout:** the page toolbar's Layout menu moves each placeholder of a role to
   the new layout's box for that role, adds the ones missing (empty) and leaves every
   other element where it is; the new layout's background graphics replace the old
@@ -397,7 +407,9 @@ or the user's (`autoHeight: false`), and the handles switch between them.
   loop error. Acceptance (E2E, `e2e/web/motion-showcase.spec.ts`): `the website showcase
 presents to the end without errors`.
 - **Corners** keep the box's proportions and scale the type with it (every run's size);
-  a growing box then re-measures its height.
+  a growing box then re-measures its height. With Shift held a corner frees them: it sets
+  the width and a fixed height, as top and bottom do, and the type keeps its size
+  (Corner resizing below).
 - **Top and bottom** set the height and make it fixed (`autoHeight: false`) in the same
   undo step as the drag. Text taller than the box overflows it visibly, as in any
   fixed-height box (there is no overflow marker yet), and the text toolbar offers
@@ -441,10 +453,12 @@ depth (website sections hold text eight groups deep). The canvas selects as Figm
   Hovering with Ctrl/⌘ held outlines that element.
 - **Shift** with a click or a Ctrl/⌘+click adds or removes the element it would select.
 - **Dragging** moves the selection and snaps it to the page, its siblings and the shown
-  guides. Shift held while dragging keeps the move on one axis; Alt+drag moves a copy and
-  leaves the original (one undo step); Ctrl+drag (⌘ on a Mac, the same key as above) moves
-  without snapping, the element under the pointer still picked as a Ctrl/⌘+click picks it.
-  The cheat sheet lists all three.
+  guides. Shift held while dragging, also from before the press, keeps the move on one
+  axis; Shift+click without a drag still adds or removes the element. Ctrl+drag (⌘ on a
+  Mac, PowerPoint's habit) and Alt+drag (Canva's and Figma's) both move a copy and leave
+  the original (one undo step); the copy is of what a plain drag would move, while a
+  Ctrl/⌘+click without a drag still selects the deepest element. No modifier turns
+  snapping off (2026-11-27). The cheat sheet lists them.
 - **Esc** goes up one level: editing a text → the text selected → its group selected →
   that group's group → … → nothing. Tools, crop, points and annotate keep their Esc
   first.
@@ -463,7 +477,9 @@ selects the first child and shift-enter the parent`, `a selection across groups 
 none`. (`components/canvas/canvas-gestures.test.ts`): `a drag snaps to a sibling
 edge near it`, `a drag with Shift held moves along the axis dragged further only`, `an
 Alt-drag moves a copy and leaves the original; one undo removes the copy`, `a Ctrl-drag
-(⌘ on a Mac) moves without snapping`. E2E (`e2e/web/deep-select.spec.ts`, Chromium): `double-clicks reach a text deep in
+(⌘ on a Mac) moves a copy and still snaps`, `Shift held before the press drags along one
+axis; a Shift+click toggles the element`, `a Ctrl-drag copies the group a plain drag
+moves; a Ctrl-click selects the deepest element`. E2E (`e2e/web/deep-select.spec.ts`, Chromium): `double-clicks reach a text deep in
 a website section and edit it in place`, `esc climbs back level by level`, `ctrl-click
 selects a deep text directly`, `a double-click answers within 100 ms`.
 
@@ -839,6 +855,82 @@ is not cancelled`, `a keyboard paste right after a middle release is not cancell
 middle press inside an editable is not guarded`; E2E (`e2e/web/middle-paste.spec.ts`,
 Chromium): `Design: a middle-button drag pans and the paste it triggers adds nothing`,
 `Design: Ctrl+V after a middle-button pan still pastes text`.
+
+### PowerPoint and Canva habits on the canvas (Design, Website & App, Slides, Video)
+
+Owner rule, 2026-11-27: the design-based editors (the shared artboard) keep one UX; a habit
+goes to all of them unless the feature exists only in decks (then Slides only). From the
+PowerPoint habits audit of 2026-11-27. One implementation in `packages/artboard`.
+
+- **New page (Ctrl/⌘+M):** with the canvas or the pages rail focused (not while text is
+  typed), a new page after the current one, as the rail's New button makes it (a deck's
+  slide takes the next layout, a video's scene keeps the 30-minute limit:
+  `newPageAfter` in `components/actions.ts`). Enter on a focused page thumbnail adds a page
+  after that one (Space still opens it). Acceptance (`shortcuts-keys.test.ts`):
+  `Ctrl+M adds a page after the current one, a deck's with the next layout`,
+  (`canvas/habits.test.ts`): `Enter on a focused thumbnail adds a page after it`.
+- **Pages from the canvas:** with the canvas focused, Page Down and Page Up go to the next
+  and previous page. The mouse wheel does the same, one page per notch and one per
+  trackpad swipe (`@gladoffice/ui`'s `createWheelPager`), only while the zoom is a fit
+  that nothing has zoomed or scrolled since and the whole page is in view; zoomed in, or on
+  a page taller than the window, the wheel scrolls as before. Acceptance
+  (`shortcuts-keys.test.ts`): `Page Down and Page Up on the canvas go to the next and
+previous page`; (`canvas/habits.test.ts`): `the wheel turns the page at a fit and
+scrolls when zoomed in`.
+- **List levels with Tab:** while a text is edited, Tab and Shift+Tab demote and promote
+  the list level (as Alt+Shift+→ and ←) when the caret is at the start of a list
+  paragraph or the selection spans whole paragraphs of a list; anywhere else Tab does what
+  it did (a table moves to the next cell). Acceptance (`text/runs.test.ts`): `Tab changes
+the list level at a list paragraph's start or over whole paragraphs only`;
+  (`canvas/habits.test.ts`): `Tab and Shift+Tab demote and promote a bullet while it is
+edited`.
+- **Corner resizing:** a corner drag resizes a shape (and a table, chart, embed or form
+  control) freely and Shift keeps its proportions; pictures, videos, text boxes and groups
+  keep their proportions and Shift frees them. Ctrl/⌘ held resizes about the centre,
+  for every kind, with or without Shift. Edges keep their behaviour (Shift keeps the
+  proportions about the middle of the edge). Acceptance (`utils/geometry.test.ts`): `a
+resize about the centre keeps the centre, also turned`; (`canvas/habits.test.ts`): `a
+corner drag frees a shape and keeps a picture's proportions; Shift swaps them; Ctrl
+resizes about the centre`.
+- **Rotating:** Shift held snaps the turn to 15° steps; without it the turn still settles
+  on a 15° stop within 3°. Acceptance (`canvas/canvas-gestures.test.ts`): `turns the element,
+snapping to 15° stops within 3°, in one undo step`, `turns in 15° steps with Shift held`.
+- **Font size from the keyboard:** while a text is edited, or with only text boxes
+  selected, Ctrl/⌘+] and Ctrl/⌘+[ make the type 1 pt larger or smaller (2 px in a deck,
+  1 px elsewhere; PowerPoint's Increase Font Size by 1 point), where Ctrl/⌘+Shift+> and <
+  step through the size list; with anything else selected they keep the layer order.
+  Acceptance (`shortcuts-keys.test.ts`): `Ctrl+] and Ctrl+[ change a selected text box's
+size by 1 pt and keep the layer order for other elements`; (`canvas/habits.test.ts`):
+  `Ctrl+] grows the edited text by 1 pt`.
+- **Spelling:** the in-place text editor has the browser's spell check on, with the
+  document's language as its `lang` (a website's language setting, else the language of
+  the document's text as the HTML export detects it, else the app's). Acceptance
+  (`canvas/habits.test.ts`): `the text editor checks spelling in the document's
+language`.
+- **Typing in a shape:** a shape has no text of its own (no data-model change). Enter, F2
+  or a double-click on a shape gives it a centred text box grouped with it, the same
+  structure the PowerPoint import makes for a shape with text (the shape, then a text box
+  of the shape's size, centred in the middle, wrapping, in a contrasting colour), and puts
+  the caret in it; the group takes the shape's place, box and turn. Text left empty takes
+  the group off again, with no undo step. Enter, F2 or a double-click on such a group (or
+  on the shape in it) edits its text. Acceptance (`utils/shape-text.test.ts`): `a shape
+gets a centred text box grouped with it, in its place`, `a shape-and-text group is found
+from the group or the shape`; (`canvas/habits.test.ts`): `Enter on a shape starts typing
+in a centred text grouped with it; left empty it leaves the shape as it was`, `a
+double-click on a shape with text edits its text`.
+- **Letter keys:** T, R, C and L (insert text, rectangle, circle, line) and typing into a
+  selected text box act only while the canvas (or the page body) has the focus: never in
+  a text field, the notes, the outline view or the pages rail. Acceptance
+  (`shortcuts-keys.test.ts`): `letter keys insert only from the canvas, never from the
+outline view or the notes`.
+- **Kept on purpose:** the arrow keys nudge 1 px and Shift+arrow 10 px (the Figma and Canva
+  convention), not PowerPoint's grid step.
+- E2E (`e2e/web/design-ux-habits.spec.ts`, Chromium, each for Slides and Design): `a
+click anywhere in the show goes forward`, `Ctrl+M and Enter on a thumbnail add a page
+after`, `Tab and Shift+Tab change a list level`, `Shift before the press drags along one
+axis`, `Ctrl-drag and Alt-drag copy`, `corner resizing follows the kind, Shift and Ctrl`,
+  `Page Down and the wheel at a fit turn the page`, `Enter on a new shape types centred text
+in it`.
 
 ### Draw tab (Design, Website & App, Slides)
 

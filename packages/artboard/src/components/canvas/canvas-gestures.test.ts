@@ -2,13 +2,14 @@
 // @vitest-environment jsdom
 // Pointer gestures on the mounted canvas (CanvasViewport, SelectionLayer, CropOverlay,
 // GuidesLayer, CommentBadges), each asserted on the document or the view: moving with its
-// modifiers (Alt duplicates, Shift locks an axis, Ctrl/⌘ skips snapping), the marquee,
+// modifiers (Alt and Ctrl/⌘ duplicate, Shift locks an axis), the marquee,
 // the rotate handle, zoom and pan, double-clicks, the crop bar, guides and comment badges.
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { openUnknown } from '../../export/glad-unknown'
 import { editor } from '../../store/editorStore.svelte'
 import { createImage, createShape } from '../../utils/factory'
+import type { GroupElement } from '../../types'
 import { ui } from '../uiState.svelte'
 import {
   closeEditor,
@@ -124,15 +125,57 @@ describe('dragging elements', () => {
     expect(at('a')).toEqual({ x: 300, y: 100 })
   })
 
-  it('a Ctrl-drag (⌘ on a Mac) moves without snapping', async () => {
+  it('a Ctrl-drag (⌘ on a Mac) moves a copy and still snaps', async () => {
     await openEditor([box('a', 100, 100), box('b', 400, 300)])
     drag(nodeOf('a'), { x: 150, y: 150 }, { x: 346, y: 150 }, { ctrlKey: true })
-    expect(at('a')).toEqual({ x: 296, y: 100 })
-    drag(nodeOf('a'), { x: 346, y: 150 }, { x: 345, y: 150 }, { metaKey: true })
-    // a drag shorter than the threshold does not move: from 296 by -1 stays
-    expect(at('a').x).toBe(296)
-    drag(nodeOf('a'), { x: 346, y: 150 }, { x: 347, y: 155 }, { metaKey: true })
-    expect(at('a')).toEqual({ x: 297, y: 105 })
+    expect(at('a')).toEqual({ x: 100, y: 100 })
+    const copy = elements()[2]!
+    // snapped to b's left edge, as a plain drag
+    expect({ x: copy.x, y: copy.y }).toEqual({ x: 300, y: 100 })
+    expect(editor.selection).toEqual([copy.id])
+    editor.undo()
+    expect(elements().map((e) => e.id)).toEqual(['a', 'b'])
+  })
+
+  it('Shift held before the press drags along one axis; a Shift+click toggles the element', async () => {
+    await openEditor([box('a', 100, 100), box('b', 300, 100)])
+    editor.select(['b'])
+    drag(nodeOf('a'), { x: 150, y: 150 }, { x: 260, y: 180 }, { shiftKey: true })
+    // a joined the selection and both moved along x only
+    expect(editor.selection).toEqual(['b', 'a'])
+    expect(at('a')).toEqual({ x: 210, y: 100 })
+    expect(at('b')).toEqual({ x: 410, y: 100 })
+    const click = (id: string, x: number) => {
+      pointer(nodeOf(id), 'pointerdown', x, 150, { shiftKey: true })
+      pointer(window, 'pointerup', x, 150, { shiftKey: true })
+    }
+    click('a', 250)
+    expect(editor.selection).toEqual(['b'])
+    click('a', 250)
+    expect(editor.selection).toEqual(['b', 'a'])
+  })
+
+  it('a Ctrl-drag copies the group a plain drag moves; a Ctrl-click selects the deepest element', async () => {
+    const group: GroupElement = {
+      id: 'g',
+      type: 'group',
+      x: 100,
+      y: 100,
+      width: 300,
+      height: 100,
+      rotation: 0,
+      opacity: 1,
+      children: [box('in1', 0, 0), box('in2', 200, 0)],
+    }
+    await openEditor([group])
+    pointer(nodeOf('in1'), 'pointerdown', 150, 150, { ctrlKey: true })
+    pointer(window, 'pointerup', 150, 150, { ctrlKey: true })
+    expect(editor.selection).toEqual(['in1'])
+    editor.clearSelection()
+    drag(nodeOf('in1'), { x: 150, y: 150 }, { x: 150, y: 450 }, { ctrlKey: true })
+    expect(elements()).toHaveLength(2)
+    expect(elements()[1]!.type).toBe('group')
+    expect(elements()[0]).toMatchObject({ id: 'g', x: 100, y: 100 })
   })
 })
 
@@ -174,12 +217,16 @@ describe('the rotate handle', () => {
     expect(elements()[0]!.rotation).toBe(0)
   })
 
-  it('turns freely with Shift held', async () => {
+  it('turns in 15° steps with Shift held', async () => {
     await openEditor([box('a', 100, 100, 200)])
     editor.select(['a'])
     flushSync()
-    drag(cmd('canvas.selection.Rotate')!, turn(0), turn(44), { shiftKey: true })
-    expect(elements()[0]!.rotation).toBeCloseTo(44)
+    drag(cmd('canvas.selection.Rotate')!, turn(0), turn(38))
+    // free without Shift, 3° and more from a stop
+    expect(elements()[0]!.rotation).toBeCloseTo(38)
+    editor.undo()
+    drag(cmd('canvas.selection.Rotate')!, turn(0), turn(38), { shiftKey: true })
+    expect(elements()[0]!.rotation).toBeCloseTo(45)
   })
 })
 

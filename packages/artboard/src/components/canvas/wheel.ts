@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: Apache-2.0
+// The mouse wheel on the canvas (docs/spec/editors/design-editing.md, PowerPoint and Canva
+// habits, Pages from the canvas): Ctrl/⌘+wheel zooms about the pointer; at a fit with the
+// whole page in view the wheel turns the page, one per notch or swipe; else it scrolls.
+import type { Attachment } from 'svelte/attachments'
+import { createWheelPager } from '@gladoffice/ui/wheel-zoom'
+import { editor, FIT_MARGIN } from '../../store/editorStore.svelte'
+import { clamp } from '../../utils/geometry'
+import { pageHeight } from '../../utils/pages'
+
+/** px per `deltaMode` unit: pixels, lines, pages */
+const UNIT = [1, 16, 800]
+
+export const canvasWheel: Attachment<HTMLDivElement> = (el) => {
+  const pager = createWheelPager()
+  const onWheel = (e: WheelEvent) => {
+    e.preventDefault()
+    if (e.ctrlKey || e.metaKey) {
+      const rect = el.getBoundingClientRect()
+      editor.zoomBy(Math.exp(-e.deltaY * 0.0022), {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+      })
+      return
+    }
+    const ph = pageHeight(editor.doc, editor.page) * editor.zoom
+    const vh = el.clientHeight
+    // a fitted page wholly in view: the wheel turns the page, as PowerPoint's
+    if (!e.shiftKey && editor.isFitted() && ph <= vh) {
+      const flip = pager.feed(e.deltaY * (UNIT[e.deltaMode] ?? 1), e.timeStamp)
+      if (flip) editor.setPageIndex(editor.pageIndex + flip)
+      return
+    }
+    const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX
+    const dy = e.shiftKey && !e.deltaX ? 0 : e.deltaY
+    let y = editor.pan.y - dy
+    // a page taller than the viewport scrolls like a document: stop at its ends
+    if (ph > vh - FIT_MARGIN * 2) y = clamp(y, vh - ph - FIT_MARGIN, FIT_MARGIN)
+    editor.pan = { x: editor.pan.x - dx, y }
+  }
+  el.addEventListener('wheel', onWheel, { passive: false })
+  return () => el.removeEventListener('wheel', onWheel)
+}

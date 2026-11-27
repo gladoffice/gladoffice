@@ -270,6 +270,19 @@ its order` (E2E).
   blanked screen back first, as any key does; the wheel does nothing over a number field, nor
   while the show's menu or See All Slides grid is open. The exported HTML slide show has its
   own script and keeps its keys, clicks and swipes.
+- **Clicks and letter keys** (PowerPoint's; owner rule 2026-11-27, Present in every
+  design-based editor, the presenter view too): a left click anywhere on the show goes
+  forward (there is no "back" zone); N goes forward and P back like the arrows; S or +
+  pauses an automatically advancing show and resumes it (Advance Slide › After waits
+  while paused); H goes to the next slide when it is a hidden one (otherwise nothing);
+  Alt+F5 in a deck opens the presenter view, from the editor at the current slide and from
+  the show at the slide on show. Letter keys with Ctrl, ⌘ or Alt held do nothing here.
+  Acceptance (`show/tools.test.ts`): `N, P, S, + and H are show keys only without a
+modifier`; (`PresentMode.controls.test.ts`): `a click anywhere moves on`, `S pauses an
+automatic show and resumes it`, `H shows the hidden slide after this one`, `Alt+F5 in the
+show opens the presenter view at the slide on show`; (`shortcuts.test.ts`): `Alt+F5 opens
+the presenter view in a deck and leaves a design alone`; (`PresenterView.test.ts`): `the
+presenter view takes N, P and H`.
 - **Moving around:** type a slide number and press Enter; right-click for the show menu
   (Next, Previous, Last Viewed, See All Slides, black or white screen, End Show); after
   the last slide a black screen says the show has ended, and one more click or key leaves.

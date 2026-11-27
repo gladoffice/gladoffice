@@ -26,12 +26,12 @@ const SHORTCUT_GROUPS: ShortcutGroupRows[] = [
       ['⌘Z / ⇧⌘Z', 'Undo / redo'],
       ['⌘C / ⌘X / ⌘V', 'Copy / cut / paste'],
       ['⌘D', 'Duplicate'],
-      ['⌥-drag', 'Duplicate while moving'],
+      ['⌘-drag / ⌥-drag', 'Duplicate while moving'],
       ['⌥⌘C / ⌥⌘V', 'Copy style / paste style'],
       ['Del', 'Delete'],
       ['⌘A', 'Select all'],
       ['⌘G / ⇧⌘G', 'Group / ungroup'],
-      ['Double-click', 'Edit text, crop image, fill photo frame'],
+      ['Enter / F2 / double-click', 'Edit text, type in a shape, crop image, fill photo frame'],
       ['Esc', 'Deselect / finish editing'],
       ['V', 'Select tool (put the pen down)'],
     ],
@@ -42,9 +42,20 @@ const SHORTCUT_GROUPS: ShortcutGroupRows[] = [
       ['← ↑ → ↓', 'Nudge 1px'],
       ['⇧-arrows', 'Nudge 10px'],
       ['⇧-drag', 'Move along one axis'],
-      ['⌘-drag', 'Move without snapping'],
+      ['⇧-drag a corner', 'Keep or free the proportions'],
+      ['⌘-drag a handle', 'Resize from the centre'],
+      ['⇧-rotate', 'Rotate in 15° steps'],
+      ['Tab / ⇧Tab', 'Select the next / previous object'],
       ['⌘] / ⌘[', 'Bring forward / send backward'],
       ['⇧⌘] / ⇧⌘[', 'Bring to front / send to back'],
+    ],
+  },
+  {
+    title: 'Text',
+    rows: [
+      ['Tab / ⇧Tab', 'List level down / up'],
+      ['⌘] / ⌘[', 'Font size up / down 1 pt'],
+      ['⇧⌘> / ⇧⌘<', 'Grow / shrink font'],
     ],
   },
   {
@@ -56,6 +67,8 @@ const SHORTCUT_GROUPS: ShortcutGroupRows[] = [
       ['⌘0', 'Fit width & height'],
       ['⌥⌘0', 'Fit width'],
       ['⌥⌘1', 'Reset zoom to 100%'],
+      ['PgDn / PgUp', 'Next / previous page'],
+      ['Scroll at a fit', 'Next / previous page'],
       ['⌥⌘P', 'Present'],
       // command search (docs/spec/command-search.md, Keys): Ctrl/⌘K, and Alt+Q (⌃⌘U on macOS)
       [`⌘K / ${COMMAND_SEARCH_KEYS}`, 'Search commands'],
@@ -70,15 +83,21 @@ const SHORTCUT_GROUPS: ShortcutGroupRows[] = [
  *  the show, and on Windows and Linux Ctrl+Enter for the next placeholder */
 const PRESENT: ShortcutGroupRows = {
   title: 'Present',
-  rows: IS_MAC
-    ? [
-        ['F5 / ⇧⌘↩', 'From beginning'],
-        ['⇧F5 / ⌘↩', 'From current slide'],
-      ]
-    : [
-        ['F5', 'From beginning'],
-        ['⇧F5', 'From current slide'],
-      ],
+  rows: [
+    [IS_MAC ? 'F5 / ⇧⌘↩' : 'F5', 'From beginning'],
+    [IS_MAC ? '⇧F5 / ⌘↩' : '⇧F5', 'From current slide'],
+    ['⌥F5', 'Presenter view'],
+  ],
+}
+const IN_THE_SHOW: ShortcutGroupRows = {
+  title: 'In the show',
+  rows: [
+    ['Click / N / → / Space', 'Next'],
+    ['P / ← / Backspace', 'Previous'],
+    ['S / +', 'Pause or resume'],
+    ['H', 'Show the next hidden slide'],
+    ['B / W', 'Black / white screen'],
+  ],
 }
 /** a website adds auto layout's keys (docs/spec/editors.md, Auto layout and breakpoints) */
 const AUTO_LAYOUT: ShortcutGroupRows = {
@@ -101,21 +120,19 @@ const withFitViewport = (groups: ShortcutGroupRows[]): ShortcutGroupRows[] =>
         }
       : g,
   )
-/** the rows of the list for a document of `kind` (`resolveKind`): a deck, a website and an
- *  app add theirs */
+/** the rows of the list for a document of `kind` (`resolveKind`) */
 export function shortcutGroups(kind: string): ShortcutGroupRows[] {
-  return kind !== 'deck'
-    ? kind === 'site'
-      ? [...withFitViewport(SHORTCUT_GROUPS), AUTO_LAYOUT]
-      : kind === 'app'
-        ? withFitViewport(SHORTCUT_GROUPS)
-        : SHORTCUT_GROUPS
-    : [
-        ...SHORTCUT_GROUPS.map((g) =>
-          g.title === 'Edit' && !IS_MAC
-            ? { ...g, rows: [...g.rows, ['⌘↩', 'Next placeholder'] as [string, string]] }
-            : g,
-        ),
-        PRESENT,
-      ]
+  const groups = SHORTCUT_GROUPS.map((group) => {
+    if (group.title !== 'Edit') return group
+    const rows: ShortcutGroupRows['rows'] = [
+      ...group.rows,
+      ['⌘M', kind === 'deck' ? 'New slide' : kind === 'video' ? 'Add scene' : 'Add page'],
+    ]
+    if (kind === 'deck' && !IS_MAC) rows.push(['⌘↩', 'Next placeholder'])
+    return { ...group, rows }
+  })
+  if (kind === 'deck') return [...groups, PRESENT, IN_THE_SHOW]
+  if (kind === 'site') return [...withFitViewport(groups), AUTO_LAYOUT, IN_THE_SHOW]
+  if (kind === 'app') return [...withFitViewport(groups), IN_THE_SHOW]
+  return [...groups, IN_THE_SHOW]
 }

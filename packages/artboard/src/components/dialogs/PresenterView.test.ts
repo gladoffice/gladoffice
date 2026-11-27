@@ -97,6 +97,25 @@ const start = (win: Window | null) => {
 }
 
 describe('presenter view plays the show', () => {
+  it('the presenter view takes N, P and H', () => {
+    const doc = deck()
+    doc.pages.push({ ...createPage(), hidden: true }, createPage())
+    editor.loadDoc(doc)
+    const win = audienceWindow()
+    const app = start(win)
+    const at = () => win.document.querySelector('[data-audience-slide]')?.getAttribute('data-index')
+    // the first slide's click build, then the second slide
+    key('n')
+    key('n')
+    expect(at()).toBe('1')
+    // the next slide is hidden: H shows it, N would skip it
+    key('h')
+    expect(at()).toBe('2')
+    key('p')
+    expect(at()).toBe('1')
+    void unmount(app)
+  })
+
   it("the presenter's slide plays each build with the audience window", () => {
     const win = audienceWindow()
     const app = start(win)

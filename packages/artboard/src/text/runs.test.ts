@@ -13,6 +13,7 @@ import {
   setParagraphs,
   styleRange,
   styleWhole,
+  tabChangesLevel,
   textParagraphs,
 } from './runs'
 
@@ -212,5 +213,30 @@ describe('text runs', () => {
     expect(el.paragraphs?.[1]).toEqual({ runs: [{ text: '', fontSize: 40 }] })
     normalizeText(el)
     expect(el.text).toBe('a\n\nb')
+  })
+})
+
+describe('Tab in a list (docs/spec/editors/design-editing.md, List levels with Tab)', () => {
+  it("Tab changes the list level at a list paragraph's start or over whole paragraphs only", () => {
+    const list = text('one\ntwo', { listStyle: 'bullet' })
+    // the caret at a paragraph's start, not inside it
+    expect(tabChangesLevel(list, 0, 0)).toBe(true)
+    expect(tabChangesLevel(list, 4, 4)).toBe(true)
+    expect(tabChangesLevel(list, 2, 2)).toBe(false)
+    // whole paragraphs, not part of one
+    expect(tabChangesLevel(list, 0, 7)).toBe(true)
+    expect(tabChangesLevel(list, 0, 3)).toBe(true)
+    expect(tabChangesLevel(list, 1, 3)).toBe(false)
+    // no list: Tab keeps its own job
+    expect(tabChangesLevel(text('one\ntwo'), 0, 0)).toBe(false)
+    // a paragraph's own marker (an import) makes it a list paragraph
+    const own = text('', {
+      paragraphs: [
+        { runs: [{ text: 'a' }], marker: { text: '•', x: 0, indent: 24, width: 10, height: 20 } },
+        { runs: [{ text: 'b' }] },
+      ],
+    })
+    expect(tabChangesLevel(own, 0, 0)).toBe(true)
+    expect(tabChangesLevel(own, 2, 2)).toBe(false)
   })
 })

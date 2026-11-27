@@ -229,6 +229,26 @@ export function paragraphsIn(el: TextElement, start: number, end: number): numbe
 }
 
 /**
+ * Whether Tab changes the list level (PowerPoint): the box is a list, or the paragraphs carry
+ * their own markers, and the caret sits at a list paragraph's start or the selection spans
+ * whole paragraphs (from a paragraph's start to the end of one).
+ */
+export function tabChangesLevel(el: TextElement, start: number, end: number): boolean {
+  const all = textParagraphs(el)
+  const boxList = !!el.listStyle && el.listStyle !== 'none'
+  let pos = 0
+  const bounds = all.map((p) => {
+    const a = pos
+    pos = a + p.runs.reduce((n, r) => n + r.text.length, 0) + 1
+    return { a, b: pos - 1, list: boxList || !!p.marker }
+  })
+  const touched = paragraphsIn(el, start, end).map((i) => bounds[i]!)
+  if (!touched.length || !touched.every((p) => p.list)) return false
+  if (start === end) return start === touched[0]!.a
+  return start === touched[0]!.a && end >= touched.at(-1)!.b
+}
+
+/**
  * Change paragraph properties (alignment, spacing, level) of the paragraphs a range
  * touches, or of every paragraph without a range (mutates `el`).
  */

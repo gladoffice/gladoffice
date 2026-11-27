@@ -6,7 +6,7 @@
   import { ChevronLeft, ChevronRight, Volume2, VolumeX, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { pageHeight, showOrder, stepShown } from '../../utils/pages'
+  import { hiddenNext, pageHeight, showOrder, stepShown } from '../../utils/pages'
   import { safeLinkUrl } from '../../utils/links'
   import { sectionRanges } from '../../sections/sections'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
@@ -155,6 +155,8 @@
   /** the show's right-click menu and its slide grid (See All Slides) */
   let menu = $state<{ x: number; y: number } | null>(null)
   let grid = $state(false)
+  /** S or +: an automatic show waits until it is resumed */
+  let paused = false
 
   /** Rehearse Timings: how long each slide stayed (ms, by page index) */
   const rehearsing = untrack(() => ui.rehearse)
@@ -238,6 +240,11 @@
     first: () => go(stepShown(doc.pages, -1, 1, order)),
     last: () => go(stepShown(doc.pages, doc.pages.length, -1, order), 'back'),
     end: exit,
+    pause: () => (paused = !paused),
+    hidden: () => {
+      const at = hiddenNext(doc.pages, index, order)
+      if (at !== null) go(at, 'forward')
+    },
   }
   const wheel = new ShowWheel()
   /** the mouse wheel steps as PowerPoint's does (docs/spec/editors/design-slide-tools.md, Mouse wheel) */
@@ -326,7 +333,14 @@
       typed = ''
       // on a long page the up/down arrows scroll it instead of turning pages
       if (long && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) return
-      const move = showMove(e.key)
+      // Alt+F5: the presenter view of a deck, at the slide on show
+      if (e.key === 'F5' && e.altKey && doc.kind === 'deck') {
+        e.preventDefault()
+        exit()
+        ui.presenter = true
+        return
+      }
+      const move = showMove(e.key, !(e.ctrlKey || e.metaKey || e.altKey))
       if (!move) return
       if (e.key === 'Escape') {
         const esc = showEscapeDown(escLock.held, e.repeat)
@@ -395,7 +409,8 @@
         timer = setTimeout(() => {
           // this slide's timer only: once the show has moved on it stops
           if (stopped || index !== shown) return
-          if (tools.tool !== 'arrow' || tools.screen !== 'none' || menu || grid) return tick()
+          if (paused || tools.tool !== 'arrow' || tools.screen !== 'none' || menu || grid)
+            return tick()
           forward()
           // still on this slide (a build played): wait again
           if (index === shown && !ended) tick()
@@ -451,9 +466,8 @@
       if (safe) window.open(safe, '_blank', 'noopener')
       return
     }
-    // left part goes back, the rest forward (like most slide viewers)
-    if (e.clientX < window.innerWidth * 0.3) back()
-    else forward()
+    // anywhere on the slide moves on, as PowerPoint (no "back" zone)
+    forward()
   }
 </script>
 

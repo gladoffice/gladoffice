@@ -234,15 +234,13 @@ describe('the show toolbar', () => {
 })
 
 describe('clicks on the slide', () => {
-  it('a click on the right part moves on, on the left part goes back', () => {
+  it('a click anywhere moves on', () => {
     present(3)
-    const slide = document.querySelector('.artboard-tr')!
-    click(slide, { clientX: window.innerWidth - 1 })
-    expect(shown()).toBe('2 / 3')
     click(document.querySelector('.artboard-tr')!, { clientX: window.innerWidth - 1 })
-    expect(shown()).toBe('3 / 3')
-    click(document.querySelector('.artboard-tr')!, { clientX: 1 })
     expect(shown()).toBe('2 / 3')
+    // the left edge, once a "back" zone, moves on too
+    click(document.querySelector('.artboard-tr')!, { clientX: 1 })
+    expect(shown()).toBe('3 / 3')
   })
 
   it('a click on a blanked screen only brings the slide back', () => {
@@ -252,6 +250,58 @@ describe('clicks on the slide', () => {
     click(document.querySelector('.artboard-tr')!, { clientX: window.innerWidth - 1 })
     expect(document.querySelector('[data-show-screen]')).toBeNull()
     expect(shown()).toBe('1 / 2')
+  })
+})
+
+describe("PowerPoint's letter keys", () => {
+  it('N and P move like the arrows; with Ctrl they do nothing', () => {
+    present(3)
+    key('n')
+    expect(shown()).toBe('2 / 3')
+    key('n', { ctrlKey: true })
+    expect(shown()).toBe('2 / 3')
+    key('p')
+    expect(shown()).toBe('1 / 3')
+  })
+
+  it('S pauses an automatic show and resumes it', async () => {
+    vi.useFakeTimers()
+    try {
+      present(3)
+      editor.mapDocument((d) => d.pages.forEach((p) => (p.advanceAfter = 1_000)), {
+        noHistory: true,
+      })
+      // the next slide reads its timing as it comes in
+      key('n')
+      key('s')
+      await vi.advanceTimersByTimeAsync(3_000)
+      expect(shown()).toBe('2 / 3')
+      key('+')
+      await vi.advanceTimersByTimeAsync(2_100)
+      expect(shown()).toBe('3 / 3')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('H shows the hidden slide after this one', () => {
+    present(4, 0, [1])
+    key('h')
+    expect(shown()).toBe('2 / 4')
+    // slide 3 is not hidden: H does nothing
+    key('h')
+    expect(shown()).toBe('2 / 4')
+    key('ArrowRight')
+    expect(shown()).toBe('3 / 4')
+  })
+
+  it('Alt+F5 in the show opens the presenter view at the slide on show', () => {
+    present(3, 1)
+    key('F5', { altKey: true })
+    expect(ui.presenting).toBe(false)
+    expect(ui.presenter).toBe(true)
+    expect(editor.pageIndex).toBe(1)
+    ui.presenter = false
   })
 })
 
