@@ -8,6 +8,7 @@
  *   significance whose quotient Excel reads to 15 significant digits: 0.1 over a significance of
  *   0.0999999999999996 is one multiple, not two.
  * - AGGREGATE's COUNTA (function 3) skips error values when the option says so (2, 3, 6, 7).
+ * - VAR.S, VAR, STDEV.S and STDEV of fewer than two numbers are #DIV/0!.
  * - Beta-based distributions use a near-double-precision incomplete beta function and inverse.
  * - FORMULATEXT of a cell whose formula the editor shows as its cached value (a function Univer
  *   lacks, an array master) answers the file's formula, not #N/A.
@@ -18,6 +19,7 @@ import {
   BaseFunction,
   BaseReferenceObject,
   ErrorType,
+  ErrorValueObject,
   functionCompatibility,
   functionLookup,
   functionMath,
@@ -141,6 +143,36 @@ class AggregateCountaSkipsErrors extends BuiltinAggregate {
   }
 }
 
+/// The numbers a sample statistic reads: a reference's or an array's number cells, any scalar.
+function countNumbers(args: readonly BaseValueObject[]): number {
+  let count = 0
+  for (const arg of args) {
+    const array = arg.isReferenceObject?.()
+      ? (arg as unknown as BaseReferenceObject).toArrayValueObject()
+      : arg.isArray()
+        ? (arg as ArrayValueObject)
+        : null
+    if (!array) count += 1
+    else
+      array.iterator((value) => {
+        if (value?.isNumber()) count += 1
+      })
+  }
+  return count
+}
+
+/// VAR.S, VAR, STDEV.S and STDEV of fewer than two numbers are #DIV/0! (Univer answered 0 when
+/// the references held none).
+const sampleStatistic = (list: unknown, name: string): BaseFunction =>
+  new (class extends builtin(list, name) {
+    override calculate(...args: BaseValueObject[]): BaseValueObject {
+      const result = super.calculate(...args) as BaseValueObject
+      return result.isNumber() && countNumbers(args) < 2
+        ? ErrorValueObject.create(ErrorType.DIV_BY_ZERO)
+        : result
+    }
+  })(name)
+
 /** The formula text of a cell the editor installed as its cached value, by sheet id and position. */
 type KeptFormulaText = (sheetId: string, row: number, column: number) => string | undefined
 
@@ -185,6 +217,10 @@ export function installFormulaExcelFixes(
     new AggregateCountaSkipsErrors('AGGREGATE'),
     new FormulatextOfKeptCells('FORMULATEXT', keptFormulaText),
     ...betaPrecisionExecutors(),
+    sampleStatistic(functionStatistical, 'VAR.S'),
+    sampleStatistic(functionStatistical, 'STDEV.S'),
+    sampleStatistic(functionCompatibility, 'VAR'),
+    sampleStatistic(functionCompatibility, 'STDEV'),
   ]
   const lists = [
     ...(functionMath as [Builtin, string][]),

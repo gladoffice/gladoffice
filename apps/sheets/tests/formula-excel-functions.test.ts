@@ -223,6 +223,27 @@ describe('FORMULATEXT', () => {
   }, 30_000)
 })
 
+describe('sample variance', () => {
+  it('a sample variance or deviation of fewer than two numbers is #DIV/0!', async () => {
+    // StDevAndVar.xlsx, STDEVandVAR!D17: =VAR.S($I$3), I3 a text cell
+    expect(
+      await results(
+        [
+          '=VAR.S(A1)',
+          '=VAR(A1)',
+          '=STDEV.S(A1)',
+          '=STDEV(A1:A2)',
+          '=VAR.S(B1)',
+          '=VAR.S(B1:B2)',
+          '=STDEV.S(B1,A1)',
+          '=VAR.S(B1:B3)',
+        ],
+        { A1: 'abc', A2: true, B1: 5, B2: 7, B3: 'x' },
+      ),
+    ).toEqual(['#DIV/0!', '#DIV/0!', '#DIV/0!', '#DIV/0!', '#DIV/0!', 2, '#DIV/0!', 2])
+  }, 30_000)
+})
+
 describe('references past the grid', () => {
   it('a reference past the sheet grid reads an empty cell', async () => {
     // formula.issue.xlsx, Sheet1!J14 names Q22 past its last used column
