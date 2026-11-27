@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { MessageKey } from '../en'
+import type { en } from '../en'
 
 export default {
   // ── website and app form controls
@@ -717,6 +717,8 @@ export default {
   'Color single values': 'Koloruj pojedyncze wartości',
   Pause: 'Wstrzymaj',
   'Menu|site navigation': 'Menu',
+  'Skip to content': 'Przejdź do treści',
+  'Main|website export navigation': 'Główna',
   'Switch Row/Column': 'Przełącz wiersz/kolumnę',
   'Apply to all pages': 'Zastosuj do wszystkich stron',
   Subscript: 'Indeks dolny',
@@ -3140,4 +3142,4 @@ export default {
     'A quick round of show and tell can give everyone an idea for their next project.',
   'The page you are looking for is not here.': 'The page you are looking for is not here.',
   'Back to the home page': 'Back to the home page',
-} satisfies Record<MessageKey, string>
+} satisfies Record<keyof typeof en, string>

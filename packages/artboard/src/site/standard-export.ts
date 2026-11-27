@@ -12,11 +12,15 @@ import { format } from '@gladoffice/i18n'
 
 const POSTS_PER_PAGE = 10
 
-function taxonomyPages(names: string[], kind: 'category' | 'tag', ids: Set<string>) {
+/** each category's or tag's slug, unique among them (the export's `category/<slug>/`) */
+export function taxonomySlugs(names: string[]): Map<string, string> {
   const used = new Set<string>()
+  return new Map(names.map((name) => [name, uniqueSlug(slugify(name) || 'item', used)]))
+}
+
+function taxonomyPages(names: string[], kind: 'category' | 'tag', ids: Set<string>) {
   return new Map(
-    names.map((name) => {
-      const slug = uniqueSlug(slugify(name) || 'item', used)
+    Array.from(taxonomySlugs(names), ([name, slug]) => {
       const id = uniqueSlug(`standard-${kind}-${slug}`, ids)
       return [name, { id, generated: `${kind}/${slug}` }]
     }),

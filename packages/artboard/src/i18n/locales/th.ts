@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { MessageKey } from '../en'
+import type { en } from '../en'
 
 export default {
   // ── website and app form controls
@@ -709,6 +709,8 @@ export default {
   'Color single values': 'ใส่สีให้แต่ละค่า',
   Pause: 'หยุดชั่วคราว',
   'Menu|site navigation': 'เมนู',
+  'Skip to content': 'ข้ามไปยังเนื้อหา',
+  'Main|website export navigation': 'หลัก',
   'Switch Row/Column': 'สลับแถว/คอลัมน์',
   'Apply to all pages': 'ใช้กับทุกหน้า',
   Subscript: 'ตัวห้อย',
@@ -3062,4 +3064,4 @@ export default {
     'A quick round of show and tell can give everyone an idea for their next project.',
   'The page you are looking for is not here.': 'The page you are looking for is not here.',
   'Back to the home page': 'Back to the home page',
-} satisfies Record<MessageKey, string>
+} satisfies Record<keyof typeof en, string>

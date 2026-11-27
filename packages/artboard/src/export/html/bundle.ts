@@ -31,6 +31,8 @@ import { appOverviewHtml, deckHtml, pageHtml } from './shells'
 import { responsiveMarkup } from './responsive/emit'
 import { FLOW_CSS, FLOW_REDUCED_MOTION_CSS, flowMarkup } from './flow'
 import { linkCss, paintGrounds, retargetTimeline, semanticMarkup } from './semantic'
+import { semanticTags, semanticTagsCss, type SemanticLabels } from './semantic-tags'
+import { postsOf, taxonomiesOf } from '../../site/posts'
 import {
   SchemeVars,
   otherColourOf,
@@ -58,7 +60,7 @@ import { documentText } from '../../layout/direction'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'
 import { siteFileName, siteHeadTags, sitePageTitle } from '../../site/settings'
-import { standardExportDoc } from '../../site/standard-export'
+import { standardExportDoc, taxonomySlugs } from '../../site/standard-export'
 import type { EffectSound } from '../../types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { hasResults } from '../../calc/model'
@@ -184,6 +186,7 @@ export function buildHtmlFiles(
   scheme?: SchemeExport,
   /** a deck's stage with each slide's still, by page id (`stageStillsFor`) */
   stills?: Map<string, StageShot>,
+  semanticLabels?: SemanticLabels,
 ): Map<string, string | Uint8Array> {
   source = drawableDocument(source, t('Needs a newer GladOffice'))
   const { doc, files: assets, fileFor } = extractAssets(source)
@@ -267,6 +270,12 @@ export function buildHtmlFiles(
   } else {
     const fileOf = new Map(doc.pages.map((p, i) => [p.id, pageFiles[i]]))
     const indexOf = new Map(doc.pages.map((p, i) => [p.id, i]))
+    const posts = site ? postsOf(doc) : []
+    const postIds = new Set(posts.map((post) => post.id))
+    // a tag links to its tag page when the export writes one (List pages; website-app.md)
+    const tagSlugs = taxonomySlugs(taxonomiesOf(posts).tags)
+    const tagFiles = new Map(doc.pages.map((p) => [p.generated, fileOf.get(p.id)]))
+    const tagHref = (tag: string) => tagFiles.get(`tag/${tagSlugs.get(tag)}`)
     // an app's links carry the transition the next screen arrives with (docs/spec/motion.md,
     // 9.12); each screen's CSS has the forms its links bring
     const arrivals = doc.pages.map(() => new Set<string>())
@@ -372,6 +381,18 @@ export function buildHtmlFiles(
             schemeRowStyle(p, doc.width, pageHeight(doc, p), scheme, kept, vars),
           )
         : ''
+      const finalMarkup = site
+        ? semanticTags(drawn.pages[i]!, markup, {
+            lang: language.lang,
+            labels: semanticLabels,
+            viewport: doc.height,
+            title: siteTitle,
+            pageName: (id) => doc.pages[indexOf.get(id) ?? -1]?.name || siteTitle,
+            postIds,
+            tagHref,
+          })
+        : markup
+      if (site) css[i] += semanticTagsCss(flowing(p))
       files.set(
         pageFiles[i],
         pageHtml({
@@ -399,7 +420,7 @@ export function buildHtmlFiles(
           mode: kind === 'video' ? 'design' : kind,
           width: doc.width,
           height: pageHeight(doc, p),
-          markup: formMarkup(markup, p, site?.form),
+          markup: formMarkup(finalMarkup, p, site?.form),
           timeline: timelines[i],
           ...(arrivals[i]!.size ? { arrivals: [...arrivals[i]!] } : {}),
           ...(kind === 'site' ? { reveal: revealPlan(p, timelines[i], doc.width) } : {}),
@@ -533,7 +554,10 @@ export async function exportHtmlFiles(
   const long = ready.pages.some((p) =>
     endlessMotion(boundLoops(buildTimeline(p, pageContext(ready, p)))),
   )
-  const lang = documentLanguage(documentText(ready), uiLang ?? 'en').lang
+  const lang =
+    kind === 'site' && ready.site?.lang
+      ? documentLanguage('', ready.site.lang).lang
+      : documentLanguage(documentText(ready), uiLang ?? 'en').lang
   const pause = long ? await textIn(lang, 'Pause') : undefined
   // the menu button of any page laid out by CSS (an auto-layout site or app, the prototype)
   const css =
@@ -550,7 +574,27 @@ export async function exportHtmlFiles(
   const stills = ready.stage
     ? await (await import('../../stage/site/export')).stageStillsFor(ready, kind)
     : undefined
-  return buildHtmlFiles(ready, kind, embedded, uiLang, pause, flow, exact, menu, schemes, stills)
+  const labels =
+    kind === 'site'
+      ? await Promise.all([
+          textIn(lang, 'Skip to content'),
+          textIn(lang, 'Main|website export navigation'),
+          textIn(lang, 'Footer'),
+        ]).then(([skip, main, footer]) => ({ skip, main, footer }))
+      : undefined
+  return buildHtmlFiles(
+    ready,
+    kind,
+    embedded,
+    uiLang,
+    pause,
+    flow,
+    exact,
+    menu,
+    schemes,
+    stills,
+    labels,
+  )
 }
 
 /** a slide's stage shot with its still written as a file of the export (an SVG stays inline) */
