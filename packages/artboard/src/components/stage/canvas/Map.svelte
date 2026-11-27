@@ -257,6 +257,7 @@
 </script>
 
 {#if view && size && cam && stage && !stageView.previewing}
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex a11y_no_noninteractive_element_interactions (the map takes the arrow keys and Delete for the selected board or decoration) -->
   <div
     bind:this={root}
     class="canvas-map"
