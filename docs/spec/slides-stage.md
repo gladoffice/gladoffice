@@ -7,11 +7,12 @@ page, in which every slide (or section) is a **camera stop**. Going to the next 
 the camera from one stop to the next; scrolling a website moves it continuously. The slide's
 own elements stay ordinary elements, edited as today. Three kinds:
 
-| Kind    | Name in the UI | The scene                                                                                       | The move between stops                                                     |
-| ------- | -------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `strip` | Platformer     | a long side-scrolling world with parallax layers, tiles and props from the SVG asset library    | the camera scrolls sideways; a hero walks and jumps over what lies between |
-| `model` | 3D object      | one decorative 3D model (glTF) on every stop, posed per stop                                    | the pose interpolates: straight, spin 360, bounce, burst and reassemble    |
-| `road`  | Depth road     | a road receding into the distance, drawn with the light field; slides stand on it as billboards | the camera flies forward along the road to the next billboard              |
+| Kind     | Name in the UI | The scene                                                                                       | The move between stops                                                     |
+| -------- | -------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `strip`  | Platformer     | a long side-scrolling world with parallax layers, tiles and props from the SVG asset library    | the camera scrolls sideways; a hero walks and jumps over what lies between |
+| `model`  | 3D object      | one decorative 3D model (glTF) on every stop, posed per stop                                    | the pose interpolates: straight, spin 360, bounce, burst and reassemble    |
+| `road`   | Depth road     | a road receding into the distance, drawn with the light field; slides stand on it as billboards | the camera flies forward along the road to the next billboard              |
+| `canvas` | Canvas         | a big plane with every slide a board anywhere on it, and decorations between them (section 10)  | the camera pans, zooms and turns to frame the next board                   |
 
 Code: `packages/artboard/src/stage/` (the engine, framework-free), `stage/<kind>/` (each kind),
 `components/stage/` (the Stage mode UI). The types are in `packages/artboard/src/types-stage.ts`.
@@ -21,7 +22,7 @@ Code: `packages/artboard/src/stage/` (the engine, framework-free), `stage/<kind>
 ## 1. The model
 
 ```ts
-type StageKind = 'strip' | 'model' | 'road'
+type StageKind = 'strip' | 'model' | 'road' | 'canvas' // canvas: section 10
 
 interface StageStop {
   gap?: number // world distance from the previous stop (strip: px, road: units); absent: the kind's default
@@ -96,7 +97,7 @@ interface RoadStage extends StageBase {
   width?: number // the road's half width in units; absent: the frame's width
 }
 
-type Stage = StripStage | ModelStage | RoadStage
+type Stage = StripStage | ModelStage | RoadStage | CanvasStage // CanvasStage: 10.1
 ```
 
 - **Where it lives.** A deck's stage is `ArtboardDocument.stage`. A website page's stage is
@@ -359,9 +360,9 @@ one; a model draws at device pixel ratio 1 and plays `burst` as `straight`.
     that style: `park` (flat-cut) and `toytown` (rounded-cartoon). Their ground is drawn as
     the theme's flat band and edge colours (no pixel tiles), their blocks, coins and props are
     that style's objects.
-  Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
-  open; choosing a pixel theme also sets `scale` to 6 when the stage has none, and items whose
-  own asset is of another style fall back to the role's piece. Acceptance: `every theme's hero
+    Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
+    open; choosing a pixel theme also sets `scale` to 6 when the stage has none, and items whose
+    own asset is of another style fall back to the role's piece. Acceptance: `every theme's hero
 and world assets share one style`, `the hero picker offers only the theme's style`.
 - **Ground.** At `ground` × height, tiled with the theme's ground top and fill pieces at
   `scale` (the top row's end pieces where the ground drops). A `step` raises the ground to `h`
@@ -462,10 +463,10 @@ and world assets share one style`, `the hero picker offers only the theme's styl
   most 8°, eased to 0 at each stop by `sin(π u)` of the move's progress, so a billboard at
   rest is never seen turned).
 - **Planes** (`roadPlanes`). At rest only the stop itself shows (`translate3d(0px, 0px,
-  0px)`, opacity 1). In flight: the stops passed fade out over `0.6 D` past their stop
+0px)`, opacity 1). In flight: the stops passed fade out over `0.6 D` past their stop
   (gone before the camera reaches their plane, `D` past it); the arriving stop fades in over
   the first 25 % of the move and, like every stop ahead, by its distance (`1 − ahead /
-  9000`); the one or two past it show only in flight (`× sin(π u)`). A turned camera turns
+9000`); the one or two past it show only in flight (`× sin(π u)`). A turned camera turns
   the planes about itself: `translateZ(D) rotateY(yaw) translateZ(−D)` before each
   plane's `translate3d`. Nearer is in front (`z = n − i`).
 - **Scenery** (`stage/road/themes.ts`, `scene.ts`). A light field (docs/spec/video.md, 14)
@@ -757,3 +758,182 @@ E2E (`e2e/web/slides-stage.spec.ts`, Chromium; Firefox and WebKit at the end of 
 - `a 3D object stage poses per slide and exports to pptx`
 - `a depth road deck exports to HTML and the next slide flies in`
 - `an exported website's stage follows the scroll at desktop, tablet and phone widths` (`e2e/web/site-stage.spec.ts`)
+
+## 10. Canvas (`canvas`)
+
+Owner decision, 2026-11-27 (Alpha): a Prezi-like stage kind. Every slide (deck) or section
+(website page) is a **board** placed anywhere on one big plane, at any place, turn and size;
+**decorations** (ordinary elements: shapes, pictures, text, SVG assets) lie anywhere on the
+plane between them, each optionally raised above it. Going to the next stop the camera pans,
+zooms and turns to frame the next board. Optional **depth**: the plane under a CSS
+perspective, tilting gently in flight, raised decorations with soft shadows and parallax.
+All CSS 2D and 3D transforms: no WebGL, no three.js. Code: `stage/canvas/` (the kind),
+`components/stage/canvas/` (Stage mode); types in `types-stage-canvas.ts`, re-exported by
+`types-stage.ts`. UI name **Canvas**.
+
+### 10.1 The model
+
+The plane's **units** are the road's (3.3): one unit is one pixel of a 1080 px high frame,
+so the plane looks the same at any frame size (`unitPx = height / 1080` CSS px a unit). A board
+of scale 1 is the frame's size (1920 × 1080 units at 16:9). x runs right, y down, turns are
+degrees clockwise (as elements').
+
+```ts
+interface CanvasBoard {
+  x: number // the board's centre on the plane, units
+  y: number
+  rotation?: number // degrees, -180 … 180; absent 0
+  scale?: number // of the frame's size, 0.05–20; absent 1
+  fill?: string // this board's card colour (CSS); absent: the stage's `card.fill`
+}
+
+interface CanvasDecoration {
+  element: Element // an ordinary element (types.ts), its x, y, width, height and rotation in plane units
+  lift?: number // units above the plane, 0–1000; absent 0
+}
+
+interface CanvasStage extends StageBase {
+  kind: 'canvas'
+  boards?: Record<string, CanvasBoard> // by stop id; absent: 10.2
+  decorations?: CanvasDecoration[] // at most 200, drawn in order (a higher lift in front)
+  plane?: string // the plane's colour (CSS); absent '#eeeae3'
+  card?: { fill?: string; radius?: number; shadow?: boolean } | null // the boards' cards; null: none (the slides float on the plane); absent: white, radius 24 units, a soft shadow
+  depth?: { tilt?: number } | null // absent or null: flat; tilt: the most the plane leans in flight, 0–20°, absent 10
+}
+```
+
+- **Unknown values are preserved** (format decision, 2026-11-27): unknown fields of a canvas
+  stage, a board, `card` or `depth` are kept as written; a malformed number is clamped or
+  dropped as elsewhere in `sanitizeStage`. No `.glad` minor bump (`stage` is new in schema 6
+  minor 0, unreleased).
+- **The file.** `sanitizeCanvas` (`stage/canvas/sanitize.ts`, string tests only): boards of
+  stops that are not stops are dropped (and on saving, `pruneStage`); a decoration is kept
+  only when its element passes the reader's element check (`elementProblem`), element ids
+  unique; colours are strings of at most 64 characters without `url(`, `;`, `{` or `<`.
+  The JSON Schema describes it (a decoration's element is the schema's element). Templates:
+  `tools/stage-check.ts` as for the other kinds.
+- Slides keep their own fill in the file, but on a canvas deck the board's card is what
+  shows (`fill` per board): the plane covers the frame, as a strip's sky does.
+
+### 10.2 Defaults and the track
+
+- **Boards.** A stop without `boards[id]` lies `1350` units (1.25 frame heights) below the
+  previous stop's board, at the same x, turn 0, scale 1; the first at the frame's own place
+  (`x = width / 2`, `y = 540`, in units). So a fresh canvas is a column of boards, and
+  `stageTrack` keeps `at` as the index (as a model's: `gap` is unused).
+- **Moves:** duration 1500 ms, ease `glide`.
+
+### 10.3 The camera (`stage/canvas/camera.ts`, pure)
+
+- **At rest at stop i** the camera frames board i: its centre the board's centre, its turn
+  the board's, its zoom `1 / scale`; the board fills the frame exactly.
+- **Between stops a and b** (`u = t − a`, already eased, 2.1): the centre interpolates
+  linearly, the turn by the shortest angle, the zoom geometrically, with a **zoom-out bump**
+  that shows both boards in flight: `zoom(u) = za^(1−u) · zb^u / (1 + k · sin(π u))`,
+  `k = min(3, 0.7 · d · zg / width)`, `d` the distance between the two centres, `zg` the
+  geometric mean of the two zooms. A jump of several stops passes over the boards between
+  (the driver crosses their indices).
+- **Depth** (`depth` set, not the light mode): the plane is drawn under a perspective of
+  `D = 2 × frame height` from the frame's centre. In flight it leans: `rotateX(tilt · s)` and
+  `rotateY(0.5 · tilt · s · dir)`, `s = sin(π u)`, `dir` the sign of the move's horizontal
+  direction on the screen (it leans into the move), so it **settles flat at every stop** and a
+  slide at rest reads square. A decoration with `lift` stands `lift × zoom × unitPx` towards
+  the camera (`translateZ`), so it moves faster than the plane (parallax) at rest too, and
+  casts a soft shadow (`drop-shadow`, offset and blur growing with its lift).
+- **Where a node is.** Every board, card, decoration and slide plane is a box laid out about
+  the frame's centre by one CSS transform (`canvasTransform`):
+  `[perspective(D) rotateX() rotateY()] translate3d(x, y, z) rotate() scale()`, the leading
+  part only while the plane leans. The same function feeds the live layer, the planes, the
+  stills (projected to a 2D matrix through the box's corners, as the video draws turned
+  planes) and the video.
+
+### 10.4 Drawing (`stage/canvas/layer.ts`, `still.ts`)
+
+- **The layer** (DOM, small, no canvas): the plane's colour, then each board's card (its fill,
+  radius and shadow; in stop order), then the decorations (a higher lift later), each a box
+  with its transform. A decoration's picture is SVG markup made from its element by
+  `pageToSvg` (`stage/canvas/art.ts`, editor side, given to the kind with `setCanvasArt` as
+  the model's poster refresh is: never in the runtime); the exported runtime reads the same
+  markup from the stage data (`StageData.art`, by element id). The markup goes into the DOM as
+  inline SVG (the page's fonts apply), its ids prefixed per decoration.
+- **Edit mode** also draws the other boards' slides as pictures on their cards (the host's
+  slide faces, as a road's billboards), so the canvas shows where the neighbours lie.
+- **Stills** are SVG made without a canvas (the CLI makes them too): the same nodes with each
+  transform as a 2D matrix, decorations nested, the decorations' fonts embedded when the art
+  hook gives them. Cached by the stage, the stops, t and size for the session.
+- **Planes** (`canvasPlanes`, Slides): every board whose box meets the frame (with a 10 %
+  margin), at most six, opacity 1, the stop nearest `t` in front; at rest only the current
+  one, untransformed.
+- **The light mode** (phones, thumbnails): no lean, no shadows (lift parallax stays); edit
+  mode draws no neighbours' pictures.
+- **Reduced motion:** a cut (2.4), as every kind.
+
+### 10.5 Websites
+
+The stops are the page's sections (2.5). The backdrop draws the plane; at rest section i lies
+over board i's card, which fills the viewport. A viewport of another size than the design sees
+the plane at its own `unitPx` (by its height), while every board's card is the viewport's
+own size × its scale, so it still covers the viewport at rest (a phone's tall card, a wide
+desktop's wide one). The runtime: `js/stage-canvas.js`, at most **8 KiB** (Brotli).
+
+### 10.6 Outputs
+
+| Output                              | The canvas                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Present, presenter, HTML            | the move (2.4, 5) with the slides laid out by `canvasPlanes`                                                                                                                                                                                                                                                                                                       |
+| PNG, JPEG, PDF, print, SVG          | each slide's stop as a still behind its elements (5)                                                                                                                                                                                                                                                                                                               |
+| Video                               | as 5: the still at the frame's t under the planes (the lean drawn flat, as other 3-D turns)                                                                                                                                                                                                                                                                        |
+| PowerPoint (`stage/canvas/pptx.ts`) | the plane's colour as each slide's background, and the whole plane (cards and decorations, without lift) as one SVG picture named `!!canvas-plane`, first on every slide, placed and turned by that slide's camera, with **Morph** as the transition: PowerPoint pans, zooms and turns it between slides. The notice names what does not map (the lean, the lift). |
+
+### 10.7 AI, the CLI and MCP
+
+The stage ops (6) take the canvas:
+
+| Op                | Canvas fields                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `setStage`        | `kind: 'canvas'`, `plane?`, `card?`, `depth?`; the boards and decorations are kept while the kind stays             |
+| `setStageStop`    | `board?` (`{ x, y, rotation?, scale?, fill? }`, `null` clears it: the default place), with `duration?`, `ease?`     |
+| `addStageItem`    | `element` (an element, as `addElement` takes it), `lift?`; its id is the element's (one is made when absent)        |
+| `setStageItem`    | `id`, `element?` (fields merged into the decoration's element: x, y, width, height, rotation, text, fill…), `lift?` |
+| `removeStageItem` | `id`                                                                                                                |
+
+`design read` lists the boards (place, turn, scale) and the decorations (type, box, lift).
+
+### 10.8 The editor (Stage mode)
+
+- **The kind chooser** offers Canvas (with a still preview); it sets a canvas with the
+  defaults, every board in its default place.
+- **The overview map** takes the canvas's place in Stage mode: the whole plane fitted to the
+  view (wheel and pinch zoom, drag on empty plane pans), the boards with their slides' pictures
+  and numbers, and the decorations. As on the design canvas: drag a board or decoration to
+  move it, its corner handle scales (a board keeps its shape), its round handle turns it
+  (Shift: 15° steps), arrow keys nudge (Shift: ten times), Delete removes a decoration; one
+  undo step per gesture. Clicking a board selects it and makes its slide the current slide
+  (Done edits it in Page mode).
+- **The side panel:** Add a decoration (Shape, Text, Picture from a file, SVG from the asset
+  library), the selected decoration's lift (and a text decoration's text); the plane colour,
+  the cards (fill, corner radius, shadow), Depth on or off and its tilt; the selected board's
+  x, y, turn and scale numbers and **Same as previous** (back to its default place).
+- The ribbon's markers are evenly spaced (as a model's); the transition chip sets duration
+  and ease.
+
+### 10.9 Acceptance
+
+Engine (`stage/canvas/*.test.ts`):
+
+- `a board without a place lies below the previous one, and the first fills the frame`
+- `at rest the camera frames the board: centre, turn and zoom`
+- `in flight the camera zooms out to show both boards and settles at the next`
+- `the plane leans only in flight and settles flat at the stop`
+- `a lifted decoration moves faster than the plane`
+- `planes show the boards in view, the current one in front, untransformed at rest`
+- `a canvas still is SVG made without a canvas`
+- `sanitizeCanvas keeps unknown fields, drops stray boards and decorations whose element fails the reader's check`
+- `a canvas deck exports to pptx with the plane picture placed by each slide's camera and Morph` (`stage/canvas/pptx.test.ts`)
+- `the canvas runtime stays within 8 KiB` (`tools/tests/check-web-build-lazy.test.mjs`)
+
+Editor (`components/stage/canvas/*.test.ts`): `the overview map moves, turns and scales a
+board in one undo step`, `adding a decoration puts it on the plane in view`.
+
+E2E (`e2e/web/slides-stage.spec.ts`): `a canvas deck plays in Present: the camera frames the
+next board`, `an exported canvas website follows the scroll`.
