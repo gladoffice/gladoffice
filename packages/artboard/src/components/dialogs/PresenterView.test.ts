@@ -164,3 +164,57 @@ describe('presenter view plays the show', () => {
     void unmount(app)
   })
 })
+
+describe('the mouse wheel in presenter view', () => {
+  /** a wheel event on a window or an element of it, `gap` ms after the one before */
+  let clock = 0
+  const wheel = (on: Window | Element, deltaY: number, gap = 400) => {
+    const win = ('document' in on ? on : on.ownerDocument.defaultView!) as Window &
+      typeof globalThis
+    // the show's clock is the presenter's window's, whichever window the wheel turns in
+    vi.spyOn(performance, 'now').mockReturnValue((clock += gap))
+    on.dispatchEvent(new win.WheelEvent('wheel', { deltaY, bubbles: true }))
+    flushSync()
+  }
+  const slide = (win: Window) =>
+    win.document.querySelector('[data-audience-slide]')?.getAttribute('data-index')
+
+  it('steps both windows like the keys, from either window', () => {
+    const win = audienceWindow()
+    const app = start(win)
+    const mine = () => document.querySelector('[data-presenter-slide] [data-el-id="build"]')
+    expect(hidden(mine())).toBe(true)
+    // wheel down in the presenter's window: the click build, then the next slide
+    wheel(window, 100)
+    expect(hidden(mine())).toBe(false)
+    expect(slide(win)).toBe('0')
+    wheel(window, 100)
+    expect(slide(win)).toBe('1')
+    // wheel up in the audience's window goes back, and a fast spin is one step
+    wheel(win, -100)
+    for (let i = 0; i < 10; i++) wheel(win, -100, 30)
+    expect(slide(win)).toBe('0')
+    void unmount(app)
+  })
+
+  it('the wheel over the notes scrolls them and does not step', () => {
+    const win = audienceWindow()
+    const app = start(win)
+    const notes = document.querySelector<HTMLElement>('.notes')!
+    notes.style.overflowY = 'auto'
+    for (const [prop, value] of [
+      ['clientHeight', 100],
+      ['scrollHeight', 500],
+      ['scrollTop', 0],
+    ] as const)
+      Object.defineProperty(notes, prop, { value, configurable: true })
+    wheel(notes, 100)
+    expect(slide(win)).toBe('0')
+    // at the notes' bottom the wheel steps again: the click build, then the next slide
+    Object.defineProperty(notes, 'scrollTop', { value: 400, configurable: true })
+    wheel(notes, 100)
+    wheel(notes, 100)
+    expect(slide(win)).toBe('1')
+    void unmount(app)
+  })
+})

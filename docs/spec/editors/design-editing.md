@@ -721,16 +721,18 @@ the PDF editor too (PDF status bar zoom group): the zoom, its limits, the labels
 tooltip attributes, the styling classes and the actions come in as props; Present comes in
 as a snippet. The slider's mapping is `packages/ui/src/zoom-slider.ts`.
 
-Owner request, 2026-11-09: the bottom right of the status bar reads, left to right,
+Owner request, 2026-11-09 (the keyboard button and the order of the first two, 2026-11-20 and
+2026-11-27): the bottom right of the status bar reads, left to right, **Keyboard shortcuts**,
 **Present**, **Zoom out**, **the zoom slider**, **Zoom in**, **the zoom percentage**,
 **Reset zoom to 100 %**, **Fit width** and **Fit page** ("Fit width & height"), like PowerPoint's.
 
 - **Present** (Play icon, icon only) does what the top bar's Present does (`ui.presenting`),
   with the same tooltip "Present full screen (Ctrl+Alt+P)" and name "Present".
-- **Keyboard shortcuts** (owner request, 2026-11-20) follows Present, the last control before
-  Zoom out: the shared button and list (editors.md, Keyboard shortcuts button); like Present it
-  is hidden on a phone, where its key `?` opens the list. Test
-  (`StatusBar.test.ts`): `the shortcuts button is the last control before Zoom out`.
+- **Keyboard shortcuts** (owner request, 2026-11-20) comes first in the group and Present
+  right after it (owner request, 2026-11-27: Present was before the button), so Present is the
+  last control before Zoom out: the shared button and list (editors.md, Keyboard shortcuts
+  button); like Present it is hidden on a phone, where its key `?` opens the list. Test
+  (`StatusBar.test.ts`): `Present follows the shortcuts button and is the last control before Zoom out`.
 - **Zoom out / Zoom in** step the zoom by 1.2 about the canvas centre, as before.
 - **The slider** is a short track (96 px) with a draggable thumb and a centre tick that
   stands for 100 %. Like PowerPoint, the left half maps the minimum zoom (10 %) linearly up
@@ -787,7 +789,7 @@ Owner request, 2026-11-09: the bottom right of the status bar reads, left to rig
   the percentage, Zoom in and the fits stay.
 
 **Acceptance** (`components/panels/StatusBar.test.ts`): `the status bar zoom group reads
-Present, zoom out, slider, zoom in, percentage, fit width, fit page`, `the fit tooltips show
+keyboard shortcuts, Present, zoom out, slider, zoom in, percentage, fit width, fit page`, `the fit tooltips show
 their shortcuts`, `Present in the status
 bar starts the show like the top bar`, `the zoom slider puts 100 % at its centre and snaps to
 it`, `the zoom slider steps with the arrow keys and goes to the ends with Home and End`, `the

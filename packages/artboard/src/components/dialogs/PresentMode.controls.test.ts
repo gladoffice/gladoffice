@@ -5,7 +5,7 @@
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
-import { createDocument, createPage } from '../../utils/factory'
+import { createDocument, createPage, createShape } from '../../utils/factory'
 import { finishDialog, overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import PresentMode from './PresentMode.svelte'
@@ -122,6 +122,78 @@ describe('the show keys', () => {
     // Ctrl+A puts it away
     key('a', { ctrlKey: true })
     expect(document.querySelector('[data-laser]')).toBeNull()
+  })
+})
+
+describe('the mouse wheel', () => {
+  /** one wheel event on the show, `gap` ms after the one before (a new gesture when 250 or more) */
+  let clock = 0
+  const wheel = (deltaY: number, init: WheelEventInit = {}, gap = 400) => {
+    vi.spyOn(performance, 'now').mockReturnValue((clock += gap))
+    const e = new WheelEvent('wheel', { deltaY, bubbles: true, ...init })
+    document.querySelector('.present-mode')!.dispatchEvent(e)
+    flushSync()
+  }
+
+  it('wheel down shows the next slide and wheel up the previous one, a step per gesture', () => {
+    present(4)
+    wheel(100)
+    expect(shown()).toBe('2 / 4')
+    // the rest of a fast spin does nothing
+    for (let i = 0; i < 10; i++) wheel(100, {}, 30)
+    expect(shown()).toBe('2 / 4')
+    wheel(100)
+    expect(shown()).toBe('3 / 4')
+    wheel(-100)
+    wheel(-100, {}, 30)
+    expect(shown()).toBe('2 / 4')
+    // the first slide stays the first
+    wheel(-100)
+    wheel(-100)
+    expect(shown()).toBe('1 / 4')
+  })
+
+  it('wheel down plays a click build before the next slide, as the keys do', () => {
+    const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+    const build = createShape({
+      animation: { effect: 'fade', duration: 100, delay: 0, trigger: 'click', order: 1 },
+    })
+    doc.pages = [{ ...createPage(), elements: [build] }, createPage()]
+    editor.loadDoc(doc)
+    editor.setPageIndex(0)
+    ui.presenting = true
+    app = mount(PresentMode, { target: document.body.appendChild(document.createElement('div')) })
+    flushSync()
+    wheel(100)
+    expect(shown()).toBe('1 / 2')
+    wheel(100)
+    expect(shown()).toBe('2 / 2')
+  })
+
+  it('a horizontal wheel and Ctrl or Cmd with the wheel do not turn the slide', () => {
+    present(3)
+    wheel(0, { deltaX: 200 })
+    wheel(200, { ctrlKey: true })
+    wheel(200, { metaKey: true })
+    expect(shown()).toBe('1 / 3')
+  })
+
+  it('the wheel brings a blanked screen back before it moves on, and waits while the menu is open', () => {
+    present(3)
+    key('b')
+    expect(document.querySelector('[data-show-screen="black"]')).not.toBeNull()
+    wheel(100)
+    expect(document.querySelector('[data-show-screen]')).toBeNull()
+    expect(shown()).toBe('1 / 3')
+    document
+      .querySelector('.present-mode')!
+      .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+    flushSync()
+    wheel(100)
+    expect(shown()).toBe('1 / 3')
+    key('Escape')
+    wheel(100)
+    expect(shown()).toBe('2 / 3')
   })
 })
 

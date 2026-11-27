@@ -163,6 +163,12 @@
     fieldClass="zoom-field"
   >
     {#snippet before()}
+      <ShortcutsButton
+        label={t('Keyboard shortcuts')}
+        class="shortcuts"
+        onclick={() => (ui.dialog = 'shortcuts')}
+      />
+      <!-- the last control before Zoom out (editors.md, Keyboard shortcuts button) -->
       <IconBtn
         label={isVideo(editor.doc) ? t('Play full screen') : t('Present')}
         title={isVideo(editor.doc) ? t('Play full screen (⌥⌘P)') : t('Present full screen (⌥⌘P)')}
@@ -175,12 +181,6 @@
       >
         <Icon icon={Play} size={14} />
       </IconBtn>
-      <!-- the last control before Zoom out (editors.md, Keyboard shortcuts button) -->
-      <ShortcutsButton
-        label={t('Keyboard shortcuts')}
-        class="shortcuts"
-        onclick={() => (ui.dialog = 'shortcuts')}
-      />
     {/snippet}
   </ZoomGroup>
 </div>
