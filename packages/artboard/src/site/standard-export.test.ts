@@ -15,6 +15,8 @@ import { standardStrings } from './standard-strings'
 const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='
 const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html')
+/** a page's own links, not the semantic export's skip link */
+const LINK = 'a:not(.gl-skip)'
 
 function website(...pages: Page[]): ArtboardDocument {
   const doc = createDocument({ name: 'Journal', width: 1440, height: 900 })
@@ -306,13 +308,13 @@ it('Present and a single HTML file follow links to and from nested website pages
   expect(present.pages).toEqual(['index.html', 'blog/my-post/index.html', 'blog/index.html'])
   const shown = parse(present.page('blog/my-post/index.html')!)
   expect(shown.querySelector('img')?.getAttribute('src')).toBe(PNG)
-  expect(shown.body.querySelector('a')?.getAttribute('href')).toBe('index.html')
+  expect(shown.body.querySelector(LINK)?.getAttribute('href')).toBe('index.html')
   const home = parse(present.page('index.html')!)
-  expect(home.body.querySelector('a')?.getAttribute('href')).toBe('blog/my-post/index.html')
+  expect(home.body.querySelector(LINK)?.getAttribute('href')).toBe('blog/my-post/index.html')
 
   const single = parse(await (await exportHtml(doc, 'site', { format: 'single' })).text())
-  expect(single.querySelector('#html-page-1 a')?.getAttribute('href')).toBe('#html-page-2')
-  expect(single.querySelector('#html-page-2 a')?.getAttribute('href')).toBe('#html-page-1')
+  expect(single.querySelector(`#html-page-1 ${LINK}`)?.getAttribute('href')).toBe('#html-page-2')
+  expect(single.querySelector(`#html-page-2 ${LINK}`)?.getAttribute('href')).toBe('#html-page-1')
   expect(single.querySelector('#html-page-2 img')?.getAttribute('src')).toBe(PNG)
 })
 
