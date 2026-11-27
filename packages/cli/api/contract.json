@@ -76,6 +76,7 @@
         "events",
         "article",
         "archive",
+        "not-found",
         "other"
       ]
     },
@@ -3875,6 +3876,7 @@
               "events",
               "article",
               "archive",
+              "not-found",
               "other",
               "onboarding",
               "list",
@@ -7006,6 +7008,7 @@
               "events",
               "article",
               "archive",
+              "not-found",
               "other",
               "onboarding",
               "list",
@@ -24209,6 +24212,7 @@
                   "events",
                   "article",
                   "archive",
+                  "not-found",
                   "other",
                   "onboarding",
                   "list",
