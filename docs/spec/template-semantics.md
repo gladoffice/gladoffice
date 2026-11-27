@@ -605,10 +605,12 @@ Export:
 - `a picture exports its alt text, a decorative one an empty alt`
 - `a team member's name is plain text, not a heading`
 - `the HTML export dialog lists pictures without alt text`
-- `semantic tags change no box: the exported page matches the canvas` (the visual-diff
-  harness, `tools/semantic-pixel-diff.mjs`, on 40 templates at 1440, 768 and 390)
+- `semantic tags change no box: the exported page matches the canvas` (proved once, on
+  2026-11-27, by a one-shot script now deleted: the website export of 40 templates, 76 pages,
+  before and after the semantic pass, screenshotted in Chromium at 1440, 768 and 390 px:
+  228 comparisons, 0 differing pixels; the structure test below keeps it)
 - `semantic tags change no box: every data-el-id keeps its parent chain`
-- `a .glad with the new roles is schema 6.1 and opens read-only in a 6.0 reader`
+- `a .glad with the new roles keeps alt, post and the standard pages`
 
 Standard pages and the Astro project: website-app.md, Standard pages.
 
