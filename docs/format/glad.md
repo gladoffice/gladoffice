@@ -429,7 +429,7 @@ it, is refused. The list is `APP_FIELDS` (`packages/artboard/src/export/glad-sch
 | document | `defaultShape` | the look new shapes take: `fill`, `stroke`, `strokeWidth`, `strokeStyle`, `shadow` |
 | page | `role` | what the page is for ([docs/spec/template-semantics.md](../spec/template-semantics.md), Roles; a website's roles are `home`, `about`, `services`, `work`, `contact`, `events`, `article`, `archive`, `not-found`, `other`) |
 | page | `custom` | what the user set by hand, which a visual style leaves |
-| element | `role`, `section` | what the element is for, which keeps content when a template or a style is applied; `section` names a web page's band ([docs/spec/template-semantics.md](../spec/template-semantics.md)). Minor 1 adds the text roles `tag`, `author`, `lead` and `legal` and the band kinds `intro`, `posts`, `article` and `newsletter` |
+| element | `role`, `section` | what the element is for, which keeps content when a template or a style is applied; `section` names a web page's band ([docs/spec/template-semantics.md](../spec/template-semantics.md)). The website text roles include `tag`, `author`, `lead` and `legal`; the band kinds include `intro`, `posts`, `article` and `newsletter` |
 | element | `deco`, `ornamentKind` | what a decoration is for a visual style |
 | element | `custom` | what the user set by hand, which a visual style leaves |
 | element | `picture`, `pictureOrigin`, `slot` | a picture's library name, the template picture it was made with, and an empty frame left for the user's material (images) |

@@ -1008,19 +1008,15 @@ export interface ImageElement extends ElementBase, Effects, AssetProvenance, Liv
   type: 'image'
   /** data URL, blob URL or https URL; empty string = placeholder frame */
   src: string
-  /**
-   * the template library picture it shows (its file name in the library), kept so the
-   * image library can offer pictures for its slot (docs/spec/editors.md, Pictures for a
-   * style); dropped when the picture is replaced by another source
-   */
+  /** the library picture it shows (file name), kept so the image library can offer pictures
+   * for its slot (editors.md, Pictures for a style); dropped when another source replaces it */
   picture?: string
   /**
    * the template picture its slot was made with: it stays while the pictures follow the
    * style, so the slot keeps the subject and kind of the template's picture
    */
   pictureOrigin?: string
-  /** its text alternative, at most 250 characters; `""`: decorative (template-semantics.md) */
-  alt?: string
+  alt?: string // its text alternative (<= 250 characters, "": decorative; template-semantics.md)
   /** a zoom: the picture of its target slide (`link`) or section, played as a zoom */
   zoom?: ImageZoom
   /** an equation: its LaTeX (the picture is the formula drawn) */
@@ -1518,8 +1514,7 @@ export interface Page extends Grainy, Extensible {
   name?: string
   /** what the page is for (docs/spec/template-semantics.md, Roles) */
   role?: PageRole
-  /** an `article` page's post metadata, which makes it a post (website-app.md) */
-  post?: PagePost
+  post?: PagePost // an `article` page's post metadata, which makes it a post (website-app.md)
   transition?: PageTransition
   /**
    * the sound played when the page appears in the show, with or without a transition

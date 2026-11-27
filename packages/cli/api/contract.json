@@ -1,5 +1,102 @@
 {
   "api": 1,
+  "catalogues": {
+    "element_roles": [
+      "title",
+      "subtitle",
+      "eyebrow",
+      "heading",
+      "body",
+      "list",
+      "quote",
+      "attribution",
+      "stat",
+      "stat-label",
+      "date",
+      "time",
+      "location",
+      "cta",
+      "caption",
+      "label",
+      "nav",
+      "brand",
+      "contact",
+      "footer",
+      "price",
+      "name",
+      "role-title",
+      "page-number",
+      "blank",
+      "tag",
+      "author",
+      "lead",
+      "legal",
+      "picture",
+      "logo",
+      "icon",
+      "chart",
+      "table",
+      "video",
+      "qr",
+      "collection",
+      "item",
+      "section"
+    ],
+    "page_roles": {
+      "app": [
+        "onboarding",
+        "home",
+        "list",
+        "detail",
+        "form",
+        "profile",
+        "settings",
+        "other"
+      ],
+      "deck": [
+        "title",
+        "section",
+        "content",
+        "two-content",
+        "comparison",
+        "picture",
+        "quote",
+        "stats",
+        "agenda",
+        "team",
+        "timeline",
+        "closing"
+      ],
+      "site": [
+        "home",
+        "about",
+        "services",
+        "work",
+        "contact",
+        "events",
+        "article",
+        "archive",
+        "other"
+      ]
+    },
+    "section_kinds": [
+      "nav",
+      "hero",
+      "features",
+      "gallery",
+      "testimonial",
+      "pricing",
+      "team",
+      "faq",
+      "cta",
+      "contact",
+      "footer",
+      "intro",
+      "posts",
+      "article",
+      "newsletter"
+    ]
+  },
   "cli": {
     "archive": {
       "options": {
@@ -2998,7 +3095,8 @@
                   "text",
                   "shape",
                   "image",
-                  "line"
+                  "line",
+                  "group"
                 ],
                 "required": true,
                 "type": "string"
@@ -3753,6 +3851,38 @@
             ]
           },
           "name": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "title",
+              "section",
+              "content",
+              "two-content",
+              "comparison",
+              "picture",
+              "quote",
+              "stats",
+              "agenda",
+              "team",
+              "timeline",
+              "closing",
+              "home",
+              "about",
+              "services",
+              "work",
+              "contact",
+              "events",
+              "article",
+              "archive",
+              "other",
+              "onboarding",
+              "list",
+              "detail",
+              "form",
+              "profile",
+              "settings"
+            ],
             "type": "string"
           }
         },
@@ -6804,6 +6934,91 @@
         },
         "group": "pages"
       },
+      "setPage": {
+        "fields": {
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "post": {
+            "anyOf": [
+              {
+                "properties": {
+                  "author": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "required": true,
+                    "type": "string"
+                  },
+                  "draft": {
+                    "type": "boolean"
+                  },
+                  "excerpt": {
+                    "type": "string"
+                  },
+                  "tags": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "enum": [
+              "title",
+              "section",
+              "content",
+              "two-content",
+              "comparison",
+              "picture",
+              "quote",
+              "stats",
+              "agenda",
+              "team",
+              "timeline",
+              "closing",
+              "home",
+              "about",
+              "services",
+              "work",
+              "contact",
+              "events",
+              "article",
+              "archive",
+              "other",
+              "onboarding",
+              "list",
+              "detail",
+              "form",
+              "profile",
+              "settings"
+            ],
+            "type": "string"
+          }
+        },
+        "group": "pages"
+      },
       "setRichText": {
         "fields": {
           "id": {
@@ -6990,6 +7205,24 @@
                     "maximum": 1,
                     "minimum": 0,
                     "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "standardPages": {
+            "anyOf": [
+              {
+                "properties": {
+                  "article": {
+                    "type": "boolean"
+                  },
+                  "lists": {
+                    "type": "boolean"
                   }
                 },
                 "type": "object"
@@ -23968,9 +24201,10 @@
                   "about",
                   "services",
                   "work",
-                  "pricing",
                   "contact",
-                  "blog",
+                  "events",
+                  "article",
+                  "archive",
                   "other",
                   "onboarding",
                   "list",
