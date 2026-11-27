@@ -122,7 +122,8 @@ export function fitPage(doc, pageIndex) {
     return measure(doc, pageIndex).end
   }
   // the stagger first: the largest delay scale that fits, if shrinking only the delays does
-  let [f, g] = [1, 1]
+  let f
+  let g = 1
   if (apply(0, 1) <= FIRST_VIEW_MS) f = largest((x) => apply(x, 1) <= FIRST_VIEW_MS)
   else {
     // an entrance is too long on its own: the ones that are (and only they) shorten by one
