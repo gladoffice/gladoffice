@@ -144,7 +144,8 @@ it('the article page copies the home header and footer and takes the role styles
     name: 'Article',
     role: 'article',
     autoLayout: home.autoLayout,
-    background: '#fbf9f4',
+    // the colour the role styles read on, as the Astro export takes it
+    background: roleStyles(doc).background,
   })
   expect(article.elements.map((el) => el.section)).toEqual(['nav', 'article', 'footer'])
   expect(findElement(article, 'standard-article-h-nav-link')).toMatchObject({

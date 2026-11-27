@@ -140,7 +140,6 @@ function rewrite(el: TextElement, value: string | undefined): void {
 function sourceOf(doc: ArtboardDocument, styles?: RoleStyles) {
   const designed = withoutGenerated(doc).pages
   const home = designed.find((page) => page.role === 'home') ?? designed[0]
-  const inner = designed.filter((page) => page !== home)
   const look = styles ?? roleStyles({ pages: designed })
   const pictures: ImageElement[] = []
   for (const page of designed)
@@ -152,8 +151,8 @@ function sourceOf(doc: ArtboardDocument, styles?: RoleStyles) {
     designed,
     pictures,
     look,
-    background:
-      inner.find((page) => page.role !== 'home')?.background ?? home?.background ?? look.background,
+    // the colour the role styles were chosen to read on
+    background: look.background,
     article: articleLayout(look, doc.width),
   }
 }
@@ -207,8 +206,7 @@ function finishPage(
     id: opts.id,
     name: opts.name,
     role,
-    background:
-      typeof background === 'string' ? background : JSON.parse(JSON.stringify(background)),
+    background,
     autoLayout: {
       ...(home?.autoLayout ?? column),
       padding: { ...(home?.autoLayout?.padding ?? zero) },
