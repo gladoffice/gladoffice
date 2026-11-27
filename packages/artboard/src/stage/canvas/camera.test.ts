@@ -162,6 +162,19 @@ describe('canvas camera', () => {
     ).toEqual([1, 0, 0, 1, 0, 0])
   }, 120_000)
 
+  it("a host's own track of the same stops finds the stage its still was drawn with", () => {
+    const stage: CanvasStage = { kind: 'canvas', boards: { a: { x: 0, y: 0, rotation: 30 } } }
+    track(stage)
+    const own = stageTrack(stage, refs, frame)
+    expect(canvasPlanes(own, 0)[0]!.transform).toBe(
+      'translate3d(0px, 0px, 0px) rotate(0deg) scale(1)',
+    )
+    // board b lies below a turned board a: in view while flying, turned against the camera
+    expect(canvasPlanes(own, 0.5).find((p) => p.index === 1)?.transform).toMatch(
+      /rotate\(-[\d.]+deg\)/,
+    )
+  })
+
   it('planes show the boards in view, the current one in front, untransformed at rest', () => {
     const stage: CanvasStage = { kind: 'canvas' }
     const tr = track(stage)

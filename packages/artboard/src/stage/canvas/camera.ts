@@ -211,14 +211,24 @@ export function nodeMatrix(cam: Camera, node: PlaneNode, box: Size, frame: Size)
 
 /** the stage a track was last drawn with (planes get only the track) */
 const stages = new WeakMap<Track, CanvasStage>()
-export const rememberCanvas = (track: Track, stage: CanvasStage) => void stages.set(track, stage)
+/** and by its stops, for a host that made its own track of the same stops (a still's, a render's) */
+const byStops = new Map<string, CanvasStage>()
+const stopsKey = (track: Track) => track.stops.map((s) => s.id).join('\n')
+export function rememberCanvas(track: Track, stage: CanvasStage): void {
+  stages.set(track, stage)
+  const key = stopsKey(track)
+  byStops.delete(key)
+  byStops.set(key, stage)
+  // a few stages at once (a deck, a website's pages)
+  if (byStops.size > 32) byStops.delete(byStops.keys().next().value!)
+}
 
 /**
  * The slides laid out at t (10.4): every board whose box meets the frame (with a 10 % margin),
  * at most six, the stop nearest t in front
  */
 export function canvasPlanes(track: Track, t: number): PlaneShot[] {
-  const stage = stages.get(track) ?? { kind: 'canvas' }
+  const stage = stages.get(track) ?? byStops.get(stopsKey(track)) ?? { kind: 'canvas' }
   const cam = cameraAt(stage, track, t)
   const frame = { width: track.width, height: track.height }
   const mx = frame.width * 0.1
