@@ -23,7 +23,7 @@
     },
     {
       "label": "Versi",
-      "value": "Satu versi, skema 1"
+      "value": "Satu versi, skema 2"
     },
     {
       "label": "Spesifikasi",
@@ -84,35 +84,19 @@
     "rows": [
       {
         "label": "GLADMUSIC",
-        "cells": [
-          "Ya",
-          "Ya",
-          "Ya"
-        ]
+        "cells": ["Ya", "Ya", "Ya"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Ya",
-          "Tidak",
-          "Tidak"
-        ]
+        "cells": ["Ya", "Tidak", "Tidak"]
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Ya, sesuai permainan",
-          "Tidak",
-          "Hanya nomor program"
-        ]
+        "cells": ["Ya, sesuai permainan", "Tidak", "Hanya nomor program"]
       },
       {
         "label": "ABC",
-        "cells": [
-          "Ya",
-          "Tidak",
-          "Hanya nomor program"
-        ]
+        "cells": ["Ya", "Tidak", "Hanya nomor program"]
       }
     ]
   },
@@ -130,10 +114,5 @@
       "a": "Tiap berkas mencantumkan versi formatnya. Jika versi mayornya lebih baru, berkas tidak dibuka dan Anda diminta memperbarui GladOffice. Jika hanya versi minornya yang lebih baru, berkas dibuka dalam mode hanya baca tanpa bagian yang tidak dikenali aplikasi lama. Gunakan Simpan Sebagai untuk menyimpan salinan agar berkas asli tidak tertimpa oleh versi yang kehilangan bagian tersebut."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/abc",
-    "formats/glad"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/abc", "formats/glad"]
 }

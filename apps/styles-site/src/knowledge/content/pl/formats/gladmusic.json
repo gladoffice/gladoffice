@@ -23,7 +23,7 @@
     },
     {
       "label": "Wersje",
-      "value": "Jedna wersja, schemat 1"
+      "value": "Jedna wersja, schemat 2"
     },
     {
       "label": "Specyfikacja",
@@ -75,44 +75,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Nuty",
-      "Akordy sterują zespołem",
-      "Ustawienia instrumentów i miks"
-    ],
+    "columns": ["Format", "Nuty", "Akordy sterują zespołem", "Ustawienia instrumentów i miks"],
     "rows": [
       {
         "label": "GLADMUSIC",
-        "cells": [
-          "Tak",
-          "Tak",
-          "Tak"
-        ]
+        "cells": ["Tak", "Tak", "Tak"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Tak",
-          "Nie",
-          "Nie"
-        ]
+        "cells": ["Tak", "Nie", "Nie"]
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Tak, jak zagrano",
-          "Nie",
-          "Tylko numery programów"
-        ]
+        "cells": ["Tak, jak zagrano", "Nie", "Tylko numery programów"]
       },
       {
         "label": "ABC",
-        "cells": [
-          "Tak",
-          "Nie",
-          "Tylko numery programów"
-        ]
+        "cells": ["Tak", "Nie", "Tylko numery programów"]
       }
     ]
   },
@@ -130,10 +109,5 @@
       "a": "Każdy plik zawiera informację o wersji formatu. Jeśli główny numer wersji jest wyższy, plik się nie otworzy i zobaczysz komunikat z prośbą o aktualizację GladOffice. Jeśli wyższy jest tylko numer wersji podrzędnej, plik otworzy się w trybie tylko do odczytu, z pominięciem elementów, których starsza aplikacja nie rozpoznaje. Aby go edytować, zapisz kopię poleceniem „Zapisz jako”. W ten sposób nie nadpiszesz oryginału plikiem z brakującymi danymi."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/abc",
-    "formats/glad"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/abc", "formats/glad"]
 }
