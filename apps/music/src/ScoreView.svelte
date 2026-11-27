@@ -124,8 +124,7 @@
 
   /** the score area's content box, unzoomed */
   let area = $state({ width: 0, height: 0 })
-  /** the area has had a size: the page is drawn from then on, also while a hidden tab has none */
-  let sized = $state(false)
+  let sized = $state(false) // the area had a size: drawn from then on, also in a hidden tab
   let host: HTMLDivElement
   /** the page: systems are laid out for its width divided by the zoom, so none runs past it */
   const width = $derived(area.width > 0 ? layoutWidth(area.width, zoom) : 0)
