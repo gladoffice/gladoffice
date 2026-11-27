@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import { computeSectionedSlicesF2, type BlockBox } from '@gladoffice/docs-core/pagination'
+
+const geoms1 = [{ contentHeight: 200, forceBreak: false }]
+const block = (top: number, height: number, extra?: Partial<BlockBox>): BlockBox => ({
+  top,
+  height,
+  ...extra,
+})
+const lineBlock = (top: number, heights: number[], extra?: Partial<BlockBox>): BlockBox => {
+  let offset = 0
+  const lineBoxes = heights.map((h) => {
+    const lb = { offsetInBlock: offset, height: h }
+    offset += h
+    return lb
+  })
+  return { top, height: offset, lineBoxes, ...extra }
+}
+
+describe('keep-with-next chains taller than a page (docs-word-fidelity 4)', () => {
+  it('an overlong keepNext chain starts on a fresh page', () => {
+    // Rec2013_023: Word moves the head of a chain taller than a page to the next page
+    // even when the head alone fits below the text already there
+    const before = block(0, 40)
+    const a = lineBlock(40, [60], { keepNext: true, widowControl: false })
+    const b = lineBlock(100, [60, 60, 60], { keepNext: true, widowControl: false })
+    const anchor = lineBlock(280, [50], { widowControl: false })
+    const slices = computeSectionedSlicesF2([before, a, b, anchor], geoms1, 330)
+    expect(slices.map((s) => s.start)).toEqual([0, 40, 220])
+  })
+})

@@ -126,7 +126,7 @@ Tests:
   table whose last row keeps with next (a `w:keepNext` cell paragraph in it) is a chain member
   like a keepNext paragraph: it keeps with the block after it.
 
-Tests (`apps/docs/tests/pagination.test.ts`): `an overlong keepNext chain starts on a fresh page`
+Tests (`apps/docs/tests/keepnext-chain-overlong.test.ts`): `an overlong keepNext chain starts on a fresh page`
 - **A paragraph ending in a page break has one line**, also when run marks nest around the
   break (`<em><span><br></span></em>`, an italic run): the editor's phantom line after it is
   hidden, so a break-only paragraph at the bottom of a cover fits there as in Word instead of
