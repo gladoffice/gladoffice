@@ -1514,7 +1514,7 @@
       <!-- the last control before Zoom out (docs/spec/editors.md, Keyboard shortcuts button) -->
       <ShortcutsButton label={t('shortcutsHelp')} onclick={() => (shortcutsOpen = true)} />
       {#await Promise.all([zoomGroup, zoomLate])}
-        <!-- its room while it loads: the bar never grows under the score (music.css) -->
+        <!-- its room while it loads: the bar never grows under the score (zoom.css) -->
         <span class="music-zoom-room" aria-hidden="true"></span>
       {:then [{ default: ZoomGroup }, lateText]}
         <!-- Fit width (up to 100 %) is the group's fit toggle; its key is Ctrl/⌘+0 -->
