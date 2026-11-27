@@ -13,6 +13,7 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const source = `${root}packages/artboard/src/types.ts`
 export const OUT = `${root}packages/artboard/src/export/glad-fields.ts`
 
+const IN_MEMORY = new Set(['createdAt', 'updatedAt', 'unknownStage'])
 /** The fields of each level, from the model's types. */
 export function gladFields(): {
   doc: string[]
@@ -43,9 +44,10 @@ export function gladFields(): {
     if (type !== 'unknown') elements[type] = names(member)
   }
   return {
-    // the editor's in-memory edit stamps are not fields of the format (design.md, No save times)
-    doc: names(exported('ArtboardDocument')).filter((n) => n !== 'createdAt' && n !== 'updatedAt'),
-    page: names(exported('Page')),
+    // in memory only: the editor's edit stamps (design.md, No save times) and a stage of a kind
+    // this version does not know, written back as `stage` (slides-stage.md, 1)
+    doc: names(exported('ArtboardDocument')).filter((n) => !IN_MEMORY.has(n)),
+    page: names(exported('Page')).filter((n) => !IN_MEMORY.has(n)),
     common: names(exported('ElementBase')),
     elements,
   }

@@ -24,6 +24,15 @@ export function stageOf(doc: ArtboardDocument, target: StageTarget = {}): Stage 
   return resolveKind(doc) === 'deck' ? doc.stage : undefined
 }
 
+/** the stage of a kind this version does not know (slides-stage.md, 1), where `stageOf` looks */
+export function unknownStageOf(
+  doc: ArtboardDocument,
+  target: StageTarget = {},
+): Record<string, unknown> | undefined {
+  if (isSite(doc)) return targetPage(doc, target)?.unknownStage
+  return resolveKind(doc) === 'deck' ? doc.unknownStage : undefined
+}
+
 /** a website page's sections in order from the top: its stops */
 export function sectionStops(page: Page): StageStopRef[] {
   return page.elements
@@ -47,10 +56,16 @@ export function setStage(
   stage: Stage | null,
   target: StageTarget = {},
 ): void {
-  const holder: { stage?: Stage } | undefined = isSite(doc) ? targetPage(doc, target) : doc
+  const holder: { stage?: Stage; unknownStage?: unknown } | undefined = isSite(doc)
+    ? targetPage(doc, target)
+    : doc
   if (!holder) return
   if (stage) holder.stage = stage
-  else delete holder.stage
+  else {
+    delete holder.stage
+    // removing is the one edit a stage of an unknown kind takes (slides-stage.md, 1)
+    delete holder.unknownStage
+  }
 }
 
 /** merge `patch` into a stop's entry; a null field is cleared */

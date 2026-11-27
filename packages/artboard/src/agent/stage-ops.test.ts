@@ -69,6 +69,17 @@ describe('stage ops', () => {
     agent.dispose()
   })
 
+  it('setStage refuses to replace an unknown stage and removes it with kind null', () => {
+    const doc = { ...deck(), unknownStage: { kind: 'future-space', stops: {} } }
+    const out = applyDesignOps(doc, [{ op: 'setStage', kind: 'strip', theme: 'meadow' }])
+    expect('failure' in out && out.failure.error).toMatch(/newer GladOffice/)
+    expect(doc.unknownStage).toBeDefined()
+    expect(doc.stage).toBeUndefined()
+    const removed = applyDesignOps(doc, [{ op: 'setStage', kind: null }])
+    if ('failure' in removed) throw new Error(removed.failure.error)
+    expect(removed.doc.unknownStage).toBeUndefined()
+  })
+
   it('the ops refuse what the stage cannot hold', () => {
     const fail =
       (ops: Record<string, unknown>[], doc = deck()) =>

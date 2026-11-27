@@ -1544,6 +1544,9 @@ export interface Page extends Grainy, Extensible {
   responsive?: Responsive
   /** a website page's continuous stage, its sections the stops (docs/spec/slides-stage.md) */
   stage?: Stage
+  /** a stage of a kind this version does not know: kept verbatim, written back as `stage`, not
+   * drawn, no op edits it but removing (docs/spec/slides-stage.md, 1); in memory only */
+  unknownStage?: Record<string, unknown>
 }
 
 /** PowerPoint's colour scheme slots */
@@ -1635,6 +1638,8 @@ export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc
   colorScheme?: ColorScheme
   /** the deck's continuous stage (docs/spec/slides-stage.md); decks only */
   stage?: Stage
+  /** a deck's stage of a kind this version does not know (as `Page.unknownStage`) */
+  unknownStage?: Record<string, unknown>
   createdAt: number
   updatedAt: number
 }

@@ -81,7 +81,7 @@ const keptSound = (v: unknown) => isEffectSound(v) || isCatalogName(v)
  * two branches differ. A deck's `layouts` go when its master pages hold them (the reader
  * derives them: `layoutOfPage`). */
 export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
-  const { createdAt: _created, updatedAt: _updated, fonts, info, layouts, ...rest } = doc
+  const { createdAt: _c, updatedAt: _u, unknownStage: _s, fonts, info, layouts, ...rest } = doc
   return omitDefaults({
     ...rest,
     ...(layouts && !hasLayoutPages(doc) ? { layouts } : {}),
