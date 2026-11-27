@@ -5,9 +5,6 @@
 import type { ArtboardDocument, Page } from '../types'
 import { resolveKind } from '../export/html/kind'
 
-/** a generated page's id starts with this; no other page id has a colon */
-export const STD = 'std:'
-
 /** today as an ISO 8601 day in the local time zone (a new post's date) */
 export function today(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -17,18 +14,16 @@ export function today(now = new Date()): string {
 /** the generated pages the editor shows, in the order they follow the designed pages */
 export type StandardKind = 'article' | '404' | 'blog'
 
-/** the id of the generated page of a kind */
-export const standardId = (kind: StandardKind) => `${STD}${kind}`
+/** the id of the generated page of a kind the editor shows */
+export const standardId = (kind: StandardKind) => `standard-${kind}`
 
 /** true for a generated page (in memory only; never in a .glad file) */
-export const isGenerated = (page: Pick<Page, 'id'>) => page.id.startsWith(STD)
+export const isGenerated = (page: Pick<Page, 'generated'>) => !!page.generated
 
 /** the kind of a generated page shown in the editor; undefined for any other page */
-export function generatedKind(page: Pick<Page, 'id'>): StandardKind | undefined {
-  const kind = page.id.slice(STD.length)
-  return isGenerated(page) && (kind === 'article' || kind === '404' || kind === 'blog')
-    ? kind
-    : undefined
+export function generatedKind(page: Pick<Page, 'generated'>): StandardKind | undefined {
+  const kind = page.generated
+  return kind === 'article' || kind === '404' || kind === 'blog' ? kind : undefined
 }
 
 /**
@@ -83,11 +78,10 @@ export function keepGenerated(
  */
 export function syncStandard(doc: ArtboardDocument): ArtboardDocument {
   if (!doc.pages.some(isGenerated) && !doc.site?.standardPages) return doc
-  const wanted = wantedStandardPages(doc).map(standardId)
-  const byId = new Map(doc.pages.map((p) => [p.id, p]))
+  const byKind = new Map(doc.pages.map((p) => [p.generated, p]))
   const pages = [
     ...doc.pages.filter((p) => !isGenerated(p)),
-    ...wanted.flatMap((id) => byId.get(id) ?? []),
+    ...wantedStandardPages(doc).flatMap((kind) => byKind.get(kind) ?? []),
   ]
   return pages.length === doc.pages.length && pages.every((p, i) => doc.pages[i] === p)
     ? doc
@@ -96,11 +90,13 @@ export function syncStandard(doc: ArtboardDocument): ArtboardDocument {
 
 /** the wanted generated pages `doc` does not hold yet */
 export function missingStandardPages(doc: ArtboardDocument): StandardKind[] {
-  const have = new Set(doc.pages.map((p) => p.id))
-  return wantedStandardPages(doc).filter((kind) => !have.has(standardId(kind)))
+  const have = new Set(doc.pages.map((p) => p.generated))
+  return wantedStandardPages(doc).filter((kind) => !have.has(kind))
 }
 
 /** the document without its generated pages (what `.glad` and every export but HTML hold) */
 export function withoutGenerated<T extends Pick<ArtboardDocument, 'pages'>>(doc: T): T {
-  return doc.pages.some(isGenerated) ? { ...doc, pages: doc.pages.filter((p) => !isGenerated(p)) } : doc
+  return doc.pages.some(isGenerated)
+    ? { ...doc, pages: doc.pages.filter((p) => !isGenerated(p)) }
+    : doc
 }

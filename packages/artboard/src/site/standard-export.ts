@@ -1,26 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // A website as its HTML export writes it with its standard pages: 404, blog, category and
 // tag pages and every post's links (docs/spec/editors/website-app.md, Standard pages).
-import { slugify } from '../export/html/assets'
+import { slugify, uniqueSlug } from '../export/html/assets'
 import { resolveKind } from '../export/html/kind'
 import type { ArtboardDocument, Page } from '../types'
 import { applyPost, articlePage, listPage, postSummary } from './generate'
 import { postsOf, taxonomiesOf } from './posts'
-import { STD, standardId, withoutGenerated } from './standard'
+import { standardId, withoutGenerated } from './standard'
 import { standardStrings } from './standard-strings'
 import { format } from '@gladoffice/i18n'
 
 const POSTS_PER_PAGE = 10
 
-function taxonomyIds(names: string[], kind: 'category' | 'tag'): Map<string, string> {
+function taxonomyPages(names: string[], kind: 'category' | 'tag', ids: Set<string>) {
   const used = new Set<string>()
   return new Map(
     names.map((name) => {
-      const base = `${STD}${kind}-${slugify(name) || 'item'}`
-      let id = base
-      for (let n = 2; used.has(id); n++) id = `${base}-${n}`
-      used.add(id)
-      return [name, id]
+      const slug = uniqueSlug(slugify(name) || 'item', used)
+      const id = uniqueSlug(`standard-${kind}-${slug}`, ids)
+      return [name, { id, generated: `${kind}/${slug}` }]
     }),
   )
 }
@@ -42,32 +40,38 @@ export async function standardExportDoc(
 
   const summaries = posts.map(postSummary)
   const taxonomies = lists ? taxonomiesOf(posts) : { categories: [], tags: [] }
-  const tagIds = taxonomyIds(taxonomies.tags, 'tag')
-  const generated: Page[] = []
+  const ids = new Set(doc.pages.map((page) => page.id))
+  const tags = taxonomyPages(taxonomies.tags, 'tag', ids)
+  const pagesToAdd: Page[] = []
   if (switches?.article || lists) {
     const strings = await standardStrings(lang)
+    const blogIds = lists
+      ? Array.from({ length: Math.ceil(posts.length / POSTS_PER_PAGE) }, (_, i) =>
+          uniqueSlug(i === 0 ? standardId('blog') : `standard-blog-${i + 1}`, ids),
+        )
+      : []
+    const blog = blogIds[0]
     if (switches?.article) {
-      generated.push(
-        articlePage(doc, {
+      pagesToAdd.push({
+        ...articlePage(doc, {
           strings,
-          id: standardId('404'),
+          blog,
+          id: uniqueSlug(standardId('404'), ids),
           name: strings['Page not found'],
           variant: '404',
         }),
-      )
+        generated: '404',
+      })
     }
     if (lists) {
-      const categoryIds = taxonomyIds(taxonomies.categories, 'category')
-      const categories = Array.from(categoryIds, ([name, page]) => ({ name, page }))
-      const blog = standardId('blog')
-      const blogIds = Array.from({ length: Math.ceil(posts.length / POSTS_PER_PAGE) }, (_, i) =>
-        i === 0 ? blog : `${blog}-${i + 1}`,
-      )
-      generated.push(
-        ...blogIds.map((id, i) =>
-          listPage(doc, {
+      const categoryPages = taxonomyPages(taxonomies.categories, 'category', ids)
+      const categories = Array.from(categoryPages, ([name, { id }]) => ({ name, page: id }))
+      pagesToAdd.push(
+        ...blogIds.map((id, i) => ({
+          ...listPage(doc, {
             strings,
             id,
+            blog,
             name: strings.Blog,
             title: strings.Blog,
             posts: summaries.slice(i * POSTS_PER_PAGE, (i + 1) * POSTS_PER_PAGE),
@@ -75,33 +79,38 @@ export async function standardExportDoc(
             prev: blogIds[i - 1],
             next: blogIds[i + 1],
           }),
-        ),
+          generated: i === 0 ? 'blog' : `blog/${i + 1}`,
+        })),
       )
-      for (const [category, id] of categoryIds) {
+      for (const [category, { id, generated }] of categoryPages) {
         const title = format(strings['Category: {name}'], { name: category })
-        generated.push(
-          listPage(doc, {
+        pagesToAdd.push({
+          ...listPage(doc, {
             strings,
             id,
+            blog,
             name: title,
             title,
             posts: summaries.filter((post) => post.category === category),
             categories,
           }),
-        )
+          generated,
+        })
       }
-      for (const [tag, id] of tagIds) {
+      for (const [tag, { id, generated }] of tags) {
         const title = format(strings['Tag: {name}'], { name: tag })
-        generated.push(
-          listPage(doc, {
+        pagesToAdd.push({
+          ...listPage(doc, {
             strings,
             id,
+            blog,
             name: title,
             title,
             posts: summaries.filter((_, i) => posts[i]!.post.tags?.includes(tag)),
             categories,
           }),
-        )
+          generated,
+        })
       }
     }
   }
@@ -109,12 +118,12 @@ export async function standardExportDoc(
   const neighbors = new Map(
     posts.map(({ id }, i) => [id, { prev: summaries[i + 1], next: summaries[i - 1] }]),
   )
-  const tagPage = lists ? (tag: string) => tagIds.get(tag) : undefined
+  const tagPage = lists ? (tag: string) => tags.get(tag)?.id : undefined
   const pages = doc.pages.map((page) => {
     const links = neighbors.get(page.id)
     return links ? applyPost(page, page.post, { ...links, tagPage }) : page
   })
-  return generated.length || pages.some((page, i) => page !== doc.pages[i])
-    ? { ...doc, pages: [...pages, ...generated] }
+  return pagesToAdd.length || pages.some((page, i) => page !== doc.pages[i])
+    ? { ...doc, pages: [...pages, ...pagesToAdd] }
     : doc
 }

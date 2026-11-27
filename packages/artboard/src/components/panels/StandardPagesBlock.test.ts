@@ -21,8 +21,8 @@ const toggle = (kind: 'article' | 'lists') => flushSync(() => checkbox(kind).cli
 it('a generated page is marked Auto-generated and offers only Convert to ordinary page', async () => {
   await openEditor([], { kind: 'site' })
   toggle('lists')
-  await vi.waitFor(() => expect(thumb('std:blog')).toBeTruthy(), lazyLoad)
-  const generated = thumb('std:blog')
+  await vi.waitFor(() => expect(thumb('standard-blog')).toBeTruthy(), lazyLoad)
+  const generated = thumb('standard-blog')
   expect(generated.hasAttribute('data-auto-generated')).toBe(true)
   expect(generated.textContent).toContain('Auto-generated')
   expect(generated.draggable).toBe(false)
@@ -34,7 +34,7 @@ it('a generated page is marked Auto-generated and offers only Convert to ordinar
   expect(choices.map((item) => item.textContent?.trim())).toEqual(['Convert to ordinary page'])
   flushSync(() => choices[0]!.click())
   expect(editor.page.role).toBe('archive')
-  expect(thumb('std:blog')).toBeNull()
+  expect(thumb('standard-blog')).toBeNull()
   expect(thumb(editor.page.id).draggable).toBe(true)
 })
 
@@ -46,10 +46,10 @@ it('the Standard pages block toggles each switch', async () => {
   expect(checkbox('lists').checked).toBe(false)
   toggle('article')
   expect(editor.doc.site?.standardPages).toEqual({ article: true })
-  await vi.waitFor(() => expect(thumb('std:404')).toBeTruthy(), lazyLoad)
+  await vi.waitFor(() => expect(thumb('standard-404')).toBeTruthy(), lazyLoad)
   toggle('lists')
   expect(editor.doc.site?.standardPages).toEqual({ article: true, lists: true })
-  await vi.waitFor(() => expect(thumb('std:blog')).toBeTruthy(), lazyLoad)
+  await vi.waitFor(() => expect(thumb('standard-blog')).toBeTruthy(), lazyLoad)
   toggle('article')
   expect(checkbox('article').checked).toBe(false)
   expect(checkbox('lists').checked).toBe(true)
@@ -63,8 +63,8 @@ it('the Standard pages block toggles each switch', async () => {
 it('refused edits share one conversion toast', async () => {
   await openEditor([], { kind: 'site' })
   toggle('lists')
-  await vi.waitFor(() => expect(thumb('std:blog')).toBeTruthy(), lazyLoad)
-  flushSync(() => thumb('std:blog').click())
+  await vi.waitFor(() => expect(thumb('standard-blog')).toBeTruthy(), lazyLoad)
+  flushSync(() => thumb('standard-blog').click())
   const element = editor.page.elements[0]!
   const pressDelete = () => {
     flushSync(() => editor.select([element.id]))
@@ -88,7 +88,7 @@ it('refused edits share one conversion toast', async () => {
   )
   flushSync(() => button('.app-toast-action').click())
   expect(editor.page.role).toBe('archive')
-  expect(thumb('std:blog')).toBeNull()
+  expect(thumb('standard-blog')).toBeNull()
 })
 
 it("New article is in the website's add menu", async () => {

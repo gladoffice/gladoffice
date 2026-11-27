@@ -1548,6 +1548,8 @@ export interface Page extends Grainy, Extensible {
   responsive?: Responsive
   /** a website page's continuous stage, its sections the stops (docs/spec/slides-stage.md) */
   stage?: Stage
+  /** in memory only: a generated standard page's path (`blog/2`…; website-app.md) */
+  generated?: string
 }
 
 /** PowerPoint's colour scheme slots */

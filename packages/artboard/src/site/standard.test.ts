@@ -6,7 +6,13 @@ import type { ArtboardDocument, GroupElement, Page } from '../types'
 import { createDocument, createPage, createText } from '../utils/factory'
 import { editor } from '../store/editorStore.svelte'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
-import { isGenerated, keepGenerated, today, wantedStandardPages, withoutGenerated } from './standard'
+import {
+  isGenerated,
+  keepGenerated,
+  today,
+  wantedStandardPages,
+  withoutGenerated,
+} from './standard'
 
 /** a small website: home with a header, a hero and a footer, and an About page */
 function site(): ArtboardDocument {
@@ -46,7 +52,7 @@ const settled = () =>
     () =>
       expect(
         wantedStandardPages(editor.doc).every((k) =>
-          editor.doc.pages.some((p) => p.id === `std:${k}`),
+          editor.doc.pages.some((p) => p.generated === k),
         ),
       ).toBe(true),
     { timeout: 20_000 },
@@ -62,15 +68,15 @@ describe('standard pages', () => {
     expect(editor.doc.pages.some(isGenerated)).toBe(false)
     editor.standard.setSwitches({ article: true })
     await settled()
-    expect(ids().slice(2)).toEqual(['std:article', 'std:404'])
+    expect(ids().slice(2)).toEqual(['standard-article', 'standard-404'])
     editor.standard.setSwitches({ article: true, lists: true })
     await settled()
-    expect(ids().slice(2)).toEqual(['std:article', 'std:404', 'std:blog'])
+    expect(ids().slice(2)).toEqual(['standard-article', 'standard-404', 'standard-blog'])
     // switching off is one step that takes the pages with it
     editor.standard.setSwitches({ lists: true })
-    expect(ids().slice(2)).toEqual(['std:blog'])
+    expect(ids().slice(2)).toEqual(['standard-blog'])
     editor.undo()
-    expect(ids().slice(2)).toEqual(['std:article', 'std:404', 'std:blog'])
+    expect(ids().slice(2)).toEqual(['standard-article', 'standard-404', 'standard-blog'])
     editor.undo()
     editor.undo()
     expect(editor.doc.site?.standardPages).toBeUndefined()
@@ -93,13 +99,13 @@ describe('standard pages', () => {
     editor.standard.setSwitches({ article: true, lists: true })
     await settled()
     const text = serializeDoc(editor.documentNow)
-    expect(text).not.toContain('std:')
+    expect(text).not.toContain('standard-')
     const back = parseGladOfficeFile(text)
     expect(back.site?.standardPages).toEqual({ article: true, lists: true })
     expect(back.pages).toHaveLength(2)
     editor.loadDoc(back)
     await settled()
-    expect(ids().slice(2)).toEqual(['std:article', 'std:404', 'std:blog'])
+    expect(ids().slice(2)).toEqual(['standard-article', 'standard-404', 'standard-blog'])
     expect(editor.past).toHaveLength(0)
     expect(editor.dirty).toBe(false)
   })
@@ -128,7 +134,7 @@ describe('standard pages', () => {
 
   it('keepGenerated puts back generated pages a document-wide change touched', () => {
     const d = site()
-    d.pages.push({ ...createPage(), id: 'std:404' })
+    d.pages.push({ ...createPage(), id: 'standard-404', generated: '404' })
     const next = { ...d, name: 'New', pages: d.pages.map((p) => ({ ...p, background: '#000' })) }
     const kept = keepGenerated(d, next)!
     expect(kept.pages[2]).toBe(d.pages[2])
@@ -151,13 +157,13 @@ describe('standard pages', () => {
     expect(page.elements).toEqual(generated.elements)
     expect(editor.pageIndex).toBe(2)
     // it is now the template-defined article page: no generated one any more
-    expect(ids().slice(3)).toEqual(['std:404'])
+    expect(ids().slice(3)).toEqual(['standard-404'])
     editor.addElements([createText({ id: 'mine', text: 'mine' })])
     expect(editor.doc.pages[2]!.elements.some((e) => e.id === 'mine')).toBe(true)
     editor.undo()
     editor.undo()
     await settled()
-    expect(ids().slice(2)).toEqual(['std:article', 'std:404'])
+    expect(ids().slice(2)).toEqual(['standard-article', 'standard-404'])
   })
 
   it('new article adds a post dated today', async () => {

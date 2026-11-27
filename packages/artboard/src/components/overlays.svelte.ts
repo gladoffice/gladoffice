@@ -71,9 +71,7 @@ export function toast(message: string, opts: Pick<ToastData, 'action' | 'duratio
 }
 
 /** Offer conversion once while the notice is showing, even during a drag. */
-export function bindGeneratedEditToast(
-  store: Pick<typeof editor, 'doc' | 'standard'>,
-) {
+export function bindGeneratedEditToast(store: Pick<typeof editor, 'doc' | 'standard'>) {
   const duration = 5000
   let shownUntil = 0
   store.standard.onGeneratedEdit = (index) => {

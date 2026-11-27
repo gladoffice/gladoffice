@@ -38,7 +38,10 @@ const band = (id: string, section: 'nav' | 'hero' | 'footer', y: number, text: s
 
 /** a small website: Home (header, hero, footer) and About, plus what `extra` adds */
 function site(extra: (d: ArtboardDocument) => void = () => {}): ArtboardDocument {
-  const d = { ...createDocument({ width: 1440, height: 900, name: 'Pottery' }), kind: 'site' as const }
+  const d = {
+    ...createDocument({ width: 1440, height: 900, name: 'Pottery' }),
+    kind: 'site' as const,
+  }
   d.pages.push(createPage())
   d.pages[0]!.name = 'Home'
   d.pages[0]!.role = 'home'
@@ -85,23 +88,26 @@ test('standard pages are off by default and turning them on shows Auto-generated
   await expect(generated(frame)).toHaveCount(0)
   await block.locator('[data-standard-article]').check()
   await expect(generated(frame)).toHaveCount(2)
-  await expect(generated(frame).first()).toHaveAttribute('data-page-id', 'std:article')
+  await expect(generated(frame).first()).toHaveAttribute('data-page-id', 'standard-article')
   await block.locator('[data-standard-lists]').check()
   await expect(generated(frame)).toHaveCount(3)
   await expect(frame.getByText('Auto-generated').first()).toBeVisible()
   // the generated page copies the home page's header
   await generated(frame).first().click()
-  await expect(frame.locator('[data-el-id="std:article:h:nav-t"]').first()).toBeVisible()
+  await expect(frame.locator('[data-el-id="standard-article-h-nav-t"]').first()).toBeVisible()
 })
 
 test('convert to ordinary page makes a generated page editable', async ({ page }) => {
-  const frame = await open(page, site((d) => (d.site = { standardPages: { article: true } })))
+  const frame = await open(
+    page,
+    site((d) => (d.site = { standardPages: { article: true } })),
+  )
   await expect(generated(frame)).toHaveCount(2)
   await generated(frame).first().click({ button: 'right' })
   await frame.getByRole('menuitem', { name: 'Convert to ordinary page' }).click()
   // the Article is now an ordinary page (the template-defined one); Page not found stays
   await expect(generated(frame)).toHaveCount(1)
-  await expect(generated(frame)).toHaveAttribute('data-page-id', 'std:404')
+  await expect(generated(frame)).toHaveAttribute('data-page-id', 'standard-404')
   await expect(frame.locator('[data-page-thumb]')).toHaveCount(4)
 })
 
@@ -114,8 +120,8 @@ test("a template's own article page wins over the generated one", async ({ page 
     }),
   )
   await expect(generated(frame)).toHaveCount(1)
-  await expect(generated(frame)).toHaveAttribute('data-page-id', 'std:404')
-  await expect(frame.locator('[data-page-thumb][data-page-id="std:article"]')).toHaveCount(0)
+  await expect(generated(frame)).toHaveAttribute('data-page-id', 'standard-404')
+  await expect(frame.locator('[data-page-thumb][data-page-id="standard-article"]')).toHaveCount(0)
 })
 
 test('the export holds only the standard pages that are on', async ({ page }) => {
@@ -126,23 +132,30 @@ test('the export holds only the standard pages that are on', async ({ page }) =>
       post.name = 'First firing'
       post.role = 'article'
       post.post = { date: '2026-11-20', category: 'Workshops', tags: ['clay'] }
-      post.elements = [createText({ id: 'post-t', text: 'First firing', role: 'title', x: 80, y: 80 })]
+      post.elements = [
+        createText({ id: 'post-t', text: 'First firing', role: 'title', x: 80, y: 80 }),
+      ]
       d.pages.push(post)
     }),
   )
   const off = await exportZip(page, frame)
-  expect(off.sort()).toEqual(['about.html', 'first-firing.html', 'index.html'])
+  expect(off.sort()).toEqual(['about.html', 'blog/first-firing/index.html', 'index.html'])
   // the post is an article page of its own, so only Page not found is generated
   await frame.locator('[data-standard-article]').check()
   await expect(generated(frame)).toHaveCount(1)
   const article = await exportZip(page, frame)
   expect(article).toContain('404.html')
-  expect(article).not.toContain('blog.html')
+  expect(article).not.toContain('blog/index.html')
   expect(article.some((f) => f.startsWith('article'))).toBe(false)
   await frame.locator('[data-standard-lists]').check()
   await expect(generated(frame)).toHaveCount(2)
   const both = await exportZip(page, frame)
   expect(both).toEqual(
-    expect.arrayContaining(['404.html', 'blog.html', 'category-workshops.html', 'tag-clay.html']),
+    expect.arrayContaining([
+      '404.html',
+      'blog/index.html',
+      'category/workshops/index.html',
+      'tag/clay/index.html',
+    ]),
   )
 })
