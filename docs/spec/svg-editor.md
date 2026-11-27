@@ -707,6 +707,97 @@ list`, tools/check-web-build).
   first layer row without keys. In Animate the shortcut hint (Space Play, `,` `.` Step
   frame) sits in the transport bar, not on the canvas.
 
+## Trace image
+
+Turns a picture (an image node) into editable vector shapes: one group per colour, in the
+editor's own paths, rectangles and ellipses (owner, 2026-11-27; Alpha, all three phases).
+Everything runs on the device, in a worker, with no network request. The UI and public text
+never name the tracing library or any other tracer.
+
+- **Entry:** one command, **Trace image…** (`svg.edit.traceImage`), in the image's
+  right-click menu and in the Edit menu beside Convert to Path (the editor has no Object
+  menu; coordinator decision, 2026-11-27). It is enabled when one image node is selected
+  (or right-clicked); command search finds it. No other entry.
+- **Dialog** (like Remove Background): the picture and its trace with a before/after
+  slider; live figures (shapes, nodes, colours, size in KB) under them; the settings
+  beside them; **Find the best settings**; Cancel and Trace. A settings change re-traces
+  after a short pause. Cancel (button, ×, Escape, scrim) terminates the worker at once.
+  When the picture is larger than the Quality limit, the dialog says it traces a scaled
+  copy (`trace.scaled`). Above the node warning limit it says so before Trace
+  (`trace.manyNodes`).
+- **Settings:** Preset (Automatic, the default, picks one of Logo & flat, Illustration,
+  Photo, Line art from the picture, and turns Gradients on, with little smoothing, for a
+  graphic that is mostly colour ramps, such as an icon (owner review, 2026-11-27); or Custom); Mode (Colour, Black & white); Colours
+  (Automatic, or 2–32); Detail 0–100 (40); Smoothness 0–100 (60); Corners (Smooth, Automatic,
+  Sharp); Layers (Stacked: shapes lie on the colour under them, no gaps; Cut out: shapes
+  share their edges and do not overlap); Ignore background (Off; By colour: the corner
+  colour, everywhere; Subject: what the subject model does not keep);
+  Draw (Fill, Outline only, Centreline: line art only); Perfect shapes (on); Gradients
+  (off); Quality (Low 1024, Medium 1600, High 2048 px on the long edge); Advanced: custom
+  palette (Snap within ΔE 12, or Strict), decimals (2), node warning (50,000), keep the
+  original visible (off: it is hidden). Presets set Detail, Smoothness, Corners, Mode,
+  Perfect shapes and Ignore background (`packages/trace-wasm/src/settings.ts`, PRESETS).
+- **Result:** one group "Traced image" at the picture's place and size, holding one group
+  per colour (named by its colour, the background colour at the bottom), each holding that
+  colour's shapes (gradient fills keep their gradient). Inserted and the original hidden
+  (or kept) as **one undo step**; the new group is selected.
+- **How it traces** (`packages/trace-wasm`): decode in the worker
+  (`createImageBitmap`, `OffscreenCanvas`, long edge capped by Quality); detect the picture
+  kind; pre-pass (flat: 3×3 median; illustration: light bilateral; photo: bilateral and a
+  light mean shift, then a 3×3 vote; line art: background estimate and division, then an
+  adaptive threshold); palette: OKLab k-means++ whose K grows while the error still drops
+  (≤ 24 automatic, 2–32 set); small regions merge into the neighbour they share most border
+  the closest colour (thin lines stay); in graphics an anti-aliased edge pixel takes the
+  label of the side it is closer to; Gradients: neighbouring bands that together fit one
+  linear or radial gradient (a ramp) merge into one region filled with it, tried from the
+  closest colours, kept when the fit misses its pixels by little; sub-pixel edges for flat
+  pictures and illustrations (soft coverage of each colour, upsampled ×2: the 0.5
+  iso-line, read from the bands before their ramps merge); each connected region becomes one
+  shape, in paint order: the picture's background (a region along a quarter of its border)
+  first, then from the largest (stacked: a region also covers, inside its bounds, or
+  anywhere when it is large, the regions above it that it reaches, so it has no holes and
+  no gap shows; cut out: the shapes share their edges); the
+  WebAssembly curve tracer (corner detection, cubic fit, simplification); straight-line
+  snap and collinear merge; perfect circles, ellipses, rectangles and rounded rectangles
+  (stacked only; an outline of up to 64 commands that keeps within 1.2 % of its size of the
+  shape, gradient fills included unless turned; sides at the median of their points, the
+  corner radius by least squares); Find the best
+  settings traces six settings on a reduced copy and keeps the lowest error + λ·nodes;
+  Centreline turns line art into stroked centre lines.
+- **Code:** `packages/trace-wasm` (Rust core in `rust/`, the vendored tracer in `vendor/`
+  with its MIT/Apache-2.0 licence; `generated/trace.wasm` is built by
+  `bun run --filter @gladoffice/trace-wasm build`, not committed, zero imports); the
+  dialog and the insert in `apps/svg/src/trace/`. The dialog, client, worker and WASM load
+  only when the dialog opens.
+
+**Quality targets** (MAE on white, 0–255; nodes: M, L and C commands, a perfect shape
+counts none). The tests draw an icon, a logo and a scan in code (`tests/scenes.ts`), so CI
+checks every acceptance test; the real pictures (the logo and icon rendered from our own
+SVGs, a cartoon, a photo and a scan) stay outside git and run locally with
+`TRACE_FIXTURES` (`packages/trace-wasm/README.md`, Tests). Icon (owner review,
+2026-11-27): at most 8 shapes, the background one rounded rectangle with a gradient, the
+bars rounded rectangles with gradients, the sphere a circle with a radial gradient, MAE ≤
+2.5, a straight side within 0.5 px; logo ≤ 220 nodes with MAE < 0.55; photo ≤ 6,000 nodes
+with MAE ≤ 8.2; cartoon ≤ 9,000 nodes with MAE ≤ 9. `tests/quality.test.ts` holds them.
+
+**Acceptance** (unit in `packages/trace-wasm` and `apps/svg`, E2E `e2e/web/svg-trace.spec.ts`):
+
+- `a flat logo traces to at most 450 nodes with a mean error under 2`
+- `a traced picture never exceeds the node warning limit without saying so`
+- `a gradient icon keeps its bars as linear gradients`
+- `the icon traces to at most 8 shapes: one gradient rounded rectangle behind, gradient rounded-rectangle bars and a circle with a radial gradient`
+- `a snapped straight side strays at most half a pixel from the true edge`
+- `Automatic turns Gradients on for an icon made of colour ramps`
+- `a scan with uneven light traces to black shapes on a transparent background`
+- `Trace image inserts one group per colour as one undo step`
+- `Cut out shapes share their edges and leave no gap`
+- `Ignore background by colour clears the corner colour from the trace`
+- `Cancel stops the worker within a second` (E2E)
+- `Trace image makes no network request` (E2E)
+- `the trace chunk loads only when the dialog opens and stays within its size budget`
+  (E2E and `tools/check-web-build.mjs`)
+- `a 4000 px picture is scaled to the quality limit and the dialog says so` (E2E)
+
 ## Lottie import
 
 File › Import Lottie… (a `.json` or the first animation of a `.lottie`), a Lottie dropped

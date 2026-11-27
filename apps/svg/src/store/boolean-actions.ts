@@ -6,7 +6,7 @@ import type { Clipper } from '../agent/boolean'
 import { msg } from '../i18n'
 import { isCombinable, type BooleanMode } from '../model/boolean'
 import type { NodeId, Project } from '../model/types'
-import type { Command } from './commands'
+import { AgentBatchCommand } from './agent-commands'
 import type { Editor } from './editor.svelte'
 
 export { BOOLEAN_MODES, type BooleanMode } from '../model/boolean'
@@ -66,12 +66,7 @@ export async function booleanSelection(editor: Editor, mode: BooleanMode): Promi
     editor.showToast(msg('boolean.empty'))
     return null
   }
-  const command: Command = {
-    label: `Boolean ${mode}`,
-    apply: (project) => (project === before ? after : project),
-    invert: (preApplyProject) => preApplyProject,
-  }
-  editor.document.execute(command)
+  editor.document.execute(AgentBatchCommand(before, after, `Boolean ${mode}`))
   if (editor.document.project !== after) return null
   editor.selection.select([id])
   return id

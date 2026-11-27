@@ -30,6 +30,7 @@ export const SOURCES = [
   'apps/scene3d/src/locales/zh.ts',
   'apps/svg/src/i18n/zh.ts',
   'apps/svg/src/i18n/optimize/zh.ts',
+  'apps/svg/src/i18n/trace/zh.ts',
   'packages/music-library/src/i18n/zh.ts',
   'apps/pdf/src/locales/zh.ts',
   'apps/pdf/src/app/shortcuts/locales/zh.ts',

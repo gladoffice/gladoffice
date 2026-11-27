@@ -1,0 +1,352 @@
+// SPDX-License-Identifier: Apache-2.0
+// Simplify connected colour regions and compact the traced palette.
+import { deltaE, srgbToOklab } from './oklab'
+import { NONE, type LabelMap, type Rgb } from './types'
+
+export function minRegionArea(detail: number, width: number, height: number): number {
+  const areaAt800 = 640 * (2 / 640) ** (detail / 100)
+  return Math.max(2, Math.round((areaAt800 * width * height) / (800 * 800)))
+}
+
+function rootOf(parents: Uint32Array, id: number): number {
+  while (parents[id] !== id) {
+    const parent = parents[id]!
+    id = parents[id] = parents[parent]!
+  }
+  return id
+}
+
+export function mergeSmallRegions(map: LabelMap, minArea: number): LabelMap {
+  if (minArea <= 1) return map
+  const { width, height } = map
+  const labels = map.labels.slice()
+  const n = labels.length
+  const starts = new Uint32Array(n + 1)
+  const stops = new Uint32Array(n + 1)
+  const colors = new Uint8Array(n + 1)
+  colors[0] = NONE
+  const parents = new Uint32Array(n + 1)
+  const rowEnds = new Uint32Array(height + 1)
+  const components = new Uint32Array(n)
+  const lineLength = 4 * Math.sqrt(minArea)
+  // a speck joins the neighbour of the closest colour (the longest border among equals)
+  const lab = map.palette.map((c) => srgbToOklab(...c))
+  const k = lab.length
+  const distance = new Float32Array(k * k)
+  for (let a = 0; a < k; a++)
+    for (let b = 0; b < k; b++) distance[a * k + b] = deltaE(lab[a]!, lab[b]!)
+
+  for (let round = 0; round < 4; round++) {
+    // Horizontal runs are already connected. Union like-coloured runs that overlap the previous row.
+    let runs = 0
+    for (let y = 0; y < height; y++) {
+      const row = y * width
+      const rowEnd = row + width
+      const previousEnd = rowEnds[y]!
+      let above = y === 0 ? 1 : rowEnds[y - 1]! + 1
+      for (let start = row; start < rowEnd;) {
+        const label = labels[start]!
+        let stop = start + 1
+        while (stop < rowEnd && labels[stop] === label) stop++
+
+        const run = ++runs
+        starts[run] = start
+        stops[run] = stop
+        colors[run] = label
+        parents[run] = label === NONE ? 0 : run
+        if (label !== NONE && y > 0) {
+          while (above <= previousEnd && stops[above]! + width <= start) above++
+          let root = run
+          for (let other = above; other <= previousEnd && starts[other]! + width < stop; other++) {
+            if (colors[other] !== label) continue
+            const neighbor = rootOf(parents, other)
+            if (root > neighbor) {
+              parents[root] = neighbor
+              root = neighbor
+            } else parents[neighbor] = root
+          }
+        }
+        start = stop
+      }
+      rowEnds[y + 1] = runs
+    }
+
+    const heads = new Uint32Array(runs + 1)
+    const links = new Uint32Array(runs + 1)
+    const areas = new Uint32Array(runs + 1)
+    for (let run = 1; run <= runs; run++) {
+      const root = rootOf(parents, run)
+      const start = starts[run]!
+      const stop = stops[run]!
+      if (stop === start + 1) components[start] = root
+      else components.fill(root, start, stop)
+      if (root === 0) continue
+      links[run] = heads[root]!
+      heads[root] = run
+      areas[root] = areas[root]! + stop - start
+    }
+
+    /**
+     * A thin run of one colour along the edge between two others (an anti-aliased edge's
+     * pixels that took a third colour, such as a teal line down a cream letter on navy) is
+     * no line: a drawn line has one colour on both sides.
+     */
+    const edgeSliver = (root: number) => {
+      const seen = new Map<number, number>()
+      const note = (q: number) => {
+        const c = colors[components[q]!]!
+        if (c !== colors[root]) seen.set(c, (seen.get(c) ?? 0) + 1)
+      }
+      for (let run = heads[root]!; run !== 0; run = links[run]!) {
+        const start = starts[run]!
+        const stop = stops[run]!
+        const x = start % width
+        if (x > 0) note(start - 1)
+        if (stop < start - x + width) note(stop)
+        for (let q = start; q < stop; q++) {
+          if (q >= width) note(q - width)
+          if (q + width < n) note(q + width)
+        }
+      }
+      const counts = [...seen.values()].sort((a, b) => b - a)
+      const total = counts.reduce((a, b) => a + b, 0)
+      return counts.length >= 2 && counts[1]! >= total * 0.25
+    }
+    const targets = new Uint32Array(runs + 1)
+    const candidates = new Uint32Array(runs)
+    let candidateCount = 0
+    for (let root = 1; root <= runs; root++) {
+      const area = areas[root]!
+      if (area === 0) continue
+      targets[root] = root
+      if (area >= minArea) continue
+      if (area >= lineLength) {
+        let left = width
+        let right = 0
+        let top = height
+        let bottom = 0
+        for (let run = heads[root]!; run !== 0; run = links[run]!) {
+          const start = starts[run]!
+          const x = start % width
+          const y = (start - x) / width
+          left = Math.min(left, x)
+          right = Math.max(right, x + stops[run]! - start - 1)
+          top = Math.min(top, y)
+          bottom = Math.max(bottom, y)
+        }
+        const length = Math.max(right - left, bottom - top) + 1
+        if (length >= lineLength && area <= 3 * length && !edgeSliver(root)) continue
+      }
+      candidates[candidateCount++] = root
+    }
+    if (candidateCount === 0) break
+
+    const border = new Uint32Array(runs + 1)
+    const stamps = new Uint32Array(runs + 1)
+    let id: number
+    let best: number
+    let longest: number
+    let closest: number
+    let touchesNone: boolean
+    function addBorder(other: number): void {
+      if (other === id) return
+      if (other === 0) {
+        touchesNone = true
+        return
+      }
+      const length = stamps[other] === id ? border[other]! + 1 : 1
+      stamps[other] = id
+      border[other] = length
+      const d = distance[colors[id]! * k + colors[other]!]!
+      if (
+        d < closest ||
+        (d === closest && (length > longest || (length === longest && other < best)))
+      ) {
+        closest = d
+        longest = length
+        best = other
+      }
+    }
+    let anotherRound = false
+    for (let i = 0; i < candidateCount; i++) {
+      id = candidates[i]!
+      const pixel = starts[heads[id]!]!
+      if (areas[id] === 1 && pixel >= width && pixel + width < n) {
+        const x = pixel % width
+        const up = components[pixel - width]!
+        if (
+          x > 0 &&
+          x + 1 < width &&
+          components[pixel - 1] === up &&
+          components[pixel + 1] === up &&
+          components[pixel + width] === up
+        ) {
+          targets[id] = up
+          anotherRound ||= up !== 0 && areas[up]! < minArea
+          continue
+        }
+      }
+
+      best = 0
+      longest = 0
+      closest = Infinity
+      touchesNone = false
+      for (let run = heads[id]!; run !== 0; run = links[run]!) {
+        const start = starts[run]!
+        const stop = stops[run]!
+        const x = start % width
+        if (x > 0) addBorder(components[start - 1]!)
+        if (stop < start - x + width) addBorder(components[stop]!)
+        if (start >= width) {
+          for (let q = start - width; q < stop - width; q++) addBorder(components[q]!)
+        }
+        if (start + width < n) {
+          for (let q = start + width; q < stop + width; q++) addBorder(components[q]!)
+        }
+      }
+      if (best !== 0 || touchesNone) {
+        targets[id] = best
+        anotherRound ||= best !== 0 && areas[best]! < minArea
+      }
+    }
+
+    // Shared borders are symmetric. With ties favouring the earlier component, only mutual choices can cycle.
+    if (anotherRound) {
+      for (let i = 0; i < candidateCount; i++) {
+        const id = candidates[i]!
+        const other = targets[id]!
+        if (other > id && targets[other] === id) {
+          const keep = areas[other]! > areas[id]! ? other : id
+          targets[keep] = keep
+        }
+      }
+    }
+
+    for (let i = 0; i < candidateCount; i++) {
+      const id = candidates[i]!
+      const target = targets[id]!
+      if (id === target) continue
+      const label = colors[target]!
+      const first = heads[id]!
+      if (areas[id] === 1) labels[starts[first]!] = label
+      else
+        for (let run = first; run !== 0; run = links[run]!)
+          labels.fill(label, starts[run]!, stops[run]!)
+    }
+    if (!anotherRound) break
+  }
+
+  return { ...map, labels }
+}
+
+export function vote3(map: LabelMap): LabelMap {
+  const { width, height, labels } = map
+  const out = labels.slice()
+  const stamps = new Uint32Array(256)
+  const counts = new Uint8Array(256)
+  for (let y = 0; y < height; y++) {
+    const top = Math.max(0, y - 1)
+    const bottom = Math.min(height - 1, y + 1)
+    for (let x = 0; x < width; x++) {
+      const p = y * width + x
+      if (labels[p] === NONE) continue
+      const stamp = p + 1
+      const left = Math.max(0, x - 1)
+      const right = Math.min(width - 1, x + 1)
+      for (let row = top; row <= bottom; row++) {
+        const end = row * width + right
+        for (let q = row * width + left; q <= end; q++) {
+          const label = labels[q]!
+          const count = stamps[label] === stamp ? counts[label]! + 1 : 1
+          stamps[label] = stamp
+          counts[label] = count
+          if (count === 5) out[p] = label
+        }
+      }
+    }
+  }
+  return { ...map, labels: out }
+}
+
+export function dropUnused(map: LabelMap): LabelMap {
+  const used = new Uint8Array(256)
+  for (let p = 0; p < map.labels.length; p++) used[map.labels[p]!] = 1
+  const indices = new Uint8Array(256)
+  indices[NONE] = NONE
+  const palette: Rgb[] = []
+  for (let i = 0; i < map.palette.length; i++) {
+    if (used[i] === 0) continue
+    indices[i] = palette.length
+    palette.push(map.palette[i]!)
+  }
+  if (palette.length === map.palette.length) return map
+  return { ...map, palette, labels: map.labels.map((label) => indices[label]!) }
+}
+
+/** No region: the `Regions` label of a pixel that has no colour */
+export const NO_REGION = 0xffffffff
+
+/**
+ * The connected regions (4-connected, one colour each) of a label map, in paint order:
+ * the picture's background first, then by the area of the region's colour, then the largest
+ * first, so a region inside another lies above it. `color[r]` is region r's
+ * palette index.
+ */
+export interface Regions {
+  width: number
+  height: number
+  labels: Uint32Array
+  color: Uint8Array
+  scale: number
+}
+
+export function regionsOf(map: LabelMap): Regions {
+  const { width, height, labels } = map
+  const n = labels.length
+  const parent = new Int32Array(n)
+  for (let p = 0; p < n; p++) parent[p] = p
+  const root = (p: number) => {
+    while (parent[p] !== p) p = parent[p] = parent[parent[p]!]!
+    return p
+  }
+  const join = (a: number, b: number) => {
+    const ra = root(a)
+    const rb = root(b)
+    if (ra !== rb) parent[Math.max(ra, rb)] = Math.min(ra, rb)
+  }
+  for (let p = 0; p < n; p++) {
+    const l = labels[p]!
+    if (l === NONE) continue
+    if (p % width > 0 && labels[p - 1] === l) join(p, p - 1)
+    if (p >= width && labels[p - width] === l) join(p, p - width)
+  }
+  const area = new Uint32Array(n)
+  const edge = new Uint32Array(n)
+  for (let p = 0; p < n; p++) {
+    if (labels[p] === NONE) continue
+    const r = root(p)
+    area[r]!++
+    const x = p % width
+    if (x === 0 || x === width - 1 || p < width || p >= n - width) edge[r]!++
+  }
+  const roots: number[] = []
+  for (let p = 0; p < n; p++) if (area[p]) roots.push(p)
+  // the picture's background (a region along a quarter of its border or more) first, then
+  // the largest first; equal areas keep reading order, so the result is deterministic
+  const back = (r: number) => Number(edge[r]! * 2 >= width + height)
+  // a colour split into pieces by what lies on it (a disc under a star) sorts by all of its
+  // pieces, so it stays under what splits it
+  const colorArea = new Float64Array(256)
+  for (const r of roots) if (!back(r)) colorArea[labels[r]!]! += area[r]!
+  const total = (r: number) => colorArea[labels[r]!]!
+  roots.sort((a, b) => back(b) - back(a) || total(b) - total(a) || area[b]! - area[a]! || a - b)
+  const order = new Uint32Array(n)
+  const color = new Uint8Array(roots.length)
+  roots.forEach((r, i) => {
+    order[r] = i
+    color[i] = labels[r]!
+  })
+  const out = new Uint32Array(n).fill(NO_REGION)
+  for (let p = 0; p < n; p++) if (labels[p] !== NONE) out[p] = order[root(p)]!
+  return { width, height, labels: out, color, scale: map.scale }
+}

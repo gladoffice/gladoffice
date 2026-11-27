@@ -31,6 +31,7 @@ import {
 } from '../../store/clip-actions'
 import { BOOLEAN_MODES, booleanSelection, canBooleanSelection } from '../../store/boolean-actions'
 import { enterMode } from '../../store/mode'
+import { traceImage, traceTarget } from '../../store/trace-actions'
 import { hasOwnScript, scriptPreviewHtml } from '../../io/svg-script'
 import { openContentPreview } from '@gladoffice/ui/content-preview'
 
@@ -170,6 +171,11 @@ function actionsFor(editor: Editor, menu: MenuName, tr: Translate): MenuBarRow[]
           shortcut: tr('shortcuts.keys.convertToPath'),
           disabled: !canConvertSelectionToPath(editor),
           run: () => convertSelectionToPath(editor),
+        },
+        {
+          ...row('edit.traceImage'),
+          disabled: !traceTarget(editor),
+          run: () => traceImage(editor),
         },
         {
           ...row('edit.reversePath'),
