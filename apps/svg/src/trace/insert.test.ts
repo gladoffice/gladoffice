@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: Apache-2.0
+// Trace image › Trace (docs/spec/svg-editor.md, Trace image): the insert.
+import type { TraceResult } from '@gladoffice/trace-wasm'
+import { describe, expect, it } from 'vitest'
+import { makeProject } from '../bones/testing'
+import { createImage, createRect } from '../model/factories'
+import type { GroupNode, PathNode, SceneNode } from '../model/types'
+import { Editor } from '../store/editor.svelte'
+import { traceTarget } from '../store/trace-actions'
+import { commitTrace } from './open'
+
+function editorWith(nodes: SceneNode[], selected: string[]) {
+  const editor = new Editor()
+  editor.document.replaceProject(
+    {
+      ...makeProject({ bones: [] }),
+      nodes: Object.fromEntries(nodes.map((n) => [n.id, n])),
+      rootIds: nodes.map((n) => n.id),
+    },
+    true,
+  )
+  editor.selection.select(selected)
+  return editor
+}
+
+const square = (x: number, y: number, size: number) => [
+  { type: 'M' as const, x, y },
+  { type: 'L' as const, x: x + size, y },
+  { type: 'L' as const, x: x + size, y: y + size },
+  { type: 'L' as const, x, y: y + size },
+  { type: 'Z' as const },
+]
+
+/** a 100 × 50 trace: white background, two red squares and a blue one */
+const RESULT: TraceResult = {
+  width: 100,
+  height: 50,
+  palette: [
+    [255, 255, 255],
+    [255, 0, 0],
+    [0, 0, 255],
+  ],
+  background: 0,
+  shapes: [
+    { color: 0, subpaths: [square(0, 0, 50)] },
+    { color: 1, subpaths: [square(10, 10, 10)] },
+    { color: 1, subpaths: [square(30, 10, 10)] },
+    {
+      color: 2,
+      subpaths: [square(60, 20, 10)],
+      shape: { type: 'rect', x: 60, y: 20, width: 10, height: 10, r: 2, rotation: 0 },
+    },
+  ],
+}
+
+describe('Trace image', () => {
+  it('is offered for one selected image only', () => {
+    const image = createImage({ id: 'img', width: 200, height: 100, href: 'data:,' })
+    const rect = createRect({ id: 'rect' })
+    expect(traceTarget(editorWith([image, rect], ['img']))).toBe('img')
+    expect(traceTarget(editorWith([image, rect], ['rect']))).toBeNull()
+    expect(traceTarget(editorWith([image, rect], ['img', 'rect']))).toBeNull()
+  })
+
+  it('Trace image inserts one group per colour as one undo step', () => {
+    const image = createImage({
+      id: 'img',
+      width: 200,
+      height: 100,
+      href: 'data:,',
+      transform: { x: 30, y: 40 },
+    })
+    const above = createRect({ id: 'above' })
+    const editor = editorWith([image, above], ['img'])
+    const before = editor.document.project
+    const id = commitTrace(editor, 'img', RESULT, {
+      keepOriginal: false,
+      decimals: 2,
+      name: 'Traced image',
+    })!
+    const project = editor.document.project
+    expect(project.rootIds).toEqual(['img', id, 'above'])
+    const outer = project.nodes[id] as GroupNode
+    expect(outer.name).toBe('Traced image')
+    expect(outer.transform.x).toBe(30)
+    expect(outer.transform.y).toBe(40)
+    const groups = outer.children.map((c) => project.nodes[c] as GroupNode)
+    expect(groups.map((g) => g.name)).toEqual(['#ffffff', '#ff0000', '#0000ff'])
+    expect(groups.map((g) => g.children.length)).toEqual([1, 2, 1])
+    // picture pixels scale to the image's size (200 × 100 for a 100 × 50 trace)
+    const red = project.nodes[groups[1]!.children[0]!] as PathNode
+    expect(red.d).toBe('M20 20 L40 20 L40 40 L20 40 Z')
+    expect(red.fill).toEqual({ kind: 'solid', color: '#ff0000' })
+    // a perfect shape is the editor's own rectangle
+    expect(project.nodes[groups[2]!.children[0]!]).toMatchObject({
+      type: 'rect',
+      width: 20,
+      height: 20,
+      rx: 4,
+    })
+    expect(project.nodes.img!.visible).toBe(false)
+    expect(editor.selection.selectedIds).toEqual([id])
+    editor.document.undo()
+    expect(editor.document.project).toBe(before)
+  })
+
+  it('keeps the original visible when asked to', () => {
+    const editor = editorWith(
+      [createImage({ id: 'img', width: 100, height: 50, href: 'data:,' })],
+      ['img'],
+    )
+    commitTrace(editor, 'img', RESULT, { keepOriginal: true, decimals: 2, name: 'Traced image' })
+    expect(editor.document.project.nodes.img!.visible).toBe(true)
+  })
+})

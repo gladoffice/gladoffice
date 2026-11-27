@@ -1,0 +1,258 @@
+// SPDX-License-Identifier: Apache-2.0
+// Simplify connected colour regions and compact the traced palette.
+import { deltaE, srgbToOklab } from './oklab'
+import { NONE, type LabelMap, type Rgb } from './types'
+
+export function minRegionArea(detail: number, width: number, height: number): number {
+  const areaAt800 = 640 * (2 / 640) ** (detail / 100)
+  return Math.max(2, Math.round((areaAt800 * width * height) / (800 * 800)))
+}
+
+function rootOf(parents: Uint32Array, id: number): number {
+  while (parents[id] !== id) {
+    const parent = parents[id]!
+    id = parents[id] = parents[parent]!
+  }
+  return id
+}
+
+export function mergeSmallRegions(map: LabelMap, minArea: number): LabelMap {
+  if (minArea <= 1) return map
+  const { width, height } = map
+  const labels = map.labels.slice()
+  const n = labels.length
+  const starts = new Uint32Array(n + 1)
+  const stops = new Uint32Array(n + 1)
+  const colors = new Uint8Array(n + 1)
+  colors[0] = NONE
+  const parents = new Uint32Array(n + 1)
+  const rowEnds = new Uint32Array(height + 1)
+  const components = new Uint32Array(n)
+  const lineLength = 4 * Math.sqrt(minArea)
+  // a speck joins the neighbour of the closest colour (the longest border among equals)
+  const lab = map.palette.map((c) => srgbToOklab(...c))
+  const k = lab.length
+  const distance = new Float32Array(k * k)
+  for (let a = 0; a < k; a++)
+    for (let b = 0; b < k; b++) distance[a * k + b] = deltaE(lab[a]!, lab[b]!)
+
+  for (let round = 0; round < 4; round++) {
+    // Horizontal runs are already connected. Union like-coloured runs that overlap the previous row.
+    let runs = 0
+    for (let y = 0; y < height; y++) {
+      const row = y * width
+      const rowEnd = row + width
+      const previousEnd = rowEnds[y]!
+      let above = y === 0 ? 1 : rowEnds[y - 1]! + 1
+      for (let start = row; start < rowEnd;) {
+        const label = labels[start]!
+        let stop = start + 1
+        while (stop < rowEnd && labels[stop] === label) stop++
+
+        const run = ++runs
+        starts[run] = start
+        stops[run] = stop
+        colors[run] = label
+        parents[run] = label === NONE ? 0 : run
+        if (label !== NONE && y > 0) {
+          while (above <= previousEnd && stops[above]! + width <= start) above++
+          let root = run
+          for (let other = above; other <= previousEnd && starts[other]! + width < stop; other++) {
+            if (colors[other] !== label) continue
+            const neighbor = rootOf(parents, other)
+            if (root > neighbor) {
+              parents[root] = neighbor
+              root = neighbor
+            } else parents[neighbor] = root
+          }
+        }
+        start = stop
+      }
+      rowEnds[y + 1] = runs
+    }
+
+    const heads = new Uint32Array(runs + 1)
+    const links = new Uint32Array(runs + 1)
+    const areas = new Uint32Array(runs + 1)
+    for (let run = 1; run <= runs; run++) {
+      const root = rootOf(parents, run)
+      const start = starts[run]!
+      const stop = stops[run]!
+      if (stop === start + 1) components[start] = root
+      else components.fill(root, start, stop)
+      if (root === 0) continue
+      links[run] = heads[root]!
+      heads[root] = run
+      areas[root] = areas[root]! + stop - start
+    }
+
+    const targets = new Uint32Array(runs + 1)
+    const candidates = new Uint32Array(runs)
+    let candidateCount = 0
+    for (let root = 1; root <= runs; root++) {
+      const area = areas[root]!
+      if (area === 0) continue
+      targets[root] = root
+      if (area >= minArea) continue
+      if (area >= lineLength) {
+        let left = width
+        let right = 0
+        let top = height
+        let bottom = 0
+        for (let run = heads[root]!; run !== 0; run = links[run]!) {
+          const start = starts[run]!
+          const x = start % width
+          const y = (start - x) / width
+          left = Math.min(left, x)
+          right = Math.max(right, x + stops[run]! - start - 1)
+          top = Math.min(top, y)
+          bottom = Math.max(bottom, y)
+        }
+        const length = Math.max(right - left, bottom - top) + 1
+        if (length >= lineLength && area <= 3 * length) continue
+      }
+      candidates[candidateCount++] = root
+    }
+    if (candidateCount === 0) break
+
+    const border = new Uint32Array(runs + 1)
+    const stamps = new Uint32Array(runs + 1)
+    let id: number
+    let best: number
+    let longest: number
+    let closest: number
+    let touchesNone: boolean
+    function addBorder(other: number): void {
+      if (other === id) return
+      if (other === 0) {
+        touchesNone = true
+        return
+      }
+      const length = stamps[other] === id ? border[other]! + 1 : 1
+      stamps[other] = id
+      border[other] = length
+      const d = distance[colors[id]! * k + colors[other]!]!
+      if (
+        d < closest ||
+        (d === closest && (length > longest || (length === longest && other < best)))
+      ) {
+        closest = d
+        longest = length
+        best = other
+      }
+    }
+    let anotherRound = false
+    for (let i = 0; i < candidateCount; i++) {
+      id = candidates[i]!
+      const pixel = starts[heads[id]!]!
+      if (areas[id] === 1 && pixel >= width && pixel + width < n) {
+        const x = pixel % width
+        const up = components[pixel - width]!
+        if (
+          x > 0 &&
+          x + 1 < width &&
+          components[pixel - 1] === up &&
+          components[pixel + 1] === up &&
+          components[pixel + width] === up
+        ) {
+          targets[id] = up
+          anotherRound ||= up !== 0 && areas[up]! < minArea
+          continue
+        }
+      }
+
+      best = 0
+      longest = 0
+      closest = Infinity
+      touchesNone = false
+      for (let run = heads[id]!; run !== 0; run = links[run]!) {
+        const start = starts[run]!
+        const stop = stops[run]!
+        const x = start % width
+        if (x > 0) addBorder(components[start - 1]!)
+        if (stop < start - x + width) addBorder(components[stop]!)
+        if (start >= width) {
+          for (let q = start - width; q < stop - width; q++) addBorder(components[q]!)
+        }
+        if (start + width < n) {
+          for (let q = start + width; q < stop + width; q++) addBorder(components[q]!)
+        }
+      }
+      if (best !== 0 || touchesNone) {
+        targets[id] = best
+        anotherRound ||= best !== 0 && areas[best]! < minArea
+      }
+    }
+
+    // Shared borders are symmetric. With ties favouring the earlier component, only mutual choices can cycle.
+    if (anotherRound) {
+      for (let i = 0; i < candidateCount; i++) {
+        const id = candidates[i]!
+        const other = targets[id]!
+        if (other > id && targets[other] === id) {
+          const keep = areas[other]! > areas[id]! ? other : id
+          targets[keep] = keep
+        }
+      }
+    }
+
+    for (let i = 0; i < candidateCount; i++) {
+      const id = candidates[i]!
+      const target = targets[id]!
+      if (id === target) continue
+      const label = colors[target]!
+      const first = heads[id]!
+      if (areas[id] === 1) labels[starts[first]!] = label
+      else
+        for (let run = first; run !== 0; run = links[run]!)
+          labels.fill(label, starts[run]!, stops[run]!)
+    }
+    if (!anotherRound) break
+  }
+
+  return { ...map, labels }
+}
+
+export function vote3(map: LabelMap): LabelMap {
+  const { width, height, labels } = map
+  const out = labels.slice()
+  const stamps = new Uint32Array(256)
+  const counts = new Uint8Array(256)
+  for (let y = 0; y < height; y++) {
+    const top = Math.max(0, y - 1)
+    const bottom = Math.min(height - 1, y + 1)
+    for (let x = 0; x < width; x++) {
+      const p = y * width + x
+      if (labels[p] === NONE) continue
+      const stamp = p + 1
+      const left = Math.max(0, x - 1)
+      const right = Math.min(width - 1, x + 1)
+      for (let row = top; row <= bottom; row++) {
+        const end = row * width + right
+        for (let q = row * width + left; q <= end; q++) {
+          const label = labels[q]!
+          const count = stamps[label] === stamp ? counts[label]! + 1 : 1
+          stamps[label] = stamp
+          counts[label] = count
+          if (count === 5) out[p] = label
+        }
+      }
+    }
+  }
+  return { ...map, labels: out }
+}
+
+export function dropUnused(map: LabelMap): LabelMap {
+  const used = new Uint8Array(256)
+  for (let p = 0; p < map.labels.length; p++) used[map.labels[p]!] = 1
+  const indices = new Uint8Array(256)
+  indices[NONE] = NONE
+  const palette: Rgb[] = []
+  for (let i = 0; i < map.palette.length; i++) {
+    if (used[i] === 0) continue
+    indices[i] = palette.length
+    palette.push(map.palette[i]!)
+  }
+  if (palette.length === map.palette.length) return map
+  return { ...map, palette, labels: map.labels.map((label) => indices[label]!) }
+}

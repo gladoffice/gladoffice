@@ -4,6 +4,7 @@
   import { menuAt, submenuOf } from '@gladoffice/ui/menu-position'
   import type { NodeId } from '../../model/types'
   import { setNodesBone } from '../../store/bone-actions'
+  import { traceImage } from '../../store/trace-actions'
   import { getEditor } from '../../store/editor.svelte'
   import {
     arrangeSelection,
@@ -70,6 +71,16 @@
       role="menuitem"
       onclick={() => run(() => deleteSelection(editor))}>{t('menu.edit.delete')}</button
     >
+    {#if contextNode.type === 'image'}
+      <div role="separator"></div>
+      <button
+        type="button"
+        role="menuitem"
+        data-command="svg.edit.traceImage"
+        onclick={() => run(() => void traceImage(editor, nodeId))}
+        >{t('menu.edit.traceImage')}</button
+      >
+    {/if}
     <div role="separator"></div>
     <button type="button" role="menuitem" onclick={() => run(() => groupSelection(editor))}
       >{t('menu.edit.group')}</button

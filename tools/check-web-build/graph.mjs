@@ -286,7 +286,8 @@ export function packageFolderOpeningErrors(preload, report) {
 
 /**
  * What the SVG editor loads on use, never at its opening (svg-editor.md, Export and Inspector
- * tabs): the Embed fonts list, and the inspector tabs other than Properties.
+ * tabs; Trace image): the Embed fonts list, the inspector tabs other than Properties, and
+ * Trace image.
  * @type {[RegExp, string][]}
  */
 const svgOnUse = [
@@ -295,6 +296,8 @@ const svgOnUse = [
     /apps\/svg\/src\/components\/(?:LayersPanel\/LayersPanel|BonesPanel\/BonesPanel|SwatchesPanel\/SwatchesPanel)\.svelte$/,
     'an inspector tab but Properties',
   ],
+  // Trace image: the dialog, its strings, client, worker and tracer (svg-editor.md, Trace image)
+  [/(?:apps\/svg\/src\/(?:trace|i18n\/trace)\/|packages\/trace-wasm\/)/, 'the image tracer'],
 ]
 
 export function svgFontEmbedOpeningErrors(preload, report) {

@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'Grupuj',
   'menu.edit.ungroup': 'Rozgrupuj',
   'menu.edit.convertToPath': 'Konwertuj na ścieżkę',
+  'menu.edit.traceImage': 'Trace image…',
   'menu.edit.cut': 'Wytnij',
   'menu.edit.selectAll': 'Zaznacz wszystko',
   'menu.edit.bringForward': 'Przesuń do przodu',
@@ -705,6 +706,7 @@ export default {
   'boolean.empty': 'Wynik jest pusty, więc nic się nie zmieniło.',
   'boolean.loadFailed':
     'Nie udało się załadować narzędzia do łączenia kształtów. Spróbuj ponownie.',
+  'trace.loadFailed': 'Unable to load the image tracer. Try again.',
   'shortcuts.keys.constrainMove': '⇧-przeciągnięcie',
   'shortcuts.constrainMove': 'Ogranicz przesunięcie do jednej osi',
   'shortcuts.keys.duplicateDrag': '⌥-przeciągnięcie',

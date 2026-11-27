@@ -61,7 +61,7 @@
     "check:web": "node tools/check-web-build.mjs",
     "test:e2e:web": "playwright test -c e2e/web/playwright.config.ts",
     "build:web": "node tools/zh-tw.mjs && bun run --filter @gladoffice/web build",
-    "build:wasm": "bun run --filter @gladoffice/xlsx-wasm build",
+    "build:wasm": "bun run --filter @gladoffice/xlsx-wasm build && bun run --filter @gladoffice/trace-wasm build",
     "build:styles-site": "node tools/zh-tw.mjs && node apps/styles-site/scripts/build.mjs",
     "build:knowledge-site": "node tools/zh-tw.mjs && node apps/styles-site/scripts/build-knowledge.mjs",
     "build:site": "bun run build:web && bun run build:styles-site && bun run build:knowledge-site && node tools/sitemap-index.mjs",

@@ -520,7 +520,7 @@ the mode switch open what they name`.
     `addAttributesToSVGElement` and `addClassesToSVGElement` off (they need values only a
     build tool knows).
   - **CLI/MCP**: `gladoffice svg export <file.svg> --format optimized --out <file.svg>
-    [--svgo <json|file>]`, where the JSON holds the same option names as the dialog
+[--svgo <json|file>]`, where the JSON holds the same option names as the dialog
     (`{"floatPrecision": 2, "multipass": true, "plugins": {"removeTitle": true}}`; an
     unknown name is refused, naming it), and the MCP `convert` tool's `.svg` → `svg`
     route with `options.svgo`. Same code, same defaults.
@@ -530,7 +530,7 @@ keeps the bone animation playing and drops the editor model`): `the optimized SV
 attributes and keeps keyframes, SMIL, title and desc`, `a shape that fades in from opacity 0
 is kept`, `a bone character keeps its wrapper groups`, `an animated rect keeps its
 geometry attributes`, `the options are SVGO's defaults but for the documented ones`,
-`unknown options are refused, numbers are clamped`, `the tab loads SVGO only when chosen and
+    `unknown options are refused, numbers are clamped`, `the tab loads SVGO only when chosen and
 downloads the optimized file`, `the choices are
 remembered and Reset to defaults restores them`, `svg export --format optimized writes the
 same bytes as the dialog`.
@@ -675,7 +675,7 @@ fill`.
     show the chosen output (the preview shows Font names only until the fonts are ready).
     The Embed fonts list and its string keys (`utils/font-embed-keys.ts`) load with the
     export dialog, never at the editor's opening (`SVG first open holds no font embedding
-    list`, tools/check-web-build).
+list`, tools/check-web-build).
   - The choice is remembered per browser (`localStorage['gladoffice-svg-export-text']`),
     for both SVG tabs.
   - Other formats: **Lottie** has no text layers in this exporter: a text layer is
@@ -689,6 +689,78 @@ fill`.
   key's menu (Delete, Easing) as a right-click does. "No keyframes yet…" shows once, in the
   first layer row without keys. In Animate the shortcut hint (Space Play, `,` `.` Step
   frame) sits in the transport bar, not on the canvas.
+
+## Trace image
+
+Turns a picture (an image node) into editable vector shapes: one group per colour, in the
+editor's own paths, rectangles and ellipses (owner, 2026-11-27; Alpha, all three phases).
+Everything runs on the device, in a worker, with no network request. The UI and public text
+never name the tracing library or any other tracer.
+
+- **Entry:** one command, **Trace image…** (`svg.edit.traceImage`), in the image's
+  right-click menu and in the Edit menu beside Convert to Path (the editor has no Object
+  menu; coordinator decision, 2026-11-27). It is enabled when one image node is selected
+  (or right-clicked); command search finds it. No other entry.
+- **Dialog** (like Remove Background): the picture and its trace with a before/after
+  slider; live figures (shapes, nodes, colours, size in KB) under them; the settings
+  beside them; **Find the best settings**; Cancel and Trace. A settings change re-traces
+  after a short pause. Cancel (button, ×, Escape, scrim) terminates the worker at once.
+  When the picture is larger than the Quality limit, the dialog says it traces a scaled
+  copy (`trace.scaled`). Above the node warning limit it says so before Trace
+  (`trace.manyNodes`).
+- **Settings:** Preset (Automatic, the default, picks one of Logo & flat, Illustration,
+  Photo, Line art from the picture; or Custom); Mode (Colour, Black & white); Colours
+  (Automatic, or 2–32); Detail 0–100 (40); Smoothness 0–100 (60); Corners (Smooth, Automatic,
+  Sharp); Layers (Stacked: shapes lie on the colour under them, no gaps; Cut out: shapes
+  share their edges and do not overlap); Ignore background (Off, By colour, Subject);
+  Draw (Fill, Outline only, Centreline: line art only); Perfect shapes (on); Gradients
+  (off); Quality (Low 1024, Medium 1600, High 2048 px on the long edge); Advanced: custom
+  palette (Snap within ΔE 12, or Strict), decimals (2), node warning (50,000), keep the
+  original visible (off: it is hidden). Presets set Detail, Smoothness, Corners, Mode,
+  Perfect shapes and Ignore background (`packages/trace-wasm/src/settings.ts`, PRESETS).
+- **Result:** one group "Traced image" at the picture's place and size, holding one group
+  per colour (named by its colour, the background colour at the bottom), each holding that
+  colour's shapes (gradient fills keep their gradient). Inserted and the original hidden
+  (or kept) as **one undo step**; the new group is selected.
+- **How it traces** (`packages/trace-wasm`): decode in the worker
+  (`createImageBitmap`, `OffscreenCanvas`, long edge capped by Quality); detect the picture
+  kind; pre-pass (flat: 3×3 median; illustration: light bilateral; photo: bilateral and a
+  light mean shift, then a 3×3 vote; line art: background estimate and division, then an
+  adaptive threshold); palette: OKLab k-means++ whose K grows while the error still drops
+  (≤ 24 automatic, 2–32 set); small regions merge into the neighbour they share most border
+  with (thin lines stay); paint order: background, then by area; sub-pixel edges for flat
+  pictures and illustrations (soft coverage of each colour, upsampled ×2: the 0.5
+  iso-line); the WebAssembly curve tracer (corner detection, cubic fit, simplification;
+  stacked or cut-out); straight-line snap and collinear merge; perfect circles, ellipses,
+  rectangles and rounded rectangles (stacked only). Phase 3: smooth-gradient regions are
+  fitted with linear or radial gradients (otherwise they stay colour bands); Find the best
+  settings traces six settings on a reduced copy and keeps the lowest error + λ·nodes;
+  Centreline turns line art into stroked centre lines.
+- **Code:** `packages/trace-wasm` (Rust core in `rust/`, the vendored tracer in `vendor/`
+  with its MIT/Apache-2.0 licence; `generated/trace.wasm` is built by
+  `bun run --filter @gladoffice/trace-wasm build`, not committed, zero imports); the
+  dialog and the insert in `apps/svg/src/trace/`. The dialog, client, worker and WASM load
+  only when the dialog opens.
+
+**Quality targets** (the five fixtures in `packages/trace-wasm/tests/fixtures`; MAE on
+white, 0–255; nodes: M, L and C commands, a perfect shape counts none): logo ≤ 220 nodes
+with MAE < 0.5; photo ≤ 6,000 nodes with MAE ≤ 8.2; cartoon about 6,000 nodes with
+MAE ≤ 9. `packages/trace-wasm/tests/quality.test.ts` holds the budgets that are met.
+
+**Acceptance** (unit in `packages/trace-wasm` and `apps/svg`, E2E `e2e/web/svg-trace.spec.ts`):
+
+- `a flat logo traces to at most 450 nodes with a mean error under 2`
+- `a traced picture never exceeds the node warning limit without saying so`
+- `a gradient icon keeps its bars as linear gradients`
+- `a scan with uneven light traces to black shapes on a transparent background`
+- `Trace image inserts one group per colour as one undo step`
+- `Cut out shapes share their edges and leave no gap`
+- `Ignore background by colour clears the corner colour from the trace`
+- `Cancel stops the worker within a second` (E2E)
+- `Trace image makes no network request` (E2E)
+- `the trace chunk loads only when the dialog opens and stays within its size budget`
+  (E2E and `tools/check-web-build.mjs`)
+- `a 4000 px picture is scaled to the quality limit and the dialog says so` (E2E)
 
 ## Lottie import
 
@@ -931,7 +1003,7 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
 - **Inspector tabs, loading:** Properties is in the editor's first open; Layers, Bones and
   Swatches load when their tab is first chosen (`@gladoffice/ui/svelte/lazy-part`), so the
   first open does not carry them (quality.md, Budgets; `SVG first open holds no inspector
-  tab but Properties`, tools/check-web-build).
+tab but Properties`, tools/check-web-build).
 - **Phone layout** (owner, 2026-11-12): at 720 px and narrower the inspector (Properties,
   Layers, Bones) is a band under the canvas, as the annotate bar on a phone (editors.md),
   so the canvas keeps the width beside the tool rail. An **Inspector** button

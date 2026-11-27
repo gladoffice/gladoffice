@@ -162,6 +162,7 @@ describe('command search', () => {
       'svg.edit.sendToBack',
       'svg.edit.simplifyPath',
       'svg.edit.subtract',
+      'svg.edit.traceImage',
       'svg.edit.undo',
       'svg.edit.ungroup',
       'svg.edit.union',

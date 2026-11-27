@@ -452,8 +452,18 @@ export function generateWebNotices({
     modules.some((id) => /packages\/audio-core\/src\/encoders\/mp3\.ts/.test(slash(id)))
   )
     manifests.push('tools/mp3-wasm/Cargo.toml')
+  if (
+    files.some((path) => /trace[^/]*\.wasm$/.test(path)) ||
+    modules.some((id) => /packages\/trace-wasm\//.test(slash(id)))
+  )
+    manifests.push('packages/trace-wasm/rust/Cargo.toml')
   let crates = []
-  const wrappers = ['gladoffice-xlsx-wasm', 'xlsx-sidecar', 'gladoffice-mp3-wasm']
+  const wrappers = [
+    'gladoffice-xlsx-wasm',
+    'xlsx-sidecar',
+    'gladoffice-mp3-wasm',
+    'gladoffice-trace-wasm',
+  ]
   if (manifests.length) {
     crates = [
       ...new Map(

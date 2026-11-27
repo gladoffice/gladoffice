@@ -1,0 +1,393 @@
+// SPDX-License-Identifier: Apache-2.0
+// Quantize a picture in OKLab or label its black-and-white ink.
+import { oklabPixels, oklabToSrgb, srgbToOklab } from './oklab'
+import { adaptiveThreshold } from './prepass'
+import { dropUnused } from './regions'
+import type { TraceSettings } from './settings'
+import { NONE, type LabelMap, type Rgb, type Rgba } from './types'
+
+type Oklab = ReturnType<typeof srgbToOklab>
+
+interface Fit {
+  centers: Oklab[]
+  counts: Uint32Array
+  error: number
+}
+
+const AUTOMATIC_COUNTS = [2, 3, 4, 6, 8, 12, 16, 20, 24]
+const SAMPLE_LIMIT = 10_000
+
+function squaredDistance(l: number, a: number, b: number, center: Oklab): number {
+  const dl = l - center[0]
+  const da = a - center[1]
+  const db = b - center[2]
+  return dl * dl + da * da + db * db
+}
+
+function nearest(l: number, a: number, b: number, centers: Oklab[]): number {
+  let best = 0
+  let distance = Infinity
+  for (let i = 0; i < centers.length; i++) {
+    const error = squaredDistance(l, a, b, centers[i]!)
+    if (error < distance) {
+      best = i
+      distance = error
+    }
+  }
+  return best
+}
+
+function point(lab: Float32Array, i: number): Oklab {
+  return [lab[i]!, lab[i + 1]!, lab[i + 2]!]
+}
+
+function colourKey(r: number, g: number, b: number): number {
+  return (r << 16) | (g << 8) | b
+}
+
+function sampleOpaque(
+  data: Uint8ClampedArray,
+  opaque: number,
+  knownColors: Rgb[],
+  random: () => number,
+  blends: Uint8Array,
+): Float32Array {
+  const size = Math.min(opaque, SAMPLE_LIMIT)
+  const extras = opaque > size ? knownColors : []
+  const sample = new Float32Array((size + extras.length) * 3)
+  let seen = 0
+  let picked = 0
+  let end = Math.floor(opaque / size)
+  let next = Math.floor(random() * end)
+  for (let i = 0; picked < size && i < data.length; i += 4) {
+    if (data[i + 3]! < 128 || blends[i >> 2] || seen++ !== next) continue
+    sample.set(srgbToOklab(data[i]!, data[i + 1]!, data[i + 2]!), picked++ * 3)
+    const start = end
+    end = Math.floor(((picked + 1) * opaque) / size)
+    next = start + Math.floor(random() * (end - start))
+  }
+  // A fixed palette can use colours that are too rare for the regular sample.
+  for (let i = 0; i < extras.length; i++) sample.set(srgbToOklab(...extras[i]!), (size + i) * 3)
+  return sample
+}
+
+/**
+ * Anti-aliased edge pixels: a pixel whose colour lies between its two opposite neighbours
+ * (left and right, or above and below) that differ a lot. They blend two flat colours, so
+ * they stay out of the clustering (or they would make clusters of their own) and take the
+ * nearest palette colour after.
+ */
+function blendPixels({ width, height, data }: Rgba): Uint8Array {
+  const blends = new Uint8Array(width * height)
+  const between = (p: number, a: number, b: number) => {
+    let ab2 = 0
+    let dot = 0
+    for (let c = 0; c < 3; c++) {
+      const ab = data[b * 4 + c]! - data[a * 4 + c]!
+      ab2 += ab * ab
+      dot += (data[p * 4 + c]! - data[a * 4 + c]!) * ab
+    }
+    if (ab2 < 48 * 48) return false
+    const t = dot / ab2
+    if (t <= 0.1 || t >= 0.9) return false
+    let off = 0
+    for (let c = 0; c < 3; c++) {
+      const d = data[a * 4 + c]! + t * (data[b * 4 + c]! - data[a * 4 + c]!) - data[p * 4 + c]!
+      off += d * d
+    }
+    return off < 12 * 12
+  }
+  for (let y = 1; y < height - 1; y++)
+    for (let x = 1; x < width - 1; x++) {
+      const p = y * width + x
+      if (between(p, p - 1, p + 1) || between(p, p - width, p + width)) blends[p] = 1
+    }
+  return blends
+}
+
+function seedCenters(
+  points: Float32Array,
+  centers: Oklab[],
+  count: number,
+  random: () => number,
+): void {
+  const size = points.length / 3
+  if (centers.length === 0) centers.push(point(points, 3 * Math.floor(random() * size)))
+  if (centers.length >= count) return
+  const distances = new Float64Array(size).fill(Infinity)
+  for (let c = 0; c < centers.length; c++) {
+    const center = centers[c]!
+    let total = 0
+    for (let i = 0; i < size; i++) {
+      const p = i * 3
+      const error = squaredDistance(points[p]!, points[p + 1]!, points[p + 2]!, center)
+      const closest = Math.min(distances[i]!, error)
+      distances[i] = closest
+      total += closest
+    }
+    if (c + 1 < centers.length) continue
+    if (centers.length === count || total === 0) break
+    let pick = random() * total
+    for (let i = 0; i < size; i++) {
+      pick -= distances[i]!
+      if (pick < 0) {
+        centers.push(point(points, i * 3))
+        break
+      }
+    }
+  }
+}
+
+function fit(points: Float32Array, previous: Oklab[], count: number, random: () => number): Fit {
+  const centers = previous.slice()
+  seedCenters(points, centers, count, random)
+  const counts = new Uint32Array(centers.length)
+  const sums = new Float64Array(centers.length * 3)
+  let error = 0
+  for (let iteration = 0; iteration <= 5; iteration++) {
+    counts.fill(0)
+    sums.fill(0)
+    error = 0
+    for (let p = 0; p < points.length; p += 3) {
+      const l = points[p]!
+      const a = points[p + 1]!
+      const b = points[p + 2]!
+      const label = nearest(l, a, b, centers)
+      const q = label * 3
+      error += squaredDistance(l, a, b, centers[label]!)
+      counts[label] = counts[label]! + 1
+      sums[q] = sums[q]! + l
+      sums[q + 1] = sums[q + 1]! + a
+      sums[q + 2] = sums[q + 2]! + b
+    }
+    if (iteration === 5) break
+    let moved = false
+    for (let c = 0; c < centers.length; c++) {
+      const n = counts[c]!
+      if (n === 0) continue
+      const q = c * 3
+      const l = sums[q]! / n
+      const a = sums[q + 1]! / n
+      const b = sums[q + 2]! / n
+      moved ||= squaredDistance(l, a, b, centers[c]!) > 1e-10
+      centers[c] = [l, a, b]
+    }
+    if (!moved) break
+  }
+  return { centers, counts, error: error / (points.length / 3) }
+}
+
+function mergeNearby({ centers, counts }: Fit): Oklab[] {
+  const merged = centers.filter((_, i) => counts[i]! > 0)
+  const weights = Array.from(counts).filter((count) => count > 0)
+  while (merged.length > 1) {
+    let closest = 0.03 ** 2
+    let first = -1
+    let second = -1
+    for (let i = 0; i < merged.length; i++) {
+      for (let j = i + 1; j < merged.length; j++) {
+        const distance = squaredDistance(...merged[i]!, merged[j]!)
+        if (distance < closest) {
+          closest = distance
+          first = i
+          second = j
+        }
+      }
+    }
+    if (first === -1) break
+    const a = merged[first]!
+    const b = merged[second]!
+    const n = weights[first]!
+    const m = weights[second]!
+    const total = n + m
+    merged[first] = [
+      (a[0] * n + b[0] * m) / total,
+      (a[1] * n + b[1] * m) / total,
+      (a[2] * n + b[2] * m) / total,
+    ]
+    weights[first] = total
+    merged.splice(second, 1)
+    weights.splice(second, 1)
+  }
+  return merged
+}
+
+function assign({ width, height, data }: Rgba, palette: Rgb[]): LabelMap {
+  const centers = palette.map((color) => srgbToOklab(...color))
+  const labels = new Uint8Array(width * height).fill(NONE)
+  if (palette.length > 0) {
+    // Many pixels repeat the same RGB bytes. Cache their exact nearest centre.
+    const keys = new Uint32Array(1 << 16)
+    const cached = new Uint8Array(keys.length)
+    for (let i = 0; i < labels.length; i++) {
+      const p = 4 * i
+      if (data[p + 3]! < 128) continue
+      const r = data[p]!
+      const g = data[p + 1]!
+      const b = data[p + 2]!
+      const key = colourKey(r, g, b) + 1
+      const slot = Math.imul(key, 0x9e3779b1) >>> 16
+      if (keys[slot] !== key) {
+        cached[slot] = nearest(...srgbToOklab(r, g, b), centers)
+        keys[slot] = key
+      }
+      labels[i] = cached[slot]!
+    }
+  }
+  return dropUnused({ width, height, labels, palette, scale: 1 })
+}
+
+function restoreFixedCount(rgba: Rgba, map: LabelMap, knownColors: Rgb[]): LabelMap {
+  const lab = oklabPixels(rgba)
+  const centers = map.palette.map((color) => srgbToOklab(...color))
+  const distances = new Float64Array(centers.length).fill(Infinity)
+  const representatives = new Uint32Array(centers.length)
+  for (let p = 0; p < map.labels.length; p++) {
+    const label = map.labels[p]!
+    if (label === NONE) continue
+    const q = p * 3
+    const distance = squaredDistance(lab[q]!, lab[q + 1]!, lab[q + 2]!, centers[label]!)
+    if (distance < distances[label]!) {
+      distances[label] = distance
+      representatives[label] = p * 4
+    }
+  }
+  // Exact source colours keep every cluster occupied even after centres round to RGB bytes.
+  const palette: Rgb[] = Array.from(representatives, (p) => [
+    rgba.data[p]!,
+    rgba.data[p + 1]!,
+    rgba.data[p + 2]!,
+  ])
+  const keys = new Set(palette.map((color) => colourKey(...color)))
+  for (const color of knownColors) {
+    if (palette.length === knownColors.length) break
+    const key = colourKey(...color)
+    if (keys.has(key)) continue
+    keys.add(key)
+    palette.push(color)
+  }
+  return assign(rgba, palette)
+}
+
+export function quantize(
+  rgba: Rgba,
+  opts: Pick<TraceSettings, 'colors' | 'detail' | 'palette'>,
+): LabelMap {
+  if (opts.palette?.strict) return assign(rgba, opts.palette.colors)
+
+  const { data } = rgba
+  const knownColors: Rgb[] = []
+  const keys = new Set<number>()
+  const blends = blendPixels(rgba)
+  let opaque = 0
+  let sampled = 0
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3]! < 128) continue
+    opaque++
+    if (!blends[i >> 2]) sampled++
+    if (knownColors.length < opts.colors) {
+      const color: Rgb = [data[i]!, data[i + 1]!, data[i + 2]!]
+      const key = colourKey(...color)
+      if (!keys.has(key)) {
+        keys.add(key)
+        knownColors.push(color)
+      }
+    }
+  }
+  if (opaque === 0) return assign(rgba, [])
+
+  let seed = 0x4e2b91d3
+  const random = () => {
+    seed ^= seed << 13
+    seed ^= seed >>> 17
+    seed ^= seed << 5
+    return (seed >>> 0) / 0x100000000
+  }
+  // a picture of nothing but edges still has its own colours to sample
+  if (sampled === 0) blends.fill(0)
+  const points = sampleOpaque(data, sampled || opaque, knownColors, random, blends)
+  let centers: Oklab[]
+  if (opts.colors > 0) {
+    // Fixed counts keep even close but distinguishable colours.
+    const fixed = fit(points, [], knownColors.length, random)
+    centers = fixed.centers.filter((_, i) => fixed.counts[i]! > 0)
+  } else {
+    // Grow K until the RMS error (ΔE) is down to the detail's target, or stops dropping. The
+    // anti-aliased edges of a flat logo leave about ΔE 1; a cartoon needs ~16, a photo 24.
+    const target = (2.6 - opts.detail * 0.02) / 100
+    const relativeDrop = 0.05
+    let best = fit(points, [], AUTOMATIC_COUNTS[0]!, random)
+    for (let i = 1; i < AUTOMATIC_COUNTS.length; i++) {
+      if (best.error <= target ** 2) break
+      const grown = fit(points, best.centers, AUTOMATIC_COUNTS[i]!, random)
+      if (grown.error > best.error * (1 - relativeDrop)) break
+      best = grown
+    }
+    centers = mergeNearby(best)
+  }
+
+  let palette = centers.map((center) => oklabToSrgb(...center))
+  const custom = opts.palette?.colors ?? []
+  if (custom.length > 0) {
+    const customLab = custom.map((color) => srgbToOklab(...color))
+    palette = centers.map((center, i) => {
+      const match = nearest(...center, customLab)
+      return squaredDistance(...center, customLab[match]!) <= 0.12 ** 2
+        ? custom[match]!
+        : palette[i]!
+    })
+  }
+  const map = assign(rgba, palette)
+  if (custom.length === 0 && map.palette.length < knownColors.length) {
+    return restoreFixedCount(rgba, map, knownColors)
+  }
+  return map
+}
+
+export function binarize(rgba: Rgba, lineart: boolean): LabelMap {
+  const { width, height, data } = rgba
+  const labels = new Uint8Array(width * height).fill(NONE)
+  if (lineart) {
+    const mask = adaptiveThreshold(rgba, 0, 15)
+    for (let p = 0; p < labels.length; p++) {
+      if (mask[p] === 1) labels[p] = 0
+    }
+  } else {
+    const greys = new Uint8Array(labels.length)
+    const histogram = new Uint32Array(256)
+    let count = 0
+    let sum = 0
+    for (let p = 0; p < labels.length; p++) {
+      const i = p * 4
+      if (data[i + 3]! < 128) continue
+      const grey = Math.round((299 * data[i]! + 587 * data[i + 1]! + 114 * data[i + 2]!) / 1000)
+      greys[p] = grey
+      histogram[grey] = histogram[grey]! + 1
+      count++
+      sum += grey
+    }
+
+    let darkCount = 0
+    let darkSum = 0
+    let best = 0
+    let threshold = 127
+    for (let grey = 0; grey < 255; grey++) {
+      const n = histogram[grey]!
+      if (n === 0) continue
+      darkCount += n
+      darkSum += n * grey
+      const lightCount = count - darkCount
+      if (lightCount === 0) break
+      const difference = darkSum / darkCount - (sum - darkSum) / lightCount
+      const variance = darkCount * lightCount * difference * difference
+      if (variance > best) {
+        best = variance
+        threshold = grey
+      }
+    }
+    for (let p = 0; p < labels.length; p++) {
+      if (data[p * 4 + 3]! >= 128 && greys[p]! <= threshold) labels[p] = 0
+    }
+  }
+  return { width, height, labels, palette: [[0, 0, 0]], scale: 1 }
+}

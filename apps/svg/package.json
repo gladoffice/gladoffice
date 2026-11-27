@@ -38,10 +38,12 @@
   },
   "dependencies": {
     "@gladoffice/artboard": "*",
+    "@gladoffice/cutout": "*",
     "@gladoffice/fonts": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/pdf-text": "*",
     "@gladoffice/platform": "*",
+    "@gladoffice/trace-wasm": "*",
     "@gladoffice/ui": "*",
     "fflate": "^0.8.3",
     "pdf-lib": "^1.17.1",

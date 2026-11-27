@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'Gruppieren',
   'menu.edit.ungroup': 'Gruppierung aufheben',
   'menu.edit.convertToPath': 'In Pfad umwandeln',
+  'menu.edit.traceImage': 'Trace image…',
   'menu.edit.cut': 'Ausschneiden',
   'menu.edit.selectAll': 'Alles auswählen',
   'menu.edit.bringForward': 'Schrittweise nach vorne',
@@ -711,6 +712,7 @@ export default {
   'boolean.empty': 'Das Ergebnis ist leer, daher wurde nichts geändert.',
   'boolean.loadFailed':
     'Die Funktion zum Kombinieren von Formen konnte nicht geladen werden. Bitte erneut versuchen.',
+  'trace.loadFailed': 'Unable to load the image tracer. Try again.',
   'shortcuts.keys.constrainMove': '⇧-Ziehen',
   'shortcuts.constrainMove': 'Verschiebung auf eine Achse beschränken',
   'shortcuts.keys.duplicateDrag': '⌥-Ziehen',
