@@ -743,7 +743,9 @@ never name the tracing library or any other tracer.
   linear or radial gradient (a ramp) merge into one region filled with it, tried from the
   closest colours, kept when the fit misses its pixels by little; a colour covering 15 % of
   the picture or more whose inner pixels fit one gradient (a gently shaded background the
-  palette caught as one colour) is filled with it, and Automatic counts it as a ramp; sub-pixel edges for flat
+  palette caught as one colour) is filled with it, and Automatic counts it as a ramp
+  (flat colours on such a background, as text on a shaded panel, trace as a flat picture
+  with Gradients on); sub-pixel edges for flat
   pictures and illustrations (soft coverage of each colour, upsampled ×2: the 0.5
   iso-line, read from the bands before their ramps merge); each connected region becomes one
   shape, in paint order: the picture's background (a region along a quarter of its border)
@@ -756,7 +758,8 @@ never name the tracing library or any other tracer.
   shape, gradient fills included unless turned; sides at the median of their points, the
   corner radius by least squares; a long thin outline tries the rectangle first, within a
   fifth of its short side; in flat pictures an outline of 3–12 straight sides becomes that
-  polygon, its sides by least squares, and a colour split into pieces by one region that
+  polygon (its sides straight, every corner turning 35° or more, so a curve is never one),
+  its sides by least squares, and a colour split into pieces by one region that
   fills their joint hull lies under it, as a star on a disc; in a stacked flat picture a
   region of the background's colour inside one other region that lies on the background
   alone, a letter's counter, is an even-odd hole in that region's shape, its fitted outline

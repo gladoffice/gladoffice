@@ -61,15 +61,20 @@ export function autoSettings(picture: Rgba): TraceSettings {
     minRegionArea(settings.detail, small.width, small.height),
   )
   const { map, gradients } = mergeRamps(bands, small)
-  for (const [c, gradient] of regionGradients(map, small, gradients)) gradients.set(c, gradient)
+  const shaded = regionGradients(map, small, gradients)
   let opaque = 0
   let ramps = 0
+  let flatOnShading = 0
   for (const label of map.labels) {
     if (label === NONE) continue
     opaque++
     if (gradients.has(label)) ramps++
+    else if (shaded.has(label)) flatOnShading++
   }
-  return ramps >= opaque * RAMP_SHARE
+  // flat colours on one shaded background (text on a gradient) trace as a flat picture
+  const onShading = kind === 'illustration' && ramps === 0 && flatOnShading >= opaque * 0.5
+  if (onShading) return { ...presetSettings('flat'), gradients: true }
+  return ramps + flatOnShading >= opaque * RAMP_SHARE
     ? { ...settings, gradients: true, smoothness: Math.min(settings.smoothness, 25) }
     : settings
 }

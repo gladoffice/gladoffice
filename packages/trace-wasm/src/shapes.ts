@@ -650,14 +650,21 @@ export function fitPolygon(subpaths: SubPath[], tolerance: number): SubPath | nu
   })
   if (corners.length < 3 || corners.length > 12) return null
   // each side's line through the middle 70 % of its points
+  let curved = false
   const lines = corners.map((a, i) => {
     const b = corners[(i + 1) % corners.length]!
     const span = (b - a + n) % n
     const members: Point[] = []
     for (let k = Math.floor(span * 0.15); k <= Math.ceil(span * 0.85); k++)
       members.push(points[(a + k) % n]!)
-    return fitLine(members.length >= 2 ? members : [points[a]!, points[b]!])
+    const line = fitLine(members.length >= 2 ? members : [points[a]!, points[b]!])
+    // a side is straight: its points stay near its line (a curve's chord bows away)
+    for (const p of members)
+      if (Math.abs((p.x - line.x) * line.dy - (p.y - line.y) * line.dx) > tolerance * 0.75)
+        curved = true
+    return line
   })
+  if (curved) return null
   // neighbouring sides on one line (a corner the cut tip added) are one side
   for (let i = lines.length - 1; i >= 0 && lines.length > 3; i--) {
     const a = lines[i]!
@@ -682,12 +689,28 @@ export function fitPolygon(subpaths: SubPath[], tolerance: number): SubPath | nu
     if (short < 0) break
     lines.splice(short, 1)
   }
-  // every point near the polygon, but for the few by a sharp tip the curve fit rounded
+  // every corner turns sharply (a curve the tracer cut into short lines turns by little)
+  for (let i = 0; i < lines.length; i++) {
+    const a = vertices[(i + vertices.length - 1) % vertices.length]!
+    const v = vertices[i]!
+    const b = vertices[(i + 1) % vertices.length]!
+    const turn = Math.abs(
+      Math.atan2(
+        (v.x - a.x) * (b.y - v.y) - (v.y - a.y) * (b.x - v.x),
+        (v.x - a.x) * (b.x - v.x) + (v.y - a.y) * (b.y - v.y),
+      ),
+    )
+    if (turn < 35 * RAD) return null
+  }
+  // every point near the polygon, but for the few by a sharp tip the curve fit rounded (a
+  // curve along a side, as a letter's shoulder, is no polygon)
   const polygon = vertices.map((v, i) => [v, vertices[(i + 1) % vertices.length]!] as const)
   let off = 0
   for (const p of points) {
     const d = Math.min(...polygon.map(([a, b]) => segmentDistance(p, a, b)))
-    if (d > tolerance) off++
+    if (d <= tolerance) continue
+    if (Math.min(...vertices.map((v) => Math.sqrt(dist2(p, v)))) > tolerance * 8) return null
+    off++
   }
   if (off > n * 0.05) return null
   return [
