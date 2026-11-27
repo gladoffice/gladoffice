@@ -239,6 +239,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     rows: list(obj({ height: finite, cells: list(cell) })),
   },
   image: {
+    alt: { type: 'string', maxLength: 250 },
     src: {
       anyOf: [
         { type: 'string', pattern: `^(?![\\s\\S]*\\p{Cc})${flaglessPattern(IMAGE_SRC)}` },

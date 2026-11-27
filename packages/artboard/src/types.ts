@@ -17,7 +17,7 @@ import type { DocMotion, FilmSettings, PageCamera } from './types-motion'
 export type { DocMotion, FilmBloom, FilmSettings, MotionPolicy, PageCamera } from './types-motion'
 import type { Grainy } from './textures/grain'
 export type { Grain } from './textures/grain'
-import type { SiteDoc } from './site/settings'
+import type { PagePost, SiteDoc } from './site/settings'
 import type { AssetGroup, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 export type { AssetBone, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 import type { AudioClip, Captions, MusicTrim } from './types-video'
@@ -1019,6 +1019,8 @@ export interface ImageElement extends ElementBase, Effects, AssetProvenance, Liv
    * style, so the slot keeps the subject and kind of the template's picture
    */
   pictureOrigin?: string
+  /** its text alternative, at most 250 characters; `""`: decorative (template-semantics.md) */
+  alt?: string
   /** a zoom: the picture of its target slide (`link`) or section, played as a zoom */
   zoom?: ImageZoom
   /** an equation: its LaTeX (the picture is the formula drawn) */
@@ -1516,6 +1518,8 @@ export interface Page extends Grainy, Extensible {
   name?: string
   /** what the page is for (docs/spec/template-semantics.md, Roles) */
   role?: PageRole
+  /** an `article` page's post metadata, which makes it a post (website-app.md) */
+  post?: PagePost
   transition?: PageTransition
   /**
    * the sound played when the page appears in the show, with or without a transition

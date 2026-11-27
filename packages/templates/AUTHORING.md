@@ -414,23 +414,38 @@ role are decoration.
 - Text: `title`, `subtitle`, `eyebrow`, `heading`, `body`, `list`, `quote`, `attribution`,
   `stat`, `stat-label`, `date`, `time`, `location`, `cta`, `caption`, `label`, `nav`, `brand`,
   `contact`, `footer`, `price`, `name`, `role-title`, `page-number`, `blank` (a write-in line
-  of underscores). A calendar's day numbers are `date`, its weekday letters `label`; a phone
-  status bar's clock is `time`.
+  of underscores), `tag` (a tag or category chip), `author` (an article's byline name),
+  `lead` (a paragraph introducing a section or an article, larger than body) and `legal`
+  (copyright and small print). A calendar's day numbers are `date`, its weekday letters
+  `label`; a phone status bar's clock is `time`.
 - Media: `picture` (photos and empty photo frames), `logo`, `icon`, `chart`, `table`, `video`,
-  `qr`.
+  `qr`. Every `picture` of a website has `"alt"`, its text alternative (below).
 - Structure: a group of repeated cards is `collection`, each card `item`; a website band
   group is `"role": "section"` with `"section"`: `nav`, `hero`, `features`, `gallery`,
-  `testimonial`, `pricing`, `team`, `faq`, `cta`, `contact` or `footer`.
+  `testimonial`, `pricing`, `team`, `faq`, `cta`, `contact`, `footer`, `intro` (a story,
+  about or mission band: a heading and running text), `posts` (a list of posts), `article`
+  (the body of an article or text page) or `newsletter` (an email sign-up). A band that is a
+  steps, stats, schedule or logos row is `features`.
 - Page roles: decks `title`, `section`, `content`, `two-content`, `comparison`, `picture`,
   `quote`, `stats`, `agenda`, `team`, `timeline`, `closing`; websites `home`, `about`,
-  `services`, `work`, `pricing`, `contact`, `blog`, `other`; apps `onboarding`, `home`,
-  `list`, `detail`, `form`, `profile`, `settings`, `other`.
+  `services` (also prices and plans), `work`, `contact` (also visit, join, book), `events`
+  (a programme, sessions, fixtures, a calendar), `article`, `archive`, `other` (`pricing` and
+  `blog` are retired); apps `onboarding`, `home`, `list`, `detail`, `form`, `profile`,
+  `settings`, `other`.
 
 Put `role` right after `id`. One `title` per page (other big lines are `heading`); one box of
 bullets is a `list`. `node tools/infer-roles.mjs <slug> --write` proposes roles for a new
 template (roles already set are kept); check them with `node tools/render.mjs <slug> --roles`
 and correct what it got wrong. The validator requires an element with a text or media role on
-every page.
+every page. For the bands of a website, `node tools/infer-sections.mjs <slug> --write`
+proposes the `section` kinds and page roles the same way (docs/spec/template-semantics.md,
+Semantic websites, Labelling the templates).
+
+**Alt text** (websites): `alt` is a field of an `image`, at most 250 characters, in the
+template's language (it is translated with the template's text). Every `picture` has a
+non-empty `alt` that says what the picture shows or means in its place, in a plain phrase of
+125 characters or fewer, without "image of". A decorative picture (no `role`, or a `deco`)
+has no `alt`.
 
 **Decoration kinds** (optional for now; will become required for decoration): an element
 without a role may say what decoration it is with `"deco"`: `ground` (a page-filling
@@ -500,6 +515,27 @@ A website template is a small site: **3–4 pages that scroll** and link to each
   `nav-link-about` …), identical geometry, fonts and colors. Only the active link changes, and
   only through its nav state (below).
 - Every nav link carries a `link` to its page; the logo links home. Footer may repeat the links.
+- **Semantic structure** (owner decision, 2026-11-27; docs/spec/template-semantics.md,
+  Semantic websites, Checks). The export turns roles into HTML tags, so a website template is
+  authored to the same rules the validator checks (notes while the existing templates are
+  relabelled, errors after):
+  - the **first band** of every page is `nav` and the **last band** is `footer`;
+  - **every top-level band** is a `section` group with a kind (or pure decoration with a
+    `deco` kind); never leave a band as a bare frame;
+  - **one `title` per page**, in its first band after the nav (usually the `hero`), the largest
+    heading of the page; every other heading is a `heading`, and a smaller line under the title
+    is a `subtitle` (read as a lead);
+  - **every `picture` has `alt`** in the template's language; decorative pictures have none;
+  - a `collection` holds at least two `item`s; a post card in a `posts` band has a `heading`
+    and a `date`;
+  - the copyright line in the footer is `legal`; a tag chip is `tag`; an author's byline is
+    `author`.
+- **Optional standard pages.** A website may add an `article` page (one `article` band holding
+  a `title` and a `body`) and an `archive` page (one `posts` band holding a `collection` of
+  post cards). At most one of each. A template without them still gets generated ones when the
+  user turns Article & text pages or List pages on; one with them uses its own design
+  (docs/spec/editors/website-app.md, Standard pages). Both are optional and add to the 3–4
+  pages above.
 
 ### Nav states
 

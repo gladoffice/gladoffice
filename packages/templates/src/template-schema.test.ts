@@ -76,6 +76,7 @@ const PAGE_KEYS = [
   'height',
   'name',
   'role',
+  'post',
   'transition',
   'transitionSound',
   'custom',

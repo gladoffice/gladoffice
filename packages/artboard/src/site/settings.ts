@@ -20,6 +20,27 @@ export interface SiteSettings {
   url?: string
   /** where the site's forms send what a visitor fills in; absent: nothing is sent */
   form?: SiteForm
+  /** the standard pages that are on (website-app.md, Standard pages); absent: both off */
+  standardPages?: StandardPages
+}
+
+/** a post's metadata (docs/spec/template-semantics.md, Semantic websites, New fields) */
+export interface PagePost {
+  /** the publication day, ISO 8601 (2026-11-27) */
+  date: string
+  author?: string
+  category?: string
+  tags?: string[]
+  /** a sentence or two for lists and feeds; absent: the start of the body */
+  excerpt?: string
+  /** a draft is left out of exports */
+  draft?: boolean
+}
+
+/** the two switches: Article & text pages, List pages (blog, categories, tags) */
+export interface StandardPages {
+  article?: true
+  lists?: true
 }
 
 /** a form's destination (website-app.md, Form submission): an https/http address or mailto: */
@@ -61,6 +82,13 @@ export function cleanSite(raw: unknown): SiteSettings | undefined {
   if (url) out.url = url
   const form = cleanForm(r.form)
   if (form) out.form = form
+  const sp = r.standardPages as Record<string, unknown> | undefined
+  if (sp && typeof sp === 'object') {
+    const on: StandardPages = {}
+    if (sp.article === true) on.article = true
+    if (sp.lists === true) on.lists = true
+    if (on.article || on.lists) out.standardPages = on
+  }
   return Object.keys(out).length ? out : undefined
 }
 
