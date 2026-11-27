@@ -53,6 +53,7 @@ import {
   placeholders,
   scaledSize,
   textElements,
+  translationElements,
 } from '../scripts/translations-core.mjs'
 import {
   I18N_PREFIX,
@@ -67,6 +68,7 @@ import {
   staleI18nItems,
   staleItems,
   staleTranslations,
+  translationCoverage,
 } from '../scripts/translation-sources.mjs'
 import { setI18nMembers } from './delivery/jobs-core.mjs'
 import {
@@ -141,6 +143,8 @@ export function advanceOf(lang, uppercase = false) {
 
 /** One text to translate, with what a translator needs to keep it in its box. */
 export function jobItem(key, el, targetLang) {
+  if (el.type === 'image')
+    return { key, text: el.alt, note: 'image text alternative, <= 125 characters', maxChars: 125 }
   const lineHeight = el.lineHeight || 1.2
   const lines = Math.max(
     String(el.text).split('\n').length,
@@ -174,9 +178,6 @@ const cueItem = (key, cue) => ({
   lines: String(cue.text).split('\n').length,
 })
 
-/** Whether a job item is a caption cue (`cue:<cue id>`). */
-const isCueItem = (item) => item.key.startsWith(CUE_PREFIX)
-
 /** The job item for the template's name. */
 function nameItem(template, targetLang) {
   return {
@@ -204,7 +205,7 @@ const isI18nItem = (item) => item.key.startsWith(I18N_PREFIX)
  * tag per line. `translation` is null where there is no file (only `i18n` items then).
  */
 function makeStaleJob(template, translation, sourceLang, targetLang) {
-  const byKey = new Map(textElements(template).map(({ key, el }) => [key, el]))
+  const byKey = new Map(translationElements(template).map(({ key, el }) => [key, el]))
   const cues = new Map(captionCues(template).map(({ key, cue }) => [key, cue]))
   const items = /** @type {JobItem[]} */ ([])
   for (const { key, reason } of translation ? staleItems(template, translation) : []) {
@@ -250,8 +251,8 @@ function makeStaleJob(template, translation, sourceLang, targetLang) {
 /** The job for one template and language, or null when it has nothing to translate. */
 export function makeJob(template, sourceLang, targetLang) {
   /** @type {JobItem[]} */
-  const items = textElements(template)
-    .filter(({ el }) => hasLanguage(el.text))
+  const items = translationElements(template)
+    .filter(({ el, field }) => field === 'alt' || hasLanguage(el.text))
     .map(({ key, el }) => jobItem(key, el, targetLang))
   // a video template's caption cues with language, after the texts
   for (const { key, cue } of captionCues(template))
@@ -421,7 +422,7 @@ const metaValue = (key, text) =>
  * `previous` (mergeStale). @param {TemplateTranslation | null} [previous]
  */
 export function translationFromJob(job, template, families, previous = null) {
-  const keys = new Set(textElements(template).map(({ key }) => key))
+  const keys = new Set(translationElements(template).map(({ key }) => key))
   const cueIds = new Set(captionCues(template).map(({ cue }) => cue.id))
   const problems = []
   const texts = /** @type {Record<string, string>} */ ({})
@@ -455,21 +456,16 @@ export function translationFromJob(job, template, families, previous = null) {
       source[item.key] = sourceHash(item.text)
       continue
     }
-    if (isCueItem(item)) {
-      const id = item.key.slice(CUE_PREFIX.length)
-      if (!cueIds.has(id)) problems.push(`${item.key}: no such caption cue in ${job.id}`)
-      problems.push(...itemProblems(item, job.targetLang))
-      source[item.key] = sourceHash(item.text)
-      const kept = typeof item.translation === 'string' ? keptOriginal(item, job.targetLang) : null
-      if (kept !== null && kept !== item.text) captions[id] = polish(kept, job.targetLang)
-      continue
-    }
-    if (!keys.has(item.key)) problems.push(`${item.key}: no such text in ${job.id}`)
+    const cue = item.key.startsWith(CUE_PREFIX)
+    const id = cue ? item.key.slice(CUE_PREFIX.length) : item.key
+    if (!(cue ? cueIds : keys).has(id))
+      problems.push(`${item.key}: no such ${cue ? 'caption cue' : 'text'} in ${job.id}`)
     problems.push(...itemProblems(item, job.targetLang))
     source[item.key] = sourceHash(item.text)
     // a text kept as it is stays the source's, its quotes and spacing included
     const kept = typeof item.translation === 'string' ? keptOriginal(item, job.targetLang) : null
-    if (kept !== null && kept !== item.text) texts[item.key] = polish(kept, job.targetLang)
+    if (kept !== null && kept !== item.text)
+      (cue ? captions : texts)[id] = polish(kept, job.targetLang)
   }
   if (problems.length) return { problems }
   if (job.mode === 'stale')
@@ -508,7 +504,7 @@ export function translationFromJob(job, template, families, previous = null) {
  * follow the template's order.
  */
 function mergeStale(job, template, families, previous, jobTexts, meta, jobSource, jobCaptions) {
-  const order = textElements(template).map(({ key }) => key)
+  const order = translationElements(template).map(({ key }) => key)
   const touched = new Set(job.items.map((item) => item.key))
   // caption cues: the job's replace or join the stored ones, in the template's order
   const cueKeys = captionCues(template).map(({ key }) => key)
@@ -1219,8 +1215,10 @@ async function main() {
       const needed = templates.filter(
         (t) => base(detectTemplateLanguage(t, families)) !== lang && makeJob(t, '', lang),
       )
-      const missing = needed.filter((t) => !done.has(t.id)).length
-      console.log(`${lang}: ${done.size} translated, ${missing} to translate (of ${needed.length})`)
+      const { missing, pendingAlt } = translationCoverage(needed, done, lang, root)
+      console.log(
+        `${lang}: ${done.size} translated, ${missing} to translate (of ${needed.length}), ${pendingAlt} alt texts pending`,
+      )
     }
   } else if (command === 'stale') {
     const langs = flags.lang ? [flags.lang] : null
