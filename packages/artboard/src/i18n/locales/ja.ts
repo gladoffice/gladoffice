@@ -2458,6 +2458,7 @@ export default {
   Tablet: 'タブレット',
   Phone: 'スマートフォン',
   '{width} px': '{width}px',
+  'Thickness {width} px': 'Thickness {width} px',
   'Drag to change the preview width; double-click for the design width':
     'ドラッグでプレビューの幅を変更、ダブルクリックでデザイン時の幅に戻す',
   'Editing the tablet layout: changes apply below 1024 px.':

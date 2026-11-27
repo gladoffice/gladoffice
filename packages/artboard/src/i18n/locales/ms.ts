@@ -2502,6 +2502,7 @@ export default {
   Tablet: 'Tablet',
   Phone: 'Telefon',
   '{width} px': '{width} px',
+  'Thickness {width} px': 'Thickness {width} px',
   'Drag to change the preview width; double-click for the design width':
     'Seret untuk mengubah lebar pratonton; dwiklik untuk lebar reka bentuk',
   'Editing the tablet layout: changes apply below 1024 px.':

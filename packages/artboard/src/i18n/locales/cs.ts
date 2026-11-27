@@ -2472,6 +2472,7 @@ export default {
   Tablet: 'Tablet',
   Phone: 'Telefon',
   '{width} px': '{width} px',
+  'Thickness {width} px': 'Thickness {width} px',
   'Drag to change the preview width; double-click for the design width':
     'Šířku náhledu změníte tažením; dvojklikem obnovíte šířku návrhu',
   'Editing the tablet layout: changes apply below 1024 px.':

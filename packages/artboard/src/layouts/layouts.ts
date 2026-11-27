@@ -111,6 +111,16 @@ export const PROMPTS: Record<PlaceholderRole, string> = {
   heading2: 'Click to add text',
 }
 
+/**
+ * A layout's placeholder read back from its box (a master's layout page): a bulleted body that
+ * shrinks on overflow is a content placeholder again, so slides made from it keep their list.
+ */
+export const asPlaceholder = (
+  ph: SlideLayout['placeholders'][number],
+  el: TextElement,
+): SlideLayout['placeholders'][number] =>
+  el.listStyle === 'bullet' && el.autofit === 'shrink' ? { ...ph, ...CONTENT } : ph
+
 /** an empty placeholder box for a layout's placeholder */
 export function placeholderBox(ph: Placeholder): TextElement {
   const el = createText({

@@ -2493,6 +2493,7 @@ export default {
   Tablet: 'Tablet',
   Phone: 'Ponsel',
   '{width} px': '{width} px',
+  'Thickness {width} px': 'Thickness {width} px',
   'Drag to change the preview width; double-click for the design width':
     'Seret untuk mengubah lebar pratinjau; klik dua kali untuk lebar desain',
   'Editing the tablet layout: changes apply below 1024 px.':

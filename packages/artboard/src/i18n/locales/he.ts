@@ -2405,6 +2405,7 @@ export default {
   Tablet: 'טאבלט',
   Phone: 'טלפון',
   '{width} px': '{width} פיקסלים',
+  'Thickness {width} px': 'Thickness {width} px',
   'Drag to change the preview width; double-click for the design width':
     'גרירה לשינוי רוחב התצוגה המקדימה; לחיצה כפולה לרוחב העיצוב',
   'Editing the tablet layout: changes apply below 1024 px.':

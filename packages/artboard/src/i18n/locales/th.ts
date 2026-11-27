@@ -2427,6 +2427,7 @@ export default {
   Tablet: 'แท็บเล็ต',
   Phone: 'โทรศัพท์',
   '{width} px': '{width} px',
+  'Thickness {width} px': 'Thickness {width} px',
   'Drag to change the preview width; double-click for the design width':
     'ลากเพื่อเปลี่ยนความกว้างตัวอย่าง ดับเบิลคลิกเพื่อใช้ความกว้างของดีไซน์',
   'Editing the tablet layout: changes apply below 1024 px.':

@@ -102,7 +102,10 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
   (`listStyle: 'bullet'`) that shrinks its text on overflow (`autofit: 'shrink'`, a fixed
   height), as PowerPoint's is; the bullets show while it is typed into as well (the editing
   box marks its paragraphs as list items, `text/dom.ts` `writeEditorDom`). A deck's own
-  layouts keep what their file says. Acceptance (`layouts/layouts.test.ts`): `a built-in
+  layouts keep what their file says. A master's layout page keeps it too: read back as a
+  layout (`layoutOfPage`), a bulleted body that shrinks is a content placeholder again
+  (`masters/masters.test.ts`: `a deck gets a master and a page per layout, with prompts`).
+  Acceptance (`layouts/layouts.test.ts`): `a built-in
 content placeholder is a bulleted list that shrinks on overflow`;
   (`components/canvas/habits-text.test.ts`): `a list shows its bullets while it is edited`.
 - **Change layout:** the page toolbar's Layout menu moves each placeholder of a role to

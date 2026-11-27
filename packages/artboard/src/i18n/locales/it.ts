@@ -2508,6 +2508,7 @@ export default {
   Tablet: 'Tablet',
   Phone: 'Telefono',
   '{width} px': '{width} px',
+  'Thickness {width} px': 'Thickness {width} px',
   'Drag to change the preview width; double-click for the design width':
     'Trascina per cambiare la larghezza dell’anteprima; fai doppio clic per usare la larghezza del design',
   'Editing the tablet layout: changes apply below 1024 px.':

@@ -2457,6 +2457,7 @@ export default {
   Tablet: '태블릿',
   Phone: '휴대폰',
   '{width} px': '{width} px',
+  'Thickness {width} px': 'Thickness {width} px',
   'Drag to change the preview width; double-click for the design width':
     '드래그하여 미리 보기 너비 변경, 두 번 클릭하여 디자인 너비로 복원',
   'Editing the tablet layout: changes apply below 1024 px.':

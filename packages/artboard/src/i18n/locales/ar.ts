@@ -2421,6 +2421,7 @@ export default {
   Tablet: 'جهاز لوحي',
   Phone: 'هاتف',
   '{width} px': '{width} بكسل',
+  'Thickness {width} px': 'Thickness {width} px',
   'Drag to change the preview width; double-click for the design width':
     'اسحب لتغيير عرض المعاينة؛ انقر نقرًا مزدوجًا لاستعادة عرض التصميم',
   'Editing the tablet layout: changes apply below 1024 px.':

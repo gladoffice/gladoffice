@@ -2483,6 +2483,7 @@ export default {
   Tablet: 'Планшет',
   Phone: 'Телефон',
   '{width} px': '{width} px',
+  'Thickness {width} px': 'Thickness {width} px',
   'Drag to change the preview width; double-click for the design width':
     'Перетащите, чтобы изменить ширину предпросмотра; двойной щелчок вернёт исходную ширину макета',
   'Editing the tablet layout: changes apply below 1024 px.':

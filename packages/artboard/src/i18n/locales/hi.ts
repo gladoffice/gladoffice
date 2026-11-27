@@ -2467,6 +2467,7 @@ export default {
   Tablet: 'टैबलेट',
   Phone: 'फ़ोन',
   '{width} px': '{width} पिक्सेल',
+  'Thickness {width} px': 'Thickness {width} px',
   'Drag to change the preview width; double-click for the design width':
     'पूर्वावलोकन की चौड़ाई बदलने के लिए खींचें; डिज़ाइन की चौड़ाई के लिए डबल-क्लिक करें',
   'Editing the tablet layout: changes apply below 1024 px.':

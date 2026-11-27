@@ -2494,6 +2494,7 @@ export default {
   Tablet: 'Tablet',
   Phone: 'Telefoon',
   '{width} px': '{width} px',
+  'Thickness {width} px': 'Thickness {width} px',
   'Drag to change the preview width; double-click for the design width':
     'Sleep om de voorbeeldbreedte te wijzigen; dubbelklik voor de ontwerpbreedte',
   'Editing the tablet layout: changes apply below 1024 px.':

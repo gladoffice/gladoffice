@@ -2462,6 +2462,7 @@ export default {
   Tablet: 'Máy tính bảng',
   Phone: 'Điện thoại',
   '{width} px': '{width} px',
+  'Thickness {width} px': 'Thickness {width} px',
   'Drag to change the preview width; double-click for the design width':
     'Kéo để đổi chiều rộng xem trước; nhấp đúp để dùng chiều rộng thiết kế',
   'Editing the tablet layout: changes apply below 1024 px.':

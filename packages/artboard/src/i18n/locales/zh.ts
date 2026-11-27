@@ -2374,6 +2374,7 @@ export default {
   Tablet: '平板',
   Phone: '手机',
   '{width} px': '{width}像素',
+  'Thickness {width} px': 'Thickness {width} px',
   'Drag to change the preview width; double-click for the design width':
     '拖动调整预览宽度；双击恢复设计宽度',
   'Editing the tablet layout: changes apply below 1024 px.':
