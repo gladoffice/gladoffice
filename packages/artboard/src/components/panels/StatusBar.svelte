@@ -23,6 +23,7 @@
   import { preview } from '../responsive/preview.svelte'
   import ZoomGroup from '@gladoffice/ui/svelte/ZoomGroup.svelte'
   import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
+  import ToolbarOverflow, { type ToolbarGroup } from '@gladoffice/ui/svelte/ToolbarOverflow.svelte'
 
   /** Slim footer: page indicator + zoom controls. */
   /** a deck folds its slides (rail, or strip on a phone) for itself; elsewhere the page strip */
@@ -37,6 +38,69 @@
   })
   /** a video's pages are its scenes (docs/spec/video.md, 2) */
   const scenes = $derived(isVideo(editor.doc))
+
+  /** each view: its name, command id and action, for its button and its More (…) row */
+  const masterView = $derived({
+    label: editor.masterView ? t('Close Master View') : t('Slide Master'),
+    command: editor.masterView ? 'panel.status.Close Master View' : 'panel.status.Slide Master',
+    run: () => {
+      ui.sorter = false
+      ui.stage = false
+      if (editor.masterView) editor.closeMasterView()
+      else editor.enterMasterView()
+    },
+  })
+  const outlineView = $derived({
+    label: ui.outline ? t('Normal') : t('Outline view'),
+    command: ui.outline ? 'panel.status.Normal' : 'panel.status.Outline view',
+    run: () => {
+      ui.sorter = false
+      ui.stage = false
+      ui.outline = !ui.outline
+    },
+  })
+  const readingView = $derived({
+    label: t('Reading View'),
+    command: 'panel.status.Reading View',
+    run: () => {
+      ui.reading = true
+      ui.presenting = true
+    },
+  })
+  const sorterView = $derived({
+    label: ui.sorter ? t('Normal') : t('Slide Sorter'),
+    command: ui.sorter ? 'panel.status.Normal' : 'panel.status.Slide Sorter',
+    run: () => {
+      ui.outline = false
+      ui.stage = false
+      ui.sorter = !ui.sorter
+    },
+  })
+  const stageView = $derived({
+    label: t('Stage|continuous stage'),
+    command: 'panel.status.stage',
+    run: () => {
+      ui.sorter = false
+      ui.outline = false
+      ui.stage = !ui.stage
+    },
+  })
+  /** the views this document shows: one group of the shared toolbar, whose rows fold into More */
+  const shownViews = $derived([
+    ...(deck ? [masterView, outlineView, readingView, sorterView] : []),
+    ...(staged && !editor.masterView ? [stageView] : []),
+  ])
+  const viewGroups: ToolbarGroup[] = $derived(
+    shownViews.length
+      ? [
+          {
+            id: 'views',
+            content: viewButtons,
+            items: () => shownViews.map(({ label, command, run }) => ({ label, command, run })),
+          },
+        ]
+      : [],
+  )
 </script>
 
 <div class="status-bar" role="group" aria-label={t('Status bar')}>
@@ -65,75 +129,10 @@
     {editor.doc.width} × {pageHeight(editor.doc, editor.page)} px
   </span>
 
+  <!-- the view buttons; on a phone they fold into More (…) at the bar's end, as the shared
+       toolbar folds its groups (docs/spec/command-search.md, Narrow screens) -->
   <div class="views">
-    {#if resolveKind(editor.doc) === 'deck'}
-      <IconBtn
-        label={editor.masterView ? t('Close Master View') : t('Slide Master')}
-        data-command={editor.masterView
-          ? 'panel.status.Close Master View'
-          : 'panel.status.Slide Master'}
-        active={!!editor.masterView}
-        onclick={() => {
-          ui.sorter = false
-          ui.stage = false
-          if (editor.masterView) editor.closeMasterView()
-          else editor.enterMasterView()
-        }}
-      >
-        <span data-slide-master-toggle class="icon-hook"
-          ><Icon icon={PanelsTopLeft} size={14} /></span
-        >
-      </IconBtn>
-      <IconBtn
-        label={ui.outline ? t('Normal') : t('Outline view')}
-        data-command={ui.outline ? 'panel.status.Normal' : 'panel.status.Outline view'}
-        active={ui.outline}
-        onclick={() => {
-          ui.sorter = false
-          ui.stage = false
-          ui.outline = !ui.outline
-        }}
-      >
-        <span data-outline-toggle class="icon-hook"><Icon icon={ListTree} size={14} /></span>
-      </IconBtn>
-      <IconBtn
-        label={t('Reading View')}
-        data-command="panel.status.Reading View"
-        onclick={() => {
-          ui.reading = true
-          ui.presenting = true
-        }}
-      >
-        <span data-reading-view class="icon-hook"><Icon icon={BookOpen} size={14} /></span>
-      </IconBtn>
-      <IconBtn
-        label={ui.sorter ? t('Normal') : t('Slide Sorter')}
-        data-command={ui.sorter ? 'panel.status.Normal' : 'panel.status.Slide Sorter'}
-        active={ui.sorter}
-        onclick={() => {
-          ui.outline = false
-          ui.stage = false
-          ui.sorter = !ui.sorter
-        }}
-      >
-        <Icon icon={LayoutGrid} size={14} />
-      </IconBtn>
-    {/if}
-    {#if staged && !editor.masterView}
-      <!-- Page mode / Stage mode (docs/spec/slides-stage.md, 4.1): decks and website pages -->
-      <IconBtn
-        label={t('Stage|continuous stage')}
-        data-command="panel.status.stage"
-        active={ui.stage}
-        onclick={() => {
-          ui.sorter = false
-          ui.outline = false
-          ui.stage = !ui.stage
-        }}
-      >
-        <span data-stage-toggle class="icon-hook"><Icon icon={Mountain} size={14} /></span>
-      </IconBtn>
-    {/if}
+    <ToolbarOverflow groups={viewGroups} label={t('View')} moreLabel={t('More')} />
   </div>
 
   <ZoomGroup
@@ -184,6 +183,51 @@
     {/snippet}
   </ZoomGroup>
 </div>
+
+<!-- the view buttons, the toolbar group above -->
+{#snippet viewButtons()}
+  {#if deck}
+    <IconBtn
+      label={masterView.label}
+      data-command={masterView.command}
+      active={!!editor.masterView}
+      onclick={masterView.run}
+    >
+      <span data-slide-master-toggle class="icon-hook"><Icon icon={PanelsTopLeft} size={14} /></span
+      >
+    </IconBtn>
+    <IconBtn
+      label={outlineView.label}
+      data-command={outlineView.command}
+      active={ui.outline}
+      onclick={outlineView.run}
+    >
+      <span data-outline-toggle class="icon-hook"><Icon icon={ListTree} size={14} /></span>
+    </IconBtn>
+    <IconBtn label={readingView.label} data-command={readingView.command} onclick={readingView.run}>
+      <span data-reading-view class="icon-hook"><Icon icon={BookOpen} size={14} /></span>
+    </IconBtn>
+    <IconBtn
+      label={sorterView.label}
+      data-command={sorterView.command}
+      active={ui.sorter}
+      onclick={sorterView.run}
+    >
+      <Icon icon={LayoutGrid} size={14} />
+    </IconBtn>
+  {/if}
+  {#if staged && !editor.masterView}
+    <!-- Page mode / Stage mode (docs/spec/slides-stage.md, 4.1): decks and website pages -->
+    <IconBtn
+      label={stageView.label}
+      data-command={stageView.command}
+      active={ui.stage}
+      onclick={stageView.run}
+    >
+      <span data-stage-toggle class="icon-hook"><Icon icon={Mountain} size={14} /></span>
+    </IconBtn>
+  {/if}
+{/snippet}
 
 <style>
   .status-bar {
@@ -236,11 +280,23 @@
     color: var(--color-ink-300);
   }
 
+  /* a phone: the views fold into More (…) at the bar's end; the row is only as wide as that
+     button, so the shared toolbar folds every view (docs/spec/command-search.md, Narrow
+     screens) */
   .views {
-    margin-left: auto;
-    display: none;
-    align-items: center;
-    gap: 0.25rem;
+    order: 1;
+    display: flex;
+  }
+
+  .views :global(.gladoffice-toolbar-overflow) {
+    flex: none;
+    width: 1.75rem;
+  }
+
+  /* the bar is at the window's foot: its More menu opens upwards */
+  .views :global(.gladoffice-menu) {
+    top: auto;
+    bottom: 100%;
   }
 
   @media (width >= 40rem) {
@@ -250,7 +306,14 @@
     }
 
     .views {
-      display: flex;
+      order: 0;
+      flex: 1;
+    }
+
+    .views :global(.gladoffice-toolbar-overflow) {
+      flex: 1;
+      width: auto;
+      justify-content: end;
     }
   }
 

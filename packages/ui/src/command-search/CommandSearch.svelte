@@ -40,7 +40,7 @@
   $effect(() => {
     void index.then((value) => (loaded = value))
   })
-  const results = $derived(loaded ? search(loaded.entries, query, loaded.recent) : [])
+  const results = $derived(loaded ? search(loaded.entries, query, loaded.recent, lang) : [])
   const language = $derived(isLang(lang) ? lang : 'en')
   const runTip = $derived(`${strings.runCommand} (${platformShortcuts('⇧↩', language)})`)
   /** Run is offered on a command that acts at once and can now */

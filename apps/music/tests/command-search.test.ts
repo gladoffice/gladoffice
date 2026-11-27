@@ -7,7 +7,11 @@ import type { CommandSearchSource } from '@gladoffice/ui/command-search'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { commandSelector } from '@gladoffice/ui/command-search'
-import { commandlessControls, type GuardException } from '../../../packages/ui/tests/command-guard'
+import {
+  commandlessControls,
+  expectRanksFirst,
+  type GuardException,
+} from '../../../packages/ui/tests/command-guard'
 import { open, setup } from './harness'
 
 vi.mock('../src/notation', async (original) => ({
@@ -134,6 +138,8 @@ describe('music command search', () => {
     escape(await openSearch(host))
     expect(adapter).toBeDefined()
     const commands = await adapter!.commands()
+    // docs/spec/command-search.md, Ranking: a well-known command ranks first for its exact name
+    expectRanksFirst(commands, 'Metronome', 'music.metronome')
     expect(commands.length).toBeGreaterThan(50)
     const ids = commands.map((command) => command.id)
     expect(new Set(ids).size).toBe(ids.length)

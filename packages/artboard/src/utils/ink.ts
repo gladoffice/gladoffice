@@ -5,6 +5,7 @@
  * points, so it exports, prints and saves like any shape. The eraser removes the ink
  * strokes it touches.
  */
+import { t } from '../i18n'
 import type { ShapeElement } from '../types'
 
 interface Point {
@@ -143,3 +144,7 @@ export const PEN_COLORS = [
 /** Pen widths (four) and highlighter widths (three), in page px. */
 export const PEN_WIDTHS = [1, 2, 4, 7]
 export const HIGHLIGHTER_WIDTHS = [12, 24, 36]
+
+/** A width's name in the Draw panel and command search: "Thickness 4 px" */
+export const penWidthName = (width: number): string =>
+  `${t('Thickness')} ${t('{width} px', { width })}`
