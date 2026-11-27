@@ -26,7 +26,7 @@ import type { FormControlElement, TextCalc } from './types-form'
 export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
 export type * from './types-video'
 import type { LightFieldElement } from './types-lightfield'
-import type { Stage } from './types-stage'
+import type { Stage, StageHolder } from './types-stage'
 export type * from './types-lightfield'
 import type { ImageFilters, ImageRecolor, ImageZoom, LivingImage } from './types-image'
 export * from './types-image'
@@ -1505,7 +1505,7 @@ export type CanvasElement =
 
 export type ElementType = CanvasElement['type']
 
-export interface Page extends Grainy, Extensible {
+export interface Page extends Grainy, Extensible, StageHolder {
   id: string
   background: Fill
   elements: CanvasElement[]
@@ -1542,11 +1542,6 @@ export interface Page extends Grainy, Extensible {
   /** the page as a container of its sections (websites; docs/spec/auto-layout.md) */
   autoLayout?: AutoLayout
   responsive?: Responsive
-  /** a website page's continuous stage, its sections the stops (docs/spec/slides-stage.md) */
-  stage?: Stage
-  /** a stage of a kind this version does not know: kept verbatim, written back as `stage`, not
-   * drawn, no op edits it but removing (docs/spec/slides-stage.md, 1); in memory only */
-  unknownStage?: Record<string, unknown>
 }
 
 /** PowerPoint's colour scheme slots */
@@ -1588,7 +1583,7 @@ export interface DocDesign {
   imported?: Partial<Record<'colour' | 'fonts' | 'shapes', { id: string; values: unknown }>>
 }
 
-export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc {
+export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc, StageHolder {
   schema: 6 // the .glad file's schema version (GLAD_SCHEMA_VERSION, glad-schema.ts)
   id: string
   name: string
@@ -1636,10 +1631,6 @@ export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc
   /** both colour schemes by role (docs/spec/editors.md, Light and dark colours); absent:
    * worked out from the document's own colours when needed */
   colorScheme?: ColorScheme
-  /** the deck's continuous stage (docs/spec/slides-stage.md); decks only */
-  stage?: Stage
-  /** a deck's stage of a kind this version does not know (as `Page.unknownStage`) */
-  unknownStage?: Record<string, unknown>
   createdAt: number
   updatedAt: number
 }

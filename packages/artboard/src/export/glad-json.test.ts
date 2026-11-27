@@ -157,10 +157,14 @@ describe('document.json layout', () => {
     doc.layouts = doc.masters.filter((m) => m.kind === 'layout').map(layoutOfPage)
     const text = serializeDoc(doc)
     expect(JSON.parse(text).layouts).toBeUndefined()
-    expect(parseGladOfficeFile(text).layouts).toEqual(doc.layouts)
+    // as JSON: in-memory marks (symbols) are no part of the file
+    const json = (v: unknown) => JSON.parse(JSON.stringify(v))
+    expect(json(parseGladOfficeFile(text).layouts)).toEqual(json(doc.layouts))
     // a deck without masters (imported from PowerPoint) keeps its layouts
     const imported = { ...doc, masters: undefined, layouts: builtinLayouts(100, 100) }
-    expect(parseGladOfficeFile(serializeDoc(imported)).layouts).toEqual(imported.layouts)
+    expect(json(parseGladOfficeFile(serializeDoc(imported)).layouts)).toEqual(
+      json(imported.layouts),
+    )
   })
 
   it('a minified document.json reads as the laid-out one', () => {
