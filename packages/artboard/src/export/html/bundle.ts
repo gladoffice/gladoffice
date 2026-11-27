@@ -57,6 +57,7 @@ import { documentText } from '../../layout/direction'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'
 import { siteFileName, siteHeadTags, sitePageTitle } from '../../site/settings'
+import { standardExportDoc } from '../../site/standard-export'
 import type { EffectSound } from '../../types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { hasResults } from '../../calc/model'
@@ -486,6 +487,12 @@ interface HtmlExportOptions {
   scheme?: ColorScheme
 }
 
+/** a website as its HTML export and Present show it: with the standard pages that are on
+ * (docs/spec/editors/website-app.md, Standard pages) */
+export function exportedSite(doc: ArtboardDocument, uiLang = 'en'): Promise<ArtboardDocument> {
+  return standardExportDoc(doc, doc.site?.lang ?? documentLanguage(documentText(doc), uiLang).lang)
+}
+
 /**
  * Every file of the HTML export, ready to write: charts drawn, new pictures inlined, the
  * fonts the pages use carried. The zip (`exportHtml`) and Present for websites and apps
@@ -571,7 +578,10 @@ export async function exportHtml(
   options: HtmlExportOptions = {},
 ): Promise<Blob> {
   // a website's link preview: its first page's top unless it has a share picture of its own
-  if (kind === 'site') doc = await (await import('../../site/share')).withShareImage(doc)
+  if (kind === 'site')
+    doc = await (await import('../../site/share')).withShareImage(
+      await exportedSite(doc, options.uiLang),
+    )
   const files = await exportHtmlFiles(doc, kind, options)
   if ((options.format ?? (kind === 'site' || kind === 'app' ? 'folder' : 'single')) === 'single') {
     const { singleHtmlFile } = await import('./present')

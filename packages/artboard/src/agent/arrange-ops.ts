@@ -202,6 +202,12 @@ export const ARRANGE_OP_SCHEMAS = {
         .nullable()
         .optional()
         .describe('where its forms send: an https or mailto: address; absent: nothing is sent'),
+      standardPages: z
+        .object({ article: z.boolean().optional(), lists: z.boolean().optional() })
+        .strict()
+        .nullable()
+        .optional()
+        .describe('generated Article & text pages, List pages (blog, categories, tags)'),
     })
     .describe(
       "A website's title, description, share picture, favicon and language (its export writes them); null clears one",
@@ -385,6 +391,10 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
         } else if (key === 'form') {
           next.form = cleanForm(value)
           if (!next.form) throw new OpError('a form sends to an https, http or mailto: address')
+        } else if (key === 'standardPages') {
+          const on = cleanSite({ standardPages: value })?.standardPages
+          if (on) next.standardPages = on
+          else delete next.standardPages
         } else next[key] = typeof value === 'object' ? pictureOf(doc, value as never).src : value
       }
       if (typeof next.lang === 'string' && cleanSite({ lang: next.lang })?.lang !== next.lang)

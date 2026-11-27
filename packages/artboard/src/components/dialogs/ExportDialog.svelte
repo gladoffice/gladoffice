@@ -19,6 +19,7 @@
   import { safeFileName } from '../../export/gladoffice-file'
   import { copiesPrompt } from '../../host/ai-mode'
   import { resolveKind } from '../../export/html/kind'
+  import { withoutGenerated } from '../../site/standard'
   import { ensureDocumentFonts, fontsSettled } from '../../fonts/loader'
   import { kindFamily, pageHeight } from '../../utils/pages'
   import { frameCount, gifEstimate, outputSize, planVideo } from '../../export/video/plan'
@@ -63,8 +64,9 @@
 
   /** the open document, or a document of its own the dialog was opened on (one living
    *  picture: docs/spec/living-photo.md, 5), whose only page is the current one */
-  const doc = $derived(ui.exportDoc ?? editor.doc)
-  const currentIndex = $derived(ui.exportDoc ? 0 : editor.pageIndex)
+  const doc = $derived(withoutGenerated(ui.exportDoc ?? editor.doc))
+  // a generated standard page shown is not exported: the last designed page stands for it
+  const currentIndex = $derived(ui.exportDoc ? 0 : Math.min(editor.pageIndex, doc.pages.length - 1))
   const multiPage = $derived(doc.pages.length > 1)
   const currentH = $derived(pageHeight(doc, doc.pages[currentIndex]))
   // that document is the dialog's while it is open

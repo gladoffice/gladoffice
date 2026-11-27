@@ -2,7 +2,7 @@
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { ArtboardDocument, ColorScheme } from '../../types'
 import { toBase64 } from '@gladoffice/platform/base64'
-import { exportHtmlFiles, htmlPageFiles } from './bundle'
+import { exportedSite, exportHtmlFiles, htmlPageFiles } from './bundle'
 import { presentEmbed } from '../../embed/embed'
 
 /**
@@ -309,6 +309,7 @@ export async function buildPresentedExport(
   /** both colour schemes (docs/spec/editors.md, Light and dark colours) */
   scheme?: ColorScheme | null,
 ): Promise<PresentedExport> {
+  if (kind === 'site') doc = await exportedSite(doc, uiLang)
   const files = await exportHtmlFiles(doc, kind, { uiLang, ...(scheme ? { scheme } : {}) })
   return presentedExport(files, htmlPageFiles(doc, kind))
 }

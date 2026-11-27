@@ -88,6 +88,8 @@ import { storedMeasure } from '../components/responsive/measure'
 import { resolveKind } from '../export/html/kind'
 import { isRtlDocument } from '../layout/direction'
 import { provideCanvasHost } from '../components/canvas/host'
+import { designedCount, StandardPagesStore } from './standard-pages'
+import { sameTree } from './same-tree'
 
 export { findElement }
 
@@ -110,21 +112,6 @@ export function relaidOut(doc: ArtboardDocument, index: number): ArtboardDocumen
     rtl: isRtlDocument(doc),
   })
   return laid === page ? doc : { ...doc, pages: doc.pages.map((p, i) => (i === index ? laid : p)) }
-}
-
-/**
- * Structural equality that trusts shared objects: unchanged subtrees (immer's structural
- * sharing) are the same object, so only the edited path is walked.
- */
-function sameTree(a: unknown, b: unknown): boolean {
-  if (a === b) return true
-  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false
-  if (Array.isArray(a) !== Array.isArray(b)) return false
-  const ka = Object.keys(a)
-  if (ka.length !== Object.keys(b).length) return false
-  const ra = a as Record<string, unknown>
-  const rb = b as Record<string, unknown>
-  return ka.every((k) => Object.hasOwn(rb, k) && sameTree(ra[k], rb[k]))
 }
 
 export const FIT_MARGIN = 56
@@ -340,6 +327,9 @@ class EditorStore {
     next = keepResults(next, () => this.mapDocument(() => {}, { noHistory: true }))
     // a command that changed nothing makes no undo step and leaves the document saved
     if (next === this.doc) return
+    // a website's generated pages change only through the store (website-app.md)
+    const kept = this.standard.guard(this.doc, next)
+    if (!kept || (next = kept) === this.doc) return
     // auto layout: the stored geometry is the layout at the document's width, kept in the
     // same step as the change (docs/spec/auto-layout.md, Principles 1)
     // every page the change touched, not only the one on show (an AI edit of page 3)
@@ -362,7 +352,11 @@ class EditorStore {
         })
     // derived-data syncs (noHistory) shouldn't flip the unsaved indicator
     if (!opts.noHistory) this.dirty = true
+    this.standard.changed(!!opts.noHistory)
   }
+
+  /** a website's standard pages (docs/spec/editors/website-app.md, Standard pages) */
+  readonly standard = new StandardPagesStore(this)
 
   #clearModes() {
     this.editingTextId = null
@@ -392,6 +386,7 @@ class EditorStore {
     this.dirty = false
     this.neverSaved = false
     this.snapLines = []
+    this.standard.changed(true) // a website's standard pages, never in its file
   }
 
   /** Make shades from this colour: the document gets its ramp (docs/spec/editors.md, Shades) */
@@ -1007,6 +1002,7 @@ class EditorStore {
     this.pageIndex = clamp(i, 0, this.doc.pages.length - 1)
     this.pageRange = []
     this.select([])
+    this.standard.shown()
   }
 
   /**
@@ -1054,7 +1050,7 @@ class EditorStore {
   addPage(afterIndex = this.pageIndex, layout?: SlideLayout) {
     // Slide Master view: the pages are the master and its layouts, which stay as they are
     if (this.masterView) return
-    const at = afterIndex + 1
+    const at = Math.min(afterIndex + 1, designedCount(this.doc)) // generated pages stay last
     const { background, height } = this.page
     this.#mutate((d) => {
       const page = createPage(typeof background === 'string' ? background : '#ffffff')

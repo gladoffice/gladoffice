@@ -629,3 +629,88 @@ there is no default service and no built-in endpoint of anyone else. Part of Web
 http or mailto: address` (with the CSP each one gives), `the exported forms send to the address set in the site
 settings`, `without an address the exported forms send nothing`; E2E
   `e2e/web/design-site-forms.spec.ts` (`Website settings set where the forms send`).
+
+### Standard pages
+
+Owner decisions (2026-11-27, Alpha): every website can show a fixed set of standard pages
+made from its own design. The vocabulary (page roles `article` and `archive`, the `post`
+metadata, `site.standardPages`) and `roleStyles(doc)` are in
+`docs/spec/template-semantics.md` (Semantic websites); this section is the editor and the
+static HTML export.
+
+- **Two switches, both off for a new document** (`site.standardPages`, `{article?: true,
+  lists?: true}`, absent = off): **Article & text pages** and **List pages (blog,
+  categories, tags)**. They sit in **File › Website settings** and, mirrored, in a
+  **Standard pages** block at the end of the pages bar of a website (one checkbox each).
+  Turning one on or off is one undo step.
+- **What a switch shows.** Article & text pages adds two pages at the end of the pages
+  list: **Article** (a sample post: category, title, date and author, lead picture, body
+  with a heading, a list, a quote and a captioned picture, tags, previous and next) and
+  **Page not found** (the text page layout: no post metadata, a fixed message and a link
+  home). List pages adds **Blog** (a title band, a row of category chips, three sample
+  post cards, pagination); category and tag pages are the same design filtered and titled
+  ("Category: Workshops"), so the editor shows only Blog.
+- **Template-defined wins.** A document with an ordinary page of role `article` (or
+  `archive`) uses that page; nothing is generated for that type, whatever the switch. Page
+  not found is always generated while Article & text pages is on.
+- **How generated pages are made** (`site/generate.ts`, loaded only when a switch is on):
+  an auto-layout page of the document's width: the home page's `nav` band (the header,
+  with no link marked active) and its `footer` band are copied; between them the article
+  or list bands are built from `roleStyles(doc)` and `articleLayout(styles, width)`
+  (`site/article-layout.ts`: the body column 680–760 px, about 70 characters at the body
+  size, centred; the spacing; which role style each part takes). The Astro export's prose
+  CSS reads the same `articleLayout`, so the two layouts cannot drift. Sample strings are
+  UI strings in the document's language (`textIn`), never "Lorem". The list's cards copy
+  the template's richest collection item that holds a picture and a heading (preferring
+  one with a `date`), else are built from role styles; the sample pictures are the
+  template's own.
+- **In memory only.** A generated page's id starts with `std:` (`std:article`, `std:404`,
+  `std:blog`); `.glad` files never hold one (the writer leaves them out) and opening a file
+  makes them again from its switches. They are made again, without an undo step, when the
+  document opens, when a switch changes and when one is shown, so they follow the
+  template's header, footer and styles.
+- **Marked and read-only.** The pages bar marks each generated page **Auto-generated**. An
+  edit that would change one is refused, with a toast "Auto-generated page" and the action
+  **Convert to ordinary page**; a change to the whole document (a colour scheme, a style)
+  leaves them as they are and they follow it when made again.
+- **Convert to ordinary page** (the generated page's context menu, and the toast): one undo
+  step; the page keeps its look and gets an ordinary id (its elements keep theirs) and role
+  `article` (a converted Article is a post dated today) or `archive`; from then on it is the
+  template-defined page of its type, so the generated one goes away.
+- **New article** (the pages bar's add menu of a website, beside Add page): adds an
+  ordinary post page with the article layout and `post` dated today after the current
+  page, and shows it; one undo step. It works whether the switch is on or off.
+- **Post details** (the context menu of an `article` page): a small dialog with Date,
+  Author, Category, Tags (comma separated) and Draft; Save is one undo step and also
+  rewrites the page's category, date, author and tag texts (the article band's `eyebrow`,
+  `date`, `author` and `tag` roles; the tag row gets one chip per tag).
+- **Exports.** PNG, PDF, PPTX, SVG and `.glad` leave generated pages out. The website HTML
+  export (`site/standard-export.ts`) writes, besides the designed pages: with Article &
+  text pages on, `404.html` from Page not found; with List pages on **and** at least one
+  post (an `article` page with `post`, drafts left out), `blog.html` (ten posts a page,
+  then `blog-2.html`…), `category-<slug>.html` and `tag-<slug>.html` for every category
+  and tag the posts name, each listing the real posts newest first. The sample Article is
+  never exported. In every exported post the category, date, author and tags (tags link
+  to their tag pages when those are written) follow its `post`, and previous/next (the
+  texts with ids ending `:prev` and `:next`; by date, hidden at the ends) follow the
+  collection. File names are flat, like every page of the static
+  export (the Astro project keeps nested routes).
+- **Agent:** `setSiteSettings {standardPages: {article?, lists?} | null}`.
+- **Strings** (English source; translated as UI strings): Standard pages, Article & text
+  pages, List pages (blog, categories, tags), Auto-generated, Auto-generated page, Convert
+  to ordinary page, New article, Post details, Date, Author, Category, Tags, Draft, and the
+  sample texts (`site/standard-strings.ts`).
+- **Acceptance** (`packages/artboard/src/site/standard.test.ts`): `standard pages are off
+by default and on per switch`, `a template's own article page wins over the generated
+one`, `generated pages never reach a .glad file and come back from the switches`, `an
+edit of a generated page is refused`, `convert to ordinary page keeps the generated look
+and makes it editable`, `new article adds a post dated today`; (`site/generate.test.ts`)
+  `the article page copies the home header and footer and takes the role styles`, `the
+article body column follows articleLayout`, `the list page shows three sample posts in the
+template's card design`; (`site/standard-export.test.ts`) `list and taxonomy pages are
+exported only with posts`, `the sample article is never exported`, `a 404 page is
+exported with Article & text pages`, `an exported post's previous and next follow the
+collection`; E2E `e2e/web/site-standard-pages.spec.ts` (Chromium): `standard pages are
+off by default and turning them on shows Auto-generated pages`, `convert to ordinary page
+makes a generated page editable`, `a template's own article page wins over the generated
+one`, `the export holds only the standard pages that are on`.
