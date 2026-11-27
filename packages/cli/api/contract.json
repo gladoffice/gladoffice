@@ -23048,6 +23048,10 @@
     },
     {
       "mimeType": "text/plain",
+      "uri": "gladoffice://guide/design/stage-recipes"
+    },
+    {
+      "mimeType": "text/plain",
       "uri": "gladoffice://guide/design/video-explainer"
     },
     {

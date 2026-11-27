@@ -674,7 +674,9 @@ the CLI registers it on start, the in-app agent while a deck or website is open
 (agent/lazy.ts), so design-ops.ts and every first open stay as they were. `setStage` keeps
 the stops and items when the kind stays; `hero` names an asset already in the stage's
 `assets` (the strip line's theme and hero pickers copy the SVGs and sample the frames). The CLI and the MCP server take the same ops (`design apply`); the guide gets a
-**stage** topic with one recipe per kind. Every op is one undo step in the app.
+**stage-recipes** topic with one recipe per kind (`guide design stage-recipes`, the MCP
+`guide("design", "stage-recipes")` and the `gladoffice://guide/design/stage-recipes` resource, and the
+in-app `guide` tool; `guide design stage` stays the op listing). Every op is one undo step in the app.
 
 ### 6.1 Recommended styles
 
@@ -778,6 +780,7 @@ Exports and ops:
 - `a single file of a multi-page website gets each page's stage and each kind's runtime once` (`stage/site/export.test.ts`)
 - `stage ops set the stage, its stops and items and undo as one step` (`agent/stage-ops.test.ts`)
 - `every stage op is in the CLI and MCP catalogs` (catalog parity)
+- `guide design stage-recipes returns the stage recipes` (`packages/cli/tests/guide.test.ts`, the MCP resource in `mcp.test.ts`)
 - `each stage kind lists styles that exist, the setStage description shows them and the spec table matches` (`stage/styles.test.ts`)
 - `the stage runtimes stay within their budgets` (`tools/tests/check-web-build-lazy.test.mjs`)
 
