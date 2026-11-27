@@ -6,6 +6,7 @@ import { resolveKind } from '../../export/html/kind'
 import { stageStops, type StageTarget } from '../../stage/edit'
 import type { StageStopRef } from '../../stage/track'
 import type { StageKind } from '../../types-stage'
+import type { SpaceView } from '../../types-stage-space'
 
 class StageView {
   /** a website page's section on show (its stop); null: the page's first */
@@ -17,12 +18,17 @@ class StageView {
    * model): its panel shows until the stage exists
    */
   pending = $state<StageKind | null>(null)
+  spaceView = $state<'orbit' | 'stop'>('orbit')
+  /** Reads the orbit camera when the panel takes its view. null until the canvas is ready. */
+  readOrbitCamera = $state.raw<(() => SpaceView) | null>(null)
 
   reset() {
     this.section = null
     this.previewing?.abort()
     this.previewing = null
     this.pending = null
+    this.spaceView = 'orbit'
+    this.readOrbitCamera = null
   }
 }
 

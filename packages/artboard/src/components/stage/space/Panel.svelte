@@ -1,5 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import Environment from './Environment.svelte'
+  import GlobeStop from './GlobeStop.svelte'
+  import Objects from './Objects.svelte'
   import NumberField from '../../ui/NumberField.svelte'
   import { t } from '../../../i18n'
   import type { MessageKey } from '../../../i18n/en'
@@ -16,6 +19,7 @@
   import { placeMatrix } from '../../../stage/view'
   import { editor } from '../../../store/editorStore.svelte'
   import type { Vec3 } from '../../../types-stage-space'
+  import { stageView } from '../state.svelte'
 
   /** The 3D space's side panel in Stage mode (docs/spec/slides-stage.md, 9.6). */
   let { target, stop }: { target: StageTarget; stop: string | undefined } = $props()
@@ -303,6 +307,18 @@
         <button type="button" disabled={!own?.view} onclick={() => editStop(id, { view: null })}>
           {t('Frame the board|3D space')}
         </button>
+        <button
+          type="button"
+          disabled={stageView.spaceView !== 'orbit' ||
+            !stageView.readOrbitCamera ||
+            !!stageView.previewing}
+          onclick={() => {
+            const view = stageView.readOrbitCamera?.()
+            if (view) editStop(id, { view })
+          }}
+        >
+          {t('Set from view|3D space')}
+        </button>
         {@render vector(EYE, view.eye, POS_LIMIT, 'stage.space.camera.eye', (eye) =>
           editStop(id, { view: { ...view, eye } }),
         )}
@@ -342,6 +358,9 @@
         {/each}
       </select>
     </label>
+    <Objects {space} {target} {stop} />
+    <Environment {space} {target} {stop} />
+    <GlobeStop {space} {target} {stop} />
   {/if}
 </div>
 

@@ -3102,6 +3102,51 @@ export const en = {
   'Show other slides|3D space': 'Show other slides|3D space',
   'Scenery|3D space': 'Scenery|3D space',
   'None|3D space scenery': 'None|3D space scenery',
+  // ── 3D space objects
+  'Objects|3D space': 'Objects|3D space',
+  'Earth|3D space': 'Earth|3D space',
+  'Moon|3D space': 'Moon|3D space',
+  'Sun|3D space': 'Sun|3D space',
+  'Add from the model library|3D space': 'Add from the model library|3D space',
+  'Add Earth|3D space': 'Add Earth|3D space',
+  'Add Moon|3D space': 'Add Moon|3D space',
+  'Add Sun|3D space': 'Add Sun|3D space',
+  'Same as previous|3D space': 'Same as previous|3D space',
+  'Straight|3D space motion': 'Straight|3D space motion',
+  'Spin 360|3D space motion': 'Spin 360|3D space motion',
+  'Bounce|3D space motion': 'Bounce|3D space motion',
+  'Burst and reassemble|3D space motion': 'Burst and reassemble|3D space motion',
+  'Spin|3D space': 'Spin|3D space',
+  // ── 3D space environment
+  'Environment|3D space': 'Environment|3D space',
+  'Sky|3D space': 'Sky|3D space',
+  'Day|3D space sky': 'Day|3D space sky',
+  'Dusk|3D space sky': 'Dusk|3D space sky',
+  'Night|3D space sky': 'Night|3D space sky',
+  'Space|3D space sky': 'Space|3D space sky',
+  'Stars|3D space': 'Stars|3D space',
+  'Fog|3D space': 'Fog|3D space',
+  'Fog colour|3D space': 'Fog colour|3D space',
+  'Clouds|3D space': 'Clouds|3D space',
+  'Puffs|3D space clouds': 'Puffs|3D space clouds',
+  'Particles|3D space clouds': 'Particles|3D space clouds',
+  // ── 3D space globe stop
+  'Globe stop|3D space': 'Globe stop|3D space',
+  'Search a city|3D space': 'Search a city|3D space',
+  'Latitude|3D space': 'Latitude|3D space',
+  'Longitude|3D space': 'Longitude|3D space',
+  'Altitude|3D space': 'Altitude|3D space',
+  'Not over the globe|3D space': 'Not over the globe|3D space',
+  // ── 3D space orbit view (docs/spec/slides-stage.md, 9.6)
+  'Orbit view|3D space': 'Orbit view|3D space',
+  'View from stop|3D space': 'View from stop|3D space',
+  'Set from view|3D space': 'Set from view|3D space',
+  'Move|3D space gizmo': 'Move|3D space gizmo',
+  'Turn|3D space gizmo': 'Turn|3D space gizmo',
+  'Resize|3D space gizmo': 'Resize|3D space gizmo',
+  // ── 3D space model size
+  'Use a smaller model or remove a model first.|3D space':
+    'Use a smaller model or remove a model first.|3D space',
 }
 
 export type MessageKey = keyof typeof en
