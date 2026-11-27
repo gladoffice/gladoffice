@@ -3045,4 +3045,11 @@ export default {
   'Night|road scenery': '夜',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': '各セクションが停止位置になります',
+  'Fly-through|look group': 'カメラで巡るステージ',
+  'Layout & composition|look group': 'レイアウトと構図',
+  'Type|look group': 'タイポグラフィ',
+  'Colour & ground|look group': '配色と背景',
+  'Pictures|look group': '画像',
+  'Inspired by|look group': 'インスピレーション',
+  'Memes & jokes|look group': 'ミームとジョーク',
 } satisfies Record<MessageKey, string>

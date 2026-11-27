@@ -3091,4 +3091,11 @@ export default {
   'Night|road scenery': 'Malam',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': 'Setiap bahagian ialah hentian',
+  'Fly-through|look group': 'Jelajah kamera',
+  'Layout & composition|look group': 'Susun atur dan komposisi',
+  'Type|look group': 'Tipografi',
+  'Colour & ground|look group': 'Warna dan latar',
+  'Pictures|look group': 'Gambar',
+  'Inspired by|look group': 'Inspirasi',
+  'Memes & jokes|look group': 'Meme dan jenaka',
 } satisfies Record<MessageKey, string>

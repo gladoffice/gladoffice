@@ -3085,4 +3085,11 @@ export default {
   'Night|road scenery': 'Nacht',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': 'Elke sectie is een stoppunt',
+  'Fly-through|look group': 'Cameravlucht',
+  'Layout & composition|look group': 'Indeling en compositie',
+  'Type|look group': 'Typografie',
+  'Colour & ground|look group': 'Kleur en achtergrond',
+  'Pictures|look group': 'Afbeeldingen',
+  'Inspired by|look group': 'Inspiratie',
+  'Memes & jokes|look group': 'Memes en grappen',
 } satisfies Record<MessageKey, string>

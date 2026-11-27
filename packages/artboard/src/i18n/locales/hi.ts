@@ -3054,4 +3054,11 @@ export default {
   'Night|road scenery': 'रात',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': 'हर अनुभाग एक पड़ाव है',
+  'Fly-through|look group': 'कैमरे का सफ़र',
+  'Layout & composition|look group': 'लेआउट और संयोजन',
+  'Type|look group': 'टाइपोग्राफ़ी',
+  'Colour & ground|look group': 'रंग और बैकग्राउंड',
+  'Pictures|look group': 'तस्वीरें',
+  'Inspired by|look group': 'प्रेरणा',
+  'Memes & jokes|look group': 'मीम और चुटकुले',
 } satisfies Record<MessageKey, string>

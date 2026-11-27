@@ -3008,4 +3008,11 @@ export default {
   'Night|road scenery': 'กลางคืน',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': 'แต่ละส่วนคือจุดหยุดหนึ่งจุด',
+  'Fly-through|look group': 'กล้องเคลื่อนผ่านฉาก',
+  'Layout & composition|look group': 'เค้าโครงและองค์ประกอบ',
+  'Type|look group': 'การจัดตัวอักษร',
+  'Colour & ground|look group': 'สีและพื้นหลัง',
+  'Pictures|look group': 'ภาพ',
+  'Inspired by|look group': 'แรงบันดาลใจ',
+  'Memes & jokes|look group': 'มีมและมุกตลก',
 } satisfies Record<MessageKey, string>

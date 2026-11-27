@@ -3043,4 +3043,11 @@ export default {
   'Night|road scenery': '밤',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': '각 섹션이 정지 지점입니다',
+  'Fly-through|look group': '연속 카메라 이동',
+  'Layout & composition|look group': '레이아웃과 구도',
+  'Type|look group': '타이포그래피',
+  'Colour & ground|look group': '색상과 배경',
+  'Pictures|look group': '이미지',
+  'Inspired by|look group': '영감의 원천',
+  'Memes & jokes|look group': '밈과 유머',
 } satisfies Record<MessageKey, string>

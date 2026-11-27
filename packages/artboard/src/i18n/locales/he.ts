@@ -2986,4 +2986,11 @@ export default {
   'Night|road scenery': 'לילה',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': 'כל מקטע הוא תחנה',
+  'Fly-through|look group': 'תנועת מצלמה רציפה',
+  'Layout & composition|look group': 'פריסה וקומפוזיציה',
+  'Type|look group': 'טיפוגרפיה',
+  'Colour & ground|look group': 'צבע ורקע',
+  'Pictures|look group': 'תמונות',
+  'Inspired by|look group': 'השראה',
+  'Memes & jokes|look group': 'ממים ובדיחות',
 } satisfies Record<MessageKey, string>

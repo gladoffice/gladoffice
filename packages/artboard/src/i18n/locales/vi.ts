@@ -3046,4 +3046,11 @@ export default {
   'Night|road scenery': 'Ban đêm',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': 'Mỗi phần là một điểm dừng',
+  'Fly-through|look group': 'Hành trình máy quay',
+  'Layout & composition|look group': 'Dàn trang và bố cục',
+  'Type|look group': 'Kiểu chữ',
+  'Colour & ground|look group': 'Màu sắc và nền',
+  'Pictures|look group': 'Hình ảnh',
+  'Inspired by|look group': 'Nguồn cảm hứng',
+  'Memes & jokes|look group': 'Meme và trò đùa',
 } satisfies Record<MessageKey, string>

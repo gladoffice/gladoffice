@@ -3004,4 +3004,11 @@ export default {
   'Night|road scenery': 'ليل',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': 'كل قسم هو نقطة توقف',
+  'Fly-through|look group': 'جولة بالكاميرا',
+  'Layout & composition|look group': 'التخطيط والتكوين',
+  'Type|look group': 'التصميم الطباعي',
+  'Colour & ground|look group': 'الألوان والخلفيات',
+  'Pictures|look group': 'الصور',
+  'Inspired by|look group': 'مصادر الإلهام',
+  'Memes & jokes|look group': 'الميمات والنكات',
 } satisfies Record<MessageKey, string>
