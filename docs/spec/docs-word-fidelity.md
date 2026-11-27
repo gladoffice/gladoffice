@@ -127,6 +127,7 @@ Tests:
   like a keepNext paragraph: it keeps with the block after it.
 
 Tests (`apps/docs/tests/keepnext-chain-overlong.test.ts`): `an overlong keepNext chain starts on a fresh page`
+
 - **A paragraph ending in a page break has one line**, also when run marks nest around the
   break (`<em><span><br></span></em>`, an italic run): the editor's phantom line after it is
   hidden, so a break-only paragraph at the bottom of a cover fits there as in Word instead of
@@ -148,6 +149,7 @@ Tests: `packages/docx-engine/tests/sectbreak-page-break.test.ts`: `a section-bre
 holding a page break keeps the break`; `apps/docs/tests/sectbreak-page-break-measure.test.ts`:
 `a section-break strip holding a page break turns the page after it`, `an empty section-break
 strip stays out of the flow`
+
 - **The break line of a leading page break is as tall as the break's own run.** A paragraph
   that opens with a page break keeps the break's line on the page before; Word sizes that
   line by the break run (its own size, else the paragraph style's), not by the bigger text
