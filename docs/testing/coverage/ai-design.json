@@ -808,6 +808,16 @@
       "note": "the CASES row setSiteSettings of surface-ops.test.ts"
     },
     {
+      "id": "op.setPage",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/design-semantics.test.ts › setPage changes the page role and sets or removes website post metadata",
+        "packages/cli/tests/design.test.ts › publishes the op catalog to guide and the MCP tools"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.splitElement",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/video-clips.ts",
