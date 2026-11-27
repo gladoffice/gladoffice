@@ -9,7 +9,7 @@
  */
 import type { Stage } from '../../types-stage'
 import { stageRuntime, type StageRuntime } from '../space/needs'
-import type { StageKindModule, StageLayer } from '../kind'
+import { PHONE_QUERY, type StageKindModule, type StageLayer } from '../kind'
 import { scrollT } from '../driver'
 import { playStageMove } from '../play'
 import { stageTrack, type StageStopRef, type Track } from '../track'
@@ -44,8 +44,6 @@ export interface SlideEventDetail {
 
 const reducedMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-/** the site's phone breakpoint (export/html/responsive): a kind may show stills there (2.5) */
-const PHONE = '(max-width: 639.98px)'
 /** phones and coarse pointers without hover: the light mode (2.6) */
 const lightMode = () =>
   typeof matchMedia === 'function' &&
@@ -263,7 +261,7 @@ export function runSite(
   }
   const stillsOnly = () =>
     reducedMotion() ||
-    (!!kind.stillsOnPhone && typeof matchMedia === 'function' && matchMedia(PHONE).matches)
+    (!!kind.stillsOnPhone && typeof matchMedia === 'function' && matchMedia(PHONE_QUERY).matches)
   let layer: StageLayer | null = null
   let host: HTMLElement | null = null
   const light = lightMode()

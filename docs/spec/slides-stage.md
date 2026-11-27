@@ -354,10 +354,10 @@ scroll()')`), the parts that are linear in the world position (a strip's paralla
   page scales it to the viewport's width, both from the viewport's top; the layer's box is
   that frame, so the object is the editor's picture of the stop, scaled (owner report,
   2026-11-27: the chair beside its floor, squashed or off-screen). Acceptance: `places a
-  website's design frame as its page places its content` (`stage/model/pose.test.ts`), `a
-  phone shows the sections' stills and makes no live layer; wider, the live layer in the
-  design's space` (`stage/site/runtime.test.ts`), Chromium `a presented model stage draws
-  each stop as the editor's stage view does` (`e2e/web/web-present.spec.ts`).
+website's design frame as its page places its content` (`stage/model/pose.test.ts`), `a
+phone shows the sections' stills and makes no live layer; wider, the live layer in the
+design's space` (`stage/site/runtime.test.ts`), Chromium `a presented model stage draws
+each stop as the editor's stage view does` (`e2e/web/web-present.spec.ts`).
 - **The last sections** (owner report, 2026-11-27: the chair shrank at once at the very end):
   a section whose top lies below the end of the page's scroll cannot be scrolled to; the
   stops of those sections are spread evenly between the last top the page reaches and the
@@ -372,6 +372,17 @@ Thumbnails, phones and the website on a coarse pointer: a strip drops its far la
 parallax (it stands still) and draws the hero at 12 frames a second; a road draws its light
 field with a third of the strands and specks and no bloom, and no billboard past the next
 one; a model draws at device pixel ratio 1 and plays `burst` as `straight`.
+
+- **Stills on phones** (coordinator, 2026-11-27; the website rule of 2.5 for every host): a
+  kind marked `stillsOnPhone` (the model) mounts no live layer in `StageBackdrop` when the
+  shot is in the light mode or the window is phone-width (`PHONE_QUERY`, `stage/kind.ts`,
+  `max-width: 639.98px`, the website runtime's breakpoint): the backdrop draws the kind's
+  still at the nearest stop (`Math.round(t)`) instead, so a move is a cut, as reduced motion
+  cuts it. That covers the editor's canvas, Present (its moves cut: no live layer to move)
+  and a video's preview and Play full screen alike. Acceptance
+  (`components/canvas/StageBackdrop-phone.test.ts`): `a model stage on a phone draws the still and
+mounts no layer in a deck`, `a model stage on a phone draws the still and mounts no layer in
+the video preview`.
 
 ### 2.7 Videos
 
@@ -402,9 +413,8 @@ t)` as the export's 2-D matrices (`planeMatrix`), nearer in front. Paused, the f
 - **Reduced motion** (the system setting): a cut, as in Present (2.4): from the move's first
   moment the stage stands at the arriving stop and only the arriving scene shows. The export
   always plays the move.
-- **Phones:** the preview's layer draws in the light mode (2.6) on a phone-width window. A
-  kind that shows stills on phones in place of a live layer (`stillsOnPhone`, website
-  branch) keeps that rule wherever its live layer is mounted.
+- **Phones:** the preview's layer draws in the light mode (2.6) on a phone-width window; a
+  kind that shows stills on phones (`stillsOnPhone`, 2.6) draws its stills there instead.
 - **Editing:** Page mode and Stage mode as on a deck (4.1): the Stage toggle in the status
   bar, the kind chooser, the kinds' panels, the ribbon (under the timeline, above the pages
   bar; the timeline keeps its place), the transition chips and Preview transition. The words
