@@ -220,6 +220,15 @@ scrolls. Showing a command opens whatever holds it (the More menu, the drawer, t
 on the right tab), scrolls it into view within every scrolling part around it, and then
 spotlights it, as on a wide screen.
 
+The artboard's status bar (owner, 2026-11-27): its view buttons (Slide Master, Outline view,
+Reading View and Slide Sorter in a deck; Stage in a deck and on a website page) are one group
+of the shared toolbar (`ToolbarOverflow`). On a phone (below 40rem) the group's row is only
+as wide as its More (…) button, so every view folds into More at the bar's right end, its menu
+opening upwards, each row with the button's name and command id; from 40rem the buttons show
+as before. Command search finds them there: More opens and the row is spotlit. Test (phone,
+390 × 844): `phone: Slides and Website & App: the status bar's views fold into More and the
+search shows Slide Sorter and Stage there` (`e2e/web/command-search-spotlight.spec.ts`).
+
 ## The index and the adapters
 
 - Each editor gives `QuickAccess` a `search` function returning its **adapter**
@@ -348,10 +357,7 @@ and the adapter read, and a reveal that opens the Pages panel and the menu on a 
 image); the 3D picture group (3D is off) is not listed. In the artboard side panels, the
 motion pickers and parameters (`panels/motion/`), the shape grid, the WordArt gallery, the 3D
 model insert, the motion policy, an effect's trigger and sequence, the Design panel's style
-options and colours and the Draw panel's pen colours carry no ids yet. On a phone (below
-40rem) the status bar hides its view buttons (Slide Master, Outline view, Reading View,
-Slide Sorter, Stage), and the phone UI has no other place for them, so they are not listed
-there; showing them would need new UI (owner's decision).
+options and colours and the Draw panel's pen colours carry no ids yet.
 
 ## Search quality
 

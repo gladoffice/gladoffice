@@ -70,6 +70,10 @@ const NOT_COMMANDS: GuardException[] = [
     reason: 'a clip or a lane of the timeline: rows of its lists',
   },
   { selector: '[data-speaker-notes]', reason: 'the speaker notes’ text: content, not a command' },
+  {
+    selector: '.status-bar .gladoffice-toolbar-more',
+    reason: 'the status bar’s More (…): it holds the folded views, which the search opens',
+  },
 ]
 
 /** the bars' controls that are not commands of their own: a row or tile of a list */

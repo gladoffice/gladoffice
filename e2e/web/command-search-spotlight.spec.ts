@@ -139,3 +139,25 @@ for (const [size, width, height] of [
     await expectShown(page, root, 'toolbar.top.Export')
   })
 }
+
+test("phone: Slides and Website & App: the status bar's views fold into More and the search shows Slide Sorter and Stage there", async ({
+  page,
+}) => {
+  test.slow()
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const [card, query, name, id] of [
+    ['slides', 'slide sorter', 'Slide Sorter', 'panel.status.Slide Sorter'],
+    ['web', 'stage', 'Stage', 'panel.status.stage'],
+  ] as const) {
+    const root = await open(page, card, card === 'slides' ? 'slides' : 'design')
+    // the views are folded: only More shows at the bar's end
+    const more = root.locator('.status-bar .gladoffice-toolbar-more')
+    await expect(more).toBeVisible()
+    await expect(root.locator(`.status-bar [data-command="${id}"]:visible`)).toHaveCount(0)
+    // the search opens More and spotlights the row
+    await show(page, root, query, name)
+    await expect(more).toHaveAttribute('aria-expanded', 'true')
+    await expectShown(page, root, id)
+    await expect(root.locator(`.gladoffice-menu [data-command="${id}"]`)).toBeVisible()
+  }
+})
