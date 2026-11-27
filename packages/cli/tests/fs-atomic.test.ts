@@ -21,7 +21,7 @@ it('a locked CLI output keeps the original intact and explains how to save', asy
   const ops = join(dir, 'ops.json')
   real.writeFileSync(
     ops,
-    JSON.stringify([{ op: 'set_cell', sheet: 'Sales', address: 'B2', value: 9 }]),
+    JSON.stringify([{ op: 'setCell', sheet: 'Sales', address: 'B2', value: 9 }]),
   )
   const before = real.readdirSync(dir).sort()
   vi.mocked(fs.renameSync).mockImplementation(() => {

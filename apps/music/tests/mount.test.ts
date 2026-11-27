@@ -289,11 +289,11 @@ describe('music editor', () => {
     // the controller refuses every edit while read-only
     const controller = new MusicController(parseMusicFile(sample))
     controller.readOnly = true
-    expect(controller.apply([{ op: 'add_bar', section: 'a' }])).toMatchObject({
+    expect(controller.apply([{ op: 'addBar', section: 'a' }])).toMatchObject({
       failure: { error: READ_ONLY },
     })
     controller.readOnly = false
-    expect(controller.apply([{ op: 'add_bar', section: 'a' }])).toHaveProperty('step')
+    expect(controller.apply([{ op: 'addBar', section: 'a' }])).toHaveProperty('step')
   })
 
   it('a file that is not a GladOffice music file says so in plain words', async () => {

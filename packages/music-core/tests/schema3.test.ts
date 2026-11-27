@@ -336,11 +336,11 @@ describe('music schema 3 check and ops', () => {
     expect(checkScore(doc).filter((i) => i.code === 'slur-open')).toEqual([])
   })
 
-  it('music ops set_expression sets and clears schema 3 marks', () => {
+  it('music ops setExpression sets and clears schema 3 marks', () => {
     let doc = score([four()])
     doc = ok(doc, [
       {
-        op: 'set_expression',
+        op: 'setExpression',
         section: 'a',
         bar: 1,
         note: 1,
@@ -351,16 +351,16 @@ describe('music schema 3 check and ops', () => {
         dyn: 'sfz',
       },
       {
-        op: 'set_expression',
+        op: 'setExpression',
         section: 'a',
         bar: 1,
         note: 3,
         orn: { type: 'turn' },
         slur: { end: [1] },
       },
-      { op: 'set_expression', section: 'a', bar: 1, note: 2, trem: { marks: 2 }, ottava: '8va' },
+      { op: 'setExpression', section: 'a', bar: 1, note: 2, trem: { marks: 2 }, ottava: '8va' },
       {
-        op: 'set_expression',
+        op: 'setExpression',
         section: 'a',
         bar: 1,
         note: 4,
@@ -382,7 +382,7 @@ describe('music schema 3 check and ops', () => {
     expect(events[3]!.hairpinText).toEqual({ text: 'dim.' })
     doc = ok(doc, [
       {
-        op: 'set_expression',
+        op: 'setExpression',
         section: 'a',
         bar: 1,
         note: 1,
@@ -398,7 +398,7 @@ describe('music schema 3 check and ops', () => {
       dyn: 'sfz',
     })
     const sharp = ok(score([four()], [{ key: 'A major' }]), [
-      { op: 'set_expression', section: 'a', bar: 1, note: 3, orn: { type: 'trill' } },
+      { op: 'setExpression', section: 'a', bar: 1, note: 3, orn: { type: 'trill' } },
     ])
     // E4 in A major: the trill's upper note is F#4
     expect(sharp.sections[0]!.bars[0]!.notes.melody![2]!.orn).toEqual({ type: 'trill', upper: 66 })

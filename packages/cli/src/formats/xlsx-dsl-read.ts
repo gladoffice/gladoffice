@@ -26,6 +26,7 @@ import {
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
 import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
+import { sheetOpDiagnostic } from '@gladoffice/sheets-core/op-catalog'
 import JSZip from 'jszip'
 import type { SheetFileState, SheetTabOps, WorkbookFileState } from './xlsx-gateway-ops'
 
@@ -92,7 +93,7 @@ export async function readWorkbookMeta(source: Buffer): Promise<WorkbookMeta> {
   }
 }
 
-/** The outline levels the worksheet's rows and columns carry (group_rows / group_cols start from them). */
+/** The outline levels the worksheet's rows and columns carry (groupRows / groupCols start from them). */
 function outlineLevels(xml: string): {
   rowOutline: Map<number, number>
   colOutline: Map<number, number>
@@ -368,7 +369,9 @@ function fillSpec(fill: FillPatch): FillSpec {
 export function describeError(err: unknown): string {
   if (err && typeof err === 'object' && 'issues' in err) {
     const issues = (err as { issues: { path: (string | number)[]; message: string }[] }).issues
-    return issues.map((i) => `${i.path.join('.') || 'batch'}: ${i.message}`).join('; ')
+    return issues
+      .map((i) => `${i.path.join('.') || 'batch'}: ${sheetOpDiagnostic(i.message)}`)
+      .join('; ')
   }
-  return err instanceof Error ? err.message : String(err)
+  return sheetOpDiagnostic(err instanceof Error ? err.message : String(err))
 }

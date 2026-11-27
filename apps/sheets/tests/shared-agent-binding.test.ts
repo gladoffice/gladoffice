@@ -39,7 +39,7 @@ describe('Sheets mount binding', () => {
     const call = {
       id: 'call',
       name: 'propose_operations',
-      input: { summary: 'Edit', operations: [{ op: 'delete_sheet', sheetId: 'total' }] },
+      input: { summary: 'Edit', operations: [{ op: 'deleteSheet', sheetId: 'total' }] },
     }
     expect(value(await binding.surface.assess!({ runId: 'run', call }))).toEqual({
       kind: 'delete-sheets',

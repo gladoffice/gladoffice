@@ -163,9 +163,9 @@ describe('batch modes on slides apply', () => {
 describe('batch modes on sheet apply', () => {
   const ops = (dir: string) =>
     opsFile(dir, 'ops.json', [
-      { op: 'set_cell', sheet: 'table', address: 'C1', value: 'one' },
-      { op: 'set_cell', sheet: 'Nope', address: 'A1', value: 'x' },
-      { op: 'set_cell', sheet: 'table', address: 'C2', value: 'three' },
+      { op: 'setCell', sheet: 'table', address: 'C1', value: 'one' },
+      { op: 'setCell', sheet: 'Nope', address: 'A1', value: 'x' },
+      { op: 'setCell', sheet: 'table', address: 'C2', value: 'three' },
     ])
   const cells = async (xlsx: string) => {
     const r = await run(['sheet', 'read', xlsx, '--range', 'C1:C2', '--json'])
@@ -180,7 +180,7 @@ describe('batch modes on sheet apply', () => {
     expect(r.code).toBe(1)
     expect(r.json().code).toBe('sheet_not_found')
     expect(r.json().detail.batch).toEqual({ total: 3, applied: 0, failed: 1, skipped: 2 })
-    expect(r.json().detail.failures[0]).toMatchObject({ index: 1, op: 'set_cell' })
+    expect(r.json().detail.failures[0]).toMatchObject({ index: 1, op: 'setCell' })
     expect(readFileSync(xlsx).equals(before)).toBe(true)
   })
 
@@ -210,7 +210,7 @@ describe('batch modes on sheet apply', () => {
     const dir = tempDir()
     const xlsx = await book(dir)
     const bad = opsFile(dir, 'bad.json', [
-      { op: 'set_cell', sheet: 'Nope', address: 'A1', value: 'x' },
+      { op: 'setCell', sheet: 'Nope', address: 'A1', value: 'x' },
       { op: 'frobnicate' },
     ])
     const r = await run(['sheet', 'apply', xlsx, '--ops', bad, '--mode', 'best-effort', '--json'])
@@ -233,8 +233,8 @@ describe('batch modes on sheet apply', () => {
     const xlsx = await book(dir)
     // structural and content ops mix since sheet apply replays shifts; defined names still refuse
     const mixed = opsFile(dir, 'mixed.json', [
-      { op: 'insert_rows', sheet: 'table', row: 1, count: 1 },
-      { op: 'add_defined_name', name: 'Later', ref: 'table!$B$2' },
+      { op: 'insertRows', sheet: 'table', row: 1, count: 1 },
+      { op: 'addDefinedName', name: 'Later', ref: 'table!$B$2' },
     ])
     const r = await run(['sheet', 'apply', xlsx, '--ops', mixed, '--mode', 'best-effort', '--json'])
     expect(r.code).toBe(1)

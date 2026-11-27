@@ -12,6 +12,7 @@
  */
 import { z } from 'zod'
 import type { AgentToolCall } from '@gladoffice/agent-core'
+import { sheetOpDiagnostic } from '@gladoffice/sheets-core/op-catalog'
 import {
   workbookOperationSchema,
   describeOperationErrors,
@@ -64,7 +65,7 @@ import {
   parseAuditAddress,
   formatPlanSummary,
 } from './tools/format'
-import { canonicalSheetOps } from './op-aliases'
+import { sheetOperationsForEngine } from './op-aliases'
 
 export function executeWorkbookTool(
   call: AgentToolCall,
@@ -566,7 +567,7 @@ export function executeWorkbookTool(
     }
 
     case 'propose_operations': {
-      const rawOps = canonicalSheetOps(call.input.operations)
+      const rawOps = sheetOperationsForEngine(call.input.operations)
       const summaryInput = call.input.summary
       if (!Array.isArray(rawOps) || rawOps.length === 0) {
         return fail(t('aiToolPropose'), 'operations must be a non-empty array')
@@ -576,14 +577,17 @@ export function executeWorkbookTool(
       }
       const parsedOps = z.array(workbookOperationSchema).safeParse(rawOps)
       if (!parsedOps.success) {
-        return fail(t('aiToolPropose'), describeOperationErrors(rawOps, parsedOps.error))
+        return fail(
+          t('aiToolPropose'),
+          sheetOpDiagnostic(describeOperationErrors(rawOps, parsedOps.error)),
+        )
       }
       const operations: WorkbookOperation[] = parsedOps.data
       const outcome = deps.proposeOperations(operations, summaryInput.trim())
       if (!outcome.ok) {
         return fail(
           t('aiToolPropose'),
-          `Rejected — none of the ${operations.length} operation(s) were applied (a batch is all-or-nothing): ${outcome.error}`,
+          `Rejected — none of the ${operations.length} operation(s) were applied (a batch is all-or-nothing): ${sheetOpDiagnostic(outcome.error)}`,
         )
       }
       const summary = summaryInput.trim()
@@ -591,7 +595,8 @@ export function executeWorkbookTool(
         appliedNotices: readonly string[] = [],
       ): ToolExecution | Promise<ToolExecution> => {
         const notes = [...outcome.plan.warnings, ...appliedNotices]
-        const warnings = notes.length > 0 ? `\nNote: ${notes.join('; ')}` : ''
+        const warnings =
+          notes.length > 0 ? `\nNote: ${notes.map(sheetOpDiagnostic).join('; ')}` : ''
         const opCount =
           outcome.plan.cellChanges.length +
           outcome.plan.formatChanges.length +
@@ -604,7 +609,7 @@ export function executeWorkbookTool(
         const formulaCells: { sheetId: string; address: string }[] = outcome.plan.cellChanges
           .filter((c) => c.after.formula)
           .map((c) => ({ sheetId: c.sheetId, address: c.address }))
-        // fill_range / copy_range apply as range-level bulk writes (no
+        // fillRange / copyRange apply as range-level bulk writes (no
         // per-cell plan entries), so read back each target's corners to
         // confirm the write actually landed and its shifted formulas compute.
         for (const op of operations) {
@@ -662,7 +667,7 @@ export function executeWorkbookTool(
       if (!outcome.applied) return finish()
       return outcome.applied.then((applied) => {
         if (applied.ok) return finish(applied.notices)
-        const reason = applied.reason ?? 'unknown reason'
+        const reason = sheetOpDiagnostic(applied.reason ?? 'unknown reason')
         return fail(
           t('aiToolPropose'),
           applied.partiallyApplied

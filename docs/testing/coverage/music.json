@@ -7,7 +7,7 @@
       "files": [
         "packages/music-core/src/ops/schemas.ts"
       ],
-      "pattern": "^  ([a-z_]+): z$",
+      "pattern": "^  ([a-z][a-zA-Z0-9]*): z$",
       "flags": "m",
       "prefix": "op.",
       "min": 41
@@ -96,22 +96,22 @@
   ],
   "commands": [
     {
-      "id": "op.set_bar_notes",
+      "id": "op.setBarNotes",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/bar-notes.test.ts › music ops set_bar_notes writes a melody across bars from compact text",
-        "packages/music-core/tests/bar-notes.test.ts › music ops set_bar_notes writes one voice and keeps the others",
-        "packages/music-core/tests/bar-notes.test.ts › music ops set_bar_notes refuses an overfull bar and says how many beats are free",
-        "packages/music-core/tests/bar-notes.test.ts › music score text round-trips through set_bar_notes over the test fixtures",
-        "packages/music-core/tests/bar-notes.test.ts › set_bar_notes reads the file grammar's examples, velocities and partial ties",
-        "packages/music-core/tests/bar-notes.test.ts › music score text round-trips through set_bar_notes over library pieces",
-        "packages/cli/tests/music-notes.test.ts › music_apply set_bar_notes round-trips the library pieces' bars"
+        "packages/music-core/tests/bar-notes.test.ts › music ops setBarNotes writes a melody across bars from compact text",
+        "packages/music-core/tests/bar-notes.test.ts › music ops setBarNotes writes one voice and keeps the others",
+        "packages/music-core/tests/bar-notes.test.ts › music ops setBarNotes refuses an overfull bar and says how many beats are free",
+        "packages/music-core/tests/bar-notes.test.ts › music score text round-trips through setBarNotes over the test fixtures",
+        "packages/music-core/tests/bar-notes.test.ts › setBarNotes reads the file grammar's examples, velocities and partial ties",
+        "packages/music-core/tests/bar-notes.test.ts › music score text round-trips through setBarNotes over library pieces",
+        "packages/cli/tests/music-notes.test.ts › music_apply setBarNotes round-trips the library pieces' bars"
       ],
       "status": "covered"
     },
     {
-      "id": "op.set_note",
+      "id": "op.setNote",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
@@ -120,7 +120,7 @@
       "status": "covered"
     },
     {
-      "id": "op.insert_note",
+      "id": "op.insertNote",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
@@ -130,11 +130,11 @@
       "status": "covered"
     },
     {
-      "id": "op.delete_note",
+      "id": "op.deleteNote",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/lyrics.test.ts › music ops delete_note with a pitch removes one pitch of a chord",
+        "packages/music-core/tests/lyrics.test.ts › music ops deleteNote with a pitch removes one pitch of a chord",
         "packages/music-core/tests/ops.test.ts › music ops keep every bar exactly full"
       ],
       "status": "covered"
@@ -149,7 +149,7 @@
       "status": "covered"
     },
     {
-      "id": "op.add_tuplet",
+      "id": "op.addTuplet",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
@@ -159,7 +159,7 @@
       "status": "covered"
     },
     {
-      "id": "op.remove_tuplet",
+      "id": "op.removeTuplet",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
@@ -168,7 +168,7 @@
       "status": "covered"
     },
     {
-      "id": "op.insert_grace",
+      "id": "op.insertGrace",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
@@ -177,7 +177,7 @@
       "status": "covered"
     },
     {
-      "id": "op.delete_voice",
+      "id": "op.deleteVoice",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
@@ -186,35 +186,35 @@
       "status": "covered"
     },
     {
-      "id": "op.set_expression",
+      "id": "op.setExpression",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/schema2.test.ts › music ops set_expression sets and clears marks",
-        "packages/music-core/tests/schema3.test.ts › music ops set_expression sets and clears schema 3 marks"
+        "packages/music-core/tests/schema2.test.ts › music ops setExpression sets and clears marks",
+        "packages/music-core/tests/schema3.test.ts › music ops setExpression sets and clears schema 3 marks"
       ],
       "status": "covered"
     },
     {
-      "id": "op.set_chord",
+      "id": "op.setChord",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › set_chord writes the root and the bass in upper case"
+        "packages/music-core/tests/ops.test.ts › setChord writes the root and the bass in upper case"
       ],
       "status": "covered"
     },
     {
-      "id": "op.set_bar",
+      "id": "op.setBar",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/schema2.test.ts › music ops set_bar changes the time signature and re-fills the bars it governs"
+        "packages/music-core/tests/schema2.test.ts › music ops setBar changes the time signature and re-fills the bars it governs"
       ],
       "status": "covered"
     },
     {
-      "id": "op.add_bar",
+      "id": "op.addBar",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
@@ -224,7 +224,7 @@
       "status": "covered"
     },
     {
-      "id": "op.delete_bar",
+      "id": "op.deleteBar",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
@@ -233,44 +233,16 @@
       "status": "covered"
     },
     {
-      "id": "op.duplicate_bar",
+      "id": "op.duplicateBar",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › duplicate_bar copies a run of bars as one block"
+        "packages/music-core/tests/ops.test.ts › duplicateBar copies a run of bars as one block"
       ],
       "status": "covered"
     },
     {
-      "id": "op.add_section",
-      "surface": "ai-op",
-      "defined": "packages/music-core/src/ops/schemas.ts",
-      "tests": [
-        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "op.rename_section",
-      "surface": "ai-op",
-      "defined": "packages/music-core/src/ops/schemas.ts",
-      "tests": [
-        "packages/music-core/tests/sections.test.ts › rename_section renames a section and keeps its id, bars and form places"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "op.delete_section",
-      "surface": "ai-op",
-      "defined": "packages/music-core/src/ops/schemas.ts",
-      "tests": [
-        "packages/music-core/tests/sections.test.ts › delete_section removes the section and every place it has in the form",
-        "packages/music-core/tests/sections.test.ts › delete_section refuses the last section and a form that would be empty"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "op.duplicate_section",
+      "id": "op.addSection",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
@@ -279,17 +251,45 @@
       "status": "covered"
     },
     {
-      "id": "op.set_form",
+      "id": "op.renameSection",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/sections.test.ts › renameSection renames a section and keeps its id, bars and form places"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.deleteSection",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/sections.test.ts › deleteSection removes the section and every place it has in the form",
+        "packages/music-core/tests/sections.test.ts › deleteSection refuses the last section and a form that would be empty"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.duplicateSection",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setForm",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
         "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns",
-        "packages/music-core/tests/ops.test.ts › set_form sets the play order, and playback and the MIDI export follow it"
+        "packages/music-core/tests/ops.test.ts › setForm sets the play order, and playback and the MIDI export follow it"
       ],
       "status": "covered"
     },
     {
-      "id": "op.set_global",
+      "id": "op.setGlobal",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
@@ -298,7 +298,7 @@
       "status": "covered"
     },
     {
-      "id": "op.set_track_instrument",
+      "id": "op.setTrackInstrument",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
@@ -307,7 +307,7 @@
       "status": "covered"
     },
     {
-      "id": "op.set_track_mix",
+      "id": "op.setTrackMix",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
@@ -316,16 +316,16 @@
       "status": "covered"
     },
     {
-      "id": "op.set_section_mix",
+      "id": "op.setSectionMix",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › set_section_mix sets and clears a track's level and mute in one section"
+        "packages/music-core/tests/ops.test.ts › setSectionMix sets and clears a track's level and mute in one section"
       ],
       "status": "covered"
     },
     {
-      "id": "op.set_track_pattern",
+      "id": "op.setTrackPattern",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
@@ -334,17 +334,17 @@
       "status": "covered"
     },
     {
-      "id": "op.set_master",
+      "id": "op.setMaster",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
         "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns",
-        "packages/music-core/tests/master.test.ts › music ops set_master stores compression only when it is not the default"
+        "packages/music-core/tests/master.test.ts › music ops setMaster stores compression only when it is not the default"
       ],
       "status": "covered"
     },
     {
-      "id": "op.set_meta",
+      "id": "op.setMeta",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
@@ -353,79 +353,79 @@
       "status": "covered"
     },
     {
-      "id": "op.add_track",
+      "id": "op.addTrack",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/tracks.test.ts › music ops add_track adds notes and auto tracks with their role's defaults"
+        "packages/music-core/tests/tracks.test.ts › music ops addTrack adds notes and auto tracks with their role's defaults"
       ],
       "status": "covered"
     },
     {
-      "id": "op.delete_track",
+      "id": "op.deleteTrack",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/tracks.test.ts › music ops delete_track removes its notes and overrides and keeps one track"
+        "packages/music-core/tests/tracks.test.ts › music ops deleteTrack removes its notes and overrides and keeps one track"
       ],
       "status": "covered"
     },
     {
-      "id": "op.duplicate_track",
+      "id": "op.duplicateTrack",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/tracks.test.ts › music ops duplicate_track copies notes, overrides, instrument and mix"
+        "packages/music-core/tests/tracks.test.ts › music ops duplicateTrack copies notes, overrides, instrument and mix"
       ],
       "status": "covered"
     },
     {
-      "id": "op.move_track",
+      "id": "op.moveTrack",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/tracks.test.ts › music ops move_track reorders the tracks"
+        "packages/music-core/tests/tracks.test.ts › music ops moveTrack reorders the tracks"
       ],
       "status": "covered"
     },
     {
-      "id": "op.set_track_name",
+      "id": "op.setTrackName",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/tracks.test.ts › music ops set_track_name renames a track, trims the name and rejects a blank one"
+        "packages/music-core/tests/tracks.test.ts › music ops setTrackName renames a track, trims the name and rejects a blank one"
       ],
       "status": "covered"
     },
     {
-      "id": "op.set_track_clef",
+      "id": "op.setTrackClef",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/tracks.test.ts › set_track_clef sets, clears and rejects a clef"
+        "packages/music-core/tests/tracks.test.ts › setTrackClef sets, clears and rejects a clef"
       ],
       "status": "covered"
     },
     {
-      "id": "op.freeze_track",
+      "id": "op.freezeTrack",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/tracks.test.ts › music ops freeze_track writes the arranger's events and renders bit-identically"
+        "packages/music-core/tests/tracks.test.ts › music ops freezeTrack writes the arranger's events and renders bit-identically"
       ],
       "status": "covered"
     },
     {
-      "id": "op.move_notes",
+      "id": "op.moveNotes",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/lyrics.test.ts › music ops move_notes moves pitches diatonically and chromatically, spelled in the key"
+        "packages/music-core/tests/lyrics.test.ts › music ops moveNotes moves pitches diatonically and chromatically, spelled in the key"
       ],
       "status": "covered"
     },
     {
-      "id": "op.delete_notes",
+      "id": "op.deleteNotes",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
@@ -434,7 +434,7 @@
       "status": "covered"
     },
     {
-      "id": "op.clear_bars",
+      "id": "op.clearBars",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
@@ -454,20 +454,20 @@
       "status": "covered"
     },
     {
-      "id": "op.set_lyric",
+      "id": "op.setLyric",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/lyrics.test.ts › music ops set_lyric and set_lyrics write verses and skip rests and tied notes"
+        "packages/music-core/tests/lyrics.test.ts › music ops setLyric and setLyrics write verses and skip rests and tied notes"
       ],
       "status": "covered"
     },
     {
-      "id": "op.set_lyrics",
+      "id": "op.setLyrics",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/lyrics.test.ts › music ops set_lyric and set_lyrics write verses and skip rests and tied notes"
+        "packages/music-core/tests/lyrics.test.ts › music ops setLyric and setLyrics write verses and skip rests and tied notes"
       ],
       "status": "covered"
     },
@@ -481,11 +481,11 @@
       "status": "covered"
     },
     {
-      "id": "op.transpose_piece",
+      "id": "op.transposePiece",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/transpose-piece.test.ts › music ops transpose_piece moves every note, chord symbol and key"
+        "packages/music-core/tests/transpose-piece.test.ts › music ops transposePiece moves every note, chord symbol and key"
       ],
       "status": "covered"
     },

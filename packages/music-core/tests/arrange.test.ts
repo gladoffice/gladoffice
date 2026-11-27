@@ -87,7 +87,7 @@ describe('music arrange', () => {
     expect(events(doc, 'hat').filter((e) => e.start < 8)).toHaveLength(0)
     // a silenced section stays silent; an unknown chord silences the accompaniment there
     const changed = applyMusicOps(doc, [
-      { op: 'set_track_pattern', track: 'pad', section: 'a', pattern: null },
+      { op: 'setTrackPattern', track: 'pad', section: 'a', pattern: null },
     ])
     if ('failure' in changed) throw new Error('rejected')
     expect(events(changed.doc, 'pad').filter((e) => e.start >= 8 && e.start < 40)).toHaveLength(0)

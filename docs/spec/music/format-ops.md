@@ -32,7 +32,7 @@ feature groups of the score model keep the names Schema 2, 3 and 4 (score-model.
 as names, unrelated to the file's `schema`.
 
 **One notation.** The event, bar and pattern strings below are also what the agent
-surface prints and takes (`music_read`, `set_bar_notes`; Op catalog): one grammar for the
+surface prints and takes (`music_read`, `setBarNotes`; Op catalog): one grammar for the
 file, the CLI, MCP and the in-app AI (owner decision, 2026-11-25).
 
 **Versions** (the rule of [docs/format/README.md](../../format/README.md), Versions and
@@ -99,7 +99,7 @@ track added on another merge in git into a valid file`; (`tools/tests/gladmusic-
   characters on one line, numbers exactly as JSON writes them, not rounded); an empty
   `{}` is kept too. It is never interpreted or validated beyond being a JSON object: no
   op, render, check or export reads it, and the ops carry it through untouched; a
-  section or track copied by `duplicate_section` or `duplicate_track` takes a copy of its
+  section or track copied by `duplicateSection` or `duplicateTrack` takes a copy of its
   `extensions`. The interchange formats (MusicXML, MIDI, ABC) and the clipboard, which
   copies bars and notes, never sections or tracks, do not carry it. A new field the
   format itself defines later raises `minor` (or `schema`, when an older reader must not
@@ -122,6 +122,7 @@ added on one branch with a track added on another without a conflict. The exampl
 byte what the writer writes for a tiny song built in the test (`envelopeSong` in
 `packages/music-core/tests/file-text.test.ts`), `extensions` included at all three levels.
 
+<!-- prettier-ignore -->
 ```json
 {
   "format": "gladmusic",
@@ -184,20 +185,20 @@ byte what the writer writes for a tiny song built in the test (`envelopeSong` in
 Tokens separated by one space, in this order: the changes at the bar's start, the chord
 symbols, the marks at its end. An empty string is a bar with none.
 
-| Token                           | Model                                  |
-| ------------------------------- | -------------------------------------- |
-| `key=TEXT`                      | `key` (`key={B minor}`)                |
-| `timeSig=3/4`                   | `timeSig`                              |
-| `partial=96`                    | `partial` (ticks, 192 a whole)         |
-| `tempo=96`                      | `tempo` (BPM)                          |
-| `ramp=80:4`                     | `ramp` (BPM : bars)                    |
-| `tempoAt=96:100,144:90`         | `tempoAt` (tick : BPM, …)              |
-| `segno` `coda` `repeatStart`    | the flags                              |
-| `ending=1,2`                    | `ending`                               |
-| `SYMBOL` or `SYMBOL@BEAT`       | a chord at beat 1, or at `BEAT`; in their stored order |
-| `repeatEnd=2`                   | `repeatEnd`                            |
-| `fine` `toCoda`                 | the flags                              |
-| `jump=dc` `jump=ds`             | `jump`                                 |
+| Token                        | Model                                                  |
+| ---------------------------- | ------------------------------------------------------ |
+| `key=TEXT`                   | `key` (`key={B minor}`)                                |
+| `timeSig=3/4`                | `timeSig`                                              |
+| `partial=96`                 | `partial` (ticks, 192 a whole)                         |
+| `tempo=96`                   | `tempo` (BPM)                                          |
+| `ramp=80:4`                  | `ramp` (BPM : bars)                                    |
+| `tempoAt=96:100,144:90`      | `tempoAt` (tick : BPM, …)                              |
+| `segno` `coda` `repeatStart` | the flags                                              |
+| `ending=1,2`                 | `ending`                                               |
+| `SYMBOL` or `SYMBOL@BEAT`    | a chord at beat 1, or at `BEAT`; in their stored order |
+| `repeatEnd=2`                | `repeatEnd`                                            |
+| `fine` `toCoda`              | the flags                                              |
+| `jump=dc` `jump=ds`          | `jump`                                                 |
 
 A token that is none of the marks is a chord symbol; a symbol that would read as a mark
 or holds a character outside bare text is braced (`{coda}`, `{N.C. 2}@3`).
@@ -224,27 +225,27 @@ an optional exponent): `0x10`, `.5`, `+1`, `01` or `Infinity` is a grammar error
 whole number (a voice, a duration, a tuplet, a slur, a verse, a beat, a tremolo, an
 ending) is the same syntax without fraction or exponent, so it has no leading zero.
 
-| Mark                                                          | Model                                          |
-| ------------------------------------------------------------- | ---------------------------------------------- |
-| `3:2/8`                                                       | `tuplet` (n : m / unit) on a group's first event |
-| `acciaccatura` `appoggiatura`                                 | `grace`                                        |
-| `staccato` `accent` `tenuto` `fermata` `staccatissimo` `marcato` | `art`, one mark each, in order              |
-| `pppp` … `ffff`, `sf` `sfz` `sffz` `fz` `rf` `rfz` `fp` `sfp` `sfpp` `fzp` | `dyn`                    |
-| `hairpin=cresc` `hairpin=dim` `hairpin=end`                    | `hairpin`                                      |
-| `pedal=down` `pedal=up` `pedal=change`                        | `pedal`                                        |
-| `1)` … and then `(1` …                                        | `slur.end`, then `slur.start`, each in order   |
-| `hairpinText=TEXT`, then `dashes`                             | `hairpinText`                                  |
-| `trem=3`, `trem=1,pair`, `trem=2,unmeasured`                  | `trem`                                         |
-| `orn=trill,upper=E5,line`; `lower=`, `accUpper=-1`, `accLower=` | `orn` (auxiliaries as pitches)               |
-| `pizz` `arco`                                                 | `tech`                                         |
-| `ottava=8va` (`8vb` `15ma` `15mb` `end`)                       | `ottava`                                       |
-| `words=TEXT`, one mark per word entry, in order               | `words`                                        |
-| `rehearsal=TEXT`                                              | `rehearsal`                                    |
-| `arp=up` `arp=down`                                           | `arp`                                          |
-| `chordVel=0.5,0.62`                                           | `chordVel`                                     |
-| `pedalAt=48:up,96:down`                                       | `pedalAt` (ticks into the event : pedal, …)    |
-| `lyric=Twin-`, `lyric2=-kle_`, one per verse, in order        | `lyric` (below)                                |
-| `blend`                                                       | `blend`                                        |
+| Mark                                                                       | Model                                            |
+| -------------------------------------------------------------------------- | ------------------------------------------------ |
+| `3:2/8`                                                                    | `tuplet` (n : m / unit) on a group's first event |
+| `acciaccatura` `appoggiatura`                                              | `grace`                                          |
+| `staccato` `accent` `tenuto` `fermata` `staccatissimo` `marcato`           | `art`, one mark each, in order                   |
+| `pppp` … `ffff`, `sf` `sfz` `sffz` `fz` `rf` `rfz` `fp` `sfp` `sfpp` `fzp` | `dyn`                                            |
+| `hairpin=cresc` `hairpin=dim` `hairpin=end`                                | `hairpin`                                        |
+| `pedal=down` `pedal=up` `pedal=change`                                     | `pedal`                                          |
+| `1)` … and then `(1` …                                                     | `slur.end`, then `slur.start`, each in order     |
+| `hairpinText=TEXT`, then `dashes`                                          | `hairpinText`                                    |
+| `trem=3`, `trem=1,pair`, `trem=2,unmeasured`                               | `trem`                                           |
+| `orn=trill,upper=E5,line`; `lower=`, `accUpper=-1`, `accLower=`            | `orn` (auxiliaries as pitches)                   |
+| `pizz` `arco`                                                              | `tech`                                           |
+| `ottava=8va` (`8vb` `15ma` `15mb` `end`)                                   | `ottava`                                         |
+| `words=TEXT`, one mark per word entry, in order                            | `words`                                          |
+| `rehearsal=TEXT`                                                           | `rehearsal`                                      |
+| `arp=up` `arp=down`                                                        | `arp`                                            |
+| `chordVel=0.5,0.62`                                                        | `chordVel`                                       |
+| `pedalAt=48:up,96:down`                                                    | `pedalAt` (ticks into the event : pedal, …)      |
+| `lyric=Twin-`, `lyric2=-kle_`, one per verse, in order                     | `lyric` (below)                                  |
+| `blend`                                                                    | `blend`                                          |
 
 A lyric is `lyric=` (verse 1) or `lyricN=` (verse N, 2 or more), then the syllable;
 verse 1 has the one spelling, so `lyric1=` (or `lyric02=`) is not a mark: a leading `-`
@@ -300,11 +301,14 @@ is the only way to change a score. The editor's UI, the in-app agent and the pha
 and MCP server all call it. The batch is atomic: the first rejected op returns
 `{ index, op, error, reason, usage? }` and the input is untouched. `musicOpCatalogBody()`
 describes the ops for the agent's tool schema (`schemaOpsArray`) and the guide.
+The canonical names are camelCase. The same apply input accepts the former snake_case
+names through the shared op aliases. CLI and MCP answers report the canonical names in
+`detail.aliased`.
 
 A chord symbol typed in lower case is kept with its root and its slash bass in upper
 case (`normalizeChordSymbol`: "am" → "Am", "bbm7/f" → "Bbm7/F"; owner decision #38,
 2026-11-14), so the score never shows "am" beside "Am". Test
-(`packages/music-core/tests/ops.test.ts`): `set_chord writes the root and the bass in
+(`packages/music-core/tests/ops.test.ts`): `setChord writes the root and the bass in
 upper case`.
 
 Addresses: `section` is a section id, `bar` and `note` are 1-based. `track` defaults to the
@@ -312,19 +316,19 @@ first notes track; `voice` (1 or 2) to 1, and `note` counts the events of that v
 (rests and grace notes count). A pitch is a MIDI number or a note name (`"F#5"`); a
 duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4.."`.
 
-| Group      | Ops                                                                                                                                                                               |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| notes      | `set_bar_notes`, `set_note`, `insert_note`, `delete_note`, `transpose`, `move_notes`, `add_tuplet`, `remove_tuplet`, `insert_grace`, `delete_voice`                               |
-| expression | `set_expression` (dynamic, hairpin, pedal, articulations of an event)                                                                                                             |
-| lyrics     | `set_lyric`, `set_lyrics`                                                                                                                                                         |
-| clipboard  | `paste`, `delete_notes`, `clear_bars`                                                                                                                                             |
-| harmony    | `set_chord` (validated with tonal, root and slash bass written in upper case: "am" is stored as "Am"; `null` removes), `harmonize`                                                |
-| structure  | `set_bar` (key, time, tempo, ramp, repeats, ending), `add_bar`, `delete_bar`, `duplicate_bar`, `add_section`, `rename_section`, `delete_section`, `duplicate_section`, `set_form` |
-| tracks     | `add_track`, `delete_track`, `duplicate_track`, `move_track`, `set_track_name`, `freeze_track`                                                                                    |
-| sound      | `set_track_instrument`, `set_track_mix`, `set_section_mix`, `set_track_pattern`, `set_master`                                                                                     |
-| song       | `set_global` (bpm, key, time signature), `set_meta`, `transpose_piece`                                                                                                            |
+| Group      | Ops                                                                                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| notes      | `setBarNotes`, `setNote`, `insertNote`, `deleteNote`, `transpose`, `moveNotes`, `addTuplet`, `removeTuplet`, `insertGrace`, `deleteVoice`                                |
+| expression | `setExpression` (dynamic, hairpin, pedal, articulations of an event)                                                                                                     |
+| lyrics     | `setLyric`, `setLyrics`                                                                                                                                                  |
+| clipboard  | `paste`, `deleteNotes`, `clearBars`                                                                                                                                      |
+| harmony    | `setChord` (validated with tonal, root and slash bass written in upper case: "am" is stored as "Am"; `null` removes), `harmonize`                                        |
+| structure  | `setBar` (key, time, tempo, ramp, repeats, ending), `addBar`, `deleteBar`, `duplicateBar`, `addSection`, `renameSection`, `deleteSection`, `duplicateSection`, `setForm` |
+| tracks     | `addTrack`, `deleteTrack`, `duplicateTrack`, `moveTrack`, `setTrackName`, `freezeTrack`                                                                                  |
+| sound      | `setTrackInstrument`, `setTrackMix`, `setSectionMix`, `setTrackPattern`, `setMaster`                                                                                     |
+| song       | `setGlobal` (bpm, key, time signature), `setMeta`, `transposePiece`                                                                                                      |
 
-- `set_bar_notes {section, bar, track?, voice?, notes}` writes whole bars from the text
+- `setBarNotes {section, bar, track?, voice?, notes}` writes whole bars from the text
   `music_read` prints for a track's bar (owner, 2026-11-18; audit M1): `notes` is the
   text after `t1: ` on a bar's line, and `|` starts the next bar (a `|` inside braced
   text `{…}` is not a bar line), so `"G4/4 B4/4 D5/4 B4/4 | C5/2 r/4 G4/4"` writes bars
@@ -332,7 +336,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
   are the file's event grammar (`docs/format/gladmusic.md`, Event strings; above), read
   with `readEvents` and printed with `writeEvents`, so velocities (`@0.8`), partial ties
   (`~E4`), `chordVel`, `pedalAt` and `arp` go through as well, and read → text →
-  `set_bar_notes` → read gives the same text and the same events. For example
+  `setBarNotes` → read gives the same text and the same events. For example
   `"C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1)"`, `"D5/16;acciaccatura C5/4 r/2."`,
   `"E5/8;3:2/8 D5/8 C5/8 B4/4 A4/4 r/4 v2: G4/2. r/4"`. Pitches are note names only (any
   spelling reads); a lyric's hyphens are written as the file writes them (`lyric=Twin-`,
@@ -348,53 +352,53 @@ G4/2 needs 2 beats, 1 beat is free`). A text running past the section's last bar
   counted from the op's `bar`, with the grammar's message (what was given and what was
   expected). The summary counts the bars and events written.
   Tests (`packages/music-core/tests/bar-notes.test.ts`): `music_read prints each bar's
-  events as the file writes them`, `set_bar_notes reads the file grammar's examples,
-  velocities and partial ties`, `set_bar_notes refuses a voice segment with the voice
-  option`, `music score text round-trips through set_bar_notes over library pieces`.
-- `duplicate_bar {section, bar, toBar?}` copies the bar (or the run of bars up to
+events as the file writes them`, `setBarNotes reads the file grammar's examples,
+velocities and partial ties`, `setBarNotes refuses a voice segment with the voice
+option`, `music score text round-trips through setBarNotes over library pieces`.
+- `duplicateBar {section, bar, toBar?}` copies the bar (or the run of bars up to
   `toBar`, as one block) right after itself (after `toBar`). Test
-  (`packages/music-core/tests/ops.test.ts`): `duplicate_bar copies a run of bars as one block`.
+  (`packages/music-core/tests/ops.test.ts`): `duplicateBar copies a run of bars as one block`.
 - `transpose {section, bar?, note?, toBar?, toNote?, steps? | semitones?}` moves a range:
   `steps` moves diatonically in the key (the letter moves, the key signature's accidental
   applies, a chromatic note keeps its offset from the key), `semitones` chromatically.
-- `set_global` with a new time signature re-fills every bar it governs (bars after a
+- `setGlobal` with a new time signature re-fills every bar it governs (bars after a
   `timeSig` change in their section keep theirs): events past the new bar length are
   cut, a shorter bar is padded with rests, drum steps are cut or padded. A new key does
   not move notes; `transpose` does (in each bar's own key).
-- `set_bar {section, bar, key?, timeSig?, partial?, tempo?, ramp?, repeatStart?,
+- `setBar {section, bar, key?, timeSig?, partial?, tempo?, ramp?, repeatStart?,
 repeatEnd?, ending?, segno?, jump?, fine?, toCoda?, coda?, tempoAt?}`: `null` (or `false`)
   removes a field. A change of a bar's length re-fills the bars it now governs, as
-  `set_global` does.
-- `add_tuplet {section, bar, note, n?, m?}` turns an event of length D into a group of n
+  `setGlobal` does.
+- `addTuplet {section, bar, note, n?, m?}` turns an event of length D into a group of n
   events of `D / m` (the first keeps the pitch, the others are rests); `n` defaults to 3,
   `m` to the largest power of two below `n` (3 for a duplet). `D / m` must be a plain duration. The event
-  may not be a grace note or in a group already. `remove_tuplet` turns the group that
+  may not be a grace note or in a group already. `removeTuplet` turns the group that
   holds `note` back into plain events of the group's length (the first keeps its pitch).
-- Inside a tuplet group, `set_note`'s and `insert_note`'s durations are written values
+- Inside a tuplet group, `setNote`'s and `insertNote`'s durations are written values
   and keep the group full (Bar integrity).
-- `insert_grace {section, bar, note, pitch, dur?, kind?}` puts a grace note (default an
-  eighth acciaccatura) before `note`; `delete_note` on a grace note removes it.
-- `delete_voice {section, bar, track?, voice?}` removes a voice (default 2) of the bar.
-- `set_note`'s `chord` sets the other pitches of a chord (`null` or `[]` removes);
+- `insertGrace {section, bar, note, pitch, dur?, kind?}` puts a grace note (default an
+  eighth acciaccatura) before `note`; `deleteNote` on a grace note removes it.
+- `deleteVoice {section, bar, track?, voice?}` removes a voice (default 2) of the bar.
+- `setNote`'s `chord` sets the other pitches of a chord (`null` or `[]` removes);
   `transpose` moves them with the note.
-- `delete_note`'s `pitch` removes only that pitch of a chord (owner, 2026-10-25): the
+- `deleteNote`'s `pitch` removes only that pitch of a chord (owner, 2026-10-25): the
   event keeps its other pitches, with their tie list and chord velocities (the lowest
   one left becomes `pitch` when `pitch` itself goes); a single pitch left becomes a rest
   as without `pitch`. A pitch the event does not have is refused. The pure
   `chordNote(event, pitch)` is the event with that pitch only (its tie and velocity
   kept), which the editor copies as a one-note clip.
-- `set_expression {section, bar, note, dyn?, hairpin?, pedal?, art?, slur?, hairpinText?,
+- `setExpression {section, bar, note, dyn?, hairpin?, pedal?, art?, slur?, hairpinText?,
 trem?, orn?, tech?, ottava?, words?, rehearsal?}`: `null` removes a mark; `art` and
   `words` replace the list (`[]` clears it). An `orn` without `upper`/`lower` takes the
   neighbouring notes of the bar's key (the letter above or below, with the key
   signature's accidental, or the written `accUpper`/`accLower`).
 - `transpose` moves an ornament's auxiliaries with its note.
-- `set_track_instrument` with a new preset starts from that preset's defaults; `params`
+- `setTrackInstrument` with a new preset starts from that preset's defaults; `params`
   must name the preset's parameters, within their ranges.
-- `set_track_pattern {track, pattern, section?, bar?}`: without `section` it sets the
+- `setTrackPattern {track, pattern, section?, bar?}`: without `section` it sets the
   track's default; with it an override; `pattern: null` silences, `"inherit"` removes the
   override.
-- `set_section_mix {section, track?, gainDb?, mute?, cutTails?}` sets a track's level and mute in one
+- `setSectionMix {section, track?, gainDb?, mute?, cutTails?}` sets a track's level and mute in one
   section (Score model, Section mix): `gainDb` −24 to +12 dB, added to the track's level,
   `0` removes it; `mute: false` removes the mute; at least one of the three is given.
   `cutTails: true` (2026-11-21, sound tools; stage 2 run 07 found that rests and `mute`
@@ -412,7 +416,7 @@ trem?, orn?, tech?, ottava?, words?, rehearsal?}`: `null` removes a mark; `art` 
   full and its progressive render) share the cut points (`tailCuts`,
   `packages/music-core/src/synth/cuts.ts`), so they agree. The file stores
   `sections[].cutTails: true` and `sections[].mix.<track>.cutTails: true`, like the
-  section mix. Tests (`packages/music-core/tests/cut-tails.test.ts`): `set_section_mix
+  section mix. Tests (`packages/music-core/tests/cut-tails.test.ts`): `setSectionMix
 cutTails sets and clears the cut for one track or the whole section`, `a gap section with
 cutTails after a ringing pad renders at digital silence after the fade`, `without cutTails
 the pad's release and the reverb tail ring into the gap`, `cutTails on one track cuts only
@@ -420,14 +424,14 @@ that track's notes`, `the reverb takes the section's own sound after a cut`, `th
 renderer and its progressive render match renderScore with cut tails`, `a file with
 cutTails round-trips and a file without it reads unchanged`. Deleting
   a track removes its section mix, duplicating copies it, freezing keeps it; duplicating a
-  section copies its mix. Tests (`packages/music-core/tests/ops.test.ts`): `set_section_mix
+  section copies its mix. Tests (`packages/music-core/tests/ops.test.ts`): `setSectionMix
 sets and clears a track's level and mute in one section`, `a section mix follows its track
 when it is deleted, duplicated or frozen`; (`packages/music-core/tests/synth.test.ts`):
   `a section mix mutes or lowers a track in that section only`;
   (`packages/music-core/tests/file.test.ts`): `a section mix names known tracks`.
-- `set_note`'s `blend` (`true` or `false`) makes a chord sound as one voice (Lyrics and
+- `setNote`'s `blend` (`true` or `false`) makes a chord sound as one voice (Lyrics and
   blended chords); a note without a chord cannot blend.
-- `move_notes {section, notes: [{bar, note, voice?}], track?, steps? | semitones?,
+- `moveNotes {section, notes: [{bar, note, voice?}], track?, steps? | semitones?,
 ticks?}` is the drag of selected notes: `steps` moves each note diatonically in its
   bar's key and `semitones` chromatically (with its chord, tie list and ornament
   auxiliaries, as `transpose` does); rests are left alone. Pitches are stored as MIDI
@@ -441,9 +445,9 @@ ticks?}` is the drag of selected notes: `steps` moves each note diatonically in 
   is what the editor previews while dragging. A ref's `pitch` moves only that pitch of
   the chord (owner, 2026-10-25): its tie entry and velocity go with it, the other
   pitches stay, and a move onto another pitch of the same chord is refused.
-- `set_lyric {section, bar, note, track?, voice?, verse?, text, syllabic?, extend?}` sets
+- `setLyric {section, bar, note, track?, voice?, verse?, text, syllabic?, extend?}` sets
   one note's syllable of a verse (default 1; `text: null` removes it; `syllabic`
-  `single` is stored as no `syllabic`). `set_lyrics {section, bar, note?, track?, voice?,
+  `single` is stored as no `syllabic`). `setLyrics {section, bar, note?, track?, voice?,
 verse?, text}` writes a phrase from text over successive notes of the voice from
   `note` (default 1), across bars: spaces end words, hyphens split syllables
   (`Twin-kle`), and each `_` (alone or ending a syllable, `star__`) holds the syllable
@@ -453,26 +457,26 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
   rejected. `splitLyrics(text)` is the pure split.
 - `harmonize {section, bar?, toBar?, track?, voice?}` replaces the chord symbols of the
   bars (default the whole section) with the harmonizer's suggestions (Harmonizer).
-- `transpose_piece {semitones}` (−24 to 24) transposes the whole piece chromatically: every
+- `transposePiece {semitones}` (−24 to 24) transposes the whole piece chromatically: every
   note of every notes track (chord notes, tie pitches and ornament auxiliaries with it),
   except tracks whose preset is a drum voice (their notes are kit places); every chord
   symbol (its root and slash bass spelled in the bar's new key); the global key and every
   bar's key change. A new key takes the tonic with the fewest accidentals: C, D♭, D, E♭,
   E, F, F♯, G, A♭, A, B♭, B in major and C, C♯, D, E♭, E, F, F♯, G, G♯, A, B♭, B in minor.
   Auto tracks follow the chords. A note moved outside MIDI 0–127 rejects the batch.
-- The track ops are in Tracks; `paste`, `delete_notes` and `clear_bars` in Clipboard.
+- The track ops are in Tracks; `paste`, `deleteNotes` and `clearBars` in Clipboard.
 
 ## Tracks
 
-| Op                | Fields                                                      | What                                                             |
-| ----------------- | ----------------------------------------------------------- | ---------------------------------------------------------------- |
-| `add_track`       | `kind?`, `role?`, `drum?`, `preset?`, `name?`, `id?`, `at?` | add a notes track (default) or an auto track                     |
-| `delete_track`    | `track`                                                     | remove it with its notes and pattern overrides                   |
-| `duplicate_track` | `track`, `name?`                                            | copy it right after itself: notes, overrides, instrument, mix and extensions |
-| `move_track`      | `track`, `to`                                               | move it to 1-based place `to` in the track list                  |
-| `set_track_name`  | `track`, `name`                                             | rename it; its id, notes and sound stay                          |
-| `set_track_clef`  | `track`, `clef` (`null`: chosen again)                      | the clef its staff shows: treble, bass, alto or tenor            |
-| `freeze_track`    | `track`                                                     | turn an auto track into a notes track that sounds the same       |
+| Op               | Fields                                                      | What                                                                         |
+| ---------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `addTrack`       | `kind?`, `role?`, `drum?`, `preset?`, `name?`, `id?`, `at?` | add a notes track (default) or an auto track                                 |
+| `deleteTrack`    | `track`                                                     | remove it with its notes and pattern overrides                               |
+| `duplicateTrack` | `track`, `name?`                                            | copy it right after itself: notes, overrides, instrument, mix and extensions |
+| `moveTrack`      | `track`, `to`                                               | move it to 1-based place `to` in the track list                              |
+| `setTrackName`   | `track`, `name`                                             | rename it; its id, notes and sound stay                                      |
+| `setTrackClef`   | `track`, `clef` (`null`: chosen again)                      | the clef its staff shows: treble, bass, alto or tenor                        |
+| `freezeTrack`    | `track`                                                     | turn an auto track into a notes track that sounds the same                   |
 
 - **Defaults.** `role` is `melody` (notes tracks only, the default), `pad`, `arp`, `bass`
   or `drums`; `drum` picks a kit part, `kick` (default), `snare` or `hat`. A new track
@@ -484,10 +488,10 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
   its stage seat from the default import mix instead: pan −0.5, +0.55, −0.2 or +0.2,
   0 dB, reverb send 0.3. Ids are made from the name, unique (`id` must be free). An auto
   track needs a role other than `melody`. A score keeps at most 64 tracks and at least
-  one; `add_track` and `duplicate_track` past 64 and `delete_track` of the last track
-  are rejected. `duplicate_track`'s copy keeps the name unless `name` is given; it
-  takes a copy of the track's `extensions`, as `duplicate_section`'s copy takes the section's.
-- **Names** (`set_track_name`, owner, 2026-11-02). `name` is trimmed and then 1 to 80
+  one; `addTrack` and `duplicateTrack` past 64 and `deleteTrack` of the last track
+  are rejected. `duplicateTrack`'s copy keeps the name unless `name` is given; it
+  takes a copy of the track's `extensions`, as `duplicateSection`'s copy takes the section's.
+- **Names** (`setTrackName`, owner, 2026-11-02). `name` is trimmed and then 1 to 80
   characters; a blank name is rejected. The track keeps its id, so ops that address it
   and pattern overrides are unaffected. The name is stored exactly as given: exports
   (MusicXML `part-name`, the MIDI track name, ABC `V:` names) use it, and the editor shows
@@ -500,7 +504,7 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
   clef its instrument's range sits in (a range centred below middle C takes the bass
   clef), so a new cello, double bass, bassoon, tuba or bass guitar track starts in the
   bass clef. A track whose preset is a drum voice always has the percussion staff, and
-  `set_track_clef` on it, or on an auto track, is rejected. A clef moves no note: it
+  `setTrackClef` on it, or on an auto track, is rejected. A clef moves no note: it
   changes where notes are drawn, where a click writes and where a first typed letter
   lands. Interchange:
   - **MusicXML** writes every part's (or staff's) clef, set or chosen, in its first
@@ -514,7 +518,7 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
   - **MIDI** has no clef: an import leaves every clef to be chosen, an export writes none.
   - The score PDF and images draw the same clefs as the editor.
 
-  Tests (`packages/music-core/tests/tracks.test.ts`): `set_track_clef sets, clears and
+  Tests (`packages/music-core/tests/tracks.test.ts`): `setTrackClef sets, clears and
 rejects a clef`, `a track without a clef takes it from its notes or its instrument's
 range`; (`packages/music-core/tests/musicxml.test.ts`) `MusicXML writes and reads each
 track's clef`; (`packages/music-core/tests/abc.test.ts`) `ABC writes and reads a
@@ -522,7 +526,7 @@ voice's clef`; (`apps/music/tests/layout.test.ts`) `alto and tenor staves draw n
 and take clicks on their own lines`; (`apps/music/tests/ui2.test.ts`) `the track's
 Clef choice sets and clears its clef`.
 
-- **Freeze** (`freeze_track`). The track becomes a notes track with the same id, name,
+- **Freeze** (`freezeTrack`). The track becomes a notes track with the same id, name,
   instrument and mix, written from `arrange()`'s events for it: each event takes the
   lowest voice (1 to 8) that is free at its start, is cut at bar lines into notes tied
   across them, and gaps are rests; a pad's chord is one blended note (`blend`), every
@@ -572,7 +576,7 @@ last event is never tied. A version other than 1 is not a clip (`parseClip` retu
 nothing), so a later app can change the payload without misreading.
 
 - A clip in a `paste` op may write pitches as note names (`"F#5"`, chords `["E4","G4"]`)
-  and durations as the short form (`"4"`, `"8."`), as `set_note` takes them (audit U9);
+  and durations as the short form (`"4"`, `"8."`), as `setNote` takes them (audit U9);
   they are stored as MIDI numbers and `{base, dots?}`. A wrong one is refused as
   `clip.events.0.pitch: expected a MIDI number 0-127 or a note name such as "F#5", got
 "H4"`. The clipboard file format itself is unchanged.
@@ -595,9 +599,9 @@ nothing), so a later app can change the payload without misreading.
     signature change does, and the clip's chords replace the bars' chords (those past
     the bar's beats are dropped). Bar changes (key, time, tempo, repeats) are not
     pasted. Overwrite stops at the section's end.
-- `delete_notes {section, bar, note?, toBar?, toNote?, track?, voice?}` turns the notes
+- `deleteNotes {section, bar, note?, toBar?, toNote?, track?, voice?}` turns the notes
   of a range of one voice (as `transpose` addresses it) into rests and removes its grace
-  notes; `clear_bars {section, bar, toBar?, tracks?, chords?}` empties whole bars of the
+  notes; `clearBars {section, bar, toBar?, tracks?, chords?}` empties whole bars of the
   notes tracks (default every one) and, with `chords: true`, their chord symbols.
 - **Other applications.** `clipToMusicXml(clip, {key?, timeSig?, bpm?})` writes the clip
   as a MusicXML 4.0 document (a notes clip flows over bars of `timeSig` from the bar's

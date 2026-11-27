@@ -173,10 +173,10 @@ describe('music schema 2 ops', () => {
   it('music ops keep every voice of every bar exactly full', () => {
     let doc = score([four(), four()])
     doc = ok(doc, [
-      { op: 'set_note', section: 'a', bar: 1, note: 1, voice: 2, pitch: 48, dur: '2' },
-      { op: 'insert_note', section: 'a', bar: 1, note: 2, voice: 2, pitch: 50, dur: '8.' },
-      { op: 'set_note', section: 'a', bar: 1, note: 1, dur: '32' },
-      { op: 'set_note', section: 'a', bar: 2, note: 2, dur: '4..' },
+      { op: 'setNote', section: 'a', bar: 1, note: 1, voice: 2, pitch: 48, dur: '2' },
+      { op: 'insertNote', section: 'a', bar: 1, note: 2, voice: 2, pitch: 50, dur: '8.' },
+      { op: 'setNote', section: 'a', bar: 1, note: 1, dur: '32' },
+      { op: 'setNote', section: 'a', bar: 2, note: 2, dur: '4..' },
       { op: 'transpose', section: 'a', bar: 1, voice: 2, semitones: 12 },
     ])
     full(doc)
@@ -185,7 +185,7 @@ describe('music schema 2 ops', () => {
     expect(voiceEvents(bar(doc, 1), 1)[0]).toMatchObject({ pitch: 60, dur: { base: 32 } })
     expect(checkScore(doc).filter((i) => i.code.startsWith('bar-'))).toEqual([])
     const voiceOne = voiceEvents(bar(doc, 1), 1)
-    doc = undoable(doc, [{ op: 'delete_voice', section: 'a', bar: 1 }])
+    doc = undoable(doc, [{ op: 'deleteVoice', section: 'a', bar: 1 }])
     expect(bar(doc, 1).some((e) => e.voice === 2)).toBe(false)
     // voice 1 is left as it was, and the bar still holds exactly its time
     expect(bar(doc, 1)).toEqual(voiceOne)
@@ -193,7 +193,7 @@ describe('music schema 2 ops', () => {
   })
 
   it('music ops make and remove a triplet', () => {
-    let doc = ok(score([four()]), [{ op: 'add_tuplet', section: 'a', bar: 1, note: 2 }])
+    let doc = ok(score([four()]), [{ op: 'addTuplet', section: 'a', bar: 1, note: 2 }])
     expect(bar(doc, 1).slice(1, 4)).toEqual([
       { pitch: 62, dur: { base: 8 }, tuplet: { n: 3, m: 2, unit: 8 } },
       { pitch: null, dur: { base: 8 } },
@@ -202,15 +202,15 @@ describe('music schema 2 ops', () => {
     full(doc)
     // a half into a quintuplet of eighths: 5 in the time of 4
     doc = ok(doc, [
-      { op: 'set_note', section: 'a', bar: 1, note: 5, dur: '2' },
-      { op: 'add_tuplet', section: 'a', bar: 1, note: 5, n: 5 },
+      { op: 'setNote', section: 'a', bar: 1, note: 5, dur: '2' },
+      { op: 'addTuplet', section: 'a', bar: 1, note: 5, n: 5 },
     ])
     expect(bar(doc, 1)[4]!.tuplet).toEqual({ n: 5, m: 4, unit: 8 })
     full(doc)
-    expect(fail(doc, [{ op: 'add_tuplet', section: 'a', bar: 1, note: 3 }]).error).toMatch(
+    expect(fail(doc, [{ op: 'addTuplet', section: 'a', bar: 1, note: 3 }]).error).toMatch(
       /in a tuplet already/,
     )
-    doc = ok(doc, [{ op: 'remove_tuplet', section: 'a', bar: 1, note: 3 }])
+    doc = ok(doc, [{ op: 'removeTuplet', section: 'a', bar: 1, note: 3 }])
     expect(bar(doc, 1).slice(0, 3)).toEqual([
       { pitch: 60, dur: { base: 4 } },
       { pitch: 62, dur: { base: 4 } },
@@ -219,7 +219,7 @@ describe('music schema 2 ops', () => {
     full(doc)
     // a duplet: a dotted quarter as two eighths in the time of three
     const duplet = ok(score([[{ pitch: 60, dur: { base: 4, dots: 1 } }, n(62, 8), n(64, 2)]]), [
-      { op: 'add_tuplet', section: 'a', bar: 1, note: 1, n: 2 },
+      { op: 'addTuplet', section: 'a', bar: 1, note: 1, n: 2 },
     ])
     expect(bar(duplet, 1)[0]!.tuplet).toEqual({ n: 2, m: 3, unit: 8 })
     full(duplet)
@@ -227,9 +227,9 @@ describe('music schema 2 ops', () => {
 
   it('a triplet survives the saved file, the MusicXML export and the MIDI export', async () => {
     const doc = undoable(score([four()]), [
-      { op: 'add_tuplet', section: 'a', bar: 1, note: 2 },
-      { op: 'set_note', section: 'a', bar: 1, note: 3, pitch: 64 },
-      { op: 'set_note', section: 'a', bar: 1, note: 4, pitch: 65 },
+      { op: 'addTuplet', section: 'a', bar: 1, note: 2 },
+      { op: 'setNote', section: 'a', bar: 1, note: 3, pitch: 64 },
+      { op: 'setNote', section: 'a', bar: 1, note: 4, pitch: 65 },
     ])
     const triplet = { n: 3, m: 2, unit: 8 } as const
     const written = [
@@ -268,8 +268,8 @@ describe('music schema 2 ops', () => {
   })
 
   it('music ops change a duration inside a tuplet within the group', () => {
-    let doc = ok(score([four()]), [{ op: 'add_tuplet', section: 'a', bar: 1, note: 1 }])
-    doc = ok(doc, [{ op: 'set_note', section: 'a', bar: 1, note: 1, dur: '4' }])
+    let doc = ok(score([four()]), [{ op: 'addTuplet', section: 'a', bar: 1, note: 1 }])
+    doc = ok(doc, [{ op: 'setNote', section: 'a', bar: 1, note: 1, dur: '4' }])
     expect(
       bar(doc, 1)
         .slice(0, 3)
@@ -280,11 +280,11 @@ describe('music schema 2 ops', () => {
       [62, 4, false],
     ])
     full(doc)
-    expect(fail(doc, [{ op: 'set_note', section: 'a', bar: 1, note: 1, dur: '2' }]).error).toMatch(
+    expect(fail(doc, [{ op: 'setNote', section: 'a', bar: 1, note: 1, dur: '2' }]).error).toMatch(
       /crosses/,
     )
     // an insert inside the group is cut at the group's end
-    doc = ok(doc, [{ op: 'insert_note', section: 'a', bar: 1, note: 2, pitch: 61, dur: '16' }])
+    doc = ok(doc, [{ op: 'insertNote', section: 'a', bar: 1, note: 2, pitch: 61, dur: '16' }])
     expect(
       bar(doc, 1)
         .slice(0, 4)
@@ -300,41 +300,41 @@ describe('music schema 2 ops', () => {
 
   it('music ops insert and delete a grace note without bar time', () => {
     let doc = ok(score([four()]), [
-      { op: 'insert_grace', section: 'a', bar: 1, note: 2, pitch: 'D5', kind: 'appoggiatura' },
+      { op: 'insertGrace', section: 'a', bar: 1, note: 2, pitch: 'D5', kind: 'appoggiatura' },
     ])
     expect(bar(doc, 1)[1]).toEqual({ pitch: 74, dur: { base: 8 }, grace: 'appoggiatura' })
     expect(bar(doc, 1)).toHaveLength(5)
     full(doc)
     // a duration change on it does not move the bar
-    doc = ok(doc, [{ op: 'set_note', section: 'a', bar: 1, note: 2, dur: '16' }])
+    doc = ok(doc, [{ op: 'setNote', section: 'a', bar: 1, note: 2, dur: '16' }])
     full(doc)
     expect(
-      fail(doc, [{ op: 'set_note', section: 'a', bar: 1, note: 2, pitch: null }]).error,
+      fail(doc, [{ op: 'setNote', section: 'a', bar: 1, note: 2, pitch: null }]).error,
     ).toMatch(/not a rest/)
-    doc = ok(doc, [{ op: 'delete_note', section: 'a', bar: 1, note: 2 }])
+    doc = ok(doc, [{ op: 'deleteNote', section: 'a', bar: 1, note: 2 }])
     expect(bar(doc, 1)).toEqual(four())
   })
 
-  it('music ops set_bar changes the time signature and re-fills the bars it governs', () => {
+  it('music ops setBar changes the time signature and re-fills the bars it governs', () => {
     let doc = score(
       [four(), four(), four(), four()],
       [{}, {}, { chords: [{ beat: 4, symbol: 'G' }] }],
     )
-    doc = ok(doc, [{ op: 'set_bar', section: 'a', bar: 3, timeSig: [3, 4], tempo: 80 }])
+    doc = ok(doc, [{ op: 'setBar', section: 'a', bar: 3, timeSig: [3, 4], tempo: 80 }])
     expect(bar(doc, 3).map((e) => e.pitch)).toEqual([60, 62, 64])
     expect(bar(doc, 4).map((e) => e.pitch)).toEqual([60, 62, 64])
     expect(doc.sections[0]!.bars[2]!.chords).toBeUndefined()
     full(doc)
     // the global signature now governs bars 1 and 2 only
-    doc = ok(doc, [{ op: 'set_global', timeSig: [2, 4] }])
+    doc = ok(doc, [{ op: 'setGlobal', timeSig: [2, 4] }])
     expect(bar(doc, 1)).toHaveLength(2)
     expect(bar(doc, 3)).toHaveLength(3)
     full(doc)
     doc = ok(doc, [
-      { op: 'set_bar', section: 'a', bar: 1, repeatStart: true, key: 'e minor' },
-      { op: 'set_bar', section: 'a', bar: 2, repeatEnd: 2, ending: [1] },
+      { op: 'setBar', section: 'a', bar: 1, repeatStart: true, key: 'e minor' },
+      { op: 'setBar', section: 'a', bar: 2, repeatEnd: 2, ending: [1] },
       {
-        op: 'set_bar',
+        op: 'setBar',
         section: 'a',
         bar: 3,
         timeSig: null,
@@ -348,15 +348,15 @@ describe('music schema 2 ops', () => {
     expect(bars[2]!.timeSig).toBeUndefined()
     expect(bars[2]!.ramp).toEqual({ bpm: 60, bars: 2 })
     full(doc)
-    expect(fail(doc, [{ op: 'set_bar', section: 'a', bar: 1, key: 'H major' }]).error).toMatch(
+    expect(fail(doc, [{ op: 'setBar', section: 'a', bar: 1, key: 'H major' }]).error).toMatch(
       /unknown key/,
     )
   })
 
-  it('music ops set_expression sets and clears marks', () => {
+  it('music ops setExpression sets and clears marks', () => {
     let doc = ok(score([four()]), [
       {
-        op: 'set_expression',
+        op: 'setExpression',
         section: 'a',
         bar: 1,
         note: 1,
@@ -375,7 +375,7 @@ describe('music schema 2 ops', () => {
       pedal: 'down',
     })
     doc = ok(doc, [
-      { op: 'set_expression', section: 'a', bar: 1, note: 1, dyn: null, pedal: null, art: [] },
+      { op: 'setExpression', section: 'a', bar: 1, note: 1, dyn: null, pedal: null, art: [] },
     ])
     expect(bar(doc, 1)[0]).toEqual({ pitch: 60, dur: { base: 4 }, hairpin: 'cresc' })
   })
@@ -496,7 +496,7 @@ describe('music schema 2 arrange', () => {
     ).toEqual([60])
     const moved = ok(doc, [{ op: 'transpose', section: 'a', semitones: 2 }])
     expect(bar(moved, 1)[0]).toMatchObject({ pitch: 62, chord: [66, 69] })
-    const set = ok(doc, [{ op: 'set_note', section: 'a', bar: 1, note: 2, chord: ['A4', 'C5'] }])
+    const set = ok(doc, [{ op: 'setNote', section: 'a', bar: 1, note: 2, chord: ['A4', 'C5'] }])
     expect(bar(set, 1)[1]!.chord).toEqual([69, 72])
   })
 
@@ -509,7 +509,7 @@ describe('music schema 2 arrange', () => {
     ])
     expect(checkScore(doc).filter((i) => i.severity === 'error')).toEqual([])
     // a 64th fits the tick grid
-    const short = ok(doc, [{ op: 'set_note', section: 'a', bar: 1, note: 1, dur: '64' }])
+    const short = ok(doc, [{ op: 'setNote', section: 'a', bar: 1, note: 1, dur: '64' }])
     expect(bar(short, 1)[0]!.dur).toEqual({ base: 64 })
     full(short)
   })

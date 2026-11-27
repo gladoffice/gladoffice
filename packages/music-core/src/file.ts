@@ -432,7 +432,7 @@ function validateVoice(events: NoteEvent[], at: (index: number) => string): void
 
 /**
  * One track's events in a bar (`at` is its path, such as `sections[0].bars[2].notes.melody`):
- * durations, ties, chords, marks and each voice's tuplet groups. `set_bar_notes` checks the
+ * durations, ties, chords, marks and each voice's tuplet groups. `setBarNotes` checks the
  * bars it writes with it.
  */
 export function validateBarEvents(events: NoteEvent[], at: string): void {

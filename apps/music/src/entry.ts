@@ -48,7 +48,7 @@ export type EditResult = Edit | { failure: OpFailure } | null
 
 /**
  * One voice of a track's bar. A voice not written in the bar yet is a full-bar rest,
- * as `set_note` makes it (docs/spec/music.md, Bar integrity).
+ * as `setNote` makes it (docs/spec/music.md, Bar integrity).
  */
 export function voiceOf(
   doc: MusicDoc,
@@ -209,7 +209,7 @@ class Draft {
     return voiceView(this.doc, this.track, section, bar, this.voice)!
   }
 
-  /** set_note's address fields for event `index` (0-based) of the voice */
+  /** setNote's address fields for event `index` (0-based) of the voice */
   at(section: string, bar: number, index: number): Op {
     return {
       section,
@@ -234,7 +234,7 @@ class Draft {
   nextBar(section: string, bar: number): { section: string; bar: number } {
     const next = nextBar(this.doc, section, bar)
     if (next) return next
-    this.run({ op: 'add_bar', section })
+    this.run({ op: 'addBar', section })
     return { section, bar: bar + 1 }
   }
 }
@@ -304,7 +304,7 @@ function regroup(
   let at = from
   for (const chunk of chunks) {
     const index = indexAt(d.view(section, bar), at)
-    d.run({ op: 'set_note', ...d.at(section, bar, index), dur: chunk })
+    d.run({ op: 'setNote', ...d.at(section, bar, index), dur: chunk })
     at += durationTicks(chunk)
   }
 }
@@ -340,7 +340,7 @@ function writeSpan(
       if (!target || target.start !== tick || target.group !== undefined)
         throw new Refused({
           index: d.ops.length,
-          op: 'set_note',
+          op: 'setNote',
           error: 'a tuplet is in the way',
           reason: 'op_rejected',
         })
@@ -348,7 +348,7 @@ function writeSpan(
       left -= durationTicks(piece)
       const tie = content.pitch !== null && (left > 0 || lastTie)
       d.run({
-        op: 'set_note',
+        op: 'setNote',
         ...d.at(section, bar, index),
         pitch: content.pitch,
         chord: content.pitch === null ? null : (content.chord ?? null),
@@ -393,7 +393,7 @@ export function writeNote(
     if (target.event.grace || target.group !== undefined) {
       if (target.event.grace && content.pitch === null) return null
       d.run({
-        op: 'set_note',
+        op: 'setNote',
         ...d.at(address.section, address.bar, target.index),
         pitch: content.pitch,
         chord: content.pitch === null ? null : (content.chord ?? null),
@@ -436,7 +436,7 @@ export function setValue(
     const at = d.at(address.section, address.bar, target.index)
     if (target.event.grace || target.group !== undefined) {
       if (sameDuration(target.event.dur, dur)) return null
-      d.run({ op: 'set_note', ...at, dur })
+      d.run({ op: 'setNote', ...at, dur })
       return { ops: d.ops, select: address }
     }
     if (target.event.pitch === null) {
@@ -446,7 +446,7 @@ export function setValue(
       let tick = target.start
       for (const chunk of chunks) {
         const index = indexAt(d.view(address.section, address.bar), tick)
-        d.run({ op: 'set_note', ...d.at(address.section, address.bar, index), dur: chunk })
+        d.run({ op: 'setNote', ...d.at(address.section, address.bar, index), dur: chunk })
         tick += durationTicks(chunk)
       }
       return { ops: d.ops, select: address }
@@ -485,7 +485,7 @@ export function setValues(
       if (!timed)
         throw new Refused({
           index: 0,
-          op: 'set_note',
+          op: 'setNote',
           error: 'no such event',
           reason: 'op_rejected',
         })
@@ -496,7 +496,7 @@ export function setValues(
     // the range becomes rests, then each event is written again with the new value
     for (const { address, timed } of written)
       if (timed.event.pitch !== null)
-        d.run({ op: 'delete_note', ...d.at(address.section, address.bar, timed.index) })
+        d.run({ op: 'deleteNote', ...d.at(address.section, address.bar, timed.index) })
     let place: Place = {
       section: written[0]!.address.section,
       bar: written[0]!.address.bar,
@@ -530,7 +530,7 @@ export function setValues(
         let tick = place.tick
         for (const value of meterRests(place.tick, end - place.tick, view.timeSig)) {
           const index = indexAt(d.view(place.section, place.bar), tick)
-          d.run({ op: 'set_note', ...d.at(place.section, place.bar, index), dur: value })
+          d.run({ op: 'setNote', ...d.at(place.section, place.bar, index), dur: value })
           tick += durationTicks(value)
         }
       }
@@ -557,7 +557,7 @@ export function addChordNote(
   return {
     ops: [
       {
-        op: 'set_note',
+        op: 'setNote',
         ...address,
         track,
         chord: [...(event.chord ?? []), pitch],
@@ -568,7 +568,7 @@ export function addChordNote(
   }
 }
 
-/** A `move_notes` op for one event, or one `pitch` of its chord. */
+/** A `moveNotes` op for one event, or one `pitch` of its chord. */
 function moveOp(
   address: Address,
   track: string,
@@ -576,7 +576,7 @@ function moveOp(
   pitch?: number,
 ): Op {
   return {
-    op: 'move_notes',
+    op: 'moveNotes',
     section: address.section,
     notes: [
       {
@@ -592,7 +592,7 @@ function moveOp(
 }
 
 /**
- * Move the note at `address` by diatonic steps in the key (a dragged note): `move_notes`.
+ * Move the note at `address` by diatonic steps in the key (a dragged note): `moveNotes`.
  * With `pitch`, only that note of the chord moves (a dragged chord notehead).
  */
 export function movePitch(
@@ -689,7 +689,7 @@ export function toggleTie(doc: MusicDoc, track: string, address: Address): EditR
   const view = voiceView(doc, track, address.section, address.bar, address.voice ?? 1)
   const event = view?.events[address.note - 1]
   if (!view || !event || event.pitch === null || event.grace) return null
-  const self = { op: 'set_note', ...address, track }
+  const self = { op: 'setNote', ...address, track }
   if (event.tie) return { ops: [{ ...self, tie: false }], select: address }
   const next = following(doc, track, address)
   if (!next) return null
@@ -700,7 +700,7 @@ export function toggleTie(doc: MusicDoc, track: string, address: Address): EditR
       ops: [
         { ...self, tie: true },
         {
-          op: 'set_note',
+          op: 'setNote',
           ...next,
           track,
           pitch: event.pitch,
@@ -714,7 +714,7 @@ export function toggleTie(doc: MusicDoc, track: string, address: Address): EditR
     return {
       failure: {
         index: 0,
-        op: 'set_note',
+        op: 'setNote',
         error: 'a tie joins two notes of the same pitch',
         reason: 'op_rejected',
       },
@@ -727,7 +727,7 @@ export function toggleTriplet(doc: MusicDoc, track: string, address: Address): E
   const view = voiceView(doc, track, address.section, address.bar, address.voice ?? 1)
   const timed = view?.timed[address.note - 1]
   if (!view || !timed || timed.event.grace) return null
-  const op = timed.group !== undefined ? 'remove_tuplet' : 'add_tuplet'
+  const op = timed.group !== undefined ? 'removeTuplet' : 'addTuplet'
   return {
     ops: [
       {
@@ -737,7 +737,7 @@ export function toggleTriplet(doc: MusicDoc, track: string, address: Address): E
         note: address.note,
         track,
         ...(address.voice && address.voice !== 1 ? { voice: address.voice } : {}),
-        ...(op === 'add_tuplet' ? { n: 3 } : {}),
+        ...(op === 'addTuplet' ? { n: 3 } : {}),
       },
     ],
     select: address,

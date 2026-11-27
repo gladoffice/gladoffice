@@ -14,7 +14,7 @@ describe('compactSchema', () => {
       compactSchema({
         type: 'object',
         properties: {
-          op: { type: 'string', const: 'set_cell' },
+          op: { type: 'string', const: 'setCell' },
           address: { type: 'string', pattern: '^[A-Z]+[0-9]+$', description: 'A1' },
           value: { type: ['string', 'number', 'null'] },
           color: { anyOf: [{ anyOf: [{ type: 'string' }, { type: 'string' }] }, { type: 'null' }] },
@@ -28,7 +28,7 @@ describe('compactSchema', () => {
     ).toEqual({
       type: 'object',
       properties: {
-        op: { enum: ['set_cell'] },
+        op: { enum: ['setCell'] },
         address: { type: 'string' },
         value: { anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'null' }] },
         color: { anyOf: [{ type: 'string' }, { type: 'null' }] },

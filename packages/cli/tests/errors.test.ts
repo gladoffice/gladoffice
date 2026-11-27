@@ -210,7 +210,7 @@ describe('structured errors', () => {
     writeFileSync(ops, JSON.stringify([{ op: 'frobnicate' }]))
     const unknown = (await run(['sheet', 'apply', file, '--ops', ops, '--json'])).json()
     expect(unknown).toMatchObject({ code: 'unknown_op' })
-    expect(unknown.detail.supported).toContain('set_cell')
+    expect(unknown.detail.supported).toContain('setCell')
     expect(unknown.suggestion).toContain('gladoffice guide sheets')
   })
 })

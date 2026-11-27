@@ -379,7 +379,7 @@ function planOps(bars: PlanBar[], autoTracks: readonly string[]): Record<string,
     const own = bars.filter((b) => b.section === id)
     const gap = own.every((b) => b.rest)
     ops.push({
-      op: 'add_section',
+      op: 'addSection',
       id,
       name: `${gap ? 'Gap' : 'Cue'} ${id.replace(/^\D+/, '')}`,
       bars: own.length,
@@ -392,15 +392,15 @@ function planOps(bars: PlanBar[], autoTracks: readonly string[]): Record<string,
         ...(!before || before.tempo !== b.tempo ? { tempo: b.tempo } : {}),
       }
       if (Object.keys(changes).length)
-        ops.push({ op: 'set_bar', section: id, bar: b.sectionBar, ...changes })
+        ops.push({ op: 'setBar', section: id, bar: b.sectionBar, ...changes })
     })
     if (gap) {
-      ops.push({ op: 'set_section_mix', section: id, cutTails: true })
+      ops.push({ op: 'setSectionMix', section: id, cutTails: true })
       for (const track of autoTracks)
-        ops.push({ op: 'set_track_pattern', track, section: id, pattern: null })
+        ops.push({ op: 'setTrackPattern', track, section: id, pattern: null })
     }
   }
-  ops.push({ op: 'set_form', form: sections })
+  ops.push({ op: 'setForm', form: sections })
   return ops
 }
 

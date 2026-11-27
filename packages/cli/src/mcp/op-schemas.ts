@@ -35,7 +35,7 @@ function opsArray(): JsonSchema {
   }
 }
 
-/** `sheet_apply` cells: `{ cell, sheet?, value? | formula?, type?, style? }`; style is format_range's format object. */
+/** `sheet_apply` cells: `{ cell, sheet?, value? | formula?, type?, style? }`; style is formatRange's format object. */
 function cellsSchema(): JsonSchema {
   return {
     type: 'array',

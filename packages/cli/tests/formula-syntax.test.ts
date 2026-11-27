@@ -31,10 +31,7 @@ describe('formula syntax', () => {
     const book = await makeWorkbook(dir)
     const before = readFileSync(book)
     const ops = join(dir, 'ops.json')
-    writeFileSync(
-      ops,
-      JSON.stringify([{ op: 'set_formula', address: 'C2', formula: '=SUM(A2:B2' }]),
-    )
+    writeFileSync(ops, JSON.stringify([{ op: 'setFormula', address: 'C2', formula: '=SUM(A2:B2' }]))
     const r = (await run(['sheet', 'apply', book, '--ops', ops, '--json'])).json()
     expect(r).toMatchObject({ status: 'error', code: 'op_rejected' })
     expect(r.message).toContain('formula "=SUM(A2:B2" cannot be parsed: 1 "(" not closed')

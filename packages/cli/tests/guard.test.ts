@@ -169,7 +169,7 @@ describe('GLADOFFICE_ALLOWED_ROOTS', () => {
         .code,
     ).toBe(0)
     const ops = join(dir, 'ops.json')
-    writeFileSync(ops, JSON.stringify([{ op: 'set_range', range: 'A1', values: [['z']] }]))
+    writeFileSync(ops, JSON.stringify([{ op: 'setRange', range: 'A1', values: [['z']] }]))
     const r = await run(
       [
         'sheet',

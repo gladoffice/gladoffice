@@ -61,23 +61,23 @@ describe('music agent surface', () => {
   it('music step summaries say what changed in plain words, in the interface language', async () => {
     const { handle, run } = await open()
     const notes = (pitch: string) =>
-      [1, 2, 3, 4].map((bar) => ({ op: 'set_note', section: 'a', bar, note: 1, pitch, dur: '4' }))
+      [1, 2, 3, 4].map((bar) => ({ op: 'setNote', section: 'a', bar, note: 1, pitch, dur: '4' }))
     const [wrote, chords, added, deleted, rejected] = await run('summaries', [
       { name: 'music_apply', input: { ops: notes('E5') } },
       {
         name: 'music_apply',
-        input: { ops: [{ op: 'set_chord', section: 'a', bar: 2, beat: 1, symbol: 'Em7' }] },
+        input: { ops: [{ op: 'setChord', section: 'a', bar: 2, beat: 1, symbol: 'Em7' }] },
       },
       {
         name: 'music_apply',
         input: {
           ops: [
-            { op: 'add_bar', section: 'a' },
-            { op: 'add_bar', section: 'a' },
+            { op: 'addBar', section: 'a' },
+            { op: 'addBar', section: 'a' },
           ],
         },
       },
-      { name: 'music_apply', input: { ops: [{ op: 'delete_bar', section: 'a', bar: 9 }] } },
+      { name: 'music_apply', input: { ops: [{ op: 'deleteBar', section: 'a', bar: 9 }] } },
       { name: 'music_apply', input: { ops: [{ op: 'nope' }] } },
     ])
     expect(wrote!.summary).toBe('Wrote 4 bar(s) in Melody')
@@ -116,10 +116,10 @@ describe('music agent surface', () => {
     expect(read!.output).toMatch(/^ {2}bar 1 \| D$/m)
     expect(read!.output).toContain('melody: F#5/4 E5/8 D5/8 A4/4 D5/4')
     expect(read!.output).not.toContain('Section b ')
-    expect(guide!.output).toContain('set_note')
-    expect(guide!.output).toContain('add_tuplet')
-    expect(guide!.output).toContain('insert_grace')
-    expect(expression!.output).toContain('set_expression')
+    expect(guide!.output).toContain('setNote')
+    expect(guide!.output).toContain('addTuplet')
+    expect(guide!.output).toContain('insertGrace')
+    expect(expression!.output).toContain('setExpression')
     handle.dispose()
   })
 
@@ -131,7 +131,7 @@ describe('music agent surface', () => {
         input: {
           ops: [
             { op: 'set_note', section: 'a', bar: 1, note: 1, pitch: 'G5' },
-            { op: 'set_chord', section: 'a', bar: 1, symbol: 'Em7' },
+            { op: 'setChord', section: 'a', bar: 1, symbol: 'Em7' },
           ],
         },
       },
@@ -154,16 +154,16 @@ describe('music agent surface', () => {
         name: 'music_apply',
         input: {
           ops: [
-            { op: 'add_track', kind: 'notes', id: 'lead', name: 'Lead' },
-            { op: 'set_note', section: 'intro', bar: 1, note: 1, track: 'lead', pitch: 'C5' },
+            { op: 'addTrack', kind: 'notes', id: 'lead', name: 'Lead' },
+            { op: 'setNote', section: 'intro', bar: 1, note: 1, track: 'lead', pitch: 'C5' },
           ],
         },
       },
-      { name: 'music_apply', input: { ops: [{ op: 'set_track_mix', track: 'lead', gainDb: -3 }] } },
+      { name: 'music_apply', input: { ops: [{ op: 'setTrackMix', track: 'lead', gainDb: -3 }] } },
       {
         name: 'music_apply',
         input: {
-          ops: [{ op: 'set_note', section: 'a2', bar: 9, note: 1, track: 'lead', pitch: 'C5' }],
+          ops: [{ op: 'setNote', section: 'a2', bar: 9, note: 1, track: 'lead', pitch: 'C5' }],
         },
       },
     ])
@@ -182,8 +182,8 @@ describe('music agent surface', () => {
         name: 'music_apply',
         input: {
           ops: [
-            { op: 'set_note', section: 'a', bar: 1, note: 1, pitch: 60 },
-            { op: 'set_chord', section: 'a', bar: 1, symbol: 'Zz' },
+            { op: 'setNote', section: 'a', bar: 1, note: 1, pitch: 60 },
+            { op: 'setChord', section: 'a', bar: 1, symbol: 'Zz' },
           ],
         },
       },
@@ -199,7 +199,7 @@ describe('music agent surface', () => {
     const { run, handle, score, undoRun } = await open()
     const edit = (pitch: number) => ({
       name: 'music_apply',
-      input: { ops: [{ op: 'set_note', section: 'a', bar: 1, note: 1, pitch }] },
+      input: { ops: [{ op: 'setNote', section: 'a', bar: 1, note: 1, pitch }] },
     })
     await run('one', [edit(80), edit(81)])
     expect(firstNote(await score())).toBe(81)

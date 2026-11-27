@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// docs/spec/sheets-agent.md, Headless editor ops: text_to_columns, subtotal and
-// group_rows/group_cols run in `sheet apply` with the editor's rules.
+// docs/spec/sheets-agent.md, Headless editor ops: textToColumns, subtotal and
+// groupRows/groupCols run in `sheet apply` with the editor's rules.
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
@@ -46,7 +46,7 @@ it('sheet apply runs subtotal as the editor does', async () => {
 it('sheet apply splits text to columns', async () => {
   const file = await book(tempDir(), [['a,1,2.5'], ['plain'], ['d,,e']])
   const result = await apply(file, [
-    { op: 'text_to_columns', sheet: 'table', range: 'A1:A3', delimiter: 'comma' },
+    { op: 'textToColumns', sheet: 'table', range: 'A1:A3', delimiter: 'comma' },
   ])
   expect(result.code, result.stdout).toBe(0)
   const grid = await cells(file, SHEET)
@@ -69,9 +69,9 @@ it('sheet apply groups, ungroups and collapses rows and columns', async () => {
     [13, 14, 15],
   ])
   const grouped = await apply(file, [
-    { op: 'group_rows', sheet: 'table', row: 2, count: 3 },
-    { op: 'group_rows', sheet: 'table', row: 3, count: 1 },
-    { op: 'group_cols', sheet: 'table', column: 'B', count: 1 },
+    { op: 'groupRows', sheet: 'table', row: 2, count: 3 },
+    { op: 'groupRows', sheet: 'table', row: 3, count: 1 },
+    { op: 'groupCols', sheet: 'table', column: 'B', count: 1 },
   ])
   expect(grouped.code, grouped.stdout).toBe(0)
   let xml = await part(file, SHEET)
@@ -81,8 +81,8 @@ it('sheet apply groups, ungroups and collapses rows and columns', async () => {
 
   // a later batch starts from the file's levels
   const collapsed = await apply(file, [
-    { op: 'group_rows', sheet: 'table', row: 3, count: 1, action: 'ungroup' },
-    { op: 'group_rows', sheet: 'table', row: 2, count: 3, action: 'hide_detail' },
+    { op: 'groupRows', sheet: 'table', row: 3, count: 1, action: 'ungroup' },
+    { op: 'groupRows', sheet: 'table', row: 2, count: 3, action: 'hide_detail' },
   ])
   expect(collapsed.code, collapsed.stdout).toBe(0)
   xml = await part(file, SHEET)
@@ -91,7 +91,7 @@ it('sheet apply groups, ungroups and collapses rows and columns', async () => {
   expect(xml).toMatch(/<row\b[^>]*\br="5"[^>]*collapsed="1"/)
 
   const nothing = await apply(file, [
-    { op: 'group_cols', sheet: 'table', column: 'C', count: 1, action: 'ungroup' },
+    { op: 'groupCols', sheet: 'table', column: 'C', count: 1, action: 'ungroup' },
   ])
   expect(nothing.code).not.toBe(0)
   expect(nothing.stdout + nothing.stderr).toMatch(/nothing in the span is grouped/)

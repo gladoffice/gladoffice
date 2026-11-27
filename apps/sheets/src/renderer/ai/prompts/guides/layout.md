@@ -2,7 +2,7 @@
 
 ## Sorting
 
-`{op:"sort_range", sheetId, range:"A1:C10", byColumn:"B", order:"asc"|"desc", hasHeader?:true}`
+`{op:"sortRange", sheetId, range:"A1:C10", byColumn:"B", order:"asc"|"desc", hasHeader?:true}`
 
 - Stable sort by **current values**: numbers < text < booleans; blank cells always sort last regardless of direction; string comparison is number-aware (item2 < item10).
 - byColumn must fall within range; when hasHeader is true the first row does not participate in the sort.
@@ -14,34 +14,34 @@
 
 ## Merging
 
-- `{op:"merge_cells", sheetId, range:"A1:C1"}` — rejected if it overlaps an existing merged region; needs at least two cells.
-- `{op:"unmerge_cells", sheetId, range}` — clears all merges intersecting the range.
+- `{op:"mergeCells", sheetId, range:"A1:C1"}` — rejected if it overlaps an existing merged region; needs at least two cells.
+- `{op:"unmergeCells", sheetId, range}` — clears all merges intersecting the range.
 - Merging is mainly for title rows/category headers; avoid merging in data regions (it breaks sorting and formula filling).
 - For title-like content prefer "merge + center + fill color" over scattered standalone cells.
 
 ## Row height & column width
 
-- `{op:"set_row_height", sheetId, row:2, count?:1, heightPoints:24}` — height in points (2–409).
-- `{op:"set_col_width", sheetId, column:"B", count?:1, widthPx:120}` — width in pixels (10–2000).
+- `{op:"setRowHeight", sheetId, row:2, count?:1, heightPoints:24}` — height in points (2–409).
+- `{op:"setColWidth", sheetId, column:"B", count?:1, widthPx:120}` — width in pixels (10–2000).
 - Give report title rows extra height (e.g. 24–28pt); size data columns so content doesn't overflow, and keep similar columns the same width.
 
 ## Hiding rows/columns
 
-- `{op:"set_rows_hidden", sheetId, row:5, count?:1, hidden:true|false}` — row is 1-based; hidden:false unhides.
-- `{op:"set_cols_hidden", sheetId, column:"C", count?:1, hidden:true|false}`
-- Hiding doesn't delete data and formula references are unaffected; good for hiding helper-calculation columns. To delete data use delete_rows/delete_cols (mind the batching discipline).
+- `{op:"setRowsHidden", sheetId, row:5, count?:1, hidden:true|false}` — row is 1-based; hidden:false unhides.
+- `{op:"setColsHidden", sheetId, column:"C", count?:1, hidden:true|false}`
+- Hiding doesn't delete data and formula references are unaffected; good for hiding helper-calculation columns. To delete data use deleteRows/deleteCols (mind the batching discipline).
 
 ## Group / Outline
 
-- `{op:"group_rows", sheetId, row:2, count:10, action?:"group"|"ungroup"|"hide_detail"|"show_detail"}` and `{op:"group_cols", sheetId, column:"B", count:3, action?}` — Data › Outline. `group` (the default) raises the outline level of the span by one (up to 8 levels), `ungroup` lowers it; `hide_detail` hides the span and marks the summary row/column right after it collapsed, `show_detail` shows it again. Group the detail rows only, not the total row below them. Written into the file on save.
+- `{op:"groupRows", sheetId, row:2, count:10, action?:"group"|"ungroup"|"hide_detail"|"show_detail"}` and `{op:"groupCols", sheetId, column:"B", count:3, action?}` — Data › Outline. `group` (the default) raises the outline level of the span by one (up to 8 levels), `ungroup` lowers it; `hide_detail` hides the span and marks the summary row/column right after it collapsed, `show_detail` shows it again. Group the detail rows only, not the total row below them. Written into the file on save.
 
 ## Freeze panes
 
-`{op:"set_freeze", sheetId, rows:1, columns:0}` — freezes the top rows rows and left columns columns; `rows:0, columns:0` unfreezes. Takes effect on the canvas immediately and is written into the file on save. Typical use: freeze the header row with `rows:1`.
+`{op:"setFreeze", sheetId, rows:1, columns:0}` — freezes the top rows rows and left columns columns; `rows:0, columns:0` unfreezes. Takes effect on the canvas immediately and is written into the file on save. Typical use: freeze the header row with `rows:1`.
 
 ## Page setup (printing)
 
-`{op:"set_page_setup", sheetId, orientation?, paperSize?, scale?, fitToWidth?, fitToHeight?, margins?, printGridlines?, printHeadings?, printArea?, printTitles?, header?, footer?, rowBreaks?, colBreaks?}` — at least one property, only works on imported xlsx files, written on save:
+`{op:"setPageSetup", sheetId, orientation?, paperSize?, scale?, fitToWidth?, fitToHeight?, margins?, printGridlines?, printHeadings?, printArea?, printTitles?, header?, footer?, rowBreaks?, colBreaks?}` — at least one property, only works on imported xlsx files, written on save:
 
 - `orientation`: "portrait" | "landscape"
 - `paperSize`: OOXML paper code (1=Letter, 8=A3, 9=A4, 11=A5)

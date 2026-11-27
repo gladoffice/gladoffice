@@ -290,7 +290,7 @@ function checkRulesFormulas(sheet: SheetXml, names: readonly string[], issues: I
       level: 'info',
       path: sheet.name,
       sheet: sheet.name,
-      message: `${cf} conditional format(s), ${dv} data validation(s) already on the sheet; add_conditional_format and set_data_validation add to them (clear_conditional_formats starts over)`,
+      message: `${cf} conditional format(s), ${dv} data validation(s) already on the sheet; addConditionalFormat and setDataValidation add to them (clearConditionalFormats starts over)`,
     })
   }
   for (const m of sheet.xml.matchAll(
@@ -330,7 +330,7 @@ function checkDefinedNames(workbook: string, names: readonly string[], issues: I
         path,
         message: `defined name ${name} points at deleted cells`,
         context: `=${excerpt(formula)}`,
-        suggest: { op: 'delete_defined_name', name },
+        suggest: { op: 'deleteDefinedName', name },
       })
       continue
     }
@@ -506,7 +506,7 @@ function checkOverflow(
       range: `${letter}:${letter}`,
       cell: entry.cell,
       message: `${entry.count} numeric cell(s) in column ${letter} show ### (e.g. ${entry.cell} "${entry.text}" needs about ${Math.ceil(entry.needPx)} px, the column is ${widthPx} px)`,
-      suggest: { op: 'set_col_width', sheet: sheet.name, column: letter, widthPx: suggested },
+      suggest: { op: 'setColWidth', sheet: sheet.name, column: letter, widthPx: suggested },
     })
   }
 }

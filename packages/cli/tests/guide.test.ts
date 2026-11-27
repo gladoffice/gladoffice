@@ -25,6 +25,7 @@ describe('op catalogs', () => {
     for (const op of SUPPORTED_DSL_OPS) {
       const entry = catalog.ops.find((e) => e.op === op)!
       expect(entry.available).toBeUndefined()
+      expect(entry.schema?.properties?.op?.const).toBe(op)
       expect(entry.schema?.properties).not.toHaveProperty('sheetId')
     }
     for (const op of Object.keys(REFUSED_DSL_OPS)) {
@@ -83,21 +84,21 @@ describe('op catalogs', () => {
     const all = await run(['guide', 'sheets'])
     expect(all.code).toBe(0)
     for (const op of SUPPORTED_DSL_OPS) expect(all.stdout).toContain(`  ${op} `)
-    expect(all.stdout).toContain('refresh_pivot — not available headless')
+    expect(all.stdout).toContain('refreshPivot — not available headless')
     expect(all.stdout).toContain('format: {bold?: bool|null')
     const layout = await run(['guide', 'sheets', 'layout'])
-    expect(layout.stdout).toContain('set_freeze')
-    expect(layout.stdout).not.toContain('set_cell')
-    const one = await run(['guide', 'sheets', 'sort_range', '--json'])
+    expect(layout.stdout).toContain('setFreeze')
+    expect(layout.stdout).not.toContain('setCell')
+    const one = await run(['guide', 'sheets', 'sortRange', '--json'])
     const d = one.json().detail
-    expect(d.op).toBe('sort_range')
+    expect(d.op).toBe('sortRange')
     expect(d.schema.properties.order.enum).toEqual(['asc', 'desc'])
     expect(d.schema.required).toEqual(['op', 'range', 'byColumn', 'order'])
-    const copy = (await run(['guide', 'sheets', 'copy_range', '--json'])).json().detail
+    const copy = (await run(['guide', 'sheets', 'copyRange', '--json'])).json().detail
     expect(copy.schema.properties).toHaveProperty('sourceSheet')
     expect(copy.schema.required).not.toContain('sourceSheetId')
     expect(copy.schema.required).not.toContain('sheetId')
-    const chart = (await run(['guide', 'sheets', 'edit_chart', '--json'])).json().detail
+    const chart = (await run(['guide', 'sheets', 'editChart', '--json'])).json().detail
     expect(chart.schema.properties).not.toHaveProperty('seriesData')
     expect(chart.signature).not.toContain('seriesData')
     const json = await run(['guide', 'sheets', '--json'])
@@ -107,8 +108,19 @@ describe('op catalogs', () => {
     expect(typo.code).toBe(1)
     expect(typo.json()).toMatchObject({
       code: 'invalid_argument',
-      suggestion: 'did you mean set_cell?',
+      suggestion: 'did you mean setCell?',
     })
+  })
+
+  it('music and sheets guides return canonical entries for the former op names', async () => {
+    for (const [domain, former, op] of [
+      ['music', 'add_track', 'addTrack'],
+      ['sheets', 'set_cell', 'setCell'],
+    ] as const) {
+      const result = await run(['guide', domain, former, '--json'])
+      expect(result.code, result.stdout).toBe(0)
+      expect(result.json().detail).toMatchObject({ op, aliases: [former] })
+    }
   })
 
   it('exposes the slides ops as a catalog and prints a single op', async () => {

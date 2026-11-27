@@ -142,7 +142,7 @@ describe('music master compression', () => {
     const first = renderer.update(doc)
     expect(maxDiff(first.left, one.left)).toBeLessThan(1e-6)
     const edited = ok(doc, [
-      { op: 'set_note', section: 'a', bar: 4, note: 1, track: 'cello', pitch: 'C3' },
+      { op: 'setNote', section: 'a', bar: 4, note: 1, track: 'cello', pitch: 'C3' },
     ])
     const second = renderer.update(edited)
     expect(second.stats).toMatchObject({ rendered: 1, full: false })
@@ -150,7 +150,7 @@ describe('music master compression', () => {
     expect(maxDiff(second.left, fresh.left)).toBeLessThan(1e-4)
     expect(maxDiff(second.right, fresh.right)).toBeLessThan(1e-4)
     // a master change reruns the master over the whole piece
-    const lighter = ok(edited, [{ op: 'set_master', compression: 0.5 }])
+    const lighter = ok(edited, [{ op: 'setMaster', compression: 0.5 }])
     const third = renderer.update(lighter)
     expect(third.stats.changed).toEqual([0, third.left.length])
     expect(maxDiff(third.left, renderScore(lighter).left)).toBeLessThan(1e-4)
@@ -184,22 +184,22 @@ describe('music master compression', () => {
     const plain = newScore('Plain')
     const text = serializeText(plain)
     expect(text).not.toContain('compression')
-    const off = ok(plain, [{ op: 'set_master', compression: 0 }])
+    const off = ok(plain, [{ op: 'setMaster', compression: 0 }])
     const written = serializeText(off)
     expect(written).toContain('"compression": 0')
     const back = parseMusicFile(written)
     expect(back.master.compression).toBe(0)
     expect(serializeText(back)).toBe(written)
     // turning it back on stores nothing, and the file is as before
-    const on = ok(off, [{ op: 'set_master', compression: 1 }])
+    const on = ok(off, [{ op: 'setMaster', compression: 1 }])
     expect(serializeText(on)).toBe(text)
   })
 
-  it('music ops set_master stores compression only when it is not the default', () => {
-    const doc = ok(newScore(), [{ op: 'set_master', compression: 0.5 }])
+  it('music ops setMaster stores compression only when it is not the default', () => {
+    const doc = ok(newScore(), [{ op: 'setMaster', compression: 0.5 }])
     expect(doc.master.compression).toBe(0.5)
-    expect('compression' in ok(doc, [{ op: 'set_master', compression: 1 }]).master).toBe(false)
-    expect('failure' in applyMusicOps(doc, [{ op: 'set_master', compression: 3 }])).toBe(true)
+    expect('compression' in ok(doc, [{ op: 'setMaster', compression: 1 }]).master).toBe(false)
+    expect('failure' in applyMusicOps(doc, [{ op: 'setMaster', compression: 3 }])).toBe(true)
     const wild = newScore()
     wild.master.compression = 3
     expect(
