@@ -982,8 +982,12 @@ As for the other kinds (5, 6), with these specifics:
   `model`-like object Morph is not mapped in Alpha); the export notice names the flight.
 - **HTML and website export:** `js/stage-space.js` (no three.js; boards and the light field,
   ≤ 40 KiB Brotli) when the stage needs no WebGL, else `js/stage-space-3d.js` (≤ 220 KiB,
-  three.js inlined), never both; the bodies' pictures under `assets/`. One self-contained file
-  each, as 5 says.
+  three.js inlined; coordinator-approved 2026-11-27: the model's 200 KiB plus the space's
+  camera, environment and bodies, written only for a space that needs WebGL), never both
+  (`stageRuntime`, `space/needs.ts`); the bodies' maps the stage uses under `assets/space-*`
+  (inlined in a single file) and their addresses in the stage data (`StageData.assets`). One
+  self-contained file each, as 5 says. A Morph mapping of the objects to PowerPoint is later
+  work.
 - **Video export:** frame by frame as 5 says (the kind's `still` at each frame's t).
 - **Ops** (6): `setStage` takes `kind: 'space'`, `environment?`, `show?`, `follow?`;
   `setStageStop` takes `board?`, `view?`, `globe?` (or `city`: a name from the city table,
