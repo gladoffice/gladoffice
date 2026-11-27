@@ -2,8 +2,11 @@
 // The continuous stage: a scene behind a whole deck or website page, with a camera stop per
 // slide or section (docs/spec/slides-stage.md, 1).
 import type { LightField } from './types-lightfield'
+import type { SpaceEnvironment, SpaceObject, SpaceStopFields } from './types-stage-space'
 
-export type StageKind = 'strip' | 'model' | 'road'
+export type * from './types-stage-space'
+
+export type StageKind = 'strip' | 'model' | 'road' | 'space'
 
 /** how a model's pose travels to a stop (docs/spec/slides-stage.md, 3.2) */
 export type StageMotion = 'straight' | 'spin' | 'bounce' | 'burst'
@@ -22,7 +25,7 @@ export interface ModelPose {
 }
 
 /** everything about the move that arrives at a stop, and the stop's own pose */
-export interface StageStop {
+export interface StageStop extends SpaceStopFields {
   /** world distance from the previous stop (strip: px, road: units); absent: the kind's default */
   gap?: number
   /** ms of the move arriving here, 300–6000; absent: the kind's default */
@@ -112,4 +115,16 @@ export interface RoadStage extends StageBase {
   width?: number
 }
 
-export type Stage = StripStage | ModelStage | RoadStage
+/** a 3D world of boards, objects and an environment (docs/spec/slides-stage.md, 9) */
+export interface SpaceStage extends StageBase {
+  kind: 'space'
+  /** at most 24 */
+  objects?: SpaceObject[]
+  environment?: SpaceEnvironment
+  /** 'all' | 'ahead' | 'fade'; absent 'all'; an unknown one is kept and shows as 'all' */
+  show?: string
+  /** 0–30 degrees the camera turns towards its travel in flight; absent 0 */
+  follow?: number
+}
+
+export type Stage = StripStage | ModelStage | RoadStage | SpaceStage

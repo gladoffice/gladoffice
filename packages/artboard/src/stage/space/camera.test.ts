@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import type { SpaceStage, StageStop } from '../../types-stage'
+import { REST_DISTANCE } from '../road/camera'
+import { stageTrack } from '../track'
+import { apply } from '@gladoffice/scene3d-core/mat4'
+import { placeMatrix, viewMatrix } from '../view'
+import { pathLengths, spaceCameraAt } from './path'
+import { rememberSpace, spacePlanes, spaceShot } from './planes'
+import { BOARD_GAP, resolveSpace } from './resolve'
+
+const frame = { width: 1920, height: 1080 }
+const space = (stops: Record<string, StageStop> = {}, extra: Partial<SpaceStage> = {}) =>
+  ({ kind: 'space', stops, ...extra }) as SpaceStage
+const refs = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `s${i}` }))
+const close = (a: readonly number[], b: readonly number[], digits = 6) =>
+  a.forEach((v, i) => expect(v).toBeCloseTo(b[i]!, digits))
+
+describe('space boards and views', () => {
+  it('a space stop without a board stands 3000 units ahead of the previous board', () => {
+    const stops = resolveSpace([{}, { board: { at: [500, 0, -200], turn: [0, 90, 0] } }, {}])
+    close(stops[0]!.board.at, [0, 0, 0])
+    // the second board faces +x (turned 90° about y): its forward (−z turned) is −x
+    close(stops[2]!.board.at, [500 - BOARD_GAP, 0, -200])
+    expect(stops[2]!.board.turn).toEqual([0, 90, 0])
+  })
+
+  it('a stop without a view frames its board: at rest the board fills the frame', () => {
+    const [stop] = resolveSpace([{ board: { at: [100, 200, -300], turn: [0, 0, 0], scale: 2 } }])
+    close(stop!.view.eye, [100, 200, -300 + 2 * REST_DISTANCE])
+    const track = stageTrack(space({ s0: { board: stop!.board } }), refs(1), frame)
+    const [plane] = spacePlanes(track, 0)
+    // a board twice the frame's size seen from twice as far: the frame exactly
+    expect(plane!.transform).toMatch(/^perspective\(1406\.\d+px\) /)
+    const p = Number(/^perspective\(([\d.]+)px\)/.exec(plane!.transform)![1])
+    const m = plane!.transform.replace(/^perspective\([^)]*\) /, '')
+    const n = m.slice('matrix3d('.length, -1).split(',').map(Number)
+    // each corner of the frame-sized plane lands on the frame's corner
+    for (const corner of [
+      [-960, -540, 0],
+      [960, 540, 0],
+    ] as [number, number, number][]) {
+      const [x, y, z] = apply(n, corner)
+      close([(x * p) / (p - z), (y * p) / (p - z)], corner.slice(0, 2), 2)
+    }
+  })
+
+  it('the camera path is smooth through the stops and stops at each', () => {
+    const stops = resolveSpace([
+      {},
+      { board: { at: [2000, 500, -3000], turn: [0, -30, 0] } },
+      { board: { at: [0, 0, -6000] } },
+    ])
+    const at = pathLengths(stops)
+    for (const [i, s] of stops.entries()) close(spaceCameraAt(stops, at, i).eye, s.view.eye)
+    // the velocity on either side of the middle stop has the same direction
+    const e = 1e-4
+    const before = spaceCameraAt(stops, at, 1 - e).eye
+    const mid = spaceCameraAt(stops, at, 1).eye
+    const after = spaceCameraAt(stops, at, 1 + e).eye
+    const v1 = mid.map((v, k) => (v - before[k]!) / e)
+    const v2 = after.map((v, k) => (v - mid[k]!) / e)
+    const unit = (v: number[]) => v.map((x) => x / Math.hypot(...v))
+    close(unit(v1), unit(v2), 2)
+  })
+
+  it('planes show every board in front within range (all), the model rule (fade)', () => {
+    const stops = { s0: {}, s1: {}, s2: {} }
+    const track = stageTrack(space(stops), refs(3), frame)
+    // at rest at the first stop the boards ahead stand behind it, smaller, the nearest in front
+    const shots = spacePlanes(track, 0)
+    expect(shots.map((s) => s.index)).toEqual([2, 1, 0])
+    expect(shots.at(-1)!.z).toBeGreaterThan(shots[0]!.z)
+    const fade = stageTrack(space(stops), refs(3), frame)
+    rememberSpace(fade, space(stops, { show: 'fade' }))
+    expect(spacePlanes(fade, 0).map((s) => s.index)).toEqual([0])
+    const mid = spacePlanes(fade, 0.5)
+    expect(mid.every((s) => s.opacity === 0 || s.opacity < 1)).toBe(true)
+  })
+
+  it('a board behind the camera or turned away does not show', () => {
+    const track = stageTrack(
+      space({
+        s0: {},
+        s1: { board: { at: [0, 0, 5000] } },
+        s2: { board: { at: [0, 0, -3000], turn: [0, 180, 0] } },
+      }),
+      refs(3),
+      frame,
+    )
+    expect(spacePlanes(track, 0).map((s) => s.index)).toEqual([0])
+  })
+
+  it('the shot sees the target straight ahead', () => {
+    const track = stageTrack(
+      space({ s0: {}, s1: { board: { at: [800, 300, -2500], turn: [20, 40, 0] } } }),
+      refs(2),
+      frame,
+    )
+    const { camera, view } = spaceShot(track, 0.4)
+    close(apply(view, camera.target).slice(0, 2), [0, 0])
+    expect(
+      apply(
+        viewMatrix(camera.eye, camera.target),
+        apply(placeMatrix({ at: camera.target }), [0, 0, 0]),
+      )[2],
+    ).toBeLessThan(0)
+  })
+})

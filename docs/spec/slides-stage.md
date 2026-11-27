@@ -950,10 +950,17 @@ interface SpaceStage extends StageBase {
 - **Gizmos** (`@gladoffice/scene3d-core/view/gizmo`, move, rotate, scale): on the current
   board (sets the stop's `board`), on a selected object (sets its pose at the current stop),
   and on the camera (sets `view`; **Frame the board** clears it). One undo step a drag.
-- **Panel:** Board (x, y, z, turn, scale numbers; Same as previous + offset), Camera (Frame
-  the board, Set from view, fov, follow), Objects (Add from the model library, Add Earth, Add
+- **Panel:** a **map** (a top-down view of the world, x across and z down the panel, each
+  board a numbered dot with a tick for the way it faces, the current one marked, and the
+  camera's path through the eyes; dragging a dot moves that board in x and z, one undo step a
+  drag; a focused dot takes the arrow keys, 100 units a press, Shift five times), Board (x,
+  y, z, turn x, y, z and scale numbers; **Default place** clears the stop's `board`), Camera
+  (**Frame the board** clears `view`; eye, look at and field of view numbers, the first edit
+  writing the framing view with the change; Set from view with the orbit view), **Show other
+  slides** (`show` all, or fade when off), Objects (Add from the model library, Add Earth, Add
   Moon, Add Sun; per object: pose here, Same as previous, motion; Remove), Environment (sky,
   fog, stars, clouds, scenery theme), Globe stop (a city search, or latitude and longitude).
+  Phase 1 ships the map, Board, Camera numbers, Show other slides and the scenery theme.
 - **The kind chooser** (4.1) offers 3D space with a still preview; choosing it sets a space
   with `theme: 'night'`, and a fresh space shows the boards as a straight road (9.2).
 

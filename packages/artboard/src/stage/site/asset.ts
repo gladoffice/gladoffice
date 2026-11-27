@@ -8,8 +8,14 @@ import type { StageKind } from '../../types-stage'
 import stripUrl from './strip.ts?worker&url'
 import roadUrl from './road.ts?worker&url'
 import modelUrl from './model.ts?worker&url'
+import spaceUrl from './space.ts?worker&url'
 
-const URLS: Record<StageKind, string> = { strip: stripUrl, road: roadUrl, model: modelUrl }
+const URLS: Record<StageKind, string> = {
+  strip: stripUrl,
+  road: roadUrl,
+  model: modelUrl,
+  space: spaceUrl,
+}
 
 /** the runtime of one kind, as the text of its module */
 export async function stageScript(kind: StageKind): Promise<string> {

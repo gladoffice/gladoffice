@@ -20,18 +20,20 @@
    */
   let { narrow = false }: { narrow?: boolean } = $props()
 
-  const KINDS: StageKind[] = ['strip', 'model', 'road']
+  const KINDS: StageKind[] = ['strip', 'model', 'road', 'space']
   /** the stage a choice sets; the 3D object sets none until its model is picked (4.4) */
   const DEFAULTS: Record<StageKind, Stage | null> = {
     strip: { kind: 'strip', theme: 'meadow' },
     model: null,
     road: { kind: 'road', theme: 'neon' },
+    space: { kind: 'space', environment: { theme: 'night' } },
   }
   /** what each kind's preview still draws */
   const SAMPLES: Record<StageKind, Stage> = {
     strip: DEFAULTS.strip!,
     model: { kind: 'model', src: '', bounds: { center: [0, 0, 0], radius: 1 } },
     road: DEFAULTS.road!,
+    space: DEFAULTS.space!,
   }
 
   const target = $derived(stageTarget(editor.doc, editor.page.id))

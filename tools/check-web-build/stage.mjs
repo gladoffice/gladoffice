@@ -16,7 +16,13 @@ export const stageLazyErrors = (report) =>
   lazyErrors(report, stageLazyModule, 'the continuous stage')
 
 /** each kind's runtime of an exported deck or website, Brotli */
-export const STAGE_RUNTIME_BROTLI = { strip: 24 * 1024, road: 40 * 1024, model: 200 * 1024 }
+export const STAGE_RUNTIME_BROTLI = {
+  strip: 24 * 1024,
+  road: 40 * 1024,
+  model: 200 * 1024,
+  // boards and the light field only, as a road's
+  space: 40 * 1024,
+}
 
 /**
  * The stage runtimes (`js/stage-<kind>.js`): each one chunk of the worker pipeline

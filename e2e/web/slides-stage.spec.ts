@@ -17,6 +17,8 @@ import {
 const STRIP = 'presentation-the-lantern-below-g35380'
 const MODEL = 'presentation-rough-ground-rover-g35377'
 const ROAD = 'presentation-the-apricot-loop-g35374'
+/** a deck without a stage (a 3D space is chosen for it) */
+const PLAIN = 'presentation-a-balcony-for-one-pot-g12009'
 
 test.describe.configure({ timeout: 120_000 })
 
@@ -248,5 +250,44 @@ test('a depth road deck exports to HTML and the next slide flies in', async ({
       },
     )
     .toBe('')
+  expect(errors).toEqual([])
+})
+
+test('a 3D space deck flies to the next board in Present and exports to HTML', async ({
+  page,
+}, testInfo) => {
+  // a deck without a stage gets a 3D space from the kind chooser
+  const { frame, inner } = await openTemplate(page, PLAIN)
+  await frame.locator('[data-command="panel.status.stage"]').click()
+  await frame.locator('[data-stage-mode] [data-stage-kind="space"]').click()
+  await expect(frame.locator('[data-stage-panel="space"]')).toBeVisible()
+  await frame.locator('[data-command="stage.done"]').click()
+
+  // Present: the move lays the next slide out as a board flying in
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+  await startProbes(inner, {
+    board: { selector: '[data-stage-plane="1"]', read: 'style:transform' },
+  })
+  await page.keyboard.press('ArrowRight')
+  await expect
+    .poll(async () => seen(await probeRows(inner), 'board').size, { timeout: 15_000 })
+    .toBeGreaterThan(2)
+  await page.keyboard.press('Escape')
+
+  const dir = await exportHtml(page, frame, testInfo, 'space')
+  const { shown, errors } = await openExport(page, dir, 'stage-space.test')
+  await shown.setViewportSize({ width: 1280, height: 720 })
+  await expect(shown.locator('.artboard-stage.gladoffice-stage-live')).toBeAttached({
+    timeout: 30_000,
+  })
+  await startProbes(shown, {
+    board: { selector: '.artboard-slide', index: 1, read: 'style:transform' },
+  })
+  await shown.locator('body').press('ArrowRight')
+  // the next board comes towards the camera: its transform changes on the way
+  await expect
+    .poll(async () => seen(await probeRows(shown), 'board').size, { timeout: 15_000 })
+    .toBeGreaterThan(2)
+  await expect(shown.locator('.artboard-slide').nth(1)).toHaveClass(/is-current/)
   expect(errors).toEqual([])
 })

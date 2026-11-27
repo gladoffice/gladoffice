@@ -3008,4 +3008,6 @@ export default {
   'Night|road scenery': 'กลางคืน',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': 'แต่ละส่วนคือจุดหยุดหนึ่งจุด',
+  // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
+  '3D space|stage kind': '3D space',
 } satisfies Record<MessageKey, string>

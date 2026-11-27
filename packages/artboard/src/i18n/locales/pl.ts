@@ -3086,4 +3086,6 @@ export default {
   'Night|road scenery': 'Noc',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': 'Każda sekcja to przystanek',
+  // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
+  '3D space|stage kind': '3D space',
 } satisfies Record<MessageKey, string>

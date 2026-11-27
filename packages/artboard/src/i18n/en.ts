@@ -3076,6 +3076,8 @@ export const en = {
   'Night|road scenery': 'Night|road scenery',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': 'Sections are the stops|website stage',
+  // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
+  '3D space|stage kind': '3D space|stage kind',
 }
 
 export type MessageKey = keyof typeof en

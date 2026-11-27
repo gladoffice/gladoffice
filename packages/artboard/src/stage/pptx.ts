@@ -10,6 +10,9 @@ import { pageShot } from './shot'
 import { withStill } from './still'
 import { stageTrack } from './track'
 
+/** the PowerPoint transition each kind's move maps to (a space's flight is not mapped: a fade) */
+const TRANSITION = { strip: 'push', road: 'zoom', model: 'fade', space: 'fade' } as const
+
 /** the deck as PowerPoint draws it; the document itself when it has no stage */
 export async function withStagePptx(doc: ArtboardDocument): Promise<ArtboardDocument> {
   const stage = doc.stage
@@ -34,7 +37,7 @@ export async function withStagePptx(doc: ArtboardDocument): Promise<ArtboardDocu
         ...(stop && stop.index > 0
           ? {
               transition: {
-                effect: stage.kind === 'strip' ? ('push' as const) : ('zoom' as const),
+                effect: TRANSITION[stage.kind],
                 duration: stop.duration,
               },
             }

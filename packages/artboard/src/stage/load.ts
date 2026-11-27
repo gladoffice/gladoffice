@@ -14,6 +14,7 @@ const loaders: Record<StageKind, () => Promise<{ kind: StageKindModule }>> = {
       },
     ),
   road: () => import('./road/index'),
+  space: () => import('./space/index'),
 }
 
 const loaded = new Map<StageKind, Promise<StageKindModule>>()

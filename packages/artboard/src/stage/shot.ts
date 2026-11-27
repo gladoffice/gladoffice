@@ -57,7 +57,9 @@ export function pageShot(
     t,
     mode,
     ...(light ? { light } : {}),
-    ...(mode === 'edit' && !site && stage.kind === 'road' ? { faces: facesOf(doc, stops) } : {}),
+    ...(mode === 'edit' && !site && (stage.kind === 'road' || stage.kind === 'space')
+      ? { faces: facesOf(doc, stops) }
+      : {}),
     ...(site ? { frame: { width: doc.width, height: doc.height } } : {}),
   }
 }
