@@ -190,6 +190,18 @@ describe.skipIf(!REAL)('Trace image quality, on the real pictures (TRACE_FIXTURE
     await expectIcon('icon', fixture('icon'))
   })
 
+  it('the real logo's letters carry no sliver of another colour along their edges', async () => {
+    const { result } = await traced('logo', fixture('logo'))
+    // the text sits at y 630–710 in cream on navy; the teal arc ends above it
+    const strays = result.shapes.filter((s) => {
+      const [r, g, b] = result.palette[s.color]!
+      const ys = s.subpaths.flat().flatMap((c) => ('y' in c ? [c.y] : []))
+      const teal = g > r + 60 && b > r + 60
+      return teal && Math.min(...ys) > 625
+    })
+    expect(strays).toEqual([])
+  })
+
   it('the real icon keeps its straight sides within half a pixel', async () => {
     expect(await iconStraightness('icon', fixture('icon'))).toBeLessThanOrEqual(0.5)
   })

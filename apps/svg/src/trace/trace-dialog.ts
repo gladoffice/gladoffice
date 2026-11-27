@@ -15,7 +15,7 @@ import TraceDialog from './TraceDialog.svelte'
  * the picture's bytes: its data or blob URL (decoded, not fetched: the app's
  * Content-Security-Policy refuses a data: fetch), else drawn from the image the canvas shows
  */
-async function pictureOf(href: string): Promise<Blob> {
+export async function pictureOf(href: string): Promise<Blob> {
   if (/^(data|blob):/i.test(href)) return blobOf(href)
   const img = new Image()
   img.src = href

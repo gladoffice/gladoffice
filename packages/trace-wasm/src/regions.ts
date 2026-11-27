@@ -86,6 +86,32 @@ export function mergeSmallRegions(map: LabelMap, minArea: number): LabelMap {
       areas[root] = areas[root]! + stop - start
     }
 
+    /**
+     * A thin run of one colour along the edge between two others (an anti-aliased edge's
+     * pixels that took a third colour, such as a teal line down a cream letter on navy) is
+     * no line: a drawn line has one colour on both sides.
+     */
+    const edgeSliver = (root: number) => {
+      const seen = new Map<number, number>()
+      const note = (q: number) => {
+        const c = colors[components[q]!]!
+        if (c !== colors[root]) seen.set(c, (seen.get(c) ?? 0) + 1)
+      }
+      for (let run = heads[root]!; run !== 0; run = links[run]!) {
+        const start = starts[run]!
+        const stop = stops[run]!
+        const x = start % width
+        if (x > 0) note(start - 1)
+        if (stop < start - x + width) note(stop)
+        for (let q = start; q < stop; q++) {
+          if (q >= width) note(q - width)
+          if (q + width < n) note(q + width)
+        }
+      }
+      const counts = [...seen.values()].sort((a, b) => b - a)
+      const total = counts.reduce((a, b) => a + b, 0)
+      return counts.length >= 2 && counts[1]! >= total * 0.25
+    }
     const targets = new Uint32Array(runs + 1)
     const candidates = new Uint32Array(runs)
     let candidateCount = 0
@@ -109,7 +135,7 @@ export function mergeSmallRegions(map: LabelMap, minArea: number): LabelMap {
           bottom = Math.max(bottom, y)
         }
         const length = Math.max(right - left, bottom - top) + 1
-        if (length >= lineLength && area <= 3 * length) continue
+        if (length >= lineLength && area <= 3 * length && !edgeSliver(root)) continue
       }
       candidates[candidateCount++] = root
     }

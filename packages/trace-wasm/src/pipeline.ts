@@ -91,7 +91,7 @@ export function tracePicture(
         colors: settings.colors,
         detail: settings.detail,
         palette: settings.palette,
-        snapEdges: settings.gradients,
+        snapEdges: kind === 'flat' || settings.gradients,
       })
   if (kind === 'photo') map = vote3(map)
   map = mergeSmallRegions(map, minRegionArea(settings.detail, map.width, map.height))

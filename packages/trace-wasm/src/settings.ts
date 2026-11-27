@@ -51,7 +51,7 @@ export const DEFAULTS: TraceSettings = {
 
 /** What each preset changes from DEFAULTS */
 const PRESETS: Record<ImageKind, Partial<TraceSettings>> = {
-  flat: { detail: 50, smoothness: 25, corners: 'auto', perfectShapes: true },
+  flat: { detail: 50, smoothness: 25, corners: 'sharp', perfectShapes: true },
   illustration: { detail: 40, smoothness: 60 },
   photo: { detail: 30, smoothness: 70, colors: 0, perfectShapes: false },
   lineart: { mode: 'bw', detail: 45, smoothness: 60, ignoreBackground: 'color' },
