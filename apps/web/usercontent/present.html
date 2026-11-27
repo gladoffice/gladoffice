@@ -18,18 +18,23 @@
       ;(function () {
         var host = parent
         var APP = __GLADOFFICE_APP_ORIGINS__
-        // the app's origins, or a local app on this host ten ports down (config/usercontent.ts)
+        // the app's origins, or a local app on this scheme and host ten ports down (config/usercontent.ts)
         function fromApp(origin) {
           if (APP.indexOf(origin) >= 0) return true
-          var local = /^https?:\/\/(localhost|127\.0\.0\.1):(\d+)$/.exec(origin)
-          return !!local && local[1] === location.hostname && +local[2] + 10 === +location.port
+          var local = location.protocol + '//' + location.hostname + ':' + (location.port - 10)
+          return !!location.port && origin === local
         }
         function send(message) {
           host.postMessage(message, '*')
         }
         addEventListener('message', function (event) {
           var data = event.data
-          if (event.source !== host || !fromApp(event.origin) || !data || data.type !== 'gladoffice-present-page')
+          if (
+            event.source !== host ||
+            !fromApp(event.origin) ||
+            !data ||
+            data.type !== 'gladoffice-present-page'
+          )
             return
           var html = String(data.html)
           // big files come as blobs: each token in the page becomes a blob URL of this frame
@@ -74,7 +79,11 @@
           addEventListener('message', function (event) {
             var theme =
               event.data && event.data.type === 'gladoffice-present-theme' && event.data.theme
-            if (event.source === host && fromApp(event.origin) && (theme === 'light' || theme === 'dark'))
+            if (
+              event.source === host &&
+              fromApp(event.origin) &&
+              (theme === 'light' || theme === 'dark')
+            )
               root.setAttribute('data-theme', theme)
           })
           new MutationObserver(function () {
