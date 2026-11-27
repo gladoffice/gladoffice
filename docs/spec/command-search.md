@@ -371,7 +371,7 @@ there; showing them would need new UI (owner's decision).
 ## Ranking
 
 Owner decision, 2026-11-27: one simple, predictable ranking, the same in every editor, by one
-shared implementation (`packages/ui/src/search-rank.ts`, also used by the template and library
+shared implementation (`packages/i18n/src/search-rank.ts`, `@gladoffice/i18n/search-rank`, also used by the template and library
 searches); no editor sorts its own results. Matching ignores case and diacritics (Normalisation
 above), in the interface language plus the English names and aliases.
 
@@ -392,7 +392,7 @@ the recently used commands come first (the last eight per editor, kept in `local
 where it is available), then the rest in the editor's order; a typed query is not boosted by
 recent use.
 
-Tests: `search-rank` tier tests (`packages/ui/tests/search-rank.test.ts`), the command
+Tests: `search-rank` tier tests (`packages/i18n/tests/search-rank.test.ts`), the command
 index's (`packages/ui/tests/command-search-match.test.ts`), and in each editor family's own
 command search test (Docs, Sheets, the artboard, SVG Vector, Music, Code & Text, Audio, PDF,
 Image), over its live commands, a well-known command ranks first for its exact name

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The command search's index (docs/spec/command-search.md, The index and the adapters): built
 // when the search opens, from the adapter's live commands and the editor's aliases.
-import { normalize, rank } from '../search-rank'
+import { normalize, rank } from '@gladoffice/i18n/search-rank'
 import type { SearchCommand } from './types'
 
 /** Alias lists keyed by command id: `'image.rotate': 'turn, angle, tilt'`. */
