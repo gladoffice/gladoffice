@@ -40,6 +40,8 @@ export interface AssetFrames {
 export interface AssetProvenance {
   assetId?: string
   assetPack?: string
+  /** a composed pixel map's: the sorted library ids it draws (it is no one asset; section 15) */
+  assetIds?: string[]
 }
 
 /**

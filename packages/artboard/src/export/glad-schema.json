@@ -5682,6 +5682,13 @@
                   "assetId": {
                     "type": "string"
                   },
+                  "assetIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "uniqueItems": true
+                  },
                   "assetPack": {
                     "type": "string"
                   },
@@ -6286,6 +6293,13 @@
                 "properties": {
                   "assetId": {
                     "type": "string"
+                  },
+                  "assetIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "uniqueItems": true
                   },
                   "assetPack": {
                     "type": "string"

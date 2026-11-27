@@ -716,6 +716,10 @@ function sanitizeExtras(doc: ArtboardDocument) {
       )
         delete el.ornamentKind
       sanitizeCustom(el)
+      // a composed pixel map's library ids (svg-asset-library.md, 15): strings, or none
+      const ids = (el as { assetIds?: unknown }).assetIds
+      if (ids !== undefined && !(Array.isArray(ids) && ids.every((id) => typeof id === 'string')))
+        delete (el as { assetIds?: unknown }).assetIds
       if (el.type === 'shape' || el.type === 'line') {
         if (el.strokeCompound !== undefined && !COMPOUNDS.has(el.strokeCompound))
           delete el.strokeCompound

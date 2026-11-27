@@ -434,7 +434,7 @@ it, is refused. The list is `APP_FIELDS` (`packages/artboard/src/export/glad-sch
 | element | `custom` | what the user set by hand, which a visual style leaves |
 | element | `picture`, `pictureOrigin`, `slot` | a picture's library name, the template picture it was made with, and an empty frame left for the user's material (images) |
 | element | `generated` | how GladOffice made a picture it can make again: an icon or a QR code (images) |
-| element | `assetId`, `assetPack` | the library asset an element came from |
+| element | `assetId`, `assetPack`, `assetIds` | the library asset an element came from; `assetIds`, the sorted ids a composed pixel map draws (it is no one asset) |
 
 ### Defaults
 

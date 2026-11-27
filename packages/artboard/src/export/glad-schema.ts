@@ -64,6 +64,7 @@ export const APP_FIELDS = {
   page: ['custom', 'role'],
   element: [
     'assetId',
+    'assetIds',
     'assetPack',
     'custom',
     'deco',

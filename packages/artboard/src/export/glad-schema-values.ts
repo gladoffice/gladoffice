@@ -361,6 +361,7 @@ export const custom = list(pattern(/^[a-zA-Z]{1,32}$/), {
 /** an element's `app` fields (glad-schema.ts APP_FIELDS.element) */
 export const APP_ELEMENT_VALUES: Fields = {
   assetId: str,
+  assetIds: list(str, { uniqueItems: true }),
   assetPack: str,
   custom,
   deco: named(DECO_KINDS),

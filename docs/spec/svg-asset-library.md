@@ -1693,7 +1693,7 @@ fails blur and foreign colours`.
   - **A `.pxmap`**, composed as `compose.mjs` does (`--frame`, `--palette`), becomes ONE
     plain group named after the map, one shape per colour (no seams between tiles). A map
     is not one asset, so it records no `assetId` and no swatches; it records `assetIds`,
-    the sorted ids it draws, which `usage.mjs` counts as a use of each (no host reads the
+    the sorted ids it draws (an `app` field of `.glad`, docs/format/glad.md), which `usage.mjs` counts as a use of each (no host reads the
     field; it is kept like any other).
   - The template checker does not warn on a non-whole scale yet: it would need the grid on
     the element (later).

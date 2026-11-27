@@ -6,7 +6,7 @@ import { formatGladJson } from './glad-json'
 import { readGlad, writeGlad } from './glad-package'
 import { parseGladOfficeFile, serializeDoc } from './gladoffice-file'
 import { createDocument, createShape, createText } from '../utils/factory'
-import type { ArtboardDocument } from '../types'
+import type { ArtboardDocument, GroupElement } from '../types'
 import { layoutOfPage, mastersOf } from '../masters/masters'
 import { builtinLayouts } from '../layouts/layouts'
 import GLAD_SCHEMA from './glad-schema.json'
@@ -122,6 +122,32 @@ describe('document.json layout', () => {
     )
     const { format: _format, ...before } = raw
     expect(() => parseGladOfficeFile(JSON.stringify(before))).not.toThrow()
+  })
+
+  it("a composed pixel map's assetIds are an app field kept through a save; malformed ones go", async () => {
+    // a composed map is one plain group (svg-asset-library.md, 15)
+    const map: GroupElement = {
+      id: 'map',
+      x: 0,
+      y: 0,
+      width: 10,
+      height: 10,
+      rotation: 0,
+      opacity: 1,
+      type: 'group',
+      children: [createShape({ x: 0, y: 0, width: 10, height: 10 })],
+      assetIds: ['animals-fox-pixel', 'tiles-pf-grass-top-pixel'],
+    } as GroupElement
+    const doc = sample()
+    doc.pages[0]!.elements.push(map)
+    const back = await readGlad(await writeGlad(doc))
+    expect(back.pages[0]!.elements.at(-1)).toMatchObject({ assetIds: map.assetIds })
+    const raw = JSON.parse(serializeDoc(doc))
+    const last = raw.pages[0].elements.at(-1)
+    ;(last.app ?? last).assetIds = [1]
+    expect(parseGladOfficeFile(JSON.stringify(raw)).pages[0]!.elements.at(-1)).not.toHaveProperty(
+      'assetIds',
+    )
   })
 
   it('a deck with masters writes no layouts and reads them back from its layout pages', () => {
