@@ -274,4 +274,21 @@ describe('the Astro project’s standard pages (website-app.md, Export › Astro
     expect(blog!.notFound).toBe(false)
     expect(text(files, 'src/pages/404.astro')).toContain("import text from '../content/404.json'")
   })
+
+  it('a post named "2" is at blog/post-2/, never the list\'s second page blog/2/', () => {
+    const doc = site({ lists: true })
+    // eleven posts: the list has a second page (blog/2/)
+    for (let n = 1; n <= 10; n++)
+      doc.pages.push(post(doc, `n${n}`, n === 1 ? '2' : `Note ${n}`, { date: `2026-10-${10 + n}` }))
+    expect(htmlPageFiles(doc, 'site')).toContain('blog/post-2/index.html')
+    const { blog, files } = project(doc)
+    const slugs = blog!.posts.map((p) => p.slug)
+    expect(slugs).toContain('post-2')
+    expect(files.has('src/content/posts/post-2.md')).toBe(true)
+    // the routes under blog/: the posts and the list pages 2 … never share an address
+    const pages = Array.from({ length: Math.ceil(slugs.length / 10) - 1 }, (_, i) => String(i + 2))
+    expect(pages).toEqual(['2'])
+    expect(slugs.filter((s) => pages.includes(s))).toEqual([])
+    expect(new Set(slugs).size).toBe(slugs.length)
+  })
 })
