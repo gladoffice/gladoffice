@@ -500,6 +500,15 @@ A website template is a small site: **3–4 pages that scroll** and link to each
   `nav-link-about` …), identical geometry, fonts and colors. Only the active link changes, and
   only through its nav state (below).
 - Every nav link carries a `link` to its page; the logo links home. Footer may repeat the links.
+- **First-view entrances end within 1.5 s; each entrance lasts at least 300 ms** (owner,
+  2026-11-27; docs/spec/motion/camera-and-web.md, 6.1). The elements that start in the first
+  1440 × 900 view play their entrances with the page: the last one must end within 1500 ms
+  of the page being shown (its section's start plus its delay plus its duration; a section's
+  stagger is capped at 1.2 s), and none lasts under 300 ms. In practice: no entrance in the
+  first view longer than 1.5 s (a slow reveal belongs below the first view or in a loop),
+  few long staggers. Loops, hovers and emphasis do not count. The validator fails a website
+  template that breaks it (`scripts/first-view-gate.mjs`; `node scripts/first-view-gate.mjs
+<id>` checks one); `node tools/first-view-fit.mjs <id>` shortens an existing one.
 
 ### Nav states
 
