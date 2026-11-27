@@ -2106,7 +2106,7 @@ translation has no alt key`, `a new or changed image alt is stale until its job 
   A post's words are `post`, by page id: `{ author?, category?, tags?, excerpt? }` (its
   `date` is a day, never translated); a field the translation lacks stays as written, and
   zh-TW converts zh's (acceptance: `a template with a post opened in another language shows
-  the translated post fields`).
+the translated post fields`).
   `texts` holds every text a reader reads: every text element
   with a role, and every other text with language in it. Text with no language content (numbers, dates,
   prices, e-mail and web addresses, handles, one- or two-letter monograms) stays as it
