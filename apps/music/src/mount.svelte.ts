@@ -34,6 +34,7 @@ import { Player } from './player.svelte'
 import { dropFinalStop, loadStrings, translate, type MusicMessage } from './strings'
 import { AUDIO_EXPORTS, EXPORT_FORMATS, SAVE_FORMATS } from './formats'
 import './music.css'
+import './zoom.css'
 
 const SCORE_EXPORTS = new Set(['pdf', 'svg', 'png'])
 const IMPORT_TYPES = ['.musicxml', '.xml', '.mxl', '.mid', '.midi', '.abc']

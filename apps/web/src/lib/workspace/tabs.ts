@@ -278,11 +278,14 @@ const OFFICE_PACKAGES = {
 /**
  * The package kind Inspect document… reads for a tab: Docs, Sheets or Slides with a Word,
  * Excel or PowerPoint file (docs/spec/office-hidden-data.md, Editors); none before the first
- * save, nor for a file the editor saves in another format (.odt, .csv, .ppt…).
+ * save (a new document's tab holds the background copy of it, which is no saved package: it
+ * is neither `named` nor `fromFile` until a save or a file gives it a real name), nor for a
+ * file the editor saves in another format (.odt, .csv, .ppt…).
  */
 export function hiddenDataKind(tab: Tab): 'docx' | 'xlsx' | 'pptx' | undefined {
   const entry = OFFICE_PACKAGES[tab.kind as keyof typeof OFFICE_PACKAGES]
-  return entry && tab.file && entry[1].test(tab.file.name) ? entry[0] : undefined
+  const real = tab.named || tab.fromFile
+  return entry && real && tab.file && entry[1].test(tab.file.name) ? entry[0] : undefined
 }
 
 /** File › Inspect document…: the shell's dialog for the tab, loaded on its first open. */

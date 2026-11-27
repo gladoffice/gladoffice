@@ -8,47 +8,32 @@
     {
       "label": "Extension",
       "value": "`.gladmusic`",
-      "src": [
-        "apps/web/src/file-kind.ts music",
-        "docs/spec/music/format-ops.md › File format"
-      ]
+      "src": ["apps/web/src/file-kind.ts music", "docs/spec/music/format-ops.md › File format"]
     },
     {
       "label": "Media type",
       "value": "`application/vnd.gladoffice.music+json`",
-      "src": [
-        "docs/spec/music/format-ops.md › File format",
-        "apps/web/src/file-kind.ts MIME table"
-      ]
+      "src": ["docs/spec/music/format-ops.md › File format", "apps/web/src/file-kind.ts MIME table"]
     },
     {
       "label": "Made by",
       "value": "GladOffice",
-      "src": [
-        "docs/spec/music.md › Music (`.gladmusic`, phase 1)"
-      ]
+      "src": ["docs/spec/music.md › Music (`.gladmusic`, phase 1)"]
     },
     {
       "label": "Kind of file",
       "value": "UTF-8 JSON with one compact text string per bar for the notes",
-      "src": [
-        "docs/spec/music/format-ops.md › File format"
-      ]
+      "src": ["docs/spec/music/format-ops.md › File format"]
     },
     {
       "label": "Versions",
-      "value": "One version, schema 1",
-      "src": [
-        "docs/spec/music/format-ops.md › File format"
-      ]
+      "value": "One version, schema 2",
+      "src": ["docs/spec/music/format-ops.md › File format"]
     },
     {
       "label": "Specification",
       "value": "A public format description, in preview: [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)",
-      "src": [
-        "docs/format/gladmusic.md",
-        "packages/music-core/tests/format-doc.test.ts"
-      ]
+      "src": ["docs/format/gladmusic.md", "packages/music-core/tests/format-doc.test.ts"]
     }
   ],
   "sections": [
@@ -57,33 +42,23 @@
       "list": [
         {
           "text": "The title, composer, tempo, key and time signature.",
-          "src": [
-            "docs/spec/music.md › Score model"
-          ]
+          "src": ["docs/spec/music.md › Score model"]
         },
         {
           "text": "Sections of bars and a play order, so a chorus can be written once and played several times. Each bar holds the notes of every track playing in it, so a bar added by one person and a track added by another merge in git into a file that opens.",
-          "src": [
-            "docs/spec/music.md › Score model"
-          ]
+          "src": ["docs/spec/music.md › Score model"]
         },
         {
           "text": "Notes tracks with their notes, and accompaniment tracks (pad, arpeggio, bass, drums) that play from the chord symbols.",
-          "src": [
-            "docs/spec/music.md › Score model"
-          ]
+          "src": ["docs/spec/music.md › Score model"]
         },
         {
           "text": "Each track's instrument with every sound parameter, and its level, pan, reverb, mute and solo, plus the master reverb and compression.",
-          "src": [
-            "docs/spec/music.md › Score model"
-          ]
+          "src": ["docs/spec/music.md › Score model"]
         },
         {
           "text": "A seed for every random value of the sound, so the same file renders the same audio on any device.",
-          "src": [
-            "docs/spec/music.md › Score model"
-          ]
+          "src": ["docs/spec/music.md › Score model"]
         },
         {
           "text": "Marks such as dynamics, slurs, ornaments and pedal, and lyrics with up to eight verses.",
@@ -129,44 +104,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Notes",
-      "Chords drive a band",
-      "Instrument settings and mix"
-    ],
+    "columns": ["Format", "Notes", "Chords drive a band", "Instrument settings and mix"],
     "rows": [
       {
         "label": "GLADMUSIC",
-        "cells": [
-          "Yes",
-          "Yes",
-          "Yes"
-        ]
+        "cells": ["Yes", "Yes", "Yes"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Yes",
-          "No",
-          "No"
-        ]
+        "cells": ["Yes", "No", "No"]
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Yes, as played",
-          "No",
-          "Program numbers only"
-        ]
+        "cells": ["Yes, as played", "No", "Program numbers only"]
       },
       {
         "label": "ABC",
-        "cells": [
-          "Yes",
-          "No",
-          "Program numbers only"
-        ]
+        "cells": ["Yes", "No", "Program numbers only"]
       }
     ],
     "src": [
@@ -179,24 +133,17 @@
     {
       "q": "Is .gladmusic the same as .glad?",
       "a": "No. `.glad` is the file of the Design and Presentation apps. `.gladmusic` belongs to the Music & Scores app only.",
-      "src": [
-        "docs/spec/music/format-ops.md › File format",
-        "apps/web/src/file-kind.ts editors"
-      ]
+      "src": ["docs/spec/music/format-ops.md › File format", "apps/web/src/file-kind.ts editors"]
     },
     {
       "q": "Can I edit a .gladmusic file in a text editor?",
       "a": "Yes, it is plain text and valid JSON, and any JSON tool opens it. The notes follow a short notation described in the format spec; the app checks the file strictly when it opens it and names the place of any error.",
-      "src": [
-        "docs/spec/music/format-ops.md › File format"
-      ]
+      "src": ["docs/spec/music/format-ops.md › File format"]
     },
     {
       "q": "Will an older GladOffice open my file?",
       "a": "Every file says which version of the format it uses. A file of a newer major version is refused with a message to update GladOffice. A file of a newer minor version opens read-only, with what the older app does not know left out, until you save a copy with Save As, so the original is never saved back with anything lost.",
-      "src": [
-        "docs/spec/music/format-ops.md › File format"
-      ]
+      "src": ["docs/spec/music/format-ops.md › File format"]
     }
   ],
   "related": ["formats/musicxml", "formats/mid", "formats/abc", "formats/glad"]

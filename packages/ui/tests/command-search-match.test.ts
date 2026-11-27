@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
 import { buildIndex, search } from '../src/command-search/build'
-import { matchScore, normalize } from '../src/command-search/match'
 import type { SearchCommand } from '../src/command-search/types'
 
-// docs/spec/command-search.md, Search quality
+// docs/spec/command-search.md, Ranking: the shared tiers (search-rank.test.ts) over a command's
+// name, English name, aliases and menu path
 const command = (id: string, name: string, extra: Partial<SearchCommand> = {}): SearchCommand => ({
   id,
   name,
@@ -14,40 +14,26 @@ const command = (id: string, name: string, extra: Partial<SearchCommand> = {}): 
 })
 const ids = (results: SearchCommand[]) => results.map((result) => result.id)
 
-it('matcher ranks exact, prefix, word prefix, substring, then fuzzy', () => {
-  const exact = matchScore('rotate', 'rotate')
-  const prefix = matchScore('rot', 'rotate')
-  const wordPrefix = matchScore('rot', 'image rotate')
-  const substring = matchScore('tat', 'rotate')
-  const fuzzy = matchScore('rte', 'rotate')
-  expect(exact).toBeGreaterThan(prefix)
-  expect(prefix).toBeGreaterThan(wordPrefix)
-  expect(wordPrefix).toBeGreaterThan(substring)
-  expect(substring).toBeGreaterThan(fuzzy)
-  expect(fuzzy).toBeGreaterThan(0)
-  expect(matchScore('xyz', 'rotate')).toBe(0)
-  // several words: each the start of a word, in order
-  expect(matchScore('ro im', 'rotate image')).toBeGreaterThan(matchScore('roim', 'rotate image'))
-  // fewer gaps score higher
-  expect(matchScore('rtt', 'rotate')).toBeGreaterThan(matchScore('rte', 'rotate'))
-
+it('command search ranks exact, prefix, word starts, all words, then partial', () => {
   const index = buildIndex([
     command('a', 'Flip horizontal'),
     command('b', 'Rotate image'),
     command('c', 'Rotate'),
     command('d', 'Image rotation'),
-    command('e', 'Crop to selection'),
+    command('e', 'Crop to selection', { path: ['Image', 'Selection'] }),
   ])
   expect(ids(search(index, 'rotate'))).toEqual(['c', 'b'])
   expect(ids(search(index, 'rot'))).toEqual(['c', 'b', 'd'])
-  expect(ids(search(index, 'crsel'))).toEqual(['e'])
+  // the name that starts with the query first
+  expect(ids(search(index, 'image rot'))).toEqual(['d', 'b'])
+  // the menu path counts as a text the words may appear in
+  expect(ids(search(index, 'crop image'))).toEqual(['e'])
+  // no fuzzy letter skipping; partial matches only when nothing matched whole
+  expect(ids(search(index, 'crsel'))).toEqual([])
+  expect(ids(search(index, 'flip vertical'))).toEqual(['a'])
 })
 
-it('matcher ignores case and accents and matches CJK by substring', () => {
-  expect(normalize('Élément  Ü…')).toBe('element u')
-  expect(normalize('ＡＢＣ')).toBe('abc')
-  // Japanese voiced marks stay: が is not か
-  expect(normalize('が')).not.toBe(normalize('か'))
+it('command search ignores case and accents and matches CJK inside the name', () => {
   const index = buildIndex([
     command('fr', 'Insérer une équation'),
     command('zh', '旋转图像'),
@@ -59,7 +45,7 @@ it('matcher ignores case and accents and matches CJK by substring', () => {
   expect(ids(search(index, '回転'))).toEqual(['ja'])
 })
 
-it('matcher matches English names and aliases in both languages', () => {
+it('command search matches English names and aliases in both languages', () => {
   const index = buildIndex(
     [
       command('image.rotate', 'Drehen', { nameEn: 'Rotate' }),
@@ -71,33 +57,31 @@ it('matcher matches English names and aliases in both languages', () => {
       { 'image.levels': 'Helligkeit', 'image.cutout': 'Freistellen' },
     ],
   )
-  expect(ids(search(index, 'rotate'))).toEqual(['image.rotate'])
-  expect(ids(search(index, 'tilt'))).toEqual(['image.rotate'])
-  expect(ids(search(index, 'bright'))).toEqual(['image.levels'])
-  expect(ids(search(index, 'helligkeit'))).toEqual(['image.levels'])
-  expect(ids(search(index, 'remove bg'))).toEqual(['image.cutout'])
-  expect(ids(search(index, 'freistellen'))).toEqual(['image.cutout'])
-  // the name in the interface language beats the same text as an alias
+  expect(ids(search(index, 'rotate', [], 'de'))).toEqual(['image.rotate'])
+  expect(ids(search(index, 'tilt', [], 'de'))).toEqual(['image.rotate'])
+  expect(ids(search(index, 'bright', [], 'de'))).toEqual(['image.levels'])
+  expect(ids(search(index, 'helligkeit', [], 'de'))).toEqual(['image.levels'])
+  expect(ids(search(index, 'remove backgr', [], 'de'))).toEqual(['image.cutout'])
+  expect(ids(search(index, 'freistellen', [], 'de'))).toEqual(['image.cutout'])
+  // the name in the interface language beats the same text found only in an alias
   const both = buildIndex(
-    [command('alias', 'Other', { nameEn: 'Other' }), command('name', 'Turn')],
-    [{ alias: 'turn' }],
+    [command('alias', 'Other'), command('name', 'Turn table')],
+    [{ alias: 'turn table, spin' }],
   )
-  expect(ids(search(both, 'turn'))).toEqual(['name', 'alias'])
+  expect(ids(search(both, 'turn tab'))).toEqual(['name', 'alias'])
 })
 
-it('recently used results rank first among equals', () => {
+it('ties: available before disabled, the shorter name, then the editor order; recent only with an empty query', () => {
   const index = buildIndex([
-    command('a', 'Align top'),
-    command('b', 'Align mid'),
+    command('a', 'Align top', { disabled: true }),
+    command('b', 'Align middle'),
     command('c', 'Align end'),
   ])
-  // equal matches keep the editor's order (a shorter name is the closer match otherwise)
-  expect(ids(search(index, 'align'))).toEqual(['a', 'b', 'c'])
-  expect(ids(search(index, 'align', ['c']))).toEqual(['c', 'a', 'b'])
+  expect(ids(search(index, 'align'))).toEqual(['c', 'b', 'a'])
+  // a typed query is not boosted by recent use
+  expect(ids(search(index, 'align', ['b']))).toEqual(['c', 'b', 'a'])
   // an empty query lists the recent first, then the rest in the editor's order
   expect(ids(search(index, '', ['b']))).toEqual(['b', 'a', 'c'])
-  // the boost never lifts a worse tier over a better one
-  expect(ids(search(index, 'align top', ['c']))).toEqual(['a'])
   // the first command with an id wins; empty ids are left out
   const deduped = buildIndex([command('a', 'One'), command('a', 'Two'), command('', 'None')])
   expect(deduped.map((entry) => entry.command.name)).toEqual(['One'])

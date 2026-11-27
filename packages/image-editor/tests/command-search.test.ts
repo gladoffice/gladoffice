@@ -6,7 +6,11 @@ import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'
 import { type CommandSearchSource } from '@gladoffice/ui/command-search'
-import { commandlessControls, type GuardException } from '../../ui/tests/command-guard'
+import {
+  commandlessControls,
+  expectRanksFirst,
+  type GuardException,
+} from '../../ui/tests/command-guard'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { PACKS } from '../src/packs'
@@ -227,6 +231,8 @@ describe('command search', () => {
       timeout: 10_000,
     })
     const commands = await source.commands()
+    // docs/spec/command-search.md, Ranking: a well-known command ranks first for its exact name
+    expectRanksFirst(commands, 'Crop', 'image.tool.crop')
     const ids = commands.map((c) => c.id)
     expect(new Set(ids).size, 'ids are unique').toBe(ids.length)
     const places = new Set(commands.map((c) => c.place))

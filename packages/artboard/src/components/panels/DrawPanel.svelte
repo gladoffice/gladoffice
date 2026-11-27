@@ -5,7 +5,14 @@
   import { t } from '../../i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
-  import { HIGHLIGHTER_WIDTHS, PEN_COLORS, PEN_WIDTHS, READY_PENS, type Pen } from '../../utils/ink'
+  import {
+    HIGHLIGHTER_WIDTHS,
+    PEN_COLORS,
+    PEN_WIDTHS,
+    READY_PENS,
+    penWidthName,
+    type Pen,
+  } from '../../utils/ink'
 
   /**
    * Draw (docs/spec/parity/slides-replacement.md, rows 101–103): PowerPoint's pen tray.
@@ -108,7 +115,8 @@
         <button
           type="button"
           data-pen-width={width}
-          aria-label={`${width}`}
+          data-command="panel.draw.width.{width}"
+          aria-label={penWidthName(width)}
           aria-pressed={current.width === width}
           onclick={() => change({ width })}
           class="width"

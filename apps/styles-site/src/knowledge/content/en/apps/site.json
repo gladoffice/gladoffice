@@ -139,11 +139,13 @@
       "paragraphs": [
         "The website folder is a ZIP with `index.html`, the other pages, shared CSS and JavaScript, design tokens, and the fonts and images the pages use. Links between files are relative, so the site works after you extract it. A README describes the pages for a developer or an AI agent.",
         "The single HTML file carries every style, script, font and image inside one file. Each page becomes a section, and links between pages become links inside the file.",
+        "The **Astro project** (under For developers) is the same website as an Astro project: one `.astro` page per page, each page's texts in a JSON file to edit, the CSS in `src/styles/`, and the pictures, fonts and scripts in `public/`. Run `npm install` and `npm run dev` to work on it, and `npm run build` for a static site.",
         "An exported page is sized with CSS from the first paint, so it never jumps when a script runs. Pages with auto layout reflow; pages without it scale to the window. Tick **Exact layout** to export every page pixel for pixel."
       ],
       "src": [
         "docs/spec/editors.md › Design › HTML export formats",
         "packages/artboard/src/i18n/en.ts 'A zip with HTML files, images, design tokens and a README'",
+        "docs/spec/editors/website-app.md › Export › Astro project",
         "docs/spec/editors.md › Website & App design › Export (Website and app exports never use JavaScript for layout or scaling)",
         "packages/artboard/src/i18n/en.ts 'Exact layout'"
       ]

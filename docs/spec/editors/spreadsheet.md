@@ -49,6 +49,22 @@ durations display negatives and rounded zero`.
     marker on a 12-hour clock (`hh:mm:ss a/p` of 14:35:27 is `02:35:27 p`), in the grid too.
   - `WEEKNUM(date, 21)` and `ISOWEEKNUM` are the ISO 8601 week (Monday weeks, week 1 holds
     4 January): 2016-01-04 is week 1, 2015-12-28 week 53 (Univer counted up to 54).
+  - `WORKDAY.INTL` reads a start date and a day count given as cells (Univer read the
+    reference itself and counted from day 0: `WORKDAY.INTL(F44,24)` of 2014-03-11 is
+    41743, not 33).
+  - The distributions built on the regularized incomplete beta function (`BETA.DIST`,
+    `BETA.INV`, `F.DIST`, `F.DIST.RT`, `F.INV`, `F.INV.RT`, `T.DIST`, `T.DIST.RT`,
+    `T.DIST.2T`, `T.INV`, `T.INV.2T`, `CONFIDENCE.T` and the legacy `BETADIST`, `BETAINV`,
+    `FDIST`, `FINV`, `TDIST`, `TINV`) agree with Excel to about 1e-15 relative; Univer's
+    stopped at 1e-8, so `ROUND(…,12)` of them differed (functions-excel-2010.xlsx). Univer
+    still checks the arguments and answers every error.
+  - `ROUND`, `ROUNDUP` and `ROUNDDOWN` round the number read to 15 significant digits
+    (half away from zero, away from zero, toward zero): `ROUND(2.675,2)` is 2.68,
+    `ROUNDUP(0.1+0.2,15)` is 0.3, and `ROUND(939.01382419233744,12)` is
+    939.013824192337 (Univer's epsilon carried it to …338).
+  - `VAR.S`, `VAR`, `STDEV.S` and `STDEV` of fewer than two numbers are `#DIV/0!`, also
+    when the references hold no number at all (Univer answered 0 there:
+    `VAR.S($I$3)` of a text cell).
   - `AGGREGATE` skips hidden rows for the options that say so (1, 3, 5, 7; the editor loads
     a hidden row as hidden), nested `SUBTOTAL`/`AGGREGATE` for 0 to 3, and errors for 2, 3,
     6 and 7, also in function 3 (`COUNTA`, which counted error cells).
@@ -85,7 +101,7 @@ durations display negatives and rounded zero`.
     file's folder), "numfile" (the sheets), "origin" (`$A:$A$1`), "recalc" (`Automatic` or
     `Manual`), "release" (`16.0`) and "system" (`pcdos`, `mac` on a Mac), `#N/A` for the
     memory types Excel retired and for "osversion"; `GROUPBY(row_fields, values, function,
-    [field_headers], [total_depth], [sort_order], [filter_array])` with the function given
+[field_headers], [total_depth], [sort_order], [filter_array])` with the function given
     by name (`_xleta.SUM` in the file): one row per distinct key, keys ascending (sort order
     −1 descending), a `Total` row unless total depth is 0 (at the top when negative), the
     header row detected when field headers is omitted (text over a number); `SUM`,
@@ -108,6 +124,9 @@ durations display negatives and rounded zero`.
   (`apps/sheets/tests/formula-excel-functions.test.ts`):
   `TEXT formats with the grid formatter in the workbook epoch`,
   `WEEKNUM with return type 21 is the ISO week`,
+  `WORKDAY.INTL reads a start date given as a cell`,
+  `ROUND, ROUNDUP and ROUNDDOWN read the number to 15 significant digits`,
+  `a sample variance or deviation of fewer than two numbers is #DIV/0!`,
   `AGGREGATE COUNTA skips error values when the option ignores them`,
   `AGGREGATE skips hidden rows and nested subtotals as its option says`,
   `rounding reads the quotient to 15 significant digits`,
@@ -119,6 +138,9 @@ durations display negatives and rounded zero`.
   `CUBE functions, WEBSERVICE and RTD answer the error Excel gives for a missing source`,
   `GROUPBY groups the rows, totals them and reads the function by name`,
   `groupBy sorts descending, shows headers and leaves out the total on request`;
+  (`apps/sheets/tests/formula-beta-precision.test.ts`):
+  `beta-based distributions match Excel to 12 decimals (functions-excel-2010.xlsx)`,
+  `regularizedBeta and its inverse are accurate in the tails`, `error results stay Univer's`;
   (`apps/sheets/tests/unsupported-function-cache.test.ts`):
   `an outside-source formula keeps the file value, an error value included`,
   `an edit elsewhere never replaces an outside-source value`;
@@ -156,6 +178,19 @@ durations display negatives and rounded zero`.
   - `FORMULATEXT` of a dynamic-array formula: the reader writes `_xlfn.ANCHORARRAY(F2)` and
     `_xlfn.SINGLE(x)` back as `F2#` and `@x` without the spaces and `@` Excel shows
     (`=A42#+ H5#` reads `=A42#+H5#`).
+  - Circular references (2026-11-27 run, 12 cells): Excel without iteration leaves a cycle's
+    dependents at the value they had (circular.xlsx caches 0 for `=B2+1` over the cycle
+    `B2=B2`), and with iteration stops after its own count and change limits
+    (57535.xlsx, `=G2+1` of 00D4EE78301DA16F3BF92631CA9B68E6.xlsx); Univer iterates to its
+    own end. Neither is a rule a recalculation can follow.
+  - `CELL("width")` (47804.xlsx, 9 cells): Univer answers the column width in pixels as a
+    two-value array that spills; Excel's legacy formula shows the width in characters of the
+    Normal font. The cells keep the file's value through the cached-value fallback.
+  - `XLOOKUP` binary search (search mode 2 or −2) over mixed numbers and text (xlookup.xlsx):
+    Excel compares across types (numbers before text), Univer searches each type apart.
+  - `VLOOKUP` of an empty lookup value with column index 0 (errors.xlsx) answers `#N/A` in
+    Excel, `#REF!` in Univer; `VAR.P` over a hidden-row `AGGREGATE` (functions-excel-2010.xlsx
+    M22) differs from Excel in the 16th digit, visible only to `ROUND(…,12)`.
   - IronCalc (the CLI and the recalculation overlay) still answers `#VALUE!` for 3D
     references and for `OFFSET` with a negative height or width, `#REF!` for `INDIRECT`
     of a defined name and for a quoted reference to another workbook (the file's
@@ -166,7 +201,7 @@ durations display negatives and rounded zero`.
     `sheet apply` that recalculates them answers `#NAME?`. Owner decision, 2026-11-25:
     IronCalc stays unvendored for Alpha; the gaps are reported upstream and listed for the
     user in `packages/cli/README.md` (Formula engine limits), which `gladoffice guide
-    sheets` and the agent skill point to.
+sheets` and the agent skill point to.
 
 - **Excel cell display:** Auto rows grow for fonts and wrapping; fixed and spacer heights
   stay unchanged, and unwrapped fonts never shrink stored heights. Whole-cell baseline

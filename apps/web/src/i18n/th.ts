@@ -570,6 +570,7 @@ export default {
     'ติดตั้งจากแพ็กเกจ .deb แล้ว: ตัวปรับปรุงซอฟต์แวร์ของระบบจะติดตั้งเวอร์ชันใหม่ให้',
   appUpdatesDebManual:
     'ติดตั้งจากแพ็กเกจ .deb แล้ว: GladOffice จะแจ้งเมื่อมีเวอร์ชันใหม่พร้อมลิงก์ดาวน์โหลด',
+  appUpdatesStore: 'Updated automatically by the Microsoft Store',
   appStorageClearCached: 'ล้างเทมเพลต ฟอนต์ รูปภาพ และเพลงที่แคชไว้',
   appStorageClearCachedWithSize: 'ล้างเทมเพลต ฟอนต์ รูปภาพ และเพลงที่แคชไว้ (ประมาณ {size})',
   appUninstall_nsis:
@@ -633,6 +634,7 @@ export default {
   saveFormat_design_webp: 'WebP แบบเคลื่อนไหว (.webp)',
   saveFormat_hyperframes: 'คอมโพสิชัน HyperFrames (.zip)',
   saveFormat_remotion: 'โปรเจกต์ Remotion (.zip)',
+  saveFormat_astro: 'Astro Project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'เชื่อมโยงกับ {document}',
   linkedPictureUpdated: 'อัปเดตรูปภาพจากแท็บแก้ไขแล้ว',

@@ -211,7 +211,7 @@ describe('Present for websites and apps', () => {
     void unmount(app)
   })
 
-  it('the spinner shows only when building takes longer than 200 ms', async () => {
+  it('the spinner shows only when building takes longer than 200 ms, and until the page shows', async () => {
     let finish!: (s: PresentedExport) => void
     build.next = () => new Promise((done) => (finish = done))
     const app = open('site')
@@ -225,7 +225,17 @@ describe('Present for websites and apps', () => {
     await vi.waitFor(() => expect(build.calls).toHaveLength(1))
     finish(shown())
     await vi.waitFor(() => expect(frame()).not.toBeNull())
+    // the page is written, then shows complete, at once: the spinner stays till it says so
+    // (editors/website-app.md, Reveal)
+    ready()
+    expect(document.querySelector('[data-web-present-wait]')).not.toBeNull()
+    expect(frame()!.classList).toContain('page-waiting')
+    fromFrame({ type: 'gladoffice-present-shown' })
     expect(document.querySelector('[data-web-present-wait]')).toBeNull()
+    expect(frame()!.classList).not.toContain('page-waiting')
+    // another page of the site waits again
+    fromFrame({ type: 'gladoffice-present-link', href: 'menu.html' })
+    expect(document.querySelector('[data-web-present-wait]')).not.toBeNull()
     void unmount(app)
   })
 

@@ -8,11 +8,14 @@ const BASE = { w: 12192000, h: 6858000 }
 type Box = [number, number, number, number]
 const TITLE: Box = [838200, 365125, 10515600, 1325563]
 const BODY: Box = [838200, 1825625, 10515600, 4351338]
+const contentPlaceholder = Symbol('built-in content placeholder')
+type Placeholder = SlideLayout['placeholders'][number] & { [contentPlaceholder]?: true }
+const CONTENT = { [contentPlaceholder]: true } as const
 /** px on a 1920-wide slide (1 pt = 2 px) */
 const BUILTIN: {
   id: string
   name: string
-  boxes: [PlaceholderRole, Box, number, Partial<SlideLayout['placeholders'][number]>?][]
+  boxes: [PlaceholderRole, Box, number, Partial<Placeholder>?][]
 }[] = [
   {
     id: 'title-slide',
@@ -32,7 +35,7 @@ const BUILTIN: {
     name: 'Title and Content',
     boxes: [
       ['title', TITLE, 88],
-      ['body', BODY, 56],
+      ['body', BODY, 56, CONTENT],
     ],
   },
   {
@@ -48,8 +51,8 @@ const BUILTIN: {
     name: 'Two Content',
     boxes: [
       ['title', TITLE, 88],
-      ['body', [838200, 1825625, 5181600, 4351338], 56],
-      ['body2', [6172200, 1825625, 5181600, 4351338], 56],
+      ['body', [838200, 1825625, 5181600, 4351338], 56, CONTENT],
+      ['body2', [6172200, 1825625, 5181600, 4351338], 56, CONTENT],
     ],
   },
   {
@@ -63,14 +66,14 @@ const BUILTIN: {
         48,
         { fontWeight: 700, verticalAlign: 'bottom' },
       ],
-      ['body', [839788, 2505075, 5157787, 3684588], 48],
+      ['body', [839788, 2505075, 5157787, 3684588], 48, CONTENT],
       [
         'heading2',
         [6172200, 1681163, 5183188, 823912],
         48,
         { fontWeight: 700, verticalAlign: 'bottom' },
       ],
-      ['body2', [6172200, 2505075, 5183188, 3684588], 48],
+      ['body2', [6172200, 2505075, 5183188, 3684588], 48, CONTENT],
     ],
   },
   { id: 'title-only', name: 'Title Only', boxes: [['title', TITLE, 88]] },
@@ -108,8 +111,18 @@ export const PROMPTS: Record<PlaceholderRole, string> = {
   heading2: 'Click to add text',
 }
 
+/**
+ * A layout's placeholder read back from its box (a master's layout page): a bulleted body that
+ * shrinks on overflow is a content placeholder again, so slides made from it keep their list.
+ */
+export const asPlaceholder = (
+  ph: SlideLayout['placeholders'][number],
+  el: TextElement,
+): SlideLayout['placeholders'][number] =>
+  el.listStyle === 'bullet' && el.autofit === 'shrink' ? { ...ph, ...CONTENT } : ph
+
 /** an empty placeholder box for a layout's placeholder */
-export function placeholderBox(ph: SlideLayout['placeholders'][number]): TextElement {
+export function placeholderBox(ph: Placeholder): TextElement {
   const el = createText({
     text: '',
     x: ph.x,
@@ -122,6 +135,10 @@ export function placeholderBox(ph: SlideLayout['placeholders'][number]): TextEle
   })
   el.autoHeight = false
   el.placeholder = ph.role
+  if (ph[contentPlaceholder]) {
+    el.listStyle = 'bullet'
+    el.autofit = 'shrink'
+  }
   if (ph.verticalAlign && ph.verticalAlign !== 'top') el.verticalAlign = ph.verticalAlign
   return el
 }

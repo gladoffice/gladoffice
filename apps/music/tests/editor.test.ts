@@ -922,6 +922,28 @@ describe('music editor interaction fixes', () => {
     expect(document.querySelector('[data-shortcuts-dialog]')).toBeNull()
   })
 
+  it('the score is drawn once its area has a size, and the zoom group has its room from the start', async () => {
+    const { host, resize } = await open(score(), undefined, false)
+    // nothing laid out at a guessed width that the fit zoom would then move (music.md, Zoom)
+    expect(host.querySelector('.music-paper')).toBeNull()
+    // the status bar keeps the zoom group's room while the group loads
+    expect(
+      host.querySelector('.music-status-end > :is(.music-zoom-room, [data-zoom-group])'),
+    ).not.toBeNull()
+    resize(960)
+    await vi.waitFor(() => expect(host.querySelector('.music-bar-number')).not.toBeNull(), {
+      timeout: 15_000,
+    })
+    expect(host.querySelector('.music-title')).not.toBeNull()
+    await vi.waitFor(() => expect(host.querySelector('[data-zoom-group]')).not.toBeNull())
+    expect(host.querySelector('.music-zoom-room')).toBeNull()
+    // a hidden tab's area has no size: the page stays, its notes not drawn again
+    const paper = host.querySelector('.music-paper')
+    resize(0)
+    flushSync()
+    expect(host.querySelector('.music-paper')).toBe(paper)
+  })
+
   it('a double click on the title renames the song in place', async () => {
     const { host, controller } = await open()
     const before = controller.doc.meta.title

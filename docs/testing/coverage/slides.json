@@ -359,7 +359,7 @@
       "surface": "pointer",
       "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
       "tests": [
-        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a click on the right part moves on",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a click anywhere moves on",
         "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a click on a blanked screen only brings the slide back"
       ],
       "status": "covered",

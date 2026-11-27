@@ -595,6 +595,7 @@ export const en = {
     "Installed from the .deb package: your system's software updater installs new versions.",
   appUpdatesDebManual:
     'Installed from the .deb package: GladOffice tells you about a new version and links its download.',
+  appUpdatesStore: 'Updated automatically by the Microsoft Store',
   appStorageClearCached: 'Clear cached templates, fonts, images and music',
   appStorageClearCachedWithSize: 'Clear cached templates, fonts, images and music (about {size})',
   appUninstall_nsis: 'Windows: Settings › Apps › Installed apps, then GladOffice › Uninstall.',
@@ -658,6 +659,7 @@ export const en = {
   saveFormat_design_webp: 'Animated WebP (.webp)',
   saveFormat_hyperframes: 'HyperFrames Composition (.zip)',
   saveFormat_remotion: 'Remotion Project (.zip)',
+  saveFormat_astro: 'Astro Project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Linked to {document}',
   linkedPictureUpdated: 'Image updated from its editing tab',

@@ -6,6 +6,7 @@
   import { htmlLang } from '@gladoffice/i18n'
   import { locale, t } from '../../i18n'
   import {
+    astroExport,
     hasCaptionCues,
     htmlExport,
     motionDefaults,
@@ -358,6 +359,14 @@
         })
         saved = await save(out.blob, out.file)
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
+      } else if (format === 'astro') {
+        const out = await astroExport(doc, name, resolveKind(doc), {
+          onMissingFonts,
+          uiLang: htmlLang(locale.current),
+          loadScheme: () => editor.loadScheme(),
+        })
+        saved = await save(out.blob, out.file)
+        notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'svg') {
         const pages = range === 'all' && multiPage ? doc.pages.map((_, i) => i) : [pageIndex]
         const out = await svgExport(doc, name, pages, { onMissingFonts })
@@ -567,7 +576,7 @@
     />
   {/if}
 
-  {#if !['gladoffice', 'html', 'svg', 'handouts', 'docx', 'hyperframes', 'remotion'].includes(format) && !animated}
+  {#if !['gladoffice', 'html', 'svg', 'handouts', 'docx', 'hyperframes', 'remotion', 'astro'].includes(format) && !animated}
     <div class="artboard-option-row quality-row">
       <span class="artboard-option-label">{t('Quality')}</span>
       <Segmented
@@ -614,7 +623,7 @@
     </label>
   {/if}
 
-  {#if !['gladoffice', 'html', 'handouts', 'hyperframes', 'remotion'].includes(format) && multiPage}
+  {#if !['gladoffice', 'html', 'handouts', 'hyperframes', 'remotion', 'astro'].includes(format) && multiPage}
     <div class="artboard-option-row pages-row">
       <span class="artboard-option-label">{isVideo(doc) ? t('Scenes') : t('Pages')}</span>
       <Segmented

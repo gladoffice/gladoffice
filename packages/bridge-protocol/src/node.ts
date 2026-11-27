@@ -142,21 +142,16 @@ export async function prepareEndpointAddress(
   return address
 }
 
-const manifestPath = (dir: string, kind: EndpointKind, pid: number, platform: NodeJS.Platform) =>
-  pathsFor(platform).join(dir, `${kind}-${pid}.json`)
+/** A file on this machine, so the native `path` whatever `platform` a caller names. */
+const manifestPath = (dir: string, kind: EndpointKind, pid: number) =>
+  path.join(dir, `${kind}-${pid}.json`)
 
 /** Publish an endpoint once it listens (written whole, mode 0600). Answers the file's path. */
 export async function writeEndpointManifest(
   dir: string,
   manifest: EndpointManifest,
-  options: Pick<EndpointOptions, 'platform'> = {},
 ): Promise<string> {
-  const target = manifestPath(
-    dir,
-    manifest.kind,
-    manifest.pid,
-    options.platform ?? process.platform,
-  )
+  const target = manifestPath(dir, manifest.kind, manifest.pid)
   const temporary = `${target}.${process.pid}.tmp`
   const { kind, pid, startedAt, label } = manifest
   await writeFile(temporary, JSON.stringify({ kind, pid, startedAt, label }), { mode: 0o600 })
@@ -172,7 +167,7 @@ export async function removeEndpoint(
   options: Pick<EndpointOptions, 'platform'> = {},
 ): Promise<void> {
   const platform = options.platform ?? process.platform
-  await rm(manifestPath(dir, kind, pid, platform), { force: true })
+  await rm(manifestPath(dir, kind, pid), { force: true })
   if (platform === 'win32') return
   const address = endpointAddress(dir, kind, pid, { platform })
   await rm(address, { force: true })
@@ -216,11 +211,43 @@ function readManifest(text: string, kind: EndpointKind, pid: number): EndpointMa
  * The live endpoints, newest first. Files of a process that is gone are removed. A socket
  * without its manifest (still starting) and an unreadable manifest are skipped. A pid can
  * be reused by another program: a client whose connection is refused treats the endpoint
- * as stale too.
+ * as stale too. On Windows the Store app's endpoints are listed from its package's private
+ * copy as well (`packagedEndpointDirectories`).
  */
 export async function listEndpoints(
   dir: string,
   options: EndpointOptions & { isAlive?: (pid: number) => boolean } = {},
+): Promise<Endpoint[]> {
+  const platform = options.platform ?? process.platform
+  const dirs = [dir, ...(platform === 'win32' ? await packagedEndpointDirectories(dir) : [])]
+  const live: Endpoint[] = []
+  for (const each of dirs) live.push(...(await listIn(each, options)))
+  return live.sort((a, b) => b.startedAt - a.startedAt)
+}
+
+/**
+ * The endpoint directory as Microsoft Store (MSIX) apps see it: Windows redirects the
+ * folders a packaged app makes under `%LOCALAPPDATA%` to
+ * `%LOCALAPPDATA%\Packages\<package>\LocalCache\Local\`, so `GladOffice\run` in each
+ * package that has one (docs/spec/browser-bridge.md, Hop B, The Microsoft Store package).
+ * Real paths on this machine, so the native `path`.
+ */
+export async function packagedEndpointDirectories(dir: string): Promise<string[]> {
+  const parent = path.dirname(dir)
+  if (path.basename(dir) !== 'run' || path.basename(parent) !== 'GladOffice') return []
+  const packages = path.join(path.dirname(parent), 'Packages')
+  const names = await readdir(packages).catch(() => [] as string[])
+  const found: string[] = []
+  for (const name of names) {
+    const candidate = path.join(packages, name, 'LocalCache', 'Local', 'GladOffice', 'run')
+    if ((await lstat(candidate).catch(() => undefined))?.isDirectory()) found.push(candidate)
+  }
+  return found
+}
+
+async function listIn(
+  dir: string,
+  options: EndpointOptions & { isAlive?: (pid: number) => boolean },
 ): Promise<Endpoint[]> {
   const platform = options.platform ?? process.platform
   const isAlive = options.isAlive ?? isProcessAlive
@@ -249,11 +276,11 @@ export async function listEndpoints(
       continue
     }
     if (!manifest) continue
-    const text = await readFile(manifestPath(dir, kind, pid, platform), 'utf8').catch(() => '')
+    const text = await readFile(manifestPath(dir, kind, pid), 'utf8').catch(() => '')
     const found = readManifest(text, kind, pid)
     if (found) live.push({ ...found, address: endpointAddress(dir, kind, pid, options) })
   }
-  return live.sort((a, b) => b.startedAt - a.startedAt)
+  return live
 }
 
 /**

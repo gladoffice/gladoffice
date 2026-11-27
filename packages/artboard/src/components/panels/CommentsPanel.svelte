@@ -56,6 +56,7 @@
             type="button"
             class="delete"
             aria-label={t('Delete comment')}
+            data-command="panel.comments.Delete comment"
             title={t('Delete comment')}
             onclick={() => editor.deleteComment(c.id)}
           >

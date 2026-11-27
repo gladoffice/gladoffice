@@ -23,7 +23,7 @@
     },
     {
       "label": "Wersja",
-      "value": "Schemat 1"
+      "value": "Schemat 1, wersja podrzędna 0. Plik utworzony w nowszej wersji podrzędnej schematu otwiera się w trybie tylko do odczytu"
     }
   ],
   "sections": [
@@ -55,14 +55,15 @@
       "h2": "Przechowywanie skoroszytu w systemie git",
       "paragraphs": [
         "W oknie Zapisz jako wybierz **Skoroszyt GladOffice (.gladsheet)**. Jeśli chcesz zapisać skoroszyt jako folder, w którym git śledzi każdy plik z osobna, wybierz **Folder skoroszytu GladOffice (.gladsheet)** w przeglądarce Chrome lub Edge albo w aplikacji komputerowej. Przy kolejnych zapisach nadpisywane są tylko zmienione pliki, a folder `.git` pozostaje nietknięty.",
-        "Do scalania wystarcza sam git. Bez konfliktów łączą się zmiany w różnych komórkach, nowe arkusze i nowe formaty, a także wstawienie wiersza w jednej gałęzi i edycja komórki w drugiej. Jeśli w obu gałęziach zmieni się ten sam wiersz tekstu, git wskaże konflikt w pliku tekstowym, tak jak w kodzie źródłowym. Rozwiąż konflikt w tych wierszach, a skoroszyt znowu się otworzy."
+        "Do scalania wystarcza sam git. Bez konfliktów łączą się zmiany w różnych komórkach, nowe arkusze i nowe formaty, a także wstawienie wiersza w jednej gałęzi i edycja komórki w drugiej. Jeśli w obu gałęziach zmieni się ten sam wiersz tekstu, git wskaże konflikt w pliku tekstowym, tak jak w kodzie źródłowym. Rozwiąż konflikt w tych wierszach, a skoroszyt znowu się otworzy.",
+        "Zawartość folderu nie zależy od jego nazwy. Możesz więc zmienić nazwę folderu, a wszystkie pliki pozostaną bez zmian. Jeden wpis w `.gitattributes` wystarczy, by pliki arkuszy miały zakończenia wierszy LF na każdym komputerze. Skoroszyt otworzysz także wtedy, gdy Windows zmienił te zakończenia na CRLF."
       ]
     },
     {
       "h2": "Sprawdzanie po scaleniu",
       "paragraphs": [
         "Niektóre zmiany git scala bez konfliktu, ale wynik wymaga sprawdzenia. Dzieje się tak, gdy w obu gałęziach wstawiono lub usunięto wiersze tego samego arkusza albo gdy w jednej przesunięto wiersze, a w drugiej wpisano formułę odwołującą się do nich po numerze. Przy każdym zapisie takich przesunięć lub formuł powstaje krótka notatka, dzięki czemu można rozpoznać te przypadki na podstawie samych plików.",
-        "Gdy w scalonym skoroszycie występuje taki przypadek, przy otwarciu aplikacja Arkusz kalkulacyjny wyświetla komunikat: „Ten skoroszyt został scalony w systemie git. Sprawdź następujące wiersze i formuły:”. Wymienia najwyżej osiem komórek i podaje liczbę pozostałych. Sprawdź je, popraw błędy i zapisz skoroszyt. Zapis oznaczy te komórki jako sprawdzone. Poza aplikacją te same komórki wskazuje polecenie `gladoffice gladsheet check`."
+        "Gdy w scalonym skoroszycie występuje taki przypadek, aplikacja Arkusz kalkulacyjny przy otwarciu wyświetla komunikat: „Ten skoroszyt został scalony w systemie git. Sprawdź te wiersze i formuły:”. Wymienia najwyżej osiem komórek, a potem podaje liczbę pozostałych. Sprawdź je, popraw błędy i zapisz skoroszyt. Zapis oznaczy te komórki jako sprawdzone. Poza aplikacją te same komórki wskazuje polecenie `gladoffice gladsheet check`. Gdy w dwóch gałęziach przeniesiono te same wiersze, lista wskazuje dokładnie, które komórki sprawdzić. Jeśli w którejkolwiek z gałęzi wpisano formułę do jednego z tych wierszy, na liście znajdziesz jej komórkę. Możesz więc sprawdzić daną formułę bez przeglądania całego arkusza."
       ]
     }
   ],
@@ -73,20 +74,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Czy zachowuje wszystko?",
-      "Otwiera się w",
-      "Zastosowanie"
-    ],
+    "columns": ["Format", "Czy zachowuje wszystko?", "Otwiera się w", "Zastosowanie"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "Tak",
-          "GladOffice",
-          "Śledzenie skoroszytu w systemie git"
-        ]
+        "cells": ["Tak", "GladOffice", "Śledzenie skoroszytu w systemie git"]
       },
       {
         "label": "XLSX",
@@ -124,9 +116,5 @@
       "a": "Nie. Notatki używane podczas kontroli powstają tylko przy zapisie w GladOffice lub za pomocą polecenia `gladoffice`. Scalanie zmian wprowadzonych ręcznie nie podlega więc tej kontroli."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

@@ -601,6 +601,7 @@ an empty design applies in place and keeps the untitled name` (E2E,
     `e2e/web/libraries.spec.ts`), `a template from Home keeps the untitled name and the
 first save suggests its title`, `in German a template link is untitled and a renamed
 document saves under its name` (E2E, `e2e/web/tab-names.spec.ts`).
+
   - **First save suggests the first page's title** (owner decision, 2026-11-25). While a
     Slides, Design, Website & App or Video document still has its kind's default name
     (the tab's `named` and `renamed` flags are both false and it was not opened from a
@@ -765,6 +766,16 @@ tab` (`e2e/web/site-pages.spec.ts`).
   Acceptance: `the create cards and template rows
 span the window on a wide screen`, `Templates show without scrolling on a laptop
 window` (`e2e/web/layout.spec.ts`).
+- **Heading first** (2026-11-27, mobile LCP; docs/perf.md). When the app starts, the
+  first frame holds the top bar and Home's heading only; the create cards, the sections
+  and the site footer follow in the next task, after that frame has painted
+  (`nextPaint`). The heading is Home's largest text, so it paints without waiting for the
+  cards' work, and what follows appears below it without moving it. Home's panel keeps
+  its scrollbar's room (`scrollbar-gutter: stable`), so the cards' arrival never narrows
+  the column. A new link (`/#/new/<type>`) opens its tab only after that first frame.
+  Mounted on its own (the unit tests), Home draws everything at once. Acceptance: `Home
+draws its heading first and the rest after the first paint`
+  (`apps/web/tests/components/home.test.ts`).
 - **Balanced create rows** (owner, 2026-11-11; two rows of up to seven, owner,
   2026-11-12). The create cards wrap into rows that differ by at most one card, the
   fuller rows first, never a lonely card on its own row. A row holds at most seven
@@ -978,21 +989,21 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         named in the test with their reason.
       - Per editor (Alpha):
 
-        | Card | Opens | Saves | Exports |
-        | --- | --- | --- | --- |
-        | Document | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf .pages .md .markdown .html .htm .txt` | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf` | `.pdf .html .png .md .txt .epub` |
-        | Spreadsheet | `.xlsx .xlsm .csv .tsv .gladsheet .xls .ods .xltx .xltm .xlsb .numbers .json` | `.xlsx .xlsm .gladsheet .xls .ods` | `.pdf .csv .tsv .html .json` |
-        | Presentation | `.pptx .glad .pptm .ppsx .ppt .potx .odp .key` | `.pptx .glad .pptm .ppsx .ppt .odp` | `.pdf .html .mp4 .png .jpg .svg .webm .gif .apng .webp .docx` |
-        | Design | `.glad .vsdx .vsd .pub` | `.glad` | `.png .jpg .pdf .svg .html .pptx .docx .mp4 .webm .gif .apng .webp` |
-        | Website & App | `.glad` | `.glad` | `.html .png .pdf .jpg .svg` |
-        | Video | `.glad` | `.glad` | `.mp4 .webm .gif .apng .webp .html .png .jpg .pdf .svg` |
-        | PDF | `.pdf` | `.pdf` | `.docx .pptx .xlsx .png .jpg .txt` |
-        | Image | the image formats, HEIC, JPEG XL, camera RAW, `.svg` | `.png .jpg .webp .gif .avif .tif .psd .bmp .tga` | `.ico` |
-        | SVG Vector | `.svg .lottie .json` | `.svg` | `.png .pdf .svg .json .lottie .mp4 .webm .gif` (`.svg`: Optimized SVG) |
-        | Code & Text | its text formats, `.csv .tsv` | its text formats but the exports | `.docx .epub .json .yaml .toml .xml .csv .srt .vtt` |
-        | Music | `.musicxml .gladmusic .mid .mxl .abc .xml` | `.gladmusic` | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png` |
-        | Audio | `.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v` | `.mp3 .wav .m4a .flac .ogg .opus` | none |
-        | 3D (off in Alpha) | `.glb .gltf .obj .stl` | `.glb` | `.obj .stl .png .jpg .webp .mp4 .webm .gif` |
+        | Card              | Opens                                                                                  | Saves                                             | Exports                                                                |
+        | ----------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------- |
+        | Document          | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf .pages .md .markdown .html .htm .txt` | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf` | `.pdf .html .png .md .txt .epub`                                       |
+        | Spreadsheet       | `.xlsx .xlsm .csv .tsv .gladsheet .xls .ods .xltx .xltm .xlsb .numbers .json`          | `.xlsx .xlsm .gladsheet .xls .ods`                | `.pdf .csv .tsv .html .json`                                           |
+        | Presentation      | `.pptx .glad .pptm .ppsx .ppt .potx .odp .key`                                         | `.pptx .glad .pptm .ppsx .ppt .odp`               | `.pdf .html .mp4 .png .jpg .svg .webm .gif .apng .webp .docx`          |
+        | Design            | `.glad .vsdx .vsd .pub`                                                                | `.glad`                                           | `.png .jpg .pdf .svg .html .pptx .docx .mp4 .webm .gif .apng .webp`    |
+        | Website & App     | `.glad`                                                                                | `.glad`                                           | `.html .png .pdf .jpg .svg`                                            |
+        | Video             | `.glad`                                                                                | `.glad`                                           | `.mp4 .webm .gif .apng .webp .html .png .jpg .pdf .svg`                |
+        | PDF               | `.pdf`                                                                                 | `.pdf`                                            | `.docx .pptx .xlsx .png .jpg .txt`                                     |
+        | Image             | the image formats, HEIC, JPEG XL, camera RAW, `.svg`                                   | `.png .jpg .webp .gif .avif .tif .psd .bmp .tga`  | `.ico`                                                                 |
+        | SVG Vector        | `.svg .lottie .json`                                                                   | `.svg`                                            | `.png .pdf .svg .json .lottie .mp4 .webm .gif` (`.svg`: Optimized SVG) |
+        | Code & Text       | its text formats, `.csv .tsv`                                                          | its text formats but the exports                  | `.docx .epub .json .yaml .toml .xml .csv .srt .vtt`                    |
+        | Music             | `.musicxml .gladmusic .mid .mxl .abc .xml`                                             | `.gladmusic`                                      | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png`         |
+        | Audio             | `.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v`                            | `.mp3 .wav .m4a .flac .ogg .opus`                 | none                                                                   |
+        | 3D (off in Alpha) | `.glb .gltf .obj .stl`                                                                 | `.glb`                                            | `.obj .stl .png .jpg .webp .mp4 .webm .gif`                            |
 
         Music saves `.gladmusic` only: an opened MusicXML, MIDI or ABC file becomes a new
         `.gladmusic` song, and those formats are written by Export (`apps/music/src/formats.ts`).
@@ -1614,6 +1625,13 @@ dimensions and is listed while chosen` (`packages/artboard/src/gallery/sizes.tes
 from the address and reports changes`, `the tag filter shows as a removable chip`,
       `the gallery category lists are links to their filtered addresses`
       (`packages/artboard/src/gallery/filters.test.ts`).
+
+    - **Preview pages with a stage** (owner report, 2026-11-27). The preview draws every page
+      as the editor's page strip does: a page of a template with a continuous stage (a
+      website page's, a deck's; slides-stage.md) shows the stage's still at its stop behind
+      its elements, light in the page strip (`templateShot`, `stage/shot.ts`). Acceptance:
+      `a stage template's preview page draws its stage still` (`stage/shot.test.ts`), Chromium
+      `e2e/web/template-preview-stage.spec.ts`.
 
     - **Preview facts** (owner decision, 2026-11-02). A preview's facts are Size, Pages,
       Language (when the template has one) and **Uses**: the template's use cases (`uses`,
@@ -2391,10 +2409,10 @@ never shows a download bar`.
   tab's types for those entries (`file-menu` offer, `saveTypes`: id and the name the dialog
   shows, in the interface language and in English), only where the dialog is asked (more than
   one type). Acceptance: `the shell offers the Save As types of an editor that writes more
-  than one` (`apps/web/tests/workspace-file-menu.test.ts`), `Save As starts its type list on
-  the type a search entry asked for` and `an in-page editor's Save as type request opens Save
-  As on that type` (`apps/web/tests/workspace-save-as.test.ts`), `New, New from template and
-  Open with reach the shell from an editor frame` (`apps/web/tests/editor-runtime-file-menu.test.ts`,
+than one` (`apps/web/tests/workspace-file-menu.test.ts`), `Save As starts its type list on
+the type a search entry asked for` and `an in-page editor's Save as type request opens Save
+As on that type` (`apps/web/tests/workspace-save-as.test.ts`), `New, New from template and
+Open with reach the shell from an editor frame` (`apps/web/tests/editor-runtime-file-menu.test.ts`,
   which also sends the `save-as` command with `format`). A lossy type's caution names what it loses by the type's MIME family: a
   picture's quality (`image/*`), a sound's (`audio/*`), a video's picture and sound
   (`video/*`), a 3D scene's materials, lights, cameras, sliders and animation (`model/*`:
@@ -3594,9 +3612,9 @@ it starts with Open and Open with.
    from Recent files. The row is the shell's offer (`FileMenuOffer.openFolder`, the label in
    the interface language, as Version history), so the File menu holds no string of it and an
    editor on its own shows no row. Acceptance: `File lists Open folder… under Open only when
-   the shell offers it` (`packages/ui/tests/file-menu.test.ts`), `the File menu offers Open
-   folder… only in the desktop app` (`apps/web/tests/workspace-file-menu.test.ts`), `Open folder
-   opens a package folder and says when a folder is not one`
+the shell offers it` (`packages/ui/tests/file-menu.test.ts`), `the File menu offers Open
+folder… only in the desktop app` (`apps/web/tests/workspace-file-menu.test.ts`), `Open folder
+opens a package folder and says when a folder is not one`
    (`packages/platform/tests/platform-folders.test.ts`).
 
 The editors per format, the first being the default, are one list,

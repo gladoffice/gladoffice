@@ -8,7 +8,11 @@ import { resolve } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { type CommandSearchSource } from '@gladoffice/ui/command-search'
-import { commandlessControls, type GuardException } from '../../../packages/ui/tests/command-guard'
+import {
+  commandlessControls,
+  expectRanksFirst,
+  type GuardException,
+} from '../../../packages/ui/tests/command-guard'
 import { open, ramp, setup, soundFile, ui } from './harness'
 
 setup()
@@ -115,6 +119,8 @@ const press = (target: Element, key: string) => {
 /** every listed command is revealed as a connected control carrying its id */
 async function revealAll() {
   const commands = await adapter!.commands()
+  // docs/spec/command-search.md, Ranking: a well-known command ranks first for its exact name
+  expectRanksFirst(commands, 'Reverb', 'effect.reverb')
   const ids = commands.map((command) => command.id)
   expect(new Set(ids).size).toBe(ids.length)
   for (const command of commands) {

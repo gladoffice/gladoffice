@@ -13,7 +13,11 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { editor } from '../store/editorStore.svelte'
 import { createImage, createShape, createText } from '../utils/factory'
 import type { ArtboardDocument, CanvasElement } from '../types'
-import { commandlessControls, type GuardException } from '../../../ui/tests/command-guard'
+import {
+  commandlessControls,
+  expectRanksFirst,
+  type GuardException,
+} from '../../../ui/tests/command-guard'
 import { source } from './command-search'
 import { loadLazyParts } from './lazy-parts'
 import { PANEL_COMMANDS } from './panels/commands'
@@ -66,6 +70,10 @@ const NOT_COMMANDS: GuardException[] = [
     reason: 'a clip or a lane of the timeline: rows of its lists',
   },
   { selector: '[data-speaker-notes]', reason: 'the speaker notes’ text: content, not a command' },
+  {
+    selector: '.status-bar .gladoffice-toolbar-more',
+    reason: 'the status bar’s More (…): it holds the folded views, which the search opens',
+  },
 ]
 
 /** the bars' controls that are not commands of their own: a row or tile of a list */
@@ -126,6 +134,10 @@ async function locate(kind: ArtboardDocument['kind'], elements: CanvasElement[],
   ).toEqual([])
 
   const commands = await search.commands()
+
+  // docs/spec/command-search.md, Ranking: a well-known command ranks first for its exact name
+
+  expectRanksFirst(commands, 'Export', 'toolbar.top.Export')
   const ids = commands.map((command) => command.id)
   expect(new Set(ids).size, 'ids are unique').toBe(ids.length)
   // the File menu's rows are listed by the shared search, and may have aliases
@@ -303,7 +315,7 @@ const RUN: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
  * The Export dialog's formats as entries "Export as <format>": Run is the tile's click, which
  * chooses the format. By document kind: video, GIF and HyperFrames where it plays as video,
  * PowerPoint and handouts for a deck, PowerPoint and Word for a design (the test host writes
- * PowerPoint), Remotion for a video document.
+ * PowerPoint), Remotion for a video document and Astro for a website or app.
  */
 const exportIds = (...formats: string[]) =>
   formats.map((format) => (format === 'docx' ? 'dialog.export.docx' : `export.${format}`))
@@ -312,7 +324,7 @@ const MOVING_EXPORTS = [...COMMON_EXPORTS, 'video', 'gif', 'hyperframes']
 const EXPORTS: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
   design: exportIds(...MOVING_EXPORTS, 'pptx', 'docx'),
   deck: exportIds('pptx', 'handouts', ...MOVING_EXPORTS),
-  site: exportIds(...COMMON_EXPORTS),
+  site: exportIds(...COMMON_EXPORTS, 'astro'),
   video: exportIds(...MOVING_EXPORTS, 'remotion'),
 }
 
@@ -372,13 +384,15 @@ describe('Save as and export types', () => {
     // while it is open the tiles are read as drawn controls: no entry twice
     const ids = (await search.commands()).map((command) => command.id)
     expect(new Set(ids).size).toBe(ids.length)
-    // a Video document exports a Remotion project; a website has no video
     ui.dialog = null
     await settle()
     closeEditor()
-    const site = (await (await open('site', [], [])).commands()).map((command) => command.id)
-    expect(site).toContain('export.html')
-    expect(site).not.toContain('export.video')
+    const site = await (await open('site', [], [])).commands()
+    expect(site.find((command) => command.id === 'export.html')).toBeDefined()
+    expect(site.find((command) => command.id === 'export.astro')?.name).toBe(
+      'Export as Astro project (.zip)',
+    )
+    expect(site.find((command) => command.id === 'export.video')).toBeUndefined()
   }, 120_000)
 
   it('the File menu’s rows carry their command ids, so the search finds them', async () => {
@@ -512,4 +526,25 @@ it("a closed side panel's controls are listed from its list and showing one open
   const eraser = await search.reveal('panel.draw.Eraser')
   expect(editor.activePanel).toBe('draw')
   expect(eraser?.closest('[data-side-panel]')).not.toBeNull()
+})
+
+it("pen widths are named by their thickness, and a row's Delete is listed without Run", async () => {
+  const search = await open('deck', [], [])
+  editor.activePanel = null
+  await settle()
+  const closed = await search.commands()
+  for (const id of ['panel.comments.Delete comment', 'panel.templates.Delete template'])
+    expect(closed.find((command) => command.id === id)).toMatchObject({ place: 'panel' })
+  expect(closed.find((command) => command.id === 'panel.draw.width.4')?.name).toBe('Thickness 4 px')
+  // drawn: a pen taken up shows its widths by the same name
+  editor.activePanel = 'draw'
+  await settle()
+  cmd('panel.draw.pen.0')!.click()
+  await settle()
+  const drawn = await search.commands()
+  expect(drawn.find((command) => command.id === 'panel.draw.width.4')).toMatchObject({
+    name: 'Thickness 4 px',
+    direct: true,
+  })
+  ui.putToolsDown()
 })

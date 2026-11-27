@@ -594,6 +594,7 @@ export default {
     'Geïnstalleerd vanuit het .deb-pakket: de software-updater van je systeem installeert nieuwe versies.',
   appUpdatesDebManual:
     'Geïnstalleerd vanuit het .deb-pakket: GladOffice meldt een nieuwe versie en geeft de downloadlink.',
+  appUpdatesStore: 'Updated automatically by the Microsoft Store',
   appStorageClearCached: 'Sjablonen, lettertypen, afbeeldingen en muziek in de cache wissen',
   appStorageClearCachedWithSize:
     'Sjablonen, lettertypen, afbeeldingen en muziek in de cache wissen (ongeveer {size})',
@@ -659,6 +660,7 @@ export default {
   saveFormat_design_webp: 'Geanimeerde WebP (.webp)',
   saveFormat_hyperframes: 'HyperFrames-compositie (.zip)',
   saveFormat_remotion: 'Remotion-project (.zip)',
+  saveFormat_astro: 'Astro Project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Gekoppeld aan {document}',
   linkedPictureUpdated: 'Afbeelding bijgewerkt vanuit het bewerkingstabblad',

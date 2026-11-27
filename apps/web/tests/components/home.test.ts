@@ -125,6 +125,34 @@ function runIdle() {
   flushSync()
 }
 
+it('Home draws its heading first and the rest after the first paint', async () => {
+  let frame: FrameRequestCallback | undefined
+  vi.stubGlobal(
+    'requestAnimationFrame',
+    vi.fn((callback: FrameRequestCallback) => {
+      frame = callback
+      return 1
+    }),
+  )
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const target = document.createElement('div')
+  document.body.append(target)
+  component = mount(Home, { target, props: { staged: true } })
+  flushSync()
+  expect(target.querySelector('.home-heading h1')?.textContent).toBe(t('slogan'))
+  expect(target.querySelector('.create-card')).toBeNull()
+  expect(target.querySelector('.site-footer')).toBeNull()
+  // the frame callback runs before that frame paints: still only the heading
+  frame?.(0)
+  flushSync()
+  expect(target.querySelector('.create-card')).toBeNull()
+  // the task after it runs once the frame has painted
+  await vi.advanceTimersByTimeAsync(0)
+  flushSync()
+  expect(target.querySelectorAll('.create-card').length).toBe(readHomeLayout().cards.length)
+  expect(target.querySelector('.site-footer')).not.toBeNull()
+})
+
 it('Home lazily shows the catalogue piece count, switches its language and opens the music library', async () => {
   let respond!: (response: Response) => void
   const fetcher = vi.fn(
@@ -537,7 +565,9 @@ it('format bubbles list each format once, and the tooltip names an alsoSaved exp
   const svg = homeCategories.find(({ id }) => id === 'svg')!
   expect(svg.exports).toContain('.svg')
   expect(svg.saves).toContain('.svg')
-  const end = target.querySelector<HTMLButtonElement>('.card-formats.svg[data-formats="savesAndExports"]')!
+  const end = target.querySelector<HTMLButtonElement>(
+    '.card-formats.svg[data-formats="savesAndExports"]',
+  )!
   expect(
     [...end.querySelectorAll('.card-format-list > span')].filter((s) => s.textContent === '.svg'),
   ).toHaveLength(1)
@@ -1002,9 +1032,7 @@ it('Home shows SVG Vector, Audio and one Other viewers card after Image', () => 
   expect(svg.textContent).toContain('Vector drawings, icons and animations')
   expect(svg.querySelector('.file-icon svg.svg')).not.toBeNull()
   expect(
-    target
-      .querySelector('.card-formats.svg[data-formats="opens"]')
-      ?.getAttribute('aria-label'),
+    target.querySelector('.card-formats.svg[data-formats="opens"]')?.getAttribute('aria-label'),
   ).toContain('.svg .lottie .json')
   fireEvent.click(svg)
   expect(createTab).toHaveBeenLastCalledWith('svg')

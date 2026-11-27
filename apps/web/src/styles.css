@@ -320,6 +320,9 @@ input {
   --home-gutter: 54px;
   height: 100%;
   overflow: auto;
+  /* the cards arrive after the heading's first paint and never narrow the column (shell.md,
+     Home › Heading first) */
+  scrollbar-gutter: stable;
   overflow-wrap: anywhere;
   /* Content keeps to a centred column; the create cards and the templates span the
      whole panel, inside the same gutter. */

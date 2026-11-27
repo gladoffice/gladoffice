@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Slide Master view (docs/spec/editors.md, Slide Master view): the master and its layouts
 // as pages, and what closing the view does to the slides.
-import { layoutsOf, placeholderBox, PROMPTS } from '../layouts/layouts'
+import { asPlaceholder, layoutsOf, placeholderBox, PROMPTS } from '../layouts/layouts'
 import type {
   ArtboardDocument,
   CanvasElement,
@@ -54,19 +54,24 @@ export function layoutOfPage(mp: MasterPage): SlideLayout {
   return {
     id: mp.layout ?? mp.id,
     name: mp.name,
-    placeholders: mp.page.elements.filter(isPlaceholder).map((el) => ({
-      role: el.placeholder!,
-      x: el.x,
-      y: el.y,
-      width: el.width,
-      height: el.height,
-      fontSize: el.fontSize,
-      ...(el.fontWeight !== 400 ? { fontWeight: el.fontWeight } : {}),
-      ...(el.align !== 'left' ? { align: el.align } : {}),
-      ...(el.verticalAlign && el.verticalAlign !== 'top'
-        ? { verticalAlign: el.verticalAlign }
-        : {}),
-    })),
+    placeholders: mp.page.elements.filter(isPlaceholder).map((el) =>
+      asPlaceholder(
+        {
+          role: el.placeholder!,
+          x: el.x,
+          y: el.y,
+          width: el.width,
+          height: el.height,
+          fontSize: el.fontSize,
+          ...(el.fontWeight !== 400 ? { fontWeight: el.fontWeight } : {}),
+          ...(el.align !== 'left' ? { align: el.align } : {}),
+          ...(el.verticalAlign && el.verticalAlign !== 'top'
+            ? { verticalAlign: el.verticalAlign }
+            : {}),
+        },
+        el,
+      ),
+    ),
   }
 }
 

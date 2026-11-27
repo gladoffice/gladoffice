@@ -13,6 +13,10 @@ import { designScaleOf, pageHeight } from '../utils/pages'
 import { ui } from './uiState.svelte'
 import { preview } from './responsive/preview.svelte'
 import { isVideo, videoFull } from '../video/model'
+import { resolveKind } from '../export/html/kind'
+import { shapeTextOf, wrapShapeText } from '../utils/shape-text'
+import { luminance } from '../utils/color'
+import { createText } from '../utils/factory'
 
 /**
  * User-level actions shared by the toolbar, keyboard shortcuts, the context
@@ -213,6 +217,55 @@ export function fitCanvas(mode: FitMode): void {
 export function startShow(from: 'beginning' | 'current'): void {
   if (from === 'beginning') editor.setPageIndex(0)
   ui.presenting = true
+}
+
+/**
+ * Enter, F2 or a double-click on a shape (docs/spec/editors/design-editing.md, Typing in a
+ * shape): edits the text of a shape that has one, else groups a new centred text box with
+ * the shape and edits it (left empty, the edit takes it off again). False for anything else.
+ */
+export function typeInShape(id: string): boolean {
+  const had = shapeTextOf(editor.page, id)
+  if (had) {
+    editor.startTextEdit(had.id)
+    return true
+  }
+  const shape = findElement(editor.page, id)
+  if (shape?.type !== 'shape' || shape.locked || shape.ink) return false
+  const k = designScale()
+  const fill = typeof shape.fill === 'string' ? shape.fill : ''
+  const text = createText({
+    text: '',
+    fontSize: textSize(36, 72),
+    align: 'center',
+    verticalAlign: 'middle',
+    autoHeight: false,
+    insets: {
+      l: Math.round(14 * k),
+      t: Math.round(7 * k),
+      r: Math.round(14 * k),
+      b: Math.round(7 * k),
+    },
+    // light type on a dark fill, dark type on a light, clear or gradient one
+    color: /^(#|rgb|hsl)/.test(fill) && luminance(fill) < 0.55 ? '#ffffff' : '#1f232d',
+  })
+  // one step with the typing: the group and the text come in the edit's own gesture
+  editor.beginGesture()
+  editor.mapDocument((d) => void wrapShapeText(d.pages[editor.pageIndex]!, id, text), {
+    transient: true,
+  })
+  editor.startTextEdit(text.id)
+  return true
+}
+
+/**
+ * New page after page `after` (the rail's button, the canvas menu, Ctrl/⌘+M, Enter on a
+ * thumbnail): a deck's slide takes the layout New Slide gives, a video's scene keeps the
+ * video within 30 minutes.
+ */
+export function newPageAfter(after = editor.pageIndex): void {
+  if (resolveKind(editor.doc) !== 'deck') return void addScene(after)
+  editor.addPage(after, nextLayout(layoutsOf(editor.doc), editor.doc.pages[after]?.layout))
 }
 
 /**

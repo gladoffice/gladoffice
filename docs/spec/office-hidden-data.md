@@ -86,7 +86,10 @@ their code.
   only.
 - **Tests:** `File lists Inspect document after Version history when the shell offers it`
   (`packages/ui/tests/file-menu.test.ts`); `Inspect document is offered for Word, Excel and
-PowerPoint files in their editors`, `a file that carries the unsaved changes reopens the tab
+PowerPoint files in their editors`, `Inspect document waits for a new document's first save,
+in every editor that offers it` (a new tab holds the shell's background copy of the document
+  as its file, which is no saved package until a save or a file names it: `Tab.named` or
+  `Tab.fromFile`), `a file that carries the unsaved changes reopens the tab
 in its place without asking` (`apps/web/tests/workspace-versions.test.ts`); the dialog's
   (`apps/web/tests/components/hidden-data-dialog.test.ts`).
 

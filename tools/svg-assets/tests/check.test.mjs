@@ -735,14 +735,26 @@ test('a shaded-game figure with skin, cloth, leather and metal all four fails (m
   assert.ok(!rules(materialTile([SKIN, CLOTH, LEATHER, METAL], 'flat-cut')).includes('materials'))
 })
 
-test('the six known figures with all four materials warn instead of failing (materials)', () => {
-  const known = materialTile(
-    [SKIN, CLOTH, LEATHER, METAL],
-    'shaded-game',
-    'people-bard-shaded-game',
-  )
-  assert.ok(!known.errors.some((e) => e.rule === 'materials'))
-  assert.ok(known.warnings.some((w) => w.rule === 'materials'))
+test('no library figure is exempt: the six former exceptions with all four materials fail (materials)', () => {
+  for (const name of [
+    'bard',
+    'blacksmith',
+    'duelist',
+    'dwarf-warrior',
+    'elder-king',
+    'frost-giant',
+  ]) {
+    const four = materialTile(
+      [SKIN, CLOTH, LEATHER, METAL],
+      'shaded-game',
+      `people-${name}-shaded-game`,
+    )
+    assert.ok(
+      four.errors.some((e) => e.rule === 'materials'),
+      name,
+    )
+    assert.ok(!four.warnings.some((w) => w.rule === 'materials'), name)
+  }
 })
 
 test('the materials present on a shaded-game figure warn when two bases are under 30 L* apart (material-spread)', () => {

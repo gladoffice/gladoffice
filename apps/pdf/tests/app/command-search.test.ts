@@ -10,6 +10,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import { type CommandSearchSource } from '@gladoffice/ui/command-search';
 import {
   commandlessControls,
+  expectRanksFirst,
   type GuardException,
 } from '../../../../packages/ui/tests/command-guard';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
@@ -268,6 +269,8 @@ describe('PDF command search', () => {
     const { field } = await open();
     press(field, 'Escape');
     const commands = await adapter!.commands();
+    // docs/spec/command-search.md, Ranking: a well-known command ranks first for its exact name
+    expectRanksFirst(commands, 'Rotate Right 90°', 'ribbon-menu.rotateRight');
     const ids = commands.map((command) => command.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of [

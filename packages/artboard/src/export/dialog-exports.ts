@@ -131,6 +131,35 @@ export async function htmlExport(
   return { blob, file: output === 'folder' ? `${name}-html.zip` : `${name}.html` }
 }
 
+/**
+ * a website or app as an Astro project (editors/website-app.md, Export): the HTML export's
+ * folder re-packaged as `<name>-astro.zip`; the packer loads on use
+ */
+export async function astroExport(
+  doc: ArtboardDocument,
+  name: string,
+  kind: DocKind,
+  opts: {
+    exact?: boolean
+    uiLang: string
+    onMissingFonts?: (families: string[]) => void
+    loadScheme?: () => Promise<ColorScheme | null>
+  },
+): Promise<Written> {
+  const [{ htmlFolder, zipFiles }, { astroProject }] = await Promise.all([
+    import('./html/bundle'),
+    import('./html/astro'),
+  ])
+  const scheme = opts.loadScheme ? await opts.loadScheme().catch(() => null) : null
+  const folder = await htmlFolder(doc, kind, {
+    uiLang: opts.uiLang,
+    exact: !!opts.exact,
+    ...(opts.onMissingFonts ? { onMissingFonts: opts.onMissingFonts } : {}),
+    ...(scheme ? { scheme } : {}),
+  })
+  return { blob: zipFiles(astroProject(folder, name)), file: `${name}-astro.zip` }
+}
+
 /** the Export dialog's Seconds per page at its start (5 s) */
 export const PER_PAGE_MS = 5000
 

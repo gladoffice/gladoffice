@@ -43,11 +43,14 @@
     }
   }
 
+  /** kinds whose corners keep their proportions unless Shift frees them (PowerPoint) */
+  const KEEPS_ASPECT = new Set<CanvasElement['type']>(['image', 'media', 'text', 'group'])
+
+  /** corners: shapes resize freely and Shift keeps proportions, pictures, videos, text
+   *  boxes and groups the other way round; edges keep them with Shift (never a text's) */
   function keepAspectFor(el: CanvasElement, handle: HandleId, shift: boolean): boolean {
-    const corner = handle.length === 2
-    if (el.type === 'text') return corner // corners scale the type size
-    if (corner) return !shift
-    return shift
+    if (handle.length === 2) return KEEPS_ASPECT.has(el.type) !== shift
+    return el.type !== 'text' && shift
   }
 
   const cursorFor: Record<HandleId, string> = {
@@ -224,6 +227,8 @@
         const pointer = toPagePoint(ev.clientX, ev.clientY)
         const next = resizeRotatedRect(start, handle, pointer, {
           keepAspect: keepAspectFor(el, handle, ev.shiftKey),
+          // Ctrl/⌘ resizes about the centre, for every kind
+          fromCenter: ev.ctrlKey || ev.metaKey,
           minW: el.type === 'line' ? 12 : 4,
         })
         const f = next.width / start.width
@@ -232,7 +237,7 @@
           [el.id],
           (draft) => {
             if (draft.type === 'text' && el.type === 'text') {
-              resizeTextBox(draft, el, handle, next)
+              resizeTextBox(draft, el, handle, next, !keepAspectFor(el, handle, ev.shiftKey))
               return
             }
             draft.x = next.x
@@ -390,11 +395,9 @@
       onMove: (_dx, _dy, ev) => {
         const p = toPagePoint(ev.clientX, ev.clientY)
         let next = normalizeDeg(startRotation + angleFrom(center, p) - startAngle)
-        if (!ev.shiftKey) {
-          // soft-snap to 15° stops
-          const snapped = Math.round(next / 15) * 15
-          if (Math.abs(next - snapped) < 3) next = normalizeDeg(snapped)
-        }
+        // Shift turns in 15° steps; without it the turn settles on a 15° stop within 3°
+        const snapped = Math.round(next / 15) * 15
+        if (ev.shiftKey || Math.abs(next - snapped) < 3) next = normalizeDeg(snapped)
         rotatingAngle = Math.round(next)
         editor.updateElements([el.id], { rotation: next }, { transient: true })
       },

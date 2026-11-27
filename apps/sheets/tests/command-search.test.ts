@@ -8,7 +8,11 @@ import { resolve } from 'node:path'
 import { flushSync, tick } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { type CommandSearchSource, type SearchCommand } from '@gladoffice/ui/command-search'
-import { commandlessControls, type GuardException } from '../../../packages/ui/tests/command-guard'
+import {
+  commandlessControls,
+  expectRanksFirst,
+  type GuardException,
+} from '../../../packages/ui/tests/command-guard'
 import Chrome from '../src/chrome/Chrome.svelte'
 import { source } from '../src/chrome/command-search'
 import { loadLanguage } from '../src/chrome/i18n'
@@ -122,6 +126,8 @@ describe('command search in Sheets', () => {
     const { search } = await mountSheets()
     expect(search.editor).toBe('sheets')
     const commands = await search.commands()
+    // docs/spec/command-search.md, Ranking: a well-known command ranks first for its exact name
+    expectRanksFirst(commands, 'Freeze Top Row', 'ribbon.menu:appFreezePanes/freeze-top-row')
     expect(commands.length).toBeGreaterThan(200)
     const ids = commands.map((command) => command.id)
     expect(new Set(ids).size).toBe(ids.length)

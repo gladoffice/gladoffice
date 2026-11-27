@@ -120,4 +120,24 @@ describe('spotlight', () => {
     frames.at(-1)!(0)
     expect(ring()).toBeNull()
   })
+
+  it('the spotlight of a control in an editor frame covers the page around the frame too, and a press there ends it', () => {
+    const frame = document.body.appendChild(document.createElement('iframe'))
+    frame.getBoundingClientRect = () => ({ left: 0, top: 40, width: 800, height: 600 }) as DOMRect
+    const inner = frame.contentDocument!
+    const button = inner.body.appendChild(inner.createElement('button'))
+    button.getBoundingClientRect = () =>
+      ({ left: 100, top: 50, width: 80, height: 24, right: 180, bottom: 74 }) as DOMRect
+    spotlight(button)
+    // drawn in the page, the frame's offset added; nothing in the frame
+    expect(inner.querySelector('.gladoffice-spotlight')).toBeNull()
+    expect([ring()!.style.left, ring()!.style.top]).toEqual(['96px', '86px'])
+    expect(document.querySelector('style[data-gladoffice-spotlight]')).not.toBeNull()
+    // a press on the page (the tab bar) ends it, as one in the frame does
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    expect(ring()).toBeNull()
+    spotlight(button)
+    button.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }))
+    expect(ring()).toBeNull()
+  })
 })

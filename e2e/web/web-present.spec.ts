@@ -2,7 +2,8 @@
 // Present for websites and apps (docs/spec/editors.md, Website & App design › Present):
 // the HTML export full screen, in a sandboxed frame that loads nothing.
 import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
-import { fallbackFileApis, isReportOnlyNotice } from './helpers'
+import { resolve } from 'node:path'
+import { fallbackFileApis, isReportOnlyNotice, repoRoot } from './helpers'
 
 async function designReady(page: Page) {
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
@@ -12,8 +13,11 @@ async function designReady(page: Page) {
   return page.frameLocator('iframe[data-editor-kind="design"]').last()
 }
 
-/** a new website, made from the first template the editor's Templates panel finds */
-async function fromTemplate(page: Page, query: string, category?: RegExp) {
+/**
+ * a new website, made from the first template the editor's Templates panel finds; `ready`:
+ * what shows once it is the template (default: its second page)
+ */
+async function fromTemplate(page: Page, query: string, category?: RegExp, ready?: string) {
   await page.locator('.create-card.web').click()
   const frame = await designReady(page)
   const search = frame.getByPlaceholder('Search templates')
@@ -26,7 +30,7 @@ async function fromTemplate(page: Page, query: string, category?: RegExp) {
   await search.fill(query)
   await expect(frame.getByText('Searching…', { exact: true })).toHaveCount(0)
   await frame.locator('button.template-tile[title]').first().click()
-  await expect(frame.locator('[data-page-thumb][data-page-index="1"]')).toBeVisible()
+  await expect(frame.locator(ready ?? '[data-page-thumb][data-page-index="1"]')).toBeVisible()
   return frame
 }
 
@@ -41,7 +45,7 @@ function frameRequests(page: Page) {
     } catch {
       // a service worker's request has no frame
     }
-    if (!from.includes('/web-present') || request.isNavigationRequest()) return
+    if (!/\/present\.[\w-]*\.?html/.test(from) || request.isNavigationRequest()) return
     if (!url.startsWith('data:') && !url.startsWith('blob:')) seen.push(url)
   })
   return seen
@@ -252,6 +256,194 @@ test('a presented website switches light and dark and resizes in a window', asyn
   expect(full.width).toBeGreaterThanOrEqual(viewport.width - 1)
   await page.keyboard.press('Escape')
   await expect(present).toHaveCount(0)
+})
+
+/**
+ * What the present frame's page is like at the moment it shows (editors/website-app.md,
+ * Reveal), taken as the frame announces it, and the layout shifts it has after
+ */
+async function watchReveal(page: Page) {
+  await page.addInitScript(() => {
+    if (!/\/present\./.test(location.pathname)) return
+    const w = window as unknown as { reveal?: Record<string, unknown>; shifts: number[][] }
+    w.shifts = []
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries())
+        w.shifts.push([e.startTime, (e as unknown as { value: number }).value])
+    }).observe({ type: 'layout-shift', buffered: true })
+    const dispatch = EventTarget.prototype.dispatchEvent
+    EventTarget.prototype.dispatchEvent = function (event: Event) {
+      if (event.type === 'gladoffice-present-shown') {
+        const inView = (el: Element) => {
+          const r = el.getBoundingClientRect()
+          return r.width > 0 && r.bottom > 0 && r.top < innerHeight
+        }
+        w.reveal = {
+          t: performance.now(),
+          fonts: document.fonts.status,
+          pictures: [...document.images].filter((i) => inView(i) && !(i.complete && i.naturalWidth))
+            .length,
+          entrances: [...document.querySelectorAll('.artboard-anim-hidden')].filter(inView).length,
+        }
+      }
+      return dispatch.call(this, event)
+    }
+  })
+}
+
+test('a presented website shows its first view complete at once and nothing shifts after it shows', async ({
+  page,
+}) => {
+  await watchReveal(page)
+  const frame = await fromTemplate(page, 'Kyoto Incense House')
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+  const shown = frame.locator('[data-web-present-frame]')
+  // the spinner, not a white frame, until the page is complete
+  await expect(frame.locator('[data-web-present-wait]')).toBeVisible()
+  await expect(shown).toHaveAttribute('data-web-present-shown', 'true', { timeout: 30_000 })
+  await expect(frame.locator('[data-web-present-wait]')).toHaveCount(0)
+  await expect(shown).toHaveCSS('opacity', '1')
+  const site = frame.frameLocator('[data-web-present-frame]')
+  const reveal = () =>
+    site.locator('body').evaluate(() => {
+      const w = window as unknown as {
+        reveal?: Record<string, number | string>
+        shifts: number[][]
+      }
+      return { reveal: w.reveal, shifts: w.shifts }
+    })
+  const at = (await reveal()).reveal!
+  // its fonts loaded and its pictures in view decoded as it shows
+  expect(at.fonts).toBe('loaded')
+  expect(at.pictures).toBe(0)
+  // the first view's entrances start as it shows, from their start (the owner, 2026-11-27)
+  expect(at.entrances).toBeGreaterThan(0)
+  await expect
+    .poll(() =>
+      site.locator('body').evaluate(
+        () =>
+          [...document.querySelectorAll('.artboard-anim-hidden')].filter((el) => {
+            const r = el.getBoundingClientRect()
+            return r.width > 0 && r.bottom > 0 && r.top < innerHeight
+          }).length,
+      ),
+    )
+    .toBe(0)
+  await page.waitForTimeout(1500)
+  // nothing laid out moves after it shows
+  const { shifts } = await reveal()
+  const after = shifts.filter(([t]) => t! >= (at.t as number))
+  expect(after.reduce((sum, [, v]) => sum + v!, 0)).toBeLessThan(0.01)
+})
+
+/** a website with a stage (docs/spec/slides-stage.md, 2.5) by its template name */
+for (const [name, kind] of [
+  ['Pocket Post Parade', 'strip'],
+  ['Spindle Skate Hall', 'road'],
+  ['A Chair in the Round', 'model'],
+] as const)
+  test(`a presented website's stage is drawn and moves with the scroll (${kind})`, async ({
+    page,
+  }, testInfo) => {
+    const errors: string[] = []
+    page.on('console', (m) => {
+      if (m.type() === 'error' && !isReportOnlyNotice(m.text())) errors.push(m.text())
+    })
+    // a one-page site: its stage's switch in the status bar says the template is in
+    const frame = await fromTemplate(page, name, undefined, '[data-stage-toggle]')
+    await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+    const shown = frame.locator('[data-web-present-frame]')
+    await expect(shown).toHaveAttribute('data-web-present-shown', 'true', { timeout: 30_000 })
+    const site = frame.frameLocator('[data-web-present-frame]')
+    // the stage's runtime and data came with the page: its live layer is up
+    const layer = site.locator('.gladoffice-stage-layer')
+    await expect(layer).toHaveCount(1)
+    await expect(site.locator('.gladoffice-stage-backdrop > img')).toHaveCSS('visibility', 'hidden')
+    // the stage alone, at the top and a screen further down: the camera has moved
+    await site
+      .locator('body')
+      .evaluate(() =>
+        document.head.insertAdjacentHTML(
+          'beforeend',
+          '<style>[data-el-id]{visibility:hidden!important}</style>',
+        ),
+      )
+    const picture = async (y: number) => {
+      await site.locator('body').evaluate((_, top) => scrollTo(0, top), y)
+      await page.waitForTimeout(600)
+      return shown.screenshot()
+    }
+    const top = await picture(0)
+    // the stage draws something: without its backdrop the frame looks different
+    await site
+      .locator('body')
+      .evaluate(() =>
+        document.head.insertAdjacentHTML(
+          'beforeend',
+          '<style id="no-stage">.gladoffice-stage-backdrop{visibility:hidden!important}</style>',
+        ),
+      )
+    expect((await shown.screenshot()).equals(top)).toBe(false)
+    await site.locator('body').evaluate(() => document.getElementById('no-stage')!.remove())
+    // a model's object is drawn by WebGL in the layer
+    if (kind === 'model') {
+      // one object: the live canvas alone, its stop poster not drawn under it, in a window too
+      await expect(layer.locator('canvas')).toHaveCount(1)
+      const poster = layer.locator('img[data-stage-model-poster]')
+      await expect(poster).toHaveCSS('display', 'none')
+      await frame.locator('[data-web-present-mode]').click()
+      await expect(frame.locator('[data-web-present-mode]')).toHaveAttribute(
+        'data-web-present-mode',
+        'window',
+      )
+      await expect(layer.locator('canvas')).toHaveCount(1)
+      await expect(poster).toHaveCSS('display', 'none')
+      await frame.locator('[data-web-present-mode]').click()
+    }
+    const down = await picture(900)
+    await testInfo.attach(`stage-${kind}-top.png`, { body: top, contentType: 'image/png' })
+    await testInfo.attach(`stage-${kind}-down.png`, { body: down, contentType: 'image/png' })
+    expect(down.equals(top)).toBe(false)
+    expect(errors.filter((e) => /Content Security Policy|Refused|stage/i.test(e))).toEqual([])
+  })
+
+test('a 3D model that turns on the web turns in Present too', async ({ page }) => {
+  // a model of the library (fetched with the assets), uncompressed
+  const banana = resolve(repoRoot, 'packages/model-library/files/models/kenney-food-banana.glb')
+  await page.locator('.create-card.web').click()
+  const frame = await designReady(page)
+  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await frame.locator('[data-model3d-input]').setInputFiles(banana)
+  const model = frame.locator('.artboard-viewport [data-model3d]').first()
+  await expect(model).toBeVisible({ timeout: 30_000 })
+  await model.click()
+  await frame.locator('[data-model3d-web]').click()
+  await frame.locator('[data-model3d-interactive]').check()
+  await page.keyboard.press('Escape')
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+  const shown = frame.locator('[data-web-present-frame]')
+  await expect(shown).toHaveAttribute('data-web-present-shown', 'true', { timeout: 30_000 })
+  const site = frame.frameLocator('[data-web-present-frame]')
+  // the viewer reads the GLB in the page and draws it (scene3d-embed.md, Interactive on the web)
+  const box = site.locator('.artboard-model3d[data-model3d-src^="data:model/gltf-binary"]')
+  await expect(box.locator('canvas')).toHaveCount(1, { timeout: 30_000 })
+  await page.waitForTimeout(1000)
+  const before = await box.screenshot()
+  // the poster under it hidden: the canvas alone draws the model
+  await box.locator('img').evaluate((img) => (img.style.visibility = 'hidden'))
+  const drawn = await box.screenshot()
+  await box.locator('canvas').evaluate((c) => (c.style.visibility = 'hidden'))
+  expect((await box.screenshot()).equals(drawn)).toBe(false)
+  await box.locator('canvas').evaluate((c) => (c.style.visibility = ''))
+  await box.locator('img').evaluate((img) => (img.style.visibility = ''))
+  // a drag turns it
+  const at = (await box.boundingBox())!
+  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(at.x + at.width / 2 + 120, at.y + at.height / 2, { steps: 10 })
+  await page.mouse.up()
+  await page.waitForTimeout(1500)
+  expect((await box.screenshot()).equals(before)).toBe(false)
 })
 
 test('presenting an app shows its clickable prototype phone-sized', async ({ page }, testInfo) => {

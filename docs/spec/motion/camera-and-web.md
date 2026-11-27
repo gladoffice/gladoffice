@@ -120,6 +120,16 @@ first element of a page, more than three clicks a page.
   screen (a band of the page as tall as 56.25 % of its width, by each element's top), so a
   page without sections still plays its hero in order rather than all at once (2026-10-22
   review; before, each such element was a unit of its own).
+- **First-view entrances end within 1.5 s; each lasts at least 300 ms** (owner,
+  2026-11-27). On a website template's page, the entrances of the elements that start in
+  the first view of a 1440 × 900 window all end within 1500 ms of the page being shown
+  (the time is what the plan above plays: the section's start, the element's place in it,
+  the step's delay and its duration; `scripts/first-view-gate.mjs`). Loops, hovers and
+  emphasis are not entrances and are not counted. An entrance in the first view is never
+  shorter than 300 ms. The template validator fails a website template that breaks either
+  limit. Entrances below the first view are not limited. To bring a template into the rule
+  run `node tools/first-view-fit.mjs <id>` (the delays shrink first, only an entrance that
+  is too long by itself shortens, never below 300 ms; order, easing and the effect stay).
 - Never re-hide on scrolling back. An element scrolled past before its turn (fast
   scrolling, anchor jumps) appears at once in its final state; nothing plays late.
 - At the end of the page every element not revealed yet plays: an element in the
@@ -266,4 +276,6 @@ Acceptance: `scroll reveal plays each element once when it enters the viewport`,
 `elements scrolled past appear at once`, `hover states also show on keyboard focus`,
 `parallax never shows a picture's edge`, `presenting a website shows its exported HTML
 full screen and Esc leaves`, `continuous motion on an exported website has a pause
-toggle`.
+toggle`, `a website template whose first-view entrances end after 1.5 s fails the
+validator`, `a first-view entrance shorter than 300 ms fails the validator`, `the fit
+brings a slow first view within 1.5 s and leaves the rest as it was`.

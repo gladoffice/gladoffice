@@ -4,6 +4,7 @@
   import { locale, localized, t } from '../i18n'
   import type { Template, TemplateMeta } from '../types'
   import { pageHeight } from '../utils/pages'
+  import { templateShot } from '../stage/shot'
   import { galleryHref } from './galleryUrl'
   import { previewTexts, templateLanguageName, templateLanguages } from './templateLangs'
 
@@ -157,6 +158,7 @@
               width={template.width}
               height={pageHeight(template, currentPage)}
               targetWidth={stageW}
+              stage={templateShot(template, currentPage!)}
               hints
             />
           </div>
@@ -167,6 +169,7 @@
               width={template.width}
               height={template.height}
               targetWidth={fitW}
+              stage={templateShot(template, currentPage!)}
               hints
             />
           </div>
@@ -190,6 +193,7 @@
                 width={template.width}
                 height={template.height}
                 targetWidth={template.width >= template.height ? 72 : 44}
+                stage={templateShot(template, p, true)}
               />
             </button>
           {/each}
