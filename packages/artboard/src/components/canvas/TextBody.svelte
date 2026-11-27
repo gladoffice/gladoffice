@@ -577,19 +577,3 @@
 {:else}
   <div bind:this={node} style={textCss(view)}>{el.text || ' '}</div>
 {/if}
-
-<style>
-  /* a list shows its markers while it is typed into (writeEditorDom marks its paragraphs) */
-  .text-editing > :global([data-list-item]) {
-    display: list-item;
-    list-style-position: outside;
-  }
-
-  .text-editing > :global([data-list-item='bullet']) {
-    list-style-type: disc;
-  }
-
-  .text-editing > :global([data-list-item='number']) {
-    list-style-type: decimal;
-  }
-</style>

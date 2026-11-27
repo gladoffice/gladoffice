@@ -58,4 +58,9 @@ it('a list shows its bullets while it is edited', async () => {
     ['Second item', 'bullet'],
   ])
   expect(blocks[1]?.style.marginInlineStart).toBe('1.4em')
+  // the marker itself, inline on the block (no stylesheet in the editor's opening)
+  expect(blocks.map((block) => [block.style.display, block.style.listStyleType])).toEqual([
+    ['list-item', 'disc'],
+    ['list-item', 'disc'],
+  ])
 })
