@@ -712,6 +712,15 @@ canvas from the current section to the next one. App screens have no stage in Al
 - **The CLI** (`gladoffice convert`, `render`): a strip's stills are made in Node (SVG); a
   model's stored posters are used; a road needs a canvas, so without the browser bridge its
   stills are left out with a notice.
+- **`render` and the MCP `render`** (owner request, 2026-11-27, so agents see the moves):
+  every page of a deck or a video with a stage is drawn over its stop's still (the headless
+  page's `mountRenderedPage` with `pageShot`). With `--transitions` (MCP `transitions`) and
+  `--time`, a frame inside a move is drawn as the video export draws it: both pages' fills
+  (the arriving one fading in), the stage's still at `stageDrive`'s t, and the two pages
+  without their fills laid out by the kind's planes (`planeMatrix`). A video's time is its
+  clock; a deck with a stage takes `--time` on its video export's clock (each slide's time
+  and its move, `planVideo`). Acceptance (`packages/cli/tests/render-stage.test.ts`): `a
+rendered frame mid-move differs from both rest frames and matches the export's frame`.
 
 ## 6. AI, the CLI and MCP
 

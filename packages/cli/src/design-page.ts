@@ -39,7 +39,13 @@ import { blobOf } from '@gladoffice/platform/base64'
 import type { Timeline } from '@gladoffice/artboard/animation/timeline'
 import type { MediaElement } from '@gladoffice/artboard/types'
 import { sceneBlocks } from '@gladoffice/artboard/video/rows'
-import { planVideo, videoAt } from '@gladoffice/artboard/export/video/plan'
+import { planVideo, videoAt, type VideoPlan } from '@gladoffice/artboard/export/video/plan'
+import {
+  perspectiveOf,
+  planeMatrix,
+  stageDrive,
+} from '@gladoffice/artboard/export/video/stage-frames'
+import { pageShot } from '@gladoffice/artboard/stage/shot'
 import { PER_PAGE_MS } from '@gladoffice/artboard/export/dialog-exports'
 import { exportAnimationCss, transitionAnimation } from '@gladoffice/artboard/animation/keyframes'
 import type { ParamValue } from '@gladoffice/artboard/animation/registry'
@@ -100,7 +106,14 @@ async function renderPage(
   const page = doc.pages[index]!
   const width = doc.width
   const height = pageHeight(doc, page)
-  const { node, dispose } = await mountRenderedPage(page, width, height, index + 1)
+  // a deck's or a video's stage behind the page at its stop (slides-stage.md, 5)
+  const { node, dispose } = await mountRenderedPage(
+    page,
+    width,
+    height,
+    index + 1,
+    pageShot(doc, page, 'still'),
+  )
   const host = node.parentElement!
   host.style.cssText = `position:absolute;left:0;top:0;width:${width}px;height:${height}px;overflow:hidden`
   shown = { dispose, apps: [], host }
@@ -175,6 +188,7 @@ async function renderMoment(
   const plan = planVideo(doc, { pages: doc.pages.map((_, i) => i), perPage: PER_PAGE_MS })
   const at = videoAt(plan, time)
   const index = plan.pages[at.current]!.index
+  if (plan.stage && at.move && at.previous) return renderStageMove(doc, plan, at)
   const size = await renderFrame(doc, index, at.local)
   const tr = at.transition
   if (!tr || !at.previous || !shown) return { ...size, index, local: at.local }
@@ -213,6 +227,104 @@ async function renderMoment(
     / both$/,
     ` ${-Math.round(tr.local)}ms 1 normal both paused`,
   )
+  flushSync()
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  return { ...size, index, local: at.local }
+}
+
+/**
+ * A frame inside a stage's move (docs/spec/slides-stage.md, 2.7 and 5), as the video export
+ * draws it: the two pages' fills (the arriving one fading in by the move's progress), the
+ * stage's still at the moment's driver (`stageDrive`), and the two pages without their fills
+ * laid out by the kind's planes as the export's matrices, each at its own moment.
+ */
+async function renderStageMove(
+  doc: ArtboardDocument,
+  plan: VideoPlan,
+  at: ReturnType<typeof videoAt>,
+): Promise<{ width: number; height: number; index: number; local: number }> {
+  const vs = plan.stage!
+  const { t, u } = stageDrive(
+    vs,
+    plan.pages.map((p) => p.stop),
+    at,
+  )
+  const index = plan.pages[at.current]!.index
+  const before = plan.pages[at.previous!.index]!.index
+  // the pages without their fills and without the stage at rest
+  const bare: ArtboardDocument = {
+    ...doc,
+    stage: undefined,
+    pages: doc.pages.map((p) => ({ ...p, background: 'transparent', backgroundImage: undefined })),
+  }
+  const size = await renderFrame(bare, index, at.local)
+  const { width, height } = size
+  const place = (host: HTMLElement, z: number) =>
+    (host.style.cssText = `position:absolute;left:0;top:0;width:${width}px;height:${height}px;overflow:hidden;z-index:${z}`)
+  // under them: the fills, then the stage's picture at t
+  const backdrop = document.createElement('div')
+  place(backdrop, 0)
+  document.body.append(backdrop)
+  const mounted: { dispose(): void }[] = []
+  for (const [i, alpha] of [
+    [before, 1],
+    [index, u],
+  ] as const) {
+    const page = doc.pages[i]!
+    const fill = await mountRenderedPage({ ...page, elements: [] }, width, height, i + 1)
+    const host = fill.node.parentElement!
+    place(host, 0)
+    host.style.opacity = String(alpha)
+    backdrop.append(host)
+    mounted.push(fill)
+  }
+  const shot = pageShot(doc, doc.pages[index]!, 'still')
+  if (shot) {
+    const { withStill } = await import('@gladoffice/artboard/stage/still')
+    const still = await withStill({ ...shot, t }, { width, height })
+    const img = new Image()
+    img.src = still.still!
+    await img.decode().catch(() => undefined)
+    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
+    backdrop.append(img)
+  }
+  // the page before, at its own moment, as the transitions path mounts it
+  const page = bare.pages[before]!
+  const under = await mountRenderedPage(page, width, height, before + 1)
+  const underHost = under.node.parentElement!
+  const player = artboardPlayer(underHost, buildTimeline(page, pageContext(doc, page)), livePieces)
+  player.reset()
+  void player.playAuto()
+  player.seek(at.previous!.local)
+  shown!.under = {
+    player,
+    dispose: () => {
+      under.dispose()
+      for (const m of mounted) m.dispose()
+      backdrop.remove()
+    },
+  }
+  // the kind's planes, as the export lays the two pages out
+  const { stagePlanes } = await import('@gladoffice/artboard/export/video/stage')
+  const planes = (await stagePlanes(vs))(t)
+  const persp = perspectiveOf(vs)
+  for (const [stop, host] of [
+    [at.move!.from, underHost],
+    [at.move!.to, shown!.host],
+  ] as const) {
+    place(host, 1)
+    const plane = planes.find((p) => p.index === stop)
+    if (!plane) {
+      host.style.opacity = '0'
+      continue
+    }
+    const [a, b, c, d, e, f] = planeMatrix(plane.transform, width, height, persp)
+    host.style.transformOrigin = '0 0'
+    host.style.transform = `matrix(${a}, ${b}, ${c}, ${d}, ${e}, ${f})`
+    host.style.opacity = String(Math.min(1, Math.max(0, plane.opacity)))
+    // nearer in front, every page over the stage
+    host.style.zIndex = String(10 + plane.z)
+  }
   flushSync()
   await new Promise((resolve) => setTimeout(resolve, 50))
   return { ...size, index, local: at.local }
