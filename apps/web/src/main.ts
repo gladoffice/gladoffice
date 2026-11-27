@@ -60,6 +60,7 @@ import { registerServiceWorker, takeNewestWorker } from './service-worker'
 import { isStalePreload, sessionStore, STALE_BUILD_EVENT, staleChunkHandler } from './stale-build'
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 import { startTitleBar } from './lib/title-bar.svelte'
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
 
 // before anything awaits: Chromium offers its install prompt once, early
 watchInstall()
@@ -251,7 +252,11 @@ void restoreSession(
     ? 'home'
     : startupRoute,
 ).then(() => {
-  if (startupNew) void import('./lib/new-link.svelte').then((m) => m.openNewLink(startupNew.target))
+  // after Home's heading has painted (docs/spec/shell.md, Home › Heading first)
+  if (startupNew)
+    void nextPaint()
+      .then(() => import('./lib/new-link.svelte'))
+      .then((m) => m.openNewLink(startupNew.target))
   const template = deepLink.template
   if (template) void import('./lib/new-link.svelte').then((m) => m.openTemplateLink(template))
   // a blank format (in a style), unless a template was named: one document, never two
