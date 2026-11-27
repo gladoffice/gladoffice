@@ -3135,4 +3135,11 @@ export default {
     'Drag a piece onto the scene to place it.',
   'Pose on this scene|3D object': 'Pose on this scene',
   'Move to this scene|3D object': 'Move to this scene',
+  'Fly-through|look group': 'Carrellata continua',
+  'Layout & composition|look group': 'Impaginazione e composizione',
+  'Type|look group': 'Tipografia',
+  'Colour & ground|look group': 'Colore e sfondo',
+  'Pictures|look group': 'Immagini',
+  'Inspired by|look group': 'Ispirazioni',
+  'Memes & jokes|look group': 'Meme e battute',
 } satisfies Record<MessageKey, string>

@@ -3043,4 +3043,11 @@ export default {
     'Drag a piece onto the scene to place it.',
   'Pose on this scene|3D object': 'Pose on this scene',
   'Move to this scene|3D object': 'Move to this scene',
+  'Fly-through|look group': 'กล้องเคลื่อนผ่านฉาก',
+  'Layout & composition|look group': 'เค้าโครงและองค์ประกอบ',
+  'Type|look group': 'การจัดตัวอักษร',
+  'Colour & ground|look group': 'สีและพื้นหลัง',
+  'Pictures|look group': 'ภาพ',
+  'Inspired by|look group': 'แรงบันดาลใจ',
+  'Memes & jokes|look group': 'มีมและมุกตลก',
 } satisfies Record<MessageKey, string>

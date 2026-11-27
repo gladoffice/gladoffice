@@ -41,7 +41,7 @@
 "printmaking":["Seni grafis cetak", "seni cetak", "printmaking"],
 "record-sleeve":["Sampul piringan hitam", "sampul vinil", "record sleeve", "cover vinyl"],
 "screenshot-annotation":["Anotasi tangkapan layar", "lingkaran dan panah merah", "screenshot bertanda"],
-"shaped-pictures":["Foto dalam bingkai bentuk", "gambar berbentuk", "shape crop", "foto potong bentuk"],
+"shaped-pictures":["Gambar dipangkas sesuai bentuk", "pangkas gambar sesuai bentuk", "foto bulat", "foto berbentuk lengkung", "crop foto lingkaran"],
 "split-layout":["Tata letak dua bidang", "split layout", "layout terbagi"],
 "starter-pack":["Starter pack", "paket pemula", "barang khas", "meme starter pack"],
 "still-life":["Alam benda", "still life", "lukisan benda mati", "natura morta"],

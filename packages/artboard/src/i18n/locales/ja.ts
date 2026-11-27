@@ -3079,4 +3079,11 @@ export default {
     'Drag a piece onto the scene to place it.',
   'Pose on this scene|3D object': 'Pose on this scene',
   'Move to this scene|3D object': 'Move to this scene',
+  'Fly-through|look group': 'カメラで巡るステージ',
+  'Layout & composition|look group': 'レイアウトと構図',
+  'Type|look group': 'タイポグラフィ',
+  'Colour & ground|look group': '配色と背景',
+  'Pictures|look group': '画像',
+  'Inspired by|look group': 'インスピレーション',
+  'Memes & jokes|look group': 'ミームとジョーク',
 } satisfies Record<MessageKey, string>

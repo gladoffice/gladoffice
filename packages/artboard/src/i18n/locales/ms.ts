@@ -3126,4 +3126,11 @@ export default {
     'Drag a piece onto the scene to place it.',
   'Pose on this scene|3D object': 'Pose on this scene',
   'Move to this scene|3D object': 'Move to this scene',
+  'Fly-through|look group': 'Jelajah kamera',
+  'Layout & composition|look group': 'Susun atur dan komposisi',
+  'Type|look group': 'Tipografi',
+  'Colour & ground|look group': 'Warna dan latar',
+  'Pictures|look group': 'Gambar',
+  'Inspired by|look group': 'Inspirasi',
+  'Memes & jokes|look group': 'Meme dan jenaka',
 } satisfies Record<MessageKey, string>

@@ -188,14 +188,81 @@ describe('TemplateGallery on the real catalog', () => {
       expect(input).toBeTruthy()
       return input!
     })
-    // most used first, with its number of templates in the category
-    expect(panel.querySelector('[data-look]')!.getAttribute('data-look')).toBe(id)
+    // with its number of templates in the category
     expect(panel.querySelector(`[data-look="${id}"]`)!.textContent).toContain(String(n))
     await fireEvent.click(box)
     await waitFor(() => expect(count()).toBe(n === 1 ? '1 template' : `${n} templates`))
     // not part of the search text
     expect(screen.getByPlaceholderText<HTMLInputElement>(/search by name/i).value).toBe('')
   })
+  it("the Looks filter has a look per stage kind that keeps that kind's stage templates", async () => {
+    // the nine templates with a stage (g35374 … g35382), by the kind of their stage
+    const kinds: Record<string, string[]> = {
+      strip: [
+        'presentation-the-lantern-below-g35380',
+        'presentation-the-listening-walk-g35381',
+        'website-pocket-post-parade-g35382',
+      ],
+      model: [
+        'presentation-croissant-tasting-g35378',
+        'presentation-rough-ground-rover-g35377',
+        'website-chair-in-the-round-g35379',
+      ],
+      road: [
+        'presentation-the-apricot-loop-g35374',
+        'presentation-the-foley-room-g35375',
+        'website-spindle-skate-hall-g35376',
+      ],
+    }
+    // a template without a stage has none of these looks
+    const staged = TEMPLATE_INDEX.filter((m) => m.looks?.some((id) => id.startsWith('stage-')))
+    expect(staged.map((m) => m.id).sort()).toEqual(Object.values(kinds).flat().sort())
+    await renderGallery()
+    await fireEvent.click(screen.getByRole('button', { name: 'Looks' }))
+    const panel = await screen.findByRole('dialog', { name: 'Looks' })
+    // named as the Stage mode names the kinds
+    const names: Record<string, string> = {
+      strip: 'Platformer',
+      model: '3D object',
+      road: 'Depth road',
+    }
+    // the kinds are the Fly-through group, whose heading chooses them all
+    const heading = await waitFor(() => {
+      const found = panel.querySelector<HTMLElement>('[data-look-group="group-fly-through"]')
+      expect(found).toBeTruthy()
+      return found!
+    })
+    expect(heading.textContent).toContain('Fly-through')
+    expect(heading.getAttribute('aria-pressed')).toBe('false')
+    await fireEvent.click(heading)
+    await waitFor(() => expect(count()).toBe('9 templates'))
+    expect(
+      cards()
+        .map((card) => card.textContent!.trim())
+        .sort(),
+    ).toEqual(Object.values(kinds).flat().sort())
+    expect(heading.getAttribute('aria-pressed')).toBe('true')
+    await fireEvent.click(heading)
+    await waitFor(() => expect(count()).toBe(`${TEMPLATE_INDEX.length} templates`))
+    for (const [kind, ids] of Object.entries(kinds)) {
+      const row = await waitFor(() => {
+        const found = panel.querySelector(`[data-look="stage-${kind}"]`)
+        expect(found).toBeTruthy()
+        return found!
+      })
+      expect(row.textContent).toContain(names[kind]!)
+      expect(row.textContent).toContain(String(ids.length))
+      const box = row.querySelector('input')!
+      await fireEvent.click(box)
+      await waitFor(() => expect(count()).toBe(`${ids.length} templates`))
+      expect(
+        cards()
+          .map((card) => card.textContent!.trim())
+          .sort(),
+      ).toEqual([...ids].sort())
+      await fireEvent.click(box)
+    }
+  }, 60_000)
   it(
     "cards show names in the reader's language from the catalogue's names files",
     { timeout: 60_000 },

@@ -3088,4 +3088,11 @@ export default {
     'Drag a piece onto the scene to place it.',
   'Pose on this scene|3D object': 'Pose on this scene',
   'Move to this scene|3D object': 'Move to this scene',
+  'Fly-through|look group': 'कैमरे का सफ़र',
+  'Layout & composition|look group': 'लेआउट और संयोजन',
+  'Type|look group': 'टाइपोग्राफ़ी',
+  'Colour & ground|look group': 'रंग और बैकग्राउंड',
+  'Pictures|look group': 'तस्वीरें',
+  'Inspired by|look group': 'प्रेरणा',
+  'Memes & jokes|look group': 'मीम और चुटकुले',
 } satisfies Record<MessageKey, string>

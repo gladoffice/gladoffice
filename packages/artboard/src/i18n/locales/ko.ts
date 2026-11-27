@@ -3078,4 +3078,11 @@ export default {
     'Drag a piece onto the scene to place it.',
   'Pose on this scene|3D object': 'Pose on this scene',
   'Move to this scene|3D object': 'Move to this scene',
+  'Fly-through|look group': '연속 카메라 이동',
+  'Layout & composition|look group': '레이아웃과 구도',
+  'Type|look group': '타이포그래피',
+  'Colour & ground|look group': '색상과 배경',
+  'Pictures|look group': '이미지',
+  'Inspired by|look group': '영감의 원천',
+  'Memes & jokes|look group': '밈과 유머',
 } satisfies Record<MessageKey, string>

@@ -1346,9 +1346,40 @@ their editors` (`e2e/web/template-groups.spec.ts`).
       which clears it too.
     - **Looks:** a button (with the number chosen) opens a popover, a sheet on phones: a
       search box over the look names, the looks in scope as checkboxes with their template
-      counts, most first then by name (a chosen look stays listed at 0), Clear and Done.
-      A template matches when it has any chosen look (OR). Each chosen look is a chip with
-      ✕. The names (`loadLookNames`) load when the popover first opens.
+      counts (a chosen look stays listed at 0), Clear and Done. A template matches when it
+      has any chosen look (OR). Each chosen look is a chip with ✕. The names (`loadLookNames`)
+      load when the popover first opens.
+      **Groups** (owner decision, 2026-11-27): the looks are listed under seven group headings,
+      always in this order: Fly-through (the stage kinds, below), Layout & composition, Type,
+      Colour & ground, Pictures, Inspired by, Memes & jokes. Which group a look belongs to is
+      data, one map beside the look ids (`LOOK_GROUPS`, `gallery/look-groups.ts`), and a look
+      of `looks/looks.json` that is in no group fails a test, so a new look is grouped when it
+      is added. Within a group the looks are most templates first, then by name; a look with no
+      template in scope is hidden (unless chosen) and a group with no look to show has no
+      heading. A heading is a button (`aria-pressed`): pressing it chooses every look listed
+      under it; pressed again while all of them are chosen it unchooses them. It looks pressed
+      whenever every look listed under it is chosen, also when chosen one by one; with only
+      some chosen it does not. While the search box has text the matching looks are listed flat,
+      with no headings. The group names are interface strings (`Fly-through|look group`,
+      `Layout & composition|look group`, `Type|look group`, `Colour & ground|look group`,
+      `Pictures|look group`, `Inspired by|look group`, `Memes & jokes|look group`).
+      **Fly-through** (owner decisions, 2026-11-27): a template with a continuous stage
+      (slides-stage.md; on the document or on a page, any kind) also has one look per kind of
+      its stages, `stage-<kind>` (`stage-strip`, `stage-model`, `stage-road`, and each kind
+      added later), which shows and filters like the other looks, with no look for "any stage".
+      The index build merges them into `looks` from the template's stage data (`stageLooks`,
+      `stage/looks.ts`; never tagged by hand, and the template validator rejects them), and
+      the gallery names them with the Stage mode's names for the kinds (`STAGE_KIND_NAMES`,
+      translated with the interface) as the look files do not hold them. Acceptance: `every
+look of the vocabulary is in exactly one group, and every grouped look exists`, `lists the
+looks under headings in the fixed order, most used first within a group`, `a stage gives its
+template one look per kind; no stage, none`, `names the stage looks with the Stage mode names,
+and filters by them` (`packages/artboard/src/gallery/looks.test.ts`), `a look group heading
+chooses its looks together, and shows when all of them are chosen`
+      (`packages/artboard/src/gallery/filters.test.ts`), `the Looks filter has a look per stage
+kind that keeps that kind's stage templates`
+      (`packages/templates/src/gallery.integration.test.ts`); end to end (Chromium,
+      `e2e/web/template-filters.spec.ts`): `a Looks group heading chooses all its looks`.
     - **Use** (owner decision, 2026-11-01; template-semantics.md, Uses): a "Use" button (with
       the number chosen) opens the same popover as Looks (`ChoiceFilter.svelte`): a search box,
       then the 15 groups of the use vocabulary, each a checkbox row in bold with its use cases

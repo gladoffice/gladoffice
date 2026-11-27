@@ -3021,4 +3021,11 @@ export default {
     'Drag a piece onto the scene to place it.',
   'Pose on this scene|3D object': 'Pose on this scene',
   'Move to this scene|3D object': 'Move to this scene',
+  'Fly-through|look group': 'תנועת מצלמה רציפה',
+  'Layout & composition|look group': 'פריסה וקומפוזיציה',
+  'Type|look group': 'טיפוגרפיה',
+  'Colour & ground|look group': 'צבע ורקע',
+  'Pictures|look group': 'תמונות',
+  'Inspired by|look group': 'השראה',
+  'Memes & jokes|look group': 'ממים ובדיחות',
 } satisfies Record<MessageKey, string>

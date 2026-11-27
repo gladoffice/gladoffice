@@ -2979,4 +2979,11 @@ export default {
     'Drag a piece onto the scene to place it.',
   'Pose on this scene|3D object': 'Pose on this scene',
   'Move to this scene|3D object': 'Move to this scene',
+  'Fly-through|look group': '一镜到底',
+  'Layout & composition|look group': '版式与构图',
+  'Type|look group': '文字排版',
+  'Colour & ground|look group': '色彩与背景',
+  'Pictures|look group': '图片',
+  'Inspired by|look group': '灵感来源',
+  'Memes & jokes|look group': '梗图与恶搞',
 } satisfies Record<MessageKey, string>

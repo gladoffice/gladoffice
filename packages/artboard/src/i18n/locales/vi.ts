@@ -3081,4 +3081,11 @@ export default {
     'Drag a piece onto the scene to place it.',
   'Pose on this scene|3D object': 'Pose on this scene',
   'Move to this scene|3D object': 'Move to this scene',
+  'Fly-through|look group': 'Hành trình máy quay',
+  'Layout & composition|look group': 'Dàn trang và bố cục',
+  'Type|look group': 'Kiểu chữ',
+  'Colour & ground|look group': 'Màu sắc và nền',
+  'Pictures|look group': 'Hình ảnh',
+  'Inspired by|look group': 'Nguồn cảm hứng',
+  'Memes & jokes|look group': 'Meme và trò đùa',
 } satisfies Record<MessageKey, string>

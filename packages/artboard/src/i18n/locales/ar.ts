@@ -3039,4 +3039,11 @@ export default {
     'Drag a piece onto the scene to place it.',
   'Pose on this scene|3D object': 'Pose on this scene',
   'Move to this scene|3D object': 'Move to this scene',
+  'Fly-through|look group': 'جولة بالكاميرا',
+  'Layout & composition|look group': 'التخطيط والتكوين',
+  'Type|look group': 'التصميم الطباعي',
+  'Colour & ground|look group': 'الألوان والخلفيات',
+  'Pictures|look group': 'الصور',
+  'Inspired by|look group': 'مصادر الإلهام',
+  'Memes & jokes|look group': 'الميمات والنكات',
 } satisfies Record<MessageKey, string>

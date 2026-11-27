@@ -3137,4 +3137,11 @@ export default {
     'Drag a piece onto the scene to place it.',
   'Pose on this scene|3D object': 'Pose on this scene',
   'Move to this scene|3D object': 'Move to this scene',
+  'Fly-through|look group': 'Recorrido de cámara',
+  'Layout & composition|look group': 'Maquetación y composición',
+  'Type|look group': 'Tipografía',
+  'Colour & ground|look group': 'Color y fondo',
+  'Pictures|look group': 'Imágenes',
+  'Inspired by|look group': 'Inspiración',
+  'Memes & jokes|look group': 'Memes y chistes',
 } satisfies Record<MessageKey, string>

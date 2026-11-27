@@ -3092,4 +3092,11 @@ export default {
     'Drag a piece onto the scene to place it.',
   'Pose on this scene|3D object': 'Pose on this scene',
   'Move to this scene|3D object': 'Move to this scene',
+  'Fly-through|look group': 'Průlet scénou',
+  'Layout & composition|look group': 'Rozvržení a kompozice',
+  'Type|look group': 'Typografie',
+  'Colour & ground|look group': 'Barvy a pozadí',
+  'Pictures|look group': 'Obrázky',
+  'Inspired by|look group': 'Inspirace',
+  'Memes & jokes|look group': 'Memy a vtipy',
 } satisfies Record<MessageKey, string>
