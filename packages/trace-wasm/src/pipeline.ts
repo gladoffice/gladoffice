@@ -19,7 +19,7 @@ import {
   type Regions,
 } from './regions'
 import { presetSettings, type TraceSettings } from './settings'
-import { fitPerfectShape, snapLines } from './shapes'
+import { fitPerfectShape, fitPolygon, snapLines } from './shapes'
 import { refineLabels } from './subpixel'
 import {
   NONE,
@@ -112,7 +112,7 @@ export function tracePicture(
   // edges it leaves keep their anti-aliased position
   if (settings.ignoreBackground === 'color') fine = withoutColour(fine, cornerColor(rgba))
   const background = backgroundOf(fine)
-  const regions = regionsOf(fine)
+  const regions = regionsOf(fine, kind === 'flat')
   const shapes = core.trace(regions, coreOptions(settings, fine.scale))
   const boxes = regionBoxes(regions)
   for (const shape of shapes) {
@@ -215,6 +215,12 @@ function post(shape: TracedShape, settings: TraceSettings, boxes: Float64Array) 
   const ys = points.map((c) => c.y)
   const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
   const perfect = fitPerfectShape(shape.subpaths, Math.max(1, size * 0.012))
+  // in a flat picture an outline that is no circle or rectangle but has straight sides (a
+  // star) becomes that polygon, its corners sharp
+  if (!perfect && !shape.gradient && settings.preset === 'flat') {
+    const polygon = fitPolygon(shape.subpaths, Math.max(1, size * 0.005))
+    if (polygon) shape.subpaths = [polygon]
+  }
   // a gradient is in picture coordinates: it stays on a shape that is not turned
   if (!perfect || (shape.gradient && perfect.rotation)) return
   shape.shape = perfect

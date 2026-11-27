@@ -300,7 +300,8 @@ export interface Regions {
   scale: number
 }
 
-export function regionsOf(map: LabelMap): Regions {
+/** `flat`: a graphic, whose split colours may lie under what splits them (layUnder) */
+export function regionsOf(map: LabelMap, flat = false): Regions {
   const { width, height, labels } = map
   const n = labels.length
   const parent = new Int32Array(n)
@@ -338,7 +339,10 @@ export function regionsOf(map: LabelMap): Regions {
   // pieces, so it stays under what splits it
   const colorArea = new Float64Array(256)
   for (const r of roots) if (!back(r)) colorArea[labels[r]!]! += area[r]!
-  const total = (r: number) => colorArea[labels[r]!]!
+  // a colour whose pieces, with one region that lies on them, fill their joint outline (a
+  // disc under a star) goes under that region, however large it is
+  const under = flat ? layUnder(map, roots, area, root, back) : new Map<number, number>()
+  const total = (r: number) => colorArea[labels[r]!]! + (under.get(labels[r]!) ?? 0)
   roots.sort((a, b) => back(b) - back(a) || total(b) - total(a) || area[b]! - area[a]! || a - b)
   const order = new Uint32Array(n)
   const color = new Uint8Array(roots.length)
@@ -349,4 +353,103 @@ export function regionsOf(map: LabelMap): Regions {
   const out = new Uint32Array(n).fill(NO_REGION)
   for (let p = 0; p < n; p++) if (labels[p] !== NONE) out[p] = order[root(p)]!
   return { width, height, labels: out, color, scale: map.scale }
+}
+
+/**
+ * For each colour in two or more pieces: when its convex hull is filled by the colour and
+ * one other region (95 %), that region lies on it; the extra area that sorts the colour
+ * under it (colour → area to add).
+ */
+function layUnder(
+  { width, height, labels }: LabelMap,
+  roots: number[],
+  area: Uint32Array,
+  root: (p: number) => number,
+  back: (r: number) => number,
+): Map<number, number> {
+  const size = width * height
+  const pieces = new Map<number, number>()
+  const colorArea = new Map<number, number>()
+  for (const r of roots) {
+    if (back(r) || area[r]! < size * 0.0005) continue
+    const c = labels[r]!
+    pieces.set(c, (pieces.get(c) ?? 0) + 1)
+    colorArea.set(c, (colorArea.get(c) ?? 0) + area[r]!)
+  }
+  const out = new Map<number, number>()
+  for (const [c, count] of pieces) {
+    if (count < 2) continue
+    // the hull of the colour's pixels, from each row's ends
+    const points: [number, number][] = []
+    for (let y = 0; y < height; y++) {
+      let left = -1
+      let right = -1
+      for (let x = 0; x < width; x++)
+        if (labels[y * width + x] === c) {
+          if (left < 0) left = x
+          right = x
+        }
+      if (left >= 0) points.push([left, y], [right + 1, y], [left, y + 1], [right + 1, y + 1])
+    }
+    const hull = convex(points)
+    if (hull.length < 3) continue
+    // count the pixels in the hull, row by row
+    const inside = new Map<number, number>()
+    let hullArea = 0
+    let own = 0
+    for (let y = 0; y < height; y++) {
+      const [from, to] = span(hull, y + 0.5)
+      for (
+        let x = Math.max(0, Math.ceil(from - 0.5));
+        x <= Math.min(width - 1, Math.floor(to - 0.5));
+        x++
+      ) {
+        hullArea++
+        const p = y * width + x
+        const l = labels[p]!
+        if (l === c) own++
+        else if (l !== NONE) {
+          const r = root(p)
+          inside.set(r, (inside.get(r) ?? 0) + 1)
+        }
+      }
+    }
+    let best = -1
+    for (const [r, n] of inside) if (best < 0 || n > inside.get(best)!) best = r
+    if (best >= 0 && own + inside.get(best)! >= hullArea * 0.95)
+      out.set(c, Math.max(0, area[best]! - colorArea.get(c)! + 1))
+  }
+  return out
+}
+
+function convex(points: [number, number][]): [number, number][] {
+  const sorted = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  const cross = (o: [number, number], a: [number, number], b: [number, number]) =>
+    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+  const half = (list: [number, number][]) => {
+    const out: [number, number][] = []
+    for (const p of list) {
+      while (out.length >= 2 && cross(out[out.length - 2]!, out[out.length - 1]!, p) <= 0) out.pop()
+      out.push(p)
+    }
+    out.pop()
+    return out
+  }
+  return [...half(sorted), ...half(sorted.reverse())]
+}
+
+/** where the row y crosses a convex polygon: [from, to] (empty when from > to) */
+function span(hull: [number, number][], y: number): [number, number] {
+  let from = Infinity
+  let to = -Infinity
+  for (let i = 0; i < hull.length; i++) {
+    const [ax, ay] = hull[i]!
+    const [bx, by] = hull[(i + 1) % hull.length]!
+    if ((ay <= y && by >= y) || (by <= y && ay >= y)) {
+      const x = ay === by ? Math.min(ax, bx) : ax + ((y - ay) * (bx - ax)) / (by - ay)
+      from = Math.min(from, ay === by ? Math.min(ax, bx) : x)
+      to = Math.max(to, ay === by ? Math.max(ax, bx) : x)
+    }
+  }
+  return [from, to]
 }
