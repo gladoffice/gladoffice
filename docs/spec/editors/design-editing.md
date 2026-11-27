@@ -871,7 +871,9 @@ PowerPoint habits audit of 2026-11-27. One implementation in `packages/artboard`
   (`canvas/habits.test.ts`): `Enter on a focused thumbnail adds a page after it`.
 - **Pages from the canvas:** with the canvas focused, Page Down and Page Up go to the next
   and previous page. The mouse wheel does the same, one page per notch and one per
-  trackpad swipe (`@gladoffice/ui`'s `createWheelPager`), only while the zoom is a fit
+  trackpad swipe (`@gladoffice/ui`'s `createWheelPager`, loaded with the first such
+  wheel: it sits in the colour chunk Docs and Sheets open with, out of the artboard
+  editor's opening and its CSS budget, quality.md), only while the zoom is a fit
   that nothing has zoomed or scrolled since and the whole page is in view; zoomed in, or on
   a page taller than the window, the wheel scrolls as before. Acceptance
   (`shortcuts-keys.test.ts`): `Page Down and Page Up on the canvas go to the next and

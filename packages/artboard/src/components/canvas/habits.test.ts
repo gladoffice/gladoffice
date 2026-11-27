@@ -4,7 +4,7 @@
 // PowerPoint and Canva habits on the canvas): new pages from a thumbnail, the wheel at a fit,
 // corner resizing, list levels with Tab, the font size keys and spelling while editing.
 import { flushSync } from 'svelte'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createImage, createShape, createText } from '../../utils/factory'
 import type { GroupElement, TextElement } from '../../types'
@@ -63,8 +63,8 @@ describe('pages', () => {
         ),
       )
     wheel(100, 1_000)
-    flushSync()
-    expect(editor.pageIndex).toBe(1)
+    // the pager loads with the first wheel that turns a page (out of the editor's opening)
+    await vi.waitFor(() => expect(editor.pageIndex).toBe(1))
     wheel(-100, 2_000)
     flushSync()
     expect(editor.pageIndex).toBe(0)
