@@ -574,7 +574,12 @@ export function blockAttrs(
   const lh = cssLineHeight(lineRule, lineRawTwips, lineSpacing)
   if (lh) styles.push(`line-height:${lh}`)
   // w:hideMark cell: its last mark does not size the row (docs-word-fidelity.md, 9)
-  if (node.attrs.markHidden && (!node.textContent || spaceOnly)) styles.push('line-height:0')
+  // a rule alone there gets no text line either (styles.css .doc-mark-hidden)
+  if (node.attrs.markHidden && (!node.textContent || spaceOnly)) {
+    styles.push('line-height:0')
+    classes.push('doc-mark-hidden')
+    attrs['class'] = classes.join(' ')
+  }
   const lhCap = cssExactLineCap(lineRule, lineRawTwips)
   if (lhCap) styles.push(`--doc-lh-cap:${lhCap}`)
   const leadTop = cssLeadTop(lineRule, lineRawTwips, lineSpacing)

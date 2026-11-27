@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/docs-word-fidelity.md, 9: in a w:hideMark cell the end-of-cell mark does not size
 // the row (3401.0overseasarrivals: empty spacer rows and rule rows a few points tall in Word)
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { DOMSerializer } from '@tiptap/pm/model'
@@ -48,6 +50,11 @@ it('the last empty paragraph of a hideMark cell has no line height', async () =>
   )
   const paras = cells[0].querySelectorAll<HTMLElement>(':scope > p, :scope > * > p')
   expect(paras[paras.length - 1].style.lineHeight).toBe('0')
+  // a rule alone there sits like a leading rule (styles.css .doc-mark-hidden)
+  expect(paras[paras.length - 1].classList.contains('doc-mark-hidden')).toBe(true)
+  expect(paras[0].classList.contains('doc-mark-hidden')).toBe(false)
+  const css = readFileSync(join(__dirname, '../src/renderer/styles.css'), 'utf8')
+  expect(css).toMatch(/\.doc-mark-hidden > \.doc-inline-rule \{\s*padding-top: 5\.5pt;/)
   // read-only (nested) tables draw the same rule
   const dom = DOMSerializer.renderSpec(document, renderTableSpec(model, true) as never)
   const blocks = (dom.dom as HTMLElement).querySelectorAll<HTMLElement>('td > div')

@@ -164,6 +164,16 @@ Tests:
 - `apps/docs/tests/paragraph-strut-size.test.ts`: `a leading page break without a size keeps
 the inherited strut`, `a sized leading page break sizes the strut by its own size`
 
+- **A leading line break is one line.** A paragraph that opens with a sized `w:br` (a text
+  wrapping break) has one blank line before its text, as tall as the break run. The editor
+  lays that break line as its own block; ProseMirror's caret separator ahead of it must not
+  open a second line (`3401.0overseasarrivals…`: every such paragraph came out a line taller
+  than Word's and the file ran one page long).
+
+Tests (`apps/docs/tests/page-break-phantom-css.test.ts`):
+
+- `the caret separator before a leading break line takes no line`
+
 - `apps/docs/tests/paragraph-breaks-tab.test.ts`: `a table breaks before itself when its first
 cell paragraph has pageBreakBefore, direct or from its style`
 - `apps/docs/tests/paragraph-breaks-tab.test.ts`: `a page break before an inline picture with no
@@ -490,11 +500,12 @@ Tests (`apps/docs/tests/table-autofit-style-size.test.ts`):
 - **`w:hideMark`: the end-of-cell mark does not size the row.** In a cell with `w:hideMark`
   the mark of the cell's last paragraph is left out of the row height: when that paragraph
   holds no text (empty, spaces only, or only a picture or horizontal rule), its line is as
-  tall as its picture or rule, or nothing. A row whose cells are all like that collapses to
-  its borders and padding. `3401.0overseasarrivals…` lays its tables out with such rows (an
-  empty spacer row, a 1.5 pt horizontal rule, a 1 px spacer picture between 12 pt lines):
-  Word draws them a few points tall; we drew a full line each and ran one page long.
-  Paragraphs with text keep their line height.
+  tall as its picture, or nothing; a horizontal rule alone sits like a rule that opens a
+  paragraph, about 5.5 pt under the row top. A row whose cells are all like that collapses
+  to its borders and padding. `3401.0overseasarrivals…` lays its tables out with such rows
+  (a 1.5 pt horizontal rule row about 6.5 pt tall in Word's PDF, 1 px spacer pictures);
+  we drew a full line each and ran one page long. Paragraphs with text keep their line
+  height.
 
 Tests (`apps/docs/tests/cell-hide-mark.test.ts`):
 
