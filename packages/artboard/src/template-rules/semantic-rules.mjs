@@ -92,16 +92,6 @@ export const SECTION_KINDS = [
   'newsletter',
 ]
 
-/** website page roles the semantic websites work retired (relabelled by infer-sections) */
-const RETIRED_SITE_PAGE_ROLES = new Set(['pricing', 'blog'])
-
-/** a retired page role on a website page: a warning, and true so the caller skips its check */
-export function retiredPageRole(kind, role, i, warnings) {
-  if (kind !== 'site' || !RETIRED_SITE_PAGE_ROLES.has(role)) return false
-  warnings.push({ code: 'semantics', message: `page ${i}: retired page role "${role}"` })
-  return true
-}
-
 /** every element under `els`, depth first */
 function* walk(els) {
   for (const el of Array.isArray(els) ? els : []) {
@@ -110,8 +100,20 @@ function* walk(els) {
   }
 }
 
-/** a top-level element that is a band: a group that is not decoration */
-const isBand = (el) => el?.type === 'group' && el.deco === undefined && !el.hidden
+/** an element with a text or media role, here or inside */
+const hasContent = (el) => [...walk([el])].some((e) => CONTENT.has(e?.role))
+const CONTENT = new Set([...TEXT_ROLES, ...MEDIA_ROLES])
+
+/** a top-level element that is a band: a group with content (a divider is decoration) */
+const isBand = (el) =>
+  el?.type === 'group' &&
+  el.deco === undefined &&
+  !el.hidden &&
+  !MEDIA_ROLES.includes(el.role) &&
+  hasContent(el)
+/** a page's bands top to bottom (a header drawn over the hero is stored last but comes first) */
+const bandsOf = (els) =>
+  (Array.isArray(els) ? els : []).filter(isBand).sort((a, b) => a.y - b.y || a.height - b.height)
 
 /** the kind of a band, or of the first section group inside it (a nav nested in the hero) */
 function kindsIn(band) {
@@ -132,18 +134,28 @@ export function semanticErrors(el, where) {
   return []
 }
 
-/** the semantic warnings of a website's pages (template-semantics.md, Semantic websites, Checks) */
-export function semanticWarnings(pages, warnings) {
-  const warn = (message) => warnings.push({ code: 'semantics', message })
+/**
+ * The semantic checks of a website template's pages (template-semantics.md, Semantic websites,
+ * Checks): errors; the alt text checks are notes (`code: 'semantics'`) until every picture has
+ * its alt text (tools/alt-texts.mjs).
+ */
+export function semanticChecks(pages, errors, warnings) {
+  const warn = (message) => errors.push(message)
+  const note = (message) => warnings.push({ code: 'semantics', message })
   const count = { article: 0, archive: 0 }
   pages.forEach((p, i) => {
     if (p.role === 'article' || p.role === 'archive') count[p.role]++
-    const bands = (Array.isArray(p.elements) ? p.elements : []).filter(isBand)
+    const bands = bandsOf(p.elements)
     const unkinded = bands.filter((b) => !(b.role === 'section' && b.section)).length
     if (unkinded) warn(`page ${i}: ${unkinded} band(s) without a section kind`)
-    if (bands.length && !kindsIn(bands[0]).includes('nav')) warn(`page ${i}: first band is not nav`)
-    if (bands.length && bands.at(-1).section !== 'footer')
-      warn(`page ${i}: last band is not footer`)
+    // the header is the first band (or inside it), the footer the last; a page without them
+    // is a design to finish (a note)
+    const navAt = bands.findIndex((b) => kindsIn(b).includes('nav'))
+    if (navAt > 0) warn(`page ${i}: the nav band is not first`)
+    if (bands.length && navAt < 0) note(`page ${i}: no nav band`)
+    const footAt = bands.findIndex((b) => kindsIn(b).includes('footer'))
+    if (footAt >= 0 && footAt !== bands.length - 1) warn(`page ${i}: the footer band is not last`)
+    if (bands.length && footAt < 0) note(`page ${i}: no footer band`)
     let titles = 0
     let noAlt = 0
     let decoAlt = 0
@@ -156,8 +168,8 @@ export function semanticWarnings(pages, warnings) {
       if (el.role === undefined && el.alt) decoAlt++
     }
     if (titles !== 1) warn(`page ${i}: ${titles} titles, a page has exactly one`)
-    if (noAlt) warn(`page ${i}: ${noAlt} picture(s) without alt text`)
-    if (decoAlt) warn(`page ${i}: ${decoAlt} decorative picture(s) with alt text`)
+    if (noAlt) note(`page ${i}: ${noAlt} picture(s) without alt text`)
+    if (decoAlt) note(`page ${i}: ${decoAlt} decorative picture(s) with alt text`)
     const article = kinds.filter((s) => s.section === 'article')
     if (p.role === 'article') {
       const roles =

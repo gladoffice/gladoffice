@@ -351,19 +351,44 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     it('a text kept for its picture follows the scheme where the picture leaves it', () => {
       const doc = site([])
       const pic = setOverride(
-        { ...createImage({ id: 'hero-pic', x: 0, y: 0, width: 1440, height: 600, src: 'data:image/png;base64,AA==' }), layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } } },
+        {
+          ...createImage({
+            id: 'hero-pic',
+            x: 0,
+            y: 0,
+            width: 1440,
+            height: 600,
+            src: 'data:image/png;base64,AA==',
+          }),
+          layout: {
+            absolute: true,
+            constraints: { h: 'left-right' as const, v: 'top-bottom' as const },
+          },
+        },
         'phone',
         { layout: { absolute: false } },
       )
-      const title = { ...createText({ id: 'title', x: 80, y: 200, width: 600, height: 60, text: 'Hello' }), color: LIGHT.text }
-      doc.pages[0]!.elements = [group('hero', [pic, title], { height: 600, autoLayout: al({ direction: 'column', padding: { t: 200, r: 80, b: 40, l: 80 } }) })]
+      const title = {
+        ...createText({ id: 'title', x: 80, y: 200, width: 600, height: 60, text: 'Hello' }),
+        color: LIGHT.text,
+      }
+      doc.pages[0]!.elements = [
+        group('hero', [pic, title], {
+          height: 600,
+          autoLayout: al({ direction: 'column', padding: { t: 200, r: 80, b: 40, l: 80 } }),
+        }),
+      ]
       const html = withScheme(doc)
       // on the picture it keeps its colour in both schemes
-      expect(html).toMatch(/<div data-el-id="title"[^>]*>\s*<div style="[^"]*color: rgb\(21, 62, 65\)/)
+      expect(html).toMatch(
+        /<div data-el-id="title"[^>]*>\s*<h1 style="[^"]*color: rgb\(21, 62, 65\)/,
+      )
       // where the picture is in flow, it is the page's text colour in either scheme
       const phone = html.slice(html.indexOf('@media (max-width:639.98px){'))
       expect(phone).toMatch(/\[data-el-id="title"\][^{]*\{color:var\(--gc-text\)!important/)
-      expect(html.slice(0, html.indexOf('@media (max-width:639.98px){'))).not.toMatch(/\[data-el-id="title"\][^{]*\{color:var/)
+      expect(html.slice(0, html.indexOf('@media (max-width:639.98px){'))).not.toMatch(
+        /\[data-el-id="title"\][^{]*\{color:var/,
+      )
     })
 
     it('a menu without a scheme falls back to black or white on its panel', () => {

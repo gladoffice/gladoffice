@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { MessageKey } from '../en'
+import type { en } from '../en'
 
 export default {
   // ── website and app form controls
@@ -710,6 +710,8 @@ export default {
   'Color single values': 'Tô màu từng giá trị',
   Pause: 'Tạm dừng',
   'Menu|site navigation': 'Trình đơn',
+  'Skip to content': 'Chuyển thẳng đến nội dung',
+  'Main|website export navigation': 'Chính',
   'Switch Row/Column': 'Chuyển đổi hàng/cột',
   'Apply to all pages': 'Áp dụng cho tất cả các trang',
   Subscript: 'Chỉ số dưới',
@@ -3102,4 +3104,4 @@ export default {
     'A quick round of show and tell can give everyone an idea for their next project.',
   'The page you are looking for is not here.': 'The page you are looking for is not here.',
   'Back to the home page': 'Back to the home page',
-} satisfies Record<MessageKey, string>
+} satisfies Record<keyof typeof en, string>

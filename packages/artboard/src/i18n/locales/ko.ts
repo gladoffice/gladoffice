@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { MessageKey } from '../en'
+import type { en } from '../en'
 
 export default {
   // ── website and app form controls
@@ -712,6 +712,8 @@ export default {
   'Color single values': '개별 값에 색 지정',
   Pause: '일시 중지',
   'Menu|site navigation': '메뉴',
+  'Skip to content': '본문 바로가기',
+  'Main|website export navigation': '주 메뉴',
   'Switch Row/Column': '행/열 전환',
   'Apply to all pages': '모든 페이지에 적용',
   Subscript: '아래 첨자',
@@ -3099,4 +3101,4 @@ export default {
     'A quick round of show and tell can give everyone an idea for their next project.',
   'The page you are looking for is not here.': 'The page you are looking for is not here.',
   'Back to the home page': 'Back to the home page',
-} satisfies Record<MessageKey, string>
+} satisfies Record<keyof typeof en, string>

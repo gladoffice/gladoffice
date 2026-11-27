@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest'
 import { strFromU8, unzipSync } from 'fflate'
-import { exportedSite, exportHtml, htmlPageFiles } from '../export/html/bundle'
+import { exportHtml, htmlPageFiles } from '../export/html/bundle'
 import { buildPresentedExport } from '../export/html/present'
 import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import type { PagePost } from './settings'
@@ -314,4 +314,26 @@ it('Present and a single HTML file follow links to and from nested website pages
   expect(single.querySelector('#html-page-1 a')?.getAttribute('href')).toBe('#html-page-2')
   expect(single.querySelector('#html-page-2 a')?.getAttribute('href')).toBe('#html-page-1')
   expect(single.querySelector('#html-page-2 img')?.getAttribute('src')).toBe(PNG)
+})
+
+it("a tag links to its tag page when List pages is on, from the page's folder", async () => {
+  const about = { ...createPage(), id: 'about', name: 'About', role: 'about' as const }
+  about.elements = [createText({ id: 'chip', text: 'Clay', role: 'tag' })]
+  const post = postPage('first', { date: '2026-11-20', tags: ['Clay'] })
+  post.elements = [createText({ id: 'post-chip', text: 'Clay', role: 'tag' })]
+  const doc = website(about, post)
+  doc.site = { standardPages: { lists: true } }
+  const on = await websiteZip(doc)
+  expect(on['tag/clay/index.html']).toBeTruthy()
+  const href = (file: string, id: string) =>
+    parse(strFromU8(on[file]!))
+      .querySelector(`[data-el-id="${id}"] a, a[data-el-id="${id}"]`)
+      ?.getAttribute('href')
+  expect(href('about.html', 'chip')).toBe('tag/clay/index.html')
+  expect(href('blog/first/index.html', 'post-chip')).toBe('../../tag/clay/index.html')
+  // List pages off: no tag pages and no tag links
+  doc.site = {}
+  const off = await websiteZip(doc)
+  expect(off['tag/clay/index.html']).toBeUndefined()
+  expect(strFromU8(off['about.html']!)).not.toContain('tag/clay')
 })
