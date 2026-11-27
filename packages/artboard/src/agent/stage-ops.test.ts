@@ -112,7 +112,7 @@ describe('stage ops', () => {
     })
   })
 
-  it('the catalog has a stage group and the guide a stage topic', () => {
+  it('the catalog has a stage group and the guide a stage-recipes topic', () => {
     const group = designOpCatalogBody().groups.find((g) => g.name === 'stage')!
     expect(group.ops).toEqual([
       'setStage',
@@ -121,6 +121,9 @@ describe('stage ops', () => {
       'setStageItem',
       'removeStageItem',
     ])
-    expect(designGuideTopics().map((t) => t.name)).toContain('stage')
+    const topics = designGuideTopics()
+    expect(topics.map((t) => t.name)).toContain('stage')
+    // the recipes are their own topic: a topic named like the group would hide behind its op list
+    expect(topics.find((t) => t.name === 'stage-recipes')?.text()).toContain('Recipes:')
   })
 })

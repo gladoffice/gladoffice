@@ -118,7 +118,7 @@ const STAGE_OP_SCHEMAS = {
       page,
     })
     .describe(
-      `Add, replace or remove the continuous stage: a scene behind the whole deck (or website page) with a camera stop per slide (section); the same kind keeps its stops and items (one undo step). Styles that suit a kind (style ids, best fit first; advice, any style works): ${stageStyleLines()}`,
+      `Add, replace or remove the continuous stage: a scene behind the whole deck (or website page) with a camera stop per slide (section); the same kind keeps its stops and items (one undo step). Styles that suit a kind (style ids, best fit first; advice, any style works): ${stageStyleLines()}. Recipes per kind: guide topic stage-recipes.`,
     ),
   setStageStop: z
     .object({
@@ -284,7 +284,8 @@ function describe(doc: ArtboardDocument): Record<string, unknown> {
   return pages.length ? { stages: pages } : {}
 }
 
-const GUIDE = `The continuous stage (docs/spec/slides-stage.md): one scene behind a whole deck, or behind a website page, with a camera stop per slide (per section on a website, top to bottom). Moving to the next slide moves the camera; scrolling a website moves it continuously. The slides' own elements stay ordinary elements. Everything about a move belongs to the stop it arrives at (as a transition is the arriving slide's); the stage's move replaces the slides' transitions.
+/** the `stage-recipes` guide topic: one recipe per kind (the CLI and MCP guide print it too) */
+export const STAGE_GUIDE = `The continuous stage (docs/spec/slides-stage.md): one scene behind a whole deck, or behind a website page, with a camera stop per slide (per section on a website, top to bottom). Moving to the next slide moves the camera; scrolling a website moves it continuously. The slides' own elements stay ordinary elements. Everything about a move belongs to the stop it arrives at (as a transition is the arriving slide's); the stage's move replaces the slides' transitions.
 
 Kinds: ${(['strip', 'model', 'road'] as const).map((k) => `${k} (${STAGE_KIND_NAMES[k].split('|')[0]})`).join(', ')}. Defaults: strip gap = the slide's width, 1600 ms, glide; model 1400 ms, settle; road gap 3000, 1500 ms, glide.
 
@@ -296,9 +297,9 @@ On a website give page (the page whose sections are the stops). design read show
 
 const TOPICS: GuideTopic[] = [
   {
-    name: 'stage',
+    name: 'stage-recipes',
     summary: 'the continuous stage: a platformer, a 3D object or a depth road behind every slide',
-    text: () => GUIDE,
+    text: () => STAGE_GUIDE,
   },
 ]
 
@@ -311,7 +312,7 @@ const STAGE_OPS: DesignOpGroup = {
   refusal: 'this op works on a deck or a website only (kind deck or site)',
   apply: (doc, op) => applyStageOp(doc, op as StageOp),
   describe,
-  notes: ['The continuous stage: guide stage.'],
+  notes: ['The continuous stage: recipes per kind in guide stage-recipes.'],
   topics: TOPICS,
 }
 

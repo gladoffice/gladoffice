@@ -13,6 +13,7 @@ import {
   VIDEO_RECIPES_GUIDE,
 } from '@gladoffice/artboard/agent/video-motion-guide'
 import { keyframesGuide } from '@gladoffice/artboard/agent/keyframes-guide'
+import { STAGE_GUIDE } from '@gladoffice/artboard/agent/stage-ops'
 import { VIDEO_EXPLAINER_GUIDE } from '@gladoffice/artboard/agent/video-explainer-guide'
 import { run } from './helpers'
 
@@ -236,6 +237,7 @@ describe('guides on the command line', () => {
       ['design', 'design'],
       ['design', 'video-motion'],
       ['design', 'video-recipes'],
+      ['design', 'stage-recipes'],
       ['design', 'keyframes'],
       ['design', 'video-explainer'],
     ]
@@ -269,6 +271,14 @@ describe('the full design guide', () => {
   it('guide design video-recipes returns the recipes guide', async () => {
     const r = await run(['guide', 'design', 'video-recipes', '--json'])
     expect(r.json().summary).toBe(VIDEO_RECIPES_GUIDE)
+  })
+
+  it('guide design stage-recipes returns the stage recipes', async () => {
+    const r = await run(['guide', 'design', 'stage-recipes', '--json'])
+    expect(r.json().summary).toBe(STAGE_GUIDE)
+    expect(STAGE_GUIDE).toContain('Recipes:')
+    // `guide design stage` stays the op listing, which names the topic
+    expect((await run(['guide', 'design', 'stage'])).stdout).toContain('stage-recipes')
   })
 
   it('guide design video-explainer returns the explainer guide', async () => {

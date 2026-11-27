@@ -18,6 +18,7 @@ import {
   VIDEO_RECIPES_GUIDE,
 } from '@gladoffice/artboard/agent/video-motion-guide'
 import { keyframesGuide } from '@gladoffice/artboard/agent/keyframes-guide'
+import { STAGE_GUIDE } from '@gladoffice/artboard/agent/stage-ops'
 import { VIDEO_EXPLAINER_GUIDE } from '@gladoffice/artboard/agent/video-explainer-guide'
 import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
 import {
@@ -898,6 +899,11 @@ describe('mcp server', () => {
     expect((recipes.contents[0] as { text: string }).text).toBe(VIDEO_RECIPES_GUIDE)
     expect((await call('guide', { domain: 'design', topic: 'video-recipes' })).text).toBe(
       VIDEO_RECIPES_GUIDE,
+    )
+    const stage = await client.readResource({ uri: 'gladoffice://guide/design/stage-recipes' })
+    expect((stage.contents[0] as { text: string }).text).toBe(STAGE_GUIDE)
+    expect((await call('guide', { domain: 'design', topic: 'stage-recipes' })).text).toBe(
+      STAGE_GUIDE,
     )
     const keyframes = await client.readResource({ uri: 'gladoffice://guide/design/keyframes' })
     expect((keyframes.contents[0] as { text: string }).text).toBe(keyframesGuide())

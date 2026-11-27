@@ -228,14 +228,14 @@ GladOffice Sheets editor use their own engines, and the editor computes most of 
 below, so the same file shows the right result there (the file is marked to recalculate on
 open).
 
-| Case | What the engine answers |
-| ---- | ---------------------------- |
-| A 3D reference as an argument, `=SUM(Sheet1:Sheet3!B2)` | `#VALUE!` |
-| `OFFSET` with a negative height or width, `=SUM(OFFSET(B5,0,0,-2,1))` | `#VALUE!` |
-| `INDIRECT` of a defined name, `=SUM(INDIRECT("Sales"))` (an address text such as `"Sheet1!A1:A9"` works) | `#REF!` |
-| `TEXT` and the date functions in a workbook that uses the 1904 date system | dates in the 1900 system (`TEXT(17816.6,"d-m-y")` is `10-10-48`, Excel shows `11-10-52`) |
-| A reference to another workbook whose sheet name needs quotes, `='[1]Price list'!A1` | `#REF!`; the values the file keeps for that workbook are not used, so `IFERROR(…,0)` and `IF(ISERROR(…),0,…)` over it answer their error branch |
-| `AGGREGATE`, `GETPIVOTDATA`, `GROUPBY`, the `FORECAST.ETS` functions, the `CUBE` functions, `WEBSERVICE`, `RTD` | not implemented: `#NAME?` |
+| Case                                                                                                            | What the engine answers                                                                                                                         |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| A 3D reference as an argument, `=SUM(Sheet1:Sheet3!B2)`                                                         | `#VALUE!`                                                                                                                                       |
+| `OFFSET` with a negative height or width, `=SUM(OFFSET(B5,0,0,-2,1))`                                           | `#VALUE!`                                                                                                                                       |
+| `INDIRECT` of a defined name, `=SUM(INDIRECT("Sales"))` (an address text such as `"Sheet1!A1:A9"` works)        | `#REF!`                                                                                                                                         |
+| `TEXT` and the date functions in a workbook that uses the 1904 date system                                      | dates in the 1900 system (`TEXT(17816.6,"d-m-y")` is `10-10-48`, Excel shows `11-10-52`)                                                        |
+| A reference to another workbook whose sheet name needs quotes, `='[1]Price list'!A1`                            | `#REF!`; the values the file keeps for that workbook are not used, so `IFERROR(…,0)` and `IF(ISERROR(…),0,…)` over it answer their error branch |
+| `AGGREGATE`, `GETPIVOTDATA`, `GROUPBY`, the `FORECAST.ETS` functions, the `CUBE` functions, `WEBSERVICE`, `RTD` | not implemented: `#NAME?`                                                                                                                       |
 
 `sheet apply` replaces a result the file stores only with one the engine computes. A
 formula the batch did not write keeps the result Excel stored when the engine answers an
@@ -498,7 +498,7 @@ Each result is the JSON envelope as the first content block and as `structuredCo
 are also resources: `gladoffice://guide/docs`, `…/sheets`, `…/slides`, `…/design`,
 `…/text`, `…/music`, `…/svg`, `…/audio`, `…/image`, `…/pdf`, `…/export`,
 `…/slides/design`, `…/slides/spec`, `…/design/design`, `…/design/video-motion`,
-`…/design/video-recipes`, `…/design/keyframes` and `…/viewers`. A longer deck goes through `deck_start`,
+`…/design/video-recipes`, `…/design/stage-recipes`, `…/design/keyframes` and `…/viewers`. A longer deck goes through `deck_start`,
 `deck_page`, `deck_build` and `deck_replace`. `design_templates`, `design_apply_template`
 and `design_write` are the template tools: write a presentation as content by role and
 lay it out with a template from the catalogue.
