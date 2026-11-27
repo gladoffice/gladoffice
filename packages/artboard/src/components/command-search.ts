@@ -47,6 +47,8 @@ const DESTRUCTIVE = [
   'toolbar.page.Delete scene',
   'panel.draw.Erase all ink on the slide',
   'responsive.frame.Remove auto layout',
+  'panel.comments.Delete comment',
+  'panel.templates.Delete template',
 ]
 
 /** a name as compared: no context, no key, no trailing ellipsis */

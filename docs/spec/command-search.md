@@ -190,8 +190,8 @@ search uses for every kind of target: a ribbon or toolbar button, a File menu or
 dropdown row (the menu is opened first, then the row inside it is spotlit), a dialog's
 control, and a side panel's contents.
 
-- **Scrim with a cut-out:** a translucent dark scrim over the whole editor
-  (`--spotlight-scrim`, 45 % black, the same in the light and dark themes), with a rounded
+- **Scrim with a cut-out:** a translucent dark scrim over the whole app, the shell's tab
+  bar included (`--spotlight-scrim`, 45 % black, the same in the light and dark themes), with a rounded
   cut-out 4 px around the target. A field drawn by its label or button (a colour well) is
   spotlit on that label or button.
 - **Ring:** a 2 px ring in `--spotlight-ring` (the brand blue in both themes; never the
@@ -205,7 +205,10 @@ control, and a side panel's contents.
   (a menu placing itself, a panel opening, a smooth scroll) moves it with the target; a
   target that leaves the document ends it.
 - It is in the top layer (`popover="manual"`, shown after any open menu or dialog), so it
-  is drawn over menus and dialogs; one spotlight at a time.
+  is drawn over menus and dialogs; one spotlight at a time. An editor in a frame draws it in
+  the outermost page of the same origin (the shell), its place offset by the frame's, so the
+  tab bar is under the scrim too; a press, key, wheel or resize there ends it as one in the
+  editor does.
 - The target carries `data-spotlight` while it is spotlit (for tests).
 
 ### Narrow screens
@@ -278,7 +281,10 @@ spotlights it, as on a wide screen.
   items are not commands: each template, picture, icon, shape, line preset, font pairing,
   upload, layer row, comment, effect row and style option. `panels/commands.test.ts` fails when
   a `data-command` in a panel's markup is neither in the list nor a library item, or a listed
-  id is drawn by no panel. The transition's and camera's None are value pickers (`data-picker`): no Run.
+  id is drawn by no panel. The transition's and camera's None are value pickers (`data-picker`): no Run. Delete comment and
+  Delete template (owner, 2026-11-27) are each row's own button: the search shows the first
+  row's, and as they delete without asking they have no Run. The Draw panel's pen widths are
+  named "Thickness 4 px" (Thickness and {width} px, `penWidthName`).
 - **Menu buttons' rows** (owner, 2026-11-23): a menu button whose menu's rows are the
   commands, not the button (a image editor rail group with more than one tool, the zoom
   group's Zoom in the image editor and SVG Vector) carries `aria-haspopup="menu"` and no
@@ -342,8 +348,10 @@ and the adapter read, and a reveal that opens the Pages panel and the menu on a 
 image); the 3D picture group (3D is off) is not listed. In the artboard side panels, the
 motion pickers and parameters (`panels/motion/`), the shape grid, the WordArt gallery, the 3D
 model insert, the motion policy, an effect's trigger and sequence, the Design panel's style
-options and colours and the Draw panel's pen colours and widths carry no ids yet; the
-spotlight covers the editor frame, not the shell's tab bar above it.
+options and colours and the Draw panel's pen colours carry no ids yet. On a phone (below
+40rem) the status bar hides its view buttons (Slide Master, Outline view, Reading View,
+Slide Sorter, Stage), and the phone UI has no other place for them, so they are not listed
+there; showing them would need new UI (owner's decision).
 
 ## Search quality
 
@@ -403,7 +411,10 @@ Unit and component tests:
   `the spotlight lasts about 2 s, then fades out`, `the spotlight ends at once on <event>`
   (pointer down, key, wheel, resize), `with reduced motion the spotlight is steady for the same
 time and ends without a fade`, `the spotlight follows the target when the layout moves it, and
-one spotlight shows at a time` (`packages/ui/tests/spotlight.test.ts`)
+one spotlight shows at a time`, `the spotlight of a control in an editor frame covers the page
+around the frame too, and a press there ends it` (`packages/ui/tests/spotlight.test.ts`)
+- `pen widths are named by their thickness, and a row's Delete is listed without Run`
+  (`packages/artboard/src/components/command-search.test.ts`)
 - `the reset weighs nothing, so a shared component keeps its own look`
   (`packages/artboard/src/styles.test.ts`: the popover was drawn bare in the artboard
   editors, whose reset outweighed its classes)
