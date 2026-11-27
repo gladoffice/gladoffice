@@ -166,7 +166,7 @@ describe('validator: roles', () => {
     )
     expect(notes.join('\n')).toMatch(/1 picture\(s\) without alt text/)
     const done: string[] = []
-    hero.role = 'section'
+    ;(hero as Record<string, unknown>).role = 'section'
     ;(hero as Record<string, unknown>).section = 'hero'
     ;(hero.children[1] as Record<string, unknown>).alt = 'A potter at the wheel'
     const semantic = /band|alt|title|nav|footer/

@@ -13,7 +13,12 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it, afterAll } from 'vitest'
-import { sourceHash, staleItems, staleTranslations } from '../scripts/translation-sources.mjs'
+import {
+  sourceHash,
+  staleItems,
+  staleTranslations,
+  translationCoverage,
+} from '../scripts/translation-sources.mjs'
 import { apply, baseline, extract, makeJob } from '../tools/translations.mjs'
 import { readTemplate } from '../scripts/build-translations.mjs'
 import { textElements } from '../scripts/translations-core.mjs'
@@ -116,6 +121,53 @@ function translate(dir: string, langs: readonly string[], stale = false) {
 }
 
 describe('source hashes', () => {
+  it('a new or changed image alt is stale until its job is applied', () => {
+    const t = fixture()
+    const photo = { id: 'photo', type: 'image', alt: 'A path through the trees' }
+    const dir = root(t)
+    const translatedIds = new Set([t.id])
+    translate(dir, ['fr'])
+    t.pages[0]!.elements.push(photo)
+    writeTemplate(dir, t)
+    expect(staleItems(t, read(dir, 'fr'))).toEqual([{ key: 'p1/photo#alt', reason: 'new' }])
+    expect(translationCoverage([t], new Set(), 'fr', dir)).toEqual({ missing: 1, pendingAlt: 1 })
+    expect(translationCoverage([t], translatedIds, 'fr', dir)).toEqual({
+      missing: 0,
+      pendingAlt: 1,
+    })
+
+    translate(dir, ['fr'], true)
+    const stored = read(dir, 'fr')
+    expect(stored.texts['p1/t1']).toBe('Fr Spring Fair')
+    expect(stored.texts['p1/photo#alt']).toBe('Fr A path through the trees')
+    expect(stored.source['p1/photo#alt']).toBe(sourceHash(photo.alt))
+    expect(staleItems(t, stored)).toEqual([])
+    expect(translationCoverage([t], translatedIds, 'fr', dir)).toEqual({
+      missing: 0,
+      pendingAlt: 0,
+    })
+
+    photo.alt = 'A path along the river'
+    writeTemplate(dir, t)
+    expect(staleItems(t, stored)).toEqual([{ key: 'p1/photo#alt', reason: 'changed' }])
+    const jobs = extract({
+      ids: [t.id],
+      lang: 'fr',
+      out: tempDir('gladoffice-tr-alt-stale-'),
+      root: dir,
+      stale: true,
+    })
+    expect(jobs[0]!.items).toMatchObject([
+      {
+        key: 'p1/photo#alt',
+        text: 'A path along the river',
+        note: 'image text alternative, <= 125 characters',
+        stale: 'changed',
+        previous: 'Fr A path through the trees',
+      },
+    ])
+  })
+
   it('a translation records the English it was made from', () => {
     const dir = root()
     translate(dir, ['es', 'zh'])

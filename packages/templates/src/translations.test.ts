@@ -29,6 +29,7 @@ import {
   shardOf,
   templateLanguages,
   textElements,
+  translationElements,
   zhTwFromTemplate,
   zhTwFromZh,
   type TemplateTranslation,
@@ -124,7 +125,84 @@ const fixture = () => ({
   ],
 })
 
+const pictureFixture = () => ({
+  ...fixture(),
+  category: 'website',
+  lang: 'en',
+  pages: [
+    {
+      id: 'p1',
+      elements: [
+        {
+          id: 'group',
+          type: 'group',
+          children: [
+            { id: 'photo', type: 'image', alt: 'A path through the trees' },
+            { id: 'decorative', type: 'image', alt: '' },
+            { id: 'unlabelled', type: 'image' },
+          ],
+        },
+      ],
+    },
+  ],
+})
+
 describe('applying a translation', () => {
+  it('extracts an image alt with its own key and instructions for the translator', () => {
+    const dir = tempDir('gladoffice-tr-alt-')
+    const t = pictureFixture()
+    mkdirSync(join(dir, 'templates'))
+    writeFileSync(join(dir, 'templates', `${t.id}.json`), JSON.stringify(t))
+    const jobs = join(dir, 'jobs')
+    expect(extract({ ids: [t.id], lang: 'fr', out: jobs, root: dir })).toHaveLength(1)
+    const job = JSON.parse(readFileSync(join(jobs, `${t.id}.fr.json`), 'utf8'))
+    expect(job.items).toEqual([
+      {
+        key: 'p1/photo#alt',
+        text: 'A path through the trees',
+        note: 'image text alternative, <= 125 characters',
+        maxChars: 125,
+      },
+    ])
+  })
+
+  it('opens a template with the translated alt from its language pack', async () => {
+    const dir = tempDir('gladoffice-tr-alt-pack-')
+    const t = pictureFixture()
+    mkdirSync(join(dir, 'templates'))
+    writeFileSync(join(dir, 'templates', `${t.id}.json`), JSON.stringify(t))
+    const jobs = join(dir, 'jobs')
+    mkdirSync(jobs)
+    writeFileSync(
+      join(jobs, `${t.id}.zh.json`),
+      JSON.stringify({
+        id: t.id,
+        targetLang: 'zh',
+        items: [{ key: 'p1/photo#alt', text: 'A path through the trees', translation: '树间小径' }],
+      }),
+    )
+    expect(apply({ dir: jobs, root: dir })[0]!.problems).toEqual([])
+    const out = join(dir, 'out')
+    await buildTranslations({ root: dir, out })
+    for (const [lang, alt] of [
+      ['zh', '树间小径'],
+      ['zh-TW', '樹間小徑'],
+    ] as const) {
+      const shard = JSON.parse(readFileSync(join(out, lang, `${shardOf(t.id)}.json`), 'utf8'))
+      expect(shard[t.id]).toMatchObject({ texts: { 'p1/photo#alt': alt } })
+      expect(shard[t.id].fonts).toBeUndefined()
+      const opened = applyTranslation(t, shard[t.id], lang)
+      expect(opened.pages[0]!.elements[0]!.children[0]!.alt).toBe(alt)
+    }
+    expect(t.pages[0]!.elements[0]!.children[0]!.alt).toBe('A path through the trees')
+  })
+
+  it('keeps an image alt as written when the translation has no alt key', () => {
+    const t = pictureFixture()
+    const opened = applyTranslation(t, { texts: {}, name: 'Foire de printemps' }, 'fr')
+    expect(opened.pages[0]!.elements[0]!.children[0]!.alt).toBe('A path through the trees')
+  })
+
   it('a template opens in the reader’s language: texts, then fonts and sizes', () => {
     const t = fixture()
     const out = applyTranslation(
@@ -629,7 +707,10 @@ describe('shards', () => {
     const translated = { ...japanese, id: 'translated-japanese' }
     const simplified = fixture()
     simplified.id = 'simplified'
-    simplified.pages[0]!.elements = [text('t1', '春季软件集市开幕了')]
+    simplified.pages[0]!.elements = [
+      text('t1', '春季软件集市开幕了'),
+      { id: 'photo', type: 'image', alt: '树间小径' },
+    ]
     for (const t of [japanese, translated, simplified]) write(`templates/${t.id}.json`, t)
     const key = textElements(translated)[0]!.key
     const zh = { texts: { [key]: '春季软件集市' } }
@@ -659,6 +740,7 @@ describe('shards', () => {
     expect(Object.keys(tw).sort()).toEqual(['simplified', 'translated-japanese'])
     expect(tw[translated.id].texts[key]).toBe('春季軟體集市')
     expect(tw.simplified.texts['p1/t1']).toBe('春季軟體集市開幕了')
+    expect(tw.simplified.texts['p1/photo#alt']).toBe('樹間小徑')
   })
 
   it('a Spanish, Japanese or Korean reader gets the translation of their language', async () => {
@@ -1224,23 +1306,30 @@ describe('shipped translations', () => {
         readFileSync(join(root, 'translations', lang, `${id}.json`), 'utf8'),
       ) as TemplateTranslation
       const template = readTemplate(id)
-      const els = new Map(textElements(template).map(({ key, el }) => [key, el]))
+      const entries = translationElements(template)
+      const els = new Map(entries.map((entry) => [entry.key, entry]))
       // empty when every text stays as it is
       expect(tr.texts).toBeTypeOf('object')
       // the source it was made from (Source hashes and stale translations)
       expect(tr.source).toBeTypeOf('object')
       for (const [key, value] of Object.entries(tr.texts)) {
-        expect(els.has(key), key).toBe(true)
-        const family = tr.fonts?.[key] ?? els.get(key)!.fontFamily
+        const entry = els.get(key)
+        expect(entry, key).toBeDefined()
+        if (entry?.field !== 'text') continue
+        const family = tr.fonts?.[key] ?? entry.el.fontFamily
         expect(needsFont(family, value, lang, families), `${key}: ${family}`).toBe(false)
       }
-      for (const [key, size] of Object.entries(tr.sizes ?? {}))
-        expect(size, key).toBeGreaterThanOrEqual(els.get(key)!.fontSize * MIN_SCALE - 0.01)
+      for (const [key, size] of Object.entries(tr.sizes ?? {})) {
+        const entry = els.get(key)
+        expect(entry?.field, key).toBe('text')
+        if (entry?.field === 'text')
+          expect(size, key).toBeGreaterThanOrEqual(entry.el.fontSize * MIN_SCALE - 0.01)
+      }
       // a video template's caption cues by their ids
       expect(captionProblems(template, tr)).toEqual([])
       // a turned box is a stacked vertical one with a Latin translation
       for (const key of tr.turns ?? [])
-        expect(canTurn(els.get(key)!, tr.texts[key] ?? '', lang), key).toBe(true)
+        expect(canTurn(els.get(key)!.el, tr.texts[key] ?? '', lang), key).toBe(true)
       // the catalogue lists it, and the template is not in that language itself
       expect(byId.get(id)?.tr, id).toContain(lang)
       expect(byId.get(id)?.lang).not.toBe(lang)

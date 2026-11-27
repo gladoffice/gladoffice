@@ -2095,7 +2095,14 @@ Chinese`, `the catalogue identifies the Kanji-heavy Japanese templates`.
   and an element in it, also an element inside a group (element ids are unique within
   a page, groups' children included, so no two elements share a translation; the
   validator rejects a repeated id. Acceptance: `element ids are unique within a page,
-groups included`). `texts` holds every text a reader reads: every text element
+groups included`). Picture alternatives use `<page id>/<element id>#alt` in `texts` and
+  `source` and fall back to the authored alt when the key is absent, with pending counts
+  in `status` and new or changed keys in `stale`. The job item for each non-empty alt has the
+  note “image text alternative, <= 125 characters” (acceptance: `extracts an image alt
+with its own key and instructions for the translator`, `opens a template with the
+translated alt from its language pack`, `keeps an image alt as written when the
+translation has no alt key`, `a new or changed image alt is stale until its job is applied`).
+  `texts` holds every text a reader reads: every text element
   with a role, and every other text with language in it. Text with no language content (numbers, dates,
   prices, e-mail and web addresses, handles, one- or two-letter monograms) stays as it
   is, and so does a translation that came out the same as the source (a brand name).
