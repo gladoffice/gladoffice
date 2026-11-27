@@ -74,7 +74,7 @@ test('a docx saves with each font scope', async ({ page }, testInfo) => {
   // each family: Whole font > Used slices > Used characters
   for (const i of [0, 1]) {
     expect(sizes.font![i]).toBeGreaterThan(sizes.slices![i]!)
-    expect(sizes.slices![i]).toBeGreaterThan(sizes.glyphs![i]!)
+    expect(sizes.slices![i]).toBeGreaterThan(sizes.characters![i]!)
   }
   testInfo.annotations.push({ type: 'sizes', description: JSON.stringify(sizes) })
 })
