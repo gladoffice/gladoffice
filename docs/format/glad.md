@@ -556,6 +556,25 @@ post 1080 × 1080.
 [docs/spec/video.md](../spec/video.md) and [docs/spec/motion.md](../spec/motion.md)
 specify the rest.
 
+### Reserved: a slide's timeline
+
+Reserved for animated presentations (Beta; [docs/spec/editors/design-animation.md](../spec/editors/design-animation.md),
+Animated presentations). This version neither writes nor reads it: it arrives with a higher
+minor, so a file that has it opens read-only here (Versions and extensions). A writer must
+not use the name for anything else.
+
+- **`timeline`** on a page: `{length, segments}`. The slide plays on a clock like a video
+  scene; its elements' `time` and their steps' `at` are on that clock.
+  - `length`: the clock's length in milliseconds.
+  - `segments`: `[{start, notes?}, …]`, sorted by `start`, the first at 0. A segment plays
+    from its `start` to the next one's: every later `start` is a **pause point**, where the
+    show stops and waits for a click (a click while it plays jumps to the pause point). After
+    the last segment the show waits for the click that leaves the slide. `notes` is the
+    segment's speaker notes (plain text), shown in the presenter view while it plays.
+- `advanceAfter` keeps its meaning, apart from `timeline`: the time after which a
+  self-running show moves on by itself. With a `timeline` it counts from the end of the
+  last segment. The page's `notes` stay the whole slide's notes.
+
 ## A minimal file
 
 `document.json`:

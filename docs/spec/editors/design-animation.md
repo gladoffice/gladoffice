@@ -361,6 +361,16 @@ and ends on the original text`, `count-up plays in the show and the HTML export`
   `count-up shows the final number with reduced motion`, `count-up exports to PowerPoint
 as a fade`.
 
+### Animated presentations (Beta): the file
+
+Fields reserved now (format freeze before Alpha, 2026-11-27) so that the Beta feature
+(TODO.md, Animated presentations) is an additive minor change: a page's `timeline`,
+`{length, segments: [{start, notes?}]}` (docs/format/glad.md, Reserved: a slide's
+timeline). A segment's end is the next segment's `start`, and every `start` after the first
+is a pause point; per-segment speaker notes live in the segment. `advanceAfter` stays
+separate: a self-running show's wait after the last segment. Nothing reads or writes
+`timeline` before Beta; the Beta version raises the `.glad` minor.
+
 ### Video and animated GIF export (Design and Slides)
 
 Owner request, 2026-10-21 (research `anim-in-gladoffice.md`, motion/build-foundation.md 9.1 item 5): a
