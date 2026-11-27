@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { CanvasStage } from '../../types-stage'
 import { stageTrack } from '../track'
 import { planeMatrix } from '../../export/video/stage-frames'
+import { stagePlanes } from '../../export/video/stage'
 import {
   cameraAt,
   canvasBoards,
@@ -133,6 +134,33 @@ describe('canvas camera', () => {
       for (let i = 0; i < 6; i++) expect(n[i]).toBeCloseTo(m[i]!, i < 4 ? 3 : 1)
     }
   })
+
+  it("a video's planes read the canvas through the video export's own loader and matrices", async () => {
+    const stage: CanvasStage = {
+      kind: 'canvas',
+      depth: { tilt: 12 },
+      boards: { b: { x: 4000, y: 900, rotation: 10 } },
+    }
+    // a fresh track: the video's loader must remember the stage itself
+    const vs = { stage, track: stageTrack(stage, refs, frame) }
+    const planes = await stagePlanes(vs)
+    const mid = planes(0.5)
+    expect(mid.map((p) => p.index)).toEqual(expect.arrayContaining([0, 1]))
+    for (const p of mid) {
+      // every function the plane uses is one the video draws
+      for (const [, fn] of p.transform.matchAll(/([a-zA-Z0-9]+)\(/g))
+        expect(['perspective', 'rotateX', 'rotateY', 'translate3d', 'rotate', 'scale']).toContain(
+          fn,
+        )
+      const m = planeMatrix(p.transform, frame.width, frame.height)
+      expect(m.every(Number.isFinite)).toBe(true)
+    }
+    // at the next stop its board fills the frame
+    const [rest] = planes(1)
+    expect(
+      planeMatrix(rest!.transform, frame.width, frame.height).map((v) => Math.round(v * 1e3) / 1e3),
+    ).toEqual([1, 0, 0, 1, 0, 0])
+  }, 120_000)
 
   it('planes show the boards in view, the current one in front, untransformed at rest', () => {
     const stage: CanvasStage = { kind: 'canvas' }
