@@ -35,7 +35,11 @@ export function assetMeta(svg: string): StripAssetMeta {
 
 /** the asset's viewBox: x, y, width, height */
 export function viewBoxOf(svg: string): [number, number, number, number] {
-  const box = /viewBox="([^"]+)"/.exec(svg)?.[1]?.trim().split(/[\s,]+/).map(Number)
+  const box = /viewBox="([^"]+)"/
+    .exec(svg)?.[1]
+    ?.trim()
+    .split(/[\s,]+/)
+    .map(Number)
   if (box && box.length === 4 && box.every(Number.isFinite) && box[2]! > 0 && box[3]! > 0)
     return box as [number, number, number, number]
   const w = Number(/\swidth="([\d.]+)"/.exec(svg)?.[1] ?? 100)
@@ -57,7 +61,10 @@ export function frameSvg(svg: string, skin?: string): string {
   return bare.replace(
     /<g(\s[^>]*?)data-gladoffice-skin="([^"]+)"([^>]*)>/g,
     (_, before: string, name: string, after: string) => {
-      const rest = `${before}data-gladoffice-skin="${name}"${after}`.replace(/\sopacity="[^"]*"/, '')
+      const rest = `${before}data-gladoffice-skin="${name}"${after}`.replace(
+        /\sopacity="[^"]*"/,
+        '',
+      )
       return name === skin ? `<g${rest}>` : `<g${rest} opacity="0">`
     },
   )

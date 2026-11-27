@@ -41,13 +41,19 @@ describe.skipIf(!hasLibrary)('the platformer layer', () => {
     const host = document.createElement('div')
     const reduced = kind.mount(host, stage, track, { ...frame, reduced: true })
     reduced.draw(0.4, true)
-    expect(host.querySelector('[data-layer="near"]')!.getAttribute('transform')).toBe('translate(0 0)')
+    expect(host.querySelector('[data-layer="near"]')!.getAttribute('transform')).toBe(
+      'translate(0 0)',
+    )
     reduced.draw(0.6, true)
-    expect(host.querySelector('[data-layer="near"]')!.getAttribute('transform')).toBe('translate(-1920 0)')
+    expect(host.querySelector('[data-layer="near"]')!.getAttribute('transform')).toBe(
+      'translate(-1920 0)',
+    )
     reduced.destroy()
     const light = kind.mount(host, stage, track, { ...frame, light: true })
     light.draw(0.5, true)
-    expect(host.querySelector('[data-layer="far"]')!.getAttribute('transform')).toBe('translate(0 0)')
+    expect(host.querySelector('[data-layer="far"]')!.getAttribute('transform')).toBe(
+      'translate(0 0)',
+    )
     light.destroy()
   })
 })

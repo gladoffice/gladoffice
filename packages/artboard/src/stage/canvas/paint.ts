@@ -80,6 +80,30 @@ export function canvasNodes(stage: CanvasStage, track: Track): CanvasNode[] {
   return out
 }
 
+/** the plane's extent in units: every board and decoration, turned, with a margin */
+export function canvasExtent(stage: CanvasStage, track: Track) {
+  const unit = unitPx(track)
+  let x0 = Infinity
+  let y0 = Infinity
+  let x1 = -Infinity
+  let y1 = -Infinity
+  // the boards count with or without their cards
+  for (const box of canvasNodes({ ...stage, card: {} }, track)) {
+    const w = box.width / unit / 2
+    const h = box.height / unit / 2
+    const a = ((box.node.rotation ?? 0) * Math.PI) / 180
+    const rx = Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a))
+    const ry = Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a))
+    x0 = Math.min(x0, box.node.x - rx)
+    x1 = Math.max(x1, box.node.x + rx)
+    y0 = Math.min(y0, box.node.y - ry)
+    y1 = Math.max(y1, box.node.y + ry)
+  }
+  if (!Number.isFinite(x0)) return null
+  const m = 0.05 * Math.max(x1 - x0, y1 - y0)
+  return { x: x0 - m, y: y0 - m, w: x1 - x0 + 2 * m, h: y1 - y0 + 2 * m }
+}
+
 /** a lifted box's shadow (offset, blur in its own px), or null */
 export function liftShadow(cam: Camera, lift: number | undefined, light: boolean) {
   if (!cam.perspective || light || !lift) return null

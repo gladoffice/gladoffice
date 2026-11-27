@@ -8,7 +8,7 @@
 import type { CanvasStage, Stage } from '../../types-stage'
 import type { StageFrame, StageLayer } from '../kind'
 import type { Track } from '../track'
-import { onRoadFaces, type RoadFaces } from '../road/faces'
+import { onStageFaces, type StageFaces } from '../faces'
 import { CANVAS_DEFAULTS, cameraAt, canvasTransform, rememberCanvas } from './camera'
 import {
   artPrefix,
@@ -38,7 +38,7 @@ export function mountCanvas(
   let canvas = asCanvas(stage)
   let current = track
   let nodes: { box: CanvasNode; el: HTMLElement }[] = []
-  let faces: RoadFaces | null = null
+  let faces: StageFaces | null = null
   let lastT = 0
 
   const build = () => {
@@ -119,7 +119,7 @@ export function mountCanvas(
       root.remove()
     },
   }
-  onRoadFaces(layer, (next) => {
+  onStageFaces(layer, (next) => {
     faces = next
     build()
   })

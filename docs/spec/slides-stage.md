@@ -913,9 +913,12 @@ The stage ops (6) take the canvas:
   (Shift: 15° steps), arrow keys nudge (Shift: ten times), Delete removes a decoration; one
   undo step per gesture. Clicking a board selects it and makes its slide the current slide
   (Done edits it in Page mode).
-- **The side panel:** Add a decoration (Shape, Text, Picture from a file, SVG from the asset
-  library), the selected decoration's lift (and a text decoration's text), and **Slight depth**
-  on or off. The plane colour, the cards, the tilt and `tiltAtRest` have no UI in Alpha
+- **The side panel:** add a decoration (Shape, Text, Picture from a file), centred on the
+  current board; **Move the selected elements onto the plane** (a deck: the slide's selected
+  elements become decorations where they stand on its board, so anything Insert or the
+  libraries put on a slide, an SVG asset included, can lie on the plane; one undo step); the
+  selected decoration's lift, a text decoration's text, and Remove; **Slight depth** on or
+  off. The plane colour, the cards, the tilt and `tiltAtRest` have no UI in Alpha
   (templates and AI set them).
 - The ribbon's markers are evenly spaced (as a model's); the transition chip sets duration
   and ease.

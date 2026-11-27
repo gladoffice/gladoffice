@@ -10,35 +10,12 @@ import type { CanvasStage } from '../../types-stage'
 import { svgDataUrl } from '../../utils/generated-icon'
 import type { Track } from '../track'
 import { CANVAS_DEFAULTS, cameraAt, unitPx, type Camera } from './camera'
-import { canvasNodes, canvasSvg } from './paint'
+import { canvasExtent, canvasSvg } from './paint'
 
 /** the Morph name PowerPoint pairs the picture by */
 export const CANVAS_PLANE_NAME = '!!canvas-plane'
 /** the plane picture's longest side, px (its PNG fallback is drawn at twice that) */
 const MAX_SIDE = 2048
-
-/** the plane's extent in units: every card and decoration, turned, with a margin */
-function extent(stage: CanvasStage, track: Track) {
-  const unit = unitPx(track)
-  let x0 = Infinity
-  let y0 = Infinity
-  let x1 = -Infinity
-  let y1 = -Infinity
-  for (const box of canvasNodes(stage, track)) {
-    const w = box.width / unit / 2
-    const h = box.height / unit / 2
-    const a = ((box.node.rotation ?? 0) * Math.PI) / 180
-    const rx = Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a))
-    const ry = Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a))
-    x0 = Math.min(x0, box.node.x - rx)
-    x1 = Math.max(x1, box.node.x + rx)
-    y0 = Math.min(y0, box.node.y - ry)
-    y1 = Math.max(y1, box.node.y + ry)
-  }
-  if (!Number.isFinite(x0)) return null
-  const m = 0.05 * Math.max(x1 - x0, y1 - y0)
-  return { x: x0 - m, y: y0 - m, w: x1 - x0 + 2 * m, h: y1 - y0 + 2 * m }
-}
 
 /** a copy of `doc` with the plane picture on every slide of the stage and Morph between them */
 export async function withCanvasPlane(
@@ -49,7 +26,7 @@ export async function withCanvasPlane(
   const { stage: _left, ...rest } = doc
   if (!track.stops.length) return rest
   const unit = unitPx(track)
-  const box = extent(stage, track) ?? { x: 0, y: 0, w: 1, h: 1 }
+  const box = canvasExtent(stage, track) ?? { x: 0, y: 0, w: 1, h: 1 }
   // the picture: the plane's extent, unturned, its own px a unit each
   const flat = { ...stage, depth: null }
   const cam: Camera = {
