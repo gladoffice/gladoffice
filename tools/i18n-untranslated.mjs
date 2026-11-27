@@ -4,8 +4,9 @@
  * applies finished batches, and checks keys and placeholders (docs/spec/i18n.md,
  * Translation process).
  *
- * A value counts as untranslated in a language when it equals the English value, the
- * English value has letters outside its placeholders, and it is not in ALLOW_FILE.
+ * A value counts as untranslated in a language when it equals the English value (for a
+ * `|context` key also the English words before the `|`), the English text has letters
+ * outside its placeholders, and it is not in ALLOW_FILE.
  *
  *   node tools/i18n-untranslated.mjs                  counts per dictionary and language
  *   node tools/i18n-untranslated.mjs --list [lang]    every untranslated value
@@ -90,6 +91,8 @@ export const SETS = [
   { en: 'apps/svg/src/i18n/en.ts', dir: 'apps/svg/src/i18n' },
   // the Optimized SVG options panel, loaded with it (svg-editor.md, Optimized SVG)
   { en: 'apps/svg/src/i18n/optimize/en.ts', dir: 'apps/svg/src/i18n/optimize' },
+  // the Trace image panel and its messages, loaded with it
+  { en: 'apps/svg/src/i18n/trace/en.ts', dir: 'apps/svg/src/i18n/trace' },
   { en: 'packages/music-library/src/strings.ts', dir: 'packages/music-library/src/i18n' },
   { en: 'apps/pdf/src/locales/en.ts', dir: 'apps/pdf/src/locales' },
   {
@@ -251,6 +254,17 @@ function hasWords(text) {
   return /\p{L}/u.test(text.replace(/\{\{?\s*[\w.]+\s*\}?\}/g, ''))
 }
 
+/** The English text a reader sees: a `|context` key shows the words before the `|`. */
+function shownEnglish(key, en) {
+  return key.includes('|') && en.includes('|') ? en.slice(0, en.indexOf('|')) : en
+}
+
+/** True when a value is still English: the English value, or a `|context` key's shown words. */
+export function leftInEnglish(key, en, value) {
+  const shown = shownEnglish(key, en)
+  return (value === en || value === shown) && hasWords(shown)
+}
+
 function stringValue(node) {
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text
   if (ts.isParenthesizedExpression(node)) return stringValue(node.expression)
@@ -379,7 +393,7 @@ export function scan() {
           problems.push(
             `${file}: ${JSON.stringify(key)} keeps its |context: ${JSON.stringify(value)}`,
           )
-        if (value === en && hasWords(en) && !allowed(allow, set.dir, key, en, lang))
+        if (leftInEnglish(key, en, value) && !allowed(allow, set.dir, key, en, lang))
           untranslated.push({ set, file, lang, key, en })
       }
     }
@@ -517,7 +531,7 @@ function apply(paths) {
         errors.push(`${batch.lang} ${e.id}: keeps its |context: ${JSON.stringify(t)}`)
         continue
       }
-      if (t === e.en) {
+      if (t === e.en || t === shownEnglish(e.key, e.en)) {
         const rule = allow[e.id]
         if (rule !== '*') {
           const langs = new Set([...(rule ?? []), batch.lang])
