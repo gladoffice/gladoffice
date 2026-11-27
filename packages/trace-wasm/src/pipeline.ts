@@ -6,7 +6,7 @@ import { cornerColor } from '@gladoffice/cutout/colour'
 import { centerlines } from './centerline'
 import { deltaE, srgbToOklab } from './oklab'
 import { detectKind } from './detect'
-import { mergeRamps } from './gradient'
+import { mergeRamps, regionGradients } from './gradient'
 import { downscale } from './metrics'
 import { binarize, quantize } from './palette'
 import { prepass } from './prepass'
@@ -61,6 +61,7 @@ export function autoSettings(picture: Rgba): TraceSettings {
     minRegionArea(settings.detail, small.width, small.height),
   )
   const { map, gradients } = mergeRamps(bands, small)
+  for (const [c, gradient] of regionGradients(map, small, gradients)) gradients.set(c, gradient)
   let opaque = 0
   let ramps = 0
   for (const label of map.labels) {
@@ -103,7 +104,10 @@ export function tracePicture(
   )
   const bands = map
   let gradients = new Map<number, Gradient>()
-  if (settings.gradients && !bw) ({ map, gradients } = mergeRamps(map, clean))
+  if (settings.gradients && !bw) {
+    ;({ map, gradients } = mergeRamps(map, clean))
+    for (const [c, gradient] of regionGradients(map, clean, gradients)) gradients.set(c, gradient)
+  }
 
   if (settings.draw === 'centerline' && bw) return centrelineResult(map, settings)
 

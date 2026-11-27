@@ -25,7 +25,7 @@ const BUDGET: Record<string, number> = {
   '08-two-colour': 0.65,
   '09-small-text': 0.8,
   '10-outline': 2.6,
-  '11-gradient': 4.4,
+  '11-gradient': 1.2,
   '12-emblem': 0.95,
 }
 

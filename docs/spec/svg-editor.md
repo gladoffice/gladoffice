@@ -741,7 +741,9 @@ never name the tracing library or any other tracer.
   full stop); in graphics an anti-aliased edge pixel takes the
   label of the side it is closer to; Gradients: neighbouring bands that together fit one
   linear or radial gradient (a ramp) merge into one region filled with it, tried from the
-  closest colours, kept when the fit misses its pixels by little; sub-pixel edges for flat
+  closest colours, kept when the fit misses its pixels by little; a colour covering 15 % of
+  the picture or more whose inner pixels fit one gradient (a gently shaded background the
+  palette caught as one colour) is filled with it, and Automatic counts it as a ramp; sub-pixel edges for flat
   pictures and illustrations (soft coverage of each colour, upsampled ×2: the 0.5
   iso-line, read from the bands before their ramps merge); each connected region becomes one
   shape, in paint order: the picture's background (a region along a quarter of its border)
@@ -802,6 +804,7 @@ their colour, at least 80 % (the first version kept 38 %).
 - `a dot beside a large region of its colour stays a mark; the same dot alone merges`
 - `a letter counter is a hole in the letter, not a shape of the background colour`
 - `a letter with counters is one path with even-odd holes`
+- `Automatic traces a gently shaded background as one gradient, under its text`
 
 ## Lottie import
 
