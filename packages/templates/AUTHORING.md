@@ -1726,6 +1726,8 @@ Check with `bun tools/stage-check.ts <slug>` (the reader must keep the stage unc
   `background` field at all, and no full-bleed picture or band covers the stage. Text sits where the stage is calm
   (a road's dark centre band, a strip's sky above the ground line, the side of the frame the 3D
   object leaves free), with the contrast the text rules ask for; a card behind text is fine.
+- **Styles.** `styles` names the artwork you drew, as everywhere; to choose one, start from the
+  list for the stage's kind (docs/spec/slides-stage.md, 6.1).
 - **The move is the transition.** Pages of a deck with a stage have no `transition`.
 - **Review the moves too:** `node tools/render.mjs <slug>` shows each page at its stop;
   `node tools/render.mjs <slug> --stage-t 0.5,1.5,2.5` draws frames between stops (a website:

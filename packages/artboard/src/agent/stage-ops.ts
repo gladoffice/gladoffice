@@ -25,6 +25,7 @@ import {
 } from '../stage/edit'
 import { sanitizeStage } from '../stage/sanitize'
 import { STAGE_KIND_NAMES } from '../stage/names'
+import { STAGE_STYLES } from '../stage/styles'
 import { uid } from '../utils/id'
 import { pageIndex, pageRef, type OpRecord } from './op-common'
 import { dropDesignOpGroup, registerDesignOpGroup, type DesignOpGroup } from './design-ops'
@@ -84,6 +85,13 @@ const itemFields = {
   layer: z.enum(['far', 'mid', 'near', 'front']).optional().describe('props only'),
 }
 
+/** `strip: a, b; model: c, d`: the recommended styles of every kind that has a name (stage/styles.ts) */
+function stageStyleLines(): string {
+  return (Object.keys(STAGE_KIND_NAMES) as StageKind[])
+    .map((k) => `${k}: ${STAGE_STYLES[k].join(', ')}`)
+    .join('; ')
+}
+
 const STAGE_OP_SCHEMAS = {
   setStage: z
     .object({
@@ -110,7 +118,7 @@ const STAGE_OP_SCHEMAS = {
       page,
     })
     .describe(
-      'Add, replace or remove the continuous stage: a scene behind the whole deck (or website page) with a camera stop per slide (section); the same kind keeps its stops and items (one undo step)',
+      `Add, replace or remove the continuous stage: a scene behind the whole deck (or website page) with a camera stop per slide (section); the same kind keeps its stops and items (one undo step). Styles that suit a kind (style ids, best fit first; advice, any style works): ${stageStyleLines()}`,
     ),
   setStageStop: z
     .object({
