@@ -74,16 +74,26 @@ function astroPage(source: string, slug: string, css: boolean): { astro: string;
     const t = node as Text
     if (t.data.trim() && !t.parentElement?.closest('script, style, textarea')) nodes.push(t)
   }
+  // keyed by the element's role (else its type) and id, so editing one text moves no other
+  // key; a second text of one element gets `-2` and so on
+  const keys: string[] = []
   nodes.forEach((node, i) => {
     const value = node.data
     const lead = /^\s*/.exec(value)![0]
     const trail = /\s*$/.exec(value)![0]
-    text[`t${i + 1}`] = value.slice(lead.length, value.length - trail.length)
-    node.replaceWith(lead, doc.createComment(`${mark}${i + 1}`), trail)
+    const el = node.parentElement?.closest('[data-el-id]')
+    const base = el
+      ? `${el.getAttribute('data-role') || el.getAttribute('data-el-type') || 'text'}-${el.getAttribute('data-el-id')}`
+      : 'text'
+    let key = el ? base : `${base}-1`
+    for (let n = 2; key in text; n++) key = `${base}-${n}`
+    keys.push(key)
+    text[key] = value.slice(lead.length, value.length - trail.length)
+    node.replaceWith(lead, doc.createComment(`${mark}${i}`), trail)
   })
   const markup = html(body, false).replace(
     new RegExp(`<!--${mark}(\\d+)-->`, 'g'),
-    (_, n: string) => `{text.t${n}}`,
+    (_, n: string) => `{text[${JSON.stringify(keys[Number(n)])}]}`,
   )
   const dir = doc.documentElement.dir === 'rtl' ? ' dir="rtl"' : ''
   const lang = (doc.documentElement.lang || 'en').replace(/[^a-zA-Z0-9-]/g, '')
@@ -168,7 +178,8 @@ npm run dev
 ## Where to edit
 
 - **Texts:** \`src/content/<page>.json\`, one file per page (\`index.json\` is the first page).
-  \`title\` is the page's title; \`t1\`, \`t2\` … are its texts in reading order. A text with
+  \`title\` is the page's title; every other key names the text's element (\`text-<id>\`), as the
+  page's markup does (\`{text["text-<id>"]}\`). A text with
   inline formatting (a bold word, a link) is split into several values.
 - **Pages:** \`src/pages/<page>.astro\`, each page's markup. \`src/layouts/Base.astro\` is the
   head every page shares.

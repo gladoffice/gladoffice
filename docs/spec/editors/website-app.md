@@ -83,8 +83,10 @@ Part of [editors.md](../editors.md).
       page; an app's overview and its `screen-<n>-<name>.astro`): the page's body markup, its
       own head tags (description, share and icon tags, head scripts) in the layout's `head`
       slot, its own CSS imported. Each text of the page (a text node that is not blank, outside
-      scripts and styles) is a value of `src/content/<slug>.json` (`t1`, `t2` … in reading
-      order, and `title`), read by the page as `{text.t1}`: editing the JSON edits the site.
+      scripts and styles) is a value of `src/content/<slug>.json`, keyed by its element's role (else its type) and
+      id (`text-<id>`, a second text of one element `text-<id>-2`; texts outside an element
+      `text-1` …; and `title`), so editing one text moves no other key; the page reads it as
+      `{text["text-<id>"]}`: editing the JSON edits the site.
       Inline formatting splits a text into several values.
     - `src/layouts/Base.astro`: the shared head (charset, viewport, title, the fonts' link)
       and imports of `src/styles/tokens.css` and `src/styles/site.css`; `src/styles/<slug>.css`

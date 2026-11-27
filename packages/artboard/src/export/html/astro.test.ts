@@ -95,7 +95,9 @@ describe('the Astro project (website-app.md, Export › Astro project)', () => {
     expect(page).toContain("import text from '../content/index.json'")
     expect(page).not.toContain('>Chairs in the round<')
     const key = Object.entries(home).find(([, v]) => v === 'Chairs in the round')![0]
-    expect(page).toContain(`{text.${key}}`)
+    // keyed by the element's type and id, not by position
+    expect(key).toMatch(/^text-[\w-]+$/)
+    expect(page).toContain(`{text[${JSON.stringify(key)}]}`)
     // a text with braces and markup characters is data, never an expression
     const about = JSON.parse(text(files, 'src/content/about.json'))
     expect(Object.values(about)).toContain('Fair & {square} <deals>')
@@ -104,10 +106,11 @@ describe('the Astro project (website-app.md, Export › Astro project)', () => {
     // outside the frontmatter, every brace opens a text expression
     const markup = aboutPage.slice(aboutPage.indexOf('<Base'))
     const bare = markup
+      .replace(/\{text\["[\w-]+"\]\}/g, '{T}')
       .replace(/<script[\s\S]*?<\/script>/g, '')
       .replace(/<style[\s\S]*?<\/style>/g, '')
       .replace(/"[^"]*"/g, '""')
-    expect(bare.match(/\{[^}]*\}/g)!.every((e) => /^\{text\.\w+\}$/.test(e))).toBe(true)
+    expect(bare.match(/\{[^}]*\}/g)!.every((e) => /^\{(T|text\.title)\}$/.test(e))).toBe(true)
   })
 
   it('scripts and styles stay inline files in public and CSS urls point at public', () => {
