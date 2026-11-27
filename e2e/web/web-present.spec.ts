@@ -512,6 +512,10 @@ for (const viewport of [
         i < reach ? top : from + ((max - from) * (i - reach + 1)) / (tops.length - reach),
       )
     })
+    // Present's own controls lie over the page's corner: out of the pictures
+    await frame
+      .locator('[data-web-present-controls]')
+      .evaluate((row: HTMLElement) => (row.style.visibility = 'hidden'))
     const designBox = site.locator('.gladoffice-stage-layer > div').first()
     for (let i = 0; i < 6; i++) {
       await site.locator('body').evaluate((_, y) => scrollTo(0, y), stopsAt[i]!)
