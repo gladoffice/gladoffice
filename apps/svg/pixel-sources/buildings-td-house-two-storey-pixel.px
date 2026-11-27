@@ -3,7 +3,7 @@ id: buildings-td-house-two-storey-pixel
 name: Two-storey house
 tags: townhouse, timber, dormer, shutters, porch, plaster
 category: buildings
-view: top-down
+view: top
 grid: 64x64
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

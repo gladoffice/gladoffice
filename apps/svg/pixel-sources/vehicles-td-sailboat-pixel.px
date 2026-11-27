@@ -3,7 +3,7 @@ id: vehicles-td-sailboat-pixel
 name: Sailboat
 tags: sailboat, sail, pennant, hull, wake, sailing
 category: vehicles
-view: top-down
+view: top
 grid: 32x32
 palette: hearth-16
 fps: 4

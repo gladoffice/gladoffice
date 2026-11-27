@@ -627,9 +627,15 @@ describe('the library in the SVG assets source', () => {
     expect(svgLibraryBase('')).toMatch(/\/apps\/svg\/library\/$/)
   })
 
-  it('loadSvgAssets adds the library after the samples with category, style and rig', async () => {
+  const index = (assets: SvgLibraryEntry[]) => ({
+    format: 'glad-svg-library',
+    schema: 1,
+    assets,
+  })
+
+  it('loads the library index with format and schema', async () => {
     const lib = folder()
-    const { fetcher } = server({ [`${lib}index.json`]: { version: 1, assets: [entry(), lamp] } })
+    const { fetcher } = server({ [`${lib}index.json`]: index([entry(), lamp]) })
     const one = sample()
     const assets = await loadSvgAssets('en', [one], base, lib, fetcher)
     expect(assets.map((a) => a.id)).toEqual([one.id, entry().id, lamp.id])
@@ -658,7 +664,7 @@ describe('the library in the SVG assets source', () => {
   it('a library asset names the pack its bundle came from', async () => {
     // svg-asset-library.md, 13 Provenance: the build's map from bundle to pack (packs.json)
     const lib = folder()
-    const { fetcher } = server({ [`${lib}index.json`]: { version: 1, assets: [entry(), lamp] } })
+    const { fetcher } = server({ [`${lib}index.json`]: index([entry(), lamp]) })
     const packs = { 'people--flat-cut': 'svg-library-20261117s-06' }
     const assets = await loadSvgAssets('en', [sample()], base, lib, fetcher, packs)
     expect(assets[0]).not.toHaveProperty('pack')
@@ -679,10 +685,27 @@ describe('the library in the SVG assets source', () => {
       ).toEqual([svgAsset(one, null, base)])
   })
 
+  it('keeps the samples available when the library index has a newer major', async () => {
+    const lib = folder()
+    const one = sample()
+    const { fetcher } = server({ [`${lib}index.json`]: { ...index([entry()]), schema: 2 } })
+    expect(await loadSvgAssets('en', [one], base, lib, fetcher)).toEqual([
+      svgAsset(one, null, base),
+    ])
+  })
+
+  it('loads the legacy index from the current pack', async () => {
+    const lib = folder()
+    const { fetcher } = server({ [`${lib}index.json`]: { version: 1, assets: [entry()] } })
+    expect((await loadSvgAssets('en', [], base, lib, fetcher)).map((asset) => asset.id)).toEqual([
+      entry().id,
+    ])
+  })
+
   it("library names and tags come from the language's translations, English where missing", async () => {
     const lib = folder()
     const { fetcher, seen } = server({
-      [`${lib}index.json`]: { version: 1, assets: [entry(), lamp] },
+      [`${lib}index.json`]: index([entry(), lamp]),
       [`${lib}translations/fr.json`]: {
         names: { [entry().id]: 'Employé de bureau' },
         tags: { person: 'personne', lamp: 'lampe' },
@@ -709,7 +732,7 @@ describe('the library in the SVG assets source', () => {
   it('the index and each language load once a session', async () => {
     const lib = folder()
     const { fetcher, seen } = server({
-      [`${lib}index.json`]: { version: 1, assets: [entry()] },
+      [`${lib}index.json`]: index([entry()]),
       [`${lib}translations/fr.json`]: { names: {}, tags: {} },
     })
     await loadSvgAssets('fr', [], base, lib, fetcher)
@@ -726,7 +749,7 @@ describe('the library in the SVG assets source', () => {
     return {
       lib,
       ...server({
-        [`${lib}index.json`]: { version: 1, assets: [entry(), lamp] },
+        [`${lib}index.json`]: index([entry(), lamp]),
         [`${lib}bundles/people--flat-cut.json`]: {
           version: 1,
           assets: { [entry().id]: WORKER_SVG },

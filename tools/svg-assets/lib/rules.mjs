@@ -69,7 +69,7 @@ const FIELDS = [
   'author',
 ]
 /** Fields an asset may leave out (section 2). */
-const OPTIONAL = ['start']
+const OPTIONAL = ['start', 'schema', 'minor']
 const REQUIRED_POSES = {
   'humanoid-v1': {
     side: ['walk-contact', 'walk-passing'],
@@ -649,7 +649,11 @@ function checkFields(m, file, error, warn) {
   for (const key of Object.keys(m))
     if (!FIELDS.includes(key) && !OPTIONAL.includes(key)) error('metadata', `unknown field ${key}`)
   for (const key of FIELDS) if (!(key in m)) error('metadata', `missing field ${key}`)
-  if (m.format !== 1) error('metadata', 'format must be 1')
+  const legacy = m.format === 1 && m.schema === undefined
+  if (!legacy && (m.format !== 'glad-svg-asset' || m.schema !== 1))
+    error('metadata', 'format must be glad-svg-asset and schema must be 1')
+  if (m.minor !== undefined && (!Number.isInteger(m.minor) || m.minor < 0))
+    error('metadata', 'minor must be a whole number of 0 or more')
   if (typeof m.id !== 'string' || !KEBAB.test(m.id) || m.id.length > 64)
     error('id', 'id: lower-case letters, digits and single -, at most 64 characters')
   else {
@@ -674,7 +678,8 @@ function checkFields(m, file, error, warn) {
   if (!CATEGORIES.includes(m.category))
     error('category', `category must be one of ${CATEGORIES.join(', ')}`)
   if (!STYLES.includes(m.style)) error('style', `style must be one of ${STYLES.join(', ')}`)
-  if (!VIEWS.includes(m.view)) error('view', `view must be one of ${VIEWS.join(', ')}`)
+  if (!VIEWS.includes(m.view) && !(legacy && m.view === 'top-down'))
+    error('view', `view must be one of ${VIEWS.join(', ')}`)
   if (!RIG_IDS.includes(m.rig)) error('rig', `rig must be one of ${RIG_IDS.join(', ')}`)
   if (m.ground !== null && typeof m.ground !== 'number')
     error('ground', 'ground is a y coordinate or null')

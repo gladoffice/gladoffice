@@ -3,7 +3,7 @@ id: tiles-td-snow-pixel
 name: Snow tile
 tags: snow, winter, drift, field, powder
 category: tiles
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: fill

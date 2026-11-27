@@ -3,7 +3,7 @@ id: nature-td-stump-pixel
 name: Tree stump
 tags: stump, timber, bark, rings, roots, moss
 category: nature
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

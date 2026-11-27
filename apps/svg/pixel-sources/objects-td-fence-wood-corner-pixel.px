@@ -3,7 +3,7 @@ id: objects-td-fence-wood-corner-pixel
 name: Wooden fence, corner
 tags: fence, corner, post, timber, rail, pen
 category: objects
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

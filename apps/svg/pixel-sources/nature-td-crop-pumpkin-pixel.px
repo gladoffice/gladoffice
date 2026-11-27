@@ -3,7 +3,7 @@ id: nature-td-crop-pumpkin-pixel
 name: Pumpkin
 tags: pumpkin, gourd, vegetable, tendril, harvest
 category: nature
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

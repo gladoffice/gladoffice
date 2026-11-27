@@ -3,7 +3,7 @@ id: nature-td-mushroom-pixel
 name: Mushrooms
 tags: mushrooms, toadstools, fungi, woodland, stems
 category: nature
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

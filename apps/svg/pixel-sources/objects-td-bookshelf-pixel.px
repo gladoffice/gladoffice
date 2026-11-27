@@ -3,7 +3,7 @@ id: objects-td-bookshelf-pixel
 name: Bookshelf
 tags: bookshelf, cupboard, books, plant, furniture, shelves
 category: objects
-view: top-down
+view: top
 grid: 32x32
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

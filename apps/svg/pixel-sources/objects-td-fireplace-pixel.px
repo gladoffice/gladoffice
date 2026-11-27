@@ -3,7 +3,7 @@ id: objects-td-fireplace-pixel
 name: Fireplace
 tags: fireplace, hearth, fire, mantel, interior
 category: objects
-view: top-down
+view: top
 grid: 32x32
 palette: hearth-16
 fps: 6

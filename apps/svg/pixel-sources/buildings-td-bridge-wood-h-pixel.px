@@ -3,7 +3,7 @@ id: buildings-td-bridge-wood-h-pixel
 name: Wooden bridge, horizontal
 tags: bridge, horizontal, deck, timber, crossing
 category: buildings
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: wrap-x

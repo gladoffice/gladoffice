@@ -3,7 +3,7 @@ id: people-td-ranger-scarf-pixel
 name: Ranger with long scarf, top-down
 tags: ranger, scarf, traveller, coat, walking, rpg
 category: people
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 6

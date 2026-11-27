@@ -3,7 +3,7 @@ id: nature-td-log-pixel
 name: Fallen log
 tags: log, bark, sawn, timber, branch, moss
 category: nature
-view: top-down
+view: top
 grid: 32x16
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

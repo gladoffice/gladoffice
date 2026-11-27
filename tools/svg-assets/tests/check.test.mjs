@@ -546,7 +546,7 @@ test("a library folder's bundles are checked asset by asset", () => {
     join(library, 'bundles', 'people--flat-cut.json'),
     JSON.stringify({ version: 1, assets: { 'people-walker-jacket-flat-cut': PERSON } }),
   )
-  writeFileSync(join(library, 'index.json'), '{"version":1,"assets":[]}')
+  writeFileSync(join(library, 'index.json'), '{"format":"glad-svg-library","schema":1,"assets":[]}')
   writeFileSync(join(library, 'loose.svg'), DOG)
   const assets = collectAssets([library])
   assert.deepEqual(

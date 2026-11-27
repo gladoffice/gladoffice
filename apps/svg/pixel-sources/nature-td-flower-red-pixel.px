@@ -3,7 +3,7 @@ id: nature-td-flower-red-pixel
 name: Red flowers
 tags: poppy, flower, red, stem, wildflower
 category: nature
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

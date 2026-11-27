@@ -3,7 +3,7 @@ id: objects-td-fountain-pixel
 name: Town fountain
 tags: fountain, basin, stone, plaza, water, jet
 category: objects
-view: top-down
+view: top
 grid: 32x32
 palette: hearth-16
 fps: 6

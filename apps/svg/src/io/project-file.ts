@@ -633,6 +633,11 @@ export function readAssetFrames(value: unknown): AssetFrames | undefined {
   return { fps: Math.min(30, Math.max(1, value.fps)), clips }
 }
 
+export function readAssetView(value: unknown): string {
+  if (value === 'top-down') return 'top'
+  return typeof value === 'string' ? value : 'side'
+}
+
 function readAsset(value: unknown): AssetInfo | undefined {
   if (!isObject(value) || typeof value.id !== 'string' || typeof value.rig !== 'string')
     return undefined
@@ -648,7 +653,7 @@ function readAsset(value: unknown): AssetInfo | undefined {
   return {
     id: value.id,
     rig: value.rig,
-    view: typeof value.view === 'string' ? value.view : 'side',
+    view: readAssetView(value.view),
     ...(Object.keys(poses).length ? { poses } : {}),
     ...(readAssetFrames(value.frames) ? { frames: readAssetFrames(value.frames) } : {}),
   }
