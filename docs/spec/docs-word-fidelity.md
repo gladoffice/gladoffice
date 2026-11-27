@@ -175,6 +175,17 @@ break's text starts at the cut`; `apps/docs/tests/pagination-gaps.test.ts`: `mar
 no line starts at by its Y below the element top`; `e2e/web/docs-pagination.spec.ts`: `a page
 break before a line that opens with a superscript still gets its page gap`
 
+- **A pagination pass never moves the selection.** Gap and cut decorations change by
+  history-free meta transactions that keep the document and the selection, and ProseMirror
+  does not read the page's selection while the editor is not focused (a dialog is open). A
+  pass that redraws the nodes meanwhile may leave the page's own selection moved; ProseMirror
+  writes its selection back when focus returns. A focus-time write-back of our own was tried
+  (2026-11-27) and dropped: with public API only, ProseMirror read an AllSelection back as a
+  text range and the Font dialog's selection check refused the change.
+
+Tests: `e2e/web/docs-format-dialogs.spec.ts`: `a pagination pass while the Font dialog is open
+keeps the selection it applies to`
+
 ## 5. Footnotes
 
 - **Style.** A note entry is laid out with its paragraph's style (`w:pStyle`, usually
