@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { MessageKey } from '../en'
+import type { en } from '../en'
 
 export default {
   // ── website and app form controls
@@ -712,6 +712,8 @@ export default {
   'Color single values': 'Obarvit jednotlivé hodnoty',
   Pause: 'Pozastavit',
   'Menu|site navigation': 'Nabídka',
+  'Skip to content': 'Přejít přímo na obsah',
+  'Main|website export navigation': 'Hlavní',
   'Switch Row/Column': 'Zaměnit řádek/sloupec',
   'Apply to all pages': 'Použít na všechny stránky',
   Subscript: 'Dolní index',
@@ -3058,4 +3060,4 @@ export default {
   'Night|road scenery': 'Noc',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': 'Každý oddíl je zastávka',
-} satisfies Record<MessageKey, string>
+} satisfies Record<keyof typeof en, string>

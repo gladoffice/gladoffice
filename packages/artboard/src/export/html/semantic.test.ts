@@ -163,7 +163,7 @@ describe('semantic boxes and links', () => {
     expect(a.getAttribute('href')).toBe('page-2.html')
     expect(el('label')!.tagName).toBe('DIV')
     expect(el('label')!.hasAttribute('href')).toBe(false)
-    expect(dom.querySelectorAll('a[href]')).toHaveLength(1)
+    expect(dom.querySelectorAll('a[href]:not(.gl-skip)')).toHaveLength(1)
     // a link on the ground is the frame's too
     const onGround = exported(site([frame([ground({ link: { page: 'two' } }), label({ link: undefined })])]))
     expect(onGround.el('btn')!.tagName).toBe('A')
@@ -191,7 +191,7 @@ describe('semantic boxes and links', () => {
   it('a card with several texts keeps its inner link', () => {
     const title = createText({ id: 'title', x: 16, y: 0, width: 268, height: 20, text: 'Our rooms' })
     const { el } = exported(site([frame([ground(), title, label()], { height: 120 })]))
-    expect(el('btn')!.tagName).toBe('DIV')
+    expect(el('btn')!.tagName).toBe('SECTION')
     expect(el('label')!.tagName).toBe('A')
   })
 
@@ -439,7 +439,7 @@ describe('semantic boxes and links', () => {
     expect(n.getAttribute('type')).toBe('button')
     // its label's hover listens on it
     expect(timeline.hover[0].on).toEqual(['btn'])
-    expect(dom.querySelectorAll('a[href]')).toHaveLength(0)
+    expect(dom.querySelectorAll('a[href]:not(.gl-skip)')).toHaveLength(0)
     // with no hover of its own: the button default
     const plain = exported(site([frame([ground(), label({ link: undefined, role: 'cta' })])]))
     expect(plain.el('btn')!.classList.contains('gl-hb')).toBe(true)

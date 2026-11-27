@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { MessageKey } from '../en'
+import type { en } from '../en'
 
 export default {
   // ── website and app form controls
@@ -712,6 +712,8 @@ export default {
   'Color single values': '個別の値に色を付ける',
   Pause: '一時停止',
   'Menu|site navigation': 'メニュー',
+  'Skip to content': 'コンテンツへスキップ',
+  'Main|website export navigation': 'メイン',
   'Switch Row/Column': '行/列の切り替え',
   'Apply to all pages': 'すべてのページに適用',
   Subscript: '下付き',
@@ -3045,4 +3047,4 @@ export default {
   'Night|road scenery': '夜',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': '各セクションが停止位置になります',
-} satisfies Record<MessageKey, string>
+} satisfies Record<keyof typeof en, string>

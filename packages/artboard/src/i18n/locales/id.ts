@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { MessageKey } from '../en'
+import type { en } from '../en'
 
 export default {
   // ── website and app form controls
@@ -714,6 +714,8 @@ export default {
   'Color single values': 'Warnai nilai individual',
   Pause: 'Jeda',
   'Menu|site navigation': 'Menu',
+  'Skip to content': 'Langsung ke konten',
+  'Main|website export navigation': 'Utama',
   'Switch Row/Column': 'Tukar Baris/Kolom',
   'Apply to all pages': 'Terapkan ke semua halaman',
   Subscript: 'Subskrip',
@@ -3082,4 +3084,4 @@ export default {
   'Night|road scenery': 'Malam',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': 'Setiap bagian adalah titik henti',
-} satisfies Record<MessageKey, string>
+} satisfies Record<keyof typeof en, string>

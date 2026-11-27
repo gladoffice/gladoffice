@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { MessageKey } from '../en'
+import type { en } from '../en'
 
 export default {
   // ── website and app form controls
@@ -710,6 +710,8 @@ export default {
   'Color single values': 'تلوين القيم الفردية',
   Pause: 'إيقاف مؤقت',
   'Menu|site navigation': 'القائمة',
+  'Skip to content': 'الانتقال إلى المحتوى',
+  'Main|website export navigation': 'الرئيسي',
   'Switch Row/Column': 'تبديل الصف/العمود',
   'Apply to all pages': 'تطبيق على كل الصفحات',
   Subscript: 'منخفض',
@@ -3004,4 +3006,4 @@ export default {
   'Night|road scenery': 'ليل',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': 'كل قسم هو نقطة توقف',
-} satisfies Record<MessageKey, string>
+} satisfies Record<keyof typeof en, string>
