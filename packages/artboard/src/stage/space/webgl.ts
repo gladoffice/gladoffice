@@ -65,7 +65,7 @@ async function loadObject(
 ): Promise<Loaded | null> {
   if (object.body) {
     // a unit sphere: centred, radius 1
-    const body = bodyObject(object.body, bodies.maps, bodies)
+    const body = await bodyObject(object.body, bodies.maps, bodies)
     if (!body) return null
     const root = new Group()
     root.matrixAutoUpdate = false

@@ -235,7 +235,7 @@ export function addScenery(
 /** an Earth's thin atmosphere: a rim of light on a slightly larger sphere */
 function atmosphere(): Mesh {
   return new Mesh(
-    new SphereGeometry(1.03, 48, 24),
+    new SphereGeometry(1.08, 48, 24),
     new ShaderMaterial({
       side: BackSide,
       transparent: true,
@@ -244,7 +244,8 @@ function atmosphere(): Mesh {
       vertexShader:
         'varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 p = modelViewMatrix * vec4(position, 1.0); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }',
       fragmentShader:
-        'varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 3.0); gl_FragColor = vec4(0.35, 0.6, 1.0, 1.0) * f * 1.4; }',
+        // brightest at the planet's limb, fading out to the shell's own edge
+        'varying vec3 vN; varying vec3 vV; void main(){ float f = pow(abs(dot(vN, vV)), 1.5); gl_FragColor = vec4(0.35, 0.6, 1.0, 1.0) * f * 1.6; }',
     }),
   )
 }
@@ -253,19 +254,27 @@ function atmosphere(): Mesh {
  * A built-in body as a unit sphere (radius 1, its north pole +y, longitude 0 at +x and 90° E
  * at −z, as three's sphere maps an equirectangular picture), or null for an unknown one
  */
-export function bodyObject(
+export async function bodyObject(
   body: string,
   maps: BodyMaps,
   opts: { light: boolean; doc: Document },
-): Object3D | null {
+): Promise<Object3D | null> {
   const loader = new TextureLoader()
-  const map = (name: string) => {
+  // loaded before the first draw, so a still never shows a body without its map
+  const load = async (name: string) => {
     const url = maps[name]
     if (!url) return null
-    const texture = loader.load(url)
-    texture.colorSpace = SRGBColorSpace
-    return texture
+    try {
+      const texture = await loader.loadAsync(url)
+      texture.colorSpace = SRGBColorSpace
+      return texture
+    } catch {
+      return null
+    }
   }
+  const wanted = body === 'earth' ? ['earth', 'earth-light', 'earth-night'] : [body]
+  const loaded = new Map(await Promise.all(wanted.map(async (n) => [n, await load(n)] as const)))
+  const map = (name: string) => loaded.get(name) ?? null
   const segments = opts.light ? 32 : 64
   const sphere = new SphereGeometry(1, segments, segments / 2)
   if (body === 'earth') {
