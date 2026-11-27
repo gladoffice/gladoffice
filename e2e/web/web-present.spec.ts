@@ -358,7 +358,7 @@ for (const [name, kind] of [
     // the stage's runtime and data came with the page: its live layer is up
     const layer = site.locator('.gladoffice-stage-layer')
     await expect(layer).toHaveCount(1)
-    await expect(site.locator('.gladoffice-stage-backdrop img')).toHaveCSS('visibility', 'hidden')
+    await expect(site.locator('.gladoffice-stage-backdrop > img')).toHaveCSS('visibility', 'hidden')
     // the stage alone, at the top and a screen further down: the camera has moved
     await site
       .locator('body')

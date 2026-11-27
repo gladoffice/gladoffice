@@ -107,7 +107,11 @@ type Stage = StripStage | ModelStage | RoadStage
   id. Everything about the move that **arrives** at a stop is that stop's (as a PowerPoint
   transition is the arriving slide's). A new slide or section is a stop at once, with the
   defaults: the stage extends by itself. A stop that leaves (a deleted slide) takes its
-  `stops` entry and its strip items with it.
+  `stops` entry and its strip items with it. Every copy that renews the ids (a new document
+  from a template, a template taken whole into an open document, pages copied or inserted)
+  keys the stage's stops and strip items by the new ids (`rekeyStage`). Acceptance
+  (`utils/take-template.test.ts`): `taking a template keeps its stage on the copied
+  sections and slides` (owner report, 2026-11-27: a website's model never turned).
 - **Defaults per kind:**
 
   | Kind    | `gap`       | `duration` | `ease`   |
