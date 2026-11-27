@@ -360,9 +360,9 @@ one; a model draws at device pixel ratio 1 and plays `burst` as `straight`.
     that style: `park` (flat-cut) and `toytown` (rounded-cartoon). Their ground is drawn as
     the theme's flat band and edge colours (no pixel tiles), their blocks, coins and props are
     that style's objects.
-  Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
-  open; choosing a pixel theme also sets `scale` to 6 when the stage has none, and items whose
-  own asset is of another style fall back to the role's piece. Acceptance: `every theme's hero
+    Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
+    open; choosing a pixel theme also sets `scale` to 6 when the stage has none, and items whose
+    own asset is of another style fall back to the role's piece. Acceptance: `every theme's hero
 and world assets share one style`, `the hero picker offers only the theme's style`.
 - **Ground.** At `ground` × height, tiled with the theme's ground top and fill pieces at
   `scale` (the top row's end pieces where the ground drops). A `step` raises the ground to `h`
@@ -463,10 +463,10 @@ and world assets share one style`, `the hero picker offers only the theme's styl
   most 8°, eased to 0 at each stop by `sin(π u)` of the move's progress, so a billboard at
   rest is never seen turned).
 - **Planes** (`roadPlanes`). At rest only the stop itself shows (`translate3d(0px, 0px,
-  0px)`, opacity 1). In flight: the stops passed fade out over `0.6 D` past their stop
+0px)`, opacity 1). In flight: the stops passed fade out over `0.6 D` past their stop
   (gone before the camera reaches their plane, `D` past it); the arriving stop fades in over
   the first 25 % of the move and, like every stop ahead, by its distance (`1 − ahead /
-  9000`); the one or two past it show only in flight (`× sin(π u)`). A turned camera turns
+9000`); the one or two past it show only in flight (`× sin(π u)`). A turned camera turns
   the planes about itself: `translateZ(D) rotateY(yaw) translateZ(−D)` before each
   plane's `translate3d`. Nearer is in front (`z = n − i`).
 - **Scenery** (`stage/road/themes.ts`, `scene.ts`). A light field (docs/spec/video.md, 14)
@@ -491,9 +491,9 @@ and world assets share one style`, `the hero picker offers only the theme's styl
   frame-sized board in true perspective, its bottom edge on the road's surface at its z (a
   grid theme's floor, else the frame's bottom at rest), scaled by its distance, the nearer
   in front (`faceRects`, `stage/road/paint.ts`). The canvas's shot carries the slides'
-  pictures (`StageShot.faces`, `stage/road/slide-faces.ts`, one per page object). The
+  pictures (`StageShot.faces`, `stage/slide-faces.ts`, one per page object). The
   kind cannot render slides: the host gives the layer their pictures with
-  `setRoadFaces(layer, (index) => Promise<dataUrl | null>)` (`stage/road/faces.ts`, tiny,
+  `setStageFaces(layer, (index) => Promise<dataUrl | null>)` (`stage/faces.ts`, tiny,
   imported without the kind); calling it again asks for them anew.
 - **Stills** are PNG (`OffscreenCanvas` where there is one), cached for the session by the
   stage, the stops, `t` and size; a still at most 640 px a side is a thumbnail and is drawn
@@ -822,7 +822,13 @@ interface SpaceEnvironment {
   sky?: 'day' | 'dusk' | 'night' | 'space' // a sky dome; absent: none (the page fill shows)
   fog?: { color?: string; near: number; far: number } | null // units from the camera
   stars?: number // 0–1 density of a seeded star sphere; absent 0
-  clouds?: { kind: 'puffs' | 'particles'; count?: number; spread?: Vec3; at?: Vec3; color?: string }[] // at most 8 volumes
+  clouds?: {
+    kind: 'puffs' | 'particles'
+    count?: number
+    spread?: Vec3
+    at?: Vec3
+    color?: string
+  }[] // at most 8 volumes
   light?: { sun?: Vec3; intensity?: number } // the key light's direction; absent: from the camera's upper left
 }
 
@@ -881,9 +887,9 @@ interface SpaceStage extends StageBase {
     reaches it);
   - `fade`: the boards do not move in the world; the leaving slide fades out over the first
     40 % of the move and the arriving one in over the last 40 % (the model's rule, 2.4).
-- **Generic parts shared with `canvas`.** `stage/view.ts` (4 × 4 matrices: compose a pose,
+- **Generic parts shared with `canvas`.** `stage/view.ts` (on `@gladoffice/scene3d-core/mat4`, the pure 4 × 4 helpers PowerPoint 3D already used: compose a pose,
   look-at, invert, multiply, perspective from fov, `cssMatrix3d`) and `stage/faces.ts` (the
-  road's `setRoadFaces` made `setStageFaces`; `road/faces.ts` re-exports it) are the shared
+  road's faces, moved there with `slide-faces.ts`: `setStageFaces`, `onStageFaces`) are the shared
   module agreed with the `canvas` lead through the coordinator; the driver, `playStageMove`,
   the site runtime and the export plumbing are already shared (2.1, 2.4, 5).
 
