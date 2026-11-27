@@ -108,7 +108,7 @@ type DigitRounding = 'half' | 'up' | 'down'
  * away from zero), ROUNDUP (away from zero) and ROUNDDOWN (toward zero) do: on the number read to
  * 15 significant digits, so 2.675 is 2.68 and the binary noise past the 15th digit never decides.
  */
-export function roundDigits(rounding: DigitRounding, number: number, digits: number): number {
+function roundDigits(rounding: DigitRounding, number: number, digits: number): number {
   if (number === 0 || !Number.isFinite(number)) return number
   const [mantissa, exponent] = Math.abs(number).toExponential(14).split('e')
   const significant = mantissa!.replace('.', '')
