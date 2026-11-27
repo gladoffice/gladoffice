@@ -45,19 +45,41 @@ export function baseProblems(base, delivered) {
   return problems
 }
 
-/** A header or footer band as a page copies it: no labels, no active nav link, any `y`. */
-function chromeKey(band) {
-  const out = copy(band)
-  delete out.y
-  const visit = (el) => {
-    delete el.role
-    delete el.section
-    delete el.alt
-    if (el.navState) delete el.navState.active
-    el.children?.forEach(visit)
+/** An element as a page copies it: no labels, no active nav link; `y` too when `top` (a band's place on its page). */
+function chromeKey(el, top = true) {
+  const out = copy(el)
+  if (top) delete out.y
+  const visit = (e) => {
+    delete e.role
+    delete e.section
+    delete e.alt
+    if (e.navState) delete e.navState.active
+    e.children?.forEach(visit)
   }
   visit(out)
   return out
+}
+
+/** The element of that id anywhere on the template's home page, and whether it is a top-level band. */
+function inHome(template, id) {
+  const find = (els) => {
+    for (const el of els) {
+      if (el.id === id) return el
+      const found = el.children && find(el.children)
+      if (found) return found
+    }
+  }
+  const home = template.pages[0].elements
+  return { el: find(home), top: home.some((el) => el.id === id) }
+}
+
+const withoutActive = (band) => {
+  const visit = (el) => {
+    if (el.navState) delete el.navState.active
+    el.children?.forEach(visit)
+  }
+  visit(band)
+  return band
 }
 
 /**
@@ -65,6 +87,9 @@ function chromeKey(band) {
  * `footer`) taken from the stored home page: each delivered band must be the base home
  * page's band of its id (as the pages' gate demands), whatever the stored template was
  * relabelled to since. No link is active; the band stays where the new page puts it.
+ * A band that is nested on the home page (the nav inside the first hero, the footer inside a
+ * band) may be lifted out: its own box and layout are the delivered band's, its content the
+ * home page's, and it may have a ground (shapes) of its own added.
  * @returns {{ pages: any[], problems: string[] }}
  */
 export function pagesWithStoredChrome(base, stored, delivered) {
@@ -77,23 +102,40 @@ export function pagesWithStoredChrome(base, stored, delivered) {
   )
     problems.push('the stored template has other pages than the base')
   const pages = delivered.pages.slice(base.pages.length).map(copy)
-  const inHome = (template, id) => template.pages[0].elements.find((el) => el.id === id)
   for (const page of pages)
     page.elements.forEach((el, at) => {
       if (el.section !== 'nav' && el.section !== 'footer') return
       const [was, now] = [inHome(base, el.id), inHome(stored, el.id)]
-      if (!was || !now || !same(chromeKey(was), chromeKey(el))) {
-        problems.push(`${page.id}: its ${el.section} band ${el.id} is not the home page's`)
+      const wrong = (why = "is not the home page's") =>
+        problems.push(`${page.id}: its ${el.section} band ${el.id} ${why}`)
+      if (!was.el || !now.el) return wrong()
+      if (was.top) {
+        if (!same(chromeKey(was.el), chromeKey(el))) return wrong()
+        const band = withoutActive(copy(now.el))
+        band.y = el.y
+        page.elements[at] = band
         return
       }
-      const band = copy(now)
-      const visit = (child) => {
-        if (child.navState) delete child.navState.active
-        child.children?.forEach(visit)
+      // lifted out of a band of the home page: the home page's children, then only shapes of its own
+      const [wasKids, nowKids] = [
+        was.el.children ?? [],
+        new Map((now.el.children ?? []).map((k) => [k.id, k])),
+      ]
+      const kids = el.children ?? []
+      const own = kids.filter((k) => !wasKids.some((w) => w.id === k.id))
+      if (own.some((k) => k.type !== 'shape')) return wrong('adds more than a ground')
+      const kept = kids.filter((k) => wasKids.some((w) => w.id === k.id))
+      if (
+        !same(
+          kept.map((k) => chromeKey(k, false)),
+          wasKids.map((k) => chromeKey(k, false)),
+        )
+      )
+        return wrong("does not hold the home page's content")
+      page.elements[at] = {
+        ...el,
+        children: kids.map((k) => (nowKids.has(k.id) ? withoutActive(copy(nowKids.get(k.id))) : k)),
       }
-      visit(band)
-      band.y = el.y
-      page.elements[at] = band
     })
   return { pages, problems }
 }

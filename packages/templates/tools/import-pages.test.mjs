@@ -160,6 +160,72 @@ describe('pagesWithStoredChrome', () => {
     const { problems } = pagesWithStoredChrome(base(), stored(), wrong)
     expect(problems).toEqual(["article: its nav band top is not the home page's"])
   })
+
+  describe('a header lifted out of the first band', () => {
+    const ground = { id: 'ground', type: 'shape', x: 0, y: 0, width: 1440, height: 60 }
+    /** the home page's first band is a hero with the nav inside it */
+    const nestedBase = () => {
+      const t = base()
+      const [top, , foot] = t.pages[0].elements
+      t.pages[0].elements = [band('hero', 'hero', [top, text('big', 'Welcome', 'title')]), foot]
+      return t
+    }
+    const nestedStored = () => {
+      const t = nestedBase()
+      t.pages[0].elements[0].children[0].children[0].role = 'brand'
+      return t
+    }
+    /** the pages carry the nav as a band of their own, with a ground added */
+    const liftedDelivered = (change = (nav) => nav) => {
+      const t = nestedBase()
+      for (const page of added()) {
+        const nav = band('top', 'nav', [{ ...ground }, text('brand', 'Boat club'), link(false)], {
+          y: 0,
+          height: 60,
+          layout: { width: 'fill' },
+        })
+        t.pages.push({ ...page, elements: [change(nav), ...page.elements.slice(1)] })
+      }
+      return t
+    }
+
+    it('takes the home page’s content, keeps the lifted band’s own box and ground', () => {
+      const { pages, problems } = pagesWithStoredChrome(
+        nestedBase(),
+        nestedStored(),
+        liftedDelivered(),
+      )
+      expect(problems).toEqual([])
+      const nav = pages[0].elements[0]
+      expect(nav).toMatchObject({
+        id: 'top',
+        section: 'nav',
+        height: 60,
+        layout: { width: 'fill' },
+      })
+      expect(nav.children.map((k) => k.id)).toEqual(['ground', 'brand', 'link'])
+      // the stored label, no link active
+      expect(nav.children[1].role).toBe('brand')
+      expect(nav.children[2].navState.active).toBeUndefined()
+    })
+
+    it('refuses a lifted band that changes the content or adds more than a ground', () => {
+      const changed = liftedDelivered((nav) => {
+        nav.children[1].text = 'Another club'
+        return nav
+      })
+      expect(pagesWithStoredChrome(nestedBase(), nestedStored(), changed).problems[0]).toMatch(
+        /does not hold the home page's content/,
+      )
+      const tooMuch = liftedDelivered((nav) => {
+        nav.children.push(text('extra', 'Join us'))
+        return nav
+      })
+      expect(pagesWithStoredChrome(nestedBase(), nestedStored(), tooMuch).problems[0]).toMatch(
+        /adds more than a ground/,
+      )
+    })
+  })
 })
 
 describe('appendPages', () => {

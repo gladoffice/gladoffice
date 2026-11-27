@@ -563,9 +563,11 @@ design.
   Acceptance (`tools/import-pages.test.mjs`):
   `accepts the base plus two pages`, `refuses another field, a changed original page, a
 wrong page count or roles`, `gives the new pages the stored home page’s header and footer,
-no link active`, `appends the pages and merges texts, alt texts and post fields into the
-translation`, `names a text with language the delivery left out and imports nothing of that
-template`.
+no link active`, `takes the home page’s content, keeps the lifted band’s own box and ground`
+  (a nav band nested in the first hero may be lifted out), `refuses a lifted band that changes
+the content or adds more than a ground`, `appends the pages and merges texts, alt texts and
+post fields into the translation`, `names a text with language the delivery left out and
+imports nothing of that template`.
 
 ### Decisions
 

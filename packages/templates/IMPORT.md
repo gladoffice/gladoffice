@@ -489,7 +489,9 @@ Without `--write` it only checks: `SHA256SUMS`; that each delivered template is 
 two pages with the roles `article` and `archive` and nothing else (no other field, no changed
 page, no new colour); that each new page's `nav` and `footer` bands are the base home page's
 (then they become the stored home page's bands again, no link active, at the `y` the new page
-puts them); that every text with language has its translation in every language the template
+puts them; a band that is nested on the home page, the navigation inside the first hero, may be
+lifted out: it keeps its own box and layout and may have shapes of its own as a ground, its other
+children must be the home page's, and they become the stored ones again); that every text with language has its translation in every language the template
 has. With `--write` it appends the pages and merges the translations with the existing code:
 a stale job through `translations.mjs apply` (fonts chosen, source hashes recorded, every
 other text kept). A text the new page copies from the home page is translated as the home
@@ -500,8 +502,15 @@ Then, as for any new website pages: `bun tools/store-schemes.ts <ids>` (both col
 and the colour map), `node tools/settle-geometry.mjs <ids> --write` (the layout engine's
 geometry; Dot cannot run it and is off by up to 150 px), `node tools/translations.mjs check
 <ids> --lang <l> --fix-sizes` for each language, `node scripts/validate.mjs <ids>` (no
-`semantics` note on a new page), `node scripts/build-index.mjs`, and a render of both pages
-at 1440 and 390 px by eye.
+`semantics` note on a new page; a `text-overlaps-previous` warning on a copied header whose
+pulled-up text pair the home page has recorded in `scripts/text-gaps-measured.json` per page:
+`node tools/no-negative-text-gap.mjs <id> --write` records it for the new pages),
+`node scripts/build-index.mjs`, and a render of both pages at 1440 and 390 px by eye (scroll
+through the page before the screenshot: content revealed on scroll is hidden until then).
+Cut-out pictures (a transparent background) are drawn to cover their frame: a frame of another
+shape than the subject cuts it, which Dot's own renders show too; the measure (share of the
+subject's opaque box outside the frame, more than 10 % is a cut) is the package's
+`bin/cutouts.mjs`.
 
 ## Critical path for 1,400 templates
 
