@@ -175,6 +175,20 @@ break's text starts at the cut`; `apps/docs/tests/pagination-gaps.test.ts`: `mar
 no line starts at by its Y below the element top`; `e2e/web/docs-pagination.spec.ts`: `a page
 break before a line that opens with a superscript still gets its page gap`
 
+- **A pagination pass never moves the selection.** Gap and cut decorations change by
+  history-free meta transactions that keep the document and the selection. A pass that lands
+  while the editor is not focused (a dialog is open) redraws the nodes without writing the
+  selection back to the page, so the browser's own selection can be left collapsed or moved in
+  the redrawn text; when focus comes back without a press (a dialog closing, Tab, a script),
+  the editor writes its selection back to the page at once, before any page read can take the
+  stale one into the state (the Font dialog lost its Ctrl+A selection under load). A press
+  that focuses the editor keeps placing the caret where it lands.
+
+Tests: `packages/docs-core/tests/press-selection.test.ts`: `a focus no press caused writes the
+editor selection back to the page`, `a press that focuses the editor keeps the page
+selection`; `e2e/web/docs-format-dialogs.spec.ts`: `a pagination pass while the Font dialog
+is open keeps the selection it applies to`
+
 ## 5. Footnotes
 
 - **Style.** A note entry is laid out with its paragraph's style (`w:pStyle`, usually

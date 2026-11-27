@@ -90,6 +90,42 @@ it('Docs press keeps modified, repeated and secondary presses with the browser',
   }
 })
 
+/** the page selection as editor positions, or null when it is outside the editor */
+function pageSelection(editor: Editor): [number, number] | null {
+  const sel = document.getSelection()
+  if (!sel?.anchorNode || !sel.focusNode || !editor.view.dom.contains(sel.anchorNode)) return null
+  return [
+    editor.view.posAtDOM(sel.anchorNode, sel.anchorOffset),
+    editor.view.posAtDOM(sel.focusNode, sel.focusOffset),
+  ]
+}
+
+it('a focus no press caused writes the editor selection back to the page', () => {
+  const { editor, end } = setup()
+  editor.commands.setTextSelection({ from: 1, to: end })
+  // a redraw while the editor was not focused left the page selection collapsed in "Second"
+  const second = editor.view.dom.querySelectorAll('p')[1].firstChild!
+  document.getSelection()!.collapse(second, 2)
+  editor.view.dom.dispatchEvent(new FocusEvent('focus'))
+  expect(pageSelection(editor)).toEqual([1, end])
+  // written where ProseMirror places it: in the text, not at the paragraph element
+  expect(document.getSelection()!.anchorNode?.nodeType).toBe(3) // a text node
+  expect(editor.state.selection.from).toBe(1)
+  expect(editor.state.selection.to).toBe(end)
+})
+
+it('a press that focuses the editor keeps the page selection', () => {
+  vi.useFakeTimers()
+  const { editor, end } = setup()
+  editor.commands.setTextSelection({ from: 1, to: end })
+  const second = editor.view.dom.querySelectorAll('p')[1].firstChild!
+  // the press placed the page caret in "Second" before the focus event
+  editor.view.dom.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+  document.getSelection()!.collapse(second, 2)
+  editor.view.dom.dispatchEvent(new FocusEvent('focus'))
+  expect(pageSelection(editor)).toEqual([10, 10])
+})
+
 it('Docs press announces the selection the browser placed before a focus restore runs', () => {
   vi.useFakeTimers()
   const { editor, press } = setup()
