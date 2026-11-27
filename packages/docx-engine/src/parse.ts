@@ -1663,8 +1663,7 @@ function crossParagraphZoteroFields(
   const result = new Map<number, ZoteroFieldParagraph>()
   let nextId = 1
   let active:
-    | { depth: number; instruction: string; paragraphStarts: number[]; plain: boolean }
-    | undefined
+    { depth: number; instruction: string; paragraphStarts: number[]; plain: boolean } | undefined
   const tokenRe = /<w:fldChar\b[^>]*>|<w:instrText\b[^>]*>[\s\S]*?<\/w:instrText>/g
   // a paragraph built as something else than text (a picture, a section break, a text box)
   // would lose its part of the field: such a span stays on the protected path
@@ -1699,11 +1698,7 @@ function crossParagraphZoteroFields(
         if (active.depth === 0) {
           const paragraphs = [...new Set(active.paragraphStarts)]
           const instruction = active.instruction.trim()
-          if (
-            paragraphs.length > 1 &&
-            active.plain &&
-            ZOTERO_INLINE_FIELD_RE.test(instruction)
-          ) {
+          if (paragraphs.length > 1 && active.plain && ZOTERO_INLINE_FIELD_RE.test(instruction)) {
             const id = nextId++
             paragraphs.forEach((start, index) => {
               const part: ZoteroFieldPart =

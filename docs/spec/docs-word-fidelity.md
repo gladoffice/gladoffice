@@ -33,14 +33,14 @@ one). A paragraph with an anchored diagram keeps the text chip.
 Tests:
 
 - `packages/docx-engine/tests/anchored-drawing-text.test.ts`: `an anchored SmartArt keeps the
-  paragraph text as stray runs`, `an anchored SmartArt alone in its paragraph floats at its
-  anchor offset`, `a SmartArt without text beside it renders as before`
+paragraph text as stray runs`, `an anchored SmartArt alone in its paragraph floats at its
+anchor offset`, `a SmartArt without text beside it renders as before`
 - `packages/docx-engine/tests/smartart-ole.test.ts`: `a SmartArt without a drawing part keeps
-  its extent in a frame with its texts`, `inline diagrams without drawing parts wrap to the
-  next line at the column width`
+its extent in a frame with its texts`, `inline diagrams without drawing parts wrap to the
+next line at the column width`
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `a square-wrapped SmartArt floats
-  beside its paragraph text`, `a wrapNone SmartArt overlays its paragraph text, which keeps
-  its line`
+beside its paragraph text`, `a wrapNone SmartArt overlays its paragraph text, which keeps
+its line`
 
 ## 2. Fields: SET and SYMBOL
 
@@ -57,7 +57,7 @@ Tests:
 - `packages/docx-engine/tests/fields-set-symbol.test.ts`: `SET field shows no result`,
   `SYMBOL field renders its character in its font`
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `a paragraph holding only a SET
-  field is an empty line, not a chip`
+field is an empty line, not a chip`
 
 ## 3. Watermarks
 
@@ -295,7 +295,7 @@ Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 - `a hidden inline picture is not drawn but is kept for save`
 - `a centred square-wrapped text box floats at the column centre` (it keeps Word's plain Square
   wrap in the Wrap Text control: `apps/docs/tests/floating-z-order.test.ts`, `shapeWrapOf reads
-  the mode out of the box fields`)
+the mode out of the box fields`)
 - `a thick long-dashed connector keeps its width, dash and own colour`
 - `packages/docs-core/tests/textbox-wordart.test.ts`: `a line shape draws its own width and Word dash pattern`
 - `a vertical line in a group is drawn as a level line turned a quarter at its place`
@@ -321,11 +321,11 @@ text keeps its flow place; series and axis text colours inside the plot.
 Tests:
 
 - `packages/docx-engine/tests/anchored-drawing-text.test.ts`: `an anchored chart keeps the
-  paragraph text and floats at its anchor offset`, `a chart-space fill and title colour are
-  read`, `an inline chart follows its paragraph alignment`
+paragraph text and floats at its anchor offset`, `a chart-space fill and title colour are
+read`, `an inline chart follows its paragraph alignment`
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `an anchored chart beside its
-  paragraph text floats to its column side`, `an inline chart is left-aligned unless its
-  paragraph is centred or right-aligned`, `a chart draws its chart-space fill and title colour`
+paragraph text floats to its column side`, `an inline chart is left-aligned unless its
+paragraph is centred or right-aligned`, `a chart draws its chart-space fill and title colour`
 
 ## 9. Multi-column sections, floating tables and table rows
 
@@ -467,10 +467,10 @@ change were accepted (No Markup likewise; Original as if every change were rejec
 Tests:
 
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `a whole-paragraph revision and a
-  deleted paragraph mark are marked for the Markup views`
+deleted paragraph mark are marked for the Markup views`
 - `apps/docs/tests/track-changes-views-css.test.ts`: `the final views hide deleted paragraphs
-  and show inserted ones as plain text`, `a paragraph whose mark is deleted runs on into the
-  next one in the final views`
+and show inserted ones as plain text`, `a paragraph whose mark is deleted runs on into the
+next one in the final views`
 
 ## 11. Table of contents entries
 
@@ -501,4 +501,3 @@ the opened editor fetches while idle anyway (owner, 2026-11-25; apps/web/config/
 Tests: `apps/web/tests/shared-helpers.test.ts`: `Docs keeps the chart preview drawing with its
 print parts, out of its first open`; the chart render tests wait for the plot
 (`apps/docs/tests/chart-edit.test.ts`, `chart-insert.test.ts`, `chart-caption-render.test.ts`).
-
