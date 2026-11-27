@@ -16,6 +16,7 @@ import type {
 import type { ElementRole } from '../roles'
 import { groundOf } from '../components/responsive/frame'
 import { roundedRectRadius } from '../data/adjust'
+import { contrastRatio, parseColor } from '../utils/color'
 
 /** a role's text style as the template draws it most often */
 export interface RoleTextStyle {
@@ -137,23 +138,30 @@ function buttonOf(frame: GroupElement): RoleButtonStyle | undefined {
 
 /**
  * The template's styles by role, read from its first inner page and, for a role that page
- * lacks, from the other pages in order (home last); the most common value wins.
+ * lacks, from the other pages in order (home last); the most common value wins. Each text
+ * role reads on the page background (WCAG AA): styles drawn on a band of another colour are
+ * passed over, and where none reads, the template's text colour that reads best is taken.
  */
 export function roleStyles(doc: Pick<ArtboardDocument, 'pages'>): RoleStyles {
   const [home, ...inner] = doc.pages
   const pages = [...inner, home].filter((p): p is Page => !!p)
-  const texts = new Map<ElementRole, RoleTextStyle[]>()
+  const background = (inner[0] ?? home)?.background ?? '#ffffff'
+  // the ground the generated pages draw their text on: the page's colour (a picture or a
+  // gradient: white)
+  const ground = typeof background === 'string' && parseColor(background) ? background : '#ffffff'
+  /** each role's styles, page by page in `pages` order */
+  const texts = new Map<ElementRole, RoleTextStyle[][]>()
+  const inks = new Set<string>(['#000000', '#ffffff'])
   const buttons: RoleButtonStyle[] = []
   const pictures: RolePictureStyle[] = []
   const sections: { padding: Insets; gap: number }[] = []
-  for (const page of pages) {
-    // a role's styles come from the first page (in `pages` order) that has it
-    const here = new Map<ElementRole, RoleTextStyle[]>()
+  pages.forEach((page, n) => {
     for (const el of walk(page.elements)) {
-      if (el.type === 'text' && el.role && !texts.has(el.role)) {
-        const list = here.get(el.role) ?? []
-        list.push(textStyle(el))
-        here.set(el.role, list)
+      if (el.type === 'text') inks.add(el.color)
+      if (el.type === 'text' && el.role) {
+        const byPage = texts.get(el.role) ?? []
+        ;(byPage[n] ??= []).push(textStyle(el))
+        texts.set(el.role, byPage)
       }
       if (el.type === 'group') {
         const b = buttonOf(el)
@@ -171,13 +179,24 @@ export function roleStyles(doc: Pick<ArtboardDocument, 'pages'>): RoleStyles {
         pictures.push(p)
       }
     }
-    for (const [role, list] of here) texts.set(role, list)
-  }
+  })
+  const legible = (s: RoleTextStyle) => contrastRatio(s.color, ground) >= neededContrast(s)
   const text: RoleStyles['text'] = {}
-  for (const [role, list] of texts) text[role] = mostCommon(list)!
+  for (const [role, byPage] of texts) {
+    const found = byPage.filter(Boolean)
+    // the first page whose styles read on the ground (a text in a dark band does not), else
+    // the first page's, its colour the template's ink that reads best
+    const fit = found.map((list) => list.filter(legible)).find((list) => list.length)
+    const style = { ...mostCommon(fit ?? found[0]!)! }
+    if (!legible(style))
+      style.color = [...inks].reduce((a, b) =>
+        contrastRatio(b, ground) > contrastRatio(a, ground) ? b : a,
+      )
+    text[role] = style
+  }
   const out: RoleStyles = {
     text,
-    background: (inner[0] ?? home)?.background ?? '#ffffff',
+    background,
     section: mostCommon(sections) ?? { padding: { l: 0, t: 0, r: 0, b: 0 }, gap: 0 },
   }
   const button = mostCommon(buttons)
@@ -186,3 +205,7 @@ export function roleStyles(doc: Pick<ArtboardDocument, 'pages'>): RoleStyles {
   if (picture) out.picture = picture
   return out
 }
+
+/** WCAG AA: 3:1 for large text (24 px, or 18.66 px bold), else 4.5:1 */
+export const neededContrast = (s: Pick<RoleTextStyle, 'fontSize' | 'fontWeight'>) =>
+  s.fontSize >= 24 || (s.fontSize >= 18.66 && s.fontWeight >= 700) ? 3 : 4.5
