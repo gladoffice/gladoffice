@@ -3080,6 +3080,15 @@ export const en = {
   'Canvas map|canvas stage': 'Canvas map|canvas stage',
   'Scale|canvas map': 'Scale|canvas map',
   'Turn|canvas map': 'Turn|canvas map',
+  // ── continuous stage: what PowerPoint does not play (docs/spec/slides-stage.md, 5)
+  'PowerPoint leaves out: {list}|stage pptx notice':
+    'PowerPoint leaves out: {list}|stage pptx notice',
+  "the hero's walk and jumps|stage pptx loss": "the hero's walk and jumps|stage pptx loss",
+  'the parallax layers|stage pptx loss': 'the parallax layers|stage pptx loss',
+  'the flight along the road|stage pptx loss': 'the flight along the road|stage pptx loss',
+  'the bounce and burst moves|stage pptx loss': 'the bounce and burst moves|stage pptx loss',
+  "the plane's lean|stage pptx loss": "the plane's lean|stage pptx loss",
+  "the decorations' lift|stage pptx loss": "the decorations' lift|stage pptx loss",
   // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
   'Depth road|stage kind': 'Depth road|stage kind',
   'Route map|depth road': 'Route map|depth road',
