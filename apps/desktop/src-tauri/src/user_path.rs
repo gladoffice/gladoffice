@@ -17,6 +17,7 @@ const LIMIT: Duration = Duration::from_secs(5);
 const MARK: &str = "__GLADOFFICE_PATH__";
 
 /// The PATH between the markers of a login shell's output.
+#[cfg(any(unix, test))]
 pub fn between_markers(output: &[u8], mark: &str) -> Option<OsString> {
     let text = String::from_utf8_lossy(output);
     let start = text.find(mark)? + mark.len();
@@ -26,6 +27,7 @@ pub fn between_markers(output: &[u8], mark: &str) -> Option<OsString> {
 }
 
 /// `first`'s entries, then those of `then` not already in it.
+#[cfg(unix)]
 pub fn joined(first: &OsString, then: Option<&OsString>) -> OsString {
     let mut dirs: Vec<_> = std::env::split_paths(first).collect();
     for dir in then.map(std::env::split_paths).into_iter().flatten() {
