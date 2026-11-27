@@ -3075,4 +3075,33 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Use a smaller model or remove a model first.',
+  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10); English until translated
+  '2D canvas|stage kind': '2D canvas',
+  'Slight depth|canvas stage': 'Slight depth',
+  'Decorations|canvas stage': 'Decorations',
+  'Shape|canvas decoration': 'Shape',
+  'Text|canvas decoration': 'Text',
+  'Picture…|canvas decoration': 'Picture…',
+  'Lift|canvas decoration': 'Lift',
+  'Remove|canvas decoration': 'Remove',
+  'Move the selected elements onto the plane|canvas stage':
+    'Move the selected elements onto the plane',
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+    'Drag boards and decorations on the map; the corner handle scales, the round one turns.',
+  'Canvas map|canvas stage': 'Canvas map',
+  'Scale|canvas map': 'Scale',
+  'Turn|canvas map': 'Turn',
+  // ── continuous stage: PowerPoint notice (docs/spec/slides-stage.md, 5); English until translated
+  'PowerPoint leaves out: {list}|stage pptx notice': 'PowerPoint leaves out: {list}',
+  "the hero's walk and jumps|stage pptx loss": "the hero's walk and jumps",
+  'the parallax layers|stage pptx loss': 'the parallax layers',
+  'the flight along the road|stage pptx loss': 'the flight along the road',
+  'the bounce and burst moves|stage pptx loss': 'the bounce and burst moves',
+  "the plane's lean|stage pptx loss": "the plane's lean",
+  "the decorations' lift|stage pptx loss": "the decorations' lift",
+  // ── continuous stage: what a 3D space loses in PowerPoint (docs/spec/slides-stage.md, 9.7)
+  'the camera flight between the boards|stage pptx loss': 'the camera flight between the boards',
+  "the 3D objects' moves|stage pptx loss": "the 3D objects' moves",
+  'the sky, stars and clouds in motion|stage pptx loss': 'the sky, stars and clouds in motion',
+  'the flights over the globe|stage pptx loss': 'the flights over the globe',
 } satisfies Record<MessageKey, string>

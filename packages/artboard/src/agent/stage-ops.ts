@@ -7,8 +7,8 @@
 import { z } from 'zod'
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
 import { glbBounds, glbBytes, glbJson } from '@gladoffice/scene3d-core/embed'
-import type { ArtboardDocument } from '../types'
-import type { SpaceStage, Stage, StageKind } from '../types-stage'
+import type { ArtboardDocument, CanvasElement } from '../types'
+import type { CanvasDecoration, CanvasStage, SpaceStage, Stage, StageKind } from '../types-stage'
 import { resolveKind } from '../export/html/kind'
 import { isEasingId } from '../animation/easing'
 import {
@@ -22,6 +22,13 @@ import {
   type StageTarget,
 } from '../stage/edit'
 import { defined, isStageGlb, sanitizeStage } from '../stage/sanitize'
+import {
+  addCanvasDecoration,
+  removeCanvasDecoration,
+  setCanvasBoard,
+  setCanvasDecoration,
+} from '../stage/canvas/edit'
+import { elementProblem } from '../export/glad-strict'
 import { STAGE_KIND_NAMES } from '../stage/names'
 import { CITIES, findCity, searchCities } from '../stage/space/cities'
 import { objectPoses } from '../stage/space/motion'
@@ -29,14 +36,19 @@ import { cleanSpaceStop } from '../stage/space/sanitize'
 import { stageTrack, type StageStopRef } from '../stage/track'
 import { uid } from '../utils/id'
 import { pageIndex, pageRef, type OpRecord } from './op-common'
-import { dropDesignOpGroup, registerDesignOpGroup, type DesignOpGroup } from './design-ops'
+import {
+  dropDesignOpGroup,
+  newElementOf,
+  registerDesignOpGroup,
+  type DesignOpGroup,
+} from './design-ops'
 
 const page = pageRef.optional().describe('a website: the page whose stage it is; a deck ignores it')
 const stop = z
   .string()
   .describe("the stop: a slide's page id (a deck) or a section's element id (a website page)")
 const nullable = <T extends z.ZodType>(t: T) => t.nullable().optional()
-const KINDS = ['strip', 'model', 'road', 'space'] as const
+const KINDS = ['strip', 'model', 'road', 'space', 'canvas'] as const
 const lightField = z.record(z.string(), z.unknown())
 const motion = z.enum(['straight', 'spin', 'bounce', 'burst'])
 const pose = z.object({
@@ -171,6 +183,45 @@ const itemFields = {
   layer: z.enum(['far', 'mid', 'near', 'front']).optional().describe('props only'),
 }
 
+const board = z.object({
+  x: z
+    .number()
+    .min(-1e6)
+    .max(1e6)
+    .describe("the board's centre on the plane, units (1 unit = 1 px of a 1080 px high slide)"),
+  y: z.number().min(-1e6).max(1e6),
+  rotation: z.number().min(-180).max(180).optional().describe('degrees clockwise'),
+  scale: z.number().min(0.05).max(20).optional().describe("of the slide's size, default 1"),
+  fill: z.string().max(64).optional().describe("the board's card colour"),
+})
+const lift = z
+  .number()
+  .min(0)
+  .max(1000)
+  .optional()
+  .describe('canvas: units above the plane (parallax and a shadow with depth), default 0')
+const decorationElement = z
+  .record(z.string(), z.unknown())
+  .describe('canvas: an element as addElement takes it, its box in plane units')
+const canvasFields = {
+  plane: z.string().max(64).optional().describe("canvas: the plane's colour"),
+  card: z
+    .object({
+      fill: z.string().max(64).optional(),
+      radius: z.number().min(0).max(2000).optional(),
+      shadow: z.boolean().optional(),
+    })
+    .nullable()
+    .optional()
+    .describe("canvas: the boards' cards; null: none"),
+  depth: z
+    .object({ tilt: z.number().min(0).max(20).optional() })
+    .nullable()
+    .optional()
+    .describe('canvas: slight depth, the plane leaning up to tilt degrees in flight; null: flat'),
+  tiltAtRest: z.boolean().optional().describe('canvas: keep the lean at the stops too'),
+}
+
 const STAGE_OP_SCHEMAS = {
   setStage: z
     .object({
@@ -179,7 +230,7 @@ const STAGE_OP_SCHEMAS = {
         .enum(KINDS)
         .nullable()
         .describe(
-          'strip: Platformer; model: 3D object; road: Depth road; space (3D space: slides as boards anywhere in a 3D world, the camera flying between their views); null removes the stage',
+          'strip: Platformer; model: 3D object; road: Depth road; space: 3D space (slides as boards anywhere in a 3D world, the camera flying between their views); canvas: Canvas; null removes the stage',
         ),
       theme: z
         .string()
@@ -209,6 +260,7 @@ const STAGE_OP_SCHEMAS = {
         .max(30)
         .optional()
         .describe('space: maximum degrees the camera turns toward its direction of travel'),
+      ...canvasFields,
       page,
     })
     .describe(
@@ -223,11 +275,11 @@ const STAGE_OP_SCHEMAS = {
       ease: nullable(z.string()).describe('an easing id (glide, settle, …)'),
       motion: nullable(motion).describe('model: how the pose travels here'),
       pose: nullable(pose).describe("model: the object's pose at this stop"),
+      board: nullable(z.union([board, spacePose])).describe(
+        "canvas: where the slide's board lies on the plane {x, y, rotation?, scale?, fill?}; null: below the previous board. space: the board's place and turn in the world {at, turn?, scale?}; null: the default place",
+      ),
       bend: nullable(z.number().min(-1).max(1)).describe(
         "road: the billboard's sideways place, a fraction of the road's half width, -1 to 1, default 0",
-      ),
-      board: nullable(spacePose).describe(
-        "space: the slide's place and turn, null for the default place",
       ),
       view: nullable(view).describe(
         'space: the camera at rest, null to frame the board (about 1407 units away at scale 1)',
@@ -240,16 +292,18 @@ const STAGE_OP_SCHEMAS = {
   addStageItem: z
     .object({
       op: z.literal('addStageItem'),
-      stop: stop.optional(),
+      stop: stop.optional().describe('strip: the stop the item belongs to'),
       ...itemFields,
       dx: itemFields.dx.optional(),
       role: itemFields.role.optional(),
       object: spaceObject.optional().describe('space: an object with exactly one of body or src'),
+      element: decorationElement.optional(),
+      lift,
       id: z.string().optional(),
       page,
     })
     .describe(
-      'Add a platformer item (requires stop, dx and role) or a 3D space object (requires object). Returns its id',
+      'Add a platformer item (stop, dx, role: coin, block, hazard, step, gap, prop), a 3D space object (object) or a canvas decoration (element, lift?). Returns its id',
     ),
   setStageItem: z
     .object({
@@ -273,14 +327,21 @@ const STAGE_OP_SCHEMAS = {
       ),
       spin: spin.describe('space: degrees per second about its own Y'),
       name: name.describe('space: the name of the object'),
+      element: z
+        .record(z.string(), z.unknown())
+        .optional()
+        .describe(
+          "canvas: fields merged into the decoration's element (x, y, width, height, rotation, text, fill…)",
+        ),
+      lift: nullable(lift.unwrap()),
       page,
     })
     .describe(
-      'Edit a platformer item or a 3D space object and its pose or motion at a stop; null clears a field (one undo step)',
+      'Edit a platformer item, a 3D space object (its pose or motion at a stop) or a canvas decoration; null clears a field (one undo step)',
     ),
   removeStageItem: z
     .object({ op: z.literal('removeStageItem'), id: z.string(), page })
-    .describe('Remove a platformer item or a 3D space object'),
+    .describe('Remove a platformer item, a 3D space object or a canvas decoration'),
 } as const
 
 type StageOp = {
@@ -314,6 +375,14 @@ function newStage(
   old: Stage | undefined,
 ) {
   const same = old?.kind === kind ? old : undefined
+  if (kind === 'canvas') {
+    const prev = same?.kind === 'canvas' ? same : undefined
+    const { plane, card, depth, tiltAtRest } = op
+    const fields = Object.entries({ plane, card, depth, tiltAtRest }).filter(
+      ([, v]) => v !== undefined,
+    )
+    return { ...prev, kind, ...Object.fromEntries(fields) }
+  }
   if (kind === 'model') {
     const prev = same?.kind === 'model' ? same : undefined
     const src = op.src ?? prev?.src ?? ''
@@ -454,20 +523,51 @@ function applyStageOp(doc: ArtboardDocument, op: StageOp): OpRecord {
   if (op.op === 'setStageStop') {
     knownStop(stops, op.stop)
     if (op.ease && !isEasingId(op.ease)) throw new OpError(`ease: "${op.ease}" is no easing`)
-    const { op: _op, stop: id, page: _page, city, globe, ...patch } = op
+    const { op: _op, stop: id, page: _page, city, globe, board: place, ...patch } = op
     if (city !== undefined && globe !== undefined) throw new OpError('city: give city or globe')
     if ((city !== undefined || globe !== undefined) && stage.kind !== 'space')
       throw new OpError('city and globe belong to a 3D space stage')
-    const place =
+    const over =
       city !== undefined ? cityGlobe(city) : globe ? cleanSpaceStop({ globe }).globe : globe
-    setStageStop(doc, id, { ...patch, ...(place !== undefined ? { globe: place } : {}) }, target)
+    // a canvas keeps its boards on the stage, a space on each stop (10.1, 9.1)
+    let board: unknown
+    if (place !== undefined) {
+      if (stage.kind === 'canvas') {
+        if (place && !('x' in place))
+          throw new OpError('board: a canvas board is {x, y, rotation?, scale?, fill?}')
+        setCanvasBoard(stage, id, place as Parameters<typeof setCanvasBoard>[2])
+      } else if (stage.kind === 'space') {
+        if (place && !('at' in place))
+          throw new OpError('board: a space board is {at, turn?, scale?}')
+        board = place
+      } else throw new OpError('board: boards belong to a canvas or a 3D space stage')
+    }
+    const stopPatch = {
+      ...patch,
+      ...(board !== undefined ? { board } : {}),
+      ...(over !== undefined ? { globe: over } : {}),
+    }
+    if (Object.keys(stopPatch).length)
+      setStageStop(doc, id, stopPatch as Parameters<typeof setStageStop>[2], target)
     return { op: op.op, id }
   }
+  if (stage.kind === 'canvas') return applyDecorationOp(stage, op)
   if (stage.kind === 'space') return applySpaceItemOp(doc, stage, op, stops)
   if (stage.kind !== 'strip')
-    throw new OpError('items belong to a platformer (strip) or 3D space stage')
+    throw new OpError('items belong to a platformer (strip), 3D space or canvas stage')
   if (op.op === 'addStageItem') {
-    const { op: _op, page: _page, object: _object, id, stop, dx, role, ...fields } = op
+    const {
+      op: _op,
+      page: _page,
+      object: _object,
+      element: _element,
+      lift: _lift,
+      id,
+      stop,
+      dx,
+      role,
+      ...fields
+    } = op
     if (stop === undefined || dx === undefined || role === undefined)
       throw new OpError('a platformer item needs stop, dx and role')
     knownStop(stops, stop)
@@ -487,12 +587,40 @@ function applyStageOp(doc: ArtboardDocument, op: StageOp): OpRecord {
       motion: _motion,
       spin: _spin,
       name: _name,
+      element: _element,
+      lift: _lift,
       ...patch
     } = op
     if (!setStripItem(doc, id, patch, target)) throw new OpError(`no item "${id}"`)
     return { op: op.op, id }
   }
   if (!removeStripItem(doc, op.id, target)) throw new OpError(`no item "${op.id}"`)
+  return { op: op.op, id: op.id }
+}
+
+/** a decoration op on a canvas (10.7) */
+function applyDecorationOp(
+  stage: CanvasStage,
+  op: Extract<StageOp, { op: 'addStageItem' | 'setStageItem' | 'removeStageItem' }>,
+): OpRecord {
+  if (op.op === 'addStageItem') {
+    if (!op.element) throw new OpError('element: a canvas decoration is an element')
+    const element = newElementOf({ ...op.element, ...(op.id ? { id: op.id } : {}) })
+    if (typeof element === 'string') throw new OpError(`element: ${element}`)
+    const decoration = { element, ...(op.lift ? { lift: op.lift } : {}) } as CanvasDecoration
+    if (!addCanvasDecoration(stage, decoration))
+      throw new OpError(`id "${element.id}" is already used, or the canvas holds 200 decorations`)
+    return { op: op.op, created: element.id }
+  }
+  if (op.op === 'setStageItem') {
+    const patch = { element: op.element as Partial<CanvasElement> | undefined, lift: op.lift }
+    if (!setCanvasDecoration(stage, op.id, patch)) throw new OpError(`no decoration "${op.id}"`)
+    const d = stage.decorations!.find((x) => x.element.id === op.id)!
+    const problem = elementProblem(d.element)
+    if (problem) throw new OpError(`element: it ${problem}`)
+    return { op: op.op, id: op.id }
+  }
+  if (!removeCanvasDecoration(stage, op.id)) throw new OpError(`no decoration "${op.id}"`)
   return { op: op.op, id: op.id }
 }
 
@@ -524,8 +652,25 @@ function describeStage(stage: Stage, stops: { id: string }[]) {
     stops: stops.map(({ id }) => {
       const { poster: _p, posterOf: _o, ...entry } = stage.stops?.[id] ?? {}
       const own = items.filter((i) => i.stop === id)
-      return { stop: id, ...entry, ...(own.length ? { items: own } : {}) }
+      const board = stage.kind === 'canvas' ? stage.boards?.[id] : undefined
+      return {
+        stop: id,
+        ...entry,
+        ...(own.length ? { items: own } : {}),
+        ...(board ? { board } : {}),
+      }
     }),
+    ...(stage.kind === 'canvas' && stage.decorations?.length
+      ? {
+          decorations: stage.decorations.map(({ element: e, lift }) => ({
+            id: e.id,
+            type: e.type,
+            box: [e.x, e.y, e.width, e.height],
+            ...(e.rotation ? { rotation: e.rotation } : {}),
+            ...(lift ? { lift } : {}),
+          })),
+        }
+      : {}),
   }
 }
 
@@ -540,7 +685,7 @@ function describe(doc: ArtboardDocument): Record<string, unknown> {
 
 const GUIDE = `The continuous stage (docs/spec/slides-stage.md): one scene behind a whole deck, or behind a website page, with a camera stop per slide (per section on a website, top to bottom). Moving to the next slide moves the camera; scrolling a website moves it continuously. The slides' own elements stay ordinary elements. Everything about a move belongs to the stop it arrives at (as a transition is the arriving slide's); the stage's move replaces the slides' transitions.
 
-Kinds: ${KINDS.map((k) => `${k} (${STAGE_KIND_NAMES[k].split('|')[0]})`).join(', ')}. Defaults: strip gap = the slide's width, 1600 ms, glide; model 1400 ms, settle; road gap 3000, 1500 ms, glide; space 1800 ms, glide.
+Kinds: ${KINDS.map((k) => `${k} (${STAGE_KIND_NAMES[k].split('|')[0]})`).join(', ')}. Defaults: strip gap = the slide's width, 1600 ms, glide; model 1400 ms, settle; road gap 3000, 1500 ms, glide; space 1800 ms, glide; canvas 1500 ms, glide.
 
 Recipes:
 - Platformer: setStage {kind:"strip", theme:"meadow"}; per slide setStageStop {stop, gap: 2400} for a longer walk; addStageItem {stop, dx: 600, role:"coin", y: 160} and {role:"block", dx: 900}; the hero jumps every block, hazard and gap on its own. Keep the slide's text off the lower fifth (the ground and the hero).
@@ -548,6 +693,7 @@ Recipes:
 - Depth road: setStage {kind:"road", theme:"neon"}; per slide setStageStop {stop, bend: -0.4} to curve the road, gap for a longer flight. Each slide flies in as a billboard on the road.
 - For 3D space, start with setStage {kind:"space"}. Per slide use setStageStop {stop, board:{at:[x,y,z], turn:[0,ry,0]}} to place its board in the world. A stop without a board stands 3000 units ahead of the previous one, turned as it is. The camera frames each board at rest unless the stop has a view {eye, target, fov}. Keep boards a few thousand units apart and turn them to make the flight curve.
 - For a globe flight, setStage {kind:"space", environment:{sky:"space", stars:0.6}} and addStageItem {object:{body:"earth", pose:{at:[0,0,-6000], scale:4}}}. Per slide use setStageStop {stop, city:"Paris"} to fly over the globe. Use addStageItem {object:{body:"moon", pose:{at:[9000,1500,-14000], scale:1.2}}} and a stop with view {eye, target} to fly to the Moon.
+- Canvas: setStage {kind:"canvas", depth:{tilt:10}}; per slide setStageStop {stop, board:{x, y, rotation, scale}} to place its board on the plane (units: 1 = 1 px of a 1080 px high slide; a board of scale 1 is the slide's size; a stop without a board lies 1350 below the previous one); addStageItem {element:{type:"shape", x, y, width, height, fill}, lift: 200} for decorations between the boards. The camera pans, zooms and turns to frame each board.
 On a website give page (the page whose sections are the stops). design read shows the stage's kind, theme or environment, objects, and stops with their items, boards or views.`
 
 /** the stage op group (design-ops.ts, DesignOpGroup) */

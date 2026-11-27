@@ -1355,6 +1355,7 @@ test('the stage runtimes stay within their budgets', () => {
         site('space-3d'),
         '/r/node_modules/three/build/three.core.js',
       ],
+      'worker:assets/canvas-d.js': [site('canvas')],
     },
     sizes: [
       { file: 'assets/strip-a.js', brotli: 20 * 1024 },
@@ -1362,6 +1363,7 @@ test('the stage runtimes stay within their budgets', () => {
       { file: 'assets/model-c.js', brotli: 150 * 1024 },
       { file: 'assets/space-d.js', brotli: 30 * 1024 },
       { file: 'assets/space-3d-e.js', brotli: 210 * 1024 },
+      { file: 'assets/canvas-d.js', brotli: 6 * 1024 },
     ],
   }
   assert.deepEqual(stageRuntimeChecks(report), {
@@ -1372,6 +1374,7 @@ test('the stage runtimes stay within their budgets', () => {
       model: 150 * 1024,
       space: 30 * 1024,
       'space-3d': 210 * 1024,
+      canvas: 6 * 1024,
     },
   })
   // the 3D space's runtime may hold three.js; the plain one may not
@@ -1383,6 +1386,15 @@ test('the stage runtimes stay within their budgets', () => {
     },
   })
   assert.match(plain.errors.join(), /space stage runtime holds three\.js/)
+  // the canvas runtime stays within 8 KiB (docs/spec/slides-stage.md, 10.5)
+  const canvas = stageRuntimeChecks({
+    ...report,
+    sizes: [...report.sizes.slice(0, 3), { file: 'assets/canvas-d.js', brotli: 9 * 1024 }],
+  })
+  assert.match(
+    canvas.errors.join(),
+    /canvas stage runtime is 9\.0 KiB Brotli, over its budget of 8 KiB/,
+  )
   const big = stageRuntimeChecks({
     ...report,
     sizes: [...report.sizes.slice(1), { file: 'assets/strip-a.js', brotli: 25 * 1024 }],

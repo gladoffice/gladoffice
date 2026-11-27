@@ -19,6 +19,7 @@ import { sanitizeField } from '../lightfield/params'
 import type { StageStopRef } from './track'
 import { MAX_STRIP_ITEMS } from './edit'
 import { cleanSpaceStop, sanitizeSpace } from './space/sanitize'
+import { sanitizeCanvas } from './canvas/sanitize'
 
 /** at most this much SVG in a strip's `assets` (chars) */
 const MAX_ASSET_CHARS = 2 * 1024 * 1024
@@ -227,6 +228,8 @@ export function sanitizeStage(raw: unknown, stops?: readonly StageStopRef[]): St
     }
     case 'space':
       return sanitizeSpace(raw, base, ids)
+    case 'canvas':
+      return sanitizeCanvas(raw, base, ids)
     default:
       return null
   }
@@ -242,12 +245,13 @@ function rekeyStops<T>(entries: Record<string, T>, ids: ReadonlyMap<string, stri
 }
 
 /**
- * A copy of `stage` with its stops, strip items and space poses under new ids. Entries
+ * A copy of `stage` with its stops, strip items, space poses and canvas boards under new ids. Entries
  * whose stop has no new id are dropped (docs/spec/slides-stage.md, 4.1 and 9.1).
  */
 export function rekeyStage(stage: Stage, ids: ReadonlyMap<string, string>): Stage {
   const copy = structuredClone(stage)
   if (copy.stops) copy.stops = rekeyStops(copy.stops, ids)
+  if (copy.kind === 'canvas' && copy.boards) copy.boards = rekeyStops(copy.boards, ids)
   if (copy.kind === 'strip' && copy.items)
     copy.items = copy.items.flatMap((item) => {
       const to = ids.get(item.stop)

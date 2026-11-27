@@ -10,6 +10,7 @@ import roadUrl from './road.ts?worker&url'
 import modelUrl from './model.ts?worker&url'
 import spaceUrl from './space.ts?worker&url'
 import space3dUrl from './space-3d.ts?worker&url'
+import canvasUrl from './canvas.ts?worker&url'
 
 const URLS: Record<StageRuntime, string> = {
   strip: stripUrl,
@@ -17,6 +18,7 @@ const URLS: Record<StageRuntime, string> = {
   model: modelUrl,
   space: spaceUrl,
   'space-3d': space3dUrl,
+  canvas: canvasUrl,
 }
 
 /** the runtime of one kind, as the text of its module */

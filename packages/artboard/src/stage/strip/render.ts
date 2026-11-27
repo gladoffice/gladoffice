@@ -35,9 +35,7 @@ const PIXELATED = ' style="image-rendering:pixelated"'
 
 /** one placed picture */
 export function pieceMarkup(piece: Piece, ids: StripIds): string {
-  const flip = piece.flip
-    ? ` transform="translate(${n(2 * piece.x + piece.w)} 0) scale(-1 1)"`
-    : ''
+  const flip = piece.flip ? ` transform="translate(${n(2 * piece.x + piece.w)} 0) scale(-1 1)"` : ''
   const opacity = piece.opacity !== undefined ? ` opacity="${n(piece.opacity)}"` : ''
   return `<use href="#${ids.symbol(piece.url)}" x="${n(piece.x)}" y="${n(piece.y)}" width="${n(piece.w)}" height="${n(piece.h)}"${flip}${opacity}${piece.pixel ? PIXELATED : ''}/>`
 }
@@ -66,7 +64,10 @@ export function groundMarkup(scene: StripScene, ids: StripIds): string {
   // the gaps' pits first, a little below the ground's top, under the runs' edges
   const out: string[] = scene.obstacles
     .filter((o) => o.role === 'gap')
-    .map((o) => `<rect x="${n(o.left)}" y="${n(groundY + 0.03 * H)}" width="${n(o.right - o.left)}" height="${n(H - groundY)}" fill="${scene.theme.pit}"/>`)
+    .map(
+      (o) =>
+        `<rect x="${n(o.left)}" y="${n(groundY + 0.03 * H)}" width="${n(o.right - o.left)}" height="${n(H - groundY)}" fill="${scene.theme.pit}"/>`,
+    )
   if (style.kind === 'tiles' && scene.tiles) {
     const fill = `${ids.prefix}fill`
     out.push(
@@ -74,7 +75,9 @@ export function groundMarkup(scene: StripScene, ids: StripIds): string {
     )
     for (const run of ground) {
       const top = groundY - run.height
-      out.push(`<rect x="${n(run.a)}" y="${n(top + tile)}" width="${n(run.b - run.a)}" height="${n(H - top)}" fill="url(#${fill})"/>`)
+      out.push(
+        `<rect x="${n(run.a)}" y="${n(top + tile)}" width="${n(run.b - run.a)}" height="${n(H - top)}" fill="url(#${fill})"/>`,
+      )
       for (let x = run.a; x < run.b - 0.5; x += tile) {
         const column = Math.round(x / tile)
         const url =
@@ -82,7 +85,10 @@ export function groundMarkup(scene: StripScene, ids: StripIds): string {
             ? scene.tiles.left
             : run.openRight && x + tile >= run.b - 0.5
               ? scene.tiles.right
-              : scene.tiles.top[((column % scene.tiles.top.length) + scene.tiles.top.length) % scene.tiles.top.length]!
+              : scene.tiles.top[
+                  ((column % scene.tiles.top.length) + scene.tiles.top.length) %
+                    scene.tiles.top.length
+                ]!
         out.push(pieceMarkup({ url, x, y: top, w: tile, h: tile, pixel: true }, ids))
       }
     }
@@ -99,26 +105,45 @@ export function groundMarkup(scene: StripScene, ids: StripIds): string {
     const a = run.openLeft ? run.a : run.a - 1
     const x = n(a)
     const w = n((run.openRight ? run.b : run.b + 1) - a)
-    out.push(`<rect x="${x}" y="${n(top)}" width="${w}" height="${n(H - top + 1)}" fill="${style.fill}"/>`)
+    out.push(
+      `<rect x="${x}" y="${n(top)}" width="${w}" height="${n(H - top + 1)}" fill="${style.fill}"/>`,
+    )
     if (style.deep)
-      out.push(`<rect x="${x}" y="${n(deep)}" width="${w}" height="${n(H - deep + 1)}" fill="${style.deep}"/>`)
+      out.push(
+        `<rect x="${x}" y="${n(deep)}" width="${w}" height="${n(H - deep + 1)}" fill="${style.deep}"/>`,
+      )
   }
   // then the edges, exactly over each run (neighbours' edges are at other heights)
   for (const run of ground) {
     const top = groundY - run.height
     const w = run.b - run.a
-    out.push(`<rect x="${n(run.a)}" y="${n(top)}" width="${n(w)}" height="${n(edge)}" fill="${style.edge}"/>`)
+    out.push(
+      `<rect x="${n(run.a)}" y="${n(top)}" width="${n(w)}" height="${n(edge)}" fill="${style.edge}"/>`,
+    )
     if (style.line) {
-      out.push(`<rect x="${n(run.a)}" y="${n(top - line / 2)}" width="${n(w)}" height="${n(line)}" fill="${style.line}"/>`)
-      for (const [open, x] of [[run.openLeft, run.a], [run.openRight, run.b - line]] as const)
-        if (open) out.push(`<rect x="${n(x)}" y="${n(top)}" width="${n(line)}" height="${n(H - top + 1)}" fill="${style.line}"/>`)
+      out.push(
+        `<rect x="${n(run.a)}" y="${n(top - line / 2)}" width="${n(w)}" height="${n(line)}" fill="${style.line}"/>`,
+      )
+      for (const [open, x] of [
+        [run.openLeft, run.a],
+        [run.openRight, run.b - line],
+      ] as const)
+        if (open)
+          out.push(
+            `<rect x="${n(x)}" y="${n(top)}" width="${n(line)}" height="${n(H - top + 1)}" fill="${style.line}"/>`,
+          )
     }
   }
   return out.join('')
 }
 
 /** a layer's static content (the near layer's ground and items; coins in their pop groups) */
-export function layerContent(scene: StripScene, layer: Exclude<StripLayerName, 'sky'>, ids: StripIds, shot?: StripShot): string {
+export function layerContent(
+  scene: StripScene,
+  layer: Exclude<StripLayerName, 'sky'>,
+  ids: StripIds,
+  shot?: StripShot,
+): string {
   const parts: string[] = []
   if (layer === 'near') parts.push(groundMarkup(scene, ids))
   for (const piece of scene.layers[layer]) {
@@ -164,7 +189,8 @@ export function stillSvg(
   const ids = new StripIds('s')
   const sky = skyMarkup(scene, ids)
   const layers = (['far', 'mid', 'near', 'front'] as const).map((layer) => {
-    const content = layerContent(scene, layer, ids, shot) + (layer === 'near' ? heroMarkup(shot) : '')
+    const content =
+      layerContent(scene, layer, ids, shot) + (layer === 'near' ? heroMarkup(shot) : '')
     return `<g transform="translate(${n(layerShift(layer, shot.camX, light))} 0)">${content}</g>`
   })
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(scene.W)} ${n(scene.H)}" width="${n(size.width)}" height="${n(size.height)}" preserveAspectRatio="xMidYMid slice" overflow="hidden"><defs>${ids.defs()}</defs>${sky}${layers.join('')}</svg>`

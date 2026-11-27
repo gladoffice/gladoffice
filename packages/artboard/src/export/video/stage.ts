@@ -20,6 +20,9 @@ export async function stagePlanes(vs: VideoStage): Promise<(t: number) => PlaneS
   // a space reads which boards show from its stage
   if (vs.stage.kind === 'space')
     (await import('../../stage/space/planes')).rememberSpace(vs.track, vs.stage)
+  // a canvas's planes read its boards the same way
+  if (vs.stage.kind === 'canvas')
+    (await import('../../stage/canvas/camera')).rememberCanvas(vs.track, vs.stage)
   return (t) => kind.planes(vs.track, t)
 }
 

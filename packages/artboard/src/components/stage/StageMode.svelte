@@ -20,13 +20,14 @@
    */
   let { narrow = false }: { narrow?: boolean } = $props()
 
-  const KINDS: StageKind[] = ['strip', 'model', 'road', 'space']
+  const KINDS: StageKind[] = ['strip', 'model', 'road', 'space', 'canvas']
   /** the stage a choice sets; the 3D object sets none until its model is picked (4.4) */
   const DEFAULTS: Record<StageKind, Stage | null> = {
     strip: { kind: 'strip', theme: 'meadow' },
     model: null,
     road: { kind: 'road', theme: 'neon' },
     space: { kind: 'space', environment: { theme: 'night' } },
+    canvas: { kind: 'canvas' },
   }
   /** what each kind's preview still draws */
   const SAMPLES: Record<StageKind, Stage> = {
@@ -34,7 +35,10 @@
     model: { kind: 'model', src: '', bounds: { center: [0, 0, 0], radius: 1 } },
     road: DEFAULTS.road!,
     space: DEFAULTS.space!,
+    canvas: DEFAULTS.canvas!,
   }
+  /** a canvas's preview is in flight, so it shows two boards on the plane */
+  const SAMPLE_T: Partial<Record<StageKind, number>> = { canvas: 0.5 }
 
   const target = $derived(stageTarget(editor.doc, editor.page.id))
   const site = $derived(target.page !== undefined)
@@ -97,7 +101,7 @@
               <StageStill
                 stage={sample}
                 track={stageTrack(sample, at.stops, frame)}
-                t={0}
+                t={SAMPLE_T[choice] ?? 0}
                 width={thumb.width}
                 height={thumb.height}
               />

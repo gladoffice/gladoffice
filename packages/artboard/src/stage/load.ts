@@ -23,6 +23,14 @@ const loaders: Record<StageKind, () => Promise<{ kind: StageKindModule }>> = {
       )
       return m
     }),
+  // the editor draws decorations with the SVG export; the exported runtime reads its data
+  canvas: () =>
+    Promise.all([import('./canvas/index'), import('./canvas/paint'), import('./canvas/art')]).then(
+      ([kind, paint, art]) => {
+        paint.setCanvasArt(art.canvasArt)
+        return kind
+      },
+    ),
 }
 
 const loaded = new Map<StageKind, Promise<StageKindModule>>()

@@ -1,0 +1,259 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The canvas kind's camera (docs/spec/slides-stage.md, 10.2 and 10.3), pure: where each board
+ * lies, where the camera is at a driver value, and where any box on the plane shows, as one
+ * CSS transform (the live layer, the planes, the video) or its 2D matrix (the stills).
+ */
+import type { CanvasStage } from '../../types-stage'
+import type { PlaneShot } from '../kind'
+import type { Track } from '../track'
+
+/** plane units: one unit is one pixel of a 1080 px high frame */
+export const UNIT_FRAME = 1080
+/** a board without a place lies this many units below the previous one */
+const BOARD_STEP = 1350
+/** the planes laid out at most */
+const MAX_PLANES = 6
+
+export const CANVAS_DEFAULTS = {
+  plane: '#eeeae3',
+  cardFill: '#ffffff',
+  cardRadius: 24,
+  tilt: 10,
+}
+
+/** a board in its resolved place */
+export interface Board {
+  x: number
+  y: number
+  rotation: number
+  scale: number
+  fill?: string
+}
+
+export interface Camera {
+  /** the frame's centre on the plane, units */
+  x: number
+  y: number
+  /** degrees clockwise */
+  rotation: number
+  /** screen px a unit over unitPx */
+  zoom: number
+  /** the plane's lean, degrees */
+  tiltX: number
+  tiltY: number
+  /** the perspective in CSS px; 0: flat (no depth) */
+  perspective: number
+  /** CSS px a unit at zoom 1 */
+  unit: number
+}
+
+/** a box on the plane: its centre, turn, extra scale and lift */
+export interface PlaneNode {
+  x: number
+  y: number
+  rotation?: number
+  /** of the box's own size (a slide plane: the board's scale) */
+  scale?: number
+  lift?: number
+}
+
+type Size = { width: number; height: number }
+export type Mat = [number, number, number, number, number, number]
+
+const RAD = Math.PI / 180
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+const r4 = (v: number) => Math.round(v * 1e4) / 1e4 || 0
+
+/** CSS px per plane unit for a frame */
+export const unitPx = (frame: Size) => frame.height / UNIT_FRAME
+
+/** every stop's board in the track's order, defaults filled in (10.2) */
+export function canvasBoards(stage: CanvasStage, track: Track): Board[] {
+  const out: Board[] = []
+  for (const stop of track.stops) {
+    const own = stage.boards?.[stop.id]
+    const prev = out[out.length - 1]
+    if (own)
+      out.push({
+        x: own.x,
+        y: own.y,
+        rotation: own.rotation ?? 0,
+        scale: own.scale ?? 1,
+        ...(own.fill ? { fill: own.fill } : {}),
+      })
+    else if (prev) out.push({ x: prev.x, y: prev.y + BOARD_STEP, rotation: 0, scale: 1 })
+    else
+      out.push({
+        x: track.width / unitPx(track) / 2,
+        y: UNIT_FRAME / 2,
+        rotation: 0,
+        scale: 1,
+      })
+  }
+  return out
+}
+
+/** the shortest turn from a to b, degrees */
+const turn = (a: number, b: number) => ((((b - a) % 360) + 540) % 360) - 180
+
+/** (dx, dy) turned by `deg` degrees clockwise */
+const rotate = (dx: number, dy: number, deg: number): [number, number] => {
+  const c = Math.cos(deg * RAD)
+  const s = Math.sin(deg * RAD)
+  return [dx * c - dy * s, dx * s + dy * c]
+}
+
+/** the camera at driver t (10.3); light: never leans */
+export function cameraAt(
+  stage: CanvasStage,
+  track: Track,
+  t: number,
+  opts: { light?: boolean } = {},
+): Camera {
+  const boards = canvasBoards(stage, track)
+  const unit = unitPx(track)
+  const depth = stage.depth
+    ? { tilt: clamp(stage.depth.tilt ?? CANVAS_DEFAULTS.tilt, 0, 20) }
+    : null
+  const perspective = depth ? 2 * track.height : 0
+  const rest = depth && stage.tiltAtRest && !opts.light ? depth.tilt : 0
+  if (!boards.length)
+    return { x: 0, y: 0, rotation: 0, zoom: 1, tiltX: rest, tiltY: 0, perspective, unit }
+  const last = boards.length - 1
+  const c = clamp(t, 0, last)
+  const i = Math.min(Math.floor(c), Math.max(0, last - 1))
+  const u = c - i
+  const a = boards[i]!
+  const b = boards[Math.min(i + 1, last)]!
+  const za = 1 / a.scale
+  const zb = 1 / b.scale
+  // the move seen from the leaving board's camera: the zoom-out bump and the lean's side
+  const [dx, dy] = rotate(b.x - a.x, b.y - a.y, -a.rotation)
+  const zg = Math.sqrt(za * zb)
+  const frameU = { w: track.width / unit, h: UNIT_FRAME }
+  const k = Math.min(3, 0.7 * zg * Math.max(Math.abs(dx) / frameU.w, Math.abs(dy) / frameU.h))
+  const s = Math.sin(Math.PI * u)
+  const lean = depth && !opts.light ? depth.tilt : 0
+  return {
+    x: a.x + (b.x - a.x) * u,
+    y: a.y + (b.y - a.y) * u,
+    rotation: a.rotation + turn(a.rotation, b.rotation) * u,
+    zoom: (za ** (1 - u) * zb ** u) / (1 + k * s),
+    tiltX: rest ? rest * (1 + 0.5 * s) : lean * s,
+    tiltY: 0.5 * lean * s * Math.sign(Math.round(dx)),
+    perspective,
+    unit,
+  }
+}
+
+/** the box's offset from the frame's centre (px), its depth, turn and scale on the screen */
+function place(cam: Camera, node: PlaneNode) {
+  const [sx, sy] = rotate(node.x - cam.x, node.y - cam.y, -cam.rotation)
+  const k = cam.zoom * cam.unit
+  return {
+    x: sx * k,
+    y: sy * k,
+    z: cam.perspective ? (node.lift ?? 0) * k : 0,
+    rotation: (node.rotation ?? 0) - cam.rotation,
+    scale: cam.zoom * (node.scale ?? 1),
+  }
+}
+
+/**
+ * The CSS transform of a box laid out about the frame's centre (its own centre there, origin
+ * its centre) that puts it at `node` under the camera
+ */
+export function canvasTransform(cam: Camera, node: PlaneNode, _frame?: Size): string {
+  const p = place(cam, node)
+  const lean =
+    cam.tiltX || cam.tiltY ? `rotateX(${r4(cam.tiltX)}deg) rotateY(${r4(cam.tiltY)}deg) ` : ''
+  const persp =
+    cam.perspective && (lean || p.z) ? `perspective(${r4(cam.perspective)}px) ${lean}` : ''
+  return `${persp}translate3d(${r4(p.x)}px, ${r4(p.y)}px, ${r4(p.z)}px) rotate(${r4(p.rotation)}deg) scale(${r4(p.scale)})`
+}
+
+/**
+ * The same as a 2D matrix from the box's own px (top left 0, 0) to the frame's: exact when
+ * flat, a leaning box drawn flat through its corners (as the video draws turned planes)
+ */
+export function nodeMatrix(cam: Camera, node: PlaneNode, box: Size, frame: Size): Mat {
+  const p = place(cam, node)
+  const cr = Math.cos(p.rotation * RAD)
+  const sr = Math.sin(p.rotation * RAD)
+  const cx = Math.cos(cam.tiltX * RAD)
+  const sx = Math.sin(cam.tiltX * RAD)
+  const cy = Math.cos(cam.tiltY * RAD)
+  const sy = Math.sin(cam.tiltY * RAD)
+  const at = (lx: number, ly: number): [number, number] => {
+    // scale, turn, move (CSS applies the last function first)
+    let x = (lx * cr - ly * sr) * p.scale + p.x
+    let y = (lx * sr + ly * cr) * p.scale + p.y
+    let z = p.z
+    // rotateY then rotateX, about the frame's centre
+    ;[x, z] = [x * cy + z * sy, -x * sy + z * cy]
+    ;[y, z] = [y * cx - z * sx, y * sx + z * cx]
+    const k = cam.perspective ? cam.perspective / Math.max(1e-3, cam.perspective - z) : 1
+    return [frame.width / 2 + x * k, frame.height / 2 + y * k]
+  }
+  const [x0, y0] = at(-box.width / 2, -box.height / 2)
+  const [x1, y1] = at(box.width / 2, -box.height / 2)
+  const [x2, y2] = at(-box.width / 2, box.height / 2)
+  return [
+    (x1 - x0) / box.width,
+    (y1 - y0) / box.width,
+    (x2 - x0) / box.height,
+    (y2 - y0) / box.height,
+    x0,
+    y0,
+  ]
+}
+
+/** the stage a track was last drawn with (planes get only the track) */
+const stages = new WeakMap<Track, CanvasStage>()
+/** and by its stops, for a host that made its own track of the same stops (a still's, a render's) */
+const byStops = new Map<string, CanvasStage>()
+const stopsKey = (track: Track) => track.stops.map((s) => s.id).join('\n')
+export function rememberCanvas(track: Track, stage: CanvasStage): void {
+  stages.set(track, stage)
+  const key = stopsKey(track)
+  byStops.delete(key)
+  byStops.set(key, stage)
+  // a few stages at once (a deck, a website's pages)
+  if (byStops.size > 32) byStops.delete(byStops.keys().next().value!)
+}
+
+/**
+ * The slides laid out at t (10.4): every board whose box meets the frame (with a 10 % margin),
+ * at most six, the stop nearest t in front
+ */
+export function canvasPlanes(track: Track, t: number): PlaneShot[] {
+  const stage = stages.get(track) ?? byStops.get(stopsKey(track)) ?? { kind: 'canvas' }
+  const cam = cameraAt(stage, track, t)
+  const frame = { width: track.width, height: track.height }
+  const mx = frame.width * 0.1
+  const my = frame.height * 0.1
+  return canvasBoards(stage, track)
+    .map((board, index) => ({ board, index, far: Math.abs(index - t) }))
+    .filter(({ board }) => {
+      const m = nodeMatrix(cam, board, frame, frame)
+      const xs = [m[4], m[4] + m[0] * frame.width, m[4] + m[2] * frame.height]
+      const ys = [m[5], m[5] + m[1] * frame.width, m[5] + m[3] * frame.height]
+      xs.push(xs[1]! + xs[2]! - xs[0]!)
+      ys.push(ys[1]! + ys[2]! - ys[0]!)
+      return (
+        Math.max(...xs) > -mx &&
+        Math.min(...xs) < frame.width + mx &&
+        Math.max(...ys) > -my &&
+        Math.min(...ys) < frame.height + my
+      )
+    })
+    .sort((a, b) => a.far - b.far)
+    .slice(0, MAX_PLANES)
+    .map(({ board, index, far }) => ({
+      index,
+      transform: canvasTransform(cam, board),
+      opacity: 1,
+      z: Math.round(1000 - far * 100),
+    }))
+}

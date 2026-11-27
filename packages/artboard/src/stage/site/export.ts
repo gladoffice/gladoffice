@@ -33,6 +33,12 @@ async function assetsOf(stage: Stage, single: boolean, out: Map<string, string |
   return assets ? { assets } : {}
 }
 
+/** a canvas's decorations as markup for the runtime (10.4); nothing for another kind */
+const artData = async (stage: Stage): Promise<Pick<StageData, 'art'>> =>
+  stage.kind === 'canvas' && stage.decorations?.length
+    ? { art: (await import('../canvas/art')).canvasArtData(stage) }
+    : {}
+
 /** JSON safe inside a script element */
 const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
 
@@ -114,6 +120,7 @@ export async function withStage(
           fillToCss(doc.pages.find((p) => p.id === s.id)!.background),
         ),
         ...(await assetsOf(doc.stage, single, out)),
+        ...(await artData(doc.stage)),
       }
       out.set(
         'index.html',
@@ -151,6 +158,7 @@ export async function withStage(
         ...size,
         stills,
         ...(await assetsOf(stage, single, out)),
+        ...(await artData(stage)),
       }
       // the page's fill under the stage (page fill, stage, content, as in the editor)
       const fill = fillToCss(page.background).replace(/"/g, '&quot;')
