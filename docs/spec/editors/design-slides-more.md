@@ -219,6 +219,12 @@ until a provider is configured`.
   host's settings store (`platform.settings`, IndexedDB; key `artboard.my-templates`), at
   most 30 templates, newest first; it is a cache of the files. Without a store they last
   the session. Export settings includes the key (`apps/web/src/settings/transfer-keys.ts`).
+  The copy is the template's `.glad` file, not the editor's in-memory object (format freeze,
+  2026-11-27): the key holds `{v: 1, files}`, `files` the templates' `.glad` decks as base64
+  strings (a settings export stays JSON), newest first, each read back through the `.glad`
+  reader, so a later version reads them as it reads any file. A list of template objects
+  (written before) is converted once, on the first load; a stored value of a higher `v` is
+  neither shown nor written over. A file that no longer reads is left out of the list.
 - **Using one:** "My templates" heads the Slides Templates panel; a tile applies its
   template through the same choices as a library template (Apply to every slide or this
   slide keeping the content, add its pages, or use its sample content), and its × button
@@ -241,6 +247,7 @@ until a provider is configured`.
   template cache, settings, recent files and recovery copies are kept when space runs low.
 - **Acceptance** (`packages/artboard/src/components/panels/myTemplates.test.ts`):
   `a deck becomes a template of its visible slides without media, notes or comments`,
+  `my templates are stored as .glad files; a stored list of template objects is converted once`,
   `my templates are stored newest first and deleted by id`, `my templates head the Slides
 Templates panel and apply like library templates`, `save as template writes a template
 file and keeps a cached copy`, `open template file applies it like a library template and
