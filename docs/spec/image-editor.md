@@ -155,7 +155,7 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   a right-click, or ArrowDown) opens a small menu, Zoom in and Zoom out, the Zoom tool's
   mode (Tool rail, Zoom tool), opening upward from the bar. Then the shared zoom group
   (`@gladoffice/ui/svelte/ZoomGroup.svelte`, as in the design editor, so the keyboard
-  button sits right before Zoom out, where Present sits there): Zoom out, the slider
+  button sits right before Zoom out; in the design editor Present follows it): Zoom out, the slider
   (10 % at the left end, 100 % at the centre tick, 3200 % at the right; within 4 % of the
   centre it snaps to 100 %), Zoom in, the editable percentage (a click turns it into a
   field: Enter applies the typed percent, clamped to 10–3200 %, Escape restores), **Fit

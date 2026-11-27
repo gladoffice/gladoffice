@@ -150,7 +150,8 @@ from one button, in one place, with one look:
   ("Keyboard shortcuts (?)"; Docs, where `?` is typed text, says Ctrl+/ or ⌘/). It is the
   last control before the zoom group's Zoom out (−) in the editor's bottom bar (where an
   editor has the view tools, Hand and Zoom, they come between it and Zoom out): the status
-  bar of Design, Website & App, Slides and Video (after Present), the image editor, Music,
+  bar of Design, Website & App, Slides and Video (where Present follows it, so Present is the
+  last control before Zoom out; owner request, 2026-11-27), the image editor, Music,
   Docs, Sheets and PDF, and SVG's zoom bar. It carries `data-shortcuts-button`. Where no key
   opens the list (Sheets and PDF: `?` is typed text in a cell or a form field, and Excel and
   Acrobat give the list no key), the tooltip is the name alone. PDF's status bar is 28 px
@@ -192,7 +193,8 @@ and its key`, `the shortcuts button with no key shows its name alone`, `the shor
 shortcuts dialog filters rows by name or keys`, `the shortcuts dialog closes from its close
 button and Escape`; (`packages/artboard/src/components/dialogs/shortcuts-note.test.ts`) `the
 footer keeps the Mac symbols ⌘ and ⌥ off a Mac`; each editor's status bar test `the shortcuts button is the last control
-before Zoom out` (Sheets and PDF: `… and opens the list`); (`apps/sheets/tests/shortcut-rows.test.ts`)
+before Zoom out` (Sheets and PDF: `… and opens the list`; Design, Website & App, Slides and
+Video: `Present follows the shortcuts button and is the last control before Zoom out`); (`apps/sheets/tests/shortcut-rows.test.ts`)
 `every Sheets shortcut row is a key Sheets binds`, `the Sheets list shows the browser's or the
 app's sheet keys`; (`apps/pdf/tests/app/shortcut-rows.test.ts`) `every PDF shortcut row is a key
 the PDF editor handles`.
