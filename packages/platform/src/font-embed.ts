@@ -9,25 +9,34 @@ export type FaceStyle = 'regular' | 'bold' | 'italic' | 'boldItalic'
 
 export const FACE_STYLES: readonly FaceStyle[] = ['regular', 'bold', 'italic', 'boldItalic']
 
+/**
+ * How much of each font goes in (section 3): `font` every slice or the whole face,
+ * `slices` the hosted slices the text touches (device fonts whole), `glyphs` the
+ * characters the text uses.
+ */
+export type FontEmbedScope = 'font' | 'slices' | 'glyphs'
+
+export const FONT_EMBED_SCOPES: readonly FontEmbedScope[] = ['font', 'slices', 'glyphs']
+
 /** The document's stored choice (section 1). */
 export interface FontEmbedSetting {
   /** embed fonts when saving */
   embed: boolean
-  /** only the characters the document uses */
-  subset: boolean
+  /** Whole font, Used slices or Used characters; documents default to `glyphs` */
+  scope: FontEmbedScope
   /** the families chosen; null = the default choice (hosted and stored families) */
   families: string[] | null
 }
 
 export const DEFAULT_FONT_EMBED_SETTING: Readonly<FontEmbedSetting> = Object.freeze({
   embed: false,
-  subset: true,
+  scope: 'glyphs',
   families: null,
 })
 
 /** Whether two settings choose the same; the families in any order. */
 export function sameFontEmbedSetting(a: FontEmbedSetting, b: FontEmbedSetting): boolean {
-  if (a.embed !== b.embed || a.subset !== b.subset) return false
+  if (a.embed !== b.embed || a.scope !== b.scope) return false
   if (a.families === null || b.families === null) return a.families === b.families
   return (
     a.families.length === b.families.length &&

@@ -4,6 +4,7 @@ import {
   type EmbedFace,
   type EmbedFontRow,
   type FaceStyle,
+  type FontEmbedScope,
   type FontEmbedSetting,
   type FontUse,
   type KeptFamily,
@@ -26,8 +27,9 @@ import { chosenFamilies, fontEmbedRows, sourceStatus } from './status'
 
 /**
  * The faces each format writes (docs/spec/font-embedding.md, section 4): static
- * instances at 400 and 700, upright and italic, subset to the document's characters or
- * whole, and the opened file's own faces written back unchanged.
+ * instances at 400 and 700, upright and italic, whole, of the slices the text touches or
+ * cut to its characters (the scope, section 3), and the opened file's own faces written
+ * back unchanged.
  */
 
 const isBold = (style: FaceStyle) => style === 'bold' || style === 'boldItalic'
@@ -44,8 +46,8 @@ const FALLBACK: Record<FaceStyle, readonly FaceStyle[]> = {
   boldItalic: ['boldItalic', 'bold', 'italic', 'regular'],
 }
 
-/** A face a source can cut: to `text` (plus the space), or whole (null). */
-type Cut = (text: string | null) => Promise<Uint8Array>
+/** A face a source cuts for `text` (plus the space) as `scope` says. */
+type Cut = (text: string, scope: FontEmbedScope) => Promise<Uint8Array>
 /** A family's face for a style, or null when the family has none. */
 type Source = (style: FaceStyle) => Promise<Cut | null>
 
@@ -80,7 +82,7 @@ function hostedSource(family: string): Source {
     if (!faces) throw new Error(`No faces for ${family}`)
     const pick = hostedStyle(faces.faces, style)
     if (!pick) return null
-    return async (text) => {
+    return async (text, scope) => {
       const files = new Map<HostedFace, Promise<Uint8Array>>()
       const file = (face: HostedFace) => {
         let read = files.get(face)
@@ -99,29 +101,40 @@ function hostedSource(family: string): Source {
         if (!map) maps.set(face, (map = characterMap(await file(face))))
         return map
       }
-      let chars: string
-      if (text === null) {
+      const charsOf = async (list: readonly HostedFace[]) => {
         const all = new Set<number>()
-        for (const face of pick.faces) for (const code of (await mapOf(face)).keys()) all.add(code)
-        chars = ''
+        for (const face of list) for (const code of (await mapOf(face)).keys()) all.add(code)
+        let chars = ''
         for (const code of all) chars += String.fromCodePoint(code)
-      } else chars = [...new Set(`${text} `)].join('')
+        return chars
+      }
       // a character a slice's range claims but its file lacks goes to another slice that has it
-      const parts = new Map<HostedFace, string>()
-      for (const [face, part] of sliceText(faces, pick.faces, chars)) {
-        const map = await mapOf(face)
-        for (const char of part) {
-          let owner = face
-          if (!map.has(char.codePointAt(0)!))
-            for (const other of [...pick.faces].reverse()) {
-              if (other === face || !sliceText(faces, [other], char).size) continue
-              if ((await mapOf(other)).has(char.codePointAt(0)!)) {
-                owner = other
-                break
+      const partition = async (chars: string, within: readonly HostedFace[]) => {
+        const parts = new Map<HostedFace, string>()
+        for (const [face, part] of sliceText(faces, within, chars)) {
+          const map = await mapOf(face)
+          for (const char of part) {
+            let owner = face
+            if (!map.has(char.codePointAt(0)!))
+              for (const other of [...within].reverse()) {
+                if (other === face || !sliceText(faces, [other], char).size) continue
+                if ((await mapOf(other)).has(char.codePointAt(0)!)) {
+                  owner = other
+                  break
+                }
               }
-            }
-          parts.set(owner, (parts.get(owner) ?? '') + char)
+            parts.set(owner, (parts.get(owner) ?? '') + char)
+          }
         }
+        return parts
+      }
+      let parts: Map<HostedFace, string>
+      if (scope === 'font') parts = await partition(await charsOf(pick.faces), pick.faces)
+      else {
+        parts = await partition([...new Set(`${text} `)].join(''), pick.faces)
+        // Used slices: every character of each slice the text touches
+        const touched = pick.faces.filter((face) => parts.has(face))
+        if (scope === 'slices') parts = await partition(await charsOf(touched), touched)
       }
       // the slice drawing the space first: its GSUB, GPOS and GDEF serve the merged face
       const ordered = [...parts].sort(([, a], [, b]) => +b.includes(' ') - +a.includes(' '))
@@ -143,8 +156,9 @@ function deviceSource(family: string): Source {
     const { bytes, faceIndex } = file
     const own = faceStyle(bytes, faceIndex)
     if (isItalic(style) !== own.italic || isBold(style) !== own.weight >= 600) return null
-    return async (text) => {
-      const whole = text === null || forbidsSubsetting(bytes, faceIndex)
+    return async (text, scope) => {
+      // a device font has no slices: whole unless cut to the characters
+      const whole = scope !== 'glyphs' || forbidsSubsetting(bytes, faceIndex)
       const chars = whole ? faceCharacters(bytes, faceIndex) : [...new Set(`${text} `)].join('')
       return subset.subset(bytes, chars, { faceIndex, weight: own.weight })
     }
@@ -157,7 +171,7 @@ async function familyEmbed(
   text: Partial<Record<FaceStyle, string>>,
   stored: readonly StoredFace[],
   source: Source | null,
-  whole: boolean,
+  scope: FontEmbedScope,
 ): Promise<EmbedFace[]> {
   const storedOf = (style: FaceStyle) => stored.find((face) => face.style === style)
   const cuts = new Map<FaceStyle, Promise<Cut | null>>()
@@ -185,7 +199,7 @@ async function familyEmbed(
     if (own) {
       const needs = chars !== undefined && missingCharacters(own.bytes, chars) !== ''
       const cut = needs ? await cutOf(style).catch(() => null) : null
-      const bytes = cut && (await cut(whole ? null : chars!).catch(() => null))
+      const bytes = cut && (await cut(chars!, scope).catch(() => null))
       out.push(
         bytes
           ? { family, style, bytes, stored: false }
@@ -195,7 +209,7 @@ async function familyEmbed(
     }
     if (chars === undefined) continue
     const cut = await cutOf(style)
-    if (cut) out.push({ family, style, bytes: await cut(whole ? null : chars), stored: false })
+    if (cut) out.push({ family, style, bytes: await cut(chars, scope), stored: false })
   }
   return out
 }
@@ -238,7 +252,7 @@ export async function embedFaces(
     const source =
       from === 'hosted' ? hostedSource(family) : from === 'device' ? deviceSource(family) : null
     try {
-      const written = await familyEmbed(family, texts.get(key) ?? {}, own, source, !setting.subset)
+      const written = await familyEmbed(family, texts.get(key) ?? {}, own, source, setting.scope)
       if (written.length) faces.push(...written)
       else kept.push({ family, reason: 'unreadable' })
     } catch {

@@ -2,7 +2,7 @@
 <!-- The font embedding row and list (docs/spec/font-embedding.md, 2 and 3), shared by the
      shell's Save As, File › Document properties and the SVG export. The "Embed fonts" switch;
      when on, every family the document uses with its status, a checkbox where it can be
-     embedded, `*` after device fonts with one footnote, and "Only the characters used".
+     embedded, `*` after device fonts with one footnote, and How much of each font.
      Carries no translations: its English strings (FONT_EMBED_STRINGS) go through `t`.
      Styled with the @gladoffice/ui tokens, which the host page loads. -->
 <script lang="ts">
@@ -15,13 +15,14 @@
   } from '@gladoffice/platform/font-embed'
   import { listAllDeviceFonts } from './device'
   import { EMBED_STATUS_TEXT } from './embed-strings'
+  import FontScopeChoice from './FontScopeChoice.svelte'
 
   let {
     embedding,
     onChange,
     t = format,
     switchRow = true,
-    subsetOption = true,
+    scopeOption = true,
   }: {
     /** the editor's rows and stored setting; undefined while they are read */
     embedding: FontEmbedState | undefined
@@ -31,8 +32,8 @@
     t?: (source: string, params?: Params) => string
     /** false: no switch, the list always shows (the SVG export's Embed fonts choice) */
     switchRow?: boolean
-    /** false: no "Only the characters used" */
-    subsetOption?: boolean
+    /** false: no How much of each font */
+    scopeOption?: boolean
   } = $props()
 
   const propsId = $props.id()
@@ -151,16 +152,13 @@
         </p>
       {/if}
     {/if}
-    {#if subsetOption}
-      <label class="font-embed-subset">
-        <input
-          type="checkbox"
-          checked={setting?.subset ?? true}
-          disabled={!setting}
-          onchange={(event) => change({ subset: event.currentTarget.checked })}
-        />
-        <span>{t('Only the characters used')}</span>
-      </label>
+    {#if scopeOption}
+      <FontScopeChoice
+        scope={setting?.scope ?? 'glyphs'}
+        disabled={!setting}
+        {t}
+        onChange={(scope) => change({ scope })}
+      />
     {/if}
   {/if}
 </div>
@@ -173,8 +171,7 @@
     font-size: var(--text-md);
     color: var(--text);
   }
-  .font-embed-switch,
-  .font-embed-subset {
+  .font-embed-switch {
     display: flex;
     align-items: center;
     gap: var(--space-3);
