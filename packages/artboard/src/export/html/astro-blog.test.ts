@@ -243,4 +243,16 @@ describe('the Astro project’s standard pages (website-app.md, Export › Astro
     expect(two).toContain(':root:not([data-theme="light"]) .article__title{color:')
     expect(two).toContain(':root[data-theme="dark"] .article__title{color:')
   })
+
+  it("a post's address in the Astro project is the HTML export's", () => {
+    const doc = site({ lists: true })
+    const paths = htmlPageFiles(doc, 'site').filter((f) => f.startsWith('blog/'))
+    expect(paths).toEqual(['blog/first-steps/index.html', 'blog/second/index.html'])
+    const { files } = project(doc)
+    for (const path of paths) {
+      const slug = path.split('/')[1]
+      expect(files.has(`src/content/posts/${slug}.md`), slug).toBe(true)
+    }
+    expect(text(files, 'src/pages/index.astro')).toContain('href="/blog/first-steps/"')
+  })
 })

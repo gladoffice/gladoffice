@@ -6,7 +6,7 @@
  * file the page reads, its CSS to `src/styles/`, everything else to `public/` unchanged.
  */
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import { blogFiles, blogRoutes, type AstroBlog } from './astro-blog'
+import { blogFiles, type AstroBlog } from './astro-blog'
 
 type Files = Map<string, string | Uint8Array>
 
@@ -299,25 +299,15 @@ The texts, pictures and design are yours; GladOffice adds no licence to them. Th
 export function astroProject(folder: Files, name: string, blog?: AstroBlog): Files {
   const out: Files = new Map()
   const styles: string[] = []
-  // the posts are Markdown at blog/<slug>/; a designed page named like a route gets "-page"
+  // the posts are Markdown at blog/<slug>/ (the HTML export's own paths; pageSlugs already
+  // gave a designed page named like a route "-page")
   const moved = new Map<string, string>(blog?.posts.map((p) => [p.file, `/blog/${p.slug}/`]))
-  const taken = new Set(blog ? blogRoutes(blog) : [])
-  const slugOf = new Map<string, string>()
   // the home page's header and footer bands (`withBands`) are components, not pages
   const bands = new Map<string, [string, string, boolean]>()
   if (blog?.header) bands.set(blog.header, ['SiteHeader', 'header', true])
   if (blog?.footer) bands.set(blog.footer, ['SiteFooter', 'footer', false])
-  for (const path of folder.keys()) {
-    if (!path.endsWith('.html') || moved.has(path) || bands.has(path)) continue
-    const slug = path.slice(0, -'.html'.length)
-    let to = slug
-    if (taken.has(slug))
-      for (let n = 1; folder.has(`${to}.html`); n++) to = `${slug}-page${n > 1 ? `-${n}` : ''}`
-    slugOf.set(path, to)
-    if (to !== slug) moved.set(path, `${to}.html`)
-  }
   for (const [path, data] of folder) {
-    const css = /^(?:css\/)?([^/]+\.css)$/.exec(path)
+    const css = /^css\/(.+)\.css$/.exec(path)
     const band = bands.get(path)
     if (band && typeof data === 'string') {
       const own = `${path.slice(0, -'.html'.length)}.css`
@@ -326,20 +316,18 @@ export function astroProject(folder: Files, name: string, blog?: AstroBlog): Fil
         bandComponent(data, band[1], folder.has(`css/${own}`) ? own : undefined, band[2], moved),
       )
     } else if (path.endsWith('.html') && typeof data === 'string') {
-      const slug = slugOf.get(path)
-      if (!slug) continue
-      const own = path.slice(0, -'.html'.length)
-      const page = astroPage(data, slug, folder.has(`css/${own}.css`), moved)
+      if (moved.has(path)) continue
+      const slug = path.slice(0, -'.html'.length)
+      const page = astroPage(data, slug, folder.has(`css/${slug}.css`), moved)
       out.set(`src/pages/${slug}.astro`, page.astro)
       out.set(`src/content/${slug}.json`, page.json)
     } else if (path === 'README.md') out.set('DESIGN.md', data)
-    else if (css && typeof data === 'string') {
-      const html = path.startsWith('css/') ? `${css[1]!.slice(0, -4)}.html` : ''
-      // a post's page CSS goes with its page; a renamed page's follows its name
-      if (html && folder.has(html) && !slugOf.has(html) && !bands.has(html)) continue
-      if (html && slugOf.has(html)) css[1] = `${slugOf.get(html)}.css`
-      out.set(`src/styles/${css[1]}`, rootUrls(data, path.startsWith('css/') ? 'css/' : ''))
-      if (path === 'tokens.css' || path === 'css/site.css') styles.push(css[1]!)
+    else if ((css || path === 'tokens.css') && typeof data === 'string') {
+      // a post's page CSS goes with its page
+      if (css && moved.has(`${css[1]}.html`)) continue
+      const name = css ? `${css[1]}.css` : path
+      out.set(`src/styles/${name}`, rootUrls(data, css ? 'css/' : ''))
+      if (path === 'tokens.css' || path === 'css/site.css') styles.push(name)
     } else out.set(`public/${path}`, data)
   }
   // tokens before the shared CSS, as the folder's pages link them

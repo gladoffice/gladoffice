@@ -17,7 +17,6 @@ import type { StandardStrings } from '../../site/standard-strings'
 import { BREAKPOINTS } from '../../layout/breakpoints'
 import { isRtlDocument } from '../../layout/direction'
 import { isPlainColor } from '../../text/runs'
-import { slugify } from './assets'
 import { BAND_PAGES, otherSchemeCss } from './astro-bands'
 
 type Files = Map<string, string | Uint8Array>
@@ -161,18 +160,11 @@ export function astroBlog(
   const switches = doc.site?.standardPages
   const posts = postsOf(doc)
   if (!switches?.article && !switches?.lists && !posts.length) return undefined
-  // each post's address: blog/<slug>/, never a number (those are the list's pages)
-  const used = new Set<string>()
-  const slugs = new Map(
-    posts.map((page, i) => {
-      const base = slugify(page.name || textOf(page, 'title') || '') || `post-${i + 1}`
-      let slug = /^\d+$/.test(base) ? `post-${base}` : base
-      for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`
-      used.add(slug)
-      return [page.id, slug]
-    }),
-  )
   const files = new Map(doc.pages.map((p, i) => [p.id, pageFiles[i]!]))
+  // each post's address is the HTML export's (pageSlugs): blog/<slug>/
+  const slugs = new Map(
+    posts.map((page) => [page.id, /^blog\/([^/]+)\/index\.html$/.exec(files.get(page.id)!)![1]!]),
+  )
   const url = (href: string) => {
     if (!href.startsWith('page:')) return /^(https?:|mailto:|tel:|#)/i.test(href) ? href : null
     const id = href.slice('page:'.length)
@@ -624,12 +616,6 @@ export async function GET(context: APIContext) {
   return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } })
 }
 `
-
-/** the generated pages' route names a designed page must not take */
-export const blogRoutes = (blog: AstroBlog) => [
-  ...(blog.lists ? ['blog', 'category', 'tag'] : ['blog']),
-  ...(blog.notFound ? ['404'] : []),
-]
 
 /** the project's files for `blog`: collection, posts, layout, routes, styles and texts */
 export function blogFiles(blog: AstroBlog): Files {
