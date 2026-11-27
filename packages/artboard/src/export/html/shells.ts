@@ -599,7 +599,17 @@ const PAGE_RUNTIME = `
     if (!to || (to !== root && !frame.contains(to))) return;
     e.preventDefault();
     var query = a.getAttribute('data-arrive');
-    go(to, MOTION === 'full' && !query);
+    if (a.classList.contains('gl-skip')) {
+      // The landmark has no box of its own. Start reading at its first rendered content.
+      var first = Array.prototype.find.call(to.children, function (el) {
+        return el.matches('[data-el-id],.r-sec') && el.getClientRects().length && !el.hasAttribute('aria-hidden');
+      });
+      if (first) {
+        first.tabIndex = -1;
+        first.focus({ preventScroll: true });
+        go(first, false);
+      }
+    } else go(to, MOTION === 'full' && !query);
     if (mode === 'app' && query) arrive(query);
     if (history.replaceState) try { history.replaceState(null, '', a.getAttribute('href')); } catch (x) {}
   });

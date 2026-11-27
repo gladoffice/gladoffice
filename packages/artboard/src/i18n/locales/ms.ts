@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { MessageKey } from '../en'
+import type { en } from '../en'
 
 export default {
   // ── website and app form controls
@@ -708,6 +708,8 @@ export default {
   'Color single values': 'Warnakan nilai individu',
   Pause: 'Jeda',
   'Menu|site navigation': 'Menu',
+  'Skip to content': 'Terus ke kandungan',
+  'Main|website export navigation': 'Utama',
   'Switch Row/Column': 'Tukar Baris/Lajur',
   'Apply to all pages': 'Guna pada semua halaman',
   Subscript: 'Subskrip',
@@ -3133,4 +3135,4 @@ export default {
   'Pictures|look group': 'Gambar',
   'Inspired by|look group': 'Inspirasi',
   'Memes & jokes|look group': 'Meme dan jenaka',
-} satisfies Record<MessageKey, string>
+} satisfies Record<keyof typeof en, string>

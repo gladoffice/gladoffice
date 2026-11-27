@@ -142,6 +142,12 @@ export function authorProblem(author) {
  * `poster-x.json`) used only for the id==filename check. Returns error strings; notes
  * that never fail a template (a field its kind ignores) go into `notes` when given.
  */
+/**
+ * warnings a template is not refused for: an ignored field, and the semantic websites checks
+ * while the templates are relabelled (template-semantics.md, Semantic websites, Checks)
+ */
+const NOTE_CODES = new Set(['ignored', 'semantics'])
+
 export function validateTemplate(t, fname, cat, notes = []) {
   const errors = []
   const expectedId = String(fname).replace(/\.json$/, '')
@@ -258,9 +264,9 @@ export function validateTemplate(t, fname, cat, notes = []) {
     ...scrollFadeProblems(t),
     ...scaledTextProblems(t),
     ...pages.errors,
-    ...pages.warnings.filter((w) => w.code !== 'ignored').map(({ message }) => message),
+    ...pages.warnings.filter((w) => !NOTE_CODES.has(w.code)).map(({ message }) => message),
   )
-  notes.push(...pages.warnings.filter((w) => w.code === 'ignored').map(({ message }) => message))
+  notes.push(...pages.warnings.filter((w) => NOTE_CODES.has(w.code)).map(({ message }) => message))
   if (!Array.isArray(t.pages) || !t.pages.length) return errors
   errors.push(...colorSchemeProblems(t))
   errors.push(...embeddedPictureProblems(t))
@@ -399,7 +405,8 @@ function synthProblems(synth) {
   if (!RECIPES.includes(synth.recipe)) bad.push(`a recipe of ${RECIPES.join(', ')}`)
   if (synth.params !== undefined && !isObject(synth.params)) bad.push('params an object')
   if (!(Number.isInteger(synth.seed) && synth.seed >= 0)) bad.push('seed a whole number ≥ 0')
-  if (!(finite(synth.gainDb) && synth.gainDb >= -60 && synth.gainDb <= 12)) bad.push('gainDb -60 to 12')
+  if (!(finite(synth.gainDb) && synth.gainDb >= -60 && synth.gainDb <= 12))
+    bad.push('gainDb -60 to 12')
   if (synth.pan !== undefined && !(finite(synth.pan) && synth.pan >= -1 && synth.pan <= 1))
     bad.push('pan -1 to 1')
   return bad
@@ -441,7 +448,9 @@ export function soundProblems(t, cat = {}) {
   sounds ??= soundCatalog()
   if (t.audio !== undefined) {
     if (!Array.isArray(t.audio) || t.audio.length > CLIP_GUARD)
-      out.push(`audio must be an array (at most ${CLIP_GUARD} clips, a guard against corrupt files)`)
+      out.push(
+        `audio must be an array (at most ${CLIP_GUARD} clips, a guard against corrupt files)`,
+      )
     else {
       const ids = new Set()
       t.audio.forEach((c, i) => {

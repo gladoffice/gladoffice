@@ -9,6 +9,7 @@ import {
   APP_PAGE_ROLES,
   DECK_PAGE_ROLES,
   PAGE_ROLES,
+  PAGE_ROLES_BY_KIND as KIND_PAGE_ROLES,
   SITE_PAGE_ROLES,
   type ElementRole,
   type PageRole,
@@ -19,15 +20,6 @@ import { uid } from '../utils/id'
 import { fitScriptFonts } from './script-fonts'
 
 type DeckPageRole = (typeof DECK_PAGE_ROLES)[number]
-
-/** the page roles of a kind of document (a design's pages have none) */
-const KIND_PAGE_ROLES: Record<DocKind, readonly PageRole[]> = {
-  deck: DECK_PAGE_ROLES,
-  site: SITE_PAGE_ROLES,
-  app: APP_PAGE_ROLES,
-  design: [],
-  video: [],
-}
 
 /** One page's content (a slide, a design page, a website page, an app screen), by role. */
 export interface ContentSlide {
@@ -232,7 +224,7 @@ export function ruleRole(
   if (kind === 'design' || kind === 'video') return undefined
   if (kind === 'site') {
     if (index === 0) return 'home'
-    if (slide.items?.some((i) => i.price)) return 'pricing'
+    if (slide.items?.some((i) => i.price)) return 'services'
     if (slide.people) return 'about'
     if (slide.contact && !slide.items) return 'contact'
     return slide.items ? 'services' : 'other'
@@ -272,11 +264,12 @@ const DECK_CRITERIA: Record<DeckPageRole, string> = {
 const SITE_CRITERIA: Record<(typeof SITE_PAGE_ROLES)[number], string> = {
   home: 'the front page: what it is, the main sections and a call to action',
   about: 'who is behind it: story, team, values',
-  services: 'what is offered: services, products or features',
+  services: 'what is offered: services, products, features, plans or prices',
   work: 'past work: a portfolio, projects or case studies',
-  pricing: 'plans or prices to choose from',
-  contact: 'how to get in touch: address, e-mail, phone, a form',
-  blog: 'articles or news',
+  contact: 'how to get in touch: address, e-mail, phone, a form, a visit or a booking',
+  events: 'dated events: a programme, sessions, fixtures or a calendar',
+  article: 'one article or a text page (about, imprint, privacy, terms)',
+  archive: 'a list of articles or news, by category or tag',
   other: 'anything else',
 }
 const APP_CRITERIA: Record<(typeof APP_PAGE_ROLES)[number], string> = {

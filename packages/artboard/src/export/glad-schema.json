@@ -501,6 +501,18 @@
             }
           },
           "additionalProperties": false
+        },
+        "standardPages": {
+          "type": "object",
+          "properties": {
+            "article": {
+              "const": true
+            },
+            "lists": {
+              "const": true
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
@@ -3279,6 +3291,35 @@
         "notes": {
           "type": "string"
         },
+        "post": {
+          "type": "object",
+          "required": ["date"],
+          "properties": {
+            "date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "author": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "excerpt": {
+              "type": "string"
+            },
+            "draft": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
         "responsive": {
           "type": "object",
           "properties": {
@@ -4434,9 +4475,10 @@
                 "about",
                 "services",
                 "work",
-                "pricing",
                 "contact",
-                "blog",
+                "events",
+                "article",
+                "archive",
                 "other",
                 "onboarding",
                 "list",
@@ -4627,6 +4669,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -4651,7 +4697,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 }
@@ -4937,6 +4987,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -4961,7 +5015,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -5142,6 +5200,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -5166,7 +5228,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -5400,6 +5466,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -5424,7 +5494,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -5678,6 +5752,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -5702,7 +5780,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -5744,6 +5826,10 @@
           },
           "then": {
             "properties": {
+              "alt": {
+                "type": "string",
+                "maxLength": 250
+              },
               "animation": {
                 "$ref": "#/$defs/element-animation"
               },
@@ -6328,6 +6414,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -6352,7 +6442,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   },
                   "slot": {
@@ -6533,6 +6627,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -6557,7 +6655,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -6915,6 +7017,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -6939,7 +7045,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -7166,6 +7276,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -7190,7 +7304,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -7417,6 +7535,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -7441,7 +7563,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -7957,6 +8083,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -7981,7 +8111,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -8586,6 +8720,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -8610,7 +8748,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -9098,6 +9240,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -9122,7 +9268,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },

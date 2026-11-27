@@ -38,7 +38,7 @@ import { cleanVariation, isFontStretch } from '../text/axes'
 import { safeLinkUrl } from '../utils/links'
 import { sanitizeFilters } from '../utils/image-filters'
 import { keepGrain } from '../textures/grain'
-import { keepSite } from '../site/settings'
+import { keepWebsite } from './glad-semantics'
 import { SHADOW_ALIGNS } from '../utils/shadow'
 import { THEME_SLOTS } from '../utils/theme'
 import { TABLE_STYLES } from '../utils/table'
@@ -568,7 +568,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (kept) raw[key] = kept
     else delete raw[key]
   }
-  keepSite(doc)
+  keepWebsite(doc)
   if (raw.template !== undefined && (typeof raw.template !== 'string' || !raw.template))
     delete raw.template
   sanitizeMotion(raw)

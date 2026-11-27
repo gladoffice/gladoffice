@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { MessageKey } from '../en'
+import type { en } from '../en'
 
 export default {
   // ── website and app form controls
@@ -708,6 +708,8 @@ export default {
   'Color single values': 'अलग-अलग मानों को रंगें',
   Pause: 'विराम दें',
   'Menu|site navigation': 'मेन्यू',
+  'Skip to content': 'सीधे सामग्री पर जाएँ',
+  'Main|website export navigation': 'मुख्य',
   'Switch Row/Column': 'पंक्ति/स्तंभ बदलें',
   'Apply to all pages': 'सभी पेज़ों पर लागू करें',
   Subscript: 'सबस्क्रिप्ट',
@@ -3095,4 +3097,4 @@ export default {
   'Pictures|look group': 'तस्वीरें',
   'Inspired by|look group': 'प्रेरणा',
   'Memes & jokes|look group': 'मीम और चुटकुले',
-} satisfies Record<MessageKey, string>
+} satisfies Record<keyof typeof en, string>

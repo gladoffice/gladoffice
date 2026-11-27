@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { MessageKey } from '../en'
+import type { en } from '../en'
 
 export default {
   // ── website and app form controls
@@ -707,6 +707,8 @@ export default {
   'Color single values': '개별 값에 색 지정',
   Pause: '일시 중지',
   'Menu|site navigation': '메뉴',
+  'Skip to content': '본문 바로가기',
+  'Main|website export navigation': '주 메뉴',
   'Switch Row/Column': '행/열 전환',
   'Apply to all pages': '모든 페이지에 적용',
   Subscript: '아래 첨자',
@@ -3085,4 +3087,4 @@ export default {
   'Pictures|look group': '이미지',
   'Inspired by|look group': '영감의 원천',
   'Memes & jokes|look group': '밈과 유머',
-} satisfies Record<MessageKey, string>
+} satisfies Record<keyof typeof en, string>

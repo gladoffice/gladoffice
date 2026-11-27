@@ -17,7 +17,7 @@ import type { DocMotion, FilmSettings, PageCamera } from './types-motion'
 export type { DocMotion, FilmBloom, FilmSettings, MotionPolicy, PageCamera } from './types-motion'
 import type { Grainy } from './textures/grain'
 export type { Grain } from './textures/grain'
-import type { SiteDoc } from './site/settings'
+import type { PagePost, SiteDoc } from './site/settings'
 import type { AssetGroup, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 export type { AssetBone, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 import type { AudioClip, Captions, MusicTrim } from './types-video'
@@ -1008,17 +1008,15 @@ export interface ImageElement extends ElementBase, Effects, AssetProvenance, Liv
   type: 'image'
   /** data URL, blob URL or https URL; empty string = placeholder frame */
   src: string
-  /**
-   * the template library picture it shows (its file name in the library), kept so the
-   * image library can offer pictures for its slot (docs/spec/editors.md, Pictures for a
-   * style); dropped when the picture is replaced by another source
-   */
+  /** the library picture it shows (file name), kept so the image library can offer pictures
+   * for its slot (editors.md, Pictures for a style); dropped when another source replaces it */
   picture?: string
   /**
    * the template picture its slot was made with: it stays while the pictures follow the
    * style, so the slot keeps the subject and kind of the template's picture
    */
   pictureOrigin?: string
+  alt?: string // its text alternative (<= 250 characters, "": decorative; template-semantics.md)
   /** a zoom: the picture of its target slide (`link`) or section, played as a zoom */
   zoom?: ImageZoom
   /** an equation: its LaTeX (the picture is the formula drawn) */
@@ -1516,6 +1514,7 @@ export interface Page extends Grainy, Extensible {
   name?: string
   /** what the page is for (docs/spec/template-semantics.md, Roles) */
   role?: PageRole
+  post?: PagePost // an `article` page's post metadata, which makes it a post (website-app.md)
   transition?: PageTransition
   /**
    * the sound played when the page appears in the show, with or without a transition

@@ -4,6 +4,7 @@ import type {
   ArtboardDocument,
   CanvasElement,
   FormControlElement,
+  GroupElement,
   ImageElement,
   LineElement,
   Page,
@@ -116,6 +117,20 @@ export function docFromTemplate(t: Template): ArtboardDocument {
 const baseDefaults = {
   rotation: 0,
   opacity: 1,
+}
+
+export function createGroup(partial: Partial<GroupElement> = {}): GroupElement {
+  return {
+    id: uid(),
+    type: 'group',
+    x: 100,
+    y: 100,
+    width: 200,
+    height: 200,
+    ...baseDefaults,
+    children: [],
+    ...partial,
+  }
 }
 
 export function createText(partial: Partial<TextElement> = {}): TextElement {

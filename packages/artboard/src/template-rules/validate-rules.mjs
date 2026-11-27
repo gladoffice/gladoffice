@@ -26,6 +26,26 @@ import {
 } from './motion-rules.mjs'
 export { filmProblems } from './motion-rules.mjs'
 import * as composite from './composite-rules.mjs'
+import {
+  APP_PAGE_ROLES,
+  DECK_PAGE_ROLES,
+  ELEMENT_ROLES,
+  MEDIA_ROLES,
+  SECTION_KINDS,
+  SITE_PAGE_ROLES,
+  TEXT_ROLES,
+  semanticErrors,
+  semanticChecks,
+} from './semantic-rules.mjs'
+export {
+  APP_PAGE_ROLES,
+  DECK_PAGE_ROLES,
+  ELEMENT_ROLES,
+  MEDIA_ROLES,
+  SECTION_KINDS,
+  SITE_PAGE_ROLES,
+  TEXT_ROLES,
+}
 import { ANIMATION_EFFECTS } from './animation-effects.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
@@ -262,86 +282,6 @@ export const DESIGN_ITEMS = [
   'motion',
 ]
 const COMPOUNDS = new Set(['dbl', 'thickThin', 'thinThick', 'tri'])
-
-// What an element or a page is for (docs/spec/template-semantics.md, Roles): the values of
-// packages/artboard/src/roles.ts, repeated here so this file stays plain JavaScript
-// (src/roles-validate.test.ts keeps the two lists equal).
-export const TEXT_ROLES = [
-  'title',
-  'subtitle',
-  'eyebrow',
-  'heading',
-  'body',
-  'list',
-  'quote',
-  'attribution',
-  'stat',
-  'stat-label',
-  'date',
-  'time',
-  'location',
-  'cta',
-  'caption',
-  'label',
-  'nav',
-  'brand',
-  'contact',
-  'footer',
-  'price',
-  'name',
-  'role-title',
-  'page-number',
-  'blank',
-]
-export const MEDIA_ROLES = ['picture', 'logo', 'icon', 'chart', 'table', 'video', 'qr']
-export const ELEMENT_ROLES = [...TEXT_ROLES, ...MEDIA_ROLES, 'collection', 'item', 'section']
-export const DECK_PAGE_ROLES = [
-  'title',
-  'section',
-  'content',
-  'two-content',
-  'comparison',
-  'picture',
-  'quote',
-  'stats',
-  'agenda',
-  'team',
-  'timeline',
-  'closing',
-]
-export const SITE_PAGE_ROLES = [
-  'home',
-  'about',
-  'services',
-  'work',
-  'pricing',
-  'contact',
-  'blog',
-  'other',
-]
-export const APP_PAGE_ROLES = [
-  'onboarding',
-  'home',
-  'list',
-  'detail',
-  'form',
-  'profile',
-  'settings',
-  'other',
-]
-export const SECTION_KINDS = [
-  'nav',
-  'hero',
-  'features',
-  'gallery',
-  'testimonial',
-  'pricing',
-  'team',
-  'faq',
-  'cta',
-  'contact',
-  'footer',
-]
 const ELEMENT_ROLE_SET = new Set(ELEMENT_ROLES)
 const ALL_PAGE_ROLES = new Set([...DECK_PAGE_ROLES, ...SITE_PAGE_ROLES, ...APP_PAGE_ROLES])
 /** the page roles of each kind of document; a design may use any */
@@ -438,6 +378,7 @@ function itemsOf(children) {
 }
 
 function checkRole(errors, el, where) {
+  errors.push(...semanticErrors(el, where))
   if (el.role !== undefined && !ELEMENT_ROLE_SET.has(el.role))
     errors.push(`${where}: unknown role "${el.role}"`)
   if (['collection', 'item', 'section'].includes(el.role) && el.type !== 'group')
@@ -1647,6 +1588,8 @@ export function validatePages(
         code: 'text-overlaps-previous',
         message: `page ${f.page}#${f.id}: pulled ${-f.margin} px up into the text above it (${f.prev}), its ink may cover that text; run node tools/no-negative-text-gap.mjs ${t.id} --write`,
       })
+  // a website template's bands, title and alt texts (template-semantics.md, Semantic websites)
+  if (kind === 'site' && requireRoles) semanticChecks(t.pages, errors, warnings)
   return { errors, warnings }
 }
 

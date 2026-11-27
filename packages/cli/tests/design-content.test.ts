@@ -359,7 +359,7 @@ describe('design template tools', () => {
     expect(r.code, r.stdout).toBe(0)
     expect(r.json().detail).toMatchObject({
       template: SITE,
-      roles: ['home', 'pricing', 'contact'],
+      roles: ['home', 'services', 'contact'],
     })
     const doc = (await readGladFile(file)) as { kind: string; pages: unknown[] }
     expect(doc.kind).toBe('site')

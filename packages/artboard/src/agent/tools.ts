@@ -9,6 +9,9 @@ import { TEMPLATE_SEARCH_INPUT } from './templates'
 import { CRITIC_GUIDE, DESIGN_CHECK_INPUT } from './critic'
 import { fontGuide } from './validate'
 
+export const WEBSITE_SEMANTICS =
+  'On websites, give each band a group with role "section" and a kind (nav first, footer last), each page its role and one title, and each picture alt.'
+
 /**
  * The artboard agent's tools (docs/spec/agent-editors.md). `design_read`,
  * `design_check` and `design_apply` share their names and the `ops` schema with the
@@ -79,7 +82,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'design_read',
-        'Pages and elements of the open design: element ids, type, geometry in page px, text with font and color, fills, image sources and the {{field}} placeholders; for a presentation also each slide’s layout, notes and the layouts.',
+        'Pages and elements: ids, roles, section kinds, geometry in page px, text, styles, image sources and alt, {{fields}}, and slide layouts and notes.',
         { type: 'object', properties: { page: pageInput } },
       ),
       effect: 'read',
@@ -105,7 +108,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'write_design',
-        'Create a free-form design or restart when the user says the overall direction is wrong; never for local edits. Replaces every page with text, shape, image and line elements (fields: guide elements, addElement). Must pass the template validator or nothing changes. One undo step.',
+        `Replace all pages with a free-form design (guide elements, addElement); never for local edits. ${WEBSITE_SEMANTICS} Validator errors reject it. One undo step.`,
         {
           type: 'object',
           properties: { document: GENERATED_DESIGN_SCHEMA },

@@ -371,7 +371,7 @@ describe('content first for designs, websites and apps', () => {
     const parsed = parseContent({ pages: sitePages }, 'site')
     if (!parsed.ok) throw new Error(parsed.errors.join())
     const roles = slideRoles(parsed.slides, {}, 'site')
-    expect(roles).toEqual(['home', 'pricing', 'contact'])
+    expect(roles).toEqual(['home', 'services', 'contact'])
     const size = { width: 1440, height: 900 }
     const result = writeContent(parsed.slides, roles, size, site, halfEmMeasurer, 'site')
     expect(result.chosen).toEqual([0, 1, 2])
@@ -429,7 +429,7 @@ describe('content first for designs, websites and apps', () => {
     if (!parsed.ok) throw new Error(parsed.errors.join())
     expect(slideRoles(parsed.slides, {}, 'site')).toEqual([
       'home',
-      'pricing',
+      'services',
       'contact',
       'about',
       'services',
@@ -454,7 +454,7 @@ describe('content first for designs, websites and apps', () => {
     expect(stats.slides[0]!.role).toBeUndefined()
     const asked = roleQuestions(stats.slides, 'site')
     expect(Object.keys(asked)).toEqual(['page0'])
-    expect(Object.keys(asked.page0!.criteria)).toContain('pricing')
+    expect(Object.keys(asked.page0!.criteria)).toContain('events')
     // a design's pages have no role and nothing to decide
     const design = parseContent({ pages: [{ title: 'Jazz night', role: 'title' }] }, 'design')
     expect(design.ok && design.slides[0]!.role).toBeUndefined()

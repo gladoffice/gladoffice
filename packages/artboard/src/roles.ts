@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What an element or a page is for (docs/spec/template-semantics.md, Roles): the values
 // templates, the validator and "keep content when applying a template" share.
+import type { DocKind } from './types'
 
 export const TEXT_ROLES = [
   'title',
@@ -28,6 +29,10 @@ export const TEXT_ROLES = [
   'role-title',
   'page-number',
   'blank', // A write-in line of underscores: the form's design when content is kept.
+  'tag', // A tag or category chip; links to its tag page in a website export.
+  'author', // An article's byline name (`name` stays for people in team and quote bands).
+  'lead', // A paragraph introducing a section or an article, larger than body.
+  'legal', // Copyright and small print.
 ] as const
 export const MEDIA_ROLES = ['picture', 'logo', 'icon', 'chart', 'table', 'video', 'qr'] as const
 const STRUCTURE_ROLES = ['collection', 'item', 'section'] as const
@@ -52,9 +57,10 @@ export const SITE_PAGE_ROLES = [
   'about',
   'services',
   'work',
-  'pricing',
   'contact',
-  'blog',
+  'events',
+  'article',
+  'archive',
   'other',
 ] as const
 export const APP_PAGE_ROLES = [
@@ -71,6 +77,14 @@ export const PAGE_ROLES = [
   ...new Set([...DECK_PAGE_ROLES, ...SITE_PAGE_ROLES, ...APP_PAGE_ROLES]),
 ] as readonly PageRole[]
 
+export const PAGE_ROLES_BY_KIND: Record<DocKind, readonly PageRole[]> = {
+  deck: DECK_PAGE_ROLES,
+  site: SITE_PAGE_ROLES,
+  app: APP_PAGE_ROLES,
+  design: [],
+  video: [],
+}
+
 /** the band of a web page a `section` group is */
 export const SECTION_KINDS = [
   'nav',
@@ -84,6 +98,10 @@ export const SECTION_KINDS = [
   'cta',
   'contact',
   'footer',
+  'intro',
+  'posts',
+  'article',
+  'newsletter',
 ] as const
 
 export type ElementRole = (typeof ELEMENT_ROLES)[number]

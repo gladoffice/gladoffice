@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { MessageKey } from '../en'
+import type { en } from '../en'
 
 export default {
   // ── website and app form controls
@@ -704,6 +704,8 @@ export default {
   'Color single values': 'צביעת ערכים בודדים',
   Pause: 'השהיה',
   'Menu|site navigation': 'תפריט',
+  'Skip to content': 'דילוג לתוכן',
+  'Main|website export navigation': 'ראשי',
   'Switch Row/Column': 'החלף שורה/עמודה',
   'Apply to all pages': 'החל על כל העמודים',
   Subscript: 'כתב תחתי',
@@ -3028,4 +3030,4 @@ export default {
   'Pictures|look group': 'תמונות',
   'Inspired by|look group': 'השראה',
   'Memes & jokes|look group': 'ממים ובדיחות',
-} satisfies Record<MessageKey, string>
+} satisfies Record<keyof typeof en, string>

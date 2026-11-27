@@ -1165,6 +1165,8 @@ export const en = {
   'Color single values': 'Color single values',
   Pause: 'Pause',
   'Menu|site navigation': 'Menu|site navigation',
+  'Skip to content': 'Skip to content',
+  'Main|website export navigation': 'Main|website export navigation',
   'Switch Row/Column': 'Switch Row/Column',
   'Apply to all pages': 'Apply to all pages',
   Subscript: 'Subscript',

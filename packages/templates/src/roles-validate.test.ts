@@ -122,7 +122,7 @@ describe('validator: roles', () => {
     expect(check('poster', {}, plain).join()).toMatch(/page 0: no element has a text or media role/)
     // a role inside a group counts; structure alone does not
     const grouped = [
-      group('g', [text('t3', { role: 'heading' })], { role: 'section', section: 'hero' }),
+      group('g', [text('t3', { role: 'title' })], { role: 'section', section: 'hero' }),
       plain[1],
     ]
     expect(check('website', {}, grouped)).toEqual([])
@@ -135,6 +135,70 @@ describe('validator: roles', () => {
       pages: [{ id: 'p1', background: '#ffffff', elements: plain }],
     }
     expect(validateDocument(doc, cat).errors).toEqual([])
+  })
+
+  it('website bands carry kinds and every content picture has alt text', () => {
+    const picture = (extra: Record<string, unknown>) => ({
+      id: 'pic',
+      type: 'image',
+      src: '',
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 100,
+      rotation: 0,
+      opacity: 1,
+      role: 'picture',
+      ...extra,
+    })
+    const nav = group('n', [text('b', { role: 'brand' })], {
+      role: 'section',
+      section: 'nav',
+      y: 0,
+    })
+    const hero = group('h', [text('t', { role: 'title' }), picture({})], { y: 100 })
+    const foot = group('f', [text('c', { role: 'legal' })], { role: 'section', section: 'footer' })
+    const notes: string[] = []
+    const t = template('website', { role: 'home' }, [nav, hero, foot])
+    // the band checks are errors; the alt texts are notes until every picture has one
+    expect(validateTemplate(t, 'website-roles.json', cat, notes).join('\n')).toMatch(
+      /1 band\(s\) without a section kind/,
+    )
+    expect(notes.join('\n')).toMatch(/1 picture\(s\) without alt text/)
+    const done: string[] = []
+    hero.role = 'section'
+    ;(hero as Record<string, unknown>).section = 'hero'
+    ;(hero.children[1] as Record<string, unknown>).alt = 'A potter at the wheel'
+    const semantic = /band|alt|title|nav|footer/
+    const errors = validateTemplate(
+      template('website', { role: 'home' }, [nav, hero, foot]),
+      'website-roles.json',
+      cat,
+      done,
+    )
+    expect([...errors, ...done].filter((n) => semantic.test(n))).toEqual([])
+    expect(
+      validateTemplate(
+        // a header below the hero (bands go top to bottom, whatever their layer order)
+        template('website', { role: 'home' }, [hero, { ...nav, y: 600 }, foot]),
+        'w.json',
+        cat,
+      ).join(),
+    ).toMatch(/the nav band is not first/)
+    // alt belongs to a picture
+    const titled = [text('t1', { role: 'title', alt: 'x' }), text('t2', { role: 'body', y: 300 })]
+    expect(check('website', {}, titled).join()).toMatch(/alt is for pictures/)
+  })
+
+  it('page roles take the merged website list', () => {
+    const ok = [text('t1', { role: 'title' }), text('t2', { role: 'body', y: 300 })]
+    expect(check('website', { role: 'events' }, ok)).toEqual([])
+    // a standard page holds its band: an article band, a posts band with a collection
+    expect(check('website', { role: 'article' }, ok).join()).toMatch(/one article band/)
+    expect(check('website', { role: 'archive' }, ok).join()).toMatch(/a posts band/)
+    // retired, no compatibility (owner, 2026-11-27)
+    expect(check('website', { role: 'pricing' }, ok).join()).toMatch(/page role "pricing"/)
+    expect(check('website', { role: 'blog' }, ok).join()).toMatch(/page role "blog"/)
   })
 
   it('the validator lists the same roles as the document model', () => {

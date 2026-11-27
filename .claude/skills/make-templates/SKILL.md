@@ -29,7 +29,11 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
    `author` = the model actually running and its effort, `<model> <effort>` (e.g. `Opus 5.5 xhigh`,
    `GPT 6.1 Sol xhigh`; AUTHORING.md "File & identity"). Build it restylable (AUTHORING.md
    "Restylable templates"): roles on content, decoration as separate simple elements, texture
-   at the bottom, palette colours only, at most three font families with fixed jobs. Name
+   at the bottom, palette colours only, at most three font families with fixed jobs. On a
+   website, give each page a role from the website list (AUTHORING.md "Roles"), make every
+   band a group with `role: "section"` and its `section` kind (`nav` first, `footer` last),
+   give the page one `title`, and write `alt` in the template's language for every `picture`
+   (pure decoration has no alt). Name
    what the pixels look like in two lists (AUTHORING.md "Styles and looks"): `styles`, 1–3
    style-picker ids from `styles/styles.json` (the medium or genre you drew), and `looks`,
    0–2 ids from `looks/looks.json` (layout and visual traits: `full-bleed`,
@@ -48,8 +52,13 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
    images, consistency across pages and whether the art sings. Long web pages render at full
    height; also check the first 900 px alone (the gallery card).
 5. **Check** — websites and mobile apps first: `bun tools/store-schemes.ts <slug>` (both colour
-   schemes; again after any colour, role or deco change). Then `node scripts/validate.mjs <slug>`
-   and `node tools/audit.mjs <slug>` both clean.
+   schemes; again after any colour, role or deco change). For a website, review the band and
+   page roles with `node tools/infer-sections.mjs <slug>` and `node tools/render.mjs <slug> --roles`.
+   `node tools/alt-texts.mjs prepare --out <dir>` lists missing alt text for review.
+   Then `node scripts/validate.mjs <slug>` and `node tools/audit.mjs <slug>` both clean.
+   Review every validator `semantics` finding: page roles, band order and kinds, one title,
+   heading levels, picture alt text, collections and the optional article and archive pages
+   (docs/spec/template-semantics.md "Checks").
    A filled path that joins shapes whose pieces run opposite ways and overlap fails
    validation (a hole where they overlap; svg-asset-library.md §13): run
    `bun tools/fix-winding.ts --write <slug>` and look at the frame again.
@@ -88,7 +97,7 @@ the layout.
   then one MP4 export for the final check (AUTHORING.md, Review: frame by frame). The
   reviewer is a fresh subagent that sees only the plan (treatment, shot table, beat map) and
   the sheets, never your transcript or the JSON; it writes notes as `time · where · problem →
-  change`, worst first, and you fix only what it names. A scene that would pass as a slide (a layout
+change`, worst first, and you fix only what it names. A scene that would pass as a slide (a layout
   of text and pictures with no acting subject) is redone, not polished.
 - **Photo cut-outs:** a design gesture works (depth parallax with the camera, text behind the
   subject, wipe or mask, a gentle breathe or pop, breaking out of the frame, a chosen collage or

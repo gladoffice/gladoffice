@@ -53,7 +53,7 @@ export const designCommand: CommandDef = {
       name: 'template',
       value: 'id|file',
       description:
-        'create/apply-template/write: a template id of the GladOffice library (where it is installed) or a template .json file',
+        'create/apply-template/write: a library template id (where installed) or a template .json file; website templates carry page and element roles, section kinds and picture alt text',
     },
     {
       name: 'content',
@@ -90,7 +90,7 @@ export const designCommand: CommandDef = {
       name: 'blank',
       value: 'WxH',
       description:
-        'create: an empty one-page design of this size in px; a video (--kind video, default 16:9) also takes 16:9, 9:16, 1:1, 4:5, 4:3 or 21:9',
+        'create: an empty page of this size in px; for websites, set page and element roles, section kinds and picture alt text with design apply. Video (--kind video, default 16:9) also takes 16:9, 9:16, 1:1, 4:5, 4:3 or 21:9',
     },
     { name: 'name', value: 'name', description: 'create: the document name' },
     {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { MessageKey } from '../en'
+import type { en } from '../en'
 
 export default {
   // ── website and app form controls
@@ -712,6 +712,8 @@ export default {
   'Color single values': 'Colorer les valeurs individuellement',
   Pause: 'Mettre en pause',
   'Menu|site navigation': 'Menu',
+  'Skip to content': 'Aller au contenu',
+  'Main|website export navigation': 'Principale',
   'Switch Row/Column': 'Intervertir lignes/colonnes',
   'Apply to all pages': 'Appliquer à toutes les pages',
   Subscript: 'Indice',
@@ -3151,4 +3153,4 @@ export default {
   'Pictures|look group': 'Images',
   'Inspired by|look group': 'Inspirations',
   'Memes & jokes|look group': 'Mèmes et blagues',
-} satisfies Record<MessageKey, string>
+} satisfies Record<keyof typeof en, string>

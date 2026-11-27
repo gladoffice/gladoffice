@@ -81,7 +81,9 @@ describe('.glad schema 6 files', () => {
     const after = filesOf(await writeGlad(doc))
     for (const path of Object.keys(before))
       if (path !== 'document.json') expect(after[path], path).toBe(before[path])
-    expect(changedLines(before['document.json']!, after['document.json']!).length).toBeLessThanOrEqual(2)
+    expect(
+      changedLines(before['document.json']!, after['document.json']!).length,
+    ).toBeLessThanOrEqual(2)
     expect((await readGlad(packageOfFiles(after))).pages.map((p) => p.id)).toEqual(
       doc.pages.map((p) => p.id),
     )
@@ -124,7 +126,9 @@ describe('.glad schema 6 files', () => {
 
   it('an app field outside app, or an unknown field inside it, is refused with its file and path', async () => {
     const shape = { id: 's', type: 'shape', x: 0, y: 0, width: 10, height: 10 }
-    await expect(readGlad(packageOf(fileDoc({ elements: [{ ...shape, role: 'title' }] })))).rejects.toThrow(
+    await expect(
+      readGlad(packageOf(fileDoc({ elements: [{ ...shape, role: 'title' }] }))),
+    ).rejects.toThrow(
       'Not a valid .glad design file: unknown field pages/p1.json: elements[0].role (belongs in "app")',
     )
     await expect(
@@ -176,6 +180,32 @@ describe('.glad schema 6 files', () => {
     await expect(
       readGlad(zip((m) => m.set(`pages/${first}.json`, '{"id": "p", "elements": [}'))),
     ).rejects.toThrow(`pages/${first}.json is not JSON`)
+  })
+
+  it('a .glad with the new roles keeps alt, post and the standard pages', async () => {
+    const doc = { ...createDocument({ width: 1440, height: 900 }), kind: 'site' as const }
+    doc.site = { standardPages: { article: true } }
+    const page = doc.pages[0]!
+    page.role = 'article'
+    page.post = { date: '2026-11-27', author: 'Ana', tags: ['clay'] }
+    page.elements = [
+      createImage({ id: 'pic', src: '', role: 'picture', alt: 'A potter at the wheel' }),
+      createText({ id: 'c', role: 'legal', text: '© 2026' }),
+      { ...createShape({ id: 'band' }), role: 'section', section: 'newsletter' } as never,
+    ]
+    const files = gladJsonEntries(doc)
+    // the fields need no minor version: everything lands in 6.0 before Alpha
+    expect(JSON.parse(files.get('document.json')!)).not.toHaveProperty('minor')
+    const back = await readGlad(await writeGlad(doc))
+    const p = back.pages[0]!
+    expect(p.role).toBe('article')
+    expect(p.post).toEqual({ date: '2026-11-27', author: 'Ana', tags: ['clay'] })
+    expect(back.site?.standardPages).toEqual({ article: true })
+    expect(p.elements.map((e) => [e.role, (e as { alt?: string }).alt])).toEqual([
+      ['picture', 'A potter at the wheel'],
+      ['legal', undefined],
+      ['section', undefined],
+    ])
   })
 
   it('a newer minor opens with the fields it does not know dropped and says so', async () => {

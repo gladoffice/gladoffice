@@ -10,6 +10,13 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { FEATURE_3D, FEATURE_BETA_FORMATS, FEATURE_SVG } from '@gladoffice/platform/features'
 import { OP_DOCS } from '@gladoffice/pptx-ops/op-docs'
+import {
+  APP_PAGE_ROLES,
+  DECK_PAGE_ROLES,
+  ELEMENT_ROLES,
+  SECTION_KINDS,
+  SITE_PAGE_ROLES,
+} from '@gladoffice/artboard/roles'
 import { API_VERSION, type Libraries } from '../src/api-version'
 import { defaultRegistry } from '../src/cli'
 import { loadCatalog } from '../src/commands/guide-run'
@@ -221,5 +228,15 @@ export async function buildContract(): Promise<Json> {
     warning_codes: codes(WARNING_CODE_LISTS),
     issue_codes: codes(ISSUE_CODE_LISTS),
     cli,
+    // the id catalogues a document refers to (docs/spec/template-semantics.md, Roles)
+    catalogues: {
+      element_roles: [...ELEMENT_ROLES],
+      section_kinds: [...SECTION_KINDS],
+      page_roles: {
+        deck: [...DECK_PAGE_ROLES],
+        site: [...SITE_PAGE_ROLES],
+        app: [...APP_PAGE_ROLES],
+      },
+    },
   } as unknown as Json)
 }
