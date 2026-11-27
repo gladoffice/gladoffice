@@ -359,9 +359,9 @@ one; a model draws at device pixel ratio 1 and plays `burst` as `straight`.
     that style: `park` (flat-cut) and `toytown` (rounded-cartoon). Their ground is drawn as
     the theme's flat band and edge colours (no pixel tiles), their blocks, coins and props are
     that style's objects.
-  Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
-  open; choosing a pixel theme also sets `scale` to 6 when the stage has none, and items whose
-  own asset is of another style fall back to the role's piece. Acceptance: `every theme's hero
+    Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
+    open; choosing a pixel theme also sets `scale` to 6 when the stage has none, and items whose
+    own asset is of another style fall back to the role's piece. Acceptance: `every theme's hero
 and world assets share one style`, `the hero picker offers only the theme's style`.
 - **Ground.** At `ground` × height, tiled with the theme's ground top and fill pieces at
   `scale` (the top row's end pieces where the ground drops). A `step` raises the ground to `h`
@@ -462,10 +462,10 @@ and world assets share one style`, `the hero picker offers only the theme's styl
   most 8°, eased to 0 at each stop by `sin(π u)` of the move's progress, so a billboard at
   rest is never seen turned).
 - **Planes** (`roadPlanes`). At rest only the stop itself shows (`translate3d(0px, 0px,
-  0px)`, opacity 1). In flight: the stops passed fade out over `0.6 D` past their stop
+0px)`, opacity 1). In flight: the stops passed fade out over `0.6 D` past their stop
   (gone before the camera reaches their plane, `D` past it); the arriving stop fades in over
   the first 25 % of the move and, like every stop ahead, by its distance (`1 − ahead /
-  9000`); the one or two past it show only in flight (`× sin(π u)`). A turned camera turns
+9000`); the one or two past it show only in flight (`× sin(π u)`). A turned camera turns
   the planes about itself: `translateZ(D) rotateY(yaw) translateZ(−D)` before each
   plane's `translate3d`. Nearer is in front (`z = n − i`).
 - **Scenery** (`stage/road/themes.ts`, `scene.ts`). A light field (docs/spec/video.md, 14)
@@ -669,6 +669,29 @@ the stops and items when the kind stays; `hero` names an asset already in the st
 `assets` (the strip line's theme and hero pickers copy the SVGs and sample the frames). The CLI and the MCP server take the same ops (`design apply`); the guide gets a
 **stage** topic with one recipe per kind. Every op is one undo step in the app.
 
+### 6.1 Recommended styles
+
+Each kind has a short list of styles from the style catalogue
+(`packages/stylepick/data/styles.json`, the ids a template's `styles` and `design create
+--style` take), the best fit first. They are advice for the AI, the CLI, the MCP server and
+template authors, not a rule: any style may sit on any stage, and no UI shows them. The code is
+`stage/styles.ts` (`STAGE_STYLES`); the `setStage` op's description, which `guide design stage`,
+the MCP `guide` tool and the in-app agent all print, lists it for every kind that exists, and
+this table is the same list (`stage/styles.test.ts` compares them).
+
+| Kind     | Styles                                                                            | Why                                                                 |
+| -------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `strip`  | `pixel-platformer`, `pixel`, `retro-console-3d`, `flat-vector`, `bold-cartoon`    | the pixel themes (meadow, cave) and the vector ones (park, toytown) |
+| `model`  | `minimalism`, `soft-3d`, `glassmorphism`, `liquid-glass`, `product-design-sketch` | one object on calm slides, like a product shot                      |
+| `road`   | `retro-futurism`, `synthwave`, `neon`, `cyberpunk`, `vaporwave`                   | the light field's neon, sunset and night roads                      |
+| `canvas` | `isometric`, `paper-layers`, `paper-sculpture`, `editorial`                       | a scene that is drawn or built; any style works                     |
+| `space`  | `immersive-3d`, `soft-3d`, `clay`, `space`, `holographic`                         | a scene in depth; `space` is the catalogue's "Deep space"           |
+
+`canvas` and `space` are listed here for the kinds specced in their own sections; the code
+and the op's description take them when the kinds exist (`STAGE_STYLES` is keyed by every kind).
+The nine stage templates keep the styles they were drawn in (`styles` names the artwork, not
+the stage).
+
 ## 7. Budgets
 
 - Nothing of `stage/` but its types is in the initial shell or in any first open
@@ -748,6 +771,7 @@ Exports and ops:
 - `a single file of a multi-page website gets each page's stage and each kind's runtime once` (`stage/site/export.test.ts`)
 - `stage ops set the stage, its stops and items and undo as one step` (`agent/stage-ops.test.ts`)
 - `every stage op is in the CLI and MCP catalogs` (catalog parity)
+- `each stage kind lists styles that exist, the setStage description shows them and the spec table matches` (`stage/styles.test.ts`)
 - `the stage runtimes stay within their budgets` (`tools/tests/check-web-build-lazy.test.mjs`)
 
 E2E (`e2e/web/slides-stage.spec.ts`, Chromium; Firefox and WebKit at the end of the block):
