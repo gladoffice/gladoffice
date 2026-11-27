@@ -21,7 +21,7 @@ export interface StageShot {
   frame?: { width: number; height: number }
   /** the picture at `t`, already made (`stageStill`): shown at once, nothing loads */
   still?: string
-  /** a road on the canvas: a stop's slide as a picture, for the billboards ahead (setRoadFaces) */
+  /** a road (or space) on the canvas: a stop's slide as a picture, for the billboards ahead (setStageFaces) */
   faces?: (index: number) => Promise<string | null>
 }
 
@@ -65,7 +65,7 @@ export function pageShot(
 function facesOf(doc: ArtboardDocument, stops: StageStopRef[]): NonNullable<StageShot['faces']> {
   let faces = roadFaces.get(doc.pages)
   if (!faces) {
-    faces = (i) => import('./road/slide-faces').then((m) => m.slideFace(doc, stops[i]?.id))
+    faces = (i) => import('./slide-faces').then((m) => m.slideFace(doc, stops[i]?.id))
     roadFaces.set(doc.pages, faces)
   }
   return faces

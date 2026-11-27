@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RoadStage } from '../../types-stage'
 import type { StageFrame } from '../kind'
 import { stageTrack } from '../track'
-import { setRoadFaces } from './faces'
+import { setStageFaces } from '../faces'
 import { kind } from './index'
 
 /** the light field's drawings (the scenery's cameras), recorded instead of drawn */
@@ -85,7 +85,7 @@ describe('depth road layer', () => {
       const host = document.createElement('div')
       const layer = kind.mount(host, stage, track, frame({ mode: 'edit', light }))
       const asked: number[] = []
-      setRoadFaces(layer, async (i) => (asked.push(i), `data:image/png;base64,${i}`))
+      setStageFaces(layer, async (i) => (asked.push(i), `data:image/png;base64,${i}`))
       await layer.ready
       layer.draw(1)
       await vi.waitFor(() => expect(images.length).toBeGreaterThan(0))
@@ -96,7 +96,7 @@ describe('depth road layer', () => {
     const host = document.createElement('div')
     const layer = kind.mount(host, stage, track, frame())
     const asked: number[] = []
-    setRoadFaces(layer, async (i) => (asked.push(i), null))
+    setStageFaces(layer, async (i) => (asked.push(i), null))
     await layer.ready
     layer.draw(1)
     expect(asked).toEqual([])
