@@ -1,4 +1,24 @@
 {
   "version": 1,
-  "uses": {}
+  "uses": {
+    "applause": 2,
+    "birdsong": 2,
+    "breeze": 3,
+    "button-press": 1,
+    "camera": 3,
+    "city-loop": 1,
+    "click": 1,
+    "crowd-loop": 2,
+    "door-close": 1,
+    "fire-loop": 1,
+    "footsteps": 1,
+    "pop": 1,
+    "push": 1,
+    "room-tone-loop": 1,
+    "swish": 1,
+    "toggle-off": 1,
+    "toggle-on": 2,
+    "typing": 1,
+    "zipper": 1
+  }
 }
