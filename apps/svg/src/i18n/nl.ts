@@ -18,7 +18,7 @@ export default {
   'menu.edit.group': 'Groeperen',
   'menu.edit.ungroup': 'Groepering opheffen',
   'menu.edit.convertToPath': 'Omzetten naar pad',
-  'menu.edit.traceImage': 'Trace image…',
+  'menu.edit.traceImage': 'Afbeelding overtrekken…',
   'menu.edit.cut': 'Knippen',
   'menu.edit.selectAll': 'Alles selecteren',
   'menu.edit.bringForward': 'Naar voren halen',
@@ -701,8 +701,9 @@ export default {
   'boolean.empty': 'Het resultaat is leeg, dus er is niets gewijzigd.',
   'boolean.loadFailed':
     'De functie voor het combineren van vormen kan niet worden geladen. Probeer het opnieuw.',
-  'trace.loadFailed': 'Unable to load the image tracer. Try again.',
-  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
+  'trace.loadFailed': 'Het overtrekgereedschap kon niet worden geladen. Probeer het opnieuw.',
+  'trace.unreadable':
+    'De afbeelding kan niet worden gelezen en daardoor ook niet worden overgetrokken.',
   'shortcuts.keys.constrainMove': '⇧-slepen',
   'shortcuts.constrainMove': 'Een verplaatsing beperken tot één as',
   'shortcuts.keys.duplicateDrag': '⌥-slepen',
