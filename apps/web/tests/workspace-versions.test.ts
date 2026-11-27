@@ -312,6 +312,39 @@ it('Inspect document is offered for Word, Excel and PowerPoint files in their ed
   expect(f.ui.inspectDocument).toBeUndefined()
 })
 
+it("Inspect document waits for a new document's first save, in every editor that offers it", async () => {
+  // docs/spec/office-hidden-data.md, Editors: not before a new document's first save, even when
+  // the background copy the shell keeps of it has taken the place of its (absent) file
+  for (const [kind, name] of [
+    ['docs', 'Untitled.docx'],
+    ['sheets', 'Untitled.xlsx'],
+    ['slides', 'Untitled.pptx'],
+  ] as const) {
+    const written = { ...source, id: `new-${kind}`, name }
+    const tab = workspace.createTab(kind)
+    await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+      mountEditor: async () =>
+        ({ save: vi.fn(async (): Promise<EditorCapture> => written), dispose: vi.fn() }) as never,
+    }))
+    expect(tab.mounted).toBe(true)
+    tab.file = { ...written, id: `recovery-${kind}` }
+    expect(workspace.fileMenuState(tab).inspectDocument, `${kind} before the first save`).toBe(
+      undefined,
+    )
+    expect(await workspace.saveTab(tab)).toBe(true)
+    expect(workspace.fileMenuState(tab).inspectDocument, `${kind} after it`).toBe(
+      'inspectDocumentMenu',
+    )
+  }
+  // a tab restored with its file is offered it as an opened file is
+  const restored = workspace.createTab(
+    'docs',
+    { ...source, id: 'again' },
+    { id: 'restored', kind: 'docs', fileId: 'again', title: 'Report.docx', dirty: false },
+  )
+  expect(workspace.fileMenuState(restored).inspectDocument).toBe('inspectDocumentMenu')
+})
+
 it('a file that carries the unsaved changes reopens the tab in its place without asking', async () => {
   const { askClose } = await import('../src/lib/dialogs.svelte')
   const { reopenUnsaved } = await import('../src/lib/workspace/tabs')
