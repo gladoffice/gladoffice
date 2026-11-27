@@ -740,13 +740,21 @@ it('Docs browser entry wires Markdown tools to source-format saves', async () =>
   }
   const view = await open(file)
   const editor = await editorReady('Semantic heading.')
-  const style = view.target.querySelector<HTMLSelectElement>('[data-md-style]')
-  expect(style).not.toBeNull()
+  // The Markdown tools are a lazy panel (docs-panels.ts): the row appears when its chunk has
+  // loaded, which can be after the text is in the editor.
+  const style = await vi.waitFor(
+    () => {
+      const select = view.target.querySelector<HTMLSelectElement>('[data-md-style]')
+      expect(select).not.toBeNull()
+      return select!
+    },
+    { timeout: 15_000 },
+  )
   flushSync(() => {
     editor.commands.setTextSelection(1)
-    style!.focus()
-    style!.value = 'heading-2'
-    style!.dispatchEvent(new Event('change', { bubbles: true }))
+    style.focus()
+    style.value = 'heading-2'
+    style.dispatchEvent(new Event('change', { bubbles: true }))
   })
   const captured = await view.handle.save()
   expect(captured.name).toBe('Tools.md')
