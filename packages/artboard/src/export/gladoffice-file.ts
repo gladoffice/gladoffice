@@ -55,6 +55,7 @@ import { GLAD_DOC_KINDS, GLAD_FORMAT, GLAD_SCHEMA_VERSION, GLAD_MUSIC_SCORE } fr
 import { sanitizeChart } from './glad-chart'
 import { validCamera } from './glad-transitions'
 import { layoutOfPage } from '../masters/masters'
+import { sanitizeMarks } from './glad-names'
 import { isCatalogName } from '@gladoffice/platform/catalog-name'
 import { checkSchemaAndFields, dropStrays, elementProblem, isFiniteNumber } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
@@ -702,24 +703,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
       sanitizeComposite(el) // its own mask and blend (docs/spec/motion/masks-blend.md, 10.6)
       // when it shows in a video (docs/spec/video.md, 1); every kind keeps it
       if (el.time !== undefined && !validTime(el.time)) delete el.time
-      // what the element is for: a role, and a band only on a section; a name this version
-      // does not know is kept (docs/format/README.md, Names from a growing list)
-      if (el.role !== undefined && !isCatalogName(el.role)) delete el.role
-      if (el.section !== undefined && !(el.role === 'section' && isCatalogName(el.section)))
-        delete el.section
-      // a visual style's marks: a decoration kind (never with a role), the user's own properties
-      if (el.deco !== undefined && (!isCatalogName(el.deco) || el.role !== undefined))
-        delete el.deco
-      if (
-        el.ornamentKind !== undefined &&
-        !(el.deco === 'ornament' && isCatalogName(el.ornamentKind))
-      )
-        delete el.ornamentKind
+      sanitizeMarks(el) // its role, decoration and library ids (glad-names.ts)
       sanitizeCustom(el)
-      // a composed pixel map's library ids (svg-asset-library.md, 15): strings, or none
-      const ids = (el as { assetIds?: unknown }).assetIds
-      if (ids !== undefined && !(Array.isArray(ids) && ids.every((id) => typeof id === 'string')))
-        delete (el as { assetIds?: unknown }).assetIds
       if (el.type === 'shape' || el.type === 'line') {
         if (el.strokeCompound !== undefined && !COMPOUNDS.has(el.strokeCompound))
           delete el.strokeCompound

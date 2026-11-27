@@ -116,3 +116,12 @@ export interface RoadStage extends StageBase {
 }
 
 export type Stage = StripStage | ModelStage | RoadStage
+
+/** what holds a continuous stage: a deck's document, a website page (docs/spec/slides-stage.md) */
+export interface StageHolder {
+  /** the stage: a deck's (decks only) or a website page's, its sections the stops */
+  stage?: Stage
+  /** a stage of a kind this version does not know: kept verbatim, written back as `stage`, not
+   * drawn, no op edits it but removing (docs/spec/slides-stage.md, 1); in memory only */
+  unknownStage?: Record<string, unknown>
+}
