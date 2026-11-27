@@ -583,7 +583,7 @@ export default {
     'Dipasang dari paket .deb: pemutakhir perangkat lunak di sistem Anda memasang versi baru.',
   appUpdatesDebManual:
     'Dipasang dari paket .deb: GladOffice memberi tahu Anda tentang versi baru dan menautkan unduhannya.',
-  appUpdatesStore: 'Updated automatically by the Microsoft Store',
+  appUpdatesStore: 'Aplikasi diperbarui secara otomatis melalui Microsoft Store',
   appStorageClearCached: 'Hapus template, font, gambar, dan musik yang tersimpan di cache',
   appStorageClearCachedWithSize:
     'Hapus template, font, gambar, dan musik yang tersimpan di cache (sekitar {size})',
@@ -648,7 +648,7 @@ export default {
   saveFormat_design_webp: 'WebP Animasi (.webp)',
   saveFormat_hyperframes: 'Komposisi HyperFrames (.zip)',
   saveFormat_remotion: 'Proyek Remotion (.zip)',
-  saveFormat_astro: 'Astro Project (.zip)',
+  saveFormat_astro: 'Proyek Astro (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Tertaut ke {document}',
   linkedPictureUpdated: 'Gambar diperbarui dari tab pengeditannya',

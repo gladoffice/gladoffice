@@ -588,7 +588,7 @@ export default {
     'Установлено из пакета .deb: новые версии устанавливает средство обновления ПО вашей системы.',
   appUpdatesDebManual:
     'Установлено из пакета .deb: GladOffice сообщит о новой версии и даст ссылку для её скачивания.',
-  appUpdatesStore: 'Updated automatically by the Microsoft Store',
+  appUpdatesStore: 'Приложение обновляется автоматически через Microsoft Store',
   appStorageClearCached: 'Очистить кэш шаблонов, шрифтов, изображений и музыки',
   appStorageClearCachedWithSize:
     'Очистить кэш шаблонов, шрифтов, изображений и музыки (около {size})',
@@ -655,7 +655,7 @@ export default {
   saveFormat_design_webp: 'Анимированный WebP (.webp)',
   saveFormat_hyperframes: 'Композиция HyperFrames (.zip)',
   saveFormat_remotion: 'Проект Remotion (.zip)',
-  saveFormat_astro: 'Astro Project (.zip)',
+  saveFormat_astro: 'Проект Astro (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Связано с {document}',
   linkedPictureUpdated: 'Изображение обновлено из вкладки редактирования',
