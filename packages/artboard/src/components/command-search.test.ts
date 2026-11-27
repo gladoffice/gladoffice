@@ -315,7 +315,7 @@ const RUN: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
  * The Export dialog's formats as entries "Export as <format>": Run is the tile's click, which
  * chooses the format. By document kind: video, GIF and HyperFrames where it plays as video,
  * PowerPoint and handouts for a deck, PowerPoint and Word for a design (the test host writes
- * PowerPoint), Remotion for a video document.
+ * PowerPoint), Remotion for a video document and Astro for a website or app.
  */
 const exportIds = (...formats: string[]) =>
   formats.map((format) => (format === 'docx' ? 'dialog.export.docx' : `export.${format}`))
@@ -324,7 +324,7 @@ const MOVING_EXPORTS = [...COMMON_EXPORTS, 'video', 'gif', 'hyperframes']
 const EXPORTS: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
   design: exportIds(...MOVING_EXPORTS, 'pptx', 'docx'),
   deck: exportIds('pptx', 'handouts', ...MOVING_EXPORTS),
-  site: exportIds(...COMMON_EXPORTS),
+  site: exportIds(...COMMON_EXPORTS, 'astro'),
   video: exportIds(...MOVING_EXPORTS, 'remotion'),
 }
 
@@ -384,13 +384,15 @@ describe('Save as and export types', () => {
     // while it is open the tiles are read as drawn controls: no entry twice
     const ids = (await search.commands()).map((command) => command.id)
     expect(new Set(ids).size).toBe(ids.length)
-    // a Video document exports a Remotion project; a website has no video
     ui.dialog = null
     await settle()
     closeEditor()
-    const site = (await (await open('site', [], [])).commands()).map((command) => command.id)
-    expect(site).toContain('export.html')
-    expect(site).not.toContain('export.video')
+    const site = await (await open('site', [], [])).commands()
+    expect(site.find((command) => command.id === 'export.html')).toBeDefined()
+    expect(site.find((command) => command.id === 'export.astro')?.name).toBe(
+      'Export as Astro project (.zip)',
+    )
+    expect(site.find((command) => command.id === 'export.video')).toBeUndefined()
   }, 120_000)
 
   it('the File menu’s rows carry their command ids, so the search finds them', async () => {

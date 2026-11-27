@@ -634,6 +634,7 @@ export default {
   saveFormat_design_webp: 'WebP แบบเคลื่อนไหว (.webp)',
   saveFormat_hyperframes: 'คอมโพสิชัน HyperFrames (.zip)',
   saveFormat_remotion: 'โปรเจกต์ Remotion (.zip)',
+  saveFormat_astro: 'Astro Project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'เชื่อมโยงกับ {document}',
   linkedPictureUpdated: 'อัปเดตรูปภาพจากแท็บแก้ไขแล้ว',

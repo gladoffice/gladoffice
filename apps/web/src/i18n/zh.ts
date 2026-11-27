@@ -608,6 +608,7 @@ export default {
   saveFormat_design_webp: 'WebP动图(.webp)',
   saveFormat_hyperframes: 'HyperFrames合成(.zip)',
   saveFormat_remotion: 'Remotion项目(.zip)',
+  saveFormat_astro: 'Astro Project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '已链接到{document}',
   linkedPictureUpdated: '已根据编辑标签页更新图片',

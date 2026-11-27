@@ -2168,6 +2168,8 @@ export default {
     'Wyeksportowano. Część ruchu pozostaje w stanie końcowym: {elements}',
   'Remotion project (.zip)': 'Projekt Remotion (.zip)',
   'React code to render with Remotion': 'Kod React do wyrenderowania w Remotion',
+  'Astro project (.zip)': 'Astro project (.zip)',
+  'Website code to build with Astro': 'Website code to build with Astro',
   'Exported. Some motion is left out: {elements}':
     'Wyeksportowano. Część ruchu pominięto: {elements}',
   Resolution: 'Rozdzielczość',

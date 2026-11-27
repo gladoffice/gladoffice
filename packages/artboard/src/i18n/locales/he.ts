@@ -2108,6 +2108,8 @@ export default {
     'הייצוא הושלם. חלק מהתנועות נשארות במצבן הסופי: {elements}',
   'Remotion project (.zip)': 'פרויקט Remotion (.zip)',
   'React code to render with Remotion': 'קוד React לעיבוד עם Remotion',
+  'Astro project (.zip)': 'Astro project (.zip)',
+  'Website code to build with Astro': 'Website code to build with Astro',
   'Exported. Some motion is left out: {elements}': 'הייצוא הושלם. חלק מהתנועות הושמטו: {elements}',
   Resolution: 'רזולוציה',
   'Page size': 'גודל עמוד',

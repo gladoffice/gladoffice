@@ -2170,6 +2170,8 @@ export default {
     'Geëxporteerd. Sommige bewegingen blijven in hun eindstand: {elements}',
   'Remotion project (.zip)': 'Remotion-project (.zip)',
   'React code to render with Remotion': 'React-code om te renderen met Remotion',
+  'Astro project (.zip)': 'Astro project (.zip)',
+  'Website code to build with Astro': 'Website code to build with Astro',
   'Exported. Some motion is left out: {elements}':
     'Geëxporteerd. Sommige bewegingen zijn weggelaten: {elements}',
   Resolution: 'Resolutie',

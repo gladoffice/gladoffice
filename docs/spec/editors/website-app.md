@@ -66,6 +66,48 @@ Part of [editors.md](../editors.md).
     design › HTML. Pages with auto layout export responsive (flexbox and media queries,
     docs/spec/auto-layout.md); other pages, or every page with **Exact layout** ticked,
     export pixel-accurate (absolute layout, CSS-scaled).
+  - **Astro project** (owner request, 2026-11-27): File › Export design › **Astro project
+    (.zip)**, a website's or app's tile under For developers (command search: "Export as Astro
+    project"), written as `<name>-astro.zip`. It is the website folder re-packaged, not a
+    second renderer: `astroProject` (`packages/artboard/src/export/html/astro.ts`) takes the
+    folder's own files (`htmlFolder`, the files the HTML zip holds, with the stage runtime,
+    live 3D models, fonts and stage stills) and lays them out as an Astro project; the packer
+    loads on use. The zip holds:
+    - `package.json`: `astro` as the only dependency, at an exact version (`ASTRO_VERSION`),
+      and the scripts `dev`, `build` and `preview`; `astro.config.mjs`: static output, pages
+      written as `<slug>.html` (`build.format: 'file'`, so the pages' relative paths and links
+      work unchanged in `astro dev`, the build and on any static host), HTML and CSS not
+      minified (`compressHTML: false`, `cssMinify: false`: the pages stay as exported), no dev
+      toolbar; `.gitignore`.
+    - `src/pages/<slug>.astro`, one per page file of the folder (`index.astro` for the first
+      page; an app's overview and its `screen-<n>-<name>.astro`): the page's body markup, its
+      own head tags (description, share and icon tags, head scripts) in the layout's `head`
+      slot, its own CSS imported. Each text of the page (a text node that is not blank, outside
+      scripts and styles) is a value of `src/content/<slug>.json`, keyed by its element's role (else its type) and
+      id (`text-<id>`, a second text of one element `text-<id>-2`; texts outside an element
+      `text-1` …; and `title`), so editing one text moves no other key; the page reads it as
+      `{text["text-<id>"]}`: editing the JSON edits the site.
+      Inline formatting splits a text into several values.
+    - `src/layouts/Base.astro`: the shared head (charset, viewport, title, the fonts' link)
+      and imports of `src/styles/tokens.css` and `src/styles/site.css`; `src/styles/<slug>.css`
+      each page's own CSS. Their `url()`s point at `public/` from the root (`/assets/…`).
+    - `public/`: everything else of the folder at its own path: `assets/` (pictures, media,
+      GLB models, stage stills), `fonts/` (the embedded WOFF2 fonts, their licences and
+      `fonts.css`), `sounds/`, the share picture and favicon, and the scripts in `js/` (the
+      pages' runtime `site.js`, the stage runtimes, the 3D viewer) unchanged, each loaded by
+      `<script is:inline src>` as the folder loads it; every script and style of a page is
+      `is:inline`, so Astro neither bundles nor scopes them.
+    - `README.md`: how to run it (`npm install`, `npm run dev`, `npm run build`), deploying
+      `dist/` to static hosting, where to edit texts (`src/content/`) and pictures
+      (`public/assets/`), and that the content is the user's own; the folder's own README (the
+      design's pages, colours and fonts) beside it as `DESIGN.md`.
+    - The built pages make no request the website folder does not make (embeds as there).
+      Acceptance (`packages/artboard/src/export/html/astro.test.ts`): `an Astro project has
+package.json with astro pinned, a static config, a layout and a page per page file`, `a page's
+texts move to its content JSON and the page reads them`, `scripts and styles stay inline files
+in public and CSS urls point at public`, `assets, fonts and the stage runtime move to public
+unchanged`; E2E (`e2e/web/export-astro.spec.ts`, Chromium): `a stage website exports as an
+Astro project`, `a plain website exports as an Astro project`.
   - **Website and app exports never use JavaScript for layout or scaling** (owner
     decision, 2026-10-22). The page's scale is CSS, right from the first paint, so a page
     never shows at its designed size and then jumps: the body is an inline-size container

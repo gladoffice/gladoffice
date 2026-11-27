@@ -2090,6 +2090,8 @@ export default {
     '已导出。部分动效停留在结束状态：{elements}',
   'Remotion project (.zip)': 'Remotion项目（.zip）',
   'React code to render with Remotion': '用Remotion渲染的React代码',
+  'Astro project (.zip)': 'Astro project (.zip)',
+  'Website code to build with Astro': 'Website code to build with Astro',
   'Exported. Some motion is left out: {elements}': '已导出。部分动效已略过：{elements}',
   Resolution: '分辨率',
   'Page size': '页面尺寸',

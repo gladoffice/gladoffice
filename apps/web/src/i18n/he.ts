@@ -625,6 +625,7 @@ export default {
   saveFormat_design_webp: 'WebP מונפש (.webp)',
   saveFormat_hyperframes: 'קומפוזיציית HyperFrames (.zip)',
   saveFormat_remotion: 'פרויקט Remotion (.zip)',
+  saveFormat_astro: 'Astro Project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'מקושר אל {document}',
   linkedPictureUpdated: 'התמונה עודכנה מכרטיסיית העריכה שלה',

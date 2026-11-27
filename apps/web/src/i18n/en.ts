@@ -659,6 +659,7 @@ export const en = {
   saveFormat_design_webp: 'Animated WebP (.webp)',
   saveFormat_hyperframes: 'HyperFrames Composition (.zip)',
   saveFormat_remotion: 'Remotion Project (.zip)',
+  saveFormat_astro: 'Astro Project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Linked to {document}',
   linkedPictureUpdated: 'Image updated from its editing tab',

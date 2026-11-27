@@ -2222,6 +2222,8 @@ export const en = {
     'Exported. Some motion stays at its end state: {elements}',
   'Remotion project (.zip)': 'Remotion project (.zip)',
   'React code to render with Remotion': 'React code to render with Remotion',
+  'Astro project (.zip)': 'Astro project (.zip)',
+  'Website code to build with Astro': 'Website code to build with Astro',
   'Exported. Some motion is left out: {elements}': 'Exported. Some motion is left out: {elements}',
   Resolution: 'Resolution',
   'Page size': 'Page size',

@@ -2137,6 +2137,8 @@ export default {
     '書き出しました。一部のモーションは終了状態のままです：{elements}',
   'Remotion project (.zip)': 'Remotionプロジェクト（.zip）',
   'React code to render with Remotion': 'RemotionでレンダリングするReactコード',
+  'Astro project (.zip)': 'Astro project (.zip)',
+  'Website code to build with Astro': 'Website code to build with Astro',
   'Exported. Some motion is left out: {elements}':
     '書き出しました。一部のモーションは省略されました：{elements}',
   Resolution: '解像度',

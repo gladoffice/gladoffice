@@ -658,6 +658,7 @@ export default {
   saveFormat_design_webp: 'WebP animado (.webp)',
   saveFormat_hyperframes: 'Composición HyperFrames (.zip)',
   saveFormat_remotion: 'Proyecto Remotion (.zip)',
+  saveFormat_astro: 'Astro Project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Vinculado a {document}',
   linkedPictureUpdated: 'Imagen actualizada desde su pestaña de edición',

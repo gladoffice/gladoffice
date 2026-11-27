@@ -2126,6 +2126,8 @@ export default {
     'ส่งออกแล้ว การเคลื่อนไหวบางส่วนค้างอยู่ที่สถานะสุดท้าย: {elements}',
   'Remotion project (.zip)': 'โปรเจกต์ Remotion (.zip)',
   'React code to render with Remotion': 'โค้ด React สำหรับเรนเดอร์ด้วย Remotion',
+  'Astro project (.zip)': 'Astro project (.zip)',
+  'Website code to build with Astro': 'Website code to build with Astro',
   'Exported. Some motion is left out: {elements}':
     'ส่งออกแล้ว การเคลื่อนไหวบางส่วนถูกข้ามไป: {elements}',
   Resolution: 'ความละเอียด',
