@@ -6,6 +6,7 @@ import type { ArtboardDocument, GroupElement, Page } from '../types'
 import { createDocument, createPage, createText } from '../utils/factory'
 import { editor } from '../store/editorStore.svelte'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
+import { exportedSite, exportHtmlFiles } from '../export/html/bundle'
 import {
   isGenerated,
   keepGenerated,
@@ -164,6 +165,28 @@ describe('standard pages', () => {
     editor.undo()
     await settled()
     expect(ids().slice(2)).toEqual(['standard-article', 'standard-404'])
+  })
+
+  it('a converted Page not found replaces the generated one and is exported as 404.html', async () => {
+    editor.standard.setSwitches({ article: true })
+    await settled()
+    const at = editor.doc.pages.findIndex((p) => p.generated === '404')
+    editor.standard.convert(at)
+    // it is shown, before the generated pages that stay last
+    expect(editor.page.role).toBe('not-found')
+    expect(editor.doc.pages.some((p) => p.generated === '404')).toBe(false)
+    editor.addElements([createText({ id: 'mine', text: 'Lost? Try the shop.' })])
+    const html = async () => {
+      const files = await exportHtmlFiles(await exportedSite(editor.documentNow), 'site')
+      return [...files].filter(([name]) => name.endsWith('.html') && name.includes('404'))
+    }
+    const [only, ...others] = await html()
+    expect(others).toEqual([])
+    expect(only![0]).toBe('404.html')
+    expect(only![1]).toContain('Lost? Try the shop.')
+    // the user's page not found stays the 404 with the switch off
+    editor.standard.setSwitches(undefined)
+    expect((await html()).map(([name]) => name)).toEqual(['404.html'])
   })
 
   it('new article adds a post dated today', async () => {

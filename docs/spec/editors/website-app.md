@@ -670,8 +670,9 @@ and the role styles (Role styles, below).
   `site.standardPages` turns each type on: **Article & text pages** and **List pages (blog,
   categories, tags)**, both off for a new document. A template's own `article` or `archive`
   page is an ordinary page and shows regardless of the switches.
-- **Template-defined wins.** A template with a page of role `article` (or `archive`) uses
-  that page's design for every page of that type; nothing is generated for it. Otherwise the
+- **Template-defined wins.** A template with a page of role `article` (or `archive`, or
+  `not-found`) uses that page's design for every page of that type; nothing is generated for
+  it. A `not-found` page is exported as `404.html` whatever the switches. Otherwise the
   editor generates the page from rules (below).
 - **Shown in the editor, generated.** A standard page that is on appears in the Pages list
   marked **Auto-generated**; it is drawn from the template's design and sample content and
@@ -783,8 +784,8 @@ with post metadata, newest first, no drafts` (`packages/artboard/src/site/role-s
   holds only Convert to ordinary page.
 - **Convert to ordinary page** is one undo step: the page keeps its look, gets an ordinary id
   (its elements keep theirs) and role `article` (a converted Article is a post with its sample
-  metadata) or `archive`; a converted Page not found becomes an ordinary page (role `other`),
-  and the generated 404 stays while the switch is on.
+  metadata), `archive` or `not-found` (a converted Page not found, which the export writes as
+  `404.html`).
 - **New article** (the pages bar's add menu of a website, beside Add page): adds an ordinary
   post page with the article layout, dated today, after the current page, and shows it; one
   undo step; it works whether the switch is on or off.
@@ -838,7 +839,8 @@ runs after Semantic boxes and links, on every page of a website, flow and exact 
 - **Standard pages in the HTML export (zip).** The pages that are on are written: each post
   as `blog/<slug>/index.html`; list, category and tag pages only when List pages is on and the
   document has posts (`blog/index.html`, `blog/2/index.html`, `category/<slug>/index.html`,
-  `tag/<slug>/index.html`); a `404.html` when Article & text pages is on.
+  `tag/<slug>/index.html`); a `404.html` when Article & text pages is on or the document has a
+  `not-found` page (that page, else the generated one; only one 404).
   With the switch on and no posts, the generated sample article is not exported (owner
   decision, 2026-11-27); a text page the user converted is an ordinary page and is exported.
 - **Head.** Posts get `og:type` `article` and `article:published_time`; text pages as today.

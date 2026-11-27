@@ -127,6 +127,8 @@ export function pageSlugs(
     const base = slugify(page.name ?? '') || `page-${i + 1}`
     if (site) {
       if (page.role === 'article' && page.post) return `blog/${uniqueSlug(base, posts)}/index`
+      // the site's one page not found (a generated one is only written when there is none)
+      if (page.role === 'not-found' && !used.has('404')) return uniqueSlug('404', used)
       if (SITE_RESERVED.has(base)) return uniqueSlug(`${base}-page`, used)
     }
     return uniqueSlug(base, used)

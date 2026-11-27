@@ -38,7 +38,7 @@ export function wantedStandardPages(doc: ArtboardDocument): StandardKind[] {
   const out: StandardKind[] = []
   if (on.article) {
     if (!designed.has('article')) out.push('article')
-    out.push('404')
+    if (!designed.has('not-found')) out.push('404')
   }
   if (on.lists && !designed.has('archive')) out.push('blog')
   return out

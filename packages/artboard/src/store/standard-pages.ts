@@ -133,7 +133,7 @@ export class StandardPagesStore {
       const page = d.pages[index]!
       page.id = id
       delete page.generated
-      page.role = kind === 'blog' ? 'archive' : kind === 'article' ? 'article' : 'other'
+      page.role = kind === 'blog' ? 'archive' : kind === 'article' ? 'article' : 'not-found'
       if (kind === 'article') page.post ??= { date: day }
       else delete page.post
     })

@@ -51,7 +51,8 @@ export async function standardExportDoc(
         )
       : []
     const blog = blogIds[0]
-    if (switches?.article) {
+    // a designed page not found is the 404 (template-defined wins)
+    if (switches?.article && !doc.pages.some((page) => page.role === 'not-found')) {
       pagesToAdd.push({
         ...articlePage(doc, {
           strings,
