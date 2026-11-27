@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Opens the Trace image dialog over the editor and, on Trace, inserts the result as one
 // undo step (docs/spec/svg-editor.md, Trace image).
+import { blobOf } from '@gladoffice/platform/base64'
 import type { TraceResult } from '@gladoffice/trace-wasm'
 import { mount, unmount } from 'svelte'
 import type { NodeId } from '../model/types'
@@ -10,9 +11,12 @@ import type { Editor } from '../store/editor.svelte'
 import { insertTrace, type InsertOptions } from './insert'
 import TraceDialog from './TraceDialog.svelte'
 
-/** the picture's bytes: its data or blob URL, else drawn from the image the canvas shows */
+/**
+ * the picture's bytes: its data or blob URL (decoded, not fetched: the app's
+ * Content-Security-Policy refuses a data: fetch), else drawn from the image the canvas shows
+ */
 async function pictureOf(href: string): Promise<Blob> {
-  if (/^(data|blob):/i.test(href)) return (await fetch(href)).blob()
+  if (/^(data|blob):/i.test(href)) return blobOf(href)
   const img = new Image()
   img.src = href
   await img.decode()
