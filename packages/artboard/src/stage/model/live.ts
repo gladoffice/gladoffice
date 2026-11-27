@@ -35,7 +35,7 @@ export interface StageLive {
 }
 
 /** a mesh's place before the burst, and where the burst takes it (in its parent's space) */
-interface Part {
+export interface Part {
   mesh: Object3D
   position: Vector3
   quaternion: Quaternion
@@ -46,20 +46,21 @@ interface Part {
   turn: Quaternion
 }
 
-function partsOf(object: Object3D, stage: ModelStage, seed: number): Part[] {
+/** the meshes of a loaded model as burst parts (`bounds` the model's sphere) */
+export function partsOf(object: Object3D, bounds: ModelStage['bounds'], seed: number): Part[] {
   object.updateMatrixWorld(true)
   const meshes: Mesh[] = []
   object.traverse((node) => {
     if ((node as Mesh).isMesh) meshes.push(node as Mesh)
   })
   const turns = burstTurns(seed, meshes.length)
-  const middle = new Vector3(...stage.bounds.center)
+  const middle = new Vector3(...bounds.center)
   return meshes.map((mesh, i) => {
     const toParent = new Matrix4().copy(mesh.parent?.matrixWorld ?? new Matrix4()).invert()
     const world = new Box3().setFromObject(mesh).getCenter(new Vector3())
     let direction = world.clone().sub(middle)
     if (direction.lengthSq() < 1e-12) direction = new Vector3(...turns[i]!.axis)
-    direction.normalize().multiplyScalar(BURST_DISTANCE * stage.bounds.radius)
+    direction.normalize().multiplyScalar(BURST_DISTANCE * bounds.radius)
     // a direction (no translation) into the parent's space
     const away = world.clone().add(direction).applyMatrix4(toParent)
     const centre = world.applyMatrix4(toParent)
@@ -76,6 +77,22 @@ function partsOf(object: Object3D, stage: ModelStage, seed: number): Part[] {
 }
 
 const IDENTITY = new Quaternion()
+const step = new Quaternion()
+
+/** the parts at a burst of 0 (together) … 1 (flown apart, turned) */
+export function burstParts(parts: readonly Part[], burst: number): void {
+  for (const part of parts) {
+    // turned by the burst about its own centre, then flown out along its direction
+    step.slerpQuaternions(IDENTITY, part.turn, burst)
+    part.mesh.quaternion.copy(step).multiply(part.quaternion)
+    part.mesh.position
+      .copy(part.position)
+      .sub(part.centre)
+      .applyQuaternion(step)
+      .add(part.centre)
+      .addScaledVector(part.away, burst)
+  }
+}
 
 /** the stage's fixed camera in a frame of `aspect`, with the poster's near and far planes */
 function camera(aspect: number): PerspectiveCamera {
@@ -109,7 +126,7 @@ export async function stageLive(
     renderer.dispose()
     throw error
   }
-  const parts = partsOf(object, stage, opts.seed)
+  const parts = partsOf(object, stage.bounds, opts.seed)
   const root = new Group()
   root.matrixAutoUpdate = false
   root.add(object)
@@ -120,7 +137,6 @@ export async function stageLive(
   host.append(canvas)
   const squash = new Matrix4()
   const centre = new Vector3()
-  const step = new Quaternion()
   return {
     draw(pose) {
       const w = Math.max(1, host.clientWidth || frame.width)
@@ -137,17 +153,7 @@ export async function stageLive(
           .multiply(new Matrix4().makeTranslation(-centre.x, -centre.y, -centre.z))
         root.matrix.premultiply(squash)
       }
-      for (const part of parts) {
-        // turned by the burst about its own centre, then flown out along its direction
-        step.slerpQuaternions(IDENTITY, part.turn, pose.burst)
-        part.mesh.quaternion.copy(step).multiply(part.quaternion)
-        part.mesh.position
-          .copy(part.position)
-          .sub(part.centre)
-          .applyQuaternion(step)
-          .add(part.centre)
-          .addScaledVector(part.away, pose.burst)
-      }
+      burstParts(parts, pose.burst)
       const view = camera(w / h)
       view.add(key)
       scene.add(view)

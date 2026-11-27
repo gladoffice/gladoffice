@@ -787,7 +787,7 @@ type Vec3 = [number, number, number]
 interface SpacePose {
   at: Vec3 // the centre, units
   turn?: Vec3 // degrees; absent [0, 0, 0]
-  scale?: number // 0.01–100; absent 1 (a board: of the frame's size; an object: 1 unit a metre × 100)
+  scale?: number // 0.01–100; absent 1 (a board: the frame's size; an object: as tall as a board)
 }
 
 interface SpaceView {
@@ -893,19 +893,21 @@ interface SpaceStage extends StageBase {
   module agreed with the `canvas` lead through the coordinator; the driver, `playStageMove`,
   the site runtime and the export plumbing are already shared (2.1, 2.4, 5).
 
-### 9.4 Drawing (`stage/space/layer.ts`, `scene.ts`)
+### 9.4 Drawing (`stage/space/index.ts`, `paint.ts`, `webgl.ts`)
 
 - **Two layers in one frame**, back to front: the light field canvas (when the environment has
-  `field` or `theme`; drawn by `lightfield/draw.ts` with the space camera as `fieldCamera`
-  does for a road), then one WebGL canvas (three.js through `@gladoffice/scene3d-core/embed`'s
-  model reader) for the sky, stars, clouds, fog and objects, only when the stage has any of
-  them. **three.js loads only for a stage that needs WebGL**; a stage of boards and a light
-  field draws without it.
-- **Objects** are posed per stop; between stops `straight`, `spin`, `bounce` and `burst` as a
-  model's (3.2, `stage/model/motion.ts` generalised from a frame pose to a `SpacePose`; burst
-  moves the meshes, as `model/live.ts` does, now `space/objects.ts` for any number of
-  objects). `spin` turns an object by the driver's time (`t × 1000` ms), so a still is
-  repeatable.
+  `field` or `theme`; drawn by `lightfield/draw.ts` with the space camera, through the road's
+  `themeField`), then one WebGL canvas (`space/webgl.ts`, three.js and its GLTFLoader) for the
+  sky, stars, clouds, fog and objects, only when the stage has any of them (`spaceNeedsGl`,
+  `space/needs.ts`). **three.js loads only for a stage that needs WebGL**: the kind takes its
+  WebGL part from the host (`setSpaceGl`: the editor imports it on use, `stage-space-3d.js`
+  bundles it); a stage of boards and a light field draws without it.
+- **Objects** are posed per stop (`space/motion.ts`, `objectPoseAt`); between stops
+  `straight`, `spin`, `bounce` and `burst` as a model's (3.2, its quaternion helpers reused;
+  the bounce arcs up by 0.35 × 1080 units); burst moves the meshes with the model's
+  `partsOf`/`burstParts`. An object of scale 1 is as tall as a board: its bounding sphere
+  1080 units across, centred on `at`. `spin` turns an object by the driver's clock (a second
+  a stop), so a still is repeatable.
 - **Environment.** `sky`: a gradient dome with a sun disc (`day`, `dusk`), dark with a band
   of faint stars (`night`), black (`space`). `stars`: seeded points on a far sphere.
   `clouds`: seeded soft sprites (a procedural noise texture, no picture files) in a box the
@@ -914,9 +916,10 @@ interface SpaceStage extends StageBase {
   fog, also on the boards' faces in edit mode. All seeded by the stage's `seed`.
 - **Edit mode** draws the boards of the other stops as pictures (`setStageFaces`, the road's
   billboards in 3.3 generalised): those `show` would show at that view, at most 6 (light: 2).
-- **Stills.** The environment, the objects and (when the host gives faces) the other boards
-  at t, PNG. Every stop stores its still as `poster`/`posterOf` (as a model's, 3.2), redrawn
-  when stale without an undo step, so the CLI, print and thumbnails need no WebGL.
+- **Stills.** The light field and the WebGL scene at t (drawn once off the page), PNG. They
+  need a canvas, so the CLI without the browser bridge leaves them out with a notice, as for a
+  road (5). The other boards are not in a still in Alpha (the slides' own stills are drawn
+  over it).
 - **Light mode** (2.6): device pixel ratio 1, a third of the stars and cloud sprites, no
   bloom in the field, `burst` as `straight`, at most the next board.
 - **Reduced motion:** cuts; `spin` stands.

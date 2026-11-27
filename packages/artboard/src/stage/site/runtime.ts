@@ -7,7 +7,8 @@
  * transition, the slides laid out by the kind's planes, the builds held until it arrives), a
  * website page from its scroll. Our own code: no third-party animation library.
  */
-import type { Stage, StageKind } from '../../types-stage'
+import type { Stage } from '../../types-stage'
+import { stageRuntime, type StageRuntime } from '../space/needs'
 import type { StageKindModule, StageLayer } from '../kind'
 import { scrollT } from '../driver'
 import { playStageMove } from '../play'
@@ -296,11 +297,11 @@ const size = (f: { width: number; height: number }) => [f.width, f.height] as co
 export function startStage(
   kind: StageKindModule,
   linked?: ScrollLinked,
-  name?: StageKind,
+  name?: StageRuntime,
   doc: Document = document,
 ): void {
   for (const { data, root } of readStageBlocks(doc)) {
-    if (name && data.stage.kind !== name) continue
+    if (name && stageRuntime(data.stage) !== name) continue
     if (data.host === 'deck') runDeck(kind, data, doc)
     else runSite(kind, data, doc, linked, root)
   }

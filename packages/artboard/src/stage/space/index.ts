@@ -11,10 +11,22 @@ import type { SpaceStage, Stage } from '../../types-stage'
 import { onStageFaces, type StageFaces } from '../faces'
 import type { StageFrame, StageKindModule, StageLayer } from '../kind'
 import type { Track } from '../track'
+import { spaceNeedsGl } from './needs'
 import { hasField, paintSpace } from './paint'
 import { rememberSpace, spacePlanes } from './planes'
+import type { SpaceGl } from './webgl'
 
 const loadDraw = () => import('../../lightfield/draw').then((m) => m.drawField)
+
+type LoadGl = () => Promise<typeof import('./webgl')>
+/**
+ * The WebGL part (three.js), given by the host: the editor's `loadStageKind` imports it on
+ * use, `stage-space-3d.js` bundles it, `stage-space.js` has none (its stages need none)
+ */
+let loadGl: LoadGl | null = null
+export function setSpaceGl(load: LoadGl): void {
+  loadGl = load
+}
 
 const asSpace = (stage: Stage): SpaceStage => (stage.kind === 'space' ? stage : { kind: 'space' })
 
@@ -30,11 +42,16 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
   const canvas = doc.createElement('canvas')
   canvas.style.cssText = FILL
   canvas.setAttribute('aria-hidden', 'true')
+  /** the WebGL canvas goes between the field and the boards */
+  const glBox = doc.createElement('div')
+  glBox.style.cssText = FILL
   const boards = doc.createElement('div')
   boards.style.cssText = `${FILL};overflow:hidden`
   boards.setAttribute('aria-hidden', 'true')
-  host.append(canvas, boards)
+  host.append(canvas, glBox, boards)
   let space = asSpace(stage)
+  let gl: SpaceGl | null = null
+  let glStarting: Promise<void> | null = null
   let current = track
   rememberSpace(current, space)
   let draw: Awaited<ReturnType<typeof loadDraw>> | null = null
@@ -62,7 +79,34 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
           light: frame.light,
         })
     }
+    gl?.draw(lastT, { still: frame.reduced })
     placeBoards()
+  }
+
+  /** start (or drop) the WebGL part as the stage needs it */
+  const syncGl = (): Promise<void> => {
+    if (!spaceNeedsGl(space) || !loadGl) {
+      gl?.dispose()
+      gl = null
+      return Promise.resolve()
+    }
+    if (gl) return gl.update(space, current).then(paint)
+    glStarting ??= loadGl()
+      .then((m) =>
+        m.spaceGl(glBox, space, current, frame, {
+          pixelRatio: frame.light ? 1 : Math.min(2, doc.defaultView?.devicePixelRatio ?? 1),
+          light: frame.light,
+        }),
+      )
+      .then((made) => {
+        if (gone) return made.dispose()
+        gl = made
+        paint()
+      })
+      // no WebGL here: the field alone
+      .catch(() => {})
+      .finally(() => (glStarting = null))
+    return glStarting
   }
 
   /** edit mode: the other boards in view as pictures, where the show would lay them out */
@@ -104,10 +148,13 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
     pictures.set(i, job)
   }
 
-  const ready = loadDraw().then((d) => {
-    draw = d
-    paint()
-  })
+  const ready = Promise.all([
+    loadDraw().then((d) => {
+      draw = d
+      paint()
+    }),
+    syncGl(),
+  ]).then(() => {})
 
   const layer: StageLayer = {
     ready,
@@ -125,10 +172,14 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
       current = nextTrack
       rememberSpace(current, space)
       paint()
+      void syncGl()
     },
     destroy() {
       gone = true
+      gl?.dispose()
+      gl = null
       canvas.remove()
+      glBox.remove()
       boards.remove()
     },
   }
@@ -156,9 +207,20 @@ async function still(
     typeof OffscreenCanvas !== 'undefined'
       ? new OffscreenCanvas(px.width, px.height)
       : Object.assign(document.createElement('canvas'), px)
-  paintSpace(draw, canvas.getContext('2d') as Ctx2D, space, track, t, px.width, px.height, {
-    light,
-  })
+  const ctx = canvas.getContext('2d') as Ctx2D
+  paintSpace(draw, ctx, space, track, t, px.width, px.height, { light })
+  if (spaceNeedsGl(space) && loadGl && typeof document !== 'undefined') {
+    // the 3D scene drawn once off the page, over the field
+    const box = document.createElement('div')
+    try {
+      const gl = await (await loadGl()).spaceGl(box, space, track, px, { pixelRatio: 1, light })
+      gl.draw(t)
+      ctx.drawImage(gl.canvas, 0, 0, px.width, px.height)
+      gl.dispose()
+    } catch {
+      // no WebGL here: the field alone
+    }
+  }
   return 'toDataURL' in canvas
     ? canvas.toDataURL('image/png')
     : blobToDataUrl(await canvas.convertToBlob({ type: 'image/png' }))

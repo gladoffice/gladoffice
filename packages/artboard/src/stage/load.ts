@@ -14,7 +14,12 @@ const loaders: Record<StageKind, () => Promise<{ kind: StageKindModule }>> = {
       },
     ),
   road: () => import('./road/index'),
-  space: () => import('./space/index'),
+  // three.js only when a space needs WebGL; the plain runtime (site/space.ts) has none
+  space: () =>
+    import('./space/index').then((m) => {
+      m.setSpaceGl(() => import('./space/webgl'))
+      return m
+    }),
 }
 
 const loaded = new Map<StageKind, Promise<StageKindModule>>()

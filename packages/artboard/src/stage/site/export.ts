@@ -8,7 +8,7 @@
  * section's still, and every section's still for reduced motion. Loaded only on export.
  */
 import type { ArtboardDocument, DocKind } from '../../types'
-import type { StageKind } from '../../types-stage'
+import { stageRuntime, type StageRuntime } from '../space/needs'
 import { stageOf, stageStops } from '../edit'
 import { pageShot, type StageShot } from '../shot'
 import { withStill } from '../still'
@@ -84,11 +84,11 @@ export async function withStage(
   kind: DocKind,
   single: boolean,
   pageFiles: string[],
-  script: (kind: StageKind) => Promise<string>,
+  script: (runtime: StageRuntime) => Promise<string>,
 ): Promise<Map<string, string | Uint8Array>> {
   const out = new Map(files)
-  const used = new Set<StageKind>()
-  const runtime = async (k: StageKind) => {
+  const used = new Set<StageRuntime>()
+  const runtime = async (k: StageRuntime) => {
     used.add(k)
     return single ? { inline: await script(k) } : { src: `js/stage-${k}.js` }
   }
@@ -106,12 +106,15 @@ export async function withStage(
           fillToCss(doc.pages.find((p) => p.id === s.id)!.background),
         ),
       }
-      out.set('index.html', before(html, /<\/body>/i, tail(data, await runtime(doc.stage.kind))))
+      out.set(
+        'index.html',
+        before(html, /<\/body>/i, tail(data, await runtime(stageRuntime(doc.stage)))),
+      )
     }
   }
   // a single file of several pages holds each page in its own root (present.ts singleHtmlFile)
   const merged = kind === 'site' && single && doc.pages.length > 1
-  const scripts = new Map<StageKind, string>()
+  const scripts = new Map<StageRuntime, string>()
   if (kind === 'site')
     for (const [i, page] of doc.pages.entries()) {
       const stage = stageOf(doc, { page: page.id })
@@ -142,12 +145,17 @@ export async function withStage(
         if (!root) continue
         const at = root.index + root[0].length
         out.set(path, html.slice(0, at) + backdrop + dataScript(data, false) + html.slice(at))
-        if (!scripts.has(stage.kind)) scripts.set(stage.kind, runScript(await runtime(stage.kind)))
+        const name = stageRuntime(stage)
+        if (!scripts.has(name)) scripts.set(name, runScript(await runtime(name)))
         continue
       }
       out.set(
         path,
-        before(afterBody(html, backdrop), /<\/body>/i, tail(data, await runtime(stage.kind))),
+        before(
+          afterBody(html, backdrop),
+          /<\/body>/i,
+          tail(data, await runtime(stageRuntime(stage))),
+        ),
       )
     }
   if (scripts.size) {
