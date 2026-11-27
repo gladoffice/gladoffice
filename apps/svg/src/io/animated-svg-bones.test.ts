@@ -54,7 +54,7 @@ function boneless(): Project {
   })
   const nodes: SceneNode[] = [box, wave, still, group]
   return {
-    version: 1,
+    schema: 1,
     id: 'boneless',
     name: 'Boneless',
     width: 200,

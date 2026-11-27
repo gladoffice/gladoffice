@@ -15,7 +15,7 @@ import { importLottie } from './lottie-import'
 
 function project(nodes: SceneNode[], tracks: AnimTrack[] = []): Project {
   return {
-    version: 1,
+    schema: 1,
     id: 'lottie-export',
     name: 'Lottie export',
     width: 640,

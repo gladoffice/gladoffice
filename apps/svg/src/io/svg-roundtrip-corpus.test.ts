@@ -8,7 +8,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { readSvgFile, serializeSvgFile } from './svg-file'
+import { GLADOFFICE_SVG_NAMESPACE, readSvgFile, serializeSvgFile } from './svg-file'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const read = (dir: string) =>
@@ -30,11 +30,26 @@ const library = existsSync(BUNDLES)
       // all with SVG_CORPUS_ALL=1 (2,000+ files, minutes): run it after a writer change
       .filter((file) => process.env.SVG_CORPUS_ALL === '1' || animated(file.text))
   : []
-const files = [
-  ...read('apps/svg/samples/files'),
-  ...library,
-  ...read('apps/svg/src/io/__fixtures__'),
-]
+const samples = read('apps/svg/samples/files')
+const files = [...samples, ...library, ...read('apps/svg/src/io/__fixtures__')]
+
+describe('sample metadata', () => {
+  it.each(samples.map((file) => [file.name, file.text] as const))(
+    '%s has the metadata JSON that the writer produces',
+    (name, text) => {
+      const metadata = (svg: string) =>
+        new DOMParser()
+          .parseFromString(svg, 'image/svg+xml')
+          .getElementsByTagNameNS(GLADOFFICE_SVG_NAMESPACE, 'svg')[0]!
+      const element = metadata(text)
+      const opened = readSvgFile(text, name)
+      const written = metadata(serializeSvgFile(opened.project))
+      expect(opened.fromMetadata, name).toBe(true)
+      expect(opened.markupDiffers, name).toBe(false)
+      expect(element.isEqualNode(written), name).toBe(true)
+    },
+  )
+})
 
 describe('every sample, animated library asset and fixture', () => {
   it('there are files to check', () => {

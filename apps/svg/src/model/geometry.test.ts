@@ -15,7 +15,7 @@ import type { Project, SceneNode, Transform } from './types'
 
 function projectWith(nodes: SceneNode[], rootIds: string[]): Project {
   return {
-    version: 1,
+    schema: 1,
     id: 'geometry-project',
     name: 'Geometry test',
     width: 800,

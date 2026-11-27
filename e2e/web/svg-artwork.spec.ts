@@ -71,7 +71,7 @@ const box: SceneNode = {
  * at 0 ms it covers x 10–40, at 500 ms x 65–95.
  */
 const project: Project = {
-  version: 1,
+  schema: 1,
   id: 'svg-artwork-fixture',
   name: 'mover',
   width: 160,
@@ -101,8 +101,8 @@ const project: Project = {
  */
 const metadataOnly = Buffer.from(
   '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90" viewBox="0 0 160 90">' +
-    '<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1">' +
-    JSON.stringify(project) +
+    '<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1">' +
+    JSON.stringify({ format: 'glad-svg', ...project }) +
     '</gladoffice:svg></metadata>' +
     `<rect x="10" y="30" width="30" height="30" fill="${BLUE}"/></svg>`,
 )
@@ -295,7 +295,7 @@ test('an animated SVG from the SVG editor plays in a design and moves in its vid
   const saved = await saveInSvgEditor(page, testInfo)
   const markup = saved.toString('utf8')
   expect(markup).toContain('@keyframes')
-  expect(markup).toMatch(/<metadata>\s*<gladoffice:svg [^>]*version="1">/)
+  expect(markup).toMatch(/<metadata>\s*<gladoffice:svg [^>]+>\s*\{\s*"format": "glad-svg"/)
 
   // dropped on a design's canvas: a picture of its own bytes, at its aspect
   const { frame, inner } = await blankDesign(page)
@@ -554,7 +554,7 @@ test('Edit in the SVG Vector editor saves the artwork back into the design and u
   const edited = svgOf((await shown())!)
   // still SVG editor artwork: its animation and its project, with the change
   expect(edited).toContain('@keyframes')
-  expect(edited).toMatch(/<metadata>\s*<gladoffice:svg [^>]*version="1">/)
+  expect(edited).toMatch(/<metadata>\s*<gladoffice:svg [^>]+>\s*\{\s*"format": "glad-svg"/)
   expect(edited).toContain('moving box')
 
   // back in the design, Undo restores the picture

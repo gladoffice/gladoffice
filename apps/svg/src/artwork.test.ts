@@ -66,6 +66,11 @@ describe('artwork entry', () => {
     expect(artworkClock(edited)).toBeNull()
   })
 
+  it('a placed drawing from a newer major uses its SVG markup', () => {
+    const svg = serializeSvgFile(animated()).replace('"schema": 1', '"schema": 2')
+    expect(artworkClock(svg)).toBeNull()
+  })
+
   it('lottieToSvg turns a Lottie file into an animated SVG editor file', () => {
     const lottie = exportLottie(animated()).lottie
     const result = lottieToSvg(JSON.parse(JSON.stringify(lottie)))

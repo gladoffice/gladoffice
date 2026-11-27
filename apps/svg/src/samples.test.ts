@@ -136,7 +136,7 @@ const sample = (patch: Partial<SvgSample> = {}): SvgSample => ({
 function project(nodes: SceneNode[], animated = true): Project {
   const rect = nodes.find((node) => node.type === 'rect')
   return {
-    version: 1,
+    schema: 1,
     id: 'sample',
     name: 'Sample',
     width: 640,
@@ -202,7 +202,7 @@ describe('samples contract checks', () => {
       'svg-test-card.svg: 12 fps; use 24, 30 or 60',
     )
     expect(fileProblems(sample(), good, LIMITS.fileBytes + 1).problems[0]).toMatch(
-      /more than 307200/,
+      /more than 348160/,
     )
   })
 

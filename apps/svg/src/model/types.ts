@@ -297,7 +297,7 @@ export interface AssetFrames {
 }
 
 export interface Project {
-  version: 1
+  schema: 1
   id: string
   name: string
   width: number

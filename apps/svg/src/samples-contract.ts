@@ -20,7 +20,7 @@ export const LIMITS = {
   duration: [500, 30_000],
   uses: 3,
   styles: 2,
-  fileBytes: 307_200,
+  fileBytes: 348_160,
   totalBytes: 6 * 1024 * 1024,
   thumbSide: 480,
   thumbBytes: 32_768,

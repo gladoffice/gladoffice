@@ -964,7 +964,7 @@ export function importSvg(
 
   return {
     project: {
-      version: 1,
+      schema: 1,
       id: crypto.randomUUID(),
       name:
         root.getAttribute('data-name')?.trim() || root.getAttribute('id')?.trim() || 'Imported SVG',
