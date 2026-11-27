@@ -15,7 +15,7 @@ import { OBJECT_SIZE, objectPoseAt } from './motion'
 import { resolveSpace, type GlobeAt, type ResolvedStop } from './resolve'
 
 /** a board farther than this (units) has faded out; it fades over the last fifth */
-export const SHOW_FAR = 40000
+const SHOW_FAR = 40000
 /** a board nearer the camera than this (units) does not show (it would cross the eye) */
 const NEAR = 50
 /** `fade`: the leaving slide fades out over this share of the move, the arriving one in */
@@ -38,11 +38,11 @@ export function rememberSpace(track: Track, stage: SpaceStage, at?: number[]): v
 }
 
 /** the stops' places along the way: a remembered one, else the summed distance between eyes */
-export const stopPlaces = (track: Track, stops: readonly ResolvedStop[]): number[] =>
+const stopPlaces = (track: Track, stops: readonly ResolvedStop[]): number[] =>
   places.get(track) ?? pathLengths(stops)
 
 /** the way travelled at t over the stops' places */
-export function travelAt(at: readonly number[], t: number): number {
+function travelAt(at: readonly number[], t: number): number {
   const last = at.length - 1
   if (last < 0) return 0
   const c = Math.min(last, Math.max(0, t))

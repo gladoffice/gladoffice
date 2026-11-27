@@ -1009,9 +1009,16 @@ space at load (pure; the file stays a road or model).
   and the video's container perspective is gone). Checked before the switch: at every t the
   space's planes project each plane's corners where the road's did and the scenery's camera
   is the road's (commit f855cbd08e).
-- **The model** (next): its object becomes one object posed per stop in the frame's
-  coordinates (its `ModelPose` read through `stage/model/pose.ts`) with a fixed camera and
-  `show: 'fade'`.
+- **The model** (done): `spaceOfModel` makes it a space of one object (its GLB and bounds)
+  seen at every stop from the 3D object's fixed camera (the eye at the origin looking down −z,
+  fov 30°), its key light the sun from (1, 2, 3), `show: 'fade'`. Its live view
+  (`stage/model/live.ts`, the show and Page mode's posing) is the space's WebGL part drawing
+  that object at the pose the model's own motion gives (`poseAt`, unchanged: positions on the
+  frame, the screen-space bounce and squash), turned into a world pose by `worldPose` in
+  thousandths of a metre, so the object's matrix is exactly the 3D object's (`poseMatrix`;
+  `space/from-model.test.ts`); the model's own three.js scene code is deleted, its burst parts
+  moved to `space/burst.ts`. Posters, the PowerPoint Morph mapping and the Page-mode gizmo
+  stay the model's.
 
 Their look stays: the six road and model templates' frames (at rest and at quarter, half and
 three quarters of each move) are compared before and after with the visual-diff harness,

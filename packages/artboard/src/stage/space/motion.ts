@@ -5,6 +5,7 @@
  * 3D object's (3.2): straight, spin, bounce, burst. Pure, no DOM.
  */
 import type { SpaceObject, SpacePose, Vec3 } from '../../types-stage-space'
+import { mul, scale, translate, type Mat4 } from '@gladoffice/scene3d-core/mat4'
 import { between } from '../kind'
 import type { Track } from '../track'
 import { UNIT_HEIGHT } from '../road/camera'
@@ -94,4 +95,51 @@ export function objectPoseAt(
   }
   if (motion === 'burst' && !opts.light) pose.burst = Math.sin(Math.PI * p)
   return pose
+}
+
+/** a quaternion [x, y, z, w] as a column-major turn matrix */
+function quatMatrix([x, y, z, w]: Quat): Mat4 {
+  return [
+    1 - 2 * (y * y + z * z),
+    2 * (x * y + z * w),
+    2 * (x * z - y * w),
+    0,
+    2 * (x * y - z * w),
+    1 - 2 * (x * x + z * z),
+    2 * (y * z + x * w),
+    0,
+    2 * (x * z + y * w),
+    2 * (y * z - x * w),
+    1 - 2 * (x * x + y * y),
+    0,
+    0,
+    0,
+    0,
+    1,
+  ]
+}
+
+/**
+ * An object's model matrix at a moving pose (column-major, three.js `Matrix4.fromArray`): its
+ * model's sphere (`center`, `radius` in model units) centred on `at`, as tall as `scale`
+ * boards, turned, and squashed along the world's x and y about its centre
+ */
+export function objectMatrix(
+  pose: MovingSpacePose,
+  bounds: { center: Vec3; radius: number },
+): Mat4 {
+  const k = (OBJECT_SIZE * pose.scale) / (2 * Math.max(1e-9, bounds.radius))
+  const [cx, cy, cz] = bounds.center
+  let m = mul(
+    translate(pose.at),
+    mul(quatMatrix(pose.quat), mul(scale([k, k, k]), translate([-cx, -cy, -cz]))),
+  )
+  if (pose.sx !== 1 || pose.sy !== 1) {
+    const [x, y, z] = pose.at
+    m = mul(
+      translate([x, y, z]),
+      mul(scale([pose.sx, pose.sy, 1]), mul(translate([-x, -y, -z]), m)),
+    )
+  }
+  return m
 }

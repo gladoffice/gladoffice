@@ -27,12 +27,7 @@ export const hasField = (stage: SpaceStage) =>
   !!(stage.environment?.field || stage.environment?.theme)
 
 /** the light field the space draws at t, or null without one */
-export function spaceField(
-  stage: SpaceStage,
-  track: Track,
-  t: number,
-  light = false,
-): LightField | null {
+function spaceField(stage: SpaceStage, track: Track, t: number, light = false): LightField | null {
   const env = stage.environment
   if (!env || !hasField(stage)) return null
   const { camera, travel } = spaceShot(track, t, stage)

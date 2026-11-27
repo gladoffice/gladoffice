@@ -13,7 +13,6 @@ import {
   Matrix4,
   NeutralToneMapping,
   PerspectiveCamera,
-  Quaternion,
   SRGBColorSpace,
   Scene,
   Vector3,
@@ -22,17 +21,29 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { glbBytes } from '@gladoffice/scene3d-core/embed'
 import { disposeObject } from '@gladoffice/scene3d-core/io/dispose'
-import type { SpaceObject, SpaceStage } from '../../types-stage'
+import type { SpaceObject, SpaceStage, Vec3 } from '../../types-stage'
 import type { Track } from '../track'
-import { burstParts, partsOf, type Part } from '../model/live'
-import { OBJECT_SIZE, objectPoseAt } from './motion'
+import { burstParts, partsOf, type Part } from './burst'
+import { OBJECT_SIZE, objectMatrix, objectPoseAt, type MovingSpacePose } from './motion'
+import { spaceNeedsGl } from './needs'
 import { spaceShot } from './planes'
 import { addScenery, bodyObject, type BodyMaps, type Scenery } from './scenery'
 
 export interface SpaceGl {
   canvas: HTMLCanvasElement
   /** draw the scene at t (`still`: reduced motion, the objects' own spin held) */
-  draw(t: number, opts?: { still?: boolean }): void
+  draw(
+    t: number,
+    opts?: {
+      still?: boolean
+      /** a gizmo drag: this object at this matrix (its sphere at the origin, a board tall) */
+      object?: { id: string; matrix: Matrix4 }
+      /** these objects at these poses (the 3D object kind's poses on the frame, 9.8) */
+      poses?: Record<string, MovingSpacePose>
+    },
+  ): void
+  /** whether the object loaded */
+  has(id: string): boolean
   /** the stage was edited: its objects are read again when their sources changed */
   update(stage: SpaceStage, track: Track): Promise<void>
   dispose(): void
@@ -90,25 +101,40 @@ export async function spaceGl(
   first: SpaceStage,
   firstTrack: Track,
   frame: { width: number; height: number },
-  opts: { pixelRatio: number; light: boolean; maps?: BodyMaps },
+  opts: {
+    pixelRatio: number
+    light: boolean
+    maps?: BodyMaps
+    /** The editor adds boards and gizmos to the scene and orbits with its own camera. */
+    view?: {
+      scene: Scene
+      camera: PerspectiveCamera
+      target: Vector3
+      objects: Group
+      renderer: WebGLRenderer
+      render: () => void
+    }
+  },
 ): Promise<SpaceGl> {
   const doc = host.ownerDocument
   const bodies = { maps: opts.maps ?? {}, light: opts.light, doc }
   let stage = first
   let track = firstTrack
-  const renderer = new WebGLRenderer({ alpha: true, antialias: !opts.light })
+  const renderer = opts.view?.renderer ?? new WebGLRenderer({ alpha: true, antialias: !opts.light })
   renderer.setClearColor(0x000000, 0)
   renderer.toneMapping = NeutralToneMapping
   renderer.outputColorSpace = SRGBColorSpace
   const canvas = renderer.domElement
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
   canvas.setAttribute('aria-hidden', 'true')
-  const scene = new Scene()
+  const scene = opts.view?.scene ?? new Scene()
+  const objects = opts.view?.objects ?? scene
   const fill = new HemisphereLight(0xffffff, 0x808080, 1.6)
   scene.add(fill)
   const key = new DirectionalLight(0xffffff, 1.4)
   scene.add(key, key.target)
-  const camera = new PerspectiveCamera(42, 1, 10, 4_000_000)
+  const camera = opts.view?.camera ?? new PerspectiveCamera(42, 1, 10, 4_000_000)
+  const target = opts.view?.target ?? new Vector3()
   let loaded: Loaded[] = []
   let loadedFrom = ''
   let scenery: Scenery | null = null
@@ -118,7 +144,9 @@ export async function spaceGl(
     const env = JSON.stringify([stage.environment ?? {}, stage.seed ?? 1])
     if (env !== sceneryOf) {
       scenery?.dispose()
-      scenery = addScenery(scene, stage, { light: opts.light, doc })
+      scenery = spaceNeedsGl({ kind: 'space', environment: stage.environment })
+        ? addScenery(scene, stage, { light: opts.light, doc })
+        : null
       sceneryOf = env
     }
     const wanted = sources(stage).join('\n')
@@ -134,38 +162,42 @@ export async function spaceGl(
       )
     ).filter((l): l is Loaded => l !== null)
     for (const l of loaded) {
-      scene.remove(l.root)
+      objects.remove(l.root)
       disposeObject(l.root)
     }
     loaded = next
     loadedFrom = wanted
-    for (const l of loaded) scene.add(l.root)
+    for (const l of loaded) {
+      l.root.name = l.object.id
+      objects.add(l.root)
+    }
   }
   await load()
   host.append(canvas)
 
   const m = new Matrix4()
   const squash = new Matrix4()
-  const q = new Quaternion()
-  const at = new Vector3()
   const s = new Vector3()
 
   return {
     canvas,
+    has: (id) => loaded.some((l) => l.object.id === id),
     draw(t, drawOpts = {}) {
       const w = Math.max(1, host.clientWidth || frame.width)
       const h = Math.max(1, host.clientHeight || frame.height)
       renderer.setPixelRatio(opts.pixelRatio)
       renderer.setSize(w, h, false)
-      const shot = spaceShot(track, t, stage)
-      const c = shot.camera
-      camera.fov = c.fov
-      camera.aspect = w / h
-      camera.position.set(...c.eye)
-      camera.up.set(...c.up)
-      camera.lookAt(...c.target)
-      if (c.roll) camera.rotateZ((c.roll * Math.PI) / 180)
-      camera.updateProjectionMatrix()
+      if (!opts.view) {
+        const { camera: c } = spaceShot(track, t, stage)
+        camera.fov = c.fov
+        camera.aspect = w / h
+        camera.position.set(...c.eye)
+        camera.up.set(...c.up)
+        target.set(...c.target)
+        camera.lookAt(target)
+        if (c.roll) camera.rotateZ((c.roll * Math.PI) / 180)
+        camera.updateProjectionMatrix()
+      }
       camera.updateMatrixWorld(true)
       // the key light: along the stage's sun direction, else from a Sun body, else from the
       // camera's upper left
@@ -176,7 +208,7 @@ export async function spaceGl(
       if (sun) key.position.add(new Vector3(...sun).multiplyScalar(-1000))
       else if (sunBody) {
         key.position.set(...objectPoseAt(sunBody, track, t, { still: true }).at)
-        key.target.position.set(...c.target)
+        key.target.position.copy(target)
       } else
         key.position.add(
           new Vector3(-1, 2, 1).applyQuaternion(camera.quaternion).multiplyScalar(1000),
@@ -186,24 +218,22 @@ export async function spaceGl(
       fill.intensity = sunBody || stage.environment?.sky === 'space' ? 0.15 : 1.6
       scenery?.update(camera)
       for (const l of loaded) {
-        const pose = objectPoseAt(l.object, track, t, { light: opts.light, still: drawOpts.still })
-        const k = (OBJECT_SIZE * pose.scale) / (2 * l.radius)
-        // the model's sphere centred on its place, scaled to its size, turned
-        m.compose(at.set(...pose.at), q.set(...pose.quat), s.set(k, k, k)).multiply(
-          squash.makeTranslation(-l.center.x, -l.center.y, -l.center.z),
-        )
-        if (pose.sx !== 1 || pose.sy !== 1)
-          m.premultiply(
-            squash
-              .makeTranslation(at.x, at.y, at.z)
-              .multiply(new Matrix4().makeScale(pose.sx, pose.sy, 1))
-              .multiply(new Matrix4().makeTranslation(-at.x, -at.y, -at.z)),
-          )
-        l.root.matrix.copy(m)
+        const pose =
+          drawOpts.poses?.[l.object.id] ??
+          objectPoseAt(l.object, track, t, { light: opts.light, still: drawOpts.still })
+        const bounds = { center: l.center.toArray() as Vec3, radius: l.radius }
+        if (drawOpts.object?.id === l.object.id) {
+          // a gizmo's drag: its matrix, the model's sphere scaled to a board's height
+          m.copy(drawOpts.object.matrix)
+            .scale(s.setScalar(OBJECT_SIZE / (2 * l.radius)))
+            .multiply(squash.makeTranslation(-l.center.x, -l.center.y, -l.center.z))
+          l.root.matrix.copy(m)
+        } else l.root.matrix.fromArray(objectMatrix(pose, bounds))
         l.root.matrixWorldNeedsUpdate = true
         burstParts(l.parts, pose.burst)
       }
-      renderer.render(scene, camera)
+      if (opts.view) opts.view.render()
+      else renderer.render(scene, camera)
     },
     async update(next, nextTrack) {
       stage = next
@@ -214,8 +244,10 @@ export async function spaceGl(
       canvas.remove()
       scenery?.dispose()
       for (const l of loaded) disposeObject(l.root)
-      renderer.dispose()
-      renderer.forceContextLoss()
+      if (!opts.view) {
+        renderer.dispose()
+        renderer.forceContextLoss()
+      }
     },
   }
 }

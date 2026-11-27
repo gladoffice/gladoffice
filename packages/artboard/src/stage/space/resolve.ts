@@ -47,7 +47,7 @@ const unit = (v: Vec3): Vec3 => {
 }
 
 /** v turned by the quaternion q */
-export function rotate([qx, qy, qz, qw]: GlobeAt['quat'], [x, y, z]: Vec3): Vec3 {
+function rotate([qx, qy, qz, qw]: GlobeAt['quat'], [x, y, z]: Vec3): Vec3 {
   // t = 2 q × v; v' = v + w t + q × t
   const tx = 2 * (qy * z - qz * y)
   const ty = 2 * (qz * x - qx * z)
@@ -71,10 +71,7 @@ export const surfaceDir = (lat: number, lon: number): Vec3 => [
 ]
 
 /** the view over a city on the globe: looking straight down at it from its altitude */
-export function globeView(
-  globe: NonNullable<StageStop['globe']>,
-  at: GlobeAt,
-): Required<SpaceView> {
+function globeView(globe: NonNullable<StageStop['globe']>, at: GlobeAt): Required<SpaceView> {
   const dir = unit(rotate(at.quat, surfaceDir(globe.lat, globe.lon)))
   const alt = globe.alt ?? GLOBE_ALTITUDE * at.radius
   return {
