@@ -1626,6 +1626,13 @@ from the address and reports changes`, `the tag filter shows as a removable chip
       `the gallery category lists are links to their filtered addresses`
       (`packages/artboard/src/gallery/filters.test.ts`).
 
+    - **Preview pages with a stage** (owner report, 2026-11-27). The preview draws every page
+      as the editor's page strip does: a page of a template with a continuous stage (a
+      website page's, a deck's; slides-stage.md) shows the stage's still at its stop behind
+      its elements, light in the page strip (`templateShot`, `stage/shot.ts`). Acceptance:
+      `a stage template's preview page draws its stage still` (`stage/shot.test.ts`), Chromium
+      `e2e/web/template-preview-stage.spec.ts`.
+
     - **Preview facts** (owner decision, 2026-11-02). A preview's facts are Size, Pages,
       Language (when the template has one) and **Uses**: the template's use cases (`uses`,
       template-semantics.md, Uses), at most four in the template's own order, under the Use

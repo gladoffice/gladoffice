@@ -441,7 +441,10 @@ and world assets share one style`, `the hero picker offers only the theme's styl
   `poster`, drawn by scene3d-core's `renderPicture` at the pose, stored without an undo step
   and redrawn when stale (`posterOf` ≠ the pose key), exactly as a 3D model element's poster
   (docs/spec/scene3d-embed.md). The move plays live on one WebGL canvas
-  (`stage/model/live.ts`, three.js through `@gladoffice/scene3d-core/embed`).
+  (`stage/model/live.ts`, three.js through `@gladoffice/scene3d-core/embed`); once it draws,
+  the poster under it is hidden by an inline `display: none`, which an exported page's
+  `img{display:block}` cannot undo (owner report, 2026-11-27: two chairs; `a hidden poster
+  stays hidden under an exported page's img{display:block}`).
 - **Available in Alpha without `FEATURE_3D`.** The model kind and the 3D model element's
   insert, poster, turn and PowerPoint parts are in Slides and Website & App whatever the
   switch says; the 3D editor, Edit in 3D editor, and the model library's own editor-side
