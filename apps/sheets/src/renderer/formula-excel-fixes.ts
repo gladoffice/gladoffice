@@ -8,6 +8,7 @@
  *   significance whose quotient Excel reads to 15 significant digits: 0.1 over a significance of
  *   0.0999999999999996 is one multiple, not two.
  * - AGGREGATE's COUNTA (function 3) skips error values when the option says so (2, 3, 6, 7).
+ * - Beta-based distributions use a near-double-precision incomplete beta function and inverse.
  * - FORMULATEXT of a cell whose formula the editor shows as its cached value (a function Univer
  *   lacks, an array master) answers the file's formula, not #N/A.
  * - A reference past the sheet's grid (Univer sizes it to the data) is a reference, as anywhere in
@@ -17,8 +18,10 @@ import {
   BaseFunction,
   BaseReferenceObject,
   ErrorType,
+  functionCompatibility,
   functionLookup,
   functionMath,
+  functionStatistical,
   IFunctionService,
   NumberValueObject,
   StringValueObject,
@@ -26,6 +29,7 @@ import {
   type BaseValueObject,
 } from '@univerjs/engine-formula'
 
+import { betaPrecisionExecutors } from './formula-beta-precision'
 import { builtin, elementwise, firstValue, type Builtin } from './formula-functions'
 import type { UniverRuntime } from './univer-state'
 
@@ -180,10 +184,13 @@ export function installFormulaExcelFixes(
     new RoundToMultiple('FLOOR.PRECISE', 'floor', false),
     new AggregateCountaSkipsErrors('AGGREGATE'),
     new FormulatextOfKeptCells('FORMULATEXT', keptFormulaText),
+    ...betaPrecisionExecutors(),
   ]
   const lists = [
     ...(functionMath as [Builtin, string][]),
     ...(functionLookup as [Builtin, string][]),
+    ...(functionStatistical as [Builtin, string][]),
+    ...(functionCompatibility as [Builtin, string][]),
   ]
   const originals = executors.flatMap((executor) => {
     const Original = lists.find(([, name]) => name === executor.name)?.[0]

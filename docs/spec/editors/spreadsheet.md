@@ -52,6 +52,12 @@ durations display negatives and rounded zero`.
   - `WORKDAY.INTL` reads a start date and a day count given as cells (Univer read the
     reference itself and counted from day 0: `WORKDAY.INTL(F44,24)` of 2014-03-11 is
     41743, not 33).
+  - The distributions built on the regularized incomplete beta function (`BETA.DIST`,
+    `BETA.INV`, `F.DIST`, `F.DIST.RT`, `F.INV`, `F.INV.RT`, `T.DIST`, `T.DIST.RT`,
+    `T.DIST.2T`, `T.INV`, `T.INV.2T`, `CONFIDENCE.T` and the legacy `BETADIST`, `BETAINV`,
+    `FDIST`, `FINV`, `TDIST`, `TINV`) agree with Excel to about 1e-15 relative; Univer's
+    stopped at 1e-8, so `ROUND(…,12)` of them differed (functions-excel-2010.xlsx). Univer
+    still checks the arguments and answers every error.
   - `AGGREGATE` skips hidden rows for the options that say so (1, 3, 5, 7; the editor loads
     a hidden row as hidden), nested `SUBTOTAL`/`AGGREGATE` for 0 to 3, and errors for 2, 3,
     6 and 7, also in function 3 (`COUNTA`, which counted error cells).
@@ -123,6 +129,9 @@ durations display negatives and rounded zero`.
   `CUBE functions, WEBSERVICE and RTD answer the error Excel gives for a missing source`,
   `GROUPBY groups the rows, totals them and reads the function by name`,
   `groupBy sorts descending, shows headers and leaves out the total on request`;
+  (`apps/sheets/tests/formula-beta-precision.test.ts`):
+  `beta-based distributions match Excel to 12 decimals (functions-excel-2010.xlsx)`,
+  `regularizedBeta and its inverse are accurate in the tails`, `error results stay Univer's`;
   (`apps/sheets/tests/unsupported-function-cache.test.ts`):
   `an outside-source formula keeps the file value, an error value included`,
   `an edit elsewhere never replaces an outside-source value`;
