@@ -258,5 +258,20 @@ describe('the Astro project’s standard pages (website-app.md, Export › Astro
       expect(files.has(`src/content/posts/${slug}.md`), slug).toBe(true)
     }
     expect(text(files, 'src/pages/index.astro')).toContain('href="/blog/first-steps/"')
+    // categories and tags take the HTML export's addresses (taxonomySlugs)
+    const { slugs } = JSON.parse(text(files, 'src/content/blog.json'))
+    expect(slugs).toEqual({
+      category: { Café: 'cafe', Workshops: 'workshops' },
+      tag: { 'Getting started': 'getting-started' },
+    })
+    expect(text(files, 'src/lib/blog.ts')).toContain('text.slugs[kind]')
+  })
+
+  it("a designed page not found is the Astro project's 404", () => {
+    const doc = site({ article: true })
+    doc.pages[1] = { ...doc.pages[1]!, name: 'Lost', role: 'not-found' }
+    const { blog, files } = project(doc)
+    expect(blog!.notFound).toBe(false)
+    expect(text(files, 'src/pages/404.astro')).toContain("import text from '../content/404.json'")
   })
 })

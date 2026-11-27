@@ -117,7 +117,9 @@ Part of [editors.md](../editors.md).
         point at `/blog/<slug>/`;
       - one URL scheme: posts at `blog/<slug>/` (the HTML export's own paths from `pageSlugs`), the post list at `blog/` and
         `blog/2/` … (10 a page), `category/<slug>/`, `tag/<slug>/` and `rss.xml` with List
-        pages on or posts; `404.html` with Article & text pages on. A designed page whose
+        pages on or posts, each category's and tag's address the HTML export's (`taxonomySlugs`,
+        written into `blog.json`; a name added later takes its slug); `404.html` with Article &
+        text pages on, unless a designed page has the role `not-found` (that page is the 404). A designed page whose
         file a route takes (`blog`, `category`, `tag`, `404`) is `<name>-page`, as in the HTML export;
       - `src/components/SiteHeader.astro` and `SiteFooter.astro`: the home page's header band
         (`section: 'nav'`) and last footer band, each exported as a page of its own through
@@ -142,7 +144,7 @@ and tag pages and the feed come with List pages or posts, the 404 with Article &
 named like a route gets "-page" and links to a post point at blog/<slug>/`, `the generated
 pages show the home page's header and footer bands as SiteHeader and SiteFooter`, `the article
 follows the site's other colour scheme only when the site has two`, `a post's address in the
-Astro project is the HTML export's`.
+Astro project is the HTML export's`, `a designed page not found is the Astro project's 404`.
         Acceptance (`packages/artboard/src/export/html/astro.test.ts`): `an Astro project has
 package.json with astro pinned, a static config, a layout and a page per page file`, `a page's
 texts move to its content JSON and the page reads them`, `scripts and styles stay inline files

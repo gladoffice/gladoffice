@@ -9,7 +9,8 @@
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { ArtboardDocument, CanvasElement, Page, TextElement, TextRun } from '../../types'
 import type { PagePost } from '../../site/settings'
-import { postsOf } from '../../site/posts'
+import { postsOf, taxonomiesOf } from '../../site/posts'
+import { taxonomySlugs } from '../../site/standard-export'
 import { roleStyles } from '../../site/role-styles'
 import { articleLayout, type ArticleLayout } from '../../site/article-layout'
 import type { RoleTextStyle } from '../../site/role-styles'
@@ -44,7 +45,7 @@ export interface AstroBlog {
   /** a 404 page (Article & text pages on) */
   notFound: boolean
   /** the texts of the generated pages: `src/content/blog.json` */
-  text: Record<string, string | boolean>
+  text: Record<string, unknown>
   /** `src/styles/article.css` */
   css: string
   /** the site's address (Website settings), for the feed's links */
@@ -206,11 +207,13 @@ export function astroBlog(
     }
   })
   const lists = !!switches?.lists || posts.length > 0
+  const taxonomies = taxonomiesOf(posts)
   const styles = roleStyles(doc)
   return {
     posts: out,
     lists,
-    notFound: !!switches?.article,
+    // a designed page not found (role not-found) is the site's 404.html already
+    notFound: !!switches?.article && !doc.pages.some((p) => p.role === 'not-found'),
     text: {
       site: doc.site?.title ?? doc.name,
       lang,
@@ -227,6 +230,11 @@ export function astroBlog(
       notFound: strings['Page not found'],
       notFoundText: strings['The page you are looking for is not here.'],
       home: strings['Back to the home page'],
+      // the HTML export's category and tag addresses (taxonomySlugs)
+      slugs: {
+        category: Object.fromEntries(taxonomySlugs(taxonomies.categories)),
+        tag: Object.fromEntries(taxonomySlugs(taxonomies.tags)),
+      },
     },
     css:
       articleCss(
@@ -379,26 +387,26 @@ export async function posts(): Promise<Post[]> {
   return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 }
 
-/** a category's or tag's address part */
-export const slug = (name: string) =>
-  name
-    .normalize('NFKD')
-    .replace(/[\\u0300-\\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || encodeURIComponent(name.toLowerCase())
-
-/** the names in first-seen order, one per address (Café and Cafe share /cafe/) */
-function once(names: string[]): string[] {
-  const seen = new Map<string, string>()
-  for (const name of names) if (!seen.has(slug(name))) seen.set(slug(name), name)
-  return [...seen.values()]
+/** a category's or tag's address part: the export's (blog.json), else from its name */
+export function slug(kind: 'category' | 'tag', name: string): string {
+  const own = (text.slugs[kind] as Record<string, string>)[name]
+  return (
+    own ??
+    (name
+      .normalize('NFKD')
+      .replace(/[\\u0300-\\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48) ||
+      'item')
+  )
 }
 
-/** the categories and the tags the posts name, each once */
+/** the categories and the tags the posts name, each once, in the order the posts name them */
 export function taxonomies(list: Post[]) {
-  const categories = once(list.flatMap((p) => (p.data.category ? [p.data.category] : [])))
-  const tags = once(list.flatMap((p) => p.data.tags))
+  const categories = [...new Set(list.flatMap((p) => (p.data.category ? [p.data.category] : [])))]
+  const tags = [...new Set(list.flatMap((p) => p.data.tags))]
   return { categories, tags }
 }
 
@@ -457,7 +465,7 @@ const { title, posts, categories, newer, older } = Astro.props
 {categories.length > 0 && (
 <nav class="article__tags" aria-label={text.blog}>
 <a href="/blog/">{text.allPosts}</a>
-{categories.map((c) => <a href={\`/category/\${slug(c)}/\`}>{c}</a>)}
+{categories.map((c) => <a href={\`/category/\${slug('category', c)}/\`}>{c}</a>)}
 </nav>
 )}
 <ul class="post-list">
@@ -499,13 +507,13 @@ const { title, date, author, category, tags, lead, image, imageAlt } = post.data
 
 <Article title={title}>
 <article>
-{category && <p class="article__category">{text.lists ? <a href={\`/category/\${slug(category)}/\`}>{category}</a> : category}</p>}
+{category && <p class="article__category">{text.lists ? <a href={\`/category/\${slug('category', category)}/\`}>{category}</a> : category}</p>}
 <h1 class="article__title">{title}</h1>
 <p class="article__meta"><time datetime={day(date)}>{shown(date)}</time>{author && <> · {author}</>}</p>
 {lead && <p class="article__lead">{lead}</p>}
 {image && <figure class="article__picture"><img src={image} alt={imageAlt ?? ''}></figure>}
 <div class="article__body"><Content /></div>
-{tags.length > 0 && <p class="article__tags">{tags.map((tag) => (text.lists ? <a href={\`/tag/\${slug(tag)}/\`}>{tag}</a> : <span>{tag}</span>))}</p>}
+{tags.length > 0 && <p class="article__tags">{tags.map((tag) => (text.lists ? <a href={\`/tag/\${slug('tag', tag)}/\`}>{tag}</a> : <span>{tag}</span>))}</p>}
 <nav class="article__nav">
 {older ? <a rel="prev" href={\`/blog/\${older.id}/\`}>{text.previous}: {older.data.title}</a> : <span />}
 {newer && <a rel="next" href={\`/blog/\${newer.id}/\`}>{text.next}: {newer.data.title}</a>}
@@ -566,10 +574,10 @@ import { named, posts, slug, taxonomies, text } from '../../../lib/blog'
 export async function getStaticPaths() {
   const all = await posts()
   return taxonomies(all).${kind === 'category' ? 'categories' : 'tags'}.map((name) => ({
-    params: { slug: slug(name) },
+    params: { slug: slug('${kind}', name) },
     props: {
       name,
-      list: all.filter((p) => ${kind === 'category' ? "slug(p.data.category ?? '') === slug(name)" : 'p.data.tags.some((t) => slug(t) === slug(name))'}),
+      list: all.filter((p) => ${kind === 'category' ? 'p.data.category === name' : 'p.data.tags.includes(name)'}),
       categories: taxonomies(all).categories,
     },
   }))
