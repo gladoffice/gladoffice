@@ -18,6 +18,7 @@ export type { DocMotion, FilmBloom, FilmSettings, MotionPolicy, PageCamera } fro
 import type { Grainy } from './textures/grain'
 export type { Grain } from './textures/grain'
 import type { PagePost, SiteDoc } from './site/settings'
+export type { PagePost } from './site/settings'
 import type { AssetGroup, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 export type { AssetBone, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 import type { AudioClip, Captions, MusicTrim } from './types-video'
