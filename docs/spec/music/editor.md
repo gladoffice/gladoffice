@@ -1078,7 +1078,8 @@ Owner decision, 2026-11-13 (Alpha; report M-B3, M-D3, M-N3).
 - **Nothing moves while it opens** (2026-11-27, mobile CLS 0.162 in the batch37
   Lighthouse check, docs/perf.md): the page (title, systems, "Loading the score…") is
   drawn only once the score area has a size, so it first shows at the fit zoom, never at
-  100 % for a frame before the fit shrinks it; and until the zoom group has loaded, the
+  100 % for a frame before the fit shrinks it (and it stays when the area later has no
+  size, a hidden tab); and until the zoom group has loaded, the
   status bar keeps its room (`.music-zoom-room`, the group's width with or without the
   slider), so the bar's text never wraps onto more lines and pushes the panel up when the
   group arrives. Acceptance: `the score is drawn once its area has a size, and the zoom

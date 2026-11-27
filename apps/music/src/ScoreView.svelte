@@ -124,6 +124,8 @@
 
   /** the score area's content box, unzoomed */
   let area = $state({ width: 0, height: 0 })
+  /** the area has had a size: the page is drawn from then on, also while a hidden tab has none */
+  let sized = $state(false)
   let host: HTMLDivElement
   /** the page: systems are laid out for its width divided by the zoom, so none runs past it */
   const width = $derived(area.width > 0 ? layoutWidth(area.width, zoom) : 0)
@@ -170,14 +172,14 @@
   $effect(() => {
     if (typeof ResizeObserver === 'undefined') {
       area = { width: host.clientWidth || 960, height: host.clientHeight }
+      sized = true
       return
     }
     const observer = new ResizeObserver(([entry]) => {
       // whole pixels, so a sub-pixel change does not lay the score out again
-      area = {
-        width: Math.floor(entry!.contentRect.width),
-        height: Math.floor(entry!.contentRect.height || 0),
-      }
+      const width = Math.floor(entry!.contentRect.width)
+      area = { width, height: Math.floor(entry!.contentRect.height || 0) }
+      if (width > 0) sized = true
     })
     observer.observe(host)
     return () => observer.disconnect()
@@ -1102,7 +1104,7 @@
   <!-- the key summary is the score's description, not a tooltip over the staff -->
   <span id="{uid}-keys" hidden>{platformShortcuts(t('keyboardShortcuts'), lang)}</span>
   <!-- drawn once the area has a size, at the fit zoom: never at a guess the fit then moves -->
-  {#if area.width > 0}<div class="music-paper" style:zoom style:max-width="{PAGE_MAX / zoom}px">
+  {#if sized}<div class="music-paper" style:zoom style:max-width="{PAGE_MAX / zoom}px">
       {#if renaming}
         <input
           class="music-title music-title-field"

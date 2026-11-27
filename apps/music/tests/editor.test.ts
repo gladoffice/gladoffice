@@ -937,6 +937,11 @@ describe('music editor interaction fixes', () => {
     expect(host.querySelector('.music-title')).not.toBeNull()
     await vi.waitFor(() => expect(host.querySelector('[data-zoom-group]')).not.toBeNull())
     expect(host.querySelector('.music-zoom-room')).toBeNull()
+    // a hidden tab's area has no size: the page stays, its notes not drawn again
+    const paper = host.querySelector('.music-paper')
+    resize(0)
+    flushSync()
+    expect(host.querySelector('.music-paper')).toBe(paper)
   })
 
   it('a double click on the title renames the song in place', async () => {
