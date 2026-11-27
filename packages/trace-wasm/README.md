@@ -9,7 +9,7 @@ makes no network request: the editor loads it only when the dialog opens.
 ## Build
 
 The curve tracer is Rust compiled to a standalone WebAssembly module with no imports
-(`alloc`, `dealloc`, `trace`; a label map in, outlines as text out):
+(`alloc`, `dealloc`, `trace`; a map of connected regions in, outlines as text out):
 
 ```
 rustup target add wasm32-unknown-unknown
@@ -19,8 +19,9 @@ bun run --filter @gladoffice/trace-wasm build     # also part of `bun run build:
 It writes `generated/trace.wasm` (about 110 KB, 48 KB gzipped), which is not committed;
 build it before the web build and before the tests.
 
-- `rust/`: the wrapper crate (MIT): our frontend that turns the label map into paint
-  layers (stacked: each colour also covers the colours above it that touch it; cut-out:
+- `rust/`: the wrapper crate (MIT): our frontend that turns the regions (largest first)
+  into paint layers (stacked: inside its bounding box each region also covers the regions
+  above it that it reaches through them, so it has no holes and no gap shows; cut-out:
   exact pixels), the curve options, and the text output.
 - `vendor/vtracer/`: the curve tracer, `vtracer` 1.0.0-alpha.4 (MIT OR Apache-2.0),
   `crates/vtracer` of https://github.com/visioncortex/vtracer at commit

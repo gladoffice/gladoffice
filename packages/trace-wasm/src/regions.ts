@@ -256,3 +256,56 @@ export function dropUnused(map: LabelMap): LabelMap {
   if (palette.length === map.palette.length) return map
   return { ...map, palette, labels: map.labels.map((label) => indices[label]!) }
 }
+
+/** No region: the `Regions` label of a pixel that has no colour */
+export const NO_REGION = 0xffffffff
+
+/**
+ * The connected regions (4-connected, one colour each) of a label map, in paint order:
+ * the largest first, so a region inside another lies above it. `color[r]` is region r's
+ * palette index.
+ */
+export interface Regions {
+  width: number
+  height: number
+  labels: Uint32Array
+  color: Uint8Array
+  scale: number
+}
+
+export function regionsOf(map: LabelMap): Regions {
+  const { width, height, labels } = map
+  const n = labels.length
+  const parent = new Int32Array(n)
+  for (let p = 0; p < n; p++) parent[p] = p
+  const root = (p: number) => {
+    while (parent[p] !== p) p = parent[p] = parent[parent[p]!]!
+    return p
+  }
+  const join = (a: number, b: number) => {
+    const ra = root(a)
+    const rb = root(b)
+    if (ra !== rb) parent[Math.max(ra, rb)] = Math.min(ra, rb)
+  }
+  for (let p = 0; p < n; p++) {
+    const l = labels[p]!
+    if (l === NONE) continue
+    if (p % width > 0 && labels[p - 1] === l) join(p, p - 1)
+    if (p >= width && labels[p - width] === l) join(p, p - width)
+  }
+  const area = new Uint32Array(n)
+  for (let p = 0; p < n; p++) if (labels[p] !== NONE) area[root(p)]!++
+  const roots: number[] = []
+  for (let p = 0; p < n; p++) if (area[p]) roots.push(p)
+  // largest first; equal areas keep reading order, so the result is deterministic
+  roots.sort((a, b) => area[b]! - area[a]! || a - b)
+  const order = new Uint32Array(n)
+  const color = new Uint8Array(roots.length)
+  roots.forEach((r, i) => {
+    order[r] = i
+    color[i] = labels[r]!
+  })
+  const out = new Uint32Array(n).fill(NO_REGION)
+  for (let p = 0; p < n; p++) if (labels[p] !== NONE) out[p] = order[root(p)]!
+  return { width, height, labels: out, color, scale: map.scale }
+}

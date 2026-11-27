@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Trace image, start to end (docs/spec/svg-editor.md, Trace image › How it traces):
-// background → pre-pass → palette (or ink) → gradients → small regions → order →
-// sub-pixel labels → curve tracer → straight lines and perfect shapes.
+// background → pre-pass → palette (or ink) → gradients → small regions → sub-pixel
+// labels → regions in paint order → curve tracer → straight lines and perfect shapes.
 import { cornerColor, removeBackground } from '@gladoffice/cutout/colour'
 import { centerlines } from './centerline'
 import { findGradientRegions } from './gradient'
 import { binarize, quantize } from './palette'
 import { prepass } from './prepass'
-import { mergeSmallRegions, minRegionArea, vote3 } from './regions'
+import { mergeSmallRegions, minRegionArea, regionsOf, vote3 } from './regions'
 import type { TraceSettings } from './settings'
 import { fitPerfectShape, snapLines } from './shapes'
 import { refineLabels } from './subpixel'
@@ -51,19 +51,17 @@ export function tracePicture(
   if (settings.gradients && !bw) map = withGradients(map, clean, gradients)
   if (kind === 'photo') map = vote3(map)
   map = mergeSmallRegions(map, minRegionArea(settings.detail, map.width, map.height))
-  const order = paintOrder(map)
-  map = order.map
-  const background = order.background
+  const background = backgroundOf(map)
 
   if (settings.draw === 'centerline' && bw) return centrelineResult(map, settings)
 
   // flat pictures and illustrations keep the sub-pixel position of their anti-aliased edges
   const fine = kind === 'flat' || kind === 'illustration' ? refineLabels(map, rgba, 2) : map
-  const shapes = core.trace(fine, coreOptions(settings, fine.scale))
-  for (const shape of shapes) post(shape, settings)
+  const shapes = core.trace(regionsOf(fine), coreOptions(settings, fine.scale))
   for (const shape of shapes) {
-    const gradient = gradients.get(order.from[shape.color]!)
+    const gradient = gradients.get(shape.color)
     if (gradient) shape.gradient = gradient
+    else post(shape, settings)
     if (settings.draw === 'stroke') shape.strokeWidth = 1
   }
   return { width: map.width, height: map.height, palette: map.palette, shapes, background }
@@ -96,40 +94,19 @@ function withGradients(map: LabelMap, rgba: Rgba, gradients: Map<number, Gradien
   return { ...map, labels, palette }
 }
 
-/**
- * Bottom to top: the background colour (the commonest on the picture's border) first,
- * then the others from the largest area to the smallest, so small details lie on top.
- * `from[new index]` is the old index. Unused colours sort last and draw nothing.
- */
-function paintOrder(map: LabelMap): { map: LabelMap; background: number; from: number[] } {
-  const { width, height, labels, palette } = map
-  const area = new Float64Array(palette.length)
+/** the background colour: the one that holds most of the picture's border, or -1 */
+function backgroundOf({ width, height, labels, palette }: LabelMap): number {
   const border = new Float64Array(palette.length)
   for (let p = 0; p < labels.length; p++) {
     const l = labels[p]!
     if (l === NONE) continue
-    area[l]!++
     const x = p % width
     const y = (p - x) / width
     if (x === 0 || y === 0 || x === width - 1 || y === height - 1) border[l]!++
   }
-  const perimeter = 2 * (width + height)
   let bg = -1
   for (let k = 0; k < palette.length; k++) if (bg < 0 || border[k]! > border[bg]!) bg = k
-  // a colour counts as background only when it holds most of the border
-  if (bg >= 0 && border[bg]! < perimeter * 0.5) bg = -1
-  const from = palette
-    .map((_, k) => k)
-    .sort((a, b) => (a === bg ? -1 : b === bg ? 1 : area[b]! - area[a]!))
-  const to = new Uint8Array(256).fill(NONE)
-  from.forEach((old, k) => (to[old] = k))
-  const remapped = new Uint8Array(labels.length)
-  for (let p = 0; p < labels.length; p++) remapped[p] = to[labels[p]!]!
-  return {
-    map: { ...map, labels: remapped, palette: from.map((k) => palette[k]!) },
-    background: bg < 0 ? -1 : 0,
-    from,
-  }
+  return bg >= 0 && border[bg]! >= width + height ? bg : -1
 }
 
 /** the settings as the curve tracer's parameters, in label-map pixels */
@@ -151,7 +128,9 @@ export function coreOptions(settings: TraceSettings, scale: number) {
 function post(shape: TracedShape, settings: TraceSettings) {
   if (!settings.perfectShapes) return
   shape.subpaths = shape.subpaths.map((sub) => snapLines(sub, 0.75))
-  if (settings.layers === 'stacked') {
+  // a circle, ellipse or rectangle traces to one outline of a few curves
+  const [outline] = shape.subpaths
+  if (settings.layers === 'stacked' && shape.subpaths.length === 1 && outline!.length <= 24) {
     const perfect = fitPerfectShape(shape.subpaths, 1)
     if (perfect) shape.shape = perfect
   }

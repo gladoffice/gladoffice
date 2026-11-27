@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The WebAssembly curve tracer (rust/src/lib.rs): a label map in, fitted outlines out.
-import type { LabelMap, SubPath, TracedShape } from './types'
+import type { Regions } from './regions'
+import type { SubPath, TracedShape } from './types'
 
 export interface CoreOptions {
   cutout: boolean
@@ -17,8 +18,11 @@ export interface CoreOptions {
 }
 
 export interface Core {
-  /** outlines of each colour of `map`, in picture pixels (map pixels / map.scale) */
-  trace(map: LabelMap, options: CoreOptions): TracedShape[]
+  /**
+   * outlines of each region, in picture pixels (map pixels / scale); a shape's `color` is
+   * its region's palette index
+   */
+  trace(regions: Regions, options: CoreOptions): TracedShape[]
 }
 
 interface Exports {
@@ -40,9 +44,9 @@ export async function loadCore(source: WebAssembly.Module | BufferSource): Promi
   const wasm = (await WebAssembly.instantiate(module, {})).exports as unknown as Exports
   return {
     trace(map, o) {
-      const size = map.labels.length
+      const size = map.labels.length * 4
       const labels = wasm.alloc(size)
-      new Uint8Array(wasm.memory.buffer, labels, size).set(map.labels)
+      new Uint32Array(wasm.memory.buffer, labels, map.labels.length).set(map.labels)
       const params = wasm.alloc(7 * 8)
       new Float64Array(wasm.memory.buffer, params, 7).set([
         o.cutout ? 1 : 0,
@@ -55,19 +59,22 @@ export async function loadCore(source: WebAssembly.Module | BufferSource): Promi
         o.decimals + (map.scale > 1 ? 1 : 0),
       ])
       const outLen = wasm.alloc(4)
-      const out = wasm.trace(labels, map.width, map.height, map.palette.length, params, outLen)
+      const out = wasm.trace(labels, map.width, map.height, map.color.length, params, outLen)
       const length = new Uint32Array(wasm.memory.buffer, outLen, 1)[0]!
       const text = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, out, length))
       wasm.dealloc(out, length)
       wasm.dealloc(outLen, 4)
       wasm.dealloc(params, 7 * 8)
       wasm.dealloc(labels, size)
-      return parseShapes(text, 1 / map.scale)
+      return parseShapes(text, 1 / map.scale).map((shape) => ({
+        ...shape,
+        color: map.color[shape.color]!,
+      }))
     },
   }
 }
 
-/** "<index> M x y L x y C … Z" a line, coordinates times `k` */
+/** "<region> M x y L x y C … Z" a line, coordinates times `k` */
 export function parseShapes(text: string, k: number): TracedShape[] {
   const shapes: TracedShape[] = []
   for (const line of text.split('\n')) {

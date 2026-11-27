@@ -712,7 +712,8 @@ never name the tracing library or any other tracer.
   Photo, Line art from the picture; or Custom); Mode (Colour, Black & white); Colours
   (Automatic, or 2–32); Detail 0–100 (40); Smoothness 0–100 (60); Corners (Smooth, Automatic,
   Sharp); Layers (Stacked: shapes lie on the colour under them, no gaps; Cut out: shapes
-  share their edges and do not overlap); Ignore background (Off, By colour, Subject);
+  share their edges and do not overlap); Ignore background (Off; By colour: the corner
+  colour, everywhere; Subject: what the subject model does not keep);
   Draw (Fill, Outline only, Centreline: line art only); Perfect shapes (on); Gradients
   (off); Quality (Low 1024, Medium 1600, High 2048 px on the long edge); Advanced: custom
   palette (Snap within ΔE 12, or Strict), decimals (2), node warning (50,000), keep the
@@ -730,8 +731,10 @@ never name the tracing library or any other tracer.
   (≤ 24 automatic, 2–32 set); small regions merge into the neighbour they share most border
   with (thin lines stay); paint order: background, then by area; sub-pixel edges for flat
   pictures and illustrations (soft coverage of each colour, upsampled ×2: the 0.5
-  iso-line); the WebAssembly curve tracer (corner detection, cubic fit, simplification;
-  stacked or cut-out); straight-line snap and collinear merge; perfect circles, ellipses,
+  iso-line); each connected region becomes one shape, in paint order from the largest
+  (stacked: a region also covers, inside its bounds, the regions above it that it reaches,
+  so it has no holes and no gap shows; cut out: the shapes share their edges); the
+  WebAssembly curve tracer (corner detection, cubic fit, simplification); straight-line snap and collinear merge; perfect circles, ellipses,
   rectangles and rounded rectangles (stacked only). Phase 3: smooth-gradient regions are
   fitted with linear or radial gradients (otherwise they stay colour bands); Find the best
   settings traces six settings on a reduced copy and keeps the lowest error + λ·nodes;

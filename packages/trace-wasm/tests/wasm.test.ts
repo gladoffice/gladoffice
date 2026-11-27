@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { NONE, type LabelMap } from '../src/types'
+import { regionsOf } from '../src/regions'
 import type { CoreOptions } from '../src/wasm'
 import { testCore } from './core'
 
@@ -36,33 +37,33 @@ const xs = (shape: { subpaths: { type: string; x?: number }[][] }) =>
   shape.subpaths.flat().flatMap((c) => ('x' in c && c.x !== undefined ? [c.x] : []))
 
 describe('the WebAssembly core', () => {
-  it('outlines each colour of a label map as one shape, bottom colour first', async () => {
-    const shapes = (await testCore()).trace(squares(), OPTIONS)
+  it('outlines each region of a label map as one shape, the largest first', async () => {
+    const shapes = (await testCore()).trace(regionsOf(squares()), OPTIONS)
     expect(shapes.map((s) => s.color)).toEqual([0, 1])
     expect(Math.min(...xs(shapes[1]!))).toBe(10)
     expect(Math.max(...xs(shapes[1]!))).toBe(30)
   })
 
   it('stacked: the lower colour runs under the upper one, so it has no hole', async () => {
-    const [bottom] = (await testCore()).trace(squares(), OPTIONS)
+    const [bottom] = (await testCore()).trace(regionsOf(squares()), OPTIONS)
     expect(bottom!.subpaths).toHaveLength(1)
   })
 
   it('cut-out: the lower colour has a hole where the upper one is', async () => {
-    const shapes = (await testCore()).trace(squares(), { ...OPTIONS, cutout: true })
+    const shapes = (await testCore()).trace(regionsOf(squares()), { ...OPTIONS, cutout: true })
     const bottom = shapes.filter((s) => s.color === 0)
     expect(bottom.flatMap((s) => s.subpaths)).toHaveLength(2)
   })
 
   it('divides coordinates by the label map scale', async () => {
-    const shapes = (await testCore()).trace(squares(2), OPTIONS)
+    const shapes = (await testCore()).trace(regionsOf(squares(2)), OPTIONS)
     expect(Math.max(...xs(shapes[1]!))).toBe(30)
   })
 
   it('leaves unlabelled pixels out', async () => {
     const map = squares()
     map.labels.fill(NONE, 0, 40 * 5)
-    const [bottom] = (await testCore()).trace(map, OPTIONS)
+    const [bottom] = (await testCore()).trace(regionsOf(map), OPTIONS)
     expect(Math.min(...bottom!.subpaths.flat().flatMap((c) => ('y' in c ? [c.y] : [])))).toBe(5)
   })
 })
