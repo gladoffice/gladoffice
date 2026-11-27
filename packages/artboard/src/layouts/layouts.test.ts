@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { createPage, createText } from '../utils/factory'
 import type { TextElement } from '../types'
-import { applyLayout, builtinLayouts, layoutElements, nextLayout } from './layouts'
+import { applyLayout, builtinLayouts, layoutElements, layoutsOf, nextLayout } from './layouts'
 
 describe('built-in layouts scale to the page', () => {
   it("PowerPoint's set, in its positions, on a 1920 × 1080 page", () => {
@@ -22,6 +22,36 @@ describe('built-in layouts scale to the page', () => {
     // a 4:3 deck keeps the proportions
     expect(builtinLayouts(1024, 768)[1]!.placeholders[0]!.width).toBe(883)
   })
+})
+
+it('a built-in content placeholder is a bulleted list that shrinks on overflow', () => {
+  for (const layout of builtinLayouts(1920, 1080)) {
+    for (const el of layoutElements(layout)) {
+      const content =
+        ['title-content', 'two-content', 'comparison'].includes(layout.id) &&
+        (el.placeholder === 'body' || el.placeholder === 'body2')
+      expect(el.listStyle).toBe(content ? 'bullet' : undefined)
+      expect(el.autofit).toBe(content ? 'shrink' : undefined)
+      expect(el.autoHeight).toBe(false)
+    }
+  }
+})
+
+it('a deck layout keeps its own content placeholder even when it shares a built-in id', () => {
+  const [layout] = layoutsOf({
+    width: 1920,
+    height: 1080,
+    layouts: [
+      {
+        id: 'title-content',
+        name: 'Imported layout',
+        placeholders: [{ role: 'body', x: 100, y: 200, width: 400, height: 300, fontSize: 24 }],
+      },
+    ],
+  })
+  const [body] = layoutElements(layout!)
+  expect(body?.listStyle).toBeUndefined()
+  expect(body?.autofit).toBeUndefined()
 })
 
 describe('change layout moves placeholders by role', () => {
