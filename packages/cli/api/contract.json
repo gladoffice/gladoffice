@@ -7043,6 +7043,17 @@
       },
       "setStage": {
         "fields": {
+          "environment": {
+            "properties": {
+              "field": {
+                "type": "object"
+              },
+              "theme": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
           "field": {
             "type": "object"
           },
@@ -7063,7 +7074,8 @@
                 "enum": [
                   "strip",
                   "model",
-                  "road"
+                  "road",
+                  "space"
                 ],
                 "type": "string"
               },
@@ -7084,6 +7096,13 @@
                 "type": "string"
               }
             ]
+          },
+          "show": {
+            "enum": [
+              "all",
+              "fade"
+            ],
+            "type": "string"
           },
           "src": {
             "type": "string"
@@ -7209,6 +7228,34 @@
             ],
             "unit": "fraction"
           },
+          "board": {
+            "anyOf": [
+              {
+                "properties": {
+                  "at": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "required": true,
+                    "type": "array"
+                  },
+                  "scale": {
+                    "maximum": 100,
+                    "minimum": 0.01,
+                    "type": "number"
+                  },
+                  "turn": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "duration": {
             "anyOf": [
               {
@@ -7318,6 +7365,40 @@
           "stop": {
             "required": true,
             "type": "string"
+          },
+          "view": {
+            "anyOf": [
+              {
+                "properties": {
+                  "eye": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "required": true,
+                    "type": "array"
+                  },
+                  "fov": {
+                    "maximum": 100,
+                    "minimum": 10,
+                    "type": "number"
+                  },
+                  "roll": {
+                    "maximum": 3600,
+                    "minimum": -3600,
+                    "type": "number"
+                  },
+                  "target": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "required": true,
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "group": "stage"

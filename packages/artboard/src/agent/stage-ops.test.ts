@@ -69,6 +69,68 @@ describe('stage ops', () => {
     agent.dispose()
   })
 
+  it('space ops set boards, views and the environment, one undo step each', async () => {
+    editor.loadDoc(deck())
+    const agent = createArtboardAgentSurface()
+    const call = async (id: string, name: string, input: Record<string, unknown>) => {
+      value(await agent.beginRun({ runId: id, attachmentIds: [] }))
+      const result = value(await agent.execute({ runId: id, call: { id, name, input } }))
+      value(await agent.endRun({ runId: id }))
+      return result
+    }
+    const edit = async (id: string, op: Record<string, unknown>) => {
+      const result = await call(id, 'design_apply', { ops: [op] })
+      expect(result.isError, result.output).toBeFalsy()
+      return editor.documentNow.stage
+    }
+
+    const initial = await edit('add', { op: 'setStage', kind: 'space' })
+    expect(initial).toEqual({ kind: 'space', environment: { theme: 'night' } })
+
+    const board = { at: [200, 300, -3500], turn: [0, 35, 0], scale: 0.8 }
+    const view = { eye: [800, 350, -2300], target: board.at, fov: 45, roll: 10 }
+    const placed = await edit('place', {
+      op: 'setStageStop',
+      stop: 's2',
+      board,
+      view,
+      duration: 2100,
+    })
+    const field = { layers: [{ kind: 'dust' }] }
+    const styled = await edit('style', {
+      op: 'setStage',
+      kind: 'space',
+      show: 'fade',
+      environment: { theme: 'neon', field },
+      theme: 'sunset',
+    })
+    const read = await call('read', 'design_read', {})
+    expect(read.isError, read.output).toBeFalsy()
+    expect(JSON.parse(read.output)).toMatchObject({
+      stage: {
+        kind: 'space',
+        show: 'fade',
+        environment: { theme: 'sunset', field },
+        stops: [{ stop: 's1' }, { stop: 's2', board, view, duration: 2100 }],
+      },
+    })
+
+    const invalid = await call('invalid', 'design_apply', {
+      ops: [{ op: 'setStageStop', stop: 's2', view: { ...view, fov: 101 } }],
+    })
+    expect(invalid.isError).toBe(true)
+    expect(invalid.output).toMatch(/view\.fov: .*100/)
+
+    const cleared = await edit('clear', { op: 'setStageStop', stop: 's2', board: null, view: null })
+    expect(cleared?.stops).toEqual({ s2: { duration: 2100 } })
+    for (const previous of [styled, placed, initial, undefined]) {
+      editor.undo()
+      expect(editor.documentNow.stage).toEqual(previous)
+    }
+    expect(editor.past).toEqual([])
+    agent.dispose()
+  })
+
   it('the ops refuse what the stage cannot hold', () => {
     const fail =
       (ops: Record<string, unknown>[], doc = deck()) =>

@@ -34,6 +34,8 @@ const stop = z
   .string()
   .describe("the stop: a slide's page id (a deck) or a section's element id (a website page)")
 const nullable = <T extends z.ZodType>(t: T) => t.nullable().optional()
+const KINDS = ['strip', 'model', 'road', 'space'] as const
+const lightField = z.record(z.string(), z.unknown())
 const pose = z.object({
   x: z
     .number()
@@ -53,6 +55,33 @@ const pose = z.object({
     .describe('turn about X, degrees, -3600 to 3600 (X then Y then Z)'),
   ry: z.number().min(-3600).max(3600).describe('turn about Y, degrees, -3600 to 3600'),
   rz: z.number().min(-3600).max(3600).describe('turn about Z, degrees, -3600 to 3600'),
+})
+const coordinate = z.number().min(-10_000_000).max(10_000_000).describe('world units')
+const worldPoint = z.tuple([coordinate, coordinate, coordinate])
+const angle = z.number().min(-3600).max(3600).describe('degrees')
+const board = z.object({
+  at: worldPoint.describe("the board's centre [x, y, z], one unit per px of a 1080 px high frame"),
+  turn: z
+    .tuple([angle, angle, angle])
+    .optional()
+    .describe('degrees, X then Y then Z, default [0, 0, 0]'),
+  scale: z
+    .number()
+    .min(0.01)
+    .max(100)
+    .optional()
+    .describe("multiple of the slide's size, default 1"),
+})
+const view = z.object({
+  eye: worldPoint.describe("the camera's position [x, y, z] in world units"),
+  target: worldPoint.describe('where it looks [x, y, z] in world units'),
+  fov: z
+    .number()
+    .min(10)
+    .max(100)
+    .optional()
+    .describe('vertical field of view, degrees, default 42'),
+  roll: angle.optional().describe("degrees about the line of sight, default the board's up"),
 })
 const ROLES = ['coin', 'block', 'hazard', 'step', 'gap', 'prop'] as const
 const itemFields = {
@@ -89,10 +118,15 @@ const STAGE_OP_SCHEMAS = {
     .object({
       op: z.literal('setStage'),
       kind: z
-        .enum(['strip', 'model', 'road'])
+        .enum(KINDS)
         .nullable()
-        .describe('strip: Platformer; model: 3D object; road: Depth road; null removes the stage'),
-      theme: z.string().optional().describe('strip and road: the theme id'),
+        .describe(
+          'strip: Platformer; model: 3D object; road: Depth road; space (3D space: slides as boards anywhere in a 3D world, the camera flying between their views); null removes the stage',
+        ),
+      theme: z
+        .string()
+        .optional()
+        .describe('strip and road: the theme id; space: environment.theme'),
       hero: nullable(z.string()).describe(
         "strip: the hero's asset id (in the stage's assets); null: none",
       ),
@@ -103,10 +137,18 @@ const STAGE_OP_SCHEMAS = {
         .optional()
         .describe('strip: the ground line, a share of the height from the top'),
       src: z.string().optional().describe('model: the GLB as data:model/gltf-binary;base64,…'),
-      field: z
-        .record(z.string(), z.unknown())
+      field: lightField.optional().describe("road: a light field replacing the theme's"),
+      show: z
+        .enum(['all', 'fade'])
         .optional()
-        .describe("road: a light field replacing the theme's"),
+        .describe('space: which boards show besides the current one, default all'),
+      environment: z
+        .object({
+          theme: z.string().optional().describe('a road theme id'),
+          field: lightField.optional().describe("a light field replacing the theme's"),
+        })
+        .optional()
+        .describe('space: the environment, default a night theme on a new space'),
       page,
     })
     .describe(
@@ -125,6 +167,12 @@ const STAGE_OP_SCHEMAS = {
       pose: nullable(pose).describe("model: the object's pose at this stop"),
       bend: nullable(z.number().min(-1).max(1)).describe(
         "road: the billboard's sideways place, a fraction of the road's half width, -1 to 1, default 0",
+      ),
+      board: nullable(board).describe(
+        "space: the slide's place and turn, null for the default place",
+      ),
+      view: nullable(view).describe(
+        'space: the camera at rest, null to frame the board (about 1407 units away at scale 1)',
       ),
       page,
     })
@@ -175,11 +223,10 @@ function targetOf(doc: ArtboardDocument, ref: number | string | undefined): Stag
 
 /** the stage the op asks for, from the current one when the kind stays */
 function newStage(
-  doc: ArtboardDocument,
   op: Extract<StageOp, { op: 'setStage' }>,
   kind: StageKind,
   old: Stage | undefined,
-): Stage {
+) {
   const same = old?.kind === kind ? old : undefined
   if (kind === 'model') {
     const prev = same?.kind === 'model' ? same : undefined
@@ -189,11 +236,24 @@ function newStage(
       throw new OpError('src: not a GLB; give the model as data:model/gltf-binary;base64,…')
     return { ...prev, kind, src, bounds: op.src || !prev ? glbBounds(bytes) : prev.bounds }
   }
+  if (kind === 'space') {
+    const prev = same?.kind === 'space' ? same : undefined
+    const environment = op.environment ?? prev?.environment
+    return {
+      ...prev,
+      kind,
+      show: op.show ?? prev?.show,
+      environment:
+        op.theme !== undefined
+          ? { ...environment, theme: op.theme }
+          : (environment ?? (prev ? undefined : { theme: 'night' })),
+    }
+  }
   const theme = op.theme ?? (same && 'theme' in same ? same.theme : undefined)
   if (!theme) throw new OpError(`theme: a ${kind} stage needs a theme`)
   if (kind === 'road') {
     const prev = same?.kind === 'road' ? same : undefined
-    return { ...prev, kind, theme, ...(op.field ? { field: op.field as never } : {}) }
+    return { ...prev, kind, theme, ...(op.field ? { field: op.field } : {}) }
   }
   const prev = same?.kind === 'strip' ? same : undefined
   const stage = { ...prev, kind, theme } as Stage & { kind: 'strip' }
@@ -214,7 +274,7 @@ function applyStageOp(doc: ArtboardDocument, op: StageOp): OpRecord {
       setStage(doc, null, target)
       return { op: op.op }
     }
-    const clean = sanitizeStage(newStage(doc, op, op.kind, stageOf(doc, target)))
+    const clean = sanitizeStage(newStage(op, op.kind, stageOf(doc, target)))
     if (!clean) throw new OpError('the stage is not well formed')
     setStage(doc, clean, target)
     return { op: op.op }
@@ -252,13 +312,14 @@ function applyStageOp(doc: ArtboardDocument, op: StageOp): OpRecord {
   return { op: op.op, id: op.id }
 }
 
-/** what `design read` shows of a stage: its kind, theme, stops and items by stop */
+/** what `design read` shows of a stage and its stops */
 function describeStage(stage: Stage, stops: { id: string }[]) {
   const items = stage.kind === 'strip' ? (stage.items ?? []) : []
   return {
     kind: stage.kind,
     ...('theme' in stage ? { theme: stage.theme } : {}),
     ...(stage.kind === 'model' && stage.name ? { name: stage.name } : {}),
+    ...(stage.kind === 'space' ? { show: stage.show, environment: stage.environment } : {}),
     stops: stops.map(({ id }) => {
       const { poster: _p, posterOf: _o, ...entry } = stage.stops?.[id] ?? {}
       const own = items.filter((i) => i.stop === id)
@@ -278,18 +339,19 @@ function describe(doc: ArtboardDocument): Record<string, unknown> {
 
 const GUIDE = `The continuous stage (docs/spec/slides-stage.md): one scene behind a whole deck, or behind a website page, with a camera stop per slide (per section on a website, top to bottom). Moving to the next slide moves the camera; scrolling a website moves it continuously. The slides' own elements stay ordinary elements. Everything about a move belongs to the stop it arrives at (as a transition is the arriving slide's); the stage's move replaces the slides' transitions.
 
-Kinds: ${(['strip', 'model', 'road'] as const).map((k) => `${k} (${STAGE_KIND_NAMES[k].split('|')[0]})`).join(', ')}. Defaults: strip gap = the slide's width, 1600 ms, glide; model 1400 ms, settle; road gap 3000, 1500 ms, glide.
+Kinds: ${KINDS.map((k) => `${k} (${STAGE_KIND_NAMES[k].split('|')[0]})`).join(', ')}. Defaults: strip gap = the slide's width, 1600 ms, glide; model 1400 ms, settle; road gap 3000, 1500 ms, glide; space 1800 ms, glide.
 
 Recipes:
 - Platformer: setStage {kind:"strip", theme:"meadow"}; per slide setStageStop {stop, gap: 2400} for a longer walk; addStageItem {stop, dx: 600, role:"coin", y: 160} and {role:"block", dx: 900}; the hero jumps every block, hazard and gap on its own. Keep the slide's text off the lower fifth (the ground and the hero).
 - 3D object: setStage {kind:"model", src:"data:model/gltf-binary;base64,…"}; per slide setStageStop {stop, pose:{x, y, size, rx, ry, rz}, motion:"spin"}; a stop without a pose keeps the previous one. Leave room for the object beside the text.
 - Depth road: setStage {kind:"road", theme:"neon"}; per slide setStageStop {stop, bend: -0.4} to curve the road, gap for a longer flight. Each slide flies in as a billboard on the road.
-On a website give page (the page whose sections are the stops). design read shows the stage: its kind, theme, stops and items by stop.`
+- For 3D space, start with setStage {kind:"space"}. Per slide use setStageStop {stop, board:{at:[x,y,z], turn:[0,ry,0]}} to place its board in the world. A stop without a board stands 3000 units ahead of the previous one, turned as it is. The camera frames each board at rest unless the stop has a view {eye, target, fov}. Keep boards a few thousand units apart and turn them to make the flight curve.
+On a website give page (the page whose sections are the stops). design read shows the stage's kind, theme or environment, and stops with their items, boards or views.`
 
 const TOPICS: GuideTopic[] = [
   {
     name: 'stage',
-    summary: 'the continuous stage: a platformer, a 3D object or a depth road behind every slide',
+    summary: 'the continuous stage: a platformer, a 3D object, a depth road or a 3D space',
     text: () => GUIDE,
   },
 ]
