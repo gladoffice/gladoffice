@@ -3065,7 +3065,7 @@ export const en = {
   'Resize|3D object gizmo': 'Resize|3D object gizmo',
   'Turn|3D object gizmo': 'Turn|3D object gizmo',
   // ── continuous stage: canvas (docs/spec/slides-stage.md, 10)
-  'Canvas|stage kind': 'Canvas|stage kind',
+  '2D canvas|stage kind': '2D canvas|stage kind',
   'Slight depth|canvas stage': 'Slight depth|canvas stage',
   'Decorations|canvas stage': 'Decorations|canvas stage',
   'Shape|canvas decoration': 'Shape|canvas decoration',

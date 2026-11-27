@@ -12,7 +12,7 @@ own elements stay ordinary elements, edited as today. Three kinds:
 | `strip`  | Platformer     | a long side-scrolling world with parallax layers, tiles and props from the SVG asset library    | the camera scrolls sideways; a hero walks and jumps over what lies between |
 | `model`  | 3D object      | one decorative 3D model (glTF) on every stop, posed per stop                                    | the pose interpolates: straight, spin 360, bounce, burst and reassemble    |
 | `road`   | Depth road     | a road receding into the distance, drawn with the light field; slides stand on it as billboards | the camera flies forward along the road to the next billboard              |
-| `canvas` | Canvas         | a big plane with every slide a board anywhere on it, and decorations between them (section 10)  | the camera pans, zooms and turns to frame the next board                   |
+| `canvas` | 2D canvas      | a big plane with every slide a board anywhere on it, and decorations between them (section 10)  | the camera pans, zooms and turns to frame the next board                   |
 
 Code: `packages/artboard/src/stage/` (the engine, framework-free), `stage/<kind>/` (each kind),
 `components/stage/` (the Stage mode UI). The types are in `packages/artboard/src/types-stage.ts`.
@@ -769,7 +769,7 @@ zooms and turns to frame the next board. Optional **depth**: the plane under a C
 perspective, tilting gently in flight, raised decorations with soft shadows and parallax.
 All CSS 2D and 3D transforms: no WebGL, no three.js. Code: `stage/canvas/` (the kind),
 `components/stage/canvas/` (Stage mode); types in `types-stage-canvas.ts`, re-exported by
-`types-stage.ts`. UI name **Canvas**.
+`types-stage.ts`. UI name **2D canvas**.
 
 ### 10.1 The model
 
@@ -904,7 +904,7 @@ The stage ops (6) take the canvas:
 
 ### 10.8 The editor (Stage mode)
 
-- **The kind chooser** offers Canvas (with a still preview); it sets a canvas with the
+- **The kind chooser** offers 2D canvas (with a still preview); it sets a canvas with the
   defaults, every board in its default place.
 - **The overview map** takes the canvas's place in Stage mode: the whole plane fitted to the
   view (wheel and pinch zoom, drag on empty plane pans), the boards with their slides' pictures
