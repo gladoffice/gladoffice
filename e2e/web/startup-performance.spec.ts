@@ -72,6 +72,34 @@ test('a new PDF paints its page without first painting the welcome screen', asyn
   expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1)
 })
 
+// docs/spec/music/editor.md, Zoom and system spacing › Nothing moves while it opens: the
+// batch37 Lighthouse check found 0.162 CLS on a phone, from the page drawn at 100 % before
+// the fit and the status bar growing when the zoom group arrived
+test('a new song on a phone opens without layout shifts', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.setViewportSize({ width: 412, height: 823 })
+  await page.addInitScript(() => {
+    const shifts: number[] = ((window as unknown as { musicShifts: number[] }).musicShifts = [])
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as unknown as {
+        value: number
+        sources: { node?: Node | null }[]
+      }[])
+        if (entry.sources.some((source) => source.node?.parentElement?.closest('.editor-page')))
+          shifts.push(entry.value)
+    }).observe({ type: 'layout-shift', buffered: true })
+  })
+  await page.goto('/#/new/music')
+  await expect(page.locator('.music-system-svg svg').first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('.music-status [data-zoom-group]')).toBeVisible()
+  // a frame after the last change, so its shifts are reported
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))))
+  const shifts = await page.evaluate(
+    () => (window as unknown as { musicShifts: number[] }).musicShifts,
+  )
+  expect(shifts.reduce((sum, value) => sum + value, 0)).toBeLessThan(0.005)
+})
+
 test('Home draws visible previews and loads the last card when scrolled into view', async ({
   page,
 }) => {
