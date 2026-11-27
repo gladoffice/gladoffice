@@ -146,3 +146,34 @@ Same order as the cloud figures; different CPU, compiler and load, so do not com
 **Lighthouse 13.5.0, desktop preset, local `bun run preview`:** performance 100 (FCP 0.2 s, LCP 0.3 s, TBT 0 ms, CLS 0) in three consecutive runs; accessibility, best practices and SEO 100 in light and dark mode after the Home contrast/ARIA/robots fixes. Loopback with simulated throttling is not a public-internet measurement.
 
 **Engines.** Production-bundled XLSX client smoke passed in Chromium 151, Firefox 153 and WebKit 26.5 with zero main-thread WASM compile/instantiate calls and zero WASM requests before intent.
+
+## Lighthouse LCP check, batch37 (2026-11-26)
+
+The release check of docs/RELEASE.md, run on the final batch37 build (6c21f11211, served by
+`vite preview` on 4179): `node tools/lighthouse-pages.mjs http://127.0.0.1:4179 --runs 3
+--presets mobile,desktop --perf-report-only`, median of three runs. **Not an idle machine:**
+other agents were building and testing, load average 31–47 during the run, and the mobile
+preset's 4× CPU slowdown multiplies that. These numbers are not the release measurement: the
+check is to be repeated on an idle machine (and on the real hosting after the first deploy).
+
+| Page   | Mobile LCP (s) | Mobile TBT (ms) | CLS (mobile) | Mobile score | Desktop LCP (s) | Desktop score |
+| ------ | -------------- | --------------- | ------------ | ------------ | --------------- | ------------- |
+| home   | 2.54           | 613             | 0.001        | 78           | 0.78            | 92            |
+| docs   | 2.82           | 1745            | 0.007        | 64           | 0.71            | 82            |
+| sheets | 2.84           | 7392            | 0.007        | 54           | 1.36            | 55            |
+| slides | 5.69           | 8570            | 0.007        | 31           | 1.55            | 55            |
+| design | 3.91           | 10504           | 0.009        | 43           | 1.63            | 52            |
+| web    | 3.88           | 6897            | 0.008        | 45           | 1.59            | 52            |
+| movie  | 8.46           | 26415           | 0.012        | 26           | 2.68            | 38            |
+| pdf    | 6.03           | 9780            | 0.008        | 30           | 1.59            | 54            |
+| image  | 5.82           | 4282            | 0.010        | 33           | 1.40            | 63            |
+| svg    | 5.61           | 2941            | 0.008        | 35           | 1.53            | 62            |
+| code   | 3.14           | 1859            | 0.006        | 61           | 0.78            | 78            |
+| music  | 3.29           | 4031            | 0.162        | 47           | 1.09            | 69            |
+| audio  | 3.20           | 1687            | 0.006        | 62           | 1.88            | 52            |
+
+Under this load every page is over the 2.5 s mobile LCP target, Home just (2.54 s). Causes are
+not established from a loaded run; the long TBT (main-thread work while the editor opens) is
+the likely common factor, largest in Video, Design, PDF and Slides. Music's CLS 0.162 on mobile
+is a layout shift of its own and does not depend on load. Accessibility, best practices and
+SEO were at least 96 on every page.
