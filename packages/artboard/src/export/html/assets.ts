@@ -3,6 +3,7 @@
 // Modified by GladOffice.
 import type { ArtboardDocument, CanvasElement } from '../../types'
 import { fromBase64 } from '@gladoffice/platform/base64'
+import { isGenerated, STD } from '../../site/standard'
 
 const EXT: Record<string, string> = {
   'image/png': 'png',
@@ -88,7 +89,7 @@ export function extractAssets(doc: ArtboardDocument): {
 }
 
 /** a file-name-safe ASCII stem: accents dropped, anything else non-alphanumeric removed */
-function slugify(name: string): string {
+export function slugify(name: string): string {
   return name
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
@@ -99,13 +100,14 @@ function slugify(name: string): string {
 }
 
 /** one unique file stem per page: the first page is `index` (unless `firstIsIndex` is false),
- * the rest come from page names (`page-<n>` when a name is missing or has no ASCII letters) */
+ * generated stems come from their ids, and the rest from page names (with `page-<n>` as fallback) */
 export function pageSlugs(
   doc: Pick<ArtboardDocument, 'pages'>,
   { firstIsIndex = true }: { firstIsIndex?: boolean } = {},
 ): string[] {
-  const used = new Set<string>()
+  const used = new Set(doc.pages.filter(isGenerated).map((page) => page.id.slice(STD.length)))
   return doc.pages.map((page, i) => {
+    if (isGenerated(page)) return page.id.slice(STD.length)
     const base = i === 0 && firstIsIndex ? 'index' : slugify(page.name ?? '') || `page-${i + 1}`
     let slug = base
     for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`

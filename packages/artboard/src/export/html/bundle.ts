@@ -57,6 +57,7 @@ import { documentText } from '../../layout/direction'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'
 import { siteFileName, siteHeadTags, sitePageTitle } from '../../site/settings'
+import { standardExportDoc } from '../../site/standard-export'
 import type { EffectSound } from '../../types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { hasResults } from '../../calc/model'
@@ -486,6 +487,12 @@ interface HtmlExportOptions {
   scheme?: ColorScheme
 }
 
+/** a website as its HTML export and Present show it: with the standard pages that are on
+ * (docs/spec/editors/website-app.md, Standard pages) */
+export function exportedSite(doc: ArtboardDocument, uiLang = 'en'): Promise<ArtboardDocument> {
+  return standardExportDoc(doc, doc.site?.lang ?? documentLanguage(documentText(doc), uiLang).lang)
+}
+
 /**
  * Every file of the HTML export, ready to write: charts drawn, new pictures inlined, the
  * fonts the pages use carried. The zip (`exportHtml`) and Present for websites and apps
@@ -584,7 +591,7 @@ export async function exportHtml(
   options: HtmlExportOptions = {},
 ): Promise<Blob> {
   if ((options.format ?? (kind === 'site' || kind === 'app' ? 'folder' : 'single')) === 'single') {
-    doc = await withSharePicture(doc, kind)
+    doc = await siteAsExported(doc, kind, options.uiLang)
     const files = await exportHtmlFiles(doc, kind, options)
     const { singleHtmlFile } = await import('./present')
     const html = singleHtmlFile(await withLiveModels(files, doc), htmlPageFiles(doc, kind))
@@ -601,9 +608,22 @@ export async function exportHtml(
   return zipFiles(await htmlFolder(doc, kind, options))
 }
 
-/** a website's link preview: its first page's top unless it has a share picture of its own */
-const withSharePicture = async (doc: ArtboardDocument, kind: DocKind) =>
-  kind === 'site' ? (await import('../../site/share')).withShareImage(doc) : doc
+/**
+ * a website as its export writes it: with the standard pages that are on (`standard`;
+ * the Astro project makes its own) and its link preview, its first page's top unless it has
+ * a share picture of its own
+ */
+const siteAsExported = async (
+  doc: ArtboardDocument,
+  kind: DocKind,
+  uiLang?: string,
+  standard = true,
+) =>
+  kind === 'site'
+    ? (await import('../../site/share')).withShareImage(
+        standard ? await exportedSite(doc, uiLang) : doc,
+      )
+    : doc
 
 /**
  * The website folder's files, as its zip holds them: pages, CSS and scripts as files, the
@@ -613,8 +633,10 @@ export async function htmlFolder(
   doc: ArtboardDocument,
   kind = resolveKind(doc),
   options: HtmlExportOptions = {},
+  /** with the standard pages that are on (the Astro project writes its own) */
+  standard = true,
 ): Promise<Map<string, string | Uint8Array>> {
-  doc = await withSharePicture(doc, kind)
+  doc = await siteAsExported(doc, kind, options.uiLang, standard)
   const files = await exportHtmlFiles(doc, kind, options)
   return withStageRuntime(
     folderHtmlFiles(await withVideoClips(await withLiveModels(files, doc), doc, false)),

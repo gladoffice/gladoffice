@@ -13,7 +13,7 @@
     pickBackgroundPicture,
   } from '../actions'
   import { newComment } from '../canvas/contextMenu'
-  import { showContextMenu, toast } from '../overlays.svelte'
+  import { errorToast, showContextMenu, toast } from '../overlays.svelte'
   import { sectionRanges } from '../../sections/sections'
   import { copiedSlides } from '../../store/slideClipboard'
   import { createImage } from '../../utils/factory'
@@ -24,9 +24,11 @@
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
   import { layoutsOf, nextLayout } from '../../layouts/layouts'
   import { resolveKind } from '../../export/html/kind'
+  import { isGenerated } from '../../site/standard'
   import { ui } from '../uiState.svelte'
   import { RAIL_CHROME } from './paneSize'
   import { dropLineStyle, PageDrag } from './pageDrag.svelte'
+  import StandardPagesBlock from './StandardPagesBlock.svelte'
 
   /**
    * Page thumbnails: switch, duplicate, delete, reorder, add. A strip under the canvas
@@ -37,6 +39,9 @@
   const drag = new PageDrag(() => (vertical ? 'y' : 'x'))
 
   const doc = $derived(editor.doc)
+  const kind = $derived(resolveKind(doc))
+  const website = $derived(kind === 'site')
+  let postDetailsIndex = $state<number>()
 
   // sections: where each starts, how many slides it holds, which slides are folded away
   const ranges = $derived(sectionRanges(doc))
@@ -125,11 +130,16 @@
   }
 
   /**
-   * the slide rail's menu, PowerPoint's: cut, copy, the three paste options; new,
-   * duplicate, delete; add section; reset; background; hide; new comment
+   * The page menu, including the slide rail's commands and the website's page actions.
    */
-  function slideMenu(x: number, y: number, i: number) {
-    const page = editor.doc.pages[i]
+  function pageMenu(x: number, y: number, i: number) {
+    const page = doc.pages[i]!
+    if (website && isGenerated(page)) {
+      showContextMenu(x, y, [
+        { label: t('Convert to ordinary page'), onClick: () => editor.standard.convert(i) },
+      ])
+      return
+    }
     // the menu acts on every chosen slide when the one clicked is among them
     const chosen = editor.chosenPages.includes(i) ? editor.chosenPages : [i]
     const all = chosen.length >= editor.doc.pages.length
@@ -140,6 +150,9 @@
       fn()
     }
     showContextMenu(x, y, [
+      ...(website && page.role === 'article'
+        ? [{ label: t('Post details…'), onClick: () => (postDetailsIndex = i) }, 'divider' as const]
+        : []),
       {
         label: t('Cut'),
         disabled: all,
@@ -288,6 +301,7 @@
     {@const active = i === editor.pageIndex}
     {@const chosen = !active && editor.pageRange.includes(page.id)}
     {@const section = vertical && !editor.masterView ? sectionAt.get(i) : undefined}
+    {@const generated = website && isGenerated(page)}
     {#if section}
       <!-- a section header: click folds it, double-click renames it, right-click for its menu -->
       <div class="section-head" data-section={section.name}>
@@ -351,13 +365,15 @@
             data-page-id={page.id}
             data-chosen={chosen || active || undefined}
             data-hidden-slide={page.hidden || undefined}
+            data-auto-generated={generated ? '' : undefined}
+            aria-label={generated ? `${label('item', i + 1)} · ${t('Auto-generated')}` : undefined}
             title={editor.masterView
               ? shownName(page.name ?? '')
               : page.hidden
                 ? `${label('item', i + 1)} · ${t('Hidden slide')}`
                 : label('item', i + 1)}
-            draggable={!editor.masterView}
-            ondragstart={(e) => drag.start(e, i)}
+            draggable={!editor.masterView && !generated}
+            ondragstart={generated ? undefined : (e) => drag.start(e, i)}
             ondragend={() => drag.end()}
             onclick={(e) =>
               editor.choosePage(
@@ -373,7 +389,7 @@
             oncontextmenu={(e) => {
               e.preventDefault()
               if (!editor.chosenPages.includes(i)) editor.setPageIndex(i)
-              if (!editor.masterView) slideMenu(e.clientX, e.clientY, i)
+              if (!editor.masterView) pageMenu(e.clientX, e.clientY, i)
             }}
             onkeydown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') editor.setPageIndex(i)
@@ -403,51 +419,56 @@
                 defer
               />
             </div>
+            {#if generated}
+              <span class="generated-badge">{t('Auto-generated')}</span>
+            {/if}
           </div>
-          <div class="page-actions" class:master={editor.masterView}>
-            <button
-              type="button"
-              title={label('duplicate')}
-              aria-label={label('duplicate')}
-              onclick={(e) => {
-                e.stopPropagation()
-                editor.duplicatePage(i)
-              }}
-              class="page-btn"
-            >
-              <Icon icon={Copy} size={11} />
-            </button>
-            {#if vertical}
+          {#if !generated}
+            <div class="page-actions" class:master={editor.masterView}>
               <button
                 type="button"
-                data-hide-slide
-                title={page.hidden ? t('Show slide') : t('Hide slide')}
-                aria-label={page.hidden ? t('Show slide') : t('Hide slide')}
-                aria-pressed={!!page.hidden}
+                title={label('duplicate')}
+                aria-label={label('duplicate')}
                 onclick={(e) => {
                   e.stopPropagation()
-                  editor.setPageHidden(i, !page.hidden)
+                  editor.duplicatePage(i)
                 }}
                 class="page-btn"
               >
-                <Icon icon={page.hidden ? Eye : EyeOff} size={11} />
+                <Icon icon={Copy} size={11} />
               </button>
-            {/if}
-            {#if doc.pages.length > 1}
-              <button
-                type="button"
-                title={label('delete')}
-                aria-label={label('delete')}
-                onclick={(e) => {
-                  e.stopPropagation()
-                  deletePageWithUndo(i)
-                }}
-                class="page-btn delete"
-              >
-                <Icon icon={Trash2} size={11} />
-              </button>
-            {/if}
-          </div>
+              {#if vertical}
+                <button
+                  type="button"
+                  data-hide-slide
+                  title={page.hidden ? t('Show slide') : t('Hide slide')}
+                  aria-label={page.hidden ? t('Show slide') : t('Hide slide')}
+                  aria-pressed={!!page.hidden}
+                  onclick={(e) => {
+                    e.stopPropagation()
+                    editor.setPageHidden(i, !page.hidden)
+                  }}
+                  class="page-btn"
+                >
+                  <Icon icon={page.hidden ? Eye : EyeOff} size={11} />
+                </button>
+              {/if}
+              {#if doc.pages.length > 1}
+                <button
+                  type="button"
+                  title={label('delete')}
+                  aria-label={label('delete')}
+                  onclick={(e) => {
+                    e.stopPropagation()
+                    deletePageWithUndo(i)
+                  }}
+                  class="page-btn delete"
+                >
+                  <Icon icon={Trash2} size={11} />
+                </button>
+              {/if}
+            </div>
+          {/if}
         </div>
         {#if !vertical}
           <div class="page-label" class:active>
@@ -460,7 +481,7 @@
 
   {#if editor.masterView}
     <!-- the master and its layouts: no slides to add here -->
-  {:else if resolveKind(doc) === 'deck'}
+  {:else if kind === 'deck'}
     <!-- a new slide takes the current slide's layout (Title and Content after a title);
          the menu picks another, as PowerPoint's New Slide gallery -->
     <div class="add-row" class:vertical role="group" aria-label={t('Slides')}>
@@ -504,22 +525,77 @@
       </Popover>
     </div>
   {:else}
-    <div class="add-scene" role="group" aria-label={isVideo(editor.doc) ? t('Scenes') : t('Pages')}>
-      <button
-        type="button"
-        data-add-slide
-        data-command="pages.Add page"
-        title={label('add')}
-        aria-label={label('add')}
-        onclick={() => addScene()}
-        class="add-scene-btn"
-      >
-        <Icon icon={Plus} size={16} />
-      </button>
+    <div class="add-scene" role="group" aria-label={isVideo(doc) ? t('Scenes') : t('Pages')}>
+      <div class="add-row">
+        <button
+          type="button"
+          data-add-slide
+          data-command="pages.Add page"
+          title={label('add')}
+          aria-label={label('add')}
+          onclick={() => addScene()}
+          class="add-scene-btn"
+        >
+          <Icon icon={Plus} size={16} />
+        </button>
+        {#if website}
+          <Popover width={180}>
+            {#snippet trigger(open)}
+              <button
+                type="button"
+                data-add-page-menu
+                aria-label={t('Add page')}
+                title={t('Add page')}
+                class="add-slide-layout add-page-menu"
+                class:open
+              >
+                <Icon icon={ChevronDown} size={14} />
+              </button>
+            {/snippet}
+            {#snippet children(close)}
+              <div class="add-page-options">
+                <button
+                  type="button"
+                  onclick={() => {
+                    close()
+                    addScene()
+                  }}>{t('Add page')}</button
+                >
+                <button
+                  type="button"
+                  data-new-article
+                  onclick={() => {
+                    close()
+                    editor.standard
+                      .addArticle()
+                      .catch((error) => errorToast(t('The design could not be changed.'), error))
+                  }}>{t('New article')}</button
+                >
+              </div>
+            {/snippet}
+          </Popover>
+        {/if}
+      </div>
       <div class="add-scene-spacer" aria-hidden="true">&nbsp;</div>
     </div>
+    {#if website}
+      <StandardPagesBlock
+        compact
+        value={doc.site?.standardPages}
+        onChange={(value) => editor.standard.setSwitches(value)}
+      />
+    {/if}
   {/if}
 </div>
+
+{#if website && postDetailsIndex !== undefined}
+  {#await import('../dialogs/SiteSettingsDialog.svelte') then dialog}
+    <dialog.PostDetailsDialog
+      index={postDetailsIndex}
+      onClose={() => (postDetailsIndex = undefined)}
+    />
+  {/await}
+{/if}
 
 <style>
   .pages-bar {
@@ -703,6 +779,19 @@
     opacity: 40%;
   }
 
+  .generated-badge {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 0.125rem 0.25rem;
+    border-radius: 0 0 0.375rem 0.375rem;
+    background: var(--color-ink-100);
+    color: var(--color-ink-800);
+    font-size: 0.625rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
   /* Duplicate, Hide and Delete show on the page's hover */
   .page-actions {
     position: absolute;
@@ -771,6 +860,7 @@
   .add-slide,
   .add-slide-layout,
   .add-scene-btn {
+    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -802,6 +892,29 @@
   .add-slide-layout.open {
     border-color: var(--color-brand-400);
     color: var(--color-brand-600);
+  }
+
+  .add-page-menu {
+    height: 4rem;
+    width: 1.5rem;
+  }
+
+  .add-page-options {
+    display: grid;
+    padding: 0.25rem;
+  }
+
+  .add-page-options button {
+    padding: 0.375rem 0.5rem;
+    border-radius: var(--radius-sm);
+    color: var(--color-ink-800);
+    font-size: 0.8125rem;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .add-page-options button:hover {
+    background: var(--color-ink-100);
   }
 
   .add-scene {

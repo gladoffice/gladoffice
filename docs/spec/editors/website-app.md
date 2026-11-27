@@ -807,8 +807,8 @@ role styles. Sample posts: three, with the template's own pictures.
 ### Posts
 
 A post is an `article` page with `post` metadata `{date, author?, category?, tags?, excerpt?,
-draft?}`, made by **New article** (Pages panel add menu). It converts the article layout into
-an ordinary page with the sample content selected for replacement. The post collection is
+draft?}`, made by **New article** (Pages panel add menu): an ordinary page with the article layout and
+its sample content to replace, dated today. The post collection is
 `postsOf(doc)` (`packages/artboard/src/site/posts.ts`): every page with `post`, drafts left
 out, newest first; categories and tags are those its posts name (`taxonomiesOf`).
 
@@ -821,6 +821,64 @@ page links to the list page when List pages is on`, `the post collection is the 
 with post metadata, newest first, no drafts` (`packages/artboard/src/site/role-styles.test.ts`),
 `reads each role from the first inner page, the most common value winning` (the same file).
 
+### In the editor and the export
+
+- **How generated pages are made** (`site/generate.ts`, loaded only when a switch is on, a
+  post is written or New article is used): an auto-layout page of the document's width built
+  from `roleStyles(doc)` and `articleLayout(styles, width)` (`site/article-layout.ts`: the
+  body column, the spacing, which role style each part takes, with fallbacks). The Astro
+  export's prose CSS reads the same `articleLayout`. The sample texts are UI strings in the
+  document's language (`site/standard-strings.ts`, `textIn`). The editor shows **Article** (a
+  sample post), **Page not found** (while Article & text pages is on) and **Blog** (the list
+  design; category and tag pages are the same design, so only Blog is shown).
+- **In memory only.** A generated page's id starts with `std:` (`std:article`, `std:404`,
+  `std:blog`); `.glad` files never hold one (the writer leaves them out) and opening a file
+  makes them again from its switches. They are made again, without an undo step, when the
+  document opens, when a switch changes (inside that step) and when one is shown, so they
+  follow the template's header, footer and styles. They always come after the designed pages.
+- **Read-only.** An edit that would change only a generated page is refused, with a toast
+  "Auto-generated page" and the action **Convert to ordinary page**; a change to the whole
+  document (a colour scheme, a style) leaves them as they are and they follow it when made
+  again. Their thumbnails have no Duplicate or Delete and are not dragged; their context menu
+  holds only Convert to ordinary page.
+- **Convert to ordinary page** is one undo step: the page keeps its look, gets an ordinary id
+  (its elements keep theirs) and role `article` (a converted Article is a post with its sample
+  metadata) or `archive`; a converted Page not found becomes an ordinary page (role `other`),
+  and the generated 404 stays while the switch is on.
+- **New article** (the pages bar's add menu of a website, beside Add page): adds an ordinary
+  post page with the article layout, dated today, after the current page, and shows it; one
+  undo step; it works whether the switch is on or off.
+- **Post details** (the context menu of an `article` page): Date, Author, Category, Tags
+  (comma separated) and Draft; Save is one undo step and rewrites the page's category, date,
+  author and tag texts (the article band's `eyebrow`, `date`, `author` and `tag` roles; one chip
+  per tag).
+- **Exports.** PNG, PDF, PPTX, SVG and `.glad` leave generated pages out. The website HTML
+  export and Present (`exportedSite`, `site/standard-export.ts`) write, besides the designed
+  pages: with Article & text pages on, `404.html`; with List pages on **and** at least one post
+  (drafts left out of the export entirely), `blog.html` (ten posts a page, then `blog-2.html`…),
+  `category-<slug>.html` and `tag-<slug>.html` for every category and tag the posts name. The
+  sample Article is never exported. In every exported post the category, date, author and tags
+  (linked to their tag pages when those are written) follow its `post`, and previous/next (the
+  texts whose ids end `:prev` and `:next`) link the older and newer posts, hidden at the ends.
+  The static export's file names are flat like every page of it (owner-approved plan,
+  2026-11-27; the export's pictures, fonts and stylesheets are named relative to one folder);
+  a post keeps its page's file name. The Astro project keeps nested routes.
+- **Acceptance** (`site/standard.test.ts`): `standard pages are off by default and on per
+  switch`, `a template's own article page wins over the generated one`, `generated pages never
+  reach a .glad file and come back from the switches`, `an edit of a generated page is
+  refused`, `convert to ordinary page keeps the generated look and makes it editable`, `new
+  article adds a post dated today`; (`site/generate.test.ts`) `the article page copies the home
+  header and footer and takes the role styles`, `the article body column follows
+  articleLayout`, `the list page shows three sample posts in the template's card design`, `the
+  footer of a generated page links to the list page when List pages is on`;
+  (`site/standard-export.test.ts`) `list and taxonomy pages are exported only with posts`,
+  `the sample article is never exported`, `a 404 page is exported with Article & text pages`,
+  `an exported post's previous and next follow the collection`; E2E
+  `e2e/web/site-standard-pages.spec.ts` (Chromium): `standard pages are off by default and
+  turning them on shows Auto-generated pages`, `convert to ordinary page makes a generated page
+  editable`, `a template's own article page wins over the generated one`, `the export holds only
+  the standard pages that are on`.
+
 ## Semantic HTML export
 
 A website's HTML export is semantic (owner decision, 2026-11-27, Alpha): landmarks, one
@@ -831,11 +889,11 @@ class, the heading rules, alt text and the fallback for a document without roles
 runs after Semantic boxes and links, on every page of a website, flow and exact layout. Apps
 (`kind: app`) get the same later, not now.
 
-- **Standard pages in the HTML export (zip).** The pages that are on are written: the
-  Article & text page and each post as their own files (`posts/<slug>.html`; the file naming
-  of designed pages stays as it is); list, category and tag pages only when List pages is on
-  and the document has posts (`blog/index.html`, `blog/page/2.html`,
-  `category/<slug>.html`, `tag/<slug>.html`); a `404.html` when Article & text pages is on.
+- **Standard pages in the HTML export (zip).** The pages that are on are written: each post
+  as its own page file (the file naming of designed pages); list, category and tag pages only
+  when List pages is on and the document has posts (`blog.html`, `blog-2.html`,
+  `category-<slug>.html`, `tag-<slug>.html`: flat, In the editor and the export, above); a
+  `404.html` when Article & text pages is on.
   With the switch on and no posts, the generated sample article is not exported (owner
   decision, 2026-11-27); a text page the user converted is an ordinary page and is exported.
 - **Head.** Posts get `og:type` `article` and `article:published_time`; text pages as today.
