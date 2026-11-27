@@ -7,7 +7,6 @@ import { applyDesignOps } from '../agent/design-ops'
 import { unknownAppearance } from '../media/unknown-appearance'
 import { GLADOFFICE_MIME } from './formats'
 import { newNotes } from './glad-files'
-import { GLAD_MINOR } from './glad-schema'
 import { readGlad, writeGlad } from './glad-package'
 
 const box = { width: 120, x: 13, height: 48, y: 17 }
@@ -51,11 +50,11 @@ it('an unknown element type shows its poster and survives a save', async () => {
   const original = { ...future, poster }
   const notes = newNotes()
   const doc = await readGlad(
-    file([{ ...box, id: 'g', type: 'group', children: [original] }], GLAD_MINOR + 1),
+    file([{ ...box, id: 'g', type: 'group', children: [original] }], 1),
     notes,
   )
   const group = doc.pages[0]!.elements[0]!
-  expect(notes).toMatchObject({ newer: { minor: GLAD_MINOR + 1 }, resets: [], ignored: [] })
+  expect(notes).toMatchObject({ newer: { minor: 1 }, resets: [], ignored: [] })
   if (group.type !== 'group') throw new Error('expected group')
   const el = group.children[0]!
   if (el.type !== 'unknown') throw new Error('expected unknown element')
@@ -116,11 +115,11 @@ it('an unknown element can be moved and deleted but not edited', async () => {
 })
 
 it('an element of an unknown type is accepted at any minor version', async () => {
-  for (const minor of [0, GLAD_MINOR, GLAD_MINOR + 1, 37]) {
+  for (const minor of [0, 1, 37]) {
     const notes = newNotes()
     const doc = await readGlad(file([{ ...future, type: 'unknown' }], minor), notes)
     expect(doc.pages[0]!.elements[0]).toMatchObject({ type: 'unknown', originalType: 'unknown' })
-    expect(!!notes.newer).toBe(minor > GLAD_MINOR)
+    expect(!!notes.newer).toBe(minor > 0)
     await expect(readGlad(file([{ ...future, width: null }], minor))).rejects.toThrow(
       'has no position or size',
     )

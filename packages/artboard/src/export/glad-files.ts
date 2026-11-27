@@ -92,11 +92,7 @@ export function nestApp(doc: Json): Json {
 export function packageJson(fileShaped: Json): Map<string, string> {
   const pages = Array.isArray(fileShaped.pages) ? (fileShaped.pages as Json[]) : []
   const names = pageNames(pages.map((page) => page?.id))
-  // the minor this version writes (glad-schema.ts), unless the caller names one
-  const minor = fileShaped.minor ?? GLAD_MINOR
-  const entries = new Map([
-    ['document.json', formatGladJson({ ...fileShaped, ...(minor ? { minor } : {}), pages: names })],
-  ])
+  const entries = new Map([['document.json', formatGladJson({ ...fileShaped, pages: names })]])
   pages.forEach((page, n) => entries.set(pagePath(names[n]!), formatGladJson(page)))
   return entries
 }
@@ -233,8 +229,7 @@ export function assemblePackage(
       fail(`pages lists ${JSON.stringify(name).slice(0, 80)}, which is not a page file name`)
     if (seen.has(name.toLowerCase())) fail(`pages lists ${name} twice`)
     seen.add(name.toLowerCase())
-    if (text(pagePath(name)) === undefined)
-      fail(`pages lists ${name}, but ${pagePath(name)} is missing`)
+    if (text(pagePath(name)) === undefined) fail(`pages lists ${name}, but ${pagePath(name)} is missing`)
   }
   for (const path of paths) {
     const name = /^pages\/(.+)\.json$/.exec(path)?.[1]
@@ -248,9 +243,7 @@ export function assemblePackage(
   // a path of the assembled document, by the file that holds it
   const where = (path: string) => {
     const page = /^pages\[(\d+)\]\.?/.exec(path)
-    return page
-      ? `${files[Number(page[1])]}: ${path.slice(page[0].length)}`
-      : `document.json: ${path}`
+    return page ? `${files[Number(page[1])]}: ${path.slice(page[0].length)}` : `document.json: ${path}`
   }
   const stray = (path: string, drop: () => void) => {
     if (!newer) fail(`unknown field ${where(path)}; another tool's data belongs in "extensions"`)

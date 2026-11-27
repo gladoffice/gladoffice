@@ -7,7 +7,6 @@ import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
 import { GLADOFFICE_MIME } from './formats'
 import { gladJsonEntries, readGlad, writeGlad } from './glad-package'
 import { newNotes, pageNames } from './glad-files'
-import { GLAD_MINOR } from './glad-schema'
 import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
 import type { ArtboardDocument } from '../types'
 import { packageOf } from '../../tests/glad-package-of'
@@ -65,7 +64,7 @@ describe('.glad schema 6 files', () => {
     const document = JSON.parse(files['document.json']!)
     expect(document.pages).toEqual(ids)
     expect(document.schema).toBe(6)
-    expect(document.minor).toBe(GLAD_MINOR)
+    expect(document).not.toHaveProperty('minor')
     // one page name a line
     for (const id of ids) expect(files['document.json']).toMatch(new RegExp(`\\n    "${id}",?\\n`))
     const page = JSON.parse(files[`pages/${ids[1]}.json`]!)
@@ -183,7 +182,7 @@ describe('.glad schema 6 files', () => {
     ).rejects.toThrow(`pages/${first}.json is not JSON`)
   })
 
-  it('a .glad with the new roles is schema 6.1 and keeps alt, post and the standard pages', async () => {
+  it('a .glad with the new roles keeps alt, post and the standard pages', async () => {
     const doc = { ...createDocument({ width: 1440, height: 900 }), kind: 'site' as const }
     doc.site = { standardPages: { article: true } }
     const page = doc.pages[0]!
@@ -195,8 +194,8 @@ describe('.glad schema 6 files', () => {
       { ...createShape({ id: 'band' }), role: 'section', section: 'newsletter' } as never,
     ]
     const files = gladJsonEntries(doc)
-    expect(JSON.parse(files.get('document.json')!).minor).toBe(GLAD_MINOR)
-    expect(GLAD_MINOR).toBe(1)
+    // the fields need no minor version: everything lands in 6.0 before Alpha
+    expect(JSON.parse(files.get('document.json')!)).not.toHaveProperty('minor')
     const back = await readGlad(await writeGlad(doc))
     const p = back.pages[0]!
     expect(p.role).toBe('article')
