@@ -30,10 +30,11 @@ describe('document.json layout', () => {
     const text = serializeDoc(doc)
     const lines = text.split('\n')
     expect(lines[0]).toBe('{')
-    expect(lines[1]).toBe('  "schema": 6,')
-    expect(lines[2]).toBe(`  "id": ${JSON.stringify(doc.id)},`)
-    expect(lines[3]).toBe('  "kind": "design",')
-    expect(lines[4]).toBe('  "name": "Layout",')
+    expect(lines[1]).toBe('  "format": "glad",')
+    expect(lines[2]).toBe('  "schema": 6,')
+    expect(lines[3]).toBe(`  "id": ${JSON.stringify(doc.id)},`)
+    expect(lines[4]).toBe('  "kind": "design",')
+    expect(lines[5]).toBe('  "name": "Layout",')
     expect(text.indexOf('"pages": [')).toBeGreaterThan(text.indexOf('"height": 1080'))
     // the shape is small: one line; the text box a field per line
     const shape = doc.pages[0]!.elements[0]!
@@ -110,6 +111,17 @@ describe('document.json layout', () => {
     expect(Object.keys(GLAD_SCHEMA.properties)).not.toContain('updatedAt')
     const raw = { ...JSON.parse(serializeDoc(sample())), createdAt: 1, updatedAt: 2 }
     expect(() => parseGladOfficeFile(JSON.stringify(raw))).not.toThrow()
+  })
+
+  it('document.json says format glad; another format is refused and a file without one reads', () => {
+    const raw = JSON.parse(serializeDoc(sample()))
+    expect(raw.format).toBe('glad')
+    expect(parseGladOfficeFile(JSON.stringify(raw))).not.toHaveProperty('format')
+    expect(() => parseGladOfficeFile(JSON.stringify({ ...raw, format: 'gladdoc' }))).toThrow(
+      'format is not "glad"',
+    )
+    const { format: _format, ...before } = raw
+    expect(() => parseGladOfficeFile(JSON.stringify(before))).not.toThrow()
   })
 
   it('a deck with masters writes no layouts and reads them back from its layout pages', () => {

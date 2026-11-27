@@ -52,7 +52,9 @@ compatibility, and GladOffice's own templates and data were converted.
 
 ## Versions and extensions
 
-Each format carries its version as a **major** number, `schema`, and an optional **minor**
+Each format names its kind in `format` (`"glad"`, `"gladmusic"`, `"gladdoc"`, `"gladsheet"`;
+the SVG editor's model `"glad-svg"`) and carries its version as a **major** number, `schema`,
+and an optional **minor**
 number, `minor` (absent means 0; a writer may leave out 0): in `.glad`'s `document.json`,
 in a `.gladmusic` file, in `.gladdoc`'s `document.json` and in `.gladsheet`'s
 `workbook.json`. The rule below is the same for all four formats (owner decision,

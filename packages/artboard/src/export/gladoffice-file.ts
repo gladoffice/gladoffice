@@ -51,7 +51,7 @@ import { sanitizeLightFields } from '../lightfield/glad'
 import { prunedStages, sanitizeStages } from './glad-stage'
 import { sanitizeAudio, sanitizeCaptions, sanitizeMediaClip, validTime } from '../video/model'
 import { isEffectSound } from '../sound/sounds'
-import { GLAD_DOC_KINDS, GLAD_SCHEMA_VERSION, GLAD_MUSIC_SCORE } from './glad-schema'
+import { GLAD_DOC_KINDS, GLAD_FORMAT, GLAD_SCHEMA_VERSION, GLAD_MUSIC_SCORE } from './glad-schema'
 import { sanitizeChart } from './glad-chart'
 import { validCamera } from './glad-transitions'
 import { layoutOfPage } from '../masters/masters'
@@ -88,6 +88,7 @@ export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
     ...prunedStages(doc),
     ...(isDefaultFonts(fonts) ? {} : { fonts }),
     ...(isEmptyInfo(info) ? {} : { info: cleanDocInfo(info!) }),
+    format: GLAD_FORMAT,
     schema: GLAD_SCHEMA_VERSION,
   })
 }

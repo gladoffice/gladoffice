@@ -1124,6 +1124,9 @@
       "exclusiveMinimum": 0,
       "maximum": 1.7976931348623157e308
     },
+    "format": {
+      "const": "glad"
+    },
     "minor": {
       "description": "the minor version (absent: 0); this schema describes minor 0",
       "type": "integer",
