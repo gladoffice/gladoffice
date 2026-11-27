@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What an element or a page is for (docs/spec/template-semantics.md, Roles): the values
 // templates, the validator and "keep content when applying a template" share.
+import type { DocKind } from './types'
 
 export const TEXT_ROLES = [
   'title',
@@ -60,6 +61,7 @@ export const SITE_PAGE_ROLES = [
   'events',
   'article',
   'archive',
+  'not-found',
   'other',
 ] as const
 export const APP_PAGE_ROLES = [
@@ -75,6 +77,14 @@ export const APP_PAGE_ROLES = [
 export const PAGE_ROLES = [
   ...new Set([...DECK_PAGE_ROLES, ...SITE_PAGE_ROLES, ...APP_PAGE_ROLES]),
 ] as readonly PageRole[]
+
+export const PAGE_ROLES_BY_KIND: Record<DocKind, readonly PageRole[]> = {
+  deck: DECK_PAGE_ROLES,
+  site: SITE_PAGE_ROLES,
+  app: APP_PAGE_ROLES,
+  design: [],
+  video: [],
+}
 
 /** the band of a web page a `section` group is */
 export const SECTION_KINDS = [

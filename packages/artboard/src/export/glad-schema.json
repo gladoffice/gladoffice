@@ -1139,7 +1139,7 @@
       "maximum": 1.7976931348623157e308
     },
     "minor": {
-      "description": "the minor version (absent: 0); this schema describes minor 1",
+      "description": "the minor version (absent: 0); this schema describes minor 0",
       "type": "integer",
       "minimum": 0
     },
@@ -4479,6 +4479,7 @@
                 "events",
                 "article",
                 "archive",
+                "not-found",
                 "other",
                 "onboarding",
                 "list",

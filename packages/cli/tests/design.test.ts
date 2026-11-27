@@ -167,6 +167,60 @@ describe('design rich text', () => {
 })
 
 describe('gladoffice design', () => {
+  it('design apply saves website semantics in a .glad file', async () => {
+    const file = join(tempDir(), 'coast.glad')
+    const made = await run([
+      'design',
+      'create',
+      '--blank',
+      '1440x900',
+      '--kind',
+      'site',
+      '--out',
+      file,
+      '--json',
+    ])
+    expect(made.code, made.stdout).toBe(0)
+    const result = await apply(file, [
+      { op: 'addPage', name: 'Home', role: 'home' },
+      { op: 'removePage', page: 0 },
+      {
+        op: 'addElement',
+        page: 0,
+        element: {
+          type: 'group',
+          id: 'hero',
+          role: 'section',
+          section: 'hero',
+          width: 1440,
+          height: 720,
+          x: 0,
+          y: 0,
+          children: [
+            { type: 'text', id: 'title', role: 'title', text: 'Visit the coast' },
+            { type: 'image', id: 'photo', role: 'picture', alt: 'A boat in the harbour', y: 200 },
+          ],
+        },
+      },
+    ])
+    expect(result.code, result.stdout).toBe(0)
+    expect((await readGladFile(file)).pages[0]).toMatchObject({
+      name: 'Home',
+      role: 'home',
+      elements: [
+        {
+          id: 'hero',
+          role: 'section',
+          section: 'hero',
+          children: [
+            { id: 'title', role: 'title' },
+            { id: 'photo', role: 'picture', alt: 'A boat in the harbour' },
+          ],
+        },
+      ],
+    })
+  })
+
   it('the CLI applies design ops and re-reads the result', async () => {
     const file = await blank(tempDir())
     expect(await read(file)).toMatchObject({
@@ -678,7 +732,7 @@ describe('gladoffice design', () => {
   it('publishes the op catalog to guide and the MCP tools', async () => {
     const guide = (await run(['guide', 'design', '--json'])).json().detail
     const ops = guide.ops.map((o: { op: string }) => o.op)
-    expect(ops.slice(0, 12)).toEqual([
+    expect(ops.slice(0, 13)).toEqual([
       'addElement',
       'addEmbed',
       'updateElement',
@@ -689,6 +743,7 @@ describe('gladoffice design', () => {
       'move',
       'resize',
       'addPage',
+      'setPage',
       'removePage',
       'fillFields',
     ])

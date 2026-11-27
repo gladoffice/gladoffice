@@ -140,24 +140,25 @@ it('the article page copies the home header and footer and takes the role styles
   const home = doc.pages[1]!
   const article = generateStandard(doc, 'article', strings, today)
   expect(article).toMatchObject({
-    id: 'std:article',
+    id: 'standard-article',
     name: 'Article',
     role: 'article',
     autoLayout: home.autoLayout,
-    background: '#fbf9f4',
+    // the colour the role styles read on, as the Astro export takes it
+    background: roleStyles(doc).background,
   })
   expect(article.elements.map((el) => el.section)).toEqual(['nav', 'article', 'footer'])
-  expect(findElement(article, 'std:article:h:nav-link')).toMatchObject({
+  expect(findElement(article, 'standard-article-h-nav-link')).toMatchObject({
     text: 'Home',
     navState: { style: 'bar' },
-    link: { page: 'std:article', element: 'std:article:h:nav-brand' },
+    link: { page: 'standard-article', element: 'standard-article-h-nav-brand' },
   })
-  expect(findElement(article, 'std:article:h:nav-link')).not.toHaveProperty('navState.active')
-  expect(findElement(article, 'std:article:h:nav-line')).toMatchObject({
-    connector: { start: { id: 'std:article:h:nav-brand' } },
+  expect(findElement(article, 'standard-article-h-nav-link')).not.toHaveProperty('navState.active')
+  expect(findElement(article, 'standard-article-h-nav-line')).toMatchObject({
+    connector: { start: { id: 'standard-article-h-nav-brand' } },
   })
   expect(findElement(home, 'nav-link')).toHaveProperty('navState.active', true)
-  expect(findElement(article, 'std:article:title')).toMatchObject(roleStyles(doc).text.title!)
+  expect(findElement(article, 'standard-article-title')).toMatchObject(roleStyles(doc).text.title!)
   expect(visible(article)).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
@@ -193,14 +194,14 @@ it('the article body column follows articleLayout', () => {
     layout: { width: 'fixed' },
     autoLayout: { direction: 'column', gap: layout.gap },
   })
-  const picture = findElement(page, 'std:article:lead-picture')!
-  const heading = findElement(page, 'std:article:heading')!
+  const picture = findElement(page, 'standard-article-lead-picture')!
+  const heading = findElement(page, 'standard-article-heading')!
   expect(heading.y - picture.y - picture.height).toBeCloseTo(layout.headingGap)
 })
 
 it("the list page shows three sample posts in the template's card design", () => {
   const page = generateStandard(site(), 'blog', strings, today)
-  expect(page).toMatchObject({ id: 'std:blog', name: 'Blog', role: 'archive' })
+  expect(page).toMatchObject({ id: 'standard-blog', name: 'Blog', role: 'archive' })
   expect(page.elements.map((el) => el.section)).toEqual(['nav', 'hero', 'posts', 'footer'])
   const shown = visible(page)
   const texts = shown.filter((el) => el.type === 'text')
@@ -214,8 +215,10 @@ it("the list page shows three sample posts in the template's card design", () =>
     '2026-02-27',
     '2026-02-26',
   ])
-  expect(findElement(page, 'std:blog:post-0:card-ground')).toMatchObject({ fill: '#f1e6cb' })
-  expect(findElement(page, 'std:blog:post-2:card-title')).toMatchObject({ fontFamily: 'Georgia' })
+  expect(findElement(page, 'standard-blog-post-0-card-ground')).toMatchObject({ fill: '#f1e6cb' })
+  expect(findElement(page, 'standard-blog-post-2-card-title')).toMatchObject({
+    fontFamily: 'Georgia',
+  })
   expect(texts.filter((el) => el.role === 'heading').map((el) => el.text)).not.toContain(
     'Source card',
   )
@@ -227,11 +230,11 @@ it('a text page has no meta, tags or previous and next', () => {
     visible(page)
       .filter(
         (el) =>
-          el.type === 'text' && el.id.startsWith('privacy:') && !el.id.startsWith('privacy:h:'),
+          el.type === 'text' && el.id.startsWith('privacy-') && !el.id.startsWith('privacy-h-'),
       )
       .map((el) => el.role),
   ).toEqual(['title', 'body'])
-  expect(findElement(page, 'privacy:title')).toMatchObject({ text: 'Privacy' })
+  expect(findElement(page, 'privacy-title')).toMatchObject({ text: 'Privacy' })
 })
 
 it('generated pages are deterministic', () => {
@@ -245,10 +248,10 @@ it('generated pages are deterministic', () => {
     const ids: string[] = []
     forEachElement(page, (el) => ids.push(el.id))
     expect(new Set(ids).size).toBe(ids.length)
-    expect(ids.every((id) => id.startsWith(`${page.id}:`))).toBe(true)
+    expect(ids.every((id) => id.startsWith(`${page.id}-`))).toBe(true)
   }
   const missing = generateStandard(doc, '404', strings, today)
-  expect(findElement(missing, 'std:404:title')).toMatchObject({ text: 'Page not found' })
+  expect(findElement(missing, 'standard-404-title')).toMatchObject({ text: 'Page not found' })
   expect(visible(missing)).toContainEqual(
     expect.objectContaining({
       role: 'cta',
@@ -281,15 +284,15 @@ it('applyPost rewrites the meta and one chip per tag', () => {
   const chips = visible(updated).filter((el) => el.type === 'shape' && el.shapeId === 'pill')
   expect(chips).toHaveLength(3)
   expect(chips.every((chip) => chip.type === 'shape' && chip.stroke === tags[0]!.color)).toBe(true)
-  expect(texts.find((el) => el.id.endsWith(':prev'))).toMatchObject({
+  expect(texts.find((el) => el.id.endsWith('-prev'))).toMatchObject({
     text: 'Last week in the studio',
     link: { page: 'older' },
   })
-  expect(texts.some((el) => el.id.endsWith(':next'))).toBe(false)
+  expect(texts.some((el) => el.id.endsWith('-next'))).toBe(false)
   const cleared = applyPost(updated, { date: post.date })
-  expect(visible(cleared).some((el) => el.role === 'tag' || el.id.endsWith(':tags'))).toBe(false)
+  expect(visible(cleared).some((el) => el.role === 'tag' || el.id.endsWith('-tags'))).toBe(false)
   expect(visible(applyPost(cleared, post)).filter((el) => el.role === 'tag')).toHaveLength(3)
-  expect(findElement(article, 'std:article:date')).toMatchObject({ text: today })
+  expect(findElement(article, 'standard-article-date')).toMatchObject({ text: today })
 })
 
 it('postSummary takes the title, the first picture and an excerpt', () => {
@@ -301,7 +304,7 @@ it('postSummary takes the title, the first picture and an excerpt', () => {
   const summary = postSummary({ ...page, post })
   expect(summary).toMatchObject({
     page: page.id,
-    title: (findElement(page, 'std:article:title') as { text: string }).text,
+    title: (findElement(page, 'standard-article-title') as { text: string }).text,
     picture: 'card-0.png',
     date: today,
     category: 'News',
@@ -345,6 +348,22 @@ it('uses a real website template for the article and its linked post cards', () 
     ]),
   )
   expect(blog.elements.map((el) => el.section)).toEqual(['hero', 'posts'])
-  expect(findElement(blog, 'blog:prev')).toMatchObject({ link: { page: 'older' } })
-  expect(visible(blog).some((el) => el.id === 'blog:next')).toBe(false)
+  expect(findElement(blog, 'blog-prev')).toMatchObject({ link: { page: 'older' } })
+  expect(visible(blog).some((el) => el.id === 'blog-next')).toBe(false)
+})
+
+it('the footer of a generated page links to the list page when List pages is on', () => {
+  const doc = site()
+  const off = generateStandard(doc, '404', strings, today)
+  expect(findElement(off, 'standard-404-blog-link')).toBeFalsy()
+  doc.site = { standardPages: { article: true, lists: true } }
+  const on = generateStandard(doc, '404', strings, today)
+  expect(on.generated).toBe('404')
+  expect(findElement(on, 'standard-404-blog-link')).toMatchObject({
+    role: 'nav',
+    text: 'Blog',
+    link: { page: 'standard-blog' },
+  })
+  // the designed header is not changed
+  expect(JSON.stringify(on.elements[0])).not.toContain('blog-link')
 })

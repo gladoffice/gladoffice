@@ -3,7 +3,6 @@
 // Modified by GladOffice.
 import type { ArtboardDocument, CanvasElement } from '../../types'
 import { fromBase64 } from '@gladoffice/platform/base64'
-import { isGenerated, STD } from '../../site/standard'
 
 const EXT: Record<string, string> = {
   'image/png': 'png',
@@ -99,19 +98,39 @@ export function slugify(name: string): string {
     .slice(0, 48)
 }
 
-/** one unique file stem per page: the first page is `index` (unless `firstIsIndex` is false),
- * generated stems come from their ids, and the rest from page names (with `page-<n>` as fallback) */
+/** Reserve a slug, adding a numeric suffix if it is already taken. */
+export function uniqueSlug(base: string, used: Set<string>): string {
+  let slug = base
+  for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`
+  used.add(slug)
+  return slug
+}
+
+const SITE_RESERVED = new Set(['blog', 'category', 'tag', '404'])
+
+/** Export paths without `.html`. Sites give posts and generated pages their own folders. */
 export function pageSlugs(
   doc: Pick<ArtboardDocument, 'pages'>,
-  { firstIsIndex = true }: { firstIsIndex?: boolean } = {},
+  { firstIsIndex = true, site = false }: { firstIsIndex?: boolean; site?: boolean } = {},
 ): string[] {
-  const used = new Set(doc.pages.filter(isGenerated).map((page) => page.id.slice(STD.length)))
+  const used = new Set<string>()
+  // Pagination and posts share the blog folder.
+  const posts = new Set<string>()
+  if (site)
+    for (const page of doc.pages) {
+      const slug = /^blog\/([^/]+)$/.exec(page.generated ?? '')?.[1]
+      if (slug) posts.add(slug)
+    }
   return doc.pages.map((page, i) => {
-    if (isGenerated(page)) return page.id.slice(STD.length)
-    const base = i === 0 && firstIsIndex ? 'index' : slugify(page.name ?? '') || `page-${i + 1}`
-    let slug = base
-    for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`
-    used.add(slug)
-    return slug
+    if (i === 0 && firstIsIndex) return uniqueSlug('index', used)
+    if (site && page.generated) return page.generated === '404' ? '404' : `${page.generated}/index`
+    const base = slugify(page.name ?? '') || `page-${i + 1}`
+    if (site) {
+      if (page.role === 'article' && page.post) return `blog/${uniqueSlug(base, posts)}/index`
+      // the site's one page not found (a generated one is only written when there is none)
+      if (page.role === 'not-found' && !used.has('404')) return uniqueSlug('404', used)
+      if (SITE_RESERVED.has(base)) return uniqueSlug(`${base}-page`, used)
+    }
+    return uniqueSlug(base, used)
   })
 }

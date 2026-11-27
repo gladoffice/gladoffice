@@ -14,14 +14,14 @@ import {
   type GroupElement,
   type ImageElement,
   type Page,
-  type PagePost,
   type ShapeElement,
   type TextElement,
 } from '../types'
+import type { PagePost } from './settings'
 import { forEachElement, remapSync } from '../utils/pages'
 import { articleLayout, type ArticleLayout } from './article-layout'
 import { roleStyles, type RoleStyles, type RoleTextStyle } from './role-styles'
-import { standardId, withoutGenerated, type StandardKind } from './standard'
+import { standardId, wantedStandardPages, withoutGenerated, type StandardKind } from './standard'
 import type { StandardStrings } from './standard-strings'
 
 export interface GenerateOptions {
@@ -29,6 +29,10 @@ export interface GenerateOptions {
   name: string
   strings: StandardStrings
   styles?: RoleStyles
+  /** the editor's sample page: its previous and next show */
+  sample?: boolean
+  /** the list page's id: the footer gets a link to it (List pages on; no designed header change) */
+  blog?: string
 }
 
 export interface ListPost {
@@ -136,7 +140,6 @@ function rewrite(el: TextElement, value: string | undefined): void {
 function sourceOf(doc: ArtboardDocument, styles?: RoleStyles) {
   const designed = withoutGenerated(doc).pages
   const home = designed.find((page) => page.role === 'home') ?? designed[0]
-  const inner = designed.filter((page) => page !== home)
   const look = styles ?? roleStyles({ pages: designed })
   const pictures: ImageElement[] = []
   for (const page of designed)
@@ -148,8 +151,8 @@ function sourceOf(doc: ArtboardDocument, styles?: RoleStyles) {
     designed,
     pictures,
     look,
-    background:
-      inner.find((page) => page.role !== 'home')?.background ?? home?.background ?? look.background,
+    // the colour the role styles were chosen to read on
+    background: look.background,
     article: articleLayout(look, doc.width),
   }
 }
@@ -164,7 +167,7 @@ function copyElements<T extends CanvasElement>(
   const tree = { id: '', background: '', elements: copy }
   const ids = new Map<string, string>()
   forEachElement(tree, (el) => {
-    const id = `${prefix}:${el.id}`
+    const id = `${prefix}-${el.id}`
     ids.set(el.id, id)
     el.id = id
   })
@@ -196,15 +199,14 @@ function finishPage(
   const footer = home?.elements.filter((el) => el.section === 'footer').at(-1)
   const chrome = copyElements(
     [nav, footer].filter((el): el is CanvasElement => !!el),
-    `${opts.id}:h`,
+    `${opts.id}-h`,
     home && { from: home.id, to: opts.id },
   )
   const page: Page = {
     id: opts.id,
     name: opts.name,
     role,
-    background:
-      typeof background === 'string' ? background : JSON.parse(JSON.stringify(background)),
+    background,
     autoLayout: {
       ...(home?.autoLayout ?? column),
       padding: { ...(home?.autoLayout?.padding ?? zero) },
@@ -215,6 +217,7 @@ function finishPage(
   forEachElement(page, (el) => {
     if (el.type === 'text' && el.navState) delete el.navState.active
   })
+  if (footer && opts.blog) linkBlog(chrome.at(-1)!, opts, source.article.parts.nav)
   return relayoutPage(
     page,
     doc.width,
@@ -228,6 +231,29 @@ function finishPage(
       rtl: isRtlDocument({ pages: [...designed, page] }),
     },
   )
+}
+
+/** the footer's links get one to the list page, like its last link (else a link of its own) */
+function linkBlog(footer: CanvasElement, opts: GenerateOptions, style: RoleTextStyle) {
+  let last: TextElement | undefined
+  let row: GroupElement | undefined
+  const visit = (g: GroupElement) => {
+    for (const el of g.children) {
+      if (el.type === 'text' && el.role === 'nav') [last, row] = [el, g]
+      if (el.type === 'group') visit(el)
+    }
+  }
+  if (footer.type !== 'group') return
+  visit(footer)
+  const link = last
+    ? (JSON.parse(JSON.stringify(last)) as TextElement)
+    : inline(text('', 'nav', '', style, 0))
+  link.id = `${opts.id}-blog-link`
+  replaceRange(link, 0, link.text.length, opts.strings.Blog)
+  for (const run of allRuns(link)) delete run.href
+  link.link = { page: opts.blog! }
+  if (link.layout?.width === 'hug' || !last) inline(link)
+  ;(row ?? footer).children.push(link)
 }
 
 function photo(
@@ -327,32 +353,30 @@ export function articlePage(
     strings[
       'Choose something you can finish in one sitting. A small bowl, a folded notebook or a simple print gives you room to try a technique and see what happens.'
     ]
-  const titleBox = text(`${id}:title`, 'title', title, parts.title, measure)
+  const titleBox = text(`${id}-title`, 'title', title, parts.title, measure)
   const contents: CanvasElement[] = [titleBox]
   if (variant === 'post') {
     const category = text(
-      `${id}:category`,
+      `${id}-category`,
       'eyebrow',
       post?.category ?? '',
       parts.category,
       measure,
     )
-    const date = inline(text(`${id}:date`, 'date', post?.date ?? '', parts.meta, measure))
-    const dot = inline(text(`${id}:meta-dot`, undefined, '·', parts.meta, measure))
-    const author = inline(text(`${id}:author`, 'author', post?.author ?? '', parts.meta, measure))
+    const date = inline(text(`${id}-date`, 'date', post?.date ?? '', parts.meta, measure))
+    const author = inline(text(`${id}-author`, 'author', post?.author ?? '', parts.meta, measure))
     category.hidden = !post?.category
     date.hidden = !post?.date
-    dot.hidden = !(post?.date && post.author)
     author.hidden = !post?.author
-    const meta = group(`${id}:meta`, measure, [date, dot, author], {
+    const meta = group(`${id}-meta`, measure, [date, author], {
       direction: 'row',
-      gap: gap / 3,
+      gap: gap / 2,
       wrap: true,
     })
     meta.hidden = date.hidden && author.hidden
     const [lead, figure = lead] = source.pictures
     const heading = text(
-      `${id}:heading`,
+      `${id}-heading`,
       'heading',
       strings['Start with one small project'],
       parts.heading,
@@ -360,21 +384,21 @@ export function articlePage(
     )
     heading.layout!.margin = { ...zero, t: headingGap - gap }
     const tagRow = group(
-      `${id}:tags`,
+      `${id}-tags`,
       measure,
       (post?.tags?.length ? post.tags : [strings['Getting started|sample post tag']]).map(
-        (tag, i) => chip(`${id}:tag-${i}`, tag, parts.tag),
+        (tag, i) => chip(`${id}-tag-${i}`, tag, parts.tag),
       ),
       { direction: 'row', gap: gap / 2, wrap: true },
     )
     tagRow.hidden = !post?.tags?.length
     const nav = group(
-      `${id}:navigation`,
+      `${id}-navigation`,
       measure,
       [
         inline(
           text(
-            `${id}:prev`,
+            `${id}-prev`,
             'nav',
             strings['Previous|website post navigation'],
             parts.nav,
@@ -382,17 +406,18 @@ export function articlePage(
           ),
         ),
         inline(
-          text(`${id}:next`, 'nav', strings['Next|website post navigation'], parts.nav, measure),
+          text(`${id}-next`, 'nav', strings['Next|website post navigation'], parts.nav, measure),
         ),
       ],
       { direction: 'row', gap, wrap: true, justify: 'space-between' },
     )
-    nav.hidden = id !== standardId('article')
+    // previous and next link other posts: shown on the sample, set by the export
+    nav.hidden = !opts.sample
     contents.unshift(category)
     contents.push(
       meta,
       text(
-        `${id}:lead`,
+        `${id}-lead`,
         'lead',
         strings[
           'A few hours at the workbench can change the pace of your week. Here is how to get started, even if you have never taken a workshop before.'
@@ -400,11 +425,11 @@ export function articlePage(
         parts.lead,
         measure,
       ),
-      ...(lead ? [photo(`${id}:lead-picture`, lead.src, measure, layout.picture, lead)] : []),
+      ...(lead ? [photo(`${id}-lead-picture`, lead.src, measure, layout.picture, lead)] : []),
       heading,
-      text(`${id}:body-0`, 'body', body, parts.body, measure),
+      text(`${id}-body-0`, 'body', body, parts.body, measure),
       text(
-        `${id}:body-1`,
+        `${id}-body-1`,
         'body',
         strings[
           'Leave a little time at the end to compare notes with the people around you. Ask what they would do again and what they would change next time.'
@@ -414,7 +439,7 @@ export function articlePage(
       ),
       {
         ...text(
-          `${id}:list`,
+          `${id}-list`,
           'list',
           strings[
             'Bring clothes you can work in. • Choose one technique to try. • Take a photo of what you make.'
@@ -427,18 +452,18 @@ export function articlePage(
         listStyle: 'bullet',
       },
       group(
-        `${id}:quotation`,
+        `${id}-quotation`,
         measure,
         [
           text(
-            `${id}:quote`,
+            `${id}-quote`,
             'quote',
             strings['The best part is seeing how differently everyone uses the same tools.'],
             parts.quote,
             measure,
           ),
           text(
-            `${id}:attribution`,
+            `${id}-attribution`,
             'attribution',
             strings['A first-time workshop participant|sample quote attribution'],
             parts.caption,
@@ -450,12 +475,12 @@ export function articlePage(
       ...(figure
         ? [
             group(
-              `${id}:figure`,
+              `${id}-figure`,
               measure,
               [
-                photo(`${id}:figure-picture`, figure.src, measure, layout.picture, figure),
+                photo(`${id}-figure-picture`, figure.src, measure, layout.picture, figure),
                 text(
-                  `${id}:caption`,
+                  `${id}-caption`,
                   'caption',
                   strings['A quiet moment between workshop sessions.'],
                   parts.caption,
@@ -471,11 +496,11 @@ export function articlePage(
     )
   } else {
     const message = variant === '404' ? strings['The page you are looking for is not here.'] : body
-    contents.push(text(`${id}:body`, 'body', message, parts.body, measure))
+    contents.push(text(`${id}-body`, 'body', message, parts.body, measure))
     if (variant === '404') {
       const label = inline(
         text(
-          `${id}:cta`,
+          `${id}-cta`,
           'cta',
           strings['Back to the home page'],
           source.look.text.cta ?? parts.nav,
@@ -498,14 +523,14 @@ export function articlePage(
       contents.push(button)
     }
   }
-  const prose = group(`${id}:prose`, measure, contents, { gap })
+  const prose = group(`${id}-prose`, measure, contents, { gap })
   prose.layout!.width = 'fixed'
   return finishPage(
     doc,
     opts,
     source,
     'article',
-    [band(`${id}:article`, doc.width, 'article', [prose], layout)],
+    [band(`${id}-article`, doc.width, 'article', [prose], layout)],
     post,
   )
 }
@@ -594,7 +619,7 @@ export function listPage(
         })
       : opts.posts
   const cards = posts.map((post, i) => {
-    const key = `${id}:post-${i}`
+    const key = `${id}-post-${i}`
     const picture = source.pictures.find((el) => el.src === post.picture)
     const cardWidth = donor?.item.width ?? Math.min(380, Math.max(260, (width - 2 * spacing) / 3))
     const item = donor
@@ -644,12 +669,12 @@ export function listPage(
     for (const other of labels) other.hidden = true
     const extra: CanvasElement[] = []
     if (!used.has('picture') && post.picture)
-      extra.push(photo(`${key}:picture`, post.picture, cardWidth, layout.picture, picture))
-    if (!used.has('date')) extra.push(text(`${key}:date`, 'date', post.date, parts.meta, cardWidth))
+      extra.push(photo(`${key}-picture`, post.picture, cardWidth, layout.picture, picture))
+    if (!used.has('date')) extra.push(text(`${key}-date`, 'date', post.date, parts.meta, cardWidth))
     if (!used.has('heading'))
-      extra.push(text(`${key}:heading`, 'heading', post.title, parts.heading, cardWidth))
+      extra.push(text(`${key}-heading`, 'heading', post.title, parts.heading, cardWidth))
     if (!used.has('excerpt') && post.excerpt)
-      extra.push(text(`${key}:excerpt`, 'body', post.excerpt, parts.body, cardWidth))
+      extra.push(text(`${key}-excerpt`, 'body', post.excerpt, parts.body, cardWidth))
     for (const el of extra) {
       if (!item.autoLayout) {
         el.y = item.height + gap / 2
@@ -669,7 +694,7 @@ export function listPage(
     return item
   })
   const donorLayout = donor?.collection.autoLayout
-  const collection = group(`${id}:collection`, width, cards, {
+  const collection = group(`${id}-collection`, width, cards, {
     direction: 'row',
     gap: spacing,
     justify: 'start',
@@ -678,20 +703,20 @@ export function listPage(
   })
   collection.role = 'collection'
   const categories = group(
-    `${id}:categories`,
+    `${id}-categories`,
     width,
-    opts.categories.map(({ name, page }, i) => chip(`${id}:category-${i}`, name, parts.tag, page)),
+    opts.categories.map(({ name, page }, i) => chip(`${id}-category-${i}`, name, parts.tag, page)),
     { direction: 'row', gap: spacing, wrap: true },
   )
   categories.hidden = !opts.categories.length
-  const title = text(`${id}:title`, 'title', opts.title, parts.title, width)
-  const prev = inline(text(`${id}:prev`, 'nav', strings['Newer posts'], parts.nav, width))
-  const next = inline(text(`${id}:next`, 'nav', strings['Older posts'], parts.nav, width))
+  const title = text(`${id}-title`, 'title', opts.title, parts.title, width)
+  const prev = inline(text(`${id}-prev`, 'nav', strings['Newer posts'], parts.nav, width))
+  const next = inline(text(`${id}-next`, 'nav', strings['Older posts'], parts.nav, width))
   if (opts.prev) prev.link = { page: opts.prev }
   else prev.hidden = true
   if (opts.next) next.link = { page: opts.next }
   else next.hidden = true
-  const pagination = group(`${id}:pagination`, width, [prev, next], {
+  const pagination = group(`${id}-pagination`, width, [prev, next], {
     direction: 'row',
     gap: spacing,
     wrap: true,
@@ -699,8 +724,8 @@ export function listPage(
   })
   pagination.hidden = !opts.prev && !opts.next
   return finishPage(doc, opts, source, 'archive', [
-    band(`${id}:hero`, doc.width, 'hero', [title, categories], layout),
-    band(`${id}:posts`, doc.width, 'posts', [collection, pagination], layout),
+    band(`${id}-hero`, doc.width, 'hero', [title, categories], layout),
+    band(`${id}-posts`, doc.width, 'posts', [collection, pagination], layout),
   ])
 }
 
@@ -712,15 +737,20 @@ interface PostLinks {
 
 function tagLabel(chip: CanvasElement): TextElement | undefined {
   if (chip.type === 'text') return chip.role === 'tag' ? chip : undefined
-  if (chip.type !== 'group' || chip.section || chip.id.endsWith(':tags')) return undefined
+  if (chip.type !== 'group' || chip.section) return undefined
   const labels = chip.children.filter((el) => el.type === 'text')
   const label = labels[0]
   return labels.length === 1 && label?.type === 'text' && label.role === 'tag' ? label : undefined
 }
 
-/** Set a post's metadata and links, leaving its header and footer alone. */
+/**
+ * Set a post's metadata and links by role, leaving its header and footer alone: in the
+ * article band the `eyebrow` is the category, `date`, `author` and `tag` come from `post`,
+ * and of its `nav` texts the first is Previous and the last Next.
+ */
 export function applyPost(page: Page, post: PagePost | undefined, links?: PostLinks): Page {
   const hasArticle = page.elements.some((el) => el.section === 'article')
+  const navs: TextElement[] = []
   const update = (
     children: CanvasElement[],
     inArticle: boolean,
@@ -731,7 +761,7 @@ export function applyPost(page: Page, post: PagePost | undefined, links?: PostLi
     if (seed) {
       const tags = post?.tags ?? []
       const items = (tags.length ? tags : [tagLabel(seed)!.text]).map((tag, i) => {
-        const card = i ? copyElements([seed], `${frame?.id ?? page.id}:chip-${i}`)[0]! : seed
+        const card = i ? copyElements([seed], `${frame?.id ?? page.id}-chip-${i}`)[0]! : seed
         const label = tagLabel(card)!
         rewrite(label, tag)
         const target = links?.tagPage?.(tag)
@@ -750,22 +780,13 @@ export function applyPost(page: Page, post: PagePost | undefined, links?: PostLi
       const metadata = inArticle || el.section === 'article'
       if (el.type === 'group' && !tagLabel(el)) {
         el.children = update(el.children, metadata, el)
-        if (el.id.endsWith(':meta') || el.id.endsWith(':navigation'))
-          el.hidden = el.children.every((child) => !!child.hidden)
       }
       if (el.type !== 'text') continue
       if (metadata) {
         if (el.role === 'eyebrow') rewrite(el, post?.category)
         if (el.role === 'date') rewrite(el, post?.date)
         if (el.role === 'author') rewrite(el, post?.author)
-        if (el.id.endsWith(':meta-dot')) rewrite(el, post?.date && post.author ? '·' : undefined)
-      }
-      if (el.id.endsWith(':prev') || el.id.endsWith(':next')) {
-        const dir = el.id.endsWith(':prev') ? 'prev' : 'next'
-        const link = links?.[dir]
-        rewrite(el, link?.title)
-        for (const run of allRuns(el)) delete run.href
-        el.link = link ? { page: link.page } : undefined
+        if (el.role === 'nav') navs.push(el)
       }
     }
     return children
@@ -775,7 +796,34 @@ export function applyPost(page: Page, post: PagePost | undefined, links?: PostLi
       ? el
       : (JSON.parse(JSON.stringify(el)) as CanvasElement),
   )
-  return { ...page, elements: update(elements, !hasArticle) }
+  const out = update(elements, !hasArticle)
+  const ends = navs.length > 1 ? ([navs[0]!, navs.at(-1)!] as const) : undefined
+  if (ends)
+    ends.forEach((el, i) => {
+      const link = links?.[i ? 'next' : 'prev']
+      rewrite(el, link?.title)
+      for (const run of allRuns(el)) delete run.href
+      el.link = link ? { page: link.page } : undefined
+    })
+  // a row of metadata or of previous and next goes with its texts
+  hideEmptyRows(out)
+  return { ...page, elements: out }
+}
+
+/** a text applyPost writes: category, date, author, tag or previous/next */
+function isPostPart(el: CanvasElement): boolean {
+  if (el.type === 'group') return !!tagLabel(el)
+  return el.type === 'text' && ['date', 'author', 'tag', 'nav'].includes(el.role ?? '')
+}
+
+/** groups of post parts whose parts are all hidden are hidden, and shown again otherwise */
+function hideEmptyRows(els: CanvasElement[]) {
+  for (const el of els) {
+    if (el.type !== 'group' || el.section === 'nav' || el.section === 'footer') continue
+    hideEmptyRows(el.children)
+    if (el.children.length && el.children.some(isPostPart) && !tagLabel(el))
+      el.hidden = el.children.every((child) => !!child.hidden)
+  }
 }
 
 /** Read the post's card data from its title, picture and body. */
@@ -811,29 +859,42 @@ export function generateStandard(
 ): Page {
   const id = standardId(kind)
   const category = strings['Workshops|sample post category']
-  if (kind === 'blog') {
-    return listPage(doc, {
+  const blog = wantedStandardPages(doc).includes('blog') ? standardId('blog') : undefined
+  return { ...sample(), generated: kind }
+  function sample(): Page {
+    if (kind === 'blog') {
+      return listPage(doc, {
+        id,
+        blog,
+        name: strings.Blog,
+        strings,
+        title: strings.Blog,
+        posts: 'sample',
+        today,
+        categories: [{ name: strings['All posts'] }, { name: category }],
+      })
+    }
+    if (kind === '404')
+      return articlePage(doc, {
+        id,
+        blog,
+        name: strings['Page not found'],
+        strings,
+        variant: '404',
+      })
+    return articlePage(doc, {
       id,
-      name: strings.Blog,
+      blog,
+      name: strings.Article,
       strings,
-      title: strings.Blog,
-      posts: 'sample',
-      today,
-      categories: [{ name: strings['All posts'] }, { name: category }],
+      variant: 'post',
+      sample: true,
+      post: {
+        date: today,
+        category,
+        author: strings['The workshop team|sample post author'],
+        tags: [strings['Getting started|sample post tag'], strings['Studio notes|sample post tag']],
+      },
     })
   }
-  if (kind === '404')
-    return articlePage(doc, { id, name: strings['Page not found'], strings, variant: '404' })
-  return articlePage(doc, {
-    id,
-    name: strings.Article,
-    strings,
-    variant: 'post',
-    post: {
-      date: today,
-      category,
-      author: strings['The workshop team|sample post author'],
-      tags: [strings['Getting started|sample post tag'], strings['Studio notes|sample post tag']],
-    },
-  })
 }

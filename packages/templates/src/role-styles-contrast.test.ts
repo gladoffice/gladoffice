@@ -14,7 +14,7 @@ it('every role colour of every website template reads on its article page backgr
   for (const file of readdirSync(dir).filter((f) => f.startsWith('website-'))) {
     const t = JSON.parse(readFileSync(join(dir, file), 'utf8'))
     const s = roleStyles(t)
-    const ground = typeof s.background === 'string' ? s.background : '#ffffff'
+    const ground = s.background
     for (const [role, style] of Object.entries(s.text)) {
       const ratio = contrastRatio(style.color, ground)
       if (ratio < neededContrast(style))

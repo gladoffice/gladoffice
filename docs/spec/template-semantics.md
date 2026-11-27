@@ -37,7 +37,7 @@ decoration: applying another template replaces them.
   - Decks: `title`, `section`, `content`, `two-content`, `comparison`, `picture`,
     `quote`, `stats`, `agenda`, `team`, `timeline`, `closing`.
   - Websites (one page per site page): `home`, `about`, `services`, `work`, `contact`,
-    `events`, `article`, `archive`, `other` (`pricing` and `blog` are retired: Semantic
+    `events`, `article`, `archive`, `not-found`, `other` (`pricing` and `blog` are retired: Semantic
     websites, Page roles); a group with role `section` and a `section` field (`nav`, `hero`,
     `features`, `gallery`, `testimonial`, `pricing`, `team`, `faq`, `cta`, `contact`,
     `footer`, `intro`, `posts`, `article`, `newsletter`) marks each band of a page.
@@ -204,19 +204,20 @@ and `logos` are not added, and bands that would be those stay `features`.
 ### Page roles
 
 The website page roles are `home`, `about`, `services`, `work`, `contact`, `events`,
-`article`, `archive` and `other`. Where the corpus shows the same kind of page, roles merge:
+`article`, `archive`, `not-found` and `other`. Where the corpus shows the same kind of page, roles merge:
 
-| Role                      | Merges                                                                                    | Pages today (estimate)                            |
-| ------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `home`                    | `home`                                                                                    | 2,550                                             |
-| `about`                   | `about`; `other` pages about the people or the place                                      | ~470                                              |
-| `services`                | `services`, `pricing` (a price list is what is offered); `other` classes, workshops, menu | ~1,900                                            |
-| `events` (new)            | `other` programme, sessions, fixtures, calendar, lineup                                   | ~250                                              |
-| `work`                    | `work`; `other` collection, stories, studies                                              | ~300                                              |
-| `contact`                 | `contact`; visit, join, book, tickets                                                     | ~1,950                                            |
-| `article` (new, standard) | an article or text page (website-app.md, Standard pages)                                  | 0 designed today                                  |
-| `archive` (new, standard) | the post list and its category and tag views (website-app.md, Standard pages)             | 0 (the 57 `blog` pages are relabelled by content) |
-| `other`                   | what fits none                                                                            | ~400                                              |
+| Role                        | Merges                                                                                    | Pages today (estimate)                            |
+| --------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `home`                      | `home`                                                                                    | 2,550                                             |
+| `about`                     | `about`; `other` pages about the people or the place                                      | ~470                                              |
+| `services`                  | `services`, `pricing` (a price list is what is offered); `other` classes, workshops, menu | ~1,900                                            |
+| `events` (new)              | `other` programme, sessions, fixtures, calendar, lineup                                   | ~250                                              |
+| `work`                      | `work`; `other` collection, stories, studies                                              | ~300                                              |
+| `contact`                   | `contact`; visit, join, book, tickets                                                     | ~1,950                                            |
+| `article` (new, standard)   | an article or text page (website-app.md, Standard pages)                                  | 0 designed today                                  |
+| `archive` (new, standard)   | the post list and its category and tag views (website-app.md, Standard pages)             | 0 (the 57 `blog` pages are relabelled by content) |
+| `not-found` (new, standard) | the page an unknown address shows: `404.html` (website-app.md, Standard pages)            | 0                                                 |
+| `other`                     | what fits none                                                                            | ~400                                              |
 
 `pricing` and `blog` are **retired**: there is no alias, and every template is relabelled in
 the same change. The validator gives the note "retired page role" until
@@ -499,7 +500,7 @@ errors once it is done:
 - every `picture` has a non-empty `alt`; `deco` pictures have none;
 - a `collection` holds at least 2 `item`s (exists); an `item` in a `posts` band has a `heading`
   and a `date`;
-- page roles come from the website list; at most one `article` and one `archive` page;
+- page roles come from the website list; at most one `article`, one `archive` and one `not-found` page;
 - an `article` page has exactly one `article` band holding a `title` and a `body`; an
   `archive` page has one `posts` band with a `collection`.
 

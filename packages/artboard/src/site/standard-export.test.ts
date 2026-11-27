@@ -1,22 +1,34 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 import { expect, it } from 'vitest'
-import { pageSlugs } from '../export/html/assets'
-import { exportedSite, exportHtmlFiles } from '../export/html/bundle'
-import type { ArtboardDocument, CanvasElement, Page, PagePost } from '../types'
-import { createDocument, createPage } from '../utils/factory'
+import { strFromU8, unzipSync } from 'fflate'
+import { exportedSite, exportHtml, htmlPageFiles } from '../export/html/bundle'
+import { buildPresentedExport } from '../export/html/present'
+import type { ArtboardDocument, CanvasElement, Page } from '../types'
+import type { PagePost } from './settings'
+import { createDocument, createImage, createPage, createText } from '../utils/factory'
 import { forEachElement } from '../utils/pages'
 import { articlePage } from './generate'
 import { standardExportDoc } from './standard-export'
 import { standardStrings } from './standard-strings'
+
+const PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='
+const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html')
 
 function website(...pages: Page[]): ArtboardDocument {
   const doc = createDocument({ name: 'Journal', width: 1440, height: 900 })
   return {
     ...doc,
     kind: 'site',
+    site: { shareImage: PNG },
     pages: [{ ...doc.pages[0]!, id: 'home', name: 'Home', role: 'home' }, ...pages],
   }
+}
+
+async function websiteZip(doc: ArtboardDocument) {
+  const blob = await exportHtml(doc, 'site', { format: 'folder' })
+  return unzipSync(new Uint8Array(await blob.arrayBuffer()))
 }
 
 function postPage(id: string, post: PagePost): Page {
@@ -48,16 +60,16 @@ it('list and taxonomy pages are exported only with posts', async () => {
   }
   const result = await standardExportDoc(doc, 'en')
   const generated = result.pages.slice(doc.pages.length)
-  expect(generated.map((page) => [page.id, page.name])).toEqual([
-    ['std:blog', 'Blog'],
-    ['std:blog-2', 'Blog'],
-    ['std:blog-3', 'Blog'],
-    ['std:category-cafe', 'Category: Café'],
-    ['std:category-cafe-2', 'Category: Cafe'],
-    ['std:category-cafe-3', 'Category: CAFÉ'],
-    ['std:tag-cafe', 'Tag: Café'],
-    ['std:tag-cafe-2', 'Tag: Cafe'],
-    ['std:tag-cafe-3', 'Tag: CAFÉ'],
+  expect(generated.map((page) => [page.id, page.generated, page.name])).toEqual([
+    ['standard-blog', 'blog', 'Blog'],
+    ['standard-blog-2', 'blog/2', 'Blog'],
+    ['standard-blog-3', 'blog/3', 'Blog'],
+    ['standard-category-cafe', 'category/cafe', 'Category: Café'],
+    ['standard-category-cafe-2', 'category/cafe-2', 'Category: Cafe'],
+    ['standard-category-cafe-3', 'category/cafe-3', 'Category: CAFÉ'],
+    ['standard-tag-cafe', 'tag/cafe', 'Tag: Café'],
+    ['standard-tag-cafe-2', 'tag/cafe-2', 'Tag: Cafe'],
+    ['standard-tag-cafe-3', 'tag/cafe-3', 'Tag: CAFÉ'],
   ])
   const links = generated.map(linksOn)
   const postLinks = links.map((ids) => ids.filter((id) => id.startsWith('post-')))
@@ -78,16 +90,14 @@ it('list and taxonomy pages are exported only with posts', async () => {
     ['post-20'],
     newestFirst.slice(2),
   ])
-  expect(links.slice(0, 3).map((ids) => ids.filter((id) => id.startsWith('std:blog')))).toEqual([
-    ['std:blog-2'],
-    ['std:blog', 'std:blog-3'],
-    ['std:blog-2'],
-  ])
+  expect(
+    links.slice(0, 3).map((ids) => ids.filter((id) => id.startsWith('standard-blog'))),
+  ).toEqual([['standard-blog-2'], ['standard-blog', 'standard-blog-3'], ['standard-blog-2']])
   for (const ids of links)
-    expect(ids.filter((id) => id.startsWith('std:category-'))).toEqual([
-      'std:category-cafe',
-      'std:category-cafe-2',
-      'std:category-cafe-3',
+    expect(ids.filter((id) => id.startsWith('standard-category-'))).toEqual([
+      'standard-category-cafe',
+      'standard-category-cafe-2',
+      'standard-category-cafe-3',
     ])
 
   doc.site = {}
@@ -96,11 +106,17 @@ it('list and taxonomy pages are exported only with posts', async () => {
 })
 
 it('the sample article is never exported', async () => {
-  const sample = { ...createPage(), id: 'std:article', name: 'Article', role: 'article' } as const
+  const sample = {
+    ...createPage(),
+    id: 'editor-sample',
+    name: 'Article',
+    role: 'article',
+    generated: 'article',
+  } as const
   const doc = website(sample)
   doc.site = { standardPages: { article: true } }
   const result = await standardExportDoc(doc, 'en')
-  expect(result.pages.map((page) => page.id)).toEqual(['home', 'std:404'])
+  expect(result.pages.map((page) => page.id)).toEqual(['home', 'standard-404'])
   expect(doc.pages).toContain(sample)
 })
 
@@ -109,9 +125,9 @@ it('a 404 page is exported with Article & text pages', async () => {
   expect(await standardExportDoc(doc, 'en')).toBe(doc)
   doc.site = { standardPages: { article: true } }
   const result = await standardExportDoc(doc, 'en')
-  expect(result.pages.map((page) => [page.id, page.name])).toEqual([
-    ['home', 'Home'],
-    ['std:404', 'Page not found'],
+  expect(result.pages.map((page) => [page.id, page.generated, page.name])).toEqual([
+    ['home', undefined, 'Home'],
+    ['standard-404', '404', 'Page not found'],
   ])
   expect(linksOn(result.pages[1]!)).toContain('home')
 })
@@ -128,23 +144,18 @@ it("an exported post's previous and next follow the collection", async () => {
     doc.pages.push({ ...page, post: { date } })
   }
   const result = await standardExportDoc(doc, 'en')
-  const destination = (page: Page, position: 'prev' | 'next') => {
-    let link: CanvasElement['link']
-    forEachElement(page, (el) => {
-      if (!el.hidden && el.type === 'text' && el.id.endsWith(`:${position}`)) link = el.link
-    })
-    return link
-  }
   expect(result.pages.map((page) => page.id)).toEqual(['home', 'middle', 'oldest', 'newest'])
-  expect(result.pages.slice(1).map((page) => destination(page, 'prev'))).toEqual([
-    { page: 'oldest' },
-    undefined,
-    { page: 'middle' },
-  ])
-  expect(result.pages.slice(1).map((page) => destination(page, 'next'))).toEqual([
-    { page: 'newest' },
-    { page: 'middle' },
-    undefined,
+  const navigation = (page: Page) => {
+    const links: CanvasElement['link'][] = []
+    forEachElement(page, (el) => {
+      if (el.type === 'text' && el.role === 'nav') links.push(el.hidden ? undefined : el.link)
+    })
+    return links
+  }
+  expect(result.pages.slice(1).map(navigation)).toEqual([
+    [{ page: 'oldest' }, { page: 'newest' }],
+    [undefined, { page: 'middle' }],
+    [{ page: 'middle' }, undefined],
   ])
 })
 
@@ -159,16 +170,22 @@ it('drafts are left out', async () => {
   }
 })
 
-it('a designed page named Blog does not take blog.html', async () => {
+it('a designed page named Blog is exported as blog-page.html', async () => {
   const doc = website(
-    { ...createPage(), id: 'my-blog', name: 'Blog' },
+    ...['Blog', 'Category', 'Tag', '404'].map((name) => ({ ...createPage(), name })),
     postPage('post', { date: '2026-11-27' }),
   )
-  doc.site = { standardPages: { lists: true } }
-  expect(pageSlugs(await standardExportDoc(doc, 'en'))).toEqual(['index', 'blog-2', 'post', 'blog'])
+  expect(htmlPageFiles(doc, 'site')).toEqual([
+    'index.html',
+    'blog-page.html',
+    'category-page.html',
+    'tag-page.html',
+    '404-page.html',
+    'blog/post/index.html',
+  ])
 })
 
-it('exports the standard HTML files and links between them', async () => {
+it('a website export uses one URL scheme: blog/, blog/2/, blog/<post>/, category/<slug>/, tag/<slug>/ and 404.html', async () => {
   const doc = website(
     { ...createPage(), id: 'my-blog', name: 'Blog' },
     postPage('weekend', {
@@ -179,7 +196,11 @@ it('exports the standard HTML files and links between them', async () => {
     }),
     postPage('draft', { date: '2026-11-28', draft: true, category: 'Private' }),
   )
-  doc.site = { standardPages: { article: true, lists: true } }
+  doc.site = {
+    ...doc.site,
+    standardPages: { article: true, lists: true },
+    url: 'https://example.com/journal/',
+  }
   const strings = await standardStrings('en')
   const post = doc.pages[2]!
   doc.pages[2] = {
@@ -197,22 +218,100 @@ it('exports the standard HTML files and links between them', async () => {
     }),
     post: post.post,
   }
-  const files = await exportHtmlFiles(await exportedSite(doc), 'site')
-  expect([...files.keys()].filter((path) => path.endsWith('.html'))).toEqual([
+  for (let n = 1; n <= 10; n++) doc.pages.push(postPage(`post-${n}`, { date: '2026-11-01' }))
+  doc.pages[4]!.name = 'Café'
+  doc.pages[5]!.name = 'Cafe'
+  doc.pages[6]!.name = '2'
+  const otherPosts = doc.pages.slice(7).map((page) => `blog/${page.name}/index.html`)
+  const files = await websiteZip(doc)
+  expect(Object.keys(files).filter((path) => path.endsWith('.html'))).toEqual([
     'index.html',
-    'blog-2.html',
-    'weekend.html',
+    'blog-page.html',
+    'blog/weekend/index.html',
+    'blog/cafe/index.html',
+    'blog/cafe-2/index.html',
+    'blog/2-2/index.html',
+    ...otherPosts,
     '404.html',
-    'blog.html',
-    'category-workshops.html',
-    'tag-meetups.html',
+    'blog/index.html',
+    'blog/2/index.html',
+    'category/workshops/index.html',
+    'tag/meetups/index.html',
   ])
-  expect(files.get('404.html')).toContain('href="index.html"')
-  expect(files.get('blog.html')).toContain('href="category-workshops.html"')
-  expect(files.get('blog.html')).toContain('href="weekend.html"')
-  expect(files.get('weekend.html')).toContain('href="tag-meetups.html"')
-  expect(files.get('weekend.html')).toContain('Studio team')
-  expect(files.get('weekend.html')).toContain('2026-11-27')
-  expect(files.get('weekend.html')).toContain('Workshops')
-  expect(files.get('weekend.html')).not.toContain('Former byline')
+  const html = (path: string) => strFromU8(files[path]!)
+  expect(html('404.html')).toContain('href="index.html"')
+  expect(html('blog/index.html')).toContain('href="../category/workshops/index.html"')
+  expect(html('blog/index.html')).toContain('href="../blog/weekend/index.html"')
+  expect(html('blog/index.html')).toContain('href="../blog/2/index.html"')
+  expect(html('blog/2/index.html')).toContain('href="../../blog/index.html"')
+  const article = html('blog/weekend/index.html')
+  expect(article).toContain('href="../../tag/meetups/index.html"')
+  expect(article).toContain('Studio team')
+  expect(article).toContain('2026-11-27')
+  expect(article).toContain('Workshops')
+  expect(article).not.toContain('Former byline')
+  for (const [fileName, path] of [
+    ['index.html', ''],
+    ['404.html', '404.html'],
+    ['blog/index.html', 'blog/'],
+    ['blog/2/index.html', 'blog/2/'],
+    ['blog/weekend/index.html', 'blog/weekend/'],
+    ['category/workshops/index.html', 'category/workshops/'],
+    ['tag/meetups/index.html', 'tag/meetups/'],
+  ]) {
+    const head = parse(html(fileName)).head
+    const url = `https://example.com/journal/${path}`
+    expect(head.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe(url)
+    expect(head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(url)
+  }
+})
+
+it("a nested page's links and pictures resolve from its folder", async () => {
+  const post = postPage('my-post', { date: '2026-11-27' })
+  post.elements.push(
+    createImage({ src: PNG }),
+    createText({ text: 'Home', link: { page: 'home' } }),
+  )
+  const doc = website(post, { ...createPage(), name: 'Blog My Post Index' })
+  doc.site = { ...doc.site, standardPages: { lists: true } }
+  const files = await websiteZip(doc)
+  const fileName = 'blog/my-post/index.html'
+  const page = parse(strFromU8(files[fileName]!))
+  expect(page.querySelector('a[href="../../index.html"]')).not.toBeNull()
+  expect(page.querySelector('img[src="../../assets/1.png"]')).not.toBeNull()
+  expect(page.querySelector('link[href="../../css/blog-my-post-index.css"]')).not.toBeNull()
+  const designed = parse(strFromU8(files['blog-my-post-index.html']!))
+  expect(designed.querySelector('link[href="css/blog-my-post-index-2.css"]')).not.toBeNull()
+  expect(files['css/blog-my-post-index-2.css']).toBeDefined()
+  for (const el of page.querySelectorAll('[href], [src]'))
+    for (const attr of ['href', 'src']) {
+      const ref = el.getAttribute(attr)
+      if (!ref || /^(#|\/|[a-z][a-z\d+.-]*:)/i.test(ref)) continue
+      const path = new URL(ref, `https://example.com/${fileName}`).pathname.slice(1)
+      expect(files[path], ref).toBeDefined()
+    }
+})
+
+it('Present and a single HTML file follow links to and from nested website pages', async () => {
+  const post = postPage('my-post', { date: '2026-11-27' })
+  post.elements.push(
+    createImage({ src: PNG }),
+    createText({ text: 'Home', link: { page: 'home' } }),
+  )
+  const doc = website(post)
+  doc.pages[0]!.elements.push(createText({ text: 'Read the post', link: { page: post.id } }))
+  doc.site = { ...doc.site, standardPages: { lists: true } }
+
+  const present = await buildPresentedExport(doc, 'site')
+  expect(present.pages).toEqual(['index.html', 'blog/my-post/index.html', 'blog/index.html'])
+  const shown = parse(present.page('blog/my-post/index.html')!)
+  expect(shown.querySelector('img')?.getAttribute('src')).toBe(PNG)
+  expect(shown.body.querySelector('a')?.getAttribute('href')).toBe('index.html')
+  const home = parse(present.page('index.html')!)
+  expect(home.body.querySelector('a')?.getAttribute('href')).toBe('blog/my-post/index.html')
+
+  const single = parse(await (await exportHtml(doc, 'site', { format: 'single' })).text())
+  expect(single.querySelector('#html-page-1 a')?.getAttribute('href')).toBe('#html-page-2')
+  expect(single.querySelector('#html-page-2 a')?.getAttribute('href')).toBe('#html-page-1')
+  expect(single.querySelector('#html-page-2 img')?.getAttribute('src')).toBe(PNG)
 })

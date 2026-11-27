@@ -257,6 +257,74 @@ describe('artboard agent surface', () => {
     await run.end()
   })
 
+  it('write_design keeps website semantics in responsive pages', async () => {
+    const site = createDocument({ name: 'Site', width: 1440, height: 1200 })
+    site.kind = 'site'
+    const { begin } = open(site)
+    const run = await begin('semantics')
+    const text = (id: string, role: string, label: string, fontSize: number) => ({
+      type: 'text',
+      id,
+      role,
+      text: label,
+      fontSize,
+      x: 80,
+      y: 20,
+      width: 600,
+      height: 80,
+    })
+    const band = (section: string, y: number, height: number, children: object[]) => ({
+      type: 'group',
+      id: section,
+      role: 'section',
+      section,
+      x: 0,
+      y,
+      width: 1440,
+      height,
+      children,
+    })
+    const result = await run.call('write_design', {
+      document: {
+        pages: [
+          {
+            name: 'Home',
+            role: 'home',
+            elements: [
+              band('nav', 0, 120, [text('brand', 'brand', 'Harbour', 24)]),
+              band('hero', 120, 900, [
+                text('title', 'title', 'Visit the coast', 48),
+                {
+                  type: 'image',
+                  id: 'photo',
+                  role: 'picture',
+                  alt: 'A boat in the harbour',
+                  x: 80,
+                  y: 140,
+                  width: 600,
+                  height: 400,
+                },
+              ]),
+              band('footer', 1020, 180, [text('legal', 'legal', 'Harbour Studio', 20)]),
+            ],
+          },
+        ],
+      },
+    })
+    expect(result.ok && !result.value.isError, result.ok ? result.value.output : '').toBe(true)
+    expect(editor.doc.pages[0]).toMatchObject({ role: 'home', autoLayout: expect.any(Object) })
+    const read = await run.call('design_read', {})
+    expect(read.ok).toBe(true)
+    const page = read.ok && JSON.parse(read.value.output).pages[0]
+    expect(page.elements).toMatchObject([
+      { id: 'nav', role: 'section', section: 'nav' },
+      { id: 'hero', role: 'section', section: 'hero' },
+      { id: 'footer', role: 'section', section: 'footer' },
+    ])
+    expect(JSON.stringify(page.elements)).toContain('"alt":"A boat in the harbour"')
+    await run.end()
+  })
+
   // live check 2026-11-07: moves of a text in a written website said "applied" and changed
   // nothing, so the model moved the same overlapping text again and again
   it('a move inside an auto layout shifts the element by its margin', async () => {
@@ -383,7 +451,7 @@ describe('artboard agent surface', () => {
     })
     expect(result.ok && result.value.isError).toBe(true)
     const output = result.ok ? JSON.parse(result.value.output) : {}
-    expect(output.errors.join('\n')).toContain('type must be text, shape, image or line')
+    expect(output.errors.join('\n')).toContain('type must be text, shape, image, line or group')
     expect(editor.doc).toBe(before)
     // a device font is a warning, not an error: the design applies
     const fonts = await run.call('write_design', {

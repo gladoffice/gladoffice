@@ -62,8 +62,11 @@ export interface RoleStyles {
   button?: RoleButtonStyle
   /** absent: the template has no picture */
   picture?: RolePictureStyle
-  /** the page background (a colour or the fill as stored) */
-  background: Page['background']
+  /**
+   * the generated pages' background: the first inner page's colour when it is an opaque
+   * colour, else white (a gradient, a picture or a transparent stage page)
+   */
+  background: string
   /** a band's inner padding and gap (its auto layout), most common; 0 when none */
   section: { padding: Insets; gap: number }
 }
@@ -145,10 +148,10 @@ function buttonOf(frame: GroupElement): RoleButtonStyle | undefined {
 export function roleStyles(doc: Pick<ArtboardDocument, 'pages'>): RoleStyles {
   const [home, ...inner] = doc.pages
   const pages = [...inner, home].filter((p): p is Page => !!p)
-  const background = (inner[0] ?? home)?.background ?? '#ffffff'
-  // the ground the generated pages draw their text on: the page's colour (a picture or a
-  // gradient: white)
-  const ground = typeof background === 'string' && parseColor(background) ? background : '#ffffff'
+  const fill = (inner[0] ?? home)?.background
+  const opaque = typeof fill === 'string' ? parseColor(fill) : null
+  const background = typeof fill === 'string' && opaque && opaque.a === 1 ? fill : '#ffffff'
+  const ground = background
   /** each role's styles, page by page in `pages` order */
   const texts = new Map<ElementRole, RoleTextStyle[][]>()
   const inks = new Set<string>(['#000000', '#ffffff'])

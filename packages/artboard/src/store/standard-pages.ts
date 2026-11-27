@@ -2,7 +2,8 @@
 // The editor's side of a website's standard pages (docs/spec/editors/website-app.md,
 // Standard pages): the generated pages follow the switches, an edit of one is refused,
 // Convert to ordinary page, New article and Post details. The generator loads lazily.
-import type { ArtboardDocument, Page, PagePost } from '../types'
+import type { ArtboardDocument, Page } from '../types'
+import type { PagePost } from '../site/settings'
 import type { StandardPages as Switches } from '../site/settings'
 import {
   generatedKind,
@@ -11,6 +12,7 @@ import {
   missingStandardPages,
   syncStandard,
   today,
+  type StandardKind,
 } from '../site/standard'
 import { uid } from '../utils/id'
 import { sameTree } from './same-tree'
@@ -27,8 +29,11 @@ interface Host {
 
 const maker = () => import('../site/standard-make')
 
+export { withoutGenerated } from '../site/standard'
+
 /** the designed pages' count: where a new page goes at the latest (generated pages stay last) */
-export const designedCount = (doc: ArtboardDocument) => doc.pages.filter((p) => !isGenerated(p)).length
+export const designedCount = (doc: ArtboardDocument) =>
+  doc.pages.filter((p) => !isGenerated(p)).length
 
 export class StandardPagesStore {
   /** called when an edit of a generated page is refused (the UI offers Convert) */
@@ -62,8 +67,8 @@ export class StandardPagesStore {
 
   /** a generated page that is shown is made again from the document as it is now */
   shown() {
-    const id = this.host.doc.pages[this.host.pageIndex]?.id ?? ''
-    if (generatedKind({ id })) void this.#refresh(id)
+    const page = this.host.doc.pages[this.host.pageIndex]
+    if (page && generatedKind(page)) void this.#refresh(page.id, generatedKind(page)!)
   }
 
   #asSystem(fn: (doc: ArtboardDocument) => void, opts?: { noHistory?: boolean }) {
@@ -96,8 +101,8 @@ export class StandardPagesStore {
       if (missingStandardPages(this.host.doc).length) this.#asSystem(add, { noHistory: true })
   }
 
-  async #refresh(id: string) {
-    const [page] = await (await maker()).makeStandard(this.host.doc, [generatedKind({ id })!])
+  async #refresh(id: string, kind: StandardKind) {
+    const [page] = await (await maker()).makeStandard(this.host.doc, [kind])
     const at = this.host.doc.pages.findIndex((p) => p.id === id)
     if (!page || at < 0 || sameTree(page, this.host.doc.pages[at])) return
     this.#asSystem(
@@ -122,14 +127,15 @@ export class StandardPagesStore {
 
   /** Convert to ordinary page: the generated page keeps its look and becomes editable */
   convert(index: number) {
-    const kind = generatedKind(this.host.doc.pages[index] ?? { id: '' })
+    const kind = generatedKind(this.host.doc.pages[index] ?? {})
     if (!kind) return
     const id = uid()
     const day = today()
     this.#asSystem((d) => {
       const page = d.pages[index]!
       page.id = id
-      page.role = kind === 'blog' ? 'archive' : kind === 'article' ? 'article' : 'other'
+      delete page.generated
+      page.role = kind === 'blog' ? 'archive' : kind === 'article' ? 'article' : 'not-found'
       if (kind === 'article') page.post ??= { date: day }
       else delete page.post
     })

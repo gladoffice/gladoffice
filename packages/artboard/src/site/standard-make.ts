@@ -2,7 +2,8 @@
 // The editor's way into the standard page generator (docs/spec/editors/website-app.md,
 // Standard pages): the sample texts in the document's language, then the pages. Loaded only
 // when a switch is on, a post is written or New article is used.
-import type { ArtboardDocument, Page, PagePost } from '../types'
+import type { ArtboardDocument, Page } from '../types'
+import type { PagePost } from './settings'
 import { documentLanguage } from '../template-rules/detect-lang.mjs'
 import { documentText } from '../layout/direction'
 import { applyPost, articlePage, generateStandard } from './generate'
@@ -27,7 +28,10 @@ export async function makeStandard(doc: ArtboardDocument, kinds: StandardKind[])
 export async function makeArticle(doc: ArtboardDocument, id: string): Promise<Page> {
   const strings = await stringsFor(doc)
   const post: PagePost = { date: today() }
-  return { ...articlePage(doc, { id, name: strings.Article, strings, variant: 'post', post }), post }
+  return {
+    ...articlePage(doc, { id, name: strings.Article, strings, variant: 'post', post }),
+    post,
+  }
 }
 
 /** `page` with its post written and its category, date, author and tag texts following it */
