@@ -185,6 +185,8 @@ export const ARTBOARD_LAYERS = {
     './animation/parallax-rate.mjs',
     './rig',
     './rig/library',
+    './roles',
+    './export/html/semantic-headings',
     './agent/*',
     './animation/*',
     './chart/*',

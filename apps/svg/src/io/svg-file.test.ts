@@ -283,7 +283,7 @@ describe('SVG file format', () => {
     expect(lines[3]).toBe('{')
     expect(lines[4]).toBe('  "format": "glad-svg",')
     expect(lines[5]).toBe('  "schema": 1,')
-    expect(lines[6]).toMatch(/^  "id":/)
+    expect(lines[6]).toMatch(/^ {2}"id":/)
   })
 
   it('a document with attached parts and no tracks saves its bone wrappers and reopens with its bones', () => {
