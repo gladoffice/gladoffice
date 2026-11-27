@@ -103,6 +103,8 @@ export const anchorAttrs = {
   emptyRunFont: { default: null as string | null },
   /** w:sz (half-points) of the paragraph mark; sizes the list marker */
   markSize: { default: null as number | null },
+  /** last paragraph of a w:hideMark cell: its mark does not size the line (display-only) */
+  markHidden: { default: false, keepOnSplit: false },
   /** subset of "tblr": which sides have a single-line border */
   borders: { default: null as string | null },
   /** JSON per-side {color?,szPt?} for `borders` (w:pBdr declared look) */
@@ -571,6 +573,8 @@ export function blockAttrs(
   const lineSpacing = node.attrs.lineSpacing ? Number(node.attrs.lineSpacing) : undefined
   const lh = cssLineHeight(lineRule, lineRawTwips, lineSpacing)
   if (lh) styles.push(`line-height:${lh}`)
+  // w:hideMark cell: its last mark does not size the row (docs-word-fidelity.md, 9)
+  if (node.attrs.markHidden && (!node.textContent || spaceOnly)) styles.push('line-height:0')
   const lhCap = cssExactLineCap(lineRule, lineRawTwips)
   if (lhCap) styles.push(`--doc-lh-cap:${lhCap}`)
   const leadTop = cssLeadTop(lineRule, lineRawTwips, lineSpacing)

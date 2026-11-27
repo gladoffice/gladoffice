@@ -487,6 +487,22 @@ Tests (`apps/docs/tests/table-autofit-style-size.test.ts`):
 - `a cell word is measured at its paragraph style size`
 - `a run's own size still wins over its paragraph style`
 
+- **`w:hideMark`: the end-of-cell mark does not size the row.** In a cell with `w:hideMark`
+  the mark of the cell's last paragraph is left out of the row height: when that paragraph
+  holds no text (empty, spaces only, or only a picture or horizontal rule), its line is as
+  tall as its picture or rule, or nothing. A row whose cells are all like that collapses to
+  its borders and padding. `3401.0overseasarrivals…` lays its tables out with such rows (an
+  empty spacer row, a 1.5 pt horizontal rule, a 1 px spacer picture between 12 pt lines):
+  Word draws them a few points tall; we drew a full line each and ran one page long.
+  Paragraphs with text keep their line height.
+
+Tests (`apps/docs/tests/cell-hide-mark.test.ts`):
+
+- `hideMark is read from the cell properties`
+- `the last empty paragraph of a hideMark cell has no line height`
+- `a hideMark cell paragraph with text keeps its line height`
+- `a cell without hideMark keeps its empty line`
+
 ## 10. Tracked paragraph revisions in the Markup views
 
 Word opens a document with tracked changes in Simple Markup, which shows the text as if every

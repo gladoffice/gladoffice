@@ -82,6 +82,7 @@ function cellParaSpec(
   text: string,
   runs: Run[] | null,
   fmt?: TableParagraph,
+  markHidden = false,
 ): DomSpec {
   const styles: string[] = []
   // explicit per-paragraph direction (same rule as the editor's blockAttrs):
@@ -103,8 +104,9 @@ function cellParaSpec(
   // a picture-only paragraph is exactly the image tall (no strut/descender
   // slack), like the body image block
   const pictureOnly = !text && !!runs?.some((r) => r.image && !r.image.rule)
+  // w:hideMark: the cell's last mark does not size the row (docs-word-fidelity.md, 9)
   styles.push(
-    pictureOnly
+    pictureOnly || (markHidden && markSized)
       ? 'line-height:0'
       : `line-height:${cssLineHeight(fmt?.lineRule, fmt?.lineRawTwips, fmt?.lineSpacing) ?? cssGridLineBase()}`,
   )
@@ -253,17 +255,24 @@ export function renderTableSpec(model: TableModel, nested = false): DomSpec {
       if (cell.colSpan && cell.colSpan > 1) tdAttrs.colspan = String(cell.colSpan)
       if (rowSpan > 1) tdAttrs.rowspan = String(rowSpan)
       const paraBlocks: DomSpec[] = cell.richParas?.length
-        ? cell.richParas.map((p) => {
+        ? cell.richParas.map((p, pi, all) => {
             const runs = p.runs.filter((run) => run.text !== '' || run.image)
             return cellParaSpec(
               runSpansWithPads(runs, p.autoSpace),
               runs.map((r) => r.text).join(''),
               runs,
               p,
+              !!cell.hideMark && pi === all.length - 1,
             )
           })
-        : cell.paras.map((p) =>
-            cellParaSpec(p === '' ? [] : [...padSegments(p, true, false, {})], p, null),
+        : cell.paras.map((p, pi, all) =>
+            cellParaSpec(
+              p === '' ? [] : [...padSegments(p, true, false, {})],
+              p,
+              null,
+              undefined,
+              !!cell.hideMark && pi === all.length - 1,
+            ),
           )
       // nested tables spliced in at their paragraph anchors (cells with them are never editable)
       const nested = cell.nestedTables ?? []

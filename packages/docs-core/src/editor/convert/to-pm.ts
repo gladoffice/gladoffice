@@ -442,14 +442,16 @@ function cellContentNodes(cell: TableCell): PmNode[] {
           align: cell.align,
           runs: text === '' ? [] : [{ text, bold: cell.bold, color: cell.color }],
         }))
-  ).map((paragraph) => {
+  ).map((paragraph, pi, all) => {
     const list = 'list' in paragraph ? paragraph.list : undefined
     const styleId = ('styleId' in paragraph ? paragraph.styleId : undefined) ?? null
+    const markHidden = !!cell.hideMark && pi === all.length - 1
     return list
       ? {
           type: 'docListItem',
           attrs: {
             ...formatAttrs(paragraph, paragraph.runs),
+            markHidden,
             styleId,
             kind: list.kind,
             numId: list.numId,
@@ -459,7 +461,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
         }
       : {
           type: 'docParagraph',
-          attrs: { ...formatAttrs(paragraph, paragraph.runs), styleId },
+          attrs: { ...formatAttrs(paragraph, paragraph.runs), markHidden, styleId },
           content: runsToInline(paragraph.runs),
         }
   })

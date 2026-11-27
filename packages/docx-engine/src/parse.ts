@@ -5527,6 +5527,7 @@ function extractCell(tc: XNode, ctx: BuildContext, depth: number, docOffset?: nu
     if (dir === 'tbRl' || dir === 'tbRlV') cell.textDirection = 'tbRl'
     else if (dir === 'btLr' || dir === 'btLrV') cell.textDirection = 'btLr'
     if (boolProp(tcPr, 'w:noWrap')) cell.noWrap = true
+    if (boolProp(tcPr, 'w:hideMark')) cell.hideMark = true
     const hMerge = findChild(tcPr, 'w:hMerge')
     if (hMerge) cell.hMerge = attrsOf(hMerge)['w:val'] === 'restart' ? 'restart' : 'continue'
     const borders = mergedBorderLinesOf(tcPr, 'w:tcBorders', false)
