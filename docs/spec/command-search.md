@@ -366,13 +366,35 @@ there; showing them would need new UI (owner's decision).
 - **Normalisation:** lower case, Unicode compatibility forms (full-width Latin), Latin,
   Greek, Cyrillic and Arabic diacritics dropped (accent-insensitive), punctuation as spaces,
   the trailing "…" dropped. Japanese voiced marks stay.
-- **Ranking**, best first: exact match; prefix of the whole name; every query word a prefix
-  of a word of the name in order (word prefix); substring (CJK has no spaces, so this is how
-  Chinese and Japanese match); a fuzzy subsequence whose first letter starts a word and
-  which skips at most one and a half letters per query letter, scored down by the skips. The name in the interface language counts a little more than the English
-  name, and either more than an alias. Recently used results get a small boost (the last
-  eight per editor, kept in `localStorage` where it is available). Ties keep the editor's
-  order. At most 50 rows show.
+- **Ranking:** below (Ranking). At most 50 rows show.
+
+## Ranking
+
+Owner decision, 2026-11-27: one simple, predictable ranking, the same in every editor, by one
+shared implementation (`packages/ui/src/search-rank.ts`, also used by the template and library
+searches); no editor sorts its own results. Matching ignores case and diacritics (Normalisation
+above), in the interface language plus the English names and aliases.
+
+1. **Exact:** the command's name, or one of its other texts (its English name, an alias), is
+   the query.
+2. **Prefix:** the name starts with the query.
+3. **Word starts:** every query word starts a word of the name, in any order.
+4. **All words:** every query word appears in the name, the English name, the aliases or the
+   menu path; hits all in the name come before hits that need the other texts.
+5. **Partial**, only when nothing matched 1–4: the commands matching some of the query
+   words, more words first. There is no fuzzy letter-skipping.
+
+Stop words (the, a, of, and… of the interface language and English) are not required words
+in 3–5; a query of stop words alone still searches for them. Chinese, Japanese and Thai have no
+spaces: a query matches inside the name (4). Ties: a command available now before a disabled
+one, then the shorter name, then the editor's own menu and ribbon order. With an empty field
+the recently used commands come first (the last eight per editor, kept in `localStorage`
+where it is available), then the rest in the editor's order; a typed query is not boosted by
+recent use.
+
+Tests: `search-rank` tier tests (`packages/ui/tests/search-rank.test.ts`), and `<editor>: a
+well-known command ranks first for its exact name` for each editor family (docs, sheets,
+artboard, svg, music, code and audio, pdf, image) in `packages/ui/tests/command-search-match.test.ts`.
 
 ## Strings
 
