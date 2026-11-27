@@ -811,7 +811,6 @@ export function computeSectionedSlicesF2(
           : 0
       const tailLead = blocks[effectiveChainEnd].lineLeadPx ?? 0
       const stackLead = anchorNeedH > 0 ? anchorLead : tailLead
-      const headLead = anchorNeedH > 0 ? anchorLead : (block.lineLeadPx ?? 0)
 
       if (chainH - tailLead <= freshColH()) {
         // whole chain (keepNext blocks) fits on a page: the chain + anchor demand
@@ -838,11 +837,10 @@ export function computeSectionedSlicesF2(
         continue
       }
 
-      // chain exceeds one page: only guarantee the chain head + anchor demand share a page (minimum guarantee)
-      const headH = block.height + anchorNeedH
-      if (!fits(headH - headLead) && !colEmpty()) {
-        advance(block.top, curSection)
-      }
+      // chain exceeds one page: Word moves its head to a fresh page whenever the page
+      // already holds something, then breaks the chain where that page ends
+      // (docs-word-fidelity.md 4, Rec2013_023 appendix B)
+      if (!colEmpty()) advance(block.top, curSection)
       if (!block.keepLines) {
         // place the chain head block
         const view = colView(block)

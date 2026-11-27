@@ -259,6 +259,9 @@ export function fillLineBoxes(
           block.docxIndex !== undefined ? metaOf?.(block.docxIndex)?.footnoteBands : undefined
         if (bands) applyRowNotes(block.el, rows, bands)
         block.tableRows = rows
+        // a last row that keeps with the next paragraph chains the table to the block after
+        // it, like a keepNext paragraph (docs-word-fidelity.md 4, Rec2013_023 appendix B)
+        if (rows[rows.length - 1].keepNext) block.keepNext = true
         changed = true
       }
       continue

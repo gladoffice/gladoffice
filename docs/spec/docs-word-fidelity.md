@@ -113,6 +113,20 @@ Tests:
 - **A section without `w:type` starts a new page** (next page is the default), also when the
   sections before it hold no content and a continuous section sits between them: the
   block-less leading sections keep page 1 and the section opens page 2 (`fdo81380`).
+- **A paragraph opening with a page break never opens a blank page.** Its break line stays
+  below the text before it even when it does not fit there; the text after the break starts
+  the next page (`use_of_force_technical_report_2020-2022_fr`: the "Section 2" heading,
+  whose break line takes its big paragraph mark's height, went to page 16 behind a blank
+  page 15).
+- **A keep-with-next chain taller than a page starts on a fresh page.** When a run of
+  `w:keepNext` blocks and its anchor cannot share one page, Word moves the chain's head to the
+  next page whenever the current page already holds something, then breaks the chain where the
+  new page ends (`Rec2013_023`: the appendix heading "B.1", its caption and the B.1 table chain
+  on through B.21; Word starts B.1 on a new page although page 38 has room for its head). A
+  table whose last row keeps with next (a `w:keepNext` cell paragraph in it) is a chain member
+  like a keepNext paragraph: it keeps with the block after it.
+
+Tests (`apps/docs/tests/keepnext-chain-overlong.test.ts`): `an overlong keepNext chain starts on a fresh page`
 - **A paragraph ending in a page break has one line**, also when run marks nest around the
   break (`<em><span><br></span></em>`, an italic run): the editor's phantom line after it is
   hidden, so a break-only paragraph at the bottom of a cover fits there as in Word instead of
@@ -123,8 +137,30 @@ Tests:
   page, which stays blank, and the next section opens one page later (`Rec2013_023`: blank
   page iv after the contents). Without the setting the page break and the section start
   turn a single page (`testchartoleobjectembeddings`).
+- **A section-break paragraph holding only a page break still turns the page.** The paragraph
+  that closes a section with no text but a page-type `w:br` keeps its section boundary and its
+  break: the content after it starts the next page, also when the next section is continuous
+  (`use_of_force_technical_report_2020-2022_fr`: "Section 6 : Résumé et conclusions" stands
+  alone on its page in Word; the break paragraph closing that section was drawn as the empty
+  section strip and the summary ran on under the heading).
+
+Tests: `packages/docx-engine/tests/sectbreak-page-break.test.ts`: `a section-break paragraph
+holding a page break keeps the break`; `apps/docs/tests/sectbreak-page-break-measure.test.ts`:
+`a section-break strip holding a page break turns the page after it`, `an empty section-break
+strip stays out of the flow`
+- **The break line of a leading page break is as tall as the break's own run.** A paragraph
+  that opens with a page break keeps the break's line on the page before; Word sizes that
+  line by the break run (its own size, else the paragraph style's), not by the bigger text
+  after it. So a page break without its own size at the start of a paragraph counts as a run
+  inheriting the paragraph size for the line strut (`use_of_force_technical_report_2020-2022_fr`:
+  the "Section 2" heading's text is 50 pt; its break line is a Heading 1 line that fits page 14,
+  where a 50 pt strut opened a blank page 15). A break line that does not fit even at that
+  size stays on the page before too ("never opens a blank page" above; `policing_ara_technical_report_2025_fr` p. 20).
 
 Tests:
+
+- `apps/docs/tests/paragraph-strut-size.test.ts`: `a leading page break without a size keeps
+the inherited strut`, `a sized leading page break sizes the strut by its own size`
 
 - `apps/docs/tests/paragraph-breaks-tab.test.ts`: `a table breaks before itself when its first
 cell paragraph has pageBreakBefore, direct or from its style`
@@ -143,6 +179,9 @@ page break keeps the mark on its line`
 compat flag is read from the settings`
 - `apps/docs/tests/page-break-phantom-css.test.ts`: `the phantom line after a page break inside
 nested run marks is hidden`
+- `apps/docs/tests/leading-break-line.test.ts`: `the break line of a leading page break stays on
+the page, never opening a blank one`, `measureBlocks marks the cut of a break with no text
+before it`, `a cut after text keeps its line rules: a first segment that does not fit moves`
 
 - **A paragraph that opens with a page break gets its page gap.** When its line holds tab runs
   bigger than its text (prison-population-*), the page turn falls in the few pixels above the

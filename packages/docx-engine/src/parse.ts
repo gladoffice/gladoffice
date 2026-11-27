@@ -975,11 +975,13 @@ async function buildBlock(
     // need the display paths further down, which the sectPr chip still guards.
     if (!RICH_DRAWING_RE.test(detect) && (await hasResolvablePicture(detect, ctx)))
       return buildTextParagraph(base, xml, ctx, true, el.start)
+    // Modified by GladOffice: a page-type w:br in it still turns the page (docs-word-fidelity.md 4)
     return {
       ...base,
       type: 'passthrough',
       label: 'Section break paragraph',
       previewText: '',
+      ...(/<w:br\b[^>]*w:type="page"/.test(detect) ? { fieldDisplay: { kind: 'pageBreak' } } : {}),
     }
   }
   // Field chars inside textbox content don't make the paragraph itself a field

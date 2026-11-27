@@ -145,14 +145,15 @@ export function measureBlocks(
     // sectPr-only paragraph: the section-break mark itself has no height in Word
     // (its editor chip must not occupy a page or hold a forced break's page open),
     // but its boundary must stay visible to liveSections or the section merges away
-    if (el.classList.contains('doc-protected-sectbreak')) {
-      const idx = el.getAttribute('data-idx')
-      if (idx) sectBreaks.add(parseInt(idx, 10))
-      continue
-    }
     // Word ignores page-type w:br inside table cells, and breaks inside a
     // textbox lay out that box's own text — neither may break the body flow
     const breakEls = (breaksByBlock.get(el) ?? []).filter((b) => !b.closest('td, th, .doc-textbox'))
+    if (el.classList.contains('doc-protected-sectbreak')) {
+      const idx = el.getAttribute('data-idx')
+      if (idx) sectBreaks.add(parseInt(idx, 10))
+      // a page break it holds still turns the page (docs-word-fidelity.md 4)
+      if (breakEls.length === 0) continue
+    }
     const hasBreak = breakEls.length > 0
     const colBreakEls = (colBreaksByBlock.get(el) ?? []).filter(
       (b) => !b.closest('td, th, .doc-textbox'),
@@ -312,6 +313,7 @@ export function measureBlocks(
       breakAfter: trailingCount > 0 || undefined,
       ...(trailingCount > 1 ? { extraBreaksAfter: trailingCount - 1 } : {}),
       ...(innerBreaks.length > 0 ? { innerBreaks } : {}),
+      ...(leadingCut ? { leadingBreakCut: true } : {}),
       colBreakBefore: leadingColBreak || undefined,
       ...(innerColBreaks.length > 0 ? { innerColBreaks } : {}),
       colBreakAfter: (hasColBreak && !leadingColBreak && trailingColBreak) || undefined,

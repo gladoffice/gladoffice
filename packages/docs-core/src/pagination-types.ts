@@ -30,6 +30,9 @@ export interface BlockBox {
    *  lineBoxes offsets); the engine turns the page there and the text before
    *  stays on the current page like Word */
   innerBreaks?: number[]
+  /** the first innerBreaks cut is a page break with no text before it: its break line
+   *  stays on the current page even when it does not fit there (Word opens no blank page) */
+  leadingBreakCut?: boolean
   /** mid-paragraph column breaks (w:br type=column with text on both sides): Y of
    *  the line after each break, like innerBreaks; the engine moves to the next
    *  column there (the next page from the last column) and the text before stays */
