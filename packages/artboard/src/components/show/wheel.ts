@@ -13,12 +13,9 @@ const QUIET_MS = 250
 /** px per `deltaMode` unit: pixels, lines, pages */
 const UNIT = [1, 16, 800]
 
-type Wheel = Pick<
-  WheelEvent,
-  'deltaX' | 'deltaY' | 'deltaMode' | 'ctrlKey' | 'metaKey' | 'timeStamp' | 'target'
->
+type Wheel = Pick<WheelEvent, 'deltaX' | 'deltaY' | 'deltaMode' | 'ctrlKey' | 'metaKey' | 'target'>
 
-/** whether the element under the wheel, or a scroller above it up to `stop`, can still scroll that way */
+/** whether the element under the wheel, or a scroller above it up to `stop`, can scroll that way */
 function scrollsFurther(target: EventTarget | null, stop: Element, down: boolean): boolean {
   // a node of another window (the audience's) is not `instanceof` this window's Element
   let el = (target as Node | null)?.nodeType === 1 ? (target as Element) : null
@@ -35,6 +32,14 @@ function scrollsFurther(target: EventTarget | null, stop: Element, down: boolean
 }
 
 export class ShowWheel {
+  /**
+   * `now` is the host window's clock: an event's own `timeStamp` counts from its window's start,
+   * and the presenter view takes events from two windows
+   */
+  #now: () => number
+  constructor(now: () => number = () => performance.now()) {
+    this.#now = now
+  }
   /** the vertical delta of this gesture so far (px) */
   #sum = 0
   /** when the last wheel event came */
@@ -52,11 +57,12 @@ export class ShowWheel {
   step(e: Wheel, stop: Element): 'next' | 'previous' | null {
     if (e.ctrlKey || e.metaKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return null
     if (isEditableTarget(e.target)) return null
-    if (e.timeStamp - this.#last >= QUIET_MS) {
+    const now = this.#now()
+    if (now - this.#last >= QUIET_MS) {
       this.#sum = 0
       this.#spent = false
     }
-    this.#last = e.timeStamp
+    this.#last = now
     if (scrollsFurther(e.target, stop, e.deltaY > 0)) {
       this.#spent = true
       return null

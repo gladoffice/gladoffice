@@ -6,16 +6,13 @@ import { describe, expect, it } from 'vitest'
 import { ShowWheel } from './wheel'
 
 type Wheel = Parameters<ShowWheel['step']>[0]
-const wheel = (at: number, deltaY: number, more: Partial<Wheel> = {}): Wheel => ({
-  deltaX: 0,
-  deltaY,
-  deltaMode: 0,
-  ctrlKey: false,
-  metaKey: false,
-  timeStamp: at,
-  target: null,
-  ...more,
-})
+/** a wheel event `at` ms into the test (the show's clock is the test's `now`) */
+let now = 0
+const wheel = (at: number, deltaY: number, more: Partial<Wheel> = {}): Wheel => {
+  now = at
+  return { deltaX: 0, deltaY, deltaMode: 0, ctrlKey: false, metaKey: false, target: null, ...more }
+}
+const showWheel = () => new ShowWheel(() => now)
 
 /** a scrolling page: its content is `height` px high in a 100 px window, scrolled to `top` */
 function scroller(height: number, top: number) {
@@ -35,7 +32,7 @@ function scroller(height: number, top: number) {
 
 describe('the wheel pages a show one step per gesture', () => {
   it('a wheel gesture steps once and is ignored until the wheel has been quiet', () => {
-    const w = new ShowWheel()
+    const w = showWheel()
     const body = document.body
     expect(w.step(wheel(0, 100), body)).toBe('next')
     // a fast spin or a trackpad's tail: more events, never 250 ms apart
@@ -46,7 +43,7 @@ describe('the wheel pages a show one step per gesture', () => {
   })
 
   it('small deltas add up to the threshold and then step once', () => {
-    const w = new ShowWheel()
+    const w = showWheel()
     const steps = []
     for (let at = 0; at < 400; at += 10) steps.push(w.step(wheel(at, 6), document.body))
     expect(steps.filter(Boolean)).toEqual(['next'])
@@ -55,28 +52,28 @@ describe('the wheel pages a show one step per gesture', () => {
   })
 
   it('a slow wheel does not add up across a quiet pause', () => {
-    const w = new ShowWheel()
+    const w = showWheel()
     expect(w.step(wheel(0, 30), document.body)).toBeNull()
     expect(w.step(wheel(300, 30), document.body)).toBeNull()
     expect(w.step(wheel(600, 30), document.body)).toBeNull()
   })
 
   it('wheel up steps back, and turning the wheel restarts the sum', () => {
-    const w = new ShowWheel()
+    const w = showWheel()
     expect(w.step(wheel(0, -100), document.body)).toBe('previous')
-    const v = new ShowWheel()
+    const v = showWheel()
     expect(v.step(wheel(0, 30), document.body)).toBeNull()
     expect(v.step(wheel(10, -30), document.body)).toBeNull()
     expect(v.step(wheel(20, -30), document.body)).toBe('previous')
   })
 
   it('a line or page delta counts as pixels', () => {
-    expect(new ShowWheel().step(wheel(0, 3, { deltaMode: 1 }), document.body)).toBe('next')
-    expect(new ShowWheel().step(wheel(0, -1, { deltaMode: 2 }), document.body)).toBe('previous')
+    expect(showWheel().step(wheel(0, 3, { deltaMode: 1 }), document.body)).toBe('next')
+    expect(showWheel().step(wheel(0, -1, { deltaMode: 2 }), document.body)).toBe('previous')
   })
 
   it('horizontal wheels and Ctrl or Cmd wheels never step', () => {
-    const w = new ShowWheel()
+    const w = showWheel()
     expect(w.step(wheel(0, 0, { deltaX: 200 }), document.body)).toBeNull()
     expect(w.step(wheel(10, 20, { deltaX: 200 }), document.body)).toBeNull()
     expect(w.step(wheel(20, 200, { ctrlKey: true }), document.body)).toBeNull()
@@ -86,7 +83,7 @@ describe('the wheel pages a show one step per gesture', () => {
   })
 
   it('a field under the wheel keeps it', () => {
-    const w = new ShowWheel()
+    const w = showWheel()
     const field = document.body.appendChild(document.createElement('input'))
     expect(w.step(wheel(0, 100, { target: field }), document.body)).toBeNull()
   })
@@ -94,7 +91,7 @@ describe('the wheel pages a show one step per gesture', () => {
 
 describe('a long page keeps scrolling with the wheel while it can', () => {
   it('scrolls in the middle and steps only at the edge after a pause', () => {
-    const w = new ShowWheel()
+    const w = showWheel()
     const mid = scroller(1000, 300)
     expect(w.step(wheel(0, 100, { target: mid.inner }), mid.root)).toBeNull()
     expect(w.step(wheel(50, -100, { target: mid.inner }), mid.root)).toBeNull()
@@ -108,12 +105,12 @@ describe('a long page keeps scrolling with the wheel while it can', () => {
 
   it('wheel up at the top steps back; further down it scrolls', () => {
     const top = scroller(1000, 0)
-    expect(new ShowWheel().step(wheel(0, -100, { target: top.inner }), top.root)).toBe('previous')
-    expect(new ShowWheel().step(wheel(0, 100, { target: top.inner }), top.root)).toBeNull()
+    expect(showWheel().step(wheel(0, -100, { target: top.inner }), top.root)).toBe('previous')
+    expect(showWheel().step(wheel(0, 100, { target: top.inner }), top.root)).toBeNull()
   })
 
   it('a page that fits does not scroll, so the wheel steps', () => {
     const fits = scroller(100, 0)
-    expect(new ShowWheel().step(wheel(0, 100, { target: fits.inner }), fits.root)).toBe('next')
+    expect(showWheel().step(wheel(0, 100, { target: fits.inner }), fits.root)).toBe('next')
   })
 })

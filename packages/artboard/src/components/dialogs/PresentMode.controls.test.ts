@@ -129,8 +129,8 @@ describe('the mouse wheel', () => {
   /** one wheel event on the show, `gap` ms after the one before (a new gesture when 250 or more) */
   let clock = 0
   const wheel = (deltaY: number, init: WheelEventInit = {}, gap = 400) => {
+    vi.spyOn(performance, 'now').mockReturnValue((clock += gap))
     const e = new WheelEvent('wheel', { deltaY, bubbles: true, ...init })
-    Object.defineProperty(e, 'timeStamp', { value: (clock += gap) })
     document.querySelector('.present-mode')!.dispatchEvent(e)
     flushSync()
   }

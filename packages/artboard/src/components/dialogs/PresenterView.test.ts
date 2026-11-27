@@ -170,9 +170,9 @@ describe('the mouse wheel in presenter view', () => {
   let clock = 0
   const wheel = (on: Window | Element, deltaY: number, gap = 400) => {
     const win = 'document' in on ? on : on.ownerDocument.defaultView!
-    const e = new win.WheelEvent('wheel', { deltaY, bubbles: true })
-    Object.defineProperty(e, 'timeStamp', { value: (clock += gap) })
-    on.dispatchEvent(e)
+    // the show's clock is the presenter's window's, whichever window the wheel turns in
+    vi.spyOn(performance, 'now').mockReturnValue((clock += gap))
+    on.dispatchEvent(new win.WheelEvent('wheel', { deltaY, bubbles: true }))
     flushSync()
   }
   const slide = (win: Window) =>
