@@ -3078,6 +3078,30 @@ export const en = {
   'Sections are the stops|website stage': 'Sections are the stops|website stage',
   // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
   '3D space|stage kind': '3D space|stage kind',
+  // ── continuous stage: 3D space panel (docs/spec/slides-stage.md, 9.6)
+  'Map|3D space': 'Map|3D space',
+  'Stop {n}|3D space': 'Stop {n}|3D space',
+  'Board|3D space': 'Board|3D space',
+  'X|3D space': 'X|3D space',
+  'Y|3D space': 'Y|3D space',
+  'Z|3D space': 'Z|3D space',
+  'Turn X|3D space': 'Turn X|3D space',
+  'Turn Y|3D space': 'Turn Y|3D space',
+  'Turn Z|3D space': 'Turn Z|3D space',
+  'Scale|3D space': 'Scale|3D space',
+  'Default place|3D space': 'Default place|3D space',
+  'Camera|3D space': 'Camera|3D space',
+  'Frame the board|3D space': 'Frame the board|3D space',
+  'Eye x|3D space': 'Eye x|3D space',
+  'Eye y|3D space': 'Eye y|3D space',
+  'Eye z|3D space': 'Eye z|3D space',
+  'Look at x|3D space': 'Look at x|3D space',
+  'Look at y|3D space': 'Look at y|3D space',
+  'Look at z|3D space': 'Look at z|3D space',
+  'Field of view|3D space': 'Field of view|3D space',
+  'Show other slides|3D space': 'Show other slides|3D space',
+  'Scenery|3D space': 'Scenery|3D space',
+  'None|3D space scenery': 'None|3D space scenery',
 }
 
 export type MessageKey = keyof typeof en
