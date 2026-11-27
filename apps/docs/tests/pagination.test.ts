@@ -1504,6 +1504,17 @@ describe('computeSectionedSlicesF2 — line-level pagination', () => {
     expect(slices[slices.length - 1].end).toBe(410)
   })
 
+  it('an overlong keepNext chain starts on a fresh page', () => {
+    // Rec2013_023: Word moves the head of a chain taller than a page to the next page
+    // even when the head alone fits below the text already there
+    const before = block(0, 40)
+    const a = lineBlock(40, [60], { keepNext: true, widowControl: false })
+    const b = lineBlock(100, [60, 60, 60], { keepNext: true, widowControl: false })
+    const anchor = lineBlock(280, [50], { widowControl: false })
+    const slices = computeSectionedSlicesF2([before, a, b, anchor], geoms1, 330)
+    expect(slices.map((s) => s.start)).toEqual([0, 40, 220])
+  })
+
   it('overlong keepNext chain with a keepLines head keeps the head unsplit', () => {
     const before = block(0, 120)
     const head = lineBlock(120, [50, 50, 50], { keepNext: true, keepLines: true })

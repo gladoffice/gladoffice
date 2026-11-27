@@ -118,6 +118,15 @@ Tests:
   the next page (`use_of_force_technical_report_2020-2022_fr`: the "Section 2" heading,
   whose break line takes its big paragraph mark's height, went to page 16 behind a blank
   page 15).
+- **A keep-with-next chain taller than a page starts on a fresh page.** When a run of
+  `w:keepNext` blocks and its anchor cannot share one page, Word moves the chain's head to the
+  next page whenever the current page already holds something, then breaks the chain where the
+  new page ends (`Rec2013_023`: the appendix heading "B.1", its caption and the B.1 table chain
+  on through B.21; Word starts B.1 on a new page although page 38 has room for its head). A
+  table whose last row keeps with next (a `w:keepNext` cell paragraph in it) is a chain member
+  like a keepNext paragraph: it keeps with the block after it.
+
+Tests (`apps/docs/tests/pagination.test.ts`): `an overlong keepNext chain starts on a fresh page`
 - **A paragraph ending in a page break has one line**, also when run marks nest around the
   break (`<em><span><br></span></em>`, an italic run): the editor's phantom line after it is
   hidden, so a break-only paragraph at the bottom of a cover fits there as in Word instead of
@@ -145,8 +154,8 @@ strip stays out of the flow`
   after it. So a page break without its own size at the start of a paragraph counts as a run
   inheriting the paragraph size for the line strut (`use_of_force_technical_report_2020-2022_fr`:
   the "Section 2" heading's text is 50 pt; its break line is a Heading 1 line that fits page 14,
-  where a 50 pt strut opened a blank page 15). A break line that really does not fit still
-  turns the page as before.
+  where a 50 pt strut opened a blank page 15). A break line that does not fit even at that
+  size stays on the page before too ("never opens a blank page" above; `policing_ara_technical_report_2025_fr` p. 20).
 
 Tests:
 
