@@ -19,6 +19,7 @@
   import AudienceSlide from './AudienceSlide.svelte'
   import InkLayer from '../show/InkLayer.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
+  import { ShowWheel } from '../show/wheel'
   import ShowToolButtons from '../show/ShowToolButtons.svelte'
   import ShowSlide from '../show/ShowSlide.svelte'
   import { showSession, showSounds, showTimeline, soundWindow, type ShowStep } from '../show/stage'
@@ -149,6 +150,14 @@
     ui.customShow = null
     editor.setPageIndex(show.index)
   }
+  /** what each of the keys' moves does; the wheel's steps are two of them */
+  const moves = {
+    next: forward,
+    previous: () => go(prevIndex, 'back'),
+    first: () => go(stepShown(show.doc.pages, -1, 1, order)),
+    last: () => go(stepShown(show.doc.pages, show.doc.pages.length, -1, order)),
+    end,
+  }
   const onKey = (e: KeyboardEvent) => {
     // a key typed into a number input on a slide is the input's
     if (fieldKey(e)) return
@@ -161,15 +170,21 @@
     }
     const move = showMove(e.key)
     if (!move) return
-    ;({
-      next: forward,
-      previous: () => go(prevIndex, 'back'),
-      first: () => go(stepShown(show.doc.pages, -1, 1, order)),
-      last: () => go(stepShown(show.doc.pages, show.doc.pages.length, -1, order)),
-      end,
-    })[move]()
+    moves[move]()
     e.preventDefault()
     e.stopPropagation()
+  }
+  const wheel = new ShowWheel()
+  /**
+   * the mouse wheel steps the show as PowerPoint's does (docs/spec/editors/design-slide-tools.md,
+   * Mouse wheel), in this window or the audience's; the notes and the filmstrip scroll under it
+   */
+  const onWheel = (e: WheelEvent, stop: Element) => {
+    const step = wheel.step(e, stop)
+    if (!step) return
+    // any key brings a blanked screen back; so does a step
+    if (tools.screen !== 'none') tools.screen = 'none'
+    else moves[step]()
   }
 
   const fit = (width: number, height: number, w: number, h: number) =>
@@ -204,7 +219,7 @@
     win.document.body.style.margin = '0'
     const app = mount(AudienceSlide, {
       target: win.document.body,
-      props: { show, win, onKey, tools, motion, number: showNumber },
+      props: { show, win, onKey, onWheel, tools, motion, number: showNumber },
       context: calcLiveContext(live),
     })
     const closed = () => end()
@@ -236,11 +251,14 @@
       now = Date.now()
       elapsed = banked + (since === null ? 0 : now - since)
     }, 1000)
+    const onOwnWheel = (e: WheelEvent) => onWheel(e, root)
     window.addEventListener('keydown', onKey, true)
+    window.addEventListener('wheel', onOwnWheel, { passive: true })
     root.focus()
     return () => {
       clearInterval(timer)
       window.removeEventListener('keydown', onKey, true)
+      window.removeEventListener('wheel', onOwnWheel)
     }
   })
 </script>

@@ -254,6 +254,22 @@ its order` (E2E).
 - **Laser pointer:** Ctrl/⌘+L or the toolbar; a red dot follows the pointer.
 - **Black or white screen:** B or `.`, W or `,`; any key or a click brings the slide back.
 - With the pen or the laser a click does not turn the page.
+- **Mouse wheel** (owner request, 2026-11-27): in Present, the presenter view and the audience
+  window the wheel pages the show as PowerPoint's does: wheel down is Next (the next build, or
+  the next slide once the slide has no more), wheel up is Previous. It runs the keys' own
+  moves (`next` and `previous` of `showMove`, `components/show/tools.svelte.ts`), so there is
+  no second path through the show. One step per wheel gesture (`components/show/wheel.ts`):
+  the vertical deltas add up (a line counts 16 px, a page 800 px) and the gesture steps when
+  they reach 40 px; every other event is ignored until the wheel has been quiet for 250 ms, so
+  a trackpad flick, its momentum or a fast spin never skips slides. Turning the wheel the
+  other way starts the sum again. A horizontal-only wheel does nothing, and Ctrl/⌘+wheel (a
+  trackpad pinch too) is not paging and stays the browser's zoom. A long web page, and the
+  presenter view's notes and filmstrip, keep scrolling with the wheel while they can scroll
+  that way; the wheel steps only once the wheel has been quiet at their top or bottom edge, so
+  the tail of a scroll that reaches the edge does not change the slide. A step brings a
+  blanked screen back first, as any key does; the wheel does nothing over a number field, nor
+  while the show's menu or See All Slides grid is open. The exported HTML slide show has its
+  own script and keeps its keys, clicks and swipes.
 - **Moving around:** type a slide number and press Enter; right-click for the show menu
   (Next, Previous, Last Viewed, See All Slides, black or white screen, End Show); after
   the last slide a black screen says the show has ended, and one more click or key leaves.
@@ -263,4 +279,18 @@ its order` (E2E).
   time of day shows next to it; a filmstrip of every slide jumps to one.
 - **Acceptance:** `slide show keys pick the pen, the laser and a blank screen`,
   `the pen draws in the show and B blanks the screen` (E2E), `the show and presenter
-view move with the same keys`.
+view move with the same keys`; the wheel (`components/show/wheel.test.ts`): `a wheel
+gesture steps once and is ignored until the wheel has been quiet`, `small deltas add up to
+the threshold and then step once`, `a slow wheel does not add up across a quiet pause`,
+  `wheel up steps back, and turning the wheel restarts the sum`, `a line or page delta counts
+as pixels`, `horizontal wheels and Ctrl or Cmd wheels never step`, `a field under the
+wheel keeps it`, `scrolls in the middle and steps only at the edge after a pause`, `wheel up
+at the top steps back; further down it scrolls`, `a page that fits does not scroll, so the
+wheel steps`; (`dialogs/PresentMode.controls.test.ts`) `wheel down shows the next slide and
+wheel up the previous one, a step per gesture`, `wheel down plays a click build before the
+next slide, as the keys do`, `a horizontal wheel and Ctrl or Cmd with the wheel do not turn
+the slide`, `the wheel brings a blanked screen back before it moves on, and waits while the
+menu is open`; (`dialogs/PresenterView.test.ts`) `steps both windows like the keys, from
+either window`, `the wheel over the notes scrolls them and does not step`; (E2E,
+  `e2e/web/present-wheel.spec.ts`) `the wheel steps through a build and to the next slide, and
+back`.

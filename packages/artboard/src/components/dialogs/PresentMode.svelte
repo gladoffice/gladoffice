@@ -30,6 +30,7 @@
   import { fillToCss } from '../../utils/fills'
   import InkLayer from '../show/InkLayer.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
+  import { ShowWheel } from '../show/wheel'
   import { showSession, showSounds, showTimeline } from '../show/stage'
   import ShowToolButtons from '../show/ShowToolButtons.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -38,9 +39,9 @@
 
   /**
    * Full-screen presenter: one page at a time, scaled to fit.
-   * → / Space / PageDown / click = next build or page · ← / PageUp = back (shown finished)
-   * · Home/End · Esc = exit. Entrance animations, click builds, page transitions and links play.
-   * The pen, the laser pointer and a black or white screen work as in PowerPoint.
+   * → / Space / PageDown / click / wheel down = next build or page · ← / PageUp / wheel up =
+   * back (shown finished) · Home/End · Esc = exit. Entrance animations, click builds, page
+   * transitions and links play. The pen, the laser pointer and a black or white screen work as in PowerPoint.
    */
   type Nav = 'forward' | 'back'
   // an embed loads in the show when it is clicked (docs/spec/editors.md, Embeds)
@@ -230,6 +231,27 @@
     else if (prevIndex !== index) go(prevIndex, 'back')
   }
 
+  /** what each of the keys' moves does; the wheel's steps are two of them */
+  const moves = {
+    next: forward,
+    previous: back,
+    first: () => go(stepShown(doc.pages, -1, 1, order)),
+    last: () => go(stepShown(doc.pages, doc.pages.length, -1, order), 'back'),
+    end: exit,
+  }
+  const wheel = new ShowWheel()
+  /** the mouse wheel steps as PowerPoint's does (docs/spec/editors/design-slide-tools.md, Mouse wheel) */
+  const onWheel = (e: WheelEvent) => {
+    // the show's menu and its slide grid take the wheel themselves
+    if (menu || grid) return
+    const step = wheel.step(e, root)
+    if (!step) return
+    typed = ''
+    // any key brings a blanked screen back; so does a step
+    if (tools.screen !== 'none') tools.screen = 'none'
+    else moves[step]()
+  }
+
   const poke = () => {
     chrome = true
     clearTimeout(hideTimer)
@@ -315,13 +337,7 @@
           return
         }
       }
-      ;({
-        next: forward,
-        previous: back,
-        first: () => go(stepShown(doc.pages, -1, 1, order)),
-        last: () => go(stepShown(doc.pages, doc.pages.length, -1, order), 'back'),
-        end: exit,
-      })[move]()
+      moves[move]()
       e.preventDefault()
       e.stopPropagation()
     }
@@ -329,11 +345,13 @@
     document.addEventListener('fullscreenchange', onFs)
     window.addEventListener('keydown', onKey, true)
     window.addEventListener('keyup', onKeyUp, true)
+    window.addEventListener('wheel', onWheel, { passive: true })
     return () => {
       window.removeEventListener('resize', onResize)
       document.removeEventListener('fullscreenchange', onFs)
       window.removeEventListener('keydown', onKey, true)
       window.removeEventListener('keyup', onKeyUp, true)
+      window.removeEventListener('wheel', onWheel)
       escLock.unlock()
       clearTimeout(hideTimer)
     }
