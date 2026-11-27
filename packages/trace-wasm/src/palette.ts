@@ -21,6 +21,8 @@ const FAR = 0.06
 
 const AUTOMATIC_COUNTS = [2, 3, 4, 6, 8, 12, 16, 20, 24]
 const SAMPLE_LIMIT = 10_000
+/** at most this many thin-line middles join a flat picture's sample */
+const LINE_SAMPLE = 3_000
 
 function squaredDistance(l: number, a: number, b: number, center: Oklab): number {
   const dl = l - center[0]
@@ -302,8 +304,8 @@ function restoreFixedCount(rgba: Rgba, map: LabelMap, knownColors: Rgb[]): Label
 }
 
 /**
- * Flat pixels: like (within ΔRGB 30) at least five of their eight neighbours, or the
- * middle of a thin line (its ink). An edge's blended pixels are neither, so they make no
+ * Flat pixels (1): like (within ΔRGB 30) at least five of their eight neighbours, or (2)
+ * the middle of a thin line (its ink). An edge's blended pixels are neither, so they make no
  * palette colours of their own and take one of their two sides (`snapMixed`).
  */
 function flatPixels({ width, height, data }: Rgba): Uint8Array {
@@ -336,7 +338,7 @@ function flatPixels({ width, height, data }: Rgba): Uint8Array {
         lineCore(p, width + 1) ||
         lineCore(p, width - 1)
       )
-        flat[p] = 1
+        flat[p] = 2
     }
   return flat
 
@@ -362,65 +364,110 @@ function flatPixels({ width, height, data }: Rgba): Uint8Array {
 }
 
 /**
- * A pixel that is not flat is a blend of the flat colour around it (any label of a flat
- * pixel within two pixels) and one palette colour: it takes the pair whose line from the
- * first to the second passes closest to it, and of the two the one it is nearer to along
- * that line. So a thin stroke keeps its ink and an edge takes one of its two sides, never
- * a third colour that happens to be nearer.
+ * A pixel that is not flat is a blend of a flat colour within two pixels (its ground) and
+ * the ink of the same neighbourhood: the colour of the pixel there that differs most from
+ * that ground (a thin stroke's middle, or the far side of an edge). It takes the ground
+ * whose line to its ink passes closest to it, and of the two the one it is nearer to along
+ * that line. So a thin stroke keeps its own ink and an edge takes one of its two sides,
+ * never a third colour that happens to be nearer.
  */
+/** how far (squared ΔRGB) a blend may miss the line between its two colours */
+const INK_FIT = 3 * 12 * 12
+
+/** the squared distance from a colour to the segment between two others */
+function offLine(r: number, g: number, b: number, [ar, ag, ab]: Rgb, [cr, cg, cb]: Rgb): number {
+  const vr = cr - ar
+  const vg = cg - ag
+  const vb = cb - ab
+  const len2 = vr * vr + vg * vg + vb * vb
+  const t =
+    len2 === 0
+      ? 0
+      : Math.min(1, Math.max(0, ((r - ar) * vr + (g - ag) * vg + (b - ab) * vb) / len2))
+  return (ar + t * vr - r) ** 2 + (ag + t * vg - g) ** 2 + (ab + t * vb - b) ** 2
+}
+
+/** the share of a thin stroke's ink a pixel needs to be ink (snapMixed) */
+const THIN_INK = 0.35
+
 function snapMixed(map: LabelMap, { data }: Rgba, flat: Uint8Array): LabelMap {
   const { width, height, palette } = map
   const labels = map.labels.slice()
-  const k = palette.length
-  const bases = new Uint8Array(k)
+  const grounds: number[] = []
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
       const p = y * width + x
-      if (flat[p] || map.labels[p] === NONE) continue
-      bases.fill(0)
-      let any = false
-      for (let dy = -2; dy <= 2; dy++)
-        for (let dx = -2; dx <= 2; dx++) {
-          const qx = x + dx
-          const qy = y + dy
-          if (qx < 0 || qy < 0 || qx >= width || qy >= height) continue
+      if (flat[p] === 1 || map.labels[p] === NONE) continue
+      const top = Math.max(0, y - 2)
+      const bottom = Math.min(height - 1, y + 2)
+      const left = Math.max(0, x - 2)
+      const right = Math.min(width - 1, x + 2)
+      grounds.length = 0
+      for (let qy = top; qy <= bottom; qy++)
+        for (let qx = left; qx <= right; qx++) {
           const q = qy * width + qx
-          if (flat[q] && map.labels[q] !== NONE) {
-            bases[map.labels[q]!] = 1
-            any = true
-          }
+          if (flat[q] === 1 && map.labels[q] !== NONE && !grounds.includes(map.labels[q]!))
+            grounds.push(map.labels[q]!)
         }
-      if (!any) continue
+      if (grounds.length === 0) continue
       const r = data[p * 4]!
       const g = data[p * 4 + 1]!
       const b = data[p * 4 + 2]!
-      let best = map.labels[p]!
       let bestOff = Infinity
-      for (let a = 0; a < k; a++) {
-        if (!bases[a]) continue
+      for (const a of grounds) {
         const [ar, ag, ab] = palette[a]!
-        for (let c = 0; c < k; c++) {
-          const [cr, cg, cb] = palette[c]!
-          const vr = cr - ar
-          const vg = cg - ag
-          const vb = cb - ab
-          const len2 = vr * vr + vg * vg + vb * vb
-          const t =
-            len2 === 0
-              ? 0
-              : Math.min(1, Math.max(0, ((r - ar) * vr + (g - ag) * vg + (b - ab) * vb) / len2))
-          const er = ar + t * vr - r
-          const eg = ag + t * vg - g
-          const eb = ab + t * vb - b
-          // a pair of a longer line wins a tie: the stroke's own ink, not a blend of it
-          const off = er * er + eg * eg + eb * eb - len2 * 1e-4
-          if (off < bestOff) {
-            bestOff = off
-            best = t < 0.5 ? a : c
+        // the ink: the neighbourhood's pixel farthest from this ground, as its palette colour
+        let ink = a
+        let inkPixel = p
+        let farthest = -1
+        for (let qy = top; qy <= bottom; qy++)
+          for (let qx = left; qx <= right; qx++) {
+            const q = qy * width + qx
+            if (map.labels[q] === NONE) continue
+            const d =
+              (data[q * 4]! - ar) ** 2 + (data[q * 4 + 1]! - ag) ** 2 + (data[q * 4 + 2]! - ab) ** 2
+            if (d > farthest) {
+              farthest = d
+              ink = map.labels[q]!
+              inkPixel = q
+            }
+          }
+        // its palette colour, unless that is no blend partner of the ground (a faint dot
+        // whose nearest colour is some other ink): then the colour whose line from the ground
+        // passes closest to it, the shorter line on a tie
+        const fr = data[inkPixel * 4]!
+        const fg = data[inkPixel * 4 + 1]!
+        const fb = data[inkPixel * 4 + 2]!
+        if (offLine(fr, fg, fb, palette[a]!, palette[ink]!) > INK_FIT) {
+          let fit = Infinity
+          for (let c = 0; c < palette.length; c++) {
+            if (c === a) continue
+            const [cr, cg, cb] = palette[c]!
+            const o =
+              offLine(fr, fg, fb, palette[a]!, palette[c]!) +
+              ((cr - ar) ** 2 + (cg - ag) ** 2 + (cb - ab) ** 2) * 1e-4
+            if (o < fit) {
+              fit = o
+              ink = c
+            }
           }
         }
+        const [cr, cg, cb] = palette[ink]!
+        const vr = cr - ar
+        const vg = cg - ag
+        const vb = cb - ab
+        const len2 = vr * vr + vg * vg + vb * vb
+        const t =
+          len2 === 0
+            ? 0
+            : Math.min(1, Math.max(0, ((r - ar) * vr + (g - ag) * vg + (b - ab) * vb) / len2))
+        const off = (ar + t * vr - r) ** 2 + (ag + t * vg - g) ** 2 + (ab + t * vb - b) ** 2
+        if (off < bestOff) {
+          bestOff = off
+          // a thin stroke (its ink no flat area) keeps its fainter pixels too, or it breaks
+          labels[p] = t < (flat[inkPixel] === 1 ? 0.5 : THIN_INK) ? a : ink
+        }
       }
-      labels[p] = best
     }
   return { ...map, labels }
 }
@@ -473,7 +520,23 @@ export function quantize(
   }
   // a picture of nothing but edges still has its own colours to sample
   if (sampled === 0) skip.fill(0)
-  const points = sampleOpaque(data, sampled || opaque, knownColors, random, skip)
+  const sample = sampleOpaque(data, sampled || opaque, knownColors, random, skip)
+  // thin lines are few pixels but whole inks: every line middle (up to a cap) joins the sample
+  let points = sample
+  if (flat && skip !== blends) {
+    const cores: number[] = []
+    for (let p = 0; p < flat.length; p++)
+      if (flat[p] === 2 && data[p * 4 + 3]! >= 128) cores.push(p)
+    const step = Math.max(1, Math.ceil(cores.length / LINE_SAMPLE))
+    const extra = new Float32Array(Math.ceil(cores.length / step) * 3)
+    for (let i = 0, j = 0; i < cores.length; i += step, j++) {
+      const q = cores[i]! * 4
+      extra.set(srgbToOklab(data[q]!, data[q + 1]!, data[q + 2]!), j * 3)
+    }
+    points = new Float32Array(sample.length + extra.length)
+    points.set(sample)
+    points.set(extra, sample.length)
+  }
   let centers: Oklab[]
   if (opts.colors > 0) {
     // Fixed counts keep even close but distinguishable colours.
@@ -509,7 +572,17 @@ export function quantize(
         : palette[i]!
     })
   }
-  const assigned = assign(rgba, palette)
+  let assigned = assign(rgba, palette)
+  if (flat && skip !== blends && opts.colors === 0 && custom.length === 0) {
+    // a colour of few flat pixels is a blend the clustering caught (a thin line's partial
+    // pixels), not an ink: it goes, and those pixels take a blend of the others
+    const support = new Uint32Array(assigned.palette.length)
+    for (let p = 0; p < flat.length; p++)
+      if (flat[p] && assigned.labels[p] !== NONE) support[assigned.labels[p]!]!++
+    const least = Math.max(30, flat.length * 0.00015)
+    const kept = assigned.palette.filter((_, i) => support[i]! >= least)
+    if (kept.length >= 2 && kept.length < assigned.palette.length) assigned = assign(rgba, kept)
+  }
   const map =
     flat && skip !== blends
       ? dropUnused(snapMixed(assigned, rgba, flat))

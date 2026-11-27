@@ -142,7 +142,7 @@ export function mergeSmallRegions(map: LabelMap, minArea: number, marks = false)
       const w = right - left + 1
       const h = bottom - top + 1
       if (Math.max(w, h) > 4 * Math.min(w, h) || area < 0.3 * w * h) return false
-      const reach = Math.ceil(2 * Math.max(w, h, Math.sqrt(minArea)))
+      const reach = Math.ceil(5 * Math.max(w, h, Math.sqrt(minArea)))
       const color = colors[root]!
       for (let y = Math.max(0, top - reach); y <= Math.min(height - 1, bottom + reach); y++)
         for (let x = Math.max(0, left - reach); x <= Math.min(width - 1, right + reach); x++) {

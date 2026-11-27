@@ -83,6 +83,26 @@ function hasThinRun(rgba: Rgba, p: number, x: number, y: number): boolean {
   return false
 }
 
+/**
+ * A dot: a corner of a 2 x 2 block of its colour with no more than a 3 x 3 block's worth of
+ * its colour around it (a 5 x 5 window), so the median keeps an i-dot or a full stop but
+ * still trims the anti-aliased tip of a large shape.
+ */
+function inBlock(rgba: Rgba, p: number, x: number, y: number): boolean {
+  let corner = false
+  for (const dx of [-1, 1])
+    for (const dy of [-1, 1])
+      corner ||=
+        similarPixel(rgba, p, x + dx, y) &&
+        similarPixel(rgba, p, x, y + dy) &&
+        similarPixel(rgba, p, x + dx, y + dy)
+  if (!corner) return false
+  let like = 0
+  for (let dy = -2; dy <= 2; dy++)
+    for (let dx = -2; dx <= 2; dx++) if ((dx || dy) && similarPixel(rgba, p, x + dx, y + dy)) like++
+  return like <= 8
+}
+
 export function median3(rgba: Rgba): Rgba {
   const { width, height, data } = rgba
   const out = data.slice()
@@ -123,7 +143,7 @@ export function median3(rgba: Rgba): Rgba {
       const middle = n >> 1
       if (red[middle] === data[p] && green[middle] === data[p + 1] && blue[middle] === data[p + 2])
         continue
-      if (hasThinRun(rgba, p, x, y)) continue
+      if (hasThinRun(rgba, p, x, y) || inBlock(rgba, p, x, y)) continue
       out[p] = red[middle]!
       out[p + 1] = green[middle]!
       out[p + 2] = blue[middle]!

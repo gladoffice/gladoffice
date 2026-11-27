@@ -208,9 +208,8 @@ it("a graphic's thin line takes its own ink, not a nearer third colour", () => {
   })
   const label = (x: number, y: number) => map.labels[y * map.width + x]!
   const darkLabel = label(15, 15)
-  const creamLabel = label(5, 5)
-  // a pixel at least half covered is ink, a lighter one the cream; none is red
-  for (let x = 12; x < 108; x++) expect(label(x, 45)).toBe(x % 4 === 2 ? creamLabel : darkLabel)
+  // the whole line is ink, its fainter pixels too (or it would break); none is red
+  for (let x = 12; x < 108; x++) expect(label(x, 45)).toBe(darkLabel)
 })
 
 it('a graphic keeps two near shades apart when each fills a block', () => {

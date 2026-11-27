@@ -15,18 +15,18 @@ const TEXT = process.env.TRACE_TEXT
 
 /** each picture's MAE budget (Automatic settings) */
 const BUDGET: Record<string, number> = {
-  '01-en-sans': 1.1,
-  '02-en-serif': 1.25,
-  '03-fr-accents': 1.8,
-  '04-zh-sans': 1.5,
-  '05-zh-song': 2.05,
-  '06-badge-mixed': 1.9,
-  '07-plate': 1.1,
-  '08-two-colour': 0.7,
-  '09-small-text': 1.05,
-  '10-outline': 2.65,
+  '01-en-sans': 1.0,
+  '02-en-serif': 1.15,
+  '03-fr-accents': 1.7,
+  '04-zh-sans': 1.4,
+  '05-zh-song': 1.7,
+  '06-badge-mixed': 1.8,
+  '07-plate': 1.0,
+  '08-two-colour': 0.65,
+  '09-small-text': 0.8,
+  '10-outline': 2.6,
   '11-gradient': 4.4,
-  '12-emblem': 1.05,
+  '12-emblem': 0.95,
 }
 
 function picture(name: string): Rgba {
@@ -116,6 +116,6 @@ describe.skipIf(!TEXT)('Trace image on text logos (local pictures, TRACE_TEXT)',
       }
     }
     // the first version kept about 38 % of them
-    expect(kept / marks).toBeGreaterThanOrEqual(0.5)
+    expect(kept / marks).toBeGreaterThanOrEqual(0.8)
   })
 })

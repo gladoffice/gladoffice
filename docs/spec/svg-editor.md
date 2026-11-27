@@ -726,14 +726,16 @@ never name the tracing library or any other tracer.
   (or kept) as **one undo step**; the new group is selected.
 - **How it traces** (`packages/trace-wasm`): decode in the worker
   (`createImageBitmap`, `OffscreenCanvas`, long edge capped by Quality); detect the picture
-  kind; pre-pass (flat: 3×3 median that leaves lines one or two pixels wide; illustration: light bilateral; photo: bilateral and a
+  kind; pre-pass (flat: 3×3 median that leaves lines one or two pixels wide and dots; illustration: light bilateral; photo: bilateral and a
   light mean shift, then a 3×3 vote; line art: background estimate and division, then an
   adaptive threshold); palette: OKLab k-means++ whose K grows while the error still drops
   (≤ 24 automatic, 2–32 set; a flat picture clusters only its flat pixels and the middles
   of its thin lines, and K also grows while some of them are far from every colour, so a
   thin stroke's ink and near shades keep colours of their own; each of its other pixels is
-  a blend of a flat colour within two pixels and one palette colour and takes the nearer
-  of the two, never a third colour); small regions merge into the neighbour they share most border
+  a blend of a flat colour within two pixels and the ink of that neighbourhood (its pixel
+  farthest from that colour) and takes the nearer of the two, never a third colour; a thin
+  stroke's fainter pixels count as ink so it does not break; a colour with few flat pixels
+  is a blend, not an ink, and goes); small regions merge into the neighbour they share most border
   the closest colour (thin lines stay; in flat pictures a compact speck that stands out from
   all around it and has the colour of a large region close by stays: an i-dot, an accent, a
   full stop); in graphics an anti-aliased edge pixel takes the
@@ -772,8 +774,8 @@ bars rounded rectangles with gradients, the sphere a circle with a radial gradie
 2.5, a straight side within 0.5 px; logo ≤ 220 nodes with MAE < 0.55; photo ≤ 6,000 nodes
 with MAE ≤ 8.2; cartoon ≤ 9,000 nodes with MAE ≤ 9. `tests/quality.test.ts` holds them. Text logos (owner
 review, 2026-11-27; twelve, local with `TRACE_TEXT`, `tests/text.test.ts`): each within
-its MAE budget, and at least half their small marks (i-dots, accents, full stops) kept in
-their colour (the first version kept 38 %).
+its MAE budget, and their small marks (i-dots, accents, full stops) kept in
+their colour, at least 80 % (the first version kept 38 %).
 
 **Acceptance** (unit in `packages/trace-wasm` and `apps/svg`, E2E `e2e/web/svg-trace.spec.ts`):
 
