@@ -574,7 +574,7 @@ export default {
     '.deb पैकेज से इंस्टॉल किया गया: नए वर्शन आपके सिस्टम का सॉफ़्टवेयर अपडेटर इंस्टॉल करता है।',
   appUpdatesDebManual:
     '.deb पैकेज से इंस्टॉल किया गया: GladOffice नए वर्शन के बारे में बताता है और उसका डाउनलोड लिंक देता है।',
-  appUpdatesStore: 'Updated automatically by the Microsoft Store',
+  appUpdatesStore: 'Microsoft Store इस ऐप को अपने आप अपडेट करता है',
   appStorageClearCached: 'कैश किए गए टेम्पलेट, फ़ॉन्ट, इमेज और संगीत साफ़ करें',
   appStorageClearCachedWithSize:
     'कैश किए गए टेम्पलेट, फ़ॉन्ट, इमेज और संगीत साफ़ करें (लगभग {size})',
@@ -641,7 +641,7 @@ export default {
   saveFormat_design_webp: 'एनिमेटेड WebP (.webp)',
   saveFormat_hyperframes: 'HyperFrames कंपोज़िशन (.zip)',
   saveFormat_remotion: 'Remotion प्रोजेक्ट (.zip)',
-  saveFormat_astro: 'Astro Project (.zip)',
+  saveFormat_astro: 'Astro प्रोजेक्ट (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '{document} से जुड़ा है',
   linkedPictureUpdated: 'इमेज उसके संपादन टैब से अपडेट हो गई',

@@ -561,7 +561,7 @@ export default {
   appUpdatesMode_off: 'לא לבדוק',
   appUpdatesDebApt: 'הותקן מחבילת ‎.deb‎: מעדכן התוכנה של המערכת מתקין גרסאות חדשות.',
   appUpdatesDebManual: 'הותקן מחבילת ‎.deb‎: GladOffice מודיע על גרסה חדשה ומציג קישור להורדתה.',
-  appUpdatesStore: 'Updated automatically by the Microsoft Store',
+  appUpdatesStore: 'האפליקציה מתעדכנת אוטומטית דרך Microsoft Store',
   appStorageClearCached: 'ניקוי תבניות, גופנים, תמונות ומוזיקה השמורים במטמון',
   appStorageClearCachedWithSize: 'ניקוי תבניות, גופנים, תמונות ומוזיקה השמורים במטמון (כ-{size})',
   appUninstall_nsis:
@@ -625,7 +625,7 @@ export default {
   saveFormat_design_webp: 'WebP מונפש (.webp)',
   saveFormat_hyperframes: 'קומפוזיציית HyperFrames (.zip)',
   saveFormat_remotion: 'פרויקט Remotion (.zip)',
-  saveFormat_astro: 'Astro Project (.zip)',
+  saveFormat_astro: 'פרויקט Astro (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'מקושר אל {document}',
   linkedPictureUpdated: 'התמונה עודכנה מכרטיסיית העריכה שלה',
