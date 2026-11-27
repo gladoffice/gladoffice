@@ -12,6 +12,7 @@ own elements stay ordinary elements, edited as today. Three kinds:
 | `strip` | Platformer     | a long side-scrolling world with parallax layers, tiles and props from the SVG asset library    | the camera scrolls sideways; a hero walks and jumps over what lies between |
 | `model` | 3D object      | one decorative 3D model (glTF) on every stop, posed per stop                                    | the pose interpolates: straight, spin 360, bounce, burst and reassemble    |
 | `road`  | Depth road     | a road receding into the distance, drawn with the light field; slides stand on it as billboards | the camera flies forward along the road to the next billboard              |
+| `space` | 3D space       | slides as boards anywhere in a 3D world, with 3D objects, an environment, a globe, Moon and Sun | the camera flies a smooth path to the next stop's view (section 9)         |
 
 Code: `packages/artboard/src/stage/` (the engine, framework-free), `stage/<kind>/` (each kind),
 `components/stage/` (the Stage mode UI). The types are in `packages/artboard/src/types-stage.ts`.
@@ -21,7 +22,7 @@ Code: `packages/artboard/src/stage/` (the engine, framework-free), `stage/<kind>
 ## 1. The model
 
 ```ts
-type StageKind = 'strip' | 'model' | 'road'
+type StageKind = 'strip' | 'model' | 'road' | 'space' // space: section 9
 
 interface StageStop {
   gap?: number // world distance from the previous stop (strip: px, road: units); absent: the kind's default
@@ -757,3 +758,256 @@ E2E (`e2e/web/slides-stage.spec.ts`, Chromium; Firefox and WebKit at the end of 
 - `a 3D object stage poses per slide and exports to pptx`
 - `a depth road deck exports to HTML and the next slide flies in`
 - `an exported website's stage follows the scroll at desktop, tablet and phone widths` (`e2e/web/site-stage.spec.ts`)
+
+## 9. Space (`space`)
+
+Owner decision, 2026-11-27 (Alpha; scope revised the same day): a fourth stage kind, a 3D
+world in which every slide (or section) is a **board** at any position and orientation, the
+camera has a view per stop (by default the one that frames the board) and flies a smooth
+path between them, past 3D objects (each posed per stop), through an environment (the light
+field, sky, fog, stars, clouds), and over built-in bodies: an Earth globe whose stops can be
+cities, the Moon and the Sun. The 2D Prezi-like plane is a separate kind, `canvas`, with its
+own spec section (another lead). After `space` works, `road` and `model` are drawn by the
+space engine (9.8); their files do not change. Converting a stage from one kind to another
+is a Beta decision: no conversion UI.
+
+Code: `stage/space/` (the kind), `components/stage/space/` (Stage mode). The types are in
+`types-stage-space.ts`, re-exported by `types-stage.ts`.
+
+### 9.1 The model
+
+Units are the road's (3.3): one unit is one pixel of a 1080 px high frame, so a board of
+scale 1 is the frame's size in units (1920 × 1080 at 16:9) and a camera at the rest distance
+`D` ≈ 1407 units from it, fov 42°, sees it fill the frame. Right-handed, y up; a board faces
++z at no turn. Angles are degrees, turned X then Y then Z (as `ModelPose`).
+
+```ts
+type Vec3 = [number, number, number]
+
+interface SpacePose {
+  at: Vec3 // the centre, units
+  turn?: Vec3 // degrees; absent [0, 0, 0]
+  scale?: number // 0.01–100; absent 1 (a board: of the frame's size; an object: 1 unit a metre × 100)
+}
+
+interface SpaceView {
+  eye: Vec3 // the camera's place
+  target: Vec3 // where it looks
+  fov?: number // vertical, 10–100; absent 42
+  roll?: number // degrees about the line of sight; absent: the board's up (or world up)
+}
+
+// fields a `space` stop adds to StageStop (absent: the defaults below)
+interface StageStop {
+  // …the existing fields…
+  board?: SpacePose // where the stop's slide stands; absent: 9.2
+  view?: SpaceView // the camera at rest here; absent: framing the board (9.2)
+  globe?: { lat: number; lon: number; alt?: number; name?: string } // a stop over the globe (9.5)
+}
+
+interface SpaceObject {
+  id: string
+  src?: string // a GLB data URL (as a model stage's), or…
+  body?: 'earth' | 'moon' | 'sun' // …a built-in body (9.5); exactly one of the two
+  bounds?: { center: Vec3; radius: number } // a GLB's, read with glbBounds
+  name?: string
+  pose: SpacePose // at the first stop
+  poses?: Record<string, SpacePose & { motion?: StageMotion }> // by stop id: its pose there and how it travels there; absent: the previous stop's
+  spin?: number // degrees a second about its own y (a turning globe); absent 0
+}
+
+interface SpaceEnvironment {
+  field?: LightField // the light field, drawn with the space camera (as a road's)
+  theme?: string // a road theme id instead of `field` (`stage/road/themes.ts`)
+  sky?: 'day' | 'dusk' | 'night' | 'space' // a sky dome; absent: none (the page fill shows)
+  fog?: { color?: string; near: number; far: number } | null // units from the camera
+  stars?: number // 0–1 density of a seeded star sphere; absent 0
+  clouds?: { kind: 'puffs' | 'particles'; count?: number; spread?: Vec3; at?: Vec3; color?: string }[] // at most 8 volumes
+  light?: { sun?: Vec3; intensity?: number } // the key light's direction; absent: from the camera's upper left
+}
+
+interface SpaceStage extends StageBase {
+  kind: 'space'
+  objects?: SpaceObject[] // at most 24, GLBs at most 30 MB in all
+  environment?: SpaceEnvironment
+  show?: 'all' | 'ahead' | 'fade' // which boards show besides the current one (9.3); absent 'all'
+  follow?: number // 0–30: the most the camera turns towards its direction of travel in flight; absent 0
+}
+```
+
+- **Fields every 3D stage needs are here now** (owner, 2026-11-27): later work (a 3D
+  decoration element, lights, more bodies) adds fields; none changes meaning. No `.glad`
+  minor bump: `stage` was added in schema 6 minor 0, still unreleased.
+- **Unknown values are preserved** inside `space` (format decision, 2026-11-27): an unknown
+  `sky`, `body`, `show`, cloud `kind` or motion is kept as written and drawn as its default
+  (no sky, an empty object, `all`, `puffs`, `straight`); a malformed number is clamped or
+  dropped as elsewhere in `sanitizeStage`. (The other kinds keep their rule.)
+- **The file.** `sanitizeStage` cleans a space stage with `sanitizeSpace`
+  (`stage/space/sanitize.ts`, string tests only): GLBs follow the 3D model element's rules,
+  `field` goes through `sanitizeField`, `poses` and stop entries of stops that are no longer
+  stops are dropped (`pruneStage`), ids are unique. The JSON Schema describes it. Templates:
+  `tools/stage-check.ts` as for the other kinds.
+
+### 9.2 Defaults
+
+- **Boards.** A stop without `board` stands `3000` units (the road's gap) past the previous
+  stop's board along that board's −z (its "forward"), turned as it is; the first stands at the
+  origin. So a fresh space is a straight road of boards, and moving one board moves the boards
+  after it that have no place of their own.
+- **Views.** A stop without `view` frames its board: `target` its centre, `eye` the centre plus
+  `D × scale` along its normal, fov 42°, roll the board's: at rest the slide's content fills
+  the frame exactly, as on a road. A stop with `view` and a board out of it is legal (a stop
+  that looks at the globe; the slide's elements stand in front of it as always).
+- **Moves:** duration 1800 ms, ease `glide`; `gap` is unused (the track's `at` is the path's
+  length to the stop, 9.3).
+
+### 9.3 The camera and the planes (`stage/space/camera.ts`, `planes.ts`, pure)
+
+- **Path.** The eyes and targets of the stops are two Hermite curves with Catmull-Rom
+  tangents over the path's length (`at[i]` is the summed distance between eyes; a road's own
+  gaps when mapped, 9.8), so the path is smooth through every stop and stops at each; the
+  progress along a move is `t − a` (already eased, 2.1). The fov interpolates linearly, the
+  roll by the shortest angle. `follow > 0` turns the camera towards the direction of travel,
+  at most `follow` degrees, eased to none at each stop by `sin(π u)` (the road's yaw, 3.3).
+- **Globe flights** (9.5): between two stops over the same globe the eye travels a great
+  circle at the stops' altitudes, raised in the middle by `0.4 × angle × radius` at most
+  `1.5 × radius`, looking down at the surface: never through the planet.
+- **Planes (Slides).** Each board's slide is laid out with `matrix3d` (the view and the
+  projection of a frame with `perspective: height / (2 tan(fov / 2))`), its `transform-origin`
+  the frame's centre, `backface-visibility: hidden`, nearer in front. `show`:
+  - `all`: every board in front of the camera and within 40 000 units shows, fading over the
+    last fifth of that; the leaving and arriving boards always show;
+  - `ahead`: a road's rule (3.3: up to three ahead, a passed one fades before the camera
+    reaches it);
+  - `fade`: the boards do not move in the world; the leaving slide fades out over the first
+    40 % of the move and the arriving one in over the last 40 % (the model's rule, 2.4).
+- **Generic parts shared with `canvas`.** `stage/view.ts` (4 × 4 matrices: compose a pose,
+  look-at, invert, multiply, perspective from fov, `cssMatrix3d`) and `stage/faces.ts` (the
+  road's `setRoadFaces` made `setStageFaces`; `road/faces.ts` re-exports it) are the shared
+  module agreed with the `canvas` lead through the coordinator; the driver, `playStageMove`,
+  the site runtime and the export plumbing are already shared (2.1, 2.4, 5).
+
+### 9.4 Drawing (`stage/space/layer.ts`, `scene.ts`)
+
+- **Two layers in one frame**, back to front: the light field canvas (when the environment has
+  `field` or `theme`; drawn by `lightfield/draw.ts` with the space camera as `fieldCamera`
+  does for a road), then one WebGL canvas (three.js through `@gladoffice/scene3d-core/embed`'s
+  model reader) for the sky, stars, clouds, fog and objects, only when the stage has any of
+  them. **three.js loads only for a stage that needs WebGL**; a stage of boards and a light
+  field draws without it.
+- **Objects** are posed per stop; between stops `straight`, `spin`, `bounce` and `burst` as a
+  model's (3.2, `stage/model/motion.ts` generalised from a frame pose to a `SpacePose`; burst
+  moves the meshes, as `model/live.ts` does, now `space/objects.ts` for any number of
+  objects). `spin` turns an object by the driver's time (`t × 1000` ms), so a still is
+  repeatable.
+- **Environment.** `sky`: a gradient dome with a sun disc (`day`, `dusk`), dark with a band
+  of faint stars (`night`), black (`space`). `stars`: seeded points on a far sphere.
+  `clouds`: seeded soft sprites (a procedural noise texture, no picture files) in a box the
+  camera can fly through, fading near the camera so it never meets a hard edge; `puffs` are
+  large and layered (volumetric-looking), `particles` small and many. `fog`: three's linear
+  fog, also on the boards' faces in edit mode. All seeded by the stage's `seed`.
+- **Edit mode** draws the boards of the other stops as pictures (`setStageFaces`, the road's
+  billboards in 3.3 generalised): those `show` would show at that view, at most 6 (light: 2).
+- **Stills.** The environment, the objects and (when the host gives faces) the other boards
+  at t, PNG. Every stop stores its still as `poster`/`posterOf` (as a model's, 3.2), redrawn
+  when stale without an undo step, so the CLI, print and thumbnails need no WebGL.
+- **Light mode** (2.6): device pixel ratio 1, a third of the stars and cloud sprites, no
+  bloom in the field, `burst` as `straight`, at most the next board.
+- **Reduced motion:** cuts; `spin` stands.
+
+### 9.5 Built-in bodies
+
+- **Earth** (`body: 'earth'`): a sphere of radius `500 × scale` units, the NASA Blue Marble
+  colour map (public domain), a night-lights map (NASA Black Marble, public domain) on the
+  dark side, a thin atmosphere rim (a shader, no picture); **Moon**: NASA's CGI Moon Kit
+  colour map (LRO, public domain); **Sun**: a procedural emissive shader with a glow (no
+  picture), and the light's direction from it when `light.sun` is absent. Mars only if a
+  public-domain map (USGS Viking MDIM) fits in 300 KB.
+- **The pictures** are WebP, 2048 × 1024 (light: 1024 × 512), built into the app as lazy
+  assets (`stage/space/bodies/`) served from our own origin, loaded only when a body shows,
+  written into an export's `assets/` with the runtime; no third-party request. Each file is
+  recorded in `ASSET-MODIFICATIONS.md` (source URL, licence, resize and conversion). Never
+  CC-BY maps.
+- **City stops.** A stop's `globe` puts the camera over the first Earth at `lat`, `lon`,
+  `alt` units above the surface (absent `0.6 × radius`), looking at the point, north up.
+  `name` is the label the ops and the panel show. The city table (`stage/space/cities.ts`,
+  about 250 capitals and large cities: English name, aliases, lat, lon; data from public
+  domain sources) is used by the panel's search and the ops, never by a runtime.
+
+### 9.6 The editor (Stage mode, `components/stage/space/`)
+
+- **The view.** In Stage mode the canvas shows the world from an **orbit view** (drag to
+  orbit, wheel to zoom, Shift+drag to pan) with every board as its slide's picture and the
+  camera's path as a line through the stops; **View from stop** shows the current stop's view
+  (as the show sees it at rest). The ribbon (4.1) and the transition chip work as for the
+  other kinds (duration, ease and, on a stop that moves an object, its motion).
+- **Gizmos** (`@gladoffice/scene3d-core/view/gizmo`, move, rotate, scale): on the current
+  board (sets the stop's `board`), on a selected object (sets its pose at the current stop),
+  and on the camera (sets `view`; **Frame the board** clears it). One undo step a drag.
+- **Panel:** Board (x, y, z, turn, scale numbers; Same as previous + offset), Camera (Frame
+  the board, Set from view, fov, follow), Objects (Add from the model library, Add Earth, Add
+  Moon, Add Sun; per object: pose here, Same as previous, motion; Remove), Environment (sky,
+  fog, stars, clouds, scenery theme), Globe stop (a city search, or latitude and longitude).
+- **The kind chooser** (4.1) offers 3D space with a still preview; choosing it sets a space
+  with `theme: 'night'`, and a fresh space shows the boards as a straight road (9.2).
+
+### 9.7 Outputs and ops
+
+As for the other kinds (5, 6), with these specifics:
+
+- **Present, presenter view, the audience window:** 2.4 with the space's planes.
+- **Websites:** 2.5: the sections scroll in flow and the camera follows `scrollT`; the boards'
+  places only aim the camera (their slides are the sections), the objects, environment and
+  bodies draw.
+- **PNG, JPEG, PDF, print, SVG:** each stop's still behind its slide's elements.
+- **PowerPoint:** each slide's still as its background and a `fade` transition (a single
+  `model`-like object Morph is not mapped in Alpha); the export notice names the flight.
+- **HTML and website export:** `js/stage-space.js` (no three.js; boards and the light field,
+  ≤ 40 KiB Brotli) when the stage needs no WebGL, else `js/stage-space-3d.js` (≤ 220 KiB,
+  three.js inlined), never both; the bodies' pictures under `assets/`. One self-contained file
+  each, as 5 says.
+- **Video export:** frame by frame as 5 says (the kind's `still` at each frame's t).
+- **Ops** (6): `setStage` takes `kind: 'space'`, `environment?`, `show?`, `follow?`;
+  `setStageStop` takes `board?`, `view?`, `globe?` (or `city`: a name from the city table,
+  turned into `globe`); `addStageItem`/`setStageItem`/`removeStageItem` take a space object
+  (`src` or `body`, `pose`, and `poses` by stop with `motion`). `design read` shows boards,
+  views, objects and the environment. The guide's stage topic gets a space recipe.
+- **Budgets:** nothing of `stage/space/` in a first open (7); `stage/space/sanitize.ts` is the
+  reader's.
+
+### 9.8 Road and model through the space engine
+
+After 9.1–9.7: `stage/space/from-road.ts` and `from-model.ts` map a road or model stage to a
+space at load (pure; the file stays a road or model): a road's billboards become boards at
+`z = −at[i]`, `x = bend × width` with `show: 'ahead'`, `follow: 8`, the path's length the
+road's gaps, its `theme`/`field` the environment; a model's object becomes one object posed
+per stop in the frame's coordinates (its `ModelPose` read through `stage/model/pose.ts`) with a
+fixed camera and `show: 'fade'`. The road and model kinds then mount the space layer, and
+their own drawing code is deleted. Their look stays: the six road and model templates' frames
+(at rest and at quarter, half and three quarters of each move) are compared before and after
+with the visual-diff harness, and their runtimes stay within their budgets (`stage-road.js` ≤
+40 KiB, `stage-model.js` ≤ 200 KiB). Their PowerPoint export keeps its mapping.
+
+### 9.9 Acceptance
+
+`stage/space/*.test.ts` unless named:
+
+- `a space stop without a board stands 3000 units ahead of the previous board`
+- `a stop without a view frames its board: at rest the board fills the frame`
+- `the camera path is smooth through the stops and stops at each`
+- `follow turns the camera towards its travel and eases to none at each stop`
+- `a globe flight follows a great circle above the surface`
+- `planes show every board in front within range (all), the road's (ahead) and the model's (fade)`
+- `sanitizeSpace clamps numbers, drops stray poses and keeps unknown values`
+- `a space stage saves to .glad and opens with its boards, views, objects and environment`
+- `a space of boards and a light field draws without three.js`
+- `objects travel to their pose per stop: straight, spin, bounce and burst`
+- `the environment is seeded: the same stage draws the same stars and clouds`
+- `a city stop puts the camera over its latitude and longitude`
+- `the body pictures load from our own origin and are written into the export`
+- `the space runtime is stage-space.js without WebGL and stage-space-3d.js with it` (`tools/tests/check-web-build-lazy.test.mjs`)
+- `space ops set boards, views, objects, the environment and city stops, one undo step each` (`agent/stage-ops.test.ts`)
+- `a road maps to a space whose planes and camera equal the road's` (`from-road.test.ts`)
+- `a model maps to a space whose object poses equal the model's` (`from-model.test.ts`)
+- E2E (`e2e/web/slides-stage.spec.ts`): `a 3D space deck flies to the next board in Present and exports to HTML`, `a globe stop flies to Paris`
+- Visual diff (`e2e/web/visual-diff.spec.ts`): `road and model templates look the same through the space engine`
