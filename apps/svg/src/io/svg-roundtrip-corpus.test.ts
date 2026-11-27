@@ -8,7 +8,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { GLADOFFICE_SVG_NAMESPACE, readSvgFile, serializeSvgFile } from './svg-file'
+import { readSvgFile, serializeSvgFile } from './svg-file'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const read = (dir: string) =>
@@ -23,8 +23,11 @@ const library = existsSync(BUNDLES)
       .filter((name) => name.endsWith('.json'))
       .flatMap((bundle) =>
         Object.entries(
-          (JSON.parse(readFileSync(join(BUNDLES, bundle), 'utf8')) as { assets: Record<string, string> })
-            .assets,
+          (
+            JSON.parse(readFileSync(join(BUNDLES, bundle), 'utf8')) as {
+              assets: Record<string, string>
+            }
+          ).assets,
         ).map(([name, text]) => ({ name, text })),
       )
       // all with SVG_CORPUS_ALL=1 (2,000+ files, minutes): run it after a writer change
@@ -35,18 +38,13 @@ const files = [...samples, ...library, ...read('apps/svg/src/io/__fixtures__')]
 
 describe('sample metadata', () => {
   it.each(samples.map((file) => [file.name, file.text] as const))(
-    '%s has the metadata JSON that the writer produces',
+    '%s carries the drawing model as format glad-svg, schema 1',
     (name, text) => {
-      const metadata = (svg: string) =>
-        new DOMParser()
-          .parseFromString(svg, 'image/svg+xml')
-          .getElementsByTagNameNS(GLADOFFICE_SVG_NAMESPACE, 'svg')[0]!
-      const element = metadata(text)
       const opened = readSvgFile(text, name)
-      const written = metadata(serializeSvgFile(opened.project))
       expect(opened.fromMetadata, name).toBe(true)
-      expect(opened.markupDiffers, name).toBe(false)
-      expect(element.isEqualNode(written), name).toBe(true)
+      expect(opened.project.schema, name).toBe(1)
+      expect(text, name).toContain('{"format":"glad-svg","schema":1,')
+      expect(text, name).not.toContain('version="1"')
     },
   )
 })

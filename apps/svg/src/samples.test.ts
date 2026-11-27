@@ -202,7 +202,7 @@ describe('samples contract checks', () => {
       'svg-test-card.svg: 12 fps; use 24, 30 or 60',
     )
     expect(fileProblems(sample(), good, LIMITS.fileBytes + 1).problems[0]).toMatch(
-      /more than 348160/,
+      /more than 307200/,
     )
   })
 
