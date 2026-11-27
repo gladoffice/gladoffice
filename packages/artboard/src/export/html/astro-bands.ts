@@ -14,12 +14,22 @@ import { pageInScheme, shownSet } from '../../utils/scheme'
 import { roleStyles } from '../../site/role-styles'
 import { articleLayout } from '../../site/article-layout'
 import { isPlainColor } from '../../text/runs'
+import { forEachElement } from '../../utils/pages'
 
 /** the band pages' ids (a page id has no colon but a generated one) */
 export const BAND_PAGES = { header: 'astro-site-header', footer: 'astro-site-footer' } as const
 
 const home = (doc: Pick<ArtboardDocument, 'pages'>) =>
   doc.pages.find((p) => p.role === 'home') ?? doc.pages[0]
+
+/** a copy of `el` with no nav link marked as the page shown (the band is on other pages) */
+function unmarked(el: CanvasElement): CanvasElement {
+  const copy = structuredClone(el)
+  forEachElement({ elements: [copy] } as unknown as Page, (e) => {
+    if (e.type === 'text' && e.navState) delete e.navState.active
+  })
+  return copy
+}
 
 /**
  * `doc` with its home page's header band (`section: 'nav'`) and last footer band as pages of
@@ -38,7 +48,7 @@ export function withBands(doc: ArtboardDocument): ArtboardDocument {
         name,
         background: page.background,
         autoLayout: { ...page.autoLayout!, padding: { t: 0, r: 0, b: 0, l: 0 } },
-        elements: [structuredClone(el)],
+        elements: [unmarked(el)],
       },
       doc.width,
       (text, width, size) =>

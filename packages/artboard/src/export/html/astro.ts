@@ -87,11 +87,18 @@ function bandComponent(
     .join('\n')
     .replace(/\uE000/g, '&#123;')
     .replace(/\uE001/g, '&#125;')
+  // the header's menu opens over the article: its band does not clip it
+  const open =
+    name === 'header'
+      ? `\n<style is:inline>.site-header{position:relative;z-index:10}.site-header :is(.artboard-frame,.artboard-scale,[data-artboard-page]){overflow-y:visible!important}</style>`
+      : ''
   return `---
 // The home page's ${name} band as the website export writes it; the generated pages show it.
 ${css ? `import '../styles/${css}'\n` : ''}---
 
+<div class="site-${name}">${open}
 ${markup}
+</div>
 `
 }
 
