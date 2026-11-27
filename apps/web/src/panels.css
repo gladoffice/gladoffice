@@ -563,10 +563,7 @@
 }
 /* both searches' fields take their form's type, also inside the template strip, whose
    artboard reset (weightless since 2026-11-26) would otherwise set its own */
-.template-search input,
-.template-search button,
-.music-search input,
-.music-search button {
+:is(.template-search, .music-search) :is(input, button) {
   font: inherit;
 }
 .music-search .search-field input {
