@@ -9,15 +9,7 @@ import type { Ctx2D, MakeCanvas } from '../../lightfield/draw'
 import type { LightField } from '../../types-lightfield'
 import type { RoadStage } from '../../types-stage'
 import type { Track } from '../track'
-import {
-  AHEAD,
-  billboards,
-  distanceFade,
-  REST_DISTANCE,
-  UNIT_HEIGHT,
-  unitPx,
-  type Billboard,
-} from './camera'
+import { AHEAD, billboards, distanceFade, REST_DISTANCE, UNIT_HEIGHT, unitPx } from './camera'
 import { paintLandscape } from './landscape'
 import { cameraAt } from './space'
 import { sceneField, sceneMs } from './scene'
@@ -87,6 +79,8 @@ export function drawBand(ctx: Ctx2D, stage: Pick<RoadStage, 'theme'>, w: number,
  * `y` less half its height); else the frame's bottom at rest, where the slide stands
  */
 export function roadFloor(stage: RoadStage): number {
+  const landscape = roadTheme(stage.theme).landscape
+  if (landscape) return landscape.groundY ?? -UNIT_HEIGHT / 2
   const layers = stage.field?.layers ?? roadTheme(stage.theme).field.layers
   for (const l of layers)
     if (l.kind === 'strands' && l.form === 'grid') return (l.y ?? 0) - Math.abs(l.radius ?? 0)
@@ -160,16 +154,25 @@ function drawFaces(
   ctx.globalAlpha = 1
 }
 
-/** the course's middle at a place along the road: between the billboards it passes, linearly */
-function courseMiddle(boards: Billboard[]): (z: number) => number {
+/**
+ * The course's middle at a place along the road: where the camera is when it passes that
+ * place (its x and its height, the camera standing D before the billboard it rests at), so
+ * the course runs under the camera and follows its smooth path through the bends and the
+ * rises; before the first stop the first's, past the last the last's
+ */
+function courseOf(track: Track, stage: RoadStage): (z: number) => { x: number; y: number } {
+  const ats = track.stops.map((s) => s.at)
   return (z) => {
-    if (!boards.length) return 0
-    for (let i = 1; i < boards.length; i++) {
-      const a = boards[i - 1]!
-      const b = boards[i]!
-      if (z >= b.z && b.z < a.z) return a.x + ((b.x - a.x) * (a.z - z)) / (a.z - b.z)
+    const travel = REST_DISTANCE - z
+    let t = 0
+    if (ats.length > 1) {
+      let j = 0
+      while (j < ats.length - 2 && ats[j + 1]! <= travel) j++
+      const span = ats[j + 1]! - ats[j]! || 1
+      t = Math.max(0, Math.min(ats.length - 1, j + (travel - ats[j]!) / span))
     }
-    return z > boards[0]!.z ? boards[0]!.x : boards[boards.length - 1]!.x
+    const cam = cameraAt(track, t, stage)
+    return { x: cam.x, y: cam.y ?? 0 }
   }
 }
 
@@ -190,9 +193,16 @@ export function paintRoad(
   const theme = roadTheme(stage.theme)
   if (theme.landscape)
     paintLandscape(ctx, theme.landscape, cameraAt(track, t, stage), w, h, {
-      // the course is a slide wide, its middle following the billboards' bends
+      // the course is a slide wide unless the landscape says, along the camera's path
       half: track.width / unitPx(track) / 2,
-      center: courseMiddle(billboards(track, stage)),
+      course: courseOf(track, stage),
+      boards: billboards(track, stage).map((b, i) => ({
+        x: b.x,
+        y: track.stops[i]!.stop.rise ?? 0,
+        z: b.z,
+      })),
+      t,
+      foreground: stage.foreground,
       ms: sceneMs(t),
       seed: stage.seed ?? theme.field.seed ?? 1,
       light: opts.light,

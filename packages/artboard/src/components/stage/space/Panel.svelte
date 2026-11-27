@@ -38,6 +38,7 @@
     sunset: 'Sunset|road scenery',
     night: 'Night|road scenery',
     snow: 'Snow|road scenery',
+    circuit: 'Circuit|road scenery',
   }
 
   const stage = $derived(stageOf(editor.doc, target))

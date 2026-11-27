@@ -34,6 +34,7 @@ interface StageStop {
   poster?: string // model: a PNG data URL of the object at this pose (as a 3D model's poster)
   posterOf?: string // model: the pose key the poster was drawn for; another key: stale
   bend?: number // road: the billboard's sideways place, -1 … 1 of the road's half width; absent 0
+  rise?: number // road: the billboard's height above the course's start, units, -3000 … 3000; absent 0
 }
 
 interface StageBase {
@@ -96,6 +97,7 @@ interface RoadStage extends StageBase {
   theme: string // a road theme (`stage/road/themes.ts`): the light field of the scenery, colours, fog
   field?: LightField // replaces the theme's field (docs/spec/video.md, 14); its camera is the road's
   width?: number // the road's half width in units; absent: the frame's width
+  foreground?: 'skis' | 'car' | null // the landscape's first-person view; absent: the theme's; null: none
 }
 
 type Stage = StripStage | ModelStage | RoadStage | CanvasStage // CanvasStage: 10.1
@@ -457,9 +459,10 @@ and world assets share one style`, `the hero picker offers only the theme's styl
   in units (1920 at 16:9); `planes` gets only the track, so it reads `width` from the stage
   the layer or the still was last given with that track (`rememberStage`).
 - **World.** Billboard i stands at `z = −at[i]` (`at[0] = 0`, `at[i] = at[i−1] + gap[i]`)
-  and `x_i = bend_i × width`. At rest at stop i the camera is at `(x_i, 0, −at[i] + D)`, so
+  with `x_i = bend_i × width` and `y_i = rise_i` (absent 0). At rest at stop i the camera is at
+  `(x_i, y_i, −at[i] + D)`, so
   the billboard fills the frame exactly. Between stops it travels along a smooth curve
-  through the stops (a Hermite curve in x against the distance travelled with Catmull-Rom
+  through the stops (a Hermite curve in x and y against the distance travelled with Catmull-Rom
   tangents, so its slope is continuous through the stops), turning to follow it (yaw at
   most 8°, eased to 0 at each stop by `sin(π u)` of the move's progress, so a billboard at
   rest is never seen turned).
@@ -508,11 +511,13 @@ and world assets share one style`, `the hero picker offers only the theme's styl
     whoever draws them, scaled by distance and fading into the haze, so the camera flies
     past them;
   - **gantries** (`posts`): every billboard stands on two posts from its bottom edge to the
-    ground, the boards held beside or over the course; with `start`, the first board
-    carries a row of five start lights, red while the driver is below 0.05 and green from
-    there (the move from the first slide to the second turns them green and the camera
-    launches); with `finish`, the last board carries a chequered banner and a chequered
-    stripe crosses the course under it;
+    ground, the boards held beside or over the course; with a `face` colour each board is a
+    screen seen from afar, fading as the camera comes to rest before it (so the slide at its
+    stop shows the landscape behind it); with `start`, the first board
+    carries a row of five start lights inside its top band (the first slide keeps its top 20 %
+    free), red while the driver is below 0.05 and green from there (the move from the first slide to the second turns them green and the camera
+    launches); with `finish`, the last board carries a chequered banner inside its top band
+    and a chequered stripe crosses the course under it;
   - **weather**: falling snow (screen flakes falling by the clock and drifting with the
     travel);
   - **foreground**: a first-person view in the frame's bottom margin, under the slide's
@@ -740,13 +745,13 @@ canvas from the current section to the next one. App screens have no stage in Al
 The design op catalog (`packages/artboard/src/agent/design-ops.ts`, group `stage`), on decks
 and website pages (`page` names the website page; a deck ignores it):
 
-| Op                | Fields                                                                                                          | Does                                                                   |
-| ----------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `setStage`        | `kind` (`strip`, `model`, `road`, or `null` to remove), `theme?`, `hero?`, `ground?`, `src?`, `field?`, `page?` | adds, replaces or removes the stage; a model's `src` is a GLB data URL |
-| `setStageStop`    | `stop` (a slide's page id or a section's element id), `gap?`, `duration?`, `ease?`, `motion?`, `pose?`, `bend?` | sets the move arriving at a stop and its pose; `null` clears a field   |
-| `addStageItem`    | `stop`, `dx`, `role`, `asset?`, `w?`, `h?`, `y?`, `layer?`, `id?`                                               | places a strip item                                                    |
-| `setStageItem`    | `id` and the fields to change                                                                                   | moves or resizes an item                                               |
-| `removeStageItem` | `id`                                                                                                            | removes an item                                                        |
+| Op                | Fields                                                                                                                         | Does                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `setStage`        | `kind` (`strip`, `model`, `road`, or `null` to remove), `theme?`, `hero?`, `ground?`, `src?`, `field?`, `foreground?`, `page?` | adds, replaces or removes the stage; a model's `src` is a GLB data URL |
+| `setStageStop`    | `stop` (a slide's page id or a section's element id), `gap?`, `duration?`, `ease?`, `motion?`, `pose?`, `bend?`, `rise?`       | sets the move arriving at a stop and its pose; `null` clears a field   |
+| `addStageItem`    | `stop`, `dx`, `role`, `asset?`, `w?`, `h?`, `y?`, `layer?`, `id?`                                                              | places a strip item                                                    |
+| `setStageItem`    | `id` and the fields to change                                                                                                  | moves or resizes an item                                               |
+| `removeStageItem` | `id`                                                                                                                           | removes an item                                                        |
 
 `design read` shows the stage: its kind, theme, stops (gap, duration, motion, pose) and items
 by stop. The ops are an op group (`agent/stage-ops.ts`, `DesignOpGroup`, as the video ops):
@@ -953,7 +958,7 @@ interface SpaceStage extends StageBase {
 - **Moves:** duration 1800 ms, ease `glide`; `gap` is unused (the track's `at` is the path's
   length to the stop, 9.3).
 
-### 9.3 The camera and the planes (`stage/space/camera.ts`, `planes.ts`, pure)
+### 9.3 The camera and the planes (`stage/space/path.ts`, `planes.ts`, pure)
 
 - **Path.** The eyes and targets of the stops are two Hermite curves with Catmull-Rom
   tangents over the path's length (`at[i]` is the summed distance between eyes; a road's own
@@ -1090,7 +1095,7 @@ As for the other kinds (5, 6), with these specifics:
 After 9.1–9.7: `stage/space/from-road.ts` and `from-model.ts` map a road or model stage to a
 space at load (pure; the file stays a road or model).
 
-- **The road** (done): its billboards become boards at `z = −at[i]`, `x = bend × width`
+- **The road** (done): its billboards become boards at `[bend × width, rise, −at[i]]`
   with `show: 'ahead'` (the road's billboard rule), `follow: 8`, the stops' places along the
   way the road's own `at` (`rememberSpace(track, stage, at)`), its `theme`/`field` the
   environment. The road's camera (`cameraAt`) and planes (`roadPlanes`) are the space's

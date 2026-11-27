@@ -115,6 +115,25 @@ describe('sanitizeStage', () => {
     expect(road).toEqual({ kind: 'road', theme: 'neon' })
   })
 
+  it("sanitizeStage keeps a road's rise and foreground and drops unknown ones", () => {
+    const road = {
+      kind: 'road',
+      theme: 'snow',
+      stops: { a: { rise: 3500 }, b: { rise: -4100 }, c: { rise: 0 }, d: { rise: '40' } },
+    }
+    expect(sanitizeStage({ ...road, foreground: 'skis' })).toEqual({
+      ...road,
+      stops: { a: { rise: 3000 }, b: { rise: -3000 }, c: { rise: 0 }, d: {} },
+      foreground: 'skis',
+    })
+    for (const foreground of ['car', null])
+      expect(sanitizeStage({ ...road, foreground })).toMatchObject({ foreground })
+    expect(sanitizeStage({ ...road, foreground: 'bike' })).not.toHaveProperty('foreground')
+    expect(
+      sanitizeStage({ kind: 'strip', theme: 'meadow', stops: { a: { rise: 42 } } }),
+    ).toMatchObject({ stops: { a: { rise: 42 } } })
+  })
+
   it('an SVG asset passes only without script, handlers or outside references', () => {
     expect(safeStageSvg(SVG)).toBe(true)
     expect(

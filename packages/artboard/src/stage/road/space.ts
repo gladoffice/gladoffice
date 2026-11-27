@@ -31,18 +31,19 @@ function spaced(track: Track, road: RoadStage = roadOfTrack(track)) {
 }
 
 /**
- * The camera at driver t: on the space's path through the billboards (a Hermite curve in x
- * against the distance travelled, smooth through the stops), the rest distance in front of
+ * The camera at driver t (3.3, World): on the space's path through the billboards (a Hermite
+ * curve in x and y against the distance travelled), the rest distance in front of
  * each billboard at its stop, turned towards its travel at most MAX_YAW, eased to none at
  * each stop
  */
 export function cameraAt(track: Track, t: number, road?: RoadStage): RoadCamera {
-  if (!track.stops.length) return { x: 0, z: REST_DISTANCE, yaw: 0, travel: 0 }
+  if (!track.stops.length) return { x: 0, y: 0, z: REST_DISTANCE, yaw: 0, travel: 0 }
   const s = spaced(track, road)
   const { camera, travel } = spaceShot(s.track, t, s.stage)
   const [dx, , dz] = camera.target.map((v, k) => v - camera.eye[k]!)
   const yaw = (Math.atan2(dx!, -dz!) * 180) / Math.PI || 0
-  return { x: camera.eye[0], z: camera.eye[2], yaw, travel }
+  const [x, y, z] = camera.eye
+  return { x, y, z, yaw, travel }
 }
 
 /** the stops' contents at t (2.4): the space's planes, each with the road's perspective */

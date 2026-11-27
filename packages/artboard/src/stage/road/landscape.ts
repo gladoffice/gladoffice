@@ -9,7 +9,20 @@
 import { mulberry32 } from '../../animation/random'
 import type { Ctx2D } from '../../lightfield/draw'
 import type { RoadCamera } from './camera'
+import { FOREGROUND_MARGIN, paintForeground, type Foreground } from './landscape-foreground'
+import {
+  drawFinish,
+  drawPosts,
+  drawProp,
+  drawStartLights,
+  propSpots,
+  type Board,
+  type PropRow,
+} from './landscape-props'
+import { project, quad, type View } from './landscape-view'
 import type { SkyStop } from './themes'
+
+export { FOREGROUND_MARGIN }
 
 export interface Landscape {
   /** the sky from the frame's top (`at` 0) down to the horizon (`at` 0.5) */
@@ -17,62 +30,31 @@ export interface Landscape {
   /** the sun: its place as shares of the frame, seen straight ahead; size in px of 1080 */
   sun?: { x: number; y: number; size: number; color: string }
   clouds?: { count: number; color: string; alpha: number; speed: number }
-  /** far to near: each a ridge of peaks above the horizon, its snow above `snowline` */
+  /** far to near: each a ridge of peaks above the horizon, snow above `snowline` (1: none) */
   mountains?: { color: string; snow: string; height: number; snowline: number; peaks: number }[]
   /** the ground below the horizon: far (at the horizon) and near (the frame's bottom) */
-  ground: { far: string; near: string; edges?: string }
-  /** rows of pines along both sides of the course */
-  trees?: {
-    spacing: number
-    offset: number
-    rows: number
-    height: [number, number]
-    color: string
-    snow: string
-  }
+  ground: { far: string; near: string }
+  /** the ground under the course's surface, units; absent −540 (the frame's bottom at rest) */
+  groundY?: number
+  /** the course along the camera's path: its surface, half width (absent the slide's), kerbs or edge lines */
+  course?: { color?: string; half?: number; kerbs?: [string, string]; lines?: string }
+  /** rows of trackside props */
+  props?: PropRow[]
+  /** every billboard on two posts down to the ground (a gantry), its face a screen seen from afar */
+  posts?: { color: string; face?: string }
+  /** start lights on the first billboard: red before the move, green from it */
+  start?: boolean
+  /** a chequered banner on the last billboard and a stripe across the course under it */
+  finish?: boolean
   /** falling flakes: how many on the frame, their size in px of 1080 and fall in px a second */
   snow?: { count: number; size: number; speed: number }
+  /** the theme's first-person view; a road's own `foreground` overrides it */
+  foreground?: Foreground
 }
 
-/** the ground lies this far below the camera (the frame's bottom at rest) */
-const GROUND = -540
-/** trees farther than this (units) are not drawn; they fade into the haze before it */
-const TREE_FAR = 22000
 const RAD = Math.PI / 180
-
-interface View {
-  ctx: Ctx2D
-  w: number
-  h: number
-  /** px a unit at a depth of one unit (the focal length in px) */
-  f: number
-  cam: RoadCamera
-  /** the canvas's px of a 1080 px frame */
-  k: number
-  light: boolean
-  /** the course's middle (x, units) at a place along it (z) */
-  center: (z: number) => number
-}
-
-const hex = (c: string) => {
-  const v = c.replace('#', '')
-  return [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16))
-}
-const mix = (a: string, b: string, p: number) => {
-  const [x, y] = [hex(a), hex(b)]
-  return `rgb(${x.map((v, i) => Math.round(v + (y[i]! - v) * p)).join(',')})`
-}
-
-/** a world point on the frame: px, and its depth (units); null behind the camera */
-function project(v: View, x: number, y: number, z: number): [number, number, number] | null {
-  const yaw = v.cam.yaw * RAD
-  const dx = x - v.cam.x
-  const dz = z - v.cam.z
-  const depth = dx * Math.sin(yaw) - dz * Math.cos(yaw)
-  if (depth < 20) return null
-  const side = dx * Math.cos(yaw) + dz * Math.sin(yaw)
-  return [v.w / 2 + (side * v.f) / depth, v.h / 2 - (y * v.f) / depth, depth]
-}
+const KERB = 70
+const KERB_STEP = 200
 
 const under = (ctx: Ctx2D) => (ctx.globalCompositeOperation = 'destination-over')
 
@@ -96,103 +78,23 @@ function snow(v: View, s: NonNullable<Landscape['snow']>, ms: number, seed: numb
   v.ctx.globalAlpha = 1
 }
 
-/** a snowy pine standing at (x, z), `height` units tall, `haze` 0 near … 1 far */
-function pine(
-  v: View,
-  t: NonNullable<Landscape['trees']>,
-  x: number,
-  z: number,
-  height: number,
-  haze: string,
-) {
-  const base = project(v, x, GROUND, z)
-  if (!base) return
-  const [sx, sy, depth] = base
-  const fade = Math.min(1, depth / TREE_FAR)
-  const s = v.f / depth
-  const hpx = height * s
-  if (hpx < 1.5) return
-  const wpx = hpx * 0.42
-  if (sx < -wpx || sx > v.w + wpx) return
-  const green = mix(t.color, haze, fade * 0.85)
-  const white = mix(t.snow, haze, fade * 0.6)
+/** the course: kerbs or edge lines, then its surface, from the camera to far away */
+function course(v: View, c: NonNullable<Landscape['course']>, half: number) {
   const ctx = v.ctx
-  // three tiers, the top one drawn first (it lies over the ones below it)
-  for (let tier = 0; tier < 3; tier++) {
-    const top = sy - hpx * (1 - tier * 0.27)
-    const bottom = sy - hpx * (0.38 - tier * 0.19)
-    const half = wpx * (0.42 + tier * 0.29)
-    ctx.fillStyle = white
-    ctx.beginPath()
-    ctx.moveTo(sx, top)
-    ctx.lineTo(sx + half * 0.62, top + (bottom - top) * 0.55)
-    ctx.lineTo(sx - half * 0.62, top + (bottom - top) * 0.55)
-    ctx.closePath()
-    ctx.fill()
-    ctx.fillStyle = green
-    ctx.beginPath()
-    ctx.moveTo(sx, top)
-    ctx.lineTo(sx + half, bottom)
-    ctx.lineTo(sx - half, bottom)
-    ctx.closePath()
-    ctx.fill()
+  const samples: number[] = []
+  for (let d = 120; d < 30000; d *= v.light ? 1.35 : 1.18) samples.push(v.cam.z - d)
+  const at = (z: number, off: number) => {
+    const m = v.course(z)
+    return [m.x + off, m.y + v.groundY, z] as [number, number, number]
   }
-  ctx.fillStyle = mix('#4a3626', haze, fade * 0.85)
-  ctx.fillRect(sx - wpx * 0.06, sy - hpx * 0.2, wpx * 0.12, hpx * 0.2)
-}
-
-/**
- * The trees standing in view of a camera at `camZ`: slot n along the road (z ≈ −n·spacing)
- * draws the same trees whoever draws it, on both sides of the course's middle
- */
-export function treeSpots(
-  t: NonNullable<Landscape['trees']>,
-  opts: { half: number; center: (z: number) => number; camZ: number; light: boolean; seed: number },
-): [number, number, number][] {
-  const ahead = -opts.camZ
-  const first = Math.max(0, Math.floor((ahead - 600) / t.spacing))
-  const last = Math.ceil((ahead + TREE_FAR) / t.spacing)
-  const rows = opts.light ? 1 : t.rows
-  const out: [number, number, number][] = []
-  for (let n = first; n <= last; n++)
-    for (const side of [-1, 1])
-      for (let row = 0; row < rows; row++) {
-        const random = mulberry32(opts.seed + n * 977 + (side + 1) * 131 + row * 7919)
-        if (random() < 0.18) continue
-        const z = -(n + random() * 0.8) * t.spacing
-        const x =
-          opts.center(z) +
-          side * (opts.half + t.offset + row * t.spacing * 0.9 + random() * t.spacing * 0.7)
-        const height = t.height[0] + random() * (t.height[1] - t.height[0])
-        out.push([x, z, height])
-      }
-  return out
-}
-
-function trees(
-  v: View,
-  t: NonNullable<Landscape['trees']>,
-  half: number,
-  haze: string,
-  seed: number,
-) {
-  const stand = treeSpots(t, { half, center: v.center, camZ: v.cam.z, light: v.light, seed })
-  // nearest first: each is drawn under the ones before it
-  stand.sort((a, b) => b[1] - a[1])
-  for (const [x, z, height] of stand) pine(v, t, x, z, height, haze)
-}
-
-function ground(v: View, g: Landscape['ground'], half: number) {
-  const ctx = v.ctx
-  if (g.edges) {
-    ctx.strokeStyle = g.edges
+  if (c.lines) {
+    ctx.strokeStyle = c.lines
     ctx.lineWidth = Math.max(1, 2 * v.k)
     for (const side of [-1, 1]) {
       ctx.beginPath()
       let started = false
-      for (let d = 200; d < 30000; d *= 1.25) {
-        const z = v.cam.z - d
-        const p = project(v, v.center(z) + side * half, GROUND, z)
+      for (const z of samples) {
+        const p = project(v, ...at(z, side * half))
         if (!p) continue
         if (started) ctx.lineTo(p[0], p[1])
         else ctx.moveTo(p[0], p[1])
@@ -201,11 +103,50 @@ function ground(v: View, g: Landscape['ground'], half: number) {
       ctx.stroke()
     }
   }
-  const fill = ctx.createLinearGradient(0, v.h / 2, 0, v.h)
+  for (let i = 0; i + 1 < samples.length; i++) {
+    const [z0, z1] = [samples[i]!, samples[i + 1]!]
+    if (c.kerbs)
+      for (const side of [-1, 1]) {
+        if (v.light) {
+          quad(
+            v,
+            [
+              at(z0, side * half),
+              at(z1, side * half),
+              at(z1, side * (half + KERB)),
+              at(z0, side * (half + KERB)),
+            ],
+            c.kerbs[0],
+          )
+          continue
+        }
+        // stripes every KERB_STEP units along the course, the same wherever the camera is
+        for (let z = Math.floor(z0 / KERB_STEP) * KERB_STEP; z > z1; z -= KERB_STEP) {
+          const za = Math.min(z0, z)
+          const zb = Math.max(z1, z - KERB_STEP)
+          const colour = c.kerbs[Math.abs(Math.round(z / KERB_STEP)) % 2]!
+          quad(
+            v,
+            [
+              at(za, side * half),
+              at(zb, side * half),
+              at(zb, side * (half + KERB)),
+              at(za, side * (half + KERB)),
+            ],
+            colour,
+          )
+        }
+      }
+    if (c.color) quad(v, [at(z0, -half), at(z1, -half), at(z1, half), at(z0, half)], c.color)
+  }
+}
+
+function ground(v: View, g: Landscape['ground']) {
+  const fill = v.ctx.createLinearGradient(0, v.h / 2, 0, v.h)
   fill.addColorStop(0, g.far)
   fill.addColorStop(1, g.near)
-  ctx.fillStyle = fill
-  ctx.fillRect(0, v.h / 2, v.w, v.h / 2)
+  v.ctx.fillStyle = fill
+  v.ctx.fillRect(0, v.h / 2, v.w, v.h / 2)
 }
 
 /** the ridge's height (share of the frame's half height) at an angle, seeded */
@@ -314,8 +255,9 @@ function sky(v: View, l: Landscape) {
 }
 
 /**
- * Paint the landscape under the canvas's content, `w` × `h` px, the camera `cam`, the
- * course's half width `half` (units) about its middle `center(z)`, the driver's clock `ms`
+ * Paint the landscape under the canvas's content, `w` × `h` px: the camera `cam`, the driver
+ * `t` and its clock `ms`, the course's half width `half` (units) and middle `course(z)`, the
+ * billboards `boards` (for the gantries), the first-person `foreground` (null: none)
  */
 export function paintLandscape(
   ctx: Ctx2D,
@@ -326,9 +268,12 @@ export function paintLandscape(
   opts: {
     half: number
     ms: number
+    t?: number
     seed: number
     light: boolean
-    center?: (z: number) => number
+    course?: (z: number) => { x: number; y: number }
+    boards?: Board[]
+    foreground?: Foreground | null
   },
 ): void {
   const v: View = {
@@ -339,16 +284,43 @@ export function paintLandscape(
     cam,
     k: h / 1080,
     light: opts.light,
-    center: opts.center ?? (() => 0),
+    course: opts.course ?? (() => ({ x: 0, y: 0 })),
+    groundY: l.groundY ?? -540,
+    haze: l.ground.far,
   }
+  const t = opts.t ?? 0
+  const half = l.course?.half ?? opts.half
   ctx.save()
   under(ctx)
-  const haze = l.ground.far
   if (l.snow) snow(v, l.snow, opts.ms, opts.seed)
-  if (l.trees) trees(v, l.trees, opts.half, haze, opts.seed)
-  ground(v, l.ground, opts.half)
+  // the props and the gantries, nearest first: each is drawn under the ones before it
+  type Item = { z: number; draw: () => void }
+  const items: Item[] = []
+  for (const [i, row] of (l.props ?? []).entries())
+    for (const p of propSpots(row, {
+      half,
+      course: v.course,
+      camZ: cam.z,
+      light: opts.light,
+      seed: opts.seed + i * 4099,
+    }))
+      items.push({ z: p.z, draw: () => drawProp(v, p) })
+  const boards = opts.boards ?? []
+  boards.forEach((b, i) => {
+    if (l.posts)
+      items.push({ z: b.z - 1, draw: () => drawPosts(v, b, l.posts!.color, l.posts!.face) })
+    if (l.start && i === 0) items.push({ z: b.z + 3, draw: () => drawStartLights(v, b, t) })
+    if (l.finish && i === boards.length - 1 && i > 0)
+      items.push({ z: b.z + 3, draw: () => drawFinish(v, b, half) })
+  })
+  items.sort((a, b) => b.z - a.z)
+  for (const item of items) item.draw()
+  if (l.course) course(v, l.course, half)
+  ground(v, l.ground)
   if (l.mountains) mountains(v, l.mountains, opts.seed)
   if (l.clouds) clouds(v, l.clouds, opts.ms, opts.seed)
   sky(v, l)
   ctx.restore()
+  const fore = opts.foreground === undefined ? l.foreground : opts.foreground
+  if (fore) paintForeground(ctx, fore, w, h, t, opts.ms)
 }

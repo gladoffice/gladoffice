@@ -5,6 +5,7 @@ import type { ArtboardDocument, Page } from '../types'
 import type {
   ModelPose,
   ModelStage,
+  RoadStage,
   Stage,
   StageStop,
   StripHero,
@@ -104,6 +105,7 @@ function cleanStop(v: unknown): StageStop {
     poster,
     posterOf: poster && typeof v.posterOf === 'string' ? v.posterOf : undefined,
     bend: ranged(v.bend, -1, 1),
+    rise: ranged(v.rise, -3000, 3000),
     ...cleanSpaceStop(v),
   })
 }
@@ -218,12 +220,17 @@ export function sanitizeStage(raw: unknown, stops?: readonly StageStopRef[]): St
     }
     case 'road': {
       if (!str(raw.theme)) return null
-      return defined({
-        kind: 'road' as const,
+      const { foreground } = raw
+      return defined<RoadStage>({
+        kind: 'road',
         theme: raw.theme,
         ...base,
         field: raw.field === undefined ? undefined : (sanitizeField(raw.field) ?? undefined),
         width: num(raw.width) && raw.width > 0 ? Math.min(raw.width, 1_000_000) : undefined,
+        foreground:
+          foreground === 'skis' || foreground === 'car' || foreground === null
+            ? foreground
+            : undefined,
       })
     }
     case 'space':

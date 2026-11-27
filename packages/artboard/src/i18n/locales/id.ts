@@ -3184,4 +3184,6 @@ export default {
   'the flights over the globe|stage pptx loss': 'the flights over the globe',
   // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
   'Snow|road scenery': 'Snow',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<MessageKey, string>

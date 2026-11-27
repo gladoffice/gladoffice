@@ -65,7 +65,13 @@ describe('depth road route map', () => {
     const select = container.querySelector<HTMLSelectElement>(
       '[data-command="stage.road.Scenery"]',
     )!
-    expect([...select.options].map((o) => o.value)).toEqual(['neon', 'sunset', 'night'])
+    expect([...select.options].map((o) => o.value)).toEqual([
+      'neon',
+      'sunset',
+      'night',
+      'snow',
+      'circuit',
+    ])
     await fireEvent.change(select, { target: { value: 'night' } })
     expect(road().theme).toBe('night')
     expect(editor.past.length).toBe(past + 3)

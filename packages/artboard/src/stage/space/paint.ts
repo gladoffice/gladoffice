@@ -37,7 +37,7 @@ function spaceField(stage: SpaceStage, track: Track, t: number, light = false): 
   const [tx, ty, tz] = camera.target
   return themeField(
     { theme: env.theme ?? '', field: env.field, seed: stage.seed },
-    { x, z, yaw: 0, travel },
+    { x, y, z, yaw: 0, travel },
     { x, y, z, tx, ty, tz, fov: camera.fov, ...(camera.roll ? { roll: camera.roll } : {}) },
     light,
   )
@@ -70,6 +70,7 @@ export function paintSpace(
       landscape,
       {
         x: camera.eye[0],
+        y: camera.eye[1],
         z: camera.eye[2],
         yaw: (Math.atan2(dx!, -dz!) * 180) / Math.PI || 0,
         travel,

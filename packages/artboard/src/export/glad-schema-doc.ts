@@ -86,6 +86,7 @@ const stageStop = obj(
     poster: dataOr(/^data:image\/(png|jpeg|webp);base64,/, ['png', 'jpg', 'webp']),
     posterOf: str,
     bend: range(-1, 1),
+    rise: at(3000),
     board: obj(spacePose, ['at'], true),
     view: obj(
       { eye: spaceVector, target: spaceVector, fov: range(10, 100), roll: at(3600) },
@@ -227,6 +228,7 @@ export const STAGE: Schema = {
         ...stageBase,
         field: object,
         width: { type: 'number', exclusiveMinimum: 0, maximum: 1_000_000 },
+        foreground: { enum: ['skis', 'car', null] },
       },
       ['kind', 'theme'],
       true,

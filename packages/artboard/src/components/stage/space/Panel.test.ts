@@ -166,6 +166,8 @@ describe('3D space panel', () => {
       ['neon', 'Neon'],
       ['sunset', 'Sunset'],
       ['night', 'Night'],
+      ['snow', 'Snow'],
+      ['circuit', 'Circuit'],
     ])
     expect(select.value).toBe('')
 
