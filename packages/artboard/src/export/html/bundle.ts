@@ -563,15 +563,15 @@ async function withStageRuntime(
 
 /**
  * The export's pages as Present plays them (editors/website-app.md): with the stage's data
- * and runtime, as the folder has them; a 3D model element shows its poster, as in the single
- * file (its viewer fetches its file, and Present's frame connects to nothing)
+ * and runtime and the live 3D models, as the folder has them
  */
 export async function playedHtmlFiles(
   doc: ArtboardDocument,
   kind: DocKind,
   options: HtmlExportOptions = {},
 ): Promise<Map<string, string | Uint8Array>> {
-  return withStageRuntime(await exportHtmlFiles(doc, kind, options), doc, kind, false)
+  const files = await withLiveModels(await exportHtmlFiles(doc, kind, options), doc)
+  return withStageRuntime(files, doc, kind, false)
 }
 
 /**
@@ -588,7 +588,7 @@ export async function exportHtml(
   const files = await exportHtmlFiles(doc, kind, options)
   if ((options.format ?? (kind === 'site' || kind === 'app' ? 'folder' : 'single')) === 'single') {
     const { singleHtmlFile } = await import('./present')
-    const html = singleHtmlFile(files, htmlPageFiles(doc, kind))
+    const html = singleHtmlFile(await withLiveModels(files, doc), htmlPageFiles(doc, kind))
     const page = (
       await withStageRuntime(
         await withVideoClips(new Map([['index.html', html]]), doc, true),

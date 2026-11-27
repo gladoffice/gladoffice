@@ -51,6 +51,7 @@ const MIME: Record<string, string> = {
   ogg: 'audio/ogg',
   weba: 'audio/webm',
   flac: 'audio/flac',
+  glb: 'model/gltf-binary',
   woff2: 'font/woff2',
   woff: 'font/woff',
   ttf: 'font/ttf',
@@ -93,7 +94,8 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
       const bytes = typeof body === 'string' ? new TextEncoder().encode(body) : body
       const ext = path.slice(path.lastIndexOf('.') + 1).toLowerCase()
       const type = MIME[ext] ?? 'application/octet-stream'
-      if (!download && bytes.length >= BLOB_BYTES) {
+      // a 3D model stays a data URL, which its viewer reads in memory (the frame connects to nothing)
+      if (!download && bytes.length >= BLOB_BYTES && ext !== 'glb') {
         // a big file: a token the frame swaps for a blob URL (`files`)
         url = `gladoffice-file:${blobs.size}:`
         blobs.set(url, new Blob([bytes as Uint8Array<ArrayBuffer>], { type }))
@@ -153,6 +155,8 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
       for (const [selector, attr] of [
         ['img[src], video[src], audio[src], source[src]', 'src'],
         ['video[poster]', 'poster'],
+        // a live 3D model's file (model3d/site/viewer.ts reads it in memory)
+        ['[data-model3d-src]', 'data-model3d-src'],
       ] as const)
         for (const el of Array.from(doc.querySelectorAll(selector))) {
           const path = fileOf(el.getAttribute(attr), '')

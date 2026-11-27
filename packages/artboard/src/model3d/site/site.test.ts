@@ -149,16 +149,24 @@ describe('the website folder', () => {
     },
   )
 
-  it('the single HTML file and Present keep only the poster', { timeout: 120_000 }, async () => {
-    const doc = site(model({ interactive: true }))
-    const single = await (await exportHtml(doc, 'site', { format: 'single' })).text()
-    expect(single).not.toContain('data-model3d-src')
-    expect(single).not.toContain('model-viewer.js')
-    const present = await buildPresentedExport(doc, 'site')
-    const page = present.page(present.pages[0]!)!
-    expect(page).not.toContain('data-model3d-src')
-    expect(page).toContain('artboard-model3d')
-  })
+  it(
+    'the single HTML file and Present turn the model, its GLB in the page',
+    { timeout: 120_000 },
+    async () => {
+      const doc = site(model({ interactive: true }))
+      const glbUrl = /data-model3d-src="data:model\/gltf-binary;base64,[^"]+"/
+      // the viewer reads a data URL in memory: a self-contained page fetches nothing
+      const single = await (await exportHtml(doc, 'site', { format: 'single' })).text()
+      expect(single).toMatch(glbUrl)
+      expect(single).toContain('/* the viewer */')
+      expect(single).not.toContain('js/model-viewer.js')
+      const present = await buildPresentedExport(doc, 'site')
+      const page = present.page(present.pages[0]!)!
+      expect(page).toMatch(glbUrl)
+      expect(page).toContain('/* the viewer */')
+      expect(present.files?.size ?? 0).toBe(0)
+    },
+  )
 })
 
 describe('the viewer', () => {

@@ -2,7 +2,8 @@
 // Present for websites and apps (docs/spec/editors.md, Website & App design › Present):
 // the HTML export full screen, in a sandboxed frame that loads nothing.
 import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
-import { fallbackFileApis, isReportOnlyNotice } from './helpers'
+import { resolve } from 'node:path'
+import { fallbackFileApis, isReportOnlyNotice, repoRoot } from './helpers'
 
 async function designReady(page: Page) {
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
@@ -392,6 +393,45 @@ for (const [name, kind] of [
     expect(down.equals(top)).toBe(false)
     expect(errors.filter((e) => /Content Security Policy|Refused|stage/i.test(e))).toEqual([])
   })
+
+test('a 3D model that turns on the web turns in Present too', async ({ page }) => {
+  // a model of the library (fetched with the assets), uncompressed
+  const banana = resolve(repoRoot, 'packages/model-library/files/models/kenney-food-banana.glb')
+  await page.locator('.create-card.web').click()
+  const frame = await designReady(page)
+  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await frame.locator('[data-model3d-input]').setInputFiles(banana)
+  const model = frame.locator('.artboard-viewport [data-model3d]').first()
+  await expect(model).toBeVisible({ timeout: 30_000 })
+  await model.click()
+  await frame.locator('[data-model3d-web]').click()
+  await frame.locator('[data-model3d-interactive]').check()
+  await page.keyboard.press('Escape')
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+  const shown = frame.locator('[data-web-present-frame]')
+  await expect(shown).toHaveAttribute('data-web-present-shown', 'true', { timeout: 30_000 })
+  const site = frame.frameLocator('[data-web-present-frame]')
+  // the viewer reads the GLB in the page and draws it (scene3d-embed.md, Interactive on the web)
+  const box = site.locator('.artboard-model3d[data-model3d-src^="data:model/gltf-binary"]')
+  await expect(box.locator('canvas')).toHaveCount(1, { timeout: 30_000 })
+  await page.waitForTimeout(1000)
+  const before = await box.screenshot()
+  // the poster under it hidden: the canvas alone draws the model
+  await box.locator('img').evaluate((img) => (img.style.visibility = 'hidden'))
+  const drawn = await box.screenshot()
+  await box.locator('canvas').evaluate((c) => (c.style.visibility = 'hidden'))
+  expect((await box.screenshot()).equals(drawn)).toBe(false)
+  await box.locator('canvas').evaluate((c) => (c.style.visibility = ''))
+  await box.locator('img').evaluate((img) => (img.style.visibility = ''))
+  // a drag turns it
+  const at = (await box.boundingBox())!
+  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(at.x + at.width / 2 + 120, at.y + at.height / 2, { steps: 10 })
+  await page.mouse.up()
+  await page.waitForTimeout(1500)
+  expect((await box.screenshot()).equals(before)).toBe(false)
+})
 
 test('presenting an app shows its clickable prototype phone-sized', async ({ page }, testInfo) => {
   const frame = await fromTemplate(page, 'Han River Night Runners', /^Mobile App \(\d+\)$/)

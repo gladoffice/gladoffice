@@ -240,9 +240,9 @@ ground colour exports one link that carries both, with no SVG`.
     pictures, clips and font files as data URLs, its scripts inline. The pages are the
     export's as the website plays them (`playedHtmlFiles`): with a stage's data and runtime
     ([slides-stage.md](../slides-stage.md), 5), its runtime from `js/stage-<kind>.js` inline
-    and the files its data names (the stills) as data; a 3D model element shows its poster,
-    as in the single file (its viewer fetches its file, and the frame connects to nothing;
-    owner report, 2026-11-27: the stage sites showed no backdrop and no motion). A file of
+    and the files its data names (the stills) as data (owner report, 2026-11-27: the stage
+    sites showed no backdrop and no motion); an interactive 3D model turns, its GLB a data
+    URL however big, which the viewer reads in memory ([scene3d-embed.md](../scene3d-embed.md)). A file of
     64 KB or more (a clip, a large picture) is not inlined: the page names it by a token
     (`gladoffice-file:<n>:`) and goes to the frame with the file as a `Blob`
     (`PresentedExport.files`); the frame makes a `blob:` URL of its own for each token
