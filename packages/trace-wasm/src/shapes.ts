@@ -428,15 +428,25 @@ export function fitPerfectShape(subpaths: SubPath[], tolerance: number): Perfect
   const { points, area } = outline
   // Even the smallest allowed circle or rounded square has area 4π.
   if (area * 1.02 < 4 * Math.PI) return null
-  const ellipse = fitEllipse(points, tolerance)
-  if (
-    ellipse &&
-    areaMatches(Math.PI * ellipse.rx * ellipse.ry, area) &&
-    ellipseMatches(points, ellipse, tolerance)
-  ) {
-    return ellipse
+  const ellipse = () => {
+    const fit = fitEllipse(points, tolerance)
+    return fit &&
+      areaMatches(Math.PI * fit.rx * fit.ry, area) &&
+      ellipseMatches(points, fit, tolerance)
+      ? fit
+      : null
   }
-  return fitRectangle(points, area, tolerance)
+  // a long thin outline is a bar first (a lens-shaped ellipse fits one too loosely)
+  let [minX, maxX, minY, maxY] = [Infinity, -Infinity, Infinity, -Infinity]
+  for (const { x, y } of points) {
+    minX = Math.min(minX, x)
+    maxX = Math.max(maxX, x)
+    minY = Math.min(minY, y)
+    maxY = Math.max(maxY, y)
+  }
+  const long = Math.max(maxX - minX, maxY - minY) > 2.5 * Math.min(maxX - minX, maxY - minY)
+  if (long) return fitRectangle(points, area, tolerance) ?? ellipse()
+  return ellipse() ?? fitRectangle(points, area, tolerance)
 }
 
 type Vertex = Point & { snappedX?: number; snappedY?: number }

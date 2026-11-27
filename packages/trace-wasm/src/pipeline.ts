@@ -213,8 +213,14 @@ function post(shape: TracedShape, settings: TraceSettings, boxes: Float64Array) 
   const points = outline!.flatMap((c) => (c.type === 'Z' ? [] : [c]))
   const xs = points.map((c) => c.x)
   const ys = points.map((c) => c.y)
-  const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
-  const perfect = fitPerfectShape(shape.subpaths, Math.max(1, size * 0.012))
+  const w = Math.max(...xs) - Math.min(...xs)
+  const h = Math.max(...ys) - Math.min(...ys)
+  const size = Math.max(w, h)
+  // the tolerance grows with the shape, but never past a fifth of its short side (a thin bar)
+  const perfect = fitPerfectShape(
+    shape.subpaths,
+    Math.max(1, Math.min(size * 0.012, Math.min(w, h) * 0.2)),
+  )
   // in a flat picture an outline that is no circle or rectangle but has straight sides (a
   // star) becomes that polygon, its corners sharp
   if (!perfect && !shape.gradient && settings.preset === 'flat') {
