@@ -98,23 +98,6 @@ export function domTableRows(
   blockHeight: number,
   zoomFactor: number,
 ): TableRowBox[] {
-  // the last pass's page gaps (gap rows, repeated header rows, in-cell gaps) are folded
-  // away while the rows are measured: a gap row inside a merged cell's rows, or a gap
-  // inside that cell, reshapes every row the cell spans, which no per-row subtraction
-  // undoes; a row must not depend on where the last pass put the breaks
-  // (docs-word-fidelity.md, 9)
-  const folded = Array.from(el.querySelectorAll<HTMLElement>('.page-gap-inline')).map(
-    (g) => [g, g.style.display] as const,
-  )
-  for (const [g] of folded) g.style.display = 'none'
-  try {
-    return measureTableRows(el, blockHeight, zoomFactor)
-  } finally {
-    for (const [g, display] of folded) g.style.display = display
-  }
-}
-
-function measureTableRows(el: HTMLElement, blockHeight: number, zoomFactor: number): TableRowBox[] {
   const gaps = Array.from(el.querySelectorAll('.page-gap-inline')).map((g) =>
     g.getBoundingClientRect(),
   )
