@@ -237,8 +237,12 @@ ground colour exports one link that carries both, with no SVG`.
     (`exportHtmlFiles`, the function the zip is made from; no second renderer). Each page
     is turned into one self-contained document (`presentedExport`,
     `packages/artboard/src/export/html/present.ts`): its stylesheets inline, its
-    pictures, clips and font files as data URLs, its scripts inline (a runtime the folder
-    keeps in `js/`, such as a stage's `js/stage-<kind>.js`, comes inline too). A file of
+    pictures, clips and font files as data URLs, its scripts inline. The pages are the
+    export's as the website plays them (`playedHtmlFiles`): with a stage's data and runtime
+    ([slides-stage.md](../slides-stage.md), 5), its runtime from `js/stage-<kind>.js` inline
+    and the files its data names (the stills) as data; a 3D model element shows its poster,
+    as in the single file (its viewer fetches its file, and the frame connects to nothing;
+    owner report, 2026-11-27: the stage sites showed no backdrop and no motion). A file of
     64 KB or more (a clip, a large picture) is not inlined: the page names it by a token
     (`gladoffice-file:<n>:`) and goes to the frame with the file as a `Blob`
     (`PresentedExport.files`); the frame makes a `blob:` URL of its own for each token

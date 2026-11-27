@@ -2,7 +2,7 @@
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { ArtboardDocument, ColorScheme } from '../../types'
 import { toBase64 } from '@gladoffice/platform/base64'
-import { exportHtmlFiles, htmlPageFiles } from './bundle'
+import { htmlPageFiles, playedHtmlFiles } from './bundle'
 import { presentEmbed } from '../../embed/embed'
 
 /**
@@ -166,6 +166,15 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
           const body = files.get(path)!
           script.textContent = typeof body === 'string' ? body : new TextDecoder().decode(body)
         }
+        // a data script names export files by their paths (a stage's stills): their data
+        if (script.type === 'application/json')
+          script.textContent = (script.textContent ?? '').replace(
+            /"([\w./-]+)"/g,
+            (whole, ref: string) => {
+              const file = fileOf(ref, '')
+              return file && !file.endsWith('.html') ? JSON.stringify(dataUrl(file)) : whole
+            },
+          )
         // Slide sounds live in the runtime's JSON map rather than in media elements.
         if (download)
           for (const path of files.keys())
@@ -312,7 +321,7 @@ export async function buildPresentedExport(
   /** both colour schemes (docs/spec/editors.md, Light and dark colours) */
   scheme?: ColorScheme | null,
 ): Promise<PresentedExport> {
-  const files = await exportHtmlFiles(doc, kind, { uiLang, ...(scheme ? { scheme } : {}) })
+  const files = await playedHtmlFiles(doc, kind, { uiLang, ...(scheme ? { scheme } : {}) })
   return presentedExport(files, htmlPageFiles(doc, kind))
 }
 

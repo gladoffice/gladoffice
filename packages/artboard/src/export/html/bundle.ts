@@ -562,6 +562,19 @@ async function withStageRuntime(
 }
 
 /**
+ * The export's pages as Present plays them (editors/website-app.md): with the stage's data
+ * and runtime, as the folder has them; a 3D model element shows its poster, as in the single
+ * file (its viewer fetches its file, and Present's frame connects to nothing)
+ */
+export async function playedHtmlFiles(
+  doc: ArtboardDocument,
+  kind: DocKind,
+  options: HtmlExportOptions = {},
+): Promise<Map<string, string | Uint8Array>> {
+  return withStageRuntime(await exportHtmlFiles(doc, kind, options), doc, kind, false)
+}
+
+/**
  * The HTML export as a website folder or one self-contained file. `onMissingFonts`
  * hears the families it does not carry (docs/spec/fonts.md, Exports), for the export notice.
  */

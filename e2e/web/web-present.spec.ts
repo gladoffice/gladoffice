@@ -12,8 +12,11 @@ async function designReady(page: Page) {
   return page.frameLocator('iframe[data-editor-kind="design"]').last()
 }
 
-/** a new website, made from the first template the editor's Templates panel finds */
-async function fromTemplate(page: Page, query: string, category?: RegExp) {
+/**
+ * a new website, made from the first template the editor's Templates panel finds; `ready`:
+ * what shows once it is the template (default: its second page)
+ */
+async function fromTemplate(page: Page, query: string, category?: RegExp, ready?: string) {
   await page.locator('.create-card.web').click()
   const frame = await designReady(page)
   const search = frame.getByPlaceholder('Search templates')
@@ -26,7 +29,7 @@ async function fromTemplate(page: Page, query: string, category?: RegExp) {
   await search.fill(query)
   await expect(frame.getByText('Searching…', { exact: true })).toHaveCount(0)
   await frame.locator('button.template-tile[title]').first().click()
-  await expect(frame.locator('[data-page-thumb][data-page-index="1"]')).toBeVisible()
+  await expect(frame.locator(ready ?? '[data-page-thumb][data-page-index="1"]')).toBeVisible()
   return frame
 }
 
@@ -345,7 +348,8 @@ for (const [name, kind] of [
     page.on('console', (m) => {
       if (m.type() === 'error' && !isReportOnlyNotice(m.text())) errors.push(m.text())
     })
-    const frame = await fromTemplate(page, name)
+    // a one-page site: its stage's switch in the status bar says the template is in
+    const frame = await fromTemplate(page, name, undefined, '[data-stage-toggle]')
     await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
     const shown = frame.locator('[data-web-present-frame]')
     await expect(shown).toHaveAttribute('data-web-present-shown', 'true', { timeout: 30_000 })
@@ -369,6 +373,19 @@ for (const [name, kind] of [
       return shown.screenshot()
     }
     const top = await picture(0)
+    // the stage draws something: without its backdrop the frame looks different
+    await site
+      .locator('body')
+      .evaluate(() =>
+        document.head.insertAdjacentHTML(
+          'beforeend',
+          '<style id="no-stage">.gladoffice-stage-backdrop{visibility:hidden!important}</style>',
+        ),
+      )
+    expect((await shown.screenshot()).equals(top)).toBe(false)
+    await site.locator('body').evaluate(() => document.getElementById('no-stage')!.remove())
+    // a model's object is drawn by WebGL in the layer
+    if (kind === 'model') await expect(layer.locator('canvas')).toHaveCount(1)
     const down = await picture(900)
     await testInfo.attach(`stage-${kind}-top.png`, { body: top, contentType: 'image/png' })
     await testInfo.attach(`stage-${kind}-down.png`, { body: down, contentType: 'image/png' })
