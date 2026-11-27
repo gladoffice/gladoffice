@@ -66,7 +66,7 @@ export function semanticDate(source: string, lang: string): string | undefined {
   if (numbers.length !== 2) return
   const year = numbers.find((number) => number.length === 4)
   if (!year) return
-  const monthName = text.replace(/[\d\s.,/\-]/gu, '').toLocaleLowerCase(lang)
+  const monthName = text.replace(/[\d\s.,/-]/gu, '').toLocaleLowerCase(lang)
   for (let i = 0; i < 12; i++)
     if (
       ['long', 'short'].some(

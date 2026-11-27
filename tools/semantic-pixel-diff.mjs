@@ -176,7 +176,9 @@ try {
     await capture.setViewportSize({ width, height: 900 })
     const response = await capture.goto(captureOrigin + '/' + path, { timeout: 120_000 })
     if (!response?.ok()) throw new Error(`Cannot open ${path}: ${response?.status()}`)
+    // runs in the page: its document, not Node's
     await capture.evaluate(async () => {
+      const { document, requestAnimationFrame } = globalThis
       await document.fonts.ready
       await Promise.all(Array.from(document.images, (image) => image.decode().catch(() => {})))
       await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))

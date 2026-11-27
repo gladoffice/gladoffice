@@ -3,7 +3,13 @@
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, AutoLayout, CanvasElement } from '../../types'
 import { setOverride } from '../../layout/breakpoints'
-import { createDocument, createImage, createLine, createShape, createText } from '../../utils/factory'
+import {
+  createDocument,
+  createImage,
+  createLine,
+  createShape,
+  createText,
+} from '../../utils/factory'
 import { buildHtmlFiles } from './bundle'
 import { schemeExport } from './scheme'
 import { contrastRatio } from '../../utils/color'
@@ -22,18 +28,38 @@ function site(elements: CanvasElement[], auto = true): ArtboardDocument {
   const doc = createDocument({ name: 'Site', width: 1440, height: 900 })
   doc.kind = 'site'
   doc.pages[0]!.elements = elements
-  if (auto) doc.pages[0]!.autoLayout = al({ direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 } })
+  if (auto)
+    doc.pages[0]!.autoLayout = al({
+      direction: 'column',
+      gap: 0,
+      padding: { t: 0, r: 0, b: 0, l: 0 },
+    })
   return doc
 }
 
 const group = (id: string, children: CanvasElement[], more: object = {}): CanvasElement =>
-  ({ id, type: 'group', x: 0, y: 0, width: 1440, height: 200, rotation: 0, opacity: 1, children, ...more }) as never
+  ({
+    id,
+    type: 'group',
+    x: 0,
+    y: 0,
+    width: 1440,
+    height: 200,
+    rotation: 0,
+    opacity: 1,
+    children,
+    ...more,
+  }) as never
 
 const page = (doc: ArtboardDocument) => buildHtmlFiles(doc, 'site').get('index.html') as string
 
 describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
   it('an auto-layout group exports as flex', () => {
-    const html = page(site([group('row', [createShape({ id: 'a' }), createShape({ id: 'b' })], { autoLayout: al() })]))
+    const html = page(
+      site([
+        group('row', [createShape({ id: 'a' }), createShape({ id: 'b' })], { autoLayout: al() }),
+      ]),
+    )
     expect(html).toContain('display:flex;flex-direction:row;column-gap:calc(24 * var(--s, 1px))')
     expect(html).toContain('al-in')
     expect(html).not.toContain('artboard-scale" style="transform')
@@ -46,65 +72,136 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
   })
 
   it('a fixed box in a column never outgrows its line less its side margins', () => {
-    const a = { ...createShape({ id: 'a', width: 800 }), layout: { width: 'fixed' as const, margin: { t: 0, r: 0, b: 0, l: 460 } } }
+    const a = {
+      ...createShape({ id: 'a', width: 800 }),
+      layout: { width: 'fixed' as const, margin: { t: 0, r: 0, b: 0, l: 460 } },
+    }
     const b = { ...createShape({ id: 'b', width: 800 }), layout: { width: 'fixed' as const } }
     const html = page(site([group('col', [a, b], { autoLayout: al({ direction: 'column' }) })]))
-    expect(html).toMatch(/<div[^>]*data-el-id="a"[^>]*max-width: ?calc\(100% - calc\(460 \* var\(--s, 1px\)\)\)/)
+    expect(html).toMatch(
+      /<div[^>]*data-el-id="a"[^>]*max-width: ?calc\(100% - calc\(460 \* var\(--s, 1px\)\)\)/,
+    )
     expect(html).toMatch(/<div[^>]*data-el-id="b"[^>]*max-width: ?100%/)
   })
 
   it('right-to-left pages mirror every inline-direction spacing', () => {
     // a padding's and a margin's `l` is the start side: the right of an Arabic page
-    const t = { ...createText({ id: 't', text: 'مرحبا بكم في معرض الكتاب السنوي', width: 400 }), layout: { width: 'fixed' as const, margin: { t: 0, r: 0, b: 0, l: 30 } } }
-    const row = setOverride(group('row', [t], { autoLayout: al({ padding: { t: 10, r: 20, b: 10, l: 80 } }) }), 'phone', {
-      autoLayout: { padding: { t: 10, r: 0, b: 10, l: 16 } },
-    })
+    const t = {
+      ...createText({ id: 't', text: 'مرحبا بكم في معرض الكتاب السنوي', width: 400 }),
+      layout: { width: 'fixed' as const, margin: { t: 0, r: 0, b: 0, l: 30 } },
+    }
+    const row = setOverride(
+      group('row', [t], { autoLayout: al({ padding: { t: 10, r: 20, b: 10, l: 80 } }) }),
+      'phone',
+      {
+        autoLayout: { padding: { t: 10, r: 0, b: 10, l: 16 } },
+      },
+    )
     const html = page(site([row]))
     expect(html).toContain('dir="rtl"')
     const s = (n: number) => `calc(${n} * var(--s, 1px))`
     expect(html).toContain(`padding:${s(10)} ${s(80)} ${s(10)} ${s(20)}`)
-    expect(html).toMatch(/<div[^>]*data-el-id="t"[^>]*margin: ?0px calc\(30 \* var\(--s, 1px\)\) 0px 0px/)
-    expect(html).toContain(`[data-el-id="row"]>.al-in{padding:${s(10)} ${s(16)} ${s(10)} 0px!important}`)
+    expect(html).toMatch(
+      /<div[^>]*data-el-id="t"[^>]*margin: ?0px calc\(30 \* var\(--s, 1px\)\) 0px 0px/,
+    )
+    expect(html).toContain(
+      `[data-el-id="row"]>.al-in{padding:${s(10)} ${s(16)} ${s(10)} 0px!important}`,
+    )
   })
 
   it('a narrower child at the start of a right-to-left column moves in from the right on a wide window', () => {
-    const t = { ...createText({ id: 't', text: 'مرحبا بكم في معرض الكتاب السنوي', width: 1200 }), layout: { width: 'fixed' as const, margin: { t: 0, r: 0, b: 0, l: 80 } } }
-    const html = page(site([group('col', [t], { autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }), layout: { width: 'fill' } })]))
+    const t = {
+      ...createText({ id: 't', text: 'مرحبا بكم في معرض الكتاب السنوي', width: 1200 }),
+      layout: { width: 'fixed' as const, margin: { t: 0, r: 0, b: 0, l: 80 } },
+    }
+    const html = page(
+      site([
+        group('col', [t], {
+          autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }),
+          layout: { width: 'fill' },
+        }),
+      ]),
+    )
     // the start margin (right) widens with the window; the left stays
-    expect(html).toMatch(/<div[^>]*data-el-id="t"[^>]*margin: ?0px calc\(calc\(80 \* var\(--s, 1px\)\) \+ max\(0px, calc\(50% - 720px\)\)\) 0px 0px/)
+    expect(html).toMatch(
+      /<div[^>]*data-el-id="t"[^>]*margin: ?0px calc\(calc\(80 \* var\(--s, 1px\)\) \+ max\(0px, calc\(50% - 720px\)\)\) 0px 0px/,
+    )
   })
 
   it('a ratio box takes its height from its ratio alone, never from its content', () => {
-    const a = { ...createShape({ id: 'a', width: 1440, height: 32 }), layout: { width: 'fill' as const, height: 'ratio' as const } }
+    const a = {
+      ...createShape({ id: 'a', width: 1440, height: 32 }),
+      layout: { width: 'fill' as const, height: 'ratio' as const },
+    }
     const html = page(site([group('col', [a], { autoLayout: al({ direction: 'column' }) })]))
-    expect(html).toMatch(/<div[^>]*data-el-id="a"[^>]*aspect-ratio: ?1440 \/ 32;[^>]*min-height: ?0px/)
+    expect(html).toMatch(
+      /<div[^>]*data-el-id="a"[^>]*aspect-ratio: ?1440 \/ 32;[^>]*min-height: ?0px/,
+    )
   })
 
   it('text under 12 px reads at least 12 px below 390 px and as designed from 390 px up', () => {
-    const small = { ...createText({ id: 's', text: 'Fine print', fontSize: 11 }), layout: { width: 'fill' as const } }
-    const shrunk = setOverride({ ...createText({ id: 'p', text: 'Phone label', fontSize: 14 }), layout: { width: 'fill' as const } }, 'phone', { fontSize: 10 })
-    const body = { ...createText({ id: 'b', text: 'Body', fontSize: 16 }), layout: { width: 'fill' as const } }
-    const html = page(site([group('col', [small, shrunk, body], { autoLayout: al({ direction: 'column' }) })]))
+    const small = {
+      ...createText({ id: 's', text: 'Fine print', fontSize: 11 }),
+      layout: { width: 'fill' as const },
+    }
+    const shrunk = setOverride(
+      {
+        ...createText({ id: 'p', text: 'Phone label', fontSize: 14 }),
+        layout: { width: 'fill' as const },
+      },
+      'phone',
+      { fontSize: 10 },
+    )
+    const body = {
+      ...createText({ id: 'b', text: 'Body', fontSize: 16 }),
+      layout: { width: 'fill' as const },
+    }
+    const html = page(
+      site([group('col', [small, shrunk, body], { autoLayout: al({ direction: 'column' }) })]),
+    )
     expect(html).toContain('@media (max-width:389.98px){.al-page{--fmin:12px}}')
-    expect(html).toMatch(/data-el-id="s"[^]*?font-size: ?max\(var\(--fmin, ?0px\), ?calc\(11 \* var\(--fu, ?1px\)\)\)/)
-    expect(html).toMatch(/data-el-id="p"[^]*?font-size: ?max\(var\(--fmin, ?0px\), ?calc\(14 \* var\(--fu, ?1px\)\)\)/)
+    expect(html).toMatch(
+      /data-el-id="s"[^]*?font-size: ?max\(var\(--fmin, ?0px\), ?calc\(11 \* var\(--fu, ?1px\)\)\)/,
+    )
+    expect(html).toMatch(
+      /data-el-id="p"[^]*?font-size: ?max\(var\(--fmin, ?0px\), ?calc\(14 \* var\(--fu, ?1px\)\)\)/,
+    )
     expect(html).toMatch(/data-el-id="b"[^]*?font-size: ?calc\(16 \* var\(--fu, ?1px\)\)/)
   })
 
   it("a breakpoint's text size never computes under its designed size", () => {
     // 12 / 14 = 0.857142…: rounded down to 0.8571 the phone size read 11.9994 px
-    const label = setOverride({ ...createText({ id: 'l', text: 'TIME', fontSize: 14 }), layout: { width: 'fill' as const } }, 'phone', { fontSize: 12 })
+    const label = setOverride(
+      {
+        ...createText({ id: 'l', text: 'TIME', fontSize: 14 }),
+        layout: { width: 'fill' as const },
+      },
+      'phone',
+      { fontSize: 12 },
+    )
     const html = page(site([group('col', [label], { autoLayout: al({ direction: 'column' }) })]))
-    const fu = [...html.matchAll(/\[data-el-id="l"\]\{[^}]*--fu: ?([0-9.]+)px/g)].map((m) => Number(m[1]))
+    const fu = [...html.matchAll(/\[data-el-id="l"\]\{[^}]*--fu: ?([0-9.]+)px/g)].map((m) =>
+      Number(m[1]),
+    )
     expect(fu.length).toBeGreaterThan(0)
     for (const k of fu) expect(14 * k).toBeGreaterThanOrEqual(12)
   })
 
   it('a section picture under its text shows whole above the text on a phone', () => {
     const fullBleed = { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } } as const
-    const ground = { ...createShape({ id: 'ground', x: 0, y: 0, width: 1440, height: 760 }), layout: fullBleed }
-    const photo = { ...createImage({ src: 'photo.webp', id: 'photo', x: 0, y: 0, width: 1440, height: 760 }), cropX: 0.7, layout: fullBleed }
-    const title = { ...createText({ id: 'title', text: 'A whole world' }), layout: { width: 'fill' as const } }
+    const ground = {
+      ...createShape({ id: 'ground', x: 0, y: 0, width: 1440, height: 760 }),
+      layout: fullBleed,
+    }
+    const photo = {
+      ...createImage({ src: 'photo.webp', id: 'photo', x: 0, y: 0, width: 1440, height: 760 }),
+      cropX: 0.7,
+      layout: fullBleed,
+    }
+    const title = {
+      ...createText({ id: 'title', text: 'A whole world' }),
+      layout: { width: 'fill' as const },
+    }
     const hero = group('hero', [ground, photo, title], {
       height: 760,
       autoLayout: al({ direction: 'column', padding: { t: 40, r: 20, b: 40, l: 20 } }),
@@ -113,35 +210,72 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     const html = page(site([hero]))
     const phone = html.slice(html.indexOf('@media (max-width:639.98px){'))
     // the picture: a band at the top in its design proportions (at least half its width high)
-    expect(phone).toContain('[data-el-id="photo"]{bottom:auto!important;height:auto!important;aspect-ratio:1440 / 760!important}')
+    expect(phone).toContain(
+      '[data-el-id="photo"]{bottom:auto!important;height:auto!important;aspect-ratio:1440 / 760!important}',
+    )
     // the text starts under the band
-    expect(phone).toContain('[data-el-id="hero"]>.al-in{padding-top:calc(calc(40 * var(--s, 1px)) + 52.7778%)!important}')
+    expect(phone).toContain(
+      '[data-el-id="hero"]>.al-in{padding-top:calc(calc(40 * var(--s, 1px)) + 52.7778%)!important}',
+    )
     // under the text the picture as before: the same crop, the ground behind it hidden
-    expect(phone).toMatch(/\[data-el-id="hero"\]>\.al-in::before\{content:""!important;position:absolute!important;inset:0!important;background:url\("[^"]*photo\.webp"\) 70% 50% \/ cover no-repeat!important\}/)
+    expect(phone).toMatch(
+      /\[data-el-id="hero"\]>\.al-in::before\{content:""!important;position:absolute!important;inset:0!important;background:url\("[^"]*photo\.webp"\) 70% 50% \/ cover no-repeat!important\}/,
+    )
     expect(phone).toContain('[data-el-id="ground"]{visibility:hidden!important}')
     // desktop and tablet keep the design
-    expect(html.slice(0, html.indexOf('@media (max-width:639.98px){'))).not.toContain('::before{content:""')
+    expect(html.slice(0, html.indexOf('@media (max-width:639.98px){'))).not.toContain(
+      '::before{content:""',
+    )
   })
 
   it('a section picture under the menu stays the ground on a phone', () => {
     const fullBleed = { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } } as const
-    const photo = { ...createImage({ src: 'photo.webp', id: 'photo', x: 0, y: 0, width: 1440, height: 760 }), layout: fullBleed }
-    const nav = setOverride(group('nav', [createText({ id: 'home', text: 'Home', link: { kind: 'url', url: '#' } } as never)], { autoLayout: al() }), 'phone', { collapse: true })
-    const hero = group('hero', [photo, nav], { height: 760, autoLayout: al({ direction: 'column' }), layout: { width: 'fill', height: 'hug' } })
+    const photo = {
+      ...createImage({ src: 'photo.webp', id: 'photo', x: 0, y: 0, width: 1440, height: 760 }),
+      layout: fullBleed,
+    }
+    const nav = setOverride(
+      group(
+        'nav',
+        [createText({ id: 'home', text: 'Home', link: { kind: 'url', url: '#' } } as never)],
+        { autoLayout: al() },
+      ),
+      'phone',
+      { collapse: true },
+    )
+    const hero = group('hero', [photo, nav], {
+      height: 760,
+      autoLayout: al({ direction: 'column' }),
+      layout: { width: 'fill', height: 'hug' },
+    })
     expect(page(site([hero]))).not.toContain('[data-el-id="photo"]{bottom:auto')
   })
 
   it('breakpoint overrides become media rules', () => {
-    const row = setOverride(group('row', [createShape({ id: 'a' })], { autoLayout: al() }), 'phone', {
-      autoLayout: { direction: 'column' },
-    })
+    const row = setOverride(
+      group('row', [createShape({ id: 'a' })], { autoLayout: al() }),
+      'phone',
+      {
+        autoLayout: { direction: 'column' },
+      },
+    )
     const html = page(site([row]))
-    expect(html).toMatch(/@media \(max-width:639\.98px\)\{\n[^}]*\[data-el-id="row"\]>\.al-in\{flex-direction:column!important/)
+    expect(html).toMatch(
+      /@media \(max-width:639\.98px\)\{\n[^}]*\[data-el-id="row"\]>\.al-in\{flex-direction:column!important/,
+    )
   })
 
   it('orders at a breakpoint start at 0, so grounds and the page texture stay behind a section moved first', () => {
-    const a = group('a', [createText({ id: 'a-t', text: 'A' })], { autoLayout: al({ direction: 'column' }) })
-    const b = setOverride(group('b', [createText({ id: 'b-t', text: 'B' })], { autoLayout: al({ direction: 'column' }) }), 'phone', { order: -5 })
+    const a = group('a', [createText({ id: 'a-t', text: 'A' })], {
+      autoLayout: al({ direction: 'column' }),
+    })
+    const b = setOverride(
+      group('b', [createText({ id: 'b-t', text: 'B' })], {
+        autoLayout: al({ direction: 'column' }),
+      }),
+      'phone',
+      { order: -5 },
+    )
     const html = page(site([a, b]))
     const phone = html.slice(html.indexOf('@media (max-width:639.98px){'))
     expect(phone).toMatch(/\[data-el-id="b"\]\{[^}]*order:0!important/)
@@ -151,23 +285,41 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
 
   it("a panel behind a row's column follows the column where the row stacks", () => {
     const panel = {
-      ...createShape({ id: 'panel', x: 720, y: 0, width: 720, height: 600, shapeId: 'rect', fill: '#274d62' }),
+      ...createShape({
+        id: 'panel',
+        x: 720,
+        y: 0,
+        width: 720,
+        height: 600,
+        shapeId: 'rect',
+        fill: '#274d62',
+      }),
       layout: { absolute: true, constraints: { h: 'scale' as const, v: 'scale' as const } },
     }
     const col = (id: string, x: number, color: string) =>
-      group(id, [createText({ id: `${id}-t`, x: 0, y: 0, width: 600, height: 40, text: 'Words', color })], {
-        x,
-        y: 10,
-        width: 660,
-        height: 580,
-        autoLayout: al({ direction: 'column' }),
-      })
+      group(
+        id,
+        [createText({ id: `${id}-t`, x: 0, y: 0, width: 600, height: 40, text: 'Words', color })],
+        {
+          x,
+          y: 10,
+          width: 660,
+          height: 580,
+          autoLayout: al({ direction: 'column' }),
+        },
+      )
     const row = setOverride(
-      group('row', [col('left', 20, '#111111'), col('right', 740, '#ffffff')], { height: 600, autoLayout: al() }),
+      group('row', [col('left', 20, '#111111'), col('right', 740, '#ffffff')], {
+        height: 600,
+        autoLayout: al(),
+      }),
       'phone',
       { autoLayout: { direction: 'column' } },
     )
-    const sec = group('sec', [panel, row], { height: 600, autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }) })
+    const sec = group('sec', [panel, row], {
+      height: 600,
+      autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }),
+    })
     const html = page(site([sec]))
     const dom = new DOMParser().parseFromString(html, 'text/html')
     // the right column carries the panel's colour, shown where the row stacks
@@ -178,53 +330,129 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(phone).toMatch(/\[data-el-id="right"\]>\[data-gl-col\]\{display:block!important/)
     expect(phone).toMatch(/\[data-el-id="panel"\]\{display:none!important/)
     // and nowhere wider
-    expect(html.slice(0, html.indexOf('@media (max-width:639.98px){'))).not.toMatch(/\[data-gl-col\]\{display:block/)
+    expect(html.slice(0, html.indexOf('@media (max-width:639.98px){'))).not.toMatch(
+      /\[data-gl-col\]\{display:block/,
+    )
   })
 
   it('a tilted or shaped panel follows its column too', () => {
     const panel = {
-      ...createShape({ id: 'panel', x: 720, y: 0, width: 720, height: 600, shapeId: 'ticket', fill: '#274d62' }),
+      ...createShape({
+        id: 'panel',
+        x: 720,
+        y: 0,
+        width: 720,
+        height: 600,
+        shapeId: 'ticket',
+        fill: '#274d62',
+      }),
       rotation: 2,
       layout: { absolute: true, constraints: { h: 'scale' as const, v: 'scale' as const } },
     }
     const col = (id: string, x: number) =>
-      group(id, [createText({ id: `${id}-t`, x: 0, y: 0, width: 600, height: 40, text: 'Words', color: '#ffffff' })], {
-        x,
-        y: 10,
-        width: 660,
-        height: 580,
-        autoLayout: al({ direction: 'column' }),
-      })
-    const row = setOverride(group('row', [col('left', 20), col('right', 740)], { height: 600, autoLayout: al() }), 'phone', {
-      autoLayout: { direction: 'column' },
+      group(
+        id,
+        [
+          createText({
+            id: `${id}-t`,
+            x: 0,
+            y: 0,
+            width: 600,
+            height: 40,
+            text: 'Words',
+            color: '#ffffff',
+          }),
+        ],
+        {
+          x,
+          y: 10,
+          width: 660,
+          height: 580,
+          autoLayout: al({ direction: 'column' }),
+        },
+      )
+    const row = setOverride(
+      group('row', [col('left', 20), col('right', 740)], { height: 600, autoLayout: al() }),
+      'phone',
+      {
+        autoLayout: { direction: 'column' },
+      },
+    )
+    const sec = group('sec', [panel, row], {
+      height: 600,
+      autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }),
     })
-    const sec = group('sec', [panel, row], { height: 600, autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }) })
     const dom = new DOMParser().parseFromString(page(site([sec])), 'text/html')
-    expect(dom.querySelector('[data-el-id="right"] > [data-gl-col]')?.getAttribute('style')).toMatch(/background-color:#274d62/i)
+    expect(
+      dom.querySelector('[data-el-id="right"] > [data-gl-col]')?.getAttribute('style'),
+    ).toMatch(/background-color:#274d62/i)
   })
 
   it("a panel never paints a column that lies on a nearer frame's own ground", () => {
     const panel = {
-      ...createShape({ id: 'paper', x: 60, y: 0, width: 1320, height: 900, shapeId: 'rect', fill: '#edf0e8' }),
-      layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } },
+      ...createShape({
+        id: 'paper',
+        x: 60,
+        y: 0,
+        width: 1320,
+        height: 900,
+        shapeId: 'rect',
+        fill: '#edf0e8',
+      }),
+      layout: {
+        absolute: true,
+        constraints: { h: 'left-right' as const, v: 'top-bottom' as const },
+      },
     }
     const ground = {
-      ...createShape({ id: 'band-ground', x: 0, y: 0, width: 1440, height: 300, shapeId: 'rect', fill: '#255485' }),
-      layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } },
+      ...createShape({
+        id: 'band-ground',
+        x: 0,
+        y: 0,
+        width: 1440,
+        height: 300,
+        shapeId: 'rect',
+        fill: '#255485',
+      }),
+      layout: {
+        absolute: true,
+        constraints: { h: 'left-right' as const, v: 'top-bottom' as const },
+      },
     }
     const cols = setOverride(
-      group('cols', [createText({ id: 'on-band', x: 0, y: 0, width: 600, height: 40, text: 'Words', color: '#edf0e8' })], {
-        x: 80,
-        y: 40,
-        width: 1280,
-        height: 200,
-        autoLayout: al(),
-      }),
+      group(
+        'cols',
+        [
+          createText({
+            id: 'on-band',
+            x: 0,
+            y: 0,
+            width: 600,
+            height: 40,
+            text: 'Words',
+            color: '#edf0e8',
+          }),
+        ],
+        {
+          x: 80,
+          y: 40,
+          width: 1280,
+          height: 200,
+          autoLayout: al(),
+        },
+      ),
       'phone',
       { autoLayout: { direction: 'column' } },
     )
-    const band = group('band', [ground, cols], { y: 500, height: 300, autoLayout: al({ direction: 'column', padding: { t: 40, r: 0, b: 0, l: 0 } }) })
-    const sec = group('sec', [panel, band], { height: 900, autoLayout: al({ direction: 'column', padding: { t: 500, r: 0, b: 0, l: 0 } }) })
+    const band = group('band', [ground, cols], {
+      y: 500,
+      height: 300,
+      autoLayout: al({ direction: 'column', padding: { t: 40, r: 0, b: 0, l: 0 } }),
+    })
+    const sec = group('sec', [panel, band], {
+      height: 900,
+      autoLayout: al({ direction: 'column', padding: { t: 500, r: 0, b: 0, l: 0 } }),
+    })
     const html = page(site([sec]))
     expect(html).not.toMatch(/data-scheme-owner="paper"/)
   })
@@ -232,38 +460,93 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
   it("a panel never paints a text drawn on a card's own inset ground", () => {
     const panel = setOverride(
       {
-        ...createShape({ id: 'band', x: 0, y: 0, width: 1440, height: 600, shapeId: 'rect', fill: '#dde5d3' }),
+        ...createShape({
+          id: 'band',
+          x: 0,
+          y: 0,
+          width: 1440,
+          height: 600,
+          shapeId: 'rect',
+          fill: '#dde5d3',
+        }),
         layout: { absolute: true, constraints: { h: 'scale' as const, v: 'scale' as const } },
       },
       'tablet',
       { hidden: true },
     )
     const cardBg = {
-      ...createShape({ id: 'card-bg', x: 0, y: 25, width: 1280, height: 250, shapeId: 'rounded-rect', fill: '#fffdf9' }),
-      layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } },
+      ...createShape({
+        id: 'card-bg',
+        x: 0,
+        y: 25,
+        width: 1280,
+        height: 250,
+        shapeId: 'rounded-rect',
+        fill: '#fffdf9',
+      }),
+      layout: {
+        absolute: true,
+        constraints: { h: 'left-right' as const, v: 'top-bottom' as const },
+      },
     }
-    const t = (id: string, y: number) => createText({ id, x: 50, y, width: 400, height: 30, text: 'Words', color: '#2f4a3a' })
-    const card = group('card', [cardBg, t('on-card', 60), t('on-card-2', 200)], { x: 80, y: 200, width: 1280, height: 280, autoLayout: al({ direction: 'column' }) })
-    const sec = group('sec', [panel, card], { height: 600, autoLayout: al({ direction: 'column', padding: { t: 200, r: 80, b: 0, l: 80 } }) })
+    const t = (id: string, y: number) =>
+      createText({ id, x: 50, y, width: 400, height: 30, text: 'Words', color: '#2f4a3a' })
+    const card = group('card', [cardBg, t('on-card', 60), t('on-card-2', 200)], {
+      x: 80,
+      y: 200,
+      width: 1280,
+      height: 280,
+      autoLayout: al({ direction: 'column' }),
+    })
+    const sec = group('sec', [panel, card], {
+      height: 600,
+      autoLayout: al({ direction: 'column', padding: { t: 200, r: 80, b: 0, l: 80 } }),
+    })
     expect(page(site([sec]))).not.toMatch(/data-scheme-owner="band"/)
   })
 
   it('a page-level panel hidden at a breakpoint follows the columns lying wholly on it', () => {
     const panel = setOverride(
       {
-        ...createShape({ id: 'dark-field', x: 0, y: 400, width: 1440, height: 800, shapeId: 'rect', fill: '#164236' }),
+        ...createShape({
+          id: 'dark-field',
+          x: 0,
+          y: 400,
+          width: 1440,
+          height: 800,
+          shapeId: 'rect',
+          fill: '#164236',
+        }),
         layout: { absolute: true, constraints: { h: 'left' as const, v: 'top' as const } },
       },
       'tablet',
       { hidden: true },
     )
-    const t = (id: string, y: number, color: string) => createText({ id, x: 0, y, width: 600, height: 40, text: 'Words', color })
-    const top = group('top', [t('on-page', 0, '#164236')], { x: 40, y: 40, width: 1360, height: 100, autoLayout: al({ direction: 'column' }) })
-    const low = group('low', [t('on-field', 0, '#ffffff')], { x: 40, y: 600, width: 1360, height: 100, autoLayout: al({ direction: 'column' }) })
-    const sec = group('sec', [top, low], { height: 1200, autoLayout: al({ direction: 'column', padding: { t: 40, r: 40, b: 0, l: 40 } }) })
+    const t = (id: string, y: number, color: string) =>
+      createText({ id, x: 0, y, width: 600, height: 40, text: 'Words', color })
+    const top = group('top', [t('on-page', 0, '#164236')], {
+      x: 40,
+      y: 40,
+      width: 1360,
+      height: 100,
+      autoLayout: al({ direction: 'column' }),
+    })
+    const low = group('low', [t('on-field', 0, '#ffffff')], {
+      x: 40,
+      y: 600,
+      width: 1360,
+      height: 100,
+      autoLayout: al({ direction: 'column' }),
+    })
+    const sec = group('sec', [top, low], {
+      height: 1200,
+      autoLayout: al({ direction: 'column', padding: { t: 40, r: 40, b: 0, l: 40 } }),
+    })
     const html = page(site([panel, sec]))
     const dom = new DOMParser().parseFromString(html, 'text/html')
-    expect(dom.querySelector('[data-el-id="low"] > [data-gl-col]')?.getAttribute('style')).toMatch(/background-color:#164236/i)
+    expect(dom.querySelector('[data-el-id="low"] > [data-gl-col]')?.getAttribute('style')).toMatch(
+      /background-color:#164236/i,
+    )
     // the section is partly on the page's own colour: neither it nor its first column takes the panel's
     expect(dom.querySelector('[data-el-id="sec"] > [data-gl-col]')).toBeNull()
     expect(dom.querySelector('[data-el-id="top"] > [data-gl-col]')).toBeNull()
@@ -272,62 +555,185 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
   })
 
   it('a hug group with only absolute children exports its design aspect ratio', () => {
-    const pic = { ...createImage({ id: 'pic', width: 1440, height: 960, src: '' }), layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } } }
+    const pic = {
+      ...createImage({ id: 'pic', width: 1440, height: 960, src: '' }),
+      layout: {
+        absolute: true,
+        constraints: { h: 'left-right' as const, v: 'top-bottom' as const },
+      },
+    }
     const section = setOverride(
-      group('s', [pic], { height: 960, autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }), layout: { width: 'fill', height: 'hug', minHeight: 960 } }),
+      group('s', [pic], {
+        height: 960,
+        autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }),
+        layout: { width: 'fill', height: 'hug', minHeight: 960 },
+      }),
       'tablet',
       { layout: { minHeight: 0 } },
     )
     const html = page(site([section]))
     expect(html).toMatch(/<div[^>]*data-el-id="s"[^>]*aspect-ratio: ?1440 \/ 960/)
     // the floor goes at tablet, the proportions stay
-    expect(html).toMatch(/@media \(max-width:1023\.98px\)\{[^@]*\[data-el-id="s"\]\{min-height:0px!important\}/)
+    expect(html).toMatch(
+      /@media \(max-width:1023\.98px\)\{[^@]*\[data-el-id="s"\]\{min-height:0px!important\}/,
+    )
     // a group with content in flow hugs it
     const t = createText({ id: 't', text: 'Hello' })
-    const html2 = page(site([group('s2', [pic, t], { autoLayout: al({ direction: 'column' }), layout: { width: 'fill', height: 'hug' } })]))
+    const html2 = page(
+      site([
+        group('s2', [pic, t], {
+          autoLayout: al({ direction: 'column' }),
+          layout: { width: 'fill', height: 'hug' },
+        }),
+      ]),
+    )
     expect(html2).not.toMatch(/<div[^>]*data-el-id="s2"[^>]*aspect-ratio/)
   })
 
   it('a hug group of only lines exports its design height', () => {
-    const rule = { ...createLine({ id: 'rule', width: 1440, height: 2 }), layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } } }
-    const html = page(site([group('r', [rule], { height: 2, autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }), layout: { width: 'fill', height: 'hug' } })]))
+    const rule = {
+      ...createLine({ id: 'rule', width: 1440, height: 2 }),
+      layout: {
+        absolute: true,
+        constraints: { h: 'left-right' as const, v: 'top-bottom' as const },
+      },
+    }
+    const html = page(
+      site([
+        group('r', [rule], {
+          height: 2,
+          autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }),
+          layout: { width: 'fill', height: 'hug' },
+        }),
+      ]),
+    )
     expect(html).toMatch(/<div[^>]*data-el-id="r"[^>]*height: ?2px/)
     expect(html).not.toMatch(/<div[^>]*data-el-id="r"[^>]*aspect-ratio/)
   })
 
   it('a collapsed nav exports a details menu', () => {
-    const link = (id: string) => ({ ...createText({ id, text: id, role: 'nav' }), link: { page: doc.pages[0]!.id } })
+    const link = (id: string) => ({
+      ...createText({ id, text: id, role: 'nav' }),
+      link: { page: doc.pages[0]!.id },
+    })
     const doc = site([])
-    const nav = setOverride(group('nav', [link('Home'), link('About')], { autoLayout: al() }), 'tablet', { collapse: true })
+    const nav = setOverride(
+      group('nav', [link('Home'), link('About')], { autoLayout: al() }),
+      'tablet',
+      { collapse: true },
+    )
     doc.pages[0]!.elements = [nav]
     const html = page(doc)
     expect(html).toContain('<details class="al-menu"')
     // a menu only adds rules: scoped to the tablet's own range (the phone states its own)
-    expect(html).toMatch(/@media \(min-width:640px\) and \(max-width:1023\.98px\)\{[^@]*\[data-el-id="nav"\]>\.al-in\{display:none!important/)
-    expect(html).toMatch(/@media \(max-width:639\.98px\)\{[^@]*\[data-el-id="nav"\]>\.al-in\{display:none!important/)
+    expect(html).toMatch(
+      /@media \(min-width:640px\) and \(max-width:1023\.98px\)\{[^@]*\[data-el-id="nav"\]>\.al-in\{display:none!important/,
+    )
+    expect(html).toMatch(
+      /@media \(max-width:639\.98px\)\{[^@]*\[data-el-id="nav"\]>\.al-in\{display:none!important/,
+    )
   })
 
-  describe('the collapsed nav\'s menu (docs/spec/auto-layout.md, Nav)', () => {
-    const LIGHT = { ground: '#f3f6ee', surface: '#ffffff', text: '#153e41', muted: '#b34132', primary: '#153e41', accent: '#f3cd4c', accent2: '#f3cd4c', line: '#153e41' }
-    const DARK = { ground: '#111718', surface: '#1f2526', text: '#e0eeef', muted: '#cab1ac', primary: '#6a9497', accent: '#f3cd4c', accent2: '#f3cd4c', line: '#303739' }
+  describe("the collapsed nav's menu (docs/spec/auto-layout.md, Nav)", () => {
+    const LIGHT = {
+      ground: '#f3f6ee',
+      surface: '#ffffff',
+      text: '#153e41',
+      muted: '#b34132',
+      primary: '#153e41',
+      accent: '#f3cd4c',
+      accent2: '#f3cd4c',
+      line: '#153e41',
+    }
+    const DARK = {
+      ground: '#111718',
+      surface: '#1f2526',
+      text: '#e0eeef',
+      muted: '#cab1ac',
+      primary: '#6a9497',
+      accent: '#f3cd4c',
+      accent2: '#f3cd4c',
+      line: '#303739',
+    }
     /** a bar: a dark ground shape behind a row with a brand and a collapsing run of links */
     function bar(ink: string, ground: string | null) {
       const doc = site([])
       doc.pages[0]!.background = '#F3F6EE'
-      const link = (id: string) => ({ ...createText({ id, text: id, role: 'nav' }), color: ink, x: 0, y: 0, width: 80, height: 24, link: { page: doc.pages[0]!.id } })
-      const links = setOverride(group('links', [link('Home'), link('About')], { autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 0 } }), x: 880, y: 0, width: 400, height: 24, layout: { width: 'fixed', height: 'hug' } }), 'tablet', { collapse: true })
-      const brand = { ...createText({ id: 'brand', text: 'Brand' }), color: ink, x: 0, y: 0, width: 200, height: 24 }
-      const row = group('row', [brand, links], { autoLayout: al({ justify: 'space-between', padding: { t: 0, r: 0, b: 0, l: 0 } }), x: 80, y: 40, width: 1280, height: 24, layout: { width: 'fill', height: 'hug' } })
-      const bg = { ...createShape({ id: 'bar-bg' }), fill: ground ?? 'transparent', x: 0, y: 0, width: 1440, height: 104, layout: { absolute: true } }
-      doc.pages[0]!.elements = [group('nav', ground ? [bg, row] : [row], { autoLayout: al({ direction: 'column', padding: { t: 40, r: 80, b: 40, l: 80 } }), height: 104 })]
+      const link = (id: string) => ({
+        ...createText({ id, text: id, role: 'nav' }),
+        color: ink,
+        x: 0,
+        y: 0,
+        width: 80,
+        height: 24,
+        link: { page: doc.pages[0]!.id },
+      })
+      const links = setOverride(
+        group('links', [link('Home'), link('About')], {
+          autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 0 } }),
+          x: 880,
+          y: 0,
+          width: 400,
+          height: 24,
+          layout: { width: 'fixed', height: 'hug' },
+        }),
+        'tablet',
+        { collapse: true },
+      )
+      const brand = {
+        ...createText({ id: 'brand', text: 'Brand' }),
+        color: ink,
+        x: 0,
+        y: 0,
+        width: 200,
+        height: 24,
+      }
+      const row = group('row', [brand, links], {
+        autoLayout: al({ justify: 'space-between', padding: { t: 0, r: 0, b: 0, l: 0 } }),
+        x: 80,
+        y: 40,
+        width: 1280,
+        height: 24,
+        layout: { width: 'fill', height: 'hug' },
+      })
+      const bg = {
+        ...createShape({ id: 'bar-bg' }),
+        fill: ground ?? 'transparent',
+        x: 0,
+        y: 0,
+        width: 1440,
+        height: 104,
+        layout: { absolute: true },
+      }
+      doc.pages[0]!.elements = [
+        group('nav', ground ? [bg, row] : [row], {
+          autoLayout: al({ direction: 'column', padding: { t: 40, r: 80, b: 40, l: 80 } }),
+          height: 104,
+        }),
+      ]
       return doc
     }
     const vars = (html: string) => {
       const style = /<details class="al-menu"[^>]*style="([^"]*)"/.exec(html)?.[1] ?? ''
-      return Object.fromEntries([...style.matchAll(/(--menu-[a-z]+-[ld]):\s*([^;]+)/g)].map((m) => [m[1], m[2]!.trim().toLowerCase()]))
+      return Object.fromEntries(
+        [...style.matchAll(/(--menu-[a-z]+-[ld]):\s*([^;]+)/g)].map((m) => [
+          m[1],
+          m[2]!.trim().toLowerCase(),
+        ]),
+      )
     }
     const withScheme = (doc: ArtboardDocument) =>
-      buildHtmlFiles(doc, 'site', undefined, 'en', 'Pause', undefined, false, 'Menu', schemeExport({ light: LIGHT, dark: DARK }, 'Switch')).get('index.html') as string
+      buildHtmlFiles(
+        doc,
+        'site',
+        undefined,
+        'en',
+        'Pause',
+        undefined,
+        false,
+        'Menu',
+        schemeExport({ light: LIGHT, dark: DARK }, 'Switch'),
+      ).get('index.html') as string
 
     it('the menu panel takes the ground its links are drawn on', () => {
       const v = vars(page(bar('#F3F6EE', '#153E41')))
@@ -335,11 +741,14 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
       expect(v['--menu-fg-l']).toBe('#f3f6ee')
     })
 
-    it('menu links under 4.5:1 on the panel take the scheme\'s text on its ground, in both schemes', () => {
+    it("menu links under 4.5:1 on the panel take the scheme's text on its ground, in both schemes", () => {
       // the links in the page's own ground colour, drawn on a bar the menu cannot reach
       const doc = bar('#F3F6EE', null)
       const v = vars(withScheme(doc))
-      for (const k of ['l', 'd'] as const) expect(contrastRatio(v[`--menu-fg-${k}`]!, v[`--menu-bg-${k}`]!)).toBeGreaterThanOrEqual(4.5)
+      for (const k of ['l', 'd'] as const)
+        expect(contrastRatio(v[`--menu-fg-${k}`]!, v[`--menu-bg-${k}`]!)).toBeGreaterThanOrEqual(
+          4.5,
+        )
       expect(v['--menu-fg-l']).toBe(LIGHT.text)
       expect(v['--menu-bg-d']).toBe(DARK.ground)
       // the button keeps the links' own colour: it sits on the bar
@@ -398,25 +807,43 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
       expect(v['--menu-fg-d']).toBeUndefined()
     })
 
-    it('the menu panel hangs from the nav\'s inline-end edge and stays inside the window', () => {
+    it("the menu panel hangs from the nav's inline-end edge and stays inside the window", () => {
       const html = page(bar('#F3F6EE', '#153E41'))
-      expect(html).toContain('.al-menu nav{position:absolute;top:auto;inset-inline-start:auto;inset-inline-end:0;')
+      expect(html).toContain(
+        '.al-menu nav{position:absolute;top:auto;inset-inline-start:auto;inset-inline-end:0;',
+      )
       expect(html).toMatch(/\.al-menu nav\{[^}]*max-width:calc\(100vw - 32px\)[^}]*overflow-y:auto/)
       expect(html).toMatch(/\.al-menu nav a\{[^}]*min-height:44px/)
       expect(html).toContain('.al-menu nav a:focus-visible{outline:')
       // the hugging run of links is not positioned where it collapses; the row across the bar is
-      expect(html).toMatch(/@media \(max-width:639\.98px\)\{[^@]*\[data-el-id="links"\]\{position:static!important\}/)
+      expect(html).toMatch(
+        /@media \(max-width:639\.98px\)\{[^@]*\[data-el-id="links"\]\{position:static!important\}/,
+      )
       expect(html).not.toMatch(/\[data-el-id="row"\]\{position:static/)
     })
 
     it('a group filling a row beside the brand is not across the bar: the panel hangs from the row', () => {
       const doc = bar('#F3F6EE', '#153E41')
-      const nav = doc.pages[0]!.elements[0] as unknown as { children: { id: string; children: CanvasElement[] }[] }
+      const nav = doc.pages[0]!.elements[0] as unknown as {
+        children: { id: string; children: CanvasElement[] }[]
+      }
       const row = nav.children.find((c) => c.id === 'row')!
       const links = row.children.find((c) => c.id === 'links')!
-      row.children = row.children.map((c) => (c.id === 'links' ? group('mid', [links], { autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 0 } }), x: 880, width: 400, height: 24, layout: { width: 'fill', height: 'hug' } }) : c))
+      row.children = row.children.map((c) =>
+        c.id === 'links'
+          ? group('mid', [links], {
+              autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 0 } }),
+              x: 880,
+              width: 400,
+              height: 24,
+              layout: { width: 'fill', height: 'hug' },
+            })
+          : c,
+      )
       const html = page(doc)
-      expect(html).toMatch(/@media \(max-width:639\.98px\)\{[^@]*\[data-el-id="mid"\]\{position:static!important\}/)
+      expect(html).toMatch(
+        /@media \(max-width:639\.98px\)\{[^@]*\[data-el-id="mid"\]\{position:static!important\}/,
+      )
       expect(html).not.toMatch(/\[data-el-id="row"\]\{position:static/)
       // the bar holding an open menu stacks above what follows it
       expect(html).toContain('.al-page [data-el-id]:has(details.al-menu[open]){z-index:40}')
@@ -434,19 +861,31 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     })
   })
 
-  it('links never take the browser\'s underline or colour', () => {
+  it("links never take the browser's underline or colour", () => {
     const doc = site([])
-    const t = { ...createText({ id: 'go', text: 'Go', role: 'nav' }), link: { page: doc.pages[0]!.id } }
+    const t = {
+      ...createText({ id: 'go', text: 'Go', role: 'nav' }),
+      link: { page: doc.pages[0]!.id },
+    }
     doc.pages[0]!.elements = [group('row', [t], { autoLayout: al() })]
-    for (const html of [page(doc), page({ ...doc, pages: [{ ...doc.pages[0]!, autoLayout: undefined }] })]) {
-      expect(html).toContain('a.artboard-el,a.artboard-el:visited{color:inherit;text-decoration:none}')
-      expect(html).toMatch(/<a [^>]*class="[^"]*artboard-el[^"]*"[^>]*data-el-id="go"|<a [^>]*data-el-id="go"[^>]*class="[^"]*artboard-el/)
+    for (const html of [
+      page(doc),
+      page({ ...doc, pages: [{ ...doc.pages[0]!, autoLayout: undefined }] }),
+    ]) {
+      expect(html).toContain(
+        'a.artboard-el,a.artboard-el:visited{color:inherit;text-decoration:none}',
+      )
+      expect(html).toMatch(
+        /<a [^>]*class="[^"]*artboard-el[^"]*"[^>]*data-el-id="go"|<a [^>]*data-el-id="go"[^>]*class="[^"]*artboard-el/,
+      )
     }
   })
 
   it('exact layout keeps the fixed export for pages with auto layout', () => {
     const doc = site([group('row', [createShape({ id: 'a' })], { autoLayout: al() })])
-    const fixed = buildHtmlFiles(doc, 'site', undefined, 'en', 'Pause', undefined, true).get('index.html') as string
+    const fixed = buildHtmlFiles(doc, 'site', undefined, 'en', 'Pause', undefined, true).get(
+      'index.html',
+    ) as string
     expect(fixed).not.toContain('al-page')
     expect(fixed).toContain('data-width="1440"')
     expect(page(doc)).toContain('al-page')
@@ -481,7 +920,13 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
       createShape({
         id: 'card',
         y: 300,
-        animation: { effect: 'sticky-stack', trigger: 'scroll', duration: 1000, delay: 0, order: 0 },
+        animation: {
+          effect: 'sticky-stack',
+          trigger: 'scroll',
+          duration: 1000,
+          delay: 0,
+          order: 0,
+        },
       }),
     ])
     const full = document.createElement('div')
@@ -519,13 +964,21 @@ describe('flow export, a zooming picture stays inside its frame (docs/spec/motio
       width: 1440,
       height: 790,
       src: PNG,
-      animations: [{ effect: 'infinite-zoom', duration: 12000, delay: 0, trigger: 'loop', order: 0 }],
+      animations: [
+        { effect: 'infinite-zoom', duration: 12000, delay: 0, trigger: 'loop', order: 0 },
+      ],
     })
     const d = new DOMParser().parseFromString(page(site([pic])), 'text/html')
     const clip = d.querySelector<HTMLElement>('[data-el-id="pic"] [data-image-clip]')!
     expect(clip.style.overflow).toBe('hidden')
     const parts = Array.from(clip.querySelectorAll<HTMLElement>(':scope > [data-motion-part]'))
-    expect(parts.map((n) => n.getAttribute('data-motion-part'))).toEqual(['picture', 'copy-1', 'copy-2', 'copy-3', 'copy-4'])
+    expect(parts.map((n) => n.getAttribute('data-motion-part'))).toEqual([
+      'picture',
+      'copy-1',
+      'copy-2',
+      'copy-3',
+      'copy-4',
+    ])
     for (const n of parts.slice(1)) {
       expect(n.style.opacity).toBe('0')
       expect(n.querySelector('img')).not.toBeNull()
@@ -538,9 +991,19 @@ describe('flow export, a zooming picture stays inside its frame (docs/spec/motio
 describe('flow export, pictures cut to a shape (docs/spec/auto-layout.md, CSS export)', () => {
   const PNG = 'data:image/png;base64,iVBORw0KGgo='
   const pic = (more: object = {}) =>
-    createImage({ id: 'pic', width: 600, height: 400, mask: 'arch', borderWidth: 6, borderColor: '#ff0000', src: PNG, ...more })
+    createImage({
+      id: 'pic',
+      width: 600,
+      height: 400,
+      mask: 'arch',
+      borderWidth: 6,
+      borderColor: '#ff0000',
+      src: PNG,
+      ...more,
+    })
   const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html')
-  const maskSvg = (v: string) => decodeURIComponent(/url\("data:image\/svg\+xml,([^"]*)"\)/.exec(v)![1]!)
+  const maskSvg = (v: string) =>
+    decodeURIComponent(/url\("data:image\/svg\+xml,([^"]*)"\)/.exec(v)![1]!)
 
   it('a picture cut to a shape exports its outline as a mask stretched over its box', () => {
     const d = parse(page(site([pic()])))
@@ -565,7 +1028,7 @@ describe('flow export, pictures cut to a shape (docs/spec/auto-layout.md, CSS ex
     expect(path.getAttribute('stroke-width')).toBe('12')
   })
 
-  it('a masked picture resized at a breakpoint takes that breakpoint\'s outline', () => {
+  it("a masked picture resized at a breakpoint takes that breakpoint's outline", () => {
     const html = page(site([setOverride(pic(), 'phone', { width: 300, height: 400 })]))
     const phone = html.slice(html.lastIndexOf('@media (max-width:639.98px){'))
     const rule = /\[data-el-id="pic"\] \[data-image-clip\]\{([^}]*)\}/.exec(phone)
@@ -574,7 +1037,9 @@ describe('flow export, pictures cut to a shape (docs/spec/auto-layout.md, CSS ex
     expect(svg).toContain('viewBox="0 0 300 400"')
     // the phone's own border drawing, shown only there
     const d = parse(html)
-    const borders = Array.from(d.querySelectorAll<SVGElement>('[data-el-id="pic"] svg[data-image-border]'))
+    const borders = Array.from(
+      d.querySelectorAll<SVGElement>('[data-el-id="pic"] svg[data-image-border]'),
+    )
     expect(borders.length).toBe(2)
     const own = borders.find((b) => b.getAttribute('viewBox') === '0 0 300 400')!
     expect(own.style.display).toBe('none')
@@ -590,7 +1055,10 @@ describe('flow export, pictures cut to a shape (docs/spec/auto-layout.md, CSS ex
   })
 
   it('a section that hugs past its minimum height keeps room below its last line', () => {
-    const text = { ...createText({ id: 'last', x: 0, y: 30, width: 1440, height: 970 }), layout: { width: 'fill' as const } }
+    const text = {
+      ...createText({ id: 'last', x: 0, y: 30, width: 1440, height: 970 }),
+      layout: { width: 'fill' as const },
+    }
     const sec = group('sec', [text], {
       height: 1240,
       autoLayout: al({ direction: 'column', gap: 0, padding: { t: 30, r: 0, b: 0, l: 0 } }),
@@ -598,12 +1066,23 @@ describe('flow export, pictures cut to a shape (docs/spec/auto-layout.md, CSS ex
     })
     const html = page(site([sec]))
     // the top padding again below (30 of the 240 designed), on desktop only
-    expect(html).toMatch(/data-el-id="sec"[^>]*>\s*<div style="[^"]*padding:calc\(30 \* var\(--s, 1px\)\) 0px calc\(30 \* var\(--s, 1px\)\) 0px/)
+    expect(html).toMatch(
+      /data-el-id="sec"[^>]*>\s*<div style="[^"]*padding:calc\(30 \* var\(--s, 1px\)\) 0px calc\(30 \* var\(--s, 1px\)\) 0px/,
+    )
   })
 
   it('wider than designed, a section spans the window and its content stays centred at the design width', () => {
-    const ground = { ...createShape({ id: 'gr', x: 0, y: 0, width: 1440, height: 300 }), layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } } }
-    const badge = { ...createShape({ id: 'badge', x: 100, y: 20, width: 80, height: 80 }), layout: { absolute: true, constraints: { h: 'left' as const, v: 'top' as const } } }
+    const ground = {
+      ...createShape({ id: 'gr', x: 0, y: 0, width: 1440, height: 300 }),
+      layout: {
+        absolute: true,
+        constraints: { h: 'left-right' as const, v: 'top-bottom' as const },
+      },
+    }
+    const badge = {
+      ...createShape({ id: 'badge', x: 100, y: 20, width: 80, height: 80 }),
+      layout: { absolute: true, constraints: { h: 'left' as const, v: 'top' as const } },
+    }
     const text = { ...createText({ id: 'copy', x: 80, y: 40, width: 600, height: 40 }) }
     const sec = group('sec', [ground, badge, text], {
       height: 300,
@@ -622,7 +1101,13 @@ describe('flow export, pictures cut to a shape (docs/spec/auto-layout.md, CSS ex
   })
 
   it('wider than designed, a column set against an open edge grows to it and keeps its content in place', () => {
-    const scrim = { ...createShape({ id: 'scrim', x: 0, y: 0, width: 980, height: 500 }), layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } } }
+    const scrim = {
+      ...createShape({ id: 'scrim', x: 0, y: 0, width: 980, height: 500 }),
+      layout: {
+        absolute: true,
+        constraints: { h: 'left-right' as const, v: 'top-bottom' as const },
+      },
+    }
     const copy = createText({ id: 'copy2', x: 100, y: 100, width: 600, height: 40 })
     const col = group('col', [scrim, copy], {
       width: 980,
@@ -639,13 +1124,21 @@ describe('flow export, pictures cut to a shape (docs/spec/auto-layout.md, CSS ex
     // the open left edge stays; the right padding widens; the column grows to the left edge and
     // its content moves in by what it grew
     expect(html).toContain('calc(calc(460 * var(--s, 1px)) + max(0px, calc(50% - 720px)))')
-    expect(html).toContain('calc(980px + max(0px, calc(100% + calc(460 * var(--s, 1px)) - 1440px)))')
+    expect(html).toContain(
+      'calc(980px + max(0px, calc(100% + calc(460 * var(--s, 1px)) - 1440px)))',
+    )
     expect(html).toContain('calc(calc(100 * var(--s, 1px)) + max(0px, calc(100% - 980px)))')
   })
 
   it('wider than designed, a narrower child of a section with no side padding moves in with the centred content', () => {
-    const band = { ...createShape({ id: 'band', x: 0, y: 0, width: 1440, height: 200 }), layout: { width: 'fill' as const } }
-    const title = { ...createText({ id: 'title2', x: 120, y: 200, width: 600, height: 60 }), layout: { margin: { t: 0, r: 0, b: 0, l: 120 } } }
+    const band = {
+      ...createShape({ id: 'band', x: 0, y: 0, width: 1440, height: 200 }),
+      layout: { width: 'fill' as const },
+    }
+    const title = {
+      ...createText({ id: 'title2', x: 120, y: 200, width: 600, height: 60 }),
+      layout: { margin: { t: 0, r: 0, b: 0, l: 120 } },
+    }
     const sec = group('open', [band, title], {
       height: 260,
       autoLayout: al({ direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 } }),
@@ -654,49 +1147,84 @@ describe('flow export, pictures cut to a shape (docs/spec/auto-layout.md, CSS ex
     const html = page(site([sec]))
     // the band still spans; the title's left margin takes half of what the window adds
     expect(html).toContain('calc(calc(120 * var(--s, 1px)) + max(0px, calc(50% - 720px)))')
-    expect(html).toContain('[data-el-id="title2"]{margin:0px 0px 0px calc(120 * var(--s, 1px))!important')
+    expect(html).toContain(
+      '[data-el-id="title2"]{margin:0px 0px 0px calc(120 * var(--s, 1px))!important',
+    )
   })
 
   describe('a phone swipe row runs to the screen edges (Mobile patterns, owner 2026-11-06)', () => {
-    const card = (id: string) => ({ ...createShape({ id, width: 400, height: 300 }), layout: { width: 'fill' as const } })
+    const card = (id: string) => ({
+      ...createShape({ id, width: 400, height: 300 }),
+      layout: { width: 'fill' as const },
+    })
     /** page > section (phone sides 20/24) > column (start margin 6 at phone) > row (swipe at phone, start padding 4) */
     const swipeSite = (rowMore: object = {}, colMore: object = {}, lead: CanvasElement[] = []) => {
-      let row = group('row', [card('c1'), card('c2'), card('c3')], { autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 0 } }), layout: { width: 'fill' }, ...rowMore })
-      row = setOverride(row, 'phone', { autoLayout: { swipe: true, gap: 16, padding: { t: 0, r: 0, b: 0, l: 4 } } })
-      let col = group('col', [row], { autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }), layout: { width: 'fill' }, ...colMore })
+      let row = group('row', [card('c1'), card('c2'), card('c3')], {
+        autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 0 } }),
+        layout: { width: 'fill' },
+        ...rowMore,
+      })
+      row = setOverride(row, 'phone', {
+        autoLayout: { swipe: true, gap: 16, padding: { t: 0, r: 0, b: 0, l: 4 } },
+      })
+      let col = group('col', [row], {
+        autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }),
+        layout: { width: 'fill' },
+        ...colMore,
+      })
       col = setOverride(col, 'phone', { layout: { margin: { t: 0, r: 0, b: 0, l: 6 } } })
-      let sec = group('sec', [...lead, col], { autoLayout: al({ direction: 'column', padding: { t: 80, r: 120, b: 80, l: 120 } }), layout: { width: 'fill' } })
+      let sec = group('sec', [...lead, col], {
+        autoLayout: al({ direction: 'column', padding: { t: 80, r: 120, b: 80, l: 120 } }),
+        layout: { width: 'fill' },
+      })
       sec = setOverride(sec, 'phone', { autoLayout: { padding: { t: 40, r: 24, b: 40, l: 20 } } })
       return site([sec])
     }
     const phoneCss = (html: string) => html.slice(html.indexOf('@media (max-width:639.98px){'))
-    const desktopCss = (html: string) => html.slice(0, html.indexOf('@media (max-width:1023.98px){'))
+    const desktopCss = (html: string) =>
+      html.slice(0, html.indexOf('@media (max-width:1023.98px){'))
 
     it('a phone swipe row runs to the screen edges with the first card on the content edge', () => {
       const html = page(swipeSite())
       const phone = phoneCss(html)
       // the row's box: out past the section's padding and the column's start margin to both edges
-      expect(phone).toMatch(/\[data-el-id="row"\]\{[^}]*align-self:stretch!important;width:auto!important;max-width:none!important;margin:0px -24px 0px -26px!important/)
+      expect(phone).toMatch(
+        /\[data-el-id="row"\]\{[^}]*align-self:stretch!important;width:auto!important;max-width:none!important;margin:0px -24px 0px -26px!important/,
+      )
       // its scroller: the gutters back as padding and scroll padding (start: 20 + 6 + 4)
-      expect(phone).toMatch(/\[data-el-id="row"\]>\.al-in\{padding:0px 24px 0px 30px!important;scroll-padding-left:30px!important;scroll-padding-right:24px!important\}/)
+      expect(phone).toMatch(
+        /\[data-el-id="row"\]>\.al-in\{padding:0px 24px 0px 30px!important;scroll-padding-left:30px!important;scroll-padding-right:24px!important\}/,
+      )
       // desktop and tablet are untouched
       expect(desktopCss(html)).not.toMatch(/-26px|scroll-padding-left/)
-      expect(html.slice(html.indexOf('@media (max-width:1023.98px){'), html.indexOf('@media (max-width:639.98px){'))).not.toMatch(/scroll-padding-left/)
+      expect(
+        html.slice(
+          html.indexOf('@media (max-width:1023.98px){'),
+          html.indexOf('@media (max-width:639.98px){'),
+        ),
+      ).not.toMatch(/scroll-padding-left/)
     })
 
     it('a right-to-left phone swipe row mirrors its bleed', () => {
       // an Arabic page: the start side is the right
-      const t = { ...createText({ id: 't', text: 'مرحبا بكم في معرض الكتاب السنوي', width: 400 }), layout: { width: 'fixed' as const } }
+      const t = {
+        ...createText({ id: 't', text: 'مرحبا بكم في معرض الكتاب السنوي', width: 400 }),
+        layout: { width: 'fixed' as const },
+      }
       const phone = phoneCss(page(swipeSite({}, {}, [t])))
       expect(phone).toMatch(/\[data-el-id="row"\]\{[^}]*margin:0px -26px 0px -24px!important/)
-      expect(phone).toMatch(/\[data-el-id="row"\]>\.al-in\{padding:0px 30px 0px 24px!important;scroll-padding-left:24px!important;scroll-padding-right:30px!important\}/)
+      expect(phone).toMatch(
+        /\[data-el-id="row"\]>\.al-in\{padding:0px 30px 0px 24px!important;scroll-padding-left:24px!important;scroll-padding-right:30px!important\}/,
+      )
     })
 
     it('a swipe row inside a narrow box keeps its padded box', () => {
       const col = { width: 300, layout: { width: 'fixed' } }
       const phone = phoneCss(page(swipeSite({}, col)))
       expect(phone).not.toMatch(/scroll-padding-left/)
-      expect(phone).toMatch(/\[data-el-id="row"\]>\.al-in>\[data-el-id\]\{flex:0 0 min\(80%, 320px\)/)
+      expect(phone).toMatch(
+        /\[data-el-id="row"\]>\.al-in>\[data-el-id\]\{flex:0 0 min\(80%, 320px\)/,
+      )
     })
   })
 })
