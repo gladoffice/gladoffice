@@ -8,7 +8,7 @@ import { newNotes } from '../export/glad-files'
 import { readGlad, writeGlad } from '../export/glad-package'
 import { createDocument, createPage, createShape, docFromTemplate } from '../utils/factory'
 import type { ArtboardDocument, Template } from '../types'
-import type { StripStage } from '../types-stage'
+import type { SpaceStage, StripStage } from '../types-stage'
 
 const ID = 'https://gladoffice.com/schema/glad.json'
 const ajv = new Ajv2020({ strict: true, allowUnionTypes: true })
@@ -29,6 +29,9 @@ function schemaErrors(bytes: Uint8Array): string[] {
 
 const SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8"/></svg>'
+// A GLB with only its asset version (docs/spec/slides-stage.md, 9.1).
+const GLB =
+  'data:model/gltf-binary;base64,Z2xURgIAAAAwAAAAHAAAAEpTT057ImFzc2V0Ijp7InZlcnNpb24iOiIyLjAifX0g'
 
 function deck(): ArtboardDocument {
   const doc = createDocument({ name: 'Stage', width: 1920, height: 1080 })
@@ -52,6 +55,59 @@ function deck(): ArtboardDocument {
 }
 
 describe('the stage in the .glad file', () => {
+  it('a space stage saves to .glad and opens with its boards, views, objects and environment', async () => {
+    const doc = deck()
+    const stage: SpaceStage = {
+      kind: 'space',
+      seed: 42,
+      show: 'behind',
+      follow: 8,
+      stops: {
+        s1: { board: { at: [1, 2, 3], turn: [0, 10, 0], scale: 2 } },
+        s2: {
+          view: { eye: [0, 500, 1500], target: [0, 100, 0], fov: 50 },
+          globe: { lat: 48.86, lon: 2.35, name: 'Paris' },
+        },
+      },
+      objects: [
+        {
+          id: 'planet',
+          body: 'planet-x',
+          pose: { at: [100, 0, -1000] },
+          poses: { s2: { at: [200, 0, -1000], motion: 'orbit' } },
+        },
+        {
+          id: 'model',
+          src: GLB,
+          bounds: { center: [0, 1, 0], radius: 2 },
+          pose: { at: [0, 0, 0] },
+        },
+      ],
+      environment: {
+        sky: 'aurora',
+        fog: null,
+        clouds: [{ kind: 'plumes', count: 21 }],
+        field: { layers: [{ kind: 'glow' }] },
+      },
+    }
+    doc.stage = structuredClone(stage)
+    doc.pages[1]!.hidden = true
+    doc.stage.stops!.gone = { board: { at: [0, 0, 1] } }
+    doc.stage.objects![0]!.poses!.gone = { at: [0, 0, 1] }
+
+    const bytes = await writeGlad(doc)
+    expect(schemaErrors(bytes)).toEqual([])
+    const files = unzipSync(bytes)
+    const json = JSON.parse(strFromU8(files['document.json']!))
+    expect(json.stage.stops).not.toHaveProperty('gone')
+    expect(json.stage.objects[0].poses).not.toHaveProperty('gone')
+    const modelPath = json.stage.objects[1].src as string
+    expect(modelPath).toMatch(/^media\/.*\.glb$/)
+    expect(files[modelPath]).toBeDefined()
+    expect((await readGlad(bytes)).stage).toStrictEqual(stage)
+    expect(doc.stage.objects![0]!.poses).toHaveProperty('gone')
+  })
+
   it('a stage saves to .glad as a core field and opens with its stops and items', async () => {
     const bytes = await writeGlad(deck())
     const json = JSON.parse(strFromU8(unzipSync(bytes)['document.json']!))

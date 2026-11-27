@@ -122,8 +122,8 @@ export function removeStripItem(
 }
 
 /**
- * drop the stops and strip items whose stop is gone (a deleted slide or section); run on
- * save and after a page or section is deleted
+ * drop entries, strip items and space poses for deleted slides or sections
+ * (docs/spec/slides-stage.md, 1 and 9.1)
  */
 export function pruneStage(stage: Stage, stops: readonly StageStopRef[]): void {
   const ids = new Set(stops.map((s) => s.id))
@@ -132,4 +132,10 @@ export function pruneStage(stage: Stage, stops: readonly StageStopRef[]): void {
   }
   if (stage.kind === 'strip' && stage.items)
     stage.items = stage.items.filter((i) => ids.has(i.stop))
+  if (stage.kind === 'space') {
+    for (const object of stage.objects ?? []) {
+      if (!object.poses) continue
+      for (const id of Object.keys(object.poses)) if (!ids.has(id)) delete object.poses[id]
+    }
+  }
 }

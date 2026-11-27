@@ -10,6 +10,7 @@ import { PAGE_ROLES } from '../roles'
 import { THEME_SLOTS } from '../utils/theme'
 import { CLIPS_GUARD, MUSIC_SCORE_URL } from '../video/model'
 import { EASING_IDS } from '../animation/easing'
+import { GLB_DATA_URL } from '../model3d/glb-url'
 import { FACE_STYLES } from '@gladoffice/platform/font-embed'
 import { DOC_INFO_FIELDS } from '@gladoffice/ooxml-repair/doc-info-fields'
 import {
@@ -46,6 +47,21 @@ import {
 
 const at = (limit: number) => range(-limit, limit)
 
+/** a space stage's vectors and poses (docs/spec/slides-stage.md, 9.1) */
+const spaceDistance = range(0, 10_000_000)
+const spaceVector = list(at(10_000_000), { minItems: 3, maxItems: 3 })
+const spacePose = {
+  at: spaceVector,
+  turn: list(at(3600), { minItems: 3, maxItems: 3 }),
+  scale: range(0.01, 100),
+}
+const stageName = { ...str, maxLength: 256 }
+const stageGlb = dataOr(GLB_DATA_URL, ['glb'])
+const stageBounds = obj({ center: list(finite, { minItems: 3, maxItems: 3 }), radius: positive }, [
+  'center',
+  'radius',
+])
+
 /** a continuous stage (docs/spec/slides-stage.md, 1), as stage/sanitize.ts keeps it */
 const stageStop = obj(
   {
@@ -70,6 +86,17 @@ const stageStop = obj(
     poster: dataOr(/^data:image\/(png|jpeg|webp);base64,/, ['png', 'jpg', 'webp']),
     posterOf: str,
     bend: range(-1, 1),
+    board: obj(spacePose, ['at'], true),
+    view: obj(
+      { eye: spaceVector, target: spaceVector, fov: range(10, 100), roll: at(3600) },
+      ['eye', 'target'],
+      true,
+    ),
+    globe: obj(
+      { lat: at(90), lon: at(180), alt: spaceDistance, name: stageName },
+      ['lat', 'lon'],
+      true,
+    ),
   },
   [],
   true,
@@ -94,6 +121,59 @@ const stripItem = obj(
   true,
 )
 const theme = { type: 'string', minLength: 1 }
+const spaceObject = {
+  ...obj(
+    {
+      id: str,
+      src: stageGlb,
+      body: { ...str, minLength: 1 },
+      bounds: stageBounds,
+      name: stageName,
+      pose: obj(spacePose, ['at'], true),
+      poses: {
+        type: 'object',
+        additionalProperties: obj({ ...spacePose, motion: str }, ['at'], true),
+      },
+      spin: at(3600),
+    },
+    ['id', 'pose'],
+    true,
+  ),
+  oneOf: [obj({ src: true }, ['src']), obj({ body: true }, ['body'])],
+}
+const spaceColor = { ...str, maxLength: 64 }
+const spaceEnvironment = obj(
+  {
+    field: object,
+    theme: str,
+    sky: str,
+    fog: {
+      anyOf: [
+        { type: 'null' },
+        obj({ color: spaceColor, near: spaceDistance, far: spaceDistance }, ['near', 'far'], true),
+      ],
+    },
+    stars: range(0, 1),
+    clouds: list(
+      obj(
+        {
+          kind: str,
+          count: range(1, 5000),
+          spread: spaceVector,
+          at: spaceVector,
+          color: spaceColor,
+        },
+        ['kind'],
+        true,
+      ),
+      { maxItems: 8 },
+    ),
+    light: obj({ sun: spaceVector, intensity: range(0, 10) }, [], true),
+  },
+  [],
+  true,
+)
+
 export const STAGE: Schema = {
   oneOf: [
     obj(
@@ -132,12 +212,9 @@ export const STAGE: Schema = {
     obj(
       {
         kind: { const: 'model' },
-        src: dataOr(/^data:model\/gltf-binary;base64,/, ['glb']),
-        bounds: obj({ center: list(finite, { minItems: 3, maxItems: 3 }), radius: positive }, [
-          'center',
-          'radius',
-        ]),
-        name: { type: 'string', maxLength: 256 },
+        src: stageGlb,
+        bounds: stageBounds,
+        name: stageName,
         ...stageBase,
       },
       ['kind', 'src', 'bounds'],
@@ -152,6 +229,18 @@ export const STAGE: Schema = {
         width: { type: 'number', exclusiveMinimum: 0, maximum: 1_000_000 },
       },
       ['kind', 'theme'],
+      true,
+    ),
+    obj(
+      {
+        kind: { const: 'space' },
+        ...stageBase,
+        objects: list(spaceObject, { maxItems: 24 }),
+        environment: spaceEnvironment,
+        show: str,
+        follow: range(0, 30),
+      },
+      ['kind'],
       true,
     ),
   ],
