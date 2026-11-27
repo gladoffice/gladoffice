@@ -15,10 +15,11 @@ export interface StageFrame {
   /** phones and thumbnails (docs/spec/slides-stage.md, 2.6) */
   light: boolean
   /**
-   * a website's design size, when the frame is its viewport: a kind placed in design px
-   * (a model's poses) scales by the viewport's height about the frame's centre (2.5)
+   * a website's design size, when the frame is its viewport, and whether its page is laid
+   * out by CSS: a kind placed in design px (a model's poses) is placed as the page places its
+   * content (`designPlace`, 2.5)
    */
-  design?: { width: number; height: number }
+  design?: { width: number; height: number; responsive?: boolean }
 }
 
 export interface StageLayer {

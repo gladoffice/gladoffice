@@ -204,6 +204,20 @@ export type ScrollLinked = (
   light: boolean,
 ) => boolean
 
+/**
+ * The scroll at which each section's stop is reached: its top, but the sections whose tops
+ * the page cannot scroll to (the last ones, below the end of the scroll) are spread evenly
+ * between the last top it can reach and the end, so the moves to them play over the page's
+ * last screen instead of all at once at its very end (2.5)
+ */
+export function spreadTops(tops: readonly number[], max: number): number[] {
+  const reach = tops.findIndex((top) => top > max)
+  if (reach < 0) return [...tops]
+  const from = reach > 0 ? tops[reach - 1]! : 0
+  const tail = tops.length - reach
+  return tops.map((top, i) => (i < reach ? top : from + ((max - from) * (i - reach + 1)) / tail))
+}
+
 /** a website page: a sticky backdrop the viewport's size, the camera on the scroll */
 export function runSite(
   kind: StageKindModule,
@@ -224,7 +238,10 @@ export function runSite(
   let max = 0
   const measure = () => {
     max = doc.documentElement.scrollHeight - win.innerHeight
-    tops = sections.map((el) => Math.min(max, el.getBoundingClientRect().top + win.scrollY))
+    tops = spreadTops(
+      sections.map((el) => el.getBoundingClientRect().top + win.scrollY),
+      max,
+    )
   }
   measure()
   const frame = () => ({ width: win.innerWidth, height: win.innerHeight })
@@ -260,7 +277,11 @@ export function runSite(
       mode: 'show',
       reduced: false,
       light,
-      design: { width: data.width, height: data.height },
+      design: {
+        width: data.width,
+        height: data.height,
+        responsive: !!root.querySelector('.artboard-frame[data-responsive]'),
+      },
     })
     linked?.(host, track, tops, max, light)
     if (still) still.style.visibility = 'hidden'

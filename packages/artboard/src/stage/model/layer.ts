@@ -6,6 +6,7 @@ import type { ModelStage, Stage } from '../../types-stage'
 import type { StageFrame, StageLayer } from '../kind'
 import type { Track } from '../track'
 import { poseAt } from './motion'
+import { designPlace } from './pose'
 import type { StageLive } from './live'
 
 /**
@@ -32,6 +33,22 @@ export function mountModelLayer(
   const doc = host.ownerDocument
   const box = doc.createElement('div')
   box.style.cssText = 'position:absolute;inset:0;pointer-events:none'
+  /**
+   * a website's design frame on its viewport, where its page puts its content (`designPlace`,
+   * 2.5): the object is drawn in it as the editor draws it in the design frame, scaled
+   */
+  const fit = () => {
+    if (!frame.design) return
+    const { x, y, scale } = designPlace(track, frame.design)
+    Object.assign(box.style, {
+      inset: 'auto',
+      left: `${x}px`,
+      top: `${y}px`,
+      width: `${frame.design.width * scale}px`,
+      height: `${frame.design.height * scale}px`,
+    })
+  }
+  fit()
   const img = doc.createElement('img')
   img.alt = ''
   img.dataset.stageModelPoster = ''
@@ -51,7 +68,7 @@ export function mountModelLayer(
     if (frame.mode === 'edit') staleRefresh?.(stage, track)
   }
 
-  /** where the poses are placed: a website's design size, scaled by the viewport's height (2.5) */
+  /** the poses' own space: a website's design frame (the editor's) */
   const space = (of: Track): Track => (frame.design ? { ...of, ...frame.design } : of)
   let live: StageLive | null = null
   let destroyed = false
@@ -87,6 +104,7 @@ export function mountModelLayer(
       const replaced = model.src !== stage.src
       stage = model
       track = nextTrack
+      fit()
       if (replaced && live) {
         live.dispose()
         live = null

@@ -3,7 +3,7 @@
 // The exported deck's stage runtime (docs/spec/slides-stage.md, 5), with the placeholder kind.
 import { describe, expect, it, vi } from 'vitest'
 import { placeholderKind } from '../placeholder'
-import { runDeck, runSite, type SlideEventDetail, type StageData } from './runtime'
+import { runDeck, runSite, spreadTops, type SlideEventDetail, type StageData } from './runtime'
 
 describe('the stage runtime of an exported deck', () => {
   it('a slide change plays the move, lays the slides out by the planes and holds the builds until it arrives', async () => {
@@ -134,8 +134,14 @@ describe('the stage runtime of an exported website', () => {
     expect(tablet.mount).toHaveBeenCalledTimes(1)
     expect((tablet.mount.mock.calls[0] as unknown[])[3]).toMatchObject({
       width: 820,
-      design: { width: 1440, height: 900 },
+      design: { width: 1440, height: 900, responsive: false },
     })
     expect(tablet.still.style.visibility).toBe('hidden')
+  })
+  it("the last sections' stops, below the end of the scroll, are reached over the page's last screen", () => {
+    // owner report, 2026-11-27: at the very end the chair shrank at once (two stops at one place)
+    expect(spreadTops([0, 98, 900, 1600, 2380, 2990], 2316)).toEqual([0, 98, 900, 1600, 1958, 2316])
+    expect(spreadTops([0, 500, 900], 2000)).toEqual([0, 500, 900])
+    expect(spreadTops([0, 3000], 1000)).toEqual([0, 1000])
   })
 })

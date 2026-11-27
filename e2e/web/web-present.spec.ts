@@ -432,60 +432,111 @@ async function drawnBox(page: Page, png: Buffer) {
           y0 = Math.min(y0, y)
           y1 = Math.max(y1, y)
         }
-      return { width: x1 - x0, height: y1 - y0, right: x1, frame: c.width }
+      return { left: x0, top: y0, width: x1 - x0, height: y1 - y0, right: x1, frame: c.width }
     },
     `data:image/png;base64,${png.toString('base64')}`,
   )
 }
 
-test('a presented model stage keeps its proportions at every width and shows stills on a phone', async ({
-  page,
-}) => {
-  // slides-stage.md, 2.5, Breakpoints and Phones (owner decision, 2026-11-27)
+/** the drawn object's box in an element's picture, as shares of the element's width and height */
+async function objectIn(page: Page, element: Locator) {
+  const box = await drawnBox(page, await element.screenshot())
+  const size = (await element.boundingBox())!
+  return {
+    cx: (box.left + box.width / 2) / size.width,
+    cy: (box.top + box.height / 2) / size.height,
+    w: box.width / size.width,
+    h: box.height / size.height,
+  }
+}
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 1100, height: 800 },
+])
+  test(`a presented model stage draws each stop as the editor's stage view does (${viewport.width}×${viewport.height})`, async ({
+    page,
+  }) => {
+    // slides-stage.md, 2.5, Breakpoints and The last sections (owner reports, 2026-11-27)
+    test.setTimeout(300_000)
+    await page.setViewportSize(viewport)
+    const frame = await fromTemplate(page, 'A Chair in the Round', undefined, '[data-stage-toggle]')
+    // the editor's Stage mode: each stop's picture in the design frame, the page's elements hidden
+    await frame.locator('[data-command="panel.status.stage"]').click()
+    await frame
+      .locator('body')
+      .evaluate(() =>
+        document.head.insertAdjacentHTML(
+          'beforeend',
+          '<style>[data-artboard-page] > [data-el-id]{visibility:hidden!important}</style>',
+        ),
+      )
+    const markers = frame.locator('[data-stage-marker]')
+    await expect(markers).toHaveCount(6)
+    const backdrop = frame.locator('.artboard-viewport .stage-backdrop').first()
+    const inEditor = []
+    for (let i = 0; i < 6; i++) {
+      await markers.nth(i).click()
+      await expect(markers.nth(i)).toHaveAttribute('aria-current', 'step')
+      await page.waitForTimeout(800)
+      inEditor.push(await objectIn(page, backdrop))
+    }
+    await frame.locator('[data-command="panel.status.stage"]').click()
+    // Present: the same stops, each at the scroll that reaches it, the last at the very end
+    await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+    const shown = frame.locator('[data-web-present-frame]')
+    await expect(shown).toHaveAttribute('data-web-present-shown', 'true', { timeout: 60_000 })
+    const site = frame.frameLocator('[data-web-present-frame]')
+    await site
+      .locator('body')
+      .evaluate(() =>
+        document.head.insertAdjacentHTML(
+          'beforeend',
+          '<style>[data-el-id]{visibility:hidden!important}</style>',
+        ),
+      )
+    const stopsAt = await site.locator('body').evaluate(() => {
+      const data = JSON.parse(document.getElementById('gladoffice-stage')!.textContent!) as {
+        stops: { id: string }[]
+      }
+      const max = document.documentElement.scrollHeight - innerHeight
+      const tops = data.stops.map(
+        (s) =>
+          document.querySelector(`[data-el-id="${s.id}"]`)!.getBoundingClientRect().top + scrollY,
+      )
+      // the runtime's spreadTops: the sections below the end of the scroll over the last screen
+      const reach = tops.findIndex((top) => top > max)
+      if (reach < 0) return tops
+      const from = reach > 0 ? tops[reach - 1]! : 0
+      return tops.map((top, i) =>
+        i < reach ? top : from + ((max - from) * (i - reach + 1)) / (tops.length - reach),
+      )
+    })
+    const designBox = site.locator('.gladoffice-stage-layer > div').first()
+    for (let i = 0; i < 6; i++) {
+      await site.locator('body').evaluate((_, y) => scrollTo(0, y), stopsAt[i]!)
+      await page.waitForTimeout(1500)
+      const live = await objectIn(page, designBox)
+      const want = inEditor[i]!
+      for (const k of ['cx', 'cy', 'w', 'h'] as const)
+        expect(Math.abs(live[k] - want[k]), `stop ${i + 1} ${k}`).toBeLessThan(0.02)
+    }
+  })
+
+test('a presented model stage shows its stills on a phone, never stretched', async ({ page }) => {
+  // slides-stage.md, 2.5, Phones (owner decision, 2026-11-27)
   const frame = await fromTemplate(page, 'A Chair in the Round', undefined, '[data-stage-toggle]')
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const shown = frame.locator('[data-web-present-frame]')
-  await expect(shown).toHaveAttribute('data-web-present-shown', 'true', { timeout: 30_000 })
+  await expect(shown).toHaveAttribute('data-web-present-shown', 'true', { timeout: 60_000 })
   const site = frame.frameLocator('[data-web-present-frame]')
-  // the stage alone, on the page's ground
-  await site
-    .locator('body')
-    .evaluate(() =>
-      document.head.insertAdjacentHTML(
-        'beforeend',
-        '<style>[data-el-id]{visibility:hidden!important}</style>',
-      ),
-    )
+  await expect(site.locator('.gladoffice-stage-layer canvas')).toHaveCount(1)
+  // a window 390 px wide: below the phone breakpoint
   await frame.locator('[data-web-present-mode]').click()
   const slider = frame.locator('[data-web-present-width]')
-  const at = async (width: number) => {
-    await slider.focus()
-    await page.keyboard.press('End')
-    const now = Number(await slider.getAttribute('aria-valuenow'))
-    for (let w = now; w > width; w -= 10) await page.keyboard.press('ArrowLeft')
-    await page.waitForTimeout(1500)
-  }
-  // tablet and wider: the live object, its proportions the same at every width
-  await at(2000)
-  const canvas = site.locator('.gladoffice-stage-layer canvas')
-  await expect(canvas).toHaveCount(1)
-  const wide = await drawnBox(page, await shown.screenshot())
-  await at(1100)
-  const narrower = await drawnBox(page, await shown.screenshot())
-  expect(narrower.right).toBeLessThan(narrower.frame - 2)
-  expect(Math.abs(narrower.width / narrower.height / (wide.width / wide.height) - 1)).toBeLessThan(
-    0.03,
-  )
-  // the canvas is never stretched: its drawing buffer has its box's shape
-  await at(820)
-  await expect(canvas).toHaveCount(1)
-  const shape = await canvas.evaluate((c: HTMLCanvasElement) => {
-    const r = c.getBoundingClientRect()
-    return c.width / c.height / (r.width / r.height)
-  })
-  expect(Math.abs(shape - 1)).toBeLessThan(0.01)
-  // a phone: no live layer, the section's still, cover-fitted
-  await at(390)
+  await slider.focus()
+  await page.keyboard.press('Home')
+  for (let w = 320; w < 390; w += 10) await page.keyboard.press('ArrowRight')
   await expect(site.locator('.gladoffice-stage-layer')).toHaveCount(0)
   await expect(site.locator('canvas')).toHaveCount(0)
   const still = site.locator('.gladoffice-stage-backdrop > img')

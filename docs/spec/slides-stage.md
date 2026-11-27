@@ -330,15 +330,23 @@ scroll()')`), the parts that are linear in the world position (a strip's paralla
   them; crossing the breakpoint on resize switches between the two.
 - **Breakpoints:** the stage is the viewport's size at each of the site's breakpoints
   (desktop, tablet, phone; docs/spec/auto-layout.md); a strip keeps its ground line as a share
-  of the height, a road and a model scale by the viewport's height. A model's poses are in
-  the design's px: the layer is given the design's size (`StageFrame.design`) and places
-  them by the viewport's height about the frame's centre, so the object keeps its
-  proportions and its place from the centre at every width (owner report, 2026-11-27: a
-  squashed, off-screen chair). Acceptance: `keeps a website's object in proportion at every
-  viewport: placed by the height about the centre` (`stage/model/pose.test.ts`), `a phone
-  shows the sections' stills and makes no live layer; wider, the live layer in the design's
-  space` (`stage/site/runtime.test.ts`), Chromium `a presented model stage keeps its
-  proportions at every width and shows stills on a phone` (`e2e/web/web-present.spec.ts`).
+  of the height, a road and a model scale by the viewport's height. A model is drawn in the
+  website's design frame placed where the page puts its content (`designPlace`,
+  `stage/model/pose.ts`, the one placement the editor's design frame, Present and the export
+  share): a page laid out by CSS keeps it at most its design width and centres it, a scaled
+  page scales it to the viewport's width, both from the viewport's top; the layer's box is
+  that frame, so the object is the editor's picture of the stop, scaled (owner report,
+  2026-11-27: the chair beside its floor, squashed or off-screen). Acceptance: `places a
+  website's design frame as its page places its content` (`stage/model/pose.test.ts`), `a
+  phone shows the sections' stills and makes no live layer; wider, the live layer in the
+  design's space` (`stage/site/runtime.test.ts`), Chromium `a presented model stage draws
+  each stop as the editor's stage view does` (`e2e/web/web-present.spec.ts`).
+- **The last sections** (owner report, 2026-11-27: the chair shrank at once at the very end):
+  a section whose top lies below the end of the page's scroll cannot be scrolled to; the
+  stops of those sections are spread evenly between the last top the page reaches and the
+  end of the scroll (`spreadTops`), so their moves play over the last screen. Acceptance:
+  `the last sections' stops, below the end of the scroll, are reached over the page's last
+screen` (`stage/site/runtime.test.ts`).
 - **Editor (Website & App):** Stage mode with the page's sections as the stops (4.5).
 
 ### 2.6 The light mode
