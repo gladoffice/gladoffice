@@ -6,6 +6,7 @@
  * file the page reads, its CSS to `src/styles/`, everything else to `public/` unchanged.
  */
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { blogFiles, blogRoutes, type AstroBlog } from './astro-blog'
 
 type Files = Map<string, string | Uint8Array>
 
@@ -43,8 +44,20 @@ const html = (el: Element | ParentNode, outer: boolean) =>
   )
 
 /** one page of the folder as an `.astro` page and its texts */
-function astroPage(source: string, slug: string, css: boolean): { astro: string; json: string } {
+function astroPage(
+  source: string,
+  slug: string,
+  css: boolean,
+  /** page files that moved: a post to blog/<slug>/, a page whose name a route took */
+  moved: Map<string, string>,
+): { astro: string; json: string } {
   const doc = new DOMParser().parseFromString(trustedHtml(source), 'text/html')
+  for (const a of doc.querySelectorAll('a[href]')) {
+    const href = a.getAttribute('href')!
+    const at = href.search(/[?#]/)
+    const to = moved.get(at < 0 ? href : href.slice(0, at))
+    if (to) a.setAttribute('href', at < 0 ? to : to + href.slice(at))
+  }
   const text: Record<string, string> = { title: doc.title }
   let viewport: string | null = null
   const head: string[] = []
@@ -142,14 +155,15 @@ ${fonts ? '<link rel="stylesheet" href="fonts/fonts.css">\n' : ''}</head>
 </html>
 `
 
-const CONFIG = `// @ts-check
+const config = (site?: string) => `// @ts-check
 import { defineConfig } from 'astro/config'
 
 export default defineConfig({
-  // a static site whose pages keep the export's file names (about.html), so their relative
-  // links and paths work the same in \`astro dev\`, in the build and on any static host
+  // a static site whose designed pages keep the export's file names (about.html), so their
+  // relative links and paths work the same in \`astro dev\`, in the build and on any static
+  // host; the blog's pages are folders (blog/, blog/2/, blog/<post>/)
   output: 'static',
-  build: { format: 'file' },
+  build: { format: 'preserve' },${site ? `\n  // the site's address: the feed's and the pages' full links\n  site: ${JSON.stringify(site)},` : ''}
   // the pages and their CSS stay exactly as exported
   compressHTML: false,
   vite: { build: { cssMinify: false } },
@@ -157,7 +171,22 @@ export default defineConfig({
 })
 `
 
-const readme = (name: string) => `# ${name}
+const BLOG_README = `
+## Posts and the blog
+
+- **Posts:** \`src/content/posts/<post>.md\`, one Markdown file per post: its title, date,
+  author, category, tags, excerpt and picture at the top (\`src/content.config.ts\` lists the
+  fields), its text below. Add a file to add a post; \`draft: true\` leaves one out. A post is at
+  \`/blog/<post>/\`.
+- **Generated pages:** the blog (\`/blog/\`, \`/blog/2/\` …), each category's and tag's posts
+  (\`/category/<name>/\`, \`/tag/<name>/\`), the feed (\`/rss.xml\`) and the page for a missing
+  address (\`404.html\`), as far as the site has them. Their texts are in
+  \`src/content/blog.json\`, their look in \`src/styles/article.css\` and
+  \`src/layouts/Article.astro\`.
+
+`
+
+const readme = (name: string, blog: boolean) => `# ${name}
 
 An [Astro](https://astro.build) project of the website "${name}", exported from GladOffice.
 Its pages are the website export's own pages, so the built site looks and moves as the
@@ -191,7 +220,7 @@ npm run dev
 - **Scripts:** \`public/js/\` holds the pages' motion, stage and 3D runtime. They load as they
   are; Astro does not bundle them.
 
-\`DESIGN.md\` describes the design: its pages, colours and fonts.
+${blog ? BLOG_README : ''}\`DESIGN.md\` describes the design: its pages, colours and fonts.
 
 ## Deploy
 
@@ -214,18 +243,37 @@ The texts, pictures and design are yours; GladOffice adds no licence to them. Th
  * after `name`: `src/pages/<slug>.astro` and `src/content/<slug>.json` per page file,
  * `src/layouts/Base.astro`, the CSS in `src/styles/`, every other file under `public/`.
  */
-export function astroProject(folder: Files, name: string): Files {
+export function astroProject(folder: Files, name: string, blog?: AstroBlog): Files {
   const out: Files = new Map()
   const styles: string[] = []
+  // the posts are Markdown at blog/<slug>/; a designed page named like a route gets "-page"
+  const moved = new Map<string, string>(blog?.posts.map((p) => [p.file, `/blog/${p.slug}/`]))
+  const taken = new Set(blog ? blogRoutes(blog) : [])
+  const slugOf = new Map<string, string>()
+  for (const path of folder.keys()) {
+    if (!path.endsWith('.html') || moved.has(path)) continue
+    const slug = path.slice(0, -'.html'.length)
+    let to = slug
+    if (taken.has(slug))
+      for (let n = 1; folder.has(`${to}.html`); n++) to = `${slug}-page${n > 1 ? `-${n}` : ''}`
+    slugOf.set(path, to)
+    if (to !== slug) moved.set(path, `${to}.html`)
+  }
   for (const [path, data] of folder) {
     const css = /^(?:css\/)?([^/]+\.css)$/.exec(path)
     if (path.endsWith('.html') && typeof data === 'string') {
-      const slug = path.slice(0, -'.html'.length)
-      const page = astroPage(data, slug, folder.has(`css/${slug}.css`))
+      const slug = slugOf.get(path)
+      if (!slug) continue
+      const own = path.slice(0, -'.html'.length)
+      const page = astroPage(data, slug, folder.has(`css/${own}.css`), moved)
       out.set(`src/pages/${slug}.astro`, page.astro)
       out.set(`src/content/${slug}.json`, page.json)
     } else if (path === 'README.md') out.set('DESIGN.md', data)
     else if (css && typeof data === 'string') {
+      const html = path.startsWith('css/') ? `${css[1]!.slice(0, -4)}.html` : ''
+      // a post's page CSS goes with its page; a renamed page's follows its name
+      if (html && folder.has(html) && !slugOf.has(html)) continue
+      if (html && slugOf.has(html)) css[1] = `${slugOf.get(html)}.css`
       out.set(`src/styles/${css[1]}`, rootUrls(data, path.startsWith('css/') ? 'css/' : ''))
       if (path === 'tokens.css' || path === 'css/site.css') styles.push(css[1]!)
     } else out.set(`public/${path}`, data)
@@ -247,8 +295,9 @@ export function astroProject(folder: Files, name: string): Files {
       2,
     )}\n`,
   )
-  out.set('astro.config.mjs', CONFIG)
+  out.set('astro.config.mjs', config(blog?.site))
+  if (blog) for (const [path, data] of blogFiles(blog)) out.set(path, data)
   out.set('.gitignore', 'node_modules/\ndist/\n.astro/\n')
-  out.set('README.md', readme(name))
+  out.set('README.md', readme(name, !!blog))
   return out
 }
