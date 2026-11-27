@@ -19,6 +19,8 @@ const MODEL = 'presentation-rough-ground-rover-g35377'
 const ROAD = 'presentation-the-apricot-loop-g35374'
 /** a deck without a stage (a 3D space is chosen for it) */
 const PLAIN = 'presentation-a-balcony-for-one-pot-g12009'
+/** a 3D space deck over the Earth's cities to the Moon */
+const GLOBE = 'presentation-one-moon-three-horizons-g35385'
 
 test.describe.configure({ timeout: 120_000 })
 
@@ -289,5 +291,28 @@ test('a 3D space deck flies to the next board in Present and exports to HTML', a
     .poll(async () => seen(await probeRows(shown), 'board').size, { timeout: 15_000 })
     .toBeGreaterThan(2)
   await expect(shown.locator('.artboard-slide').nth(1)).toHaveClass(/is-current/)
+  expect(errors).toEqual([])
+})
+
+test('a globe deck flies over its cities in Present', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  const { frame, inner } = await openTemplate(page, GLOBE)
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+  // the Earth, the Moon and the stars draw on the stage's WebGL canvas behind the slides
+  await expect
+    .poll(() => inner.evaluate(() => document.querySelectorAll('.stage-show canvas').length), {
+      timeout: 30_000,
+    })
+    .toBeGreaterThan(1)
+  await startProbes(inner, {
+    arriving: { selector: '[data-stage-plane="1"]', read: 'style:opacity' },
+  })
+  await page.keyboard.press('ArrowRight')
+  // the flight to the first city: the leaving slide fades out, the arriving one fades in
+  await expect
+    .poll(async () => seen(await probeRows(inner), 'arriving').size, { timeout: 15_000 })
+    .toBeGreaterThan(2)
+  await page.keyboard.press('Escape')
   expect(errors).toEqual([])
 })

@@ -1050,5 +1050,5 @@ and their runtimes stay within their budgets (`stage-road.js` ≤ 40 KiB, `stage
 - `space ops set boards, views, objects, the environment and city stops, one undo step each` (`agent/stage-ops.test.ts`)
 - `a road maps to a space whose planes and camera equal the road's` (`from-road.test.ts`)
 - `a model maps to a space whose object poses equal the model's` (`from-model.test.ts`)
-- E2E (`e2e/web/slides-stage.spec.ts`): `a 3D space deck flies to the next board in Present and exports to HTML`, `a globe stop flies to Paris`
+- E2E (`e2e/web/slides-stage.spec.ts`): `a 3D space deck flies to the next board in Present and exports to HTML`, `a globe deck flies over its cities in Present`
 - Visual diff (`e2e/web/visual-diff.spec.ts`): `road and model templates look the same through the space engine`
