@@ -410,6 +410,7 @@ export function tableModelToPmNode(
               cellMar: cell.cellMarTwips ?? null,
               textDirection: cell.textDirection ?? null,
               noWrap: cell.noWrap ?? null,
+              noWrapSpill: cell.noWrapSpill ?? false,
               tcPrEdited: false,
               fill: cell.fill ?? null,
               color: cell.styleColor ?? null,

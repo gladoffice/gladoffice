@@ -257,6 +257,8 @@ export function maxWordWidthPx(
   }>,
   metrics: FontMetricsProvider = defaultMetrics,
   maxWords = 200,
+  /** no break opportunity at all (a w:noWrap cell): the whole run text is one token */
+  noBreak = false,
 ): number {
   const keepAll = runs.some((r) => textHasHangul(r.text))
   let max = 0
@@ -290,6 +292,10 @@ export function maxWordWidthPx(
         return max
       }
       scanned++
+      if (noBreak && ch !== '\n') {
+        buf += ch
+        continue
+      }
       // Word breaks after '-' even before a digit ("10-|20", "DDR5-|6400");
       // '/' keeps UAX14's no-break before a digit ("1/2")
       if (breakAfter) {

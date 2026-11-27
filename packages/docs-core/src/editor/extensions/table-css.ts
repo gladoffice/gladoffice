@@ -28,6 +28,8 @@ export const tableCellAttrs = {
   textDirection: { default: null as string | null },
   /** w:noWrap (tri-state: null = as parsed) */
   noWrap: { default: null as boolean | null },
+  /** display-only: the autofit table cannot hold the noWrap line, so it wraps (convert) */
+  noWrapSpill: { default: false },
   /** textDirection / cellMar / noWrap were edited: save writes them from the attrs */
   tcPrEdited: { default: false },
   /** inner clip-box height (twips) when the row is hRule="exact" (computed in convert.ts) */
@@ -178,7 +180,7 @@ function tableCellHtml(node: PmNode): Record<string, string> {
     cellColor ? `color:#${cellColor};${dkColor(cellColor)}` : '',
     cellFill ? `background-color:#${cellFill};${dkBackground(`#${cellFill}`)}` : '',
     node.attrs.align ? textAlignDecl(String(node.attrs.align)) : '',
-    node.attrs.noWrap ? 'white-space:nowrap' : '',
+    node.attrs.noWrap && !node.attrs.noWrapSpill ? 'white-space:nowrap' : '',
     node.attrs.vAlign && node.attrs.vAlign !== 'top'
       ? `vertical-align:${node.attrs.vAlign === 'center' ? 'middle' : 'bottom'}`
       : '',

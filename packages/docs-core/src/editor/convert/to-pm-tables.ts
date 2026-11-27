@@ -276,7 +276,7 @@ function minContentColTwips(
         const ntMin = nestedTableMinTwips(nt, metrics, defaults)
         if (ntMin > 0) mins[start] = Math.max(mins[start], ntMin + pad)
       }
-      let wordPx = cellMaxWordPx(cell, metrics, defaults)
+      let wordPx = cellMaxWordPx(cell, metrics, defaults, !!cell.noWrap)
       if (wordPx <= 0) continue
       if (metrics && !bare) wordPx += MEASURED_EDGE_PX
       mins[start] = Math.max(mins[start], Math.ceil(wordPx * slack * 15) + pad)
@@ -351,9 +351,11 @@ function cellMaxWordPx(
   cell: TableCell,
   metrics: FontMetricsProvider | null,
   defaults?: RunDefaults,
+  /** w:noWrap: the widest whole line instead of the widest word */
+  noBreak = false,
 ): number {
   const measure = (runs: Parameters<typeof maxWordWidthPx>[0]) =>
-    metrics ? maxWordWidthPx(runs, metrics) : maxWordWidthPx(runs)
+    maxWordWidthPx(runs, metrics ?? undefined, 200, noBreak)
   let max = 0
   if (cell.richParas?.length) {
     for (const para of cell.richParas) {
@@ -503,10 +505,38 @@ export function expandAutofitColWidths(
   const { rows, changed: rowsChanged } = mapNestedTables(model, widths, budget, (nt, avail) =>
     expandAutofitColWidths(nt, avail, avail, metrics, true, false, defaults),
   )
-  if (!widthsChanged && !rowsChanged) return model
+  const spill = (m: TableModel) =>
+    autofit && widths ? markNoWrapSpill(m, widths, metrics, defaults) : m
+  if (!widthsChanged && !rowsChanged) return spill(model)
   const result = withColWidths(model, rows, widthsChanged ? widths : undefined)
   if (widthsChanged && resolvedPct) delete result.widthPct
-  return result
+  return spill(result)
+}
+
+/** autofit w:noWrap cells whose line the final columns cannot hold wrap like any
+ *  cell (Word, 054_contextual_documentation); display-only */
+function markNoWrapSpill(
+  model: TableModel,
+  widths: number[],
+  metrics: FontMetricsProvider | null,
+  defaults?: RunDefaults,
+): TableModel {
+  let changed = false
+  const rows = model.rows.map((row) => {
+    let column = 0
+    return row.map((cell) => {
+      const start = column
+      column += cell.colSpan ?? 1
+      if (!cell.noWrap) return cell
+      const mar = cell.cellMarTwips ?? model.cellMarTwips
+      const pad = (mar?.left ?? DEFAULT_CELL_MAR) + (mar?.right ?? DEFAULT_CELL_MAR)
+      const room = widths.slice(start, column).reduce((a, b) => a + b, 0) - pad
+      if (cellMaxWordPx(cell, metrics, defaults, true) * 15 <= room) return cell
+      changed = true
+      return { ...cell, noWrapSpill: true }
+    })
+  })
+  return changed ? { ...model, rows } : model
 }
 
 /** a floating table hung on the left margin without an offset: Word places
