@@ -8,6 +8,9 @@
  *   significance whose quotient Excel reads to 15 significant digits: 0.1 over a significance of
  *   0.0999999999999996 is one multiple, not two.
  * - AGGREGATE's COUNTA (function 3) skips error values when the option says so (2, 3, 6, 7).
+ * - ROUND, ROUNDUP and ROUNDDOWN round the number read to 15 significant digits.
+ * - VAR.S, VAR, STDEV.S and STDEV of fewer than two numbers are #DIV/0!.
+ * - Beta-based distributions use a near-double-precision incomplete beta function and inverse.
  * - FORMULATEXT of a cell whose formula the editor shows as its cached value (a function Univer
  *   lacks, an array master) answers the file's formula, not #N/A.
  * - A reference past the sheet's grid (Univer sizes it to the data) is a reference, as anywhere in
@@ -17,8 +20,11 @@ import {
   BaseFunction,
   BaseReferenceObject,
   ErrorType,
+  ErrorValueObject,
+  functionCompatibility,
   functionLookup,
   functionMath,
+  functionStatistical,
   IFunctionService,
   NumberValueObject,
   StringValueObject,
@@ -26,6 +32,7 @@ import {
   type BaseValueObject,
 } from '@univerjs/engine-formula'
 
+import { betaPrecisionExecutors } from './formula-beta-precision'
 import { builtin, elementwise, firstValue, type Builtin } from './formula-functions'
 import type { UniverRuntime } from './univer-state'
 
@@ -94,6 +101,42 @@ class RoundToMultiple extends BaseFunction {
   }
 }
 
+type DigitRounding = 'half' | 'up' | 'down'
+
+/**
+ * `number` rounded to `digits` decimals (left of the point when negative) as Excel's ROUND (half
+ * away from zero), ROUNDUP (away from zero) and ROUNDDOWN (toward zero) do: on the number read to
+ * 15 significant digits, so 2.675 is 2.68 and the binary noise past the 15th digit never decides.
+ */
+function roundDigits(rounding: DigitRounding, number: number, digits: number): number {
+  if (number === 0 || !Number.isFinite(number)) return number
+  const [mantissa, exponent] = Math.abs(number).toExponential(14).split('e')
+  const significant = mantissa!.replace('.', '')
+  // the 15 digits are significant × 10^shift
+  const shift = Number(exponent) - 14
+  const drop = -(shift + Math.trunc(digits))
+  if (drop <= 0) return Number(`${number < 0 ? '-' : ''}${significant}e${shift}`)
+  const kept = drop >= 15 ? 0 : Number(significant.slice(0, 15 - drop))
+  const rest = drop >= 15 ? significant : significant.slice(15 - drop)
+  const carry =
+    rounding === 'half' ? drop <= 15 && rest[0]! >= '5' : rounding === 'up' && /[1-9]/.test(rest)
+  const rounded = Number(`${kept + (carry ? 1 : 0)}e${-Math.trunc(digits)}`)
+  return number < 0 ? -rounded : rounded
+}
+
+/// ROUND, ROUNDUP and ROUNDDOWN through `roundDigits`; Univer's checks and errors stay (its
+/// rounding added an epsilon that carried at 12 decimals of 939.01382419233744).
+const digitRounding = (name: string, rounding: DigitRounding): BaseFunction =>
+  new (class extends builtin(functionMath, name) {
+    override calculate(number: BaseValueObject, digits: BaseValueObject): BaseValueObject {
+      return elementwise([number, digits], (n, d) => {
+        const result = super.calculate(n, d) as BaseValueObject
+        if (!result.isNumber() || !n.isNumber() || !d.isNumber()) return result
+        return NumberValueObject.create(roundDigits(rounding, +n.getValue(), +d.getValue()))
+      })
+    }
+  })(name)
+
 const BuiltinAggregate = builtin(functionMath, 'AGGREGATE')
 
 /// A reference whose iteration reads error cells as empty: AGGREGATE's COUNTA then skips them.
@@ -136,6 +179,36 @@ class AggregateCountaSkipsErrors extends BuiltinAggregate {
     return super.calculate(functionNum, options, ...references) as BaseValueObject
   }
 }
+
+/// The numbers a sample statistic reads: a reference's or an array's number cells, any scalar.
+function countNumbers(args: readonly BaseValueObject[]): number {
+  let count = 0
+  for (const arg of args) {
+    const array = arg.isReferenceObject?.()
+      ? (arg as unknown as BaseReferenceObject).toArrayValueObject()
+      : arg.isArray()
+        ? (arg as ArrayValueObject)
+        : null
+    if (!array) count += 1
+    else
+      array.iterator((value) => {
+        if (value?.isNumber()) count += 1
+      })
+  }
+  return count
+}
+
+/// VAR.S, VAR, STDEV.S and STDEV of fewer than two numbers are #DIV/0! (Univer answered 0 when
+/// the references held none).
+const sampleStatistic = (list: unknown, name: string): BaseFunction =>
+  new (class extends builtin(list, name) {
+    override calculate(...args: BaseValueObject[]): BaseValueObject {
+      const result = super.calculate(...args) as BaseValueObject
+      return result.isNumber() && countNumbers(args) < 2
+        ? ErrorValueObject.create(ErrorType.DIV_BY_ZERO)
+        : result
+    }
+  })(name)
 
 /** The formula text of a cell the editor installed as its cached value, by sheet id and position. */
 type KeptFormulaText = (sheetId: string, row: number, column: number) => string | undefined
@@ -180,10 +253,20 @@ export function installFormulaExcelFixes(
     new RoundToMultiple('FLOOR.PRECISE', 'floor', false),
     new AggregateCountaSkipsErrors('AGGREGATE'),
     new FormulatextOfKeptCells('FORMULATEXT', keptFormulaText),
+    digitRounding('ROUND', 'half'),
+    digitRounding('ROUNDUP', 'up'),
+    digitRounding('ROUNDDOWN', 'down'),
+    ...betaPrecisionExecutors(),
+    sampleStatistic(functionStatistical, 'VAR.S'),
+    sampleStatistic(functionStatistical, 'STDEV.S'),
+    sampleStatistic(functionCompatibility, 'VAR'),
+    sampleStatistic(functionCompatibility, 'STDEV'),
   ]
   const lists = [
     ...(functionMath as [Builtin, string][]),
     ...(functionLookup as [Builtin, string][]),
+    ...(functionStatistical as [Builtin, string][]),
+    ...(functionCompatibility as [Builtin, string][]),
   ]
   const originals = executors.flatMap((executor) => {
     const Original = lists.find(([, name]) => name === executor.name)?.[0]
