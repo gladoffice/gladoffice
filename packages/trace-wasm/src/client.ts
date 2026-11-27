@@ -6,7 +6,10 @@ import type { Request, Response } from './protocol'
 type Reply<T extends Response['type']> = Extract<Response, { type: T }>
 
 export class TraceClient {
-  #worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'trace' })
+  #worker = new Worker(new URL('./trace-worker.ts', import.meta.url), {
+    type: 'module',
+    name: 'trace',
+  })
   #next = 0
   #pending = new Map<number, { resolve(r: Response): void; reject(e: Error): void }>()
 

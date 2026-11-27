@@ -12,7 +12,7 @@ import { loadCore, type Core } from './wasm'
 let core: Promise<Core> | undefined
 let picture: Rgba | undefined
 
-const getCore = () => (core ??= loadCore(fetchWasm()))
+const getCore = () => (core ??= fetchWasm().then(loadCore))
 async function fetchWasm() {
   const response = await fetch(new URL('../generated/trace.wasm', import.meta.url))
   return WebAssembly.compileStreaming(response)

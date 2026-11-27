@@ -7,7 +7,7 @@ import { createImage, createRect } from '../model/factories'
 import type { GroupNode, PathNode, SceneNode } from '../model/types'
 import { Editor } from '../store/editor.svelte'
 import { traceTarget } from '../store/trace-actions'
-import { commitTrace } from './open'
+import { commitTrace } from './trace-dialog'
 
 function editorWith(nodes: SceneNode[], selected: string[]) {
   const editor = new Editor()

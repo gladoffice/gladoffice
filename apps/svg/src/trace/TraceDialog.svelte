@@ -152,7 +152,7 @@
     // the preset that follows the first open starts the first trace
     if (!untrack(() => opened)) return
     clearTimeout(timer)
-    timer = setTimeout(() => void retrace(next), result ? 250 : 0)
+    timer = setTimeout(() => void retrace(next), untrack(() => result) ? 250 : 0)
   })
 
   function pickPreset(next: Choice) {

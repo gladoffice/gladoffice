@@ -15,7 +15,7 @@ export function traceTarget(editor: Editor): NodeId | null {
 export async function traceImage(editor: Editor, imageId = traceTarget(editor)): Promise<void> {
   if (!imageId) return
   try {
-    const { openTraceDialog } = await import('../trace/open')
+    const { openTraceDialog } = await import('../trace/trace-dialog')
     await openTraceDialog(editor, imageId)
   } catch {
     editor.showToast(msg('trace.loadFailed'), 'error')

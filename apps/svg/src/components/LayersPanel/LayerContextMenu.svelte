@@ -55,11 +55,14 @@
 
 {#if contextNode}
   <!-- svelte-ignore a11y_interactive_supports_focus -->
+  <!-- on the canvas the menu sits inside the viewport: its pointer-down must not start a
+       canvas gesture, whose pointer capture would take the click from the item -->
   <div
     class="layer-context-menu"
     role="menu"
     {@attach menuAt({ x, y })}
     oncontextmenu={(event) => event.preventDefault()}
+    onpointerdown={(event) => event.stopPropagation()}
     bind:this={element}
   >
     <button type="button" role="menuitem" onclick={() => run(() => duplicateSelection(editor))}
@@ -76,7 +79,6 @@
       <button
         type="button"
         role="menuitem"
-        data-command="svg.edit.traceImage"
         onclick={() => run(() => void traceImage(editor, nodeId))}
         >{t('menu.edit.traceImage')}</button
       >

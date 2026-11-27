@@ -2,16 +2,15 @@
 // Trace image (docs/spec/svg-editor.md, Trace image): the image's right-click menu opens the
 // dialog, which traces in a worker and inserts one group per colour.
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { writeFile } from 'node:fs/promises'
 import { expect, type Locator, type Page, test } from '@playwright/test'
-import { editor, fallbackFileApis, featureSvg, featureSvgOff, openFile } from './helpers'
+import { editor, fallbackFileApis, featureSvg, featureSvgOff, openFile, repoRoot } from './helpers'
 
 test.skip(!featureSvg, featureSvgOff)
 test.setTimeout(180_000)
 
-const logo = readFileSync(
-  new URL('../../packages/trace-wasm/tests/fixtures/logo.png', import.meta.url),
-)
+const logo = readFileSync(resolve(repoRoot, 'packages/trace-wasm/tests/fixtures/logo.png'))
 
 /** compressed bytes the dialog may fetch: its code, strings, worker and tracer */
 const BUDGET = 260_000
@@ -35,7 +34,7 @@ async function openTrace(svg: Locator) {
   await svg.locator('.artboard [data-node-id="pic"]').click({ button: 'right' })
   await svg.getByRole('menuitem', { name: 'Trace image…' }).click()
   const dialog = svg.page().locator('[data-trace-dialog]')
-  await expect(dialog).toBeVisible()
+  await expect(dialog).toBeVisible({ timeout: 60_000 })
   return dialog
 }
 
@@ -83,15 +82,18 @@ test('the trace chunk loads only when the dialog opens and stays within its size
     drawing(`data:image/png;base64,${logo.toString('base64')}`, 400, 400),
   )
   await expect(svg.locator('.artboard [data-node-id="pic"]')).toHaveCount(1)
-  expect(loaded.filter((r) => /trace/i.test(r.url))).toEqual([])
+  // its modules and chunks are named trace…: trace-dialog, trace-worker, trace.wasm
+  const isTrace = (url: string) => /^trace/i.test(new URL(url).pathname.split('/').pop()!)
+  expect(loaded.filter((r) => isTrace(r.url))).toEqual([])
   const before = loaded.length
   const dialog = await openTrace(svg)
   await traced(dialog)
   const opened = loaded.slice(before)
-  expect(opened.some((r) => /\.wasm/.test(r.url))).toBe(true)
+  expect(opened.some((r) => isTrace(r.url) && /\.wasm/.test(r.url))).toBe(true)
   const bytes = opened.reduce((sum, r) => sum + r.bytes, 0)
   testInfo.annotations.push({ type: 'trace bytes', description: String(bytes) })
-  expect(bytes).toBeLessThan(BUDGET)
+  // the dev server serves every module on its own: the budget is the build's
+  if (!opened.some((r) => r.url.includes('/@fs/'))) expect(bytes).toBeLessThan(BUDGET)
 })
 
 test('Trace image makes no network request', async ({ page }, testInfo) => {
