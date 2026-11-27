@@ -285,16 +285,10 @@ export function protectedDomSpec(node: PmNode): DomSpec {
   if (label === 'Section break paragraph' && !previewText) {
     attrs.class += ' doc-protected-sectbreak'
     // a page break the section-break paragraph holds still turns the page
-    const pageBreak =
-      (fieldDisplay as FieldDisplay | null)?.kind === 'pageBreak'
-        ? renderFieldSpec(fieldDisplay as FieldDisplay)
-        : null
-    return [
-      'div',
-      attrs,
-      ['span', { class: 'doc-sectbreak-label' }, t('editorSectionBreak')],
-      ...(pageBreak ? [pageBreak] : []),
-    ]
+    const kids: DomSpec[] = [['span', { class: 'doc-sectbreak-label' }, t('editorSectionBreak')]]
+    if ((fieldDisplay as FieldDisplay | null)?.kind === 'pageBreak')
+      kids.push(renderFieldSpec(fieldDisplay as FieldDisplay) as DomSpec)
+    return ['div', attrs, ...kids]
   }
   // TOC field boundary paragraphs (fldChar begin + instruction / lone fldChar
   // end) have no visible result; Word shows nothing there either, so they get

@@ -163,10 +163,9 @@ export function explicitStrutHalfPoints(node: {
   // a leading page break's line stays on the page before, sized by the break run alone
   // (Word; use_of_force_technical_report_fr's 50 pt heading after a Heading 1 break line)
   const lead = (node as { firstChild?: PmNode | null }).firstChild
-  if (lead?.type.name === 'hardBreak' && lead.attrs.pageBreak) {
-    const sz = lead.marks.find((m) => m.type.name === 'docTextStyle')?.attrs.sizeHalfPoints as
-      number | null | undefined
-    return sz == null ? null : { halfPoints: sz, uniform: false }
+  if (lead?.attrs.pageBreak) {
+    const sz = lead.marks.find((m) => m.attrs.sizeHalfPoints)?.attrs.sizeHalfPoints as number
+    return sz ? { halfPoints: sz, uniform: false } : null
   }
   let max: number | null = null
   let min: number | null = null
