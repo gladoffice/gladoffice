@@ -93,6 +93,13 @@ export const SETS = [
   { en: 'apps/svg/src/i18n/optimize/en.ts', dir: 'apps/svg/src/i18n/optimize' },
   // the Trace image panel and its messages, loaded with it
   { en: 'apps/svg/src/i18n/trace/en.ts', dir: 'apps/svg/src/i18n/trace' },
+  // the city names of the 3D space stage's Globe stop (slides-stage.md, City stops): proper
+  // names, so a language's value may be the English name (Berlin, New York) without a list entry
+  {
+    en: 'packages/artboard/src/stage/space/city-names/en.ts',
+    dir: 'packages/artboard/src/stage/space/city-names',
+    properNames: true,
+  },
   { en: 'packages/music-library/src/strings.ts', dir: 'packages/music-library/src/i18n' },
   { en: 'apps/pdf/src/locales/en.ts', dir: 'apps/pdf/src/locales' },
   {
@@ -393,7 +400,11 @@ export function scan() {
           problems.push(
             `${file}: ${JSON.stringify(key)} keeps its |context: ${JSON.stringify(value)}`,
           )
-        if (leftInEnglish(key, en, value) && !allowed(allow, set.dir, key, en, lang))
+        if (
+          leftInEnglish(key, en, value) &&
+          !set.properNames &&
+          !allowed(allow, set.dir, key, en, lang)
+        )
           untranslated.push({ set, file, lang, key, en })
       }
     }

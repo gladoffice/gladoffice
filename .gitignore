@@ -124,6 +124,7 @@ packages/templates/.render/
 /packages/ai-web/src/agent-panel-sheets-preset-locales/zh-TW.ts
 /packages/ai-web/src/locales/zh-TW.ts
 /packages/artboard/src/i18n/locales/zh-TW.ts
+/packages/artboard/src/stage/space/city-names/zh-TW.ts
 /packages/cutout/src/locales/zh-TW.ts
 /apps/sheets/src/chrome/shortcuts/locales/zh-TW.ts
 /apps/pdf/src/app/shortcuts/locales/zh-TW.ts
