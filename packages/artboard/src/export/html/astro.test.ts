@@ -62,7 +62,7 @@ describe('the Astro project (website-app.md, Export › Astro project)', () => {
     expect(pkg.devDependencies).toBeUndefined()
     const config = text(files, 'astro.config.mjs')
     expect(config).toContain("output: 'static'")
-    expect(config).toContain("format: 'file'")
+    expect(config).toContain("format: 'preserve'")
     expect(config).toContain('compressHTML: false')
     expect(text(files, '.gitignore')).toContain('node_modules')
     expect(files.has('src/pages/index.astro')).toBe(true)

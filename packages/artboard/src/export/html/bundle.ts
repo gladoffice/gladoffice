@@ -648,7 +648,7 @@ export async function exportHtml(
   options: HtmlExportOptions = {},
 ): Promise<Blob> {
   if ((options.format ?? (kind === 'site' || kind === 'app' ? 'folder' : 'single')) === 'single') {
-    doc = await withSharePicture(doc, kind, options.uiLang)
+    doc = await siteAsExported(doc, kind, options.uiLang)
     const files = await exportHtmlFiles(doc, kind, options)
     const { singleHtmlFile } = await import('./present')
     const html = singleHtmlFile(await withLiveModels(files, doc), htmlPageFiles(doc, kind))
@@ -662,23 +662,35 @@ export async function exportHtml(
     ).get('index.html') as string
     return new Blob([page], { type: 'text/html' })
   }
-  // a page in a folder of its own (blog/2/, tag/<slug>/) links its assets from that folder
-  const folder = await htmlFolder(doc, kind, options)
-  for (const [path, contents] of folder) {
+  return zipFiles(nestedPages(await htmlFolder(doc, kind, options)))
+}
+
+/** the zip's pages in folders (blog/<post>/index.html) reach the folder's files from there */
+function nestedPages(files: Map<string, string | Uint8Array>): Map<string, string | Uint8Array> {
+  const out = new Map(files)
+  for (const [path, contents] of files) {
     const depth = path.split('/').length - 1
     if (depth && path.endsWith('.html') && typeof contents === 'string')
-      folder.set(path, nestedPageHtml(contents, '../'.repeat(depth)))
+      out.set(path, nestedPageHtml(contents, '../'.repeat(depth)))
   }
-  return zipFiles(folder)
+  return out
 }
 
 /**
- * A website as exported: with its generated standard pages (`exportedSite`), and its link
- * preview, its first page's top unless it has a share picture of its own
+ * a website as its export writes it: with the standard pages that are on (`standard`;
+ * the Astro project makes its own) and its link preview, its first page's top unless it has
+ * a share picture of its own
  */
-const withSharePicture = async (doc: ArtboardDocument, kind: DocKind, uiLang?: string) =>
+const siteAsExported = async (
+  doc: ArtboardDocument,
+  kind: DocKind,
+  uiLang?: string,
+  standard = true,
+) =>
   kind === 'site'
-    ? (await import('../../site/share')).withShareImage(await exportedSite(doc, uiLang))
+    ? (await import('../../site/share')).withShareImage(
+        standard ? await exportedSite(doc, uiLang) : doc,
+      )
     : doc
 
 /**
@@ -689,8 +701,10 @@ export async function htmlFolder(
   doc: ArtboardDocument,
   kind = resolveKind(doc),
   options: HtmlExportOptions = {},
+  /** with the standard pages that are on (the Astro project writes its own) */
+  standard = true,
 ): Promise<Map<string, string | Uint8Array>> {
-  doc = await withSharePicture(doc, kind, options.uiLang)
+  doc = await siteAsExported(doc, kind, options.uiLang, standard)
   const files = await exportHtmlFiles(doc, kind, options)
   return withStageRuntime(
     folderHtmlFiles(await withVideoClips(await withLiveModels(files, doc), doc, false)),

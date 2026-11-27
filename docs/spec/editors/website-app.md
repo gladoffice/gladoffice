@@ -75,8 +75,10 @@ Part of [editors.md](../editors.md).
     loads on use. The zip holds:
     - `package.json`: `astro` as the only dependency, at an exact version (`ASTRO_VERSION`),
       and the scripts `dev`, `build` and `preview`; `astro.config.mjs`: static output, pages
-      written as `<slug>.html` (`build.format: 'file'`, so the pages' relative paths and links
-      work unchanged in `astro dev`, the build and on any static host), HTML and CSS not
+      written as `<slug>.html` and the generated ones as folders (`build.format: 'preserve'`:
+      `about.astro` → `about.html`, `blog/[slug]/index.astro` → `blog/<slug>/`), so the
+      designed pages' relative paths and links work unchanged in `astro dev`, the build and on
+      any static host; `site` is the Website settings address when there is one; HTML and CSS not
       minified (`compressHTML: false`, `cssMinify: false`: the pages stay as exported), no dev
       toolbar; `.gitignore`.
     - `src/pages/<slug>.astro`, one per page file of the folder (`index.astro` for the first
@@ -102,7 +104,48 @@ Part of [editors.md](../editors.md).
       (`public/assets/`), and that the content is the user's own; the folder's own README (the
       design's pages, colours and fonts) beside it as `DESIGN.md`.
     - The built pages make no request the website folder does not make (embeds as there).
-      Acceptance (`packages/artboard/src/export/html/astro.test.ts`): `an Astro project has
+    - **Standard pages** (Phase 7 of the semantic websites work; `astro-blog.ts`), when
+      Article & text pages or List pages is on or the website has posts (`postsOf`; drafts and
+      the editor's generated previews are left out of the folder first):
+      - the posts are a content collection: `src/content.config.ts` (`posts`, a `glob` loader
+        over `src/content/posts`; title, date, author, category, tags, excerpt, lead, image,
+        imageAlt, draft) and `src/content/posts/<slug>.md`, one per post page, its metadata as
+        front matter and its article band as Markdown by role (heading `##`, subtitle `###`,
+        body paragraphs with bold, italic and links, list items, quote and attribution `>`,
+        pictures from `public/assets/`, caption in italics; the header and footer bands and
+        the metadata left out). A post page is no designed page of the project: links to it
+        point at `/blog/<slug>/`;
+      - one URL scheme: posts at `blog/<slug>/` (the HTML export's own paths from `pageSlugs`), the post list at `blog/` and
+        `blog/2/` … (10 a page), `category/<slug>/`, `tag/<slug>/` and `rss.xml` with List
+        pages on or posts, each category's and tag's address the HTML export's (`taxonomySlugs`,
+        written into `blog.json`; a name added later takes its slug); `404.html` with Article &
+        text pages on, unless a designed page has the role `not-found` (that page is the 404). A designed page whose
+        file a route takes (`blog`, `category`, `tag`, `404`) is `<name>-page`, as in the HTML export;
+      - `src/components/SiteHeader.astro` and `SiteFooter.astro`: the home page's header band
+        (`section: 'nav'`) and last footer band, each exported as a page of its own through
+        the same HTML export (`withBands`, `astro-bands.ts`; no second renderer) and written as
+        a component with its own CSS; the header keeps its runtime (the menu), the footer runs
+        none and keeps the colour scheme toggle. The generated pages show them around the
+        article; a home page without auto layout gives none, and the pages show a small header
+        (the site's title and the blog link). The designed pages keep their own bands;
+      - when the site has two colour schemes, the article's colours in the other one come
+        from the same article layout of the pages as that scheme draws them
+        (`otherSchemeCss`), under the export's scheme selectors (system setting or the
+        toggle's `data-theme`); a site with one scheme gets none;
+      - `src/layouts/Article.astro` (the shared Base, the header and footer, the feed link) and `src/styles/article.css`, written only from
+        `articleLayout(roleStyles(doc), width)` (`articleCss`): the generated pages and the
+        editor's cannot drift; `src/components/PostList.astro`, `src/lib/blog.ts` and
+        `src/content/blog.json` (the generated pages' texts in the site's language,
+        `standardStrings`); the feed is written by hand, no package besides `astro`.
+        Acceptance (`packages/artboard/src/export/html/astro-blog.test.ts`): `a website's posts
+are Markdown in the posts collection, with their metadata as front matter`, `the list, category
+and tag pages and the feed come with List pages or posts, the 404 with Article & text pages`,
+        `the article's CSS is articleLayout(roleStyles(doc)) and nothing of its own`, `a designed page
+named like a route gets "-page" and links to a post point at blog/<slug>/`, `the generated
+pages show the home page's header and footer bands as SiteHeader and SiteFooter`, `the article
+follows the site's other colour scheme only when the site has two`, `a post's address in the
+Astro project is the HTML export's`, `a designed page not found is the Astro project's 404`.
+        Acceptance (`packages/artboard/src/export/html/astro.test.ts`): `an Astro project has
 package.json with astro pinned, a static config, a layout and a page per page file`, `a page's
 texts move to its content JSON and the page reads them`, `scripts and styles stay inline files
 in public and CSS urls point at public`, `assets, fonts and the stage runtime move to public

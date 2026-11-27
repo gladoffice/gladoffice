@@ -146,18 +146,45 @@ export async function astroExport(
     loadScheme?: () => Promise<ColorScheme | null>
   },
 ): Promise<Written> {
-  const [{ htmlFolder, zipFiles }, { astroProject }] = await Promise.all([
+  const [{ htmlFolder, htmlPageFiles, zipFiles }, { astroProject }] = await Promise.all([
     import('./html/bundle'),
     import('./html/astro'),
   ])
+  // a website's posts and standard pages are the project's own (Markdown and routes): the
+  // folder has the designed pages, the editor's generated previews and drafts left out
+  if (kind === 'site') {
+    const { withoutGenerated } = await import('../site/standard')
+    doc = withoutGenerated(doc)
+    if (doc.pages.some((p) => p.post?.draft))
+      doc = { ...doc, pages: doc.pages.filter((p) => !p.post?.draft) }
+    // the generated pages show the home page's header and footer, exported as pages of
+    // their own (astro-bands.ts)
+    const on = doc.site?.standardPages
+    if (on?.article || on?.lists || (await import('../site/posts')).postsOf(doc).length)
+      doc = (await import('./html/astro-bands')).withBands(doc)
+  }
   const scheme = opts.loadScheme ? await opts.loadScheme().catch(() => null) : null
-  const folder = await htmlFolder(doc, kind, {
-    uiLang: opts.uiLang,
-    exact: !!opts.exact,
-    ...(opts.onMissingFonts ? { onMissingFonts: opts.onMissingFonts } : {}),
-    ...(scheme ? { scheme } : {}),
-  })
-  return { blob: zipFiles(astroProject(folder, name)), file: `${name}-astro.zip` }
+  const folder = await htmlFolder(
+    doc,
+    kind,
+    {
+      uiLang: opts.uiLang,
+      exact: !!opts.exact,
+      ...(opts.onMissingFonts ? { onMissingFonts: opts.onMissingFonts } : {}),
+      ...(scheme ? { scheme } : {}),
+    },
+    false,
+  )
+  let blog
+  if (kind === 'site') {
+    const [{ astroBlog }, { standardStrings }] = await Promise.all([
+      import('./html/astro-blog'),
+      import('../site/standard-strings'),
+    ])
+    const lang = /<html lang="([^"]+)"/.exec(String(folder.get('index.html')))?.[1] ?? 'en'
+    blog = astroBlog(doc, folder, htmlPageFiles(doc, kind), await standardStrings(lang), lang)
+  }
+  return { blob: zipFiles(astroProject(folder, name, blog)), file: `${name}-astro.zip` }
 }
 
 /** the Export dialog's Seconds per page at its start (5 s) */
