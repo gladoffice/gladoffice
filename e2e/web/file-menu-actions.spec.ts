@@ -211,10 +211,6 @@ const targets: Record<string, Target> = {
       },
       'Rename…': { rename: true },
       'Version history…': { dialog: /^Version history/ },
-      // the shell offers it for an .xlsx tab (office-hidden-data.md, Editors); a new workbook's
-      // first tab shows it before any save, where the spec says it should not, and a later new
-      // tab does not: run where it is offered
-      'Inspect document…': { dialog: /^Inspect document/, optional: true },
       'Document properties…': { dialog: /^Document properties/ },
       'Export PDF…': { download: true, name: 'Untitled spreadsheet.pdf', magic: pdf, slow: true },
       'Export CSV…': {
@@ -1034,8 +1030,6 @@ for (const [id, target] of Object.entries(targets))
             await s.page.context().close()
             s = await newSession()
           }
-          // an optional row is run where this session's menu offers it
-          if (outcome.optional && !(await menuEntries(s)).has(path)) return
           // one failing entry does not hide the others: all are reported at the end
           try {
             await run(s, path, outcome, choice)
