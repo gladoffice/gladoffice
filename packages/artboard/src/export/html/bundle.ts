@@ -377,7 +377,17 @@ export function buildHtmlFiles(
         pageHtml({
           title: title(i),
           ...language,
-          ...(site ? { meta: siteHeadTags(site, title(i), sitePictures, pageFiles[i]) } : {}),
+          ...(site
+            ? {
+                meta: siteHeadTags(
+                  site,
+                  title(i),
+                  sitePictures,
+                  pageFiles[i],
+                  p.role === 'article' && !p.generated ? p.post : undefined,
+                ),
+              }
+            : {}),
           fonts: withFonts,
           css: roles
             ? schemeCss(css[i]!, roles) +

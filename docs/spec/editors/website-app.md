@@ -818,7 +818,8 @@ articleLayout`, `the list page shows three sample posts in the template's card d
 footer of a generated page links to the list page when List pages is on`;
   (`site/standard-export.test.ts`) `list and taxonomy pages are exported only with posts`,
   `the sample article is never exported`, `a 404 page is exported with Article & text pages`,
-  `an exported post's previous and next follow the collection`; E2E
+  `an exported post's previous and next follow the collection`; (`site/settings.test.ts`) `a post
+is an Open Graph article with its publication day`; E2E
   `e2e/web/site-standard-pages.spec.ts` (Chromium): `standard pages are off by default and
 turning them on shows Auto-generated pages`, `convert to ordinary page makes a generated page
 editable`, `a template's own article page wins over the generated one`, `the export holds only
