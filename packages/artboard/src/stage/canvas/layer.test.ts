@@ -7,7 +7,7 @@ import { createDocument, createPage, createShape } from '../../utils/factory'
 import { setStageFaces } from '../faces'
 import { stageTrack } from '../track'
 import { kind } from './index'
-import { setCanvasArt } from './paint'
+import { canvasNodes, setCanvasArt } from './paint'
 import { canvasArt } from './art'
 import { withCanvasPlane, CANVAS_PLANE_NAME } from './pptx'
 
@@ -59,6 +59,15 @@ describe('the canvas layer', () => {
     layer.destroy()
     cut.destroy()
     expect(host.children).toHaveLength(0)
+  })
+
+  it('a detail board lying on a larger one is drawn over it', () => {
+    const nested: CanvasStage = {
+      kind: 'canvas',
+      boards: { a: { x: 960, y: 540, scale: 0.5 }, b: { x: 960, y: 540, scale: 2 } },
+    }
+    const keys = canvasNodes(nested, stageTrack(nested, refs, frame)).map((n) => n.key)
+    expect(keys).toEqual(['b:b', 'b:a'])
   })
 
   it('in edit mode the other boards carry their slides as pictures', async () => {

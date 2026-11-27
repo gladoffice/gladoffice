@@ -1718,7 +1718,9 @@ Check with `bun tools/stage-check.ts <slug>` (the reader must keep the stage unc
   spec section 10). Spec section 1 has every field.
 - **Canvas.** Place the boards so each move tells something (a tilted board, a smaller board
   zoomed into, a turn); keep at least half a board's height of plane between boards so the
-  zoom-out shows the path. Decorations belong between the boards, rarely over them. The card
+  zoom-out shows the path. A detail board lying on a larger board must sit on an empty part
+  of that slide: the larger slide's text is drawn over every card while it is in view.
+  Decorations belong between the boards, rarely over them. The card
   is the slide's background (white unless `card.fill` or a board's `fill` says otherwise), so
   the slide's own text needs contrast against the card, not the plane.
 - **Let the stage show.** A deck page with a stage has `"background": "transparent"` (a website
