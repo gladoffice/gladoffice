@@ -755,7 +755,10 @@ never name the tracing library or any other tracer.
   corner radius by least squares; a long thin outline tries the rectangle first, within a
   fifth of its short side; in flat pictures an outline of 3–12 straight sides becomes that
   polygon, its sides by least squares, and a colour split into pieces by one region that
-  fills their joint hull lies under it, as a star on a disc); Find the best
+  fills their joint hull lies under it, as a star on a disc; in a stacked flat picture a
+  region of the background's colour inside one other region that lies on the background
+  alone, a letter's counter, is an even-odd hole in that region's shape, its fitted outline
+  kept, not a shape of the background colour on top); Find the best
   settings traces six settings on a reduced copy and keeps the lowest error + λ·nodes;
   Centreline turns line art into stroked centre lines.
 - **Code:** `packages/trace-wasm` (Rust core in `rust/`, the vendored tracer in `vendor/`
@@ -797,6 +800,8 @@ their colour, at least 80 % (the first version kept 38 %).
 - `the logo's star is one polygon of ten straight sides, above the disc`
 - `a graphic's thin line takes its own ink, not a nearer third colour`
 - `a dot beside a large region of its colour stays a mark; the same dot alone merges`
+- `a letter counter is a hole in the letter, not a shape of the background colour`
+- `a letter with counters is one path with even-odd holes`
 
 ## Lottie import
 

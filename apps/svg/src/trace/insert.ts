@@ -137,7 +137,12 @@ function shapeNode(
     .map((sub) => editable(sub, kx, ky, round))
     .filter((sub) => sub.anchors.length > 0)
   if (subpaths.length === 0) return null
-  return createPath({ ...style, d: serializeEditablePath({ subpaths }) })
+  return createPath({
+    ...style,
+    d: serializeEditablePath({ subpaths }),
+    // a letter with its counters as holes
+    ...(shape.evenOdd ? { attrs: { 'fill-rule': 'evenodd' } } : {}),
+  })
 }
 
 /** M/L/C/Z commands as editable anchors (each cubic's handles on its two ends) */

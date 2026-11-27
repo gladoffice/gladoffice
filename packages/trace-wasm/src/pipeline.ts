@@ -11,6 +11,7 @@ import { downscale } from './metrics'
 import { binarize, quantize } from './palette'
 import { prepass } from './prepass'
 import {
+  counters,
   mergeSmallRegions,
   minRegionArea,
   NO_REGION,
@@ -19,7 +20,7 @@ import {
   type Regions,
 } from './regions'
 import { presetSettings, type TraceSettings } from './settings'
-import { fitPerfectShape, fitPolygon, snapLines } from './shapes'
+import { fitPerfectShape, fitPolygon, perfectPath, snapLines } from './shapes'
 import { refineLabels } from './subpixel'
 import {
   NONE,
@@ -118,16 +119,40 @@ export function tracePicture(
   if (settings.ignoreBackground === 'color') fine = withoutColour(fine, cornerColor(rgba))
   const background = backgroundOf(fine)
   const regions = regionsOf(fine, kind === 'flat')
-  const shapes = core.trace(regions, coreOptions(settings, fine.scale))
+  let shapes = core.trace(regions, coreOptions(settings, fine.scale))
+  // a stacked flat picture's counters (background-coloured regions inside one other region)
+  // are holes in that region's shape, not shapes of the background's colour on top of it
   const boxes = regionBoxes(regions)
   for (const shape of shapes) {
     const gradient = gradients.get(shape.color)
     if (gradient) shape.gradient = gradient
     post(shape, settings, boxes)
-    delete shape.region
     if (settings.draw === 'stroke') shape.strokeWidth = 1
   }
+  if (kind === 'flat' && settings.layers === 'stacked' && background >= 0)
+    shapes = withCounters(shapes, regions, background)
+  for (const shape of shapes) delete shape.region
   return { width: map.width, height: map.height, palette: map.palette, shapes, background }
+}
+
+/** each counter's outline joins the shape around it as an even-odd hole */
+function withCounters(shapes: TracedShape[], regions: Regions, background: number) {
+  const { around, onGround } = counters(regions, background)
+  const byRegion = new Map(shapes.map((s) => [s.region, s]))
+  const holes = new Set<TracedShape>()
+  for (const shape of shapes) {
+    if (shape.region === undefined || regions.color[shape.region] !== background) continue
+    const outer = byRegion.get(around[shape.region]!)
+    // the shape around lies below it (stacked, so it covers the counter), on the background
+    // alone (so the hole shows the background colour), and keeps its fill
+    if (!outer || outer.region! > shape.region || !onGround[outer.region!]) continue
+    if (outer.gradient || shape.gradient || outer.shape || shape.strokeWidth) continue
+    // the counter keeps the outline it was fitted to (a perfect rectangle's sharp corners)
+    outer.subpaths.push(...(shape.shape ? [perfectPath(shape.shape)] : shape.subpaths))
+    outer.evenOdd = true
+    holes.add(shape)
+  }
+  return holes.size ? shapes.filter((s) => !holes.has(s)) : shapes
 }
 
 /** Ignore background › Subject: transparent where the subject model sees no subject */

@@ -743,3 +743,40 @@ function meet(a: ReturnType<typeof fitLine>, b: ReturnType<typeof fitLine>): Poi
   const t = ((b.x - a.x) * b.dy - (b.y - a.y) * b.dx) / det
   return { x: a.x + t * a.dx, y: a.y + t * a.dy }
 }
+
+/** a perfect shape as one outline of lines and quarter-circle curves (a counter's hole) */
+export function perfectPath(shape: PerfectShape): SubPath {
+  const angle = (shape.rotation * Math.PI) / 180
+  const cos = Math.cos(angle)
+  const sin = Math.sin(angle)
+  const cx = shape.type === 'ellipse' ? shape.cx : shape.x + shape.width / 2
+  const cy = shape.type === 'ellipse' ? shape.cy : shape.y + shape.height / 2
+  const at = (x: number, y: number) => ({ x: cx + cos * x - sin * y, y: cy + sin * x + cos * y })
+  const [hw, hh, r] =
+    shape.type === 'ellipse'
+      ? [shape.rx, shape.ry, Math.min(shape.rx, shape.ry)]
+      : [shape.width / 2, shape.height / 2, Math.min(shape.r, shape.width / 2, shape.height / 2)]
+  // an ellipse is a rounded rectangle whose corners are quarter ellipses
+  const [rx, ry] = shape.type === 'ellipse' ? [hw, hh] : [r, r]
+  const k = 0.5523
+  const sub: SubPath = []
+  // corners clockwise from the top right: the corner's centre and its start and end directions
+  const corners = [
+    [hw - rx, ry - hh, 0, -1, 1, 0],
+    [hw - rx, hh - ry, 1, 0, 0, 1],
+    [rx - hw, hh - ry, 0, 1, -1, 0],
+    [rx - hw, ry - hh, -1, 0, 0, -1],
+  ] as const
+  for (const [x, y, sx, sy, ex, ey] of corners) {
+    const start = at(x + sx * rx, y + sy * ry)
+    const end = at(x + ex * rx, y + ey * ry)
+    sub.push(sub.length ? { type: 'L', ...start } : { type: 'M', ...start })
+    if (rx > 0 && ry > 0) {
+      const c1 = at(x + sx * rx + ex * rx * k, y + sy * ry + ey * ry * k)
+      const c2 = at(x + ex * rx + sx * rx * k, y + ey * ry + sy * ry * k)
+      sub.push({ type: 'C', x1: c1.x, y1: c1.y, x2: c2.x, y2: c2.y, x: end.x, y: end.y })
+    }
+  }
+  sub.push({ type: 'Z' })
+  return sub
+}

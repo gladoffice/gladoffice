@@ -496,3 +496,59 @@ function span(hull: [number, number][], y: number): [number, number] {
   }
   return [from, to]
 }
+
+/**
+ * Counters: for each region, the one region around it (all its outside neighbours, and it
+ * touches neither the picture's edge nor an empty pixel), or -1 (a letter's counter inside
+ * its letter); and whether a region lies on the `ground` colour alone, painted before it
+ * (every neighbour outside it of that colour and lower in paint order), so a hole in it shows
+ * that colour.
+ */
+export function counters(
+  { width, height, labels, color }: Regions,
+  ground: number,
+): { around: Int32Array; onGround: Uint8Array } {
+  const around = new Int32Array(color.length).fill(-1)
+  const open = new Uint8Array(color.length)
+  const n = labels.length
+  const meet = (r: number, q: number) => {
+    const other = labels[q]!
+    if (other === r) return
+    if (other === NO_REGION || (around[r] !== -1 && around[r] !== other)) open[r] = 1
+    else around[r] = other
+  }
+  for (let p = 0; p < n; p++) {
+    const r = labels[p]!
+    if (r === NO_REGION || open[r]) continue
+    const x = p % width
+    const y = (p - x) / width
+    if (x === 0 || y === 0 || x === width - 1 || y === height - 1) {
+      open[r] = 1
+      continue
+    }
+    meet(r, p - 1)
+    meet(r, p + 1)
+    meet(r, p - width)
+    meet(r, p + width)
+  }
+  for (let r = 0; r < around.length; r++) if (open[r]) around[r] = -1
+  const onGround = new Uint8Array(color.length).fill(1)
+  const check = (r: number, o: number) => {
+    if (o === r || around[o] === r) return
+    if (o === NO_REGION || color[o] !== ground || o > r) onGround[r] = 0
+  }
+  for (let p = 0; p < n; p++) {
+    const r = labels[p]!
+    if (r === NO_REGION) continue
+    const x = p % width
+    if (x + 1 < width) {
+      check(r, labels[p + 1]!)
+      check(labels[p + 1]!, r)
+    }
+    if (p + width < n) {
+      check(r, labels[p + width]!)
+      check(labels[p + width]!, r)
+    }
+  }
+  return { around, onGround }
+}
