@@ -9,7 +9,7 @@ import type { PlaneShot } from '../kind'
 import { between } from '../kind'
 import type { Track } from '../track'
 import { focalPx, placeMatrix, planeCss, viewMatrix, type Mat4 } from '../view'
-import { UNIT_HEIGHT } from '../road/camera'
+import { billboardShot, UNIT_HEIGHT } from '../road/camera'
 import { pathLengths, spaceCameraAt, type SpaceCamera } from './path'
 import { OBJECT_SIZE, objectPoseAt } from './motion'
 import { resolveSpace, type GlobeAt, type ResolvedStop } from './resolve'
@@ -26,16 +26,38 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 /** CSS px of the frame per world unit */
 export const spaceUnitPx = (track: Pick<Track, 'height'>) => track.height / UNIT_HEIGHT
 
-/** `planes` gets only the track: the layer and the still remember each track's stage */
+/**
+ * `planes` gets only the track: the layer and the still remember each track's stage, and the
+ * places of its stops along the way when they are not the eyes' distances (a road's gaps, 9.8)
+ */
 const stages = new WeakMap<Track, SpaceStage>()
-export function rememberSpace(track: Track, stage: SpaceStage): void {
+const places = new WeakMap<Track, number[]>()
+export function rememberSpace(track: Track, stage: SpaceStage, at?: number[]): void {
   stages.set(track, stage)
+  if (at) places.set(track, at)
+}
+
+/** the stops' places along the way: a remembered one, else the summed distance between eyes */
+export const stopPlaces = (track: Track, stops: readonly ResolvedStop[]): number[] =>
+  places.get(track) ?? pathLengths(stops)
+
+/** the way travelled at t over the stops' places */
+export function travelAt(at: readonly number[], t: number): number {
+  const last = at.length - 1
+  if (last < 0) return 0
+  const c = Math.min(last, Math.max(0, t))
+  const i = Math.floor(c)
+  const a = at[i]!
+  return a + ((at[Math.min(i + 1, last)]! - a) * (c - i) || 0)
 }
 
 export interface SpaceShot {
   stops: ResolvedStop[]
   camera: SpaceCamera
   view: Mat4
+  /** the way travelled at t, and each stop's place along it */
+  travel: number
+  at: number[]
 }
 
 /** the first Earth's place at each stop, for city stops (9.5) */
@@ -54,8 +76,15 @@ export function spaceShot(track: Track, t: number, stage = stages.get(track)): S
     track.stops.map((s) => s.stop),
     globeAt(track, stage),
   )
-  const camera = spaceCameraAt(stops, pathLengths(stops), t)
-  return { stops, camera, view: viewMatrix(camera.eye, camera.target, camera.up, camera.roll) }
+  const at = stopPlaces(track, stops)
+  const camera = spaceCameraAt(stops, at, t, stage?.follow ?? 0)
+  return {
+    stops,
+    camera,
+    view: viewMatrix(camera.eye, camera.target, camera.up, camera.roll),
+    travel: travelAt(at, t),
+    at,
+  }
 }
 
 const r2 = (v: number) => Math.round(v * 100) / 100 || 0
@@ -68,12 +97,12 @@ function facing(plane: Mat4, eye: readonly number[]): boolean {
 
 export function spacePlanes(track: Track, t: number, stage = stages.get(track)): PlaneShot[] {
   if (!track.stops.length) return []
-  const { stops, camera, view } = spaceShot(track, t, stage)
+  const { stops, camera, view, travel, at } = spaceShot(track, t, stage)
   const k = spaceUnitPx(track)
   const perspective = `perspective(${r2(focalPx(track.height, camera.fov))}px) `
   const [a, b] = between(track, t)
   const u = a === b ? 0 : clamp01(t - a)
-  const show = stage?.show === 'fade' ? 'fade' : 'all'
+  const show = stage?.show === 'fade' || stage?.show === 'ahead' ? stage.show : 'all'
   const shots: (PlaneShot & { depth: number })[] = []
   stops.forEach((stop, i) => {
     let opacity: number
@@ -87,7 +116,8 @@ export function spacePlanes(track: Track, t: number, stage = stages.get(track)):
           : i === a
             ? clamp01(1 - u / FADE)
             : clamp01((u - (1 - FADE)) / FADE)
-    } else opacity = 1
+    } else if (show === 'ahead') opacity = billboardShot(at, t, i, travel).opacity
+    else opacity = 1
     const plane = placeMatrix(stop.board)
     const css = planeCss(view, plane, track, camera.fov, k)
     if (css.depth < NEAR || !facing(plane, camera.eye)) return

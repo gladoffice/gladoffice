@@ -11,7 +11,6 @@ import type { SpaceStage } from '../../types-stage'
 import type { Track } from '../track'
 import { drawBand, drawSky } from '../road/paint'
 import { sceneMs, themeField } from '../road/scene'
-import { pathLengths } from './path'
 import { spaceShot } from './planes'
 
 type DrawField = (
@@ -27,16 +26,6 @@ type DrawField = (
 export const hasField = (stage: SpaceStage) =>
   !!(stage.environment?.field || stage.environment?.theme)
 
-/** the path's length travelled at t */
-function travelAt(lengths: number[], t: number): number {
-  const last = lengths.length - 1
-  if (last < 0) return 0
-  const c = Math.min(last, Math.max(0, t))
-  const i = Math.floor(c)
-  const a = lengths[i]!
-  return a + ((lengths[Math.min(i + 1, last)]! - a) * (c - i) || 0)
-}
-
 /** the light field the space draws at t, or null without one */
 export function spaceField(
   stage: SpaceStage,
@@ -46,12 +35,12 @@ export function spaceField(
 ): LightField | null {
   const env = stage.environment
   if (!env || !hasField(stage)) return null
-  const { stops, camera } = spaceShot(track, t, stage)
+  const { camera, travel } = spaceShot(track, t, stage)
   const [x, y, z] = camera.eye
   const [tx, ty, tz] = camera.target
   return themeField(
     { theme: env.theme ?? '', field: env.field, seed: stage.seed },
-    { x, z, yaw: 0, travel: travelAt(pathLengths(stops), t) },
+    { x, z, yaw: 0, travel },
     { x, y, z, tx, ty, tz, fov: camera.fov, ...(camera.roll ? { roll: camera.roll } : {}) },
     light,
   )

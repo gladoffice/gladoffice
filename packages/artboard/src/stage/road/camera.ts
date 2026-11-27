@@ -147,18 +147,21 @@ export function fieldCamera(cam: RoadCamera): FieldCamera {
 /** a billboard `ahead` units past the camera's rest point: its light by its distance */
 export const distanceFade = (ahead: number) => clamp01(1 - ahead / FADE_FAR)
 
-/** a billboard's place before the camera at t: its opacity and its distance ahead (units) */
-function billboardShot(
-  track: Track,
+/**
+ * A billboard's place before the camera at t: its opacity and its distance ahead (units);
+ * `ats` the stops' places along the way (a road's `at`, or a space's path lengths, 9.3)
+ */
+export function billboardShot(
+  ats: readonly number[],
   t: number,
   i: number,
   travel: number,
 ): { opacity: number; ahead: number } {
-  const last = Math.max(0, track.stops.length - 1)
+  const last = Math.max(0, ats.length - 1)
   const c = clamp(t, 0, last)
   const a = Math.floor(c)
   const u = c - a
-  const ahead = track.stops[i]!.at - travel
+  const ahead = ats[i]! - travel
   let opacity: number
   if (i <= a) opacity = 1 - smooth(-ahead / PASS_FADE)
   else if (i > a + AHEAD) opacity = 0
@@ -188,8 +191,9 @@ export function roadPlanes(track: Track, t: number, stage?: RoadStage): PlaneSho
     ? `translateZ(${px(d)}) rotateY(${+cam.yaw.toFixed(3)}deg) translateZ(${px(-d)}) `
     : ''
   const shots: PlaneShot[] = []
+  const ats = track.stops.map((s) => s.at)
   for (let i = 0; i < n; i++) {
-    const { opacity, ahead } = billboardShot(track, t, i, cam.travel)
+    const { opacity, ahead } = billboardShot(ats, t, i, cam.travel)
     if (opacity <= 0) continue
     shots.push({
       index: i,

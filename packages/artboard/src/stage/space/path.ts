@@ -88,14 +88,35 @@ function globeFlight(a: ResolvedStop, b: ResolvedStop, u: number): SpaceCamera |
   }
 }
 
+/** a horizontal direction's angle from −z, positive towards +x (degrees) */
+const heading = (v: Vec3) => (Math.atan2(v[0], -v[2]) * 180) / Math.PI
+
+/**
+ * The look turned towards the direction of travel by at most `follow` degrees, eased to none
+ * at each stop by sin(πu): the road's yaw (3.3), for any path
+ */
+function followed(eye: Vec3, target: Vec3, travel: Vec3, follow: number, u: number): Vec3 {
+  if (Math.hypot(travel[0], travel[2]) < 1e-9) return target
+  const look: Vec3 = [target[0] - eye[0], target[1] - eye[1], target[2] - eye[2]]
+  const flat = Math.hypot(look[0], look[2])
+  if (flat < 1e-9) return target
+  let turn = heading(travel) - heading(look)
+  turn = ((((turn + 180) % 360) + 360) % 360) - 180
+  const yaw = Math.max(-follow, Math.min(follow, turn)) * Math.sin(Math.PI * u)
+  const a = ((heading(look) + yaw) * Math.PI) / 180
+  return [eye[0] + flat * Math.sin(a), target[1], eye[2] - flat * Math.cos(a)]
+}
+
 /**
  * The camera at driver t over the resolved stops, `at` their path lengths (`pathLengths`,
  * or a road's own gaps). Between stops a and b, u is t − a: the driver is already eased.
+ * `follow`: the most degrees the camera turns towards its travel in flight (9.3).
  */
 export function spaceCameraAt(
   stops: readonly ResolvedStop[],
   at: number[],
   t: number,
+  follow = 0,
 ): SpaceCamera {
   if (!stops.length)
     return { eye: [0, 0, 1407], target: [0, 0, 0], up: [0, 1, 0], fov: 42, roll: 0 }
@@ -114,9 +135,17 @@ export function spaceCameraAt(
   const eyes = stops.map((s) => s.view.eye)
   const targets = stops.map((s) => s.view.target)
   const up = [0, 1, 2].map((k) => a.up[k]! + (b.up[k]! - a.up[k]!) * u) as Vec3
+  const eye = hermite(eyes, lengths, i, u)
+  let target = hermite(targets, lengths, i, u)
+  if (follow > 0) {
+    const e = 1e-4
+    const ahead = hermite(eyes, lengths, i, Math.min(1, u + e))
+    const behind = hermite(eyes, lengths, i, Math.max(0, u - e))
+    target = followed(eye, target, [0, 1, 2].map((k) => ahead[k]! - behind[k]!) as Vec3, follow, u)
+  }
   return {
-    eye: hermite(eyes, lengths, i, u),
-    target: hermite(targets, lengths, i, u),
+    eye,
+    target,
     up,
     fov: a.view.fov + (b.view.fov - a.view.fov) * u,
     roll: turnTo(a.view.roll, b.view.roll, u),
