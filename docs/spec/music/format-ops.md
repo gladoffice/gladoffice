@@ -126,6 +126,7 @@ byte what the writer writes for a tiny song built in the test (`envelopeSong` in
 {
   "format": "gladmusic",
   "schema": 2,
+  "synth": 1,
   "meta": {"title": "Ode", "composer": "L. van Beethoven"},
   "global": {"bpm": 112, "key": "D major", "timeSig": [4, 4]},
   "seed": 7,

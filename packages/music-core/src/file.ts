@@ -283,6 +283,7 @@ const trackSchema = z.strictObject({
 const musicDocSchema = z.strictObject({
   format: z.literal('gladmusic'),
   schema: z.literal(FILE_SCHEMA),
+  synth: z.number().int().min(1).optional(),
   meta: z.strictObject({
     title: z.string().max(200),
     composer: z.string().max(200).optional(),

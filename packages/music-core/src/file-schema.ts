@@ -124,6 +124,7 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
         format: { const: 'gladmusic' },
         schema: { const: FILE_SCHEMA },
         minor: { type: 'integer', minimum: 0 },
+        synth: { type: 'integer', minimum: 1 },
         meta: object({ title: text(200), composer: text(200), source }, ['title']),
         global: object({
           bpm: number,

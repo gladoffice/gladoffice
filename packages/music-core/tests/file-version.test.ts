@@ -49,6 +49,21 @@ describe('gladmusic versions', () => {
     expect(readMusicFile(serializeText(sample())).newer).toBeNull()
   })
 
+  it('the synth version is written as 1, kept when higher, absent reads as 1 and must be a whole number', () => {
+    expect(json().synth).toBe(1)
+    const newer = json()
+    newer.synth = 3
+    expect(JSON.parse(serializeText(parseMusicFile(text(newer)))).synth).toBe(3)
+    const old = json()
+    delete old.synth
+    expect(JSON.parse(serializeText(parseMusicFile(text(old)))).synth).toBe(1)
+    for (const bad of [0, 1.5, '1']) {
+      const file = json()
+      file.synth = bad
+      expect(() => parseMusicFile(text(file)), String(bad)).toThrow()
+    }
+  })
+
   it('unknown keys stay errors at minor 0', () => {
     const at = (mutate: (file: any) => void, message: string | RegExp) => {
       const file = json()

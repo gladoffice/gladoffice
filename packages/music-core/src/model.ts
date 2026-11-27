@@ -362,6 +362,8 @@ export interface MusicDoc {
   format: 'gladmusic'
   /** the file format's version (docs/spec/music/format-ops.md, File format) */
   schema: 2
+  /** the synth version it was made for (absent: 1; docs/format/gladmusic.md, `synth`) */
+  synth?: number
   meta: { title: string; composer?: string; source?: ScoreSource }
   global: Global
   seed: number

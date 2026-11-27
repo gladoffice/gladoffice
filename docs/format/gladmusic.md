@@ -39,6 +39,7 @@ everywhere.
 {
   "format": "gladmusic",
   "schema": 2,
+  "synth": 1,
   "meta": {"title": "Hello"},
   "global": {"bpm": 100, "key": "C major", "timeSig": [4, 4]},
   "seed": 1,
@@ -80,6 +81,7 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | `format`   | always `"gladmusic"` |
 | `schema`   | the major version, `2` |
 | `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice 2.0 writes none |
+| `synth`    | the synth version the file was made for, a whole number 1 or more; GladOffice writes `1` (absent: 1). A later GladOffice whose instruments sound different raises it and keeps a file of an older `synth` sounding as it did, or says that it plays it differently; a file of a higher `synth` than the reader has plays with the reader's own synth, which may sound different, and is written back with its number |
 | `meta`     | `title` (string; the file's own, never taken from the file name), optional `composer`, optional `source` (where a library piece was transcribed from: `url`, `edition?`, `license` `"CC0"` or `"public-domain"`, `deviations` (a list), `others?`, `record?`) |
 | `global`   | `bpm` (number), `key` (`"D major"`, `"B minor"`), `timeSig` (`[upper, lower]`, upper 1 to 16, lower 2, 4 or 8) |
 | `seed`     | an integer 0 to 4294967295; every random value of a render derives from it, so a file sounds the same everywhere |
@@ -306,6 +308,7 @@ A pattern must fit its track's role.
 {
   "format": "gladmusic",
   "schema": 2,
+  "synth": 1,
   "meta": {"title": "Harbour Song", "composer": "A. Writer"},
   "global": {"bpm": 96, "key": "G major", "timeSig": [4, 4]},
   "seed": 42,
