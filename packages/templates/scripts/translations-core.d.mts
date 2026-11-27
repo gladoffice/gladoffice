@@ -18,6 +18,8 @@ export interface TemplateTranslation {
   /** the template's description and tags in this language: generated (zh-TW), or translated */
   description?: string
   tags?: string[]
+  /** a post's words by page id: its author, category, tags and excerpt in this language */
+  post?: Record<string, { author?: string; category?: string; tags?: string[]; excerpt?: string }>
   /** item key → hash of the source it was made from (never shipped in a shard) */
   source?: Record<string, string>
 }

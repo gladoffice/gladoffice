@@ -203,6 +203,31 @@ describe('applying a translation', () => {
     expect(opened.pages[0]!.elements[0]!.children[0]!.alt).toBe('A path through the trees')
   })
 
+  it('a template with a post opened in another language shows the translated post fields', () => {
+    const t = fixture()
+    const page = t.pages[0] as Record<string, unknown>
+    page.role = 'article'
+    page.post = {
+      date: '2026-03-12',
+      author: 'Ana Lima',
+      category: 'Workshops',
+      tags: ['Clay', 'Glaze'],
+      excerpt: 'How a bowl is thrown.',
+    }
+    const fields = { author: 'Ana Lima', category: 'Ateliers', tags: ['Argile', 'Émail'] }
+    const out = applyTranslation(t, { texts: {}, post: { p1: fields } }, 'fr')
+    // the date is a day, not text; a field the translation lacks stays as written
+    expect((out.pages[0] as Record<string, unknown>).post).toEqual({
+      date: '2026-03-12',
+      author: 'Ana Lima',
+      category: 'Ateliers',
+      tags: ['Argile', 'Émail'],
+      excerpt: 'How a bowl is thrown.',
+    })
+    // the template itself is unchanged
+    expect((page.post as { category: string }).category).toBe('Workshops')
+  })
+
   it('a template opens in the reader’s language: texts, then fonts and sizes', () => {
     const t = fixture()
     const out = applyTranslation(
