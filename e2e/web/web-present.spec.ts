@@ -522,6 +522,19 @@ for (const viewport of [
       for (const k of ['cx', 'cy', 'w', 'h'] as const)
         expect(Math.abs(live[k] - want[k]), `stop ${i + 1} ${k}`).toBeLessThan(0.02)
     }
+    // from the fourth stop to the very end the object changes by steps, never all at once
+    const max = await site
+      .locator('body')
+      .evaluate(() => document.documentElement.scrollHeight - innerHeight)
+    let before: Awaited<ReturnType<typeof objectIn>> | null = null
+    for (let y = stopsAt[3]!; ; y = Math.min(max, y + 60)) {
+      await site.locator('body').evaluate((_, top) => scrollTo(0, top), y)
+      await page.waitForTimeout(400)
+      const now = await objectIn(page, designBox)
+      if (before) expect(Math.abs(now.h - before.h), `at ${y}`).toBeLessThan(0.12)
+      before = now
+      if (y >= max) break
+    }
   })
 
 test('a presented model stage shows its stills on a phone, never stretched', async ({ page }) => {
