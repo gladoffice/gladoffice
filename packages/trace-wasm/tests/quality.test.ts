@@ -190,7 +190,7 @@ describe.skipIf(!REAL)('Trace image quality, on the real pictures (TRACE_FIXTURE
     await expectIcon('icon', fixture('icon'))
   })
 
-  it('the real logo's letters carry no sliver of another colour along their edges', async () => {
+  it("the real logo's letters carry no sliver of another colour along their edges", async () => {
     const { result } = await traced('logo', fixture('logo'))
     // the text sits at y 630–710 in cream on navy; the teal arc ends above it
     const strays = result.shapes.filter((s) => {
