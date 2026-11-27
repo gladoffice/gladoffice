@@ -29,6 +29,8 @@ interface Host {
 
 const maker = () => import('../site/standard-make')
 
+export { withoutGenerated } from '../site/standard'
+
 /** the designed pages' count: where a new page goes at the latest (generated pages stay last) */
 export const designedCount = (doc: ArtboardDocument) =>
   doc.pages.filter((p) => !isGenerated(p)).length

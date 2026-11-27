@@ -5,6 +5,16 @@
 import type { ArtboardDocument, Page } from '../types'
 import { resolveKind } from '../export/html/kind'
 
+declare module '../types' {
+  interface Page {
+    /**
+     * in memory only, never stored: a generated standard page's path (`article`, `404`,
+     * `blog`, `blog/2`, `category/<slug>`, `tag/<slug>`)
+     */
+    generated?: string
+  }
+}
+
 /** today as an ISO 8601 day in the local time zone (a new post's date) */
 export function today(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0')

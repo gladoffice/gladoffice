@@ -39,7 +39,6 @@ import { safeLinkUrl } from '../utils/links'
 import { sanitizeFilters } from '../utils/image-filters'
 import { keepGrain } from '../textures/grain'
 import { keepSite } from '../site/settings'
-import { withoutGenerated } from '../site/standard'
 import { cleanPost } from '../site/posts'
 import { SHADOW_ALIGNS } from '../utils/shadow'
 import { THEME_SLOTS } from '../utils/theme'
@@ -88,9 +87,6 @@ const SECTION_KIND_SET = new Set<unknown>(SECTION_KINDS)
  * and without the in-memory times (`createdAt`, `updatedAt`), which would make every save of
  * two branches differ. */
 export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
-  // a website's generated standard pages are made again from its switches, never stored
-  // (docs/spec/editors/website-app.md, Standard pages)
-  doc = withoutGenerated(doc)
   const { createdAt: _created, updatedAt: _updated, fonts, info, ...rest } = doc
   return omitDefaults({
     ...rest,

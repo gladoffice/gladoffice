@@ -82,16 +82,14 @@ import {
   type AlignOp,
   type ReorderOp,
 } from '../utils/arrange'
-import { relayoutChanged } from '../components/responsive/ops'
 import { fixPositions } from '../utils/ungroup'
-import { storedMeasure } from '../components/responsive/measure'
 import { resolveKind } from '../export/html/kind'
-import { isRtlDocument } from '../layout/direction'
 import { provideCanvasHost } from '../components/canvas/host'
-import { designedCount, StandardPagesStore } from './standard-pages'
+import { designedCount, StandardPagesStore, withoutGenerated } from './standard-pages'
 import { sameTree } from './same-tree'
+import { relaidOut } from './relaid-out'
 
-export { findElement }
+export { findElement, relaidOut }
 
 const HISTORY_LIMIT = 100
 
@@ -99,19 +97,6 @@ const HISTORY_LIMIT = 100
 interface TextStep {
   doc: ArtboardDocument
   selection: { id: string; start: number; end: number } | null
-}
-/** the page at `index` relaid at the document's width, when it has auto layout (every edit) */
-export function relaidOut(doc: ArtboardDocument, index: number): ArtboardDocument {
-  const page = doc.pages[index]
-  if (!page) return doc
-  const kind = resolveKind(doc)
-  const laid = relayoutChanged(page, doc.width, storedMeasure, {
-    kind: kind === 'app' ? 'app' : 'site',
-    designHeight: doc.height,
-    // a right-to-left document runs its rows right to left, as its export does
-    rtl: isRtlDocument(doc),
-  })
-  return laid === page ? doc : { ...doc, pages: doc.pages.map((p, i) => (i === index ? laid : p)) }
 }
 
 export const FIT_MARGIN = 56
@@ -440,7 +425,8 @@ class EditorStore {
 
   /** the document as it is to be saved: with the slides, even in Slide Master view */
   get documentNow(): ArtboardDocument {
-    return this.masterView ? this.#closedDoc() : this.doc
+    // a website's generated standard pages are made again from its switches, never saved
+    return withoutGenerated(this.masterView ? this.#closedDoc() : this.doc)
   }
 
   /** the slides back, the masters as edited, and what the slides inherit applied */

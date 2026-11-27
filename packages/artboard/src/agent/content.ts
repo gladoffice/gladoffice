@@ -278,6 +278,7 @@ const SITE_CRITERIA: Record<(typeof SITE_PAGE_ROLES)[number], string> = {
   events: 'dated events: a programme, sessions, fixtures or a calendar',
   article: 'one article or a text page (about, imprint, privacy, terms)',
   archive: 'a list of articles or news, by category or tag',
+  'not-found': 'the page an unknown address shows, with a link home',
   other: 'anything else',
 }
 const APP_CRITERIA: Record<(typeof APP_PAGE_ROLES)[number], string> = {

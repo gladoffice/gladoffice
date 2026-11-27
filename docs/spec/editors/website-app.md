@@ -773,7 +773,7 @@ with post metadata, newest first, no drafts` (`packages/artboard/src/site/role-s
   design; category and tag pages are the same design, so only Blog is shown).
 - **In memory only.** A generated page carries the in-memory field `generated` (its path:
   `article`, `404`, `blog`; in the export also `blog/2`, `category/<slug>`, `tag/<slug>`) and
-  a plain id; `.glad` files never hold one (the writer leaves them out) and opening a file
+  a plain id; `.glad` files never hold one (the document as saved, `documentNow`, leaves them out) and opening a file
   makes them again from its switches. They are made again, without an undo step, when the
   document opens, when a switch changes (inside that step) and when one is shown, so they
   follow the template's header, footer and styles. They always come after the designed pages.
