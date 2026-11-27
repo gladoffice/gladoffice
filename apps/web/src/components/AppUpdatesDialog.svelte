@@ -88,6 +88,8 @@
   /** the uninstall steps for this package; every one for a build of unknown kind */
   const UNINSTALL: Record<Exclude<UpdatePackage, 'other'>, string> = {
     nsis: 'appUninstall_nsis',
+    // the Store's package uninstalls where the installer's does
+    store: 'appUninstall_nsis',
     deb: 'appUninstall_deb',
     appimage: 'appUninstall_appimage',
   }

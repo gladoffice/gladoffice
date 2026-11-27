@@ -103,3 +103,33 @@ test('a release passes the release gate first and is smoke-tested before it is a
     check > updates.indexOf('latest-json.mjs') && check < updates.indexOf('latest.json --clobber'),
   )
 })
+
+test('the release workflow packs the Store package on Windows and keeps it off the release', () => {
+  // docs/spec/desktop.md, Microsoft Store package (MSIX)
+  const pkg = workflow.slice(workflow.indexOf('\n  package:'), workflow.indexOf('\n  updates:'))
+  const step = pkg.slice(pkg.indexOf('- name: Microsoft Store package'))
+  assert.match(
+    step,
+    /if: runner\.os == 'Windows'\s+run: node apps\/desktop\/scripts\/msix\.mjs apps\/desktop\/src-tauri\/target\/release\/gladoffice\.exe msix-layout store-assets/,
+  )
+  assert.ok(pkg.indexOf('bunx tauri build') < pkg.indexOf('scripts/msix.mjs'))
+  assert.match(
+    pkg,
+    /name: gladoffice-store-msix\s+path: store-assets\/\*\.msix\s+if-no-files-found: error/,
+  )
+  // the unsigned MSIX never reaches the GitHub Release (only release-assets/* is uploaded)
+  assert.match(pkg, /gh release upload "\$GITHUB_REF_NAME" release-assets\/\* --clobber/)
+  assert.doesNotMatch(pkg, /gh release upload[^\n]*store-assets/)
+  assert.equal(JSON.parse(read('../store.json')).asset, 'GladOffice-windows-x64.msix')
+  // the release suite packs it too and registers the layout before a tag is made
+  const suite = read('../../../.github/workflows/release-suite.yml')
+  assert.match(
+    suite,
+    /scripts\/msix\.mjs apps\/desktop\/src-tauri\/target\/release\/gladoffice\.exe msix-layout store-assets/,
+  )
+  assert.match(
+    suite,
+    /AllowDevelopmentWithoutDevLicense[\s\S]*Add-AppxPackage -Register[\s\S]*Remove-AppxPackage/,
+  )
+  assert.match(suite, /apps\/desktop\/scripts\/msix\.test\.mjs/)
+})

@@ -102,8 +102,9 @@ fn keep_permissions(file: &File, destination: &Path) {
 
 #[cfg(test)]
 mod tests {
+    // Path comes from the module itself
     use super::*;
-    use std::path::{Path, PathBuf};
+    use std::path::PathBuf;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     static NEXT_TEST: AtomicUsize = AtomicUsize::new(0);
