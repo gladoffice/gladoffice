@@ -59,6 +59,26 @@ describe('roleStyles', () => {
     expect(s.button).toMatchObject({ fill: '#112233', radius: 9999, paddingX: 24, paddingY: 12 })
   })
 
+  it('text roles read on the page background: a dark band is passed over', () => {
+    const dark = { ...button(), id: 'dark' } // any group: its texts are light on its own ground
+    dark.children = [
+      createText({ role: 'body', color: '#dcd6c8', fontSize: 18 }),
+      createText({ role: 'body', color: '#dcd6c8', fontSize: 18 }),
+      createText({ role: 'heading', color: '#f3efe6', fontSize: 40 }),
+    ]
+    const light = page(
+      'about',
+      [dark, createText({ role: 'body', color: '#333333', fontSize: 18 })],
+      {
+        background: '#f3efe6',
+      },
+    )
+    const s = roleStyles({ pages: [page('home', []), light] })
+    expect(s.text.body?.color).toBe('#333333')
+    // no heading reads on the ground: the template's ink that reads best
+    expect(s.text.heading?.color).toBe('#000000')
+  })
+
   it('a one-page template reads its home page', () => {
     const s = roleStyles({ pages: [page('home', [createText({ role: 'title', fontSize: 64 })])] })
     expect(s.text.title?.fontSize).toBe(64)
