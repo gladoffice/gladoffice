@@ -12,6 +12,9 @@ if (mode !== '--check' && mode !== '--write') {
   process.exit(2)
 }
 
+// The base the change is measured from: --base, FORMAT_BASE_REF (CI passes the pull request's),
+// else the merge base with `next` (or `main`, where there is no `next`), so that a committed
+// change is checked too, not only the working tree.
 let baseRef = process.env.FORMAT_BASE_REF || ''
 let baseFromArg = false
 if (args[0] === '--base') {
@@ -19,6 +22,7 @@ if (args[0] === '--base') {
   baseRef = args.shift() || ''
   baseFromArg = true
 }
+const baseIsDefault = !baseRef
 // The all-zero id means "no previous commit" (the first push of a branch or
 // repo); there is nothing to diff against, so only working-tree changes are checked.
 if (/^0+$/.test(baseRef)) baseRef = ''
@@ -50,11 +54,12 @@ function addNullSeparated(output) {
   }
 }
 
+const resolves = (ref) =>
+  git(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], { allowFailure: true }).status === 0
+if (baseIsDefault) baseRef = ['next', 'main'].find(resolves) ?? ''
+
 if (baseRef) {
-  const verification = git(['rev-parse', '--verify', `${baseRef}^{commit}`], {
-    allowFailure: true,
-  })
-  if (verification.status !== 0) {
+  if (!resolves(baseRef)) {
     // An explicit --base must resolve; a CI-provided ref may legitimately be
     // gone (force-pushed/rewritten history), where no diff base exists and
     // only working-tree changes can be checked.

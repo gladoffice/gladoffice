@@ -50,12 +50,12 @@
     "./tauri-agent-host": "./src/tauri-agent-host.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit",
     "test": "vitest run",
     "test:browser": "playwright test --config tests/browser/playwright.config.ts"
   },
   "devDependencies": {
-    "typescript": "^5.9.3",
+    "typescript": "~6.0.3",
     "vitest": "^4.1.12",
     "fake-indexeddb": "^6.2.4",
     "@playwright/test": "^1.61.1",

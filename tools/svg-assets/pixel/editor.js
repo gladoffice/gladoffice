@@ -226,8 +226,14 @@
       fn(x0, y0)
       if (x0 === x1 && y0 === y1) return
       const e2 = 2 * err
-      if (e2 >= dy) ((err += dy), (x0 += sx))
-      if (e2 <= dx) ((err += dx), (y0 += sy))
+      if (e2 >= dy) {
+        err += dy
+        x0 += sx
+      }
+      if (e2 <= dx) {
+        err += dx
+        y0 += sy
+      }
     }
   }
 
@@ -310,14 +316,26 @@
       ctx.strokeStyle = 'rgba(128,128,128,0.35)'
       ctx.lineWidth = 1
       ctx.beginPath()
-      for (let x = 0; x <= W; x++) (ctx.moveTo(x * s + 0.5, 0), ctx.lineTo(x * s + 0.5, H * s))
-      for (let y = 0; y <= H; y++) (ctx.moveTo(0, y * s + 0.5), ctx.lineTo(W * s, y * s + 0.5))
+      for (let x = 0; x <= W; x++) {
+        ctx.moveTo(x * s + 0.5, 0)
+        ctx.lineTo(x * s + 0.5, H * s)
+      }
+      for (let y = 0; y <= H; y++) {
+        ctx.moveTo(0, y * s + 0.5)
+        ctx.lineTo(W * s, y * s + 0.5)
+      }
       ctx.stroke()
       if (W % 8 === 0 && H % 8 === 0 && W >= 16) {
         ctx.strokeStyle = 'rgba(128,128,128,0.7)'
         ctx.beginPath()
-        for (let x = 0; x <= W; x += 8) (ctx.moveTo(x * s + 0.5, 0), ctx.lineTo(x * s + 0.5, H * s))
-        for (let y = 0; y <= H; y += 8) (ctx.moveTo(0, y * s + 0.5), ctx.lineTo(W * s, y * s + 0.5))
+        for (let x = 0; x <= W; x += 8) {
+          ctx.moveTo(x * s + 0.5, 0)
+          ctx.lineTo(x * s + 0.5, H * s)
+        }
+        for (let y = 0; y <= H; y += 8) {
+          ctx.moveTo(0, y * s + 0.5)
+          ctx.lineTo(W * s, y * s + 0.5)
+        }
         ctx.stroke()
       }
     }
@@ -831,7 +849,10 @@
   }
   $('play').onclick = togglePlay
   $('fps').onchange = () => {
-    if (state.playing) (togglePlay(), togglePlay())
+    if (state.playing) {
+      togglePlay()
+      togglePlay()
+    }
   }
   $('mapAnimate').onchange = animateMap
   $('mapPick').onchange = (e) => (e.target.value ? openPath(e.target.value) : openMap(''))
@@ -858,21 +879,31 @@
       return
     }
     if (typingInField) return
-    if (mod && e.key.toLowerCase() === 'z') (e.preventDefault(), e.shiftKey ? redo() : undo())
-    else if (mod && e.key.toLowerCase() === 'y') (e.preventDefault(), redo())
-    else if (mod) return
+    if (mod && e.key.toLowerCase() === 'z') {
+      e.preventDefault()
+      if (e.shiftKey) redo()
+      else undo()
+    } else if (mod && e.key.toLowerCase() === 'y') {
+      e.preventDefault()
+      redo()
+    } else if (mod) return
     else if (e.key === '[' || e.key === ']') {
       const n = doc.frames.length
       state.frame = (state.frame + (e.key === ']' ? 1 : n - 1)) % n
       renderAll()
-    } else if (e.key === ' ') (e.preventDefault(), togglePlay())
-    else {
+    } else if (e.key === ' ') {
+      e.preventDefault()
+      togglePlay()
+    } else {
       const tool = { b: 'pencil', e: 'erase', f: 'fill', i: 'pick' }[e.key.toLowerCase()]
       if (tool) setTool(tool)
-      else if (e.key.toLowerCase() === 'o')
-        (($('onion').checked = !$('onion').checked), renderCanvas())
-      else if (e.key.toLowerCase() === 'g')
-        (($('grid').checked = !$('grid').checked), renderCanvas())
+      else if (e.key.toLowerCase() === 'o') {
+        $('onion').checked = !$('onion').checked
+        renderCanvas()
+      } else if (e.key.toLowerCase() === 'g') {
+        $('grid').checked = !$('grid').checked
+        renderCanvas()
+      }
     }
   })
   document.addEventListener('dragover', (e) => e.preventDefault())

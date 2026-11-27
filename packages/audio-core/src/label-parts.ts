@@ -14,8 +14,8 @@ interface LabelPart {
 
 /** the text without the characters file systems refuse, at most 80 characters */
 const safe = (text: string) =>
-  // eslint-disable-next-line no-control-regex
   text
+    // eslint-disable-next-line no-control-regex -- strip control characters from file names
     .replace(/[\u0000-\u001f<>:"/\\|?*]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()

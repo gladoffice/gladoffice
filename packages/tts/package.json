@@ -11,7 +11,7 @@
     "./node": "./src/node.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
@@ -22,7 +22,7 @@
   "devDependencies": {
     "@types/node": "^24.10.1",
     "jsdom": "^28.1.0",
-    "typescript": "^5.9.3",
+    "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   }
 }

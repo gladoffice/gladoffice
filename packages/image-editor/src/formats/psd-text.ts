@@ -28,8 +28,21 @@ const rgb = (hex: string) => {
 function hex(color: TextStyle['fillColor']): string | undefined {
   if (!color) return undefined
   const c = color as Partial<Record<'r' | 'g' | 'b' | 'fr' | 'fg' | 'fb', number>>
-  const parts = c.r !== undefined ? [c.r, c.g ?? 0, c.b ?? 0] : c.fr !== undefined ? [c.fr * 255, (c.fg ?? 0) * 255, (c.fb ?? 0) * 255] : null
-  return parts ? `#${parts.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('')}` : undefined
+  const parts =
+    c.r !== undefined
+      ? [c.r, c.g ?? 0, c.b ?? 0]
+      : c.fr !== undefined
+        ? [c.fr * 255, (c.fg ?? 0) * 255, (c.fb ?? 0) * 255]
+        : null
+  return parts
+    ? `#${parts
+        .map((v) =>
+          Math.round(Math.min(255, Math.max(0, v)))
+            .toString(16)
+            .padStart(2, '0'),
+        )
+        .join('')}`
+    : undefined
 }
 
 /** a text source as ag-psd's type-layer data */
@@ -39,7 +52,10 @@ export function textToPsd(source: TextSource): LayerTextData {
   const runs = runsOf(spec)
   const base = baseStyle(spec)
   const size = firstSize(runs, base)
-  const stroke = extra.strokeWidth > 0 ? { strokeFlag: true, strokeColor: rgb(extra.strokeColor), outlineWidth: extra.strokeWidth } : {}
+  const stroke =
+    extra.strokeWidth > 0
+      ? { strokeFlag: true, strokeColor: rgb(extra.strokeColor), outlineWidth: extra.strokeWidth }
+      : {}
   const styleOf = (s: RunStyle): TextStyle => ({
     font: { name: s.font },
     fontSize: s.size,
@@ -49,7 +65,9 @@ export function textToPsd(source: TextSource): LayerTextData {
     fillColor: rgb(s.color),
     ...stroke,
   })
-  const anchor: [number, number] = extra.vertical ? [spec.x - (size * LINE) / 2, spec.y] : [spec.x, spec.y + ANCHOR * size]
+  const anchor: [number, number] = extra.vertical
+    ? [spec.x - (size * LINE) / 2, spec.y]
+    : [spec.x, spec.y + ANCHOR * size]
   // a transformed text: its whole transform, the anchor mapped through it
   const [a, b, c, d, e, f] = source.transform ?? [1, 0, 0, 1, 0, 0]
   return {
@@ -84,6 +102,7 @@ export function familyOf(name: string): { family: string; bold: boolean; italic:
 
 /** ag-psd's type-layer data as a text source, the layer's pixels as drawn */
 export function textFromPsd(data: LayerTextData, pixels: Pixels): TextSource | undefined {
+  // eslint-disable-next-line no-control-regex -- Photoshop uses U+0003 for a line break
   const value = data.text.replace(/\r\n?|\u0003/g, '\n').replace(/\n$/, '')
   if (!value.trim()) return undefined
   const t = data.transform ?? [1, 0, 0, 1, 0, 0]
@@ -92,7 +111,14 @@ export function textFromPsd(data: LayerTextData, pixels: Pixels): TextSource | u
   const scale = Math.hypot(t[2] ?? 0, t[3] ?? 1) || 1
   const rest: Affine = [t[0]! / scale, t[1]! / scale, t[2]! / scale, t[3]! / scale, 0, 0]
   const turned = rest.some((v, i) => Math.abs(v - (i === 0 || i === 3 ? 1 : 0)) > 1e-6)
-  const fallback: RunStyle = { font: 'Arial', size: 12, bold: false, italic: false, underline: false, color: '#000000' }
+  const fallback: RunStyle = {
+    font: 'Arial',
+    size: 12,
+    bold: false,
+    italic: false,
+    underline: false,
+    color: '#000000',
+  }
   const styleFrom = (s: TextStyle | undefined, over: RunStyle): RunStyle => {
     const face = s?.font?.name ? familyOf(s.font.name) : null
     return {
@@ -119,14 +145,21 @@ export function textFromPsd(data: LayerTextData, pixels: Pixels): TextSource | u
   const size = firstSize(list, base)
   const x = vertical ? t[4]! + (size * LINE) / 2 : t[4]!
   const y = vertical ? t[5]! : t[5]! - ANCHOR * size
-  const strokeRun = [data.style, ...(data.styleRuns ?? []).map((r) => r.style)].find((s) => s?.strokeFlag && s.outlineWidth)
+  const strokeRun = [data.style, ...(data.styleRuns ?? []).map((r) => r.style)].find(
+    (s) => s?.strokeFlag && s.outlineWidth,
+  )
   const extra: Record<string, unknown> = { vertical }
   if (strokeRun) {
     extra.strokeWidth = strokeRun.outlineWidth
     extra.strokeColor = hex(strokeRun.strokeColor) ?? '#ffffff'
   }
   const spec = { x, y, ...fromRuns(list, base), box: { extra, css: vertical ? VERTICAL_CSS : '' } }
-  const box: [number, number, number, number] = contentBox(pixels) ?? [Math.round(x), Math.round(y), Math.round(x) + 1, Math.round(y) + 1]
+  const box: [number, number, number, number] = contentBox(pixels) ?? [
+    Math.round(x),
+    Math.round(y),
+    Math.round(x) + 1,
+    Math.round(y) + 1,
+  ]
   if (!turned) return { spec, box }
   const [px, py] = [t[4]!, t[5]!]
   rest[4] = px - rest[0] * px - rest[2] * py
@@ -146,8 +179,20 @@ export function scaleSource(source: TextSource, k: number): TextSource {
       x: spec.x * k,
       y: spec.y * k,
       size: size(spec.size),
-      ...(spec.runs ? { runs: spec.runs.map((r) => ({ text: r.text, style: { ...r.style, size: size(r.style.size) } })) } : {}),
+      ...(spec.runs
+        ? {
+            runs: spec.runs.map((r) => ({
+              text: r.text,
+              style: { ...r.style, size: size(r.style.size) },
+            })),
+          }
+        : {}),
     },
-    box: [Math.floor(box[0] * k), Math.floor(box[1] * k), Math.ceil(box[2] * k), Math.ceil(box[3] * k)],
+    box: [
+      Math.floor(box[0] * k),
+      Math.floor(box[1] * k),
+      Math.ceil(box[2] * k),
+      Math.ceil(box[3] * k),
+    ],
   }
 }

@@ -99,7 +99,7 @@
     "./dialog-frame-styles": "./src/dialog-frame-styles.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run"
   },
   "peerDependencies": {
@@ -123,7 +123,7 @@
     "react-dom": "^19.2.7",
     "svelte": "^5.57.2",
     "svelte-check": "^4.7.6",
-    "typescript": "^5.9.3",
+    "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   },
   "dependencies": {

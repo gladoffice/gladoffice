@@ -896,7 +896,7 @@ function fileVersion(raw: Record<string, unknown>): number {
 export function readMusicFileText(input: string): { doc: MusicDoc; minor: number } {
   let raw: unknown
   try {
-    raw = JSON.parse(input.replace(/^﻿/, ''))
+    raw = JSON.parse(input.replace(/^\uFEFF/, ''))
   } catch (error) {
     throw new MusicFileError(`not JSON (${(error as Error).message})`, '')
   }

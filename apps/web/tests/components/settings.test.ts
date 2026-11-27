@@ -49,7 +49,6 @@ it('settings survive blocked storage for the visit', async () => {
     throw new Error('blocked')
   })
   const { ui } = await import('../../src/lib/ui.svelte')
-  const settings = () => ({ homeHeading: ui.homeHeading, homeDescriptions: ui.homeDescriptions })
   const { setSetting } = await import('../../src/settings/store')
   expect(ui.homeHeading).toBe(true)
   setSetting('homeHeading', false)

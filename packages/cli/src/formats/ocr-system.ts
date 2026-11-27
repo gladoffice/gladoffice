@@ -43,7 +43,7 @@ export function systemOcrEngine(helperPath: string): OcrEngine | null {
     let parsed: { lines?: HelperLine[]; paper?: number }
     try {
       // .NET Framework consoles can prepend a UTF-8 BOM
-      parsed = JSON.parse(res.stdout.toString('utf8').replace(/^﻿/, ''))
+      parsed = JSON.parse(res.stdout.toString('utf8').replace(/^\uFEFF/, ''))
     } catch {
       return null
     }

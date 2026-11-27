@@ -30,11 +30,15 @@ can:
 - `ci.yml` › `checks`: `bun run licenses`, `cargo deny check licenses` (spreadsheet engine),
   `format:check`, `check:theme-colors`, `check:core-env`, `check:file-size`,
   `check:duplicates`, `check:skill-version`, `check:binaries`, `check:english-comments`,
-  `check:shortcut-notation`, `check:imports`, `check:layers`, `check:cycles`, `lint`, the committed docx fixtures
+  `check:shortcut-notation`, `check:imports`, `check:layers`, `check:cycles`, `lint` (Oxlint for
+  TypeScript and JavaScript, then ESLint for every `.svelte` file), the committed docx fixtures
   against their generator, `check:dead-code`. The changed-file checks compare with the pull
-  request's base (`HEAD^1` of its merge commit) or the push's `before`.
+  request's base (`HEAD^1` of its merge commit) or the push's `before`; locally `format:check`
+  measures from the merge base with `next`.
 - `ci.yml` › `typecheck`: `typecheck:all`, in a job of its own as it is the longest check
-  (one workspace after another).
+  (one workspace after another): the plain `tsc` checks on TypeScript 7 (`tools/tsgo.mjs`),
+  svelte-check and the two `.mjs` tool checks on TypeScript 6. `bun run typecheck:fast`
+  (svelte-check on the experimental tsgo API) is for local use only and is not in CI.
 - `ci.yml` › `test` ×4: `test:all` (every workspace, cutout and the web unit tests) split into
   four shards by `node tools/ci/test-shard.mjs <i>/4`, which reads test:all's commands from
   the root `package.json` and spreads them by their measured durations; shard 1 also runs the
@@ -67,13 +71,21 @@ The push tier's wall clock is `web.yml`: setup, build, one E2E shard, the report
 | ------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------ |
 | the guards (licenses, format, theme, core-env, file-size, skill-version, binaries, english, imports, layers, cycles, fixtures) | 41 s in all   | about 1 min              |
 | `check:duplicates`                                                                                                             | 148 s         | 3-4 min                  |
-| `lint` with no cache / with a warm cache                                                                                       | 445 s / 34 s  | 1-10 min                 |
+| `lint` (Oxlint 3-5 s, then ESLint on the `.svelte` files) with no cache / with a warm cache                                    | 140 s / 30 s  | 1-5 min                  |
 | `typecheck:all`                                                                                                                | 750 s         | 13-17 min                |
 | `check:dead-code`                                                                                                              | 178 s         | 4-6 min                  |
 | MP3 `cargo test`                                                                                                               | 15 s (built)  | 1-2 min                  |
 | `test:all`, all cores (sum of vitest durations, 2026-11-14 logs)                                                               | 1,115-1,256 s | 4 shards, 12-16 min each |
 | `test:all`, `VITEST_MAX_WORKERS=4`: its first 12 of 59 commands                                                                | 658 s         |                          |
 | sheets compatibility gate                                                                                                      | 0.7 s         | under 1 min              |
+
+`typecheck:all` after the move to TypeScript 7 for the plain `tsc` checks (2026-11-26, nice 10): the
+45 plain checks took 229 s wall and 459 s CPU on TypeScript 7 against 1,091 s and 1,181 s on
+TypeScript 6, one right after the other at load 20-45; on a quiet machine the research run
+measured 32 s and 150 s against 289 s and 534 s (TypeScript 5.9: 278 s and 540 s). The
+whole of `typecheck:all` took 1,006 s wall and 2,011 s CPU at load 10-13 (TypeScript 5.9.3 on the
+same tip: 3,858 s and 3,544 s at load 24-60). The 30 svelte-check checks stay on TypeScript 6
+and are most of what is left; `bun run typecheck:fast` runs them in 345 s (local only).
 
 How the E2E share was chosen: Playwright keeps a spec file in one shard (the config is not
 `fullyParallel`), so a shard lasts at least as long as its longest file. The only complete
@@ -352,7 +364,7 @@ bun run test:affected            # prints the checks and the E2E specs the chang
 bun run test:affected -- --run   # runs the unit checks
 
 # the push tier's checks and unit tests (ci.yml)
-FORMAT_BASE_REF=next bun run format:check
+bun run format:check             # the files changed since the merge base with next, and the working tree's
 bun run licenses && bun run check:theme-colors && bun run check:core-env && bun run check:file-size \
   && bun run check:skill-version && bun run check:binaries && bun run check:english-comments \
   && bun run check:shortcut-notation && bun run check:imports && bun run check:layers && bun run check:cycles && bun run check:duplicates

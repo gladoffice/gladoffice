@@ -258,7 +258,7 @@ describe('the menu', () => {
     expect(link.getAttribute('aria-haspopup')).toBe('menu')
     expect(link.getAttribute('aria-expanded')).toBe('false')
     // keyboard focus (focus-visible) opens it; ArrowDown moves into it
-    link.matches = ((sel: string) => sel === ':focus-visible') as typeof link.matches
+    link.matches = ((sel: string) => sel === ':focus-visible') as unknown as typeof link.matches
     link.focus()
     await waitFor(() => expect(link.getAttribute('aria-expanded')).toBe('true'))
     await fireEvent.keyDown(link, { key: 'ArrowDown' })

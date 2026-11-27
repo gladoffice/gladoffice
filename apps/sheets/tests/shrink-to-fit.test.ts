@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { ICellData, IStyleData } from '@univerjs/core'
 import { FontCache } from '@univerjs/engine-render'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -131,7 +133,7 @@ describe('shrinkToFit on numeric cells', () => {
       [shrink],
       30,
     )[0]?.[0]
-    expect((cell?.s as IStyleData).fs).toBe(4)
+    expect((cell!.s as IStyleData).fs).toBe(4)
     expect(cell?.custom).toEqual({ [SHRINK_TO_FIT_KEY]: true })
   })
 
@@ -141,7 +143,7 @@ describe('shrinkToFit on numeric cells', () => {
       [base],
       30,
     )[0]?.[0]
-    expect((cell?.s as IStyleData).fs).toBe(10)
+    expect((cell!.s as IStyleData).fs).toBe(10)
     expect(cell?.custom).toBeUndefined()
   })
 
@@ -154,9 +156,9 @@ describe('shrinkToFit on numeric cells', () => {
       [shrink],
       120,
     )[0]
-    expect((row?.[0]?.s as IStyleData).fs).toBe(10)
+    expect((row![0]!.s as IStyleData).fs).toBe(10)
     expect(row?.[0]?.custom).toEqual({ [SHRINK_TO_FIT_KEY]: true })
-    expect((row?.[1]?.s as IStyleData).fs).toBe(10)
+    expect((row![1]!.s as IStyleData).fs).toBe(10)
     expect(row?.[1]?.custom).toBeUndefined()
   })
 })

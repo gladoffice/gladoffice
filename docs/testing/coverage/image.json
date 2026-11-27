@@ -70,7 +70,7 @@
       "files": [
         "packages/image-editor/src/editor/LayersColumn.svelte"
       ],
-      "pattern": "aria-label=\\{ed\\.t\\('(\\w+)'\\)\\} title=",
+      "pattern": "aria-label=\\{ed\\.t\\('(\\w+)'\\)\\}\\s+title=",
       "prefix": "layers.",
       "min": 8
     },
@@ -1788,6 +1788,26 @@
       "tests": [
         "packages/image-editor/tests/core.test.ts › layer changes undo and redo",
         "packages/image-editor/tests/text-edit.test.ts › a duplicate of a text layer is a text layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "layers.blendMode",
+      "label": "blendMode",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/layers.test.ts › blend modes composite by the standard formulas"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "layers.layerPixels",
+      "label": "layerPixels",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/layer-actions.test.ts › the mask thumbnail: a click targets the mask, Shift-click turns it off, Alt-click shows it alone, Ctrl-click selects it"
       ],
       "status": "covered"
     },

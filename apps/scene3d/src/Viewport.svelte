@@ -106,7 +106,6 @@
   }
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   class="s3-viewport"
   class:s3-dropping={dropping}

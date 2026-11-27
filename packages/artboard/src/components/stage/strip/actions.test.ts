@@ -2,7 +2,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../../store/editorStore.svelte'
 import { createDocument } from '../../../utils/factory'
-import type { StripStage } from '../../../types-stage'
 import { hasLibrary, readLibraryAsset } from '../../../stage/strip/testing'
 import { chooseTheme } from '../../../stage/strip/choose'
 
@@ -27,11 +26,22 @@ describe.skipIf(!hasLibrary)('the platformer panel edits', () => {
   it('places a dropped piece in the stop, centred on the pointer, as one undo step', async () => {
     const stop = editor.doc.pages[0]!.id
     const coin = await placePiece({}, stop, { role: 'coin' }, { x: 1400, y: 500 }, 1080)
-    const block = await placePiece({}, stop, { role: 'block', asset: 'tiles-pf-block-metal-pixel' }, { x: 1600, y: 900 }, 1080)
+    const block = await placePiece(
+      {},
+      stop,
+      { role: 'block', asset: 'tiles-pf-block-metal-pixel' },
+      { x: 1600, y: 900 },
+      1080,
+    )
     const items = strip().items!
     expect(items.map((i) => i.id)).toEqual([coin, block])
     // a coin keeps its height; a block dropped on the ground stands on it; 16 × 16 at scale 6
-    expect(items[0]).toMatchObject({ stop, role: 'coin', dx: 1400 - 48, y: Math.round(0.84 * 1080 - 500 - 48) })
+    expect(items[0]).toMatchObject({
+      stop,
+      role: 'coin',
+      dx: 1400 - 48,
+      y: Math.round(0.84 * 1080 - 500 - 48),
+    })
     expect(items[1]!.y).toBeUndefined()
     // a library piece the stage did not hold is copied in
     expect(strip().assets!['tiles-pf-block-metal-pixel']).toMatch(/^<svg/)

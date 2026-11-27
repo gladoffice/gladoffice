@@ -7,7 +7,7 @@
   "license": "Apache-2.0",
   "scripts": {
     "engine:test": "cargo test --manifest-path native/xlsx-engine/Cargo.toml",
-    "typecheck": "tsc --noEmit && svelte-check --tsconfig ./tsconfig.chrome.json --fail-on-warnings",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit && svelte-check --tsconfig ./tsconfig.chrome.json --fail-on-warnings",
     "test": "bun run engine:test && vitest run",
     "test:watch": "vitest",
     "fixtures": "tsx scripts/generate-fixtures.ts",
@@ -84,7 +84,7 @@
     "jsdom": "^28.1.0",
     "svelte-check": "^4.7.6",
     "tsx": "^4.21.0",
-    "typescript": "^5.9.3",
+    "typescript": "~6.0.3",
     "vite": "^7.3.1",
     "vitest": "^4.1.12"
   },

@@ -433,7 +433,7 @@ describe('insert_text_box', () => {
     // wps choice + VML fallback each carry the two paragraphs
     expect((xml.match(/<w:txbxContent>/g) ?? []).length).toBe(2)
     expect((xml.match(/<w:t xml:space="preserve">/g) ?? []).length).toBe(4)
-    const display = (box.attrs?.textboxes as Array<Record<string, unknown>>)[0]
+    const display = (box.attrs!.textboxes as Array<Record<string, unknown>>)[0]
     expect(display).toMatchObject({
       fill: 'FFF2CC',
       widthPx: 189,
@@ -458,7 +458,7 @@ describe('insert_text_box', () => {
     const box = (editor.getJSON() as PmNode).content![1]
     expect(String(box.attrs?.genXml)).toContain('<wp:positionH relativeFrom="page">')
     expect(String(box.attrs?.genXml)).toContain('<wp:wrapNone/>')
-    expect((box.attrs?.textboxes as Array<Record<string, unknown>>)[0]).toMatchObject({
+    expect((box.attrs!.textboxes as Array<Record<string, unknown>>)[0]).toMatchObject({
       floating: true,
       pagePinned: true,
     })

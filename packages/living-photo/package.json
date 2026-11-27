@@ -16,13 +16,13 @@
     "@gladoffice/platform": "*"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
     "jsdom": "^28.1.0",
-    "typescript": "^5.9.3",
+    "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   }
 }

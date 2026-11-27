@@ -87,7 +87,7 @@
   // the reader's last choices, in this browser (docs/spec/styles-site.md, Prompt)
   const MEMORY = 'gladoffice-style-prompt'
   function recall(): boolean {
-    let saved: Record<string, unknown> = {}
+    let saved: Record<string, unknown>
     try {
       saved = JSON.parse(localStorage.getItem(MEMORY) ?? '{}') ?? {}
     } catch {

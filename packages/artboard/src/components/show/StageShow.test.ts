@@ -35,9 +35,8 @@ async function shown(doc: ArtboardDocument, reduced = false) {
     destroy() {},
   }))
   const target = document.body.appendChild(document.createElement('div'))
-  let show!: { move(from: number, to: number): Promise<void> }
   const app = mount(StageShow, { target, props: { doc, index: 0, scale: 0.5, reduced } })
-  show = app as unknown as typeof show
+  const show = app as unknown as { move(from: number, to: number): Promise<void> }
   flushSync()
   // the layer mounts once its kind has loaded
   await vi.waitFor(() => expect(draw).toHaveBeenCalledWith(0))

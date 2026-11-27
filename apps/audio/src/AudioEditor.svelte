@@ -402,7 +402,6 @@
 
 <!-- Edit and Effects: commands with no obvious icon, and the effects' list -->
 {#snippet menus()}
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
     class="au-menus"
     onfocusout={(event) => {
@@ -480,7 +479,7 @@
   {/each}
 {/snippet}
 
-<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <div
   class="au-editor gladoffice-form"
   tabindex="0"
@@ -550,13 +549,12 @@
       >
     {/if}
   </div>
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="au-main" onwheel={wheel}>
     <div class="au-ruler-row">
       <div class="au-corner"></div>
       <div class="au-ruler" bind:clientWidth={width}>
         <!-- a canvas has no role of its own (HTML-AAM): its picture is named as an image -->
-        <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role, a11y_no_noninteractive_element_interactions -->
+        <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
         <canvas bind:this={ruler} role="img" aria-label={t('ruler')} onpointerdown={seek}></canvas>
       </div>
     </div>

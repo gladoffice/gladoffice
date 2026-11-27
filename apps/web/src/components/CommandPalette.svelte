@@ -9,7 +9,7 @@
   import { workspace, activeTab, activate, openFiles, saveTab, ai } from '../lib/workspace.svelte'
   import { createNew } from '../lib/new-link.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
-  import { openHomePage, ui } from '../lib/ui.svelte'
+  import { openHomePage } from '../lib/ui.svelte'
   import { homePageCards } from '../shell-registry'
   import { appUpdatesEntry, install, installEntry, openInstall } from '../lib/install.svelte'
 

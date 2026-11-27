@@ -130,6 +130,7 @@ export function formatPattern(
   }
 }
 
+// eslint-disable-next-line no-control-regex -- match the delimiters around a meridiem marker
 const MERIDIEM_MARK = /\u0001(AM|PM)\u0002/g
 
 /**

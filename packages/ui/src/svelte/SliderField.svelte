@@ -160,7 +160,6 @@
   $effect(() => release)
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
 <span
   bind:this={wrap}
   class="gladoffice-slider-field {className}"
@@ -191,7 +190,9 @@
       onkeydown={fieldKey}
       onpointerdown={show}
       {...fieldAttrs}
-    />{#if unit}<span class="gladoffice-slider-unit" aria-hidden="true" {@attach measure}>{unit}</span>{/if}
+    />{#if unit}<span class="gladoffice-slider-unit" aria-hidden="true" {@attach measure}
+        >{unit}</span
+      >{/if}
   </span><button
     type="button"
     class="gladoffice-slider-arrow"

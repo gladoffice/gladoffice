@@ -182,7 +182,6 @@
 
   /* ---------- keyboard ---------- */
 
-  const heads = () => [...(scroller?.querySelectorAll<HTMLElement>('[data-head]') ?? [])]
   const rowOf = (el: HTMLElement) => el.closest<HTMLElement>('[data-row-index]')
   const keysIn = (row: HTMLElement | null) =>
     [...(row?.querySelectorAll<HTMLElement>('[data-key]') ?? [])].sort(

@@ -20,7 +20,7 @@ const box = (text: string): TextboxDisplay => ({
 })
 
 const boxTexts = (node: { attrs?: Record<string, unknown> }): string[] =>
-  (node.attrs?.boxes as TextboxDisplay[]).map((b) => b.paras[0].runs[0].text)
+  (node.attrs!.boxes as TextboxDisplay[]).map((b) => b.paras[0].runs[0].text)
 
 describe('cell-anchored box placement', () => {
   const model: TableModel = {

@@ -11,14 +11,14 @@
     "./parse": "./src/parse.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
     "fast-xml-parser": "^5.3.4"
   },
   "devDependencies": {
-    "typescript": "^5.9.3",
+    "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"

@@ -461,10 +461,9 @@ export async function importAssets({
       taken.set(id, delivered)
       log(`rename ${delivered} → ${id}`)
     }
-    let px = null
     if (check.meta?.style === 'pixel') {
       const pxFile = join(dirname(source), `${id}.px`)
-      px = existsSync(pxFile) ? readFileSync(pxFile, 'utf8') : null
+      const px = existsSync(pxFile) ? readFileSync(pxFile, 'utf8') : null
       const built = px === null ? null : compilePx(px, loadPalettes(), { expectId: id }).svg
       if (built !== text) {
         refuse(id, [

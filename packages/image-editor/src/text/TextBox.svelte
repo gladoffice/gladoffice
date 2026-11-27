@@ -27,7 +27,9 @@
     const { zoom, x, y } = ed.view
     void [editing.runs, editing.typing]
     const size = editing.endStyle().size * zoom
-    const min = ed.textBox.css.includes('vertical') ? `min-height:${4 * size}px` : `min-width:${4 * size}px`
+    const min = ed.textBox.css.includes('vertical')
+      ? `min-height:${4 * size}px`
+      : `min-width:${4 * size}px`
     const m = t.transform
     if (!m) return `left:${x + t.x * zoom}px;top:${y + t.y * zoom}px;${min};${ed.textBox.css}`
     // a transformed text (Text stays editable): the box at its place through the transform,
@@ -79,7 +81,9 @@
   function place() {
     const sel = getSelection()
     if (!sel || !el) return
-    const [anchor, focus] = editing.backward ? [editing.to, editing.from] : [editing.from, editing.to]
+    const [anchor, focus] = editing.backward
+      ? [editing.to, editing.from]
+      : [editing.from, editing.to]
     const [an, ao] = pointAt(anchor)
     const [fn, fo] = pointAt(focus)
     sel.setBaseAndExtent(an, ao, fn, fo)
@@ -120,7 +124,9 @@
       step(type === 'historyRedo')
     } else if (type.startsWith('format')) {
       e.preventDefault()
-      const field = ({ formatBold: 'bold', formatItalic: 'italic', formatUnderline: 'underline' } as const)[type as 'formatBold']
+      const field = (
+        { formatBold: 'bold', formatItalic: 'italic', formatUnderline: 'underline' } as const
+      )[type as 'formatBold']
       if (field) toggle(field)
     } else if (type === 'insertFromDrop' || type === 'deleteByDrag') e.preventDefault()
   }
@@ -187,7 +193,6 @@
   })
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   bind:this={el}
   class="pe-text"

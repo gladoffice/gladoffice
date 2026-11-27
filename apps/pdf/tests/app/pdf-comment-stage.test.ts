@@ -253,7 +253,7 @@ it('PDF mounted signature fields open QuickSign with the exact captured document
   });
   const dialog = uiStore.getState().dialog;
   expect(dialog?.kind).toBe('quickSign');
-  expect((dialog?.payload?.target as { document: unknown }).document).toBe(document);
+  expect((dialog!.payload!.target as { document: unknown }).document).toBe(document);
   expect(dialog?.payload?.target).toMatchObject({
     field: { pageIndex: 0, index: 0, name: 'Approval' },
   });

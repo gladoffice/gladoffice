@@ -112,9 +112,9 @@ describe('Excel number text in the grid (sheets-core number-format)', () => {
       '令和6年5月28日',
     )
     const longDate = '[$-F800]dddd\\,\\ mmmm\\ dd\\,\\ yyyy'
-    expect(fixFormattedValue(longDate, 43191, 'Sunday, April 01, 2018')?.replace(/ /g, ' ')).toBe(
-      'Sunday, April 1, 2018',
-    )
+    expect(
+      fixFormattedValue(longDate, 43191, 'Sunday, April 01, 2018')?.replace(/\u00a0/g, ' '),
+    ).toBe('Sunday, April 1, 2018')
   })
 })
 

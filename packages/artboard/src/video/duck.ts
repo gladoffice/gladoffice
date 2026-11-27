@@ -3,7 +3,7 @@
 // plays the music is `amount` dB down, ramping down over `attack` ms before the voice starts
 // and back up over `release` ms after it ends. One envelope for the export's mix and the
 // preview; and the range of the film's loudness target. Pure.
-import type { AudioClip, AudioDuck } from '../types-video'
+import type { AudioClip } from '../types-video'
 // the ranges and the reader's fit live with the document model (every design's file reader)
 export {
   DUCK_AMOUNT,

@@ -24,7 +24,7 @@
     "./synth-clip": "./src/synth-clip.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.encoders.json",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit && node ../../tools/tsgo.mjs --noEmit -p tsconfig.encoders.json",
     "test": "vitest run"
   },
   "dependencies": {
@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
-    "typescript": "^5.9.3",
+    "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"

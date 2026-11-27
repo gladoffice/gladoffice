@@ -43,13 +43,18 @@ export const isNewerMinor = (w: WorkbookJson): boolean => (w.minor ?? 0) > GLADS
 export function readWorkbookJson(text: string): WorkbookJson {
   let v: unknown
   try {
-    v = JSON.parse(text.replace(/^﻿/, ''))
+    v = JSON.parse(text.replace(/^\uFEFF/, ''))
   } catch (error) {
     return fail('field', `not JSON (${(error as Error).message})`)
   }
   if (!isObj(v)) return fail('field', 'not a JSON object')
   if (v.format !== 'gladsheet') fail('field', 'format is not "gladsheet"')
-  const newer = readVersion(v, { schema: GLADSHEET_SCHEMA, minor: GLADSHEET_MINOR }, 'workbook', fail)
+  const newer = readVersion(
+    v,
+    { schema: GLADSHEET_SCHEMA, minor: GLADSHEET_MINOR },
+    'workbook',
+    fail,
+  )
   for (const k of Object.keys(v))
     if (!(WORKBOOK_FIELDS as readonly string[]).includes(k)) {
       if (!newer) fail('field', `unknown field "${k}"`)

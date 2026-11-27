@@ -33,7 +33,6 @@ export const isTextEntry = (name: string): boolean =>
 
 const SHEET_ENTRY = /^sheets\/([a-km-z2-9]{6})\.gst$/
 const STYLE_ENTRY = /^styles\/([0-9a-f]{6,64})\.txt$/
-const CACHE_ENTRY = /^cache\/([a-km-z2-9]{6})\.tsv$/
 const escTsv = (s: string) =>
   s.replace(/\\/g, '\\\\').replace(/\t/g, '\\t').replace(/\n/g, '\\n').replace(/\r/g, '\\r')
 const unescTsv = (s: string) =>

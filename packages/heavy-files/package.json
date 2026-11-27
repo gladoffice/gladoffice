@@ -11,7 +11,7 @@
     "./in-app": "./src/in-app.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
-    "typescript": "^5.9.3",
+    "typescript": "~6.0.3",
     "vite": "^7.3.7",
     "vitest": "^4.1.12"
   }

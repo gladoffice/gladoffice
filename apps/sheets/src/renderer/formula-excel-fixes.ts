@@ -17,7 +17,6 @@ import {
   BaseFunction,
   BaseReferenceObject,
   ErrorType,
-  ErrorValueObject,
   functionLookup,
   functionMath,
   IFunctionService,
