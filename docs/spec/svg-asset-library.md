@@ -224,12 +224,14 @@ draws correctly anywhere without any tooling.
   (the 30 L* minimum is kept). The checker measures both: a figure with all four swatch ids
   fails (`materials`, error), and a pair of the present materials whose base colours are
   under 30 CIE L* apart warns (`material-spread`, warning, like `value-spread`). Not for
-  other styles. Existing assets are judged by it as they are; none is changed for it here.
-  Six library figures that keep all four swatch ids (reusing one material's swatch for
-  another) are known exceptions until their swatches are renamed in a redraw round: for
-  them `materials` is a warning (`MATERIALS_KNOWN` in `tools/svg-assets/lib/craft.mjs`):
-  `people-bard`, `people-blacksmith`, `people-duelist`, `people-dwarf-warrior`,
-  `people-elder-king` and `people-frost-giant`, each `-shaded-game`.
+  other styles. No library figure is exempt (2026-11-27): of the six that had been known
+  exceptions, the bard, blacksmith and dwarf warrior already held `horn` or `jerkin` from
+  the FS1 import, and the other three had one swatch renamed for what it holds, colours and
+  bindings kept (pack `assets-20261127rule15`): the duelist's lavender doublet and breeches
+  `cloth` → `silk`, the elder king's crown, trim and buckle `metal` → `gold` (as the dwarf
+  warrior's `bronze`), the frost giant's blue sash `cloth` → `wool`. The duelist's and the
+  elder king's `material-spread` warnings stay: her skin tone and his purple robe are the
+  drawings' identity, and the third material cannot sit 30 L* from both in the body-fill range.
 
 ## 4. Styles
 
