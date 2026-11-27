@@ -7,9 +7,9 @@
 import type { Camera, Light, Mesh, Object3D } from 'three'
 import { bindToUuids, type AnimExtras } from '../anim/model'
 import { disposeObject } from '../io/dispose'
-import { loadModel, type LoadOptions } from '../io/load'
+import { loadModel } from '../io/load'
 import { writeGlb } from '../io/save'
-import type { SceneDoc } from './doc'
+import type { SceneDoc, SceneDocOptions } from './doc'
 import { carryMaterials, toStandard } from './material'
 import { dataOf } from './nodes'
 import { SHAPES, primitiveDefaults, primitiveError, primitiveGeometry } from './primitives'
@@ -17,6 +17,11 @@ import type { NodeData, Recipe, RecipeBuilder, SceneSettings } from './types'
 
 const ID = /^[A-Za-z0-9_-]{1,32}$/
 const COLOR = /^#[0-9a-f]{6}$/i
+const SCENE_FORMAT = 'glad-scene3d'
+const SCENE_VERSION = { schema: 1, minor: 0 } as const
+
+type SceneExtras = Partial<SceneSettings> &
+  AnimExtras & { format?: string; schema?: number; minor?: number; version?: number }
 
 export async function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
   const root = doc.root
@@ -42,7 +47,15 @@ export async function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
     const { gd: _, ...rest } = o.userData
     o.userData = { ...rest, gladoffice: data }
   })
-  root.userData = { gladoffice: { version: 1, ...doc.scene, ...extras } }
+  root.userData = {
+    gladoffice: {
+      format: SCENE_FORMAT,
+      schema: SCENE_VERSION.schema,
+      ...(SCENE_VERSION.minor > 0 ? { minor: SCENE_VERSION.minor } : {}),
+      ...doc.scene,
+      ...extras,
+    },
+  }
   // the ambient light is a scene setting; glTF has no ambient light
   const ambient = doc.ambientLight
   ambient.removeFromParent()
@@ -59,12 +72,12 @@ export async function openInto(
   bytes: Uint8Array,
   name: string,
   build: RecipeBuilder,
-  renderer?: LoadOptions['renderer'],
+  options?: SceneDocOptions,
 ): Promise<void> {
   const ext = /\.([^.]+)$/.exec(name)?.[1]?.toLowerCase() ?? ''
   if (!['glb', 'gltf', 'obj', 'stl'].includes(ext))
     throw new Error(`${name}: not a 3D file (glb, gltf, obj or stl)`)
-  const { object, animations } = await loadModel(bytes, name, { renderer })
+  const { object, animations } = await loadModel(bytes, name, { renderer: options?.renderer })
   // before `adopt` gives nodes the file's names, which the clips do not use
   const clips = bindToUuids(animations, object)
   let extras: AnimExtras | undefined
@@ -73,12 +86,22 @@ export async function openInto(
     object.userData = { gd: { id: '', kind: 'model' } }
     doc.root.add(object)
   } else {
-    for (const child of [...object.children]) await adopt(child, doc.root, build)
-    const settings = object.userData.gladoffice as Partial<SceneSettings> | undefined
-    if (settings && typeof settings === 'object') {
+    const settings = object.userData.gladoffice as SceneExtras | undefined
+    const supported =
+      settings &&
+      (settings.format === SCENE_FORMAT
+        ? settings.schema === SCENE_VERSION.schema
+        : settings.format === undefined && settings.schema === undefined && settings.version === 1)
+    if (supported) {
       doc.setScene(checkedSettings(settings))
-      extras = settings as AnimExtras
+      extras = settings
+      const { minor } = settings
+      if (typeof minor === 'number' && Number.isInteger(minor) && minor > SCENE_VERSION.minor)
+        options?.onNewerMinor?.({ schema: SCENE_VERSION.schema, minor })
+    } else {
+      object.traverse((node) => delete node.userData.gladoffice)
     }
+    for (const child of [...object.children]) await adopt(child, doc.root, build)
   }
   // the file's ids when unique and well formed; new ones for the rest
   const taken = new Set<string>()

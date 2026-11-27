@@ -14,6 +14,7 @@ import type {
   PrimitiveShape,
   Recipe,
   SceneChange,
+  SceneDocOptions,
   SceneNode,
   SceneOp,
   SceneSettings,
@@ -138,7 +139,11 @@ function needsKtx2(bytes: Uint8Array, name: string): boolean {
  * renderer of its own while it is read (scene3d.md, Decoders); without WebGL they stay
  * blank and named.
  */
-export async function openDoc(bytes: Uint8Array, name: string): Promise<SceneDocLike> {
+export async function openDoc(
+  bytes: Uint8Array,
+  name: string,
+  onNewerMinor?: SceneDocOptions['onNewerMinor'],
+): Promise<SceneDocLike> {
   let gl: ReturnType<typeof transcoder> | undefined
   if (needsKtx2(bytes, name))
     try {
@@ -147,7 +152,10 @@ export async function openDoc(bytes: Uint8Array, name: string): Promise<SceneDoc
       gl = undefined
     }
   try {
-    return await SceneDoc.open(bytes, name, gl ? { renderer: gl.renderer } : {})
+    return await SceneDoc.open(bytes, name, {
+      ...(gl ? { renderer: gl.renderer } : {}),
+      ...(onNewerMinor ? { onNewerMinor } : {}),
+    })
   } finally {
     gl?.dispose()
   }
