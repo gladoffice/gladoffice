@@ -9,7 +9,6 @@ import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { t, getLang } from '@gladoffice/docs-core/i18n/locale'
 import { documentFonts } from './gladoffice-fonts'
 import { showToast } from '@gladoffice/ui/toast-bus'
-import { buildStandaloneHtml, htmlExportFiles } from './html-export'
 import { pictureFonts } from '@gladoffice/fonts/picture'
 import type {
   PdfTake,
@@ -435,8 +434,10 @@ export async function exportHtml(
   // feedback at once, painted before the document is read (shell.md, Long actions)
   ctx.setStatus(t('appExportingHtml'))
   await nextPaint()
-  const [{ documentLanguage }] = await Promise.all([
+  // the HTML writer loads on use: no part of Docs' first open
+  const [{ documentLanguage }, { buildStandaloneHtml, htmlExportFiles }] = await Promise.all([
     import('@gladoffice/templates/detect-lang'),
+    import('./html-export'),
     waitForFullContent(editor.view),
   ])
   if (!isCurrent()) return false
