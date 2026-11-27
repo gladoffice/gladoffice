@@ -131,7 +131,10 @@ them through GladOffice's own readers. The behaviour behind each field is specif
 The `.glad` and `.gladdoc` pages link to the JSON Schema GladOffice publishes for
 `document.json`, and the `.gladsheet` page to the one for `workbook.json`; each is generated
 from the reader's own tables. The `.gladmusic` page links to the JSON Schema of its
-envelope; the strings inside follow the grammar the page gives.
+envelope; the strings inside follow the grammar the page gives. Each schema is published at
+`gladoffice.com/schema/<name>.json` (the current version) and pinned at
+`gladoffice.com/schema/<name>-<major>.<minor>.json` (`glad-6.0.json`, `gladmusic-2.0.json`,
+`gladdoc-1.0.json`, `gladsheet-1.0.json`).
 
 For an AI agent that makes files for a person to open, the shorter guide
 [gladoffice.com/agents.md](https://gladoffice.com/agents.md) (`apps/web/public/agents.md`)

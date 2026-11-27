@@ -26,16 +26,8 @@ import { APP_DOC_VALUES, APP_PAGE_VALUES, DOC_VALUES, PAGE_VALUES } from './glad
 import { TYPE_VALUES } from './glad-schema-types'
 import { MUSIC_SCORE_URL } from '../video/model'
 
-/**
- * the major version (`schema`) of the `.glad` files this version reads and writes; a file
- * of another major is refused (docs/format/README.md, Versions and extensions)
- */
-export const GLAD_SCHEMA_VERSION = 6
-/**
- * the minor version this version knows (`minor`, absent: 0, not written when 0); a file of
- * a higher minor opens with the fields this version does not know dropped, read-only
- */
-export const GLAD_MINOR = 0
+import { GLAD_MINOR, GLAD_SCHEMA_VERSION } from './glad-version'
+export { GLAD_SCHEMA_VERSION, GLAD_MINOR }
 export const GLAD_ELEMENT_TYPES = [
   'text',
   'image',

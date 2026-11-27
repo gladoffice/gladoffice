@@ -88,7 +88,7 @@ function. ZIP through `fflate` with the limits of `@gladoffice/zip-gate` for unt
   error here too and **a file that checks decodes**. `hasNewerMinor(files)` says whether the file
   is of a newer minor (read-only).
 - `gladdocSchema(id)` (`schema.ts`, from the tables in `fields.ts`) — the JSON Schema of
-  `document.json`, published at `gladoffice.com/schema/gladdoc.json` and `gladdoc-1.json`
+  `document.json`, published at `gladoffice.com/schema/gladdoc.json` and `gladdoc-1.0.json`
   (`apps/web/config/site-meta.ts`, with `.glad`'s; Site metadata in architecture.md). It describes
   the fields of the reader's minor.
 - `GladdocFiles` is a `Map<string, Uint8Array>` keyed by the entry path.

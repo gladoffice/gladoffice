@@ -133,7 +133,7 @@ describe('docs/format/gladdoc.md', () => {
   it('says what the writer publishes and how to keep the files LF in git', () => {
     expect(workedJson).toContain('"minor": 0')
     expect(page).toContain('gladoffice.com/schema/gladdoc.json')
-    expect(page).toContain('gladoffice.com/schema/gladdoc-1.json')
+    expect(page).toContain('gladoffice.com/schema/gladdoc-1.0.json')
     expect(fenced('gitattributes')).toEqual(['**/*.gladdoc/** text=auto eol=lf\n'])
     // the writer's own envelope has what the page's tables list, minor 0 included
     const docx = new Uint8Array(

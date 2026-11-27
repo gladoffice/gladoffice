@@ -715,7 +715,7 @@ Chromium holds mimetype, kind, document.json and media and reopens from Recent` 
   drops in its notes`, and `read(write(doc)) equals doc for templates of every kind` with no
   reset.
 - **The published JSON Schema** (`gladSchema()`, `/schema/glad.json` and
-  `/schema/glad-6.json`; architecture.md, Site metadata) describes `document.json` at its
+  `/schema/glad-6.0.json`; architecture.md, Site metadata) describes `document.json` at its
   root and a page file at `#/$defs/page`, with the `app` objects: a video, audio or 3D
   model's `src` is a `media/<16 hex>.<ext>` path or a `data:` URL. The optional fields have
   their types and ranges, as the reader's checks accept them, so a value the reader would

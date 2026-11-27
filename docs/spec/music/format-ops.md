@@ -55,7 +55,7 @@ absent = 0) the minor one; this version is **2.0** and writes no `minor`.
 
 The envelope has a JSON Schema (2020-12), `gladmusicSchema()` in
 `packages/music-core/src/file-schema.ts`, published at `gladoffice.com/schema/gladmusic.json`
-(the current version) and `schema/gladmusic-2.json` (pinned). It checks the envelope's
+(the current version) and `schema/gladmusic-2.0.json` (pinned). It checks the envelope's
 structure and value types; the strings inside are checked by the grammar and the gate.
 
 Tests (`packages/music-core/tests/file-version.test.ts`): `a newer major is refused and an

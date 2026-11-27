@@ -234,9 +234,9 @@ describe('the .gladdoc and .gladsheet JSON Schemas', () => {
   it('are published as the current schema and one pinned to its version, each with its own address', () => {
     expect(ENVELOPE_SCHEMA_FILES).toEqual([
       'schema/gladdoc.json',
-      'schema/gladdoc-1.json',
+      'schema/gladdoc-1.0.json',
       'schema/gladsheet.json',
-      'schema/gladsheet-1.json',
+      'schema/gladsheet-1.0.json',
     ])
     const files = siteMetaFiles(SITE)
     for (const file of ENVELOPE_SCHEMA_FILES) {
@@ -246,7 +246,7 @@ describe('the .gladdoc and .gladsheet JSON Schemas', () => {
       expect(new Ajv2020({ strict: true }).compile(published)).toBeTypeOf('function')
     }
     expect(JSON.parse(files['schema/gladdoc.json']!).properties.format).toEqual({ const: 'gladdoc' })
-    expect(JSON.parse(files['schema/gladsheet-1.json']!).properties.format).toEqual({
+    expect(JSON.parse(files['schema/gladsheet-1.0.json']!).properties.format).toEqual({
       const: 'gladsheet',
     })
   })

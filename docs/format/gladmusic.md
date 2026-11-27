@@ -19,7 +19,7 @@ a file of a newer minor version opens read-only ([README.md](README.md), Status)
 | Media type    | `application/vnd.gladoffice.music+json`  |
 | Encoding      | UTF-8 JSON (a leading byte order mark is ignored) |
 | Version field | `"schema": 2` (this version is 2.0; Versions and extensions) |
-| JSON Schema   | [gladoffice.com/schema/gladmusic.json](https://gladoffice.com/schema/gladmusic.json) (pinned: [gladmusic-2.json](https://gladoffice.com/schema/gladmusic-2.json)) |
+| JSON Schema   | [gladoffice.com/schema/gladmusic.json](https://gladoffice.com/schema/gladmusic.json) (pinned: [gladmusic-2.0.json](https://gladoffice.com/schema/gladmusic-2.0.json)) |
 | Reader        | `readMusicFile` / `parseMusicFile` (`packages/music-core/src/file.ts`) |
 | Writer        | `serializeText` / `writeMusicText` (`packages/music-core/src/file-text.ts`) |
 

@@ -18,7 +18,7 @@ a file of a newer minor version opens read-only ([README.md](README.md), Status)
 | Media type      | `application/vnd.gladoffice.document+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
 | Version field   | `"schema": 1` and an optional `"minor"` in `document.json` (this version: schema 1, minor 0) |
-| JSON Schema     | [gladoffice.com/schema/gladdoc.json](https://gladoffice.com/schema/gladdoc.json) (this version, pinned: [gladdoc-1.json](https://gladoffice.com/schema/gladdoc-1.json)) |
+| JSON Schema     | [gladoffice.com/schema/gladdoc.json](https://gladoffice.com/schema/gladdoc.json) (this version, pinned: [gladdoc-1.0.json](https://gladoffice.com/schema/gladdoc-1.0.json)) |
 | Reader, writer  | `gladdocToDocx`, `docxToGladdoc` (`packages/gladdoc/src/decode.ts`, `encode.ts`) |
 | The two forms   | `packGladdoc`, `unpackGladdoc`, `isGladdocZip` (`packages/gladdoc/src/container.ts`) |
 | Checker         | `checkGladdoc` (`packages/gladdoc/src/check.ts`) |

@@ -2,7 +2,7 @@
 /**
  * The JSON Schema (2020-12) of the `.gladmusic` envelope (docs/format/gladmusic.md;
  * format-ops.md, File format › Versions), published at gladoffice.com/schema/gladmusic.json
- * and gladmusic-2.json. It checks the structure, keys, types and ranges; the bar, event
+ * and gladmusic-2.0.json. It checks the structure, keys, types and ranges; the bar, event
  * and pattern strings are checked by the grammar and the strict gate (`readMusicFile`).
  */
 import { MAX_BARS, MAX_FORM, MAX_SECTIONS, MAX_TRACKS } from './file'

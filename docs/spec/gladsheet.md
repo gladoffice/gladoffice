@@ -177,7 +177,7 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
 - `hasNewerMinor(files)` — whether the file is of a newer minor (read-only); `checkGladsheet`
   also returns the `newer-minor` warning.
 - `gladsheetSchema(id)` (`schema.ts`, from the table in `fields.ts`) — the JSON Schema of
-  `workbook.json`, published at `gladoffice.com/schema/gladsheet.json` and `gladsheet-1.json`
+  `workbook.json`, published at `gladoffice.com/schema/gladsheet.json` and `gladsheet-1.0.json`
   (`apps/web/config/site-meta.ts`; Site metadata in architecture.md). It describes the fields of
   the reader's minor.
 - `GladsheetError` (`code`, `path`, `line`, `detail`), `GLADSHEET_SCHEMA`, `GLADSHEET_MINOR`;

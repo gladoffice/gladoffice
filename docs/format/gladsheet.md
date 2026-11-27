@@ -17,7 +17,7 @@ a file of a newer minor version opens read-only ([README.md](README.md), Status)
 | Media type      | `application/vnd.gladoffice.spreadsheet+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
 | Version field   | `"schema": 1` and an optional `"minor"` in `workbook.json` (this version: schema 1, minor 0) |
-| JSON Schema     | [gladoffice.com/schema/gladsheet.json](https://gladoffice.com/schema/gladsheet.json) (this version, pinned: [gladsheet-1.json](https://gladoffice.com/schema/gladsheet-1.json)) |
+| JSON Schema     | [gladoffice.com/schema/gladsheet.json](https://gladoffice.com/schema/gladsheet.json) (this version, pinned: [gladsheet-1.0.json](https://gladoffice.com/schema/gladsheet-1.0.json)) |
 | Reader, writer  | `gladsheetToXlsx`, `xlsxToGladsheet` (`packages/gladsheet/src/decode.ts`, `encode.ts`) |
 | The two forms   | `packGladsheet`, `unpackGladsheet`, `isGladsheetZip` (`packages/gladsheet/src/container.ts`) |
 | Checker         | `checkGladsheet` (`packages/gladsheet/src/check.ts`) |
