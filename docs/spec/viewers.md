@@ -150,9 +150,9 @@ function mountViewer(
   merely empty (an empty `.eml`, a calendar with no events, an OBJ of comments) still opens
   empty. Tests: `bytes with no header field are not a message`
   (`packages/viewer-email/tests/viewer.test.ts`), `a calendar that never ends and holds no
-  event reports the failure` (`packages/viewer-calendar/tests/viewer.test.ts`), `an OBJ with
-  no OBJ statement is unreadable` (`packages/scene3d-core/tests/io.test.ts`), and `a corrupt
-  eml, ics or obj file shows the failure panel` (`e2e/web/viewers.spec.ts`).
+event reports the failure` (`packages/viewer-calendar/tests/viewer.test.ts`), `an OBJ with
+no OBJ statement is unreadable` (`packages/scene3d-core/tests/io.test.ts`), and `a corrupt
+eml, ics or obj file shows the failure panel` (`e2e/web/viewers.spec.ts`).
 
 Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
 
@@ -160,7 +160,7 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
   toolbar after File); the viewers' own: `the CAD buttons are named toolbar buttons`
   (`packages/viewer-cad/tests/view.test.ts`), `the page buttons are named toolbar buttons`
   (`packages/viewer-paged/tests/actions.test.ts`), `the view buttons are named toolbar
-  buttons and the toggles say their state` (`packages/viewer-model/tests/actions.test.ts`),
+buttons and the toggles say their state` (`packages/viewer-model/tests/actions.test.ts`),
   `Edit as a document is a menu button in the File row`
   (`packages/ebook/tests/edit-as-document.test.ts`)
 - `Save As runs the chosen converter and names the file after the original`
@@ -396,7 +396,7 @@ link and the arrow keys work from inside the page`).
   theme), and paginated or scrolled. The appearance is remembered for every book, in the
   same storage entry.
 - The position, bookmarks, highlights and notes are remembered per book (keyed by the
-  book's identifier, else a hash of its bytes) in `localStorage['gladoffice-ebook']`,
+  book's identifier, else a hash of its bytes) in `localStorage['gladoffice.ebook.readerState']`,
   at most 200 books, the oldest dropped first.
 - **Edit as a document**: one button in the File row converts the book to DOCX and opens
   it in a new Docs tab (`EditorContext.openNew`).

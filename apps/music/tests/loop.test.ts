@@ -47,7 +47,7 @@ describe('music loop', () => {
       end: 56 * spb,
     })
     // the score lists the sections once: a bar plays where the form first has it
-    const twice = applyMusicOps(doc(), [{ op: 'set_form', form: ['a', 'intro', 'a'] }]) as {
+    const twice = applyMusicOps(doc(), [{ op: 'setForm', form: ['a', 'intro', 'a'] }]) as {
       doc: MusicDoc
     }
     expect(displayBars(twice.doc)).toHaveLength(27)
@@ -63,7 +63,7 @@ describe('music loop', () => {
   })
 
   it('maps a playing time to the written bar of the current pass', () => {
-    const twice = applyMusicOps(doc(), [{ op: 'set_form', form: ['intro', 'a', 'a'] }]) as {
+    const twice = applyMusicOps(doc(), [{ op: 'setForm', form: ['intro', 'a', 'a'] }]) as {
       doc: MusicDoc
     }
     const arrangement = arrange(twice.doc)
@@ -89,14 +89,14 @@ describe('music loop', () => {
   it('maps loop bands back through a tempo ramp and a pickup', () => {
     const changed = applyMusicOps(doc(), [
       {
-        op: 'set_bar',
+        op: 'setBar',
         section: 'intro',
         bar: 1,
         partial: 48,
         tempo: 120,
         ramp: { bpm: 60, bars: 2 },
       },
-      { op: 'set_bar', section: 'intro', bar: 2, timeSig: [3, 4] },
+      { op: 'setBar', section: 'intro', bar: 2, timeSig: [3, 4] },
     ]) as { doc: MusicDoc }
     const range = loopRange(changed.doc, { from: 0, to: 1 })
     expect(range.end).toBeGreaterThan(2)
@@ -147,7 +147,7 @@ describe('music loop', () => {
     expect(back.tick).toBeCloseTo(2 * TICKS_PER_QUARTER, 6)
     // the melody score: A's bar 1 plays twice in ['a', 'intro', 'a']
     const twice = (
-      applyMusicOps(doc(), [{ op: 'set_form', form: ['a', 'intro', 'a'] }]) as { doc: MusicDoc }
+      applyMusicOps(doc(), [{ op: 'setForm', form: ['a', 'intro', 'a'] }]) as { doc: MusicDoc }
     ).doc
     const played = arrange(twice)
     const first = secondsAtBar(played, 'a', 1, 0, 0)!

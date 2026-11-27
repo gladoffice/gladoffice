@@ -330,12 +330,12 @@ Acceptance:
   (`op 6 (setParagraphFormat): No editable paragraphs …`), counted in
   `detail.batch.noop` and not in `applied`; the summary adds "N changed nothing". The
   status stays `ok` and the file is written. `batchCounts` takes the no-op count for any
-  `*_apply` with that notion; `sheet apply` already words its no-ops (`clear_filter` on
+  `*_apply` with that notion; `sheet apply` already words its no-ops (`clearFilter` on
   a sheet without a filter) as `op_warning`s with their index, and `slides apply`
   rejects them (`applyHeaderFooter`: nothing changed).
 - **Each output names its own op.** The executor runs each entry as a one-op batch and
   says "op #0"; the CLI writes the entry's batch index instead (`op #6 setParagraphFormat
-  changed blocks …`).
+changed blocks …`).
 - **App-only tools are not named.** Outputs of `insert_content` and `replace_blocks`
   (and index errors) say "use get_document_context"; the command line names
   `` `gladoffice docs read` `` (surface.ts `outsideApp`), which the MCP wording turns
@@ -347,7 +347,7 @@ Acceptance:
   pre-batch reference was considered and not taken: it would make the same ops mean
   different things in the app and on the command line. Instead an op that adds or
   removes blocks says so in its output: `blocks 8 → 12: 4 added at block 2; later ops
-  see block 2 and after moved by +4` (`insertToc` adds one block per heading). The
+see block 2 and after moved by +4` (`insertToc` adds one block per heading). The
   guide says the same.
 - **No block inside a field.** A field can span blocks (a table of contents: begin in
   its first line, end in its last). A block placed between them sits in the field's

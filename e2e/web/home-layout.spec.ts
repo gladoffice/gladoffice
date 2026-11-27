@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-const hiddenKey = 'gladoffice-home-layout'
+const hiddenKey = 'gladoffice.home.layout'
 /** the build's create cards: the 3D card only with 3D on (scene3d.md, Feature switch) */
 const homeCards = listHomeCards(feature3d)
 const without3d = (ids: string[]) => (feature3d ? ids : ids.filter((id) => id !== 'scene3d'))
@@ -541,7 +541,7 @@ test('Home card move controls work on touch and mirror in RTL', async ({ page, b
   await phone.reload()
   await expect(phone.locator('.create-card').first()).toHaveAttribute('data-kind', 'sheets')
   await context.close()
-  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'ar'))
+  await page.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'ar'))
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   const arrow = page.locator('.create-slot').first().locator('.card-move-right svg')
@@ -614,7 +614,7 @@ test('Home See all uses a decorative SVG arrow that mirrors in RTL', async ({ pa
   await link.click()
   await expect(page.locator('#template-gallery')).toBeVisible()
   await page.getByRole('button', { name: 'Close', exact: true }).click()
-  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'ar'))
+  await page.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'ar'))
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await expect(page.locator('.templates-section [data-see-all] svg')).toHaveCSS('scale', '-1 1')

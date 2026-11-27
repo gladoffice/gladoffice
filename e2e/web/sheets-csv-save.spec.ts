@@ -99,7 +99,7 @@ test('CSV Save can switch to xlsx and remember keeping CSV', async ({ page }, in
   )
   await expect
     .poll(() =>
-      page.evaluate(() => localStorage.getItem('gladoffice-sheets-delimited-save-no-warning')),
+      page.evaluate(() => localStorage.getItem('gladoffice.sheets.delimitedSaveNoWarning')),
     )
     .toBe('1')
   await csv.locator('#univer-container [contenteditable="true"]').first().focus()

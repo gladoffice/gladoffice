@@ -285,7 +285,7 @@ const addMusic = (clip: { bpm?: number; beatsPerBar?: number; piece?: string } =
   )
 
 it('the Beat grid toggle shows only when the video has a tempo', async () => {
-  localStorage.removeItem('artboard:timeline-beats')
+  localStorage.removeItem('gladoffice.video.timelineBeats')
   timeline.beats = true
   loadVideo()
   const view = render(Timeline)
@@ -308,9 +308,9 @@ it('the Beat grid toggle shows only when the video has a tempo', async () => {
   await fireEvent.click(button)
   expect(button.getAttribute('aria-pressed')).toBe('false')
   expect(view.container.querySelector('[data-beat-mark]')).toBeNull()
-  expect(localStorage.getItem('artboard:timeline-beats')).toBe('0')
+  expect(localStorage.getItem('gladoffice.video.timelineBeats')).toBe('0')
   await fireEvent.click(button)
-  expect(localStorage.getItem('artboard:timeline-beats')).toBe('1')
+  expect(localStorage.getItem('gladoffice.video.timelineBeats')).toBe('1')
   // a piece made before clips kept their tempo: looked up in the catalogue
   addMusic({ piece: 'some-piece' })
   flushSync()

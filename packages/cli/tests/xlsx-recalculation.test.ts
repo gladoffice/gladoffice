@@ -42,7 +42,7 @@ it('sheet apply recalculates existing and cross-sheet dependent formula caches',
     }),
   )
   expect((await run(['create', '--type', 'xlsx', '--from', input, '--out', file])).code).toBe(0)
-  const detail = await apply(file, [{ op: 'set_cell', sheet: 'Sales', address: 'B2', value: 10 }])
+  const detail = await apply(file, [{ op: 'setCell', sheet: 'Sales', address: 'B2', value: 10 }])
   expect(detail).toMatchObject({ formulas: 0, cached_values: true })
   // Inspect stored <v> directly: a reader's on-demand recalc could conceal stale caches.
   expect((await cells(file, 'xl/worksheets/sheet1.xml')).get('B4')).toEqual({
@@ -60,9 +60,9 @@ it('sheet apply refreshes formula caches after row shifts and sheet renames', as
     [2, '=A2*2'],
   ])
   const detail = await apply(file, [
-    { op: 'insert_rows', sheet: 'table', row: 1, count: 1 },
-    { op: 'rename_sheet', sheet: 'table', name: 'Data' },
-    { op: 'set_cell', sheet: 'Data', address: 'A3', value: 10 },
+    { op: 'insertRows', sheet: 'table', row: 1, count: 1 },
+    { op: 'renameSheet', sheet: 'table', name: 'Data' },
+    { op: 'setCell', sheet: 'Data', address: 'A3', value: 10 },
   ])
   expect(detail.cached_values).toBe(true)
   const grid = await cells(file, 'xl/worksheets/sheet1.xml')
@@ -72,7 +72,7 @@ it('sheet apply refreshes formula caches after row shifts and sheet renames', as
 
 it('sheet apply keeps a literal replacement and recalculates its dependents', async () => {
   const file = await book(tempDir(), [[2, '=A1*2', '=B1+1']])
-  await apply(file, [{ op: 'set_cell', sheet: 'table', address: 'B1', value: 10 }])
+  await apply(file, [{ op: 'setCell', sheet: 'table', address: 'B1', value: 10 }])
   const grid = await cells(file, 'xl/worksheets/sheet1.xml')
   expect(grid.get('B1')).toEqual({ value: 10 })
   expect(grid.get('C1')).toEqual({ formula: 'B1+1', value: 11 })
@@ -93,7 +93,7 @@ it('sheet apply clears stale caches for unsupported dependent formulas', async (
   )
   writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
   expect((await cells(file, name)).get('B1')?.value).toBe('#NAME?')
-  const detail = await apply(file, [{ op: 'set_cell', sheet: 'table', address: 'A1', value: 3 }])
+  const detail = await apply(file, [{ op: 'setCell', sheet: 'table', address: 'A1', value: 3 }])
   expect(detail.cached_values).toBe(false)
   expect(detail.warnings[0].message).toContain('table!B1')
   expect((await cells(file, name)).get('B1')).toEqual({
@@ -124,7 +124,7 @@ it('sheet apply refreshes the caches of shared formula followers', async () => {
   }
   zip.file(name, xml)
   writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
-  const detail = await apply(file, [{ op: 'set_cell', sheet: 'table', address: 'A2', value: 10 }])
+  const detail = await apply(file, [{ op: 'setCell', sheet: 'table', address: 'A2', value: 10 }])
   expect(detail.cached_values).toBe(true)
   const grid = await cells(file, name)
   expect(grid.get('B1')?.value).toBe(2)
@@ -148,7 +148,7 @@ it('sheet apply keeps caches of unsupported formulas that do not depend on the e
   }
   zip.file(name, xml)
   writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
-  const detail = await apply(file, [{ op: 'set_cell', sheet: 'table', address: 'A1', value: 3 }])
+  const detail = await apply(file, [{ op: 'setCell', sheet: 'table', address: 'A1', value: 3 }])
   const grid = await cells(file, name)
   expect(grid.get('B1')).toEqual({ formula: 'GLADOFFICE_UNKNOWN(5)', value: 999 })
   expect(grid.get('C1')).toEqual({ formula: 'A1*2', value: 6 })
@@ -164,13 +164,13 @@ it('sheet apply keeps caches of unsupported formulas that do not depend on the e
 it.skipIf(process.platform === 'win32')("sheet apply keeps the workbook's file mode", async () => {
   const file = await book(tempDir(), [[2, '=A1*2']])
   chmodSync(file, 0o600)
-  await apply(file, [{ op: 'set_cell', sheet: 'table', address: 'A1', value: 3 }])
+  await apply(file, [{ op: 'setCell', sheet: 'table', address: 'A1', value: 3 }])
   expect(statSync(file).mode & 0o777).toBe(0o600)
 })
 
 it('sheet apply reports cached values when only independent unsupported formulas remain', async () => {
   const file = await book(tempDir(), [[2, '=GLADOFFICE_UNKNOWN(5)', 7]])
-  const detail = await apply(file, [{ op: 'set_cell', sheet: 'table', address: 'C1', value: 8 }])
+  const detail = await apply(file, [{ op: 'setCell', sheet: 'table', address: 'C1', value: 8 }])
   expect(detail.cached_values).toBe(true)
   expect(detail.warnings ?? []).toEqual([])
 })
@@ -182,7 +182,7 @@ for (const scenario of [
     cell: 'B1',
     moved: 'B2',
     formula: 'SUMPRODUCT(ROW(A2:A4))',
-    op: { op: 'insert_rows', sheet: 'table', row: 1, count: 1 },
+    op: { op: 'insertRows', sheet: 'table', row: 1, count: 1 },
   },
   {
     name: 'sheet apply reports coordinate-dependent kept results as stale after inserting columns',
@@ -190,7 +190,7 @@ for (const scenario of [
     cell: 'A2',
     moved: 'B2',
     formula: 'SUMPRODUCT(COLUMN(B1:D1))',
-    op: { op: 'insert_cols', sheet: 'table', column: 'A', count: 1 },
+    op: { op: 'insertCols', sheet: 'table', column: 'A', count: 1 },
   },
 ]) {
   it(scenario.name, async () => {
@@ -269,7 +269,7 @@ async function engineGapBook(): Promise<string> {
 const SUMMARY = 'xl/worksheets/sheet3.xml'
 it("sheet apply keeps Excel's stored result where the engine cannot compute it", async () => {
   const file = await engineGapBook()
-  await apply(file, [{ op: 'set_cell', sheet: 'Summary', address: 'H9', value: 1 }])
+  await apply(file, [{ op: 'setCell', sheet: 'Summary', address: 'H9', value: 1 }])
   const grid = await cells(file, SUMMARY)
   expect(grid.get('A1')).toEqual({ formula: 'SUM(Jan:Feb!A2)', value: 10 })
   expect(grid.get('B1')).toEqual({ formula: 'SUM(OFFSET(A5,0,0,-2,1))', value: 60 })
@@ -281,7 +281,7 @@ it("sheet apply keeps Excel's stored result where the engine cannot compute it",
 
 it('sheet apply warns which stored values were kept', async () => {
   const file = await engineGapBook()
-  const detail = await apply(file, [{ op: 'set_cell', sheet: 'Summary', address: 'H9', value: 1 }])
+  const detail = await apply(file, [{ op: 'setCell', sheet: 'Summary', address: 'H9', value: 1 }])
   const kept = messages(detail.warnings, 'stored_value_kept')
   expect(kept).toContain('Summary!A1 (3D reference)')
   expect(kept).toContain('Summary!C1 (a function the engine lacks)')
@@ -295,7 +295,7 @@ it('sheet apply warns which stored values were kept', async () => {
 
 it('a kept value whose inputs changed is reported as possibly stale', async () => {
   const file = await engineGapBook()
-  const detail = await apply(file, [{ op: 'set_cell', sheet: 'Jan', address: 'A2', value: 5 }])
+  const detail = await apply(file, [{ op: 'setCell', sheet: 'Jan', address: 'A2', value: 5 }])
   const stale = messages(detail.warnings, 'stale_kept_value')
   expect(stale).toContain('Summary!A1')
   expect(stale).toContain('Summary!D1')
@@ -310,7 +310,7 @@ it('sheet apply keeps the stored results of formulas over another workbook', asy
   writeFileSync(file, readFileSync(join(__dirname, 'fixtures', 'external-link.xlsx')))
   const part = 'xl/worksheets/sheet1.xml'
   const before = await cells(file, part)
-  const detail = await apply(file, [{ op: 'set_cell', sheet: 'Sheet1', address: 'H1', value: 1 }])
+  const detail = await apply(file, [{ op: 'setCell', sheet: 'Sheet1', address: 'H1', value: 1 }])
   const after = await cells(file, part)
   for (const ref of ['A1', 'B1', 'C1', 'D1', 'E1', 'F1'])
     expect(after.get(ref)).toEqual(before.get(ref))

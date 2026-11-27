@@ -145,8 +145,8 @@ async function closes(page: Page, card: Locator, reopen: () => Promise<void>) {
 async function start(page: Page, theme: string) {
   await fallbackFileApis(page)
   await page.addInitScript((value) => {
-    localStorage.setItem('gladoffice-theme', value)
-    localStorage.setItem('gladoffice-lang', 'en')
+    localStorage.setItem('gladoffice.ui.theme', value)
+    localStorage.setItem('gladoffice.ui.language', 'en')
   }, theme)
   await page.goto('/')
 }

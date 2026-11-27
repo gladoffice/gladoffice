@@ -84,7 +84,7 @@
   function toggleStep(track: Track, step: number) {
     const pattern = track.pattern as DrumPattern
     const steps = pattern.steps.map((v, i) => (i === step ? (v > 0 ? 0 : 1) : v))
-    apply([{ op: 'set_track_pattern', track: track.id, pattern: { ...pattern, steps } }])
+    apply([{ op: 'setTrackPattern', track: track.id, pattern: { ...pattern, steps } }])
   }
 
   let newSection = $state('')
@@ -113,7 +113,7 @@
     const before = new Set(doc.tracks.map((t) => t.id))
     const added = apply([
       {
-        op: 'add_track',
+        op: 'addTrack',
         ...(newKind === 'notes'
           ? { kind: 'notes', name: nextMelodyName() }
           : { kind: 'auto', role: drum ? 'drums' : newKind, ...(drum ? { drum: newKind } : {}) }),
@@ -128,17 +128,17 @@
     if (start) controller.select(start)
   }
   function deleteTrack(track: Track): void {
-    if (apply([{ op: 'delete_track', track: track.id }]))
+    if (apply([{ op: 'deleteTrack', track: track.id }]))
       say({ key: 'trackDeleted', params: { track: trackName(track, strings) } })
   }
-  const moveTrack = (id: string, to: number) => apply([{ op: 'move_track', track: id, to }])
+  const moveTrack = (id: string, to: number) => apply([{ op: 'moveTrack', track: id, to }])
 
   /** Rename: the header's name edits in place (double-click, Enter or F2); Escape cancels. */
   let renaming = $state<string | null>(null)
   function rename(track: Track, value: string): void {
     const name = value.trim()
     if (name && name !== trackName(track, strings))
-      apply([{ op: 'set_track_name', track: track.id, name }])
+      apply([{ op: 'setTrackName', track: track.id, name }])
   }
   function commitRename(track: Track, input: HTMLInputElement): void {
     if (renaming !== track.id) return
@@ -166,16 +166,16 @@
   function setLevel(track: Track, gainDb: number): void {
     apply([
       scopeSection
-        ? { op: 'set_section_mix', section: scopeSection.id, track: track.id, gainDb }
-        : { op: 'set_track_mix', track: track.id, gainDb },
+        ? { op: 'setSectionMix', section: scopeSection.id, track: track.id, gainDb }
+        : { op: 'setTrackMix', track: track.id, gainDb },
     ])
   }
   function toggleMute(track: Track): void {
     const mute = !mutedIn(track)
     apply([
       scopeSection
-        ? { op: 'set_section_mix', section: scopeSection.id, track: track.id, mute }
-        : { op: 'set_track_mix', track: track.id, mute },
+        ? { op: 'setSectionMix', section: scopeSection.id, track: track.id, mute }
+        : { op: 'setTrackMix', track: track.id, mute },
     ])
   }
 
@@ -202,7 +202,7 @@
   const setBar = (fields: Record<string, unknown>) =>
     changeBar &&
     (fields.timeSig === undefined ? apply : changeTime)([
-      { op: 'set_bar', section: changeBar.section, bar: changeBar.bar, ...fields },
+      { op: 'setBar', section: changeBar.section, bar: changeBar.bar, ...fields },
     ])
   /** The notes (pitched events) of every notes track. */
   function noteCount(score: MusicDoc): number {
@@ -413,8 +413,7 @@
               aria-pressed={track.mix.solo}
               aria-label={t('solo')}
               title={t('solo')}
-              onclick={() =>
-                apply([{ op: 'set_track_mix', track: track.id, solo: !track.mix.solo }])}
+              onclick={() => apply([{ op: 'setTrackMix', track: track.id, solo: !track.mix.solo }])}
               >{t('soloShort')}</button
             >
             <button
@@ -437,7 +436,7 @@
               onchange={(event) =>
                 apply([
                   {
-                    op: 'set_track_instrument',
+                    op: 'setTrackInstrument',
                     track: track.id,
                     preset: (event.currentTarget as HTMLSelectElement).value,
                   },
@@ -471,7 +470,7 @@
               step="0.05"
               value={track.mix.pan}
               onchange={(event) =>
-                apply([{ op: 'set_track_mix', track: track.id, pan: number(event) }])}
+                apply([{ op: 'setTrackMix', track: track.id, pan: number(event) }])}
             />
           </div>
           {#if expanded[track.id]}
@@ -504,7 +503,7 @@
                   data-command="music.track.duplicate"
                   aria-label={t('duplicateTrack')}
                   title={t('duplicateTrack')}
-                  onclick={() => apply([{ op: 'duplicate_track', track: track.id }])}>⧉</button
+                  onclick={() => apply([{ op: 'duplicateTrack', track: track.id }])}>⧉</button
                 >
                 <button
                   type="button"
@@ -548,7 +547,7 @@
                     onchange={(event) =>
                       apply([
                         {
-                          op: 'set_track_clef',
+                          op: 'setTrackClef',
                           track: track.id,
                           clef: (event.currentTarget as HTMLSelectElement).value || null,
                         },
@@ -570,7 +569,7 @@
                   step="0.05"
                   value={track.mix.reverbSend}
                   onchange={(event) =>
-                    apply([{ op: 'set_track_mix', track: track.id, reverbSend: number(event) }])}
+                    apply([{ op: 'setTrackMix', track: track.id, reverbSend: number(event) }])}
                 />
                 <output>{fixed(track.mix.reverbSend, 0.01)}</output>
               </label>
@@ -596,7 +595,7 @@
                     onchange={(event) =>
                       apply([
                         {
-                          op: 'set_track_pattern',
+                          op: 'setTrackPattern',
                           track: track.id,
                           pattern: {
                             ...pattern,
@@ -623,7 +622,7 @@
                     onchange={(event) =>
                       apply([
                         {
-                          op: 'set_track_pattern',
+                          op: 'setTrackPattern',
                           track: track.id,
                           pattern: { ...pattern, low: number(event) },
                         },
@@ -651,7 +650,7 @@
                       onchange={(event) =>
                         apply([
                           {
-                            op: 'set_track_instrument',
+                            op: 'setTrackInstrument',
                             track: track.id,
                             params: { [name]: number(event) },
                           },
@@ -684,7 +683,7 @@
             max={range.max}
             {step}
             value={reverb[field]}
-            onchange={(event) => apply([{ op: 'set_master', reverb: { [field]: number(event) } }])}
+            onchange={(event) => apply([{ op: 'setMaster', reverb: { [field]: number(event) } }])}
           />
           <output>{fixed(reverb[field], step)}</output>
         </label>
@@ -699,7 +698,7 @@
             max={range.max}
             step="0.5"
             value={doc.master[field]}
-            onchange={(event) => apply([{ op: 'set_master', [field]: number(event) }])}
+            onchange={(event) => apply([{ op: 'setMaster', [field]: number(event) }])}
           />
           <output>{t('decibels', { value: fixed(doc.master[field], 0.1) })}</output>
         </label>
@@ -710,7 +709,7 @@
           checked={doc.master.limiter}
           onchange={(event) =>
             apply([
-              { op: 'set_master', limiter: (event.currentTarget as HTMLInputElement).checked },
+              { op: 'setMaster', limiter: (event.currentTarget as HTMLInputElement).checked },
             ])}
         />
         <span>{t('limiter')}</span>
@@ -722,7 +721,7 @@
           onchange={(event) =>
             apply([
               {
-                op: 'set_master',
+                op: 'setMaster',
                 compression: (event.currentTarget as HTMLInputElement).checked
                   ? DEFAULT_COMPRESSION
                   : 0,
@@ -740,7 +739,7 @@
             max={MASTER_RANGES.compression.max}
             step="0.1"
             value={compression}
-            onchange={(event) => apply([{ op: 'set_master', compression: number(event) }])}
+            onchange={(event) => apply([{ op: 'setMaster', compression: number(event) }])}
           />
           <output>{fixed(compression, 0.1)}</output>
         </label>
@@ -756,7 +755,7 @@
           type="text"
           value={doc.meta.title}
           onchange={(event) =>
-            apply([{ op: 'set_meta', title: (event.currentTarget as HTMLInputElement).value }])}
+            apply([{ op: 'setMeta', title: (event.currentTarget as HTMLInputElement).value }])}
         />
       </label>
       <label class="music-field wide">
@@ -765,7 +764,7 @@
           type="text"
           value={doc.meta.composer ?? ''}
           onchange={(event) =>
-            apply([{ op: 'set_meta', composer: (event.currentTarget as HTMLInputElement).value }])}
+            apply([{ op: 'setMeta', composer: (event.currentTarget as HTMLInputElement).value }])}
         />
       </label>
       <label class="music-check">
@@ -781,7 +780,7 @@
         <select
           value={doc.global.key}
           onchange={(event) =>
-            apply([{ op: 'set_global', key: (event.currentTarget as HTMLSelectElement).value }])}
+            apply([{ op: 'setGlobal', key: (event.currentTarget as HTMLSelectElement).value }])}
         >
           {#each KEYS as key (key)}
             <option value={key}>{keyLabel(key, strings)}</option>
@@ -795,7 +794,7 @@
           onchange={(event) =>
             changeTime([
               {
-                op: 'set_global',
+                op: 'setGlobal',
                 timeSig: (event.currentTarget as HTMLSelectElement).value.split('/').map(Number),
               },
             ])}
@@ -812,7 +811,7 @@
           onchange={(event) => {
             const value = (event.currentTarget as HTMLSelectElement).value
             apply([
-              { op: 'set_bar', section: opening.id, bar: 1, partial: value ? Number(value) : null },
+              { op: 'setBar', section: opening.id, bar: 1, partial: value ? Number(value) : null },
             ])
           }}
         >
@@ -920,7 +919,7 @@
             onchange={(event) =>
               apply([
                 {
-                  op: 'rename_section',
+                  op: 'renameSection',
                   section: section.id,
                   name: (event.currentTarget as HTMLInputElement).value,
                 },
@@ -931,14 +930,14 @@
             type="button"
             class="music-tool"
             title={t('duplicateSection')}
-            onclick={() => apply([{ op: 'duplicate_section', section: section.id }])}>⧉</button
+            onclick={() => apply([{ op: 'duplicateSection', section: section.id }])}>⧉</button
           >
           <button
             type="button"
             class="music-tool"
             title={t('deleteSection')}
             disabled={doc.sections.length < 2}
-            onclick={() => apply([{ op: 'delete_section', section: section.id }])}>×</button
+            onclick={() => apply([{ op: 'deleteSection', section: section.id }])}>×</button
           >
         </div>
       {/each}
@@ -946,7 +945,7 @@
         class="music-section-row"
         onsubmit={(event) => {
           event.preventDefault()
-          if (newSection.trim() && apply([{ op: 'add_section', name: newSection.trim() }]))
+          if (newSection.trim() && apply([{ op: 'addSection', name: newSection.trim() }]))
             newSection = ''
         }}
       >
@@ -972,7 +971,7 @@
               type="button"
               title={t('removeFromForm')}
               disabled={doc.form.length < 2}
-              onclick={() => apply([{ op: 'set_form', form: doc.form.filter((_, j) => j !== i) }])}
+              onclick={() => apply([{ op: 'setForm', form: doc.form.filter((_, j) => j !== i) }])}
               >×</button
             >
           </span>
@@ -982,7 +981,7 @@
           value=""
           onchange={(event) => {
             const value = (event.currentTarget as HTMLSelectElement).value
-            if (value) apply([{ op: 'set_form', form: [...doc.form, value] }])
+            if (value) apply([{ op: 'setForm', form: [...doc.form, value] }])
             ;(event.currentTarget as HTMLSelectElement).value = ''
           }}
         >

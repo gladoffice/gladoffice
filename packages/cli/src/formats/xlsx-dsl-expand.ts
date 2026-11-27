@@ -8,6 +8,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { workbookOperationSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { toEngineSheetOp } from '@gladoffice/sheets-core/op-catalog'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { formulaSyntaxError } from './formula-syntax'
@@ -82,11 +83,11 @@ export function payloadFileSheets(
 }
 
 /**
- * The adapter's snapshot holds formulas, not their results, so convert_to_values
- * is rewritten into set_cell ops with the values the workbook engine computes
+ * The adapter's snapshot holds formulas, not their results, so convertToValues
+ * is rewritten into setCell ops with the values the workbook engine computes
  * from the file on disk; error results keep their formula. The engine sees none
  * of this batch's cell edits, and precedents can sit anywhere, so any cell edited
- * by an earlier op disqualifies (same rule as add_pivot), except cells an earlier
+ * by an earlier op disqualifies (same rule as addPivot), except cells an earlier
  * convert froze and nothing rewrote since: those hold the engine's own results.
  */
 export async function expandConvertToValues(
@@ -99,7 +100,7 @@ export async function expandConvertToValues(
   frozen: Map<string, unknown>,
 ): Promise<NormalizedOp[]> {
   const index = op.__index
-  const parsed = workbookOperationSchema.safeParse(op)
+  const parsed = workbookOperationSchema.safeParse(toEngineSheetOp(op))
   if (!parsed.success || parsed.data.op !== 'convert_to_values') {
     const message = parsed.success ? 'invalid op' : describeError(parsed.error)
     throw new CliError(
@@ -115,13 +116,13 @@ export async function expandConvertToValues(
   const cells = current.sheets.find((s) => s.id === sheetId)?.cells ?? {}
   const formulaCells = rangeAddresses(bounds).filter((address) => cells[address]?.formula)
   if (formulaCells.length === 0) {
-    warnings.push(`ops[${index}] (convert_to_values): no formulas in ${sheetName}!${range}`)
+    warnings.push(`ops[${index}] (convertToValues): no formulas in ${sheetName}!${range}`)
     return []
   }
   const reject = (message: string): never => {
     throw new CliError(
       EXIT.usage,
-      `ops[${index}] (convert_to_values): ${message}`,
+      `ops[${index}] (convertToValues): ${message}`,
       pinned(index, op.op, message),
       OP_REJECTED,
     )
@@ -152,12 +153,12 @@ export async function expandConvertToValues(
       errors.push(address)
       continue
     }
-    replacements.push({ op: 'set_cell', sheetId, address, value: computed.value, __index: index })
+    replacements.push({ op: 'setCell', sheetId, address, value: computed.value, __index: index })
     frozen.set(`${sheetName}!${address}`, computed.value)
   }
   if (errors.length) {
     warnings.push(
-      `ops[${index}] (convert_to_values): ${errors.length} formula(s) evaluate to an error and keep their formula (${errors.slice(0, 5).join(', ')})`,
+      `ops[${index}] (convertToValues): ${errors.length} formula(s) evaluate to an error and keep their formula (${errors.slice(0, 5).join(', ')})`,
     )
   }
   return replacements
@@ -166,7 +167,7 @@ export async function expandConvertToValues(
 /**
  * A sort over rows with formulas, which the gateway refuses, becomes the cell writes of
  * the sorted block when every formula stays in its own row (xlsx-sort.ts). A block
- * without formulas is the gateway's own sort_range. Formula keys are the values the
+ * without formulas is the gateway's own sortRange. Formula keys are the values the
  * engine computes from the file, so cells an earlier op of the batch edited disqualify.
  */
 export async function expandFormulaSort(
@@ -177,7 +178,7 @@ export async function expandFormulaSort(
   sourcePath: string | undefined,
 ): Promise<NormalizedOp[]> {
   const index = op.__index
-  const parsed = workbookOperationSchema.safeParse(op)
+  const parsed = workbookOperationSchema.safeParse(toEngineSheetOp(op))
   if (!parsed.success || parsed.data.op !== 'sort_range') return [op]
   const { sheetId, range, byColumn, order, hasHeader } = parsed.data
   let bounds
@@ -193,7 +194,7 @@ export async function expandFormulaSort(
   const reject = (message: string): never => {
     throw new CliError(
       EXIT.usage,
-      `ops[${index}] (sort_range) rejected: ${message}`,
+      `ops[${index}] (sortRange) rejected: ${message}`,
       pinned(index, op.op, message),
       OP_REJECTED,
     )
@@ -226,8 +227,8 @@ export async function expandFormulaSort(
     )
     return writes.map((w) =>
       'formula' in w
-        ? { op: 'set_formula', sheetId, address: w.address, formula: w.formula, __index: index }
-        : { op: 'set_cell', sheetId, address: w.address, value: w.value, __index: index },
+        ? { op: 'setFormula', sheetId, address: w.address, formula: w.formula, __index: index }
+        : { op: 'setCell', sheetId, address: w.address, value: w.value, __index: index },
     )
   } catch (err) {
     return reject(describeError(err))
@@ -316,17 +317,12 @@ export function normalizeOp(
       { reason: 'unavailable', suggestion: 'open the workbook in GladOffice for this edit' },
     )
   }
-  // same convention as set_range and --cells: a value starting with "=" is a formula,
+  // same convention as setRange and --cells: a value starting with "=" is a formula,
   // unless type: "text" says the string is literal cell text
-  const literal = op.op === 'set_cell' && op.type === 'text'
-  if (op.op === 'set_cell') delete op.type
-  if (
-    !literal &&
-    op.op === 'set_cell' &&
-    typeof op.value === 'string' &&
-    op.value.startsWith('=')
-  ) {
-    op.op = 'set_formula'
+  const literal = op.op === 'setCell' && op.type === 'text'
+  if (op.op === 'setCell') delete op.type
+  if (!literal && op.op === 'setCell' && typeof op.value === 'string' && op.value.startsWith('=')) {
+    op.op = 'setFormula'
     op.formula = op.value
     delete op.value
   }
@@ -364,8 +360,8 @@ export function normalizeOp(
 /** A formula no spreadsheet parses (`=SUM(B2:B3`) is refused before anything is written. */
 function rejectMalformedFormulas(op: NormalizedOp, index: number): void {
   const formulas: string[] = []
-  if (op.op === 'set_formula' && typeof op.formula === 'string') formulas.push(op.formula)
-  if (op.op === 'set_range' && Array.isArray(op.values))
+  if (op.op === 'setFormula' && typeof op.formula === 'string') formulas.push(op.formula)
+  if (op.op === 'setRange' && Array.isArray(op.values))
     for (const row of op.values as unknown[])
       if (Array.isArray(row))
         for (const v of row) if (typeof v === 'string' && v.startsWith('=')) formulas.push(v)

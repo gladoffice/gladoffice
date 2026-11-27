@@ -3,7 +3,7 @@ id: objects-td-shelf-jars-pixel
 name: Shelf with jars
 tags: jars, shelf, pantry, preserves, storage
 category: objects
-view: top-down
+view: top
 grid: 32x16
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

@@ -249,8 +249,8 @@ export function themeSheet(o) {
 // T: { b: the theme stylesheets' folder (`<id>.css` per occasion, `<MMDD>.css` per fixed
 //      date), m: { year: { MMDD: id } }, the movable occasions of the build's year and the next }
 
-/** the visitor's choice (Today's style, The visitor's choice); `start` spells it out itself */
-export const CHOICE_KEY = 'gladoffice-styles-occasion'
+/** the visitor's choice (Today's style, The visitor's choice) */
+export const CHOICE_KEY = 'gladoffice.styles.occasion'
 
 /**
  * @typedef {{ key: string, chosen: boolean, date: string, today: string, day: string,
@@ -298,17 +298,17 @@ export function pickToday(T, now, search, stored) {
  * the default look; stores an address's choice and
  * leaves the pick in `gladofficeToday` for the islands (lib/occasion.svelte.ts).
  */
-function start(T, w) {
+function start(T, w, key) {
   var s = null
   var stored = null
   try {
     s = w.localStorage
-    stored = s.getItem('gladoffice-styles-occasion')
+    stored = s.getItem(key)
   } catch (e) {}
   var p = pickToday(T, new Date(), w.location.search, stored)
   if (p.store)
     try {
-      s.setItem('gladoffice-styles-occasion', p.store)
+      s.setItem(key, p.store)
     } catch (e) {}
   p.b = T.b
   w.gladofficeToday = p
@@ -339,6 +339,8 @@ export function todayHead(T) {
     start +
     ';try{start(' +
     JSON.stringify(T).replace(/</g, '\\u003c') +
-    ',window)}catch(e){}})()'
+    ',window,' +
+    JSON.stringify(CHOICE_KEY) +
+    ')}catch(e){}})()'
   )
 }

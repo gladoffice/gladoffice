@@ -3,7 +3,7 @@ id: buildings-td-house-farm-pixel
 name: Farmhouse with barn door
 tags: farmhouse, barn, farm, timber, hay, cottage
 category: buildings
-view: top-down
+view: top
 grid: 64x48
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

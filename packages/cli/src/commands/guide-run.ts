@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
+import { canonicalOpName, opAliasIndex } from '@gladoffice/platform/op-catalog'
 import type { CommandContext, CommandDef } from '../registry'
 import { designGuideText, designOpCatalog } from '../formats/design'
 import { docsCatalog } from '../formats/docx'
@@ -131,7 +132,11 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
         : {}),
     }
   }
-  const entry = catalog.ops.find((e) => e.op === topic)
+  const op =
+    domain === 'music' || domain === 'sheets'
+      ? canonicalOpName(opAliasIndex(catalog.ops), topic)
+      : topic
+  const entry = catalog.ops.find((e) => e.op === op)
   if (!entry) {
     const names = [...catalog.groups.map((g) => g.name), ...catalog.ops.map((e) => e.op)]
     const guess = didYouMean(topic, names)

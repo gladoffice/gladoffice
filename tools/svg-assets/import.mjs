@@ -22,6 +22,7 @@ import { collectFiles } from './check.mjs'
 import { CATEGORIES, STYLES, checkAsset } from './lib/rules.mjs'
 import { SET_STYLES } from './lib/styles.mjs'
 import { PIXEL_CATEGORIES } from './lib/pixel.mjs'
+import { readLibraryIndex, writeLibraryIndex } from './lib/library-index.mjs'
 import { compilePx, loadPalettes } from './pixel/px.mjs'
 import { parseXml } from './lib/xml.mjs'
 
@@ -139,7 +140,7 @@ function buildIndex(texts, batches) {
     const asset = readAsset(text)
     return indexEntry(asset, batches.get(asset.meta.id) ?? null)
   })
-  return { version: 1, license: LICENSE, assets: assets.sort(byOrder) }
+  return writeLibraryIndex(assets.sort(byOrder), LICENSE)
 }
 
 /**
@@ -336,7 +337,9 @@ export async function importAssets({
   for (const folder of from)
     for (const file of collectFiles([folder])) found.set(basename(file, '.svg'), file)
 
-  const previous = readJson(join(out, 'index.json'), { assets: [] })
+  const indexPath = join(out, 'index.json')
+  const previous = readLibraryIndex(readJson(indexPath, writeLibraryIndex([], LICENSE)))
+  if (!previous) throw new Error(`${indexPath}: unsupported SVG library index`)
   const batches = new Map(previous.assets.map((entry) => [entry.id, entry.batch]))
   const result = { added: [], replaced: [], unchanged: [], refused: [], pending: [] }
   const texts = readBundles(bundlesDir)
@@ -512,7 +515,7 @@ export async function importAssets({
       log(`wrote ${path}`)
   if (index.assets.length || existsSync(bundlesDir)) {
     for (const name of writeBundles(bundlesDir, texts)) log(`wrote bundles/${name}`)
-    if (writeIfChanged(join(out, 'index.json'), json(index)))
+    if (writeIfChanged(indexPath, json(index)))
       log(`wrote index.json: ${index.assets.length} assets`)
     if (writeIfChanged(pendingPath, json({ ...pendingFile, pending: result.pending })))
       log(`pending translations: ${result.pending.join(', ') || 'none'}`)

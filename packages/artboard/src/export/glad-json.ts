@@ -12,7 +12,7 @@ import { formatJsonLines, type JsonLinesLayout } from '@gladoffice/platform/json
 import { isOpaque } from './glad-unknown'
 
 const LAYOUT: JsonLinesLayout = {
-  head: ['schema', 'id', 'type', 'kind', 'name', 'x', 'y', 'width', 'height'],
+  head: ['format', 'schema', 'id', 'type', 'kind', 'name', 'x', 'y', 'width', 'height'],
   tail: ['app', 'extensions', 'masters', 'page', 'pages', 'elements', 'children'],
   spread: ['masters', 'page', 'pages', 'elements', 'children'],
   items: ['pages'],

@@ -573,10 +573,10 @@ async function mergePptx(path: string, { values }: Record_, output: string): Pro
 }
 
 /**
- * One typed set_cell per placeholder cell: a cell that is exactly one
+ * One typed setCell per placeholder cell: a cell that is exactly one
  * placeholder takes the value's own type (a number stays a number), every
  * other cell gets its substituted text, marked literal so a value starting
- * with "=" is not turned into a formula. Plain set_cell ops are not subject
+ * with "=" is not turned into a formula. Plain setCell ops are not subject
  * to the DSL's range-expansion cap, so any sheet size works.
  */
 async function mergeXlsx(
@@ -606,9 +606,9 @@ async function mergeXlsx(
         const typed = whole ? values.get(inCell[0]!.key)! : undefined
         ops.push(
           whole && typeof typed !== 'string'
-            ? { op: 'set_cell', sheet: sheet.name, address, value: typed }
+            ? { op: 'setCell', sheet: sheet.name, address, value: typed }
             : {
-                op: 'set_cell',
+                op: 'setCell',
                 sheet: sheet.name,
                 address,
                 value: substitute(value, values),

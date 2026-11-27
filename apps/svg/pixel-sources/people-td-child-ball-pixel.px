@@ -3,7 +3,7 @@ id: people-td-child-ball-pixel
 name: Child with ball, top-down
 tags: child, ball, play, cowlick, green, rpg
 category: people
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 6

@@ -4,7 +4,7 @@
 // blocked storage only loses the memory.
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 
-const KEY = 'gladoffice-template-preview'
+const KEY = 'gladoffice.artboard.templatePreview'
 
 export type TilePreview = 'template' | 'content'
 

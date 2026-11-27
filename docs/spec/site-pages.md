@@ -79,7 +79,7 @@ to the app's Install address and carry no About dialog`.
 
 The two-state toggle shows Home's sun in light mode and moon in dark mode, with the
 same translated accessible name and next-action tooltip. Its explicit choice is
-`light` or `dark` in `localStorage['gladoffice-theme']`, so navigating between the app
+`light` or `dark` in `localStorage['gladoffice.ui.theme']`, so navigating between the app
 and any static page preserves the choice in both directions. Before a choice, the
 page follows the system, including system changes during the visit. A tiny inline
 script in `<head>`, before styles and body, sets `data-theme` before the first paint

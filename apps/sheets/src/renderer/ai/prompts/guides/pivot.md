@@ -2,12 +2,12 @@
 
 ## When to pivot vs. formula aggregation
 
-- The user asks for a "pivot table", or wants the result interactive in Excel (drag fields, refresh) → **add_pivot** (real pivot table).
+- The user asks for a "pivot table", or wants the result interactive in Excel (drag fields, refresh) → **addPivot** (real pivot table).
 - They just want "summarize by dimension" and will keep computing/charting from the summary values → a formula aggregation table also works (see the fallback plan): the result is real cell formulas that stay computable.
 
-## Creating a pivot table (add_pivot)
+## Creating a pivot table (addPivot)
 
-`{op:"add_pivot", sheetId, sourceRange:"A1:F1000", targetCell:"H1", targetSheetId?, rowFields, columnField?, values:[{field, agg, showDataAs?}], name?}`
+`{op:"addPivot", sheetId, sourceRange:"A1:F1000", targetCell:"H1", targetSheetId?, rowFields, columnField?, values:[{field, agg, showDataAs?}], name?}`
 
 - **The first row of sourceRange must be headers** (non-empty and mutually unique); rowFields/columnField/values.field all use the header text.
 - rowFields: row dimensions, 1–8 (string or array, **outermost first**); with multiple levels, rows group hierarchically and per-level subtotal rows are added automatically. columnField: column dimension (optional, at most 1; **when columnField is given, values may only have 1 entry**).
@@ -16,22 +16,33 @@
 - targetCell: top-left of the output region, **must not overlap the source region** (put it in blank space right of the source, or use targetSheetId to place it on a summary sheet).
 - How it takes effect: on apply, aggregated results (including subtotal and Grand Total rows/columns) are written directly to the target cells and are immediately visible; on save, native pivot parts are written (refreshOnLoad), so **the file opens in Excel as a live interactive pivot table**.
 - Limits: source region ≤ 10,000 data rows × 200 columns; each row-dimension level ≤ 10,000 distinct members; the same batch cannot also do row/column insertion/deletion or sheet management on the source/target sheet (save first).
-- The output region is protected after saving (not directly editable) — don't stack set_cell on top of it.
+- The output region is protected after saving (not directly editable) — don't stack setCell on top of it.
 
 ```json
-{"op":"add_pivot","sheetId":"s1","sourceRange":"A1:D500","targetCell":"F1",
- "rowFields":["Region","Product"],"values":[{"field":"Sales","agg":"sum"},{"field":"Sales","agg":"sum","showDataAs":"percentOfTotal"}],"name":"RegionProductSummary"}
+{
+  "op": "addPivot",
+  "sheetId": "s1",
+  "sourceRange": "A1:D500",
+  "targetCell": "F1",
+  "rowFields": ["Region", "Product"],
+  "values": [
+    { "field": "Sales", "agg": "sum" },
+    { "field": "Sales", "agg": "sum", "showDataAs": "percentOfTotal" }
+  ],
+  "name": "RegionProductSummary"
+}
 ```
 
-## Refreshing existing pivot tables (refresh_pivot)
+## Refreshing existing pivot tables (refreshPivot)
 
-`{op:"refresh_pivot", sheetId}` — recomputes the data areas of all pivot tables on the sheet and writes them back. Use it after the source data has changed to bring pivot results up to date.
+`{op:"refreshPivot", sheetId}` — recomputes the data areas of all pivot tables on the sheet and writes them back. Use it after the source data has changed to bring pivot results up to date.
+
 - When **new categories** appear in the source data, the layout grows automatically: new members are appended at the end of their level (with new subtotal rows for multi-level layouts) and the output region expands — but the area the growth occupies must be empty, otherwise it errors and asks you to clear it first.
 - Cases that still fail with explicit errors: renamed headers / moved data sources, calculated fields, grouped fields, value filters, and growth of compact (non-tabular) layouts. Other edge cases are in the data guide's "Pivot tables" section.
 
-## Editing an existing pivot table (edit_pivot)
+## Editing an existing pivot table (editPivot)
 
-`{op:"edit_pivot", sheetId, cell:"F3", rowFields, columnField?, values, groupings?, filters?}` — the Edit PivotTable dialog: gives the pivot whose output contains `cell` (on `sheetId`) a new layout over its own source — fields, aggregations, "show values as", groupings and label/value filters, with the same rules as add_pivot. The output is recomputed where the pivot starts; growing needs empty cells below/right of it. read_sheet_features lists each pivot's fields first. Pivots that already have report filters, calculated fields, groupings or filters, or values on rows, cannot be edited yet (the op says why); the save rewrites the pivot's definition so Excel shows the new layout.
+`{op:"editPivot", sheetId, cell:"F3", rowFields, columnField?, values, groupings?, filters?}` — the Edit PivotTable dialog: gives the pivot whose output contains `cell` (on `sheetId`) a new layout over its own source — fields, aggregations, "show values as", groupings and label/value filters, with the same rules as addPivot. The output is recomputed where the pivot starts; growing needs empty cells below/right of it. read_sheet_features lists each pivot's fields first. Pivots that already have report filters, calculated fields, groupings or filters, or values on rows, cannot be edited yet (the op says why); the save rewrites the pivot's definition so Excel shows the new layout.
 
 ## Fallback plan: formula aggregation table (for irregular data or when live formulas are needed)
 
@@ -41,9 +52,19 @@ Compute the summary grid directly with `SUMIFS`/`COUNTIFS`/`AVERAGEIFS`:
 
 ```json
 [
- {"op":"set_range","sheetId":"s2","range":"A1:B1","values":[["Region","Sales"]]},
- {"op":"set_range","sheetId":"s2","range":"A2:A5","values":[["East"],["South"],["North"],["West"]]},
- {"op":"set_formula","sheetId":"s2","address":"B2","formula":"=SUMIFS(Sheet1!$C:$C,Sheet1!$A:$A,A2)"}
+  { "op": "setRange", "sheetId": "s2", "range": "A1:B1", "values": [["Region", "Sales"]] },
+  {
+    "op": "setRange",
+    "sheetId": "s2",
+    "range": "A2:A5",
+    "values": [["East"], ["South"], ["North"], ["West"]]
+  },
+  {
+    "op": "setFormula",
+    "sheetId": "s2",
+    "address": "B2",
+    "formula": "=SUMIFS(Sheet1!$C:$C,Sheet1!$A:$A,A2)"
+  }
 ]
 ```
 
@@ -57,4 +78,4 @@ Compute the summary grid directly with `SUMIFS`/`COUNTIFS`/`AVERAGEIFS`:
 
 - Once the summary table is computed, add a chart per the `charts` guide (category comparison → column, share → pie).
 - Apply `financial-formatting` currency formats to amount columns.
-- For formula aggregation tables, the total row uses `=SUM(...)`, bold + light gray fill (add_pivot ships its own Grand Total).
+- For formula aggregation tables, the total row uses `=SUM(...)`, bold + light gray fill (addPivot ships its own Grand Total).

@@ -3,7 +3,7 @@ id: nature-td-tree-pine-pixel
 name: Pine tree
 tags: pine, conifer, evergreen, woodland, tier, trunk
 category: nature
-view: top-down
+view: top
 grid: 16x32
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

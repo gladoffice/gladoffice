@@ -177,7 +177,7 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
 - `hasNewerMinor(files)` — whether the file is of a newer minor (read-only); `checkGladsheet`
   also returns the `newer-minor` warning.
 - `gladsheetSchema(id)` (`schema.ts`, from the table in `fields.ts`) — the JSON Schema of
-  `workbook.json`, published at `gladoffice.com/schema/gladsheet.json` and `gladsheet-1.json`
+  `workbook.json`, published at `gladoffice.com/schema/gladsheet.json` and `gladsheet-1.0.json`
   (`apps/web/config/site-meta.ts`; Site metadata in architecture.md). It describes the fields of
   the reader's minor.
 - `GladsheetError` (`code`, `path`, `line`, `detail`), `GLADSHEET_SCHEMA`, `GLADSHEET_MINOR`;
@@ -248,7 +248,7 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
   collapsed and exits 0 when no error is left. `sheet check` on a `.gladsheet` reports the
   package's issues first.
 - **A file of a newer minor is read-only for the CLI** (2026-11-25): `gladsheet check` and `sheet
-  check` print the `newer-minor` warning (exit 0), `sheet read` and every conversion out of it
+check` print the `newer-minor` warning (exit 0), `sheet read` and every conversion out of it
   work, and every write over it (`sheet apply` in place, `convert … --force` onto it,
   `gladsheet check --reviewed`, the MCP tools the same) is refused with the code `output_exists`
   and "write a copy with --out <path> (Save As), or update GladOffice"; `--out` another path

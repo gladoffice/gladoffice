@@ -3,7 +3,7 @@
 // deck's design): a template deck's master and layouts, taken from its own slides.
 import { depthOf } from '../animation/depth'
 import { resolveKind } from '../export/html/kind'
-import { builtinLayouts, layoutsOf, placeholderBox, PROMPTS } from '../layouts/layouts'
+import { builtinLayouts, layoutsOf, placeholderBox, promptOf } from '../layouts/layouts'
 import type {
   ArtboardDocument,
   CanvasElement,
@@ -131,7 +131,7 @@ function promptBox(el: TextElement, role: PlaceholderRole, id: string): TextElem
   })
   for (const k of BOX_KEYS) if (el[k] !== undefined) Object.assign(box, { [k]: el[k] })
   box.id = id
-  box.text = PROMPTS[role]
+  box.text = promptOf(role)
   return box
 }
 
@@ -307,7 +307,7 @@ export function withMasters(doc: ArtboardDocument): ArtboardDocument {
     if (own) return promptBox(own, role, `${masterId}-${role}`)
     const box = placeholderBox(fallback.placeholders.find((p) => p.role === role)!)
     box.id = `${masterId}-${role}`
-    box.text = PROMPTS[role]
+    box.text = promptOf(role)
     if (other) Object.assign(box, { fontFamily: other.fontFamily, color: other.color })
     return box
   }

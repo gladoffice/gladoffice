@@ -338,7 +338,7 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
       of one thread had one share. A catalogue under 1,500 templates (a category), a page
       without workers (Node, the CLI, unit tests) or a worker that fails stages on the main
       thread in slices, as before. The first search in All is measured with `node tools/measure-template-search.mjs
-      <preview URL>` (the gallery's cards drawn, then a word typed; median of three runs).
+<preview URL>` (the gallery's cards drawn, then a word typed; median of three runs).
       Measured 2026-11-26 (12,102 templates, Chromium, production previews, "birthday" in
       All, the build before and after alternated): at load average 21–30, 9.9 → 4.5 s
       to the results; at 10–13, 4.6 and 5.3 s (noisy). The search files are in 0.6–0.9 s
@@ -454,6 +454,14 @@ Video).
   - `any element may carry a poster and a reader keeps it`
   - `the JSON Schema accepts an element of an unknown type and keeps known types strict`
   - `an unknown element is drawn by the PDF, PNG and PPTX exports`
+- **Names from a growing list** (owner decision, 2026-11-27; docs/format/README.md): a role,
+  section kind, decoration kind, ornament kind, placeholder role, effect, easing, transition,
+  camera move, built-in sound or mask shape this version does not know is kept verbatim and
+  written back; only its display degrades (no role; no motion; a fade; linear; still; silent;
+  a rectangle). A value that is not a name (letters, digits, `.`, `_`, `:`, `-`) is dropped.
+  - `every name GladOffice knows today is a catalogue name`
+  - `the reader keeps unknown names verbatim and the writer writes them back`
+  - `an unknown effect degrades to an entrance without motion`
 - **A ZIP package**, written by `writeGlad` and read by `readGlad`
   (`packages/artboard/src/export/glad-package.ts`, loaded only when a file is saved or
   opened), in this order:
@@ -528,13 +536,13 @@ Video).
   `pictureOrigin`, `slot`. They round-trip unchanged; in memory they stay flat (`nestApp` on
   write, lifted on read). One of them outside `app`, or anything else inside it, is refused
   with its file and path. Acceptance: `GladOffice's own fields are written in app objects
-  and read back`, `an app field outside app, or an unknown field inside it, is refused with
-  its file and path`.
+and read back`, `an app field outside app, or an unknown field inside it, is refused with
+its file and path`.
 - **The name is the document's** (owner decision, 2026-11-25). `name` is a field of
   `document.json`, set by the user (Rename) or by the tool that made the file; it is never
   taken from the file's or the folder's name, and no entry's name carries it, so renaming a
   `.glad` folder or file changes no byte inside it. Acceptance: `renaming the document
-  changes one line, and no file name carries the name`.
+changes one line, and no file name carries the name`.
 - **Git-friendly** (owner decision, 2026-11-24, Alpha; the research behind it is the
   `.gladdoc` proof of concept: stable random ids, no global counters, one item per line).
   A `.glad` kept in git diffs by lines and merges with plain `git merge` when two people
@@ -556,8 +564,10 @@ Video).
     they always did). The reader reads any valid JSON, minified included.
   - **No save times, no counters.** `createdAt` and `updatedAt` are in-memory only (an
     edit stamp for the editor); `document.json` does not carry them, since two branches
-    would always change that line. The reader still accepts them (another tool may write
-    them) and keeps them, else 0. Every id the editor, the agent tools, imports and
+    would always change that line. They are not fields of the format (format freeze,
+    2026-11-27): no published schema has them and a reader ignores them (the model's own JSON,
+    which has them, still reads); else 0. A deck's `layouts` are written only when it has no `masters`; with
+    `masters` the reader derives them from the layout pages (`layoutOfPage`). Every id the editor, the agent tools, imports and
     templates make (document, page, element, master, layout, section, custom show, audio
     clip, caption cue, comment) is a random 10-character `uid()`
     (`packages/artboard/src/utils/id.ts`, about 59 bits): two branches that each add things
@@ -570,6 +580,8 @@ Video).
     - `document.json has LF line ends, no trailing whitespace and a final newline`
     - `an unchanged document saves to the same bytes after a reopen`
     - `document.json carries no createdAt or updatedAt`
+    - `createdAt and updatedAt are no fields of the published schema, and the reader ignores them`
+    - `a deck with masters writes no layouts and reads them back from its layout pages`
     - `a minified document.json reads as the laid-out one`
     - `git merges two branches that add elements to different pages`
     - `git merges two branches that change different elements of one page`
@@ -688,10 +700,10 @@ Chromium holds mimetype, kind, document.json and media and reopens from Recent` 
   - The same or a lower minor: an unknown field is an error (Strict fields, above).
   - Acceptance: `a newer minor opens with the fields it does not know dropped and says so`
     (`glad-files.test.ts`), `a file made with a newer GladOffice is refused, never opened
-    with fields dropped` (`glad-package.test.ts`), `a file of a newer minor reports newer to
-    the shell, which keeps it read-only` (`mount.test.ts`: the editor sends
+with fields dropped` (`glad-package.test.ts`), `a file of a newer minor reports newer to
+the shell, which keeps it read-only` (`mount.test.ts`: the editor sends
     `ImportSummary.newer` through `onImportReport`), `a file of a newer version shows its
-    notice with nothing to list` (`apps/web/tests/import-report.test.ts`: the strip's
+notice with nothing to list` (`apps/web/tests/import-report.test.ts`: the strip's
     headline `importNewer`, no Details button).
 - **Resets are named** (owner decision, 2026-11-25). The reader still opens a file with a
   malformed optional value (`fontSize: "huge"`, `opacity: 7`): it resets the value to its
@@ -700,10 +712,10 @@ Chromium holds mimetype, kind, document.json and media and reopens from Recent` 
   comparison of the document before and after the checks, written in the file's shape), and
   `gladoffice design check` and the MCP `design_check` report each as a warning. A file
   GladOffice wrote resets nothing. Acceptance: `the reader names each value it resets or
-  drops in its notes`, and `read(write(doc)) equals doc for templates of every kind` with no
+drops in its notes`, and `read(write(doc)) equals doc for templates of every kind` with no
   reset.
 - **The published JSON Schema** (`gladSchema()`, `/schema/glad.json` and
-  `/schema/glad-6.json`; architecture.md, Site metadata) describes `document.json` at its
+  `/schema/glad-6.0.json`; architecture.md, Site metadata) describes `document.json` at its
   root and a page file at `#/$defs/page`, with the `app` objects: a video, audio or 3D
   model's `src` is a `media/<16 hex>.<ext>` path or a `data:` URL. The optional fields have
   their types and ranges, as the reader's checks accept them, so a value the reader would

@@ -3,7 +3,7 @@ id: tiles-td-path-edge-right-pixel
 name: Path edge on grass, right
 tags: path, dirt, grass, border, edge
 category: tiles
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: edge13 set td-path piece right

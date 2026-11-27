@@ -97,7 +97,8 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
 
 ```json
 {
-  "format": 1,
+  "format": "glad-svg-asset",
+  "schema": 1,
   "id": "people-office-worker-flat-cut",
   "name": "Office worker",
   "tags": ["person", "office", "worker", "adult", "walk"],
@@ -124,7 +125,8 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
 }
 ```
 
-- `format`: `1`.
+- `format`: `"glad-svg-asset"`. `schema`: `1`. The optional `minor` is 0 when absent.
+  Assets from existing packs may carry the legacy `format: 1` instead.
 - `id`: `<category>-<subject>-<style>`, lower-case letters, digits and single `-`, at most
   64 characters, unique in the library, never changed; the file is `<id>.svg`.
 - `name`: English, sentence case, at most 40 characters. `tags`: 3–8 English search words,
@@ -138,7 +140,8 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   `pixel` (section 15).
 - `view`: `side` (side elevation; a character faces right, toward +x), `front` (faces
   the viewer), `three-quarter`, `top` (plan view, symbols and maps), `icon` (no
-  perspective: symbols and badges). A left-facing variant is never drawn: hosts mirror.
+  perspective: symbols and badges). Readers normalise the `top-down` spelling found in
+  existing packs to `top`. A left-facing variant is never drawn: hosts mirror.
 - `rig`: `humanoid-v1`, `quadruped-v1` (section 6), `parts` (the asset's own bones:
   doors, wheels, leaves, wings) or `none` (a still with no moving parts).
 - `ground`: the y of the ground line for a subject that stands (the lowest painted point
@@ -1037,6 +1040,10 @@ document opened from an asset (section 11):
 - **Recognised:** an SVG with `<gladoffice:asset>` metadata (section 2) and no editor
   metadata (`<gladoffice:svg>`, svg-editor.md, File format). A file with both opens from
   the editor's metadata; one whose editor metadata is stale is a plain import, as before.
+  An asset with a higher major schema opens as plain SVG, without a rig.
+  Acceptance (`asset-import.test.ts`): `opens a schema 1 asset with its rig and swatches`,
+  `opens a legacy asset and normalises its top view`, and
+  `opens a newer major asset as plain SVG`.
 - **Parts:** every `<g data-gladoffice-bone="b">` becomes a group node attached to bone
   `b` (`boneId`), named after the bone, in draw order; its shapes are its children, at
   their drawn places. The `data-gladoffice-bone` attribute is not kept; each shape keeps
@@ -1055,8 +1062,8 @@ document opened from an asset (section 11):
   straight (within about 1°) takes the rig's bend (`knee-forward` is the editor's `bend`
   −1 and `elbow-back` +1, for a side view facing right); a limb drawn bent keeps the bend
   it is drawn with, so opening an asset moves nothing.
-- **Kept in the project model** (new optional fields, saved in the editor's metadata;
-  `version` stays 1, older files open unchanged): `swatches` (the metadata's swatches,
+- **Kept in the project model** (optional fields saved in the editor's metadata):
+  `swatches` (the metadata's swatches,
   for the swatch panel) and `asset` (`id`, `rig`, `view`, and the asset's own pose
   values), which the Motion menu reads. The asset's `name` becomes the document's name.
   The `<gladoffice:asset>` metadata itself is not kept in the drawing; saving writes the
@@ -1401,13 +1408,21 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   byte for byte (UTF-8). A category and style with no asset has no bundle. An asset's id
   never changes when it moves into a bundle: video templates and the coverage tests name
   assets by id.
-- **`index.json`**: `{ "version": 1, "license": "CC0-1.0", "assets": [ … ] }`, the assets sorted by category, then style, then
-  id (each in code-point order). An entry is read from the file's metadata, in this order:
+- **`index.json`**: `{ "format": "glad-svg-library", "schema": 1, "license": "CC0-1.0", "assets": [ … ] }`.
+  The gallery uses a schema 1 index and falls back to the samples when it cannot read the index.
+  Until the pack is rebuilt, readers also accept the packed `version: 1` index. The
+  template-site writer converts this index to the new envelope and view spelling when it copies it.
+  The assets are sorted by category, then style, then id (each in code-point order).
+  An entry is read from the file's metadata, in this order:
   `id`, `name`, `tags`, `category`, `style`, `view`, `rig`, `author`, `size`, `width`,
   `height` (the viewBox), `swatches` (their count), `poses` (the shipped pose ids) and
   `batch` (P1, P2, …). No other field. The batch is the one an asset was first imported
   with: an asset already in the index keeps its batch when a fixed or redrawn file replaces
   it; an asset in a bundle the index does not know has `batch: null`.
+  Acceptance (`samples.test.ts`): `loads the library index with format and schema` and
+  `keeps the samples available when the library index has a newer major`.
+  Acceptance (`apps/web/tests/template-site.test.ts`):
+  `writes the svg library beside the svg samples with a schema 1 index`.
 - **The import tool** `node tools/svg-assets/import.mjs --approved <file> --from <folder>…
 --batch <P2> [--out apps/svg/library] [--dry-run]`: the approval file holds one id per line
   (blank lines and lines starting with `#` are skipped); `--from` may be given several
@@ -1647,7 +1662,7 @@ sections 1–6 for `style: "pixel"` where it says so; everything it does not men
   transparency (a frame group's `opacity="0"` aside).
 - **Metadata** (section 2): the usual fields with `style: "pixel"`; `category` adds
   **`tiles`** (terrain and other pieces that fit together; pixel only); `view` is `side`,
-  **`top-down`** (pixel only: the ground seen from above, standing things showing their
+  **`top`** (the ground seen from above, standing things showing their
   front) or `icon`; `rig` is **`frames`** (pixel only) or `none`; `size` is `null` (one art
   pixel is the same size in every pixel asset, a 16-pixel cell about one metre, so pixel
   assets fit together without the scale chart); `ground` is the row under the lowest painted
@@ -1695,7 +1710,7 @@ fails blur and foreign colours`.
   - **A `.pxmap`**, composed as `compose.mjs` does (`--frame`, `--palette`), becomes ONE
     plain group named after the map, one shape per colour (no seams between tiles). A map
     is not one asset, so it records no `assetId` and no swatches; it records `assetIds`,
-    the sorted ids it draws, which `usage.mjs` counts as a use of each (no host reads the
+    the sorted ids it draws (an `app` field of `.glad`, docs/format/glad.md), which `usage.mjs` counts as a use of each (no host reads the
     field; it is kept like any other).
   - The template checker does not warn on a non-whole scale yet: it would need the grid on
     the element (later).

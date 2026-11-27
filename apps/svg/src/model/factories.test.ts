@@ -111,7 +111,7 @@ describe('createDefaultProject', () => {
     const nodes = Object.values(project.nodes)
 
     expect(project).toMatchObject({
-      version: 1,
+      schema: 1,
       width: 800,
       height: 600,
       fps: 30,

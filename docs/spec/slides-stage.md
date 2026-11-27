@@ -126,7 +126,7 @@ sections and slides` (owner report, 2026-11-27: a website's model never turned).
   field of the open format (it is part of what the document shows, as `transition` and
   `camera` are), on `document.json` and on page files, never in `app`. The JSON Schema
   (`tools/gen-glad-schema.ts`, `glad-schema-values.ts`) describes it. The reader cleans it
-  with `sanitizeStage` (`stage/sanitize.ts`): an unknown `kind` drops the stage; numbers are
+  with `sanitizeStage` (`stage/sanitize.ts`): numbers are
   clamped into their ranges; a strip's `assets` keep only SVG markup that passes
   `safeStageSvg` (a string gate, so the CLI reads it too: no script, event handler, foreign
   content, `@import` or reference outside the asset but `#id` and picture data URLs), at most
@@ -137,6 +137,19 @@ sections and slides` (owner report, 2026-11-27: a website's model never turned).
   (`stageStopIds`), on reading and on saving (`pruneStage`); a `poster` that is not a PNG,
   JPEG or WebP data URL is dropped. Templates: `tools/stage-check.ts` (run by `validate.mjs`)
   refuses a stage that `sanitizeStage` would change.
+- **A kind or a strip item role this version does not know** (coordinator decision,
+  2026-11-27: kinds will be added after Alpha, and an older app saving a newer file must not
+  lose its stage). A stage whose `kind` is a name (docs/format/README.md, Names from a growing
+  list) this version does not know is kept verbatim (in memory `unknownStage` beside
+  `stage`, written back as `stage`); nothing draws it, so the slides or the page show
+  without a stage, and no op edits it: `setStage` with `kind: null` removes it, any other
+  `setStage` is refused until it is removed. A strip item whose `role` is a name this
+  version does not know is kept verbatim in the same way (in memory the strip's
+  `unknownItems`, written back after its `items`) and not drawn; the stop filter still
+  applies to it. A malformed stage (no name for a kind) is dropped as before.
+  - `an unknown stage kind is kept verbatim, written back and not drawn`
+  - `setStage refuses to replace an unknown stage and removes it with kind null`
+  - `an unknown strip item role is kept verbatim and written back`
 
 ## 2. The engine
 
@@ -796,7 +809,7 @@ Engine (`packages/artboard/src/stage/*.test.ts`):
 - `a jump of several stops is one move at most 1.6 times the arriving duration`
 - `scrollT maps a page's scroll to t over its sections' tops`
 - `reduced motion cuts: t goes straight to the arriving stop`
-- `sanitizeStage clamps numbers, drops unknown kinds, stray stops, foreign assets and outside references`
+- `sanitizeStage clamps numbers, drops stray stops, foreign assets and outside references`
 - `a stage saves to .glad as a core field and opens with its stops and items`
 - `the JSON Schema accepts a file with a stage and the reader opens it`
 - `the stage modules are imported only on use`

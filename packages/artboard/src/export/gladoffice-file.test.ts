@@ -673,7 +673,7 @@ describe('untrusted .glad values that reach markup', () => {
 })
 
 describe('roles (template-semantics.md)', () => {
-  it('roles and sections survive saving; unknown values are dropped', () => {
+  it('roles and sections survive saving; malformed values are dropped', () => {
     const doc = createDocument({ name: 'Deck', width: 1920, height: 1080 })
     const page = doc.pages[0]
     page.role = 'title'
@@ -697,11 +697,11 @@ describe('roles (template-semantics.md)', () => {
     expect((back.pages[0].elements[2] as { children: TextElement[] }).children[0].role).toBe('body')
 
     const raw = JSON.parse(serializeDoc(doc))
-    raw.pages[0].role = 'cover'
-    raw.pages[0].elements[0].role = 'headline'
+    raw.pages[0].role = 'co ver'
+    raw.pages[0].elements[0].role = '<h1>'
     raw.pages[0].elements[1].role = 7
     raw.pages[0].elements[1].section = 'hero'
-    raw.pages[0].elements[2].section = 'sidebar'
+    raw.pages[0].elements[2].section = 'side bar'
     const bad = parseGladOfficeFile(JSON.stringify(raw))
     expect(bad.pages[0].role).toBeUndefined()
     expect(bad.pages[0].elements.map((e) => [e.role, e.section])).toEqual([
@@ -798,10 +798,10 @@ describe('visual style fields (template-semantics.md, Visual styles)', () => {
     const raw = JSON.parse(serializeDoc(doc))
     raw.design = { items: { colour: 3 }, version: 1 }
     const [shape, ornament, line, text] = raw.pages[0].elements
-    Object.assign(shape, { deco: 'wallpaper', ornamentKind: 'corner', custom: 'fill' })
+    Object.assign(shape, { deco: 'wall paper', ornamentKind: 'corner', custom: 'fill' })
     Object.assign(ornament, {
       deco: 'ornament',
-      ornamentKind: 'flourish',
+      ornamentKind: 'flour ish',
       strokeKind: 'neon',
       strokeParams: { ...params, grain: 2 },
       custom: ['fill', 'fill', 3, '<b>'],
@@ -882,9 +882,9 @@ describe('motion fields (docs/spec/motion.md, 1.9)', () => {
 
     const bad = JSON.parse(serializeDoc(doc))
     bad.motion = 'x'
-    bad.pages[0].camera = { move: 'orbit' }
+    bad.pages[0].camera = { move: 'or bit' }
     bad.pages[0].elements[0].depth = 4
-    bad.pages[0].elements[0].animation.easing = 'wobbly'
+    bad.pages[0].elements[0].animation.easing = 'wob bly'
     bad.pages[0].elements[0].animations[0].trigger = 'whenever'
     const cleaned = parseGladOfficeFile(JSON.stringify(bad))
     expect(cleaned.motion).toBeUndefined()
@@ -972,7 +972,7 @@ describe('motion fields (docs/spec/motion.md, 1.9)', () => {
     expect(back.pages[0].elements[0].animations?.[0].sound).toEqual({ name: 'ding.wav', src: wav })
 
     const raw = JSON.parse(serializeDoc(doc))
-    raw.pages[0].transitionSound = 'explosion'
+    raw.pages[0].transitionSound = 'explo sion'
     raw.pages[1].transitionSound = { name: 'x.wav', src: 'https://example.com/x.wav' }
     raw.pages[0].elements[0].animation.sound = 42
     raw.pages[0].elements[0].animations[0].sound = { name: '', src: wav }
@@ -1020,7 +1020,7 @@ describe('motion fields (docs/spec/motion.md, 1.9)', () => {
       { page: to, transition: { effect: 'fade-through' } },
     ])
     const bad = JSON.parse(serializeDoc(doc))
-    bad.pages[0].elements[0].link.transition = { effect: 'warp-speed' }
+    bad.pages[0].elements[0].link.transition = { effect: 'warp speed' }
     bad.pages[0].elements[1].link = { url: 'https://example.com', transition: carried }
     const cleaned = parseGladOfficeFile(JSON.stringify(bad)).pages[0].elements
     expect(cleaned[0].link).toEqual({ page: to })

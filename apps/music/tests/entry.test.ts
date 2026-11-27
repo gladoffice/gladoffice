@@ -142,7 +142,7 @@ describe('note entry', () => {
     doc = run(doc, setValue(doc, 'melody', at(1, 1), { base: 8 }))
     expect(shape(melody(doc))).toEqual(['60/8', 'r/8', 'r/4', '64/4', '65/4'])
     // delete leaves a rest of the same length
-    const result = applyMusicOps(doc, [{ op: 'delete_note', section: 'a', bar: 1, note: 4 }])
+    const result = applyMusicOps(doc, [{ op: 'deleteNote', section: 'a', bar: 1, note: 4 }])
     if ('failure' in result) throw new Error(result.failure.error)
     expect(shape(melody(result.doc))).toEqual(['60/8', 'r/8', 'r/4', 'r/4', '65/4'])
   })
@@ -299,9 +299,7 @@ describe('music single chord notes in entry', () => {
 
   it("moves one chord note by steps, over the chord's other pitches", () => {
     const doc = run(score(), {
-      ops: [
-        { op: 'set_note', section: 'a', bar: 1, note: 1, pitch: 60, chord: [64, 67], dur: '1' },
-      ],
+      ops: [{ op: 'setNote', section: 'a', bar: 1, note: 1, pitch: 60, chord: [64, 67], dur: '1' }],
     })
     const at = { section: 'a', bar: 1, note: 1 }
     // a drag: that pitch only, by diatonic steps

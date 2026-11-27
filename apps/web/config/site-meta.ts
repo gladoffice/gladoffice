@@ -11,21 +11,28 @@ import { LANGS } from '../../../packages/i18n/src/index'
 // the schema as data (tools/gen-glad-schema.ts): its code reaches packages Node cannot load
 import GLAD_SCHEMA from '../../../packages/artboard/src/export/glad-schema.json'
 import { gladmusicSchema } from '../../../packages/music-core/src/file-schema'
+import { FILE_MINOR, FILE_SCHEMA } from '../../../packages/music-core/src/file-text'
 // no imports of their own: Node loads them as they are
-import { GLADDOC_SCHEMA } from '../../../packages/gladdoc/src/fields'
+import { GLADDOC_MINOR, GLADDOC_SCHEMA } from '../../../packages/gladdoc/src/fields'
 import { gladdocSchema } from '../../../packages/gladdoc/src/schema'
-import { GLADSHEET_SCHEMA } from '../../../packages/gladsheet/src/fields'
+import { GLADSHEET_MINOR, GLADSHEET_SCHEMA } from '../../../packages/gladsheet/src/fields'
+import { GLAD_MINOR, GLAD_SCHEMA_VERSION } from '../../../packages/artboard/src/export/glad-version'
 import { gladsheetSchema } from '../../../packages/gladsheet/src/schema'
 import { sitePagePath } from '../src/site-links'
 import { headTags, hreflang, OG_IMAGE, SITE_PAGES, siteLangs } from './site-pages'
 import { sitemapIndexXml } from './sitemap-index'
 import { escapeMarkup } from '../../../packages/platform/src/escape'
 
-/** the published schema files: the current one, and the same pinned to its major version */
-export const GLAD_SCHEMA_FILES = [
-  'schema/glad.json',
-  `schema/glad-${GLAD_SCHEMA.properties.schema.const}.json`,
+/**
+ * a published schema's files: the current one, and the same pinned to its version as
+ * `<name>-<major>.<minor>.json` (docs/format/README.md, What these descriptions are)
+ */
+const schemaFiles = (name: string, major: number, minor: number) => [
+  `schema/${name}.json`,
+  `schema/${name}-${major}.${minor}.json`,
 ]
+
+export const GLAD_SCHEMA_FILES = schemaFiles('glad', GLAD_SCHEMA_VERSION, GLAD_MINOR)
 
 /** the schema a published file holds, with the file's own address as its id (as `gladSchema(id)`) */
 export function gladSchemaFile(siteUrl: string, file: string): Record<string, unknown> {
@@ -33,22 +40,21 @@ export function gladSchemaFile(siteUrl: string, file: string): Record<string, un
   return { $schema, $id: siteUrl + file, ...rest }
 }
 
-/** the `.gladmusic` envelope's schema: the current version, and pinned to schema 2 */
-export const GLADMUSIC_SCHEMA_FILES = ['schema/gladmusic.json', 'schema/gladmusic-2.json']
+/** the `.gladmusic` envelope's schema: the current version, and pinned */
+export const GLADMUSIC_SCHEMA_FILES = schemaFiles('gladmusic', FILE_SCHEMA, FILE_MINOR)
 
 /** the envelope schemas of the git-friendly formats: the current file and one pinned to the version */
 const ENVELOPE_SCHEMAS = [
-  ['gladdoc', GLADDOC_SCHEMA, gladdocSchema],
-  ['gladsheet', GLADSHEET_SCHEMA, gladsheetSchema],
+  ['gladdoc', GLADDOC_SCHEMA, GLADDOC_MINOR, gladdocSchema],
+  ['gladsheet', GLADSHEET_SCHEMA, GLADSHEET_MINOR, gladsheetSchema],
 ] as const
-export const ENVELOPE_SCHEMA_FILES = ENVELOPE_SCHEMAS.flatMap(([name, version]) => [
-  `schema/${name}.json`,
-  `schema/${name}-${version}.json`,
-])
+export const ENVELOPE_SCHEMA_FILES = ENVELOPE_SCHEMAS.flatMap(([name, major, minor]) =>
+  schemaFiles(name, major, minor),
+)
 
 /** the schema a published envelope file holds */
 export const envelopeSchemaFile = (siteUrl: string, file: string): Record<string, unknown> =>
-  ENVELOPE_SCHEMAS.find(([name]) => file.startsWith(`schema/${name}`))![2](siteUrl + file)
+  ENVELOPE_SCHEMAS.find(([name]) => file.startsWith(`schema/${name}`))![3](siteUrl + file)
 
 /** what the home page says about the app to search engines (schema.org) */
 export function siteJsonLd(siteUrl: string): Record<string, unknown> {

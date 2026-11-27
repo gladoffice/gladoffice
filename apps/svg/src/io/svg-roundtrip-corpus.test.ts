@@ -23,18 +23,31 @@ const library = existsSync(BUNDLES)
       .filter((name) => name.endsWith('.json'))
       .flatMap((bundle) =>
         Object.entries(
-          (JSON.parse(readFileSync(join(BUNDLES, bundle), 'utf8')) as { assets: Record<string, string> })
-            .assets,
+          (
+            JSON.parse(readFileSync(join(BUNDLES, bundle), 'utf8')) as {
+              assets: Record<string, string>
+            }
+          ).assets,
         ).map(([name, text]) => ({ name, text })),
       )
       // all with SVG_CORPUS_ALL=1 (2,000+ files, minutes): run it after a writer change
       .filter((file) => process.env.SVG_CORPUS_ALL === '1' || animated(file.text))
   : []
-const files = [
-  ...read('apps/svg/samples/files'),
-  ...library,
-  ...read('apps/svg/src/io/__fixtures__'),
-]
+const samples = read('apps/svg/samples/files')
+const files = [...samples, ...library, ...read('apps/svg/src/io/__fixtures__')]
+
+describe('sample metadata', () => {
+  it.each(samples.map((file) => [file.name, file.text] as const))(
+    '%s carries the drawing model as format glad-svg, schema 1',
+    (name, text) => {
+      const opened = readSvgFile(text, name)
+      expect(opened.fromMetadata, name).toBe(true)
+      expect(opened.project.schema, name).toBe(1)
+      expect(text, name).toContain('{"format":"glad-svg","schema":1,')
+      expect(text, name).not.toContain('version="1"')
+    },
+  )
+})
 
 describe('every sample, animated library asset and fixture', () => {
   it('there are files to check', () => {

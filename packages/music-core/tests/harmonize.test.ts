@@ -11,20 +11,20 @@ import { undoable } from './helpers'
 /** A one-section score in `key` and 4/4 from bars of "pitch/duration" tokens. */
 function melody(key: string, bars: string[]): MusicDoc {
   const ops: unknown[] = [
-    { op: 'set_global', key },
+    { op: 'setGlobal', key },
     ...Array.from({ length: Math.max(0, bars.length - 4) }, () => ({
-      op: 'add_bar',
+      op: 'addBar',
       section: 'a',
     })),
   ]
   bars.forEach((text, b) =>
     text.split(' ').forEach((token, n) => {
       const [pitch, dur] = token.split('/')
-      ops.push({ op: 'set_note', section: 'a', bar: b + 1, note: n + 1, pitch, dur })
+      ops.push({ op: 'setNote', section: 'a', bar: b + 1, note: n + 1, pitch, dur })
     }),
   )
   // the new score's chords are cleared first, so nothing but the melody counts
-  for (let b = 1; b <= 4; b++) ops.unshift({ op: 'set_chord', section: 'a', bar: b, symbol: null })
+  for (let b = 1; b <= 4; b++) ops.unshift({ op: 'setChord', section: 'a', bar: b, symbol: null })
   return undoable(newScore(), ops)
 }
 const chords = (doc: MusicDoc, from?: number, to?: number) =>
@@ -113,7 +113,7 @@ describe('music harmonizer', () => {
   it('music ops harmonize replaces the chords of the range in one step', () => {
     const doc = melody('C major', TWINKLE)
     const done = undoable(doc, [
-      { op: 'set_chord', section: 'a', bar: 2, beat: 2, symbol: 'Bdim' },
+      { op: 'setChord', section: 'a', bar: 2, beat: 2, symbol: 'Bdim' },
       { op: 'harmonize', section: 'a', bar: 2, toBar: 4 },
     ])
     expect(done.sections[0]!.bars.map((b) => b.chords ?? [])).toEqual([

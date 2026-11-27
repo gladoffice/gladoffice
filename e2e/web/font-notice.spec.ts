@@ -188,7 +188,7 @@ test('on a 320 px phone in German the font notice is one row and Details shows t
   // compact on phones (docs/spec/fonts.md, Font substitution notice): the strip leaves the
   // editor room for its panes
   await page.setViewportSize({ width: 320, height: 568 })
-  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'de'))
+  await page.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'de'))
   await page.reload()
   const docs = KINDS[0]!
   await open(page, docs, 'phone.docx', await docs.file(MISSING))

@@ -35,22 +35,30 @@ them.
 
 The **SVG Vector editor** saves an ordinary `.svg` that every browser shows and plays,
 not a format of its own. It adds its project model (layers, keyframes, bones) as JSON in a
-`<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1">`
-element right after the root's start tag. The file is laid out for git: one element per
-line, the JSON a field or an item per line in a fixed key order, the same bytes for the
+`<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1">`
+element right after the root's start tag. The JSON starts with `"format": "glad-svg"`,
+`"schema": 1` and, above 0, `"minor"`. A higher major refuses to open the drawing.
+A higher minor opens read-only and ignores unknown fields with the shell's newer-version
+notice. At minor 0 the reader warns about unknown fields and ignores them. Pre-Alpha
+drawings with version 1 and no `format` read as schema 1. The file is laid out for git:
+one element per line, the JSON a field or an item per line in a fixed key order, the same bytes for the
 same drawing. When the markup and the model disagree, the editor opens the model and offers
 the markup instead ([docs/spec/svg-editor.md](../spec/svg-editor.md), File format). Its
 Optimized SVG export drops the model and is a plain SVG.
 
-## Status: preview
+## Status: compatible from Alpha on
 
-These are **preview** descriptions. The formats may change before GladOffice 1.0, and no
-backward compatibility is promised until 1.0: a file written today may need converting,
-or may not open, in a later preview.
+From Alpha on, changes are additive and compatible; a newer minor opens read-only (owner
+decision, 2026-11-27). A file a released GladOffice writes opens in every later version of
+the same major, and a later version's file of the same major opens read-only in an earlier
+one (Versions and extensions, below). Before Alpha the formats changed without
+compatibility, and GladOffice's own templates and data were converted.
 
 ## Versions and extensions
 
-Each format carries its version as a **major** number, `schema`, and an optional **minor**
+Each format names its kind in `format` (`"glad"`, `"gladmusic"`, `"gladdoc"`, `"gladsheet"`;
+the SVG editor's model `"glad-svg"`) and carries its version as a **major** number, `schema`,
+and an optional **minor**
 number, `minor` (absent means 0; a writer may leave out 0): in `.glad`'s `document.json`,
 in a `.gladmusic` file, in `.gladdoc`'s `document.json` and in `.gladsheet`'s
 `workbook.json`. The rule below is the same for all four formats (owner decision,
@@ -65,6 +73,31 @@ All four formats are **strict**:
   on a section; in `.gladdoc` in `document.json`; in `.gladsheet` in `workbook.json`. GladOffice keeps what is inside it
   verbatim, writes it back when it saves, and never interprets it. Name your keys so they will not clash with another program's
   (a reverse domain name, such as `"com.example.planner"`, is a good choice).
+
+### Names from a growing list
+
+Some fields name one entry of a list that GladOffice keeps adding to. A value a reader does
+not know there is **kept, not refused** (owner decision, 2026-11-27): the reader keeps it
+verbatim, writes it back when it saves, and degrades only what it shows, the way it keeps an
+element of a type it does not know. Such a value is a name: a letter or digit, then up to 99
+letters, digits, `.`, `_`, `:` or `-`; anything else in these fields is dropped as malformed.
+
+| Field                                                                 | An unknown name                         |
+| --------------------------------------------------------------------- | --------------------------------------- |
+| `.glad` element `role`, `section`, `deco`, `ornamentKind`; page `role` | counts as none (no role, band or mark)  |
+| `.glad` text `placeholder`, a layout placeholder's `role`              | an ordinary text box                    |
+| `.glad` `animation.effect` / `animations[].effect`                     | the element appears without motion      |
+| `.glad` `easing` (effects, stage stops)                                | linear                                  |
+| `.glad` page or link `transition.effect`                               | a fade                                  |
+| `.glad` `camera.move`                                                  | the page holds still                    |
+| `.glad` an effect's `sound`, a page's `transitionSound` (a built-in id) | silent                                  |
+| `.glad` shape `shapeId`, picture `mask`                                | a rectangle                             |
+| `.glad` a stage's `kind` (the whole stage kept as written), a strip item's `role`   | not drawn; no op edits it, removing works |
+| `.gladmusic` a track's `instrument.preset` (its `params` kept as written) | plays as the piano                   |
+
+A page's `layout`, a master's `layout` and a strip or road stage's `theme` already take any
+string. Every other word with a fixed meaning (an alignment, a trigger, a fit, a
+document's `kind`) stays closed: a new one is a version change, below.
 
 How the version changes:
 
@@ -105,7 +138,10 @@ them through GladOffice's own readers. The behaviour behind each field is specif
 The `.glad` and `.gladdoc` pages link to the JSON Schema GladOffice publishes for
 `document.json`, and the `.gladsheet` page to the one for `workbook.json`; each is generated
 from the reader's own tables. The `.gladmusic` page links to the JSON Schema of its
-envelope; the strings inside follow the grammar the page gives.
+envelope; the strings inside follow the grammar the page gives. Each schema is published at
+`gladoffice.com/schema/<name>.json` (the current version) and pinned at
+`gladoffice.com/schema/<name>-<major>.<minor>.json` (`glad-6.0.json`, `gladmusic-2.0.json`,
+`gladdoc-1.0.json`, `gladsheet-1.0.json`).
 
 For an AI agent that makes files for a person to open, the shorter guide
 [gladoffice.com/agents.md](https://gladoffice.com/agents.md) (`apps/web/public/agents.md`)

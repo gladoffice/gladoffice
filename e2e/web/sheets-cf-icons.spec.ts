@@ -61,7 +61,7 @@ test('an icon set from the dock shows in the rules panel and survives Save As', 
       summary: 'Traffic lights',
       operations: [
         {
-          op: 'add_conditional_format',
+          op: 'addConditionalFormat',
           sheetId,
           range: 'A1:A3',
           rule: {
@@ -74,7 +74,7 @@ test('an icon set from the dock shows in the rules panel and survives Save As', 
           },
         },
         {
-          op: 'add_conditional_format',
+          op: 'addConditionalFormat',
           sheetId,
           range: 'A1:A3',
           rule: {

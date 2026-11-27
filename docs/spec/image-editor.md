@@ -966,7 +966,7 @@ the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
   the late dictionary (`src/late/`, Budgets), which loads with the menu rows, so
   the first open does not grow at all.
 - **Language** (owner, 2026-11-20). The dialog starts in the language last chosen in either
-  OCR dialog, this one or the PDF editor's (one localStorage key, `gladoffice-ocr-language`,
+  OCR dialog, this one or the PDF editor's (one localStorage key, `gladoffice.ui.ocrLanguage`,
   `rememberedOcrLanguage` and `rememberOcrLanguage` in `@gladoffice/i18n/ocr-languages`);
   on first use, or when storage is blocked (every read and write is guarded and never
   fails), the UI language's tessdata, English when it has none. No choice is needed before

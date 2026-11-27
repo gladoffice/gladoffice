@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Excel-style status bar statistics preferences: which of the six aggregates
  * the footer shows. Univer's IStatusBarService has no visibility filter, so
@@ -16,7 +18,7 @@ export type StatusBarFunc = (typeof STATUS_BAR_FUNCS)[number]
 /** Excel's out-of-the-box ticks: Average, Count, Sum. */
 export const DEFAULT_STATUS_BAR_FUNCS: readonly StatusBarFunc[] = ['AVERAGE', 'COUNTA', 'SUM']
 
-export const STATUS_BAR_STATS_STORAGE_KEY = 'sheets.statusBarStats'
+export const STATUS_BAR_STATS_STORAGE_KEY = 'gladoffice.sheets.statusBarStats'
 
 interface StorageLike {
   getItem(key: string): string | null

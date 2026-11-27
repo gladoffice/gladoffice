@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# The `.gladsheet` format (schema 1, preview)
+# The `.gladsheet` format (schema 1)
 
 A `.gladsheet` file is an Excel workbook kept in a form that git can diff and merge. It holds
 exactly what the `.xlsx` holds: every worksheet is one text file in which every non-empty cell
@@ -8,8 +8,8 @@ is one line under a row block with a stable id, every cell format is a small fil
 content, the defined names are one line each, and everything else is kept as canonical XML
 next to them. The same entries are either a ZIP file or an unpacked folder.
 
-**Status: preview.** The format may change before GladOffice 1.0, and no backward
-compatibility is promised until then ([README.md](README.md)).
+**Status: compatible from Alpha on.** From Alpha on, changes are additive and compatible;
+a file of a newer minor version opens read-only ([README.md](README.md), Status).
 
 |                 |                                          |
 | --------------- | ---------------------------------------- |
@@ -17,7 +17,7 @@ compatibility is promised until then ([README.md](README.md)).
 | Media type      | `application/vnd.gladoffice.spreadsheet+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
 | Version field   | `"schema": 1` and an optional `"minor"` in `workbook.json` (this version: schema 1, minor 0) |
-| JSON Schema     | [gladoffice.com/schema/gladsheet.json](https://gladoffice.com/schema/gladsheet.json) (this version, pinned: [gladsheet-1.json](https://gladoffice.com/schema/gladsheet-1.json)) |
+| JSON Schema     | [gladoffice.com/schema/gladsheet.json](https://gladoffice.com/schema/gladsheet.json) (this version, pinned: [gladsheet-1.0.json](https://gladoffice.com/schema/gladsheet-1.0.json)) |
 | Reader, writer  | `gladsheetToXlsx`, `xlsxToGladsheet` (`packages/gladsheet/src/decode.ts`, `encode.ts`) |
 | The two forms   | `packGladsheet`, `unpackGladsheet`, `isGladsheetZip` (`packages/gladsheet/src/container.ts`) |
 | Checker         | `checkGladsheet` (`packages/gladsheet/src/check.ts`) |

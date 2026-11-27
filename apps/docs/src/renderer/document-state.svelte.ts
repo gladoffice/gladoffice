@@ -12,6 +12,7 @@ import type { ProtectionActionsContext } from './protection-actions'
 import type { SectionInfo, HeaderFooter, ParsedDocFull } from '@gladoffice/docx-engine'
 import type { HfEditorHandle } from '@gladoffice/docs-core/editor/hf-editor'
 import { readLocalPref } from '@gladoffice/platform/local-pref'
+import { SHOW_NAV_KEY } from './navigation-session'
 import type { PageLayout } from '@gladoffice/docs-core/editor/goto'
 import type { FileActionContext } from './file-actions'
 import { createDocumentCoreState, type DocumentCoreState } from './document-core-state.svelte'
@@ -329,7 +330,7 @@ export function createDocumentState(options: DocumentControllerOptions, late: Do
         : value
   }
 
-  let showNav = $state.raw(readLocalPref('gladoffice-docs.showNav') === '1')
+  let showNav = $state.raw(readLocalPref(SHOW_NAV_KEY) === '1')
   const setShowNav = (
     value: typeof showNav | ((previous: typeof showNav) => typeof showNav),
   ): void => {

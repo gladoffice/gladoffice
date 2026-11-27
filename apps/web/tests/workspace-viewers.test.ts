@@ -185,7 +185,7 @@ it('choosing a viewer asks for a file of its formats; cancelling leaves things a
   expect(workspace.workspace.tabs).toEqual([])
   expect(f.notify).not.toHaveBeenCalled()
   // a video chosen on the page opens in the Video viewer, even where Audio was remembered
-  localStorage.setItem('gladoffice-video-editor', 'audio')
+  localStorage.setItem('gladoffice.shell.openWith:video', 'audio')
   const clip: OfficeFile = { ...book, id: 'clip', name: 'clip.mp4', mimeType: 'video/mp4' }
   f.files.open.mockResolvedValueOnce([clip])
   await workspace.openFilesIn('video')

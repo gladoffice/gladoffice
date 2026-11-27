@@ -123,12 +123,12 @@ export function needsMeteredConfirm({
 }
 
 export type OfflineMode = 'full' | 'light'
-const MODE_KEY = 'gladoffice-offline-mode'
+export const OFFLINE_MODE_KEY = 'gladoffice.shell.offlineMode'
 
 /** The stored choice; light without one or with blocked storage. */
 export function readOfflineMode(storage: Pick<Storage, 'getItem'> | undefined): OfflineMode {
   try {
-    return storage?.getItem(MODE_KEY) === 'full' ? 'full' : 'light'
+    return storage?.getItem(OFFLINE_MODE_KEY) === 'full' ? 'full' : 'light'
   } catch {
     return 'light'
   }
@@ -136,7 +136,7 @@ export function readOfflineMode(storage: Pick<Storage, 'getItem'> | undefined): 
 
 export function writeOfflineMode(storage: Pick<Storage, 'setItem'> | undefined, mode: OfflineMode) {
   try {
-    storage?.setItem(MODE_KEY, mode)
+    storage?.setItem(OFFLINE_MODE_KEY, mode)
   } catch {
     // blocked storage: the choice lasts for this page only
   }

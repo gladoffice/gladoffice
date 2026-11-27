@@ -119,9 +119,9 @@ describe('full offline download', () => {
     }
     expect(readOfflineMode(storage)).toBe('light')
     writeOfflineMode(storage, 'full')
-    expect(items.get('gladoffice-offline-mode')).toBe('full')
+    expect(items.get('gladoffice.shell.offlineMode')).toBe('full')
     expect(readOfflineMode(storage)).toBe('full')
-    items.set('gladoffice-offline-mode', 'nonsense')
+    items.set('gladoffice.shell.offlineMode', 'nonsense')
     expect(readOfflineMode(storage)).toBe('light')
     const blocked = {
       getItem: () => {

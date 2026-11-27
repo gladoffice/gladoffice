@@ -7,7 +7,6 @@ export const DOC_FIELDS: readonly string[] = [
   'audio',
   'captions',
   'colorScheme',
-  'createdAt',
   'customShows',
   'defaultShape',
   'design',
@@ -31,7 +30,6 @@ export const DOC_FIELDS: readonly string[] = [
   'stage',
   'template',
   'theme',
-  'updatedAt',
   'width',
 ]
 export const PAGE_FIELDS: readonly string[] = [
@@ -217,6 +215,7 @@ export const ELEMENT_FIELDS: Readonly<Record<string, readonly string[]>> = {
     'assetFrame',
     'assetFrames',
     'assetId',
+    'assetIds',
     'assetPack',
     'assetRig',
     'assetSwatches',
@@ -259,6 +258,7 @@ export const ELEMENT_FIELDS: Readonly<Record<string, readonly string[]>> = {
     'animation',
     'animations',
     'assetId',
+    'assetIds',
     'assetPack',
     'blend',
     'borderColor',

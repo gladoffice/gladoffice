@@ -150,7 +150,10 @@ for (const language of ['en', 'ar'])
     test.slow()
     await page.setViewportSize({ width: 1440, height: 900 })
     await fallbackFileApis(page)
-    await page.addInitScript((value) => localStorage.setItem('gladoffice-lang', value), language)
+    await page.addInitScript(
+      (value) => localStorage.setItem('gladoffice.ui.language', value),
+      language,
+    )
     const gaps: Record<string, number[]> = {}
     for (const card of Object.keys(cases) as Card[]) {
       const root = await open(page, card)

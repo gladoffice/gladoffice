@@ -117,7 +117,7 @@ for (const [width, height] of [
     test(`the background music dialog at ${width} x ${height}, ${theme}`, async ({ page }) => {
       test.skip(!shots, 'screenshots only')
       await page.setViewportSize({ width, height })
-      await page.addInitScript((t) => localStorage.setItem('gladoffice-theme', t), theme)
+      await page.addInitScript((t) => localStorage.setItem('gladoffice.ui.theme', t), theme)
       const frame = await newWebsite(page)
       await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
       await frame.locator('[data-background-music]').first().click()

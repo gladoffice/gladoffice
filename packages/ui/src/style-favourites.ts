@@ -5,9 +5,9 @@
 // localStorage. Every access is in try/catch: a private window or blocked site data only
 // forgets them.
 
-export const STYLE_FAVOURITES_KEY = 'gladoffice-style-favourites'
+export const STYLE_FAVOURITES_KEY = 'gladoffice.styles.favourites'
 /** the same-page event a write sends, so every control on the page follows at once */
-const CHANGED = 'gladoffice-style-favourites'
+const CHANGED = STYLE_FAVOURITES_KEY
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>
 

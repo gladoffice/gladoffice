@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The page transitions a `.glad` file may name (docs/format/glad.md, Animation and time):
- * the reader keeps a transition with one of these effects and drops any other. A list of
- * names only, so the reader loads no motion code (the effects themselves are
- * animation/effects/transitions.ts, docs/spec/motion.md).
+ * The page transitions this version plays (docs/format/glad.md, Animation and time); a
+ * transition of another name is kept and plays as a fade (docs/format/README.md, Names from a
+ * growing list). A list of names only, so the reader loads no motion code (the effects
+ * themselves are animation/effects/transitions.ts, docs/spec/motion.md).
  */
+import { isCatalogName } from '@gladoffice/platform/catalog-name'
+
 export const GLAD_TRANSITIONS: ReadonlySet<string> = new Set([
   ...['fade', 'push', 'zoom', 'wipe', 'split', 'circle', 'cover', 'uncover', 'dissolve'],
   ...['random', 'morph'],
@@ -21,7 +23,13 @@ export const GLAD_TRANSITIONS: ReadonlySet<string> = new Set([
 ])
 
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
-const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax'])
+/** the camera moves this version plays; another name is kept and holds still */
+export const CAMERA_MOVES: ReadonlySet<string> = new Set([
+  'drift',
+  'push-in',
+  'pull-out',
+  'depth-parallax',
+])
 const isFiniteNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
 /** a page camera (docs/spec/motion.md, 5.1), the other page motion a file may name */
@@ -30,7 +38,7 @@ export function validCamera(v: unknown): boolean {
   return (
     typeof c === 'object' &&
     c !== null &&
-    CAMERA_MOVES.has(c.move as string) &&
+    isCatalogName(c.move) &&
     (c.amount === undefined || (isFiniteNumber(c.amount) && c.amount >= 0 && c.amount <= 0.1)) &&
     (c.duration === undefined ||
       (isFiniteNumber(c.duration) && c.duration >= 0 && c.duration <= 120000)) &&

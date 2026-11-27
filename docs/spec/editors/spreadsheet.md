@@ -322,7 +322,7 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       keeps the format; **Save as .xlsx** uses the shell's Save As picker and reopens
       the tab as that XLSX. Cancel, backdrop or Escape write nothing.
     - **Don't ask again** is stored as `1` at
-      `localStorage['gladoffice-sheets-delimited-save-no-warning']` only when the
+      `localStorage['gladoffice.sheets.delimitedSaveNoWarning']` only when the
       user chooses to keep CSV/TSV. It skips this warning for both formats, retaining
       the text format. The live workbook keeps its features until closed; background
       recovery captures are XLSX so recovery does not discard those features.

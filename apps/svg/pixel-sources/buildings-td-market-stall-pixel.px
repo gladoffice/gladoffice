@@ -3,7 +3,7 @@ id: buildings-td-market-stall-pixel
 name: Market stall
 tags: market, fruit, canopy, balance, vendor, stall
 category: buildings
-view: top-down
+view: top
 grid: 32x32
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

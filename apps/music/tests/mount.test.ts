@@ -289,11 +289,11 @@ describe('music editor', () => {
     // the controller refuses every edit while read-only
     const controller = new MusicController(parseMusicFile(sample))
     controller.readOnly = true
-    expect(controller.apply([{ op: 'add_bar', section: 'a' }])).toMatchObject({
+    expect(controller.apply([{ op: 'addBar', section: 'a' }])).toMatchObject({
       failure: { error: READ_ONLY },
     })
     controller.readOnly = false
-    expect(controller.apply([{ op: 'add_bar', section: 'a' }])).toHaveProperty('step')
+    expect(controller.apply([{ op: 'addBar', section: 'a' }])).toHaveProperty('step')
   })
 
   it('a file that is not a GladOffice music file says so in plain words', async () => {
@@ -439,7 +439,7 @@ describe('music score view', () => {
     flushSync()
     expect(first.toggle().getAttribute('aria-pressed')).toBe('false')
     expect(first.handle.showAccompaniment()).toBe(false)
-    expect(localStorage.getItem('gladoffice-music-accompaniment:song-1')).toBe('off')
+    expect(localStorage.getItem('gladoffice.music.accompaniment:song-1')).toBe('off')
     first.handle.dispose()
     // the same document opens with it hidden again; another one shows it
     const again = await open('song-1')

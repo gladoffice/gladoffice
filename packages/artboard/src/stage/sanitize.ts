@@ -4,6 +4,7 @@
 import type { ArtboardDocument, Page } from '../types'
 import type { ModelPose, Stage, StageStop, StripHero, StripItem, StripRole } from '../types-stage'
 import { isEasingId } from '../animation/easing'
+import { isCatalogName } from '@gladoffice/platform/catalog-name'
 import { GLB_DATA_URL } from '../model3d/glb-url'
 import { glbLoadsOutside } from '../model3d/glad'
 import { sanitizeField } from '../lightfield/params'
@@ -67,7 +68,11 @@ function cleanStop(v: unknown): StageStop {
   return defined({
     gap: ranged(v.gap, 0, 1_000_000),
     duration: ranged(v.duration, 300, 6000),
-    ease: typeof v.ease === 'string' && isEasingId(v.ease) ? v.ease : undefined,
+    // an easing this version does not know is kept and runs linear
+    ease:
+      typeof v.ease === 'string' && (isEasingId(v.ease) || isCatalogName(v.ease))
+        ? v.ease
+        : undefined,
     motion: MOTIONS.has(v.motion as string) ? (v.motion as StageStop['motion']) : undefined,
     pose: cleanPose(v.pose),
     poster,
@@ -143,6 +148,16 @@ export function stageStopIds(holder: ArtboardDocument | Page): StageStopRef[] {
   return holder.elements.filter((el) => el.role === 'section').map((el) => ({ id: el.id }))
 }
 
+/** the kinds this version draws; a new kind is a type error here until it is handled */
+const KINDS: Record<Stage['kind'], true> = { strip: true, model: true, road: true }
+
+/**
+ * A stage of a kind this version does not know, whose kind is a name (docs/spec/slides-stage.md,
+ * 1): the reader keeps it verbatim as `unknownStage` and nothing draws it.
+ */
+export const isUnknownStage = (raw: unknown): raw is Raw =>
+  obj(raw) && isCatalogName(raw.kind) && !Object.hasOwn(KINDS, raw.kind)
+
 /**
  * A well-formed stage, or null: an unknown kind, a strip or road without a theme, or a model
  * whose GLB is missing or names a file outside it drops the stage. With `stops`, the entries
@@ -159,10 +174,23 @@ export function sanitizeStage(raw: unknown, stops?: readonly StageStopRef[]): St
     case 'strip': {
       if (!str(raw.theme)) return null
       const assets = cleanAssets(raw.assets) ?? {}
-      const items = (Array.isArray(raw.items) ? raw.items : [])
+      const all = Array.isArray(raw.items) ? raw.items : []
+      const items = all
         .map((i) => cleanItem(i, assets, ids))
         .filter((i): i is StripItem => i !== null)
         .slice(0, MAX_STRIP_ITEMS)
+      // a role this version does not know: kept verbatim, not drawn
+      const unknownItems = all
+        .filter(
+          (i): i is Raw =>
+            obj(i) &&
+            str(i.id) &&
+            str(i.stop) &&
+            (!ids || ids.has(i.stop)) &&
+            isCatalogName(i.role) &&
+            !ROLES.has(i.role as StripRole),
+        )
+        .map((i) => structuredClone(i))
       return defined({
         kind: 'strip' as const,
         theme: raw.theme,
@@ -171,6 +199,7 @@ export function sanitizeStage(raw: unknown, stops?: readonly StageStopRef[]): St
         scale: num(raw.scale) ? clamp(Math.round(raw.scale), 2, 8) : undefined,
         hero: cleanHero(raw.hero, assets),
         items: items.length ? items : undefined,
+        unknownItems: unknownItems.length ? unknownItems : undefined,
         assets: Object.keys(assets).length ? assets : undefined,
       })
     }
@@ -223,6 +252,11 @@ export function rekeyStage(stage: Stage, ids: ReadonlyMap<string, string>): Stag
   if (copy.kind === 'strip' && copy.items)
     copy.items = copy.items.flatMap((item) => {
       const to = ids.get(item.stop)
+      return to === undefined ? [] : [{ ...item, stop: to }]
+    })
+  if (copy.kind === 'strip' && copy.unknownItems)
+    copy.unknownItems = copy.unknownItems.flatMap((item) => {
+      const to = ids.get(item.stop as string)
       return to === undefined ? [] : [{ ...item, stop: to }]
     })
   return copy

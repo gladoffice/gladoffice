@@ -162,7 +162,10 @@ export function normalizeChordSymbol(symbol: string): string {
   return symbol
     .trim()
     .replace(/^[a-g]/, (root) => root.toUpperCase())
-    .replace(/\/([a-g])((?:#{1,2}|b{1,2})?)$/, (_, bass: string, alt: string) => `/${bass.toUpperCase()}${alt}`)
+    .replace(
+      /\/([a-g])((?:#{1,2}|b{1,2})?)$/,
+      (_, bass: string, alt: string) => `/${bass.toUpperCase()}${alt}`,
+    )
 }
 
 const chordCache = new Map<string, ChordInfo | null>()
@@ -200,7 +203,7 @@ export function diatonicChords(key: KeyInfo): string[] {
   return key.triads.map((t) => t.replace(/dim$/, 'dim'))
 }
 
-/** Tonics with the fewest accidentals, by pitch class (docs/spec/music.md, transpose_piece). */
+/** Tonics with the fewest accidentals, by pitch class (docs/spec/music.md, transposePiece). */
 const MAJOR_TONICS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']
 const MINOR_TONICS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B']
 
@@ -217,7 +220,9 @@ export function transposeChord(symbol: string, semitones: number, key: KeyInfo):
     const s = spell(getNote(name).chroma + semitones + 60, key)
     return `${LETTERS[s.letter]}${accidental(s.alt)}`
   }
-  const match = /^([A-G](?:#{1,2}|b{1,2})?)(.*?)(?:\/([A-G](?:#{1,2}|b{1,2})?))?$/.exec(symbol.trim())
+  const match = /^([A-G](?:#{1,2}|b{1,2})?)(.*?)(?:\/([A-G](?:#{1,2}|b{1,2})?))?$/.exec(
+    symbol.trim(),
+  )
   if (!match) return symbol
   return `${note(match[1]!)}${match[2]}${match[3] ? `/${note(match[3])}` : ''}`
 }

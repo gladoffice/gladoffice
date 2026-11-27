@@ -22,6 +22,7 @@ import {
   setStripItem,
   stageOf,
   stageStops,
+  unknownStageOf,
   type StageTarget,
 } from '../stage/edit'
 import { sanitizeStage } from '../stage/sanitize'
@@ -227,6 +228,11 @@ function applyStageOp(doc: ArtboardDocument, op: StageOp): OpRecord {
       setStage(doc, null, target)
       return { op: op.op }
     }
+    const unknown = unknownStageOf(doc, target)
+    if (unknown)
+      throw new OpError(
+        `the stage is a ${String(unknown.kind)} stage of a newer GladOffice, which this version keeps but cannot edit: remove it first (kind null)`,
+      )
     const clean = sanitizeStage(newStage(doc, op, op.kind, stageOf(doc, target)))
     if (!clean) throw new OpError('the stage is not well formed')
     setStage(doc, clean, target)

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Slide Master view (docs/spec/editors.md, Slide Master view): the master and its layouts
 // as pages, and what closing the view does to the slides.
-import { asPlaceholder, layoutsOf, placeholderBox, PROMPTS } from '../layouts/layouts'
+import { asPlaceholder, layoutsOf, placeholderBox, promptOf } from '../layouts/layouts'
 import type {
   ArtboardDocument,
   CanvasElement,
@@ -22,7 +22,7 @@ export function mastersOf(doc: ArtboardDocument): MasterPage[] {
   const layouts = layoutsOf(doc)
   const prompt = (ph: SlideLayout['placeholders'][number]) => {
     const el = placeholderBox(ph)
-    el.text = PROMPTS[ph.role]
+    el.text = promptOf(ph.role)
     return el
   }
   const titleContent =

@@ -3,7 +3,7 @@ id: animals-td-acorn-imp-pixel
 name: Acorn imp, top-down
 tags: imp, acorn, hat, leaf, woodland, walking
 category: animals
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 8

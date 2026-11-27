@@ -30,7 +30,7 @@ async function mockRun(page: Page) {
   const replies = [
     tool('toolu_edit', 'propose_operations', {
       summary: 'Fill A1',
-      operations: [{ op: 'set_cell', sheetId: 'sheet-1', address: 'A1', value: 'AI value' }],
+      operations: [{ op: 'setCell', sheetId: 'sheet-1', address: 'A1', value: 'AI value' }],
     }),
     tool('toolu_output', 'create_document', { type: 'csv', sheetId: 'sheet-1', title: 'Export' }),
     text('Done.'),

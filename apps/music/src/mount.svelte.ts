@@ -260,10 +260,10 @@ export async function mountEditor(
   }
 
   // showing the accompaniment is remembered per document in this browser (One score)
-  const accompanimentKey = `gladoffice-music-accompaniment:${original?.id ?? untitledId}`
+  const accompanimentKey = `gladoffice.music.accompaniment:${original?.id ?? untitledId}`
   const storedAccompaniment = readLocalPref(accompanimentKey) !== 'off'
   // so is showing the opening tempo mark, off by default (Tempo in the transport)
-  const tempoKey = `gladoffice-music-tempo-mark:${original?.id ?? untitledId}`
+  const tempoKey = `gladoffice.music.tempoMark:${original?.id ?? untitledId}`
   const storedTempo = readLocalPref(tempoKey) === 'on'
   const props = $state({
     /**

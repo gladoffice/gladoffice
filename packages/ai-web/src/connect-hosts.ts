@@ -34,7 +34,7 @@ export const PROVIDER_API_ORIGINS: readonly string[] = [
 export const CONNECT_LOOPBACK: readonly string[] = ['http://localhost:*', 'http://127.0.0.1:*']
 
 /** where the hosts the user added are kept, in this browser */
-export const ADDED_HOSTS_KEY = 'gladoffice-connect-hosts'
+export const ADDED_HOSTS_KEY = 'gladoffice.ai.connectHosts'
 /** the sources this page's meta policy allows (absent: the page is not narrowed) */
 export const APPLIED_SOURCES_KEY = '__gladofficeConnectSources'
 const MAX_ADDED = 20
@@ -111,9 +111,7 @@ export function connectAllows(sources: readonly string[], address: string): bool
   if (sources.includes(`${url.protocol}//${url.hostname}:*`)) return true
   return sources.some((source) => {
     const wild = /^(https?:)\/\/\*\.([a-z0-9.-]+)$/.exec(source)
-    return (
-      !!wild && wild[1] === url.protocol && !url.port && url.hostname.endsWith(`.${wild[2]}`)
-    )
+    return !!wild && wild[1] === url.protocol && !url.port && url.hostname.endsWith(`.${wild[2]}`)
   })
 }
 

@@ -3,7 +3,7 @@ id: buildings-td-roof-blue-edge-pixel
 name: Blue roof edge
 tags: eave, slate, roof, blue, shadow
 category: buildings
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: wrap-x

@@ -152,7 +152,7 @@ them, and are then full too. A bar's length is its time signature's, or its `par
 rules hold against the group's written length `n × unit` (lengthening consumes the
 group's later events and stops at its end; an insert is cut at its end). A **grace
 note** counts as nothing. A time-signature change re-fills the bars it governs as
-`set_global` does (a tuplet group that no longer fits becomes rests).
+`setGlobal` does (a tuplet group that no longer fits becomes rests).
 
 ### Schema 2: classical notation
 
@@ -410,7 +410,7 @@ interface Master {
 
 - **Default on, file unchanged.** A score without `compression` plays at amount 1, so
   every existing file gets it without being rewritten. `compression` is stored only when
-  it differs from 1 (`set_master` with 1 removes it), so a score that keeps the default
+  it differs from 1 (`setMaster` with 1 removes it), so a score that keeps the default
   is written exactly as before. Amounts outside 0-2 open, and `check` reports them.
 - **The compressor** follows the approved reference chain,
   `ffmpeg acompressor threshold=-24dB ratio=3 attack=20 release=400 makeup=4dB` then
@@ -475,7 +475,7 @@ interface Lyric {
 - **Lyrics** belong to notes, not rests (a rest with a lyric is a parse error), and to
   one voice. A syllable with `begin` or `middle` is followed by a hyphen in the next
   syllable of its verse; `extend` draws the melisma line to the last note before the
-  verse's next syllable. Lyrics never sound. `set_lyric` and `set_lyrics` write them
+  verse's next syllable. Lyrics never sound. `setLyric` and `setLyrics` write them
   (Op catalog); MusicXML keeps them both ways (Interchange › MusicXML). The notation
   layer is in `apps/music`; core keeps no layout data.
 - **Lyrics on the score** (2026-10-28, MCP test pass): the score (editor, PDF, images)

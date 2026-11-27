@@ -110,6 +110,9 @@ test('import puts approved assets into their bundles and rebuilds the index', as
     readIndex(out).assets.map((a) => a.id),
     [DOG, PERSON],
   )
+  assert.equal(readIndex(out).format, 'glad-svg-library')
+  assert.equal(readIndex(out).schema, 1)
+  assert.equal(readIndex(out).version, undefined)
   // every translated language misses the new names
   const pending = JSON.parse(readFileSync(join(out, 'translations', 'pending.json'), 'utf8'))
   assert.deepEqual(pending.pending, [...TARGETS].sort())
@@ -674,7 +677,10 @@ test('import tags the covid-19 figures mask and medical', async () => {
 
 test('import waives only the named diagnostics of a waived asset', async () => {
   // two checker errors of one rule: <text> and <foreignObject> are not allowed
-  const broken = fixture(PERSON).replace('</svg>', '<text x="1" y="1">Hi</text><foreignObject/></svg>')
+  const broken = fixture(PERSON).replace(
+    '</svg>',
+    '<text x="1" y="1">Hi</text><foreignObject/></svg>',
+  )
   const dog = fixture(DOG).replace('</svg>', '<text x="1" y="1">Hi</text></svg>')
   const from = delivery({ [PERSON]: broken, [DOG]: dog })
   const { waiversFile, ...files } = records()
@@ -682,14 +688,26 @@ test('import waives only the named diagnostics of a waived asset', async () => {
   const write = (assets) => writeFileSync(waiversFile, JSON.stringify({ version: 1, assets }))
   const lines = []
   const importBoth = (out = newOut()) =>
-    run({ approved: [PERSON, DOG], from: [from], out, ...files, waiversFile, log: (l) => lines.push(l) })
+    run({
+      approved: [PERSON, DOG],
+      from: [from],
+      out,
+      ...files,
+      waiversFile,
+      log: (l) => lines.push(l),
+    })
   // one diagnostic waived: the asset is still refused for the other one
   write({ [PERSON]: waiver([{ rule: 'element', match: '<text>' }]) })
   let result = await importBoth()
   assert.deepEqual(result.added, [])
   assert.deepEqual(result.refused[0].reasons, ['[element] line 78: <foreignObject> is not allowed'])
   // the right message under another rule waives nothing
-  write({ [PERSON]: waiver([{ rule: 'view', match: '<text>' }, { rule: 'view', match: '<foreignObject>' }]) })
+  write({
+    [PERSON]: waiver([
+      { rule: 'view', match: '<text>' },
+      { rule: 'view', match: '<foreignObject>' },
+    ]),
+  })
   result = await importBoth()
   assert.equal(result.refused[0].reasons.length, 2)
   // both named: the asset goes in byte for byte; the dog, without a waiver, is refused

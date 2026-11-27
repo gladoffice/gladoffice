@@ -1093,8 +1093,8 @@ describe('music editor interaction fixes', () => {
     dismiss(host.querySelector<HTMLElement>('.music-popover')!)
     // Refused document edits store the same structured message as keyboard hints.
     controller.apply([
-      { op: 'delete_bar', section: 'a', bar: 3 },
-      { op: 'delete_bar', section: 'a', bar: 2 },
+      { op: 'deleteBar', section: 'a', bar: 3 },
+      { op: 'deleteBar', section: 'a', bar: 2 },
     ])
     update({ strings: en })
     // bar 1 is still selected: a second click on it would clear the selection
@@ -1361,7 +1361,7 @@ describe('music editor interaction fixes', () => {
   })
 
   it('the palette has labelled buttons and remembers play on entry', async () => {
-    localStorage.removeItem('gladoffice-music-play-on-entry')
+    localStorage.removeItem('gladoffice.music.playOnEntry')
     const { host } = await open()
     const palette = host.querySelector('.music-palette')!
     expect(palette.getAttribute('role')).toBe('toolbar')
@@ -1374,14 +1374,14 @@ describe('music editor interaction fixes', () => {
     sound.click()
     flushSync()
     expect(sound.getAttribute('aria-pressed')).toBe('false')
-    expect(localStorage.getItem('gladoffice-music-play-on-entry')).toBe('off')
+    expect(localStorage.getItem('gladoffice.music.playOnEntry')).toBe('off')
     const again = await open()
     expect(
       again.host
         .querySelector(`.music-palette [aria-label="${en.playOnEntry}"]`)!
         .getAttribute('aria-pressed'),
     ).toBe('false')
-    localStorage.removeItem('gladoffice-music-play-on-entry')
+    localStorage.removeItem('gladoffice.music.playOnEntry')
   })
 })
 
@@ -1666,7 +1666,7 @@ describe('music lyrics entry', () => {
     const rest = (note: number) => {
       // an outside agent (the live surface) turns the field's note into a rest
       const result = controller.apply([
-        { op: 'set_note', section: 'a', bar: 1, note, track: 'melody', pitch: null },
+        { op: 'setNote', section: 'a', bar: 1, note, track: 'melody', pitch: null },
       ])
       expect('failure' in result).toBe(false)
       flushSync()

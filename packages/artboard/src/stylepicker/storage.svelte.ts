@@ -10,7 +10,7 @@ import {
   writeStyleFavourites,
 } from '@gladoffice/ui/style-favourites'
 
-export const RECENT_KEY = 'gladoffice-style-recent'
+export const RECENT_KEY = 'gladoffice.artboard.styleRecent'
 /** how many recently used styles are kept */
 export const RECENT_LIMIT = 24
 

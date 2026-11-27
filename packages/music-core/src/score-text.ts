@@ -2,8 +2,8 @@
 /**
  * The score as compact text (docs/spec/music.md, Agent surface): what the in-app AI's
  * `music_read` and the CLI's `music read` / MCP `music_read` give a model. One notation
- * (docs/spec/music/format-ops.md, set_bar_notes): bars, events and patterns are printed
- * as the file writes them (file-text.ts), and `set_bar_notes` reads the events back.
+ * (docs/spec/music/format-ops.md, setBarNotes): bars, events and patterns are printed
+ * as the file writes them (file-text.ts), and `setBarNotes` reads the events back.
  */
 import { checkScore } from './check'
 import { writeBar, writeEvents, writePattern } from './file-text'

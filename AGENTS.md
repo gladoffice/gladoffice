@@ -133,7 +133,7 @@ Owner-approved, 2026-11-15 (from the architecture refactor):
 ## UI rules
 
 - **Theme:** two states, light and dark. The first visit follows the system; a
-  choice is stored in `localStorage['gladoffice-theme']`. Colours come from the tokens
+  choice is stored in `localStorage['gladoffice.ui.theme']`. Colours come from the tokens
   in `packages/ui/src/tokens.css`; never write raw colours in component CSS
   (`bun run check:theme-colors`). Document content (page fills, slide content,
   exports) never uses chrome tokens and exports identically in both themes.

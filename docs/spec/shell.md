@@ -678,7 +678,7 @@ title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc
   - Choosing a language switches immediately: the shell, open editors and the AI panel
     all re-render.
   - The page is not reloaded, and the scroll position and unsaved work are kept.
-  - The choice is stored in `localStorage['gladoffice-lang']`. Until the user chooses, the
+  - The choice is stored in `localStorage['gladoffice.ui.language']`. Until the user chooses, the
     first supported browser language is used.
   - Every item lies wholly inside the window, left-to-right and right-to-left. On
     phones (640px and narrower) the menu hangs from the header's end edge, not from
@@ -689,7 +689,7 @@ title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc
     the same for `ar` and `he` (right-to-left), and each `… at 320 × 640`.
 - **Theme toggle.** Two states. It shows a sun in light mode and a moon in dark mode.
   The first visit follows the system. A choice is stored in
-  `localStorage['gladoffice-theme']`.
+  `localStorage['gladoffice.ui.theme']`.
   - The app page declares `<meta name="color-scheme" content="light dark">`; a chosen
     theme narrows it to that scheme (`setTheme`, `apps/web/src/protocol.ts`), so the
     browser's own parts (scroll bars, form controls, the canvas before the CSS) match.
@@ -1872,7 +1872,7 @@ swapped cards to their new places without resizing them`, `Home cards change pla
 once with reduced motion`, `only a Move animates the Home cards`; browser acceptance
     (`e2e/web/home-card-move.spec.ts`): `a moved Home card glides to its new place and
 keeps focus and its link`.
-  - All choices use one versioned JSON value in `localStorage['gladoffice-home-layout']`,
+  - All choices use one versioned JSON value in `localStorage['gladoffice.home.layout']`,
     read and written with try/catch. Missing, invalid or unknown-version values use the
     default layout. Storage failure leaves the controls usable for the current visit.
   - The old file drop box is removed. The whole page remains a file drop target and
@@ -2099,7 +2099,7 @@ prefetched for offline use and not part of its opening`).
     any other device (desktop) as unmetered (owner decision, 2026-10-28). A connection
     that turns metered stops the rest of the installed app's prefetch.
   - The history is a count and a time per editor kind in
-    `localStorage['gladoffice-editor-use']`, recorded when a tab is created (not when a
+    `localStorage['gladoffice.shell.editorUse']`, recorded when a tab is created (not when a
     session restores one); it never leaves the browser and holds no file names. Blocked
     storage means no history: nothing is prefetched.
   - Tests: `a browser tab prefetches the main editors' openings after 10 s idle, once
@@ -2257,7 +2257,7 @@ of New links); the static site pages (About, Privacy, …) do not read them.
 
 - **`?lang=<code>`.** When `<code>` is an interface language (`LANGS`, matched without regard
   to case: `zh-tw` is `zh-TW`), the app starts in it and saves it as the reader's choice in
-  `localStorage['gladoffice-lang']`, replacing any earlier choice, exactly as choosing it in the
+  `localStorage['gladoffice.ui.language']`, replacing any earlier choice, exactly as choosing it in the
   language menu does (Header, Language). Storage that throws is ignored: the visit still uses
   the language. An unsupported or malformed code is ignored and the usual rules apply (the saved
   choice, else the browser's languages).
@@ -2823,7 +2823,7 @@ Install dialog's frame and look (`shell-dialog gladoffice-dialog`, the title bar
 `.shell-dialog-body`), titled **Settings**; its code and its strings load only when first
 opened (`SettingsDialog.svelte`; the strings in `apps/web/src/settings/locales/`, English
 with it, other languages fetched when needed). Each choice is stored as soon as it changes,
-one localStorage key each, as `gladoffice-theme` is, holding only a choice that differs from
+one localStorage key each, as `gladoffice.ui.theme` is, holding only a choice that differs from
 the default (`apps/web/src/settings/store.ts`, loaded with the dialog; Home and the top bar
 read the Home choices from `ui`, `apps/web/src/lib/ui.svelte.ts`); without storage the defaults apply and
 a change lasts for the visit. A change applies at once, without a reload. Theme and language
@@ -2840,36 +2840,34 @@ keep their own controls in the top bar.
 - **Sections**, in this order (owner decision, 2026-11-25): Home, Links, Comments, Motion,
   Back up.
 - **Home**:
-  - **Show the Home heading**, a checkbox, on by default (`gladoffice-home-heading` =
+  - **Show the Home heading**, a checkbox, on by default (`gladoffice.home.heading` =
     `hidden` when off). Off hides Home's heading (the title, the subtitle and the Open
     button, `.home-heading`), and the top bar shows the **Open** "+" button after the tabs
     (Header) in its place.
   - **Show descriptions on Home cards**, a checkbox, on by default
-    (`gladoffice-home-descriptions` = `hidden` when off). Off hides each create card's
+    (`gladoffice.home.descriptions` = `hidden` when off). Off hides each create card's
     description (`.card-description`) at every height.
   - **Restore default Home layout**, a button: every hidden card, section and the install
     hint come back and the cards and sections return to their default order (the layout of
-    a first visit, `gladoffice-home-layout` removed). A notice says "Home layout restored."
+    a first visit, `gladoffice.home.layout` removed). A notice says "Home layout restored."
     with **Undo**, which brings back the layout it replaced.
 - **Links** (web only; the desktop app has no such section): **Open links in a new browser
-  tab on middle click**, a checkbox, off by default (`gladoffice-middle-click` = `browser`
+  tab on middle click**, a checkbox, off by default (`gladoffice.shell.middleClick` = `browser`
   when on). Off, the app's rule for middle, Ctrl and ⌘ clicks applies (Home › Links to
   routes); on, they are the browser's.
 - **Comments** (owner decisions, 2026-11-20; moved after Home and renamed from You / Your name
   on 2026-11-21, as the name is used only there): **Name on comments**, a text field, empty by default
-  (`gladoffice-name`; `@gladoffice/ui/user-name`). It is the one name the app puts on what
-  you author: the PDF editor's annotations and the Design and Slides comments, which each
-  kept a name of their own before (`otp.author`, `gladoffice-comment-author`). On its first
-  read the name moves over: the comment author's name if it is set (the stores keep no
-  time, so the comment author wins when both differ), else the PDF annotation author's; it
-  is then written under the new key, and the old keys are no longer written. The Comments
+  (`gladoffice.ui.userName`; `@gladoffice/ui/user-name`). It is the one name the app puts on what
+  you author: the PDF editor's annotations and the Design and Slides comments. At startup
+  the stored-key migration takes the most recent shared name, then the comment author's
+  name, then the PDF annotation author's name, in that order. The Comments
   panel's name box edits the same name, and an open editor follows a change made elsewhere
   (the `storage` event). Names already in documents and exported files stay as they were.
 - **Motion** (owner decisions, 2026-11-20; a dropdown in place of radio buttons on
   2026-11-25): **Follow the system** (the default, nothing stored), **Full motion**,
   **Reduced motion** or **No motion**: a native select (the native-controls rule; the shared
   closed-select look of `gladoffice-form`, the pointer cursor on hover) named by the
-  section's heading, for the player's levels (`gladoffice-motion` = `full`, `reduced` or
+  section's heading, for the player's levels (`gladoffice.ui.motion` = `full`, `reduced` or
   `off`; motion/principles.md, 1.5 Reduced motion). By default the system's
   `prefers-reduced-motion` decides; a choice overrides it. The player reads it each time it
   plays (`motionLevel()`), so it applies at once.
@@ -2892,7 +2890,7 @@ keep their own controls in the top bar.
     exported and the never-exported keys are one list (`transfer-keys.ts`); a key the app
     stores and neither list names fails a test.
   - **Never exported**, whatever a file says: AI provider keys and endpoints
-    (`gladoffice.ai.configuration.v1`, the keychain entry), the grants the app was given
+    (`gladoffice.ai.configuration` in IndexedDB and the system keychain entry), the grants the app was given
     (connected hosts, the page bridge), signatures and trusted certificates, reading
     positions, recent-use lists, caches, the session and thumbnails. A line under the button
     says "AI provider keys are never exported."
@@ -2924,8 +2922,8 @@ export and import round trip in the browser`.
 
 Acceptance (`apps/web/tests/components/settings.test.ts`): `each setting defaults to the owner's
 choice and stores only a change`, `settings survive blocked storage for the visit`;
-(`packages/ui/tests/user-name.test.ts`) `the name moves over from the comment author, else
-the PDF author, and the old keys are no longer written`, `a name changed in another
+(`packages/ui/tests/user-name.test.ts`) `the shared name is stored trimmed and can be cleared`,
+`a name changed in another
 document reaches this one`; (`packages/artboard/src/components/panels/CommentsPanel-name.test.ts`)
 `the Comments panel shows and edits the one name`; (`packages/artboard/src/animation/reduce.test.ts`)
 `the app's Motion setting overrides the system's and is read on each play`;
@@ -3065,7 +3063,7 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   downloads deletes them).
   It is resumable: a file the caches already hold is skipped and counted as done, so a
   closed window, a lost connection or a new release continues where it stopped.
-- **The choice** is stored in `localStorage['gladoffice-offline-mode']` (`full` or
+- **The choice** is stored in `localStorage['gladoffice.shell.offlineMode']` (`full` or
   `light`; light without it or with blocked storage). It is taken when an install
   button is pressed: with the browser's install prompt, an accepted prompt stores it and,
   for full, starts the download in that window; without the prompt it is stored and the
@@ -3397,6 +3395,37 @@ dark OS preference keeps the page light`, `apps/docs/tests/doc-page-theme.test.t
 transparent cells in a dark interface`). Univer draws the formula bar's text field
   through the same colour service, so it shows light as well.
 
+## Stored settings keys
+
+Owner decision, 2026-11-27. Persisted formats and names are finalized before Alpha.
+Changes after Alpha preserve compatibility. Browser localStorage keys use
+`gladoffice.<area>.<key>`: a lower-case owning area and a camelCase key. A per-item
+suffix follows a colon, as in `gladoffice.artboard.panelWidth:design` and
+`gladoffice.music.accompaniment:<songId>`. The areas in use are `ai`, `artboard`,
+`docs`, `ebook`, `export`, `home`, `knowledge`, `music`, `pdf`, `sheets`,
+`shell`, `styles`, `svg`, `ui` and `video`. Shared Slides, Design and Website & App
+preferences belong to `artboard`. Editor-specific preferences use their editor's area.
+
+At startup, before the shell and editors read preferences, one migration moves each
+old key to its new name, carrying through any per-item suffix. If the new key is already
+present, its value wins. The migration removes the old key after the value is secured,
+can run again safely, and tolerates unavailable storage. The theme script does this
+for the theme before first paint and reads the new value first. Settings exports list
+the new names. Import translates old names before checking which keys each category
+accepts, and a file containing both names uses the value under the new name.
+The Styles and Knowledge pages also migrate their own preferences before reading them.
+The browser's remembered AI configuration moves within IndexedDB to
+`gladoffice.ai.configuration`.
+
+Acceptance (`apps/web/tests/settings-transfer.test.ts`): `startup migration moves stored
+values and removes old keys`, `startup migration keeps existing new values and is
+idempotent`, `startup migration preserves values when storage refuses writes`,
+`settings export and import round trip by category`, `settings import accepts legacy names
+and prefers new names when both are present`, `runtime sources use only the new stored
+key names`, `remembered AI configuration moves within IndexedDB without entering localStorage`.
+Acceptance (`apps/web/tests/site-pages.test.ts`): `the app sets the theme
+before startup and migrates the old choice`.
+
 ## Stored data from older versions
 
 The Image editor's kind id was `picture` until 2026-11-14 (image-editor.md). A browser keeps
@@ -3406,14 +3435,14 @@ only the new id:
 
 - **Open tabs.** A session (`shell.session` in the IndexedDB settings) with a tab of kind
   `picture` restores it in Image, with its file, name and unsaved state.
-- **Home layout.** A layout (`localStorage['gladoffice-home-layout']`) whose `cards` or
+- **Home layout.** A layout (`localStorage['gladoffice.home.layout']`) whose `cards` or
   `hidden` list the card `picture` keeps the Image card in its place, hidden or not; the next
   write stores `image`.
-- **Editor use.** `localStorage['gladoffice-editor-use']` counts kept under `picture` count
+- **Editor use.** `localStorage['gladoffice.shell.editorUse']` counts kept under `picture` count
   for `image` (added to any under `image`; the later time wins); the next use writes the
   whole value again with `image` only.
-- **Open with choices.** A remembered editor (`localStorage['gladoffice-<format>-editor']`,
-  such as `gladoffice-svg-editor`) of `picture` opens the file in Image.
+- **Open with choices.** A remembered editor (`localStorage['gladoffice.shell.openWith:<format>']`,
+  such as `gladoffice.shell.openWith:svg`) of `picture` opens the file in Image.
 - **New links.** `#/new/picture` and `#/new/photo` stay aliases of `#/new/image` (New links).
 
 Nothing else stored the kind id: recent files and recovery copies are files whose kind
@@ -3631,7 +3660,7 @@ it starts with Open and Open with.
    editor opens: each of those editors by its kind name (`label_<kind>`), the current one
    checked. Choosing another reopens the document there in the same place (asking about
    unsaved changes first), as the editor-choice strip does (`reopenIn`), and remembers the
-   choice for the format in the same `localStorage['gladoffice-<format>-editor']` key.
+   choice for the format in the same `localStorage['gladoffice.shell.openWith:<format>']` key.
    A document of a format with one editor, and a new document, shows no Open with.
 4. **Open folder…**, directly under Open… (owner decision, 2026-11-24), **in the desktop app
    only** (`Platform.app === 'desktop'`): the app's folder dialog (`pick_folder`), and the

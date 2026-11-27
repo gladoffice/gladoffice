@@ -49,7 +49,7 @@ test('a new 3D scene gets a cube and a light, saves as GLB and opens again', asy
   const { bytes } = await saveDownload(page, testInfo, 'scene.glb', 'glb')
   expect(bytes.subarray(0, 4).toString('latin1')).toBe('glTF')
   // the saved file opens again in the editor (Open with: the 3D editor) with the same tree
-  await page.evaluate(() => localStorage.setItem('gladoffice-model-editor', 'scene3d'))
+  await page.evaluate(() => localStorage.setItem('gladoffice.shell.openWith:model', 'scene3d'))
   await dropFile(page, 'again.glb', bytes, 'model/gltf-binary')
   const again = await sceneEditor(page)
   await expect(again.getByRole('treeitem')).toHaveText([/Cube/, /Sunlight/])

@@ -2,7 +2,7 @@
 // The recently used results per editor (docs/spec/command-search.md, Search quality): a
 // convenience kept in this browser's storage where it is available, never needed.
 
-const KEY = 'gladoffice-command-search-recent'
+const KEY = 'gladoffice.ui.commandSearchRecent'
 const KEEP = 8
 
 function read(): Record<string, string[]> {

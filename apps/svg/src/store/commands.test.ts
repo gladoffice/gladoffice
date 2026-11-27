@@ -6,7 +6,7 @@ import { SetNodePropsCommand } from './commands'
 
 function projectWith(nodes: SceneNode[]): Project {
   return {
-    version: 1,
+    schema: 1,
     id: 'commands-project',
     name: 'Commands test',
     width: 200,

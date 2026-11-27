@@ -5,7 +5,7 @@ id: people-td-botanist-pixel
 name: Botanist in sun hat, top-down
 tags: botanist, person, scientist, hat, rpg, walk
 category: people
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 6

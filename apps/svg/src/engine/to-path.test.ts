@@ -18,7 +18,7 @@ import { isConvertibleToPath, shapeToPathData } from './to-path'
 
 function projectWith(node: SceneNode): Project {
   return {
-    version: 1,
+    schema: 1,
     id: 'to-path',
     name: 'To path',
     width: 400,

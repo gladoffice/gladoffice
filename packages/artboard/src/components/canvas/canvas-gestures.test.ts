@@ -136,12 +136,12 @@ describe('dragging elements', () => {
     expect(item().hint).toBe('On')
     item().onClick()
     expect(ui.snapping).toBe(false)
-    expect(localStorage.getItem('artboard:snapping')).toBe('0')
+    expect(localStorage.getItem('gladoffice.artboard.snapping')).toBe('0')
     expect(item().hint).toBe('Off')
     drag(nodeOf('a'), { x: 150, y: 150 }, { x: 346, y: 150 })
     expect(at('a')).toEqual({ x: 296, y: 100 })
     ui.toggleSnapping()
-    expect(localStorage.getItem('artboard:snapping')).toBe('1')
+    expect(localStorage.getItem('gladoffice.artboard.snapping')).toBe('1')
   })
 
   it('a Ctrl-drag (⌘ on a Mac) moves a copy and still snaps', async () => {

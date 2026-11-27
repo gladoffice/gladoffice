@@ -82,7 +82,7 @@ for (const width of [1280, 768, 390])
         await fallbackFileApis(page)
         await page.addInitScript(
           ({ theme }) => {
-            localStorage.setItem('gladoffice-theme', theme)
+            localStorage.setItem('gladoffice.ui.theme', theme)
           },
           { theme },
         )
@@ -336,7 +336,10 @@ for (const [width, height] of [
       test.slow()
       await page.setViewportSize({ width, height })
       await fallbackFileApis(page)
-      await page.addInitScript((value) => localStorage.setItem('gladoffice-lang', value), language)
+      await page.addInitScript(
+        (value) => localStorage.setItem('gladoffice.ui.language', value),
+        language,
+      )
       await page.goto('/')
       const boxes: Record<string, number[]> = {}
       for (const kind of [
@@ -409,8 +412,8 @@ for (const theme of ['light', 'dark'])
       await page.setViewportSize({ width: 1280, height: 800 })
       await page.addInitScript(
         ([t, l]) => {
-          localStorage.setItem('gladoffice-theme', t!)
-          localStorage.setItem('gladoffice-lang', l!)
+          localStorage.setItem('gladoffice.ui.theme', t!)
+          localStorage.setItem('gladoffice.ui.language', l!)
         },
         [theme, language],
       )

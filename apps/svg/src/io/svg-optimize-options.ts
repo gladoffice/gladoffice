@@ -110,7 +110,10 @@ const FLAGS = ['multipass', 'pretty'] as const
  * Options from a partial object (stored choices, the CLI's JSON): unknown names are listed in
  * `unknown` and left out, numbers outside 0-8 are clamped, missing ones take the defaults.
  */
-export function readOptimizeOptions(value: unknown): { options: OptimizeOptions; unknown: string[] } {
+export function readOptimizeOptions(value: unknown): {
+  options: OptimizeOptions
+  unknown: string[]
+} {
   const options: OptimizeOptions = {
     ...DEFAULT_OPTIMIZE_OPTIONS,
     plugins: { ...DEFAULT_OPTIMIZE_OPTIONS.plugins },
@@ -118,7 +121,11 @@ export function readOptimizeOptions(value: unknown): { options: OptimizeOptions;
   const unknown: string[] = []
   if (!value || typeof value !== 'object' || Array.isArray(value)) return { options, unknown }
   for (const [key, given] of Object.entries(value as Record<string, unknown>)) {
-    if ((NUMBERS as readonly string[]).includes(key) && typeof given === 'number' && Number.isFinite(given))
+    if (
+      (NUMBERS as readonly string[]).includes(key) &&
+      typeof given === 'number' &&
+      Number.isFinite(given)
+    )
       options[key as (typeof NUMBERS)[number]] = Math.min(8, Math.max(0, Math.round(given)))
     else if ((FLAGS as readonly string[]).includes(key) && typeof given === 'boolean')
       options[key as (typeof FLAGS)[number]] = given
@@ -157,10 +164,15 @@ export function svgoConfig(options: OptimizeOptions, svg: string) {
   return {
     multipass: options.multipass,
     floatPrecision: options.floatPrecision,
-    js2svg: { pretty: options.pretty, indent: options.indent, eol: 'lf' as const, finalNewline: true },
+    js2svg: {
+      pretty: options.pretty,
+      indent: options.indent,
+      eol: 'lf' as const,
+      finalNewline: true,
+    },
     plugins: [{ name: 'preset-default', params: { overrides } }, ...extra],
   }
 }
 
 /** where the dialog keeps the last choices (`@gladoffice/platform/local-pref`) */
-export const OPTIMIZE_OPTIONS_KEY = 'gladoffice-svg-optimize'
+export const OPTIMIZE_OPTIONS_KEY = 'gladoffice.svg.optimizeOptions'

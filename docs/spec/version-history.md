@@ -46,8 +46,12 @@ Code & Text, Image, SVG Vector, Audio, Music and 3D.
 - IndexedDB database `gladoffice-versions-v1`, on its own so that no change to the shell's
   database (`gladoffice-browser-v1`) is needed (the PDF font cache does the same). Through
   `IndexedDbStorage` of `@gladoffice/platform`: the `settings` store holds the index (key
-  `index`, the entries without bytes), the `files` store holds each version's bytes under its
-  id. A record computes its digests first (and reads the copy its save replaced), then reads
+  `index`, `{v: 1, entries}`, the entries without bytes), the `files` store holds each
+  version's bytes under its id. The index is versioned (format freeze before Alpha,
+  2026-11-27): an index of a bare list of entries (written before the freeze) reads as
+  version 1 and is written back wrapped; an index of a higher `v` (a newer GladOffice in the
+  same browser) lists nothing and is never written over, so this version neither shows nor
+  loses what it cannot read. A record computes its digests first (and reads the copy its save replaced), then reads
   the index, prunes and writes the index, the bytes and the pruned bytes' deletions in one
   read-write transaction (`IndexedDbStorage.update`), so two records or a record and a forget
   of one window never work from the same old index. Forget does the same. Each such

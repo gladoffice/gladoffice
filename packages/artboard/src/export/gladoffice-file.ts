@@ -5,11 +5,9 @@ import { isPoster } from './glad-unknown'
 import { sanitizeLayout } from '../layout/sanitize'
 import { sanitizeForm, sanitizeResult } from '../form/glad'
 import {
-  DECO_KINDS,
   ICON_LIBRARIES,
   ICON_WEIGHTS,
   NAV_STYLES,
-  ORNAMENT_KINDS,
   STROKE_KINDS,
   STROKE_PARAMS,
   DESIGN_ITEMS,
@@ -32,7 +30,6 @@ import {
   sanitizeParagraphs,
 } from '../text/runs'
 import { validStretch } from '../utils/crop'
-import { isShapeId } from '../data/shapes'
 import { NUMBER_STYLES } from '../text/list'
 import { cleanVariation, isFontStretch } from '../text/axes'
 import { safeLinkUrl } from '../utils/links'
@@ -43,22 +40,22 @@ import { SHADOW_ALIGNS } from '../utils/shadow'
 import { THEME_SLOTS } from '../utils/theme'
 import { TABLE_STYLES } from '../utils/table'
 import { isViewBox } from '../utils/generated'
-import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 import { isEasingId } from '../animation/easing'
 import { sanitizeComposite } from '../animation/clip-shape'
 import { AT_MAX, validParams } from '../animation/params'
 import { refreshEmbed } from '../embed/embed'
 import { sanitizeSlot } from '../media/slot'
 import { sanitizeLiving } from '../animation/living'
-import { ANIMATION_EFFECTS } from '../template-rules/animation-effects.mjs'
 import { sanitizeModel3d } from '../model3d/glad'
 import { sanitizeLightFields } from '../lightfield/glad'
 import { prunedStages, sanitizeStages } from './glad-stage'
 import { sanitizeAudio, sanitizeCaptions, sanitizeMediaClip, validTime } from '../video/model'
 import { isEffectSound } from '../sound/sounds'
-import { GLAD_DOC_KINDS, GLAD_SCHEMA_VERSION, GLAD_MUSIC_SCORE } from './glad-schema'
+import { GLAD_DOC_KINDS, GLAD_FORMAT, GLAD_SCHEMA_VERSION, GLAD_MUSIC_SCORE } from './glad-schema'
 import { sanitizeChart } from './glad-chart'
-import { GLAD_TRANSITIONS, validCamera } from './glad-transitions'
+import { validCamera } from './glad-transitions'
+import { layoutOfPage } from '../masters/masters'
+import { isCatalogName } from '@gladoffice/platform/catalog-name'
 import { checkSchemaAndFields, dropStrays, elementProblem, isFiniteNumber } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
 import { isDefaultFonts, sanitizeFonts } from './glad-fonts'
@@ -67,13 +64,10 @@ import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { nestApp, resetsOf, type GladReadNotes } from './glad-files'
 import { formatGladJson } from './glad-json'
 
-const ELEMENT_ROLE_SET = new Set<unknown>(ELEMENT_ROLES)
-const DECO_SET = new Set<unknown>(DECO_KINDS)
-const ORNAMENT_SET = new Set<unknown>(ORNAMENT_KINDS)
 const STROKE_KIND_SET = new Set<unknown>(STROKE_KINDS)
 const COMPOUNDS = new Set<unknown>(['dbl', 'thickThin', 'thinThick', 'tri'])
-const PAGE_ROLE_SET = new Set<unknown>(PAGE_ROLES)
-const SECTION_KIND_SET = new Set<unknown>(SECTION_KINDS)
+/** a built-in sound's id, one this version does not know (kept: a name), or an imported sound */
+const keptSound = (v: unknown) => isEffectSound(v) || isCatalogName(v)
 
 /**
  * A `.glad` document as the model holds it (docs/spec/editors/design.md, The .glad file),
@@ -84,17 +78,23 @@ const SECTION_KIND_SET = new Set<unknown>(SECTION_KINDS)
 
 /** The document as its package holds it, before the files are split: without its defaults
  * and without the in-memory times (`createdAt`, `updatedAt`), which would make every save of
- * two branches differ. */
+ * two branches differ. A deck's `layouts` go when its master pages hold them (the reader
+ * derives them: `layoutOfPage`). */
 export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
-  const { createdAt: _created, updatedAt: _updated, fonts, info, ...rest } = doc
+  const { createdAt: _c, updatedAt: _u, unknownStage: _s, fonts, info, layouts, ...rest } = doc
   return omitDefaults({
     ...rest,
+    ...(layouts && !hasLayoutPages(doc) ? { layouts } : {}),
     ...prunedStages(doc),
     ...(isDefaultFonts(fonts) ? {} : { fonts }),
     ...(isEmptyInfo(info) ? {} : { info: cleanDocInfo(info!) }),
+    format: GLAD_FORMAT,
     schema: GLAD_SCHEMA_VERSION,
   })
 }
+
+const hasLayoutPages = (doc: Pick<ArtboardDocument, 'masters'>) =>
+  !!doc.masters?.some((m) => m.kind === 'layout')
 
 /** The document as the model's JSON text, every page inline (what `parseGladOfficeFile`
  * reads back): a round trip through the reader's checks without a package. */
@@ -176,16 +176,14 @@ function sanitizeEmbed(el: EmbedElement) {
 const ICON_LIBRARY_SET = new Set<string>(ICON_LIBRARIES)
 const ICON_WEIGHT_SET = new Set<string>(ICON_WEIGHTS)
 
-const ROLES = new Set<string>(['title', 'subtitle', 'body', 'body2', 'heading', 'heading2'])
 const KINDS = new Set<string>(GLAD_DOC_KINDS)
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])
-const TRANSITIONS = GLAD_TRANSITIONS
 
 /** an effect's malformed sound is dropped, the effect kept (docs/spec/sound-effects.md, Model) */
 function dropBadSound(v: unknown) {
   const a = v as Record<string, unknown> | null
-  if (typeof a === 'object' && a !== null && a.sound !== undefined && !isEffectSound(a.sound))
+  if (typeof a === 'object' && a !== null && a.sound !== undefined && !keptSound(a.sound))
     delete a.sound
 }
 
@@ -196,16 +194,21 @@ function dropBadAt(v: unknown) {
   if (a.trigger !== 'auto' || !isFiniteNumber(a.at) || a.at < 0 || a.at > AT_MAX) delete a.at
 }
 
-/** an animation effect with its timing (`animation`, or one of `animations`); a bad easing goes */
+/**
+ * an animation effect with its timing (`animation`, or one of `animations`); a bad easing goes.
+ * An effect or easing this version does not know is kept (docs/format/README.md, Names from a
+ * growing list): the element shows without motion, the easing is linear.
+ */
 function validAnimation(v: unknown): boolean {
   dropBadSound(v)
   dropBadAt(v)
   const a = v as Record<string, unknown> | null
-  if (a?.easing !== undefined && !isEasingId(String(a.easing))) delete a.easing
+  if (a?.easing !== undefined && !isEasingId(String(a.easing)) && !isCatalogName(a.easing))
+    delete a.easing
   return (
     typeof a === 'object' &&
     a !== null &&
-    ANIMATION_EFFECTS.has(a.effect as string) &&
+    isCatalogName(a.effect) &&
     isFiniteNumber(a.duration) &&
     isFiniteNumber(a.delay) &&
     isFiniteNumber(a.order) &&
@@ -365,7 +368,7 @@ function validLinkTransition(link: Record<string, unknown>): boolean {
     typeof link.page === 'string' &&
     typeof tr === 'object' &&
     tr !== null &&
-    TRANSITIONS.has(tr.effect as string) &&
+    isCatalogName(tr.effect) &&
     (tr.duration === undefined || (isFiniteNumber(tr.duration) && tr.duration > 0)) &&
     (tr.params === undefined || validParams(tr.params))
   )
@@ -470,8 +473,8 @@ function sanitizeBasics(el: CanvasElement) {
     }
     if (!(el.radius === 'circle' || (isFiniteNumber(el.radius) && el.radius >= 0)))
       el.radius = image.radius
-    // a mask is a shape of the library, or nothing (utils/mask.ts)
-    if (e.mask !== undefined && !isShapeId(e.mask)) delete e.mask
+    // a mask is a shape of the library (an unknown name draws a rectangle: utils/mask.ts)
+    if (e.mask !== undefined && !isCatalogName(e.mask)) delete e.mask
     // a library picture's file name, or nothing (editors.md, Library pictures)
     for (const key of ['picture', 'pictureOrigin'])
       if (e[key] !== undefined && !(typeof e[key] === 'string' && PICTURE_NAME.test(e[key])))
@@ -667,7 +670,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
         .filter(
           (ph) =>
             ph &&
-            ROLES.has(ph.role as string) &&
+            isCatalogName(ph.role) &&
             ['x', 'y', 'width', 'height', 'fontSize'].every((k) => isFiniteNumber(ph[k])),
         )
         .map(({ fontWeight, ...ph }) => (isFontWeight(fontWeight) ? { ...ph, fontWeight } : ph))
@@ -699,18 +702,24 @@ function sanitizeExtras(doc: ArtboardDocument) {
       sanitizeComposite(el) // its own mask and blend (docs/spec/motion/masks-blend.md, 10.6)
       // when it shows in a video (docs/spec/video.md, 1); every kind keeps it
       if (el.time !== undefined && !validTime(el.time)) delete el.time
-      // what the element is for: a listed role, and a band only on a section
-      if (el.role !== undefined && !ELEMENT_ROLE_SET.has(el.role)) delete el.role
-      if (el.section !== undefined && !(el.role === 'section' && SECTION_KIND_SET.has(el.section)))
+      // what the element is for: a role, and a band only on a section; a name this version
+      // does not know is kept (docs/format/README.md, Names from a growing list)
+      if (el.role !== undefined && !isCatalogName(el.role)) delete el.role
+      if (el.section !== undefined && !(el.role === 'section' && isCatalogName(el.section)))
         delete el.section
       // a visual style's marks: a decoration kind (never with a role), the user's own properties
-      if (el.deco !== undefined && (!DECO_SET.has(el.deco) || el.role !== undefined)) delete el.deco
+      if (el.deco !== undefined && (!isCatalogName(el.deco) || el.role !== undefined))
+        delete el.deco
       if (
         el.ornamentKind !== undefined &&
-        !(el.deco === 'ornament' && ORNAMENT_SET.has(el.ornamentKind))
+        !(el.deco === 'ornament' && isCatalogName(el.ornamentKind))
       )
         delete el.ornamentKind
       sanitizeCustom(el)
+      // a composed pixel map's library ids (svg-asset-library.md, 15): strings, or none
+      const ids = (el as { assetIds?: unknown }).assetIds
+      if (ids !== undefined && !(Array.isArray(ids) && ids.every((id) => typeof id === 'string')))
+        delete (el as { assetIds?: unknown }).assetIds
       if (el.type === 'shape' || el.type === 'line') {
         if (el.strokeCompound !== undefined && !COMPOUNDS.has(el.strokeCompound))
           delete el.strokeCompound
@@ -816,7 +825,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
           delete el.fieldType
         if (el.footer !== undefined && !['date', 'text', 'number'].includes(el.footer))
           delete el.footer
-        if (el.placeholder !== undefined && !ROLES.has(el.placeholder)) delete el.placeholder
+        if (el.placeholder !== undefined && !isCatalogName(el.placeholder)) delete el.placeholder
         if (el.baseline !== undefined && !['none', 'super', 'sub'].includes(el.baseline))
           delete el.baseline
       }
@@ -1029,7 +1038,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (p.notes !== undefined && typeof p.notes !== 'string') delete p.notes
     if (p.hidden !== undefined && typeof p.hidden !== 'boolean') delete p.hidden
     if (p.layout !== undefined && typeof p.layout !== 'string') delete p.layout
-    if (p.role !== undefined && !PAGE_ROLE_SET.has(p.role)) delete p.role
+    if (p.role !== undefined && !isCatalogName(p.role)) delete p.role
     sanitizeCustom(p)
     keepGrain(page)
     if (
@@ -1056,13 +1065,9 @@ function sanitizeExtras(doc: ArtboardDocument) {
         if (!(p.comments as unknown[]).length) delete p.comments
       }
     }
-    if (p.transitionSound !== undefined && !isEffectSound(p.transitionSound))
-      delete p.transitionSound
+    if (p.transitionSound !== undefined && !keptSound(p.transitionSound)) delete p.transitionSound
     const tr = p.transition as Record<string, unknown> | undefined
-    if (
-      tr !== undefined &&
-      !(tr && TRANSITIONS.has(tr.effect as string) && isFiniteNumber(tr.duration))
-    )
+    if (tr !== undefined && !(tr && isCatalogName(tr.effect) && isFiniteNumber(tr.duration)))
       delete p.transition
     // a transition's params (docs/spec/motion.md, 9.12): malformed ones are dropped
     else if (tr?.params !== undefined && !validParams(tr.params)) delete tr.params
@@ -1140,7 +1145,10 @@ export function parseGladModel(raw: unknown, options: GladModelOptions = {}): Ar
   sanitizeFonts(d)
   sanitizeInfo(d)
   if (before) options.notes!.resets!.push(...resetsOf(nestApp(before), nestApp(d)).map(where))
-  // not written (documentObject): kept when another tool wrote them, else 0
+  // a deck's layouts come from its layout pages when it has them (documentObject)
+  if (hasLayoutPages(doc))
+    doc.layouts = doc.masters!.filter((m) => m.kind === 'layout').map(layoutOfPage)
+  // in-memory edit stamps, not fields of the format: a model's own JSON keeps them, else 0
   return {
     ...doc,
     schema: d.schema as ArtboardDocument['schema'],

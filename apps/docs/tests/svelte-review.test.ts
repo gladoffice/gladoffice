@@ -230,7 +230,7 @@ it('Docs Svelte Review preserves selection and whole-document AI consent', async
   await ui.click('ribbonEditorBtn')
   expect(ui.props.onAiPreset).toHaveBeenCalledWith('docs.proofread')
   expect(await presetPrompt('docs.proofread')).toBe(translate('en', 'ribbonEditorPrompt'))
-  expect(localStorage.getItem('docs-ai-rewrite-ack')).toBe('1')
+  expect(localStorage.getItem('gladoffice.docs.aiRewriteAcknowledged')).toBe('1')
   ui.props.editor.commands.setTextSelection({ from: 1, to: 7 })
   await ui.click('ribbonEditorBtn')
   expect(ui.props.onAiPreset).toHaveBeenLastCalledWith('docs.proofread-selection')

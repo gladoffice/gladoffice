@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The page narrows its connect-src before any request (docs/spec/architecture.md,
 // Connections narrowed at startup): a meta policy adds to the header's and can only
-// narrow it. Imported by every page entry right after the Trusted Types default policy.
+// narrow it. The shell migrates stored keys before this reads the allowed hosts.
 import {
   APPLIED_SOURCES_KEY,
   CONNECT_LOOPBACK,
@@ -38,7 +38,8 @@ export function connectSources(env: Env, page: string, added: readonly string[])
 /** on the web only: not on the dev server, not in the desktop or mobile app (their own CSP and IPC) */
 export function narrows(env: Env): boolean {
   if (env.DEV) return false
-  const tauri = (w: unknown) => !!(w as { __TAURI_INTERNALS__?: unknown } | null)?.__TAURI_INTERNALS__
+  const tauri = (w: unknown) =>
+    !!(w as { __TAURI_INTERNALS__?: unknown } | null)?.__TAURI_INTERNALS__
   if (tauri(globalThis)) return false
   try {
     if (tauri((globalThis as { top?: unknown }).top)) return false

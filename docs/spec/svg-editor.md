@@ -67,7 +67,7 @@ Alpha ships it on, with no Preview label. With it off:
   beta **SVG** is the default (edit as a drawing; owner decision, 2026-11-12), then
   **Code & Text** (source with a preview), then **Image** (rasterised); `next`, which has
   no SVG editor, keeps Code & Text first. File › Open with and Home's recent files offer
-  the three, and the choice is remembered per format (`gladoffice-svg-editor`), like
+  the three, and the choice is remembered per format (`gladoffice.shell.openWith:svg`), like
   Markdown and CSV. `image/svg+xml` files without a `.svg` name follow the same choice
   (`fileKind` maps the type to the default). No strip
   above the tab (the strip stays for Markdown and CSV only).
@@ -109,6 +109,22 @@ Alpha ships it on, with no Preview label. With it off:
   in a GladOffice namespace, so keyframes, easing, layer names, locked or hidden layers
   and bones survive save and reopen. An opened file saved without edits returns its
   original bytes.
+- **Model version** (owner decision, 2026-11-27): the JSON starts with
+  `"format": "glad-svg"` and `"schema": 1`. The optional `minor` follows them and is
+  written only above 0. The metadata element uses the namespace
+  `https://gladoffice.com/ns/svg/1` without a `version` attribute. Pre-Alpha files with
+  no `format` and `version: 1` in the JSON or `version="1"` on the element open as schema 1.
+  A higher major refuses to open the drawing: "This drawing was made with a newer
+  GladOffice (file schema N; this version reads 1). Update GladOffice to open it."
+  A higher minor opens the drawing from its model, ignores unknown fields, and tells
+  the shell to show the newer-version notice and make the first Save a Save As.
+  At minor 0 the reader still warns about unknown fields.
+  Acceptance (`io/svg-file.test.ts`, `mount.test.ts`, `io/svg-roundtrip-corpus.test.ts`):
+  `writes format and schema first in the model JSON`,
+  `refuses a drawing from a newer major schema`,
+  `opens a newer minor and ignores its unknown fields`,
+  `opens a legacy schema 1 drawing`, `a newer minor opens and asks the shell for Save As`,
+  and `has the metadata JSON that the writer produces` for each sample.
 - **Git-friendly layout** (owner decision, 2026-11-24): the same project always saves to
   the same bytes, laid out for git's line diffs and merges (`io/svg-file.ts`,
   `io/svg-pretty.ts`, `@gladoffice/platform/json-lines`):
@@ -121,8 +137,8 @@ Alpha ships it on, with no Preview label. With it off:
     `xml:space`, and of any element holding text, is written exactly as it is;
   - the `<metadata>` element on the lines right after the root's start tag, the model's
     JSON inside it in the layout `.glad`'s `document.json` uses: keys in a fixed order
-    (`version`, `id`, `type`, `name` first, the long lists `nodes`, `rootIds`, `tracks`,
-    `children`, `keyframes` last, the rest in code-point order), two spaces of indent, a
+    (`format`, `schema`, `minor`, `id`, `type`, `name` first, the long lists `nodes`,
+    `rootIds`, `tracks`, `children`, `keyframes` last, the rest in code-point order), two spaces of indent, a
     small object or list on one line (100 columns), every node, track and bone a field per
     line and the lists of nodes, ids, tracks, keyframes, bones and IK one item per line;
     `nodes` is keyed by id in code-point order, so two shapes added on two branches land
@@ -141,7 +157,8 @@ Alpha ships it on, with no Preview label. With it off:
   opened from the editor's copy, so its animation is kept; saving rewrites the markup."
   with the action **Open the markup instead**, which replaces the drawing by an import of
   the markup as one undoable step (Undo goes back to the model). A model that does not
-  parse or is not valid opens the markup, as any SVG; a file with unresolved merge
+  parse or is not valid opens the markup, as any SVG, except that a newer major refuses
+  to open. A file with unresolved merge
   conflict markers is not well-formed XML and does not open. A design or video that
   places such a file draws its markup still (the sampler uses only a model that matches).
   Acceptance (`io/svg-file.test.ts`, `io/svg-git-merge.test.ts`): `the same project saves
@@ -493,7 +510,7 @@ the mode switch open what they name`.
     Document, Ids, Numbers and paths, Colours, Styles, Structure and Attributes, each a
     checkbox with a short label and an info tip saying what it does, plus Transform
     precision (`transformPrecision`, default 5). **Reset to defaults** sets them all back.
-    The last choices are remembered per browser (`localStorage['gladoffice-svg-optimize']`
+    The last choices are remembered per browser (`localStorage['gladoffice.svg.optimizeOptions']`
     through `@gladoffice/platform/local-pref`); a stored option that no longer exists is
     ignored.
   - **Defaults** are SVGO's own `preset-default`, except where it breaks the editor's files
@@ -520,7 +537,7 @@ the mode switch open what they name`.
     `addAttributesToSVGElement` and `addClassesToSVGElement` off (they need values only a
     build tool knows).
   - **CLI/MCP**: `gladoffice svg export <file.svg> --format optimized --out <file.svg>
-    [--svgo <json|file>]`, where the JSON holds the same option names as the dialog
+[--svgo <json|file>]`, where the JSON holds the same option names as the dialog
     (`{"floatPrecision": 2, "multipass": true, "plugins": {"removeTitle": true}}`; an
     unknown name is refused, naming it), and the MCP `convert` tool's `.svg` → `svg`
     route with `options.svgo`. Same code, same defaults.
@@ -530,7 +547,7 @@ keeps the bone animation playing and drops the editor model`): `the optimized SV
 attributes and keeps keyframes, SMIL, title and desc`, `a shape that fades in from opacity 0
 is kept`, `a bone character keeps its wrapper groups`, `an animated rect keeps its
 geometry attributes`, `the options are SVGO's defaults but for the documented ones`,
-`unknown options are refused, numbers are clamped`, `the tab loads SVGO only when chosen and
+    `unknown options are refused, numbers are clamped`, `the tab loads SVGO only when chosen and
 downloads the optimized file`, `the choices are
 remembered and Reset to defaults restores them`, `svg export --format optimized writes the
 same bytes as the dialog`.
@@ -675,8 +692,8 @@ fill`.
     show the chosen output (the preview shows Font names only until the fonts are ready).
     The Embed fonts list and its string keys (`utils/font-embed-keys.ts`) load with the
     export dialog, never at the editor's opening (`SVG first open holds no font embedding
-    list`, tools/check-web-build).
-  - The choice is remembered per browser (`localStorage['gladoffice-svg-export-text']`),
+list`, tools/check-web-build).
+  - The choice is remembered per browser (`localStorage['gladoffice.svg.exportText']`),
     for both SVG tabs.
   - Other formats: **Lottie** has no text layers in this exporter: a text layer is
     skipped with its warning, as before. **PNG, Video, GIF and Frame sequence** draw each
@@ -931,7 +948,7 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
 - **Inspector tabs, loading:** Properties is in the editor's first open; Layers, Bones and
   Swatches load when their tab is first chosen (`@gladoffice/ui/svelte/lazy-part`), so the
   first open does not carry them (quality.md, Budgets; `SVG first open holds no inspector
-  tab but Properties`, tools/check-web-build).
+tab but Properties`, tools/check-web-build).
 - **Phone layout** (owner, 2026-11-12): at 720 px and narrower the inspector (Properties,
   Layers, Bones) is a band under the canvas, as the annotate bar on a phone (editors.md),
   so the canvas keeps the width beside the tool rail. An **Inspector** button
@@ -1243,7 +1260,9 @@ template files like the music and model libraries'.
     editor keeps without drawing it (a foreign node), no clip (`<clipPath>`, `clip-path`),
     mask, filter, `<pattern>` or `<use>`, no `@import`, no `@font-face`; every `href` and
     `url()` is a `#id` fragment;
-  - at most 300 KB (307,200 bytes) per file, all files together at most 6 MB;
+  - at most 340 KiB (348,160 bytes) per file, all files together at most 6 MB. The
+    per-file limit includes the git-friendly project JSON, which brings the scallop
+    waves sample to 345,852 bytes;
   - the artwork is GladOffice's own (Apache-2.0, like the repository): drawn for the library,
     nothing copied from elsewhere.
 - **(c) The manifest** `apps/svg/samples/samples.json`:
