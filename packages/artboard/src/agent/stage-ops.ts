@@ -304,7 +304,7 @@ const STAGE_OPS: DesignOpGroup = {
   summary:
     'the continuous stage behind a deck, a video or a website page: its kind, stops, moves and items',
   schemas: STAGE_OP_SCHEMAS,
-  accepts: (doc) => docStaged(doc) || resolveKind(doc) === 'site',
+  accepts: (doc) => doc.kind === 'deck' || doc.kind === 'video' || doc.kind === 'site',
   refusal: 'this op works on a deck, a video or a website only (kind deck, video or site)',
   apply: (doc, op) => applyStageOp(doc, op as StageOp),
   describe,
