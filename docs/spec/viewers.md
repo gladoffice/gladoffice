@@ -1118,7 +1118,8 @@ Word document` (`packages/office-convert/tests/`, skipped without the converter)
   `sevenzip.ts` and `lzma.ts`), the KF8 writer, the EPUB writer, the PDF writers
   (pdf-lib), the three.js exporters, the glTF decoders (Draco, meshopt, KTX2/Basis), the
   video muxers and GIF encoder, the audio encoders,
-  the email sanitizer (`@gladoffice/viewer-email/sanitize`: for an HTML body only, and in
+  the email sanitizer and the content frame that shows its result
+  (`@gladoffice/viewer-email/sanitize`, `@gladoffice/ui/content-frame`: for an HTML body only, and in
   the Notebook with its Markdown tools) and the Notebook's highlighter (with a parser for
   the notebook's language); the EPUB export Docs and Code & Text load on use (`@gladoffice/ebook/epub-write`,
   `/html-epub`) is never in their first open.

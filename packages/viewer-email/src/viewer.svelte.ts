@@ -40,10 +40,14 @@ export async function openEmail(file: OfficeFile, context: EditorContext): Promi
     const code = uiLang(context.lang)
     throw new Error(text(await stringsFor(code), code, 'notMessage'), { cause: error })
   }
-  // the sanitizer loads only for an HTML body (docs/spec/viewers.md, Budgets)
-  const html = message.html
-    ? await import('./sanitize').then(async (m) =>
-        m.bodyDocument(await m.sanitizeHtml(message.html!, message.inline), PAGE_CSS),
+  // the sanitizer and the frame that shows its page load only for an HTML body
+  // (docs/spec/viewers.md, Budgets)
+  const body = message.html
+    ? await Promise.all([import('./sanitize'), import('@gladoffice/ui/content-frame')]).then(
+        async ([m, { contentFrame }]) =>
+          contentFrame('show', {
+            html: m.bodyDocument(await m.sanitizeHtml(message.html!, message.inline), PAGE_CSS),
+          }),
       )
     : undefined
 
@@ -87,7 +91,7 @@ export async function openEmail(file: OfficeFile, context: EditorContext): Promi
         target,
         props: {
           message,
-          html,
+          body,
           get lang() {
             return state.lang
           },
