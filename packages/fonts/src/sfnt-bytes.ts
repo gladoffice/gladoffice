@@ -3,7 +3,7 @@ import type { Subsetter } from '@gladoffice/pdf-text/subset'
 import { deviceFaceFile } from './device-faces'
 import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
 import { facesForWeight, familyFaces, inRange } from './loader'
-import { forbidsEmbedding } from './sfnt'
+import { faceCharacters, forbidsEmbedding } from './sfnt'
 import { woff2ToSfnt } from './woff2'
 
 /**
@@ -123,15 +123,34 @@ async function gladofficeFaces(
  * granted it (never a prompt here), else the desktop app's native reader. A face inside a
  * collection is found by its own PostScript name.
  */
-async function deviceFaces(family: string, weight: number, text: string): Promise<SfntResult> {
+async function deviceFaces(
+  family: string,
+  weight: number,
+  text: string,
+  whole: boolean,
+): Promise<SfntResult> {
   const file = await deviceFaceFile(family, weight >= 600, false)
   if (!file) return { ok: false, reason: 'unavailable' }
   const { bytes, faceIndex } = file
   if (forbidsEmbedding(bytes, faceIndex)) return { ok: false, reason: 'restricted-license' }
+  const chars = whole ? faceCharacters(bytes, faceIndex) : text + ' '
   return {
     ok: true,
-    faces: [{ bytes: await subset.subset(bytes, text + ' ', { weight, faceIndex }), text }],
+    faces: [{ bytes: await subset.subset(bytes, chars, { weight, faceIndex }), text }],
   }
+}
+
+/**
+ * A hosted slice cut to `text` (plus the space), its axes kept, as TrueType: the Used
+ * characters scope of the HTML and SVG exports (docs/spec/font-embedding.md, 7).
+ */
+export async function hostedSliceSubset(
+  family: string,
+  face: HostedFace,
+  text: string,
+): Promise<Uint8Array | null> {
+  const sfnt = await hostedFile(family, face)
+  return sfnt && subset.subset(sfnt, text + ' ')
 }
 
 /**
@@ -139,18 +158,22 @@ async function deviceFaces(family: string, weight: number, text: string): Promis
  * GladOffice font (WOFF2 decoded, a variable font pinned to the weight and `style`'s width
  * and axes, italic faces for italic text where the family has them), or of the installed
  * face. A face whose OS/2 `fsType` forbids embedding gives `restricted-license`.
+ * `whole`: an installed face keeps every character (cut out of its collection and pinned
+ * to the weight; the HTML and SVG exports' Whole font and Used slices); hosted faces are
+ * always cut.
  */
 export async function sfntBytes(
   family: string,
   weight: number,
   text: string,
   style: SfntStyle = {},
+  { whole = false }: { whole?: boolean } = {},
 ): Promise<SfntResult> {
   const chars = [...new Set(text)].join('')
   try {
     return HOSTED[family]
       ? await gladofficeFaces(family, weight, chars, style)
-      : await deviceFaces(family, weight, chars)
+      : await deviceFaces(family, weight, chars, whole)
   } catch {
     // a file the decoder or the subsetter cannot read
     return { ok: false, reason: 'unavailable' }

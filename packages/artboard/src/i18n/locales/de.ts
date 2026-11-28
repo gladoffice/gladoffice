@@ -3018,7 +3018,10 @@ export default {
     '* Vermutlich keine Schriftart mit offener Lizenz. Sie müssen sicherstellen, dass Sie die Schriftart einbetten dürfen.',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Manche Schriftarten lassen sich nur für die Anzeige oder gar nicht einbetten. Word und PowerPoint öffnen die Datei dann möglicherweise schreibgeschützt oder verwenden die Schriftart nicht.',
-  'Only the characters used': 'Nur verwendete Zeichen',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': 'Info',
   'Title|document properties': 'Titel',
   'Author|document properties': 'Autor',

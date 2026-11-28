@@ -30,7 +30,7 @@ import {
 import type { MatrixCase } from './case'
 import { readFileSync } from 'node:fs'
 import { GLAD_MIME, gladBytes } from '../glad-file'
-import { dropFile } from '../helpers'
+import { confirmHtmlExport, dropFile } from '../helpers'
 
 /**
  * Playwright's Linux WebKit has no MediaRecorder, and its VideoEncoder says no codec is
@@ -162,7 +162,10 @@ export const office: MatrixCase[] = [
     name: 'Docs: docx → HTML (Export, single file)',
     run: async (page, info) => {
       const docs = await open(page, DOCX_PICTURES, 'docs')
-      return downloads(page, info, docs, () => fileMenu(docs, 'Export', 'HTML (single file)'))
+      return downloads(page, info, docs, async () => {
+        await fileMenu(docs, 'Export', 'HTML (single file)')
+        await confirmHtmlExport(docs)
+      })
     },
     expect: { format: 'html', text: ['Inline Pictures'], pictures: 8, table: true },
   },

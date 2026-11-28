@@ -749,7 +749,10 @@ export default {
     '* Es probable que esta fuente no tenga una licencia abierta. Es su responsabilidad contar con permiso para incrustarla.',
   fontEmbedFootnoteDetails:
     'Algunas fuentes solo permiten incrustarse para su visualización o no lo permiten en absoluto. En esos casos, Word y PowerPoint pueden abrir el archivo en modo de solo lectura o no usar la fuente.',
-  fontEmbedSubset: 'Solo los caracteres utilizados',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Inspeccionar documento…',
   inspectDocument: 'Inspeccionar documento',
   hiddenDataInspecting: 'Buscando datos ocultos e información personal…',

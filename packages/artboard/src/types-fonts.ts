@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { FaceStyle } from '@gladoffice/platform/font-embed'
+import type { FaceStyle, FontEmbedScope } from '@gladoffice/platform/font-embed'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 
 /** One embedded face of a `.glad` file: a static single-face TrueType or OpenType file. */
@@ -11,14 +11,14 @@ export interface DocFontFile {
 }
 
 /**
- * The document's font embedding (docs/spec/font-embedding.md, 1 and 5; schema 5): the stored
+ * The document's font embedding (docs/spec/font-embedding.md, 1 and 5; schema 6): the stored
  * setting and, in a saved file, the faces it carries.
  */
 export interface DocFonts {
   /** embed fonts when saving */
   embed: boolean
-  /** only the characters used; absent: true */
-  subset?: boolean
+  /** how much of each font to embed; defaults to Used characters */
+  scope?: FontEmbedScope
   /** the families chosen; absent: the default choice (hosted and stored families) */
   families?: string[]
   /** the faces the file carries; the editor keeps them aside while the document is open */
@@ -26,7 +26,7 @@ export interface DocFonts {
 }
 
 export interface FontsDoc {
-  /** embedded fonts (schema 5); absent: no embedding */
+  /** embedded fonts (schema 6); absent: no embedding */
   fonts?: DocFonts
 }
 

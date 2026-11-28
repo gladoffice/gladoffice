@@ -59,7 +59,7 @@ import { sanitizeMarks } from './glad-names'
 import { isCatalogName } from '@gladoffice/platform/catalog-name'
 import { checkSchemaAndFields, dropStrays, elementProblem, isFiniteNumber } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
-import { isDefaultFonts, sanitizeFonts } from './glad-fonts'
+import { fontsEntry, sanitizeFonts } from './glad-fonts'
 import { isEmptyInfo, sanitizeInfo } from './glad-info'
 import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { nestApp, resetsOf, type GladReadNotes } from './glad-files'
@@ -87,7 +87,7 @@ export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
     ...rest,
     ...(layouts && !hasLayoutPages(doc) ? { layouts } : {}),
     ...prunedStages(doc),
-    ...(isDefaultFonts(fonts) ? {} : { fonts }),
+    ...fontsEntry(fonts),
     ...(isEmptyInfo(info) ? {} : { info: cleanDocInfo(info!) }),
     format: GLAD_FORMAT,
     schema: GLAD_SCHEMA_VERSION,

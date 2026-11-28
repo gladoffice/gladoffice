@@ -87,6 +87,7 @@ export const ru = {
   appExportPdf: 'Экспорт в PDF',
   appExportHtmlSingle: 'HTML (один файл)',
   appExportHtmlFolder: 'HTML (папка сайта .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'Не удалось встроить один из шрифтов документа. Дождитесь загрузки шрифтов и повторите экспорт.',
   appExportPdfFailed: 'Не удалось экспортировать PDF: {error}',
@@ -578,7 +579,10 @@ export const ru = {
     '* Вероятно, у этого шрифта нет открытой лицензии. Вы сами должны убедиться, что у вас есть право его внедрять.',
   appFontEmbedStarDetails:
     'Некоторые шрифты можно внедрять только для просмотра, а некоторые нельзя внедрять совсем. В таких случаях Word и PowerPoint могут открыть файл только для чтения или не использовать шрифт.',
-  appFontEmbedSubset: 'Только используемые символы',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: 'Сведения',
   appDocInfoTitle: 'Название',
   appDocInfoAuthor: 'Автор',

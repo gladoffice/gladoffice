@@ -7,6 +7,7 @@
  */
 import { pageShot } from '../stage/shot'
 import type { ExportSettings } from '@gladoffice/platform/export-settings'
+import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import type { ArtboardDocument, ColorScheme, DocKind, Page } from '../types'
 import { pageHeight } from '../utils/pages'
 import { fontsSettled } from '../fonts/loader'
@@ -82,7 +83,11 @@ export async function svgExport(
   doc: ArtboardDocument,
   name: string,
   pages: number[],
-  opts: { onMissingFonts?: (families: string[]) => void; zip?: boolean } = {},
+  opts: {
+    onMissingFonts?: (families: string[]) => void
+    zip?: boolean
+    fontScope?: FontEmbedScope
+  } = {},
 ): Promise<Written> {
   const [{ exportSvg }, { measureTextLines }] = await Promise.all([
     import('./svg'),
@@ -94,6 +99,7 @@ export async function svgExport(
     measure: measureTextLines,
     zip,
     ...(opts.onMissingFonts ? { onMissingFonts: opts.onMissingFonts } : {}),
+    ...(opts.fontScope ? { fontScope: opts.fontScope } : {}),
   })
   return { blob, file: zip ? `${name}-svg.zip` : `${name}.svg` }
 }
@@ -112,6 +118,7 @@ export async function htmlExport(
     uiLang: string
     onMissingFonts?: (families: string[]) => void
     loadScheme?: () => Promise<ColorScheme | null>
+    fontScope?: FontEmbedScope
   },
 ): Promise<Written> {
   const output = opts.format ?? htmlOutputFor(kind)
@@ -127,6 +134,7 @@ export async function htmlExport(
     exact: !!opts.exact,
     ...(opts.onMissingFonts ? { onMissingFonts: opts.onMissingFonts } : {}),
     ...(scheme ? { scheme } : {}),
+    ...(opts.fontScope ? { fontScope: opts.fontScope } : {}),
   })
   return { blob, file: output === 'folder' ? `${name}-html.zip` : `${name}.html` }
 }

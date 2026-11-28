@@ -112,7 +112,7 @@ async function fontFile() {
   doc.pages[0]!.elements.push(createText({ id: 't', text: 'Hi', fontFamily: 'Test Sans' }))
   doc.fonts = {
     embed: true,
-    subset: true,
+    scope: 'characters',
     files: [
       { family: 'Test Sans', style: 'regular', src: SRC },
       { family: 'Test Sans', style: 'boldItalic', src: SRC },
@@ -142,9 +142,9 @@ describe('font embedding in the artboard editor', () => {
       [...(document.fonts as unknown as Set<{ family: string }>)].map((f) => f.family),
     ).toEqual(['Test Sans', 'Test Sans'])
     // the faces are kept aside as the stored faces, the setting stays in the document
-    expect(editor.doc.fonts).toEqual({ embed: true, subset: true })
+    expect(editor.doc.fonts).toEqual({ embed: true, scope: 'characters' })
     const state = await handle.fontEmbedding!()
-    expect(state.setting).toEqual({ embed: true, subset: true, families: null })
+    expect(state.setting).toEqual({ embed: true, scope: 'characters', families: null })
     expect(state.rows.map((row) => row.family)).toContain('Test Sans')
     // an unchanged save writes them back as they were (jsdom measures the text box anew)
     const [saved, original] = [unzipSync((await handle.save()).bytes), unzipSync(file.bytes)]
@@ -180,14 +180,14 @@ describe('font embedding in the artboard editor', () => {
     const undoable = editor.past.length
     const saved = await handle.save({
       format: 'glad',
-      fonts: { embed: false, subset: false, families: ['Lora'] },
+      fonts: { embed: false, scope: 'slices', families: ['Lora'] },
     })
     // stored (and saved with the file), unsaved until the host writes it, no undo step
-    expect(editor.doc.fonts).toEqual({ embed: false, subset: false, families: ['Lora'] })
+    expect(editor.doc.fonts).toEqual({ embed: false, scope: 'slices', families: ['Lora'] })
     expect(editor.past.length).toBe(undoable)
     expect(JSON.parse(strFromU8(unzipSync(saved.bytes)['document.json']!))).toMatchObject({
       schema: 6,
-      fonts: { embed: false, subset: false, families: ['Lora'] },
+      fonts: { embed: false, scope: 'slices', families: ['Lora'] },
     })
     flushSync()
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true)

@@ -747,7 +747,10 @@ export default {
     '* É provável que esta fonte não tenha uma licença aberta. É sua responsabilidade ter permissão para incorporá-la.',
   fontEmbedFootnoteDetails:
     'Algumas fontes só podem ser incorporadas para visualização, e outras não podem ser incorporadas. Nesses casos, o Word e o PowerPoint podem abrir o arquivo em modo somente leitura ou não usar a fonte.',
-  fontEmbedSubset: 'Somente os caracteres usados',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Inspecionar documento…',
   inspectDocument: 'Inspecionar documento',
   hiddenDataInspecting: 'Procurando dados ocultos e informações pessoais…',

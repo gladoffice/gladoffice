@@ -3009,7 +3009,10 @@ export default {
     '* É provável que esta fonte não tenha uma licença aberta. É sua responsabilidade ter permissão para incorporá-la.',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Algumas fontes só podem ser incorporadas para visualização, e outras não podem ser incorporadas. Nesses casos, o Word e o PowerPoint podem abrir o arquivo em modo somente leitura ou não usar a fonte.',
-  'Only the characters used': 'Somente os caracteres usados',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': 'Informações',
   'Title|document properties': 'Título',
   'Author|document properties': 'Autor',

@@ -386,6 +386,10 @@ export default {
     '* オープンライセンスのフォントではない可能性があります。埋め込みが許可されているか、ご自身で確認してください。',
   'fontEmbed.starDetails':
     'フォントによっては、閲覧用にしか埋め込めないものや、埋め込み自体ができないものがあります。その場合、WordやPowerPointはファイルを読み取り専用で開くか、そのフォントを使用しないことがあります。',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'そのファイルを開けませんでした。',
   'toast.importLottieFailed': 'そのLottieファイルをインポートできませんでした。',

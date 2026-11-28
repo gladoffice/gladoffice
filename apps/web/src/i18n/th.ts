@@ -725,7 +725,10 @@ export default {
     '* ฟอนต์นี้น่าจะไม่มีสัญญาอนุญาตแบบเปิด คุณมีหน้าที่ตรวจสอบว่าคุณมีสิทธิ์ฝังฟอนต์นี้',
   fontEmbedFootnoteDetails:
     'ฟอนต์บางแบบอนุญาตให้ฝังเพื่อดูเท่านั้นหรือไม่อนุญาตให้ฝังเลย ในกรณีนี้ Word และ PowerPoint อาจเปิดไฟล์ในโหมดอ่านอย่างเดียวหรือไม่ใช้ฟอนต์นั้น',
-  fontEmbedSubset: 'เฉพาะอักขระที่ใช้',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'ตรวจสอบเอกสาร…',
   inspectDocument: 'ตรวจสอบเอกสาร',
   hiddenDataInspecting: 'กำลังค้นหาข้อมูลที่ซ่อนอยู่และข้อมูลส่วนบุคคล…',

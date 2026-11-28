@@ -756,7 +756,10 @@ export default {
     '* Vermutlich keine Schriftart mit offener Lizenz. Sie müssen sicherstellen, dass Sie die Schriftart einbetten dürfen.',
   fontEmbedFootnoteDetails:
     'Manche Schriftarten lassen sich nur für die Anzeige oder gar nicht einbetten. Word und PowerPoint öffnen die Datei dann möglicherweise schreibgeschützt oder verwenden die Schriftart nicht.',
-  fontEmbedSubset: 'Nur verwendete Zeichen',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Dokument prüfen…',
   inspectDocument: 'Dokument prüfen',
   hiddenDataInspecting: 'Suche nach ausgeblendeten Daten und persönlichen Informationen…',

@@ -747,7 +747,10 @@ export default {
     '* Вероятно, у этого шрифта нет открытой лицензии. Вы сами должны убедиться, что у вас есть право его внедрять.',
   fontEmbedFootnoteDetails:
     'Некоторые шрифты можно внедрять только для просмотра, а некоторые нельзя внедрять совсем. В таких случаях Word и PowerPoint могут открыть файл только для чтения или не использовать шрифт.',
-  fontEmbedSubset: 'Только используемые символы',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Проверить документ…',
   inspectDocument: 'Проверка документа',
   hiddenDataInspecting: 'Поиск скрытых и персональных данных…',

@@ -118,7 +118,10 @@
       'fontEmbedFootnote',
     'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
       'fontEmbedFootnoteDetails',
-    'Only the characters used': 'fontEmbedSubset',
+    'How much of each font': 'fontEmbedScope',
+    'Whole font': 'fontEmbedScopeFont',
+    'Used slices': 'fontEmbedScopeSlices',
+    'Used characters': 'fontEmbedScopeCharacters',
   }
   const fontText = (source: string) => t(fontKeys[source as FontEmbedString] ?? 'fontEmbedToggle')
   // a dialog that serves one editor fills its primary button with that kind's colour

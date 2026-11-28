@@ -2963,7 +2963,10 @@ export default {
     '* 오픈 라이선스 글꼴이 아닐 가능성이 큽니다. 글꼴을 포함할 권한이 있는지 직접 확인해야 합니다.',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     '일부 글꼴은 보기 전용으로만 포함할 수 있거나 아예 포함할 수 없습니다. 이 경우 Word와 PowerPoint에서 파일을 읽기 전용으로 열거나 해당 글꼴을 사용하지 않을 수 있습니다.',
-  'Only the characters used': '사용된 문자만',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': '정보',
   'Title|document properties': '제목',
   'Author|document properties': '만든 이',

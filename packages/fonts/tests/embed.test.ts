@@ -15,15 +15,18 @@ import {
   type FontUse,
   type StoredFace,
 } from '../src/embed'
-import { familyFaces } from '../src/loader'
+import { facesForWeight, familyFaces, inRange } from '../src/loader'
+import type { HostedFace, HostedFaces } from '../src/hosted'
 import { characterMap, faceStyle } from '../src/sfnt'
-import { hostedFile } from '../src/sfnt-bytes'
+import { hostedFile, sliceText } from '../src/sfnt-bytes'
 import { fontData, localFontAccess, repoFont, serveOwnOrigin, tables, withFsType } from './helpers'
 
-const ON: FontEmbedSetting = { embed: true, subset: true, families: null }
+const ON: FontEmbedSetting = { embed: true, scope: 'characters', families: null }
 const only = (...families: string[]): FontEmbedSetting => ({ ...ON, families })
 const use = (family: string, text: FontUse['text']): FontUse => ({ family, text })
 const codes = (bytes: Uint8Array) => [...characterMap(bytes).keys()].sort((a, b) => a - b)
+const inRangeOf = (list: HostedFaces, face: HostedFace, char: string) =>
+  face.r === undefined || inRange(list.ranges[face.r]!)(char.codePointAt(0)!)
 const codesOf = (text: string) =>
   [...new Set(text)].map((c) => c.codePointAt(0)!).sort((a, b) => a - b)
 
@@ -295,7 +298,7 @@ describe('the faces', () => {
   it('a face without subsetting keeps every character of its slices', async () => {
     const { faces } = await embedFaces([use('Lora', { regular: 'Hi' })], [], {
       ...ON,
-      subset: false,
+      scope: 'font',
     })
     expect(faces).toHaveLength(1)
     const list = (await familyFaces('Lora'))!
@@ -306,6 +309,82 @@ describe('the faces', () => {
     // every character a slice draws (the ranges decide which slice draws a shared one)
     const lost = [...all].filter((c) => !merged.has(c))
     expect(lost).toEqual([])
+  })
+
+  it('each scope embeds the expected characters of a Latin and Chinese sample', async () => {
+    const latin = 'GladOffice'
+    const chinese = '你好，世界。文档字体嵌入'
+    const sample = [use('Outfit', { regular: latin }), use('Noto Sans SC', { regular: chinese })]
+    const embedded = async (scope: FontEmbedSetting['scope']) =>
+      (await embedFaces(sample, [], { ...ON, scope })).faces
+    const [font, slices, glyphs] = await Promise.all([
+      embedded('font'),
+      embedded('slices'),
+      embedded('characters'),
+    ])
+    for (const faces of [font, slices, glyphs])
+      expect(faces.map((f) => [f.family, f.style])).toEqual([
+        ['Outfit', 'regular'],
+        ['Noto Sans SC', 'regular'],
+      ])
+    // Used characters: the text and the space
+    expect(codes(glyphs[0]!.bytes)).toEqual(codesOf(`${latin} `))
+    expect(codes(glyphs[1]!.bytes)).toEqual(codesOf(`${chinese} `))
+    // Used slices: every character of each slice the text touches, and no other slice
+    const sliceCodes = async (family: string, text: string) => {
+      const list = (await familyFaces(family))!
+      const upright = facesForWeight(list.faces, 400, false)
+      const touched = [...sliceText(list, upright, `${text} `).keys()]
+      const all = new Set<number>()
+      for (const f of touched)
+        for (const code of characterMap((await hostedFile(family, f))!).keys())
+          if (inRangeOf(list, f, String.fromCodePoint(code))) all.add(code)
+      return { all, touched: touched.length, slices: upright.length }
+    }
+    for (const [i, [family, text]] of (
+      [
+        ['Outfit', latin],
+        ['Noto Sans SC', chinese],
+      ] as const
+    ).entries()) {
+      const want = await sliceCodes(family, text)
+      expect(want.touched).toBeLessThan(want.slices)
+      const got = new Set(codes(slices[i]!.bytes))
+      expect(
+        [...want.all].filter((c) => !got.has(c)),
+        family,
+      ).toEqual([])
+      // Whole font: at least every character of the slices, more than Used slices
+      expect(codes(font[i]!.bytes).length, family).toBeGreaterThan(got.size)
+      expect(got.size, family).toBeGreaterThan(codes(glyphs[i]!.bytes).length)
+    }
+  }, 120_000)
+
+  it('a device face is whole under Whole font and Used slices', async () => {
+    const bytes = repoFont('Caladea-Regular.ttf')
+    localFontAccess([fontData('Device Serif', 'Regular', 'Caladea-Regular', bytes)])
+    const whole = codes(bytes)
+    for (const scope of ['font', 'slices'] as const) {
+      const { faces } = await embedFaces([use('Device Serif', { regular: 'Hi' })], [], {
+        ...only('Device Serif'),
+        scope,
+      })
+      expect(codes(faces[0]!.bytes), scope).toEqual(whole)
+    }
+    const { faces } = await embedFaces(
+      [use('Device Serif', { regular: 'Hi' })],
+      [],
+      only('Device Serif'),
+    )
+    expect(codes(faces[0]!.bytes)).toEqual(codesOf('Hi '))
+  })
+
+  it("a new document's setting is Used characters", () => {
+    expect(DEFAULT_FONT_EMBED_SETTING).toEqual({
+      embed: false,
+      scope: 'characters',
+      families: null,
+    })
   })
 
   it('a stored face is written back unchanged unless the text needs a character it lacks', async () => {

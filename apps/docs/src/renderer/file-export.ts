@@ -10,6 +10,7 @@ import { t, getLang } from '@gladoffice/docs-core/i18n/locale'
 import { documentFonts } from './gladoffice-fonts'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { pictureFonts } from '@gladoffice/fonts/picture'
+import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import type {
   PdfTake,
   ExportTake,
@@ -427,6 +428,8 @@ export async function exportHtml(
   ctx: Pick<FileActionContext, 'doc' | 'editor' | 'setStatus' | 'host'>,
   take?: ExportTake,
   format: 'single' | 'folder' = 'single',
+  /** how much of each font goes in (docs/spec/font-embedding.md, 7) */
+  fontScope: FontEmbedScope = 'slices',
 ): Promise<boolean> {
   const { doc, editor } = ctx
   if (!doc || !editor || editor.isDestroyed) return false
@@ -458,7 +461,7 @@ export async function exportHtml(
   const name =
     format === 'folder' ? `${fileStem(doc.fileName)}-html.zip` : `${fileStem(doc.fileName)}.html`
   try {
-    const fonts = await pictureFonts()(root)
+    const fonts = await pictureFonts({ scope: fontScope })(root)
     if (!isCurrent()) return false
     if (fonts && /url\(\s*["']?(?!data:)[^"')\s]/i.test(fonts.cssText))
       throw new Error(t('appExportHtmlFontUnavailable'))

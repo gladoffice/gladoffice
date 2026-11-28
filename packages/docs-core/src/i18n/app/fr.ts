@@ -88,6 +88,7 @@ export const fr = {
   appExportPdf: 'Exporter en PDF',
   appExportHtmlSingle: 'HTML (fichier unique)',
   appExportHtmlFolder: 'HTML (dossier du site web .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'Impossible d’intégrer une police du document. Attendez la fin du chargement des polices, puis exportez à nouveau.',
   appExportPdfFailed: "Échec de l'exportation PDF : {error}",
@@ -586,7 +587,10 @@ export const fr = {
     '* Cette police n’est probablement pas sous licence libre. Il vous revient de vérifier que vous avez le droit de l’incorporer.',
   appFontEmbedStarDetails:
     'Certaines polices ne peuvent être incorporées que pour la consultation, ou pas du tout. Word et PowerPoint peuvent alors ouvrir le fichier en lecture seule ou ne pas utiliser la police.',
-  appFontEmbedSubset: 'Uniquement les caractères utilisés',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: 'Infos',
   appDocInfoTitle: 'Titre',
   appDocInfoAuthor: 'Auteur',

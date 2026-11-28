@@ -88,6 +88,7 @@ export const de = {
   appExportPdf: 'PDF exportieren',
   appExportHtmlSingle: 'HTML (einzelne Datei)',
   appExportHtmlFolder: 'HTML (Website-Ordner .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'Eine Schriftart des Dokuments konnte nicht eingebettet werden. Warten Sie, bis die Schriftarten vollständig geladen sind, und exportieren Sie dann erneut.',
   appExportPdfFailed: 'PDF-Export fehlgeschlagen: {error}',
@@ -591,7 +592,10 @@ export const de = {
     '* Vermutlich keine Schriftart mit offener Lizenz. Sie müssen sicherstellen, dass Sie die Schriftart einbetten dürfen.',
   appFontEmbedStarDetails:
     'Manche Schriftarten lassen sich nur für die Anzeige oder gar nicht einbetten. Word und PowerPoint öffnen die Datei dann möglicherweise schreibgeschützt oder verwenden die Schriftart nicht.',
-  appFontEmbedSubset: 'Nur verwendete Zeichen',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: 'Info',
   appDocInfoTitle: 'Titel',
   appDocInfoAuthor: 'Autor',

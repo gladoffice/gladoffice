@@ -5,6 +5,17 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { pictureFonts } from '../src/picture'
 
+/** The subsetter, seen from outside: what each file is cut to. */
+const cuts = vi.hoisted(() => [] as string[])
+vi.mock('../src/sfnt-bytes', () => ({
+  subset: {
+    subset: async (_bytes: Uint8Array, text: string) => {
+      cuts.push([...text].sort().join(''))
+      return new Uint8Array([0, 1, 0, 0])
+    },
+  },
+}))
+
 afterEach(() => {
   vi.unstubAllGlobals()
   Reflect.deleteProperty(document, 'styleSheets')
@@ -104,4 +115,31 @@ it('a picture fetches each font file once per export and inlines nothing it does
   other.textContent = 'plain'
   document.body.append(other)
   expect(await fonts(other)).toBe(false)
+})
+
+it('Docs HTML export: each font scope inlines whole faces, used slices or used characters', async () => {
+  const { page, fetched } = setUp('春日 abc')
+  // Whole font: every rule of each face drawn, whatever the text
+  const whole = (await pictureFonts({ scope: 'font' })(page)) as { cssText: string }
+  expect(fetched.sort()).toEqual([
+    '/f/dragon.woff2',
+    '/f/heavy-700.woff2',
+    '/f/kana.woff2',
+    '/f/latin.woff2',
+    '/f/spring.woff2',
+    '/f/upper.woff2',
+  ])
+  expect(whole.cssText.match(/@font-face/g)).toHaveLength(6)
+  // Used characters: the same rules as Used slices, each cut to the characters it draws
+  fetched.length = 0
+  const slices = (await pictureFonts()(page)) as { cssText: string }
+  const sliceCount = slices.cssText.match(/@font-face/g)!.length
+  fetched.length = 0
+  cuts.length = 0
+  const cut = (await pictureFonts({ scope: 'characters' })(page)) as { cssText: string }
+  expect(cut.cssText.match(/@font-face/g)).toHaveLength(sliceCount)
+  expect(cut.cssText).toContain('url("data:font/ttf;base64,AAEAAA==") format("truetype")')
+  expect(cut.cssText).not.toContain('woff2')
+  // the Han slice draws only its two characters, plus the space
+  expect(cuts).toContain([...' 日春'].sort().join(''))
 })

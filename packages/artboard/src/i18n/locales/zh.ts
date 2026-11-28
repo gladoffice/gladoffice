@@ -2866,7 +2866,10 @@ export default {
     '* 此字体可能未采用开放许可证。请自行确认有权嵌入此字体。',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     '有些字体仅允许为查看而嵌入，或完全不允许嵌入。此时，Word和PowerPoint可能会以只读方式打开文件，或不使用该字体。',
-  'Only the characters used': '仅嵌入已使用的字符',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': '信息',
   'Title|document properties': '标题',
   'Author|document properties': '作者',

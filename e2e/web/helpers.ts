@@ -101,6 +101,17 @@ async function activeEditor(page: Page): Promise<EditorRoot> {
   return page.frameLocator('.editor-panel:not([hidden]) iframe[data-editor-kind]').last()
 }
 
+/**
+ * Docs' File › Export › HTML asks How much of each font first (font-embedding.md, 7):
+ * Export in that dialog, with the choice it shows.
+ */
+export async function confirmHtmlExport(frame: EditorRoot): Promise<void> {
+  await frame
+    .getByRole('dialog', { name: 'Export HTML' })
+    .getByRole('button', { name: 'Export', exact: true })
+    .click()
+}
+
 /** File › `name`, or File › `submenu` ▸ `name` (Music's File › Export ▸) */
 export async function fileMenuItem(page: Page, name: RegExp, submenu?: RegExp): Promise<void> {
   const frame = await activeEditor(page)

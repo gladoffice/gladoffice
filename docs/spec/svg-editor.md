@@ -666,7 +666,10 @@ fill`.
     only the slices its characters fall in (Latin text never carries the Cyrillic or
     Greek file); of a device font, a subset of the installed face cut to the text with
     `sfntBytes`, when access is already granted and its license allows embedding. Script
-    fallbacks (fonts.md, Script fallback) are carried the same way.
+    fallbacks (fonts.md, Script fallback) are carried the same way. Under the list of
+    families, **How much of each font** (font-embedding.md, sections 3 and 7): Whole font,
+    **Used slices** (the default, described above) or Used characters (each slice cut to
+    the text); remembered per drawing for the session, like the families.
   - **Convert to outlines:** each text layer becomes one `<path>` of its glyphs (same
     place, fill, stroke, opacity, id and animation; no longer editable as text). The
     glyphs come from the same font files as Embed fonts, laid out with the suite's
@@ -1630,7 +1633,8 @@ file`; E2E (`e2e/web/svg-export.spec.ts`): `an SVG exports to dotLottie with its
 font slices the text needs`, `every character of the text is in an embedded face`,
   `outlines leave no text element`, `outlines apply letter-spacing and keep other units as
 text`, `font names only equals the plain export`, `a family
-the export cannot carry stays a name and is reported`; (`ExportDialog.test.ts`): `the
+the export cannot carry stays a name and is reported`, `each font scope carries its
+characters`; (`ExportDialog.test.ts`): `the
 text choice shows only for the SVG tabs and is remembered`, `raster exports carry the
 embedded fonts`; E2E (`e2e/web/svg-export.spec.ts`): `an SVG export embeds fonts,
 converts text to outlines or keeps font names`

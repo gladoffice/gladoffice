@@ -3044,7 +3044,10 @@ export const en = {
     '* Probably not an open font. You are responsible for having the right to embed it.',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
-  'Only the characters used': 'Only the characters used',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': 'Info|document properties',
   'Title|document properties': 'Title|document properties',
   'Author|document properties': 'Author|document properties',

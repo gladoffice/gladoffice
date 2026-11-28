@@ -4,7 +4,8 @@
  * `embedDocxFonts`, and the reader of a file's stored setting and faces,
  * `readDocxFontEmbedding`. Each face is an obfuscated `word/fonts/font<N>.odttf`
  * (ECMA-376 Part 1, 17.8.1) named by a `w:embed*` slot of its `w:font` in the font table;
- * `w:embedTrueTypeFonts` and `w:saveSubsetFonts` in the settings hold the choice. The
+ * `w:embedTrueTypeFonts` and `w:saveSubsetFonts` in the settings hold the choice, and the
+ * document variable `GladOfficeFontScope` keeps Used slices, which Office cannot say. The
  * upstream docx engine reads these parts already (`readEmbeddedFonts`) and stays unchanged.
  */
 import { deobfuscateOdttf, isSfnt } from '@gladoffice/docx-engine'
@@ -14,6 +15,7 @@ import {
   DEFAULT_FONT_EMBED_SETTING,
   type EmbedFace,
   type FaceStyle,
+  type FontEmbedScope,
   type FontEmbedSetting,
   type StoredFace,
 } from '@gladoffice/platform/font-embed'
@@ -164,8 +166,9 @@ const sameBytes = (a: Uint8Array, b: Uint8Array): boolean =>
 
 /**
  * The setting a Word package stores and the faces it embeds (section 1): `embed` is
- * `w:embedTrueTypeFonts` (or a file that embeds faces without it), `subset` is
- * `w:saveSubsetFonts`, the families are those the font table embeds faces for.
+ * `w:embedTrueTypeFonts` (or a file that embeds faces without it), `scope` is Used slices
+ * by GladOffice's document variable, else Used characters when `w:saveSubsetFonts` is on
+ * and Whole font when it is off; the families are those the font table embeds faces for.
  */
 export function readDocxFontEmbedding(docx: Uint8Array): {
   setting: FontEmbedSetting
@@ -188,7 +191,11 @@ export function readDocxFontEmbedding(docx: Uint8Array): {
   return {
     setting: {
       embed: true,
-      subset: flagOn(settings, 'w:saveSubsetFonts'),
+      scope: SCOPE_VAR_SLICES.test(settings)
+        ? 'slices'
+        : flagOn(settings, 'w:saveSubsetFonts')
+          ? 'characters'
+          : 'font',
       families: [...new Set(stored.map((face) => face.family))],
     },
     stored,
@@ -236,11 +243,64 @@ function setSettingsFlag(xml: string, tag: string, on: boolean, before: string[]
   return xml.slice(0, at) + `<${tag}/>` + xml.slice(at)
 }
 
-function settingsXml(xml: string | undefined, setting: FontEmbedSetting, embedding: boolean) {
+/** GladOffice's own field for Used slices (section 1): a document variable Word keeps. */
+const SCOPE_VAR = 'GladOfficeFontScope'
+const SCOPE_VAR_TAG = new RegExp(`<w:docVar\\b[^>]*w:name="${SCOPE_VAR}"[^>]*/>`)
+const SCOPE_VAR_SLICES = new RegExp(`<w:docVar\\b(?=[^>]*w:name="${SCOPE_VAR}")[^>]*w:val="slices"`)
+/** CT_Settings children after w:docVars (and the w14…w16 extensions, which come last) */
+const AFTER_DOC_VARS = [
+  'w:rsids',
+  'm:mathPr',
+  'w:attachedSchema',
+  'w:themeFontLang',
+  'w:clrSchemeMapping',
+  'w:doNotIncludeSubdocsInStats',
+  'w:doNotAutoCompressPictures',
+  'w:forceUpgrade',
+  'w:captions',
+  'w:readModeInkLockDown',
+  'w:smartTagType',
+  'sl:schemaLibrary',
+  'w:shapeDefaults',
+  'w:doNotEmbedSmartTags',
+  'w:decimalSymbol',
+  'w:listSeparator',
+  'w1[4-9]:[A-Za-z]+',
+  'mc:AlternateContent',
+]
+
+/** `xml` with the scope variable set to Used slices (`on`) or removed, in CT_Settings order. */
+function setScopeVar(xml: string, on: boolean): string {
+  const tag = `<w:docVar w:name="${SCOPE_VAR}" w:val="slices"/>`
+  const existing = SCOPE_VAR_TAG.exec(xml)
+  if (existing) {
+    if (on) return existing[0] === tag ? xml : xml.replace(existing[0], tag)
+    // the variable gone; a w:docVars left empty goes too
+    return xml.replace(existing[0], '').replace(/<w:docVars>\s*<\/w:docVars>/, '')
+  }
+  if (!on) return xml
+  if (/<w:docVars\s*\/>/.test(xml))
+    return xml.replace(/<w:docVars\s*\/>/, `<w:docVars>${tag}</w:docVars>`)
+  if (xml.includes('</w:docVars>')) return xml.replace('</w:docVars>', `${tag}</w:docVars>`)
+  let at = xml.lastIndexOf('</w:settings>')
+  for (const next of AFTER_DOC_VARS) {
+    const m = new RegExp(`<${next}\\b`).exec(xml)
+    if (m && m.index < at) at = m.index
+  }
+  if (at < 0) return xml
+  return `${xml.slice(0, at)}<w:docVars>${tag}</w:docVars>${xml.slice(at)}`
+}
+
+function settingsXml(xml: string | undefined, scope: FontEmbedScope, embedding: boolean) {
   let out = xml ?? `${XML_DECL}<w:settings xmlns:w="${W_NS}"></w:settings>`
   out = setSettingsFlag(out, 'w:embedTrueTypeFonts', embedding, BEFORE_EMBED)
-  out = setSettingsFlag(out, 'w:saveSubsetFonts', embedding && setting.subset, BEFORE_SUBSET)
-  return out
+  out = setSettingsFlag(
+    out,
+    'w:saveSubsetFonts',
+    embedding && scope === 'characters',
+    BEFORE_SUBSET,
+  )
+  return setScopeVar(out, embedding && scope === 'slices')
 }
 
 /** `[Content_Types].xml` with an Override added or dropped, and the odttf Default as needed. */
@@ -311,7 +371,7 @@ export async function embedDocxFonts(
   const embedding = wanted.size > 0
   const oldSettings =
     pkg.settings && parts[pkg.settings] ? strFromU8(parts[pkg.settings]) : undefined
-  const newSettings = settingsXml(oldSettings, setting, embedding)
+  const newSettings = settingsXml(oldSettings, setting.scope, embedding)
   const settingsChanged = oldSettings === undefined ? embedding : newSettings !== oldSettings
   if (add.length === 0 && drop.length === 0 && !settingsChanged) return docx
 
