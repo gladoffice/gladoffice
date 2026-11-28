@@ -14,7 +14,7 @@ L’utilisateur a choisi ce style lui-même. Ne choisissez pas un autre univers 
 
 ## Images et illustration
 
-Les images doivent utiliser le médium et la technique du style choisi. N’utilisez des photos que si le style est lui-même photographique ; ne glissez pas vers une imagerie réaliste et institutionnelle parce que le projet est commercial.
+Réalisez les images avec le médium et la technique propres au style choisi. Réservez la photo aux styles photographiques. Le fait de vendre quelque chose ne justifie jamais un recours au réalisme.
 
 ### Kantha
 
@@ -141,113 +141,118 @@ Avec prefers-reduced-motion, ne gardez que les variations d’opacité ; un él�
 
 ### Obligatoire
 
-- L’univers visuel est déjà choisi par l’utilisateur dans ce document. Ne proposez pas un autre univers visuel et n’en changez pas.
-- Avant de commencer, écrivez pour vous une ligne : ce qu’est cette pièce, à qui elle s’adresse, où et sous quelle lumière elle sera utilisée.
-- Utilisez telles quelles les valeurs de variation, densité et énergie données dans ce document ; ne les recalculez pas.
-- Livrez la pièce complète. Pas d’espaces réservés, pas de « et ainsi de suite », pas de « le reste suit le même modèle ».
-- Le texte courant atteint au moins 4,5:1 contre ce qui se trouve réellement derrière lui ; le grand texte (24 px, ou 18,66 px en gras) au moins 3:1.
-- Le texte sur les images se pose sur la zone calme de l’image ou sur un voile de la couleur du fond.
-- Les niveaux de hiérarchie sont nettement distincts en taille, en graisse ou en couleur, au moins l’un des trois.
-- N’espacez jamais les lettres des écritures manuscrites ou scriptes.
-- Le chinois, le japonais, le coréen et les autres écritures utilisent une police native adaptée au style ; jamais de carrés de glyphes manquants.
-- La longueur de ligne du texte courant reste entre 45 et 75 caractères. Le texte courant à l’écran fait environ 16 px, celui des diapositives environ 24 pt, les petits caractères sur papier au moins 8 pt.
-- Floutée, l’image laisse lire dans l’ordre l’élément principal, l’élément secondaire et les groupes.
-- L’espacement est serré à l’intérieur des groupes et généreux entre eux, avec plus d’espace au-dessus d’un titre qu’en dessous.
-- Les pièces en plusieurs parties (sites, présentations, parcours d’app) utilisent plusieurs familles de mise en page, jamais la même sur des pages consécutives, une partie calme après une partie dense, et une vraie fin : une action, un contact ou une date.
-- Les images utilisent le médium et la technique du style choisi. N’utilisez des photos que si le style est lui-même photographique ; ne glissez pas vers une imagerie réaliste et institutionnelle parce que le projet est commercial.
-- Un seul langage visuel : même médium, même lumière, même étalonnage. Pour les styles de collage, la même méthode de collage.
-- Pas de fausses captures de produit faites de rectangles.
-- Pas de texte dessiné dans les images, pas de vraies marques, pas de personnes identifiables, pas d’imitation d’un artiste vivant nommé.
-- Un logo repose sur une seule idée et reste lisible à 48 px.
-- Quand le style autorise l’illustration SVG, chaque SVG passe le contrôle de qualité décrit dans ce document.
-- Utilisez un contenu réel et précis : noms, lieux, dates et prix adaptés au public. Jamais de lorem ipsum, de John Doe, d’Acme ou de Nexus.
-- N’employez pas de remplissage marketing comme elevate, seamless, unleash, next-gen, revolutionize, empower, supercharge, cutting-edge, world-class ou game-changer, ni leurs équivalents français.
-- N’inventez pas de données précises ni d’arguments commerciaux comme des clients, des prix ou des performances ; les données de démonstration sont signalées comme exemples.
-- Relisez chaque texte visible et corrigez ce qui est fautif, vague ou mignon mais faux.
-- Construisez toute la pièce d’abord, chaque page, état et image, avant d’en juger quoi que ce soit. Relisez-la ensuite une fois face à ce document, listez chaque problème et corrigez-les en une fois. Regardez encore une fois puis arrêtez : deux passes au plus, car le polissage sans fin use le caractère.
-- Posez deux questions à la pièce finie : arrêterait-elle quelqu’un qui fait défiler ? Le vrai sujet y est-il visiblement, plutôt qu’un substitut générique ?
-- Demandez-vous si le style choisi est exécuté fidèlement, ou s’il a été discrètement corrigé vers plus institutionnel, plus réaliste ou plus retenu que ce que l’utilisateur a choisi. Si c’est le cas, remettez le style choisi.
-- Chaque diapositive a une seule tâche : une idée, un graphique ou une image avec un seul propos, pour que le public ne lise et n’écoute jamais deux choses à la fois.
-- Les notes de l’orateur portent ce que la diapositive ne dit pas, pour qu’elle reste dépouillée.
-- Les graphiques sont tracés à partir des vraies proportions, avec des étiquettes directement sur les données plutôt qu’une légende à décoder.
-- Le texte des diapositives fait environ 24 pt ou plus, lisible du fond de la salle.
+- Prenez le style, le style d’accent et le Tempérament ci-dessus comme cahier des charges de l’utilisateur. Restez dans cet univers visuel et ne glissez jamais vers une version plus prudente, plus institutionnelle, plus réaliste ou plus discrète que celle choisie.
+- Avant la première mise en page, notez pour vous en une ligne le livrable, son public, ainsi que le lieu et la lumière dans lesquels il sera vu (une projection dans une salle éclairée, un téléphone dans un train, une feuille punaisée au mur).
+- Appliquez à l’identique les trois réglages ci-dessus, variation, densité et énergie, sans les ramener vers le milieu.
+- Livrez le résultat complet, avec toutes les pages, tous les écrans, toutes les sections et toutes les images nécessaires. Ne laissez aucun contenu provisoire ni mention comme « etc. » ou « suite ici ».
+- Suivez les critères WCAG. Mesurez le contraste sur la couleur qui se trouve juste derrière le texte, indépendamment du fond de page. Exigez au moins 4.5:1 pour le texte courant et 3:1 pour les grands caractères (à partir de 24 px, ou de 18.66 px en gras).
+- Sur une photo ou une illustration, placez le texte sur une zone calme et uniforme ou sur un voile de la couleur du fond. Respectez le seuil de contraste même à l’endroit le plus chargé de l’image.
+- Distinguez deux niveaux voisins par le corps, la graisse, la couleur ou plusieurs de ces critères. S’ils se présentent exactement de la même façon, ils ne forment qu’un seul niveau.
+- N’augmentez jamais l’approche des polices script ou manuscrites.
+- Pour un texte non latin, utilisez une police conçue pour son système d’écriture. Aucun caractère ne doit s’afficher sous forme de carré de remplacement.
+- Limitez le texte courant à 45-75 caractères par ligne.
+- Prévoyez des corps minimaux d’environ 16 px pour le texte courant à l’écran et d’environ 24 pt sur les diapositives. Ne descendez jamais sous 8 pt à l’impression.
+- Floutez la page ou plissez les yeux. Vous devez encore distinguer, dans cet ordre, l’élément principal, le second et les groupes.
+- Montrez ce qui va ensemble par l’espacement. Serrez les éléments d’un groupe, espacez les groupes et rapprochez chaque titre du texte qu’il introduit davantage que du texte qui le précède.
+- Dans un livrable de plusieurs pages, changez la mise en page d’une page à l’autre pour qu’aucune paire de pages consécutives n’ait la même. Faites suivre chaque page dense d’une page plus calme.
+- Terminez un livrable de plusieurs pages par quelque chose de concret, comme une date, un contact ou une prochaine étape.
+- Réalisez chaque image avec le médium et la technique du style choisi. Réservez les photos aux styles photographiques. Un projet commercial ne justifie pas de glisser vers le réalisme des banques d’images.
+- Gardez le même langage visuel dans tout le livrable. Utilisez un seul médium, un seul type de lumière et un seul traitement colorimétrique. En collage, utilisez aussi une seule méthode de découpe et d’assemblage.
+- Gardez les images générées sans texte. Ne montrez ni marques réelles ni personnes identifiables. N’imitez pas la manière d’un artiste vivant en le nommant et ne fabriquez pas de fausses captures d’écran de produits en assemblant des rectangles.
+- Montrez dans l’image principale le sujet lui-même, l’objet ou l’activité dont traite le livrable. Représentez-le selon les codes du style et donnez-lui assez de place pour qu’il reste reconnaissable quand l’image fait 300 px de large. Les décors typiques du style peuvent encadrer le sujet sans jamais le remplacer.
+- Construisez le logo autour d’une seule idée et vérifiez qu’il reste reconnaissable à 48 px de large. Utilisez des illustrations SVG seulement si le style le permet et soumettez chacune au contrôle SVG de ce document.
+- Écrivez un contenu réel et adapté à son public, avec les vrais prix, dates, lieux et noms. Écartez le texte de remplissage et les noms génériques utilisés comme bouche-trous.
+- Écartez les formules marketing creuses comme « sans friction », « libérez le potentiel », « sublimez », « donnez les moyens d’agir », « révolutionnez », « à la pointe », « passez au niveau supérieur » et « changez la donne ».
+- Ne publiez de chiffres précis, de récompenses, de résultats de référence et de nombres de clients que si l’utilisateur les a fournis. Signalez clairement toute donnée utilisée à titre d’exemple par la mention « exemple ».
+- Utilisez la langue indiquée par l’utilisateur. À défaut, reprenez celle du texte qu’il a fourni, puis, en l’absence de texte, celle de sa demande, même si le sujet se situe à l’étranger. Ne changez pas de langue de votre propre initiative.
+- Relisez tout ce que le public peut voir, y compris les pieds de page, les légendes, les libellés et les boutons.
+- Terminez l’ensemble du livrable, avec toutes ses pages, tous ses états et toutes ses images, avant de l’évaluer. Comparez-le à ce document en un seul passage, relevez tous les défauts et corrigez-les en une fois. Relisez encore une fois, puis arrêtez-vous. Un troisième passage ne ferait qu’affadir le style.
+- Vérifiez deux choses à la relecture : une personne qui passe devant s’arrêterait-elle ? Le vrai sujet est-il visible, sans être remplacé par un élément générique ?
+- Vérifiez aussi si le style choisi par l’utilisateur a dérivé vers une version plus prudente. Si c’est le cas, rétablissez-le aux endroits concernés.
+- Si un dessin ou un trait traverse du texte, déplacez-le ou redimensionnez-le. Gardez cet élément et réutilisez l’espace ainsi libéré.
+- Donnez à chaque diapositive une seule fonction. Présentez une idée ou faites passer un seul message avec un graphique ou une image. Placez tout ce que la diapositive écarte dans les notes de présentation.
+- Tracez les graphiques en respectant les proportions réelles. Placez les libellés directement sur les données, sans passer par une légende.
+- Ne descendez pas sous 24 pt environ pour le texte courant.
+- Faites des chiffres de l’utilisateur le visuel, en grand et dans leurs proportions réelles. Pour un dénombrement, dessinez autant de marques que d’unités. Pour des parts, utilisez une grille de carrés.
+- Placez une seconde masse visuelle à côté de chaque titre. Les deux doivent occuper ensemble environ les deux tiers de la diapositive.
 
 ### Par défaut
 
 En cas de conflit avec le style choisi ci-dessus, le style choisi l’emporte.
 
-- Nommez un geste signature, la seule chose qu’on décrira une heure plus tard, et dépensez-y votre audace. Pour les styles denses ou de collage, la signature peut être la plénitude elle-même.
-- Entre raffiné et affirmé, choisissez l’affirmé, sauf si le tempérament choisi est retenu ou doux ; alors le raffinement l’emporte.
-- Choisissez clair ou sombre selon la vraie scène d’usage ; ce document donne déjà un mode par défaut et les deux jeux.
-- Laissez la couleur occuper des zones entières plutôt que de petits accents dispersés, sauf si le style choisi repose sur la couleur dispersée.
-- Gardez un accent verrouillé et identique partout, sauf si la structure comporte plusieurs accents par nature.
-- Gardez la saturation sous environ 80 %, sauf si la tonalité choisie est vive ou néon ou le tempérament exagéré.
-- Sur un champ coloré, tirez le texte secondaire de la teinte de ce champ plutôt que d’un gris générique.
-- Sans choix de l’utilisateur, évitez les dégradés violet vers bleu, le néon sur presque noir, les lueurs, le texte en dégradé, le verre décoratif, les fonds noir pur et l’association fond crème, serif très contrasté et terre cuite. Les couleurs choisies par l’utilisateur dans ce document ne sont jamais limitées par ces rappels.
-- Chaque niveau fait environ 1,3 fois le suivant, le titre souvent deux à trois fois le texte.
-- Les titres tiennent sur deux ou trois lignes au plus.
-- L’approche du titrage se situe entre −0,01 et −0,03 em, sauf si la police a son propre espacement, comme les polices pixel ou rétro condensées.
-- Si vous ajoutez une police au-delà de celles données ici, évitez les choix réflexes (Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins).
-- Utilisez une voix de titrage, une police de texte et au plus une police d’accent, et marquez l’emphase avec l’italique ou le gras de la même famille.
-- Réservez la chasse fixe au code, aux données et aux mesures, sauf pour les styles terminal ou micro-informatique.
-- L’ouverture énonce l’idée à l’échelle qu’a le sujet dans la vie plutôt qu’un en-tête générique, sauf pour les mises en page denses.
-- Un geste dominant par vue ; pour les styles maximalistes ou à autocollants, un centre visuel à la place.
-- Préférez l’équilibre asymétrique, sauf si la mise en page choisie est centrée ou si le style repose sur la symétrie.
-- N’imbriquez pas de cartes et ne bâtissez pas la structure sur des rangées de cartes identiques icône, titre et texte, sauf si le style choisi le fait exprès.
-- Une grille a autant de cellules que de contenus ; les styles suisse ou Bauhaus peuvent utiliser des cellules vides dans la composition.
-- Les images sont précises et viennent du monde matériel du sujet, sauf si le style est abstrait ou surréaliste.
-- Incluez au moins une image à la composition audacieuse, sauf si le tempérament est retenu ou doux.
-- Évitez les cliparts faits de formes simples et les dégradés ou taches à la place des images, sauf si le style choisi repose sur des formes simples ou des champs de couleur.
-- Évitez les symboles de logo génériques comme les éclairs, blasons, étincelles ou animaux pris au hasard, sauf si le style appelle des écussons ou des marques ludiques.
-- Évitez la cadence aphoristique (« Pas un outil. Un partenaire. ») sauf si le style ou la voix littéraire choisis l’emploient.
-- Gardez un seul registre par pièce, avec un titre court et une ligne d’appui courte ; les sections tempérament et littérature de ce document fixent la voix.
-- Si possible, demandez à un relecteur neuf, qui n’a pas vu la construction, de nommer les trois points les plus faibles. Corrigez exactement ces trois-là et arrêtez.
-- Utilisez une seule famille de transitions pour toute la présentation.
-- Ne construisez des apparitions progressives que là où l’orateur révèle vraiment quelque chose.
-- Laissez aux zones de texte de la place pour une phrase réelle un peu plus longue que le brouillon.
+- Choisissez un seul élément signature qui reste en mémoire, par exemple une figure surdimensionnée, un objet dessiné, un cadrage marquant ou un aplat de couleur. Concentrez l’audace sur cet élément. Dans un collage ou un style dense, la densité peut tenir ce rôle.
+- Si vous hésitez entre une solution prudente et un parti pris affirmé, optez pour le second, sauf si le Tempérament ci-dessus est retenu ou doux.
+- Choisissez le mode clair ou sombre selon les conditions de consultation. Les deux palettes et le mode de préférence sont indiqués plus haut. Reprenez la palette correspondante telle quelle.
+- Réservez la couleur aux grandes surfaces, comme un bandeau, un aplat ou un fond entier. Évitez de disperser de petites touches, sauf si le style repose précisément sur cette dispersion.
+- Utilisez une seule couleur d’accent et gardez exactement la même valeur partout, sauf si la palette ci-dessus a été conçue avec plusieurs accents.
+- Maintenez la saturation sous environ 80 %, sauf pour les tons vifs ou néon ou si le Tempérament choisi est exagéré.
+- Sur un aplat coloré, composez le texte secondaire dans une nuance plus claire ou plus sombre de cet aplat. Écartez le gris neutre.
+- Si l’utilisateur n’a choisi aucune couleur, évitez les clichés chromatiques des créations générées signalés dans la liste ci-dessous. Les couleurs choisies par l’utilisateur échappent à toutes les règles de cette section.
+- Échelonnez les corps avec un rapport proche de 1.3. Un titre fait généralement deux à trois fois le corps du texte courant.
+- Limitez un titre à trois lignes, de préférence deux.
+- Resserrez légèrement l’approche des grands corps (de -0.01 à -0.03 em), sauf pour les polices dont l’espacement fait partie du dessin, comme les caractères rétro condensés ou pixel.
+- Si vous ajoutez une police à celles déjà fournies, écartez Inter, Roboto, Open Sans, Montserrat, Poppins, Lato, Playfair Display et Space Grotesk.
+- Limitez-vous à une police pour les grands textes, une de texte courant et au plus une d’accent. Pour mettre en valeur, utilisez l’italique ou le gras au sein de la famille.
+- Réservez les polices à chasse fixe aux mesures, aux données et au code, sauf dans les styles inspirés des terminaux ou des débuts de l’informatique.
+- Sauf dans les mises en page denses en informations, présentez d’emblée l’idée à son échelle réelle (un arbre sur toute sa hauteur, une main à taille réelle). Évitez l’en-tête passe-partout.
+- Faites dominer un seul élément par vue. Dans les styles maximalistes ou à base d’autocollants, prévoyez un seul centre visuel.
+- Équilibrez la composition par l’asymétrie, sauf si le style est symétrique ou la mise en page centrée.
+- Évitez de structurer le contenu avec des cartes imbriquées ou une rangée de cartes identiques contenant chacune une icône, un titre et du texte, sauf si c’est le principe même du style.
+- Prévoyez une cellule par élément de contenu dans la grille, sans cellule de remplissage. Les styles suisse et Bauhaus peuvent laisser des cellules vides à dessein.
+- Montrez des éléments concrets de l’environnement réel du sujet, comme l’outil, la pièce, la plante ou la machine réellement en jeu. Les styles abstraits et surréalistes font exception.
+- Composez au moins une image avec audace, par exemple avec un cadrage serré, un angle inhabituel ou une grande échelle, sauf si le Tempérament est retenu ou doux.
+- Dessinez les objets de façon à rendre leur construction visible. Ne les réduisez pas à des symboles faits de formes élémentaires, de dégradés ou de taches informes, sauf dans les styles à base d’aplats ou de formes géométriques simples.
+- Écartez des logos les signes convenus comme l’ampoule, la virgule dynamique, les anneaux entrelacés, le globe ou la flèche vers le haut, sauf si le style appelle des signes ludiques ou des emblèmes de type badge.
+- Évitez les slogans hachés en deux fragments, sauf si le ton du style repose sur cette tournure.
+- Gardez le même registre partout. Faites suivre un titre court d’une seule ligne d’appui, elle aussi brève.
+- Réglez la voix sur les sections « Ton des textes » et « Tempérament » ci-dessus.
+- Si une personne extérieure à la réalisation peut relire le livrable, demandez-lui de relever les trois points les plus faibles. Corrigez ces trois points et terminez.
+- Employez une seule famille de transitions dans toute la présentation.
+- N’ajoutez une apparition progressive que si la personne qui présente révèle réellement quelque chose par étapes.
+- Dimensionnez chaque zone de texte pour qu’une ligne du texte définitif un peu plus longue que le brouillon y tienne encore.
 
 ## À ne pas faire
 
-- De fausses captures de produit faites de rectangles
-- Du texte dessiné dans les images
-- Des marques réelles, des personnes identifiables ou l’imitation d’un artiste vivant nommé dans les images
-- Des données précises et des arguments commerciaux inventés (clients, prix, performances)
-- Un petit surtitre en capitales espacées au-dessus des titres
-- Des numéros de section décoratifs (01 —, 001 · À propos), sauf si l’ordre est une information
-- Des mentions de pagination (02 / 06) et de version (v2.0, BETA)
-- Des tirets longs ou demi-cadratins comme séparateurs dans un texte anglais ; la ponctuation propre aux autres langues reste permise
-- Des enchaînements de mots séparés par des points médians (A · B · C · D)
-- Des pastilles d’état décoratives, et des mires ou grilles dessinées seulement pour faire « design »
-- Du texte vertical pivoté sur les côtés et des bandeaux de mots décoratifs
-- Des étiquettes posées sur les images, et de faux crédits photo décoratifs
-- Des rangées de pavés de couleur vides
-- Des ombres portées dures, décalées et sans flou
-- Une épaisse bande de couleur sur un côté d’une carte ou d’un encadré
-- Des emoji ou des glyphes Unicode à la place des icônes
-- Des cartes imbriquées dans des cartes
-- Trois cartes identiques ou plus « icône + titre + texte » comme structure principale
-- Des cases vides laissées pour compléter une grille
-- Du texte en dégradé
-- Des halos lumineux et des anneaux colorés sans décalage
-- Le dégradé violet vers bleu par défaut (ne s’applique pas aux couleurs choisies ci-dessus)
-- Du cyan ou du néon sur un fond presque noir (ne s’applique pas aux couleurs choisies ci-dessus)
-- Du verre dépoli décoratif
-- Un fond noir pur #000000 (ne s’applique pas aux couleurs choisies ci-dessus)
-- La palette « IA de bon goût » : fond crème ou beige, serif très contrasté, accent terre cuite, laiton ou sang-de-bœuf (ne s’applique pas aux couleurs choisies ci-dessus)
-- Les polices de titrage réflexes : Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins
-- Une police à chasse fixe utilisée comme déguisement « technique »
-- Des cliparts faits de formes simples présentés comme des illustrations
-- Des dégradés, des aplats ou des tuiles d’icônes à la place d’une image
-- Préférer l’asymétrie ; ne centrer que les manifestes, invitations et certificats
-- Un seul geste dominant par écran
+- Fausses captures d’écran de produits assemblées à partir de rectangles
+- Texte dessiné dans les images générées
+- Marques réelles, personnes identifiables et imitation de la manière d’un artiste vivant en le nommant
+- Chiffres précis et allégations commerciales inventés, comme des nombres de clients, des récompenses ou des résultats de référence
+- Minuscules libellés en capitales à l’approche élargie au-dessus des titres
+- Numéros de section décoratifs comme « 01 — » quand l’ordre ne transmet aucune information
+- Mentions de version comme v2.0 ou BETA et compteurs de page comme « 02 / 06 » utilisés comme ornements
+- Tirets cadratins et demi-cadratins qui séparent des segments de phrase dans un texte anglais (les autres langues gardent leur ponctuation, comme le —— chinois)
+- Bandes de mots reliés par des points médians
+- Pastilles de statut, réticules et lignes de grille purement décoratifs
+- Textes latéraux tournés à la verticale et bandeaux de mots décoratifs
+- Étiquettes en forme de pilule par-dessus les images et crédits photo inventés pour faire joli
+- Rangées de blocs colorés vides
+- Ombres portées décalées à bord net, sans flou
+- Épaisse bande de couleur le long d’un bord d’un encadré ou d’une carte
+- Émojis ou symboles Unicode à la place d’icônes
+- Cartes imbriquées dans d’autres cartes
+- Structure principale faite d’au moins trois cartes identiques contenant chacune une icône, un titre et du texte
+- Cellules vides laissées dans le seul but de compléter une ligne de grille
+- Texte rempli d’un dégradé
+- Halos lumineux et anneaux colorés sans décalage
+- Dégradé violet-bleu convenu (ne s’applique pas aux couleurs choisies ci-dessus)
+- Cyan ou couleurs néon sur fond presque noir (ne s’applique pas aux couleurs choisies ci-dessus)
+- Panneaux en verre dépoli purement décoratifs
+- Fond noir pur #000000 (ne s’applique pas aux couleurs choisies ci-dessus)
+- Recette « élégante » par défaut des créations générées : fond crème ou beige, police à empattements aux pleins et déliés très contrastés et accent sang-de-bœuf, laiton ou terre cuite (ne s’applique pas aux couleurs choisies ci-dessus)
+- Polices par défaut surexploitées : Inter, Roboto, Open Sans, Montserrat, Poppins, Lato, Playfair Display et Space Grotesk
+- Caractères à chasse fixe utilisés uniquement pour donner un air technique
+- Cliparts assemblés à partir de formes élémentaires et présentés comme des illustrations
+- Vignettes à icônes, aplats ou dégradés à la place d’une image
+- Équilibrez les mises en page par l’asymétrie. Réservez le centrage aux certificats, aux invitations et aux manifestes.
+- Donnez à chaque vue un seul élément dominant.
 
 Jamais, quel que soit le style :
 
-- Les images liées à des rituels religieux autochtones ou à des savoirs restreints : peinture à points et motifs sacrés aborigènes, tā moko maori, peintures de sable et parures sacrées amérindiennes, nierika huichol ; peintures religieuses comme les thangka
-- Les icônes religieuses employées comme décor : icônes, bouddhas, divinités, écritures saintes. Dunhuang, Byzance ou l’ornement thaï n’apportent que couleurs, lignes et motifs, jamais de figures sacrées
-- Les symboles de haine et militaristes : la croix gammée et ses variantes, les rayons du Soleil levant, le drapeau confédéré, les runes nordiques détournées par des extrémistes
-- La propagande politique : emblèmes et slogans de partis. Le constructivisme, le réalisme socialiste et les mosaïques soviétiques n’apportent que composition et couleurs
-- Le style personnel d’artistes vivants, les personnages protégés et les marques réelles. Nommer des mouvements, des époques, des régions et des techniques, jamais des personnes
+- Tout visuel tiré de rites ou de savoirs autochtones à accès restreint, et toute peinture religieuse : peinture à points et motifs sacrés des Aborigènes d’Australie, nierika des Huichols, thangkas, tatouages māoris tā moko, parures sacrées et peintures de sable des peuples autochtones d’Amérique du Nord.
+- Bouddhas, divinités, textes sacrés ou icônes religieuses utilisés comme décor. Empruntez aux ornements thaïs, de Dunhuang et byzantins leurs couleurs, leurs lignes et leurs motifs, en écartant leurs figures sacrées.
+- Symboles de haine ou de militarisme : drapeau confédéré, croix gammée sous toutes ses formes, rayons du drapeau du Soleil levant et runes nordiques telles que les utilisent les extrémistes.
+- Slogans et emblèmes de partis et autres formes de propagande politique. Ne reprenez des mosaïques soviétiques, du réalisme socialiste et du constructivisme que les couleurs et la composition.
+- Marques réelles, personnages protégés par le droit d’auteur et manière personnelle de tout artiste vivant. Référez-vous aux techniques, aux régions, aux époques et aux mouvements, jamais aux personnes.
 
 ## Images de référence
 

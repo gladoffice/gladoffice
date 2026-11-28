@@ -1,16 +1,17 @@
 ---
 id: medium-app
 dimension: base
-name: "Apps móviles"
-summary: "Reglas de usabilidad para pantallas de apps."
+name: "Aplicaciones móviles"
+summary: "Reglas para las pantallas de aplicaciones móviles, con estados, formularios, maquetación en pantallas pequeñas, movimiento y convenciones de la plataforma."
 ---
 
 ## Obligatorio
-- Cada elemento interactivo tiene todos sus estados: pulsado, foco, desactivado, carga, vacío y error, cada uno diseñado en lugar de usar valores predeterminados, con estados de error y vacío que indican qué hacer después.
-- Las etiquetas se sitúan encima de sus campos, y cada botón nombra exactamente lo que hace, como Guardar cambios en lugar de Enviar.
-- Las pantallas usan una sola columna limpia que sigue siendo legible en el teléfono más pequeño compatible.
+- Diseña todos los estados de cada elemento interactivo: error, vacío, carga, desactivado, foco y pulsado.
+- En un estado vacío o de error, indica al usuario qué puede hacer a continuación.
+- Pon la etiqueta encima de cada campo. Nombra los botones según la acción exacta que ejecuten.
+- Maqueta las pantallas en una sola columna que siga siendo legible en el teléfono más pequeño que admita la aplicación.
 
 ## Por defecto
-- El movimiento explica los cambios de estado y la navegación; los estilos de movimiento lúdicos pueden dar personalidad a las entradas y pulsaciones.
-- Aplica el tema a las partes que suelen olvidarse: selección, foco y barras del sistema.
-- Haz que las zonas táctiles midan al menos 44 por 44 puntos, respeta las áreas seguras y los tamaños de texto del sistema, y mantén la navegación en el mismo sitio en todas las pantallas.
+- Usa el movimiento para aclarar la navegación y los cambios de estado. En los estilos de movimiento lúdico, úsalo también para aportar personalidad si procede.
+- Cuida el diseño de las barras del sistema, el foco y la selección de texto.
+- Usa áreas táctiles de al menos 44 x 44 pt. Respeta las áreas seguras y el tamaño de texto que el usuario haya elegido en el sistema. Mantén la navegación en el mismo lugar fijo en todas las pantallas.

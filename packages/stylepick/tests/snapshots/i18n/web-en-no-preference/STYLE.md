@@ -13,7 +13,7 @@ The user chose this style themselves. Do not pick a different visual world, and 
 
 ## Imagery and illustration
 
-Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
+Pictures here are made the way this style makes them, in its own medium and by its own technique. A photograph appears only if the style is a photographic one; selling something never justifies a turn toward realism.
 
 ### Collagraph
 
@@ -118,115 +118,119 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ### Must
 
-- The visual world is already chosen by the user in this document. Do not propose or switch to a different visual world.
-- Write one line for yourself before starting: what this piece is, who it is for, and where and under what light it will be used.
-- Use the variance, density and energy values given in this document as they are; do not re-derive them.
-- Deliver the complete piece. No placeholders, no "and so on", no "the rest follows the same pattern".
-- Body text reaches at least 4.5:1 against what is actually behind it; large text (24 px, or 18.66 px bold) at least 3:1.
-- Text over images sits on the image's quiet area or on a scrim of the ground colour.
-- Hierarchy levels are clearly distinct in size, weight or colour, at least one of the three.
-- Never letterspace handwritten or script faces.
-- Chinese, Japanese, Korean and other scripts use a native font that suits the style; no missing-glyph boxes anywhere.
-- Body measure stays between 45 and 75 characters. Body text on screens is about 16 px, slide body text about 24 pt, small print on paper at least 8 pt.
-- Blurred, the primary element, the secondary element and the groups still read in order.
-- Spacing is tight inside groups and generous between them, with more space above a heading than below it.
-- Multi-part pieces (sites, decks, app flows) use several layout families, never the same layout on consecutive pages, a quiet part after a dense one, and a real close: an action, a contact or a date.
-- Images use the chosen style's medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
-- One visual language throughout: the same medium, light and colour grade. For collage styles, the same collage method.
-- No fake product screenshots built from rectangles.
-- No text baked into images, no real brands, no identifiable people, no imitation of a named living artist.
-- A logo is built on one idea and still reads at 48 px.
-- When the style allows SVG illustration, every SVG passes the quality check described in this document.
-- Use real, specific content: names, places, dates and prices that fit the audience. Never lorem ipsum, John Doe, Acme or Nexus.
-- Do not use marketing filler such as elevate, seamless, unleash, next-gen, revolutionize, empower, supercharge, cutting-edge, world-class or game-changer.
-- Do not invent precise data or commercial claims such as customers, awards or benchmarks; demonstration data is labelled as an example.
-- Re-read every visible string and fix anything broken, vague or cute-but-wrong.
-- Build the whole piece first, every page, state and image, before judging any of it. Then review it once against this document, list every problem, and fix them in one batch. Look once more and stop: two review rounds at most, because endless polishing wears the character away.
-- Ask two questions of the finished piece: would this stop someone scrolling past, and is the actual subject visibly in it rather than a generic stand-in?
-- Ask whether the chosen style is executed faithfully, or whether it has quietly been corrected toward something more corporate, more realistic or more restrained than the user chose. If it has, put the chosen style back.
-- The first screen shows what it is, why it matters and one primary action, in the chosen world's own vocabulary.
-- Every interactive element has hover, focus, disabled, loading, empty and error states.
-- Labels sit above inputs. Buttons say exactly what they do and never wrap at desktop width.
-- The layout collapses cleanly to one column on phones.
-- Respect prefers-reduced-motion.
+- The style, accent style and temperament above are the user's brief. Stay in that visual world, and never let it slide toward something more cautious, more businesslike, more lifelike or quieter than chosen.
+- Before the first layout, note one line for yourself: the piece, its audience, and the place and light it will be viewed in (a projector in a lit room, a phone on a train, a sheet pinned to a wall).
+- Use the three dials above exactly as set; do not pull them toward the middle.
+- Hand over the complete piece, with every page, screen, section and picture it needs. Nothing is left as a placeholder, an "etc." or a "more here".
+- Contrast follows WCAG and is measured on the colour directly behind the text, not the page ground: body text needs 4.5:1 or more, large text (from 24 px, or from 18.66 px bold) 3:1 or more.
+- Text laid over a photograph or illustration goes on a quiet, even area of it or on a scrim in the ground colour, and must still meet the contrast floor where the picture is busiest.
+- Neighbouring hierarchy levels must differ in size, weight or colour, in one of these or more; if two levels look identical, they are really a single level.
+- Script and handwritten faces never get extra letter-spacing.
+- Non-Latin text uses a font designed for its own script, with no character falling back to a missing-glyph box.
+- Running text stays at 45-75 characters per line.
+- Minimum sizes: around 16 px for screen body text, around 24 pt on slides, and 8 pt as the absolute floor in print.
+- Blur the page or squint at it: the main element, then the second, then the groups must still be read in that order.
+- Let spacing show what belongs together: close within a group, wide between groups, and a heading sits nearer the text it introduces than the text before it.
+- Across several pages, change the layout from page to page so no two neighbours share one, and let a calm page come after each dense one.
+- Close a multi-page piece on something concrete, such as a date, a contact or a next step.
+- Every picture uses the medium and technique of the chosen style. Photographs belong to photographic styles alone; a commercial project is no reason to drift into stock-like realism.
+- The whole piece speaks one visual language: one medium, one kind of light, one colour grade, and for collage a single method of cutting and joining.
+- Generated images contain no text. Show no real brands and no people who could be identified, copy no living artist's manner by name, and build no mock product screenshots from rectangles.
+- The main picture shows the subject itself, the actual object or activity the piece is about, drawn in the style's own manner and large enough to recognise at 300 px wide. The style's customary scenery may frame the subject but never stands in for it.
+- Marks and drawings pass their tests: a logo rests on a single idea and still reads at 48 px wide, and an SVG illustration, used only where the style permits it, passes this document's SVG check.
+- Content is real and specific to its audience: actual prices, dates, places and names, with no filler text and no stock placeholder names.
+- Leave out hollow marketing words: seamless, unlock, elevate, empower, revolutionise, cutting-edge, next-level, game-changing.
+- Precise numbers, awards, benchmarks and customer counts appear only when the user supplied them; any sample data carries a visible "example" label.
+- Language: use the one the user names; failing that, the language of the copy they supplied; failing that, the language of their request, even when the subject lies abroad. Do not change language on your own initiative.
+- Proofread every string a viewer can see, footers, captions, labels and buttons included.
+- Finish the whole piece before judging it: every page, state and picture. Then compare it with this document in a single pass, write down all the faults, repair them in one go, take one more look and stop; a third round only wears the style away.
+- During review, test two things: would someone walking past pause for it, and does the actual subject appear, not an anonymous substitute?
+- Test also whether the user's style has drifted toward something safer; where it has, put it back.
+- When a drawing or line runs across text, shift or resize it; deleting it is not a fix. Any space the change frees gets used again.
+- Within the first screen, in the style's own vocabulary, a visitor learns what this is and why it matters and sees one main action.
+- Each interactive element gets designed states for error, empty, loading, disabled, focus and hover.
+- Put each field's label on top of it. Button text states the precise result of pressing it, and at desktop width it never breaks onto a second line.
+- On phones the page becomes one clean column.
+- Honour prefers-reduced-motion.
 
 ### Defaults
 
 Where any of these conflict with the style chosen above, the chosen style wins.
 
-- Name one signature move, the single thing someone will remember an hour later, and spend boldness there. For dense or collage styles the signature can be the fullness itself.
-- When torn between refined and committed, commit, unless the chosen temperament is restrained or gentle, in which case refinement wins.
-- Choose light or dark from the real use scene; this document already gives a default mode and both sets.
-- Let colour own whole regions rather than scattering small accents, unless the chosen style is built on scattered colour.
-- Keep one accent locked and identical everywhere, unless the scheme has several accents by design.
-- Keep saturation below about 80 percent unless the chosen tone is vivid or neon or the temperament is exaggerated.
-- On a coloured field, take secondary text from that field's hue rather than generic grey.
-- Without a user choice, avoid purple-to-blue gradients, neon on near-black, glows, gradient text, decorative glass, pure black grounds, and the cream, high-contrast serif and terracotta combination. Colours the user chose in this document are never limited by these reminders.
-- Each level is about 1.3 times the next, with the headline often two to three times the body.
-- Headlines break into two or three lines at most.
-- Display tracking sits between -0.01 and -0.03 em, unless the face has its own spacing, such as pixel or condensed retro faces.
-- If you add a face beyond those given here, avoid the reflex choices (Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins).
-- Use one display voice, one text face and at most one accent face, and emphasise with the same family's italic or bold.
-- Keep monospace for code, data and measurements, unless the style is a terminal or early-computer style.
-- The opening states the idea at the scale the subject has in life rather than a generic header, unless the layout is information-dense.
-- One dominant move per view; for maximalist or sticker-like styles, one visual centre instead.
-- Prefer asymmetric balance, unless the chosen layout is centred or the style is built on symmetry.
-- Do not nest cards, and do not build the structure from rows of identical icon, heading and text cards, unless the chosen style does so on purpose.
-- A grid has as many cells as content; Swiss or Bauhaus styles may use empty cells as part of the composition.
-- Images are specific and come from the subject's own material world, unless the style is abstract or surreal.
-- Include at least one image with a bold composition, unless the temperament is restrained or gentle.
-- Avoid clip art assembled from basic shapes and gradients or blobs standing in for images, unless the chosen style is built from simple shapes or colour fields.
-- Avoid generic logo symbols such as lightning bolts, crests, sparkles or random animals, unless the style calls for badges or playful marks.
-- Avoid the aphoristic cadence ("Not a tool. A partner.") unless the chosen style or literary voice uses it.
-- Keep one register per piece, with a short headline and a short supporting line; the temperament and literary sections of this document set the voice.
-- If you can, ask a fresh reviewer who did not see the build to name the three weakest things. Fix exactly those three and stop.
-- Motion is one orchestrated moment with a reason (hierarchy, story, feedback or state change), easing out from an already-visible state; playful motion styles may be livelier.
-- Theme the parts people forget: selection, focus rings, scrollbars, link underlines and tabular numerals.
-- Use one theme per page.
+- Pick a single signature element people will remember (an oversized figure, a drawn object, a striking crop, a colour field) and concentrate the boldness in it. For collage or dense styles, the density can serve as that element.
+- Between careful and committed, go committed, except when the temperament above is restrained or gentle.
+- Pick light or dark by where the piece will be seen; both colour sets and a preferred mode are given above, so take the matching set unchanged.
+- Spend colour on big areas (a band, a field, a whole background) instead of scattering small spots, unless scattered colour is what the style is made of.
+- Use one accent, with exactly the same value wherever it appears, unless the scheme above was designed with several.
+- Saturation stays below roughly 80 %, except for vivid or neon tones or an exaggerated temperament.
+- On a coloured field, secondary text takes a lighter or darker shade of that field, never neutral grey.
+- If the user chose no colours, stay clear of the machine-made colour clichés in the bans below. Any colour the user chose is exempt from every rule here.
+- Sizes step up by a ratio near 1.3, and a headline commonly runs at two to three times body size.
+- A headline never runs past three lines, and two is better.
+- Set display sizes a little tight (-0.01 to -0.03 em), except faces with built-in spacing such as condensed retro or pixel faces.
+- Any face added on top of the given ones must not be Inter, Roboto, Open Sans, Montserrat, Poppins, Lato, Playfair Display or Space Grotesk.
+- Limit faces to one for display, one for text and no more than one accent; emphasis comes from italic or bold within the family.
+- Keep monospace to measurements, data and code, except in terminal or early-computer styles.
+- Except in information-dense layouts, the opening shows the idea at its real-life size (a tree at full height, a hand at life size) instead of an all-purpose header.
+- One element dominates each view; maximalist and sticker styles get one visual centre instead.
+- Balance is asymmetric, unless the style is symmetric or the layout centred.
+- Never build the structure from cards nested in cards or from a row of matching cards that each hold an icon, a heading and some text, unless that is the point of the style.
+- A grid gets one cell per piece of content and no spare ones; Swiss and Bauhaus styles may keep empty cells deliberately.
+- Picture particular things from the subject's physical world (its actual tool, room, plant or machine); abstract and surreal styles are exempt.
+- At least one picture is boldly composed (a tight crop, an odd angle, a big scale), except in a restrained or gentle temperament.
+- Draw objects so their construction shows, never as a token of basic shapes, gradients or blobs, unless the style is built from flat colour areas or plain geometric forms.
+- Stock marks (a lightbulb, a swoosh, interlocking rings, a globe, an upward arrow) stay out of logos, except where the style wants playful marks or badge-like emblems.
+- Skip the clipped two-fragment slogan, unless the style's voice is built on it.
+- Hold one register throughout: a brief headline, then one brief supporting line.
+- The copy-voice and temperament sections above decide the voice.
+- Where a second reviewer who took no part in the build is available, have them name the three weakest points; repair those three and finish.
+- Motion is one choreographed moment that serves state, feedback, story or hierarchy, and eases out from something already visible; playful motion styles may move more.
+- Give a designed look to the parts people forget: tabular figures in numbers, link underlines, scrollbars, focus rings and text selection.
+- Keep one theme per page.
 
 ## Do not use
 
-- Fake product screenshots built from rectangles
-- Text drawn into images
-- Real brands, identifiable people, or imitation of a named living artist in images
-- Invented precise data and commercial claims (customers, awards, benchmarks)
-- A small, tracked, all-caps eyebrow label above headings
-- Decorative section numbers (01 —, 001 · About) unless the order itself is information
-- Pagination labels (02 / 06) and version stamps (v2.0, BETA)
-- Em or en dashes used as separators in English copy; native punctuation in other languages (such as Chinese ——) is fine
-- Middle-dot strips (A · B · C · D)
-- Decorative status dots, and crosshairs or grid lines drawn only to look designed
-- Rotated vertical side text and decorative word strips
-- Pills or tags laid over images, and fake photo credits as decoration
-- Rows of coloured blocks with nothing in them
-- Hard, zero-blur offset shadows
-- A thick coloured stripe down one side of a card or callout
-- Emoji or Unicode glyphs standing in for icons
-- Cards inside cards
-- Three or more identical icon + heading + text cards as the main structure
-- Empty grid cells left to fill a row
-- Gradient text
-- Glowing halos and zero-offset coloured rings
-- The default purple-to-blue gradient (does not apply to the colours chosen above)
-- Cyan or neon on a near-black ground (does not apply to the colours chosen above)
-- Frosted glass as decoration
+- Mock product screenshots made of rectangles
+- Text drawn into generated images
+- Real brands, identifiable people, and copying the manner of a living artist by name
+- Made-up exact figures and commercial claims such as customer counts, awards or benchmarks
+- Tiny letter-spaced capital labels set above headings
+- Decorative section numbers such as "01 —" where order carries no information
+- Version stamps such as v2.0 or BETA and page counters such as "02 / 06" used as ornament
+- Em and en dashes splitting phrases in English text (other languages keep their own punctuation, such as the Chinese ——)
+- Strips of words joined by middle dots
+- Purely ornamental status dots, crosshairs and grid lines
+- Side text turned vertical, and ornamental strips of words
+- Pill-shaped tags over pictures, and invented photo credits used as ornament
+- Rows of empty coloured blocks
+- Hard offset shadows with no blur
+- A heavy coloured bar running down one edge of a callout or card
+- Emoji or Unicode symbols used as icons
+- Cards nested inside other cards
+- A main structure of three or more matching cards, each with an icon, heading and text
+- Empty cells left only to fill out a grid row
+- Text filled with a gradient
+- Glowing halos and coloured rings with no offset
+- The stock purple-to-blue gradient (does not apply to the colours chosen above)
+- Cyan or neon colours set against near-black (does not apply to the colours chosen above)
+- Frosted glass panels used as decoration
 - A pure #000000 ground (does not apply to the colours chosen above)
-- The so-called tasteful AI palette: cream or beige ground, high-contrast serif, terracotta, brass or oxblood accent (does not apply to the colours chosen above)
-- Reflex display faces: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins
-- Monospace used as a costume for “technical”
-- Clip art assembled from basic shapes passed off as illustration
-- Gradients, colour blocks or icon tiles standing in for an image
-- Prefer asymmetry; centre only manifestos, invitations and certificates
-- Keep saturation below about 80%
-- One dominant move per view
+- The fallback "elegant" combination of machine-made work: a cream or beige ground, a high-contrast serif and an accent of oxblood, brass or terracotta (does not apply to the colours chosen above)
+- The overused default faces Inter, Roboto, Open Sans, Montserrat, Poppins, Lato, Playfair Display and Space Grotesk
+- Monospace type used only to look technical
+- Clip art pieced together from basic shapes and presented as illustration
+- Icon tiles, colour blocks or gradients in place of a picture
+- Balance layouts asymmetrically; reserve centring for certificates, invitations and manifestos.
+- Keep colour saturation under about 80 %.
+- Give each view one dominant element.
 
 Never, whatever the style:
 
-- Imagery tied to Indigenous religious ritual or restricted knowledge, such as Aboriginal Australian dot painting and sacred designs, Māori tā moko, Native American sand painting and regalia, Huichol nierika; religious paintings such as thangka
-- Religious icons used as decoration: icons, Buddhas, deities, scripture. Dunhuang, Byzantine and Thai ornament take only colour, line and pattern, never sacred figures
-- Hate and militarist symbols: the swastika and its variants, the Rising Sun rays, the Confederate flag, Norse runes appropriated by extremists
-- Political propaganda: party emblems and slogans. Constructivism, socialist realism and Soviet mosaics take only composition and colour
-- The personal style of living artists, copyrighted characters and real brands. Name movements, eras, regions and techniques, never people
+- Anything drawn from Indigenous ritual or restricted knowledge, and religious paintings: the dot painting and sacred designs of Aboriginal Australia, Huichol nierika, thangka, Māori tā moko, and Native American sacred regalia and sand painting.
+- Buddhas, deities, scripture or icons put to decorative use; Thai, Dunhuang and Byzantine ornament can give colour, line and pattern, but their sacred figures stay out.
+- Symbols of hate or militarism: the Confederate flag, the swastika in any variant, the rays of the Rising Sun, and Norse runes as extremists use them.
+- Party slogans and emblems and other political propaganda; Soviet mosaics, socialist realism and Constructivism may supply colour and composition only.
+- Real brands, copyrighted characters and the personal manner of any living artist; refer to techniques, regions, eras and movements, never to people.
 
 ## Reference images
 

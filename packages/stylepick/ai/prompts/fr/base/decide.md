@@ -1,16 +1,16 @@
 ---
 id: decide
 dimension: base
-name: "Décider avant de concevoir"
-summary: "Lire la demande, prendre le style choisi comme donné et livrer une pièce complète."
+name: "Avant de commencer"
+summary: "Cadrez le travail avant de dessiner en fixant le style choisi, l’objectif en une ligne, les réglages et le livrable complet."
 ---
 
 ## Obligatoire
-- L’univers visuel est déjà choisi par l’utilisateur dans ce document. Ne proposez pas un autre univers visuel et n’en changez pas.
-- Avant de commencer, écrivez pour vous une ligne : ce qu’est cette pièce, à qui elle s’adresse, où et sous quelle lumière elle sera utilisée.
-- Utilisez telles quelles les valeurs de variation, densité et énergie données dans ce document ; ne les recalculez pas.
-- Livrez la pièce complète. Pas d’espaces réservés, pas de « et ainsi de suite », pas de « le reste suit le même modèle ».
+- Prenez le style, le style d’accent et le Tempérament ci-dessus comme cahier des charges de l’utilisateur. Restez dans cet univers visuel et ne glissez jamais vers une version plus prudente, plus institutionnelle, plus réaliste ou plus discrète que celle choisie.
+- Avant la première mise en page, notez pour vous en une ligne le livrable, son public, ainsi que le lieu et la lumière dans lesquels il sera vu (une projection dans une salle éclairée, un téléphone dans un train, une feuille punaisée au mur).
+- Appliquez à l’identique les trois réglages ci-dessus, variation, densité et énergie, sans les ramener vers le milieu.
+- Livrez le résultat complet, avec toutes les pages, tous les écrans, toutes les sections et toutes les images nécessaires. Ne laissez aucun contenu provisoire ni mention comme « etc. » ou « suite ici ».
 
 ## Par défaut
-- Nommez un geste signature, la seule chose qu’on décrira une heure plus tard, et dépensez-y votre audace. Pour les styles denses ou de collage, la signature peut être la plénitude elle-même.
-- Entre raffiné et affirmé, choisissez l’affirmé, sauf si le tempérament choisi est retenu ou doux ; alors le raffinement l’emporte.
+- Choisissez un seul élément signature qui reste en mémoire, par exemple une figure surdimensionnée, un objet dessiné, un cadrage marquant ou un aplat de couleur. Concentrez l’audace sur cet élément. Dans un collage ou un style dense, la densité peut tenir ce rôle.
+- Si vous hésitez entre une solution prudente et un parti pris affirmé, optez pour le second, sauf si le Tempérament ci-dessus est retenu ou doux.

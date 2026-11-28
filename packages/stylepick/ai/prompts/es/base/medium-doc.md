@@ -2,16 +2,16 @@
 id: medium-doc
 dimension: base
 name: "Documentos"
-summary: "Reglas para informes, cartas y páginas impresas."
+summary: "Reglas para informes, cartas y otros documentos paginados, con longitud de línea, encabezados, márgenes, tablas y puntos focales."
 ---
 
 ## Obligatorio
-- El texto del cuerpo mantiene una longitud de línea cómoda de 45 a 75 caracteres, y la letra pequeña en papel nunca baja de 8 pt, incluidas notas al pie y pies de imagen.
-- Los niveles de título se distinguen claramente por tamaño, peso o color, para que la estructura se vea de un vistazo y pueda convertirse en un índice.
-- Las piezas impresas respetan márgenes y sangrado, y el contenido real cabe con su longitud real sin desbordarse ni reducirse.
+- Compón el texto corrido a 45-75 caracteres por línea. En impresión, usa al menos 8 pt para todo el texto, incluidas las notas al pie y los pies de imagen.
+- Diferencia visualmente los niveles de encabezado para que la estructura pueda convertirse directamente en un índice de contenidos.
+- Respeta los márgenes y el sangrado. Haz que el contenido real quepa íntegro, sin desbordamientos ni reducción de escala.
 
 ## Por defecto
-- Abre con una entradilla breve que exponga la idea principal.
-- Da a las tablas filas de encabezado, números alineados y unidades.
-- Destaca una cita o cifra clave con un tamaño mayor como punto focal de la página.
-- Mantén pocas ilustraciones, con pies de imagen y en el estilo elegido.
+- Abre con una entradilla breve que vaya al grano.
+- Pon una fila de encabezados en cada tabla, alinea las cifras por el separador decimal e indica las unidades.
+- Destaca en grande una cifra clave o una cita para convertirla en el foco del documento.
+- Usa pocas ilustraciones. Pon un pie en cada una y dibújalas según el estilo elegido.

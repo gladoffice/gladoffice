@@ -2,15 +2,16 @@
 id: medium-app
 dimension: base
 name: "Mobile apps"
-summary: "Usability rules for app screens."
+summary: "Rules for phone app screens: states, forms, layout on small phones, motion and platform conventions."
 ---
 
 ## Must
-- Every interactive element has its full set of states: pressed, focus, disabled, loading, empty and error, each one designed rather than left to defaults, with error and empty states that say what to do next.
-- Labels sit above their inputs, and every button names exactly what it does, such as Save changes rather than Submit.
-- Screens use one clean column that stays readable on the smallest supported phone.
+- Design every state of each interactive element: error, empty, loading, disabled, focus and pressed.
+- An empty or error state tells the user their next step.
+- Inputs carry their label above them, and buttons are named for exactly the action they perform.
+- Lay screens out in one column that is still legible on the smallest phone the app supports.
 
 ## Defaults
-- Motion explains state changes and navigation; playful motion styles may add personality to entrances and presses.
-- Theme the parts people forget: selection, focus and system bars.
-- Make touch targets at least 44 by 44 points, respect safe areas and system text sizes, and keep navigation in the same place on every screen.
+- Motion clarifies navigation and changes of state; in playful motion styles it may also carry character.
+- Give the system bars, focus and text selection a designed look.
+- Touch targets measure 44 x 44 pt or more, safe areas and the user's system text size are honoured, and navigation sits in one fixed place across all screens.

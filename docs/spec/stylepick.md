@@ -1896,10 +1896,14 @@ and its fonts`, `the export is deterministic`, `the command writes the folders a
   translated by Codex `gpt-6.1-sol` at xhigh and reviewed; zh-TW generated.
 - Style briefs (fragments) stay in six languages.
 - Code, style data, option libraries and fragments: MIT; pictures: CC0-1.0, recorded per
-  picture. `data/bans.json` and the base fragments adapted from pbakaus/impeccable
-  (Apache-2.0) and leonxlnx/taste-skill (MIT) keep both notices in
-  `packages/stylepick/NOTICE`; the limited-colour paper and ink values come from
-  yanliudesign/mono-color-skill (MIT). New files carry the SPDX line.
+  picture. The limited-colour paper and ink values come from yanliudesign/mono-color-skill
+  (Apache-2.0), noticed in `packages/stylepick/NOTICE`. New files carry the SPDX line.
+- The baseline rules (`ai/prompts/<lang>/base/*.md`) and `data/bans.json` are GladOffice's own
+  text, written clean-room on 2026-11-28 (owner decision) to replace a rewrite of third-party
+  rules: a writer that never saw the old text or its sources wrote the English from a brief of
+  topics and GladOffice's own design principles; the old and new English share no 8-word run.
+  Every language's bans, SVG check and excluded imagery live in `data/bans.json` (English fills
+  a missing language).
 
 ## 11. Moving from byeskills
 

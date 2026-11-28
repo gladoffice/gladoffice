@@ -2,15 +2,17 @@
 id: copy
 dimension: base
 name: "Textes"
-summary: "Des mots honnêtes et précis ; le registre suit le tempérament choisi."
+summary: "Contenu authentique, chiffres fiables, langue du livrable et ton des textes."
 ---
 
 ## Obligatoire
-- Utilisez un contenu réel et précis : noms, lieux, dates et prix adaptés au public. Jamais de lorem ipsum, de John Doe, d’Acme ou de Nexus.
-- N’employez pas de remplissage marketing comme elevate, seamless, unleash, next-gen, revolutionize, empower, supercharge, cutting-edge, world-class ou game-changer, ni leurs équivalents français.
-- N’inventez pas de données précises ni d’arguments commerciaux comme des clients, des prix ou des performances ; les données de démonstration sont signalées comme exemples.
-- Relisez chaque texte visible et corrigez ce qui est fautif, vague ou mignon mais faux.
+- Écrivez un contenu réel et adapté à son public, avec les vrais prix, dates, lieux et noms. Écartez le texte de remplissage et les noms génériques utilisés comme bouche-trous.
+- Écartez les formules marketing creuses comme « sans friction », « libérez le potentiel », « sublimez », « donnez les moyens d’agir », « révolutionnez », « à la pointe », « passez au niveau supérieur » et « changez la donne ».
+- Ne publiez de chiffres précis, de récompenses, de résultats de référence et de nombres de clients que si l’utilisateur les a fournis. Signalez clairement toute donnée utilisée à titre d’exemple par la mention « exemple ».
+- Utilisez la langue indiquée par l’utilisateur. À défaut, reprenez celle du texte qu’il a fourni, puis, en l’absence de texte, celle de sa demande, même si le sujet se situe à l’étranger. Ne changez pas de langue de votre propre initiative.
+- Relisez tout ce que le public peut voir, y compris les pieds de page, les légendes, les libellés et les boutons.
 
 ## Par défaut
-- Évitez la cadence aphoristique (« Pas un outil. Un partenaire. ») sauf si le style ou la voix littéraire choisis l’emploient.
-- Gardez un seul registre par pièce, avec un titre court et une ligne d’appui courte ; les sections tempérament et littérature de ce document fixent la voix.
+- Évitez les slogans hachés en deux fragments, sauf si le ton du style repose sur cette tournure.
+- Gardez le même registre partout. Faites suivre un titre court d’une seule ligne d’appui, elle aussi brève.
+- Réglez la voix sur les sections « Ton des textes » et « Tempérament » ci-dessus.

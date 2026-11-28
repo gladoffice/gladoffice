@@ -1,16 +1,16 @@
 ---
 id: decide
 dimension: base
-name: "Decide antes de diseñar"
-summary: "Lee el encargo, da por elegido el estilo y entrega una obra completa."
+name: "Antes de empezar"
+summary: "Define el encargo antes de dibujar, desde el estilo elegido y el propósito en una línea hasta los ajustes y la entrega completa."
 ---
 
 ## Obligatorio
-- El usuario ya ha elegido el mundo visual en este documento. No propongas otro ni cambies a uno distinto.
-- Antes de empezar, escribe una línea para ti: qué es esta obra, para quién es, dónde se usará y con qué luz.
-- Usa tal cual los valores de variación, densidad y energía dados en este documento; no los vuelvas a deducir.
-- Entrega la obra completa. Sin marcadores de posición, sin «y así sucesivamente», sin «el resto sigue el mismo patrón».
+- Toma el estilo, el estilo de acento y el Carácter descritos arriba como el encargo del usuario. Mantente en ese universo visual y evita desviarte hacia algo más conservador, corporativo, realista o discreto que lo elegido.
+- Antes de maquetar, anota para ti en una línea qué pieza harás, para quién y en qué lugar y con qué luz se verá (una proyección en una sala iluminada, un móvil en un tren, una hoja fijada a una pared).
+- Aplica los tres ajustes de arriba tal como están: variación, densidad y energía. No los lleves hacia valores intermedios.
+- Entrega la pieza completa, con todas las páginas, pantallas, secciones e imágenes que necesite. No dejes marcadores de posición ni menciones como «etc.» o «aquí va más contenido».
 
 ## Por defecto
-- Nombra un gesto distintivo, lo único que alguien recordará una hora después, y concentra ahí la audacia. En estilos densos o de collage, la propia abundancia puede ser el gesto distintivo.
-- Si dudas entre lo refinado y lo decidido, elige lo decidido, salvo que el temperamento elegido sea sobrio o delicado; en ese caso, gana el refinamiento.
+- Elige un único elemento distintivo que la gente recuerde, como una figura sobredimensionada, un objeto dibujado, un recorte llamativo o un plano de color. Concentra ahí la audacia. En un collage o estilo denso, la propia densidad puede cumplir esa función.
+- Si dudas entre una solución prudente y una decidida, apuesta por la decidida, salvo si el Carácter de arriba es sobrio o delicado.

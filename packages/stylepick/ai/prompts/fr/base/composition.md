@@ -2,17 +2,18 @@
 id: composition
 dimension: base
 name: "Composition"
-summary: "Une structure qui garde tout style lisible, et des habitudes de composition que le style peut renverser."
+summary: "Ordre de lecture, espacements dans les groupes et entre eux, rythme des pages et structure de la mise en page."
 ---
 
 ## Obligatoire
-- Floutée, l’image laisse lire dans l’ordre l’élément principal, l’élément secondaire et les groupes.
-- L’espacement est serré à l’intérieur des groupes et généreux entre eux, avec plus d’espace au-dessus d’un titre qu’en dessous.
-- Les pièces en plusieurs parties (sites, présentations, parcours d’app) utilisent plusieurs familles de mise en page, jamais la même sur des pages consécutives, une partie calme après une partie dense, et une vraie fin : une action, un contact ou une date.
+- Floutez la page ou plissez les yeux. Vous devez encore distinguer, dans cet ordre, l’élément principal, le second et les groupes.
+- Montrez ce qui va ensemble par l’espacement. Serrez les éléments d’un groupe, espacez les groupes et rapprochez chaque titre du texte qu’il introduit davantage que du texte qui le précède.
+- Dans un livrable de plusieurs pages, changez la mise en page d’une page à l’autre pour qu’aucune paire de pages consécutives n’ait la même. Faites suivre chaque page dense d’une page plus calme.
+- Terminez un livrable de plusieurs pages par quelque chose de concret, comme une date, un contact ou une prochaine étape.
 
 ## Par défaut
-- L’ouverture énonce l’idée à l’échelle qu’a le sujet dans la vie plutôt qu’un en-tête générique, sauf pour les mises en page denses.
-- Un geste dominant par vue ; pour les styles maximalistes ou à autocollants, un centre visuel à la place.
-- Préférez l’équilibre asymétrique, sauf si la mise en page choisie est centrée ou si le style repose sur la symétrie.
-- N’imbriquez pas de cartes et ne bâtissez pas la structure sur des rangées de cartes identiques icône, titre et texte, sauf si le style choisi le fait exprès.
-- Une grille a autant de cellules que de contenus ; les styles suisse ou Bauhaus peuvent utiliser des cellules vides dans la composition.
+- Sauf dans les mises en page denses en informations, présentez d’emblée l’idée à son échelle réelle (un arbre sur toute sa hauteur, une main à taille réelle). Évitez l’en-tête passe-partout.
+- Faites dominer un seul élément par vue. Dans les styles maximalistes ou à base d’autocollants, prévoyez un seul centre visuel.
+- Équilibrez la composition par l’asymétrie, sauf si le style est symétrique ou la mise en page centrée.
+- Évitez de structurer le contenu avec des cartes imbriquées ou une rangée de cartes identiques contenant chacune une icône, un titre et du texte, sauf si c’est le principe même du style.
+- Prévoyez une cellule par élément de contenu dans la grille, sans cellule de remplissage. Les styles suisse et Bauhaus peuvent laisser des cellules vides à dessein.

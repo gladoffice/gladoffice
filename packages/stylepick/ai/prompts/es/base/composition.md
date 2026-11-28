@@ -2,17 +2,18 @@
 id: composition
 dimension: base
 name: "Composición"
-summary: "Una estructura que mantiene legible cualquier estilo y hábitos de composición que el estilo puede cambiar."
+summary: "Orden de lectura, separación dentro de los grupos y entre ellos, secuencia de páginas y estructura de la maquetación."
 ---
 
 ## Obligatorio
-- Incluso desenfocados, el elemento principal, el secundario y los grupos se siguen leyendo en orden.
-- El espacio es reducido dentro de los grupos y generoso entre ellos, con más espacio encima de un título que debajo.
-- Las obras con varias partes (sitios, presentaciones, flujos de apps) usan varias familias de composición, nunca la misma en páginas consecutivas, una parte tranquila después de una densa y un cierre real: una acción, un contacto o una fecha.
+- Desenfoca la página o mírala con los ojos entrecerrados. Aun así, deben distinguirse por orden el elemento principal, el segundo y los grupos.
+- Usa el espacio para mostrar qué va junto. Reduce la distancia dentro de cada grupo, amplíala entre grupos y deja cada encabezado más cerca del texto que introduce que del anterior.
+- En piezas de varias páginas, cambia la maquetación de una página a otra para que dos páginas consecutivas nunca compartan la misma. Alterna cada página densa con otra más tranquila.
+- Cierra las piezas de varias páginas con algo concreto, como una fecha, un contacto o el siguiente paso.
 
 ## Por defecto
-- La apertura presenta la idea a la escala que tiene el tema en la vida, en lugar de un encabezado genérico, salvo que la composición sea densa en información.
-- Un gesto dominante por vista; para estilos maximalistas o de pegatinas, un centro visual en su lugar.
-- Prefiere el equilibrio asimétrico, salvo que la composición elegida sea centrada o el estilo se base en la simetría.
-- No anides tarjetas ni construyas la estructura con filas de tarjetas idénticas de icono, título y texto, salvo que el estilo elegido lo haga a propósito.
-- Una cuadrícula tiene tantas celdas como contenidos; los estilos suizo o Bauhaus pueden usar celdas vacías como parte de la composición.
+- Salvo en maquetaciones densas en información, abre con la idea a escala real, como un árbol en toda su altura o una mano a tamaño natural. Evita el encabezado genérico.
+- Haz que un solo elemento domine cada vista. En estilos maximalistas o de pegatinas, marca un único centro visual.
+- Equilibra la composición de forma asimétrica, salvo que el estilo sea simétrico o la maquetación esté centrada.
+- Evita construir la estructura con tarjetas anidadas o con una fila de tarjetas iguales, cada una con icono, título y texto, salvo si ese es el principio del estilo.
+- Asigna una celda de la retícula a cada elemento de contenido, sin celdas sobrantes. En los estilos suizo y Bauhaus puedes dejar celdas vacías a propósito.

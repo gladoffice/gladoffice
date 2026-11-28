@@ -86,15 +86,15 @@ Radius 20px (controls 999px); border none.
 - **Do** keep the chosen style, palette and type exactly as specified in STYLE.md.
 
 ### Don't:
-- **Don't** fake product screenshots built from rectangles.
-- **Don't** text drawn into images.
-- **Don't** real brands, identifiable people, or imitation of a named living artist in images.
-- **Don't** invented precise data and commercial claims (customers, awards, benchmarks).
-- **Don't** a small, tracked, all-caps eyebrow label above headings.
-- **Don't** decorative section numbers (01 —, 001 · About) unless the order itself is information.
-- **Don't** pagination labels (02 / 06) and version stamps (v2.0, BETA).
-- **Don't** em or en dashes used as separators in English copy; native punctuation in other languages (such as Chinese ——) is fine.
-- **Don't** middle-dot strips (A · B · C · D).
-- **Don't** decorative status dots, and crosshairs or grid lines drawn only to look designed.
-- **Don't** rotated vertical side text and decorative word strips.
-- **Don't** pills or tags laid over images, and fake photo credits as decoration.
+- **Don't** mock product screenshots made of rectangles.
+- **Don't** text drawn into generated images.
+- **Don't** real brands, identifiable people, and copying the manner of a living artist by name.
+- **Don't** made-up exact figures and commercial claims such as customer counts, awards or benchmarks.
+- **Don't** tiny letter-spaced capital labels set above headings.
+- **Don't** decorative section numbers such as "01 —" where order carries no information.
+- **Don't** version stamps such as v2.0 or BETA and page counters such as "02 / 06" used as ornament.
+- **Don't** em and en dashes splitting phrases in English text (other languages keep their own punctuation, such as the Chinese ——).
+- **Don't** strips of words joined by middle dots.
+- **Don't** purely ornamental status dots, crosshairs and grid lines.
+- **Don't** side text turned vertical, and ornamental strips of words.
+- **Don't** pill-shaped tags over pictures, and invented photo credits used as ornament.

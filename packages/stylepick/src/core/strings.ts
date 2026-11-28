@@ -110,7 +110,7 @@ export const STRINGS: Record<PromptLang, CompilerStrings> = {
     accent: (name) => `Estilo de acento: ${name}`,
     accentLead: 'Toma del estilo de acento únicamente lo siguiente:',
     mediumRule:
-      'Las imágenes deben usar el medio y la técnica del estilo elegido. Usa fotografías solo si el propio estilo es fotográfico; no recurras a imágenes realistas y corporativas porque el proyecto sea comercial.',
+      'Crea las imágenes con el medio y la técnica propios de este estilo. Usa fotografías solo si el estilo es fotográfico. Vender algo nunca justifica recurrir al realismo.',
     svgAllowed:
       'Este estilo admite ilustraciones SVG, pero cada una debe superar esta comprobación:',
     svgDefault:
@@ -228,7 +228,7 @@ export const STRINGS: Record<PromptLang, CompilerStrings> = {
     accent: (name) => `アクセントのスタイル：${name}`,
     accentLead: 'アクセントのスタイルから取り入れるのは、次の要素だけにしてください：',
     mediumRule:
-      '画像には必ず選択したスタイルの媒体と技法を使ってください。写真を使うのは、そのスタイル自体が写真の場合だけです。商用プロジェクトだからといって、写実的で企業向けの画像に寄せないでください。',
+      '画像は、そのスタイル固有の媒体と技法で作る。写真を使うのは写真を主体とするスタイルに限る。何かを売るためであっても写実表現に寄せない。',
     svgAllowed:
       'このスタイルではSVGイラストを使えますが、すべてのSVGが次の確認項目を満たす必要があります：',
     svgDefault: 'SVGでイラストを描かず、選択したスタイルのラスター画像を使ってください。',
@@ -338,7 +338,7 @@ export const STRINGS: Record<PromptLang, CompilerStrings> = {
     accent: (name) => `포인트 스타일: ${name}`,
     accentLead: '포인트 스타일에서는 다음 요소만 가져오세요:',
     mediumRule:
-      '이미지에는 반드시 선택한 스타일의 매체와 기법을 사용하세요. 스타일 자체가 사진일 때만 사진을 쓰세요. 상업 프로젝트라는 이유로 사실적이거나 기업 홍보물 같은 이미지로 바꾸지 마세요.',
+      '이미지는 이 스타일 고유의 매체와 기법으로 만드세요. 사진은 사진 중심 스타일에서만 쓰세요. 무언가를 판매한다는 이유로 사실적인 표현으로 바꾸지 마세요.',
     svgAllowed: '이 스타일에는 SVG 일러스트를 쓸 수 있지만, 모든 SVG가 다음 검사를 통과해야 해요:',
     svgDefault: 'SVG로 일러스트를 그리지 말고, 선택한 스타일의 래스터 이미지를 사용하세요.',
     imagePrompt: '이미지 프롬프트 템플릿 ({subject}를 바꾸세요):',
@@ -444,7 +444,7 @@ export const STRINGS: Record<PromptLang, CompilerStrings> = {
     accent: (name) => `Accent style: ${name}`,
     accentLead: 'Borrow only this from the accent style:',
     mediumRule:
-      'Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.',
+      'Pictures here are made the way this style makes them, in its own medium and by its own technique. A photograph appears only if the style is a photographic one; selling something never justifies a turn toward realism.',
     svgAllowed: 'This style may use SVG illustration, but every SVG must pass this check:',
     svgDefault: 'Do not draw illustrations in SVG; use raster images in the chosen style.',
     imagePrompt: 'Image prompt template (replace {subject}):',
@@ -550,7 +550,7 @@ export const STRINGS: Record<PromptLang, CompilerStrings> = {
     accent: (name) => `点缀风格：${name}`,
     accentLead: '从点缀风格只借用这些：',
     mediumRule:
-      '图像必须使用所选风格的媒介和画法。只有风格本身是摄影时才用照片；不要因为是商业项目就转向写实、职业感的图像。',
+      '这里的图片都按选定风格的媒介和技法来做。只有摄影风格可以用照片，别因为要卖东西就转向写实。',
     svgAllowed: '这个风格可以用 SVG 插图，但每张 SVG 都必须通过下面的检查：',
     svgDefault: '不要用 SVG 画插图，改用所选风格的位图图像。',
     imagePrompt: '生图提示词模板（把 {subject} 换成题材）：',
@@ -652,7 +652,7 @@ export const STRINGS: Record<PromptLang, CompilerStrings> = {
     accent: (name) => `Style d’appoint : ${name}`,
     accentLead: 'N’empruntez au style d’appoint que ceci\u00a0:',
     mediumRule:
-      'Les images doivent utiliser le médium et la technique du style choisi. N’utilisez des photos que si le style est lui-même photographique ; ne glissez pas vers une imagerie réaliste et institutionnelle parce que le projet est commercial.',
+      'Réalisez les images avec le médium et la technique propres au style choisi. Réservez la photo aux styles photographiques. Le fait de vendre quelque chose ne justifie jamais un recours au réalisme.',
     svgAllowed:
       'Ce style peut utiliser des illustrations SVG, mais chaque SVG doit passer ce contrôle :',
     svgDefault:
@@ -746,218 +746,18 @@ export const STRINGS: Record<PromptLang, CompilerStrings> = {
   },
 }
 
-/** Fixed compiler rules whose UI-language versions live in bans.json. */
-export const PROMPT_ONLY_RULES: Record<
-  PromptOnlyLang,
-  {
-    bans: Record<string, string>
-    showcaseEnter: string
-    svg: { mustRender: string; checks: string[]; onFail: string }
-    excluded: string[]
-  }
-> = {
+/**
+ * The showcase motion's enter line in the prompt-only languages (the others use MOTION_CSS's);
+ * the bans, the SVG check and the excluded list of every language live in data/bans.json.
+ */
+export const PROMPT_ONLY_RULES: Record<PromptOnlyLang, { showcaseEnter: string }> = {
   es: {
     showcaseEnter: 'Un único elemento distintivo; en el resto, solo cambios de opacidad',
-    bans: {
-      eyebrow: 'Pequeñas etiquetas sobre los títulos, en mayúsculas y con letras espaciadas',
-      'section-numbers':
-        'Números de sección decorativos (01 —, 001 · Acerca de), salvo que el orden aporte información',
-      'pagination-labels': 'Etiquetas de paginación (02 / 06) y sellos de versión (v2.0, BETA)',
-      'dash-separators':
-        'Rayas o semirrayas como separadores en textos en inglés; se permite la puntuación propia de otros idiomas, como —— en chino',
-      'middle-dot-strips': 'Tiras de palabras separadas por puntos medios (A · B · C · D)',
-      'decorative-dots':
-        'Puntos de estado decorativos, miras o cuadrículas dibujadas solo para aparentar diseño',
-      'rotated-side-text': 'Texto lateral girado en vertical y tiras de palabras decorativas',
-      'photo-pills':
-        'Etiquetas superpuestas a imágenes y créditos fotográficos falsos como decoración',
-      'swatch-strips': 'Filas de bloques de color vacíos',
-      'hard-offset-shadow': 'Sombras duras desplazadas, sin desenfoque',
-      'side-stripe': 'Una franja gruesa de color en un lado de una tarjeta o un recuadro',
-      'emoji-icons': 'Emoji o caracteres Unicode en lugar de iconos',
-      'nested-cards': 'Tarjetas dentro de tarjetas',
-      'icon-card-grid':
-        'Tres o más tarjetas idénticas de icono + título + texto como estructura principal',
-      'empty-grid-cells': 'Celdas vacías para completar una fila de la cuadrícula',
-      'gradient-text': 'Texto con degradado',
-      glow: 'Halos luminosos y anillos de color sin desplazamiento',
-      'ai-purple': 'El degradado predeterminado de morado a azul',
-      'cyan-neon-on-black': 'Cian o neón sobre un fondo casi negro',
-      glassmorphism: 'Vidrio esmerilado como decoración',
-      'pure-black': 'Un fondo negro puro #000000',
-      'tasteful-ai-palette':
-        'La supuesta «paleta de IA de buen gusto»: fondo crema o beige, serif de alto contraste y acentos terracota, latón o rojo sangre de buey',
-      'reflex-fonts':
-        'Tipografías de titulares elegidas por reflejo: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins',
-      'mono-costume': 'Tipografía monoespaciada como disfraz de lo «técnico»',
-      'basic-shape-clipart':
-        'Imágenes prediseñadas armadas con formas básicas que se hacen pasar por ilustraciones',
-      'gradient-as-image':
-        'Degradados, bloques de color o recuadros con iconos en lugar de imágenes',
-      'fake-screenshots': 'Capturas falsas de productos construidas con rectángulos',
-      'baked-text': 'Texto dibujado dentro de las imágenes',
-      'real-brands-people':
-        'Marcas reales, personas identificables o imitación de un artista vivo con nombre propio en las imágenes',
-      'fake-claims':
-        'Datos precisos y afirmaciones comerciales inventados (clientes, premios, resultados de rendimiento)',
-      'asymmetry-first':
-        'Da prioridad a la asimetría; centra solo manifiestos, invitaciones y certificados',
-      'saturation-cap': 'Mantén la saturación por debajo de aproximadamente el 80 %',
-      'one-dominant-move': 'Un solo gesto dominante por vista',
-    },
-    svg: {
-      mustRender:
-        'Renderiza cada ilustración SVG después de generarla y examínala a tamaño completo y a 300 px de ancho. Si no puedes ver el resultado renderizado, dibuja solo formas geométricas simples.',
-      checks: [
-        'Se reconoce de un vistazo, incluso a 300 px de ancho',
-        'Contención: como máximo una ilustración principal y tres pequeñas por vista; no rellenes el espacio vacío con SVG',
-        'Sin recargar: evita enjambres de formas diminutas, puntos decorativos dispersos y curvas sin sentido; por lo general, no superes 60 trazados y formas por ilustración',
-        'Usa solo colores de la paleta actual, cinco como máximo',
-        'Trazos coherentes: como máximo dos grosores por página, con extremos y uniones uniformes',
-        'Formas limpias: sin agujeros, desajustes, superposiciones accidentales ni bordes cortados',
-        'Encaja con el estilo elegido y el resto de la página; no parece una imagen prediseñada traída de otro sitio',
-        'Por lo general, menos de 30 KB por archivo y sin mapas de bits incrustados',
-      ],
-      onFail:
-        'Corrígela una vez y compruébala de nuevo. Si sigue sin cumplir, simplifica las formas, usa una ilustración de mapa de bits o elimínala. Nunca dejes un SVG de mala calidad.',
-    },
-    excluded: [
-      'Imágenes vinculadas a rituales religiosos indígenas o conocimientos restringidos, como la pintura de puntos y los diseños sagrados aborígenes australianos, el tā moko maorí, las pinturas de arena y los atuendos ceremoniales de pueblos originarios de América, el nierika huichol; pinturas religiosas como los thangka',
-      'Iconos religiosos como decoración: iconos, budas, deidades o escrituras. De la ornamentación de Dunhuang, bizantina y tailandesa, toma solo el color, la línea y el patrón, nunca figuras sagradas',
-      'Símbolos de odio y militaristas: la esvástica y sus variantes, los rayos del Sol Naciente, la bandera confederada y las runas nórdicas apropiadas por extremistas',
-      'Propaganda política: emblemas y lemas de partidos. Del constructivismo, el realismo socialista y los mosaicos soviéticos, toma solo la composición y el color',
-      'El estilo personal de artistas vivos, personajes protegidos por derechos de autor y marcas reales. Nombra movimientos, épocas, regiones y técnicas, nunca personas',
-    ],
   },
   ja: {
     showcaseEnter: '特徴となる要素は1つにし、それ以外は不透明度の変化だけにしてください',
-    bans: {
-      eyebrow: '見出しの上に置く、小さく字間を広げた全大文字のラベル',
-      'section-numbers':
-        '順序自体が情報となる場合を除く、装飾的なセクション番号（01 —、001 · 概要）',
-      'pagination-labels': 'ページ番号のラベル（02 / 06）やバージョン表記（v2.0、BETA）',
-      'dash-separators':
-        '英語の文章で区切りに使うemダッシュやenダッシュ。他言語固有の句読点（中国語の——など）は使えます',
-      'middle-dot-strips': '中黒で単語をつないだ帯（A · B · C · D）',
-      'decorative-dots': '装飾的な状態表示の点や、デザインらしく見せるためだけの十字線やグリッド線',
-      'rotated-side-text': '回転させて縦に置いたサイドテキストや装飾的な単語の帯',
-      'photo-pills': '画像に重ねたカプセル型ラベルやタグ、装飾用の架空の写真クレジット',
-      'swatch-strips': '中身のない色付きブロックの列',
-      'hard-offset-shadow': 'ぼかしのない、位置をずらした硬い影',
-      'side-stripe': 'カードや注目枠の片側に付ける太い色付きの縦線',
-      'emoji-icons': 'アイコンの代わりに使う絵文字やUnicodeの字形',
-      'nested-cards': 'カードの中に入れたカード',
-      'icon-card-grid': 'アイコン＋見出し＋本文という同じ構成のカードを3枚以上並べた主構造',
-      'empty-grid-cells': '行を埋めるためだけに残した空のグリッドセル',
-      'gradient-text': 'グラデーション文字',
-      glow: '発光する光輪や、位置のずれがない色付きのリング',
-      'ai-purple': '定番の紫から青へのグラデーション',
-      'cyan-neon-on-black': '黒に近い背景にシアンやネオン色を合わせる配色',
-      glassmorphism: '装飾としてのすりガラス',
-      'pure-black': '純黒#000000の背景',
-      'tasteful-ai-palette':
-        'いわゆる「センスのよいAI配色」：クリーム色やベージュの背景、高コントラストのセリフ体、テラコッタ色、真鍮色、暗い血赤色のアクセント',
-      'reflex-fonts':
-        '反射的に選ぶ見出し書体：Inter、Roboto、Fraunces、Playfair Display、Cormorant、Instrument Serif、Space Grotesk、DM Sans、Outfit、Plus Jakarta Sans、Syne、Montserrat、Poppins',
-      'mono-costume': '「技術的」な印象を装うための等幅フォント',
-      'basic-shape-clipart': '基本図形を組み合わせただけでイラストに見せかけたクリップアート',
-      'gradient-as-image': '画像の代わりに使うグラデーション、色面、アイコンのタイル',
-      'fake-screenshots': '長方形を組み合わせた架空の製品スクリーンショット',
-      'baked-text': '画像に直接描き込んだ文字',
-      'real-brands-people':
-        '画像内の実在ブランド、個人を特定できる人物、名指しした存命アーティストの模倣',
-      'fake-claims': '捏造した正確そうな数値や商業上の実績（顧客、受賞、ベンチマーク）',
-      'asymmetry-first': '非対称を優先し、中央揃えは宣言、招待状、証書だけに使ってください',
-      'saturation-cap': '彩度をおおむね80%未満に抑えてください',
-      'one-dominant-move': '1つの画面で主役となる表現は1つにしてください',
-    },
-    svg: {
-      mustRender:
-        'すべてのSVGイラストを生成後にレンダリングし、原寸と幅300pxの両方で実際に見てください。レンダリング結果を見られない環境では、単純な幾何学図形だけを描いてください。',
-      checks: [
-        '幅300pxでも、何を描いたかひと目で分かること',
-        '数を抑えること：1画面につき主イラストは最大1点、小さなイラストは最大3点とし、余白をSVGで埋めないこと',
-        '細かすぎないこと：小さな図形の群れ、散らばった装飾点、無意味な曲線を使わず、1点あたりのパスと図形は通常合計60個以内にすること',
-        '色は現在の配色からのみ選び、最大5色にすること',
-        '線を統一すること：1ページの線幅は最大2種類とし、線端と結合部の処理をそろえること',
-        '形状が整っていること：穴、位置ずれ、意図しない重なり、切れた輪郭がないこと',
-        '選択したスタイルとページ全体に合い、別の場所から持ってきたクリップアートに見えないこと',
-        '通常は1ファイル30KB未満とし、ビットマップを埋め込まないこと',
-      ],
-      onFail:
-        '一度修正して再確認してください。それでも満たさない場合は、図形を減らして単純化するか、ラスターイラストに替えるか、削除してください。見栄えの悪いSVGは決して残さないでください。',
-    },
-    excluded: [
-      '先住民族の宗教儀礼や公開が制限された知識に関わる図像：オーストラリア先住民のドットペインティングや聖なる図柄、マオリのtā moko、アメリカ先住民の砂絵や儀礼用装束、ウィチョルのnierikaなど。タンカなどの宗教画',
-      '宗教的な聖像を装飾として使うこと：イコン、仏像、神像、経典など。敦煌、ビザンティン、タイの装飾からは色、線、模様だけを取り入れ、聖なる人物は描かないこと',
-      '憎悪や軍国主義の象徴：ナチスの鉤十字とその変種、旭日旗の光線、南部連合旗、過激派に流用された北欧ルーン文字',
-      '政治宣伝：政党の紋章やスローガン。構成主義、社会主義リアリズム、ソ連のモザイクからは構図と配色だけを取り入れること',
-      '存命アーティスト個人の作風、著作権で保護されたキャラクター、実在のブランド。流派、時代、地域、技法を挙げ、人名は挙げないこと',
-    ],
   },
   ko: {
     showcaseEnter: '대표 요소는 하나만 두고, 나머지에는 불투명도 변화만 쓰세요',
-    bans: {
-      eyebrow: '제목 위에 놓는 작고 자간이 넓은 전체 대문자 라벨',
-      'section-numbers': '순서 자체가 정보인 경우를 제외한 장식용 섹션 번호 (01 —, 001 · 소개)',
-      'pagination-labels': '페이지 번호 라벨 (02 / 06)과 버전 표시 (v2.0, BETA)',
-      'dash-separators':
-        '영어 문구에서 구분자로 쓰는 em 대시나 en 대시. 중국어의 ——처럼 다른 언어 고유의 문장부호는 써도 돼요',
-      'middle-dot-strips': '가운뎃점으로 단어를 이은 띠 (A · B · C · D)',
-      'decorative-dots': '장식용 상태 점과 디자인한 것처럼 보이려고 그린 십자선이나 격자선',
-      'rotated-side-text': '세로로 회전한 측면 텍스트와 장식용 단어 띠',
-      'photo-pills': '이미지 위에 얹은 캡슐형 라벨이나 태그, 장식용 가짜 사진 크레딧',
-      'swatch-strips': '내용이 없는 색상 블록의 나열',
-      'hard-offset-shadow': '블러 없이 어긋나게 배치한 딱딱한 그림자',
-      'side-stripe': '카드나 강조 상자 한쪽에 붙인 굵은 색상 세로줄',
-      'emoji-icons': '아이콘 대신 쓰는 이모지나 Unicode 글리프',
-      'nested-cards': '카드 안에 넣은 카드',
-      'icon-card-grid': '아이콘 + 제목 + 본문이 똑같은 카드 세 개 이상을 주 구조로 쓰는 방식',
-      'empty-grid-cells': '행을 채우려고 남긴 빈 그리드 셀',
-      'gradient-text': '그라데이션 텍스트',
-      glow: '빛나는 후광과 위치 이동이 없는 색상 고리',
-      'ai-purple': '기본값처럼 쓰는 보라색에서 파란색으로 이어지는 그라데이션',
-      'cyan-neon-on-black': '검정에 가까운 배경 위의 시안이나 네온 색상',
-      glassmorphism: '장식용 반투명 유리',
-      'pure-black': '순수한 검정 #000000 배경',
-      'tasteful-ai-palette':
-        '이른바 ‘감각적인 AI 배색’: 크림색이나 베이지색 배경, 대비가 큰 세리프체, 테라코타·황동·짙은 핏빛 강조색',
-      'reflex-fonts':
-        '습관적으로 고르는 제목용 글꼴: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins',
-      'mono-costume': '‘기술적인’ 느낌을 내기 위한 장식용 고정폭 글꼴',
-      'basic-shape-clipart': '기본 도형을 조합해 일러스트인 척하는 클립 아트',
-      'gradient-as-image': '이미지 대신 쓰는 그라데이션, 색상 블록, 아이콘 타일',
-      'fake-screenshots': '직사각형을 조합해 만든 가짜 제품 스크린샷',
-      'baked-text': '이미지 안에 직접 그려 넣은 텍스트',
-      'real-brands-people':
-        '이미지 속 실제 브랜드, 신원을 알아볼 수 있는 인물, 이름을 특정한 생존 작가의 모방',
-      'fake-claims': '지어낸 정밀한 수치와 상업적 주장 (고객, 수상, 벤치마크)',
-      'asymmetry-first': '비대칭을 우선하고, 선언문·초대장·증서만 가운데 정렬하세요',
-      'saturation-cap': '채도를 약 80% 아래로 유지하세요',
-      'one-dominant-move': '한 화면에는 주도적인 표현을 하나만 두세요',
-    },
-    svg: {
-      mustRender:
-        '모든 SVG 일러스트를 생성한 뒤 렌더링하고, 원래 크기와 너비 300 px에서 직접 확인하세요. 렌더링 결과를 볼 수 없는 환경에서는 단순한 기하학 도형만 그리세요.',
-      checks: [
-        '너비 300 px에서도 무엇인지 한눈에 알아볼 수 있어야 해요',
-        '수를 절제하세요. 화면마다 주 일러스트는 최대 하나, 작은 일러스트는 최대 세 개로 제한하고 빈 공간을 SVG로 채우지 마세요',
-        '잘게 쪼개지 마세요. 작은 도형 무리, 흩어진 장식 점, 의미 없는 곡선을 피하고, 일러스트 하나의 경로와 도형 합계는 보통 60개를 넘기지 마세요',
-        '색상은 현재 팔레트에서만 쓰고 최대 다섯 가지로 제한하세요',
-        '선을 통일하세요. 페이지당 선 굵기는 최대 두 가지로 하고, 선 끝과 연결부의 처리를 맞추세요',
-        '형태를 깔끔하게 만드세요. 구멍, 어긋남, 의도하지 않은 겹침, 잘린 가장자리가 없어야 해요',
-        '선택한 스타일과 페이지의 다른 요소에 어울려야 해요. 다른 곳에서 가져온 클립 아트처럼 보이면 안 돼요',
-        '파일은 보통 30 KB 미만으로 만들고 비트맵을 삽입하지 마세요',
-      ],
-      onFail:
-        '한 번 수정하고 다시 확인하세요. 그래도 통과하지 못하면 도형 수를 줄여 단순화하거나, 래스터 일러스트로 바꾸거나, 삭제하세요. 보기 좋지 않은 SVG를 절대 남기지 마세요.',
-    },
-    excluded: [
-      '원주민의 종교 의례나 제한된 지식과 관련된 도상: 호주 원주민의 점묘와 신성한 무늬, 마오리의 tā moko, 아메리카 원주민의 모래 그림과 의례 복식, 위촐의 nierika 등. 탕카 같은 종교화',
-      '종교적 성상을 장식으로 쓰는 행위: 이콘, 불상, 신상, 경전. 둔황·비잔틴·태국 장식에서는 색, 선, 무늬만 가져오고 신성한 인물은 그리지 마세요',
-      '혐오와 군국주의 상징: 나치 문양과 그 변형, 욱일기의 광선, 남부연합기, 극단주의자가 차용한 북유럽 룬 문자',
-      '정치 선전: 정당의 상징과 구호. 구성주의, 사회주의 리얼리즘, 소련 모자이크에서는 구성과 배색만 가져오세요',
-      '생존 작가 개인의 스타일, 저작권으로 보호되는 캐릭터, 실제 브랜드. 사조, 시대, 지역, 기법을 적고 사람 이름은 쓰지 마세요',
-    ],
   },
 }

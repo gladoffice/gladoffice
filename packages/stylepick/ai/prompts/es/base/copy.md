@@ -1,16 +1,18 @@
 ---
 id: copy
 dimension: base
-name: "Textos"
-summary: "Palabras honestas y concretas; el registro sigue el temperamento elegido."
+name: "Texto"
+summary: "Contenido real, cifras fiables, idioma de la pieza y tono del texto."
 ---
 
 ## Obligatorio
-- Usa contenido real y concreto: nombres, lugares, fechas y precios adecuados al público. Nunca lorem ipsum, John Doe, Acme ni Nexus.
-- No uses relleno publicitario como elevar, sin fisuras, desatar el potencial, de nueva generación, revolucionar, empoderar, potenciar al máximo, de vanguardia, de clase mundial o cambiar las reglas del juego.
-- No inventes datos precisos ni afirmaciones comerciales, como clientes, premios o resultados de rendimiento; identifica los datos de demostración como ejemplos.
-- Relee cada texto visible y corrige lo incorrecto, vago o ingenioso pero inexacto.
+- Usa contenido real y específico para el público de la pieza, con precios, fechas, lugares y nombres auténticos. Evita el texto de relleno y los nombres genéricos usados como relleno.
+- Elimina las fórmulas vacías de marketing, como «sin fricciones», «desbloquea», «eleva», «empodera», «revoluciona», «de vanguardia», «de otro nivel» y «cambia las reglas del juego».
+- Incluye cifras precisas, premios, resultados de referencia y recuentos de clientes solo si el usuario los ha proporcionado. Señala todos los datos de muestra con la etiqueta visible «ejemplo».
+- Usa el idioma que indique el usuario. Si no lo indica, usa el del texto que te haya dado o, si tampoco ha dado un texto, el de su petición, aunque el tema esté en otro país. No cambies de idioma por tu cuenta.
+- Corrige todos los textos que verá el público, incluidos pies de página, pies de imagen, etiquetas y botones.
 
 ## Por defecto
-- Evita la cadencia aforística («No es una herramienta. Es un compañero.»), salvo que el estilo o la voz literaria elegidos la utilicen.
-- Mantén un único registro por obra, con un titular corto y una línea de apoyo corta; las secciones de temperamento y literatura de este documento fijan la voz.
+- Evita los eslóganes entrecortados en dos fragmentos, salvo si esa fórmula define la voz del estilo.
+- Mantén un mismo registro en toda la pieza. Escribe un titular breve seguido de una sola línea de apoyo, también breve.
+- Ajusta la voz a las secciones «Tono del texto» y «Carácter» de arriba.

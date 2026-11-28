@@ -1,14 +1,15 @@
 ---
 id: check
 dimension: base
-name: "Check"
-summary: "Build fully, review in bounded passes, and confirm the chosen style survived."
+name: "Review"
+summary: "How and how often to review the finished piece, and how to fix what the review finds."
 ---
 
 ## Must
-- Build the whole piece first, every page, state and image, before judging any of it. Then review it once against this document, list every problem, and fix them in one batch. Look once more and stop: two review rounds at most, because endless polishing wears the character away.
-- Ask two questions of the finished piece: would this stop someone scrolling past, and is the actual subject visibly in it rather than a generic stand-in?
-- Ask whether the chosen style is executed faithfully, or whether it has quietly been corrected toward something more corporate, more realistic or more restrained than the user chose. If it has, put the chosen style back.
+- Finish the whole piece before judging it: every page, state and picture. Then compare it with this document in a single pass, write down all the faults, repair them in one go, take one more look and stop; a third round only wears the style away.
+- During review, test two things: would someone walking past pause for it, and does the actual subject appear, not an anonymous substitute?
+- Test also whether the user's style has drifted toward something safer; where it has, put it back.
+- When a drawing or line runs across text, shift or resize it; deleting it is not a fix. Any space the change frees gets used again.
 
 ## Defaults
-- If you can, ask a fresh reviewer who did not see the build to name the three weakest things. Fix exactly those three and stop.
+- Where a second reviewer who took no part in the build is available, have them name the three weakest points; repair those three and finish.

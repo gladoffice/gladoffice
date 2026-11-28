@@ -2,17 +2,17 @@
 id: medium-web
 dimension: base
 name: "Sites web"
-summary: "Règles d’usage pour les pages à l’écran."
+summary: "Règles pour les pages web, du premier écran aux états interactifs, formulaires, téléphones, animations et détails affichés par le navigateur."
 ---
 
 ## Obligatoire
-- Le premier écran montre ce que c’est, pourquoi cela compte et une action principale, avec le vocabulaire propre à l’univers choisi.
-- Chaque élément interactif a des états survol, focus, désactivé, chargement, vide et erreur.
-- Les libellés se placent au-dessus des champs. Les boutons disent exactement ce qu’ils font et ne passent jamais à la ligne sur ordinateur.
-- La mise en page se replie proprement en une colonne sur mobile.
+- Dès le premier écran, expliquez dans le langage visuel du style de quoi il s’agit et pourquoi cela compte. Montrez une seule action principale.
+- Concevez pour chaque élément interactif les états d’erreur, de vide, de chargement, de désactivation, de focus et de survol.
+- Placez le libellé de chaque champ au-dessus de celui-ci. Indiquez précisément ce que produit un clic dans le texte du bouton. À la largeur d’un écran d’ordinateur, gardez ce texte sur une seule ligne.
+- Sur téléphone, ramenez la page à une seule colonne bien ordonnée.
 - Respectez prefers-reduced-motion.
 
 ## Par défaut
-- L’animation est un moment orchestré avec une raison (hiérarchie, récit, retour ou changement d’état), qui part d’un état déjà visible ; les styles d’animation ludiques peuvent être plus vivants.
-- Habillez les parties qu’on oublie : sélection, anneaux de focus, barres de défilement, soulignements de liens et chiffres tabulaires.
-- Un seul thème par page.
+- Concentrez l’animation en un seul moment chorégraphié au service d’un état, d’un retour visuel après une interaction, du récit ou de la hiérarchie. Partez d’un élément déjà visible et ralentissez progressivement en fin de mouvement. Les styles à l’animation ludique peuvent en employer davantage.
+- Soignez les détails qu’on oublie facilement : les chiffres tabulaires dans les nombres, le soulignement des liens, les barres de défilement, les contours de focus et la sélection de texte.
+- Gardez un seul thème par page.

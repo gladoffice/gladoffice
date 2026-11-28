@@ -2,17 +2,18 @@
 id: composition
 dimension: base
 name: "Composition"
-summary: "Structure that keeps any style readable, plus composition habits the style may override."
+summary: "Reading order, spacing between and within groups, sequencing across pages, and layout structure."
 ---
 
 ## Must
-- Blurred, the primary element, the secondary element and the groups still read in order.
-- Spacing is tight inside groups and generous between them, with more space above a heading than below it.
-- Multi-part pieces (sites, decks, app flows) use several layout families, never the same layout on consecutive pages, a quiet part after a dense one, and a real close: an action, a contact or a date.
+- Blur the page or squint at it: the main element, then the second, then the groups must still be read in that order.
+- Let spacing show what belongs together: close within a group, wide between groups, and a heading sits nearer the text it introduces than the text before it.
+- Across several pages, change the layout from page to page so no two neighbours share one, and let a calm page come after each dense one.
+- Close a multi-page piece on something concrete, such as a date, a contact or a next step.
 
 ## Defaults
-- The opening states the idea at the scale the subject has in life rather than a generic header, unless the layout is information-dense.
-- One dominant move per view; for maximalist or sticker-like styles, one visual centre instead.
-- Prefer asymmetric balance, unless the chosen layout is centred or the style is built on symmetry.
-- Do not nest cards, and do not build the structure from rows of identical icon, heading and text cards, unless the chosen style does so on purpose.
-- A grid has as many cells as content; Swiss or Bauhaus styles may use empty cells as part of the composition.
+- Except in information-dense layouts, the opening shows the idea at its real-life size (a tree at full height, a hand at life size) instead of an all-purpose header.
+- One element dominates each view; maximalist and sticker styles get one visual centre instead.
+- Balance is asymmetric, unless the style is symmetric or the layout centred.
+- Never build the structure from cards nested in cards or from a row of matching cards that each hold an icon, a heading and some text, unless that is the point of the style.
+- A grid gets one cell per piece of content and no spare ones; Swiss and Bauhaus styles may keep empty cells deliberately.

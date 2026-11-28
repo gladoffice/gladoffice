@@ -2,17 +2,17 @@
 id: color
 dimension: base
 name: "Colour"
-summary: "Readable contrast is fixed; colour habits give way to the chosen palette."
+summary: "Contrast floors, text on pictures, light or dark mode, and how colour is spread and limited."
 ---
 
 ## Must
-- Body text reaches at least 4.5:1 against what is actually behind it; large text (24 px, or 18.66 px bold) at least 3:1.
-- Text over images sits on the image's quiet area or on a scrim of the ground colour.
+- Contrast follows WCAG and is measured on the colour directly behind the text, not the page ground: body text needs 4.5:1 or more, large text (from 24 px, or from 18.66 px bold) 3:1 or more.
+- Text laid over a photograph or illustration goes on a quiet, even area of it or on a scrim in the ground colour, and must still meet the contrast floor where the picture is busiest.
 
 ## Defaults
-- Choose light or dark from the real use scene; this document already gives a default mode and both sets.
-- Let colour own whole regions rather than scattering small accents, unless the chosen style is built on scattered colour.
-- Keep one accent locked and identical everywhere, unless the scheme has several accents by design.
-- Keep saturation below about 80 percent unless the chosen tone is vivid or neon or the temperament is exaggerated.
-- On a coloured field, take secondary text from that field's hue rather than generic grey.
-- Without a user choice, avoid purple-to-blue gradients, neon on near-black, glows, gradient text, decorative glass, pure black grounds, and the cream, high-contrast serif and terracotta combination. Colours the user chose in this document are never limited by these reminders.
+- Pick light or dark by where the piece will be seen; both colour sets and a preferred mode are given above, so take the matching set unchanged.
+- Spend colour on big areas (a band, a field, a whole background) instead of scattering small spots, unless scattered colour is what the style is made of.
+- Use one accent, with exactly the same value wherever it appears, unless the scheme above was designed with several.
+- Saturation stays below roughly 80 %, except for vivid or neon tones or an exaggerated temperament.
+- On a coloured field, secondary text takes a lighter or darker shade of that field, never neutral grey.
+- If the user chose no colours, stay clear of the machine-made colour clichés in the bans below. Any colour the user chose is exempt from every rule here.

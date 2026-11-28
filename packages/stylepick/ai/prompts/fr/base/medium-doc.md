@@ -2,16 +2,16 @@
 id: medium-doc
 dimension: base
 name: "Documents"
-summary: "Règles pour rapports, lettres et pages imprimées."
+summary: "Règles pour les rapports, lettres et autres documents paginés, de la longueur des lignes aux titres, marges, tableaux et points focaux."
 ---
 
 ## Obligatoire
-- Le texte courant garde une longueur de ligne confortable de 45 à 75 caractères, et les petits caractères sur papier ne descendent jamais sous 8 pt, notes et légendes comprises.
-- Les niveaux de titre sont nettement distincts en taille, graisse ou couleur, pour que la structure se voie d’un coup d’œil et puisse devenir une table des matières.
-- Les pièces imprimées respectent marges et fonds perdus, et le contenu réel tient à sa vraie longueur sans déborder ni rétrécir.
+- Composez le texte courant sur 45-75 caractères par ligne. À l’impression, ne descendez jamais sous 8 pt, même pour les notes de bas de page et les légendes.
+- Distinguez clairement les niveaux de titre pour que la hiérarchie puisse se convertir directement en table des matières.
+- Respectez les marges et le fond perdu. Faites tenir le contenu réel dans son intégralité, sans débordement ni réduction d’échelle.
 
 ## Par défaut
-- Ouvrez par un court chapeau qui énonce l’essentiel.
-- Donnez aux tableaux des lignes d’en-tête, des chiffres alignés et des unités.
-- Faites ressortir en plus grand une citation ou un chiffre clé comme point focal de la page.
-- Gardez des illustrations rares, légendées et dans le style choisi.
+- Ouvrez par un chapeau bref qui va à l’essentiel.
+- Donnez à chaque tableau une ligne d’en-tête, alignez les nombres sur le séparateur décimal et indiquez les unités.
+- Mettez en grand un chiffre clé ou une citation pour en faire le point focal du document.
+- Limitez le nombre d’illustrations, légendez chacune et dessinez-les dans le style choisi.

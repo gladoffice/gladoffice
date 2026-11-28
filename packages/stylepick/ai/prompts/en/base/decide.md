@@ -1,16 +1,16 @@
 ---
 id: decide
 dimension: base
-name: "Decide before you design"
-summary: "Read the brief, take the chosen style as given, and deliver a complete piece."
+name: "Before you start"
+summary: "Fixes the brief before any drawing: the user's style, a one-line statement of purpose, the dials, and a finished piece."
 ---
 
 ## Must
-- The visual world is already chosen by the user in this document. Do not propose or switch to a different visual world.
-- Write one line for yourself before starting: what this piece is, who it is for, and where and under what light it will be used.
-- Use the variance, density and energy values given in this document as they are; do not re-derive them.
-- Deliver the complete piece. No placeholders, no "and so on", no "the rest follows the same pattern".
+- The style, accent style and temperament above are the user's brief. Stay in that visual world, and never let it slide toward something more cautious, more businesslike, more lifelike or quieter than chosen.
+- Before the first layout, note one line for yourself: the piece, its audience, and the place and light it will be viewed in (a projector in a lit room, a phone on a train, a sheet pinned to a wall).
+- Use the three dials above exactly as set; do not pull them toward the middle.
+- Hand over the complete piece, with every page, screen, section and picture it needs. Nothing is left as a placeholder, an "etc." or a "more here".
 
 ## Defaults
-- Name one signature move, the single thing someone will remember an hour later, and spend boldness there. For dense or collage styles the signature can be the fullness itself.
-- When torn between refined and committed, commit, unless the chosen temperament is restrained or gentle, in which case refinement wins.
+- Pick a single signature element people will remember (an oversized figure, a drawn object, a striking crop, a colour field) and concentrate the boldness in it. For collage or dense styles, the density can serve as that element.
+- Between careful and committed, go committed, except when the temperament above is restrained or gentle.

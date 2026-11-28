@@ -12,8 +12,18 @@ import shapesJson from '../../data/shapes.json'
 import stylesJson from '../../data/styles.json'
 import temperamentJson from '../../data/temperament.json'
 import voicesJson from '../../data/voices.json'
+import type { PromptLang } from './i18n'
 
 export const AXES = temperamentJson.axes.map((a) => a.id) as Axis[]
+/** A ban line in each prompt language; English fills a missing one. */
+export type BanText = { id: string; en: string } & Partial<Record<PromptLang, string>>
+/** The check every SVG illustration passes when a style allows SVG. */
+export interface SvgGate {
+  mustRender: string
+  checks: string[]
+  onFail: string
+}
+
 export type Axis =
   'luminance' | 'nature' | 'fidelity' | 'intensity' | 'maturity' | 'boldness' | 'sweetness' | 'era'
 export type Vector = Record<Axis, number>
@@ -139,19 +149,17 @@ export const DATA = {
     reducedMotion: string
   },
   bans: bansJson as unknown as {
-    base: { id: string; zh: string; whenWonBack?: string }[]
-    hard: { id: string; zh: string }[]
-    conditional: {
-      id: string
-      zh: string
+    base: (BanText & { whenWonBack?: string })[]
+    hard: BanText[]
+    conditional: (BanText & {
       voidWhen?: string
       rewrite?: string
       default?: string
       alwaysApply?: string
-    }[]
-    svgQualityGate: { why: string; mustRender: string; checks: string[]; onFail: string }
+    })[]
+    svgQualityGate: { why: string; en: SvgGate } & Partial<Record<PromptLang, SvgGate>>
     winsBackExamples: Record<string, string[]>
-    excluded: string[]
+    excludedI18n: Partial<Record<PromptLang, string[]>> & { en: string[] }
   },
   content: contentJson as unknown as { sets: Record<string, unknown>[] },
 }

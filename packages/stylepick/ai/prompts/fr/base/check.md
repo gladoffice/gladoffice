@@ -1,14 +1,15 @@
 ---
 id: check
 dimension: base
-name: "Vérification"
-summary: "Tout construire, relire en passes limitées et confirmer que le style choisi a survécu."
+name: "Relecture"
+summary: "Comment relire le livrable, combien de fois le faire et comment corriger les défauts relevés."
 ---
 
 ## Obligatoire
-- Construisez toute la pièce d’abord, chaque page, état et image, avant d’en juger quoi que ce soit. Relisez-la ensuite une fois face à ce document, listez chaque problème et corrigez-les en une fois. Regardez encore une fois puis arrêtez : deux passes au plus, car le polissage sans fin use le caractère.
-- Posez deux questions à la pièce finie : arrêterait-elle quelqu’un qui fait défiler ? Le vrai sujet y est-il visiblement, plutôt qu’un substitut générique ?
-- Demandez-vous si le style choisi est exécuté fidèlement, ou s’il a été discrètement corrigé vers plus institutionnel, plus réaliste ou plus retenu que ce que l’utilisateur a choisi. Si c’est le cas, remettez le style choisi.
+- Terminez l’ensemble du livrable, avec toutes ses pages, tous ses états et toutes ses images, avant de l’évaluer. Comparez-le à ce document en un seul passage, relevez tous les défauts et corrigez-les en une fois. Relisez encore une fois, puis arrêtez-vous. Un troisième passage ne ferait qu’affadir le style.
+- Vérifiez deux choses à la relecture : une personne qui passe devant s’arrêterait-elle ? Le vrai sujet est-il visible, sans être remplacé par un élément générique ?
+- Vérifiez aussi si le style choisi par l’utilisateur a dérivé vers une version plus prudente. Si c’est le cas, rétablissez-le aux endroits concernés.
+- Si un dessin ou un trait traverse du texte, déplacez-le ou redimensionnez-le. Gardez cet élément et réutilisez l’espace ainsi libéré.
 
 ## Par défaut
-- Si possible, demandez à un relecteur neuf, qui n’a pas vu la construction, de nommer les trois points les plus faibles. Corrigez exactement ces trois-là et arrêtez.
+- Si une personne extérieure à la réalisation peut relire le livrable, demandez-lui de relever les trois points les plus faibles. Corrigez ces trois points et terminez.

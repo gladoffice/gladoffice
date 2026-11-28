@@ -2,19 +2,20 @@
 id: type
 dimension: base
 name: "Typographie"
-summary: "Les règles de lisibilité sont fixes ; les habitudes typographiques cèdent à la voix choisie."
+summary: "Hiérarchie, systèmes d’écriture, longueur des lignes, corps minimaux, choix et association des polices."
 ---
 
 ## Obligatoire
-- Les niveaux de hiérarchie sont nettement distincts en taille, en graisse ou en couleur, au moins l’un des trois.
-- N’espacez jamais les lettres des écritures manuscrites ou scriptes.
-- Le chinois, le japonais, le coréen et les autres écritures utilisent une police native adaptée au style ; jamais de carrés de glyphes manquants.
-- La longueur de ligne du texte courant reste entre 45 et 75 caractères. Le texte courant à l’écran fait environ 16 px, celui des diapositives environ 24 pt, les petits caractères sur papier au moins 8 pt.
+- Distinguez deux niveaux voisins par le corps, la graisse, la couleur ou plusieurs de ces critères. S’ils se présentent exactement de la même façon, ils ne forment qu’un seul niveau.
+- N’augmentez jamais l’approche des polices script ou manuscrites.
+- Pour un texte non latin, utilisez une police conçue pour son système d’écriture. Aucun caractère ne doit s’afficher sous forme de carré de remplacement.
+- Limitez le texte courant à 45-75 caractères par ligne.
+- Prévoyez des corps minimaux d’environ 16 px pour le texte courant à l’écran et d’environ 24 pt sur les diapositives. Ne descendez jamais sous 8 pt à l’impression.
 
 ## Par défaut
-- Chaque niveau fait environ 1,3 fois le suivant, le titre souvent deux à trois fois le texte.
-- Les titres tiennent sur deux ou trois lignes au plus.
-- L’approche du titrage se situe entre −0,01 et −0,03 em, sauf si la police a son propre espacement, comme les polices pixel ou rétro condensées.
-- Si vous ajoutez une police au-delà de celles données ici, évitez les choix réflexes (Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins).
-- Utilisez une voix de titrage, une police de texte et au plus une police d’accent, et marquez l’emphase avec l’italique ou le gras de la même famille.
-- Réservez la chasse fixe au code, aux données et aux mesures, sauf pour les styles terminal ou micro-informatique.
+- Échelonnez les corps avec un rapport proche de 1.3. Un titre fait généralement deux à trois fois le corps du texte courant.
+- Limitez un titre à trois lignes, de préférence deux.
+- Resserrez légèrement l’approche des grands corps (de -0.01 à -0.03 em), sauf pour les polices dont l’espacement fait partie du dessin, comme les caractères rétro condensés ou pixel.
+- Si vous ajoutez une police à celles déjà fournies, écartez Inter, Roboto, Open Sans, Montserrat, Poppins, Lato, Playfair Display et Space Grotesk.
+- Limitez-vous à une police pour les grands textes, une de texte courant et au plus une d’accent. Pour mettre en valeur, utilisez l’italique ou le gras au sein de la famille.
+- Réservez les polices à chasse fixe aux mesures, aux données et au code, sauf dans les styles inspirés des terminaux ou des débuts de l’informatique.

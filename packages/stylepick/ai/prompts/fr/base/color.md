@@ -2,17 +2,17 @@
 id: color
 dimension: base
 name: "Couleur"
-summary: "Le contraste lisible est fixe ; les habitudes de couleur cèdent à la palette choisie."
+summary: "Seuils de contraste, texte sur image, modes clair et sombre, répartition des couleurs et limites d’usage."
 ---
 
 ## Obligatoire
-- Le texte courant atteint au moins 4,5:1 contre ce qui se trouve réellement derrière lui ; le grand texte (24 px, ou 18,66 px en gras) au moins 3:1.
-- Le texte sur les images se pose sur la zone calme de l’image ou sur un voile de la couleur du fond.
+- Suivez les critères WCAG. Mesurez le contraste sur la couleur qui se trouve juste derrière le texte, indépendamment du fond de page. Exigez au moins 4.5:1 pour le texte courant et 3:1 pour les grands caractères (à partir de 24 px, ou de 18.66 px en gras).
+- Sur une photo ou une illustration, placez le texte sur une zone calme et uniforme ou sur un voile de la couleur du fond. Respectez le seuil de contraste même à l’endroit le plus chargé de l’image.
 
 ## Par défaut
-- Choisissez clair ou sombre selon la vraie scène d’usage ; ce document donne déjà un mode par défaut et les deux jeux.
-- Laissez la couleur occuper des zones entières plutôt que de petits accents dispersés, sauf si le style choisi repose sur la couleur dispersée.
-- Gardez un accent verrouillé et identique partout, sauf si la structure comporte plusieurs accents par nature.
-- Gardez la saturation sous environ 80 %, sauf si la tonalité choisie est vive ou néon ou le tempérament exagéré.
-- Sur un champ coloré, tirez le texte secondaire de la teinte de ce champ plutôt que d’un gris générique.
-- Sans choix de l’utilisateur, évitez les dégradés violet vers bleu, le néon sur presque noir, les lueurs, le texte en dégradé, le verre décoratif, les fonds noir pur et l’association fond crème, serif très contrasté et terre cuite. Les couleurs choisies par l’utilisateur dans ce document ne sont jamais limitées par ces rappels.
+- Choisissez le mode clair ou sombre selon les conditions de consultation. Les deux palettes et le mode de préférence sont indiqués plus haut. Reprenez la palette correspondante telle quelle.
+- Réservez la couleur aux grandes surfaces, comme un bandeau, un aplat ou un fond entier. Évitez de disperser de petites touches, sauf si le style repose précisément sur cette dispersion.
+- Utilisez une seule couleur d’accent et gardez exactement la même valeur partout, sauf si la palette ci-dessus a été conçue avec plusieurs accents.
+- Maintenez la saturation sous environ 80 %, sauf pour les tons vifs ou néon ou si le Tempérament choisi est exagéré.
+- Sur un aplat coloré, composez le texte secondaire dans une nuance plus claire ou plus sombre de cet aplat. Écartez le gris neutre.
+- Si l’utilisateur n’a choisi aucune couleur, évitez les clichés chromatiques des créations générées signalés dans la liste ci-dessous. Les couleurs choisies par l’utilisateur échappent à toutes les règles de cette section.

@@ -7,7 +7,7 @@ import { href } from './paths'
  */
 import { isLang, SOURCE_LANG, type Lang, type PromptLang } from './i18n'
 import { describeOklch } from './color'
-import { DATA, styleById, type Vector } from './data'
+import { DATA, styleById, type BanText, type Vector } from './data'
 import { POLES, section, type Fragment, type FragmentLookup } from './fragments'
 import { derivePalette, type ColorChoice, type Palette, type Roles } from './palette'
 import type { Profile } from './profile'
@@ -429,14 +429,7 @@ export function compile(input: CompileInput): Compiled {
       []),
     ...(DATA.shapes.find((s) => s.id === p.shape.primary)?.winsBack ?? []),
   ])
-  const gate = !isLang(lang)
-    ? PROMPT_ONLY_RULES[lang].svg
-    : (
-        DATA.bans.svgQualityGate as unknown as Record<
-          Lang,
-          { mustRender: string; checks: string[]; onFail: string }
-        >
-      )[lang]
+  const gate = DATA.bans.svgQualityGate[lang] ?? DATA.bans.svgQualityGate.en
   if (wonBack.has('svg-illustration')) {
     out.push(
       S.svgAllowed,
@@ -669,12 +662,7 @@ export function compile(input: CompileInput): Compiled {
   // 12 Bans
   h2(S.sections.bans)
   const banList = (l: PromptLang): string[] => {
-    const tr = (item: { id: string; zh: string; en?: string; fr?: string }) =>
-      !isLang(l)
-        ? PROMPT_ONLY_RULES[l].bans[item.id]!
-        : l === 'zh'
-          ? item.zh
-          : ((item as Record<string, string | undefined>)[l] ?? item.en ?? item.zh)
+    const tr = (item: BanText) => item[l] ?? item.en
     const list: string[] = []
     for (const b of DATA.bans.hard) list.push(tr(b))
     for (const b of DATA.bans.base) {
@@ -701,9 +689,7 @@ export function compile(input: CompileInput): Compiled {
   }
   const bans = banList(lang)
   out.push(...bans.map((b) => `- ${b}`), '')
-  const excluded = !isLang(lang)
-    ? PROMPT_ONLY_RULES[lang].excluded
-    : (DATA.bans as unknown as { excludedI18n: Record<Lang, string[]> }).excludedI18n[lang]
+  const excluded = DATA.bans.excludedI18n[lang] ?? DATA.bans.excludedI18n.en
   out.push(S.excluded, '', ...excluded.map((e) => `- ${e}`))
 
   // 13 Reference images

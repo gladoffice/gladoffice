@@ -2,16 +2,17 @@
 id: medium-slide
 dimension: base
 name: "Diapositives"
-summary: "Règles pour des présentations projetées."
+summary: "Règles pour les présentations, avec un objectif par diapositive, des notes, des graphiques, des chiffres et une masse visuelle qui accompagne le titre."
 ---
 
 ## Obligatoire
-- Chaque diapositive a une seule tâche : une idée, un graphique ou une image avec un seul propos, pour que le public ne lise et n’écoute jamais deux choses à la fois.
-- Les notes de l’orateur portent ce que la diapositive ne dit pas, pour qu’elle reste dépouillée.
-- Les graphiques sont tracés à partir des vraies proportions, avec des étiquettes directement sur les données plutôt qu’une légende à décoder.
-- Le texte des diapositives fait environ 24 pt ou plus, lisible du fond de la salle.
+- Donnez à chaque diapositive une seule fonction. Présentez une idée ou faites passer un seul message avec un graphique ou une image. Placez tout ce que la diapositive écarte dans les notes de présentation.
+- Tracez les graphiques en respectant les proportions réelles. Placez les libellés directement sur les données, sans passer par une légende.
+- Ne descendez pas sous 24 pt environ pour le texte courant.
+- Faites des chiffres de l’utilisateur le visuel, en grand et dans leurs proportions réelles. Pour un dénombrement, dessinez autant de marques que d’unités. Pour des parts, utilisez une grille de carrés.
+- Placez une seconde masse visuelle à côté de chaque titre. Les deux doivent occuper ensemble environ les deux tiers de la diapositive.
 
 ## Par défaut
-- Utilisez une seule famille de transitions pour toute la présentation.
-- Ne construisez des apparitions progressives que là où l’orateur révèle vraiment quelque chose.
-- Laissez aux zones de texte de la place pour une phrase réelle un peu plus longue que le brouillon.
+- Employez une seule famille de transitions dans toute la présentation.
+- N’ajoutez une apparition progressive que si la personne qui présente révèle réellement quelque chose par étapes.
+- Dimensionnez chaque zone de texte pour qu’une ligne du texte définitif un peu plus longue que le brouillon y tienne encore.
