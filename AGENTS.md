@@ -37,11 +37,14 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   markup into an app page: parse it into our own model and render from data, or sanitise it
   with an allowlist and show it in a sandboxed frame without `allow-same-origin`
   (docs/spec/architecture.md, Outside content).
-- **Licenses.** New GladOffice files are Apache-2.0 with an `SPDX-License-Identifier: Apache-2.0`
-  first line. Files from GenOffice stay Apache-2.0 and, once changed, say `Modified by
-GladOffice.` after their SPDX line (one short sentence, the same everywhere). A file
-  rewritten so that no GenOffice code is left becomes Apache-2.0. Code from the owner's earlier internal projects (the PDF editor, the design editor and the vector editor) is Apache-2.0, like the rest of GladOffice.
-  Record copied assets in `ASSET-MODIFICATIONS.md`.
+- **Licenses.** GladOffice code is Apache-2.0: every new source file starts with
+  `SPDX-License-Identifier: Apache-2.0`. Files from GenOffice stay Apache-2.0 and, once
+  changed, say `Modified by GladOffice.` after their SPDX line (one short sentence, the same
+  everywhere). Code from the owner's earlier internal projects (the PDF editor, the design
+  editor and the vector editor) is Apache-2.0, like the rest of GladOffice. Templates
+  (`packages/templates`) stay MIT; pictures and music scores stay CC0-1.0. Third-party code
+  keeps its own licence. Record copied assets in `ASSET-MODIFICATIONS.md` and attribution in
+  `NOTICE`.
 - **English** in code, comments, commit messages and tracked `.md` files
   (`bun run check:english-comments`). Chat with the user in their language.
 
