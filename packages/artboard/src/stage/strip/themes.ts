@@ -498,7 +498,7 @@ export const STRIP_THEMES: StripTheme[] = [
     ground: { fill: '#e8f0f7', edge: '#ffffff', edgeWidth: 0.03, line: '#30414b', deep: '#c6d6e5' },
     pieces: {
       coin: ['symbols-snowflake', 'symbols-star', 'objects-mitten'],
-      block: ['objects-snow-block', 'objects-firewood-stack', 'objects-gift-box'],
+      block: ['objects-firewood-stack', 'objects-snow-block', 'objects-gift-box'],
       hazard: ['nature-ice-patch', 'nature-snowball-pile'],
       prop: [
         'objects-snowy-street-lamp',
