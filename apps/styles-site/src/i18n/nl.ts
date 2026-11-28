@@ -117,6 +117,8 @@ export default {
   promptFontsDownload: 'Lettertypebestanden downloaden',
   promptNote:
     'Kopieer de prompt en plak hem in een AI-chat, app of werkomgeving (programmeertool/agent) om hem te gebruiken.',
+  promptCheck:
+    'Controleer het resultaat van een AI-prompt voordat je het gebruikt. Kijk daarbij ook of het inbreuk maakt op de rechten van anderen.',
   promptSize: '{size} KB · ≈ {tokens} tokens',
   promptSizeNote: 'Het aantal tokens is een schatting; het exacte aantal verschilt per AI-model.',
   filtersButton: 'Filters',

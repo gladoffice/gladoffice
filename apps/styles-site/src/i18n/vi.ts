@@ -116,6 +116,8 @@ export default {
   promptFontsDownload: 'Tải tệp phông chữ',
   promptNote:
     'Sau khi sao chép câu lệnh, hãy dán vào cuộc trò chuyện AI, ứng dụng hoặc môi trường làm việc (công cụ lập trình/tác tử) bất kỳ để sử dụng.',
+  promptCheck:
+    'Hãy kiểm tra nội dung do AI tạo từ câu lệnh trước khi sử dụng, bao gồm việc xem nội dung đó có xâm phạm quyền của người khác hay không.',
   promptSize: '{size} KB · ≈ {tokens} token',
   promptSizeNote: 'Số lượng token chỉ là ước tính; con số chính xác thay đổi tùy theo mô hình AI.',
   filtersButton: 'Bộ lọc',

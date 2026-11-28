@@ -1183,7 +1183,9 @@ library controls are links to the library route that handle only a plain click`
   `SPDX-License-Identifier: Apache-2.0`, then `Modified by GladOffice.`; a new source file has
   an `SPDX-License-Identifier` line. Gaining only the SPDX line is no change; vendored,
   generated and fixture folders are not checked; a GenOffice file rewritten so that no
-  upstream code is left stays Apache-2.0 and is listed in the tool's `REWRITTEN` with its reason.
+  upstream code is left needs no `Modified by GladOffice.` line and is listed in the tool's
+  `REWRITTEN` with its reason; a new file that says MIT fails unless it is a template or
+  names third-party code by its copyright.
   Acceptance (`tools/tests/check-licence-headers.test.mjs`):
   `a changed GenOffice file without Apache-2.0 and the notice fails`,
   `a new file needs an SPDX line; vendored code, generated output and data are not checked`,
@@ -1487,7 +1489,7 @@ inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escap
 2. Deploy the picture sites, the template site and the font site, then the main site
    (architecture.md, Build and hosting).
 3. After every deploy, also a deploy without a release: the smoke test,
-   `node tools/smoke-deploy.mjs` (MIT, `tools/smoke-deploy.mjs`; `--help` lists the flags).
+   `node tools/smoke-deploy.mjs` (Apache-2.0, `tools/smoke-deploy.mjs`; `--help` lists the flags).
    It exits 1 when any check fails and prints one PASS or FAIL line per check:
    - `main-headers`: the main site's CSP (`form-action 'none'`, `object-src 'none'`,
      `base-uri`, `frame-ancestors`; the font site in `font-src`, each picture site in

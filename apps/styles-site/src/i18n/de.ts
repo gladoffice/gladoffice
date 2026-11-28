@@ -118,6 +118,8 @@ export default {
   promptFontsDownload: 'Schriftdateien herunterladen',
   promptNote:
     'Fügen Sie die kopierte Anweisung in einen beliebigen KI-Chat, eine App oder ein Harness (Programmierwerkzeug/Agent) ein, um sie zu verwenden.',
+  promptCheck:
+    'Kontrollieren Sie vor der Verwendung, was die KI aus einer Anweisung erstellt hat. Prüfen Sie dabei auch, ob das Ergebnis die Rechte anderer verletzt.',
   promptSize: '{size} KB · ≈ {tokens} Tokens',
   promptSizeNote:
     'Die Anzahl der Tokens ist eine Schätzung; der genaue Wert hängt vom KI-Modell ab.',

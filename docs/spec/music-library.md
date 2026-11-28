@@ -10,7 +10,7 @@ from public-domain sources name their composer (Classical pieces, below).
 
 ## Package
 
-`packages/music-library`: the code is MIT; the score files are CC0 1.0 Universal,
+`packages/music-library`: the code is Apache-2.0; the score files are CC0 1.0 Universal,
 including both original pieces and classical pieces in `library/pieces/*.gladmusic`.
 `library/LICENSE-CONTENT` carries the dedication and the full CC0 legal text. No
 recordings ship. The import tool preserves this licence file when regenerating the
@@ -713,7 +713,7 @@ happy` found nothing while those pieces are tagged playful and light), `detail.i
 Owner request, 2026-11-19: every piece, existing and new, is tagged so that people find it
 in the view and agents through the search, in every context where it works.
 
-- **Tags** (`src/tags.ts`, MIT): one controlled vocabulary of ids, each of a kind that only
+- **Tags** (`src/tags.ts`, Apache-2.0): one controlled vocabulary of ids, each of a kind that only
   decides where the view lists it:
   - **game scenes** (the Games filter, first): `game-menu` (title and menu),
     `game-overworld` (field, world map), `game-town` (town, village, shop, inn),
@@ -782,7 +782,7 @@ Acceptance (`packages/music-library/tests/tags.test.ts`):
 
 Owner decision, 2026-11-19 (Alpha): the generator wrote 98 mood words, half of them used
 by one to five pieces (`cozy relaxed warm` alone on 67), so the Mood filter was a long list
-of near-synonyms. The library keeps 35 moods (`src/moods.ts`, MIT), by family:
+of near-synonyms. The library keeps 35 moods (`src/moods.ts`, Apache-2.0), by family:
 
 - calm: `calm`, `relaxed`, `gentle`, `dreamy`, `reflective`, `focused`, `steady`, `flowing`;
 - warm: `warm`, `cozy`, `tender`, `nostalgic`, `wistful`, `elegant`;
@@ -1071,7 +1071,7 @@ Files (`packages/music-library/tests/catalog.test.ts`):
 - `Default and agent searches without an explicit sort follow the category display order`
 - `every classical piece has a reviewed popularity score and originals have zero popularity`
 - `the catalogue lists every piece file and nothing else`
-- `library scores carry the full CC0 dedication and code remains MIT`
+- `library scores carry the full CC0 dedication and the code is Apache-2.0`
 - `library files stay within their Brotli budgets`
 - `the catalogue leaves the tags to search.json, and the agent search reads them from there`
 - `library URLs follow the template files in a build and the package otherwise`

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
 /**
  * App-wide overlays: toasts (optionally with an action such as "Undo", shown by the
  * editors' shared toast, docs/spec/shell.md, One editor toast), promise-based

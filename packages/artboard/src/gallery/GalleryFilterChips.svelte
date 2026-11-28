@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import { t } from '../i18n'
   import type { UseNames } from '../types'

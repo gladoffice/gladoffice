@@ -823,7 +823,7 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
   demuxer decodes the file to exactly 1,152 samples.
 - Ogg Opus checks WebCodecs `AudioEncoder.isConfigSupported` for `opus`, stereo,
   48 kHz and 160 kbit/s. A 64-tap windowed-sinc polyphase filter resamples the
-  synthesizer's 44.1 kHz output. The MIT Ogg muxer follows RFC 3533 and RFC 7845:
+  synthesizer's 44.1 kHz output. The Apache-2.0 Ogg muxer follows RFC 3533 and RFC 7845:
   OpusHead with encoder pre-skip from decoder metadata, OpusTags, 48 kHz granules,
   continued packets, zero laces after multiples of 255, page CRC and EOS trimming.
 - Both compressed encoders run in a same-origin module Worker, terminated after

@@ -201,7 +201,8 @@ function assets() {
     // GO and Liberation under SIL OFL 1.1 (this text), Caladea under Apache-2.0 (LICENSE-APACHE)
     [join(repo, 'apps/docs/src/renderer/fonts/LICENSE-OFL.txt'), 'office-fonts-LICENSE.txt'],
     [join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'],
-    [join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'],
+    // the template library's licence (MIT): the bundle carries its validator and catalogue
+    [join(repo, 'packages/templates/LICENSE'), 'LICENSE-MIT'],
     [join(repo, 'NOTICE'), 'NOTICE'],
   ]
 }

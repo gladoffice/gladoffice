@@ -110,6 +110,9 @@ export const LIBREOFFICE_SOURCE = `https://git.libreoffice.org/core/+/${LIBREOFF
 /** Our patches to LibreOffice and the scripts that build it. */
 export const CONVERTER_BUILD = `${GITHUB}/tree/main/tools/lo-wasm`
 const MTX_SOURCE = `${GITHUB}/tree/main/packages/pptx-engine/src/vendor/mtx`
+/** the legal texts of the website text's and the pictures' and prompts' licences (LICENSE) */
+export const CC_BY_SA = 'https://creativecommons.org/licenses/by-sa/4.0/legalcode'
+export const CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/legalcode'
 export const DEFAULT_SITE_URL = 'https://gladoffice.com/'
 
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -367,6 +370,18 @@ function footer(
         },
         current,
       }),
+      licence:
+        page === 'styles' || page === 'knowledge'
+          ? {
+              // the licence names are never translated
+              text: (SITE_DICTIONARIES[lang] ?? SITE_DICTIONARIES.en!).footerLicence,
+              links: {
+                text: { label: 'CC BY-SA 4.0', href: CC_BY_SA, newTab: true },
+                pictures: { label: 'CC0', href: CC0, newTab: true },
+                code: { label: 'Apache-2.0', href: '/licenses/LICENSE-APACHE' },
+              },
+            }
+          : undefined,
       newTabHint: links.opensInNewTab,
     },
   }).body
@@ -518,6 +533,10 @@ function renderPage(
               p(text('permissionScope')),
               h2('templatesHeading'),
               p(text('templatesText')),
+              h2('websiteTextHeading'),
+              p(text('websiteText', { ccBySa: link(CC_BY_SA, 'CC BY-SA 4.0') })),
+              p(text('promptsText', { cc0: link(CC0, 'CC0 1.0 Universal') })),
+              p(text('promptsCheck')),
               h2('picturesHeading'),
               p(text('picturesText')),
               p(text('illustrationsText', { assets })),

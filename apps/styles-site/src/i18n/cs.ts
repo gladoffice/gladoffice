@@ -116,6 +116,8 @@ export default {
   promptFontsDownload: 'Stáhnout soubory písem',
   promptNote:
     'Zkopírovaný prompt vložte do libovolného AI chatu, aplikace nebo pracovního prostředí (programovacího nástroje/agenta), kde ho chcete použít.',
+  promptCheck:
+    'Než použijete výsledek, který AI vytvořila podle promptu, zkontrolujte ho a ověřte, zda neporušuje něčí práva.',
   promptSize: '{size} KB · ≈ {tokens} tokenů',
   promptSizeNote: 'Počet tokenů je jen odhad; přesná hodnota se liší podle modelu AI.',
   filtersButton: 'Filtry',

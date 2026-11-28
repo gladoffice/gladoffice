@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. -->
 <!-- The colour pickers' hex field (docs/spec/architecture.md, Colour picker core): #rgb,
      #rgba, #rrggbb or #rrggbbaa; valid input applies as you type, other characters are
      dropped, and leaving it half typed shows the colour again. Unstyled: the editor styles it. -->

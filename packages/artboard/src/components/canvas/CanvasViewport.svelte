@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { cellBoxes, cellId, parseCellId } from '../../utils/table'
   import { isEditableTarget } from '@gladoffice/ui/editable-target'

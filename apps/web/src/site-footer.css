@@ -88,6 +88,19 @@
     justify-content: center;
   }
 }
+/* the Styles and Knowledge sites' licence line: a row of its own under the links */
+.site-footer-licence {
+  flex-basis: 100%;
+  margin: 0;
+}
+.site-footer-licence a {
+  color: inherit;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.site-footer-licence a:hover {
+  color: var(--text);
+}
 .site-footer-hint {
   position: absolute;
   width: 1px;

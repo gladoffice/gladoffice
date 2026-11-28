@@ -117,6 +117,8 @@ export default {
   promptFontsDownload: 'Muat turun fail fon',
   promptNote:
     'Selepas menyalin prompt, tampalkannya dalam mana-mana sembang AI, aplikasi atau persekitaran kerja (alat pengekodan/ejen) untuk menggunakannya.',
+  promptCheck:
+    'Semak hasil yang dijana oleh AI daripada prompt sebelum menggunakannya, termasuk sama ada hasil itu melanggar hak sesiapa.',
   promptSize: '{size} KB · ≈ {tokens} token',
   promptSizeNote: 'Bilangan token ialah anggaran; angka sebenar berbeza mengikut model AI.',
   filtersButton: 'Penapis',

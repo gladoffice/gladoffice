@@ -367,7 +367,7 @@ export function generateWebNotices({
     }
   }
 
-  // Vendored source has its own license; it is not relicensed as GladOffice MIT.
+  // Vendored source has its own license; it is not relicensed as GladOffice's Apache-2.0.
   const vendors = new Set()
   for (const id of modules) {
     const path = modulePath(root, id)

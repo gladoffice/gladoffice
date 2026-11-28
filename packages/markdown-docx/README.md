@@ -31,8 +31,8 @@ Exports `.`, `./diagrams`, `./off-thread`, `./math-syntax`, `./math-tokens`:
 
 ## Rules
 
-- Mixed licences: files from GenOffice stay Apache-2.0 with `Modified by GladOffice.`; new
-  files are Apache-2.0 ([AGENTS.md](../../AGENTS.md)).
+- Licence: Apache-2.0; files from GenOffice also say `Modified by GladOffice.` once changed
+  ([AGENTS.md](../../AGENTS.md)).
 - Diagrams are document content: they keep their own palette in both themes.
 
 ## Spec

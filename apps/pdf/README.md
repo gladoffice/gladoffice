@@ -97,5 +97,7 @@ src/locales/   one JSON dictionary per GladOffice language (en is the source)
 
 ## License
 
-MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`. The in-place text editing core is
-derived from [Stirling PDF](https://github.com/Stirling-Tools/stirling-pdf) (MIT).
+Apache-2.0, like the rest of GladOffice's code. See `LICENSE` and `THIRD_PARTY_NOTICES.md`.
+The in-place text editing core is derived from
+[Stirling PDF](https://github.com/Stirling-Tools/stirling-pdf) (MIT) and those files keep
+the MIT licence.

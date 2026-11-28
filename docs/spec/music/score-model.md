@@ -6,10 +6,10 @@ Part of [music.md](../music.md).
 
 ## Packages
 
-| Path                  | What                                                                                       | License |
-| --------------------- | ------------------------------------------------------------------------------------------ | ------- |
-| `packages/music-core` | DOM-free score model, file format and JSON Schema, op catalog, check, arranger, synth, WAV | Apache-2.0     |
-| `apps/music`          | The Svelte 5 editor, mounted in the shell page like Code & Text                            | Apache-2.0     |
+| Path                  | What                                                                                       | License    |
+| --------------------- | ------------------------------------------------------------------------------------------ | ---------- |
+| `packages/music-core` | DOM-free score model, file format and JSON Schema, op catalog, check, arranger, synth, WAV | Apache-2.0 |
+| `apps/music`          | The Svelte 5 editor, mounted in the shell page like Code & Text                            | Apache-2.0 |
 
 `music-core` runs in the browser, in a Worker and in Node (Vitest, and the phase 2 CLI). It
 imports no DOM API and no Web Audio. Its only dependencies are `zod` (the op and file

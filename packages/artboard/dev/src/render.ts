@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
 // Dev-only page driven by packages/templates/tools/render.mjs. Not part of the
 // production build (vite only builds index.html unless told otherwise).
 import './capabilities'

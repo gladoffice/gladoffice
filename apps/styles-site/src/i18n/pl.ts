@@ -118,6 +118,8 @@ export default {
   promptFontsDownload: 'Pobierz pliki krojów pisma',
   promptNote:
     'Po skopiowaniu promptu wklej go do dowolnego czatu AI, aplikacji lub środowiska pracy (narzędzia do programowania/agenta), aby go użyć.',
+  promptCheck:
+    'Sprawdź wynik wygenerowany przez AI na podstawie promptu, zanim go użyjesz. Upewnij się także, że nie narusza niczyich praw.',
   promptSize: '{size} KB · ≈ {tokens} tokenów',
   promptSizeNote: 'Liczba tokenów jest szacunkowa; dokładna wartość zależy od modelu AI.',
   filtersButton: 'Filtry',

@@ -133,7 +133,7 @@ Engine tests reopen saved PDFs and inspect text, page boxes, geometry and
 annotation/field state. App tests exercise the real operation/history pipeline.
 Browser acceptance is authored separately and is only reported as verified after
 the integration owner's built-preview run. Copied GenOffice geometry retains its
-Apache-2.0 provenance; original wrappers and tests use Apache-2.0.
+Apache-2.0 provenance; original wrappers and tests are GladOffice's own (Apache-2.0).
 
 ## Host integration contract
 

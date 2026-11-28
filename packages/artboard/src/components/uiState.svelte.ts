@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
 import type { Pen } from '../utils/ink'
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import type { ArtboardDocument } from '../types'

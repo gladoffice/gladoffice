@@ -227,11 +227,11 @@ Before changing anything, read:
 
 ## Licence and credits
 
-- **GladOffice's own code is Apache-2.0** ([LICENSE-APACHE](LICENSE-APACHE)). Files that come from
-  GenOffice stay **Apache-2.0** ([LICENSE-APACHE](LICENSE-APACHE)); those we changed say
-  `Modified by GladOffice.` after their SPDX line. [LICENSE](LICENSE) explains the split,
-  [UPSTREAM.md](UPSTREAM.md) names the upstream baseline, and [NOTICE](NOTICE) keeps
-  GenOffice's attribution (Copyright 2026 Mainfunc, Inc.).
+- **GladOffice's code is Apache-2.0** ([LICENSE-APACHE](LICENSE-APACHE)), including the
+  files that come from GenOffice; those we changed say `Modified by GladOffice.` after their
+  SPDX line. [LICENSE](LICENSE) explains what is under which licence,
+  [UPSTREAM.md](UPSTREAM.md) names the upstream baseline, and [NOTICE](NOTICE) carries
+  GladOffice's and GenOffice's attribution (Copyright 2026 Mainfunc, Inc.).
 - **Third-party code** keeps its own licences, listed in
   [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) and on the Licences & credits page,
   <https://gladoffice.com/licenses>. Only permissive licences (MIT, BSD, Apache-2.0, ISC,
@@ -239,7 +239,9 @@ Before changing anything, read:
   used; no GPL, LGPL or AGPL.
 - **Content.** Templates are MIT ([packages/templates/LICENSE](packages/templates/LICENSE)).
   Pictures are CC0-1.0. Music library scores are CC0-1.0; the synthesizer, instrument
-  parameters and sound-effect recipes are Apache-2.0. Outside material comes only from CC0,
+  parameters and sound-effect recipes are Apache-2.0 with the code. The text that appears
+  only on our websites (style descriptions, Knowledge articles) is CC BY-SA 4.0; prompts to
+  copy are CC0-1.0. Outside material comes only from CC0,
   public-domain or no-restriction sources ([docs/spec/assets-sources.md](docs/spec/assets-sources.md));
   never CC-BY or CC-BY-SA. Fonts keep their own licences (mostly SIL OFL 1.1). Changes to
   copied assets are recorded in [ASSET-MODIFICATIONS.md](ASSET-MODIFICATIONS.md).

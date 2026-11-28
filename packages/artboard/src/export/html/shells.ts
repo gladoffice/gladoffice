@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import { arrivalCss, exportAnimationCss } from '../../animation/keyframes'
 import { LINKS_SOURCE, MENU_SOURCE, linksNeeded, menuNeeded } from './links'

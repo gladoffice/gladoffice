@@ -115,6 +115,8 @@ export default {
   promptFontsDownload: 'フォントファイルをダウンロード',
   promptNote:
     'プロンプトをコピーしたら、お好みのAIチャット、アプリ、harness（コーディングツール/エージェント）に貼り付けて使えます。',
+  promptCheck:
+    'プロンプトからAIが生成した内容を使う前に、他者の権利を侵害していないかも含めて確認してください。',
   promptSize: '{size} KB · ≈ {tokens}トークン',
   promptSizeNote: 'トークン数は推定値です。正確な数はAIモデルによって異なります。',
   filtersButton: 'フィルター',

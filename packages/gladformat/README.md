@@ -4,7 +4,7 @@
 
 The package plumbing the git-friendly formats share: [`.gladdoc`](../gladdoc/README.md) and
 [`.gladsheet`](../gladsheet/README.md) ([docs/spec/gladsheet.md](../../docs/spec/gladsheet.md),
-Package). MIT, a core package (no browser globals, no UI). One copy of each helper: a format
+Package). Apache-2.0, a core package (no browser globals, no UI). One copy of each helper: a format
 imports it from here and never keeps its own.
 
 ## API (`@gladoffice/gladformat`)

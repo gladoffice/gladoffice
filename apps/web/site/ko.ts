@@ -31,6 +31,7 @@ export default {
   versionHeading: '버전',
   version: '버전 {version}',
   licensesPointer: '소스 코드, 라이선스 및 사용 허가: {licenses}.',
+  footerLicence: '텍스트 {text} · 이미지 {pictures} · 코드 {code}',
   connectorPointer:
     '컴퓨터에서 실행하는 Claude Code나 Codex 같은 AI 도구는 {connector}를 통해 GladOffice에서 작업할 수 있습니다.',
   licenseLink: '라이선스',
@@ -48,17 +49,24 @@ export default {
     'GladOffice, 사용된 라이브러리 및 GladOffice로 만든 저작물의 라이선스, 사용 허가와 크레딧입니다.',
   openSourceHeading: '오픈 소스',
   openSourceText:
-    'GladOffice는 Apache-2.0 라이선스의 오픈 소스 소프트웨어입니다: {license}. 소스 코드: {github}. 타사 구성 요소에는 각각의 라이선스가 적용됩니다.',
+    'GladOffice는 Apache License 2.0에 따라 공개된 오픈 소스 소프트웨어입니다({license}). 소스 코드는 {github}에서 확인할 수 있습니다. 타사 구성 요소에는 각각의 라이선스가 적용됩니다.',
   ownershipHeading: '파일은 사용자의 소유입니다',
   ownershipText:
     '직접 만든 문서와 기타 저작물은 사용자의 소유입니다. 저희는 이에 대해 어떠한 권리도 주장하지 않습니다.',
-  permissionHeading: 'Apache-2.0 라이선스에 더해 제공되는 추가 허가',
+  permissionHeading: '사용자가 만든 저작물에 대한 추가 허가',
   permissionText:
-    'MIT 라이선스에 더하여, GladOffice의 템플릿, 이미지, 아이콘, 음악과 사운드를 사용해 만든 문서, 슬라이드, 사이트, 동영상, 음악 및 기타 저작물은 상업적 목적을 포함한 모든 목적으로 사용할 수 있으며, 출처를 표시하거나 라이선스 고지를 포함할 필요가 없습니다.',
+    '또한 GladOffice의 템플릿, 이미지, 아이콘, 음악과 사운드를 사용해 만든 문서, 슬라이드, 사이트, 동영상, 음악 및 기타 저작물은 상업적 목적을 포함한 모든 목적으로 사용할 수 있습니다. 출처를 표시하거나 라이선스 고지를 포함할 필요가 없습니다.',
   permissionScope:
     '이 허가는 사용자가 만든 저작물에 관한 것입니다. 글꼴과 타사 구성 요소에는 각각의 라이선스가 계속 적용됩니다.',
   templatesHeading: '템플릿',
   templatesText: 'GladOffice 템플릿은 기여자들이 AI의 도움을 받아 만듭니다.',
+  websiteTextHeading: '웹사이트 텍스트와 프롬프트',
+  websiteText:
+    '스타일 사이트의 스타일 설명이나 가이드 사이트의 글처럼 GladOffice 웹사이트에만 게시되는 텍스트에는 {ccBySa} 라이선스가 적용됩니다. AI 가이드와 앱 내 도움말처럼 앱이나 명령줄 도구에도 포함되는 텍스트에는 코드와 마찬가지로 Apache License 2.0이 적용됩니다.',
+  promptsText:
+    '스타일 사이트와 앱에서 복사할 수 있도록 제공하는 프롬프트는 {cc0}에 따라 퍼블릭 도메인으로 기증됩니다.',
+  promptsCheck:
+    '프롬프트를 바탕으로 AI가 만든 결과물을 사용하기 전에 다른 사람의 권리를 침해하지 않는지 등을 확인하세요.',
   picturesHeading: '이미지',
   picturesText:
     'GladOffice의 이미지는 기여자들이 AI의 도움을 받아 만들며, CC0 1.0 Universal에 따라 퍼블릭 도메인으로 기증됩니다.',
@@ -78,9 +86,9 @@ export default {
   musicSources:
     '클래식 악보는 퍼블릭 도메인의 인쇄 악보와 CC0 또는 퍼블릭 도메인의 디지털 인코딩에서 가져왔습니다. OpenScore, PDMX, Mutopia 및 {notice}에 나열된 다른 출처에 감사드립니다.',
   musicSynth:
-    '사운드는 GladOffice 신시사이저(Apache-2.0 코드)가 브라우저에서 생성합니다. 악기 소리는 이 신시사이저의 매개변수 파일로, Apache-2.0 소프트웨어의 일부입니다. 매개변수는 CC0 또는 퍼블릭 도메인의 녹음에 맞춰 조정되었으며 해당 녹음은 함께 배포되지 않습니다. 출처는 {notice} 및 {assets}에 있습니다.',
+    '사운드는 GladOffice 신시사이저(Apache-2.0 코드)가 브라우저에서 생성합니다. 악기 소리를 정의하는 신시사이저의 매개변수 파일도 Apache-2.0 소프트웨어의 일부입니다. 매개변수는 CC0 또는 퍼블릭 도메인의 녹음에 맞춰 조정했으며, 해당 녹음은 함께 배포하지 않습니다. 출처는 {notice}와 {assets}에 나와 있습니다.',
   musicEffects:
-    '효과음은 코드에 정의된 합성 매개변수(MIT)를 바탕으로 신시사이저가 생성합니다. 일부 매개변수는 참고 녹음을 분석해 얻은 것으로, 해당 녹음은 함께 배포되지 않습니다. {assets}의 “Sound effects analysed from recordings” 항목을 참고하세요.',
+    '신시사이저는 코드(Apache-2.0)에 정의된 합성 매개변수로 효과음을 생성합니다. 일부 매개변수는 참고 녹음을 분석해 얻었으며, 해당 녹음은 함께 배포하지 않습니다. {assets}의 “Sound effects analysed from recordings” 항목을 참고하세요.',
   musicExports:
     '내보내거나 프레젠테이션에 넣은 음악과 사운드는 사용자의 저작물로, 위의 추가 허가가 적용됩니다. MP3, WAV, FLAC, M4A, PDF/PNG/SVG 악보와 동영상이 모두 포함됩니다.',
   builtOnHeading: '사용된 프로젝트와 소스 코드',

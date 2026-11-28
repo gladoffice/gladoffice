@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
 export type Orientation = 'portrait' | 'landscape'
 
 /** A size Resize offers (docs/spec/editors/presentation.md, Size presets). */

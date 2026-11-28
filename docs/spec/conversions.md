@@ -193,8 +193,8 @@ A file no editor or viewer claims is never just refused.
      extension** (the `binaryExtensions` and MIME guards no longer stop a file whose
      bytes are text);
   4. otherwise the **hex viewer**.
-- **Hex viewer** (kind `hex`, `packages/viewer-hex`, on `@gladoffice/viewer-kit`; Apache-2.0, own
-  code). Read-only. Above the dump one notice line: "This format cannot be opened; shown
+- **Hex viewer** (kind `hex`, `packages/viewer-hex`, on `@gladoffice/viewer-kit`; Apache-2.0,
+  own code). Read-only. Above the dump one notice line: "This format cannot be opened; shown
   as hex", the file size and the detected type ("Unknown" when the table has no match).
   When the user chose the hex viewer for the file (Open a file as hex, below) the line holds
   only the size and the type: the shell passes `EditorContext.chosen`, and the old sentence

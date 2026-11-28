@@ -31,8 +31,8 @@ No `exports`: the shell loads `src/web/index.ts` (`mountEditor`; named in
 
 ## Rules
 
-- Mixed licence: files from the original Docs app are Apache-2.0 and say `Modified by
-GladOffice.` after their SPDX line once changed; new files are Apache-2.0.
+- Licence: Apache-2.0; files from the original Docs app also say `Modified by
+GladOffice.` after their SPDX line once changed.
 - First open: every ribbon tab but Home, the dialogs, the side panels and other
   languages' dictionaries load on use (editors.md, Document › First open).
 - `FEATURE_3D` gates the 3D picture commands; `FEATURE_SVG` gates Edit in the SVG Vector

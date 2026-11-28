@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Derived from the design editor (same author): dictionaries per language, loaded on demand.
+// Derived from the design editor (Apache-2.0, same author): dictionaries per language, loaded on demand.
 import { format, platformShortcuts, type Lang, type Params } from '@gladoffice/i18n'
 import { uiLang } from '@gladoffice/i18n/lazy-strings'
 import { en, type MessageKey } from './en'

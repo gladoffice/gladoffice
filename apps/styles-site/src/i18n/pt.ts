@@ -117,6 +117,8 @@ export default {
   promptFontsDownload: 'Baixar arquivos de fontes',
   promptNote:
     'Depois de copiar o prompt, cole-o em qualquer chat de IA, aplicativo ou harness (ferramenta de programação/agente) para usá-lo.',
+  promptCheck:
+    'Confira o que a IA gera a partir de um prompt antes de usar o resultado. Verifique também se ele respeita os direitos de terceiros.',
   promptSize: '{size} KB · ≈ {tokens} tokens',
   promptSizeNote:
     'A contagem de tokens é uma estimativa; o número exato varia conforme o modelo de IA.',

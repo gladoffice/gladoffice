@@ -33,6 +33,7 @@ export default {
   versionHeading: 'Versi',
   version: 'Versi {version}',
   licensesPointer: 'Kode sumber, lisensi, dan izin: {licenses}.',
+  footerLicence: 'Teks {text} · Gambar {pictures} · Kode {code}',
   connectorPointer:
     'Alat AI di komputer Anda, seperti Claude Code atau Codex, dapat bekerja di GladOffice melalui {connector}.',
   licenseLink: 'Lisensi',
@@ -50,17 +51,24 @@ export default {
     'Lisensi, izin, dan atribusi untuk GladOffice, pustakanya, serta karya yang Anda buat dengannya.',
   openSourceHeading: 'Sumber terbuka',
   openSourceText:
-    'GladOffice bersumber terbuka dengan lisensi Apache-2.0: {license}. Kode sumber: {github}. Komponen pihak ketiga tetap menggunakan lisensinya masing-masing.',
+    'GladOffice adalah perangkat lunak sumber terbuka yang dilisensikan berdasarkan Apache License 2.0 ({license}). Kode sumber tersedia di {github}. Komponen pihak ketiga tetap menggunakan lisensinya masing-masing.',
   ownershipHeading: 'File Anda adalah milik Anda',
   ownershipText:
     'Dokumen dan karya lain yang Anda buat adalah milik Anda sendiri. Kami tidak mengklaim hak apa pun atasnya.',
-  permissionHeading: 'Izin tambahan selain lisensi Apache-2.0',
+  permissionHeading: 'Izin tambahan untuk karya Anda',
   permissionText:
-    'Selain lisensi MIT, dokumen, slide, situs, video, musik, dan karya lain yang Anda buat dengan template, gambar, ikon, musik, dan suara GladOffice dapat digunakan untuk tujuan apa pun, termasuk penggunaan komersial, tanpa atribusi dan tanpa menyertakan pemberitahuan lisensi apa pun.',
+    'Selain itu, dokumen, slide, situs web, video, musik, dan karya lain yang Anda buat dengan template, gambar, ikon, musik, dan suara GladOffice dapat digunakan untuk tujuan apa pun, termasuk tujuan komersial, tanpa atribusi dan tanpa perlu menyertakan pemberitahuan lisensi.',
   permissionScope:
     'Izin ini berkaitan dengan karya Anda. Font dan komponen pihak ketiga tetap menggunakan lisensinya masing-masing.',
   templatesHeading: 'Template',
   templatesText: 'Template GladOffice dibuat oleh para kontributornya dengan bantuan AI.',
+  websiteTextHeading: 'Teks situs web dan prompt',
+  websiteText:
+    'Teks yang hanya tersedia di situs web GladOffice, yakni deskripsi gaya di situs Gaya dan artikel di situs Panduan, dilisensikan berdasarkan {ccBySa}. Teks yang juga disertakan dalam aplikasi atau alat baris perintah, seperti panduan AI dan bantuan dalam aplikasi, dilisensikan bersama kode berdasarkan Apache License 2.0.',
+  promptsText:
+    'Prompt yang dapat Anda salin dari situs Gaya dan aplikasi didedikasikan ke domain publik berdasarkan {cc0}.',
+  promptsCheck:
+    'Periksa hasil yang dibuat AI dari prompt sebelum menggunakannya, termasuk apakah hasil tersebut melanggar hak orang lain.',
   picturesHeading: 'Gambar',
   picturesText:
     'Gambar GladOffice dibuat oleh para kontributornya dengan bantuan AI dan didedikasikan ke domain publik berdasarkan CC0 1.0 Universal.',
@@ -80,9 +88,9 @@ export default {
   musicSources:
     'Partitur klasik berasal dari cetakan dalam domain publik dan hasil pengodean berlisensi CC0 atau dalam domain publik. Terima kasih kepada OpenScore, PDMX, Mutopia, dan sumber lain yang tercantum dalam {notice}.',
   musicSynth:
-    'Suara dihasilkan di browser Anda oleh synthesizer GladOffice (kode berlisensi Apache-2.0). Suara instrumen berupa file parameter synthesizer tersebut, bagian dari perangkat lunak berlisensi Apache-2.0, yang disesuaikan dengan rekaman berlisensi CC0 atau dalam domain publik yang tidak disertakan. Sumbernya ada di {notice} dan {assets}.',
+    'Suara dihasilkan di browser Anda oleh synthesizer GladOffice (kode berlisensi Apache-2.0). Suara instrumen berupa file parameter synthesizer yang menjadi bagian dari perangkat lunak berlisensi Apache-2.0. Parameter ini disesuaikan dengan rekaman berlisensi CC0 atau rekaman dalam domain publik. Rekaman tersebut tidak disertakan. Sumbernya ada di {notice} dan {assets}.',
   musicEffects:
-    'Efek suara dihasilkan oleh synthesizer dari parameter sintesis yang ditetapkan dalam kode (MIT). Sebagian parameter ini diperoleh dengan menganalisis rekaman referensi yang tidak disertakan; lihat “Sound effects analysed from recordings” dalam {assets}.',
+    'Efek suara dihasilkan oleh synthesizer dari parameter sintesis yang ditetapkan dalam kode (Apache-2.0). Sebagian parameter ini diperoleh dengan menganalisis rekaman referensi yang tidak disertakan. Lihat bagian “Sound effects analysed from recordings” dalam {assets}.',
   musicExports:
     'Musik dan suara yang Anda ekspor atau masukkan ke presentasi adalah karya Anda berdasarkan izin tambahan di atas. Ini mencakup MP3, WAV, FLAC, M4A, partitur PDF/PNG/SVG, dan video.',
   builtOnHeading: 'Komponen dasar dan kode sumber',

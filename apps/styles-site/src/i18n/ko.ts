@@ -115,6 +115,8 @@ export default {
   promptFontsDownload: '글꼴 파일 다운로드',
   promptNote:
     '프롬프트를 복사한 뒤 원하는 AI 채팅창, 앱 또는 harness(코딩 도구/에이전트)에 붙여넣어 사용하세요.',
+  promptCheck:
+    '프롬프트를 바탕으로 AI가 만든 결과물을 사용하기 전에 다른 사람의 권리를 침해하지 않는지 등을 확인하세요.',
   promptSize: '{size} KB · ≈ {tokens} 토큰',
   promptSizeNote: '토큰 수는 추정치이며, 정확한 수치는 AI 모델에 따라 다릅니다.',
   filtersButton: '필터',

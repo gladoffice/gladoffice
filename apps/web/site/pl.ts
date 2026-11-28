@@ -32,6 +32,7 @@ export default {
   versionHeading: 'Wersja',
   version: 'Wersja {version}',
   licensesPointer: 'Kod źródłowy, licencje i zezwolenia: {licenses}.',
+  footerLicence: 'Tekst {text} · Obrazy {pictures} · Kod {code}',
   connectorPointer:
     'Narzędzia AI na Twoim komputerze, takie jak Claude Code lub Codex, mogą pracować w GladOffice za pośrednictwem narzędzia „{connector}”.',
   licenseLink: 'Licencja',
@@ -49,17 +50,24 @@ export default {
     'Licencje, zezwolenia i informacje o autorach dotyczące GladOffice, jego bibliotek oraz utworów, które za jego pomocą tworzysz.',
   openSourceHeading: 'Otwarte oprogramowanie',
   openSourceText:
-    'GladOffice jest otwartym oprogramowaniem na licencji Apache-2.0: {license}. Kod źródłowy: {github}. Komponenty stron trzecich zachowują własne licencje.',
+    'GladOffice jest otwartym oprogramowaniem na licencji Apache License 2.0 ({license}). Kod źródłowy znajdziesz pod adresem {github}. Komponenty stron trzecich zachowują własne licencje.',
   ownershipHeading: 'Twoje pliki należą do Ciebie',
   ownershipText:
     'Dokumenty i inne utwory, które tworzysz, należą do Ciebie. Nie rościmy sobie do nich żadnych praw.',
-  permissionHeading: 'Dodatkowe zezwolenie towarzyszące licencji Apache-2.0',
+  permissionHeading: 'Dodatkowe zezwolenie dotyczące Twoich utworów',
   permissionText:
-    'W uzupełnieniu licencji MIT dokumenty, slajdy, witryny, filmy, muzyka i inne utwory, które tworzysz przy użyciu szablonów, obrazów, ikon, muzyki i dźwięków GladOffice, mogą być wykorzystywane w dowolnym celu, w tym komercyjnie, bez podawania autorstwa i bez zamieszczania jakiejkolwiek informacji o licencji.',
+    'Ponadto dokumenty, slajdy, witryny, filmy, muzykę i inne utwory, które tworzysz przy użyciu szablonów, obrazów, ikon, muzyki i dźwięków GladOffice, można wykorzystywać w dowolnym celu, również komercyjnie, bez podawania autorstwa i bez zamieszczania informacji o licencji.',
   permissionScope:
     'To zezwolenie dotyczy Twoich utworów. Czcionki i komponenty stron trzecich zachowują własne licencje.',
   templatesHeading: 'Szablony',
   templatesText: 'Szablony GladOffice są tworzone przez współtwórców projektu z pomocą AI.',
+  websiteTextHeading: 'Teksty w witrynach i prompty',
+  websiteText:
+    'Teksty dostępne wyłącznie w witrynach GladOffice, czyli opisy stylów w witrynie „Style GladOffice” i artykuły w Bazie wiedzy, są udostępniane na licencji {ccBySa}. Teksty dołączane także do aplikacji lub narzędzia wiersza poleceń, takie jak poradniki dotyczące AI i pomoc w aplikacji, są udostępniane wraz z kodem na licencji Apache License 2.0.',
+  promptsText:
+    'Prompty, które możesz skopiować z witryny „Style GladOffice” i z aplikacji, są przekazywane do domeny publicznej na podstawie {cc0}.',
+  promptsCheck:
+    'Sprawdź wynik wygenerowany przez AI na podstawie promptu, zanim go użyjesz. Upewnij się także, że nie narusza niczyich praw.',
   picturesHeading: 'Obrazy',
   picturesText:
     'Obrazy GladOffice są tworzone przez współtwórców projektu z pomocą AI i przekazywane do domeny publicznej na podstawie CC0 1.0 Universal.',
@@ -79,9 +87,9 @@ export default {
   musicSources:
     'Nuty utworów klasycznych pochodzą z druków w domenie publicznej oraz zapisów cyfrowych na warunkach CC0 lub w domenie publicznej. Dziękujemy projektom OpenScore, PDMX, Mutopia i pozostałym źródłom wymienionym w dokumencie „{notice}”.',
   musicSynth:
-    'Dźwięk jest generowany w Twojej przeglądarce przez syntezator GladOffice (kod na licencji Apache-2.0). Dźwięki instrumentów to pliki parametrów tego syntezatora, stanowiące część oprogramowania na licencji Apache-2.0, dopasowane do nagrań na warunkach CC0 lub w domenie publicznej, które nie są dołączane. Źródła znajdują się w dokumentach „{notice}” i „{assets}”.',
+    'Syntezator GladOffice generuje dźwięk w Twojej przeglądarce (kod na licencji Apache-2.0). Dźwięki instrumentów są zapisane w plikach parametrów tego syntezatora, które stanowią część oprogramowania na licencji Apache-2.0. Parametry dopasowano do nagrań udostępnionych na warunkach CC0 lub znajdujących się w domenie publicznej. Nagrania nie są dołączane do oprogramowania. Źródła znajdują się w dokumentach „{notice}” i „{assets}”.',
   musicEffects:
-    'Efekty dźwiękowe są generowane przez syntezator na podstawie parametrów syntezy zdefiniowanych w kodzie (MIT). Niektóre z tych parametrów uzyskano poprzez analizę nagrań referencyjnych, które nie są dołączane; zobacz „Sound effects analysed from recordings” w dokumencie „{assets}”.',
+    'Syntezator generuje efekty dźwiękowe na podstawie parametrów syntezy zdefiniowanych w kodzie (Apache-2.0). Niektóre z tych parametrów uzyskano przez analizę nagrań referencyjnych, które nie są dołączane do oprogramowania. Zobacz sekcję „Sound effects analysed from recordings” w dokumencie „{assets}”.',
   musicExports:
     'Muzyka i dźwięki, które eksportujesz lub umieszczasz w swoich prezentacjach, są Twoimi utworami objętymi opisanym powyżej dodatkowym zezwoleniem. Obejmuje to MP3, WAV, FLAC, M4A, nuty w formatach PDF/PNG/SVG i filmy.',
   builtOnHeading: 'Wykorzystane technologie i kod źródłowy',

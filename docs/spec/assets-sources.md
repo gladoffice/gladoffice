@@ -78,7 +78,7 @@ package, never a URL.
 | `derived`   | Pictures derived from another GladOffice picture (rembg cut-outs, pictures extracted from a template's own data)   | `cc0`   | The original is itself on this list and keeps its licence.                            | `cutout`, `extracted` |
 
 SVG assets drawn for the SVG asset library (`docs/spec/svg-asset-library.md`) are original
-work for GladOffice under the repository's Apache-2.0 licence, and need no row, except the set
+work for GladOffice under CC0 1.0 (svg-asset-library.md, Licence), and need no row, except the set
 styles' below.
 
 ## SVG asset sets

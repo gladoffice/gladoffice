@@ -107,7 +107,7 @@ describe('library files', () => {
     expect(found.pieces.map((piece) => piece.popularity)).toEqual(ranked.slice(0, 15))
   })
 
-  it('library scores carry the full CC0 dedication and code remains MIT', () => {
+  it('library scores carry the full CC0 dedication and the code is Apache-2.0', () => {
     const license = readFileSync(at('LICENSE-CONTENT'), 'utf8')
     expect(license).toContain('library/pieces/*.gladmusic')
     expect(license).toContain('original library pieces and classical score files')
@@ -115,7 +115,7 @@ describe('library files', () => {
     expect(license).toContain('3. Public License Fallback.')
     expect(license).toContain('4. Limitations and Disclaimers.')
     const pkg = JSON.parse(readFileSync(join(root, '..', 'package.json'), 'utf8'))
-    expect(pkg.license).toBe('MIT')
+    expect(pkg.license).toBe('Apache-2.0')
     expect(catalog.pieces.some((piece) => piece.collection === 'classical')).toBe(true)
     expect(catalog.pieces.some((piece) => piece.collection !== 'classical')).toBe(true)
   })

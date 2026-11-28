@@ -117,6 +117,8 @@ export default {
   promptFontsDownload: 'Scarica i file dei caratteri',
   promptNote:
     'Dopo aver copiato il prompt, incollalo in qualsiasi chat IA, app o harness (strumento di programmazione/agente) per usarlo.',
+  promptCheck:
+    'Prima di usare ciò che l’IA genera a partire da un prompt, controlla il risultato e verifica in particolare che non violi i diritti altrui.',
   promptSize: '{size} KB · ≈ {tokens} token',
   promptSizeNote:
     'Il numero di token è una stima; il valore esatto varia a seconda del modello di IA.',

@@ -151,10 +151,11 @@ formats with the same code as the app.
 
 ## Licence
 
-These descriptions, their examples and the schemas they link to are under the Apache-2.0 licence,
-like the rest of GladOffice (`SPDX-License-Identifier: Apache-2.0`). Apache-2.0 rather than a public
-domain dedication such as CC0, because the repository keeps one licence for everything it
-writes (AGENTS.md, Licences) and Apache-2.0 already lets anyone copy, change and use the
-descriptions, in free or commercial software. Its one condition applies to copies of the
-text itself, which keep the copyright and licence notice; a program that reads or writes
-these formats copies none of it.
+These descriptions, their examples and the schemas they link to are under the Apache
+License 2.0, like the rest of GladOffice's code (`SPDX-License-Identifier: Apache-2.0`).
+Apache-2.0 rather than a public domain dedication such as CC0, because the repository keeps
+one licence for the code and documentation it writes (AGENTS.md, Licences) and Apache-2.0
+already lets anyone copy, change and use the descriptions, in free or commercial software.
+Its conditions apply to copies of the text itself, which keep the licence and the copyright
+notices and mark what was changed; a program that reads or writes these formats copies
+none of it.

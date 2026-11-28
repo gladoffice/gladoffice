@@ -113,6 +113,7 @@ export default {
   promptFontsGoogle: '链接Google Fonts字体',
   promptFontsDownload: '下载字体文件',
   promptNote: '复制提示词后，粘贴到任何AI聊天窗口、App、编程工具/智能体/harness中，即可使用。',
+  promptCheck: '在使用AI根据提示词生成的内容前，请先检查生成结果，包括是否侵犯他人的权利。',
   promptSize: '{size} KB · ≈ {tokens} token',
   promptSizeNote: 'token数仅为估算值，具体数字因AI模型而异。',
   filtersButton: '筛选',

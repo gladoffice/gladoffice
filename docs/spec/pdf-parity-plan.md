@@ -195,7 +195,7 @@ No runtime font/CDN requests are added. AI remains hidden until a configured
 provider exists and sends no request before an explicit user action.
 
 Copied GenOffice algorithms retain Apache-2.0 and a `Modified by GladOffice.` line;
-original GladOffice code is Apache-2.0. Existing PDF editor and Stirling Apache-2.0 notices remain.
+original GladOffice code is Apache-2.0 too. Existing PDF editor and Stirling MIT notices remain.
 Implementation handoffs identify copied assets/code for the integration owner to
 record in `ASSET-MODIFICATIONS.md`. No retained upstream engine package needs
 modification for this plan.

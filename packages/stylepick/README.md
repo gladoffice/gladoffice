@@ -24,5 +24,5 @@ JavaScript, for Node scripts too) names a style picture's file from its row of
 `stimuli/manifest.json`, `img<N>-` in front on picture site N (`stylePictureFile`,
 `stylePicturesByStyle`; docs/spec/architecture.md, Pictures site → img2).
 
-Licence: MIT; `data/bans.json` and the base fragments are Apache-2.0 (see NOTICE); pictures
-are CC0-1.0 and live outside the repository.
+Licence: Apache-2.0 (`LICENSE`); `data/bans.json` and the base fragments are adapted from
+Apache-2.0 and MIT sources (see NOTICE); pictures are CC0-1.0 and live outside the repository.

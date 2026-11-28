@@ -7,7 +7,7 @@ Key facts:
 - Free, with no sign-up. Files never go to a GladOffice server; the site is a static web app (a PWA that can be installed and opened from the operating system's file manager).
 - Over 7,600 templates (presentations, websites, mobile apps, posters, social posts, documents and more).
 - The interface is in 21 languages: English, French, Simplified Chinese, Traditional Chinese, German, Spanish, Japanese, Korean, Portuguese, Italian, Russian, Arabic, Hindi, Indonesian, Vietnamese, Thai, Dutch, Polish, Czech, Malay and Hebrew. It switches live, with no reload.
-- Licence: open source, Apache-2.0 (GladOffice's own code is Apache-2.0; code from other projects keeps its Apache-2.0 licence). The source repository is not public yet.
+- Licence: open source, Apache-2.0 (GladOffice's code, including the code from other projects); templates MIT; pictures and music scores CC0-1.0; website-only text CC BY-SA 4.0; prompts to copy CC0-1.0. The source repository is not public yet.
 
 ## Pages
 
