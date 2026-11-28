@@ -26,13 +26,40 @@ test('a canvas deck plays in Present: the camera frames the next board', async (
     .poll(async () => seen(await probeRows(inner), 'next').size, { timeout: 15_000 })
     .toBeGreaterThan(3)
   await expect.poll(() => transform(1), { timeout: 15_000 }).toBe(AT_REST)
-  // the slide's content flew with its board: at rest it stands untransformed
+  // the slide's content flew with its board: at rest it is the show's own slide again (the
+  // planes left at rest are only other boards in view, slides-stage.md 11.4)
   await expect
     .poll(() =>
       frame
         .locator('.stage-show .stage-plane')
-        .evaluateAll((all) => all.map((p) => (p as HTMLElement).style.transform)),
+        .evaluateAll((all) => all.map((p) => p.getAttribute('data-stage-plane'))),
     )
-    .toEqual([])
+    .not.toContain('1')
+  await page.keyboard.press('Escape')
+})
+
+test('a canvas camera stop shows the overview and a click flies to a board', async ({ page }) => {
+  const { frame } = await openTemplate(page, DECK)
+  // Stage mode: a camera stop after the first slide, framing what the map shows (the plane)
+  await frame.locator('[data-command="panel.status.stage"]').click()
+  await frame.locator('[data-canvas-add="camera"]').click()
+  await frame.locator('[data-command="stage.done"]').click()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+  // on to the camera stop (the second slide): at rest on the overview the other boards'
+  // slides are laid out
+  await expect(frame.locator('.page-count')).toHaveCount(1, { timeout: 30_000 })
+  await page.keyboard.press('2')
+  await page.keyboard.press('Enter')
+  await expect(frame.locator('.page-count')).toContainText('2 /', { timeout: 15_000 })
+  const planes = frame.locator('.stage-show .stage-plane')
+  await expect.poll(() => planes.count(), { timeout: 30_000 }).toBeGreaterThan(1)
+  // a click on one flies there
+  const target = planes.nth(0)
+  const index = await target.getAttribute('data-stage-plane')
+  const box = (await target.boundingBox())!
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(frame.locator('.page-count')).toContainText(`${Number(index) + 1} /`, {
+    timeout: 15_000,
+  })
   await page.keyboard.press('Escape')
 })
