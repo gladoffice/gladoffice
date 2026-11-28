@@ -12,7 +12,7 @@ import {
 } from '@gladoffice/docs-core/editor/active-editor'
 import { writeLocalPref } from '@gladoffice/platform/local-pref'
 import { SPELLCHECK_KEY } from './spellcheck-pref'
-import { SHOW_NAV_KEY } from './navigation-session'
+import { SHOW_NAV_KEY } from './nav-pane-pref'
 import { createZoomWheelClassifier } from '@gladoffice/ui/wheel-zoom'
 import { nextDocsZoom } from './wheel-zoom'
 import type { DocumentEditor } from './document-editor.svelte'

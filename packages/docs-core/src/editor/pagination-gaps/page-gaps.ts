@@ -256,19 +256,23 @@ export function setPageGaps(
     if (batch) batch.set(key, next)
     else view.dispatch(view.state.tr.setMeta(key, next).setMeta('addToHistory', false))
   }
-  // DOM-only rowspan bridging; observer paused so PM never re-parses the mutated
-  // cells (a reparse would wipe cell attrs that don't round-trip through DOM)
-  const bridge = () => {
-    const obs = (view as unknown as { domObserver?: { stop(): void; start(): void } }).domObserver
-    obs?.stop()
-    try {
-      syncPhantomRowspans(view.dom as HTMLElement)
-    } finally {
-      obs?.start()
-    }
-  }
+  const bridge = () => bridgePhantomRowspans(view)
   if (batch) batch.then(bridge)
   else bridge()
+}
+
+/** DOM-only rowspan bridging over the phantom rows (syncPhantomRowspans); observer
+ *  paused so PM never re-parses the mutated cells (a reparse would wipe cell attrs
+ *  that don't round-trip through DOM). Also run when the measuring state hides or
+ *  shows the phantom rows. */
+export function bridgePhantomRowspans(view: EditorView): void {
+  const obs = (view as unknown as { domObserver?: { stop(): void; start(): void } }).domObserver
+  obs?.stop()
+  try {
+    syncPhantomRowspans(view.dom as HTMLElement)
+  } finally {
+    obs?.start()
+  }
 }
 
 /** Line top of a cut anchor (screen px); falls back to the parent element's top. */

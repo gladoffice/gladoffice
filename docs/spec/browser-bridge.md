@@ -193,7 +193,9 @@ the Store app's endpoints in its package's private copy`.
   direction.
 - The page announces `page_ready` when its bridge starts listening and again in answer to
   `ext_ready`; the content script announces `ext_ready` when it loads. Either may come
-  first.
+  first. The content script says `ext_ready` only once, at `document_idle`, so the page
+  starts listening before its startup's first `await` (the bridge module still loads only
+  once the shell is up); a page that missed it would never offer the local agents.
 - The page bridge is lazy: listening costs one `message` listener; the bridge module and
   the control load on the first `hello`.
 
@@ -261,6 +263,7 @@ Acceptance (`apps/web/tests/page-bridge.test.ts`, W2a), besides the four names b
 - `page bridge answers malformed messages and ends a session on another version`
 - `page bridge welcomes a desktop client over a transport without session ids`
 - `page listener announces page_ready, answers ext_ready and loads the bridge on the first message`
+- `the page listens before its first await, so it hears the content script ext_ready`
 - `page listener ignores another window, another origin and the page's own envelopes`
 
 E2E (`e2e/web/page-bridge.spec.ts`, a fake content script injected with Playwright's

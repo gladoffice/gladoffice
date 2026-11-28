@@ -81,8 +81,11 @@ export function syncPageSheets(
  * restore from it). Idempotent; with no phantom rows left it restores all cells.
  */
 export function syncPhantomRowspans(root: HTMLElement): void {
+  // while the pagination measures, the phantom rows are hidden (styles.css
+  // .measuring-natural) and take no grid row: every cell spans its own rows again
+  const measuring = root.classList.contains('measuring-natural')
   const isPhantom = (tr: HTMLTableRowElement) =>
-    tr.classList.contains('page-gap') || tr.classList.contains('page-repeat-header')
+    !measuring && (tr.classList.contains('page-gap') || tr.classList.contains('page-repeat-header'))
   const grown = new Set<HTMLTableCellElement>()
   for (const table of Array.from(root.querySelectorAll('table'))) {
     const real: HTMLTableRowElement[] = []

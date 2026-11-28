@@ -3,8 +3,6 @@
 import type { Editor } from '@tiptap/core'
 import { MAX_HEADING_LEVEL } from '@gladoffice/docs-core/editor/nav-outline'
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
-export const SHOW_NAV_KEY = 'gladoffice.docs.showNav'
-
 export type NavTab = 'headings' | 'pages' | 'results'
 
 /** per-document-session pane state (Word keeps collapse state until the document closes) */

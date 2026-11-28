@@ -411,6 +411,18 @@ Tests (`apps/docs/tests/table-row-split-merged.test.ts`):
 - `a merged cell line below its first row does not lengthen that row`
 - `a split row opening a vMerge group ends at its own bottom; the group runs on`
 
+- **Merged cells are measured at their own span.** On the canvas a merged cell's `rowspan`
+  grows by the page-gap rows and repeated header rows drawn inside its span, so it still
+  ends at its last row. While the pagination measures, those rows are hidden; the merged
+  cells then take back their own `rowspan`. Kept grown over hidden rows, a merged cell
+  reached past its group, the cells of the rows below shifted a column and wrapped a word
+  per line, and a 22 px row measured 588 px: `Rec2013_035` came out 31 or 32 pages
+  depending on where the previous pass had put the breaks (Word 31).
+
+Tests (`apps/docs/tests/pagination-gaps.test.ts`):
+
+- `while measuring, a merged cell spans its own rows again`
+
 - **A row's own cell margins.** A row's table property exception (`w:tblPrEx/w:tblCellMar`)
   replaces the table's cell margins for the cells of that row; a cell's own `w:tcMar` side still
   wins (`tdf164907_rowHeightAtLeast`: the body rows reset the table's 284-twip top and bottom
