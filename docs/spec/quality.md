@@ -800,6 +800,26 @@ what the importing chunk already loaded and keeps the imported chunk's own`;
     page and its service worker make, those that downloaded a body, the distinct files and
     their Brotli size.
 
+- **Common actions** (owner-approved bundle regroup, 2026-11-28). The first-open model does
+  not see what a part loaded on use costs the first time: its static import closure
+  (`.vite/manifest.json` → transitive `imports` and `css`), not its own size. `tools/check-web-build/actions.mjs`
+  (`COMMON_ACTIONS`) prints, for each named action (a Docs chart drawn, an .md, .txt or .html
+  file opened, Save As Markdown, HTML and PDF export, Print, the Insert tab, the Navigation
+  pane, the equation parser, the AI panel; Slides' Present, Export, Print, Elements panel,
+  template gallery and first page-turning wheel; Design's website parts; Sheets' preview of a
+  staged template; Email's HTML body), the files and Brotli KiB left to fetch after the
+  opening and the shell, and again after the likely list, including each list's static
+  imports. It fails nothing; a change that
+  makes a common action dearer than before says why in its commit. The batch39 build 7
+  baseline is kept in `../tmp/bundle-regroup/baseline.txt`. Acceptance
+  (`tools/tests/check-web-build-actions.test.mjs`): `a lazy part's cost is its static
+closure minus the opening`, `the likely list makes an action free once the idle prefetch
+has run`, `an action whose module is not in the build is reported, not failed`. Docs draws a
+  chart and opens a text file without pdf-lib (architecture.md, Chunk grouping rules;
+  `apps/web/tests/shared-helpers.test.ts`: `Docs draws a chart and opens a text file without
+pdf-lib in the chunk`; `tools/tests/check-web-build-lazy.test.mjs`: `no pdf-lib in
+docs-text's static closure`, `Docs fails the build when its navigation pane, text-file or
+chart parts enter the opening`).
 - Docs first open: the JavaScript and CSS of `firstOpen.docs` (`gladoffice-build.json`) is
   at most 946 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`: the measured size rounded up to the KiB; 946 KiB
   until command search's button, key and ribbon command ids, owner, 2026-11-20; 947.5 KiB

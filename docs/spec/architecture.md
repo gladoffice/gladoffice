@@ -747,6 +747,32 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   with the build version and `gladoffice-build.json`. Per-kind data (entries, budgets,
   preload rules) is the shell registry's `kindBuild` ([Shell registry](#shell-registry)),
   never a table in the config.
+- **Chunk grouping rules** (owner-approved bundle regroup, 2026-11-28). How code is cut into
+  chunks and tiers (`apps/web/config/shared-helpers.ts`, `shell-registry.ts`):
+  1. Tier by the user's next action. First open is what a blank open paints and edits with;
+     `likelyAfterOpen` is what the File menu or the first minute needs (save, export, print);
+     `onUseAfterOpen` is tabs, dialogs and panels; everything else loads on use and sits in no
+     list, except that a part an offline copy needs is in a list.
+  2. A chunk has one tier. A module used by an opening and by lazy parts goes into the
+     opening's chunk only if every opening that loads that chunk also imports it, and it
+     imports nothing.
+  3. A lazy group's cost is its static closure, not its own size: read the group's `imports`
+     in `.vite/manifest.json` before adding a module. `docs-print` was 23 KiB Brotli of its
+     own and about 185 KiB more through pdf-lib and its helpers, which a chart or a Markdown
+     file then waited for. `node tools/check-web-build.mjs` prints the cold cost of the common
+     actions (quality.md, Budgets, Common actions).
+  4. Parts that always load together share one chunk (`docs-text`, `command-search`,
+     `version-history`, `hidden-data`); parts of one kind stay in that kind's chunk. Docs'
+     PDF export with pdf-lib is `docs-print`; the chart drawing, the Markdown, text and HTML
+     sessions, readers and writers and the HTML export are `docs-text`, which imports no
+     pdf-lib (`docsTextErrors` in `tools/check-web-build/graph.mjs`).
+  5. Never merge lazy code into an opening chunk to save a request: 1 KiB Brotli is 4.9 ms
+     of first open, and fewer files change the model by at most 2 %.
+  6. A tiny chunk shared by two to four openings stays unless a chunk exists that exactly
+     those openings load (`export-fonts` for the artboard, `FileMenu` for every editor).
+  7. The runtimes of exported sites are self-contained files with their own byte caps, not
+     tiers.
+  8. Every split logged in `TODO.md` names the chunk, the tier and the cold cost of the action.
 - **Service worker.** It precaches the shell and the lazy template-shelf script/CSS
   dependencies, so the first visit can reopen Home and its used categories offline
   even when the shelf loaded before the worker took control (`a loaded category can

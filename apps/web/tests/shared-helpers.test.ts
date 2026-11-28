@@ -223,16 +223,30 @@ describe("PDF's idle part", () => {
     expect(sharedLibraryChunk('/repo/packages/fonts/src/index.ts')).not.toBe('pdf-idle')
   })
 
-  it('Docs keeps the chart preview drawing with its print parts, out of its first open', () => {
-    for (const file of [
-      'apps/docs/src/web/pdf-export/render.ts',
+  it('Docs draws a chart and opens a text file without pdf-lib in the chunk', () => {
+    // docs/spec/docs-word-fidelity.md, Budgets (bundle regroup): the chart drawing, the
+    // text-file parts and the HTML export are `docs-text`; only the PDF export is `docs-print`
+    const docsText = [
       'packages/docs-core/src/editor/protected-render/chart-svg.ts',
       'packages/docs-core/src/editor/protected-render/chart-axes.ts',
       'packages/docs-core/src/editor/protected-render/chart-plots.ts',
+      'apps/docs/src/web/markdown-session.ts',
+      'apps/docs/src/web/text-format-adapter.ts',
+      'apps/docs/src/renderer/markdown-files.ts',
+      'apps/docs/src/renderer/html-import.ts',
       // the HTML export writer, loaded when an HTML export starts
       'apps/docs/src/renderer/html-export.ts',
-    ])
-      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('docs-print')
+    ]
+    for (const file of docsText) {
+      expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('docs-text')
+      // none of them imports the PDF export or pdf-lib (that would pull pdf-lib back in)
+      const source = readFileSync(resolve(repo, file), 'utf8')
+      expect(source, file).not.toMatch(/^import (?!type )[^\n]*from '[^']*(?:pdf-lib|pdf-export)/m)
+    }
+    for (const file of ['render.ts', 'export-fonts.ts', 'outline.ts'])
+      expect(sharedLibraryChunk(`/repo/apps/docs/src/web/pdf-export/${file}`), file).toBe(
+        'docs-print',
+      )
     // the chart block's markup and editing stay with the canvas
     expect(
       sharedLibraryChunk('/repo/packages/docs-core/src/editor/protected-render/chart.ts'),
@@ -246,9 +260,9 @@ describe("PDF's idle part", () => {
     expect(nodeView).not.toMatch(/^import[^\n]*chart-svg/m)
   })
 
-  it('Docs loads the text-file session with its print parts, only for text files', () => {
+  it('Docs loads the text-file session with the chart drawing, only for text files', () => {
     for (const file of ['markdown-session', 'text-format-adapter'])
-      expect(sharedLibraryChunk(`/repo/apps/docs/src/web/${file}.ts`)).toBe('docs-print')
+      expect(sharedLibraryChunk(`/repo/apps/docs/src/web/${file}.ts`)).toBe('docs-text')
     const mount = readFileSync(resolve(repo, 'apps/docs/src/web/mount.ts'), 'utf8')
     expect(mount).toMatch(/import\('\.\/markdown-session'\)/)
     expect(mount).toMatch(/import\('\.\/text-format-adapter'\)/)
@@ -258,9 +272,9 @@ describe("PDF's idle part", () => {
     )
   })
 
-  it('Docs loads the Markdown reader and writer and the HTML import with its print parts, on use', () => {
+  it('Docs loads the Markdown reader and writer and the HTML import with the chart drawing, on use', () => {
     for (const file of ['markdown-files', 'html-import'])
-      expect(sharedLibraryChunk(`/repo/apps/docs/src/renderer/${file}.ts`)).toBe('docs-print')
+      expect(sharedLibraryChunk(`/repo/apps/docs/src/renderer/${file}.ts`)).toBe('docs-text')
     // only the lazy text-file session and each other import them before their use
     for (const path of ['web/mount.ts', 'web/save-as.ts', 'renderer/ai/agent-surface.ts']) {
       const source = readFileSync(resolve(repo, 'apps/docs/src', path), 'utf8')
