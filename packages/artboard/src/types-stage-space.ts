@@ -2,6 +2,7 @@
 // The space stage kind's data: boards anywhere in a 3D world, a camera view per stop,
 // objects posed per stop and an environment (docs/spec/slides-stage.md, 9.1).
 import type { LightField } from './types-lightfield'
+import type { BoardShape } from './types-stage-layers'
 
 export type Vec3 = [number, number, number]
 
@@ -83,4 +84,6 @@ export interface SpaceStopFields {
   board?: SpacePose
   view?: SpaceView
   globe?: SpaceGlobeStop
+  /** the board's card (docs/spec/slides-stage.md, 9.1); absent: none, as before */
+  shape?: BoardShape
 }

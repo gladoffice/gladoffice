@@ -23,6 +23,7 @@ import { MAX_STRIP_ITEMS } from './edit'
 import { cleanSpaceStop, sanitizeSpace } from './space/sanitize'
 import { sanitizeCanvas } from './canvas/sanitize'
 import { sanitizeFixed } from './fixed/sanitize'
+import { cleanLayers, type StageBaseFields } from './layers/sanitize'
 
 /** at most this much SVG in a strip's `assets` (chars) */
 const MAX_ASSET_CHARS = 2 * 1024 * 1024
@@ -210,14 +211,16 @@ export const isUnknownStage = (raw: unknown): raw is Raw =>
 export function sanitizeStage(raw: unknown, stops?: readonly StageStopRef[]): Stage | null {
   if (!obj(raw)) return null
   const ids = stops ? new Set(stops.map((s) => s.id)) : undefined
-  const base = {
+  const assets = cleanAssets(raw.assets) ?? {}
+  const base: StageBaseFields = defined({
     stops: cleanStops(raw.stops, ids),
     seed: num(raw.seed) ? Math.round(Math.abs(raw.seed)) % 2 ** 32 : undefined,
-  }
+    layers: cleanLayers(raw.layers, assets),
+    assets: Object.keys(assets).length ? assets : undefined,
+  })
   switch (raw.kind) {
     case 'strip': {
       if (!str(raw.theme)) return null
-      const assets = cleanAssets(raw.assets) ?? {}
       const all = Array.isArray(raw.items) ? raw.items : []
       const items = all
         .map((i) => cleanItem(i, assets, ids))
@@ -244,7 +247,6 @@ export function sanitizeStage(raw: unknown, stops?: readonly StageStopRef[]): St
         hero: cleanHero(raw.hero, assets),
         items: items.length ? items : undefined,
         unknownItems: unknownItems.length ? unknownItems : undefined,
-        assets: Object.keys(assets).length ? assets : undefined,
       })
     }
     case 'model': {

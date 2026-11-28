@@ -3247,7 +3247,7 @@ export default {
   "the 3D objects' moves|stage pptx loss": 'chuyển động của các đối tượng 3D',
   'the sky, stars and clouds in motion|stage pptx loss': 'chuyển động của bầu trời, sao và mây',
   'the flights over the globe|stage pptx loss': 'các đường bay phía trên Trái Đất',
-  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 12)
+  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 13)
   'Fixed camera|stage kind': 'Fixed camera',
   'Scene objects|fixed camera': 'Scene objects',
   'Move the selected elements into the scene|fixed camera':
@@ -3275,4 +3275,28 @@ export default {
   'First slide': 'First slide',
   'Last slide': 'Last slide',
   'Previous slide': 'Previous slide',
+  // ── continuous stage: board shapes and background layers (12)
+  'Arrange in a circle|canvas boards': 'Arrange in a circle',
+  'Shape|stage board': 'Shape',
+  'Rounded|board shape': 'Rounded',
+  'Rectangle|board shape': 'Rectangle',
+  'Circle|board shape': 'Circle',
+  'None|board shape': 'None',
+  'Background layers|stage': 'Background layers',
+  'Far|layer depth': 'Far',
+  'Near|layer depth': 'Near',
+  'Depth of {name}|layer depth': 'Depth of {name}',
+  'Remove layer|stage layers': 'Remove layer',
+  '+ Add layer|stage layers': '+ Add layer',
+  'Picture|stage layer': 'Picture',
+  'Picture from a file…|stage layer': 'Picture from a file…',
+  'Gradient|stage layer': 'Gradient',
+  'Theme pieces|stage layer': 'Theme pieces',
+  'Search pictures|stage layer': 'Search pictures',
+  'Presets|stage layers': 'Presets',
+  'Snow mountains|layer preset': 'Snow mountains',
+  'Meadow|layer preset': 'Meadow',
+  'City|layer preset': 'City',
+  'Starry sky|layer preset': 'Starry sky',
+  'Colour|stage layer': 'Colour',
 } satisfies Record<keyof typeof en, string>

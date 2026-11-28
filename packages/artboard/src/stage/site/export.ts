@@ -34,7 +34,7 @@ async function assetsOf(stage: Stage, single: boolean, out: Map<string, string |
   return assets ? { assets } : {}
 }
 
-/** a canvas's decorations or a fixed camera's looks as markup for the runtime (10.4, 12.4) */
+/** a canvas's decorations or a fixed camera's looks as markup for the runtime (10.4, 13.4) */
 async function artData(stage: Stage): Promise<Pick<StageData, 'art'>> {
   if (stage.kind === 'canvas' && stage.decorations?.length)
     return { art: (await import('../canvas/art')).canvasArtData(stage) }

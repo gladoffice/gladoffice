@@ -10,6 +10,7 @@
   import type { Stage, StageKind } from '../../types-stage'
   import { ui } from '../uiState.svelte'
   import { stagePanels } from './kind-panels'
+  import BackgroundLayers from './layers/Panel.svelte'
   import { currentStop, stageFrame, stageTarget, stageView } from './state.svelte'
   import StageStill from './StageStill.svelte'
   import { createShape } from '../../utils/factory'
@@ -163,6 +164,9 @@
           />
           {t('Zoom reveal')}
         </label>
+      {/if}
+      {#if stage}
+        {#key target.page}<BackgroundLayers {target} />{/key}
       {/if}
     {/if}
   </div>

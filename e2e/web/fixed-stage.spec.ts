@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The fixed camera stage (docs/spec/slides-stage.md, 12): a deck plays in Present (the scene's
+// The fixed camera stage (docs/spec/slides-stage.md, 13): a deck plays in Present (the scene's
 // objects tween to the next stop's states). The deck is the catalogue's own fixed camera template.
 import { expect, test } from '@playwright/test'
 import { openTemplate, probeRows, seen, startProbes } from './stage-helpers'

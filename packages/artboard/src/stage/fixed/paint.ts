@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * What a fixed camera draws (docs/spec/slides-stage.md, 12.4): each object's box in the frame's
+ * What a fixed camera draws (docs/spec/slides-stage.md, 13.4): each object's box in the frame's
  * px, shared by the live layer and the stills, and the still itself (SVG made without a canvas,
  * so the CLI makes it too). The looks' markup comes from the canvas's art hook (10.4).
  */
@@ -11,7 +11,7 @@ import { UNIT_FRAME } from '../canvas/camera'
 import { canvasArt, sizedSvg } from '../canvas/paint'
 import { lookOpacities, objectLooks, sceneAt, type FixedLook } from './scene'
 
-/** the frame px of a unit and the left edge of the design frame, centred across `frame` (12.5) */
+/** the frame px of a unit and the left edge of the design frame, centred across `frame` (13.5) */
 export function fixedPlace(track: Track, frame: { width: number; height: number }) {
   const unit = frame.height / UNIT_FRAME
   const design = (track.width / Math.max(1, track.height)) * UNIT_FRAME
@@ -54,6 +54,7 @@ export async function fixedStillSvg(
   track: Track,
   t: number,
   size: { width: number; height: number },
+  { backdrop = true }: { backdrop?: boolean } = {},
 ): Promise<string> {
   const place = fixedPlace(track, track)
   const body: string[] = []
@@ -78,6 +79,5 @@ export async function fixedStillSvg(
   const art = canvasArt()
   const css = art?.css ? await art.css(stageLooks(stage).map((l) => ({ element: l.element }))) : ''
   const style = css ? `<defs><style>${css}</style></defs>` : ''
-  const backdrop = fixedBackdropSvg(stage)
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${n(track.width)} ${n(track.height)}" width="${n(size.width)}" height="${n(size.height)}" overflow="hidden">${style}${backdrop}${body.join('')}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${n(track.width)} ${n(track.height)}" width="${n(size.width)}" height="${n(size.height)}" overflow="hidden">${style}${backdrop ? fixedBackdropSvg(stage) : ''}${body.join('')}</svg>`
 }

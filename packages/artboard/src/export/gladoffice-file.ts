@@ -1060,7 +1060,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     visit(page.elements)
   }
   // a canvas stage's decorations and a fixed camera's scene objects are elements too
-  // (docs/spec/slides-stage.md, 10.1 and 12.1)
+  // (docs/spec/slides-stage.md, 10.1 and 13.1)
   for (const { stage } of [doc, ...doc.pages]) {
     const kept = stageElements(stage, (el) => elementProblem(el) === null)
     if (kept.length) visit(kept)

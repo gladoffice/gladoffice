@@ -1398,7 +1398,7 @@ test('the stage runtimes stay within their budgets', () => {
     canvas.errors.join(),
     /canvas stage runtime is 9\.0 KiB Brotli, over its budget of 8 KiB/,
   )
-  // the fixed camera runtime stays within 8 KiB (docs/spec/slides-stage.md, 12.5)
+  // the fixed camera runtime stays within 8 KiB (docs/spec/slides-stage.md, 13.5)
   const fixed = stageRuntimeChecks({
     ...report,
     sizes: [...report.sizes.slice(0, 6), { file: 'assets/fixed-f.js', brotli: 9 * 1024 }],

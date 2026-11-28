@@ -27,7 +27,7 @@ export const STAGE_RUNTIME_BROTLI = {
   // space's camera, environment and bodies)
   'space-3d': 220 * 1024,
   canvas: 8 * 1024,
-  // a scene of DOM boxes, as a canvas's (docs/spec/slides-stage.md, 12.5)
+  // a scene of DOM boxes, as a canvas's (docs/spec/slides-stage.md, 13.5)
   fixed: 8 * 1024,
 }
 

@@ -1773,7 +1773,7 @@ Check with `bun tools/stage-check.ts <slug>` (the reader must keep the stage unc
   spec section 10), `fixed` (Fixed camera: one scene in a locked frame; `objects` are ordinary
   elements in units of a 1080 px high frame, each with `states[stopId] = { x?, y?, width?,
 height?, rotation?, opacity?, fill?, color? }`; the objects tween between stops as Morph
-  tweens, the slides cross-fade; spec section 12). Spec section 1 has every field.
+  tweens, the slides cross-fade; spec section 13). Spec section 1 has every field.
 - **Fixed camera.** Key every stop where an object must stand still (a stop without a key lies
   between the keys around it). A gradient fill does not change per stop: tween opacity (a
   night sky over a day sky) and change plain `fill` colours. Text goes on the slides, not in

@@ -7,6 +7,8 @@ import { mountModelLayer } from './layer'
 import { poseAt, stopPoses } from './motion'
 import { poseKey } from './pose'
 import { stagePoster } from './poster'
+import { standingLayers } from '../layers/place'
+import type { Track } from '../track'
 
 /** a transparent 1 × 1 PNG */
 const BLANK =
@@ -17,27 +19,35 @@ const FADE = 0.4
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 
+/** the object at t: the stop's poster at rest while it is fresh, else drawn now */
+async function objectStill(model: ModelStage, track: Track, t: number): Promise<string> {
+  const i = Math.round(t)
+  const stop = track.stops[i]
+  const atRest = stop && Math.abs(t - i) < 1e-6
+  if (
+    atRest &&
+    stop.stop.poster &&
+    stop.stop.posterOf === poseKey(model, stopPoses(track)[i]!, track)
+  )
+    return stop.stop.poster
+  try {
+    return (await stagePoster(model, poseAt(track, t, { light: true }), track)).poster
+  } catch {
+    // no WebGL here (the CLI without a browser): the stored poster, stale or not, or nothing
+    return stop?.stop.poster ?? BLANK
+  }
+}
+
 export const kind: StageKindModule = {
   // a phone shows each section's still, not a live object over the text (2.5, Phones)
   stillsOnPhone: true,
   mount: mountModelLayer,
   async still(stage, track, t) {
     const model = stage as ModelStage
-    const i = Math.round(t)
-    const stop = track.stops[i]
-    const atRest = stop && Math.abs(t - i) < 1e-6
-    if (
-      atRest &&
-      stop.stop.poster &&
-      stop.stop.posterOf === poseKey(model, stopPoses(track)[i]!, track)
-    )
-      return stop.stop.poster
-    try {
-      return (await stagePoster(model, poseAt(track, t, { light: true }), track)).poster
-    } catch {
-      // no WebGL here (the CLI without a browser): the stored poster, stale or not, or nothing
-      return stop?.stop.poster ?? BLANK
-    }
+    const placed = standingLayers(model, track)
+    if (!placed.length) return objectStill(model, track, t)
+    const { withStandingLayers } = await import('../layers/canvas2d')
+    return withStandingLayers(placed, await objectStill(model, track, t), track)
   },
   planes(track, t): PlaneShot[] {
     // a jump cross-fades the leaving slide into the arriving one (11.1)

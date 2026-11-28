@@ -160,6 +160,29 @@ export function pictureLibrary(): PictureLibraryFiles | null {
   return readdirSync(files.img).some((name) => /\.(webp|svg|png|jpg)$/.test(name)) ? files : null
 }
 
+let svgAssets: Map<string, string> | null = null
+
+/**
+ * The checkout's SVG asset library by id (`apps/svg/library/bundles`, filled by `bun run
+ * assets:fetch`): what a stage's layer preset copies in (docs/spec/slides-stage.md, 12.7);
+ * undefined for an id it does not have, or without the library
+ */
+export async function readSvgAsset(id: string): Promise<string | undefined> {
+  if (!svgAssets) {
+    svgAssets = new Map()
+    const root = workspaceRoot()
+    const dir = root ? join(root, 'apps', 'svg', 'library', 'bundles') : null
+    if (dir && existsSync(dir))
+      for (const name of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
+        const bundle = JSON.parse(readFileSync(join(dir, name), 'utf8')) as {
+          assets?: Record<string, string>
+        }
+        for (const [key, svg] of Object.entries(bundle.assets ?? {})) svgAssets.set(key, svg)
+      }
+  }
+  return svgAssets.get(id)
+}
+
 /** The music synthesizer's data files: `dist/music-models/` beside the bundle, or `packages/music-core/models`. */
 export function musicModelsDir(): string | null {
   const root = workspaceRoot()

@@ -6,6 +6,7 @@ import type { StripHero, StripStage } from '../../types-stage'
 import { assetMeta } from './assets'
 import { sampleHeroFrames } from './hero'
 import { ofStyle, stripTheme, themeAssetIds, type StripTheme } from './themes'
+import { layerAssetIds, themeLayers } from '../layers/presets'
 
 /** a library asset's SVG by id (undefined when the library has no such asset) */
 export type ReadAsset = (id: string) => Promise<string | undefined>
@@ -22,6 +23,7 @@ export async function heroFor(id: string, svg: string): Promise<StripHero> {
 function keptAssets(stage: StripStage, theme: StripTheme, read: Record<string, string>) {
   const ids = new Set([
     ...themeAssetIds(theme),
+    ...layerAssetIds(stage.layers ?? []),
     ...(stage.hero ? [stage.hero.asset] : []),
     ...(stage.items ?? []).flatMap((i) => (i.asset ? [i.asset] : [])),
   ])
@@ -50,6 +52,8 @@ export async function chooseTheme(
     ...(stage ?? {}),
     kind: 'strip',
     theme: theme.id,
+    // the theme is a preset of the background layers (12.4): it replaces them
+    layers: themeLayers(theme),
     items: (stage?.items ?? []).map((item) =>
       item.asset && !ofStyle(item.asset, theme.style) ? { ...item, asset: undefined } : item,
     ),

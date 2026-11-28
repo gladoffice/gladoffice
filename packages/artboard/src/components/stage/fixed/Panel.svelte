@@ -19,7 +19,7 @@
   import NumberField from '../../ui/NumberField.svelte'
 
   /**
-   * The fixed camera's side panel in Stage mode (docs/spec/slides-stage.md, 12.8): move the
+   * The fixed camera's side panel in Stage mode (docs/spec/slides-stage.md, 13.8): move the
    * slide's selected elements into the scene, pick a scene object, and set its state at this
    * stop (each change keys the stop, one undo step); In between clears the key.
    */

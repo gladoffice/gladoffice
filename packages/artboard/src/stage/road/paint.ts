@@ -33,6 +33,8 @@ export interface RoadPaint {
   /** the slides ahead by stop index (edit mode): drawn as billboards on the road */
   faces?: ReadonlyMap<number, FacePicture>
   make?: MakeCanvas
+  /** a backdrop layer is the sky: no sky or field background of the road's own (12.3) */
+  noSky?: boolean
 }
 
 /** the stops ahead of t whose billboards an edit-mode picture draws (light: the next only) */
@@ -187,7 +189,9 @@ export function paintRoad(
   h: number,
   opts: RoadPaint,
 ): void {
-  const field = sceneField(stage, track, t, opts.light)
+  const own = sceneField(stage, track, t, opts.light)
+  // under a backdrop layer the field keeps no sky or background of its own (12.3)
+  const field = opts.noSky ? { ...own, background: undefined } : own
   draw(ctx, field, sceneMs(t), w, h, opts.make)
   ctx.save()
   const theme = roadTheme(stage.theme)
@@ -207,7 +211,7 @@ export function paintRoad(
       seed: stage.seed ?? theme.field.seed ?? 1,
       light: opts.light,
     })
-  else if (!field.background) drawSky(ctx, stage, w, h)
+  else if (!field.background && !opts.noSky) drawSky(ctx, stage, w, h)
   drawFaces(ctx, stage, track, t, w, h, opts)
   drawBand(ctx, stage, w, h)
   ctx.restore()

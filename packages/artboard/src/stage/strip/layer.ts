@@ -5,8 +5,10 @@
 import type { StageFrame, StageLayer } from '../kind'
 import type { Stage, StripStage } from '../../types-stage'
 import type { Track } from '../track'
-import { heroAttrs, layerContent, popTransform, skyMarkup, StripIds } from './render'
-import { layerShift, stripScene, stripShot, type Piece, type StripScene } from './world'
+import { backMarkup, heroAttrs, layerContent, popTransform, StripIds } from './render'
+import { backMatrix, layerShift, stripScene, stripShot, type Piece, type StripScene } from './world'
+import { worldAt } from '../driver'
+import { bindLayers } from '../layers/dom'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 
 const SVG = 'http://www.w3.org/2000/svg'
@@ -36,15 +38,17 @@ export function mountStrip(
   }
   const defs = svg()
   defs.style.cssText = 'position:absolute;width:0;height:0'
-  const sky = svg()
+  const back = svg()
   const layers = Object.fromEntries(LAYERS.map((name) => [name, svg()])) as Record<
     (typeof LAYERS)[number],
     SVGSVGElement
   >
+  const front = svg()
   host.append(root)
 
   let scene: StripScene
   let groups: Record<string, SVGGElement> = {}
+  let backLayers: ReturnType<typeof bindLayers> | null = null
   let hero: SVGImageElement | null = null
   let coins: { el: SVGGElement; piece: Piece }[] = []
   let lastT: number | null = null
@@ -54,8 +58,17 @@ export function mountStrip(
     scene = stripScene(next, nextTrack)
     const ids = new StripIds(prefix)
     const box = `0 0 ${scene.W} ${scene.H}`
-    sky.setAttribute('viewBox', box)
-    sky.innerHTML = trustedHtml(skyMarkup(scene, ids))
+    for (const [el, inFront] of [
+      [back, false],
+      [front, true],
+    ] as const) {
+      el.setAttribute('viewBox', box)
+      el.innerHTML = trustedHtml(backMarkup(scene, ids, 0, inFront, frame.light))
+    }
+    const track = nextTrack
+    backLayers = bindLayers(root, scene.back, (p, t) =>
+      backMatrix(p.depth, worldAt(track, t), frame.light),
+    )
     groups = {}
     for (const name of LAYERS) {
       const el = layers[name]
@@ -80,6 +93,7 @@ export function mountStrip(
     const dir = !moving || frame.reduced || lastT === null || t === lastT ? 0 : t > lastT ? 1 : -1
     lastT = t
     const shot = stripShot(scene, t, dir)
+    backLayers?.draw(t)
     for (const name of LAYERS)
       groups[name]!.setAttribute(
         'transform',

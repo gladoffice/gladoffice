@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// `js/stage-fixed.js` of an exported deck or website (docs/spec/slides-stage.md, 12.5): the
+// `js/stage-fixed.js` of an exported deck or website (docs/spec/slides-stage.md, 13.5): the
 // fixed camera driven by the stage runtime, its looks' markup read from the stage data by key.
 import { kind } from '../fixed/index'
 import { setCanvasArt } from '../canvas/paint'

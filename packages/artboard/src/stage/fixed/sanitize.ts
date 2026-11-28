@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// The reader's clean-up of a fixed camera stage (docs/spec/slides-stage.md, 12.1): string tests
+// The reader's clean-up of a fixed camera stage (docs/spec/slides-stage.md, 13.1): string tests
 // only, no DOM. Unknown fields are kept as written; known ones are checked, clamped or dropped.
-import type { FixedObject, FixedStage, FixedState, StageStop } from '../../types-stage'
+import type { FixedObject, FixedStage, FixedState } from '../../types-stage'
+import type { StageBaseFields } from '../layers/sanitize'
 import { MAX_DECORATIONS, safeColor } from '../canvas/sanitize'
 
 /** at most this many scene objects (a canvas's decorations' limit) */
@@ -55,13 +56,14 @@ function cleanObject(v: unknown, ids: ReadonlySet<string> | undefined): FixedObj
 /** a well-formed fixed camera stage; `ids`: the stops whose states are kept */
 export function sanitizeFixed(
   raw: Raw,
-  base: { stops?: Record<string, StageStop>; seed?: number },
+  base: StageBaseFields,
   ids?: ReadonlySet<string>,
 ): FixedStage {
   const out: Raw = { ...raw, kind: 'fixed' }
-  for (const [key, value] of Object.entries(base))
-    if (value === undefined) delete out[key]
-    else out[key] = value
+  // the fields every kind shares, as the reader cleaned them (absent: dropped)
+  for (const key of ['stops', 'seed', 'layers', 'assets'] as const)
+    if (base[key] === undefined) delete out[key]
+    else out[key] = base[key]
   if (!safeColor(raw.backdrop)) delete out.backdrop
   delete out.objects
   if (Array.isArray(raw.objects)) {

@@ -8,7 +8,7 @@ import { newNotes } from '../export/glad-files'
 import { readGlad, writeGlad } from '../export/glad-package'
 import { createDocument, createPage, createShape, docFromTemplate } from '../utils/factory'
 import type { ArtboardDocument, Template } from '../types'
-import type { FixedStage, SpaceStage, StripStage } from '../types-stage'
+import type { FixedStage, SpaceStage, StageBackLayer, StripStage } from '../types-stage'
 
 const ID = 'https://gladoffice.com/schema/glad.json'
 const ajv = new Ajv2020({ strict: true, allowUnionTypes: true })
@@ -136,6 +136,32 @@ describe('the stage in the .glad file', () => {
     expect(files[modelPath]).toBeDefined()
     expect((await readGlad(bytes)).stage).toStrictEqual(stage)
     expect(doc.stage.objects![0]!.poses).toHaveProperty('gone')
+  })
+
+  it("a stage's layers save to .glad and open as they were", async () => {
+    const doc = deck()
+    const PNG =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
+    doc.stage = {
+      kind: 'canvas',
+      boards: { s1: { x: 960, y: 540, shape: 'circle' } },
+      layers: [
+        { colors: ['#0a1a3a', '#335577'] },
+        { asset: 'band', depth: 0.4, height: 0.3, mirror: true, name: 'Hills' },
+        { src: PNG, depth: 1.3, repeat: 'none', align: 'top', lift: 0.1, opacity: 0.8 },
+        // a field this version does not know is kept
+        {
+          pieces: { assets: ['band'], every: 900, lift: [0, 0.1] },
+          depth: 0.2,
+          future: 1,
+        } as StageBackLayer,
+      ],
+      assets: { band: SVG },
+    }
+    const bytes = await writeGlad(doc)
+    expect(schemaErrors(bytes)).toEqual([])
+    const opened = await readGlad(bytes)
+    expect(opened.stage).toStrictEqual(doc.stage)
   })
 
   it('a stage saves to .glad as a core field and opens with its stops and items', async () => {

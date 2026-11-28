@@ -15,9 +15,15 @@ describe.skipIf(!hasLibrary)('the platformer layer', () => {
     const shift = (name: string) =>
       host.querySelector(`[data-layer="${name}"]`)!.getAttribute('transform')
     const hero = host.querySelector('[data-hero]')!
-    expect(host.querySelectorAll('svg')).toHaveLength(6)
+    // the definitions, the back layers, the lane's four groups, the front layers
+    expect(host.querySelectorAll('svg')).toHaveLength(7)
     layer.draw(0.5, true)
     expect(shift('far')).toBe(`translate(${-960 * 0.15} 0)`)
+    // the theme's background layers at their old factors (12.4)
+    const back = (i: number) =>
+      host.querySelector(`[data-back-layer="${i}"]`)!.getAttribute('transform')
+    expect(back(0)).toBe('matrix(1 0 0 1 0 0)')
+    expect(back(1)).toBe(`matrix(1 0 0 1 ${-960 * 0.15} 0)`)
     expect(shift('near')).toBe('translate(-960 0)')
     expect(shift('front')).toBe(`translate(${-960 * 1.25} 0)`)
     // walking on the flat past the gap, the frames change with the distance

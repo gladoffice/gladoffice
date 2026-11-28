@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The fixed camera's scene at a driver value (docs/spec/slides-stage.md, 12.2 and 12.3), pure:
+ * The fixed camera's scene at a driver value (docs/spec/slides-stage.md, 13.2 and 13.3), pure:
  * each object's state at a stop (its key, or between the nearest keys), tweened between two
  * stops by Morph's tween, and its looks (a state's colour) with their shares.
  */
@@ -103,9 +103,9 @@ function mix(a: FixedObjectAt, b: FixedObjectAt, p: number): FixedObjectAt {
   }
 }
 
-/** the object at stop `index`: its key there, or between the nearest keys (12.2) */
+/** the object at stop `index`: its key there, or between the nearest keys (13.2) */
 export function objectAtStop(object: FixedObject, track: Track, index: number): FixedObjectAt {
-  // the first stop without a key of its own shows the element as it is (12.2)
+  // the first stop without a key of its own shows the element as it is (13.2)
   const keys = track.stops.flatMap((s, i) => (i === 0 || object.states?.[s.id] ? [i] : []))
   const at = (i: number | undefined): FixedObjectAt => {
     const state = i === undefined ? undefined : object.states?.[track.stops[i]!.id]
@@ -146,7 +146,7 @@ export function lookOpacities(weights: readonly number[]): number[] {
   })
 }
 
-/** the slides cross-fade, as Morph fades the elements the two slides do not share (12.4) */
+/** the slides cross-fade, as Morph fades the elements the two slides do not share (13.4) */
 export function fixedPlanes(track: Track, t: number): PlaneShot[] {
   const { a, b, u } = span(track, t)
   if (u <= 0) return [{ index: a, transform: 'none', opacity: 1, z: 1 }]

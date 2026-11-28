@@ -8,6 +8,7 @@
   import { stageStill } from '../../stage/still'
   import { stageTrack } from '../../stage/track'
   import { setStageFaces } from '../../stage/faces'
+  import { stageView } from '../stage/state.svelte'
 
   /**
    * The continuous stage behind a page's elements (docs/spec/slides-stage.md, 2.3): the kind's
@@ -16,7 +17,7 @@
    * only when a host gives PageRenderer a shot; locked, it takes no pointer events.
    */
   let {
-    shot,
+    shot: restingShot,
     width,
     height,
     onlayer,
@@ -27,6 +28,29 @@
     /** the live layer once mounted (Present drives its moves) */
     onlayer?: (layer: StageLayer, kind: StageKindModule, track: Track) => void
   } = $props()
+
+  const layerPreview = $derived(restingShot.mode === 'edit' ? stageView.layerPreview : null)
+  const shot = $derived.by((): StageShot => {
+    const layers = restingShot.stage.layers
+    if (!layerPreview || !layers?.[layerPreview.index]) return restingShot
+    const { index, depth } = layerPreview
+    const { stops } = restingShot
+    const section = restingShot.frame ? stageView.section : null
+    const at = section
+      ? Math.max(
+          0,
+          stops.findIndex(({ id }) => id === section),
+        )
+      : restingShot.t
+    return {
+      ...restingShot,
+      t: Math.min(at + 0.5, stops.length - 1),
+      stage: {
+        ...restingShot.stage,
+        layers: layers.map((layer, i) => (i === index ? { ...layer, depth } : layer)),
+      },
+    }
+  })
 
   // primitives and the stage's own objects: a new shot with the same stage, stops, size, mode
   // and kind keeps the mounted layer and its track (a video's preview gives one every frame)
@@ -131,6 +155,7 @@
 <div
   class="stage-backdrop"
   data-stage={shot.stage.kind}
+  data-layer-preview={layerPreview ? '' : undefined}
   aria-hidden="true"
   style:width="{frame.width}px"
   style:height="{frame.height}px"
@@ -155,5 +180,8 @@
     width: 100%;
     height: 100%;
     display: block;
+  }
+  :global(.canvas-area:has(.stage-backdrop[data-layer-preview]) [data-space-orbit]) {
+    visibility: hidden;
   }
 </style>

@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The fixed camera's live layer (docs/spec/slides-stage.md, 12.4): plain DOM, no canvas. The
+ * The fixed camera's live layer (docs/spec/slides-stage.md, 13.4): plain DOM, no canvas. The
  * backdrop's colour, then each object a box holding its looks; a draw sets each box's place,
  * turn and opacity and each look's share.
  */
-import type { FixedStage, Stage } from '../../types-stage'
+import type { FixedStage, Stage, StageBackLayer } from '../../types-stage'
 import type { StageFrame, StageLayer } from '../kind'
 import type { Track } from '../track'
 import { sizedSvg } from '../canvas/paint'
+import { fillLayerBoxes, layerBox } from '../layers/dom'
+import { driftMatrix, standingLayers } from '../layers/place'
 import { fixedBackdropCss, fixedBox, fixedPlace, lookSvg } from './paint'
 import { lookOpacities, objectAt, objectLooks } from './scene'
 
@@ -31,9 +33,33 @@ export function mountFixed(
   let nodes: { box: HTMLElement; looks: Map<string, HTMLElement> }[] = []
   let lastT = 0
 
+  // the background layers stand (the camera never moves), the back ones under the objects and
+  // the front ones over them; a drifting layer slides on its own clock (13.4)
+  let drifting: { group: SVGGElement; layer: StageBackLayer }[] = []
+  const started = performance.now()
+  const drift = () => {
+    const seconds = frame.reduced ? 0 : (performance.now() - started) / 1000
+    for (const { group, layer } of drifting)
+      group.setAttribute('transform', `matrix(${driftMatrix(layer, seconds, current).join(' ')})`)
+  }
+  let ticking = 0
+  const tick = () => {
+    drift()
+    ticking = requestAnimationFrame(tick)
+  }
+
   const build = () => {
     root.replaceChildren()
     root.style.background = fixedBackdropCss(scene)
+    const layers = scene.layers ?? []
+    const moves = layers.some((l) => l.drift)
+    const placed = standingLayers(scene, current, moves ? 1 : undefined)
+    const backs = [layerBox(doc), layerBox(doc)]
+    fillLayerBoxes(backs, [placed.filter((p) => !p.front), placed.filter((p) => p.front)], current)
+    drifting = [...backs.flatMap((b) => [...b.querySelectorAll<SVGGElement>('[data-back-layer]')])]
+      .map((group) => ({ group, layer: layers[Number(group.dataset.backLayer)]! }))
+      .filter(({ layer }) => layer?.drift)
+    root.append(backs[0]!)
     nodes = (scene.objects ?? []).map((object) => {
       const box = doc.createElement('div')
       box.dataset.fixedObject = object.element.id
@@ -53,6 +79,10 @@ export function mountFixed(
       root.append(box)
       return { box, looks }
     })
+    root.append(backs[1]!)
+    cancelAnimationFrame(ticking)
+    drift()
+    if (drifting.length && frame.mode === 'show' && !frame.reduced) tick()
     draw(lastT, false, lastJump)
   }
 
@@ -101,6 +131,7 @@ export function mountFixed(
       build()
     },
     destroy() {
+      cancelAnimationFrame(ticking)
       root.remove()
     },
   }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The fixed camera's layer and stills (docs/spec/slides-stage.md, 12.4).
+// The fixed camera's layer and stills (docs/spec/slides-stage.md, 13.4).
 import { describe, expect, it } from 'vitest'
 import type { FixedStage } from '../../types-stage'
 import { createShape } from '../../utils/factory'
@@ -62,6 +62,22 @@ describe('the fixed camera layer', () => {
     expect(looks[1]!.style.opacity).toBe('')
     layer.destroy()
     expect(host.childElementCount).toBe(0)
+  })
+
+  it('the background layers stand behind and in front of the objects, a drifting one on its clock', () => {
+    const layered: FixedStage = {
+      ...stage,
+      layers: [{ colors: ['#112233'] }, { colors: ['#445566'], depth: 1.5, drift: 0.1 }],
+    }
+    const host = document.createElement('div')
+    const track = stageTrack(layered, refs, frame)
+    kind.mount(host, layered, track, { ...frame, mode: 'edit', reduced: false, light: false })
+    const parts = [...host.firstElementChild!.children].map((el) =>
+      el.tagName.toLowerCase() === 'svg' ? 'layers' : (el as HTMLElement).dataset.fixedObject,
+    )
+    expect(parts).toEqual(['layers', 'sun', 'layers'])
+    const front = host.firstElementChild!.lastElementChild!.querySelector('[data-back-layer="1"]')!
+    expect(front.getAttribute('transform')).toMatch(/^matrix\(1 0 0 1 /)
   })
 
   it('a fixed still is SVG made without a canvas, the objects at their states', async () => {

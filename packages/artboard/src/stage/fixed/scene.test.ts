@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The fixed camera's states and tween (docs/spec/slides-stage.md, 12.2 and 12.3).
+// The fixed camera's states and tween (docs/spec/slides-stage.md, 13.2 and 13.3).
 import { describe, expect, it } from 'vitest'
 import type { FixedObject, FixedStage } from '../../types-stage'
 import { createShape } from '../../utils/factory'

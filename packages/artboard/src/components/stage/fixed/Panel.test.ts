@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The fixed camera's side panel (docs/spec/slides-stage.md, 12.8).
+// The fixed camera's side panel (docs/spec/slides-stage.md, 13.8).
 import { fireEvent, render } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { editor } from '../../../store/editorStore.svelte'

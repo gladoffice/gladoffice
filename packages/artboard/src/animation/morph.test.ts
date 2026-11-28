@@ -69,7 +69,7 @@ describe('Morph', () => {
     expect(node.animate).toHaveBeenCalled()
   })
 
-  // the fixed camera's tween (docs/spec/slides-stage.md, 12.3)
+  // the fixed camera's tween (docs/spec/slides-stage.md, 13.3)
   it('morphTween moves the box, turn and opacity from one element to the other', () => {
     const from = createShape({ x: 0, y: 100, width: 100, height: 50, rotation: 0, opacity: 1 })
     const to = { ...from, x: 200, y: 300, width: 300, height: 150, rotation: 90, opacity: 0 }
