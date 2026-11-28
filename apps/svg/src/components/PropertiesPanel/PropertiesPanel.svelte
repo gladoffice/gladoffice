@@ -8,15 +8,9 @@
     getNodeLocalBBox,
     getNodeWorldBBox,
   } from '../../model/geometry'
-  import type {
-    AnimatableProperty,
-    KeyframeValue,
-    Paint,
-    Project,
-    SceneNode,
-    Stroke,
-  } from '../../model/types'
+  import type { AnimatableProperty, Paint, Project, SceneNode, Stroke } from '../../model/types'
   import { hasBackground, NEW_BACKGROUND, NO_BACKGROUND } from '../../model/background'
+  import { valueOnNode } from '../../store/animation-interceptor'
   import { SetNodePropsCommand } from '../../store/commands'
   import { SetArtboardCommand } from '../../store/project-commands'
   import type { Command, NodePropsPatch } from '../../store/commands'
@@ -176,32 +170,6 @@
   ): nodes is Array<Extract<SceneNode, { type: T }>> {
     return nodes.length > 0 && nodes.every((node) => node.type === type)
   }
-
-  function animationValue(
-    node: SceneNode,
-    property: AnimatableProperty,
-  ): KeyframeValue | undefined {
-    switch (property) {
-      case 'x':
-      case 'y':
-      case 'rotation':
-      case 'scaleX':
-      case 'scaleY':
-        return node.transform[property]
-      case 'opacity':
-        return node.opacity
-      case 'fillColor':
-        return node.fill.kind === 'solid' ? node.fill.color : undefined
-      case 'strokeColor':
-        return node.stroke?.paint.kind === 'solid' ? node.stroke.paint.color : undefined
-      case 'strokeWidth':
-        return node.stroke?.width
-      case 'dashOffset':
-        return node.stroke?.dashOffset
-      case 'pathD':
-        return node.type === 'path' ? node.d : undefined
-    }
-  }
 </script>
 
 <script lang="ts">
@@ -323,7 +291,7 @@
 
   function setKeyframes(property: AnimatableProperty) {
     for (const node of nodes) {
-      const value = animationValue(node, property)
+      const value = valueOnNode(node, property)
       if (value === undefined) continue
       editor.document.execute(SetKeyframeCommand(node.id, property, currentTime, value))
       editor.timeline.revealNode(node.id)

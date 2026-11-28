@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createDefaultProject } from '../model/factories'
+import { createDefaultProject, createPath, createRect, DEFAULT_STROKE } from '../model/factories'
 import type { AnimTrack, Project, Stroke } from '../model/types'
+import { valueOnNode } from './animation-interceptor'
 import { SetNodePropsCommand } from './commands'
 import { Editor } from './editor.svelte'
 
@@ -172,5 +173,48 @@ describe('animation-aware node property commands', () => {
       width: 2,
       cap: 'square',
     })
+  })
+})
+
+describe('valueOnNode', () => {
+  const path = createPath({
+    transform: { x: -5, y: 7, rotation: 45, scaleX: 0, scaleY: 2 },
+    opacity: 0.4,
+    fill: { kind: 'solid', color: '#123456' },
+    stroke: {
+      ...DEFAULT_STROKE,
+      paint: { kind: 'solid', color: '#abcdef' },
+      width: 3,
+      dashOffset: 0,
+    },
+    d: 'M0 0L5 5',
+  })
+
+  it.each([
+    ['x', -5],
+    ['y', 7],
+    ['rotation', 45],
+    ['scaleX', 0],
+    ['scaleY', 2],
+    ['opacity', 0.4],
+    ['fillColor', '#123456'],
+    ['strokeColor', '#abcdef'],
+    ['strokeWidth', 3],
+    ['dashOffset', 0],
+    ['pathD', 'M0 0L5 5'],
+  ] as const)('reads the %s keyframe value', (property, expected) => {
+    expect(valueOnNode(path, property)).toBe(expected)
+  })
+
+  it('leaves unavailable keyframe values undefined', () => {
+    const rect = createRect({ fill: { kind: 'none' } })
+    for (const property of [
+      'fillColor',
+      'strokeColor',
+      'strokeWidth',
+      'dashOffset',
+      'pathD',
+    ] as const)
+      expect(valueOnNode(rect, property)).toBeUndefined()
   })
 })

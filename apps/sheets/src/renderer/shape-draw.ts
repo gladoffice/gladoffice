@@ -10,14 +10,13 @@
  */
 import { BooleanNumber } from '@univerjs/core'
 import { IRenderManagerService, SHEET_VIEWPORT_KEY } from '@univerjs/engine-render'
-import { resolveDrawRect, shapeClipCss, type DrawRectPx } from '@gladoffice/ui/shape-clip'
+import { listenForShapeDraw, shapeClipCss, type DrawRectPx } from '@gladoffice/ui/shape-clip'
 import type { UniverRuntime } from './univer-state'
 import { EMU_PER_PIXEL, walkMarker, type AnchorMarker } from './visual-state'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 
 /** Excel's predefined single-click insert size: 1x1 inch (96 CSS px). */
 const DEFAULT_SHAPE_PX = 96
-const CLICK_THRESHOLD_PX = 3
 const XLSX_MAX_COLUMN = 16383
 const XLSX_MAX_ROW = 1048575
 
@@ -168,15 +167,9 @@ export function startSheetShapeDraw(
   if (!host) return
   host.classList.add('sheet-shape-drawing')
 
-  let start: { x: number; y: number } | null = null
-  let cur: { x: number; y: number } | null = null
-  let shift = false
   let ghost: HTMLDivElement | null = null
 
-  const updateGhost = () => {
-    if (!start || !cur) return
-    if (Math.hypot(cur.x - start.x, cur.y - start.y) <= CLICK_THRESHOLD_PX) return
-    const r = resolveDrawRect(start.x, start.y, cur.x, cur.y, shift)
+  const updateGhost = (r: DrawRectPx) => {
     if (!ghost) {
       ghost = document.createElement('div')
       ghost.style.position = 'fixed'
@@ -197,59 +190,23 @@ export function startSheetShapeDraw(
     ghost.style.height = `${r.h}px`
   }
 
-  const onMouseDown = (e: MouseEvent) => {
-    if (e.button !== 0) return
-    e.preventDefault()
-    e.stopPropagation()
-    start = { x: e.clientX, y: e.clientY }
-    cur = { ...start }
-    shift = e.shiftKey
-    window.addEventListener('mousemove', onWinMove, true)
-    window.addEventListener('mouseup', onWinUp, true)
-  }
-  const onWinMove = (e: MouseEvent) => {
-    if (!start) return
-    cur = { x: e.clientX, y: e.clientY }
-    shift = e.shiftKey
-    updateGhost()
-  }
-  const onWinUp = (e: MouseEvent) => {
-    if (!start) return
-    const s = start
-    const isClick = Math.hypot(e.clientX - s.x, e.clientY - s.y) <= CLICK_THRESHOLD_PX
-    const rect = isClick
-      ? clickInsertRect(runtime, s.x, s.y)
-      : resolveDrawRect(s.x, s.y, e.clientX, e.clientY, e.shiftKey)
-    cleanup()
-    const anchor = rectToAnchor(runtime, rect)
-    if (anchor) commit(anchor)
-  }
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') {
-      cleanup()
-      return
-    }
-    if (e.key === 'Shift' && start) {
-      shift = e.type === 'keydown'
-      updateGhost()
-    }
-  }
-
   const cleanup = () => {
     delete cancelStore()[CANCEL_KEY]
     host.classList.remove('sheet-shape-drawing')
-    host.removeEventListener('mousedown', onMouseDown, true)
-    window.removeEventListener('mousemove', onWinMove, true)
-    window.removeEventListener('mouseup', onWinUp, true)
-    window.removeEventListener('keydown', onKey, true)
-    window.removeEventListener('keyup', onKey, true)
+    stopListening()
     ghost?.remove()
     ghost = null
-    start = null
   }
 
-  host.addEventListener('mousedown', onMouseDown, true)
-  window.addEventListener('keydown', onKey, true)
-  window.addEventListener('keyup', onKey, true)
+  const stopListening = listenForShapeDraw(host, window, {
+    preview: updateGhost,
+    finish(rect, isClick) {
+      const drawn = isClick ? clickInsertRect(runtime, rect.x, rect.y) : rect
+      cleanup()
+      const anchor = rectToAnchor(runtime, drawn)
+      if (anchor) commit(anchor)
+    },
+    cancel: cleanup,
+  })
   cancelStore()[CANCEL_KEY] = cleanup
 }

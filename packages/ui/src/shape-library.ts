@@ -12,6 +12,7 @@
 // Deep import: preset-geometry is dependency-free, keeping the heavy render/engine
 // sources out of every consumer app's type graph
 import { isPillPreset, presetPath, presetPolygon } from '@gladoffice/pptx-render/preset-geometry'
+import { arrowHeadD, polygonPathD, round2, roundRectPathD } from './shape-clip'
 
 export interface ShapeGalleryShape {
   prst: string
@@ -173,37 +174,6 @@ export const SHAPE_GALLERY_GROUPS: ShapeGalleryGroup[] = [
   },
 ]
 
-const R = (v: number) => Math.round(v * 100) / 100
-
-function polygonPathD(pts: number[]): string {
-  const parts: string[] = []
-  for (let i = 0; i < pts.length; i += 2) {
-    parts.push(`${i === 0 ? 'M' : 'L'} ${R(pts[i]!)} ${R(pts[i + 1]!)}`)
-  }
-  return parts.join(' ') + ' Z'
-}
-
-function roundRectPathD(w: number, h: number, r: number): string {
-  return (
-    `M ${R(r)} 0 L ${R(w - r)} 0 A ${R(r)} ${R(r)} 0 0 1 ${R(w)} ${R(r)} L ${R(w)} ${R(h - r)} ` +
-    `A ${R(r)} ${R(r)} 0 0 1 ${R(w - r)} ${R(h)} L ${R(r)} ${R(h)} A ${R(r)} ${R(r)} 0 0 1 0 ${R(h - r)} ` +
-    `L 0 ${R(r)} A ${R(r)} ${R(r)} 0 0 1 ${R(r)} 0 Z`
-  )
-}
-
-/** Open V arrowhead stroke at (x2,y2), pointing away from (x1,y1). */
-function arrowHeadD(x1: number, y1: number, x2: number, y2: number, len: number): string {
-  const dx = x2 - x1
-  const dy = y2 - y1
-  const l = Math.hypot(dx, dy) || 1
-  const ux = dx / l
-  const uy = dy / l
-  const bx = x2 - ux * len
-  const by = y2 - uy * len
-  const wl = len * 0.6
-  return `M ${R(bx - uy * wl)} ${R(by + ux * wl)} L ${R(x2)} ${R(y2)} L ${R(bx + uy * wl)} ${R(by - ux * wl)}`
-}
-
 /**
  * Preset name → SVG path data (local w×h box), same resolution order as the
  * slides canvas renderer: polygon channel → path channel → pill → native
@@ -211,7 +181,7 @@ function arrowHeadD(x1: number, y1: number, x2: number, y2: number, len: number)
  */
 export function shapePreviewPath(prst: string, w: number, h: number): string | null {
   if (prst === 'line' || prst === 'lineArrow' || prst === 'lineArrowDouble') {
-    const parts = [`M 0 ${R(h)} L ${R(w)} 0`]
+    const parts = [`M 0 ${round2(h)} L ${round2(w)} 0`]
     const len = Math.min(w, h) * 0.35
     if (prst !== 'line') parts.push(arrowHeadD(0, h, w, 0, len))
     if (prst === 'lineArrowDouble') parts.push(arrowHeadD(w, 0, 0, h, len))
@@ -219,11 +189,11 @@ export function shapePreviewPath(prst: string, w: number, h: number): string | n
   }
   if (prst === 'lineBent') {
     // Elbow connector preview: bentConnector3 default shape (adj1 = 50%)
-    return `M 0 ${R(h)} L ${R(w / 2)} ${R(h)} L ${R(w / 2)} 0 L ${R(w)} 0`
+    return `M 0 ${round2(h)} L ${round2(w / 2)} ${round2(h)} L ${round2(w / 2)} 0 L ${round2(w)} 0`
   }
   if (prst === 'lineCurved') {
     // Curved connector preview: S curve between opposite corners
-    return `M 0 ${R(h)} C ${R(w * 0.6)} ${R(h)} ${R(w * 0.4)} 0 ${R(w)} 0`
+    return `M 0 ${round2(h)} C ${round2(w * 0.6)} ${round2(h)} ${round2(w * 0.4)} 0 ${round2(w)} 0`
   }
   const poly = presetPolygon(prst, w, h)
   if (poly) return polygonPathD(poly)
@@ -236,10 +206,10 @@ export function shapePreviewPath(prst: string, w: number, h: number): string | n
   if (prst === 'ellipse') {
     const rx = w / 2
     const ry = h / 2
-    return `M 0 ${R(ry)} A ${R(rx)} ${R(ry)} 0 1 1 ${R(w)} ${R(ry)} A ${R(rx)} ${R(ry)} 0 1 1 0 ${R(ry)} Z`
+    return `M 0 ${round2(ry)} A ${round2(rx)} ${round2(ry)} 0 1 1 ${round2(w)} ${round2(ry)} A ${round2(rx)} ${round2(ry)} 0 1 1 0 ${round2(ry)} Z`
   }
   if (prst === 'rect' || prst === 'flowChartProcess')
-    return `M 0 0 L ${R(w)} 0 L ${R(w)} ${R(h)} L 0 ${R(h)} Z`
+    return `M 0 0 L ${round2(w)} 0 L ${round2(w)} ${round2(h)} L 0 ${round2(h)} Z`
   return null
 }
 

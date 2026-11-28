@@ -7,24 +7,7 @@
  * div (textbox sub-editors replaceChildren() the box on mount).
  */
 import { isPillPreset, presetPath, presetPolygon } from '@gladoffice/pptx-render/preset-geometry'
-
-const R = (v: number) => Math.round(v * 100) / 100
-
-function polygonPathD(pts: number[]): string {
-  const parts: string[] = []
-  for (let i = 0; i < pts.length; i += 2) {
-    parts.push(`${i === 0 ? 'M' : 'L'} ${R(pts[i]!)} ${R(pts[i + 1]!)}`)
-  }
-  return parts.join(' ') + ' Z'
-}
-
-function roundRectPathD(w: number, h: number, r: number): string {
-  return (
-    `M ${R(r)} 0 L ${R(w - r)} 0 A ${R(r)} ${R(r)} 0 0 1 ${R(w)} ${R(r)} L ${R(w)} ${R(h - r)} ` +
-    `A ${R(r)} ${R(r)} 0 0 1 ${R(w - r)} ${R(h)} L ${R(r)} ${R(h)} A ${R(r)} ${R(r)} 0 0 1 0 ${R(h - r)} ` +
-    `L 0 ${R(r)} A ${R(r)} ${R(r)} 0 0 1 ${R(r)} 0 Z`
-  )
-}
+import { arrowHeadD, polygonPathD, round2, roundRectPathD } from '@gladoffice/ui/shape-clip'
 
 interface ShapePaths {
   /** fill + stroke */
@@ -33,19 +16,6 @@ interface ShapePaths {
   fillOnly?: string
   /** stroke only (braces, arcs) */
   strokeOnly?: string
-}
-
-/** Open V arrowhead at (x2,y2), pointing away from (x1,y1). */
-function arrowHeadD(x1: number, y1: number, x2: number, y2: number, len: number): string {
-  const dx = x2 - x1
-  const dy = y2 - y1
-  const l = Math.hypot(dx, dy) || 1
-  const ux = dx / l
-  const uy = dy / l
-  const bx = x2 - ux * len
-  const by = y2 - uy * len
-  const wl = len * 0.6
-  return `M ${R(bx - uy * wl)} ${R(by + ux * wl)} L ${R(x2)} ${R(y2)} L ${R(bx + uy * wl)} ${R(by - ux * wl)}`
 }
 
 /** Straight line kinds: saved with cy=0 (Word's horizontal line), drawn level. */
@@ -85,8 +55,8 @@ function lineStrokeAttrs(line: LineRenderOpts | undefined, base: number): string
   if (!w && !dash) return ''
   const width = w ?? base
   return (
-    ` stroke-width="${R(width)}"` +
-    (dash ? ` stroke-dasharray="${dash.map((d) => R(d * width)).join(' ')}"` : '')
+    ` stroke-width="${round2(width)}"` +
+    (dash ? ` stroke-dasharray="${dash.map((d) => round2(d * width)).join(' ')}"` : '')
   )
 }
 
@@ -105,7 +75,7 @@ function straightLinePaths(prst: string, w: number, h: number, line?: LineRender
     y1 = line.flipV ? h : 0
     y2 = h - y1
   }
-  const parts = [`M ${R(x1)} ${R(y1)} L ${R(x2)} ${R(y2)}`]
+  const parts = [`M ${round2(x1)} ${round2(y1)} L ${round2(x2)} ${round2(y2)}`]
   const len = Math.min(16, Math.max(7, Math.hypot(x2 - x1, y2 - y1) * 0.09))
   if (prst !== 'line') parts.push(arrowHeadD(x1, y1, x2, y2, len))
   if (prst === 'lineArrowDouble') parts.push(arrowHeadD(x2, y2, x1, y1, len))
@@ -115,16 +85,20 @@ function straightLinePaths(prst: string, w: number, h: number, line?: LineRender
 /** Stroke-only line/connector kinds (gallery preview traces the diagonal). */
 function linePaths(prst: string, w: number, h: number): ShapePaths | null {
   if (isStraightLineKind(prst)) {
-    const parts = [`M 0 0 L ${R(w)} ${R(h)}`]
+    const parts = [`M 0 0 L ${round2(w)} ${round2(h)}`]
     const len = Math.min(16, Math.max(7, Math.hypot(w, h) * 0.09))
     if (prst !== 'line') parts.push(arrowHeadD(0, 0, w, h, len))
     if (prst === 'lineArrowDouble') parts.push(arrowHeadD(w, h, 0, 0, len))
     return { strokeOnly: parts.join(' ') }
   }
   if (prst === 'lineBent')
-    return { strokeOnly: `M 0 0 L ${R(w / 2)} 0 L ${R(w / 2)} ${R(h)} L ${R(w)} ${R(h)}` }
+    return {
+      strokeOnly: `M 0 0 L ${round2(w / 2)} 0 L ${round2(w / 2)} ${round2(h)} L ${round2(w)} ${round2(h)}`,
+    }
   if (prst === 'lineCurved')
-    return { strokeOnly: `M 0 0 C ${R(w * 0.6)} 0 ${R(w * 0.4)} ${R(h)} ${R(w)} ${R(h)}` }
+    return {
+      strokeOnly: `M 0 0 C ${round2(w * 0.6)} 0 ${round2(w * 0.4)} ${round2(h)} ${round2(w)} ${round2(h)}`,
+    }
   return null
 }
 
@@ -144,11 +118,11 @@ export function shapePaths(prst: string, w: number, h: number): ShapePaths | nul
     const rx = w / 2
     const ry = h / 2
     return {
-      main: `M 0 ${R(ry)} A ${R(rx)} ${R(ry)} 0 1 1 ${R(w)} ${R(ry)} A ${R(rx)} ${R(ry)} 0 1 1 0 ${R(ry)} Z`,
+      main: `M 0 ${round2(ry)} A ${round2(rx)} ${round2(ry)} 0 1 1 ${round2(w)} ${round2(ry)} A ${round2(rx)} ${round2(ry)} 0 1 1 0 ${round2(ry)} Z`,
     }
   }
   if (prst === 'rect' || prst === 'flowChartProcess')
-    return { main: `M 0 0 L ${R(w)} 0 L ${R(w)} ${R(h)} L 0 ${R(h)} Z` }
+    return { main: `M 0 0 L ${round2(w)} 0 L ${round2(w)} ${round2(h)} L 0 ${round2(h)} Z` }
   return null
 }
 
@@ -225,7 +199,7 @@ function scaleNormPathD(d: string, w: number, h: number): string {
         axis = 0
         return tok
       }
-      return String(R(n * (axis++ % 2 === 0 ? w : h)))
+      return String(round2(n * (axis++ % 2 === 0 ? w : h)))
     })
     .join(' ')
 }
@@ -271,7 +245,7 @@ export function shapeBackgroundCss(
     // Border images paint outside the box without relaxing its text clipping.
     return (
       `border-image-source:${image};border-image-slice:0 fill;border-image-width:0;` +
-      `border-image-outset:${R(-t)}px ${R(r - w)}px ${R(b - h)}px ${R(-l)}px`
+      `border-image-outset:${round2(-t)}px ${round2(r - w)}px ${round2(b - h)}px ${round2(-l)}px`
     )
   }
   const image = shapeBackgroundImage(prst, w, h, fillHex, borderHex, line)
