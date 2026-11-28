@@ -250,6 +250,20 @@ test('interface words leave template text alone', () => {
   }
 })
 
+test("city names get Taiwan's names, other dictionaries keep OpenCC's", () => {
+  const cities = 'packages/artboard/src/stage/space/city-names/zh.ts'
+  const board = 'packages/artboard/src/i18n/locales/zh.ts'
+  for (const [zh, tw] of [
+    ['悉尼', '雪梨'],
+    ['内罗毕', '奈洛比'],
+    ['贝尔格莱德', '貝爾格勒'],
+    ['伊斯坦布尔', '伊斯坦堡'],
+  ]) {
+    assert.equal(toTraditional(zh, cities), tw, zh)
+    assert.equal(toTraditional(zh, board), s2twp(zh), zh)
+  }
+})
+
 test('the template category Menu is a restaurant menu in Taiwan, other menus stay program menus', () => {
   const board = 'packages/artboard/src/i18n/locales/zh.ts'
   assert.equal(toTraditional('菜单', board, 'Menu'), '菜單')
