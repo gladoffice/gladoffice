@@ -87,6 +87,7 @@ export const ru = {
   appExportPdf: 'Экспорт в PDF',
   appExportHtmlSingle: 'HTML (один файл)',
   appExportHtmlFolder: 'HTML (папка сайта .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'Не удалось встроить один из шрифтов документа. Дождитесь загрузки шрифтов и повторите экспорт.',
   appExportPdfFailed: 'Не удалось экспортировать PDF: {error}',

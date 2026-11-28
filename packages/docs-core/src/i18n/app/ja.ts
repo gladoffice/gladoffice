@@ -90,6 +90,7 @@ export const ja = {
   appExportPdf: 'PDFのエクスポート',
   appExportHtmlSingle: 'HTML（単一ファイル）',
   appExportHtmlFolder: 'HTML（ウェブサイトのフォルダー、.zip）',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     '文書のフォントを埋め込めませんでした。フォントの読み込みが完了してから、もう一度エクスポートしてください。',
   appExportPdfFailed: 'PDFのエクスポートに失敗しました: {error}',

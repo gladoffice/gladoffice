@@ -88,6 +88,7 @@ export const fr = {
   appExportPdf: 'Exporter en PDF',
   appExportHtmlSingle: 'HTML (fichier unique)',
   appExportHtmlFolder: 'HTML (dossier du site web .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'Impossible d’intégrer une police du document. Attendez la fin du chargement des polices, puis exportez à nouveau.',
   appExportPdfFailed: "Échec de l'exportation PDF : {error}",

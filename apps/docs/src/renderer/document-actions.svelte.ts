@@ -9,6 +9,8 @@ import {
 } from './file-actions'
 import { createDocumentCommands } from './document-commands'
 import { documentProperties } from './document-properties.svelte'
+import { htmlExportDialog } from './html-export-dialog.svelte'
+import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import { stepDocsZoom } from './wheel-zoom'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { stepHangingIndent } from '@gladoffice/docs-core/editor/indent'
@@ -70,8 +72,12 @@ export function createDocumentActions(
   } = panels
   const { setZoom, ownsKeyboardEvent, setStatus, t, setShowPagePreview, host } = st
   const { editor } = ed
-  const exportHtml = (format: 'single' | 'folder' = 'single') =>
-    exportHtmlImpl(fileCtxRef.current, undefined, format)
+  const exportHtml = (format: 'single' | 'folder' = 'single', fontScope?: FontEmbedScope) =>
+    exportHtmlImpl(fileCtxRef.current, undefined, format, fontScope)
+  /** File › Export › HTML asks How much of each font first (font-embedding.md, 7) */
+  const askHtmlExport = (format: 'single' | 'folder') => {
+    htmlExportDialog.request = { run: (scope) => void exportHtml(format, scope) }
+  }
 
   /** the user's PDF and page-image exports: busy at once, a second request joins */
   const exportPdfForUser = () => runUserExport(fileCtxRef.current, 'pdf')
@@ -89,7 +95,7 @@ export function createDocumentActions(
         print: printDoc,
         exportPdf: exportPdfForUser,
         exportImages,
-        exportHtml: (format) => exportHtml(format),
+        exportHtml: async (format) => askHtmlExport(format ?? 'single'),
         exportEpub: () => exportEpub(),
         documentProperties: () => (documentProperties.open = true),
         preferences: () => setShowPreferences(true),

@@ -81,6 +81,7 @@ export const he = {
   appExportPdf: 'ייצוא PDF',
   appExportHtmlSingle: 'HTML (קובץ יחיד)',
   appExportHtmlFolder: 'HTML (תיקיית אתר .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'לא ניתן היה להטמיע אחד מגופני המסמך. המתינו לסיום טעינת הגופנים, ואז ייצאו שוב.',
   appExportPdfFailed: 'ייצוא PDF נכשל: {error}',

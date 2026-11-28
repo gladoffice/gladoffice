@@ -87,6 +87,7 @@ export const zh = {
   appExportPdf: '导出PDF',
   appExportHtmlSingle: 'HTML（单个文件）',
   appExportHtmlFolder: 'HTML（网站文件夹，.zip）',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable: '无法嵌入文档中的某种字体。请等待字体加载完成后重新导出。',
   appExportPdfFailed: '导出PDF失败：{error}',
   appExportHtmlFailed: '导出HTML失败：{error}',

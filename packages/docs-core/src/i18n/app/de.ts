@@ -88,6 +88,7 @@ export const de = {
   appExportPdf: 'PDF exportieren',
   appExportHtmlSingle: 'HTML (einzelne Datei)',
   appExportHtmlFolder: 'HTML (Website-Ordner .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'Eine Schriftart des Dokuments konnte nicht eingebettet werden. Warten Sie, bis die Schriftarten vollständig geladen sind, und exportieren Sie dann erneut.',
   appExportPdfFailed: 'PDF-Export fehlgeschlagen: {error}',

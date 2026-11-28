@@ -260,8 +260,14 @@ export options, default **Used slices**, remembered per document for the session
   with the HarfBuzz subsetter, its axes kept (no instancing), written as TrueType with the
   slice's unicode-range; a device font cut as before.
 
-The video project exports (HyperFrames, Remotion) carry Used slices with no choice. Docs' HTML
-export inlines its page-picture fonts (Used slices) with no choice.
+Docs' **File › Export › HTML** (single file or website folder) asks the same choice first, in an
+**Export HTML** dialog (How much of each font, then Export), default **Used slices**, remembered
+for the document this session (owner decision, 2026-11-28). Its fonts are the `@font-face` rules
+the page draws (`pictureFonts` of `@gladoffice/fonts/picture`): Used slices the rules whose
+unicode-range covers the text, Whole font every rule of each face drawn, Used characters each of
+those rules' files cut to the characters it draws (plus the space) as TrueType. The workspace
+control's and Batch convert's HTML export takes Used slices without the dialog. The video
+project exports (HyperFrames, Remotion) carry Used slices with no choice.
 
 ## 8. Device font bytes
 
@@ -356,6 +362,9 @@ UI and shell:
 - `the SVG export's scope defaults to Used slices and is remembered per drawing`
 - `the Design SVG and HTML exports carry each scope` (`packages/artboard`, collectFonts:
   `collectFonts carries whole faces, used slices or used characters`)
+- `Docs HTML export: each font scope inlines whole faces, used slices or used characters`
+  (`packages/fonts/tests/picture.test.ts`)
+- `Export HTML asks the font scope, Used slices first, and exports with the choice` (Docs)
 - `a docx saves with each font scope` (E2E, Chromium)
 - `an SVG exports its fonts with each scope` (E2E, Chromium)
 - `a docx saved with embedded fonts reopens and draws with them` (E2E, Chromium)

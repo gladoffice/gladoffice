@@ -6,8 +6,6 @@
 <script lang="ts">
   import type { Component } from 'svelte'
   import type { Lang, Params } from '@gladoffice/i18n'
-  import { format } from '@gladoffice/i18n'
-  import type { FONT_EMBED_STRINGS } from '@gladoffice/fonts'
   import {
     sameFontEmbedSetting,
     type FontEmbedSetting,
@@ -18,6 +16,7 @@
     type DocumentPropertiesSection,
   } from '@gladoffice/ui/svelte/DocumentPropertiesDialog.svelte'
   import { loadFontEmbedding } from './font-embedding-data'
+  import { fontEmbedText } from './font-embed-text'
   import DocInfoFields from '@gladoffice/ui/svelte/DocInfoFields.svelte'
   import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
   import {
@@ -44,33 +43,7 @@
   } = $props()
   const t = (key: StringKey, params?: Params) => translate(lang, key, params)
 
-  /** the list's English strings as Docs keys */
-  const LIST_KEYS: Record<(typeof FONT_EMBED_STRINGS)[number], StringKey> = {
-    'Embed fonts': 'appFontEmbedOn',
-    'Fonts to embed': 'appFontEmbedList',
-    'Reading the fonts…': 'appFontEmbedReading',
-    'This document uses no fonts that can be listed.': 'appFontEmbedNone',
-    'GladOffice font': 'appFontEmbedHosted',
-    'Embedded in this file': 'appFontEmbedStored',
-    'On this device': 'appFontEmbedDevice',
-    "Allow access to this device's fonts": 'appFontEmbedAccess',
-    "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
-      'appFontEmbedNoBrowserAccess',
-    'Drawn with a compatible font; not embedded': 'appFontEmbedMetricOnly',
-    'Not installed on this device': 'appFontEmbedMissing',
-    '* Probably not an open font. You are responsible for having the right to embed it.':
-      'appFontEmbedStar',
-    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
-      'appFontEmbedStarDetails',
-    'How much of each font': 'appFontEmbedScope',
-    'Whole font': 'appFontEmbedScopeFont',
-    'Used slices': 'appFontEmbedScopeSlices',
-    'Used characters': 'appFontEmbedScopeCharacters',
-  }
-  const listT = (source: string, params?: Params) => {
-    const key = LIST_KEYS[source as keyof typeof LIST_KEYS]
-    return key ? t(key, params) : format(source, params)
-  }
+  const listT = $derived(fontEmbedText(lang))
 
   type Embedding = { state(): Promise<FontEmbedState>; set(setting: FontEmbedSetting): void }
   let embedding = $state.raw<Embedding | null>(null)

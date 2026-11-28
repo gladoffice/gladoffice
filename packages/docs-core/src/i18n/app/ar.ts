@@ -81,6 +81,7 @@ export const ar = {
   appExportPdf: 'تصدير PDF',
   appExportHtmlSingle: 'HTML (ملف واحد)',
   appExportHtmlFolder: 'HTML (مجلد موقع ويب .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'تعذّر تضمين أحد خطوط المستند. انتظر حتى يكتمل تحميل الخطوط، ثم أعد التصدير.',
   appExportPdfFailed: 'فشل تصدير PDF: {error}',

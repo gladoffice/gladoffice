@@ -84,6 +84,7 @@ export const th = {
   appExportPdf: 'ส่งออก PDF',
   appExportHtmlSingle: 'HTML (ไฟล์เดียว)',
   appExportHtmlFolder: 'HTML (โฟลเดอร์เว็บไซต์ .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'ไม่สามารถฝังฟอนต์ของเอกสารได้ รอให้ฟอนต์โหลดเสร็จ แล้วส่งออกอีกครั้ง',
   appExportPdfFailed: 'ส่งออก PDF ไม่สำเร็จ: {error}',

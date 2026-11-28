@@ -86,6 +86,7 @@ export const pl = {
   appExportPdf: 'Eksportuj PDF',
   appExportHtmlSingle: 'HTML (pojedynczy plik)',
   appExportHtmlFolder: 'HTML (folder witryny .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'Nie udało się osadzić jednej z czcionek dokumentu. Poczekaj, aż czcionki się załadują, a następnie wyeksportuj ponownie.',
   appExportPdfFailed: 'Eksport PDF nie powiódł się: {error}',

@@ -90,6 +90,7 @@ export const ko = {
   appExportPdf: 'PDF 내보내기',
   appExportHtmlSingle: 'HTML (단일 파일)',
   appExportHtmlFolder: 'HTML (웹사이트 폴더 .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     '문서의 글꼴을 포함하지 못했습니다. 글꼴 로드가 완료될 때까지 기다린 후 다시 내보내세요.',
   appExportPdfFailed: 'PDF 내보내기 실패: {error}',

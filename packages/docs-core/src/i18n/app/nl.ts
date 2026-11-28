@@ -88,6 +88,7 @@ export const nl = {
   appExportPdf: 'PDF exporteren',
   appExportHtmlSingle: 'HTML (één bestand)',
   appExportHtmlFolder: 'HTML (map met website .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'Een lettertype van het document kon niet worden ingesloten. Wacht tot de lettertypen volledig zijn geladen en exporteer daarna opnieuw.',
   appExportPdfFailed: 'PDF-export mislukt: {error}',

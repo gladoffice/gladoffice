@@ -86,6 +86,7 @@ export const id = {
   appExportPdf: 'Ekspor PDF',
   appExportHtmlSingle: 'HTML (file tunggal)',
   appExportHtmlFolder: 'HTML (folder situs web .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'Salah satu font dokumen tidak dapat disematkan. Tunggu hingga font selesai dimuat, lalu ekspor lagi.',
   appExportPdfFailed: 'Gagal mengekspor PDF: {error}',

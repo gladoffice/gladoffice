@@ -85,6 +85,7 @@ export const en = {
   appExportPdf: 'Export PDF',
   appExportHtmlSingle: 'HTML (single file)',
   appExportHtmlFolder: 'HTML (website folder .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'Could not embed a document font. Let the fonts finish loading, then export again.',
   appExportPdfFailed: 'PDF export failed: {error}',

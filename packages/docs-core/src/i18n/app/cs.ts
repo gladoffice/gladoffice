@@ -84,6 +84,7 @@ export const cs = {
   appExportPdf: 'Exportovat PDF',
   appExportHtmlSingle: 'HTML (jeden soubor)',
   appExportHtmlFolder: 'HTML (složka webu .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'Nepodařilo se vložit jedno z písem dokumentu. Počkejte, až se písma načtou, a pak export opakujte.',
   appExportPdfFailed: 'Export PDF se nezdařil: {error}',

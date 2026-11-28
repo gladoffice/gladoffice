@@ -87,6 +87,7 @@ export const es = {
   appExportPdf: 'Exportar PDF',
   appExportHtmlSingle: 'HTML (archivo único)',
   appExportHtmlFolder: 'HTML (carpeta del sitio web .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'No se pudo incrustar una fuente del documento. Espera a que terminen de cargarse las fuentes y vuelve a exportar.',
   appExportPdfFailed: 'Error al exportar PDF: {error}',

@@ -84,6 +84,7 @@ export const vi = {
   appExportPdf: 'Xuất PDF',
   appExportHtmlSingle: 'HTML (một tệp)',
   appExportHtmlFolder: 'HTML (thư mục trang web .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'Không thể nhúng một phông chữ trong tài liệu. Hãy đợi các phông chữ tải xong rồi xuất lại.',
   appExportPdfFailed: 'Xuất PDF thất bại: {error}',

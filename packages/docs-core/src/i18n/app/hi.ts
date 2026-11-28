@@ -84,6 +84,7 @@ export const hi = {
   appExportPdf: 'PDF निर्यात करें',
   appExportHtmlSingle: 'HTML (एक फ़ाइल)',
   appExportHtmlFolder: 'HTML (वेबसाइट फ़ोल्डर .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'दस्तावेज़ का एक फ़ॉन्ट एम्बेड नहीं हो सका। फ़ॉन्ट पूरी तरह लोड होने तक प्रतीक्षा करें, फिर दोबारा निर्यात करें।',
   appExportPdfFailed: 'PDF निर्यात विफल: {error}',

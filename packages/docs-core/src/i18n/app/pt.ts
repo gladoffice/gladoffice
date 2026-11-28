@@ -86,6 +86,7 @@ export const pt = {
   appExportPdf: 'Exportar PDF',
   appExportHtmlSingle: 'HTML (arquivo único)',
   appExportHtmlFolder: 'HTML (pasta do site .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'Não foi possível incorporar uma fonte do documento. Aguarde o carregamento completo das fontes e exporte novamente.',
   appExportPdfFailed: 'Falha ao exportar PDF: {error}',

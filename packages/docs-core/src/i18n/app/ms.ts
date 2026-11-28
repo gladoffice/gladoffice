@@ -87,6 +87,7 @@ export const ms = {
   appExportPdf: 'Eksport PDF',
   appExportHtmlSingle: 'HTML (fail tunggal)',
   appExportHtmlFolder: 'HTML (folder tapak web .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'Salah satu fon dokumen tidak dapat dibenamkan. Tunggu sehingga fon selesai dimuatkan, kemudian eksport semula.',
   appExportPdfFailed: 'Eksport PDF gagal: {error}',
