@@ -78,7 +78,9 @@ export function allRoutes(withBeta = FEATURE_BETA_FORMATS): Record<string, reado
  */
 export const MACRO_FAMILY: Readonly<Record<string, 'docx' | 'xlsx' | 'pptx'>> = {
   docm: 'docx',
+  dotm: 'docx',
   xlsm: 'xlsx',
+  xltm: 'xlsx',
   pptm: 'pptx',
 }
 

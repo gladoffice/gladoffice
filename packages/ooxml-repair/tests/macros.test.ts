@@ -16,11 +16,11 @@ const rels = (items: [string, string, string][]) =>
     .join('')}</Relationships>`
 
 /** a macro-enabled workbook: a sheet, the VBA project and its signature */
-const xlsm = () =>
+const xlsm = (main = 'application/vnd.ms-excel.sheet.macroEnabled.main+xml') =>
   zipSync({
     '[Content_Types].xml': strToU8(
       types(
-        'application/vnd.ms-excel.sheet.macroEnabled.main+xml',
+        main,
         'xl/workbook.xml',
         '<Override PartName="/xl/vbaProjectSignature.bin" ContentType="application/vnd.ms-office.vbaProjectSignature"/>',
       ),
@@ -47,11 +47,9 @@ const xlsm = () =>
     'xl/vbaProjectSignature.bin': new Uint8Array([4]),
   })
 
-const docm = () =>
+const docm = (main = 'application/vnd.ms-word.document.macroEnabled.main+xml') =>
   zipSync({
-    '[Content_Types].xml': strToU8(
-      types('application/vnd.ms-word.document.macroEnabled.main+xml', 'word/document.xml'),
-    ),
+    '[Content_Types].xml': strToU8(types(main, 'word/document.xml')),
     '_rels/.rels': strToU8(rels([['rId1', `${OFFICE}/officeDocument`, 'word/document.xml']])),
     'word/document.xml': strToU8('<w:document/>'),
     'word/_rels/document.xml.rels': strToU8(rels([['rId9', VBA, 'vbaProject.bin']])),
@@ -99,6 +97,24 @@ describe('dropMacros', () => {
     })
     expect(hasMacros(plain)).toBe(false)
     expect(await dropMacros(plain)).toBe(plain)
+  })
+
+  it('dropMacros with asDocument gives a template its document content type and leaves the default alone', async () => {
+    for (const [bytes, family, document] of [
+      [
+        docm('application/vnd.ms-word.template.macroEnabledTemplate.main+xml'),
+        'wordprocessingml',
+        'document',
+      ],
+      [xlsm('application/vnd.ms-excel.template.macroEnabled.main+xml'), 'spreadsheetml', 'sheet'],
+    ] as const) {
+      const template = unzipSync(await dropMacros(bytes))
+      expect(strFromU8(template['[Content_Types].xml']!)).toContain(`${family}.template.main+xml`)
+      const converted = unzipSync(await dropMacros(bytes, { asDocument: true }))
+      const ct = strFromU8(converted['[Content_Types].xml']!)
+      expect(ct).toContain(`${family}.${document}.main+xml`)
+      expect(ct).not.toMatch(/template|macroEnabled|vbaProject/)
+    }
   })
 
   it('dropMacros gives a macro-enabled package without a VBA project its plain content type', async () => {

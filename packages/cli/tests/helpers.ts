@@ -155,20 +155,25 @@ const DECK_TYPES = {
   potx: 'application/vnd.openxmlformats-officedocument.presentationml.template.main+xml',
 } as const
 
-/**
- * The business deck as a real .pptm, .ppsx or .potx: the same parts with the main part's
- * content type PowerPoint writes for that form, saved as `<dir>/<name>.<ext>`.
- */
+/** The fixture's main content type and the macro-enabled type to give it. */
 const MACRO_TYPES = {
   docm: [
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',
     'application/vnd.ms-word.document.macroEnabled.main+xml',
   ],
+  dotm: [
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',
+    'application/vnd.ms-word.template.macroEnabledTemplate.main+xml',
+  ],
+  xltm: [
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml',
+    'application/vnd.ms-excel.template.macroEnabled.main+xml',
+  ],
   pptm: [DECK_TYPES.pptx, DECK_TYPES.pptm],
 } as const
 
 /**
- * A .docx or .pptx as the macro-enabled file Office writes (docs/spec/conversions.md, 11): the
+ * An Office fixture as the macro-enabled file Office writes (docs/spec/conversions.md, 11): the
  * main part's macro-enabled content type and a VBA project (a dummy `vbaProject.bin`, never
  * run) with its relationship, saved as `<dir>/<name>.<ext>`.
  */
