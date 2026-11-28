@@ -165,9 +165,11 @@ describe('each kind moves its layers', () => {
     const px = Number(/translate3d\(([-\d.]+)px/.exec(plane)![1]) + 960
     expect(apply(one, 960 + 100, 540)[0]).toBeCloseTo(px, 3)
     // light: they stand
-    const placed = canvasLayers(canvas, track)
+    const placed = canvasLayers(canvas, track, (t) => cameraAt(canvas, track, t))
     expect(
-      canvasLayerMatrices(canvas, track, placed, 1, true).every((x) => x.join() === '1,0,0,1,0,0'),
+      canvasLayerMatrices(track, placed, 1, (t) => cameraAt(canvas, track, t), true).every(
+        (x) => x.join() === '1,0,0,1,0,0',
+      ),
     ).toBe(true)
   })
 

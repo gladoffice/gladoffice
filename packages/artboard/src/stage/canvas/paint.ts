@@ -8,7 +8,6 @@ import type { CanvasDecoration, CanvasStage } from '../../types-stage'
 import type { Track } from '../track'
 import { layersPart } from '../layers/hook'
 import { boardShape, shapeBox } from '../board-shape'
-import { canvasLayerMatrix, canvasLayers } from './back'
 import {
   CANVAS_DEFAULTS,
   cameraAt,
@@ -204,11 +203,12 @@ export async function canvasSvg(
   const draw = art
   // the background layers, under the cards and over the decorations (12.3)
   const part = layersPart()
-  const placed = plane ? canvasLayers(stage, track) : []
+  const placed =
+    plane && part ? part.canvasLayers(stage, track, (t) => cameraAt(stage, track, t)) : []
   const ids = part && new part.StripIds('cl')
   const cam0 = cameraAt(stage, track, 0, { light })
   const mats = placed.map((p) =>
-    light ? part!.IDENTITY : canvasLayerMatrix(cam, cam0, p.depth, track),
+    light ? part!.IDENTITY : part!.canvasLayerMatrix(cam, cam0, p.depth, track),
   )
   const k = frame.width / track.width
   const layerAt = (front: boolean) => {

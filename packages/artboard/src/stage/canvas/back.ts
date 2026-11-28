@@ -3,15 +3,17 @@
  * A canvas's background layers (docs/spec/slides-stage.md, 12.2), pure: a layer at depth d
  * pans by d of the camera's pan, turns by d of its turn and scales by its zoom to the power d,
  * all measured from the first stop's camera, about the frame's centre. Depth 1 moves exactly
- * with the plane; the lean is the layers' box's, as the plane's.
+ * with the plane; the lean is the layers' box's, as the plane's. Part of the layers' code
+ * (`stage/layers/part.ts`): the canvas gives its camera (`at`), so none of it is in the
+ * canvas runtime of a stage without layers.
  */
 import type { CanvasStage } from '../../types-stage'
-import { layersPart } from '../layers/hook'
-import type { Mat, PlacedLayer } from '../layers/place'
+import { coverageOf, IDENTITY, placeLayers, type Mat, type PlacedLayer } from '../layers/place'
 import type { Track } from '../track'
-import { cameraAt, type Camera } from './camera'
+import type { Camera } from './camera'
 
-const IDENTITY: Mat = [1, 0, 0, 1, 0, 0]
+/** the canvas's camera at t (`cameraAt` of ./camera for the stage and track) */
+type CameraAt = (t: number) => Camera
 
 const RAD = Math.PI / 180
 const turn = (a: number, b: number) => ((((b - a) % 360) + 540) % 360) - 180
@@ -39,19 +41,13 @@ export function canvasLayerMatrix(
   return [cos, sin, -sin, cos, cx - (cos * cx - sin * cy) + tx, cy - (sin * cx + cos * cy) + ty]
 }
 
-/**
- * The stage's layers laid out over what the track's cameras can show of each; none without
- * the layers' code (a runtime of a stage without layers)
- */
-export function canvasLayers(stage: CanvasStage, track: Track): PlacedLayer[] {
-  const part = layersPart()
-  if (!stage.layers?.length || !part) return []
-  const { coverageOf, placeLayers } = part
+/** the stage's layers laid out over what the track's cameras can show of each */
+export function canvasLayers(stage: CanvasStage, track: Track, at: CameraAt): PlacedLayer[] {
+  if (!stage.layers?.length) return []
   const frame = { width: track.width, height: track.height }
-  const cam0 = cameraAt(stage, track, 0)
+  const cam0 = at(0)
   const cams: Camera[] = []
-  for (let t = 0; t <= Math.max(0, track.stops.length - 1) + 1e-9; t += 0.25)
-    cams.push(cameraAt(stage, track, t))
+  for (let t = 0; t <= Math.max(0, track.stops.length - 1) + 1e-9; t += 0.25) cams.push(at(t))
   return placeLayers(stage.layers, stage.assets, { ...frame, seed: stage.seed }, (d) =>
     coverageOf(
       cams.map((cam) => canvasLayerMatrix(cam, cam0, d, frame)),
@@ -63,16 +59,16 @@ export function canvasLayers(stage: CanvasStage, track: Track): PlacedLayer[] {
 
 /** every layer's matrix at t (light: they stand) */
 export function canvasLayerMatrices(
-  stage: CanvasStage,
   track: Track,
   placed: readonly PlacedLayer[],
   t: number,
+  at: CameraAt,
   light = false,
 ): Mat[] {
   if (light) return placed.map(() => IDENTITY)
   const frame = { width: track.width, height: track.height }
-  const cam = cameraAt(stage, track, t)
-  const cam0 = cameraAt(stage, track, 0)
+  const cam = at(t)
+  const cam0 = at(0)
   return placed.map((p) => canvasLayerMatrix(cam, cam0, p.depth, frame))
 }
 

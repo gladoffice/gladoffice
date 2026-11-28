@@ -13,7 +13,6 @@ import { CANVAS_DEFAULTS, cameraAt, canvasTransform, rememberCanvas } from './ca
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { layersPart, type LayersPart } from '../layers/hook'
 import type { PlacedLayer } from '../layers/place'
-import { canvasLayerLean, canvasLayerMatrix, canvasLayers } from './back'
 import {
   artPrefix,
   canvasArt,
@@ -72,7 +71,9 @@ export function mountCanvas(
     root.style.background = canvas.plane ?? CANVAS_DEFAULTS.plane
     // the layers' code is there only for a stage with layers (12.3, the hook)
     const part = layersPart()
-    const placed = part ? canvasLayers(canvas, current) : []
+    const placed = part
+      ? part.canvasLayers(canvas, current, (t) => cameraAt(canvas, current, t))
+      : []
     const ids = part && new part.StripIds(`gcl${++mounted}-`)
     back = part && ids && placed.some((p) => !p.front) ? layerSvg(part, placed, ids, false) : null
     const front =
@@ -87,7 +88,7 @@ export function mountCanvas(
         ? part.bindLayers(root, placed, (p, t) =>
             light
               ? part.IDENTITY
-              : canvasLayerMatrix(cameraAt(stage, track, t), cam0, p.depth, track),
+              : part.canvasLayerMatrix(cameraAt(stage, track, t), cam0, p.depth, track),
           )
         : null
     boxes = [back, front].filter((el): el is SVGSVGElement => !!el)
@@ -153,7 +154,7 @@ export function mountCanvas(
     const cam = cameraAt(canvas, current, lastT, { light: frame.light })
     const at = Math.round(lastT)
     layers?.draw(lastT)
-    const lean = canvasLayerLean(cam)
+    const lean = boxes.length ? (layersPart()?.canvasLayerLean(cam) ?? '') : ''
     for (const box of boxes) box.style.transform = lean
     for (const { box, el } of nodes) {
       el.style.transform = canvasTransform(cam, box.node)
