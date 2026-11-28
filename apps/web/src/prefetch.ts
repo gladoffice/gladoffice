@@ -272,6 +272,10 @@ function checkIdle(): void {
 function idleTargets(preload: PrefetchManifest): string[] {
   const open = new Set(page!.openKinds().map(editorOf))
   const kinds = new Set([...MAIN_EDITORS, ...editorsUsedBefore().map(editorOf)])
+  // worked out once while the open editors and the history stay the same: the preload asks
+  // again after every file it fetched (the whole list each time cost seconds of URLs)
+  const key = `${[...open]} ${[...kinds]}`
+  if (idleList?.preload === preload && idleList.key === key) return idleList.files
   const files = [
     ...[...open].flatMap((kind) => preload.onUse?.[kind] ?? []),
     ...[...kinds]
@@ -280,8 +284,10 @@ function idleTargets(preload: PrefetchManifest): string[] {
   ]
     .map((asset) => sameOrigin(asset))
     .filter((url) => url.origin === location.origin)
-  return [...new Set(files.map((url) => url.href))]
+  idleList = { preload, key, files: [...new Set(files.map((url) => url.href))] }
+  return idleList.files
 }
+let idleList: { preload: PrefetchManifest; key: string; files: string[] } | undefined
 
 /** Start the next files of the idle preload, a few at a time, while the user stays idle. */
 async function pumpIdle(): Promise<void> {
