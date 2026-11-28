@@ -341,7 +341,12 @@ colour and size and undo brings the text back`.
   (`shapeMoves.text`, as `shapeMoves.map` for shapes) lives in `src/text/commit.ts`, loaded
   with every text layer (its commit, or a PSD's type layers as they open), so the editor's
   first open carries only the call. Every drawing of a text (a commit, Edit
-  text, a restyle, the Text options' stroke and shadow) applies its transform. Its source's
+  text, a restyle, the Text options' stroke and shadow) applies its transform. The shadow
+  is the text's own: its offset and blur are set in the text's axes, so a text that is turned,
+  scaled or flipped casts its shadow turned, scaled or flipped with it (the offset goes
+  through the transform's linear part, `[a, b, c, d]`, and the blur is multiplied by the
+  square root of the absolute value of its determinant, the scale the lettering's size
+  takes; a text without a transform is drawn as before). Its source's
   box is the box its lettering covered when it was last drawn (transformed), so the Text tool
   and Auto-select find a transformed text by its drawn lettering's box. The text box of a
   transformed text opens transformed (CSS `transform` on the live box, about its place), so
@@ -384,7 +389,8 @@ move keeps a text layer`, `a scaled, turned or flipped text stays a text layer w
 transform`, `undo of a text's transform brings back its old source`, `a distorted text is
 rasterized in its step`, `every drawing of a text applies its transform`, `editing a
 transformed text keeps its transform and place`, `a transformed text is picked by its
-lettering`, `the box of a transformed text opens transformed`; (`tests/text-psd.test.ts`):
+lettering`, `the box of a transformed text opens transformed`; (`tests/text.test.ts`):
+  `a transformed text's shadow offset and blur follow its transform`; (`tests/text-psd.test.ts`):
   `PSD round trip of runs keeps the runs and the pixels`, `a Photoshop font name gives its
 family and style`, `PSD round trip keeps a text's transform`, `a Photoshop type layer's turn
 becomes its text's transform`. E2E (`e2e/web/image-editor-text.spec.ts`): `a committed text

@@ -6,7 +6,7 @@ import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { text2 } from '../src/packs/text2'
-import { commitText, type TextSpec } from '../src/text/commit'
+import { commitText, editText, type TextSpec } from '../src/text/commit'
 import type { ToolContext } from '../src/tools/context'
 import { mountEditor, press, solid, stubBrowser } from './harness'
 
@@ -39,24 +39,48 @@ function recorder(log: Call[], canvas: HTMLCanvasElement) {
     shadowOffsetY: 0,
   }
   const states: Record<string, unknown>[] = []
-  const point = (x: number, y: number): [number, number] => [m[0]! * x + m[2]! * y + m[4]!, m[1]! * x + m[3]! * y + m[5]!]
+  const point = (x: number, y: number): [number, number] => [
+    m[0]! * x + m[2]! * y + m[4]!,
+    m[1]! * x + m[3]! * y + m[5]!,
+  ]
   const record = (op: string, x: number, y: number, text?: string) =>
     log.push({ op, text, at: point(x, y), axis: [m[0]!, m[1]!], state: { ...state, canvas } })
   const size = () => Number(/(\d+(?:\.\d+)?)px/.exec(String(state.font))?.[1] ?? 10)
   const api = {
     canvas,
+    setTransform: (...matrix: number[]) => (m = matrix),
+    getTransform: () => ({ a: m[0], b: m[1], c: m[2], d: m[3], e: m[4], f: m[5] }),
     save: () => (stack.push([...m]), states.push({ ...state })),
     restore: () => ((m = stack.pop() ?? m), Object.assign(state, states.pop() ?? {})),
-    translate: (x: number, y: number) => (m = [m[0]!, m[1]!, m[2]!, m[3]!, m[0]! * x + m[2]! * y + m[4]!, m[1]! * x + m[3]! * y + m[5]!]),
+    translate: (x: number, y: number) =>
+      (m = [
+        m[0]!,
+        m[1]!,
+        m[2]!,
+        m[3]!,
+        m[0]! * x + m[2]! * y + m[4]!,
+        m[1]! * x + m[3]! * y + m[5]!,
+      ]),
     rotate: (a: number) => {
       const [c, s] = [Math.cos(a), Math.sin(a)]
-      m = [m[0]! * c + m[2]! * s, m[1]! * c + m[3]! * s, m[2]! * c - m[0]! * s, m[3]! * c - m[1]! * s, m[4]!, m[5]!]
+      m = [
+        m[0]! * c + m[2]! * s,
+        m[1]! * c + m[3]! * s,
+        m[2]! * c - m[0]! * s,
+        m[3]! * c - m[1]! * s,
+        m[4]!,
+        m[5]!,
+      ]
     },
     fillText: (text: string, x: number, y: number) => record('fill', x, y, text),
     strokeText: (text: string, x: number, y: number) => record('stroke', x, y, text),
     drawImage: (_: unknown, x: number, y: number) => record('image', x, y),
     measureText: (text: string) => ({ width: [...text].length * size() * 0.5 }),
-    getImageData: (_x: number, _y: number, w: number, h: number) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
+    getImageData: (_x: number, _y: number, w: number, h: number) => ({
+      width: w,
+      height: h,
+      data: new Uint8ClampedArray(w * h * 4),
+    }),
   }
   return new Proxy(api, {
     get: (target, key: string) => (key in target ? target[key as keyof typeof target] : state[key]),
@@ -83,7 +107,9 @@ describe('text pack', () => {
   let log: Call[]
   beforeEach(() => {
     log = []
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
       return recorder(log, this) as unknown as CanvasRenderingContext2D
     } as never)
   })
@@ -119,7 +145,16 @@ describe('text pack', () => {
 
   it('text stroke and shadow are drawn with the text', async () => {
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
-    const extra = { strokeWidth: 4, strokeColor: '#ffffff', shadow: true, shadowX: 3, shadowY: 5, shadowBlur: 2, shadowColor: '#000000', shadowOpacity: 50 }
+    const extra = {
+      strokeWidth: 4,
+      strokeColor: '#ffffff',
+      shadow: true,
+      shadowX: 3,
+      shadowY: 5,
+      shadowBlur: 2,
+      shadowColor: '#000000',
+      shadowOpacity: 50,
+    }
     await commitText(context(doc), spec('Hi', extra))
     expect(doc.layers).toHaveLength(2)
     expect(doc.history.steps.at(-1)!.label).toBe('text')
@@ -128,20 +163,51 @@ describe('text pack', () => {
     // the stroke lies outside the letters: twice the width, centred on the outline, under the fill
     expect(stroke).toBeGreaterThanOrEqual(0)
     expect(fill).toBeGreaterThan(stroke)
-    expect(log[stroke]!.state).toMatchObject({ lineWidth: 8, strokeStyle: '#ffffff', lineJoin: 'round' })
+    expect(log[stroke]!.state).toMatchObject({
+      lineWidth: 8,
+      strokeStyle: '#ffffff',
+      lineJoin: 'round',
+    })
     // on the CSS baseline: the box's top (2) + half the leading + the ascent (9.25 for 10 px)
     expect(log[stroke]!.at[0]).toBe(30)
     expect(log[stroke]!.at[1]).toBeCloseTo(11.25)
     expect(log[fill]!.state.fillStyle).toBe('#ff0000')
     // the lettering, stroke and all, is put on the layer with its shadow
     const image = log.find((c) => c.op === 'image')!
-    expect(image.state).toMatchObject({ shadowOffsetX: 3, shadowOffsetY: 5, shadowBlur: 2, shadowColor: 'rgba(0, 0, 0, 0.5)' })
+    expect(image.state).toMatchObject({
+      shadowOffsetX: 3,
+      shadowOffsetY: 5,
+      shadowBlur: 2,
+      shadowColor: 'rgba(0, 0, 0, 0.5)',
+    })
     expect(image.state.canvas).not.toBe(log[fill]!.state.canvas)
 
     // without effects the plain text is drawn as before: no stroke, no shadow
     log.length = 0
     await commitText(context(doc), spec('Hi', { strokeWidth: 0, shadow: false }))
     expect(log.map((c) => c.op)).toEqual(['fill'])
+  })
+
+  it("a transformed text's shadow offset and blur follow its transform", async () => {
+    const doc = new PictureDoc(60, 60, solid(60, 60, [255, 255, 255, 255]))
+    const ctx = context(doc)
+    const text = spec('Hi', { shadow: true, shadowX: 3, shadowY: 5, shadowBlur: 2 })
+    await commitText(ctx, text)
+
+    const layer = doc.layer
+    layer.text!.transform = [0, 1, -1, 0, 30, 0]
+    await editText(ctx, layer, text)
+    layer.text!.transform = [-4, 0, 0, 1, 160, 0]
+    await editText(ctx, layer, text)
+
+    const shadows = log
+      .filter((call) => call.op === 'image')
+      .map(({ state }) => [state.shadowOffsetX, state.shadowOffsetY, state.shadowBlur])
+    expect(shadows).toEqual([
+      [3, 5, 2], // original text
+      [-5, 3, 2], // quarter turn
+      [-12, 5, 4], // horizontal flip and fourfold horizontal stretch
+    ])
   })
 })
 
@@ -170,7 +236,13 @@ describe('text options', () => {
     await fireEvent.click($('[data-pe-text-shadow]')!)
     expect($('[data-pe-text-shadow-x]')).not.toBeNull()
     const canvas = $('[data-pe-canvas]')!
-    await fireEvent.pointerDown(canvas, { clientX: 190, clientY: 140, button: 0, buttons: 1, pointerId: 1 })
+    await fireEvent.pointerDown(canvas, {
+      clientX: 190,
+      clientY: 140,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+    })
     await waitFor(() => expect($('[data-pe-text]')).not.toBeNull())
     const style = $('[data-pe-text]')!.getAttribute('style')!
     expect(style).toContain('writing-mode: vertical-rl')
@@ -178,6 +250,8 @@ describe('text options', () => {
     // back to horizontal: the box loses the vertical style
     orientation.value = 'horizontal'
     await fireEvent.change(orientation)
-    await waitFor(() => expect($('[data-pe-text]')?.getAttribute('style') ?? '').not.toContain('vertical-rl'))
+    await waitFor(() =>
+      expect($('[data-pe-text]')?.getAttribute('style') ?? '').not.toContain('vertical-rl'),
+    )
   })
 })
