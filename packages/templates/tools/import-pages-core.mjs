@@ -225,8 +225,10 @@ export function checksumProblems(parent) {
   for (const line of readFileSync(list, 'utf8').split('\n').filter(Boolean)) {
     const [sum, ...rest] = line.split(/\s+/)
     const file = rest.join(' ').replace(/^\*/, '')
-    const path = join(parent, file)
-    if (!existsSync(path)) problems.push(`${file}: missing`)
+    // listed from the folder holding delivery/ (SP1, SP1b: `delivery/templates/…`) or from the
+    // delivery folder itself (SP1b extra: `templates/…`)
+    const path = [join(parent, file), join(parent, 'delivery', file)].find((p) => existsSync(p))
+    if (!path) problems.push(`${file}: missing`)
     else if (createHash('sha256').update(readFileSync(path)).digest('hex') !== sum)
       problems.push(`${file}: checksum differs`)
   }
