@@ -186,6 +186,7 @@ export const ARTBOARD_LAYERS = {
     './rig',
     './rig/library',
     './roles',
+    './template-rules/model-sources',
     './export/html/semantic-headings',
     './agent/*',
     './animation/*',
