@@ -690,12 +690,18 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     const caption = fieldDisplay ? renderFieldSpec(fieldDisplay as FieldDisplay) : null
     const chartH = (chartDisplay as ChartDisplay).heightPx
     if (chartH) attrs.style = `${attrs.style ? `${attrs.style};` : ''}--doc-obj-h:${chartH}px`
+    // text written before an inline chart shares its line, ahead of the plot
+    // (docs-word-fidelity.md, 8); text after it is a caption under the plot
+    const before = !!caption && (fieldDisplay as FieldDisplay).beforeDrawing === true
+    if (before) attrs.class += ' doc-chart-text-before'
+    const captionSpec = caption ? [['div', { class: 'doc-chart-caption' }, caption] as DomSpec] : []
     return [
       'div',
       attrs,
       moveHandleSpec(t('editorMoveChart')),
+      ...(before ? captionSpec : []),
       renderChartSpec(chartDisplay as ChartDisplay),
-      ...(caption ? [['div', { class: 'doc-chart-caption' }, caption] as DomSpec] : []),
+      ...(before ? [] : captionSpec),
       ['span', { class: 'box-resize-handle', contenteditable: 'false' }],
     ]
   }
