@@ -1218,7 +1218,10 @@ interface SpaceStage extends StageBase {
   assets (`stage/space/bodies/`) served from our own origin, loaded only when a body shows,
   written into an export's `assets/` with the runtime; no third-party request. Each file is
   recorded in `ASSET-MODIFICATIONS.md` (source URL, licence, resize and conversion). Never
-  CC-BY maps.
+  CC-BY maps. The CLI's design page has no app origin: its bundle inlines the maps as data URLs
+  (`packages/cli/design-page.mjs`, `bodyMaps`), so CLI and MCP videos, pictures and exports
+  show the bodies with their maps. Acceptance: `inlines the space bodies’ maps as data URLs, so
+a CLI video shows the planets` (`packages/cli/tests/design-page-maps.test.ts`).
 - **City stops.** A stop's `globe` puts the camera over the first Earth at `lat`, `lon`,
   `alt` units above the surface (absent `0.6 × radius`), looking at the point, north up.
   `name` is the label the ops and the panel show. The city table (`stage/space/cities.ts`,
