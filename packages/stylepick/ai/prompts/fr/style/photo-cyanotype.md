@@ -4,8 +4,6 @@ dimension: style
 name: "Cyanotype"
 summary: "Des silhouettes blanches tirées au soleil sur bleu de Prusse, aux bords doux, avec traces de pinceau et marge de papier."
 swatch: ["#123F7A", "#2D63A6", "#8FB2D9", "#F3F1EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ea4268b5"}
 ---

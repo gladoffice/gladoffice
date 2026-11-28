@@ -4,8 +4,6 @@ dimension: style
 name: "Service public"
 summary: "Des pages accessibles et très contrastées, une langue simple, une couleur civique, des icônes légendées et des étapes numérotées."
 swatch: ["#FFFFFF", "#111418", "#1F5FA8", "#EEF0F2", "#F5C400"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7c8ab9d1"}
 ---

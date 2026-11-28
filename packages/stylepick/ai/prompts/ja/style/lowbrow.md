@@ -4,8 +4,6 @@ dimension: style
 name: "ポップシュルレアリスム"
 summary: "エアブラシのように滑らかでつやのある絵に、キャンディーカラーのかわいい生き物と、さりげなく不気味なひねりを1つ加えます。"
 swatch: ["#F4B6C8", "#9ED9D0", "#F7E2A0", "#5A3A5E", "#2B2230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"16481ce4"}
 ---

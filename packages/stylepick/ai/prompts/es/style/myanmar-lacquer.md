@@ -4,8 +4,6 @@ dimension: style
 name: "Laca de Myanmar"
 summary: "Laca negra finamente grabada y rellena de rojo, verde y amarillo: enredaderas y pequeños motivos en bandas superpuestas."
 swatch: ["#141110", "#9B2A20", "#3C6B3A", "#D8A93A", "#5A3A22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f77b1526"}
 ---

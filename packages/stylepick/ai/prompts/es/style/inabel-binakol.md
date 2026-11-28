@@ -4,8 +4,6 @@ dimension: style
 name: "Tejido inabel binakol"
 summary: "Algodón tejido a mano con cuadrados concéntricos y zigzags que parecen girar, en índigo o rojo sobre blanco."
 swatch: ["#F3F0E8", "#1E3566", "#B3262E", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5f0fa39a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "8ビットピクセルアート"
 summary: "大きく見えるピクセル、スプライトごとの少ない色数、平坦な背景で、1980年代半ばの家庭用ゲーム機を思わせます。"
 swatch: ["#101020", "#F8F8F0", "#E04830", "#3870E0", "#58C838"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: short
 source: {"prompt":"8df5e371"}
 ---

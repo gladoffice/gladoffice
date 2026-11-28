@@ -4,8 +4,6 @@ dimension: style
 name: "高麗象嵌青磁"
 summary: "炻器を覆う翡翠色の釉薬に、白土と黒土で鶴、雲、花を象嵌します。"
 swatch: ["#9DB8A4", "#C7D6C4", "#F2F0E6", "#2E3430", "#6F8A78"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f408b20d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Humanisme de la Renaissance"
 summary: "Un cabinet d’étude en pleine lumière : in-folio ouverts, globe et compas, arcades antiques en perspective exacte."
 swatch: ["#E9DFC9", "#7A4E2D", "#3E5A6B", "#B88A4A", "#2B2622"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a03bc3f5"}
 ---

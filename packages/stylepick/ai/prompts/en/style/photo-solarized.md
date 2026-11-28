@@ -4,8 +4,6 @@ dimension: style
 name: "Solarised print"
 summary: "A black-and-white print with tones partly reversed and a thin bright line tracing every edge."
 swatch: ["#D8D8D4", "#8C8C88", "#3A3A3C", "#1C1C1E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Art académique"
 summary: "Peinture de Salon lisse comme la porcelaine : mise en scène théâtrale, marbre, soie et bronze exacts, lumière argentée."
 swatch: ["#2B2621", "#EDE6DA", "#9C8F7E", "#5D6E7E", "#A33A2F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f70bd7ea"}
 ---

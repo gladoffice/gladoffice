@@ -4,8 +4,6 @@ dimension: style
 name: "패턴 채움 두들"
 summary: "형태를 여러 구역으로 나누고 각 구역을 고리·비늘·줄무늬·점 등 서로 다른 검은 잉크 반복 패턴으로 채워요."
 swatch: ["#FFFFFF", "#111111", "#5C5C5C", "#BFBFBF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"79f00de4"}
 ---

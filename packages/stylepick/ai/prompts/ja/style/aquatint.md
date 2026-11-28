@@ -4,8 +4,6 @@ dimension: style
 name: "アクアチント"
 summary: "淡いグレーから黒まで段階的に腐食した、細かな粒子のある平坦な階調面です。金属版から刷った墨のウォッシュのように見せます。"
 swatch: ["#F1EADB", "#1E1B18", "#5B5650", "#A39C90", "#7A5C3E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b7722f45"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Dessin d’enfant au crayon"
 summary: "Le dessin d’un enfant de cinq ans au crayon ou au stylo bille bleu : maison carrée, toit en triangle, soleil à rayons, traits tremblés."
 swatch: ["#FAFAF7", "#4A4A4A", "#9A9A9A", "#2B4FA3"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"f9e893b0"}
 ---

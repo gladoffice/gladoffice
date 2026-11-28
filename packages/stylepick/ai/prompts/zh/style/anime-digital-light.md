@@ -4,8 +4,6 @@ dimension: style
 name: "现代数字动画光影"
 summary: "超高饱和的天空、沐浴阳光的高耸云团、镜头光晕与泛光，边缘处处镶亮光。"
 swatch: ["#0E3F8C", "#4FA3F0", "#FFFFFF", "#FFD27A", "#FF8A5B"]
-winsBack: [glow, saturation-cap]
-finish: [gradient]
 tier: short
 source: {"prompt":"4a396e01"}
 ---

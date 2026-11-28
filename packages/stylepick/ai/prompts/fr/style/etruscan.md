@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture funéraire étrusque"
 summary: "Traits rouge-brun rapides et couleurs de terre en aplat sur enduit crème : dauphins bondissants, oiseaux, arbres grêles."
 swatch: ["#EDE0C4", "#9A4A2C", "#C98A3E", "#4E8C80", "#2B2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"56bbbaef"}
 ---

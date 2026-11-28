@@ -4,8 +4,6 @@ dimension: style
 name: "이집트 무덤 벽화"
 summary: "정확한 측면의 평면 형태를 가로 띠에 배열하고 회벽 위에 황토색, 청금석 파랑, 공작석 초록으로 그려요."
 swatch: ["#E9DCC0", "#B5532E", "#D9A441", "#2C5BA0", "#3F8C6E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fe034c1a"}
 ---

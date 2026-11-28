@@ -4,8 +4,6 @@ dimension: style
 name: "Thundu kunaa mat"
 summary: "Very fine reed mats woven from dyed sedge strips into small precise checks, zigzags and diamond bands in black, gold-brown and straw."
 swatch: ["#D9C59A", "#1C1B19", "#8C5A2B", "#B98A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

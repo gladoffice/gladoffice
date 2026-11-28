@@ -4,8 +4,6 @@ dimension: style
 name: "Provençal printed cotton"
 summary: "Small block-printed paisleys, sprigs and olive branches in saffron, madder red, olive and deep blue, edged with striped floral borders."
 swatch: ["#E3A82B", "#B23A2E", "#6B7A3A", "#2F5D9E", "#F5EBD3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

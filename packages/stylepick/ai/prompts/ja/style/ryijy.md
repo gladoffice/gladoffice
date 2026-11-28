@@ -4,8 +4,6 @@ dimension: style
 name: "リュイユの敷物"
 summary: "長い毛足を結んだウールの壁掛け。赤、青、黄土色を混ぜた大きく単純な形の縁が、毛足に溶け込みます。"
 swatch: ["#8E2A2A", "#2C3E6B", "#C98B2E", "#4F6B3A", "#E7D7B5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d0ed04ec"}
 ---

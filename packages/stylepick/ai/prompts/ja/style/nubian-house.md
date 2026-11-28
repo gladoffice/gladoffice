@@ -4,8 +4,6 @@ dimension: style
 name: "ヌビアの彩色家屋"
 summary: "白く塗った日干し煉瓦の壁やドームに、青、黄土色、テラコッタで大胆な三角形、縞、ヤシを描きます。"
 swatch: ["#F5F1E8", "#2F6FB3", "#E2A13B", "#C1583A", "#3DB2B0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7004983a"}
 ---

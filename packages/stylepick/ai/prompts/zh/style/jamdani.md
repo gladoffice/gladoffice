@@ -4,8 +4,6 @@ dimension: style
 name: "贾姆达尼薄纱"
 summary: "近乎透明的手织细棉纱上织入小花和斜向藤蔓，底色白、浅灰或淡靛。"
 swatch: ["#F2F0EA", "#C9CED6", "#3F4D73", "#B9A06A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dc7d9a7e"}
 ---

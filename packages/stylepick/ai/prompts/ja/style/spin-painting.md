@@ -4,8 +4,6 @@ dimension: style
 name: "スピンペインティング"
 summary: "回転する面に落とした絵の具が外へ飛び、放射状の筋、飛沫、中心を囲む輪を作る技法。"
 swatch: ["#F6F4EF", "#E6332A", "#1E5AA8", "#F5C518", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"66e9d346"}
 ---

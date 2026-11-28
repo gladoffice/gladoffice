@@ -4,8 +4,6 @@ dimension: style
 name: "Vernaculaire de l’outback"
 summary: "Tôle ondulée rouillée, éolienne de pompage et enseignes peintes délavées sur terre rouge, sous un ciel bleu dur."
 swatch: ["#B5532A", "#D9B27C", "#8A8D8F", "#2F6FA8", "#7E8A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b624d59c"}
 ---

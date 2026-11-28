@@ -4,8 +4,6 @@ dimension: style
 name: "自然主義文学"
 summary: "厳しい労働の場を美化せずに描きます。煙、炭じん、暗い灰色の光、重い木炭の黒。"
 swatch: ["#2E2E2C", "#55534D", "#7D776B", "#A39886", "#6B3A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8cbdcd7"}
 ---

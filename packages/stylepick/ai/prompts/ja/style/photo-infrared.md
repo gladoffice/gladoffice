@@ -4,8 +4,6 @@ dimension: style
 name: "赤外線写真"
 summary: "暗い空に白やピンクの葉を見せる疑似カラー赤外線で、見慣れた場所を夢のように変えます。"
 swatch: ["#F3E6EE", "#E58FB5", "#1E2A4A", "#F7F4EF", "#6B7C9A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"fbef2065"}
 ---

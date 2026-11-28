@@ -4,8 +4,6 @@ dimension: style
 name: "사이키델릭"
 summary: "녹아내리는 액체 형태, 소용돌이 패턴과 진동하는 보색을 쓰는 1960년대 포스터 스타일."
 swatch: ["#2B0F4C", "#FF6B35", "#F7C548", "#3EC1D3", "#E43F6F"]
-winsBack: []
-finish: [fluorescent]
 tier: full
 source: {"prompt":"58ce14b3"}
 ---

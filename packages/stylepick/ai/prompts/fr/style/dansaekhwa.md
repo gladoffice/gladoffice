@@ -4,8 +4,6 @@ dimension: style
 name: "Dansaekhwa"
 summary: "Une seule couleur presque neutre construite par des gestes répétés sur toute la surface, sans objet central."
 swatch: ["#F1EDE4", "#D8D1C2", "#A39B8B", "#5E5A54", "#2F3B4C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1821edd4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Dessin animé télé des années 1990"
 summary: "Un épais cerne noir qui tremble, des aplats saturés et des déformations élastiques exagérées."
 swatch: ["#FFD400", "#FF5A1F", "#2EC4F1", "#7ED957", "#111111"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"13148130"}
 ---

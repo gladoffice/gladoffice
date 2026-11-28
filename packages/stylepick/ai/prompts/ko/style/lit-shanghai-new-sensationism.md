@@ -4,8 +4,6 @@ dimension: style
 name: "상하이 신감각파"
 summary: "1930년대 상하이 댄스홀과 네온 밤거리. 금관악기, 경주용 자동차, 회전문을 기울어진 몽타주로 보여 줘요."
 swatch: ["#0F0E10", "#C9A24A", "#D5302E", "#2F5D8A", "#EDE4D0"]
-winsBack: [cyan-neon-on-black]
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"9b2bec53"}
 ---

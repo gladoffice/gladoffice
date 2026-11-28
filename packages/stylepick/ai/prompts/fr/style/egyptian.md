@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture funéraire égyptienne"
 summary: "Des formes plates de profil strict, rangées en registres horizontaux, peintes à l’ocre, au bleu lapis et au vert malachite sur enduit."
 swatch: ["#E9DCC0", "#B5532E", "#D9A441", "#2C5BA0", "#3F8C6E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fe034c1a"}
 ---

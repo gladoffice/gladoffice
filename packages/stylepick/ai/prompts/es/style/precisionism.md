@@ -4,8 +4,6 @@ dimension: style
 name: "Precisionismo"
 summary: "Fábricas y silos simplificados en volúmenes geométricos lisos, con sombras nítidas bajo un cielo claro y vacío."
 swatch: ["#E9E4D8", "#9DB3C4", "#6E6A63", "#C7623A", "#2E3138"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5c9e286a"}
 ---

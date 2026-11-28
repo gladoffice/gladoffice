@@ -4,8 +4,6 @@ dimension: style
 name: "マクロ写真"
 summary: "小さな細部1つで画面を満たし、柔らかなクリーミーなボケの中に極薄のピント面を浮かべます。"
 swatch: ["#24361F", "#7FA34A", "#E8E1C6", "#B85A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8fe8e89"}
 ---

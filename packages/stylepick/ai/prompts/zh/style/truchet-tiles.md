@@ -4,8 +4,6 @@ dimension: style
 name: "特吕谢拼砖"
 summary: "一格格相同的圆弧砖随机旋转，弧线连成没有尽头的蜿蜒路径。"
 swatch: ["#F3EDE2", "#1D3557", "#E76F51", "#2A9D8F"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"700b47bf"}
 ---

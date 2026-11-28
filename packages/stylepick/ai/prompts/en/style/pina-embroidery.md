@@ -4,8 +4,6 @@ dimension: style
 name: "Piña cloth embroidery"
 summary: "Sheer ivory pineapple-fibre cloth with white-on-white floral embroidery and openwork lattices, almost weightless against the light."
 swatch: ["#F4EEDF", "#E3D7BC", "#FFFFFF", "#B9A98A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

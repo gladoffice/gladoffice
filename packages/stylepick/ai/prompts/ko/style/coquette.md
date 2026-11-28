@@ -4,8 +4,6 @@ dimension: style
 name: "코케트"
 summary: "연분홍과 아이보리의 새틴 리본, 레이스, 진주와 작은 꽃무늬로 부드럽고 조금 고풍스럽게 표현해요."
 swatch: ["#F7E1E3", "#FBF6EE", "#E9B8C0", "#D7C3A8", "#B97C86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29df35a3"}
 ---

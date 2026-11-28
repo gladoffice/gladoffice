@@ -4,8 +4,6 @@ dimension: style
 name: "EV and mobility"
 summary: "Bright white and light grey with one electric accent, smooth vehicles in daylit streets, maps and range figures laid out like an app."
 swatch: ["#F6F7F8", "#D9DDE1", "#1C1F24", "#21C7A8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "フロッタージュ"
 summary: "木目、葉、布の上から黒鉛でこすり、得られた質感を組み合わせて不思議な風景や生き物にします。"
 swatch: ["#F2EFE8", "#3D3B38", "#7C7972", "#B5B0A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c5338de6"}
 ---

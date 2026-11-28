@@ -4,8 +4,6 @@ dimension: style
 name: "Art populaire"
 summary: "Fleurs, oiseaux et lianes plats et symétriques, peints à la main en couleurs pures et vives, avec des proportions naïves et des bordures répétées."
 swatch: ["#F6EFE0", "#2A2320", "#C8322B", "#1F5A9E", "#E8B32C"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"d80d7709"}
 ---

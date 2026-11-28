@@ -4,8 +4,6 @@ dimension: style
 name: "Art des camions"
 summary: "Chaque surface divisée en panneaux remplis de fleurs saturées, de paons et de bordures, avec bandes réfléchissantes et éclats de miroir."
 swatch: ["#D6246E", "#F5C518", "#1E9E5A", "#2F9FD6", "#D7261E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"c0728833"}
 ---

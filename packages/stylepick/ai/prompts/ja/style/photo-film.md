@@ -4,8 +4,6 @@ dimension: style
 name: "カラーフィルム写真"
 summary: "暖かい35mmカラーネガの質感に、細粒子、柔らかなコントラスト、軽いハレーション、スナップの構図を合わせます。"
 swatch: ["#EADBC0", "#C7894E", "#7D8F6A", "#3E5361"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6a92e1db"}
 ---

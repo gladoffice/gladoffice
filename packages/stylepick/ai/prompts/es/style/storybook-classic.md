@@ -4,8 +4,6 @@ dimension: style
 name: "Libro de cuentos clásico"
 summary: "Finas tramas cruzadas a pluma bajo aguadas transparentes de acuarela, en verde musgo y castaño rojizo apagados, con una fantasía suave."
 swatch: ["#F4ECD8", "#8C5A3C", "#6E8B6B", "#B85C4A", "#2E2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"81bc50e6"}
 ---

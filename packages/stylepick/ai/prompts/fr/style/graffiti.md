@@ -4,8 +4,6 @@ dimension: style
 name: "Graffiti"
 summary: "Des formes à la bombe aux gros doubles contours, coulures et couleurs vives sur un mur de briques, sans lettre lisible."
 swatch: ["#E23B6A", "#2EB0D9", "#F2D43A", "#1B1B1B", "#9A4A34"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b375a273"}
 ---

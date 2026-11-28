@@ -4,8 +4,6 @@ dimension: style
 name: "Iluminación tezhip"
 summary: "Marcos de oro y azul lapislázuli con espirales de hojas partidas y flores alrededor de un panel crema sereno."
 swatch: ["#C9A044", "#1F3F8A", "#F3E9D2", "#2A2A2A", "#B5463A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"29f6a66d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "중국 고전 세태소설"
 summary: "정교한 정원, 정자, 자수 비단으로 이루어진 대가족 저택의 내밀하고 세세한 세계예요."
 swatch: ["#F3EBDD", "#6E8B74", "#C25B56", "#D9B37A", "#3B3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3fedf2b7"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ベクターワイヤーフレーム"
 summary: "初期のベクターディスプレイのように、ほぼ黒い画面に細く光る稜線だけで3Dの形を描きます。"
 swatch: ["#05080A", "#39FF88", "#1C7A4A", "#0E2A1E"]
-winsBack: [glow, cyan-neon-on-black]
-finish: [matte]
 tier: short
 source: {"prompt":"403d1691"}
 ---

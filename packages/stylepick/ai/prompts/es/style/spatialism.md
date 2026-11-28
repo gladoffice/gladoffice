@@ -4,8 +4,6 @@ dimension: style
 name: "Espacialismo"
 summary: "Una superficie monocroma plana abierta por unos pocos cortes o perforaciones limpios, con espacio oscuro y luz en las incisiones."
 swatch: ["#C8102E", "#F4F1EA", "#1A1A1A", "#2F5FA8", "#D9C8A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"54870335"}
 ---

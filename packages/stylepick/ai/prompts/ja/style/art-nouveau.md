@@ -4,8 +4,6 @@ dimension: style
 name: "アール・ヌーヴォー"
 summary: "流れる鞭状の線、装飾的な花の枠、落ち着いた金、セージ、ダスティローズを使います。"
 swatch: ["#F3EBD9", "#3A3F2E", "#B8945A", "#8FA382", "#C9908A"]
-winsBack: []
-finish: [metallic]
 tier: full
 source: {"prompt":"15945b9e"}
 ---

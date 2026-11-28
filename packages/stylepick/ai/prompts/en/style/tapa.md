@@ -4,8 +4,6 @@ dimension: style
 name: "Tapa cloth"
 summary: "Rust-brown and black geometric panels stencilled on pale beaten bark cloth with visible fibres."
 swatch: ["#E8D9BC", "#7A4A2A", "#3B2418", "#1A1410", "#B08A5E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

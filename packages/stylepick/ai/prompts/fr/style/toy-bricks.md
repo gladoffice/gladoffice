@@ -4,8 +4,6 @@ dimension: style
 name: "Briques de jeu"
 summary: "Le sujet construit en briques de jeu en plastique : tenons sur le dessus, couleurs primaires, faible profondeur de champ."
 swatch: ["#F4F4F2", "#D7261E", "#F6C21A", "#1F5FB4", "#2E8B3E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"92af88a2"}
 ---

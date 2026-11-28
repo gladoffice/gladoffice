@@ -4,8 +4,6 @@ dimension: style
 name: "鉛筆素描"
 summary: "白い紙に鉛筆で描き、ハッチングとぼかしで多段階の濃淡を作ります。ハイライトは紙の白、縁は余白へ消えていきます。"
 swatch: ["#F4F2EE", "#C9C6C0", "#8A8781", "#4A4845", "#22211F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3b35d9ac"}
 ---

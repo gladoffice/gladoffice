@@ -4,8 +4,6 @@ dimension: style
 name: "レコードレーベル"
 summary: "ほぼ黒の背景で主役になるアルバムカバー、大胆で珍しい1書体、粒子のある写真、細部を彩るカタログ番号。"
 swatch: ["#111111", "#EDEBE6", "#E4412B", "#6B6B6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"540f66f6"}
 ---

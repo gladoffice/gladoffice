@@ -4,8 +4,6 @@ dimension: style
 name: "Nature print"
 summary: "Real leaves and plants inked and pressed onto paper, every vein and edge recorded in one or two soft inks."
 swatch: ["#F4F0E6", "#2F4A35", "#6E7F4E", "#A89A74", "#7A3B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

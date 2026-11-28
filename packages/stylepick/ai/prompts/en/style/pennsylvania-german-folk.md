@@ -4,8 +4,6 @@ dimension: style
 name: "Pennsylvania German folk art"
 summary: "Ink and watercolour on cream paper: tulips, hearts and paired birds in strict symmetry, with a barn-star medallion."
 swatch: ["#F3E9D2", "#B23A2E", "#D9A43B", "#3F6B3A", "#1F1D1A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

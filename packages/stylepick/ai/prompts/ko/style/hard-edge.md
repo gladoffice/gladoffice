@@ -4,8 +4,6 @@ dimension: style
 name: "하드에지 회화"
 summary: "채도 높은 크고 평평한 형태 몇 개가 칼날처럼 날카로운 경계에서 만나며 붓 자국은 보이지 않아요."
 swatch: ["#F4F1EA", "#E0412B", "#1E4E9C", "#F2B41F", "#1A1A1A"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"87748b31"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Wycinanki"
 summary: "Des motifs de papier découpé symétriques, superposés en couleurs vives, aux bords coupés aux ciseaux et aux ombres légères."
 swatch: ["#D7263D", "#2E9E4E", "#F4C430", "#2A6BB5", "#FAF8F2"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"b221d917"}
 ---

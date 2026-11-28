@@ -4,8 +4,6 @@ dimension: style
 name: "Tang poetry"
 summary: "Moon over mountains, a boat on a wide river, a far frontier pass: ink and mineral colour on a long scroll."
 swatch: ["#EFE7D6", "#2F3A3F", "#5E8C7A", "#B04A35", "#C9A35B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

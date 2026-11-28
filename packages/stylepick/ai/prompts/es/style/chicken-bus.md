@@ -4,8 +4,6 @@ dimension: style
 name: "Chicken bus centroamericano"
 summary: "Un antiguo autobús escolar repintado con franjas, curvas y estrellas brillantes, con parrilla y portaequipajes de cromo pulido."
 swatch: ["#E32B2B", "#F7C52A", "#1E63C6", "#2DA44E", "#C9CED6"]
-winsBack: []
-finish: [matte, chrome]
 tier: short
 source: {"prompt":"4df27201"}
 ---

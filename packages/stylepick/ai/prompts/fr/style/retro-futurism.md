@@ -4,8 +4,6 @@ dimension: style
 name: "Rétrofuturisme"
 summary: "Le futur vu par les années 1960 : ailerons chromés, dômes en bulle, courbes lisses sous un ciel pastel ensoleillé."
 swatch: ["#F2E3C6", "#E8846B", "#5FB3B3", "#C7CCD1", "#2F4858"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"ad34b073"}
 ---

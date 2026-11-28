@@ -4,8 +4,6 @@ dimension: style
 name: "Universalismo constructivo"
 summary: "Una cuadrícula irregular de celdas terrosas, cada una con un pictograma simple: pez, sol, reloj, casa, ancla."
 swatch: ["#B88A4A", "#6B4A2E", "#1E1B18", "#E6DCC6", "#8C7A5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0a6b7141"}
 ---

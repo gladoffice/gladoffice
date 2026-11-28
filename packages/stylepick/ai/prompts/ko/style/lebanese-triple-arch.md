@@ -4,8 +4,6 @@ dimension: style
 name: "레바논 삼연 아치 주택"
 summary: "밝은 해안의 빛 아래, 삼연 첨두 아치 창과 붉은 기와지붕, 초록 덧문을 갖춘 사암 주택이에요."
 swatch: ["#E2C9A0", "#B5532F", "#4F7A5A", "#A9C9DC", "#F6F1E7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"13db4261"}
 ---

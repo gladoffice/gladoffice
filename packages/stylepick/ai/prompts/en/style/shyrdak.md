@@ -4,8 +4,6 @@ dimension: style
 name: "Shyrdak felt"
 summary: "Ram's-horn spirals cut from two contrasting felts and fitted together, seams outlined in cord, red against dark blue."
 swatch: ["#B3262E", "#1F3A6E", "#F0E6D2", "#E3A21A", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

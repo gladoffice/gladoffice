@@ -4,8 +4,6 @@ dimension: style
 name: "South Asian pop graphics"
 summary: "Contemporary South Asian graphics that remix roadside kitsch: hot pink, saffron and turquoise, halftone collage and sign-painter frames."
 swatch: ["#FF2E88", "#FF9F1C", "#1FB5A8", "#7BC043", "#1A1A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

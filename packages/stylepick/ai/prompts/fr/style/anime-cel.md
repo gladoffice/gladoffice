@@ -4,8 +4,6 @@ dimension: style
 name: "Animation sur cellulo"
 summary: "Un photogramme des années 1990 : trait d’encre net, aplats avec une seule ombre à bord franc, sur un décor peint à la main."
 swatch: ["#8EC5E8", "#F4E3C9", "#7D7AA8", "#2A2A2A", "#D9473C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"518ba718"}
 ---

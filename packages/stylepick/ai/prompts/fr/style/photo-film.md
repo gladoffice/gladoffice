@@ -4,8 +4,6 @@ dimension: style
 name: "Photo argentique couleur"
 summary: "L’aspect chaud du négatif couleur 35 mm : grain fin, contraste doux, léger halo et cadrage d’instantané."
 swatch: ["#EADBC0", "#C7894E", "#7D8F6A", "#3E5361"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6a92e1db"}
 ---

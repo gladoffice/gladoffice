@@ -4,8 +4,6 @@ dimension: style
 name: "Photocopy zine"
 summary: "High-contrast toner, speckle and cut-and-paste edges, made fast and cheap on a copier."
 swatch: ["#F2F2EE", "#0A0A0A", "#8C8C8C", "#D7262E"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 ---
 

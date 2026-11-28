@@ -4,8 +4,6 @@ dimension: style
 name: "초현실주의"
 summary: "불가능한 조합을 차분하고 정밀하게 그려, 긴 그림자와 멈춘 듯한 빛 아래 보여 줘요."
 swatch: ["#E9DCC0", "#2D3A4A", "#C7783F", "#7FA0B8", "#3F3A33"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"274e2a18"}
 ---

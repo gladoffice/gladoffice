@@ -4,8 +4,6 @@ dimension: style
 name: "トルーシェ・タイル"
 summary: "同じ円弧タイルを格子状に並べ、ランダムに回転させ、円弧が果てなく曲がりくねる道につながるようにします。"
 swatch: ["#F3EDE2", "#1D3557", "#E76F51", "#2A9D8F"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"700b47bf"}
 ---

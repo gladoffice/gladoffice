@@ -4,8 +4,6 @@ dimension: style
 name: "Bordado toghu"
 summary: "Terciopelo negro con cadenas visibles de bordado amarillo, naranja, rojo y blanco que forman bandas de zigzags y rombos."
 swatch: ["#141214", "#F2C230", "#E8702A", "#C42B2B", "#F4F0E4"]
-winsBack: [pure-black]
-finish: [matte]
 tier: short
 source: {"prompt":"dda4481d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "에어브러시 일러스트"
 summary: "윤기 나는 이상화된 형태에 아주 매끄러운 분사 그라데이션, 크롬 반사, 작은 별빛을 더해요."
 swatch: ["#1B1F4B", "#E2558C", "#F6A04D", "#7FD1E8", "#D9DDE3"]
-winsBack: []
-finish: [gradient, chrome]
 tier: short
 source: {"prompt":"23befcd0"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "キッドコア"
 summary: "原色のプラスチック玩具、クレヨンの落書き、ステッカー、1990年代の子ども時代の明るい活気。"
 swatch: ["#FFFFFF", "#1B1B1B", "#E8262A", "#1F6FE5", "#FFD400"]
-winsBack: [emoji-icons, basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"673478dc"}
 ---

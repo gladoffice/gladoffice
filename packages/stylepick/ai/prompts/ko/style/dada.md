@@ -4,8 +4,6 @@ dimension: style
 name: "다다"
 summary: "오린 망점 사진, 판화와 기계 부품을 맞지 않는 크기로 비뚤게 붙인 부조리한 포토몽타주예요."
 swatch: ["#E9E1CF", "#1C1C1C", "#C8372D", "#8A9A9E", "#D8B65A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"22c286bf"}
 ---

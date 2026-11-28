@@ -4,8 +4,6 @@ dimension: style
 name: "ビジュアルノベルの背景"
 summary: "目の高さから見た無人のアニメ調背景に、柔らかなグラデーションと暖かなリムライトを使い、下三分の一は会話用に落ち着かせます。"
 swatch: ["#F7E9DC", "#F2B6A0", "#8DB7DD", "#55617E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4d95b0ef"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Soft pastel"
 summary: "Powdery soft-pastel strokes on toned paper, some edges blended, others broken by the paper grain."
 swatch: ["#3F4A5A", "#F2C6B4", "#A8C8D8", "#F6E3A1", "#C9A3C7"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

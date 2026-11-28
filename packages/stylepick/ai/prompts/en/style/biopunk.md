@@ -4,8 +4,6 @@ dimension: style
 name: "Biopunk"
 summary: "Living tissue grown into lab equipment: veined wet membranes, sickly greens and raw pink on clinical white."
 swatch: ["#1F2A22", "#7FA35A", "#C9D67A", "#8E3B4A", "#E8D9C4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

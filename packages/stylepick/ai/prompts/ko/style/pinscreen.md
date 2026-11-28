@@ -4,8 +4,6 @@ dimension: style
 name: "핀스크린 애니메이션"
 summary: "측면광 아래 수천 개 핀의 그림자로 만든 이미지로, 입자감 있는 회색과 벨벳 같은 검정이 몽환적인 단색 화면을 이뤄요."
 swatch: ["#F2F0EB", "#B8B5AE", "#6E6B66", "#2E2C2A", "#121110"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"99deca78"}
 ---

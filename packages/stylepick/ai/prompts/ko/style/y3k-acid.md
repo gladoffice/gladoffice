@@ -4,8 +4,6 @@ dimension: style
 name: "Y3K 애시드 디자인"
 summary: "거의 검은 바탕에 애시드 라임색과 은색을 쓰고, 액체 크롬 덩어리와 문신 같은 날카로운 가시로 하이퍼팝 앨범 커버 느낌을 내요."
 swatch: ["#0A0A0B", "#C6FF00", "#C0C4CC", "#F2F3F5", "#4E535A"]
-winsBack: [cyan-neon-on-black]
-finish: [chrome, fluorescent]
 tier: short
 source: {"prompt":"1ee9977f"}
 ---

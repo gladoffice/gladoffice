@@ -4,8 +4,6 @@ dimension: style
 name: "Dessin au graphite"
 summary: "Crayon sur papier blanc : valeurs hachurées et estompées en nombreux paliers, lumières en réserve, bords qui s’effacent."
 swatch: ["#F4F2EE", "#C9C6C0", "#8A8781", "#4A4845", "#22211F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3b35d9ac"}
 ---

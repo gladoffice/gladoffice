@@ -4,8 +4,6 @@ dimension: style
 name: "Nordic noir"
 summary: "A lone wooden house on a snowy coast in blue twilight, one lit window, sodium light on wet asphalt."
 swatch: ["#1E2830", "#4A5A66", "#9AA7B0", "#E4E8EA", "#C98A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

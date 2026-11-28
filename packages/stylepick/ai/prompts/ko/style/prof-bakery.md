@@ -4,8 +4,6 @@ dimension: style
 name: "베이커리"
 summary: "크림색과 파스텔 톤, 밀가루 질감, 황금빛 빵 껍질, 작은 손그림 요소."
 swatch: ["#FBF3E6", "#E9C7A6", "#B7743A", "#5A3B26", "#F2D9D3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"295fb160"}
 ---

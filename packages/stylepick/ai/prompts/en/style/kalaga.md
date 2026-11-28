@@ -4,8 +4,6 @@ dimension: style
 name: "Burmese kalaga tapestry"
 summary: "Padded shapes raised from black velvet, outlined in metal thread and covered in sequins and glass beads."
 swatch: ["#141212", "#7A1420", "#D4AF4A", "#C9CCD1", "#2F6E5A"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

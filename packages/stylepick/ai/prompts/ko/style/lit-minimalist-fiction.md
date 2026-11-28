@@ -4,8 +4,6 @@ dimension: style
 name: "미니멀리즘 소설"
 summary: "평범한 낮빛 아래 놓인 일상적인 부엌과 주차장. 화면에는 군더더기가 없어요."
 swatch: ["#ECEAE4", "#5B6066", "#A9B0B5", "#C7A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1a1e7a4e"}
 ---

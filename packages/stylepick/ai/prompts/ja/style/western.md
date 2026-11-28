@@ -4,8 +4,6 @@ dimension: style
 name: "オールド・ウェスト"
 summary: "強い日差しの下の広い砂漠と風化した開拓地の町を、色あせた黄褐色と埃っぽいオレンジで描きます。"
 swatch: ["#C98A4B", "#E8D3A9", "#7A4B2A", "#8FA3A6", "#3B2A1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5619bbac"}
 ---

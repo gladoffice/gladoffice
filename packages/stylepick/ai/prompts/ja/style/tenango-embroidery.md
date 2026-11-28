@@ -4,8 +4,6 @@ dimension: style
 name: "テナンゴ刺繍"
 summary: "白い綿布に動物、鳥、花の咲く植物を描き、各モチーフを1色の密なテナンゴの交差ステッチで埋め、輪郭線は付けません。"
 swatch: ["#FAF8F3", "#D2246B", "#1F8A70", "#F2A93B", "#3B4BA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a275a77a"}
 ---

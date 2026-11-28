@@ -4,8 +4,6 @@ dimension: style
 name: "사이버 공덕"
 summary: "장난스러운 사이버 공덕 스타일이에요. 빨강과 금빛 네온, LED 연꽃등과 향, 빛나는 입자를 뿜는 전자 목탁으로 표현해요."
 swatch: ["#0D0709", "#FF2A3D", "#FFC23A", "#FF6A1A", "#7A1020"]
-winsBack: [glow]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"e5687a9f"}
 ---

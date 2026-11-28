@@ -4,8 +4,6 @@ dimension: style
 name: "拉帕尔马民间彩绘"
 summary: "黑线勾边的平面小房子、圆山丘、鸟和太阳，纯鲜色，画在松木小板上，稚拙几何。"
 swatch: ["#F5F0E6", "#E94B3C", "#F6C12E", "#2F8FD1", "#3DAA5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8d2059b1"}
 ---

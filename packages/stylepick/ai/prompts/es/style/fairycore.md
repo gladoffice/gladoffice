@@ -4,8 +4,6 @@ dimension: style
 name: "Fairycore"
 summary: "Flores con rocío a escala de una criatura diminuta, motas luminosas y bruma pastel en el suave contraluz de la mañana."
 swatch: ["#F6E9F2", "#D9C6EA", "#BFE3D0", "#F7D6C9", "#FFF8E1"]
-winsBack: [glow]
-finish: [iridescent]
 tier: short
 source: {"prompt":"6279fc3c"}
 ---

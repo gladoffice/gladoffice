@@ -4,8 +4,6 @@ dimension: style
 name: "Impression végétale"
 summary: "De vraies feuilles et plantes encrées puis pressées sur le papier, chaque nervure et chaque bord saisis en une ou deux encres douces."
 swatch: ["#F4F0E6", "#2F4A35", "#6E7F4E", "#A89A74", "#7A3B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0a0fd28e"}
 ---

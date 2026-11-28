@@ -4,8 +4,6 @@ dimension: style
 name: "Épopée"
 summary: "Mers, montagnes et ciels immenses déroulés comme une longue frise, avec de minuscules voyageurs à l’échelle héroïque."
 swatch: ["#E6DCC6", "#2D3A4A", "#8C5A2B", "#B89A5E", "#5E6E78"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"628e6ef2"}
 ---

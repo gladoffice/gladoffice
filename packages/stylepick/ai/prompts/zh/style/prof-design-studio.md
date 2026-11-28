@@ -4,8 +4,6 @@ dimension: style
 name: "设计工作室"
 summary: "一个超大的字体想法，严格的案例网格，黑白加一种亮色，敢于留空。"
 swatch: ["#F4F4F0", "#111111", "#FF4F1F", "#BDBDB5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"399e6c7d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "도나우파"
 summary: "이끼와 뒤틀린 가지를 드리운 전나무의 거칠고 빽빽한 숲을 빛나는 노을 하늘 앞에 어둡게 표현해요."
 swatch: ["#2B3A2A", "#5B6E3A", "#C98A3E", "#E8B45A", "#3A2E28"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cca55b7a"}
 ---

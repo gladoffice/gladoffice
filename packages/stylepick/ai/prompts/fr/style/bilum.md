@@ -4,8 +4,6 @@ dimension: style
 name: "Bilum"
 summary: "Sacs en filet de fil acrylique vif : rayures, zigzags et bandes de losanges, avec des boucles extensibles visibles de près."
 swatch: ["#C8262E", "#F2C230", "#1F7A3D", "#1B1B1B", "#2B5DA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"32a6548f"}
 ---

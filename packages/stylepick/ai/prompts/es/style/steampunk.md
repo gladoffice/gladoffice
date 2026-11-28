@@ -4,8 +4,6 @@ dimension: style
 name: "Steampunk"
 summary: "Maquinaria de vapor en funcionamiento, de latón, cobre, cuero y madera oscura bajo la luz cálida de gas."
 swatch: ["#B5873A", "#7A4A2A", "#2E2A26", "#C9B48A", "#5E7A6E"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"6b275966"}
 ---

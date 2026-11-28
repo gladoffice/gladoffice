@@ -4,8 +4,6 @@ dimension: style
 name: "Underground comix"
 summary: "Dense pen-and-ink crosshatching, lumpy rubbery forms and grotesque exaggeration, crammed into panels on cheap newsprint."
 swatch: ["#F1E9D2", "#1A1A1A", "#E2492F", "#F2C12E", "#4A8C5C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Sci-fi interface graphics"
 summary: "A thin-line schematic of the subject on a dark display, ringed by gauges, brackets and data rings."
 swatch: ["#070B14", "#0E1A2B", "#5CE1E6", "#E8F1F2", "#FF8A3D"]
-winsBack: [decorative-dots, glow, cyan-neon-on-black]
-finish: [matte]
 tier: short
 ---
 

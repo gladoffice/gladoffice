@@ -4,8 +4,6 @@ dimension: style
 name: "Steampunk"
 summary: "Working steam machinery in brass, copper, leather and dark wood under warm gaslight."
 swatch: ["#B5873A", "#7A4A2A", "#2E2A26", "#C9B48A", "#5E7A6E"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

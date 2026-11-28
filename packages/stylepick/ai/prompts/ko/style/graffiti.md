@@ -4,8 +4,6 @@ dimension: style
 name: "스트리트 그래피티"
 summary: "벽돌벽에 스프레이로 그린 형태. 굵은 이중 윤곽선, 흐르는 페인트, 강렬한 면색을 쓰되 읽을 수 있는 글자는 넣지 않아요."
 swatch: ["#E23B6A", "#2EB0D9", "#F2D43A", "#1B1B1B", "#9A4A34"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b375a273"}
 ---

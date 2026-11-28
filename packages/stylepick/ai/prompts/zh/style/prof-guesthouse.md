@@ -4,8 +4,6 @@ dimension: style
 name: "民宿"
 summary: "取自当地的泥土色，自然光下逐间拍摄的客房，一张手绘地图和主人写的一段话。"
 swatch: ["#F2ECE2", "#A9714B", "#6E7F5C", "#3A342E", "#D9C3A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1262c645"}
 ---

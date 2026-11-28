@@ -4,8 +4,6 @@ dimension: style
 name: "ステンドグラス"
 summary: "宝石色のガラス片を暗い鉛線で区切り、背後からの光で輝かせる表現。"
 swatch: ["#13161C", "#2A62B8", "#C8352B", "#E6B33A", "#3E8E5A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"da6a2d9c"}
 ---

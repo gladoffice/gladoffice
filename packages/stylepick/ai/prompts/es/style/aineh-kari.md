@@ -4,8 +4,6 @@ dimension: style
 name: "Mosaico de espejos (aineh-kari)"
 summary: "Miles de pequeñas piezas de espejo cortadas y montadas en yeso blanco en estrellas facetadas y bóvedas de panal, que fragmentan la luz en destellos."
 swatch: ["#F4F6F8", "#C9D3DC", "#8FA3B5", "#3E5566", "#E7D7B0"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"3a548acd"}
 ---

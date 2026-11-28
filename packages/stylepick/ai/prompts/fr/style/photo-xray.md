@@ -4,8 +4,6 @@ dimension: style
 name: "Radiographie"
 summary: "Une structure blanche translucide sur fond noir : l’intérieur des choses révélé, les parties denses les plus claires."
 swatch: ["#0C0F12", "#3E4A52", "#9FB0BA", "#E8EEF2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"da49f789"}
 ---

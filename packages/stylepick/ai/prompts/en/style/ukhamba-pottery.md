@@ -4,8 +4,6 @@ dimension: style
 name: "Ukhamba pottery"
 summary: "Round coil-built pots burnished and smoke-blackened to a graphite sheen, with raised dot clusters or incised chevrons at the shoulder."
 swatch: ["#1E1C1A", "#3A3632", "#6B6560", "#B9A68C", "#D8CFC0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

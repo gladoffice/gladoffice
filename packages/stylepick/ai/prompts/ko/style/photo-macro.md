@@ -4,8 +4,6 @@ dimension: style
 name: "매크로 사진"
 summary: "작은 디테일 하나가 화면을 채우고 아주 얇은 초점 면이 부드럽고 크리미한 흐림 속에 떠 있어요."
 swatch: ["#24361F", "#7FA34A", "#E8E1C6", "#B85A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8fe8e89"}
 ---

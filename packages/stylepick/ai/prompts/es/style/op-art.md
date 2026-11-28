@@ -4,8 +4,6 @@ dimension: style
 name: "Op art"
 summary: "Rayas y cuadros precisos en blanco y negro que se curvan y ensanchan hasta hacer que la superficie parezca moverse."
 swatch: ["#111111", "#F5F5F2", "#8C8C8C", "#3A5BA0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"56fe0b61"}
 ---

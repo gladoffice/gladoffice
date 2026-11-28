@@ -4,8 +4,6 @@ dimension: style
 name: "Arte popular polaco moderno"
 summary: "Gallos, aves y ramos de recortes de papel popular superpuestos, redibujados con nitidez y colores planos saturados sobre blanco."
 swatch: ["#F6F1E7", "#D7263D", "#1B998B", "#F4A300", "#2E294E"]
-winsBack: [saturation-cap, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"8edd55d1"}
 ---

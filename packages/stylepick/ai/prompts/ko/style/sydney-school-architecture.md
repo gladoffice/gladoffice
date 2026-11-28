@@ -4,8 +4,6 @@ dimension: style
 name: "시드니 스쿨 건축"
 summary: "과소성 벽돌과 짙은 목재로 지은 20세기 중반 주택이 유칼립투스 사이에 반쯤 가려진 채 숲 경사면을 따라 계단식으로 내려가요."
 swatch: ["#5B4636", "#8A7A68", "#3E4A3A", "#C9B79C", "#2B2A28"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d7d7389c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Halloween vintage"
 summary: "Les décorations de fête en papier du milieu du XXe siècle : citrouilles, chats noirs, chauves-souris et lunes découpés, orange et noir sur carton vieilli."
 swatch: ["#E8741E", "#141414", "#F1E3C2", "#6B3E8E", "#A8B04A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8273365e"}
 ---

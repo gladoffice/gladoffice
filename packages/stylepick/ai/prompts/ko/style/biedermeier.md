@@ -4,8 +4,6 @@ dimension: style
 name: "비더마이어"
 summary: "옅은 체리와 자작나무 가구, 단순한 곡선, 줄무늬 벽, 부드러운 초록과 버터 노랑의 빛으로 조용한 가정 실내를 표현해요."
 swatch: ["#C98B5A", "#F2E6C8", "#A7B98C", "#E8C76A", "#2B2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9489f198"}
 ---

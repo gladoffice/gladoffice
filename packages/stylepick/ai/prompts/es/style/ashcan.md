@@ -4,8 +4,6 @@ dimension: style
 name: "Escuela Ashcan"
 summary: "Calles urbanas y edificios de viviendas populares con pinceladas al óleo oscuras y sueltas, tierra de sombra y gris hollín con luz cálida de farolas."
 swatch: ["#3A342E", "#6B5E4E", "#A08A6A", "#C9B99A", "#7A3B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0cb95443"}
 ---

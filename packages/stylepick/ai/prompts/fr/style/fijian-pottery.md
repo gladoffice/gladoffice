@@ -4,8 +4,6 @@ dimension: style
 name: "Poterie fidjienne à la résine"
 summary: "Terre cuite rouge-brun montée à la main, marquée de nuages de fumée, enduite à chaud de résine pour un lustre ambré."
 swatch: ["#8A3E22", "#C4733F", "#3B2418", "#D9A65A", "#E6D3B3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2d6b00f9"}
 ---

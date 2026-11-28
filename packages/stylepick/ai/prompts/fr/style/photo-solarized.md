@@ -4,8 +4,6 @@ dimension: style
 name: "Solarisation"
 summary: "Un tirage noir et blanc aux tons en partie inversés, une fine ligne claire suivant chaque contour."
 swatch: ["#D8D8D4", "#8C8C88", "#3A3A3C", "#1C1C1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b8bda1fc"}
 ---

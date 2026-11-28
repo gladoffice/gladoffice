@@ -4,8 +4,6 @@ dimension: style
 name: "Peranakan tiles"
 summary: "Embossed pastel majolica tiles, nyonya porcelain in pink and green, and ornate shophouse facade details."
 swatch: ["#F6E7EC", "#E58FA6", "#7FB89A", "#3E6FA8", "#F2D16B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

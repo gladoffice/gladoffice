@@ -4,8 +4,6 @@ dimension: style
 name: "인도차이나 화파의 비단 그림"
 summary: "고운 비단 위에 부드럽고 반투명한 담채를 겹친 표현. 차분한 초록, 분홍, 옅은 엄버색으로 고요한 빛 속의 연꽃 연못과 대나무를 그려요."
 swatch: ["#D8E0C8", "#E9C9C2", "#A89A7E", "#6E8A70", "#F3EEE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"67b989fd"}
 ---

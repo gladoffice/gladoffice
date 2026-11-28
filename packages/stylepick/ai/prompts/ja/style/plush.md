@@ -4,8 +4,6 @@ dimension: style
 name: "ぬいぐるみ"
 summary: "あらゆるものを、短くベルベットのような毛並みのやわらかなぬいぐるみに作り替え、縫い目、刺繍の細部、ふっくらつぶれた丸い形をやわらかなスタジオ光で見せます。"
 swatch: ["#F6EFE6", "#4A3A33", "#C76F6A", "#9CC3DE", "#F3D27A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"bc7ebda5"}
 ---

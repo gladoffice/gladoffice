@@ -4,8 +4,6 @@ dimension: style
 name: "Rosemaling"
 summary: "Flowing C- and S-scrolls, acanthus and stylised flowers in muted folk colours, painted on wood."
 swatch: ["#2F5D62", "#8E3B2F", "#C99A45", "#EADFC7", "#7C9CB5"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Línea a pluma y aguada"
 summary: "Líneas de tinta seguras con sombras de trama cruzada, rematadas con una aguada ligera de dos colores."
 swatch: ["#FAF7F0", "#1F1F1F", "#5E7FA3", "#D49A6A", "#9AA79C"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"b7d2d959"}
 ---

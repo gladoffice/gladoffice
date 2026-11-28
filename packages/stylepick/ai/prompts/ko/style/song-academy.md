@@ -4,8 +4,6 @@ dimension: style
 name: "송대 궁정 회화"
 summary: "오래된 비단의 작은 둥근 부채나 화첩 한 장. 정밀한 새 한 마리, 꽃 한 송이 또는 풍경 한 귀퉁이와 나머지를 채우는 안개."
 swatch: ["#D9C7A0", "#B59A6A", "#3B3328", "#6E8A6A", "#A8442E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"10dfabdb"}
 ---

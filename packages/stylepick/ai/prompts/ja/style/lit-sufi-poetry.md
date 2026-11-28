@@ -4,8 +4,6 @@ dimension: style
 name: "スーフィー詩"
 summary: "暗い部屋の一本のろうそくを巡る蛾、葦笛、空の杯。その先には星降る砂漠の夜。"
 swatch: ["#141A2E", "#26345C", "#C8963E", "#E9D9B0", "#7A2E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"358e4a10"}
 ---

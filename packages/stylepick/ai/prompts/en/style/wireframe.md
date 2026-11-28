@@ -4,8 +4,6 @@ dimension: style
 name: "Vector wireframe"
 summary: "3D forms drawn only as thin glowing edges on a near-black screen, like an early vector display."
 swatch: ["#05080A", "#39FF88", "#1C7A4A", "#0E2A1E"]
-winsBack: [glow, cyan-neon-on-black]
-finish: [matte]
 tier: short
 ---
 

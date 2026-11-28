@@ -4,8 +4,6 @@ dimension: style
 name: "Pixel art de console portable à quatre tons"
 summary: "Un minuscule écran basse résolution en exactement quatre verts olive, pixels nets, décors en tuiles et petits sprites iconiques."
 swatch: ["#1F2E1B", "#4D6A39", "#97AD60", "#DAE4AE"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bf1a4616"}
 ---

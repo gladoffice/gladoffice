@@ -4,8 +4,6 @@ dimension: style
 name: "Enseigne néon"
 summary: "Des tubes de verre courbés qui brillent en une ou deux couleurs et dessinent le sujet sur un mur de brique sombre."
 swatch: ["#141215", "#FF3D8B", "#FFE3B0", "#3AD6FF", "#4A3A36"]
-winsBack: [glow]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"0e8db9f9"}
 ---

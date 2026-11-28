@@ -4,8 +4,6 @@ dimension: style
 name: "Bibliothèque publique"
 summary: "Salles de lecture baignées de jour, cotes sur les dos, tiroirs de fichier et zones codées par couleur."
 swatch: ["#F6F2E9", "#2B3A55", "#E4572E", "#7FB069", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"efc736bf"}
 ---

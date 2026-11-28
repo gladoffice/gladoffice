@@ -4,8 +4,6 @@ dimension: style
 name: "다게레오타이프"
 summary: "거울처럼 빛나는 은판에 바늘처럼 선명한 디테일, 차가운 회색, 가장자리에서 번지는 변색을 표현해요."
 swatch: ["#C9C6BD", "#6E6A62", "#2F2D2A", "#8E6B3A", "#5C6E8A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"f7b29dfe"}
 ---

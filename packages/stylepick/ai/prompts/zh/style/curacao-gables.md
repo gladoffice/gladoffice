@@ -4,8 +4,6 @@ dimension: style
 name: "库拉索山墙立面"
 summary: "窄高联排房顶着白边曲线山墙，饱和的黄、珊瑚、薄荷绿和蓝，倒映在港湾里。"
 swatch: ["#F4C430", "#F08A6C", "#9ED9C3", "#3D7CC9", "#F7F5F0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c6ef4643"}
 ---

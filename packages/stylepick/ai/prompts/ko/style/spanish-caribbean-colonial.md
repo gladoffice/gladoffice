@@ -4,8 +4,6 @@ dimension: style
 name: "스페인어권 카리브 구시가지 건축"
 summary: "벗겨진 파스텔색의 2층 스투코 정면, 반원 아케이드, 높은 나무문과 자갈돌 포장길 위의 단철 발코니."
 swatch: ["#9CC3D5", "#F2D16B", "#E8A0A8", "#F3EEE4", "#5C4A3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4fd98ea3"}
 ---

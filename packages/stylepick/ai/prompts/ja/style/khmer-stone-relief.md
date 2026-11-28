@@ -4,8 +4,6 @@ dimension: style
 name: "クメールの石彫レリーフ"
 summary: "風化した灰桃色の砂岩に深く彫った唐草、蓮のつぼみ、ロゼットを、斜めの陽光で見せる表現。"
 swatch: ["#8C7F78", "#B59B8E", "#4E4A42", "#6F7A55", "#D9CFC2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e43a9f15"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Broderie"
 summary: "Des points brodés main en coton et en soie sur du lin : passé plat, points de nœud, tissu légèrement froncé."
 swatch: ["#EDE6D8", "#B5473A", "#3F6B5A", "#D9A441", "#2E3A59"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2ff01d56"}
 ---

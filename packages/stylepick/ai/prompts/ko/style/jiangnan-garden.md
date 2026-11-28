@@ -4,8 +4,6 @@ dimension: style
 name: "중국 강남 고전 정원"
 summary: "흰 벽과 회색 기와, 월동문과 격자창이 안개 낀 빛 속의 가산, 연못, 회랑을 액자처럼 감싸는 풍경."
 swatch: ["#F1EFE9", "#4A4E52", "#7E8C7A", "#A9B8A3", "#8A5E3B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"540c7f91"}
 ---

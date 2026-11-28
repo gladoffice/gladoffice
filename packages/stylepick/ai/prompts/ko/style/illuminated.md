@@ -4,8 +4,6 @@ dimension: style
 name: "채식 필사본"
 summary: "벨럼 위의 세밀화: 문질러 광낸 금 바탕, 울트라마린과 주홍, 평면적 공간, 타고 오르는 덩굴 테두리."
 swatch: ["#EFE3C8", "#C9A23F", "#2B3F94", "#C8372D", "#3E6B3A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"123bd90b"}
 ---

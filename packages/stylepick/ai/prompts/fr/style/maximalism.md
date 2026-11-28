@@ -4,8 +4,6 @@ dimension: style
 name: "Maximalisme"
 summary: "Chaque surface couverte de motifs qui s’entrechoquent exprès, une profusion d’objets et de couleurs."
 swatch: ["#C2185B", "#1B5E20", "#F9A825", "#0D47A1", "#F3E5D8"]
-winsBack: [one-dominant-move, saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"2b2acd00"}
 ---

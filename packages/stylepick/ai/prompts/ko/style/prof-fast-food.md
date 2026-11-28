@@ -4,8 +4,6 @@ dimension: style
 name: "패스트푸드"
 summary: "채도 높은 빨강과 노랑, 식욕을 돋우는 큰 클로즈업, 길 건너에서도 읽히는 두툼한 서체."
 swatch: ["#DA291C", "#FFC72C", "#FFFFFF", "#2B2B2B", "#F7E9D7"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"471aefa8"}
 ---

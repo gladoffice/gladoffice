@@ -4,8 +4,6 @@ dimension: style
 name: "シュルレアリスム詩"
 summary: "三つ折りの紙の「優美な屍骸」。無関係な部分が折り目でだけつながります。"
 swatch: ["#EFE9DC", "#232326", "#3E6FA8", "#C9583A", "#B9B2A2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"04c01346"}
 ---

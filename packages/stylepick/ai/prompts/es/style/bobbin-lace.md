@@ -4,8 +4,6 @@ dimension: style
 name: "Encaje de bolillos"
 summary: "Finos hilos de lino blanco trenzados en motivos densos sobre una malla abierta, con bordes festoneados, extendidos sobre terciopelo oscuro."
 swatch: ["#F4EFE3", "#E2D6BE", "#1E2433", "#7A6E5D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f9ad223a"}
 ---

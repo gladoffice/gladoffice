@@ -4,8 +4,6 @@ dimension: style
 name: "Postimpressionnisme"
 summary: "Des touches épaisses et tourbillonnantes, des contours sombres et des complémentaires intenses, dans un espace un peu aplati."
 swatch: ["#2D4E9A", "#E8B931", "#3F7D4A", "#D9622B", "#1E2A44"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0f57546b"}
 ---

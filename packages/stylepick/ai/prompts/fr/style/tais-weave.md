@@ -4,8 +4,6 @@ dimension: style
 name: "Tissage tais du Timor"
 summary: "Un coton tissé au métier à sangle en longues rayures rouges, indigo et noires, coupées d’étroites bandes ikat à crochets et losanges."
 swatch: ["#8B2323", "#1F2A4D", "#141414", "#EDE4D0", "#C58A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b9c69ec7"}
 ---

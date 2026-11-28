@@ -4,8 +4,6 @@ dimension: style
 name: "Jeepney peint"
 summary: "De longs véhicules chromés couverts de bandes, de flammes et de paysages peints à la main, chevaux d’ornement et émail saturé."
 swatch: ["#C8102E", "#F4D03F", "#1F5AA6", "#D9D9D9", "#1E8449"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"c93689d5"}
 ---

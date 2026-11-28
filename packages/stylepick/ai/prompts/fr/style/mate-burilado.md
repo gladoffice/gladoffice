@@ -4,8 +4,6 @@ dimension: style
 name: "Calebasses gravées du Pérou"
 summary: "Des calebasses gravées de bandes serrées de villages, de champs et d’animaux minuscules, incisions sombres et plages brunies sur fond doré."
 swatch: ["#D9A55B", "#B47A3C", "#5A3518", "#2B1A0E", "#F1E2C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"124e1247"}
 ---

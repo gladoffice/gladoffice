@@ -4,8 +4,6 @@ dimension: style
 name: "Italian Riviera"
 summary: "Pastel facades stacked over a harbour, striped umbrellas, lemons and deep blue sea in bright morning sun."
 swatch: ["#F4E9D2", "#F2C94C", "#E59866", "#2E7DAF", "#E8B7A8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Calligraphy"
 summary: "Writing as the image: confident ink strokes from a broad nib or a brush, thick-and-thin rhythm, flourishes and wide margins."
 swatch: ["#F7F2E7", "#1B1A19", "#9E2B25", "#5B5348", "#C2A56B"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "丹青"
 summary: "韓国建築の彩色装飾です。青緑、朱、黄土色で様式化した花の帯を左右対称に描き、明から暗へ段階を付けます。"
 swatch: ["#2A8C7A", "#C8372D", "#E2A93B", "#23477A", "#F2EEE4"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"dd80c517"}
 ---

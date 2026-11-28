@@ -4,8 +4,6 @@ dimension: style
 name: "Colour slide film"
 summary: "Rich, dense colour transparency: saturated primaries, deep shadows and fine grain."
 swatch: ["#C8202A", "#1F4E9A", "#E8B723", "#14171C", "#F1EEE6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

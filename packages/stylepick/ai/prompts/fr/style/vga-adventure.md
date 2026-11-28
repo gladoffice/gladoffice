@@ -4,8 +4,6 @@ dimension: style
 name: "Jeu d’aventure VGA"
 summary: "Des décors peints à la main réduits à 256 couleurs : tramage visible, gros pixels et lumière picturale dans des pièces vues de profil comme une scène."
 swatch: ["#2B1E3F", "#5A7D4A", "#C97B3A", "#7FA6C9", "#E8D7A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"43e8084a"}
 ---

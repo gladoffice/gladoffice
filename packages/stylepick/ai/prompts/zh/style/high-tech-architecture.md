@@ -4,8 +4,6 @@ dimension: style
 name: "高技派建筑"
 summary: "把建筑内外翻过来：外露钢桁架、外挂楼梯和风管，管线分红蓝黄绿四色。"
 swatch: ["#E9ECEE", "#C7302B", "#2A5DA8", "#F2C230", "#3A8C5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"51e34611"}
 ---

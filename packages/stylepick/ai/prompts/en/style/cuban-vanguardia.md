@@ -4,8 +4,6 @@ dimension: style
 name: "Cuban vanguardia"
 summary: "Tropical cubism: fragmented planes woven with half-moon stained-glass fanlights, wrought iron, palms and fruit in turquoise, yellow and coral."
 swatch: ["#2BB3B1", "#F2C230", "#E5674D", "#3C8D40", "#2A2A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

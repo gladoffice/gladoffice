@@ -4,8 +4,6 @@ dimension: style
 name: "촌스러운 라이브 방송"
 summary: "작은 동네 라이브 방송의 화려함이에요. 크게 쓴 빨강과 금색, 불꽃놀이, 반짝이는 배너, 깜빡이는 테두리 글자, 쌓아 올린 스티커가 나와요."
 swatch: ["#B3001B", "#FFF4D6", "#F7C531", "#FF2D6F", "#1A0A0A"]
-winsBack: [gradient-text, glow, emoji-icons]
-finish: [metallic]
 tier: short
 source: {"prompt":"f48bedc6"}
 ---

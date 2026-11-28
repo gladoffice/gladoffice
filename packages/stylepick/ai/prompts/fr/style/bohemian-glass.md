@@ -4,8 +4,6 @@ dimension: style
 name: "Cristal de Bohême"
 summary: "Cristal épais doublé de rubis ou de cobalt, taillé jusqu’au clair en facettes profondes et étoiles, gravé de fins rinceaux."
 swatch: ["#8E1B2B", "#1E3A8A", "#E8EEF2", "#B9C6D0", "#2A2F36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2a884b9a"}
 ---

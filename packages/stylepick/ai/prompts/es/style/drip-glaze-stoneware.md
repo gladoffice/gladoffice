@@ -4,8 +4,6 @@ dimension: style
 name: "Gres con esmalte chorreado"
 summary: "Gres moteado bajo un esmalte reactivo espeso que se aclara en los relieves, cae en gotas y se acumula sobre el pie sin esmaltar."
 swatch: ["#E8DFD2", "#B9A58A", "#2F4A54", "#6E8F7A", "#8A4B2F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4ebbc46b"}
 ---

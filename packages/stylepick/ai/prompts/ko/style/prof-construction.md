@@ -4,8 +4,6 @@ dimension: style
 name: "건설"
 summary: "고시인성 노랑과 검정, 굵고 좁은 글자, 실제 진행 중인 작업을 보여주는 현장 사진."
 swatch: ["#FFD100", "#111111", "#F2F2F0", "#8C8C88", "#E4572E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4694425c"}
 ---

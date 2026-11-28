@@ -4,8 +4,6 @@ dimension: style
 name: "Ci des Song, école délicate"
 summary: "Saules dans la brume, pluie sur les bananiers, petite cour derrière un store à demi baissé : mélancolie douce et intime."
 swatch: ["#EEF0EA", "#4A5A58", "#9DB3A8", "#C9A9A6", "#2E3436"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b7adbe12"}
 ---

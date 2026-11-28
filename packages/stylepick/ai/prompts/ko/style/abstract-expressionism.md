@@ -4,8 +4,6 @@ dimension: style
 name: "추상표현주의"
 summary: "떨어뜨리고 붓고 던진 물감이 겹친 실타래처럼 가장자리까지 퍼지고 주제는 희미하게만 드러나요."
 swatch: ["#1C1C1C", "#EDE6D6", "#C8372D", "#E3B93A", "#6F7C86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"46e2e332"}
 ---

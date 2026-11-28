@@ -4,8 +4,6 @@ dimension: style
 name: "Tela kanga"
 summary: "Un rectángulo de algodón estampado: borde ancho con patrón, campo estampado o medallón marcado, colores planos saturados y una banda vacía para un dicho."
 swatch: ["#141414", "#C8202F", "#F2C230", "#14805E", "#F6F1E4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fd4dd534"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Vorticismo"
 summary: "Cuñas y planos angulosos que irradian desde un punto de vórtice, en negro, bermellón y azul acero planos y duros."
 swatch: ["#E8E0CC", "#1A1A1A", "#C8361F", "#2C4A6E", "#D9A520"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"d8667ff3"}
 ---

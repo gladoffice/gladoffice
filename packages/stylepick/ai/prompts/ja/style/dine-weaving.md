@@ -4,8 +4,6 @@ dimension: style
 name: "ディネ（ナバホ）のラグ織り"
 summary: "綴れ織りのウールでギザギザの菱形や階段状の段を作り、自然なグレー、茶、黒、クリーム色に深い赤を加えます。"
 swatch: ["#E9E2D3", "#8C8479", "#4A3B30", "#1E1B19", "#9E2B25"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"77ee5f03"}
 ---

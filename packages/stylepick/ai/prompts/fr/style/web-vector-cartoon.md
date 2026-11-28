@@ -4,8 +4,6 @@ dimension: style
 name: "Dessin animé vectoriel du début des années 2000"
 summary: "Des marionnettes vectorielles à gros contours uniformes, aplats et dégradés linéaires simples, sur des décors en couches figées."
 swatch: ["#FFD23F", "#3BCEAC", "#EE4266", "#540D6E", "#F7F7F2"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"c0f50141"}
 ---

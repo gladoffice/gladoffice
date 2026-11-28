@@ -4,8 +4,6 @@ dimension: style
 name: "アランのケーブルニット"
 summary: "無染色のクリーム色のウールに、ケーブル、蜂の巣、菱形の縦パネルを浮かび上がらせ、凹凸と側光だけで模様を見せます。"
 swatch: ["#EFE6D2", "#D8CBB0", "#A8977A", "#5C5244"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ece1f0aa"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "像素横版跳跃"
 summary: "用清晰方正的像素绘出侧视关卡：草皮覆土与砖地、悬空平台、金币和宝箱，晴天下是分层视差的丘陵与云。"
 swatch: ["#86CCF5", "#43A84B", "#9C5E36", "#C2553D", "#F2C24A"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: full
 source: {"prompt":"45ad5e3d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Shanghai school metal-and-stone brush"
 summary: "Thick, blunt strokes with the broken edges of carved stone; saturated vermilion beside dense black ink."
 swatch: ["#F1E8D4", "#1A1714", "#C8321E", "#A8243F", "#D9A53A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "映画スタジオ"
 summary: "映画の一場面のように照らしたワイド画面のキービジュアル、2色のカラーグレーディング、黒に近い背景、小さなコンデンス書体のタイトル。"
 swatch: ["#0B0C10", "#1F2833", "#C5A572", "#8B1E1E", "#E8E2D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"508e103e"}
 ---

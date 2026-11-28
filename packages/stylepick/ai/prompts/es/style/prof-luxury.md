@@ -4,8 +4,6 @@ dimension: style
 name: "Artículos de lujo"
 summary: "Contención, colores profundos o marfil puro, marcas tipográficas con letras muy espaciadas y un objeto con luz de estudio cuidada."
 swatch: ["#F4F0E8", "#14110F", "#3A2E25", "#A88B5A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"854516c4"}
 ---

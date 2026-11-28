@@ -4,8 +4,6 @@ dimension: style
 name: "唯美主義"
 summary: "青と白の花瓶に挿したユリ、クジャクの羽、金箔のパネルを、ただ美しさのために配置します。"
 swatch: ["#EFE7D2", "#9AA58A", "#2E5E6B", "#C8A85A", "#2B2A26"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"d888b822"}
 ---

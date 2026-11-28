@@ -4,8 +4,6 @@ dimension: style
 name: "Purism"
 summary: "Machine-clean still life: bottles and glasses as flat interlocking silhouettes in muted terracotta, grey, cream and blue."
 swatch: ["#C46A4A", "#8C8C88", "#EFE6D4", "#8FA7B8", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

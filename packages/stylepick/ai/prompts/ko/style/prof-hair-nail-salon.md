@@ -4,8 +4,6 @@ dimension: style
 name: "헤어 및 네일 살롱"
 summary: "옅은 바탕의 블러시, 누드, 라일락색, 머릿결과 손톱 클로즈업, 현대적인 세리프 상호와 명확한 서비스 메뉴."
 swatch: ["#FBF4F1", "#E7B3AE", "#B98370", "#3A2F2D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"12ce233d"}
 ---

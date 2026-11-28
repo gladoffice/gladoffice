@@ -4,8 +4,6 @@ dimension: style
 name: "영유아 교육"
 summary: "부드러운 파스텔, 도톰하고 둥근 형태, 친근한 동물 캐릭터로 어린아이와 부모에게 맞는 차분한 분위기."
 swatch: ["#FFF8EE", "#F7C8B6", "#A9D6C2", "#F9E08B", "#4A3F55"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"701e83a5"}
 ---

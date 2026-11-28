@@ -4,8 +4,6 @@ dimension: style
 name: "ハリウッド・リージェンシー"
 summary: "高光沢の黒いラッカー、鏡、真鍮、白黒の床、エメラルドかピンクのボタン留めベルベットを対称の部屋に配します。"
 swatch: ["#111111", "#F5F1EA", "#1E6B52", "#E9A3B5", "#C9A14A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"a38f1b3c"}
 ---

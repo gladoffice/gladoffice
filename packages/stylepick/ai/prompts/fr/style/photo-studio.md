@@ -4,8 +4,6 @@ dimension: style
 name: "Photo de studio sur fond coloré"
 summary: "Un fond de papier d’une seule couleur saturée, une lumière dure et des ombres nettes autour de quelques objets."
 swatch: ["#2149C9", "#E4472F", "#F3EFE8", "#1E1E24"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"72fa745b"}
 ---

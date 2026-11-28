@@ -4,8 +4,6 @@ dimension: style
 name: "Cafetería kopitiam"
 summary: "Mesas con tablero de mármol, sillas de madera curvada, baldosas verdes y blancas y muros menta desgastados bajo una cálida luz matinal."
 swatch: ["#EFE8D6", "#9CC5A8", "#2F5D46", "#7A4A2A", "#D9D4CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5d5347c5"}
 ---

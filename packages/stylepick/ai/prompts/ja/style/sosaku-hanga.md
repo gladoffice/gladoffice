@@ -4,8 +4,6 @@ dimension: style
 name: "創作版画"
 summary: "作者自身が彫る木版画。大胆に単純化した形、見える木目、手摺りの土色。"
 swatch: ["#EFE7D6", "#1F1F1F", "#2F5D7C", "#C2502E", "#B9A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"af2480e1"}
 ---

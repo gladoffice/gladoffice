@@ -4,8 +4,6 @@ dimension: style
 name: "白黒ドキュメンタリー"
 summary: "現場の光で撮った粒状感のある銀塩写真を、本当の黒と飾らない誠実さで見せます。"
 swatch: ["#F4F4F2", "#141414", "#5C5C5C", "#A3A3A3"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"ab7c0702"}
 ---

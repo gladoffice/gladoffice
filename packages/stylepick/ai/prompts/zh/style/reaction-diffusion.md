@@ -4,8 +4,6 @@ dimension: style
 name: "反应扩散纹理"
 summary: "模拟生长出的迷宫条纹和分裂斑点，像珊瑚或动物皮毛，填满主体剪影。"
 swatch: ["#F3EFE7", "#1F3A5F", "#E07A5F", "#0F1A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59f6b7d9"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "新兴木刻运动"
 summary: "黑白对比强烈的木刻，刀痕粗犷，刻画日常劳动和拥挤的城市生活。"
 swatch: ["#EDE6D6", "#141414", "#5A5048", "#A33A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"74c36b6d"}
 ---

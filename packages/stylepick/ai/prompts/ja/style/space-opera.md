@@ -4,8 +4,6 @@ dimension: style
 name: "スペースオペラ"
 summary: "ロマン主義的な星間の大景観。装飾豊かな巨大宇宙船、環のある惑星、双子の太陽、青と紫と金の絵画的な星雲。"
 swatch: ["#0D1440", "#3B2A7A", "#2F7FD0", "#E7B44C", "#F2E9D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7d7059f4"}
 ---

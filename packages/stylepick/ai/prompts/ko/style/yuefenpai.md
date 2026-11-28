@@ -4,8 +4,6 @@ dimension: style
 name: "상하이 달력 포스터"
 summary: "문질러 편 목탄 가루의 부드러운 명암 위에 파스텔 수채를 얹어 도자기처럼 매끈하게 하고 금빛 아르데코 테두리로 감싸요."
 swatch: ["#F3E6CF", "#E6A6A1", "#7FA99B", "#C9A35B", "#6B4A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3317cf77"}
 ---

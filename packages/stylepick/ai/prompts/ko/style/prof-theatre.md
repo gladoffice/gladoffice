@@ -4,8 +4,6 @@ dimension: style
 name: "극장과 공연"
 summary: "어두운 공간 속 무대 조명 한 덩이, 작품마다 강렬한 이미지 하나와 달력처럼 배치한 시즌 일정."
 swatch: ["#121014", "#7C1C2B", "#EDE4D3", "#D8B45C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7b84a1a1"}
 ---

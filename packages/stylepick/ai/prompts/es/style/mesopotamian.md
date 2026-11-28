@@ -4,8 +4,6 @@ dimension: style
 name: "Ladrillo vidriado mesopotámico"
 summary: "Leones y toros amarillos y blancos en relieve vidriado sobre ladrillo azul lapislázuli, frisos de rosetas y juntas siempre visibles."
 swatch: ["#1F3F8C", "#2C5BA8", "#E2B64A", "#F1EAD7", "#3A2A1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c3adc45a"}
 ---

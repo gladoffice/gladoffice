@@ -4,8 +4,6 @@ dimension: style
 name: "Pattern and Decoration"
 summary: "Fleurs, patchwork et dentelles en motifs textiles superposés, couvrant toute la surface dans une joyeuse abondance."
 swatch: ["#F6E7D4", "#D9476B", "#2F8C7A", "#F2B33D", "#4A5DA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6681aaee"}
 ---

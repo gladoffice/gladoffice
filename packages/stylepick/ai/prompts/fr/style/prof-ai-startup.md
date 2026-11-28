@@ -4,8 +4,6 @@ dimension: style
 name: "Start-up d’IA"
 summary: "Fonds blanc cassé chaud, une forme en dégradé flou, un sans neutre et la vraie interface du produit montrée en grand."
 swatch: ["#FAFAF8", "#111111", "#F3B88C", "#C7D3F5", "#7A7A7A"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"8bdeb178"}
 ---

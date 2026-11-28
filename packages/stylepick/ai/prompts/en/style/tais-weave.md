@@ -4,8 +4,6 @@ dimension: style
 name: "Timorese tais weaving"
 summary: "Backstrap-loomed cotton in long red, indigo and black stripes, broken by narrow ikat bands of hooks and diamonds."
 swatch: ["#8B2323", "#1F2A4D", "#141414", "#EDE4D0", "#C58A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Industria del videojuego"
 summary: "Imágenes principales dramáticas, efectos luminosos y tipografía de titulares gruesa sobre fondos oscuros, todo construido en torno a un mundo."
 swatch: ["#0B0D17", "#1E2240", "#F25C05", "#3DD6D0", "#F2F2F2"]
-winsBack: [glow]
-finish: [matte]
 tier: short
 source: {"prompt":"c0a98148"}
 ---

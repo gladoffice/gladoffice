@@ -4,8 +4,6 @@ dimension: style
 name: "班加隆五彩瓷"
 summary: "瓷面以多色釉上彩密绘花格与尖瓣边饰。"
 swatch: ["#2E7D6B", "#C7A440", "#B8323A", "#F2EFE6", "#1D3F7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3bd74fba"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Punta de plata"
 summary: "Líneas grises finas como cabellos, trazadas con un estilete metálico sobre un fondo teñido, modeladas con delicadas tramas paralelas sin llegar nunca al negro."
 swatch: ["#EDE6D6", "#C9CDD2", "#8A8C8E", "#6E6352"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7018cd2f"}
 ---

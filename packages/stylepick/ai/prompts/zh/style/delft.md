@@ -4,8 +4,6 @@ dimension: style
 name: "代尔夫特蓝陶"
 summary: "白色锡釉上的钴蓝笔绘，一块方砖一个小图，四角配角花。"
 swatch: ["#F8F7F2", "#1D3F8F", "#5C7FC0", "#C3D0EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f8e73427"}
 ---

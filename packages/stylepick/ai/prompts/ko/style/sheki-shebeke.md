@@ -4,8 +4,6 @@ dimension: style
 name: "셰베케 격자 유리"
 summary: "짙은 나무 별 격자에 작은 색유리를 끼워 넣어 무늬 있는 빛을 드리우는 창."
 swatch: ["#5A3A22", "#C8322F", "#2A5DA8", "#3E8F4E", "#E8B83A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"83462aa2"}
 ---

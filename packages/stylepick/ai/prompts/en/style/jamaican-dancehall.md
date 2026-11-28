@@ -4,8 +4,6 @@ dimension: style
 name: "Dancehall signage"
 summary: "Hand-painted flat shapes with thick outlines and stacked speaker boxes, fluorescent pink, yellow and green on black board."
 swatch: ["#111111", "#FF2BA6", "#FFE21F", "#2BD94A", "#FF6A13"]
-winsBack: []
-finish: [fluorescent]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "フレグランス"
 summary: "柔らかなグラデーションに彫刻的なボトル1本と香りの原料を配し、香調から取った色、細く字間の広い書体でまとめます。"
 swatch: ["#EFE7DE", "#C49A7A", "#3B2A2C", "#A68BA6"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"c9081dad"}
 ---

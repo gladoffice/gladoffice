@@ -4,8 +4,6 @@ dimension: style
 name: "CRT screen"
 summary: "The image on a curved cathode-ray tube: scanlines, phosphor dots, soft bloom and bent, darkened corners."
 swatch: ["#101214", "#E8443A", "#3FD16B", "#3C6EE8", "#F2E9D8"]
-winsBack: [glow]
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "풍선 아트"
 summary: "길고 반짝이는 풍선을 비틀어 대상을 만들고 소시지 모양 마디, 선명한 사탕색, 연결부의 꽉 조인 꼬임을 보여 줘요."
 swatch: ["#FFF6EE", "#FF4F79", "#FFC93C", "#3FB8F0", "#6DD47E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2fb7139d"}
 ---

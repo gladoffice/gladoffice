@@ -4,8 +4,6 @@ dimension: style
 name: "Tela de rafia kuba"
 summary: "Tela de fibra de palma en paja, óxido y marrón oscuro, con bordado de pelo cortado y patrones de rombos que cambian y se interrumpen a mitad de línea."
 swatch: ["#D8C39A", "#9B4A22", "#3A2618", "#EADCC0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d7be9264"}
 ---

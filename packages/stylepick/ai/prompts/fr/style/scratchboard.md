@@ -4,8 +4,6 @@ dimension: style
 name: "Carte à gratter"
 summary: "De fines lignes blanches grattées dans un noir plein, des hachures gravées qui suivent la forme, un contraste franc."
 swatch: ["#151515", "#F3F0E8", "#7A7A7A", "#B9452E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c3584674"}
 ---

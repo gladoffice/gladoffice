@@ -4,8 +4,6 @@ dimension: style
 name: "Webcam de los 2000"
 summary: "Imagen de webcam de los 2000 de 0,3 megapíxeles: píxeles blandos en bloques, mucho ruido cromático, ventanas quemadas, dominante verde o violeta, estelas."
 swatch: ["#2C3A2A", "#6F7F5C", "#E8F0E0", "#4A3B5A", "#A39A8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e86cf830"}
 ---

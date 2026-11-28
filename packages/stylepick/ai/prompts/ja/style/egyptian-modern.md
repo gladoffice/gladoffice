@@ -4,8 +4,6 @@ dimension: style
 name: "現代エジプトのグラフィック"
 summary: "カイロの手描き看板と色あせた映画ポスターの色。日焼けしたターコイズ、黄土色、レンガ赤を使います。"
 swatch: ["#2FA4A9", "#D9A23A", "#C8462C", "#F1E4C8", "#1D1D1D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"30c305cf"}
 ---

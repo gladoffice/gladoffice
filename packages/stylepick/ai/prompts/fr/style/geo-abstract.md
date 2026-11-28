@@ -4,8 +4,6 @@ dimension: style
 name: "Abstraction géométrique"
 summary: "Cercles, demi-cercles, rectangles et barres épaisses en couleurs primaires plus le noir, plats et affirmés."
 swatch: ["#F4F1EA", "#151515", "#D7262E", "#1F4FB3", "#F2C12E"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"88abfa3b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Long-exposure night photo"
 summary: "Night scenes on a tripod: static things sharp, moving lights drawn as smooth trails, water turned to glass."
 swatch: ["#0E1A33", "#1F3A68", "#F2B441", "#E3463C", "#BFD3E6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

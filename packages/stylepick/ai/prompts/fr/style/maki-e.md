@@ -4,8 +4,6 @@ dimension: style
 name: "Maki-e"
 summary: "De la poudre d’or et d’argent semée dans la laque noire : graminées, vagues et branches de prunier en fin relief doré."
 swatch: ["#0E0C0B", "#2A1B14", "#C9A04A", "#E6CF8A", "#B7B9B6"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"a0183de1"}
 ---

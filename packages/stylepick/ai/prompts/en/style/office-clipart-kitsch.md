@@ -4,8 +4,6 @@ dimension: style
 name: "Office clip-art kitsch"
 summary: "Early-2000s office documents at full enthusiasm: rainbow 3D word art, cheerful clip-art people, embossed buttons and default slide gradients."
 swatch: ["#FFFFFF", "#1F1F1F", "#1E5BD8", "#F2A10F", "#2E9E44"]
-winsBack: [basic-shape-clipart, gradient-text, emoji-icons]
-finish: [gradient]
 tier: short
 ---
 

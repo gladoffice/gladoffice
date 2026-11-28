@@ -4,8 +4,6 @@ dimension: style
 name: "Trampantojo"
 summary: "Pintura que engaña al ojo: los objetos parecen sobresalir de una superficie plana, con texturas exactas y sombras proyectadas."
 swatch: ["#D9CDB4", "#8B6A45", "#4A3B2C", "#EFE8DA", "#6E7B6A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a7cc4025"}
 ---

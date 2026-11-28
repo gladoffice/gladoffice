@@ -4,8 +4,6 @@ dimension: style
 name: "Photoreal CGI"
 summary: "A flawless product-style 3D render: perfect studio lighting, crisp reflections and a cleanliness no real object has."
 swatch: ["#EDEEF0", "#C9CDD3", "#8A929C", "#2B2F36", "#D8B48A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

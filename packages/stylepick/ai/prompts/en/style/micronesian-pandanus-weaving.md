@@ -4,8 +4,6 @@ dimension: style
 name: "Micronesian pandanus weaving"
 summary: "Finely plaited pale pandanus with brown and black diamond borders, edged with small cowrie shells."
 swatch: ["#E6D3A3", "#C2A06A", "#5A3A22", "#1E1A16", "#F5F0E4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

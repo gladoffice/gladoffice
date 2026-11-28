@@ -4,8 +4,6 @@ dimension: style
 name: "Trencadís"
 summary: "Éclats de carreaux et de vaisselle cassés, sertis dans un mortier blanc sur des surfaces courbes, bleu, jaune, vert et rouge."
 swatch: ["#F4F0E6", "#2E7FC1", "#F2B51D", "#2E9E5B", "#D9472B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee8a6d7b"}
 ---

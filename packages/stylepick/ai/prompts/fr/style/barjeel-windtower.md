@@ -4,8 +4,6 @@ dimension: style
 name: "Maisons à tours à vent du Golfe"
 summary: "Tours à vent carrées en pierre de corail, percées de hautes fentes, au-dessus de ruelles d’enduit pâle."
 swatch: ["#E6DCC6", "#F4EFE4", "#7A5A3A", "#4F9AA0", "#BFD8E6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8665e932"}
 ---

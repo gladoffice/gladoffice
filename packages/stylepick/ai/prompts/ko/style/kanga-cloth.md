@@ -4,8 +4,6 @@ dimension: style
 name: "캉가 천"
 summary: "넓은 무늬 테두리, 반복 무늬 영역이나 큼직한 메달리온, 선명한 평면 색, 속담을 위한 빈 띠로 구성한 직사각형 날염 면직물."
 swatch: ["#141414", "#C8202F", "#F2C230", "#14805E", "#F6F1E4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fd4dd534"}
 ---

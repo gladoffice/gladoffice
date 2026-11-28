@@ -4,8 +4,6 @@ dimension: style
 name: "ルーマニアの民俗刺繍"
 summary: "白いリネンに密に施した赤と黒の刺繍。階段状の菱形、星、様式化した花が幅の異なる帯に並びます。"
 swatch: ["#F4F0E6", "#B5202E", "#1A1A1A", "#C9A44C", "#2E4A7D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b0af262b"}
 ---

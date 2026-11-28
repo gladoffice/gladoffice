@@ -4,8 +4,6 @@ dimension: style
 name: "Animation 3D façon bande dessinée"
 summary: "Des scènes 3D qui semblent imprimées : trames et hachures dans les ombres, couleurs décalées au repérage, contours et effets encrés à la main."
 swatch: ["#1B1E3C", "#F2385A", "#F5D442", "#3ED6E8", "#F2F2F2"]
-winsBack: []
-finish: [matte, fluorescent]
 tier: short
 source: {"prompt":"b23f9837"}
 ---

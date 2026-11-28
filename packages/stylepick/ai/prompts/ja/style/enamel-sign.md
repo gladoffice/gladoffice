@@ -4,8 +4,6 @@ dimension: style
 name: "ホーロー看板"
 summary: "鋼板に焼き付けたガラス質のホーロー。光沢のあるベタ色、丸い角、巻き込んだ縁、暗い金属がのぞく少数の欠けで見せます。"
 swatch: ["#F1ECDF", "#1C2430", "#1F4F8C", "#C8312B", "#F0C419"]
-winsBack: [svg-illustration]
-finish: [metallic]
 tier: short
 source: {"prompt":"f1e2121e"}
 ---

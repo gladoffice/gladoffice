@@ -4,8 +4,6 @@ dimension: style
 name: "Fotografía arquitectónica"
 summary: "Verticales rectas, geometría limpia y materiales precisos, con luz uniforme bajo un cielo tranquilo."
 swatch: ["#E9E7E2", "#B9B5AC", "#5E6670", "#2D3238", "#9DB3C8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"27cd4bad"}
 ---

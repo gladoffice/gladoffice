@@ -4,8 +4,6 @@ dimension: style
 name: "セメントタイル"
 summary: "色模様を圧入したマットなセメントタイル。ここでは4枚を合わせたロゼットに配置します。"
 swatch: ["#EDE6D8", "#2B2B2B", "#C8853F", "#A84E3A", "#5B7186"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29460279"}
 ---

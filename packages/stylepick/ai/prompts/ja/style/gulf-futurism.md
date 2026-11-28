@@ -4,8 +4,6 @@ dimension: style
 name: "湾岸フューチャリズム"
 summary: "砂漠の霞に包まれた鏡面の高層ビル、空の高速道路、埃っぽい夕暮れの下の冷たい金とクロームのアトリウム。"
 swatch: ["#E8DCC8", "#C8A96A", "#5FA4A8", "#1C2333", "#D9D4CF"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"2fd8e6e2"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ZERO 그룹"
 summary: "못, 구멍, 점으로 만든 흰 단색 부조에서 스치는 빛과 가는 그림자만으로 이미지를 만들어요."
 swatch: ["#F7F6F2", "#E4E2DC", "#C9C6BE", "#9A968C", "#5E5B55"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"20f4de3b"}
 ---

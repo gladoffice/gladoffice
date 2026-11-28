@@ -4,8 +4,6 @@ dimension: style
 name: "Rotoscope animation"
 summary: "Shapes traced over live-action footage: lifelike proportions and motion, flat colour areas and thin wavering outlines."
 swatch: ["#E8E2D6", "#6B7F8E", "#C46A4A", "#2F3B45", "#D9B36C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

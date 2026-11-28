@@ -4,8 +4,6 @@ dimension: style
 name: "Telón teatral pintado"
 summary: "Un enorme lienzo pintado de una habitación o un paisaje, con pinceladas amplias mates y perspectiva forzada para verse desde lejos."
 swatch: ["#C9B48A", "#6F8A7B", "#3C4B5A", "#B86B4A", "#EADFC6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"43978531"}
 ---

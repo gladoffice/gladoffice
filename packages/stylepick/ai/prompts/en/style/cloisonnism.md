@@ -4,8 +4,6 @@ dimension: style
 name: "Cloisonnism and Synthetism"
 summary: "Flat saturated colour fields held inside thick dark outlines, like enamel or leaded glass."
 swatch: ["#1F1F2A", "#D9A23B", "#2E4FA0", "#3E7B4E", "#C2452F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

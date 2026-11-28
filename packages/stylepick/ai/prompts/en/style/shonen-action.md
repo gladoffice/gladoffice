@@ -4,8 +4,6 @@ dimension: style
 name: "Shonen action"
 summary: "Thick ink outlines, extreme perspective, impact lines and bursts of glowing energy, as on a full-colour cover."
 swatch: ["#FFFFFF", "#111111", "#E8242B", "#FFC21A", "#1E6FE0"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 ---
 

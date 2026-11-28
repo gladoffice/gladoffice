@@ -4,8 +4,6 @@ dimension: style
 name: "캐나다 북부"
 summary: "자작나무, 가문비나무, 차가운 호수의 파랑에 빨간 체크 울과 오두막의 호박색 빛을 더해요."
 swatch: ["#F2EEE6", "#A7322B", "#2E4A3A", "#3F6E8C", "#8A6B4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1c4c557d"}
 ---

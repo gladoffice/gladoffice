@@ -4,8 +4,6 @@ dimension: style
 name: "Gauchesca literature"
 summary: "The endless pampa at dusk, a lone ombú tree, a campfire with a mate gourd and a guitar by an adobe rancho."
 swatch: ["#E6D3A8", "#9C7A45", "#5C6B3A", "#7A3B26", "#2B2722"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

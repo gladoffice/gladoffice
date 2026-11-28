@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture d’inspiration ndebele"
 summary: "D’épais contours noirs qui divisent un mur blanc en champs géométriques à redents, remplis de couleurs vives en aplat."
 swatch: ["#1A1A1A", "#F5F3EC", "#F2B90F", "#D2342B", "#2B6CB0"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"85305d85"}
 ---

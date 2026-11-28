@@ -4,8 +4,6 @@ dimension: style
 name: "ニューウェーブSF"
 summary: "宇宙空間から内面の空間へ。溶ける地平線、夢の論理で成り立つ風景、サイケデリックな色面。"
 swatch: ["#2B1B3F", "#D9483B", "#E8B04A", "#3F8F8A", "#F1E4D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9801f1a2"}
 ---

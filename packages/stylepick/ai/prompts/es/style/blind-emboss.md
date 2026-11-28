@@ -4,8 +4,6 @@ dimension: style
 name: "Gofrado en seco"
 summary: "Imágenes en relieve sobre papel blanco grueso sin tinta, visibles solo por las sombras suaves del relieve bajo luz rasante."
 swatch: ["#FBFAF7", "#ECE9E2", "#CFCBC2", "#A8A39A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fa1a638b"}
 ---

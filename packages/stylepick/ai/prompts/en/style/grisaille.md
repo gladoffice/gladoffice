@@ -4,8 +4,6 @@ dimension: style
 name: "Grisaille"
 summary: "A painting entirely in greys, modelled to look like carved stone relief."
 swatch: ["#E4E2DD", "#B5B2AB", "#7D7A74", "#4A4844", "#26241F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

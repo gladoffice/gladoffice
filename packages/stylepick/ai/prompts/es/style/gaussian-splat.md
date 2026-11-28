@@ -4,8 +4,6 @@ dimension: style
 name: "Gaussian splatting"
 summary: "Captura 3D con Gaussian splatting: centro fotorrealista, bordes disueltos en elipses translúcidas de color, fragmentos flotantes y manchas, con vacío alrededor."
 swatch: ["#101114", "#C9B79C", "#5E7A6A", "#B8C7D9", "#D9708F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7ed96cda"}
 ---

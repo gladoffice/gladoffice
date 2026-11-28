@@ -4,8 +4,6 @@ dimension: style
 name: "채색 유럽 만화 앨범"
 summary: "과슈와 아크릴로 화면 전체를 칠한 칸에 영화 같은 넓은 구도, 분위기 있는 빛, 차분한 흙빛의 정교한 배경을 담아요."
 swatch: ["#3B3A36", "#7A6A55", "#B89C72", "#4E6B73", "#C2462E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"275b8bf2"}
 ---

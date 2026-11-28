@@ -4,8 +4,6 @@ dimension: style
 name: "Museo y galería"
 summary: "Espacio blanco, la obra como único color, tipografía estricta sobre una retícula modular y pies de foto escritos como cartelas."
 swatch: ["#FAFAF7", "#1A1A1A", "#9A9893", "#D9D5CC", "#B23A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2fb992eb"}
 ---

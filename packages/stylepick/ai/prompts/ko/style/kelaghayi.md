@@ -4,8 +4,6 @@ dimension: style
 name: "켈라가이 실크"
 summary: "작은 목판으로 왁스 방염한 물방울형 부타 무늬가 줄지어 있고 짙은 빨강, 사프란색, 검정으로 염색한 정사각형 실크 스카프."
 swatch: ["#8E1F2A", "#E0A43A", "#1E1B1C", "#F4EDE2", "#6E7F45"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fc80f375"}
 ---

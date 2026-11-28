@@ -4,8 +4,6 @@ dimension: style
 name: "Bandhani"
 summary: "Tela teñida por atado cubierta de miles de pequeños puntos pálidos que forman ondas, rombos y medallones sobre rojo vivo, azafrán o verde."
 swatch: ["#C8102E", "#F2A900", "#B5175E", "#1E6B3C", "#FBEFD5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6b8cd9ae"}
 ---

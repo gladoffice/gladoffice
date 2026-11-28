@@ -4,8 +4,6 @@ dimension: style
 name: "パトラの経緯絣"
 summary: "染めた経糸と緯糸が重なり、小さな象、オウム、花を精緻な階段状の格子で表す絹の経緯絣です。"
 swatch: ["#9E1B22", "#1C1A1A", "#F3E9D6", "#E3A21A", "#2F6B3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"251179b0"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Kantha stitch"
 summary: "Layers of soft worn cotton held by dense rows of small running stitches that ripple the surface, with stitched flowers, fish and vines."
 swatch: ["#F1E6D0", "#B23A2E", "#2E4A7A", "#5E7F4F", "#D9A441"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

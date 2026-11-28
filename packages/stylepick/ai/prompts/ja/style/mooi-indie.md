@@ -4,8 +4,6 @@ dimension: style
 name: "モーイ・インディ"
 summary: "棚田の上の火山、ヤシの木、静かな水面、柔らかな金色の朝日で、理想化した熱帯風景を描きます。"
 swatch: ["#8DB8D9", "#4E8A3E", "#C9D88A", "#E8C277", "#5A6B7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"62f52714"}
 ---

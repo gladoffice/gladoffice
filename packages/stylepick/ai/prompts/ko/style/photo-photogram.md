@@ -4,8 +4,6 @@ dimension: style
 name: "포토그램"
 summary: "카메라 없이 물체를 인화지에 놓아 짙은 검정 위에 흰색과 회색 실루엣을 남기는 인화예요."
 swatch: ["#141414", "#F2F0EA", "#9A9894", "#4A4947"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"98b03cc9"}
 ---

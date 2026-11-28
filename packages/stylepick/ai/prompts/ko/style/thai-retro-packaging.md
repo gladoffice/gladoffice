@@ -4,8 +4,6 @@ dimension: style
 name: "태국 레트로 패키지"
 summary: "20세기 중반의 라벨과 양철통을 평평한 빨강, 초록, 금색, 크림색으로 만들고 덩굴 테두리, 메달리온, 동물 마스코트를 더해요."
 swatch: ["#C62F2B", "#1F6B45", "#D6A83A", "#F2E8CF", "#1E2F5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"65f61bf7"}
 ---

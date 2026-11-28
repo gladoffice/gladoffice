@@ -4,8 +4,6 @@ dimension: style
 name: "Fachwerk half-timbering"
 summary: "Dark oak frames with crosses and curved braces over pale plaster, jettied storeys and steep roofs of German and Alsatian towns."
 swatch: ["#3A2A1E", "#F1EADB", "#C98E4E", "#9C3B2C", "#6E7B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

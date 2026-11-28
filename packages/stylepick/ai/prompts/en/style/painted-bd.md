@@ -4,8 +4,6 @@ dimension: style
 name: "Painted European comic album"
 summary: "Fully painted panels in gouache and acrylic: cinematic wide frames, moody light and detailed settings in muted earth tones."
 swatch: ["#3B3A36", "#7A6A55", "#B89C72", "#4E6B73", "#C2462E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

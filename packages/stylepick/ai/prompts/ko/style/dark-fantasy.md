@@ -4,8 +4,6 @@ dimension: style
 name: "다크 판타지"
 summary: "폐허, 뒤틀린 나무와 차가운 안개를 저채도 회녹색으로 그리고, 탁한 잿불 빨강 하나와 약하고 퍼지는 빛을 더해요."
 swatch: ["#1A1C1E", "#3C4038", "#6B6A5C", "#8A8F94", "#6E2B24"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"892087f2"}
 ---

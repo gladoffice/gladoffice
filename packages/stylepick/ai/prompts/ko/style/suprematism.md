@@ -4,8 +4,6 @@ dimension: style
 name: "절대주의"
 summary: "대상을 평평한 사각형, 막대, 원으로 줄여 넓은 흰 바탕 위에 비스듬히 띄워요."
 swatch: ["#F4F1EA", "#1B1B1B", "#C8322B", "#2D4FA0", "#E7B934"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"71cc18fd"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "カセット・フューチャリズム"
 summary: "1980年頃に想像された未来。ベージュの操作卓、緑のCRT画面、トグルスイッチ、テープ装置を使います。"
 swatch: ["#D8CFB8", "#8C8A80", "#3A3F3A", "#7CFF6B", "#F2A33A"]
-winsBack: [cyan-neon-on-black, mono-costume]
-finish: [matte]
 tier: short
 source: {"prompt":"5ce32f78"}
 ---

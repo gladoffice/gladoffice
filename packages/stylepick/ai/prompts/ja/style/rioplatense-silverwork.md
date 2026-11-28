@@ -4,8 +4,6 @@ dimension: style
 name: "ラプラタ地方の銀細工"
 summary: "マテ茶器、帯のコイン、鞘、鐙の打ち出しと彫金の銀。密なアカンサスの唐草に小さな金のアクセント。"
 swatch: ["#C9CCCF", "#8A8F94", "#C9A245", "#3A2A1E", "#1C1A17"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"838b2b3e"}
 ---

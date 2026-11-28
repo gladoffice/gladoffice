@@ -4,8 +4,6 @@ dimension: style
 name: "애쿼틴트"
 summary: "옅은 회색부터 검정까지 단계적으로 부식시킨 고운 입자의 평평한 명암 면으로, 금속판에서 찍은 먹 워시처럼 보여요."
 swatch: ["#F1EADB", "#1E1B18", "#5B5650", "#A39C90", "#7A5C3E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b7722f45"}
 ---

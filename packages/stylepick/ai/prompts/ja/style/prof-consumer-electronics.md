@@ -4,8 +4,6 @@ dimension: style
 name: "家電・電子機器"
 summary: "無地のシームレスペーパー上の製品1つ、ガラスと金属の精密な反射、最小限の書体、大きな仕様の数値。1画面に1つの特徴を見せます。"
 swatch: ["#F5F5F7", "#1D1D1F", "#8E9196", "#2F6FED"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9cbbe5e3"}
 ---

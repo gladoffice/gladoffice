@@ -4,8 +4,6 @@ dimension: style
 name: "Película instantánea"
 summary: "Instantáneas cuadradas de foco suave en pasteles desvaídos hacia cian y magenta, dentro de un marco blanco."
 swatch: ["#F4EFE4", "#9FCFD0", "#E7A9B8", "#D9C78E", "#5E6E7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9164805d"}
 ---

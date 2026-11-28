@@ -4,8 +4,6 @@ dimension: style
 name: "波斯地毯"
 summary: "手工打结的羊毛绒毯，中央大团花，满地棕榈花纹和缠枝，外圈多层护边。"
 swatch: ["#8C1C1C", "#1F2D5A", "#F1E4C8", "#D9A03F", "#2F5D50"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3f6da401"}
 ---

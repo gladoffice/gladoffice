@@ -4,8 +4,6 @@ dimension: style
 name: "사진가"
 summary: "화면을 가득 채우는 사진, 이름과 카운터만 남긴 인터페이스, 차분한 서체와 프로젝트별로 묶은 작업."
 swatch: ["#FFFFFF", "#111111", "#9B9B9B", "#EDEDED"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d73532e9"}
 ---

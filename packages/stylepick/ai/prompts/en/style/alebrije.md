@@ -4,8 +4,6 @@ dimension: style
 name: "Oaxacan carved fantasy figures"
 summary: "Hand-carved wooden fantasy creatures, painted a bright base colour and covered in dense contrasting dots and stripes."
 swatch: ["#D81B60", "#00A6B4", "#F9C80E", "#F86624", "#662E9B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

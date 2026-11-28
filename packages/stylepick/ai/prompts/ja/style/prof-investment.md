@@ -4,8 +4,6 @@ dimension: style
 name: "投資運用"
 summary: "深い緑かネイビー、落ち着いたセリフ体の見出し、厳密なグリッドの繊細なグラフ。取引画面の代わりに静かな建築を見せます。"
 swatch: ["#0E3B34", "#F2F2EE", "#5F6A6A", "#9DB5A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee69986e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "아르 누보"
 summary: "흐르는 채찍 곡선, 장식적인 꽃 프레임과 차분한 금색, 세이지, 더스티 로즈를 써요."
 swatch: ["#F3EBD9", "#3A3F2E", "#B8945A", "#8FA382", "#C9908A"]
-winsBack: []
-finish: [metallic]
 tier: full
 source: {"prompt":"15945b9e"}
 ---

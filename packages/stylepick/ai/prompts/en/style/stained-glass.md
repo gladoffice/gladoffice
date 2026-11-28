@@ -4,8 +4,6 @@ dimension: style
 name: "Stained glass"
 summary: "Jewel-coloured glass panes divided by dark lead lines, glowing with light from behind."
 swatch: ["#13161C", "#2A62B8", "#C8352B", "#E6B33A", "#3E8E5A"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

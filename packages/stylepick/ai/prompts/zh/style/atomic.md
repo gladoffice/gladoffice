@@ -4,8 +4,6 @@ dimension: style
 name: "原子时代"
 summary: "回旋镖、星爆和肾形，绿松石配橘色，五十年代的乐观。"
 swatch: ["#F6EEDC", "#2B3A42", "#2FB5A9", "#F28C38", "#E8C547"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"9733a7b0"}
 ---

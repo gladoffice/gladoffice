@@ -4,8 +4,6 @@ dimension: style
 name: "라테 스톤 기둥 디자인"
 summary: "가늘어지는 기둥 몸체 위에 넓은 반구형 기둥머리를 얹은 라테 형태의 새 콘크리트 기둥을 현대 건물에 적용해요."
 swatch: ["#B8B2A7", "#6E6A63", "#2E6B4F", "#2C6E9E", "#E7E1D4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"95eea555"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "우화"
 summary: "두 동물, 한 상황, 단순한 바탕을 목판화처럼 명료하게 그려 교훈을 한눈에 읽게 해요."
 swatch: ["#F1E9D8", "#2B2622", "#8A5A3C", "#6F7F4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9e9cb42e"}
 ---

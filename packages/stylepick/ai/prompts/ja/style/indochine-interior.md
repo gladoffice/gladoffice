@@ -4,8 +4,6 @@ dimension: style
 name: "インドシナ風インテリア"
 summary: "濃色の漆塗り木材、籐編み、柄入りセメントタイル、鎧戸。黄土色の壁に熱帯の光が縞状に差す空間。"
 swatch: ["#2E1F17", "#C89B4E", "#E8DCC2", "#5E7A5A", "#9CB8A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9471999f"}
 ---

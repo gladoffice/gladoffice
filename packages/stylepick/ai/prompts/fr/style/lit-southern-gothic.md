@@ -4,8 +4,6 @@ dimension: style
 name: "Gothique sudiste"
 summary: "Porches qui pourrissent, mousse pendante, brume de chaleur : une immobilité moite et troublante en fin de journée."
 swatch: ["#2E2A24", "#6B6A4E", "#B9A77E", "#8C3F2B", "#D8CFB8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"69fcd24b"}
 ---

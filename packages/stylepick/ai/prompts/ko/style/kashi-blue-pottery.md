@@ -4,8 +4,6 @@ dimension: style
 name: "남아시아 청색 도기"
 summary: "흰 바탕 위에 코발트색과 청록색의 꽃 아라베스크를 붓으로 그리고 투명한 광택 유약을 입힌 타일과 둥근 화병."
 swatch: ["#F6F3EC", "#1D3F8F", "#2BA3B5", "#7FB8D6", "#3B6E3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"13fac63a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Sanskrit kāvya"
 summary: "Monsoon clouds over a palace garden, peacocks on the terrace, lotus ponds and rain-dark mango trees in rich mineral colour."
 swatch: ["#2F3E5C", "#5B7A3A", "#D9A23A", "#B8432F", "#EAD9B5"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

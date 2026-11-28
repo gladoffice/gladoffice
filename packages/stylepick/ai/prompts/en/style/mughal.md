@@ -4,8 +4,6 @@ dimension: style
 name: "Mughal miniature"
 summary: "Fine opaque watercolour, flat tilted space and jewel colours, framed by ruled lines and a wide gold floral border."
 swatch: ["#26619C", "#D9472B", "#C9A04A", "#3D8C5A", "#F2E9D8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

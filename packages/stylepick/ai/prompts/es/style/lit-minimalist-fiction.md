@@ -4,8 +4,6 @@ dimension: style
 name: "Narrativa minimalista"
 summary: "Cocinas y estacionamientos corrientes a plena luz del día, sin nada de más en el encuadre."
 swatch: ["#ECEAE4", "#5B6066", "#A9B0B5", "#C7A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1a1e7a4e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "新中華スタイル"
 summary: "静かな現代空間に、濃い木の格子、水墨のアクセント、青磁色、落ち着いた赤、広い無地の壁を組み合わせます。"
 swatch: ["#F3EFE6", "#3B2A20", "#A9C2B2", "#9E3B2E", "#2E2E2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"35f9cbf6"}
 ---

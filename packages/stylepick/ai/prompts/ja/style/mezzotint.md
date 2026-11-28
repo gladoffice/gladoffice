@@ -4,8 +4,6 @@ dimension: style
 name: "メゾチント"
 summary: "ビロードのような黒地から、削りと磨きで形を光へ浮かび上がらせ、長く柔らかな階調で表します。"
 swatch: ["#120F0D", "#3A322C", "#8C7F70", "#E8DFCC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c7e43668"}
 ---

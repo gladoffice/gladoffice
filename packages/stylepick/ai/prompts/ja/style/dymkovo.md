@@ -4,8 +4,6 @@ dimension: style
 name: "ディムコヴォの土人形"
 summary: "手で成形したずんぐりした動物の土人形です。チョークのような白地に、鮮やかな点、輪、波線、格子を描きます。"
 swatch: ["#FAF8F2", "#E23B2E", "#F2A428", "#2E63C4", "#3EA05A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c1865a8d"}
 ---

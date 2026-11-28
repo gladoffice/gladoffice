@@ -4,8 +4,6 @@ dimension: style
 name: "Kikoi stripes"
 summary: "Handwoven coastal cotton: a plain field edged with bands of narrow and wide stripes and finished with twisted fringes."
 swatch: ["#F4EFE3", "#2C6E9B", "#E07A5F", "#D9C29C", "#1E3D59"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Folk art"
 summary: "Flat, symmetrical flowers, birds and vines painted by hand in bright pure colours, with naive proportions and repeated borders."
 swatch: ["#F6EFE0", "#2A2320", "#C8322B", "#1F5A9E", "#E8B32C"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 ---
 

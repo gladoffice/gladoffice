@@ -4,8 +4,6 @@ dimension: style
 name: "ポップアート"
 summary: "1960年代の古典的なポップアート。太い黒の輪郭線、フラットな原色、ベンデイドット、コミックの吹き出し、そして大胆に繰り返される肖像や製品です。"
 swatch: ["#FFFBF0", "#111111", "#E3262E", "#FFD400", "#1E63C6"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"4303dfd5"}
 ---

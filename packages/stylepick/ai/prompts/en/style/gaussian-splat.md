@@ -4,8 +4,6 @@ dimension: style
 name: "Gaussian splat"
 summary: "A 3D gaussian-splat capture: photoreal at the centre, edges dissolving into translucent coloured ellipses, floaters and smears, void beyond."
 swatch: ["#101114", "#C9B79C", "#5E7A6A", "#B8C7D9", "#D9708F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

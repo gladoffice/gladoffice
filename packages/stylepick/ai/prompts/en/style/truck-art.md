@@ -4,8 +4,6 @@ dimension: style
 name: "Truck art"
 summary: "Every surface panelled and filled with saturated flowers, peacocks and borders, plus reflective tape and mirror pieces."
 swatch: ["#D6246E", "#F5C518", "#1E9E5A", "#2F9FD6", "#D7261E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

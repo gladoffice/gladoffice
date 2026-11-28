@@ -4,8 +4,6 @@ dimension: style
 name: "습지 갈대 건축"
 summary: "갈대 다발 아치와 엮은 돗자리로 만든 원통형 볼트의 큰 공간이 고요한 습지 물가에 자리해요."
 swatch: ["#D8B878", "#A88446", "#5E4A2C", "#9CB7B4", "#F2E6C9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1aac0583"}
 ---

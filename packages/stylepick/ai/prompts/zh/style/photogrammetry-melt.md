@@ -4,8 +4,6 @@ dimension: style
 name: "三维地图融化"
 summary: "场景变成坏掉的卫星三维网格：糊团的树、下垂的屋顶、顺墙拉长的贴图、破洞和切边。"
 swatch: ["#6F7A5A", "#A79C86", "#3E4A3A", "#C9C4B8", "#8AA0B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"98153c9d"}
 ---

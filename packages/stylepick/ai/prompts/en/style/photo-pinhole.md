@@ -4,8 +4,6 @@ dimension: style
 name: "Pinhole photo"
 summary: "Everything equally soft from near to far, a heavy dark vignette and ghosts of anything that moved."
 swatch: ["#C8C2B4", "#8A8578", "#4B4840", "#22211E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

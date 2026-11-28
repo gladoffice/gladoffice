@@ -4,8 +4,6 @@ dimension: style
 name: "법률 사무소"
 summary: "짙은 네이비와 차콜, 절제된 세리프 서체, 신중함과 신뢰를 전하는 넓은 여백."
 swatch: ["#F6F4EF", "#1F2A44", "#4A4F57", "#B8A67E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f86be3b9"}
 ---

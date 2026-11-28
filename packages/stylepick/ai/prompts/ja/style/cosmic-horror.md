@@ -4,8 +4,6 @@ dimension: style
 name: "宇宙的恐怖"
 summary: "病的な空に巨大であり得ない形、触手状の形態、押しつぶすような尺度感を配し、流血なしで不安を生み出します。"
 swatch: ["#0E1410", "#7FA36B", "#2D3B2E", "#C9D6A3", "#4B3A5C"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"0791011d"}
 ---

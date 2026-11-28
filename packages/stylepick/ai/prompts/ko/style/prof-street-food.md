@@ -4,8 +4,6 @@ dimension: style
 name: "길거리 음식"
 summary: "강렬하게 충돌하는 색의 손그림 간판, 김과 불꽃 속에서 조리 중인 음식, 의도적으로 북적이는 큰 사진 메뉴판."
 swatch: ["#FFF4D6", "#E63B2E", "#FFC21A", "#1F7A4D", "#22201E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7616fa77"}
 ---

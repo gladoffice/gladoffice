@@ -4,8 +4,6 @@ dimension: style
 name: "아가세케 감아 짠 바구니"
 summary: "뾰족한 뚜껑의 키 큰 사이잘 바구니로, 촘촘한 바느질과 천연 짚색 위의 가는 검정·녹슨 색 지그재그를 써요."
 swatch: ["#E3CFA0", "#C2A56B", "#1C1A18", "#9A4A2C", "#F5EEDD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3d9d97db"}
 ---

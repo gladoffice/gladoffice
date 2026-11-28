@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture sur soie à la gutta"
 summary: "Des teintures lumineuses sur soie blanche tendue, contenues par de fins cernes de gutta et fondues doucement dans chaque forme."
 swatch: ["#F8F6F2", "#D63C6B", "#2E7FC0", "#F2B544", "#4FA36B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"93d25fe5"}
 ---

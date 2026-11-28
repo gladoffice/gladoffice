@@ -4,8 +4,6 @@ dimension: style
 name: "Dieselpunk"
 summary: "Heavy riveted 1930s–40s machines in sepia, gunmetal and smoke, seen from below."
 swatch: ["#3A3A36", "#8A8578", "#B07A3C", "#D8C9A3", "#5B2E22"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "プラナカンのタイル"
 summary: "浮き彫りのパステル色のマヨリカタイル、ピンクと緑のニョニャ磁器、華やかなショップハウスのファサード細部です。"
 swatch: ["#F6E7EC", "#E58FA6", "#7FB89A", "#3E6FA8", "#F2D16B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"89ba54a6"}
 ---

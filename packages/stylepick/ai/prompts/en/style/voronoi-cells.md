@@ -4,8 +4,6 @@ dimension: style
 name: "Voronoi cells"
 summary: "The subject broken into irregular convex cells, small along edges and large in calm areas, each one flat colour."
 swatch: ["#F2F0EB", "#264653", "#2A9D8F", "#E9C46A", "#E76F51"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

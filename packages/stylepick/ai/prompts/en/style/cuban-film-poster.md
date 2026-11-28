@@ -4,8 +4,6 @@ dimension: style
 name: "Cuban film posters"
 summary: "Screen-printed posters in a few flat inks, built on one surprising visual metaphor and bold simplified shapes."
 swatch: ["#E63946", "#F1FAEE", "#1D3557", "#F4A261", "#111111"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

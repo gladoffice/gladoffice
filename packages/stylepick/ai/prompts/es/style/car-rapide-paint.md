@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura de autobús car rapide"
 summary: "Viejos minibuses en amarillo girasol y azul cielo, con bordes pintados a mano de franjas, estrellas, flores y pequeños paisajes."
 swatch: ["#F4C21B", "#3A8FD0", "#E8EEF2", "#C62D2D", "#1E5E3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"47a395ca"}
 ---

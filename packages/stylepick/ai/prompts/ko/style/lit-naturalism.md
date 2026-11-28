@@ -4,8 +4,6 @@ dimension: style
 name: "자연주의 문학"
 summary: "혹독한 일터를 미화 없이 보여 줘요. 연기, 석탄 먼지, 어둡고 회색인 빛, 묵직한 목탄의 검정."
 swatch: ["#2E2E2C", "#55534D", "#7D776B", "#A39886", "#6B3A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8cbdcd7"}
 ---

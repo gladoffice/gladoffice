@@ -4,8 +4,6 @@ dimension: style
 name: "非洲未来主义文学"
 summary: "用非洲织物几何构成的发光未来城市，衬在深邃的宇宙天空下。"
 swatch: ["#14122B", "#E0A526", "#C2452D", "#2A9D8F", "#6A4C93"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"2a8c5745"}
 ---

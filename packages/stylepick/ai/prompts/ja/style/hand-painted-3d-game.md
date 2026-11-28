@@ -4,8 +4,6 @@ dimension: style
 name: "手描きテクスチャの3Dゲームアート"
 summary: "手描きテクスチャ、描き込んだ明暗、大きすぎる小道具、暖かく鮮やかな色を持つ、太く誇張された3D形状。"
 swatch: ["#F2B84B", "#4FA36B", "#3A6FB0", "#C2553A", "#F5EBD7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7e5fdb06"}
 ---

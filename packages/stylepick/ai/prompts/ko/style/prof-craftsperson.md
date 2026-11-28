@@ -4,8 +4,6 @@ dimension: style
 name: "독립 공예가"
 summary: "비스듬한 빛 아래 손과 도구의 제작 과정 사진, 재료 본연의 색, 손으로 만든 표식 하나를 써요."
 swatch: ["#EFE7DA", "#8A5A3C", "#3B3A36", "#A3A07A", "#D7C3A3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a6d7ade8"}
 ---

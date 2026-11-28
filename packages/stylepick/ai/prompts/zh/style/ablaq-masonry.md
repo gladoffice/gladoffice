@@ -4,8 +4,6 @@ dimension: style
 name: "黑白相间石砌"
 summary: "浅色石灰岩与深色玄武岩一层层交替砌墙，拱券双色咬合。"
 swatch: ["#E9DFC9", "#2B2A28", "#B7643F", "#C9B28F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ffbd8985"}
 ---

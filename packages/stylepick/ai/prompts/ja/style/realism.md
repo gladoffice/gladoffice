@@ -4,8 +4,6 @@ dimension: style
 name: "リアリズム"
 summary: "日常の場面をありのままに描く絵画。土の配色、飾らない日光、率直な筆致、使い込まれた素材。"
 swatch: ["#5B4A36", "#8C7A5A", "#6B6F5A", "#C9BCA0", "#2E2A24"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"059c2a09"}
 ---

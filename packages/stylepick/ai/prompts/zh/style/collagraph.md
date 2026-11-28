@@ -4,8 +4,6 @@ dimension: style
 name: "拼贴版画"
 summary: "用卡纸、布、绳子和砂粘成的版印出，每种材料留下自己的肌理和压凸边缘。"
 swatch: ["#EFE8DA", "#3A3530", "#8C6A4A", "#5F7266", "#C7B9A3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d95d4842"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ハンドレタリング"
 summary: "打ち込まずに描く言葉。弾むような筆やマーカーの文字に複数の書体を混ぜ、帯、スワッシュ、小さな落書きを添えます。"
 swatch: ["#FBF6EC", "#26221F", "#E2563F", "#2F7D74", "#F2B33D"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"8d17fc29"}
 ---

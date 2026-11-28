@@ -4,8 +4,6 @@ dimension: style
 name: "自白派诗歌"
 summary: "窗边柔光里的私密房间：摊开的日记、没整理的床，安静而不设防。"
 swatch: ["#EFE6DA", "#3A3A44", "#9C8E80", "#B66A5B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c90b118b"}
 ---

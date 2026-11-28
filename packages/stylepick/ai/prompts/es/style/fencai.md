@@ -4,8 +4,6 @@ dimension: style
 name: "Porcelana de la familia rosa"
 summary: "Esmaltes suaves y opacos en rosa, verde y amarillo sobre porcelana blanca: peonías sombreadas, mariposas y melocotones."
 swatch: ["#FBF8F2", "#E7A3B4", "#A9C9A0", "#F0D27A", "#B9A3CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c4ae1025"}
 ---

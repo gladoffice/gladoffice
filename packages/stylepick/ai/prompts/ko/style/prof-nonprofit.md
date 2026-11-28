@@ -4,8 +4,6 @@ dimension: style
 name: "비영리 단체"
 summary: "희망적인 다큐멘터리 사진, 따뜻하고 밝은 바탕, 기부 요청을 위한 행동 색 하나, 큰 수치 몇 개로 보여 주는 성과."
 swatch: ["#FFF8EE", "#E07A3F", "#2F5D50", "#F2C14E", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f44546d"}
 ---

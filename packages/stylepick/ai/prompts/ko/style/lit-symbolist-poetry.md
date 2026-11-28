@@ -4,8 +4,6 @@ dimension: style
 name: "상징주의 시"
 summary: "황혼, 거울, 백합, 베일이 보라 안개에 녹아들며 직접 말하기보다 암시해요."
 swatch: ["#3B3550", "#6E5E8C", "#B7A9C9", "#E4DCE8", "#8A9A86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0e3def19"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Mosaicos florales de silleta"
 summary: "Miles de flores frescas compactadas en un marco de madera forman un diseño plano de bloques nítidos rojos, amarillos, blancos y morados."
 swatch: ["#E2483D", "#F2C230", "#F5F2EA", "#8E44AD", "#3E8E4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"85fcd6ef"}
 ---

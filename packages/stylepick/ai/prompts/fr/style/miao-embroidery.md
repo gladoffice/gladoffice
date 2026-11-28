@@ -4,8 +4,6 @@ dimension: style
 name: "Broderie miao"
 summary: "Broderie dense de papillons, poissons et spirales aux fils vifs sur une toile indigo presque noire."
 swatch: ["#1C1F33", "#C62A3A", "#E8B23A", "#2F8F5B", "#E05A9A"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"b286306e"}
 ---

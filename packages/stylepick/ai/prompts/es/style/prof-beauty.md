@@ -4,8 +4,6 @@ dimension: style
 name: "Belleza y cosmética"
 summary: "Paletas suaves de rosa rubor y tonos nude, texturas brillantes de productos en primer plano y composiciones espaciosas y tranquilas."
 swatch: ["#FBF4F0", "#EAC7C0", "#C98B7A", "#3B2A2A", "#F5E6DA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"606d5f9e"}
 ---

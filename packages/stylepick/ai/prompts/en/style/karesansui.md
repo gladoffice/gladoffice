@@ -4,8 +4,6 @@ dimension: style
 name: "Karesansui dry garden"
 summary: "Raked white gravel in lines and rings around a few weathered rocks and low moss, framed by a plain clay wall."
 swatch: ["#E6E2D8", "#B9B3A6", "#6E6A60", "#5F7148", "#A88A62"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

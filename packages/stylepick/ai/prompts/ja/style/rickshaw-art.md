@@ -4,8 +4,6 @@ dimension: style
 name: "リキシャアート"
 summary: "花、鳥、川、街を鮮やかに手描きしたブリキのパネル。点と波形の縁取り、光沢のあるエナメル。"
 swatch: ["#E63946", "#F1C40F", "#2A9D8F", "#1D3557", "#FFFFFF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1d0446da"}
 ---

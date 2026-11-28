@@ -4,8 +4,6 @@ dimension: style
 name: "Impresión térmica de recibo"
 summary: "Tramado negro grueso sobre una tira estrecha de papel térmico brillante, desvaído en el borde y con leves bandas horizontales."
 swatch: ["#F9F9F6", "#1A1A1A", "#7D7D7D", "#E8E6DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a0a9cbe8"}
 ---

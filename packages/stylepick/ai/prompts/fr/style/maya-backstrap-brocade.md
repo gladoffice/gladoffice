@@ -4,8 +4,6 @@ dimension: style
 name: "Brocart maya au métier à ceinture"
 summary: "Rangs d’oiseaux, de losanges, de zigzags et d’étoiles brochés sur coton rouge, bandes violettes, jaunes et vertes."
 swatch: ["#B3202A", "#5B2A86", "#F2C12E", "#1E7B4F", "#F5EFE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"806066b7"}
 ---

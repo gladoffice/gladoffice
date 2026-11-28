@@ -4,8 +4,6 @@ dimension: style
 name: "Encaje ñandutí"
 summary: "Ruedas circulares de encaje de aguja en forma de telaraña, con anillos de pétalos y nudos diminutos, en hilo vivo o blanco sobre fondo oscuro."
 swatch: ["#1E1E24", "#E2483D", "#F2C230", "#2F9C8F", "#F5F2EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"06abe1a2"}
 ---

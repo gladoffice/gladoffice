@@ -4,8 +4,6 @@ dimension: style
 name: "カンボジアのホール絹絣"
 summary: "小さな菱形と格子を深紅、黄土、緑、黒で織る緯絣の絹。縁には糸の太さほどのずれを出します。"
 swatch: ["#7A1E1E", "#C99A2E", "#2F4F3A", "#1C1A17", "#E6D3A3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"abf8c080"}
 ---

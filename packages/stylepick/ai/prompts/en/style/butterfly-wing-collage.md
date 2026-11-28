@@ -4,8 +4,6 @@ dimension: style
 name: "Butterfly-wing collage"
 summary: "Pictures pieced from small cut fragments of butterfly wing, glued edge to edge like mosaic, shimmering on black card."
 swatch: ["#1A1A1A", "#2F6FB3", "#E07A1F", "#6B4A2B", "#E9D9A8"]
-winsBack: []
-finish: [iridescent]
 tier: short
 ---
 

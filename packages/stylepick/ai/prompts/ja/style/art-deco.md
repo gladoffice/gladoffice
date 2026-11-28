@@ -4,8 +4,6 @@ dimension: style
 name: "アール・デコ"
 summary: "対称な放射線、扇形、階段状の形を、深いネイビー、黒、翡翠色に細い金線で描きます。"
 swatch: ["#0F2A3D", "#C9A24A", "#1A1A1A", "#E8DCC2", "#2F5E4E"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"2a971db0"}
 ---

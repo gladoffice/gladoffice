@@ -4,8 +4,6 @@ dimension: style
 name: "Ficción ciberpunk"
 summary: "Una habitación alquilada y estrecha al alba gris sobre una megaciudad interminable: cables enredados, hardware de segunda mano y una pantalla barata."
 swatch: ["#1A1C1E", "#2B3033", "#5E6B63", "#A7B0A8", "#C46A2D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"49a4a02e"}
 ---

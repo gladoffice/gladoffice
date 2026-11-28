@@ -4,8 +4,6 @@ dimension: style
 name: "寓言"
 summary: "两只动物、一个处境、一片素底：木刻般清楚，一眼就看懂其中的道理。"
 swatch: ["#F1E9D8", "#2B2622", "#8A5A3C", "#6F7F4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9e9cb42e"}
 ---

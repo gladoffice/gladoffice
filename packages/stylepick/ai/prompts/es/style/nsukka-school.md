@@ -4,8 +4,6 @@ dimension: style
 name: "Escuela de Nsukka"
 summary: "Pocas curvas que se ensanchan y espirales, en negro o en pigmento terroso, que flotan sobre un amplio fondo blanco vacío."
 swatch: ["#F6F2EA", "#1C1A18", "#8A5A3A", "#C9A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8301ca9"}
 ---

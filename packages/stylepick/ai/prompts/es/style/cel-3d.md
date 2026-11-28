@@ -4,8 +4,6 @@ dimension: style
 name: "3D con cel shading"
 summary: "Formas 3D renderizadas con sombreado duro de dos tonos, contornos de tinta y colores planos saturados, como animación dibujada llevada al 3D."
 swatch: ["#F7F3E8", "#FF6B3D", "#2E9BE6", "#FFD23F", "#1E1E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"80b9e67f"}
 ---

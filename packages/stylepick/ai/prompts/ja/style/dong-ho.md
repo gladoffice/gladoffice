@@ -4,8 +4,6 @@ dimension: style
 name: "ドンホー木版画"
 summary: "貝殻粉を塗った真珠光沢のある紙に、木版の平坦な色を刷ります。天然顔料、丸々とした動物、素朴な村の風景が特徴です。"
 swatch: ["#EDE3CC", "#C0392B", "#2E6B3F", "#E2B13C", "#1E1B18"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fd69803c"}
 ---

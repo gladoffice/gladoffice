@@ -4,8 +4,6 @@ dimension: style
 name: "개인 포트폴리오와 이력서"
 summary: "명확한 한 열 구성, 눈에 띄는 이름 행, 포인트 색 하나와 짧은 사례로 풀어낸 몇 가지 프로젝트."
 swatch: ["#FFFFFF", "#1C1C1E", "#C2410C", "#E7E5E0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"10f1d3d3"}
 ---

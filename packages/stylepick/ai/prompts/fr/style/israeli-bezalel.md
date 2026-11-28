@@ -4,8 +4,6 @@ dimension: style
 name: "École Bezalel"
 summary: "Filigrane du début du XXe siècle et bordures à l’encre de vignes et de grenades, en sable, olive et laiton vieilli."
 swatch: ["#EFE4CC", "#8A5A2B", "#3E5C4A", "#B08D57", "#6B2E2A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"5f276050"}
 ---

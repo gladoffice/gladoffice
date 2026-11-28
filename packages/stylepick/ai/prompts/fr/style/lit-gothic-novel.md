@@ -4,8 +4,6 @@ dimension: style
 name: "Roman gothique"
 summary: "Un manoir en ruine la nuit, une seule fenêtre éclairée à la bougie, les ombres d’un vieux frontispice gravé."
 swatch: ["#1B1A1F", "#3B3540", "#8C7B6B", "#D9C9A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5d7e9bd0"}
 ---

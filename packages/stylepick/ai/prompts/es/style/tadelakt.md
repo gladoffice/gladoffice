@@ -4,8 +4,6 @@ dimension: style
 name: "Revestimiento tadelakt"
 summary: "Revestimiento continuo de cal bruñido con piedra y jabón de aceite de oliva, en un tono tierra por estancia, con brillo suave y bordes redondeados."
 swatch: ["#C98F78", "#DCC2A2", "#B9824D", "#6E4A3A", "#EFE7DC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"da7085e3"}
 ---

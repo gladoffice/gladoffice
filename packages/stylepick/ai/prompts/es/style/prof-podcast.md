@@ -4,8 +4,6 @@ dimension: style
 name: "Podcast"
 summary: "Una portada cuadrada legible incluso en miniatura: un color intenso, una forma y una lista de episodios con ritmo constante."
 swatch: ["#FF6B35", "#1D1D1F", "#F2EDE4", "#3A5BA0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f1defa77"}
 ---

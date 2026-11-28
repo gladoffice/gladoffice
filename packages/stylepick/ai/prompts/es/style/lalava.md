@@ -4,8 +4,6 @@ dimension: style
 name: "Amarres lalava con cordón de coco"
 summary: "Cordón de fibra de coco enrollado en vigas formando rombos y chevrones apretados, en marrón claro y negro."
 swatch: ["#B98E5A", "#2A211B", "#E2CBA0", "#6E4E32"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3f2b78fa"}
 ---

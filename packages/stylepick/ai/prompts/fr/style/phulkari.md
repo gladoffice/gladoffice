@@ -4,8 +4,6 @@ dimension: style
 name: "Phulkari"
 summary: "De longs points de reprise en soie floche brillante forment des losanges serrés qui luisent sur un coton grossier rouge rouille."
 swatch: ["#8E3B24", "#F2B705", "#E87A1E", "#F7F1E1", "#5A2318"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ae98a787"}
 ---

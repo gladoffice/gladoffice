@@ -4,8 +4,6 @@ dimension: style
 name: "핀홀 사진"
 summary: "가까운 곳부터 먼 곳까지 똑같이 부드럽고 강한 어두운 비네팅과 움직인 것의 잔상이 남아요."
 swatch: ["#C8C2B4", "#8A8578", "#4B4840", "#22211E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"defc3cdc"}
 ---

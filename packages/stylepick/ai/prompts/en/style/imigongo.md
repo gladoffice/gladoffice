@@ -4,8 +4,6 @@ dimension: style
 name: "Imigongo"
 summary: "Raised geometric relief panels of spirals, zigzags and nested diamonds, painted matte black, white, rust and ochre."
 swatch: ["#141414", "#F3EFE6", "#9E3B22", "#C98B3A", "#6B5E52"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

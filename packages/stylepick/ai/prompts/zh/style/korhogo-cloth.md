@@ -4,8 +4,6 @@ dimension: style
 name: "科霍戈彩绘布"
 summary: "本色窄条棉布上徒手画出成排的黑褐色动物剪影，排线填充，点线镶边。"
 swatch: ["#E9DFC8", "#2A211B", "#6E4A2E", "#B39A74"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8298a5b1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "液态铬"
 summary: "镜面般明亮的熔融金属，像水银一样流动、泛起涟漪、滴落和飞溅，平滑的流体形态映出简单的摄影棚天空。"
 swatch: ["#E9ECF1", "#101216", "#3E5C88", "#8E98A6", "#D9C2A7"]
-winsBack: []
-finish: [chrome]
 tier: full
 source: {"prompt":"86dc95c0"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "쿠바 영화 포스터"
 summary: "몇 가지 단색 잉크로 실크스크린 인쇄한 포스터예요. 뜻밖의 시각적 은유 하나와 대담하게 단순화한 형태로 구성해요."
 swatch: ["#E63946", "#F1FAEE", "#1D3557", "#F4A261", "#111111"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5c12e457"}
 ---

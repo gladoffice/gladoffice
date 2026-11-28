@@ -4,8 +4,6 @@ dimension: style
 name: "坎大哈细绣"
 summary: "浅色细棉布上只用一种丝线，按经纬数纱绣出缎面，组成几何团花、星形和三角。"
 swatch: ["#F7F4EE", "#B65A4A", "#D9A6A0", "#4C5C7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"172e642d"}
 ---

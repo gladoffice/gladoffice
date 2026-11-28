@@ -4,8 +4,6 @@ dimension: style
 name: "미국 루미니즘"
 summary: "옅은 금빛의 광활하고 흐릿한 하늘 아래 거울처럼 잔잔한 물을 그리고, 붓자국을 감춰 완전한 고요를 표현해요."
 swatch: ["#F3E6C4", "#E9C77E", "#BFC7C2", "#7F8C8A", "#3F4A4C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8a877be3"}
 ---

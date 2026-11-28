@@ -4,8 +4,6 @@ dimension: style
 name: "新客观主义"
 summary: "冷静的锐焦写实：珐琅般光滑的表面、孤立的物品、平光与克制的灰调。"
 swatch: ["#D9D4C7", "#4A5560", "#8C8F7E", "#B5543C", "#1F2226"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"67bed5d4"}
 ---

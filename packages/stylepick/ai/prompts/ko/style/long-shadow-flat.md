@@ -4,8 +4,6 @@ dimension: style
 name: "긴 그림자 플랫 디자인"
 summary: "채도 높은 사각형이나 원형 바탕 위 평면 아이콘. 각각 길고 단단한 45도 그림자가 가장자리 밖으로 뻗어요."
 swatch: ["#2EB398", "#E74C3C", "#F1C40F", "#3498DB", "#2C3E50"]
-winsBack: [hard-offset-shadow, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"3247e52e"}
 ---

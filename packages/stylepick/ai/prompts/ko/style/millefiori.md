@@ -4,8 +4,6 @@ dimension: style
 name: "베네치아 밀레피오리 유리"
 summary: "무늬 있는 유리봉 단면을 작은 꽃과 별처럼 빽빽하게 놓고 빛이 통하는 하나의 광택 표면으로 녹여 붙여요."
 swatch: ["#1D3E9E", "#D23A2F", "#F5F3EE", "#2BB3B1", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"77c4e419"}
 ---

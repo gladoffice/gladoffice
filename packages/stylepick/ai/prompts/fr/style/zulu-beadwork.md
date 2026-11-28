@@ -4,8 +4,6 @@ dimension: style
 name: "Perlage zoulou"
 summary: "Des panneaux plats de perles de verre sur fond blanc, triangles, losanges et rayures nets en blocs de couleurs vives."
 swatch: ["#F7F6F2", "#D62828", "#1D3557", "#F4A261", "#2A9D8F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"adfb0abc"}
 ---

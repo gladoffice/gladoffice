@@ -4,8 +4,6 @@ dimension: style
 name: "色粉"
 summary: "有色纸上的色粉笔触，粉状柔和，部分边缘揉开，部分被纸纹打断。"
 swatch: ["#3F4A5A", "#F2C6B4", "#A8C8D8", "#F6E3A1", "#C9A3C7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cef04804"}
 ---

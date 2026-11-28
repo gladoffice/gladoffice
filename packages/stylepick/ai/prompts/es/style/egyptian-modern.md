@@ -4,8 +4,6 @@ dimension: style
 name: "Gráfica egipcia contemporánea"
 summary: "Los rótulos pintados a mano de El Cairo y los colores de carteles de cine desvaídos: turquesa blanqueado por el sol, ocre y rojo ladrillo."
 swatch: ["#2FA4A9", "#D9A23A", "#C8462C", "#F1E4C8", "#1D1D1D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"30c305cf"}
 ---

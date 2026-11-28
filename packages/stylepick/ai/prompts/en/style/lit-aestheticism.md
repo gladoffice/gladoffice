@@ -4,8 +4,6 @@ dimension: style
 name: "Aestheticism"
 summary: "A lily in a blue-and-white vase, a peacock feather and gold-leaf panels arranged purely for beauty."
 swatch: ["#EFE7D2", "#9AA58A", "#2E5E6B", "#C8A85A", "#2B2A26"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

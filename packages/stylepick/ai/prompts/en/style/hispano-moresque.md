@@ -4,8 +4,6 @@ dimension: style
 name: "Hispano-Moresque lustreware"
 summary: "Creamy tin-glazed dishes painted in golden-copper lustre with a few cobalt accents: vine leaves, dotted grounds, concentric bands."
 swatch: ["#F1E9D6", "#B07A2A", "#8A5520", "#24438A"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

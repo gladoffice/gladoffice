@@ -4,8 +4,6 @@ dimension: style
 name: "쿠바 시가 라벨 석판화"
 summary: "작은 열대 풍경을 금색 양각 세공 테두리와 동전 같은 인장으로 둘러싸고 빨강, 금색, 짙은 녹색으로 인쇄해요."
 swatch: ["#7A1E22", "#C9A245", "#1F3D2E", "#F1E6C8", "#2B2420"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"597156be"}
 ---

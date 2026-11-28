@@ -4,8 +4,6 @@ dimension: style
 name: "컬러 필름 사진"
 summary: "따뜻한 35mm 컬러 네거티브 느낌에 미세 입자, 부드러운 대비, 은은한 할레이션, 스냅 구도를 더해요."
 swatch: ["#EADBC0", "#C7894E", "#7D8F6A", "#3E5361"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6a92e1db"}
 ---

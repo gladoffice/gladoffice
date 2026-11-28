@@ -4,8 +4,6 @@ dimension: style
 name: "ガチャ立ち絵"
 summary: "金のフィリグリーと宝石で飾った物を、渦巻く魔法の光で包む、完成度の高い豪華なイラスト。"
 swatch: ["#1B1340", "#D4A93A", "#7B3FE4", "#22B5C9", "#F4E9FF"]
-winsBack: [glow, saturation-cap]
-finish: [metallic]
 tier: short
 source: {"prompt":"ded32763"}
 ---

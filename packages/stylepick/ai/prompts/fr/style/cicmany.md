@@ -4,8 +4,6 @@ dimension: style
 name: "Maisons peintes de Čičmany"
 summary: "Maisons de rondins sombres peintes de zigzags, triangles, rosaces et rangs de points blancs à la chaux le long des joints."
 swatch: ["#3A2C22", "#F7F5EE", "#5E4836", "#8C8F86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"31ba503e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Fieltro shyrdak"
 summary: "Espirales de cuerno de carnero recortadas en dos fieltros contrastantes y encajadas entre sí, con costuras perfiladas con cordón, rojo contra azul oscuro."
 swatch: ["#B3262E", "#1F3A6E", "#F0E6D2", "#E3A21A", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9b6055fe"}
 ---

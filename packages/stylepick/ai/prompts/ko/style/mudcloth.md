@@ -4,8 +4,6 @@ dimension: style
 name: "머드 클로스"
 summary: "진한 갈색으로 진흙 염색한 면직물 위에 크림색 무늬를 손으로 그리고, 손맛이 남는 격자 패널로 배치해요."
 swatch: ["#3B2A1E", "#E9DFC9", "#8B5A3C", "#1E1A16"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5fb89b84"}
 ---

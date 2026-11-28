@@ -4,8 +4,6 @@ dimension: style
 name: "シンガポールのモザイク遊具"
 summary: "小さな正方形のモザイクタイルとテラゾーで覆ったコンクリートの遊具彫刻。強い日差しの下の橙、赤、黄、白。"
 swatch: ["#E8722C", "#C8352E", "#F2C230", "#F5F1E8", "#D8C3A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0712f1f0"}
 ---

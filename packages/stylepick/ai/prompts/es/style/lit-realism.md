@@ -4,8 +4,6 @@ dimension: style
 name: "Realismo literario"
 summary: "Habitaciones y calles corrientes dibujadas con observación precisa, rayado a pluma, tonos terrosos sobrios y luz diurna de ventana."
 swatch: ["#5A4A3A", "#8C7A62", "#B9A98C", "#E6DCC8", "#3F4A44"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fcf8b2f6"}
 ---

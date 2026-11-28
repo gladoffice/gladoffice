@@ -4,8 +4,6 @@ dimension: style
 name: "ブラウドルックの藍染め"
 summary: "深い藍色のリネンに、木版で防染した白い小枝、点、縁模様が残る、中欧の防染プリントです。"
 swatch: ["#1E2F5C", "#2E4A86", "#F3F0E6", "#8FA3C8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3cc29153"}
 ---

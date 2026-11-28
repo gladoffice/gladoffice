@@ -4,8 +4,6 @@ dimension: style
 name: "Nuevo estilo chino"
 summary: "Espacios modernos y serenos con celosías de madera oscura, detalles de aguada de tinta, celadón y rojo apagado, y amplias paredes vacías."
 swatch: ["#F3EFE6", "#3B2A20", "#A9C2B2", "#9E3B2E", "#2E2E2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"35f9cbf6"}
 ---

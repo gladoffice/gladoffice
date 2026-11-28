@@ -4,8 +4,6 @@ dimension: style
 name: "Ilustración con aerógrafo"
 summary: "Degradados pulverizados ultralisos, reflejos cromados y pequeños destellos estelares en formas brillantes e idealizadas."
 swatch: ["#1B1F4B", "#E2558C", "#F6A04D", "#7FD1E8", "#D9DDE3"]
-winsBack: []
-finish: [gradient, chrome]
 tier: short
 source: {"prompt":"23befcd0"}
 ---

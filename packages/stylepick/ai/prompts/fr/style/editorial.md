@@ -4,8 +4,6 @@ dimension: style
 name: "style magazine"
 summary: "Des pages à l’allure de magazine : de grands titres à empattements, souvent en italique, sur une grille de colonnes avec de généreux espaces blancs, des récits portés par des photos légendées et une palette sobre."
 swatch: ["#F7F4EE", "#151515", "#8C2F1F", "#6B6B66", "#D9D2C5"]
-winsBack: [asymmetry-first, real-imagery]
-finish: [matte]
 tier: full
 source: {"prompt":"bb49e7f3"}
 ---

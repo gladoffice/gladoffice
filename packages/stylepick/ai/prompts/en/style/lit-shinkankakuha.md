@@ -4,8 +4,6 @@ dimension: style
 name: "Shinkankakuha (New Sensationism)"
 summary: "1920s Tokyo of streetcars and blank illuminated sign panels cut into montage strips, with sharp sensory close-ups."
 swatch: ["#D9D7D0", "#7C7F84", "#1F2124", "#D4E04A", "#B23A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

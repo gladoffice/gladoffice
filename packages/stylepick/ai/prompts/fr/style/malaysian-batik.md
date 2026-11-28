@@ -4,8 +4,6 @@ dimension: style
 name: "Batik peint malaisien"
 summary: "De grands hibiscus, feuilles et fougères cernés de cire sur soie, remplis de teintures au pinceau qui se fondent l’une dans l’autre."
 swatch: ["#C7246E", "#1E8C8C", "#F2C230", "#F7EFE6", "#3A2A5A"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"a555092a"}
 ---

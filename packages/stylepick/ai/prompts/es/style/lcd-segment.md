@@ -4,8 +4,6 @@ dimension: style
 name: "LCD de segmentos"
 summary: "Formas oscuras fijas sobre un panel reflectante gris verdoso, encendidas o apagadas, con la huella tenue de las inactivas."
 swatch: ["#B8C2A4", "#9AA68A", "#2B2F2A", "#5C6656"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"11528dd7"}
 ---

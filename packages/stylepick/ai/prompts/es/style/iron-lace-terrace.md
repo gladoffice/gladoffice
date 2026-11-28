@@ -4,8 +4,6 @@ dimension: style
 name: "Casas adosadas con encaje de hierro fundido"
 summary: "Hileras de estrechas casas victorianas tras balcones de encaje de hierro fundido, cuya filigrana proyecta sombras dibujadas sobre el estuco."
 swatch: ["#1E2A26", "#E8DFD0", "#6F7F6A", "#B79A73", "#3A3A3C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ba5ca5ef"}
 ---

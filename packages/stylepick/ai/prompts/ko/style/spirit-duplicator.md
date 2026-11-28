@@ -4,8 +4,6 @@ dimension: style
 name: "알코올 등사기"
 summary: "값싼 흰 종이 위의 부드러운 보라 선. 흐릿하고 종이 곳곳에서 불균일하게 바래는 오래된 교실 유인물 같은 표현."
 swatch: ["#F7F6F2", "#5B3E8E", "#8F7BB8", "#C9BFDD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"76337369"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "空押しのエンボス加工"
 summary: "厚い白紙にインクを使わず浮き出させた図形。低い角度の光で生まれる柔らかな影だけで形が見えます。"
 swatch: ["#FBFAF7", "#ECE9E2", "#CFCBC2", "#A8A39A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fa1a638b"}
 ---

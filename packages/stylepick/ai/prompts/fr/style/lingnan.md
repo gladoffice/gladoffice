@@ -4,8 +4,6 @@ dimension: style
 name: "École de Lingnan"
 summary: "Pinceau et encre éclairés à l’occidentale : lavis brumeux derrière bananiers, kapokiers et aigrettes du Sud."
 swatch: ["#EEF0E8", "#3F5E4E", "#8DB38B", "#D98C5F", "#5A6B7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ebc07ae6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Collage d’ailes de papillon"
 summary: "Images assemblées de petits fragments d’ailes de papillon collés bord à bord comme une mosaïque, chatoyant sur carton noir."
 swatch: ["#1A1A1A", "#2F6FB3", "#E07A1F", "#6B4A2B", "#E9D9A8"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"aa44d597"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "수작업 목판 날염"
 summary: "작게 새긴 무늬를 면직물에 줄지어 찍고, 생지색 위에 인디고와 꼭두서니 빨강을 약간 어긋나게 겹쳐요."
 swatch: ["#24426B", "#B23A2E", "#EDE3CF", "#2A2522", "#7C7A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94e480ca"}
 ---

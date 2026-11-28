@@ -4,8 +4,6 @@ dimension: style
 name: "音楽フェスティバル"
 summary: "蛍光色のブロック、段階的な出演者ポスター、夕暮れの草地、イラストの会場地図。"
 swatch: ["#FF4F8B", "#FFD23F", "#2B2D8E", "#1FC2A6", "#F4EFE6"]
-winsBack: []
-finish: [fluorescent]
 tier: short
 source: {"prompt":"51eb7d2b"}
 ---

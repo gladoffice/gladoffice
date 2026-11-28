@@ -4,8 +4,6 @@ dimension: style
 name: "プリント基板グラフィック"
 summary: "緑の基板上の銅配線で主題を描き、直線を45度で曲げ、先端を丸いパッドで締めくくります。"
 swatch: ["#0F5132", "#1E7A4C", "#C8A25A", "#E8E4D8", "#2B2B2B"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0f3d7ee8"}
 ---

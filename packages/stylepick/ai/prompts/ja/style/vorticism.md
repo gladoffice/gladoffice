@@ -4,8 +4,6 @@ dimension: style
 name: "ヴォーティシズム"
 summary: "一つの渦の中心から硬く角張った楔や面が放射し、黒、朱、スチールブルーを強いベタ色で使います。"
 swatch: ["#E8E0CC", "#1A1A1A", "#C8361F", "#2C4A6E", "#D9A520"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"d8667ff3"}
 ---

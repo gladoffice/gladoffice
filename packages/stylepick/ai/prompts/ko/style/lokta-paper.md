@@ -4,8 +4,6 @@ dimension: style
 name: "로크타 종이 인쇄"
 summary: "섬유와 거친 가장자리가 보이는 수제 나무껍질 종이. 물들인 종이에 한두 가지 잉크로 목판 인쇄해요."
 swatch: ["#EFE6D2", "#D9661F", "#B0235F", "#2C3E73", "#5B4A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"66cb361f"}
 ---

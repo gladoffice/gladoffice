@@ -4,8 +4,6 @@ dimension: style
 name: "라라바 코코넛 섬유 결속"
 summary: "코코넛 섬유 끈을 들보에 촘촘히 감아 황갈색과 검정의 마름모와 갈매기형 무늬를 만들어요."
 swatch: ["#B98E5A", "#2A211B", "#E2CBA0", "#6E4E32"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3f2b78fa"}
 ---

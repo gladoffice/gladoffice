@@ -4,8 +4,6 @@ dimension: style
 name: "Sōsaku-hanga"
 summary: "Grabados en madera tallados por el propio artista, con formas simplificadas contundentes, veta visible y colores terrosos frotados a mano."
 swatch: ["#EFE7D6", "#1F1F1F", "#2F5D7C", "#C2502E", "#B9A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"af2480e1"}
 ---

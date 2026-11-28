@@ -4,8 +4,6 @@ dimension: style
 name: "ハイチの切り抜き鉄工芸"
 summary: "平らにしたドラム缶の鉄板を、木、鳥、魚、太陽のレース状のシルエットに切り抜き、打ち出しと点刻を施し、錆色か黒に仕上げます。"
 swatch: ["#2A2522", "#7A4A2C", "#B5683A", "#E9E4DA", "#4A4A48"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"5ab75019"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "포스트 아포칼립스 황무지"
 summary: "잡초와 먼지가 뒤덮은 폐허, 녹슨 기계, 고철로 지은 피난처가 흐릿한 황토색 하늘 아래 놓여요."
 swatch: ["#C9A46A", "#8A5A35", "#5D5A4E", "#9AA07A", "#E3D6B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2968b457"}
 ---

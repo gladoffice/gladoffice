@@ -4,8 +4,6 @@ dimension: style
 name: "Tampon encreur"
 summary: "De petits tampons gravés à la main, en une ou deux encres, répétés en rangées, à l’encrage inégal et un peu de travers."
 swatch: ["#F4EEE2", "#D2452F", "#2C3E66", "#B9AE98"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"680a85d1"}
 ---

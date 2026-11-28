@@ -17,7 +17,8 @@ level-2 ids of `data/taxonomy.json`), and `values`:
 1. Only families of the GladOffice font catalogue, with weights they have and the subsets
    their script needs (`tools/items/check-fonts.ts` enforces it; `bun tools/validate.ts`
    must report 0 errors).
-2. Start with the twelve byeskills voices (`data/voices.json`, Latin `display` = heading,
+2. Start with the twelve byeskills voices (once `data/voices.json`, deleted with the taste-test
+   engine on 2026-11-28; Latin `display` = heading,
    `body` = body), one option each, replacing families missing from the catalogue (for
    example Alegreya Sans, Gloock, Big Shoulders Display, Silkscreen) by the nearest catalogue
    family of the same category and character.

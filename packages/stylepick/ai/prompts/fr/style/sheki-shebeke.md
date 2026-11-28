@@ -4,8 +4,6 @@ dimension: style
 name: "Vitrail shebeke"
 summary: "Treillis de bois sombre en étoiles, garni de petits verres colorés qui projettent une lumière à motifs."
 swatch: ["#5A3A22", "#C8322F", "#2A5DA8", "#3E8F4E", "#E8B83A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"83462aa2"}
 ---

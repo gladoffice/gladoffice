@@ -4,8 +4,6 @@ dimension: style
 name: "Parametric architecture"
 summary: "One continuous white shell of flowing curves, with ribs and perforations that grade smoothly across the surface."
 swatch: ["#F4F4F2", "#D9DADB", "#9EA3A8", "#2F3A45", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

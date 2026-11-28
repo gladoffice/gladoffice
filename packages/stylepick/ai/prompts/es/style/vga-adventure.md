@@ -4,8 +4,6 @@ dimension: style
 name: "Aventura gráfica VGA"
 summary: "Escenas pintadas a mano reducidas a una paleta de 256 colores: tramado visible, píxeles grandes y luz pictórica en habitaciones de perfil, como un escenario."
 swatch: ["#2B1E3F", "#5A7D4A", "#C97B3A", "#7FA6C9", "#E8D7A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"43e8084a"}
 ---

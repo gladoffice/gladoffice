@@ -4,8 +4,6 @@ dimension: style
 name: "Haïku"
 summary: "Un petit détail de saison dans un grand silence : une grenouille, une cigale, du givre sur un portail."
 swatch: ["#F3EFE6", "#2E2E2C", "#9A9A92", "#B5654A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc9021ad"}
 ---

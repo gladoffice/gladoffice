@@ -4,8 +4,6 @@ dimension: style
 name: "ブルガリア復興期の住宅"
 summary: "石造の下階に、曲がった持送りで木造の上階を張り出させ、対称の出窓、広い軒、青・オックスブラッド・黄土色の壁を配します。"
 swatch: ["#2C4A8C", "#B23A2E", "#E1A93A", "#F2E8D5", "#4A3A2C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6b7baab"}
 ---

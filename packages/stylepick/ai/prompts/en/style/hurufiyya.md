@@ -4,8 +4,6 @@ dimension: style
 name: "Hurufiyya"
 summary: "Abstract painting built from sweeping calligraphic gestures that spell nothing, over earthy grounds touched with gold."
 swatch: ["#EDE3CF", "#2A2522", "#B8862F", "#8C4A2F", "#5E6B5A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Dibujo con plóter de pluma"
 summary: "Miles de líneas de tinta uniformes trazadas por una máquina sobre papel, con tonos creados solo por la densidad del rayado."
 swatch: ["#F6F3EC", "#1E1E24", "#D9483B", "#2F5DA8"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"2c4f514c"}
 ---

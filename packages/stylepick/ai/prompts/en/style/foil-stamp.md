@@ -4,8 +4,6 @@ dimension: style
 name: "Hot-foil stamping"
 summary: "Crisp gold or copper foil pressed into thick matte paper, sharp metallic lines and shapes catching the light against a flat ground."
 swatch: ["#14213D", "#C9A44C", "#E9D9A6", "#F4EFE6", "#8C5A3C"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

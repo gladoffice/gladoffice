@@ -4,8 +4,6 @@ dimension: style
 name: "Casas pintadas de Čičmany"
 summary: "Casas de troncos oscuros pintadas con zigzags, triángulos, rosetas y filas de puntos de cal blanca nítidos a lo largo de las juntas."
 swatch: ["#3A2C22", "#F7F5EE", "#5E4836", "#8C8F86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"31ba503e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Sentimentalism"
 summary: "An unsealed letter, a pressed flower and willows over a garden urn, printed in soft pastel stipple."
 swatch: ["#F3EBDD", "#E3C7C2", "#A9B59B", "#9DB0C4", "#6E5848"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

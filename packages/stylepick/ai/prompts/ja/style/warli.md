@@ -4,8 +4,6 @@ dimension: style
 name: "ワルリ画"
 summary: "赤褐色の土の地に白い米のペーストで三角、円、線を描き、小さな人物、木、小屋を平面的でリズミカルな列に並べます。"
 swatch: ["#7A3B26", "#A0522D", "#F2EDE4", "#5A2A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6d508788"}
 ---

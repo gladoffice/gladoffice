@@ -4,8 +4,6 @@ dimension: style
 name: "Rinpa"
 summary: "Flat stylised waves and plants in mineral green and blue on a gold-leaf ground, with wide empty gold."
 swatch: ["#C9A548", "#2E7D5B", "#2F4F8F", "#1B1B1B", "#9EA3A8"]
-winsBack: []
-finish: [metallic, matte]
 tier: short
 ---
 

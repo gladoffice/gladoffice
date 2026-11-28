@@ -4,8 +4,6 @@ dimension: style
 name: "Management consulting"
 summary: "Navy, white and one sharp accent, with clean charts that state a conclusion before the detail."
 swatch: ["#FFFFFF", "#14284B", "#E4572E", "#6B7480", "#E9ECF0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

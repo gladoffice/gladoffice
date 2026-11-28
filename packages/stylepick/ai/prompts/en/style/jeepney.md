@@ -4,8 +4,6 @@ dimension: style
 name: "Jeepney art"
 summary: "Long chromed passenger vehicles covered in hand-painted stripes, flames and scenes, horse ornaments and saturated enamel colour."
 swatch: ["#C8102E", "#F4D03F", "#1F5AA6", "#D9D9D9", "#1E8449"]
-winsBack: []
-finish: [chrome]
 tier: short
 ---
 

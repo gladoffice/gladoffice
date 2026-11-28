@@ -4,8 +4,6 @@ dimension: style
 name: "수직 부감 및 항공 사진"
 summary: "수직으로 내려다봐 사물과 풍경을 평면 그래픽 패턴으로 만들고 낮은 태양의 긴 그림자를 더해요."
 swatch: ["#D8C7A3", "#6E8B5A", "#3B6E8F", "#B5633C", "#F0EBE0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29742527"}
 ---

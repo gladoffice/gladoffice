@@ -4,8 +4,6 @@ dimension: style
 name: "Chicha posters"
 summary: "Fluorescent inks on black or white, blocky letter shapes packed edge to edge and high-energy screen-printed layouts."
 swatch: ["#000000", "#FF2BD6", "#FFF200", "#39FF14", "#FF6A00"]
-winsBack: []
-finish: [fluorescent]
 tier: short
 ---
 

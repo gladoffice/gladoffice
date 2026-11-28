@@ -4,8 +4,6 @@ dimension: style
 name: "ペンシルベニア・ドイツ系民俗美術"
 summary: "クリーム紙にインクと水彩を使い、チューリップ、ハート、対の鳥を厳密に対称に配し、納屋の星のメダリオンを添えます。"
 swatch: ["#F3E9D2", "#B23A2E", "#D9A43B", "#3F6B3A", "#1F1D1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6315398"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Réalisme magique"
 summary: "Une petite ville humide et ordinaire où survient une chose impossible, sans que personne s’en étonne."
 swatch: ["#E9DFC6", "#2F5D50", "#D9A441", "#B5523B", "#5A7FA6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"343c2348"}
 ---

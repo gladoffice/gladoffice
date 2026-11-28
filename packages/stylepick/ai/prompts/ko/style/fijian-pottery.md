@@ -4,8 +4,6 @@ dimension: style
 name: "피지 수지 마감 도기"
 summary: "손으로 빚은 적갈색 토기에 어두운 소성 얼룩을 남기고 뜨거울 때 나무 수지를 발라 호박색 광택을 내요."
 swatch: ["#8A3E22", "#C4733F", "#3B2418", "#D9A65A", "#E6D3B3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2d6b00f9"}
 ---

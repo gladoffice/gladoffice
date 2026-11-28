@@ -4,8 +4,6 @@ dimension: style
 name: "매너리즘"
 summary: "길게 늘이고 비튼 형태를 좁고 비현실적인 공간에 넣고, 주름마다 색조가 바뀌는 자극적인 변색 효과로 그려요."
 swatch: ["#D86F8C", "#7FB3A3", "#E3C35A", "#4C5FA8", "#2A2630"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d66b0258"}
 ---

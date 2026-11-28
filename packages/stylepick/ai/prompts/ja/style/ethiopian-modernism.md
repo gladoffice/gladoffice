@@ -4,8 +4,6 @@ dimension: style
 name: "エチオピアのモダニズム"
 summary: "何層にも重ねて削った絵の具の上で、彩度の高い赤、黄、緑、藍の半抽象的な面を、太い暗色の線でつなぎます。"
 swatch: ["#B8322A", "#E8B530", "#2F7A45", "#23306B", "#1C1A18"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"86ffc95c"}
 ---

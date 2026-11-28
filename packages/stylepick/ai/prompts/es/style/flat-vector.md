@@ -4,8 +4,6 @@ dimension: style
 name: "Vector plano"
 summary: "Formas geométricas simplificadas, sin contornos ni degradados, cinco colores y espacio negativo tranquilo."
 swatch: ["#F7F5F0", "#22313F", "#E4572E", "#29A19C", "#F3A712"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"809a2243"}
 ---

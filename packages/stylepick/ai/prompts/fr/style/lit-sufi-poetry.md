@@ -4,8 +4,6 @@ dimension: style
 name: "Poésie soufie"
 summary: "Un papillon de nuit autour d’une seule bougie dans une pièce sombre, une flûte de roseau, une coupe vide, le désert étoilé."
 swatch: ["#141A2E", "#26345C", "#C8963E", "#E9D9B0", "#7A2E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"358e4a10"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Tela pintada de Korhogo"
 summary: "Algodón sin teñir tejido en tiras, pintado a mano alzada con filas de siluetas animales planas negro parduzco, rellenos rayados y bordes punteados."
 swatch: ["#E9DFC8", "#2A211B", "#6E4A2E", "#B39A74"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8298a5b1"}
 ---

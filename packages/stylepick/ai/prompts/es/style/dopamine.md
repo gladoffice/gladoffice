@@ -4,8 +4,6 @@ dimension: style
 name: "Estilo dopamina"
 summary: "Decoración dopamina alegre: colores de golosina que chocan en grandes bloques, formas redondeadas y onduladas, y luz diurna clara y uniforme."
 swatch: ["#FF4FA3", "#FF8A1F", "#FFE03A", "#2BD96B", "#2F5BFF"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"5099900c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ゼリージュのタイル細工"
 summary: "手切りの施釉テラコッタを組み合う星形に詰め、深緑、コバルト、黄土、白の各片に異なる光を受けさせます。"
 swatch: ["#0F5C5A", "#F3EEE3", "#1F3F8A", "#C9A227", "#7A2E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7c616e0d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "高級レストラン"
 summary: "暗く情緒的な料理写真、最小限の文字、質感のある紙のメニュー。料理の間に静けさを置きます。"
 swatch: ["#141210", "#2A2522", "#EDE6DA", "#8C6A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c78dd6ae"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Bengal school"
 summary: "Layered soft washes on paper that dissolve outlines into one muted, misty tone of ochre, sage and earth red."
 swatch: ["#EFE6D2", "#C9A66B", "#8A9A7B", "#B5684A", "#6F5B4B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

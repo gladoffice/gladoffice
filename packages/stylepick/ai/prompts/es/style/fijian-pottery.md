@@ -4,8 +4,6 @@ dimension: style
 name: "Cerámica fiyiana con resina"
 summary: "Barro rojo parduzco modelado a mano, con manchas oscuras de cocción, recubierto en caliente de resina de árbol para obtener un brillo ámbar."
 swatch: ["#8A3E22", "#C4733F", "#3B2418", "#D9A65A", "#E6D3B3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2d6b00f9"}
 ---

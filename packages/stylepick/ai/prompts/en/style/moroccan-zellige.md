@@ -4,8 +4,6 @@ dimension: style
 name: "Zellige tilework"
 summary: "Hand-cut glazed terracotta pieces fitted into interlacing star patterns, deep green, cobalt, ochre and white, each catching light differently."
 swatch: ["#0F5C5A", "#F3EEE3", "#1F3F8A", "#C9A227", "#7A2E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

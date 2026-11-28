@@ -4,8 +4,6 @@ dimension: style
 name: "Modernismo de la Ciudad Blanca de Tel Aviv"
 summary: "Bloques de viviendas con revoco blanco, balcones curvos y ventanas corridas, recortados por el sol duro y las sombras de palmeras."
 swatch: ["#F5F2EA", "#DCD6C8", "#8FB4C7", "#3B3B3B", "#E9C46A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"72de3e2b"}
 ---

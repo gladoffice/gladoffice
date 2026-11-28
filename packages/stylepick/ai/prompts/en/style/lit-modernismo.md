@@ -4,8 +4,6 @@ dimension: style
 name: "Hispanic modernismo"
 summary: "A white swan on an azure lake below a marble balustrade, lilies and pearls, gilded fin-de-siècle ornament."
 swatch: ["#F4EFE4", "#4F7FC0", "#A9C4E6", "#C8A54E", "#2F3550"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

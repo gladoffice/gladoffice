@@ -4,8 +4,6 @@ dimension: style
 name: "Pastel sec"
 summary: "Des traits de pastel poudreux sur papier teinté, certains bords estompés, d’autres cassés par le grain."
 swatch: ["#3F4A5A", "#F2C6B4", "#A8C8D8", "#F6E3A1", "#C9A3C7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cef04804"}
 ---

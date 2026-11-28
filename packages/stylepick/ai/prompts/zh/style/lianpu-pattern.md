@@ -4,8 +4,6 @@ dimension: style
 name: "脸谱纹样"
 summary: "京剧脸谱的纹样语言：红、黑、白、金对称色块，舒展眉形与涡纹用作装饰。"
 swatch: ["#F5EFE4", "#1A1716", "#C8202F", "#D9A73A", "#2D5B9A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"6b2527ed"}
 ---

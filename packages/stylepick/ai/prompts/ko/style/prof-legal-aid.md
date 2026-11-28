@@ -4,8 +4,6 @@ dimension: style
 name: "법률 구조 및 공증"
 summary: "단순한 서식, 양각 인장, 절제된 색 하나의 번호 매긴 단계로 누구에게나 법을 설명해요."
 swatch: ["#F5F3EE", "#24343B", "#3F6E5E", "#B23A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8b519f7"}
 ---

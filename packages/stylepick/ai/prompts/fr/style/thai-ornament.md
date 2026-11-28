@@ -4,8 +4,6 @@ dimension: style
 name: "Ornement thaï"
 summary: "Volutes en flammes à la feuille d’or sur laque rouge profond ou noire, répétées en stricte symétrie dans des panneaux."
 swatch: ["#1A1414", "#8E1B1B", "#D4A537", "#F0D58A", "#1F3B2E"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"8bf432ea"}
 ---

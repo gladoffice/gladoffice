@@ -4,8 +4,6 @@ dimension: style
 name: "ラファエル前派"
 summary: "白地に宝石のように鮮やかなエメラルド、ガーネット、サファイアを重ね、葉や花びらの一つひとつを鮮明に描きます。"
 swatch: ["#1F5E4A", "#7A1F3D", "#2C3F7A", "#D8B04A", "#EFE6D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8f671e6b"}
 ---

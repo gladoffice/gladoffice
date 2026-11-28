@@ -4,8 +4,6 @@ dimension: style
 name: "Tejido de pandano de Micronesia"
 summary: "Pandano pálido trenzado finamente, con bordes de rombos marrones y negros rematados con pequeños cauríes."
 swatch: ["#E6D3A3", "#C2A06A", "#5A3A22", "#1E1A16", "#F5F0E4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"05033742"}
 ---

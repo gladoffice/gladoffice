@@ -4,8 +4,6 @@ dimension: style
 name: "鶏卵紙プリント"
 summary: "暖かいセピアとプラムブラウン、色あせた明部を持つ19世紀の紙焼き写真を、クリーム色の台紙に載せます。"
 swatch: ["#EADBC0", "#B48A5E", "#6B4A3A", "#3A2A26", "#D9C7A7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5d6b7632"}
 ---

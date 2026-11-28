@@ -4,8 +4,6 @@ dimension: style
 name: "Holographic foil"
 summary: "Iridescent foil surfaces whose rainbow sheen shifts across creases and curves, with a metallic gloss."
 swatch: ["#E6E9EE", "#9FE7F5", "#F7A8D8", "#C7A8F2", "#F4E3A1"]
-winsBack: []
-finish: [iridescent]
 tier: short
 ---
 

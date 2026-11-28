@@ -4,8 +4,6 @@ dimension: style
 name: "Librairie"
 summary: "Rayonnages en bois, conseils écrits à la main, sacs kraft tamponnés et une lampe au-dessus d’un fauteuil."
 swatch: ["#F1E8D8", "#2E2A26", "#7A5236", "#3E5C47"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bf7cbe1a"}
 ---

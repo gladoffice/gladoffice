@@ -4,8 +4,6 @@ dimension: style
 name: "Aran cable knit"
 summary: "Undyed cream wool in raised vertical panels of cables, honeycomb and diamonds, the pattern carried by relief and side light alone."
 swatch: ["#EFE6D2", "#D8CBB0", "#A8977A", "#5C5244"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

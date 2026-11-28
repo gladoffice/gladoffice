@@ -4,8 +4,6 @@ dimension: style
 name: "마타투 아트"
 summary: "미니버스를 에어브러시 벽화, 굵은 그래픽 줄무늬, 형광색 포인트로 감싸요. 요란하고 광택 있으며 거리에서 탄생한 표현이에요."
 swatch: ["#0B0B12", "#FF2E88", "#00E0FF", "#F7E733", "#7CFC00"]
-winsBack: []
-finish: [fluorescent, gradient]
 tier: short
 source: {"prompt":"38eaed7a"}
 ---

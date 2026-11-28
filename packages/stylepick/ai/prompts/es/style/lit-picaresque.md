@@ -4,8 +4,6 @@ dimension: style
 name: "Novela picaresca"
 summary: "Caminos polvorientos, posadas y episodios cómicos, tallados como xilografías de los primeros impresos y coloreados a mano."
 swatch: ["#EFE4CC", "#2A2420", "#9C6B3F", "#B5462F", "#7D8456"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0b02a445"}
 ---

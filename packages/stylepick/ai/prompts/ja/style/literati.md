@@ -4,8 +4,6 @@ dimension: style
 name: "中国文人画"
 summary: "生宣紙に枯筆の墨。岩、竹、梅の枝を少ない階調で描き、紙の半分以上を余白にします。"
 swatch: ["#F1EAD8", "#2B2B2B", "#7A7A72", "#B9B2A0", "#A33B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4f07e6dd"}
 ---

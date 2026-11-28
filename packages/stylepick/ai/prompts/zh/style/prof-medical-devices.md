@@ -4,8 +4,6 @@ dimension: style
 name: "医疗器械"
 summary: "浅灰底上的精确产品渲染、爆炸图、蓝灰色加一种信号色，像一份技术规格书。"
 swatch: ["#F4F6F8", "#1E3A5F", "#8A99A8", "#00A6A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"14c62e1c"}
 ---

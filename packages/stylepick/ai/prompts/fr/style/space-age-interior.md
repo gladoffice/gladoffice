@@ -4,8 +4,6 @@ dimension: style
 name: "Intérieur de l’ère spatiale"
 summary: "Des coques en fibre de verre blanche moulée, des lampes globes, des banquettes courbes et des hublots, en orange et blanc avec du chrome."
 swatch: ["#F7F5F0", "#F26B1D", "#D9D9D9", "#E8C547", "#7A7F85"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3ece488b"}
 ---

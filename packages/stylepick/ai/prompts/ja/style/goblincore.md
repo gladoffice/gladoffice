@@ -4,8 +4,6 @@ dimension: style
 name: "ゴブリンコア"
 summary: "林床を間近に見る世界。苔、キノコ、カタツムリ、拾った小さな宝物を泥の茶と苔の緑で表します。"
 swatch: ["#4B3A26", "#6E7B3A", "#A7A35A", "#8A5A3C", "#C9B68C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"47157e1a"}
 ---

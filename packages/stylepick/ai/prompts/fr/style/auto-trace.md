@@ -4,8 +4,6 @@ dimension: style
 name: "Vectorisation automatique"
 summary: "Une photo réduite à quelques aplats puis vectorisée en formes boursouflées, avec des éclats égarés."
 swatch: ["#F4F1EA", "#1F2933", "#C8553D", "#F28F3B", "#588B8B"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"1326ed95"}
 ---

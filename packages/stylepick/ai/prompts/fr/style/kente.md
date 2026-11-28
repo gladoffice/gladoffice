@@ -4,8 +4,6 @@ dimension: style
 name: "Tissage d’inspiration kente"
 summary: "Des bandes tissées étroites cousues côte à côte, aux blocs décalés en damier or, vert, rouge et noir."
 swatch: ["#E5B226", "#1F7A3D", "#C0272D", "#1B1B1B", "#2A4E9B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f009e1f2"}
 ---

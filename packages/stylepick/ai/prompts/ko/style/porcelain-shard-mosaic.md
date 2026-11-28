@@ -4,8 +4,6 @@ dimension: style
 name: "베트남 도자기 파편 모자이크"
 summary: "청화백자와 유색 자기 파편을 석회 미장에 박아 지붕 용마루와 박공을 따라 곡선으로 휘감아요."
 swatch: ["#2C5AA0", "#E9E4D8", "#3E8A63", "#D4A530", "#9A8F7E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6c76467"}
 ---

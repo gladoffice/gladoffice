@@ -4,8 +4,6 @@ dimension: style
 name: "Early ray tracing"
 summary: "Mirror spheres and glass solids on an endless checkerboard under an empty sky, hard shadows, perfect reflections."
 swatch: ["#1B4F9C", "#D7263D", "#F2F2F2", "#F5C518", "#7FB2E5"]
-winsBack: []
-finish: [chrome]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "フィルムノワール"
 summary: "高コントラストの白黒、ブラインドの縞の影、煙に包まれた夜を表します。"
 swatch: ["#0C0C0C", "#EDEDED", "#6E6E6E", "#2A2A2A"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 source: {"prompt":"3c704420"}
 ---

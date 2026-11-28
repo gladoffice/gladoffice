@@ -4,8 +4,6 @@ dimension: style
 name: "Luzzu maltais"
 summary: "Barques de pêche en bois à deux pointes, peintes de bandes bleues, jaunes, rouges et vertes, dans un port de calcaire ensoleillé."
 swatch: ["#1C64B5", "#F2C433", "#D4352B", "#2E8A57", "#F4F1E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1b1706f9"}
 ---

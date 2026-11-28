@@ -4,8 +4,6 @@ dimension: style
 name: "Cafetería"
 summary: "Madera cálida y cerámica, tipografía cercana o letras dibujadas a mano y luz diurna acogedora como la mañana de un cliente habitual."
 swatch: ["#F6EFE4", "#3E2C23", "#B07A4F", "#7E8C6A", "#E9DCC7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ac40139e"}
 ---

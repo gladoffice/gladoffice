@@ -4,8 +4,6 @@ dimension: style
 name: "告白詩"
 summary: "柔らかな窓の光に包まれた私的な部屋に、開いた日記や整えていないベッドを置き、静かで無防備な姿を見せます。"
 swatch: ["#EFE6DA", "#3A3A44", "#9C8E80", "#B66A5B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c90b118b"}
 ---

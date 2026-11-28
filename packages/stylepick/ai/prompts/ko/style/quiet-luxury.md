@@ -4,8 +4,6 @@ dimension: style
 name: "콰이어트 럭셔리"
 summary: "올드머니의 절제예요. 크림, 카멜, 네이비, 캐시미어, 리넨, 목재 패널에 승마와 세일링의 은근한 흔적과 부드러운 낮빛을 더해요."
 swatch: ["#F3EDE3", "#D9C9AE", "#B08A5E", "#1F2A44", "#5A4332"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ea167628"}
 ---

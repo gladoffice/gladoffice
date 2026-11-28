@@ -4,8 +4,6 @@ dimension: style
 name: "사인 페인팅"
 summary: "손으로 그린 상점 간판으로, 평평한 에나멜색, 명암을 넣은 금박, 드롭 섀도와 장식 곡선, 붓으로 잡은 글자 형태를 사용해요."
 swatch: ["#F4EBD6", "#1E1B18", "#B5312A", "#1D4E6E", "#C9A23A"]
-winsBack: [hard-offset-shadow]
-finish: [metallic]
 tier: short
 source: {"prompt":"caa5e7d6"}
 ---

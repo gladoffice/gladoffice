@@ -4,8 +4,6 @@ dimension: style
 name: "Goblincore"
 summary: "El suelo del bosque de cerca: musgo, hongos, caracoles y pequeños tesoros encontrados en marrón de barro y verde musgo."
 swatch: ["#4B3A26", "#6E7B3A", "#A7A35A", "#8A5A3C", "#C9B68C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"47157e1a"}
 ---

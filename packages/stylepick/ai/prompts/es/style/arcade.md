@@ -4,8 +4,6 @@ dimension: style
 name: "Arcade de los años ochenta"
 summary: "Líneas vectoriales luminosas o sprites de píxeles gruesos sobre negro puro, con líneas de barrido y un tenue halo de fósforo."
 swatch: ["#000000", "#00E5FF", "#FF2E88", "#FFE600", "#39FF14"]
-winsBack: [glow, cyan-neon-on-black, pure-black]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"d1027e0f"}
 ---

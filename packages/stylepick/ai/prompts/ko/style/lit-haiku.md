@@ -4,8 +4,6 @@ dimension: style
 name: "하이쿠"
 summary: "넓은 침묵 속에 개구리, 매미, 문 위의 서리 같은 작은 계절 디테일 하나를 두고 종이 여백을 많이 남겨요."
 swatch: ["#F3EFE6", "#2E2E2C", "#9A9A92", "#B5654A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc9021ad"}
 ---

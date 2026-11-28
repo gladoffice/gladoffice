@@ -4,8 +4,6 @@ dimension: style
 name: "Cómic de rage faces"
 summary: "Caras de reacción toscas, de contorno negro grueso y tembloroso, sombreado gris plano y viñetas torcidas, con una cara exagerada al final."
 swatch: ["#FFFFFF", "#111111", "#BDBDBD", "#E53935", "#F5F5F5"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"febc15de"}
 ---

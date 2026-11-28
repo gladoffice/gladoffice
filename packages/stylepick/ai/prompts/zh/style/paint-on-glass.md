@@ -4,8 +4,6 @@ dimension: style
 name: "玻璃油彩动画"
 summary: "在透光玻璃上推抹油彩：笔触和指痕清晰可见，形与形相互融化，颜色从背后透亮。"
 swatch: ["#1E3A5F", "#C8452C", "#E8B44A", "#5E8A4F", "#F2E3C6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0eb5c0b9"}
 ---

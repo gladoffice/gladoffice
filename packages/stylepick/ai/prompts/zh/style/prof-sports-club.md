@@ -4,8 +4,6 @@ dimension: style
 name: "体育俱乐部"
 summary: "球队配色、队徽、球场摄影和大号数字，把比赛日做成图形。"
 swatch: ["#0B2545", "#FFFFFF", "#C8102E", "#13315C", "#E8E8E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"401fc704"}
 ---

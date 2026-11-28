@@ -4,8 +4,6 @@ dimension: style
 name: "エブルのマーブリング"
 summary: "とろみのある水に顔料を浮かべ、櫛で波や渦を作って紙に写し取ります。藍、茜赤、黄土色を使います。"
 swatch: ["#F1E9D8", "#1F3F7A", "#B33A3A", "#D9A441", "#3F7F6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"218de8fd"}
 ---

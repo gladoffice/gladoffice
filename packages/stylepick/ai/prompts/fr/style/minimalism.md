@@ -4,8 +4,6 @@ dimension: style
 name: "Art minimal"
 summary: "Une à trois formes géométriques précises ou des unités identiques répétées, couleur en aplat, matériaux industriels et vaste vide."
 swatch: ["#F4F3EF", "#1E1E1E", "#9A9A96", "#B9B4A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0b443c6e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "치차 포스터"
 summary: "검정이나 흰 바탕에 형광 잉크를 쓰고 두툼한 글자 같은 형태를 끝까지 채운 활기찬 실크스크린 구성이에요."
 swatch: ["#000000", "#FF2BD6", "#FFF200", "#39FF14", "#FF6A00"]
-winsBack: []
-finish: [fluorescent]
 tier: short
 source: {"prompt":"8ab1fd4a"}
 ---

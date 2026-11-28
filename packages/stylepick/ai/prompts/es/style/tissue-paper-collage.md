@@ -4,8 +4,6 @@ dimension: style
 name: "Collage de papel de seda pintado"
 summary: "Animales y objetos de álbum ilustrado recortados y rasgados de papeles de seda pintados a mano, con bordes suaves y textura de pincel visible."
 swatch: ["#FFFFFF", "#2A2A2A", "#E2463A", "#2F7FC1", "#7CB342"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"16f8f582"}
 ---

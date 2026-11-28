@@ -4,8 +4,6 @@ dimension: style
 name: "Soft grunge"
 summary: "Early-2010s blog-era soft grunge: washed-out pink and lavender, galaxy textures, film grain, light leaks and daisies."
 swatch: ["#F4C6D3", "#C9B6E4", "#F2E8DC", "#7A6A8F", "#2B2440"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

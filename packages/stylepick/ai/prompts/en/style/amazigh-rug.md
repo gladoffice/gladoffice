@@ -4,8 +4,6 @@ dimension: style
 name: "Moroccan Middle Atlas wool rug"
 summary: "Thick cream wool pile crossed by irregular dark brown lozenge grids and zigzags."
 swatch: ["#EEE6D6", "#2E2621", "#9A8F84", "#C49B66"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

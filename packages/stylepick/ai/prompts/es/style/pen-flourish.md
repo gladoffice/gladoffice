@@ -4,8 +4,6 @@ dimension: style
 name: "Floritura ornamental a pluma"
 summary: "Aves, cisnes y volutas construidos con amplios trazos de pluma flexible, gruesos al bajar y finísimos al subir."
 swatch: ["#F5EFE1", "#14110F", "#5A4632", "#B08D57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"19024c13"}
 ---

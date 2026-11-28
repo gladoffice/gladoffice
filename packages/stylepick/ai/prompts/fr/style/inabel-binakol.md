@@ -4,8 +4,6 @@ dimension: style
 name: "Tissage inabel binakol"
 summary: "Un coton tissé main en carrés concentriques et zigzags qui semblent tourner, indigo ou rouge sur blanc."
 swatch: ["#F3F0E8", "#1E3566", "#B3262E", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5f0fa39a"}
 ---

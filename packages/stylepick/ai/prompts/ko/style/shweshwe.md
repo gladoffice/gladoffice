@@ -4,8 +4,6 @@ dimension: style
 name: "슈웨슈웨 프린트"
 summary: "남색, 갈색이나 빨강 면에 흰색으로 발염한 섬세한 기하학 프린트. 작고 또렷하며 규칙적인 무늬."
 swatch: ["#1F3A68", "#F2F2EE", "#7A4A2A", "#A3262A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"21ab3c2f"}
 ---

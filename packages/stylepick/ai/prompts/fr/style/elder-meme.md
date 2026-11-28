@@ -4,8 +4,6 @@ dimension: style
 name: "Image de vœux pailletée"
 summary: "L’image de vœux que s’échangent les aînés en Chine : roses et lotus pailletés, paillettes d’or, dégradés arc-en-ciel, étoiles de reflet, détourages lumineux."
 swatch: ["#E8173A", "#FFD23F", "#FF6FB5", "#2EC4F6", "#7A1FA2"]
-winsBack: [glow, saturation-cap]
-finish: [metallic, gradient]
 tier: short
 source: {"prompt":"a62e18bf"}
 ---

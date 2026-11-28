@@ -4,8 +4,6 @@ dimension: style
 name: "驚異の部屋"
 summary: "暗い木の棚やガラスの釣鐘形カバーに、貝、鉱物、ピン留めした昆虫、サンゴ、真鍮の器具を詰め込みます。"
 swatch: ["#2E2118", "#6B4A2E", "#B08D57", "#E8DCC2", "#4F6B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d27aaed2"}
 ---

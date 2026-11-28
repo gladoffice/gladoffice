@@ -4,8 +4,6 @@ dimension: style
 name: "ガム・ビクロメートプリント"
 summary: "水彩紙に刷毛で顔料を重ねて焼き付けた写真で、絵のように柔らかく、塗布の縁に刷毛跡を残します。"
 swatch: ["#E8DFCC", "#6F7A6B", "#A3613F", "#2E3540", "#C9B48C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cb6d85c7"}
 ---

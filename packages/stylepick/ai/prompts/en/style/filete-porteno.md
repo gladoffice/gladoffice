@@ -4,8 +4,6 @@ dimension: style
 name: "Filete porteño"
 summary: "Buenos Aires sign ornament: swirling acanthus scrolls, ribbons and flowers in bright shaded colour on a black ground."
 swatch: ["#111111", "#D7263D", "#F4D35E", "#1B998B", "#8EC5E8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

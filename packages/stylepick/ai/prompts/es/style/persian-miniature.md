@@ -4,8 +4,6 @@ dimension: style
 name: "Miniatura persa"
 summary: "Perspectiva inclinada, patrones minuciosos, azul lapislázuli y oro, con delicadas escenas de jardín."
 swatch: ["#F3E9D2", "#1F3F7A", "#C9A24A", "#B5452B", "#4F7B5A"]
-winsBack: []
-finish: [metallic]
 tier: full
 source: {"prompt":"7eeee8de"}
 ---

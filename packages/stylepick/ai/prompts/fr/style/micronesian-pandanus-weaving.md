@@ -4,8 +4,6 @@ dimension: style
 name: "Vannerie de pandanus micronésienne"
 summary: "Pandanus pâle finement tressé, bordures de losanges brun et noir, liseré de petits cauris."
 swatch: ["#E6D3A3", "#C2A06A", "#5A3A22", "#1E1A16", "#F5F0E4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"05033742"}
 ---

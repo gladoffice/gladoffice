@@ -4,8 +4,6 @@ dimension: style
 name: "Impresión de periódico a tintas planas"
 summary: "Un suplemento de periódico económico a color: negro y dos tintas planas sobre papel prensa gris, con un ligero desajuste de registro."
 swatch: ["#E9E4D6", "#1E1D1B", "#D6402E", "#2C6FB0", "#F1C232"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"93353f21"}
 ---

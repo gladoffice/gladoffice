@@ -4,8 +4,6 @@ dimension: style
 name: "딤코보 점토 장난감"
 summary: "손으로 빚은 통통한 점토 동물이에요. 분필 같은 흰색 바탕에 선명한 점, 고리, 물결선, 체크를 칠해요."
 swatch: ["#FAF8F2", "#E23B2E", "#F2A428", "#2E63C4", "#3EA05A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c1865a8d"}
 ---

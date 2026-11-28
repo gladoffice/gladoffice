@@ -4,8 +4,6 @@ dimension: style
 name: "Construcción"
 summary: "Amarillo de alta visibilidad y negro, tipografía gruesa condensada y fotografías de obra que muestran trabajo real en curso."
 swatch: ["#FFD100", "#111111", "#F2F2F0", "#8C8C88", "#E4572E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4694425c"}
 ---

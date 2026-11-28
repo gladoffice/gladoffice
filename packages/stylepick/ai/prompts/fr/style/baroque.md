@@ -4,8 +4,6 @@ dimension: style
 name: "Ténébrisme baroque"
 summary: "Un seul projecteur dur, un noir profond tout autour, du cramoisi et de l’or, et un drame théâtral."
 swatch: ["#0E0B09", "#E8D3A8", "#8E1B1B", "#B8892E", "#3A2A1E"]
-winsBack: [pure-black]
-finish: [metallic]
 tier: full
 source: {"prompt":"3ba30587"}
 ---

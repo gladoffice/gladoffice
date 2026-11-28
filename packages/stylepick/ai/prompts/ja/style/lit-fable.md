@@ -4,8 +4,6 @@ dimension: style
 name: "寓話"
 summary: "二匹の動物、一つの状況、無地の背景を木版画の明快さで描き、教訓が一目で伝わるようにします。"
 swatch: ["#F1E9D8", "#2B2622", "#8A5A3C", "#6F7F4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9e9cb42e"}
 ---

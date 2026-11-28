@@ -4,8 +4,6 @@ dimension: style
 name: "Flyer rave"
 summary: "Gouttes chromées et formes 3D brillantes flottant sur noir, sur des dégradés psychédéliques vert acide et magenta."
 swatch: ["#0B0B12", "#39FF14", "#FF2BD6", "#C0C6D0", "#FF7A00"]
-winsBack: [glow, saturation-cap]
-finish: [chrome, fluorescent]
 tier: short
 source: {"prompt":"49e13546"}
 ---

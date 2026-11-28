@@ -4,8 +4,6 @@ dimension: style
 name: "은필화"
 summary: "색을 입힌 바탕에 금속 첨필로 그린 머리카락처럼 가는 회색 선. 섬세한 평행 해칭으로 형태를 만들며 절대 검정까지 가지 않는 표현."
 swatch: ["#EDE6D6", "#C9CDD2", "#8A8C8E", "#6E6352"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7018cd2f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Asmara modernist architecture"
 summary: "1930s streamlined buildings with curved corners, cantilevered wings and porthole windows in pastel stucco under high highland sun."
 swatch: ["#E8C98F", "#A9D3C1", "#E9B7AE", "#F4EFE6", "#3F7FB5"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

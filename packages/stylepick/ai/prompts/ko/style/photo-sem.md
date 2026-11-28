@@ -4,8 +4,6 @@ dimension: style
 name: "주사전자현미경 사진"
 summary: "미세 표면을 앞뒤로 선명한 회색 부조로 보여 주고 가장자리는 옅게 빛나며 오목한 곳은 어둡게 해요."
 swatch: ["#0E0F10", "#5A5D60", "#B7BABD", "#E9EBEC", "#C9A84E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"73ff10ba"}
 ---

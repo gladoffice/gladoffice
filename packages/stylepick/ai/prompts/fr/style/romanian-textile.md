@@ -4,8 +4,6 @@ dimension: style
 name: "Broderie populaire roumaine"
 summary: "Broderie dense rouge et noire sur lin blanc : losanges en escalier, étoiles et fleurs stylisées en bandes larges et étroites."
 swatch: ["#F4F0E6", "#B5202E", "#1A1A1A", "#C9A44C", "#2E4A7D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b0af262b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Ornamentación georgiana"
 summary: "Relieves profundos en arenisca cálida: nudos entrelazados sin fin, bandas trenzadas y roleos de vid con racimos de uvas."
 swatch: ["#D9B98C", "#A9825A", "#6B4E35", "#EFE3CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f3bddd6"}
 ---

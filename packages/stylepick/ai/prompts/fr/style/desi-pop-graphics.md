@@ -4,8 +4,6 @@ dimension: style
 name: "Pop graphique sud-asiatique"
 summary: "Un graphisme sud-asiatique actuel qui remixe le kitsch de la rue : rose vif, safran et turquoise, collage tramé et cadres de peintre d’enseignes."
 swatch: ["#FF2E88", "#FF9F1C", "#1FB5A8", "#7BC043", "#1A1A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d60ffada"}
 ---

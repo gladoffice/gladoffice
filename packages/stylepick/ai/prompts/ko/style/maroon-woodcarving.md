@@ -4,8 +4,6 @@ dimension: style
 name: "마룬 목조각"
 summary: "노, 의자, 패널에 대칭으로 얽힌 리본을 낮은 부조로 새기고 빨강, 노랑, 흰색, 검정으로 칠한 뒤 황동 징을 더해요."
 swatch: ["#C2311F", "#E8B923", "#F4EFE4", "#1C1A17", "#8A5A34"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bead263f"}
 ---

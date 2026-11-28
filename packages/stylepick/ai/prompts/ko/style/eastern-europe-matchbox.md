@@ -4,8 +4,6 @@ dimension: style
 name: "동유럽 성냥갑 라벨"
 summary: "20세기 중반의 작은 라벨을 2~3가지 평면 별색으로 인쇄해요. 재치 있는 픽토그램 하나, 얇은 테두리, 약간의 판 어긋남이 특징이에요."
 swatch: ["#F1E7CF", "#D2382A", "#1F5BA8", "#1C1C1C", "#E8B42C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1cffcfa0"}
 ---

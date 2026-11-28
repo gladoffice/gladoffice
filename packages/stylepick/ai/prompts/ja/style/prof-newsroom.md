@@ -4,8 +4,6 @@ dimension: style
 name: "ニュースメディア"
 summary: "密で優先順位の明確なグリッド、頑丈なセリフ体の見出し、クレジット付きの記録写真、緊急情報専用のシグナルカラー1色。"
 swatch: ["#FFFFFF", "#121212", "#5C5C5C", "#E3E3E3", "#C8102E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9c960751"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "1970年代の銀色のハイファイ機器"
 summary: "ヘアライン加工のアルミ前面、ローレット加工のつまみやトグルの列、琥珀色に光るアナログメーター、クルミ材の側板。"
 swatch: ["#C9CCCF", "#8D9196", "#2A2B2E", "#F2A93B", "#6B4428"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"7f13972d"}
 ---

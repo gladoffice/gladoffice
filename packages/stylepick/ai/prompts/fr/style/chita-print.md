@@ -4,8 +4,6 @@ dimension: style
 name: "Chita brésilienne"
 summary: "Coton en armure toile apprêté à l’amidon, couvert de grandes fleurs tropicales cernées de noir sur fond bleu vif ou rouge."
 swatch: ["#1F5FAE", "#D7261E", "#F6C21C", "#E86FA4", "#2E8B57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"48cf79c6"}
 ---

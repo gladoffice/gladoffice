@@ -4,8 +4,6 @@ dimension: style
 name: "博物画"
 summary: "精密な墨の輪郭と透明水彩で、標本とその細部を白地に図版のように配置します。"
 swatch: ["#FBF8F1", "#4E6B3A", "#A3B86C", "#B8574A", "#5A4632"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1040ac7c"}
 ---

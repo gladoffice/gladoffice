@@ -4,8 +4,6 @@ dimension: style
 name: "LED dot-matrix display"
 summary: "A grid of round LEDs on a black panel, the subject lit in two or three bright colours with soft bloom."
 swatch: ["#000000", "#1A1A1A", "#FF3B30", "#FFB800", "#34C759"]
-winsBack: [glow, pure-black]
-finish: [fluorescent]
 tier: short
 ---
 

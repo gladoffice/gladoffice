@@ -4,8 +4,6 @@ dimension: style
 name: "Cerámica modelada a mano del Magreb"
 summary: "Cerámica roja hecha con rollos de arcilla, con engobe crema y finos triángulos y rombos pintados en negro y rojo."
 swatch: ["#B0563A", "#EADAC0", "#22201E", "#C98E3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"441f244a"}
 ---

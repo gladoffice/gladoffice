@@ -4,8 +4,6 @@ dimension: style
 name: "서아프리카 스튜디오 초상"
 summary: "강렬한 무늬의 천 배경 앞에서 정면으로 자세를 잡은 정사각형 흑백 초상으로, 부드러운 자연광과 고운 입자가 특징이에요."
 swatch: ["#F1EEE8", "#9A968F", "#4A4744", "#141414"]
-winsBack: [pure-black]
-finish: [matte]
 tier: short
 source: {"prompt":"cec443bb"}
 ---

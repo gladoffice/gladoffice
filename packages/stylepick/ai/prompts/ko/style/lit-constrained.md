@@ -4,8 +4,6 @@ dimension: style
 name: "제약 글쓰기"
 summary: "말놀이를 그래픽으로 바꾸고 격자, 순열, 규칙 하나를 예외 없이 적용해요."
 swatch: ["#F4F1EA", "#1E1E1E", "#D6402F", "#2C5AA0", "#E9B730"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d98a50c0"}
 ---

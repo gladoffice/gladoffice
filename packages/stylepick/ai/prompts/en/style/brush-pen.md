@@ -4,8 +4,6 @@ dimension: style
 name: "Brush-pen sketch"
 summary: "Quick black brush-pen strokes swelling from hairline to bold, dry-brush breaks and solid black shadow shapes on white paper."
 swatch: ["#FFFFFF", "#121212", "#8C8C8C", "#D94F3D"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Net art"
 summary: "Œuvres de navigateur consignées en captures d’écran : fenêtre découpée en cadres, fragments d’images en basse résolution, images brisées, bordures bleu lien."
 swatch: ["#000000", "#C0C0C0", "#0000EE", "#551A8B", "#00FF00"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ba580559"}
 ---

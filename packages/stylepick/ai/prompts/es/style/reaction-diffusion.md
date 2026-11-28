@@ -4,8 +4,6 @@ dimension: style
 name: "Patrón de reacción-difusión"
 summary: "Franjas laberínticas y manchas que se dividen, simuladas como coral o pelajes, llenando la silueta del tema."
 swatch: ["#F3EFE7", "#1F3A5F", "#E07A5F", "#0F1A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59f6b7d9"}
 ---

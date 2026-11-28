@@ -4,8 +4,6 @@ dimension: style
 name: "快递与外卖"
 summary: "白底上一种响亮的品牌色，门口的保温箱和包裹，地图上一条虚线路线。"
 swatch: ["#FFFFFF", "#FFC400", "#1E1E1E", "#00A86B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"998cdbbd"}
 ---

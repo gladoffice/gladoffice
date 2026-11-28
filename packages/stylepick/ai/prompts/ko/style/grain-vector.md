@@ -4,8 +4,6 @@ dimension: style
 name: "입자감 있는 벡터 일러스트"
 summary: "단순하고 평평한 벡터 형태에 그라데이션 대신 고운 노이즈 입자로 음영을 넣고 차분한 색을 사용해요."
 swatch: ["#F1E9DB", "#E07A5F", "#3D405B", "#81B29A", "#F2CC8F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59fa0b31"}
 ---

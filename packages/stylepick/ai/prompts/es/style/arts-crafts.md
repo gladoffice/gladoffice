@@ -4,8 +4,6 @@ dimension: style
 name: "Arts and Crafts"
 summary: "Un patrón plano y denso de plantas entrelazadas y aves pequeñas en verdes apagados e índigo, impreso con bloques de madera."
 swatch: ["#2F4A3A", "#6E8B5A", "#2C3E6B", "#C9A86A", "#E9E1CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6a0b9dff"}
 ---

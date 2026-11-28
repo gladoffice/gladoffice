@@ -4,8 +4,6 @@ dimension: style
 name: "카이야미야 아플리케"
 summary: "상아색 바탕에 빨강, 황토색, 청록색, 검정의 별과 연꽃 형태를 면으로 손바느질해 붙인 패널."
 swatch: ["#B8322A", "#D9A441", "#2F7F86", "#F1E7D2", "#222222"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"15a4cdf3"}
 ---

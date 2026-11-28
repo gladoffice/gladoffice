@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura cholet neoandina"
 summary: "Fachadas estrechas de varias plantas de vidrio espejado y cromo, con geometría andina escalonada superpuesta en verde ácido, fucsia, naranja y oro."
 swatch: ["#7ED321", "#E0218A", "#F28C1E", "#D4AF37", "#1D1D2C"]
-winsBack: []
-finish: [matte, chrome]
 tier: short
 source: {"prompt":"a7805ec6"}
 ---

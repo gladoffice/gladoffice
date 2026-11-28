@@ -4,8 +4,6 @@ dimension: style
 name: "デカルコマニー"
 summary: "濡れた絵の具を2枚の間に挟んで剥がし、岩、サンゴ、森を思わせる枝分かれした隆起を残します。"
 swatch: ["#1E2B2A", "#4E6B5C", "#B48A3C", "#8A3B2E", "#D9CFB4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0752a766"}
 ---

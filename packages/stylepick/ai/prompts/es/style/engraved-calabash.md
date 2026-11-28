@@ -4,8 +4,6 @@ dimension: style
 name: "Calabaza grabada"
 summary: "Medias calabazas cubiertas de rosetas geométricas, zigzags y aves rayados y quemados, con líneas oscuras sobre corteza amarillo miel."
 swatch: ["#D9A441", "#8A5A2B", "#3B2414", "#EFD9A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"55efa9f6"}
 ---

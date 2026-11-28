@@ -4,8 +4,6 @@ dimension: style
 name: "Buraiha (Decadent school)"
 summary: "A cramped postwar bar under one bare bulb, a chipped sake cup and smoke, rain on black-market stalls."
 swatch: ["#141414", "#3A3835", "#7A746A", "#C9BFAE", "#8A3B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

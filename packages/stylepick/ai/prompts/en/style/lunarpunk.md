@@ -4,8 +4,6 @@ dimension: style
 name: "Lunarpunk"
 summary: "The night side of solarpunk: a green city under the moon, lit by glowing plants instead of street lamps."
 swatch: ["#0E1430", "#243A6B", "#3FD1C4", "#9B6BE0", "#C9D4E8"]
-winsBack: [cyan-neon-on-black, glow]
-finish: [matte]
 tier: short
 ---
 

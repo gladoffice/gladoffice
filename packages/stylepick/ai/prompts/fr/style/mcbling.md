@@ -4,8 +4,6 @@ dimension: style
 name: "McBling"
 summary: "L’éclat du début des années 2000 : strass, paillettes et chrome rose, rose vif et argent, étincelles partout."
 swatch: ["#FF4FA3", "#F8B8D8", "#E4E6EE", "#C0F0FF", "#FFFFFF"]
-winsBack: [glow]
-finish: [chrome, iridescent]
 tier: short
 source: {"prompt":"22f5a65c"}
 ---

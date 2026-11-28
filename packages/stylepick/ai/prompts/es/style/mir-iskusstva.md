@@ -4,8 +4,6 @@ dimension: style
 name: "Mundo del Arte"
 summary: "Escenas nostálgicas de parques como decorados: siluetas negras contra cielos de atardecer en gouache, ornamentos finos de tinta, rosa y oro apagados."
 swatch: ["#2A2A33", "#C9877F", "#C9A55A", "#5E6A7A", "#EFE4D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c71acfa4"}
 ---

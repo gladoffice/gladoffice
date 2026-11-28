@@ -4,8 +4,6 @@ dimension: style
 name: "Cabinet de curiosités"
 summary: "Étagères de bois sombre et cloches de verre remplies de coquillages, minéraux, insectes épinglés, corail et instruments de laiton."
 swatch: ["#2E2118", "#6B4A2E", "#B08D57", "#E8DCC2", "#4F6B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d27aaed2"}
 ---

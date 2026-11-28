@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura de la Federación australiana"
 summary: "Casas australianas del cambio de siglo en ladrillo rojo y terracota, con calados de madera blanca y vidrieras de flores autóctonas."
 swatch: ["#8E3B2A", "#E9DCC0", "#C0602F", "#2F4A3A", "#F4EFE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7f53a33b"}
 ---

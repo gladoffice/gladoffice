@@ -4,8 +4,6 @@ dimension: style
 name: "개념 미술"
 summary: "물체보다 아이디어를 앞세워, 단순한 규칙의 기록을 흰 벽에 같은 크기의 기록 사진 한 줄로 보여줘요."
 swatch: ["#FFFFFF", "#ECECEA", "#1A1A1A", "#8C8C8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f7780b51"}
 ---

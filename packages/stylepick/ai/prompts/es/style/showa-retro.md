@@ -4,8 +4,6 @@ dimension: style
 name: "Retro Shōwa"
 summary: "Ilustración japonesa del día a día de los años 1960 y 1970: tintas planas desvaídas, formas sencillas redondeadas e impresión ligeramente fuera de registro."
 swatch: ["#D9534F", "#E3B04B", "#4F9A94", "#F2E8D5", "#5A4636"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7543ed2d"}
 ---

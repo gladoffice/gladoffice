@@ -4,8 +4,6 @@ dimension: style
 name: "나비 날개 콜라주"
 summary: "작게 자른 나비 날개 조각을 모자이크처럼 가장자리끼리 붙여 만든 그림으로, 검은 카드지 위에서 반짝여요."
 swatch: ["#1A1A1A", "#2F6FB3", "#E07A1F", "#6B4A2B", "#E9D9A8"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"aa44d597"}
 ---

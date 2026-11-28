@@ -4,8 +4,6 @@ dimension: style
 name: "Horezu slip-decorated pottery"
 summary: "Horezu pottery from Romania: red earthenware plates trailed with cream slip, roosters, stars, spirals and wavy bands under clear glaze."
 swatch: ["#E9DCC0", "#8A4A25", "#C98B2A", "#3F6E3A", "#2C4E8A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Manga noir et blanc"
 summary: "Des traits d’encre nets, des trames et des lignes de vitesse, cadrés de façon spectaculaire comme une case de bande dessinée."
 swatch: ["#FAFAF7", "#111111", "#8A8A8A", "#C9C9C9"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 source: {"prompt":"fcd55173"}
 ---

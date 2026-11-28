@@ -4,8 +4,6 @@ dimension: style
 name: "뉴웨이브 SF"
 summary: "외부 우주 대신 내면의 공간. 녹아내리는 지평선, 꿈의 논리를 따르는 풍경, 사이키델릭한 색면."
 swatch: ["#2B1B3F", "#D9483B", "#E8B04A", "#3F8F8A", "#F1E4D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9801f1a2"}
 ---

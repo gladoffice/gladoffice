@@ -4,8 +4,6 @@ dimension: style
 name: "고백시"
 summary: "부드러운 창빛 속 사적인 방에 펼친 일기와 정리하지 않은 침대를 두고 조용하고 무방비한 모습을 보여 줘요."
 swatch: ["#EFE6DA", "#3A3A44", "#9C8E80", "#B66A5B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c90b118b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Escuela Kanō"
 summary: "Biombos de pan de oro con pinos y rocas enormes trazados con tinta angulosa y enérgica, verde mineral y blanco."
 swatch: ["#D4AF37", "#2B2B2B", "#3E7D5A", "#F2EEE4", "#8A6A3A"]
-winsBack: []
-finish: [metallic, matte]
 tier: short
 source: {"prompt":"9b9071bf"}
 ---

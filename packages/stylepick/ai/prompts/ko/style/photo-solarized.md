@@ -4,8 +4,6 @@ dimension: style
 name: "솔라리제이션 인화"
 summary: "흑백 인화의 톤을 부분 반전시키고 모든 가장자리를 가는 밝은 선으로 따라가요."
 swatch: ["#D8D8D4", "#8C8C88", "#3A3A3C", "#1C1C1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b8bda1fc"}
 ---

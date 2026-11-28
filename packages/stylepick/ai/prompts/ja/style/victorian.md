@@ -4,8 +4,6 @@ dimension: style
 name: "ヴィクトリア朝の装飾"
 summary: "クロモリトグラフの切り抜きの花、リボン、金の渦巻き装飾枠を、深い宝石色で密に重ねます。"
 swatch: ["#F2E6CF", "#7A1F2B", "#1F4D3A", "#C9A445", "#2B2340"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"cfea3727"}
 ---

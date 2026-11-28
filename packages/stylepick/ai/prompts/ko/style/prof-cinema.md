@@ -4,8 +4,6 @@ dimension: style
 name: "영화관"
 summary: "어두운 바탕, 벨벳 빨강과 입구 간판의 금색, 대담한 프로그램 포스터 글꼴을 쓰고 명확한 상영 시간표를 중심에 둬요."
 swatch: ["#14121A", "#B3202A", "#F2C14E", "#EDE6DA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fea28867"}
 ---

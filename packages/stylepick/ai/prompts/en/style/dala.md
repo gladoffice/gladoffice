@@ -4,8 +4,6 @@ dimension: style
 name: "Dalecarlian folk painting"
 summary: "Opaque folk paint on wood: red-orange grounds, curling leafy scrolls, round flower bursts and simple carved-horse shapes."
 swatch: ["#C8321E", "#F0E2C0", "#2F6B9A", "#3E8A4A", "#E8B23A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

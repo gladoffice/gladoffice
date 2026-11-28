@@ -4,8 +4,6 @@ dimension: style
 name: "Diseño plano de sombra larga"
 summary: "Iconos planos sobre campos cuadrados o redondos saturados, cada uno con una sombra larga y dura a 45 grados que sale del borde."
 swatch: ["#2EB398", "#E74C3C", "#F1C40F", "#3498DB", "#2C3E50"]
-winsBack: [hard-offset-shadow, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"3247e52e"}
 ---

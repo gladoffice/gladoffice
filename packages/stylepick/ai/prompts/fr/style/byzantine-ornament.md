@@ -4,8 +4,6 @@ dimension: style
 name: "Ornement byzantin"
 summary: "Mosaïque de verre à fond d’or aux tesselles scintillantes, entrelacs, paons et rinceaux en lapis, cramoisi et émeraude."
 swatch: ["#C9A13B", "#1F3F73", "#7A1F2B", "#2F6B4F", "#EDE3C8"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0627be61"}
 ---

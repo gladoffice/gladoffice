@@ -4,8 +4,6 @@ dimension: style
 name: "Arpillera"
 summary: "Petit tableau de chutes de tissu cousues sur jute : montagnes, maisons, soleil et cordes à linge, bordure de laine au feston."
 swatch: ["#C9B48A", "#2F6DB5", "#E2483D", "#F2C230", "#3E8E4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6f14f7a5"}
 ---

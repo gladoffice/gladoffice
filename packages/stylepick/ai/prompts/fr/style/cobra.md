@@ -4,8 +4,6 @@ dimension: style
 name: "CoBrA"
 summary: "Créatures de dessin d’enfant en pâte épaisse et vive, cernes noirs bruts et toile pleine d’énergie."
 swatch: ["#F2EADB", "#E23A2B", "#F2C12E", "#2456A6", "#1B1B1B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1992d4d5"}
 ---

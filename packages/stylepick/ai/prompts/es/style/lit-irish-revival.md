@@ -4,8 +4,6 @@ dimension: style
 name: "Renacimiento literario irlandés"
 summary: "Muros de piedra seca y una casa de techo de paja en una isla atlántica azotada por el viento, turbera, nubes bajas y una barca en los guijarros."
 swatch: ["#D9DCD3", "#6F8462", "#5A4A3A", "#3C4A55", "#C4B48E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"81e8247e"}
 ---

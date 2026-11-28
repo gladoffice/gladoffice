@@ -4,8 +4,6 @@ dimension: style
 name: "Shoujo manga"
 summary: "Fine, delicate pen lines, soft screentones, floating flowers, petals and sparkles in pale pink and lilac."
 swatch: ["#FFF5F8", "#F4B6C2", "#C9B6E4", "#FFFFFF", "#5A4A5E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Chu-style sao verse"
 summary: "Orchids along a misty southern river, clouds and wind swirling like red-and-black Chu lacquer."
 swatch: ["#1A1414", "#A7322A", "#C79A4B", "#5E7A55", "#D9D3C3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "신 콜레"
 summary: "흰 종이에 붙인 얇은 색지 위에 이미지를 인쇄해 선 뒤에 차분한 색 직사각형을 놓아요."
 swatch: ["#FAF8F3", "#1C1B1A", "#E8C9A0", "#B7C9C2", "#D9A3A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59366f80"}
 ---

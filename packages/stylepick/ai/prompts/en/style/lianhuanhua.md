@@ -4,8 +4,6 @@ dimension: style
 name: "Chinese picture-story book"
 summary: "Fine pen lines and cross-hatching in black on off-white paper, framed like a film still, one picture per page."
 swatch: ["#EFE8D8", "#1E1E1E", "#8A8579", "#C9C0AC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

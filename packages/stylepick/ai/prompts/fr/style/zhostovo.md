@@ -4,8 +4,6 @@ dimension: style
 name: "Plateaux de Jostovo"
 summary: "Bouquets de roses et de pivoines peints par couches sur métal laqué noir brillant, cernés d’une fine bordure dorée."
 swatch: ["#0E0E10", "#C2273A", "#F2E6D5", "#3E7A3C", "#C9A44A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"afada43e"}
 ---

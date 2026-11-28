@@ -4,8 +4,6 @@ dimension: style
 name: "Argent émaillé kabyle"
 summary: "Argent clair à émail cloisonné bleu cobalt, vert et jaune, serti de cabochons de corail rouge."
 swatch: ["#C4C6C8", "#2A6FB0", "#3A9A55", "#E6C23A", "#C8443A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0172a667"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "뉴 저널리즘"
 summary: "1960년대 말 잡지의 펼침면. 플래시 스냅 사진 속 모텔 수영장, 오픈카, 붐비는 기자실."
 swatch: ["#F2EDE2", "#D9412B", "#2D6A8E", "#E8B53A", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dd489f54"}
 ---

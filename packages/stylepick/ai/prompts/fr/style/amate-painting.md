@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture sur papier amate"
 summary: "Oiseaux et fleurs vifs cernés de noir sur papier d’écorce brun, bordure symétrique, chaque vide rempli de feuilles."
 swatch: ["#8A6A4A", "#1C1A17", "#F2C230", "#E8417A", "#2FA35A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e71f3c8c"}
 ---

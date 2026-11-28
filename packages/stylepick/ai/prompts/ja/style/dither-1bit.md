@@ -4,8 +4,6 @@ dimension: style
 name: "1ビットディザリング"
 summary: "白と黒のピクセルだけを使い、すべての灰色を規則的なパターンや誤差拡散の点で表現します。"
 swatch: ["#000000", "#FFFFFF", "#F0EEE6", "#2B2B2B"]
-winsBack: [pure-black]
-finish: [matte]
 tier: short
 source: {"prompt":"7a85e607"}
 ---

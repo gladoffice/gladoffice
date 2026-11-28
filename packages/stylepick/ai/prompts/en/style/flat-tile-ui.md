@@ -4,8 +4,6 @@ dimension: style
 name: "Flat tile interface"
 summary: "Edge-to-edge square and wide tiles of solid colour in a tight grid, thin white line icons, no shadows and no rounded corners."
 swatch: ["#0078D7", "#00A300", "#E3008C", "#FFB900", "#1D1D1D"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

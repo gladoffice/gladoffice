@@ -4,8 +4,6 @@ dimension: style
 name: "Recruiting"
 summary: "One saturated brand colour, big direct headlines and job cards with clear tags, every screen ending in one obvious next step."
 swatch: ["#F7F7F5", "#2D5BFF", "#FFC93C", "#14171F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

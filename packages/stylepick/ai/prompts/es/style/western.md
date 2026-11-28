@@ -4,8 +4,6 @@ dimension: style
 name: "Viejo Oeste"
 summary: "Desierto abierto y pueblos fronterizos envejecidos bajo un sol duro, en tostado descolorido y naranja polvoriento."
 swatch: ["#C98A4B", "#E8D3A9", "#7A4B2A", "#8FA3A6", "#3B2A1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5619bbac"}
 ---

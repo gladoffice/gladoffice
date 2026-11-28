@@ -4,8 +4,6 @@ dimension: style
 name: "Kelaghayi silk"
 summary: "Square silk scarves with rows of small teardrop buta motifs reserved in block-applied wax resist, dyed deep red, saffron or black."
 swatch: ["#8E1F2A", "#E0A43A", "#1E1B1C", "#F4EDE2", "#6E7F45"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

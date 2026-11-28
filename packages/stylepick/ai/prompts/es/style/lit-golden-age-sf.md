@@ -4,8 +4,6 @@ dimension: style
 name: "Ciencia ficción de la edad de oro"
 summary: "Cubiertas pintadas de libros de bolsillo de la era espacial: cohetes plateados con aletas, planetas con anillos y cielos optimistas naranjas y azules."
 swatch: ["#0E1B3D", "#E8662A", "#F2D16B", "#7FB7C9", "#C7CDD3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e83ae3d6"}
 ---

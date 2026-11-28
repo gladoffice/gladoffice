@@ -4,8 +4,6 @@ dimension: style
 name: "Poto-Poto school"
 summary: "Elongated stick-thin silhouettes in rhythmic rows on flat bright grounds of orange, ochre and turquoise."
 swatch: ["#E8792E", "#D9A441", "#2BA6A0", "#1A1A1A", "#F4EEDC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

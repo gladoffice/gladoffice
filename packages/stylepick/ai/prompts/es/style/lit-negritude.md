@@ -4,8 +4,6 @@ dimension: style
 name: "Negritud"
 summary: "Acantilados volcánicos y un camino de laterita bajo un sol enorme, pintados con ritmos audaces de mediados de siglo en ocre e índigo."
 swatch: ["#1E1A18", "#2E3F73", "#C9752E", "#E8C46A", "#7A9A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ab168cd6"}
 ---

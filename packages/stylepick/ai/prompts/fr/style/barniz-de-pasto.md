@@ -4,8 +4,6 @@ dimension: style
 name: "Vernis de Pasto"
 summary: "Films de résine colorée découpés au couteau en oiseaux, fleurs et bordures sur des objets de bois, couleur translucide sur argent."
 swatch: ["#C8202F", "#2E8B57", "#2F5FA8", "#C0C0C0", "#1E1A17"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"48fa9ba4"}
 ---

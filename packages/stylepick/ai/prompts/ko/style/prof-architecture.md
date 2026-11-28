@@ -4,8 +4,6 @@ dimension: style
 name: "건축 설계사무소"
 summary: "검정, 흰색, 콘크리트 회색, 큰 건축 사진, 엄격한 격자로 작품이 스스로 말하게 해요."
 swatch: ["#FFFFFF", "#111111", "#9A9893", "#D9D6D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4a140cb7"}
 ---

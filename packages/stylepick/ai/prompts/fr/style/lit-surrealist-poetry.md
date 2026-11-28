@@ -4,8 +4,6 @@ dimension: style
 name: "Poésie surréaliste"
 summary: "Un cadavre exquis sur papier plié en trois, des parties sans rapport qui ne se rejoignent qu’aux plis."
 swatch: ["#EFE9DC", "#232326", "#3E6FA8", "#C9583A", "#B9B2A2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"04c01346"}
 ---

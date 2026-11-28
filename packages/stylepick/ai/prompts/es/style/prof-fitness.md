@@ -4,8 +4,6 @@ dimension: style
 name: "Fitness"
 summary: "Fotografía de acción de alto contraste, tipografía condensada y gruesa y diagonales enérgicas con un acento intenso."
 swatch: ["#111111", "#F4F4F2", "#D7FF3A", "#5E6166"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bd03815c"}
 ---

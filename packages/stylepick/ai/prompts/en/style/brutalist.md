@@ -4,8 +4,6 @@ dimension: style
 name: "Brutalist architecture"
 summary: "Raw board-marked concrete in massive repeated forms, deep shadowed recesses, overcast or raking light."
 swatch: ["#8E8C86", "#B5B2AA", "#5A5955", "#D9D6CF", "#3E4A3D"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

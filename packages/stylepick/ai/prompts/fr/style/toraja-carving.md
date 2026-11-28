@@ -4,8 +4,6 @@ dimension: style
 name: "Panneaux sculptés toraja"
 summary: "Des planches incisées de spirales imbriquées et de bandes géométriques unies, peintes en ocre rouge, noir, blanc et jaune."
 swatch: ["#8E2B1E", "#151413", "#F0EBDD", "#D6A53A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f53b9f9e"}
 ---

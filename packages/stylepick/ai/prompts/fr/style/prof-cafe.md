@@ -4,8 +4,6 @@ dimension: style
 name: "Café"
 summary: "Bois chaud et céramique, lettrage amical ou à la main et lumière douce, comme le matin d’un habitué."
 swatch: ["#F6EFE4", "#3E2C23", "#B07A4F", "#7E8C6A", "#E9DCC7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ac40139e"}
 ---

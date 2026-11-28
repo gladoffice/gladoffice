@@ -4,8 +4,6 @@ dimension: style
 name: "レイヨニスム"
 summary: "交差する色光の光線へ溶ける形。暗い地に青、黄、オレンジの密な線。"
 swatch: ["#1E2A3A", "#3C7DC4", "#E8C547", "#D9573A", "#6BB38A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c5710535"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Ukiyo-e"
 summary: "Flat colour areas, bold contour lines and Prussian blue gradients, printed from carved woodblocks."
 swatch: ["#F1E7D0", "#1F3A5F", "#C5562E", "#6B8F71", "#2B2622"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

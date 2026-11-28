@@ -4,8 +4,6 @@ dimension: style
 name: "트로피컬"
 summary: "거대한 잎을 가장자리까지 겹치고 선명한 새와 핫핑크를 강한 정오 햇빛 아래 보여 줘요."
 swatch: ["#0F6B4A", "#3FAE5A", "#FF5C8A", "#FFB627", "#F7F3E3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"890a1957"}
 ---

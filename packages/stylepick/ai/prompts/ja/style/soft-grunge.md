@@ -4,8 +4,6 @@ dimension: style
 name: "ソフトグランジ"
 summary: "2010年代初頭のブログ時代のソフトグランジです。色あせたピンクとラベンダー、銀河の質感、フィルム粒子、光漏れ、デイジーで表します。"
 swatch: ["#F4C6D3", "#C9B6E4", "#F2E8DC", "#7A6A8F", "#2B2440"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c52ca8bd"}
 ---

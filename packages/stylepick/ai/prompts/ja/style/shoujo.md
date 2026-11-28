@@ -4,8 +4,6 @@ dimension: style
 name: "少女漫画"
 summary: "繊細な細いペン線、柔らかなスクリーントーン、浮かぶ花や花びら、きらめきを淡いピンクとライラックで描く表現。"
 swatch: ["#FFF5F8", "#F4B6C2", "#C9B6E4", "#FFFFFF", "#5A4A5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"953f5fc7"}
 ---

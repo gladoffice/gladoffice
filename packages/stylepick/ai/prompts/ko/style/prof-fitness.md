@@ -4,8 +4,6 @@ dimension: style
 name: "피트니스"
 summary: "대비가 강한 동작 사진, 굵고 폭이 좁은 서체, 에너지 넘치는 대각선, 강렬한 포인트 하나."
 swatch: ["#111111", "#F4F4F2", "#D7FF3A", "#5E6166"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bd03815c"}
 ---

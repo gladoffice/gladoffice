@@ -4,8 +4,6 @@ dimension: style
 name: "Aso oke strip weave"
 summary: "Narrow hand-woven strips sewn side by side, with fine pinstripes, openwork eyelets and metallic thread that catches the light."
 swatch: ["#5B1A2B", "#C9A24A", "#1F2F5A", "#E8DCC4"]
-winsBack: []
-finish: [metallic, matte]
 tier: short
 ---
 

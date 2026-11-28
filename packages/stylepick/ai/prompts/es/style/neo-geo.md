@@ -4,8 +4,6 @@ dimension: style
 name: "Neo-geo"
 summary: "Paneles geométricos de bordes nítidos junto a objetos fabricados en serie y sin marca: colores planos saturados, superficies sintéticas lisas y una exposición fría de sala de muestras."
 swatch: ["#9A9A9A", "#ECEAE6", "#FF4FA3", "#F7E94B", "#2A6FDB"]
-winsBack: [basic-shape-clipart]
-finish: [matte, fluorescent]
 tier: short
 source: {"prompt":"28f295d1"}
 ---

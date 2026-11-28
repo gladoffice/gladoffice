@@ -4,8 +4,6 @@ dimension: style
 name: "압화"
 summary: "납작하게 말린 꽃잎, 잎, 고사리를 크림색 종이에 놓아 반투명하고 부드럽게 바랜 색을 보여줘요."
 swatch: ["#F5EFE3", "#D98E9A", "#E7B85A", "#7C8F5E", "#7A5FA0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"28966d90"}
 ---

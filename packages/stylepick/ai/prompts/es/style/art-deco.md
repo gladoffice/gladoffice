@@ -4,8 +4,6 @@ dimension: style
 name: "Art déco"
 summary: "Rayos de sol, abanicos y formas escalonadas simétricas trazados con finas líneas doradas sobre azul marino profundo, negro o jade."
 swatch: ["#0F2A3D", "#C9A24A", "#1A1A1A", "#E8DCC2", "#2F5E4E"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"2a971db0"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "古罗马壁画"
 summary: "庞贝红与黑的大块墙面，画出来的柱子框住一幅小景，石灰壁上粉质的湿壁画。"
 swatch: ["#9E2B20", "#1C1A18", "#D9B65C", "#E9DFC9", "#4F6B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"caccdbc8"}
 ---

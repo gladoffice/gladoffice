@@ -4,8 +4,6 @@ dimension: style
 name: "アメリカン・コミック"
 summary: "先細りの太い黒線、強調した遠近感、原色のベタ塗りに重ねるベンデイドットが特徴です。"
 swatch: ["#E8DFC8", "#D62828", "#1D4E89", "#F7C548", "#111111"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"413949e6"}
 ---

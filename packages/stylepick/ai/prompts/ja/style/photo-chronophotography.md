@@ -4,8 +4,6 @@ dimension: style
 name: "クロノフォトグラフィー"
 summary: "1つの動きを連続した段階に分解し、コマの列や測定格子の前の多重露光で見せます。"
 swatch: ["#141414", "#E9E4D8", "#8E8A80", "#C8B89A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ebd5ae39"}
 ---

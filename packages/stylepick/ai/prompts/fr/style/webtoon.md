@@ -4,8 +4,6 @@ dimension: style
 name: "Webtoon"
 summary: "Pensé pour le défilement vertical : trait numérique net et régulier, ombrage doux en aplats, couleurs vives d’écran."
 swatch: ["#FFFFFF", "#FFB4A2", "#7FC8F8", "#FFE66D", "#2B2D42"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ddc20758"}
 ---

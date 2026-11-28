@@ -4,8 +4,6 @@ dimension: style
 name: "ニット"
 summary: "太い毛糸、V字のメリヤス編みの列、柔らかな羊毛色で、主題を編み目が見える形に表す表現。"
 swatch: ["#EFE7DA", "#A63D40", "#3D5A6C", "#D8B26E", "#7C8B6F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7612cd40"}
 ---

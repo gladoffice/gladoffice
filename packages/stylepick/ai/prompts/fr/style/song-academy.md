@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture de cour des Song"
 summary: "Un petit éventail rond ou une feuille d’album sur soie ancienne : un oiseau, une fleur ou un coin de paysage précis, la brume pour le reste."
 swatch: ["#D9C7A0", "#B59A6A", "#3B3328", "#6E8A6A", "#A8442E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"10dfabdb"}
 ---

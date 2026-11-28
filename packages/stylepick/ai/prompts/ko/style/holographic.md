@@ -4,8 +4,6 @@ dimension: style
 name: "홀로그램 포일"
 summary: "접힘과 곡면에 따라 무지갯빛 광채가 바뀌는 금속 광택의 포일 표면."
 swatch: ["#E6E9EE", "#9FE7F5", "#F7A8D8", "#C7A8F2", "#F4E3A1"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"9946f11f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Plush toy"
 summary: "Everything remade as soft stuffed toys in short, velvety plush fur, with stitched seams, embroidered details and squashy rounded forms under soft studio light."
 swatch: ["#F6EFE6", "#4A3A33", "#C76F6A", "#9CC3DE", "#F3D27A"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

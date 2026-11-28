@@ -4,8 +4,6 @@ dimension: style
 name: "Rótulos dancehall"
 summary: "Formas planas pintadas a mano con contornos gruesos y pilas de altavoces, rosa, amarillo y verde fluorescentes sobre tablero negro."
 swatch: ["#111111", "#FF2BA6", "#FFE21F", "#2BD94A", "#FF6A13"]
-winsBack: []
-finish: [fluorescent]
 tier: short
 source: {"prompt":"ee9a2b5b"}
 ---

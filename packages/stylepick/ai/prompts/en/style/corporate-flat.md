@@ -4,8 +4,6 @@ dimension: style
 name: "Corporate flat"
 summary: "Flat, outline-free figures with long bendy limbs and small heads, a few props, and plenty of white."
 swatch: ["#FFFFFF", "#4C6EF5", "#FF8A65", "#FFD166", "#2D3142"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

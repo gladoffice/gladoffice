@@ -4,8 +4,6 @@ dimension: style
 name: "リミナルスペース"
 summary: "平坦な蛍光灯の光の下にある無人の移行空間を、中央構図と静止感、一か所だけ少し不自然な比率で描きます。"
 swatch: ["#E8E2C8", "#D6CFA0", "#B8C2B4", "#9AA39A", "#F2F2EC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7cefc221"}
 ---

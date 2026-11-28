@@ -4,8 +4,6 @@ dimension: style
 name: "신구체주의"
 summary: "순수한 색의 기하학 평면이 접히고 경첩처럼 움직이며 표면에서 들려, 물성과 온기가 있는 기하학을 만들어요."
 swatch: ["#F2EEE6", "#1F1F1F", "#D9442B", "#F2C230", "#2F5FA8"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"2c95f68a"}
 ---

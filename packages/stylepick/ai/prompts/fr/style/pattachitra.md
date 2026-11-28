@@ -4,8 +4,6 @@ dimension: style
 name: "Pattachitra"
 summary: "Rouges et jaunes minéraux en aplats dans des contours noirs fermes, scènes de nature sous des bordures emboîtées."
 swatch: ["#F2E3C2", "#B8321F", "#E3A72F", "#1E1E1E", "#2F6B4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9e4316f9"}
 ---

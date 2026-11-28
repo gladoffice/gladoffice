@@ -4,8 +4,6 @@ dimension: style
 name: "休闲手游"
 summary: "圆鼓鼓的亮面立体玩具造型，糖果色，中央一个会弹起来的主体。"
 swatch: ["#FFD23F", "#FF6B9A", "#4CC9F0", "#7BE07B", "#FFFFFF"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"3748440f"}
 ---

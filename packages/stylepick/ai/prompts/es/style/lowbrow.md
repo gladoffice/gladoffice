@@ -4,8 +4,6 @@ dimension: style
 name: "Surrealismo pop"
 summary: "Pintura brillante y lisa como hecha con aerógrafo, con criaturas adorables en colores de golosina y un único detalle sutilmente inquietante."
 swatch: ["#F4B6C8", "#9ED9D0", "#F7E2A0", "#5A3A5E", "#2B2230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"16481ce4"}
 ---

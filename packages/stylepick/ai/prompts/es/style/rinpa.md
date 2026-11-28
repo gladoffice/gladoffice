@@ -4,8 +4,6 @@ dimension: style
 name: "Rinpa"
 summary: "Olas y plantas planas y estilizadas en verde y azul minerales sobre pan de oro, con amplios espacios de oro vacío."
 swatch: ["#C9A548", "#2E7D5B", "#2F4F8F", "#1B1B1B", "#9EA3A8"]
-winsBack: []
-finish: [metallic, matte]
 tier: short
 source: {"prompt":"1c03c681"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "非営利団体"
 summary: "希望のある記録写真、温かく明るい背景、寄付を促すアクションカラー1色、少数の大きな数字で示す成果。"
 swatch: ["#FFF8EE", "#E07A3F", "#2F5D50", "#F2C14E", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f44546d"}
 ---

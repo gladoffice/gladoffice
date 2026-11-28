@@ -4,8 +4,6 @@ dimension: style
 name: "Natural-history illustration"
 summary: "Precise ink outlines and transparent watercolour, specimens and their details laid out like a plate on white."
 swatch: ["#FBF8F1", "#4E6B3A", "#A3B86C", "#B8574A", "#5A4632"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

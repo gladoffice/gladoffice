@@ -4,8 +4,6 @@ dimension: style
 name: "Stéatite de Mbigou"
 summary: "Pierre tendre polie à la main, grise, verte et rose, veinée naturellement, aux formes simplifiées et arrondies."
 swatch: ["#8E948A", "#B9A79A", "#5E6B5A", "#D8D2C6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a2b4e874"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ローポリ"
 summary: "数百枚の三角形とフラットシェーディングで構成した多面体の3Dを、柔らかなグラデーションの空の下に置きます。"
 swatch: ["#F6D7C3", "#A9C6E8", "#5E8C6A", "#E59A6C", "#3C4F6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1a8a887e"}
 ---

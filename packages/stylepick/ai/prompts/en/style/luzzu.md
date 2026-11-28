@@ -4,8 +4,6 @@ dimension: style
 name: "Maltese luzzu boats"
 summary: "Double-ended wooden fishing boats with glossy blue, yellow, red and green bands in a sunlit limestone harbour."
 swatch: ["#1C64B5", "#F2C433", "#D4352B", "#2E8A57", "#F4F1E8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

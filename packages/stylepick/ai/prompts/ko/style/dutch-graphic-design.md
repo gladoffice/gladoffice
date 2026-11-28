@@ -4,8 +4,6 @@ dimension: style
 name: "네덜란드 그래픽 디자인"
 summary: "엄격한 그리드를 의도적으로 깨고, 거대한 글자 형태를 잘라 쓰며, 주황·파랑·형광색의 평면 색면에 무심한 시각적 농담 하나를 더해요."
 swatch: ["#FFFFFF", "#FF5A1F", "#1A1A1A", "#2D5BFF", "#F2E600"]
-winsBack: []
-finish: [matte, fluorescent]
 tier: short
 source: {"prompt":"e29b7dc4"}
 ---

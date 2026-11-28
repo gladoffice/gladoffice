@@ -4,8 +4,6 @@ dimension: style
 name: "누비아 채색 주택"
 summary: "회칠한 흙벽돌 벽과 돔에 파랑·황토색·테라코타로 굵은 삼각형, 줄무늬, 야자를 그려요."
 swatch: ["#F5F1E8", "#2F6FB3", "#E2A13B", "#C1583A", "#3DB2B0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7004983a"}
 ---

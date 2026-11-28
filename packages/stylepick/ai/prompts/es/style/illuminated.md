@@ -4,8 +4,6 @@ dimension: style
 name: "Manuscrito iluminado"
 summary: "Una miniatura sobre vitela: fondo de oro bruñido, ultramar y bermellón, espacio plano y un borde de enredaderas."
 swatch: ["#EFE3C8", "#C9A23F", "#2B3F94", "#C8372D", "#3E6B3A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"123bd90b"}
 ---

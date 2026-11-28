@@ -4,8 +4,6 @@ dimension: style
 name: "펀치 니들과 터프팅"
 summary: "빽빽한 울 루프와 컷 파일로 채운 장난스러운 단색 형태, 색 사이를 깎아 만든 홈."
 swatch: ["#F4EEE3", "#E86A4A", "#F2B84B", "#4F8A8B", "#2C2C3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0483aacc"}
 ---

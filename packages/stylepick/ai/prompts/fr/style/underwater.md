@@ -4,8 +4,6 @@ dimension: style
 name: "Rêverie sous-marine"
 summary: "Une eau étagée du bleu-vert au bleu profond, lumière caustique ondulante, particules en suspension et rayons doux."
 swatch: ["#0B2A4A", "#0F5E7A", "#2FA3A8", "#9FDCD6", "#E8F4EF"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"d177b1a0"}
 ---

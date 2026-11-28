@@ -4,8 +4,6 @@ dimension: style
 name: "Venetian millefiori glass"
 summary: "Slices of patterned glass cane packed like tiny flowers and stars, fused into one glossy surface that light shines through."
 swatch: ["#1D3E9E", "#D23A2F", "#F5F3EE", "#2BB3B1", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

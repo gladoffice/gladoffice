@@ -4,8 +4,6 @@ dimension: style
 name: "바로 네그로 도기"
 summary: "연기로 구운 검은 점토에 윤낸 부분과 무광 부분을 번갈아 두고 낮은 빛 아래 투각과 새긴 꽃을 보여 줘요."
 swatch: ["#121212", "#2E2F31", "#5A5C5F", "#8E9093", "#D9D4CB"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1fb36dbd"}
 ---

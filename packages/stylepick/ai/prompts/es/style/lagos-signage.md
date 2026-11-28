@@ -4,8 +4,6 @@ dimension: style
 name: "Rótulos pintados a mano de Lagos"
 summary: "Rótulos de tiendas y servicios pintados a mano, con colores vivos planos, dibujos ingenuos de productos y formas de letras sin palabras legibles."
 swatch: ["#FFFFFF", "#E63B2E", "#1D4ED8", "#FACC15", "#16A34A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"afa45050"}
 ---

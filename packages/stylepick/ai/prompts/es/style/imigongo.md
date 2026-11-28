@@ -4,8 +4,6 @@ dimension: style
 name: "Imigongo"
 summary: "Paneles geométricos en relieve con espirales, zigzags y rombos anidados, pintados en negro, blanco, óxido y ocre mates."
 swatch: ["#141414", "#F3EFE6", "#9E3B22", "#C98B3A", "#6B5E52"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2de4750c"}
 ---

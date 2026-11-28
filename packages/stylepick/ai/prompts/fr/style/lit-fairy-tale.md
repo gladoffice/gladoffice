@@ -4,8 +4,6 @@ dimension: style
 name: "Conte de fées"
 summary: "Une page de vieil album : plume et aquarelle, une lisière sombre, une chaumière et une bordure de rinceaux."
 swatch: ["#F4EBD9", "#3E5C3A", "#B23A3A", "#2F3E66", "#D8B45A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ef22453d"}
 ---

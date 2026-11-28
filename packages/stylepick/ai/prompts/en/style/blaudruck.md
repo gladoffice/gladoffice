@@ -4,8 +4,6 @@ dimension: style
 name: "Blaudruck indigo print"
 summary: "White block-printed sprigs, dots and borders left undyed on deep indigo linen, the Central European resist print."
 swatch: ["#1E2F5C", "#2E4A86", "#F3F0E6", "#8FA3C8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

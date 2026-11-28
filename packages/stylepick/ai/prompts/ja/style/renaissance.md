@@ -4,8 +4,6 @@ dimension: style
 name: "盛期ルネサンス"
 summary: "穏やかなピラミッド構図、一点透視、柔らかなスフマートの立体表現、遠くに薄れるブルーグレーの風景。"
 swatch: ["#8A6A44", "#C9A878", "#3E5A7A", "#6F7A4E", "#E6D7B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"598452f9"}
 ---

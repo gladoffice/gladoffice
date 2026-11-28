@@ -4,8 +4,6 @@ dimension: style
 name: "Irish Literary Revival"
 summary: "Dry-stone walls and a thatched cottage on a windswept Atlantic island, bog, low cloud and a boat on the shingle."
 swatch: ["#D9DCD3", "#6F8462", "#5A4A3A", "#3C4A55", "#C4B48E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

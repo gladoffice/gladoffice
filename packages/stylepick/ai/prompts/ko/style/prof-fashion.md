@@ -4,8 +4,6 @@ dimension: style
 name: "패션"
 summary: "크게 확대한 사진, 극단적인 타이포그래피 대비, 넓은 흰 여백으로 계절마다 달라지는 구성."
 swatch: ["#FFFFFF", "#0A0A0A", "#E8E2D9", "#C2412D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8ecf712"}
 ---

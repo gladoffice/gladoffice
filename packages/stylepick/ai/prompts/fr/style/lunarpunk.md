@@ -4,8 +4,6 @@ dimension: style
 name: "Lunarpunk"
 summary: "La face nocturne du solarpunk : une ville verte sous la lune, éclairée par des plantes lumineuses plutôt que par des lampadaires."
 swatch: ["#0E1430", "#243A6B", "#3FD1C4", "#9B6BE0", "#C9D4E8"]
-winsBack: [cyan-neon-on-black, glow]
-finish: [matte]
 tier: short
 source: {"prompt":"90684581"}
 ---

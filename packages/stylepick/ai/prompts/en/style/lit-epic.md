@@ -4,8 +4,6 @@ dimension: style
 name: "Epic poetry"
 summary: "Vast seas, mountains and skies laid out like a long frieze, with tiny travellers at heroic scale."
 swatch: ["#E6DCC6", "#2D3A4A", "#8C5A2B", "#B89A5E", "#5E6E78"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

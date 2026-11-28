@@ -4,8 +4,6 @@ dimension: style
 name: "일본 모더니즘 포스터"
 summary: "몇 가지 순수한 기하학 형태를 채도 높은 평면 색으로 정확하게 균형 잡아 배치하고 공간의 절반 넘게 흰색으로 남기는 표현."
 swatch: ["#F5F3EE", "#D7261E", "#1B1B1B", "#1F5FAE", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0aff1cc5"}
 ---

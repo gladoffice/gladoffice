@@ -4,8 +4,6 @@ dimension: style
 name: "팟캐스트"
 summary: "작은 썸네일에서도 알아볼 수 있는 정사각형 커버. 강렬한 색 하나, 형태 하나, 일정한 리듬의 에피소드 목록."
 swatch: ["#FF6B35", "#1D1D1F", "#F2EDE4", "#3A5BA0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f1defa77"}
 ---

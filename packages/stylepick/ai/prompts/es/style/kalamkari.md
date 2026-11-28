@@ -4,8 +4,6 @@ dimension: style
 name: "Kalamkari"
 summary: "Contornos negros dibujados a pluma y rellenos de rojo de rubia, índigo y mostaza sobre algodón crudo, en patrones florales densos."
 swatch: ["#A8322A", "#2C3E66", "#D4A537", "#1E1A17", "#EADFC8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"95068dfc"}
 ---

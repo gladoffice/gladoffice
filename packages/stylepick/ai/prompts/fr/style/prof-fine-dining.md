@@ -4,8 +4,6 @@ dimension: style
 name: "Gastronomie"
 summary: "Photos culinaires sombres et feutrées, typographie minimale et menus sur papier texturé, avec du silence entre les plats."
 swatch: ["#141210", "#2A2522", "#EDE6DA", "#8C6A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c78dd6ae"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Filigrana de papel"
 summary: "Tiras estrechas de papel enrolladas en espirales y volutas, pegadas de canto para construir el tema en relieve suave."
 swatch: ["#FAF6F0", "#E9A6A6", "#9CC5B4", "#F2C879", "#7E9BC9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"558e540f"}
 ---

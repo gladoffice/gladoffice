@@ -4,8 +4,6 @@ dimension: style
 name: "Tapis de laine du Moyen Atlas marocain"
 summary: "Épais velours de laine crème traversé de grilles de losanges et de zigzags brun sombre, irréguliers."
 swatch: ["#EEE6D6", "#2E2621", "#9A8F84", "#C49B66"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"87c7c58a"}
 ---

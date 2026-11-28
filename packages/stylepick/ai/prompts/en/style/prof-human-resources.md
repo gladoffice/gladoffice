@@ -4,8 +4,6 @@ dimension: style
 name: "Human resources"
 summary: "Warm white with coral and teal, friendly rounded type and candid workplace photos, with policies laid out as clear steps."
 swatch: ["#FBF8F4", "#F28C6B", "#2A7F7A", "#2D2D35"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

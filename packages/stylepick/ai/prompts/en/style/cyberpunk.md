@@ -4,8 +4,6 @@ dimension: style
 name: "Cyberpunk"
 summary: "A rain-soaked neon night, magenta and cyan reflections and dense layered tech clutter."
 swatch: ["#0A0E1A", "#FF2E97", "#00E5FF", "#F5F7FA", "#3B4A6B"]
-winsBack: [cyan-neon-on-black, glow]
-finish: [fluorescent]
 tier: full
 ---
 

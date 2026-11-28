@@ -4,8 +4,6 @@ dimension: style
 name: "인테리어 디자인"
 summary: "부드러운 자연광으로 정면 촬영한 방과 소재 클로즈업, 따뜻한 중립색, 잡지 펼침면 같은 구성의 조용한 서체."
 swatch: ["#EFEAE3", "#B9A48C", "#4A4038", "#6F7F6A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9a48fbd1"}
 ---

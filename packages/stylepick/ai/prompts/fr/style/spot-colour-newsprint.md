@@ -4,8 +4,6 @@ dimension: style
 name: "Papier journal en tons directs"
 summary: "Un supplément couleur bon marché : noir et deux tons directs en aplats sur papier journal gris, avec un léger décalage de repérage."
 swatch: ["#E9E4D6", "#1E1D1B", "#D6402E", "#2C6FB0", "#F1C232"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"93353f21"}
 ---

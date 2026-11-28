@@ -4,8 +4,6 @@ dimension: style
 name: "グループ・オブ・セブン"
 summary: "北方の原野を大胆に簡略化したリズムで描きます。風に曲がる松、帯状の湖、秋の赤・金・深緑の厚い筆致。"
 swatch: ["#C2452D", "#E2A93B", "#2F5D4E", "#3D6E9E", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0d7e0bf1"}
 ---

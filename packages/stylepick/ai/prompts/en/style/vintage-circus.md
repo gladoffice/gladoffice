@@ -4,8 +4,6 @@ dimension: style
 name: "Vintage circus"
 summary: "Big-top stripes in red and cream, gold scrollwork, marquee bulbs and painted wagons in old poster colours."
 swatch: ["#B3202A", "#F3E6C8", "#D9A43A", "#1E3A6B", "#2B1F1A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

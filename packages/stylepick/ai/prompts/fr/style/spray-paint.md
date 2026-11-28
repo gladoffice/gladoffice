@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture à la bombe"
 summary: "La bombe sur un mur rugueux : aplats superposés, halos doux, quelques bords nets au pochoir et des coulures."
 swatch: ["#2B2B2E", "#FF4F79", "#2FD3C6", "#FFD23F", "#8A8D91"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d97505f4"}
 ---

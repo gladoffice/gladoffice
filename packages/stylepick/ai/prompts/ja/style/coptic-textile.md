@@ -4,8 +4,6 @@ dimension: style
 name: "コプトのタペストリー織物"
 summary: "色あせたリネンの断片に、紫と茜色のウールで組紐、蔓、小動物の円形文様を織り込みます。"
 swatch: ["#E6DCC8", "#4A2C4E", "#A44A3A", "#C79A4A", "#2B2522"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"abe13980"}
 ---

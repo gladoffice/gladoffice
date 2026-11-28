@@ -4,8 +4,6 @@ dimension: style
 name: "와유 모칠라"
 summary: "촘촘한 짧은뜨기 면 가방에 마름모, 지그재그, 계단형 회문을 빽빽하게 반복하고 둥근 바닥과 땋은 끈을 달아요."
 swatch: ["#E2483D", "#F2A93B", "#2F6DB5", "#1E1E1E", "#F5EFE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9bc7ebdd"}
 ---

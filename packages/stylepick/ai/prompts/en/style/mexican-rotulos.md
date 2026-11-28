@@ -4,8 +4,6 @@ dimension: style
 name: "Mexican rótulos"
 summary: "Shop walls hand-painted in gloss enamel: black-outlined product drawings and blank sign panels with offset painted shadows on whitewash."
 swatch: ["#F4F1E8", "#D7261E", "#F6C21C", "#1F5FAE", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

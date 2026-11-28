@@ -4,8 +4,6 @@ dimension: style
 name: "공작석 조각"
 summary: "옅은 민트에서 거의 검정까지 이어지는 동심원 띠를 지닌 광택 있는 녹색 돌을 단순하고 둥근 형태로 깎아요."
 swatch: ["#0F3B2A", "#1F7A4F", "#5FBF8C", "#B8E6CC", "#F2F0EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f13966d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "냔두티 레이스"
 summary: "작은 꽃잎과 매듭의 고리를 두른 둥근 거미줄 모양 바늘 레이스를 선명한 색실이나 흰 실로 짜서 어두운 바탕에 놓아요."
 swatch: ["#1E1E24", "#E2483D", "#F2C230", "#2F9C8F", "#F5F2EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"06abe1a2"}
 ---

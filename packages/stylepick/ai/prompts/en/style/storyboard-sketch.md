@@ -4,8 +4,6 @@ dimension: style
 name: "Storyboard sketch"
 summary: "Sequences of ruled frames drawn fast in pencil and grey marker, with strong perspective and arrows for camera moves."
 swatch: ["#FFFFFF", "#2B2B2B", "#9E9E9E", "#C9C9C9", "#D2453A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

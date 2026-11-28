@@ -4,8 +4,6 @@ dimension: style
 name: "書店"
 summary: "木の本棚、店員の手書きのおすすめ、スタンプ付きのクラフト袋、読書用の椅子を照らすランプ。"
 swatch: ["#F1E8D8", "#2E2A26", "#7A5236", "#3E5C47"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bf7cbe1a"}
 ---

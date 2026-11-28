@@ -4,8 +4,6 @@ dimension: style
 name: "아디레 엘레코 전분 방염 천"
 summary: "짙은 인디고 면직물에 전분 방염의 옅은 선과 점을 넣고 퀼트처럼 반복되는 사각 격자로 배치해요."
 swatch: ["#1B2A4A", "#2F4F86", "#A9BCD8", "#F1EEE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5484111c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "기하학적 추상"
 summary: "원, 반원, 직사각형, 굵은 막대를 원색과 검정으로 평평하고 대담하게 구성해요."
 swatch: ["#F4F1EA", "#151515", "#D7262E", "#1F4FB3", "#F2C12E"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"88abfa3b"}
 ---

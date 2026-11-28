@@ -4,8 +4,6 @@ dimension: style
 name: "Automotive"
 summary: "Dark studios, long reflections along painted metal and sleek motion lines, with one deep brand colour."
 swatch: ["#0D0F12", "#2B2F36", "#C9CDD2", "#B0161E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

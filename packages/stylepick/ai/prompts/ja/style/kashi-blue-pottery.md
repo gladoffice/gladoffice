@@ -4,8 +4,6 @@ dimension: style
 name: "南アジアの青い陶器"
 summary: "白地にコバルトとターコイズの花の唐草を描き、透明で光沢のある釉薬をかけたタイルや丸い花瓶。"
 swatch: ["#F6F3EC", "#1D3F8F", "#2BA3B5", "#7FB8D6", "#3B6E3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"13fac63a"}
 ---

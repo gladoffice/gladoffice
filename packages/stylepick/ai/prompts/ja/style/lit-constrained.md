@@ -4,8 +4,6 @@ dimension: style
 name: "制約付きの創作"
 summary: "言葉遊びを図形に変え、格子、順列、一つの規則を例外なく適用します。"
 swatch: ["#F4F1EA", "#1E1E1E", "#D6402F", "#2C5AA0", "#E9B730"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d98a50c0"}
 ---

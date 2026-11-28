@@ -4,8 +4,6 @@ dimension: style
 name: "Art Nouveau"
 summary: "Flowing whiplash lines, ornamental floral frames and muted gold, sage and dusty rose."
 swatch: ["#F3EBD9", "#3A3F2E", "#B8945A", "#8FA382", "#C9908A"]
-winsBack: []
-finish: [metallic]
 tier: full
 ---
 

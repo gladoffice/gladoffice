@@ -4,8 +4,6 @@ dimension: style
 name: "Bar"
 summary: "Luz ámbar tenue sobre madera oscura y latón, botellas a contraluz, verde profundo y rojo sangre de buey, letras de rótulos antiguos y la carta de bebidas como página principal."
 swatch: ["#1A1715", "#B5833F", "#25402F", "#6E1F23", "#E8DCC6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"119d0a99"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Lyrical abstraction"
 summary: "Thin washes of colour poured and soaked into raw canvas, translucent veils bleeding softly at the edges."
 swatch: ["#F1ECE2", "#E8A7A1", "#8FB3C9", "#E9C97A", "#9C8DB8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

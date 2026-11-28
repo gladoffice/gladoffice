@@ -4,8 +4,6 @@ dimension: style
 name: "스텐실"
 summary: "두세 가지 단색을 뿌린 단단한 경계의 오린 형태. 오림 안의 연결부와 가장자리의 부드러운 분사 번짐."
 swatch: ["#E9E4DA", "#1C1C1C", "#C8352B", "#8A8A84"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dedc1bd2"}
 ---

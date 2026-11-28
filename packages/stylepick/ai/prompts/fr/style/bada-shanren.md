@@ -4,8 +4,6 @@ dimension: style
 name: "Bada Shanren"
 summary: "Quelques traits lents et ronds ; des formes étranges, lourdes du haut, en équilibre sur un point, solitaires sur une feuille presque vide."
 swatch: ["#F4F0E6", "#1C1C1C", "#6B6B66", "#A9A9A2", "#D9D4C7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7eb83e1a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Pharmacy"
 summary: "White and fresh green with one warm accent, tidy shelves, clear category signs and calm, plain advice for everyday health."
 swatch: ["#FFFFFF", "#1E9E6A", "#E7F4EE", "#F2A541", "#253238"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

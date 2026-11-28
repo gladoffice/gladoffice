@@ -4,8 +4,6 @@ dimension: style
 name: "슈퍼그래픽"
 summary: "밝은 주황, 빨강, 노랑, 파랑의 거대한 페인트 줄무늬와 원호가 모서리를 넘어 벽, 천장, 계단을 가로질러요."
 swatch: ["#F7F5F0", "#F26B1D", "#E0322B", "#F4C430", "#2456A6"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"cd331013"}
 ---

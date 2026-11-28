@@ -4,8 +4,6 @@ dimension: style
 name: "스카겐 화파"
 summary: "넓은 해변의 북유럽 블루아워. 옅은 모래 위로 바다와 하늘이 같은 우윳빛 파랑에 녹아드는 풍경."
 swatch: ["#9DB7D5", "#C9D6E3", "#E8DDC6", "#5E7FA8", "#F2EEE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7953b8d0"}
 ---

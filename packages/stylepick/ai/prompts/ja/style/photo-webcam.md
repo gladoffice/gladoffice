@@ -4,8 +4,6 @@ dimension: style
 name: "初期のウェブカメラ"
 summary: "2000年代の30万画素ウェブカメラの1コマです。ぼけたブロック状の画素、強い色ノイズ、白飛びした窓、緑や紫の色かぶり、動きの残像で表します。"
 swatch: ["#2C3A2A", "#6F7F5C", "#E8F0E0", "#4A3B5A", "#A39A8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e86cf830"}
 ---

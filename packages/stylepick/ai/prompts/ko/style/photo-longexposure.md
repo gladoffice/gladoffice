@@ -4,8 +4,6 @@ dimension: style
 name: "장노출 야경 사진"
 summary: "삼각대로 밤을 찍어 정지한 물체는 선명하게, 움직이는 빛은 매끄러운 궤적으로, 물은 유리처럼 표현해요."
 swatch: ["#0E1A33", "#1F3A68", "#F2B441", "#E3463C", "#BFD3E6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"17c99f56"}
 ---

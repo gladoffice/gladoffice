@@ -4,8 +4,6 @@ dimension: style
 name: "Dumbara weaving"
 summary: "Hand-loomed mats of hana leaf fibres with tight stepped bands of birds, elephants and lozenges in natural beige, black and earth red."
 swatch: ["#D8C49A", "#1E1A17", "#9A3B26", "#6E5A3C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

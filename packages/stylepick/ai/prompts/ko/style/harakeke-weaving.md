@@ -4,8 +4,6 @@ dimension: style
 name: "하라케케 잎 엮기"
 summary: "뉴질랜드삼을 금빛 초록, 크림색, 검정으로 엮어 대각 체크와 계단형 능직무늬를 만들어요."
 swatch: ["#C8A64A", "#7A7B3A", "#1E1B18", "#E8DDBF", "#8C5A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e61326bf"}
 ---

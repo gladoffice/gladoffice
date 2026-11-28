@@ -4,8 +4,6 @@ dimension: style
 name: "Gothic novel"
 summary: "A crumbling manor at night, one candlelit window and the shadows of an old engraved frontispiece."
 swatch: ["#1B1A1F", "#3B3540", "#8C7B6B", "#D9C9A8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

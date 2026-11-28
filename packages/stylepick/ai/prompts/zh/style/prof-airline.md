@@ -4,8 +4,6 @@ dimension: style
 name: "航空公司"
 summary: "白色机身配一个醒目的尾翼涂装，登机牌式网格和细细的航线弧线从飞机延续到手机。"
 swatch: ["#F5F6F8", "#14315E", "#D2492A", "#9AA3B2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aadcd423"}
 ---

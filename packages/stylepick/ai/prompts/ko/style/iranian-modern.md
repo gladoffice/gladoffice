@@ -4,8 +4,6 @@ dimension: style
 name: "이란 현대 그래픽"
 summary: "서예의 획에서 가져온 큰 추상 형태, 두세 가지 평면 잉크색, 넓은 여백을 쓰되 읽을 수 있는 글자는 절대 만들지 않는 표현."
 swatch: ["#F1ECE2", "#1A1A1A", "#B3261E", "#1F6F78", "#D9A441"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6cb030ae"}
 ---

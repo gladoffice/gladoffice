@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture du paysage"
 summary: "Vues aériennes, photos à hauteur d’œil à travers les plantations et plans masse aux hachures douces, dans les verts, pierres et terres du site."
 swatch: ["#F1EFE6", "#5E7F4E", "#A5B58A", "#8C7A62", "#4C6E7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"67055110"}
 ---

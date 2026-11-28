@@ -4,8 +4,6 @@ dimension: style
 name: "Romantic sublime"
 summary: "A tiny subject under a vast stormy sky, with one break of golden light pouring through towering cloud."
 swatch: ["#2E3440", "#6B7A8F", "#D9B46A", "#4C5A3C", "#E8E1D2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

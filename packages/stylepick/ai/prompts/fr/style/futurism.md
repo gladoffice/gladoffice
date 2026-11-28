@@ -4,8 +4,6 @@ dimension: style
 name: "Futurisme"
 summary: "La vitesse rendue visible : des formes répétées en décalé, tranchées par des lignes de force diagonales en rouge vif et gris acier."
 swatch: ["#D9452B", "#F2B33D", "#2A3A5C", "#8A8F98", "#EDE6D6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"97e635c7"}
 ---

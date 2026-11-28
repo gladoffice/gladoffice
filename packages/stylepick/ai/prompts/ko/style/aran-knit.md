@@ -4,8 +4,6 @@ dimension: style
 name: "아란 케이블 니트"
 summary: "염색하지 않은 크림색 양모에 케이블, 벌집, 마름모의 세로 패널을 볼록하게 넣고 요철과 측광만으로 무늬를 보여 줘요."
 swatch: ["#EFE6D2", "#D8CBB0", "#A8977A", "#5C5244"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ece1f0aa"}
 ---

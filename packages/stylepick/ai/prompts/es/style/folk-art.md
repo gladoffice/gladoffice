@@ -4,8 +4,6 @@ dimension: style
 name: "Arte popular"
 summary: "Flores, aves y enredaderas planas y simétricas, pintadas a mano en colores puros vivos, con proporciones ingenuas y bordes repetidos."
 swatch: ["#F6EFE0", "#2A2320", "#C8322B", "#1F5A9E", "#E8B32C"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"d80d7709"}
 ---

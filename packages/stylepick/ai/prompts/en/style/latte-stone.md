@@ -4,8 +4,6 @@ dimension: style
 name: "Latte stone design"
 summary: "Newly built cast-concrete columns in the latte form, tapered shafts under broad hemispherical caps, set into contemporary buildings."
 swatch: ["#B8B2A7", "#6E6A63", "#2E6B4F", "#2C6E9E", "#E7E1D4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

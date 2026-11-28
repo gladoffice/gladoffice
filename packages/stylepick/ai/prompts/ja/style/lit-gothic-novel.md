@@ -4,8 +4,6 @@ dimension: style
 name: "ゴシック小説"
 summary: "夜の崩れかけた屋敷に、ろうそくの灯る窓一つと、古い扉絵の版画のような影を描きます。"
 swatch: ["#1B1A1F", "#3B3540", "#8C7B6B", "#D9C9A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5d7e9bd0"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "马来木雕"
 summary: "镂空硬木板上连绵卷曲的藤蔓与叶，光从镂孔里透进来。"
 swatch: ["#6B3F22", "#A86F3D", "#E9D9BC", "#2B1A10"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9e9fa530"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Estampado textil modernista australiano"
 summary: "Linos de mediados de siglo serigrafiados a mano: flores autóctonas, hojas de eucalipto y vainas en dos o tres tintas planas y terrosas."
 swatch: ["#EDE3D0", "#B4702F", "#4F6B4A", "#2E2B28", "#C9A24B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"00baf7d3"}
 ---

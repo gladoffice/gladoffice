@@ -4,8 +4,6 @@ dimension: style
 name: "Contes arabes à récit-cadre"
 summary: "Trois cours intérieures emboîtées de porte en porte, chacune à une heure différente, trait d’encre fin et lavis d’ocre et d’indigo."
 swatch: ["#F1E6CF", "#C08A3E", "#2E3C64", "#8A5A3C", "#2A2622"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"23d76772"}
 ---

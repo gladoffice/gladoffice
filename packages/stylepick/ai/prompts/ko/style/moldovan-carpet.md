@@ -4,8 +4,6 @@ dimension: style
 name: "몰도바 꽃무늬 카펫"
 summary: "파일 없이 짠 양모의 검은 바탕에 빨강, 분홍, 황토, 초록의 큰 장미, 튤립, 꽃줄을 넣고 넓은 꽃 테두리로 둘러싸요."
 swatch: ["#1A1512", "#9E1F2B", "#D96A7A", "#C99A3A", "#4E6B35"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"22aed1c7"}
 ---

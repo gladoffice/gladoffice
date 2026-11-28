@@ -4,8 +4,6 @@ dimension: style
 name: "Eastern European matchbox labels"
 summary: "Tiny mid-century labels printed in two or three flat spot colours: one witty pictogram, a thin border, slight misregistration."
 swatch: ["#F1E7CF", "#D2382A", "#1F5BA8", "#1C1C1C", "#E8B42C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

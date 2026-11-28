@@ -4,8 +4,6 @@ dimension: style
 name: "Estampe inuite sur pierre"
 summary: "Silhouettes plates d’animaux arctiques tirées sur pierre et au pochoir, noir et une ou deux couleurs douces, grandes marges."
 swatch: ["#F2EEE4", "#1E1E1E", "#3E6E8E", "#C2563A", "#9BA88A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6ac8880d"}
 ---

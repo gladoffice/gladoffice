@@ -4,8 +4,6 @@ dimension: style
 name: "段码液晶屏"
 summary: "灰绿反射式液晶屏上，固定图形只有显深和隐去两种状态，未激活段仍有淡影。"
 swatch: ["#B8C2A4", "#9AA68A", "#2B2F2A", "#5C6656"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"11528dd7"}
 ---

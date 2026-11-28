@@ -4,8 +4,6 @@ dimension: style
 name: "Papier découpé chinois"
 summary: "Une seule feuille de papier rouge découpée en motif populaire symétrique, aux traits fins et reliés, posée à plat sur fond clair."
 swatch: ["#F5EFE3", "#C8102E", "#8E0E1F", "#1F1A17"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"193daee6"}
 ---

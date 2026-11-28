@@ -4,8 +4,6 @@ dimension: style
 name: "アラ・プリマの油彩スケッチ"
 summary: "一度の制作で描き上げる小さな油彩習作です。暖色の下地を残し、大きく迷いのない筆致で描きます。"
 swatch: ["#B9784A", "#E8DCC4", "#4F6A7A", "#2E2A26", "#9AA66E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4fbd6281"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Sorcière douillette"
 summary: "Un atelier de chaumière habité : herbes sèches, fioles et bougies, lumière ambrée et violet de crépuscule."
 swatch: ["#2E2438", "#5B4A6B", "#8A9A6B", "#C79A5B", "#EADBC4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9f406232"}
 ---

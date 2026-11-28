@@ -4,8 +4,6 @@ dimension: style
 name: "史诗奇幻"
 summary: "绘景般的辽阔大地：嶙峋山峰、崖上城堡、雾蓝远景和一束金光。"
 swatch: ["#2C3E50", "#5E7D6B", "#C9A66B", "#E8D9B5", "#8BB4D9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9f50c485"}
 ---

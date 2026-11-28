@@ -4,8 +4,6 @@ dimension: style
 name: "Maisons de tôle peinte de Valparaíso"
 summary: "Maisons de tôle ondulée étagées sur les collines de Valparaíso, chacune d’une couleur saturée, reliées par escaliers et funiculaires."
 swatch: ["#D23A2E", "#2753A6", "#E3B23C", "#3C8D5A", "#E9E6DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8ff2cf6"}
 ---

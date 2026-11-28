@@ -4,8 +4,6 @@ dimension: style
 name: "Retícula bento"
 summary: "Un mosaico de bloques redondeados de distintos tamaños sobre un lienzo gris claro, cada uno con una idea y con separaciones uniformes."
 swatch: ["#F2F2F0", "#FFFFFF", "#1C1C1E", "#8E8E93", "#FF6A3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3a0e9a44"}
 ---

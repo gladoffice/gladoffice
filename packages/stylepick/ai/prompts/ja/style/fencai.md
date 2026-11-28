@@ -4,8 +4,6 @@ dimension: style
 name: "粉彩磁器"
 summary: "白磁に柔らかく不透明なピンク、緑、黄の上絵を施します。濃淡を付けた牡丹、蝶、桃が特徴です。"
 swatch: ["#FBF8F2", "#E7A3B4", "#A9C9A0", "#F0D27A", "#B9A3CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c4ae1025"}
 ---

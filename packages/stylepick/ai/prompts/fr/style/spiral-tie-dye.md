@@ -4,8 +4,6 @@ dimension: style
 name: "Tie-dye en spirale"
 summary: "Du coton tordu en spirale et teint en quartiers arc-en-ciel, avec des veines blanches et des bords qui bavent."
 swatch: ["#E63946", "#F4A261", "#F1DD5B", "#2A9D8F", "#3D5A98"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"21e2fd54"}
 ---

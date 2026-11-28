@@ -4,8 +4,6 @@ dimension: style
 name: "Dentistry"
 summary: "White and pale mint, rounded sans type and calm daylight photographs of the practice, made to put a nervous patient at ease."
 swatch: ["#F8FBFA", "#8FD3C6", "#2E5E66", "#DDE6EA"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Argent bédouin d’Arabie"
 summary: "Bracelets et boucles d’oreilles en argent lourd oxydé, granulé et filigrané, à clochettes, sertis de corail, cornaline et turquoise."
 swatch: ["#BFC2C4", "#4B4D50", "#C6463A", "#B5552B", "#3A9C9A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"ee1ed3a2"}
 ---

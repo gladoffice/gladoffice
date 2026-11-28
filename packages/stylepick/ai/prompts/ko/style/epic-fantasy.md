@@ -4,8 +4,6 @@ dimension: style
 name: "에픽 판타지"
 summary: "매트 페인팅으로 그린 광대한 대지예요. 들쭉날쭉한 산, 절벽 위 성채, 안개 낀 푸른 원경, 한 줄기 금빛이 특징이에요."
 swatch: ["#2C3E50", "#5E7D6B", "#C9A66B", "#E8D9B5", "#8BB4D9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9f50c485"}
 ---

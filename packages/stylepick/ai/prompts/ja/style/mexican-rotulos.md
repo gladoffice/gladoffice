@@ -4,8 +4,6 @@ dimension: style
 name: "メキシコのロトゥロス"
 summary: "店の白塗り壁に光沢のあるエナメルで手描きし、黒い輪郭の商品画と、オフセットシャドウを持つ空白の看板パネルを置きます。"
 swatch: ["#F4F1E8", "#D7261E", "#F6C21C", "#1F5FAE", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c7d8d073"}
 ---

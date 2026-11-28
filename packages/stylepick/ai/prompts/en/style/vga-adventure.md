@@ -4,8 +4,6 @@ dimension: style
 name: "VGA adventure game"
 summary: "Hand-painted scenes reduced to a 256-colour palette: visible dithering, chunky pixels and painterly light in side-on, stage-like rooms."
 swatch: ["#2B1E3F", "#5A7D4A", "#C97B3A", "#7FA6C9", "#E8D7A6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

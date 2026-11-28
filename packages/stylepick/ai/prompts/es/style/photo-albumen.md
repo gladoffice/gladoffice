@@ -4,8 +4,6 @@ dimension: style
 name: "Copia a la albúmina"
 summary: "Copia en papel del siglo XIX en sepia cálido y marrón ciruela, con luces desvaídas y montaje en cartulina crema."
 swatch: ["#EADBC0", "#B48A5E", "#6B4A3A", "#3A2A26", "#D9C7A7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5d6b7632"}
 ---

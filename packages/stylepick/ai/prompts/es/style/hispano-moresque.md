@@ -4,8 +4,6 @@ dimension: style
 name: "Loza hispanomorisca de reflejo metálico"
 summary: "Platos de vidriado estannífero cremoso pintados con lustre dorado cobrizo y unos pocos acentos de cobalto: hojas de vid, fondos punteados y bandas concéntricas."
 swatch: ["#F1E9D6", "#B07A2A", "#8A5520", "#24438A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"aee65acc"}
 ---

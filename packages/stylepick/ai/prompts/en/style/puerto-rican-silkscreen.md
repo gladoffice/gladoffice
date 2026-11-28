@@ -4,8 +4,6 @@ dimension: style
 name: "Puerto Rican silkscreen poster"
 summary: "Hand-cut stencil shapes screen-printed in four to six earthy inks, palms, hills and boats, with blank blocks for lettering."
 swatch: ["#EDE3CF", "#C98A2B", "#6B7A3A", "#D8664E", "#1E1C1A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

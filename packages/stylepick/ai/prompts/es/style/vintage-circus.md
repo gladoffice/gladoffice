@@ -4,8 +4,6 @@ dimension: style
 name: "Circo de época"
 summary: "Rayas rojas y crema de carpa, volutas doradas, bombillas de marquesina y carromatos pintados con colores de carteles antiguos."
 swatch: ["#B3202A", "#F3E6C8", "#D9A43A", "#1E3A6B", "#2B1F1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"eae601a7"}
 ---

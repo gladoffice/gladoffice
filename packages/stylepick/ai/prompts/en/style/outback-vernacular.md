@@ -4,8 +4,6 @@ dimension: style
 name: "Outback vernacular"
 summary: "Rusted corrugated iron, a windmill and faded painted signs on red earth under a hard blue sky."
 swatch: ["#B5532A", "#D9B27C", "#8A8D8F", "#2F6FA8", "#7E8A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

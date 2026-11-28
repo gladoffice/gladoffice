@@ -4,8 +4,6 @@ dimension: style
 name: "아일랜드 문예부흥"
 summary: "바람 부는 대서양 섬에 마른돌담과 초가집, 이탄 습지, 낮은 구름, 자갈 해변의 배를 놓아요."
 swatch: ["#D9DCD3", "#6F8462", "#5A4A3A", "#3C4A55", "#C4B48E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"81e8247e"}
 ---

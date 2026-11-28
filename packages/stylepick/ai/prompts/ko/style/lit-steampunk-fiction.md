@@ -4,8 +4,6 @@ dimension: style
 name: "스팀펑크 소설"
 summary: "황혼의 안개에 갇힌 빅토리아 시대 도시와 굴뚝에 정박한 비행선을 옛 잡지 판화처럼 그려요."
 swatch: ["#ECE3CF", "#2A2622", "#6E6458", "#A0743A", "#5B6E73"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"371f84f8"}
 ---

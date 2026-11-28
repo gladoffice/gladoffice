@@ -4,8 +4,6 @@ dimension: style
 name: "Impressionism"
 summary: "Broken, visible brushstrokes, outdoor sunlight and coloured shadows, painted on the spot."
 swatch: ["#F5EFDC", "#3B5B8C", "#E7A84B", "#8DB36A", "#C97B8E"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

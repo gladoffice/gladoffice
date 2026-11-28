@@ -4,8 +4,6 @@ dimension: style
 name: "チチャポスター"
 summary: "黒か白の地に蛍光インクを使い、太い文字状の形を端まで詰めた、勢いのあるシルクスクリーンの構成です。"
 swatch: ["#000000", "#FF2BD6", "#FFF200", "#39FF14", "#FF6A00"]
-winsBack: []
-finish: [fluorescent]
 tier: short
 source: {"prompt":"8ab1fd4a"}
 ---

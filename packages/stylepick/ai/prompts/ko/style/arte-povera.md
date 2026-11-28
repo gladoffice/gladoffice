@@ -4,8 +4,6 @@ dimension: style
 name: "아르테 포베라"
 summary: "돌, 천, 흙, 밀랍 같은 소박한 원재료를 맨바닥에 단순하게 놓고 담백하게 촬영해요."
 swatch: ["#D8D2C4", "#8B7E6A", "#5A5A55", "#C9B48A", "#3C3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"db1e12e2"}
 ---

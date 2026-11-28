@@ -4,8 +4,6 @@ dimension: style
 name: "트로피칼리아"
 summary: "잎, 새, 모더니즘 콘크리트, 평평한 색 패널을 최대 채도로 겹치는 사이키델릭 열대 콜라주예요."
 swatch: ["#1F8A3C", "#F7D117", "#E8452C", "#E46FB0", "#1D3F8F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"331716ba"}
 ---

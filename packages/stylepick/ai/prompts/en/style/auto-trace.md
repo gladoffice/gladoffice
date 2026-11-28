@@ -4,8 +4,6 @@ dimension: style
 name: "Posterized auto-trace"
 summary: "A photo reduced to a few flat colours and traced into blobby vector shapes with stray specks."
 swatch: ["#F4F1EA", "#1F2933", "#C8553D", "#F28F3B", "#588B8B"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

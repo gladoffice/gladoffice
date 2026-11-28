@@ -4,8 +4,6 @@ dimension: style
 name: "Zardozi goldwork"
 summary: "Raised gold and silver thread couched and padded over velvet, dense floral sprays and paisleys studded with sequins on deep maroon or green."
 swatch: ["#5A1424", "#C9A13B", "#E8D9A0", "#1F3B2C", "#B9B9C0"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

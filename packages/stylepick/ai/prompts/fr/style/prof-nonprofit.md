@@ -4,8 +4,6 @@ dimension: style
 name: "Association à but non lucratif"
 summary: "Photo documentaire confiante, fonds chauds et clairs, une couleur d’action pour l’appel au don et l’impact en quelques grands chiffres."
 swatch: ["#FFF8EE", "#E07A3F", "#2F5D50", "#F2C14E", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f44546d"}
 ---

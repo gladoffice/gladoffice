@@ -4,8 +4,6 @@ dimension: style
 name: "Poesía barroca"
 summary: "Un bodegón de vanitas con vela, reloj de arena, rosa cortada y espejo, entre paños y volutas doradas sobre fondo oscuro."
 swatch: ["#1E1714", "#6B1E22", "#B08A3E", "#D8C7A3", "#3A3F2E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"9ff75620"}
 ---

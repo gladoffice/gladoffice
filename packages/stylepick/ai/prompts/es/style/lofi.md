@@ -4,8 +4,6 @@ dimension: style
 name: "Lo-fi"
 summary: "Una habitación anime acogedora al anochecer: luz cálida de lámpara en una esquina, violeta y azul apagados fuera, formas anime limpias y grano fino."
 swatch: ["#2E2A4A", "#6B5B95", "#E9A87C", "#F4D9B0", "#8FA8B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"62b6cc33"}
 ---

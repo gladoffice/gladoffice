@@ -4,8 +4,6 @@ dimension: style
 name: "超现实主义"
 summary: "以冷静精确的画法画不可能的组合，长长的影子，凝固的光。"
 swatch: ["#E9DCC0", "#2D3A4A", "#C7783F", "#7FA0B8", "#3F3A33"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"274e2a18"}
 ---

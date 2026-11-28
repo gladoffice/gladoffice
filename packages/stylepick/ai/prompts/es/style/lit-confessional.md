@@ -4,8 +4,6 @@ dimension: style
 name: "Poesía confesional"
 summary: "Habitaciones íntimas bajo luz suave de ventana: un diario abierto, una cama sin hacer, quietas y sin defensas."
 swatch: ["#EFE6DA", "#3A3A44", "#9C8E80", "#B66A5B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c90b118b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Vaporwave"
 summary: "Rosa y verde azulado pastel, bustos de mármol, suelo cuadriculado, degradados de atardecer y gráficos informáticos de los años 1990 con fallos visuales."
 swatch: ["#2A1B3D", "#FF8ED4", "#7DF9FF", "#F8F5FF", "#6B5BD6"]
-winsBack: [ai-purple, gradient-text]
-finish: [gradient, iridescent]
 tier: full
 source: {"prompt":"fadeee72"}
 ---

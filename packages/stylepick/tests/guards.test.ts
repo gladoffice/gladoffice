@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The data guards fail loudly: real data passes the validator; missing files are errors. */
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, test } from 'vitest'
+import { parse as parseYaml } from 'yaml'
+import { PROMPT_LANGS } from '../src/core/i18n'
+import { splitFrontMatter } from '../tools/lib/content'
 import { ROOT } from '../tools/lib/data'
 import { loadFragments } from '../tools/lib/fragments'
 import { checkKeywords } from '../tools/lib/keywords'
@@ -57,5 +60,32 @@ describe('data guards', () => {
 
   test('loading fragments fails when a language is missing', () => {
     expect(() => loadFragments(rootWithout('ai/prompts/ja'))).toThrow(/ja/)
+  })
+
+  // the prompts, briefs and the picker read these and nothing else of a fragment (the taste-test
+  // engine's baseline rules, finishes, schemes, tones and voices went with it, 2026-11-28)
+  test('the fragments keep only the dimensions and front matter the prompts read', () => {
+    const base = join(ROOT, 'ai/prompts')
+    const dimensions = (lang: string) => readdirSync(join(base, lang)).sort()
+    expect(dimensions('en')).toEqual([
+      'density',
+      'layout',
+      'motion',
+      'shape',
+      'style',
+      'temperament',
+    ])
+    for (const lang of PROMPT_LANGS) expect(dimensions(lang), lang).toEqual(dimensions('en'))
+    const known = ['dimension', 'id', 'name', 'source', 'summary', 'swatch', 'tier']
+    for (const lang of PROMPT_LANGS) {
+      const dir = join(base, lang, 'style')
+      for (const file of readdirSync(dir)) {
+        const { frontMatter } = splitFrontMatter(readFileSync(join(dir, file), 'utf8'))
+        const keys = Object.keys((parseYaml(frontMatter) ?? {}) as object).filter(
+          (k) => !known.includes(k),
+        )
+        expect(keys, `${lang}/style/${file}`).toEqual([])
+      }
+    }
   })
 })

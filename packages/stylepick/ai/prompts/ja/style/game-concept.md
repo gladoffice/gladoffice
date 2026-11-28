@@ -4,8 +4,6 @@ dimension: style
 name: "ゲームコンセプトアート"
 summary: "大らかで確信のあるデジタルの筆致、空気遠近法による奥行き、劇的な指向性のある光を使います。"
 swatch: ["#2B2F36", "#6C7A89", "#C98B4F", "#E8D8B8", "#3E5C4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3fdf12e4"}
 ---

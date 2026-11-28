@@ -4,8 +4,6 @@ dimension: style
 name: "치비·SD"
 summary: "모든 것을 짧고 둥글며 위쪽이 무거운 비율로 압축하고, 굵고 부드러운 윤곽과 밝은 평면색으로 표현해요."
 swatch: ["#FFFFFF", "#2B2B2B", "#FF8FA8", "#7FD3F7", "#FFE066"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"6c22e7b9"}
 ---

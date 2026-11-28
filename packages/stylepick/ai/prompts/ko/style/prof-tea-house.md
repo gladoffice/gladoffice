@@ -4,8 +4,6 @@ dimension: style
 name: "찻집"
 summary: "도기와 자기 정물, 어두운 나무 위 마른 찻잎과 젖은 찻잎, 차 초록과 청자색, 볶은 갈색에 넓고 조용한 여백."
 swatch: ["#EFEAE0", "#7C8B5B", "#5B4636", "#A9C1B4", "#2E2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"89217bb7"}
 ---

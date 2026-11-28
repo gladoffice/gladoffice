@@ -4,8 +4,6 @@ dimension: style
 name: "Great Zimbabwe dry-stone walling"
 summary: "Mortarless granite walls in long curving courses, with chevron and herringbone bands near the top, grey-ochre stone and lichen."
 swatch: ["#9B958A", "#C2A57A", "#6F6A60", "#D9D2C3", "#7E8B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

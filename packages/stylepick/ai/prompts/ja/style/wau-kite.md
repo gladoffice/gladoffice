@@ -4,8 +4,6 @@ dimension: style
 name: "ワウ・ブラン凧"
 summary: "三日月形の尾を持つ凧に切り紙を重ね、赤、黄、緑、青の蔓や花を左右対称に配します。"
 swatch: ["#C8282E", "#F2C230", "#2E7D4F", "#244C9A", "#F5EFE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1e9d264e"}
 ---

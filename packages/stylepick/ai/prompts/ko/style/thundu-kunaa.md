@@ -4,8 +4,6 @@ dimension: style
 name: "툰두 쿠나 매트"
 summary: "물들인 사초 띠를 아주 가늘게 짜서 검정, 황금빛 갈색, 짚색의 작고 정밀한 체크, 지그재그, 마름모 띠를 만들어요."
 swatch: ["#D9C59A", "#1C1B19", "#8C5A2B", "#B98A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"84dc5560"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Glitch art"
 summary: "RGB channel splits, pixel sorting, corrupted blocks and scanlines, a broken signal made beautiful."
 swatch: ["#0B0B12", "#F2F2F2", "#FF2E63", "#08D9D6", "#7A5CFF"]
-winsBack: [cyan-neon-on-black]
-finish: [matte]
 tier: full
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Movimiento chino de xilografía moderna"
 summary: "Estampas en relieve de fuerte contraste blanco y negro, con marcas de gubia ásperas, que muestran el trabajo cotidiano y la vida urbana abarrotada."
 swatch: ["#EDE6D6", "#141414", "#5A5048", "#A33A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"74c36b6d"}
 ---

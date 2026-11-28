@@ -4,8 +4,6 @@ dimension: style
 name: "마크라메"
 summary: "염색하지 않은 면 끈을 격자와 나선으로 매듭지어 나무 봉에 걸고 끝에는 술을 드리워요."
 swatch: ["#F3EBDD", "#E2D3B8", "#B89B72", "#7A5C3E", "#C97B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dd6c30d1"}
 ---

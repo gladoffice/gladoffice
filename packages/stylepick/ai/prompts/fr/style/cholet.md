@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture néo-andine (cholets)"
 summary: "Façades étroites de cinq ou six niveaux en verre miroir et chrome, couvertes de motifs andins en gradins vert acide, fuchsia et or."
 swatch: ["#7ED321", "#E0218A", "#F28C1E", "#D4AF37", "#1D1D2C"]
-winsBack: []
-finish: [matte, chrome]
 tier: short
 source: {"prompt":"a7805ec6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Xieyi freehand brush"
 summary: "Bold, wet freehand brushwork in splashed ink on raw paper, a few touches of colour and over half the sheet left empty."
 swatch: ["#F2ECDD", "#1E1E1E", "#7A7A72", "#B8432F", "#6E8A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

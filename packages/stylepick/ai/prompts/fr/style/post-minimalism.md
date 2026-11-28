@@ -4,8 +4,6 @@ dimension: style
 name: "Postminimalisme"
 summary: "Matériaux mous qui s’affaissent et répétitions faites main un peu irrégulières : feutre, latex, résine et corde dans une salle blanche."
 swatch: ["#F2EFEA", "#C8A27A", "#8C6E54", "#6A6A66", "#D9C9A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f1f530cd"}
 ---

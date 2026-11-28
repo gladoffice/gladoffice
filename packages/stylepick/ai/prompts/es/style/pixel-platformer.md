@@ -4,8 +4,6 @@ dimension: style
 name: "Plataformas en píxeles"
 summary: "Crea un nivel de juego en vista lateral con píxeles cuadrados y nítidos: suelo de tierra con hierba y de ladrillo, plataformas flotantes, monedas y cofres, con capas de colinas y nubes en paralaje bajo un cielo diurno luminoso."
 swatch: ["#86CCF5", "#43A84B", "#9C5E36", "#C2553D", "#F2C24A"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: full
 source: {"prompt":"45ad5e3d"}
 ---

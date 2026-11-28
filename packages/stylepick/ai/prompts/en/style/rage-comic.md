@@ -4,8 +4,6 @@ dimension: style
 name: "Rage comic"
 summary: "Crude paint-program reaction faces in thick shaky black outlines, flat grey shading and crooked panels, ending on one exaggerated face."
 swatch: ["#FFFFFF", "#111111", "#BDBDBD", "#E53935", "#F5F5F5"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 ---
 

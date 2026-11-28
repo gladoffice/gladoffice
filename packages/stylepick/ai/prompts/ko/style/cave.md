@@ -4,8 +4,6 @@ dimension: style
 name: "동굴 벽화"
 summary: "거친 바위에 황토와 목탄으로 동물을 그리고, 동굴 벽의 부푼 부분을 따라 단순한 실루엣을 만들어요."
 swatch: ["#3A2A20", "#A8452B", "#C98A3E", "#1E1A17", "#D9C7A7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b3a398c5"}
 ---

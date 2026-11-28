@@ -4,8 +4,6 @@ dimension: style
 name: "말레이시아 수제 채색 바틱"
 summary: "실크에 밀랍으로 큰 히비스커스, 잎, 고사리의 윤곽을 그리고 붓으로 염료를 칠해 색이 서로 스며들게 해요."
 swatch: ["#C7246E", "#1E8C8C", "#F2C230", "#F7EFE6", "#3A2A5A"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"a555092a"}
 ---

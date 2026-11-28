@@ -4,8 +4,6 @@ dimension: style
 name: "Environment and recycling"
 summary: "Leaf green and earth tones on recycled paper, close-ups of sorted materials and circular diagrams, with one fixed colour per waste stream."
 swatch: ["#EEEBE0", "#3F8F4F", "#A7C957", "#7A5C3E", "#2E4B5C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

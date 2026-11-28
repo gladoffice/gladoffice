@@ -4,8 +4,6 @@ dimension: style
 name: "호주 모더니즘 텍스타일 프린트"
 summary: "미드센추리의 수작업 스크린 프린트 리넨으로, 토종 꽃, 유칼립투스 잎, 씨꼬투리를 두세 가지 평평한 흙빛 잉크로 찍어요."
 swatch: ["#EDE3D0", "#B4702F", "#4F6B4A", "#2E2B28", "#C9A24B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"00baf7d3"}
 ---

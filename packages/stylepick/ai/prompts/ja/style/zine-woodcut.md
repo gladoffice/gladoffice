@@ -4,8 +4,6 @@ dimension: style
 name: "静かなZINE木版画"
 summary: "淡いインクと細い線による小さな静かな凸版画。東アジアのインディーズZINEのように、紙の余白を広く取り、ごく小さな文字を添えます。"
 swatch: ["#F6F3EC", "#3A3A38", "#8DA3A6", "#C98B6B", "#D9D2C3"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"f5193ee4"}
 ---

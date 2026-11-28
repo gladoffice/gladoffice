@@ -4,8 +4,6 @@ dimension: style
 name: "Blaudruck, impression à l’indigo"
 summary: "Brins fleuris, points et bordures imprimés à la planche, laissés blancs sur un lin indigo profond : l’impression à réserve d’Europe centrale."
 swatch: ["#1E2F5C", "#2E4A86", "#F3F0E6", "#8FA3C8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3cc29153"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Vehículos de juguete de alambre"
 summary: "Alambre doblado que dibuja vehículos en el aire: armazones abiertos, ruedas de tapas, largas varillas de dirección y plástico de colores en las uniones."
 swatch: ["#9EA3A8", "#5B6066", "#D93A2B", "#2C6FB7", "#F2C12E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"87281a48"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "イラストレーターとアーティスト"
 summary: "淡い背景に完成作の全体を見せ、スケッチブックのページを添え、UIには少数の手描きの印を使います。"
 swatch: ["#F7F4EE", "#222222", "#F25C3B", "#9BB7D4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"909e9d37"}
 ---

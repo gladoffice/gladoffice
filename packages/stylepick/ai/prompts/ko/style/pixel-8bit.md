@@ -4,8 +4,6 @@ dimension: style
 name: "8비트 픽셀 아트"
 summary: "큼직하게 보이는 픽셀, 스프라이트당 적은 색, 평면적인 배경으로 1980년대 중반 가정용 게임기를 떠올리게 해요."
 swatch: ["#101020", "#F8F8F0", "#E04830", "#3870E0", "#58C838"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: short
 source: {"prompt":"8df5e371"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "西班牙语加勒比老城建筑"
 summary: "两层灰泥临街立面刷成剥落的粉蓝、黄、粉，圆拱廊、高木门、木栅窗和铁艺阳台。"
 swatch: ["#9CC3D5", "#F2D16B", "#E8A0A8", "#F3EEE4", "#5C4A3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4fd98ea3"}
 ---

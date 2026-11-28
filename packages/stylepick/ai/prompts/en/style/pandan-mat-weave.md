@@ -4,8 +4,6 @@ dimension: style
 name: "Pandan mat weaving"
 summary: "Flat strips of dried pandan leaf plaited on the diagonal, with stepped chevrons in magenta, green and black."
 swatch: ["#D9C08A", "#B5357A", "#2F6B3F", "#1E1A16", "#EADBB5"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "인도네시아 추킬 목판화"
 summary: "합판을 손으로 파서 크라프트지나 천에 검정 단색으로 찍고, 거친 끌 자국과 빽빽한 장면에 빨간 강조색 하나를 더해요."
 swatch: ["#151413", "#C9A97A", "#B5281F", "#E8C33A", "#EFE6D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f97ddebc"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "テルアビブ白い都市のモダニズム"
 summary: "白い塗り壁の集合住宅に曲線のバルコニーと連続窓を配し、強い日差しとヤシの影で形を切り出します。"
 swatch: ["#F5F2EA", "#DCD6C8", "#8FB4C7", "#3B3B3B", "#E9C46A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"72de3e2b"}
 ---

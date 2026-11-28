@@ -4,8 +4,6 @@ dimension: style
 name: "Adire eleko con reserva de almidón"
 summary: "Algodón índigo profundo con líneas y puntos pálidos de reserva de almidón, en una cuadrícula de cuadrados repetidos como una colcha."
 swatch: ["#1B2A4A", "#2F4F86", "#A9BCD8", "#F1EEE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5484111c"}
 ---

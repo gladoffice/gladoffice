@@ -4,8 +4,6 @@ dimension: style
 name: "コルデル木版画"
 summary: "安価なオフホワイトの紙に粗い黒の木版を刷り、大胆な彫り跡と、正面向きの単純な民俗的な形を見せます。"
 swatch: ["#E6DDC8", "#1A1A1A", "#C9A774", "#B3412E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6462901c"}
 ---

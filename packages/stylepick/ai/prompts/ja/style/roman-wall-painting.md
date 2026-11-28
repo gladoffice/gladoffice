@@ -4,8 +4,6 @@ dimension: style
 name: "古代ローマの壁画"
 summary: "ポンペイの赤と黒の壁面区画、描かれた柱、浮かぶ小さな情景。ひび割れた漆喰に粉っぽいフレスコ画。"
 swatch: ["#9E2B20", "#1C1A18", "#D9B65C", "#E9DFC9", "#4F6B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"caccdbc8"}
 ---

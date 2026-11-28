@@ -4,8 +4,6 @@ dimension: style
 name: "Net art"
 summary: "Browser works recorded as screenshots: frames splitting the window, cropped low-resolution image fragments, broken images and link-blue borders."
 swatch: ["#000000", "#C0C0C0", "#0000EE", "#551A8B", "#00FF00"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

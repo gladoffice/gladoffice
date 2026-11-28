@@ -4,8 +4,6 @@ dimension: style
 name: "Dreamcore"
 summary: "An ordinary childhood place with one quietly impossible element, hazy bloom and washed pastels, sweet but unsettling."
 swatch: ["#F3E6F0", "#BFD8F2", "#F5E7A8", "#D7B3D9", "#9FC7B0"]
-winsBack: [glow]
-finish: [gradient]
 tier: short
 ---
 

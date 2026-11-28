@@ -4,8 +4,6 @@ dimension: style
 name: "張り子"
 summary: "貼り合わせた紙片の凹凸ある造形に、鮮やかな民芸色と筆跡を残します。"
 swatch: ["#F3E9D8", "#D6336C", "#F28C28", "#1FA5A0", "#F5C518"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bcfbfccb"}
 ---

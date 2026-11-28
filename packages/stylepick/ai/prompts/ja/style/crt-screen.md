@@ -4,8 +4,6 @@ dimension: style
 name: "CRTスクリーン"
 summary: "湾曲したブラウン管上の画像です。走査線、蛍光体のドット、柔らかなにじみ、曲がって暗くなった隅で表現します。"
 swatch: ["#101214", "#E8443A", "#3FD16B", "#3C6EE8", "#F2E9D8"]
-winsBack: [glow]
-finish: [matte]
 tier: short
 source: {"prompt":"6ce83e9b"}
 ---

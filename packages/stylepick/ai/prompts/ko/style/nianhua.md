@@ -4,8 +4,6 @@ dimension: style
 name: "중국 설날 목판화"
 summary: "굵은 검은 윤곽, 채도 높은 빨강·초록·노랑, 통통하고 길상적인 형태를 목판으로 찍어요."
 swatch: ["#FBF1DC", "#1C1C1C", "#D7262E", "#1E8E4E", "#F2B705"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"258cfedf"}
 ---

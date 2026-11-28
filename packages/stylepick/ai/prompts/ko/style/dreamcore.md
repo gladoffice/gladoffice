@@ -4,8 +4,6 @@ dimension: style
 name: "드림코어"
 summary: "어린 시절의 평범한 장소에 조용히 불가능한 요소 하나를 더해요. 흐릿한 빛 번짐과 바랜 파스텔이 달콤하면서도 불안한 분위기를 만들어요."
 swatch: ["#F3E6F0", "#BFD8F2", "#F5E7A8", "#D7B3D9", "#9FC7B0"]
-winsBack: [glow]
-finish: [gradient]
 tier: short
 source: {"prompt":"797aac9b"}
 ---

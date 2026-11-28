@@ -4,8 +4,6 @@ dimension: style
 name: "Taiwanese retro"
 summary: "Terrazzo floors, patterned pressed glass, iron window grilles and faded mint and pink paint from mid-century homes and shops."
 swatch: ["#F2E6D0", "#9FD3C1", "#E9A8A2", "#C2B59B", "#4F6D7A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

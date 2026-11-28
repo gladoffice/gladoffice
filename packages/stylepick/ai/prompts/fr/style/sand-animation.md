@@ -4,8 +4,6 @@ dimension: style
 name: "Animation de sable"
 summary: "Des images tracées au doigt dans le sable sur une table lumineuse : lueur ambrée dans les zones fines, masses sombres et granuleuses, bords doux."
 swatch: ["#1C140E", "#5A3A22", "#C98A3E", "#F2C46D", "#FFF1C9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a632f179"}
 ---

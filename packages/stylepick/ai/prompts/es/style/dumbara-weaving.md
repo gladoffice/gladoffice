@@ -4,8 +4,6 @@ dimension: style
 name: "Tejido Dumbara"
 summary: "Esteras tejidas a mano con fibras de hoja de hana y bandas apretadas de aves, elefantes y rombos escalonados en beige natural, negro y rojo tierra."
 swatch: ["#D8C49A", "#1E1A17", "#9A3B26", "#6E5A3C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dc6314ff"}
 ---

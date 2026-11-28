@@ -4,8 +4,6 @@ dimension: style
 name: "음비구 동석 조각"
 summary: "회색, 초록, 장밋빛의 무른 돌을 손으로 연마하고 단순하고 둥근 형태를 따라 자연스러운 돌맥이 지나게 해요."
 swatch: ["#8E948A", "#B9A79A", "#5E6B5A", "#D8D2C6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a2b4e874"}
 ---

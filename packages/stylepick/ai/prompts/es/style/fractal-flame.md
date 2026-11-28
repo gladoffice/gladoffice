@@ -4,8 +4,6 @@ dimension: style
 name: "Llama fractal"
 summary: "Filamentos luminosos que se pliegan en copias más pequeñas de sí mismos, como humo iluminado sobre fondo negro."
 swatch: ["#05060F", "#1B3B8C", "#B5179E", "#F7A541", "#FCE8C3"]
-winsBack: [glow, pure-black]
-finish: [gradient]
 tier: short
 source: {"prompt":"e25aeb9b"}
 ---

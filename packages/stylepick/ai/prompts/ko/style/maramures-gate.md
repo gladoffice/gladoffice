@@ -4,8 +4,6 @@ dimension: style
 name: "마라무레슈 조각 대문"
 summary: "작은 나무 널 지붕 아래 풍화된 거대한 참나무 대문을 세우고 기둥 전체에 밧줄 띠, 태양 로제트, 지그재그를 새겨요."
 swatch: ["#6B5A45", "#A69378", "#3E3326", "#C7BBA4", "#5F6E4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"de826160"}
 ---

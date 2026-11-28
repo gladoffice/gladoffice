@@ -4,8 +4,6 @@ dimension: style
 name: "Xilografía de cordel"
 summary: "Xilografías negras y toscas sobre papel barato de color blanco roto, con marcas de gubia marcadas y formas populares simples y frontales."
 swatch: ["#E6DDC8", "#1A1A1A", "#C9A774", "#B3412E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6462901c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "가라 타이다이"
 summary: "면 다마스크를 묶고 꿰매고 밀랍으로 방염한 뒤 고채도 색을 겹쳐 염색해요. 방사형 원, 대리석 같은 소용돌이, 번진 묶음 경계가 특징이에요."
 swatch: ["#2B3A8C", "#D9462B", "#F2B630", "#6A2A6E", "#F3EDE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e3d1d68f"}
 ---

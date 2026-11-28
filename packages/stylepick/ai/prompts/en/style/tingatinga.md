@@ -4,8 +4,6 @@ dimension: style
 name: "Tingatinga"
 summary: "Glossy enamel paintings of stylised animals and plants, packed with dots and stripes on a flat bright background."
 swatch: ["#3BA7D9", "#F4C20D", "#EE7B22", "#3E9C35", "#1A1A1A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

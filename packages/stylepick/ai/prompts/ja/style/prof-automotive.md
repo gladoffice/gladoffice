@@ -4,8 +4,6 @@ dimension: style
 name: "自動車"
 summary: "暗いスタジオ、塗装金属に沿う長い反射、滑らかな動きの線に、深いブランドカラーを1色組み合わせます。"
 swatch: ["#0D0F12", "#2B2F36", "#C9CDD2", "#B0161E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"b79ade81"}
 ---

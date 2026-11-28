@@ -4,8 +4,6 @@ dimension: style
 name: "Salud mental"
 summary: "Paletas naturales suaves de salvia, avena y arcilla, ilustración amable, tipografía redondeada y espaciado sereno y generoso."
 swatch: ["#F5F0E8", "#9DB5A5", "#D8B49C", "#3F4B47"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6780e3b1"}
 ---

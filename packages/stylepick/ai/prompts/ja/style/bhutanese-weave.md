@@ -4,8 +4,6 @@ dimension: style
 name: "ブータンの腰機織り"
 summary: "腰機で織った細幅の布を端で縫い合わせ、明瞭な縞の間に、浮き上がる菱形や階段状の十字を密に詰めます。"
 swatch: ["#B3202A", "#F2C230", "#1F6E43", "#141414", "#F4EFE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"95f9808f"}
 ---

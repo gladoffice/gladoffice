@@ -4,8 +4,6 @@ dimension: style
 name: "뤼위 러그"
 summary: "긴 털의 매듭 울 벽걸이 러그. 빨강, 파랑, 황토색을 섞은 크고 단순한 형태의 경계가 털 속으로 흐려지는 표현."
 swatch: ["#8E2A2A", "#2C3E6B", "#C98B2E", "#4F6B3A", "#E7D7B5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d0ed04ec"}
 ---

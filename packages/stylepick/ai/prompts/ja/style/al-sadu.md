@@ -4,8 +4,6 @@ dimension: style
 name: "アル・サドゥ織"
 summary: "経糸が表に出るベドウィンの毛織物で、赤、黒、白、オレンジの三角や菱形を細い帯に配します。"
 swatch: ["#9E2B25", "#1E1A18", "#EEE7DA", "#D9792E", "#6A4A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"be126a00"}
 ---

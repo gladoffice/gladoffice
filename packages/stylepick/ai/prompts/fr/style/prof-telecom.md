@@ -4,8 +4,6 @@ dimension: style
 name: "Télécoms"
 summary: "Une couleur de marque vive en aplat sur blanc, une typographie arrondie, de gros prix et des connexions en lignes et points."
 swatch: ["#FFFFFF", "#E5202E", "#1C1C22", "#F1F1F3", "#FFB81C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9ef84bbc"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "아딘크라 날염 천"
 summary: "무지 면직물을 빗으로 그은 검정 띠로 사각형으로 나누고, 각 칸에 같은 무늬를 반복해서 찍어요."
 swatch: ["#EDE3CF", "#1E1A17", "#8A6A3E", "#B23A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7c2328ca"}
 ---

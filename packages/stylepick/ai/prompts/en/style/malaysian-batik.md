@@ -4,8 +4,6 @@ dimension: style
 name: "Malaysian hand-painted batik"
 summary: "Large hibiscus, leaves and ferns outlined in wax on silk and filled with brushed dyes that melt into each other."
 swatch: ["#C7246E", "#1E8C8C", "#F2C230", "#F7EFE6", "#3A2A5A"]
-winsBack: []
-finish: [gradient]
 tier: short
 ---
 

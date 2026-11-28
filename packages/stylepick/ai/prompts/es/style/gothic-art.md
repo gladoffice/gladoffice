@@ -4,8 +4,6 @@ dimension: style
 name: "Arte gótico"
 summary: "Arcos apuntados, tracería y geometría de rosetones, con rubí, ultramar y oro que brillan contra la piedra oscura."
 swatch: ["#24232B", "#8E1B2C", "#1F3E8F", "#C9A13B", "#BFB6A5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"46891b70"}
 ---

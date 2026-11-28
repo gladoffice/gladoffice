@@ -4,8 +4,6 @@ dimension: style
 name: "美国光色主义"
 summary: "镜面般静止的水，辽阔而带薄雾的淡金色天空，看不见笔触，一切安静。"
 swatch: ["#F3E6C4", "#E9C77E", "#BFC7C2", "#7F8C8A", "#3F4A4C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8a877be3"}
 ---

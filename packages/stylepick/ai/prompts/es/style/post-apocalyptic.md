@@ -4,8 +4,6 @@ dimension: style
 name: "Páramo posapocalíptico"
 summary: "Ruinas invadidas por maleza y polvo, máquinas oxidadas y refugios hechos con chatarra bajo un cielo ocre brumoso."
 swatch: ["#C9A46A", "#8A5A35", "#5D5A4E", "#9AA07A", "#E3D6B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2968b457"}
 ---

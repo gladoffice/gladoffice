@@ -4,8 +4,6 @@ dimension: style
 name: "Fábrica de ladrillo esmaltado banna'i"
 summary: "Muros de ladrillo beige con piezas esmaltadas turquesas y azules que forman grandes grecas escalonadas y rombos siguiendo las hiladas."
 swatch: ["#C9A77C", "#1FA3A8", "#1D3B78", "#F1E7D3", "#8A6A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"44dc2814"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Naive doodle"
 summary: "Wobbly marker lines and scribbled fills, joyful and loose like a page from a sketchbook."
 swatch: ["#FFFDF6", "#222222", "#FF6B5B", "#4DA3FF", "#FFD34E"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 ---
 

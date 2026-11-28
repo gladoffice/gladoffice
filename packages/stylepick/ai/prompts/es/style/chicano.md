@@ -4,8 +4,6 @@ dimension: style
 name: "Arte chicano"
 summary: "Color plano a escala de mural y contornos fluidos, con fileteado de lowrider, pintura candy y puestas de sol de aerógrafo."
 swatch: ["#C8102E", "#F2A900", "#00857C", "#5B2C83", "#1C1C1C"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"9351b8ff"}
 ---

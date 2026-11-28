@@ -4,8 +4,6 @@ dimension: style
 name: "点格子のシック・コーラム"
 summary: "白い米粉の線が点のグリッドを巡り、掃き清めた暗い地面に1本の連続した対称の結びを作る図。"
 swatch: ["#2E2A27", "#F4F1EA", "#7A6A58", "#C0492F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8faf9c34"}
 ---

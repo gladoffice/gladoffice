@@ -4,8 +4,6 @@ dimension: style
 name: "Dessin aux trois crayons"
 summary: "Sanguine, pierre noire et craie blanche hachurées sur papier de ton moyen, le papier faisant la valeur intermédiaire."
 swatch: ["#C9B48F", "#A4472B", "#2A2522", "#F3EEE4", "#8E9AA3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"808a5c3a"}
 ---

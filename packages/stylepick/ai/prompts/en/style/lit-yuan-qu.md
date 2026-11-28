@@ -4,8 +4,6 @@ dimension: style
 name: "Yuan qu (Yuan drama and song)"
 summary: "An open-air stage in a busy market town, red pillars and painted backdrop, as a lively multiblock colour woodcut."
 swatch: ["#EDE2C8", "#B8322A", "#2F5C6E", "#E0A43A", "#2A2522"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

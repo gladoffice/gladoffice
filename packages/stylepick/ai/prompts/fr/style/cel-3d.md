@@ -4,8 +4,6 @@ dimension: style
 name: "3D en cel-shading"
 summary: "Des formes 3D en ombrage dur à deux tons, cernées d’encre, en couleurs saturées, comme un dessin animé passé en 3D."
 swatch: ["#F7F3E8", "#FF6B3D", "#2E9BE6", "#FFD23F", "#1E1E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"80b9e67f"}
 ---

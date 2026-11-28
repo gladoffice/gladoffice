@@ -4,8 +4,6 @@ dimension: style
 name: "点彩派"
 summary: "整幅画全由纯色小点组成，在眼睛里混色，明亮而静止。"
 swatch: ["#F2D16B", "#4E7FC0", "#E57A3C", "#6DAE5B", "#B58AC9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94dc623c"}
 ---

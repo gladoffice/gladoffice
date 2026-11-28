@@ -4,8 +4,6 @@ dimension: style
 name: "Land art"
 summary: "One large simple form of stones, earth or grass laid in a vast open landscape, seen from above."
 swatch: ["#C9B38A", "#7A6A55", "#5E6E5A", "#A8B4BC", "#3A3530"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

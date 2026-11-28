@@ -4,8 +4,6 @@ dimension: style
 name: "Mecha"
 summary: "Giant piloted robots in hard-surface armour, panel lines and hazard stripes, seen from below at towering scale."
 swatch: ["#E8E6E1", "#2F4B8C", "#C8362B", "#F2C230", "#3A3D42"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Macrophotographie"
 summary: "Un seul petit détail remplit le cadre, une mince lame de netteté dans un flou doux et crémeux."
 swatch: ["#24361F", "#7FA34A", "#E8E1C6", "#B85A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8fe8e89"}
 ---

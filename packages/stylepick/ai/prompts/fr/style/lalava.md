@@ -4,8 +4,6 @@ dimension: style
 name: "Ligatures lalava"
 summary: "Cordelette de fibre de coco enroulée autour des poutres en losanges et chevrons serrés, fauve contre noir."
 swatch: ["#B98E5A", "#2A211B", "#E2CBA0", "#6E4E32"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3f2b78fa"}
 ---

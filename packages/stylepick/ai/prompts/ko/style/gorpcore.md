@@ -4,8 +4,6 @@ dimension: style
 name: "고프코어"
 summary: "아웃도어 기능성 장비를 일상 스타일로: 립스톱, 플리스, 웨빙, 카라비너를 올리브색, 돌 회색, 번트 오렌지로 표현해요."
 swatch: ["#5E6B45", "#B8B2A3", "#D2622A", "#2E3A3F", "#D8F03A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2966a66a"}
 ---

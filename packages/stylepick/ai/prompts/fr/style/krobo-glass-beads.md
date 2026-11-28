@@ -4,8 +4,6 @@ dimension: style
 name: "Perles de verre krobo"
 summary: "Perles de verre recyclé, opaques en poudre fine, translucides en fragments, peintes de points, rayures et spirales, enfilées en rangs inégaux."
 swatch: ["#F2C53D", "#2A8C82", "#D64C3B", "#F4EEE2", "#2C3E7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"55ce6aa0"}
 ---

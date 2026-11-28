@@ -4,8 +4,6 @@ dimension: style
 name: "Los nabis"
 summary: "Interiores íntimos aplanados en patrones contiguos de tonos de joyas apagados, mates como pintura al temple sobre cartón."
 swatch: ["#E9DCC0", "#8C3B3B", "#5D6B3F", "#C79A4A", "#3B3A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f39a87f"}
 ---

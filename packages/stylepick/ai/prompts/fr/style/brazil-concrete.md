@@ -4,8 +4,6 @@ dimension: style
 name: "Art concret brésilien"
 summary: "Modules géométriques nets répétés en progression, couleurs primaires plates sur blanc, le rythme au lieu de l’image."
 swatch: ["#F4F2EC", "#1A1A1A", "#D7261E", "#F2C200", "#1F4FA3"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"be2d79ab"}
 ---

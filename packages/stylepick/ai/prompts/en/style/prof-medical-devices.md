@@ -4,8 +4,6 @@ dimension: style
 name: "Medical devices"
 summary: "Precise product renders on pale grey, exploded views and blue-grey with one signal colour, organised like a technical datasheet."
 swatch: ["#F4F6F8", "#1E3A5F", "#8A99A8", "#00A6A6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

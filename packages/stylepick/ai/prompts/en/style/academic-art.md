@@ -4,8 +4,6 @@ dimension: style
 name: "Academic art"
 summary: "Porcelain-smooth salon painting: staged composition, exact marble, silk and bronze, cool silvery light."
 swatch: ["#2B2621", "#EDE6DA", "#9C8F7E", "#5D6E7E", "#A33A2F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

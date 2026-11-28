@@ -4,8 +4,6 @@ dimension: style
 name: "金継ぎ"
 summary: "実際の割れ目を盛り上がった金漆で修復した、暗いつや消しの陶器。低い光で近くから見せる表現。"
 swatch: ["#2E2B28", "#C8A24A", "#6E2A22", "#8B857C"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"12a5ed72"}
 ---

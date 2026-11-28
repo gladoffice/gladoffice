@@ -4,8 +4,6 @@ dimension: style
 name: "Nihonga"
 summary: "Naturaleza estacional plana y elegante en pigmentos minerales granulados sobre seda, contra un fondo de pan de oro o plata."
 swatch: ["#EFE6D2", "#2E5E4E", "#4A7FA7", "#C9A44C", "#B5483B"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"a76e6347"}
 ---

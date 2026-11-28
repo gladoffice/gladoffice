@@ -4,8 +4,6 @@ dimension: style
 name: "Dispositifs médicaux"
 summary: "Rendus produit précis sur gris pâle, vues éclatées, bleu-gris et une couleur de signal, organisés comme une fiche technique."
 swatch: ["#F4F6F8", "#1E3A5F", "#8A99A8", "#00A6A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"14c62e1c"}
 ---

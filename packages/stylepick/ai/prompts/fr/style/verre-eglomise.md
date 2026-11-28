@@ -4,8 +4,6 @@ dimension: style
 name: "Verre églomisé"
 summary: "De la feuille d’or posée au dos d’un verre, gravée de traits fins et doublée de noir ou de rouge profond."
 swatch: ["#14110F", "#C9A24A", "#E8D9A8", "#7A1E1E", "#B8B6B0"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"6a4b0745"}
 ---

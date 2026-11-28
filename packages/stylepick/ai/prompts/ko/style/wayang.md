@@ -4,8 +4,6 @@ dimension: style
 name: "와양 쿨릿"
 summary: "가죽에서 길게 뽑은 측면 실루엣을 오리고 레이스처럼 구멍을 낸 뒤 금색을 더해, 따뜻한 호박빛으로 빛나는 막 앞에 놓아요."
 swatch: ["#1A1410", "#E8A33C", "#C9A24A", "#8C2F23", "#F2D9A6"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"30709ec4"}
 ---

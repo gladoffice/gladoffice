@@ -4,8 +4,6 @@ dimension: style
 name: "新クメール建築"
 summary: "1960年代のコンクリートによる熱帯モダニズムで、折板屋根、深い日よけ、持ち上げた床、強い模様の影を使います。"
 swatch: ["#EDE7DA", "#C9893B", "#7F7A70", "#2B2A27", "#6E8B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0860cc73"}
 ---

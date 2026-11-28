@@ -4,8 +4,6 @@ dimension: style
 name: "中老年表情包"
 summary: "中老年问候图：闪光玫瑰和荷花、金色闪粉、彩虹渐变、星芒，带光边的抠图层。"
 swatch: ["#E8173A", "#FFD23F", "#FF6FB5", "#2EC4F6", "#7A1FA2"]
-winsBack: [glow, saturation-cap]
-finish: [metallic, gradient]
 tier: short
 source: {"prompt":"a62e18bf"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "中央アジアのイカット"
 summary: "経糸を防染した絹に、縁が短い縦筋に崩れる大きく大胆な文様を、マゼンタ、サフラン、エメラルド、インディゴで表します。"
 swatch: ["#C2185B", "#F2A900", "#0F7B5F", "#24306E", "#F4EFE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dfee0f1d"}
 ---

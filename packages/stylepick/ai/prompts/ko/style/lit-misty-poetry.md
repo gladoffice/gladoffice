@@ -4,8 +4,6 @@ dimension: style
 name: "몽롱시"
 summary: "빈 공간 위로 내리는 황혼, 어두운 벽의 불 켜진 창 하나, 진흙에 좌초한 배를 거친 입자의 그림자로 표현해요."
 swatch: ["#1C1E22", "#3F454C", "#8A8F93", "#D8A25A", "#E6E1D6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"df820a79"}
 ---

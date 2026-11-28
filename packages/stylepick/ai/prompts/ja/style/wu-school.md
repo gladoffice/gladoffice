@@ -4,8 +4,6 @@ dimension: style
 name: "呉派"
 summary: "縦長の掛軸に文人の庭園や松林を描き、細い乾いた線と淡い赭色、青緑の淡彩を使います。"
 swatch: ["#EFE6D2", "#C8A878", "#7E9C8A", "#4A4A42", "#9DB3B0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8ee8d9e3"}
 ---

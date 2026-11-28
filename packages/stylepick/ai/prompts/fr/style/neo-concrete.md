@@ -4,8 +4,6 @@ dimension: style
 name: "Néo-concrétisme"
 summary: "Plans géométriques de couleur pure qui se plient, s’articulent et se soulèvent : une géométrie physique et chaleureuse."
 swatch: ["#F2EEE6", "#1F1F1F", "#D9442B", "#F2C230", "#2F5FA8"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"2c95f68a"}
 ---

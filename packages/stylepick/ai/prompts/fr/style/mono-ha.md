@@ -4,8 +4,6 @@ dimension: style
 name: "Mono-ha"
 summary: "Pierre, acier, bois et verre bruts posés en contact silencieux dans une pièce vide, sans rien tailler ni peindre."
 swatch: ["#E9E6DF", "#8A857C", "#4A4A48", "#B08B62", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"69fabfa8"}
 ---

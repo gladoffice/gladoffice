@@ -4,8 +4,6 @@ dimension: style
 name: "Tadelakt"
 summary: "Enduit de chaux sans joint, serré au galet et au savon noir, une teinte de terre par pièce, doux lustre et angles arrondis."
 swatch: ["#C98F78", "#DCC2A2", "#B9824D", "#6E4A3A", "#EFE7DC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"da7085e3"}
 ---

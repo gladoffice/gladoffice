@@ -4,8 +4,6 @@ dimension: style
 name: "Instant film"
 summary: "Square, soft-focus snapshots in washed pastels drifting to cyan and magenta, set in a white frame."
 swatch: ["#F4EFE4", "#9FCFD0", "#E7A9B8", "#D9C78E", "#5E6E7A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "イズニクタイル"
 summary: "鮮やかな白い施釉タイルに、コバルト、ターコイズ、わずかに盛り上がるトマトレッドで描くチューリップ、カーネーション、鋸歯状の葉。"
 swatch: ["#F7F6F2", "#1E3F8A", "#3AA6B0", "#C8372D", "#4F8A55"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"014b6bb3"}
 ---

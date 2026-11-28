@@ -4,8 +4,6 @@ dimension: style
 name: "세그먼트 LCD"
 summary: "회녹색 반사형 패널 위의 고정된 어두운 도형이 켜지거나 꺼지고, 꺼진 부분도 희미한 흔적으로 남아요."
 swatch: ["#B8C2A4", "#9AA68A", "#2B2F2A", "#5C6656"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"11528dd7"}
 ---

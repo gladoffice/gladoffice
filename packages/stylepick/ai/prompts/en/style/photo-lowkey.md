@@ -4,8 +4,6 @@ dimension: style
 name: "Low-key photo"
 summary: "Mostly deep shadow, with one narrow warm light carving out the subject's edges."
 swatch: ["#0F0D0B", "#2A221C", "#7A5A3A", "#D9A766"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

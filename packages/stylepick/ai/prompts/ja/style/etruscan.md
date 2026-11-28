@@ -4,8 +4,6 @@ dimension: style
 name: "エトルリアの墓室壁画"
 summary: "クリーム色の漆喰に、素早い赤茶の輪郭と平坦な土の色で、跳ぶイルカ、鳥、細い木を描きます。"
 swatch: ["#EDE0C4", "#9A4A2C", "#C98A3E", "#4E8C80", "#2B2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"56bbbaef"}
 ---

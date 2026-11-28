@@ -4,8 +4,6 @@ dimension: style
 name: "ダダ"
 summary: "切り刻んだ網点写真、版画、機械部品を、不釣り合いな縮尺で斜めに貼った不条理なフォトモンタージュです。"
 swatch: ["#E9E1CF", "#1C1C1C", "#C8372D", "#8A9A9E", "#D8B65A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"22c286bf"}
 ---

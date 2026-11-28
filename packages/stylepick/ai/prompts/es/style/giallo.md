@@ -4,8 +4,6 @@ dimension: style
 name: "Giallo"
 summary: "La estética estridente de los thrillers italianos de los años setenta: luz roja, azul y verde con filtros de gel sobre negro brillante, espejos e interiores modernistas."
 swatch: ["#0B0B0E", "#C1121F", "#1F3BB3", "#1E8C4E", "#E9C46A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7242032f"}
 ---

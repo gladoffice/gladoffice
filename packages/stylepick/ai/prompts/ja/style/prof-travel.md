@@ -4,8 +4,6 @@ dimension: style
 name: "旅行"
 summary: "広がりのある旅先の写真、陽光を感じる配色、遠くを近く感じさせる地図とスタンプのモチーフ。"
 swatch: ["#FFF9EF", "#0F4C5C", "#F4A259", "#5B8E7D", "#E3D5B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"731be907"}
 ---

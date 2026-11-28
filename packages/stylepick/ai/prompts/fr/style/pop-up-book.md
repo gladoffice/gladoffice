@@ -4,8 +4,6 @@ dimension: style
 name: "Livre pop-up"
 summary: "Du carton imprimé découpé et plié : des décors en plans successifs se dressent depuis le pli d’un livre ouvert."
 swatch: ["#F7F3E8", "#E4572E", "#2E86AB", "#F2C14E", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9d52d57c"}
 ---

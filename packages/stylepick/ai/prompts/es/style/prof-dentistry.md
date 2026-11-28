@@ -4,8 +4,6 @@ dimension: style
 name: "Odontología"
 summary: "Blanco y menta pálido, tipografía sans redondeada y fotografías tranquilas del consultorio con luz diurna, para calmar a un paciente nervioso."
 swatch: ["#F8FBFA", "#8FD3C6", "#2E5E66", "#DDE6EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d26a8bd7"}
 ---

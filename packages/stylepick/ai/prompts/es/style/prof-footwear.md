@@ -4,8 +4,6 @@ dimension: style
 name: "Calzado"
 summary: "Un zapato a la vez de perfil sobre fondos lisos intensos, primeros planos de suelas y costuras y tipografía condensada y gruesa en una retícula dinámica."
 swatch: ["#F0EFEC", "#16181B", "#FF5A1F", "#B7C4CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a7894aa6"}
 ---

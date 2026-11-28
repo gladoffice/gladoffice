@@ -4,8 +4,6 @@ dimension: style
 name: "Monoline"
 summary: "Vector drawing in a single uniform stroke weight with rounded caps and joins, no fills, open and airy."
 swatch: ["#F7F5F0", "#22313F", "#E4572E", "#A3B1BD"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

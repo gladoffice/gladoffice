@@ -4,8 +4,6 @@ dimension: style
 name: "Fanzine photocopié"
 summary: "Un toner très contrasté, des mouchetures et des bords découpés et collés, fait vite et pas cher sur une photocopieuse."
 swatch: ["#F2F2EE", "#0A0A0A", "#8C8C8C", "#D7262E"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 source: {"prompt":"0d38dd54"}
 ---

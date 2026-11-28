@@ -4,8 +4,6 @@ dimension: style
 name: "Thermal imaging"
 summary: "A heat map in false colour: cold areas in indigo and black, warm ones glowing through orange and yellow to white."
 swatch: ["#0B0A26", "#4B1170", "#C23B4E", "#F28C28", "#FFF3B0"]
-winsBack: []
-finish: [gradient]
 tier: short
 ---
 

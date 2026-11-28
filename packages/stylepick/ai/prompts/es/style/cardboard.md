@@ -4,8 +4,6 @@ dimension: style
 name: "Manualidades de cartón"
 summary: "Diorama hecho a mano con cartón corrugado: bordes cortados, cinta, pegamento y unos pocos detalles pintados."
 swatch: ["#EDE3D1", "#B48A5A", "#8E8478", "#E05A3A", "#3E6EA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2526209b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Photographie d’architecture"
 summary: "Verticales droites, géométrie nette, matériaux précis, dans une lumière égale sous un ciel calme."
 swatch: ["#E9E7E2", "#B9B5AC", "#5E6670", "#2D3238", "#9DB3C8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"27cd4bad"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Neoclasicismo"
 summary: "Contornos nítidos, una disposición en friso y luz fría de mármol en blanco y gris piedra, con un solo rojo o azul sobrio."
 swatch: ["#EDE8DE", "#8C8A84", "#8E2F2A", "#2F4A6B", "#3B332B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4d5ee281"}
 ---

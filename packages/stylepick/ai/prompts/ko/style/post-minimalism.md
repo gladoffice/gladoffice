@@ -4,8 +4,6 @@ dimension: style
 name: "포스트 미니멀리즘"
 summary: "부드럽게 처지는 재료와 조금 불규칙한 수작업 반복으로, 펠트와 라텍스, 수지, 밧줄이 흰 방에 매달려요."
 swatch: ["#F2EFEA", "#C8A27A", "#8C6E54", "#6A6A66", "#D9C9A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f1f530cd"}
 ---

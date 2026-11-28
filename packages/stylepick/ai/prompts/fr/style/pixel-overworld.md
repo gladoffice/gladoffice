@@ -4,8 +4,6 @@ dimension: style
 name: "RPG en pixels vu de dessus"
 summary: "Une carte en tuiles vue de dessus, aux pixels carrés bien nets : herbe, chemins, rivage, maisonnettes aux toits de tuiles rouges, arbres, clôtures, petits personnages sur la grille et boîte de dialogue en bas."
 swatch: ["#4F9A48", "#E9C47C", "#4D93D0", "#C3473F", "#3D3654"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"cdbd9ae7"}
 ---

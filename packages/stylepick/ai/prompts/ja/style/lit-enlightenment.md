@@ -4,8 +4,6 @@ dimension: style
 name: "啓蒙文学"
 summary: "百科事典の図版として、道具、器具、機械の断面を白い簀目紙に黒の版画で描きます。"
 swatch: ["#F4EFE3", "#2A2A2A", "#7D6E5A", "#A8B5BE"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5f13ae0c"}
 ---

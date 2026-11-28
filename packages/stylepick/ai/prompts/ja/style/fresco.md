@@ -4,8 +4,6 @@ dimension: style
 name: "フレスコ"
 summary: "石灰の漆喰に、粉っぽいマットな土の色を使います。壁画の大きな形、柔らかく色あせた縁、細いひびが特徴です。"
 swatch: ["#E9DFCC", "#C77B5A", "#8FA6A0", "#D9B56E", "#6E5A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"03800b00"}
 ---

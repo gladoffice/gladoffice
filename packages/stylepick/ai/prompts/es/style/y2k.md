@@ -4,8 +4,6 @@ dimension: style
 name: "Cromo Y2K"
 summary: "Cromo líquido, degradados nacarados iridiscentes y burbujas brillantes translúcidas, renderizados como el 3D de principios de los 2000."
 swatch: ["#E9EEF5", "#B9C6D8", "#C8B6F0", "#F4B6D6", "#7FD3F5"]
-winsBack: [ai-purple, glow]
-finish: [chrome, iridescent]
 tier: short
 source: {"prompt":"2b455722"}
 ---

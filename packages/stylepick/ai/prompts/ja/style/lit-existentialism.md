@@ -4,8 +4,6 @@ dimension: style
 name: "実存主義文学"
 summary: "灰色の街のカフェや空の通りを鋭い白黒で捉え、冷たい光一つと空席一つを置きます。"
 swatch: ["#111214", "#4A4C50", "#9A9C9E", "#E6E4DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d35bfb13"}
 ---

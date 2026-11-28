@@ -4,8 +4,6 @@ dimension: style
 name: "アルコール謄写版"
 summary: "安価な白い紙の柔らかな紫の線。ぼやけ、紙の中で不均一に薄れる、昔の学校の配布物のような印刷。"
 swatch: ["#F7F6F2", "#5B3E8E", "#8F7BB8", "#C9BFDD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"76337369"}
 ---

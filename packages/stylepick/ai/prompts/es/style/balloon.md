@@ -4,8 +4,6 @@ dimension: style
 name: "Escultura de globos"
 summary: "El motivo retorcido a partir de globos largos y brillantes: segmentos de salchicha, colores vivos de caramelo y torsiones apretadas en las uniones."
 swatch: ["#FFF6EE", "#FF4F79", "#FFC93C", "#3FB8F0", "#6DD47E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2fb7139d"}
 ---

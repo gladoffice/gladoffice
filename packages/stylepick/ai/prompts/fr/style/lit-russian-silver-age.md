@@ -4,8 +4,6 @@ dimension: style
 name: "Âge d’argent russe"
 summary: "Une nuit blanche pâle sur les quais de granit, une cave de cabaret aux bougies, des miroirs Art nouveau."
 swatch: ["#D9DCDF", "#8E949B", "#C79A9A", "#2A2A2E", "#B8A67A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"6796b4ff"}
 ---

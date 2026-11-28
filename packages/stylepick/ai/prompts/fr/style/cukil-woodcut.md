@@ -4,8 +4,6 @@ dimension: style
 name: "Gravure sur bois cukil indonésienne"
 summary: "Des gravures taillées à la gouge dans du contreplaqué, noir plein sur papier kraft ou toile écrue, entailles brutes, scènes serrées et un accent rouge."
 swatch: ["#151413", "#C9A97A", "#B5281F", "#E8C33A", "#EFE6D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f97ddebc"}
 ---

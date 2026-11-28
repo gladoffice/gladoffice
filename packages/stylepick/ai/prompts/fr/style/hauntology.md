@@ -4,8 +4,6 @@ dimension: style
 name: "Hantologie"
 summary: "Le souvenir trouble des émissions publiques et des brochures scolaires des années 1970 : moutarde et sarcelle fanés, emblèmes simples, lieux vides."
 swatch: ["#C9A13B", "#2F6F6A", "#6B4A32", "#E6DCC3", "#3B3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"eb5796d4"}
 ---

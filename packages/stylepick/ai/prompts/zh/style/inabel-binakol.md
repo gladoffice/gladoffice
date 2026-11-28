@@ -4,8 +4,6 @@ dimension: style
 name: "伊洛卡诺旋纹织布"
 summary: "手织棉布上的同心方块与折线，看上去像在旋转，靛蓝或红配白。"
 swatch: ["#F3F0E8", "#1E3566", "#B3262E", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5f0fa39a"}
 ---

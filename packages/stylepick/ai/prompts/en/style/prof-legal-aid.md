@@ -4,8 +4,6 @@ dimension: style
 name: "Legal aid and notary"
 summary: "Plain forms, an embossed seal and numbered steps in one sober colour: the law explained to anyone."
 swatch: ["#F5F3EE", "#24343B", "#3F6E5E", "#B23A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

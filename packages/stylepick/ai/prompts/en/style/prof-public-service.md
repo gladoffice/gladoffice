@@ -4,8 +4,6 @@ dimension: style
 name: "Public service"
 summary: "Accessible high-contrast pages, plain language, one civic colour, labelled simple icons and numbered steps."
 swatch: ["#FFFFFF", "#111418", "#1F5FA8", "#EEF0F2", "#F5C400"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

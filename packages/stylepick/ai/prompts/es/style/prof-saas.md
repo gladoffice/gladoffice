@@ -4,8 +4,6 @@ dimension: style
 name: "Software y SaaS"
 summary: "Fondos claros, sans serif limpia, un color de marca y el producto mostrado con claridad."
 swatch: ["#FFFFFF", "#F4F5F7", "#111827", "#3B5BDB", "#9CA3AF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bcfcdc33"}
 ---

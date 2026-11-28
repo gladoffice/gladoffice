@@ -4,8 +4,6 @@ dimension: style
 name: "ホテル"
 summary: "穏やかな室内写真、温かいニュートラルカラー、洗練された書体で、安らぐ滞在を伝えます。"
 swatch: ["#F5F1EA", "#2C2A27", "#B9A48A", "#6E7B6C", "#E3D9CB"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fc07f7b6"}
 ---

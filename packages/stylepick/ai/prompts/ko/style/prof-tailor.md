@@ -4,8 +4,6 @@ dimension: style
 name: "맞춤 양복점"
 summary: "울 원단의 재단 분필선, 고리에 걸린 갈색 종이 패턴과 작업등 아래 원단 견본집을 차콜, 남색, 분필 흰색으로 표현한 스타일."
 swatch: ["#2B2D31", "#1F2C44", "#EDE7DA", "#A07A52"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8324a73"}
 ---

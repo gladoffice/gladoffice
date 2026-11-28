@@ -4,8 +4,6 @@ dimension: style
 name: "Ajami painted woodwork"
 summary: "Wooden panels in raised gesso relief, painted deep red, green and blue with gold leaf on the edges."
 swatch: ["#7A1E22", "#2F5A3C", "#1F3B66", "#C7A04A", "#E9DCC1"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

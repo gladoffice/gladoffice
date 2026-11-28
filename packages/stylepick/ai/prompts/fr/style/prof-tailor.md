@@ -4,8 +4,6 @@ dimension: style
 name: "Tailleur sur mesure"
 summary: "Traits de craie sur la laine, patrons en papier kraft pendus aux crochets, liasses d’échantillons sous une lampe d’atelier."
 swatch: ["#2B2D31", "#1F2C44", "#EDE7DA", "#A07A52"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8324a73"}
 ---

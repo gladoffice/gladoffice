@@ -4,8 +4,6 @@ dimension: style
 name: "Arte conceptual de videojuegos"
 summary: "Pincelada digital suelta y segura, profundidad mediante perspectiva atmosférica y luz direccional dramática."
 swatch: ["#2B2F36", "#6C7A89", "#C98B4F", "#E8D8B8", "#3E5C4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3fdf12e4"}
 ---

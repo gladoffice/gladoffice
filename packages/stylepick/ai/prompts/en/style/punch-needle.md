@@ -4,8 +4,6 @@ dimension: style
 name: "Punch needle and tufting"
 summary: "Dense wool loops and cut pile in flat, playful colour shapes, with carved grooves between colours."
 swatch: ["#F4EEE3", "#E86A4A", "#F2B84B", "#4F8A8B", "#2C2C3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Frottage"
 summary: "Graphite rubbed over wood grain, leaves and fabric, the found textures assembled into strange landscapes and creatures."
 swatch: ["#F2EFE8", "#3D3B38", "#7C7972", "#B5B0A6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

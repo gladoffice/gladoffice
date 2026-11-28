@@ -4,8 +4,6 @@ dimension: style
 name: "Tissu de raphia kuba"
 summary: "Raphia couleur paille, rouille et brun sombre, broderie en velours coupé et losanges qui changent de règle en chemin."
 swatch: ["#D8C39A", "#9B4A22", "#3A2618", "#EADCC0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d7be9264"}
 ---

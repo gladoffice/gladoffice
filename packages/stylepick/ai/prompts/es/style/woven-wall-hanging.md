@@ -4,8 +4,6 @@ dimension: style
 name: "Tapiz tejido de pared"
 summary: "Tapiz de telar de bastidor con grandes bloques de color, que mezcla tejido plano, trenzas en relieve y pelo de lana gruesa."
 swatch: ["#EFE6D8", "#D9A47E", "#9C6B4E", "#6F7D64", "#2F3A3F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a7c07f84"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "民间艺术"
 summary: "明亮纯色手绘平面对称的花鸟藤蔓，比例稚拙，边饰重复。"
 swatch: ["#F6EFE0", "#2A2320", "#C8322B", "#1F5A9E", "#E8B32C"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"d80d7709"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Desserts"
 summary: "Pastel pink, pistachio and lemon, glossy close-ups of cut layers and glazes, rounded type and a menu laid out like a display case."
 swatch: ["#FFF6F2", "#F4B6C2", "#B9D8A9", "#F3D9A4", "#5A3E3B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

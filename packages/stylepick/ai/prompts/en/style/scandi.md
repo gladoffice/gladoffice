@@ -4,8 +4,6 @@ dimension: style
 name: "Scandinavian minimal"
 summary: "White ground, pale wood and linen, a few simple rounded objects in soft northern daylight."
 swatch: ["#FAF8F4", "#D8C3A5", "#A7B8A8", "#E8C9C0", "#3A3F44"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

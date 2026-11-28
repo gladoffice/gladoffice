@@ -4,8 +4,6 @@ dimension: style
 name: "몰타의 루추 어선"
 summary: "양 끝이 뾰족한 목조 어선에 광택 있는 파랑, 노랑, 빨강, 초록 띠를 칠하고 햇빛 드는 석회암 항구에 띄워요."
 swatch: ["#1C64B5", "#F2C433", "#D4352B", "#2E8A57", "#F4F1E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1b1706f9"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Cook Islands tīvaevae appliqué"
 summary: "Hand-stitched quilts: large symmetrical cut-cloth flowers and vines in saturated colour on a plain contrasting ground."
 swatch: ["#D7262E", "#FFF4E0", "#F2B705", "#1F7A4D", "#E46AA5"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

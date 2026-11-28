@@ -4,8 +4,6 @@ dimension: style
 name: "Kalamkari"
 summary: "Pen-drawn black outlines filled with madder red, indigo and mustard on unbleached cotton, in dense floral patterns."
 swatch: ["#A8322A", "#2C3E66", "#D4A537", "#1E1A17", "#EADFC8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Fleurs pressées"
 summary: "Des pétales, feuilles et fougères séchés à plat, disposés sur papier crème, translucides et doucement passés."
 swatch: ["#F5EFE3", "#D98E9A", "#E7B85A", "#7C8F5E", "#7A5FA0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"28966d90"}
 ---

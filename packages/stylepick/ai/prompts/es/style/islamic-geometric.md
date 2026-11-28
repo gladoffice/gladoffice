@@ -4,8 +4,6 @@ dimension: style
 name: "Geometría islámica"
 summary: "Estrellas y rosetas entrelazadas construidas con una retícula de compás, teseladas borde con borde en turquesa, cobalto y blanco."
 swatch: ["#2BA5A5", "#1E4C9A", "#F4F3EE", "#C99A3B", "#1E5B4A"]
-winsBack: [asymmetry-first, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"76cb0ebe"}
 ---

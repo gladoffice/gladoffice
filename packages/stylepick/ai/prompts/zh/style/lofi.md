@@ -4,8 +4,6 @@ dimension: style
 name: "低保真"
 summary: "黄昏的温暖动漫房间：一角暖灯，窗外暮紫蓝，简洁的动漫形状和细颗粒。"
 swatch: ["#2E2A4A", "#6B5B95", "#E9A87C", "#F4D9B0", "#8FA8B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"62b6cc33"}
 ---

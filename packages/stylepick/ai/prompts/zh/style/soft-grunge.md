@@ -4,8 +4,6 @@ dimension: style
 name: "软垃圾风"
 summary: "2010年代初博客上的软垃圾风：褪色粉紫、星空纹理、胶片颗粒、漏光和雏菊。"
 swatch: ["#F4C6D3", "#C9B6E4", "#F2E8DC", "#7A6A8F", "#2B2440"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c52ca8bd"}
 ---

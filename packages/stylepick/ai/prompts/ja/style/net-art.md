@@ -4,8 +4,6 @@ dimension: style
 name: "ネットアート"
 summary: "ブラウザー作品をスクリーンショットで記録し、フレームで分割した窓、切り抜いた低解像度の画像片、壊れた画像、リンクブルーの枠を見せます。"
 swatch: ["#000000", "#C0C0C0", "#0000EE", "#551A8B", "#00FF00"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ba580559"}
 ---

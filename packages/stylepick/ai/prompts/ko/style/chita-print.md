@@ -4,8 +4,6 @@ dimension: style
 name: "치타 꽃무늬 면직물"
 summary: "풀 먹인 평직 면직물에 검은 윤곽의 거대한 열대 꽃을 빨강, 노랑, 분홍으로 채우고 밝은 파랑이나 빨강 바탕 위에 깔아요."
 swatch: ["#1F5FAE", "#D7261E", "#F6C21C", "#E86FA4", "#2E8B57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"48cf79c6"}
 ---

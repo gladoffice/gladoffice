@@ -4,8 +4,6 @@ dimension: style
 name: "Dark academia"
 summary: "Candlelit wood-panelled libraries and stacked old books in deep brown and bottle green."
 swatch: ["#2B1E16", "#4A3424", "#2F3D2C", "#8C6A43", "#E3D4B4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

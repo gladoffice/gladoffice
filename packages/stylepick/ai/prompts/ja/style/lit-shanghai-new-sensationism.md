@@ -4,8 +4,6 @@ dimension: style
 name: "上海新感覚派"
 summary: "1930年代の上海のダンスホールとネオンの夜道。金管、レーシングカー、回転扉を傾いたモンタージュで描きます。"
 swatch: ["#0F0E10", "#C9A24A", "#D5302E", "#2F5D8A", "#EDE4D0"]
-winsBack: [cyan-neon-on-black]
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"9b2bec53"}
 ---

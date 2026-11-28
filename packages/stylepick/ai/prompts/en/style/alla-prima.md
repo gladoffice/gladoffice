@@ -4,8 +4,6 @@ dimension: style
 name: "Alla prima oil sketch"
 summary: "A small oil study painted in one sitting: big decisive strokes on a warm toned ground left showing."
 swatch: ["#B9784A", "#E8DCC4", "#4F6A7A", "#2E2A26", "#9AA66E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

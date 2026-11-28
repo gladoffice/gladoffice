@@ -4,8 +4,6 @@ dimension: style
 name: "清掃サービス"
 summary: "清潔な表面に差す日光、色分けして畳んだ布の列、アクアと白、明るいアクセント1色。"
 swatch: ["#FFFFFF", "#2BB3A3", "#E9F5F3", "#FFC845", "#2A3A45"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0f5742d0"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Contraluz de la hora dorada"
 summary: "Sol bajo detrás del motivo: bruma cálida, bordes luminosos y sombras largas hacia la cámara."
 swatch: ["#F6C77A", "#E39A4B", "#B4673A", "#5B4636", "#F8E6C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"62a934c0"}
 ---

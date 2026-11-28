@@ -4,8 +4,6 @@ dimension: style
 name: "바이오펑크"
 summary: "실험 장비와 한몸으로 자란 생체 조직으로, 임상적인 흰색 위에 혈관이 비치는 젖은 막, 병적인 초록과 생살 같은 분홍이 놓여요."
 swatch: ["#1F2A22", "#7FA35A", "#C9D67A", "#8E3B4A", "#E8D9C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cca5f8b6"}
 ---

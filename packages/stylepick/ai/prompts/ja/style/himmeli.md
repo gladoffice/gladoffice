@@ -4,8 +4,6 @@ dimension: style
 name: "ヒンメリの藁モビール"
 summary: "黄金色の藁の管を糸でつなぎ、入れ子の八面体やピラミッドにして淡い壁の前に吊るし、細い線の影を落とします。"
 swatch: ["#D9B76A", "#B8913F", "#F2EDE3", "#6B5A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0801a073"}
 ---

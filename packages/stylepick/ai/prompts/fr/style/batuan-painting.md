@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture balinaise de Batuan"
 summary: "Encre et tempera superposées en scènes sombres et foisonnantes où feuillages, rizières et animaux remplissent chaque centimètre."
 swatch: ["#1E1F1A", "#4A4A3C", "#8A8670", "#D8CFB0", "#6E7B4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"915e9f97"}
 ---

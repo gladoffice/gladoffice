@@ -4,8 +4,6 @@ dimension: style
 name: "Arte concreto brasileño"
 summary: "Módulos geométricos de bordes nítidos repetidos en progresiones escalonadas, con colores primarios planos sobre blanco y ritmo en lugar de figuras."
 swatch: ["#F4F2EC", "#1A1A1A", "#D7261E", "#F2C200", "#1F4FA3"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"be2d79ab"}
 ---

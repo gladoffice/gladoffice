@@ -4,8 +4,6 @@ dimension: style
 name: "Línea continua"
 summary: "Una línea ininterrumpida de grosor uniforme dibuja todo el sujeto, a veces sobre una forma plana de color suave."
 swatch: ["#FAF8F3", "#1A1A1A", "#E8B4A0", "#9DB7C9"]
-winsBack: ["svg-illustration"]
-finish: [matte]
 tier: short
 source: {"prompt":"7dce1eb8"}
 ---

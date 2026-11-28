@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura de los letrados chinos"
 summary: "Tinta a pincel seco sobre papel sin tratar: una roca, bambú o una rama de ciruelo, pocos tonos y más de media hoja vacía."
 swatch: ["#F1EAD8", "#2B2B2B", "#7A7A72", "#B9B2A0", "#A33B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4f07e6dd"}
 ---

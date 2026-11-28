@@ -4,8 +4,6 @@ dimension: style
 name: "ギリシャ黒像式陶器"
 summary: "オレンジ色の粘土に光沢のある黒いシルエットを描き、引っかいた線で細部を出します。曲面の壺を雷文の帯で囲みます。"
 swatch: ["#C8662E", "#1A1512", "#E9DCC4", "#7A2A22", "#D99A62"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"93ce0049"}
 ---

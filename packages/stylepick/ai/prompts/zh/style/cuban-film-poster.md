@@ -4,8 +4,6 @@ dimension: style
 name: "古巴电影海报"
 summary: "少数几种平涂油墨的丝网海报，用一个出人意料的视觉隐喻和大胆简化的形状构成。"
 swatch: ["#E63946", "#F1FAEE", "#1D3557", "#F4A261", "#111111"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5c12e457"}
 ---

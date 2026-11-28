@@ -4,8 +4,6 @@ dimension: style
 name: "Al Sadu weaving"
 summary: "Warp-faced Bedouin wool in narrow bands of triangles and diamonds, red, black, white and orange."
 swatch: ["#9E2B25", "#1E1A18", "#EEE7DA", "#D9792E", "#6A4A33"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

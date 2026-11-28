@@ -4,8 +4,6 @@ dimension: style
 name: "ローファイ"
 summary: "夕暮れのアニメ調の居心地のよい部屋。隅の暖かなランプ、外の落ち着いた紫と青、シンプルですっきりしたアニメの形、細かな粒子。"
 swatch: ["#2E2A4A", "#6B5B95", "#E9A87C", "#F4D9B0", "#8FA8B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"62b6cc33"}
 ---

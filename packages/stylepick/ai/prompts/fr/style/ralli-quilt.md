@@ -4,8 +4,6 @@ dimension: style
 name: "Ralli"
 summary: "Patchwork et appliqué découpé de petits carrés et triangles de coton rouge, noir, blanc et jaune, tenus par des rangs de points avant."
 swatch: ["#B22222", "#1B1B1B", "#F5F0E6", "#E8B923", "#2E7D4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"175c3c76"}
 ---

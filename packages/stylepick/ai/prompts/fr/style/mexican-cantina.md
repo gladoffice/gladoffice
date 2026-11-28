@@ -4,8 +4,6 @@ dimension: style
 name: "Graphisme de cantina mexicaine"
 summary: "Petites images en aplat cernées de noir, comme un vieux jeu de cartes imprimé, couleurs de papel picado et peinture usée."
 swatch: ["#F2E6CC", "#C8102E", "#0F7B6C", "#F2A900", "#1B1B1B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"068eff72"}
 ---

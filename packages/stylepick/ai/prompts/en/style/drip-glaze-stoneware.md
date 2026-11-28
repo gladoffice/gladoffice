@@ -4,8 +4,6 @@ dimension: style
 name: "Drip-glaze stoneware"
 summary: "Speckled stoneware under a thick reactive glaze that breaks over ridges, runs in drips and pools above the bare foot."
 swatch: ["#E8DFD2", "#B9A58A", "#2F4A54", "#6E8F7A", "#8A4B2F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

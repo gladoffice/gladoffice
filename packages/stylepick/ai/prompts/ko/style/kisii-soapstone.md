@@ -4,8 +4,6 @@ dimension: style
 name: "키시 동석 조각"
 summary: "부드러운 분홍빛 흰 동석을 깎고 연마한 그릇과 상자에 무늬를 새긴 세공. 일부는 검게 염색한 뒤 긁어 밝은 돌을 드러내요."
 swatch: ["#EAD9D0", "#D4B3A6", "#2A2523", "#B9A49A", "#F5EEEA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e1242e09"}
 ---

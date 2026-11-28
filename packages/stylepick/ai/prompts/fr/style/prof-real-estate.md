@@ -4,8 +4,6 @@ dimension: style
 name: "Immobilier"
 summary: "Intérieurs et façades lumineux en lumière chaude, mises en page aérées et une seule couleur pour la recherche et le contact."
 swatch: ["#FFFFFF", "#F3EEE6", "#2C3E50", "#C8A27A", "#7A8B6F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"20e6c867"}
 ---

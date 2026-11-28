@@ -4,8 +4,6 @@ dimension: style
 name: "Editorial design"
 summary: "Magazine-like pages: serif display headlines, often italic, on a column grid with generous white space, photo-led stories with captions and a restrained palette."
 swatch: ["#F7F4EE", "#151515", "#8C2F1F", "#6B6B66", "#D9D2C5"]
-winsBack: [asymmetry-first, real-imagery]
-finish: [matte]
 tier: full
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Mandarin Ducks and Butterflies"
 summary: "A 1920s Shanghai magazine cover: mandarin ducks on a lotus pond, butterflies and willows in soft lithographic pastels."
 swatch: ["#F2E6D0", "#E3A9A2", "#8DB3A5", "#5E7FA6", "#C9A15A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

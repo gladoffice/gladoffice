@@ -4,8 +4,6 @@ dimension: style
 name: "Façades des vieilles rues de Taïwan"
 summary: "Maisons-boutiques du début du XXe siècle en brique rouge, avec arcades et frontons gris aux granulats apparents, ornés de fruits et de fleurs."
 swatch: ["#A4462F", "#8E8C86", "#EDE6D6", "#5F6A5A", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6c71f2fe"}
 ---

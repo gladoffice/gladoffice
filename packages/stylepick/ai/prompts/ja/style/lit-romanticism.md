@@ -4,8 +4,6 @@ dimension: style
 name: "ロマン主義文学"
 summary: "圧倒的な規模の野生の自然、月下の廃墟、雲間から差す一筋の光を、のびやかな油彩で描きます。"
 swatch: ["#2F3B4C", "#6B7A8F", "#C9B48A", "#E9DFC8", "#4E5B3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"404ace2a"}
 ---

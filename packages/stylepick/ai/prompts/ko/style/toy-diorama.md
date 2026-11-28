@@ -4,8 +4,6 @@ dimension: style
 name: "장난감 디오라마"
 summary: "대상을 장난감, 칠한 나무, 플라스틱으로 탁상 미니어처처럼 만들고, 얕은 피사계 심도로 가까이서 촬영해요."
 swatch: ["#F3EEE6", "#2B2A28", "#E2574C", "#3D8FC7", "#F2C14E"]
-winsBack: [real-imagery]
-finish: [matte]
 tier: short
 source: {"prompt":"675e097c"}
 ---

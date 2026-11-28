@@ -4,8 +4,6 @@ dimension: style
 name: "Fenêtres sculptées newar"
 summary: "Des fenêtres à treillis de bois sombre sculpté dans des murs de brique rouge, avec résilles imbriquées, frises florales et éventails de paon."
 swatch: ["#3B2618", "#6A4128", "#A8432B", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"18c751f8"}
 ---

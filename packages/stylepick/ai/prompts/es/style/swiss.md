@@ -4,8 +4,6 @@ dimension: style
 name: "Estilo internacional suizo"
 summary: "Una retícula estricta, equilibrio asimétrico, fotografía recortada en bloques y contención fría."
 swatch: ["#F5F5F2", "#111111", "#E1251B", "#8A8A8A"]
-winsBack: [section-numbers]
-finish: [matte]
 tier: full
 source: {"prompt":"7432b870"}
 ---

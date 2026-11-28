@@ -4,8 +4,6 @@ dimension: style
 name: "Kāvya sanskrit"
 summary: "Nuages de mousson sur un jardin de palais, paons sur la terrasse, bassins de lotus et manguiers sombres de pluie."
 swatch: ["#2F3E5C", "#5B7A3A", "#D9A23A", "#B8432F", "#EAD9B5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6f728850"}
 ---

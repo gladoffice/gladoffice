@@ -4,8 +4,6 @@ dimension: style
 name: "실존주의 문학"
 summary: "회색 도시의 카페와 빈 거리를 강한 흑백으로 담고 차가운 빛 하나와 빈자리 하나를 놓아요."
 swatch: ["#111214", "#4A4C50", "#9A9C9E", "#E6E4DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d35bfb13"}
 ---

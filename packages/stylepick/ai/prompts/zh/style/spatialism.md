@@ -4,8 +4,6 @@ dimension: style
 name: "空间主义"
 summary: "平涂的单色画面被几道干净的切口或穿孔打开，切口里是深暗的空间与光。"
 swatch: ["#C8102E", "#F4F1EA", "#1A1A1A", "#2F5FA8", "#D9C8A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"54870335"}
 ---

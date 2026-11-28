@@ -4,8 +4,6 @@ dimension: style
 name: "Casas pintadas de Bo-Kaap"
 summary: "Hileras de casas adosadas de techo plano en lima, rosa, turquesa y amarillo saturados, con molduras blancas, sobre una pendiente adoquinada a pleno sol."
 swatch: ["#B7D433", "#F06BA8", "#2EC4C9", "#F7D33C", "#F8F8F4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6acc4557"}
 ---

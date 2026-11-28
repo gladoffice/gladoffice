@@ -4,8 +4,6 @@ dimension: style
 name: "열화상"
 summary: "의사색 열 지도로 차가운 곳은 남색과 검정, 따뜻한 곳은 주황과 노랑을 거쳐 흰색으로 빛나요."
 swatch: ["#0B0A26", "#4B1170", "#C23B4E", "#F28C28", "#FFF3B0"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"857af262"}
 ---

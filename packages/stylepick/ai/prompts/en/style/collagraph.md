@@ -4,8 +4,6 @@ dimension: style
 name: "Collagraph"
 summary: "Prints from a plate of glued card, fabric, string and sand, every material leaving its own texture and embossed edge."
 swatch: ["#EFE8DA", "#3A3530", "#8C6A4A", "#5F7266", "#C7B9A3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

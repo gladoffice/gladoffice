@@ -4,8 +4,6 @@ dimension: style
 name: "항공사"
 summary: "흰 동체, 대담한 꼬리날개 도장, 탑승권 격자, 가는 항로 원호로 항공기부터 앱까지 브랜드를 이어가요."
 swatch: ["#F5F6F8", "#14315E", "#D2492A", "#9AA3B2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aadcd423"}
 ---

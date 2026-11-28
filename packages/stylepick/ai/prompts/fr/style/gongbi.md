@@ -4,8 +4,6 @@ dimension: style
 name: "Gongbi, pinceau minutieux"
 summary: "Des contours d’encre précis remplis de couleurs minérales superposées sur soie, délicats et exacts."
 swatch: ["#EFE6D2", "#2F2A24", "#B5452B", "#3F7C6B", "#C9A45C"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"83604ef0"}
 ---

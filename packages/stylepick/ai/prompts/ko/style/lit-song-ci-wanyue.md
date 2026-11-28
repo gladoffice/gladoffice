@@ -4,8 +4,6 @@ dimension: style
 name: "송사 완약파"
 summary: "안개 속 버드나무, 파초 잎을 두드리는 비, 반쯤 내린 발 뒤의 작은 뜰. 부드럽고 내밀한 애수."
 swatch: ["#EEF0EA", "#4A5A58", "#9DB3A8", "#C9A9A6", "#2E3436"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b7adbe12"}
 ---

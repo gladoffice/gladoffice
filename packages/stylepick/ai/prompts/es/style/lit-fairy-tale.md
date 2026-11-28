@@ -4,8 +4,6 @@ dimension: style
 name: "Cuento de hadas"
 summary: "Una página de un antiguo libro ilustrado: tinta y acuarela, un borde de bosque oscuro, una casita y un marco de enredaderas."
 swatch: ["#F4EBD9", "#3E5C3A", "#B23A3A", "#2F3E66", "#D8B45A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ef22453d"}
 ---

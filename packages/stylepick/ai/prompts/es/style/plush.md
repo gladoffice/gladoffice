@@ -4,8 +4,6 @@ dimension: style
 name: "Peluche"
 summary: "Todo rehecho como juguetes blandos de peluche, con pelo corto y aterciopelado, costuras visibles, detalles bordados y formas redondeadas y blandas bajo una luz suave de estudio."
 swatch: ["#F6EFE6", "#4A3A33", "#C76F6A", "#9CC3DE", "#F3D27A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"bc7ebda5"}
 ---

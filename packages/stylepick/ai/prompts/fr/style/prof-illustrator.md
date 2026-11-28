@@ -4,8 +4,6 @@ dimension: style
 name: "Illustrateur et artiste"
 summary: "Les œuvres entières sur un fond pâle, des pages de carnet à côté et quelques marques dessinées dans l’interface."
 swatch: ["#F7F4EE", "#222222", "#F25C3B", "#9BB7D4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"909e9d37"}
 ---

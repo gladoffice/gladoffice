@@ -4,8 +4,6 @@ dimension: style
 name: "Entrelacs harag éthiopiens"
 summary: "Des entrelacs de rubans peints, issus des bordures de manuscrits : bandes croisées en aplats rouges, jaunes, verts et bleus cernés de noir."
 swatch: ["#EFE3C6", "#B3261E", "#E2B33C", "#2F7D4F", "#24448C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"04cd5bf8"}
 ---

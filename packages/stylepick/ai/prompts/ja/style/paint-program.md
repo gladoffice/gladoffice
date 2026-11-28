@@ -4,8 +4,6 @@ dimension: style
 name: "初期ペイントソフトの絵"
 summary: "白いキャンバスに、揺れるマウスの線、バケツ塗り、スプレーの点を鮮やかな初期設定色で描きます。"
 swatch: ["#FFFFFF", "#000000", "#FF0000", "#0000FF", "#FFFF00"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"5b259c50"}
 ---

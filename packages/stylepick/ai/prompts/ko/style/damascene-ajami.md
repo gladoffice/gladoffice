@@ -4,8 +4,6 @@ dimension: style
 name: "아자미 채색 목공"
 summary: "나무 패널에 제소 부조를 올리고 짙은 빨강, 녹색, 파랑으로 칠한 뒤 가장자리에 금박을 입혀요."
 swatch: ["#7A1E22", "#2F5A3C", "#1F3B66", "#C7A04A", "#E9DCC1"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"5daf86fa"}
 ---

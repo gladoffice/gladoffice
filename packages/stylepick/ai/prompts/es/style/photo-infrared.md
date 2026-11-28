@@ -4,8 +4,6 @@ dimension: style
 name: "Fotografía infrarroja"
 summary: "Infrarrojo en falso color: follaje blanco o rosa bajo cielo oscuro que vuelve oníricos los lugares familiares."
 swatch: ["#F3E6EE", "#E58FB5", "#1E2A4A", "#F7F4EF", "#6B7C9A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"fbef2065"}
 ---

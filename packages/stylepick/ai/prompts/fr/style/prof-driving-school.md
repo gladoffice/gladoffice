@@ -4,8 +4,6 @@ dimension: style
 name: "Auto-école"
 summary: "Rouge, jaune et bleu des panneaux, sans serif condensé et gras, pictogrammes de signalisation, forfaits et tarifs en grands blocs."
 swatch: ["#FFFFFF", "#E03C31", "#FFCD00", "#1F4E9C", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9ca5089e"}
 ---

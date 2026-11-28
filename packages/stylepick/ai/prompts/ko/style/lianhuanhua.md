@@ -4,8 +4,6 @@ dimension: style
 name: "중국 연환화"
 summary: "미색 종이에 가는 펜선과 검정 교차 해칭으로 그리고, 영화 스틸처럼 한 페이지에 한 장면을 배치해요."
 swatch: ["#EFE8D8", "#1E1E1E", "#8A8579", "#C9C0AC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"09f89bac"}
 ---

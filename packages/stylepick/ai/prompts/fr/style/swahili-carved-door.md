@@ -4,8 +4,6 @@ dimension: style
 name: "Portes sculptées swahilies"
 summary: "De lourdes portes en bois dur sombre aux bandes profondément sculptées de lotus, chaînes et écailles, cloutées de laiton, dans un mur blanc."
 swatch: ["#3B2416", "#6B4226", "#B8893A", "#EDE6D6", "#8C8478"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"b25de491"}
 ---

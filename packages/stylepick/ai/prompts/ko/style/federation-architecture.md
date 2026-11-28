@@ -4,8 +4,6 @@ dimension: style
 name: "오스트레일리아 연방 건축"
 summary: "세기 전환기 오스트레일리아의 붉은 벽돌과 테라코타 주택이에요. 흰 목재 투각 장식과 토종 꽃의 납선 유리 패널이 특징이에요."
 swatch: ["#8E3B2A", "#E9DCC0", "#C0602F", "#2F4A3A", "#F4EFE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7f53a33b"}
 ---

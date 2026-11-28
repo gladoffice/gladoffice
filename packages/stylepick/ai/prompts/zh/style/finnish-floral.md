@@ -4,8 +4,6 @@ dimension: style
 name: "芬兰大花布"
 summary: "巨大的平涂花朵和叶子，三四种饱和色，印在大片白棉布上。"
 swatch: ["#FFFFFF", "#E2231A", "#1B1B1B", "#F6B400", "#2A6EBB"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4e43383a"}
 ---

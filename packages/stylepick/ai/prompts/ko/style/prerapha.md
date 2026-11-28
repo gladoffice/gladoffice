@@ -4,8 +4,6 @@ dimension: style
 name: "라파엘 전파"
 summary: "흰 바탕 위에 보석처럼 빛나는 에메랄드색, 가닛색, 사파이어색을 쓰고 모든 잎과 꽃잎을 선명하게 묘사해요."
 swatch: ["#1F5E4A", "#7A1F3D", "#2C3F7A", "#D8B04A", "#EFE6D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8f671e6b"}
 ---

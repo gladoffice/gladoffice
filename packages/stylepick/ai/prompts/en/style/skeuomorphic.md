@@ -4,8 +4,6 @@ dimension: style
 name: "Skeuomorphism"
 summary: "Every object imitates its real material, stitched leather, grained wood, brushed metal, with soft shadows and glossy highlights."
 swatch: ["#6B4A2E", "#C9A27A", "#E9E4DA", "#3A3A3A", "#9FB7C9"]
-winsBack: []
-finish: [gradient]
 tier: short
 ---
 

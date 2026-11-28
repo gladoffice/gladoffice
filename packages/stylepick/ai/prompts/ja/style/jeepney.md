@@ -4,8 +4,6 @@ dimension: style
 name: "ジープニーアート"
 summary: "長いクロームの乗合車を、手描きの縞、炎、風景、馬の飾り、鮮やかなエナメル色で覆う表現。"
 swatch: ["#C8102E", "#F4D03F", "#1F5AA6", "#D9D9D9", "#1E8449"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"c93689d5"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "文艺复兴"
 summary: "稳定的三角构图、单点透视、柔和的晕涂和远处渐成蓝灰的风景。"
 swatch: ["#8A6A44", "#C9A878", "#3E5A7A", "#6F7A4E", "#E6D7B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"598452f9"}
 ---

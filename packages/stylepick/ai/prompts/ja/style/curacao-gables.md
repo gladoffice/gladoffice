@@ -4,8 +4,6 @@ dimension: style
 name: "キュラソーの破風付きファサード"
 summary: "白縁の曲線や階段状の破風を持つ細長い住宅を、鮮やかな黄、コーラル、ミント、青で彩り、港の水面に映します。"
 swatch: ["#F4C430", "#F08A6C", "#9ED9C3", "#3D7CC9", "#F7F5F0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c6ef4643"}
 ---

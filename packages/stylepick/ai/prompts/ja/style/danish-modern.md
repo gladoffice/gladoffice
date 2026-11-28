@@ -4,8 +4,6 @@ dimension: style
 name: "デンマーク・モダン"
 summary: "角を柔らかく丸めたチークやオークの家具、オートミール色やオリーブ色の布、低い暖かな日光と広い床の余白を使います。"
 swatch: ["#F3EEE6", "#A0663B", "#D9C4A3", "#5E6B5A", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ab1daa68"}
 ---

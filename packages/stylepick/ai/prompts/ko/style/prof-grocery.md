@@ -4,8 +4,6 @@ dimension: style
 name: "식료품 소매"
 summary: "선명한 농산물 색, 명확한 가격표, 친근하고 굵은 서체로 한눈에 살피기 쉬운 주간 장보기."
 swatch: ["#FFFFFF", "#1E7B3A", "#F2C200", "#E2412B", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6c589aa4"}
 ---

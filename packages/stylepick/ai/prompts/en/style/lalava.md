@@ -4,8 +4,6 @@ dimension: style
 name: "Lalava sennit lashing"
 summary: "Coconut-fibre cord wrapped around beams in tight diamonds and chevrons, tan against black."
 swatch: ["#B98E5A", "#2A211B", "#E2CBA0", "#6E4E32"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

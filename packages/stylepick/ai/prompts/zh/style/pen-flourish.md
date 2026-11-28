@@ -4,8 +4,6 @@ dimension: style
 name: "花式笔法装饰画"
 summary: "用弹性尖头笔挥出的长弧笔画组成鸟、天鹅和卷涡，下笔粗，上提细如发丝。"
 swatch: ["#F5EFE1", "#14110F", "#5A4632", "#B08D57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"19024c13"}
 ---

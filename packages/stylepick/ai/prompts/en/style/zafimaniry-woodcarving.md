@@ -4,8 +4,6 @@ dimension: style
 name: "Zafimaniry woodcarving"
 summary: "Chip-carved geometry on weathered wooden panels and shutters: honeycombs, stars, radiating circles and interlocking squares."
 swatch: ["#B9B2A6", "#8C8274", "#5E564B", "#D8D1C4", "#3A342D"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

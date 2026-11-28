@@ -4,8 +4,6 @@ dimension: style
 name: "청사진"
 summary: "짙은 파란 종이 위의 가는 흰색 제도선으로, 보조선과 정투영의 정밀함을 담아요."
 swatch: ["#123A73", "#F2F6FC", "#7FA4D9", "#0B2550"]
-winsBack: [decorative-dots]
-finish: [matte]
 tier: full
 source: {"prompt":"276a0bd1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "克罗博玻璃珠"
 summary: "回收玻璃烧成的珠子，不透明与半透明并存，画点、条纹和螺旋，串成略不齐的行。"
 swatch: ["#F2C53D", "#2A8C82", "#D64C3B", "#F4EEE2", "#2C3E7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"55ce6aa0"}
 ---

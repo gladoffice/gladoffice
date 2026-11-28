@@ -4,8 +4,6 @@ dimension: style
 name: "Cartel serigráfico puertorriqueño"
 summary: "Formas de plantilla recortadas a mano e impresas en cuatro a seis tintas terrosas, palmeras, colinas y barcas, con bloques vacíos para letras."
 swatch: ["#EDE3CF", "#C98A2B", "#6B7A3A", "#D8664E", "#1E1C1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"55bf2414"}
 ---

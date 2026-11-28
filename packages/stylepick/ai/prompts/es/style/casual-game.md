@@ -4,8 +4,6 @@ dimension: style
 name: "Juego casual para móviles"
 summary: "Juguetes 3D robustos y brillantes en colores de caramelo, con un objeto elástico centrado y espacio despejado alrededor."
 swatch: ["#FFD23F", "#FF6B9A", "#4CC9F0", "#7BE07B", "#FFFFFF"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"3748440f"}
 ---

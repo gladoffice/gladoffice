@@ -4,8 +4,6 @@ dimension: style
 name: "Bienes raíces"
 summary: "Interiores y fachadas luminosos con luz diurna cálida, composiciones aireadas y un color constante para buscar y contactar."
 swatch: ["#FFFFFF", "#F3EEE6", "#2C3E50", "#C8A27A", "#7A8B6F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"20e6c867"}
 ---

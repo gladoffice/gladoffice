@@ -4,8 +4,6 @@ dimension: style
 name: "Neo-geo"
 summary: "Hard-edged geometric panels beside unbranded mass-produced objects: flat saturated colour, smooth synthetic surfaces, cool showroom display."
 swatch: ["#9A9A9A", "#ECEAE6", "#FF4FA3", "#F7E94B", "#2A6FDB"]
-winsBack: [basic-shape-clipart]
-finish: [matte, fluorescent]
 tier: short
 ---
 

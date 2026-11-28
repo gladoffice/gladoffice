@@ -4,8 +4,6 @@ dimension: style
 name: "ダゲレオタイプ"
 summary: "鏡のように輝く銀板に、極めて鮮明な細部、冷たい灰色、縁から広がる変色を見せます。"
 swatch: ["#C9C6BD", "#6E6A62", "#2F2D2A", "#8E6B3A", "#5C6E8A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"f7b29dfe"}
 ---

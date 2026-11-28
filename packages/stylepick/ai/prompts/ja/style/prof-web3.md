@@ -4,8 +4,6 @@ dimension: style
 name: "Web3と暗号資産"
 summary: "ほぼ黒の背景、玉虫色の抽象3Dオブジェクト、細いネットワークグリッド、ライブ数値の上に置く幅広サンセリフの見出し。"
 swatch: ["#0D0E14", "#5B4BFF", "#29E0C2", "#F2F2F7"]
-winsBack: []
-finish: [iridescent, gradient]
 tier: short
 source: {"prompt":"f8626aa1"}
 ---

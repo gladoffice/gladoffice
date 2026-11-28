@@ -4,8 +4,6 @@ dimension: style
 name: "니들 펠트"
 summary: "바늘로 다져 만든 작은 양모 조형이에요. 보송한 표면, 둥근 형태, 부드러운 수공예 느낌이 특징이에요."
 swatch: ["#F1EADF", "#C98B6B", "#8BA88E", "#E3C46F", "#6E7E9C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0ddbe166"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Gravure sur bois moderne chinoise"
 summary: "Gravures sur bois noir et blanc au contraste dur, traces de gouge brutes, travail quotidien et ville bondée."
 swatch: ["#EDE6D6", "#141414", "#5A5048", "#A33A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"74c36b6d"}
 ---

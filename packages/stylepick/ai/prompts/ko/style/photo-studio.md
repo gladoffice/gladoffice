@@ -4,8 +4,6 @@ dimension: style
 name: "컬러 배경 스튜디오 사진"
 summary: "고채도 종이 배경 하나와 강한 조명 하나로 소수 물체 주변에 또렷한 그래픽 그림자를 만들어요."
 swatch: ["#2149C9", "#E4472F", "#F3EFE8", "#1E1E24"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"72fa745b"}
 ---

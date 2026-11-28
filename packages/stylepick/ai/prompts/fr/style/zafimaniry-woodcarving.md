@@ -4,8 +4,6 @@ dimension: style
 name: "Sculpture sur bois zafimaniry"
 summary: "Une géométrie taillée en creux sur des panneaux et volets de bois patiné : nids d’abeille, étoiles, cercles rayonnants, carrés imbriqués."
 swatch: ["#B9B2A6", "#8C8274", "#5E564B", "#D8D1C4", "#3A342D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cd1c88d5"}
 ---

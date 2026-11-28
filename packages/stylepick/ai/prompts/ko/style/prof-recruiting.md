@@ -4,8 +4,6 @@ dimension: style
 name: "채용"
 summary: "채도 높은 브랜드 색 하나, 크고 직설적인 제목, 명확한 태그가 있는 채용 카드와 화면마다 분명하게 제시하는 다음 행동."
 swatch: ["#F7F7F5", "#2D5BFF", "#FFC93C", "#14171F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"42a5b21b"}
 ---

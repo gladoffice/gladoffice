@@ -4,8 +4,6 @@ dimension: style
 name: "マシュラビーヤの格子"
 summary: "旋盤で挽いた短い木棒を密な格子に組み、強い日差しを細かな点状の光と影に分けます。"
 swatch: ["#4B3222", "#1E1712", "#F1E2C2", "#D99A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"09a7b121"}
 ---

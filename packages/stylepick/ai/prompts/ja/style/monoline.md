@@ -4,8 +4,6 @@ dimension: style
 name: "モノライン"
 summary: "線幅を1種類にそろえ、線端と接合部を丸くした、塗りのない開放的なベクター線画です。"
 swatch: ["#F7F5F0", "#22313F", "#E4572E", "#A3B1BD"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"8e289113"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Talavera"
 summary: "Cerámica con esmalte de estaño y flores populares pintadas en gruesas capas de cobalto, amarillo y verde sobre blanco lechoso."
 swatch: ["#F6F3EA", "#1E3F8F", "#EDB82E", "#3F8A4C", "#D86A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"983ce670"}
 ---

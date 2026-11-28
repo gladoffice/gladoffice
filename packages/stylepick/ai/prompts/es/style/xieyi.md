@@ -4,8 +4,6 @@ dimension: style
 name: "Pincelada libre xieyi"
 summary: "Pinceladas libres, audaces y húmedas, con tinta salpicada sobre papel sin encolar, unos toques de color y más de media hoja vacía."
 swatch: ["#F2ECDD", "#1E1E1E", "#7A7A72", "#B8432F", "#6E8A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fd594bc6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "전원풍 애니메이션 배경"
 summary: "과슈로 손수 그린 전원 풍경에 작은 붓질로 무성한 풀, 높고 부드러운 구름, 따뜻한 여름빛을 담아요."
 swatch: ["#6E9B4A", "#A9C978", "#F5F1E4", "#8DB8D8", "#B5754A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"64b270eb"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "モノタイプ"
 summary: "インクを塗ったガラス版から1度だけ刷る版画です。柔らかな絵画的インク、ローラー跡、淡く幻のような部分を見せます。"
 swatch: ["#F3EEE4", "#2A2622", "#5E6B78", "#A79F92"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"33b7c3b8"}
 ---

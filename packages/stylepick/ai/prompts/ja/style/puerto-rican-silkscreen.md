@@ -4,8 +4,6 @@ dimension: style
 name: "プエルトリコのシルクスクリーンポスター"
 summary: "手で切ったステンシルの形を4〜6色の土色インクで刷るヤシ、丘、船。文字用の空白ブロック。"
 swatch: ["#EDE3CF", "#C98A2B", "#6B7A3A", "#D8664E", "#1E1C1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"55bf2414"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ドーパミンスタイル"
 summary: "楽しいドーパミンデコです。ぶつかり合うキャンディカラーの大きな色面、丸く波打つ形、明るく均一な日光で表します。"
 swatch: ["#FF4FA3", "#FF8A1F", "#FFE03A", "#2BD96B", "#2F5BFF"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"5099900c"}
 ---

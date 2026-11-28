@@ -4,8 +4,6 @@ dimension: style
 name: "그리자유"
 summary: "회색만으로 그리면서 돌에 새긴 부조처럼 입체감을 표현하는 회화."
 swatch: ["#E4E2DD", "#B5B2AB", "#7D7A74", "#4A4844", "#26241F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"01df2096"}
 ---

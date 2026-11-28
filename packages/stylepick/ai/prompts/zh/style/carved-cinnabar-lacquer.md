@@ -4,8 +4,6 @@ dimension: style
 name: "剔红雕漆"
 summary: "在层层朱漆上深雕：繁密的花卉和云纹，下面衬着细密的锦地纹。"
 swatch: ["#B23A26", "#8E2A1C", "#D8603E", "#4A1E14", "#C94B32"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4dad0e61"}
 ---

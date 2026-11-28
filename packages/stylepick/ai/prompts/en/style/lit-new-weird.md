@@ -4,8 +4,6 @@ dimension: style
 name: "New Weird"
 summary: "A sprawling city where buildings and living tissue have grown together, drawn in dense ink and sickly washes."
 swatch: ["#2A2620", "#6B7A4A", "#C9C2A8", "#8E3B3B", "#4E5B66"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

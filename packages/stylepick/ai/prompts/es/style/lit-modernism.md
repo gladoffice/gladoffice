@@ -4,8 +4,6 @@ dimension: style
 name: "Modernismo literario"
 summary: "Una ciudad de los años veinte fragmentada en planos angulares superpuestos como un flujo de pensamiento, en grises y crema con óxido."
 swatch: ["#1E1E1E", "#5C6670", "#B8B2A6", "#E8E3D8", "#A0522D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6bc38d94"}
 ---

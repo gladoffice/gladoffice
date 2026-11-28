@@ -4,8 +4,6 @@ dimension: style
 name: "通信"
 summary: "白地の上の鮮やかなブランドカラー1色のベタ面、丸みのある書体、大きな料金の数字、線と点で描く接続。"
 swatch: ["#FFFFFF", "#E5202E", "#1C1C22", "#F1F1F3", "#FFB81C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9ef84bbc"}
 ---

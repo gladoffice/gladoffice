@@ -4,8 +4,6 @@ dimension: style
 name: "Investment management"
 summary: "Deep green or navy, sober serif headings and finely drawn charts on a strict grid, with quiet architecture instead of trading screens."
 swatch: ["#0E3B34", "#F2F2EE", "#5F6A6A", "#9DB5A8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

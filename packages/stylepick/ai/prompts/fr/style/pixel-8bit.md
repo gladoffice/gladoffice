@@ -4,8 +4,6 @@ dimension: style
 name: "Pixel art 8 bits"
 summary: "De gros pixels visibles, quelques couleurs par sprite et des fonds plats, comme une console de salon du milieu des années 1980."
 swatch: ["#101020", "#F8F8F0", "#E04830", "#3870E0", "#58C838"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: short
 source: {"prompt":"8df5e371"}
 ---

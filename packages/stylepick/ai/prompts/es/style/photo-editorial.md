@@ -4,8 +4,6 @@ dimension: style
 name: "Fotografía editorial con luz natural"
 summary: "Fotografías tranquilas y sinceras con luz de ventana, materiales reales y sombras suaves."
 swatch: ["#F2EEE8", "#3A3632", "#A89F94", "#7C8B74", "#C9A27E"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"7875233f"}
 ---

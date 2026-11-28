@@ -4,8 +4,6 @@ dimension: style
 name: "Furniture and home"
 summary: "Room sets in warm daylight beside cut-out products, warm neutrals, and catalogue grids that always show names, sizes and prices."
 swatch: ["#F3F0EA", "#C8A27C", "#3E4A3D", "#D8CFC4", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

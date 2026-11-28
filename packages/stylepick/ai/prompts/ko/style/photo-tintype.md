@@ -4,8 +4,6 @@ dimension: style
 name: "틴타입"
 summary: "어두운 금속판 위의 은회색 이미지에 아주 얇은 초점, 소용돌이치는 가장자리, 불규칙한 약품 흘린 자국을 표현해요."
 swatch: ["#1C1A17", "#4B463F", "#8F8A7F", "#D3CDBF", "#6B5437"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"21321207"}
 ---

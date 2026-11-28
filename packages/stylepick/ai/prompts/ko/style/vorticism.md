@@ -4,8 +4,6 @@ dimension: style
 name: "보티시즘"
 summary: "하나의 소용돌이 지점에서 뻗는 단단하고 각진 쐐기와 평면을 강한 검정, 주홍, 스틸 블루 단색으로 표현해요."
 swatch: ["#E8E0CC", "#1A1A1A", "#C8361F", "#2C4A6E", "#D9A520"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"d8667ff3"}
 ---

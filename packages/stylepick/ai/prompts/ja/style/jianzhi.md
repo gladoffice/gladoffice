@@ -4,8 +4,6 @@ dimension: style
 name: "中国の赤い剪紙"
 summary: "1枚の赤い紙から細くつながる線で対称の民俗模様を切り出し、淡い下地に平らに置く表現。"
 swatch: ["#F5EFE3", "#C8102E", "#8E0E1F", "#1F1A17"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"193daee6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura neerlandesa del Cabo"
 summary: "Casas de campo encaladas con frontones curvos ornamentados, gruesa paja y contraventanas verdes, entre robles, viñedos y montañas."
 swatch: ["#F7F5EF", "#2F5D3A", "#B58B4C", "#5E6B4E", "#8DA9C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c794a068"}
 ---

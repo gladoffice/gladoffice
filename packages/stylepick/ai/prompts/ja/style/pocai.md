@@ -4,8 +4,6 @@ dimension: style
 name: "潑彩"
 summary: "墨の上に注いだ藍銅鉱と孔雀石の色が柔らかくにじみ、少数の細い墨線で形を支えます。"
 swatch: ["#F3EEE2", "#1F4E8C", "#2E8B6E", "#15202A", "#C23B22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"91156796"}
 ---

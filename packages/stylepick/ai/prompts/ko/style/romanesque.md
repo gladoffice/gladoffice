@@ -4,8 +4,6 @@ dimension: style
 name: "로마네스크"
 summary: "굵은 윤곽의 평평한 형태를 프레스코의 황토색과 슬레이트 블루로 채우고 반원 아치와 갈매기무늬 띠로 둘러싼 양식."
 swatch: ["#E8DCC4", "#A4472E", "#C99A3E", "#3E5C76", "#5B4A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7a9bf48f"}
 ---

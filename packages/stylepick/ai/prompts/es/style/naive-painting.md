@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura naíf"
 summary: "Colores planos y vivos, perspectiva esmerada pero de aficionado y cada hoja pintada una a una, bajo una luz uniforme."
 swatch: ["#3E7A3A", "#F2D04A", "#4A7FC0", "#D9442E", "#F4EEDD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2b0e9c34"}
 ---

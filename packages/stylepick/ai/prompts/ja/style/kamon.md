@@ -4,8 +4,6 @@ dimension: style
 name: "家紋"
 summary: "コンパスの円弧で構成する、厳密に対称な単色の平面的な紋。広い余白に1つだけ置く表現。"
 swatch: ["#F5F1E8", "#1A1A1A", "#8E2A2A", "#C8B99A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"c4bc7382"}
 ---

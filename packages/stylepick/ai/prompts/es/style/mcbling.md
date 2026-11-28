@@ -4,8 +4,6 @@ dimension: style
 name: "McBling"
 summary: "Brillo de principios de los años 2000: pedrería, purpurina y cromo rosa, fucsia con plata y destellos de estrella por todas partes."
 swatch: ["#FF4FA3", "#F8B8D8", "#E4E6EE", "#C0F0FF", "#FFFFFF"]
-winsBack: [glow]
-finish: [chrome, iridescent]
 tier: short
 source: {"prompt":"22f5a65c"}
 ---

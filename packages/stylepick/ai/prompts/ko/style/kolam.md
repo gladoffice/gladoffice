@@ -4,8 +4,6 @@ dimension: style
 name: "시쿠 콜람 점 격자 그림"
 summary: "흰 쌀가루 선이 점 격자를 돌며 쓸어 놓은 어두운 바닥에 하나의 연속된 대칭 매듭을 만드는 그림."
 swatch: ["#2E2A27", "#F4F1EA", "#7A6A58", "#C0492F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8faf9c34"}
 ---

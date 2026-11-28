@@ -4,8 +4,6 @@ dimension: style
 name: "Nouvelle Objectivité"
 summary: "Réalisme froid et net : surfaces lisses comme l’émail, objets isolés, lumière plate dans des gris sobres."
 swatch: ["#D9D4C7", "#4A5560", "#8C8F7E", "#B5543C", "#1F2226"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"67bed5d4"}
 ---

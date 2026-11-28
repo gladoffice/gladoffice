@@ -4,8 +4,6 @@ dimension: style
 name: "Style dopamine"
 summary: "Un décor dopamine joyeux : couleurs bonbon qui se heurtent en grands blocs, formes rondes et ondulées, lumière vive et égale."
 swatch: ["#FF4FA3", "#FF8A1F", "#FFE03A", "#2BD96B", "#2F5BFF"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"5099900c"}
 ---

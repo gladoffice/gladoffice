@@ -4,8 +4,6 @@ dimension: style
 name: "Pixel platformer"
 summary: "A side-view game level in crisp square pixels: grass-topped soil and brick ground, floating platforms, coins and chests, with layered parallax hills and clouds under a bright daytime sky."
 swatch: ["#86CCF5", "#43A84B", "#9C5E36", "#C2553D", "#F2C24A"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: full
 ---
 

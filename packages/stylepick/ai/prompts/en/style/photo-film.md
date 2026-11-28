@@ -4,8 +4,6 @@ dimension: style
 name: "Color film photo"
 summary: "Warm 35 mm colour negative look: fine grain, soft contrast, gentle halation and snapshot framing."
 swatch: ["#EADBC0", "#C7894E", "#7D8F6A", "#3E5361"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Apliqué de Abomey"
 summary: "Siluetas planas de tela recortada en rojo, amarillo, verde y blanco, cosidas y muy espaciadas sobre fondo negro o dorado."
 swatch: ["#141414", "#C8282E", "#F2C12E", "#2E7D3A", "#F4F0E6"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"6adc947d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "侘び寂び"
 summary: "不完全な手作りの器物、摩耗した表面、くすんだ土色を、広く静かな空間の中央から外して置きます。"
 swatch: ["#CFC8BC", "#8A6F5A", "#3B3833", "#6F7559", "#EEE9DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ceed8aaf"}
 ---

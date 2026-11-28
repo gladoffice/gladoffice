@@ -4,8 +4,6 @@ dimension: style
 name: "모로코 중부 아틀라스 울 러그"
 summary: "두꺼운 크림색 양털 파일 위로 불규칙한 짙은 갈색 마름모 격자와 지그재그가 지나가요."
 swatch: ["#EEE6D6", "#2E2621", "#9A8F84", "#C49B66"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"87c7c58a"}
 ---

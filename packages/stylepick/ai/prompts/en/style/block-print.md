@@ -4,8 +4,6 @@ dimension: style
 name: "Hand block print"
 summary: "Small carved motifs stamped in rows on cotton, indigo and madder red on ecru, with slight misregistration."
 swatch: ["#24426B", "#B23A2E", "#EDE3CF", "#2A2522", "#7C7A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Cirque d’antan"
 summary: "Rayures rouges et crème du chapiteau, volutes dorées, ampoules de fronton et roulottes peintes, aux couleurs des vieilles affiches."
 swatch: ["#B3202A", "#F3E6C8", "#D9A43A", "#1E3A6B", "#2B1F1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"eae601a7"}
 ---

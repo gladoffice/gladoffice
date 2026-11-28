@@ -4,8 +4,6 @@ dimension: style
 name: "Poésie du nonsense"
 summary: "Créatures bizarres et machines impossibles à la plume rapide, pince-sans-rire, avec beaucoup de papier blanc."
 swatch: ["#FAF6EC", "#1A1A1A", "#D9534F", "#5B8DB8", "#E8C547"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"871b6bcb"}
 ---

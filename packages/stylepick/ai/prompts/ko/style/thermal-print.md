@@ -4,8 +4,6 @@ dimension: style
 name: "감열 영수증 인쇄"
 summary: "광택 있는 좁은 감열지 띠 위에 거친 검은 디더링을 넣고, 가장자리는 바래며 희미한 가로 밴딩을 보여 줘요."
 swatch: ["#F9F9F6", "#1A1A1A", "#7D7D7D", "#E8E6DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a0a9cbe8"}
 ---

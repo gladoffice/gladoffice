@@ -4,8 +4,6 @@ dimension: style
 name: "Réalisme littéraire"
 summary: "Pièces et rues ordinaires dessinées avec précision, hachures de plume, tons terreux sobres et lumière de fenêtre."
 swatch: ["#5A4A3A", "#8C7A62", "#B9A98C", "#E6DCC8", "#3F4A44"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fcf8b2f6"}
 ---

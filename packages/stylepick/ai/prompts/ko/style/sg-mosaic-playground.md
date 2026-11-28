@@ -4,8 +4,6 @@ dimension: style
 name: "싱가포르 모자이크 놀이터"
 summary: "작은 정사각형 모자이크 타일과 테라초로 덮은 콘크리트 놀이 조형물. 강한 햇빛 아래의 주황, 빨강, 노랑과 흰색."
 swatch: ["#E8722C", "#C8352E", "#F2C230", "#F5F1E8", "#D8C3A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0712f1f0"}
 ---

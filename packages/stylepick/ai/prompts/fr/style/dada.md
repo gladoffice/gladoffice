@@ -4,8 +4,6 @@ dimension: style
 name: "Dada"
 summary: "Un photomontage absurde de similis découpées, de gravures et de pièces de machines à des échelles disparates, collés de travers."
 swatch: ["#E9E1CF", "#1C1C1C", "#C8372D", "#8A9A9E", "#D8B65A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"22c286bf"}
 ---

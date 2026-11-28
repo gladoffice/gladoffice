@@ -4,8 +4,6 @@ dimension: style
 name: "3D immersive"
 summary: "Realistic rendered 3D scenes with deep space, atmospheric light and glow: floating islands and architecture suspended in a vast, hazy world."
 swatch: ["#0B1026", "#E8ECF8", "#6C5CE7", "#2EC5CE", "#FFB86B"]
-winsBack: [glow]
-finish: [gradient]
 tier: full
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Animación de pantalla de alfileres"
 summary: "Imágenes creadas con las sombras de miles de alfileres bajo luz lateral: grises granulosos, negros aterciopelados y un monocromo onírico."
 swatch: ["#F2F0EB", "#B8B5AE", "#6E6B66", "#2E2C2A", "#121110"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"99deca78"}
 ---

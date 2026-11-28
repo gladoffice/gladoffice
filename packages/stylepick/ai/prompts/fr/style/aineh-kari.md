@@ -4,8 +4,6 @@ dimension: style
 name: "Mosaïque de miroirs (aineh-kari)"
 summary: "Des milliers d’éclats de miroir sertis dans le plâtre blanc en étoiles et voûtes alvéolées, qui brisent la lumière en scintillements."
 swatch: ["#F4F6F8", "#C9D3DC", "#8FA3B5", "#3E5566", "#E7D7B0"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"3a548acd"}
 ---

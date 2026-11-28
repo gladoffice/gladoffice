@@ -4,8 +4,6 @@ dimension: style
 name: "Punto de ochos de Aran"
 summary: "Lana crema sin teñir en paneles verticales de ochos, panales y rombos en relieve, con un patrón definido solo por el volumen y la luz lateral."
 swatch: ["#EFE6D2", "#D8CBB0", "#A8977A", "#5C5244"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ece1f0aa"}
 ---

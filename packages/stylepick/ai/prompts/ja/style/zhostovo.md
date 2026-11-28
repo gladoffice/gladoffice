@@ -4,8 +4,6 @@ dimension: style
 name: "ジョストヴォのトレー絵画"
 summary: "光沢のある黒い漆塗りの金属に、バラやシャクヤクの豊かな花束を重ね描きし、細い金の縁で囲みます。"
 swatch: ["#0E0E10", "#C2273A", "#F2E6D5", "#3E7A3C", "#C9A44A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"afada43e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Chine-collé"
 summary: "Imagen impresa sobre papel fino teñido adherido a papel blanco, con un discreto rectángulo de color detrás de las líneas."
 swatch: ["#FAF8F3", "#1C1B1A", "#E8C9A0", "#B7C9C2", "#D9A3A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59366f80"}
 ---

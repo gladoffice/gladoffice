@@ -4,8 +4,6 @@ dimension: style
 name: "아랍 액자 이야기"
 summary: "연속된 문 너머로 세 뜰이 중첩되고, 각기 다른 시각을 가는 먹선과 황토색·쪽빛 워시로 그려요."
 swatch: ["#F1E6CF", "#C08A3E", "#2E3C64", "#8A5A3C", "#2A2622"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"23d76772"}
 ---

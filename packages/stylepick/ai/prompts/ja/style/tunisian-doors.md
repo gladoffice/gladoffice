@@ -4,8 +4,6 @@ dimension: style
 name: "チュニジアの扉"
 summary: "白塗りの壁に、鮮やかな青か黄に塗ったアーチ形の木の扉を置き、黒い鋲頭で模様を付けます。"
 swatch: ["#F7F6F2", "#1F5FAE", "#F2C230", "#1A1A1A", "#8FB8DE"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ad0a07f0"}
 ---

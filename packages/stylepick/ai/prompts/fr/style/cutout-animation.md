@@ -4,8 +4,6 @@ dimension: style
 name: "Animation en papier découpé"
 summary: "Des pièces de papier découpé articulées, papiers et tissus texturés, brique, vert bouteille et ocre, une fantaisie populaire."
 swatch: ["#D9C9A3", "#9C3D2E", "#4E6E58", "#C68A3A", "#2F2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0fb95b78"}
 ---

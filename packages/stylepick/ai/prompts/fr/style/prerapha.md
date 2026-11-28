@@ -4,8 +4,6 @@ dimension: style
 name: "Préraphaélisme"
 summary: "Émeraude, grenat et saphir éclatants sur fond blanc, chaque feuille et chaque pétale d’une netteté parfaite."
 swatch: ["#1F5E4A", "#7A1F3D", "#2C3F7A", "#D8B04A", "#EFE6D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8f671e6b"}
 ---

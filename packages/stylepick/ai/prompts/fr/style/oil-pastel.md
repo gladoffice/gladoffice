@@ -4,8 +4,6 @@ dimension: style
 name: "Pastel à l’huile"
 summary: "De gros traits cireux de couleur vive, mêlés sur papier blanc, avec des lignes grattées et des formes franches."
 swatch: ["#F7F4EE", "#E6392F", "#F5B700", "#1F7A8C", "#2E2A6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5b7652b6"}
 ---

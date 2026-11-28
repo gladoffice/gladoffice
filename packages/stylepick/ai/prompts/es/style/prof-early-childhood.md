@@ -4,8 +4,6 @@ dimension: style
 name: "Primera infancia"
 summary: "Pasteles suaves, formas gruesas y redondeadas y animales simpáticos, con calma suficiente para los más pequeños y sus padres."
 swatch: ["#FFF8EE", "#F7C8B6", "#A9D6C2", "#F9E08B", "#4A3F55"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"701e83a5"}
 ---

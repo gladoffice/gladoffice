@@ -4,8 +4,6 @@ dimension: style
 name: "Chiva peinte"
 summary: "Des bus ruraux en bois peints de bandes vives, de bordures géométriques et de petits paysages encadrés."
 swatch: ["#F2C230", "#D6302B", "#1F6FB2", "#2E8B57", "#FFFFFF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5ff89f1c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Visual-novel background"
 summary: "Empty anime-painted scenes at eye level, soft gradients and warm rim light, with a calm lower third left for dialogue."
 swatch: ["#F7E9DC", "#F2B6A0", "#8DB7DD", "#55617E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Toghu embroidery"
 summary: "Black velvet with visible chains of yellow, orange, red and white embroidery forming zigzag and diamond bands."
 swatch: ["#141214", "#F2C230", "#E8702A", "#C42B2B", "#F4F0E4"]
-winsBack: [pure-black]
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "옻칠 회화"
 summary: "검정과 주홍 옻칠을 겹겹이 올리고 갈아내 거울처럼 광을 내며, 달걀 껍데기 모자이크와 금박을 더해요."
 swatch: ["#120D0B", "#9E1B14", "#C9962F", "#EFE6D2", "#5B3A22"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"7db6d5d4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "펜 점묘"
 summary: "흰 종이 위에 검은 잉크 점만으로 명암을 만들고, 그림자에서는 촘촘하게 찍으며 밝은 곳에서는 종이가 드러날 때까지 성기게 찍어요."
 swatch: ["#FFFFFF", "#111111", "#6B6B6B", "#BDBDBD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b1e2c4e5"}
 ---

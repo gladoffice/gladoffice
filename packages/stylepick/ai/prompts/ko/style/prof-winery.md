@@ -4,8 +4,6 @@ dimension: style
 name: "와이너리"
 summary: "포도밭 풍경, 판화풍 라벨, 질감 있는 종이 위 짙은 빨강과 은은한 금색."
 swatch: ["#F3ECDF", "#4A1424", "#2E2A24", "#A88A4E", "#6B7A4B"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"28a53a57"}
 ---

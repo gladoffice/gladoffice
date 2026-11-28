@@ -4,8 +4,6 @@ dimension: style
 name: "Dutch Golden Age still life"
 summary: "Objects on a table edge emerging from near-black brown, lit by one window, every reflection and droplet painted."
 swatch: ["#14110D", "#5A4630", "#C9A05A", "#8E2A1E", "#E8E0CC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

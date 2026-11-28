@@ -4,8 +4,6 @@ dimension: style
 name: "Arabic frame tales"
 summary: "Three courtyard views nested through successive doorways, each at a different hour, in fine ink with ochre and indigo washes."
 swatch: ["#F1E6CF", "#C08A3E", "#2E3C64", "#8A5A3C", "#2A2622"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

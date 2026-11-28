@@ -4,8 +4,6 @@ dimension: style
 name: "Net art"
 summary: "Obras de navegador registradas como capturas: marcos que dividen la ventana, fragmentos recortados de baja resolución, imágenes rotas y bordes azul enlace."
 swatch: ["#000000", "#C0C0C0", "#0000EE", "#551A8B", "#00FF00"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ba580559"}
 ---

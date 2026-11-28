@@ -4,8 +4,6 @@ dimension: style
 name: "ポストミニマリズム"
 summary: "柔らかく垂れる素材と、少し不揃いな手作りの反復。フェルト、ラテックス、樹脂、ロープが白い部屋に垂れ下がります。"
 swatch: ["#F2EFEA", "#C8A27A", "#8C6E54", "#6A6A66", "#D9C9A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f1f530cd"}
 ---

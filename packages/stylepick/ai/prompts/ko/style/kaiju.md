@@ -4,8 +4,6 @@ dimension: style
 name: "괴수 특수촬영"
 summary: "슈트와 미니어처로 만든 거대 괴수 영화. 모형 도시, 현장 연기와 불꽃, 약간 평평한 스튜디오 조명으로 표현해요."
 swatch: ["#4A5A4E", "#7D8B91", "#E07A2E", "#2B2A2C", "#C9C6BD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dfe11464"}
 ---

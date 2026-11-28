@@ -4,8 +4,6 @@ dimension: style
 name: "Herramientas para desarrolladores"
 summary: "Temas oscuros, bloques de código reales y motivos de terminal, con la tipografía monoespaciada reservada exclusivamente al código."
 swatch: ["#0F1115", "#1B1F27", "#E6E8EB", "#7EE787", "#8B949E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"93ae8c99"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "チカーノアート"
 summary: "壁画規模の平塗りと流れる輪郭に、ローライダーのピンストライプ、キャンディ塗装、エアブラシの夕空を合わせます。"
 swatch: ["#C8102E", "#F2A900", "#00857C", "#5B2C83", "#1C1C1C"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"9351b8ff"}
 ---

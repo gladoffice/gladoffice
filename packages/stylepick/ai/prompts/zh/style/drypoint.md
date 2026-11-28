@@ -4,8 +4,6 @@ dimension: style
 name: "铜版干刻"
 summary: "稀疏的刻划线被丝绒般的毛刺柔化，暗处毛茸茸，版面留一层薄薄的版色，亮处擦净。"
 swatch: ["#F5F2EA", "#1A1918", "#4E4A45", "#B9B2A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"732683f8"}
 ---

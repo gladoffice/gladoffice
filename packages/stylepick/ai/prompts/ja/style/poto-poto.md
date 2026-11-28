@@ -4,8 +4,6 @@ dimension: style
 name: "ポトポト派"
 summary: "細長い棒のようなシルエットをリズミカルな列に並べ、オレンジ、黄土色、ターコイズの鮮やかな平面の地に置きます。"
 swatch: ["#E8792E", "#D9A441", "#2BA6A0", "#1A1A1A", "#F4EEDC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a9e71173"}
 ---

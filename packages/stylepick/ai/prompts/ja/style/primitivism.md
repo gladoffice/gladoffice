@@ -4,8 +4,6 @@ dimension: style
 name: "モダニズムのプリミティヴィズム"
 summary: "ヨーロッパのモダニズムによる単純化。彫り出したような重い立体、浅い空間、テラコッタ、黄土色、黒の粗いパレット。"
 swatch: ["#B5653A", "#D7A54E", "#2A211C", "#E6D3B3", "#7A5A3C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a979f131"}
 ---

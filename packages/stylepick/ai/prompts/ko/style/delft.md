@@ -4,8 +4,6 @@ dimension: style
 name: "델프트 도기"
 summary: "흰 주석유 위에 코발트 붓그림을 그리고 정사각 타일마다 작은 무늬 하나와 모서리 장식을 넣어요."
 swatch: ["#F8F7F2", "#1D3F8F", "#5C7FC0", "#C3D0EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f8e73427"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "요가와 명상"
 summary: "따뜻한 흰 바탕의 세이지, 모래색, 점토색, 아침빛 속 조용한 스튜디오, 가늘고 둥근 서체와 넓은 빈 공간."
 swatch: ["#F4F0E8", "#B7C3A8", "#C9A98A", "#5C5A4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9ff29b52"}
 ---

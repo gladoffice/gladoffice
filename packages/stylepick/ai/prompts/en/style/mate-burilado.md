@@ -4,8 +4,6 @@ dimension: style
 name: "Peruvian carved gourds"
 summary: "Dried gourds engraved all over with bands of tiny villages, fields and animals, fine dark incisions and heat-toned brown areas on honey gold."
 swatch: ["#D9A55B", "#B47A3C", "#5A3518", "#2B1A0E", "#F1E2C4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

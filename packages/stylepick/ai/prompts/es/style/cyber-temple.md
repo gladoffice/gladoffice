@@ -4,8 +4,6 @@ dimension: style
 name: "Mérito digital"
 summary: "Mérito espiritual digital en broma: neón rojo y dorado, lámparas de loto e incienso LED y un mokugyo electrónico que lanza partículas luminosas."
 swatch: ["#0D0709", "#FF2A3D", "#FFC23A", "#FF6A1A", "#7A1020"]
-winsBack: [glow]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"e5687a9f"}
 ---

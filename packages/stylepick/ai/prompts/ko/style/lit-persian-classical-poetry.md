@@ -4,8 +4,6 @@ dimension: style
 name: "페르시아 고전시"
 summary: "어둡고 윤기 나는 칠 바탕에 장미 가지 하나와 나이팅게일을 가까이 그리고 가는 금빛 잎맥과 옅은 균열을 더해요."
 swatch: ["#1E1414", "#5A1E22", "#C8475A", "#6E7B4A", "#C9A04A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"8e5519c6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "디지털 애니메이션의 빛 표현"
 summary: "극도로 선명한 하늘, 햇빛을 받는 높은 적운, 렌즈 플레어와 블룸으로 모든 가장자리에 빛을 둘러요."
 swatch: ["#0E3F8C", "#4FA3F0", "#FFFFFF", "#FFD27A", "#FF8A5B"]
-winsBack: [glow, saturation-cap]
-finish: [gradient]
 tier: short
 source: {"prompt":"4a396e01"}
 ---

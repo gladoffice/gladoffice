@@ -4,8 +4,6 @@ dimension: style
 name: "Realismo mágico"
 summary: "Una escena cotidiana tranquila y pintada con precisión contiene un único elemento discretamente imposible que nadie comenta."
 swatch: ["#D8C9A8", "#6E8CA0", "#B5643E", "#3E4A3A", "#EFE9DC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a148326d"}
 ---

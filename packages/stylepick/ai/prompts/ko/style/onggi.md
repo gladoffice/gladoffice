@@ -4,8 +4,6 @@ dimension: style
 name: "옹기"
 summary: "손가락으로 빠르게 식물 선을 그린 둥근 갈색 유약 저장 항아리를 햇볕 드는 마당에 줄지어 놓아요."
 swatch: ["#3B2418", "#6A4027", "#9C6B43", "#D9C7A8", "#5E6B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6c132a60"}
 ---

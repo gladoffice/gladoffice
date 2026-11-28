@@ -4,8 +4,6 @@ dimension: style
 name: "비주얼 노벨 배경"
 summary: "눈높이에서 본 빈 애니메이션풍 장면에 부드러운 그라데이션과 따뜻한 윤곽광을 쓰고, 아래쪽 3분의 1은 대사를 위해 차분하게 남겨요."
 swatch: ["#F7E9DC", "#F2B6A0", "#8DB7DD", "#55617E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4d95b0ef"}
 ---

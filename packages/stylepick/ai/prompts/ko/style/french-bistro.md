@@ -4,8 +4,6 @@ dimension: style
 name: "프랑스 비스트로"
 summary: "아연 카운터, 라탄 의자, 대리석 탁자, 줄무늬 차양에 따뜻한 오후 창빛이 들어와요."
 swatch: ["#F2EADB", "#A8322D", "#2F3A33", "#9AA0A3", "#C4A574"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fcf13764"}
 ---

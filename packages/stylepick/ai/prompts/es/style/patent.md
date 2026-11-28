@@ -4,8 +4,6 @@ dimension: style
 name: "Dibujo de patente"
 summary: "Línea negra fina y uniforme sobre blanco, sombreado con puntos y líneas, y vistas explosionadas separadas sobre ejes discontinuos."
 swatch: ["#FAFAF7", "#1C1C1C", "#8C8C8C", "#E6E3DA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b58938c8"}
 ---

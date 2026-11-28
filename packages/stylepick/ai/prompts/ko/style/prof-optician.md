@@ -4,8 +4,6 @@ dimension: style
 name: "안경점 및 아이웨어"
 summary: "흰색이나 옅은 색 위의 안경테, 아세테이트와 경첩 클로즈업, 부드러운 렌즈 반사, 진열 벽의 정돈된 행렬."
 swatch: ["#FAFAF8", "#5A3A22", "#B8865B", "#1F2A30", "#A9D4D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fe9bf147"}
 ---

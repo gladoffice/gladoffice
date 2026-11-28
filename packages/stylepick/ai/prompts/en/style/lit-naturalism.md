@@ -4,8 +4,6 @@ dimension: style
 name: "Literary naturalism"
 summary: "Harsh workplaces without softening: smoke, coal dust, low grey light and heavy charcoal blacks."
 swatch: ["#2E2E2C", "#55534D", "#7D776B", "#A39886", "#6B3A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

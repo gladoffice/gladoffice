@@ -4,8 +4,6 @@ dimension: style
 name: "VGA 어드벤처 게임"
 summary: "손으로 그린 장면을 256색 팔레트로 줄여, 눈에 띄는 디더링과 굵은 픽셀, 회화적인 빛으로 무대 같은 측면 방을 표현해요."
 swatch: ["#2B1E3F", "#5A7D4A", "#C97B3A", "#7FA6C9", "#E8D7A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"43e8084a"}
 ---

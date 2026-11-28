@@ -4,8 +4,6 @@ dimension: style
 name: "수자니 자수"
 summary: "염색하지 않은 면에 태양 같은 큰 원반과 활짝 핀 꽃을 빨강, 분홍, 초록, 짙은 파랑의 명주실로 수놓아요."
 swatch: ["#F1E6CF", "#C0272D", "#E07A8B", "#3E7D4F", "#1F2C5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d62ba81d"}
 ---

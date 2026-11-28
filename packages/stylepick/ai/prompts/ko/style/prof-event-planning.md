@@ -4,8 +4,6 @@ dimension: style
 name: "이벤트 기획"
 summary: "위에서 본 무드보드, 원단 견본, 평면도에 이어 따뜻한 저녁빛 속의 완성된 행사장."
 swatch: ["#F8F4EE", "#2F2A33", "#D9A38F", "#6B8F71"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"de326042"}
 ---

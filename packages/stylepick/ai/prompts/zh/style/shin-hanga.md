@@ -4,8 +4,6 @@ dimension: style
 name: "新版画"
 summary: "二十世纪初的日本木版画：柔和渐变，黄昏、雨或雪，画面安静。"
 swatch: ["#2B3A67", "#E39B5B", "#A9C3D9", "#F2F0EA", "#5E7A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b44398a2"}
 ---

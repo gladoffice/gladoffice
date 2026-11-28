@@ -4,8 +4,6 @@ dimension: style
 name: "Gutai"
 summary: "Pintura arrojada, vertida y extendida con el cuerpo y la acción, con colores gruesos y audaces y todas las huellas del acto visibles."
 swatch: ["#F2EFE8", "#D62828", "#1A1A1A", "#F7B801", "#2F4F9F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"56104b83"}
 ---

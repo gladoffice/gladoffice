@@ -4,8 +4,6 @@ dimension: style
 name: "库巴酒椰布"
 summary: "本色、铁锈红和深褐的棕榈纤维布，割绒刺绣，菱形纹在中途变向、断开。"
 swatch: ["#D8C39A", "#9B4A22", "#3A2618", "#EADCC0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d7be9264"}
 ---

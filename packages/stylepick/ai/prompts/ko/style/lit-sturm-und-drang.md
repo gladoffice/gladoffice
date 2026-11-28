@@ -4,8 +4,6 @@ dimension: style
 name: "질풍노도"
 summary: "포효하는 급류 위 참나무를 찢는 폭풍, 바위 봉우리의 번개를 거친 대각선으로 표현해요."
 swatch: ["#1C1F22", "#3D4A3A", "#8A4A2A", "#C9B98F", "#6A7580"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0c6faeb8"}
 ---

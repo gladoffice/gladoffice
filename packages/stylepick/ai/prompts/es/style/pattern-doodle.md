@@ -4,8 +4,6 @@ dimension: style
 name: "Garabato de relleno con patrones"
 summary: "Una forma dividida en secciones, cada una con un patrón repetido de tinta negra: bucles, escamas, rayas y puntos."
 swatch: ["#FFFFFF", "#111111", "#5C5C5C", "#BFBFBF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"79f00de4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "アウトドア用品"
 summary: "山とトレイルの写真、アースカラーに鮮やかなアクセント1色、頑丈で飾らない質感。"
 swatch: ["#F1EDE4", "#2F3B2F", "#7A6A4F", "#E8562A", "#9AA79B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8eecec3"}
 ---

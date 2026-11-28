@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura funeraria egipcia"
 summary: "Formas planas de perfil estricto organizadas en bandas horizontales, pintadas en ocre, azul lapislázuli y verde malaquita sobre enlucido."
 swatch: ["#E9DCC0", "#B5532E", "#D9A441", "#2C5BA0", "#3F8C6E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fe034c1a"}
 ---

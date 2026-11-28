@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture sur velours noir"
 summary: "Des couleurs saturées peintes sur velours noir, le noir profond du tissu servant de fond et d’ombre."
 swatch: ["#0B0A0C", "#E8462E", "#F2B33D", "#2FA39A", "#F4EDE0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"874361b8"}
 ---

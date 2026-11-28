@@ -4,8 +4,6 @@ dimension: style
 name: "핀란드 대형 꽃무늬"
 summary: "거대한 평면 꽃과 잎을 고채도 3~4색으로 넉넉한 흰 면직물 바탕에 인쇄해요."
 swatch: ["#FFFFFF", "#E2231A", "#1B1B1B", "#F6B400", "#2A6EBB"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4e43383a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Copia lith"
 summary: "Copia áspera en blanco y negro con sombras negro carbón y luces suaves rosa melocotón."
 swatch: ["#F1D9C4", "#D9A88A", "#7A5A4E", "#1E1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4069e586"}
 ---

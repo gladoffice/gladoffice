@@ -4,8 +4,6 @@ dimension: style
 name: "SFインターフェースのグラフィック"
 summary: "暗いディスプレイ上に主題を細線の模式図で描き、計器、ブラケット、データのリングで囲みます。"
 swatch: ["#070B14", "#0E1A2B", "#5CE1E6", "#E8F1F2", "#FF8A3D"]
-winsBack: [decorative-dots, glow, cyan-neon-on-black]
-finish: [matte]
 tier: short
 source: {"prompt":"328a8c10"}
 ---

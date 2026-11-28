@@ -4,8 +4,6 @@ dimension: style
 name: "烫金"
 summary: "金色或铜色的箔压进厚实的哑光纸，线条和形状边缘锋利，在平整的底色上反光。"
 swatch: ["#14213D", "#C9A44C", "#E9D9A6", "#F4EFE6", "#8C5A3C"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0422d7c5"}
 ---

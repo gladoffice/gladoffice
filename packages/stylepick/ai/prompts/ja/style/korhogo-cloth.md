@@ -4,8 +4,6 @@ dimension: style
 name: "コロゴの彩色布"
 summary: "未染色の帯織り綿布に、黒褐色の平面的な動物のシルエットを列に手描きし、ハッチングの塗りと点の縁を施す表現。"
 swatch: ["#E9DFC8", "#2A211B", "#6E4A2E", "#B39A74"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8298a5b1"}
 ---

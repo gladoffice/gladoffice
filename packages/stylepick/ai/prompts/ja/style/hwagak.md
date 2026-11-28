@@ -4,8 +4,6 @@ dimension: style
 name: "華角の牛角絵"
 summary: "薄く半透明の牛角板の裏に鮮やかな赤・黄・緑の文様を描き、小箱に格子状に配置します。"
 swatch: ["#C8322B", "#E9B92F", "#2F8B57", "#F4EEDC", "#2A2321"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a12258b9"}
 ---

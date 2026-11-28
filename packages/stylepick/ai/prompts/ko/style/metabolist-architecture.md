@@ -4,8 +4,6 @@ dimension: style
 name: "메타볼리즘 건축"
 summary: "콘크리트 거대 구조의 코어에 조립식 캡슐을 연결하고 둥근 현창과 쌓인 모듈 셀을 보여줘요."
 swatch: ["#9A9890", "#D8D4CA", "#5A5F63", "#C4482F", "#2E3236"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d88130f7"}
 ---

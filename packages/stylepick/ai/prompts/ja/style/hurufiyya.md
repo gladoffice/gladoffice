@@ -4,8 +4,6 @@ dimension: style
 name: "フルフィーヤ"
 summary: "何も綴らない大きな書の身振りから作る抽象絵画。土色の地に金を少し添えます。"
 swatch: ["#EDE3CF", "#2A2522", "#B8862F", "#8C4A2F", "#5E6B5A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"5181302d"}
 ---

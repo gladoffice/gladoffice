@@ -4,8 +4,6 @@ dimension: style
 name: "Boceto con rotulador de pincel"
 summary: "Trazos rápidos de rotulador de pincel negro que pasan de muy finos a gruesos, con cortes de pincel seco y sombras negras sólidas sobre papel blanco."
 swatch: ["#FFFFFF", "#121212", "#8C8C8C", "#D94F3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"634868a6"}
 ---

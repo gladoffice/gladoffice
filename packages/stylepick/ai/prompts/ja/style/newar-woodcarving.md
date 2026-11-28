@@ -4,8 +4,6 @@ dimension: style
 name: "ネワールの木彫り窓"
 summary: "赤煉瓦の壁に濃い木彫りの格子窓を設け、細かな組み格子、花の帯、孔雀の扇状の尾を配します。"
 swatch: ["#3B2618", "#6A4128", "#A8432B", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"18c751f8"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Wood relief"
 summary: "A shallow relief carved in warm wood, with chisel facets, visible grain and forms raised a few millimetres from the ground."
 swatch: ["#E2C9A6", "#B3875A", "#7A5233", "#3F2A1C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

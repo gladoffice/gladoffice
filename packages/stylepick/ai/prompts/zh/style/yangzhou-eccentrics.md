@@ -4,8 +4,6 @@ dimension: style
 name: "扬州八怪"
 summary: "奇趣的水墨梅竹兰：干硬的细笔、钝重的湿墨块、古怪的裁切和大片空纸。"
 swatch: ["#F2ECDD", "#2A2A2A", "#8A8A80", "#C77A6A", "#7FA08A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e4e1734d"}
 ---

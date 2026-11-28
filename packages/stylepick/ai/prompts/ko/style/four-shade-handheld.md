@@ -4,8 +4,6 @@ dimension: style
 name: "4단계 휴대용 게임기 픽셀 아트"
 summary: "아주 작은 저해상도 화면을 정확히 4단계 올리브 그린으로 표현해요. 또렷한 픽셀, 타일 기반 배경, 작고 상징적인 스프라이트가 특징이에요."
 swatch: ["#1F2E1B", "#4D6A39", "#97AD60", "#DAE4AE"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bf1a4616"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "シジェタの花のモザイク"
 summary: "木枠に何千もの生花を密に詰め、赤、黄、白、紫の明瞭な色面で平面的な模様を作る工芸。"
 swatch: ["#E2483D", "#F2C230", "#F5F2EA", "#8E44AD", "#3E8E4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"85fcd6ef"}
 ---

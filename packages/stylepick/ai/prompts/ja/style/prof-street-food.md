@@ -4,8 +4,6 @@ dimension: style
 name: "屋台料理"
 summary: "ぶつかり合う鮮色の手描き看板、湯気と炎の中で調理中の料理、意図的に賑わいを感じさせる大きな写真付きメニュー。"
 swatch: ["#FFF4D6", "#E63B2E", "#FFC21A", "#1F7A4D", "#22201E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7616fa77"}
 ---

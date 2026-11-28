@@ -4,8 +4,6 @@ dimension: style
 name: "Âge atomique"
 summary: "Boomerangs, étoiles éclatées et formes en haricot en turquoise et mandarine, l’optimisme des années 1950."
 swatch: ["#F6EEDC", "#2B3A42", "#2FB5A9", "#F28C38", "#E8C547"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"9733a7b0"}
 ---

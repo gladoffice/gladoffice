@@ -4,8 +4,6 @@ dimension: style
 name: "Afficheur LED à matrice"
 summary: "Une grille de LED rondes sur panneau noir, le sujet allumé en deux ou trois couleurs vives avec un léger halo."
 swatch: ["#000000", "#1A1A1A", "#FF3B30", "#FFB800", "#34C759"]
-winsBack: [glow, pure-black]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"2c404058"}
 ---

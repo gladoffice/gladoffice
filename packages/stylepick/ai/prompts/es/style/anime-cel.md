@@ -4,8 +4,6 @@ dimension: style
 name: "Animación en celuloide"
 summary: "Un fotograma de animación en celuloide de los años noventa: líneas de tinta limpias, colores planos con un solo tono de sombra de borde duro y un fondo pintado a mano."
 swatch: ["#8EC5E8", "#F4E3C9", "#7D7AA8", "#2A2A2A", "#D9473C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"518ba718"}
 ---

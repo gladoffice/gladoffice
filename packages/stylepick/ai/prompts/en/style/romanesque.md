@@ -4,8 +4,6 @@ dimension: style
 name: "Romanesque"
 summary: "Flat, heavy-outlined forms in fresco ochres and slate blue, framed by round arches and chevron bands."
 swatch: ["#E8DCC4", "#A4472E", "#C99A3E", "#3E5C76", "#5B4A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

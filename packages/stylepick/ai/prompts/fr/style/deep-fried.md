@@ -4,8 +4,6 @@ dimension: style
 name: "Image surcompressée"
 summary: "Une image repartagée et recompressée jusqu’à la ruine : saturation écrasée, blocs JPEG, franges vertes, halos d’accentuation, reflets d’objectif égarés."
 swatch: ["#FF3B00", "#FFD400", "#18C21A", "#FF1FA8", "#2A1606"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"d25126ce"}
 ---

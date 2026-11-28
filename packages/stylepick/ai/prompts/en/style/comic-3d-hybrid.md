@@ -4,8 +4,6 @@ dimension: style
 name: "Comic-book 3D hybrid"
 summary: "3D scenes that look printed: halftone dots and hatching in the shadows, offset colour misregistration, hand-inked outlines and effects."
 swatch: ["#1B1E3C", "#F2385A", "#F5D442", "#3ED6E8", "#F2F2F2"]
-winsBack: []
-finish: [matte, fluorescent]
 tier: short
 ---
 

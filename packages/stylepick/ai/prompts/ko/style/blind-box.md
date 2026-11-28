@@ -4,8 +4,6 @@ dimension: style
 name: "랜덤 박스 피규어"
 summary: "피사체를 무광 소프트 비닐 수집용 피규어로 만들어 아크릴 케이스의 전시대에 세우고 소프트박스로 제품 사진처럼 촬영해요."
 swatch: ["#F3EEE8", "#F6B7C4", "#9BD3E0", "#FFE08A", "#B9A7E6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"df371d3e"}
 ---

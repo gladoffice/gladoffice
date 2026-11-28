@@ -4,8 +4,6 @@ dimension: style
 name: "未来派"
 summary: "形をずらして重ね、熱い赤と鋼の灰色による斜めの力線で切り分け、速度を見える形にします。"
 swatch: ["#D9452B", "#F2B33D", "#2A3A5C", "#8A8F98", "#EDE6D6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"97e635c7"}
 ---

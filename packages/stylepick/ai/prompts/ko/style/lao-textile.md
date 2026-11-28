@@ -4,8 +4,6 @@ dimension: style
 name: "라오스 비단 직조"
 summary: "짙은 빨강이나 쪽빛 비단 위에 보조 위사로 마름모, 갈고리 무늬, 뱀 같은 덩굴무늬를 금색으로 짜 넣어요."
 swatch: ["#7A1C24", "#1F2A4E", "#C9A13B", "#E7DCC5", "#2A2420"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"d4044fa7"}
 ---

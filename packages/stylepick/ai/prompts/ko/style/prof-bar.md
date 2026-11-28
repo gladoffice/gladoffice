@@ -4,8 +4,6 @@ dimension: style
 name: "바"
 summary: "어두운 나무와 황동 위의 낮은 호박빛, 역광의 병, 짙은 초록과 옥스블러드, 옛 간판 글꼴을 쓰고 음료 메뉴를 메인 페이지로 삼아요."
 swatch: ["#1A1715", "#B5833F", "#25402F", "#6E1F23", "#E8DCC6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"119d0a99"}
 ---

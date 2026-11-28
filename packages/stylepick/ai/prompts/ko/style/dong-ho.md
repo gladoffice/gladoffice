@@ -4,8 +4,6 @@ dimension: style
 name: "동호 목판화"
 summary: "조개 가루를 바른 진주빛 종이 위에 목판으로 평면 색을 찍어요. 천연 안료, 통통한 동물, 소박한 마을 풍경이 특징이에요."
 swatch: ["#EDE3CC", "#C0392B", "#2E6B3F", "#E2B13C", "#1E1B18"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fd69803c"}
 ---

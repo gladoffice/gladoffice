@@ -4,8 +4,6 @@ dimension: style
 name: "Paisaje onírico submarino"
 summary: "Agua en capas del verde azulado al azul intenso, luz cáustica ondulante, partículas a la deriva y rayos suaves desde arriba."
 swatch: ["#0B2A4A", "#0F5E7A", "#2FA3A8", "#9FDCD6", "#E8F4EF"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"d177b1a0"}
 ---

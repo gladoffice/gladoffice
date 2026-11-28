@@ -4,8 +4,6 @@ dimension: style
 name: "Software and SaaS"
 summary: "Light backgrounds, clean sans type, one brand colour and the product itself shown clearly."
 swatch: ["#FFFFFF", "#F4F5F7", "#111827", "#3B5BDB", "#9CA3AF"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

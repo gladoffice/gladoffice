@@ -4,8 +4,6 @@ dimension: style
 name: "Poterie ukhamba"
 summary: "Des pots ronds montés aux colombins, brunis puis enfumés jusqu’à un éclat de graphite, points en relief ou chevrons incisés à l’épaule."
 swatch: ["#1E1C1A", "#3A3632", "#6B6560", "#B9A68C", "#D8CFC0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2ebf583d"}
 ---

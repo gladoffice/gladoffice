@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura deconstructivista"
 summary: "Planos fracturados y volúmenes en esquirlas que chocan en ángulos inestables, en acero cepillado, zinc y yeso blanco."
 swatch: ["#B8BCC0", "#5E6469", "#E9E7E2", "#1F2326", "#B3462C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"98b3b0ba"}
 ---

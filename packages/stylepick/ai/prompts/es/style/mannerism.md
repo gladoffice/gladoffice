@@ -4,8 +4,6 @@ dimension: style
 name: "Manierismo"
 summary: "Formas alargadas y retorcidas en un espacio estrecho e irreal, pintadas con colores tornasolados ácidos que cambian de matiz en cada pliegue."
 swatch: ["#D86F8C", "#7FB3A3", "#E3C35A", "#4C5FA8", "#2A2630"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d66b0258"}
 ---

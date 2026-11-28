@@ -4,8 +4,6 @@ dimension: style
 name: "특허 도면"
 summary: "흰 바탕의 가늘고 일정한 검은 선, 점과 선으로 낸 음영, 점선 축을 따라 분리한 분해도가 특징이에요."
 swatch: ["#FAFAF7", "#1C1C1C", "#8C8C8C", "#E6E3DA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b58938c8"}
 ---

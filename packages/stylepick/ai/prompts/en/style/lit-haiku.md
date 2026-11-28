@@ -4,8 +4,6 @@ dimension: style
 name: "Haiku"
 summary: "One small seasonal detail in a wide silence: a frog, a cicada, frost on a gate, and much empty paper."
 swatch: ["#F3EFE6", "#2E2E2C", "#9A9A92", "#B5654A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "셀 애니메이션"
 summary: "1990년대 셀 애니메이션의 한 장면처럼, 깔끔한 먹선과 단색 채색에 경계가 선명한 그림자 톤 하나를 더하고 손으로 그린 배경 위에 올려요."
 swatch: ["#8EC5E8", "#F4E3C9", "#7D7AA8", "#2A2A2A", "#D9473C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"518ba718"}
 ---

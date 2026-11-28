@@ -4,8 +4,6 @@ dimension: style
 name: "Chivalric romance"
 summary: "A quest road through an enchanted forest to a castle on a hill, flat and flowered like a medieval tapestry."
 swatch: ["#2F4A3A", "#8E2C2A", "#C9A24A", "#E8DDC3", "#2E3A5C"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

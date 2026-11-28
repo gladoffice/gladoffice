@@ -4,8 +4,6 @@ dimension: style
 name: "Federation architecture"
 summary: "Turn-of-the-century Australian houses in red brick and terracotta, with white timber fretwork and leadlight panels of native flowers."
 swatch: ["#8E3B2A", "#E9DCC0", "#C0602F", "#2F4A3A", "#F4EFE4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

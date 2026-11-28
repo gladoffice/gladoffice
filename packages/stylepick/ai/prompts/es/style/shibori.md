@@ -4,8 +4,6 @@ dimension: style
 name: "Shibori"
 summary: "Teñido índigo por reserva al atar, plegar y coser tela: vetas, cuadrículas y puntos con bordes suavemente difuminados."
 swatch: ["#1B2A52", "#34558B", "#8FA8C8", "#F3F4F1"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9d289a3e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Papel picado"
 summary: "Des rangées de feuilles de papier de soie vivement colorées, découpées comme de la dentelle, tendues sur un fil dans la lumière."
 swatch: ["#E6007E", "#F28C28", "#00A6A6", "#FFD23F", "#8BC53F"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"70fac77e"}
 ---

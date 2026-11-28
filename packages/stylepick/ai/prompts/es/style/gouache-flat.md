@@ -4,8 +4,6 @@ dimension: style
 name: "Gouache plano"
 summary: "Formas opacas y mates en pocos colores, simplificadas como un libro ilustrado de mediados del siglo XX."
 swatch: ["#F3EBDD", "#2E4A5A", "#D9663B", "#E9B949", "#6F9A7A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"82750e95"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "New Khmer Architecture"
 summary: "1960s tropical modernism in concrete: folded roofs, deep sun screens, raised floors and strong patterned shadows."
 swatch: ["#EDE7DA", "#C9893B", "#7F7A70", "#2B2A27", "#6E8B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

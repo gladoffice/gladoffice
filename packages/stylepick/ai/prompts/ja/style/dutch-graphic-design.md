@@ -4,8 +4,6 @@ dimension: style
 name: "オランダのグラフィックデザイン"
 summary: "厳密なグリッドを意図的に崩し、巨大な文字を切り取り、オレンジ、青、蛍光色の平坦な面に、淡々とした視覚的な冗談を1つ加えます。"
 swatch: ["#FFFFFF", "#FF5A1F", "#1A1A1A", "#2D5BFF", "#F2E600"]
-winsBack: []
-finish: [matte, fluorescent]
 tier: short
 source: {"prompt":"e29b7dc4"}
 ---

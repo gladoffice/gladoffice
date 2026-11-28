@@ -4,8 +4,6 @@ dimension: style
 name: "이누이트 석판 부조 판화"
 summary: "북극 동물의 평평한 실루엣을 석판과 스텐실로 찍은 표현. 검정과 한두 가지 부드러운 색을 쓰고 종이 여백을 넓게 남겨요."
 swatch: ["#F2EEE4", "#1E1E1E", "#3E6E8E", "#C2563A", "#9BA88A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6ac8880d"}
 ---

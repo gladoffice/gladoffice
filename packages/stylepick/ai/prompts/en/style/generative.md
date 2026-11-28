@@ -4,8 +4,6 @@ dimension: style
 name: "Generative flow field"
 summary: "Thousands of fine lines traced through a seeded flow field, their density building the outline of the subject."
 swatch: ["#F5F2EA", "#1B2A41", "#C2553A", "#9AA5B1"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

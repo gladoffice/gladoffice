@@ -4,8 +4,6 @@ dimension: style
 name: "Théâtre d’ombres"
 summary: "Des figurines de cuir teint et translucide aux motifs ajourés, éclairées par derrière sur un écran chaud et lumineux."
 swatch: ["#1A0F0A", "#F2B25C", "#B23A25", "#2E6B5A", "#E8D7A8"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"c2c36bba"}
 ---

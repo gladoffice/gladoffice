@@ -4,8 +4,6 @@ dimension: style
 name: "Écran d’épingles"
 summary: "Des images faites de l’ombre de milliers d’épingles sous une lumière rasante : gris granuleux, noirs veloutés, monochrome de rêve."
 swatch: ["#F2F0EB", "#B8B5AE", "#6E6B66", "#2E2C2A", "#121110"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"99deca78"}
 ---

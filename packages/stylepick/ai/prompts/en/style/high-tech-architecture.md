@@ -4,8 +4,6 @@ dimension: style
 name: "High-tech architecture"
 summary: "The building turned inside out: exposed steel trusses, external stairs and ducts, and pipes colour-coded red, blue, yellow and green."
 swatch: ["#E9ECEE", "#C7302B", "#2A5DA8", "#F2C230", "#3A8C5C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

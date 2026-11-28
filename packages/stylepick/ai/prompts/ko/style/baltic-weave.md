@@ -4,8 +4,6 @@ dimension: style
 name: "발트 직조"
 summary: "흰 리넨에 가는 빨간 기하학 기호를 짜 넣고 마름모, 팔각별, 태양 로제트를 좁은 반복 띠로 배치해요."
 swatch: ["#F2EEE4", "#B22A2A", "#7A1F1F", "#D8CDB8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e7f2c417"}
 ---

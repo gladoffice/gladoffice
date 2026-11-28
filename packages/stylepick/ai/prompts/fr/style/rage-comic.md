@@ -4,8 +4,6 @@ dimension: style
 name: "Rage comic"
 summary: "Visages de réaction grossiers aux contours noirs tremblés, ombres grises à plat, cases de travers, et une dernière case sur un visage exagéré."
 swatch: ["#FFFFFF", "#111111", "#BDBDBD", "#E53935", "#F5F5F5"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"febc15de"}
 ---

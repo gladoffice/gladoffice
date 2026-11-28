@@ -4,8 +4,6 @@ dimension: style
 name: "미래주의 시"
 summary: "폭발하는 듯한 페이지에 불규칙한 검정·빨강 잉크 덩어리, 괘선, 화살표를 가파른 대각선으로 던져요."
 swatch: ["#F1ECE0", "#111111", "#D2261E", "#8C8C86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"226fdaea"}
 ---

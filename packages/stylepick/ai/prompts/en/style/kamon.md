@@ -4,8 +4,6 @@ dimension: style
 name: "Kamon crests"
 summary: "A flat one-colour crest built from compass arcs, strictly symmetrical, set alone in plenty of space."
 swatch: ["#F5F1E8", "#1A1A1A", "#8E2A2A", "#C8B99A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

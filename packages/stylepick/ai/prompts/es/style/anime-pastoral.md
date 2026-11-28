@@ -4,8 +4,6 @@ dimension: style
 name: "Fondo de anime campestre"
 summary: "Paisaje rural pintado a mano con gouache: hierba exuberante de pequeñas pinceladas, nubes altas y suaves, luz cálida de verano."
 swatch: ["#6E9B4A", "#A9C978", "#F5F1E4", "#8DB8D8", "#B5754A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"64b270eb"}
 ---

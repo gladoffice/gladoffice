@@ -4,8 +4,6 @@ dimension: style
 name: "积墨"
 summary: "墨点断笔层层叠加，形体近黑，细碎纸白透出点点亮光。"
 swatch: ["#E9E2D2", "#0F0E0C", "#3A3833", "#8A6A3C", "#2C3E50"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bdd3485e"}
 ---

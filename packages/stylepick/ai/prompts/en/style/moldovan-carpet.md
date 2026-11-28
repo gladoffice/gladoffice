@@ -4,8 +4,6 @@ dimension: style
 name: "Moldovan floral carpet"
 summary: "Flat-woven wool with large roses, tulips and garlands in red, pink, ochre and green on a black ground, inside a wide floral border."
 swatch: ["#1A1512", "#9E1F2B", "#D96A7A", "#C99A3A", "#4E6B35"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

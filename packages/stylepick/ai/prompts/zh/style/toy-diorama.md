@@ -4,8 +4,6 @@ dimension: style
 name: "玩具微缩场景"
 summary: "玩具、彩绘木材和塑料搭成桌面微缩场景，浅景深近拍。"
 swatch: ["#F3EEE6", "#2B2A28", "#E2574C", "#3D8FC7", "#F2C14E"]
-winsBack: [real-imagery]
-finish: [matte]
 tier: short
 source: {"prompt":"675e097c"}
 ---

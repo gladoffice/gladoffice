@@ -4,8 +4,6 @@ dimension: style
 name: "採用"
 summary: "彩度の高いブランドカラー1色、率直で大きな見出し、明瞭なタグ付きの求人カード。各画面の終わりには明確な次の一歩。"
 swatch: ["#F7F7F5", "#2D5BFF", "#FFC93C", "#14171F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"42a5b21b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "다크 테크 미니멀"
 summary: "검정에 가까운 바탕, 선명한 흰 글자, 은은한 그라데이션, 가늘게 빛나는 선과 궤도, 작은 제품 지표를 조합한 표현. AI나 SaaS 제품의 차분한 인상을 만든다."
 swatch: ["#07080B", "#F5F7FA", "#7C8CFF", "#3A3F4B", "#36E2C4"]
-winsBack: [glow, pure-black]
-finish: [gradient]
 tier: full
 source: {"prompt":"8b0acb30"}
 ---

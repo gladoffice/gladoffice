@@ -4,8 +4,6 @@ dimension: style
 name: "Autofiction"
 summary: "Un bureau encombré dans un appartement loué, téléphone retourné, repas entamé, lumière plate d’instantané."
 swatch: ["#E9E6DF", "#B9B4A9", "#6D6A64", "#7E93A3", "#C98F6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1fefce8b"}
 ---

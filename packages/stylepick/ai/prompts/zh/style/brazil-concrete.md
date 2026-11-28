@@ -4,8 +4,6 @@ dimension: style
 name: "巴西具体艺术"
 summary: "硬边几何单元按阶梯递进重复，白底平涂原色，用节奏代替物象。"
 swatch: ["#F4F2EC", "#1A1A1A", "#D7261E", "#F2C200", "#1F4FA3"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"be2d79ab"}
 ---

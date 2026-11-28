@@ -4,8 +4,6 @@ dimension: style
 name: "アルテ・マディ"
 summary: "長方形を飛び出す遊び心のある幾何学です。切り欠きや斜辺のある変形キャンバスを原色で平塗りし、蝶番付きのパネルを白壁に掛けます。"
 swatch: ["#FFFFFF", "#D7262E", "#F4C20D", "#1F4FA0", "#1A1A1A"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"c0776567"}
 ---

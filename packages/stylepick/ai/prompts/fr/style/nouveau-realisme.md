@@ -4,8 +4,6 @@ dimension: style
 name: "Nouveau réalisme"
 summary: "Les choses réelles comme matériau : objets identiques entassés dans une boîte, métal compressé, affiches lacérées en couches."
 swatch: ["#C7C2B8", "#8A8F94", "#C23B2E", "#E3C94A", "#2D2D2D"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"4e8b00fa"}
 ---

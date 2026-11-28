@@ -4,8 +4,6 @@ dimension: style
 name: "Shibori"
 summary: "Indigo resist dyeing made by binding, folding and stitching cloth: streaks, grids and dots with soft feathered edges."
 swatch: ["#1B2A52", "#34558B", "#8FA8C8", "#F3F4F1"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

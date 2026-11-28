@@ -4,8 +4,6 @@ dimension: style
 name: "Madhubani"
 summary: "Contornos dobles rellenos de rayado fino, con peces, aves y enredaderas que ocupan todos los espacios."
 swatch: ["#F4E6C8", "#1E1A16", "#C8402E", "#2E6E4E", "#E5A93B"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"77a176d3"}
 ---

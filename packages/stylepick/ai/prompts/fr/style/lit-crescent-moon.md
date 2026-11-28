@@ -4,8 +4,6 @@ dimension: style
 name: "École du Croissant de lune"
 summary: "Un mince croissant de lune sur une rivière bordée de saules, une couverture de livre des années 1920, bleu pâle et argent."
 swatch: ["#F1EEE6", "#B9C9D8", "#5C7A99", "#A8ADB3", "#2C3440"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"f959b6ee"}
 ---

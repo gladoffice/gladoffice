@@ -4,8 +4,6 @@ dimension: style
 name: "Decalcomania"
 summary: "Wet paint pressed between two sheets and pulled apart, leaving branching ridges that suggest rock, coral and forest."
 swatch: ["#1E2B2A", "#4E6B5C", "#B48A3C", "#8A3B2E", "#D9CFB4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

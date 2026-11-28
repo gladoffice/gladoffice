@@ -4,8 +4,6 @@ dimension: style
 name: "シュルレアリスム"
 summary: "静かで精密な描写により、不可能な組み合わせを長い影と動かない光の中に描きます。"
 swatch: ["#E9DCC0", "#2D3A4A", "#C7783F", "#7FA0B8", "#3F3A33"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"274e2a18"}
 ---

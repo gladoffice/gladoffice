@@ -4,8 +4,6 @@ dimension: style
 name: "키네틱 아트"
 summary: "줄무늬, 막대, 투명 격자를 겹쳐 관람자가 움직일 때 색과 무아레가 달라지는 표현."
 swatch: ["#F4F4F2", "#141414", "#E23B2E", "#1F6FC4", "#F2B705"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"68924e60"}
 ---

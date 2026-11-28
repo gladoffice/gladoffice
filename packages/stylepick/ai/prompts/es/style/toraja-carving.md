@@ -4,8 +4,6 @@ dimension: style
 name: "Paneles tallados toraja"
 summary: "Tablas con espirales entrelazadas y bandas geométricas lisas talladas en poca profundidad y pintadas en ocre rojo, negro, blanco y amarillo."
 swatch: ["#8E2B1E", "#151413", "#F0EBDD", "#D6A53A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f53b9f9e"}
 ---

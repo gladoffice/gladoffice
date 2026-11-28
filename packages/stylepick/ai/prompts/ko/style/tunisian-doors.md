@@ -4,8 +4,6 @@ dimension: style
 name: "튀니지의 문"
 summary: "회칠한 벽에 선명한 파랑이나 노랑으로 칠한 아치형 나무문을 놓고 검은 못머리 무늬를 박아요."
 swatch: ["#F7F6F2", "#1F5FAE", "#F2C230", "#1A1A1A", "#8FB8DE"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ad0a07f0"}
 ---

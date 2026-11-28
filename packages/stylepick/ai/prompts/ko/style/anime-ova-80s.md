@@ -4,8 +4,6 @@ dimension: style
 name: "1980년대 OVA 사이버펑크 애니메이션"
 summary: "손으로 채색한 밤 장면의 셀화에 짙은 검정 그림자, 빨강과 시안 네온, 빛 궤적과 오래된 영상의 입자감을 담아요."
 swatch: ["#07070D", "#E0262E", "#E23A9B", "#2BC4D9", "#F2E9D0"]
-winsBack: [glow, pure-black]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"be8bee27"}
 ---

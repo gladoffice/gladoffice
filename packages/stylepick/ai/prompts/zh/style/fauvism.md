@@ -4,8 +4,6 @@ dimension: style
 name: "野兽派"
 summary: "狂野、不讲自然的纯色，宽而平的笔触：红色的树、绿色的天、橙色的影子。"
 swatch: ["#E23B2E", "#F2A93B", "#2E6FD1", "#3FA65A", "#D24FA0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3e90d895"}
 ---

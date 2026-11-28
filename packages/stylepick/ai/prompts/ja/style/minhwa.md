@@ -4,8 +4,6 @@ dimension: style
 name: "韓国の民画"
 summary: "韓紙に鉱物顔料を平塗りし、確かな輪郭、多視点、遊び心のあるユーモアで描く韓国の民間絵画です。"
 swatch: ["#C8452D", "#3F8F6F", "#E0B04A", "#2F5D9A", "#F1E7D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e75fd42d"}
 ---

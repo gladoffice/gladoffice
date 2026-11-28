@@ -4,8 +4,6 @@ dimension: style
 name: "타투 스튜디오"
 summary: "굵은 검은 선과 빨강, 노랑, 초록의 단색 면으로 된 플래시 시트, 어두운 스튜디오와 흠 없이 깨끗한 강철 작업대."
 swatch: ["#151313", "#E8DCC3", "#C1272D", "#F2B705", "#2E7D4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cafe2f16"}
 ---

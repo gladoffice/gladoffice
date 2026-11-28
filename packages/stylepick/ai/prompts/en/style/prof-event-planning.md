@@ -4,8 +4,6 @@ dimension: style
 name: "Event planning"
 summary: "Mood boards, fabric swatches and floor plans seen from above, then the finished room in warm evening light."
 swatch: ["#F8F4EE", "#2F2A33", "#D9A38F", "#6B8F71"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

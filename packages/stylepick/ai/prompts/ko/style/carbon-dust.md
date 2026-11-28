@@ -4,8 +4,6 @@ dimension: style
 name: "카본 더스트 의학 삽화"
 summary: "질감 있는 종이에 탄소 가루를 붓으로 문질러 부드러운 벨벳 같은 회색을 만들고 펜으로 가장자리를 또렷하게 하는 고전 해부 도판 표현이에요."
 swatch: ["#F4F2EE", "#2A2A2C", "#6E6E72", "#B9B8B5", "#B57C6E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c32c9725"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ペットと動物病院"
 summary: "暖かく明るい背景、陽気な1色、丸い形、動物の目線で近くから撮る写真。"
 swatch: ["#FFF6E9", "#F29E4C", "#3E8E7E", "#2D3142", "#FFD6A5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"692d4578"}
 ---

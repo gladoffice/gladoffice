@@ -4,8 +4,6 @@ dimension: style
 name: "서사시"
 summary: "광대한 바다, 산, 하늘을 긴 프리즈처럼 펼치고 영웅적인 규모 속에 작은 여행자를 놓아요."
 swatch: ["#E6DCC6", "#2D3A4A", "#8C5A2B", "#B89A5E", "#5E6E78"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"628e6ef2"}
 ---

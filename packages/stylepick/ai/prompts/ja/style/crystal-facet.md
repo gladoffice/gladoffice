@@ -4,8 +4,6 @@ dimension: style
 name: "クリスタルファセット"
 summary: "宝石のような平らな切面が光を捉えて分光します。明快な角度を持つ面、明るい稜線、小さなプリズム状の光を使います。"
 swatch: ["#F4F6FA", "#1C2236", "#5B6CFF", "#38C6D9", "#F27BC3"]
-winsBack: [svg-illustration, gradient-as-image]
-finish: [iridescent]
 tier: short
 source: {"prompt":"cb43286e"}
 ---

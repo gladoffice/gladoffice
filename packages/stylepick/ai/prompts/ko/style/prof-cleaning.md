@@ -4,8 +4,6 @@ dimension: style
 name: "청소 서비스"
 summary: "흠 없이 깨끗한 표면의 자연광, 색상별로 구분해 접어 놓은 천의 줄, 아쿠아와 흰색에 밝은 포인트 하나."
 swatch: ["#FFFFFF", "#2BB3A3", "#E9F5F3", "#FFC845", "#2A3A45"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0f5742d0"}
 ---

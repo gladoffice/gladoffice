@@ -4,8 +4,6 @@ dimension: style
 name: "Tartán"
 summary: "Cuadros de lana tejida: una secuencia de franjas anchas y estrechas repetida en ambas direcciones, con colores mezclados en los cruces."
 swatch: ["#1F3B2C", "#1C2541", "#A3242B", "#121212", "#E2C04A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1dfa8016"}
 ---

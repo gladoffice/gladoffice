@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture nazaréenne"
 summary: "Contour net et couleur locale pure en plein jour, avec la clarté calme des premières fresques."
 swatch: ["#E9E1CF", "#B23A2E", "#2E5A9A", "#6E8B4E", "#3A3026"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9f7f4e7e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Librería"
 summary: "Estantes de madera, recomendaciones manuscritas del personal, bolsas kraft con una marca estampada y luz de lámpara sobre un sillón de lectura."
 swatch: ["#F1E8D8", "#2E2A26", "#7A5236", "#3E5C47"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bf7cbe1a"}
 ---

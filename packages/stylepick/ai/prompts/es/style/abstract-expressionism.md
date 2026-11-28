@@ -4,8 +4,6 @@ dimension: style
 name: "Expresionismo abstracto"
 summary: "Pintura goteada, vertida y arrojada de borde a borde en madejas superpuestas, con el tema apenas sugerido."
 swatch: ["#1C1C1C", "#EDE6D6", "#C8372D", "#E3B93A", "#6F7C86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"46e2e332"}
 ---

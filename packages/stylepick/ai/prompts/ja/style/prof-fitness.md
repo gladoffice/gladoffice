@@ -4,8 +4,6 @@ dimension: style
 name: "フィットネス"
 summary: "高コントラストのアクション写真、太いコンデンス書体、エネルギッシュな斜線、強烈なアクセント1色。"
 swatch: ["#111111", "#F4F4F2", "#D7FF3A", "#5E6166"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bd03815c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "カンタ刺繍"
 summary: "柔らかく使い込まれた綿布を重ね、密な並縫いで留めて表面に細かな波を作り、花、魚、蔓を刺す表現。"
 swatch: ["#F1E6D0", "#B23A2E", "#2E4A7A", "#5E7F4F", "#D9A441"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e1cb7689"}
 ---

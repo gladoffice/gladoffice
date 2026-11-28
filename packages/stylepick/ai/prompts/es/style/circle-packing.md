@@ -4,8 +4,6 @@ dimension: style
 name: "Empaquetamiento de círculos"
 summary: "La silueta del tema llena de círculos sin solapamientos: grandes en espacios abiertos y diminutos en los bordes."
 swatch: ["#F7F4EE", "#264653", "#F4A261", "#E76F51", "#2A9D8F"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"657769b6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "소프트웨어와 SaaS"
 summary: "밝은 배경, 깔끔한 산세리프, 브랜드 색 하나와 명확하게 보여주는 제품 자체."
 swatch: ["#FFFFFF", "#F4F5F7", "#111827", "#3B5BDB", "#9CA3AF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bcfcdc33"}
 ---

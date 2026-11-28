@@ -4,8 +4,6 @@ dimension: style
 name: "Wire line sculpture"
 summary: "One bent black wire drawing the subject in the air, its sharp shadow repeating every line on a white wall."
 swatch: ["#F7F6F2", "#1C1C1C", "#BDBAB3", "#8C8A85"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

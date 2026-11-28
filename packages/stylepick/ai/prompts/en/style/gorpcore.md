@@ -4,8 +4,6 @@ dimension: style
 name: "Gorpcore"
 summary: "Outdoor technical gear worn as everyday style: ripstop, fleece, webbing and carabiners in olive, stone and burnt orange."
 swatch: ["#5E6B45", "#B8B2A3", "#D2622A", "#2E3A3F", "#D8F03A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

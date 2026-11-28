@@ -4,8 +4,6 @@ dimension: style
 name: "가레산스이 건조 정원"
 summary: "흰 자갈에 선과 고리를 갈퀴로 그어 몇 개의 풍화된 바위와 낮은 이끼를 감싸고 단순한 흙벽으로 둘러싼 정원."
 swatch: ["#E6E2D8", "#B9B3A6", "#6E6A60", "#5F7148", "#A88A62"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"52c4c9ba"}
 ---

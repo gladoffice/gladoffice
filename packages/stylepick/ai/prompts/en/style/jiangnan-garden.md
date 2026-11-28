@@ -4,8 +4,6 @@ dimension: style
 name: "Jiangnan classical garden"
 summary: "White walls and grey tiles, moon gates and lattice windows framing rockery, ponds and walkways in misty light."
 swatch: ["#F1EFE9", "#4A4E52", "#7E8C7A", "#A9B8A3", "#8A5E3B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

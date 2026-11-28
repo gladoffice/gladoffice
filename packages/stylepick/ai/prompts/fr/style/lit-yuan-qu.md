@@ -4,8 +4,6 @@ dimension: style
 name: "Yuan qu (théâtre et chansons des Yuan)"
 summary: "Une scène en plein air dans un bourg animé, piliers rouges et toile peinte, en gravure sur bois imprimée en plusieurs couleurs."
 swatch: ["#EDE2C8", "#B8322A", "#2F5C6E", "#E0A43A", "#2A2522"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"575aa69a"}
 ---

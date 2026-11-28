@@ -4,8 +4,6 @@ dimension: style
 name: "Cave painting"
 summary: "Animals in ochre and charcoal on rough rock, simplified silhouettes that follow the bulges of the cave wall."
 swatch: ["#3A2A20", "#A8452B", "#C98A3E", "#1E1A17", "#D9C7A7"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Masques de vejigante"
 summary: "Masques de papier mâché hérissés de cornes, couverts de pois et de rayures rouges, jaunes, noires et vertes."
 swatch: ["#E02A2A", "#F6CE1F", "#141414", "#2A9D4B", "#F5F2EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4d43cc41"}
 ---

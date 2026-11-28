@@ -4,8 +4,6 @@ dimension: style
 name: "Ornamentación tailandesa"
 summary: "Roleos como llamas en pan de oro sobre laca rojo profundo o negra, repetidos con estricta simetría dentro de paneles enmarcados."
 swatch: ["#1A1414", "#8E1B1B", "#D4A537", "#F0D58A", "#1F3B2E"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"8bf432ea"}
 ---

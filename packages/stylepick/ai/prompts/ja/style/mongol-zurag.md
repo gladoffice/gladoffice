@@ -4,8 +4,6 @@ dimension: style
 name: "モンゴル・ズラグ"
 summary: "少し見下ろす草原のパノラマに、小さなゲル、家畜の群れ、日々の作業を散らし、明るい鉱物色を平塗りします。"
 swatch: ["#7FB3D5", "#6E9A4E", "#D9B26A", "#C0392B", "#F2EAD8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"15c22fa7"}
 ---

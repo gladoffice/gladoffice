@@ -4,8 +4,6 @@ dimension: style
 name: "Ornamento bizantino"
 summary: "Mosaico de vidrio sobre fondo dorado con teselas centelleantes, entrelazos, pavos reales y vides en lapislázuli, carmesí y esmeralda."
 swatch: ["#C9A13B", "#1F3F73", "#7A1F2B", "#2F6B4F", "#EDE3C8"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0627be61"}
 ---

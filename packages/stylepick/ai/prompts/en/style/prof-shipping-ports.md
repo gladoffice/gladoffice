@@ -4,8 +4,6 @@ dimension: style
 name: "Shipping and ports"
 summary: "Deep navy, signal orange and steel grey, container stacks seen from above and large route figures on wide horizontal layouts."
 swatch: ["#0D2B45", "#E8582A", "#C9D3DB", "#3A86B8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

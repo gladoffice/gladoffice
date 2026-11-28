@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura de bandejas de Zhostovo"
 summary: "Frondosos ramos de rosas y peonías pintados por capas sobre metal lacado negro brillante, enmarcados por un fino borde dorado."
 swatch: ["#0E0E10", "#C2273A", "#F2E6D5", "#3E7A3C", "#C9A44A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"afada43e"}
 ---

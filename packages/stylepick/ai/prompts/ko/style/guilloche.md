@@ -4,8 +4,6 @@ dimension: style
 name: "기요셰 보안 판화"
 summary: "기계로 새긴 가는 선의 복잡한 로제트와 물결 띠. 지폐나 증서처럼 교차점에 무아레가 생겨요."
 swatch: ["#F3EEDF", "#1F4A3A", "#5A2E4A", "#8C8A6E", "#C7C0A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bebf14d4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "グレート・ジンバブエの空積み石壁"
 summary: "長く曲がる層をなすモルタルなしの花崗岩の壁。上部近くに山形や杉綾の帯を入れ、灰色と黄土色の石に地衣類を添えます。"
 swatch: ["#9B958A", "#C2A57A", "#6F6A60", "#D9D2C3", "#7E8B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e773cc1b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Fábula"
 summary: "Dos animales, una situación y un fondo liso: claridad de xilografía que hace legible la lección de un vistazo."
 swatch: ["#F1E9D8", "#2B2622", "#8A5A3C", "#6F7F4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9e9cb42e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "볼펜 노트 스케치"
 summary: "줄 있는 공책에 파란 볼펜 하나로 그리고 빽빽한 교차 해칭, 눌린 자국, 잉크 뭉침, 여백 낙서를 보여 줘요."
 swatch: ["#F7F5EE", "#B8CFE6", "#E58A8A", "#1F3A93", "#0F1E57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"24881811"}
 ---

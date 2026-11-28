@@ -4,8 +4,6 @@ dimension: style
 name: "종이접기"
 summary: "한 가지 색 종이에 또렷한 접힌 선을 만들고 부드럽게 비춰 각 면이 독립된 평면으로 읽히는 모형을 만들어요."
 swatch: ["#F2EFEA", "#D94F3D", "#2F5D8A", "#E8B647", "#BDB7AD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5b976ec7"}
 ---

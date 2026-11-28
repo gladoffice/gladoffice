@@ -4,8 +4,6 @@ dimension: style
 name: "Coloured gel lighting"
 summary: "Two hard lights through saturated colour gels paint the subject in clashing hues, shadows included."
 swatch: ["#D7307A", "#F29A2E", "#2B3A8C", "#2A2629", "#F4E3EC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

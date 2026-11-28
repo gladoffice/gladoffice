@@ -4,8 +4,6 @@ dimension: style
 name: "2000年代初頭のウェブベクターアニメ"
 summary: "太く均一な輪郭線、ベタ塗り、単純な線形グラデーションでベクターの人形を作り、硬い多層背景に配置します。"
 swatch: ["#FFD23F", "#3BCEAC", "#EE4266", "#540D6E", "#F7F7F2"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"c0f50141"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Tela de corteza ugandesa"
 summary: "Corteza interna de higuera mutuba batida hasta formar una lámina suave, similar al fieltro, de terracota a castaño, con zonas finas y uniones cosidas."
 swatch: ["#8A4B2A", "#B5693C", "#5C3018", "#D9A273", "#1E1A17"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee27722f"}
 ---

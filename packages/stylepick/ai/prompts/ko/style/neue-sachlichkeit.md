@@ -4,8 +4,6 @@ dimension: style
 name: "신즉물주의"
 summary: "차갑고 선명한 초점의 사실주의로, 에나멜처럼 매끈한 표면과 고립된 사물, 차분한 회색의 평평한 빛을 표현해요."
 swatch: ["#D9D4C7", "#4A5560", "#8C8F7E", "#B5543C", "#1F2226"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"67bed5d4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Boceto al óleo alla prima"
 summary: "Un pequeño estudio al óleo pintado en una sola sesión: pinceladas amplias y decididas sobre un fondo cálido que queda a la vista."
 swatch: ["#B9784A", "#E8DCC4", "#4F6A7A", "#2E2A26", "#9AA66E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4fbd6281"}
 ---

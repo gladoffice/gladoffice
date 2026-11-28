@@ -4,8 +4,6 @@ dimension: style
 name: "Casa Queenslander"
 summary: "Casas subtropicales de madera elevadas sobre postes y rodeadas de verandas sombreadas, celosías y chapa ondulada."
 swatch: ["#F3EFE6", "#9DB8A0", "#8FA9B3", "#7B8C8E", "#E7B36A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"96f621e5"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Land art"
 summary: "Une grande figure simple de pierres, de terre ou d’herbe dans un paysage immense, vue d’en haut."
 swatch: ["#C9B38A", "#7A6A55", "#5E6E5A", "#A8B4BC", "#3A3530"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b8c954cb"}
 ---

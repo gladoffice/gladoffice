@@ -4,8 +4,6 @@ dimension: style
 name: "ゴシック美術"
 summary: "尖頭アーチ、トレーサリー、バラ窓の幾何学。暗い石にルビー色、ウルトラマリン、金が輝きます。"
 swatch: ["#24232B", "#8E1B2C", "#1F3E8F", "#C9A13B", "#BFB6A5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"46891b70"}
 ---

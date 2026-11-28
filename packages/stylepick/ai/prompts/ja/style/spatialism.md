@@ -4,8 +4,6 @@ dimension: style
 name: "空間主義"
 summary: "平らな単色の表面を、少数のきれいな切れ目や穴で開き、切り口に暗い空間と光を見せる表現。"
 swatch: ["#C8102E", "#F4F1EA", "#1A1A1A", "#2F5FA8", "#D9C8A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"54870335"}
 ---

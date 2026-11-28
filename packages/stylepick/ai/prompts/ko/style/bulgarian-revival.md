@@ -4,8 +4,6 @@ dimension: style
 name: "불가리아 부흥기 주택"
 summary: "석조 아래층 위로 곡선 받침에 얹은 목조 위층이 돌출되고, 대칭 돌출창과 넓은 처마, 짙은 파랑·옥스블러드색·황토색 외벽이 보여요."
 swatch: ["#2C4A8C", "#B23A2E", "#E1A93A", "#F2E8D5", "#4A3A2C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6b7baab"}
 ---

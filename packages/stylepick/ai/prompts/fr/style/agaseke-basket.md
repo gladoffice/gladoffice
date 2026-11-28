@@ -4,8 +4,6 @@ dimension: style
 name: "Panier agaseke"
 summary: "De hauts paniers spiralés en sisal au couvercle pointu, points serrés et fins zigzags noirs et rouille sur paille naturelle."
 swatch: ["#E3CFA0", "#C2A56B", "#1C1A18", "#9A4A2C", "#F5EEDD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3d9d97db"}
 ---

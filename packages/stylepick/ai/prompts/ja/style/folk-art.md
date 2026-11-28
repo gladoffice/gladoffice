@@ -4,8 +4,6 @@ dimension: style
 name: "フォークアート"
 summary: "平面的で左右対称の花、鳥、つるを鮮やかな純色で手描きし、素朴な比率と繰り返す縁飾りで構成します。"
 swatch: ["#F6EFE0", "#2A2320", "#C8322B", "#1F5A9E", "#E8B32C"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"d80d7709"}
 ---

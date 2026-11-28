@@ -4,8 +4,6 @@ dimension: style
 name: "プレーリー派建築"
 summary: "深い軒を持つ横長で低い家。幾何学的な装飾ガラスの窓帯と土色のレンガが平らな大地に沿います。"
 swatch: ["#C7A15A", "#7E8B66", "#6B4A33", "#E9DFC8", "#A23E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a65992db"}
 ---

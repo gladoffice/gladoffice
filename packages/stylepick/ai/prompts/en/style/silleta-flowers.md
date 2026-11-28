@@ -4,8 +4,6 @@ dimension: style
 name: "Silleta flower mosaics"
 summary: "Thousands of fresh flower heads packed into a wooden frame to form a flat design in crisp blocks of red, yellow, white and purple."
 swatch: ["#E2483D", "#F2C230", "#F5F2EA", "#8E44AD", "#3E8E4F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

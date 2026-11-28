@@ -4,8 +4,6 @@ dimension: style
 name: "에브루 마블링"
 summary: "걸쭉한 물 위에 안료를 띄우고 빗으로 물결과 소용돌이를 만든 뒤 종이에 떠내며, 남색·꼭두서니 빨강·황토색을 사용해요."
 swatch: ["#F1E9D8", "#1F3F7A", "#B33A3A", "#D9A441", "#3F7F6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"218de8fd"}
 ---

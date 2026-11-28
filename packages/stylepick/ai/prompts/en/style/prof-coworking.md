@@ -4,8 +4,6 @@ dimension: style
 name: "Coworking"
 summary: "Bright daylit interiors with plants and shared tables, bold friendly type in one or two cheerful colours on cream."
 swatch: ["#FFFDF7", "#FF6B3D", "#2B6E4F", "#1E1E1E", "#F7D046"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "スクラッチボード"
 summary: "黒一色の面から引っかいて出す細い白線、形に沿った彫刻的なハッチング、鮮烈なコントラスト。"
 swatch: ["#151515", "#F3F0E8", "#7A7A7A", "#B9452E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c3584674"}
 ---

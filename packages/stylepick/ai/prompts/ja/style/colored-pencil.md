@@ -4,8 +4,6 @@ dimension: style
 name: "色鉛筆"
 summary: "細い鉛筆の筆跡を重ねて紙の上で混色し、柔らかく写実的な立体感と白い背景で表現します。"
 swatch: ["#FBF8F2", "#C25B4E", "#5E8C6A", "#4F6D9A", "#E3B85C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5caa1807"}
 ---

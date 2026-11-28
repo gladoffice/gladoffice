@@ -4,8 +4,6 @@ dimension: style
 name: "Electrónica de consumo"
 summary: "Un producto sobre un fondo continuo de papel liso, reflejos precisos en vidrio y metal, tipografía mínima y grandes cifras de especificaciones, una característica por pantalla."
 swatch: ["#F5F5F7", "#1D1D1F", "#8E9196", "#2F6FED"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9cbbe5e3"}
 ---

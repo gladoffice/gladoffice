@@ -4,8 +4,6 @@ dimension: style
 name: "Ornement victorien"
 summary: "Fleurs découpées, rubans et cadres dorés à volutes, superposés comme une chromolithographie d’album, en tons de pierres précieuses."
 swatch: ["#F2E6CF", "#7A1F2B", "#1F4D3A", "#C9A445", "#2B2340"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"cfea3727"}
 ---

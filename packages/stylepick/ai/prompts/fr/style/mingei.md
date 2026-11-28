@@ -4,8 +4,6 @@ dimension: style
 name: "Mingei"
 summary: "Grès, coton indigo et bois faits main, aux traces de main visibles, dans la douce lumière d’une fenêtre."
 swatch: ["#EDE4D3", "#2C3E5C", "#8B5A3C", "#C9B48A", "#3B3B36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"982b6bc1"}
 ---

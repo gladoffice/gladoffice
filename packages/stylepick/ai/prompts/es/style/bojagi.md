@@ -4,8 +4,6 @@ dimension: style
 name: "Patchwork bojagi"
 summary: "Pequeños rectángulos de ramio y seda translúcidos unidos entre sí, con luz que atraviesa la tela y costuras más oscuras."
 swatch: ["#F4EFE4", "#E7D8C2", "#C9B8A0", "#9DB4A9", "#D9A6A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59de7d7c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "オランダ黄金時代の静物画"
 summary: "ほぼ黒い茶色から、テーブルの縁の物が浮かび上がります。1つの窓の光を受け、反射や水滴を一つひとつ描きます。"
 swatch: ["#14110D", "#5A4630", "#C9A05A", "#8E2A1E", "#E8E0CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f80a2a94"}
 ---

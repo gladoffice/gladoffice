@@ -4,8 +4,6 @@ dimension: style
 name: "Gráfica de cantina mexicana"
 summary: "Imágenes planas con contorno negro como un viejo juego de cartas impreso, colores de papel picado y pintura desgastada hasta el yeso."
 swatch: ["#F2E6CC", "#C8102E", "#0F7B6C", "#F2A900", "#1B1B1B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"068eff72"}
 ---

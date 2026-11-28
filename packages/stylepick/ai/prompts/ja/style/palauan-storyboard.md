@@ -4,8 +4,6 @@ dimension: style
 name: "パラオのストーリーボード"
 summary: "長い硬木の板に、単純な人物、家、カヌー、漁具、魚のある日常の場面を浅浮彫りにし、左から右へ読ませます。"
 swatch: ["#6B4A2E", "#A57A4F", "#E9E2D2", "#3B2A1C", "#C8A06B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"21d8a56b"}
 ---

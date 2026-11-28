@@ -4,8 +4,6 @@ dimension: style
 name: "Bande dessinée en couleur directe"
 summary: "Des cases entièrement peintes à la gouache et à l’acrylique : cadrages larges de cinéma, lumière sombre, décors détaillés en tons terre sourds."
 swatch: ["#3B3A36", "#7A6A55", "#B89C72", "#4E6B73", "#C2462E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"275b8bf2"}
 ---

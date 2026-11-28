@@ -4,8 +4,6 @@ dimension: style
 name: "Sténopé"
 summary: "Tout est également flou du premier plan au lointain, un vignetage sombre et appuyé, des fantômes de ce qui a bougé."
 swatch: ["#C8C2B4", "#8A8578", "#4B4840", "#22211E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"defc3cdc"}
 ---

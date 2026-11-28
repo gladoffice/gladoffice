@@ -4,8 +4,6 @@ dimension: style
 name: "Esteras tejidas de pandano"
 summary: "Tiras planas de hoja seca de pandano trenzadas en diagonal, con chevrones escalonados en magenta, verde y negro."
 swatch: ["#D9C08A", "#B5357A", "#2F6B3F", "#1E1A16", "#EADBB5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"946ee005"}
 ---

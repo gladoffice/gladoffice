@@ -4,8 +4,6 @@ dimension: style
 name: "ニードルフェルト"
 summary: "針で固めた小さな羊毛の造形です。毛羽立つ表面、丸い形、柔らかな手作りの雰囲気が特徴です。"
 swatch: ["#F1EADF", "#C98B6B", "#8BA88E", "#E3C46F", "#6E7E9C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0ddbe166"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Pastel goth"
 summary: "Rosa suave, lavanda y menta con contornos negros y murciélagos, calaveras y lunas de terror tierno."
 swatch: ["#F7C6D9", "#CDB4F0", "#B8E3E0", "#2A2430", "#FFFFFF"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"7e624984"}
 ---

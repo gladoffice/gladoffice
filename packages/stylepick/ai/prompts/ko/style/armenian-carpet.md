@@ -4,8 +4,6 @@ dimension: style
 name: "아르메니아 카펫"
 summary: "꼭두서니 붉은 바탕 위에 큰 계단형 메달리온과 양식화한 용, 새 형태를 인디고, 아이보리, 호박색 양모로 넣어요."
 swatch: ["#8E1F24", "#1F2D55", "#E6D7B9", "#C98A3A", "#2E2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"43be72ba"}
 ---

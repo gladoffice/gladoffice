@@ -4,8 +4,6 @@ dimension: style
 name: "Diseño de pilares latte"
 summary: "Columnas nuevas de hormigón colado con forma latte, fustes ahusados bajo amplios capiteles hemisféricos, integradas en edificios contemporáneos."
 swatch: ["#B8B2A7", "#6E6A63", "#2E6B4F", "#2C6E9E", "#E7E1D4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"95eea555"}
 ---

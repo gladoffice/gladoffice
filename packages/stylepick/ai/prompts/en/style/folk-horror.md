@@ -4,8 +4,6 @@ dimension: style
 name: "Folk horror"
 summary: "Dread in broad daylight: tall grass, leaning fence posts, empty farm chairs and broken field gates, in faded 1970s film colour."
 swatch: ["#C9B26B", "#6F7A45", "#A9B79A", "#E8E0C8", "#4A3B2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

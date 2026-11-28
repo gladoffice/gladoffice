@@ -4,8 +4,6 @@ dimension: style
 name: "Bordado de espejos de Rajastán"
 summary: "Muchos espejos pequeños cosidos y rodeados de hilo vivo sobre algodón rojo, rosa y naranja intensos."
 swatch: ["#C8102E", "#E8457C", "#F28C28", "#F2C230", "#1B5E5A"]
-winsBack: [saturation-cap]
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"1afe66e0"}
 ---

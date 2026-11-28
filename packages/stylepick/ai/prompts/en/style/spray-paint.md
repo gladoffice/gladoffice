@@ -4,8 +4,6 @@ dimension: style
 name: "Spray paint"
 summary: "Spray paint on a rough wall: layered flat colours, soft overspray, some stencil-sharp edges and a few drips."
 swatch: ["#2B2B2E", "#FF4F79", "#2FD3C6", "#FFD23F", "#8A8D91"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "スキューモーフィズム"
 summary: "縫い目のある革、木目、ヘアライン加工の金属など、各物体が実物の素材を模し、柔らかな影と光沢のハイライトを持つ表現。"
 swatch: ["#6B4A2E", "#C9A27A", "#E9E4DA", "#3A3A3A", "#9FB7C9"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"cb4b450b"}
 ---

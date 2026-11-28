@@ -4,8 +4,6 @@ dimension: style
 name: "Estampas san contemporáneas"
 summary: "Linograbados y litografías contemporáneos de siluetas planas de animales, plantas, insectos y objetos cotidianos en colores planos vivos."
 swatch: ["#F7F4EC", "#E4572E", "#F3A712", "#29335C", "#669BBC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"38bdc616"}
 ---

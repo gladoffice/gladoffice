@@ -4,8 +4,6 @@ dimension: style
 name: "Jouets de Dymkovo"
 summary: "Animaux trapus modelés à la main, blanchis à la craie et peints de points, anneaux, ondulations et damiers vifs."
 swatch: ["#FAF8F2", "#E23B2E", "#F2A428", "#2E63C4", "#3EA05A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c1865a8d"}
 ---

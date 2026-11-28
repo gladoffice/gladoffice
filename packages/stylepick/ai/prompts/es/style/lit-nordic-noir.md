@@ -4,8 +4,6 @@ dimension: style
 name: "Novela negra nórdica"
 summary: "Una casa de madera solitaria en una costa nevada bajo el crepúsculo azul, una ventana iluminada y luz de sodio sobre asfalto mojado."
 swatch: ["#1E2830", "#4A5A66", "#9AA7B0", "#E4E8EA", "#C98A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"08398d00"}
 ---

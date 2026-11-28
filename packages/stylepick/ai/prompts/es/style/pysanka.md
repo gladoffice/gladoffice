@@ -4,8 +4,6 @@ dimension: style
 name: "Huevos con reserva de cera de Europa central y oriental"
 summary: "Líneas de reserva de cera finas como cabellos sobre capas de tinte de blanco a negro: bandas y segmentos de estrellas, espirales, espigas y meandros."
 swatch: ["#FFFFFF", "#F2C230", "#E07A1F", "#B5221F", "#151515"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2299c211"}
 ---

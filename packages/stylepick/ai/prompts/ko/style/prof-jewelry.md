@@ -4,8 +4,6 @@ dimension: style
 name: "주얼리"
 summary: "짙은 중립색 바탕에 반짝임을 조절한 매크로 사진, 금속과 보석의 색, 가는 서체, 작품마다 넓은 여백."
 swatch: ["#F3EEE8", "#1D1A19", "#C6A15B", "#8E3B46"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"84934e8f"}
 ---

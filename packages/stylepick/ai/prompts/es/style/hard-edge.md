@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura hard-edge"
 summary: "Unas pocas formas grandes y planas de color saturado se encuentran en bordes afilados, sin marcas de pincel."
 swatch: ["#F4F1EA", "#E0412B", "#1E4E9C", "#F2B41F", "#1A1A1A"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"87748b31"}
 ---

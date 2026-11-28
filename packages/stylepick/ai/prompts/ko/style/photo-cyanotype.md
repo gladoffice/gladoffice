@@ -4,8 +4,6 @@ dimension: style
 name: "시아노타이프"
 summary: "짙은 프러시안 블루 위에 햇빛으로 찍은 흰 실루엣으로, 부드러운 가장자리와 도포 붓 자국, 종이 여백을 남겨요."
 swatch: ["#123F7A", "#2D63A6", "#8FB2D9", "#F3F1EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ea4268b5"}
 ---

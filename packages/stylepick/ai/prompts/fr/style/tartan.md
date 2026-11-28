@@ -4,8 +4,6 @@ dimension: style
 name: "Tartan"
 summary: "Carreaux de laine tissée : une même suite de rayures larges et fines répétée dans les deux sens, aux croisements mêlés."
 swatch: ["#1F3B2C", "#1C2541", "#A3242B", "#121212", "#E2C04A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1dfa8016"}
 ---

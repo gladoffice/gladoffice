@@ -4,8 +4,6 @@ dimension: style
 name: "Laca de cinabrio tallada"
 summary: "Relieve profundo tallado en numerosas capas de laca bermellón: flores y nubes densas sobre un fino fondo geométrico repetido."
 swatch: ["#B23A26", "#8E2A1C", "#D8603E", "#4A1E14", "#C94B32"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4dad0e61"}
 ---

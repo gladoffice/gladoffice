@@ -4,8 +4,6 @@ dimension: style
 name: "Celadón de Goryeo con incrustaciones"
 summary: "Vidriado verde jade sobre gres, con grullas, nubes y flores incrustadas en engobe blanco y negro."
 swatch: ["#9DB8A4", "#C7D6C4", "#F2F0E6", "#2E3430", "#6F8A78"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f408b20d"}
 ---

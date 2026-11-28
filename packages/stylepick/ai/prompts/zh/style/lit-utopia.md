@@ -4,8 +4,6 @@ dimension: style
 name: "乌托邦"
 summary: "园林之中的和谐规划之城，白色建筑与水面浸在干净明亮的晨光里。"
 swatch: ["#F7F5EE", "#8FBF8A", "#5FA3C7", "#E9D8A6", "#3E5641"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ff8d4d7b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Portales tallados de Maramureș"
 summary: "Enormes portales de roble envejecido bajo pequeños tejados de tejas de madera, con postes tallados de arriba abajo con bandas de cuerda, rosetas solares y zigzags."
 swatch: ["#6B5A45", "#A69378", "#3E3326", "#C7BBA4", "#5F6E4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"de826160"}
 ---

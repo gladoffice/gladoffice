@@ -4,8 +4,6 @@ dimension: style
 name: "News media"
 summary: "Dense ranked grids, sturdy serif headlines, documentary photographs with credits and one signal colour kept for urgent items."
 swatch: ["#FFFFFF", "#121212", "#5C5C5C", "#E3E3E3", "#C8102E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

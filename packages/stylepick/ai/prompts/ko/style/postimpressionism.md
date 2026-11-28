@@ -4,8 +4,6 @@ dimension: style
 name: "후기 인상주의"
 summary: "두껍게 소용돌이치는 붓 자국, 어두운 윤곽선, 강렬한 보색과 약간 평면화한 공간."
 swatch: ["#2D4E9A", "#E8B931", "#3F7D4A", "#D9622B", "#1E2A44"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0f57546b"}
 ---

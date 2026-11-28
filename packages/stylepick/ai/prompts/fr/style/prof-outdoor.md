@@ -4,8 +4,6 @@ dimension: style
 name: "Équipement outdoor"
 summary: "Photos de montagne et de sentier, couleurs de terre avec un accent vif et textures rudes et franches."
 swatch: ["#F1EDE4", "#2F3B2F", "#7A6A4F", "#E8562A", "#9AA79B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8eecec3"}
 ---

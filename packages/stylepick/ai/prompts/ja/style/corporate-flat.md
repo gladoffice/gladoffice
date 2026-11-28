@@ -4,8 +4,6 @@ dimension: style
 name: "企業向けフラットイラスト"
 summary: "輪郭のない平面的な人物に、長くしなやかな手足、小さな頭、少数の小物を組み合わせ、白を多く残します。"
 swatch: ["#FFFFFF", "#4C6EF5", "#FF8A65", "#FFD166", "#2D3142"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"2bd8e8c9"}
 ---

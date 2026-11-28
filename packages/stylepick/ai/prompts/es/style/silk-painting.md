@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura sobre seda con gutta"
 summary: "Tintes luminosos sobre seda blanca tensada, contenidos por finos contornos de reserva y mezclados suavemente dentro de cada forma."
 swatch: ["#F8F6F2", "#D63C6B", "#2E7FC0", "#F2B544", "#4FA36B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"93d25fe5"}
 ---

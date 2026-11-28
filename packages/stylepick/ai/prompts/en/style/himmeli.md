@@ -4,8 +4,6 @@ dimension: style
 name: "Himmeli straw mobile"
 summary: "Golden straw tubes threaded into nested octahedra and pyramids, hanging before a pale wall with thin line shadows."
 swatch: ["#D9B76A", "#B8913F", "#F2EDE3", "#6B5A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

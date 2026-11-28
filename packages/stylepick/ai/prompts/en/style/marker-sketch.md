@@ -4,8 +4,6 @@ dimension: style
 name: "Marker urban sketch"
 summary: "Fast fountain-pen lines with a few alcohol-marker washes spilling past them, fading to bare paper at the edges."
 swatch: ["#FBFAF6", "#2E2E2E", "#8FB8C9", "#E9A76B", "#B5C99A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

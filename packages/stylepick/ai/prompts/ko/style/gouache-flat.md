@@ -4,8 +4,6 @@ dimension: style
 name: "과슈 평면 채색"
 summary: "불투명하고 무광인 형태를 몇 가지 색으로, 20세기 중반 그림책처럼 단순하게 표현해요."
 swatch: ["#F3EBDD", "#2E4A5A", "#D9663B", "#E9B949", "#6F9A7A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"82750e95"}
 ---

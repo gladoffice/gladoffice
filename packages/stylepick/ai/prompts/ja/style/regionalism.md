@@ -4,8 +4,6 @@ dimension: style
 name: "アメリカン・リージョナリズム"
 summary: "丸い丘、縞状の畝、ふっくらした木々が広がる起伏のある農地。暖かい麦の金、セージ、納屋の赤。"
 swatch: ["#E7D29A", "#7E9A4B", "#B8733C", "#4F6E8C", "#5A3E2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6faf0658"}
 ---

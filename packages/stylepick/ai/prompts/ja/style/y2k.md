@@ -4,8 +4,6 @@ dimension: style
 name: "Y2Kクローム"
 summary: "液体クローム、真珠のような虹色のグラデーション、光沢のある半透明の泡を、2000年代初頭の3D風にレンダリングします。"
 swatch: ["#E9EEF5", "#B9C6D8", "#C8B6F0", "#F4B6D6", "#7FD3F5"]
-winsBack: [ai-purple, glow]
-finish: [chrome, iridescent]
 tier: short
 source: {"prompt":"2b455722"}
 ---

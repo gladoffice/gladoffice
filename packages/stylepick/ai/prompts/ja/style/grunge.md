@@ -4,8 +4,6 @@ dimension: style
 name: "グランジ"
 summary: "高コントラストのコピーの質感、破れた紙、テープを重ね、汚れた黒と新聞紙のグレーで表します。"
 swatch: ["#1A1A18", "#5A5448", "#B9B2A1", "#8C2F1E", "#E3DCC8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5a6511b2"}
 ---

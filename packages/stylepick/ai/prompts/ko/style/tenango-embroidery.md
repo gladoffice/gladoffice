@@ -4,8 +4,6 @@ dimension: style
 name: "테낭고 자수"
 summary: "흰 면 위에 동물, 새, 꽃피는 식물을 촘촘한 테낭고 교차 스티치로 채우고 각 무늬는 윤곽선 없이 한 가지 단색으로 표현해요."
 swatch: ["#FAF8F3", "#D2246B", "#1F8A70", "#F2A93B", "#3B4BA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a275a77a"}
 ---

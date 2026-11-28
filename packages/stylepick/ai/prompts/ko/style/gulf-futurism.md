@@ -4,8 +4,6 @@ dimension: style
 name: "걸프 퓨처리즘"
 summary: "사막 안개 속 거울 같은 고층 빌딩, 텅 빈 고속도로, 먼지 낀 황혼 아래 차가운 금색·크롬 아트리움."
 swatch: ["#E8DCC8", "#C8A96A", "#5FA4A8", "#1C2333", "#D9D4CF"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"2fd8e6e2"}
 ---

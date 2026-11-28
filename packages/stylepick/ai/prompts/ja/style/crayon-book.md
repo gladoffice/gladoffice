@@ -4,8 +4,6 @@ dimension: style
 name: "クレヨン絵本"
 summary: "色鉛筆と蝋のクレヨンによる絵本の絵です。暖かな色、素朴な形、全体に透ける紙目で表現します。"
 swatch: ["#FFF8EC", "#F2A541", "#E2574C", "#5BA4CF", "#7CB563"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"78a33885"}
 ---

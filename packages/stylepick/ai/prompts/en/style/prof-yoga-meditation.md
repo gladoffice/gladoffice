@@ -4,8 +4,6 @@ dimension: style
 name: "Yoga and meditation"
 summary: "Sage, sand and clay on warm white, quiet studios in morning light, thin rounded type and wide empty space."
 swatch: ["#F4F0E8", "#B7C3A8", "#C9A98A", "#5C5A4F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

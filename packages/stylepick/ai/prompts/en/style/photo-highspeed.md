@@ -4,8 +4,6 @@ dimension: style
 name: "High-speed splash photo"
 summary: "A microsecond flash freezes liquid in mid-air: crowns, droplets and glassy sheets, sharp against a clean backdrop."
 swatch: ["#F4F7FA", "#2C7FB8", "#E04E39", "#101418", "#BFD9EA"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

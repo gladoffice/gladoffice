@@ -4,8 +4,6 @@ dimension: style
 name: "Couches de papier Material"
 summary: "Des feuilles de couleur en aplat empilées à différentes hauteurs, la profondeur rendue par des ombres douces et réalistes."
 swatch: ["#F7F7F5", "#2F6FDB", "#F2B632", "#E2E2DE", "#263238"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7a75e171"}
 ---

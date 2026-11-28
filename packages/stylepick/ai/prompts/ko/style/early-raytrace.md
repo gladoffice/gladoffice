@@ -4,8 +4,6 @@ dimension: style
 name: "초기 레이 트레이싱"
 summary: "텅 빈 하늘 아래 끝없는 체크무늬 위에 거울 구체와 유리 입체가 놓여요. 단단한 그림자와 완벽한 반사가 특징이에요."
 swatch: ["#1B4F9C", "#D7263D", "#F2F2F2", "#F5C518", "#7FB2E5"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"ef1106ea"}
 ---

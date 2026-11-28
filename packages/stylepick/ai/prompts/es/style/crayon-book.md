@@ -4,8 +4,6 @@ dimension: style
 name: "Álbum ilustrado con crayones"
 summary: "Dibujo de álbum ilustrado con lápices de colores y crayones de cera: colores cálidos, formas ingenuas y grano del papel visible por todas partes."
 swatch: ["#FFF8EC", "#F2A541", "#E2574C", "#5BA4CF", "#7CB563"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"78a33885"}
 ---

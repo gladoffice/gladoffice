@@ -4,8 +4,6 @@ dimension: style
 name: "Vienna Secession"
 summary: "Flat gold leaf, checkerboards and square spirals set in a strict grid, with large plain fields beside dense ornament."
 swatch: ["#F4EFE3", "#C9A13B", "#1E1E1E", "#6E7B5A", "#B8B2A3"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

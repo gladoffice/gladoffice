@@ -4,8 +4,6 @@ dimension: style
 name: "Magazine"
 summary: "Le nom du magazine en grand sur une image à fond perdu, des doubles pages à grandes citations et des blancs réguliers."
 swatch: ["#FAF7F2", "#111111", "#E0352B", "#B9B1A6"]
-winsBack: [pagination-labels]
-finish: [matte]
 tier: short
 source: {"prompt":"1d45a626"}
 ---

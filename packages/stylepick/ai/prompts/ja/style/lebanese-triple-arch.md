@@ -4,8 +4,6 @@ dimension: style
 name: "レバノンの三連アーチ住宅"
 summary: "明るい海辺の光の中に、三連の尖頭アーチ窓、赤い瓦屋根、緑の鎧戸を備えた砂岩の住宅を描きます。"
 swatch: ["#E2C9A0", "#B5532F", "#4F7A5A", "#A9C9DC", "#F6F1E7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"13db4261"}
 ---

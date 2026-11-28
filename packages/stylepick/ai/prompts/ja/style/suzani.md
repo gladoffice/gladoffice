@@ -4,8 +4,6 @@ dimension: style
 name: "スザニ刺繍"
 summary: "染めていない綿布に、太陽のような大きな円盤と咲いた花を赤、ピンク、緑、濃青の絹糸で刺繍します。"
 swatch: ["#F1E6CF", "#C0272D", "#E07A8B", "#3E7D4F", "#1F2C5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d62ba81d"}
 ---

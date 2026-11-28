@@ -4,8 +4,6 @@ dimension: style
 name: "Diorama de jouets"
 summary: "Le sujet construit en miniature de table avec des jouets, du bois peint et du plastique, photographié de près avec une faible profondeur de champ."
 swatch: ["#F3EEE6", "#2B2A28", "#E2574C", "#3D8FC7", "#F2C14E"]
-winsBack: [real-imagery]
-finish: [matte]
 tier: short
 source: {"prompt":"675e097c"}
 ---

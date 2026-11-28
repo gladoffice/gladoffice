@@ -4,8 +4,6 @@ dimension: style
 name: "Dispositivos médicos"
 summary: "Renders precisos de productos sobre gris pálido, vistas explosionadas y azul gris con un color de señal, organizados como una ficha técnica."
 swatch: ["#F4F6F8", "#1E3A5F", "#8A99A8", "#00A6A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"14c62e1c"}
 ---

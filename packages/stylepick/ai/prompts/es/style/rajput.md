@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura rajput"
 summary: "Campos planos de rojo intenso, amarillo y verde, árboles redondeados y estilizados, pabellones blancos y nubes de monzón en espiral."
 swatch: ["#C8302A", "#F2B630", "#2E6B3A", "#F4EEDC", "#1F2A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"17e3497b"}
 ---

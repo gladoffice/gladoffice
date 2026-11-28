@@ -4,8 +4,6 @@ dimension: style
 name: "Emballage rétro thaï"
 summary: "Des étiquettes et boîtes en fer du milieu du siècle en aplats rouges, verts, or et crème, bordures à volutes, médaillons et animaux mascottes."
 swatch: ["#C62F2B", "#1F6B45", "#D6A83A", "#F2E8CF", "#1E2F5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"65f61bf7"}
 ---

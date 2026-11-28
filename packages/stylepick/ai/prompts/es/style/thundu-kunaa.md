@@ -4,8 +4,6 @@ dimension: style
 name: "Estera thundu kunaa"
 summary: "Esteras muy finas de tiras de juncia teñidas, tejidas en pequeños cuadros, zigzags y bandas de rombos precisos, en negro, marrón dorado y paja."
 swatch: ["#D9C59A", "#1C1B19", "#8C5A2B", "#B98A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"84dc5560"}
 ---

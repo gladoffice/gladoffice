@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura de adobe del Néyed"
 summary: "Muros de tierra ocre con almenas y respiraderos triangulares, y puertas de madera pintadas con triángulos geométricos de colores vivos."
 swatch: ["#C49A6C", "#9A7048", "#E3CDA8", "#2F6E8E", "#7B2E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c3e7c3a7"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Mono-ha"
 summary: "Raw stone, steel, timber and glass placed in quiet contact in an empty room, nothing carved or painted."
 swatch: ["#E9E6DF", "#8A857C", "#4A4A48", "#B08B62", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

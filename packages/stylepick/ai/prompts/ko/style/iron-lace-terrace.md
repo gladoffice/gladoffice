@@ -4,8 +4,6 @@ dimension: style
 name: "주철 레이스 테라스 하우스"
 summary: "주철 레이스 발코니 뒤로 좁은 빅토리아식 연립주택이 줄지어 서고, 투각 무늬가 스투코 벽에 그림자를 드리우는 풍경."
 swatch: ["#1E2A26", "#E8DFD0", "#6F7F6A", "#B79A73", "#3A3A3C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ba5ca5ef"}
 ---

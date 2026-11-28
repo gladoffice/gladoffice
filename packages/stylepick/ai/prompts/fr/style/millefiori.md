@@ -4,8 +4,6 @@ dimension: style
 name: "Verre millefiori"
 summary: "Des tranches de cannes de verre à motifs serrées comme de minuscules fleurs et étoiles, fondues en une surface brillante et translucide."
 swatch: ["#1D3E9E", "#D23A2F", "#F5F3EE", "#2BB3B1", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"77c4e419"}
 ---

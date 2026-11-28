@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura de Tigua"
 summary: "Esmalte vivo sobre piel de oveja: campos andinos escarpados como retales, un volcán nevado, casas de campo, llamas y cóndores, todo nítido."
 swatch: ["#3E9B4F", "#F2C230", "#2F6DB5", "#D9452B", "#F5EFE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1114d810"}
 ---

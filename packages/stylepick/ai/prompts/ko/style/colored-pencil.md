@@ -4,8 +4,6 @@ dimension: style
 name: "색연필"
 summary: "가는 색연필 선을 겹쳐 종이 위에서 색을 섞고, 부드럽고 사실적인 입체감과 흰 배경으로 표현해요."
 swatch: ["#FBF8F2", "#C25B4E", "#5E8C6A", "#4F6D9A", "#E3B85C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5caa1807"}
 ---

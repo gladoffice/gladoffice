@@ -4,8 +4,6 @@ dimension: style
 name: "ポルトガルの石畳"
 summary: "手で切り出した黒と白の小石を砂に据え、広場全体に大胆な波や模様を敷き詰めます。"
 swatch: ["#EDEAE2", "#1E1E1E", "#BDB7AC", "#6E6A63"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"58774a5c"}
 ---

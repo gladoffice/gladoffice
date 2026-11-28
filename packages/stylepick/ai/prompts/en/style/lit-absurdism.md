@@ -4,8 +4,6 @@ dimension: style
 name: "Theatre of the absurd"
 summary: "A bare stage, a country road and one leafless tree under flat shadowless light, deadpan and still."
 swatch: ["#D9D4C7", "#A9A496", "#6E6A60", "#2F2E2B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

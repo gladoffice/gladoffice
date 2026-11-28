@@ -4,8 +4,6 @@ dimension: style
 name: "Canal-house gables"
 summary: "Rows of tall, narrow brick houses with stepped and bell gables, white sash windows and hoisting beams over still canal water."
 swatch: ["#5A2E22", "#8C4A32", "#F2EEE6", "#1E2A2E", "#6F8A8C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

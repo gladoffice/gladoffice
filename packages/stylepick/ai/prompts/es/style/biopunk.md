@@ -4,8 +4,6 @@ dimension: style
 name: "Biopunk"
 summary: "Tejido vivo integrado en equipos de laboratorio: membranas húmedas con venas, verdes enfermizos y rosa crudo sobre blanco clínico."
 swatch: ["#1F2A22", "#7FA35A", "#C9D67A", "#8E3B4A", "#E8D9C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cca5f8b6"}
 ---

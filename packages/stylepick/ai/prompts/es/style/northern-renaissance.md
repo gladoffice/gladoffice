@@ -4,8 +4,6 @@ dimension: style
 name: "Renacimiento del norte"
 summary: "Veladuras al óleo con detalle microscópico: luz de ventana sobre latón, vidrio y pieles, y un paisaje diminuto visto por una ventana."
 swatch: ["#1A1714", "#7E1F1F", "#2F4F3A", "#C9A86B", "#E8DCC4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3ce8bd6d"}
 ---

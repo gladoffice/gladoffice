@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture practice"
 summary: "Black, white and concrete grey, large building photography and a strict grid that lets the work speak."
 swatch: ["#FFFFFF", "#111111", "#9A9893", "#D9D6D0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

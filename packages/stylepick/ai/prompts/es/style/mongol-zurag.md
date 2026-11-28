@@ -4,8 +4,6 @@ dimension: style
 name: "Mongol zurag"
 summary: "Un panorama de la estepa visto desde algo arriba, con pequeñas yurtas, rebaños y tareas cotidianas dispersas en colores minerales vivos y planos."
 swatch: ["#7FB3D5", "#6E9A4E", "#D9B26A", "#C0392B", "#F2EAD8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"15c22fa7"}
 ---

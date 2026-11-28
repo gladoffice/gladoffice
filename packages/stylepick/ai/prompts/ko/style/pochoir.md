@@ -4,8 +4,6 @@ dimension: style
 name: "포쇼아르"
 summary: "가는 검은 선화에 스텐실로 손채색하고, 평면적인 과슈 형태 안쪽에 두드려 만든 부드러운 농담을 넣어요."
 swatch: ["#F4EEDF", "#1C1C1C", "#2F6E8E", "#D9734E", "#E7C35A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7bf19d5f"}
 ---

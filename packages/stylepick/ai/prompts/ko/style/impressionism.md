@@ -4,8 +4,6 @@ dimension: style
 name: "인상주의"
 summary: "끊어져 보이는 선명한 붓질, 야외의 햇빛과 색을 띤 그림자를 현장에서 그린 표현."
 swatch: ["#F5EFDC", "#3B5B8C", "#E7A84B", "#8DB36A", "#C97B8E"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"1a971332"}
 ---

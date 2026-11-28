@@ -4,8 +4,6 @@ dimension: style
 name: "Maasai beadwork"
 summary: "Glass seed beads in flat concentric discs and bands, saturated blocks of red, white, blue, orange and green."
 swatch: ["#C62828", "#F5F2EA", "#1F5FA8", "#F28C28", "#2E8B57"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

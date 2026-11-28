@@ -4,8 +4,6 @@ dimension: style
 name: "가우시안 스플래팅"
 summary: "3D 가우시안 스플래팅 캡처예요. 중심은 실사 같고, 가장자리는 반투명 색 타원, 떠다니는 조각과 번짐으로 흩어지며 그 너머는 빈 공간이에요."
 swatch: ["#101114", "#C9B79C", "#5E7A6A", "#B8C7D9", "#D9708F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7ed96cda"}
 ---

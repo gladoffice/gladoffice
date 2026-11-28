@@ -4,8 +4,6 @@ dimension: style
 name: "New wave"
 summary: "Layered colour fields, halftone strips and tilted blocks that break the grid on purpose, with neon accents on black."
 swatch: ["#111111", "#FF3EA5", "#F6E94B", "#3B5BDB", "#EDEDED"]
-winsBack: []
-finish: [fluorescent]
 tier: short
 ---
 

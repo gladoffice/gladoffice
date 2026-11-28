@@ -4,8 +4,6 @@ dimension: style
 name: "고딕 소설"
 summary: "밤의 무너져 가는 저택에 촛불 켜진 창 하나와 오래된 권두 판화 같은 그림자를 그려요."
 swatch: ["#1B1A1F", "#3B3540", "#8C7B6B", "#D9C9A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5d7e9bd0"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Iluminación con geles de color"
 summary: "Dos luces duras con geles saturados pintan el motivo, incluidas las sombras, con tonos contrapuestos."
 swatch: ["#D7307A", "#F29A2E", "#2B3A8C", "#2A2629", "#F4E3EC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b6c65b76"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Krobo glass beads"
 summary: "Recycled-glass beads, opaque from fine powder and translucent from larger fragments, painted with dots, stripes and spirals and strung in uneven rows."
 swatch: ["#F2C53D", "#2A8C82", "#D64C3B", "#F4EEE2", "#2C3E7A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

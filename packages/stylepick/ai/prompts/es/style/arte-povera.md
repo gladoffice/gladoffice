@@ -4,8 +4,6 @@ dimension: style
 name: "Arte povera"
 summary: "Materiales humildes en bruto, como piedra, tela, tierra y cera, colocados con sencillez sobre un suelo desnudo y fotografiados sin artificios."
 swatch: ["#D8D2C4", "#8B7E6A", "#5A5A55", "#C9B48A", "#3C3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"db1e12e2"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Art brut"
 summary: "Des motifs obsessionnels au stylo bille, crayon de couleur et gouache qui comblent chaque vide, dans un espace plat et sans école."
 swatch: ["#2B2A6B", "#C8372D", "#E8C547", "#2E6B3A", "#F1E9D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"862261e2"}
 ---

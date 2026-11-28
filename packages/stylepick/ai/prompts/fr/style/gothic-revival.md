@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture néogothique"
 summary: "Des bâtiments civils du XIXᵉ siècle en brique rouge rayée de pierre claire, fenêtres en ogive, toits d’ardoise raides et crêtes de fer."
 swatch: ["#8E3B2E", "#D8CFC0", "#4A5059", "#C08A3E", "#2A2622"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cdaaeb0d"}
 ---

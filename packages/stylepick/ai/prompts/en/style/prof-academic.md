@@ -4,8 +4,6 @@ dimension: style
 name: "University and academia"
 summary: "Heritage colours, serif type and stone-and-library textures that carry the weight of long study."
 swatch: ["#F5F1E8", "#5B1A24", "#1F3A5F", "#B89B5E", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

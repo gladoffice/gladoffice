@@ -4,8 +4,6 @@ dimension: style
 name: "조각 창문틀"
 summary: "어두운 통나무 벽의 작은 창을 흰색과 하늘색으로 칠한 레이스 같은 목조 장식으로 둘러요."
 swatch: ["#F5F3EE", "#5C8FC4", "#3D6B4A", "#4A3A2C", "#2B2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"71581a7d"}
 ---

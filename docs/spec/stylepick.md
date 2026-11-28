@@ -136,8 +136,8 @@ and their colours come from the definition's swatch. An owner-reviewed search (2
 rule-based shortlist of 432 of 11,688 templates, two independent reviewers, the owner deciding
 where they differed) gave `pop-art` one template (a website, beside its `halftone-pop`) and
 `plush` one (a presentation); `liquid-chrome`, `liquid-glass`, `midcentury-graphic` and the
-look `masonry-layout` have none, and their coverage templates (8.1) come from the samples job. **Masonry** is a layout, not a style: an archetype in
-`data/layouts.json` with its prompt text in `ai/prompts/<lang>/layout/masonry.md`, the layout
+look `masonry-layout` have none, and their coverage templates (8.1) come from the samples job. **Masonry** is a layout, not a style: an archetype
+with its prompt text in `ai/prompts/<lang>/layout/masonry.md`, the layout
 option `masonry` in `data/items/layout.json` (4.2; it leans to the `masonry` archetype in the style
 prompts), and the template look `masonry-layout` (group `layout`, template-semantics.md, Styles and
 looks) with names in every language in `data/look-labels.json` and `packages/templates/looks/`.
@@ -1892,6 +1892,15 @@ and its fonts`, `the export is deterministic`, `the command writes the folders a
   2026-11-28 with its tests and the ten profile snapshots, because nothing in GladOffice used it;
   the baseline rules (`ai/prompts/<lang>/base/`) and `data/bans.json` went with it. The commit
   before the deletion holds their clean-room text, should a STYLE.md export come back.
+  What only that engine read went the same day (`chore/stylepick-sweep`): the `winsBack` and
+  `finish` front matter lines of the style fragments and their finish check; the fragment
+  dimensions `scheme`, `tone`, `finish` and `voice` (what remains: `style`, `temperament`,
+  `layout`, `density`, `shape`, `motion`); `data/compat.json`, `voices.json`, `themes.json`,
+  `layouts.json` and `content.json`; the quiz rounds, finishes and ink rules of `color.json`,
+  `winsBack` in `shapes.json` and the voice and finish names in `names.json`. The picture
+  themes are those `stimuli/plan.json` holds (still and scene). Test:
+  `the fragments keep only the dimensions and front matter the prompts read`; the style prompts,
+  briefs and static data are byte-identical before and after.
 
 ## 10. Languages and licences
 

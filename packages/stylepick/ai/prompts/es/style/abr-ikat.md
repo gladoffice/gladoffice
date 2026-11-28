@@ -4,8 +4,6 @@ dimension: style
 name: "Ikat de Asia Central"
 summary: "Seda con urdimbre teñida por reserva y grandes motivos audaces de bordes quebrados en cortas vetas verticales, en magenta, azafrán, esmeralda e índigo."
 swatch: ["#C2185B", "#F2A900", "#0F7B5F", "#24306E", "#F4EFE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dfee0f1d"}
 ---

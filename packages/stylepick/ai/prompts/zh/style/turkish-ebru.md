@@ -4,8 +4,6 @@ dimension: style
 name: "土耳其水拓画"
 summary: "颜料浮在稠水面上，用针和梳拉出波纹与漩涡再拓到纸上，靛蓝、茜红和赭黄。"
 swatch: ["#F1E9D8", "#1F3F7A", "#B33A3A", "#D9A441", "#3F7F6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"218de8fd"}
 ---

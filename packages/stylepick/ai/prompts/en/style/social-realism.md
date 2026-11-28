@@ -4,8 +4,6 @@ dimension: style
 name: "Social realism"
 summary: "Everyday work and city streets in sturdy simplified forms, outlined like a mural, in sober umber and slate."
 swatch: ["#D8CFBE", "#5A5246", "#8A6A4A", "#3F4A52", "#A4473A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Maisons du Renouveau bulgare"
 summary: "Étages de bois en encorbellement sur des consoles courbes au-dessus de la pierre, oriels symétriques, larges avant-toits, façades bleues, sang-de-bœuf ou ocre."
 swatch: ["#2C4A8C", "#B23A2E", "#E1A93A", "#F2E8D5", "#4A3A2C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6b7baab"}
 ---

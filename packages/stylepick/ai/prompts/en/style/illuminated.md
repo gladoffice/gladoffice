@@ -4,8 +4,6 @@ dimension: style
 name: "Illuminated manuscript"
 summary: "A miniature on vellum: burnished gold ground, ultramarine and vermilion, flat space and a climbing vine border."
 swatch: ["#EFE3C8", "#C9A23F", "#2B3F94", "#C8372D", "#3E6B3A"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

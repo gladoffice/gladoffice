@@ -4,8 +4,6 @@ dimension: style
 name: "Fotografía en película de color"
 summary: "Aspecto cálido de negativo de color de 35 mm: grano fino, contraste suave, halación tenue y encuadre de instantánea."
 swatch: ["#EADBC0", "#C7894E", "#7D8F6A", "#3E5361"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6a92e1db"}
 ---

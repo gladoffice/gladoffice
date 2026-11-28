@@ -4,8 +4,6 @@ dimension: style
 name: "Generación perdida"
 summary: "Una terraza de café de los años veinte bajo el sol intenso de la tarde: dos bebidas a medio terminar, papeles en blanco doblados y un billete de tren."
 swatch: ["#F0E4C8", "#2F4B5C", "#B5523B", "#8D9A82", "#2A2723"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"276b9652"}
 ---

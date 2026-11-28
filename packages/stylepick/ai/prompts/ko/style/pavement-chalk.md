@@ -4,8 +4,6 @@ dimension: style
 name: "노면 초크 아트"
 summary: "거친 회색 아스팔트에 선명한 초크와 소프트 파스텔을 손으로 문질러 모든 색 아래 돌 알갱이가 드러나게 해요."
 swatch: ["#6F6E6B", "#F2C14E", "#3FA7D6", "#E4572E", "#F5F1E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1bb326d8"}
 ---

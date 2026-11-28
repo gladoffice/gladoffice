@@ -4,8 +4,6 @@ dimension: style
 name: "Biedermeier"
 summary: "Interiores domésticos tranquilos con muebles claros de cerezo y abedul, curvas sencillas, paredes rayadas y una luz suave verde y amarillo mantequilla."
 swatch: ["#C98B5A", "#F2E6C8", "#A7B98C", "#E8C76A", "#2B2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9489f198"}
 ---

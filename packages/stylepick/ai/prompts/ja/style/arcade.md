@@ -4,8 +4,6 @@ dimension: style
 name: "1980年代のアーケード"
 summary: "純黒の上に発光するベクター線か粗いピクセルスプライトを置き、走査線と淡い蛍光体のにじみを添えます。"
 swatch: ["#000000", "#00E5FF", "#FF2E88", "#FFE600", "#39FF14"]
-winsBack: [glow, cyan-neon-on-black, pure-black]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"d1027e0f"}
 ---

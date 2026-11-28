@@ -4,8 +4,6 @@ dimension: style
 name: "Mecha"
 summary: "Robots gigantes pilotados con armadura de superficies duras, líneas de paneles y franjas de peligro, vistos desde abajo para mostrar su escala imponente."
 swatch: ["#E8E6E1", "#2F4B8C", "#C8362B", "#F2C230", "#3A3D42"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7e9cea05"}
 ---

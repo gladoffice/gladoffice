@@ -4,8 +4,6 @@ dimension: style
 name: "Origami"
 summary: "Modelos de papel plegado con pliegues nítidos en hojas de un solo color, iluminados suavemente para distinguir cada faceta como un plano."
 swatch: ["#F2EFEA", "#D94F3D", "#2F5D8A", "#E8B647", "#BDB7AD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5b976ec7"}
 ---

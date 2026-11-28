@@ -4,8 +4,6 @@ dimension: style
 name: "Oda árabe clásica del desierto"
 summary: "Huellas de un campamento abandonado en arena ondulada por el viento, piedras de hogar ennegrecidas y un rastro de camello hacia una cresta lejana."
 swatch: ["#EBD7B0", "#C99A5B", "#8A5A35", "#B9C7D2", "#3A2F27"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4c42bb13"}
 ---

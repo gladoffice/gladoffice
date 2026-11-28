@@ -4,8 +4,6 @@ dimension: style
 name: "Maison d’hôtes"
 summary: "Couleurs terreuses du lieu, chaque chambre photographiée en lumière naturelle, une carte dessinée à la main et un mot de l’hôte."
 swatch: ["#F2ECE2", "#A9714B", "#6E7F5C", "#3A342E", "#D9C3A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1262c645"}
 ---

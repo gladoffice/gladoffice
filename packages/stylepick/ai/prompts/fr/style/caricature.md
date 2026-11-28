@@ -4,8 +4,6 @@ dimension: style
 name: "Caricature"
 summary: "Les traits les plus marquants du sujet démesurément grossis, une encre souple et des lavis libres."
 swatch: ["#FBF6EC", "#1E1B18", "#E8B07A", "#D9534F", "#6FA8DC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d0871613"}
 ---

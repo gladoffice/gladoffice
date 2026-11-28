@@ -4,8 +4,6 @@ dimension: style
 name: "Surrealist poetry"
 summary: "An exquisite-corpse drawing on paper folded in three, mismatched parts joined only at the creases."
 swatch: ["#EFE9DC", "#232326", "#3E6FA8", "#C9583A", "#B9B2A2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Barcas luzzu de Malta"
 summary: "Barcas de pesca de madera con dos extremos puntiagudos y bandas brillantes azules, amarillas, rojas y verdes en un puerto de piedra caliza al sol."
 swatch: ["#1C64B5", "#F2C433", "#D4352B", "#2E8A57", "#F4F1E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1b1706f9"}
 ---

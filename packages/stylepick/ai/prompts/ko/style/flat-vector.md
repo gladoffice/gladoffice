@@ -4,8 +4,6 @@ dimension: style
 name: "플랫 벡터"
 summary: "단순화한 기하학 형태를 쓰고 윤곽과 그라데이션 없이 5색과 차분한 여백으로 구성해요."
 swatch: ["#F7F5F0", "#22313F", "#E4572E", "#29A19C", "#F3A712"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"809a2243"}
 ---

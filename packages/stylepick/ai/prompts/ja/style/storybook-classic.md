@@ -4,8 +4,6 @@ dimension: style
 name: "クラシックな童話挿絵"
 summary: "細いペンのクロスハッチングに透明な水彩を重ね、色あせたモスグリーンと赤褐色で穏やかな空想の世界を描きます。"
 swatch: ["#F4ECD8", "#8C5A3C", "#6E8B6B", "#B85C4A", "#2E2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"81bc50e6"}
 ---

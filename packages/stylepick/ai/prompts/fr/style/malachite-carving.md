@@ -4,8 +4,6 @@ dimension: style
 name: "Malachite sculptée"
 summary: "Pierre verte polie aux bandes concentriques, du menthe pâle au presque noir, taillée en formes simples et arrondies."
 swatch: ["#0F3B2A", "#1F7A4F", "#5FBF8C", "#B8E6CC", "#F2F0EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f13966d"}
 ---

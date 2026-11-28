@@ -4,8 +4,6 @@ dimension: style
 name: "Retrofuturismo"
 summary: "El mañana imaginado por los años 1960: aletas cromadas, cúpulas de burbuja y curvas suaves bajo un cielo pastel soleado."
 swatch: ["#F2E3C6", "#E8846B", "#5FB3B3", "#C7CCD1", "#2F4858"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"ad34b073"}
 ---

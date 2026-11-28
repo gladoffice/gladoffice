@@ -4,8 +4,6 @@ dimension: style
 name: "댄스홀 간판"
 summary: "굵은 윤곽선의 손그림 평면 형태와 쌓아 올린 스피커 박스를 검은 판 위에 형광 분홍, 노랑, 초록으로 그린 표현."
 swatch: ["#111111", "#FF2BA6", "#FFE21F", "#2BD94A", "#FF6A13"]
-winsBack: []
-finish: [fluorescent]
 tier: short
 source: {"prompt":"ee9a2b5b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "キュビスム"
 summary: "物を重なり合う面に分解し、複数の角度から同時に見た姿を、落ち着いた黄土色やグレーで描きます。"
 swatch: ["#E9E1D0", "#2E2A26", "#A47E4E", "#7D7A70", "#5B6E6A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"ee7d68bb"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Tapiz ryijy"
 summary: "Un tapiz de lana anudada de pelo largo: grandes formas sencillas en rojos, azules y ocres mezclados cuyos bordes se difuminan en el pelo."
 swatch: ["#8E2A2A", "#2C3E6B", "#C98B2E", "#4F6B3A", "#E7D7B5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d0ed04ec"}
 ---

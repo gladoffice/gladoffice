@@ -4,8 +4,6 @@ dimension: style
 name: "Tenango embroidery"
 summary: "Animals, birds and flowering plants filled with dense crossed Tenango stitches on white cotton, each motif one flat colour, no outlines."
 swatch: ["#FAF8F3", "#D2246B", "#1F8A70", "#F2A93B", "#3B4BA8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

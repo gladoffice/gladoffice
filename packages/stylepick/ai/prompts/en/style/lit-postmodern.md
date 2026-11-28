@@ -4,8 +4,6 @@ dimension: style
 name: "Postmodern fiction"
 summary: "A collage of mismatched fragments, frames inside frames, and a picture that knows it is a picture."
 swatch: ["#F2EFE8", "#1F1F1F", "#E0442E", "#2E6FD9", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

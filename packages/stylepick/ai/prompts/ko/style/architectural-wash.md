@@ -4,8 +4,6 @@ dimension: style
 name: "건축 워시 렌더링"
 summary: "크림색 종이에 정밀한 먹선 입면도를 그리고 45도 투영 그림자를 단계적인 투명 워시로 표현해요."
 swatch: ["#F1ECDF", "#2E2B28", "#8D8A84", "#C6C0B4", "#A9B6BE"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4225b2c7"}
 ---

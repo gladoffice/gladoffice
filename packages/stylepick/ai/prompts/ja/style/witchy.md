@@ -4,8 +4,6 @@ dimension: style
 name: "居心地のよい魔女の部屋"
 summary: "暮らしの気配がある小屋の作業室に、乾燥ハーブ、瓶、ろうそくを置き、琥珀色の光と夕暮れの紫で描きます。"
 swatch: ["#2E2438", "#5B4A6B", "#8A9A6B", "#C79A5B", "#EADBC4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9f406232"}
 ---

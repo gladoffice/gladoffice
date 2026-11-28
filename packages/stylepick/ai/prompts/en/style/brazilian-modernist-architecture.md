@@ -4,8 +4,6 @@ dimension: style
 name: "Brazilian modernist architecture"
 summary: "Free-curving white concrete on slender pilotis, brise-soleil and cobogó screens casting patterned shade, blue-and-white tile murals."
 swatch: ["#F4F4F0", "#2F5FA8", "#2E6B3E", "#D9D4C7", "#1E1E1E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

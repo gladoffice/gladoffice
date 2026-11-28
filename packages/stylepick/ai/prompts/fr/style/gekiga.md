@@ -4,8 +4,6 @@ dimension: style
 name: "Gekiga"
 summary: "La bande dessinée dramatique japonaise des années 1960-1970 : encre noire lourde, proportions réalistes, ombres au pinceau sec, rues nocturnes et cadrages de cinéma."
 swatch: ["#F0EBE0", "#141414", "#5C5C5C", "#A8A39A", "#8A2A22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"82d22b3d"}
 ---

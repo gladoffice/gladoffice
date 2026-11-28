@@ -4,8 +4,6 @@ dimension: style
 name: "히스패닉 모데르니스모"
 summary: "대리석 난간 아래 푸른 호수의 흰 백조, 백합과 진주, 세기말의 금빛 장식."
 swatch: ["#F4EFE4", "#4F7FC0", "#A9C4E6", "#C8A54E", "#2F3550"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"c8d2df04"}
 ---

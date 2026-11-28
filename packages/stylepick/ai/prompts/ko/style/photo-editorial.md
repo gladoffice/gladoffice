@@ -4,8 +4,6 @@ dimension: style
 name: "자연광 에디토리얼 사진"
 summary: "창문 빛으로 비춘 차분하고 솔직한 사진에 실제 재질과 부드러운 그림자를 보여 줘요."
 swatch: ["#F2EEE8", "#3A3632", "#A89F94", "#7C8B74", "#C9A27E"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"7875233f"}
 ---

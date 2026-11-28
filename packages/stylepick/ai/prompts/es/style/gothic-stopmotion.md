@@ -4,8 +4,6 @@ dimension: style
 name: "Stop motion gótico"
 summary: "Marionetas larguiruchas, rayas, arquitectura torcida y una paleta azul grisácea de luz de luna, entre lo caprichoso y lo inquietante."
 swatch: ["#1A1E26", "#9AA5B4", "#D8DEE6", "#5E4B6B", "#C9A24A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"41f57c97"}
 ---

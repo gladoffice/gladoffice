@@ -4,8 +4,6 @@ dimension: style
 name: "Newsprint halftone"
 summary: "Coarse single-black halftone dots on yellowing newsprint, with ink spread, show-through and slightly blurred screens."
 swatch: ["#E8E0C9", "#3A3835", "#7D7A72", "#BDB59F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

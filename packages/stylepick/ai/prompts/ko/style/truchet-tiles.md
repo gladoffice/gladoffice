@@ -4,8 +4,6 @@ dimension: style
 name: "트뤼셰 타일"
 summary: "같은 원호 타일을 격자로 놓고 무작위로 돌려 원호가 끝없이 굽이치는 길로 이어지게 해요."
 swatch: ["#F3EDE2", "#1D3557", "#E76F51", "#2A9D8F"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"700b47bf"}
 ---

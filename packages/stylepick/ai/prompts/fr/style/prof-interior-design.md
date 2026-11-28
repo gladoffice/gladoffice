@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture intérieure"
 summary: "Pièces photographiées de face en lumière douce, gros plans de matières, neutres chauds et typographie discrète, comme des doubles pages de magazine."
 swatch: ["#EFEAE3", "#B9A48C", "#4A4038", "#6F7F6A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9a48fbd1"}
 ---

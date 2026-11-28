@@ -4,8 +4,6 @@ dimension: style
 name: "Engraved calabash"
 summary: "Halved gourds covered in scratched and burnt geometric rosettes, zigzags and birds, dark lines on honey-yellow rind."
 swatch: ["#D9A441", "#8A5A2B", "#3B2414", "#EFD9A6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

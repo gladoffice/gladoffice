@@ -4,8 +4,6 @@ dimension: style
 name: "Marqueterie"
 summary: "Une image assemblée en placages choisis pour leur teinte et leur fil, ombrée par des bords brûlés."
 swatch: ["#E8D3A8", "#C08A4B", "#6B3F22", "#2A1C14", "#B57B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3352d2b4"}
 ---

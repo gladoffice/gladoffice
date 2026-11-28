@@ -4,8 +4,6 @@ dimension: style
 name: "Pop halftone print"
 summary: "Large visible halftone dots, flat bold colour and a thick key line, with comic-print energy."
 swatch: ["#FFF6E5", "#111111", "#E63A2E", "#1E5BD8", "#FFD23F"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

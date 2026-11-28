@@ -4,8 +4,6 @@ dimension: style
 name: "창작판화"
 summary: "작가가 직접 새긴 목판화. 대담하고 단순한 형태, 드러난 나뭇결과 손으로 문질러 찍은 흙빛."
 swatch: ["#EFE7D6", "#1F1F1F", "#2F5D7C", "#C2502E", "#B9A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"af2480e1"}
 ---

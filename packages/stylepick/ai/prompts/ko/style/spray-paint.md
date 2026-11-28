@@ -4,8 +4,6 @@ dimension: style
 name: "스프레이 페인트"
 summary: "거친 벽 위의 스프레이 페인트. 겹친 단색면, 부드러운 분사 번짐, 스텐실처럼 또렷한 일부 경계와 몇 줄의 흐름 자국."
 swatch: ["#2B2B2E", "#FF4F79", "#2FD3C6", "#FFD23F", "#8A8D91"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d97505f4"}
 ---

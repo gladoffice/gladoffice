@@ -4,8 +4,6 @@ dimension: style
 name: "Tissage acheik birman"
 summary: "Une soie tissée en vagues ondulantes et crochets imbriqués, bande après bande de couleurs vives aux bords en escalier."
 swatch: ["#7B1E3A", "#E0A526", "#2E6E8E", "#3F8A4A", "#F3E6D3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1803229b"}
 ---

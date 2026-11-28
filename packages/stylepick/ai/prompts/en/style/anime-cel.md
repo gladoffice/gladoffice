@@ -4,8 +4,6 @@ dimension: style
 name: "Cel animation"
 summary: "A 1990s cel still: clean ink lines, flat fills with one hard shadow tone, over a hand-painted background."
 swatch: ["#8EC5E8", "#F4E3C9", "#7D7AA8", "#2A2A2A", "#D9473C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "チーの葦すだれ"
 summary: "草原の葦を立てて並べ、各茎に色付きの羊毛を巻き、細い縦縞を伴う羊角模様と菱形を組み上げます。"
 swatch: ["#D8C08E", "#A3262A", "#D98E2B", "#1E1A18", "#F2E7D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fc6dee10"}
 ---

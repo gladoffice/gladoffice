@@ -4,8 +4,6 @@ dimension: style
 name: "신파라오 부흥 양식"
 summary: "20세기 초 이집트 부흥 양식으로, 연꽃과 파피루스 기둥, 오목한 코니스, 기하학 프리즈를 사암색·청금석색·금색으로 표현해요."
 swatch: ["#D9C29A", "#1F4E8C", "#3FA7A0", "#C9A24A", "#1E1E1E"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"a138b077"}
 ---

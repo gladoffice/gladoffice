@@ -4,8 +4,6 @@ dimension: style
 name: "Sculpture tembé sur bois"
 summary: "Rubans entrelacés symétriques en bas-relief sur pagaies, tabourets et panneaux, peints rouge, jaune, blanc et noir, clous de laiton."
 swatch: ["#C2311F", "#E8B923", "#F4EFE4", "#1C1A17", "#8A5A34"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bead263f"}
 ---

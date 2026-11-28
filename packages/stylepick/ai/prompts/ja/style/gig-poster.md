@@ -4,8 +4,6 @@ dimension: style
 name: "シルクスクリーンのライブポスター"
 summary: "3色か4色のベタのインク、重ね刷りの色、わずかな版ずれ、粒状感によるシルクスクリーン表現。"
 swatch: ["#F1E9D8", "#E4572E", "#1D3557", "#F2C14E", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4c99b74e"}
 ---

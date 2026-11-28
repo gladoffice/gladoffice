@@ -4,8 +4,6 @@ dimension: style
 name: "Biedermeier"
 summary: "Des intérieurs domestiques paisibles, meubles de merisier et de bouleau clairs, courbes simples, murs rayés, vert tendre et jaune beurre."
 swatch: ["#C98B5A", "#F2E6C8", "#A7B98C", "#E8C76A", "#2B2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9489f198"}
 ---

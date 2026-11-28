@@ -4,8 +4,6 @@ dimension: style
 name: "絞り染め"
 summary: "布を縛り、折り、縫って行う藍の防染。筋、格子、点の縁が柔らかくにじみます。"
 swatch: ["#1B2A52", "#34558B", "#8FA8C8", "#F3F4F1"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9d289a3e"}
 ---

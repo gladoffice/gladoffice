@@ -4,8 +4,6 @@ dimension: style
 name: "Shader en raymarching"
 summary: "Des formes lisses qui fusionnent, répétées à l’infini jusque dans un brouillard coloré, ombres douces et occlusion."
 swatch: ["#101828", "#F2E9DC", "#E26D5A", "#6EC5B8", "#3C4C7A"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"e4ddab7d"}
 ---

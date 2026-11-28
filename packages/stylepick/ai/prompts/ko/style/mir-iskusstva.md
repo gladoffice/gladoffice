@@ -4,8 +4,6 @@ dimension: style
 name: "미르 이스쿠스트바(예술 세계)"
 summary: "향수를 자아내는 무대 같은 공원 장면이에요. 과슈로 그린 황혼 하늘 앞의 검은 실루엣, 섬세한 잉크 장식, 차분한 장밋빛과 금색을 사용해요."
 swatch: ["#2A2A33", "#C9877F", "#C9A55A", "#5E6A7A", "#EFE4D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c71acfa4"}
 ---

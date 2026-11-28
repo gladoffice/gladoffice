@@ -4,8 +4,6 @@ dimension: style
 name: "かわいい系"
 summary: "丸くふっくらした形、物に付いた小さな点の顔、パステル色、少数のきらめきで作る表現。"
 swatch: ["#FFF4F7", "#4A3B4F", "#FFB3C7", "#A8E0D8", "#FFE29A"]
-winsBack: [emoji-icons, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"3936dfbd"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "建筑事务所"
 summary: "黑、白、清水混凝土灰，大幅建筑摄影和严格的栅格，让作品自己说话。"
 swatch: ["#FFFFFF", "#111111", "#9A9893", "#D9D6D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4a140cb7"}
 ---

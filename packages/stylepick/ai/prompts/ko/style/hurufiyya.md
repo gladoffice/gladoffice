@@ -4,8 +4,6 @@ dimension: style
 name: "후루피야"
 summary: "아무 글자도 이루지 않는 커다란 서예적 동작으로 추상화를 만들고, 흙빛 바탕에 금색을 더해요."
 swatch: ["#EDE3CF", "#2A2522", "#B8862F", "#8C4A2F", "#5E6B5A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"5181302d"}
 ---

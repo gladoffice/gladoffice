@@ -4,8 +4,6 @@ dimension: style
 name: "ポストアポカリプスの荒野"
 summary: "草と塵に覆われた廃墟、錆びた機械、廃材の住まいが、かすむ黄土色の空の下に広がります。"
 swatch: ["#C9A46A", "#8A5A35", "#5D5A4E", "#9AA07A", "#E3D6B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2968b457"}
 ---

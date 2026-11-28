@@ -4,8 +4,6 @@ dimension: style
 name: "马耳他彩绘渔船"
 summary: "两头尖的木渔船涂蓝黄红绿亮漆色带，停在阳光下的石灰岩港湾。"
 swatch: ["#1C64B5", "#F2C433", "#D4352B", "#2E8A57", "#F4F1E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1b1706f9"}
 ---

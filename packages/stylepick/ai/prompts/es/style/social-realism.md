@@ -4,8 +4,6 @@ dimension: style
 name: "Realismo social"
 summary: "Trabajo cotidiano y calles urbanas en formas robustas y simplificadas, perfiladas como un mural, en tonos sobrios de tierra de sombra y pizarra."
 swatch: ["#D8CFBE", "#5A5246", "#8A6A4A", "#3F4A52", "#A4473A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc2b689b"}
 ---

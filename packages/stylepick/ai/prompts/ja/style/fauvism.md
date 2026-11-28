@@ -4,8 +4,6 @@ dimension: style
 name: "フォーヴィスム"
 summary: "野性的で自然に縛られない純色を、幅広い平坦な筆致で置きます。赤い木、緑の空、オレンジの影を描きます。"
 swatch: ["#E23B2E", "#F2A93B", "#2E6FD1", "#3FA65A", "#D24FA0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3e90d895"}
 ---

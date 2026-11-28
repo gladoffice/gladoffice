@@ -4,8 +4,6 @@ dimension: style
 name: "Airline"
 summary: "A white fuselage, one bold tail-fin livery, boarding-pass grids and thin route arcs carry the brand from aircraft to app."
 swatch: ["#F5F6F8", "#14315E", "#D2492A", "#9AA3B2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

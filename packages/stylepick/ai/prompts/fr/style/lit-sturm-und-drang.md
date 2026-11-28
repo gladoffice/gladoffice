@@ -4,8 +4,6 @@ dimension: style
 name: "Sturm und Drang"
 summary: "Une tempête qui déchire une chênaie au-dessus d’un torrent, la foudre sur un rocher, tout en diagonales violentes."
 swatch: ["#1C1F22", "#3D4A3A", "#8A4A2A", "#C9B98F", "#6A7580"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0c6faeb8"}
 ---

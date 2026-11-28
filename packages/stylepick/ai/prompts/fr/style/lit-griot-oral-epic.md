@@ -4,8 +4,6 @@ dimension: style
 name: "Épopée orale des griots mandingues"
 summary: "Une kora contre un mur de banco au crépuscule, un feu sous un baobab, le vaste horizon du Sahel."
 swatch: ["#E2C08D", "#B5652F", "#6A3B22", "#2C2A26", "#D9B44A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0c44522b"}
 ---

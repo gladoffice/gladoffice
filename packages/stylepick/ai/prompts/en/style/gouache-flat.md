@@ -4,8 +4,6 @@ dimension: style
 name: "Flat gouache"
 summary: "Opaque, matte shapes in a few colours, simplified like a mid-century picture book."
 swatch: ["#F3EBDD", "#2E4A5A", "#D9663B", "#E9B949", "#6F9A7A"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

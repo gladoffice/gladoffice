@@ -4,8 +4,6 @@ dimension: style
 name: "Egyptian tomb painting"
 summary: "Flat forms in strict profile arranged in horizontal bands, painted in ochre, lapis blue and malachite green on plaster."
 swatch: ["#E9DCC0", "#B5532E", "#D9A441", "#2C5BA0", "#3F8C6E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

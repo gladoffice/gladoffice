@@ -4,8 +4,6 @@ dimension: style
 name: "レトロサーフ"
 summary: "日に焼けた1960年代のサーフカルチャー。ストライプのロングボード、巻き上がる手描きの波、ティール、コーラル、砂色が特徴です。"
 swatch: ["#3E9C9A", "#F08A6B", "#E9D8B4", "#F6F1E4", "#1F4E6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"151e1b41"}
 ---

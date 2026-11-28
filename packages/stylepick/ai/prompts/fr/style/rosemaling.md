@@ -4,8 +4,6 @@ dimension: style
 name: "Rosemaling"
 summary: "Rinceaux en C et en S, acanthes et fleurs stylisées en couleurs populaires sourdes, peints sur bois."
 swatch: ["#2F5D62", "#8E3B2F", "#C99A45", "#EADFC7", "#7C9CB5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e0a32e1a"}
 ---

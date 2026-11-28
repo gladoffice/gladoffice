@@ -4,8 +4,6 @@ dimension: style
 name: "Frutiger Aero"
 summary: "青空、緑の草、澄んだ水、泡を使い、すべてを濡れた光沢、白いハイライト、アクアのグラデーションで表します。"
 swatch: ["#7FD3F7", "#2E9BE0", "#7BC74D", "#E8F7FF", "#FFFFFF"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"415eb887"}
 ---

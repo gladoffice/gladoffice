@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura de carretas sicilianas"
 summary: "Madera tallada cubierta de extremo a extremo de esmalte brillante rojo y amarillo: paneles enmarcados, bordes de volutas y rombos, ruedas pintadas."
 swatch: ["#D12A2A", "#F2C21B", "#1F5FB0", "#2E8B47", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1d7bb7d4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Escuela del río Hudson"
 summary: "Vastos valles luminosos vistos desde una altura rocosa, con detalle fino delante y bruma dorada hacia el horizonte."
 swatch: ["#F1D9A0", "#C98B3E", "#4F6B3A", "#7A93A8", "#3B2F25"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5c9bf53f"}
 ---

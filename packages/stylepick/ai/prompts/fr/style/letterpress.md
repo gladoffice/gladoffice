@@ -4,8 +4,6 @@ dimension: style
 name: "Typographie au plomb"
 summary: "Fleurons, filets et formes de caractères en bois pressés profondément dans un épais papier coton, encrage un peu irrégulier, deux couleurs en aplat."
 swatch: ["#F6F1E7", "#1F1D1B", "#C8372D", "#2E4E7E", "#D9D2C3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7824152d"}
 ---

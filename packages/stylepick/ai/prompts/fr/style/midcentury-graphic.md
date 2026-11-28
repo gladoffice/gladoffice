@@ -4,8 +4,6 @@ dimension: style
 name: "Design graphique mid-century"
 summary: "Le design imprimé et de produit de 1945 à 1965 : formes géométriques plates, abstraction enjouée, lettres faites à la main et papier texturé en moutarde, bleu canard, orange et olive sur fond crème."
 swatch: ["#F3EAD3", "#2A2622", "#1F7A7A", "#D9932B", "#D2572B"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"734fe02a"}
 ---

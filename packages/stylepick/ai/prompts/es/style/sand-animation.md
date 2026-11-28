@@ -4,8 +4,6 @@ dimension: style
 name: "Animación de arena"
 summary: "Imágenes dibujadas con los dedos en arena sobre una mesa de vidrio retroiluminada: luz ámbar cálida en capas finas, masas oscuras y granulosas, bordes suaves."
 swatch: ["#1C140E", "#5A3A22", "#C98A3E", "#F2C46D", "#FFF1C9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a632f179"}
 ---

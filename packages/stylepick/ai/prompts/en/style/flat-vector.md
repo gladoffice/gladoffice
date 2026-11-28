@@ -4,8 +4,6 @@ dimension: style
 name: "Flat vector"
 summary: "Simplified geometric shapes, no outlines, no gradients, five colours and calm negative space."
 swatch: ["#F7F5F0", "#22313F", "#E4572E", "#29A19C", "#F3A712"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 ---
 

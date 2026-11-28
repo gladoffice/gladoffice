@@ -4,8 +4,6 @@ dimension: style
 name: "Máscaras de carnaval vejigante"
 summary: "Máscaras de carnaval de papel maché cubiertas de cuernos, pintadas con puntos y rayas rojos, amarillos, negros y verdes."
 swatch: ["#E02A2A", "#F6CE1F", "#141414", "#2A9D4B", "#F5F2EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4d43cc41"}
 ---

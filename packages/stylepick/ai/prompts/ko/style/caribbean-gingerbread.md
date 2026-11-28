@@ -4,8 +4,6 @@ dimension: style
 name: "카리브해 진저브레드 주택"
 summary: "카리브해 목조 베란다와 처마의 톱질 투각 장식에 가파른 지붕과 루버 덧문을 더하고 햇볕에 바랜 청록, 코럴, 레몬색으로 칠해요."
 swatch: ["#4FB3B0", "#F28C6B", "#F5DE6A", "#F7F5EF", "#6C7A80"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2374cc83"}
 ---

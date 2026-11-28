@@ -4,8 +4,6 @@ dimension: style
 name: "Pub irlandais"
 summary: "Bois sombre sculpté, laiton et vert bouteille sous une lumière ambrée basse, cadrage serré et intime."
 swatch: ["#2A1C14", "#5C3A22", "#1F4D3A", "#C9A24A", "#E8C98A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"162472e5"}
 ---

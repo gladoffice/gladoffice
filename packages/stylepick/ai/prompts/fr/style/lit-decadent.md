@@ -4,8 +4,6 @@ dimension: style
 name: "Décadentisme"
 summary: "Orchidées de serre, fruits trop mûrs et pierres éparses dans une pièce de velours noir, sous une seule lampe."
 swatch: ["#120E10", "#3A1F2E", "#5C6B2E", "#B8963E", "#D9C2B0"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"062d860b"}
 ---

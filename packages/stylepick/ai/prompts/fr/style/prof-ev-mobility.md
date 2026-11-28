@@ -4,8 +4,6 @@ dimension: style
 name: "Véhicules électriques et mobilité"
 summary: "Blanc et gris clair lumineux avec un accent électrique, véhicules épurés dans des rues en plein jour, cartes et autonomie présentées comme une appli."
 swatch: ["#F6F7F8", "#D9DDE1", "#1C1F24", "#21C7A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"316e1c2f"}
 ---

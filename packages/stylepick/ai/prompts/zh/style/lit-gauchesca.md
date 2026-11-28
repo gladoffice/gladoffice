@@ -4,8 +4,6 @@ dimension: style
 name: "高乔文学"
 summary: "黄昏无边的潘帕草原，一棵孤零零的翁布树，土坯屋旁的篝火、马黛壶和吉他。"
 swatch: ["#E6D3A8", "#9C7A45", "#5C6B3A", "#7A3B26", "#2B2722"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6e2675d6"}
 ---

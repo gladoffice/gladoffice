@@ -4,8 +4,6 @@ dimension: style
 name: "Maison moderniste du milieu du siècle"
 summary: "Un pavillon bas à poteaux et poutres, toit plat, murs de verre, lambris de noyer et mobilier moutarde et olive."
 swatch: ["#D9A43B", "#7A7A3A", "#8B5A34", "#F2EBDD", "#3F6A75"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e745b8b6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Real estate"
 summary: "Bright interiors and facades in warm daylight, airy layouts and one steady colour for search and contact."
 swatch: ["#FFFFFF", "#F3EEE6", "#2C3E50", "#C8A27A", "#7A8B6F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

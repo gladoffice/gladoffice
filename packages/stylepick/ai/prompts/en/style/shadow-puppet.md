@@ -4,8 +4,6 @@ dimension: style
 name: "Shadow puppetry"
 summary: "Translucent dyed-leather figures with punched patterns, backlit on a warm glowing screen."
 swatch: ["#1A0F0A", "#F2B25C", "#B23A25", "#2E6B5A", "#E8D7A8"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

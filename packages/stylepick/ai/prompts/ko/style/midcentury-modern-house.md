@@ -4,8 +4,6 @@ dimension: style
 name: "미드센추리 모던 주택"
 summary: "낮은 기둥·보 파빌리온에 평지붕, 유리벽, 호두나무 패널, 머스터드·올리브 가구를 넣고 강한 햇빛을 비춰요."
 swatch: ["#D9A43B", "#7A7A3A", "#8B5A34", "#F2EBDD", "#3F6A75"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e745b8b6"}
 ---

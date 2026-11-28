@@ -4,8 +4,6 @@ dimension: style
 name: "Pop art"
 summary: "El pop art clásico de los años 60: contornos negros gruesos, colores primarios planos, puntos Ben-Day, bocadillos de cómic y retratos o productos repetidos con audacia."
 swatch: ["#FFFBF0", "#111111", "#E3262E", "#FFD400", "#1E63C6"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"4303dfd5"}
 ---

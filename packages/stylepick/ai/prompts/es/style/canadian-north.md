@@ -4,8 +4,6 @@ dimension: style
 name: "Norte canadiense"
 summary: "Abedules, píceas y azul frío de lago, con lana de cuadros rojos y luz ámbar de cabaña."
 swatch: ["#F2EEE6", "#A7322B", "#2E4A3A", "#3F6E8C", "#8A6B4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1c4c557d"}
 ---

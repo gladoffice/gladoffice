@@ -4,8 +4,6 @@ dimension: style
 name: "Encaustique"
 summary: "De la cire teintée fondue en couches translucides sur bois : profondeur lumineuse et douce, lignes grattées, bords où la cire s’accumule."
 swatch: ["#E9D9B5", "#C46A3A", "#5E7C6B", "#2F3B4A", "#D8B44A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f6dc66bd"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "클록펑크"
 summary: "시계 장치로 움직이는 르네상스 발명품이에요. 호두나무, 청동 기어, 리넨 날개와 양피지 위 세피아 스케치로 표현해요."
 swatch: ["#5A3B22", "#A0723A", "#C9A464", "#EADBB8", "#3F4A3C"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"2a0c3c7e"}
 ---

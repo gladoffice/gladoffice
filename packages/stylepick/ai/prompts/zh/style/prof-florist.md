@@ -4,8 +4,6 @@ dimension: style
 name: "花店"
 summary: "素净纸底上由当季花材提供全部颜色，工作台上的日光花束照，纤细字体和松弛的版式。"
 swatch: ["#F7F3EE", "#D97C8A", "#7E9A6B", "#E6B65C", "#4A3B35"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d51d7d3a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Postres"
 summary: "Rosa, pistacho y limón pastel, primeros planos brillantes de capas cortadas y glaseados, tipografía redondeada y una carta organizada como una vitrina."
 swatch: ["#FFF6F2", "#F4B6C2", "#B9D8A9", "#F3D9A4", "#5A3E3B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3c31fd7c"}
 ---

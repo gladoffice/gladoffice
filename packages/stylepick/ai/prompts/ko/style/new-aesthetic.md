@@ -4,8 +4,6 @@ dimension: style
 name: "뉴 에스테틱"
 summary: "위성 영상 타일, 실제 사물로 번지는 픽셀, 빈 탐지 상자처럼 기계가 보는 물리적 세계를 표현해요."
 swatch: ["#E9ECEF", "#3A6EA5", "#8FA3B8", "#2E3440", "#7FB685"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a4871f96"}
 ---

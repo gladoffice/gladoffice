@@ -4,8 +4,6 @@ dimension: style
 name: "泥染め布"
 summary: "泥染めした濃い茶色の綿布に、手描きの不揃いなクリーム色の模様を描き、格子状の区画に配置します。"
 swatch: ["#3B2A1E", "#E9DFC9", "#8B5A3C", "#1E1A16"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5fb89b84"}
 ---

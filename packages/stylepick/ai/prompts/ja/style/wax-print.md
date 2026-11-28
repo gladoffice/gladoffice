@@ -4,8 +4,6 @@ dimension: style
 name: "アフリカン・ワックスプリント"
 summary: "綿布に鮮やかな対比色で大きな模様を繰り返し、明瞭な縁と、ろう防染による細かなひび模様を出します。"
 swatch: ["#F2A900", "#C1272D", "#00563F", "#1B3A6B", "#F5F0E1"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5c9c03db"}
 ---

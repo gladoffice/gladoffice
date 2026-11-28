@@ -4,8 +4,6 @@ dimension: style
 name: "발칸과 아나톨리아 킬림"
 summary: "틈새가 있는 평직 양모에 계단형 마름모, 갈고리 달린 마름모, 빗살 무늬를 넣고 꼭두서니 붉은 바탕에 인디고, 크림, 사프란, 짙은 갈색을 써요."
 swatch: ["#A8322D", "#2C3E6B", "#E9DFC8", "#3B2A20", "#C9973B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"45297359"}
 ---

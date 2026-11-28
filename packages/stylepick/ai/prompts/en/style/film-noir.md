@@ -4,8 +4,6 @@ dimension: style
 name: "Film noir"
 summary: "High-contrast black and white, slatted window shadows and a smoky night."
 swatch: ["#0C0C0C", "#EDEDED", "#6E6E6E", "#2A2A2A"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 ---
 

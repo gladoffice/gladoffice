@@ -4,8 +4,6 @@ dimension: style
 name: "오르피즘"
 summary: "순수한 프리즘 색의 원판과 고리를 겹치고 보색을 나란히 놓아 진동하게 해요."
 swatch: ["#E4572E", "#F2B33D", "#3F6FB5", "#5BA35B", "#B43E8F"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"cc5e7420"}
 ---

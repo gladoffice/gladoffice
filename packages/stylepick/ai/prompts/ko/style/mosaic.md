@@ -4,8 +4,6 @@ dimension: style
 name: "모자이크"
 summary: "작게 자른 돌과 유리 조각을 줄눈이 보이도록 놓고, 소재의 윤곽을 따라 줄지어 배열해요."
 swatch: ["#E6D9C2", "#B5543A", "#C99A48", "#4E5A63", "#1E1C1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"70786587"}
 ---

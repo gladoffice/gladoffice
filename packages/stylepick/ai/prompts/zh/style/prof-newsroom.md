@@ -4,8 +4,6 @@ dimension: style
 name: "新闻媒体"
 summary: "主次分明的密集网格、结实的衬线标题、署名的纪实照片，只给急事留一种信号色。"
 swatch: ["#FFFFFF", "#121212", "#5C5C5C", "#E3E3E3", "#C8102E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9c960751"}
 ---

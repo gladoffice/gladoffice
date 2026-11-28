@@ -4,8 +4,6 @@ dimension: style
 name: "Khokhloma"
 summary: "Baies, feuilles et vrilles d’herbe enroulées, en rouge et noir sur un fond d’or chaud laqué."
 swatch: ["#D4A017", "#C1272D", "#161210", "#3B6E3B"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"e02ca716"}
 ---

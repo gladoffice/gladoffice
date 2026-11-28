@@ -4,8 +4,6 @@ dimension: style
 name: "Fieltro ala-kiyiz"
 summary: "Fieltro grueso de lana prensada con lana de color integrada en espirales y volutas de cuernos de bordes suaves y contornos difusos."
 swatch: ["#F0E6D2", "#A8322D", "#D9A23A", "#6B4A32", "#2F3A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"903700d2"}
 ---

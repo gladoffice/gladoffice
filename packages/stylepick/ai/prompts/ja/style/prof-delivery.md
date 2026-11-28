@@ -4,8 +4,6 @@ dimension: style
 name: "配達"
 summary: "白地に鮮やかなブランドカラーを1色、玄関の立方体バッグと荷物、1本の点線ルートを持つ地図。"
 swatch: ["#FFFFFF", "#FFC400", "#1E1E1E", "#00A86B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"998cdbbd"}
 ---

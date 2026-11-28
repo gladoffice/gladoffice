@@ -4,8 +4,6 @@ dimension: style
 name: "Progressive Artists’ Group"
 summary: "Modernismo indio de mediados del siglo XX: contornos negros gruesos, planos fragmentados y empastes densos en rojo sangre, ocre y cobalto."
 swatch: ["#8E1B1B", "#C98A2E", "#1F3E8F", "#1A1A1A", "#E9DDC4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3466b8be"}
 ---

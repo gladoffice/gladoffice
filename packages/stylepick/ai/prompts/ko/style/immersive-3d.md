@@ -4,8 +4,6 @@ dimension: style
 name: "몰입형 3D"
 summary: "깊이 있는 공간과 대기감 있는 빛, 은은한 발광을 담은 사실적인 3D 렌더 장면. 광활하고 안개 낀 세계에 부유섬과 건축물이 떠 있는 표현."
 swatch: ["#0B1026", "#E8ECF8", "#6C5CE7", "#2EC5CE", "#FFB86B"]
-winsBack: [glow]
-finish: [gradient]
 tier: full
 source: {"prompt":"44c227ec"}
 ---

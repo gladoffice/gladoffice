@@ -4,8 +4,6 @@ dimension: style
 name: "Fenêtres en capiz"
 summary: "Des châssis coulissants en bois dur garnis de petits carreaux de coquillage translucide qui rendent la lumière douce et nacrée."
 swatch: ["#F3EEE2", "#E4DCC8", "#4A2E1C", "#B89C78"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"5b1ff9fa"}
 ---

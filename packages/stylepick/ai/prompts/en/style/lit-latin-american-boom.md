@@ -4,8 +4,6 @@ dimension: style
 name: "Latin American Boom"
 summary: "A labyrinthine colonial city like a folded map, several eras layered in one street, rain on tiled roofs."
 swatch: ["#E7D8B8", "#B5562F", "#2F5D4A", "#D9A441", "#2A2420"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Goryeo inlaid celadon"
 summary: "Jade-green glaze over stoneware with cranes, clouds and flowers inlaid in white and black slip."
 swatch: ["#9DB8A4", "#C7D6C4", "#F2F0E6", "#2E3430", "#6F8A78"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

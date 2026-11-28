@@ -4,8 +4,6 @@ dimension: style
 name: "Lokta paper print"
 summary: "Rough handmade bark-fibre paper with visible fibres and deckled edges, block-printed in one or two inks on dyed sheets."
 swatch: ["#EFE6D2", "#D9661F", "#B0235F", "#2C3E73", "#5B4A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

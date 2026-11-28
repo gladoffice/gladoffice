@@ -4,8 +4,6 @@ dimension: style
 name: "鋳鉄レースのテラスハウス"
 summary: "レース状の鋳鉄バルコニーが並ぶ、間口の狭いヴィクトリア朝の連棟住宅。透かし模様がスタッコ壁に影を落とす景観。"
 swatch: ["#1E2A26", "#E8DFD0", "#6F7F6A", "#B79A73", "#3A3A3C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ba5ca5ef"}
 ---

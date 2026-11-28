@@ -4,8 +4,6 @@ dimension: style
 name: "コンゴの大衆絵画"
 summary: "街路、酒場、川辺の暮らしを、鮮やかなアクリルの平塗りと力強い輪郭で、穏やかな風刺を交えて描き、空の説明欄を添えます。"
 swatch: ["#2C7FB8", "#F2C12E", "#D9412B", "#2E8B57", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e5326847"}
 ---

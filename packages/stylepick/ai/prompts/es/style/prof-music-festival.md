@@ -4,8 +4,6 @@ dimension: style
 name: "Festival de música"
 summary: "Bloques de color fluorescente, cartel de artistas por niveles, un campo al anochecer y un mapa ilustrado del recinto."
 swatch: ["#FF4F8B", "#FFD23F", "#2B2D8E", "#1FC2A6", "#F4EFE6"]
-winsBack: []
-finish: [fluorescent]
 tier: short
 source: {"prompt":"51eb7d2b"}
 ---

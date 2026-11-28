@@ -4,8 +4,6 @@ dimension: style
 name: "澳洲联邦风格建筑"
 summary: "世纪之交的澳洲住宅：红砖赤陶瓦、白色木雕花游廊、本土花卉彩色玻璃。"
 swatch: ["#8E3B2A", "#E9DCC0", "#C0602F", "#2F4A3A", "#F4EFE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7f53a33b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Plume et lavis de bistre"
 summary: "Des traits rapides à la plume d’oie et de larges lavis transparents du même brun sur papier crème, la lumière laissée en réserve."
 swatch: ["#EFE4CC", "#6B4423", "#9C6B3F", "#C9A57A", "#3A2615"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6b9dc110"}
 ---

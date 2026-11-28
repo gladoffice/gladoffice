@@ -4,8 +4,6 @@ dimension: style
 name: "Toile de Jouy"
 summary: "Small pastoral scenes engraved in one ink colour, repeated in a half-drop pattern across cream cotton."
 swatch: ["#F3EEE1", "#B23A3A", "#2E4A7A", "#6E3B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

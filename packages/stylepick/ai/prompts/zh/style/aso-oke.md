@@ -4,8 +4,6 @@ dimension: style
 name: "阿索奥克手织布"
 summary: "窄条手织布并排缝合，细经条纹、镂空小孔和金属线在光下闪亮。"
 swatch: ["#5B1A2B", "#C9A24A", "#1F2F5A", "#E8DCC4"]
-winsBack: []
-finish: [metallic, matte]
 tier: short
 source: {"prompt":"947fadab"}
 ---

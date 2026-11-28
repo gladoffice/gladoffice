@@ -4,8 +4,6 @@ dimension: style
 name: "Deadpan typology grid"
 summary: "A grid of near-identical frontal photographs of similar things, all in flat grey light and the same framing."
 swatch: ["#F2F2F0", "#C9C9C6", "#7C7C79", "#2B2B2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

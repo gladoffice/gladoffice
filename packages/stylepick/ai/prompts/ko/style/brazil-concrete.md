@@ -4,8 +4,6 @@ dimension: style
 name: "브라질 구체미술"
 summary: "경계가 또렷한 기하학 모듈을 단계적으로 반복하고 흰 바탕에 원색을 평평하게 칠해, 형상 대신 리듬을 만들어요."
 swatch: ["#F4F2EC", "#1A1A1A", "#D7261E", "#F2C200", "#1F4FA3"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"be2d79ab"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Livre de contes classique"
 summary: "Plume fine et hachures croisées sous des lavis d’aquarelle transparents, tons passés, fantaisie douce."
 swatch: ["#F4ECD8", "#8C5A3C", "#6E8B6B", "#B85C4A", "#2E2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"81bc50e6"}
 ---

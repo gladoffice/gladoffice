@@ -4,8 +4,6 @@ dimension: style
 name: "非裔巴西式建筑"
 summary: "贝宁湾巴西归侨住宅：两层灰泥立面刷粉、赭黄或青柠绿，有灰塑壁柱、百叶窗和铁阳台。"
 swatch: ["#E7B9A8", "#D9A752", "#B9C98A", "#F3ECDD", "#5A4636"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b4742f67"}
 ---

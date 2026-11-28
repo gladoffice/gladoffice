@@ -4,8 +4,6 @@ dimension: style
 name: "Maki-e lacquer"
 summary: "Gold and silver powder sprinkled into black lacquer: grasses, waves and plum branches in fine gold relief."
 swatch: ["#0E0C0B", "#2A1B14", "#C9A04A", "#E6CF8A", "#B7B9B6"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

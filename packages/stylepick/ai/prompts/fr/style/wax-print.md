@@ -4,8 +4,6 @@ dimension: style
 name: "Wax africain"
 summary: "Des motifs répétés et francs en couleurs saturées et contrastées sur coton, aux bords nets, avec le fin craquelé de la réserve à la cire."
 swatch: ["#F2A900", "#C1272D", "#00563F", "#1B3A6B", "#F5F0E1"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5c9c03db"}
 ---

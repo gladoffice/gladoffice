@@ -4,8 +4,6 @@ dimension: style
 name: "Maya backstrap brocade"
 summary: "Rows of brocaded birds, diamonds, zigzags and stars on red cotton, with purple, yellow and green bands and raised floats."
 swatch: ["#B3202A", "#5B2A86", "#F2C12E", "#1E7B4F", "#F5EFE4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

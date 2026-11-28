@@ -4,8 +4,6 @@ dimension: style
 name: "와비사비"
 summary: "불완전한 수공예 사물, 닳은 표면, 차분한 흙빛을 넓고 고요한 여백 속 중심에서 비켜 배치해요."
 swatch: ["#CFC8BC", "#8A6F5A", "#3B3833", "#6F7559", "#EEE9DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ceed8aaf"}
 ---

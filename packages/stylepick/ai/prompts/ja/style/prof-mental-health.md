@@ -4,8 +4,6 @@ dimension: style
 name: "メンタルヘルス"
 summary: "セージ、オート麦、クレイの柔らかな自然色、穏やかなイラスト、丸みのある書体、落ち着いた広い間隔。"
 swatch: ["#F5F0E8", "#9DB5A5", "#D8B49C", "#3F4B47"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6780e3b1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "디 브뤼케"
 summary: "톱니 같은 형태, 목판의 쪼개진 결이 보이는 거친 검은 윤곽, 산성 녹색과 주황, 보라가 충돌하는 평평한 색면을 사용해요."
 swatch: ["#1A1A1A", "#E8692A", "#9BC53D", "#6B3FA0", "#F2E6CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7335c817"}
 ---

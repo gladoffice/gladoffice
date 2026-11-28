@@ -4,8 +4,6 @@ dimension: style
 name: "Chiaroscuro woodcut"
 summary: "One image printed from three or four woodblocks in graded tones of a single hue, highlights cut away to the paper."
 swatch: ["#EDE3CC", "#2B2A22", "#6E6B45", "#A49D6A", "#F6F0DF"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Tapiz kalaga birmano"
 summary: "Formas acolchadas en relieve sobre terciopelo negro, perfiladas con hilo metálico y cubiertas de lentejuelas y cuentas de vidrio."
 swatch: ["#141212", "#7A1420", "#D4AF4A", "#C9CCD1", "#2F6E5A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"680ad813"}
 ---

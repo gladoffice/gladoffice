@@ -4,8 +4,6 @@ dimension: style
 name: "엄마와 아기"
 summary: "따뜻한 흰색 위의 복숭아색, 민트색, 버터색, 둥근 서체, 아기방과 직물의 부드러운 아침빛, 차분하게 정리한 안전 정보."
 swatch: ["#FFF9F4", "#F6CDBE", "#BFDCD1", "#F4E3A8", "#5E5650"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"39309dbf"}
 ---

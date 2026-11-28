@@ -4,8 +4,6 @@ dimension: style
 name: "Southern Gothic"
 summary: "Decaying porches, hanging moss and heat haze: a humid, unsettling stillness at the end of the day."
 swatch: ["#2E2A24", "#6B6A4E", "#B9A77E", "#8C3F2B", "#D8CFB8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

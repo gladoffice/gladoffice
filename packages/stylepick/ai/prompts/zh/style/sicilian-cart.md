@@ -4,8 +4,6 @@ dimension: style
 name: "西西里彩绘马车"
 summary: "雕花木头上满涂亮面红黄磁漆：分格画板、卷草菱形边框、彩绘车轮。"
 swatch: ["#D12A2A", "#F2C21B", "#1F5FB0", "#2E8B47", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1d7bb7d4"}
 ---

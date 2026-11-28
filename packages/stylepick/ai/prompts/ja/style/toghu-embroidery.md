@@ -4,8 +4,6 @@ dimension: style
 name: "トグ刺繍"
 summary: "黒いベルベットに、黄、オレンジ、赤、白の鎖状の針目を見せ、ジグザグとひし形の帯を作ります。"
 swatch: ["#141214", "#F2C230", "#E8702A", "#C42B2B", "#F4F0E4"]
-winsBack: [pure-black]
-finish: [matte]
 tier: short
 source: {"prompt":"dda4481d"}
 ---

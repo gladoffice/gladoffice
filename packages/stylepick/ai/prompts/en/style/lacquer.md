@@ -4,8 +4,6 @@ dimension: style
 name: "Lacquer painting"
 summary: "Layered black and cinnabar lacquer, sanded back and polished to a mirror, with eggshell mosaic and gold leaf."
 swatch: ["#120D0B", "#9E1B14", "#C9962F", "#EFE6D2", "#5B3A22"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "하탐 상감"
 summary: "나무, 뼈, 금속의 아주 작은 삼각형을 육각별 모자이크로 촘촘하게 조립해 광택 낸 상자와 액자에 넣은 세공."
 swatch: ["#5A3A22", "#EDE3CF", "#B58A3C", "#2B1D14", "#2F6B5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ba62c072"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Fieltro con aguja"
 summary: "Pequeñas figuras de lana afieltrada con aguja, de superficies vellosas, formas redondeadas y aspecto suave y artesanal."
 swatch: ["#F1EADF", "#C98B6B", "#8BA88E", "#E3C46F", "#6E7E9C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0ddbe166"}
 ---

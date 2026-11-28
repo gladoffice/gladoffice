@@ -4,8 +4,6 @@ dimension: style
 name: "Voxel"
 summary: "The scene built from small uniform cubes, softly lit with ambient occlusion and seen from an isometric camera."
 swatch: ["#EAF2F8", "#7BBF6A", "#C9A26B", "#5B8FD9", "#4A4E5A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

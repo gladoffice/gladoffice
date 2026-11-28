@@ -4,8 +4,6 @@ dimension: style
 name: "Arte de juego 3D pintado a mano"
 summary: "Formas 3D robustas y exageradas con texturas pintadas a mano, luces y sombras pintadas, accesorios sobredimensionados y una paleta cálida y saturada."
 swatch: ["#F2B84B", "#4FA36B", "#3A6FB0", "#C2553A", "#F5EBD7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7e5fdb06"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "허드슨 리버 화파"
 summary: "바위 높은 곳에서 내려다본 광활하고 빛나는 계곡. 앞쪽은 세밀하게, 지평선 쪽은 금빛 안개로 표현해요."
 swatch: ["#F1D9A0", "#C98B3E", "#4F6B3A", "#7A93A8", "#3B2F25"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5c9bf53f"}
 ---

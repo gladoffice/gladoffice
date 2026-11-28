@@ -4,8 +4,6 @@ dimension: style
 name: "X線写真"
 summary: "黒地に半透明の白い構造を見せ、物の内部を明らかにし、最も密な部分を最も明るくします。"
 swatch: ["#0C0F12", "#3E4A52", "#9FB0BA", "#E8EEF2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"da49f789"}
 ---

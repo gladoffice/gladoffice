@@ -4,8 +4,6 @@ dimension: style
 name: "Shanghai New Sensationism"
 summary: "A 1930s Shanghai dance hall and neon street at night, brass, racing cars and revolving doors in tilted montage."
 swatch: ["#0F0E10", "#C9A24A", "#D5302E", "#2F5D8A", "#EDE4D0"]
-winsBack: [cyan-neon-on-black]
-finish: [matte, metallic]
 tier: short
 ---
 

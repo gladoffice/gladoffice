@@ -4,8 +4,6 @@ dimension: style
 name: "Filete porteño"
 summary: "Ornement des enseignes de Buenos Aires : volutes d’acanthe, rubans et fleurs en couleurs vives ombrées sur fond noir."
 swatch: ["#111111", "#D7263D", "#F4D35E", "#1B998B", "#8EC5E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9e9f4974"}
 ---

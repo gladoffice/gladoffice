@@ -4,8 +4,6 @@ dimension: style
 name: "乌银器"
 summary: "亮银卷草从熔嵌的乌黑底里凸显出来，錾刻抛光，黑白分明。"
 swatch: ["#141414", "#C9CCD1", "#8E9298", "#D9B45A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"664139d4"}
 ---

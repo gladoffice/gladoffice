@@ -4,8 +4,6 @@ dimension: style
 name: "Neo-concretism"
 summary: "Geometric planes of pure colour that fold, hinge and lift off the surface: geometry made physical and warm."
 swatch: ["#F2EEE6", "#1F1F1F", "#D9442B", "#F2C230", "#2F5FA8"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 ---
 

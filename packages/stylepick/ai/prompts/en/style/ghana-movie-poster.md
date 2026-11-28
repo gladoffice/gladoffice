@@ -4,8 +4,6 @@ dimension: style
 name: "Ghanaian hand-painted movie poster"
 summary: "Lurid oil paint on stitched flour sacks: one crowded, exaggerated scene of invented heroes, monsters and lightning."
 swatch: ["#B5121B", "#F2C230", "#1E6B3A", "#2A1A12", "#E9DCC0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

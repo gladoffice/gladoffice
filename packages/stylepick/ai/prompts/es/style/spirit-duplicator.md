@@ -4,8 +4,6 @@ dimension: style
 name: "Duplicador de alcohol"
 summary: "Líneas violetas suaves sobre papel blanco barato, borrosas y desvaídas de forma desigual por la hoja, como una vieja ficha escolar."
 swatch: ["#F7F6F2", "#5B3E8E", "#8F7BB8", "#C9BFDD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"76337369"}
 ---

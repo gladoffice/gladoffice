@@ -4,8 +4,6 @@ dimension: style
 name: "Xianxia"
 summary: "Picos flotantes sobre un mar de nubes, pabellones lejanos y cascadas que se disuelven en niebla luminosa."
 swatch: ["#F4F6F8", "#BFD8E6", "#E9D9A6", "#7FA8A0", "#3D5A73"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ba16d864"}
 ---

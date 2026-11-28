@@ -4,8 +4,6 @@ dimension: style
 name: "Clockpunk"
 summary: "Renaissance inventions powered by clockwork: walnut, bronze gears, linen wings and sepia sketches on parchment."
 swatch: ["#5A3B22", "#A0723A", "#C9A464", "#EADBB8", "#3F4A3C"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

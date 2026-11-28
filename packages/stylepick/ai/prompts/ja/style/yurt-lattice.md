@@ -4,8 +4,6 @@ dimension: style
 name: "ユルトの格子構造"
 summary: "赤く塗った柳の格子壁から丸い天輪へ屋根の棒が放射状に伸び、赤、黄土色、黒の織り帯を巻きます。"
 swatch: ["#B3342B", "#E9DEC7", "#D99A2B", "#2A1F1A", "#8C6B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c32b2fe9"}
 ---

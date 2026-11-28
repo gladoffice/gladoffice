@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture au doigt"
 summary: "De la gouache épaisse étalée aux doigts : empreintes, tourbillons barbouillés, couleurs primaires, formes tremblées."
 swatch: ["#FAF7F0", "#E63B2E", "#F7C531", "#2B6CC4", "#3FA34D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f54a38d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Imagen de saludo de mayores chinos"
 summary: "Saludos que comparten mayores chinos: rosas y lotos brillantes, destellos dorados, degradados arcoíris, estrellas de luz y capas recortadas con resplandor."
 swatch: ["#E8173A", "#FFD23F", "#FF6FB5", "#2EC4F6", "#7A1FA2"]
-winsBack: [glow, saturation-cap]
-finish: [metallic, gradient]
 tier: short
 source: {"prompt":"a62e18bf"}
 ---

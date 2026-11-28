@@ -4,8 +4,6 @@ dimension: style
 name: "Pinstriping"
 summary: "Largas líneas fluidas de esmalte trazadas a mano forman volutas y gotas simétricas sobre pintura brillante."
 swatch: ["#141618", "#E23B2E", "#F2F0EA", "#E7B33A", "#3A6EA5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0123ad17"}
 ---

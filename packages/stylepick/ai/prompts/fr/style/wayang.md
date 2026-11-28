@@ -4,8 +4,6 @@ dimension: style
 name: "Wayang kulit"
 summary: "Des silhouettes de profil allongées découpées dans le cuir, percées comme de la dentelle, rehaussées d’or, devant un écran ambré."
 swatch: ["#1A1410", "#E8A33C", "#C9A24A", "#8C2F23", "#F2D9A6"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"30709ec4"}
 ---

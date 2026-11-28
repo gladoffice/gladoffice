@@ -4,8 +4,6 @@ dimension: style
 name: "팝아트"
 summary: "1960년대 고전 팝아트로, 굵은 검은 윤곽선, 평평한 원색, 벤데이 도트, 만화 말풍선, 대담하게 반복한 초상이나 제품이 특징이에요."
 swatch: ["#FFFBF0", "#111111", "#E3262E", "#FFD400", "#1E63C6"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"4303dfd5"}
 ---

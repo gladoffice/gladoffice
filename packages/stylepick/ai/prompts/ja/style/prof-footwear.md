@@ -4,8 +4,6 @@ dimension: style
 name: "フットウェア"
 summary: "鮮やかな単色背景に片方ずつ見せる靴の側面、ソールやステッチの接写、動きのあるグリッドに太いコンデンス書体。"
 swatch: ["#F0EFEC", "#16181B", "#FF5A1F", "#B7C4CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a7894aa6"}
 ---

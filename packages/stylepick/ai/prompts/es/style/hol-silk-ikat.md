@@ -4,8 +4,6 @@ dimension: style
 name: "Ikat de seda hol camboyano"
 summary: "Seda de ikat de trama con diminutos rombos y celosías en rojo profundo, ocre, verde y negro, con bordes desplazados a escala del hilo."
 swatch: ["#7A1E1E", "#C99A2E", "#2F4F3A", "#1C1A17", "#E6D3A3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"abf8c080"}
 ---

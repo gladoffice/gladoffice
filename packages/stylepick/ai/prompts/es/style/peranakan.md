@@ -4,8 +4,6 @@ dimension: style
 name: "Azulejos peranakan"
 summary: "Azulejos de mayólica pastel en relieve, porcelana nyonya rosa y verde y detalles ornamentados de fachadas de casas-tienda."
 swatch: ["#F6E7EC", "#E58FA6", "#7FB89A", "#3E6FA8", "#F2D16B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"89ba54a6"}
 ---

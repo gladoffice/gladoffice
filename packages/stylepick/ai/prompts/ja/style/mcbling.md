@@ -4,8 +4,6 @@ dimension: style
 name: "McBling"
 summary: "2000年代初頭の輝きです。ラインストーン、ラメ、ピンククロームを使い、ホットピンクにシルバーを合わせ、星形のきらめきを散らします。"
 swatch: ["#FF4FA3", "#F8B8D8", "#E4E6EE", "#C0F0FF", "#FFFFFF"]
-winsBack: [glow]
-finish: [chrome, iridescent]
 tier: short
 source: {"prompt":"22f5a65c"}
 ---

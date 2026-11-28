@@ -4,8 +4,6 @@ dimension: style
 name: "Old West"
 summary: "Open desert and weathered frontier towns under hard sun, in bleached tan and dusty orange."
 swatch: ["#C98A4B", "#E8D3A9", "#7A4B2A", "#8FA3A6", "#3B2A1E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

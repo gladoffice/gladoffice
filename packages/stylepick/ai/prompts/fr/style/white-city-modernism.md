@@ -4,8 +4,6 @@ dimension: style
 name: "Modernisme de la Ville blanche de Tel-Aviv"
 summary: "Immeubles enduits de blanc, balcons courbes et fenêtres en bande, découpés par un soleil dur et l’ombre des palmes."
 swatch: ["#F5F2EA", "#DCD6C8", "#8FB4C7", "#3B3B3B", "#E9C46A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"72de3e2b"}
 ---

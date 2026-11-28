@@ -4,8 +4,6 @@ dimension: style
 name: "Cristal tallado de Bohemia"
 summary: "Cristal grueso con una capa rubí o cobalto tallada hasta el vidrio transparente en facetas profundas y estrellas, con finos roleos grabados."
 swatch: ["#8E1B2B", "#1E3A8A", "#E8EEF2", "#B9C6D0", "#2A2F36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2a884b9a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "クイーンズランダー住宅"
 summary: "杭で持ち上げた亜熱帯の木造住宅。日陰のベランダ、格子、波形トタンが周囲を包む構成。"
 swatch: ["#F3EFE6", "#9DB8A0", "#8FA9B3", "#7B8C8E", "#E7B36A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"96f621e5"}
 ---

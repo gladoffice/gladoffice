@@ -4,8 +4,6 @@ dimension: style
 name: "ストリートグラフィティ"
 summary: "レンガ壁にスプレーで描く形。太い二重の輪郭、垂れる塗料、鮮烈な塗りを使い、読める文字は入れません。"
 swatch: ["#E23B6A", "#2EB0D9", "#F2D43A", "#1B1B1B", "#9A4A34"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b375a273"}
 ---

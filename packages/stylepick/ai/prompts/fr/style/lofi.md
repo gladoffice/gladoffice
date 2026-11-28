@@ -4,8 +4,6 @@ dimension: style
 name: "Lo-fi"
 summary: "Une pièce d’anime douillette au crépuscule : lampe chaude dans un coin, violet-bleu dehors, formes d’anime simples et nettes, grain fin."
 swatch: ["#2E2A4A", "#6B5B95", "#E9A87C", "#F4D9B0", "#8FA8B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"62b6cc33"}
 ---

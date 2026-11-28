@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture de tuf d’Erevan"
 summary: "Façades de tuf volcanique rose et abricot, loggias profondes et frises sculptées en faible relief, sous un soleil dur."
 swatch: ["#D9A08B", "#E8C2A0", "#9C5B4A", "#F3E6D8", "#5E6B73"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"73e940a5"}
 ---

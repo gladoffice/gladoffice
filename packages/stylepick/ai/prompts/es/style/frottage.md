@@ -4,8 +4,6 @@ dimension: style
 name: "Frottage"
 summary: "Grafito frotado sobre vetas de madera, hojas y tela, con las texturas encontradas reunidas en paisajes y criaturas extraños."
 swatch: ["#F2EFE8", "#3D3B38", "#7C7972", "#B5B0A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c5338de6"}
 ---

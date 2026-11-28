@@ -4,8 +4,6 @@ dimension: style
 name: "M'zab valley architecture"
 summary: "Hand-shaped cubic houses in pale lime washes, stacked up a hill with soft edges and deep shade."
 swatch: ["#F2EEE6", "#A9C7DB", "#D7B27A", "#E3C2AE", "#8B7E70"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Teatro de sombras"
 summary: "Figuras de cuero teñido y translúcido con patrones perforados, iluminadas por detrás sobre una pantalla cálida y resplandeciente."
 swatch: ["#1A0F0A", "#F2B25C", "#B23A25", "#2E6B5A", "#E8D7A8"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"c2c36bba"}
 ---

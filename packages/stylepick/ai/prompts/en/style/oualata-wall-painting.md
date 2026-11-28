@@ -4,8 +4,6 @@ dimension: style
 name: "Oualata wall decoration"
 summary: "Red-earth scrolls and rosettes, painted and lightly raised, framing doorways and niches on whitewashed walls in strict symmetry."
 swatch: ["#F2E8D5", "#A8432A", "#7A2E1E", "#D9B27C"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "사회적 사실주의"
 summary: "일상 노동과 도시 거리를 벽화처럼 윤곽 잡은 튼튼하고 단순한 형태, 차분한 엄버와 슬레이트색으로 그린 표현."
 swatch: ["#D8CFBE", "#5A5246", "#8A6A4A", "#3F4A52", "#A4473A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc2b689b"}
 ---

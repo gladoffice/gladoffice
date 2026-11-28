@@ -4,8 +4,6 @@ dimension: style
 name: "Dystopie"
 summary: "Béton monolithique, tours de surveillance et répétition grise, rompus par une seule petite trace de couleur."
 swatch: ["#2B2E31", "#55595C", "#8E9294", "#C9C7BF", "#B33A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f833a7e1"}
 ---

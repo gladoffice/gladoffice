@@ -4,8 +4,6 @@ dimension: style
 name: "Early web"
 summary: "Tiled starry backgrounds, hard-edged clip art, bevelled grey buttons and a low-resolution dithered GIF look."
 swatch: ["#000080", "#C0C0C0", "#FFFF00", "#00FFFF", "#FF00FF"]
-winsBack: [emoji-icons, hard-offset-shadow]
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "バソトの毛布"
 summary: "厚いウールの毛布に、中央面を囲む大きな対称模様と4本の細い縦縞を入れ、マルーン、マスタード、ティール、黒で表します。"
 swatch: ["#6E1F2B", "#D9A62E", "#1F6F6B", "#1B1B1B", "#E8DCC4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0e6d72d0"}
 ---

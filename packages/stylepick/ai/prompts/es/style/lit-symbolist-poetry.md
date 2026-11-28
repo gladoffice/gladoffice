@@ -4,8 +4,6 @@ dimension: style
 name: "Poesía simbolista"
 summary: "Crepúsculo, espejos, lirios y velos que se disuelven en bruma violeta, sugerentes en lugar de literales."
 swatch: ["#3B3550", "#6E5E8C", "#B7A9C9", "#E4DCE8", "#8A9A86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0e3def19"}
 ---

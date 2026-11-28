@@ -4,8 +4,6 @@ dimension: style
 name: "Négritude"
 summary: "Falaises volcaniques et route de latérite sous un soleil immense, en rythmes modernistes d’ocre et d’indigo."
 swatch: ["#1E1A18", "#2E3F73", "#C9752E", "#E8C46A", "#7A9A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ab168cd6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "모노타이프"
 summary: "잉크를 바른 유리판에서 한 번만 찍는 판화예요. 부드럽고 회화적인 잉크, 롤러 자국, 옅고 유령 같은 부분을 보여줘요."
 swatch: ["#F3EEE4", "#2A2622", "#5E6B78", "#A79F92"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"33b7c3b8"}
 ---

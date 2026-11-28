@@ -4,8 +4,6 @@ dimension: style
 name: "イベント企画"
 summary: "真上から見たムードボード、生地見本、平面図から、夕方の暖かな光に包まれた完成会場へ。"
 swatch: ["#F8F4EE", "#2F2A33", "#D9A38F", "#6B8F71"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"de326042"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "青焼き図面"
 summary: "深い青の紙に細い白線で描く技術図面。補助線と正投影の精密さが特徴です。"
 swatch: ["#123A73", "#F2F6FC", "#7FA4D9", "#0B2550"]
-winsBack: [decorative-dots]
-finish: [matte]
 tier: full
 source: {"prompt":"276a0bd1"}
 ---

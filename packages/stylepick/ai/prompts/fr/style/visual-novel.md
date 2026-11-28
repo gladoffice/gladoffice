@@ -4,8 +4,6 @@ dimension: style
 name: "Décor de visual novel"
 summary: "Des décors d’anime vides à hauteur d’œil, dégradés doux et liseré de lumière chaude, le bas laissé libre pour le dialogue."
 swatch: ["#F7E9DC", "#F2B6A0", "#8DB7DD", "#55617E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4d95b0ef"}
 ---

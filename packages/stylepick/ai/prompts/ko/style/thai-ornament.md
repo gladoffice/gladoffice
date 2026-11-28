@@ -4,8 +4,6 @@ dimension: style
 name: "태국 장식 문양"
 summary: "짙은 빨강이나 검정 옻칠 위에 금박 불꽃 덩굴을 놓고 프레임 패널 안에서 엄격한 대칭으로 반복해요."
 swatch: ["#1A1414", "#8E1B1B", "#D4A537", "#F0D58A", "#1F3B2E"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"8bf432ea"}
 ---

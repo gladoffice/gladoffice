@@ -4,8 +4,6 @@ dimension: style
 name: "1980s arcade"
 summary: "Glowing vector lines or chunky pixel sprites on pure black, with scanlines and a faint phosphor bloom."
 swatch: ["#000000", "#00E5FF", "#FF2E88", "#FFE600", "#39FF14"]
-winsBack: [glow, cyan-neon-on-black, pure-black]
-finish: [fluorescent]
 tier: short
 ---
 

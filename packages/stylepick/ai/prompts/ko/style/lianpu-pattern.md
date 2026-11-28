@@ -4,8 +4,6 @@ dimension: style
 name: "경극 검보 문양"
 summary: "경극 얼굴 분장의 문양 체계를 장식으로 써요. 빨강, 검정, 흰색, 금색의 대칭 면과 크게 휘는 눈썹, 소용돌이 문양으로 구성해요."
 swatch: ["#F5EFE4", "#1A1716", "#C8202F", "#D9A73A", "#2D5B9A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"6b2527ed"}
 ---

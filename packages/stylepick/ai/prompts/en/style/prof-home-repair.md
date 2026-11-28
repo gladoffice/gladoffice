@@ -4,8 +4,6 @@ dimension: style
 name: "Home repair"
 summary: "Safety orange and charcoal, sturdy slab-serif headlines and honest photos of real jobs, with services and the phone number always in reach."
 swatch: ["#F5F3EF", "#F26B1D", "#2F3337", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

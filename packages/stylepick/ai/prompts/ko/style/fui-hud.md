@@ -4,8 +4,6 @@ dimension: style
 name: "SF 인터페이스 그래픽"
 summary: "어두운 디스플레이 위에 주제를 가는 선 도식으로 그리고 계기, 브래킷, 데이터 링으로 둘러요."
 swatch: ["#070B14", "#0E1A2B", "#5CE1E6", "#E8F1F2", "#FF8A3D"]
-winsBack: [decorative-dots, glow, cyan-neon-on-black]
-finish: [matte]
 tier: short
 source: {"prompt":"328a8c10"}
 ---

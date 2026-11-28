@@ -4,8 +4,6 @@ dimension: style
 name: "Podcast"
 summary: "A square cover that still reads as a thumbnail: one bold colour, one shape, and an episode list with a steady rhythm."
 swatch: ["#FF6B35", "#1D1D1F", "#F2EDE4", "#3A5BA0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

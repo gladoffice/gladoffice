@@ -4,8 +4,6 @@ dimension: style
 name: "투알 드 주이"
 summary: "작은 전원 장면을 한 가지 잉크의 판화 선으로 그리고 크림색 면 위에 반 높이씩 어긋나게 반복해요."
 swatch: ["#F3EEE1", "#B23A3A", "#2E4A7A", "#6E3B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8e68060e"}
 ---

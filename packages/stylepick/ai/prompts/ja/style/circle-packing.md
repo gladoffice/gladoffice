@@ -4,8 +4,6 @@ dimension: style
 name: "円充填"
 summary: "主題のシルエットを重ならない円で埋め、広い部分には大きな円、縁には小さな円を詰めます。"
 swatch: ["#F7F4EE", "#264653", "#F4A261", "#E76F51", "#2A9D8F"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"657769b6"}
 ---

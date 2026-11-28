@@ -4,8 +4,6 @@ dimension: style
 name: "포스트모던 소설"
 summary: "어울리지 않는 파편의 콜라주, 틀 안의 틀, 자신이 그림임을 아는 그림."
 swatch: ["#F2EFE8", "#1F1F1F", "#E0442E", "#2E6FD9", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29925413"}
 ---

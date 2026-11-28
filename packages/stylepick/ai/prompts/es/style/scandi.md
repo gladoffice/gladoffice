@@ -4,8 +4,6 @@ dimension: style
 name: "Minimalismo escandinavo"
 summary: "Fondo blanco, madera clara y lino, unos pocos objetos sencillos y redondeados bajo la suave luz diurna del norte."
 swatch: ["#FAF8F4", "#D8C3A5", "#A7B8A8", "#E8C9C0", "#3A3F44"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f5ac0e76"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "手绘电影海报"
 summary: "光亮的手绘电影海报：大小不一的戏剧场景拼贴，打着热红和深蓝的光。"
 swatch: ["#D62828", "#F28C28", "#1D3557", "#F6D743", "#141414"]
-winsBack: []
-finish: [matte, gradient]
 tier: short
 source: {"prompt":"8a209ac5"}
 ---

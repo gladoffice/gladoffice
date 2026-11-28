@@ -4,8 +4,6 @@ dimension: style
 name: "Energía"
 summary: "Paisajes amplios con turbinas, paneles y líneas eléctricas, azules cielo y verdes intensos y cifras de capacidad real."
 swatch: ["#F4F7F9", "#0F3B5F", "#2E9CCA", "#5BAA4B", "#F2B705"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"68550d9a"}
 ---

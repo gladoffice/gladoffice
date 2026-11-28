@@ -4,8 +4,6 @@ dimension: style
 name: "Gravure sur bois de fanzine"
 summary: "De petites estampes en relief paisibles, aux encres pâles et traits fins, beaucoup de papier et de minuscules caractères, comme dans un fanzine indépendant d’Asie orientale."
 swatch: ["#F6F3EC", "#3A3A38", "#8DA3A6", "#C98B6B", "#D9D2C3"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"f5193ee4"}
 ---

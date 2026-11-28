@@ -4,8 +4,6 @@ dimension: style
 name: "氛围恐怖"
 summary: "只暗示不展示：一处昏暗光源、长影、灰绿的低饱和色和一处不对劲的细节。"
 swatch: ["#14161A", "#3B3F3A", "#6F726A", "#A39E8C", "#5A2A22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8d3fa8d1"}
 ---

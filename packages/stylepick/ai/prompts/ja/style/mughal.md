@@ -4,8 +4,6 @@ dimension: style
 name: "ムガル細密画"
 summary: "繊細な不透明水彩、平面的に傾いた空間、宝石のような色彩を、定規で引いた線と幅広い金色の花の縁飾りで囲みます。"
 swatch: ["#26619C", "#D9472B", "#C9A04A", "#3D8C5A", "#F2E9D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"edee51fe"}
 ---

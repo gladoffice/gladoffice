@@ -4,8 +4,6 @@ dimension: style
 name: "파라메트릭 건축"
 summary: "흐르는 곡선의 연속된 흰 셸 위에서 리브와 구멍이 부드럽게 변화해요."
 swatch: ["#F4F4F2", "#D9DADB", "#9EA3A8", "#2F3A45", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fa6cc5b6"}
 ---

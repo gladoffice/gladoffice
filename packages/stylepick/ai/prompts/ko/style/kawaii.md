@@ -4,8 +4,6 @@ dimension: style
 name: "카와이"
 summary: "둥글고 통통한 형태, 사물 위의 작은 점 얼굴, 파스텔색과 몇 개의 반짝임으로 만든 표현."
 swatch: ["#FFF4F7", "#4A3B4F", "#FFB3C7", "#A8E0D8", "#FFE29A"]
-winsBack: [emoji-icons, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"3936dfbd"}
 ---

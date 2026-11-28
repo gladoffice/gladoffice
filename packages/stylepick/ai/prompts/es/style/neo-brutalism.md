@@ -4,8 +4,6 @@ dimension: style
 name: "Neobrutalismo"
 summary: "Contornos negros gruesos, sombras duras desplazadas y bloques planos saturados, llamativos y directos."
 swatch: ["#FFFDF5", "#111111", "#FF6B35", "#4ECDC4", "#FFE66D"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: full
 source: {"prompt":"8d70713f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Ferme et agriculture"
 summary: "Champs, terre et récoltes en photo documentaire franche, verts et bruns de terre, typographie simple et robuste."
 swatch: ["#F2EDE1", "#3F5B2E", "#8A6A44", "#D9A441", "#2B2B26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"852d4ba0"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Clay stop-motion"
 summary: "Handmade plasticine models with fingerprints and tool marks, lit like a miniature film set."
 swatch: ["#F4E9D8", "#3B3029", "#E07B54", "#6FA37C", "#F2C14E"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

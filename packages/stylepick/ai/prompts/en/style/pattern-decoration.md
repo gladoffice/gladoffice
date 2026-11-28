@@ -4,8 +4,6 @@ dimension: style
 name: "Pattern and Decoration"
 summary: "Textile-like florals, quilt blocks and lace layered in joyful abundance across the whole surface."
 swatch: ["#F6E7D4", "#D9476B", "#2F8C7A", "#F2B33D", "#4A5DA8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

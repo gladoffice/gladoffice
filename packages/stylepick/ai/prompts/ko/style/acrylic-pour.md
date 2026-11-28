@@ -4,8 +4,6 @@ dimension: style
 name: "아크릴 푸어링"
 summary: "유동성 물감을 붓고 캔버스를 기울여 광택 있는 흐르는 띠, 둥근 셀, 섬세한 레이스를 만들며 붓질은 없어요."
 swatch: ["#14375E", "#2E8C8A", "#F2E9DC", "#D9A441", "#B23A48"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b0232cfe"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "젤리지 타일 공예"
 summary: "손으로 자른 유약 테라코타 조각을 얽힌 별무늬로 맞추고 짙은 초록, 코발트, 황토, 흰색 조각마다 빛을 다르게 받게 해요."
 swatch: ["#0F5C5A", "#F3EEE3", "#1F3F8A", "#C9A227", "#7A2E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7c616e0d"}
 ---

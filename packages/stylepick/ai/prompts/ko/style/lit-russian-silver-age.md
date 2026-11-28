@@ -4,8 +4,6 @@ dimension: style
 name: "러시아 은의 시대"
 summary: "화강암 둑 위 창백한 백야, 촛불 켜진 지하 카바레, 아르누보 거울."
 swatch: ["#D9DCDF", "#8E949B", "#C79A9A", "#2A2A2E", "#B8A67A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"6796b4ff"}
 ---

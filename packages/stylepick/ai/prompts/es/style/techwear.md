@@ -4,8 +4,6 @@ dimension: style
 name: "Techwear"
 summary: "Ropa y equipo técnicos en negro mate: costuras selladas con cinta, correas, hebillas y bolsillos en una ciudad mojada de noche."
 swatch: ["#0F1012", "#2A2D31", "#5A5F66", "#A9AEB5", "#E04A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f5abdc70"}
 ---

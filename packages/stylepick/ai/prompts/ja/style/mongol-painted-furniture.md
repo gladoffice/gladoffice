@@ -4,8 +4,6 @@ dimension: style
 name: "モンゴルの彩色家具"
 summary: "橙赤色の箱や座卓を、青、緑、白、金の左右対称の唐草や雲文様で覆います。"
 swatch: ["#D2541E", "#1F4E8C", "#2E8B6A", "#F2EAD8", "#D8A93A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ffc3153e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Barbería"
 summary: "Azul marino, rojo y crema de los antiguos letreros esmaltados, madera oscura, cuero y cromo, letras pintadas y un breve tablero de cortes y precios."
 swatch: ["#1E2A3A", "#B22E2E", "#F1EBDD", "#8C6A4A", "#B8BCC2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3ad1af76"}
 ---

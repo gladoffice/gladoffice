@@ -4,8 +4,6 @@ dimension: style
 name: "土耳其泥金装饰"
 summary: "泥金与青金蓝的卷草边框，围着一块素净的米色纸面。"
 swatch: ["#C9A044", "#1F3F8A", "#F3E9D2", "#2A2A2A", "#B5463A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"29f6a66d"}
 ---

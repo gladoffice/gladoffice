@@ -4,8 +4,6 @@ dimension: style
 name: "ソロモン諸島の貝象嵌"
 summary: "磨いた黒い木にオウムガイの小片を埋めたジグザグや山形の帯。光沢のある黒と真珠の白の対比。"
 swatch: ["#141210", "#3A2B22", "#F1EDE4", "#C9D3D6", "#8E7F6E"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"ddb8bfb1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "アラ・キーズのフェルト"
 summary: "厚く圧縮した羊毛フェルトに色羊毛を置いて一緒に縮絨し、輪郭がぼけた柔らかな渦や角の巻き模様を作ります。"
 swatch: ["#F0E6D2", "#A8322D", "#D9A23A", "#6B4A32", "#2F3A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"903700d2"}
 ---

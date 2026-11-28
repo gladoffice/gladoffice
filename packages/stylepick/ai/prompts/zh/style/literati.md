@@ -4,8 +4,6 @@ dimension: style
 name: "文人画"
 summary: "生宣上的枯笔水墨，一石一竹或一枝梅，墨分数色，留白过半。"
 swatch: ["#F1EAD8", "#2B2B2B", "#7A7A72", "#B9B2A0", "#A33B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4f07e6dd"}
 ---

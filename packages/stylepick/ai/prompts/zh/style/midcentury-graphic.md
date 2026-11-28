@@ -4,8 +4,6 @@ dimension: style
 name: "世纪中叶现代平面设计"
 summary: "1945至1965年的印刷与产品设计：平涂几何形、俏皮的抽象、手工字体和有肌理的纸张，奶油色底上用芥末黄、蓝绿、橙和橄榄绿。"
 swatch: ["#F3EAD3", "#2A2622", "#1F7A7A", "#D9932B", "#D2572B"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"734fe02a"}
 ---

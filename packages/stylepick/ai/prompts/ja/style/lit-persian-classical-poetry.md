@@ -4,8 +4,6 @@ dimension: style
 name: "ペルシア古典詩"
 summary: "光沢のある暗い漆地に、薔薇の一枝とナイチンゲールを大きく描き、細い金の葉脈とかすかな貫入を添えます。"
 swatch: ["#1E1414", "#5A1E22", "#C8475A", "#6E7B4A", "#C9A04A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"8e5519c6"}
 ---

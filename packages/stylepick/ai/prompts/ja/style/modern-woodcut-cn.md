@@ -4,8 +4,6 @@ dimension: style
 name: "中国の新興木刻運動"
 summary: "粗い彫り跡を持つ強い白黒の凸版で、日々の労働や混み合った都市生活を描きます。"
 swatch: ["#EDE6D6", "#141414", "#5A5048", "#A33A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"74c36b6d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "スポーツイベント"
 summary: "彩度の高い配色体系、動きの頂点を止めた写真、斜めの帯、開始までを数える太いコンデンスド数字。"
 swatch: ["#FFFFFF", "#E4002B", "#00A3E0", "#FFC72C", "#0B1B3F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f4c94542"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Giallo"
 summary: "L’esthétique criarde des thrillers italiens des années 1970 : gélatines rouges, bleues et vertes sur noir brillant, miroirs et intérieurs modernistes."
 swatch: ["#0B0B0E", "#C1121F", "#1F3BB3", "#1E8C4E", "#E9C46A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7242032f"}
 ---

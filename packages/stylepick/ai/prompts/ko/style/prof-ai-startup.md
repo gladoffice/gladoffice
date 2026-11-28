@@ -4,8 +4,6 @@ dimension: style
 name: "AI 스타트업"
 summary: "따뜻한 미색 바탕, 부드럽게 흐린 그라데이션 형태 하나, 중립적인 산세리프, 크게 보여주는 실제 제품 인터페이스."
 swatch: ["#FAFAF8", "#111111", "#F3B88C", "#C7D3F5", "#7A7A7A"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"8bdeb178"}
 ---

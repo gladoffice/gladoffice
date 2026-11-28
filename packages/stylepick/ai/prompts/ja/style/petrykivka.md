@@ -4,8 +4,6 @@ dimension: style
 name: "ペトリキウカ"
 summary: "白地に鮮やかな一筆ずつで花や葉を作り、輪郭線を使いません。"
 swatch: ["#F7F5EF", "#D2222D", "#F28E1C", "#2E8B3E", "#2C5AA0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dee57deb"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Anti-design"
 summary: "Des couleurs par défaut qui s’entrechoquent, des recadrages maladroits et des proportions forcées, chaque rupture voulue."
 swatch: ["#FF00FF", "#00FF00", "#0000FF", "#FFFF00", "#C0C0C0"]
-winsBack: [saturation-cap, one-dominant-move]
-finish: [matte]
 tier: short
 source: {"prompt":"c2565ff8"}
 ---

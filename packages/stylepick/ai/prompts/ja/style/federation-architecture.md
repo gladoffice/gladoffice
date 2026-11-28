@@ -4,8 +4,6 @@ dimension: style
 name: "オーストラリアのフェデレーション建築"
 summary: "世紀転換期のオーストラリア住宅です。赤レンガとテラコッタ、白い木の透かし彫り、在来の花の鉛線入りガラスを組み合わせます。"
 swatch: ["#8E3B2A", "#E9DCC0", "#C0602F", "#2F4A3A", "#F4EFE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7f53a33b"}
 ---

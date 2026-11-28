@@ -4,8 +4,6 @@ dimension: style
 name: "インドシナ派の絹絵"
 summary: "細かな絹に重ねる柔らかく半透明な淡彩。くすんだ緑、ピンク、淡いアンバーで、静かな光の蓮池や竹林を描く表現。"
 swatch: ["#D8E0C8", "#E9C9C2", "#A89A7E", "#6E8A70", "#F3EEE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"67b989fd"}
 ---

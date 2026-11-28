@@ -4,8 +4,6 @@ dimension: style
 name: "嶺南画派"
 summary: "中国の筆墨に西洋の光を合わせ、霧のようなぼかしを背景に、芭蕉、木棉、白鷺など南方の風物を描きます。"
 swatch: ["#EEF0E8", "#3F5E4E", "#8DB38B", "#D98C5F", "#5A6B7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ebc07ae6"}
 ---

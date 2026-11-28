@@ -4,8 +4,6 @@ dimension: style
 name: "エネルギー"
 summary: "風車、パネル、送電線のある広い風景、鮮やかな空色と緑、実際の設備容量を伝える数値。"
 swatch: ["#F4F7F9", "#0F3B5F", "#2E9CCA", "#5BAA4B", "#F2B705"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"68550d9a"}
 ---

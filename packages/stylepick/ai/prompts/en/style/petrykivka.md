@@ -4,8 +4,6 @@ dimension: style
 name: "Petrykivka"
 summary: "Flowers and leaves built from single bright brush strokes on white, with no outlines."
 swatch: ["#F7F5EF", "#D2222D", "#F28E1C", "#2E8B3E", "#2C5AA0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

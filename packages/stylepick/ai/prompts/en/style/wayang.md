@@ -4,8 +4,6 @@ dimension: style
 name: "Wayang kulit"
 summary: "Elongated profile silhouettes cut from hide, punched like lace and touched with gold, before a glowing amber screen."
 swatch: ["#1A1410", "#E8A33C", "#C9A24A", "#8C2F23", "#F2D9A6"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

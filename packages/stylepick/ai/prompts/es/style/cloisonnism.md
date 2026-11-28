@@ -4,8 +4,6 @@ dimension: style
 name: "Cloisonismo y sintetismo"
 summary: "Campos de color plano y saturado encerrados en contornos oscuros gruesos, como esmalte o vidrio emplomado."
 swatch: ["#1F1F2A", "#D9A23B", "#2E4FA0", "#3E7B4E", "#C2452F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f7c1a614"}
 ---

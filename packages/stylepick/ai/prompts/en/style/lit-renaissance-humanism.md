@@ -4,8 +4,6 @@ dimension: style
 name: "Renaissance humanism"
 summary: "A scholar's study in clear daylight: open folios, a globe and compasses, classical arches in exact perspective."
 swatch: ["#E9DFC9", "#7A4E2D", "#3E5A6B", "#B88A4A", "#2B2622"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

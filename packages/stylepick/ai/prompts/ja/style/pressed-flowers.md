@@ -4,8 +4,6 @@ dimension: style
 name: "押し花"
 summary: "平らに乾燥させた花びら、葉、シダをクリーム色の紙に並べ、半透明で穏やかに褪せた色を見せます。"
 swatch: ["#F5EFE3", "#D98E9A", "#E7B85A", "#7C8F5E", "#7A5FA0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"28966d90"}
 ---

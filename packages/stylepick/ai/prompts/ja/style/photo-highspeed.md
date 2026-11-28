@@ -4,8 +4,6 @@ dimension: style
 name: "高速の水しぶき写真"
 summary: "マイクロ秒のフラッシュで液体を空中に止め、王冠、水滴、ガラス状の膜をすっきりした背景に鮮明に見せます。"
 swatch: ["#F4F7FA", "#2C7FB8", "#E04E39", "#101418", "#BFD9EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6cf622c"}
 ---

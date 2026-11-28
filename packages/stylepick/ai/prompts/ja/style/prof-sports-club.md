@@ -4,8 +4,6 @@ dimension: style
 name: "スポーツクラブ"
 summary: "チームカラー、エンブレム、スタジアム写真、大きな数字でグラフィックにする試合当日。"
 swatch: ["#0B2545", "#FFFFFF", "#C8102E", "#13315C", "#E8E8E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"401fc704"}
 ---

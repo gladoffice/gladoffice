@@ -4,8 +4,6 @@ dimension: style
 name: "Mobilier peint mongol"
 summary: "Des coffres et tables basses rouge orangé couverts de volutes et de nuages symétriques en bleu, vert, blanc et or."
 swatch: ["#D2541E", "#1F4E8C", "#2E8B6A", "#F2EAD8", "#D8A93A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ffc3153e"}
 ---

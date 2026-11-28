@@ -4,8 +4,6 @@ dimension: style
 name: "Etiqueta india de caja de fósforos"
 summary: "Pequeñas etiquetas impresas en tres o cuatro colores litográficos planos con un ligero desajuste de registro, un emblema centrado y un marco decorativo."
 swatch: ["#F2E3C2", "#C8322B", "#1F4E79", "#E2A72E", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"14c9be65"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Jeu de plateformes en pixel art"
 summary: "Un niveau vu de côté, en pixels carrés nets : terre herbeuse et sol de briques, plateformes flottantes, pièces et coffres, collines et nuages sur plusieurs plans en parallaxe sous un ciel de jour lumineux."
 swatch: ["#86CCF5", "#43A84B", "#9C5E36", "#C2553D", "#F2C24A"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: full
 source: {"prompt":"45ad5e3d"}
 ---

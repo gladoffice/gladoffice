@@ -4,8 +4,6 @@ dimension: style
 name: "クリプティッドコア"
 summary: "霧の森を映すぼやけたトレイルカメラの画面に、木々の間の曖昧な影と、道沿いのキャンプ場のキッチュさを組み合わせます。"
 swatch: ["#1E2A22", "#3F5240", "#7C8A6A", "#C77A3A", "#D9D3C0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3f852d7a"}
 ---

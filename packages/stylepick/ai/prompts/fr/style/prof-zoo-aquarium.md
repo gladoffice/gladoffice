@@ -4,8 +4,6 @@ dimension: style
 name: "Zoo et aquarium"
 summary: "Lumière bleue à travers la vitre de l’aquarium, enclos plantés, pictogrammes d’animaux en silhouette et plan illustré du parc."
 swatch: ["#0B3C5D", "#2E8B57", "#F2E8CF", "#F28C28", "#7CC6D6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c118558a"}
 ---

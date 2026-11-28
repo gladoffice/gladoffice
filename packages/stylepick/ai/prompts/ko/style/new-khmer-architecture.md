@@ -4,8 +4,6 @@ dimension: style
 name: "신크메르 건축"
 summary: "1960년대 콘크리트 열대 모더니즘으로, 접힌 지붕, 깊은 차양, 들어 올린 바닥, 강한 무늬 그림자를 표현해요."
 swatch: ["#EDE7DA", "#C9893B", "#7F7A70", "#2B2A27", "#6E8B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0860cc73"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Kawaii"
 summary: "Rounded chubby shapes, tiny dot faces on objects, pastel colours and a few sparkles."
 swatch: ["#FFF4F7", "#4A3B4F", "#FFB3C7", "#A8E0D8", "#FFE29A"]
-winsBack: [emoji-icons, svg-illustration]
-finish: [matte]
 tier: full
 ---
 

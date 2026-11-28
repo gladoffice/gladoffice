@@ -4,8 +4,6 @@ dimension: style
 name: "Dibujo al carboncillo"
 summary: "Oscuros difuminados y polvorientos y luces levantadas con goma, con contraste dramático sobre papel de grano."
 swatch: ["#EDEAE3", "#1C1B1A", "#6B6763", "#A9A49D"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"d0e9e91f"}
 ---

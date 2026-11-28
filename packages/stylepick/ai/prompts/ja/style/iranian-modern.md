@@ -4,8 +4,6 @@ dimension: style
 name: "イランの現代グラフィック"
 summary: "書の筆画から生まれた大きな抽象形、2、3色のベタ刷り、広い余白。読める文字は決して作らない表現。"
 swatch: ["#F1ECE2", "#1A1A1A", "#B3261E", "#1F6F78", "#D9A441"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6cb030ae"}
 ---

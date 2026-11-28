@@ -4,8 +4,6 @@ dimension: style
 name: "Isométrique"
 summary: "Une illustration vectorielle en projection isométrique à 30 degrés, chaque face en trois tons, la scène comme une maquette soignée."
 swatch: ["#F4F1EC", "#6C8EBF", "#A7C4A0", "#F2B880", "#3B4A63"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"314d5d8b"}
 ---

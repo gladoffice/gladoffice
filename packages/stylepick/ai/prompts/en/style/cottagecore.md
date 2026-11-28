@@ -4,8 +4,6 @@ dimension: style
 name: "Cottagecore"
 summary: "Wildflowers, linen, a sunlit country kitchen and handmade bread, in soft warm nostalgia."
 swatch: ["#F7F1E5", "#4A3F35", "#C98B7A", "#9DB38A", "#E8CFA0"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

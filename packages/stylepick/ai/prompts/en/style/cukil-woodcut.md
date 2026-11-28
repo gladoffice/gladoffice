@@ -4,8 +4,6 @@ dimension: style
 name: "Indonesian cukil woodcut"
 summary: "Hand-gouged plywood prints in solid black on kraft paper or cloth, raw chisel marks, crowded scenes and one red accent."
 swatch: ["#151413", "#C9A97A", "#B5281F", "#E8C33A", "#EFE6D2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

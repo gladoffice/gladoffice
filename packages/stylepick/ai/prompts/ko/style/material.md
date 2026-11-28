@@ -4,8 +4,6 @@ dimension: style
 name: "Material 종이 레이어"
 summary: "평평한 색지를 서로 다른 높이로 쌓고 부드럽고 사실적인 그림자만으로 깊이를 보여줘요."
 swatch: ["#F7F7F5", "#2F6FDB", "#F2B632", "#E2E2DE", "#263238"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7a75e171"}
 ---

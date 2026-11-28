@@ -4,8 +4,6 @@ dimension: style
 name: "Papel picado"
 summary: "Rows of brightly coloured tissue-paper sheets cut with lace-like patterns, strung on a line with light passing through."
 swatch: ["#E6007E", "#F28C28", "#00A6A6", "#FFD23F", "#8BC53F"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 ---
 

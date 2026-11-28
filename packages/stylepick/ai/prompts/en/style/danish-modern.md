@@ -4,8 +4,6 @@ dimension: style
 name: "Danish modern"
 summary: "Teak and oak furniture with softly rounded edges, oatmeal and olive textiles, low warm daylight and plenty of empty floor."
 swatch: ["#F3EEE6", "#A0663B", "#D9C4A3", "#5E6B5A", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

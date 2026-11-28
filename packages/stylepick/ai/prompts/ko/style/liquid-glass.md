@@ -4,8 +4,6 @@ dimension: style
 name: "리퀴드 글래스"
 summary: "두껍고 투명한 유리 캡슐과 렌즈가 가장자리에서 뒤에 놓인 것을 굴절시키고 확대하며, 밝은 테두리 하이라이트가 움직임에 따라 흘러요."
 swatch: ["#F3F5F9", "#0F1218", "#2E6BE6", "#F27D52", "#8FD6C8"]
-winsBack: [glassmorphism]
-finish: [gradient]
 tier: full
 source: {"prompt":"40f945f6"}
 ---

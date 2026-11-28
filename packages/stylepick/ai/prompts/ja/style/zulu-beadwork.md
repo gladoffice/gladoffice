@@ -4,8 +4,6 @@ dimension: style
 name: "ズールーのビーズ細工"
 summary: "白い地にガラスのシードビーズで平らなパネルを作り、鋭い三角形、菱形、縞を鮮やかな色面で配します。"
 swatch: ["#F7F6F2", "#D62828", "#1D3557", "#F4A261", "#2A9D8F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"adfb0abc"}
 ---

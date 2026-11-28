@@ -4,8 +4,6 @@ dimension: style
 name: "Intentional camera movement"
 summary: "A slow exposure with the camera swept along one line, turning trees, sea or lights into soft streaks."
 swatch: ["#2F4A3A", "#7A9B6E", "#C9C1A3", "#3E5868", "#E6D9B8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

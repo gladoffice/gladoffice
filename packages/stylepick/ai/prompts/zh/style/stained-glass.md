@@ -4,8 +4,6 @@ dimension: style
 name: "彩色玻璃"
 summary: "宝石色的玻璃片由深色铅条分开，背后有光透过来发亮。"
 swatch: ["#13161C", "#2A62B8", "#C8352B", "#E6B33A", "#3E8E5A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"da6a2d9c"}
 ---

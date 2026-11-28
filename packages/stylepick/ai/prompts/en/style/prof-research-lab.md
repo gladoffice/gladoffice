@@ -4,8 +4,6 @@ dimension: style
 name: "Research institute"
 summary: "White space, precise sans type and real scientific images and plots, with colour used as data, not decoration."
 swatch: ["#FFFFFF", "#1B2733", "#2A7FBA", "#D8DEE4", "#E07A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

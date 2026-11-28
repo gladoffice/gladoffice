@@ -4,8 +4,6 @@ dimension: style
 name: "シェベケの格子ガラス"
 summary: "暗い木の星形格子にはめた小さな色ガラスが、模様のある光を投げかける窓。"
 swatch: ["#5A3A22", "#C8322F", "#2A5DA8", "#3E8F4E", "#E8B83A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"83462aa2"}
 ---

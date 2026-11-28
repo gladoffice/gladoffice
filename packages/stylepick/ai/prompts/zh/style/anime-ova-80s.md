@@ -4,8 +4,6 @@ dimension: style
 name: "80年代OVA赛博朋克动画"
 summary: "手绘赛璐璐夜景，浓黑阴影、红青霓虹、拖曳光迹和旧录像颗粒。"
 swatch: ["#07070D", "#E0262E", "#E23A9B", "#2BC4D9", "#F2E9D0"]
-winsBack: [glow, pure-black]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"be8bee27"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Esgrafiado sobre cartón"
 summary: "Líneas blancas finas raspadas en negro sólido, tramas grabadas que siguen la forma y contraste rotundo."
 swatch: ["#151515", "#F3F0E8", "#7A7A7A", "#B9452E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c3584674"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "École Kanō"
 summary: "Paravents à feuille d’or, pins et rochers massifs tracés d’une encre anguleuse et franche, vert minéral et blanc."
 swatch: ["#D4AF37", "#2B2B2B", "#3E7D5A", "#F2EEE4", "#8A6A3A"]
-winsBack: []
-finish: [metallic, matte]
 tier: short
 source: {"prompt":"9b9071bf"}
 ---

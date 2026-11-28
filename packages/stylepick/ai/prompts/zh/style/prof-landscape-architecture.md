@@ -4,8 +4,6 @@ dimension: style
 name: "景观设计"
 summary: "航拍、穿过植物的平视照片、带柔和排线的彩色总平面，颜色取自场地的绿、石和土。"
 swatch: ["#F1EFE6", "#5E7F4E", "#A5B58A", "#8C7A62", "#4C6E7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"67055110"}
 ---

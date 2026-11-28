@@ -4,8 +4,6 @@ dimension: style
 name: "Mother and baby"
 summary: "Peach, mint and butter on warm white, rounded type and soft morning light on nurseries and textiles, with safety facts set out calmly."
 swatch: ["#FFF9F4", "#F6CDBE", "#BFDCD1", "#F4E3A8", "#5E5650"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

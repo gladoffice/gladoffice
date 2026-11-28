@@ -4,8 +4,6 @@ dimension: style
 name: "손으로 채색한 사진"
 summary: "흑백 인화의 몇 군데에만 얇고 투명한 색을 붓으로 입히고 나머지는 회색으로 남겨요."
 swatch: ["#E7E1D6", "#D9A3A0", "#9FB8C9", "#9DB28A", "#5A5650"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4754d264"}
 ---

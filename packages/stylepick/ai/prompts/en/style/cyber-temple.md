@@ -4,8 +4,6 @@ dimension: style
 name: "Cyber merit"
 summary: "The joking cyber-merit look: red and gold neon, LED lotus lamps and incense sticks, an electronic wooden fish bursting with glowing particles."
 swatch: ["#0D0709", "#FF2A3D", "#FFC23A", "#FF6A1A", "#7A1020"]
-winsBack: [glow]
-finish: [fluorescent]
 tier: short
 ---
 

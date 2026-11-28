@@ -4,8 +4,6 @@ dimension: style
 name: "Nsukka school"
 summary: "Spare, swelling curved lines and spirals in black or earth pigment, floating in wide empty white ground."
 swatch: ["#F6F2EA", "#1C1A18", "#8A5A3A", "#C9A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

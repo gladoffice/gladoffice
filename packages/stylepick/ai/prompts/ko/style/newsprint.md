@@ -4,8 +4,6 @@ dimension: style
 name: "신문 망점"
 summary: "누렇게 변한 신문용지에 검정 한 색의 굵은 망점을 찍고 잉크 번짐, 뒷면 비침, 조금 흐린 스크린을 표현해요."
 swatch: ["#E8E0C9", "#3A3835", "#7D7A72", "#BDB59F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9ec6a42a"}
 ---

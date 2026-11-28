@@ -4,8 +4,6 @@ dimension: style
 name: "ソ連モダニズムのモザイク"
 summary: "コンクリートに施す記念碑的な幾何学モザイク。スマルティの軌道、太陽、波を煉瓦色、コバルト、黄土色で表す。"
 swatch: ["#C7392B", "#1E5AA8", "#E8B23A", "#EDE6D6", "#3C3C3C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"075ae70a"}
 ---

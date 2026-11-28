@@ -4,8 +4,6 @@ dimension: style
 name: "インドのマッチ箱ラベル"
 summary: "3〜4色の平たいリトグラフ色とわずかな版ずれで小さなラベルを刷り、中央に1つの図案と装飾枠を置きます。"
 swatch: ["#F2E3C2", "#C8322B", "#1F4E79", "#E2A72E", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"14c9be65"}
 ---

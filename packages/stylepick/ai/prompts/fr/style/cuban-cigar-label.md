@@ -4,8 +4,6 @@ dimension: style
 name: "Étiquette de cigare cubaine"
 summary: "Une petite vignette tropicale dans des cadres dorés en relief et des sceaux en pièces de monnaie, rouge, or et vert profond."
 swatch: ["#7A1E22", "#C9A245", "#1F3D2E", "#F1E6C8", "#2B2420"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"597156be"}
 ---

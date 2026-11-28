@@ -4,8 +4,6 @@ dimension: style
 name: "단청"
 summary: "한국 건축의 채색 장식이에요. 청록색, 주사색, 황토색의 양식화한 꽃 띠를 대칭으로 배치하고 밝음에서 어두움으로 단계화해요."
 swatch: ["#2A8C7A", "#C8372D", "#E2A93B", "#23477A", "#F2EEE4"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"dd80c517"}
 ---

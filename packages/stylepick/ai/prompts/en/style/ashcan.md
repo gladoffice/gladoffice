@@ -4,8 +4,6 @@ dimension: style
 name: "Ashcan school"
 summary: "Gritty city streets and tenements in dark, loose oil brushwork, umber and soot grey with warm lamp light."
 swatch: ["#3A342E", "#6B5E4E", "#A08A6A", "#C9B99A", "#7A3B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Céramique grecque à figures noires"
 summary: "Des silhouettes noires brillantes aux détails incisés sur l’argile orange, encadrées de frises de méandres autour d’un vase galbé."
 swatch: ["#C8662E", "#1A1512", "#E9DCC4", "#7A2A22", "#D99A62"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"93ce0049"}
 ---

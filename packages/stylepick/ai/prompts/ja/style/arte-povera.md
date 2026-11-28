@@ -4,8 +4,6 @@ dimension: style
 name: "アルテ・ポーヴェラ"
 summary: "石、布、土、蝋などの素朴な素材を、むき出しの床に簡素に置き、ありのままに撮影します。"
 swatch: ["#D8D2C4", "#8B7E6A", "#5A5A55", "#C9B48A", "#3C3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"db1e12e2"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Illustration à l’aérographe"
 summary: "Des dégradés pulvérisés ultra-lisses, des reflets chromés et de petits éclats sur des formes brillantes et idéalisées."
 swatch: ["#1B1F4B", "#E2558C", "#F6A04D", "#7FD1E8", "#D9DDE3"]
-winsBack: []
-finish: [gradient, chrome]
 tier: short
 source: {"prompt":"23befcd0"}
 ---

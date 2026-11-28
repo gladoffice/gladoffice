@@ -4,8 +4,6 @@ dimension: style
 name: "Murs peints kassena"
 summary: "Murs de terre arrondis enveloppés de bandes peintes à la main, triangles, chevrons et damiers en latérite rouge, graphite noir et kaolin blanc."
 swatch: ["#9E3B22", "#1C1A18", "#EFE6D6", "#C27A4A"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"1338f0c4"}
 ---

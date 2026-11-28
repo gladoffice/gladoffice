@@ -4,8 +4,6 @@ dimension: style
 name: "레트로 데스크톱 OS"
 summary: "회색 베벨 패널, 작은 픽셀 아이콘, 디더링 그라데이션의 1990년대 데스크톱 컴퓨터 스타일."
 swatch: ["#C0C0C0", "#008080", "#000080", "#FFFFFF", "#808080"]
-winsBack: [mono-costume]
-finish: [matte]
 tier: short
 source: {"prompt":"0b87cba3"}
 ---

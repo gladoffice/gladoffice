@@ -4,8 +4,6 @@ dimension: style
 name: "Estudio de cine"
 summary: "Imágenes principales panorámicas iluminadas como fotogramas, etalonaje de dos tonos, fondos casi negros y títulos pequeños y condensados."
 swatch: ["#0B0C10", "#1F2833", "#C5A572", "#8B1E1E", "#E8E2D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"508e103e"}
 ---

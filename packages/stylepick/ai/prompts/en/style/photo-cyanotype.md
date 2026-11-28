@@ -4,8 +4,6 @@ dimension: style
 name: "Cyanotype"
 summary: "Sun-printed white silhouettes on deep Prussian blue, soft-edged, with brushed coating marks and a paper margin."
 swatch: ["#123F7A", "#2D63A6", "#8FB2D9", "#F3F1EA"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

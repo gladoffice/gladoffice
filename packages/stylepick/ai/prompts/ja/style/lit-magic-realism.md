@@ -4,8 +4,6 @@ dimension: style
 name: "マジックリアリズム小説"
 summary: "湿気の多いありふれた町で、不可能なことが一つ起こっても、誰も驚いた様子を見せません。"
 swatch: ["#E9DFC6", "#2F5D50", "#D9A441", "#B5523B", "#5A7FA6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"343c2348"}
 ---

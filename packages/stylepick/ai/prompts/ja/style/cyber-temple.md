@@ -4,8 +4,6 @@ dimension: style
 name: "サイバー功徳"
 summary: "功徳をデジタルで積む冗談のスタイルです。赤と金のネオン、LEDのハス灯と線香、発光粒子を放つ電子木魚で表します。"
 swatch: ["#0D0709", "#FF2A3D", "#FFC23A", "#FF6A1A", "#7A1020"]
-winsBack: [glow]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"e5687a9f"}
 ---

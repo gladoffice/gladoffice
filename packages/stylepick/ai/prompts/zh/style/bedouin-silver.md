@@ -4,8 +4,6 @@ dimension: style
 name: "阿拉伯半岛贝都因银饰"
 summary: "厚重的氧化银手镯与耳饰，满是粟粒和花丝，垂着小铃，镶珊瑚、红玉髓和绿松石。"
 swatch: ["#BFC2C4", "#4B4D50", "#C6463A", "#B5552B", "#3A9C9A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"ee1ed3a2"}
 ---

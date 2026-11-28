@@ -4,8 +4,6 @@ dimension: style
 name: "Tilt-shift miniature"
 summary: "Real scenes seen from above with a narrow sharp band and heavy blur, so they look like toy models."
 swatch: ["#5FA8D3", "#F2C14E", "#E2574C", "#7DBB5A", "#EDEAE3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

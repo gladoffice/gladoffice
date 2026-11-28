@@ -4,8 +4,6 @@ dimension: style
 name: "ウェブトゥーン"
 summary: "縦スクロール向けに、きれいで均一なデジタル線画、柔らかなセル塗りの影、画面映えする明るい色を使います。"
 swatch: ["#FFFFFF", "#FFB4A2", "#7FC8F8", "#FFE66D", "#2B2D42"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ddc20758"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Abstracción lírica"
 summary: "Capas de color diluido vertidas y absorbidas por el lienzo crudo, con velos translúcidos que se difuminan suavemente en los bordes."
 swatch: ["#F1ECE2", "#E8A7A1", "#8FB3C9", "#E9C97A", "#9C8DB8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"86d15e6a"}
 ---

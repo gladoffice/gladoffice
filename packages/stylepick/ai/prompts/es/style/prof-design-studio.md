@@ -4,8 +4,6 @@ dimension: style
 name: "Estudio de diseño"
 summary: "Una idea tipográfica de gran tamaño, retículas estrictas para casos de estudio, blanco y negro con un color vivo y espacios vacíos con carácter."
 swatch: ["#F4F4F0", "#111111", "#FF4F1F", "#BDBDB5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"399e6c7d"}
 ---

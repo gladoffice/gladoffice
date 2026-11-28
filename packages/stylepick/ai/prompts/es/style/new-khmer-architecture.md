@@ -4,8 +4,6 @@ dimension: style
 name: "Nueva arquitectura jemer"
 summary: "Modernismo tropical de los años sesenta en hormigón: cubiertas plegadas, parasoles profundos, plantas elevadas y sombras de patrones marcados."
 swatch: ["#EDE7DA", "#C9893B", "#7F7A70", "#2B2A27", "#6E8B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0860cc73"}
 ---

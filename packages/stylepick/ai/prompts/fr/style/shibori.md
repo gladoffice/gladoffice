@@ -4,8 +4,6 @@ dimension: style
 name: "Shibori"
 summary: "Teinture indigo à réserve par ligature, pliage et couture du tissu : stries, grilles et points aux bords duveteux."
 swatch: ["#1B2A52", "#34558B", "#8FA8C8", "#F3F4F1"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9d289a3e"}
 ---

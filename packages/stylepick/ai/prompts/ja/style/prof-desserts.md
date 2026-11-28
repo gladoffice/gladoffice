@@ -4,8 +4,6 @@ dimension: style
 name: "デザート"
 summary: "パステルのピンク、ピスタチオ、レモン色、層の断面やグレーズの艶やかな接写、丸みのある書体、ショーケースのようなメニュー。"
 swatch: ["#FFF6F2", "#F4B6C2", "#B9D8A9", "#F3D9A4", "#5A3E3B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3c31fd7c"}
 ---

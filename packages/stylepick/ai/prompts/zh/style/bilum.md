@@ -4,8 +4,6 @@ dimension: style
 name: "比鲁姆网袋"
 summary: "用鲜艳毛线套环结成的网袋：条纹、锯齿和菱形色带，近看是有弹性的网眼。"
 swatch: ["#C8262E", "#F2C230", "#1F7A3D", "#1B1B1B", "#2B5DA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"32a6548f"}
 ---

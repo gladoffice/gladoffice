@@ -4,8 +4,6 @@ dimension: style
 name: "Bhutanese backstrap weaving"
 summary: "Narrow backstrap-woven panels joined edge to edge, packed with raised diamonds and stepped crosses between crisp stripes."
 swatch: ["#B3202A", "#F2C230", "#1F6E43", "#141414", "#F4EFE4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

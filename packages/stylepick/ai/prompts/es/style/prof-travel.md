@@ -4,8 +4,6 @@ dimension: style
 name: "Viajes"
 summary: "Fotografías panorámicas de destinos, paletas soleadas y motivos de mapas y sellos que acercan la distancia."
 swatch: ["#FFF9EF", "#0F4C5C", "#F4A259", "#5B8E7D", "#E3D5B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"731be907"}
 ---

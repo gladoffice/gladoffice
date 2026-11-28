@@ -4,8 +4,6 @@ dimension: style
 name: "Posminimalismo"
 summary: "Materiales blandos que ceden y repeticiones artesanales ligeramente irregulares: fieltro, látex, resina y cuerda colgando en una sala blanca."
 swatch: ["#F2EFEA", "#C8A27A", "#8C6E54", "#6A6A66", "#D9C9A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f1f530cd"}
 ---

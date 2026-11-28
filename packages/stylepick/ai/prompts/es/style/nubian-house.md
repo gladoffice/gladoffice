@@ -4,8 +4,6 @@ dimension: style
 name: "Casas pintadas nubias"
 summary: "Muros y cúpulas de adobe encalados, pintados con grandes triángulos, rayas y palmeras en azul, ocre y terracota."
 swatch: ["#F5F1E8", "#2F6FB3", "#E2A13B", "#C1583A", "#3DB2B0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7004983a"}
 ---

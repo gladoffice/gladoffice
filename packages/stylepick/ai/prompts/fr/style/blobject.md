@@ -4,8 +4,6 @@ dimension: style
 name: "Blobject translucide"
 summary: "Des boîtiers bombés en plastique translucide couleur bonbon, les pièces internes visibles, sur un fond blanc uni."
 swatch: ["#F28A2E", "#3A6FD8", "#8CD43F", "#F2F2F0", "#B05FC9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dd14e564"}
 ---

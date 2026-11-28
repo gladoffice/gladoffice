@@ -4,8 +4,6 @@ dimension: style
 name: "Maisons de tourbe"
 summary: "Des pignons de bois bas encastrés dans des murs de tourbe et de pierre coiffés d’herbe, sous un vaste ciel nordique voilé."
 swatch: ["#5E7A3A", "#3E3427", "#F0EEE8", "#8E9AA3", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"46f95b93"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "투명 수채화"
 summary: "흰 종이 위에 젖고 투명한 워시를 올리고 번짐과 부드러운 가장자리를 살리며 빛은 종이 여백으로 남겨요."
 swatch: ["#FBF8F2", "#3E5C76", "#C96F4A", "#8BAA8A", "#E8C27A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"4fbea83c"}
 ---

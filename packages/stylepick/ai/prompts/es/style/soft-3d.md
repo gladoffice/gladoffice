@@ -4,8 +4,6 @@ dimension: style
 name: "3D suave"
 summary: "Formas redondeadas e infladas en materiales pastel mates, iluminadas con suavidad como juguetes amables."
 swatch: ["#F6F1FA", "#3D3A5C", "#F4A6B7", "#9FD3C7", "#FFD98E"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"75a18084"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "モルドバの花柄絨毯"
 summary: "平織りのウールの黒地に、赤、ピンク、黄土、緑の大きなバラ、チューリップ、花綱を配し、幅広い花の縁取りで囲みます。"
 swatch: ["#1A1512", "#9E1F2B", "#D96A7A", "#C99A3A", "#4E6B35"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"22aed1c7"}
 ---

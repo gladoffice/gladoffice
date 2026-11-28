@@ -4,8 +4,6 @@ dimension: style
 name: "리스 인화"
 summary: "거친 흑백 인화에 석탄 같은 검은 그림자와 부드러운 복숭아 분홍 하이라이트를 조합해요."
 swatch: ["#F1D9C4", "#D9A88A", "#7A5A4E", "#1E1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4069e586"}
 ---

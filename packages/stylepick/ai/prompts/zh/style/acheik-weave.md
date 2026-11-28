@@ -4,8 +4,6 @@ dimension: style
 name: "缅甸波纹织锦"
 summary: "丝线织成起伏的横向波浪与相扣的钩纹，一道道鲜艳色带，边缘呈细小阶梯。"
 swatch: ["#7B1E3A", "#E0A526", "#2E6E8E", "#3F8A4A", "#F3E6D3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1803229b"}
 ---

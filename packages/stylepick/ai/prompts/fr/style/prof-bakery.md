@@ -4,8 +4,6 @@ dimension: style
 name: "Boulangerie-pâtisserie"
 summary: "Tons crème et pastel, textures de farine, croûtes dorées et quelques touches dessinées à la main."
 swatch: ["#FBF3E6", "#E9C7A6", "#B7743A", "#5A3B26", "#F2D9D3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"295fb160"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "宋代の院体画"
 summary: "古びた絹の小さな団扇や画帖の1枚。精緻な鳥1羽、花1輪、風景の一角を描き、残りは霞に任せる絵。"
 swatch: ["#D9C7A0", "#B59A6A", "#3B3328", "#6E8A6A", "#A8442E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"10dfabdb"}
 ---

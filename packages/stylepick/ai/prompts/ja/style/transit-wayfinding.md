@@ -4,8 +4,6 @@ dimension: style
 name: "交通の案内サイン"
 summary: "路線別の色帯、大きな矢印、ピクトグラムを暗い琺瑯パネルに配し、厳密なモジュール式サインシステムを作ります。"
 swatch: ["#1F2A44", "#FFFFFF", "#E03A2F", "#F2B705", "#0A8F5A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"efffc9b4"}
 ---

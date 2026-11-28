@@ -4,8 +4,6 @@ dimension: style
 name: "Neo-Pharaonic revival"
 summary: "Early twentieth-century Egyptian revival: lotus and papyrus columns, cavetto cornices and geometric friezes in sandstone, lapis and gold."
 swatch: ["#D9C29A", "#1F4E8C", "#3FA7A0", "#C9A24A", "#1E1E1E"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

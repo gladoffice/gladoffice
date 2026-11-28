@@ -4,8 +4,6 @@ dimension: style
 name: "Arte de arena en capas en botellas"
 summary: "Botellas de vidrio transparente llenas de arena de colores en estratos ondulados que forman dunas, cielo y palmeras."
 swatch: ["#C2573A", "#D9A45A", "#F0DEC0", "#6FA8C9", "#6B3B26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc0c546a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Suprematismo"
 summary: "El motivo se reduce a cuadrados, barras y un círculo planos que flotan inclinados sobre un amplio fondo blanco."
 swatch: ["#F4F1EA", "#1B1B1B", "#C8322B", "#2D4FA0", "#E7B934"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"71cc18fd"}
 ---

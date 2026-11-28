@@ -4,8 +4,6 @@ dimension: style
 name: "여행"
 summary: "탁 트인 여행지 사진, 햇살 같은 색과 먼 곳을 가깝게 느끼게 하는 지도 및 도장 모티프."
 swatch: ["#FFF9EF", "#0F4C5C", "#F4A259", "#5B8E7D", "#E3D5B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"731be907"}
 ---

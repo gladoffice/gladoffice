@@ -4,8 +4,6 @@ dimension: style
 name: "Renouveau littéraire irlandais"
 summary: "Murets de pierre sèche et chaumière sur une île battue par l’Atlantique, tourbière, nuages bas, barque sur les galets."
 swatch: ["#D9DCD3", "#6F8462", "#5A4A3A", "#3C4A55", "#C4B48E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"81e8247e"}
 ---

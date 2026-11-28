@@ -4,8 +4,6 @@ dimension: style
 name: "아라비아 베두인 은세공"
 summary: "무겁고 산화된 은 팔찌와 귀걸이에 입자 장식, 필리그리, 매달린 방울을 넣고 산호, 커넬리언, 터키석을 세팅해요."
 swatch: ["#BFC2C4", "#4B4D50", "#C6463A", "#B5552B", "#3A9C9A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"ee1ed3a2"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Nouvelle architecture khmère"
 summary: "Le modernisme tropical des années 1960 en béton : toits plissés, brise-soleil profonds, planchers surélevés et ombres franches."
 swatch: ["#EDE7DA", "#C9893B", "#7F7A70", "#2B2A27", "#6E8B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0860cc73"}
 ---

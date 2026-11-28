@@ -4,8 +4,6 @@ dimension: style
 name: "AI 브레인롯"
 summary: "물체를 진지한 모습의 황당한 혼종 생물로 바꾸고, 바이럴 AI 이미지 특유의 지나치게 매끈한 플라스틱 광택과 극적인 조명으로 표현해요."
 swatch: ["#1E5FD8", "#F2F3F6", "#FF7A1A", "#8AD8FF", "#1A1B24"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"a7287b2d"}
 ---

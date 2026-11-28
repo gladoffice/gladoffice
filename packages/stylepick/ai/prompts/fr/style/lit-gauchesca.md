@@ -4,8 +4,6 @@ dimension: style
 name: "Littérature gauchesque"
 summary: "La pampa infinie au crépuscule, un ombú solitaire, un feu de camp avec calebasse de maté et guitare près d’un rancho."
 swatch: ["#E6D3A8", "#9C7A45", "#5C6B3A", "#7A3B26", "#2B2722"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6e2675d6"}
 ---

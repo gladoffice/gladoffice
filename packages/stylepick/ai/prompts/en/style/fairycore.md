@@ -4,8 +4,6 @@ dimension: style
 name: "Fairycore"
 summary: "Dewy flowers at a tiny creature’s scale, glowing motes and pastel mist in soft morning backlight."
 swatch: ["#F6E9F2", "#D9C6EA", "#BFE3D0", "#F7D6C9", "#FFF8E1"]
-winsBack: [glow]
-finish: [iridescent]
 tier: short
 ---
 

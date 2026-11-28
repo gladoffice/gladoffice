@@ -4,8 +4,6 @@ dimension: style
 name: "Illustration vectorielle granuleuse"
 summary: "Des formes vectorielles plates et simples, modelées par un grain fin au lieu de dégradés, en couleurs sourdes."
 swatch: ["#F1E9DB", "#E07A5F", "#3D405B", "#81B29A", "#F2CC8F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59fa0b31"}
 ---

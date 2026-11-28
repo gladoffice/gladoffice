@@ -4,8 +4,6 @@ dimension: style
 name: "소비에트 모더니즘 모자이크"
 summary: "콘크리트 위의 기념비적인 기하학 모자이크. 스말티로 만든 궤도, 태양과 파도를 벽돌색, 코발트와 황토색으로 표현한 양식."
 swatch: ["#C7392B", "#1E5AA8", "#E8B23A", "#EDE6D6", "#3C3C3C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"075ae70a"}
 ---

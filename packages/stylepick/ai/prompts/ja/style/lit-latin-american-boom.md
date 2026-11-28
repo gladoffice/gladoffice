@@ -4,8 +4,6 @@ dimension: style
 name: "ラテンアメリカ文学ブーム"
 summary: "折り畳んだ地図のような迷路状の植民都市で、一つの街路に複数の時代を重ね、瓦屋根に雨を降らせます。"
 swatch: ["#E7D8B8", "#B5562F", "#2F5D4A", "#D9A441", "#2A2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"48a122b6"}
 ---

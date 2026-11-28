@@ -4,8 +4,6 @@ dimension: style
 name: "ムカルナスのヴォールト"
 summary: "蜂の巣状に重なる小さな凹面のセルが段々とドームへ収束し、彫刻した漆喰に層状の陰影を生みます。"
 swatch: ["#EEE6D6", "#6F6A62", "#3E8E8A", "#C5A35A", "#2B4C8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5f38a9e4"}
 ---

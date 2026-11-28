@@ -4,8 +4,6 @@ dimension: style
 name: "Fluxus"
 summary: "Une petite boîte faite main pleine d’objets trouvés bon marché, de cartes et de bouts tamponnés : l’art comme un jeu qu’on tient en main."
 swatch: ["#F4F1E8", "#1A1A1A", "#D23B2F", "#E9C94B", "#9A8F7E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"87a220e2"}
 ---

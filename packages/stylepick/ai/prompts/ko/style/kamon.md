@@ -4,8 +4,6 @@ dimension: style
 name: "가몬 문장"
 summary: "컴퍼스의 원호로 만든 엄격한 대칭의 단색 평면 문장을 넓은 공간에 하나만 놓은 표현."
 swatch: ["#F5F1E8", "#1A1A1A", "#8E2A2A", "#C8B99A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"c4bc7382"}
 ---

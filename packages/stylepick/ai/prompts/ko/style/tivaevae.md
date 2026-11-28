@@ -4,8 +4,6 @@ dimension: style
 name: "쿡 제도 티바에바에 아플리케"
 summary: "손바느질 퀼트로, 선명한 천에서 오린 크고 대칭적인 꽃과 덩굴을 대비되는 민무늬 바탕에 붙여요."
 swatch: ["#D7262E", "#FFF4E0", "#F2B705", "#1F7A4D", "#E46AA5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee5310bd"}
 ---

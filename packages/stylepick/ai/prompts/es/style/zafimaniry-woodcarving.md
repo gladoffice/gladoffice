@@ -4,8 +4,6 @@ dimension: style
 name: "Talla de madera zafimaniry"
 summary: "Geometría tallada con pequeñas muescas en paneles y contraventanas de madera envejecida: panales, estrellas, círculos radiales y cuadrados entrelazados."
 swatch: ["#B9B2A6", "#8C8274", "#5E564B", "#D8D1C4", "#3A342D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cd1c88d5"}
 ---

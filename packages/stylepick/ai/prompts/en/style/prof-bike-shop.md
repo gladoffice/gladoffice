@@ -4,8 +4,6 @@ dimension: style
 name: "Bicycle shop"
 summary: "Bikes in clean side profile, neutral greys with one bold frame colour, honest workshop photos and route maps with distance and climb."
 swatch: ["#F2F1EE", "#E4502B", "#2B3A42", "#9AA6A6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

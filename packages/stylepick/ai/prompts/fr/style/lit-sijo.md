@@ -4,8 +4,6 @@ dimension: style
 name: "Sijo"
 summary: "Un pin solitaire sur une colline rocheuse, des fleurs de prunier dans la neige tardive, la lune sur un pavillon, à l’encre pâle."
 swatch: ["#F0EBDD", "#2C2B28", "#6E7F6A", "#C7646B", "#A9A08C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7135fbc8"}
 ---

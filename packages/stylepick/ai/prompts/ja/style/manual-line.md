@@ -4,8 +4,6 @@ dimension: style
 name: "取扱説明書の線画"
 summary: "均一な太さの輪郭だけで物を簡略化し、白地に太い矢印で各手順を示します。陰影は付けません。"
 swatch: ["#FCFCFA", "#222222", "#D6D6D2", "#F2A93B"]
-winsBack: ["svg-illustration"]
-finish: [matte]
 tier: short
 source: {"prompt":"2cf0ff40"}
 ---

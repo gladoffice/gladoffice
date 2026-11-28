@@ -4,8 +4,6 @@ dimension: style
 name: "Maison afro-brésilienne"
 summary: "Maisons bâties en Afrique de l’Ouest par les revenus du Brésil : façades de stuc à étage, rose, ocre ou vert tilleul, pilastres, persiennes et balcons de fer."
 swatch: ["#E7B9A8", "#D9A752", "#B9C98A", "#F3ECDD", "#5A4636"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b4742f67"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "フィジーの樹脂仕上げ陶器"
 summary: "手で成形した赤茶色の土器に暗い焼きむらを残し、熱いうちに樹脂を塗って琥珀色の光沢を出します。"
 swatch: ["#8A3E22", "#C4733F", "#3B2418", "#D9A65A", "#E6D3B3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2d6b00f9"}
 ---

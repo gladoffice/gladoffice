@@ -4,8 +4,6 @@ dimension: style
 name: "Gravure de cordel"
 summary: "Des gravures sur bois noires et rugueuses sur papier bon marché, aux coups de gouge francs et aux formes populaires vues de face."
 swatch: ["#E6DDC8", "#1A1A1A", "#C9A774", "#B3412E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6462901c"}
 ---

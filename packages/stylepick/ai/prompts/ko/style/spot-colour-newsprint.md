@@ -4,8 +4,6 @@ dimension: style
 name: "별색 신문 인쇄"
 summary: "저렴한 신문의 컬러 별지처럼 회색 신문용지에 검정과 두 가지 별색을 평평하게 인쇄하고, 핀을 살짝 어긋나게 맞춰요."
 swatch: ["#E9E4D6", "#1E1D1B", "#D6402E", "#2C6FB0", "#F1C232"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"93353f21"}
 ---

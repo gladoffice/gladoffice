@@ -4,8 +4,6 @@ dimension: style
 name: "Blasones kamon"
 summary: "Un blasón plano de un solo color construido con arcos de compás, estrictamente simétrico y aislado en un amplio espacio."
 swatch: ["#F5F1E8", "#1A1A1A", "#8E2A2A", "#C8B99A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"c4bc7382"}
 ---

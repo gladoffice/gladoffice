@@ -4,8 +4,6 @@ dimension: style
 name: "Casa libanesa de triple arco"
 summary: "Casas de arenisca con una ventana triple de arcos apuntados, tejado de tejas rojas y contraventanas verdes bajo una luz costera intensa."
 swatch: ["#E2C9A0", "#B5532F", "#4F7A5A", "#A9C9DC", "#F6F1E7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"13db4261"}
 ---

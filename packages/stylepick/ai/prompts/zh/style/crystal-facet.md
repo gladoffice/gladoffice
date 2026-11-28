@@ -4,8 +4,6 @@ dimension: style
 name: "晶体切面"
 summary: "宝石般的平整切面接住并分解光线：利落斜面、明亮棱边和小片棱镜闪光。"
 swatch: ["#F4F6FA", "#1C2236", "#5B6CFF", "#38C6D9", "#F27BC3"]
-winsBack: [svg-illustration, gradient-as-image]
-finish: [iridescent]
 tier: short
 source: {"prompt":"cb43286e"}
 ---

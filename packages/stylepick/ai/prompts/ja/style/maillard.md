@@ -4,8 +4,6 @@ dimension: style
 name: "メイラードスタイル"
 summary: "キャラメル、コーヒー、栗、トーストのブラウンを重ね、スエード、革、ウール、ニットを秋の暖かな光で見せます。"
 swatch: ["#2E1F14", "#5A3A22", "#8B5A2B", "#C08A57", "#E7D3B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"045aec25"}
 ---

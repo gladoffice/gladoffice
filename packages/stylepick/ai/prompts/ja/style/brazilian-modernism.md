@@ -4,8 +4,6 @@ dimension: style
 name: "ブラジルのモダニズム"
 summary: "ピンク、オレンジ、セルリアン、緑の、膨らんで滑らかな熱帯の形。巨大なサボテン、バナナの葉、夢のように平らな大地を描きます。"
 swatch: ["#F08A9A", "#F28C28", "#3FA7D6", "#4F9A4A", "#F6E3C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d66f3345"}
 ---

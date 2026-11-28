@@ -4,8 +4,6 @@ dimension: style
 name: "阈限空间"
 summary: "日光灯下空无一人的过渡空间，居中而静止，某处比例略有不对。"
 swatch: ["#E8E2C8", "#D6CFA0", "#B8C2B4", "#9AA39A", "#F2F2EC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7cefc221"}
 ---

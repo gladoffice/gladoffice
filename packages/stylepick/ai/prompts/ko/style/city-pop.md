@@ -4,8 +4,6 @@ dimension: style
 name: "시티 팝"
 summary: "1980년대 앨범 커버 같은 에어브러시 장면이에요. 파스텔 하늘, 야자수, 수영장, 광택 나는 자동차와 노을을 또렷한 경계로 표현해요."
 swatch: ["#F7B7A3", "#7EC8E3", "#FFE29A", "#2B3A67", "#F2F2F2"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"8055d961"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "산족 현대 판화"
 summary: "동물, 식물, 곤충과 일상 사물의 평평한 실루엣을 선명한 단색면으로 표현한 현대 리노컷과 석판화."
 swatch: ["#F7F4EC", "#E4572E", "#F3A712", "#29335C", "#669BBC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"38bdc616"}
 ---

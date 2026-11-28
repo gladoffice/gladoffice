@@ -4,8 +4,6 @@ dimension: style
 name: "Manta basotho"
 summary: "Mantas gruesas de lana con grandes motivos simétricos alrededor de un campo central y cuatro rayas verticales finas, en granate, mostaza, verde azulado y negro."
 swatch: ["#6E1F2B", "#D9A62E", "#1F6F6B", "#1B1B1B", "#E8DCC4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0e6d72d0"}
 ---

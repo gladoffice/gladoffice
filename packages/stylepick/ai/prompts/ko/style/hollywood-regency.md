@@ -4,8 +4,6 @@ dimension: style
 name: "할리우드 리젠시"
 summary: "고광택 검정 래커, 거울과 황동, 흑백 바닥, 에메랄드나 분홍의 버튼 터프팅 벨벳을 대칭적인 방에 배치해요."
 swatch: ["#111111", "#F5F1EA", "#1E6B52", "#E9A3B5", "#C9A14A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"a38f1b3c"}
 ---

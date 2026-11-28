@@ -4,8 +4,6 @@ dimension: style
 name: "Intérieur de style indochinois"
 summary: "Bois laqué sombre, rotin, carreaux de ciment à motifs et persiennes, murs ocre zébrés de lumière tropicale."
 swatch: ["#2E1F17", "#C89B4E", "#E8DCC2", "#5E7A5A", "#9CB8A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9471999f"}
 ---

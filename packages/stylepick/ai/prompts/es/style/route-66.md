@@ -4,8 +4,6 @@ dimension: style
 name: "Americana de carretera"
 summary: "Altos letreros de motel descoloridos, flechas bordeadas de bombillas y neón al atardecer junto a una carretera recta del desierto."
 swatch: ["#E9D8B4", "#C8452C", "#2F6F8F", "#F2B33D", "#4A3B32"]
-winsBack: [glow]
-finish: [matte]
 tier: short
 source: {"prompt":"1ec28543"}
 ---

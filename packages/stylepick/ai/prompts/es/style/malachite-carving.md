@@ -4,8 +4,6 @@ dimension: style
 name: "Talla de malaquita"
 summary: "Piedra verde pulida con bandas concéntricas del menta pálido al casi negro, tallada en formas sencillas y redondeadas."
 swatch: ["#0F3B2A", "#1F7A4F", "#5FBF8C", "#B8E6CC", "#F2F0EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f13966d"}
 ---

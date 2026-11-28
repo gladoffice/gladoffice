@@ -4,8 +4,6 @@ dimension: style
 name: "Chronophotographie"
 summary: "Un seul mouvement décomposé en phases successives, en bande d’images ou en poses répétées devant une grille de mesure."
 swatch: ["#141414", "#E9E4D8", "#8E8A80", "#C8B89A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ebd5ae39"}
 ---

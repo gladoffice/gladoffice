@@ -4,8 +4,6 @@ dimension: style
 name: "Bordures tissées éthiopiennes"
 summary: "Un coton blanc tissé main, fin et léger, avec une seule bordure étroite de motifs géométriques colorés."
 swatch: ["#FAF8F2", "#D9B23A", "#2E7D4F", "#B8323A", "#2C4F9E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9bcc39ac"}
 ---

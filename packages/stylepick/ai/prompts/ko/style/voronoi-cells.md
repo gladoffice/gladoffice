@@ -4,8 +4,6 @@ dimension: style
 name: "보로노이 셀"
 summary: "대상을 불규칙한 볼록 다각형 셀로 나누고, 가장자리에서는 작게, 잔잔한 부분에서는 크게 하며 각 셀을 단색으로 채워요."
 swatch: ["#F2F0EB", "#264653", "#2A9D8F", "#E9C46A", "#E76F51"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"f5364d6a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ミニマリズム"
 summary: "1〜3個の精密な幾何学形か同じ単位の反復を、平塗り、工業材料、広大な余白で見せます。"
 swatch: ["#F4F3EF", "#1E1E1E", "#9A9A96", "#B9B4A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0b443c6e"}
 ---

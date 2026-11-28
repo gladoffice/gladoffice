@@ -4,8 +4,6 @@ dimension: style
 name: "ワイヤーの線彫刻"
 summary: "一本の曲げた黒い針金で空中に主題を描き、その明瞭な影が白い壁にすべての線を繰り返します。"
 swatch: ["#F7F6F2", "#1C1C1C", "#BDBAB3", "#8C8A85"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"08d76684"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Street graffiti"
 summary: "Spray-painted shapes with fat double outlines, drips and hot fills on a brick wall, with no readable letters."
 swatch: ["#E23B6A", "#2EB0D9", "#F2D43A", "#1B1B1B", "#9A4A34"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

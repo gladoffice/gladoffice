@@ -4,8 +4,6 @@ dimension: style
 name: "Ralli quilt"
 summary: "Patchwork and cut-through appliqué of small cotton squares and triangles in red, black, white and yellow, held by rows of running stitch."
 swatch: ["#B22222", "#1B1B1B", "#F5F0E6", "#E8B923", "#2E7D4F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

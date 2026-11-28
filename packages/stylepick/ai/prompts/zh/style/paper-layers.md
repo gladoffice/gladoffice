@@ -4,8 +4,6 @@ dimension: style
 name: "层叠剪纸"
 summary: "五到七层彩色卡纸，切边利落，层与层之间投下柔和的影子。"
 swatch: ["#F6EFE6", "#2D4B5A", "#E07A5F", "#81B29A", "#F2CC8F"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"b2c5f382"}
 ---

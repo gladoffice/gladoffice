@@ -4,8 +4,6 @@ dimension: style
 name: "풀카리 자수"
 summary: "광택 있는 꼬지 않은 견사의 긴 다닝 스티치가 촘촘한 기하학적 마름모를 이루고 거친 녹슨 붉은색 면직물 위에서 빛나요."
 swatch: ["#8E3B24", "#F2B705", "#E87A1E", "#F7F1E1", "#5A2318"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ae98a787"}
 ---

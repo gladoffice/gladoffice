@@ -4,8 +4,6 @@ dimension: style
 name: "EC"
 summary: "整然とした商品グリッド、販促バナー、白い背景に映える強いCTAカラー。"
 swatch: ["#FFFFFF", "#F3F4F6", "#111111", "#FF5A1F", "#6B7280"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c8024cf4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ムビグのソープストーン彫刻"
 summary: "灰色、緑、ローズ色の軟らかい石を手磨きし、単純で丸い形の中に天然の石目を通します。"
 swatch: ["#8E948A", "#B9A79A", "#5E6B5A", "#D8D2C6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a2b4e874"}
 ---

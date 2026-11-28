@@ -4,8 +4,6 @@ dimension: style
 name: "잉글리시 컨트리"
 summary: "바랜 친츠, 페인트칠한 식기장, 덩굴장미를 비 오는 날의 부드러운 회색빛이 감싸요."
 swatch: ["#F3EEE3", "#C98A8A", "#7D9471", "#B9C4CF", "#8C6A4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"da28557e"}
 ---

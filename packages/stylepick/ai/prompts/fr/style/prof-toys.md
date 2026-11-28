@@ -4,8 +4,6 @@ dimension: style
 name: "Jouets"
 summary: "Couleurs vives sur aplats, typographie épaisse et arrondie posée de biais, jouets photographiés à leur propre échelle."
 swatch: ["#FFFDF7", "#F0412E", "#FFC93C", "#2A6FDB", "#2DB36F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6b0294e5"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Tea house"
 summary: "Clay and porcelain still lifes, dry and wet leaves on dark wood, tea green, celadon and roasted brown, with wide quiet margins."
 swatch: ["#EFEAE0", "#7C8B5B", "#5B4636", "#A9C1B4", "#2E2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

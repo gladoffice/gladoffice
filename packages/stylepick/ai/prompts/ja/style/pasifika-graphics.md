@@ -4,8 +4,6 @@ dimension: style
 name: "現代パシフィカ・グラフィックス"
 summary: "太平洋地域の都市的なグラフィックデザインです。三角形、菱形、階段状の帯を独自に反復し、黒に黄土色や海の青を合わせます。"
 swatch: ["#1A1A1A", "#C1440E", "#E8B04A", "#1E5A8C", "#F4EFE6"]
-winsBack: ["basic-shape-clipart", "svg-illustration"]
-finish: [matte]
 tier: short
 source: {"prompt":"516b94c8"}
 ---

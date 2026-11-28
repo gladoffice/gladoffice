@@ -4,8 +4,6 @@ dimension: style
 name: "Fotografía estenopeica"
 summary: "Todo igual de suave de cerca a lejos, con viñeta oscura intensa y fantasmas de lo que se movió."
 swatch: ["#C8C2B4", "#8A8578", "#4B4840", "#22211E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"defc3cdc"}
 ---

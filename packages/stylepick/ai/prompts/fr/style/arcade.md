@@ -4,8 +4,6 @@ dimension: style
 name: "Jeu d’arcade des années 1980"
 summary: "Lignes vectorielles lumineuses ou sprites en gros pixels sur noir pur, lignes de balayage et léger halo phosphorescent."
 swatch: ["#000000", "#00E5FF", "#FF2E88", "#FFE600", "#39FF14"]
-winsBack: [glow, cyan-neon-on-black, pure-black]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"d1027e0f"}
 ---

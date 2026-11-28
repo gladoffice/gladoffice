@@ -4,8 +4,6 @@ dimension: style
 name: "사실주의"
 summary: "일상 장면을 있는 그대로 그린 회화. 흙빛 팔레트, 평범한 낮빛, 직접적인 붓질과 낡은 재료."
 swatch: ["#5B4A36", "#8C7A5A", "#6B6F5A", "#C9BCA0", "#2E2A24"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"059c2a09"}
 ---

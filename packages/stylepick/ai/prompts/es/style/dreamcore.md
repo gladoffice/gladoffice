@@ -4,8 +4,6 @@ dimension: style
 name: "Dreamcore"
 summary: "Un lugar cotidiano de la infancia con un único elemento discretamente imposible, resplandor brumoso y pasteles desvaídos: dulce pero inquietante."
 swatch: ["#F3E6F0", "#BFD8F2", "#F5E7A8", "#D7B3D9", "#9FC7B0"]
-winsBack: [glow]
-finish: [gradient]
 tier: short
 source: {"prompt":"797aac9b"}
 ---

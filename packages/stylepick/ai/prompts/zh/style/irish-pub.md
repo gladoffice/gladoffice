@@ -4,8 +4,6 @@ dimension: style
 name: "爱尔兰小酒馆"
 summary: "深色雕花木、黄铜和酒瓶绿，低垂的琥珀色灯光，紧凑温暖。"
 swatch: ["#2A1C14", "#5C3A22", "#1F4D3A", "#C9A24A", "#E8C98A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"162472e5"}
 ---

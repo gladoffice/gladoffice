@@ -4,8 +4,6 @@ dimension: style
 name: "잘리 스크린"
 summary: "육각형, 별, 덩굴 투각 무늬가 맞물린 석재 격자에 햇빛이 들어와 바닥에 패턴을 드리우는 표현."
 swatch: ["#B4573A", "#E9DCC6", "#F7F3EA", "#3A2C24"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8b34e2b"}
 ---

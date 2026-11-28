@@ -4,8 +4,6 @@ dimension: style
 name: "Fotografía cenital y aérea"
 summary: "Tomas verticales donde objetos y paisajes se vuelven patrones gráficos planos con largas sombras de sol bajo."
 swatch: ["#D8C7A3", "#6E8B5A", "#3B6E8F", "#B5633C", "#F0EBE0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29742527"}
 ---

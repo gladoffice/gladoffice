@@ -4,8 +4,6 @@ dimension: style
 name: "Art cinétique"
 summary: "Rayures, tiges et trames transparentes superposées qui font changer couleur et moiré au gré du regard."
 swatch: ["#F4F4F2", "#141414", "#E23B2E", "#1F6FC4", "#F2B705"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"68924e60"}
 ---

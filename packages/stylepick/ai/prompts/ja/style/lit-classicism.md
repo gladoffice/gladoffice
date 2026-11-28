@@ -4,8 +4,6 @@ dimension: style
 name: "古典主義"
 summary: "均一な光の下、柱のあるファサードの前に左右対称の整形式庭園を置き、すべてをあるべき位置に収めます。"
 swatch: ["#ECE6DA", "#B7B0A2", "#4A5A6A", "#B89A5A", "#2C2C2C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1fbef91a"}
 ---

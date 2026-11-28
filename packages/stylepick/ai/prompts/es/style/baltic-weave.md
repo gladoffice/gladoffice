@@ -4,8 +4,6 @@ dimension: style
 name: "Tejido báltico"
 summary: "Finos signos geométricos rojos tejidos en lino blanco: rombos, estrellas de ocho puntas y rosetas solares en bandas estrechas repetidas."
 swatch: ["#F2EEE4", "#B22A2A", "#7A1F1F", "#D8CDB8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e7f2c417"}
 ---

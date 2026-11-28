@@ -4,8 +4,6 @@ dimension: style
 name: "Poesía clásica persa"
 summary: "Una rama de rosal y un ruiseñor en primer plano sobre laca oscura brillante, con nervaduras doradas finas y un craquelado leve."
 swatch: ["#1E1414", "#5A1E22", "#C8475A", "#6E7B4A", "#C9A04A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"8e5519c6"}
 ---

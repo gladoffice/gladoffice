@@ -4,8 +4,6 @@ dimension: style
 name: "Mexican muralism"
 summary: "Monumental rounded forms, an earthy warm palette and the scale of a wall painting."
 swatch: ["#EED9B7", "#3A2A1C", "#B4482A", "#2F6B5E", "#D9963A"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

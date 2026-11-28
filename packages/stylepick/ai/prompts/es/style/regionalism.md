@@ -4,8 +4,6 @@ dimension: style
 name: "Regionalismo estadounidense"
 summary: "Tierras de cultivo onduladas con colinas redondeadas, hileras de cultivos a rayas y árboles voluminosos en dorado trigo cálido, salvia y rojo granero."
 swatch: ["#E7D29A", "#7E9A4B", "#B8733C", "#4F6E8C", "#5A3E2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6faf0658"}
 ---

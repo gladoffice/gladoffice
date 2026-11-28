@@ -4,8 +4,6 @@ dimension: style
 name: "중앙아시아 이카트"
 summary: "날실을 방염 염색한 비단에 마젠타, 사프란, 에메랄드, 인디고의 크고 대담한 무늬를 넣고 가장자리를 짧은 세로 결로 흐트러뜨려요."
 swatch: ["#C2185B", "#F2A900", "#0F7B5F", "#24306E", "#F4EFE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dfee0f1d"}
 ---

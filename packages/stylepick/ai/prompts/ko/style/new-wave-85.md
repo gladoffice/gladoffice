@@ -4,8 +4,6 @@ dimension: style
 name: "85 신조류의 이성 회화"
 summary: "1980년대 중반 중국 아방가르드의 한 흐름으로, 차가운 청회색의 이성 회화에 빈 평원, 조각 같은 형태, 철학적 정적을 담아요."
 swatch: ["#8C9BAA", "#4E5D6C", "#C9CDD2", "#2B3138", "#B8A88A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6b09827d"}
 ---

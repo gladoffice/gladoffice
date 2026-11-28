@@ -4,8 +4,6 @@ dimension: style
 name: "셀 셰이딩 3D"
 summary: "3D 형태에 경계가 뚜렷한 두 톤 음영, 잉크 윤곽선, 선명한 단색을 적용해 손그림 애니메이션을 3D로 옮긴 듯 보여 줘요."
 swatch: ["#F7F3E8", "#FF6B3D", "#2E9BE6", "#FFD23F", "#1E1E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"80b9e67f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "운전학원"
 summary: "도로 표지판의 빨강, 노랑, 파랑, 굵고 폭이 좁은 서체와 교통 표지 픽토그램, 큰 블록에 담은 수강 패키지와 가격."
 swatch: ["#FFFFFF", "#E03C31", "#FFCD00", "#1F4E9C", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9ca5089e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Record label"
 summary: "Album covers as heroes on near-black grounds, one bold unusual typeface, grainy photography and catalogue numbers as detail."
 swatch: ["#111111", "#EDEBE6", "#E4412B", "#6B6B6B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

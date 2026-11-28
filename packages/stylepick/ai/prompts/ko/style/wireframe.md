@@ -4,8 +4,6 @@ dimension: style
 name: "벡터 와이어프레임"
 summary: "초기 벡터 디스플레이처럼 거의 검은 화면에 가늘고 빛나는 모서리 선만으로 3D 형태를 그려요."
 swatch: ["#05080A", "#39FF88", "#1C7A4A", "#0E2A1E"]
-winsBack: [glow, cyan-neon-on-black]
-finish: [matte]
 tier: short
 source: {"prompt":"403d1691"}
 ---

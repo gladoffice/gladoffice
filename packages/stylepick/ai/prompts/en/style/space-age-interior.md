@@ -4,8 +4,6 @@ dimension: style
 name: "Space Age interior"
 summary: "White moulded fibreglass pods, globe lamps, curved built-in seating and round windows, in orange and white with chrome."
 swatch: ["#F7F5F0", "#F26B1D", "#D9D9D9", "#E8C547", "#7A7F85"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

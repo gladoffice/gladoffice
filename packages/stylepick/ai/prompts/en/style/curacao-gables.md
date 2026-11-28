@@ -4,8 +4,6 @@ dimension: style
 name: "Curaçao gabled facades"
 summary: "Narrow townhouses with white-edged curved and stepped gables in saturated yellow, coral, mint and blue, mirrored in the harbour."
 swatch: ["#F4C430", "#F08A6C", "#9ED9C3", "#3D7CC9", "#F7F5F0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

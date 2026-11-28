@@ -4,8 +4,6 @@ dimension: style
 name: "플랫 타일 인터페이스"
 summary: "단색의 정사각형과 가로로 넓은 타일을 촘촘한 격자로 가득 배치해요. 가는 흰 선 아이콘을 쓰고 그림자와 둥근 모서리는 없어요."
 swatch: ["#0078D7", "#00A300", "#E3008C", "#FFB900", "#1D1D1D"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"3c79ac71"}
 ---

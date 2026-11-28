@@ -4,8 +4,6 @@ dimension: style
 name: "Painted theatre backdrop"
 summary: "A huge painted canvas of a room or landscape, in broad matte strokes and forced perspective meant to be seen from afar."
 swatch: ["#C9B48A", "#6F8A7B", "#3C4B5A", "#B86B4A", "#EADFC6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

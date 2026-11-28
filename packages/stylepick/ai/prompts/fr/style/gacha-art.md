@@ -4,8 +4,6 @@ dimension: style
 name: "Illustration de jeu gacha"
 summary: "Une illustration soignée : chaque objet devient un trésor de filigranes d’or et de gemmes, dans un tourbillon de lumière magique."
 swatch: ["#1B1340", "#D4A93A", "#7B3FE4", "#22B5C9", "#F4E9FF"]
-winsBack: [glow, saturation-cap]
-finish: [metallic]
 tier: short
 source: {"prompt":"ded32763"}
 ---

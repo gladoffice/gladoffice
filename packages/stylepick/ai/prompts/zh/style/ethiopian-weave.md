@@ -4,8 +4,6 @@ dimension: style
 name: "埃塞俄比亚织边"
 summary: "轻薄的白色手织棉布，只在边缘织一条窄窄的彩色几何边带。"
 swatch: ["#FAF8F2", "#D9B23A", "#2E7D4F", "#B8323A", "#2C4F9E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9bcc39ac"}
 ---

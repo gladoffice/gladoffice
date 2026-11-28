@@ -4,8 +4,6 @@ dimension: style
 name: "경영 컨설팅"
 summary: "네이비와 흰색, 선명한 강조색 하나를 쓰고 깔끔한 차트로 세부보다 결론을 먼저 제시해요."
 swatch: ["#FFFFFF", "#14284B", "#E4572E", "#6B7480", "#E9ECF0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b4dc899c"}
 ---

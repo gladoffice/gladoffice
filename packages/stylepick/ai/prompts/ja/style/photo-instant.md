@@ -4,8 +4,6 @@ dimension: style
 name: "インスタントフィルム"
 summary: "四角いソフトフォーカスのスナップを、シアンやマゼンタに偏る色あせたパステル色と白枠で見せます。"
 swatch: ["#F4EFE4", "#9FCFD0", "#E7A9B8", "#D9C78E", "#5E6E7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9164805d"}
 ---

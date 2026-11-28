@@ -4,8 +4,6 @@ dimension: style
 name: "CAD视图渲染"
 summary: "主体成为精确的灰色实体模型，棱线描深色，一处剖切用强调色。"
 swatch: ["#E9ECEF", "#B8BEC4", "#3A4048", "#E36414", "#4C6EF5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e0364187"}
 ---

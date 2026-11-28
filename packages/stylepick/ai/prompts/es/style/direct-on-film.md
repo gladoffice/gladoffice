@@ -4,8 +4,6 @@ dimension: style
 name: "Animación directa sobre película"
 summary: "Marcas rayadas en película negra y pintadas con tintes translúcidos: líneas temblorosas, estallidos y puntos, salpicados de polvo y finas rayas."
 swatch: ["#141414", "#F24A2E", "#F2D43A", "#3AB5F2", "#7FE07A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8f4405a9"}
 ---

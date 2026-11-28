@@ -4,8 +4,6 @@ dimension: style
 name: "디스코"
 summary: "1970년대 나이트클럽의 반짝임이에요. 미러볼의 빛점이 크롬, 라메 직물, 빛나는 타일 바닥 위로 흩어져요."
 swatch: ["#2A0F3D", "#E0457B", "#F28C28", "#E8C35A", "#C9CCD6"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"34e59b2c"}
 ---

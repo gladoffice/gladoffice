@@ -4,8 +4,6 @@ dimension: style
 name: "Pignons des maisons de canal"
 summary: "Des rangées de maisons de brique hautes et étroites, pignons à redents ou en cloche, fenêtres blanches et poutres de levage au-dessus de l’eau calme."
 swatch: ["#5A2E22", "#8C4A32", "#F2EEE6", "#1E2A2E", "#6F8A8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"867922fc"}
 ---

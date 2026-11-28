@@ -4,8 +4,6 @@ dimension: style
 name: "당 전기"
 summary: "도시 구획의 높은 담 뒤 밤의 당나라 도성, 등불 켜진 정자, 남겨진 단검과 비단 편지."
 swatch: ["#1B2238", "#2E3F66", "#B23A2A", "#D4A64A", "#E9DCC0"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"565b1050"}
 ---

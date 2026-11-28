@@ -4,8 +4,6 @@ dimension: style
 name: "Al-Qatt Al-Asiri"
 summary: "Bandas de triángulos, zigzags, rombos y rayas pintadas a mano sobre una pared encalada, contorneadas en negro y rellenas de colores vivos."
 swatch: ["#F4EFE6", "#E2412B", "#1E4FA3", "#F2B705", "#2E8B57"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"133d4c76"}
 ---

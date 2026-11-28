@@ -4,8 +4,6 @@ dimension: style
 name: "Surrealism"
 summary: "Impossible juxtapositions painted with calm precision, under long shadows and a still light."
 swatch: ["#E9DCC0", "#2D3A4A", "#C7783F", "#7FA0B8", "#3F3A33"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

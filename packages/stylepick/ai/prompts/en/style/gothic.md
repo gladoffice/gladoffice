@@ -4,8 +4,6 @@ dimension: style
 name: "Gothic"
 summary: "Vertical pointed arches, wrought iron and black lace, deep crimson on black under moon and candlelight."
 swatch: ["#0F0D12", "#3A0E16", "#7A1E2A", "#4A4652", "#D8D2C8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

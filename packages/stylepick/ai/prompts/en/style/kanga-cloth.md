@@ -4,8 +4,6 @@ dimension: style
 name: "Kanga cloth"
 summary: "A printed cotton rectangle: a wide patterned border, a patterned field or one bold medallion, flat saturated colours and an empty band for a saying."
 swatch: ["#141414", "#C8202F", "#F2C230", "#14805E", "#F6F1E4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "국제 고딕"
 summary: "궁정 달력화 같은 풍경. 작은 탑이 있는 성, 무늬처럼 배치된 들판, 울트라마린 하늘, 압인한 금장식을 세밀하게 표현해요."
 swatch: ["#1E3C8C", "#C9A13B", "#B0302E", "#5E7A3A", "#F2E8D0"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"58cd26a7"}
 ---

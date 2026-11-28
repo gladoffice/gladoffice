@@ -4,8 +4,6 @@ dimension: style
 name: "日本家纹"
 summary: "圆规弧线构成的单色平面纹章，严格对称，四周大片留白。"
 swatch: ["#F5F1E8", "#1A1A1A", "#8E2A2A", "#C8B99A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"c4bc7382"}
 ---

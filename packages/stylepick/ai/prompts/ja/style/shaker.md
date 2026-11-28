@@ -4,8 +4,6 @@ dimension: style
 name: "シェーカーのデザイン"
 summary: "簡素な桜材や松材の家具、ペグレールに掛けた椅子、楕円の曲げ木箱、白く塗った壁に映えるミルクペイントの色。"
 swatch: ["#B5643C", "#F1EADB", "#4C6A8A", "#8E2F25", "#D9C7A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6daf42cd"}
 ---

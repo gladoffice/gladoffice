@@ -4,8 +4,6 @@ dimension: style
 name: "ムザブの谷の建築"
 summary: "手で形づくった立方体の家が淡い石灰塗りで丘に重なり、柔らかな角と深い影を見せます。"
 swatch: ["#F2EEE6", "#A9C7DB", "#D7B27A", "#E3C2AE", "#8B7E70"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6ab8e251"}
 ---

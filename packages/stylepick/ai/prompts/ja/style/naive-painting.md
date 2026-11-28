@@ -4,8 +4,6 @@ dimension: style
 name: "素朴派絵画"
 summary: "明るい平塗りの色、真面目ながら未熟な遠近法、1枚ずつ描いた葉を、均一な光の下で表します。"
 swatch: ["#3E7A3A", "#F2D04A", "#4A7FC0", "#D9442E", "#F4EEDD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2b0e9c34"}
 ---

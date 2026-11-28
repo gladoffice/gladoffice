@@ -4,8 +4,6 @@ dimension: style
 name: "Maison libanaise à triple arcade"
 summary: "Maisons de grès à triple fenêtre en arcs brisés, toit de tuiles rouges et volets verts, lumière de bord de mer."
 swatch: ["#E2C9A0", "#B5532F", "#4F7A5A", "#A9C9DC", "#F6F1E7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"13db4261"}
 ---

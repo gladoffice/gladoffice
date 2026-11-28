@@ -4,8 +4,6 @@ dimension: style
 name: "Écriture à contraintes"
 summary: "Des jeux de mots devenus graphiques : grilles, permutations, une règle appliquée sans exception."
 swatch: ["#F4F1EA", "#1E1E1E", "#D6402F", "#2C5AA0", "#E9B730"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d98a50c0"}
 ---

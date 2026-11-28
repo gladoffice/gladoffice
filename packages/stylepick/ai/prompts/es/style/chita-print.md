@@ -4,8 +4,6 @@ dimension: style
 name: "Algodón floral chita"
 summary: "Algodón de ligamento tafetán acabado con almidón, cubierto de grandes flores tropicales de contorno negro en rojo, amarillo y rosa sobre azul vivo o rojo."
 swatch: ["#1F5FAE", "#D7261E", "#F6C21C", "#E86FA4", "#2E8B57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"48cf79c6"}
 ---

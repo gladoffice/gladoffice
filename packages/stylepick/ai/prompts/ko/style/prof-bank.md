@@ -4,8 +4,6 @@ dimension: style
 name: "은행"
 summary: "안정적인 짙은 파랑이나 짙은 초록, 견고한 글꼴, 석재와 유리의 차분함으로 돈이 안전하다는 인상을 줘요."
 swatch: ["#F5F3EE", "#14365C", "#1F4D3A", "#5C6670", "#C9B47C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ca243c46"}
 ---

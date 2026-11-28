@@ -4,8 +4,6 @@ dimension: style
 name: "Restauration rapide"
 summary: "Rouges et jaunes saturés, gros plans appétissants et typo massive lisible depuis l’autre trottoir."
 swatch: ["#DA291C", "#FFC72C", "#FFFFFF", "#2B2B2B", "#F7E9D7"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"471aefa8"}
 ---

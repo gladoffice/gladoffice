@@ -4,8 +4,6 @@ dimension: style
 name: "Cloisonné"
 summary: "Thin gold wire cells filled with glossy turquoise, cobalt and coral enamel on a polished surface."
 swatch: ["#1E9AA0", "#1F3F8F", "#E0644A", "#C9A24A", "#F2E6C8"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

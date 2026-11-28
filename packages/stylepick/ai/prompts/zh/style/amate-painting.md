@@ -4,8 +4,6 @@ dimension: style
 name: "阿马特树皮纸画"
 summary: "粗糙褐色树皮纸上黑线勾边的鲜艳飞鸟和花，对称花边，空隙填满小叶子。"
 swatch: ["#8A6A4A", "#1C1A17", "#F2C230", "#E8417A", "#2FA35A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e71f3c8c"}
 ---

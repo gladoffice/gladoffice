@@ -4,8 +4,6 @@ dimension: style
 name: "프랙털 플레임"
 summary: "빛나는 실선이 접히며 더 작은 자기 복제로 나뉘어요. 검은 바탕 위에 빛을 받은 연기 같아요."
 swatch: ["#05060F", "#1B3B8C", "#B5179E", "#F7A541", "#FCE8C3"]
-winsBack: [glow, pure-black]
-finish: [gradient]
 tier: short
 source: {"prompt":"e25aeb9b"}
 ---

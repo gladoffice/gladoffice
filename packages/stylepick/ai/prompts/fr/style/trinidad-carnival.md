@@ -4,8 +4,6 @@ dimension: style
 name: "Carnaval de Trinidad"
 summary: "Des structures de fil de fer couvertes de plumes et de paillettes, rose vif, or et turquoise, déployées sous un soleil tropical."
 swatch: ["#FF2E7E", "#FFC21A", "#00A3E0", "#6A2BB8", "#FFFFFF"]
-winsBack: []
-finish: [metallic, iridescent]
 tier: short
 source: {"prompt":"7cdb09c2"}
 ---

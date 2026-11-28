@@ -4,8 +4,6 @@ dimension: style
 name: "Photorealism"
 summary: "A painting that passes for a sharp photograph: chrome, glass and layered reflections of an everyday street."
 swatch: ["#C0C4C8", "#2F3A44", "#D84A3A", "#E9E4DA", "#6A8AA6"]
-winsBack: []
-finish: [chrome]
 tier: short
 ---
 

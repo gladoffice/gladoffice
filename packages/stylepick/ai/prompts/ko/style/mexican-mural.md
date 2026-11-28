@@ -4,8 +4,6 @@ dimension: style
 name: "멕시코 벽화 운동"
 summary: "기념비적인 둥근 형태, 따뜻한 흙빛 배색, 벽화의 규모를 사용해요."
 swatch: ["#EED9B7", "#3A2A1C", "#B4482A", "#2F6B5E", "#D9963A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"9aeef834"}
 ---

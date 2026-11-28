@@ -4,8 +4,6 @@ dimension: style
 name: "公共サービス"
 summary: "アクセシブルでコントラストの高いページ、平易な言葉、1つの行政カラー、ラベル付きのシンプルなアイコン、番号付きの手順。"
 swatch: ["#FFFFFF", "#111418", "#1F5FA8", "#EEF0F2", "#F5C400"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7c8ab9d1"}
 ---

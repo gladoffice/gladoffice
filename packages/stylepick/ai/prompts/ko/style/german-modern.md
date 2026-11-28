@@ -4,8 +4,6 @@ dimension: style
 name: "독일 기능주의"
 summary: "엄격한 그리드, 흰색과 회색의 제품 표면, 왼쪽 정렬 산세리프 서체, 신호색 빨강으로 강조한 단 하나의 조작부."
 swatch: ["#F2F2EF", "#1A1A1A", "#8A8D8F", "#D52B1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59172244"}
 ---

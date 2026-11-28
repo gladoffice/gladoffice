@@ -4,8 +4,6 @@ dimension: style
 name: "Dibujo infantil (un solo lápiz)"
 summary: "Dibujo de un niño de cinco años a lápiz o bolígrafo azul: casa cuadrada, tejado triangular, sol con rayos, líneas temblorosas y objetos flotantes."
 swatch: ["#FAFAF7", "#4A4A4A", "#9A9A9A", "#2B4FA3"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"f9e893b0"}
 ---

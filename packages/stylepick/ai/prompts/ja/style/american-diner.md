@@ -4,8 +4,6 @@ dimension: style
 name: "アメリカンダイナー"
 summary: "クローム、赤いビニール張りのボックス席、市松模様の床、ミント色のカウンターを、1950年代の明るい天井照明が照らします。"
 swatch: ["#F4F1EA", "#C8102E", "#A8DCC8", "#1A1A1A", "#C0C4C8"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"d6bd4dd5"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Collagraphie"
 summary: "Des estampes tirées d’une plaque de carton, de tissu, de ficelle et de sable collés, chaque matière laissant sa texture et son bord gaufré."
 swatch: ["#EFE8DA", "#3A3530", "#8C6A4A", "#5F7266", "#C7B9A3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d95d4842"}
 ---

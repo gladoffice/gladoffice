@@ -4,8 +4,6 @@ dimension: style
 name: "니트"
 summary: "굵은 실, V자 메리야스뜨기 줄, 부드러운 양모색으로 주제를 짜서 코가 보이게 만든 표현."
 swatch: ["#EFE7DA", "#A63D40", "#3D5A6C", "#D8B26E", "#7C8B6F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7612cd40"}
 ---

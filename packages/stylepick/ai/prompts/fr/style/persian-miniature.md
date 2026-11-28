@@ -4,8 +4,6 @@ dimension: style
 name: "Miniature persane"
 summary: "Une perspective basculée, des motifs minutieux, du bleu lapis et de l’or, et de délicates scènes de jardin."
 swatch: ["#F3E9D2", "#1F3F7A", "#C9A24A", "#B5452B", "#4F7B5A"]
-winsBack: []
-finish: [metallic]
 tier: full
 source: {"prompt":"7eeee8de"}
 ---

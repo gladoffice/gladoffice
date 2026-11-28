@@ -4,8 +4,6 @@ dimension: style
 name: "Arte de camiones"
 summary: "Cada superficie se divide en paneles llenos de flores saturadas, pavos reales y bordes, con cinta reflectante y piezas de espejo."
 swatch: ["#D6246E", "#F5C518", "#1E9E5A", "#2F9FD6", "#D7261E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"c0728833"}
 ---

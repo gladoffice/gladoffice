@@ -4,8 +4,6 @@ dimension: style
 name: "로파이"
 summary: "해 질 무렵 아늑한 애니메이션 방. 한구석의 따뜻한 조명, 창밖의 차분한 보라와 파랑, 단순하고 깔끔한 애니메이션 형태, 미세한 입자."
 swatch: ["#2E2A4A", "#6B5B95", "#E9A87C", "#F4D9B0", "#8FA8B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"62b6cc33"}
 ---

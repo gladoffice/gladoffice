@@ -4,8 +4,6 @@ dimension: style
 name: "Trinidad carnival"
 summary: "Wire-framed feather and sequin structures in hot pink, gold and turquoise, fanned out under hard tropical sun."
 swatch: ["#FF2E7E", "#FFC21A", "#00A3E0", "#6A2BB8", "#FFFFFF"]
-winsBack: []
-finish: [metallic, iridescent]
 tier: short
 ---
 

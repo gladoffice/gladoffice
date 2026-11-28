@@ -4,8 +4,6 @@ dimension: style
 name: "와를리 그림"
 summary: "적갈색 진흙 바탕에 흰 쌀풀로 삼각형, 원, 선을 그려 작은 인물, 나무, 오두막을 평면적이고 리듬감 있는 행으로 배열해요."
 swatch: ["#7A3B26", "#A0522D", "#F2EDE4", "#5A2A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6d508788"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Incrustación vietnamita de nácar"
 summary: "Pequeñas piezas de concha iridiscente incrustadas a ras en madera lacada negra, formando flores, aves y bambú."
 swatch: ["#16120F", "#3A2418", "#E8E4DA", "#B9D3CB", "#E3C6CF"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"847dd6c6"}
 ---

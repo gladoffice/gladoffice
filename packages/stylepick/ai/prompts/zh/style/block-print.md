@@ -4,8 +4,6 @@ dimension: style
 name: "手工木模印花"
 summary: "刻成小块的纹样一排排盖在棉布上，靛蓝和茜草红落在本白底，略有套印错位。"
 swatch: ["#24426B", "#B23A2E", "#EDE3CF", "#2A2522", "#7C7A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94e480ca"}
 ---

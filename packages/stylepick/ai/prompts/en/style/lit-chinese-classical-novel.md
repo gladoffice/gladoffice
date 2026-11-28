@@ -4,8 +4,6 @@ dimension: style
 name: "Chinese novel of manners"
 summary: "Refined gardens, pavilions and embroidered silks: the intimate, detailed world of a great household."
 swatch: ["#F3EBDD", "#6E8B74", "#C25B56", "#D9B37A", "#3B3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

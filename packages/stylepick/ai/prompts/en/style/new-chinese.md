@@ -4,8 +4,6 @@ dimension: style
 name: "New Chinese style"
 summary: "Calm modern spaces with dark wood lattices, ink-wash accents, celadon and muted red, and generous empty walls."
 swatch: ["#F3EFE6", "#3B2A20", "#A9C2B2", "#9E3B2E", "#2E2E2E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

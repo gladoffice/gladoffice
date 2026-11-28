@@ -4,8 +4,6 @@ dimension: style
 name: "Craie sur bitume"
 summary: "Craies et pastels secs vifs, estompés à la main sur l’asphalte gris rugueux, le grain de la pierre perçant sous chaque couleur."
 swatch: ["#6F6E6B", "#F2C14E", "#3FA7D6", "#E4572E", "#F5F1E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1bb326d8"}
 ---

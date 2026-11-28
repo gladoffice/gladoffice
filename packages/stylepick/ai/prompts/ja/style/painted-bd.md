@@ -4,8 +4,6 @@ dimension: style
 name: "絵画調のバンド・デシネ"
 summary: "ガッシュやアクリルでコマ全体を描き、映画的な横長の構図、情感のある光、落ち着いたアースカラーの緻密な舞台を表します。"
 swatch: ["#3B3A36", "#7A6A55", "#B89C72", "#4E6B73", "#C2462E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"275b8bf2"}
 ---

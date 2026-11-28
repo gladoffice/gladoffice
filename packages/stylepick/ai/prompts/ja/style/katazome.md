@@ -4,8 +4,6 @@ dimension: style
 name: "型染"
 summary: "紙型の鋭い切り抜き模様を、藍地に未染色の生成りで染め抜き、ずらしたグリッドで繰り返す綿布。"
 swatch: ["#1F3A5F", "#EDE6D6", "#8FA9C4", "#A2512E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b2075a39"}
 ---

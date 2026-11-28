@@ -4,8 +4,6 @@ dimension: style
 name: "青花磁器"
 summary: "曲面の白い磁器にコバルトの筆致を描き、光沢のある白い釉の下で濃い線から淡いにじみまで見せます。"
 swatch: ["#F6F7F9", "#1E3F8F", "#4F6FB5", "#A9BCE0", "#E4E9F2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b740ee85"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Ilustración moe"
 summary: "Encanto caricaturesco de ilustración de novela ligera: ojos grandes y brillantes, contornos gruesos y limpios, sombreado cel plano en pastel, expresiones tiernas."
 swatch: ["#FFF7FB", "#3B3550", "#FF8FB1", "#8EC5FF", "#FFD98E"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"c2bad306"}
 ---

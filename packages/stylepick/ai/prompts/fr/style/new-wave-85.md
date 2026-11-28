@@ -4,8 +4,6 @@ dimension: style
 name: "Nouvelle Vague 85, peinture rationaliste"
 summary: "Un courant de l’avant-garde chinoise du milieu des années 1980 : peinture rationaliste gris-bleu, plaines vides, formes sculpturales, immobilité méditative."
 swatch: ["#8C9BAA", "#4E5D6C", "#C9CDD2", "#2B3138", "#B8A88A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6b09827d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "时调"
 summary: "岩山上一棵孤松，残雪中的梅花，江亭上空一轮明月，韩纸上的淡彩水墨。"
 swatch: ["#F0EBDD", "#2C2B28", "#6E7F6A", "#C7646B", "#A9A08C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7135fbc8"}
 ---

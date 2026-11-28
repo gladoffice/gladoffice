@@ -4,8 +4,6 @@ dimension: style
 name: "감상주의"
 summary: "봉하지 않은 편지, 누름꽃, 정원 항아리 위 버드나무를 부드러운 파스텔 점각으로 인쇄해요."
 swatch: ["#F3EBDD", "#E3C7C2", "#A9B59B", "#9DB0C4", "#6E5848"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c154fb79"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Poésie dada"
 summary: "Des bandes de journal coupées au hasard tombent d’un chapeau sur une table à moitié vide, taches d’encre abstraites et tampons de travers."
 swatch: ["#E6E1D3", "#1A1A1A", "#C0392B", "#9A968C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e3c79120"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "バルパライソの彩色波板の家"
 summary: "バルパライソの港の急な丘に波板金属の家が積み重なり、各棟が異なる鮮やかな色をまとい、階段やケーブルカーでつながります。"
 swatch: ["#D23A2E", "#2753A6", "#E3B23C", "#3C8D5A", "#E9E6DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8ff2cf6"}
 ---

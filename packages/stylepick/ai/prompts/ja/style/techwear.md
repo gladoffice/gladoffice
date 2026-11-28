@@ -4,8 +4,6 @@ dimension: style
 name: "テックウェア"
 summary: "濡れた夜の街に、マットな黒の機能服と装備を置き、シームテープ、ストラップ、バックル、ポーチを見せます。"
 swatch: ["#0F1012", "#2A2D31", "#5A5F66", "#A9AEB5", "#E04A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f5abdc70"}
 ---

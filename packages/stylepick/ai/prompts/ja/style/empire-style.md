@@ -4,8 +4,6 @@ dimension: style
 name: "アンピール様式"
 summary: "暗いマホガニーに金めっきした青銅の月桂樹やパルメットの金具を付け、エメラルドと深紅の絹を合わせ、すべて厳密に対称配置します。"
 swatch: ["#4A1F14", "#1E4D3A", "#9E1B23", "#C9A14A", "#EDE3CC"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"e8be8963"}
 ---

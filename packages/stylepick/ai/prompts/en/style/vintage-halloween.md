@@ -4,8 +4,6 @@ dimension: style
 name: "Vintage Halloween"
 summary: "Mid-century paper party decorations: die-cut pumpkins, black cats, bats and moons in flat orange and black on aged card."
 swatch: ["#E8741E", "#141414", "#F1E3C2", "#6B3E8E", "#A8B04A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

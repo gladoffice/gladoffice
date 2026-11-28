@@ -4,8 +4,6 @@ dimension: style
 name: "École de Shanghai"
 summary: "Grandes fleurs et oiseaux d’un pinceau rapide et humide, rouges et verts saturés déposés dans l’encre sombre."
 swatch: ["#F2E8D5", "#C0392B", "#E67E22", "#2E6B4F", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8c959db"}
 ---

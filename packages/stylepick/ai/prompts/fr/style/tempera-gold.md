@@ -4,8 +4,6 @@ dimension: style
 name: "Tempera sur fond d’or"
 summary: "Tempera à l’œuf sur panneau : fond d’or bruni, modelé en fines hachures, espace plat et étagé, fines craquelures."
 swatch: ["#C9A13B", "#8C2F28", "#2F4A7A", "#E8DCC0", "#5A4630"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"36205cb1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Bougé intentionnel"
 summary: "Une pose lente pendant laquelle l’appareil balaie une ligne : arbres, mer ou lumières étirés en traînées douces."
 swatch: ["#2F4A3A", "#7A9B6E", "#C9C1A3", "#3E5868", "#E6D9B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"134a0f47"}
 ---

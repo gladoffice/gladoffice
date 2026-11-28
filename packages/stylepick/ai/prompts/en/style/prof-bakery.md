@@ -4,8 +4,6 @@ dimension: style
 name: "Bakery"
 summary: "Cream and pastel tones, flour textures, golden crusts and small hand-drawn touches."
 swatch: ["#FBF3E6", "#E9C7A6", "#B7743A", "#5A3B26", "#F2D9D3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

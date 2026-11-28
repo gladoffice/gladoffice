@@ -4,8 +4,6 @@ dimension: style
 name: "Tropical"
 summary: "Oversized leaves overlapping edge to edge, bright birds and hot pink in hard noon sun."
 swatch: ["#0F6B4A", "#3FAE5A", "#FF5C8A", "#FFB627", "#F7F3E3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

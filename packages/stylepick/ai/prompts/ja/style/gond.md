@@ -4,8 +4,6 @@ dimension: style
 name: "ゴンド絵画"
 summary: "無地のクリーム色の地に鮮やかで平面的な動物や木を描き、それぞれを点や短線の1種類の反復で埋めます。"
 swatch: ["#F4EBD9", "#E2462B", "#F2B705", "#1E8C6E", "#1C4E9A"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"25a1e486"}
 ---

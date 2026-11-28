@@ -4,8 +4,6 @@ dimension: style
 name: "Carte 3D fondue"
 summary: "La scène en maillage satellite raté : arbres en boules, toits qui pendent, textures coulant sur les murs, trous et bords coupés."
 swatch: ["#6F7A5A", "#A79C86", "#3E4A3A", "#C9C4B8", "#8AA0B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"98153c9d"}
 ---

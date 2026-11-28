@@ -4,8 +4,6 @@ dimension: style
 name: "빅토리아 시대 장식"
 summary: "다색 석판화의 오려낸 꽃, 리본, 금빛 소용돌이 틀을 짙은 보석색으로 빽빽하게 겹쳐요."
 swatch: ["#F2E6CF", "#7A1F2B", "#1F4D3A", "#C9A445", "#2B2340"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"cfea3727"}
 ---

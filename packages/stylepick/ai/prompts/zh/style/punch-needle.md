@@ -4,8 +4,6 @@ dimension: style
 name: "戳绣与簇绒"
 summary: "密实的羊毛线圈与割绒填满平涂色块，色块之间修出凹槽，造型俏皮。"
 swatch: ["#F4EEE3", "#E86A4A", "#F2B84B", "#4F8A8B", "#2C2C3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0483aacc"}
 ---

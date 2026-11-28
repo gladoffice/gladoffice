@@ -4,8 +4,6 @@ dimension: style
 name: "Luxe"
 summary: "Retenue, couleurs profondes ou ivoire franc, logotypes très espacés et un seul objet sous une lumière de studio soignée."
 swatch: ["#F4F0E8", "#14110F", "#3A2E25", "#A88B5A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"854516c4"}
 ---

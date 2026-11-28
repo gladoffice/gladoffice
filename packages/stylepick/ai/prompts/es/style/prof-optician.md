@@ -4,8 +4,6 @@ dimension: style
 name: "Óptica y gafas"
 summary: "Monturas sobre blanco o tonos pálidos, detalles de acetato y bisagras, reflejos suaves en las lentes y filas ordenadas en una pared expositora."
 swatch: ["#FAFAF8", "#5A3A22", "#B8865B", "#1F2A30", "#A9D4D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fe9bf147"}
 ---

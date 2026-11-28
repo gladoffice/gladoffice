@@ -4,8 +4,6 @@ dimension: style
 name: "Bidri"
 summary: "Metal negro azabache mate con incrustaciones de alambre y lámina de plata brillante en ramas de amapola, enredaderas y bandas de chevrones."
 swatch: ["#1A1A1C", "#2C2C30", "#D9D9DC", "#A9A9AE"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"1e21f28b"}
 ---

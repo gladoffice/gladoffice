@@ -4,8 +4,6 @@ dimension: style
 name: "ロングシャドウのフラットデザイン"
 summary: "鮮やかな正方形や円の面に置く平面アイコン。それぞれが45度の長く硬い影を縁の外まで伸ばします。"
 swatch: ["#2EB398", "#E74C3C", "#F1C40F", "#3498DB", "#2C3E50"]
-winsBack: [hard-offset-shadow, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"3247e52e"}
 ---

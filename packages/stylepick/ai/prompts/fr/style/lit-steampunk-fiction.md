@@ -4,8 +4,6 @@ dimension: style
 name: "Roman steampunk"
 summary: "Une ville victorienne dans le brouillard du soir, des dirigeables amarrés aux cheminées, gravée comme un vieux magazine."
 swatch: ["#ECE3CF", "#2A2622", "#6E6458", "#A0743A", "#5B6E73"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"371f84f8"}
 ---

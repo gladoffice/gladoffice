@@ -4,8 +4,6 @@ dimension: style
 name: "중국 아방가르드 소설"
 summary: "안개 낀 축축한 남방 소도시에 같은 돌다리를 두 번 어긋나게 보여 주고, 길이 서로 다른 벽에서 끝나게 해요."
 swatch: ["#C9CDCB", "#7D8A8E", "#3B4448", "#A8302A", "#E4E0D6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"16e81359"}
 ---

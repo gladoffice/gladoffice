@@ -4,8 +4,6 @@ dimension: style
 name: "マタトゥ・アート"
 summary: "ミニバスをエアブラシの壁画、大胆なグラフィックの縞、蛍光色のアクセントで包み、派手でつやのあるストリートの表現にします。"
 swatch: ["#0B0B12", "#FF2E88", "#00E0FF", "#F7E733", "#7CFC00"]
-winsBack: []
-finish: [fluorescent, gradient]
 tier: short
 source: {"prompt":"38eaed7a"}
 ---

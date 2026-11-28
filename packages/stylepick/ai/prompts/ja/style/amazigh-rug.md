@@ -4,8 +4,6 @@ dimension: style
 name: "モロッコ中アトラスのウールラグ"
 summary: "厚いクリーム色のウールの毛足を、不揃いな濃い茶色の菱形格子とジグザグが横切ります。"
 swatch: ["#EEE6D6", "#2E2621", "#9A8F84", "#C49B66"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"87c7c58a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Nihonga"
 summary: "Nature saisonnière plate et élégante en pigments minéraux granuleux sur soie, sur fond de feuille d’or ou d’argent."
 swatch: ["#EFE6D2", "#2E5E4E", "#4A7FA7", "#C9A44C", "#B5483B"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"a76e6347"}
 ---

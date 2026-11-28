@@ -4,8 +4,6 @@ dimension: style
 name: "大和绘"
 summary: "俯视掀去屋顶的房间，陡峭的平行斜线，平涂矿物色和飘过的金色云带。"
 swatch: ["#F1E7D0", "#3F7A5A", "#C8452E", "#D9B24C", "#2A2622"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"84e6be8d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Xilografía de fanzine"
 summary: "Pequeñas estampas serenas en relieve, con tinta pálida, líneas finas, mucho papel y tipografía diminuta, como en un fanzine independiente de Asia oriental."
 swatch: ["#F6F3EC", "#3A3A38", "#8DA3A6", "#C98B6B", "#D9D2C3"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"f5193ee4"}
 ---

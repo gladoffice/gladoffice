@@ -4,8 +4,6 @@ dimension: style
 name: "공공도서관"
 summary: "자연광이 드는 열람실, 청구기호 라벨, 목록 서랍, 색으로 구분한 구역으로 모두를 위한 무료 공공 공간."
 swatch: ["#F6F2E9", "#2B3A55", "#E4572E", "#7FB069", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"efc736bf"}
 ---

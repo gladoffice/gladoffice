@@ -4,8 +4,6 @@ dimension: style
 name: "Golden-age detective fiction"
 summary: "A country-house library with a locked door, a stopped clock and a cold teacup, in crisp 1930s jacket art."
 swatch: ["#EFE6D2", "#3E5B47", "#7A2E2E", "#C2A15A", "#2B2A28"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

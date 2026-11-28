@@ -4,8 +4,6 @@ dimension: style
 name: "Fluxus"
 summary: "A small homemade box of cheap found objects, cards and stamped scraps: art as a game you can hold."
 swatch: ["#F4F1E8", "#1A1A1A", "#D23B2F", "#E9C94B", "#9A8F7E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

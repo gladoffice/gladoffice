@@ -4,8 +4,6 @@ dimension: style
 name: "CAD 뷰포트 렌더"
 summary: "주제를 정밀한 회색 솔리드 모델로 만들고 어두운 모서리 선을 두르며 절단면 하나에 강조색을 써요."
 swatch: ["#E9ECEF", "#B8BEC4", "#3A4048", "#E36414", "#4C6EF5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e0364187"}
 ---

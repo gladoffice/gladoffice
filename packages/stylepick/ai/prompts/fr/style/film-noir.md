@@ -4,8 +4,6 @@ dimension: style
 name: "Film noir"
 summary: "Un noir et blanc très contrasté, des ombres de stores en lamelles et une nuit enfumée."
 swatch: ["#0C0C0C", "#EDEDED", "#6E6E6E", "#2A2A2A"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 source: {"prompt":"3c704420"}
 ---

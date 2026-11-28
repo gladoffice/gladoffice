@@ -4,8 +4,6 @@ dimension: style
 name: "Maroquinerie saharienne"
 summary: "Peau de chèvre teinte en rouge, vert, jaune et noir, découpée en appliqués géométriques, finement incisée et frangée."
 swatch: ["#A4362A", "#2F6B45", "#D9A63A", "#1E1814", "#C8A57A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"389df8b4"}
 ---

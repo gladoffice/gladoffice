@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura brutalista"
 summary: "Hormigón bruto con huellas de encofrado en grandes formas repetidas, huecos de sombra profunda y luz cubierta o rasante."
 swatch: ["#8E8C86", "#B5B2AA", "#5A5955", "#D9D6CF", "#3E4A3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f0a39612"}
 ---

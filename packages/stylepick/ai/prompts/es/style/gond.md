@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura gond"
 summary: "Animales y árboles planos de colores vivos, cada uno relleno con una única marca repetida de puntos o rayas, sobre un fondo crema liso."
 swatch: ["#F4EBD9", "#E2462B", "#F2B705", "#1E8C6E", "#1C4E9A"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"25a1e486"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Dadá"
 summary: "Un fotomontaje absurdo de recortes de semitonos, grabados y piezas de máquinas a escalas dispares, pegados torcidos."
 swatch: ["#E9E1CF", "#1C1C1C", "#C8372D", "#8A9A9E", "#D8B65A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"22c286bf"}
 ---

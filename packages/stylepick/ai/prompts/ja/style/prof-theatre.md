@@ -4,8 +4,6 @@ dimension: style
 name: "劇場と舞台芸術"
 summary: "暗い空間に落ちる1つの舞台光、各作品を伝える印象的な1枚、カレンダーのように並ぶシーズン。"
 swatch: ["#121014", "#7C1C2B", "#EDE4D3", "#D8B45C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7b84a1a1"}
 ---

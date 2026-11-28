@@ -4,8 +4,6 @@ dimension: style
 name: "折り紙"
 summary: "単色の紙をくっきりと折り、柔らかな光で各面が独立した平面として見える模型をつくります。"
 swatch: ["#F2EFEA", "#D94F3D", "#2F5D8A", "#E8B647", "#BDB7AD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5b976ec7"}
 ---

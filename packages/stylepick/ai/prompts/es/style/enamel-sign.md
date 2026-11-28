@@ -4,8 +4,6 @@ dimension: style
 name: "Rótulo esmaltado"
 summary: "Esmalte vítreo sobre acero: colores planos brillantes, esquinas redondeadas, reborde enrollado y algunos desconchones que dejan ver el metal oscuro."
 swatch: ["#F1ECDF", "#1C2430", "#1F4F8C", "#C8312B", "#F0C419"]
-winsBack: [svg-illustration]
-finish: [metallic]
 tier: short
 source: {"prompt":"f1e2121e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "시조"
 summary: "바위 언덕의 외로운 소나무, 늦눈 속 매화, 강가 정자 위의 달을 한지에 옅은 먹으로 그려요."
 swatch: ["#F0EBDD", "#2C2B28", "#6E7F6A", "#C7646B", "#A9A08C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7135fbc8"}
 ---

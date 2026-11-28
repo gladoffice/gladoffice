@@ -4,8 +4,6 @@ dimension: style
 name: "주택 수리"
 summary: "안전 주황과 차콜, 견고한 슬랩 세리프 제목, 실제 작업의 솔직한 사진, 언제나 찾기 쉬운 서비스와 전화번호."
 swatch: ["#F5F3EF", "#F26B1D", "#2F3337", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9d0d9657"}
 ---

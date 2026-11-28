@@ -4,8 +4,6 @@ dimension: style
 name: "Sashiko"
 summary: "Puntadas blancas de bastilla sobre algodón índigo que forman estrellas de hojas de cáñamo, olas y círculos entrelazados."
 swatch: ["#1E2B4A", "#2F4373", "#F4F1E8", "#C9C2B0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8762465d"}
 ---

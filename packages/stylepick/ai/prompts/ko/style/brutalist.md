@@ -4,8 +4,6 @@ dimension: style
 name: "브루탈리즘 건축"
 summary: "판재 거푸집 자국이 남은 노출 콘크리트를 거대한 반복 형태로 쌓고, 깊은 음영의 홈과 흐리거나 낮게 스치는 빛으로 보여 줘요."
 swatch: ["#8E8C86", "#B5B2AA", "#5A5955", "#D9D6CF", "#3E4A3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f0a39612"}
 ---

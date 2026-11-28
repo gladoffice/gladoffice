@@ -4,8 +4,6 @@ dimension: style
 name: "Futurismo de casete"
 summary: "El futuro imaginado hacia 1980: consolas beige, pantallas CRT verdes, interruptores de palanca y unidades de cinta."
 swatch: ["#D8CFB8", "#8C8A80", "#3A3F3A", "#7CFF6B", "#F2A33A"]
-winsBack: [cyan-neon-on-black, mono-costume]
-finish: [matte]
 tier: short
 source: {"prompt":"5ce32f78"}
 ---

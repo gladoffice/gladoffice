@@ -4,8 +4,6 @@ dimension: style
 name: "砖表现主义建筑"
 summary: "深色高温烧结砖砌出雕塑感：波浪、锯齿、阶梯形砖带，转角收成圆塔。"
 swatch: ["#4A2C2A", "#7A3B2E", "#B5652D", "#C9A46A", "#2F3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4f5dd080"}
 ---

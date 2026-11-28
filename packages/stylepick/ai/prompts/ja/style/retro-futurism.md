@@ -4,8 +4,6 @@ dimension: style
 name: "レトロフューチャー"
 summary: "1960年代が思い描いた明日。クロームのフィン、バブルドーム、日差しのあるパステルの空の下の滑らかな曲線。"
 swatch: ["#F2E3C6", "#E8846B", "#5FB3B3", "#C7CCD1", "#2F4858"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"ad34b073"}
 ---

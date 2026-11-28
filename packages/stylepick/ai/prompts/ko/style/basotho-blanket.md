@@ -4,8 +4,6 @@ dimension: style
 name: "바소토 담요"
 summary: "두꺼운 모직 담요에 중앙 면을 두르는 크고 대칭적인 모티프와 세로 핀스트라이프 네 줄을 넣고 마룬, 머스터드, 청록, 검정을 써요."
 swatch: ["#6E1F2B", "#D9A62E", "#1F6F6B", "#1B1B1B", "#E8DCC4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0e6d72d0"}
 ---

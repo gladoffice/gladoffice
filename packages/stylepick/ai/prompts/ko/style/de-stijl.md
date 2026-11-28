@@ -4,8 +4,6 @@ dimension: style
 name: "데 스틸"
 summary: "굵은 검은 수평선과 수직선으로 흰 바탕을 나누고 원색의 빨강, 파랑, 노랑 직사각형을 조금 놓아요."
 swatch: ["#F5F3EE", "#1A1A1A", "#D3262B", "#1F4FA0", "#F2C832"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"85b88b08"}
 ---

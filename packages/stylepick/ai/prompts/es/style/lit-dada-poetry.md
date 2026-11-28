@@ -4,8 +4,6 @@ dimension: style
 name: "Poesía dadá"
 summary: "Tiras de periódico cortadas al azar con manchas de tinta abstractas caen de un sombrero sobre una mesa medio vacía, junto a sellos torcidos."
 swatch: ["#E6E1D3", "#1A1A1A", "#C0392B", "#9A968C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e3c79120"}
 ---

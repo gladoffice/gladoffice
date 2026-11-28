@@ -4,8 +4,6 @@ dimension: style
 name: "低俗杂志"
 summary: "廉价纸上的浓烈封面画：大红大黄，一个凝固的危险瞬间。"
 swatch: ["#F2E3C4", "#C8281E", "#F2B705", "#1E3A5F", "#2A2522"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c5f1f234"}
 ---

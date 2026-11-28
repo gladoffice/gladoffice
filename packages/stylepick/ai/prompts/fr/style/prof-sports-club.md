@@ -4,8 +4,6 @@ dimension: style
 name: "Club sportif"
 summary: "Couleurs d’équipe, écusson, photos de stade et grands chiffres qui font du jour de match un graphisme."
 swatch: ["#0B2545", "#FFFFFF", "#C8102E", "#13315C", "#E8E8E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"401fc704"}
 ---

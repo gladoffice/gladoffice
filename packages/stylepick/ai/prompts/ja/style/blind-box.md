@@ -4,8 +4,6 @@ dimension: style
 name: "ブラインドボックスフィギュア"
 summary: "主題をマットなソフビのコレクションフィギュアにし、アクリルケース内の展示台に置き、ソフトボックスで商品写真のように撮ります。"
 swatch: ["#F3EEE8", "#F6B7C4", "#9BD3E0", "#FFE08A", "#B9A7E6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"df371d3e"}
 ---

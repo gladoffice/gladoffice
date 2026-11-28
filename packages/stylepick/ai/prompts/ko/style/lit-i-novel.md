@@ -4,8 +4,6 @@ dimension: style
 name: "사소설"
 summary: "작은 다다미 셋방에 원고지가 놓인 낮은 책상과 식은 화로를 두고 종이문에 비가 닿게 해요."
 swatch: ["#E6DFCF", "#B7AD98", "#5E5A52", "#2E2C29", "#8C6A4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b1dc8581"}
 ---

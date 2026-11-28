@@ -4,8 +4,6 @@ dimension: style
 name: "복사 진"
 summary: "강한 대비의 토너, 반점, 오려 붙인 가장자리로 복사기에서 빠르고 저렴하게 만든 느낌을 내요."
 swatch: ["#F2F2EE", "#0A0A0A", "#8C8C8C", "#D7262E"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 source: {"prompt":"0d38dd54"}
 ---

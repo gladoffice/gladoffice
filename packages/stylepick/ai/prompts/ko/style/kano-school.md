@@ -4,8 +4,6 @@ dimension: style
 name: "가노파"
 summary: "금박 병풍에 거대한 소나무와 바위를 힘차고 각진 먹선, 광물성 초록 안료, 흰색으로 그린 표현."
 swatch: ["#D4AF37", "#2B2B2B", "#3E7D5A", "#F2EEE4", "#8A6A3A"]
-winsBack: []
-finish: [metallic, matte]
 tier: short
 source: {"prompt":"9b9071bf"}
 ---

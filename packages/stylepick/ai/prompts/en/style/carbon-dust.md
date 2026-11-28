@@ -4,8 +4,6 @@ dimension: style
 name: "Carbon-dust medical illustration"
 summary: "Soft velvety greys of brushed carbon powder on textured paper, sharpened by pen edges, as in classic anatomical plates."
 swatch: ["#F4F2EE", "#2A2A2C", "#6E6E72", "#B9B8B5", "#B57C6E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

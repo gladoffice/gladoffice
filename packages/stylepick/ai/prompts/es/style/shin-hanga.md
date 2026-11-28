@@ -4,8 +4,6 @@ dimension: style
 name: "Shin-hanga"
 summary: "Grabados japoneses en madera de principios del siglo XX, con degradados suaves, crepúsculo, lluvia o nieve y un ambiente tranquilo e inmóvil."
 swatch: ["#2B3A67", "#E39B5B", "#A9C3D9", "#F2F0EA", "#5E7A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b44398a2"}
 ---

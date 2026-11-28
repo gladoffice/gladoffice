@@ -4,8 +4,6 @@ dimension: style
 name: "Cómic estadounidense"
 summary: "Trazos negros gruesos que se afinan, perspectiva forzada y tramas de puntos Ben-Day sobre colores primarios planos."
 swatch: ["#E8DFC8", "#D62828", "#1D4E89", "#F7C548", "#111111"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"413949e6"}
 ---

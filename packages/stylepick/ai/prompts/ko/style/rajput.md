@@ -4,8 +4,6 @@ dimension: style
 name: "라지푸트 회화"
 summary: "강렬한 빨강, 노랑, 초록의 단색 면, 둥글게 양식화한 나무, 흰 정자와 소용돌이치는 몬순 구름."
 swatch: ["#C8302A", "#F2B630", "#2E6B3A", "#F4EEDC", "#1F2A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"17e3497b"}
 ---

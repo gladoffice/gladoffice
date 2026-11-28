@@ -4,8 +4,6 @@ dimension: style
 name: "식물 직접 인쇄"
 summary: "실제 잎과 식물에 잉크를 묻혀 종이에 눌러, 잎맥과 가장자리를 부드러운 잉크 한두 색으로 기록해요."
 swatch: ["#F4F0E6", "#2F4A35", "#6E7F4E", "#A89A74", "#7A3B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0a0fd28e"}
 ---

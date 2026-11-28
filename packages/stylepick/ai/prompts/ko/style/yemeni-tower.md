@@ -4,8 +4,6 @@ dimension: style
 name: "예멘 탑형 주택"
 summary: "높은 갈색 흙벽돌 외벽에 창을 두르는 흰 석고 장식 띠와 색유리 반원형 윗창을 두어요."
 swatch: ["#8B5A3C", "#B9805A", "#F5F1E8", "#3E6FB0", "#C83A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"870b2973"}
 ---

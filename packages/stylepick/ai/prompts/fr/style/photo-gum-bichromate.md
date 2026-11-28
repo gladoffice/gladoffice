@@ -4,8 +4,6 @@ dimension: style
 name: "Tirage à la gomme bichromatée"
 summary: "Une photographie tirée en couches de pigment passées au pinceau sur papier aquarelle, douce comme une peinture, aux bords marqués par le pinceau."
 swatch: ["#E8DFCC", "#6F7A6B", "#A3613F", "#2E3540", "#C9B48C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cb6d85c7"}
 ---

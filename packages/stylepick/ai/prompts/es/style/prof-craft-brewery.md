@@ -4,8 +4,6 @@ dimension: style
 name: "Cervecería artesanal"
 summary: "Etiquetas ilustradas contundentes en pocos colores de serigrafía, un personaje nuevo para cada cerveza y letras gruesas a mano unidas por una composición compartida."
 swatch: ["#F4EBD9", "#E2A12B", "#2D6A4F", "#C8442D", "#1E2A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9a8f985c"}
 ---

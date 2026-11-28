@@ -4,8 +4,6 @@ dimension: style
 name: "EVとモビリティ"
 summary: "明るい白とライトグレーに電気的なアクセント1色。昼の街の滑らかな車体、アプリのように配置した地図と航続距離。"
 swatch: ["#F6F7F8", "#D9DDE1", "#1C1F24", "#21C7A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"316e1c2f"}
 ---

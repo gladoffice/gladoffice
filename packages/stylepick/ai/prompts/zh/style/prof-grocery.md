@@ -4,8 +4,6 @@ dimension: style
 name: "超市零售"
 summary: "鲜亮的蔬果色、清楚的价签和亲切的粗体字，让每周采购一目了然。"
 swatch: ["#FFFFFF", "#1E7B3A", "#F2C200", "#E2412B", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6c589aa4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Motifs de réaction-diffusion"
 summary: "Des rayures labyrinthiques et des taches qui se divisent, nées d’une simulation, comme corail ou pelage, dans la silhouette du sujet."
 swatch: ["#F3EFE7", "#1F3A5F", "#E07A5F", "#0F1A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59f6b7d9"}
 ---

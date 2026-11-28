@@ -4,8 +4,6 @@ dimension: style
 name: "베르 에글로미제"
 summary: "유리 뒷면에 금박을 붙이고 가는 선을 새긴 뒤 검정이나 짙은 빨강 물감으로 뒷면을 덮어요."
 swatch: ["#14110F", "#C9A24A", "#E8D9A8", "#7A1E1E", "#B8B6B0"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"6a4b0745"}
 ---

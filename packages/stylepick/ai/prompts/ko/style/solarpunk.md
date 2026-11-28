@@ -4,8 +4,6 @@ dimension: style
 name: "솔라펑크"
 summary: "깨끗한 태양광 건축에 무성한 식물이 어우러지고 밝은 자연광과 희망적인 유기적 곡선이 있는 미래."
 swatch: ["#F4FAF0", "#1F3B2D", "#5DAE5A", "#F2C14E", "#4FA3C7"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"de2144fc"}
 ---

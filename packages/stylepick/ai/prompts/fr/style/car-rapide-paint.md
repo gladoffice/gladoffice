@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture de car rapide"
 summary: "Vieux minibus jaune tournesol et bleu ciel, bordés de rayures, d’étoiles, de fleurs et de petits paysages peints à la main."
 swatch: ["#F4C21B", "#3A8FD0", "#E8EEF2", "#C62D2D", "#1E5E3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"47a395ca"}
 ---

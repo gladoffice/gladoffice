@@ -4,8 +4,6 @@ dimension: style
 name: "리테마 벽무늬"
 summary: "진흙 미장 벽을 손으로 빗질해 반복되는 홈, 갈매기 무늬, 쟁기질한 밭의 선을 내고 흙빛 황토색과 회색, 흰색을 칠해요."
 swatch: ["#C9A27A", "#8E6B4E", "#E9DFCF", "#7D7A73", "#A4532E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b49ab7c1"}
 ---

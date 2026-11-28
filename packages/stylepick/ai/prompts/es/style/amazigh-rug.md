@@ -4,8 +4,6 @@ dimension: style
 name: "Alfombra de lana del Atlas Medio marroquí"
 summary: "Pelo grueso de lana crema cruzado por retículas irregulares de rombos y zigzags de color marrón oscuro."
 swatch: ["#EEE6D6", "#2E2621", "#9A8F84", "#C49B66"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"87c7c58a"}
 ---

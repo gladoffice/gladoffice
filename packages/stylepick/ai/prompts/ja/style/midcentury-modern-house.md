@@ -4,8 +4,6 @@ dimension: style
 name: "ミッドセンチュリーモダンの住宅"
 summary: "低い柱梁式の平屋に、平屋根、ガラス壁、ウォールナットの壁板、マスタードとオリーブの家具を合わせ、強い日差しを当てます。"
 swatch: ["#D9A43B", "#7A7A3A", "#8B5A34", "#F2EBDD", "#3F6A75"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e745b8b6"}
 ---

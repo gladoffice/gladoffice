@@ -4,8 +4,6 @@ dimension: style
 name: "Die Brücke"
 summary: "Formes en dents de scie, contours noirs durs aux éclats de gravure sur bois, vert acide, orange et violet qui se heurtent en aplats."
 swatch: ["#1A1A1A", "#E8692A", "#9BC53D", "#6B3FA0", "#F2E6CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7335c817"}
 ---

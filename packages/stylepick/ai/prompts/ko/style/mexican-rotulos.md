@@ -4,8 +4,6 @@ dimension: style
 name: "멕시코 로툴로스"
 summary: "하얗게 칠한 상점 벽에 광택 에나멜로 손그림을 그리고 검은 윤곽의 상품 그림과 어긋난 그림자가 있는 빈 간판 패널을 놓아요."
 swatch: ["#F4F1E8", "#D7261E", "#F6C21C", "#1F5FAE", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c7d8d073"}
 ---

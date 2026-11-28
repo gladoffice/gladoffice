@@ -4,8 +4,6 @@ dimension: style
 name: "ビザンティン装飾"
 summary: "金地に輝くガラスモザイク。ラピスブルー、深紅、エメラルドの組紐模様、孔雀、葡萄唐草を配します。"
 swatch: ["#C9A13B", "#1F3F73", "#7A1F2B", "#2F6B4F", "#EDE3C8"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0627be61"}
 ---

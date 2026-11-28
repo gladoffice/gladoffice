@@ -4,8 +4,6 @@ dimension: style
 name: "Toy-camera lomography"
 summary: "Cheap plastic-camera look: heavy dark corners, cross-processed saturated colour, one light leak and soft edges."
 swatch: ["#1E2B3A", "#E8C547", "#D9483B", "#3FA796", "#F2E6D0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

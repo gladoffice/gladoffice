@@ -4,8 +4,6 @@ dimension: style
 name: "무스굼 흙 돔"
 summary: "높은 껍질 모양의 흙집 표면을 거꾸로 된 V자 돌출 능선이 덮고, 평평하고 밝은 빛 아래 옅은 황토색을 띠어요."
 swatch: ["#D8B07A", "#B07A45", "#EFE3CC", "#7FA7C9"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"3b39a3de"}
 ---

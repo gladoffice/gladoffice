@@ -4,8 +4,6 @@ dimension: style
 name: "트럭 아트"
 summary: "모든 표면을 패널로 나눠 고채도 꽃, 공작, 테두리로 채우고 반사 테이프와 거울 조각을 더해요."
 swatch: ["#D6246E", "#F5C518", "#1E9E5A", "#2F9FD6", "#D7261E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"c0728833"}
 ---

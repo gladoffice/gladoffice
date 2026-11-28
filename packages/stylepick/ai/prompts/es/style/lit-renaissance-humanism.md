@@ -4,8 +4,6 @@ dimension: style
 name: "Humanismo renacentista"
 summary: "El estudio de un erudito a plena luz del día: infolios abiertos, un globo y compases, con arcos clásicos en perspectiva exacta."
 swatch: ["#E9DFC9", "#7A4E2D", "#3E5A6B", "#B88A4A", "#2B2622"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a03bc3f5"}
 ---

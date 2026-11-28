@@ -4,8 +4,6 @@ dimension: style
 name: "Cometa wau bulan"
 summary: "Una cometa con cola de media luna, hecha de capas de papel recortado, enredaderas y flores de simetría especular en rojo, amarillo, verde y azul."
 swatch: ["#C8282E", "#F2C230", "#2E7D4F", "#244C9A", "#F5EFE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1e9d264e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Litografía de etiquetas de puros cubanos"
 summary: "Una pequeña viñeta tropical rodeada de marcos de filigrana dorada en relieve y sellos como monedas, impresa en rojo, oro y verde profundo."
 swatch: ["#7A1E22", "#C9A245", "#1F3D2E", "#F1E6C8", "#2B2420"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"597156be"}
 ---

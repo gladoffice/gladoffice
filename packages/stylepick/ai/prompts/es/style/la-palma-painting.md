@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura popular de La Palma"
 summary: "Casitas planas, colinas redondas, aves y soles de colores puros y vivos, con contornos negros sobre pequeñas tablas de pino."
 swatch: ["#F5F0E6", "#E94B3C", "#F6C12E", "#2F8FD1", "#3DAA5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8d2059b1"}
 ---

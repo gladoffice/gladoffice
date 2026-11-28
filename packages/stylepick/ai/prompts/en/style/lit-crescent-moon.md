@@ -4,8 +4,6 @@ dimension: style
 name: "Crescent Moon school"
 summary: "A thin crescent moon over a willowed river and a stone bridge, a slim 1920s book cover in pale blue and silver."
 swatch: ["#F1EEE6", "#B9C9D8", "#5C7A99", "#A8ADB3", "#2C3440"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

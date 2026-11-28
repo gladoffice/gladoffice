@@ -4,8 +4,6 @@ dimension: style
 name: "Relatos marco árabes"
 summary: "Tres patios encajados a través de puertas sucesivas, cada uno a una hora distinta, con tinta fina y aguadas de ocre e índigo."
 swatch: ["#F1E6CF", "#C08A3E", "#2E3C64", "#8A5A3C", "#2A2622"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"23d76772"}
 ---

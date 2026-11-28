@@ -4,8 +4,6 @@ dimension: style
 name: "Kilim des Balkans et d’Anatolie"
 summary: "Tapisserie de laine à fentes, losanges en escalier, losanges crochetés et peignes, fond rouge garance avec indigo, écru, safran et brun."
 swatch: ["#A8322D", "#2C3E6B", "#E9DFC8", "#3B2A20", "#C9973B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"45297359"}
 ---

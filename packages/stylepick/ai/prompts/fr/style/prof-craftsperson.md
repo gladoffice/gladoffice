@@ -4,8 +4,6 @@ dimension: style
 name: "Artisan indépendant"
 summary: "Photos de fabrication en lumière rasante, mains et outils, couleurs des matériaux et une seule marque faite main."
 swatch: ["#EFE7DA", "#8A5A3C", "#3B3A36", "#A3A07A", "#D7C3A3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a6d7ade8"}
 ---

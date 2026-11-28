@@ -4,8 +4,6 @@ dimension: style
 name: "Sunday newspaper strip"
 summary: "Rows of full-colour panels with confident brush inking, flat primaries and Ben-Day dot tints slightly off register on yellowed newsprint."
 swatch: ["#F4E7C5", "#D8352A", "#2F5DA8", "#F2C230", "#1E1E1E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

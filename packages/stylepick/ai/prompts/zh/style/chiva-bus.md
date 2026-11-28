@@ -4,8 +4,6 @@ dimension: style
 name: "哥伦比亚奇瓦巴士"
 summary: "木质乡村巴士上的彩绘：鲜亮的条纹、几何花边和带框的小幅风景。"
 swatch: ["#F2C230", "#D6302B", "#1F6FB2", "#2E8B57", "#FFFFFF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5ff89f1c"}
 ---

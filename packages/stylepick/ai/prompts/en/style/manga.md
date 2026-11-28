@@ -4,8 +4,6 @@ dimension: style
 name: "Black-and-white manga"
 summary: "Crisp ink lines, screentone dots and speed lines, framed dramatically like a comic panel."
 swatch: ["#FAFAF7", "#111111", "#8A8A8A", "#C9C9C9"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 ---
 

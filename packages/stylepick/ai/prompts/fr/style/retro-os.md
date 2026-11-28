@@ -4,8 +4,6 @@ dimension: style
 name: "Bureau informatique rétro"
 summary: "Panneaux gris biseautés, petites icônes en pixels et dégradés tramés : l’ordinateur de bureau des années 1990."
 swatch: ["#C0C0C0", "#008080", "#000080", "#FFFFFF", "#808080"]
-winsBack: [mono-costume]
-finish: [matte]
 tier: short
 source: {"prompt":"0b87cba3"}
 ---

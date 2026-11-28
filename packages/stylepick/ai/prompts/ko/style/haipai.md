@@ -4,8 +4,6 @@ dimension: style
 name: "상하이 화파"
 summary: "크게 그린 꽃과 새를 빠르고 젖은 붓질로 표현하고, 짙은 먹에 채도 높은 빨강과 초록을 떨어뜨려요."
 swatch: ["#F2E8D5", "#C0392B", "#E67E22", "#2E6B4F", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8c959db"}
 ---

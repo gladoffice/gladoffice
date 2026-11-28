@@ -4,8 +4,6 @@ dimension: style
 name: "Ingénierie et industrie"
 summary: "Gris acier, un accent jaune ou orange sécurité et des dessins techniques qui montrent comment les choses sont faites."
 swatch: ["#EEF0F2", "#2F3A44", "#7D8790", "#F2A900", "#1C2228"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dbc90c6f"}
 ---

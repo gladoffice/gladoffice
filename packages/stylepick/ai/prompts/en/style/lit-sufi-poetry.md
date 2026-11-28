@@ -4,8 +4,6 @@ dimension: style
 name: "Sufi poetry"
 summary: "A moth circling one candle in a dark room, a reed flute and an empty cup, a starry desert night beyond."
 swatch: ["#141A2E", "#26345C", "#C8963E", "#E9D9B0", "#7A2E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

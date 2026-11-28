@@ -4,8 +4,6 @@ dimension: style
 name: "直射フラッシュのスナップ"
 summary: "カメラ直結の強いフラッシュ、硬い影、暗い背景で、夜遊びの活気を表します。"
 swatch: ["#0E0E10", "#F5F2EC", "#D9382E", "#E8C547", "#6A6A70"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 source: {"prompt":"5367628c"}
 ---

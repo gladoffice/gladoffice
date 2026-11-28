@@ -4,8 +4,6 @@ dimension: style
 name: "掻き落とし陶器"
 summary: "暗い化粧土を掻いて明るい素地を露出させ、大胆な彫り模様を器の曲面に巡らせる技法。"
 swatch: ["#EADCC6", "#2E2620", "#7A3E2A", "#C9A77C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5df6ee5d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Fachadas de calles antiguas de Taiwán"
 summary: "Hileras de casas-tienda de ladrillo rojo de principios del siglo XX, con soportales y parapetos grises de árido lavado moldeados con frutas y flores."
 swatch: ["#A4462F", "#8E8C86", "#EDE6D6", "#5F6A5A", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6c71f2fe"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Cape Dutch architecture"
 summary: "Whitewashed homesteads with ornate curved gables, thick thatch and green shutters, among oaks, vineyards and mountains."
 swatch: ["#F7F5EF", "#2F5D3A", "#B58B4C", "#5E6B4E", "#8DA9C4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

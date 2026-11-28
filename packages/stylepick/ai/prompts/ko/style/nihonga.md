@@ -4,8 +4,6 @@ dimension: style
 name: "일본화"
 summary: "입자감 있는 광물 안료로 비단에 계절의 자연을 평평하고 우아하게 그리고 금박이나 은박을 배경으로 둬요."
 swatch: ["#EFE6D2", "#2E5E4E", "#4A7FA7", "#C9A44C", "#B5483B"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"a76e6347"}
 ---

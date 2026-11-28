@@ -4,8 +4,6 @@ dimension: style
 name: "Botswana coiled basketry"
 summary: "Wide shallow bowls of palm strips coiled over a grass core, cream with chestnut and dark brown zigzags, triangles and rings radiating from the centre."
 swatch: ["#EBDDBF", "#8B5A2B", "#4A2E1A", "#C49A6C", "#F6F0E2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

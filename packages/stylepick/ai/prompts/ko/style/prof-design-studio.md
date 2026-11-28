@@ -4,8 +4,6 @@ dimension: style
 name: "디자인 스튜디오"
 summary: "크게 확대한 하나의 타이포그래피 아이디어, 엄격한 사례 그리드, 흑백에 선명한 색 하나, 자신 있게 비워 둔 공간."
 swatch: ["#F4F4F0", "#111111", "#FF4F1F", "#BDBDB5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"399e6c7d"}
 ---

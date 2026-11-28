@@ -4,8 +4,6 @@ dimension: style
 name: "오파"
 summary: "문인의 정원과 소나무 숲을 가늘고 마른 선, 옅은 황토색과 청록 담채로 그린 긴 족자예요."
 swatch: ["#EFE6D2", "#C8A878", "#7E9C8A", "#4A4A42", "#9DB3B0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8ee8d9e3"}
 ---

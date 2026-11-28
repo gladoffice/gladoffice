@@ -4,8 +4,6 @@ dimension: style
 name: "브라질 모더니즘"
 summary: "분홍, 주황, 세룰리안, 초록으로 그린 부풀고 매끈한 열대 형태로, 거대한 선인장과 바나나 잎, 꿈처럼 평평한 대지가 보여요."
 swatch: ["#F08A9A", "#F28C28", "#3FA7D6", "#4F9A4A", "#F6E3C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d66f3345"}
 ---

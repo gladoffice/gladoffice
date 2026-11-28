@@ -4,8 +4,6 @@ dimension: style
 name: "侘寂"
 summary: "不完美的手作器物、磨旧的表面、低饱和的土色，偏置在大片安静的空白里。"
 swatch: ["#CFC8BC", "#8A6F5A", "#3B3833", "#6F7559", "#EEE9DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ceed8aaf"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Telephone-wire basketry"
 summary: "Plates and bowls coiled from glossy coloured telephone wire, with radiating rings, stars and zigzags in saturated colour."
 swatch: ["#E63946", "#F1C40F", "#1D7AC9", "#2DB36F", "#141414"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

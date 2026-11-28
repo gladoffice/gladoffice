@@ -4,8 +4,6 @@ dimension: style
 name: "Photo de nuit en pose longue"
 summary: "Scènes de nuit sur trépied : le fixe reste net, les lumières mobiles deviennent traînées, l’eau devient miroir."
 swatch: ["#0E1A33", "#1F3A68", "#F2B441", "#E3463C", "#BFD3E6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"17c99f56"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "에너지"
 summary: "풍력 터빈, 태양광 패널, 송전선이 있는 넓은 풍경, 선명한 하늘색과 초록, 실제 설비 용량을 보여 주는 수치."
 swatch: ["#F4F7F9", "#0F3B5F", "#2E9CCA", "#5BAA4B", "#F2B705"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"68550d9a"}
 ---

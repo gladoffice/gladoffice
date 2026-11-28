@@ -4,8 +4,6 @@ dimension: style
 name: "Temple sobre fondo de oro"
 summary: "Temple al huevo sobre tabla: fondo de oro bruñido, modelado con rayado fino, espacio plano apilado y pequeñas grietas."
 swatch: ["#C9A13B", "#8C2F28", "#2F4A7A", "#E8DCC0", "#5A4630"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"36205cb1"}
 ---

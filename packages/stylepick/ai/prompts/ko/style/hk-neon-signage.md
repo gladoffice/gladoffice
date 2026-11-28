@@ -4,8 +4,6 @@ dimension: style
 name: "홍콩 간판"
 summary: "빽빽한 밤거리 위에 네온관과 채색 간판이 겹겹이 쌓이고, 빨강과 초록을 중심으로 글자 같지만 읽히지 않는 형태를 만들어요."
 swatch: ["#120F14", "#E8323C", "#1FA35B", "#F6C445", "#F4EDE4"]
-winsBack: ["glow"]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"54ebbca9"}
 ---

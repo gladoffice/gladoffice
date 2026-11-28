@@ -4,8 +4,6 @@ dimension: style
 name: "Haiku"
 summary: "Un pequeño detalle estacional en un gran silencio: una rana, una cigarra, escarcha en una verja y mucho papel vacío."
 swatch: ["#F3EFE6", "#2E2E2C", "#9A9A92", "#B5654A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc9021ad"}
 ---

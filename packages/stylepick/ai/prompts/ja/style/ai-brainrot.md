@@ -4,8 +4,6 @@ dimension: style
 name: "AIブレインロット"
 summary: "物を大真面目で荒唐無稽な生き物に変え、拡散されるAI画像特有の滑らかすぎるプラスチック光沢と劇的な照明で表します。"
 swatch: ["#1E5FD8", "#F2F3F6", "#FF7A1A", "#8AD8FF", "#1A1B24"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"a7287b2d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "オニチャ市場文学"
 summary: "日差しのある市場の露店に積まれた1950〜60年代の安い冊子。鮮やかな二色刷りの表紙、太い罫線、むらのあるインク。"
 swatch: ["#F0E3C2", "#E2462B", "#F2B92E", "#2E6B4E", "#1C1A18"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"60a177ef"}
 ---

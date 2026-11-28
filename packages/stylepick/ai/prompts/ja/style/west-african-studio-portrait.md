@@ -4,8 +4,6 @@ dimension: style
 name: "西アフリカのスタジオポートレート"
 summary: "派手な柄の布を背景に正面でポーズを取り、柔らかな自然光と細かな粒子で仕上げる正方形の白黒ポートレートです。"
 swatch: ["#F1EEE8", "#9A968F", "#4A4744", "#141414"]
-winsBack: [pure-black]
-finish: [matte]
 tier: short
 source: {"prompt":"cec443bb"}
 ---

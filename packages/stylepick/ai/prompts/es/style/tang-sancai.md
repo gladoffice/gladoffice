@@ -4,8 +4,6 @@ dimension: style
 name: "Esmalte sancai de la dinastía Tang"
 summary: "Esmaltes de plomo ámbar, verde y crema que se mezclan al fluir sobre barro moldeado, con brillo y arcilla al descubierto en el pie."
 swatch: ["#C98A2E", "#3F7A3A", "#EFE3C4", "#8A4E22", "#F4EEE0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7bbad610"}
 ---

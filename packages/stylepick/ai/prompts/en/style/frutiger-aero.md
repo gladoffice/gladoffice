@@ -4,8 +4,6 @@ dimension: style
 name: "Frutiger Aero"
 summary: "Blue sky, green grass, clear water and bubbles, everything wet and glossy with white highlights and aqua gradients."
 swatch: ["#7FD3F7", "#2E9BE0", "#7BC74D", "#E8F7FF", "#FFFFFF"]
-winsBack: []
-finish: [gradient]
 tier: short
 ---
 

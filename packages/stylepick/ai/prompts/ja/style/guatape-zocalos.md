@@ -4,8 +4,6 @@ dimension: style
 name: "グアタペのソカロ"
 summary: "白い壁の裾に並ぶ彩色セメントの浅浮彫りパネル。動物、果物、舟、幾何学的な枠を鮮やかな対比で表します。"
 swatch: ["#F7F5F0", "#E2483D", "#F2C230", "#2F9C8F", "#3456A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8b1362ca"}
 ---

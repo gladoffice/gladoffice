@@ -4,8 +4,6 @@ dimension: style
 name: "영화 스튜디오"
 summary: "영화 스틸처럼 조명한 와이드 키 아트, 두 가지 색조의 컬러 그레이딩, 검정에 가까운 바탕, 작고 폭이 좁은 제목."
 swatch: ["#0B0C10", "#1F2833", "#C5A572", "#8B1E1E", "#E8E2D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"508e103e"}
 ---

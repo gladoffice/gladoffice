@@ -4,8 +4,6 @@ dimension: style
 name: "Excentriques de Yangzhou"
 summary: "Pruniers, bambous et orchidées à l’encre, pleins de fantaisie : traits secs et nerveux, taches mouillées, cadrages bizarres, beaucoup de papier vide."
 swatch: ["#F2ECDD", "#2A2A2A", "#8A8A80", "#C77A6A", "#7FA08A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e4e1734d"}
 ---

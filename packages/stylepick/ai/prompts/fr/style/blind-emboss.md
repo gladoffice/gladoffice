@@ -4,8 +4,6 @@ dimension: style
 name: "Gaufrage à sec"
 summary: "Des images en relief sur un papier blanc épais, sans encre, lisibles seulement par les ombres douces du relief sous une lumière rasante."
 swatch: ["#FBFAF7", "#ECE9E2", "#CFCBC2", "#A8A39A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fa1a638b"}
 ---

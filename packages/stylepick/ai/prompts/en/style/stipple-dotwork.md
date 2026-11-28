@@ -4,8 +4,6 @@ dimension: style
 name: "Stipple dotwork"
 summary: "Tone built from nothing but black ink dots on white paper, dense in shadow and thinning to bare paper in the light."
 swatch: ["#FFFFFF", "#111111", "#6B6B6B", "#BDBDBD"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Roman de chevalerie"
 summary: "Une route de quête à travers une forêt enchantée jusqu’au château sur la colline, plate et fleurie comme une tapisserie."
 swatch: ["#2F4A3A", "#8E2C2A", "#C9A24A", "#E8DDC3", "#2E3A5C"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"7fe178e1"}
 ---

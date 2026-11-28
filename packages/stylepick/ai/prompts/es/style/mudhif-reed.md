@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura de juncos de las marismas"
 summary: "Salones con bóveda de cañón hechos de arcos de haces de juncos y esteras tejidas, junto al agua quieta de las marismas."
 swatch: ["#D8B878", "#A88446", "#5E4A2C", "#9CB7B4", "#F2E6C9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1aac0583"}
 ---

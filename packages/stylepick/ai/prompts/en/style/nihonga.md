@@ -4,8 +4,6 @@ dimension: style
 name: "Nihonga"
 summary: "Flat, elegant seasonal nature in granular mineral pigments on silk, set against gold or silver leaf."
 swatch: ["#EFE6D2", "#2E5E4E", "#4A7FA7", "#C9A44C", "#B5483B"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

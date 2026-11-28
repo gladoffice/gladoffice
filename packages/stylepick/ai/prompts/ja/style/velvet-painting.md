@@ -4,8 +4,6 @@ dimension: style
 name: "黒いベルベット絵画"
 summary: "黒いベルベットに鮮やかな色を描き、布そのものの深い黒を背景と影にします。"
 swatch: ["#0B0A0C", "#E8462E", "#F2B33D", "#2FA39A", "#F4EDE0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"874361b8"}
 ---

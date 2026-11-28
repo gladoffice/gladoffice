@@ -4,8 +4,6 @@ dimension: style
 name: "ナザレ派絵画"
 summary: "均一な日光の下で明快な輪郭と純粋な固有色を使い、初期のフレスコ画のような穏やかな明瞭さを表します。"
 swatch: ["#E9E1CF", "#B23A2E", "#2E5A9A", "#6E8B4E", "#3A3026"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9f7f4e7e"}
 ---

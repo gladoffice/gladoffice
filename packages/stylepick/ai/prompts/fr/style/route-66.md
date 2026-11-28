@@ -4,8 +4,6 @@ dimension: style
 name: "Americana de bord de route"
 summary: "Hautes enseignes de motel délavées, flèches à ampoules et néons au crépuscule le long d’une route droite du désert."
 swatch: ["#E9D8B4", "#C8452C", "#2F6F8F", "#F2B33D", "#4A3B32"]
-winsBack: [glow]
-finish: [matte]
 tier: short
 source: {"prompt":"1ec28543"}
 ---

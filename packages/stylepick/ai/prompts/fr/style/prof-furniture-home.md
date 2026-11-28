@@ -4,8 +4,6 @@ dimension: style
 name: "Mobilier et maison"
 summary: "Pièces mises en scène à la lumière chaude à côté de produits détourés, neutres chauds et grilles de catalogue avec noms, dimensions et prix."
 swatch: ["#F3F0EA", "#C8A27C", "#3E4A3D", "#D8CFC4", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"324ea006"}
 ---

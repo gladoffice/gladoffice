@@ -4,8 +4,6 @@ dimension: style
 name: "Naive painting"
 summary: "Flat bright colour, earnest but untrained perspective and every leaf painted one by one, under even light."
 swatch: ["#3E7A3A", "#F2D04A", "#4A7FC0", "#D9442E", "#F4EEDD"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

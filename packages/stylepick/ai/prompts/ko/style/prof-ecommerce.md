@@ -4,8 +4,6 @@ dimension: style
 name: "전자상거래"
 summary: "깔끔한 흰 바탕 위의 상품 그리드, 프로모션 배너, 강한 행동 유도 색상."
 swatch: ["#FFFFFF", "#F3F4F6", "#111111", "#FF5A1F", "#6B7280"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c8024cf4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "フィレテ・ポルテーニョ"
 summary: "ブエノスアイレスの看板装飾です。黒地に、渦巻くアカンサスの唐草、リボン、花を、鮮やかで濃淡のある色で描きます。"
 swatch: ["#111111", "#D7263D", "#F4D35E", "#1B998B", "#8EC5E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9e9f4974"}
 ---

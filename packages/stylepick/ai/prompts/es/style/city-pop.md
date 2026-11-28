@@ -4,8 +4,6 @@ dimension: style
 name: "City pop"
 summary: "Escenas de portadas de discos de los años 1980 pintadas con aerógrafo: cielos pastel, palmeras, piscinas, autos brillantes y atardeceres con bordes nítidos."
 swatch: ["#F7B7A3", "#7EC8E3", "#FFE29A", "#2B3A67", "#F2F2F2"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"8055d961"}
 ---

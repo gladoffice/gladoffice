@@ -4,8 +4,6 @@ dimension: style
 name: "Signalétique de transport"
 summary: "Des bandes de couleur par ligne, de grandes flèches et des pictogrammes sur des plaques émaillées sombres, dans un système modulaire strict."
 swatch: ["#1F2A44", "#FFFFFF", "#E03A2F", "#F2B705", "#0A8F5A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"efffc9b4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Biblioteca pública"
 summary: "Salas de lectura con luz natural, etiquetas de signatura, cajones de catálogo y zonas codificadas por color: un espacio público gratuito para todos."
 swatch: ["#F6F2E9", "#2B3A55", "#E4572E", "#7FB069", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"efc736bf"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "胶片直绘动画"
 summary: "直接在黑色胶片上刮划并涂透明染料：抖动的线、迸发和点，带着灰尘和细划痕。"
 swatch: ["#141414", "#F24A2E", "#F2D43A", "#3AB5F2", "#7FE07A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8f4405a9"}
 ---

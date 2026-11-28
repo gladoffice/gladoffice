@@ -4,8 +4,6 @@ dimension: style
 name: "대만 레트로"
 summary: "20세기 중반 주택과 상점의 테라초 바닥, 무늬 압착 유리, 철제 창살, 바랜 민트색과 분홍색 페인트가 특징이에요."
 swatch: ["#F2E6D0", "#9FD3C1", "#E9A8A2", "#C2B59B", "#4F6D7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a257548c"}
 ---

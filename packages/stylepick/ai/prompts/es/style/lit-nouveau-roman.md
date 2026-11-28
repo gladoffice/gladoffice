@@ -4,8 +4,6 @@ dimension: style
 name: "Nouveau roman"
 summary: "Una mesa desnuda vista desde arriba, la marca circular de una taza y sombras de lamas medidas sobre un suelo de baldosas."
 swatch: ["#E4E1DA", "#9B9890", "#4F5257", "#C8B27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"22bcbe84"}
 ---

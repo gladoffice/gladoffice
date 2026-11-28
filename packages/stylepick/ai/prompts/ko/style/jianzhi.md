@@ -4,8 +4,6 @@ dimension: style
 name: "중국 붉은 종이 오리기"
 summary: "붉은 종이 한 장을 가늘게 연결된 선의 대칭 민속 문양으로 오려 밝은 바탕에 평평하게 놓은 표현."
 swatch: ["#F5EFE3", "#C8102E", "#8E0E1F", "#1F1A17"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"193daee6"}
 ---

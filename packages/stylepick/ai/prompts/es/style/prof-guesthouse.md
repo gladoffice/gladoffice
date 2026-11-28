@@ -4,8 +4,6 @@ dimension: style
 name: "Casa de huéspedes"
 summary: "Colores terrosos del lugar, cada habitación fotografiada con luz natural, un mapa dibujado a mano y una carta breve del anfitrión."
 swatch: ["#F2ECE2", "#A9714B", "#6E7F5C", "#3A342E", "#D9C3A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1262c645"}
 ---

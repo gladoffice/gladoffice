@@ -4,8 +4,6 @@ dimension: style
 name: "다크 아카데미아"
 summary: "촛불로 밝힌 목재 패널 도서관과 쌓인 고서를 짙은 갈색과 병녹색으로 표현해요."
 swatch: ["#2B1E16", "#4A3424", "#2F3D2C", "#8C6A43", "#E3D4B4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b6adaca2"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "凯尔特结"
 summary: "永不断开、一上一下交织的结纹带，配螺旋和拉长的动物，排在框格里。"
 swatch: ["#EDE3CC", "#2F5A3E", "#A33A2B", "#C5A045", "#1F1A16"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"056e7150"}
 ---

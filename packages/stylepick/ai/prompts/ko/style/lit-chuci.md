@@ -4,8 +4,6 @@ dimension: style
 name: "초나라 소체 시"
 summary: "안개 낀 남방 강변의 난초와 구름, 바람을 초나라의 붉고 검은 칠기 같은 소용돌이로 그려요."
 swatch: ["#1A1414", "#A7322A", "#C79A4B", "#5E7A55", "#D9D3C3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7c598673"}
 ---

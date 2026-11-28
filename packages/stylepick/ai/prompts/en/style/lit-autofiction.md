@@ -4,8 +4,6 @@ dimension: style
 name: "Autofiction"
 summary: "A cluttered desk in a rented flat, phone face down, half-eaten meal, flat daylight like a casual snapshot."
 swatch: ["#E9E6DF", "#B9B4A9", "#6D6A64", "#7E93A3", "#C98F6B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

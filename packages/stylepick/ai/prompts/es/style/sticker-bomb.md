@@ -4,8 +4,6 @@ dimension: style
 name: "Collage de pegatinas"
 summary: "Decenas de pegatinas de dibujos animados troqueladas, con bordes blancos y superpuestas, cubren toda la superficie de borde a borde."
 swatch: ["#FFFFFF", "#FF4D6D", "#FFD23F", "#3BCEAC", "#1A1A1A"]
-winsBack: [emoji-icons, svg-illustration, saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"9ffc60e7"}
 ---

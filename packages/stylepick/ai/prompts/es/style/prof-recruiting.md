@@ -4,8 +4,6 @@ dimension: style
 name: "Selección de personal"
 summary: "Un color de marca saturado, grandes títulos directos y tarjetas de empleo con etiquetas claras; cada pantalla termina en un siguiente paso evidente."
 swatch: ["#F7F7F5", "#2D5BFF", "#FFC93C", "#14171F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"42a5b21b"}
 ---

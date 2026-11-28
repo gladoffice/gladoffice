@@ -4,8 +4,6 @@ dimension: style
 name: "Tenebrismo barroco"
 summary: "Un único foco duro, entorno negro profundo, carmesí y oro y dramatismo teatral."
 swatch: ["#0E0B09", "#E8D3A8", "#8E1B1B", "#B8892E", "#3A2A1E"]
-winsBack: [pure-black]
-finish: [metallic]
 tier: full
 source: {"prompt":"3ba30587"}
 ---

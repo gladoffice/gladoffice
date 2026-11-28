@@ -4,8 +4,6 @@ dimension: style
 name: "Romantic literature"
 summary: "Wild nature at overwhelming scale, moonlit ruins and one patch of light through cloud, in loose oil."
 swatch: ["#2F3B4C", "#6B7A8F", "#C9B48A", "#E9DFC8", "#4E5B3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

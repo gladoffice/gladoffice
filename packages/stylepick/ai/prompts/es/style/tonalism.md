@@ -4,8 +4,6 @@ dimension: style
 name: "Tonalismo"
 summary: "Paisajes brumosos del crepúsculo velados por un único tono suave dominante, con bajo contraste y bordes difusos."
 swatch: ["#5C6658", "#8A8F7A", "#B9B49A", "#3E4038", "#C7B98F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2489bc52"}
 ---

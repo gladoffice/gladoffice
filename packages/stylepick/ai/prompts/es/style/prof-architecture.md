@@ -4,8 +4,6 @@ dimension: style
 name: "Estudio de arquitectura"
 summary: "Negro, blanco y gris hormigón, grandes fotografías de edificios y una cuadrícula estricta que deja hablar a la obra."
 swatch: ["#FFFFFF", "#111111", "#9A9893", "#D9D6D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4a140cb7"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Decoración mural de Oualata"
 summary: "Volutas y rosetas de tierra roja, pintadas y en ligero relieve, enmarcan puertas y nichos sobre paredes encaladas con simetría estricta."
 swatch: ["#F2E8D5", "#A8432A", "#7A2E1E", "#D9B27C"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"b8a64cbf"}
 ---

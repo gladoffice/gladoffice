@@ -4,8 +4,6 @@ dimension: style
 name: "俯视像素RPG"
 summary: "用清晰的方形像素画出俯视图块地图：草地、小路、水岸、红瓦村舍、树木和栅栏，小人站在网格里，对话框置底。"
 swatch: ["#4F9A48", "#E9C47C", "#4D93D0", "#C3473F", "#3D3654"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"cdbd9ae7"}
 ---

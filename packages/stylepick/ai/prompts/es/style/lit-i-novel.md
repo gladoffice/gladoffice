@@ -4,8 +4,6 @@ dimension: style
 name: "Novela del yo"
 summary: "Una pequeña habitación alquilada con tatami, un escritorio bajo con papel de manuscrito y un brasero frío, lluvia sobre puertas de papel."
 swatch: ["#E6DFCF", "#B7AD98", "#5E5A52", "#2E2C29", "#8C6A4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b1dc8581"}
 ---

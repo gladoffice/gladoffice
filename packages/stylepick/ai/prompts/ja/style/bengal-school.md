@@ -4,8 +4,6 @@ dimension: style
 name: "ベンガル派"
 summary: "紙に柔らかなウォッシュを重ね、輪郭を溶かし、黄土色、セージ、土色の赤を落ち着いた霧のような1つの調子にまとめます。"
 swatch: ["#EFE6D2", "#C9A66B", "#8A9A7B", "#B5684A", "#6F5B4B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b10f75f7"}
 ---

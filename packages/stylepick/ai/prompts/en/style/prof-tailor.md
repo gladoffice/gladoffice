@@ -4,8 +4,6 @@ dimension: style
 name: "Bespoke tailor"
 summary: "Chalk lines on wool, brown paper patterns on hooks and swatch books under a work lamp, in charcoal, navy and chalk white."
 swatch: ["#2B2D31", "#1F2C44", "#EDE7DA", "#A07A52"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

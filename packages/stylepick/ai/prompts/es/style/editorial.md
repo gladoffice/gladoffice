@@ -4,8 +4,6 @@ dimension: style
 name: "Estilo de revista"
 summary: "Páginas con aire de revista: grandes titulares con serifa, a menudo en cursiva, sobre una retícula de columnas con abundante espacio en blanco, historias narradas con fotografías y pies de foto, y una paleta contenida."
 swatch: ["#F7F4EE", "#151515", "#8C2F1F", "#6B6B66", "#D9D2C5"]
-winsBack: [asymmetry-first, real-imagery]
-finish: [matte]
 tier: full
 source: {"prompt":"bb49e7f3"}
 ---

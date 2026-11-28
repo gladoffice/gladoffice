@@ -4,8 +4,6 @@ dimension: style
 name: "레트로 퓨처리즘"
 summary: "1960년대가 상상한 내일. 크롬 날개, 버블 돔, 햇살 드는 파스텔 하늘 아래 매끄러운 곡선."
 swatch: ["#F2E3C6", "#E8846B", "#5FB3B3", "#C7CCD1", "#2F4858"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"ad34b073"}
 ---

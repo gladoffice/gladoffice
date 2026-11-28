@@ -4,8 +4,6 @@ dimension: style
 name: "ポジャギのパッチワーク"
 summary: "半透明の苧麻と絹を小さな長方形につなぎ、濃い縫い目の間から光が透けます。"
 swatch: ["#F4EFE4", "#E7D8C2", "#C9B8A0", "#9DB4A9", "#D9A6A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59de7d7c"}
 ---

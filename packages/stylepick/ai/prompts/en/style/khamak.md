@@ -4,8 +4,6 @@ dimension: style
 name: "Khamak embroidery"
 summary: "Very fine counted satin stitches in one silk colour on pale cotton, building geometric medallions, stars and triangles."
 swatch: ["#F7F4EE", "#B65A4A", "#D9A6A0", "#4C5C7A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

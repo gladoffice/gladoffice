@@ -4,8 +4,6 @@ dimension: style
 name: "キューバの前衛派"
 summary: "熱帯のキュビスムです。断片化した面に、半月形の色ガラス窓、錬鉄、ヤシ、果物を織り交ぜ、ターコイズ、黄、コーラルで描きます。"
 swatch: ["#2BB3B1", "#F2C230", "#E5674D", "#3C8D40", "#2A2A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3e257d07"}
 ---

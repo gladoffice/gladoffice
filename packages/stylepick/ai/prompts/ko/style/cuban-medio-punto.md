@@ -4,8 +4,6 @@ dimension: style
 name: "쿠바 메디오 푼토 색유리"
 summary: "방사형 나무살 사이의 빨강, 파랑, 호박색, 녹색 유리로 된 반원형 채광창에서 흰 벽 위로 색빛이 쏟아져요."
 swatch: ["#F4F1EA", "#C8312B", "#2C5DA8", "#E3A12B", "#3E8A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ef68b057"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Lujo silencioso"
 summary: "Discreción de vieja fortuna: crema, camel y azul marino, cachemira, lino y paneles de madera, guiños ecuestres y náuticos sutiles, luz diurna suave."
 swatch: ["#F3EDE3", "#D9C9AE", "#B08A5E", "#1F2A44", "#5A4332"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ea167628"}
 ---

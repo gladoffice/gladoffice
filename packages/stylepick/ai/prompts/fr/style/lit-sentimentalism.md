@@ -4,8 +4,6 @@ dimension: style
 name: "Sentimentalisme"
 summary: "Une lettre décachetée, une fleur séchée et des saules au-dessus d’une urne de jardin, en pointillé pastel."
 swatch: ["#F3EBDD", "#E3C7C2", "#A9B59B", "#9DB0C4", "#6E5848"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c154fb79"}
 ---

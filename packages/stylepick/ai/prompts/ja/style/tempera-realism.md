@@ -4,8 +4,6 @@ dimension: style
 name: "卵テンペラの写実"
 summary: "細かなハッチングで描く乾いた精密な絵です。落ち着いたアースカラー、平坦な光、チョークのようなマットな表面が特徴です。"
 swatch: ["#E7E0CF", "#B59B6A", "#7C7E62", "#5B4E3E", "#9AA3A1"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d57c47dc"}
 ---

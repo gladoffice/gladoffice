@@ -4,8 +4,6 @@ dimension: style
 name: "サイバーパンク"
 summary: "雨に濡れたネオンの夜に、マゼンタとシアンの反射と、何層にも密集したテクノロジーの雑然さを重ねます。"
 swatch: ["#0A0E1A", "#FF2E97", "#00E5FF", "#F5F7FA", "#3B4A6B"]
-winsBack: [cyan-neon-on-black, glow]
-finish: [fluorescent]
 tier: full
 source: {"prompt":"fd7a2639"}
 ---

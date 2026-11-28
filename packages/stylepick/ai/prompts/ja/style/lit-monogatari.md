@@ -4,8 +4,6 @@ dimension: style
 name: "物語文学"
 summary: "月明かりの縁側を上から見下ろし、屏風と重なる絹衣を描く、物思いに沈んだ宮廷の世界。"
 swatch: ["#F1EADF", "#3C3A4A", "#A7445A", "#7C8F6E", "#C8A96B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e96f104e"}
 ---

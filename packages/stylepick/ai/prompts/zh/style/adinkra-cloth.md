@@ -4,8 +4,6 @@ dimension: style
 name: "阿丁克拉印花布"
 summary: "素棉布被梳齿黑线分成方格，每格反复印同一个纹样。"
 swatch: ["#EDE3CF", "#1E1A17", "#8A6A3E", "#B23A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7c2328ca"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Faïence de Delft"
 summary: "Peinture au bleu de cobalt sur émail stannifère blanc, un petit motif par carreau, des ornements dans les coins."
 swatch: ["#F8F7F2", "#1D3F8F", "#5C7FC0", "#C3D0EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f8e73427"}
 ---

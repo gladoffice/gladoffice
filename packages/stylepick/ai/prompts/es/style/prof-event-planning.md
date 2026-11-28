@@ -4,8 +4,6 @@ dimension: style
 name: "Organización de eventos"
 summary: "Paneles de inspiración, muestras de telas y planos vistos desde arriba, seguidos de la sala terminada con la luz cálida del atardecer."
 swatch: ["#F8F4EE", "#2F2A33", "#D9A38F", "#6B8F71"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"de326042"}
 ---

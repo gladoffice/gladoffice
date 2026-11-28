@@ -4,8 +4,6 @@ dimension: style
 name: "Lagos hand-painted signage"
 summary: "Hand-painted shop and service signs in flat bright colours, naive product pictures and lettering shapes without readable words."
 swatch: ["#FFFFFF", "#E63B2E", "#1D4ED8", "#FACC15", "#16A34A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

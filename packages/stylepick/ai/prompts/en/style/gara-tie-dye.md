@@ -4,8 +4,6 @@ dimension: style
 name: "Gara tie-dye"
 summary: "Cotton damask tied, stitched and wax-resisted, then dyed in layered saturated colours: radiating circles, marbled swirls, feathered tie edges."
 swatch: ["#2B3A8C", "#D9462B", "#F2B630", "#6A2A6E", "#F3EDE2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

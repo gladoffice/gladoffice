@@ -4,8 +4,6 @@ dimension: style
 name: "ペルーのひょうたん彫刻"
 summary: "乾燥ひょうたん全体に小さな村、畑、動物の帯を刻み、蜂蜜色の地に細い暗色の彫り線と熱で付けた茶色の面を描きます。"
 swatch: ["#D9A55B", "#B47A3C", "#5A3518", "#2B1A0E", "#F1E2C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"124e1247"}
 ---

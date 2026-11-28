@@ -4,8 +4,6 @@ dimension: style
 name: "해체주의 건축"
 summary: "깨진 면과 파편형 매스가 불안정한 각도로 충돌하고, 브러시드 스틸, 아연과 흰 회벽으로 표현해요."
 swatch: ["#B8BCC0", "#5E6469", "#E9E7E2", "#1F2326", "#B3462C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"98b3b0ba"}
 ---

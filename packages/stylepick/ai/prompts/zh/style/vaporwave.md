@@ -4,8 +4,6 @@ dimension: style
 name: "蒸汽波"
 summary: "粉红和青绿、大理石胸像、网格地面、落日渐变和故障般的九十年代电脑图形。"
 swatch: ["#2A1B3D", "#FF8ED4", "#7DF9FF", "#F8F5FF", "#6B5BD6"]
-winsBack: [ai-purple, gradient-text]
-finish: [gradient, iridescent]
 tier: full
 source: {"prompt":"fadeee72"}
 ---

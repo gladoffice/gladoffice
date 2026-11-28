@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura funeraria etrusca"
 summary: "Contornos rápidos de color marrón rojizo y tierras planas sobre enlucido crema: delfines saltando, aves y árboles esbeltos."
 swatch: ["#EDE0C4", "#9A4A2C", "#C98A3E", "#4E8C80", "#2B2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"56bbbaef"}
 ---

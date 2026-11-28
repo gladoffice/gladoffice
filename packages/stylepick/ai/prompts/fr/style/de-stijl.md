@@ -4,8 +4,6 @@ dimension: style
 name: "De Stijl"
 summary: "D’épaisses lignes noires horizontales et verticales qui divisent le blanc, avec quelques rectangles rouge, bleu et jaune primaires."
 swatch: ["#F5F3EE", "#1A1A1A", "#D3262B", "#1F4FA0", "#F2C832"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"85b88b08"}
 ---

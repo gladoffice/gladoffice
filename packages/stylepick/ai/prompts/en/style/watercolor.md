@@ -4,8 +4,6 @@ dimension: style
 name: "Transparent watercolor"
 summary: "Wet, transparent washes on white paper, with blooms, soft edges and paper left bare for light."
 swatch: ["#FBF8F2", "#3E5C76", "#C96F4A", "#8BAA8A", "#E8C27A"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

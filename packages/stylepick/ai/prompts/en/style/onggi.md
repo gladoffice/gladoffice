@@ -4,8 +4,6 @@ dimension: style
 name: "Onggi earthenware"
 summary: "Rows of round brown-glazed storage jars with quick finger-drawn plant lines, standing in a sunny courtyard."
 swatch: ["#3B2418", "#6A4027", "#9C6B43", "#D9C7A8", "#5E6B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

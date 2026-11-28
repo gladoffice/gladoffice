@@ -4,8 +4,6 @@ dimension: style
 name: "Wayuu mochila"
 summary: "Tight single-crochet cotton bags with dense repeats of diamonds, zigzags and stepped frets, round bases and braided straps."
 swatch: ["#E2483D", "#F2A93B", "#2F6DB5", "#1E1E1E", "#F5EFE2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

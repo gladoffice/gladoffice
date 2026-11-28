@@ -4,8 +4,6 @@ dimension: style
 name: "Macramé"
 summary: "Undyed cotton cord knotted into lattices and spirals, hanging from a wooden dowel and ending in fringe."
 swatch: ["#F3EBDD", "#E2D3B8", "#B89B72", "#7A5C3E", "#C97B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

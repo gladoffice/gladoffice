@@ -4,8 +4,6 @@ dimension: style
 name: "水下梦境"
 summary: "青绿到深蓝的层层水色，晃动的焦散光、漂浮的微粒和上方斜下的柔光。"
 swatch: ["#0B2A4A", "#0F5E7A", "#2FA3A8", "#9FDCD6", "#E8F4EF"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"d177b1a0"}
 ---

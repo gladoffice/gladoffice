@@ -4,8 +4,6 @@ dimension: style
 name: "먀오족 자수"
 summary: "거의 검은 쪽빛 천을 선명한 실로 수놓은 나비, 물고기, 나선으로 가장자리까지 촘촘히 채워요."
 swatch: ["#1C1F33", "#C62A3A", "#E8B23A", "#2F8F5B", "#E05A9A"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"b286306e"}
 ---

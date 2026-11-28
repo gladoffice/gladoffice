@@ -4,8 +4,6 @@ dimension: style
 name: "ボ・カープの彩色住宅"
 summary: "石畳の坂に並ぶ平屋根の連棟住宅。強い日差しの下、鮮やかなライム、ピンク、ターコイズ、黄に白い縁取りが映えます。"
 swatch: ["#B7D433", "#F06BA8", "#2EC4C9", "#F7D33C", "#F8F8F4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6acc4557"}
 ---

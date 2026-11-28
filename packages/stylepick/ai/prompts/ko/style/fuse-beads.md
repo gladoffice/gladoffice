@@ -4,8 +4,6 @@ dimension: style
 name: "아이론 비즈"
 summary: "플라스틱 튜브 비즈를 정사각 격자에 놓고 다리미로 붙여 선명한 픽셀 같은 그림을 만들어요. 모든 비즈에 구멍이 있어요."
 swatch: ["#FFFFFF", "#E94B3C", "#FFC93C", "#2D9CDB", "#27AE60"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8e993216"}
 ---

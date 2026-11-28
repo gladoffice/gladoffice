@@ -4,8 +4,6 @@ dimension: style
 name: "Tissage al-sadu"
 summary: "Laine bédouine à effet chaîne, en bandes étroites de triangles et de losanges, rouge, noir, blanc et orange."
 swatch: ["#9E2B25", "#1E1A18", "#EEE7DA", "#D9792E", "#6A4A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"be126a00"}
 ---

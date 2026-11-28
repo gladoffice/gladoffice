@@ -4,8 +4,6 @@ dimension: style
 name: "Cerámica griega de figuras negras"
 summary: "Siluetas negras brillantes con detalles incisos sobre arcilla naranja, enmarcadas por bandas de grecas alrededor de una vasija curva."
 swatch: ["#C8662E", "#1A1512", "#E9DCC4", "#7A2A22", "#D99A62"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"93ce0049"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Photo à bascule, effet maquette"
 summary: "Des scènes réelles vues d’en haut, une étroite bande nette et beaucoup de flou : on croirait une maquette."
 swatch: ["#5FA8D3", "#F2C14E", "#E2574C", "#7DBB5A", "#EDEAE3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"041051e1"}
 ---

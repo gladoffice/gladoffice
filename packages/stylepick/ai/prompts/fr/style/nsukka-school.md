@@ -4,8 +4,6 @@ dimension: style
 name: "École de Nsukka"
 summary: "Lignes courbes rares qui s’enflent et s’amincissent, spirales à l’encre noire ou en pigment de terre, flottant dans un large fond blanc."
 swatch: ["#F6F2EA", "#1C1A18", "#8A5A3A", "#C9A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8301ca9"}
 ---

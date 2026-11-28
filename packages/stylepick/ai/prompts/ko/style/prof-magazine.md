@@ -4,8 +4,6 @@ dimension: style
 name: "잡지"
 summary: "끝까지 채운 표지 이미지 위의 큰 제호, 큰 인용문이 있는 펼침면, 일정한 리듬의 흰 여백."
 swatch: ["#FAF7F2", "#111111", "#E0352B", "#B9B1A6"]
-winsBack: [pagination-labels]
-finish: [matte]
 tier: short
 source: {"prompt":"1d45a626"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Punteado a tinta"
 summary: "El tono se construye solo con puntos de tinta negra sobre papel blanco, densos en la sombra y cada vez más dispersos hasta dejar el papel al descubierto en la luz."
 swatch: ["#FFFFFF", "#111111", "#6B6B6B", "#BDBDBD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b1e2c4e5"}
 ---

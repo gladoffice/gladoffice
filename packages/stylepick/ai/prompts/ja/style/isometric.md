@@ -4,8 +4,6 @@ dimension: style
 name: "アイソメトリック"
 summary: "30度の等角投影によるベクターイラスト。各面を3つの色調で表し、整った小型ジオラマとして場面を見せる表現。"
 swatch: ["#F4F1EC", "#6C8EBF", "#A7C4A0", "#F2B880", "#3B4A63"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"314d5d8b"}
 ---

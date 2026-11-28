@@ -4,8 +4,6 @@ dimension: style
 name: "Marquetería khatam"
 summary: "Triángulos diminutos de madera, hueso y metal reunidos en mosaicos de estrellas de seis puntas sobre cajas y marcos pulidos."
 swatch: ["#5A3A22", "#EDE3CF", "#B58A3C", "#2B1D14", "#2F6B5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ba62c072"}
 ---

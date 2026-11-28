@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture du M’zab"
 summary: "Maisons cubiques modelées à la main, badigeons pâles, empilées sur une colline, arêtes douces et ombres profondes."
 swatch: ["#F2EEE6", "#A9C7DB", "#D7B27A", "#E3C2AE", "#8B7E70"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6ab8e251"}
 ---

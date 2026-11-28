@@ -4,8 +4,6 @@ dimension: style
 name: "Web3 and crypto"
 summary: "Near-black grounds, iridescent 3D abstract objects, thin network grids and wide sans headlines over live figures."
 swatch: ["#0D0E14", "#5B4BFF", "#29E0C2", "#F2F2F7"]
-winsBack: []
-finish: [iridescent, gradient]
 tier: short
 ---
 

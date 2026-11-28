@@ -4,8 +4,6 @@ dimension: style
 name: "叙事詩"
 summary: "広大な海、山、空を長いフリーズのように並べ、英雄的な規模の風景に小さな旅人を置きます。"
 swatch: ["#E6DCC6", "#2D3A4A", "#8C5A2B", "#B89A5E", "#5E6E78"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"628e6ef2"}
 ---

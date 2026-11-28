@@ -4,8 +4,6 @@ dimension: style
 name: "Paisaje de vista real"
 summary: "Montañas coreanas reales con tinta enérgica: picos de granito con amplios trazos verticales, pinos oscuros punteados y niebla ascendente."
 swatch: ["#F1EADA", "#1E1E1E", "#6B6B66", "#A8B5A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"086e059e"}
 ---

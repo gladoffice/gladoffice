@@ -4,8 +4,6 @@ dimension: style
 name: "Blueprint"
 summary: "Thin white technical lines on deep blue paper, with construction lines and orthographic precision."
 swatch: ["#123A73", "#F2F6FC", "#7FA4D9", "#0B2550"]
-winsBack: [decorative-dots]
-finish: [matte]
 tier: full
 ---
 

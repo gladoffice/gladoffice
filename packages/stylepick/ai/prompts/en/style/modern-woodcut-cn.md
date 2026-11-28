@@ -4,8 +4,6 @@ dimension: style
 name: "Chinese modern woodcut movement"
 summary: "Stark black-and-white relief prints with rough gouge marks, showing everyday work and crowded city life."
 swatch: ["#EDE6D6", "#141414", "#5A5048", "#A33A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

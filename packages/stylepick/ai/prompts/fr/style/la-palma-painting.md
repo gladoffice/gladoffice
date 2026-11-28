@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture populaire de La Palma"
 summary: "Maisons, collines, oiseaux et soleils en aplats vifs cernés de noir, géométrie enfantine peinte sur petite planche de pin."
 swatch: ["#F5F0E6", "#E94B3C", "#F6C12E", "#2F8FD1", "#3DAA5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8d2059b1"}
 ---

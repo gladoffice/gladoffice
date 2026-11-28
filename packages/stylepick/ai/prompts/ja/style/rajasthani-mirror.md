@@ -4,8 +4,6 @@ dimension: style
 name: "ラージャスターンのミラーワーク"
 summary: "鮮烈な赤、ピンク、オレンジの綿布に、鮮やかな糸で囲んで縫い付けた多数の小さな鏡。"
 swatch: ["#C8102E", "#E8457C", "#F28C28", "#F2C230", "#1B5E5A"]
-winsBack: [saturation-cap]
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"1afe66e0"}
 ---

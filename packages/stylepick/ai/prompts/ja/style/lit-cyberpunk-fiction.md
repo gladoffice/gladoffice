@@ -4,8 +4,6 @@ dimension: style
 name: "サイバーパンク小説"
 summary: "灰色の夜明け、果てしない巨大都市を見下ろす狭い借間に、絡むケーブル、中古の機器、安物の画面を置きます。"
 swatch: ["#1A1C1E", "#2B3033", "#5E6B63", "#A7B0A8", "#C46A2D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"49a4a02e"}
 ---

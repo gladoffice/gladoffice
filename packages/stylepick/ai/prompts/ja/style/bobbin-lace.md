@@ -4,8 +4,6 @@ dimension: style
 name: "ボビンレース"
 summary: "細い白いリネン糸で密な模様と開いた網目を編み、スカラップの縁を付け、濃いベルベットに平らに置きます。"
 swatch: ["#F4EFE3", "#E2D6BE", "#1E2433", "#7A6E5D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f9ad223a"}
 ---

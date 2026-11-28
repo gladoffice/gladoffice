@@ -4,8 +4,6 @@ dimension: style
 name: "멤피스"
 summary: "장난스러운 기하학 사물에 구불거리는 선, 색종이 점, 테라조를 넣고 파스텔색과 원색을 충돌시켜요."
 swatch: ["#FFF7EC", "#1B1B1B", "#FF5C8A", "#3DB6F2", "#FFD23F"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"b1f1d3a7"}
 ---

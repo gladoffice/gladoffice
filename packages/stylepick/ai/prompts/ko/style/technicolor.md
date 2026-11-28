@@ -4,8 +4,6 @@ dimension: style
 name: "3스트립 컬러 필름"
 summary: "1950년대 스튜디오 세트를 초고채도 원색, 윤기 있는 고른 조명, 들어 올린 블랙, 고운 필름 그레인으로 표현해요."
 swatch: ["#C8102E", "#0047AB", "#F2C230", "#2E8B57", "#F5E6D3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2c6b41d4"}
 ---

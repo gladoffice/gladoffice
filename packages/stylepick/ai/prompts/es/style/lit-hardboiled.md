@@ -4,8 +4,6 @@ dimension: style
 name: "Novela detectivesca hardboiled"
 summary: "Una ciudad nocturna mojada por la lluvia, reflejos de rótulos y sombras de persianas venecianas, pintada como una cubierta de bolsillo de mediados de siglo."
 swatch: ["#14161C", "#2E3A4A", "#B8323A", "#E3B04B", "#D8D2C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6a2ff8b7"}
 ---

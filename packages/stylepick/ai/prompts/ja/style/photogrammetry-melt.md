@@ -4,8 +4,6 @@ dimension: style
 name: "溶けた3Dマップ"
 summary: "壊れた衛星フォトグラメトリのメッシュとして描きます。塊状の木、垂れた屋根、壁に引き延ばされたテクスチャ、穴、切断されたタイルの縁が特徴です。"
 swatch: ["#6F7A5A", "#A79C86", "#3E4A3A", "#C9C4B8", "#8AA0B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"98153c9d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Direct-flash snapshot"
 summary: "Harsh on-camera flash, hard shadows and dark backgrounds, with the energy of a night out."
 swatch: ["#0E0E10", "#F5F2EC", "#D9382E", "#E8C547", "#6A6A70"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 ---
 

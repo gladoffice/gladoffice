@@ -4,8 +4,6 @@ dimension: style
 name: "Bodas"
 summary: "Paletas de marfil y rosa suave, flores a contraluz suave, una serif de alto contraste con un toque caligráfico y composiciones centradas y aireadas."
 swatch: ["#FBF7F2", "#E8C9C1", "#B7A58C", "#6E7B6C", "#3D3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"63401056"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Gum bichromate print"
 summary: "A photograph printed in brushed layers of pigment on watercolour paper, soft as a painting, with brush marks at the coated edge."
 swatch: ["#E8DFCC", "#6F7A6B", "#A3613F", "#2E3540", "#C9B48C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

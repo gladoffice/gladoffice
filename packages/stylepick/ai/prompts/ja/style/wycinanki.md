@@ -4,8 +4,6 @@ dimension: style
 name: "ヴィチナンキ"
 summary: "左右対称の切り紙を鮮やかな色で重ね、はさみの切り口と紙のわずかな影を見せます。"
 swatch: ["#D7263D", "#2E9E4E", "#F4C430", "#2A6BB5", "#FAF8F2"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"b221d917"}
 ---

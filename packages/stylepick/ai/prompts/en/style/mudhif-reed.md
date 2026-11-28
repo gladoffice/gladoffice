@@ -4,8 +4,6 @@ dimension: style
 name: "Marsh reed architecture"
 summary: "Barrel-vaulted halls of bundled reed arches and woven mats, beside still marsh water."
 swatch: ["#D8B878", "#A88446", "#5E4A2C", "#9CB7B4", "#F2E6C9"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

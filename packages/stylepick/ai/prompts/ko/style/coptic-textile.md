@@ -4,8 +4,6 @@ dimension: style
 name: "콥트 태피스트리 직물"
 summary: "빛바랜 리넨 조각에 보라색과 꼭두서니색 양모로 얽힌 무늬, 덩굴과 작은 동물이 있는 원형 문양을 짜 넣어요."
 swatch: ["#E6DCC8", "#4A2C4E", "#A44A3A", "#C79A4A", "#2B2522"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"abe13980"}
 ---

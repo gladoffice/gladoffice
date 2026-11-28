@@ -4,8 +4,6 @@ dimension: style
 name: "アフリカの熱帯モダニズム"
 summary: "独立前後のコンクリート建築に、深い日よけ格子、透かしブロック壁、大きな庇を配し、強い熱帯光で見せます。"
 swatch: ["#E9E4DA", "#9C9A94", "#B8562F", "#5C9BC4", "#2F3A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"55364e10"}
 ---

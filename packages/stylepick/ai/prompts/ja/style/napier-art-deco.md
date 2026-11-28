@@ -4,8 +4,6 @@ dimension: style
 name: "ネイピアのアールデコ"
 summary: "1930年代に再建された海辺の街です。低層のパステル色のスタッコの店先に、ジグザグ、放射状の太陽、段状のパラペットを配します。"
 swatch: ["#F2C9C0", "#BFE0D2", "#F3E6C4", "#D9A86C", "#5C8C9A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aefedb7a"}
 ---

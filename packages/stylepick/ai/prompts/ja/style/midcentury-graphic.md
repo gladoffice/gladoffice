@@ -4,8 +4,6 @@ dimension: style
 name: "ミッドセンチュリーモダンのグラフィックデザイン"
 summary: "1945年から1965年の印刷物と製品のデザイン。フラットな幾何学形、遊び心のある抽象、手作り感のある文字、質感のある紙に、クリーム色の地にマスタード、ティール、オレンジ、オリーブ色を合わせます。"
 swatch: ["#F3EAD3", "#2A2622", "#1F7A7A", "#D9932B", "#D2572B"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"734fe02a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Paper quilling"
 summary: "Narrow paper strips rolled into coils and scrolls, glued on edge to build the subject in soft relief."
 swatch: ["#FAF6F0", "#E9A6A6", "#9CC5B4", "#F2C879", "#7E9BC9"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

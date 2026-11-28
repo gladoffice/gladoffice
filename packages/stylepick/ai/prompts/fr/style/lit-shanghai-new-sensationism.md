@@ -4,8 +4,6 @@ dimension: style
 name: "Néo-sensationnisme de Shanghai"
 summary: "Un dancing et une rue au néon du Shanghai des années 1930, cuivres, voitures de course et portes tournantes en montage."
 swatch: ["#0F0E10", "#C9A24A", "#D5302E", "#2F5D8A", "#EDE4D0"]
-winsBack: [cyan-neon-on-black]
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"9b2bec53"}
 ---

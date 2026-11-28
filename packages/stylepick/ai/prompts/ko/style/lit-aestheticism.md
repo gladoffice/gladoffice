@@ -4,8 +4,6 @@ dimension: style
 name: "유미주의"
 summary: "청화 화병의 백합, 공작 깃털, 금박 패널을 오직 아름다움을 위해 배치해요."
 swatch: ["#EFE7D2", "#9AA58A", "#2E5E6B", "#C8A85A", "#2B2A26"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"d888b822"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Sagas nórdicas"
 summary: "Fiordos bajo un cielo bajo de tormenta, un drakkar en la playa de guijarros, tejados de turba y madera tallada: frío, sobrio y sencillo."
 swatch: ["#2C3338", "#5F6F73", "#A39A88", "#8A4B2F", "#D9D4C7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0a53c95e"}
 ---

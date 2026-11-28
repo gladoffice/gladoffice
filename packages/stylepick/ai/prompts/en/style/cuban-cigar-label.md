@@ -4,8 +4,6 @@ dimension: style
 name: "Cuban cigar-label lithography"
 summary: "A small tropical vignette inside gold-embossed filigree frames and coin-like seals, printed in red, gold and deep green."
 swatch: ["#7A1E22", "#C9A245", "#1F3D2E", "#F1E6C8", "#2B2420"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

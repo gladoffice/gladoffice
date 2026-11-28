@@ -4,8 +4,6 @@ dimension: style
 name: "Ballpoint notebook sketch"
 summary: "One blue ballpoint on lined notebook paper: dense cross-hatching, pressure marks, ink blobs and margin doodles."
 swatch: ["#F7F5EE", "#B8CFE6", "#E58A8A", "#1F3A93", "#0F1E57"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

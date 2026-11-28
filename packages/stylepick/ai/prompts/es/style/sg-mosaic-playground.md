@@ -4,8 +4,6 @@ dimension: style
 name: "Parque de juegos de mosaico de Singapur"
 summary: "Esculturas de juego de hormigón revestidas de pequeños mosaicos cuadrados y terrazo, en naranja, rojo, amarillo y blanco bajo un sol duro."
 swatch: ["#E8722C", "#C8352E", "#F2C230", "#F5F1E8", "#D8C3A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0712f1f0"}
 ---

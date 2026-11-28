@@ -4,8 +4,6 @@ dimension: style
 name: "Naturalismo literario"
 summary: "Lugares de trabajo duros sin suavizarlos: humo, polvo de carbón, luz gris tenue y negros densos de carboncillo."
 swatch: ["#2E2E2C", "#55534D", "#7D776B", "#A39886", "#6B3A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8cbdcd7"}
 ---

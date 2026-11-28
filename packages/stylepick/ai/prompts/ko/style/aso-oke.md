@@ -4,8 +4,6 @@ dimension: style
 name: "아소 오케 스트립 직조"
 summary: "손으로 짠 좁은 띠를 나란히 꿰매고 가는 줄무늬, 작은 투공 무늬, 빛을 받는 금속사를 보여 줘요."
 swatch: ["#5B1A2B", "#C9A24A", "#1F2F5A", "#E8DCC4"]
-winsBack: []
-finish: [metallic, matte]
 tier: short
 source: {"prompt":"947fadab"}
 ---

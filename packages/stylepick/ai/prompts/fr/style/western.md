@@ -4,8 +4,6 @@ dimension: style
 name: "Far West"
 summary: "Désert ouvert et villes de la frontière usées par un soleil dur, en fauve délavé et orange poussière."
 swatch: ["#C98A4B", "#E8D3A9", "#7A4B2A", "#8FA3A6", "#3B2A1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5619bbac"}
 ---

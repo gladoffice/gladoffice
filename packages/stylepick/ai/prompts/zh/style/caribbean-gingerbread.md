@@ -4,8 +4,6 @@ dimension: style
 name: "加勒比姜饼屋"
 summary: "加勒比木廊和檐口的锯花木饰，配陡屋顶与百叶窗，刷成褪色的青绿、珊瑚和柠檬黄。"
 swatch: ["#4FB3B0", "#F28C6B", "#F5DE6A", "#F7F5EF", "#6C7A80"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2374cc83"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "공간주의"
 summary: "평평한 단색 표면을 몇 개의 깔끔한 칼집이나 구멍으로 열어 틈에 어두운 공간과 빛을 드러내는 표현."
 swatch: ["#C8102E", "#F4F1EA", "#1A1A1A", "#2F5FA8", "#D9C8A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"54870335"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "픽셀 플랫포머"
 summary: "선명한 정사각형 픽셀로 측면 스테이지를 그리고 잔디 덮인 흙과 벽돌 바닥, 공중 발판, 동전과 상자 뒤로 밝은 낮하늘 아래 언덕과 구름이 서로 다른 속도로 움직이는 층을 이루게 하세요."
 swatch: ["#86CCF5", "#43A84B", "#9C5E36", "#C2553D", "#F2C24A"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: full
 source: {"prompt":"45ad5e3d"}
 ---

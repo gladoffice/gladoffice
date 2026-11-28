@@ -4,8 +4,6 @@ dimension: style
 name: "Xilografía en claroscuro"
 summary: "Una imagen impresa con tres o cuatro bloques de madera en tonos graduados de un solo color, con las luces talladas para dejar el papel."
 swatch: ["#EDE3CC", "#2B2A22", "#6E6B45", "#A49D6A", "#F6F0DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e47d87d4"}
 ---

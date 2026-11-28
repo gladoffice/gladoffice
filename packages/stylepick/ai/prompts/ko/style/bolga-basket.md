@@ -4,8 +4,6 @@ dimension: style
 name: "볼가 바구니"
 summary: "코끼리풀을 촘촘히 엮어 본래의 짚색과 마젠타, 인디고, 주황 등 두세 가지 염색 띠를 두르고 지그재그가 둥근 형태를 따라 나선으로 올라가요."
 swatch: ["#D8B98A", "#C2306B", "#24508F", "#2E8A57", "#E8782A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"83a649ac"}
 ---

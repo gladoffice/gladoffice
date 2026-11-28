@@ -4,8 +4,6 @@ dimension: style
 name: "상징주의"
 summary: "남색, 보라, 차분한 금색의 고요하고 몽환적인 황혼에 옅은 빛 하나와 양식화한 꽃을 놓아요."
 swatch: ["#2E2A4A", "#6E5C8A", "#B79A5A", "#9DB0A8", "#E6D8C0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"79d2fb0c"}
 ---

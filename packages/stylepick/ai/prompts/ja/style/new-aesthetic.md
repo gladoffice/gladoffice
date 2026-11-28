@@ -4,8 +4,6 @@ dimension: style
 name: "ニュー・エステティック"
 summary: "衛星画像のタイル、現実の物に漏れ出すピクセル、空の検出枠など、機械が見る物理世界を表します。"
 swatch: ["#E9ECEF", "#3A6EA5", "#8FA3B8", "#2E3440", "#7FB685"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a4871f96"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Paysage noir et blanc grand format"
 summary: "Un paysage noir et blanc à pleine gamme de tons, net du rocher proche aux sommets lointains, sous un ciel sombre et sculpté."
 swatch: ["#F5F5F3", "#BDBDBA", "#7A7A77", "#3A3A39", "#121212"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"77c42e15"}
 ---

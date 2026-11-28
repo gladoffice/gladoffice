@@ -4,8 +4,6 @@ dimension: style
 name: "Action shonen"
 summary: "Contours d’encre épais, perspective extrême, lignes d’impact et jaillissements d’énergie lumineuse, comme sur une couverture en couleurs."
 swatch: ["#FFFFFF", "#111111", "#E8242B", "#FFC21A", "#1E6FE0"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"5a81e8a8"}
 ---

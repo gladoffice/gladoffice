@@ -4,8 +4,6 @@ dimension: style
 name: "만화와 3D의 혼합"
 summary: "그림자 속 망점과 해칭, 판 어긋남, 손으로 그린 잉크 윤곽과 효과로 인쇄물처럼 보이는 3D 장면이에요."
 swatch: ["#1B1E3C", "#F2385A", "#F5D442", "#3ED6E8", "#F2F2F2"]
-winsBack: []
-finish: [matte, fluorescent]
 tier: short
 source: {"prompt":"b23f9837"}
 ---

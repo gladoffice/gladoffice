@@ -4,8 +4,6 @@ dimension: style
 name: "비트 세대"
 summary: "거친 흑백 스냅으로 도로와 심야 클럽, 타자 원고를 담고 불안하고 미완성인 에너지를 보여 줘요."
 swatch: ["#EDE8DD", "#1C1C1C", "#6E6A63", "#A8402E", "#C9A15B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"82dd585c"}
 ---

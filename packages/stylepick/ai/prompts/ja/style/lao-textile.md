@@ -4,8 +4,6 @@ dimension: style
 name: "ラオスの絹織物"
 summary: "深紅や藍の絹地に、補助緯糸で菱形、鉤形、蛇のような渦巻き模様を金色に織り出します。"
 swatch: ["#7A1C24", "#1F2A4E", "#C9A13B", "#E7DCC5", "#2A2420"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"d4044fa7"}
 ---

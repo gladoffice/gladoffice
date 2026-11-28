@@ -4,8 +4,6 @@ dimension: style
 name: "Néoclassicisme"
 summary: "Des contours nets, une disposition en frise et une lumière froide de marbre, blanc et gris pierre avec un seul rouge ou bleu sobre."
 swatch: ["#EDE8DE", "#8C8A84", "#8E2F2A", "#2F4A6B", "#3B332B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4d5ee281"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Capas de papel Material"
 summary: "Hojas planas de colores apiladas a distintas alturas, con profundidad indicada solo por sombras suaves y realistas."
 swatch: ["#F7F7F5", "#2F6FDB", "#F2B632", "#E2E2DE", "#263238"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7a75e171"}
 ---

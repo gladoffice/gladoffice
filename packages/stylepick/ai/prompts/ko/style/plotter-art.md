@@ -4,8 +4,6 @@ dimension: style
 name: "펜 플로터 드로잉"
 summary: "기계로 종이에 그은 수천 개의 균일한 잉크 선으로, 해칭 밀도만으로 명암을 만들어요."
 swatch: ["#F6F3EC", "#1E1E24", "#D9483B", "#2F5DA8"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"2c4f514c"}
 ---

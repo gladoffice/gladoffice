@@ -4,8 +4,6 @@ dimension: style
 name: "横スクロールアクションのドット絵"
 summary: "鮮明な正方形のドットで横から描くゲームステージに草地やレンガの地面、浮かぶ足場、コイン、宝箱を配し、明るい昼空の下で丘や雲が層ごとに異なる速さで流れます。"
 swatch: ["#86CCF5", "#43A84B", "#9C5E36", "#C2553D", "#F2C24A"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: full
 source: {"prompt":"45ad5e3d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Ñandutí lace"
 summary: "Round spiderweb needle-lace wheels with rings of tiny petals and knots, in bright or white thread on a dark ground."
 swatch: ["#1E1E24", "#E2483D", "#F2C230", "#2F9C8F", "#F5F2EA"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

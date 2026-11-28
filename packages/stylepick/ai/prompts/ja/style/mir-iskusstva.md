@@ -4,8 +4,6 @@ dimension: style
 name: "ミール・イスクーストヴァ（芸術世界）"
 summary: "舞台のような懐かしい公園風景です。ガッシュの夕空に黒いシルエットを置き、繊細な墨の装飾と落ち着いたローズ色や金色を使います。"
 swatch: ["#2A2A33", "#C9877F", "#C9A55A", "#5E6A7A", "#EFE4D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c71acfa4"}
 ---

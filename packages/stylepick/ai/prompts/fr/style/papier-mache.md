@@ -4,8 +4,6 @@ dimension: style
 name: "Papier mâché"
 summary: "Des formes bosselées en bandes de papier collées, peintes de couleurs populaires vives aux coups de pinceau visibles."
 swatch: ["#F3E9D8", "#D6336C", "#F28C28", "#1FA5A0", "#F5C518"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bcfbfccb"}
 ---

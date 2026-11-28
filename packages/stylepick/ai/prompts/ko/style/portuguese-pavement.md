@@ -4,8 +4,6 @@ dimension: style
 name: "포르투갈식 돌 포장"
 summary: "손으로 다듬은 작은 흑백 돌을 모래에 박아 광장 전체에 대담한 물결과 무늬를 놓아요."
 swatch: ["#EDEAE2", "#1E1E1E", "#BDB7AC", "#6E6A63"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"58774a5c"}
 ---

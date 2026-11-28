@@ -4,8 +4,6 @@ dimension: style
 name: "モダニズム文学"
 summary: "1920年代の都市を、思考の流れのように重なる角張った面へと分解し、グレーとクリーム色に錆色を添えます。"
 swatch: ["#1E1E1E", "#5C6670", "#B8B2A6", "#E8E3D8", "#A0522D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6bc38d94"}
 ---

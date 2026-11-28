@@ -4,8 +4,6 @@ dimension: style
 name: "컬러 슬라이드 필름"
 summary: "풍부하고 짙은 컬러 투명 양화로, 고채도 원색과 깊은 그림자, 미세 입자가 특징이에요."
 swatch: ["#C8202A", "#1F4E9A", "#E8B723", "#14171C", "#F1EEE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"87ed25d1"}
 ---

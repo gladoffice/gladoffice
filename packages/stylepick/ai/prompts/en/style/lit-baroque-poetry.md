@@ -4,8 +4,6 @@ dimension: style
 name: "Baroque poetry"
 summary: "A vanitas table of candle, hourglass, cut rose and mirror, wrapped in drapery and gilt curls on a dark ground."
 swatch: ["#1E1714", "#6B1E22", "#B08A3E", "#D8C7A3", "#3A3F2E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

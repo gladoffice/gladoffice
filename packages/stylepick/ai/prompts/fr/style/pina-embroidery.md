@@ -4,8 +4,6 @@ dimension: style
 name: "Broderie sur piña"
 summary: "Une étoffe ivoire presque transparente en fibre d’ananas, brodée blanc sur blanc de fleurs et de jours, légère contre la lumière."
 swatch: ["#F4EEDF", "#E3D7BC", "#FFFFFF", "#B9A98A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"78db6422"}
 ---

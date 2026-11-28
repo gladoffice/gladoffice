@@ -4,8 +4,6 @@ dimension: style
 name: "Livraison"
 summary: "Une couleur de marque très vive sur blanc, sacs cubes et colis devant la porte, une carte avec un seul trajet en pointillé."
 swatch: ["#FFFFFF", "#FFC400", "#1E1E1E", "#00A86B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"998cdbbd"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "マタニティとベビー"
 summary: "温かい白にピーチ、ミント、バター色。丸い書体と、ベビールームや布に差す柔らかな朝の光。安全情報は穏やかに示します。"
 swatch: ["#FFF9F4", "#F6CDBE", "#BFDCD1", "#F4E3A8", "#5E5650"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"39309dbf"}
 ---

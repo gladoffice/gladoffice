@@ -4,8 +4,6 @@ dimension: style
 name: "オルフィスム"
 summary: "純粋なプリズム色の円盤や輪を重ね、補色を隣り合わせにして振動感を生みます。"
 swatch: ["#E4572E", "#F2B33D", "#3F6FB5", "#5BA35B", "#B43E8F"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"cc5e7420"}
 ---

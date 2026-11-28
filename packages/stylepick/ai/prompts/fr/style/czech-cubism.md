@@ -4,8 +4,6 @@ dimension: style
 name: "Cubisme tchèque"
 summary: "Des facettes cristallines, pyramides et arêtes obliques, qui jettent sous une lumière rasante des ombres triangulaires nettes."
 swatch: ["#EDE8DF", "#2F2F2F", "#9A7B5B", "#5F7A8A", "#C7B9A5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"69811edf"}
 ---

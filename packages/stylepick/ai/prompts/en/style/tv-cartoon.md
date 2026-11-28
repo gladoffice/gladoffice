@@ -4,8 +4,6 @@ dimension: style
 name: "1990s TV cartoon"
 summary: "Thick, slightly wobbly black outlines, flat saturated colour and exaggerated squash and stretch."
 swatch: ["#FFD400", "#FF5A1F", "#2EC4F1", "#7ED957", "#111111"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 ---
 

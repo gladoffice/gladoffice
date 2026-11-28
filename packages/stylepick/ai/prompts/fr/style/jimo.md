@@ -4,8 +4,6 @@ dimension: style
 name: "Encre accumulée"
 summary: "Points d’encre et traits rompus s’accumulent en formes presque noires, éclairées par de minuscules éclats de papier nu."
 swatch: ["#E9E2D2", "#0F0E0C", "#3A3833", "#8A6A3C", "#2C3E50"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bdd3485e"}
 ---

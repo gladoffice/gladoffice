@@ -4,8 +4,6 @@ dimension: style
 name: "Poterie contemporaine d’inspiration marajoara"
 summary: "Géométrie en labyrinthe rouge et noire sur engobe crème, spirales et grecques en gradins, sur des bols et assiettes actuels en terre brunie."
 swatch: ["#EFE3CC", "#A83A24", "#1E1A17", "#C98B5A", "#6E4A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0e2679ab"}
 ---

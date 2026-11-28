@@ -4,8 +4,6 @@ dimension: style
 name: "곤드 회화"
 summary: "밝고 평평한 동물과 나무의 내부를 점이나 짧은 선 한 종류의 반복으로 채우고, 무늬 없는 크림색 바탕에 놓아요."
 swatch: ["#F4EBD9", "#E2462B", "#F2B705", "#1E8C6E", "#1C4E9A"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"25a1e486"}
 ---

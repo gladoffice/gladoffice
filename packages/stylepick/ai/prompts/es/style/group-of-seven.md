@@ -4,8 +4,6 @@ dimension: style
 name: "Grupo de los Siete"
 summary: "Naturaleza salvaje del norte en ritmos audaces y simplificados: pinos doblados por el viento, lagos en franjas y trazos gruesos en rojo otoñal, oro y verde profundo."
 swatch: ["#C2452D", "#E2A93B", "#2F5D4E", "#3D6E9E", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0d7e0bf1"}
 ---

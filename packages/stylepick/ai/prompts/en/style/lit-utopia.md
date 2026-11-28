@@ -4,8 +4,6 @@ dimension: style
 name: "Utopian fiction"
 summary: "A harmonious planned city among gardens: white buildings and water in clean, bright morning light."
 swatch: ["#F7F5EE", "#8FBF8A", "#5FA3C7", "#E9D8A6", "#3E5641"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "スプレーペイント"
 summary: "粗い壁のスプレー塗装。重なる平坦な色、柔らかな吹きこぼれ、型抜きのように鋭い縁と少数の垂れ。"
 swatch: ["#2B2B2E", "#FF4F79", "#2FD3C6", "#FFD23F", "#8A8D91"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d97505f4"}
 ---

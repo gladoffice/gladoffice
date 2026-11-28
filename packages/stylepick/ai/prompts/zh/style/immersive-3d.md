@@ -4,8 +4,6 @@ dimension: style
 name: "3D沉浸式"
 summary: "写实的3D渲染场景，有深远的空间、氛围光和柔和辉光：浮岛与建筑悬在广阔、朦胧的世界里。"
 swatch: ["#0B1026", "#E8ECF8", "#6C5CE7", "#2EC5CE", "#FFB86B"]
-winsBack: [glow]
-finish: [gradient]
 tier: full
 source: {"prompt":"44c227ec"}
 ---

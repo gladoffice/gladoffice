@@ -4,8 +4,6 @@ dimension: style
 name: "Estampado floral de las islas del Pacífico"
 summary: "Hibiscos, flores de frangipani y hojas de árbol del pan en grandes serigrafías, con una o dos franjas lisas de borde en contraste y dos o tres colores sobre algodón."
 swatch: ["#D62E3A", "#F7F2E6", "#1C6E5C", "#F2A93B", "#20345A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a0b385ab"}
 ---

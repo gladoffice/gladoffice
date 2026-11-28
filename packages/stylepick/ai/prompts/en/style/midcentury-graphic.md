@@ -4,8 +4,6 @@ dimension: style
 name: "Mid-century modern graphics"
 summary: "Print and product design of 1945 to 1965: flat geometric shapes, playful abstraction, hand-made type and textured paper in mustard, teal, orange and olive on cream."
 swatch: ["#F3EAD3", "#2A2622", "#1F7A7A", "#D9932B", "#D2572B"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 ---
 

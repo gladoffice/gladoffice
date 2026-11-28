@@ -4,8 +4,6 @@ dimension: style
 name: "Web3와 암호화폐"
 summary: "거의 검은 바탕, 무지갯빛 추상 3D 오브젝트, 가는 네트워크 그리드와 실시간 수치 위의 넓은 산세리프 제목."
 swatch: ["#0D0E14", "#5B4BFF", "#29E0C2", "#F2F2F7"]
-winsBack: []
-finish: [iridescent, gradient]
 tier: short
 source: {"prompt":"f8626aa1"}
 ---

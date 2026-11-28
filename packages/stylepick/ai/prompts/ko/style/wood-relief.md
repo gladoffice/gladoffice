@@ -4,8 +4,6 @@ dimension: style
 name: "목재 부조"
 summary: "따뜻한 목재에 얕게 새긴 부조로, 끌 자국의 면과 나뭇결을 드러내고 형태는 바탕보다 몇 밀리미터만 솟게 해요."
 swatch: ["#E2C9A6", "#B3875A", "#7A5233", "#3F2A1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2e519c02"}
 ---

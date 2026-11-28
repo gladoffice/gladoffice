@@ -4,8 +4,6 @@ dimension: style
 name: "Funeral services"
 summary: "Pale stone and slate, nature at rest, a calm serif for names and plain, open information about steps and prices."
 swatch: ["#F2F0EC", "#5E6B66", "#2F3437", "#A89F91", "#C9D1CC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Charcoal drawing"
 summary: "Smudged, dusty darks and lifted highlights, drawn with dramatic contrast on toothy paper."
 swatch: ["#EDEAE3", "#1C1B1A", "#6B6763", "#A9A49D"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Cerámica onggi"
 summary: "Hileras de tinajas redondas con vidriado marrón y líneas vegetales trazadas deprisa con el dedo, en un patio soleado."
 swatch: ["#3B2418", "#6A4027", "#9C6B43", "#D9C7A8", "#5E6B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6c132a60"}
 ---

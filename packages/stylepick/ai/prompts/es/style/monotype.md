@@ -4,8 +4,6 @@ dimension: style
 name: "Monotipo"
 summary: "Una estampa única sacada de una placa de vidrio entintada: tinta suave y pictórica, marcas de rodillo y pasajes pálidos y fantasmales."
 swatch: ["#F3EEE4", "#2A2622", "#5E6B78", "#A79F92"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"33b7c3b8"}
 ---

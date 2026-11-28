@@ -4,8 +4,6 @@ dimension: style
 name: "Spanish Caribbean old-town architecture"
 summary: "Two-storey stucco facades in peeling pastels, round-arched arcades, tall wooden doors and wrought-iron balconies over cobbles."
 swatch: ["#9CC3D5", "#F2D16B", "#E8A0A8", "#F3EEE4", "#5C4A3D"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

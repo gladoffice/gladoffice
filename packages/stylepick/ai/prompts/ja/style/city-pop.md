@@ -4,8 +4,6 @@ dimension: style
 name: "シティポップ"
 summary: "1980年代のアルバムジャケット風のエアブラシ画です。パステルの空、ヤシ、プール、光沢のある車、夕景をくっきりした輪郭で描きます。"
 swatch: ["#F7B7A3", "#7EC8E3", "#FFE29A", "#2B3A67", "#F2F2F2"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"8055d961"}
 ---

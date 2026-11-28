@@ -4,8 +4,6 @@ dimension: style
 name: "Grille bento"
 summary: "Une mosaïque de tuiles arrondies de tailles variées sur un fond gris clair, une idée par tuile, gouttières égales."
 swatch: ["#F2F2F0", "#FFFFFF", "#1C1C1E", "#8E8E93", "#FF6A3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3a0e9a44"}
 ---

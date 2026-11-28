@@ -4,8 +4,6 @@ dimension: style
 name: "Óleo clásico con veladuras"
 summary: "Veladuras finas, transiciones suaves y un brillo cálido de barniz, a la manera de los maestros antiguos."
 swatch: ["#EFE3C8", "#2A2118", "#8B5A2B", "#5E6B4E", "#B08D57"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"163d73b9"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Novela china de costumbres"
 summary: "Jardines refinados, pabellones y sedas bordadas: el mundo íntimo y minucioso de una gran casa."
 swatch: ["#F3EBDD", "#6E8B74", "#C25B56", "#D9B37A", "#3B3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3fedf2b7"}
 ---

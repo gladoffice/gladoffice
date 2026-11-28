@@ -4,8 +4,6 @@ dimension: style
 name: "고블린코어"
 summary: "가까이서 본 숲 바닥: 이끼, 버섯, 달팽이, 주워 모은 작은 보물을 진흙 갈색과 이끼 초록으로 표현해요."
 swatch: ["#4B3A26", "#6E7B3A", "#A7A35A", "#8A5A3C", "#C9B68C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"47157e1a"}
 ---

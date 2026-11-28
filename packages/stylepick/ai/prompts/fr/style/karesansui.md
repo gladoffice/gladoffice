@@ -4,8 +4,6 @@ dimension: style
 name: "Jardin sec karesansui"
 summary: "Gravier blanc ratissé en lignes et en cercles autour de quelques rochers patinés et de mousse basse, devant un mur de terre nu."
 swatch: ["#E6E2D8", "#B9B3A6", "#6E6A60", "#5F7148", "#A88A62"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"52c4c9ba"}
 ---

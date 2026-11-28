@@ -4,8 +4,6 @@ dimension: style
 name: "하드보일드 탐정소설"
 summary: "비에 젖은 밤 도시, 간판 반사광, 베네치안 블라인드 그림자를 20세기 중반 페이퍼백 표지처럼 그려요."
 swatch: ["#14161C", "#2E3A4A", "#B8323A", "#E3B04B", "#D8D2C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6a2ff8b7"}
 ---

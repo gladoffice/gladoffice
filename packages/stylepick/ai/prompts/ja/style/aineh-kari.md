@@ -4,8 +4,6 @@ dimension: style
 name: "鏡のモザイク（アイネ・カーリー）"
 summary: "白い漆喰に数千の小さな鏡片を埋め、多面の星や蜂の巣状のヴォールトに組み、光をきらめきに分けます。"
 swatch: ["#F4F6F8", "#C9D3DC", "#8FA3B5", "#3E5566", "#E7D7B0"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"3a548acd"}
 ---

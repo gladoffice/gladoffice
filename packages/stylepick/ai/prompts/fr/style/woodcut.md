@@ -4,8 +4,6 @@ dimension: style
 name: "Linogravure et gravure sur bois"
 summary: "De grandes formes taillées avec des traces de gouge visibles, du noir plus une couleur d’accompagnement, imprimées à la main."
 swatch: ["#F3EEE3", "#141414", "#B3261E", "#6E6A60"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"e94acd0b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Central Asian ikat"
 summary: "Warp-resist-dyed silk with large bold motifs whose edges break into short vertical streaks, in magenta, saffron, emerald and indigo."
 swatch: ["#C2185B", "#F2A900", "#0F7B5F", "#24306E", "#F4EFE6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "哈塔姆细木镶嵌"
 summary: "木、骨和金属切成的细小三角拼成六角星纹，镶在抛光的盒子和画框上。"
 swatch: ["#5A3A22", "#EDE3CF", "#B58A3C", "#2B1D14", "#2F6B5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ba62c072"}
 ---

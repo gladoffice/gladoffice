@@ -4,8 +4,6 @@ dimension: style
 name: "サイアノタイプ"
 summary: "深いプルシアンブルーに日光で白いシルエットを焼き付け、柔らかな縁、塗布の刷毛跡、紙の余白を残します。"
 swatch: ["#123F7A", "#2D63A6", "#8FB2D9", "#F3F1EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ea4268b5"}
 ---

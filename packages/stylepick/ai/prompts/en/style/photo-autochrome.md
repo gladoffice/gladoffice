@@ -4,8 +4,6 @@ dimension: style
 name: "Autochrome"
 summary: "Early colour on glass: soft pastel hues built from a fine speckle of dyed grains, low in contrast and dreamy."
 swatch: ["#C9B9A0", "#8C9A6A", "#B67C7E", "#6E6488", "#3B3530"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "液态玻璃"
 summary: "厚实通透的玻璃胶囊与透镜，在边缘处弯折并放大身后的内容，明亮的边缘高光随运动而移动。"
 swatch: ["#F3F5F9", "#0F1218", "#2E6BE6", "#F27D52", "#8FD6C8"]
-winsBack: [glassmorphism]
-finish: [gradient]
 tier: full
 source: {"prompt":"40f945f6"}
 ---

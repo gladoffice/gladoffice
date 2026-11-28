@@ -4,8 +4,6 @@ dimension: style
 name: "Giallo"
 summary: "The lurid look of 1970s Italian thrillers: red, blue and green gel light on glossy black, mirrors and modernist rooms."
 swatch: ["#0B0B0E", "#C1121F", "#1F3BB3", "#1E8C4E", "#E9C46A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

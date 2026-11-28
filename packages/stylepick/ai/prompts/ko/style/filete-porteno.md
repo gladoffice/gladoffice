@@ -4,8 +4,6 @@ dimension: style
 name: "필레테 포르테뇨"
 summary: "부에노스아이레스의 간판 장식이에요. 검은 바탕에 휘감기는 아칸서스 덩굴, 리본, 꽃을 밝고 명암 있는 색으로 그려요."
 swatch: ["#111111", "#D7263D", "#F4D35E", "#1B998B", "#8EC5E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9e9f4974"}
 ---

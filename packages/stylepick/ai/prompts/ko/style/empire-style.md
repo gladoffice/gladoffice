@@ -4,8 +4,6 @@ dimension: style
 name: "엠파이어 양식"
 summary: "짙은 마호가니에 금도금 청동 월계수와 팔메트 장식을 붙이고 에메랄드·진홍색 실크를 더해 모든 것을 엄격한 대칭으로 배치해요."
 swatch: ["#4A1F14", "#1E4D3A", "#9E1B23", "#C9A14A", "#EDE3CC"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"e8be8963"}
 ---

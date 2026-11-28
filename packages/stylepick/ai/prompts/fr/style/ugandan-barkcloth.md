@@ -4,8 +4,6 @@ dimension: style
 name: "Tissu d’écorce ougandais"
 summary: "Écorce interne de figuier mutuba assouplie et étirée au maillet : une feuille d’aspect feutré, terre cuite à châtaigne, zones fines et coutures."
 swatch: ["#8A4B2A", "#B5693C", "#5C3018", "#D9A273", "#1E1A17"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee27722f"}
 ---

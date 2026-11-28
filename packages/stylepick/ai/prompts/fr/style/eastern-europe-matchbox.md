@@ -4,8 +4,6 @@ dimension: style
 name: "Étiquettes d’allumettes d’Europe de l’Est"
 summary: "Minuscules étiquettes du milieu du XXe siècle en deux ou trois tons directs : un pictogramme malin, un filet fin, un léger défaut de repérage."
 swatch: ["#F1E7CF", "#D2382A", "#1F5BA8", "#1C1C1C", "#E8B42C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1cffcfa0"}
 ---

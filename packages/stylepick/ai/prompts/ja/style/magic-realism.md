@@ -4,8 +4,6 @@ dimension: style
 name: "マジックリアリズム"
 summary: "静かで精密に描かれた日常の場面に、不可能な要素が1つだけ自然に存在し、誰も気に留めません。"
 swatch: ["#D8C9A8", "#6E8CA0", "#B5643E", "#3E4A3A", "#EFE9DC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a148326d"}
 ---

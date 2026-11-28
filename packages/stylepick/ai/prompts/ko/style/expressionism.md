@@ -4,8 +4,6 @@ dimension: style
 name: "표현주의"
 summary: "왜곡된 각진 형태, 충돌하는 색, 거친 붓질로 외양보다 감정을 드러내요."
 swatch: ["#1E1B2E", "#E8D44D", "#D0452F", "#2F6F8F", "#F2EDE4"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"6df5333a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Facetas de cristal"
 summary: "Facetas planas como las de una gema que captan y descomponen la luz: planos angulosos limpios, aristas brillantes y pequeños destellos prismáticos."
 swatch: ["#F4F6FA", "#1C2236", "#5B6CFF", "#38C6D9", "#F27BC3"]
-winsBack: [svg-illustration, gradient-as-image]
-finish: [iridescent]
 tier: short
 source: {"prompt":"cb43286e"}
 ---

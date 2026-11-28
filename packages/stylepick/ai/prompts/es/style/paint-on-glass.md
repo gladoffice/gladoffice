@@ -4,8 +4,6 @@ dimension: style
 name: "Animación de pintura sobre vidrio"
 summary: "Óleo desplazado sobre vidrio iluminado: pinceladas y huellas de dedos visibles, formas que se funden entre sí y color que brilla desde atrás."
 swatch: ["#1E3A5F", "#C8452C", "#E8B44A", "#5E8A4F", "#F2E3C6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0eb5c0b9"}
 ---

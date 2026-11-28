@@ -4,8 +4,6 @@ dimension: style
 name: "宋詞・婉約派"
 summary: "霞む柳、芭蕉の葉を打つ雨、半ば下ろした簾の奥の小さな庭。柔らかく私的な憂愁。"
 swatch: ["#EEF0EA", "#4A5A58", "#9DB3A8", "#C9A9A6", "#2E3436"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b7adbe12"}
 ---

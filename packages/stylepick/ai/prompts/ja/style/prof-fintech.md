@@ -4,8 +4,6 @@ dimension: style
 name: "フィンテック"
 summary: "大胆なブランドカラー1色、丸みのある幾何学的なUI、カードやスマートフォンの画像、明快でゆとりある間隔。"
 swatch: ["#F7F7F5", "#111418", "#00A86B", "#FF6B3D", "#D9DEE3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3ef00e3e"}
 ---

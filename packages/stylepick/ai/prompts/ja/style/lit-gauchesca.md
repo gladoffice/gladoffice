@@ -4,8 +4,6 @@ dimension: style
 name: "ガウチョ文学"
 summary: "夕暮れの果てしないパンパに、一本のオンブーの木、日干し煉瓦の小屋、焚き火、マテ茶のひょうたん、ギターを置きます。"
 swatch: ["#E6D3A8", "#9C7A45", "#5C6B3A", "#7A3B26", "#2B2722"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6e2675d6"}
 ---

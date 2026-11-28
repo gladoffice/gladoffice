@@ -4,8 +4,6 @@ dimension: style
 name: "Poésie futuriste"
 summary: "Une page qui semble exploser : blocs d’encre pleins et irréguliers, noirs et rouges, sans lettres, filets et flèches lancés en diagonale."
 swatch: ["#F1ECE0", "#111111", "#D2261E", "#8C8C86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"226fdaea"}
 ---

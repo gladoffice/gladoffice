@@ -4,8 +4,6 @@ dimension: style
 name: "Pattern and Decoration"
 summary: "Flores textiles, bloques de patchwork y encajes superpuestos con alegre abundancia por toda la superficie."
 swatch: ["#F6E7D4", "#D9476B", "#2F8C7A", "#F2B33D", "#4A5DA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6681aaee"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "大理石と木目の模様塗装"
 summary: "大理石の脈や木目を塗装で再現します。下塗りの上のグレーズを引き延ばし、櫛や羽根で模様を付けます。"
 swatch: ["#E9E4DA", "#9A8F7E", "#5B6E66", "#7A4E2E", "#C9A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f98b09e1"}
 ---

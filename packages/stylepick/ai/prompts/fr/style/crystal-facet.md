@@ -4,8 +4,6 @@ dimension: style
 name: "Facettes de cristal"
 summary: "Des facettes planes de gemme captent et décomposent la lumière : plans anguleux nets, arêtes brillantes et petits éclats prismatiques."
 swatch: ["#F4F6FA", "#1C2236", "#5B6CFF", "#38C6D9", "#F27BC3"]
-winsBack: [svg-illustration, gradient-as-image]
-finish: [iridescent]
 tier: short
 source: {"prompt":"cb43286e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "네오브루탈리즘"
 summary: "굵은 검은 윤곽, 단단하게 어긋난 그림자, 평평한 고채도 색 덩어리로 강렬하고 직접적으로 표현해요."
 swatch: ["#FFFDF5", "#111111", "#FF6B35", "#4ECDC4", "#FFE66D"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: full
 source: {"prompt":"8d70713f"}
 ---

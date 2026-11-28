@@ -4,8 +4,6 @@ dimension: style
 name: "Lubok"
 summary: "Contornos negros toscos de xilografía, coloreados a mano en rojo, amarillo y verde que se salen de las líneas."
 swatch: ["#EFE6D2", "#C8372D", "#E8B33A", "#4A8A4A", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ca917e0e"}
 ---

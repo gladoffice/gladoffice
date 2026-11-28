@@ -4,8 +4,6 @@ dimension: style
 name: "スチームパンク"
 summary: "暖かいガス灯の下で動く、真鍮、銅、革、暗い木の蒸気機械。"
 swatch: ["#B5873A", "#7A4A2A", "#2E2A26", "#C9B48A", "#5E7A6E"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"6b275966"}
 ---

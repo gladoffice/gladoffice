@@ -4,8 +4,6 @@ dimension: style
 name: "팝업북"
 summary: "인쇄된 두꺼운 종이를 오리고 접어 펼친 책의 가운데 접힘에서 여러 겹의 풍경이 일어서게 해요."
 swatch: ["#F7F3E8", "#E4572E", "#2E86AB", "#F2C14E", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9d52d57c"}
 ---

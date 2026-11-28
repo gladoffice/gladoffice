@@ -4,8 +4,6 @@ dimension: style
 name: "アクリルポーリング"
 summary: "流動絵の具を注いでキャンバスを傾け、光沢のある流れる帯、丸いセル、細かなレース模様を作り、筆跡は残しません。"
 swatch: ["#14375E", "#2E8C8A", "#F2E9DC", "#D9A441", "#B23A48"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b0232cfe"}
 ---

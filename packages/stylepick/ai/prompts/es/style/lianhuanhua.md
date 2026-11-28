@@ -4,8 +4,6 @@ dimension: style
 name: "Libro chino de relatos ilustrados"
 summary: "Líneas finas de pluma y tramado cruzado en negro sobre papel blanco roto, con encuadres de cine y una imagen por página."
 swatch: ["#EFE8D8", "#1E1E1E", "#8A8579", "#C9C0AC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"09f89bac"}
 ---

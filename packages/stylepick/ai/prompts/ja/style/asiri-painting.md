@@ -4,8 +4,6 @@ dimension: style
 name: "アル・カット・アル・アシリ"
 summary: "白く塗った壁に、三角形、ジグザグ、菱形、縞の帯を手描きし、黒い輪郭と鮮やかな色で仕上げます。"
 swatch: ["#F4EFE6", "#E2412B", "#1E4FA3", "#F2B705", "#2E8B57"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"133d4c76"}
 ---

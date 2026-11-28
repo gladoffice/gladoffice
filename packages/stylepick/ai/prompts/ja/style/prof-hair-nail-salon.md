@@ -4,8 +4,6 @@ dimension: style
 name: "ヘア・ネイルサロン"
 summary: "淡い背景にブラッシュ、ヌード、ライラック。髪の質感とネイルの接写、モダンなセリフ体の店名、明快な施術メニュー。"
 swatch: ["#FBF4F1", "#E7B3AE", "#B98370", "#3A2F2D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"12ce233d"}
 ---

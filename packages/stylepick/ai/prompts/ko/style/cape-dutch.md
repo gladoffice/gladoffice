@@ -4,8 +4,6 @@ dimension: style
 name: "케이프 더치 건축"
 summary: "석회로 희게 칠한 농가에 화려한 곡선 박공, 두꺼운 이엉, 초록 덧문이 있고 주변에는 참나무, 포도밭, 산이 놓여요."
 swatch: ["#F7F5EF", "#2F5D3A", "#B58B4C", "#5E6B4E", "#8DA9C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c794a068"}
 ---

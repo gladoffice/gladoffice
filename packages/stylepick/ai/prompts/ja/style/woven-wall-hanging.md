@@ -4,8 +4,6 @@ dimension: style
 name: "織りの壁掛け"
 summary: "枠織機で大きな色面のタペストリーを織り、平織り、盛り上がる組紐、厚いウールの毛足を組み合わせます。"
 swatch: ["#EFE6D8", "#D9A47E", "#9C6B4E", "#6F7D64", "#2F3A3F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a7c07f84"}
 ---

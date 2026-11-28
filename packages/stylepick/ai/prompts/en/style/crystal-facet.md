@@ -4,8 +4,6 @@ dimension: style
 name: "Crystal facet"
 summary: "Flat gem-like facets that catch and split light: clean angled planes, bright edges and small prism flares."
 swatch: ["#F4F6FA", "#1C2236", "#5B6CFF", "#38C6D9", "#F27BC3"]
-winsBack: [svg-illustration, gradient-as-image]
-finish: [iridescent]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "쿠바 라피아 천"
 summary: "짚색, 녹슨 적갈색, 짙은 갈색의 야자 섬유 천에 컷파일 자수와 도중에 방향이 바뀌거나 끊기는 마름모 무늬를 넣은 표현."
 swatch: ["#D8C39A", "#9B4A22", "#3A2618", "#EADCC0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d7be9264"}
 ---

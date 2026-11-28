@@ -4,8 +4,6 @@ dimension: style
 name: "Gráficos de circuito impreso"
 summary: "El sujeto trazado como pistas de cobre sobre una placa verde, con tramos rectos, giros de 45 grados y extremos en pads redondos."
 swatch: ["#0F5132", "#1E7A4C", "#C8A25A", "#E8E4D8", "#2B2B2B"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0f3d7ee8"}
 ---

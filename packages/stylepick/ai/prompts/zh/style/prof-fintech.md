@@ -4,8 +4,6 @@ dimension: style
 name: "金融科技"
 summary: "一种大胆的品牌色、圆角几何界面、卡片和手机画面，间距干净宽松。"
 swatch: ["#F7F7F5", "#111418", "#00A86B", "#FF6B3D", "#D9DEE3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3ef00e3e"}
 ---

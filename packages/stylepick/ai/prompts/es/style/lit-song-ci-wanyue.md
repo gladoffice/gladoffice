@@ -4,8 +4,6 @@ dimension: style
 name: "Ci de la dinastía Song, escuela delicada"
 summary: "Sauces entre niebla, lluvia sobre hojas de banano y un pequeño patio tras una persiana a medio bajar: melancolía suave e íntima."
 swatch: ["#EEF0EA", "#4A5A58", "#9DB3A8", "#C9A9A6", "#2E3436"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b7adbe12"}
 ---

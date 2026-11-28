@@ -4,8 +4,6 @@ dimension: style
 name: "ハイチの素朴派絵画"
 summary: "密集した熱帯の市場や風景を鮮やかな平塗りで描き、葉、果物、屋根を1つずつ描き分けます。"
 swatch: ["#2E7D32", "#FBC02D", "#E53935", "#1E88E5", "#F57C00"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aefb7312"}
 ---

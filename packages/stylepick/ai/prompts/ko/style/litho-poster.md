@@ -4,8 +4,6 @@ dimension: style
 name: "빈티지 석판 포스터"
 summary: "1930년대 여행 포스터 느낌. 대담한 평면 형태, 다섯 색, 매끈한 그라데이션 하늘, 낮고 극적인 시점."
 swatch: ["#F2E6CF", "#1F5F8B", "#E07A3F", "#2E3A4B", "#F4C95D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4b065309"}
 ---

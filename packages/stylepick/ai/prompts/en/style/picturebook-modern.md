@@ -4,8 +4,6 @@ dimension: style
 name: "Contemporary picture book"
 summary: "Textured digital gouache, playful simplified shapes and a limited warm palette."
 swatch: ["#F6EFE3", "#E86A4F", "#F2C14E", "#4F8A8B", "#2E3A3F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

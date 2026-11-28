@@ -4,8 +4,6 @@ dimension: style
 name: "木口木版"
 summary: "小さく精緻な版画で、黒い版に刻む細い白線が、短いハイライトから平行線の列まで、すべての明暗を作ります。"
 swatch: ["#F7F4EC", "#0E0D0C", "#4A4743", "#C9C3B6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cdd20c3e"}
 ---

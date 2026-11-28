@@ -4,8 +4,6 @@ dimension: style
 name: "ベトナムの螺鈿細工"
 summary: "黒漆の木地に虹色の小さな貝片を面一に埋め込み、花、鳥、竹を表します。"
 swatch: ["#16120F", "#3A2418", "#E8E4DA", "#B9D3CB", "#E3C6CF"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"847dd6c6"}
 ---

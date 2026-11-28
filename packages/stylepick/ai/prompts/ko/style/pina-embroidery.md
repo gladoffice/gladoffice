@@ -4,8 +4,6 @@ dimension: style
 name: "피냐 직물 자수"
 summary: "비치는 상아색 파인애플 섬유 직물에 흰 바탕의 흰 꽃 자수와 투각 격자를 더해, 빛에 비추면 무게가 거의 느껴지지 않아요."
 swatch: ["#F4EEDF", "#E3D7BC", "#FFFFFF", "#B9A98A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"78db6422"}
 ---

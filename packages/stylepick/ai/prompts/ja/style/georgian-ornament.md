@@ -4,8 +4,6 @@ dimension: style
 name: "ジョージアの装飾文様"
 summary: "暖かな砂岩に深く刻んだ浮彫り。途切れない組紐の結び目、編み帯、ブドウの房を伴う蔓草文様。"
 swatch: ["#D9B98C", "#A9825A", "#6B4E35", "#EFE3CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f3bddd6"}
 ---

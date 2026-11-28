@@ -4,8 +4,6 @@ dimension: style
 name: "High-key photo"
 summary: "Bright, nearly shadowless photographs where white dominates and the subject keeps just enough mid-tone detail."
 swatch: ["#FBFBF9", "#EFEDE8", "#D6D3CC", "#A9B4BC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

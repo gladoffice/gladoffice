@@ -4,8 +4,6 @@ dimension: style
 name: "室内设计"
 summary: "柔和日光下正面拍摄的空间照配材质特写，暖中性色和安静的字体，像杂志跨页。"
 swatch: ["#EFEAE3", "#B9A48C", "#4A4038", "#6F7F6A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9a48fbd1"}
 ---

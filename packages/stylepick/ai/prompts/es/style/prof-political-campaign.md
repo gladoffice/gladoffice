@@ -4,8 +4,6 @@ dimension: style
 name: "Campaña política"
 summary: "Carteles de jardín, chapas y colgadores de puerta en dos o tres colores planos, una franja contundente para el nombre y la fecha de votación."
 swatch: ["#F6F3EC", "#1F2F4F", "#E2662B", "#F3C548"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6d8795fc"}
 ---

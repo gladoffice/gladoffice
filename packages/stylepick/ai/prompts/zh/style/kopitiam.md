@@ -4,8 +4,6 @@ dimension: style
 name: "南洋咖啡店（Kopitiam）"
 summary: "大理石圆桌、曲木椅、绿白花砖，薄荷绿墙面磨旧了，早晨的暖光。"
 swatch: ["#EFE8D6", "#9CC5A8", "#2F5D46", "#7A4A2A", "#D9D4CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5d5347c5"}
 ---

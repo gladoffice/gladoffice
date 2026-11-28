@@ -4,8 +4,6 @@ dimension: style
 name: "Chrome liquide"
 summary: "Un métal en fusion, brillant comme un miroir, qui coule, ondule, goutte et éclabousse comme du mercure, ses formes fluides et lisses reflétant un ciel de studio simple."
 swatch: ["#E9ECF1", "#101216", "#3E5C88", "#8E98A6", "#D9C2A7"]
-winsBack: []
-finish: [chrome]
 tier: full
 source: {"prompt":"86dc95c0"}
 ---

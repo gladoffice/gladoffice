@@ -4,8 +4,6 @@ dimension: style
 name: "Dibujo técnico plano de moda"
 summary: "Prendas dibujadas en plano, por delante y por detrás, con líneas negras limpias y pespuntes discontinuos, conservando el corte sin un cuerpo."
 swatch: ["#FFFFFF", "#111111", "#9A9A9A", "#D9D4CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0a733c97"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Miniature moghole"
 summary: "Une aquarelle opaque très fine, un espace plat et basculé, des couleurs de pierres précieuses, dans un filet et une large bordure fleurie d’or."
 swatch: ["#26619C", "#D9472B", "#C9A04A", "#3D8C5A", "#F2E9D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"edee51fe"}
 ---

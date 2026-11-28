@@ -4,8 +4,6 @@ dimension: style
 name: "Écran photographié"
 summary: "Un écran d’ordinateur photographié au téléphone : moiré, grille de sous-pixels RVB, reflet, perspective de travers et bande de cadre."
 swatch: ["#16181D", "#3C5BD9", "#D94AC8", "#3FD66A", "#D9DDE3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b90beaf0"}
 ---

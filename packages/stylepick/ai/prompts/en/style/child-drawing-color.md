@@ -4,8 +4,6 @@ dimension: style
 name: "Child's crayon drawing"
 summary: "A child's crayon and marker drawing: hard-pressed scribbled fills outside the lines, a blue sky strip at the top, arbitrary bright colours."
 swatch: ["#FFFFFF", "#2F6FE0", "#F2C200", "#E8432E", "#3BAA45"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 ---
 

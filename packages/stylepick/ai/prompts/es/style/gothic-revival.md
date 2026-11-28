@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura neogótica"
 summary: "Edificios civiles del siglo XIX de ladrillo rojo con franjas de piedra clara, ventanas apuntadas, techos de pizarra empinados y cresterías de hierro."
 swatch: ["#8E3B2E", "#D8CFC0", "#4A5059", "#C08A3E", "#2A2622"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cdaaeb0d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "정치 캠페인"
 summary: "두세 가지 단색의 잔디밭 표지판, 배지, 문고리 안내물에 굵은 이름 띠와 투표일을 배치한 스타일."
 swatch: ["#F6F3EC", "#1F2F4F", "#E2662B", "#F3C548"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6d8795fc"}
 ---

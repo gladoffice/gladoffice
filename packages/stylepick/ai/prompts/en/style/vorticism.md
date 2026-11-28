@@ -4,8 +4,6 @@ dimension: style
 name: "Vorticism"
 summary: "Hard angular wedges and planes radiating from one vortex point, in harsh flat black, vermilion and steel blue."
 swatch: ["#E8E0CC", "#1A1A1A", "#C8361F", "#2C4A6E", "#D9A520"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 ---
 

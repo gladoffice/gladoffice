@@ -4,8 +4,6 @@ dimension: style
 name: "オスマン細密画"
 summary: "ドーム、城壁、庭、港の街を地図のような鳥瞰図にし、クリーム色の紙に平面的で明快に描きます。"
 swatch: ["#F1E6CC", "#1F4E8C", "#B2342B", "#3E7A4A", "#C9A13B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4caefa18"}
 ---

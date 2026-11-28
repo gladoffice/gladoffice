@@ -4,8 +4,6 @@ dimension: style
 name: "Boho"
 summary: "Layered rugs, macramé, rattan, terracotta and dried grasses in warm rust, sand and olive."
 swatch: ["#B6542E", "#E3CBA8", "#7A7A45", "#F3EBDD", "#5B3A29"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

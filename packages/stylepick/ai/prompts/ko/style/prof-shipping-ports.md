@@ -4,8 +4,6 @@ dimension: style
 name: "해운과 항만"
 summary: "짙은 남색, 신호 주황과 강철 회색, 위에서 본 컨테이너 더미와 넓은 가로 레이아웃에 놓인 큰 항로 수치."
 swatch: ["#0D2B45", "#E8582A", "#C9D3DB", "#3A86B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b5a72821"}
 ---

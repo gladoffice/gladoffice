@@ -4,8 +4,6 @@ dimension: style
 name: "Mid-century modern house"
 summary: "A low post-and-beam pavilion with a flat roof, walls of glass, walnut panelling and mustard and olive furniture in hard sun."
 swatch: ["#D9A43B", "#7A7A3A", "#8B5A34", "#F2EBDD", "#3F6A75"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

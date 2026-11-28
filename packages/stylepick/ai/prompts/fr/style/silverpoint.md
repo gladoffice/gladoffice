@@ -4,8 +4,6 @@ dimension: style
 name: "Pointe d’argent"
 summary: "Des traits gris d’une finesse de cheveu, tracés au stylet de métal sur un fond teinté, modelés par de fines hachures parallèles sans jamais atteindre le noir."
 swatch: ["#EDE6D6", "#C9CDD2", "#8A8C8E", "#6E6352"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7018cd2f"}
 ---

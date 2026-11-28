@@ -4,8 +4,6 @@ dimension: style
 name: "Cardboard craft"
 summary: "A hand-built diorama of corrugated cardboard: cut edges, tape, glue and a few hand-painted details."
 swatch: ["#EDE3D1", "#B48A5A", "#8E8478", "#E05A3A", "#3E6EA8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

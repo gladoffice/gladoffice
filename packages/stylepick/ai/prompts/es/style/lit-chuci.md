@@ -4,8 +4,6 @@ dimension: style
 name: "Verso sao de Chu"
 summary: "Orquídeas junto a un río brumoso del sur, con nubes y viento en volutas como la laca roja y negra de Chu."
 swatch: ["#1A1414", "#A7322A", "#C79A4B", "#5E7A55", "#D9D3C3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7c598673"}
 ---

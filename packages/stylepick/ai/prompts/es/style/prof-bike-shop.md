@@ -4,8 +4,6 @@ dimension: style
 name: "Tienda de bicicletas"
 summary: "Bicicletas de perfil lateral limpio, grises neutros con un color de cuadro intenso, fotos honestas de taller y mapas de rutas con distancia y desnivel."
 swatch: ["#F2F1EE", "#E4502B", "#2B3A42", "#9AA6A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"df2b0bd1"}
 ---

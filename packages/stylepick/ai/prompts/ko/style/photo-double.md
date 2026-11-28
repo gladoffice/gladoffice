@@ -4,8 +4,6 @@ dimension: style
 name: "이중 노출"
 summary: "옅고 거의 빈 바탕의 단순한 실루엣 안에 잎·파도·하늘 같은 두 번째 이미지를 채워요."
 swatch: ["#F1EEE8", "#2F3B45", "#8BA38A", "#C9B8A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1391ab84"}
 ---

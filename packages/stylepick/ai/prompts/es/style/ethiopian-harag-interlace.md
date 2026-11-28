@@ -4,8 +4,6 @@ dimension: style
 name: "Entrelazado harag etíope"
 summary: "Entrelazados de cintas pintadas de los bordes de manuscritos: bandas que pasan por encima y por debajo en rojo, amarillo, verde y azul planos con contornos negros."
 swatch: ["#EFE3C6", "#B3261E", "#E2B33C", "#2F7D4F", "#24448C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"04cd5bf8"}
 ---

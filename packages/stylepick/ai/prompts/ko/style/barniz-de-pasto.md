@@ -4,8 +4,6 @@ dimension: style
 name: "바르니스 데 파스토"
 summary: "종이처럼 얇은 유색 수지막을 평면 새, 꽃, 테두리로 잘라 목제품에 붙이고 은박 위 반투명 색을 보여 줘요."
 swatch: ["#C8202F", "#2E8B57", "#2F5FA8", "#C0C0C0", "#1E1A17"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"48fa9ba4"}
 ---

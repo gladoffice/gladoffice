@@ -4,8 +4,6 @@ dimension: style
 name: "Portails du Maramureș"
 summary: "Portails de chêne massifs et patinés sous un petit toit de bardeaux, poteaux sculptés de cordes torsadées, de rosaces solaires et de zigzags."
 swatch: ["#6B5A45", "#A69378", "#3E3326", "#C7BBA4", "#5F6E4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"de826160"}
 ---

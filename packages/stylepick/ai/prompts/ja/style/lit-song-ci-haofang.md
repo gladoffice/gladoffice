@@ -4,8 +4,6 @@ dimension: style
 name: "宋詞・豪放派"
 summary: "そびえる崖の下を流れる大河と、波を引き裂く風を、水を含んだ大胆な墨で描きます。"
 swatch: ["#ECE6D8", "#1E1E1E", "#5C5F5A", "#8A3A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7569f862"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Escaneo de nube de puntos"
 summary: "Millones de puntos escaneados delinean las superficies del motivo, huecas y con lagunas, flotando en un vacío oscuro."
 swatch: ["#0B0D12", "#2D6CDF", "#3FC1A5", "#F2D541", "#E9EEF2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f3ec5570"}
 ---

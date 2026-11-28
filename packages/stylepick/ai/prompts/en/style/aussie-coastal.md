@@ -4,8 +4,6 @@ dimension: style
 name: "Australian coastal"
 summary: "Sun-bleached timber, eucalyptus sage and hot clear blue sky under hard, bright midday light."
 swatch: ["#F5F0E6", "#D9CBB0", "#7E9C88", "#3E8EC4", "#E8A87C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

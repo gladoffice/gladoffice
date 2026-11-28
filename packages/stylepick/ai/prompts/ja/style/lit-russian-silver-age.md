@@ -4,8 +4,6 @@ dimension: style
 name: "ロシア白銀時代"
 summary: "花崗岩の河岸を覆う淡い白夜、ろうそくの灯る地下のキャバレー、アール・ヌーヴォーの鏡。"
 swatch: ["#D9DCDF", "#8E949B", "#C79A9A", "#2A2A2E", "#B8A67A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"6796b4ff"}
 ---

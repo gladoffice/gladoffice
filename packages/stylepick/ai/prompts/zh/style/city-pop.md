@@ -4,8 +4,6 @@ dimension: style
 name: "城市流行"
 summary: "八十年代喷枪画专辑封面：粉彩天空、棕榈树、泳池、亮面汽车和日落，边缘干净利落。"
 swatch: ["#F7B7A3", "#7EC8E3", "#FFE29A", "#2B3A67", "#F2F2F2"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"8055d961"}
 ---

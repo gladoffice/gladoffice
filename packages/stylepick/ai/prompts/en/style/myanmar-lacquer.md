@@ -4,8 +4,6 @@ dimension: style
 name: "Myanmar lacquerware"
 summary: "Black lacquer finely engraved and filled with red, green and yellow: vines and small motifs in stacked bands."
 swatch: ["#141110", "#9B2A20", "#3C6B3A", "#D8A93A", "#5A3A22"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

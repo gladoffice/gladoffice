@@ -4,8 +4,6 @@ dimension: style
 name: "Cottagecore"
 summary: "Flores silvestres, lino, una cocina rural soleada y pan casero, con nostalgia suave y cálida."
 swatch: ["#F7F1E5", "#4A3F35", "#C98B7A", "#9DB38A", "#E8CFA0"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"6d0fbea5"}
 ---

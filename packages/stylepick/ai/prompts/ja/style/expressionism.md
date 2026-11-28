@@ -4,8 +4,6 @@ dimension: style
 name: "表現主義"
 summary: "ゆがんだ角張る形、不協和な色、荒々しい筆致で、見た目よりも感情を描きます。"
 swatch: ["#1E1B2E", "#E8D44D", "#D0452F", "#2F6F8F", "#F2EDE4"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"6df5333a"}
 ---

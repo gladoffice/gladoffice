@@ -4,8 +4,6 @@ dimension: style
 name: "잃어버린 세대"
 summary: "1920년대 카페 테라스에 내리쬐는 강한 오후 햇살. 반쯤 남은 음료 두 잔, 접힌 백지, 기차표 한 장."
 swatch: ["#F0E4C8", "#2F4B5C", "#B5523B", "#8D9A82", "#2A2723"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"276b9652"}
 ---

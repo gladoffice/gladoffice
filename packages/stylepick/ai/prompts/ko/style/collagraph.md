@@ -4,8 +4,6 @@ dimension: style
 name: "콜라그래프"
 summary: "카드지, 천, 끈과 모래를 붙인 판으로 찍어 각 재료의 질감과 가장자리의 요철을 남기는 판화예요."
 swatch: ["#EFE8DA", "#3A3530", "#8C6A4A", "#5F7266", "#C7B9A3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d95d4842"}
 ---

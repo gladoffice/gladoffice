@@ -4,8 +4,6 @@ dimension: style
 name: "Revistas pulp"
 summary: "Portadas pintadas y estridentes en papel barato: rojos y amarillos intensos y un instante de peligro congelado."
 swatch: ["#F2E3C4", "#C8281E", "#F2B705", "#1E3A5F", "#2A2522"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c5f1f234"}
 ---

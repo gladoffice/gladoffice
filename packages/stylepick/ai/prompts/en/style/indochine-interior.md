@@ -4,8 +4,6 @@ dimension: style
 name: "Indochine interior"
 summary: "Dark lacquered wood, rattan, patterned cement tiles and louvred shutters, ochre walls in slatted tropical light."
 swatch: ["#2E1F17", "#C89B4E", "#E8DCC2", "#5E7A5A", "#9CB8A8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

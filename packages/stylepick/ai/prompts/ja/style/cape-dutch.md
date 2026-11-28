@@ -4,8 +4,6 @@ dimension: style
 name: "ケープ・ダッチ建築"
 summary: "装飾的な曲線の破風、厚い茅葺き、緑の雨戸を持つ白い農家が、オーク、葡萄畑、山々に囲まれます。"
 swatch: ["#F7F5EF", "#2F5D3A", "#B58B4C", "#5E6B4E", "#8DA9C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c794a068"}
 ---

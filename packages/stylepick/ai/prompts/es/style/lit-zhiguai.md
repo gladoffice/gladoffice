@@ -4,8 +4,6 @@ dimension: style
 name: "Relatos extraños chinos"
 summary: "Naturaleza a la luz de la luna, un patio abandonado, un farol de papel y un zorro entre la hierba: una noche tranquila e inquietante."
 swatch: ["#1C1F24", "#3E4A4C", "#C9B98F", "#B8432F", "#E6DFC8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"020cfdb1"}
 ---

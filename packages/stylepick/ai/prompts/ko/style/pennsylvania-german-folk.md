@@ -4,8 +4,6 @@ dimension: style
 name: "펜실베이니아 독일계 민속미술"
 summary: "크림색 종이에 잉크와 수채로 튤립·하트·새 한 쌍을 엄격하게 대칭 배치하고 헛간 별 메달리온을 더해요."
 swatch: ["#F3E9D2", "#B23A2E", "#D9A43B", "#3F6B3A", "#1F1D1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6315398"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "도파민 스타일"
 summary: "즐거운 도파민 데코예요. 서로 부딪치는 캔디 색의 큰 색면, 물결치는 둥근 형태, 밝고 고른 낮빛으로 표현해요."
 swatch: ["#FF4FA3", "#FF8A1F", "#FFE03A", "#2BD96B", "#2F5BFF"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"5099900c"}
 ---

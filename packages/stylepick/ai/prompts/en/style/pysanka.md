@@ -4,8 +4,6 @@ dimension: style
 name: "Central and Eastern European wax-resist eggs"
 summary: "Hair-thin wax-resist lines over dye layers from white to black: bands and segments of stars, spirals, wheat ears and meanders."
 swatch: ["#FFFFFF", "#F2C230", "#E07A1F", "#B5221F", "#151515"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

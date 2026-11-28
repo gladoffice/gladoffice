@@ -4,8 +4,6 @@ dimension: style
 name: "棒人間マンガ"
 summary: "丸い頭の細線の人物、四角いコマ、よれよれの吹き出し、ホワイトボードの矢印で、最小限の線でオチをつけます。"
 swatch: ["#FFFFFF", "#111111", "#E0362C", "#2A6FDB", "#E9E9E9"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"7e4e3db5"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "建築写真"
 summary: "真っすぐな垂直線、明快な幾何学、正確な素材感を、穏やかな空と均等な光で見せます。"
 swatch: ["#E9E7E2", "#B9B5AC", "#5E6670", "#2D3238", "#9DB3C8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"27cd4bad"}
 ---

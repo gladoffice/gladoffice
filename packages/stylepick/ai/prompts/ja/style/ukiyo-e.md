@@ -4,8 +4,6 @@ dimension: style
 name: "浮世絵"
 summary: "木版から摺り出す平らな色面、大胆な輪郭線、プルシアンブルーのぼかしが特徴です。"
 swatch: ["#F1E7D0", "#1F3A5F", "#C5562E", "#6B8F71", "#2B2622"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"9d52980d"}
 ---

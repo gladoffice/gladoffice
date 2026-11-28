@@ -4,8 +4,6 @@ dimension: style
 name: "Carved window frames"
 summary: "Lacy carved wooden surrounds painted white and sky blue around small windows in dark log walls."
 swatch: ["#F5F3EE", "#5C8FC4", "#3D6B4A", "#4A3A2C", "#2B2420"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

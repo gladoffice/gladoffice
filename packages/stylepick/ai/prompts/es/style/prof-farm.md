@@ -4,8 +4,6 @@ dimension: style
 name: "Granja y agricultura"
 summary: "Campos, tierra y cosechas en fotografía documental honesta, verdes y marrones terrosos y tipografía sencilla y robusta."
 swatch: ["#F2EDE1", "#3F5B2E", "#8A6A44", "#D9A441", "#2B2B26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"852d4ba0"}
 ---

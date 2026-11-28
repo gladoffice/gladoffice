@@ -4,8 +4,6 @@ dimension: style
 name: "출판"
 summary: "표지를 주인공으로 삼고 진짜 이탤릭체를 갖춘 고전적인 책 서체, 비도공지 색조와 인쇄된 책장 같은 차분한 여백을 쓰는 스타일."
 swatch: ["#F3EEE3", "#1E1E1E", "#8C2F23", "#2E4A62", "#C9B994"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94ee17de"}
 ---

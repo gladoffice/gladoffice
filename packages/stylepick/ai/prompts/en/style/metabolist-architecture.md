@@ -4,8 +4,6 @@ dimension: style
 name: "Metabolist architecture"
 summary: "Prefabricated capsules plugged onto concrete megastructure cores, with round porthole windows and stacked modular cells."
 swatch: ["#9A9890", "#D8D4CA", "#5A5F63", "#C4482F", "#2E3236"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

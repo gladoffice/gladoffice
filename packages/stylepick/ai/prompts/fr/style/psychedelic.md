@@ -4,8 +4,6 @@ dimension: style
 name: "Psychédélique"
 summary: "Des formes liquides qui fondent, des motifs en spirale et des complémentaires qui vibrent, à la manière des affiches des années 1960."
 swatch: ["#2B0F4C", "#FF6B35", "#F7C548", "#3EC1D3", "#E43F6F"]
-winsBack: []
-finish: [fluorescent]
 tier: full
 source: {"prompt":"58ce14b3"}
 ---

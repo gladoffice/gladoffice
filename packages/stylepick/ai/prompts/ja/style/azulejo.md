@@ -4,8 +4,6 @@ dimension: style
 name: "アズレージョ"
 summary: "白釉のタイルにコバルトブルーで場面を描き、タイルの格子を常に見せます。"
 swatch: ["#F7F8FA", "#1F4A9E", "#6E8FCB", "#C9D6EE", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"0183f5a1"}
 ---

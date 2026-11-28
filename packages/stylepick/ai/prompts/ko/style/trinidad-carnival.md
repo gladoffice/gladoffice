@@ -4,8 +4,6 @@ dimension: style
 name: "트리니다드 카니발"
 summary: "철사 골조의 깃털과 스팽글 구조물을 핫핑크, 금색, 터키석색으로 펼쳐 강한 열대 햇빛 아래 보여 줘요."
 swatch: ["#FF2E7E", "#FFC21A", "#00A3E0", "#6A2BB8", "#FFFFFF"]
-winsBack: []
-finish: [metallic, iridescent]
 tier: short
 source: {"prompt":"7cdb09c2"}
 ---

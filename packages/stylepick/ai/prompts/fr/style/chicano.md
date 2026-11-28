@@ -4,8 +4,6 @@ dimension: style
 name: "Art chicano"
 summary: "Aplats et contours fluides à l’échelle du mur, avec filets de lowrider, peinture candy et couchers de soleil à l’aérographe."
 swatch: ["#C8102E", "#F2A900", "#00857C", "#5B2C83", "#1C1C1C"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"9351b8ff"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "대중교통"
 summary: "45도 노선도, 노선마다 하나의 채도 높은 색, 둥근 환승 표식과 타일 벽의 픽토그램 안내판."
 swatch: ["#FFFFFF", "#1A1A1A", "#E3242B", "#0072BC", "#FFD100"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2147cc51"}
 ---

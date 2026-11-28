@@ -4,8 +4,6 @@ dimension: style
 name: "雑誌"
 summary: "全面画像に重ねた大きな誌名、大きな抜き出し引用のある見開き、一定のリズムで続く余白。"
 swatch: ["#FAF7F2", "#111111", "#E0352B", "#B9B1A6"]
-winsBack: [pagination-labels]
-finish: [matte]
 tier: short
 source: {"prompt":"1d45a626"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Fanzine fotocopiado"
 summary: "Tóner de alto contraste, motas y bordes de recorte y pegado, hecho rápido y barato en una fotocopiadora."
 swatch: ["#F2F2EE", "#0A0A0A", "#8C8C8C", "#D7262E"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 source: {"prompt":"0d38dd54"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "True-view landscape"
 summary: "Real Korean mountains in bold ink: granite peaks in sweeping vertical strokes, dark dotted pines and rising mist."
 swatch: ["#F1EADA", "#1E1E1E", "#6B6B66", "#A8B5A0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

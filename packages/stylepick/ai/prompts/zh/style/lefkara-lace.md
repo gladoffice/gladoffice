@@ -4,8 +4,6 @@ dimension: style
 name: "莱夫卡拉花边"
 summary: "白色和本色亚麻上的抽纱镂空，折线带和三角围着中心星形。"
 swatch: ["#EFE6D3", "#FAF8F2", "#C9B38E", "#D8D2C4", "#6E5B45"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"12f38fa8"}
 ---

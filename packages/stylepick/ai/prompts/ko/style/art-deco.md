@@ -4,8 +4,6 @@ dimension: style
 name: "아르 데코"
 summary: "짙은 네이비, 검정, 옥색 위에 대칭적인 햇살, 부채꼴, 계단형 형태를 가는 금색 선으로 그려요."
 swatch: ["#0F2A3D", "#C9A24A", "#1A1A1A", "#E8DCC2", "#2F5E4E"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"2a971db0"}
 ---

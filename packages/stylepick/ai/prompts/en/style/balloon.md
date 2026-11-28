@@ -4,8 +4,6 @@ dimension: style
 name: "Balloon twisting"
 summary: "The subject twisted from long glossy balloons: sausage segments, bright candy colours and tight twists at the joints."
 swatch: ["#FFF6EE", "#FF4F79", "#FFC93C", "#3FB8F0", "#6DD47E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

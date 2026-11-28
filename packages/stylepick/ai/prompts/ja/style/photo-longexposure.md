@@ -4,8 +4,6 @@ dimension: style
 name: "長時間露光の夜景写真"
 summary: "三脚で夜景を撮り、静止物は鮮明に、動く光は滑らかな軌跡に、水はガラス状にします。"
 swatch: ["#0E1A33", "#1F3A68", "#F2B441", "#E3463C", "#BFD3E6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"17c99f56"}
 ---

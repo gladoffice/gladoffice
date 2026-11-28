@@ -4,8 +4,6 @@ dimension: style
 name: "페이퍼 퀼링"
 summary: "좁은 종이 띠를 코일과 덩굴 모양으로 말아 세워 붙여 대상을 부드러운 부조로 만드는 기법."
 swatch: ["#FAF6F0", "#E9A6A6", "#9CC5B4", "#F2C879", "#7E9BC9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"558e540f"}
 ---

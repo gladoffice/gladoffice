@@ -4,8 +4,6 @@ dimension: style
 name: "Transport maritime et ports"
 summary: "Bleu marine, orange de signalisation et gris acier, conteneurs vus du ciel et grands chiffres de lignes sur des mises en page horizontales."
 swatch: ["#0D2B45", "#E8582A", "#C9D3DB", "#3A86B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b5a72821"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "아이티 철판 오리기 공예"
 summary: "평평하게 편 기름통 철판을 나무, 새, 물고기, 태양의 레이스 같은 실루엣으로 잘라 망치질과 점각을 하고, 녹슨 갈색이나 검정으로 마감해요."
 swatch: ["#2A2522", "#7A4A2C", "#B5683A", "#E9E4DA", "#4A4A48"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"5ab75019"}
 ---

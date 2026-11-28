@@ -4,8 +4,6 @@ dimension: style
 name: "アジャミの彩色木工"
 summary: "木のパネルにジェッソで浮き彫りを施し、深い赤、緑、青で塗り、縁に金箔を載せます。"
 swatch: ["#7A1E22", "#2F5A3C", "#1F3B66", "#C7A04A", "#E9DCC1"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"5daf86fa"}
 ---

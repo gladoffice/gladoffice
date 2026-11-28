@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture brutaliste"
 summary: "Du béton brut aux empreintes de planches, masses répétées, retraits dans l’ombre, lumière couverte ou rasante."
 swatch: ["#8E8C86", "#B5B2AA", "#5A5955", "#D9D6CF", "#3E4A3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f0a39612"}
 ---

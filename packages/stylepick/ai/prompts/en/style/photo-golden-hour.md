@@ -4,8 +4,6 @@ dimension: style
 name: "Golden-hour backlight"
 summary: "Low sun behind the subject: warm haze, glowing rim light and long shadows reaching toward the camera."
 swatch: ["#F6C77A", "#E39A4B", "#B4673A", "#5B4636", "#F8E6C4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

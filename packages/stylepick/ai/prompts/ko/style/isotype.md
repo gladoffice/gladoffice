@@ -4,8 +4,6 @@ dimension: style
 name: "Isotype"
 summary: "동일한 평면 픽토그램을 줄지어 놓고 각각이 일정한 수량을 나타내는 방식. 양이 많아지면 기호 수를 늘리고 크기는 절대 키우지 않아요."
 swatch: ["#F4F1E8", "#C8402E", "#2B4C7E", "#1E1E1E", "#7A9A4A"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"08bddcf0"}
 ---

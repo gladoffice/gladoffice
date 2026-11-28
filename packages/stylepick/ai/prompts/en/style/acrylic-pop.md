@@ -4,8 +4,6 @@ dimension: style
 name: "Flat acrylic pop"
 summary: "Bright, opaque flat colours in crisp, taped-edge shapes, with a faint brush texture and no blending."
 swatch: ["#FF5A5F", "#FFC93C", "#2EC4B6", "#3A86FF", "#FDF6EC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

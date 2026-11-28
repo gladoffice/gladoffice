@@ -4,8 +4,6 @@ dimension: style
 name: "広告代理店"
 summary: "彩度の高い色面に巨大なメッセージ、大きなキャンペーン画像、素早く遊び心のある動き、シンプルな文字の階層を組み合わせます。"
 swatch: ["#FFE600", "#111111", "#FFFFFF", "#FF3B30", "#2D5BFF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"71517523"}
 ---

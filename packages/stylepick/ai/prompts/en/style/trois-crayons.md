@@ -4,8 +4,6 @@ dimension: style
 name: "Three-chalk drawing on toned paper"
 summary: "Red, black and white chalk hatched on mid-tone paper, the paper itself serving as the middle value."
 swatch: ["#C9B48F", "#A4472B", "#2A2522", "#F3EEE4", "#8E9AA3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

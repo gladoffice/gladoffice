@@ -4,8 +4,6 @@ dimension: style
 name: "Arte de rickshaw"
 summary: "Paneles de hojalata pintados a mano en colores vivos, con flores, aves, ríos y ciudades, enmarcados por bordes de puntos y esmalte brillante."
 swatch: ["#E63946", "#F1C40F", "#2A9D8F", "#1D3557", "#FFFFFF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1d0446da"}
 ---

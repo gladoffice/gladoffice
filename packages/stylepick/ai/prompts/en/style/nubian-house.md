@@ -4,8 +4,6 @@ dimension: style
 name: "Nubian painted houses"
 summary: "Whitewashed mud-brick walls and domes painted with bold triangles, stripes and palms in blue, ochre and terracotta."
 swatch: ["#F5F1E8", "#2F6FB3", "#E2A13B", "#C1583A", "#3DB2B0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

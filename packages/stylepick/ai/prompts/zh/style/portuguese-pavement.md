@@ -4,8 +4,6 @@ dimension: style
 name: "葡式碎石路"
 summary: "手凿黑白小石块嵌进沙里，铺成横贯广场的醒目波浪和图案。"
 swatch: ["#EDEAE2", "#1E1E1E", "#BDB7AC", "#6E6A63"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"58774a5c"}
 ---

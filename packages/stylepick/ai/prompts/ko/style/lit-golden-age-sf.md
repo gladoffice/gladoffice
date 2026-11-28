@@ -4,8 +4,6 @@ dimension: style
 name: "황금기 SF"
 summary: "우주시대의 페이퍼백 표지화에 날개 달린 은빛 로켓, 고리 행성, 자신감 넘치는 주황·파랑 하늘을 그려요."
 swatch: ["#0E1B3D", "#E8662A", "#F2D16B", "#7FB7C9", "#C7CDD3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e83ae3d6"}
 ---

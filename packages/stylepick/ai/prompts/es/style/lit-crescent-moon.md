@@ -4,8 +4,6 @@ dimension: style
 name: "Escuela de la Luna Creciente"
 summary: "Una fina luna creciente sobre un río con sauces y un puente de piedra, como la cubierta de un libro delgado de los años veinte en azul pálido y plata."
 swatch: ["#F1EEE6", "#B9C9D8", "#5C7A99", "#A8ADB3", "#2C3440"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"f959b6ee"}
 ---

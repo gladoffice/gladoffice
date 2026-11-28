@@ -4,8 +4,6 @@ dimension: style
 name: "Tramage 1 bit"
 summary: "Uniquement des pixels noirs et blancs ; chaque gris naît d’une trame ordonnée ou d’une diffusion d’erreur."
 swatch: ["#000000", "#FFFFFF", "#F0EEE6", "#2B2B2B"]
-winsBack: [pure-black]
-finish: [matte]
 tier: short
 source: {"prompt":"7a85e607"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura metafísica"
 summary: "Una plaza vacía con soportales bajo un cielo verde profundo, largas sombras rasantes y objetos inconexos en una quietud inquietante."
 swatch: ["#D9A458", "#2E4E5A", "#8E3B2A", "#E8D9B5", "#2A2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"280eb896"}
 ---

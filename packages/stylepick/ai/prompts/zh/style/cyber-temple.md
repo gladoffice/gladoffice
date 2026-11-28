@@ -4,8 +4,6 @@ dimension: style
 name: "赛博上香"
 summary: "调侃式的“赛博积德”：红金霓虹、LED莲花灯和电子香，电子木鱼迸出发光粒子。"
 swatch: ["#0D0709", "#FF2A3D", "#FFC23A", "#FF6A1A", "#7A1020"]
-winsBack: [glow]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"e5687a9f"}
 ---

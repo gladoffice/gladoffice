@@ -4,8 +4,6 @@ dimension: style
 name: "眼镜店"
 summary: "白色或浅色台面上的镜架，板材和铰链特写，柔和的镜片反光，陈列墙上整齐成排。"
 swatch: ["#FAFAF8", "#5A3A22", "#B8865B", "#1F2A30", "#A9D4D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fe9bf147"}
 ---

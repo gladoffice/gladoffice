@@ -4,8 +4,6 @@ dimension: style
 name: "Showa retro"
 summary: "Japanese everyday illustration of the 1960s–70s: faded spot colours, simple rounded shapes, slightly off-register printing."
 swatch: ["#D9534F", "#E3B04B", "#4F9A94", "#F2E8D5", "#5A4636"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

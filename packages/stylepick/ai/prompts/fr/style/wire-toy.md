@@ -4,8 +4,6 @@ dimension: style
 name: "Jouets en fil de fer"
 summary: "Du fil de fer plié qui dessine des véhicules dans l’air : châssis ajourés, roues en capsules, longue tige de direction, joints entourés de plastique coloré."
 swatch: ["#9EA3A8", "#5B6066", "#D93A2B", "#2C6FB7", "#F2C12E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"87281a48"}
 ---

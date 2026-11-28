@@ -4,8 +4,6 @@ dimension: style
 name: "Turkmen carpet"
 summary: "Rows of repeated octagonal gul medallions on a deep madder-red field, with dark blue, ivory and near-black."
 swatch: ["#7E1A1C", "#A8322D", "#1C2440", "#EDE3CF", "#2B1E1A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "적묵"
 summary: "먹점과 끊어진 획을 거듭 쌓아 거의 검은 형태를 만들고, 남겨 둔 종이의 작은 흰빛으로 밝혀요."
 swatch: ["#E9E2D2", "#0F0E0C", "#3A3833", "#8A6A3C", "#2C3E50"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bdd3485e"}
 ---

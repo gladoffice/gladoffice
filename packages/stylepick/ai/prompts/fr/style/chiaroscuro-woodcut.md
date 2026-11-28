@@ -4,8 +4,6 @@ dimension: style
 name: "Gravure en camaïeu"
 summary: "Une même image imprimée avec trois ou quatre bois en tons dégradés d’une seule teinte, les lumières taillées jusqu’au papier."
 swatch: ["#EDE3CC", "#2B2A22", "#6E6B45", "#A49D6A", "#F6F0DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e47d87d4"}
 ---

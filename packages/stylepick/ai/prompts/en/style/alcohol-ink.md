@@ -4,8 +4,6 @@ dimension: style
 name: "Alcohol ink"
 summary: "Transparent jewel-coloured inks spreading on slick synthetic paper, each bloom ringed by a hard dark edge."
 swatch: ["#F7F6F2", "#1E8C93", "#C2185B", "#6A3FA0", "#D4A72C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

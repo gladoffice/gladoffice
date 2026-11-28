@@ -4,8 +4,6 @@ dimension: style
 name: "페라나칸 타일"
 summary: "파스텔 마욜리카 양각 타일, 분홍과 초록의 뇨냐 도자기, 화려한 숍하우스 외관 장식이 특징이에요."
 swatch: ["#F6E7EC", "#E58FA6", "#7FB89A", "#3E6FA8", "#F2D16B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"89ba54a6"}
 ---

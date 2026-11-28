@@ -4,8 +4,6 @@ dimension: style
 name: "Constructive universalism"
 summary: "An irregular grid of earth-toned cells, each holding a simple pictogram: fish, sun, clock, house, anchor."
 swatch: ["#B88A4A", "#6B4A2E", "#1E1B18", "#E6DCC6", "#8C7A5E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

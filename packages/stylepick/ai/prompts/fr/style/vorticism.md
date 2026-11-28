@@ -4,8 +4,6 @@ dimension: style
 name: "Vorticisme"
 summary: "Coins et plans anguleux qui rayonnent d’un point de vortex, en aplats crus de noir, vermillon et bleu acier."
 swatch: ["#E8E0CC", "#1A1A1A", "#C8361F", "#2C4A6E", "#D9A520"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"d8667ff3"}
 ---

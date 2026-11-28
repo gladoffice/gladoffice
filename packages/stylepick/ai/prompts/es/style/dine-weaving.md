@@ -4,8 +4,6 @@ dimension: style
 name: "Tejido de alfombras diné (navajo)"
 summary: "Rombos dentados y terrazas escalonadas en lana tejida en tapicería, en gris, marrón, negro y crema naturales con rojo profundo."
 swatch: ["#E9E2D3", "#8C8479", "#4A3B30", "#1E1B19", "#9E2B25"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"77ee5f03"}
 ---

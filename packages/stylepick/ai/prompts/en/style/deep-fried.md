@@ -4,8 +4,6 @@ dimension: style
 name: "Deep-fried image"
 summary: "A picture re-shared and recompressed to ruin: crushed oversaturation, blocky JPEG squares, green fringes, sharpening halos, stray lens flares."
 swatch: ["#FF3B00", "#FFD400", "#18C21A", "#FF1FA8", "#2A1606"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 ---
 

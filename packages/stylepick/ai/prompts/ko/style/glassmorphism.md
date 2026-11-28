@@ -4,8 +4,6 @@ dimension: style
 name: "글래스모피즘"
 summary: "부드럽게 흐린 색 덩어리 위에 반투명한 무광 유리 패널 몇 개를 띄우고, 비쳐 보이는 것으로 깊이를 표현해요."
 swatch: ["#F4F6FB", "#7FB2FF", "#FF9A8B", "#9FE3C9", "#1E2A44"]
-winsBack: [glassmorphism]
-finish: [gradient]
 tier: short
 source: {"prompt":"b692f09b"}
 ---

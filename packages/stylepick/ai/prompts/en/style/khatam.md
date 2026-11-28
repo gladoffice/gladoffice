@@ -4,8 +4,6 @@ dimension: style
 name: "Khatam marquetry"
 summary: "Tiny triangles of wood, bone and metal packed into six-point star mosaics on polished boxes and frames."
 swatch: ["#5A3A22", "#EDE3CF", "#B58A3C", "#2B1D14", "#2F6B5E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

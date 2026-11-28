@@ -4,8 +4,6 @@ dimension: style
 name: "라팔마 민속 회화"
 summary: "작은 소나무 판 위에 평평한 집, 둥근 언덕, 새, 태양을 밝은 순색으로 칠하고 검정 윤곽선을 두른 표현."
 swatch: ["#F5F0E6", "#E94B3C", "#F6C12E", "#2F8FD1", "#3DAA5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8d2059b1"}
 ---

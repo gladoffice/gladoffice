@@ -4,8 +4,6 @@ dimension: style
 name: "Cesta de Bolga"
 summary: "Hierba elefante entrelazada de forma compacta en bandas de paja natural y dos o tres tintes, magenta, índigo o naranja; zigzags que ascienden en espiral por una forma redonda."
 swatch: ["#D8B98A", "#C2306B", "#24508F", "#2E8A57", "#E8782A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"83a649ac"}
 ---

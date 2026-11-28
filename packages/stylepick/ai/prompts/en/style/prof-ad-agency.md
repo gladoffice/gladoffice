@@ -4,8 +4,6 @@ dimension: style
 name: "Advertising agency"
 summary: "One huge statement on saturated colour fields, large campaign stills, quick playful motion and a simple type hierarchy."
 swatch: ["#FFE600", "#111111", "#FFFFFF", "#FF3B30", "#2D5BFF"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

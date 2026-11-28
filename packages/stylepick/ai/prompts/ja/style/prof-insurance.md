@@ -4,8 +4,6 @@ dimension: style
 name: "保険"
 summary: "温かいクリーム色、穏やかな青、柔らかな丸い形で、保障を家庭の日常生活に近づけます。"
 swatch: ["#FBF7F1", "#1E4A6B", "#E8A87C", "#7FA88E", "#5A5F66"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1a0e7a43"}
 ---

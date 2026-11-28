@@ -4,8 +4,6 @@ dimension: style
 name: "Illustrated map"
 summary: "The subject drawn as a hand-made map, with contour lines, dotted paths and tiny landmarks, and no labels."
 swatch: ["#F2E8D2", "#8FB3A8", "#C9A46B", "#5A6B4A", "#3B3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

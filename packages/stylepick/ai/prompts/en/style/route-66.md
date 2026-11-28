@@ -4,8 +4,6 @@ dimension: style
 name: "Roadside Americana"
 summary: "Tall faded motel signs, bulb-lined arrows and neon at dusk beside a straight desert highway."
 swatch: ["#E9D8B4", "#C8452C", "#2F6F8F", "#F2B33D", "#4A3B32"]
-winsBack: [glow]
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "サンドアニメーション"
 summary: "下から照らしたガラス台の砂に指で描く絵。薄い部分の暖かい琥珀色の光、暗い粒状の塊、柔らかな縁。"
 swatch: ["#1C140E", "#5A3A22", "#C98A3E", "#F2C46D", "#FFF1C9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a632f179"}
 ---

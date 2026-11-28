@@ -4,8 +4,6 @@ dimension: style
 name: "카빌 에나멜 은세공"
 summary: "밝은 은에 코발트색, 초록, 노랑의 칠보를 넣고 둥글게 솟은 붉은 산호를 세팅한 세공."
 swatch: ["#C4C6C8", "#2A6FB0", "#3A9A55", "#E6C23A", "#C8443A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0172a667"}
 ---

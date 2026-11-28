@@ -4,8 +4,6 @@ dimension: style
 name: "サルチの牛車彩色"
 summary: "赤橙の地に放射状の星形ロゼットを描いた木の一枚板の車輪と、唐草の花や小さな風景を描いた側板。"
 swatch: ["#D9461F", "#F3C21B", "#1F4FA0", "#F7F2E8", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"af4c170d"}
 ---

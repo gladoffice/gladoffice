@@ -4,8 +4,6 @@ dimension: style
 name: "사실주의 문학"
 summary: "평범한 방과 거리를 관찰한 대로 정밀하게 그리고, 펜 해칭과 절제된 흙빛, 창으로 드는 낮빛을 써요."
 swatch: ["#5A4A3A", "#8C7A62", "#B9A98C", "#E6DCC8", "#3F4A44"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fcf8b2f6"}
 ---

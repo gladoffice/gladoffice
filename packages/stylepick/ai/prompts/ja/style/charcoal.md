@@ -4,8 +4,6 @@ dimension: style
 name: "木炭画"
 summary: "ざらついた紙に、こすった粉っぽい暗部と消し出した明部を、劇的なコントラストで描きます。"
 swatch: ["#EDEAE3", "#1C1B1A", "#6B6763", "#A9A49D"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"d0e9e91f"}
 ---

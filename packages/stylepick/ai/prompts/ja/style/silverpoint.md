@@ -4,8 +4,6 @@ dimension: style
 name: "銀筆画"
 summary: "色付きの下地に金属筆で描く髪の毛ほど細い灰色の線。繊細な平行ハッチングで立体感を出し、決して黒には至りません。"
 swatch: ["#EDE6D6", "#C9CDD2", "#8A8C8E", "#6E6352"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7018cd2f"}
 ---

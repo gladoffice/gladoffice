@@ -4,8 +4,6 @@ dimension: style
 name: "Écran cathodique"
 summary: "L’image sur un tube cathodique bombé : lignes de balayage, points de phosphore, halo doux et coins assombris."
 swatch: ["#101214", "#E8443A", "#3FD16B", "#3C6EE8", "#F2E9D8"]
-winsBack: [glow]
-finish: [matte]
 tier: short
 source: {"prompt":"6ce83e9b"}
 ---

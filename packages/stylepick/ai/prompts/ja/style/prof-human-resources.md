@@ -4,8 +4,6 @@ dimension: style
 name: "人事"
 summary: "温かい白にコーラルとティール、親しみやすい丸い書体、職場の自然な写真。制度は明確な手順で示します。"
 swatch: ["#FBF8F4", "#F28C6B", "#2A7F7A", "#2D2D35"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4506db6d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Bordado"
 summary: "Puntadas a mano con hilo de algodón y seda sobre lino: rellenos de punto de satén, nudos franceses y tela ligeramente fruncida."
 swatch: ["#EDE6D8", "#B5473A", "#3F6B5A", "#D9A441", "#2E3A59"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2ff01d56"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "アウトサイダーアート"
 summary: "ボールペン、色鉛筆、ガッシュの執拗な模様で隙間を埋め、平面的で美術教育にとらわれない空間をつくります。"
 swatch: ["#2B2A6B", "#C8372D", "#E8C547", "#2E6B3A", "#F1E9D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"862261e2"}
 ---

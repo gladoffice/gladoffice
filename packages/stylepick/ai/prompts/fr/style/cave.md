@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture pariétale"
 summary: "Des animaux à l’ocre et au charbon sur une roche rugueuse, en silhouettes simplifiées qui épousent les reliefs de la paroi."
 swatch: ["#3A2A20", "#A8452B", "#C98A3E", "#1E1A17", "#D9C7A7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b3a398c5"}
 ---

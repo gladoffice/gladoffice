@@ -4,8 +4,6 @@ dimension: style
 name: "Toile adinkra estampée"
 summary: "Coton uni partagé en carrés par des bandes noires tracées au peigne, chaque carré tamponné encore et encore d’un même motif."
 swatch: ["#EDE3CF", "#1E1A17", "#8A6A3E", "#B23A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7c2328ca"}
 ---

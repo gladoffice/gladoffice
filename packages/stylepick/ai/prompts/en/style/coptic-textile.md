@@ -4,8 +4,6 @@ dimension: style
 name: "Coptic tapestry textile"
 summary: "Faded linen fragments with woven wool roundels of interlace, vines and small animals in purple and madder."
 swatch: ["#E6DCC8", "#4A2C4E", "#A44A3A", "#C79A4A", "#2B2522"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

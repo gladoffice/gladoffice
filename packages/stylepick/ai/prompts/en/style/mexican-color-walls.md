@@ -4,8 +4,6 @@ dimension: style
 name: "Mexican emotional architecture"
 summary: "Tall, largely blank stucco walls around enclosed courtyards, saturated pink, ochre and violet planes, controlled openings, deep shadows."
 swatch: ["#E5527A", "#D99A3E", "#6B4FA0", "#B5523B", "#EDE6DA"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

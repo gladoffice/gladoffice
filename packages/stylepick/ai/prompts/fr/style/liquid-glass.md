@@ -4,8 +4,6 @@ dimension: style
 name: "Verre liquide"
 summary: "D’épaisses capsules et lentilles de verre transparent qui déforment et grossissent ce qui se trouve derrière elles sur leurs bords, avec de vifs reflets de bordure qui glissent quand les formes bougent."
 swatch: ["#F3F5F9", "#0F1218", "#2E6BE6", "#F27D52", "#8FD6C8"]
-winsBack: [glassmorphism]
-finish: [gradient]
 tier: full
 source: {"prompt":"40f945f6"}
 ---

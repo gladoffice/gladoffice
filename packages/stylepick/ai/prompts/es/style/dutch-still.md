@@ -4,8 +4,6 @@ dimension: style
 name: "Bodegón del Siglo de Oro neerlandés"
 summary: "Objetos al borde de una mesa que emergen de un marrón casi negro, iluminados por una sola ventana, con cada reflejo y cada gota pintados."
 swatch: ["#14110D", "#5A4630", "#C9A05A", "#8E2A1E", "#E8E0CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f80a2a94"}
 ---

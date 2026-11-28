@@ -4,8 +4,6 @@ dimension: style
 name: "直接画法油画速写"
 summary: "一次画完的小幅油画习作：暖色底子上落下大而果断的笔触，底色露在外面。"
 swatch: ["#B9784A", "#E8DCC4", "#4F6A7A", "#2E2A26", "#9AA66E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4fbd6281"}
 ---

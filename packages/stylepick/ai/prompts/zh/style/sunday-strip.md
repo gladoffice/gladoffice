@@ -4,8 +4,6 @@ dimension: style
 name: "报纸彩色连环漫画"
 summary: "全彩画格，毛笔勾墨，平涂原色加略错版的本戴网点，印在发黄的新闻纸上。"
 swatch: ["#F4E7C5", "#D8352A", "#2F5DA8", "#F2C230", "#1E1E1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b15eb1e6"}
 ---

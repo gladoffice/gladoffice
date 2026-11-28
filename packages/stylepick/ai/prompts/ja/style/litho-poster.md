@@ -4,8 +4,6 @@ dimension: style
 name: "ヴィンテージ石版ポスター"
 summary: "1930年代の旅行ポスター風。大胆な平面形、五色、滑らかなグラデーションの空、低く劇的な視点。"
 swatch: ["#F2E6CF", "#1F5F8B", "#E07A3F", "#2E3A4B", "#F4C95D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4b065309"}
 ---

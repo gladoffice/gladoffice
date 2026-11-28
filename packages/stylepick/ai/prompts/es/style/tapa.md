@@ -4,8 +4,6 @@ dimension: style
 name: "Tela tapa"
 summary: "Paneles geométricos marrón óxido y negros estarcidos sobre tela clara de corteza batida con fibras visibles."
 swatch: ["#E8D9BC", "#7A4A2A", "#3B2418", "#1A1410", "#B08A5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2fce66de"}
 ---

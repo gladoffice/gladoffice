@@ -4,8 +4,6 @@ dimension: style
 name: "自動車教習所"
 summary: "道路標識の赤・黄・青、太いコンデンス書体、交通標識風のピクトグラム。プランと料金は大きなブロックで示します。"
 swatch: ["#FFFFFF", "#E03C31", "#FFCD00", "#1F4E9C", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9ca5089e"}
 ---

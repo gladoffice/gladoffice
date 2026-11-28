@@ -4,8 +4,6 @@ dimension: style
 name: "湾岸の風の塔を持つ家"
 summary: "サンゴ石の四角い風の塔に縦長の開口を設け、明るい海岸の光の下、淡い漆喰の路地の上に立ち上げます。"
 swatch: ["#E6DCC6", "#F4EFE4", "#7A5A3A", "#4F9AA0", "#BFD8E6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8665e932"}
 ---

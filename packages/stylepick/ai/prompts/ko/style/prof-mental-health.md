@@ -4,8 +4,6 @@ dimension: style
 name: "정신 건강"
 summary: "세이지, 귀리색, 점토색의 부드러운 자연 팔레트, 온화한 삽화, 둥근 서체, 차분하고 넉넉한 간격."
 swatch: ["#F5F0E8", "#9DB5A5", "#D8B49C", "#3F4B47"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6780e3b1"}
 ---

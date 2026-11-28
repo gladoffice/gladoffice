@@ -4,8 +4,6 @@ dimension: style
 name: "白い紙の彫刻"
 summary: "筋を入れ、曲げ、折った白い紙の浅いレリーフを、斜光と影だけで描き出します。"
 swatch: ["#FAFAF7", "#E9E7E1", "#C9C6BE", "#8F8C86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee5e0098"}
 ---

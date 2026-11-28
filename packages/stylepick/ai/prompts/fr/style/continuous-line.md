@@ -4,8 +4,6 @@ dimension: style
 name: "Dessin d’un seul trait"
 summary: "Une seule ligne continue d’épaisseur égale dessine tout le sujet, parfois sur une forme de couleur douce."
 swatch: ["#FAF8F3", "#1A1A1A", "#E8B4A0", "#9DB7C9"]
-winsBack: ["svg-illustration"]
-finish: [matte]
 tier: short
 source: {"prompt":"7dce1eb8"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Laque birmane"
 summary: "Laque noire finement gravée puis remplie de rouge, de vert et de jaune : rinceaux et petits motifs en bandes superposées."
 swatch: ["#141110", "#9B2A20", "#3C6B3A", "#D8A93A", "#5A3A22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f77b1526"}
 ---

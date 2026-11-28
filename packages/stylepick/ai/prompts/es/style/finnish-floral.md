@@ -4,8 +4,6 @@ dimension: style
 name: "Flores finlandesas de gran formato"
 summary: "Flores y hojas gigantes de colores planos, en tres o cuatro tonos saturados, impresas sobre un amplio fondo de algodón blanco."
 swatch: ["#FFFFFF", "#E2231A", "#1B1B1B", "#F6B400", "#2A6EBB"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4e43383a"}
 ---

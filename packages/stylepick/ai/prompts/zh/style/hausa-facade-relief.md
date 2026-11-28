@@ -4,8 +4,6 @@ dimension: style
 name: "豪萨土墙浮雕"
 summary: "泥灰抹的房屋正面，门洞四周凸起交织纹和结纹，少数棱线点了颜色。"
 swatch: ["#B98A5E", "#E8D9BF", "#2E6E8E", "#4C7A4A", "#6B4A30"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"a6449c83"}
 ---

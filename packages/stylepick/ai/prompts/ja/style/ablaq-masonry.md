@@ -4,8 +4,6 @@ dimension: style
 name: "アブラクの縞模様石積み"
 summary: "淡い石灰岩と暗い玄武岩を交互に積む壁とアーチに、2色の組み合う迫石を使います。"
 swatch: ["#E9DFC9", "#2B2A28", "#B7643F", "#C9B28F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ffbd8985"}
 ---

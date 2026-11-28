@@ -4,8 +4,6 @@ dimension: style
 name: "음악 페스티벌"
 summary: "형광색 블록, 단계별로 글자가 작아지는 라인업 포스터, 해 질 무렵의 들판, 그림으로 그린 행사장 지도."
 swatch: ["#FF4F8B", "#FFD23F", "#2B2D8E", "#1FC2A6", "#F4EFE6"]
-winsBack: []
-finish: [fluorescent]
 tier: short
 source: {"prompt":"51eb7d2b"}
 ---

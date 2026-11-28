@@ -4,8 +4,6 @@ dimension: style
 name: "루보크"
 summary: "투박한 검은 목판 윤곽선에 빨강, 노랑, 초록을 손으로 칠하고 색이 선 밖으로 번지게 해요."
 swatch: ["#EFE6D2", "#C8372D", "#E8B33A", "#4A8A4A", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ca917e0e"}
 ---

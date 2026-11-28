@@ -4,8 +4,6 @@ dimension: style
 name: "대형 포맷 흑백 풍경"
 summary: "전체 계조를 갖춘 흑백 풍경으로 가까운 바위부터 먼 봉우리까지 선명하고 하늘은 어둡고 입체적이에요."
 swatch: ["#F5F5F3", "#BDBDBA", "#7A7A77", "#3A3A39", "#121212"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"77c42e15"}
 ---

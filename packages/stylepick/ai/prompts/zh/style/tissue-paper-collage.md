@@ -4,8 +4,6 @@ dimension: style
 name: "彩绘薄纸撕贴"
 summary: "绘本动物与物件由手绘彩色薄纸剪撕而成，边缘柔和，笔触肌理清晰可见。"
 swatch: ["#FFFFFF", "#2A2A2A", "#E2463A", "#2F7FC1", "#7CB342"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"16f8f582"}
 ---

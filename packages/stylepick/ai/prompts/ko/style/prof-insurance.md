@@ -4,8 +4,6 @@ dimension: style
 name: "보험"
 summary: "따뜻한 크림색, 차분한 파랑, 부드러운 둥근 형태로 가정의 일상에 가깝게 느껴지는 보장."
 swatch: ["#FBF7F1", "#1E4A6B", "#E8A87C", "#7FA88E", "#5A5F66"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1a0e7a43"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Zócalos de Guatapé"
 summary: "Paneles de cemento pintados en bajorrelieve al pie de muros blancos: animales, frutas, barcas y marcos geométricos en contrastes vivos."
 swatch: ["#F7F5F0", "#E2483D", "#F2C230", "#2F9C8F", "#3456A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8b1362ca"}
 ---

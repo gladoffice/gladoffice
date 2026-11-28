@@ -4,8 +4,6 @@ dimension: style
 name: "Mosaico vietnamita de fragmentos de porcelana"
 summary: "Porcelana rota azul y blanca y de otros colores incrustada en enlucido de cal, en curvas a lo largo de cumbreras y frontones."
 swatch: ["#2C5AA0", "#E9E4D8", "#3E8A63", "#D4A530", "#9A8F7E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6c76467"}
 ---

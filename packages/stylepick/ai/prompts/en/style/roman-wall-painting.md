@@ -4,8 +4,6 @@ dimension: style
 name: "Roman wall painting"
 summary: "Pompeian red and black panels, painted columns and small floating scenes in chalky fresco on cracked plaster."
 swatch: ["#9E2B20", "#1C1A18", "#D9B65C", "#E9DFC9", "#4F6B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

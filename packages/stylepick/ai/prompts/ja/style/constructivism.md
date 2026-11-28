@@ -4,8 +4,6 @@ dimension: style
 name: "構成主義"
 summary: "強い対角線上に赤、黒、クリーム色を置き、網点写真の断片をくさび形や円に切り抜いて加えます。"
 swatch: ["#C8282A", "#1A1A1A", "#EFE6D2", "#8A8A84"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0077ef06"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "호텔"
 summary: "차분한 실내 사진, 따뜻한 중립색 팔레트, 세련된 서체로 편안한 숙박을 전해요."
 swatch: ["#F5F1EA", "#2C2A27", "#B9A48A", "#6E7B6C", "#E3D9CB"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fc07f7b6"}
 ---

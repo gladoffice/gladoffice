@@ -4,8 +4,6 @@ dimension: style
 name: "酒吧"
 summary: "深色木头和黄铜上的低暗琥珀光、背光的酒瓶、墨绿和酒红，老招牌字体，酒单就是主页。"
 swatch: ["#1A1715", "#B5833F", "#25402F", "#6E1F23", "#E8DCC6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"119d0a99"}
 ---

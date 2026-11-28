@@ -4,8 +4,6 @@ dimension: style
 name: "Yurt lattice"
 summary: "Red-painted willow lattice walls and radiating roof poles rising to a round crown, with woven bands in red, ochre and black."
 swatch: ["#B3342B", "#E9DEC7", "#D99A2B", "#2A1F1A", "#8C6B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

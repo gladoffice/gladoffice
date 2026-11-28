@@ -4,8 +4,6 @@ dimension: style
 name: "박물학 삽화"
 summary: "정밀한 잉크 윤곽과 투명 수채로 표본과 세부를 흰 바탕에 도판처럼 배치해요."
 swatch: ["#FBF8F1", "#4E6B3A", "#A3B86C", "#B8574A", "#5A4632"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1040ac7c"}
 ---

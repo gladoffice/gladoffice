@@ -4,8 +4,6 @@ dimension: style
 name: "Toy bricks"
 summary: "The subject built from plastic toy bricks: studded tops, primary colours and the shallow focus of toy photography."
 swatch: ["#F4F4F2", "#D7261E", "#F6C21A", "#1F5FB4", "#2E8B3E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

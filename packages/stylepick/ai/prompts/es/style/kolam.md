@@ -4,8 +4,6 @@ dimension: style
 name: "Sikku kolam sobre retícula de puntos"
 summary: "Líneas blancas de harina de arroz rodean una retícula de puntos formando un único nudo continuo y simétrico sobre un suelo oscuro barrido."
 swatch: ["#2E2A27", "#F4F1EA", "#7A6A58", "#C0492F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8faf9c34"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Suprématisme"
 summary: "Le sujet réduit à des carrés, des barres et un cercle en aplat, qui flottent en biais sur un vaste fond blanc."
 swatch: ["#F4F1EA", "#1B1B1B", "#C8322B", "#2D4FA0", "#E7B934"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"71cc18fd"}
 ---

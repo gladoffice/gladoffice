@@ -4,8 +4,6 @@ dimension: style
 name: "Japandi"
 summary: "Des formes basses et nettes en matières naturelles, grège, argile et anthracite, en équilibre calme dans beaucoup de vide."
 swatch: ["#EFE9E1", "#B8A58C", "#6B5D4F", "#2F2C28", "#8A8F7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"32160d4f"}
 ---

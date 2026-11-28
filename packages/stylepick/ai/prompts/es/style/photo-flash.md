@@ -4,8 +4,6 @@ dimension: style
 name: "Instantánea con flash directo"
 summary: "Flash duro sobre la cámara, sombras marcadas y fondos oscuros, con la energía de una salida nocturna."
 swatch: ["#0E0E10", "#F5F2EC", "#D9382E", "#E8C547", "#6A6A70"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 source: {"prompt":"5367628c"}
 ---

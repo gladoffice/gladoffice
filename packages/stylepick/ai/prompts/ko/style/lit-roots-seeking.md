@@ -4,8 +4,6 @@ dimension: style
 name: "뿌리 찾기 문학"
 summary: "황토 협곡과 동굴집, 마을 어귀의 고목을 흙빛 노랑과 검정의 거친 목판화로 표현해요."
 swatch: ["#E3CFA0", "#B98A4A", "#6B4A2E", "#1F1B17", "#9A9C8A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6a430fb2"}
 ---

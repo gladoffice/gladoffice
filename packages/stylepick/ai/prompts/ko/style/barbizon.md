@@ -4,8 +4,6 @@ dimension: style
 name: "바르비종파"
 summary: "평범한 숲 가장자리와 들판을 부드러운 흐린 날의 빛 아래 흙빛 초록과 갈색으로 야외에서 그린 듯 표현해요."
 swatch: ["#C9C4B0", "#5E6B45", "#7A5A3A", "#3D3A2E", "#A9A48C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aa16eb62"}
 ---

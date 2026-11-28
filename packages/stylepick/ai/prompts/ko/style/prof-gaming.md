@@ -4,8 +4,6 @@ dimension: style
 name: "게임 산업"
 summary: "하나의 세계를 중심으로 구성한 극적인 키 아트, 발광 효과, 어두운 바탕의 굵은 디스플레이 서체."
 swatch: ["#0B0D17", "#1E2240", "#F25C05", "#3DD6D0", "#F2F2F2"]
-winsBack: [glow]
-finish: [matte]
 tier: short
 source: {"prompt":"c0a98148"}
 ---

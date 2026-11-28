@@ -4,8 +4,6 @@ dimension: style
 name: "ミャンマーのカラガ・タペストリー"
 summary: "黒いベルベットに盛り上がる綿入りの形。金属糸で縁取り、スパンコールとガラスビーズで覆う表現。"
 swatch: ["#141212", "#7A1420", "#D4AF4A", "#C9CCD1", "#2F6E5A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"680ad813"}
 ---

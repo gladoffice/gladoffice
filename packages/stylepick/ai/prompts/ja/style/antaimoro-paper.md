@@ -4,8 +4,6 @@ dimension: style
 name: "アンタイモロの花入り紙"
 summary: "樹皮繊維の手漉き紙に乾燥した花や葉を漉き込み、耳のある縁とクリーム色、色あせた花びらの色を見せます。"
 swatch: ["#F2E8D2", "#E0CDA4", "#C98B5A", "#9C6B8E", "#7C8B4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4cfa51e1"}
 ---

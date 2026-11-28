@@ -4,8 +4,6 @@ dimension: style
 name: "Brasserie artisanale"
 summary: "Étiquettes illustrées en couleurs de sérigraphie limitées, un personnage par bière, lettrage manuel épais et une mise en page commune pour tout relier."
 swatch: ["#F4EBD9", "#E2A12B", "#2D6A4F", "#C8442D", "#1E2A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9a8f985c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Université et recherche académique"
 summary: "Couleurs patrimoniales, serif et textures de pierre et de bibliothèque qui portent le poids des longues études."
 swatch: ["#F5F1E8", "#5B1A24", "#1F3A5F", "#B89B5E", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"91253da5"}
 ---

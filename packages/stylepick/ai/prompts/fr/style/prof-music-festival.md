@@ -4,8 +4,6 @@ dimension: style
 name: "Festival de musique"
 summary: "Aplats fluo, affiche de programmation en paliers, un champ au crépuscule et un plan du site illustré."
 swatch: ["#FF4F8B", "#FFD23F", "#2B2D8E", "#1FC2A6", "#F4EFE6"]
-winsBack: []
-finish: [fluorescent]
 tier: short
 source: {"prompt":"51eb7d2b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "심우주"
 summary: "깊은 청흑색 우주, 층을 이룬 성운 하나와 점 같은 별들. 작은 사물 하나가 광대한 규모를 드러내는 장면."
 swatch: ["#07091A", "#1E2A5A", "#7A3E8E", "#E7A86B", "#F4F1E8"]
-winsBack: [glow]
-finish: [gradient]
 tier: short
 source: {"prompt":"d966875b"}
 ---

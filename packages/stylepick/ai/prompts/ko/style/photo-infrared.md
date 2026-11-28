@@ -4,8 +4,6 @@ dimension: style
 name: "적외선 사진"
 summary: "어두운 하늘 아래 흰색이나 분홍 잎을 보여 주는 의사색 적외선으로 익숙한 장소를 꿈처럼 바꿔요."
 swatch: ["#F3E6EE", "#E58FB5", "#1E2A4A", "#F7F4EF", "#6B7C9A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"fbef2065"}
 ---

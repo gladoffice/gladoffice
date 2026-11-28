@@ -4,8 +4,6 @@ dimension: style
 name: "임파스토 유화"
 summary: "두껍게 조형한 유화 물감에 붓과 나이프 자국, 풍부하게 겹친 색을 드러내요."
 swatch: ["#F1E7D2", "#2C3E63", "#D7892E", "#4F7A4A", "#B33A2C"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"92ee6371"}
 ---

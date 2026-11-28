@@ -4,8 +4,6 @@ dimension: style
 name: "마술적 사실주의"
 summary: "차분하고 정밀하게 그린 일상 장면에 누구도 신경 쓰지 않는 불가능한 요소 하나를 조용히 넣어요."
 swatch: ["#D8C9A8", "#6E8CA0", "#B5643E", "#3E4A3A", "#EFE9DC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a148326d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Iznik tile"
 summary: "Tulips, carnations and serrated leaves in cobalt, turquoise and raised tomato red on bright white glazed tiles."
 swatch: ["#F7F6F2", "#1E3F8A", "#3AA6B0", "#C8372D", "#4F8A55"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

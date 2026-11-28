@@ -4,8 +4,6 @@ dimension: style
 name: "等距"
 summary: "三十度等距投影的矢量插画，每个面三种色调，场景像一个整洁的微缩模型。"
 swatch: ["#F4F1EC", "#6C8EBF", "#A7C4A0", "#F2B880", "#3B4A63"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"314d5d8b"}
 ---

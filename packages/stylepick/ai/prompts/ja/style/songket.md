@@ -4,8 +4,6 @@ dimension: style
 name: "ソンケットの錦織"
 summary: "深い色の絹の上に金銀糸を浮かせ、密な幾何学の帯を作る、マレー世界の祝祭の錦織。"
 swatch: ["#5A1424", "#C9A24A", "#1F2F6B", "#E8D9A8", "#141414"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"97db39a0"}
 ---

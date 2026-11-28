@@ -4,8 +4,6 @@ dimension: style
 name: "Céladon incrusté de Goryeo"
 summary: "Une glaçure vert jade sur grès, avec grues, nuages et fleurs incrustés d’engobe blanc et noir."
 swatch: ["#9DB8A4", "#C7D6C4", "#F2F0E6", "#2E3430", "#6F8A78"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f408b20d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "幾何学的抽象"
 summary: "円、半円、長方形、太い棒を、原色と黒で平坦かつ大胆に構成します。"
 swatch: ["#F4F1EA", "#151515", "#D7262E", "#1F4FB3", "#F2C12E"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"88abfa3b"}
 ---

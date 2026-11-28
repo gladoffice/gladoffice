@@ -4,8 +4,6 @@ dimension: style
 name: "광고 대행사"
 summary: "고채도 색면 위의 거대한 문구, 큰 캠페인 이미지, 빠르고 장난스러운 움직임, 단순한 글자 계층를 써요."
 swatch: ["#FFE600", "#111111", "#FFFFFF", "#FF3B30", "#2D5BFF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"71517523"}
 ---

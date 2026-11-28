@@ -4,8 +4,6 @@ dimension: style
 name: "Natural-light editorial photo"
 summary: "Quiet, honest photographs lit by a window, with real materials and soft shadows."
 swatch: ["#F2EEE8", "#3A3632", "#A89F94", "#7C8B74", "#C9A27E"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

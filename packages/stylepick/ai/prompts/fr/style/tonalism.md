@@ -4,8 +4,6 @@ dimension: style
 name: "Tonalisme"
 summary: "Paysages brumeux du crépuscule voilés d’un seul ton doux, contraste faible et bords flous."
 swatch: ["#5C6658", "#8A8F7A", "#B9B49A", "#3E4038", "#C7B98F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2489bc52"}
 ---

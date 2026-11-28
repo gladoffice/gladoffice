@@ -4,8 +4,6 @@ dimension: style
 name: "3D immersive"
 summary: "Des scènes 3D au rendu réaliste, avec une grande profondeur spatiale, une lumière atmosphérique et une douce lueur : des îles flottantes et des structures architecturales suspendues dans un monde vaste et brumeux."
 swatch: ["#0B1026", "#E8ECF8", "#6C5CE7", "#2EC5CE", "#FFB86B"]
-winsBack: [glow]
-finish: [gradient]
 tier: full
 source: {"prompt":"44c227ec"}
 ---

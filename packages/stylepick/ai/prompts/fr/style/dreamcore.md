@@ -4,8 +4,6 @@ dimension: style
 name: "Dreamcore"
 summary: "Un lieu d’enfance ordinaire et un seul élément impossible, halo brumeux et pastels délavés, doux mais inquiétant."
 swatch: ["#F3E6F0", "#BFD8F2", "#F5E7A8", "#D7B3D9", "#9FC7B0"]
-winsBack: [glow]
-finish: [gradient]
 tier: short
 source: {"prompt":"797aac9b"}
 ---

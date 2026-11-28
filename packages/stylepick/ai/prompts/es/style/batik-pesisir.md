@@ -4,8 +4,6 @@ dimension: style
 name: "Batik costero pesisir"
 summary: "Finas líneas de cera dibujadas a mano y rellenos de puntos, con ramos, aves y mariposas en rojos, rosas y verdes vivos sobre fondo claro."
 swatch: ["#F4EBDD", "#C2364A", "#E59BB0", "#4F8A5B", "#7EA6CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"715235d3"}
 ---

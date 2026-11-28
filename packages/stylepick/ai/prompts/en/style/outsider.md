@@ -4,8 +4,6 @@ dimension: style
 name: "Outsider art"
 summary: "Obsessive patterns in ballpoint, coloured pencil and gouache filling every gap, with flat, untrained space."
 swatch: ["#2B2A6B", "#C8372D", "#E8C547", "#2E6B3A", "#F1E9D8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

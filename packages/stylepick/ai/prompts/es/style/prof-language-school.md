@@ -4,8 +4,6 @@ dimension: style
 name: "Escuela de idiomas"
 summary: "Coral, azul cielo y amarillo vivos, formas de globo de diálogo y tipografía redondeada, con cursos organizados como una escalera de niveles."
 swatch: ["#FFFFFF", "#FF6B4A", "#3BA6FF", "#FFD447", "#21324A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"54870fb8"}
 ---

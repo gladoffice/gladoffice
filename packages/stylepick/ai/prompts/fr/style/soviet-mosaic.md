@@ -4,8 +4,6 @@ dimension: style
 name: "Mosaïque moderniste soviétique"
 summary: "Grandes compositions géométriques en mosaïque sur béton : orbites, soleils et vagues, rouge brique, cobalt et ocre."
 swatch: ["#C7392B", "#1E5AA8", "#E8B23A", "#EDE6D6", "#3C3C3C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"075ae70a"}
 ---

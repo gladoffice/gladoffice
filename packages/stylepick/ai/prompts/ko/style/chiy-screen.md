@@ -4,8 +4,6 @@ dimension: style
 name: "치이 갈대 가림막"
 summary: "초원의 갈대를 세워 줄지어 놓고 각각 색 양모실을 감아, 가는 세로줄 사이로 숫양 뿔과 마름모 무늬가 함께 나타나요."
 swatch: ["#D8C08E", "#A3262A", "#D98E2B", "#1E1A18", "#F2E7D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fc6dee10"}
 ---

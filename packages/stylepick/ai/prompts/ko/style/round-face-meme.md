@@ -4,8 +4,6 @@ dimension: style
 name: "동그란 얼굴 밈 스티커"
 summary: "손으로 그린 판다 머리 윤곽에 그려 낸 사진 같은 가상의 사람 얼굴을 붙이고, 과장된 표정에 흑백과 싸구려 빨강 하나로 표현해요."
 swatch: ["#FFFFFF", "#111111", "#FF3B30", "#FFD60A", "#8E8E93"]
-winsBack: [basic-shape-clipart, emoji-icons]
-finish: [matte]
 tier: short
 source: {"prompt":"218ea4da"}
 ---

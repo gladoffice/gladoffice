@@ -4,8 +4,6 @@ dimension: style
 name: "Escuela de Heidelberg"
 summary: "Luz de plein air ardiente y deslumbrante sobre hierba seca y eucaliptos: paja rubia, sombras lilas y bruma azul lejana."
 swatch: ["#E9D6A3", "#C9A56A", "#A8A7C9", "#6F8A7A", "#8FB2D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d48fce08"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "コミックと3Dのハイブリッド"
 summary: "影に網点とハッチング、色版のずれ、手描きのインク輪郭と効果を加え、印刷物のように見せる3Dシーンです。"
 swatch: ["#1B1E3C", "#F2385A", "#F5D442", "#3ED6E8", "#F2F2F2"]
-winsBack: []
-finish: [matte, fluorescent]
 tier: short
 source: {"prompt":"b23f9837"}
 ---

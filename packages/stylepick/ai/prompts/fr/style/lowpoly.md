@@ -4,8 +4,6 @@ dimension: style
 name: "Low poly"
 summary: "Une 3D à facettes, faite de quelques centaines de triangles en ombrage plat, sous un ciel en dégradé doux."
 swatch: ["#F6D7C3", "#A9C6E8", "#5E8C6A", "#E59A6C", "#3C4F6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1a8a887e"}
 ---

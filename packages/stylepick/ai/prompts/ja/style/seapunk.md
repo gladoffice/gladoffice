@@ -4,8 +4,6 @@ dimension: style
 name: "シーパンク"
 summary: "2010年代初頭のウェブ美学。水色の水面テクスチャ、イルカ、貝殻、光沢のある3Dレンダーをターコイズとネオングリーンで表現。"
 swatch: ["#19E3D2", "#7FFFD4", "#39FF88", "#2A6BFF", "#F2F7FF"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"5b520eff"}
 ---

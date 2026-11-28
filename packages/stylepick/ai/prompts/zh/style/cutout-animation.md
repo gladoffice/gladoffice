@@ -4,8 +4,6 @@ dimension: style
 name: "东欧剪纸动画"
 summary: "带关节的剪纸拼件，有纹理的纸与布，砖红、墨绿和赭黄，民间式的奇趣。"
 swatch: ["#D9C9A3", "#9C3D2E", "#4E6E58", "#C68A3A", "#2F2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0fb95b78"}
 ---

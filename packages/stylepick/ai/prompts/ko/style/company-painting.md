@@ -4,8 +4,6 @@ dimension: style
 name: "컴퍼니 회화"
 summary: "단색 크림색 종이에 새, 식물 또는 동물 하나를 놓고, 세밀화의 가는 붓질과 부드러운 수채 명암으로 박물화처럼 정확하게 그려요."
 swatch: ["#F2EAD6", "#5E7A45", "#A8472F", "#C9A24A", "#3E4A6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ff2a7c0c"}
 ---

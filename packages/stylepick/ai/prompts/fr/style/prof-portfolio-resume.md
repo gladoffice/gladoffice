@@ -4,8 +4,6 @@ dimension: style
 name: "Portfolio et CV"
 summary: "Une colonne claire, un nom bien affirmé, une couleur d’accent et quelques projets racontés en courts récits."
 swatch: ["#FFFFFF", "#1C1C1E", "#C2410C", "#E7E5E0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"10f1d3d3"}
 ---

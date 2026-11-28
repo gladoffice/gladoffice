@@ -4,8 +4,6 @@ dimension: style
 name: "グーギー建築"
 summary: "上向きに反る屋根、ブーメラン形を掲げる支柱、星の光芒の看板を持つロードサイド建築。強い青空にターコイズとコーラルが映えます。"
 swatch: ["#3FB8AF", "#F26B5B", "#F7F3E8", "#F2B134", "#2E4A62"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a659800d"}
 ---

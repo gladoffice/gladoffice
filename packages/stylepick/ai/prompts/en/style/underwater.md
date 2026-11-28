@@ -4,8 +4,6 @@ dimension: style
 name: "Underwater dreamscape"
 summary: "Layered teal-to-deep-blue water, rippling caustic light, drifting particles and soft rays from above."
 swatch: ["#0B2A4A", "#0F5E7A", "#2FA3A8", "#9FDCD6", "#E8F4EF"]
-winsBack: []
-finish: [gradient]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "ペルシャ細密画"
 summary: "傾けた遠近表現、緻密な模様、ラピスブルーと金、繊細な庭園風景です。"
 swatch: ["#F3E9D2", "#1F3F7A", "#C9A24A", "#B5452B", "#4F7B5A"]
-winsBack: []
-finish: [metallic]
 tier: full
 source: {"prompt":"7eeee8de"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Dansaekhwa"
 summary: "One near-neutral colour built up by repeated hand marks across the whole surface, with no focal object."
 swatch: ["#F1EDE4", "#D8D1C2", "#A39B8B", "#5E5A54", "#2F3B4C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

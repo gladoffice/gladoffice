@@ -4,8 +4,6 @@ dimension: style
 name: "Baltic weaving"
 summary: "Fine red geometric signs woven into white linen: diamonds, eight-point stars and sun rosettes in narrow repeating bands."
 swatch: ["#F2EEE4", "#B22A2A", "#7A1F1F", "#D8CDB8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

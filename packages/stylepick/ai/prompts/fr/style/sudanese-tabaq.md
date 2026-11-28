@@ -4,8 +4,6 @@ dimension: style
 name: "Vannerie tabaq du Soudan"
 summary: "Cloches et plateaux en spirale de feuilles de palmier, zigzags concentriques rouges, violets, verts et orange."
 swatch: ["#D8BE8A", "#C2362F", "#5B2C6F", "#3C8A4A", "#E37B2D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"586fe16f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ランドスケープ設計"
 summary: "航空写真、植栽越しの目線の写真、柔らかなハッチングの配置図。現地の緑、石、土の色でまとめます。"
 swatch: ["#F1EFE6", "#5E7F4E", "#A5B58A", "#8C7A62", "#4C6E7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"67055110"}
 ---

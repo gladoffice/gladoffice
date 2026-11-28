@@ -4,8 +4,6 @@ dimension: style
 name: "Web temprana"
 summary: "Fondos estrellados en mosaico, clip art de bordes duros, botones grises biselados y aspecto de GIF de baja resolución con tramado."
 swatch: ["#000080", "#C0C0C0", "#FFFF00", "#00FFFF", "#FF00FF"]
-winsBack: [emoji-icons, hard-offset-shadow]
-finish: [matte]
 tier: short
 source: {"prompt":"2989639d"}
 ---

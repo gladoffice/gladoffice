@@ -4,8 +4,6 @@ dimension: style
 name: "Paisaje azul y verde"
 summary: "Montañas de contornos nítidos rellenas de azurita y malaquita sobre seda cálida, con crestas doradas y bandas de nubes blancas."
 swatch: ["#2E6E8E", "#3F8E6A", "#C9A24A", "#E7DCC4", "#7A5A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"059245d4"}
 ---

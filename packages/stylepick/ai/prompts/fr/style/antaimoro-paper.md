@@ -4,8 +4,6 @@ dimension: style
 name: "Papier antaimoro"
 summary: "Un papier artisanal en fibre d’écorce où sont pressées des fleurs et feuilles séchées, bords frangés, crème et couleurs de pétales passées."
 swatch: ["#F2E8D2", "#E0CDA4", "#C98B5A", "#9C6B8E", "#7C8B4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4cfa51e1"}
 ---

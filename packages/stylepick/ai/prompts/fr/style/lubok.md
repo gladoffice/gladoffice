@@ -4,8 +4,6 @@ dimension: style
 name: "Loubok"
 summary: "Des contours noirs grossiers gravés sur bois, coloriés à la main en rouge, jaune et vert qui débordent du trait."
 swatch: ["#EFE6D2", "#C8372D", "#E8B33A", "#4A8A4A", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ca917e0e"}
 ---

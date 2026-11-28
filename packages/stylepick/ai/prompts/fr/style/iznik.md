@@ -4,8 +4,6 @@ dimension: style
 name: "Céramique d’Iznik"
 summary: "Tulipes, œillets et feuilles dentelées en cobalt, turquoise et rouge tomate en relief sur carreaux d’un blanc éclatant."
 swatch: ["#F7F6F2", "#1E3F8A", "#3AA6B0", "#C8372D", "#4F8A55"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"014b6bb3"}
 ---

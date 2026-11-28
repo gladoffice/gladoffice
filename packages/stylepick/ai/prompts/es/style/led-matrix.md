@@ -4,8 +4,6 @@ dimension: style
 name: "Pantalla LED de matriz de puntos"
 summary: "Una cuadrícula de LED redondos sobre un panel negro, con el motivo iluminado en dos o tres colores vivos y un halo suave."
 swatch: ["#000000", "#1A1A1A", "#FF3B30", "#FFB800", "#34C759"]
-winsBack: [glow, pure-black]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"2c404058"}
 ---

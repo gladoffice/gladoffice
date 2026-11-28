@@ -4,8 +4,6 @@ dimension: style
 name: "Nature morte du Siècle d’or hollandais"
 summary: "Des objets au bord d’une table qui surgissent d’un brun presque noir, éclairés par une fenêtre, chaque reflet et chaque goutte peints."
 swatch: ["#14110D", "#5A4630", "#C9A05A", "#8E2A1E", "#E8E0CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f80a2a94"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Ficción climática"
 summary: "Una calle urbana inundada al mediodía, barcas atadas a farolas, paredes manchadas de sal y huertos en azoteas entre la calima."
 swatch: ["#ECE7DA", "#A9B8B5", "#5E7F86", "#C4A574", "#3A4246"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b11f5f93"}
 ---

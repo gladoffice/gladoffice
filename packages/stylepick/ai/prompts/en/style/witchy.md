@@ -4,8 +4,6 @@ dimension: style
 name: "Cozy witch"
 summary: "A lived-in cottage workroom of dried herbs, bottles and candles in amber light and dusky purple."
 swatch: ["#2E2438", "#5B4A6B", "#8A9A6B", "#C79A5B", "#EADBC4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

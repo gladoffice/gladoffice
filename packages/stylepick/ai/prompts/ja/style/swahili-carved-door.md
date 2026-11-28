@@ -4,8 +4,6 @@ dimension: style
 name: "スワヒリの彫刻扉"
 summary: "白いサンゴ石の壁に、蓮、鎖、魚のうろこの帯を深く彫った重厚な濃色硬木の扉を設け、真鍮の鋲を打ちます。"
 swatch: ["#3B2416", "#6B4226", "#B8893A", "#EDE6D6", "#8C8478"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"b25de491"}
 ---

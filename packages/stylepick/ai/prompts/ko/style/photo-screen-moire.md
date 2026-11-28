@@ -4,8 +4,6 @@ dimension: style
 name: "모니터를 찍은 사진"
 summary: "그림을 표시한 모니터를 휴대폰으로 찍은 사진이에요. 모아레 물결, 드러난 RGB 서브픽셀 격자, 반사광, 사다리꼴 기울기와 베젤 일부로 표현해요."
 swatch: ["#16181D", "#3C5BD9", "#D94AC8", "#3FD66A", "#D9DDE3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b90beaf0"}
 ---

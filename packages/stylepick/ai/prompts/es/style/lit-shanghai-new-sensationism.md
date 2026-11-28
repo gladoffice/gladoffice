@@ -4,8 +4,6 @@ dimension: style
 name: "Nueva sensibilidad de Shanghái"
 summary: "Un salón de baile y una calle nocturna de neón del Shanghái de los años treinta, metales, coches de carreras y puertas giratorias en montaje inclinado."
 swatch: ["#0F0E10", "#C9A24A", "#D5302E", "#2F5D8A", "#EDE4D0"]
-winsBack: [cyan-neon-on-black]
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"9b2bec53"}
 ---

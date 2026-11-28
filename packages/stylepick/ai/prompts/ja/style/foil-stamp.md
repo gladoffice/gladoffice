@@ -4,8 +4,6 @@ dimension: style
 name: "箔押し"
 summary: "厚いマット紙に金や銅の箔をくっきり押し込みます。平坦な地に、鋭い金属の線や形が光を拾います。"
 swatch: ["#14213D", "#C9A44C", "#E9D9A6", "#F4EFE6", "#8C5A3C"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0422d7c5"}
 ---

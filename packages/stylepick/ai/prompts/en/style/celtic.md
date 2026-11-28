@@ -4,8 +4,6 @@ dimension: style
 name: "Celtic interlace"
 summary: "Endless knot bands woven over and under, with spirals and elongated animals, set in panels."
 swatch: ["#EDE3CC", "#2F5A3E", "#A33A2B", "#C5A045", "#1F1A16"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Marqueterie de nacre levantine"
 summary: "Noyer sombre incrusté de minuscules pièces de nacre, d’os et de bois clair, en étoiles, chevrons et bordures."
 swatch: ["#4A2F1E", "#EDE8DF", "#CFC8D8", "#D9CDB4", "#241812"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"1ef56497"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Acrylique pop en aplats"
 summary: "Des aplats opaques et vifs aux bords nets comme masqués, une légère trace de pinceau, aucun fondu."
 swatch: ["#FF5A5F", "#FFC93C", "#2EC4B6", "#3A86FF", "#FDF6EC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c0ffd687"}
 ---

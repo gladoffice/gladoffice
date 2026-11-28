@@ -4,8 +4,6 @@ dimension: style
 name: "Ci de la dinastía Song, escuela heroica"
 summary: "Un gran río bajo acantilados imponentes, con viento que desgarra las olas, pintado con tinta húmeda y audaz."
 swatch: ["#ECE6D8", "#1E1E1E", "#5C5F5A", "#8A3A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7569f862"}
 ---

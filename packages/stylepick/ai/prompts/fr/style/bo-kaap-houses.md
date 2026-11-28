@@ -4,8 +4,6 @@ dimension: style
 name: "Maisons peintes du Bo-Kaap"
 summary: "Des rangées de maisons mitoyennes à toit plat, vert citron, rose, turquoise et jaune saturés, filets blancs, rue pavée sous un soleil dur."
 swatch: ["#B7D433", "#F06BA8", "#2EC4C9", "#F7D33C", "#F8F8F4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6acc4557"}
 ---

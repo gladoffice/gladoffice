@@ -4,8 +4,6 @@ dimension: style
 name: "Circuit imprimé"
 summary: "Le sujet tracé en pistes de cuivre sur une carte verte, lignes droites coudées à 45 degrés, terminées par des pastilles."
 swatch: ["#0F5132", "#1E7A4C", "#C8A25A", "#E8E4D8", "#2B2B2B"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0f3d7ee8"}
 ---

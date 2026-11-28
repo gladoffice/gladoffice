@@ -4,8 +4,6 @@ dimension: style
 name: "Logistics"
 summary: "One strong colour, containers, trucks and maps, with arrows and routes that show movement."
 swatch: ["#F5F5F2", "#1A1A1A", "#E8540E", "#5B6670"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

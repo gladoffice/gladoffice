@@ -4,8 +4,6 @@ dimension: style
 name: "Jamdani"
 summary: "Une mousseline tissée main, presque transparente, où flottent de petites fleurs et des vrilles en diagonale sur fond blanc, gris ou indigo pâle."
 swatch: ["#F2F0EA", "#C9CED6", "#3F4D73", "#B9A06A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dc7d9a7e"}
 ---

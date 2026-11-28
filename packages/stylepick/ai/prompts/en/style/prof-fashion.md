@@ -4,8 +4,6 @@ dimension: style
 name: "Fashion"
 summary: "Oversized photography, extreme typographic contrast and wide white space, changing every season."
 swatch: ["#FFFFFF", "#0A0A0A", "#E8E2D9", "#C2412D"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

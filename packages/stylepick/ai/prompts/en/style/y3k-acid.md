@@ -4,8 +4,6 @@ dimension: style
 name: "Y3K acid design"
 summary: "Liquid chrome blobs and sharp tattoo-like spikes in acid lime and silver on near-black, with a hyperpop album-cover feel."
 swatch: ["#0A0A0B", "#C6FF00", "#C0C4CC", "#F2F3F5", "#4E535A"]
-winsBack: [cyan-neon-on-black]
-finish: [chrome, fluorescent]
 tier: short
 ---
 

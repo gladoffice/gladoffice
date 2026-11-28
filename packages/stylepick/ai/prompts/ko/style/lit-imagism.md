@@ -4,8 +4,6 @@ dimension: style
 name: "이미지즘"
 summary: "단단하고 선명한 빛 아래 정확한 이미지 하나를 두고 날카로운 가장자리, 단순한 바탕, 무장식으로 표현해요."
 swatch: ["#F5F4F0", "#222222", "#7D8A8F", "#B23B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2c7afaed"}
 ---

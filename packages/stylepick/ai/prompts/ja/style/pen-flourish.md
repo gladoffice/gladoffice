@@ -4,8 +4,6 @@ dimension: style
 name: "ペンの装飾フローリッシュ"
 summary: "柔軟なペンの大きな曲線で鳥、白鳥、渦巻きを描き、下りは太く、上りは髪の毛ほど細くします。"
 swatch: ["#F5EFE1", "#14110F", "#5A4632", "#B08D57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"19024c13"}
 ---

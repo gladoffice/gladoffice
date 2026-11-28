@@ -4,8 +4,6 @@ dimension: style
 name: "ゴシック"
 summary: "垂直に伸びる尖頭アーチ、錬鉄、黒いレース。月光とろうそくの光の下で、黒に深いクリムゾンを添えます。"
 swatch: ["#0F0D12", "#3A0E16", "#7A1E2A", "#4A4652", "#D8D2C8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e1fe22db"}
 ---

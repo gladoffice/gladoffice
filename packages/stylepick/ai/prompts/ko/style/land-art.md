@@ -4,8 +4,6 @@ dimension: style
 name: "대지미술"
 summary: "광활하게 열린 풍경에 돌, 흙, 풀로 만든 크고 단순한 형태 하나를 놓고 위에서 바라봐요."
 swatch: ["#C9B38A", "#7A6A55", "#5E6E5A", "#A8B4BC", "#3A3530"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b8c954cb"}
 ---

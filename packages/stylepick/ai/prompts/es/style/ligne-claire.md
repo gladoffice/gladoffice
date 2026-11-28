@@ -4,8 +4,6 @@ dimension: style
 name: "Línea clara"
 summary: "Contornos limpios uniformes, color plano y fondos detallados, sin tramado ni sombras."
 swatch: ["#FBF8F1", "#1F1F1F", "#2E6DB4", "#E2B53E", "#C8473A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"fef4d9aa"}
 ---

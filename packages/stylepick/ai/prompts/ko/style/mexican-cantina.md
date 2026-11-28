@@ -4,8 +4,6 @@ dimension: style
 name: "멕시코 칸티나 그래픽"
 summary: "오래된 인쇄 카드 놀이 같은 검은 윤곽의 평면 그림에 파펠 피카도 색과 회벽이 드러날 만큼 닳은 페인트를 써요."
 swatch: ["#F2E6CC", "#C8102E", "#0F7B6C", "#F2A900", "#1B1B1B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"068eff72"}
 ---

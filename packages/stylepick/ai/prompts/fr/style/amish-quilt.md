@@ -4,8 +4,6 @@ dimension: style
 name: "Quilt amish"
 summary: "De grands blocs de laine ou coton uni aux tons profonds sur fond noir, couverts d’un matelassage fin et serré à la main."
 swatch: ["#1C1A1E", "#5B2A4E", "#1F5E63", "#7A1F2B", "#4F5F2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4ca6bb28"}
 ---

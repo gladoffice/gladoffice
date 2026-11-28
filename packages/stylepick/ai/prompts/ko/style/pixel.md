@@ -4,8 +4,6 @@ dimension: style
 name: "16비트 픽셀 아트"
 summary: "눈에 보이는 정사각형 픽셀, 열여섯 가지 색, 디더링 그라데이션으로 1990년대 중반 게임을 떠올리게 해요."
 swatch: ["#1B1D2B", "#F4E9C8", "#E25A3C", "#3F8CD6", "#6FBF5B"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: full
 source: {"prompt":"ed559e69"}
 ---

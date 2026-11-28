@@ -4,8 +4,6 @@ dimension: style
 name: "Enamel sign"
 summary: "Vitreous enamel on steel: glossy flat colours, rounded corners, a rolled border and a few chips showing dark metal."
 swatch: ["#F1ECDF", "#1C2430", "#1F4F8C", "#C8312B", "#F0C419"]
-winsBack: [svg-illustration]
-finish: [metallic]
 tier: short
 ---
 

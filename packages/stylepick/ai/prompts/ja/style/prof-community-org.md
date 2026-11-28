@@ -4,8 +4,6 @@ dimension: style
 name: "地域団体"
 summary: "コルクボードの2色刷りチラシ、手描きの地域地図、切り取り式のタブ。近隣の人が近隣の人のために安価に作ります。"
 swatch: ["#F4F0E6", "#FF6F59", "#2D5DA8", "#F2C14E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c925800d"}
 ---

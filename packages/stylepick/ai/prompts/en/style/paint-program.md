@@ -4,8 +4,6 @@ dimension: style
 name: "Early paint-program drawing"
 summary: "Wobbly mouse lines, bucket fills and spray-can dots in bright default colours on a white canvas."
 swatch: ["#FFFFFF", "#000000", "#FF0000", "#0000FF", "#FFFF00"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 ---
 

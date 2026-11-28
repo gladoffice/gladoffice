@@ -4,8 +4,6 @@ dimension: style
 name: "공필화"
 summary: "비단 위에 정밀한 먹 윤곽선을 그리고 광물 안료를 겹쳐 채색하는 섬세하고 정확한 표현."
 swatch: ["#EFE6D2", "#2F2A24", "#B5452B", "#3F7C6B", "#C9A45C"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"83604ef0"}
 ---

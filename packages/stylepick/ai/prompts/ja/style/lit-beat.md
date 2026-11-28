@@ -4,8 +4,6 @@ dimension: style
 name: "ビート・ジェネレーション"
 summary: "ざらついた白黒のスナップで道や深夜のクラブ、タイプ原稿を捉え、落ち着かない未完のエネルギーを示します。"
 swatch: ["#EDE8DD", "#1C1C1C", "#6E6A63", "#A8402E", "#C9A15B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"82dd585c"}
 ---

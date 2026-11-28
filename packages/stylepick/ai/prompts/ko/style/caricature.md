@@ -4,8 +4,6 @@ dimension: style
 name: "캐리커처"
 summary: "주제의 가장 두드러진 특징을 크게 과장하고 탄력 있는 잉크 선과 자유로운 단색 담채로 표현해요."
 swatch: ["#FBF6EC", "#1E1B18", "#E8B07A", "#D9534F", "#6FA8DC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d0871613"}
 ---

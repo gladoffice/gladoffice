@@ -4,8 +4,6 @@ dimension: style
 name: "Polish poster school"
 summary: "One surreal visual metaphor that fuses two ideas into a single form, painted by hand, with unsettling wit."
 swatch: ["#E9E0CC", "#C0392B", "#1C1C1C", "#5B6E4F", "#D9A441"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Bouteilles de sable coloré"
 summary: "Petites bouteilles de verre remplies de sables colorés en strates ondulées formant dunes, ciel et palmiers."
 swatch: ["#C2573A", "#D9A45A", "#F0DEC0", "#6FA8C9", "#6B3B26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc0c546a"}
 ---

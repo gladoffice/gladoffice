@@ -4,8 +4,6 @@ dimension: style
 name: "고딕 스톱모션"
 summary: "가늘고 긴 인형, 줄무늬, 비뚤어진 건축, 달빛 같은 청회색 팔레트로 기묘하고 으스스한 분위기를 만들어요."
 swatch: ["#1A1E26", "#9AA5B4", "#D8DEE6", "#5E4B6B", "#C9A24A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"41f57c97"}
 ---

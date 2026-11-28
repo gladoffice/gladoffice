@@ -4,8 +4,6 @@ dimension: style
 name: "ガラの絞り染め"
 summary: "綿のダマスクを縛り、縫い、蝋で防染して、鮮やかな色を重ね染めします。放射状の円、大理石状の渦、にじんだ絞りの縁が特徴です。"
 swatch: ["#2B3A8C", "#D9462B", "#F2B630", "#6A2A6E", "#F3EDE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e3d1d68f"}
 ---

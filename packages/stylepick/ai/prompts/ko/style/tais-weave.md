@@ -4,8 +4,6 @@ dimension: style
 name: "티모르 타이스 직조"
 summary: "허리 베틀로 짠 면에 빨강, 남색, 검정의 긴 줄무늬를 넣고 갈고리와 마름모의 좁은 이카트 띠를 사이에 배치해요."
 swatch: ["#8B2323", "#1F2A4D", "#141414", "#EDE4D0", "#C58A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b9c69ec7"}
 ---

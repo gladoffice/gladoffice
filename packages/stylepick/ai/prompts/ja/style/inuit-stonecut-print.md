@@ -4,8 +4,6 @@ dimension: style
 name: "イヌイットの石彫版画"
 summary: "石版とステンシルで刷る北極の動物の平面的なシルエット。黒に1、2色の柔らかな色を添え、紙の余白を広く残す表現。"
 swatch: ["#F2EEE4", "#1E1E1E", "#3E6E8E", "#C2563A", "#9BA88A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6ac8880d"}
 ---

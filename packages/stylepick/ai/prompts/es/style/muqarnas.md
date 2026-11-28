@@ -4,8 +4,6 @@ dimension: style
 name: "Bóvedas de mocárabes"
 summary: "Niveles de pequeñas celdas cóncavas en panal que ascienden hasta formar una cúpula, en yeso tallado con sombras escalonadas."
 swatch: ["#EEE6D6", "#6F6A62", "#3E8E8A", "#C5A35A", "#2B4C8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5f38a9e4"}
 ---

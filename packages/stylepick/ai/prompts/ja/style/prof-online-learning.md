@@ -4,8 +4,6 @@ dimension: style
 name: "オンライン学習"
 summary: "すっきりしたUI、進捗の可視化、明るいフラットイラストで、次のレッスンを明確にします。"
 swatch: ["#FFFFFF", "#F5F7FA", "#1D2B53", "#2BB673", "#FFB547"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c7262a9c"}
 ---

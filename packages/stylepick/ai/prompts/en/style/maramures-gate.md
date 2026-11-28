@@ -4,8 +4,6 @@ dimension: style
 name: "Maramureș carved gates"
 summary: "Massive weathered oak gateways under small shingle roofs, the posts carved top to bottom with rope bands, sun rosettes and zigzags."
 swatch: ["#6B5A45", "#A69378", "#3E3326", "#C7BBA4", "#5F6E4A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

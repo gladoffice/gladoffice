@@ -4,8 +4,6 @@ dimension: style
 name: "アナログホラー"
 summary: "劣化したビデオテープに映る日常の場所です。トラッキング線、色にじみ、テープノイズの中に、小さな違和感が1つあります。"
 swatch: ["#1A1B1F", "#3D4A5C", "#7A8C7E", "#C9C2A8", "#B3261E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"89983312"}
 ---

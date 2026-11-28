@@ -4,8 +4,6 @@ dimension: style
 name: "Talla en esteatita de Mbigou"
 summary: "Piedra blanda pulida a mano en gris, verde y rosa, con vetas naturales que atraviesan formas simplificadas y redondeadas."
 swatch: ["#8E948A", "#B9A79A", "#5E6B5A", "#D8D2C6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a2b4e874"}
 ---

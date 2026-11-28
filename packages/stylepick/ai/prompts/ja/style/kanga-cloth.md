@@ -4,8 +4,6 @@ dimension: style
 name: "カンガ布"
 summary: "プリントされた長方形の綿布。広い柄の縁、反復模様や大きなメダリオンの中央部、鮮やかなベタ色、格言のための空の帯。"
 swatch: ["#141414", "#C8202F", "#F2C230", "#14805E", "#F6F1E4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fd4dd534"}
 ---

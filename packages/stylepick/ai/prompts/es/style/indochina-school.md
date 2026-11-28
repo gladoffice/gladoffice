@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura sobre seda de la escuela de Indochina"
 summary: "Aguadas suaves y translúcidas sobre seda fina: verdes apagados, rosas y tierra de sombra clara, estanques de lotos y bambú bajo una luz tranquila."
 swatch: ["#D8E0C8", "#E9C9C2", "#A89A7E", "#6E8A70", "#F3EEE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"67b989fd"}
 ---

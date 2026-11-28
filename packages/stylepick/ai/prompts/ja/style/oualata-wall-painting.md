@@ -4,8 +4,6 @@ dimension: style
 name: "ワラタの壁面装飾"
 summary: "赤土色の渦巻きやロゼットを彩色と浅い浮彫りで表し、白壁の出入口や壁龕を厳密な対称形で囲みます。"
 swatch: ["#F2E8D5", "#A8432A", "#7A2E1E", "#D9B27C"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"b8a64cbf"}
 ---

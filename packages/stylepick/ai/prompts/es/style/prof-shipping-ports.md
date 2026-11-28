@@ -4,8 +4,6 @@ dimension: style
 name: "Transporte marítimo y puertos"
 summary: "Azul marino profundo, naranja de señalización y gris acero, contenedores apilados vistos desde arriba y grandes cifras de rutas en composiciones horizontales amplias."
 swatch: ["#0D2B45", "#E8582A", "#C9D3DB", "#3A86B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b5a72821"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ヴェイパーウェイヴ"
 summary: "パステルピンクと青緑、大理石の胸像、グリッドの床、夕焼けのグラデーション、グリッチを帯びた1990年代のコンピューターグラフィックスで表現します。"
 swatch: ["#2A1B3D", "#FF8ED4", "#7DF9FF", "#F8F5FF", "#6B5BD6"]
-winsBack: [ai-purple, gradient-text]
-finish: [gradient, iridescent]
 tier: full
 source: {"prompt":"fadeee72"}
 ---

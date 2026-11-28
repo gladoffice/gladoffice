@@ -4,8 +4,6 @@ dimension: style
 name: "골든아워 역광"
 summary: "대상 뒤의 낮은 태양이 따뜻한 안개, 빛나는 윤곽, 카메라 쪽으로 긴 그림자를 만들어요."
 swatch: ["#F6C77A", "#E39A4B", "#B4673A", "#5B4636", "#F8E6C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"62a934c0"}
 ---

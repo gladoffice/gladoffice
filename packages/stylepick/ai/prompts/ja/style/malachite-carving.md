@@ -4,8 +4,6 @@ dimension: style
 name: "マラカイト彫刻"
 summary: "淡いミントから黒に近い色までの同心円状の縞を持つ緑の石を磨き、単純で丸みのある形に彫ります。"
 swatch: ["#0F3B2A", "#1F7A4F", "#5FBF8C", "#B8E6CC", "#F2F0EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f13966d"}
 ---

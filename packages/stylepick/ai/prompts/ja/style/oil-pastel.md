@@ -4,8 +4,6 @@ dimension: style
 name: "オイルパステル"
 summary: "白い紙に鮮やかな色の厚い蝋質の筆跡を重ねて擦り合わせ、引っかいた線と大胆で単純な形を描きます。"
 swatch: ["#F7F4EE", "#E6392F", "#F5B700", "#1F7A8C", "#2E2A6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5b7652b6"}
 ---

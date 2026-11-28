@@ -4,8 +4,6 @@ dimension: style
 name: "베잘렐 화파"
 summary: "20세기 초 금속 세공과 덩굴·석류를 그린 잉크 테두리를 모래색, 올리브색, 오래된 황동색으로 표현한 양식."
 swatch: ["#EFE4CC", "#8A5A2B", "#3E5C4A", "#B08D57", "#6B2E2A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"5f276050"}
 ---

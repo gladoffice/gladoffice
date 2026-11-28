@@ -4,8 +4,6 @@ dimension: style
 name: "호흘로마"
 summary: "따뜻한 금빛 래커 바탕 위에 빨강과 검정으로 휘감기는 열매, 잎, 풀의 곡선을 그린 표현."
 swatch: ["#D4A017", "#C1272D", "#161210", "#3B6E3B"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"e02ca716"}
 ---

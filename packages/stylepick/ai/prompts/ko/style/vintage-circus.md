@@ -4,8 +4,6 @@ dimension: style
 name: "빈티지 서커스"
 summary: "빨강과 크림색의 큰 천막 줄무늬, 금빛 소용돌이 장식, 간판 전구, 채색 마차를 옛 포스터 색으로 표현해요."
 swatch: ["#B3202A", "#F3E6C8", "#D9A43A", "#1E3A6B", "#2B1F1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"eae601a7"}
 ---

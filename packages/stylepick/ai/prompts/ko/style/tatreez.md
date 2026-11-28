@@ -4,8 +4,6 @@ dimension: style
 name: "타트리즈 자수"
 summary: "검정이나 천연색 리넨 위에 짙은 빨강 십자수로 팔각별, 사이프러스, 계단식 마름모를 촘촘한 패널로 수놓아요."
 swatch: ["#1C1A1A", "#A3202A", "#E9E1D0", "#2F5D3A", "#C79A3B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"27b9f1a8"}
 ---

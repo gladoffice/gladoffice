@@ -4,8 +4,6 @@ dimension: style
 name: "Chalkboard"
 summary: "White and pastel chalk on a dark green board: dusty lines, broad side strokes and faint erased ghosts."
 swatch: ["#2F3E36", "#F2F0E6", "#E8C76A", "#E79A9A", "#9CC7E0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

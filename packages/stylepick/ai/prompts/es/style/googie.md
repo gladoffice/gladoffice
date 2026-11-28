@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura Googie"
 summary: "Edificios de carretera con techos elevados, pilonos con formas de bumerán y letreros de estrellas radiantes en turquesa y coral bajo un cielo azul intenso."
 swatch: ["#3FB8AF", "#F26B5B", "#F7F3E8", "#F2B134", "#2E4A62"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a659800d"}
 ---

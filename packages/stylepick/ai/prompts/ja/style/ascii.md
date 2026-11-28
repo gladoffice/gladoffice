@@ -4,8 +4,6 @@ dimension: style
 name: "ASCIIアート"
 summary: "暗い画面に等幅文字で場面を描き、字形の密度で明暗を表します。"
 swatch: ["#0C0F0C", "#33FF66", "#1E8F3E", "#FFB000"]
-winsBack: [mono-costume]
-finish: [matte]
 tier: short
 source: {"prompt":"29c3261b"}
 ---

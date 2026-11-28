@@ -4,8 +4,6 @@ dimension: style
 name: "Casual mobile game"
 summary: "Chunky glossy 3D toys in candy colours, one bouncy object centred with clear space around it."
 swatch: ["#FFD23F", "#FF6B9A", "#4CC9F0", "#7BE07B", "#FFFFFF"]
-winsBack: []
-finish: [gradient]
 tier: short
 ---
 

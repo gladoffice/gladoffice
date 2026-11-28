@@ -4,8 +4,6 @@ dimension: style
 name: "Telecomunicaciones"
 summary: "Un color de marca vivo y plano sobre blanco, tipografía redondeada, grandes cifras de precios y conexiones dibujadas con líneas y puntos."
 swatch: ["#FFFFFF", "#E5202E", "#1C1C22", "#F1F1F3", "#FFB81C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9ef84bbc"}
 ---

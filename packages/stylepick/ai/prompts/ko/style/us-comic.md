@@ -4,8 +4,6 @@ dimension: style
 name: "미국 코믹북"
 summary: "끝이 가늘어지는 굵은 검은 잉크선, 과장된 원근감, 원색 단색 면 위의 벤데이 도트 망점이 특징이에요."
 swatch: ["#E8DFC8", "#D62828", "#1D4E89", "#F7C548", "#111111"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"413949e6"}
 ---

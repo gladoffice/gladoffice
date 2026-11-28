@@ -4,8 +4,6 @@ dimension: style
 name: "Animaux et vétérinaire"
 summary: "Fonds chauds et clairs, une couleur gaie, des formes arrondies et des animaux photographiés de près, à leur hauteur."
 swatch: ["#FFF6E9", "#F29E4C", "#3E8E7E", "#2D3142", "#FFD6A5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"692d4578"}
 ---

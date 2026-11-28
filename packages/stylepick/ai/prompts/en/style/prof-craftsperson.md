@@ -4,8 +4,6 @@ dimension: style
 name: "Independent craftsperson"
 summary: "Process photographs of hands and tools in raking light, natural material colours and one handmade mark."
 swatch: ["#EFE7DA", "#8A5A3C", "#3B3A36", "#A3A07A", "#D7C3A3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

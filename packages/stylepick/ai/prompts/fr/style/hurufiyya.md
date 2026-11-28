@@ -4,8 +4,6 @@ dimension: style
 name: "Hurufiyya"
 summary: "Peinture abstraite faite de gestes calligraphiques amples qui ne forment aucun mot, sur fonds terreux rehaussés d’or."
 swatch: ["#EDE3CF", "#2A2522", "#B8862F", "#8C4A2F", "#5E6B5A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"5181302d"}
 ---

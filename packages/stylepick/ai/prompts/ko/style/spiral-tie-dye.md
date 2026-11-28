@@ -4,8 +4,6 @@ dimension: style
 name: "나선 타이다이"
 summary: "면을 나선으로 비틀어 무지개 부채꼴로 염색하고 흰 방염 줄기와 번지는 경계를 남긴 기법."
 swatch: ["#E63946", "#F4A261", "#F1DD5B", "#2A9D8F", "#3D5A98"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"21e2fd54"}
 ---

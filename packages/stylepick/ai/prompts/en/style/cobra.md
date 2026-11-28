@@ -4,8 +4,6 @@ dimension: style
 name: "CoBrA"
 summary: "Childlike creatures in thick, bright paint straight from the tube, with raw black outlines and crowded energy."
 swatch: ["#F2EADB", "#E23A2B", "#F2C12E", "#2456A6", "#1B1B1B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

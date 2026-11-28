@@ -4,8 +4,6 @@ dimension: style
 name: "Georgian ornament"
 summary: "Deep relief carved in warm sandstone: endless interlace knots, braided bands and vine scrolls with grape clusters."
 swatch: ["#D9B98C", "#A9825A", "#6B4E35", "#EFE3CF"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "サインペインティング"
 summary: "手描きの店舗看板。一度塗りのエナメル塗料によるベタ塗り、陰影を加えた金箔、ドロップシャドウや装飾を使い、筆で文字の形を描きます。"
 swatch: ["#F4EBD6", "#1E1B18", "#B5312A", "#1D4E6E", "#C9A23A"]
-winsBack: [hard-offset-shadow]
-finish: [metallic]
 tier: short
 source: {"prompt":"caa5e7d6"}
 ---

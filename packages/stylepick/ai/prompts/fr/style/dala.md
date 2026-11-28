@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture populaire de Dalécarlie"
 summary: "Peinture populaire opaque sur bois : fond rouge orangé, volutes feuillues, fleurs rondes et silhouettes de chevaux sculptés."
 swatch: ["#C8321E", "#F0E2C0", "#2F6B9A", "#3E8A4A", "#E8B23A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ad5fa80d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "포토포토 학파"
 summary: "길고 막대처럼 가는 실루엣을 리듬감 있는 줄로 놓고 주황, 황토색, 청록색의 밝고 평면적인 바탕을 둬요."
 swatch: ["#E8792E", "#D9A441", "#2BA6A0", "#1A1A1A", "#F4EEDC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a9e71173"}
 ---

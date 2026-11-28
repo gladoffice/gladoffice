@@ -4,8 +4,6 @@ dimension: style
 name: "ハードエッジ絵画"
 summary: "鮮やかな大きい平面形状を少数使い、刃のように鋭い境界で接させ、筆跡を残しません。"
 swatch: ["#F4F1EA", "#E0412B", "#1E4E9C", "#F2B41F", "#1A1A1A"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"87748b31"}
 ---

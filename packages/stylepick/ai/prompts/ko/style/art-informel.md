@@ -4,8 +4,6 @@ dimension: style
 name: "앵포르멜"
 summary: "모래와 석고를 섞은 두꺼운 물감을 긁고 딱지처럼 굳혀, 어두운 흙빛의 무정형 물질에 몸짓을 담아요."
 swatch: ["#2E2A26", "#6B5A48", "#A39A88", "#C7B07A", "#8A3A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b1bc894c"}
 ---

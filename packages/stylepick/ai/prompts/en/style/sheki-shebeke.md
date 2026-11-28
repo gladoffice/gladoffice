@@ -4,8 +4,6 @@ dimension: style
 name: "Shebeke lattice glass"
 summary: "Dark wooden star lattice filled with small coloured glass panes, throwing patterned light."
 swatch: ["#5A3A22", "#C8322F", "#2A5DA8", "#3E8F4E", "#E8B83A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

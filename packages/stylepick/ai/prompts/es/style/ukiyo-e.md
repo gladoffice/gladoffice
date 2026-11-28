@@ -4,8 +4,6 @@ dimension: style
 name: "Ukiyo-e"
 summary: "Áreas de color plano, contornos firmes y degradados de azul de Prusia, impresos con bloques de madera tallados."
 swatch: ["#F1E7D0", "#1F3A5F", "#C5562E", "#6B8F71", "#2B2622"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"9d52980d"}
 ---

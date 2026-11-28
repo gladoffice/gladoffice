@@ -4,8 +4,6 @@ dimension: style
 name: "White paper sculpture"
 summary: "Scored, curled and folded white paper in shallow relief, drawn entirely by raking light and shadow."
 swatch: ["#FAFAF7", "#E9E7E1", "#C9C6BE", "#8F8C86"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

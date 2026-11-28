@@ -4,8 +4,6 @@ dimension: style
 name: "Tejido de tiras aso oke"
 summary: "Tiras estrechas tejidas a mano y cosidas lado a lado, con finas rayas, pequeños calados e hilo metálico que atrapa la luz."
 swatch: ["#5B1A2B", "#C9A24A", "#1F2F5A", "#E8DCC4"]
-winsBack: []
-finish: [metallic, matte]
 tier: short
 source: {"prompt":"947fadab"}
 ---

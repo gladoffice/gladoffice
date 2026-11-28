@@ -4,8 +4,6 @@ dimension: style
 name: "Cinematic film still"
 summary: "A widescreen frame lit like a film set: anamorphic bokeh, practical lamps and a restrained two-hue grade."
 swatch: ["#1B2630", "#3F5A66", "#C98B4E", "#E8D8B8", "#0E1114"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

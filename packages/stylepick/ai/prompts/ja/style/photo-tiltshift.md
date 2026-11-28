@@ -4,8 +4,6 @@ dimension: style
 name: "ティルトシフトのミニチュア"
 summary: "実景を高所から見下ろし、細い鮮明な帯と強いボケで玩具模型のように見せます。"
 swatch: ["#5FA8D3", "#F2C14E", "#E2574C", "#7DBB5A", "#EDEAE3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"041051e1"}
 ---

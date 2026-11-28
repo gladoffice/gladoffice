@@ -4,8 +4,6 @@ dimension: style
 name: "Quiet zine woodcut"
 summary: "Small, calm relief prints in pale ink and fine lines, with lots of paper and tiny type, as in an East Asian indie zine."
 swatch: ["#F6F3EC", "#3A3A38", "#8DA3A6", "#C98B6B", "#D9D2C3"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

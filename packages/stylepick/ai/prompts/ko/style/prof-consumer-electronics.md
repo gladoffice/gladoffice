@@ -4,8 +4,6 @@ dimension: style
 name: "소비자 전자제품"
 summary: "무지 종이 무배경 위의 제품 하나, 유리와 금속의 정밀한 반사, 최소한의 글꼴, 큰 사양 숫자로 화면마다 기능 하나를 보여줘요."
 swatch: ["#F5F5F7", "#1D1D1F", "#8E9196", "#2F6FED"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9cbbe5e3"}
 ---

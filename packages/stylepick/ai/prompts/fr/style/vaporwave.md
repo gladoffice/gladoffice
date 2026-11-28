@@ -4,8 +4,6 @@ dimension: style
 name: "Vaporwave"
 summary: "Rose et turquoise pastel, bustes de marbre, sol quadrillé, dégradés de coucher de soleil et images d’ordinateur des années 1990 qui buguent."
 swatch: ["#2A1B3D", "#FF8ED4", "#7DF9FF", "#F8F5FF", "#6B5BD6"]
-winsBack: [ai-purple, gradient-text]
-finish: [gradient, iridescent]
 tier: full
 source: {"prompt":"fadeee72"}
 ---

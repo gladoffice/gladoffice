@@ -4,8 +4,6 @@ dimension: style
 name: "Glassmorphisme"
 summary: "Quelques panneaux de verre dépoli translucides sur des taches de couleur floues, la profondeur rendue par la transparence."
 swatch: ["#F4F6FB", "#7FB2FF", "#FF9A8B", "#9FE3C9", "#1E2A44"]
-winsBack: [glassmorphism]
-finish: [gradient]
 tier: short
 source: {"prompt":"b692f09b"}
 ---

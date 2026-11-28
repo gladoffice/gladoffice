@@ -4,8 +4,6 @@ dimension: style
 name: "Fairy tale"
 summary: "An old picture-book page: ink and watercolour, a dark forest edge, a small cottage and a vine border."
 swatch: ["#F4EBD9", "#3E5C3A", "#B23A3A", "#2F3E66", "#D8B45A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

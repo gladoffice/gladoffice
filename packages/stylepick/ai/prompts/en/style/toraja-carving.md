@@ -4,8 +4,6 @@ dimension: style
 name: "Toraja carved panels"
 summary: "Shallow-carved boards of interlocking spirals and plain geometric bands, painted red ochre, black, white and yellow."
 swatch: ["#8E2B1E", "#151413", "#F0EBDD", "#D6A53A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

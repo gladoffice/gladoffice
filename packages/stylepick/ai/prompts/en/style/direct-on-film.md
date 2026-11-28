@@ -4,8 +4,6 @@ dimension: style
 name: "Direct-on-film animation"
 summary: "Marks scratched into black film and painted with translucent dyes: jittering lines, bursts and dots, flecked with dust and fine scratches."
 swatch: ["#141414", "#F24A2E", "#F2D43A", "#3AB5F2", "#7FE07A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Art nouveau"
 summary: "Líneas fluidas de látigo, marcos florales ornamentales y tonos de oro apagado, verde salvia y rosa empolvado."
 swatch: ["#F3EBD9", "#3A3F2E", "#B8945A", "#8FA382", "#C9908A"]
-winsBack: []
-finish: [metallic]
 tier: full
 source: {"prompt":"15945b9e"}
 ---

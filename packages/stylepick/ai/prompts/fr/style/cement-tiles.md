@@ -4,8 +4,6 @@ dimension: style
 name: "Carreaux de ciment"
 summary: "Carreaux de ciment mats à motifs colorés pressés, assemblés ici en rosaces de quatre carreaux."
 swatch: ["#EDE6D8", "#2B2B2B", "#C8853F", "#A84E3A", "#5B7186"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29460279"}
 ---

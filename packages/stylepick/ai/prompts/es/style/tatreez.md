@@ -4,8 +4,6 @@ dimension: style
 name: "Bordado tatreez"
 summary: "Punto de cruz rojo profundo sobre lino negro o natural: estrellas de ocho puntas, cipreses y rombos escalonados en paneles densos."
 swatch: ["#1C1A1A", "#A3202A", "#E9E1D0", "#2F5D3A", "#C79A3B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"27b9f1a8"}
 ---

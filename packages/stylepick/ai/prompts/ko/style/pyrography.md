@@ -4,8 +4,6 @@ dimension: style
 name: "우드버닝"
 summary: "뜨거운 펜으로 밝은 나무에 태워 넣은 이미지와 연한 구운 갈색에서 검게 탄 색까지의 갈색조."
 swatch: ["#EBD9B8", "#C89B65", "#8A5A32", "#3B2416"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"afd8fbf7"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "田園風景のアニメ背景"
 summary: "ガッシュで手描きした田園風景。細かな筆致で茂る草、柔らかく高い雲、暖かな夏の光。"
 swatch: ["#6E9B4A", "#A9C978", "#F5F1E4", "#8DB8D8", "#B5754A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"64b270eb"}
 ---

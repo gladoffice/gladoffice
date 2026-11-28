@@ -4,8 +4,6 @@ dimension: style
 name: "段ボール工作"
 summary: "段ボールで手作りしたジオラマ。切り口、テープ、接着剤、少量の手描きの細部を見せます。"
 swatch: ["#EDE3D1", "#B48A5A", "#8E8478", "#E05A3A", "#3E6EA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2526209b"}
 ---

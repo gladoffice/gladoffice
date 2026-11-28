@@ -4,8 +4,6 @@ dimension: style
 name: "夸张漫画"
 summary: "主体最有特点之处被大幅夸张，配有弹性的墨线和松散的平涂水彩。"
 swatch: ["#FBF6EC", "#1E1B18", "#E8B07A", "#D9534F", "#6FA8DC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d0871613"}
 ---

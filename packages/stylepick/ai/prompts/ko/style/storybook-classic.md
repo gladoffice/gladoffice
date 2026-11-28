@@ -4,8 +4,6 @@ dimension: style
 name: "고전 동화책 삽화"
 summary: "섬세한 펜 교차 해칭 위에 투명한 수채 워시를 얹고, 바랜 이끼색과 적갈색으로 온화한 환상을 표현해요."
 swatch: ["#F4ECD8", "#8C5A3C", "#6E8B6B", "#B85C4A", "#2E2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"81bc50e6"}
 ---

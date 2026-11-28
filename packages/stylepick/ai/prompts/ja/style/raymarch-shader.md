@@ -4,8 +4,6 @@ dimension: style
 name: "レイマーチングのシェーダーアート"
 summary: "柔らかく融合した形が色付きの霧の中へ無限に反復する構成。柔らかな影とオクルージョン。"
 swatch: ["#101828", "#F2E9DC", "#E26D5A", "#6EC5B8", "#3C4C7A"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"e4ddab7d"}
 ---

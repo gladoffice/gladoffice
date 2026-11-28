@@ -4,8 +4,6 @@ dimension: style
 name: "Cel-shaded 3D"
 summary: "3D forms rendered with hard two-tone shading, ink outlines and saturated flat colours, like animation drawing carried into 3D."
 swatch: ["#F7F3E8", "#FF6B3D", "#2E9BE6", "#FFD23F", "#1E1E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

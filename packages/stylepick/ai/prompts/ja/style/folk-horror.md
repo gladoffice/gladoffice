@@ -4,8 +4,6 @@ dimension: style
 name: "フォークホラー"
 summary: "真昼の恐怖。背の高い草、傾いた柵の杭、無人の農家の椅子、壊れた畑の門を、1970年代のフィルムの色あせた色で描きます。"
 swatch: ["#C9B26B", "#6F7A45", "#A9B79A", "#E8E0C8", "#4A3B2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f4c8c37d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Burmese acheik weave"
 summary: "Silk woven into undulating waves and interlocking hooks, band after band of bright colours with stepped edges."
 swatch: ["#7B1E3A", "#E0A526", "#2E6E8E", "#3F8A4A", "#F3E6D3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Etruscan tomb painting"
 summary: "Quick red-brown outlines and flat earth colours on cream plaster: leaping dolphins, birds and slender trees."
 swatch: ["#EDE0C4", "#9A4A2C", "#C98A3E", "#4E8C80", "#2B2420"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "自助洗衣店"
 summary: "成排的圆舱门洗衣机、粉彩瓷砖、镀铬和白搪瓷，复古招牌字，价格写在朴素的牌子上。"
 swatch: ["#F4F6F2", "#9ED8C9", "#F4B9B2", "#C9CED3", "#2B3440"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"eb3a58db"}
 ---

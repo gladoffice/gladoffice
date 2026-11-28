@@ -4,8 +4,6 @@ dimension: style
 name: "Cúpula de tierra musgum"
 summary: "Casas altas de arcilla con forma de concha, cubiertas de nervaduras elevadas en V invertida, de ocre pálido bajo una luz uniforme e intensa."
 swatch: ["#D8B07A", "#B07A45", "#EFE3CC", "#7FA7C9"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"3b39a3de"}
 ---

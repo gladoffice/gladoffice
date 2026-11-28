@@ -4,8 +4,6 @@ dimension: style
 name: "Mosaïques florales de silleta"
 summary: "Des milliers de fleurs fraîches serrées dans un cadre de bois, formant un motif plat en aplats rouges, jaunes, blancs et violets."
 swatch: ["#E2483D", "#F2C230", "#F5F2EA", "#8E44AD", "#3E8E4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"85fcd6ef"}
 ---

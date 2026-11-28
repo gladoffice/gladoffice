@@ -4,8 +4,6 @@ dimension: style
 name: "田园动画背景"
 summary: "水粉手绘的乡野，草地繁茂，笔触细碎，云团高耸柔和，夏日阳光温暖。"
 swatch: ["#6E9B4A", "#A9C978", "#F5F1E4", "#8DB8D8", "#B5754A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"64b270eb"}
 ---

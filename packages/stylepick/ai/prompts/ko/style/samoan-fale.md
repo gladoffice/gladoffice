@@ -4,8 +4,6 @@ dimension: style
 name: "사모아 팔레"
 summary: "석호 옆의 높은 돌 기단 위에 세운 목조 기둥집. 벽 없이 열려 있고 높은 돔형 잎 지붕을 얹은 구조."
 swatch: ["#C9A877", "#6B4F2E", "#E9E4DA", "#2A8C8C", "#4E6B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2d4d2728"}
 ---

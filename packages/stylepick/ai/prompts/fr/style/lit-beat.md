@@ -4,8 +4,6 @@ dimension: style
 name: "Beat Generation"
 summary: "Instantanés noir et blanc au grain épais : la route, le club de nuit, des pages tapées à la machine."
 swatch: ["#EDE8DD", "#1C1C1C", "#6E6A63", "#A8402E", "#C9A15B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"82dd585c"}
 ---

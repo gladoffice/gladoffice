@@ -4,8 +4,6 @@ dimension: style
 name: "Outils pour développeurs"
 summary: "Thèmes sombres, vrais blocs de code et motifs de terminal, la chasse fixe réservée au code."
 swatch: ["#0F1115", "#1B1F27", "#E6E8EB", "#7EE787", "#8B949E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"93ae8c99"}
 ---

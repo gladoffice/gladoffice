@@ -4,8 +4,6 @@ dimension: style
 name: "Portrait de studio ouest-africain"
 summary: "Portraits carrés en noir et blanc, pose frontale devant des toiles de fond aux motifs éclatants, lumière du jour douce, grain fin."
 swatch: ["#F1EEE8", "#9A968F", "#4A4744", "#141414"]
-winsBack: [pure-black]
-finish: [matte]
 tier: short
 source: {"prompt":"cec443bb"}
 ---

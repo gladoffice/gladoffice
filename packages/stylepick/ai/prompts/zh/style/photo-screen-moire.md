@@ -4,8 +4,6 @@ dimension: style
 name: "翻拍屏幕"
 summary: "用手机翻拍显示器上的图：摩尔纹、红绿蓝子像素、反光、梯形透视和一条边框。"
 swatch: ["#16181D", "#3C5BD9", "#D94AC8", "#3FD66A", "#D9DDE3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b90beaf0"}
 ---

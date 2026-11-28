@@ -4,8 +4,6 @@ dimension: style
 name: "Escritura con restricciones"
 summary: "Juegos de palabras convertidos en gráficos: cuadrículas, permutaciones y una regla aplicada sin excepción."
 swatch: ["#F4F1EA", "#1E1E1E", "#D6402F", "#2C5AA0", "#E9B730"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d98a50c0"}
 ---

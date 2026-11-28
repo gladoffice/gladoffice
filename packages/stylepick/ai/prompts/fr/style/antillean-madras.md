@@ -4,8 +4,6 @@ dimension: style
 name: "Madras antillais"
 summary: "Coton léger à carreaux, bandes safran, orange et rouges croisées de filets roses, verts, blancs et bleus, teintures qui bavent."
 swatch: ["#F2B705", "#E2541B", "#C81D3A", "#E77BA6", "#2E8B57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"233735a4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Estilo Imperio"
 summary: "Caoba oscura con apliques de laurel y palmetas de bronce dorado, seda esmeralda y carmesí, todo dispuesto con estricta simetría."
 swatch: ["#4A1F14", "#1E4D3A", "#9E1B23", "#C9A14A", "#EDE3CC"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"e8be8963"}
 ---

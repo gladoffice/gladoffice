@@ -4,8 +4,6 @@ dimension: style
 name: "Dessin au fusain"
 summary: "Des noirs estompés et poudreux et des lumières reprises à la gomme, dessinés avec un contraste spectaculaire sur papier à grain."
 swatch: ["#EDEAE3", "#1C1B1A", "#6B6763", "#A9A49D"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"d0e9e91f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Vidriera"
 summary: "Piezas de vidrio de colores de joya divididas por líneas oscuras de plomo, que resplandecen con la luz de detrás."
 swatch: ["#13161C", "#2A62B8", "#C8352B", "#E6B33A", "#3E8E5A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"da6a2d9c"}
 ---

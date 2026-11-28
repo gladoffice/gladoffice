@@ -4,8 +4,6 @@ dimension: style
 name: "펜 선화와 담채"
 summary: "자신 있는 잉크 선과 교차 해칭 음영 위에 두 가지 색의 옅은 담채를 더해요."
 swatch: ["#FAF7F0", "#1F1F1F", "#5E7FA3", "#D49A6A", "#9AA79C"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"b7d2d959"}
 ---

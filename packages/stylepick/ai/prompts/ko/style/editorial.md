@@ -4,8 +4,6 @@ dimension: style
 name: "매거진 스타일"
 summary: "잡지 같은 페이지 표현. 넉넉한 여백을 둔 단 그리드에 세리프체 대형 헤드라인을 배치하고, 종종 기울임꼴을 쓴다. 사진을 중심으로 이야기를 전하고 캡션을 붙이며 절제된 팔레트를 사용한다."
 swatch: ["#F7F4EE", "#151515", "#8C2F1F", "#6B6B66", "#D9D2C5"]
-winsBack: [asymmetry-first, real-imagery]
-finish: [matte]
 tier: full
 source: {"prompt":"bb49e7f3"}
 ---

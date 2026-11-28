@@ -4,8 +4,6 @@ dimension: style
 name: "Art déco de Napier"
 summary: "Una ciudad costera reconstruida en los años treinta: fachadas comerciales bajas de estuco pastel, con zigzags, soles radiantes y pretiles escalonados."
 swatch: ["#F2C9C0", "#BFE0D2", "#F3E6C4", "#D9A86C", "#5C8C9A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aefedb7a"}
 ---

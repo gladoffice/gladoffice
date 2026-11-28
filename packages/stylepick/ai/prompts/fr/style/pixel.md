@@ -4,8 +4,6 @@ dimension: style
 name: "Pixel art 16 bits"
 summary: "Des pixels carrés visibles, seize couleurs et des dégradés tramés, comme un jeu du milieu des années 1990."
 swatch: ["#1B1D2B", "#F4E9C8", "#E25A3C", "#3F8CD6", "#6FBF5B"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: full
 source: {"prompt":"ed559e69"}
 ---

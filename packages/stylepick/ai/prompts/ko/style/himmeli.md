@@ -4,8 +4,6 @@ dimension: style
 name: "히멜리 짚 모빌"
 summary: "황금빛 짚관을 실로 연결해 중첩된 팔면체와 피라미드를 만들고 밝은 벽 앞에 걸어 가는 선 그림자를 드리워요."
 swatch: ["#D9B76A", "#B8913F", "#F2EDE3", "#6B5A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0801a073"}
 ---

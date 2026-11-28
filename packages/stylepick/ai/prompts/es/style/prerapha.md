@@ -4,8 +4,6 @@ dimension: style
 name: "Prerrafaelismo"
 summary: "Esmeralda, granate y zafiro brillantes como joyas sobre un fondo blanco, con cada hoja y pétalo perfectamente enfocados."
 swatch: ["#1F5E4A", "#7A1F3D", "#2C3F7A", "#D8B04A", "#EFE6D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8f671e6b"}
 ---

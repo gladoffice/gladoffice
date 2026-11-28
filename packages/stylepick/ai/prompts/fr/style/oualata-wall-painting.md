@@ -4,8 +4,6 @@ dimension: style
 name: "Décor mural de Oualata"
 summary: "Volutes et rosaces de terre rouge, peintes et légèrement en relief, encadrant portes et niches sur des murs blanchis, en symétrie stricte."
 swatch: ["#F2E8D5", "#A8432A", "#7A2E1E", "#D9B27C"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"b8a64cbf"}
 ---

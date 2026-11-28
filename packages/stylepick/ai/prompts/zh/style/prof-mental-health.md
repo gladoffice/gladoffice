@@ -4,8 +4,6 @@ dimension: style
 name: "心理咨询"
 summary: "鼠尾草绿、燕麦色和陶土色的柔和自然配色，温和的插画，圆润的字体，从容宽松的间距。"
 swatch: ["#F5F0E8", "#9DB5A5", "#D8B49C", "#3F4B47"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6780e3b1"}
 ---

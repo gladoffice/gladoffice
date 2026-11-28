@@ -4,8 +4,6 @@ dimension: style
 name: "キシイのソープストーン彫刻"
 summary: "柔らかな桃白色のソープストーンを磨いた鉢や箱に彫り、模様を刻む細工。一部は黒く染めて削り、淡い石肌を出す。"
 swatch: ["#EAD9D0", "#D4B3A6", "#2A2523", "#B9A49A", "#F5EEEA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e1242e09"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Campagne anglaise"
 summary: "Chintz passé, vaisseliers peints et rosiers grimpants dans la lumière grise et douce d’un jour de pluie."
 swatch: ["#F3EEE3", "#C98A8A", "#7D9471", "#B9C4CF", "#8C6A4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"da28557e"}
 ---

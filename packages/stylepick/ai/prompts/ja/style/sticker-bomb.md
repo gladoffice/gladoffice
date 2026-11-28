@@ -4,8 +4,6 @@ dimension: style
 name: "ステッカーボム"
 summary: "白い縁のある型抜きのカートゥーンステッカーを何十枚も重ね、端から端まで表面を覆います。"
 swatch: ["#FFFFFF", "#FF4D6D", "#FFD23F", "#3BCEAC", "#1A1A1A"]
-winsBack: [emoji-icons, svg-illustration, saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"9ffc60e7"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "开普荷兰式建筑"
 summary: "刷白的农庄，正中华丽的曲线山墙，厚茅草屋顶，绿色百叶窗，四周橡树、葡萄园和远山。"
 swatch: ["#F7F5EF", "#2F5D3A", "#B58B4C", "#5E6B4E", "#8DA9C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c794a068"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Shanghai calendar poster"
 summary: "Soft rubbed-charcoal modelling under pastel watercolour, smooth as porcelain, framed by a gold Art Deco border."
 swatch: ["#F3E6CF", "#E6A6A1", "#7FA99B", "#C9A35B", "#6B4A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

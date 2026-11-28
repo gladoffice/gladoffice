@@ -4,8 +4,6 @@ dimension: style
 name: "安的列斯马德拉斯格布"
 summary: "藏红花黄、橙、红宽条与粉、绿、白、蓝细线交织的轻薄棉格布，染色微微晕开。"
 swatch: ["#F2B705", "#E2541B", "#C81D3A", "#E77BA6", "#2E8B57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"233735a4"}
 ---

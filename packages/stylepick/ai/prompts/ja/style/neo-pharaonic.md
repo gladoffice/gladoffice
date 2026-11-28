@@ -4,8 +4,6 @@ dimension: style
 name: "新ファラオ様式"
 summary: "20世紀初頭のエジプト復興様式です。蓮やパピルスの柱、カヴェット・コーニス、幾何学的なフリーズを砂岩色、ラピス、金で表します。"
 swatch: ["#D9C29A", "#1F4E8C", "#3FA7A0", "#C9A24A", "#1E1E1E"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"a138b077"}
 ---

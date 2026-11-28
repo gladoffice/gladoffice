@@ -4,8 +4,6 @@ dimension: style
 name: "Sikku kolam dot-grid drawing"
 summary: "White rice-flour lines loop around a grid of dots into one continuous symmetrical knot on a swept dark ground."
 swatch: ["#2E2A27", "#F4F1EA", "#7A6A58", "#C0492F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

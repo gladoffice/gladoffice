@@ -4,8 +4,6 @@ dimension: style
 name: "Jeu 3D peint à la main"
 summary: "Des formes 3D trapues et exagérées aux textures peintes à la main, lumières et ombres peintes, accessoires surdimensionnés et palette chaude et saturée."
 swatch: ["#F2B84B", "#4FA36B", "#3A6FB0", "#C2553A", "#F5EBD7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7e5fdb06"}
 ---

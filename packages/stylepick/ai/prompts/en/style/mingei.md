@@ -4,8 +4,6 @@ dimension: style
 name: "Mingei folk craft"
 summary: "Humble handmade stoneware, indigo cloth and wood with visible hand marks, in soft side-window daylight."
 swatch: ["#EDE4D3", "#2C3E5C", "#8B5A3C", "#C9B48A", "#3B3B36"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

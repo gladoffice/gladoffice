@@ -4,8 +4,6 @@ dimension: style
 name: "Plume et lavis"
 summary: "Des traits d’encre assurés, des hachures croisées pour l’ombre, puis un léger lavis en deux couleurs."
 swatch: ["#FAF7F0", "#1F1F1F", "#5E7FA3", "#D49A6A", "#9AA79C"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"b7d2d959"}
 ---

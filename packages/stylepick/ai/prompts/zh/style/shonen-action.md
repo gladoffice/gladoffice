@@ -4,8 +4,6 @@ dimension: style
 name: "少年漫热血"
 summary: "粗墨线、极端透视、冲击线与爆发的发光气焰，像全彩少年漫封面。"
 swatch: ["#FFFFFF", "#111111", "#E8242B", "#FFC21A", "#1E6FE0"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"5a81e8a8"}
 ---

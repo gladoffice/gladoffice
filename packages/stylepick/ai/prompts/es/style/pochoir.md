@@ -4,8 +4,6 @@ dimension: style
 name: "Pochoir"
 summary: "Un dibujo fino de líneas negras coloreado a mano con plantillas: formas planas de gouache con gradaciones suaves aplicadas a toques en su interior."
 swatch: ["#F4EEDF", "#1C1C1C", "#2F6E8E", "#D9734E", "#E7C35A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7bf19d5f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ウカンバ陶器"
 summary: "粘土紐を積み上げた丸い器を磨き、燻して黒鉛のような光沢を出します。肩には突起の集まりや刻んだ山形文様を配します。"
 swatch: ["#1E1C1A", "#3A3632", "#6B6560", "#B9A68C", "#D8CFC0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2ebf583d"}
 ---

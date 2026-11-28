@@ -4,8 +4,6 @@ dimension: style
 name: "Peluche"
 summary: "Tout est refait en peluches douces, dans une fourrure courte et veloutée, avec des coutures apparentes, des détails brodés et des formes rondes et moelleuses sous une lumière de studio douce."
 swatch: ["#F6EFE6", "#4A3A33", "#C76F6A", "#9CC3DE", "#F3D27A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"bc7ebda5"}
 ---

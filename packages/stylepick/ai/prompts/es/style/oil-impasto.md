@@ -4,8 +4,6 @@ dimension: style
 name: "Óleo con empaste"
 summary: "Óleo grueso y esculpido, con marcas visibles de pincel y espátula y colores ricos en capas."
 swatch: ["#F1E7D2", "#2C3E63", "#D7892E", "#4F7A4A", "#B33A2C"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"92ee6371"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "쿠바 아방가르드"
 summary: "열대의 입체주의예요. 쪼개진 면에 반달형 색유리 채광창, 연철, 야자수와 과일을 엮고 청록색, 노랑, 산호색으로 표현해요."
 swatch: ["#2BB3B1", "#F2C230", "#E5674D", "#3C8D40", "#2A2A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3e257d07"}
 ---

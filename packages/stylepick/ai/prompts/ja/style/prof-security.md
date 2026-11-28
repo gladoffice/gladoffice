@@ -4,8 +4,6 @@ dimension: style
 name: "警備サービス"
 summary: "黒と安全色の黄、安定した投光照明の下の入退室管理機器、監視対象と連絡先を明示する簡素な標識。"
 swatch: ["#141A22", "#F2C230", "#3C4A5C", "#D9DEE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4904c726"}
 ---

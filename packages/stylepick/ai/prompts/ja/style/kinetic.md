@@ -4,8 +4,6 @@ dimension: style
 name: "キネティックアート"
 summary: "重ねた縞、棒、透明グリッドによって、見る人の動きに応じて色やモアレが移り変わる表現。"
 swatch: ["#F4F4F2", "#141414", "#E23B2E", "#1F6FC4", "#F2B705"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"68924e60"}
 ---

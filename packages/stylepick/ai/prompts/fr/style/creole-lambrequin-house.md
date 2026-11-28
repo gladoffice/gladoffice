@@ -4,8 +4,6 @@ dimension: style
 name: "Cases créoles à lambrequins"
 summary: "Des maisons insulaires en bois, varangue profonde, lambrequins ajourés comme de la dentelle, peinture blanche ou pastel, toit de tôle."
 swatch: ["#F7F4EC", "#9CCFC4", "#F0B9A8", "#5F8F4E", "#B8473A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"50ea7aaa"}
 ---

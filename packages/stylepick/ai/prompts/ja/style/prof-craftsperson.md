@@ -4,8 +4,6 @@ dimension: style
 name: "独立した職人"
 summary: "斜光で撮る手と道具の制作写真、素材そのものの色、手作りの印を1つ使います。"
 swatch: ["#EFE7DA", "#8A5A3C", "#3B3A36", "#A3A07A", "#D7C3A3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a6d7ade8"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "芝土の家"
 summary: "芝土と石を積んだ草屋根の壁に、低い木の切妻正面が並び、広く柔らかな北国の空を見せます。"
 swatch: ["#5E7A3A", "#3E3427", "#F0EEE8", "#8E9AA3", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"46f95b93"}
 ---

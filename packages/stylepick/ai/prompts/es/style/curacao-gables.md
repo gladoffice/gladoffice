@@ -4,8 +4,6 @@ dimension: style
 name: "Fachadas con hastiales de Curazao"
 summary: "Casas estrechas con hastiales curvos y escalonados de borde blanco, en amarillo, coral, menta y azul saturados, reflejadas en el puerto."
 swatch: ["#F4C430", "#F08A6C", "#9ED9C3", "#3D7CC9", "#F7F5F0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c6ef4643"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "벤토 그리드"
 summary: "밝은 회색 캔버스에 크기가 다른 둥근 타일을 모자이크로 놓고 타일마다 아이디어 하나를 담으며 간격을 고르게 해요."
 swatch: ["#F2F2F0", "#FFFFFF", "#1C1C1E", "#8E8E93", "#FF6A3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3a0e9a44"}
 ---

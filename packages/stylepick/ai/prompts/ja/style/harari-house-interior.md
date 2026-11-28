@@ -4,8 +4,6 @@ dimension: style
 name: "ハラリの家の室内"
 summary: "白く塗った部屋に段状の床台と壁龕を置き、壁には色鮮やかな巻き編みの籠と琺瑯の皿を密に掛けます。"
 swatch: ["#F4F1EA", "#C8242F", "#E8A33D", "#2A7F62", "#2D4E8A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4047f502"}
 ---

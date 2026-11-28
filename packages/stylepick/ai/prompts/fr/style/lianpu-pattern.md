@@ -4,8 +4,6 @@ dimension: style
 name: "Motifs de lianpu"
 summary: "Le langage ornemental du maquillage de l’opéra de Pékin : champs symétriques rouges, noirs, blancs et dorés, grands sourcils et volutes employés comme décor."
 swatch: ["#F5EFE4", "#1A1716", "#C8202F", "#D9A73A", "#2D5B9A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"6b2527ed"}
 ---

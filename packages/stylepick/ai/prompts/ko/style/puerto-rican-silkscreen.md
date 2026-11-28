@@ -4,8 +4,6 @@ dimension: style
 name: "푸에르토리코 실크스크린 포스터"
 summary: "손으로 자른 스텐실 형태를 네 가지에서 여섯 가지 흙빛 잉크로 찍은 야자수, 언덕, 배와 글자용 빈 블록."
 swatch: ["#EDE3CF", "#C98A2B", "#6B7A3A", "#D8664E", "#1E1C1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"55bf2414"}
 ---

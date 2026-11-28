@@ -4,8 +4,6 @@ dimension: style
 name: "リシタン陶器"
 summary: "白化粧した赤土の陶器に、コバルトとターコイズのロゼット、ザクロ、アーモンドを描き、透明なアルカリ釉を重ねる技法。"
 swatch: ["#1C8FA6", "#1E3F8A", "#F2EEE3", "#6B3E26", "#A7D3D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9a5121ff"}
 ---

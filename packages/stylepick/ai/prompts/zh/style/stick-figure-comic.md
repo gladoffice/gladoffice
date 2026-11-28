@@ -4,8 +4,6 @@ dimension: style
 name: "火柴人漫画"
 summary: "圆头细线小人、方格分镜、歪扭气泡和白板箭头：用最少的线条讲个笑话。"
 swatch: ["#FFFFFF", "#111111", "#E0362C", "#2A6FDB", "#E9E9E9"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"7e4e3db5"}
 ---

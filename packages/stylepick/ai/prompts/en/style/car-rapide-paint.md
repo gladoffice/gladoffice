@@ -4,8 +4,6 @@ dimension: style
 name: "Car rapide bus painting"
 summary: "Old minibuses in sunflower yellow and sky blue, edged with hand-painted stripes, stars, flowers and small landscapes."
 swatch: ["#F4C21B", "#3A8FD0", "#E8EEF2", "#C62D2D", "#1E5E3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

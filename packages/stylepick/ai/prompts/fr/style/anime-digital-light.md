@@ -4,8 +4,6 @@ dimension: style
 name: "Lumière d’anime numérique"
 summary: "Ciels hypersaturés, cumulus imposants au soleil, reflets d’objectif et halos ; chaque bord souligné d’un liseré lumineux."
 swatch: ["#0E3F8C", "#4FA3F0", "#FFFFFF", "#FFD27A", "#FF8A5B"]
-winsBack: [glow, saturation-cap]
-finish: [gradient]
 tier: short
 source: {"prompt":"4a396e01"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Scenecore"
 summary: "Le graphisme des scene kids de la fin des années 2000 : imprimés animaliers fluo, cœurs en pixels, damier et paillettes sur fond noir."
 swatch: ["#0B0B0B", "#FF2EA6", "#A6FF00", "#1F7BFF", "#FFE600"]
-winsBack: [cyan-neon-on-black, basic-shape-clipart]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"f7088e74"}
 ---

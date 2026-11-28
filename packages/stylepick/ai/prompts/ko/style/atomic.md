@@ -4,8 +4,6 @@ dimension: style
 name: "아토믹 에이지"
 summary: "청록과 탠저린의 부메랑, 방사형 별무늬, 콩팥 형태로 1950년대의 낙관을 표현해요."
 swatch: ["#F6EEDC", "#2B3A42", "#2FB5A9", "#F28C38", "#E8C547"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"9733a7b0"}
 ---

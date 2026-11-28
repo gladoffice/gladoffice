@@ -4,8 +4,6 @@ dimension: style
 name: "半透明のブロブジェクト"
 summary: "キャンディカラーの半透明プラスチックで膨らんだ製品の外装。内部の部品が透け、白い無地の背景に置かれます。"
 swatch: ["#F28A2E", "#3A6FD8", "#8CD43F", "#F2F2F0", "#B05FC9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dd14e564"}
 ---

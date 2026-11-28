@@ -4,8 +4,6 @@ dimension: style
 name: "Progressive Artists' Group"
 summary: "Mid-century Indian modernism: thick black contours, fractured planes and heavy impasto in blood red, ochre and cobalt."
 swatch: ["#8E1B1B", "#C98A2E", "#1F3E8F", "#1A1A1A", "#E9DDC4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

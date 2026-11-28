@@ -4,8 +4,6 @@ dimension: style
 name: "Dibujo de los primeros programas de pintura"
 summary: "Líneas temblorosas de ratón, rellenos de cubeta y puntos de aerosol en colores vivos predeterminados sobre un lienzo blanco."
 swatch: ["#FFFFFF", "#000000", "#FF0000", "#0000FF", "#FFFF00"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"5b259c50"}
 ---

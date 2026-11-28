@@ -4,8 +4,6 @@ dimension: style
 name: "Rococo"
 summary: "Pastel pinks and blues, feathery brushwork, asymmetric shell scrolls and thin gilded ornament around a light, airy scene."
 swatch: ["#F2C9CF", "#B9D3E6", "#F4EDE0", "#C8A15A", "#A8C3A0"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

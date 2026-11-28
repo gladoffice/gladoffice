@@ -4,8 +4,6 @@ dimension: style
 name: "ボールペンのノートスケッチ"
 summary: "罫線のあるノートに青いボールペン1本で描き、密なクロスハッチング、筆圧の跡、インクの溜まり、余白の落書きを見せます。"
 swatch: ["#F7F5EE", "#B8CFE6", "#E58A8A", "#1F3A93", "#0F1E57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"24881811"}
 ---

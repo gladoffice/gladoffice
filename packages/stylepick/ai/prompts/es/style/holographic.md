@@ -4,8 +4,6 @@ dimension: style
 name: "Lámina holográfica"
 summary: "Superficies de lámina iridiscente cuyo brillo de arcoíris cambia a través de pliegues y curvas, con lustre metálico."
 swatch: ["#E6E9EE", "#9FE7F5", "#F7A8D8", "#C7A8F2", "#F4E3A1"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"9946f11f"}
 ---

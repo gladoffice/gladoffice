@@ -4,8 +4,6 @@ dimension: style
 name: "Terror folclórico"
 summary: "Pavor a plena luz del día: hierba alta, postes de cerca inclinados, sillas de granja vacías y portones de campo rotos, en colores desvaídos de cine de los años setenta."
 swatch: ["#C9B26B", "#6F7A45", "#A9B79A", "#E8E0C8", "#4A3B2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f4c8c37d"}
 ---

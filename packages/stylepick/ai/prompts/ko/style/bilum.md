@@ -4,8 +4,6 @@ dimension: style
 name: "빌룸 그물 가방"
 summary: "선명한 실을 고리로 엮은 가방으로, 줄무늬와 지그재그, 마름모 띠가 이어지고 가까이서 보면 탄력 있는 그물코가 보여요."
 swatch: ["#C8262E", "#F2C230", "#1F7A3D", "#1B1B1B", "#2B5DA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"32a6548f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Matatu art"
 summary: "Minibuses wrapped in airbrushed murals, bold graphic stripes and fluorescent accents: loud, glossy and street-made."
 swatch: ["#0B0B12", "#FF2E88", "#00E0FF", "#F7E733", "#7CFC00"]
-winsBack: []
-finish: [fluorescent, gradient]
 tier: short
 ---
 

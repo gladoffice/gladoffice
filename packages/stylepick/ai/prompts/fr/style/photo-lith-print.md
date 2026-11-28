@@ -4,8 +4,6 @@ dimension: style
 name: "Tirage lith"
 summary: "Un tirage noir et blanc granuleux : ombres noir charbon, hautes lumières douces teintées de pêche."
 swatch: ["#F1D9C4", "#D9A88A", "#7A5A4E", "#1E1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4069e586"}
 ---

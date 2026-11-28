@@ -4,8 +4,6 @@ dimension: style
 name: "Bar"
 summary: "Low amber light on dark wood and brass, backlit bottles, deep green and oxblood, old-signage type and the drinks menu as the main page."
 swatch: ["#1A1715", "#B5833F", "#25402F", "#6E1F23", "#E8DCC6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

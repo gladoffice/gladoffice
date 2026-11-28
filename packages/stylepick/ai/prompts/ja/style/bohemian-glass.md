@@ -4,8 +4,6 @@ dimension: style
 name: "ボヘミアのカットガラス"
 summary: "厚いクリスタルのルビー色やコバルト色の層を、深いファセットと星形に透明層まで削り、繊細な唐草を彫ります。"
 swatch: ["#8E1B2B", "#1E3A8A", "#E8EEF2", "#B9C6D0", "#2A2F36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2a884b9a"}
 ---

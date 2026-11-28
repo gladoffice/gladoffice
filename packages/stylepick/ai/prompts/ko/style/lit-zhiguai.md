@@ -4,8 +4,6 @@ dimension: style
 name: "지괴"
 summary: "달빛의 황야, 버려진 뜰, 종이등 하나, 풀 속 여우. 조용하고 기묘한 밤."
 swatch: ["#1C1F24", "#3E4A4C", "#C9B98F", "#B8432F", "#E6DFC8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"020cfdb1"}
 ---

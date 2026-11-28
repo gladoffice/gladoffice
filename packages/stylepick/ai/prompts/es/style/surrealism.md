@@ -4,8 +4,6 @@ dimension: style
 name: "Surrealismo"
 summary: "Yuxtaposiciones imposibles pintadas con precisión serena, bajo largas sombras y una luz inmóvil."
 swatch: ["#E9DCC0", "#2D3A4A", "#C7783F", "#7FA0B8", "#3F3A33"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"274e2a18"}
 ---

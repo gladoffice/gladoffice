@@ -4,8 +4,6 @@ dimension: style
 name: "病院とクリニック"
 summary: "明るく穏やかな室内、柔らかな青と緑、明快な案内、親しみやすい丸い形。"
 swatch: ["#F7FAFA", "#2F7F8C", "#A8D5C9", "#1F3B4D", "#F2B67A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"12dfa121"}
 ---

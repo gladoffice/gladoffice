@@ -4,8 +4,6 @@ dimension: style
 name: "La Palma folk painting"
 summary: "Flat little houses, round hills, birds and suns in bright pure colours, outlined in black on small pine boards."
 swatch: ["#F5F0E6", "#E94B3C", "#F6C12E", "#2F8FD1", "#3DAA5C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

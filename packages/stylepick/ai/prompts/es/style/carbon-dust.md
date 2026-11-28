@@ -4,8 +4,6 @@ dimension: style
 name: "Ilustración médica con polvo de carbón"
 summary: "Grises suaves y aterciopelados de polvo de carbón aplicado sobre papel texturado, definidos con bordes a pluma, como en láminas anatómicas clásicas."
 swatch: ["#F4F2EE", "#2A2A2C", "#6E6E72", "#B9B8B5", "#B57C6E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c32c9725"}
 ---

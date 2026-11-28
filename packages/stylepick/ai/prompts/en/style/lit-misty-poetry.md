@@ -4,8 +4,6 @@ dimension: style
 name: "Misty poetry"
 summary: "Dusk over an empty space, one lit window in a dark wall, a boat stranded on mud, in grainy shadow."
 swatch: ["#1C1E22", "#3F454C", "#8A8F93", "#D8A25A", "#E6E1D6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

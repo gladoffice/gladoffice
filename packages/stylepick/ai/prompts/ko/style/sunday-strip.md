@@ -4,8 +4,6 @@ dimension: style
 name: "신문 일요판 만화"
 summary: "풀 컬러 칸을 줄지어 배치하고, 자신 있는 붓 먹선과 평평한 원색, 살짝 어긋난 벤데이 망점을 누렇게 바랜 신문지에 표현해요."
 swatch: ["#F4E7C5", "#D8352A", "#2F5DA8", "#F2C230", "#1E1E1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b15eb1e6"}
 ---

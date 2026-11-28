@@ -4,8 +4,6 @@ dimension: style
 name: "Analog horror"
 summary: "Ordinary places on decayed videotape: tracking lines, colour bleed and tape noise, with one small detail that is wrong."
 swatch: ["#1A1B1F", "#3D4A5C", "#7A8C7E", "#C9C2A8", "#B3261E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

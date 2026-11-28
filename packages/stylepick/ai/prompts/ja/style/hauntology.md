@@ -4,8 +4,6 @@ dimension: style
 name: "ハウントロジー"
 summary: "1970年代の公共放送や学校の冊子のおぼろげで不気味な記憶。褪せたマスタードと青緑、素朴な紋章、無人の場所。"
 swatch: ["#C9A13B", "#2F6F6A", "#6B4A32", "#E6DCC3", "#3B3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"eb5796d4"}
 ---

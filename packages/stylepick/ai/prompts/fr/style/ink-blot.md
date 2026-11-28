@@ -4,8 +4,6 @@ dimension: style
 name: "Tache d’encre symétrique"
 summary: "De l’encre humide pressée dans une feuille pliée, des formes en miroir aux bords frangés et aux centres sombres où l’encre s’accumule."
 swatch: ["#FFFFFF", "#0F0F12", "#3B2F5C", "#9A97A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"45b35fac"}
 ---

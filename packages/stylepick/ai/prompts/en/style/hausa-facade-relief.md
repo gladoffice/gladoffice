@@ -4,8 +4,6 @@ dimension: style
 name: "Hausa facade relief"
 summary: "Mud-plastered house fronts with raised interlace and knot motifs framing the door, a few ridges picked out in paint."
 swatch: ["#B98A5E", "#E8D9BF", "#2E6E8E", "#4C7A4A", "#6B4A30"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 ---
 

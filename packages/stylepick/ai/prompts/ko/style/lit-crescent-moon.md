@@ -4,8 +4,6 @@ dimension: style
 name: "신월파"
 summary: "버드나무 강과 돌다리 위의 가느다란 초승달을 1920년대 얇은 책 표지처럼 옅은 파랑과 은색으로 그려요."
 swatch: ["#F1EEE6", "#B9C9D8", "#5C7A99", "#A8ADB3", "#2C3440"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"f959b6ee"}
 ---

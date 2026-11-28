@@ -4,8 +4,6 @@ dimension: style
 name: "가다메스의 채색 실내"
 summary: "회칠한 방에 선명한 빨간 삼각형, 마름모, 레이스 같은 테두리를 그리고 작은 거울과 황동 장식을 걸어 둬요."
 swatch: ["#FAF7F0", "#C1272D", "#2F7A4A", "#E8B53A", "#C5A55A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6ebaeb02"}
 ---

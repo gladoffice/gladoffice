@@ -4,8 +4,6 @@ dimension: style
 name: "尋根文学"
 summary: "黄土の深い谷と窰洞、村はずれの古木を、土の黄色と黒の粗い木版画で描きます。"
 swatch: ["#E3CFA0", "#B98A4A", "#6B4A2E", "#1F1B17", "#9A9C8A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6a430fb2"}
 ---

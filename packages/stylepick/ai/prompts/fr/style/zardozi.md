@@ -4,8 +4,6 @@ dimension: style
 name: "Broderie zardozi"
 summary: "Fils d’or et d’argent rembourrés et couchés sur velours, bouquets et motifs cachemire serrés, semés de paillettes sur bordeaux ou vert profond."
 swatch: ["#5A1424", "#C9A13B", "#E8D9A0", "#1F3B2C", "#B9B9C0"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"d0d199d2"}
 ---

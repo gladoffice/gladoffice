@@ -4,8 +4,6 @@ dimension: style
 name: "Delftware"
 summary: "Cobalt brush painting on white tin glaze, one small motif per square tile with ornaments in the corners."
 swatch: ["#F8F7F2", "#1D3F8F", "#5C7FC0", "#C3D0EA"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

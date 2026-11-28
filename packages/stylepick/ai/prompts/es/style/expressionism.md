@@ -4,8 +4,6 @@ dimension: style
 name: "Expresionismo"
 summary: "Formas angulosas distorsionadas, colores discordantes y pinceladas crudas que muestran la emoción, no la apariencia."
 swatch: ["#1E1B2E", "#E8D44D", "#D0452F", "#2F6F8F", "#F2EDE4"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"6df5333a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Appliqué khayamiya"
 summary: "Appliqué de coton cousu main, étoiles et lotus en rouge, ocre, bleu canard et noir sur ivoire."
 swatch: ["#B8322A", "#D9A441", "#2F7F86", "#F1E7D2", "#222222"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"15a4cdf3"}
 ---

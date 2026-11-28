@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture hard-edge"
 summary: "Quelques grandes formes plates de couleur saturée qui se rencontrent sur des bords tranchants, sans trace de pinceau."
 swatch: ["#F4F1EA", "#E0412B", "#1E4E9C", "#F2B41F", "#1A1A1A"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"87748b31"}
 ---

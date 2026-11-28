@@ -4,8 +4,6 @@ dimension: style
 name: "Black-and-white documentary"
 summary: "Grainy silver-print photographs in available light, with true blacks and plain honesty."
 swatch: ["#F4F4F2", "#141414", "#5C5C5C", "#A3A3A3"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

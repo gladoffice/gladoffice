@@ -4,8 +4,6 @@ dimension: style
 name: "Grainy vector illustration"
 summary: "Simple flat vector shapes shaded with fine noise grain instead of gradients, in a muted palette."
 swatch: ["#F1E9DB", "#E07A5F", "#3D405B", "#81B29A", "#F2CC8F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

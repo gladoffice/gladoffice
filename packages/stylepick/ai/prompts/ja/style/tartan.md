@@ -4,8 +4,6 @@ dimension: style
 name: "タータン"
 summary: "織ったウールの格子柄です。太い縞と細い縞の1つの配列を縦横に繰り返し、交点に混色を見せます。"
 swatch: ["#1F3B2C", "#1C2541", "#A3242B", "#121212", "#E2C04A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1dfa8016"}
 ---

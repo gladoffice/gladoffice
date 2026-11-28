@@ -4,8 +4,6 @@ dimension: style
 name: "New Wave science fiction"
 summary: "Inner space instead of outer space: melting horizons, dream-logic landscapes and psychedelic colour fields."
 swatch: ["#2B1B3F", "#D9483B", "#E8B04A", "#3F8F8A", "#F1E4D0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

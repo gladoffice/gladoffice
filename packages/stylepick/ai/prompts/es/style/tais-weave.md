@@ -4,8 +4,6 @@ dimension: style
 name: "Tejido tais de Timor"
 summary: "Algodón tejido en telar de cintura con largas franjas rojas, índigo y negras, interrumpidas por estrechas bandas ikat de ganchos y rombos."
 swatch: ["#8B2323", "#1F2A4D", "#141414", "#EDE4D0", "#C58A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b9c69ec7"}
 ---

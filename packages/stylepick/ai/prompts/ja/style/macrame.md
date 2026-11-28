@@ -4,8 +4,6 @@ dimension: style
 name: "マクラメ"
 summary: "無染色の綿ひもを格子やらせんに結び、木の棒から吊るして、先端をフリンジにします。"
 swatch: ["#F3EBDD", "#E2D3B8", "#B89B72", "#7A5C3E", "#C97B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dd6c30d1"}
 ---

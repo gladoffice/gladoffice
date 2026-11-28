@@ -4,8 +4,6 @@ dimension: style
 name: "Cestería enrollada de Botsuana"
 summary: "Cuencos anchos y poco profundos de tiras de palma enrolladas sobre un núcleo de hierba, en crema con zigzags, triángulos y anillos castaños y marrón oscuro que irradian del centro."
 swatch: ["#EBDDBF", "#8B5A2B", "#4A2E1A", "#C49A6C", "#F6F0E2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3f2babf3"}
 ---

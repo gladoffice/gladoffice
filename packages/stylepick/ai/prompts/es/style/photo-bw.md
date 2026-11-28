@@ -4,8 +4,6 @@ dimension: style
 name: "Documental en blanco y negro"
 summary: "Fotografías de copia de plata con grano, luz disponible, negros auténticos y una franqueza sencilla."
 swatch: ["#F4F4F2", "#141414", "#5C5C5C", "#A3A3A3"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"ab7c0702"}
 ---

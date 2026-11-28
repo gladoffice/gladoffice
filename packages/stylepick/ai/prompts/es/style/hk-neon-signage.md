@@ -4,8 +4,6 @@ dimension: style
 name: "Letreros de Hong Kong"
 summary: "Tubos de neón y paneles pintados apilados sobre densas calles nocturnas, sobre todo en rojo y verde, con formas de letras nunca legibles."
 swatch: ["#120F14", "#E8323C", "#1FA35B", "#F6C445", "#F4EDE4"]
-winsBack: ["glow"]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"54ebbca9"}
 ---

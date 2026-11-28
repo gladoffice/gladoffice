@@ -4,8 +4,6 @@ dimension: style
 name: "덴마크 모던"
 summary: "모서리가 부드럽게 둥근 티크와 참나무 가구, 오트밀색과 올리브색 직물, 낮고 따뜻한 자연광, 넓게 비운 바닥을 사용해요."
 swatch: ["#F3EEE6", "#A0663B", "#D9C4A3", "#5E6B5A", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ab1daa68"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "丝网演出海报"
 summary: "丝网印刷的效果：三四种平涂油墨、叠印出的混色、轻微错版和颗粒。"
 swatch: ["#F1E9D8", "#E4572E", "#1D3557", "#F2C14E", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4c99b74e"}
 ---

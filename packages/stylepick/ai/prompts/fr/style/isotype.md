@@ -4,8 +4,6 @@ dimension: style
 name: "Isotype"
 summary: "Des rangées de pictogrammes plats identiques, chacun valant une quantité fixe : plus veut dire plus de symboles."
 swatch: ["#F4F1E8", "#C8402E", "#2B4C7E", "#1E1E1E", "#7A9A4A"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"08bddcf0"}
 ---

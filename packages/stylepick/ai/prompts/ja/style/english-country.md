@@ -4,8 +4,6 @@ dimension: style
 name: "イングリッシュカントリー"
 summary: "色あせた更紗、塗装した食器棚、つるバラを、雨の日の柔らかな灰色の光が包みます。"
 swatch: ["#F3EEE3", "#C98A8A", "#7D9471", "#B9C4CF", "#8C6A4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"da28557e"}
 ---

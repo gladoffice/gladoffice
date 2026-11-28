@@ -4,8 +4,6 @@ dimension: style
 name: "Color field"
 summary: "Two or three large soft-edged fields of stained colour floating on a ground, calm and close in value."
 swatch: ["#C8462F", "#E07A3A", "#2D3A6B", "#6B2F4A", "#EFE3CF"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

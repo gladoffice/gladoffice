@@ -4,8 +4,6 @@ dimension: style
 name: "美柔汀"
 summary: "天鹅绒般的黑底上，用刮刀和压光把形体一点点刮向亮处，过渡缓慢柔和。"
 swatch: ["#120F0D", "#3A322C", "#8C7F70", "#E8DFCC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c7e43668"}
 ---

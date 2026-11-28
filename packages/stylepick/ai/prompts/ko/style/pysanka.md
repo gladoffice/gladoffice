@@ -4,8 +4,6 @@ dimension: style
 name: "중동부 유럽의 밀랍 방염 달걀"
 summary: "흰색에서 검은색까지의 염색 층 위 머리카락처럼 가는 밀랍 방염선. 별, 나선, 밀 이삭, 구불무늬의 띠와 구획."
 swatch: ["#FFFFFF", "#F2C230", "#E07A1F", "#B5221F", "#151515"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2299c211"}
 ---

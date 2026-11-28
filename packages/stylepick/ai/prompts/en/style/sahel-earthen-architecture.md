@@ -4,8 +4,6 @@ dimension: style
 name: "Sahelian earthen architecture"
 summary: "Hand-plastered ochre mud walls, protruding palm-wood beams and cone-topped pinnacles casting hard shadows in strong light."
 swatch: ["#C08A52", "#8E5B33", "#E9D3A8", "#F4EFE6", "#3A2A1E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

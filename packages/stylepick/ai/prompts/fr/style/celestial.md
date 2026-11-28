@@ -4,8 +4,6 @@ dimension: style
 name: "Motifs célestes"
 summary: "De fins dessins au trait doré de soleils, lunes, étoiles et constellations sur un bleu nuit profond."
 swatch: ["#0F1A3A", "#1F2E5C", "#D4AF5A", "#F1E4C0", "#7C8DB5"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"9b4c02b9"}
 ---

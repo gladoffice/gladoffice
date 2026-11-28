@@ -4,8 +4,6 @@ dimension: style
 name: "Lettering a mano"
 summary: "Palabras dibujadas: letras dinámicas a pincel y rotulador, estilos mezclados, cintas, remates ornamentales y pequeños garabatos alrededor."
 swatch: ["#FBF6EC", "#26221F", "#E2563F", "#2F7D74", "#F2B33D"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"8d17fc29"}
 ---

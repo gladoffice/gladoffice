@@ -4,8 +4,6 @@ dimension: style
 name: "아줄레주"
 summary: "흰 유약 타일에 코발트블루로 장면을 그리고 타일 격자가 항상 보이게 해요."
 swatch: ["#F7F8FA", "#1F4A9E", "#6E8FCB", "#C9D6EE", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"0183f5a1"}
 ---

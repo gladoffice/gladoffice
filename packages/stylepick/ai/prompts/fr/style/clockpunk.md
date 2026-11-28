@@ -4,8 +4,6 @@ dimension: style
 name: "Clockpunk"
 summary: "Des inventions de la Renaissance mues par des rouages : noyer, engrenages de bronze, ailes de lin et croquis à la sépia sur parchemin."
 swatch: ["#5A3B22", "#A0723A", "#C9A464", "#EADBB8", "#3F4A3C"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"2a0c3c7e"}
 ---

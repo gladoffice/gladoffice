@@ -4,8 +4,6 @@ dimension: style
 name: "青騎士（Der Blaue Reiter）"
 summary: "動物や丘がコバルト、黄、深紅のプリズム状の面に溶け込み、抽象の手前で色が感情を表します。"
 swatch: ["#1F3F9E", "#F2C230", "#B5233A", "#3E8E5A", "#F4EEDD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8ff13599"}
 ---

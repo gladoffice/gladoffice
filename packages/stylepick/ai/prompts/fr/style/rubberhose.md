@@ -4,8 +4,6 @@ dimension: style
 name: "Rubber hose des années 1930"
 summary: "Le rebond des dessins animés des années 1930 : membres en nouilles, yeux en part de tarte sur les objets et grain de film noir et blanc."
 swatch: ["#F2EDE3", "#141414", "#7A7A7A", "#C2BDB3"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"c09340aa"}
 ---

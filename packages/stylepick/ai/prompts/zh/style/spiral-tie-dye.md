@@ -4,8 +4,6 @@ dimension: style
 name: "螺旋扎染"
 summary: "棉布绕成螺旋捆扎，彩虹色楔块向外旋开，留白纹和晕开的边。"
 swatch: ["#E63946", "#F4A261", "#F1DD5B", "#2A9D8F", "#3D5A98"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"21e2fd54"}
 ---

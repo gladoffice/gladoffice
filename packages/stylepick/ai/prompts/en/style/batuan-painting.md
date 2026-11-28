@@ -4,8 +4,6 @@ dimension: style
 name: "Balinese Batuan painting"
 summary: "Ink and tempera layered into dark, crowded scenes where foliage, terraces and animals fill every inch."
 swatch: ["#1E1F1A", "#4A4A3C", "#8A8670", "#D8CFB0", "#6E7B4E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

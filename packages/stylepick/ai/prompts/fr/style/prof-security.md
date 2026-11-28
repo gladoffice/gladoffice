@@ -4,8 +4,6 @@ dimension: style
 name: "Sécurité et gardiennage"
 summary: "Noir et jaune de sécurité, contrôle d’accès sous un éclairage stable, panneaux qui disent ce qui est surveillé et qui appeler."
 swatch: ["#141A22", "#F2C230", "#3C4A5C", "#D9DEE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4904c726"}
 ---

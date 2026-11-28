@@ -4,8 +4,6 @@ dimension: style
 name: "Design moderne danois"
 summary: "Teck et chêne, meubles aux arêtes adoucies, textiles avoine et olive, lumière du jour basse et chaude."
 swatch: ["#F3EEE6", "#A0663B", "#D9C4A3", "#5E6B5A", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ab1daa68"}
 ---

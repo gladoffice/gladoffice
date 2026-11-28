@@ -4,8 +4,6 @@ dimension: style
 name: "Casas con torres de viento del Golfo"
 summary: "Torres de viento cuadradas de piedra coralina, con altas aberturas en ranura, sobre callejuelas de yeso pálido bajo una luz costera intensa."
 swatch: ["#E6DCC6", "#F4EFE4", "#7A5A3A", "#4F9AA0", "#BFD8E6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8665e932"}
 ---

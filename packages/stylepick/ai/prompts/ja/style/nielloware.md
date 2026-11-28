@@ -4,8 +4,6 @@ dimension: style
 name: "ニエロ銀器"
 summary: "溶かし込んだ艶のある黒地から輝く銀の蔓文様が浮かび、彫刻と研磨で鮮明な対比を生みます。"
 swatch: ["#141414", "#C9CCD1", "#8E9298", "#D9B45A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"664139d4"}
 ---

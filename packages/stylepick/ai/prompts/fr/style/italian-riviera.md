@@ -4,8 +4,6 @@ dimension: style
 name: "Riviera italienne"
 summary: "Façades pastel étagées au-dessus d’un port, parasols rayés, citrons et mer bleu profond sous le soleil du matin."
 swatch: ["#F4E9D2", "#F2C94C", "#E59866", "#2E7DAF", "#E8B7A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8ed812ec"}
 ---

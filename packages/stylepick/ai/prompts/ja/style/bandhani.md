@@ -4,8 +4,6 @@ dimension: style
 name: "バンダニの絞り染め"
 summary: "鮮やかな赤、サフラン、緑の布を無数の小さな淡い点で覆い、波、菱形、メダリオンを作ります。"
 swatch: ["#C8102E", "#F2A900", "#B5175E", "#1E6B3C", "#FBEFD5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6b8cd9ae"}
 ---

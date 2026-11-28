@@ -4,8 +4,6 @@ dimension: style
 name: "Jeu vidéo"
 summary: "Visuels clés spectaculaires, effets lumineux et titres massifs sur fond sombre, construits autour d’un seul univers."
 swatch: ["#0B0D17", "#1E2240", "#F25C05", "#3DD6D0", "#F2F2F2"]
-winsBack: [glow]
-finish: [matte]
 tier: short
 source: {"prompt":"c0a98148"}
 ---

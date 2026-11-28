@@ -4,8 +4,6 @@ dimension: style
 name: "表现主义"
 summary: "扭曲的棱角形、刺眼的颜色和粗粝的笔触，画的是感受而不是外表。"
 swatch: ["#1E1B2E", "#E8D44D", "#D0452F", "#2F6F8F", "#F2EDE4"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"6df5333a"}
 ---

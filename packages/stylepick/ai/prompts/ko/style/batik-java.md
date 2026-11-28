@@ -4,8 +4,6 @@ dimension: style
 name: "자바 바틱"
 summary: "가는 주둥이 도구로 밀랍 방염한 면직물에 대각선 파랑(parang) 문양 띠와 작은 꽃을 인디고, 소가 브라운, 크림색으로 넣어요."
 swatch: ["#F0E6D2", "#1F2E4D", "#7A4A26", "#B98A55", "#2B1D14"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f1c3d3a0"}
 ---

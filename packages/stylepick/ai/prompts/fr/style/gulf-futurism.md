@@ -4,8 +4,6 @@ dimension: style
 name: "Futurisme du Golfe"
 summary: "Tours miroirs dans la brume du désert, autoroutes vides et atriums froids d’or et de chrome au crépuscule."
 swatch: ["#E8DCC8", "#C8A96A", "#5FA4A8", "#1C2333", "#D9D4CF"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"2fd8e6e2"}
 ---

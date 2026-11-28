@@ -4,8 +4,6 @@ dimension: style
 name: "르네상스 인문주의"
 summary: "맑은 낮빛 아래 학자의 서재. 펼친 대형 서적, 지구본과 컴퍼스, 정확한 원근법의 고전 아치."
 swatch: ["#E9DFC9", "#7A4E2D", "#3E5A6B", "#B88A4A", "#2B2622"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a03bc3f5"}
 ---

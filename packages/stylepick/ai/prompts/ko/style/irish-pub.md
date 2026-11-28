@@ -4,8 +4,6 @@ dimension: style
 name: "아이리시 펍"
 summary: "짙은 조각 목재, 황동, 보틀 그린을 낮은 호박색 조명으로 비춘 아늑하고 가까운 공간."
 swatch: ["#2A1C14", "#5C3A22", "#1F4D3A", "#C9A24A", "#E8C98A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"162472e5"}
 ---

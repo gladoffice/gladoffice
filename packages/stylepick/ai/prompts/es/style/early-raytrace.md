@@ -4,8 +4,6 @@ dimension: style
 name: "Primeros renders con trazado de rayos"
 summary: "Esferas espejo y sólidos de vidrio sobre un damero infinito bajo un cielo vacío, con sombras duras y reflejos perfectos."
 swatch: ["#1B4F9C", "#D7263D", "#F2F2F2", "#F5C518", "#7FB2E5"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"ef1106ea"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Premiers rendus par lancer de rayons"
 summary: "Des sphères miroirs et des solides de verre sur un damier sans fin, ciel vide, ombres dures, reflets parfaits."
 swatch: ["#1B4F9C", "#D7263D", "#F2F2F2", "#F5C518", "#7FB2E5"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"ef1106ea"}
 ---

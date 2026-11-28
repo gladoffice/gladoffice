@@ -4,8 +4,6 @@ dimension: style
 name: "네와르 조각 창문"
 summary: "붉은 벽돌 벽에 짙은 목조 격자창을 두고, 정교하게 맞물린 격자와 꽃 띠, 부채꼴 공작 꼬리를 더해요."
 swatch: ["#3B2618", "#6A4128", "#A8432B", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"18c751f8"}
 ---

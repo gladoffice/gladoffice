@@ -4,8 +4,6 @@ dimension: style
 name: "패턴 앤드 데커레이션"
 summary: "직물 같은 꽃무늬, 퀼트 블록, 레이스를 즐겁고 풍성하게 겹쳐 전면을 채워요."
 swatch: ["#F6E7D4", "#D9476B", "#2F8C7A", "#F2B33D", "#4A5DA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6681aaee"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "캄보디아 홀 실크 이카트"
 summary: "짙은 빨강, 황토색, 초록, 검정의 작은 마름모와 격자무늬가 있는 위사 이카트 실크. 가장자리는 실 단위로 어긋나요."
 swatch: ["#7A1E1E", "#C99A2E", "#2F4F3A", "#1C1A17", "#E6D3A3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"abf8c080"}
 ---

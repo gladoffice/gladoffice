@@ -4,8 +4,6 @@ dimension: style
 name: "Equipamiento para actividades al aire libre"
 summary: "Fotografías de montañas y senderos, colores terrosos con un acento vivo y texturas resistentes y honestas."
 swatch: ["#F1EDE4", "#2F3B2F", "#7A6A4F", "#E8562A", "#9AA79B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8eecec3"}
 ---

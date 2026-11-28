@@ -4,8 +4,6 @@ dimension: style
 name: "Nueva objetividad"
 summary: "Realismo frío y de enfoque nítido: superficies lisas como esmalte, objetos aislados y luz plana en grises sobrios."
 swatch: ["#D9D4C7", "#4A5560", "#8C8F7E", "#B5543C", "#1F2226"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"67bed5d4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Urnes style"
 summary: "Slender, sinuous animals carved in wood relief, looping in open figure-eights of thick and thin ribbons."
 swatch: ["#8B6B4A", "#3A2E25", "#1E1A17", "#B8AFA3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

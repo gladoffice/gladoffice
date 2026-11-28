@@ -4,8 +4,6 @@ dimension: style
 name: "古典油彩のグレーズ"
 summary: "薄いグレーズ、滑らかな移り変わり、温かいワニスの輝きで、古典巨匠の絵画を表します。"
 swatch: ["#EFE3C8", "#2A2118", "#8B5A2B", "#5E6B4E", "#B08D57"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"163d73b9"}
 ---

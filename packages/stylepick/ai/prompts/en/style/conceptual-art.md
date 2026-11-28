@@ -4,8 +4,6 @@ dimension: style
 name: "Conceptual art"
 summary: "The idea over the object: a simple rule recorded as a row of equal-sized documentary photographs on a white wall."
 swatch: ["#FFFFFF", "#ECECEA", "#1A1A1A", "#8C8C8C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

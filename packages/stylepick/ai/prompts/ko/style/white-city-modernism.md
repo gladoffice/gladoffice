@@ -4,8 +4,6 @@ dimension: style
 name: "텔아비브 화이트 시티 모더니즘"
 summary: "흰 미장 아파트에 곡선 발코니와 띠창을 두고 강한 햇빛과 야자수 그림자로 형태를 나눠요."
 swatch: ["#F5F2EA", "#DCD6C8", "#8FB4C7", "#3B3B3B", "#E9C46A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"72de3e2b"}
 ---

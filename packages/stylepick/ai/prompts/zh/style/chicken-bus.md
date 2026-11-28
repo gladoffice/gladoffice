@@ -4,8 +4,6 @@ dimension: style
 name: "中美洲彩绘巴士"
 summary: "退役校车重新喷涂：亮面汽车漆的长条纹、弧线和星，配抛光镀铬格栅与行李架。"
 swatch: ["#E32B2B", "#F7C52A", "#1E63C6", "#2DA44E", "#C9CED6"]
-winsBack: []
-finish: [matte, chrome]
 tier: short
 source: {"prompt":"4df27201"}
 ---

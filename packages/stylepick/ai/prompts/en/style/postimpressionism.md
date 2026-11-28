@@ -4,8 +4,6 @@ dimension: style
 name: "Post-Impressionism"
 summary: "Thick swirling strokes, dark outlines and intense complementary colour, with space slightly flattened."
 swatch: ["#2D4E9A", "#E8B931", "#3F7D4A", "#D9622B", "#1E2A44"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

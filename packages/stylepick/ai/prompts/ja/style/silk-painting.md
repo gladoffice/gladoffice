@@ -4,8 +4,6 @@ dimension: style
 name: "グッタによる絹絵"
 summary: "張った白い絹に輝く染料をのせ、細い防染の輪郭でせき止め、形の内側で柔らかく混ぜる技法。"
 swatch: ["#F8F6F2", "#D63C6B", "#2E7FC0", "#F2B544", "#4FA36B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"93d25fe5"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Crayons de couleur"
 summary: "De fines couches de crayon mêlées sur le papier, un modelé doux et réaliste, un fond blanc."
 swatch: ["#FBF8F2", "#C25B4E", "#5E8C6A", "#4F6D9A", "#E3B85C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5caa1807"}
 ---

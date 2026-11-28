@@ -4,8 +4,6 @@ dimension: style
 name: "Constructivism"
 summary: "Red, black and cream on hard diagonals, with halftone photo fragments cut into wedges and circles."
 swatch: ["#C8282A", "#1A1A1A", "#EFE6D2", "#8A8A84"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

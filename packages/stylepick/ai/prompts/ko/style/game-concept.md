@@ -4,8 +4,6 @@ dimension: style
 name: "게임 콘셉트 아트"
 summary: "느슨하고 자신 있는 디지털 붓질, 대기 원근법으로 만든 깊이, 극적인 방향성 조명을 사용해요."
 swatch: ["#2B2F36", "#6C7A89", "#C98B4F", "#E8D8B8", "#3E5C4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3fdf12e4"}
 ---

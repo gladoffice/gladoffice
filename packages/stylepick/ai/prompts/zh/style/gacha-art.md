@@ -4,8 +4,6 @@ dimension: style
 name: "二次元手游立绘"
 summary: "精致立绘把物件画成珍宝，饰金丝、镶宝石，周围魔法光流转。"
 swatch: ["#1B1340", "#D4A93A", "#7B3FE4", "#22B5C9", "#F4E9FF"]
-winsBack: [glow, saturation-cap]
-finish: [metallic]
 tier: short
 source: {"prompt":"ded32763"}
 ---

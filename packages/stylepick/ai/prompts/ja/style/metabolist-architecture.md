@@ -4,8 +4,6 @@ dimension: style
 name: "メタボリズム建築"
 summary: "コンクリートの巨大なコアにプレハブのカプセルを接続し、丸い舷窓と積み重なったモジュールセルを見せます。"
 swatch: ["#9A9890", "#D8D4CA", "#5A5F63", "#C4482F", "#2E3236"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d88130f7"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "설명서 선화"
 summary: "음영 없는 균일한 윤곽선으로 사물을 단순화하고 흰 바탕 위에 굵은 화살표로 각 단계를 보여줘요."
 swatch: ["#FCFCFA", "#222222", "#D6D6D2", "#F2A93B"]
-winsBack: ["svg-illustration"]
-finish: [matte]
 tier: short
 source: {"prompt":"2cf0ff40"}
 ---

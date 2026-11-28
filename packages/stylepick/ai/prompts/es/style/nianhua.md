@@ -4,8 +4,6 @@ dimension: style
 name: "Estampa del Año Nuevo chino"
 summary: "Contornos negros marcados, rojo, verde y amarillo saturados y formas redondeadas de buen augurio, impresos con bloques de madera."
 swatch: ["#FBF1DC", "#1C1C1C", "#D7262E", "#1E8E4E", "#F2B705"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"258cfedf"}
 ---

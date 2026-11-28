@@ -4,8 +4,6 @@ dimension: style
 name: "阿拉伯古典沙漠颂诗"
 summary: "风吹出波纹的沙地上，废弃营地的残迹：熏黑的灶石、帐篷桩孔和通向远岭的驼迹。"
 swatch: ["#EBD7B0", "#C99A5B", "#8A5A35", "#B9C7D2", "#3A2F27"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4c42bb13"}
 ---

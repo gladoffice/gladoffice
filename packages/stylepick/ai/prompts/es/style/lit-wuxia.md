@@ -4,8 +4,6 @@ dimension: style
 name: "Wuxia"
 summary: "Bambú al viento, una posada al borde del camino bajo picos brumosos, tinta y color apagado entre quietud y velocidad."
 swatch: ["#E8E2D3", "#2A2E2B", "#5E7A5A", "#8C3B2E", "#A9A28F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c766d541"}
 ---

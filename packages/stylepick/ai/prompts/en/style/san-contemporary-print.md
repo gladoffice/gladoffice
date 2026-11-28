@@ -4,8 +4,6 @@ dimension: style
 name: "San contemporary prints"
 summary: "Contemporary linocuts and lithographs of flat animal, plant, insect and everyday-object silhouettes in bright flat colour."
 swatch: ["#F7F4EC", "#E4572E", "#F3A712", "#29335C", "#669BBC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

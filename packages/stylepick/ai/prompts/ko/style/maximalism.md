@@ -4,8 +4,6 @@ dimension: style
 name: "맥시멀리즘"
 summary: "모든 표면을 무늬로 덮고 무늬끼리 의도적으로 충돌시키며 사물과 색을 풍성하게 채워요."
 swatch: ["#C2185B", "#1B5E20", "#F9A825", "#0D47A1", "#F3E5D8"]
-winsBack: [one-dominant-move, saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"2b2acd00"}
 ---

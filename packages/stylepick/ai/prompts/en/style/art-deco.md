@@ -4,8 +4,6 @@ dimension: style
 name: "Art Deco"
 summary: "Symmetrical sunbursts, fans and stepped forms drawn in thin gold lines on deep navy, black or jade."
 swatch: ["#0F2A3D", "#C9A24A", "#1A1A1A", "#E8DCC2", "#2F5E4E"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

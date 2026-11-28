@@ -4,8 +4,6 @@ dimension: style
 name: "VGAアドベンチャーゲーム"
 summary: "手描きの場面を256色に減色し、目立つディザリング、大きなピクセル、絵画的な光で、舞台のような横から見た部屋を描きます。"
 swatch: ["#2B1E3F", "#5A7D4A", "#C97B3A", "#7FA6C9", "#E8D7A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"43e8084a"}
 ---

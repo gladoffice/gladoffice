@@ -4,8 +4,6 @@ dimension: style
 name: "塔帕树皮布"
 summary: "浅棕树皮布上，用锈棕和黑色印出成块的几何纹，纤维清晰可见。"
 swatch: ["#E8D9BC", "#7A4A2A", "#3B2418", "#1A1410", "#B08A5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2fce66de"}
 ---

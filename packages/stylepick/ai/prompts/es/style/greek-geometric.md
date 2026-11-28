@@ -4,8 +4,6 @@ dimension: style
 name: "Estilo geométrico griego"
 summary: "Franjas pintadas con engobe oscuro sobre terracota clara: grecas, zigzags y círculos concéntricos apilados en frisos horizontales."
 swatch: ["#C8743E", "#1E1A17", "#E8D2B0", "#8A4B2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a94828a0"}
 ---

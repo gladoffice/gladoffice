@@ -4,8 +4,6 @@ dimension: style
 name: "Beauté et cosmétique"
 summary: "Roses poudrés et nudes, textures brillantes en gros plan et mises en page aérées et calmes."
 swatch: ["#FBF4F0", "#EAC7C0", "#C98B7A", "#3B2A2A", "#F5E6DA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"606d5f9e"}
 ---

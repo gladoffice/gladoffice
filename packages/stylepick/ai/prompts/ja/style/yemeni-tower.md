@@ -4,8 +4,6 @@ dimension: style
 name: "イエメンの塔状住宅"
 summary: "高い褐色の日干しレンガの外壁に、窓を囲む白い石膏の飾り帯と、色ガラスの半円形の欄間を配します。"
 swatch: ["#8B5A3C", "#B9805A", "#F5F1E8", "#3E6FB0", "#C83A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"870b2973"}
 ---

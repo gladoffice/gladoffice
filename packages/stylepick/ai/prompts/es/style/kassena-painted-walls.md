@@ -4,8 +4,6 @@ dimension: style
 name: "Muros pintados kassena"
 summary: "Muros de barro redondeados cubiertos por bandas de triángulos, chevrones y cuadros pintados a mano con laterita roja, grafito negro y caolín blanco."
 swatch: ["#9E3B22", "#1C1A18", "#EFE6D6", "#C27A4A"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"1338f0c4"}
 ---

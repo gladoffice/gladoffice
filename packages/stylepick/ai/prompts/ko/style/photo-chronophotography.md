@@ -4,8 +4,6 @@ dimension: style
 name: "연속 동작 사진"
 summary: "동작 하나를 연속 단계로 나눠 프레임 띠나 측정 격자 앞의 반복 노출로 보여 줘요."
 swatch: ["#141414", "#E9E4D8", "#8E8A80", "#C8B89A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ebd5ae39"}
 ---

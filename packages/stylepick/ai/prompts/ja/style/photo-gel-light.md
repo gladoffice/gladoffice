@@ -4,8 +4,6 @@ dimension: style
 name: "カラーフィルター照明"
 summary: "高彩度のフィルターを通した2つの硬い光で、影も含め主題を対照的な色に染めます。"
 swatch: ["#D7307A", "#F29A2E", "#2B3A8C", "#2A2629", "#F4E3EC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b6c65b76"}
 ---

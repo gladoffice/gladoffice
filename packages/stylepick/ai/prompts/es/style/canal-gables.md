@@ -4,8 +4,6 @@ dimension: style
 name: "Frontones de casas de canal"
 summary: "Hileras de casas altas y estrechas de ladrillo con frontones escalonados y de campana, ventanas de guillotina blancas y vigas de izado sobre el canal quieto."
 swatch: ["#5A2E22", "#8C4A32", "#F2EEE6", "#1E2A2E", "#6F8A8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"867922fc"}
 ---

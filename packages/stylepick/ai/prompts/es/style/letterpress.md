@@ -4,8 +4,6 @@ dimension: style
 name: "Impresión tipográfica"
 summary: "Ornamentos, filetes y formas de bloque hundidos en papel de algodón grueso, con tinta algo irregular en dos colores planos."
 swatch: ["#F6F1E7", "#1F1D1B", "#C8372D", "#2E4E7E", "#D9D2C3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7824152d"}
 ---

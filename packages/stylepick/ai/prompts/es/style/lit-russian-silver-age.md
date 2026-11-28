@@ -4,8 +4,6 @@ dimension: style
 name: "Edad de Plata rusa"
 summary: "Una noche blanca pálida sobre muelles de granito, un cabaret en un sótano a la luz de las velas y espejos de art nouveau."
 swatch: ["#D9DCDF", "#8E949B", "#C79A9A", "#2A2A2E", "#B8A67A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"6796b4ff"}
 ---

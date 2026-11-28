@@ -4,8 +4,6 @@ dimension: style
 name: "Digital anime light"
 summary: "Hyper-saturated skies, towering sunlit clouds, lens flare and bloom; every edge rimmed with glowing light."
 swatch: ["#0E3F8C", "#4FA3F0", "#FFFFFF", "#FFD27A", "#FF8A5B"]
-winsBack: [glow, saturation-cap]
-finish: [gradient]
 tier: short
 ---
 

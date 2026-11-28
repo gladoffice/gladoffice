@@ -4,8 +4,6 @@ dimension: style
 name: "Segment LCD"
 summary: "Fixed dark shapes on a grey-green reflective panel, each either on or off, with ghosts of the unlit ones."
 swatch: ["#B8C2A4", "#9AA68A", "#2B2F2A", "#5C6656"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

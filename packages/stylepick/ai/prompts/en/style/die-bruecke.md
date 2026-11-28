@@ -4,8 +4,6 @@ dimension: style
 name: "Die Brücke"
 summary: "Jagged forms, harsh black contours with woodcut splinters, and acid green, orange and violet clashing in flat patches."
 swatch: ["#1A1A1A", "#E8692A", "#9BC53D", "#6B3FA0", "#F2E6CF"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

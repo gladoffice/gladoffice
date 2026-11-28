@@ -4,8 +4,6 @@ dimension: style
 name: "长曝光夜景"
 summary: "三脚架拍夜景：静物清楚，移动的灯光拉成平滑光轨，水面如玻璃。"
 swatch: ["#0E1A33", "#1F3A68", "#F2B441", "#E3463C", "#BFD3E6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"17c99f56"}
 ---

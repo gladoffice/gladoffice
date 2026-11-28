@@ -4,8 +4,6 @@ dimension: style
 name: "Khmer stone relief"
 summary: "Deep-cut sandstone scrolls, lotus buds and rosettes on weathered grey-pink stone, caught in raking sun."
 swatch: ["#8C7F78", "#B59B8E", "#4E4A42", "#6F7A55", "#D9CFC2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

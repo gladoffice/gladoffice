@@ -4,8 +4,6 @@ dimension: style
 name: "Mongolian painted furniture"
 summary: "Orange-red chests and low tables covered in symmetrical scroll and cloud ornament in blue, green, white and gold."
 swatch: ["#D2541E", "#1F4E8C", "#2E8B6A", "#F2EAD8", "#D8A93A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

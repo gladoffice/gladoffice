@@ -4,8 +4,6 @@ dimension: style
 name: "Afrofuturist art"
 summary: "Speculative architecture under a cosmic sky, wrapped in textile-derived geometry rendered in copper and gold."
 swatch: ["#14121F", "#C99A3B", "#2E6E8E", "#B4472C", "#7A4FA3"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

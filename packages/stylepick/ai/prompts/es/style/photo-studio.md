@@ -4,8 +4,6 @@ dimension: style
 name: "Fotografía de estudio con fondo de color"
 summary: "Un fondo de papel saturado, una luz dura y sombras gráficas nítidas alrededor de unos pocos objetos."
 swatch: ["#2149C9", "#E4472F", "#F3EFE8", "#1E1E24"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"72fa745b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Estampado índigo Blaudruck"
 summary: "Ramitas, puntos y cenefas blancos estampados con bloques y reservados sin teñir sobre lino índigo intenso: estampación por reserva de Europa Central."
 swatch: ["#1E2F5C", "#2E4A86", "#F3F0E6", "#8FA3C8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3cc29153"}
 ---

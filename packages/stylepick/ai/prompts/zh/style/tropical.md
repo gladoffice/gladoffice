@@ -4,8 +4,6 @@ dimension: style
 name: "热带"
 summary: "超大叶片层层铺满画面，亮色的鸟和热粉，正午硬光。"
 swatch: ["#0F6B4A", "#3FAE5A", "#FF5C8A", "#FFB627", "#F7F3E3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"890a1957"}
 ---

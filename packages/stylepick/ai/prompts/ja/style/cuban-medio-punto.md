@@ -4,8 +4,6 @@ dimension: style
 name: "キューバのメディオ・プントの色ガラス"
 summary: "放射状の木枠に赤、青、琥珀、緑のガラスをはめた半円形の欄間窓から、色の光が白壁にあふれます。"
 swatch: ["#F4F1EA", "#C8312B", "#2C5DA8", "#E3A12B", "#3E8A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ef68b057"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Bordes tejidos etíopes"
 summary: "Algodón blanco fino y vaporoso tejido a mano, con un único borde estrecho de geometría multicolor densamente tejida."
 swatch: ["#FAF8F2", "#D9B23A", "#2E7D4F", "#B8323A", "#2C4F9E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9bcc39ac"}
 ---

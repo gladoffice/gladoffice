@@ -4,8 +4,6 @@ dimension: style
 name: "Rave flyer"
 summary: "Chrome blobs and glossy 3D shapes floating on black, over psychedelic acid-green and magenta gradients."
 swatch: ["#0B0B12", "#39FF14", "#FF2BD6", "#C0C6D0", "#FF7A00"]
-winsBack: [glow, saturation-cap]
-finish: [chrome, fluorescent]
 tier: short
 ---
 

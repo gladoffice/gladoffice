@@ -4,8 +4,6 @@ dimension: style
 name: "Diner estadounidense"
 summary: "Cromo, asientos de vinilo rojo, suelos de damero y mostradores verde menta bajo una luz de techo intensa de los años cincuenta."
 swatch: ["#F4F1EA", "#C8102E", "#A8DCC8", "#1A1A1A", "#C0C4C8"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"d6bd4dd5"}
 ---

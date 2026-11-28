@@ -4,8 +4,6 @@ dimension: style
 name: "École de Wu"
 summary: "Hauts rouleaux de jardins de lettrés et de pinèdes, traits fins et secs, lavis pâles d’ocre et de bleu-vert."
 swatch: ["#EFE6D2", "#C8A878", "#7E9C8A", "#4A4A42", "#9DB3B0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8ee8d9e3"}
 ---

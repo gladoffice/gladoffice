@@ -4,8 +4,6 @@ dimension: style
 name: "Lavis d’encre chinois"
 summary: "Une atmosphère faite de tons d’encre et de grands vides de papier ; peu de traits, beaucoup de sens."
 swatch: ["#F4F1EA", "#2B2B2B", "#8C8C8C", "#C8C3B8"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"4a497300"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Tattoo studio"
 summary: "Flash sheets with bold black lines and flat red, yellow and green, a dark studio and a spotless steel workstation."
 swatch: ["#151313", "#E8DCC3", "#C1272D", "#F2B705", "#2E7D4F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

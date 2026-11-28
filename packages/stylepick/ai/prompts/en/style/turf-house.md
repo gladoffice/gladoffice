@@ -4,8 +4,6 @@ dimension: style
 name: "Turf houses"
 summary: "Low wooden gables set into grass-roofed walls of stacked turf and stone, under a wide, soft northern sky."
 swatch: ["#5E7A3A", "#3E3427", "#F0EEE8", "#8E9AA3", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

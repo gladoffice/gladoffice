@@ -4,8 +4,6 @@ dimension: style
 name: "新粗野"
 summary: "粗黑描边、硬偏移投影和平涂的饱和色块，响亮直接。"
 swatch: ["#FFFDF5", "#111111", "#FF6B35", "#4ECDC4", "#FFE66D"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: full
 source: {"prompt":"8d70713f"}
 ---

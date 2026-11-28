@@ -4,8 +4,6 @@ dimension: style
 name: "Driving school"
 summary: "Road-sign red, yellow and blue, bold condensed type and traffic-sign pictograms, with packages and prices in big blocks."
 swatch: ["#FFFFFF", "#E03C31", "#FFCD00", "#1F4E9C", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

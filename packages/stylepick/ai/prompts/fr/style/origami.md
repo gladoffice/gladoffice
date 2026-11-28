@@ -4,8 +4,6 @@ dimension: style
 name: "Origami"
 summary: "Des modèles en papier plié aux arêtes nettes, en feuilles unies, éclairés doucement pour que chaque facette se lise comme un plan."
 swatch: ["#F2EFEA", "#D94F3D", "#2F5D8A", "#E8B647", "#BDB7AD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5b976ec7"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ベヒガンテのカーニバル仮面"
 summary: "多数の角が生えた張り子のカーニバル仮面を、赤、黄、黒、緑の水玉や縞で彩ります。"
 swatch: ["#E02A2A", "#F6CE1F", "#141414", "#2A9D4B", "#F5F2EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4d43cc41"}
 ---

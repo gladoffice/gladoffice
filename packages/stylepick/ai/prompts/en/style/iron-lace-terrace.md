@@ -4,8 +4,6 @@ dimension: style
 name: "Iron lace terrace"
 summary: "Rows of narrow Victorian terrace houses behind cast-iron lace balconies, the filigree throwing patterned shadow on stucco."
 swatch: ["#1E2A26", "#E8DFD0", "#6F7F6A", "#B79A73", "#3A3A3C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

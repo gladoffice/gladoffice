@@ -4,8 +4,6 @@ dimension: style
 name: "Cursed image"
 summary: "A bad amateur flash photo of a mundane scene where something is quietly wrong: odd framing, misplaced objects, black darkness behind."
 swatch: ["#0A0A0A", "#E6DFC8", "#9A8D62", "#56633A", "#B5482C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

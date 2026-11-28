@@ -4,8 +4,6 @@ dimension: style
 name: "Animation en silhouettes"
 summary: "Des silhouettes de papier noir au bord fin comme une dentelle, devant des fonds colorés lumineux."
 swatch: ["#0E0E10", "#F2A541", "#E4572E", "#7DB4B5", "#F6E7C1"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"c4b7fe1a"}
 ---

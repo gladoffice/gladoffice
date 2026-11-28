@@ -4,8 +4,6 @@ dimension: style
 name: "이즈니크 타일"
 summary: "밝은 흰 유약 타일 위에 코발트색, 청록색, 도톰한 토마토 빨강으로 그린 튤립, 카네이션, 톱니 모양 잎."
 swatch: ["#F7F6F2", "#1E3F8A", "#3AA6B0", "#C8372D", "#4F8A55"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"014b6bb3"}
 ---

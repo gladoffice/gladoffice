@@ -4,8 +4,6 @@ dimension: style
 name: "Consultoría de gestión"
 summary: "Azul marino, blanco y un acento intenso, con gráficos limpios que presentan la conclusión antes de los detalles."
 swatch: ["#FFFFFF", "#14284B", "#E4572E", "#6B7480", "#E9ECF0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b4dc899c"}
 ---

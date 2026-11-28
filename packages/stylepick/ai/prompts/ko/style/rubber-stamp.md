@@ -4,8 +4,6 @@ dimension: style
 name: "고무도장"
 summary: "손으로 새긴 작은 도장을 한두 가지 잉크로 줄지어 찍어, 잉크가 얼룩지고 위치가 조금 비뚤어진 표현."
 swatch: ["#F4EEE2", "#D2452F", "#2C3E66", "#B9AE98"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"680a85d1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Gothique"
 summary: "Arcs brisés verticaux, ferronnerie et dentelle noire, cramoisi profond sur noir sous la lune et la bougie."
 swatch: ["#0F0D12", "#3A0E16", "#7A1E2A", "#4A4652", "#D8D2C8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e1fe22db"}
 ---

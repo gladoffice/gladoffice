@@ -4,8 +4,6 @@ dimension: style
 name: "대학과 학계"
 summary: "전통적인 색, 세리프 글꼴, 석재와 도서관 질감이 오랜 학문의 무게를 전해요."
 swatch: ["#F5F1E8", "#5B1A24", "#1F3A5F", "#B89B5E", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"91253da5"}
 ---

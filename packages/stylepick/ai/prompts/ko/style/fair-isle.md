@@ -4,8 +4,6 @@ dimension: style
 name: "페어아일 니팅"
 summary: "크고 작은 기하학무늬를 가로 띠로 짠 울 배색 뜨개예요. 한 단에 두 색을 쓰고 띠마다 명암이 바뀌어요."
 swatch: ["#2E3A55", "#B5562E", "#D9C7A1", "#6D7B3E", "#D9A53B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"105fa708"}
 ---

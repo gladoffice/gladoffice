@@ -4,8 +4,6 @@ dimension: style
 name: "프로그레시브 아티스츠 그룹"
 summary: "20세기 중반 인도 모더니즘. 굵은 검은 윤곽, 분절된 면, 핏빛 빨강과 황토색, 코발트색의 두꺼운 임파스토."
 swatch: ["#8E1B1B", "#C98A2E", "#1F3E8F", "#1A1A1A", "#E9DDC4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3466b8be"}
 ---

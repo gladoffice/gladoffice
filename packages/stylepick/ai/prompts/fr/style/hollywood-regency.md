@@ -4,8 +4,6 @@ dimension: style
 name: "Hollywood Regency"
 summary: "Laque noire brillante, miroirs et laiton, sols noir et blanc, velours capitonné émeraude ou rose dans une pièce symétrique."
 swatch: ["#111111", "#F5F1EA", "#1E6B52", "#E9A3B5", "#C9A14A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"a38f1b3c"}
 ---

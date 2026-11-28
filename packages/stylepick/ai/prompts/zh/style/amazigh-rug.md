@@ -4,8 +4,6 @@ dimension: style
 name: "摩洛哥中阿特拉斯羊毛绒毯"
 summary: "厚厚的奶白羊毛绒头，上面是歪斜的深褐菱格和折线。"
 swatch: ["#EEE6D6", "#2E2621", "#9A8F84", "#C49B66"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"87c7c58a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Der Blaue Reiter"
 summary: "Animales y colinas se funden en planos prismáticos de cobalto, amarillo y carmesí; el color expresa emociones al borde de la abstracción."
 swatch: ["#1F3F9E", "#F2C230", "#B5233A", "#3E8E5A", "#F4EEDD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8ff13599"}
 ---

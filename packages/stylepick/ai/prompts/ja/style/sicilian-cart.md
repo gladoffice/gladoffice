@@ -4,8 +4,6 @@ dimension: style
 name: "シチリアの荷車彩色"
 summary: "彫刻した木を隅々まで覆う光沢の赤と黄のエナメル。枠付きの区画、渦巻きと菱形の縁、彩色した車輪。"
 swatch: ["#D12A2A", "#F2C21B", "#1F5FB0", "#2E8B47", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1d7bb7d4"}
 ---

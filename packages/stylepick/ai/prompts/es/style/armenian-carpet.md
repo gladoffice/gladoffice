@@ -4,8 +4,6 @@ dimension: style
 name: "Alfombra armenia"
 summary: "Grandes medallones escalonados y formas estilizadas de dragones y aves sobre fondo rojo granza, en lana índigo, marfil y ámbar."
 swatch: ["#8E1F24", "#1F2D55", "#E6D7B9", "#C98A3A", "#2E2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"43be72ba"}
 ---

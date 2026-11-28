@@ -4,8 +4,6 @@ dimension: style
 name: "Fluxus"
 summary: "Una pequeña caja casera con objetos encontrados baratos, tarjetas y recortes sellados: el arte como un juego que puedes sostener."
 swatch: ["#F4F1E8", "#1A1A1A", "#D23B2F", "#E9C94B", "#9A8F7E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"87a220e2"}
 ---

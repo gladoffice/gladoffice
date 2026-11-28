@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture paramétrique"
 summary: "Une seule coque blanche aux courbes fluides, dont les nervures et perforations varient en douceur sur toute la surface."
 swatch: ["#F4F4F2", "#D9DADB", "#9EA3A8", "#2F3A45", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fa6cc5b6"}
 ---

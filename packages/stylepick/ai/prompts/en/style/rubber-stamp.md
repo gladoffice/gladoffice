@@ -4,8 +4,6 @@ dimension: style
 name: "Rubber stamp"
 summary: "Small hand-carved stamps pressed in one or two inks, repeated in rows, with patchy ink and slightly crooked placement."
 swatch: ["#F4EEE2", "#D2452F", "#2C3E66", "#B9AE98"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

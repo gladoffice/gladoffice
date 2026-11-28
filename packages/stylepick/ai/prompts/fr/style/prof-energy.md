@@ -4,8 +4,6 @@ dimension: style
 name: "Énergie"
 summary: "Grands paysages d’éoliennes, de panneaux et de lignes, bleus ciel et verts francs, et des chiffres de capacité réelle."
 swatch: ["#F4F7F9", "#0F3B5F", "#2E9CCA", "#5BAA4B", "#F2B705"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"68550d9a"}
 ---

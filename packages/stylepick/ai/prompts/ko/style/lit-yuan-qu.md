@@ -4,8 +4,6 @@ dimension: style
 name: "원곡(원나라 희곡과 노래)"
 summary: "번화한 장터 마을의 야외 무대, 붉은 기둥과 그린 배경막을 활기찬 다판 다색 목판화로 표현해요."
 swatch: ["#EDE2C8", "#B8322A", "#2F5C6E", "#E0A43A", "#2A2522"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"575aa69a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "斯瓦希里雕花木门"
 summary: "厚重深色硬木门，门楣与门框深雕莲花、锁链、鱼鳞纹，钉着铜钉，嵌在白色珊瑚石墙里。"
 swatch: ["#3B2416", "#6B4226", "#B8893A", "#EDE6D6", "#8C8478"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"b25de491"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "École de l’Hudson"
 summary: "De vastes vallées lumineuses vues d’un promontoire, détail fin au premier plan et brume dorée vers l’horizon."
 swatch: ["#F1D9A0", "#C98B3E", "#4F6B3A", "#7A93A8", "#3B2F25"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5c9bf53f"}
 ---

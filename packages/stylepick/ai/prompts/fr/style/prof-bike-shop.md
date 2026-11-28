@@ -4,8 +4,6 @@ dimension: style
 name: "Magasin de vélos"
 summary: "Vélos de profil sur fond net, gris neutres et une couleur de cadre franche, photos d’atelier honnêtes et cartes de parcours avec distance et dénivelé."
 swatch: ["#F2F1EE", "#E4502B", "#2B3A42", "#9AA6A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"df2b0bd1"}
 ---

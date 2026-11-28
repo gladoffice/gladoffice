@@ -4,8 +4,6 @@ dimension: style
 name: "므자브 계곡 건축"
 summary: "손으로 빚은 입방체 집들이 옅은 석회칠을 하고 언덕에 겹겹이 놓여 부드러운 모서리와 깊은 그늘을 만들어요."
 swatch: ["#F2EEE6", "#A9C7DB", "#D7B27A", "#E3C2AE", "#8B7E70"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6ab8e251"}
 ---

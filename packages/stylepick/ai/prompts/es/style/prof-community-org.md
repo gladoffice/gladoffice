@@ -4,8 +4,6 @@ dimension: style
 name: "Organización comunitaria"
 summary: "Folletos a dos colores en un tablón de corcho, mapas locales dibujados a mano y pestañas desprendibles: hechos con poco presupuesto, por vecinos y para vecinos."
 swatch: ["#F4F0E6", "#FF6F59", "#2D5DA8", "#F2C14E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c925800d"}
 ---

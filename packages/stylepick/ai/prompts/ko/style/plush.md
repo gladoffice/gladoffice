@@ -4,8 +4,6 @@ dimension: style
 name: "플러시 인형"
 summary: "모든 것을 짧고 벨벳 같은 플러시 털의 말랑한 봉제 인형으로 다시 만들고, 박음질 이음선과 자수 디테일, 둥글고 말랑한 형태를 부드러운 스튜디오 조명 아래 보여 줘요."
 swatch: ["#F6EFE6", "#4A3A33", "#C76F6A", "#9CC3DE", "#F3D27A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"bc7ebda5"}
 ---

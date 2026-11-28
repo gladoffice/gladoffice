@@ -4,8 +4,6 @@ dimension: style
 name: "Rubber hose"
 summary: "1930s cartoon bounce: bendy noodle limbs, pie-cut eyes on objects and black-and-white film grain."
 swatch: ["#F2EDE3", "#141414", "#7A7A7A", "#C2BDB3"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

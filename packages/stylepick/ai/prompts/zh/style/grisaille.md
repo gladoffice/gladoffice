@@ -4,8 +4,6 @@ dimension: style
 name: "灰调单色画"
 summary: "全部用灰色画成，塑造得像一块雕刻的石头浮雕。"
 swatch: ["#E4E2DD", "#B5B2AB", "#7D7A74", "#4A4844", "#26241F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"01df2096"}
 ---

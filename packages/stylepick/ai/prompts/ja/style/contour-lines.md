@@ -4,8 +4,6 @@ dimension: style
 name: "地形の等高線"
 summary: "入れ子状の等高線だけで主題の形を示し、傾斜が急な部分では線を密集させます。"
 swatch: ["#F4F0E6", "#8B5E3C", "#3E7CB1", "#C9B79C"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"a2933ed6"}
 ---

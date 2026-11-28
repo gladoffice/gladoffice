@@ -4,8 +4,6 @@ dimension: style
 name: "メカ"
 summary: "硬質な装甲、パネルライン、警告ストライプを持つ有人操縦の巨大ロボットを、見上げる構図で圧倒的な大きさに描きます。"
 swatch: ["#E8E6E1", "#2F4B8C", "#C8362B", "#F2C230", "#3A3D42"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7e9cea05"}
 ---

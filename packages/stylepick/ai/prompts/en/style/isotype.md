@@ -4,8 +4,6 @@ dimension: style
 name: "Isotype"
 summary: "Rows of identical flat pictograms, each standing for a fixed quantity: more means more symbols, never bigger ones."
 swatch: ["#F4F1E8", "#C8402E", "#2B4C7E", "#1E1E1E", "#7A9A4A"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 ---
 

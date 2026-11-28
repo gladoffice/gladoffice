@@ -4,8 +4,6 @@ dimension: style
 name: "ンデベレ風の彩色"
 summary: "白い壁を太い黒の輪郭で段状の幾何学的な領域に分け、鮮やかな色で平塗りします。"
 swatch: ["#1A1A1A", "#F5F3EC", "#F2B90F", "#D2342B", "#2B6CB0"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"85305d85"}
 ---

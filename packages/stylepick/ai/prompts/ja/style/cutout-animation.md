@@ -4,8 +4,6 @@ dimension: style
 name: "切り紙アニメーション"
 summary: "関節のある切り紙、質感のある紙や布を、レンガ色、ボトルグリーン、黄土色でまとめ、民俗的な奇想を加えます。"
 swatch: ["#D9C9A3", "#9C3D2E", "#4E6E58", "#C68A3A", "#2F2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0fb95b78"}
 ---

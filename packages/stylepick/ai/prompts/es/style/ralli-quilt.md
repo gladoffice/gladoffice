@@ -4,8 +4,6 @@ dimension: style
 name: "Colcha ralli"
 summary: "Patchwork y apliqué calado de pequeños cuadrados y triángulos de algodón rojo, negro, blanco y amarillo, unidos por filas de puntadas corridas."
 swatch: ["#B22222", "#1B1B1B", "#F5F0E6", "#E8B923", "#2E7D4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"175c3c76"}
 ---

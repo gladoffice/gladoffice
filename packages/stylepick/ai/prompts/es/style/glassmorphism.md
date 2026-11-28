@@ -4,8 +4,6 @@ dimension: style
 name: "Glassmorphism"
 summary: "Unos pocos paneles translúcidos de vidrio esmerilado flotan sobre manchas de color suavemente desenfocadas; la profundidad surge de lo que se ve a través."
 swatch: ["#F4F6FB", "#7FB2FF", "#FF9A8B", "#9FE3C9", "#1E2A44"]
-winsBack: [glassmorphism]
-finish: [gradient]
 tier: short
 source: {"prompt":"b692f09b"}
 ---

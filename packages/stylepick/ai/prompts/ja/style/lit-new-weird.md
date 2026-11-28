@@ -4,8 +4,6 @@ dimension: style
 name: "ニュー・ウィアード"
 summary: "建物と生体組織が一体に育った巨大な都市を、密なインク線と病的な淡彩で描きます。"
 swatch: ["#2A2620", "#6B7A4A", "#C9C2A8", "#8E3B3B", "#4E5B66"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f05b8e3"}
 ---

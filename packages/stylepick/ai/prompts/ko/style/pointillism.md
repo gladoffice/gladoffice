@@ -4,8 +4,6 @@ dimension: style
 name: "점묘주의"
 summary: "작은 순색 점만으로 이루어져 눈에서 색이 섞이는, 햇빛이 밝고 고요한 이미지예요."
 swatch: ["#F2D16B", "#4E7FC0", "#E57A3C", "#6DAE5B", "#B58AC9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94dc623c"}
 ---

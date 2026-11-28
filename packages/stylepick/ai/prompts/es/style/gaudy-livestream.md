@@ -4,8 +4,6 @@ dimension: style
 name: "Livestream hortera"
 summary: "Glamour de directo de pueblo: mucho rojo y dorado, fuegos artificiales, pancartas brillantes, texto con contorno parpadeante y stickers apilados."
 swatch: ["#B3001B", "#FFF4D6", "#F7C531", "#FF2D6F", "#1A0A0A"]
-winsBack: [gradient-text, glow, emoji-icons]
-finish: [metallic]
 tier: short
 source: {"prompt":"f48bedc6"}
 ---

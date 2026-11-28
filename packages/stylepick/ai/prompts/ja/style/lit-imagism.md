@@ -4,8 +4,6 @@ dimension: style
 name: "イマジズム"
 summary: "硬く明快な光の下に一つの正確な像を置き、鋭い縁、無地の地、装飾のなさで描きます。"
 swatch: ["#F5F4F0", "#222222", "#7D8A8F", "#B23B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2c7afaed"}
 ---

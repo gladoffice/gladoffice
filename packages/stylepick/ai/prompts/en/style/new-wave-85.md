@@ -4,8 +4,6 @@ dimension: style
 name: "'85 New Wave rationalist painting"
 summary: "One strand of the mid-1980s Chinese avant-garde: cool grey-blue rationalist painting, empty plains, sculptural forms, philosophical stillness."
 swatch: ["#8C9BAA", "#4E5D6C", "#C9CDD2", "#2B3138", "#B8A88A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

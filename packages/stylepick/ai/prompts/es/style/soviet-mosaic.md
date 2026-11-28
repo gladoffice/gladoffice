@@ -4,8 +4,6 @@ dimension: style
 name: "Mosaico modernista soviético"
 summary: "Mosaico geométrico monumental sobre hormigón: órbitas, soles y olas en esmaltes vítreos, rojo ladrillo, cobalto y ocre."
 swatch: ["#C7392B", "#1E5AA8", "#E8B23A", "#EDE6D6", "#3C3C3C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"075ae70a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ゲーム業界"
 summary: "暗い背景に劇的なキービジュアル、発光エフェクト、太いディスプレイ書体。1つの世界を軸に構成します。"
 swatch: ["#0B0D17", "#1E2240", "#F25C05", "#3DD6D0", "#F2F2F2"]
-winsBack: [glow]
-finish: [matte]
 tier: short
 source: {"prompt":"c0a98148"}
 ---

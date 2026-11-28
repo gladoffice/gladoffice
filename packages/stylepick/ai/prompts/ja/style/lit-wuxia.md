@@ -4,8 +4,6 @@ dimension: style
 name: "武侠"
 summary: "風に揺れる竹、霧の峰の下の街道の宿。墨と落ち着いた色が静と速さの間を捉えます。"
 swatch: ["#E8E2D3", "#2A2E2B", "#5E7A5A", "#8C3B2E", "#A9A28F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c766d541"}
 ---

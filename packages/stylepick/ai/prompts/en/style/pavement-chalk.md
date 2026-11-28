@@ -4,8 +4,6 @@ dimension: style
 name: "Pavement chalk art"
 summary: "Vivid chalk and soft pastel blended by hand on rough grey asphalt, the stone grain showing through every colour."
 swatch: ["#6F6E6B", "#F2C14E", "#3FA7D6", "#E4572E", "#F5F1E8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

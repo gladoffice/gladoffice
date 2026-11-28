@@ -4,8 +4,6 @@ dimension: style
 name: "Cassette futurism"
 summary: "Le futur tel qu’on l’imaginait vers 1980 : consoles beiges, écrans cathodiques verts, interrupteurs à levier et lecteurs de bandes."
 swatch: ["#D8CFB8", "#8C8A80", "#3A3F3A", "#7CFF6B", "#F2A33A"]
-winsBack: [cyan-neon-on-black, mono-costume]
-finish: [matte]
 tier: short
 source: {"prompt":"5ce32f78"}
 ---

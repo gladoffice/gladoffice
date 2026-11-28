@@ -4,8 +4,6 @@ dimension: style
 name: "パルプ雑誌"
 summary: "安い紙の上のけばけばしい表紙画。熱い赤と黄色、危険が凍りついた一瞬。"
 swatch: ["#F2E3C4", "#C8281E", "#F2B705", "#1E3A5F", "#2A2522"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c5f1f234"}
 ---

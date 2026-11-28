@@ -4,8 +4,6 @@ dimension: style
 name: "New Journalism"
 summary: "A late-1960s magazine spread of flash-lit snapshots: a motel pool, a convertible, a crowded press room."
 swatch: ["#F2EDE2", "#D9412B", "#2D6A8E", "#E8B53A", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

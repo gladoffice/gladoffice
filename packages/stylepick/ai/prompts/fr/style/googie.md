@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture Googie"
 summary: "Des bâtiments de bord de route aux toits relevés, pylônes en boomerang et enseignes en étoile, turquoise et corail sous un ciel bleu dur."
 swatch: ["#3FB8AF", "#F26B5B", "#F7F3E8", "#F2B134", "#2E4A62"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a659800d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "海運と港湾"
 summary: "深いネイビー、信号色のオレンジ、スチールグレー。俯瞰したコンテナの積み重なりと、横に広いレイアウト上の大きな航路の数字。"
 swatch: ["#0D2B45", "#E8582A", "#C9D3DB", "#3A86B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b5a72821"}
 ---

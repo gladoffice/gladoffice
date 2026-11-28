@@ -4,8 +4,6 @@ dimension: style
 name: "Abstraction lyrique"
 summary: "Lavis de couleur versés et absorbés par la toile brute, voiles translucides aux bords qui bavent doucement."
 swatch: ["#F1ECE2", "#E8A7A1", "#8FB3C9", "#E9C97A", "#9C8DB8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"86d15e6a"}
 ---

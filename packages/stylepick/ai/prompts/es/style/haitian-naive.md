@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura naíf haitiana"
 summary: "Mercados y paisajes tropicales densos en colores planos saturados, con cada hoja, fruta y techo pintados uno a uno."
 swatch: ["#2E7D32", "#FBC02D", "#E53935", "#1E88E5", "#F57C00"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aefb7312"}
 ---

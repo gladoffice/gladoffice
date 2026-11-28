@@ -4,8 +4,6 @@ dimension: style
 name: "명암 목판화"
 summary: "한 색상의 단계별 톤을 담은 목판 서너 장으로 이미지 하나를 찍고 하이라이트는 파내 종이가 드러나게 해요."
 swatch: ["#EDE3CC", "#2B2A22", "#6E6B45", "#A49D6A", "#F6F0DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e47d87d4"}
 ---

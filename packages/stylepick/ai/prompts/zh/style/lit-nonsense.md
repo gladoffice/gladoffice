@@ -4,8 +4,6 @@ dimension: style
 name: "胡话诗"
 summary: "怪模怪样的生物和根本转不动的机器，用快速的钢笔线画出，一本正经，大片白纸。"
 swatch: ["#FAF6EC", "#1A1A1A", "#D9534F", "#5B8DB8", "#E8C547"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"871b6bcb"}
 ---

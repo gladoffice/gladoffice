@@ -4,8 +4,6 @@ dimension: style
 name: "뷰티와 화장품"
 summary: "부드러운 블러시·누드 팔레트, 클로즈업한 윤기 있는 제품 질감, 여유롭고 차분한 레이아웃."
 swatch: ["#FBF4F0", "#EAC7C0", "#C98B7A", "#3B2A2A", "#F5E6DA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"606d5f9e"}
 ---

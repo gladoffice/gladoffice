@@ -4,8 +4,6 @@ dimension: style
 name: "오토크롬"
 summary: "초기 유리판 컬러 사진으로, 염색한 미세 입자가 부드러운 파스텔색을 만들고 낮은 대비로 몽환적인 느낌을 줘요."
 swatch: ["#C9B9A0", "#8C9A6A", "#B67C7E", "#6E6488", "#3B3530"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2d5cbe10"}
 ---

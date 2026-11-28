@@ -4,8 +4,6 @@ dimension: style
 name: "Finnish bold florals"
 summary: "Giant flat flowers and leaves in three or four saturated colours, printed on a generous white cotton ground."
 swatch: ["#FFFFFF", "#E2231A", "#1B1B1B", "#F6B400", "#2A6EBB"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

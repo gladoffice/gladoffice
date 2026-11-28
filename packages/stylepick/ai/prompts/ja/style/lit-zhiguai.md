@@ -4,8 +4,6 @@ dimension: style
 name: "志怪"
 summary: "月下の荒野、荒れた庭、一つの紙灯籠、草の中の狐。静かで不気味な夜。"
 swatch: ["#1C1F24", "#3E4A4C", "#C9B98F", "#B8432F", "#E6DFC8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"020cfdb1"}
 ---

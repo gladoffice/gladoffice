@@ -4,8 +4,6 @@ dimension: style
 name: "고딕 리바이벌 건축"
 summary: "붉은 벽돌과 밝은 돌이 줄무늬를 이루는 19세기 공공건물. 뾰족한 창, 가파른 슬레이트 지붕, 철제 지붕 장식이 특징이에요."
 swatch: ["#8E3B2E", "#D8CFC0", "#4A5059", "#C08A3E", "#2A2622"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cdaaeb0d"}
 ---

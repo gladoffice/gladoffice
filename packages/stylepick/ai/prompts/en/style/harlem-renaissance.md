@@ -4,8 +4,6 @@ dimension: style
 name: "Harlem Renaissance"
 summary: "Flat violet silhouettes crossed by concentric rings of light, with Art Deco rhythm and gold accents."
 swatch: ["#2B1F3A", "#5B3A7A", "#C9A24A", "#E8D9B0", "#7A6A8C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

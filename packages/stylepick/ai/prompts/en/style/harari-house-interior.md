@@ -4,8 +4,6 @@ dimension: style
 name: "Harari house interior"
 summary: "Whitewashed rooms with stepped platforms and niches, walls densely hung with colourful coiled baskets and enamel plates."
 swatch: ["#F4F1EA", "#C8242F", "#E8A33D", "#2A7F62", "#2D4E8A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

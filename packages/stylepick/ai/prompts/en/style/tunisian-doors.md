@@ -4,8 +4,6 @@ dimension: style
 name: "Tunisian doors"
 summary: "Arched wooden doors painted saturated blue or yellow, studded with black nail-head patterns, set in whitewashed walls."
 swatch: ["#F7F6F2", "#1F5FAE", "#F2C230", "#1A1A1A", "#8FB8DE"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

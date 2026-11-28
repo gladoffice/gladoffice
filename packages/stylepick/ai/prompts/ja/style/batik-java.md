@@ -4,8 +4,6 @@ dimension: style
 name: "ジャワのバティック"
 summary: "細い注ぎ口の道具で蝋防染した綿布に、斜めのパラン帯や小花を、藍、ソガブラウン、クリームで描きます。"
 swatch: ["#F0E6D2", "#1F2E4D", "#7A4A26", "#B98A55", "#2B1D14"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f1c3d3a0"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "斯卡恩画派"
 summary: "北欧海滩的蓝调时刻：海与天融成同一片乳蓝，下面是浅色沙滩。"
 swatch: ["#9DB7D5", "#C9D6E3", "#E8DDC6", "#5E7FA8", "#F2EEE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7953b8d0"}
 ---

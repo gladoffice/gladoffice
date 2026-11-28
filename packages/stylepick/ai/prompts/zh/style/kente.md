@@ -4,8 +4,6 @@ dimension: style
 name: "肯特布纹"
 summary: "窄条织带并排缝合，色块错开成金、绿、红、黑的棋盘格。"
 swatch: ["#E5B226", "#1F7A3D", "#C0272D", "#1B1B1B", "#2A4E9B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f009e1f2"}
 ---

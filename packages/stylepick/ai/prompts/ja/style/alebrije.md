@@ -4,8 +4,6 @@ dimension: style
 name: "オアハカの幻想木彫"
 summary: "手彫りの幻想的な木の生き物に鮮やかな下地色を塗り、対照的な色の点や縞を密に描きます。"
 swatch: ["#D81B60", "#00A6B4", "#F9C80E", "#F86624", "#662E9B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1b020694"}
 ---

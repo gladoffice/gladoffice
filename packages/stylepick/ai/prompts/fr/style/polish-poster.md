@@ -4,8 +4,6 @@ dimension: style
 name: "École polonaise de l’affiche"
 summary: "Une métaphore visuelle surréaliste qui fond deux idées en une seule forme, peinte à la main, avec un humour inquiétant."
 swatch: ["#E9E0CC", "#C0392B", "#1C1C1C", "#5B6E4F", "#D9A441"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b0c7b5b3"}
 ---

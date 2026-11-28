@@ -4,8 +4,6 @@ dimension: style
 name: "Maisons en bande à dentelle de fonte"
 summary: "Rangées de maisons victoriennes étroites derrière des balcons en dentelle de fonte, dont l’ombre se dessine sur le stuc."
 swatch: ["#1E2A26", "#E8DFD0", "#6F7F6A", "#B79A73", "#3A3A3C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ba5ca5ef"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "코피티암 커피숍"
 summary: "대리석 상판 테이블, 곡목 의자, 초록·흰색 바닥 타일, 낡은 민트색 벽을 따뜻한 아침 빛으로 비춘 공간."
 swatch: ["#EFE8D6", "#9CC5A8", "#2F5D46", "#7A4A2A", "#D9D4CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5d5347c5"}
 ---

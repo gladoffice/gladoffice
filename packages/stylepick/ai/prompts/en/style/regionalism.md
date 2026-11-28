@@ -4,8 +4,6 @@ dimension: style
 name: "American Regionalism"
 summary: "Rolling farmland of rounded hills, striped crop rows and plump trees in warm wheat gold, sage and barn red."
 swatch: ["#E7D29A", "#7E9A4B", "#B8733C", "#4F6E8C", "#5A3E2B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

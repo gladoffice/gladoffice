@@ -4,8 +4,6 @@ dimension: style
 name: "マリン調"
 summary: "ネイビー、信号の赤、帆布のクリーム色に、実用船のロープ、コンパス、使い込んだ海図を組み合わせます。"
 swatch: ["#1D2E4A", "#B23A33", "#EFE6D2", "#C8A96B", "#6F8A9A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"97bd713b"}
 ---

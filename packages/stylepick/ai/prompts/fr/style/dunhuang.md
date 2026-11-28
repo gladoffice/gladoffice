@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture murale de Dunhuang"
 summary: "Rubans flottants, nuages enroulés et rinceaux de lotus en verts et ocres minéraux sur un enduit craquelé et passé."
 swatch: ["#3F7A6A", "#B5562E", "#D9B47A", "#2E4A7A", "#E9DCC2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3b9ada8f"}
 ---

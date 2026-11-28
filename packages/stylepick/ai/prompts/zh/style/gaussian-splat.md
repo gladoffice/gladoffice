@@ -4,8 +4,6 @@ dimension: style
 name: "高斯泼溅残影"
 summary: "高斯泼溅采集：中央接近照片，边缘散成半透明彩色椭圆和漂浮残片，外面是虚空。"
 swatch: ["#101114", "#C9B79C", "#5E7A6A", "#B8C7D9", "#D9708F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7ed96cda"}
 ---

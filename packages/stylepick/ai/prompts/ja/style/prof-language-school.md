@@ -4,8 +4,6 @@ dimension: style
 name: "語学学校"
 summary: "鮮やかなコーラル、空色、黄、吹き出し、丸みのある書体。コースはレベルの階段として示します。"
 swatch: ["#FFFFFF", "#FF6B4A", "#3BA6FF", "#FFD447", "#21324A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"54870fb8"}
 ---

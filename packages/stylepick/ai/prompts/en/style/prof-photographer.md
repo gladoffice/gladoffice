@@ -4,8 +4,6 @@ dimension: style
 name: "Photographer"
 summary: "Full-bleed photographs, an interface reduced to a name and a counter, quiet type and work grouped by project."
 swatch: ["#FFFFFF", "#111111", "#9B9B9B", "#EDEDED"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

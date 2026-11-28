@@ -4,8 +4,6 @@ dimension: style
 name: "Utopie"
 summary: "Une ville planifiée et harmonieuse parmi les jardins : bâtiments blancs et eau dans une claire lumière du matin."
 swatch: ["#F7F5EE", "#8FBF8A", "#5FA3C7", "#E9D8A6", "#3E5641"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ff8d4d7b"}
 ---

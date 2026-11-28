@@ -4,8 +4,6 @@ dimension: style
 name: "Zoo and aquarium"
 summary: "Blue light through aquarium glass, planted enclosures, silhouette animal pictograms and an illustrated park map."
 swatch: ["#0B3C5D", "#2E8B57", "#F2E8CF", "#F28C28", "#7CC6D6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

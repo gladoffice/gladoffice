@@ -4,8 +4,6 @@ dimension: style
 name: "製薬"
 summary: "白と寒色、分子や細胞の抽象表現、精密で臨床的なレイアウト。"
 swatch: ["#FFFFFF", "#E9EEF2", "#1C4E80", "#3FA7B5", "#7A8793"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8843ef9e"}
 ---

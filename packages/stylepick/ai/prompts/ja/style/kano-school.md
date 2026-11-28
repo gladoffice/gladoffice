@@ -4,8 +4,6 @@ dimension: style
 name: "狩野派"
 summary: "金箔の屏風に、大きな松や岩を力強く角張った墨線と岩絵具の緑、白で描く表現。"
 swatch: ["#D4AF37", "#2B2B2B", "#3E7D5A", "#F2EEE4", "#8A6A3A"]
-winsBack: []
-finish: [metallic, matte]
 tier: short
 source: {"prompt":"9b9071bf"}
 ---

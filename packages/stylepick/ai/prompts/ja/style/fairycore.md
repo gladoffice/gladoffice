@@ -4,8 +4,6 @@ dimension: style
 name: "フェアリーコア"
 summary: "小さな生き物の視点で見る露に濡れた花、光る微粒子、パステルの霧を、朝の柔らかな逆光で包みます。"
 swatch: ["#F6E9F2", "#D9C6EA", "#BFE3D0", "#F7D6C9", "#FFF8E1"]
-winsBack: [glow]
-finish: [iridescent]
 tier: short
 source: {"prompt":"6279fc3c"}
 ---

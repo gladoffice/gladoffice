@@ -4,8 +4,6 @@ dimension: style
 name: "保险"
 summary: "暖米色、沉稳的蓝和柔和的圆角，让保障贴近日常居家生活。"
 swatch: ["#FBF7F1", "#1E4A6B", "#E8A87C", "#7FA88E", "#5A5F66"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1a0e7a43"}
 ---

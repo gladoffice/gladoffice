@@ -4,8 +4,6 @@ dimension: style
 name: "Porcelana benjarong"
 summary: "Porcelana densamente pintada con esmaltes de colores sobre cubierta, retículas florales y cenefas de pétalos."
 swatch: ["#2E7D6B", "#C7A440", "#B8323A", "#F2EFE6", "#1D3F7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3bd74fba"}
 ---

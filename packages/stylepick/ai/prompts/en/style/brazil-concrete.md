@@ -4,8 +4,6 @@ dimension: style
 name: "Brazilian concrete art"
 summary: "Hard-edged geometric modules repeated in stepped progressions, flat primaries on white, rhythm instead of pictures."
 swatch: ["#F4F2EC", "#1A1A1A", "#D7261E", "#F2C200", "#1F4FA3"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 ---
 

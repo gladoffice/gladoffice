@@ -4,8 +4,6 @@ dimension: style
 name: "안틸레스 마드라스"
 summary: "가벼운 면 체크에 사프란색, 주황, 빨강의 넓은 줄과 분홍, 초록, 흰색, 파랑의 가는 선이 교차하며 염료가 살짝 번져요."
 swatch: ["#F2B705", "#E2541B", "#C81D3A", "#E77BA6", "#2E8B57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"233735a4"}
 ---

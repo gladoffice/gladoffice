@@ -4,8 +4,6 @@ dimension: style
 name: "イスパノ・モレスクのラスター彩陶器"
 summary: "乳白色の錫釉の皿に金銅色のラスター彩と少量のコバルトを使い、ブドウの葉、点描の地、同心円の帯を描きます。"
 swatch: ["#F1E9D6", "#B07A2A", "#8A5520", "#24438A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"aee65acc"}
 ---

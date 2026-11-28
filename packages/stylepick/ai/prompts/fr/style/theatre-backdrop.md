@@ -4,8 +4,6 @@ dimension: style
 name: "Toile de fond de théâtre"
 summary: "Une immense toile peinte de pièce ou de paysage, en larges touches mates et en perspective forcée, faite pour être vue de loin."
 swatch: ["#C9B48A", "#6F8A7B", "#3C4B5A", "#B86B4A", "#EADFC6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"43978531"}
 ---

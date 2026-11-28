@@ -4,8 +4,6 @@ dimension: style
 name: "Boceto de cuaderno a bolígrafo"
 summary: "Un único bolígrafo azul sobre papel de cuaderno rayado: trama cruzada densa, marcas de presión, manchas de tinta y garabatos en los márgenes."
 swatch: ["#F7F5EE", "#B8CFE6", "#E58A8A", "#1F3A93", "#0F1E57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"24881811"}
 ---

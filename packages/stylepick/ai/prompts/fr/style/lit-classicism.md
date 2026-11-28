@@ -4,8 +4,6 @@ dimension: style
 name: "Classicisme"
 summary: "Un jardin régulier et une façade à colonnes dans une lumière égale, chaque chose à sa place."
 swatch: ["#ECE6DA", "#B7B0A2", "#4A5A6A", "#B89A5A", "#2C2C2C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1fbef91a"}
 ---

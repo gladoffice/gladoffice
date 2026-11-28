@@ -4,8 +4,6 @@ dimension: style
 name: "링난 화파"
 summary: "중국 수묵 필치에 서양의 빛을 더하고, 안개처럼 번지는 배경 앞에 남방의 바나나 잎, 목면꽃, 백로를 그려요."
 swatch: ["#EEF0E8", "#3F5E4E", "#8DB38B", "#D98C5F", "#5A6B7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ebc07ae6"}
 ---

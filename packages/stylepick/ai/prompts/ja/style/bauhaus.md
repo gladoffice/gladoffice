@@ -4,8 +4,6 @@ dimension: style
 name: "バウハウス"
 summary: "赤、黄色、青の円、正方形、三角形を太い黒の帯で組み、オフホワイトの紙に斜めのグリッドで配置します。"
 swatch: ["#F1ECE0", "#D2342A", "#F2C12E", "#1F4E9C", "#1A1A1A"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"d9054934"}
 ---

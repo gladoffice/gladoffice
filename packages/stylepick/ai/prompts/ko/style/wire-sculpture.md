@@ -4,8 +4,6 @@ dimension: style
 name: "와이어 선 조각"
 summary: "구부린 검은 철사 한 가닥으로 공중에 대상을 그리고, 또렷한 그림자가 흰 벽에 모든 선을 되풀이해요."
 swatch: ["#F7F6F2", "#1C1C1C", "#BDBAB3", "#8C8A85"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"08d76684"}
 ---

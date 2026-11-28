@@ -4,8 +4,6 @@ dimension: style
 name: "솔로몬 제도 조개 상감"
 summary: "광택 낸 검은 나무에 작은 앵무조개 껍데기를 지그재그와 갈매기무늬 띠로 박아 넣은, 윤기 있는 검정과 진주빛 흰색의 대비."
 swatch: ["#141210", "#3A2B22", "#F1EDE4", "#C9D3D6", "#8E7F6E"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"ddb8bfb1"}
 ---

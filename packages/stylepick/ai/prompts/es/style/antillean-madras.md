@@ -4,8 +4,6 @@ dimension: style
 name: "Madrás antillano"
 summary: "Tela de algodón ligera a cuadros, con bandas azafrán, naranjas y rojas cruzadas por líneas finas rosas, verdes, blancas y azules y tintes algo corridos."
 swatch: ["#F2B705", "#E2541B", "#C81D3A", "#E77BA6", "#2E8B57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"233735a4"}
 ---

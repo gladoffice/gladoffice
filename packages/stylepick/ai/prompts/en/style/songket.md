@@ -4,8 +4,6 @@ dimension: style
 name: "Songket brocade"
 summary: "Gold and silver threads floated over deep silk in dense geometric bands, the festive brocade of the Malay world."
 swatch: ["#5A1424", "#C9A24A", "#1F2F6B", "#E8D9A8", "#141414"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

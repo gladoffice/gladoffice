@@ -4,8 +4,6 @@ dimension: style
 name: "Photoréalisme"
 summary: "Une peinture qui passe pour une photo nette : chrome, verre et reflets superposés d’une rue ordinaire."
 swatch: ["#C0C4C8", "#2F3A44", "#D84A3A", "#E9E4DA", "#6A8AA6"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"44e035b8"}
 ---

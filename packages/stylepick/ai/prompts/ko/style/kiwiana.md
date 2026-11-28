@@ -4,8 +4,6 @@ dimension: style
 name: "키위아나"
 summary: "20세기 중반 뉴질랜드 키치. 파우아 껍데기, 포후투카와 꽃, 고사리 잎, 플립플롭, 해변 오두막을 경쾌한 복고 인쇄로 표현해요."
 swatch: ["#C8312B", "#2E8C8A", "#F2E2B8", "#3C5A3A", "#4A6FA5"]
-winsBack: []
-finish: [matte, iridescent]
 tier: short
 source: {"prompt":"bec933bc"}
 ---

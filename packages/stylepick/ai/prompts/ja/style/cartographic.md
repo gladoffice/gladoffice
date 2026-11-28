@@ -4,8 +4,6 @@ dimension: style
 name: "イラストマップ"
 summary: "主題を手描きの地図にし、等高線、点線の道、小さなランドマークを、ラベルなしで描きます。"
 swatch: ["#F2E8D2", "#8FB3A8", "#C9A46B", "#5A6B4A", "#3B3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6056379"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "流线型摩登"
 summary: "水平流线曲面、三道平行速度线，奶白配抛光镀铬，三十年代机器时代的乐观。"
 swatch: ["#F1E9D8", "#C7CCD1", "#1F3B57", "#B5523B", "#2A2A2A"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"041bdb0b"}
 ---

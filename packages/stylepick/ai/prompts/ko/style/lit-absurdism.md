@@ -4,8 +4,6 @@ dimension: style
 name: "부조리극"
 summary: "그림자 없는 평평한 빛 아래 빈 무대, 시골길, 잎 없는 나무 한 그루를 무표정하고 고요하게 놓아요."
 swatch: ["#D9D4C7", "#A9A496", "#6E6A60", "#2F2E2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b8d66446"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Cross-stitch"
 summary: "A grid of tiny X stitches on Aida cloth in a few flat thread colours, every shape stepped like coarse pixels."
 swatch: ["#F7F4EC", "#B23A48", "#2F6E5B", "#E3A83B", "#2A3550"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

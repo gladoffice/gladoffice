@@ -4,8 +4,6 @@ dimension: style
 name: "손으로 그린 영화 포스터"
 summary: "광택 있는 수작업 영화 포스터로, 서로 다른 크기의 극적인 장면을 콜라주하고 뜨거운 빨강과 짙은 파랑으로 비춰요."
 swatch: ["#D62828", "#F28C28", "#1D3557", "#F6D743", "#141414"]
-winsBack: []
-finish: [matte, gradient]
 tier: short
 source: {"prompt":"8a209ac5"}
 ---

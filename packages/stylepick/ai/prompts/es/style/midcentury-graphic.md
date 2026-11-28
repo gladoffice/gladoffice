@@ -4,8 +4,6 @@ dimension: style
 name: "Diseño gráfico de mediados de siglo"
 summary: "Diseño impreso y de producto de 1945 a 1965: formas geométricas planas, abstracción juguetona, letras hechas a mano y papel con textura en mostaza, verde azulado, naranja y oliva sobre crema."
 swatch: ["#F3EAD3", "#2A2622", "#1F7A7A", "#D9932B", "#D2572B"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"734fe02a"}
 ---

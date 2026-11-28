@@ -4,8 +4,6 @@ dimension: style
 name: "리소그래프"
 summary: "입자 있는 형광 별색 잉크, 약간의 핀 어긋남과 겹쳐 찍어 생기는 새 색."
 swatch: ["#FFF9F0", "#FF48B0", "#0078BF", "#FFE800", "#3B2E5A"]
-winsBack: []
-finish: [fluorescent]
 tier: full
 source: {"prompt":"78f3adef"}
 ---

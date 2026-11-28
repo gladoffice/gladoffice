@@ -4,8 +4,6 @@ dimension: style
 name: "木の浮き彫り"
 summary: "温かい木に浅く彫り、彫刻刀の面、見える木目、地から数ミリだけ浮き上がる形を残します。"
 swatch: ["#E2C9A6", "#B3875A", "#7A5233", "#3F2A1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2e519c02"}
 ---

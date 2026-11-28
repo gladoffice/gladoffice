@@ -4,8 +4,6 @@ dimension: style
 name: "Wuxia"
 summary: "Bambous dans le vent, auberge de bord de route sous des pics brumeux, encre et couleurs sourdes entre calme et vitesse."
 swatch: ["#E8E2D3", "#2A2E2B", "#5E7A5A", "#8C3B2E", "#A9A28F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c766d541"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ローズマリング"
 summary: "流れるC字とS字の渦巻き、アカンサスの葉、様式化した花を、落ち着いた民俗色で木に描く装飾画。"
 swatch: ["#2F5D62", "#8E3B2F", "#C99A45", "#EADFC7", "#7C9CB5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e0a32e1a"}
 ---

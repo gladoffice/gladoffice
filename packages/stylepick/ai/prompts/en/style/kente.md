@@ -4,8 +4,6 @@ dimension: style
 name: "Kente-inspired weave"
 summary: "Narrow woven strips sewn side by side, with blocks offset into a checkerboard of gold, green, red and black."
 swatch: ["#E5B226", "#1F7A3D", "#C0272D", "#1B1B1B", "#2A4E9B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

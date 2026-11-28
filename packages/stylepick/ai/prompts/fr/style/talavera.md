@@ -4,8 +4,6 @@ dimension: style
 name: "Talavera"
 summary: "Une faïence à l’émail stannifère, aux fleurs populaires en cobalt épais, jaune et vert sur blanc laiteux."
 swatch: ["#F6F3EA", "#1E3F8F", "#EDB82E", "#3F8A4C", "#D86A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"983ce670"}
 ---

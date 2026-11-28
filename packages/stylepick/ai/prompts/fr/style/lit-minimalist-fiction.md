@@ -4,8 +4,6 @@ dimension: style
 name: "Fiction minimaliste"
 summary: "Des cuisines et des parkings ordinaires en plein jour, rien de plus dans le cadre."
 swatch: ["#ECEAE4", "#5B6066", "#A9B0B5", "#C7A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1a1e7a4e"}
 ---

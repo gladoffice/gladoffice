@@ -4,8 +4,6 @@ dimension: style
 name: "ペーパークイリング"
 summary: "細い紙帯を渦巻きや巻き飾りにし、縁を立てて接着して対象を柔らかなレリーフにする技法。"
 swatch: ["#FAF6F0", "#E9A6A6", "#9CC5B4", "#F2C879", "#7E9BC9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"558e540f"}
 ---

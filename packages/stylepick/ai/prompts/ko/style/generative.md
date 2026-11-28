@@ -4,8 +4,6 @@ dimension: style
 name: "생성형 흐름장"
 summary: "시드가 있는 흐름장을 따라 수천 개의 가는 선을 그리고 그 밀도로 주제의 윤곽을 만들어요."
 swatch: ["#F5F2EA", "#1B2A41", "#C2553A", "#9AA5B1"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"45f833b2"}
 ---

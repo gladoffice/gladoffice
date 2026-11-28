@@ -4,8 +4,6 @@ dimension: style
 name: "스페이스 에이지 인테리어"
 summary: "흰색 성형 유리섬유 포드, 구형 조명, 곡선 붙박이 좌석과 둥근 창. 주황과 흰색에 크롬을 더한 실내."
 swatch: ["#F7F5F0", "#F26B1D", "#D9D9D9", "#E8C547", "#7A7F85"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3ece488b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "エッチング"
 summary: "暖かみのある黒インクの細いハッチングと点描で、昔の科学図版の精密さを表します。"
 swatch: ["#F5EFE2", "#2A2420", "#6E655C", "#B9AE9C"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"020d1a03"}
 ---

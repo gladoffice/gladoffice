@@ -4,8 +4,6 @@ dimension: style
 name: "Fonctionnalisme allemand"
 summary: "Grilles strictes, surfaces de produit blanches et grises, linéale au fer à gauche et une seule commande rouge signal."
 swatch: ["#F2F2EF", "#1A1A1A", "#8A8D8F", "#D52B1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59172244"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "퇴폐주의"
 summary: "숨 막힐 듯 밀폐된 검은 벨벳 방에 온실 난초, 너무 익은 과일, 흩어진 보석을 두고 갓 달린 등 하나로 비춰요."
 swatch: ["#120E10", "#3A1F2E", "#5C6B2E", "#B8963E", "#D9C2B0"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"062d860b"}
 ---

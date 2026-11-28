@@ -4,8 +4,6 @@ dimension: style
 name: "Dessin sur les premiers logiciels de peinture"
 summary: "Des traits de souris tremblés, des remplissages au pot de peinture et des points d’aérographe, en couleurs vives par défaut."
 swatch: ["#FFFFFF", "#000000", "#FF0000", "#0000FF", "#FFFF00"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"5b259c50"}
 ---

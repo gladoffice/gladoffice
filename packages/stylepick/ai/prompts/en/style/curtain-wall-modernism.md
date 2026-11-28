@@ -4,8 +4,6 @@ dimension: style
 name: "Glass curtain-wall modernism"
 summary: "A slab tower of tinted glass and thin steel mullions on an empty stone plaza, one grid repeated to the top."
 swatch: ["#2B2621", "#6E5A43", "#8C9196", "#D9D4C8", "#4F6470"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

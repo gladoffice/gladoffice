@@ -4,8 +4,6 @@ dimension: style
 name: "대중교통 길찾기 안내"
 summary: "노선별 색 띠, 큰 화살표, 픽토그램을 어두운 법랑 패널에 배치해 엄격한 모듈형 표지 체계를 만들어요."
 swatch: ["#1F2A44", "#FFFFFF", "#E03A2F", "#F2B705", "#0A8F5A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"efffc9b4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "バンナーイーの施釉レンガ装飾"
 summary: "淡黄褐色のレンガ壁にターコイズと青の施釉レンガを配し、積み目に沿う大きな階段状の雷文や菱形を作ります。"
 swatch: ["#C9A77C", "#1FA3A8", "#1D3B78", "#F1E7D3", "#8A6A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"44dc2814"}
 ---

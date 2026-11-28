@@ -4,8 +4,6 @@ dimension: style
 name: "난센스 시"
 summary: "이상한 생물과 불가능한 장치를 빠른 펜화로 태연하게 그리고 흰 종이를 넉넉히 남겨요."
 swatch: ["#FAF6EC", "#1A1A1A", "#D9534F", "#5B8DB8", "#E8C547"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"871b6bcb"}
 ---

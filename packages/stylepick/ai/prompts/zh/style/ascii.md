@@ -4,8 +4,6 @@ dimension: style
 name: "字符画"
 summary: "用等宽字符在深色屏幕上拼出画面，字符疏密代替明暗。"
 swatch: ["#0C0F0C", "#33FF66", "#1E8F3E", "#FFB000"]
-winsBack: [mono-costume]
-finish: [matte]
 tier: short
 source: {"prompt":"29c3261b"}
 ---

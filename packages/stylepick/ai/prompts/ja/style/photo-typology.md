@@ -4,8 +4,6 @@ dimension: style
 name: "無表情な類型写真のグリッド"
 summary: "似た物のほぼ同じ正面写真を、平坦な灰色の光と統一した構図で格子に並べます。"
 swatch: ["#F2F2F0", "#C9C9C6", "#7C7C79", "#2B2B2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"be826f09"}
 ---

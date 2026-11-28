@@ -4,8 +4,6 @@ dimension: style
 name: "黑色科技极简"
 summary: "近黑底色、清晰白字、细腻渐变、纤细发光线条与轨道，配上小巧的产品指标，呈现AI或SaaS产品的冷静观感。"
 swatch: ["#07080B", "#F5F7FA", "#7C8CFF", "#3A3F4B", "#36E2C4"]
-winsBack: [glow, pure-black]
-finish: [gradient]
 tier: full
 source: {"prompt":"8b0acb30"}
 ---

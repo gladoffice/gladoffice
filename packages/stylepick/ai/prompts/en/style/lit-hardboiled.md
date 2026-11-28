@@ -4,8 +4,6 @@ dimension: style
 name: "Hardboiled detective fiction"
 summary: "A rain-slicked night city, sign reflections and venetian-blind shadows, painted like a mid-century paperback cover."
 swatch: ["#14161C", "#2E3A4A", "#B8323A", "#E3B04B", "#D8D2C4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

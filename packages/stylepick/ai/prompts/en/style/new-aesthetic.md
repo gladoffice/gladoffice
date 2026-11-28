@@ -4,8 +4,6 @@ dimension: style
 name: "New Aesthetic"
 summary: "The physical world as machines see it: satellite tiles, pixels leaking into real objects, empty detection boxes."
 swatch: ["#E9ECEF", "#3A6EA5", "#8FA3B8", "#2E3440", "#7FB685"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

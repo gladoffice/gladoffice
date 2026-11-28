@@ -4,8 +4,6 @@ dimension: style
 name: "建設"
 summary: "高視認性の黄色と黒、太いコンデンスド書体、実際に進む工事を見せる現場写真。"
 swatch: ["#FFD100", "#111111", "#F2F2F0", "#8C8C88", "#E4572E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4694425c"}
 ---

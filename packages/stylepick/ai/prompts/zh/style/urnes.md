@@ -4,8 +4,6 @@ dimension: style
 name: "维京木刻纹"
 summary: "木头浮雕上纤细蜿蜒的动物，粗细两种带状身体绕成开放的“8”字形。"
 swatch: ["#8B6B4A", "#3A2E25", "#1E1A17", "#B8AFA3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"eba5bce9"}
 ---

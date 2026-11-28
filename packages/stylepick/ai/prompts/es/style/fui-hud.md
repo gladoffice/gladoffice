@@ -4,8 +4,6 @@ dimension: style
 name: "Gráficos de interfaz de ciencia ficción"
 summary: "Un esquema de línea fina del tema sobre una pantalla oscura, rodeado de indicadores, escuadras y anillos de datos."
 swatch: ["#070B14", "#0E1A2B", "#5CE1E6", "#E8F1F2", "#FF8A3D"]
-winsBack: [decorative-dots, glow, cyan-neon-on-black]
-finish: [matte]
 tier: short
 source: {"prompt":"328a8c10"}
 ---

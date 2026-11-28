@@ -4,8 +4,6 @@ dimension: style
 name: "マダガスカルのランバ"
 summary: "野蚕糸とラフィアを幅の異なる縞に手織りし、黄褐色、さび色、焦げ茶、オリーブ色に染めます。"
 swatch: ["#C9B48A", "#7A4A2B", "#3E4A2E", "#B0632F", "#E9DFC9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cef9772a"}
 ---

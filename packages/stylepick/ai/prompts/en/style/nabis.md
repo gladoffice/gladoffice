@@ -4,8 +4,6 @@ dimension: style
 name: "Les Nabis"
 summary: "Intimate interiors flattened into side-by-side patterns in muted jewel tones, matte as distemper on board."
 swatch: ["#E9DCC0", "#8C3B3B", "#5D6B3F", "#C79A4A", "#3B3A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

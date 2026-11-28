@@ -4,8 +4,6 @@ dimension: style
 name: "위진 풍도"
 summary: "대숲 돌 위에 놓인 칠현금, 술 항아리, 느슨한 두루마리를 흐르는 산안개 속에 담아요."
 swatch: ["#EEE8DA", "#5F7257", "#2B2A27", "#A88B5E", "#C5C9C0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5ac38f4b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Fotografía en clave alta"
 summary: "Fotografías luminosas casi sin sombras, dominadas por blanco y con el detalle justo de medios tonos en el motivo."
 swatch: ["#FBFBF9", "#EFEDE8", "#D6D3CC", "#A9B4BC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d6f0d14c"}
 ---

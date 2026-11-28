@@ -4,8 +4,6 @@ dimension: style
 name: "카세트 퓨처리즘"
 summary: "1980년 무렵 상상한 미래로, 베이지 콘솔, 초록 CRT 화면, 토글 스위치, 테이프 드라이브가 보여요."
 swatch: ["#D8CFB8", "#8C8A80", "#3A3F3A", "#7CFF6B", "#F2A33A"]
-winsBack: [cyan-neon-on-black, mono-costume]
-finish: [matte]
 tier: short
 source: {"prompt":"5ce32f78"}
 ---

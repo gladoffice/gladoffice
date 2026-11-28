@@ -4,8 +4,6 @@ dimension: style
 name: "ロマネスク"
 summary: "太い輪郭の平面的な形をフレスコの黄土色やスレートブルーで描き、半円アーチと山形模様の帯で囲む様式。"
 swatch: ["#E8DCC4", "#A4472E", "#C99A3E", "#3E5C76", "#5B4A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7a9bf48f"}
 ---

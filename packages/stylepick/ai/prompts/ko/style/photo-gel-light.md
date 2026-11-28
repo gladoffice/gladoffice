@@ -4,8 +4,6 @@ dimension: style
 name: "컬러 젤 조명"
 summary: "고채도 젤을 통과한 두 강한 빛으로 대상과 그림자를 충돌하는 색조로 물들여요."
 swatch: ["#D7307A", "#F29A2E", "#2B3A8C", "#2A2629", "#F4E3EC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b6c65b76"}
 ---

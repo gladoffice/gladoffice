@@ -4,8 +4,6 @@ dimension: style
 name: "Pop acrílico plano"
 summary: "Colores planos vivos y opacos en formas nítidas de bordes enmascarados, con una leve textura de pincel y sin fundidos."
 swatch: ["#FF5A5F", "#FFC93C", "#2EC4B6", "#3A86FF", "#FDF6EC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c0ffd687"}
 ---

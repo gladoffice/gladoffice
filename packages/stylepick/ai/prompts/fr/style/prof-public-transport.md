@@ -4,8 +4,6 @@ dimension: style
 name: "Transports publics"
 summary: "Plans schématiques à 45 degrés, une couleur saturée par ligne, pastilles de correspondance et pictogrammes sur murs carrelés."
 swatch: ["#FFFFFF", "#1A1A1A", "#E3242B", "#0072BC", "#FFD100"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2147cc51"}
 ---

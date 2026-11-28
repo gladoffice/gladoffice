@@ -4,8 +4,6 @@ dimension: style
 name: "粒状感のあるベクターイラスト"
 summary: "シンプルな平面のベクター形状に、グラデーションの代わりに細かなノイズで陰影を付け、落ち着いた配色にします。"
 swatch: ["#F1E9DB", "#E07A5F", "#3D405B", "#81B29A", "#F2CC8F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59fa0b31"}
 ---

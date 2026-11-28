@@ -4,8 +4,6 @@ dimension: style
 name: "셰이커 디자인"
 summary: "소박한 벚나무와 소나무 가구, 나무못 레일에 건 의자, 타원형 휨목 상자와 회칠한 벽에 어울리는 밀크 페인트 색."
 swatch: ["#B5643C", "#F1EADB", "#4C6A8A", "#8E2F25", "#D9C7A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6daf42cd"}
 ---

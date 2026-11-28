@@ -4,8 +4,6 @@ dimension: style
 name: "Diné (Navajo) rug weaving"
 summary: "Serrated diamonds and stepped terraces in tapestry-woven wool, natural grey, brown, black and cream with deep red."
 swatch: ["#E9E2D3", "#8C8479", "#4A3B30", "#1E1B19", "#9E2B25"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Pictorial marquetry"
 summary: "A picture fitted together from wood veneers chosen for colour and grain, shaded by scorched edges."
 swatch: ["#E8D3A8", "#C08A4B", "#6B3F22", "#2A1C14", "#B57B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

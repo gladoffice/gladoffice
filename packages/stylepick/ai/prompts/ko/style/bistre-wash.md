@@ -4,8 +4,6 @@ dimension: style
 name: "깃펜과 비스트르 담채"
 summary: "크림색 종이에 갈색 깃펜 선을 빠르게 긋고 같은 잉크로 넓고 투명한 담채를 올리며, 밝은 곳은 종이 그대로 남겨요."
 swatch: ["#EFE4CC", "#6B4423", "#9C6B3F", "#C9A57A", "#3A2615"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6b9dc110"}
 ---

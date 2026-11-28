@@ -4,8 +4,6 @@ dimension: style
 name: "스큐어모피즘"
 summary: "바느질한 가죽, 나뭇결, 브러시드 금속처럼 모든 사물이 실제 재질을 모방하고 부드러운 그림자와 반짝이는 하이라이트를 갖는 표현."
 swatch: ["#6B4A2E", "#C9A27A", "#E9E4DA", "#3A3A3A", "#9FB7C9"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"cb4b450b"}
 ---

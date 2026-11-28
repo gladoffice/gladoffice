@@ -4,8 +4,6 @@ dimension: style
 name: "航空"
 summary: "天空渐变、干净的白与藏青、飞机剪影，以及机场导视般精确的字体。"
 swatch: ["#FFFFFF", "#0E2A4D", "#8FB8DE", "#C9D3DD", "#F2A900"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5bb98740"}
 ---

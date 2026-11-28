@@ -4,8 +4,6 @@ dimension: style
 name: "Tapis fleuri moldave"
 summary: "Laine tissée à plat : grandes roses, tulipes et guirlandes rouges, roses, ocre et vertes sur fond noir, dans une large bordure fleurie."
 swatch: ["#1A1512", "#9E1F2B", "#D96A7A", "#C99A3A", "#4E6B35"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"22aed1c7"}
 ---

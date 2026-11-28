@@ -4,8 +4,6 @@ dimension: style
 name: "Foto de una pantalla"
 summary: "Foto de teléfono de un monitor: ondas de muaré, rejilla visible de subpíxeles RGB, reflejos, perspectiva trapezoidal y una franja de marco."
 swatch: ["#16181D", "#3C5BD9", "#D94AC8", "#3FD66A", "#D9DDE3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b90beaf0"}
 ---

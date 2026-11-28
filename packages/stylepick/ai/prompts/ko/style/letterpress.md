@@ -4,8 +4,6 @@ dimension: style
 name: "레터프레스"
 summary: "두꺼운 코튼지에 장식 문양, 괘선, 덩어리 형태를 깊게 눌러 찍고, 약간 불균일한 잉크를 두 가지 단색으로 표현해요."
 swatch: ["#F6F1E7", "#1F1D1B", "#C8372D", "#2E4E7E", "#D9D2C3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7824152d"}
 ---

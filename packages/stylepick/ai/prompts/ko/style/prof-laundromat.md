@@ -4,8 +4,6 @@ dimension: style
 name: "셀프 빨래방"
 summary: "둥근 문 세탁기의 행렬, 파스텔 타일, 크롬과 흰 에나멜, 복고풍 간판 글자, 단순한 코스 및 가격 안내판."
 swatch: ["#F4F6F2", "#9ED8C9", "#F4B9B2", "#C9CED3", "#2B3440"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"eb3a58db"}
 ---

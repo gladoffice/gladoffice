@@ -4,8 +4,6 @@ dimension: style
 name: "圆珠笔涂写"
 summary: "横线本上的一支蓝色圆珠笔：密集交叉排线、压痕、墨团和页边涂鸦。"
 swatch: ["#F7F5EE", "#B8CFE6", "#E58A8A", "#1F3A93", "#0F1E57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"24881811"}
 ---

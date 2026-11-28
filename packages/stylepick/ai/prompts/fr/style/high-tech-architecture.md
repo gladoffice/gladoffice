@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture high-tech"
 summary: "Le bâtiment retourné comme un gant : poutres treillis apparentes, escaliers et gaines dehors, tuyaux codés rouge, bleu, jaune et vert."
 swatch: ["#E9ECEE", "#C7302B", "#2A5DA8", "#F2C230", "#3A8C5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"51e34611"}
 ---

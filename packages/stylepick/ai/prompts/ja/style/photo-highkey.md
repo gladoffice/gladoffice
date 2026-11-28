@@ -4,8 +4,6 @@ dimension: style
 name: "ハイキー写真"
 summary: "白が支配する明るくほぼ影のない写真に、主題の細部が分かる最低限の中間調を残します。"
 swatch: ["#FBFBF9", "#EFEDE8", "#D6D3CC", "#A9B4BC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d6f0d14c"}
 ---

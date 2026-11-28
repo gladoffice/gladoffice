@@ -4,8 +4,6 @@ dimension: style
 name: "Punch needle et tufting"
 summary: "Des boucles de laine denses et du velours coupé en aplats ludiques, séparés par des sillons taillés."
 swatch: ["#F4EEE3", "#E86A4A", "#F2B84B", "#4F8A8B", "#2C2C3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0483aacc"}
 ---

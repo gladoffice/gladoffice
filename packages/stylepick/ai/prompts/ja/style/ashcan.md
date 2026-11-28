@@ -4,8 +4,6 @@ dimension: style
 name: "アシュカン派"
 summary: "荒々しい街路や集合住宅を、アンバーと煤のグレーの暗く自由な油彩筆致で描き、暖かな灯りを添えます。"
 swatch: ["#3A342E", "#6B5E4E", "#A08A6A", "#C9B99A", "#7A3B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0cb95443"}
 ---

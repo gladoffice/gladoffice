@@ -4,8 +4,6 @@ dimension: style
 name: "経営コンサルティング"
 summary: "ネイビー、白、鋭いアクセント1色を使い、細部に先立って結論を伝える明快なグラフを置きます。"
 swatch: ["#FFFFFF", "#14284B", "#E4572E", "#6B7480", "#E9ECF0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b4dc899c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "宇宙恐怖"
 summary: "病态天空里巨大而不可能的形体、触须般的形和压倒性的尺度，令人不安但没有血。"
 swatch: ["#0E1410", "#7FA36B", "#2D3B2E", "#C9D6A3", "#4B3A5C"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"0791011d"}
 ---

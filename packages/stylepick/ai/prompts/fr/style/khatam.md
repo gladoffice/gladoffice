@@ -4,8 +4,6 @@ dimension: style
 name: "Marqueterie khatam"
 summary: "De minuscules triangles de bois, d’os et de métal assemblés en étoiles à six branches sur des coffrets et des cadres polis."
 swatch: ["#5A3A22", "#EDE3CF", "#B58A3C", "#2B1D14", "#2F6B5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ba62c072"}
 ---

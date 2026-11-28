@@ -4,8 +4,6 @@ dimension: style
 name: "Pastoral anime background"
 summary: "Hand-painted gouache countryside: lush grass in many small strokes, tall soft clouds, warm summer light."
 swatch: ["#6E9B4A", "#A9C978", "#F5F1E4", "#8DB8D8", "#B5754A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

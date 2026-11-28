@@ -4,8 +4,6 @@ dimension: style
 name: "우키요에"
 summary: "목판을 새겨 찍어낸 평면 색면, 굵은 윤곽선, 프러시안 블루 그라데이션이 특징이에요."
 swatch: ["#F1E7D0", "#1F3A5F", "#C5562E", "#6B8F71", "#2B2622"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"9d52980d"}
 ---

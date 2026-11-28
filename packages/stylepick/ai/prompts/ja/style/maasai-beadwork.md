@@ -4,8 +4,6 @@ dimension: style
 name: "マサイのビーズ細工"
 summary: "小さなガラスビーズを平たい同心円の円盤や帯に並べ、赤、白、青、オレンジ、緑の鮮やかな色面を作ります。"
 swatch: ["#C62828", "#F5F2EA", "#1F5FA8", "#F28C28", "#2E8B57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"051c10de"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ハイテク建築"
 summary: "建物を裏返したような表現。露出した鉄骨トラス、外階段やダクト、赤・青・黄・緑で機能別に色分けした配管。"
 swatch: ["#E9ECEE", "#C7302B", "#2A5DA8", "#F2C230", "#3A8C5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"51e34611"}
 ---

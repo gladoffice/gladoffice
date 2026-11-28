@@ -4,8 +4,6 @@ dimension: style
 name: "층층이 쌓은 모래병 아트"
 summary: "투명한 유리병 안에 색 모래를 물결 층으로 채워 사구, 하늘, 야자수를 그린 공예."
 swatch: ["#C2573A", "#D9A45A", "#F0DEC0", "#6FA8C9", "#6B3B26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc0c546a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "走査電子顕微鏡写真"
 summary: "微細な表面を灰色のレリーフとして前から奥まで鮮明に見せ、縁は淡く輝かせ、窪みは暗くします。"
 swatch: ["#0E0F10", "#5A5D60", "#B7BABD", "#E9EBEC", "#C9A84E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"73ff10ba"}
 ---

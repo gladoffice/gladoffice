@@ -4,8 +4,6 @@ dimension: style
 name: "颓废派"
 summary: "密不透风的黑丝绒房间里，温室兰花、熟过头的水果和散落的宝石，只亮一盏灯。"
 swatch: ["#120E10", "#3A1F2E", "#5C6B2E", "#B8963E", "#D9C2B0"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"062d860b"}
 ---

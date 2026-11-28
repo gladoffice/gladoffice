@@ -4,8 +4,6 @@ dimension: style
 name: "マヤの腰機ブロケード"
 summary: "赤い綿布に鳥、ひし形、ジグザグ、星の紋織りを横に並べ、紫、黄、緑の帯と浮き上がる緯糸を見せます。"
 swatch: ["#B3202A", "#5B2A86", "#F2C12E", "#1E7B4F", "#F5EFE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"806066b7"}
 ---

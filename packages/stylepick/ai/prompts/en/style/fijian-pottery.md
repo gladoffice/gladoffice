@@ -4,8 +4,6 @@ dimension: style
 name: "Fijian resin-glazed pottery"
 summary: "Hand-built red-brown earthenware with dark fire clouds, coated while hot with tree resin to an amber gloss."
 swatch: ["#8A3E22", "#C4733F", "#3B2418", "#D9A65A", "#E6D3B3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

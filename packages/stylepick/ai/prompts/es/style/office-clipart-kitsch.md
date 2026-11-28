@@ -4,8 +4,6 @@ dimension: style
 name: "Clip art de oficina kitsch"
 summary: "Oficina de principios de los 2000 a todo entusiasmo: texto artístico arcoíris, clip art alegre, botones en relieve y degradados de diapositiva."
 swatch: ["#FFFFFF", "#1F1F1F", "#1E5BD8", "#F2A10F", "#2E9E44"]
-winsBack: [basic-shape-clipart, gradient-text, emoji-icons]
-finish: [gradient]
 tier: short
 source: {"prompt":"b3ab4181"}
 ---

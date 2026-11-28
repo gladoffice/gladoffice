@@ -4,8 +4,6 @@ dimension: style
 name: "カフェ"
 summary: "暖かな木と陶器、親しみやすい書体や手描き文字、常連客の朝を思わせる居心地のよい日光。"
 swatch: ["#F6EFE4", "#3E2C23", "#B07A4F", "#7E8C6A", "#E9DCC7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ac40139e"}
 ---

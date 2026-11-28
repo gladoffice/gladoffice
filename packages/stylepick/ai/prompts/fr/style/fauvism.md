@@ -4,8 +4,6 @@ dimension: style
 name: "Fauvisme"
 summary: "Une couleur pure, sauvage et non naturelle en larges touches plates : un arbre rouge, un ciel vert, une ombre orange."
 swatch: ["#E23B2E", "#F2A93B", "#2E6FD1", "#3FA65A", "#D24FA0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3e90d895"}
 ---

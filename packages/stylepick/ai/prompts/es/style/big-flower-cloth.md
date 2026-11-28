@@ -4,8 +4,6 @@ dimension: style
 name: "Algodón estampado de flores grandes"
 summary: "Peonías enormes impresas en plano sobre algodón rojo, verde o azul saturado: la vistosa tela rural de colchas y cortinas."
 swatch: ["#C8102E", "#1E7B4F", "#F28DB2", "#FFFFFF", "#1D4E9E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"69b63864"}
 ---

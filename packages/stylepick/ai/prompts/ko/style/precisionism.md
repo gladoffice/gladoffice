@@ -4,8 +4,6 @@ dimension: style
 name: "정밀주의"
 summary: "공장과 사일로를 매끈한 기하학적 입체로 단순화하고 맑고 빈 하늘 아래 또렷한 그림자를 둬요."
 swatch: ["#E9E4D8", "#9DB3C4", "#6E6A63", "#C7623A", "#2E3138"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5c9e286a"}
 ---

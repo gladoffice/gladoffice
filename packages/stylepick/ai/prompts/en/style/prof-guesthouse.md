@@ -4,8 +4,6 @@ dimension: style
 name: "Guesthouse"
 summary: "Earthy colours of the place, each room photographed in natural light, a hand-drawn map and a short letter from the host."
 swatch: ["#F2ECE2", "#A9714B", "#6E7F5C", "#3A342E", "#D9C3A0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

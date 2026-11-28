@@ -4,8 +4,6 @@ dimension: style
 name: "新即物主義"
 summary: "冷たく鮮明な写実表現で、エナメルのような滑らかな表面、孤立した物、抑制したグレーの平坦な光を使います。"
 swatch: ["#D9D4C7", "#4A5560", "#8C8F7E", "#B5543C", "#1F2226"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"67bed5d4"}
 ---

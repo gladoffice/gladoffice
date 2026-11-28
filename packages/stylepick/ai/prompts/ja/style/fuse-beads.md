@@ -4,8 +4,6 @@ dimension: style
 name: "アイロンビーズ"
 summary: "格子状に並べたプラスチックの筒形ビーズをアイロンで接着し、鮮やかなピクセル風の絵にします。各ビーズには穴を残します。"
 swatch: ["#FFFFFF", "#E94B3C", "#FFC93C", "#2D9CDB", "#27AE60"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8e993216"}
 ---

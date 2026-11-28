@@ -4,8 +4,6 @@ dimension: style
 name: "セグメントLCD"
 summary: "灰緑色の反射型パネルに固定の暗い形を置き、オンとオフで切り替え、消灯部分にも薄い影を残します。"
 swatch: ["#B8C2A4", "#9AA68A", "#2B2F2A", "#5C6656"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"11528dd7"}
 ---

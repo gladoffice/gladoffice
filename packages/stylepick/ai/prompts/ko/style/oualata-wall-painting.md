@@ -4,8 +4,6 @@ dimension: style
 name: "왈라타 벽 장식"
 summary: "붉은 흙빛 소용돌이와 꽃무늬를 칠하고 살짝 돋워, 회칠한 벽의 출입구와 벽감을 엄격한 대칭으로 둘러요."
 swatch: ["#F2E8D5", "#A8432A", "#7A2E1E", "#D9B27C"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"b8a64cbf"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "비치난키"
 summary: "대칭으로 오린 종이 무늬를 밝은 색으로 겹치고 가위로 자른 가장자리와 옅은 종이 그림자를 살려요."
 swatch: ["#D7263D", "#2E9E4E", "#F4C430", "#2A6BB5", "#FAF8F2"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"b221d917"}
 ---

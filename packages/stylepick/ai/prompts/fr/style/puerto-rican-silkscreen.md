@@ -4,8 +4,6 @@ dimension: style
 name: "Affiche sérigraphiée portoricaine"
 summary: "Formes taillées au pochoir et sérigraphiées en quatre à six encres terreuses, palmiers, collines et barques, blocs vides pour le texte."
 swatch: ["#EDE3CF", "#C98A2B", "#6B7A3A", "#D8664E", "#1E1C1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"55bf2414"}
 ---

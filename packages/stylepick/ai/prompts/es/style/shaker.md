@@ -4,8 +4,6 @@ dimension: style
 name: "Diseño shaker"
 summary: "Muebles sencillos de cerezo y pino, sillas colgadas en un listón con clavijas, cajas ovaladas de madera curvada y pintura de leche en paredes encaladas."
 swatch: ["#B5643C", "#F1EADB", "#4C6A8A", "#8E2F25", "#D9C7A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6daf42cd"}
 ---

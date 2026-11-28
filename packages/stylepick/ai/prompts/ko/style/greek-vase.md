@@ -4,8 +4,6 @@ dimension: style
 name: "그리스 흑회식 도기"
 summary: "주황색 점토 위에 광택 있는 검은 실루엣을 그리고 긁어 세부를 드러내며, 곡면의 항아리를 그리스 뇌문 띠로 둘러싸요."
 swatch: ["#C8662E", "#1A1512", "#E9DCC4", "#7A2A22", "#D99A62"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"93ce0049"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "French bistro"
 summary: "Zinc counter, rattan chairs, marble tables and a striped awning in warm afternoon window light."
 swatch: ["#F2EADB", "#A8322D", "#2F3A33", "#9AA0A3", "#C4A574"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "騎士道物語"
 summary: "魔法の森を抜けて丘の城へ続く探索の道を、中世のタペストリーのように平面的で花に満ちた姿で描きます。"
 swatch: ["#2F4A3A", "#8E2C2A", "#C9A24A", "#E8DDC3", "#2E3A5C"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"7fe178e1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ダークファンタジー"
 summary: "廃墟、ねじれた木、冷たい霧を低彩度の灰緑で描き、鈍い熾火の赤1色と弱い拡散光を添えます。"
 swatch: ["#1A1C1E", "#3C4038", "#6B6A5C", "#8A8F94", "#6E2B24"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"892087f2"}
 ---

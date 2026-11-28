@@ -4,8 +4,6 @@ dimension: style
 name: "Pressed flowers"
 summary: "Flattened, dried petals, leaves and ferns arranged on cream paper, translucent and softly faded."
 swatch: ["#F5EFE3", "#D98E9A", "#E7B85A", "#7C8F5E", "#7A5FA0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

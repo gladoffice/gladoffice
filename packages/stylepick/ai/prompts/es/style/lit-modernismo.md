@@ -4,8 +4,6 @@ dimension: style
 name: "Modernismo hispánico"
 summary: "Un cisne blanco en un lago azul celeste bajo una balaustrada de mármol, lirios y perlas, con ornamentos dorados de fin de siglo."
 swatch: ["#F4EFE4", "#4F7FC0", "#A9C4E6", "#C8A54E", "#2F3550"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"c8d2df04"}
 ---

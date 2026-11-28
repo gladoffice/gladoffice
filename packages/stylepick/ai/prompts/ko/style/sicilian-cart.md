@@ -4,8 +4,6 @@ dimension: style
 name: "시칠리아 수레 채색"
 summary: "조각한 나무를 빈틈없이 덮은 광택 빨강과 노랑 에나멜. 액자형 패널, 소용돌이와 마름모 테두리, 채색한 바퀴."
 swatch: ["#D12A2A", "#F2C21B", "#1F5FB0", "#2E8B47", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1d7bb7d4"}
 ---

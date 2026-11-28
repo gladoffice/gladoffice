@@ -4,8 +4,6 @@ dimension: style
 name: "台湾の老街のファサード"
 summary: "20世紀初頭の赤レンガの店舗兼住宅が並び、アーケードと、果物や花を成形した灰色の洗い出し仕上げのパラペットを備えます。"
 swatch: ["#A4462F", "#8E8C86", "#EDE6D6", "#5F6A5A", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6c71f2fe"}
 ---

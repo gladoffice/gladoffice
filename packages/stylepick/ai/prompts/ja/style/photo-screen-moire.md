@@ -4,8 +4,6 @@ dimension: style
 name: "モニターを撮った写真"
 summary: "画像を表示したモニターのスマートフォン写真です。モアレの波、見えるRGBサブピクセル格子、反射、台形の傾き、画面枠の一部で表します。"
 swatch: ["#16181D", "#3C5BD9", "#D94AC8", "#3FD66A", "#D9DDE3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b90beaf0"}
 ---

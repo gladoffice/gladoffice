@@ -4,8 +4,6 @@ dimension: style
 name: "Tezhip illumination"
 summary: "Gold and lapis frames of spiralling split-leaf and blossom scrolls around a calm cream panel."
 swatch: ["#C9A044", "#1F3F8A", "#F3E9D2", "#2A2A2A", "#B5463A"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

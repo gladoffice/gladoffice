@@ -4,8 +4,6 @@ dimension: style
 name: "준카누 크레이프지 프린지"
 summary: "손으로 자른 수천 개의 크레이프지 술을 골판지 틀에 깃털처럼 겹쳐 강하고 선명한 기하학적 색 구역을 만든 표현."
 swatch: ["#E0218A", "#14B3C2", "#F2B705", "#F26B1D", "#1D3F9E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7e857f40"}
 ---

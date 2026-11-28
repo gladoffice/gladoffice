@@ -4,8 +4,6 @@ dimension: style
 name: "Yamato-e"
 summary: "A bird's-eye view into roofless rooms, steep diagonals, flat mineral colour and drifting bands of gold cloud."
 swatch: ["#F1E7D0", "#3F7A5A", "#C8452E", "#D9B24C", "#2A2622"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

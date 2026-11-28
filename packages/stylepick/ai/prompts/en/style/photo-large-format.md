@@ -4,8 +4,6 @@ dimension: style
 name: "Large-format monochrome landscape"
 summary: "Monochrome landscape with a full tonal scale, sharp from near rock to far peaks, under dark sculpted skies."
 swatch: ["#F5F5F3", "#BDBDBA", "#7A7A77", "#3A3A39", "#121212"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

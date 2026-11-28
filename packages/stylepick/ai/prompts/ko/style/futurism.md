@@ -4,8 +4,6 @@ dimension: style
 name: "미래주의"
 summary: "속도를 눈에 보이게 표현해요. 형태를 어긋나게 겹쳐 반복하고 뜨거운 빨강과 강철 회색의 대각선 힘선으로 갈라요."
 swatch: ["#D9452B", "#F2B33D", "#2A3A5C", "#8A8F98", "#EDE6D6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"97e635c7"}
 ---

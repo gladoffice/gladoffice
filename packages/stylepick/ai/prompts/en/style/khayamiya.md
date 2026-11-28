@@ -4,8 +4,6 @@ dimension: style
 name: "Khayamiya appliqué"
 summary: "Hand-stitched cotton appliqué panels of stars and lotus forms in red, ochre, teal and black on ivory."
 swatch: ["#B8322A", "#D9A441", "#2F7F86", "#F1E7D2", "#222222"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

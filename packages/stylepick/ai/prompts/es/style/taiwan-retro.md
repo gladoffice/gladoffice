@@ -4,8 +4,6 @@ dimension: style
 name: "Retro taiwanés"
 summary: "Suelos de terrazo, vidrio prensado con motivos, rejas de hierro y pintura menta y rosa desvaída de viviendas y tiendas de mediados del siglo XX."
 swatch: ["#F2E6D0", "#9FD3C1", "#E9A8A2", "#C2B59B", "#4F6D7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a257548c"}
 ---

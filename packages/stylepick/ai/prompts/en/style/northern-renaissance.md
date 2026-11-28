@@ -4,8 +4,6 @@ dimension: style
 name: "Northern Renaissance"
 summary: "Oil glazes with microscopic detail: window light on brass, glass and fur, and a tiny landscape seen through a window."
 swatch: ["#1A1714", "#7E1F1F", "#2F4F3A", "#C9A86B", "#E8DCC4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

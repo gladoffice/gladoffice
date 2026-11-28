@@ -4,8 +4,6 @@ dimension: style
 name: "Esprit des Wei-Jin"
 summary: "Une bambouseraie, une cithare posée sur une pierre, une jarre de vin et des rouleaux épars dans la brume."
 swatch: ["#EEE8DA", "#5F7257", "#2B2A27", "#A88B5E", "#C5C9C0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5ac38f4b"}
 ---

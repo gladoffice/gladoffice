@@ -4,8 +4,6 @@ dimension: style
 name: "薬局"
 summary: "白と爽やかな緑に温かいアクセント1色。整った棚、明快な分類表示、日々の健康への穏やかで平易な助言。"
 swatch: ["#FFFFFF", "#1E9E6A", "#E7F4EE", "#F2A541", "#253238"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4a564c3f"}
 ---

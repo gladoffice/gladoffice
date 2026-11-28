@@ -4,8 +4,6 @@ dimension: style
 name: "Nouveau journalisme"
 summary: "Une double page de magazine de la fin des années 1960 : instantanés au flash, piscine de motel, décapotable, salle de presse."
 swatch: ["#F2EDE2", "#D9412B", "#2D6A8E", "#E8B53A", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dd489f54"}
 ---

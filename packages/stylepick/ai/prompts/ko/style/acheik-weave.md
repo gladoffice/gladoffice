@@ -4,8 +4,6 @@ dimension: style
 name: "미얀마 아체익 직조"
 summary: "출렁이는 파도와 맞물린 갈고리를 비단으로 짜고 계단식 가장자리의 선명한 색 띠를 겹쳐요."
 swatch: ["#7B1E3A", "#E0A526", "#2E6E8E", "#3F8A4A", "#F3E6D3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1803229b"}
 ---

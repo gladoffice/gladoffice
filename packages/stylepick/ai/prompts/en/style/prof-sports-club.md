@@ -4,8 +4,6 @@ dimension: style
 name: "Sports club"
 summary: "Team colours, a crest, stadium photography and big numbers that turn match day into graphics."
 swatch: ["#0B2545", "#FFFFFF", "#C8102E", "#13315C", "#E8E8E8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

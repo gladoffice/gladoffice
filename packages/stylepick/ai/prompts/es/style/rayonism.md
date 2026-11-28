@@ -4,8 +4,6 @@ dimension: style
 name: "Rayonismo"
 summary: "Formas disueltas en rayos cruzados de luz de color: densos trazos azules, amarillos y naranjas sobre fondo oscuro."
 swatch: ["#1E2A3A", "#3C7DC4", "#E8C547", "#D9573A", "#6BB38A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c5710535"}
 ---

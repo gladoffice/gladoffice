@@ -4,8 +4,6 @@ dimension: style
 name: "하우사 파사드 부조"
 summary: "흙으로 미장한 집 정면에 돌출된 매듭과 엮임 문양이 문을 둘러싸고, 일부 능선만 색칠되어 있어요."
 swatch: ["#B98A5E", "#E8D9BF", "#2E6E8E", "#4C7A4A", "#6B4A30"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"a6449c83"}
 ---

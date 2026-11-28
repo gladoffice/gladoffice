@@ -4,8 +4,6 @@ dimension: style
 name: "De Stijl"
 summary: "Thick black horizontals and verticals dividing white, with a few rectangles of primary red, blue and yellow."
 swatch: ["#F5F3EE", "#1A1A1A", "#D3262B", "#1F4FA0", "#F2C832"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 ---
 

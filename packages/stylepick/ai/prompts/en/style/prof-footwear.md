@@ -4,8 +4,6 @@ dimension: style
 name: "Footwear"
 summary: "One shoe at a time in profile on bold flat grounds, close-ups of soles and stitching, heavy condensed type on a dynamic grid."
 swatch: ["#F0EFEC", "#16181B", "#FF5A1F", "#B7C4CF"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Moda"
 summary: "Fotografías de gran tamaño, contraste tipográfico extremo y amplios espacios blancos que cambian cada temporada."
 swatch: ["#FFFFFF", "#0A0A0A", "#E8E2D9", "#C2412D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8ecf712"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "아카데미 미술"
 summary: "도자기처럼 매끈한 살롱 회화로, 무대 같은 구도와 정확한 대리석·비단·청동, 차가운 은빛을 써요."
 swatch: ["#2B2621", "#EDE6DA", "#9C8F7E", "#5D6E7E", "#A33A2F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f70bd7ea"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Agaseke coiled basket"
 summary: "Tall coiled sisal baskets with a peaked lid, tight stitches and fine black and rust zigzags on natural straw."
 swatch: ["#E3CFA0", "#C2A56B", "#1C1A18", "#9A4A2C", "#F5EEDD"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

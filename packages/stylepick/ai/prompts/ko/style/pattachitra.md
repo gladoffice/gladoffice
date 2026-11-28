@@ -4,8 +4,6 @@ dimension: style
 name: "파타치트라"
 summary: "힘 있는 검은 윤곽 안에 광물성 빨강과 노랑을 평평하게 채우고 자연 풍경을 여러 겹의 화려한 테두리로 둘러싸요."
 swatch: ["#F2E3C2", "#B8321F", "#E3A72F", "#1E1E1E", "#2F6B4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9e4316f9"}
 ---

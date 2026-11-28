@@ -4,8 +4,6 @@ dimension: style
 name: "Arte de shaders con raymarching"
 summary: "Formas suaves fusionadas que se repiten sin fin en niebla de color, con sombras suaves y oclusión."
 swatch: ["#101828", "#F2E9DC", "#E26D5A", "#6EC5B8", "#3C4C7A"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"e4ddab7d"}
 ---

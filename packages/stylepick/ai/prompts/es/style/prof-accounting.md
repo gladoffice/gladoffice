@@ -4,8 +4,6 @@ dimension: style
 name: "Contabilidad"
 summary: "Grises neutros, un color de confianza y precisión tabular; la página parece revisada ya dos veces."
 swatch: ["#F7F7F5", "#2E3A46", "#8A939B", "#1F6E5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7771fcf8"}
 ---

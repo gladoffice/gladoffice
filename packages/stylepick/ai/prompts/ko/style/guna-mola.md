@@ -4,8 +4,6 @@ dimension: style
 name: "구나 몰라"
 summary: "겹친 면직물을 잘라 아래 색을 드러내고, 미로 같은 평행 홈으로 모티프의 윤곽을 반복해요."
 swatch: ["#C8202F", "#F07A1F", "#141414", "#F2D21B", "#2E7DC0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"335e1fd4"}
 ---

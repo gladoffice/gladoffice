@@ -4,8 +4,6 @@ dimension: style
 name: "ソーラーパンク"
 summary: "清潔な太陽光建築に豊かな植物を織り込み、明るい日光と希望を感じる有機的な曲線で描く未来。"
 swatch: ["#F4FAF0", "#1F3B2D", "#5DAE5A", "#F2C14E", "#4FA3C7"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"de2144fc"}
 ---

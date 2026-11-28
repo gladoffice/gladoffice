@@ -4,8 +4,6 @@ dimension: style
 name: "梵语古典诗文（kāvya）"
 summary: "季风云压在宫苑上空，露台上的孔雀，莲池和雨中深绿的芒果树，浓郁的矿物色。"
 swatch: ["#2F3E5C", "#5B7A3A", "#D9A23A", "#B8432F", "#EAD9B5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6f728850"}
 ---

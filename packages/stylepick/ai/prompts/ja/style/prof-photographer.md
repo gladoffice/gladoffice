@@ -4,8 +4,6 @@ dimension: style
 name: "写真家"
 summary: "画面いっぱいの写真、名前とカウンターだけのインターフェース、控えめな書体、プロジェクト別にまとめた作品。"
 swatch: ["#FFFFFF", "#111111", "#9B9B9B", "#EDEDED"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d73532e9"}
 ---

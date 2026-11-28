@@ -4,8 +4,6 @@ dimension: style
 name: "Levantine mother-of-pearl inlay"
 summary: "Dark walnut inlaid with tiny shell, bone and pale-wood pieces in stars, chevrons and borders."
 swatch: ["#4A2F1E", "#EDE8DF", "#CFC8D8", "#D9CDB4", "#241812"]
-winsBack: []
-finish: [iridescent]
 tier: short
 ---
 

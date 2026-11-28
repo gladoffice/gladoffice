@@ -4,8 +4,6 @@ dimension: style
 name: "Émail cloisonné"
 summary: "Des cellules de fil d’or remplies d’émaux brillants turquoise, cobalt et corail, sur une surface polie."
 swatch: ["#1E9AA0", "#1F3F8F", "#E0644A", "#C9A24A", "#F2E6C8"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"ab9f1a42"}
 ---

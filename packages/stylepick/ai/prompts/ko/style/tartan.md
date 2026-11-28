@@ -4,8 +4,6 @@ dimension: style
 name: "타탄"
 summary: "직조한 울 체크로, 넓고 좁은 줄의 한 배열을 양방향으로 반복하며 교차점에는 섞인 색이 나타나요."
 swatch: ["#1F3B2C", "#1C2541", "#A3242B", "#121212", "#E2C04A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1dfa8016"}
 ---

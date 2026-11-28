@@ -4,8 +4,6 @@ dimension: style
 name: "Foumban lost-wax brass"
 summary: "Cast yellow brass crowded with beaded texture, twisted ridges and spiral bands in high relief, dark in recesses and bright on ridges."
 swatch: ["#C9A04A", "#8A6A2E", "#3B2E1F", "#E6CE8A"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

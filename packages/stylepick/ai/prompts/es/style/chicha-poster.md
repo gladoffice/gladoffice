@@ -4,8 +4,6 @@ dimension: style
 name: "Carteles chicha"
 summary: "Tintas fluorescentes sobre negro o blanco, formas de letras robustas que llenan todo y composiciones serigráficas de gran energía."
 swatch: ["#000000", "#FF2BD6", "#FFF200", "#39FF14", "#FF6A00"]
-winsBack: []
-finish: [fluorescent]
 tier: short
 source: {"prompt":"8ab1fd4a"}
 ---

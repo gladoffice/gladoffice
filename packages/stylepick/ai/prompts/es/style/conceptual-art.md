@@ -4,8 +4,6 @@ dimension: style
 name: "Arte conceptual"
 summary: "La idea por encima del objeto: una regla sencilla registrada como una fila de fotografías documentales del mismo tamaño sobre una pared blanca."
 swatch: ["#FFFFFF", "#ECECEA", "#1A1A1A", "#8C8C8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f7780b51"}
 ---

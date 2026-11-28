@@ -4,8 +4,6 @@ dimension: style
 name: "葬祭サービス"
 summary: "淡い石色とスレート色、静かな自然、名前を組む穏やかなセリフ体、手順と料金の分かりやすく開かれた情報。"
 swatch: ["#F2F0EC", "#5E6B66", "#2F3437", "#A89F91", "#C9D1CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"752ef040"}
 ---

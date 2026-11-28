@@ -4,8 +4,6 @@ dimension: style
 name: "Figuras fantásticas talladas de Oaxaca"
 summary: "Criaturas fantásticas talladas a mano en madera, pintadas con un color vivo de base y cubiertas de densos puntos y rayas contrastantes."
 swatch: ["#D81B60", "#00A6B4", "#F9C80E", "#F86624", "#662E9B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1b020694"}
 ---

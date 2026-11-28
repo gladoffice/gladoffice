@@ -4,8 +4,6 @@ dimension: style
 name: "Récits étranges chinois"
 summary: "Lande sous la lune, cour abandonnée, une lanterne de papier et un renard dans les herbes : une nuit calme et inquiétante."
 swatch: ["#1C1F24", "#3E4A4C", "#C9B98F", "#B8432F", "#E6DFC8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"020cfdb1"}
 ---

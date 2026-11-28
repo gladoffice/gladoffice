@@ -4,8 +4,6 @@ dimension: style
 name: "École de Shanghai, pinceau épigraphique"
 summary: "Des traits épais, émoussés, aux bords rompus comme la pierre gravée ; du vermillon saturé contre une encre noire dense."
 swatch: ["#F1E8D4", "#1A1714", "#C8321E", "#A8243F", "#D9A53A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"70961404"}
 ---

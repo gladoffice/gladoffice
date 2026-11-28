@@ -4,8 +4,6 @@ dimension: style
 name: "Panier de Bolga"
 summary: "Herbe à éléphant tressée serré en bandes paille et deux ou trois teintes, magenta, indigo ou orange, zigzags qui montent en spirale."
 swatch: ["#D8B98A", "#C2306B", "#24508F", "#2E8A57", "#E8782A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"83a649ac"}
 ---

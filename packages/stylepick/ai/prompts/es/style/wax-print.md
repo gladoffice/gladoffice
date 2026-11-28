@@ -4,8 +4,6 @@ dimension: style
 name: "Estampado africano a la cera"
 summary: "Motivos repetidos y contundentes en colores saturados y contrastantes sobre algodón, con bordes nítidos y el fino craquelado de la reserva de cera."
 swatch: ["#F2A900", "#C1272D", "#00563F", "#1B3A6B", "#F5F0E1"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5c9c03db"}
 ---

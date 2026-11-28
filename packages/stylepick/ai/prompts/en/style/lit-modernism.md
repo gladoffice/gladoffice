@@ -4,8 +4,6 @@ dimension: style
 name: "Literary modernism"
 summary: "A 1920s city split into overlapping angular planes like a stream of thought, greys and cream with rust."
 swatch: ["#1E1E1E", "#5C6670", "#B8B2A6", "#E8E3D8", "#A0522D"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

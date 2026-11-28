@@ -4,8 +4,6 @@ dimension: style
 name: "Daguerrotipo"
 summary: "Placa de plata brillante como un espejo, con detalle finísimo, grises fríos y oxidación que aflora en los bordes."
 swatch: ["#C9C6BD", "#6E6A62", "#2F2D2A", "#8E6B3A", "#5C6E8A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"f7b29dfe"}
 ---

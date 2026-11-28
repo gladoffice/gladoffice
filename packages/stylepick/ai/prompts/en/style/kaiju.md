@@ -4,8 +4,6 @@ dimension: style
 name: "Kaiju special effects"
 summary: "Giant-monster films made with suits and miniatures: model cities, practical smoke and sparks, slightly flat stage light."
 swatch: ["#4A5A4E", "#7D8B91", "#E07A2E", "#2B2A2C", "#C9C6BD"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

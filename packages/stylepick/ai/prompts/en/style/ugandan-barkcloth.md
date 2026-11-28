@@ -4,8 +4,6 @@ dimension: style
 name: "Ugandan barkcloth"
 summary: "Beaten mutuba fig inner bark: a soft, felt-like sheet, terracotta to chestnut brown, with thin patches and stitched joins."
 swatch: ["#8A4B2A", "#B5693C", "#5C3018", "#D9A273", "#1E1A17"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

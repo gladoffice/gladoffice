@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture murale romaine"
 summary: "Panneaux rouge pompéien et noirs, colonnes peintes et petites scènes flottantes, fresque crayeuse sur enduit fissuré."
 swatch: ["#9E2B20", "#1C1A18", "#D9B65C", "#E9DFC9", "#4F6B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"caccdbc8"}
 ---

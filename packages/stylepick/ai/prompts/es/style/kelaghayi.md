@@ -4,8 +4,6 @@ dimension: style
 name: "Seda kelaghayi"
 summary: "Pañuelos cuadrados de seda con filas de pequeños motivos buta en forma de gota reservados con cera aplicada con bloques, teñidos de rojo profundo, azafrán o negro."
 swatch: ["#8E1F2A", "#E0A43A", "#1E1B1C", "#F4EDE2", "#6E7F45"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fc80f375"}
 ---

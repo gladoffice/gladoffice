@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura warli"
 summary: "Triángulos, círculos y líneas de pasta de arroz blanca sobre barro rojizo: pequeñas figuras, árboles y chozas en hileras planas y rítmicas."
 swatch: ["#7A3B26", "#A0522D", "#F2EDE4", "#5A2A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6d508788"}
 ---

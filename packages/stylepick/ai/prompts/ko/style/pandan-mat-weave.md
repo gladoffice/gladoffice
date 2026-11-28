@@ -4,8 +4,6 @@ dimension: style
 name: "판다누스 잎 돗자리 짜기"
 summary: "말린 판다누스 잎의 납작한 띠를 대각선으로 엮고 마젠타, 초록, 검정의 계단식 갈매기 무늬를 넣어요."
 swatch: ["#D9C08A", "#B5357A", "#2F6B3F", "#1E1A16", "#EADBB5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"946ee005"}
 ---

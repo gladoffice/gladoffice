@@ -4,8 +4,6 @@ dimension: style
 name: "미니멀리즘"
 summary: "정밀한 기하학 형태 1~3개 또는 동일한 단위의 반복을 단색, 산업 재료, 광대한 빈 공간으로 보여줘요."
 swatch: ["#F4F3EF", "#1E1E1E", "#9A9A96", "#B9B4A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0b443c6e"}
 ---

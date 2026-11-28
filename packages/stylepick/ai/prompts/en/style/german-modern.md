@@ -4,8 +4,6 @@ dimension: style
 name: "German functionalism"
 summary: "Strict grids, white and grey product surfaces, flush-left sans type and one signal-red control."
 swatch: ["#F2F2EF", "#1A1A1A", "#8A8D8F", "#D52B1E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

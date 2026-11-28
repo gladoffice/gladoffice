@@ -4,8 +4,6 @@ dimension: style
 name: "花屋"
 summary: "無地の紙の背景に季節の花がすべての彩りを添えます。作業台で日光の下で撮った花束、繊細な書体、自由なレイアウト。"
 swatch: ["#F7F3EE", "#D97C8A", "#7E9A6B", "#E6B65C", "#4A3B35"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d51d7d3a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "1970s silver hi-fi"
 summary: "Brushed-aluminium faceplates, rows of knurled knobs and toggles, amber-lit analogue meters and walnut side panels."
 swatch: ["#C9CCCF", "#8D9196", "#2A2B2E", "#F2A93B", "#6B4428"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

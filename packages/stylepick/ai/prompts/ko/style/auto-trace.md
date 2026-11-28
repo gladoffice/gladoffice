@@ -4,8 +4,6 @@ dimension: style
 name: "포스터라이즈 자동 트레이스"
 summary: "사진을 몇 가지 단색으로 줄이고 둥글게 뭉친 벡터 형태로 따내며 작은 점들을 남겨요."
 swatch: ["#F4F1EA", "#1F2933", "#C8553D", "#F28F3B", "#588B8B"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"1326ed95"}
 ---

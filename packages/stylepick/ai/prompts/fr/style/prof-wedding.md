@@ -4,8 +4,6 @@ dimension: style
 name: "Mariage"
 summary: "Ivoire et rose poudré, fleurs douces à contre-jour, un serif contrasté relevé d’un peu d’écriture manuscrite, des pages centrées et aérées."
 swatch: ["#FBF7F2", "#E8C9C1", "#B7A58C", "#6E7B6C", "#3D3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"63401056"}
 ---

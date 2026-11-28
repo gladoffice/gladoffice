@@ -4,8 +4,6 @@ dimension: style
 name: "Arte marginal"
 summary: "Patrones obsesivos de bolígrafo, lápiz de color y gouache llenan cada hueco, con un espacio plano, de autodidacta."
 swatch: ["#2B2A6B", "#C8372D", "#E8C547", "#2E6B3A", "#F1E9D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"862261e2"}
 ---

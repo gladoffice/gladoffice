@@ -4,8 +4,6 @@ dimension: style
 name: "Hwagak ox-horn painting"
 summary: "Bright red, yellow and green motifs painted behind thin translucent horn panels, set in a grid on small boxes."
 swatch: ["#C8322B", "#E9B92F", "#2F8B57", "#F4EEDC", "#2A2321"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

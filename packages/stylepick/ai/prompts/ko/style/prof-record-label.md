@@ -4,8 +4,6 @@ dimension: style
 name: "음반 레이블"
 summary: "거의 검은 바탕에서 주인공이 되는 앨범 커버, 과감하고 독특한 서체 하나, 거친 입자의 사진과 디테일로 쓰는 카탈로그 번호."
 swatch: ["#111111", "#EDEBE6", "#E4412B", "#6B6B6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"540f66f6"}
 ---

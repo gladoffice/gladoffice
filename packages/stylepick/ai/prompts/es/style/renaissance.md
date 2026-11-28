@@ -4,8 +4,6 @@ dimension: style
 name: "Alto Renacimiento"
 summary: "Equilibrio piramidal sereno, perspectiva de un punto de fuga, modelado suave con sfumato y un paisaje gris azulado que se desvanece a lo lejos."
 swatch: ["#8A6A44", "#C9A878", "#3E5A7A", "#6F7A4E", "#E6D7B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"598452f9"}
 ---

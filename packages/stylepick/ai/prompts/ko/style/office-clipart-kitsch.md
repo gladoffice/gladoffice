@@ -4,8 +4,6 @@ dimension: style
 name: "오피스 클립아트 키치"
 summary: "2000년대 초 사무 문서를 열정 가득하게 재현해요. 무지개색 3D 워드아트, 쾌활한 클립아트 인물, 엠보싱 버튼, 기본 슬라이드 그라데이션을 써요."
 swatch: ["#FFFFFF", "#1F1F1F", "#1E5BD8", "#F2A10F", "#2E9E44"]
-winsBack: [basic-shape-clipart, gradient-text, emoji-icons]
-finish: [gradient]
 tier: short
 source: {"prompt":"b3ab4181"}
 ---

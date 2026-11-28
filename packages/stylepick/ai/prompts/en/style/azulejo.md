@@ -4,8 +4,6 @@ dimension: style
 name: "Azulejo"
 summary: "Cobalt-blue painted scenes on white glazed tiles, with the tile grid always visible."
 swatch: ["#F7F8FA", "#1F4A9E", "#6E8FCB", "#C9D6EE", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

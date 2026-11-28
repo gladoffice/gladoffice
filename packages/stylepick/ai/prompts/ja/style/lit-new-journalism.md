@@ -4,8 +4,6 @@ dimension: style
 name: "ニュー・ジャーナリズム"
 summary: "1960年代末の雑誌の見開き。モーテルのプール、オープンカー、混み合う記者室をフラッシュのスナップで見せます。"
 swatch: ["#F2EDE2", "#D9412B", "#2D6A8E", "#E8B53A", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dd489f54"}
 ---

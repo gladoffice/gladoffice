@@ -4,8 +4,6 @@ dimension: style
 name: "Shweshwe"
 summary: "De fins imprimés géométriques par enlevage, blanc sur coton indigo, brun ou rouge, nets, réguliers et à petite échelle."
 swatch: ["#1F3A68", "#F2F2EE", "#7A4A2A", "#A3262A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"21ab3c2f"}
 ---

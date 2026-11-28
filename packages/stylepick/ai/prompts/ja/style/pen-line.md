@@ -4,8 +4,6 @@ dimension: style
 name: "ペン線と淡彩"
 summary: "確かなインク線とクロスハッチングの陰影に、2色の淡いウォッシュを重ねます。"
 swatch: ["#FAF7F0", "#1F1F1F", "#5E7FA3", "#D49A6A", "#9AA79C"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"b7d2d959"}
 ---

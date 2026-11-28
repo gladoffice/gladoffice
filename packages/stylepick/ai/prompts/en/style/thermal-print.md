@@ -4,8 +4,6 @@ dimension: style
 name: "Thermal receipt print"
 summary: "Coarse black dithering on a narrow strip of glossy thermal paper, fading at the edge, with faint horizontal banding."
 swatch: ["#F9F9F6", "#1A1A1A", "#7D7D7D", "#E8E6DF"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "마다가스카르 람바"
 summary: "야생 누에 실크와 라피아를 폭이 다른 줄무늬로 손으로 짜고 황갈색, 녹슨 적갈색, 짙은 갈색, 올리브색으로 물들여요."
 swatch: ["#C9B48A", "#7A4A2B", "#3E4A2E", "#B0632F", "#E9DFC9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cef9772a"}
 ---

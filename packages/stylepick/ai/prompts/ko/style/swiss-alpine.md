@@ -4,8 +4,6 @@ dimension: style
 name: "스위스 알프스"
 summary: "선명한 빛 아래 짙은 목조 샬레, 초원, 설봉을 보여 주고 흰 바탕에 빨간 대칭 민속 종이 오리기를 더해요."
 swatch: ["#F7F5F0", "#C8102E", "#1A1A1A", "#5E7F4F", "#8FB3D9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"db201c32"}
 ---

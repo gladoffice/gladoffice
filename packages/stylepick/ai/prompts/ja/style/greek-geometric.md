@@ -4,8 +4,6 @@ dimension: style
 name: "ギリシャ幾何学様式"
 summary: "淡いテラコッタに暗い化粧土で描く帯。雷文、ジグザグ、同心円を水平のフリーズに重ねます。"
 swatch: ["#C8743E", "#1E1A17", "#E8D2B0", "#8A4B2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a94828a0"}
 ---

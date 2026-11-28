@@ -4,8 +4,6 @@ dimension: style
 name: "Interface de science-fiction"
 summary: "Un schéma au trait fin du sujet sur un écran sombre, entouré de jauges, de crochets et d’anneaux de données."
 swatch: ["#070B14", "#0E1A2B", "#5CE1E6", "#E8F1F2", "#FF8A3D"]
-winsBack: [decorative-dots, glow, cyan-neon-on-black]
-finish: [matte]
 tier: short
 source: {"prompt":"328a8c10"}
 ---

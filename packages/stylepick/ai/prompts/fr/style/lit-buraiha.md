@@ -4,8 +4,6 @@ dimension: style
 name: "Buraiha (École décadente)"
 summary: "Un bar exigu d’après-guerre sous une ampoule nue, une coupe à saké ébréchée, la pluie sur le marché noir."
 swatch: ["#141414", "#3A3835", "#7A746A", "#C9BFAE", "#8A3B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"75031bfb"}
 ---

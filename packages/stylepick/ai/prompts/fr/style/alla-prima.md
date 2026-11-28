@@ -4,8 +4,6 @@ dimension: style
 name: "Esquisse à l’huile alla prima"
 summary: "Une petite étude à l’huile peinte d’une traite : de grandes touches décidées sur un fond chaud qui reste visible."
 swatch: ["#B9784A", "#E8DCC4", "#4F6A7A", "#2E2A26", "#9AA66E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4fbd6281"}
 ---

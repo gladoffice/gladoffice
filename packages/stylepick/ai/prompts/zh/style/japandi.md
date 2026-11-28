@@ -4,8 +4,6 @@ dimension: style
 name: "日式北欧"
 summary: "低矮利落的形体配天然材料，暖灰、陶土与炭色，大片留白中的安静平衡。"
 swatch: ["#EFE9E1", "#B8A58C", "#6B5D4F", "#2F2C28", "#8A8F7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"32160d4f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Kisii soapstone carving"
 summary: "Soft pink-white soapstone carved into polished bowls and boxes, incised patterns, some dyed black and scratched back to pale stone."
 swatch: ["#EAD9D0", "#D4B3A6", "#2A2523", "#B9A49A", "#F5EEEA"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

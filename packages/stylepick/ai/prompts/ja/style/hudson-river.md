@@ -4,8 +4,6 @@ dimension: style
 name: "ハドソン・リバー派"
 summary: "岩場の高みから見下ろす広大で光に満ちた谷。前景は精緻に描き、地平線へ金色の霞を広げます。"
 swatch: ["#F1D9A0", "#C98B3E", "#4F6B3A", "#7A93A8", "#3B2F25"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5c9bf53f"}
 ---

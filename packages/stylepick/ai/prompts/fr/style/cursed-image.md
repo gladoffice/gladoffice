@@ -4,8 +4,6 @@ dimension: style
 name: "Image maudite"
 summary: "Une mauvaise photo d’amateur au flash, une scène banale où quelque chose cloche : cadrage de travers, objets déplacés, noir derrière."
 swatch: ["#0A0A0A", "#E6DFC8", "#9A8D62", "#56633A", "#B5482C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dcbf06c1"}
 ---

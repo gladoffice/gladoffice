@@ -4,8 +4,6 @@ dimension: style
 name: "Caribbean gingerbread houses"
 summary: "Caribbean timber verandas and eaves with sawn fretwork, steep roofs and louvred shutters, in sun-faded turquoise, coral and lemon."
 swatch: ["#4FB3B0", "#F28C6B", "#F5DE6A", "#F7F5EF", "#6C7A80"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

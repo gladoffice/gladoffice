@@ -4,8 +4,6 @@ dimension: style
 name: "Muqarnas vaulting"
 summary: "Honeycomb tiers of small concave cells stepping up into a dome, in carved plaster with layered shadow."
 swatch: ["#EEE6D6", "#6F6A62", "#3E8E8A", "#C5A35A", "#2B4C8C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Seapunk"
 summary: "An early-2010s web aesthetic of aqua water textures, dolphins, shells and glossy 3D renders in turquoise and neon green."
 swatch: ["#19E3D2", "#7FFFD4", "#39FF88", "#2A6BFF", "#F2F7FF"]
-winsBack: []
-finish: [iridescent]
 tier: short
 ---
 

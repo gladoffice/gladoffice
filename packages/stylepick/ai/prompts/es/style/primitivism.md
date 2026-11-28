@@ -4,8 +4,6 @@ dimension: style
 name: "Primitivismo modernista"
 summary: "Simplificación modernista europea: volúmenes pesados de aspecto tallado, espacio poco profundo y una paleta áspera de terracota, ocre y negro."
 swatch: ["#B5653A", "#D7A54E", "#2A211C", "#E6D3B3", "#7A5A3C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a979f131"}
 ---

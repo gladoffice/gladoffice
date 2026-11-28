@@ -4,8 +4,6 @@ dimension: style
 name: "네온사인"
 summary: "구부린 유리관이 한두 가지 색으로 빛나며 어두운 벽돌 벽에 소재의 윤곽을 만들고, 부드러운 빛 번짐과 고정 장치를 드러내요."
 swatch: ["#141215", "#FF3D8B", "#FFE3B0", "#3AD6FF", "#4A3A36"]
-winsBack: [glow]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"0e8db9f9"}
 ---

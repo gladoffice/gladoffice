@@ -4,8 +4,6 @@ dimension: style
 name: "Bolsa de malla bilum"
 summary: "Bolsas de hilo enlazado en colores vivos: franjas, zigzags y bandas de rombos, con la malla elástica visible de cerca."
 swatch: ["#C8262E", "#F2C230", "#1F7A3D", "#1B1B1B", "#2B5DA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"32a6548f"}
 ---

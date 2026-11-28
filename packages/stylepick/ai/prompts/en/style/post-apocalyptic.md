@@ -4,8 +4,6 @@ dimension: style
 name: "Post-apocalyptic wasteland"
 summary: "Ruins reclaimed by weeds and dust, rusted machines and scrap-built shelters under a hazy ochre sky."
 swatch: ["#C9A46A", "#8A5A35", "#5D5A4E", "#9AA07A", "#E3D6B8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

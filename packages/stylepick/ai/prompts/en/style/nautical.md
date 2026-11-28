@@ -4,8 +4,6 @@ dimension: style
 name: "Nautical"
 summary: "Navy, signal red and sailcloth cream, with rope, compass and weathered sea charts from working ships."
 swatch: ["#1D2E4A", "#B23A33", "#EFE6D2", "#C8A96B", "#6F8A9A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

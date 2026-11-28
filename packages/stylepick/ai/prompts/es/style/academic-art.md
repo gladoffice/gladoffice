@@ -4,8 +4,6 @@ dimension: style
 name: "Arte académico"
 summary: "Pintura de salón lisa como porcelana: composición escenificada, mármol, seda y bronce exactos, luz plateada fría."
 swatch: ["#2B2621", "#EDE6DA", "#9C8F7E", "#5D6E7E", "#A33A2F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f70bd7ea"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ローキー写真"
 summary: "深い影を主体に、細い暖かな光1つで主題の縁を彫り出します。"
 swatch: ["#0F0D0B", "#2A221C", "#7A5A3A", "#D9A766"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f30dcf0e"}
 ---

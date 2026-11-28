@@ -4,8 +4,6 @@ dimension: style
 name: "레프카라 레이스"
 summary: "흰색과 생지색 리넨에 실을 뽑아 만든 투각, 지그재그 띠, 중앙 별을 둘러싼 삼각형을 넣어요."
 swatch: ["#EFE6D3", "#FAF8F2", "#C9B38E", "#D8D2C4", "#6E5B45"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"12f38fa8"}
 ---

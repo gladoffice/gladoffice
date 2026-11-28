@@ -4,8 +4,6 @@ dimension: style
 name: "Dunhuang mural"
 summary: "Flowing ribbons, curling clouds and lotus scrolls in mineral greens and ochres on cracked, faded plaster."
 swatch: ["#3F7A6A", "#B5562E", "#D9B47A", "#2E4A7A", "#E9DCC2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

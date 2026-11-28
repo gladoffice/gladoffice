@@ -4,8 +4,6 @@ dimension: style
 name: "Miniatura tilt-shift"
 summary: "Escenas reales desde arriba con una franja nítida estrecha y fuerte desenfoque que las hace parecer maquetas."
 swatch: ["#5FA8D3", "#F2C14E", "#E2574C", "#7DBB5A", "#EDEAE3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"041051e1"}
 ---

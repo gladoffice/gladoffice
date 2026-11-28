@@ -4,8 +4,6 @@ dimension: style
 name: "フルカリ刺繍"
 summary: "光沢のある撚りのない絹糸の長いダーニングステッチで密な幾何学的菱形を作り、粗い赤錆色の綿布の上で輝かせます。"
 swatch: ["#8E3B24", "#F2B705", "#E87A1E", "#F7F1E1", "#5A2318"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ae98a787"}
 ---

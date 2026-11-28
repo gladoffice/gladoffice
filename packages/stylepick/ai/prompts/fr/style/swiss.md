@@ -4,8 +4,6 @@ dimension: style
 name: "Style typographique international"
 summary: "Une grille stricte, un équilibre asymétrique, de la photographie découpée en blocs et une retenue froide."
 swatch: ["#F5F5F2", "#111111", "#E1251B", "#8A8A8A"]
-winsBack: [section-numbers]
-finish: [matte]
 tier: full
 source: {"prompt":"7432b870"}
 ---

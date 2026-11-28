@@ -4,8 +4,6 @@ dimension: style
 name: "多巴胺风"
 summary: "快乐的多巴胺配色：撞色的糖果色铺成大色块，形状圆润带波浪，光线明亮均匀。"
 swatch: ["#FF4FA3", "#FF8A1F", "#FFE03A", "#2BD96B", "#2F5BFF"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"5099900c"}
 ---

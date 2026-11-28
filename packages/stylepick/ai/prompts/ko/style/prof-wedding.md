@@ -4,8 +4,6 @@ dimension: style
 name: "웨딩"
 summary: "아이보리와 연한 분홍 팔레트, 부드러운 역광의 꽃, 획 대비가 큰 세리프와 소량의 손글씨체, 여유로운 중앙 정렬 레이아웃."
 swatch: ["#FBF7F2", "#E8C9C1", "#B7A58C", "#6E7B6C", "#3D3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"63401056"}
 ---

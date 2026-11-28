@@ -4,8 +4,6 @@ dimension: style
 name: "Barniz de Pasto"
 summary: "Paper-thin films of coloured resin cut into flat birds, flowers and borders on wooden objects, translucent colour over silver leaf."
 swatch: ["#C8202F", "#2E8B57", "#2F5FA8", "#C0C0C0", "#1E1A17"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

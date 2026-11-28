@@ -4,8 +4,6 @@ dimension: style
 name: "银版摄影"
 summary: "镜面般的银版，细节锐利到线头，冷灰色调，边缘泛出氧化晕彩。"
 swatch: ["#C9C6BD", "#6E6A62", "#2F2D2A", "#8E6B3A", "#5C6E8A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"f7b29dfe"}
 ---

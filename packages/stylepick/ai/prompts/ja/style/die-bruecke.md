@@ -4,8 +4,6 @@ dimension: style
 name: "ブリュッケ"
 summary: "ギザギザの形、木版の裂け目を持つ硬い黒の輪郭、アシッドグリーン、オレンジ、紫がぶつかる平坦な色面で表現します。"
 swatch: ["#1A1A1A", "#E8692A", "#9BC53D", "#6B3FA0", "#F2E6CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7335c817"}
 ---

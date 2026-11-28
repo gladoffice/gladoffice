@@ -4,8 +4,6 @@ dimension: style
 name: "고전 장편 애니메이션"
 summary: "부드러운 유색 윤곽선의 수작업 셀화를 풍성한 수채화 배경 위에 겹쳐 멀티플레인 카메라 같은 깊이를 만들어요."
 swatch: ["#F3E6C8", "#7FA37A", "#4E6E8E", "#D98A5F", "#2E2A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"db852d6d"}
 ---

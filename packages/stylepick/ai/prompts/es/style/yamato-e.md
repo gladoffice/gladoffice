@@ -4,8 +4,6 @@ dimension: style
 name: "Yamato-e"
 summary: "Vista de pájaro de habitaciones sin techo, diagonales pronunciadas, color mineral plano y bandas de nubes doradas a la deriva."
 swatch: ["#F1E7D0", "#3F7A5A", "#C8452E", "#D9B24C", "#2A2622"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"84e6be8d"}
 ---

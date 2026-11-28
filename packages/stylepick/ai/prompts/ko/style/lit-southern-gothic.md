@@ -4,8 +4,6 @@ dimension: style
 name: "남부 고딕"
 summary: "낡아 가는 현관, 늘어진 이끼, 열기 어린 아지랑이. 하루 끝의 습하고 불안한 정적."
 swatch: ["#2E2A24", "#6B6A4E", "#B9A77E", "#8C3F2B", "#D8CFB8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"69fcd24b"}
 ---

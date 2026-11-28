@@ -4,8 +4,6 @@ dimension: style
 name: "Street food"
 summary: "Hand-painted stall signs in clashing brights, food photographed mid-cooking in steam and flame, and big picture menus that feel busy on purpose."
 swatch: ["#FFF4D6", "#E63B2E", "#FFC21A", "#1F7A4D", "#22201E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

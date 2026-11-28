@@ -4,8 +4,6 @@ dimension: style
 name: "Nueva estética"
 summary: "El mundo físico visto por las máquinas: teselas de imágenes satelitales, píxeles que invaden objetos reales y cuadros de detección vacíos."
 swatch: ["#E9ECEF", "#3A6EA5", "#8FA3B8", "#2E3440", "#7FB685"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a4871f96"}
 ---

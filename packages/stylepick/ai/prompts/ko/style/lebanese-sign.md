@@ -4,8 +4,6 @@ dimension: style
 name: "베이루트의 옛 간판"
 summary: "햇볕에 낡은 파스텔색 스투코 위의 빛바랜 손그림 간판, 삼연 아치 창, 곡선 철제 발코니를 표현해요."
 swatch: ["#EADFC9", "#C97B63", "#7FA6A0", "#2F4858", "#E3B85B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e5d319d0"}
 ---

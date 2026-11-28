@@ -4,8 +4,6 @@ dimension: style
 name: "Magazine"
 summary: "A large masthead over a full-bleed cover image, spreads with big pull quotes and a steady rhythm of white space."
 swatch: ["#FAF7F2", "#111111", "#E0352B", "#B9B1A6"]
-winsBack: [pagination-labels]
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "レンガ表現主義"
 summary: "低い北国の空の下、暗いクリンカーレンガを波、ジグザグ、階段状の帯、丸い隅塔へと彫刻のように造形します。"
 swatch: ["#4A2C2A", "#7A3B2E", "#B5652D", "#C9A46A", "#2F3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4f5dd080"}
 ---

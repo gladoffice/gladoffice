@@ -4,8 +4,6 @@ dimension: style
 name: "우표"
 summary: "천공된 종이 직사각형 안에 작은 판각 그림을 넣고, 한두 가지 색의 가는 선과 좁은 테두리를 둘러요."
 swatch: ["#F6F1E4", "#7A2E2E", "#2D4F6E", "#C9A24B", "#E9E2D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8307e86f"}
 ---

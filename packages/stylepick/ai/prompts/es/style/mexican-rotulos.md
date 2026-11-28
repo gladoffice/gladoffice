@@ -4,8 +4,6 @@ dimension: style
 name: "Rótulos mexicanos"
 summary: "Paredes de comercios pintadas a mano con esmalte brillante: dibujos de productos con contorno negro y paneles de rótulo vacíos con sombras pintadas desplazadas sobre encalado."
 swatch: ["#F4F1E8", "#D7261E", "#F6C21C", "#1F5FAE", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c7d8d073"}
 ---

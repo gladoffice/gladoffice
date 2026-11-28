@@ -4,8 +4,6 @@ dimension: style
 name: "테크웨어"
 summary: "비에 젖은 밤의 도시에서 무광 검정 기능성 의류와 장비의 심 테이프, 스트랩, 버클, 파우치를 보여 줘요."
 swatch: ["#0F1012", "#2A2D31", "#5A5F66", "#A9AEB5", "#E04A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f5abdc70"}
 ---

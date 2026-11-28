@@ -4,8 +4,6 @@ dimension: style
 name: "보안 서비스"
 summary: "검은색과 안전 노랑, 일정한 투광 조명 아래 출입 장비, 감시 대상과 연락처를 알려주는 단순한 안내판."
 swatch: ["#141A22", "#F2C230", "#3C4A5C", "#D9DEE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4904c726"}
 ---

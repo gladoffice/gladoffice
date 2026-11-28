@@ -4,8 +4,6 @@ dimension: style
 name: "工筆画"
 summary: "絹の上に精密な墨の輪郭を描き、鉱物顔料を重ねて彩色する、繊細で正確な表現。"
 swatch: ["#EFE6D2", "#2F2A24", "#B5452B", "#3F7C6B", "#C9A45C"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"83604ef0"}
 ---

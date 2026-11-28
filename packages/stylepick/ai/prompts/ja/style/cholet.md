@@ -4,8 +4,6 @@ dimension: style
 name: "ネオ・アンデスのチョレット建築"
 summary: "鏡面ガラスとクロームの細長い多層の外壁に、アシッドグリーン、フクシア、オレンジ、金の階段状のアンデス幾何学模様を重ねます。"
 swatch: ["#7ED321", "#E0218A", "#F28C1E", "#D4AF37", "#1D1D2C"]
-winsBack: []
-finish: [matte, chrome]
 tier: short
 source: {"prompt":"a7805ec6"}
 ---

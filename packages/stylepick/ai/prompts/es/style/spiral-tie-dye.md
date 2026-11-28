@@ -4,8 +4,6 @@ dimension: style
 name: "Tie-dye en espiral"
 summary: "Algodón retorcido en espiral y teñido en sectores arcoíris, con vetas blancas de reserva y bordes que se difuminan."
 swatch: ["#E63946", "#F4A261", "#F1DD5B", "#2A9D8F", "#3D5A98"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"21e2fd54"}
 ---

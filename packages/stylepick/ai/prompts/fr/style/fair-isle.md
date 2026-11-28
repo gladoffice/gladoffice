@@ -4,8 +4,6 @@ dimension: style
 name: "Jacquard Fair Isle"
 summary: "Tricot jacquard en laine, bandes horizontales de petits et grands motifs géométriques, deux couleurs par rang, nuancées de bande en bande."
 swatch: ["#2E3A55", "#B5562E", "#D9C7A1", "#6D7B3E", "#D9A53B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"105fa708"}
 ---

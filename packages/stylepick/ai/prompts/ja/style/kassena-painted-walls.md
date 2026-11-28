@@ -4,8 +4,6 @@ dimension: style
 name: "カッセーナの壁画"
 summary: "丸みのある土壁に、赤いラテライト、黒鉛、白いカオリンで三角形、山形、市松模様の帯を手描きする表現。"
 swatch: ["#9E3B22", "#1C1A18", "#EFE6D6", "#C27A4A"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"1338f0c4"}
 ---

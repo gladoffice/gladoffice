@@ -4,8 +4,6 @@ dimension: style
 name: "コケット"
 summary: "サテンのリボン、レース、真珠、小花柄を、淡いピンクとアイボリーで柔らかく少し昔風にまとめます。"
 swatch: ["#F7E1E3", "#FBF6EE", "#E9B8C0", "#D7C3A8", "#B97C86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29df35a3"}
 ---

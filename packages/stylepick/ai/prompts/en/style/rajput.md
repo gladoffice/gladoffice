@@ -4,8 +4,6 @@ dimension: style
 name: "Rajput painting"
 summary: "Flat fields of hot red, yellow and green, rounded stylized trees, white pavilions and swirling monsoon clouds."
 swatch: ["#C8302A", "#F2B630", "#2E6B3A", "#F4EEDC", "#1F2A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

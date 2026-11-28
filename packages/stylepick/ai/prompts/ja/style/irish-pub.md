@@ -4,8 +4,6 @@ dimension: style
 name: "アイリッシュパブ"
 summary: "暗い彫刻木材、真鍮、ボトルグリーンを、低い琥珀色の灯りで包む、こぢんまりと親密な空間。"
 swatch: ["#2A1C14", "#5C3A22", "#1F4D3A", "#C9A24A", "#E8C98A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"162472e5"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "娘惹瓷砖"
 summary: "粉、薄荷绿、钴蓝的浮雕花砖，粉绿底的娘惹瓷器纹样，加上店屋立面的装饰细节。"
 swatch: ["#F6E7EC", "#E58FA6", "#7FB89A", "#3E6FA8", "#F2D16B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"89ba54a6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Medioambiente y reciclaje"
 summary: "Verde hoja y tonos tierra sobre papel reciclado, primeros planos de materiales clasificados y diagramas circulares, con un color fijo para cada flujo de residuos."
 swatch: ["#EEEBE0", "#3F8F4F", "#A7C957", "#7A5C3E", "#2E4B5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9b33ffe5"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Pattern-fill doodle"
 summary: "A shape divided into sections, each filled with a different repeated black-ink pattern of loops, scales, stripes and dots."
 swatch: ["#FFFFFF", "#111111", "#5C5C5C", "#BFBFBF"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

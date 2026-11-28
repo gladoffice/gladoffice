@@ -4,8 +4,6 @@ dimension: style
 name: "Graphisme néerlandais"
 summary: "Une grille stricte rompue exprès, des lettres géantes recadrées, des aplats orange, bleus et fluo, et un trait d’humour pince-sans-rire."
 swatch: ["#FFFFFF", "#FF5A1F", "#1A1A1A", "#2D5BFF", "#F2E600"]
-winsBack: []
-finish: [matte, fluorescent]
 tier: short
 source: {"prompt":"e29b7dc4"}
 ---

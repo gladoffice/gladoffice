@@ -4,8 +4,6 @@ dimension: style
 name: "Interior de casa harari"
 summary: "Habitaciones encaladas con plataformas escalonadas y nichos, y paredes densamente cubiertas de cestas de espiral de colores y platos esmaltados."
 swatch: ["#F4F1EA", "#C8242F", "#E8A33D", "#2A7F62", "#2D4E8A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4047f502"}
 ---

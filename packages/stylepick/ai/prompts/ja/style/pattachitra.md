@@ -4,8 +4,6 @@ dimension: style
 name: "パッタチトラ"
 summary: "力強い黒い輪郭に平坦な鉱物顔料の赤と黄を塗り、自然の情景を幾重もの装飾枠で囲みます。"
 swatch: ["#F2E3C2", "#B8321F", "#E3A72F", "#1E1E1E", "#2F6B4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9e4316f9"}
 ---

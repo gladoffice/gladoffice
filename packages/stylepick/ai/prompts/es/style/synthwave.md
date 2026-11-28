@@ -4,8 +4,6 @@ dimension: style
 name: "Synthwave"
 summary: "Magenta y cian neón, cromo, un horizonte de retícula láser y un atardecer a franjas en plena noche."
 swatch: ["#0D0221", "#FF2A6D", "#05D9E8", "#D1F7FF", "#7700A6"]
-winsBack: [cyan-neon-on-black, glow]
-finish: [chrome, gradient]
 tier: full
 source: {"prompt":"3830a62c"}
 ---

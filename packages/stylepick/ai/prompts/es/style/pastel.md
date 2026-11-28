@@ -4,8 +4,6 @@ dimension: style
 name: "Pastel blando"
 summary: "Trazos empolvados de pastel blando sobre papel de color, con bordes difuminados y otros interrumpidos por el grano del papel."
 swatch: ["#3F4A5A", "#F2C6B4", "#A8C8D8", "#F6E3A1", "#C9A3C7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cef04804"}
 ---

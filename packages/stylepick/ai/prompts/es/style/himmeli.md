@@ -4,8 +4,6 @@ dimension: style
 name: "Móvil de paja himmeli"
 summary: "Tubos de paja dorada enhebrados en octaedros y pirámides anidados, colgados ante una pared clara con finas sombras lineales."
 swatch: ["#D9B76A", "#B8913F", "#F2EDE3", "#6B5A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0801a073"}
 ---

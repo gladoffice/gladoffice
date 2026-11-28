@@ -4,8 +4,6 @@ dimension: style
 name: "游戏原画"
 summary: "松而果断的数码笔触、空气透视拉出的纵深和戏剧性的光。"
 swatch: ["#2B2F36", "#6C7A89", "#C98B4F", "#E8D8B8", "#3E5C4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3fdf12e4"}
 ---

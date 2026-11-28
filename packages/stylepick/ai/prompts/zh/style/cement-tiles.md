@@ -4,8 +4,6 @@ dimension: style
 name: "水泥花砖"
 summary: "哑光水泥花砖以彩色面层成纹，这里用四块砖拼出一朵团花。"
 swatch: ["#EDE6D8", "#2B2B2B", "#C8853F", "#A84E3A", "#5B7186"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29460279"}
 ---

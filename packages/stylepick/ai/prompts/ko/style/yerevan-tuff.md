@@ -4,8 +4,6 @@ dimension: style
 name: "예레반 응회암 건축"
 summary: "분홍과 살구색 화산석 외벽에 깊은 아치와 얕은 조각 띠를 두고 강한 햇빛으로 비춰요."
 swatch: ["#D9A08B", "#E8C2A0", "#9C5B4A", "#F3E6D8", "#5E6B73"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"73e940a5"}
 ---

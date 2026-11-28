@@ -4,8 +4,6 @@ dimension: style
 name: "Gothic Revival architecture"
 summary: "Nineteenth-century civic buildings in striped red brick and pale stone, with pointed windows, steep slate roofs and iron cresting."
 swatch: ["#8E3B2E", "#D8CFC0", "#4A5059", "#C08A3E", "#2A2622"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Expressionism"
 summary: "Distorted angular forms, jarring colour and raw brushwork that show feeling, not appearance."
 swatch: ["#1E1B2E", "#E8D44D", "#D0452F", "#2F6F8F", "#F2EDE4"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

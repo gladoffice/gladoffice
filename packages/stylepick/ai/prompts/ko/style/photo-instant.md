@@ -4,8 +4,6 @@ dimension: style
 name: "즉석 필름"
 summary: "정사각형 소프트 포커스 스냅을 시안과 마젠타로 기우는 바랜 파스텔색과 흰 프레임으로 보여 줘요."
 swatch: ["#F4EFE4", "#9FCFD0", "#E7A9B8", "#D9C78E", "#5E6E7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9164805d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ZERO group"
 summary: "White monochrome reliefs of nails, holes or dots where raking light and fine shadows are the only image."
 swatch: ["#F7F6F2", "#E4E2DC", "#C9C6BE", "#9A968C", "#5E5B55"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

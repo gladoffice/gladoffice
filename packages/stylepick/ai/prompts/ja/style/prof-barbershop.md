@@ -4,8 +4,6 @@ dimension: style
 name: "バーバーショップ"
 summary: "古いホーロー看板のネイビー、赤、クリーム色に、暗い木、革、クローム、手描き看板文字、短いカットと料金の一覧を組み合わせます。"
 swatch: ["#1E2A3A", "#B22E2E", "#F1EBDD", "#8C6A4A", "#B8BCC2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3ad1af76"}
 ---

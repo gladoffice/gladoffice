@@ -4,8 +4,6 @@ dimension: style
 name: "Stop motion de plastilina"
 summary: "Modelos de plastilina hechos a mano con huellas y marcas de herramientas, iluminados como un set de cine en miniatura."
 swatch: ["#F4E9D8", "#3B3029", "#E07B54", "#6FA37C", "#F2C14E"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"90dab3d8"}
 ---

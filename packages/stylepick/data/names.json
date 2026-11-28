@@ -265,38 +265,6 @@
     "fr": "Quadrichromie (cyan, magenta, jaune et noir)"
    }
   },
-  "finish": {
-   "matte": {
-    "en": "Matte",
-    "zh": "哑光平涂",
-    "fr": "Mat"
-   },
-   "metallic": {
-    "en": "Metallic",
-    "zh": "金属（金、银、铜）",
-    "fr": "Métallisé (or, argent, cuivre)"
-   },
-   "chrome": {
-    "en": "Chrome",
-    "zh": "镀铬",
-    "fr": "Chromé"
-   },
-   "iridescent": {
-    "en": "Iridescent",
-    "zh": "虹彩光泽",
-    "fr": "Irisé"
-   },
-   "fluorescent": {
-    "en": "Fluorescent",
-    "zh": "荧光",
-    "fr": "Fluorescent"
-   },
-   "gradient": {
-    "en": "Gradient",
-    "zh": "渐变",
-    "fr": "Dégradé"
-   }
-  },
   "family": {
    "photo": {
     "en": "Photography",
@@ -372,68 +340,6 @@
     "en": "Contemporary visual cultures",
     "zh": "世界各地当代视觉",
     "fr": "Cultures visuelles contemporaines"
-   }
-  },
-  "voice": {
-   "geometric": {
-    "en": "Geometric sans",
-    "zh": "几何无衬线",
-    "fr": "Sans empattement géométrique"
-   },
-   "grotesk": {
-    "en": "Grotesque sans",
-    "zh": "怪诞无衬线",
-    "fr": "Grotesque"
-   },
-   "humanist": {
-    "en": "Humanist sans",
-    "zh": "人文无衬线",
-    "fr": "Sans empattement humaniste"
-   },
-   "oldstyle": {
-    "en": "Old-style serif",
-    "zh": "古典衬线",
-    "fr": "À empattements elzéviriens"
-   },
-   "didone": {
-    "en": "High-contrast serif",
-    "zh": "高对比衬线",
-    "fr": "À empattements contrastés"
-   },
-   "slab": {
-    "en": "Slab serif",
-    "zh": "粗衬线",
-    "fr": "Égyptienne"
-   },
-   "condensed": {
-    "en": "Condensed display",
-    "zh": "窄体粗标题",
-    "fr": "Titrage condensé"
-   },
-   "hand": {
-    "en": "Handwritten",
-    "zh": "手写",
-    "fr": "Manuscrite"
-   },
-   "brush": {
-    "en": "Brush script",
-    "zh": "书法毛笔",
-    "fr": "Calligraphie au pinceau"
-   },
-   "rounded": {
-    "en": "Rounded",
-    "zh": "圆润",
-    "fr": "Arrondie"
-   },
-   "retro": {
-    "en": "Retro display",
-    "zh": "复古展示",
-    "fr": "Titrage rétro"
-   },
-   "pixel": {
-    "en": "Pixel",
-    "zh": "像素",
-    "fr": "Pixel"
    }
   },
   "paletteCategory": {

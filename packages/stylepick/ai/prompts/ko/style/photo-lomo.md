@@ -4,8 +4,6 @@ dimension: style
 name: "토이 카메라 로모그래피"
 summary: "저렴한 플라스틱 카메라처럼 짙은 모서리, 크로스 프로세스의 고채도 색, 빛샘 하나, 부드러운 가장자리를 표현해요."
 swatch: ["#1E2B3A", "#E8C547", "#D9483B", "#3FA796", "#F2E6D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"290c9336"}
 ---

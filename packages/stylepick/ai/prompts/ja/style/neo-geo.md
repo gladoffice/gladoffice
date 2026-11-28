@@ -4,8 +4,6 @@ dimension: style
 name: "ネオ・ジオ"
 summary: "輪郭の明快な幾何学パネルと無銘の量産品を並べ、鮮やかな平塗り、滑らかな人工素材、冷静なショールームの展示で表します。"
 swatch: ["#9A9A9A", "#ECEAE6", "#FF4FA3", "#F7E94B", "#2A6FDB"]
-winsBack: [basic-shape-clipart]
-finish: [matte, fluorescent]
 tier: short
 source: {"prompt":"28f295d1"}
 ---

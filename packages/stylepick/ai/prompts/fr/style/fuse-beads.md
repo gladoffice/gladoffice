@@ -4,8 +4,6 @@ dimension: style
 name: "Perles à repasser"
 summary: "Des perles tubes en plastique sur une grille carrée, fondues au fer en une image vive et pixelisée, un trou dans chaque perle."
 swatch: ["#FFFFFF", "#E94B3C", "#FFC93C", "#2D9CDB", "#27AE60"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8e993216"}
 ---

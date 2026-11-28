@@ -4,8 +4,6 @@ dimension: style
 name: "Vitrail"
 summary: "Des verres couleur de pierres précieuses séparés par des plombs sombres, rayonnant de la lumière qui les traverse."
 swatch: ["#13161C", "#2A62B8", "#C8352B", "#E6B33A", "#3E8E5A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"da6a2d9c"}
 ---

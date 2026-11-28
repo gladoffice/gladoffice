@@ -4,8 +4,6 @@ dimension: style
 name: "초창기 웹캠"
 summary: "2000년대 30만 화소 웹캠의 한 프레임이에요. 흐릿한 블록형 픽셀, 심한 색 노이즈, 하얗게 날아간 창문, 초록이나 보라 색조, 움직임 잔상으로 표현해요."
 swatch: ["#2C3A2A", "#6F7F5C", "#E8F0E0", "#4A3B5A", "#A39A8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e86cf830"}
 ---

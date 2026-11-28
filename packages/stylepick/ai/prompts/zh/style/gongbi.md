@@ -4,8 +4,6 @@ dimension: style
 name: "工笔"
 summary: "绢上精确的墨线，层层罩染的矿物色，精细而准确。"
 swatch: ["#EFE6D2", "#2F2A24", "#B5452B", "#3F7C6B", "#C9A45C"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"83604ef0"}
 ---

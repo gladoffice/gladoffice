@@ -4,8 +4,6 @@ dimension: style
 name: "抒情的抽象"
 summary: "薄めた絵の具を生のキャンバスに流し込んで染み込ませ、半透明の色層の縁を柔らかくにじませます。"
 swatch: ["#F1ECE2", "#E8A7A1", "#8FB3C9", "#E9C97A", "#9C8DB8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"86d15e6a"}
 ---

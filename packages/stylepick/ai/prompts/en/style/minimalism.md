@@ -4,8 +4,6 @@ dimension: style
 name: "Minimalism"
 summary: "One to three precise geometric forms or identical repeated units, flat colour, industrial materials and vast empty space."
 swatch: ["#F4F3EF", "#1E1E1E", "#9A9A96", "#B9B4A8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

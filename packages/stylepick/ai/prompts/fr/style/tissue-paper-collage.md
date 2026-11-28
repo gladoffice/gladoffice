@@ -4,8 +4,6 @@ dimension: style
 name: "Collage de papier de soie peint"
 summary: "Animaux et objets d’album illustré, découpés et déchirés dans du papier de soie peint à la main, aux bords doux et aux coups de pinceau visibles."
 swatch: ["#FFFFFF", "#2A2A2A", "#E2463A", "#2F7FC1", "#7CB342"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"16f8f582"}
 ---

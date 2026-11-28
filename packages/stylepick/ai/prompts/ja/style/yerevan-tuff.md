@@ -4,8 +4,6 @@ dimension: style
 name: "エレバンの凝灰岩建築"
 summary: "ピンクやアプリコット色の火山石の外壁に、深いアーチと浅い浮き彫りの飾り帯を配し、強い日差しを当てます。"
 swatch: ["#D9A08B", "#E8C2A0", "#9C5B4A", "#F3E6D8", "#5E6B73"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"73e940a5"}
 ---

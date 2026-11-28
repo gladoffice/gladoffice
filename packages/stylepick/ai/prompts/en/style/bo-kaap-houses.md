@@ -4,8 +4,6 @@ dimension: style
 name: "Bo-Kaap painted houses"
 summary: "Rows of flat-roofed terraced houses in saturated lime, pink, turquoise and yellow with white trims, on a cobbled slope under hard sun."
 swatch: ["#B7D433", "#F06BA8", "#2EC4C9", "#F7D33C", "#F8F8F4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

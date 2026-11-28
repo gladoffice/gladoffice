@@ -4,8 +4,6 @@ dimension: style
 name: "Top-down and aerial photo"
 summary: "Shot straight down, so objects and landscapes turn into flat graphic patterns with long low-sun shadows."
 swatch: ["#D8C7A3", "#6E8B5A", "#3B6E8F", "#B5633C", "#F0EBE0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

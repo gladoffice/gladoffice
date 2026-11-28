@@ -4,8 +4,6 @@ dimension: style
 name: "페르시아 세밀화"
 summary: "기울어진 원근감, 정교한 패턴, 청금석 파랑과 금색, 섬세한 정원 풍경이 특징이에요."
 swatch: ["#F3E9D2", "#1F3F7A", "#C9A24A", "#B5452B", "#4F7B5A"]
-winsBack: []
-finish: [metallic]
 tier: full
 source: {"prompt":"7eeee8de"}
 ---

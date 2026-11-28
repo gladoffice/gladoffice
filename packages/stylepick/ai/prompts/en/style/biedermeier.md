@@ -4,8 +4,6 @@ dimension: style
 name: "Biedermeier"
 summary: "Quiet domestic rooms with pale cherry and birch furniture, simple curves, striped walls and soft green and butter-yellow light."
 swatch: ["#C98B5A", "#F2E6C8", "#A7B98C", "#E8C76A", "#2B2420"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

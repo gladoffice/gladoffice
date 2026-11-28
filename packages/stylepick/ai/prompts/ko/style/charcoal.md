@@ -4,8 +4,6 @@ dimension: style
 name: "목탄화"
 summary: "거친 종이에 문질러 번진 가루 같은 어둠과 지워 낸 하이라이트를 강렬한 대비로 그려요."
 swatch: ["#EDEAE3", "#1C1B1A", "#6B6763", "#A9A49D"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"d0e9e91f"}
 ---

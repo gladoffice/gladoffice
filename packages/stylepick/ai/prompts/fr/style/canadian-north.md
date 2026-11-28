@@ -4,8 +4,6 @@ dimension: style
 name: "Nord canadien"
 summary: "Bouleaux, épinettes et bleu froid des lacs, avec la laine à carreaux rouges et la lumière ambrée du chalet."
 swatch: ["#F2EEE6", "#A7322B", "#2E4A3A", "#3F6E8C", "#8A6B4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1c4c557d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Mezzotinta"
 summary: "Un fondo negro aterciopelado del que emergen formas raspadas y bruñidas hacia la luz en gradaciones lentas y suaves."
 swatch: ["#120F0D", "#3A322C", "#8C7F70", "#E8DFCC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c7e43668"}
 ---

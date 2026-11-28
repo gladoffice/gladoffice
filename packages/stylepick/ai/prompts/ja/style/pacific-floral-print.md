@@ -4,8 +4,6 @@ dimension: style
 name: "太平洋の島々の花柄プリント"
 summary: "ハイビスカス、プルメリア、パンノキの葉を大胆にシルクスクリーンで刷り、無地の対比色の縁帯を1〜2本加え、綿布を2〜3色で彩ります。"
 swatch: ["#D62E3A", "#F7F2E6", "#1C6E5C", "#F2A93B", "#20345A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a0b385ab"}
 ---

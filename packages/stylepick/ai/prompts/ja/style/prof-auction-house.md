@@ -4,8 +4,6 @@ dimension: style
 name: "オークションハウス"
 summary: "グレーのシームレス背景に1つの品物、大きなロット番号、余白の広い図録の見開き、深緑の会場の壁。"
 swatch: ["#ECEAE5", "#1F1F1F", "#2F4A3E", "#8C7B63"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0c8bd08e"}
 ---

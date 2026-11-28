@@ -4,8 +4,6 @@ dimension: style
 name: "90年代点击冒险游戏"
 summary: "手绘场景压成256色：可见抖动和方块像素，绘画般的光，侧视舞台式房间。"
 swatch: ["#2B1E3F", "#5A7D4A", "#C97B3A", "#7FA6C9", "#E8D7A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"43e8084a"}
 ---

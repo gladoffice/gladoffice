@@ -4,8 +4,6 @@ dimension: style
 name: "Tissage mural"
 summary: "Une tapisserie de métier à cadre en grands aplats, mêlant tissage plat, tresses en relief et laine épaisse."
 swatch: ["#EFE6D8", "#D9A47E", "#9C6B4E", "#6F7D64", "#2F3A3F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a7c07f84"}
 ---

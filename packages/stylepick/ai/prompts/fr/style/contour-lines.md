@@ -4,8 +4,6 @@ dimension: style
 name: "Courbes de niveau"
 summary: "La forme du sujet racontée par des lignes d’égale hauteur emboîtées, serrées là où la pente est forte."
 swatch: ["#F4F0E6", "#8B5E3C", "#3E7CB1", "#C9B79C"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"a2933ed6"}
 ---

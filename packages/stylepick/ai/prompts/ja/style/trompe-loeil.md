@@ -4,8 +4,6 @@ dimension: style
 name: "トロンプルイユ"
 summary: "目を欺く絵画です。正確な質感と落ち影で、平面から物が突き出して見えるようにします。"
 swatch: ["#D9CDB4", "#8B6A45", "#4A3B2C", "#EFE8DA", "#6E7B6A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a7cc4025"}
 ---

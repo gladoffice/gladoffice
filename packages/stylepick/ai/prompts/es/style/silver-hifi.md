@@ -4,8 +4,6 @@ dimension: style
 name: "Hi-fi plateada de los años 1970"
 summary: "Paneles frontales de aluminio cepillado, filas de mandos moleteados e interruptores, medidores analógicos iluminados en ámbar y laterales de nogal."
 swatch: ["#C9CCCF", "#8D9196", "#2A2B2E", "#F2A93B", "#6B4428"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"7f13972d"}
 ---

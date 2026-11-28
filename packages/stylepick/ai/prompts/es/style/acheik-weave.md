@@ -4,8 +4,6 @@ dimension: style
 name: "Tejido acheik birmano"
 summary: "Seda tejida en olas ondulantes y ganchos entrelazados, banda tras banda de colores vivos con bordes escalonados."
 swatch: ["#7B1E3A", "#E0A526", "#2E6E8E", "#3F8A4A", "#F3E6D3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1803229b"}
 ---

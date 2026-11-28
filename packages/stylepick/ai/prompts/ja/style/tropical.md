@@ -4,8 +4,6 @@ dimension: style
 name: "トロピカル"
 summary: "大きな葉を端から端まで重ね、鮮やかな鳥とホットピンクを正午の強い日差しで見せます。"
 swatch: ["#0F6B4A", "#3FAE5A", "#FF5C8A", "#FFB627", "#F7F3E3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"890a1957"}
 ---

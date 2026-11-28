@@ -4,8 +4,6 @@ dimension: style
 name: "Japandi"
 summary: "Low, clean-lined forms in natural materials, warm greige, clay and charcoal, balanced quietly in wide empty space."
 swatch: ["#EFE9E1", "#B8A58C", "#6B5D4F", "#2F2C28", "#8A8F7A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

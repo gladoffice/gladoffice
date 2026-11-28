@@ -4,8 +4,6 @@ dimension: style
 name: "무표정한 유형학 그리드"
 summary: "비슷한 사물을 거의 동일한 정면 사진으로 찍고 같은 구도와 평평한 회색 빛으로 격자 배치해요."
 swatch: ["#F2F2F0", "#C9C9C6", "#7C7C79", "#2B2B2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"be826f09"}
 ---

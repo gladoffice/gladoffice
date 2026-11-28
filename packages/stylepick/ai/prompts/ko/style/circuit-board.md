@@ -4,8 +4,6 @@ dimension: style
 name: "회로 기판 그래픽"
 summary: "녹색 기판 위의 구리 배선으로 대상을 그리고, 직선 구간을 45도로 꺾어 둥근 패드로 마무리해요."
 swatch: ["#0F5132", "#1E7A4C", "#C8A25A", "#E8E4D8", "#2B2B2B"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0f3d7ee8"}
 ---

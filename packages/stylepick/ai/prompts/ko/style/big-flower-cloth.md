@@ -4,8 +4,6 @@ dimension: style
 name: "큰 꽃무늬 면 프린트"
 summary: "선명한 빨강, 초록, 파랑 면직물에 커다란 모란을 평평하게 찍은, 이불과 커튼에 쓰는 대담한 시골풍 천이에요."
 swatch: ["#C8102E", "#1E7B4F", "#F28DB2", "#FFFFFF", "#1D4E9E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"69b63864"}
 ---

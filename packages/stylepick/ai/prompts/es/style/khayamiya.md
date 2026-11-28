@@ -4,8 +4,6 @@ dimension: style
 name: "Aplicación khayamiya"
 summary: "Paneles de aplicaciones de algodón cosidos a mano, con estrellas y formas de loto en rojo, ocre, verde azulado y negro sobre marfil."
 swatch: ["#B8322A", "#D9A441", "#2F7F86", "#F1E7D2", "#222222"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"15a4cdf3"}
 ---

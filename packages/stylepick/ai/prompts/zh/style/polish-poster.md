@@ -4,8 +4,6 @@ dimension: style
 name: "波兰海报学派"
 summary: "一个把两种意念合为一体的超现实隐喻，手绘水粉与拼贴质感，带点让人不安的机智。"
 swatch: ["#E9E0CC", "#C0392B", "#1C1C1C", "#5B6E4F", "#D9A441"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b0c7b5b3"}
 ---

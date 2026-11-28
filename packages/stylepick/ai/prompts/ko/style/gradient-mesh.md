@@ -4,8 +4,6 @@ dimension: style
 name: "그라데이션 메시"
 summary: "부드럽고 흐릿한 색면들이 서로 녹아들고, 그 안에 단순한 빛나는 형태 몇 개가 떠 있어요."
 swatch: ["#FBE3D2", "#F59E85", "#C9B3E6", "#A8CBEF", "#FFF4E8"]
-winsBack: [gradient-as-image]
-finish: [gradient]
 tier: short
 source: {"prompt":"8dcd4af7"}
 ---

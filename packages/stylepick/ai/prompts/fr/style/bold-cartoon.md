@@ -4,8 +4,6 @@ dimension: style
 name: "Dessin animé à gros contours"
 summary: "Des contours épais et réguliers, des aplats vifs et des formes rondes et amicales, lisibles d’un coup d’œil."
 swatch: ["#FFF8E7", "#1A1A1A", "#F24E3E", "#2F7DE1", "#FFC93C"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"ee843f71"}
 ---

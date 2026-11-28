@@ -4,8 +4,6 @@ dimension: style
 name: "데칼코마니"
 summary: "젖은 물감을 두 장 사이에 눌렀다 떼어내 바위, 산호와 숲을 떠올리게 하는 가지 친 능선을 남겨요."
 swatch: ["#1E2B2A", "#4E6B5C", "#B48A3C", "#8A3B2E", "#D9CFB4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0752a766"}
 ---

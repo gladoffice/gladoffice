@@ -4,8 +4,6 @@ dimension: style
 name: "Chibi super-deformed"
 summary: "Everything squashed short, round and top-heavy, with thick soft outlines and flat bright colour."
 swatch: ["#FFFFFF", "#2B2B2B", "#FF8FA8", "#7FD3F7", "#FFE066"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 ---
 

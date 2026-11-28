@@ -4,8 +4,6 @@ dimension: style
 name: "Lomographie, appareil jouet"
 summary: "L’aspect d’un appareil jouet : coins très sombres, couleurs saturées du traitement croisé, une fuite de lumière, bords flous."
 swatch: ["#1E2B3A", "#E8C547", "#D9483B", "#3FA796", "#F2E6D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"290c9336"}
 ---

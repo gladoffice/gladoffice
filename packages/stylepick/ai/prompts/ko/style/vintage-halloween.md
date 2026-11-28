@@ -4,8 +4,6 @@ dimension: style
 name: "빈티지 할로윈"
 summary: "20세기 중반의 종이 파티 장식으로, 낡은 카드지 위에 모양대로 찍어 자른 호박, 검은 고양이, 박쥐, 달을 주황과 검정 단색으로 표현해요."
 swatch: ["#E8741E", "#141414", "#F1E3C2", "#6B3E8E", "#A8B04A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8273365e"}
 ---

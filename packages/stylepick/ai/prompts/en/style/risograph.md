@@ -4,8 +4,6 @@ dimension: style
 name: "Risograph"
 summary: "Grainy fluorescent spot inks, slightly out of register, overprinting into new colours."
 swatch: ["#FFF9F0", "#FF48B0", "#0078BF", "#FFE800", "#3B2E5A"]
-winsBack: []
-finish: [fluorescent]
 tier: full
 ---
 

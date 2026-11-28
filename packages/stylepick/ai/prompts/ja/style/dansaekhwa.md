@@ -4,8 +4,6 @@ dimension: style
 name: "単色画"
 summary: "無彩色に近い1色を、表面全体に繰り返す手の痕跡で積み上げ、焦点となる物体は置きません。"
 swatch: ["#F1EDE4", "#D8D1C2", "#A39B8B", "#5E5A54", "#2F3B4C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1821edd4"}
 ---

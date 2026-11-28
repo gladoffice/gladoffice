@@ -4,8 +4,6 @@ dimension: style
 name: "진경산수"
 summary: "실제 한국 산을 힘찬 먹으로 그리고, 화강암 봉우리는 쓸어 내리는 수직 필치로, 짙은 소나무는 점묘로 표현하며 피어오르는 안개를 더해요."
 swatch: ["#F1EADA", "#1E1E1E", "#6B6B66", "#A8B5A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"086e059e"}
 ---

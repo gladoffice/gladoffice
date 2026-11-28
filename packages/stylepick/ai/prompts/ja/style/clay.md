@@ -4,8 +4,6 @@ dimension: style
 name: "クレイ・ストップモーション"
 summary: "指紋や道具の跡が残る手作りの油粘土模型を、ミニチュアの映画セットのように照明します。"
 swatch: ["#F4E9D8", "#3B3029", "#E07B54", "#6FA37C", "#F2C14E"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"90dab3d8"}
 ---

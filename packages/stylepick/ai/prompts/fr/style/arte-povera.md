@@ -4,8 +4,6 @@ dimension: style
 name: "Arte povera"
 summary: "Matériaux pauvres, pierre, tissu, terre, cire, posés simplement sur un sol nu et photographiés sans effet."
 swatch: ["#D8D2C4", "#8B7E6A", "#5A5A55", "#C9B48A", "#3C3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"db1e12e2"}
 ---

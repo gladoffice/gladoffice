@@ -4,8 +4,6 @@ dimension: style
 name: "江南の古典庭園"
 summary: "白壁と灰色の瓦。月洞門や格子窓が、霞む光の中の築山、池、回廊を額縁のように切り取る景観。"
 swatch: ["#F1EFE9", "#4A4E52", "#7E8C7A", "#A9B8A3", "#8A5E3B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"540c7f91"}
 ---

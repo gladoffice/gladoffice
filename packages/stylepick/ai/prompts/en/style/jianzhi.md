@@ -4,8 +4,6 @@ dimension: style
 name: "Chinese red paper cut"
 summary: "One sheet of red paper cut into a symmetric folk motif with fine connected lines, laid flat on a pale ground."
 swatch: ["#F5EFE3", "#C8102E", "#8E0E1F", "#1F1A17"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

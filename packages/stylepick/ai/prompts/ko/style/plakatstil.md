@@ -4,8 +4,6 @@ dimension: style
 name: "플라카트슈틸"
 summary: "크게 확대한 물체 하나를 두세 가지 평면색으로 강하게 대비되는 단색 바탕에 놓고 다른 것은 거의 넣지 않아요."
 swatch: ["#E8D9B0", "#D2361F", "#1A1A1A", "#2F5DA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b02cb37c"}
 ---

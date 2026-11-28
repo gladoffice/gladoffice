@@ -4,8 +4,6 @@ dimension: style
 name: "金底蛋彩"
 summary: "木板蛋彩：磨亮的金底、细密排线塑形、平面叠放的空间和细小龟裂。"
 swatch: ["#C9A13B", "#8C2F28", "#2F4A7A", "#E8DCC0", "#5A4630"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"36205cb1"}
 ---

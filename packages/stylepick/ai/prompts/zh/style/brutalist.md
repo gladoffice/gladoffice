@@ -4,8 +4,6 @@ dimension: style
 name: "粗野主义建筑"
 summary: "带木模板纹的清水混凝土，巨大重复的体块，深陷的阴影，阴天光或掠射光。"
 swatch: ["#8E8C86", "#B5B2AA", "#5A5955", "#D9D6CF", "#3E4A3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f0a39612"}
 ---

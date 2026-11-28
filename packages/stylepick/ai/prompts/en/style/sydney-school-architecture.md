@@ -4,8 +4,6 @@ dimension: style
 name: "Sydney School architecture"
 summary: "Mid-century houses of clinker brick and dark timber stepping down bush slopes, half hidden by eucalypts."
 swatch: ["#5B4636", "#8A7A68", "#3E4A3A", "#C9B79C", "#2B2A28"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

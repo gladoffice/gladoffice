@@ -4,8 +4,6 @@ dimension: style
 name: "Façade hausa en relief"
 summary: "Façades enduites de terre où entrelacs et nœuds en relief encadrent la porte, quelques arêtes rehaussées de peinture."
 swatch: ["#B98A5E", "#E8D9BF", "#2E6E8E", "#4C7A4A", "#6B4A30"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"a6449c83"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "부탄 허리베틀 직조"
 summary: "허리베틀로 짠 좁은 천들을 가장자리끼리 잇고 선명한 줄무늬 사이에 볼록한 마름모와 계단형 십자가를 빽빽하게 넣어요."
 swatch: ["#B3202A", "#F2C230", "#1F6E43", "#141414", "#F4EFE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"95f9808f"}
 ---

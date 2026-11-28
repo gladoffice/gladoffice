@@ -4,8 +4,6 @@ dimension: style
 name: "Aquatinte"
 summary: "Des plages de ton au grain fin et régulier, mordues par paliers du gris pâle au noir, comme des lavis imprimés depuis une plaque de métal."
 swatch: ["#F1EADB", "#1E1B18", "#5B5650", "#A39C90", "#7A5C3E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b7722f45"}
 ---

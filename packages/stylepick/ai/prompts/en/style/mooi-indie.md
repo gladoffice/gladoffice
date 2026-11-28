@@ -4,8 +4,6 @@ dimension: style
 name: "Mooi Indië"
 summary: "Idealized tropical views: a volcano over terraced rice fields, coconut palms, calm water and soft golden morning light."
 swatch: ["#8DB8D9", "#4E8A3E", "#C9D88A", "#E8C277", "#5A6B7A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

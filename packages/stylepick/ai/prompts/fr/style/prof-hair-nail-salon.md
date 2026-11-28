@@ -4,8 +4,6 @@ dimension: style
 name: "Salon de coiffure et onglerie"
 summary: "Rose poudré, nude et lilas sur fond clair, gros plans de cheveux et d’ongles, nom en serif moderne et carte des prestations lisible."
 swatch: ["#FBF4F1", "#E7B3AE", "#B98370", "#3A2F2D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"12ce233d"}
 ---

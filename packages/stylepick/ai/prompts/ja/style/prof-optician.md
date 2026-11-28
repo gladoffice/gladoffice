@@ -4,8 +4,6 @@ dimension: style
 name: "眼鏡店とアイウェア"
 summary: "白や淡い色の背景のフレーム、アセテートとヒンジの接写、柔らかなレンズの反射、展示壁の整然とした列。"
 swatch: ["#FAFAF8", "#5A3A22", "#B8865B", "#1F2A30", "#A9D4D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fe9bf147"}
 ---

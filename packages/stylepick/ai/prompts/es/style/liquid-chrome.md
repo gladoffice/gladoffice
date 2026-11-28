@@ -4,8 +4,6 @@ dimension: style
 name: "Cromo líquido"
 summary: "Metal fundido y brillante como un espejo que fluye, ondula, gotea y salpica como el mercurio, con formas fluidas y lisas que reflejan un cielo de estudio sencillo."
 swatch: ["#E9ECF1", "#101216", "#3E5C88", "#8E98A6", "#D9C2A7"]
-winsBack: []
-finish: [chrome]
 tier: full
 source: {"prompt":"86dc95c0"}
 ---

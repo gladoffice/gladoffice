@@ -4,8 +4,6 @@ dimension: style
 name: "Autoficción"
 summary: "Un escritorio desordenado en un apartamento alquilado, teléfono boca abajo, comida a medio comer y luz diurna plana de foto casual."
 swatch: ["#E9E6DF", "#B9B4A9", "#6D6A64", "#7E93A3", "#C98F6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1fefce8b"}
 ---

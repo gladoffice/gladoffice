@@ -4,8 +4,6 @@ dimension: style
 name: "Collage de alas de mariposa"
 summary: "Imágenes compuestas de pequeños fragmentos recortados de alas de mariposa, pegados borde con borde como mosaico, que brillan sobre cartulina negra."
 swatch: ["#1A1A1A", "#2F6FB3", "#E07A1F", "#6B4A2B", "#E9D9A8"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"aa44d597"}
 ---

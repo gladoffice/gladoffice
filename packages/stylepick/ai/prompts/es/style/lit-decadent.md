@@ -4,8 +4,6 @@ dimension: style
 name: "Decadentismo"
 summary: "Orquídeas de invernadero, fruta demasiado madura y gemas sueltas en una habitación asfixiante de terciopelo negro bajo una sola lámpara con pantalla."
 swatch: ["#120E10", "#3A1F2E", "#5C6B2E", "#B8963E", "#D9C2B0"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"062d860b"}
 ---

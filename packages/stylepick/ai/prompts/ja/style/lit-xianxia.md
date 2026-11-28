@@ -4,8 +4,6 @@ dimension: style
 name: "仙侠"
 summary: "雲海の上に浮かぶ峰々、遠い楼閣、光る霧に溶け込む滝。"
 swatch: ["#F4F6F8", "#BFD8E6", "#E9D9A6", "#7FA8A0", "#3D5A73"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ba16d864"}
 ---

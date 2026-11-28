@@ -4,8 +4,6 @@ dimension: style
 name: "누수카 학파"
 summary: "검정이나 흙빛 안료의 몇 안 되는 곡선과 나선이 굵어졌다 가늘어지며 넓고 빈 흰 바탕에 떠 있어요."
 swatch: ["#F6F2EA", "#1C1A18", "#8A5A3A", "#C9A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8301ca9"}
 ---

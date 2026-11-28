@@ -4,8 +4,6 @@ dimension: style
 name: "서점"
 summary: "나무 책장, 직원의 손글씨 추천, 도장이 찍힌 크라프트 봉투, 독서 의자를 비추는 등불."
 swatch: ["#F1E8D8", "#2E2A26", "#7A5236", "#3E5C47"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bf7cbe1a"}
 ---
