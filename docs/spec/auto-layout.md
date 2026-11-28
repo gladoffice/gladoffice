@@ -700,9 +700,12 @@ tablet or phone widths`.
   verse) and lists keep their breaks. Export: each soft break is a `span.al-br` whose
   `white-space` is `normal` below 1024 px; the canvas preview and the engine's measure use
   `softText`.
-- **Hyphenation**: below 1024 px every text takes `hyphens: auto` (the page's `lang` picks
-  the rules) and may break an overlong word (`overflow-wrap`); running text is marked
-  `.al-run`. Korean text (`:lang(ko)`) uses `word-break: keep-all` at every width,
+- **Hyphenation**: below 1024 px running text, marked `.al-run`, takes `hyphens: auto` (the
+  page's `lang` picks the rules); a heading, a title or any other text keeps its words whole
+  (no hyphen is inserted: "or-ange" in a phone title) and every text may still break an
+  overlong word that would not fit on its own line (`overflow-wrap`). Acceptance
+  (`export/html/flow.test.ts`): `below desktop only running text hyphenates: a heading keeps
+its words whole`. Korean text (`:lang(ko)`) uses `word-break: keep-all` at every width,
   with `overflow-wrap: anywhere` for a word too long to fit on its own.
 - **Nav**: a group with `collapse` at a breakpoint is drawn there as
   `<details class="al-menu">` with a `<summary>` menu button (`aria-label`: "Menu" in the
