@@ -636,7 +636,9 @@ stays hidden under an exported page's img{display:block}`).
     `cone`; seeded per slot along the road, so the same props stand at the same places
     whoever draws them, scaled by distance and fading into the haze, so the camera flies
     past them;
-    Additional prop kinds are `floodlight`, `fence`, `flags`, `hut` and `rock`. Seeded `stars` stay still at rest and in reduced motion, and floodlight glow appears only with `night.glow`. Light mode draws one row per side.
+    Additional prop kinds are `floodlight`, `fence`, `flags`, `hut` and `rock`.
+    Seeded `stars?: { count: number; alpha: number }` stay still in reduced motion;
+    floodlights glow only with `night?: { glow: string }`. Light mode draws one row per side.
   - **gantries** (`posts`): every billboard stands on two posts from its bottom edge to the
     ground, the boards held beside or over the course; with a `face` colour each board is a
     screen seen from afar, fading as the camera comes to rest before it (so the slide at its
