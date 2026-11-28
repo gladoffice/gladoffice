@@ -1126,10 +1126,12 @@ instead of `black`, as the UI rules allow no raw colours.
 
 ## 3D space bodies (packages/artboard/src/stage/space/bodies)
 
-The built-in Earth and Moon of the 3D space stage (docs/spec/slides-stage.md, 9.5) are
-textured with US government public domain maps, downloaded 2026-11-27, resized with
-ImageMagick and saved as WebP. No CC-BY or other licensed source is used; the Sun is drawn
-by a shader with no picture.
+The built-in Earth, Moon, Mercury, Mars and Jupiter of the 3D space stage
+(docs/spec/slides-stage.md, 9.5) are textured with US government public domain maps
+(Earth and Moon downloaded 2026-11-27, the planets 2026-11-28), resized with ImageMagick
+and saved as WebP. No CC-BY or other licensed source is used (none from Solar System
+Scope); the Sun is drawn by a shader, and Venus, Saturn, Uranus and Neptune are painted by
+code (`bodies/procedural.ts`), with no picture.
 
 - `earth-2k.webp` (2048 × 1024, quality 78) and `earth-1k.webp` (1024 × 512): NASA Earth
   Observatory, Blue Marble Next Generation, April 2004, `world.200404.3x5400x2700.jpg`
@@ -1145,3 +1147,26 @@ by a shader with no picture.
   read as a 4096 × 2048 PNG from the USGS planetary WMS
   (`planetarymaps.usgs.gov`, layer `LROC_WAC`). Credit: NASA/GSFC/Arizona State University
   (LROC team), USGS Astrogeology Science Center.
+- `mercury-2k.webp` (2048 × 1024, greyscale, levels 2 %–72 %, a 0.6 px blur, quality 55):
+  the MESSENGER MDIS global mosaic (Map Projected Basemap RDR, 166 m, end of mission, May
+  2016), read as a 2048 × 1024 PNG from the USGS planetary WMS
+  (`planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mercury/mercury_simp_cyl.map`, layer
+  `MESSENGER`). A work of NASA and the USGS (US federal works, public domain); the USGS
+  catalogue lists the MESSENGER MDIS global mosaics with "Access Constraints: public domain"
+  (https://astrogeology.usgs.gov/search/map/mercury_messenger_mdis_global_color_mosaic_665m).
+  Credit: NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of
+  Washington, USGS Astrogeology Science Center.
+- `mars-2k.webp` (2048 × 1024, a 0.5 px blur, quality 68): the Viking MDIM 2.1 colorized
+  global mosaic (232 m), read as a 2048 × 1024 PNG from the USGS planetary WMS
+  (`…/maps/mars/mars_simp_cyl.map`, layer `MDIM21_color`). USGS catalogue: "Access
+  Constraints: Public domain"
+  (https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m).
+  Credit: NASA/JPL, USGS Astrogeology Science Center, NASA Ames.
+- `jupiter-2k.webp` (2048 × 1024 from 3601 × 1801, quality 75): Cassini's Best Maps of
+  Jupiter (Cylindrical Map), PIA07782, 2006
+  (https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia07/pia07782/PIA07782.jpg,
+  from https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/).
+  NASA imagery, "generally not subject to copyright in the United States", texture maps
+  included (NASA Images and Media Usage Guidelines,
+  https://www.nasa.gov/nasa-brand-center/images-and-media/). Credit: NASA/JPL/Space Science
+  Institute.

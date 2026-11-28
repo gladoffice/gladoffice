@@ -30,6 +30,13 @@
     ['earth', 'Earth|3D space', 'Add Earth|3D space'],
     ['moon', 'Moon|3D space', 'Add Moon|3D space'],
     ['sun', 'Sun|3D space', 'Add Sun|3D space'],
+    ['mercury', 'Mercury|3D space', 'Add Mercury|3D space'],
+    ['venus', 'Venus|3D space', 'Add Venus|3D space'],
+    ['mars', 'Mars|3D space', 'Add Mars|3D space'],
+    ['jupiter', 'Jupiter|3D space', 'Add Jupiter|3D space'],
+    ['saturn', 'Saturn|3D space', 'Add Saturn|3D space'],
+    ['uranus', 'Uranus|3D space', 'Add Uranus|3D space'],
+    ['neptune', 'Neptune|3D space', 'Add Neptune|3D space'],
   ] as const
   const POSITION = ['X|3D space', 'Y|3D space', 'Z|3D space'] as const
   const TURN = ['Turn X|3D space', 'Turn Y|3D space', 'Turn Z|3D space'] as const

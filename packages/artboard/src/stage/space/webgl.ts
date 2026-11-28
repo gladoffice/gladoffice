@@ -7,10 +7,15 @@
  * three's plain GLTFLoader, as the 3D object's live view reads them.
  */
 import {
+  BufferGeometry,
   DirectionalLight,
+  Float32BufferAttribute,
   Group,
   HemisphereLight,
+  LineBasicMaterial,
+  LineSegments,
   Matrix4,
+  PointLight,
   NeutralToneMapping,
   PerspectiveCamera,
   SRGBColorSpace,
@@ -26,8 +31,9 @@ import type { Track } from '../track'
 import { burstParts, partsOf, type Part } from './burst'
 import { OBJECT_SIZE, objectMatrix, objectPoseAt, type MovingSpacePose } from './motion'
 import { spaceNeedsGl } from './needs'
+import { orbitPoints } from './orbit'
 import { spaceShot } from './planes'
-import { addScenery, bodyObject, type BodyMaps, type Scenery } from './scenery'
+import { addScenery, bodyObject, type BodyMaps, type Scenery, type SunUniform } from './scenery'
 
 export interface SpaceGl {
   canvas: HTMLCanvasElement
@@ -61,11 +67,11 @@ interface Loaded {
 async function loadObject(
   object: SpaceObject,
   seed: number,
-  bodies: { maps: BodyMaps; light: boolean; doc: Document },
+  bodies: { maps: BodyMaps; light: boolean; doc: Document; sun: SunUniform },
 ): Promise<Loaded | null> {
   if (object.body) {
     // a unit sphere: centred, radius 1
-    const body = await bodyObject(object.body, bodies.maps, bodies)
+    const body = await bodyObject(object.body, bodies.maps, { ...bodies, seed })
     if (!body) return null
     const root = new Group()
     root.matrixAutoUpdate = false
@@ -87,6 +93,33 @@ async function loadObject(
     center: new Vector3(...bounds.center),
     radius: Math.max(1e-6, bounds.radius),
   }
+}
+
+/** the orbits of the bodies that ask for one, about the first Sun, at the first stop (9.5) */
+function orbitLines(stage: SpaceStage, track: Track): LineSegments | null {
+  const sun = stage.objects?.find((o) => o.body === 'sun')
+  const bodies = (stage.objects ?? []).filter((o) => o.orbit && o !== sun)
+  if (!sun || !bodies.length) return null
+  const centre = objectPoseAt(sun, track, 0, { still: true }).at
+  const positions: number[] = []
+  for (const o of bodies) {
+    const points = orbitPoints(centre, objectPoseAt(o, track, 0, { still: true }).at)
+    points.forEach((p, i) => positions.push(...p, ...points[(i + 1) % points.length]!))
+  }
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
+  const lines = new LineSegments(
+    geometry,
+    new LineBasicMaterial({
+      color: 0xc4d6ff,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+      fog: false,
+    }),
+  )
+  lines.frustumCulled = false
+  return lines
 }
 
 const sources = (stage: SpaceStage) =>
@@ -117,7 +150,8 @@ export async function spaceGl(
   },
 ): Promise<SpaceGl> {
   const doc = host.ownerDocument
-  const bodies = { maps: opts.maps ?? {}, light: opts.light, doc }
+  const sunAt: SunUniform = { value: new Vector3() }
+  const bodies = { maps: opts.maps ?? {}, light: opts.light, doc, sun: sunAt }
   let stage = first
   let track = firstTrack
   const renderer = opts.view?.renderer ?? new WebGLRenderer({ alpha: true, antialias: !opts.light })
@@ -132,7 +166,10 @@ export async function spaceGl(
   const fill = new HemisphereLight(0xffffff, 0x808080, 1.6)
   scene.add(fill)
   const key = new DirectionalLight(0xffffff, 1.4)
-  scene.add(key, key.target)
+  // a Sun body's light: from its centre, with no fall-off (9.5)
+  const sunLight = new PointLight(0xffffff, 0, 0, 0)
+  scene.add(key, key.target, sunLight)
+  let orbits: LineSegments | null = null
   const camera = opts.view?.camera ?? new PerspectiveCamera(42, 1, 10, 4_000_000)
   const target = opts.view?.target ?? new Vector3()
   let loaded: Loaded[] = []
@@ -141,6 +178,12 @@ export async function spaceGl(
   let sceneryOf = ''
 
   const load = async () => {
+    if (orbits) {
+      scene.remove(orbits)
+      disposeObject(orbits)
+    }
+    orbits = orbitLines(stage, track)
+    if (orbits) scene.add(orbits)
     const env = JSON.stringify([stage.environment ?? {}, stage.seed ?? 1])
     if (env !== sceneryOf) {
       scenery?.dispose()
@@ -206,14 +249,26 @@ export async function spaceGl(
       key.position.copy(camera.position)
       key.target.position.copy(camera.position).add(camera.getWorldDirection(new Vector3()))
       if (sun) key.position.add(new Vector3(...sun).multiplyScalar(-1000))
-      else if (sunBody) {
-        key.position.set(...objectPoseAt(sunBody, track, t, { still: true }).at)
-        key.target.position.copy(target)
-      } else
+      else if (!sunBody)
         key.position.add(
           new Vector3(-1, 2, 1).applyQuaternion(camera.quaternion).multiplyScalar(1000),
         )
-      key.intensity = (sunBody ? 2.4 : 1.4) * (stage.environment?.light?.intensity ?? 1)
+      const intensity = (sunBody ? 2.4 : 1.4) * (stage.environment?.light?.intensity ?? 1)
+      // a Sun body without a set direction lights every body from where it stands
+      const point = !!sunBody && !sun
+      sunLight.intensity = point ? intensity : 0
+      key.intensity = point ? 0 : intensity
+      if (point) sunLight.position.set(...objectPoseAt(sunBody, track, t, { still: true }).at)
+      // the Sun's place for the atmosphere and ring shaders: the point light's, or far up the
+      // directional light
+      sunAt.value.copy(
+        point
+          ? sunLight.position
+          : new Vector3()
+              .subVectors(key.position, key.target.position)
+              .setLength(1e7)
+              .add(key.target.position),
+      )
       // in space the night side stays dark
       fill.intensity = sunBody || stage.environment?.sky === 'space' ? 0.15 : 1.6
       scenery?.update(camera)
@@ -243,6 +298,7 @@ export async function spaceGl(
     dispose() {
       canvas.remove()
       scenery?.dispose()
+      if (orbits) disposeObject(orbits)
       for (const l of loaded) disposeObject(l.root)
       if (!opts.view) {
         renderer.dispose()

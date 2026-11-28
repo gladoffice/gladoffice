@@ -993,13 +993,26 @@ interface StageStop {
 interface SpaceObject {
   id: string
   src?: string // a GLB data URL (as a model stage's), or…
-  body?: 'earth' | 'moon' | 'sun' // …a built-in body (9.5); exactly one of the two
+  body?: SpaceBody // …a built-in body (9.5); exactly one of the two
   bounds?: { center: Vec3; radius: number } // a GLB's, read with glbBounds
   name?: string
   pose: SpacePose // at the first stop
   poses?: Record<string, SpacePose & { motion?: StageMotion }> // by stop id: its pose there and how it travels there; absent: the previous stop's
   spin?: number // degrees a second about its own y (a turning globe); absent 0
+  orbit?: boolean // a body: draw its orbit about the stage's Sun (9.5); absent false
 }
+
+type SpaceBody =
+  | 'sun'
+  | 'mercury'
+  | 'venus'
+  | 'earth'
+  | 'moon'
+  | 'mars'
+  | 'jupiter'
+  | 'saturn'
+  | 'uranus'
+  | 'neptune'
 
 interface SpaceEnvironment {
   field?: LightField // the light field, drawn with the space camera (as a road's)
@@ -1111,13 +1124,41 @@ interface SpaceStage extends StageBase {
 
 ### 9.5 Built-in bodies
 
-- **Earth** (`body: 'earth'`): a sphere of radius `500 × scale` units, the NASA Blue Marble
-  colour map (public domain), a night-lights map (NASA Black Marble, public domain) on the
-  dark side, a thin atmosphere rim (a shader, no picture); **Moon**: NASA's CGI Moon Kit
-  colour map (LRO, public domain); **Sun**: a procedural emissive shader with a glow (no
-  picture), and the light's direction from it when `light.sun` is absent. Mars only if a
-  public-domain map (USGS Viking MDIM) fits in 300 KB.
-- **The pictures** are WebP, 2048 × 1024 (light: 1024 × 512), built into the app as lazy
+- **Earth** (`body: 'earth'`): a sphere of radius `540 × scale` units (an object of scale 1 is
+  a board tall), the NASA Blue Marble colour map (public domain), a night-lights map (NASA
+  Black Marble, public domain) on the dark side, a thin atmosphere rim (a shader, no
+  picture); **Moon**: NASA's CGI Moon Kit colour map (LRO, public domain).
+- **Sun** (`body: 'sun'`): an emissive sphere drawn by a shader (a warm white disc, darker
+  towards its limb, a faint seeded granulation) with a soft glow around it, no picture. It is
+  the scene's light: when the stage has a Sun body and no `light.sun`, the key light is a
+  point light at the Sun's centre with no fall-off, so every body is lit from where the Sun
+  stands and its night side stays dark (the fill light is 0.15 in space); with `light.sun` the
+  light is directional as before.
+- **The planets** (owner, 2026-11-28): `mercury`, `venus`, `mars`, `jupiter`, `saturn`,
+  `uranus`, `neptune`, each a unit sphere like Earth's. Mercury (MESSENGER MDIS basemap, USGS,
+  greyscale), Mars (Viking MDIM 2.1 colorized mosaic, USGS) and Jupiter (Cassini's cylindrical
+  map, NASA/JPL/SSI PIA07782) have public-domain maps. Venus (its cloud tops), Saturn, Uranus
+  and Neptune are drawn procedurally (`stage/space/bodies/procedural.ts`, pure and seeded: a
+  colour per latitude band, the band edges waved by longitude, fine streaks; no picture
+  files): Venus a pale yellow-white haze with faint chevrons, Saturn pale butterscotch bands,
+  Uranus an almost plain cyan with a brighter pole, Neptune deep blue bands and a dark spot.
+  Venus, Earth, Uranus and Neptune have an atmosphere rim, Mars a faint one; a rim is lit
+  only on the day side.
+- **Rings.** Saturn's rings (C, B, the Cassini division, A with the Encke gap; 1.24–2.27
+  radii) and Uranus's faint narrow rings (1.64–2.0 radii) lie in the body's equator, drawn by
+  a shader from a radial profile (no picture). The planet's shadow falls on the rings and the
+  rings' shadow on the planet (both computed in the shaders from the Sun's place, no shadow
+  maps); seen from the unlit side the rings are dimmer.
+- **Tilt and spin** are the pose's: `turn` tilts the axis (Earth 23.4°, Saturn 26.7°,
+  Uranus 97.8°…) and `spin` turns the body about its own tilted axis.
+- **Orbits.** A body with `orbit: true` and a Sun body in the stage has its orbit drawn: a thin
+  faint circle about the Sun's centre through the body's centre at the first stop, in the
+  plane through the Sun–body line that is nearest the horizontal (so a body above or below
+  the Sun's level gets a slightly inclined orbit). The line is never fogged.
+  `stage/space/orbit.ts` (pure) gives the points; the ops' space object takes `orbit` too.
+- **Framing a body.** A stop frames a body with its `view` (eye and target); the template
+  author or the ops set it. No new control in Alpha.
+- **The pictures** are WebP, 2048 × 1024 (Earth's light map 1024 × 512), built into the app as lazy
   assets (`stage/space/bodies/`) served from our own origin, loaded only when a body shows,
   written into an export's `assets/` with the runtime; no third-party request. Each file is
   recorded in `ASSET-MODIFICATIONS.md` (source URL, licence, resize and conversion). Never
@@ -1154,7 +1195,8 @@ its local name, shows it so, and the document keeps the English name` (`sections
   (**Frame the board** clears `view`; eye, look at and field of view numbers, the first edit
   writing the framing view with the change; Set from view with the orbit view), **Show other
   slides** (`show` all, or fade when off), Objects (Add from the model library, Add Earth, Add
-  Moon, Add Sun; per object: pose here, Same as previous, motion; Remove), Environment (sky,
+  Moon, Add Sun and, in the same row, Add Mercury … Add Neptune, one of each body; each body's
+  row shows its name; per object: pose here, Same as previous, motion; Remove), Environment (sky,
   fog, stars, clouds, scenery theme), Globe stop (a city search, or latitude and longitude).
   Phase 1 ships the map, Board, Camera numbers, Show other slides and the scenery theme.
 - **The kind chooser** (4.1) offers 3D space with a still preview; choosing it sets a space
@@ -1241,6 +1283,10 @@ and their runtimes stay within their budgets (`stage-road.js` ≤ 40 KiB, `stage
 - `the environment is seeded: the same stage draws the same stars and clouds`
 - `a city stop puts the camera over its latitude and longitude`
 - `the body pictures load from our own origin and are written into the export`
+- `the planets without a public-domain map are painted procedurally, seeded and banded by latitude` (`bodies/procedural.test.ts`)
+- `a planet is a lit sphere; Saturn and Uranus carry rings in their equator` (`bodies/bodies.test.ts`)
+- `an orbit is a circle about the Sun through the body, in the plane nearest the horizontal` (`orbit.test.ts`)
+- `sanitizeSpace keeps an object's orbit flag`
 - `the space runtime is stage-space.js without WebGL and stage-space-3d.js with it` (`tools/tests/check-web-build-lazy.test.mjs`)
 - `space ops set boards, views, objects, the environment and city stops, one undo step each` (`agent/stage-ops.test.ts`)
 - `a road maps to a space whose planes and camera equal the road's` (`from-road.test.ts`)
