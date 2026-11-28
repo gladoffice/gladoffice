@@ -121,3 +121,13 @@ it("New article is in the website's add menu", async () => {
   expect(editor.past.length).toBe(steps + 1)
   expect(thumb(editor.page.id).hasAttribute('data-chosen')).toBe(true)
 })
+
+it('the Standard pages block and the add menu are a website’s only, though they stay loaded', async () => {
+  // a website has loaded both parts; a design opened after it draws neither (command search
+  // lists every control the pages bar draws, command-search.test.ts)
+  await openSite()
+  closeEditor()
+  await openEditor([], { kind: 'design' })
+  await vi.waitFor(() => expect(document.querySelector('[data-add-slide]')).toBeTruthy())
+  expect(document.querySelector('[data-standard-pages], [data-add-page-menu]')).toBeNull()
+})

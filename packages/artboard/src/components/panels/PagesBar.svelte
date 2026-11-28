@@ -545,17 +545,20 @@
         >
           <Icon icon={Plus} size={16} />
         </button>
-        <LazyPart part={lazyParts.siteAddMenu} when={website} />
+        <!-- website only: a LazyPart stays drawn once any editor has loaded it, so `when` alone
+             would show these in a design or a video after a website opened them -->
+        {#if website}<LazyPart part={lazyParts.siteAddMenu} />{/if}
       </div>
       <div class="add-scene-spacer" aria-hidden="true">&nbsp;</div>
     </div>
-    <LazyPart
-      part={lazyParts.standardPages}
-      when={website}
-      compact
-      value={doc.site?.standardPages}
-      onChange={(value: StandardPages | undefined) => editor.standard.setSwitches(value)}
-    />
+    {#if website}
+      <LazyPart
+        part={lazyParts.standardPages}
+        compact
+        value={doc.site?.standardPages}
+        onChange={(value: StandardPages | undefined) => editor.standard.setSwitches(value)}
+      />
+    {/if}
   {/if}
 </div>
 

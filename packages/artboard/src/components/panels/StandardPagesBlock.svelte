@@ -23,24 +23,30 @@
 
 <fieldset class="standard-pages" class:compact data-standard-pages={compact ? '' : undefined}>
   <legend>{t('Standard pages')}</legend>
-  <label class="artboard-toggle-row">
-    <input
-      type="checkbox"
-      checked={!!value?.article}
-      data-standard-article={compact ? '' : undefined}
-      onchange={(e) => toggle('article', e.currentTarget.checked)}
-    />
-    <span class="artboard-option-label">{t('Article & text pages')}</span>
-  </label>
-  <label class="artboard-toggle-row">
-    <input
-      type="checkbox"
-      checked={!!value?.lists}
-      data-standard-lists={compact ? '' : undefined}
-      onchange={(e) => toggle('lists', e.currentTarget.checked)}
-    />
-    <span class="artboard-option-label">{t('List pages (blog, categories, tags)')}</span>
-  </label>
+  <!-- in the pages bar the toggles are commands, and command search names a control's place by
+       its labelled role="group" (a fieldset's own group has no role attribute to read) -->
+  <div role={compact ? 'group' : undefined} aria-label={compact ? t('Standard pages') : undefined}>
+    <label class="artboard-toggle-row">
+      <input
+        type="checkbox"
+        checked={!!value?.article}
+        data-standard-article={compact ? '' : undefined}
+        data-command={compact ? 'pages.standard.article' : undefined}
+        onchange={(e) => toggle('article', e.currentTarget.checked)}
+      />
+      <span class="artboard-option-label">{t('Article & text pages')}</span>
+    </label>
+    <label class="artboard-toggle-row">
+      <input
+        type="checkbox"
+        checked={!!value?.lists}
+        data-standard-lists={compact ? '' : undefined}
+        data-command={compact ? 'pages.standard.lists' : undefined}
+        onchange={(e) => toggle('lists', e.currentTarget.checked)}
+      />
+      <span class="artboard-option-label">{t('List pages (blog, categories, tags)')}</span>
+    </label>
+  </div>
 </fieldset>
 
 <style>

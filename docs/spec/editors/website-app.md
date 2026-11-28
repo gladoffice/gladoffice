@@ -799,7 +799,10 @@ and the role styles (Role styles, below).
 - **Pages panel:** a **Standard pages** block at the bottom mirrors the two switches, listing
   Article & text pages and List pages with a toggle each. Pages that are on appear in the list
   marked Auto-generated, with Convert to ordinary page. **New article** is in the Pages panel's
-  add menu (Posts, below).
+  add menu (Posts, below). The block and the add menu's chevron are drawn for a website only
+  (never in a design, a deck or a video, even after a website has loaded them), and command
+  search lists them: `pages.standard.article` and `pages.standard.lists` (the toggles, which Run
+  clicks) and `pages.Add page menu` (the chevron, a menu button: found, not run).
 - **No role editing in Alpha** except **Alt text** on a selected picture and the post fields
   (date, author, category, tags, excerpt, draft) on a post page (template-semantics.md,
   Semantic websites, How roles are set).

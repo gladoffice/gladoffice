@@ -6,6 +6,10 @@
 // them only for an intended change to those kinds: GOLDEN_UPDATE=1.
 // Updated 2026-11-02: the rounded rectangle case draws circular corners now (12 % of the
 // shorter side; docs/spec/editors.md, Rounded corners stay circular).
+// Updated 2026-11-28: the seven "page" hashes only. Their page holds a circle, which the
+// library now writes as two half circles (docs/spec/editors/design-editing.md, A small
+// circle still draws); the kinds' own output is unchanged, and the stroke cases here do
+// not use the library's circle.
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
