@@ -163,7 +163,7 @@ export async function encodeDocsAs(
 }
 
 async function lossyMarkdown(document: JSONContent, styles?: StyleMap): Promise<DocsEncoded> {
-  // the Markdown writer loads on the first such save (docs-print chunk)
+  // the Markdown writer loads on the first such save (docs-text chunk)
   const { exportMarkdownFile } = await import('../renderer/markdown-files')
   const exported = await exportMarkdownFile(
     document,

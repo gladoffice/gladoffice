@@ -63,8 +63,8 @@ export const middleClick =
 export const artboardShared = /\/packages\/artboard\/src\/(?:host\/capabilities|utils\/id)\.ts$/
 
 /**
- * `@gladoffice/ui`'s shape gallery and shape clip paths as one chunk: Sheets opens with both
- * and Docs loads both on use (its Insert tab), so one request instead of two
+ * `@gladoffice/ui`'s shape gallery and shape clip paths as one chunk: Sheets (Insert > Shapes)
+ * and Docs (its Insert tab) load both on use, so one request instead of two
  * (docs/spec/quality.md, Budgets). Only these two modules: what they import stays where it is.
  */
 export const uiShapes = /\/packages\/ui\/src\/shape-(?:clip|library)\.ts$/
@@ -162,21 +162,29 @@ export const pdfIdle =
   /\/(?:packages\/pdf-text\/src\/subset|apps\/pdf\/src\/engine\/pdfium\/worker-client)\.ts$/
 
 /**
- * Docs' print and export parts (`apps/docs/src/web/pdf-export/` and the HTML export writer
- * `renderer/html-export.ts`, which the opened editor fetches while idle: shell-registry.ts,
- * `likelyAfterOpen`) with the chart preview's SVG drawing
- * (`@gladoffice/docs-core` protected-render `chart-svg`, `chart-axes`, `chart-plots`), which a
- * chart block loads when it first draws: ONE chunk, `docs-print`, so the drawing leaves Docs'
- * first open without a chunk of its own (owner, 2026-11-25; docs/spec/docs-word-fidelity.md,
- * Budgets). A document without charts loads it only to print or export. The plain-text
- * session of Markdown, text and HTML files (`web/markdown-session.ts`,
- * `web/text-format-adapter.ts`) joins it: only such a file's opening loads it. So do the
- * Markdown reader and writer and the HTML import (`renderer/markdown-files.ts`,
- * `renderer/html-import.ts`), which Save As Markdown, an HTML `w:altChunk` part and the AI's
- * create_document load on use.
+ * Docs' PDF export (`apps/docs/src/web/pdf-export/`), which imports pdf-lib and its fonts
+ * statically: ONE chunk, `docs-print`, that the opened editor fetches while idle
+ * (shell-registry.ts, `likelyAfterOpen`) for Print and Export as PDF. Nothing else joins it:
+ * any part of this chunk waits for pdf-lib (about 185 KiB Brotli through its static imports;
+ * docs/spec/architecture.md, Chunk grouping rules).
  */
-export const docsPrintParts =
-  /\/(?:apps\/docs\/src\/web\/(?:pdf-export\/[^/]+|markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:html-export|markdown-files|html-import)|packages\/docs-core\/src\/editor\/protected-render\/chart-(?:svg|axes|plots))\.ts$/
+export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
+
+/**
+ * Docs' text parts, which import no pdf-lib: the chart preview's SVG drawing
+ * (`@gladoffice/docs-core` protected-render `chart-svg`, `chart-axes`, `chart-plots`), which a
+ * chart block loads when it first draws; the plain-text session of Markdown, text and HTML
+ * files (`web/markdown-session.ts`, `web/text-format-adapter.ts`), which only such a file's
+ * opening loads; the Markdown reader and writer and the HTML import
+ * (`renderer/markdown-files.ts`, `renderer/html-import.ts`), which Save As Markdown, an HTML
+ * `w:altChunk` part and the AI's create_document load on use; and the HTML export writer
+ * (`renderer/html-export.ts`). ONE chunk, `docs-text`, fetched while idle (shell-registry.ts,
+ * `likelyAfterOpen`), so they stay out of Docs' first open without waiting for pdf-lib
+ * (owner, 2026-11-28; docs/spec/docs-word-fidelity.md, Budgets). They were in `docs-print`
+ * from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
+ */
+export const docsTextParts =
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:html-export|markdown-files|html-import)|packages\/docs-core\/src\/editor\/protected-render\/chart-(?:svg|axes|plots))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,

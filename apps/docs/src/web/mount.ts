@@ -155,7 +155,7 @@ export async function mountEditor(
   }
   try {
     // HTML w:altChunk parts show through the HTML import (docs/spec/docs-alt-chunks.md),
-    // loaded for the first such part (docs-print chunk)
+    // loaded for the first such part (docs-text chunk)
     setDocsAltChunkHtmlConverter((html) =>
       import('../renderer/html-import').then((m) =>
         m.htmlToDocxBytes(html, { unmergeCells: true }),
@@ -400,7 +400,7 @@ export async function mountEditor(
       if (formatDiagnostics.length) reportFormat(formatDiagnostics)
     }
     cleanups.push(common.onLanguageChanged(whenLoaded(setLang)))
-    // only a text file's opening loads its session (docs-print chunk; docs-word-fidelity.md, Budgets)
+    // only a text file's opening loads its session (docs-text chunk; docs-word-fidelity.md, Budgets)
     const markdown = textFile
       ? (await import('./markdown-session')).createMarkdownSession(
           {
