@@ -3068,6 +3068,15 @@ export const en = {
   'Go to stop {n}': 'Go to stop {n}',
   'Drag to change the distance': 'Drag to change the distance',
   'Transition to stop {n}': 'Transition to stop {n}',
+  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  'Zoom reveal': 'Zoom reveal',
+  "Hide this stop's content until the camera comes near":
+    "Hide this stop's content until the camera comes near",
+  'Add camera stop here': 'Add camera stop here',
+  'Camera stop': 'Camera stop',
+  'First slide': 'First slide',
+  'Last slide': 'Last slide',
+  'Previous slide': 'Previous slide',
   'Straight|stage motion': 'Straight|stage motion',
   'Spin 360|stage motion': 'Spin 360|stage motion',
   'Bounce|stage motion': 'Bounce|stage motion',

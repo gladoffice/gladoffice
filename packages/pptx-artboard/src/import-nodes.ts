@@ -14,7 +14,9 @@ import {
   createShape,
   createText,
   textParagraphs,
+  linkHref,
   safeLinkUrl,
+  slideStep,
   uid,
   type CanvasElement,
   type GroupElement,
@@ -584,7 +586,7 @@ function tableNode(node: TableRenderNode, ctx: SlideContext): CanvasElement | nu
     }
     // Cells have no element-level link slot; put a whole-cell link back on its runs.
     if (text?.link) {
-      const href = 'page' in text.link ? `page:${text.link.page}` : text.link.url
+      const href = linkHref(text.link)
       if (href)
         text.paragraphs = textParagraphs(text).map((p) => ({
           ...p,
@@ -655,8 +657,12 @@ export function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement 
   if (spid != null) ctx.bySpid.set(spid, el!)
   const link = ctx.links.get(node.sourceId)
   if (el && link) {
-    if (link.kind === 'action') note(ctx, 'link.action', 'approx')
-    else if (link.kind === 'slide') {
+    if (link.kind === 'action') {
+      // first, last, next and previous slide are slide steps; last viewed and end show are not kept
+      const step = slideStep(link.action.replace(/slide$/, ''))
+      if (step && link.action.endsWith('slide')) el.link = { show: step }
+      else note(ctx, 'link.action', 'approx')
+    } else if (link.kind === 'slide') {
       const page = ctx.pageIds[link.slideIndex]
       if (page) el.link = { page }
     } else {

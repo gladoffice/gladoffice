@@ -141,7 +141,14 @@ export interface Shadow {
  * carry the transition the screen arrives with when reached through it (9.18).
  */
 export type ElementLink =
-  { page: string; element?: string; transition?: LinkTransition } | { url: string }
+  | { page: string; element?: string; transition?: LinkTransition }
+  | { url: string }
+  /** a deck's slide step (docs/spec/editors/design-editing.md, Slide links) */
+  | { show: SlideStep }
+
+/** where a slide-step link goes: PowerPoint's first, last, next and previous slide actions */
+export type SlideStep = 'first' | 'last' | 'next' | 'previous'
+export const SLIDE_STEPS: readonly SlideStep[] = ['first', 'last', 'next', 'previous']
 
 /**
  * The arrival a page link plays in an exported app (docs/spec/motion.md, 9.20): a page
@@ -649,6 +656,11 @@ export interface ElementBase extends ElementComposite, Extensible {
   depth?: number | null
   /** what the element is for (docs/spec/template-semantics.md, Roles); none: decoration */
   role?: ElementRole
+  /**
+   * on a stage stop with zoom reveal (docs/spec/slides-stage.md, 11.3): true reveals, false
+   * stays visible; absent: a title or heading stays, the rest reveals
+   */
+  reveal?: boolean
   /** with role `section`: the band of a web page it is */
   section?: SectionKind
   /** what a decoration element is for a visual style (never together with `role`) */

@@ -51,19 +51,21 @@ export function canvasNodes(stage: CanvasStage, track: Track): CanvasNode[] {
   const card = stage.card
   if (card !== null)
     for (const [index, board] of canvasBoards(stage, track).entries())
-      out.push({
-        key: `b:${track.stops[index]!.id}`,
-        node: { x: board.x, y: board.y, rotation: board.rotation },
-        width: track.width * board.scale,
-        height: track.height * board.scale,
-        card: {
-          fill: board.fill ?? card?.fill ?? CANVAS_DEFAULTS.cardFill,
-          radius: (card?.radius ?? CANVAS_DEFAULTS.cardRadius) * unit * board.scale,
-          shadow: card?.shadow ?? true,
-          index,
-          scale: board.scale,
-        },
-      })
+      // a camera stop is a framing, not a card (docs/spec/slides-stage.md, 11.2)
+      if (!board.camera)
+        out.push({
+          key: `b:${track.stops[index]!.id}`,
+          node: { x: board.x, y: board.y, rotation: board.rotation },
+          width: track.width * board.scale,
+          height: track.height * board.scale,
+          card: {
+            fill: board.fill ?? card?.fill ?? CANVAS_DEFAULTS.cardFill,
+            radius: (card?.radius ?? CANVAS_DEFAULTS.cardRadius) * unit * board.scale,
+            shadow: card?.shadow ?? true,
+            index,
+            scale: board.scale,
+          },
+        })
   out.sort((a, b) => b.card!.scale - a.card!.scale)
   const decorations = [...(stage.decorations ?? [])].sort((a, b) => (a.lift ?? 0) - (b.lift ?? 0))
   for (const d of decorations) {

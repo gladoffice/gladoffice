@@ -111,6 +111,39 @@ describe('links on text runs', () => {
       ['go on', `page:${back.pages[1]!.id}`],
     ])
   })
+
+  it('slide-step links round-trip through PowerPoint as show jumps', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Steps' })
+    const text = createText({ text: 'Next or first', x: 100, y: 100, width: 900, height: 80 })
+    text.paragraphs = [
+      {
+        runs: [
+          { text: 'Next', href: 'show:next' },
+          { text: ' or ' },
+          { text: 'first', href: 'show:first' },
+        ],
+      },
+    ]
+    const box = createText({ text: 'Back', x: 100, y: 300, width: 300, height: 80 })
+    box.link = { show: 'previous' }
+    const end = createText({ text: 'End', x: 100, y: 500, width: 300, height: 80 })
+    end.link = { show: 'last' }
+    doc.pages[0]!.elements.push(text, box, end)
+    const { bytes } = await exportPptx(doc)
+    const xml = (await openPptx(bytes)).deck.slides[0]!.originalXml
+    for (const jump of ['nextslide', 'firstslide', 'previousslide', 'lastslide'])
+      expect(xml).toContain(`ppaction://hlinkshowjump?jump=${jump}`)
+    const { doc: back, report } = await importPptx(bytes)
+    expect(report.items.some((i) => i.code === 'link.action')).toBe(false)
+    const [t, b, e] = back.pages[0]!.elements as TextElement[]
+    expect(t!.paragraphs![0]!.runs.map((r) => r.href)).toEqual([
+      'show:next',
+      undefined,
+      'show:first',
+    ])
+    expect(b!.link).toEqual({ show: 'previous' })
+    expect(e!.link).toEqual({ show: 'last' })
+  })
 })
 
 describe('pptx layouts and placeholder roles import', () => {

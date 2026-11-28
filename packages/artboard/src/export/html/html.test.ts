@@ -425,6 +425,15 @@ describe('buildHtmlFiles', () => {
     expect(html).toContain('<title>Quarterly &lt;review&gt;</title>')
   })
 
+  it('an exported deck follows a slide-step link', () => {
+    const d = deck()
+    d.pages[0]!.elements[0]!.link = { show: 'last' }
+    const html = text(buildHtmlFiles(d), 'index.html')
+    expect(html).toContain('href="#last"')
+    // the runtime turns the step into its own move
+    expect(html).toContain("step === 'last'")
+  })
+
   it('hidden slides are skipped when presenting', () => {
     const d = deck()
     d.pages[1].hidden = true

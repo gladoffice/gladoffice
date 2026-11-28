@@ -94,6 +94,27 @@ describe('space boards and views', () => {
     expect(shown).toEqual(expect.arrayContaining([3]))
   })
 
+  it('a space camera stop shows no board and frames the overview without a view', () => {
+    const stops = resolveSpace([{}, { camera: true }, {}])
+    // the boards: 0 and −3000 (the camera stop takes no place in the row)
+    close(stops[2]!.board.at, [0, 0, -BOARD_GAP])
+    const view = stops[1]!.view
+    close(view.target, [0, 0, -BOARD_GAP / 2])
+    // above the boards' front, far enough to see both
+    expect(view.eye[1]).toBeGreaterThan(0)
+    expect(view.eye[2]).toBeGreaterThan(REST_DISTANCE)
+    const track = stageTrack(space({ s1: { camera: true } }), refs(3), frame)
+    expect(
+      spacePlanes(track, 1)
+        .map((p) => p.index)
+        .sort(),
+    ).toEqual([0, 2])
+    // its own view is kept, still without a board
+    const own = resolveSpace([{}, { camera: true, view: { eye: [1, 2, 3], target: [0, 0, 0] } }])
+    close(own[1]!.view.eye, [1, 2, 3])
+    expect(own[1]!.camera).toBe(true)
+  })
+
   it('a board behind the camera or turned away does not show', () => {
     const track = stageTrack(
       space({

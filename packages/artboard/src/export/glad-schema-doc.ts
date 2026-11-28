@@ -89,6 +89,9 @@ const stageStop = obj(
     posterOf: str,
     bend: range(-1, 1),
     rise: at(3000),
+    // a camera stop and zoom reveal (slides-stage.md, 11.2 and 11.3)
+    camera: { const: true },
+    reveal: { const: true },
     board: obj(spacePose, ['at'], true),
     view: obj(
       { eye: spaceVector, target: spaceVector, fov: range(10, 100), roll: at(3600) },

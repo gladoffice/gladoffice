@@ -7,7 +7,9 @@
   import { selectedRange, styleText } from './textStyle'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { linkTarget, normalizeLinkUrl } from '../../utils/links'
+  import { hrefLink, linkHref, linkTarget, normalizeLinkUrl } from '../../utils/links'
+  import { SLIDE_STEPS, type SlideStep } from '../../types'
+  import type { MessageKey } from '../../i18n/en'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
@@ -22,15 +24,15 @@
   const runHref = $derived(
     ranged && range ? rangeStyle(ranged, range.start, range.end).href : undefined,
   )
-  const link = $derived<CanvasElement['link']>(
-    ranged
-      ? runHref?.startsWith('page:')
-        ? { page: runHref.slice(5) }
-        : runHref
-          ? { url: runHref }
-          : undefined
-      : els[0].link,
-  )
+  const link = $derived<CanvasElement['link']>(ranged ? hrefLink(runHref) : els[0].link)
+  /** a deck's slide steps (docs/spec/editors/design-editing.md, Slide links) */
+  const steps = $derived(editor.doc.kind === 'deck' ? SLIDE_STEPS : [])
+  const STEP_LABELS = {
+    first: 'First slide',
+    last: 'Last slide',
+    next: 'Next slide',
+    previous: 'Previous slide',
+  } as const satisfies Record<SlideStep, MessageKey>
   const target = $derived(linkTarget({ pages }, link))
   // a page's sections, which a link can scroll to (docs/spec/motion.md, 9.11, In-page links)
   const linkedPage = $derived(target?.kind === 'page' ? pages[target.index] : undefined)
@@ -57,7 +59,7 @@
         ids,
         next
           ? {
-              href: 'page' in next ? `page:${next.page}` : next.url,
+              href: linkHref(next),
               underline: true,
               color: '#0563c1',
             }
@@ -99,13 +101,22 @@
         <select
           class="select artboard-select"
           data-command="toolbar.link.Link"
-          value={target?.kind === 'page' ? pages[target.index].id : ''}
+          value={target?.kind === 'page'
+            ? pages[target.index].id
+            : target?.kind === 'show'
+              ? `show:${target.step}`
+              : ''}
           onchange={(e) => {
-            const page = e.currentTarget.value
-            setLink(page ? { page } : undefined)
+            const value = e.currentTarget.value
+            setLink(
+              value.startsWith('show:') ? hrefLink(value) : value ? { page: value } : undefined,
+            )
           }}
         >
           <option value="">—</option>
+          {#each steps as step (step)}
+            <option value="show:{step}" data-link-step={step}>{t(STEP_LABELS[step])}</option>
+          {/each}
           {#each pages as p, i (p.id)}
             <option value={p.id}
               >{`${t('Page {n}', { n: i + 1 })}${p.name ? ` · ${p.name}` : ''}`}</option

@@ -114,6 +114,8 @@ export function spacePlanes(track: Track, t: number, stage = spaceOf(track)): Pl
   const show = stage?.show === 'fade' || stage?.show === 'ahead' ? stage.show : 'all'
   const shots: (PlaneShot & { depth: number })[] = []
   stops.forEach((stop, i) => {
+    // a camera stop has no board (11.2)
+    if (stop.camera) return
     let opacity: number
     if (show === 'fade') {
       if (i !== a && i !== b) return

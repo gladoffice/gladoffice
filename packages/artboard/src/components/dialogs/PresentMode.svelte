@@ -7,7 +7,7 @@
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { hiddenNext, pageHeight, showOrder, stepShown } from '../../utils/pages'
-  import { safeLinkUrl } from '../../utils/links'
+  import { safeLinkUrl, slideStep } from '../../utils/links'
   import { sectionRanges } from '../../sections/sections'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import { artboardPlayer } from '../../animation/player'
@@ -453,9 +453,20 @@
     if (tools.tool !== 'arrow') return
     // a click into a number input on the slide is the input's
     if ((e.target as Element).closest?.('[data-show-input]')) return
-    const linked = (e.target as HTMLElement).closest?.('[data-link-page],[data-link-url]')
+    const linked = (e.target as HTMLElement).closest?.(
+      '[data-link-page],[data-link-url],[data-link-show]',
+    )
     const target = linked?.getAttribute('data-link-page')
     const url = linked?.getAttribute('data-link-url')
+    // a slide step goes where the keys would (design-editing.md, Slide links)
+    const step = slideStep(linked?.getAttribute('data-link-show'))
+    if (step) {
+      if (step === 'first') moves.first()
+      else if (step === 'last') moves.last()
+      else if (step === 'next' && nextIndex !== index) go(nextIndex, 'forward')
+      else if (step === 'previous' && prevIndex !== index) go(prevIndex, 'back')
+      return
+    }
     if (target) {
       const i = doc.pages.findIndex((p) => p.id === target)
       // a link to a deleted page is ignored

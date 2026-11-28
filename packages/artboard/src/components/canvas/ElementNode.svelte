@@ -123,6 +123,7 @@
     data-locked={el.locked || undefined}
     data-link-page={el.link && 'page' in el.link ? el.link.page : undefined}
     data-link-url={el.link && 'url' in el.link ? el.link.url : undefined}
+    data-link-show={el.link && 'show' in el.link ? el.link.show : undefined}
     data-link-element={el.link && 'page' in el.link ? el.link.element : undefined}
     data-zoom={el.type === 'image' ? el.zoom?.kind : undefined}
     data-zoom-section={el.type === 'image' ? el.zoom?.section : undefined}

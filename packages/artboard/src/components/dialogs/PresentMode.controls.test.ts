@@ -251,6 +251,29 @@ describe('clicks on the slide', () => {
     expect(document.querySelector('[data-show-screen]')).toBeNull()
     expect(shown()).toBe('1 / 2')
   })
+
+  it('a slide-step link in the show goes where the keys would', () => {
+    const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+    const steps = ['last', 'first', 'next', 'first', 'previous'] as const
+    doc.pages = steps.map((show, i) => ({
+      ...createPage(),
+      ...(i === 3 ? { hidden: true } : {}),
+      elements: [{ ...createShape({ width: 100, height: 100 }), link: { show } }],
+    }))
+    editor.loadDoc(doc)
+    editor.setPageIndex(0)
+    ui.presenting = true
+    app = mount(PresentMode, { target: document.body.appendChild(document.createElement('div')) })
+    flushSync()
+    const follow = () => click(document.querySelector('[data-link-show]')!)
+    // 1 → last (5); 5 → previous, past the hidden 4 (3); 3 → next, past it again (5)
+    follow()
+    expect(shown()).toBe('5 / 5')
+    follow()
+    expect(shown()).toBe('3 / 5')
+    follow()
+    expect(shown()).toBe('5 / 5')
+  })
 })
 
 describe("PowerPoint's letter keys", () => {

@@ -45,6 +45,10 @@ export interface StageStop extends SpaceStopFields {
   bend?: number
   /** road: the billboard's height above the course's start, units, -3000 … 3000; absent 0 */
   rise?: number
+  /** a camera stop: a framing with no board of its own (docs/spec/slides-stage.md, 11.2) */
+  camera?: true
+  /** zoom reveal: the stop's content fades in as the camera arrives (11.3) */
+  reveal?: true
 }
 
 interface StageBase {

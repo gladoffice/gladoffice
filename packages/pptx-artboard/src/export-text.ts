@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // PPTX export: text boxes and their paragraphs (export.ts).
 import {
+  hrefLink,
   withPageNumber,
   resolveStyle,
   textParagraphs,
@@ -21,6 +22,19 @@ import { widthFamily } from '@gladoffice/fonts/width'
 import { emu, hexColor, ptFromPx } from './units'
 import { addEffects, effectXml } from './export-shapes'
 import { offset, rotate } from './export-paint'
+
+/**
+ * A run's `href` in the engine's encoding: `page:<id>` as `slide:N`, `show:<step>` as the
+ * PowerPoint show action (`action:nextslide`…), a web address as it is; undefined drops it
+ */
+export function engineRunLink(href: string, pages: readonly string[]): string | undefined {
+  const link = hrefLink(href)
+  if (!link) return undefined
+  if ('show' in link) return `action:${link.show}slide`
+  if ('url' in link) return link.url
+  const at = pages.indexOf(link.page)
+  return at >= 0 ? `slide:${at}` : undefined
+}
 
 /** a list marker's own colour and size (% of the text) */
 const markerLook = (el: TextElement) => ({
@@ -174,11 +188,7 @@ export function text(
           field: el.field === 'date' ? (el.fieldType ?? 'datetime1') : 'slidenum',
         })),
       }))
-    : paragraphs(el, (href) => {
-        if (!href.startsWith('page:')) return href
-        const at = pages.indexOf(href.slice(5))
-        return at >= 0 ? `slide:${at}` : undefined
-      })
+    : paragraphs(el, (href) => engineRunLink(href, pages))
   // linked runs need their relationships before the box is written
   ensureRunLinkRels(opened, index, written)
   // on a layout the export wrote, a first-level run in its placeholder's font or colour
