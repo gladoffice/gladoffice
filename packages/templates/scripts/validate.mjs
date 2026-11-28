@@ -7,7 +7,8 @@
  * layout sanity, a video's motion (motion-gate.mjs), a website's first view
  * (first-view-gate.mjs), the pieces of joined paths
  * (tools/fix-winding.ts --check, run by Bun) and figures as the library draws them
- * (tools/figure-check.ts --check). The actual rules live in validate-core.mjs (shared
+ * (tools/figure-check.ts --check), and the fields the reader keeps
+ * (tools/stray-fields-check.ts). The actual rules live in validate-core.mjs (shared
  * with the test suite).
  * Exits non-zero with a report.
  *
@@ -130,6 +131,23 @@ if (flyThroughs.status !== 0) {
     ...(lines.length
       ? lines
       : [`fly-through-check failed: ${flyThroughs.error?.message ?? flyThroughs.stderr}`]),
+  )
+}
+
+// pages and elements as the reader keeps them (docs/spec/editors/design.md, Strict fields): a field
+// the model does not know, a picture's `filters` on its group, would make the design unreadable.
+// TypeScript (the reader's own check), so Bun
+const strayFields = spawnSync('bun', ['tools/stray-fields-check.ts', ...windingIds], {
+  cwd: join(here, '..'),
+  encoding: 'utf8',
+  maxBuffer: 16 * 1024 * 1024,
+})
+if (strayFields.status !== 0) {
+  const lines = (strayFields.stdout ?? '').split('\n').filter(Boolean)
+  errors.push(
+    ...(lines.length
+      ? lines
+      : [`stray-fields-check failed: ${strayFields.error?.message ?? strayFields.stderr}`]),
   )
 }
 

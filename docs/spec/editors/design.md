@@ -733,7 +733,13 @@ Chromium holds mimetype, kind, document.json and media and reopens from Recent` 
   says the same (`unevaluatedProperties: false` at each level, `extensions` an object).
   Nested objects (an animation, a chart, a cell) keep their own rule: their malformed or
   unknown values are reset or dropped. The repository's own data follows it: every template
-  of the library opens (`glad-package.integration.test.ts`) and every fixture is clean.
+  of the library opens (`glad-package.integration.test.ts`) and every fixture is clean. The
+  template validator (`scripts/validate.mjs`, so an import's own checks) refuses the same
+  fields in a template's pages and elements, with their path
+  (`tools/stray-fields-check.ts`, which asks the reader's `strayField`): a picture's `filters`,
+  `borderColor` or `shadow` on the group that holds the picture is such a field (acceptance:
+  `a group carrying a picture's fields is named with its path`, `a template whose pages the
+reader keeps whole has no problem`, `packages/templates/src/stray-fields-check.test.ts`).
 - **Defaults left out.** One table (`GLAD_DEFAULTS`,
   `packages/artboard/src/export/glad-defaults.ts`) gives the default of each field every
   element has (`rotation` 0, `opacity` 1), of each element type's required fields (text
