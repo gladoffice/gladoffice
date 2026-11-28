@@ -1356,6 +1356,7 @@ test('the stage runtimes stay within their budgets', () => {
         '/r/node_modules/three/build/three.core.js',
       ],
       'worker:assets/canvas-d.js': [site('canvas')],
+      'worker:assets/layers-g.js': [site('layers')],
     },
     sizes: [
       { file: 'assets/strip-a.js', brotli: 20 * 1024 },
@@ -1364,6 +1365,7 @@ test('the stage runtimes stay within their budgets', () => {
       { file: 'assets/space-d.js', brotli: 30 * 1024 },
       { file: 'assets/space-3d-e.js', brotli: 210 * 1024 },
       { file: 'assets/canvas-d.js', brotli: 6 * 1024 },
+      { file: 'assets/layers-g.js', brotli: 6 * 1024 },
     ],
   }
   assert.deepEqual(stageRuntimeChecks(report), {
@@ -1375,6 +1377,7 @@ test('the stage runtimes stay within their budgets', () => {
       space: 30 * 1024,
       'space-3d': 210 * 1024,
       canvas: 6 * 1024,
+      layers: 6 * 1024,
     },
   })
   // the 3D space's runtime may hold three.js; the plain one may not
