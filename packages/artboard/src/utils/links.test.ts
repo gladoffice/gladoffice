@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
-import { hrefLink, linkHref, linkTarget, normalizeLinkUrl, safeLinkUrl } from './links'
+import {
+  hrefLink,
+  linkHref,
+  linkTarget,
+  normalizeLinkUrl,
+  readableLink,
+  safeLinkUrl,
+} from './links'
 
 describe('normalizeLinkUrl', () => {
   it('adds https:// to bare domains and keeps safe schemes', () => {
@@ -39,6 +46,13 @@ describe('linkTarget', () => {
     expect(hrefLink('page:b')).toEqual({ page: 'b' })
     expect(hrefLink('https://x.y')).toEqual({ url: 'https://x.y' })
     expect(hrefLink('')).toBeUndefined()
+    // read from a file: a slide step keeps its step alone; an unknown step is no link
+    const read = { show: 'next', page: 'x' } as Record<string, unknown>
+    expect(readableLink(read)).toBe(true)
+    expect(read).toEqual({ show: 'next' })
+    expect(readableLink({ show: 'up' })).toBe(false)
+    expect(readableLink({ page: 'a' })).toBe(true)
+    expect(readableLink({ url: 'javascript:x' })).toBe(false)
   })
 })
 

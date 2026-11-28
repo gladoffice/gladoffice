@@ -32,7 +32,7 @@ import {
 import { validStretch } from '../utils/crop'
 import { NUMBER_STYLES } from '../text/list'
 import { cleanVariation, isFontStretch } from '../text/axes'
-import { safeLinkUrl, slideStep } from '../utils/links'
+import { readableLink } from '../utils/links'
 import { sanitizeFilters } from '../utils/image-filters'
 import { keepGrain } from '../textures/grain'
 import { keepWebsite } from './glad-semantics'
@@ -447,8 +447,6 @@ function sanitizeBasics(el: CanvasElement) {
   const { element: base, line, shape, image, text } = GLAD_DEFAULTS
   if (!isFiniteNumber(e.rotation)) e.rotation = base.rotation
   if (!(isFiniteNumber(e.opacity) && e.opacity >= 0 && e.opacity <= 1)) e.opacity = base.opacity
-  // zoom reveal on a stage stop (slides-stage.md, 11.3)
-  if (e.reveal !== undefined && typeof e.reveal !== 'boolean') delete e.reveal
   if (el.type === 'line') {
     if (!(isFiniteNumber(el.strokeWidth) && el.strokeWidth >= 0)) el.strokeWidth = line.strokeWidth
     if (!isPlainColor(el.stroke)) el.stroke = line.stroke
@@ -688,15 +686,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
       sanitizeBasics(el)
       const link = el.link as Record<string, unknown> | undefined
       if (link !== undefined) {
-        const ok =
-          typeof link === 'object' &&
-          link !== null &&
-          (typeof link.page === 'string' ||
-            safeLinkUrl(link.url) !== null ||
-            slideStep(link.show) !== null)
+        const ok = typeof link === 'object' && link !== null && readableLink(link)
         if (!ok) delete el.link
-        // a slide step names its step and nothing else (design-editing.md, Slide links)
-        else if (link.show !== undefined) el.link = { show: slideStep(link.show)! }
         else {
           // a link to an element of the page (docs/spec/motion.md, 9.11)
           if (link.element !== undefined && typeof link.element !== 'string') delete link.element
@@ -827,7 +818,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'model3d') sanitizeModel3d(el)
       if (el.type === 'form') sanitizeForm(el)
       const e = el as unknown as Record<string, unknown>
-      if (e.master !== undefined && typeof e.master !== 'boolean') delete e.master
+      for (const k of ['master', 'reveal'])
+        if (e[k] !== undefined && typeof e[k] !== 'boolean') delete e[k]
       // a shadow's inner and perspective parts: well-formed or gone
       const sh = e.shadow as Record<string, unknown> | undefined
       if (sh && typeof sh === 'object') {

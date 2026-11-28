@@ -43,6 +43,17 @@ export function linkTarget(
 export const slideStep = (value: unknown): SlideStep | null =>
   SLIDE_STEPS.includes(value as SlideStep) ? (value as SlideStep) : null
 
+/**
+ * Whether a link read from a file is one: a page, a safe address or a slide step (a slide step
+ * keeps its step and nothing else; design-editing.md, Slide links)
+ */
+export function readableLink(link: Record<string, unknown>): boolean {
+  if (link.show === undefined)
+    return typeof link.page === 'string' || safeLinkUrl(link.url) !== null
+  for (const k of Object.keys(link)) if (k !== 'show') delete link[k]
+  return slideStep(link.show) !== null
+}
+
 /** a text run's `href` as an element link: `page:<id>`, `show:<step>` or a web address */
 export function hrefLink(href: string | undefined): ElementLink | undefined {
   if (!href) return undefined
