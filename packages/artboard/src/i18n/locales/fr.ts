@@ -3313,4 +3313,7 @@ export default {
   'the sky, stars and clouds in motion|stage pptx loss':
     'les animations du ciel, des étoiles et des nuages',
   'the flights over the globe|stage pptx loss': 'les survols du globe',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<keyof typeof en, string>

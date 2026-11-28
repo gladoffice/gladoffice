@@ -86,6 +86,35 @@ describe('depth road camera', () => {
     expect(cameraAt(track, 9)).toEqual(cameraAt(track, n))
   })
 
+  it("a stop's rise lifts its billboard and the camera's path", () => {
+    const s: RoadStage = {
+      kind: 'road',
+      theme: 'neon',
+      stops: { s1: { bend: 0.5, rise: 900 }, s2: { gap: 1800, rise: -300 } },
+    }
+    const track = trackOf(s, 3)
+    for (const [i, rise] of [0, 900, -300].entries()) {
+      expect(cameraAt(track, i).y).toBe(rise)
+      expect(roadPlanes(track, i)).toEqual([
+        { index: i, opacity: 1, transform: 'perspective(1406.75px) translateZ(0px)', z: 1 },
+      ])
+    }
+
+    const halfway = cameraAt(track, 0.5)
+    expect(halfway.y).toBeGreaterThan(0)
+    expect(halfway.y).toBeLessThan(900)
+    const arriving = roadPlanes(track, 0.5).find((p) => p.index === 1)!
+    expect(matrixOf(arriving.transform)[13]).toBeCloseTo(halfway.y - 900, 2)
+
+    const at = cameraAt(track, 1)
+    const before = cameraAt(track, 1 - 0.00001)
+    const after = cameraAt(track, 1 + 0.00001)
+    expect((at.y - before.y) / (before.z - at.z)).toBeCloseTo(
+      (after.y - at.y) / (at.z - after.z),
+      4,
+    )
+  })
+
   it('billboards ahead fade with distance and a passed one fades before the camera reaches it', () => {
     const track = trackOf(stage([0, 0, 0, 0, 0, 0]))
     const at = (t: number) => new Map(roadPlanes(track, t).map((p) => [p.index, p]))

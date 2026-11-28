@@ -3207,4 +3207,7 @@ export default {
   "the 3D objects' moves|stage pptx loss": 'การเคลื่อนไหวของวัตถุ 3D',
   'the sky, stars and clouds in motion|stage pptx loss': 'การเคลื่อนไหวของท้องฟ้า ดาว และเมฆ',
   'the flights over the globe|stage pptx loss': 'การบินเหนือโลก',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<keyof typeof en, string>

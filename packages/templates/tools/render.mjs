@@ -5,7 +5,9 @@
  * Render templates with the editor's real PageRenderer and report text problems.
  *   node tools/render.mjs <slug…> [--pages 1,3] [--scale 1] [--out dir] [--roles] [--deco]
  *   node tools/render.mjs <slug…> --time <ms[,ms…]> [--pages n] [--out dir]
- *   node tools/render.mjs <slug…> --stage-t <t[,t…]> [--pages n] [--out dir]
+ *   node tools/render.mjs <slug…> --stage-t <t[,t…]> [--pages n] [--scale 1] [--out dir]
+ * Use --file <path> in place of <slug…> to render a template JSON from any directory.
+ * The output folder takes its name from the template's id.
  * Writes .render/<slug>/p<N>.png + measure.json. Look at every PNG.
  * --time draws each moment as the video export does (element times, motion, captions)
  *        through the CLI's `render --time` (lib/render-at-time.mjs): .render/<slug>/t<ms>.png,
@@ -19,7 +21,7 @@
  *        tools/infer-deco-core.mjs proposes it ("?" when unsure), grey where nothing fits.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import {
   TEMPLATES_ROOT,
   inlineAssetsForRender,
@@ -43,15 +45,30 @@ const timeArg = opt('--time')
 const stageArg = opt('--stage-t')
 const scale = Number(opt('--scale') ?? 1)
 const outRoot = opt('--out') ?? join(TEMPLATES_ROOT, '.render')
+const takesFile = args.includes('--file')
+const fileArg = opt('--file')
 const slugs = args.map((a) => /** @type {string} */ (a.split('/').pop()).replace(/\.json$/, ''))
-if (!slugs.length) {
+if (takesFile ? !fileArg || slugs.length : !slugs.length) {
   console.error(
-    'usage: node tools/render.mjs <slug…> [--pages 1,3] [--scale 1] [--out dir] [--roles] [--deco]\n' +
-      '       node tools/render.mjs <slug…> --time <ms[,ms…]> [--pages n] [--out dir]\n' +
-      '       node tools/render.mjs <slug…> --stage-t <t[,t…]> [--pages n] [--out dir]',
+    'usage: node tools/render.mjs (<slug…> | --file <path>) [--pages 1,3] [--scale 1] [--out dir] [--roles] [--deco]\n' +
+      '       node tools/render.mjs (<slug…> | --file <path>) --time <ms[,ms…]> [--pages n] [--out dir]\n' +
+      '       node tools/render.mjs (<slug…> | --file <path>) --stage-t <t[,t…]> [--pages n] [--scale 1] [--out dir]',
   )
   process.exit(2)
 }
+
+const fileTemplate = fileArg ? JSON.parse(readFileSync(fileArg, 'utf8')) : undefined
+if (fileArg) {
+  const id = fileTemplate?.id
+  if (typeof id !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) {
+    console.error(`${fileArg}: set the template id to a slug such as road-snow`)
+    process.exit(2)
+  }
+  slugs.push(id)
+}
+const loadTemplate = (slug) =>
+  fileTemplate ??
+  JSON.parse(readFileSync(join(TEMPLATES_ROOT, 'templates', `${slug}.json`), 'utf8'))
 
 // frames at a moment (AUTHORING.md, Frames at a moment): the CLI draws them
 if (timeArg !== undefined) {
@@ -71,7 +88,7 @@ if (timeArg !== undefined) {
   try {
     for (const slug of slugs)
       for (const file of renderAtTime({
-        template: slug,
+        template: fileArg ? resolve(fileArg) : slug,
         out: join(outRoot, slug),
         times,
         page,
@@ -96,9 +113,7 @@ if (stageArg !== undefined) {
   await withRenderPage(
     async (page) => {
       for (const slug of slugs) {
-        const t = inlineAssetsForRender(
-          JSON.parse(readFileSync(join(TEMPLATES_ROOT, 'templates', `${slug}.json`), 'utf8')),
-        )
+        const t = inlineAssetsForRender(loadTemplate(slug))
         const dir = join(outRoot, slug)
         mkdirSync(dir, { recursive: true })
         await page.setViewportSize({ width: Math.ceil(t.width), height: Math.ceil(t.height) })
@@ -122,9 +137,7 @@ let problems = 0
 await withRenderPage(
   async (page) => {
     for (const slug of slugs) {
-      const source = JSON.parse(
-        readFileSync(join(TEMPLATES_ROOT, 'templates', `${slug}.json`), 'utf8'),
-      )
+      const source = loadTemplate(slug)
       if (deco) proposeDeco(source)
       const t = inlineAssetsForRender(source)
       const pages = pagesArg
