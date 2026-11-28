@@ -615,6 +615,8 @@ own w:ind, without the level ladder`
 - **Layout-table row heights and anchored text boxes.** A text box anchored in a header or
   footer table cell draws at its row. The strip reserves the row's declared height, including
   a row with only a floating box, and a wrap-none box adds no flow height of its own.
+  A strip with only in-front text boxes stays above the page, while a strip hosting a
+  behind-text box lets that box paint under the body text.
   Saving edits to the strip keeps the box in its original table.
   In `test_segfault_while_save`, the first-page header's second row is 475 twips tall and
   carries the Student and Date line in a floating box. The first-page body starts below
@@ -651,6 +653,8 @@ takes it`, `a paragraph with an inheriting run keeps the strip base`
   `editing a text box in the strip commits its text to the same box`
 - `apps/docs/tests/hf-table-layout.test.ts`:
   `a header layout-table row keeps its declared height in the reserved header height`
+- `apps/docs/tests/svelte-header-footer.test.ts`:
+  `a header strip with only in-front text boxes keeps its stacking above the page`
 
 ## 13. Font names
 

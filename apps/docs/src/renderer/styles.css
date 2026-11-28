@@ -4068,18 +4068,19 @@ th.cell-rev-del {
 
 /* floating textbox in a header/footer part: drawn at its anchor's page position
    (strip-relative offsets from hfTextBoxStyle) like Word's anchored shapes, so
-   its lines never stack into the strip flow. The box can sit outside the strip's
-   own line box, so a strip hosting boxes opens its overflow and gives up its
-   stacking context (no z-index, and centering by offset instead of the
-   translate, which would keep one): behindDoc boxes (z-index -1) then paint
-   under the body like floating header images, in-front boxes stay above it.
-   Inline left/transform from sizeGapHf / the edge pins and the .pv-page rule
-   below still take precedence. */
+   its lines never stack into the strip flow. The strip opens its overflow so
+   boxes can extend beyond it and centers by offset to avoid a stacking context
+   from the transform. Inline left/transform from sizeGapHf / the edge pins and
+   the .pv-page rule below still take precedence. */
 .page-hf.page-hf-has-boxes {
   overflow: visible;
-  z-index: auto;
   left: calc(50% - var(--section-content-w, calc(var(--page-w, 816px) - 120px)) / 2);
   transform: none;
+}
+
+/* Let a behindDoc box (z-index -1) paint under the body text. */
+.page-hf.page-hf-has-behind-boxes {
+  z-index: auto;
 }
 
 .page-hf-textbox {
