@@ -32,14 +32,14 @@ export interface LabelMap {
 export type ImageKind = 'flat' | 'illustration' | 'photo' | 'lineart'
 
 /** One path command, absolute coordinates in picture pixels */
-export type Cmd =
+export type PathCommand =
   | { type: 'M'; x: number; y: number }
   | { type: 'L'; x: number; y: number }
   | { type: 'C'; x1: number; y1: number; x2: number; y2: number; x: number; y: number }
   | { type: 'Z' }
 
 /** A closed outline (or an open one for strokes): starts with M */
-export type SubPath = Cmd[]
+export type SubPath = PathCommand[]
 
 /** A gradient stop: offset 0–1 and colour */
 export interface Stop {

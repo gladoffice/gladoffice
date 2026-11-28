@@ -15,7 +15,8 @@
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
-    "@gladoffice/cutout": "*"
+    "@gladoffice/cutout": "*",
+    "@gladoffice/ui": "*"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
