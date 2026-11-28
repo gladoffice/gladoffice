@@ -58,7 +58,7 @@ export interface FooterLink {
 }
 
 /** a licence's link in the footer's licence line */
-export interface LicenceLink {
+interface LicenceLink {
   label: string
   href: string
   newTab?: boolean
