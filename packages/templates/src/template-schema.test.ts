@@ -110,6 +110,7 @@ const ELEMENT_KEYS = [
   'animation',
   'animations',
   'depth',
+  'reveal',
   'role',
   'section',
   'deco',

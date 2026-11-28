@@ -45,7 +45,7 @@ async function measure() {
       })
     // the main thread's tasks from here on, and when the first cards of the search show
     await page.evaluate(() => {
-      const state = { tasks: [], first: 0, cleared: false }
+      const state = { tasks: /** @type {number[]} */ ([]), first: 0, cleared: false }
       Object.assign(globalThis, { __search: state })
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) state.tasks.push(entry.duration)

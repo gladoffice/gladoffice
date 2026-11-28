@@ -120,7 +120,7 @@ export type FitMode = 'auto' | 'page' | 'width' | 'viewport'
 export const MIN_ZOOM = 0.1
 export const MAX_ZOOM = 5
 
-export type { AlignOp, ReorderOp }
+export type { ReorderOp }
 import type { PanelId } from './panel-id'
 export type { PanelId }
 

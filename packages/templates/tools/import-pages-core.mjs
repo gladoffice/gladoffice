@@ -199,7 +199,9 @@ export function translationJob(template, lang, overlay, stored = null) {
         newPages.has(page.id) && (field === 'alt' || hasLanguage(el.text)) && !(key in delivered),
     )
     .map(([key]) => key)
-  const unknown = Object.keys(delivered).filter((key) => !newPages.has(entries.get(key)?.page.id))
+  const unknown = Object.keys(delivered).filter(
+    (key) => !newPages.has(entries.get(key)?.page.id ?? ''),
+  )
   return { job: { id: template.id, targetLang: lang, mode: 'stale', items }, missing, unknown }
 }
 

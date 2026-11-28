@@ -11,8 +11,7 @@ export type StageRuntime = StageKind | 'space-3d' | 'layers'
  * whether a page needs `js/stage-layers.js` before its kind's runtime: a stage with layers of
  * a kind that takes their code from the hook (the platformer carries its own, 12.3)
  */
-export const needsLayersRuntime = (stage: Stage) =>
-  !!stage.layers?.length && stage.kind !== 'strip'
+export const needsLayersRuntime = (stage: Stage) => !!stage.layers?.length && stage.kind !== 'strip'
 
 /** whether a space draws anything with WebGL */
 export function spaceNeedsGl(stage: SpaceStage): boolean {

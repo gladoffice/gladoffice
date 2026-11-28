@@ -6,7 +6,7 @@
  */
 import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 
-export interface HtmlExportRequest {
+interface HtmlExportRequest {
   /** writes the export with the chosen scope */
   run(scope: FontEmbedScope): void
 }
