@@ -109,7 +109,10 @@ export const pictureMetadata: Handler = {
  * Relationships to other files that are not hyperlinks (a hyperlink is content the reader
  * sees). `skip` leaves out sources a kind handles itself (Excel's linked workbooks).
  */
-export function externalRels(pkg: Pkg, skip: (source: string) => boolean = () => false) {
+export function externalRels(
+  pkg: Pkg,
+  skip: (source: string) => boolean = () => false,
+): ReturnType<Pkg['allRels']> {
   return pkg
     .allRels()
     .filter(([source, r]) => r.external && r.type !== 'hyperlink' && !skip(source))

@@ -63,6 +63,37 @@ describe('pack-packages', () => {
   })
 })
 
+it('packs ooxml-repair: its JSON data export is left out and the bundle carries the table', async (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'pack-ooxml-repair-'))
+  t.after(() => rmSync(out, { recursive: true, force: true }))
+  await packPackages(['ooxml-repair'], { out })
+
+  const pkgDir = join(out, 'ooxml-repair')
+  const manifest = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'))
+  assert.deepEqual(Object.keys(manifest.exports).sort(), [
+    '.',
+    './doc-info',
+    './doc-info-fields',
+    './doc-info-write',
+    './has-macros',
+    './hidden-data',
+  ])
+  for (const { types, import: js } of Object.values(manifest.exports)) {
+    assert.ok(existsSync(join(pkgDir, types)), types)
+    assert.ok(existsSync(join(pkgDir, js)), js)
+  }
+
+  const dist = join(pkgDir, 'dist')
+  assert.ok(!existsSync(join(dist, 'order.json')))
+  assert.ok(!existsSync(join(dist, 'order.js')))
+  const modules = files(dist).filter((path) => path.endsWith('.js'))
+  assert.ok(modules.some((path) => readFileSync(path, 'utf8').includes('pPrChange')))
+  for (const path of files(pkgDir)) {
+    if (/\.(js|d\.ts|json)$/.test(path))
+      assert.doesNotMatch(readFileSync(path, 'utf8'), /['"](?:[^'"\s]*\/)?src\//, path)
+  }
+})
+
 describe('pack-packages manifests', () => {
   it('a workspace dependency is pinned to the version of that package and the private flag is dropped', () => {
     const m = publishedManifest('docx-engine')

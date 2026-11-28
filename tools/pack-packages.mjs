@@ -116,11 +116,17 @@ function mapExports(value) {
 const targetsOf = (value) =>
   typeof value === 'string' ? [value] : Object.values(value).flatMap(targetsOf)
 
-/** the exports map of a package, `"./x": target` even when it only gives `main` */
+/** the package's module exports, excluding workspace-only JSON data */
 function exportsOf(dir, pkg) {
   const exp = pkg.exports ?? (pkg.main ? { '.': pkg.main } : null)
   if (!exp) throw new Error(`${SCOPE}${dir} has no exports`)
-  return typeof exp === 'string' || !Object.keys(exp)[0]?.startsWith('.') ? { '.': exp } : exp
+  const entries =
+    typeof exp === 'string' || !Object.keys(exp)[0]?.startsWith('.') ? { '.': exp } : exp
+  return Object.fromEntries(
+    Object.entries(entries).filter(
+      ([, target]) => !(typeof target === 'string' && target.endsWith('.json')),
+    ),
+  )
 }
 
 /** Vite's `?raw` text imports become strings in the bundle */

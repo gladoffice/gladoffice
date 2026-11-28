@@ -1994,6 +1994,10 @@ Vitest, tsc and the CLI build resolve those as before.
   - copies the package's README, the licence texts its `license` names (`LICENSE-APACHE`,
     `LICENSE-APACHE`) and, for Apache-2.0, the root NOTICE.
 
+  An `exports` entry that names a JSON data file (`ooxml-repair`'s `order.json`, which
+  `gladdoc` reads inside the monorepo) is neither bundled as an entry nor published: the
+  package's own modules already carry the data in their bundle.
+
   With no names it packs every publishable package; a listed package brings its workspace
   dependencies along, packed first. The alternative, a `source` condition in every
   package's `exports` with `dist` as the default, would touch every package (the engines
@@ -2031,7 +2035,7 @@ without TypeScript`, `the packed package names no src/ path and holds no TypeScr
 `a workspace dependency is pinned to the version of that package and the private flag is
 dropped`, `a package that is not publishable, or depends on one, is refused`, `a bare import
 the package does not declare is refused; Node built-ins are not`, `dependencies are packed
-before the packages that use them`.
+before the packages that use them`, `packs ooxml-repair: its JSON data export is left out and the bundle carries the table`.
 
 ### Feature switches
 
