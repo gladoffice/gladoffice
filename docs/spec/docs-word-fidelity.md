@@ -261,6 +261,10 @@ keeps the selection it applies to`
   line (and its spacing) at the page bottom, as in Word; it is reserved and drawn like any
   other entry (`tdf90810short`: the line moves the last empty body paragraph of page 1 to
   page 2).
+- **A page that ends inside a table.** When the page turns between two rows of a table, the
+  page's footnotes are drawn at its bottom like on any other page, inside the in-table page
+  gap. They are not moved to the end of the document (`form_footnotes`: the note referenced
+  in the first table printed after the last page's text, Word draws it on page 1).
 - **Tracked deletions.** A note whose text is a tracked deletion (`w:delText`, its reference
   deleted with it) is not an empty entry: its text is shown struck through, as Word's
   markup view does; the note's editable text holds the live text only.
@@ -287,6 +291,8 @@ document, not a fixed strip`
 - `apps/docs/tests/last-page-footnotes.test.ts`:
   `the last page's footnote area ends at the bottom margin line`,
   `the anchored footnote area draws each entry in its own style`
+- `apps/docs/tests/pagination-gaps.test.ts`: `an in-table page gap draws the page's
+footnotes in its fill`
 
 ## 6. OMML equations
 

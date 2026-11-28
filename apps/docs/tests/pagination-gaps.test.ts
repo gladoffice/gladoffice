@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
+import { Editor } from '@tiptap/core'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   GAP_BAND,
   alignGapHfStrips,
   alignTableGapFills,
   makeGapEl,
+  setPageGaps,
   pageFramesFromGaps,
   syncCutOverlays,
   syncPageSheets,
@@ -900,5 +903,46 @@ describe('rowFillAttrs', () => {
       'data-split-extra': '10.0',
     })
     expect(rowFillAttrs(310.4, 0, 2)).toEqual({ style: 'height:308px' })
+  })
+})
+
+describe('in-table page gap footnotes', () => {
+  // form_footnotes: a page that turns between two table rows still draws its footnotes
+  it("an in-table page gap draws the page's footnotes in its fill", () => {
+    const cell = (text: string) => ({
+      type: 'docTableCell',
+      content: [{ type: 'docParagraph', content: [{ type: 'text', text }] }],
+    })
+    const editor = new Editor({
+      element: document.body.appendChild(document.createElement('div')),
+      extensions: editorExtensions,
+      content: {
+        type: 'doc',
+        content: [
+          {
+            type: 'docTable',
+            content: [
+              { type: 'docTableRow', content: [cell('one')] },
+              { type: 'docTableRow', content: [cell('two')] },
+            ],
+          },
+        ],
+      },
+    })
+    try {
+      let rowPos = -1
+      editor.state.doc.descendants((node, pos) => {
+        if (node.type.name === 'docTableRow') rowPos = pos
+      })
+      const notes = document.createElement('div')
+      notes.className = 'page-gap-notes'
+      setPageGaps(editor.view, [
+        { pos: rowPos, kind: 'table', cols: 1, metrics: m, notes, notesKey: 'n1' },
+      ])
+      const gap = editor.view.dom.querySelector('tr.page-gap')
+      expect(gap?.querySelector('.page-gap-table-fill > .page-gap-notes')).toBeTruthy()
+    } finally {
+      editor.destroy()
+    }
   })
 })

@@ -459,8 +459,8 @@ export function buildPrintPageGaps(
             hfKey: `${pageNoTextOf(k)}·${pageNoTextOf(k + 1)}·${visiblePages}·${gapFooter.section}${gapFooter.variant[0]}·${gapHeader.section}${gapHeader.variant[0]}·${hfSig(gapFooter.value)}·${hfSig(gapHeader.value)}·${hfFieldSig(gapFooter.value, k)}·${hfFieldSig(gapHeader.value, k + 1)}·f${floatSig(gapHeader.floats)}·g${mixedWidths ? 1 : 0}:${stripGeomSig(prevSec, k)}:${stripGeomSig(nextSec, k + 1)}`,
           }
         : {}
-    // previous page's footnotes: rendered into the top of the gap (page-bottom area), with the gap enlarged by the reserved height.
-    // in-table gaps carry no footnote area (absolute positioning inside a table-row is unreliable); footnotes stay in the end-of-document list
+    // previous page's footnotes: rendered into the top of the gap (page-bottom area), with the
+    // gap enlarged by the reserved height; an in-table gap draws them in its fill
     let notes: HTMLElement | undefined
     let notesKey: string | undefined
     let notesMetrics = metrics
@@ -620,17 +620,19 @@ export function buildPrintPageGaps(
             )
             for (let d = $pos.depth; d > 0; d--) {
               if ($pos.node(d).type.name === 'docTableRow') {
-                // no notes area in table gaps: pad the full remainder
-                const tablePad = Math.round(remaining)
+                // the page's notes sit at the paper bottom of the gap's fill (Word)
+                if (notes && pad > 0) notes.style.top = `${5 + pad}px`
+                const tableMetrics =
+                  pad > 0
+                    ? { ...notesMetrics, marginBottom: notesMetrics.marginBottom + pad }
+                    : notesMetrics
                 gaps.push({
                   pos: $pos.before(d),
                   kind: 'table',
                   cols: gridCols,
                   boundaryY: slice.start,
-                  metrics:
-                    tablePad > 0
-                      ? { ...metrics, marginBottom: metrics.marginBottom + tablePad }
-                      : metrics,
+                  metrics: tableMetrics,
+                  ...(notes ? { notes, notesKey } : {}),
                   ...hfProps,
                   ...(repeatHeaderEls
                     ? {
@@ -641,8 +643,9 @@ export function buildPrintPageGaps(
                       }
                     : {}),
                 })
+                markShown()
                 if (fsplit) {
-                  const gapH = metrics.marginBottom + tablePad + GAP_BAND + metrics.marginTop
+                  const gapH = tableMetrics.marginBottom + GAP_BAND + metrics.marginTop
                   carryGaps.set(fsplit.blockTop, (carryGaps.get(fsplit.blockTop) ?? 0) + gapH)
                 }
                 break
