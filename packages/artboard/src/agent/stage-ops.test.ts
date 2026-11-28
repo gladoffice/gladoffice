@@ -147,6 +147,19 @@ describe('stage ops', () => {
     expect(serializeDoc(editor.documentNow)).toBe(before)
   })
 
+  it('setStage with a new strip theme copies its SVGs', async () => {
+    const ops = [{ op: 'setStage', kind: 'strip', theme: 'track', preset: 'platformer-track' }]
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>'
+    const stagePresets = await prepareStagePresets(ops, async () => svg)
+    const doc = deck()
+    const result = applyDesignOpsInPlace(doc, ops, { stagePresets })
+    if ('failure' in result) throw new Error(result.failure.error)
+    const stage = doc.stage as StripStage
+    expect(stage.theme).toBe('track')
+    expect(stage.assets?.['buildings-stadium-layer-back-flat-cut']).toBe(svg)
+    expect(stage.assets?.['buildings-stadium-layer-mid-flat-cut']).toBe(svg)
+  })
+
   it('setStage refuses to replace an unknown stage and removes it with kind null', () => {
     const doc = { ...deck(), unknownStage: { kind: 'future-space', stops: {} } }
     const out = applyDesignOps(doc, [{ op: 'setStage', kind: 'strip', theme: 'meadow' }])

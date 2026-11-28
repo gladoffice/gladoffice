@@ -5,6 +5,7 @@ import { stageTrack } from '../track'
 import { assetMeta } from './assets'
 import { chooseHero, chooseTheme } from './choose'
 import { kind, stripStill } from './index'
+import { groundMarkup, StripIds } from './render'
 import { hasLibrary, readLibraryAsset, STOPS, FRAME, themedStage } from './testing'
 import { ofStyle, STRIP_THEMES, stripTheme, themeAssetIds } from './themes'
 import { layerShift, PARALLAX, stripScene, stripShot } from './world'
@@ -133,4 +134,38 @@ describe.skipIf(!hasLibrary)('the platformer stage', () => {
       { index: 1, transform: 'translateX(1440px)', opacity: 1, z: 2 },
     ])
   })
+})
+
+it('a band ground draws its marks along each ground segment and none over a gap', () => {
+  const stage = {
+    kind: 'strip' as const,
+    theme: 'street',
+    items: [
+      { id: 'pit', stop: 's1', dx: 700, w: 200, role: 'gap' as const },
+      { id: 'step', stop: 's2', dx: 300, w: 250, h: 130, role: 'step' as const },
+    ],
+  }
+  const scene = stripScene(stage, stageTrack(stage, STOPS, FRAME))
+  const html = groundMarkup(scene, new StripIds('test'))
+  const lines = [...html.matchAll(/<line [^>]+>/g)].map(([tag]) =>
+    Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]])),
+  )
+  const dashed = lines.filter((l) => l['stroke-dasharray'])
+  expect(scene.obstacles.some((o) => o.role === 'gap')).toBe(true)
+  expect(scene.ground.some((r) => r.height > 0)).toBe(true)
+  expect(dashed).toHaveLength(scene.ground.length)
+  expect(lines.length).toBe(dashed.length * 2)
+  for (const [i, run] of scene.ground.entries()) {
+    const line = dashed[i]!
+    const y = scene.groundY - run.height + 0.06 * scene.H
+    expect(Number(line.x1)).toBeCloseTo(run.a, 2)
+    expect(Number(line.x2)).toBeCloseTo(run.b, 2)
+    expect(Number(line.y1)).toBeCloseTo(y, 2)
+    expect(Number(line.y2)).toBeCloseTo(y, 2)
+    expect(Number(line['stroke-width'])).toBeCloseTo(0.006 * scene.H, 2)
+    expect(line['stroke-dasharray']!.split(/[ ,]+/).map(Number)).toEqual([
+      0.05 * scene.H,
+      0.04 * scene.H,
+    ])
+  }
 })
