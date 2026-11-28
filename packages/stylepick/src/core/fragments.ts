@@ -51,7 +51,7 @@ export interface Fragment {
 }
 
 /** The fixed second-level headings per language (FRAGMENTS.md section 2). */
-export const HEADINGS: Record<PromptLang, Record<SectionKey, string>> = {
+const HEADINGS: Record<PromptLang, Record<SectionKey, string>> = {
   en: {
     how: 'How it works',
     texture: 'Texture and composition',
@@ -155,18 +155,6 @@ export function requiredSections(
     default:
       return ['howToUse', 'avoid']
   }
-}
-
-/** Pole ids used as temperament fragment names: `<axis>-<pole>`. */
-export const POLES: Record<string, [negative: string, positive: string]> = {
-  luminance: ['dark', 'light'],
-  nature: ['natural', 'artificial'],
-  fidelity: ['realistic', 'distorted'],
-  intensity: ['restrained', 'exaggerated'],
-  maturity: ['mature', 'childlike'],
-  boldness: ['gentle', 'bold'],
-  sweetness: ['sweet', 'grotesque'],
-  era: ['nostalgic', 'futuristic'],
 }
 
 export type FragmentLookup = (

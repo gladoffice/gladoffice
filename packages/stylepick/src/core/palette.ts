@@ -18,7 +18,7 @@ import {
   type Oklch,
 } from './color'
 
-export type Role = 'ground' | 'panel' | 'ink' | 'ink2' | 'accent' | 'accent2'
+type Role = 'ground' | 'panel' | 'ink' | 'ink2' | 'accent' | 'accent2'
 export type Roles = Record<Role, string>
 
 export interface ToneSpec {
@@ -354,7 +354,7 @@ export function derivePalette(choice: ColorChoice): Palette {
  * lightness; sequential 7 steps light to dark; diverging 7 steps accent → neutral → complement.
  * The colour-blind-friendly variant spreads lightness wider and leans on it.
  */
-export function chartColours(accent: string, n: number, cvdSafe: boolean) {
+function chartColours(accent: string, n: number, cvdSafe: boolean) {
   const [, c, h] = hexToOklch(accent)
   const C = Math.max(0.09, Math.min(0.17, c))
   const categorical = Array.from({ length: n }, (_, i) => {

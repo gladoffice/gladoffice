@@ -6,7 +6,7 @@ type Axis =
   'luminance' | 'nature' | 'fidelity' | 'intensity' | 'maturity' | 'boldness' | 'sweetness' | 'era'
 type Vector = Record<Axis, number>
 
-export interface Style {
+interface Style {
   id: string
   family: string
   name: { zh: string; en: string; fr?: string }
