@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Docs' Save As with embedded fonts and How much of each font (docs/spec/font-embedding.md,
 // sections 1 to 3): a docx with a Latin line in Outfit and a Chinese line in Noto Sans SC
-// saves with Whole font, Used slices and Used characters, and the file says which.
+// saves with Whole font, Used slices and Used characters, and the file says which; a docx
+// that carries a font reopens and draws with it (Acceptance, docx).
 import { readFile } from 'node:fs/promises'
-import { expect, test } from '@playwright/test'
+import { resolve } from 'node:path'
+import { expect, test, type Locator } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
-import { readDocxFontEmbedding } from '@gladoffice/docs-core/font-embed/docx'
+import { embedDocxFonts, readDocxFontEmbedding } from '@gladoffice/docs-core/font-embed/docx'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
-import { dropFile, editor, fallbackFileApis, fileMenuItem } from './helpers'
+import { closeActive, dropFile, editor, fallbackFileApis, fileMenuItem, repoRoot } from './helpers'
 
 test.setTimeout(240_000)
 
@@ -77,4 +79,105 @@ test('a docx saves with each font scope', async ({ page }, testInfo) => {
     expect(sizes.slices![i]).toBeGreaterThan(sizes.characters![i]!)
   }
   testInfo.annotations.push({ type: 'sizes', description: JSON.stringify(sizes) })
+})
+
+/** A family no machine and no font site has: only the file that carries it can draw it. */
+const CARRIED = 'GladOffice Embedded Test'
+const CARRIED_TEXT = 'Brought along'
+
+/** `line` draws in `family`: its face is registered from the file and loaded, and the text's own style names it */
+async function expectDrawnIn(line: Locator, family: string): Promise<void> {
+  await expect
+    .poll(() =>
+      line.evaluate(async (el, family) => {
+        await document.fonts.ready
+        const registered = [...document.fonts].some(
+          (face) => face.family.replace(/"/g, '') === family && face.status === 'loaded',
+        )
+        // the family resolves: text measured in it differs from the generic fallback after it
+        const cx = document.createElement('canvas').getContext('2d')!
+        const width = (stack: string) => {
+          cx.font = `32px ${stack}`
+          return cx.measureText('Brought along 0123').width
+        }
+        const resolves = width(`"${family}", monospace`) !== width('monospace')
+        return registered && resolves && getComputedStyle(el).fontFamily.includes(family)
+      }, family),
+    )
+    .toBe(true)
+}
+
+test('a docx saved with embedded fonts reopens and draws with them', async ({ page }, testInfo) => {
+  // a Word file that carries a font under a made-up name (a repository font's bytes), and a
+  // line in a hosted font the file does not carry yet
+  const carlito = new Uint8Array(
+    await readFile(resolve(repoRoot, 'packages/ui/src/fonts/Carlito-Regular.ttf')),
+  )
+  const source = await embedDocxFonts(
+    await buildDocx({
+      bodyXml: `<w:p>${run(CARRIED, CARRIED_TEXT)}</w:p><w:p>${run('Outfit', LATIN)}</w:p>`,
+    }),
+    [{ family: CARRIED, style: 'regular', bytes: carlito, stored: false }],
+    { embed: true, scope: 'characters', families: null },
+  )
+  await dropFile(page, 'Carried.docx', Buffer.from(source), DOCX)
+  const frame = await editor(page, 'docs')
+  const content = frame.locator('.editor-scroll .tiptap').first()
+  await expect(content).toContainText(LATIN)
+  // the first open draws with the carried face, registered from the file's bytes
+  await expectDrawnIn(content.getByText(CARRIED_TEXT), CARRIED)
+
+  // Save As: the file's own setting (on, the carried family ticked); tick the hosted one too
+  const next = page.waitForEvent('download', { timeout: 200_000 })
+  await fileMenuItem(page, /^Save As…/)
+  const chooser = page.locator('#save-format-dialog')
+  await expect(chooser.getByRole('switch', { name: 'Embed fonts' })).toBeChecked()
+  const carried = chooser.locator(`[data-family="${CARRIED}"]`)
+  await expect(carried).toHaveAttribute('data-status', 'stored')
+  await expect(carried.getByRole('checkbox')).toBeChecked()
+  const outfit = chooser.locator('[data-family="Outfit"]')
+  await expect(outfit).toHaveAttribute('data-status', 'hosted')
+  await outfit.getByRole('checkbox').check()
+  await chooser.getByRole('button', { name: 'Save', exact: true }).click()
+  const download = await next
+  const path = testInfo.outputPath('Carried-saved.docx')
+  await download.saveAs(path)
+  expect(await download.failure()).toBeNull()
+  await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute('title', /Saving…/)
+  const saved = new Uint8Array(await readFile(path))
+  // both faces are in the file: the carried one as it was, the hosted one cut to its characters
+  const read = readDocxFontEmbedding(saved)
+  expect(read.setting).toMatchObject({ embed: true, scope: 'characters' })
+  expect(read.stored.map((face) => [face.family, face.style]).sort()).toEqual([
+    [CARRIED, 'regular'],
+    ['Outfit', 'regular'],
+  ])
+  const kept = read.stored.find((face) => face.family === CARRIED)!
+  expect(Buffer.from(kept.bytes).equals(Buffer.from(carlito))).toBe(true)
+
+  // a fresh page has no such family; the saved file brings it back and draws with it
+  await closeActive(page)
+  await page.reload()
+  expect(
+    await page.evaluate(
+      (family) => [...document.fonts].some((face) => face.family.replace(/"/g, '') === family),
+      CARRIED,
+    ),
+  ).toBe(false)
+  await dropFile(page, 'Carried saved.docx', Buffer.from(saved), DOCX)
+  const reopened = (await editor(page, 'docs')).locator('.editor-scroll .tiptap').first()
+  await expect(reopened).toContainText(LATIN)
+  await expectDrawnIn(reopened.getByText(CARRIED_TEXT), CARRIED)
+
+  // and the reopened file lists both families as its own (stored), embedding on
+  await fileMenuItem(page, /^Save As…/)
+  const again = page.locator('#save-format-dialog')
+  await expect(again.getByRole('switch', { name: 'Embed fonts' })).toBeChecked()
+  for (const family of [CARRIED, 'Outfit']) {
+    const row = again.locator(`[data-family="${family}"]`)
+    await expect(row).toHaveAttribute('data-status', 'stored')
+    await expect(row.getByRole('checkbox')).toBeChecked()
+  }
+  await again.locator('[data-command="dialog.save-format.cancel"]').click()
+  await expect(again).toBeHidden()
 })

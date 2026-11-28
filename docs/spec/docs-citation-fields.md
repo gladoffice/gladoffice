@@ -15,12 +15,12 @@ Each plugin keeps a citation, and its bibliography, as a Word complex field: beg
 character, field code, separate character, the result Word shows, end character. The field
 code is the plugin's data; the result is formatted text the plugin wrote.
 
-| Plugin   | Citation                                                    | Bibliography                                  | Other data                    |
-| -------- | ----------------------------------------------------------- | --------------------------------------------- | ----------------------------- |
-| Zotero   | `ADDIN ZOTERO_ITEM CSL_CITATION {json}`                     | `ADDIN ZOTERO_BIBL {json} CSL_BIBLIOGRAPHY`   | `ZOTERO_PREF_n` in docProps/custom.xml |
-| EndNote  | `ADDIN EN.CITE`, its record in a nested `ADDIN EN.CITE.DATA` field (base64 in `w:fldData`) or inline | `ADDIN EN.REFLIST` | `_ENREF_n` bookmarks and links |
-| Mendeley | `ADDIN CSL_CITATION {json}`                                 | `ADDIN Mendeley Bibliography CSL_BIBLIOGRAPHY` | custom properties             |
-| Citavi   | `ADDIN CitaviPlaceholder{base64}`                           | `ADDIN CITAVI…`                               |                               |
+| Plugin   | Citation                                                                                             | Bibliography                                   | Other data                             |
+| -------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------- |
+| Zotero   | `ADDIN ZOTERO_ITEM CSL_CITATION {json}`                                                              | `ADDIN ZOTERO_BIBL {json} CSL_BIBLIOGRAPHY`    | `ZOTERO_PREF_n` in docProps/custom.xml |
+| EndNote  | `ADDIN EN.CITE`, its record in a nested `ADDIN EN.CITE.DATA` field (base64 in `w:fldData`) or inline | `ADDIN EN.REFLIST`                             | `_ENREF_n` bookmarks and links         |
+| Mendeley | `ADDIN CSL_CITATION {json}`                                                                          | `ADDIN Mendeley Bibliography CSL_BIBLIOGRAPHY` | custom properties                      |
+| Citavi   | `ADDIN CitaviPlaceholder{base64}`                                                                    | `ADDIN CITAVI…`                                |                                        |
 
 Papers (`ADDIN PAPERS2_…`) and RefWorks (`ADDIN RW.CITE…`) fields are recognised the same
 way. A long code is often split over many `w:instrText` runs; the bibliography's result
@@ -88,6 +88,9 @@ and the entries between them are ordinary editable paragraphs inside the field's
   - `a citation without a separate character stays a protected block`
   - `a bibliography ending in a paragraph with a picture saves unchanged`
   - `an EndNote citation keeps its link to the reference list`
+  - `Mendeley and Citavi citations open as their result and keep every code through edits` (the same
+    fixture with `citationFixtureDocx({ allPlugins: true })`: a Mendeley citation and bibliography,
+    a Citavi citation and Mendeley's document properties added)
 - `packages/docx-engine/tests/citation-notes.test.ts`: `editing the text of a note with a citation keeps its field code`,
   `adding a paragraph to a note keeps its citations byte for byte`,
   `deleting a paragraph of a note keeps its citations byte for byte`,
@@ -97,6 +100,12 @@ and the entries between them are ordinary editable paragraphs inside the field's
 - `packages/cli/tests/docs-citations.test.ts`:
   - `docs read lists plugin citations and docs apply keeps their codes`
   - `docs check reports plugin citations once`
+- E2E, `e2e/web/docs-citations.spec.ts` (Chromium first; the fixture with all four plugins):
+  `Zotero, EndNote, Mendeley and Citavi citations open, stay editable and save back with their codes`:
+  the results show as text without a field code; a save with no edit gives the same bytes; typing
+  beside every citation and inside the Zotero (also the split one), Mendeley and Citavi results
+  keeps every field code and plugin property and changes only the typed results; the saved file
+  reopens with the typed text.
 - Opt-in sweep over real files: `citation corpus keeps every plugin field`
   (`packages/cli/tests/citation-corpus.test.ts`, run with `CORPUS_DIRS`): for each file
   with a citation, (a) every result is shown, (b) an unedited save, (c) the `.gladdoc`

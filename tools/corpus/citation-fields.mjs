@@ -99,14 +99,24 @@ const R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationship
 const escapeText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const run = (inner) => `<w:r>${inner}</w:r>`
 const fld = (type, inner = '') =>
-  run(inner ? `<w:fldChar w:fldCharType="${type}">${inner}</w:fldChar>` : `<w:fldChar w:fldCharType="${type}"/>`)
+  run(
+    inner
+      ? `<w:fldChar w:fldCharType="${type}">${inner}</w:fldChar>`
+      : `<w:fldChar w:fldCharType="${type}"/>`,
+  )
 const instr = (text) => run(`<w:instrText xml:space="preserve">${escapeText(text)}</w:instrText>`)
 const text = (t, rPr = '') => run(`${rPr}<w:t xml:space="preserve">${escapeText(t)}</w:t>`)
 const base64 = (s) => Buffer.from(s, 'utf-8').toString('base64')
 
 /** Zotero's citation JSON (CSL_CITATION), with characters XML must escape */
 export const ZOTERO_CITATION = `ADDIN ZOTERO_ITEM CSL_CITATION {"citationID":"Kq3vT1aB","properties":{"formattedCitation":"(Doe, 2020)","plainCitation":"(Doe, 2020)","noteIndex":0},"citationItems":[{"id":17,"uris":["http://zotero.org/users/1/items/ABCD2345"],"itemData":{"id":17,"type":"article-journal","title":"Fields & <codes> in \\"Word\\"","author":[{"family":"Doe","given":"Jane"}],"issued":{"date-parts":[["2020"]]}}}],"schema":"https://github.com/citation-style-language/schema/raw/master/csl-citation.json"}`
-export const ZOTERO_BIBLIOGRAPHY = 'ADDIN ZOTERO_BIBL {"uncited":[],"omitted":[],"custom":[]} CSL_BIBLIOGRAPHY'
+export const ZOTERO_BIBLIOGRAPHY =
+  'ADDIN ZOTERO_BIBL {"uncited":[],"omitted":[],"custom":[]} CSL_BIBLIOGRAPHY'
+/** Mendeley's citation: CSL_CITATION with its own `mendeley` block, characters XML must escape */
+export const MENDELEY_CITATION = `ADDIN CSL_CITATION {"citationItems":[{"id":"ITEM-1","itemData":{"author":[{"dropping-particle":"","family":"Roe","given":"Richard","non-dropping-particle":"","parse-names":false,"suffix":""}],"id":"ITEM-1","issued":{"date-parts":[["2019"]]},"title":"Fields & <codes> in Word","type":"article-journal"},"uris":["http://www.mendeley.com/documents/?uuid=5b1f6a1c-7d0e-4f3a-9a58-0c2d9b6e1f11"]}],"mendeley":{"formattedCitation":"(Roe, 2019)","plainTextFormattedCitation":"(Roe, 2019)","previouslyFormattedCitation":"(Roe, 2019)"},"properties":{"noteIndex":0},"schema":"https://github.com/citation-style-language/schema/raw/master/csl-citation.json"}`
+export const MENDELEY_BIBLIOGRAPHY = 'ADDIN Mendeley Bibliography CSL_BIBLIOGRAPHY'
+/** Citavi's placeholder: the reference record as base64 in the instruction */
+export const CITAVI_CITATION = `ADDIN CitaviPlaceholder{${base64('{"Id":"c1a7e2f0-3b4d-4e6a-8f19-2d5b7c9a0e13","Entries":[{"Id":"9d3f1b6e-5a2c-4c78-b0e4-6f8a1d2c3b45","Reference":"Poe, 2018 & more","Page":"<12>"}],"Style":"apa"}')}}`
 const ENDNOTE_RECORD =
   '<EndNote><Cite><Author>Doe</Author><Year>2020</Year><RecNum>1</RecNum><DisplayText>(Doe 2020)</DisplayText><record><rec-number>1</rec-number><titles><title>Fields &amp; codes</title></titles></record></Cite></EndNote>'
 /** Zotero's document preferences, which it splits into 255-character ZOTERO_PREF_n properties */
@@ -119,11 +129,15 @@ const ZOTERO_PREFS =
  * EN.CITE.DATA payload in w:fldData, the result linking to the reference list) and its
  * two-paragraph EN.REFLIST, a Zotero citation whose code is split over 60 w:instrText
  * runs, and the ZOTERO_PREF_n document properties. Paragraph texts are in `CITATION_FIXTURE`.
+ * With `allPlugins` the package also holds a Mendeley citation and bibliography and a Citavi
+ * citation (and Mendeley's document properties); its paragraph texts are in
+ * `CITATION_FIXTURE_ALL`.
  */
-export function citationFixtureDocx() {
+export function citationFixtureDocx({ allPlugins = false } = {}) {
   const split = []
   const chunk = Math.ceil(ZOTERO_CITATION.length / 60)
-  for (let i = 0; i < ZOTERO_CITATION.length; i += chunk) split.push(ZOTERO_CITATION.slice(i, i + chunk))
+  for (let i = 0; i < ZOTERO_CITATION.length; i += chunk)
+    split.push(ZOTERO_CITATION.slice(i, i + chunk))
   const p = (inner, pPr = '') => `<w:p>${pPr}${inner}</w:p>`
   const body = [
     p(text('Plain opening paragraph.')),
@@ -161,6 +175,28 @@ export function citationFixtureDocx() {
         fld('end') +
         text(' here.'),
     ),
+    ...(allPlugins
+      ? [
+          p(
+            text('Mendeley says ') +
+              fld('begin') +
+              instr(` ${MENDELEY_CITATION} `) +
+              fld('separate') +
+              text('(Roe, 2019)') +
+              fld('end') +
+              text(' here.'),
+          ),
+          p(
+            text('Citavi says ') +
+              fld('begin') +
+              instr(` ${CITAVI_CITATION} `) +
+              fld('separate') +
+              text('(Poe, 2018)') +
+              fld('end') +
+              text(' too.'),
+          ),
+        ]
+      : []),
     p(text('References')),
     p(
       fld('begin') +
@@ -169,7 +205,10 @@ export function citationFixtureDocx() {
         text('Doe, J. (2020). Fields & codes.'),
       '<w:pPr><w:pStyle w:val="Bibliography"/></w:pPr>',
     ),
-    p(text('Roe, R. (2019). Second entry.') + fld('end'), '<w:pPr><w:pStyle w:val="Bibliography"/></w:pPr>'),
+    p(
+      text('Roe, R. (2019). Second entry.') + fld('end'),
+      '<w:pPr><w:pStyle w:val="Bibliography"/></w:pPr>',
+    ),
     p(
       fld('begin') +
         instr(' ADDIN EN.REFLIST ') +
@@ -184,10 +223,29 @@ export function citationFixtureDocx() {
         '<w:bookmarkEnd w:id="2"/>' +
         fld('end'),
     ),
+    ...(allPlugins
+      ? [
+          p(
+            fld('begin') +
+              instr(` ${MENDELEY_BIBLIOGRAPHY} `) +
+              fld('separate') +
+              text('Roe, R. (2019). Mendeley bibliography entry.') +
+              fld('end'),
+            '<w:pPr><w:pStyle w:val="Bibliography"/></w:pPr>',
+          ),
+        ]
+      : []),
     p(text('Closing paragraph.')),
   ].join('')
   const prefs = []
   for (let i = 0; i < ZOTERO_PREFS.length; i += 255) prefs.push(ZOTERO_PREFS.slice(i, i + 255))
+  const properties = prefs.map((value, i) => [`ZOTERO_PREF_${i + 1}`, value])
+  // Mendeley keeps its document settings as custom properties too
+  if (allPlugins)
+    properties.push(
+      ['Mendeley Document_1', 'True'],
+      ['Mendeley Citation Style_1', 'http://www.zotero.org/styles/apa'],
+    )
   const files = {
     '[Content_Types].xml':
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
@@ -206,10 +264,10 @@ export function citationFixtureDocx() {
       '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>',
     'docProps/custom.xml':
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">' +
-      prefs
+      properties
         .map(
-          (value, i) =>
-            `<property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" pid="${i + 2}" name="ZOTERO_PREF_${i + 1}"><vt:lpwstr>${escapeText(value)}</vt:lpwstr></property>`,
+          ([name, value], i) =>
+            `<property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" pid="${i + 2}" name="${name}"><vt:lpwstr>${escapeText(value)}</vt:lpwstr></property>`,
         )
         .join('') +
       '</Properties>',
@@ -229,6 +287,16 @@ export const CITATION_FIXTURE = [
   'Doe J. 2020. Fields and codes.',
   'Roe R. 2019. Second entry.',
   'Closing paragraph.',
+]
+
+/** The visible paragraph texts of `citationFixtureDocx({ allPlugins: true })`, in order. */
+export const CITATION_FIXTURE_ALL = [
+  ...CITATION_FIXTURE.slice(0, 4),
+  'Mendeley says (Roe, 2019) here.',
+  'Citavi says (Poe, 2018) too.',
+  ...CITATION_FIXTURE.slice(4, 9),
+  'Roe, R. (2019). Mendeley bibliography entry.',
+  CITATION_FIXTURE[9],
 ]
 
 /** The custom document properties a plugin keeps (Zotero's ZOTERO_PREF_n, Mendeley's...). */
