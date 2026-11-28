@@ -43,6 +43,9 @@
     'snow-forest': 'Winter forest|platformer theme',
     alpine: 'Alpine ridge|platformer theme',
     'dirt-track': 'Dirt track|platformer theme',
+    pool: 'Swimming pool|platformer theme',
+    gym: 'Gymnasium|platformer theme',
+    beach: 'Beach|platformer theme',
   }
 
   const flyThrough = $derived(stripOf(editor.doc, target))
