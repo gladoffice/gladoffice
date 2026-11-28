@@ -2,7 +2,12 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { ArtboardDocument } from '../../types'
-  import type { PlaneShot, FlyThroughKindModule, FlyThroughLayer } from '../../fly-through/kind'
+  import {
+    restPlanes,
+    type PlaneShot,
+    type FlyThroughKindModule,
+    type FlyThroughLayer,
+  } from '../../fly-through/kind'
   import type { Track } from '../../fly-through/track'
   import { flyThroughStops } from '../../fly-through/edit'
   import { pageShot } from '../../fly-through/shot'
@@ -45,19 +50,8 @@
   let planesAt = $state.raw<{ t: number; track?: Track }>({ t: 0 })
   let abort: AbortController | undefined
 
-  /**
-   * The other stops' planes in view at rest (docs/spec/fly-through.md, 11.4): on a canvas at
-   * every stop, on the other kinds at a camera stop; the current slide is the show's own
-   */
-  const restPlanes = (t: number): PlaneShot[] => {
-    if (!live) return []
-    const i = Math.round(t)
-    const camera = live.track.stops[i]?.stop.camera === true
-    if (!camera && live.track.kind !== 'canvas') return []
-    return live.kind.planes(live.track, t).filter((p) => p.index !== i)
-  }
   const atRest = (t: number) => {
-    planes = restPlanes(t)
+    planes = live ? restPlanes(live.kind, live.track, t) : []
     planesAt = { t, track: live?.track }
   }
 

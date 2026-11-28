@@ -72,6 +72,14 @@ export interface FlyThroughKindModule {
   planes(track: Track, t: number): PlaneShot[]
 }
 
+/** Other boards at rest (11.4): on a canvas at every stop, on other kinds at camera stops. */
+export function restPlanes(kind: FlyThroughKindModule, track: Track, t: number): PlaneShot[] {
+  if (!Number.isInteger(t)) return []
+  const stop = track.stops[t]
+  if (!stop || (track.kind !== 'canvas' && !stop.stop.camera)) return []
+  return kind.planes(track, t).filter((p) => p.index !== t)
+}
+
 /**
  * The move t is in: stops a and b and the eased progress u from a to b. On a jump view
  * (docs/spec/fly-through.md, 11.1) within the jump that is the whole jump, from its lower stop
