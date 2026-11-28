@@ -52,9 +52,8 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
    images, consistency across pages and whether the art sings. Long web pages render at full
    height; also check the first 900 px alone (the gallery card).
 5. **Check** — websites and mobile apps first: `bun tools/store-schemes.ts <slug>` (both colour
-   schemes; again after any colour, role or deco change). For a website, review the band and
-   page roles with `node tools/infer-sections.mjs <slug>` and `node tools/render.mjs <slug> --roles`.
-   `node tools/alt-texts.mjs prepare --out <dir>` lists missing alt text for review.
+   schemes; again after any colour, role or deco change). For a website, review the band kinds and
+   page roles with `node tools/render.mjs <slug> --roles`; every picture has its `alt`.
    Then `node scripts/validate.mjs <slug>` and `node tools/audit.mjs <slug>` both clean.
    Review every validator `semantics` finding: page roles, band order and kinds, one title,
    heading levels, picture alt text, collections and the optional article and archive pages

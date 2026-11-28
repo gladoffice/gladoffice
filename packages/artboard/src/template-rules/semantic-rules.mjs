@@ -124,7 +124,7 @@ function kindsIn(band) {
 
 /**
  * A picture's `alt` belongs to an image (an error elsewhere); the semantic checks of a website
- * page are warnings (`code: 'semantics'`), one per page and rule.
+ * page are errors, one per page and rule.
  */
 export function semanticErrors(el, where) {
   if (el.alt === undefined) return []
@@ -134,28 +134,23 @@ export function semanticErrors(el, where) {
   return []
 }
 
-/**
- * The semantic checks of a website template's pages (template-semantics.md, Semantic websites,
- * Checks): errors; the alt text checks are notes (`code: 'semantics'`) until every picture has
- * its alt text (tools/alt-texts.mjs).
- */
-export function semanticChecks(pages, errors, warnings) {
+/** The semantic checks of a website template's pages (template-semantics.md, Semantic websites, Checks). */
+export function semanticChecks(pages, errors) {
   const warn = (message) => errors.push(message)
-  const note = (message) => warnings.push({ code: 'semantics', message })
   const count = { article: 0, archive: 0 }
   pages.forEach((p, i) => {
     if (p.role === 'article' || p.role === 'archive') count[p.role]++
     const bands = bandsOf(p.elements)
     const unkinded = bands.filter((b) => !(b.role === 'section' && b.section)).length
     if (unkinded) warn(`page ${i}: ${unkinded} band(s) without a section kind`)
-    // the header is the first band (or inside it), the footer the last; a page without them
-    // is a design to finish (a note)
+    // the header is the first band (or inside it), the footer the last; a page of two bands
+    // or more has both
     const navAt = bands.findIndex((b) => kindsIn(b).includes('nav'))
     if (navAt > 0) warn(`page ${i}: the nav band is not first`)
-    if (bands.length && navAt < 0) note(`page ${i}: no nav band`)
+    if (bands.length > 1 && navAt < 0) warn(`page ${i}: no nav band`)
     const footAt = bands.findIndex((b) => kindsIn(b).includes('footer'))
     if (footAt >= 0 && footAt !== bands.length - 1) warn(`page ${i}: the footer band is not last`)
-    if (bands.length && footAt < 0) note(`page ${i}: no footer band`)
+    if (bands.length > 1 && footAt < 0) warn(`page ${i}: no footer band`)
     let titles = 0
     let noAlt = 0
     let decoAlt = 0
@@ -168,8 +163,8 @@ export function semanticChecks(pages, errors, warnings) {
       if (el.role === undefined && el.alt) decoAlt++
     }
     if (titles !== 1) warn(`page ${i}: ${titles} titles, a page has exactly one`)
-    if (noAlt) note(`page ${i}: ${noAlt} picture(s) without alt text`)
-    if (decoAlt) note(`page ${i}: ${decoAlt} decorative picture(s) with alt text`)
+    if (noAlt) warn(`page ${i}: ${noAlt} picture(s) without alt text`)
+    if (decoAlt) warn(`page ${i}: ${decoAlt} decorative picture(s) with alt text`)
     const article = kinds.filter((s) => s.section === 'article')
     if (p.role === 'article') {
       const roles =

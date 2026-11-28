@@ -58,8 +58,7 @@ decoration: applying another template replaces them.
 - **Validator:** `role`, page `role` and `section` take only the values above; a group
   with role `collection` has at least two children with role `item`. Every template
   page has at least one element with a text or media role. A website page with a retired
-  role (`pricing`, `blog`) gets the note "retired page role" until `tools/infer-sections.mjs`
-  has relabelled the templates, then it is refused. The checks of a website's bands, title and
+  role (`pricing`, `blog`) is refused (the templates were relabelled once, 2026-11-27). The checks of a website's bands, title and
   pictures are in Semantic websites, Checks. Acceptance: `roles take only the listed
 values`, `a collection holds items`.
 - **Authoring:** AUTHORING.md lists the roles; new templates carry them.
@@ -225,8 +224,7 @@ The website page roles are `home`, `about`, `services`, `work`, `contact`, `even
 | `other`                     | what fits none                                                                            | ~400                                              |
 
 `pricing` and `blog` are **retired**: there is no alias, and every template is relabelled in
-the same change. The validator gives the note "retired page role" until
-`tools/infer-sections.mjs` has relabelled the templates, then refuses both. `services` versus
+the same change: the templates were relabelled once (2026-11-27) and the validator refuses both. `services` versus
 `events` and the remaining `other`s are where the rules are least sure (Labelling, Bands).
 
 ### New fields
@@ -248,7 +246,7 @@ the same change. The validator gives the note "retired page role" until
 - **Schema: no version change (owner decision, 2026-11-27).** The fields land in schema 6.0
   before Alpha: the writer writes `minor` only when a file needs it, and these fields do not.
   No backward compatibility for the website semantics: our templates are migrated in one
-  pass (`tools/infer-sections.mjs`), the retired page roles `pricing` and `blog` are refused,
+  pass (2026-11-27), the retired page roles `pricing` and `blog` are refused,
   and the checks are errors once the pass has run. The template JSON schema
   (`schema/template.json`) and `gladSchema()` have the same fields.
 - **Where they live (owner decision, 2026-11-27).** `role` and `section` stay in `app` (they
@@ -416,10 +414,12 @@ its DOM order is the layer order, which may not be the reading order (owner deci
 
 ### Labelling the templates
 
-All 2,573 website templates (owner agreed, 2026-11-27). `tools/infer-sections.mjs` extends
-`tools/infer-roles.mjs`: the same core-file style, `--write`, keeps every other byte, a second
-run changes nothing. Review with `tools/render.mjs --roles`, which draws roles and kinds over
-the render.
+All 2,573 website templates (owner agreed, 2026-11-27), done once: a rule pass, then Dot for
+the bands and page roles the rules were unsure of (3,725 bands, 638 page roles, package SB1) and
+for the alt text of the 3,338 pictures without a library prompt; the one-shot tools
+(`infer-sections`, `alt-texts`) were deleted after the import (2026-11-28). New templates carry
+their kinds, page roles and alt text from the start (Authoring); the validator holds them to it.
+`tools/render.mjs --roles` draws roles and kinds over the render.
 
 #### Bands
 
@@ -489,9 +489,8 @@ With the four new kinds only, about 800 pages go to AI for bands (the larger fig
   the rules (`RULES.md`).
 - **What Dot returns:** one JSONL line per band `{"t": "<template>", "p": "<page>", "b":
 "<band id>", "k": "<kind>"}` and per page `{"t", "p", "role"}`; nothing else.
-- **Import** (`tools/infer-sections.mjs apply <file.jsonl>`): checks every line (known ids,
-  known values) and writes only `section` and `role`, keeping every other byte, like
-  `tools/uses.mjs apply`.
+- **Import** (done, 2026-11-28): every line checked (known ids, known values), only `section`
+  and `role` written, every other byte kept, like `tools/uses.mjs apply`.
 - Batch: about 800 pages ≈ 3 shards of 300 pages; one Dot run.
 
 #### Alt text
@@ -506,18 +505,16 @@ With the four new kinds only, about 800 pages go to AI for bands (the larger fig
 ### Checks
 
 In the validator (`validate-rules.mjs`, `packages/artboard/src/template-rules/semantic-rules.mjs`),
-on website templates. They are errors since the relabelling ran over every template (owner
-decision, 2026-11-27: no compatibility period; the retired page roles are refused); the alt text
-checks are notes (code `semantics`) until every picture has its alt text (`tools/alt-texts.mjs`),
-then errors too:
+on website templates, all errors since the labelling and the alt text ran over every template
+(owner decision, 2026-11-27: no compatibility period; the retired page roles are refused):
 
 - every top-level band of a website page (a group with content; a divider is decoration) is a
   `section` group with a kind;
 - the `nav` band is the first band (or inside it, as a header drawn over the hero), the `footer`
-  band the last; a page without a header or a footer is a design to finish (a note);
+  band the last; a page has a header and a footer;
 - exactly one `title` per page (heading levels are derived and never skip, by construction:
   `headingLevels` in `export/html/semantic-headings.ts`);
-- every `picture` has a non-empty `alt`; a decorative picture has none (notes for now);
+- every `picture` has a non-empty `alt`; a decorative picture has none;
 - a `collection` holds at least 2 `item`s (exists); an `item` in a `posts` band has a `heading`
   and a `date`;
 - page roles come from the website list; at most one `article`, one `archive` and one `not-found` page;
@@ -584,11 +581,7 @@ Owner decisions, 2026-11-27, on the open questions; each follows the recommendat
 
 Test names (the files are named when the tests are written). Existing ones:
 `packages/templates/src/roles-validate.test.ts` (`website bands carry kinds and every content
-picture has alt text (notes for now)`, `page roles take the merged website list`),
-`packages/templates/tools/infer-sections.test.mjs` (`infer-sections keeps authored kinds and
-every other byte`, `a second write changes nothing`, `the one-band page is split into its
-frames`, `a stage page is skipped`, `pricing becomes services and blog is relabelled by
-content`, `apply refuses an unknown band id and writes nothing`),
+picture has alt text`, `page roles take the merged website list`),
 `packages/artboard/src/site/role-styles.test.ts` (`the post collection is the article pages
 with post metadata, newest first, no drafts`), `packages/artboard/src/export/glad-files.test.ts`
 (`a .glad with the new roles is schema 6.1 and keeps alt, post and the standard pages`).
