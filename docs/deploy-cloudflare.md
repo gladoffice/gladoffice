@@ -160,7 +160,12 @@ route answers.
 
 Deploy them in this order, because each site the main site points at must exist first:
 `font0` → `font1` → `img0` → `img1` → `img2` → `tmpl0` → `thumb0` → `preview0` →
-`usercontent`. For each one:
+`usercontent`.
+
+Create the Pages projects and custom domains for `img2` and `font1` before the first deploy
+that needs them. New pictures are named `img2-…` (`NEW_PICTURE_SITE`), so a template that
+uses one points at `img2.gladoffice.com`. Until a template does, `dist-img2/` holds only
+its `_headers`.
 
 Always upload the `dist-tmpl/` of the build in step 5, from the commit you deploy; never an
 older `dist-tmpl/` left on the machine. A stale one carries template text that the sources

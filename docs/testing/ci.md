@@ -29,7 +29,7 @@ can:
 
 - `ci.yml` › `checks`: `bun run licenses`, `cargo deny check licenses` (spreadsheet engine),
   `format:check`, `check:theme-colors`, `check:core-env`, `check:file-size`,
-  `check:duplicates`, `check:skill-version`, `check:binaries`, `check:english-comments`,
+  `check:duplicates`, `check:skill-version`, `check:binaries`, `check:picture-sites`, `check:english-comments`,
   `check:shortcut-notation`, `check:imports`, `check:layers`, `check:cycles`, `lint` (Oxlint for
   TypeScript and JavaScript, then ESLint for every `.svelte` file), the committed docx fixtures
   against their generator, `check:dead-code`. The changed-file checks compare with the pull
@@ -385,7 +385,7 @@ bun run test:affected -- --run   # runs the unit checks
 # the push tier's checks and unit tests (ci.yml)
 bun run format:check             # the files changed since the merge base with next, and the working tree's
 bun run licenses && bun run check:theme-colors && bun run check:core-env && bun run check:file-size \
-  && bun run check:skill-version && bun run check:binaries && bun run check:english-comments \
+  && bun run check:skill-version && bun run check:binaries && bun run check:picture-sites && bun run check:english-comments \
   && bun run check:shortcut-notation && bun run check:imports && bun run check:layers && bun run check:cycles && bun run check:duplicates
 bun run lint && bun run typecheck:all
 bun run fixtures && git diff --exit-code -- fixtures/generated
