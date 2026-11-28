@@ -35,13 +35,15 @@ as names, unrelated to the file's `schema`.
 surface prints and takes (`music_read`, `setBarNotes`; Op catalog): one grammar for the
 file, the CLI, MCP and the in-app AI (owner decision, 2026-11-25).
 
-**Versions** (the rule of [docs/format/README.md](../../format/README.md), Versions and
-extensions). `schema` is the major version and an optional `minor` (a whole number,
-absent = 0) the minor one; this version is **2.0** and writes no `minor`.
+**Versions.** Like `.gladdoc`, `.gladsheet` and the SVG editor, `.gladmusic` uses
+`readVersion` from `@gladoffice/gladformat` ([Versions and extensions](../../format/README.md)).
+`schema` is the major version. This version writes **2.0** and omits `minor`.
 
-- A `schema` above 2 is refused: "made by a newer GladOffice (file schema N; this version
-  reads 2). Update GladOffice to open it." A `schema` below 2 (or not a number) is refused:
-  "unsupported schema version N (this app reads 2)".
+- A higher major version is refused. For `"schema": 3`, the message is "this song was made
+  with a newer GladOffice (schema 3; this version reads 2)". A lower major version gives
+  "schema is not 2". A missing or non-integer schema gives "schema is not a number".
+- An absent `minor` reads as 0. A negative or non-integer minor gives "minor is not a whole
+  number of 0 or more".
 - `schema` 2 with a `minor` above 0 opens with what this version does not know ignored:
   unknown keys anywhere and unknown marks in the strings (a mark that is not in this
   version's grammar; an unknown `name=value` token in a bar string). `readMusicFile` says
@@ -59,7 +61,8 @@ The envelope has a JSON Schema (2020-12), `gladmusicSchema()` in
 structure and value types; the strings inside are checked by the grammar and the gate.
 
 Tests (`packages/music-core/tests/file-version.test.ts`): `a newer major is refused and an
-older schema is refused`, `a newer minor opens with unknown keys and marks ignored and says
+older schema is refused`, `gladmusic refuses and accepts versions exactly as readVersion does`,
+`a newer minor opens with unknown keys and marks ignored and says
 so`, `unknown keys stay errors at minor 0`, `the JSON Schema accepts every library piece
 and the spec's examples and refuses a broken envelope`, `a bar added on one branch and a
 track added on another merge in git into a valid file`; (`tools/tests/gladmusic-schema1.test.mjs`):

@@ -327,7 +327,7 @@ describe('gladmusic compact text', () => {
 
   it('a JSON score of the old layout is refused', () => {
     const old = { ...newScore(), schema: 1 }
-    expect(() => parseMusicFile(JSON.stringify(old))).toThrow(/unsupported schema version 1/)
+    expect(() => parseMusicFile(JSON.stringify(old))).toThrow(/schema is not 2/)
     expect(() => parseMusicFile(JSON.stringify({ ...newScore() }))).toThrow(
       /sections\[0\]\.bars\[0\]\.chords: "chords" is not a track/,
     )

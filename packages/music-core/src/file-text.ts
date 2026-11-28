@@ -5,6 +5,7 @@
  * text into the score model without the strict gate (`parseMusicFile` in file.ts adds it);
  * `writeMusicText` writes a score in the file's fixed order and layout.
  */
+import { readVersion } from '@gladoffice/gladformat/version'
 import {
   ARTICULATIONS,
   DYNAMICS,
@@ -872,25 +873,6 @@ function readOverrides(value: unknown, path: string): PatternOverrides {
   )
 }
 
-/** The version a file states: refused unless this app opens it (format-ops.md, Versions). */
-function fileVersion(raw: Record<string, unknown>): number {
-  const { schema, minor } = raw
-  if (typeof schema === 'number' && schema > FILE_SCHEMA)
-    throw new MusicFileError(
-      `made by a newer GladOffice (file schema ${schema}; this version reads ${FILE_SCHEMA}). Update GladOffice to open it.`,
-      'schema',
-    )
-  if (schema !== FILE_SCHEMA)
-    throw new MusicFileError(
-      `unsupported schema version ${JSON.stringify(schema)} (this app reads ${FILE_SCHEMA})`,
-      'schema',
-    )
-  if (minor === undefined) return 0
-  if (typeof minor !== 'number' || !Number.isInteger(minor) || minor < 0)
-    throw new MusicFileError('expected a whole number, 0 or more', 'minor')
-  return minor
-}
-
 /**
  * The score in a `.gladmusic` text and the file's minor version, read by the grammar but
  * not yet through the strict gate (`readMusicFile`, file.ts). A minor above `FILE_MINOR`
@@ -905,8 +887,15 @@ export function readMusicFileText(input: string): { doc: MusicDoc; minor: number
   }
   if (!isRecord(raw) || raw.format !== 'gladmusic')
     throw new MusicFileError('not a .gladmusic file ("format" must be "gladmusic")', 'format')
-  const minor = fileVersion(raw)
-  const { sections, tracks, minor: _minor, ...rest } = raw
+  const newer = readVersion(
+    raw,
+    { schema: FILE_SCHEMA, minor: FILE_MINOR },
+    'song',
+    (_code, message) => {
+      throw new MusicFileError(message, '')
+    },
+  )
+  const { sections, tracks, minor = 0, ...rest } = raw
   if (!Array.isArray(sections)) throw new MusicFileError('expected an array', 'sections')
   if (!Array.isArray(tracks)) throw new MusicFileError('expected an array', 'tracks')
   tracks.forEach((t, i) => {
@@ -918,7 +907,7 @@ export function readMusicFileText(input: string): { doc: MusicDoc; minor: number
   })
   const kinds = new Map(tracks.filter(isRecord).map((t) => [String(t.id), t.kind]))
   const { format, schema, synth, meta, global, seed, form, master, ...unknown } = rest
-  lenient = minor > FILE_MINOR
+  lenient = newer
   try {
     const doc = {
       format,
@@ -938,7 +927,7 @@ export function readMusicFileText(input: string): { doc: MusicDoc; minor: number
       master,
       ...unknown,
     } as MusicDoc
-    return { doc, minor }
+    return { doc, minor: minor as number }
   } finally {
     lenient = false
   }

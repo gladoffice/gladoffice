@@ -44,6 +44,7 @@ export const PUBLISHABLE = [
   'pptx-ops',
   'pipelines',
   'xlsx-gateway',
+  'gladformat',
   'music-core',
 ]
 

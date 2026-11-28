@@ -1016,6 +1016,7 @@
       "name": "@gladoffice/music-core",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/gladformat": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/zip-gate": "*",
         "@tonaljs/chord": "6.2.1",
