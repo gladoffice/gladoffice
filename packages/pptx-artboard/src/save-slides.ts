@@ -2,7 +2,6 @@
 // Saving onto the original: slide order, layouts, placeholders, connectors, size, new pages and masters (save.ts).
 import {
   masterGraphicsFor,
-  pageContext,
   type ArtboardDocument,
   type CanvasElement,
   type Page,
@@ -21,9 +20,6 @@ import {
   patchedElementXml,
   patchSlideXml,
   reorderElement,
-  setSlideAdvanceTime,
-  setSlideHidden,
-  setSlideNotes,
   setElementConnection,
   setSlideBgGraphicsHidden,
   type OpenedPptx,
@@ -34,11 +30,7 @@ import {
   background,
   backgroundImage,
   writeElements,
-  writeLinks,
-  writeTiming,
-  animatedOf,
-  cameraAnimated,
-  writeTransition,
+  writeSlideSettings,
   type ExportNotice,
   type LoadImage,
   type PlaceholderSlot,
@@ -327,26 +319,7 @@ export async function writeNewPage(
       ? placeholderSlots(opened, index, page)
       : undefined
   const written = await writeElements(opened, index, own, load, notice, pages, slots)
-  writeLinks(opened, index, doc, written)
-  const animated = [
-    ...cameraAnimated(page, pageContext(doc, page), written, (effect) =>
-      notice.push({ page: index, kind: 'animation-effect', element: effect }),
-    ),
-    ...written.flatMap(({ spid, el }) => animatedOf(spid, el)),
-  ]
-  if (animated.length) writeTiming(opened, index, animated, notice)
-  if (page.transition || page.transitionSound)
-    writeTransition(
-      opened,
-      index,
-      page.transition,
-      (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
-      page.transitionSound,
-    )
-  if (page.advanceAfter !== undefined)
-    setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter)
-  if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)
-  if (page.notes) setSlideNotes(opened, index, page.notes)
+  writeSlideSettings(opened, index, doc, page, written, notice)
   return { written, fits }
 }
 

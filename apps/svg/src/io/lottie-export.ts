@@ -423,13 +423,7 @@ function groupItems(
     .reverse()
 }
 
-function nestedNode(
-  id: string,
-  context: ExportContext,
-  ancestors: ReadonlySet<string>,
-): JsonObject | null {
-  const node = context.project.nodes[id]
-  if (!node || ancestors.has(id)) return null
+function skipUnsupportedNode(node: SceneNode, context: ExportContext): boolean {
   if (node.type === 'foreign') {
     warn(
       context,
@@ -437,26 +431,29 @@ function nestedNode(
       'io.lottie.foreignSkipped',
       { node: node.name },
     )
-    return null
+    return true
   }
-  if (node.type === 'text') {
+  if (node.type === 'text' || node.type === 'image') {
+    const type = node.type === 'text' ? 'Text' : 'Image'
     warn(
       context,
-      `Text node “${node.name}” is unsupported by the Lottie subset and was skipped.`,
+      `${type} node “${node.name}” is unsupported by the Lottie subset and was skipped.`,
       'io.lottie.unsupportedNode',
-      { type: 'Text', node: node.name },
+      { type, node: node.name },
     )
-    return null
+    return true
   }
-  if (node.type === 'image') {
-    warn(
-      context,
-      `Image node “${node.name}” is unsupported by the Lottie subset and was skipped.`,
-      'io.lottie.unsupportedNode',
-      { type: 'Image', node: node.name },
-    )
-    return null
-  }
+  return false
+}
+
+function nestedNode(
+  id: string,
+  context: ExportContext,
+  ancestors: ReadonlySet<string>,
+): JsonObject | null {
+  const node = context.project.nodes[id]
+  if (!node || ancestors.has(id)) return null
+  if (skipUnsupportedNode(node, context)) return null
   noteIgnoredAttributes(node, context)
   const nextAncestors = new Set(ancestors).add(id)
   const items =
@@ -478,33 +475,7 @@ function rootLayer(
   context: ExportContext,
   groups: SceneNode[] = [],
 ): JsonObject | null {
-  if (node.type === 'foreign') {
-    warn(
-      context,
-      `Foreign element “${node.name}” is unsupported by the Lottie subset and was skipped.`,
-      'io.lottie.foreignSkipped',
-      { node: node.name },
-    )
-    return null
-  }
-  if (node.type === 'text') {
-    warn(
-      context,
-      `Text node “${node.name}” is unsupported by the Lottie subset and was skipped.`,
-      'io.lottie.unsupportedNode',
-      { type: 'Text', node: node.name },
-    )
-    return null
-  }
-  if (node.type === 'image') {
-    warn(
-      context,
-      `Image node “${node.name}” is unsupported by the Lottie subset and was skipped.`,
-      'io.lottie.unsupportedNode',
-      { type: 'Image', node: node.name },
-    )
-    return null
-  }
+  if (skipUnsupportedNode(node, context)) return null
   noteIgnoredAttributes(node, context)
   const shapes =
     node.type === 'group'

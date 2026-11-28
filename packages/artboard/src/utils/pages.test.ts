@@ -4,12 +4,20 @@ import { describe, expect, it } from 'vitest'
 import {
   categoryOfKind,
   docKindFor,
+  forEachDocumentElement,
   pageHeight,
   remapPageLinks,
   showOrder,
   stepShown,
 } from './pages'
-import { cloneElement, createDocument, createPage, createText, docFromTemplate } from './factory'
+import {
+  cloneElement,
+  createDocument,
+  createGroup,
+  createPage,
+  createText,
+  docFromTemplate,
+} from './factory'
 import { clonePageWithNewIds } from './resize'
 import type { CanvasElement, GroupElement, Page, Template } from '../types'
 import routeSync from './fixtures/route-sync-template.json'
@@ -17,6 +25,20 @@ import routeSync from './fixtures/route-sync-template.json'
 const linkOf = (el: unknown) => (el as { link?: { page?: string } }).link?.page
 
 describe('pages', () => {
+  it('visits groups before their children across pages and then masters', () => {
+    const doc = createDocument({ width: 100, height: 100 })
+    doc.pages[0]!.elements = [
+      createGroup({ id: 'group', children: [createText({ id: 'child' })] }),
+      createText({ id: 'sibling' }),
+    ]
+    doc.pages.push({ ...createPage(), elements: [createText({ id: 'next' })] })
+    const page = { ...createPage(), elements: [createText({ id: 'title' })] }
+    doc.masters = [{ id: 'm', name: 'Master', kind: 'master', page }]
+    const ids: string[] = []
+    forEachDocumentElement(doc, (el) => ids.push(el.id))
+    expect(ids).toEqual(['group', 'child', 'sibling', 'next', 'title'])
+  })
+
   it('uses the page height override, else the document height', () => {
     expect(pageHeight({ height: 900 }, { id: 'p', background: '#fff', elements: [] })).toBe(900)
     expect(

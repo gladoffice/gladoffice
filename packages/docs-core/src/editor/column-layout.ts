@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { Extension } from '@tiptap/core'
-import { Plugin, PluginKey } from '@tiptap/pm/state'
+import { PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import type { EditorView } from '@tiptap/pm/view'
 import { splitFloatStyle } from '../pagination-lines'
 import type { ColumnSplitShape, VerticalBlockSpec } from '../pagination-types'
+import { decorationSetPlugin } from './decoration-set-plugin'
 import { TopLevelPositions } from './top-level-pos'
 import type { LayoutBatch } from './pagination-gaps'
 
@@ -31,24 +32,7 @@ export const ColumnLayoutExtension = Extension.create({
   name: 'columnLayout',
 
   addProseMirrorPlugins() {
-    return [
-      new Plugin<DecorationSet>({
-        key,
-        state: {
-          init: () => DecorationSet.empty,
-          apply(tr, set) {
-            const next = tr.getMeta(key) as DecorationSet | undefined
-            if (next) return next
-            return set.map(tr.mapping, tr.doc)
-          },
-        },
-        props: {
-          decorations(state) {
-            return key.getState(state)
-          },
-        },
-      }),
-    ]
+    return [decorationSetPlugin(key)]
   },
 })
 

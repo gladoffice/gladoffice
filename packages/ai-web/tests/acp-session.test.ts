@@ -7,6 +7,7 @@ import type { AgentHost, AgentHostEvent } from '@gladoffice/platform'
 import { createAcpSession, type AcpSessionOptions } from '../src/acp-session'
 import type { AgentSession, AgentSessionSnapshot } from '../src/agent-session-types'
 import { forgetConfiguration, setConfiguration } from '../src/settings'
+import { editor } from './agent-session-fixtures'
 import { nodeAgentHost, TEST_MCP } from './acp-node-host'
 
 const store = vi.hoisted(() => ({ get: vi.fn(async () => null), set: vi.fn(async () => {}) }))
@@ -82,6 +83,21 @@ describe('acp session', () => {
     expect(echoed).toContain('live_tab_execute')
     expect(echoed).toContain('Standing: be brief.')
     expect(echoed.endsWith('\n\nnew chat words')).toBe(true)
+  })
+
+  it('returns the inspected selection without publishing it during an active run', async () => {
+    const { surface } = editor()
+    const { session } = await open('fake', nodeAgentHost(), { surface })
+    const run = session.send({ text: 'wait' })
+    await vi.waitFor(() => expect(session.snapshot.status).toBe('running'))
+    const before = session.snapshot
+    expect(await session.inspect({ selectionId: 'picked' })).toMatchObject({
+      ok: true,
+      value: { selection: { id: 'picked' } },
+    })
+    expect(session.snapshot).toBe(before)
+    await session.stop()
+    await run
   })
 
   it('acp session asks the panel for permission and answers allow and deny', async () => {

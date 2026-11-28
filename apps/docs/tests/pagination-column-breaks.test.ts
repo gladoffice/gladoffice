@@ -23,6 +23,20 @@ const lineBlock = (top: number, heights: number[], extra?: Partial<BlockBox>): B
 describe('mid-paragraph column breaks (innerColBreaks)', () => {
   const twoCol = [{ contentHeight: 200, forceBreak: false, cols: 2 }]
 
+  it('an overlong keep-next chain moves its head before honoring its trailing column break', () => {
+    const blocks = [
+      lineBlock(0, [40]),
+      lineBlock(40, [60, 60], { keepNext: true, colBreakAfter: true }),
+      lineBlock(160, [50, 50], { keepNext: true }),
+      lineBlock(260, [10]),
+    ]
+    const pages = computeSectionedSlicesF2(blocks, twoCol, 270)
+    expect(pages.map((page) => page.regions![0].columns.map((col) => col.start))).toEqual([
+      [0, 40],
+      [160],
+    ])
+  })
+
   it('a column break inside a paragraph moves the text after it to the next column', () => {
     // 4 lines; the break ends line 2, so lines 3-4 open column 2
     const para = lineBlock(0, [20, 20, 20, 20], { innerColBreaks: [40] })

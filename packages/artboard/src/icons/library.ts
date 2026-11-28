@@ -13,6 +13,7 @@ import type {
   ImageElement,
 } from '../types'
 import { refreshGenerated } from '../utils/generated'
+import { forEachDocumentElement } from '../utils/pages'
 import { LUCIDE_STROKE } from './lucide-stroke'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
@@ -184,18 +185,6 @@ type Load = (
 const iconOf = (el: CanvasElement): GeneratedIcon | null =>
   el.type === 'image' && el.generated?.kind === 'icon' ? el.generated : null
 
-/** every element of the document: pages, masters and layouts, groups included */
-function visit(doc: ArtboardDocument, fn: (el: CanvasElement) => void) {
-  const walk = (els: CanvasElement[]) => {
-    for (const el of els) {
-      fn(el)
-      if (el.type === 'group') walk(el.children)
-    }
-  }
-  for (const page of doc.pages) walk(page.elements)
-  for (const master of doc.masters ?? []) walk(master.page.elements)
-}
-
 /**
  * A new document in which the icons with these ids carry the geometry of their library,
  * name and weight, and a fresh picture. The input is never changed; an icon the loader
@@ -208,7 +197,7 @@ export async function regenerateIcons(
 ): Promise<ArtboardDocument> {
   const wanted = new Set(ids)
   const icons: { id: string; icon: GeneratedIcon }[] = []
-  visit(doc, (el) => {
+  forEachDocumentElement(doc, (el) => {
     const icon = iconOf(el)
     if (icon && wanted.has(el.id)) icons.push({ id: el.id, icon })
   })
@@ -221,7 +210,7 @@ export async function regenerateIcons(
   )
   if (!found.size) return doc
   return produce(doc, (draft) => {
-    visit(draft as ArtboardDocument, (el) => {
+    forEachDocumentElement(draft as ArtboardDocument, (el) => {
       const geometry = found.get(el.id)
       const icon = iconOf(el)
       if (!geometry || !icon) return

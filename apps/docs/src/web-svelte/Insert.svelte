@@ -44,6 +44,7 @@
   import { FEATURE_3D } from '@gladoffice/platform/features'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import type { SvgAsset } from '@gladoffice/svg/samples'
+  import { subscribeEditorChanges } from './subscribe-editor-changes'
   import Icon from './InsertIcon.svelte'
   import Shape from './InsertShapePreview.svelte'
   import Cover from './InsertCoverPreview.svelte'
@@ -190,28 +191,12 @@
     ['ribbonPnBottomCenter', 'footer', 'center'],
     ['ribbonPnBottomRight', 'footer', 'right'],
   ]
-  $effect(() => {
-    const editors = new Set([props.editor, target])
-    const refresh = () => {
-      revision++
-    }
-    for (const editor of editors) {
-      editor.on('transaction', refresh)
-      editor.on('update', refresh)
-      editor.on('destroy', refresh)
-    }
-    return () => {
-      for (const editor of editors) {
-        editor.off('transaction', refresh)
-        editor.off('update', refresh)
-        editor.off('destroy', refresh)
-      }
-    }
-  })
+  function refresh() {
+    revision++
+  }
+  $effect(() => subscribeEditorChanges(props.editor, target, refresh))
   onMount(() => {
-    const unsubscribe = subscribeSubEditorState(() => {
-      revision++
-    })
+    const unsubscribe = subscribeSubEditorState(refresh)
     return () => {
       disposed = true
       unsubscribe()

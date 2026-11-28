@@ -714,6 +714,29 @@ export function computeSectionedSlicesF2(
     const spaceBeforePx = block.spaceBeforePx ?? 0
     const spaceAfterPx = block.spaceAfterPx ?? 0
 
+    const placeParagraph = () => {
+      const view = colView(block)
+      _placeParaBlock(
+        view.block,
+        view.lineBoxes,
+        widowOn,
+        spaceBeforePx,
+        spaceAfterPx,
+        freshColH(),
+        fits,
+        place,
+        colEmpty,
+        advance,
+        curSection,
+        colCount > 1,
+        (y, section) => startPage(breakY(y), section),
+        () => colView(block),
+        colTurn,
+      )
+      queueBreakAfter(block)
+      if (block.colBreakAfter) pendingColBreak = true
+    }
+
     // keepNext chain (a keepNext on the document's last block has no anchor — plain placement)
     // checked before keepLines: Word heading styles carry both, and the chain decides the page push
     // a forced break inside the paragraph overrides keepNext/keepLines (Word
@@ -843,26 +866,7 @@ export function computeSectionedSlicesF2(
       if (!colEmpty()) advance(block.top, curSection)
       if (!block.keepLines) {
         // place the chain head block
-        const view = colView(block)
-        _placeParaBlock(
-          view.block,
-          view.lineBoxes,
-          widowOn,
-          spaceBeforePx,
-          spaceAfterPx,
-          freshColH(),
-          fits,
-          place,
-          colEmpty,
-          advance,
-          curSection,
-          colCount > 1,
-          (y, section) => startPage(breakY(y), section),
-          () => colView(block),
-          colTurn,
-        )
-        queueBreakAfter(block)
-        if (block.colBreakAfter) pendingColBreak = true
+        placeParagraph()
         continue
       }
       // keepLines head falls through to the keepLines branch (must not split)
@@ -911,26 +915,7 @@ export function computeSectionedSlicesF2(
     }
 
     // ordinary block (incl. mid/tail keepNext chain blocks; chain constraints were handled by the chain head)
-    const view = colView(block)
-    _placeParaBlock(
-      view.block,
-      view.lineBoxes,
-      widowOn,
-      spaceBeforePx,
-      spaceAfterPx,
-      freshColH(),
-      fits,
-      place,
-      colEmpty,
-      advance,
-      curSection,
-      colCount > 1,
-      (y, section) => startPage(breakY(y), section),
-      () => colView(block),
-      colTurn,
-    )
-    queueBreakAfter(block)
-    if (block.colBreakAfter) pendingColBreak = true
+    placeParagraph()
   }
 
   // a trailing page break keeps its deliberate blank last page (Word: the final

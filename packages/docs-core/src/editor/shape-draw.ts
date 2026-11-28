@@ -9,15 +9,13 @@
  * same floating-object posOffset attrs the move handle uses.
  */
 import type { Editor } from '@tiptap/core'
-import { resolveDrawRect, shapeClipCss, type DrawRectPx } from '@gladoffice/ui/shape-clip'
+import { listenForShapeDraw, shapeClipCss, type DrawRectPx } from '@gladoffice/ui/shape-clip'
 import { LINE_KINDS } from '@gladoffice/docx-engine'
 import { isStraightLineKind, shapeBackgroundImage } from './shape-svg'
 
 const EMU_PER_PX = 9525
 /** Word's predefined single-click insert size: 1x1 inch. */
 export const DEFAULT_SHAPE_EMU = 914400
-/** Screen-px distance under which a gesture counts as a click, not a drag. */
-const CLICK_THRESHOLD_PX = 3
 
 /**
  * Viewport y where the inserted box's top edge should land. Straight lines
@@ -103,9 +101,6 @@ export function startShapeDrawMode(
   const dom = view.dom as HTMLElement
   dom.classList.add('doc-shape-drawing')
 
-  let start: { x: number; y: number } | null = null
-  let cur: { x: number; y: number } | null = null
-  let shift = false
   let ghost: HTMLDivElement | null = null
 
   // Same zoom handling as the floating-object drag plugin
@@ -116,10 +111,7 @@ export function startShapeDrawMode(
 
   const isLine = prst in LINE_KINDS
 
-  const updateGhost = () => {
-    if (!start || !cur) return
-    if (Math.hypot(cur.x - start.x, cur.y - start.y) <= CLICK_THRESHOLD_PX) return
-    const r = resolveDrawRect(start.x, start.y, cur.x, cur.y, shift)
+  const updateGhost = (r: DrawRectPx) => {
     if (!ghost) {
       ghost = document.createElement('div')
       ghost.style.position = 'fixed'
@@ -204,62 +196,14 @@ export function startShapeDrawMode(
     )
   }
 
-  const onMouseDown = (e: MouseEvent) => {
-    if (!current()) {
-      e.preventDefault()
-      e.stopPropagation()
-      cancel()
-      return
-    }
-    if (e.button !== 0) return
-    e.preventDefault()
-    e.stopPropagation()
-    start = { x: e.clientX, y: e.clientY }
-    cur = { ...start }
-    shift = e.shiftKey
-    window.addEventListener('mousemove', onWinMove, true)
-    window.addEventListener('mouseup', onWinUp, true)
-  }
-  const onWinMove = (e: MouseEvent) => {
-    if (!start) return
-    cur = { x: e.clientX, y: e.clientY }
-    shift = e.shiftKey
-    updateGhost()
-  }
-  const onWinUp = (e: MouseEvent) => {
-    if (!start) return
-    const s = start
-    const isClick = Math.hypot(e.clientX - s.x, e.clientY - s.y) <= CLICK_THRESHOLD_PX
-    const rect = isClick
-      ? { x: s.x, y: s.y, w: 0, h: 0 }
-      : resolveDrawRect(s.x, s.y, e.clientX, e.clientY, e.shiftKey)
-    cleanup()
-    commit(rect, isClick)
-  }
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') {
-      cancel()
-      return
-    }
-    if (e.key === 'Shift' && start) {
-      shift = e.type === 'keydown'
-      updateGhost()
-    }
-  }
-
   const cleanup = () => {
     if (cleaned) return
     cleaned = true
     if (cancelStore()[CANCEL_KEY] === cancel) delete cancelStore()[CANCEL_KEY]
     dom.classList.remove('doc-shape-drawing')
-    dom.removeEventListener('mousedown', onMouseDown, true)
-    window.removeEventListener('mousemove', onWinMove, true)
-    window.removeEventListener('mouseup', onWinUp, true)
-    window.removeEventListener('keydown', onKey, true)
-    window.removeEventListener('keyup', onKey, true)
+    stopListening()
     ghost?.remove()
     ghost = null
-    start = null
   }
 
   const cancel = () => {
@@ -267,9 +211,15 @@ export function startShapeDrawMode(
     cleanup()
   }
 
-  dom.addEventListener('mousedown', onMouseDown, true)
-  window.addEventListener('keydown', onKey, true)
-  window.addEventListener('keyup', onKey, true)
+  const stopListening = listenForShapeDraw(dom, window, {
+    isCurrent: current,
+    preview: updateGhost,
+    finish(rect, isClick) {
+      cleanup()
+      commit(rect, isClick)
+    },
+    cancel,
+  })
   cancelStore()[CANCEL_KEY] = cancel
   return cancel
 }

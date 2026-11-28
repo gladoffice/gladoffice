@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // The Word document as HTML and Markdown for export and preview, and filling it from HTML (docx.ts).
+import { romanNumeral } from '@gladoffice/artboard/utils/roman'
 import type { NoteKind } from '@gladoffice/docs-core/ai/note-ops'
 import { CliError, EXIT } from '../result'
 import { escapeMarkup } from '@gladoffice/platform/escape'
@@ -27,32 +28,6 @@ interface ExportHtmlOptions {
   images?: boolean
 }
 
-const ROMAN: Array<[number, string]> = [
-  [1000, 'm'],
-  [900, 'cm'],
-  [500, 'd'],
-  [400, 'cd'],
-  [100, 'c'],
-  [90, 'xc'],
-  [50, 'l'],
-  [40, 'xl'],
-  [10, 'x'],
-  [9, 'ix'],
-  [5, 'v'],
-  [4, 'iv'],
-  [1, 'i'],
-]
-const roman = (n: number): string => {
-  let out = ''
-  for (const [value, digits] of ROMAN) {
-    while (n >= value) {
-      out += digits
-      n -= value
-    }
-  }
-  return out
-}
-
 /** The Markdown placeholder of a note label; letters and digits only, so no converter escapes it. */
 const noteMarker = (label: string): string => `GLADNOTE${label}Z`
 
@@ -77,7 +52,7 @@ export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): E
     let label = labels.get(key)
     if (!label) {
       count[k]++
-      label = k === 'endnote' ? roman(count[k]) : String(count[k])
+      label = k === 'endnote' ? romanNumeral(count[k]) : String(count[k])
       labels.set(key, label)
     }
     return opts.notes === 'markers'

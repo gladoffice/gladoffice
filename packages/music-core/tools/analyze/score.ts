@@ -19,13 +19,15 @@ import { appendFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { defaultParams, type InstrumentPreset } from '../../src'
 import { renderVoice } from '../../src/synth/instruments'
-import { biquad } from '../../src/synth/instruments/voice'
 import { mulberry32 } from '../../src/synth/prng'
 import { loadDataFromDisk } from '../../src/synth/data-disk'
 import { SR, VELOCITY, corpusAudio, corpusIndex, soundingSeconds, SAMPLES } from './audio'
 
 export { soundingSeconds }
 import { melFilters, stft } from './dsp'
+import { measureDistance, type Distance } from './spectral-distance'
+
+export type { Distance }
 
 export const SCORES = join(SAMPLES, 'scores')
 
@@ -33,8 +35,6 @@ const SIZE = 2048
 const HOP = 512
 const BANDS = 40
 const COEFFICIENTS = 13
-/** spectra this far below the reference's loudest frame count as this floor */
-const FLOOR_DB = 60
 
 const filters = melFilters(BANDS, SIZE, SR)
 
@@ -60,63 +60,9 @@ function mfcc(frame: Float64Array): Float64Array {
   return out
 }
 
-const rmsOf = (x: Float64Array) => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length) || 1
-
-export interface Distance {
-  /** mean RMS difference of the log-mel spectra per frame, dB */
-  envelope: number
-  /** mean Euclidean distance of MFCC 1-12 per frame (dB-scaled cepstrum) */
-  mfcc: number
-}
-
 /** Distance of `render` from `reference` over their first `seconds`, both from onset. */
 export function distance(render: Float64Array, reference: Float64Array, seconds = 3): Distance {
-  const n = Math.min(Math.round(seconds * SR), reference.length)
-  // 4th-order highpass at 25 Hz: subsonic drift in a recording must not set its level
-  const a = render.slice(0, n)
-  const b = reference.slice(0, n)
-  for (const x of [a, b])
-    for (let pass = 0; pass < 2; pass++) biquad(x, 'highpass', 25, Math.SQRT1_2, SR)
-  const ga = 1 / rmsOf(a)
-  const gb = 1 / rmsOf(b)
-  const frames = Math.max(1, Math.floor(n / HOP))
-  const ma = melDb(
-    Float64Array.from(a, (v) => v * ga),
-    frames,
-  )
-  const mb = melDb(
-    Float64Array.from(b, (v) => v * gb),
-    frames,
-  )
-  let top = -Infinity
-  for (const f of mb) for (const v of f) top = Math.max(top, v)
-  // per band, the reference's hiss (its 10th-percentile level) + 3 dB, or 60 dB below its
-  // peak if that is higher: a clean render is not penalised for the recording's noise
-  const floors = Float64Array.from({ length: BANDS }, (_, k) => {
-    const levels = mb.map((f) => f[k]!).sort((x, y) => x - y)
-    return Math.max(top - FLOOR_DB, levels[Math.floor(levels.length * 0.1)]! + 3)
-  })
-  // frames weigh by the reference's loudness above the floor, so the attack and the
-  // body of the note count more than a quiet tail
-  let envelope = 0
-  let cepstral = 0
-  let total = 0
-  for (let t = 0; t < frames; t++) {
-    const fa = ma[t]!.map((v, k) => Math.max(v, floors[k]!))
-    const fb = mb[t]!.map((v, k) => Math.max(v, floors[k]!))
-    const weight = Math.max(...mb[t]!.map((v, k) => v - floors[k]!))
-    if (weight <= 0) continue
-    let s = 0
-    for (let k = 0; k < BANDS; k++) s += (fa[k]! - fb[k]!) ** 2
-    envelope += weight * Math.sqrt(s / BANDS)
-    const ca = mfcc(fa)
-    const cb = mfcc(fb)
-    let c = 0
-    for (let k = 0; k < ca.length; k++) c += (ca[k]! - cb[k]!) ** 2
-    cepstral += weight * Math.sqrt(c)
-    total += weight
-  }
-  return { envelope: envelope / (total || 1), mfcc: cepstral / (total || 1) }
+  return measureDistance(render, reference, seconds, melDb, mfcc)
 }
 
 /** the spectral models load on the first render, so tools that only cut audio never need them */

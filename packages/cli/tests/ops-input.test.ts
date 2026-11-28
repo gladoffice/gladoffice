@@ -4,8 +4,15 @@ import { closeSync, mkdtempSync, openSync, rmSync, truncateSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, afterAll } from 'vitest'
+import { parseOps } from '../src/formats/pptx'
 import { MAX_TRANSFER_BYTES } from '../src/mcp/files'
-import { MAX_OPS_BYTES, readOpsInput, readOpsStream } from '../src/ops-input'
+import {
+  MAX_OPS_BYTES,
+  parseOpsArray,
+  parseOpsJson,
+  readOpsInput,
+  readOpsStream,
+} from '../src/ops-input'
 import { EXIT } from '../src/result'
 
 const tempDirs: string[] = []
@@ -93,4 +100,46 @@ describe('readOpsInput size cap', () => {
     expect(r.text).toBe('{"ops":[]}')
     expect(r.source).toBe(file)
   })
+})
+
+it('reads plain and wrapped ops and reports malformed JSON with its source', () => {
+  const ops = [{ op: 'addBlankSlide' }]
+  const malformed = '{'
+  let detail = ''
+  try {
+    JSON.parse(malformed)
+  } catch (err) {
+    detail = (err as Error).message
+  }
+  for (const parse of [parseOpsArray, parseOps]) {
+    expect(parse(JSON.stringify(ops), 'stdin')).toEqual(ops)
+    expect(parse(JSON.stringify({ ops }), 'stdin')).toEqual(ops)
+    expect(() => parse(malformed, 'stdin')).toThrow(
+      expect.objectContaining({
+        code: 'invalid_json',
+        exitCode: EXIT.usage,
+        message: `stdin: not valid JSON (${detail})`,
+      }),
+    )
+  }
+})
+
+it('preserves the different batch validation rules for slides and other formats', () => {
+  expect(parseOps('{"ops":[]}', 'batch')).toEqual([])
+  expect(parseOpsArray('[null]', 'batch')).toEqual([null])
+  for (const [parse, input, message] of [
+    [parseOpsArray, '[]', 'batch: expected a non-empty array of ops'],
+    [parseOpsArray, '{}', 'batch: expected a non-empty array of ops'],
+    [parseOps, '{}', 'batch: expected an array of ops or { "ops": [...] }'],
+    [parseOps, '[null]', 'batch: ops[0] must be an object with a string "op"'],
+  ] as const) {
+    expect(() => parse(input, 'batch')).toThrow(
+      expect.objectContaining({ code: 'invalid_argument', exitCode: EXIT.usage, message }),
+    )
+  }
+})
+
+it('distinguishes a missing ops array from an empty one', () => {
+  expect(parseOpsJson('{"ops":null}', 'stdin')).toBeNull()
+  expect(parseOpsJson('{"ops":[]}', 'stdin')).toEqual([])
 })

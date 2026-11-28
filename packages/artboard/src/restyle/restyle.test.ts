@@ -13,7 +13,7 @@ import type {
   ImageElement,
   TextElement,
 } from '../types'
-import { createDocument, createPage, createText } from '../utils/factory'
+import { createDocument, createGroup, createPage, createText } from '../utils/factory'
 import { createIconImage } from '../utils/generated'
 import type { StylePickerService } from '../stylepicker/types'
 import { createTable } from '../utils/table'
@@ -142,6 +142,22 @@ describe('refit from nominal sizes', () => {
 })
 
 describe('the refit list', () => {
+  it('restyles text and icons inside a master page group', async () => {
+    const doc = sample()
+    const page = createPage()
+    const caption = createText({ text: 'Master caption', fontScale: 0.5 })
+    const star = icon('master-star', 'star')
+    page.elements = [createGroup({ children: [caption, star] })]
+    doc.masters = [{ id: 'm', name: 'Master', kind: 'master', page }]
+
+    const options = { ...deps(), measurer: async () => undefined }
+    const done = await finishRestyle({ doc, refit: [caption.id], reicon: [star.id] }, options)
+    const master = done.doc.masters![0]!.page
+    expect(options.loadFonts).toHaveBeenCalledWith([caption])
+    expect(findElement(master, caption.id)).not.toHaveProperty('fontScale')
+    expect(findElement(master, star.id)).toMatchObject({ generated: { markup: STAR.markup } })
+  })
+
   it('refit skips table ids and fits text copies like other texts', async () => {
     // the engine's refit list may name tables (their cells' fonts changed) and text copies
     const doc = createDocument({ width: 1000, height: 800 })

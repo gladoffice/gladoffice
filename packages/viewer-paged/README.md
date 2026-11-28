@@ -12,6 +12,7 @@ decoder (`@gladoffice/djvu`) in a worker; Save As PDF and PNG. PDFs are not open
   the viewer and then the format's reader load on use.
 - `./xps-read`: the XPS package without a DOM (`src/xps/package.ts`).
 - `./reader`: what the agent reads (`info`, `page:<n>` text); DOM-free.
+- `./xml-tree`: the forgiving XML tree reader the XPS reader and the CLI's EPUB reader share (`parseXmlTree`, `elements`).
 
 The CLI's `paged_read` uses `./reader` and `./xps-read`.
 

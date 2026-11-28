@@ -5,6 +5,7 @@
      our own host with its progress; when the files are not published the list says so. -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { LibraryGrid } from './grid-navigation.svelte'
   import { format, type Lang, type Params } from '@gladoffice/i18n'
   import { normalize, thumbUrl } from '@gladoffice/model-library'
   import {
@@ -43,12 +44,11 @@
   let phase = $state<'loading' | 'ready' | 'unavailable' | 'failed'>('loading')
   let query = $state('')
   let category = $state<SceneCategory | ''>('')
-  let active = $state(0)
   let broken = $state.raw<ReadonlySet<string>>(new Set())
   let opening = $state.raw<{ entry: SceneEntry; progress: number } | null>(null)
   let failure = $state('')
   let box: HTMLInputElement | undefined = $state()
-  let grid: HTMLDivElement | undefined = $state()
+  const grid = new LibraryGrid()
   let dialog: HTMLDivElement | undefined = $state()
   let aborter: AbortController | null = null
 
@@ -98,38 +98,8 @@
   // a new search starts at the first scene
   $effect(() => {
     void [query, category]
-    untrack(() => (active = 0))
+    untrack(() => (grid.active = 0))
   })
-
-  /** tiles in the grid's first row: how far Up and Down move */
-  function columns(): number {
-    const tiles = grid ? [...grid.querySelectorAll<HTMLElement>('[data-scene-item]')] : []
-    const top = tiles[0]?.getBoundingClientRect().top
-    return Math.max(1, tiles.filter((tile) => tile.getBoundingClientRect().top === top).length)
-  }
-
-  function focusTile(index: number) {
-    if (!results.length) return
-    active = Math.max(0, Math.min(results.length - 1, index))
-    queueMicrotask(() =>
-      grid?.querySelector<HTMLElement>(`[data-scene-index="${active}"]`)?.focus(),
-    )
-  }
-
-  function onGridKey(event: KeyboardEvent) {
-    const moves: Record<string, number> = {
-      ArrowRight: 1,
-      ArrowLeft: -1,
-      ArrowDown: columns(),
-      ArrowUp: -columns(),
-    }
-    if (event.key in moves) focusTile(active + moves[event.key]!)
-    else if (event.key === 'Home') focusTile(0)
-    else if (event.key === 'End') focusTile(results.length - 1)
-    else if (event.key === 'Enter' && results[active]) void pick(results[active]!)
-    else return
-    event.preventDefault()
-  }
 
   async function pick(entry: SceneEntry) {
     if (opening) return
@@ -138,7 +108,8 @@
     // the chosen tile stays enabled and keeps (or takes) the focus, so Escape still reaches
     // the dialog and cancels the download; the other tiles wait
     const index = results.indexOf(entry)
-    if (index >= 0 && !dialog?.contains(document.activeElement)) focusTile(index)
+    if (index >= 0 && !dialog?.contains(document.activeElement))
+      grid.focusTile(index, results.length)
     const signal = (aborter = new AbortController()).signal
     try {
       const bytes = await fetchModel(
@@ -219,12 +190,12 @@
     </div>
     {#if phase === 'ready'}
       <div
-        bind:this={grid}
+        bind:this={grid.element}
         class="s3l-grid"
         role="listbox"
         aria-label={strings.scenesTitle}
         tabindex="-1"
-        onkeydown={onGridKey}
+        onkeydown={(event) => grid.onKey(event, results, pick)}
         data-scenes-grid
       >
         {#each results as entry, index (entry.id)}
@@ -232,12 +203,12 @@
             type="button"
             class="s3l-item"
             role="option"
-            aria-selected={index === active}
-            tabindex={index === active ? 0 : -1}
+            aria-selected={index === grid.active}
+            tabindex={index === grid.active ? 0 : -1}
             title={entry.name}
             disabled={!!opening && opening.entry.id !== entry.id}
             aria-busy={opening?.entry.id === entry.id ? 'true' : undefined}
-            onfocus={() => (active = index)}
+            onfocus={() => (grid.active = index)}
             onclick={() => void pick(entry)}
             data-scene-item={entry.id}
             data-scene-index={index}

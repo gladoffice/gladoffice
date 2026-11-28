@@ -769,6 +769,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [x] Renamed to GladOffice; `.glad`; fonts site `font0` (2026-10-15) — commit: 3d1dc067e3
 - [x] About and Privacy pages (2026-10-15) — commit: c565a7075b
 - [x] Template text in es, ja and ko (2026-10-15) — commit: 040536eefa
+- [x] Duplicate headroom (2026-11-28; branch chore/dedupe-headroom from fix/b39-integration; spec: docs/spec/quality.md, One copy of each job): code duplication 0.08 % to 0.03 % (limit stays 0.08 %): 24 clones in our own packages moved into one helper each and the copies deleted; left: the city and place name tables of `stage/space/city-names` and `place-names` (ms, id, vi against en and each other, about 490 lines) are dictionary-like data and were not touched, and `clampCamera` in `artboard/src/model3d/glad.ts` still copies `scene3d-core/src/embed/camera.ts` (importing it would load scene3d-core on first open)
 
 ## Beta release
 

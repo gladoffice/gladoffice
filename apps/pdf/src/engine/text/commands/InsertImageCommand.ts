@@ -5,7 +5,7 @@ import type { Command } from '@/engine/text/commands/Command';
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import { ImageObject } from '@/engine/text/model/ImageObject';
 import type { Affine } from '@/engine/text/types';
-import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
+import { readMatrix } from '@/engine/text/pdfium/PdfiumTextReader';
 import { counterPageRotation, rotateObjectAbout } from '@/engine/text/commands/editTextHelpers';
 import { imageMatrixBounds } from '@/engine/text/model/affine';
 import { embedBitmapImageOnPage, embedJpegImageOnPage } from '@/engine/text/pdfiumBitmapUtils';
@@ -172,25 +172,5 @@ export class InsertImageCommand implements Command {
     }
     page.markDirty();
     page.markNeedsGenerate();
-  }
-}
-
-/** Read an object's current matrix so the model stays in lock-step with PDFium. */
-function readMatrix(m: WrappedPdfiumModule, objPtr: number): Affine {
-  // FS_MATRIX: { a, b, c, d, e, f } as floats.
-  const buf = m.pdfium.wasmExports.malloc(6 * 4);
-  try {
-    const ok = m.FPDFPageObj_GetMatrix(objPtr, buf);
-    if (!ok) return { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
-    return {
-      a: m.pdfium.getValue(buf, 'float'),
-      b: m.pdfium.getValue(buf + 4, 'float'),
-      c: m.pdfium.getValue(buf + 8, 'float'),
-      d: m.pdfium.getValue(buf + 12, 'float'),
-      e: m.pdfium.getValue(buf + 16, 'float'),
-      f: m.pdfium.getValue(buf + 20, 'float'),
-    };
-  } finally {
-    m.pdfium.wasmExports.free(buf);
   }
 }

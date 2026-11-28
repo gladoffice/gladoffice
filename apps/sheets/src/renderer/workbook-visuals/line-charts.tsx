@@ -45,23 +45,7 @@ import {
 } from './chart-parts'
 import { truncateLabel } from './scatter-pie'
 
-export function LineChart({
-  seriesList,
-  axisTitles,
-  dataLabels,
-  grouping,
-  gridlines,
-  valueAxis,
-  categoryFormat,
-  categoryHidden = false,
-  lineMarkers,
-  dispBlanksAs,
-  textBox,
-  categoryAxis,
-  plotAreaFill,
-  onElement,
-  selectedEl,
-}: {
+interface LineAreaChartProps extends ChartElementProps {
   readonly seriesList: readonly ChartSeries[]
   readonly axisTitles?: ChartAxisTitles
   readonly dataLabels?: ChartDataLabels
@@ -70,12 +54,109 @@ export function LineChart({
   readonly valueAxis?: ChartValueAxis
   readonly categoryFormat?: string | undefined
   readonly categoryHidden?: boolean | undefined
-  readonly lineMarkers?: boolean | undefined
-  readonly dispBlanksAs?: ChartMetadata['dispBlanksAs']
   readonly textBox?: ChartTextBox | undefined
   readonly categoryAxis?: ChartAxisText | undefined
   readonly plotAreaFill?: string | undefined
-} & ChartElementProps): React.JSX.Element {
+}
+
+function lineChartLayout(
+  { categoryAxis, valueAxis, textBox, axisTitles }: LineAreaChartProps,
+  primary: ChartSeries,
+  categories: string[],
+  bounds: ReturnType<typeof axisBounds>,
+  isPercent: boolean,
+  shiftBottomTitle: boolean,
+) {
+  const numberFormat = isPercent ? '0%' : (valueAxis?.numFmt ?? primary.numberFormat)
+  const layoutFor = (viewBoxHeight: number): { unit: number; extra: number } =>
+    valueAxisLayout(
+      textBox,
+      viewBoxHeight,
+      valueLabelEm(bounds.ticks, valueAxis?.displayUnit, numberFormat, valueAxis?.hidden === true),
+      valueAxis?.labelSize ?? AXIS_LABEL_PT,
+      axisSideReservePt(
+        axisTitles?.value,
+        valueAxis?.displayUnitLabel,
+        valueAxis?.titleSize ?? AXIS_TITLE_PT,
+        valueAxis?.labelSize ?? AXIS_LABEL_PT,
+      ),
+    )
+  const catPt = categoryAxis?.labelSize ?? AXIS_LABEL_PT
+  const slotWidth = 500 / Math.max(1, primary.values.length - 1)
+  const baseUnit = layoutFor(320).unit
+  const bottom = bottomAxisLayout(
+    categoryTicksWrap(categories, primary.values.length, slotWidth, CHAR_EM * catPt * baseUnit),
+    Boolean(axisTitles?.category),
+    shiftBottomTitle,
+    catPt * baseUnit,
+    (categoryAxis?.titleSize ?? AXIS_TITLE_PT) * baseUnit,
+  )
+  const { unit, extra } = layoutFor(bottom.viewBoxHeight)
+  return { bottom, unit, extra, catFont: catPt * unit, numberFormat }
+}
+
+function LineChartFrame({
+  chart: { categoryAxis, valueAxis, gridlines, plotAreaFill, onElement },
+  layout: { unit, extra, bottom, numberFormat },
+  bounds,
+  isPercent,
+  children,
+}: {
+  chart: LineAreaChartProps
+  layout: ReturnType<typeof lineChartLayout>
+  bounds: ReturnType<typeof axisBounds>
+  isPercent: boolean
+  children: React.ReactNode
+}): React.JSX.Element {
+  return (
+    <svg
+      className="chart-svg"
+      viewBox={`${-extra} 0 ${600 + extra} ${bottom.viewBoxHeight}`}
+      role="img"
+      style={chartTextStyle(unit, categoryAxis, valueAxis)}
+    >
+      {plotAreaFill && <rect x="58" y="40" width="522" height="240" fill={plotAreaFill} />}
+      <VerticalAxis
+        minimum={bounds.min}
+        maximum={bounds.max}
+        ticks={isPercent ? undefined : bounds.ticks}
+        numberFormat={numberFormat}
+        showGridlines={gridlines !== false}
+        hideLabels={valueAxis?.hidden === true}
+        displayUnit={valueAxis?.displayUnit}
+        onSelect={
+          onElement
+            ? (event) => {
+                event.stopPropagation()
+                onElement({ kind: 'value-axis' })
+              }
+            : undefined
+        }
+      />
+      {children}
+    </svg>
+  )
+}
+
+export function LineChart(
+  props: LineAreaChartProps & {
+    readonly lineMarkers?: boolean | undefined
+    readonly dispBlanksAs?: ChartMetadata['dispBlanksAs']
+  },
+): React.JSX.Element {
+  const {
+    seriesList,
+    axisTitles,
+    dataLabels,
+    grouping,
+    valueAxis,
+    categoryFormat,
+    categoryHidden = false,
+    lineMarkers,
+    dispBlanksAs,
+    onElement,
+    selectedEl,
+  } = props
   const primary = seriesList[0]
   if (!primary) return <></>
   const isStacked =
@@ -129,68 +210,10 @@ export function LineChart({
   // The group band occupies y 284-314; a bottom axis title moves below it
   // on an extended canvas instead of overprinting.
   const shiftBottomTitle = categoryGroups.length > 0 && Boolean(axisTitles?.category)
-  const lineNumberFormat = isPercent ? '0%' : (valueAxis?.numFmt ?? primary.numberFormat)
-  const layoutFor = (viewBoxHeight: number): { unit: number; extra: number } =>
-    valueAxisLayout(
-      textBox,
-      viewBoxHeight,
-      valueLabelEm(
-        bounds.ticks,
-        valueAxis?.displayUnit,
-        lineNumberFormat,
-        valueAxis?.hidden === true,
-      ),
-      valueAxis?.labelSize ?? AXIS_LABEL_PT,
-      axisSideReservePt(
-        axisTitles?.value,
-        valueAxis?.displayUnitLabel,
-        valueAxis?.titleSize ?? AXIS_TITLE_PT,
-        valueAxis?.labelSize ?? AXIS_LABEL_PT,
-      ),
-    )
-  const catPt = categoryAxis?.labelSize ?? AXIS_LABEL_PT
-  const slotWidth = 500 / Math.max(1, count)
-  const bottom = bottomAxisLayout(
-    categoryTicksWrap(
-      categories,
-      primary.values.length,
-      slotWidth,
-      CHAR_EM * catPt * layoutFor(320).unit,
-    ),
-    Boolean(axisTitles?.category),
-    shiftBottomTitle,
-    catPt * layoutFor(320).unit,
-    (categoryAxis?.titleSize ?? AXIS_TITLE_PT) * layoutFor(320).unit,
-  )
-  const viewBoxHeight = bottom.viewBoxHeight
-  const { unit, extra } = layoutFor(viewBoxHeight)
-  const catFont = catPt * unit
-  const textStyle = chartTextStyle(unit, categoryAxis, valueAxis)
+  const layout = lineChartLayout(props, primary, categories, bounds, isPercent, shiftBottomTitle)
+  const { unit, extra, catFont, bottom } = layout
   return (
-    <svg
-      className="chart-svg"
-      viewBox={`${-extra} 0 ${600 + extra} ${viewBoxHeight}`}
-      role="img"
-      style={textStyle}
-    >
-      {plotAreaFill && <rect x="58" y="40" width="522" height="240" fill={plotAreaFill} />}
-      <VerticalAxis
-        minimum={bounds.min}
-        maximum={bounds.max}
-        ticks={isPercent ? undefined : bounds.ticks}
-        numberFormat={isPercent ? '0%' : (valueAxis?.numFmt ?? primary.numberFormat)}
-        showGridlines={gridlines !== false}
-        hideLabels={valueAxis?.hidden === true}
-        displayUnit={valueAxis?.displayUnit}
-        onSelect={
-          onElement
-            ? (event) => {
-                event.stopPropagation()
-                onElement({ kind: 'value-axis' })
-              }
-            : undefined
-        }
-      />
+    <LineChartFrame chart={props} layout={layout} bounds={bounds} isPercent={isPercent}>
       {seriesList.map((series, seriesIndex) => {
         const stroke = lineStroke(series, seriesIndex)
         if (stroke === null) return null
@@ -337,37 +360,22 @@ export function LineChart({
         titleFont={(valueAxis?.titleSize ?? AXIS_TITLE_PT) * unit}
         labelFont={(valueAxis?.labelSize ?? AXIS_LABEL_PT) * unit}
       />
-    </svg>
+    </LineChartFrame>
   )
 }
 
-export function AreaChart({
-  seriesList,
-  axisTitles,
-  dataLabels,
-  grouping,
-  gridlines,
-  valueAxis,
-  categoryFormat,
-  categoryHidden = false,
-  textBox,
-  categoryAxis,
-  plotAreaFill,
-  onElement,
-  selectedEl,
-}: {
-  readonly seriesList: readonly ChartSeries[]
-  readonly axisTitles?: ChartAxisTitles
-  readonly dataLabels?: ChartDataLabels
-  readonly grouping?: ChartGrouping
-  readonly gridlines?: boolean | undefined
-  readonly valueAxis?: ChartValueAxis
-  readonly categoryFormat?: string | undefined
-  readonly categoryHidden?: boolean | undefined
-  readonly textBox?: ChartTextBox | undefined
-  readonly categoryAxis?: ChartAxisText | undefined
-  readonly plotAreaFill?: string | undefined
-} & ChartElementProps): React.JSX.Element {
+export function AreaChart(props: LineAreaChartProps): React.JSX.Element {
+  const {
+    seriesList,
+    axisTitles,
+    dataLabels,
+    grouping,
+    valueAxis,
+    categoryFormat,
+    categoryHidden = false,
+    onElement,
+    selectedEl,
+  } = props
   const primary = seriesList[0]
   if (!primary) return <></>
   const categories = primary.categories.map((value) => formatCategoryLabel(value, categoryFormat))
@@ -409,65 +417,10 @@ export function AreaChart({
         onElement({ kind: 'series', seriesIndex })
       }
     : undefined
-  const areaNumberFormat = isPercent ? '0%' : (valueAxis?.numFmt ?? primary.numberFormat)
-  const layoutFor = (viewBoxHeight: number): { unit: number; extra: number } =>
-    valueAxisLayout(
-      textBox,
-      viewBoxHeight,
-      valueLabelEm(
-        bounds.ticks,
-        valueAxis?.displayUnit,
-        areaNumberFormat,
-        valueAxis?.hidden === true,
-      ),
-      valueAxis?.labelSize ?? AXIS_LABEL_PT,
-      axisSideReservePt(
-        axisTitles?.value,
-        valueAxis?.displayUnitLabel,
-        valueAxis?.titleSize ?? AXIS_TITLE_PT,
-        valueAxis?.labelSize ?? AXIS_LABEL_PT,
-      ),
-    )
-  const catPt = categoryAxis?.labelSize ?? AXIS_LABEL_PT
-  const bottom = bottomAxisLayout(
-    categoryTicksWrap(
-      categories,
-      primary.values.length,
-      500 / Math.max(1, count),
-      CHAR_EM * catPt * layoutFor(320).unit,
-    ),
-    Boolean(axisTitles?.category),
-    false,
-    catPt * layoutFor(320).unit,
-    (categoryAxis?.titleSize ?? AXIS_TITLE_PT) * layoutFor(320).unit,
-  )
-  const { unit, extra } = layoutFor(bottom.viewBoxHeight)
-  const catFont = catPt * unit
+  const layout = lineChartLayout(props, primary, categories, bounds, isPercent, false)
+  const { unit, extra, catFont, bottom } = layout
   return (
-    <svg
-      className="chart-svg"
-      viewBox={`${-extra} 0 ${600 + extra} ${bottom.viewBoxHeight}`}
-      role="img"
-      style={chartTextStyle(unit, categoryAxis, valueAxis)}
-    >
-      {plotAreaFill && <rect x="58" y="40" width="522" height="240" fill={plotAreaFill} />}
-      <VerticalAxis
-        minimum={bounds.min}
-        maximum={bounds.max}
-        ticks={isPercent ? undefined : bounds.ticks}
-        numberFormat={isPercent ? '0%' : (valueAxis?.numFmt ?? primary.numberFormat)}
-        showGridlines={gridlines !== false}
-        hideLabels={valueAxis?.hidden === true}
-        displayUnit={valueAxis?.displayUnit}
-        onSelect={
-          onElement
-            ? (event) => {
-                event.stopPropagation()
-                onElement({ kind: 'value-axis' })
-              }
-            : undefined
-        }
-      />
+    <LineChartFrame chart={props} layout={layout} bounds={bounds} isPercent={isPercent}>
       {seriesList.map((series, seriesIndex) => {
         const isSel = selectedEl?.kind === 'series' && selectedEl.seriesIndex === seriesIndex
         if (isStacked) {
@@ -557,7 +510,7 @@ export function AreaChart({
         titleFont={(valueAxis?.titleSize ?? AXIS_TITLE_PT) * unit}
         labelFont={(valueAxis?.labelSize ?? AXIS_LABEL_PT) * unit}
       />
-    </svg>
+    </LineChartFrame>
   )
 }
 

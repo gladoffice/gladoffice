@@ -75,6 +75,17 @@ export function distance(
   seconds = 3,
   pad = false,
 ): Distance {
+  return measureDistance(render, reference, seconds, melDb, cepstrum, pad)
+}
+
+export function measureDistance(
+  render: Float64Array,
+  reference: Float64Array,
+  seconds: number,
+  logMel: typeof melDb,
+  coefficients: (frame: Float64Array) => Float64Array,
+  pad = false,
+): Distance {
   const n = Math.min(Math.round(seconds * SR), reference.length)
   // 4th-order highpass at 25 Hz: subsonic drift in a recording must not set its level
   const a = pad ? new Float64Array(n) : render.slice(0, n)
@@ -85,11 +96,11 @@ export function distance(
   const ga = 1 / rms(a)
   const gb = 1 / rms(b)
   const frames = Math.max(1, Math.floor(n / HOP))
-  const ma = melDb(
+  const ma = logMel(
     Float64Array.from(a, (v) => v * ga),
     frames,
   )
-  const mb = melDb(
+  const mb = logMel(
     Float64Array.from(b, (v) => v * gb),
     frames,
   )
@@ -114,8 +125,8 @@ export function distance(
     let s = 0
     for (let k = 0; k < BANDS; k++) s += (fa[k]! - fb[k]!) ** 2
     envelope += weight * Math.sqrt(s / BANDS)
-    const ca = cepstrum(fa)
-    const cb = cepstrum(fb)
+    const ca = coefficients(fa)
+    const cb = coefficients(fb)
     let c = 0
     for (let k = 0; k < ca.length; k++) c += (ca[k]! - cb[k]!) ** 2
     cepstral += weight * Math.sqrt(c)

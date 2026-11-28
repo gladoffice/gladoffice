@@ -63,8 +63,7 @@ export function readOpsInput(
   return { text: readFileSync(path, 'utf-8'), source: path }
 }
 
-/** `[op, …]` or `{ "ops": [op, …] }` from --ops text: a non-empty array, else a usage error. */
-export function parseOpsArray(text: string, source: string): unknown[] {
+export function parseOpsJson(text: string, source: string): unknown[] | null {
   let parsed: unknown
   try {
     parsed = JSON.parse(text)
@@ -76,11 +75,16 @@ export function parseOpsArray(text: string, source: string): unknown[] {
       { reason: 'invalid_json' },
     )
   }
-  const ops = Array.isArray(parsed)
+  return Array.isArray(parsed)
     ? parsed
     : parsed && typeof parsed === 'object' && Array.isArray((parsed as { ops?: unknown }).ops)
       ? (parsed as { ops: unknown[] }).ops
       : null
+}
+
+/** `[op, …]` or `{ "ops": [op, …] }` from --ops text: a non-empty array, else a usage error. */
+export function parseOpsArray(text: string, source: string): unknown[] {
+  const ops = parseOpsJson(text, source)
   if (!ops?.length)
     throw new CliError(EXIT.usage, `${source}: expected a non-empty array of ops`, undefined, {
       reason: 'invalid_argument',

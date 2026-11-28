@@ -126,6 +126,15 @@ export function forEachElement(page: Page, fn: (el: CanvasElement) => void): voi
   visit(page.elements, fn)
 }
 
+/** Visit each page, then each master or layout, with groups before their children. */
+export function forEachDocumentElement(
+  doc: ArtboardDocument,
+  fn: (el: CanvasElement) => void,
+): void {
+  for (const page of doc.pages) forEachElement(page, fn)
+  for (const master of doc.masters ?? []) forEachElement(master.page, fn)
+}
+
 /**
  * The page a presentation turns to from `from` in direction `dir`: hidden slides are
  * skipped. `from` itself when no shown page lies that way. With a custom show's `order`

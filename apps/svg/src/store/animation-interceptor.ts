@@ -186,7 +186,10 @@ function sameValue(a: KeyframeValue | undefined, b: KeyframeValue): boolean {
   return a === b
 }
 
-function valueOnNode(node: SceneNode, property: AnimatableProperty): KeyframeValue | undefined {
+export function valueOnNode(
+  node: SceneNode,
+  property: AnimatableProperty,
+): KeyframeValue | undefined {
   switch (property) {
     case 'x':
     case 'y':

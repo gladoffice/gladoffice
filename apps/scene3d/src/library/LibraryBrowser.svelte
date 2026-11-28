@@ -5,6 +5,7 @@
      own host with its progress; when the files are not published the browser says so. -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { LibraryGrid } from './grid-navigation.svelte'
   import { format, type Lang, type Params } from '@gladoffice/i18n'
   import {
     MODEL_CATEGORIES,
@@ -55,12 +56,13 @@
   let category = $state<ModelCategory | ''>('')
   let source = $state<ModelSource | ''>('')
   let shown = $state(PAGE)
-  let active = $state(0)
   let broken = $state.raw<ReadonlySet<string>>(new Set())
   let adding = $state.raw<{ entry: ModelEntry; progress: number } | null>(null)
   let failure = $state('')
   let box: HTMLInputElement | undefined = $state()
-  let grid: HTMLDivElement | undefined = $state()
+  const grid = new LibraryGrid((index) => {
+    if (index >= shown) shown = Math.ceil((index + 1) / PAGE) * PAGE
+  })
   let aborter: AbortController | null = null
 
   // the catalogue in the interface language, again when the language changes; the files are
@@ -125,8 +127,8 @@
     void [query, category, source]
     untrack(() => {
       shown = PAGE
-      active = 0
-      if (grid) grid.scrollTop = 0
+      grid.active = 0
+      if (grid.element) grid.element.scrollTop = 0
     })
   })
 
@@ -152,40 +154,8 @@
   }
 
   function onScroll() {
-    if (grid && grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 200) more()
-  }
-
-  /** tiles in the grid's first row: how far Up and Down move */
-  function columns(): number {
-    const tiles = grid ? [...grid.querySelectorAll<HTMLElement>('[data-library-item]')] : []
-    const top = tiles[0]?.getBoundingClientRect().top
-    const row = tiles.filter((tile) => tile.getBoundingClientRect().top === top).length
-    return Math.max(1, row)
-  }
-
-  function focusTile(index: number) {
-    const last = results.length - 1
-    if (last < 0) return
-    active = Math.max(0, Math.min(last, index))
-    if (active >= shown) shown = Math.ceil((active + 1) / PAGE) * PAGE
-    queueMicrotask(() =>
-      grid?.querySelector<HTMLElement>(`[data-library-index="${active}"]`)?.focus(),
-    )
-  }
-
-  function onGridKey(event: KeyboardEvent) {
-    const moves: Record<string, number> = {
-      ArrowRight: 1,
-      ArrowLeft: -1,
-      ArrowDown: columns(),
-      ArrowUp: -columns(),
-    }
-    if (event.key in moves) focusTile(active + moves[event.key]!)
-    else if (event.key === 'Home') focusTile(0)
-    else if (event.key === 'End') focusTile(results.length - 1)
-    else if (event.key === 'Enter' && results[active]) void pick(results[active]!)
-    else return
-    event.preventDefault()
+    const el = grid.element
+    if (el && el.scrollTop + el.clientHeight >= el.scrollHeight - 200) more()
   }
 
   async function pick(entry: ModelEntry) {
@@ -282,13 +252,13 @@
     </div>
     {#if phase === 'ready'}
       <div
-        bind:this={grid}
+        bind:this={grid.element}
         class="l3-grid"
         role="listbox"
         aria-label={strings.libraryTitle}
         tabindex="-1"
         onscroll={onScroll}
-        onkeydown={onGridKey}
+        onkeydown={(event) => grid.onKey(event, results, pick)}
         data-library-grid
       >
         {#each visible as entry, index (entry.id)}
@@ -296,11 +266,11 @@
             type="button"
             class="l3-item"
             role="option"
-            aria-selected={index === active}
-            tabindex={index === active ? 0 : -1}
+            aria-selected={index === grid.active}
+            tabindex={index === grid.active ? 0 : -1}
             title={tip(entry)}
             disabled={!!adding}
-            onfocus={() => (active = index)}
+            onfocus={() => (grid.active = index)}
             onclick={() => void pick(entry)}
             data-library-item={entry.id}
             data-library-index={index}

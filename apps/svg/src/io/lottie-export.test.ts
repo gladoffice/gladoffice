@@ -5,6 +5,7 @@ import {
   createEllipse,
   createForeign,
   createGroup,
+  createImage,
   createPath,
   createRect,
   createText,
@@ -289,6 +290,39 @@ describe('exportLottie', () => {
       key: 'io.lottie.foreignSkipped',
       vars: { node: 'Reused shape' },
     })
+  })
+
+  it.each([
+    [
+      createForeign({ name: 'Use' }),
+      'Foreign element',
+      'io.lottie.foreignSkipped',
+      { node: 'Use' },
+    ],
+    [
+      createText({ name: 'Copy' }),
+      'Text node',
+      'io.lottie.unsupportedNode',
+      { type: 'Text', node: 'Copy' },
+    ],
+    [
+      createImage({ name: 'Photo' }),
+      'Image node',
+      'io.lottie.unsupportedNode',
+      { type: 'Image', node: 'Photo' },
+    ],
+  ] as const)('reports the same warning for a root or grouped $1', (node, label, key, vars) => {
+    const group = createGroup({ children: [node.id] })
+    for (const grouped of [false, true]) {
+      const source = project([group, node])
+      source.rootIds = [grouped ? group.id : node.id]
+      const result = exportLottie(source)
+      expect(result.lottie.layers).toEqual(grouped ? [expect.objectContaining({ shapes: [] })] : [])
+      expect(result.warnings).toEqual([
+        `${label} “${node.name}” is unsupported by the Lottie subset and was skipped.`,
+      ])
+      expect(result.warningMessages).toEqual([{ key, vars }])
+    }
   })
 
   it('dash entries are named dash, gap and offset', () => {

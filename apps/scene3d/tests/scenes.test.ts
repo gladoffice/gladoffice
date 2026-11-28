@@ -164,6 +164,29 @@ describe('New from template', () => {
     expect(new TextDecoder().decode(saved.bytes.subarray(0, 4))).toBe('glTF')
   })
 
+  it('Down moves one row and Enter opens the focused scene', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const ctx = context('scenes')
+    list.value!.scenes.push(sample('scene-third', 'Third scene', 'product'))
+    const mounting = mountEditor(host, ctx).then((handle) => handles.push(handle))
+    await vi.waitFor(() => expect(host.querySelectorAll('[data-scene-item]')).toHaveLength(3), {
+      timeout: 10_000,
+    })
+    const tiles = [...host.querySelectorAll<HTMLButtonElement>('[data-scene-item]')]
+    tiles.forEach((tile, index) => {
+      vi.spyOn(tile, 'getBoundingClientRect').mockReturnValue(
+        new DOMRect(0, index < 2 ? 0 : 100, 80, 80),
+      )
+    })
+    tiles[0]!.focus()
+    tiles[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    await tick()
+    expect(document.activeElement).toBe(tiles[2])
+    tiles[2]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await mounting
+    expect(ctx.onTitle).toHaveBeenLastCalledWith('Third scene.glb')
+  })
+
   it('a closed list leaves an empty scene', async () => {
     const host = document.body.appendChild(document.createElement('div'))
     const ctx = context('scenes')

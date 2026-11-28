@@ -3,10 +3,14 @@
 // checks the model, the rendered page, the saved and re-opened file, and that undo restores
 // it (DeleteObject, DeleteImage, TransformImageObject, SetImageTransform, SetLock,
 // ChangeZOrder forward/backward).
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { makeFixture } from '../helpers/fixtures';
+import { getPdfium } from '@/engine/pdfium/module';
+import { readMatrix } from '@/engine/text/pdfium/PdfiumTextReader';
 import { DeleteObjectCommand } from '@/engine/text/commands/DeleteObjectCommand';
 import { DeleteImageCommand } from '@/engine/text/commands/DeleteImageCommand';
+import { InsertImageCommand } from '@/engine/text/commands/InsertImageCommand';
 import { TransformImageObjectCommand } from '@/engine/text/commands/TransformImageObjectCommand';
 import { SetImageTransformCommand } from '@/engine/text/commands/SetImageTransformCommand';
 import { SetLockCommand } from '@/engine/text/commands/SetLockCommand';
@@ -16,6 +20,7 @@ import {
   close,
   images,
   objectOrder,
+  open,
   pageWith,
   pixel,
   reopen,
@@ -52,6 +57,32 @@ const quarters = (s: EditSession) => [
   pixel(s, 175, 125),
 ];
 const ORIGINAL = [RED, BLUE, GREEN, YELLOW];
+
+it('reads the identity matrix when PDFium has no page object', async () => {
+  expect(readMatrix(await getPdfium(), 0)).toEqual({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 });
+});
+
+it('keeps an inserted picture upright on a rotated page before and after reopening', async () => {
+  const s = track(await open(readFileSync('tests/fixtures/stirling/cropbox-rotate90.pdf')));
+  s.store.dispatch(
+    new InsertImageCommand({
+      pageIndex: 0,
+      rgba: new Uint8ClampedArray([...RED, 255]),
+      pixelWidth: 1,
+      pixelHeight: 1,
+      x: 100,
+      y: 120,
+      width: 80,
+      height: 40,
+    }),
+  );
+  const placement = {
+    matrix: { a: 0, b: 80, c: -40, d: 0, e: 160, f: 100 },
+    bounds: { x: 120, y: 100, width: 40, height: 80 },
+  };
+  expect(images(s)[0]).toMatchObject(placement);
+  expect(images(track(await reopen(s)))[0]).toMatchObject(placement);
+});
 
 describe('PDF picture rotate and flip (TransformImageObjectCommand)', () => {
   it.each([

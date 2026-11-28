@@ -475,7 +475,7 @@ function readBounds(m: WrappedPdfiumModule, objPtr: number): PageRect | null {
   }
 }
 
-function readMatrix(m: WrappedPdfiumModule, objPtr: number): Affine {
+export function readMatrix(m: WrappedPdfiumModule, objPtr: number): Affine {
   // FS_MATRIX: { a, b, c, d, e, f } as floats.
   const buf = m.pdfium.wasmExports.malloc(6 * 4);
   try {

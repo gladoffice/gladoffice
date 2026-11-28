@@ -7,6 +7,7 @@
   "description": "The DjVu & XPS viewer: fixed pages in one scrolling view, our own XPS reader, the DjVu decoder in a worker; Save As PDF and PNG (docs/spec/viewers.md, Fixed-page documents)",
   "exports": {
     ".": "./src/index.ts",
+    "./xml-tree": "./src/xml-tree.ts",
     "./xps-read": "./src/xps/package.ts",
     "./reader": "./src/reader.ts"
   },

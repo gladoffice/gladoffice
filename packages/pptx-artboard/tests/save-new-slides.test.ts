@@ -6,6 +6,9 @@ import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
+  createDocument,
+  createImage,
+  createPage,
   createShape,
   createTable,
   createText,
@@ -14,8 +17,9 @@ import {
   type CanvasElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
-import { openPptx } from '@gladoffice/pptx-engine'
+import { createBlankPptx, getSlideAdvanceTime, openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
+import { writeSlideSettings } from '../src/export'
 import { importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')
@@ -38,6 +42,54 @@ const rect = (id: number, name: string, x: number, color: string) =>
   `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${color}"/></a:solidFill></p:spPr></p:sp>`
 
 describe('saving new slides onto the original', () => {
+  it('writes immediate advance only when a slide specifies it', async () => {
+    const opened = await openPptx(await createBlankPptx())
+    const doc = createDocument({ width: 960, height: 540 })
+    const page = doc.pages[0]!
+    writeSlideSettings(opened, 0, doc, page, [], [])
+    expect(getSlideAdvanceTime(opened.deck.slides[0]!)).toBeNull()
+    page.advanceAfter = 0
+    writeSlideSettings(opened, 0, doc, page, [], [])
+    expect(getSlideAdvanceTime(opened.deck.slides[0]!)).toBe(0)
+  })
+
+  it('a new slide keeps its links, playback settings and notes, with notices in playback order', async () => {
+    const { doc, base } = await load(zipSync(fixture()))
+    const page = createPage()
+    const index = doc.pages.push(page) - 1
+    const image = createImage({ x: 200, y: 150, width: 900, height: 600, src: '' })
+    image.link = { page: doc.pages[0]!.id }
+    image.animation = { effect: 'rise', duration: 500, delay: 0, trigger: 'click', order: 0 }
+    page.elements.push(image)
+    page.camera = { move: 'push-in' }
+    page.transition = { effect: 'checkerboard', duration: 900 }
+    page.advanceAfter = 1500
+    page.hidden = true
+    page.notes = 'Return to the opening slide'
+
+    const { bytes, notice } = await savePptxOnto(doc, base)
+    expect(notice).toEqual(
+      ['push-in', 'rise', 'checkerboard'].map((element) => ({
+        page: index,
+        kind: 'animation-effect',
+        element,
+      })),
+    )
+    const back = (await importPptx(bytes)).doc
+    expect(back.pages[index]).toMatchObject({
+      notes: page.notes,
+      hidden: true,
+      advanceAfter: 1500,
+      transition: { effect: 'dissolve' },
+    })
+    expect(back.pages[index]!.elements).toContainEqual(
+      expect.objectContaining({
+        link: { page: back.pages[0]!.id },
+        animation: expect.objectContaining({ effect: 'fade' }),
+      }),
+    )
+  })
+
   it('a duplicated slide leaves master graphics to the master, save after save', async () => {
     const zip = fixture()
     edit(zip, 'ppt/slideMasters/slideMaster1.xml', (xml) =>

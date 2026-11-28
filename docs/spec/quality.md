@@ -1104,7 +1104,8 @@ preview worker, within its gzip budget`.
   **CSS** (stylesheets and Svelte `<style>` blocks) at most 1.83 %: the Tailwind removal left
   2.8 %, and the shared artboard and PDF classes took it to 1.7 % (2026-11-15); the reuse
   audit's third wave measured code 0.07 % and CSS 1.73 %, and the limits sit just above
-  (2026-11-16). A failure
+  (2026-11-16); the dedupe of 2026-11-28 (24 clones moved into one helper each) brought code to
+  0.03 %, so about 0.05 % of headroom is free for the next change, and the limit stays. A failure
   lists the largest clones. One scan takes about 2.5 minutes and 2.5 GB, inside Node's
   default heap. Acceptance (`tools/tests/check-duplicates.test.mjs`):
   `splits jscpd's figures into code and CSS`, `fails only past a limit and names it`,

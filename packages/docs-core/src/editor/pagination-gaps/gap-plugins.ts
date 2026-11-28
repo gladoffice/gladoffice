@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { Extension } from '@tiptap/core'
-import { Plugin, PluginKey } from '@tiptap/pm/state'
+import { PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
 import { rangeSlot } from '../../dom-range'
+import { decorationSetPlugin } from '../decoration-set-plugin'
 import { TopLevelPositions } from '../top-level-pos'
 import { sameGaps } from './sync'
 
@@ -52,24 +53,7 @@ export const PaginationGapsExtension = Extension.create({
   name: 'paginationGaps',
 
   addProseMirrorPlugins() {
-    return [
-      new Plugin<DecorationSet>({
-        key,
-        state: {
-          init: () => DecorationSet.empty,
-          apply(tr, set) {
-            const next = tr.getMeta(key) as DecorationSet | undefined
-            if (next) return next
-            return set.map(tr.mapping, tr.doc)
-          },
-        },
-        props: {
-          decorations(state) {
-            return key.getState(state)
-          },
-        },
-      }),
-    ]
+    return [decorationSetPlugin(key)]
   },
 })
 
@@ -84,24 +68,7 @@ const rowFillKey = new PluginKey<DecorationSet>('paginationRowFills')
 export const RowFillsExtension = Extension.create({
   name: 'paginationRowFills',
   addProseMirrorPlugins() {
-    return [
-      new Plugin<DecorationSet>({
-        key: rowFillKey,
-        state: {
-          init: () => DecorationSet.empty,
-          apply(tr, set) {
-            const next = tr.getMeta(rowFillKey) as DecorationSet | undefined
-            if (next) return next
-            return set.map(tr.mapping, tr.doc)
-          },
-        },
-        props: {
-          decorations(state) {
-            return rowFillKey.getState(state)
-          },
-        },
-      }),
-    ]
+    return [decorationSetPlugin(rowFillKey)]
   },
 })
 
@@ -210,24 +177,7 @@ const floatVKey = new PluginKey<DecorationSet>('paginationFloatVShifts')
 export const FloatVShiftsExtension = Extension.create({
   name: 'paginationFloatVShifts',
   addProseMirrorPlugins() {
-    return [
-      new Plugin<DecorationSet>({
-        key: floatVKey,
-        state: {
-          init: () => DecorationSet.empty,
-          apply(tr, set) {
-            const next = tr.getMeta(floatVKey) as DecorationSet | undefined
-            if (next) return next
-            return set.map(tr.mapping, tr.doc)
-          },
-        },
-        props: {
-          decorations(state) {
-            return floatVKey.getState(state)
-          },
-        },
-      }),
-    ]
+    return [decorationSetPlugin(floatVKey)]
   },
 })
 
