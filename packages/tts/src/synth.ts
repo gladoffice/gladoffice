@@ -3,12 +3,13 @@
  * Speech from phoneme words (docs/spec/tts.md, 2), on any runtime: the model is a function
  * `run(ids, style, speed)`, so the same code drives onnxruntime-web in a worker and in Node.
  * Chunk after chunk is read and yielded as soon as it is ready (streaming); an aborted
- * signal stops at once. Each chunk is levelled on its own: silence at either end longer than
- * 150 ms is trimmed, then it is peak-normalised to −1 dBFS; its word times move with the trim.
+ * signal stops at once. Each chunk keeps up to 150 ms of silence at either end. The loudness
+ * of its sound sets the gain, and its word times move with the trim.
  */
 import { chunkWords } from './chunk'
 import type { PhonemeWord } from './g2p/types'
 import type { SpeechChunk, SpeechResult } from './api'
+import { speechGain } from './loudness'
 import { SAMPLE_RATE, wordTimes } from './timing'
 import { tokenizeWords } from './tokenize'
 
@@ -40,12 +41,10 @@ export function styleFor(voice: Float32Array, tokens: number): Float32Array {
 
 /** silence kept at either end, samples (150 ms) */
 const KEEP = Math.round(0.15 * SAMPLE_RATE)
-/** −1 dBFS */
-const PEAK = 10 ** (-1 / 20)
 /** what counts as sound: 40 dB below the chunk's peak */
 const QUIET = 0.01
 
-/** a chunk with long silence trimmed and its peak at −1 dBFS; `trimmed` samples cut at the start */
+/** A trimmed chunk levelled by its sound. `trimmed` counts samples cut at the start. */
 export function level(audio: Float32Array): { audio: Float32Array; trimmed: number } {
   let peak = 0
   for (const s of audio) peak = Math.max(peak, Math.abs(s))
@@ -56,7 +55,7 @@ export function level(audio: Float32Array): { audio: Float32Array; trimmed: numb
   while (Math.abs(audio[last]!) < peak * QUIET) last--
   const trimmed = Math.max(0, first - KEEP)
   const out = audio.slice(trimmed, Math.min(audio.length, last + 1 + KEEP))
-  const gain = PEAK / peak
+  const gain = speechGain(audio.subarray(first, last + 1))
   for (let i = 0; i < out.length; i++) out[i]! *= gain
   return { audio: out, trimmed }
 }

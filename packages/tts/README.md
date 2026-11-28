@@ -5,16 +5,18 @@
 Offline text to speech for Chinese and English: Kokoro v1.1-zh (q8) in onnxruntime-web (in a
 Worker in the browser, its WebAssembly build in Node), our own G2P (`src/g2p/zh/`,
 `src/g2p/en/`), the tokenizer, sentence chunking, streaming synthesis with Cancel and word
-times. No UI.
+times. Streamed chunks use the loudness of their sound. The joined line is normalised to
+−16 LUFS with the mono line on both mix channels (about −19 LUFS on one), with a −1 dBTP ceiling. No UI.
 
 ## Public API (docs/spec/tts.md, 11)
 
 - `.`: the types (`src/api.ts`), `VOICES`, `phonemize`, `tokenize`, `chunkWords`,
-  `wordTimes`, `synthesize` / `synthesizeAll` / `collect` on any `SpeechModel`, `speechWav`.
+  `wordTimes`, `synthesize` on any `SpeechModel`, and `collect` for a plain join of streamed chunks.
 - `./client`: `speech: SpeechEngine` in the browser (one Worker, files from `tts/<hash>/` and
   `ort/<hash>/`, loaded on first use).
 - `./node`: `nodeSpeech(dir?)` returns a `SpeechEngine` with one model session. The sources
-  default to `files/` beside `src/`. A bundle passes its speech folder.
+  default to `files/` beside `src/`. A bundle passes its speech folder. Both engines return
+  the normalised line and its WAV from `speakAll`.
 
 ## Layout
 

@@ -16,6 +16,8 @@
     "./ops-sound-guide": "./src/ops-sound-guide.ts",
     "./inspect": "./src/inspect.ts",
     "./flac-decode": "./src/flac-decode.ts",
+    "./effects": "./src/effects.ts",
+    "./true-peak": "./src/true-peak.ts",
     "./wav": "./src/wav.ts",
     "./fft": "./src/fft.ts",
     "./wav-labels": "./src/wav-labels.ts",
