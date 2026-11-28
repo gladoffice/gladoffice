@@ -893,7 +893,7 @@ canvas from the current section to the next one. App screens have no fly-through
   in its `am3d:trans`).
 - **The PowerPoint notice** (`flyThroughPptxLosses`, `fly-through/pptx.ts`, one case per kind): after a
   PowerPoint export the app says "PowerPoint leaves out: …" (a toast; the CLI warns
-  `flyThrough_not_in_pptx`), naming only what this fly-through uses that PowerPoint does not play: a
+  `fly_through_not_in_pptx`), naming only what this fly-through uses that PowerPoint does not play: a
   strip's hero's walk and jumps and its parallax layers; a road's flight along the road; a
   model's bounce and burst moves (straight and spin map to Morph); a canvas's lean (with
   depth) and its decorations' lift (with depth). A fly-through that maps whole names nothing (a

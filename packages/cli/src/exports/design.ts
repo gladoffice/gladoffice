@@ -158,7 +158,7 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
   // the fly-through's moves PowerPoint does not play (docs/spec/fly-through.md, 5)
   if (made.flyThroughLosses?.length)
     ctx.warn({
-      code: 'flyThrough_not_in_pptx',
+      code: 'fly_through_not_in_pptx',
       message: `PowerPoint leaves out: ${made.flyThroughLosses.join(', ')}`,
       suggestion: 'export to HTML (--to html) or a video (--to mp4) to keep the fly-through moving',
     })
@@ -301,5 +301,5 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'html_folder',
   'option_ignored',
   'pictures_not_converted',
-  'stage_not_in_pptx',
+  'fly_through_not_in_pptx',
 ] as const
