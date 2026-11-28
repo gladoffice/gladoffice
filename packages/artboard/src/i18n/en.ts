@@ -3073,7 +3073,6 @@ export const en = {
   "Hide this stop's content until the camera comes near":
     "Hide this stop's content until the camera comes near",
   'Add camera stop here': 'Add camera stop here',
-  'Camera stop': 'Camera stop',
   'First slide': 'First slide',
   'Last slide': 'Last slide',
   'Previous slide': 'Previous slide',

@@ -3245,4 +3245,12 @@ export default {
   // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
   'Snow|road scenery': 'Snow',
   'Circuit|road scenery': 'Circuit',
+  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  'Zoom reveal': 'Zoom reveal',
+  "Hide this stop's content until the camera comes near":
+    "Hide this stop's content until the camera comes near",
+  'Add camera stop here': 'Add camera stop here',
+  'First slide': 'First slide',
+  'Last slide': 'Last slide',
+  'Previous slide': 'Previous slide',
 } satisfies Record<keyof typeof en, string>

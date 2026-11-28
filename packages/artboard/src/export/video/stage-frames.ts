@@ -10,12 +10,15 @@ import { docStaged, stageOf, stageStops } from '../../stage/edit'
 import { stageTrack, type Track } from '../../stage/track'
 import { moveDuration, moveT } from '../../stage/driver'
 import type { PlaneShot } from '../../stage/kind'
+import { revealAt, staysVisible } from '../../stage/reveal'
 import type { Mat, PageDraw } from './scene'
 
 /** a deck's or a video's stage as the video plays it: the stage and its track over the frame */
 export interface VideoStage {
   stage: Stage
   track: Track
+  /** zoom reveal: by stop index, the ids of the elements that reveal (slides-stage.md, 11.3) */
+  reveal?: Record<number, string[]>
 }
 
 /** the move a planned page enters with (stop indexes), in place of its transition */
@@ -40,7 +43,40 @@ export function videoStage(doc: ArtboardDocument): VideoStage | undefined {
   const stage = stageOf(doc)
   const stops = stageStops(doc)
   if (!stage || !stops.length) return undefined
-  return { stage, track: stageTrack(stage, stops, { width: doc.width, height: doc.height }) }
+  const track = stageTrack(stage, stops, { width: doc.width, height: doc.height })
+  // zoom reveal (slides-stage.md, 11.3): each revealing stop's elements that do not stay
+  const reveal: Record<number, string[]> = {}
+  for (const s of track.stops)
+    if (s.stop.reveal) {
+      const page = doc.pages.find((p) => p.id === s.id)
+      const ids = (page?.elements ?? []).filter((el) => !staysVisible(el)).map((el) => el.id)
+      if (ids.length) reveal[s.index] = ids
+    }
+  return { stage, track, ...(Object.keys(reveal).length ? { reveal } : {}) }
+}
+
+/**
+ * A moving page's draw with its revealing elements' layers at zoom reveal's share for its stop
+ * at t (11.3); `chains` the layers' element chains
+ */
+function revealed(
+  vs: VideoStage,
+  draw: PageDraw,
+  stop: number | undefined,
+  t: number,
+  chains?: (page: number) => readonly string[][],
+): PageDraw {
+  const ids = stop === undefined ? undefined : vs.reveal?.[stop]
+  if (!ids || !chains) return draw
+  const r = revealAt(vs.track, t, stop!)
+  if (r >= 1) return draw
+  const of = chains(draw.page)
+  return {
+    ...draw,
+    ops: draw.ops.map((op) =>
+      of[op.layer]?.some((id) => ids.includes(id)) ? { ...op, alpha: op.alpha * r } : op,
+    ),
+  }
 }
 
 /** the stop index of a page, or -1 when it is none */
@@ -172,6 +208,8 @@ export function stageScene(
   at: StageMoment,
   sample: (i: number, local: number) => PageDraw,
   planes: (t: number) => PlaneShot[],
+  /** each planned page's layers' element chains, for zoom reveal (11.3) */
+  chains?: (page: number) => readonly string[][],
 ): PageDraw[] {
   const current = sample(at.current, at.local)
   const { t, u } = stageDrive(vs, stops, at)
@@ -189,7 +227,7 @@ export function stageScene(
     .filter((p) => pages.has(p.index))
     .sort((a, b) => a.z - b.z)
     .map((p) => ({
-      ...pages.get(p.index)!(),
+      ...revealed(vs, pages.get(p.index)!(), p.index, t, chains),
       plane: {
         matrix: planeMatrix(p.transform, vs.track.width, vs.track.height),
         opacity: Math.min(1, Math.max(0, p.opacity)),
