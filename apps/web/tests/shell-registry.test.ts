@@ -126,3 +126,30 @@ it('the page cards are registry entries', async () => {
     expect(source, file).not.toMatch(/['"]viewers['"]|VIEWERS_ROUTE|openViewersPage/)
   }
 })
+
+// docs/spec/architecture.md, Chunk grouping rules (rule 1: a part an offline copy needs is in a list)
+it("editor-preload.json lists the website parts for design and not for slides, and Docs' text parts as likely", () => {
+  const matches = (rules: readonly { module: RegExp }[] | undefined, id: string) =>
+    (rules ?? []).some(({ module }) => module.test(id))
+  for (const part of [
+    'panels/StandardPagesBlock',
+    'panels/GeneratedBadge',
+    'panels/SiteAddMenu',
+    'dialogs/PostDetailsDialog',
+  ]) {
+    const id = `/repo/packages/artboard/src/components/${part}.svelte`
+    expect(matches(kindBuild.design.onUseAfterOpen, id), part).toBe(true)
+    expect(matches(kindBuild.slides.onUseAfterOpen, id), part).toBe(false)
+  }
+  // the first page-turning wheel finds its pager cached in both
+  for (const kind of ['design', 'slides'] as const)
+    expect(matches(kindBuild[kind].onUseAfterOpen, '/repo/packages/ui/src/wheel-zoom.ts')).toBe(
+      true,
+    )
+  for (const id of [
+    '/repo/packages/docs-core/src/editor/protected-render/chart-svg.ts',
+    '/repo/apps/docs/src/renderer/html-export.ts',
+    '/repo/apps/docs/src/web/pdf-export/render.ts',
+  ])
+    expect(matches(kindBuild.docs.likelyAfterOpen, id), id).toBe(true)
+})

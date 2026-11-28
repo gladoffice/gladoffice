@@ -720,10 +720,17 @@ const pptxWorkers: WorkerOnUseRule[] = [
 const artboardOnUse: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/ChartDataDialog|panels\/(?:(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|MyTemplates)|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/artboard\/src\/annotate\/AnnotateBar\.svelte$/,
-    why: 'the dialogs, the show, the sorter and outline views, the side panels but Templates, the bars of a mode and the colour picker',
+      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/ChartDataDialog|panels\/(?:(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|MyTemplates)|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/artboard\/src\/annotate\/AnnotateBar\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
+    why: 'the dialogs, the show, the sorter and outline views, the side panels but Templates, the bars of a mode, the colour picker and the wheel pager',
   },
 ]
+
+// Design's website parts (`onUseAfterOpen`): the idle on-use fetch and the offline copy
+const websiteOnUse: AfterOpenRule = {
+  module:
+    /\/packages\/artboard\/src\/components\/(?:panels\/(?:StandardPagesBlock|GeneratedBadge|SiteAddMenu)|dialogs\/PostDetailsDialog)\.svelte$/,
+  why: "a website's Standard pages block, Auto-generated mark, add menu and Post details",
+}
 
 /** the lazy parts that write an exported PDF (`likelyAfterOpen`) */
 const pdfOutput: AfterOpenRule[] = [
@@ -850,7 +857,7 @@ export const kindBuild = {
       },
       ...pdfOutput,
     ],
-    onUseAfterOpen: artboardOnUse,
+    onUseAfterOpen: [...artboardOnUse, websiteOnUse],
     workersOnUse: pptxWorkers,
   },
   // Code & Text saves plain text, which needs nothing more
