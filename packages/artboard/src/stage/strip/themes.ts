@@ -106,6 +106,7 @@ function sportTheme(data: {
   sky: [string, string]
   pit: string
   far: string
+  farLift?: number
   mid: string
   front: string
   lane: string[]
@@ -123,7 +124,7 @@ function sportTheme(data: {
     style,
     sky,
     pit,
-    far: { asset: asset(data.far), height: 0.3, lift: 0.04, mirror: true },
+    far: { asset: asset(data.far), height: 0.3, lift: data.farLift ?? 0.04, mirror: true },
     mid: { asset: asset(data.mid), height: 0.34, lift: -0.1, mirror: true },
     scatter: [
       ...(data.farPiece ? [data.farPiece] : []),
@@ -620,6 +621,7 @@ export const STRIP_THEMES: StripTheme[] = [
     sky: ['#9fcbe6', '#eef5f1'],
     pit: '#3b2a1e',
     far: 'nature-bmx-countryside-layer-back',
+    farLift: -0.04,
     mid: 'buildings-bmx-track-layer-mid',
     front: 'nature-grass-tuft',
     lane: ['objects-track-tape-post', 'nature-dirt-clod'],
