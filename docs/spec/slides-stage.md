@@ -1252,6 +1252,32 @@ a CLI video shows the planets` (`packages/cli/tests/design-page-maps.test.ts`).
   The ops take the English name or an alias. Acceptance: `in zh the picker finds a city by
 its local name, shows it so, and the document keeps the English name` (`sections.test.ts`,
   also ru and ar), `searchCities` by a local name (`city-names/index.test.ts`).
+- **Places on the globe** (owner decision, 2026-11-28). Besides the cities the same search
+  finds **countries and regions** (about 230, from Natural Earth admin-0, public domain), the
+  **seven continents** (Africa, Antarctica, Asia, Europe, North America, Oceania, South
+  America) and the **four oceans** (Pacific, Atlantic, Indian, Arctic). Each result shows its
+  type after its name: `Paris · City`, `France · Country or region`, `Europe · Continent`,
+  `Pacific Ocean · Ocean` (the type label is always "Country or region", never "Country").
+  Picking a place sets `lat`, `lon` and `alt`: the centre of its extent and the altitude at
+  which the whole territory just fits the frame (16:9 at the space's field of view, a 15 %
+  margin; at least 0.01 and at most 2.5 Earth radii; a city keeps the default altitude).
+  Positioning only: no borders or outlines are drawn. The table (`stage/space/places.ts`:
+  English name, type, lat, lon, altitude as a share of the Earth's radius, aliases) is our
+  own, computed at dev time from each territory's extent (its largest piece and the land
+  within 2,500 km of it, so a country's far overseas parts do not widen the view); the
+  continents' and oceans' extents are set by hand. It loads with the Globe stop panel and the
+  ops, never in a first open or a runtime. Names: "Mainland China", "Hong Kong", "Macau" and
+  "Taiwan" are four entries of their own (zh 中国大陆, 香港, 澳门, 台湾); the rest use neutral
+  standard short names. The local names are a set of their own like the cities'
+  (`stage/space/place-names/<lang>.ts`, English name → local name, through `lazyStrings`;
+  English has no table). The document keeps the English `name`. The ops' `city` takes a
+  place too (a city first when a city and a place share a name) and writes the place's
+  altitude for the Earth's size at that stop. Acceptance: `searchPlaces finds a country, a
+continent and an ocean and gives each its type`, `a place's altitude frames its extent: a
+larger territory sits higher`, `the four owner-named entries exist with their exact names`
+  (`places.test.ts`), `picking a country fills lat, lon and alt and the result shows its
+type` (`sections.test.ts`), `the city op takes a country and writes its altitude`
+  (`stage-ops.test.ts`), and every language names every place (`place-names/index.test.ts`).
 
 ### 9.6 The editor (Stage mode, `components/stage/space/`)
 

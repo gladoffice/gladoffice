@@ -7,7 +7,9 @@ import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { glbBounds } from '@gladoffice/scene3d-core/embed'
 import { serializeDoc } from '../export/gladoffice-file'
 import { layerAssetIds, layerPreset } from '../stage/layers/presets'
-import { findCity, searchCities } from '../stage/space/cities'
+import { findCity } from '../stage/space/cities'
+import { OBJECT_SIZE } from '../stage/space/motion'
+import { findPlace, searchPlaces } from '../stage/space/places'
 import { editor } from '../store/editorStore.svelte'
 import type { CanvasStage, FixedStage, SpaceStage, StripStage } from '../types-stage'
 import { createDocument, createPage, createShape } from '../utils/factory'
@@ -357,7 +359,7 @@ describe('stage ops', () => {
     expect(ambiguous).toMatchObject({
       failure: {
         error: expect.stringContaining(
-          searchCities('San', 3)
+          searchPlaces('San', 3)
             .map((c) => c.name)
             .join(', '),
         ),
@@ -369,6 +371,29 @@ describe('stage ops', () => {
       { op: 'setStageStop', stop: 's2', city: 'Paris', globe },
     ])
     expect(mixed).toMatchObject({ failure: { error: expect.stringMatching(/city.*globe/) } })
+  })
+
+  it('the city op takes a country and writes its altitude', () => {
+    const result = applyDesignOps(deck(), [
+      { op: 'setStage', kind: 'space' },
+      { op: 'addStageItem', object: { body: 'earth', pose: { at: [0, 0, -6000], scale: 4 } } },
+      { op: 'setStageStop', stop: 's2', city: 'japan' },
+      { op: 'setStageStop', stop: 's1', city: 'Pacific' },
+    ])
+    if ('failure' in result) throw new Error(result.failure.error)
+    const japan = findPlace('Japan')!
+    const radius = (OBJECT_SIZE / 2) * 4
+    expect(result.doc.stage?.stops?.s2?.globe).toEqual({
+      lat: japan.lat,
+      lon: japan.lon,
+      alt: japan.alt! * radius,
+      name: 'Japan',
+    })
+    expect(result.doc.stage?.stops?.s1?.globe).toMatchObject({ name: 'Pacific Ocean' })
+    // a city keeps the default altitude
+    const paris = applyDesignOps(result.doc, [{ op: 'setStageStop', stop: 's2', city: 'Paris' }])
+    if ('failure' in paris) throw new Error(paris.failure.error)
+    expect(paris.doc.stage?.stops?.s2?.globe?.alt).toBeUndefined()
   })
 
   it('the environment op writes sky, stars, fog, clouds and light', () => {

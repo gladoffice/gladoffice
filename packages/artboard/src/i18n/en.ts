@@ -3343,6 +3343,11 @@ export const en = {
   'Snow|road scenery': 'Snow|road scenery',
   // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
   'Circuit|road scenery': 'Circuit|road scenery',
+  // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
+  'City|globe place type': 'City|globe place type',
+  'Country or region|globe place type': 'Country or region|globe place type',
+  'Continent|globe place type': 'Continent|globe place type',
+  'Ocean|globe place type': 'Ocean|globe place type',
 }
 
 export type MessageKey = keyof typeof en

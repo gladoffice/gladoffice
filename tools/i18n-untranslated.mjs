@@ -100,6 +100,12 @@ export const SETS = [
     dir: 'packages/artboard/src/stage/space/city-names',
     properNames: true,
   },
+  // the globe's places (slides-stage.md, Places on the globe): proper names too
+  {
+    en: 'packages/artboard/src/stage/space/place-names/en.ts',
+    dir: 'packages/artboard/src/stage/space/place-names',
+    properNames: true,
+  },
   { en: 'packages/music-library/src/strings.ts', dir: 'packages/music-library/src/i18n' },
   { en: 'apps/pdf/src/locales/en.ts', dir: 'apps/pdf/src/locales' },
   {
