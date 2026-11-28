@@ -12,13 +12,7 @@ import { packPackage, unpackPackage, type PackageFiles } from '@gladoffice/platf
 import type { ArtboardDocument } from '../types'
 import { GLADOFFICE_MIME } from './formats'
 import { documentObject, parseGladModel } from './gladoffice-file'
-import {
-  assemblePackage,
-  nestApp,
-  newNotes,
-  packageJson,
-  type GladReadNotes,
-} from './glad-files'
+import { assemblePackage, nestApp, newNotes, packageJson, type GladReadNotes } from './glad-files'
 import { isOpaque, isPoster, opaqueElement, type OpaqueJson } from './glad-unknown'
 import { GLAD_DOC_KINDS } from './glad-schema'
 import { docFontsOf } from './glad-fonts'
@@ -225,8 +219,12 @@ export async function readGladEntries(
 }
 
 /** Read a `.glad` package; throws "Not a valid .glad design file: …" on anything malformed.
- * `notes` as for `readGladEntries`. */
-export async function readGlad(bytes: Uint8Array, notes?: GladReadNotes): Promise<ArtboardDocument> {
+ * `prepare` may edit the unpacked entries before `readGladEntries` reads them with `notes`. */
+export async function readGlad(
+  bytes: Uint8Array,
+  notes?: GladReadNotes,
+  prepare?: (entries: PackageFiles) => void,
+): Promise<ArtboardDocument> {
   const fail = (reason: string): never => {
     throw new Error(`Not a valid .glad design file: ${reason}`)
   }
@@ -237,6 +235,7 @@ export async function readGlad(bytes: Uint8Array, notes?: GladReadNotes): Promis
   } catch (error) {
     fail(error instanceof Error ? error.message : 'not a readable zip')
   }
+  prepare?.(entries)
   return readGladEntries(entries, notes)
 }
 

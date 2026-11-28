@@ -418,7 +418,7 @@ describe('gladoffice design: video', () => {
       width: 1080,
       height: 1920,
       pages: [{ ...doc.pages[0]!, elements: [createText({ text: 'Title', x: 10, y: 10 })] }],
-      assetDir: '',
+      assetDirs: [],
     }
     const result = writeContentTo(
       doc,
@@ -439,7 +439,7 @@ describe('gladoffice design: video', () => {
       width: 1080,
       height: 1920,
       pages: [{ ...doc.pages[0]!, elements: [createText({ text: 'Title', x: 10, y: 10 })] }],
-      assetDir: '',
+      assetDirs: [],
     }
     const result = applyTemplateTo(
       doc,

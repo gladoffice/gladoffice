@@ -1474,6 +1474,31 @@ apply-template report partial when content found no slot`).
     itself; SVG pictures are not attached) as image content, as `render` attaches pages
     (`picture search lists library pictures with existing local paths`, `picture search
 finds pictures for a topic in another language`).
+  - **Template pictures** (`asset:<file>`; bug found 2026-11-28 by the 3D space lead). A
+    template names its pictures `asset:<file>` ([libraries.md](libraries.md); the validator
+    reports one in a document, [agent-editors.md](agent-editors.md)), and a design the CLI
+    draws or exports has them as data URLs. `design create`, `apply-template` and `write`
+    with `--template <file.json>` read each `asset:` picture from beside the template file
+    (`<dir>/../assets/img`, read only inside `GLADOFFICE_ALLOWED_ROOTS`), and, when it is not
+    there, from the checkout's image library (`pictureLibrary()`, ours, so not checked
+    against the roots), and embed it as a data URL; a library id reads the library only.
+    One found in neither is an empty picture frame (a background or fill: dropped) and
+    `images_missing` names it. A `.glad` (or `.glad` folder) whose pictures are still
+    `asset:` references, a deck written from a template's pages, would have each reset to an
+    empty frame by the reader, which keeps only data URLs (editors/design.md); so every
+    command that reads a design (`design *`, `info`, `render`, `convert`, the MCP tools)
+    first embeds those pictures from the image library into the package's JSON entries, as
+    `design create` does for a template, in memory: the file on disk is not changed by reading
+    it, `design pack` and `unpack` copy the entries as they are, and `design apply` writes the
+    pictures embedded. A name the library does not have, and any
+    design without the library (the npm package), are read as before (an empty frame, named
+    by `value_reset`)
+    (`design create inlines a template file's asset: pictures from the image library when
+none sit beside it`, `a template file's own pictures beside it win over the library's`,
+    `render and convert open a .glad's asset: pictures from the image library`,
+    `design apply reads a .glad's asset: pictures from the image library`,
+    `design pack and unpack keep a .glad's asset: references as written`,
+    `packages/cli/tests/design-asset-refs.test.ts`).
   - **Putting a library picture into a file.** `slides apply` `addPicture` (and
     `replacePicture`, `setImageFill`) takes the path in `bytes`. In `design apply` every
     `src` field of an op (an image element's in `addElement` and `updateElement`, a picture

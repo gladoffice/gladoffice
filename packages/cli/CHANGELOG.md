@@ -90,6 +90,7 @@
 
 ### Changed
 
+- `design create`, `apply-template` and `write` with a template file outside the library read its `asset:<file>` pictures from beside the file, else from the checkout's image library; every command that reads a `.glad` (`convert`, `render`, `design *`, `info`) embeds the library's picture for a source that still names `asset:<file>` (the file reader keeps only data URLs, so they came out as empty frames). The file on disk is not changed by reading it.
 - Music and Sheets ops have camelCase canonical names. Their snake_case names remain accepted as aliases (`detail.aliased`). The API version stays at 1.
 - Design `setBackground` and `setImageFill` without a picture `mode` now fill the page or shape (`fill`), as Format Background and the shape's Image or texture menu do for a new picture; they stretched before.
 - `music render` without `--end` stops at the score's end with a 20 ms fade; `--tail` (MCP `tail`) keeps the release and reverb tail as before. `silence` keeps the length also at the end of a track; a `from`, `to` or `at` up to 1 ms past a track's end means its end. `music apply` folds the ops that fail only because an earlier op failed into that root failure.
