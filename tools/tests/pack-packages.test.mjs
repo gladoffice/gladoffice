@@ -127,4 +127,12 @@ describe('pack-packages manifests', () => {
       assert.ok(order.indexOf(dep) < order.indexOf('pptx-ops'), dep)
     assert.ok(order.indexOf('zip-gate') < order.indexOf('pptx-engine'))
   })
+
+  it('a package that depends on gladformat packs it first', () => {
+    const order = packOrder(['music-core'])
+    assert.deepEqual(
+      order.filter((name) => name === 'gladformat' || name === 'music-core'),
+      ['gladformat', 'music-core'],
+    )
+  })
 })

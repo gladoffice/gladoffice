@@ -433,9 +433,9 @@ file changes none of its bytes.
 (`"schema": 2`, no `minor`). Following the rule of [README.md](README.md) (Versions and
 extensions):
 
-- A file of a **newer major** version (`"schema": 3`) is refused: "made by a newer
-  GladOffice (file schema 3; this version reads 2). Update GladOffice to open it." An older
-  or unknown `schema` is refused too ("unsupported schema version 1 (this app reads 2)").
+- A file of a **newer major** version (`"schema": 3`) is refused with "this song was made
+  with a newer GladOffice (schema 3; this version reads 2)". An older schema gives "schema
+  is not 2". A missing or non-integer schema gives "schema is not a number".
 - A file of the same major and a **newer minor** version (`"schema": 2, "minor": 1`) opens:
   keys this version does not define and marks its grammar does not have (an unknown `;mark`
   or `;name=value` in an event string, an unknown `name=value` in a bar string, an unknown

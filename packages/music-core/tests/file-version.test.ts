@@ -4,10 +4,12 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { readVersion } from '@gladoffice/gladformat/version'
 import Ajv2020 from 'ajv/dist/2020'
 import { describe, expect, it } from 'vitest'
 import { applyMusicOps, parseMusicFile, readMusicFile, serializeText, type MusicDoc } from '../src'
 import { gladmusicSchema } from '../src/file-schema'
+import { FILE_MINOR, FILE_SCHEMA, readMusicFileText } from '../src/file-text'
 import { sample } from './helpers'
 
 const json = () => JSON.parse(serializeText(sample()))
@@ -18,17 +20,46 @@ describe('gladmusic versions', () => {
     const file = json()
     file.schema = 3
     expect(() => parseMusicFile(text(file))).toThrow(
-      'schema: made by a newer GladOffice (file schema 3; this version reads 2). Update GladOffice to open it.',
+      'this song was made with a newer GladOffice (schema 3; this version reads 2)',
     )
     file.schema = 1
-    expect(() => parseMusicFile(text(file))).toThrow(
-      'schema: unsupported schema version 1 (this app reads 2)',
-    )
+    expect(() => parseMusicFile(text(file))).toThrow('schema is not 2')
     file.schema = '2'
-    expect(() => parseMusicFile(text(file))).toThrow(/unsupported schema version "2"/)
+    expect(() => parseMusicFile(text(file))).toThrow('schema is not a number')
     file.schema = 2
     file.minor = -1
-    expect(() => parseMusicFile(text(file))).toThrow('minor: expected a whole number, 0 or more')
+    expect(() => parseMusicFile(text(file))).toThrow('minor is not a whole number of 0 or more')
+  })
+
+  it('gladmusic refuses and accepts versions exactly as readVersion does', () => {
+    const song = json()
+    delete song.schema
+    const mine = { schema: FILE_SCHEMA, minor: FILE_MINOR }
+    for (const version of [
+      { schema: 3 },
+      { schema: 1 },
+      { schema: '2' },
+      {},
+      { schema: 2, minor: -1 },
+      { schema: 2, minor: 1.5 },
+      { schema: 2, minor: 'x' },
+      { schema: 2, minor: 0 },
+      { schema: 2, minor: 1 },
+      { schema: 2 },
+    ]) {
+      const file = text({ ...song, ...version })
+      try {
+        readVersion(version, mine, 'song', (_code, message) => {
+          throw new Error(message)
+        })
+      } catch (error) {
+        expect(() => readMusicFileText(file)).toThrow(
+          expect.objectContaining({ message: (error as Error).message, path: '' }),
+        )
+        continue
+      }
+      expect(readMusicFileText(file).minor).toBe(version.minor ?? 0)
+    }
   })
 
   it('a newer minor opens with unknown keys and marks ignored and says so', () => {

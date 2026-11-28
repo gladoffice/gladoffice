@@ -29,9 +29,9 @@ describe('gladmusic file', () => {
     }
     rejectText(
       (f) => (f.schema = 5),
-      /made by a newer GladOffice \(file schema 5; this version reads 2\)/,
+      /this song was made with a newer GladOffice \(schema 5; this version reads 2\)/,
     )
-    rejectText((f) => (f.schema = 1), /unsupported schema version 1 \(this app reads 2\)/)
+    rejectText((f) => (f.schema = 1), /schema is not 2/)
     rejectText((f) => (f.format = 'other'), /not a \.gladmusic file/)
     reject(
       (d) => (d.sections[1].bars[0].notes.melody[0].dur = { base: 3 }),

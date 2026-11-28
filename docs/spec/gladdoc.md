@@ -43,6 +43,7 @@ The `.gladdoc` container follows the conventions decided for `.glad` (2026-11-24
 - **Strict fields plus `extensions`.** `document.json` refuses an unknown field with its path
   and a newer `schema`; `extensions` (reverse-domain keys) is kept verbatim.
 - **One forward-compatibility rule** (owner decision, 2026-11-25, shared with `.gladsheet`,
+  `.gladmusic` and the SVG editor,
   [../format/README.md](../format/README.md), Versions and extensions; `readVersion` in
   `@gladoffice/gladformat`): `"schema": <major>` and an optional `"minor": <n>`. A higher major is
   refused; the same major with a higher minor opens with the envelope fields it does not know
