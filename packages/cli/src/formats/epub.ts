@@ -8,17 +8,10 @@
 import { posix } from 'node:path'
 import JSZip from 'jszip'
 import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
+import { elements, parseXmlTree, type XmlNode } from '@gladoffice/viewer-paged/xml-tree'
 import type { Book, BookFile, TocEntry } from '@gladoffice/ebook/epub-write'
 
 // ── a small XML tree ──
-
-interface XmlNode {
-  /** the local name, lower case */
-  name: string
-  /** attributes by their full name and by their local name, lower case */
-  attrs: Record<string, string>
-  children: (XmlNode | string)[]
-}
 
 const ENTITIES: Record<string, string> = {
   amp: '&',
@@ -53,30 +46,8 @@ function attributes(source: string): Record<string, string> {
 const TOKEN =
   /<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<![^>]*>|<\?[\s\S]*?\?>|<\/\s*([^\s>]+)\s*>|<([^\s/>!?]+)((?:\s+[^\s=/>]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>|([^<]+)/g
 
-/** XML (or tidy XHTML) as a tree; forgiving: an unmatched end tag closes what it can */
-function parseXml(xml: string): XmlNode {
-  const root: XmlNode = { name: '#root', attrs: {}, children: [] }
-  const stack = [root]
-  for (const m of xml.matchAll(TOKEN)) {
-    const top = stack[stack.length - 1]!
-    if (m[1] !== undefined) top.children.push(m[1])
-    else if (m[2]) {
-      const name = localName(m[2])
-      for (let i = stack.length - 1; i > 0; i--)
-        if (stack[i]!.name === name) {
-          stack.length = i
-          break
-        }
-    } else if (m[3]) {
-      const node: XmlNode = { name: localName(m[3]), attrs: attributes(m[4] ?? ''), children: [] }
-      top.children.push(node)
-      if (!m[5]) stack.push(node)
-    } else if (m[6]) top.children.push(decodeEntities(m[6]))
-  }
-  return root
-}
-
-const elements = (node: XmlNode) => node.children.filter((c): c is XmlNode => typeof c !== 'string')
+const syntax = { token: TOKEN, localName, attributes, text: decodeEntities }
+const parseXml = (xml: string): XmlNode => parseXmlTree(xml, syntax)
 
 function child(node: XmlNode | undefined, name: string): XmlNode | undefined {
   return node && elements(node).find((c) => c.name === name)

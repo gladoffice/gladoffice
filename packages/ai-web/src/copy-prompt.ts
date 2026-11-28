@@ -6,7 +6,7 @@
  * edits the open tab through the live tools, so the prompt names the tab and the captured
  * selection by id and holds no document content.
  */
-import type { AgentContext, AgentSurface, Reply } from '@gladoffice/platform'
+import type { AgentSurface, Reply } from '@gladoffice/platform'
 import { copyText } from '@gladoffice/platform/error-report'
 import type {
   AgentDisplayEntry,
@@ -15,6 +15,7 @@ import type {
   AgentSessionSnapshot,
 } from './agent-session-types'
 import { agentStyleLine, type AgentStyleChoice } from './agent-review'
+import { createSessionView } from './agent-session-view'
 import { getAgentAccess, isDesktopAi, onAgentAccessChange } from './settings'
 import { CONNECTOR_PAGE } from './acp-settings'
 
@@ -97,7 +98,6 @@ const unsupported = <T>(message: string): Reply<T> => ({ ok: false, code: 'unsup
 
 /** The `prompt` provider's `AgentSession`: every Send copies a prompt (docs/spec/ai-copy-prompt.md). */
 export function createPromptSession(options: PromptSessionOptions): AgentSession {
-  const listeners = new Set<(snapshot: AgentSessionSnapshot) => void>()
   const copy = options.copy ?? ((text: string) => copyText(text))
   let disposed = false
   let sequence = 0
@@ -123,19 +123,11 @@ export function createPromptSession(options: PromptSessionOptions): AgentSession
     tools: [],
     prompt: null,
   }
-  let published: AgentSessionSnapshot | null = null
-  const publish = () => (published ??= Object.freeze({ ...state }))
-  const notify = () => {
-    published = null
-    const snapshot = publish()
-    for (const listener of [...listeners]) {
-      try {
-        listener(snapshot)
-      } catch {
-        /* presentation cannot interrupt the session */
-      }
-    }
-  }
+  const { publish, notify, subscribe, inspect, clearListeners } = createSessionView(options, {
+    state: () => state,
+    disposed: () => disposed,
+    freeze: Object.freeze,
+  })
   const unsubscribe = onAgentAccessChange((access) => {
     state.access = { ...access }
     readInstructions()
@@ -187,28 +179,8 @@ export function createPromptSession(options: PromptSessionOptions): AgentSession
     get snapshot() {
       return publish()
     },
-    subscribe(listener) {
-      listeners.add(listener)
-      try {
-        listener(publish())
-      } catch {
-        /* isolate UI errors */
-      }
-      return () => listeners.delete(listener)
-    },
-    async inspect(input = {}): Promise<Reply<AgentContext>> {
-      if (disposed)
-        return { ok: false, code: 'disposed', message: 'This editor session is closed.' }
-      if (!options.surface) return unsupported('The editor has no context to show.')
-      const reply = await options.surface.inspect(
-        input.selectionId ? { selectionId: input.selectionId } : {},
-      )
-      if (reply.ok && !disposed) {
-        state.context = structuredClone(reply.value)
-        notify()
-      }
-      return reply
-    },
+    subscribe,
+    inspect,
     send,
     confirm() {},
     stop: async () => {},
@@ -231,7 +203,7 @@ export function createPromptSession(options: PromptSessionOptions): AgentSession
       unsubscribe()
       state.status = 'disposed'
       notify()
-      listeners.clear()
+      clearListeners()
     },
   }
 }

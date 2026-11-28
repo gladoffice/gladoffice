@@ -6,13 +6,9 @@
  * OpenXPS namespaces read the same.
  */
 
-export interface XmlNode {
-  /** the local name */
-  name: string
-  /** attributes by their local name (`xml:lang` is `lang`) */
-  attrs: Record<string, string>
-  children: (XmlNode | string)[]
-}
+import { elements, parseXmlTree, type XmlNode } from '../xml-tree'
+
+export { elements, type XmlNode }
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
 
@@ -37,31 +33,14 @@ function attributes(source: string): Record<string, string> {
 const TOKEN =
   /<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<![^>]*>|<\?[\s\S]*?\?>|<\/\s*([^\s>]+)\s*>|<([^\s/>!?]+)((?:\s+[^\s=/>]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)/g
 
-/** XML as a tree under a `#root` node; forgiving: an unmatched end tag closes what it can */
-export function parseXml(xml: string): XmlNode {
-  const root: XmlNode = { name: '#root', attrs: {}, children: [] }
-  const stack = [root]
-  for (const m of xml.matchAll(TOKEN)) {
-    const top = stack[stack.length - 1]!
-    if (m[1] !== undefined) top.children.push(m[1])
-    else if (m[2]) {
-      const name = localName(m[2])
-      for (let i = stack.length - 1; i > 0; i--)
-        if (stack[i]!.name === name) {
-          stack.length = i
-          break
-        }
-    } else if (m[3]) {
-      const node: XmlNode = { name: localName(m[3]), attrs: attributes(m[4] ?? ''), children: [] }
-      top.children.push(node)
-      if (!m[5]) stack.push(node)
-    } else if (m[6] && m[6].trim()) top.children.push(decodeEntities(m[6]))
-  }
-  return root
+const syntax = {
+  token: TOKEN,
+  localName,
+  attributes,
+  text: (s: string) => (s.trim() ? decodeEntities(s) : undefined),
 }
 
-export const elements = (node: XmlNode): XmlNode[] =>
-  node.children.filter((c): c is XmlNode => typeof c !== 'string')
+export const parseXml = (xml: string): XmlNode => parseXmlTree(xml, syntax)
 
 /** every element under `node` named `name`, in document order */
 export function descendants(node: XmlNode, name: string, out: XmlNode[] = []): XmlNode[] {

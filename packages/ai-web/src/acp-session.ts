@@ -7,13 +7,7 @@
  * with the editor's Undo. The agent's error text and stderr never reach a snapshot.
  */
 import type { AgentToolCall, ToolExecution } from '@gladoffice/agent-core'
-import type {
-  AgentContext,
-  AgentHost,
-  AgentHostEvent,
-  AgentSurface,
-  Reply,
-} from '@gladoffice/platform'
+import type { AgentHost, AgentHostEvent, AgentSurface, Reply } from '@gladoffice/platform'
 import { acpAgent } from './acp-agents'
 import {
   AcpFailure,
@@ -30,6 +24,7 @@ import type {
   AgentSessionRunResult,
   AgentSessionSnapshot,
 } from './agent-session-types'
+import { createSessionView } from './agent-session-view'
 import { getAgentAccess, getConfiguration, onAgentAccessChange } from './settings'
 import type { AiConfiguration } from './types'
 
@@ -121,7 +116,6 @@ function acpPreamble(tab: { id: string; title: string; kind: string } | undefine
 }
 
 export function createAcpSession(options: AcpSessionOptions): AgentSession {
-  const listeners = new Set<(snapshot: AgentSessionSnapshot) => void>()
   const instanceId = globalThis.crypto.randomUUID()
   let sequence = 0
   let disposed = false
@@ -155,20 +149,12 @@ export function createAcpSession(options: AcpSessionOptions): AgentSession {
     acp: null,
     confirm: null,
   }
-  // one frozen snapshot per change, shared by every listener
-  let published: AgentSessionSnapshot | null = null
-  const publish = (): AgentSessionSnapshot => (published ??= deepFreeze({ ...state }))
-  const notify = () => {
-    published = null
-    const snapshot = publish()
-    for (const listener of [...listeners]) {
-      try {
-        listener(snapshot)
-      } catch {
-        /* presentation cannot interrupt the run */
-      }
-    }
-  }
+  const { publish, notify, subscribe, inspect, clearListeners } = createSessionView(options, {
+    state: () => state,
+    disposed: () => disposed,
+    busy: () => !!active,
+    freeze: deepFreeze,
+  })
   const show = (entry: AgentDisplayEntry) => {
     transcript = [...transcript, entry]
     state.displayMessages = transcript
@@ -526,28 +512,8 @@ export function createAcpSession(options: AcpSessionOptions): AgentSession {
     get snapshot() {
       return publish()
     },
-    subscribe(listener) {
-      listeners.add(listener)
-      try {
-        listener(publish())
-      } catch {
-        /* isolate UI errors */
-      }
-      return () => listeners.delete(listener)
-    },
-    async inspect(input = {}): Promise<Reply<AgentContext>> {
-      if (disposed)
-        return { ok: false, code: 'disposed', message: 'This editor session is closed.' }
-      if (!options.surface) return unsupported('The editor has no context to show.')
-      const reply = await options.surface.inspect(
-        input.selectionId ? { selectionId: input.selectionId } : {},
-      )
-      if (reply.ok && !active && !disposed) {
-        state.context = structuredClone(reply.value)
-        notify()
-      }
-      return reply
-    },
+    subscribe,
+    inspect,
     send,
     confirm(id, allow) {
       if (disposed || asking?.id !== id) return
@@ -602,7 +568,7 @@ export function createAcpSession(options: AcpSessionOptions): AgentSession {
       if (run) await run.done
       state.status = 'disposed'
       notify()
-      listeners.clear()
+      clearListeners()
     },
   }
 }

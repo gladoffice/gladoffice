@@ -31,6 +31,7 @@ import {
   type Op,
   type TxnResult,
 } from '@gladoffice/pptx-ops'
+import { parseOpsJson } from '../ops-input'
 import { CliError, EXIT } from '../result'
 import { designMdError, designMdSlidesTheme } from './design-md'
 import { clipText } from '../preview'
@@ -59,22 +60,7 @@ export function saveDeck(opened: OpenedPptx): Promise<Uint8Array> {
 }
 
 export function parseOps(text: string, source: string): Op[] {
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(text)
-  } catch (err) {
-    throw new CliError(
-      EXIT.usage,
-      `${source}: not valid JSON (${(err as Error).message})`,
-      undefined,
-      { reason: 'invalid_json' },
-    )
-  }
-  const ops = Array.isArray(parsed)
-    ? parsed
-    : parsed && typeof parsed === 'object' && Array.isArray((parsed as { ops?: unknown }).ops)
-      ? (parsed as { ops: unknown[] }).ops
-      : null
+  const ops = parseOpsJson(text, source)
   if (!ops) {
     throw new CliError(
       EXIT.usage,

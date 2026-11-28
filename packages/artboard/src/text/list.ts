@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Bullets and numbering (docs/spec/editors.md, Bullets and numbering): a list item's marker.
+import { romanNumeral } from '../utils/roman'
 import type { NumberStyle, TextElement, TextParagraph } from '../types'
 
 export const BULLETS = ['•', '○', '■', '□', '◆', '➢', '✓', '–']
@@ -13,30 +14,6 @@ export const NUMBER_STYLES: NumberStyle[] = [
   'romanUcPeriod',
 ]
 
-const roman = (n: number): string => {
-  const table: [number, string][] = [
-    [1000, 'm'],
-    [900, 'cm'],
-    [500, 'd'],
-    [400, 'cd'],
-    [100, 'c'],
-    [90, 'xc'],
-    [50, 'l'],
-    [40, 'xl'],
-    [10, 'x'],
-    [9, 'ix'],
-    [5, 'v'],
-    [4, 'iv'],
-    [1, 'i'],
-  ]
-  let out = ''
-  for (const [v, s] of table)
-    while (n >= v) {
-      out += s
-      n -= v
-    }
-  return out
-}
 /** a, b, … z, aa, bb (PowerPoint's alphabetic numbering repeats the letter) */
 const alpha = (n: number): string => {
   const letter = String.fromCharCode(97 + ((n - 1) % 26))
@@ -55,9 +32,9 @@ export function formatNumber(n: number, style: NumberStyle = 'arabicPeriod'): st
     case 'alphaLcParenR':
       return `${alpha(n)})`
     case 'romanLcPeriod':
-      return `${roman(n)}.`
+      return `${romanNumeral(n)}.`
     case 'romanUcPeriod':
-      return `${roman(n).toUpperCase()}.`
+      return `${romanNumeral(n).toUpperCase()}.`
     default:
       return `${n}.`
   }
@@ -106,7 +83,7 @@ export function autoNumber(n: number, scheme: string): string {
   }
   let body = String(n)
   if (/^alpha(Lc|Uc)/.test(scheme) && n >= 1) body = alpha(n)
-  else if (/^roman(Lc|Uc)/.test(scheme) && n >= 1 && n <= 3999) body = roman(n)
+  else if (/^roman(Lc|Uc)/.test(scheme) && n >= 1 && n <= 3999) body = romanNumeral(n)
   else if (scheme.startsWith('arabicDb'))
     body = [...body].map((d) => String.fromCodePoint(0xff10 + Number(d))).join('')
   else if (/^ea1Ch[st]/.test(scheme)) body = cjk(n)

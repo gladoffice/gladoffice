@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Bullets and numbering (docs/spec/editors.md, Bullets and numbering).
 import { describe, expect, it } from 'vitest'
+import { romanNumeral } from '../utils/roman'
 import { createText } from '../utils/factory'
 import { autoNumber, formatNumber, listMarker, paragraphMarkers } from './list'
 
@@ -15,6 +16,16 @@ describe('list markers follow the numbering style and start', () => {
     expect([1, 2, 27].map((n) => formatNumber(n, 'alphaLcParenR'))).toEqual(['a)', 'b)', 'aa)'])
     expect(formatNumber(3, 'arabicParenR')).toBe('3)')
     expect(formatNumber(3)).toBe('3.')
+  })
+  it('writes lowercase Roman digits for fractional and extended list numbers', () => {
+    expect([0.5, 4.5, 4000, 5019].map(romanNumeral)).toEqual(['', 'iv', 'mmmm', 'mmmmmxix'])
+  })
+  it('keeps the Roman range of each list style', () => {
+    expect(formatNumber(0, 'romanUcPeriod')).toBe('.')
+    expect(formatNumber(3999, 'romanLcPeriod')).toBe('mmmcmxcix.')
+    expect(formatNumber(4004, 'romanUcPeriod')).toBe('MMMMIV.')
+    expect(autoNumber(3999, 'romanUcPlain')).toBe('MMMCMXCIX')
+    expect(autoNumber(4000, 'romanLcPlain')).toBe('4000')
   })
   it('a box starts where it says, and bullets take their symbol', () => {
     const numbered = createText({

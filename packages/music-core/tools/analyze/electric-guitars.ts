@@ -123,6 +123,19 @@ function main() {
     ...note,
     x: corpusAudio(instrument, note),
   }))
+  function noteInput(ref: (typeof notes)[number], midi: number, params: Params) {
+    const hold = Math.max(0.1, soundingSeconds(ref.x) - 0.1)
+    return {
+      f: mtof(midi),
+      midi,
+      p: params,
+      hold,
+      n: Math.ceil(Math.min(3, voice.seconds(defaults, hold)) * SR),
+      sr: SR,
+      vel: VELOCITY[ref.dynamic],
+      rng: mulberry32(1),
+    }
+  }
   const file = join(import.meta.dirname, '../../models', `electric-${preset}.json`)
   const modal = process.argv.includes('--harmonics')
   const envelope = process.argv.includes('--envelope')
@@ -145,25 +158,14 @@ function main() {
       const refs = notes
         .filter((ref) => ref.midi === entry.midi)
         .map((ref) => ({ ...ref, objective: objective(ref.x, 1) }))
-      const render = (ref: (typeof refs)[number], shape: number[]) => {
-        const hold = Math.max(0.1, soundingSeconds(ref.x) - 0.1)
-        return renderElectric(
-          {
-            f: mtof(entry.midi),
-            midi: entry.midi,
-            p: entry.params,
-            hold,
-            n: Math.ceil(Math.min(3, voice.seconds(defaults, hold)) * SR),
-            sr: SR,
-            vel: VELOCITY[ref.dynamic],
-            rng: mulberry32(1),
-          },
+      const render = (ref: (typeof refs)[number], shape: number[]) =>
+        renderElectric(
+          noteInput(ref, entry.midi, entry.params),
           styles[preset],
           entry.eq,
           entry.harmonics,
           shape,
         )
-      }
       const exact = (shape: number[]) =>
         refs.reduce((sum, ref) => sum + ref.objective(render(ref, shape)), 0) / refs.length
       entry.envelope = entry.envelope?.length
@@ -217,25 +219,14 @@ function main() {
         .filter((ref) => ref.midi === entry.midi)
         .map((ref) => ({ ...ref, objective: objective(ref.x, 1) }))
       const initial = entry.harmonics?.length ? entry.harmonics : Array(48).fill(0)
-      const render = (ref: (typeof refs)[number], harmonics: number[]) => {
-        const hold = Math.max(0.1, soundingSeconds(ref.x) - 0.1)
-        return renderElectric(
-          {
-            f: mtof(entry.midi),
-            midi: entry.midi,
-            p: entry.params,
-            hold,
-            n: Math.ceil(Math.min(3, voice.seconds(defaults, hold)) * SR),
-            sr: SR,
-            vel: VELOCITY[ref.dynamic],
-            rng: mulberry32(1),
-          },
+      const render = (ref: (typeof refs)[number], harmonics: number[]) =>
+        renderElectric(
+          noteInput(ref, entry.midi, entry.params),
           styles[preset],
           entry.eq,
           harmonics,
           entry.envelope ?? [],
         )
-      }
       const exact = (harmonics: number[]) =>
         refs.reduce((sum, ref) => sum + ref.objective(render(ref, harmonics)), 0) / refs.length
       let best = exact(initial)
@@ -289,19 +280,8 @@ function main() {
     const score = (exact = false) => {
       let sum = 0
       for (const ref of refs) {
-        const hold = Math.max(0.1, soundingSeconds(ref.x) - 0.1)
-        const n = Math.ceil(Math.min(3, voice.seconds(defaults, hold)) * SR)
         const x = renderElectric(
-          {
-            f: mtof(midi),
-            midi,
-            p: params,
-            hold,
-            n,
-            sr: SR,
-            vel: VELOCITY[ref.dynamic],
-            rng: mulberry32(1),
-          },
+          noteInput(ref, midi, params),
           styles[preset],
           eq,
           previous?.harmonics ?? [],
