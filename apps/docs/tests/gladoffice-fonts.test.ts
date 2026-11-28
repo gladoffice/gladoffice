@@ -161,6 +161,20 @@ it('every GladOffice family Docs draws with a calibrated stand-in is kept unload
   }
 })
 
+it('choosing Georgia loads Gelasio as a fallback and keeps the font name', async () => {
+  const editor = makeEditor()
+  const view = fontGroup(editor)
+  const input = view.target.querySelector<HTMLInputElement>('.rb-font-family')!
+  input.focus()
+  input.value = 'Georgia'
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+  await tick()
+
+  expect(editor.getAttributes('docTextStyle').fontAscii).toBe('Georgia')
+  expect(drawn(editor)).toMatch(/^["']Georgia["'],\s*["']Gelasio["']/)
+  expect(ensured).toContain('Gelasio')
+})
+
 it('a document naming GladOffice fonts loads them on open and leaves them out of the missing-font notice', async () => {
   setModuleLang('en')
   // jsdom has no CSS.escape (the open path's style sheet uses it)

@@ -621,6 +621,10 @@ own w:ind, without the level ladder`
   In `test_segfault_while_save`, the first-page header's second row is 475 twips tall and
   carries the Student and Date line in a floating box. The first-page body starts below
   that header, at about 143 px from the top of the page in Word.
+- **Floating header drawings.** The canvas positions a first-page header drawing using
+  that page's header and footer geometry and the actual canvas body origin. A drawing
+  anchored to the page edge keeps its page coordinate when the first-page header
+  changes the body inset.
 - **Saving anchored text box edits.** The strip editor can edit the text of a box anchored in
   either a table cell or a top-level paragraph. Saving keeps unedited boxes byte-identical
   and writes edited paragraphs inside the original `w:txbxContent`, with any alternate
@@ -653,10 +657,18 @@ takes it`, `a paragraph with an inheriting run keeps the strip base`
   `editing a text box in the strip commits its text to the same box`
 - `apps/docs/tests/hf-table-layout.test.ts`:
   `a header layout-table row keeps its declared height in the reserved header height`
+- `apps/docs/tests/pagination-controller.test.ts`:
+  `a drawing in the first-page header keeps its page position when the header pushes the body`
 - `apps/docs/tests/svelte-header-footer.test.ts`:
   `a header strip with only in-front text boxes keeps its stacking above the page`
 
 ## 13. Font names
+
+- When Georgia is unavailable, Docs uses its hosted Gelasio family as the fallback,
+  preserving Georgia in the document. In HC061 the previous fallback fit each of two
+  body paragraphs on one fewer line than Word.
+  Test in `apps/docs/tests/gladoffice-fonts.test.ts`:
+  `choosing Georgia loads Gelasio as a fallback and keeps the font name`.
 
 - Arial's PostScript names (`ArialMT`, `Arial-BoldMT`, `Arial-ItalicMT`, and
   `Arial-BoldItalicMT`) use Arial's fallback chain with the declared name first.

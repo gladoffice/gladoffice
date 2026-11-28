@@ -617,6 +617,7 @@ export function mountPagination(context: PaginationContext): () => void {
           watermarkDirty,
           pm,
           factor,
+          canvasTop,
           pageLeftOf,
           mixedPaper,
           slices,

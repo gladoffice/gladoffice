@@ -19,7 +19,11 @@ import {
 import type { ListNumberingStorage } from '@gladoffice/docs-core/editor/extensions'
 import { fontFamiliesFor, isEastAsianFontName } from '@gladoffice/docs-core/font-list'
 import type { StringKey, TFunc } from '@gladoffice/docs-core/i18n/locale'
-import { hasCalibratedAlias, isFontAvailable } from '@gladoffice/docs-core/line-metrics'
+import {
+  hasCalibratedAlias,
+  hostedFontFallback,
+  isFontAvailable,
+} from '@gladoffice/docs-core/line-metrics'
 import type { Lang } from '@gladoffice/i18n'
 
 const BY_NAME = new Map(Object.keys(HOSTED).map((family) => [family.toLowerCase(), family]))
@@ -50,11 +54,19 @@ export function gladofficeFontLoads(name: string): boolean {
 }
 
 /**
- * Declare the GladOffice fonts among `names`; the browser fetches their files as text needs
- * them, then redraws, and pagination re-measures on `loadingdone`.
+ * Declare the GladOffice fonts named by the document or needed as fallbacks.
+ * The browser fetches their files as text needs them, then redraws, and
+ * pagination re-measures on `loadingdone`.
  */
 export function loadGladOfficeFonts(names: Iterable<string>): void {
-  for (const name of names) if (gladofficeFontLoads(name)) void ensureFont(gladofficeFamily(name)!)
+  for (const name of names) {
+    if (gladofficeFontLoads(name)) {
+      void ensureFont(gladofficeFamily(name)!)
+    } else {
+      const fallback = hostedFontFallback(name)
+      if (fallback && !isFontAvailable(name)) void ensureFont(fallback)
+    }
+  }
 }
 
 /** Does `content` hold an equation: an inline formula or a display equation? */

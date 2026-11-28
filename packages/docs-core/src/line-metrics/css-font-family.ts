@@ -71,6 +71,11 @@ export function hasCalibratedAlias(font: string): boolean {
   return SEGOE_UI_TEXT_RE.test(f) || CALIBRATED_RE.test(f)
 }
 
+/** Hosted fallbacks for Word faces that may be absent from the device. */
+export function hostedFontFallback(font: string): string | undefined {
+  return font.trim().toLowerCase() === 'georgia' ? 'Gelasio' : undefined
+}
+
 export function cssFontFamily(font: string, followAltName = true): string {
   const f = font.toLowerCase()
   const chain = (...families: string[]) =>
@@ -103,6 +108,9 @@ export function cssFontFamily(font: string, followAltName = true): string {
     return `${chain(font, 'STIX Two Math', 'Caladea', 'Liberation Serif', BOX, CJK_SERIF)},serif`
   if (f.includes('cambria')) return `${chain(font, 'Caladea', BOX, CJK_SERIF)},serif`
   if (f.includes('times')) return `${chain(font, 'Liberation Serif', BOX, CJK_SERIF)},serif`
+  const hostedFallback = hostedFontFallback(font)
+  if (hostedFallback)
+    return `${chain(font, hostedFallback, 'Noto Serif CJK GO', 'GladOffice PUA Blank')},serif`
   // Palatino Linotype/Book Antiqua ship with Office and Word renders them real
   // (probe 2026-08-23); macOS Palatino matches their Latin widths within 0.2%
   if (f.includes('palatino') || f.includes('book antiqua'))

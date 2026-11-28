@@ -102,6 +102,7 @@ interface PrintGapsInput {
   watermarkDirty: boolean
   pm: HTMLElement
   factor: number
+  canvasTop: number
   pageLeftOf: (set: SectionSettings) => number
   mixedPaper: boolean
   slices: PageSlice[]
@@ -141,6 +142,7 @@ export function buildPrintPageGaps(
     watermarkDirty,
     pm,
     factor,
+    canvasTop,
     pageLeftOf,
     mixedPaper,
     slices,
@@ -164,6 +166,15 @@ export function buildPrintPageGaps(
   // per-section references), with real page numbers for the '#' marker
   const nums = secList ? pageNumbers(slices, secList) : slices.map((_, n) => n + 1)
   const firsts = sectionFirstPages(slices)
+  const hfOfPage = (idx: number): { headerPx: number; footerPx: number } => {
+    const h = hfHs?.[slices[idx].section] ?? singleHfPx
+    return firsts[idx]
+      ? {
+          headerPx: h.firstHeaderPx ?? h.headerPx,
+          footerPx: h.firstFooterPx ?? h.footerPx,
+        }
+      : h
+  }
   const parsed = doc.parsed
   // floating shapes (watermarks) must not stack into the strip (mirrors
   // PaginationPreview); they render separately as per-page behind-text images
@@ -229,14 +240,16 @@ export function buildPrintPageGaps(
   /** page geometry a page's floating header images position against */
   const floatBoxOf = (pageIdx: number): HfFloatBox => {
     const s = secList?.[slices[pageIdx].section]?.settings ?? section
-    const hfH = hfHs?.[slices[pageIdx].section] ?? singleHfPx
+    const hfH = hfOfPage(pageIdx)
     const side = pageMargins(s, nums[pageIdx], mirrorMargins)
     return {
       pageW: twipsToPx(s.pageWidth),
       pageH: twipsToPx(s.pageHeight),
       marginLeft: twipsToPx(side.left),
       marginRight: twipsToPx(side.right),
-      marginTop: effectiveTopPx(s, hfH.headerPx),
+      // The lead widget sits at the canvas body origin. Later widgets sit at
+      // the gap's end, where the next page's body begins.
+      marginTop: pageIdx === 0 ? canvasTop : effectiveTopPx(s, hfH.headerPx),
       marginBottom: effectiveBottomPx(s, hfH.footerPx),
       headerDist: twipsToPx(s.headerDist ?? 720),
       sectMarginTop: twipsToPx(s.marginTop),
@@ -332,15 +345,6 @@ export function buildPrintPageGaps(
     // effective margins after header/footer push-down (an over-tall header pushes
     // the body down); a titlePg section's first page uses the first-page variant's
     // heights so the gap band matches the slice capacity (firstContentHeight)
-    const hfOfPage = (idx: number): { headerPx: number; footerPx: number } => {
-      const h = hfHs?.[slices[idx].section] ?? singleHfPx
-      return firsts[idx]
-        ? {
-            headerPx: h.firstHeaderPx ?? h.headerPx,
-            footerPx: h.firstFooterPx ?? h.footerPx,
-          }
-        : h
-    }
     const nextHf = hfOfPage(k + 1)
     const prevHf = hfOfPage(k)
     const metrics = {
@@ -743,7 +747,7 @@ export function buildPrintPageGaps(
       const box = floatBoxOf(0)
       firstPageFloats = {
         els: floats.map((img) => makeHfFloatImgEl(img, box, 'lead')),
-        key: `${floatSig(floats)}·${Math.round(box.pageW)}x${Math.round(box.pageH)}·${Math.round(box.marginLeft)}·${Math.round(box.hostLeft ?? 0)}·${Math.round(box.marginTop)}·${Math.round(box.sectMarginTop)}·${Math.round(box.paperX ?? 0)}`,
+        key: `${floatSig(floats)}·${Math.round(box.pageW)}x${Math.round(box.pageH)}·${Math.round(box.marginLeft)}·${Math.round(box.hostLeft ?? 0)}·${Math.round(box.marginTop)}·${Math.round(box.marginBottom)}·${Math.round(box.sectMarginTop)}·${Math.round(box.paperX ?? 0)}`,
       }
     }
   }

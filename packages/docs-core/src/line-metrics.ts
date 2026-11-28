@@ -67,6 +67,7 @@ export {
   cssFontName,
   wordMetricAliasFace,
   hasCalibratedAlias,
+  hostedFontFallback,
   cssFontFamily,
   docLatinChainCss,
   cssDualFontFamily,
