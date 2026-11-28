@@ -51,4 +51,37 @@ describe('chart caption rendering', () => {
     expect(caption!.getAttribute('contenteditable')).toBe('false')
     editor.destroy()
   })
+
+  // strict.docx: "This is a chart:" then the inline chart, on one line in Word
+  it("text before an inline chart stays on the chart's line, before the plot", async () => {
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml: CHART_PARAGRAPH_XML.replace(
+          '<w:p><w:r><w:drawing>',
+          '<w:p><w:r><w:t xml:space="preserve">This is a chart: </w:t></w:r><w:r><w:drawing>',
+        ),
+        extraRels: CHART_RELS,
+        extraParts: [
+          {
+            path: 'word/charts/chart1.xml',
+            xml: CHART_PART_XML,
+            contentType: 'application/vnd.openxmlformats-officedocument.drawingml.chart+xml',
+          },
+        ],
+      }),
+    )
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    const chart = editor.view.dom.querySelector<HTMLElement>('.doc-protected-chart')
+    await vi.waitFor(() => expect(chart!.querySelector('.doc-chart-svg')).toBeTruthy())
+    expect(chart!.classList.contains('doc-chart-text-before')).toBe(true)
+    const lead = chart!.querySelector<HTMLElement>('.doc-chart-caption')
+    expect(lead?.textContent?.trim()).toBe('This is a chart:')
+    // the text comes before the plot in the line
+    expect(lead!.compareDocumentPosition(chart!.querySelector('.doc-chart')!) & 4).toBeTruthy()
+    editor.destroy()
+  })
 })

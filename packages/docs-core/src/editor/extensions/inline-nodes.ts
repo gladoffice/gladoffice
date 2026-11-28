@@ -346,6 +346,15 @@ export const DocInlineImage = Node.create({
       } else if (wrap.endsWith('-left')) {
         margin.left = px(tx)
         styles.push('max-width:none')
+      } else if (wrap === 'topBottom') {
+        // an explicit X replaces the centred slot; a page-edge X is in content-area
+        // coordinates once the left margin comes off (docs-word-fidelity.md, 7)
+        // (a quarter-turned picture's visual starts its inset further in, as in protected-spec)
+        margin.left =
+          node.attrs.relH === 'page'
+            ? `calc(${px(tx + qt)} - var(--doc-margin-left,0px))`
+            : px(tx + qt)
+        styles.push('max-width:none')
       }
     }
     let sliverGuard: string | null = null

@@ -1335,6 +1335,11 @@ async function buildBlock(
       if (caption?.kind === 'text') {
         const runs = fieldResultRuns(xml, ctx, caption.left ?? '')
         if (runs) caption.runs = runs
+        // text ahead of an inline chart shares its line (Word lays the chart inline)
+        const firstText = xml.search(/<w:t(?:\s[^>]*)?>[^<]*\S/)
+        const drawingAt = xml.indexOf('<w:drawing')
+        if (!hasFields && firstText >= 0 && drawingAt >= 0 && firstText < drawingAt)
+          caption.beforeDrawing = true
       }
       const diagramText = isChart ? null : await extractDiagramText(detect, ctx)
       const diagramDisplay = isChart

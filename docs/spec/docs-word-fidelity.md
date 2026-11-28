@@ -327,6 +327,11 @@ their VML twins, as Word draws them.
   picture: against the margin box, the page, or (single-column section) the column. An in-column
   square-wrapped box aligned this way floats at that place, the body text flowing on its wider
   side.
+- **Top-and-bottom pictures at an offset.** A picture wrapped top and bottom with a numeric
+  `wp:positionH` offset sits at that X (from the column, or from the page edge for
+  `relativeFrom="page"`), not centred (`strict`: a page-anchored logo 1 in from the page edge
+  is drawn at the left margin). Not yet: its page-relative Y (the band stays at the anchor
+  paragraph's top).
 - **Line width and dash.** A line or connector shape draws its own `a:ln w` and `a:prstDash`
   (Word's patterns in line widths: `dash` 4-3, `lgDash` 8-3, `sysDash` 3-1, `dot` 1-3, `sysDot`
   1-1 and the dash-dot mixes), in the `a:ln` colour (scheme colours included) before the style's
@@ -351,6 +356,8 @@ Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
   wrap in the Wrap Text control: `apps/docs/tests/floating-z-order.test.ts`, `shapeWrapOf reads
 the mode out of the box fields`)
 - `a thick long-dashed connector keeps its width, dash and own colour`
+- `apps/docs/tests/image-page-relative.test.ts`: `a top-and-bottom picture sits at its
+page-relative X, not centred`
 - `packages/docs-core/tests/textbox-wordart.test.ts`: `a line shape draws its own width and Word dash pattern`
 - `a vertical line in a group is drawn as a level line turned a quarter at its place`
 - `canvas children sit at their own offsets over the canvas background`
@@ -366,6 +373,10 @@ the mode out of the box fields`)
   no longer drawn as a caption under the plot; a caption field (SEQ) still is.
 - An inline chart sits where its paragraph's alignment puts it: left by default, centred or
   right for `w:jc` (direct, else the paragraph style's). The chip border is hover chrome only.
+- Text written before an inline chart in its paragraph stays on the chart's line, before it,
+  its baseline on the chart's bottom edge, as Word draws an inline object; only text after
+  the chart is a caption under the plot (`strict`: "This is a chart:" beside the plot, not
+  a line below it).
 - The chart-space fill (`c:chartSpace/c:spPr` solid fill, theme colours and `lumMod`/`lumOff`
   applied) fills the chart area, and the title takes its text colour.
 
@@ -380,6 +391,8 @@ read`, `an inline chart follows its paragraph alignment`
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `an anchored chart beside its
 paragraph text floats to its column side`, `an inline chart is left-aligned unless its
 paragraph is centred or right-aligned`, `a chart draws its chart-space fill and title colour`
+- `apps/docs/tests/chart-caption-render.test.ts`: `text before an inline chart stays on the
+chart's line, before the plot`
 
 ## 9. Multi-column sections, floating tables and table rows
 

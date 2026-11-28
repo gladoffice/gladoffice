@@ -1022,6 +1022,9 @@ export interface FieldDisplay {
   kind: 'tocLine' | 'text' | 'pageBreak'
   /** visible text (tocLine: entry title; text: whole result) */
   left?: string
+  /** text: the paragraph's text comes before its inline chart, on the chart's line
+   *  (not a caption under the plot) */
+  beforeDrawing?: true
   /** page number for tocLine */
   right?: string
   /** TOC outline level 1-9 */

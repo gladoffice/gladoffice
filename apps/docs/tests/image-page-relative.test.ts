@@ -44,6 +44,20 @@ async function open(bodyXml: string) {
 }
 
 describe('run-level anchors (paragraph with text)', () => {
+  // strict.docx: a logo 1 in from the page edge, wrapped top and bottom
+  it('a top-and-bottom picture sits at its page-relative X, not centred', async () => {
+    const xml = anchor('page', '<wp:wrapTopAndBottom/>', '0').replace(
+      '<wp:positionH relativeFrom="column"><wp:posOffset>0',
+      '<wp:positionH relativeFrom="page"><wp:posOffset>914400',
+    )
+    const editor = await open(`<w:p>${xml}${TEXT}</w:p>`)
+    const img = editor.view.dom.querySelector<HTMLElement>('img.doc-inline-img--wrap-topBottom')!
+    expect(img.getAttribute('style')).toContain(
+      'margin-left: calc(96.0px - var(--doc-margin-left,0px))',
+    )
+    editor.destroy()
+  })
+
   it('renders a page-relative behind-text logo in content-area coordinates and marks it for re-pin', async () => {
     const editor = await open(`<w:p>${anchor('page', '<wp:wrapNone/>', '1')}${TEXT}</w:p>`)
     const img = editor.view.dom.querySelector<HTMLElement>('img.doc-inline-img--behind')!

@@ -73,6 +73,18 @@
   margin: 0;
 }
 
+/* text written before an inline chart shares its line: the text sits on the chart's
+   bottom edge and the plot follows it, as Word lays an inline object */
+.doc-chart-text-before {
+  display: flex;
+  align-items: flex-end;
+}
+
+.doc-chart-text-before > .doc-chart-caption {
+  flex: none;
+  white-space: pre;
+}
+
 .doc-chart-align-center .doc-chart-frame {
   margin: 0 auto;
 }

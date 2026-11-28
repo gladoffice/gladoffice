@@ -154,7 +154,8 @@ describe('rotated pictures', () => {
     expect(img.style.transform).toBe('rotate(90deg)')
     expect(img.style.marginTop).toBe('52px')
     expect(img.style.marginBottom).toBe('52px')
-    expect(img.style.marginLeft).toBe('')
+    // its explicit column X of 0 places the turned picture at the column start, not centred
+    expect(img.style.marginLeft).toBe('50px')
     editor.destroy()
   })
 
