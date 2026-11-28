@@ -2,6 +2,7 @@
 // The canvas stage: boards anywhere on one plane, decorations between them
 // (docs/spec/slides-stage.md, 10.1). Plane units: one unit is one pixel of a 1080 px high frame.
 import type { CanvasElement } from './types'
+import type { BoardShape } from './types-stage-layers'
 
 /** where a stop's board lies on the plane */
 export interface CanvasBoard {
@@ -14,6 +15,8 @@ export interface CanvasBoard {
   scale?: number
   /** this board's card colour (CSS); absent: the stage's `card.fill` */
   fill?: string
+  /** this board's card, over the stage's `card` (10.1, Board shapes); absent: rounded */
+  shape?: BoardShape
 }
 
 /** an ordinary element lying on the plane, optionally raised */

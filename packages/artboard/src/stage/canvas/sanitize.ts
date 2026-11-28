@@ -2,7 +2,9 @@
 // The reader's clean-up of a canvas stage (docs/spec/slides-stage.md, 10.1): string tests
 // only, no DOM. Unknown fields are kept as written; known ones are checked, clamped or dropped.
 import type { CanvasElement } from '../../types'
-import type { CanvasBoard, CanvasDecoration, CanvasStage, StageStop } from '../../types-stage'
+import type { CanvasBoard, CanvasDecoration, CanvasStage } from '../../types-stage'
+import { isCatalogName } from '@gladoffice/platform/catalog-name'
+import type { StageBaseFields } from '../layers/sanitize'
 
 /** at most this many decorations */
 export const MAX_DECORATIONS = 200
@@ -28,6 +30,7 @@ function cleanBoard(v: unknown): CanvasBoard | null {
   put(out, 'rotation', num(v.rotation) ? clamp(v.rotation, -180, 180) : undefined)
   put(out, 'scale', num(v.scale) ? clamp(v.scale, 0.05, 20) : undefined)
   put(out, 'fill', safeColor(v.fill) ? v.fill : undefined)
+  put(out, 'shape', isCatalogName(v.shape) ? v.shape : undefined)
   return out as unknown as CanvasBoard
 }
 
@@ -54,12 +57,11 @@ function cleanDecorations(v: unknown): CanvasDecoration[] | undefined {
 /** a well-formed canvas stage; `ids`: the stops whose boards are kept */
 export function sanitizeCanvas(
   raw: Raw,
-  base: { stops?: Record<string, StageStop>; seed?: number },
+  base: StageBaseFields,
   ids?: ReadonlySet<string>,
 ): CanvasStage {
   const out: Raw = { ...raw, kind: 'canvas' }
-  put(out, 'stops', base.stops)
-  put(out, 'seed', base.seed)
+  for (const key of ['stops', 'seed', 'layers', 'assets'] as const) put(out, key, base[key])
   let boards: Record<string, CanvasBoard> | undefined
   if (obj(raw.boards)) {
     boards = {}
