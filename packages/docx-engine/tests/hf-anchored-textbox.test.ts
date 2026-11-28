@@ -73,8 +73,7 @@ it('a text box anchored in a header table cell is surfaced at its row', async ()
         {
           path: 'word/header1.xml',
           xml: header,
-          contentType:
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml',
+          contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml',
         },
       ],
     }),

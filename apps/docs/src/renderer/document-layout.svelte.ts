@@ -442,11 +442,7 @@ export function createDocumentLayout(
   // The canvas starts on page one, whose header can differ from later pages.
   const canvasTop = $derived(
     st.section
-      ? canvasContentTopPx(
-          st.sections,
-          st.section,
-          singleHfPx.firstHeaderPx ?? singleHfPx.headerPx,
-        )
+      ? canvasContentTopPx(st.sections, st.section, singleHfPx.firstHeaderPx ?? singleHfPx.headerPx)
       : 0,
   )
 
