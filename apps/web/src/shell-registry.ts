@@ -650,8 +650,8 @@ export interface KindBuild {
    * its first open's modelled time in ms on the reference profile (quality.md, Budgets,
    * First-open time; `editor-preload.json` → `opening`, the editor's own files after the
    * shell and the editor bootstrap). Set on 2026-11-21 at the batch36 build's value plus
-   * 3 %, rounded down to 10 ms; a change that pushes an editor over is trimmed or
-   * deferred, never budgeted in. Unset for a kind no build has measured yet (the 3D editor,
+   * 3 %, rounded down to 10 ms, and lowered (never raised) the same way on 2026-11-28 (bundle
+   * regroup: Docs, Slides, Design, Audio); an editor over is trimmed or deferred, never budgeted in. Unset for a kind no build has measured yet (the 3D editor,
    * off in every Alpha build): its first build with it on fails until it is set.
    */
   firstOpenMs?: number
@@ -743,7 +743,7 @@ export const kindBuild = {
   docs: {
     source: '/apps/docs/src/web/index.ts',
     mount: 'island',
-    firstOpenMs: 5570,
+    firstOpenMs: 5560,
     likelyAfterOpen: [
       {
         module:
@@ -820,7 +820,7 @@ export const kindBuild = {
   slides: {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
-    firstOpenMs: 8440,
+    firstOpenMs: 6970,
     likelyAfterOpen: [
       {
         module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
@@ -849,7 +849,7 @@ export const kindBuild = {
   design: {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
-    firstOpenMs: 8440,
+    firstOpenMs: 6970,
     likelyAfterOpen: [
       {
         module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
@@ -896,8 +896,8 @@ export const kindBuild = {
   audio: {
     source: '/apps/audio/src/index.ts',
     mount: 'page',
-    // 860 -> 865 ms: command search (button, key handler, command ids; owner-allowed 2026-11-20)
-    firstOpenMs: 865,
+    // 865 -> 810 ms: bundle regroup, lower-only re-set (measured 796 ms + 3 %, 2026-11-28)
+    firstOpenMs: 810,
     ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,
     firstOpenBrotli: 150 * 1024,
   },
