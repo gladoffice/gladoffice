@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * A depth road as a space (docs/spec/slides-stage.md, 9.8): billboard i becomes a board at
- * x = bend × the road's half width, z = −at[i], framed at rest as the road frames it; the
+ * x = bend × the road's half width, y = rise, z = −at[i], framed as the road frames it; the
  * stops' places along the way are the road's own (`at`), the camera turns at most 8° towards
  * its travel, the billboards show by the road's rule (`ahead`) and the scenery is the road's
  * theme or field. Pure: the file stays a road.
@@ -19,7 +19,8 @@ export function spaceOfRoad(road: RoadStage, track: Track): { stage: SpaceStage;
     ...track,
     kind: 'space',
     stops: track.stops.map((s, i) => {
-      const stop: StageStop = { ...s.stop, board: { at: [boards[i]!.x, 0, boards[i]!.z] } }
+      const { x, z } = boards[i]!
+      const stop: StageStop = { ...s.stop, board: { at: [x, s.stop.rise ?? 0, z] } }
       stops[s.id] = stop
       return { ...s, stop }
     }),

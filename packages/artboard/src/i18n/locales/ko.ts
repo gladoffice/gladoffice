@@ -3239,4 +3239,8 @@ export default {
   "the 3D objects' moves|stage pptx loss": '3D 개체의 움직임',
   'the sky, stars and clouds in motion|stage pptx loss': '하늘, 별, 구름의 움직임',
   'the flights over the globe|stage pptx loss': '지구 상공 비행',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<keyof typeof en, string>

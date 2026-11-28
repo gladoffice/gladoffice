@@ -3289,4 +3289,8 @@ export default {
   "the 3D objects' moves|stage pptx loss": 'gerakan objek 3D',
   'the sky, stars and clouds in motion|stage pptx loss': 'pergerakan langit, bintang dan awan',
   'the flights over the globe|stage pptx loss': 'laluan terbang di atas Bumi',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<keyof typeof en, string>

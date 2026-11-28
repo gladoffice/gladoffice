@@ -1764,8 +1764,9 @@ the deck's page ids or the page's section ids (`role: "section"` groups), in `st
 Check with `bun tools/stage-check.ts <slug>` (the reader must keep the stage unchanged).
 
 - **Kinds:** `strip` (platformer: `theme`, `hero`, `items`, `assets`), `model` (a 3D object posed
-  per stop: `src` GLB data URL, `bounds`, each stop's `pose` and `motion`), `road` (billboards
-  on a light-field road: `theme`, each stop's `bend` and `gap`), `canvas` (Prezi-like: every
+  per stop: `src` a library model as `model:<id>`, `bounds`, each stop's `pose` and `motion`), `road` (billboards
+  on a light-field road or a landscape: `theme`, `foreground`, each stop's `bend`, `rise`
+  and `gap`), `canvas` (Prezi-like: every
   slide or section a board placed on one plane by `boards[stopId] = { x, y, rotation, scale }`
   in plane units, one unit a pixel of a 1080 px high frame; `decorations` are ordinary elements
   on the plane between the boards, each with an optional `lift`; `plane`, `card`, `depth`;
@@ -1785,6 +1786,26 @@ Check with `bun tools/stage-check.ts <slug>` (the reader must keep the stage unc
 - **Styles.** `styles` names the artwork you drew, as everywhere; to choose one, start from the
   list for the stage's kind (docs/spec/slides-stage.md, 6.1).
 - **The move is the transition.** Pages of a deck with a stage have no `transition`.
+- **Road landscapes (outdoor scenes, sport decks).** A road's `theme` may be a landscape
+  (docs/spec/slides-stage.md, 3.3, Landscapes) instead of a light field: `snow` (a ski course
+  between snowy pines, blue sky, white mountains, falling snow) or `circuit` (an asphalt race
+  track with kerbs, tyre walls, armco and grandstands on grass; every slide on a gantry board
+  over or beside the track; start lights on the first slide that turn from red to green as the
+  move to the second starts; a chequered finish at the last slide). Shape the course with each
+  stop's `bend` (−1 … 1, sideways; alternate signs for left and right curves, about 0.2–0.5 for
+  a clear curve) and `rise` (units, −3000 … 3000; small steps of 100–400 read as gentle
+  hills; ski runs go down: negative rises from stop to stop), and `gap` (units between boards,
+  2400–4500; longer gaps show more of the course in flight). `foreground: "skis"` or `"car"`
+  adds a first-person view in the bottom 14 % of the frame: then keep every slide's content
+  above that margin (the stage is always behind the slide's elements, so content there would
+  hide the skis or the car, not the other way round). With `circuit`, keep the top 20 % of the
+  first slide free (the start lights sit there) and the top 10 % of the last (the chequered
+  banner). The landscapes are bright: put text on a
+  card or panel (a rounded rectangle at 85–95 % opacity) rather than straight on the scene, and
+  keep one generic racing look: never a real series', circuit's or team's name, logo or livery.
+  Review the stops and the flight (`--stage-t 0.02,0.3,0.5,1.5`): the lights must be red at
+  0.02 and green from 0.05, the props must stand on the ground and pass the camera, the course
+  must run under the boards.
 - **Review the moves too:** `node tools/render.mjs <slug>` shows each page at its stop;
   `node tools/render.mjs <slug> --stage-t 0.5,1.5,2.5` draws frames between stops (a website:
   add `--pages n`). Look at both.

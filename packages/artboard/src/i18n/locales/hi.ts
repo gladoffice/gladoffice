@@ -3251,4 +3251,8 @@ export default {
   "the 3D objects' moves|stage pptx loss": '3D ऑब्जेक्टों की गतियाँ',
   'the sky, stars and clouds in motion|stage pptx loss': 'आकाश, तारों और बादलों की गति',
   'the flights over the globe|stage pptx loss': 'पृथ्वी के ऊपर की उड़ानें',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<keyof typeof en, string>

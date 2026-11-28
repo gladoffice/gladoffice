@@ -3139,4 +3139,8 @@ export default {
   "the 3D objects' moves|stage pptx loss": '3D对象的动效',
   'the sky, stars and clouds in motion|stage pptx loss': '天空、星星和云的动效',
   'the flights over the globe|stage pptx loss': '飞越地球上空的镜头',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<keyof typeof en, string>
