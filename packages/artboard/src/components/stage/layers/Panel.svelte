@@ -33,12 +33,24 @@
     cave: 'Cave|platformer theme',
     park: 'Park|platformer theme',
     toytown: 'Toytown|platformer theme',
+    track: 'Running track|platformer theme',
+    street: 'City street|platformer theme',
+    'snow-town': 'Snowy town|platformer theme',
+    'ski-slope': 'Ski slope|platformer theme',
+    'ski-jump': 'Ski-jump hill|platformer theme',
+    'snow-forest': 'Winter forest|platformer theme',
+    alpine: 'Alpine ridge|platformer theme',
+    'dirt-track': 'Dirt track|platformer theme',
   }
   const LANDSCAPE_NAMES: Record<string, MessageKey> = {
     'snow-mountains': 'Snow mountains|layer preset',
     meadow: 'Meadow|layer preset',
     city: 'City|layer preset',
     'starry-sky': 'Starry sky|layer preset',
+    'winter-forest': 'Winter forest|layer preset',
+    'alpine-ridge': 'Alpine ridge|layer preset',
+    'ski-jump': 'Ski-jump hill|layer preset',
+    'snowy-village': 'Snowy village|layer preset',
   }
   const LANDSCAPES = LAYER_PRESETS.filter(({ group }) => group === 'landscape')
   const PLATFORMERS = LAYER_PRESETS.filter(({ group }) => group === 'platformer')

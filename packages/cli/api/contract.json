@@ -7628,10 +7628,22 @@
               "meadow",
               "city",
               "starry-sky",
+              "winter-forest",
+              "alpine-ridge",
+              "ski-jump",
+              "snowy-village",
               "platformer-meadow",
               "platformer-cave",
               "platformer-park",
-              "platformer-toytown"
+              "platformer-toytown",
+              "platformer-track",
+              "platformer-street",
+              "platformer-snow-town",
+              "platformer-ski-slope",
+              "platformer-ski-jump",
+              "platformer-snow-forest",
+              "platformer-alpine",
+              "platformer-dirt-track"
             ],
             "type": "string"
           },

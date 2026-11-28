@@ -40,6 +40,10 @@
     night: 'Night|road scenery',
     snow: 'Snow|road scenery',
     circuit: 'Circuit|road scenery',
+    'ice-forest': 'Forest ice track|road scenery',
+    'ice-alpine': 'Alpine ice track|road scenery',
+    'ice-night': 'Floodlit ice track|road scenery',
+    'ice-oval': 'Ice oval|road scenery',
   }
 
   const stage = $derived(stageOf(editor.doc, target))

@@ -55,6 +55,18 @@ describe('depth road route map', () => {
     expect(road().stops!.b).toEqual({ bend: 0.2 })
   })
 
+  it('the scenery picker lists the four ice themes by name', () => {
+    const { getByRole } = render(Panel, { props: { target: {}, stop: 'a' } })
+    for (const [id, name] of [
+      ['ice-forest', 'Forest ice track'],
+      ['ice-alpine', 'Alpine ice track'],
+      ['ice-night', 'Floodlit ice track'],
+      ['ice-oval', 'Ice oval'],
+    ] as const) {
+      expect((getByRole('option', { name }) as HTMLOptionElement).value).toBe(id)
+    }
+  })
+
   it('the arrow keys move a stop, and the scenery select sets the theme, one undo step each', async () => {
     const { container } = render(Panel, { props: { target: {}, stop: 'a' } })
     const past = editor.past.length
@@ -71,6 +83,10 @@ describe('depth road route map', () => {
       'night',
       'snow',
       'circuit',
+      'ice-forest',
+      'ice-alpine',
+      'ice-night',
+      'ice-oval',
     ])
     await fireEvent.change(select, { target: { value: 'night' } })
     expect(road().theme).toBe('night')

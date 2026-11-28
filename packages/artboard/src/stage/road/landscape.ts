@@ -27,6 +27,8 @@ export { FOREGROUND_MARGIN }
 export interface Landscape {
   /** the sky from the frame's top (`at` 0) down to the horizon (`at` 0.5) */
   sky: SkyStop[]
+  stars?: { count: number; alpha: number }
+  night?: { glow: string }
   /** the sun: its place as shares of the frame, seen straight ahead; size in px of 1080 */
   sun?: { x: number; y: number; size: number; color: string }
   clouds?: { count: number; color: string; alpha: number; speed: number }
@@ -37,7 +39,14 @@ export interface Landscape {
   /** the ground under the course's surface, units; absent −540 (the frame's bottom at rest) */
   groundY?: number
   /** the course along the camera's path: its surface, half width (absent the slide's), kerbs or edge lines */
-  course?: { color?: string; half?: number; kerbs?: [string, string]; lines?: string }
+  course?: {
+    color?: string
+    half?: number
+    kerbs?: [string, string]
+    lines?: string
+    walls?: { height: number; color: string; inner: string; lip: string; bank?: number }
+    lanes?: { color: string; count: number; markers?: string }
+  }
   /** rows of trackside props */
   props?: PropRow[]
   /** every billboard on two posts down to the ground (a gantry), its face a screen seen from afar */
@@ -76,6 +85,100 @@ function snow(v: View, s: NonNullable<Landscape['snow']>, ms: number, seed: numb
     v.ctx.fill()
   }
   v.ctx.globalAlpha = 1
+}
+
+type Course = NonNullable<Landscape['course']>
+type Item = { z: number; draw: () => void }
+type Point = [number, number, number]
+
+/** Signed change of heading over a short, fixed world distance; a diagonal straight has no bank. */
+function turnAt(v: View, z: number, x: number) {
+  const span = 420
+  const ahead = Math.atan((v.course(z - span).x - x) / span)
+  const behind = Math.atan((x - v.course(z + span).x) / span)
+  const turn = (ahead - behind) * 3
+  return Math.abs(turn) < 0.000001 ? 0 : Math.max(-1, Math.min(1, turn))
+}
+
+/** Ice cross-sections join at shared endpoints. Sort their faces among the trackside props. */
+function iceCourse(v: View, c: Course, half: number, items: Item[]) {
+  const { walls, lanes } = c
+  const section = (z: number) => {
+    const { x, y } = v.course(z)
+    const turn = walls?.bank ? turnAt(v, z, x) : 0
+    return {
+      point: (off: number, lift = 0): Point => [x + off, y + v.groundY + lift, z],
+      height: (side: number) =>
+        walls ? walls.height * (1 + Math.max(0, -side * turn) * (walls.bank ?? 0)) : 0,
+    }
+  }
+  let a = section(v.cam.z - 120)
+  for (let d = 120; d < 30000;) {
+    const next = d * (v.light ? 1.35 : 1.18)
+    const z0 = v.cam.z - d
+    const z1 = v.cam.z - next
+    const near = a
+    const far = section(z1)
+    items.push({
+      z: (z0 + z1) / 2,
+      draw: () => {
+        const strip = (x0: number, x1: number, fill: string) =>
+          quad(v, [near.point(x0), far.point(x0), far.point(x1), near.point(x1)], fill)
+        if (walls) {
+          for (const side of [-1, 1]) {
+            const foot = side * half
+            const crest = foot + side * 70
+            const back = crest + side * 42
+            const h0 = near.height(side)
+            const h1 = far.height(side)
+            // Viewed from the channel: the polished lip, the banked inner face, its outer side.
+            quad(
+              v,
+              [
+                near.point(crest, h0),
+                far.point(crest, h1),
+                far.point(back, h1),
+                near.point(back, h0),
+              ],
+              walls.lip,
+            )
+            quad(
+              v,
+              [near.point(foot), far.point(foot), far.point(crest, h1), near.point(crest, h0)],
+              walls.inner,
+            )
+            quad(
+              v,
+              [near.point(back, h0), far.point(back, h1), far.point(back), near.point(back)],
+              walls.color,
+            )
+          }
+        }
+        if (lanes) {
+          if (lanes.markers) {
+            for (let z = Math.floor(z0 / 400) * 400; z > z1; z -= 400) {
+              const x = -half + 54
+              const m = section(z)
+              const tail = section(z - 28)
+              quad(
+                v,
+                [m.point(x, 9), tail.point(x, 9), tail.point(x + 23, 9), m.point(x + 23, 9)],
+                lanes.markers,
+              )
+            }
+          }
+          for (let n = 1; n <= lanes.count; n++) {
+            const x = half * ((2 * n) / (lanes.count + 1) - 1)
+            strip(x - 4, x + 4, lanes.color)
+          }
+        }
+        if (c.lines) for (const side of [-1, 1]) strip(side * half - 4, side * half + 4, c.lines)
+        if (c.color) strip(-half, half, c.color)
+      },
+    })
+    a = far
+    d = next
+  }
 }
 
 /** the course: kerbs or edge lines, then its surface, from the camera to far away */
@@ -229,6 +332,23 @@ function clouds(v: View, c: NonNullable<Landscape['clouds']>, ms: number, seed: 
   ctx.globalAlpha = 1
 }
 
+/** A fixed field above the ridges: only the view direction changes it. */
+function stars(v: View, s: NonNullable<Landscape['stars']>, seed: number) {
+  const rng = mulberry32(seed ^ 0x51a7)
+  const shift = v.cam.yaw * RAD * v.f
+  v.ctx.fillStyle = '#ffffff'
+  for (let i = 0; i < (v.light ? Math.ceil(s.count / 2) : s.count); i++) {
+    const x = (((rng() * v.w - shift) % v.w) + v.w) % v.w
+    const y = rng() * v.h * 0.47
+    const r = (0.65 + rng() * 1.6) * v.k
+    v.ctx.globalAlpha = s.alpha * (0.45 + 0.55 * rng())
+    v.ctx.beginPath()
+    v.ctx.arc(x, y, r, 0, Math.PI * 2)
+    v.ctx.fill()
+  }
+  v.ctx.globalAlpha = 1
+}
+
 function sky(v: View, l: Landscape) {
   const ctx = v.ctx
   if (l.sun) {
@@ -287,6 +407,7 @@ export function paintLandscape(
     course: opts.course ?? (() => ({ x: 0, y: 0 })),
     groundY: l.groundY ?? -540,
     haze: l.ground.far,
+    glow: l.night?.glow,
   }
   const t = opts.t ?? 0
   const half = l.course?.half ?? opts.half
@@ -294,8 +415,10 @@ export function paintLandscape(
   under(ctx)
   if (l.snow) snow(v, l.snow, opts.ms, opts.seed)
   // the props and the gantries, nearest first: each is drawn under the ones before it
-  type Item = { z: number; draw: () => void }
   const items: Item[] = []
+  const boards = opts.boards ?? []
+  const ice = l.course?.walls || l.course?.lanes
+  if (l.course && ice) iceCourse(v, l.course, half, items)
   for (const [i, row] of (l.props ?? []).entries())
     for (const p of propSpots(row, {
       half,
@@ -303,9 +426,9 @@ export function paintLandscape(
       camZ: cam.z,
       light: opts.light,
       seed: opts.seed + i * 4099,
+      stops: boards,
     }))
       items.push({ z: p.z, draw: () => drawProp(v, p) })
-  const boards = opts.boards ?? []
   boards.forEach((b, i) => {
     if (l.posts)
       items.push({ z: b.z - 1, draw: () => drawPosts(v, b, l.posts!.color, l.posts!.face) })
@@ -315,10 +438,11 @@ export function paintLandscape(
   })
   items.sort((a, b) => b.z - a.z)
   for (const item of items) item.draw()
-  if (l.course) course(v, l.course, half)
+  if (l.course && !ice) course(v, l.course, half)
   ground(v, l.ground)
   if (l.mountains) mountains(v, l.mountains, opts.seed)
   if (l.clouds) clouds(v, l.clouds, opts.ms, opts.seed)
+  if (l.stars) stars(v, l.stars, opts.seed)
   sky(v, l)
   ctx.restore()
   const fore = opts.foreground === undefined ? l.foreground : opts.foreground

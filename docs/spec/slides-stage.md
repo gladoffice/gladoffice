@@ -483,6 +483,7 @@ level, a website on its pages` (`packages/templates/src/stage-validate.test.ts`)
     that style: `park` (flat-cut) and `toytown` (rounded-cartoon). Their ground is drawn as
     the theme's flat band and edge colours (no pixel tiles), their blocks, coins and props are
     that style's objects.
+    ST1 adds Running track (`track`), Ski-jump hill (`ski-jump`), Winter forest (`snow-forest`), Alpine ridge (`alpine`) and Dirt track (`dirt-track`) in flat-cut; City street (`street`), Snowy town (`snow-town`) and Ski slope (`ski-slope`) in rounded-cartoon. Winter themes have near-white snow, cool blue shadows and appropriately dressed heroes. The edges of mirrored bands match and their bottom 12% is a solid colour.
     Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
     open; choosing a pixel theme also sets `scale` to 6 when the stage has none, and items whose
     own asset is of another style fall back to the role's piece. Acceptance: `every theme's hero
@@ -493,6 +494,7 @@ and world assets share one style`, `the hero picker offers only the theme's styl
   and shows the theme's pit colour. In a pixel theme steps and gaps snap to whole tiles
   (absent: a step 5 tiles wide and 2 high, a gap 3 wide; vector: 0.6 and 0.1, 0.36 of the
   height).
+  A vector band may use `marks?: { at: number; width: number; color: string; dash?: [number, number] }[]`; offsets below the local ground top, stroke width and dash/gap lengths are shares of frame height. Draw each solid segment and step top without crossing gaps.
 - **Items.** World x is `at[stop] + dx`; a prop in the far, mid or front layer stands at
   `at[stop] × factor + dx` in its layer, so at rest at its stop it is `dx` from the frame's left
   edge like any item. Pixel pieces are drawn at whole multiples of their
@@ -627,12 +629,16 @@ stays hidden under an exported page's img{display:block}`).
     frame's bottom; and the **course** along the camera's own path (it follows the bends
     and the rises, 3.3 World): a surface of its colour and half width (absent the slide's),
     with kerbs (stripes of two colours along both edges) or plain edge lines;
+    Ice channels add `course.walls` (`height`, `color`, `inner`, `lip`, optional `bank`): the wall base follows the course and a signed bend raises the outside wall, not a constant heading. `course.lanes` has `color`, `count` and optional `markers`; it draws evenly spaced surface lines and optional inner blocks every 400 world units, without requiring walls.
   - **trackside props**: rows along both sides of the course, at a spacing and an offset
     from its edge, one of `pine` (a snowy pine), `tyres` (a wall of stacked tyres),
     `armco` (a steel barrier on posts), `grandstand` (stepped stands with a seeded crowd),
     `cone`; seeded per slot along the road, so the same props stand at the same places
     whoever draws them, scaled by distance and fading into the haze, so the camera flies
     past them;
+    Additional prop kinds are `floodlight`, `fence`, `flags`, `hut` and `rock`.
+    Seeded `stars?: { count: number; alpha: number }` stay still in reduced motion;
+    floodlights glow only with `night?: { glow: string }`. Light mode draws one row per side.
   - **gantries** (`posts`): every billboard stands on two posts from its bottom edge to the
     ground, the boards held beside or over the course; with a `face` colour each board is a
     screen seen from afar, fading as the camera comes to rest before it (so the slide at its
@@ -661,6 +667,7 @@ stays hidden under an exported page's img{display:block}`).
     light fields are empty and their bands off. The theme chooser (4.6, Scenery) and
     `setStage {theme, foreground}` offer them; a 3D space's `environment.theme` takes them
     too (drawn with the space camera's place and heading, without gantries).
+    The ice landscapes are `ice-forest` (wooded channel), `ice-alpine` (open mountain channel), `ice-night` (floodlit channel), and `ice-oval` (flat floodlit skating surface, two lane lines, no walls). All use seeded 2D canvas paths without images or a required foreground.
     Acceptance (`stage/road/landscape.test.ts`): `the snow landscape draws its sky, mountains,
 ground, trees and snow under the light`, `trees stand in the world as the camera flies
 past them`, `the light mode draws fewer trees and flakes`, `reduced motion holds the snow
@@ -763,7 +770,7 @@ pictures with the right types`.
   `components/stage/strip/Overlay.svelte`).
 - **Hero picker:** the theme's heroes (rigged characters with walk poses, of its style only),
   and None.
-- **Terrain theme** select, and the ground line height.
+- **Terrain theme** select, and the ground line height. The picker names all eight ST1 themes.
 
 ### 4.4 3D object (Stage mode)
 
@@ -785,7 +792,7 @@ canvas from the current section to the next one. App screens have no stage in Al
   along the road its `gap` (500 to 20 000 units; the first stop has no gap), one undo step a
   drag. A focused dot takes the arrow keys: left and right bend by 0.05, up and down move it
   by 100 units (Shift: five times), one undo step a press.
-- **Scenery theme** select.
+- **Scenery theme** select. The picker names all four ST1 ice landscapes.
 
 ## 5. Output and fallbacks
 
@@ -960,6 +967,17 @@ Platformer (`stage/strip/*.test.ts`):
 - `parallax layers move at their factors of the camera`
 - `a strip's still is SVG made without a canvas`
 - `choosing a theme copies the SVGs it draws into the stage`
+- `a band ground draws its marks along each ground segment and none over a gap`
+- `setStage with a new strip theme copies its SVGs` (`agent/stage-ops.test.ts`)
+- `the picker lists a new theme by its name` (`components/stage/strip/Panel.test.ts`)
+
+ST1 ice road (`stage/road/landscape.test.ts`):
+
+- `the ice channel's walls follow the course and the outer wall rises in a bend`
+- `floodlights glow only in a night landscape`
+- `stars stand still in reduced motion`
+- `the ice oval draws lane lines and no walls`
+- `the light mode draws one row of props a side in the ice themes`
 
 3D object (`stage/model/*.test.ts`):
 
@@ -1937,6 +1955,7 @@ backdrop (0), far band (0.15), mid band (0.45), its far and mid pieces (0.15, 0.
 front pieces (1.25), with the theme's own heights and lifts. The theme's lane pieces (its
 `near` scatter, kept off steps and gaps) stay the strip's (3.1). The three platformer
 templates are migrated to layers and keep their look (rendered before and after).
+All eight ST1 strip themes become `platformer-<id>` presets. Four additional flat-cut winter landscapes take their winter skies and layered SVGs from: `winter-forest` (`nature-winter-forest`), `alpine-ridge` (`nature-alpine-ridge`), `ski-jump` (`nature-ski-jump`) and `snowy-village` (`buildings-snowy-village`). The existing Snow mountains preset stays unchanged.
 Acceptance (`stage/layers/presets.test.ts`): `a platformer theme's preset draws its old
 layers at their old factors`, `every preset's assets exist in the library and share one style`.
 

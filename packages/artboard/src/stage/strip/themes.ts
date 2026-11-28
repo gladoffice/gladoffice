@@ -51,6 +51,8 @@ export type StripGround =
       line?: string
       /** a darker band deeper down */
       deep?: string
+      /** lane lines and ski tracks: offset below each run's top, thickness and dash lengths in frame heights */
+      marks?: { at: number; width: number; color: string; dash?: [number, number] }[]
     }
 
 export interface StripTheme {
@@ -96,6 +98,90 @@ const PIXEL_HEROES = [
 
 const named = (style: string, names: string[], category = 'people') =>
   names.map((n) => `${category}-${n}-${style}`)
+
+/** Sport themes share the strip's scale and mirror rules, not its scenery or its palette. */
+function sportTheme(data: {
+  id: string
+  style: 'flat-cut' | 'rounded-cartoon'
+  sky: [string, string]
+  pit: string
+  far: string
+  farLift?: number
+  mid: string
+  front: string
+  lane: string[]
+  farPiece?: StripScatter
+  ground: Omit<Extract<StripGround, { kind: 'band' }>, 'kind'>
+  pieces: StripTheme['pieces']
+  heroes: string[]
+}): StripTheme {
+  const { style, sky, pit, pieces } = data
+  const rounded = style === 'rounded-cartoon'
+  const asset = (name: string) => `${name}-${style}`
+  const heroes = named(style, data.heroes)
+  return {
+    id: data.id,
+    style,
+    sky,
+    pit,
+    far: { asset: asset(data.far), height: 0.3, lift: data.farLift ?? 0.04, mirror: true },
+    mid: { asset: asset(data.mid), height: 0.34, lift: -0.1, mirror: true },
+    scatter: [
+      ...(data.farPiece ? [data.farPiece] : []),
+      {
+        layer: 'front',
+        assets: [asset(data.front)],
+        every: rounded ? 1800 : 1400,
+        height: rounded ? 0.08 : 0.07,
+        lift: [-0.13, -0.11],
+      },
+    ],
+    lane: [{ assets: data.lane.map(asset), every: 1000, height: 0.06, lift: [-0.005, -0.005] }],
+    ground: { kind: 'band', ...data.ground },
+    pieces: {
+      coin: pieces.coin.map(asset),
+      block: pieces.block.map(asset),
+      hazard: pieces.hazard.map(asset),
+      prop: pieces.prop.map(asset),
+    },
+    sizes: {
+      coin: rounded ? 0.065 : 0.06,
+      block: rounded ? 0.11 : 0.1,
+      hazard: 0.09,
+      prop: rounded ? 0.18 : 0.16,
+    },
+    hero: heroes[0]!,
+    heroes,
+  }
+}
+
+// The default leads the picker, followed by its sport's other costumes, then that style's cast.
+const flatAthletes = ['track-athlete', 'bmx-rider', 'soccer-player']
+const flatWinter = ['nordic-skier', 'ski-jumper', 'ski-mountaineer', 'person-in-winter-coat']
+const flatCast = [
+  'backpacker',
+  'hiker',
+  'delivery-courier',
+  'farmer',
+  'firefighter',
+  'superhero',
+  'man-with-locs',
+  'person-with-prosthetic-leg',
+  'astronaut',
+]
+const roundedWinter = ['skier', 'snowboarder', 'kid-in-snowsuit', 'person-in-winter-coat']
+const roundedCast = [
+  'traveller',
+  'schoolkid-backpack',
+  'food-courier',
+  'runner',
+  'skateboarder',
+  'woman-with-braids',
+  'superhero',
+  'friendly-witch',
+  'king',
+]
+const choices = (...groups: string[][]) => [...new Set(groups.flat())].slice(0, 12)
 
 export const STRIP_THEMES: StripTheme[] = [
   {
@@ -334,6 +420,225 @@ export const STRIP_THEMES: StripTheme[] = [
       'woman-with-braids',
     ]),
   },
+  sportTheme({
+    id: 'track',
+    style: 'flat-cut',
+    sky: ['#a9d0ea', '#eef5f9'],
+    pit: '#3a2b26',
+    far: 'buildings-stadium-layer-back',
+    mid: 'buildings-stadium-layer-mid',
+    front: 'nature-grass-tuft',
+    lane: ['objects-starting-block', 'objects-water-bottle'],
+    ground: {
+      fill: '#b4523b',
+      edge: '#e9e4da',
+      edgeWidth: 0.012,
+      deep: '#97412e',
+      marks: [
+        { at: 0.035, width: 0.004, color: '#f2efe8' },
+        { at: 0.075, width: 0.004, color: '#f2efe8' },
+      ],
+    },
+    pieces: {
+      coin: ['symbols-star', 'objects-medal', 'objects-stopwatch'],
+      block: ['objects-hurdle', 'objects-vaulting-box', 'objects-crash-mat'],
+      hazard: ['objects-steeplechase-barrier', 'objects-traffic-cone'],
+      prop: ['objects-finish-post', 'objects-podium', 'objects-lap-board', 'objects-trophy'],
+    },
+    heroes: choices(flatAthletes, flatCast),
+  }),
+  sportTheme({
+    id: 'street',
+    style: 'rounded-cartoon',
+    sky: ['#8fd0ee', '#e6f4f6'],
+    pit: '#30414b',
+    far: 'buildings-street-rooftops-layer-back',
+    mid: 'buildings-city-street-layer-mid',
+    front: 'objects-bollard',
+    lane: ['objects-manhole-cover', 'objects-fire-hydrant'],
+    ground: {
+      fill: '#4b5058',
+      edge: '#c3c6cc',
+      edgeWidth: 0.03,
+      line: '#30414b',
+      deep: '#3d4148',
+      marks: [
+        { at: 0.06, width: 0.006, color: '#f4f4f0', dash: [0.05, 0.04] },
+        { at: 0.02, width: 0.004, color: '#f4f4f0' },
+      ],
+    },
+    pieces: {
+      coin: ['symbols-star', 'symbols-heart-badge', 'objects-medal'],
+      block: ['objects-skate-ledge', 'objects-skate-ramp', 'objects-package-box'],
+      hazard: ['objects-traffic-cone', 'objects-road-barrier'],
+      prop: ['objects-traffic-light', 'objects-bus-stop', 'objects-street-lamp', 'objects-mailbox'],
+    },
+    heroes: choices(['skateboarder', 'food-courier', 'runner'], roundedCast, [
+      'pirate',
+      'girl-with-balloon',
+      'alien-visitor',
+    ]),
+  }),
+  sportTheme({
+    id: 'snow-town',
+    style: 'rounded-cartoon',
+    sky: ['#9ccbe9', '#eef5fa'],
+    pit: '#5a7894',
+    far: 'buildings-snowy-town-layer-back',
+    mid: 'buildings-snowy-village-layer-mid',
+    front: 'nature-snow-drift',
+    farPiece: {
+      layer: 'far',
+      assets: ['buildings-ski-jump-hill-rounded-cartoon'],
+      every: 5200,
+      height: 0.2,
+      lift: [0.02, 0.04],
+    },
+    lane: ['people-snowman', 'nature-snowy-shrub', 'objects-sled'],
+    ground: { fill: '#d3e1ee', edge: '#ffffff', edgeWidth: 0.03, line: '#30414b', deep: '#c6d6e5' },
+    pieces: {
+      coin: ['symbols-snowflake', 'symbols-star', 'objects-mitten'],
+      block: ['objects-firewood-stack', 'objects-snow-block', 'objects-gift-box'],
+      hazard: ['nature-ice-patch', 'nature-snowball-pile'],
+      prop: [
+        'objects-snowy-street-lamp',
+        'nature-snowy-fir',
+        'objects-ski-rack',
+        'buildings-log-cabin',
+      ],
+    },
+    heroes: choices(roundedWinter, roundedCast),
+  }),
+  sportTheme({
+    id: 'ski-slope',
+    style: 'rounded-cartoon',
+    sky: ['#6fb1e6', '#e8f3fb'],
+    pit: '#4f6e8c',
+    far: 'nature-ski-slope-layer-back',
+    mid: 'nature-ski-slope-layer-mid',
+    front: 'nature-snow-drift',
+    lane: ['objects-piste-marker', 'nature-snowy-shrub'],
+    ground: {
+      fill: '#d3e1ee',
+      edge: '#ffffff',
+      edgeWidth: 0.03,
+      line: '#30414b',
+      deep: '#cbdaea',
+      marks: [0.03, 0.05, 0.07].map((at) => ({ at, width: 0.003, color: '#dce7f1' })),
+    },
+    pieces: {
+      coin: ['symbols-snowflake', 'symbols-star', 'objects-medal'],
+      block: ['objects-snow-kicker', 'objects-fun-box', 'objects-snow-block'],
+      hazard: ['nature-mogul', 'nature-ice-patch'],
+      prop: [
+        'objects-chairlift-tower',
+        'objects-slalom-gate',
+        'nature-snowy-fir',
+        'objects-ski-rack',
+      ],
+    },
+    heroes: choices(roundedWinter, roundedCast),
+  }),
+  sportTheme({
+    id: 'ski-jump',
+    style: 'flat-cut',
+    sky: ['#8cc0e8', '#edf4fa'],
+    pit: '#4d6a88',
+    far: 'nature-ski-jump-layer-back',
+    mid: 'nature-ski-jump-layer-mid',
+    front: 'nature-snow-drift',
+    lane: ['objects-distance-board', 'nature-snowy-shrub'],
+    ground: { fill: '#d3e1ee', edge: '#ffffff', edgeWidth: 0.022, deep: '#c4d4e4' },
+    pieces: {
+      coin: ['symbols-snowflake', 'symbols-star', 'objects-medal'],
+      block: ['objects-snow-block', 'objects-padded-barrier'],
+      hazard: ['nature-ice-patch', 'objects-traffic-cone'],
+      prop: [
+        'buildings-judges-tower',
+        'objects-floodlight-mast',
+        'objects-windsock',
+        'nature-snowy-fir',
+      ],
+    },
+    heroes: choices(['ski-jumper'], flatWinter, flatCast),
+  }),
+  sportTheme({
+    id: 'snow-forest',
+    style: 'flat-cut',
+    sky: ['#a3c7e6', '#eef4f9'],
+    pit: '#3f5a72',
+    far: 'nature-winter-forest-layer-back',
+    mid: 'nature-winter-forest-layer-mid',
+    front: 'nature-snow-drift',
+    lane: ['objects-trail-marker-pole', 'nature-snowy-shrub'],
+    ground: {
+      fill: '#d3e1ee',
+      edge: '#ffffff',
+      edgeWidth: 0.022,
+      deep: '#c2d3e3',
+      marks: [0.03, 0.036, 0.06, 0.066].map((at) => ({ at, width: 0.0025, color: '#b3c6d9' })),
+    },
+    pieces: {
+      coin: ['symbols-snowflake', 'symbols-star', 'objects-medal'],
+      block: ['nature-snowy-log', 'objects-snow-block'],
+      hazard: ['nature-ice-patch', 'nature-snowy-rock'],
+      prop: ['nature-snowy-fir', 'objects-target-board', 'objects-ski-rack', 'buildings-wax-hut'],
+    },
+    heroes: choices(flatWinter, flatCast),
+  }),
+  sportTheme({
+    id: 'alpine',
+    style: 'flat-cut',
+    sky: ['#4f93d8', '#e4f0fa'],
+    pit: '#33475e',
+    far: 'nature-alpine-ridge-layer-back',
+    mid: 'nature-alpine-ridge-layer-mid',
+    front: 'nature-snow-drift',
+    lane: ['objects-route-wand', 'nature-snowy-rock'],
+    ground: {
+      fill: '#cbdbe9',
+      edge: '#ffffff',
+      edgeWidth: 0.022,
+      deep: '#b9cbdc',
+      marks: [{ at: 0.04, width: 0.004, color: '#c9d7e5' }],
+    },
+    pieces: {
+      coin: ['symbols-snowflake', 'symbols-star', 'objects-pennant'],
+      block: ['nature-snowy-rock', 'nature-serac'],
+      hazard: ['nature-ice-patch', 'nature-snowy-sharp-rocks'],
+      prop: [
+        'buildings-mountain-hut',
+        'objects-summit-cairn',
+        'objects-blank-signpost-snowy',
+        'objects-route-wand',
+      ],
+    },
+    heroes: choices(['ski-mountaineer'], flatWinter, flatCast),
+  }),
+  sportTheme({
+    id: 'dirt-track',
+    style: 'flat-cut',
+    sky: ['#9fcbe6', '#eef5f1'],
+    pit: '#3b2a1e',
+    far: 'nature-bmx-countryside-layer-back',
+    farLift: -0.04,
+    mid: 'buildings-bmx-track-layer-mid',
+    front: 'nature-grass-tuft',
+    lane: ['objects-track-tape-post', 'nature-dirt-clod'],
+    ground: { fill: '#9a6a43', edge: '#c48a55', edgeWidth: 0.02, deep: '#7c5333' },
+    pieces: {
+      coin: ['symbols-star', 'objects-medal', 'objects-stopwatch'],
+      block: ['nature-dirt-roller', 'objects-hay-bale', 'nature-log'],
+      hazard: ['nature-mud-puddle', 'nature-boulder'],
+      prop: [
+        'objects-bmx-start-gate',
+        'objects-finish-post',
+        'objects-marshal-flag',
+        'objects-trophy',
+      ],
+    },
+    heroes: choices(['bmx-rider'], flatAthletes, flatCast),
+  }),
 ]
 
 /** the theme by id; an unknown id is the first theme */

@@ -61,6 +61,10 @@ export const LAYER_PRESETS: LayerPreset[] = [
   landscape('meadow', 'nature-countryside', ['#8ec9ee', '#e6f4ea']),
   landscape('city', 'buildings-city-skyline-night', ['#141a3c', '#4b4f86']),
   landscape('starry-sky', 'nature-sky-night', ['#03050f', '#1a2150']),
+  landscape('winter-forest', 'nature-winter-forest', ['#a3c7e6', '#eef4f9']),
+  landscape('alpine-ridge', 'nature-alpine-ridge', ['#4f93d8', '#e4f0fa']),
+  landscape('ski-jump', 'nature-ski-jump', ['#8cc0e8', '#edf4fa']),
+  landscape('snowy-village', 'buildings-snowy-village', ['#9ccbe9', '#eef5fa']),
   ...STRIP_THEMES.map((theme) => ({
     id: `platformer-${theme.id}`,
     group: 'platformer' as const,
