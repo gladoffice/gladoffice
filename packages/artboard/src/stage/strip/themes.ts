@@ -452,7 +452,7 @@ export const STRIP_THEMES: StripTheme[] = [
     style: 'rounded-cartoon',
     sky: ['#8fd0ee', '#e6f4f6'],
     pit: '#30414b',
-    far: 'buildings-st1-city-street-layer-back',
+    far: 'buildings-street-rooftops-layer-back',
     mid: 'buildings-city-street-layer-mid',
     front: 'objects-bollard',
     lane: ['objects-manhole-cover', 'objects-fire-hydrant'],
@@ -484,7 +484,7 @@ export const STRIP_THEMES: StripTheme[] = [
     style: 'rounded-cartoon',
     sky: ['#9ccbe9', '#eef5fa'],
     pit: '#5a7894',
-    far: 'buildings-st1-snowy-town-layer-back',
+    far: 'buildings-snowy-town-layer-back',
     mid: 'buildings-snowy-village-layer-mid',
     front: 'nature-snow-drift',
     farPiece: {
