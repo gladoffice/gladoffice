@@ -232,6 +232,7 @@ describe('TemplateGallery on the real catalog', () => {
       road: 'Depth road',
       canvas: '2D canvas',
       space: '3D space',
+      fixed: 'Fixed camera',
     }
     // the kinds are the Fly-through group, whose heading chooses them all
     const heading = await waitFor(() => {
@@ -260,7 +261,9 @@ describe('TemplateGallery on the real catalog', () => {
       expect(row.textContent).toContain(String(ids.length))
       const box = row.querySelector('input')!
       await fireEvent.click(box)
-      await waitFor(() => expect(count()).toBe(`${ids.length} templates`))
+      await waitFor(() =>
+        expect(count()).toBe(`${ids.length} template${ids.length === 1 ? '' : 's'}`),
+      )
       expect(cards()).toHaveLength(Math.min(ids.length, PAGE))
       expect(cards().every((card) => ids.includes(card.textContent!.trim()))).toBe(true)
       await fireEvent.click(box)

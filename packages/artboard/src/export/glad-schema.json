@@ -8828,6 +8828,7 @@
               "responsive": {
                 "$ref": "#/$defs/element-responsive"
               },
+              "reveal": true,
               "rotation": {
                 "$ref": "#/$defs/element-rotation"
               },
@@ -9152,6 +9153,7 @@
               "responsive": {
                 "$ref": "#/$defs/element-responsive"
               },
+              "reveal": true,
               "rotation": {
                 "$ref": "#/$defs/element-rotation"
               },
@@ -9367,6 +9369,7 @@
               "responsive": {
                 "$ref": "#/$defs/element-responsive"
               },
+              "reveal": true,
               "rotation": {
                 "$ref": "#/$defs/element-rotation"
               },
@@ -9632,6 +9635,7 @@
               "responsive": {
                 "$ref": "#/$defs/element-responsive"
               },
+              "reveal": true,
               "rotation": {
                 "$ref": "#/$defs/element-rotation"
               },
@@ -9932,6 +9936,7 @@
               "responsive": {
                 "$ref": "#/$defs/element-responsive"
               },
+              "reveal": true,
               "rotation": {
                 "$ref": "#/$defs/element-rotation"
               },
@@ -10500,6 +10505,7 @@
               "responsive": {
                 "$ref": "#/$defs/element-responsive"
               },
+              "reveal": true,
               "rotation": {
                 "$ref": "#/$defs/element-rotation"
               },
@@ -10848,6 +10854,7 @@
               "responsive": {
                 "$ref": "#/$defs/element-responsive"
               },
+              "reveal": true,
               "rotation": {
                 "$ref": "#/$defs/element-rotation"
               },
@@ -11130,6 +11137,7 @@
               "responsive": {
                 "$ref": "#/$defs/element-responsive"
               },
+              "reveal": true,
               "rotation": {
                 "$ref": "#/$defs/element-rotation"
               },
@@ -11507,6 +11515,7 @@
               "responsive": {
                 "$ref": "#/$defs/element-responsive"
               },
+              "reveal": true,
               "rotation": {
                 "$ref": "#/$defs/element-rotation"
               },
@@ -11771,6 +11780,7 @@
               "responsive": {
                 "$ref": "#/$defs/element-responsive"
               },
+              "reveal": true,
               "rotation": {
                 "$ref": "#/$defs/element-rotation"
               },
@@ -12192,6 +12202,7 @@
               "responsive": {
                 "$ref": "#/$defs/element-responsive"
               },
+              "reveal": true,
               "rotation": {
                 "$ref": "#/$defs/element-rotation"
               },
@@ -12633,6 +12644,7 @@
               "responsive": {
                 "$ref": "#/$defs/element-responsive"
               },
+              "reveal": true,
               "rotation": {
                 "$ref": "#/$defs/element-rotation"
               },
@@ -13477,6 +13489,7 @@
               "responsive": {
                 "$ref": "#/$defs/element-responsive"
               },
+              "reveal": true,
               "rotation": {
                 "$ref": "#/$defs/element-rotation"
               },

@@ -66,10 +66,22 @@ const nestElement = (el: unknown, depth = 0): unknown => {
   return out
 }
 
+/** a stage's decorations, their elements nested like a page's (canvas decorations) */
+const nestStage = (stage: unknown): unknown =>
+  isObject(stage) && Array.isArray(stage.decorations)
+    ? {
+        ...stage,
+        decorations: stage.decorations.map((d) =>
+          isObject(d) ? { ...d, element: nestElement(d.element) } : d,
+        ),
+      }
+    : stage
+
 const nestPage = (page: unknown): unknown => {
   if (!isObject(page)) return page
   const out = nest(page, APP_PAGE)
   if (Array.isArray(page.elements)) out.elements = page.elements.map((el) => nestElement(el))
+  if (out.stage !== undefined) out.stage = nestStage(out.stage)
   return out
 }
 
@@ -79,6 +91,7 @@ const nestPage = (page: unknown): unknown => {
  */
 export function nestApp(doc: Json): Json {
   const out = nest(doc, APP_DOC)
+  if (out.stage !== undefined) out.stage = nestStage(out.stage)
   if (Array.isArray(doc.pages)) out.pages = doc.pages.map(nestPage)
   if (Array.isArray(doc.masters))
     out.masters = doc.masters.map((m) => (isObject(m) ? { ...m, page: nestPage(m.page) } : m))
@@ -179,10 +192,21 @@ function liftElements(list: unknown, path: string, stray: Parameters<typeof lift
   }
 }
 
+function liftStage(stage: unknown, path: string, stray: Parameters<typeof lift>[3]) {
+  if (!isObject(stage) || !Array.isArray(stage.decorations)) return
+  for (const [n, d] of stage.decorations.entries()) {
+    if (!isObject(d)) continue
+    const one = [d.element]
+    liftElements(one, `${path}stage.decorations[${n}].element`, stray)
+    d.element = one[0]
+  }
+}
+
 function liftPage(page: unknown, path: string, stray: Parameters<typeof lift>[3]) {
   if (!isObject(page)) return
   lift(page, APP_PAGE, path, stray)
   liftElements(page.elements, `${path}elements`, stray)
+  liftStage(page.stage, path, stray)
 }
 
 /**
@@ -229,7 +253,8 @@ export function assemblePackage(
       fail(`pages lists ${JSON.stringify(name).slice(0, 80)}, which is not a page file name`)
     if (seen.has(name.toLowerCase())) fail(`pages lists ${name} twice`)
     seen.add(name.toLowerCase())
-    if (text(pagePath(name)) === undefined) fail(`pages lists ${name}, but ${pagePath(name)} is missing`)
+    if (text(pagePath(name)) === undefined)
+      fail(`pages lists ${name}, but ${pagePath(name)} is missing`)
   }
   for (const path of paths) {
     const name = /^pages\/(.+)\.json$/.exec(path)?.[1]
@@ -243,7 +268,9 @@ export function assemblePackage(
   // a path of the assembled document, by the file that holds it
   const where = (path: string) => {
     const page = /^pages\[(\d+)\]\.?/.exec(path)
-    return page ? `${files[Number(page[1])]}: ${path.slice(page[0].length)}` : `document.json: ${path}`
+    return page
+      ? `${files[Number(page[1])]}: ${path.slice(page[0].length)}`
+      : `document.json: ${path}`
   }
   const stray = (path: string, drop: () => void) => {
     if (!newer) fail(`unknown field ${where(path)}; another tool's data belongs in "extensions"`)
@@ -251,6 +278,7 @@ export function assemblePackage(
     notes?.ignored?.push(where(path))
   }
   lift(doc, APP_DOC, '', stray)
+  liftStage(doc.stage, '', stray)
   ;(doc.pages as Json[]).forEach((page, n) => liftPage(page, `pages[${n}].`, stray))
   if (Array.isArray(doc.masters))
     doc.masters.forEach((m, n) => isObject(m) && liftPage(m.page, `masters[${n}].page.`, stray))
