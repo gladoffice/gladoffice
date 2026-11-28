@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/tts.md, 2 and 10: streaming synthesis with Cancel, on a fake model.
 import { describe, expect, it, vi } from 'vitest'
+import { loudness } from '@gladoffice/audio-core/effects'
 import { readWav } from '@gladoffice/audio-core/wav'
 import type { PhonemeWord } from '../src/g2p/types'
 import type { SpeechChunk } from '../src/api'
 import { level, readVoice, synthesize, styleFor, type SpeechModel } from '../src/synth'
-import { synthesizeAll } from '../src/whole'
+import { speakWhole, synthesizeAll } from '../src/whole'
 import { FRAME_SAMPLES, SAMPLE_RATE } from '../src/timing'
 
 function words(text: string): PhonemeWord[] {
@@ -28,7 +29,8 @@ function fake(): SpeechModel & { calls: number[][] } {
       calls.push([...ids])
       const durations = ids.map((_, i) => (i === 0 || i === ids.length - 1 ? 20 : 2))
       const audio = new Float32Array(durations.reduce((n, d) => n + d, 0) * FRAME_SAMPLES)
-      audio.fill(0.25, 20 * FRAME_SAMPLES, audio.length - 20 * FRAME_SAMPLES)
+      for (let i = 20 * FRAME_SAMPLES; i < audio.length - 20 * FRAME_SAMPLES; i++)
+        audio[i] = 0.05 * Math.cos((2 * Math.PI * 400 * i) / SAMPLE_RATE)
       return { audio, durations }
     },
   }
@@ -45,10 +47,9 @@ describe('synth', () => {
     expect(model.calls).toHaveLength(1)
     expect(first.done).toBe(false)
     const chunk = first.value as SpeechChunk
-    // trimmed to 150 ms of silence at either end, the peak at -1 dBFS
+    // trimmed to 150 ms of silence at either end
     const tokens = model.calls[0]!.length - 2
     expect(chunk.audio.length).toBe(Math.round(0.15 * SAMPLE_RATE) * 2 + tokens * 2 * FRAME_SAMPLES)
-    expect(Math.max(...chunk.audio)).toBeCloseTo(10 ** (-1 / 20), 6)
     // word times moved with the trim: "one" starts 150 ms in
     expect(chunk.words.map((w) => w.text)).toEqual(['one', 'two.'])
     expect(chunk.words[0]!.t0).toBeCloseTo(0.15, 6)
@@ -58,6 +59,23 @@ describe('synth', () => {
     expect((await stream.next()).done).toBe(true)
     // each chunk's style is the voice's row for its token count
     expect(styleFor(voice, model.calls[0]!.length - 2)[0]).toBe(model.calls[0]!.length - 2)
+  })
+
+  it('a chunk is levelled by the loudness of its sound, silence kept at the ends excluded', async () => {
+    const stream = synthesize(fake(), words('hello world.'), voice)
+    const { audio } = (await stream.next()).value as SpeechChunk
+    const padding = 0.15 * SAMPLE_RATE
+    const sound = audio.subarray(padding, -padding)
+    expect(loudness([sound, sound], SAMPLE_RATE)).toBeCloseTo(-16, 2)
+    expect(loudness([audio, audio], SAMPLE_RATE)).toBeLessThan(-16.1)
+  })
+
+  it('the joined line is normalised as a whole', async () => {
+    const stream = synthesize(fake(), words('hello world. hello again.'), voice)
+    const { audio, wav, sampleRate } = await speakWhole(stream)
+    expect(loudness([audio, audio], sampleRate)).toBeCloseTo(-16, 2)
+    const mono = readWav(wav).channels[0]!
+    expect(loudness([mono, mono], sampleRate)).toBeCloseTo(-16, 2)
   })
 
   it('stops at once on Cancel', async () => {

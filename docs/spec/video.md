@@ -161,8 +161,11 @@ every start`, `PowerPoint gets at steps as a chain`.
     piece?: string
     /** the piece's score when it was added: a `.gladmusic` data URL (Score snapshot) */
     score?: string
-    /** a music clip dips while a voice clip plays (section 4, Ducking); music lane only */
-    duck?: { amount: number; attack: number; release: number }
+    /**
+     * a music clip dips while a voice clip plays (section 4, Ducking); music lane only. Absent:
+     * the default dip (12 dB, 150 ms, 400 ms); `false`: never
+     */
+    duck?: false | { amount: number; attack: number; release: number }
     /** played this many times as fast, its pitch following (0.25 to 4, absent 1; section 4) */
     rate?: number
     /** a synthesized sound effect (below); `src` is "" and `piece` absent; sfx lane only */
@@ -573,8 +576,8 @@ actions.test.ts` `a video 30 minutes long takes no more scenes, with a plain toa
 both marked`); the selected clip's volume, fades and loop are in a small
   popover, with its Speed (section 4, Per-clip rate: the media clip's speed menu and
   number, `SpeedField`; 1× by default) and, on a Music clip, Duck under voice (section 4,
-  Ducking; off by default; on, Duck (dB), Attack (ms) and Release (ms) show, 12, 150 and
-  400 to start; on a row of their own). The popover is at most 34rem wide (and the window's
+  Ducking; on by default; on, Duck (dB), Attack (ms) and Release (ms) show, 12, 150 and
+  400 until they are changed; on a row of their own). The popover is at most 34rem wide (and the window's
   width beside the lane labels), its fields wrap, it stays inside the lane, and it opens
   below the clip when the tracks above have no room for it (a phone's short sheet). Each change is one undo step (owner decision
   2026-11-18: the video-gap fields get editor controls in the existing places only). `+` on a lane: Music opens the background music picker (the library or an
@@ -916,9 +919,14 @@ sounds.ts`), a video element's own sound staying on its clip.
   video export also loads (`@gladoffice/artboard/video-encoder`) carries neither the sound
   list nor the resampler, and Design's and Slides' first-open helpers stay unsplit (2,
   Budgets).
-- **Ducking** (video gaps item 8, 2026-11-18). A music clip's `duck {amount, attack,
-release}` (dB 1-40, default 12; ms 0-2000, defaults 150 and 400) takes its level down by
-  `amount` dB while a voice clip plays: the voice clips' spans (every clip of the Voice
+- **Ducking** (video gaps item 8, 2026-11-18; on by default since the owner decision of
+  2026-11-28). A music clip ducks under the voice unless it says otherwise: with no `duck`
+  it dips by the defaults (12 dB, attack 150 ms, release 400 ms), `duck: false` never dips,
+  and `duck {amount, attack, release}` (dB 1-40, default 12; ms 0-2000, defaults 150 and 400) sets the numbers. A clip's stored `duck` is kept as it is (the reader keeps an object
+  fitted to its ranges and `false`, and drops `duck` from every lane but Music); a file with
+  no `duck` on a music clip now ducks, because absent never recorded a choice (the format is
+  not final before Alpha, so no migration marks old files). Ducking takes a music clip's
+  level down by `amount` dB while a voice clip plays: the voice clips' spans (every clip of the Voice
   lane with a volume above 0) are merged where the gap between two is shorter than
   `attack + release`; over each merged span the music's gain ramps down linearly from
   `attack` ms before the voice starts (the mix knows what comes: the music is down when
@@ -927,7 +935,8 @@ release}` (dB 1-40, default 12; ms 0-2000, defaults 150 and 400) takes its level
   clock and a gain factor, linear between) is applied by the export mix (`PlannedSound.
 duck`, multiplied in `mixWindow`) and by the preview (a second gain node per music clip,
   scheduled with the same points). Only the music lane ducks (`duck` on another lane is
-  dropped); the timeline has no control for it yet (AI and files only).
+  dropped). Without a clip on the Voice lane there is nothing to duck under, so a film with
+  no voice mixes as before.
 - **Loudness** (video gaps item 8). `film.loudness` (`setFilm {loudness}`, LUFS, -24 to
   -10; absent: off; the guide recommends -14, the platforms' level) normalises the whole
   export's mix: the mix is measured (ITU-R BS.1770-4 integrated loudness, K-weighted and
@@ -947,12 +956,19 @@ duck`, multiplied in `mixWindow`) and by the preview (a second gain node per mus
 - **Editor controls** (owner decision 2026-11-18). The audio clip's popover on the
   timeline (section 3, Audio rows) has Speed for every clip and Duck under voice for a
   Music clip, with Duck (dB), Attack (ms) and Release (ms) while it is on; turning it off
-  removes `duck`. `film.loudness` has no editor control: the editor has no place for the
+  stores `duck: false`, turning it on again removes `duck` (the default), and a number
+  changed stores the whole `duck` with the others at their current values. `film.loudness` has no editor control: the editor has no place for the
   film's settings (grade, vignette, grain are set by the design ops only), and none is
   added for it. Acceptance (`components/video/AudioLanes.test.ts`): `the popover's Speed
-sets the clip's rate and 1× removes it`, `Duck under voice turns ducking on with the
-defaults, edits its numbers and turns it off`, `only a Music clip shows Duck under
+sets the clip's rate and 1× removes it`, `Duck under voice is on by default, edits its
+numbers and turns off as duck false and on again`, `only a Music clip shows Duck under
 voice`.
+- Acceptance (ducking by default, 2026-11-28; `video/duck.test.ts`, `video/model.test.ts`,
+  `agent/video-ops.test.ts`): `a music clip with no duck setting ducks by the defaults`,
+  `duck false never ducks and an object keeps its numbers`, `a film with no voice clip is
+mixed as before`, `the reader keeps duck false on a music clip and drops it from another
+lane`, `setAudioClip duck false turns ducking off and duck null returns to the default`,
+  `design read shows duck false and a custom duck, and says nothing of the default`.
 - Acceptance (`video/duck.test.ts`, `export/video/audio-mix.test.ts`,
   `export/video/audio-master.test.ts`, `export/video/audio-plan.test.ts`,
   `video/preview-audio.test.ts`, `agent/video-ops.test.ts`, `packages/audio-core`):
@@ -1467,8 +1483,9 @@ initial JS or another kind's first open.
   - audio: `addAudioClip` (lane `music` with a music library piece id, lane `sfx` with a
     built-in sound id, lane `voice` or any lane with a local audio file path in the CLI;
     the in-app agent may use audio the user attached to the chat), `setAudioClip` (start,
-    duration, offset, volume, fades, loop: move and trim; `duck` on a music clip and
-    `rate`, section 4), `removeAudioClip`; no audio
+    duration, offset, volume, fades, loop: move and trim; `duck` on a music clip (an object
+    sets the numbers, `false` turns it off, `null` returns to the default) and `rate`,
+    section 4), `removeAudioClip`; no audio
     bytes from the model;
   - export: in the app, `exportVideo` (format MP4, WebM, GIF or HyperFrames; resolution,
     frame rate, sound) starts the same export the dialog runs and saves through the usual

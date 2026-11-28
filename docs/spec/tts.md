@@ -70,8 +70,18 @@ passes the end of the audio before and with it`).
   writer, and a second importer on the page would cut it into a request of its own in the
   Audio editor's first open (`src/whole.ts`); word times `{ t0, t1, text }[]` in
   seconds; subtitle files through the video subtitle module (5).
-- Loudness: each result is peak-normalised to −1 dBFS; leading and trailing silence longer
-  than 150 ms is trimmed (the model leaves about 0.75 s); word times move with the trim.
+- Loudness (owner decision, 2026-11-28): each line is normalised by its loudness, not by its
+  peak: its integrated loudness (ITU-R BS.1770-4, K-weighted and gated, the meter of
+  `@gladoffice/audio-core`) is brought to −16 LUFS by one gain, measured as the Video mix
+  plays it: the mono line on both channels (`export/video/audio-mix.ts` copies a mono sound
+  to left and right, which reads 3 LU louder than its one channel), so the line's own channel
+  reads −19 LUFS; the gain is lowered where the line's true peak (BS.1770-4 Annex 2, the same
+  package) would pass −1 dBTP, so a peaky line is a little quieter, never clipped. A line the
+  meter cannot read (silent, or shorter than its 0.4 s block) is left as the model made it. Leading and trailing silence longer than
+  150 ms is trimmed (the model leaves about 0.75 s); word times move with the trim. A line
+  is one request's whole speech (a `speakAll` result: the Voice lane's line, the Audio
+  editor's insert, the `tts` op and command); lines made by separate requests, of any length
+  or voice, measure −16 LUFS within 0.1 LU unless the true-peak ceiling held one back.
 
 - **As built (runtime, 2026-11-18):** `phonemize(text, lang, g2p)` takes the two G2Ps with
   their data bound (`{ zh: (text, en) => zhG2P(text, zhData, en), en: (text) =>
@@ -79,9 +89,14 @@ enG2P(text, enData) }`); in English text a run of Han characters and CJK marks, 
   digits attached to it (a year written in digits before its Han suffix), goes to the Chinese G2P. `tokenizeWords(words)` reads
   exactly `phonemeString(words)` and keeps each word's token span (joins belong to no word).
   Chunks are one sentence each (so the first is heard soon); a sentence over 510 tokens is
-  cut at clause marks, then between words, packing as many as fit. Levelling is per chunk
-  (as Piper does per sentence): silence beyond 150 ms trimmed at either end, then the peak
-  at −1 dBFS, so streamed chunks and the joined result sound the same. A voice file is
+  cut at clause marks, then between words, packing as many as fit. Levelling has two steps
+  (the first as Piper does per sentence): each chunk has the silence beyond 150 ms trimmed at
+  either end and is brought to −16 LUFS by the loudness of its sound (the stretch between
+  the trims, so the kept silence does not count), true peak at most −1 dBTP, so a streamed
+  chunk (the dialog's Preview) is at speech level; then the joined result, which `speakWhole`
+  makes, is measured again and one more gain brings the whole line to −16 LUFS under the same
+  ceiling (`src/loudness.ts`: `speechGain(audio, rate)`, the linear gain, measured with the
+  audio on both channels, 1 when the meter cannot read it). A voice file is
   float32 [510 × 256]; a chunk of n tokens (pads not counted) uses row min(n, 509). Word
   times are seconds in the whole result; a mark has no time, but its text joins the word
   before it (an opening mark the word after), so captions show it ("there." not "there").
@@ -408,6 +423,11 @@ limit`, `never cuts inside a word`.
 - `tests/timing.test.ts`: `word times follow the token durations within one frame`,
   `word times move with the trimmed silence`.
 - `tests/synth.test.ts`: `streams chunk after chunk`, `stops at once on Cancel`.
+- `tests/loudness.test.ts`: `a line is brought to -16 LUFS`, `a peaky line gets less gain so
+its true peak stays at most -1 dBTP`, `a silent or too short line is left as it is`, `lines
+of different length and level agree within 0.1 LU`; `tests/synth.test.ts`: `a chunk is
+levelled by the loudness of its sound, silence kept at the ends excluded`, `the joined
+line is normalised as a whole` (`speakWhole`).
 - `tests/g2p-zh.test.ts`, `tests/g2p-en.test.ts`: the golden sets (3, 4).
 - `apps/web/tests/service-worker-cache.test.ts`: `keeps speech files across releases and
 drops another release's folder`, `stores nothing of a speech file whose request the page

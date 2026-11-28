@@ -23,6 +23,34 @@ const voice = (start: number, duration: number) =>
 const db = (g: number) => 20 * Math.log10(g)
 
 describe('ducking', () => {
+  it('a music clip with no duck setting ducks by the defaults', () => {
+    const bed = clip({})
+    expect(duckEnvelope(bed, [bed, voice(2000, 1000)])).toEqual([
+      [1850, 1],
+      [2000, 10 ** (-12 / 20)],
+      [3000, 10 ** (-12 / 20)],
+      [3400, 1],
+    ])
+  })
+
+  it('duck false never ducks and an object keeps its numbers', () => {
+    const voices = [voice(2000, 1000)]
+    expect(duckEnvelope(clip({ duck: false }), voices)).toEqual([])
+    expect(duckEnvelope(clip({ duck: { amount: 6, attack: 20, release: 50 } }), voices)).toEqual([
+      [1980, 1],
+      [2000, 10 ** (-6 / 20)],
+      [3000, 10 ** (-6 / 20)],
+      [3050, 1],
+    ])
+  })
+
+  it('a film with no voice clip is mixed as before', () => {
+    const bed = clip({})
+    const points = duckEnvelope(bed, [bed, clip({ track: 'sfx' })])
+    expect(points).toEqual([])
+    expect(duckGain(points, 2500)).toBe(1)
+  })
+
   it('the music is down by amount during the voice and back after release', () => {
     const points = duckEnvelope(music, [music, voice(2000, 1000)])
     expect(points).toEqual([
@@ -58,7 +86,7 @@ describe('ducking', () => {
     expect(at(1500)).toBeCloseTo(0.5, 6)
     expect(db(at(2500) / 0.5)).toBeCloseTo(-12, 3)
     // half way through the release, half way back (linear in gain)
-    expect(at(3200)).toBeCloseTo(0.5 * (1 + 10 ** (-12 / 20)) / 2, 3)
+    expect(at(3200)).toBeCloseTo((0.5 * (1 + 10 ** (-12 / 20))) / 2, 3)
     expect(at(3600)).toBeCloseTo(0.5, 6)
     // windowed as the encoder takes it: the same frames
     const parts: number[] = []
@@ -73,9 +101,8 @@ describe('ducking', () => {
     const points = duckEnvelope(music, [voice(5000, 500), voice(2000, 1000), voice(3300, 500)])
     // 3000 to 3300 is shorter than 100 + 400: one dip from 2000 to 3800; 5000 its own
     expect(points.map(([t]) => t)).toEqual([1900, 2000, 3800, 4200, 4900, 5000, 5500, 5900])
-    // a silent voice clip and a clip that does not duck: no envelope
+    // a silent voice clip makes no envelope
     expect(duckEnvelope(music, [{ ...voice(2000, 1000), volume: 0 }])).toEqual([])
-    expect(duckEnvelope(clip({}), [voice(2000, 1000)])).toEqual([])
     // only the music lane ducks
     expect(duckEnvelope({ ...music, track: 'sfx' }, [voice(2000, 1000)])).toEqual([])
   })

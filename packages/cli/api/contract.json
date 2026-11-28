@@ -2783,6 +2783,10 @@
                 "type": "object"
               },
               {
+                "const": false,
+                "type": "boolean"
+              },
+              {
                 "type": "null"
               }
             ]
@@ -5226,6 +5230,10 @@
                   }
                 },
                 "type": "object"
+              },
+              {
+                "const": false,
+                "type": "boolean"
               },
               {
                 "type": "null"

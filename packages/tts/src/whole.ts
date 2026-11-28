@@ -8,11 +8,14 @@
 import { writeWav } from '@gladoffice/audio-core/wav'
 import type { SpeechChunk, SpeechResult } from './api'
 import type { PhonemeWord } from './g2p/types'
+import { speechGain } from './loudness'
 import { collect, synthesize, type SpeechModel, type SynthOptions } from './synth'
 
-/** all chunks joined, with the 16-bit mono WAV file of the audio */
+/** The loudness-normalised line and its 16-bit mono WAV. */
 export async function speakWhole(stream: AsyncIterable<SpeechChunk>): Promise<SpeechResult> {
   const result = await collect(stream)
+  const gain = speechGain(result.audio, result.sampleRate)
+  for (let i = 0; i < result.audio.length; i++) result.audio[i]! *= gain
   return { ...result, wav: writeWav([result.audio], result.sampleRate, 16) }
 }
 

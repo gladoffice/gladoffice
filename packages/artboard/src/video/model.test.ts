@@ -8,6 +8,7 @@ import { sampleTimeline } from '../animation/sample'
 import { reduceTimeline } from '../animation/reduce'
 import { motionCategory } from '../animation/catalogue'
 import { modeForKind } from '../animation/auto'
+import { readGlad, writeGlad } from '../export/glad-package'
 import { planVideo } from '../export/video/plan'
 import { sampleAt } from '../export/video/scene'
 import { splitLayers } from '../export/video/split'
@@ -227,6 +228,17 @@ describe('audio clips', () => {
     expect(validAudioClip({ ...clip, offset: 200, fadeIn: 100, fadeOut: 300, loop: true })).toBe(
       true,
     )
+  })
+
+  it('the reader keeps duck false on a music clip and drops it from another lane', async () => {
+    const doc = docOf('video', [createPage()])
+    doc.audio = [
+      { ...clip, track: 'music', src: 'chime', duck: false },
+      { ...clip, track: 'voice', src: 'chime', id: 'voice', duck: false },
+    ]
+    const read = await readGlad(await writeGlad(doc))
+    expect(read.audio![0]!.duck).toBe(false)
+    expect(read.audio![1]).not.toHaveProperty('duck')
   })
 
   it('a file keeps its well-formed clips, at most 10,000 (a guard against corrupt files)', () => {

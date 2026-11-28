@@ -13,7 +13,7 @@ export {
   LOUDNESS_MAX,
   fitDuck,
 } from './model'
-import { fitDuck } from './model'
+import { duckOf } from './model'
 
 /** an envelope: [ms on the video's clock, gain factor] points, linear between, 1 outside */
 export type DuckPoints = [number, number][]
@@ -28,7 +28,7 @@ export function duckEnvelope(
   clip: Pick<AudioClip, 'track' | 'duck'>,
   clips: readonly Pick<AudioClip, 'track' | 'start' | 'duration' | 'volume'>[],
 ): DuckPoints {
-  const duck = clip.track === 'music' ? fitDuck(clip.duck) : undefined
+  const duck = clip.track === 'music' ? duckOf(clip.duck) : undefined
   if (!duck) return []
   const spans = clips
     .filter((c) => c.track === 'voice' && c.duration > 0 && (c.volume ?? 1) > 0)

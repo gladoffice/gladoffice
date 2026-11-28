@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- The continuous stage is the fly-through (docs/spec/fly-through.md, The names): the design ops `setStage`, `setStageStop`, `addStageItem`, `setStageItem` and `removeStageItem` (group `stage`) are `setFlyThrough`, `setFlyThroughStop`, `addFlyThroughItem`, `setFlyThroughItem` and `removeFlyThroughItem` (group `flyThrough`); the `.glad` field `stage` is `flyThrough` (`tools/migrate-flythrough.mjs json` moves old files); the warning `stage_not_in_pptx` is `fly_through_not_in_pptx`.
 - Website semantics (docs/spec/template-semantics.md, Semantic websites): the website page roles are `home`, `about`, `services`, `work`, `contact`, `events`, `article`, `archive`, `not-found` (a converted Page not found, the site's 404) and `other`; `pricing` (now `services`) and `blog` are gone. New text roles `tag`, `author`, `lead`, `legal`; new section kinds `intro`, `posts`, `article`, `newsletter`; an image's `alt`, a page's `post` and the site setting `standardPages` (`setSiteSettings`). The contract lists these id catalogues under `catalogues`.
 - API version 1. The error envelope is `{ status, tool, code, exit_code, message, suggestion?, detail? }`: `code` is the stable string (was `error`), `exit_code` the number (was `code`), and `tool` names the MCP tool or the CLI command path (was `command`). The success envelope says `tool` too.
 - A rejected op in `detail.failures` says `code` and `message` (was `reason` and `error`); `available` lists ids only.
@@ -30,7 +31,8 @@
 
 ### Added
 
-- Stage ops (docs/spec/fly-through.md): `setStage` takes the `fixed` kind and `backdrop`, `setStageItem` a fixed camera object's `state` at a stop; `design export --to pptx` warns `stage_not_in_pptx` when PowerPoint leaves out the stage's moves.
+- Fly-through ops (docs/spec/fly-through.md): `setFlyThrough` takes the `fixed` kind and `backdrop`, `setFlyThroughItem` a fixed camera object's `state` at a stop; `design export --to pptx` warns `fly_through_not_in_pptx` when PowerPoint leaves out the fly-through's moves.
+- Video music now ducks under voice by default. `duck: false` turns ducking off. `duck: null`, which previously turned it off, restores the default.
 - `design apply` and MCP `design_apply` set element and page roles, section kinds on groups and image alt text. `setPage` edits a page's role and website post metadata, and `design read` and `design_read` show these fields.
 - The Music and Sheets JSON guides list the former op spellings in each renamed entry's `aliases` array.
 - Zotero, EndNote, Mendeley and Citavi citations (docs/spec/docs-citation-fields.md): `docs read --fields` lists each citation once with its whole result, `docs apply` edits keep every citation's field code and the plugin's document properties, and `docs check` gives the new note `plugin_citations` (how many, from which plugins; refresh them in Word).

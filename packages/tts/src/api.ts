@@ -43,7 +43,7 @@ export interface SpeechChunk {
   words: WordTime[]
 }
 
-/** the whole speech: chunks joined, peak-normalised and trimmed */
+/** the whole speech: trimmed chunks joined and loudness-normalised as one line */
 export interface SpeechResult {
   audio: Float32Array
   sampleRate: number

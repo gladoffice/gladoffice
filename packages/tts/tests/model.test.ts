@@ -3,6 +3,9 @@
 // Skipped when packages/tts/files/ holds no model (the files come from the `tts` pack).
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { loudness } from '@gladoffice/audio-core/effects'
+import { truePeak } from '@gladoffice/audio-core/true-peak'
+import type { SpeechResult } from '../src/api'
 import type { PhonemeWord } from '../src/g2p/types'
 import { MODEL_FILE, ortModel, voiceFile } from '../src/model'
 import { nodeSpeech } from '../src/node'
@@ -21,6 +24,14 @@ const hello: PhonemeWord[] = [
   { text: '.', start: 11, end: 12, phonemes: '.', join: '', punct: true },
 ]
 
+function expectSpeechLevel({ audio, sampleRate }: SpeechResult) {
+  const lufs = loudness([audio, audio], sampleRate)
+  const peakDb = 20 * Math.log10(truePeak([audio]))
+  expect(peakDb).toBeLessThanOrEqual(-1 + 1e-6)
+  expect(lufs).toBeLessThanOrEqual(-15.9)
+  if (lufs < -16.1) expect(peakDb).toBeCloseTo(-1, 4)
+}
+
 describe.skipIf(!present)('the real model', () => {
   it('reads phonemes as audio as long as its token durations say', async () => {
     const ort = await import('onnxruntime-web')
@@ -38,7 +49,7 @@ describe.skipIf(!present)('the real model', () => {
     expect(result.duration).toBeGreaterThan(0.5)
     expect(result.words[0]!.t0).toBeLessThan(result.words[1]!.t0)
     expect(result.words[1]!.t1).toBeLessThanOrEqual(result.duration)
-    expect(Math.max(...result.audio)).toBeLessThanOrEqual(10 ** (-1 / 20) + 1e-6)
+    expectSpeechLevel(result)
   })
 
   it.skipIf(
@@ -53,6 +64,8 @@ describe.skipIf(!present)('the real model', () => {
     expect(zh.words.map((w) => w.text).join('')).toContain('GladOffice')
     expect(zh.words.at(-1)!.t1).toBeLessThanOrEqual(zh.duration)
     const en = await engine.speakAll({ text: 'Hello there. It costs $3.', lang: 'en' })
+    expectSpeechLevel(zh)
+    expectSpeechLevel(en)
     expect(en.words.map((w) => w.text)).toContain('there.')
     for (let i = 1; i < en.words.length; i++)
       expect(en.words[i]!.t0).toBeGreaterThanOrEqual(en.words[i - 1]!.t0)
