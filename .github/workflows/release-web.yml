@@ -1,15 +1,17 @@
 # SPDX-License-Identifier: Apache-2.0
-# The web build of a release, with its file manifest and build provenance (docs/RELEASE.md,
-# The web build's manifest and provenance; docs/testing/ci.md, Release gate). On a v* tag,
-# behind the release gate (release-gate.yml, as desktop-release.yml): `build` builds the three
-# sites of gladoffice.com and the asset sites on GitHub's runners with the production
-# addresses of docs/deploy-cloudflare.md step 5, checks them, writes the SHA-256 manifest of
-# every deployed file and packs the deployed folders; `provenance` attests the manifest and
-# the tarball with GitHub artifact attestations and attaches the manifest to the release.
-# `gh attestation verify` proves who built a file; `node tools/release-manifest.mjs --check`
-# compares a live site with the manifest. Nothing is deployed from here: the owner deploys the
-# tarball of this run by hand. A run by hand without a tag builds and keeps the artifact and
-# attests nothing. Byte-for-byte reproducibility is not a goal (owner decision, 2026-11-28).
+# The web build of a release, with its file manifest, its build provenance and its deploy
+# (docs/RELEASE.md, The web build's manifest and provenance; docs/testing/ci.md, Release gate).
+# On a v* tag, behind the release gate (release-gate.yml, as desktop-release.yml): `build`
+# builds the three sites of gladoffice.com and the asset sites on GitHub's runners with the
+# production addresses of docs/deploy-cloudflare.md step 5, checks them, writes the SHA-256
+# manifest of every deployed file and packs the deployed folders; `provenance` attests the
+# manifest and the tarball with GitHub artifact attestations and attaches the manifest to the
+# release; `on-main` refuses a tag whose commit is not in main; `deploy` waits for the owner's
+# approval (the Environment `production`), verifies the attestation and every file, deploys
+# exactly that tarball to Cloudflare (docs/deploy-cloudflare.md, steps 6 and 8) and checks the
+# live sites against the manifest. The Cloudflare token exists only in `deploy`, in one step.
+# A run by hand without a tag builds and keeps the artifact and attests and deploys nothing.
+# Byte-for-byte reproducibility is not a goal (owner decision, 2026-11-28).
 name: Release web build
 on:
   push:
@@ -140,3 +142,131 @@ jobs:
             || gh release create "$GITHUB_REF_NAME" --latest --title "GladOffice $GITHUB_REF_NAME" --notes "$notes" \
             || gh release view "$GITHUB_REF_NAME" >/dev/null
           gh release upload "$GITHUB_REF_NAME" gladoffice-web-manifest.txt --clobber
+  # a tag off main may build and release, but it is never deployed; failing here, before the
+  # approval, keeps the owner from being asked about it
+  on-main:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: The tag's commit is in main
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # main...<commit>: "behind" (the commit is in main's history) or "identical"
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq .status)
+          case "$status" in
+            identical|behind) echo "$GITHUB_REF_NAME is in main ($status)" ;;
+            *)
+              echo "::error::$GITHUB_REF_NAME ($GITHUB_SHA) is not in main ($status): it is not deployed"
+              exit 1
+              ;;
+          esac
+  # Deploys the build above, not a new one. The job waits for the owner's approval (required
+  # reviewers of the Environment `production`, which also holds the two Cloudflare secrets),
+  # runs one at a time, and only reads the repository. It runs the manifest tool and wrangler,
+  # pinned like the root deploy scripts, and nothing else: no install, no cache, no build.
+  deploy:
+    needs: [provenance, on-main]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    environment:
+      name: production
+      url: https://gladoffice.com/
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    permissions:
+      attestations: read
+      contents: read
+    steps:
+      # the tag's commit without the token kept in git, and only the files this job runs
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /package.json
+            /tools/release-manifest.mjs
+            /wrangler.toml
+            /wrangler.styles.toml
+            /wrangler.knowledge.toml
+          sparse-checkout-cone-mode: false
+      - name: Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      # the version the root package.json names, as every job
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: The attested build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: gladoffice-web
+      # built by this workflow file, from this tag and this commit
+      - name: Verify the attestation of the tarball and the manifest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for file in gladoffice-web.tar.gz gladoffice-web-manifest.txt; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-web.yml" \
+              --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA"
+          done
+      - name: Unpack the tarball and check every file against the manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -xzf gladoffice-web.tar.gz
+          node tools/release-manifest.mjs --check . --manifest gladoffice-web-manifest.txt
+      # docs/deploy-cloudflare.md: the asset sites first, each in the order step 6 gives (the
+      # main site points at them), then the three Workers in the order of the root deploy
+      # script (step 8). A Pages project is named gladoffice-<subdomain>; `--branch main` makes the
+      # upload the production deployment (a tag checkout has no branch). Every folder must be
+      # there before the first upload.
+      - name: Deploy the asset sites, then the three Workers
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          sites="dist-font:gladoffice-font0 dist-font1:gladoffice-font1 dist-img:gladoffice-img0 dist-img1:gladoffice-img1 dist-img2:gladoffice-img2 dist-tmpl:gladoffice-tmpl0 dist-styles-thumb:gladoffice-thumb0 dist-styles-preview:gladoffice-preview0 dist-usercontent:gladoffice-usercontent"
+          configs="wrangler.styles.toml wrangler.knowledge.toml wrangler.toml"
+          for site in $sites; do
+            test -d "${site%%:*}" || { echo "::error::no folder ${site%%:*} in the build"; exit 1; }
+          done
+          for site in $sites; do
+            bunx wrangler@4.169.0 pages deploy "${site%%:*}" --project-name "${site#*:}" --branch main \
+              --commit-hash "$GITHUB_SHA" --commit-message "$GITHUB_REF_NAME" --commit-dirty=true
+          done
+          for config in $configs; do
+            bunx wrangler@4.169.0 deploy -c "$config"
+          done
+      # a site may need a few seconds to answer with the new files everywhere; a mismatch
+      # after the third try fails the job (the manifest says what is wrong, file by file)
+      - name: The live sites match the manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if node tools/release-manifest.mjs --check https://gladoffice.com/ https://tmpl0.gladoffice.com/ \
+              https://img0.gladoffice.com/ https://img1.gladoffice.com/ https://img2.gladoffice.com/ \
+              https://font0.gladoffice.com/ https://font1.gladoffice.com/ https://thumb0.gladoffice.com/ \
+              https://preview0.gladoffice.com/ https://usercontent.gladoffice.com/ \
+              --manifest gladoffice-web-manifest.txt; then
+              exit 0
+            fi
+            [ "$attempt" = 3 ] || sleep 30
+          done
+          echo "::error::the live sites do not match the release manifest (the lines above name the files)"
+          exit 1

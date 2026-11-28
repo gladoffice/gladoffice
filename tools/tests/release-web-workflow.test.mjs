@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // The web release workflow (docs/RELEASE.md, The web build's manifest and provenance;
 // docs/testing/ci.md, Release gate): .github/workflows/release-web.yml builds the deployed
-// folders on a tag, writes their manifest and attests it. The workflow cannot run here, so the
-// parts that must not drift are read as text, as apps/desktop/scripts/release-workflow.test.mjs
-// does for the desktop release.
+// folders on a tag, writes their manifest, attests it and, once the owner approves, deploys
+// that build to Cloudflare. The workflow cannot run here, so the parts that must not drift
+// are read as text, as apps/desktop/scripts/release-workflow.test.mjs does for the desktop
+// release.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -11,7 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { MANIFEST_NAME } from '../release-manifest.mjs'
+import { MANIFEST_NAME, SITES } from '../release-manifest.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const read = (path) => readFileSync(join(ROOT, path), 'utf8')
@@ -22,7 +23,16 @@ const jobOf = (name, next) =>
     next ? workflow.indexOf(`\n  ${next}:`) : undefined,
   )
 const build = jobOf('build', 'provenance')
-const provenance = jobOf('provenance')
+const provenance = jobOf('provenance', 'on-main')
+const onMain = jobOf('on-main', 'deploy')
+const deploy = jobOf('deploy')
+/** the text of one step of a job, from its `- name:` line to the next step */
+const stepOf = (job, name) => {
+  const start = job.indexOf(`- name: ${name}`)
+  assert.ok(start >= 0, `a step named ${name}`)
+  const next = job.indexOf('\n      - ', start + 1)
+  return job.slice(start, next < 0 ? undefined : next)
+}
 /** the `GLADOFFICE_*` addresses of a text, from `KEY: value` lines or `KEY=value \` lines */
 const addresses = (text) =>
   Object.fromEntries(
@@ -32,7 +42,7 @@ const addresses = (text) =>
     ]),
   )
 
-test("the web release builds with the runbook's addresses behind the gate and deploys nothing", () => {
+test("the web release builds with the runbook's addresses behind the gate and keeps Cloudflare out of the build", () => {
   assert.match(workflow, /on:\s+push:\s+tags: \['v\*'\]/)
   assert.match(workflow, /workflow_dispatch:\s+inputs:\s+skip-release-suite:/)
   // the gate is the reusable one, for tags only, and the owner's skip is the dispatch input
@@ -69,8 +79,8 @@ test("the web release builds with the runbook's addresses behind the gate and de
     assert.ok(at(step) > 0, step)
     if (i) assert.ok(at(steps[i - 1]) < at(step), `${step} after ${steps[i - 1]}`)
   })
-  // nothing is deployed from the workflow: no Cloudflare token, no wrangler
-  assert.doesNotMatch(workflow, /wrangler|CLOUDFLARE|secrets\.|bun run deploy/)
+  // the build and the signing job never see a Cloudflare token and never run wrangler
+  assert.doesNotMatch(build + provenance, /wrangler|CLOUDFLARE|secrets\./)
   // a tarball of the folders the manifest lists, kept with it as the artifact
   assert.match(
     build,
@@ -131,6 +141,145 @@ test('the tarball holds the folders the manifest lists', (t) => {
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+/** the folder:project pairs the deploy step uploads to, in order, and the Workers' wrangler files */
+const targets = (step) => ({
+  sites: /^\s*sites="([^"]+)"$/m.exec(step)?.[1].split(' '),
+  configs: /^\s*configs="([^"]+)"$/m.exec(step)?.[1].split(' '),
+})
+const DEPLOY_STEP = 'Deploy the asset sites, then the three Workers'
+
+test('the deploy job runs only for a v tag on main, in the production environment, one at a time', () => {
+  // a tag whose commit is not in main's history fails before anyone is asked to approve
+  assert.match(onMain, /\n {2}on-main:\s+if: startsWith\(github\.ref, 'refs\/tags\/v'\)/)
+  assert.match(onMain, /permissions:\s+contents: read\s+steps:/)
+  assert.match(onMain, /compare\/main\.\.\.\$GITHUB_SHA/)
+  assert.match(onMain, /identical\|behind\)/)
+  assert.match(onMain, /exit 1/)
+  assert.match(
+    deploy,
+    /needs: \[provenance, on-main\]\s+if: startsWith\(github\.ref, 'refs\/tags\/v'\)/,
+  )
+  // the owner approves each deploy: the environment holds the reviewers and the secrets
+  assert.match(deploy, /environment:\s+name: production\s+url: https:\/\/gladoffice\.com\//)
+  assert.equal(workflow.match(/environment:/g).length, 1)
+  // never two at once, across tags too, and a waiting deploy is never cancelled by a newer one
+  assert.match(deploy, /concurrency:\s+group: production-deploy\s+cancel-in-progress: false/)
+  // the job reads: no write permission, no signing
+  assert.match(deploy, /permissions:\s+attestations: read\s+contents: read\s+steps:/)
+  assert.doesNotMatch(deploy, /: write|id-token/)
+  assert.equal(workflow.match(/id-token: write/g).length, 1, 'only the provenance job signs')
+})
+
+test('the deploy job verifies the attestation and every file before it uploads anything, and runs nothing else', () => {
+  // the tag's commit, without the token kept in git, and only the files the job runs
+  const checkout = stepOf(deploy, 'Checkout')
+  assert.match(checkout, /actions\/checkout@[0-9a-f]{40}/)
+  assert.match(checkout, /persist-credentials: false/)
+  assert.match(
+    checkout,
+    /sparse-checkout: \|\s+\/package\.json\s+\/tools\/release-manifest\.mjs\s+\/wrangler\.toml\s+\/wrangler\.styles\.toml\s+\/wrangler\.knowledge\.toml\s+sparse-checkout-cone-mode: false/,
+  )
+  // no install, no cache, no build: Node and Bun, the pinned wrangler, the manifest tool
+  assert.doesNotMatch(deploy, /bun install|bun run|npm |npx|web-setup|actions\/cache|build:/)
+  const order = [
+    '- name: Checkout',
+    'actions/setup-node@',
+    'oven-sh/setup-bun@',
+    'actions/download-artifact@',
+    'gh attestation verify',
+    'tar -xzf gladoffice-web.tar.gz',
+    'node tools/release-manifest.mjs --check . --manifest gladoffice-web-manifest.txt',
+    'pages deploy',
+    'wrangler@4.169.0 deploy',
+    'node tools/release-manifest.mjs --check https://',
+  ]
+  order.forEach((text, i) => {
+    assert.ok(deploy.includes(text), text)
+    if (i)
+      assert.ok(
+        deploy.indexOf(order[i - 1]) < deploy.indexOf(text),
+        `${text} after ${order[i - 1]}`,
+      )
+  })
+  // the tarball and the manifest are both verified, as built by this workflow from this tag
+  const verify = stepOf(deploy, 'Verify the attestation of the tarball and the manifest')
+  assert.match(verify, /for file in gladoffice-web\.tar\.gz gladoffice-web-manifest\.txt/)
+  assert.match(verify, /--repo "\$GITHUB_REPOSITORY"/)
+  assert.match(
+    verify,
+    /--signer-workflow "\$GITHUB_REPOSITORY\/\.github\/workflows\/release-web\.yml"/,
+  )
+  assert.match(verify, /--source-ref "\$GITHUB_REF"/)
+  assert.match(verify, /--source-digest "\$GITHUB_SHA"/)
+  // every folder must be there before the first upload: a half deploy is the worst case
+  const step = stepOf(deploy, DEPLOY_STEP)
+  assert.ok(step.indexOf('test -d') < step.indexOf('pages deploy'))
+})
+
+test("the Cloudflare secrets reach only the deploy step, and the targets follow the runbook's order", () => {
+  assert.equal(workflow.match(/secrets\./g).length, 2)
+  const step = stepOf(deploy, DEPLOY_STEP)
+  assert.match(step, /CLOUDFLARE_API_TOKEN: \$\{\{ secrets\.CLOUDFLARE_API_TOKEN \}\}/)
+  assert.match(step, /CLOUDFLARE_ACCOUNT_ID: \$\{\{ secrets\.CLOUDFLARE_ACCOUNT_ID \}\}/)
+  assert.doesNotMatch(workflow.replace(step, ''), /CLOUDFLARE_(API_TOKEN|ACCOUNT_ID)/)
+
+  // docs/deploy-cloudflare.md, step 6: the asset sites in this order, each before the main site
+  const runbook = read('docs/deploy-cloudflare.md')
+  const order = runbook.slice(
+    runbook.indexOf('must exist first:'),
+    runbook.indexOf('For each one:'),
+  )
+  const subdomains = [...order.matchAll(/`([a-z0-9]+)`/g)].map((match) => match[1])
+  assert.equal(subdomains.length, 9)
+  const folderOf = (subdomain) =>
+    Object.entries(SITES).find(
+      ([, url]) => new URL(url).host === `${subdomain}.gladoffice.com`,
+    )?.[0]
+  const { sites, configs } = targets(step)
+  assert.deepEqual(
+    sites,
+    subdomains.map((subdomain) => `${folderOf(subdomain)}:gladoffice-${subdomain}`),
+  )
+  // step 8: the style site's Worker, the Knowledge site's, then the app's, as `bun run deploy`
+  assert.match(
+    runbook.replace(/\s+/g, ' '),
+    /deploys `wrangler\.styles\.toml`, `wrangler\.knowledge\.toml` and `wrangler\.toml`, in that order/,
+  )
+  assert.deepEqual(configs, ['wrangler.styles.toml', 'wrangler.knowledge.toml', 'wrangler.toml'])
+  // a Pages upload of a tag has no branch: it must say `main`, or it is only a preview
+  assert.match(step, /pages deploy "\$\{site%%:\*\}" --project-name "\$\{site#\*:\}" --branch main/)
+  // the owner creates the projects (step 6, 1) under these names, and the setup lists them
+  for (const [, project] of sites.map((site) => site.split(':')))
+    assert.ok(runbook.includes(`\`${project}\``), `${project} is named in the runbook`)
+})
+
+test('the live sites are checked after the deploy against the manifest, and a mismatch fails the job', () => {
+  const step = stepOf(deploy, 'The live sites match the manifest')
+  const hosts = [...step.matchAll(/https:\/\/[a-z0-9.]+\//g)].map((match) => match[0])
+  assert.deepEqual(hosts.sort(), [...new Set(Object.values(SITES))].sort())
+  assert.match(step, /--manifest gladoffice-web-manifest\.txt/)
+  // a few seconds for the sites to answer with the new files everywhere, then it is a failure
+  assert.match(step, /for attempt in 1 2 3/)
+  assert.match(step, /sleep 30/)
+  assert.match(step, /::error::[^\n]*\n\s+exit 1/)
+  // it is the last step: nothing runs after a mismatch
+  assert.ok(deploy.trimEnd().endsWith(step.trimEnd()))
+})
+
+test('the workflow and the root deploy scripts pin the same wrangler, and the runbook names the projects', () => {
+  const pinned = [...workflow.matchAll(/wrangler@(\d+\.\d+\.\d+)/g)].map((match) => match[1])
+  assert.ok(pinned.length >= 2 && new Set(pinned).size === 1, 'one version in the workflow')
+  const { scripts } = JSON.parse(read('package.json'))
+  const used = Object.values(scripts).flatMap((script) =>
+    [...script.matchAll(/bunx wrangler(@[\w.]+)? /g)].map((match) => match[1]),
+  )
+  assert.ok(used.length >= 6, 'every deploy script runs wrangler')
+  assert.ok(
+    used.every((version) => version === `@${pinned[0]}`),
+    'pinned, never `bunx wrangler`',
+  )
 })
 
 test('every action is pinned by commit', () => {

@@ -603,10 +603,13 @@ the sitemaps of the style and Knowledge folders`).
   docs/deploy-cloudflare.md step 5, and attested with GitHub artifact attestations; the
   release carries `gladoffice-web-manifest.txt`, the SHA-256 of every file of every
   deployed folder, and `tools/release-manifest.mjs --check` compares it with a live site or
-  a local copy (docs/RELEASE.md, The web build's manifest and provenance). The deploy is of
-  that build, run by the owner.
+  a local copy (docs/RELEASE.md, The web build's manifest and provenance). The same workflow
+  deploys that build to Cloudflare once the owner approves it (owner decision, 2026-11-28: the
+  GitHub Environment `production` with the owner as required reviewer and the two Cloudflare
+  secrets; a `v*` tag in `main` only; one deploy at a time), then checks the live sites
+  against the manifest; wrangler 4.169.0 is pinned in the workflow and the deploy scripts.
 - **Deploying** is `bun run deploy` only (docs/deploy-cloudflare.md, step 8):
-  `node tools/check-deploy.mjs`, then `bunx wrangler deploy -c` the style site's, the
+  `node tools/check-deploy.mjs`, then `bunx wrangler@4.169.0 deploy -c` the style site's, the
   Knowledge site's and the app's wrangler file, in that order. `bun run deploy:app`,
   `deploy:styles` and `deploy:knowledge` deploy one Worker, each after
   `node tools/check-deploy.mjs <site>` for its own folder. The guard refuses the app's

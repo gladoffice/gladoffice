@@ -56,18 +56,59 @@ The desktop release assets and the secrets below need the repository.
 
 - Create a Cloudflare API token for deploys, scoped to the new account only: Workers Scripts
   Edit, Pages Edit, Account Settings Read, and for the zone `gladoffice.com` Workers Routes
-  Edit (the three Workers attach to path routes). If CI deploys, store it as a GitHub secret.
+  Edit (the three Workers attach to path routes). CI deploys with it: it goes into the
+  GitHub Environment `production`, never into the repository's secrets (the next section).
 - Set the desktop secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` and
   `APT_GPG_PRIVATE_KEY` (docs/spec/desktop.md, Owner steps for updates). Back up
   `../tmp/desktop-updates/keys/` offline first.
 
+### The `production` environment (deploy from GitHub Actions)
+
+Owner decision, 2026-11-28: the release workflow deploys to Cloudflare itself, after you
+approve it ([RELEASE.md](RELEASE.md), step 6). Set this up once, in the repository's settings
+on GitHub (after the first push, with the Cloudflare account of step 1), before the first tag:
+
+1. **Settings › Environments › New environment**, named exactly `production`. The workflow's
+   `deploy` job is the only job that uses it.
+2. **Required reviewers**: yourself. Leave "Prevent self-review" off while you are the only
+   maintainer (you push the tag and you approve the deploy). Each deploy then waits until you
+   press Review deployments › Approve, and nobody else's push can deploy.
+3. **Deployment branches and tags**: Selected branches and tags, with one tag rule `v*`.
+   The job's ref is the release tag, so a branch can never deploy. The workflow itself also
+   refuses a tag whose commit is not in `main` (job `on-main`), which a tag rule cannot
+   check. Better still, protect the tags (Settings › Rules › Rulesets, target tags `v*`,
+   restrict creations to yourself).
+4. **Environment secrets** (on the environment, not Repository secrets; only a job that names
+   `production` can read them):
+   - `CLOUDFLARE_API_TOKEN`: the token above. Give it the least it needs: Account ›
+     Workers Scripts › Edit, Account › Cloudflare Pages › Edit, Account › Account Settings ›
+     Read, Zone › Workers Routes › Edit; account resources: the GladOffice account only; zone
+     resources: `gladoffice.com` only. No User or Membership permission (the account is named
+     by the next secret), no Workers KV, R2, DNS or other. Give it an expiry and replace it
+     when it lapses. If wrangler reports a missing permission on the first run, its error
+     names it; add only that one.
+   - `CLOUDFLARE_ACCOUNT_ID`: the account's ID (Workers & Pages overview, right-hand side).
+5. **The nine Pages projects exist** (step 6, 1), named after their subdomain with the prefix
+   `gladoffice-`: `gladoffice-font0`, `gladoffice-font1`, `gladoffice-img0`,
+   `gladoffice-img1`, `gladoffice-img2`, `gladoffice-tmpl0`, `gladoffice-thumb0`,
+   `gladoffice-preview0` and `gladoffice-usercontent`, each Direct Upload with `main` as
+   its production branch, and with its custom domain. The workflow uploads to them and
+   creates nothing.
+
+What the job does and refuses is in [RELEASE.md](RELEASE.md), The web build's manifest and
+provenance. It runs wrangler 4.169.0, pinned in the workflow and in the root deploy scripts
+(wrangler is not a dependency of the repository; its own dependencies are not locked, so
+raise the version deliberately, in the workflow, the scripts and
+`tools/tests/release-web-workflow.test.mjs` together).
+
 ## 5. The deploy build
 
 A release is deployed from the build GitHub made: `release-web.yml` runs the command below, on
-the tag, with the same addresses, attests the result and attaches its file manifest to the
-GitHub Release ([RELEASE.md](RELEASE.md), step 6 and The web build's manifest and provenance).
-Download that build and deploy it; do not build the release yourself, as a local build is not
-the attested one and the live sites would not match the manifest. A local build is for a
+the tag, with the same addresses, attests the result, attaches its file manifest to the
+GitHub Release and, once you approve it, deploys that build (steps 6 and 8 below are what its
+`deploy` job does, in this order; [RELEASE.md](RELEASE.md), step 6 and The web build's
+manifest and provenance). Do not build the release yourself, as a local build is not the
+attested one and the live sites would not match the manifest. A local build is for a
 rehearsal or a deploy of a commit without a version tag. The addresses in the workflow are
 these (`tools/tests/release-web-workflow.test.mjs` compares them).
 
@@ -126,8 +167,9 @@ older `dist-tmpl/` left on the machine. A stale one carries template text that t
 have since fixed (the release audit of 2026-11-17 found internal names in a build of
 2026-11-06). If `tmpl0` was ever uploaded from an older build, upload it again.
 
-1. Create a Pages project with Direct Upload, named after the subdomain (for example
-   `gladoffice-font0`).
+1. Create a Pages project with Direct Upload, named `gladoffice-` and the subdomain (for
+   example `gladoffice-font0`; the nine names are in step 4), with `main` as its production
+   branch.
 2. Upload its folder from the table. The `_headers` file inside sets the caching and CORS
    headers.
 3. Add the custom domain (for example `font0.gladoffice.com`).
@@ -141,7 +183,10 @@ headers: `Content-Security-Policy` ends with `frame-ancestors https://gladoffice
 allow-scripts …`, and `Cross-Origin-Resource-Policy: cross-origin`. The pages are
 content-named and cached for a year: upload the folder of the build you deploy before (or
 with) `dist/`, and keep the old pages there, so a window open on the previous release keeps
-working.
+working. The release workflow uploads the build's `dist-usercontent/` as it is, and a Pages
+upload replaces the site's files: the previous release's pages that the new build does not
+write again are gone after a deploy from CI, and such a window loads them again only by
+reloading (TODO, Alpha).
 
 ## 7. Large media (not in Alpha)
 
