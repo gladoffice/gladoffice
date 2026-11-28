@@ -265,7 +265,7 @@ export function artboardPieces(
   function parts(el: HTMLElement): Element[] {
     const kids = Array.prototype.filter.call(
       el.querySelectorAll('[data-el-id]'),
-      (n: Element) => n.parentElement && n.parentElement.parentElement === el,
+      (n: Element) => n.parentElement?.closest('[data-el-id]') === el,
     ) as Element[]
     if (kids.length) return kids
     let root: Element | null = el.querySelector('svg')
