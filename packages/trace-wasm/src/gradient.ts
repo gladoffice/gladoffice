@@ -11,6 +11,8 @@ const CURVE_BINS = 96
 const RAMP_STEP = 20
 /** a ramp's gradient may miss its pixels by this RMS error (0–255) */
 const RAMP_ERROR = 6
+/** a colour covering this share of the picture may be one smooth gradient (regionGradients) */
+const LARGE_SHARE = 0.15
 /** pixels a ramp's fit reads at most */
 const FIT_SAMPLE = 4096
 
@@ -625,4 +627,50 @@ export function mergeRamps(
     for (const p of pixelsOf(r)) labels[p] = index
   }
   return { map: { ...map, labels, palette: next }, gradients }
+}
+
+/**
+ * A large flat-looking colour region that is in fact one smooth gradient (a background
+ * shading gently from one colour to another, which the palette caught as one colour): the
+ * gradient fitted to its inner pixels, for each palette colour covering a share of the
+ * picture that is not a gradient yet.
+ */
+export function regionGradients(
+  map: LabelMap,
+  rgba: Rgba,
+  known: Map<number, Gradient>,
+): Map<number, Gradient> {
+  const { width, height, labels, palette } = map
+  const size = width * height
+  const found = new Map<number, Gradient>()
+  const counts = new Uint32Array(palette.length)
+  for (let p = 0; p < size; p++) if (labels[p] !== NONE) counts[labels[p]!]!++
+  for (let c = 0; c < palette.length; c++) {
+    if (known.has(c) || counts[c]! < size * LARGE_SHARE) continue
+    // its inner pixels (none within two pixels of another colour), evenly sampled
+    const inner: number[] = []
+    const stride = Math.max(1, Math.floor(counts[c]! / FIT_SAMPLE))
+    let seen = 0
+    for (let y = 2; y < height - 2; y++)
+      for (let x = 2; x < width - 2; x++) {
+        const p = y * width + x
+        if (labels[p] !== c) continue
+        if (seen++ % stride) continue
+        if (
+          labels[p - 2] === c &&
+          labels[p + 2] === c &&
+          labels[p - 2 * width] === c &&
+          labels[p + 2 * width] === c
+        )
+          inner.push(p)
+      }
+    const pixels = Uint32Array.from(inner)
+    if (pixels.length < 64) continue
+    const marks = new Uint32Array(size)
+    for (let p = 0; p < size; p++) if (labels[p] === c) marks[p] = 1
+    const stats = regionStats(rgba, pixels)
+    const fit = stats && fitGradient(rgba, pixels, marks, stats, RAMP_ERROR)
+    if (fit) found.set(c, fit.gradient)
+  }
+  return found
 }

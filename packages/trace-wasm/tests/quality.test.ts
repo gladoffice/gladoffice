@@ -11,7 +11,7 @@ import { autoSettings, tracePicture } from '../src/pipeline'
 import { rasterize } from '../src/raster'
 import { presetSettings, type TraceSettings } from '../src/settings'
 import { toSvg } from '../src/svg'
-import type { Rgba, TraceResult } from '../src/types'
+import type { Rgb, Rgba, TraceResult, TracedShape } from '../src/types'
 import { testCore } from './core'
 import { fixture, FIXTURES, REAL, scene } from './png'
 
@@ -120,11 +120,57 @@ async function iconStraightness(tag: string, rgba: Rgba) {
   return worst
 }
 
+/** The logo's star (scenes.ts) */
+const STAR = [
+  [400, 200],
+  [440, 300],
+  [548, 306],
+  [464, 372],
+  [492, 476],
+  [400, 418],
+  [308, 476],
+  [336, 372],
+  [252, 306],
+  [360, 300],
+] as const
+
+/** The logo's star (scenes.ts): one polygon of ten straight sides, drawn above the disc */
+async function expectStar(tag: string, rgba: Rgba) {
+  const { result } = await traced(tag, rgba)
+  const colour = (s: TracedShape, [r, g, b]: Rgb) => {
+    const [cr, cg, cb] = result.palette[s.color]!
+    return Math.abs(cr - r) + Math.abs(cg - g) + Math.abs(cb - b) < 40
+  }
+  const index = result.shapes.findIndex((s) => colour(s, [255, 200, 61]))
+  expect(index).toBeGreaterThanOrEqual(0)
+  const star = result.shapes[index]!
+  expect(star.subpaths).toHaveLength(1)
+  const commands = star.subpaths[0]!
+  expect(commands.filter((c) => c.type === 'L')).toHaveLength(9)
+  expect(commands.some((c) => c.type === 'C')).toBe(false)
+  // above every piece of the orange disc
+  const disc = result.shapes
+    .map((s, i) => (colour(s, [232, 85, 45]) ? i : -1))
+    .filter((i) => i >= 0)
+  expect(disc.length).toBeGreaterThan(0)
+  for (const i of disc) expect(i).toBeLessThan(index)
+  // its corners within two pixels of the true ones (the tracer rounds a tip; the sides' lines meet near it)
+  const corners = commands.flatMap((c) => ('x' in c ? [[c.x, c.y]] : []))
+  for (const [x, y] of STAR) {
+    const nearest = Math.min(...corners.map(([cx, cy]) => Math.hypot(cx! - x, cy! - y)))
+    expect(nearest).toBeLessThanOrEqual(2)
+  }
+}
+
 describe('Trace image quality, on pictures drawn in code', () => {
   it('a flat logo traces to at most 450 nodes with a mean error under 2', async () => {
     const { figures } = await traced('synthetic-logo', scene('logo'))
     expect(figures.nodes).toBeLessThanOrEqual(450)
     expect(figures.mae).toBeLessThan(2)
+  })
+
+  it("the logo's star is one polygon of ten straight sides, above the disc", async () => {
+    await expectStar('synthetic-logo', scene('logo'))
   })
 
   it('Automatic turns Gradients on for an icon made of colour ramps', () => {
@@ -200,6 +246,10 @@ describe.skipIf(!REAL)('Trace image quality, on the real pictures (TRACE_FIXTURE
       return teal && Math.min(...ys) > 625
     })
     expect(strays).toEqual([])
+  })
+
+  it("the real logo's star is one polygon of ten straight sides, above the disc", async () => {
+    await expectStar('logo', fixture('logo'))
   })
 
   it('the real icon keeps its straight sides within half a pixel', async () => {

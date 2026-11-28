@@ -6,11 +6,12 @@ import { cornerColor } from '@gladoffice/cutout/colour'
 import { centerlines } from './centerline'
 import { deltaE, srgbToOklab } from './oklab'
 import { detectKind } from './detect'
-import { mergeRamps } from './gradient'
+import { mergeRamps, regionGradients } from './gradient'
 import { downscale } from './metrics'
 import { binarize, quantize } from './palette'
 import { prepass } from './prepass'
 import {
+  counters,
   mergeSmallRegions,
   minRegionArea,
   NO_REGION,
@@ -19,7 +20,7 @@ import {
   type Regions,
 } from './regions'
 import { presetSettings, type TraceSettings } from './settings'
-import { fitPerfectShape, snapLines } from './shapes'
+import { fitPerfectShape, fitPolygon, perfectPath, snapLines } from './shapes'
 import { refineLabels } from './subpixel'
 import {
   NONE,
@@ -60,14 +61,20 @@ export function autoSettings(picture: Rgba): TraceSettings {
     minRegionArea(settings.detail, small.width, small.height),
   )
   const { map, gradients } = mergeRamps(bands, small)
+  const shaded = regionGradients(map, small, gradients)
   let opaque = 0
   let ramps = 0
+  let flatOnShading = 0
   for (const label of map.labels) {
     if (label === NONE) continue
     opaque++
     if (gradients.has(label)) ramps++
+    else if (shaded.has(label)) flatOnShading++
   }
-  return ramps >= opaque * RAMP_SHARE
+  // flat colours on one shaded background (text on a gradient) trace as a flat picture
+  const onShading = kind === 'illustration' && ramps === 0 && flatOnShading >= opaque * 0.5
+  if (onShading) return { ...presetSettings('flat'), gradients: true }
+  return ramps + flatOnShading >= opaque * RAMP_SHARE
     ? { ...settings, gradients: true, smoothness: Math.min(settings.smoothness, 25) }
     : settings
 }
@@ -92,12 +99,20 @@ export function tracePicture(
         detail: settings.detail,
         palette: settings.palette,
         snapEdges: kind === 'flat' || settings.gradients,
+        flatColours: kind === 'flat',
       })
   if (kind === 'photo') map = vote3(map)
-  map = mergeSmallRegions(map, minRegionArea(settings.detail, map.width, map.height))
+  map = mergeSmallRegions(
+    map,
+    minRegionArea(settings.detail, map.width, map.height),
+    kind === 'flat',
+  )
   const bands = map
   let gradients = new Map<number, Gradient>()
-  if (settings.gradients && !bw) ({ map, gradients } = mergeRamps(map, clean))
+  if (settings.gradients && !bw) {
+    ;({ map, gradients } = mergeRamps(map, clean))
+    for (const [c, gradient] of regionGradients(map, clean, gradients)) gradients.set(c, gradient)
+  }
 
   if (settings.draw === 'centerline' && bw) return centrelineResult(map, settings)
 
@@ -106,23 +121,47 @@ export function tracePicture(
   // (the sub-pixel pass reads the bands' own colours; their ramps merge after it)
   let fine =
     kind === 'flat' || kind === 'illustration'
-      ? carryLabels(mergeSmallRegions(refineLabels(bands, rgba, 2), 8), bands, map)
+      ? carryLabels(mergeSmallRegions(refineLabels(bands, rgba, 2), 8, kind === 'flat'), bands, map)
       : map
   // Ignore background › By colour: the corner colour goes after the sub-pixel pass, so the
   // edges it leaves keep their anti-aliased position
   if (settings.ignoreBackground === 'color') fine = withoutColour(fine, cornerColor(rgba))
   const background = backgroundOf(fine)
-  const regions = regionsOf(fine)
-  const shapes = core.trace(regions, coreOptions(settings, fine.scale))
+  const regions = regionsOf(fine, kind === 'flat')
+  let shapes = core.trace(regions, coreOptions(settings, fine.scale))
+  // a stacked flat picture's counters (background-coloured regions inside one other region)
+  // are holes in that region's shape, not shapes of the background's colour on top of it
   const boxes = regionBoxes(regions)
   for (const shape of shapes) {
     const gradient = gradients.get(shape.color)
     if (gradient) shape.gradient = gradient
     post(shape, settings, boxes)
-    delete shape.region
     if (settings.draw === 'stroke') shape.strokeWidth = 1
   }
+  if (kind === 'flat' && settings.layers === 'stacked' && background >= 0)
+    shapes = withCounters(shapes, regions, background)
+  for (const shape of shapes) delete shape.region
   return { width: map.width, height: map.height, palette: map.palette, shapes, background }
+}
+
+/** each counter's outline joins the shape around it as an even-odd hole */
+function withCounters(shapes: TracedShape[], regions: Regions, background: number) {
+  const { around, onGround } = counters(regions, background)
+  const byRegion = new Map(shapes.map((s) => [s.region, s]))
+  const holes = new Set<TracedShape>()
+  for (const shape of shapes) {
+    if (shape.region === undefined || regions.color[shape.region] !== background) continue
+    const outer = byRegion.get(around[shape.region]!)
+    // the shape around lies below it (stacked, so it covers the counter), on the background
+    // alone (so the hole shows the background colour), and keeps its fill
+    if (!outer || outer.region! > shape.region || !onGround[outer.region!]) continue
+    if (outer.gradient || shape.gradient || outer.shape || shape.strokeWidth) continue
+    // the counter keeps the outline it was fitted to (a perfect rectangle's sharp corners)
+    outer.subpaths.push(...(shape.shape ? [perfectPath(shape.shape)] : shape.subpaths))
+    outer.evenOdd = true
+    holes.add(shape)
+  }
+  return holes.size ? shapes.filter((s) => !holes.has(s)) : shapes
 }
 
 /** Ignore background › Subject: transparent where the subject model sees no subject */
@@ -189,7 +228,7 @@ function backgroundOf({ width, height, labels, palette }: LabelMap): number {
 /** the settings as the curve tracer's parameters, in label-map pixels */
 function coreOptions(settings: TraceSettings, scale: number) {
   // a turn sharper than this many degrees is a corner (90 keeps a square's corners)
-  const corner = { smooth: 135, auto: 90, sharp: 45 }[settings.corners]
+  const corner = { smooth: 135, auto: 90, sharp: 60 }[settings.corners]
   return {
     cutout: settings.layers === 'cutout',
     cornerThreshold: corner,
@@ -213,8 +252,20 @@ function post(shape: TracedShape, settings: TraceSettings, boxes: Float64Array) 
   const points = outline!.flatMap((c) => (c.type === 'Z' ? [] : [c]))
   const xs = points.map((c) => c.x)
   const ys = points.map((c) => c.y)
-  const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
-  const perfect = fitPerfectShape(shape.subpaths, Math.max(1, size * 0.012))
+  const w = Math.max(...xs) - Math.min(...xs)
+  const h = Math.max(...ys) - Math.min(...ys)
+  const size = Math.max(w, h)
+  // the tolerance grows with the shape, but never past a fifth of its short side (a thin bar)
+  const perfect = fitPerfectShape(
+    shape.subpaths,
+    Math.max(1, Math.min(size * 0.012, Math.min(w, h) * 0.2)),
+  )
+  // in a flat picture an outline that is no circle or rectangle but has straight sides (a
+  // star) becomes that polygon, its corners sharp
+  if (!perfect && !shape.gradient && settings.preset === 'flat') {
+    const polygon = fitPolygon(shape.subpaths, Math.max(1, size * 0.005))
+    if (polygon) shape.subpaths = [polygon]
+  }
   // a gradient is in picture coordinates: it stays on a shape that is not turned
   if (!perfect || (shape.gradient && perfect.rotation)) return
   shape.shape = perfect

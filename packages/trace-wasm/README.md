@@ -70,3 +70,8 @@ cd packages/trace-wasm
 TRACE_FIXTURES=/path/to/trace-fixtures TRACE_REPORT=/path/to/out \
   bunx vitest run tests/quality.test.ts
 ```
+
+**The local text set.** `TRACE_TEXT` names a folder of text logos (`01-en-sans.png` …
+`12-emblem.png`, each rendered from the SVG beside it, also kept outside git):
+`tests/text.test.ts` checks each one's error budget and that their small marks (i-dots,
+accents, full stops) keep their colour.

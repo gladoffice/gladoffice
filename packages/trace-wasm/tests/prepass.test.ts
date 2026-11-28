@@ -1,14 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Verify denoising, paper correction and local ink thresholding.
 import { expect, it } from 'vitest'
-import {
-  adaptiveThreshold,
-  bilateral,
-  flatField,
-  meanShift,
-  median3,
-  prepass,
-} from '../src/prepass'
+import { adaptiveThreshold, bilateral, flatField, meanShift, prepass } from '../src/prepass'
 import type { Rgba } from '../src/types'
 import { scene } from './png'
 
@@ -24,13 +17,48 @@ function greyPicture(width: number, height: number, value: (x: number, y: number
   return { width, height, data }
 }
 
-it('removes salt and pepper noise with a median filter', () => {
+it.each([
+  ['horizontal', (_x, y) => y - 4],
+  ['vertical', (x, _y) => x - 4],
+  ['descending diagonal', (x, y) => x - y],
+  ['ascending diagonal', (x, y) => x + y - 8],
+] satisfies [string, (x: number, y: number) => number][])(
+  'keeps one- and two-pixel %s lines unchanged in the flat pre-pass',
+  (_direction, offset) => {
+    for (const thickness of [1, 2]) {
+      const source = greyPicture(9, 9, (x, y) => {
+        const across = offset(x, y)
+        return x >= 2 && x <= 6 && y >= 2 && y <= 6 && across >= 0 && across < thickness ? 30 : 220
+      })
+      expect(prepass(source, 'flat')).toEqual(source)
+    }
+  },
+)
+
+it('keeps the original colours of a three-pixel line with slight RGB variation', () => {
+  const source = greyPicture(7, 7, () => 220)
+  source.data.set([40, 60, 80, 255, 47, 68, 88, 255, 46, 68, 88, 255], (3 * 7 + 2) * 4)
+  expect(prepass(source, 'flat')).toEqual(source)
+})
+
+it('removes isolated salt and pepper noise in the flat pre-pass', () => {
   const source = greyPicture(9, 9, (x, y) =>
     x === 2 && y === 2 ? 0 : x === 6 && y === 6 ? 255 : 100,
   )
-  const result = median3(source)
+  const result = prepass(source, 'flat')
   expect(result).toEqual(greyPicture(9, 9, () => 100))
   expect(source.data[80]).toBe(0)
+})
+
+it('removes a one-pixel bump from a straight edge in the flat pre-pass', () => {
+  const source = greyPicture(9, 9, (x, y) => (x < 4 || (x === 4 && y === 4) ? 30 : 220))
+  expect(prepass(source, 'flat')).toEqual(greyPicture(9, 9, (x) => (x < 4 ? 30 : 220)))
+})
+
+it('removes a one-pixel bump from the side of a two-pixel line', () => {
+  const isLine = (y: number) => y === 4 || y === 5
+  const source = greyPicture(9, 9, (x, y) => (isLine(y) || (x === 4 && y === 3) ? 30 : 220))
+  expect(prepass(source, 'flat')).toEqual(greyPicture(9, 9, (_x, y) => (isLine(y) ? 30 : 220)))
 })
 
 it('smooths noise with a bilateral filter while keeping a hard edge sharp', () => {
