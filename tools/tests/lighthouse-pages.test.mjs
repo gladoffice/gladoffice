@@ -3,12 +3,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  LCP_TARGET,
   PAGES,
   REPORT_ONLY_IN_ALPHA,
   below,
   gated,
+  lcpTable,
   median,
+  medianMetrics,
   medianScores,
+  metrics,
+  overTarget,
   parsePages,
   scores,
   table,
@@ -110,4 +115,69 @@ test('during Alpha --perf-report-only prints performance but only the other thre
   assert.match(table(rows, gated(true)), /\| docs \| mobile \| \*\*70\*\* \| 100 \| 100 \| 100 \|/)
   assert.match(table(rows, gated(true)), /Performance is report-only/)
   assert.doesNotMatch(table(rows), /report-only/)
+})
+
+// the Lighthouse LCP check (owner, 2026-11-26; docs/RELEASE.md, Release checks still done by hand)
+const audits = (lcp, tbt, cls) => ({
+  audits: {
+    'largest-contentful-paint': { numericValue: lcp },
+    'total-blocking-time': { numericValue: tbt },
+    'cumulative-layout-shift': { numericValue: cls },
+  },
+})
+
+test('a report gives its LCP in seconds, TBT in milliseconds and CLS, and the median keeps them exact', () => {
+  assert.deepEqual(metrics(audits(2345, 412.4, 0.0071)), { lcp: 2.345, tbt: 412.4, cls: 0.0071 })
+  assert.deepEqual(metrics({ audits: {} }), { lcp: null, tbt: null, cls: null })
+  assert.equal(
+    median([2.4, 2.6], (x) => x),
+    2.5,
+  )
+  assert.deepEqual(
+    medianMetrics([
+      { lcp: 2.1, tbt: 400, cls: 0.1 },
+      { lcp: 2.9, tbt: 300, cls: 0.2 },
+      { lcp: 2.5, tbt: 350, cls: 0.3 },
+      { lcp: null, tbt: null, cls: null },
+    ]),
+    { lcp: 2.5, tbt: 350, cls: 0.2 },
+  )
+})
+
+test('the LCP table gives each page both presets and marks a mobile LCP over the target', () => {
+  assert.equal(LCP_TARGET, 2.5)
+  const row = (page, preset, lcp, tbt, cls, performance) => ({
+    page,
+    preset,
+    scores: { performance },
+    metrics: { lcp, tbt, cls },
+  })
+  const rows = [
+    row('home', 'mobile', 2.42, 613.4, 0.0008, 69),
+    row('home', 'desktop', 0.781, 0, 0, 92),
+    row('music', 'mobile', 2.774, 4031.2, 0.0071, 53),
+    row('music', 'desktop', 1.09, 5, 0.01, 69),
+    row('pdf', 'mobile', 2.5, 100, 0, 90),
+  ]
+  assert.equal(
+    lcpTable(rows),
+    [
+      '| Page | Mobile LCP (s) | Mobile TBT (ms) | CLS (mobile) | Mobile score | Desktop LCP (s) | Desktop score |',
+      '| --- | --- | --- | --- | --- | --- | --- |',
+      '| home | 2.42 | 613 | 0.001 | 69 | 0.78 | 92 |',
+      '| music | **2.77** | 4031 | 0.007 | 53 | 1.09 | 69 |',
+      '| pdf | 2.50 | 100 | 0.000 | 90 | - | - |',
+    ].join('\n'),
+  )
+})
+
+test('a mobile median LCP over the target fails the check, a desktop one never does', () => {
+  const rows = [
+    { page: 'home', preset: 'mobile', metrics: { lcp: 2.5, tbt: 0, cls: 0 } },
+    { page: 'docs', preset: 'mobile', metrics: { lcp: 2.51, tbt: 0, cls: 0 } },
+    { page: 'sheets', preset: 'mobile', metrics: { lcp: null, tbt: 0, cls: 0 } },
+    { page: 'docs', preset: 'desktop', metrics: { lcp: 4, tbt: 0, cls: 0 } },
+  ]
+  assert.deepEqual(overTarget(rows, LCP_TARGET), ['docs 2.51', 'sheets ?'])
+  assert.deepEqual(overTarget(rows.slice(0, 1), LCP_TARGET), [])
 })

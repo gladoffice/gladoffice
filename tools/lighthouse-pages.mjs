@@ -11,7 +11,10 @@
 // (CHROME_PATH, else Playwright's).
 // usage: node tools/lighthouse-pages.mjs http://127.0.0.1:4174 [--out dir] [--only home,docs]
 //   [--presets mobile,desktop] [--runs 3] [--pages name=/path,...] [--port 9333 (the
-//   browser's debugging port)] [--perf-report-only]
+//   browser's debugging port)] [--perf-report-only] [--lcp]
+// --lcp (the Lighthouse LCP check before a formal release, owner 2026-11-26; docs/RELEASE.md,
+// tools/release-lcp-check.mjs): also prints each page's median LCP, TBT and CLS as docs/perf.md's
+// table and exits 1 when a mobile median LCP is over 2.5 s.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -29,6 +32,8 @@ export const PAGES = [
 ]
 export const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo']
 export const MINIMUM = 95
+/** the LCP check's target: the median mobile LCP of every page, in seconds (owner, 2026-11-26) */
+export const LCP_TARGET = 2.5
 /** the categories --perf-report-only prints without failing (Alpha; Beta gates them again) */
 export const REPORT_ONLY_IN_ALPHA = ['performance']
 
@@ -55,12 +60,86 @@ export function scores(report) {
   return { scores: out, failing }
 }
 
-/** the median of the scores a page's runs gave (a run without a score left out), or null */
-export function median(values) {
+/** the median of the values a page's runs gave (a run without one left out), or null; `round`
+ * is applied to the mean of the two middle values of an even count (whole scores by default) */
+export function median(values, round = Math.round) {
   const known = values.filter((v) => typeof v === 'number').sort((a, b) => a - b)
   if (!known.length) return null
   const mid = known.length >> 1
-  return known.length % 2 ? known[mid] : Math.round((known[mid - 1] + known[mid]) / 2)
+  return known.length % 2 ? known[mid] : round((known[mid - 1] + known[mid]) / 2)
+}
+
+/** a report's LCP in seconds, TBT in milliseconds and CLS (null when the audit is missing) */
+export function metrics(report) {
+  const value = (id) => report.audits?.[id]?.numericValue ?? null
+  const lcp = value('largest-contentful-paint')
+  return {
+    lcp: lcp === null ? null : lcp / 1000,
+    tbt: value('total-blocking-time'),
+    cls: value('cumulative-layout-shift'),
+  }
+}
+
+/** each metric's median over the runs, not rounded */
+export function medianMetrics(runs) {
+  const exact = (x) => x
+  return Object.fromEntries(
+    ['lcp', 'tbt', 'cls'].map((m) => [
+      m,
+      median(
+        runs.map((r) => r[m]),
+        exact,
+      ),
+    ]),
+  )
+}
+
+/** a mobile LCP over the target, as the table shows it (two decimals) */
+const over = (lcp, target) => lcp === null || Math.round(lcp * 100) / 100 > target
+
+/** `page lcp` of every page whose median mobile LCP is over `target` seconds (or missing) */
+export function overTarget(rows, target = LCP_TARGET) {
+  return rows
+    .filter((r) => r.preset === 'mobile' && over(r.metrics.lcp, target))
+    .map((r) => `${r.page} ${r.metrics.lcp === null ? '?' : r.metrics.lcp.toFixed(2)}`)
+}
+
+/** docs/perf.md's table of a Lighthouse LCP check: a row per page, both presets, a mobile LCP
+ * over the target in bold; `-` for a preset that was not measured */
+export function lcpTable(rows, target = LCP_TARGET) {
+  const head = [
+    'Page',
+    'Mobile LCP (s)',
+    'Mobile TBT (ms)',
+    'CLS (mobile)',
+    'Mobile score',
+    'Desktop LCP (s)',
+    'Desktop score',
+  ]
+  const lines = [`| ${head.join(' | ')} |`, `| ${head.map(() => '---').join(' | ')} |`]
+  const pages = [...new Set(rows.map((r) => r.page))]
+  const seconds = (m) => (m.lcp === null ? '?' : m.lcp.toFixed(2))
+  const score = (r) => r.scores.performance ?? '?'
+  for (const page of pages) {
+    const mobile = rows.find((r) => r.page === page && r.preset === 'mobile')
+    const desktop = rows.find((r) => r.page === page && r.preset === 'desktop')
+    const lcp =
+      mobile &&
+      (over(mobile.metrics.lcp, target)
+        ? `**${seconds(mobile.metrics)}**`
+        : seconds(mobile.metrics))
+    const cells = mobile
+      ? [
+          lcp,
+          mobile.metrics.tbt === null ? '?' : Math.round(mobile.metrics.tbt),
+          mobile.metrics.cls === null ? '?' : mobile.metrics.cls.toFixed(3),
+          score(mobile),
+        ]
+      : ['-', '-', '-', '-']
+    cells.push(...(desktop ? [seconds(desktop.metrics), score(desktop)] : ['-', '-']))
+    lines.push(`| ${page} | ${cells.join(' | ')} |`)
+  }
+  return lines.join('\n')
 }
 
 /** each category's median over the runs' scores */
@@ -120,6 +199,7 @@ async function main() {
   const runs = Number(flag('--runs') ?? 1)
   const pages = flag('--pages') ? parsePages(flag('--pages')) : PAGES
   const categories = gated(args.includes('--perf-report-only'))
+  const lcpCheck = args.includes('--lcp')
   if (out) mkdirSync(out, { recursive: true })
   const { default: lighthouse, desktopConfig } = await import('lighthouse')
   const { chromium } = await import('@playwright/test')
@@ -130,6 +210,7 @@ async function main() {
     if (only && !only.includes(page)) continue
     for (const preset of presets) {
       const measured = []
+      const timed = []
       for (let n = 1; n <= runs; n++) {
         // a fresh browser each run: no cache, service worker or storage from the last page
         const chrome = await chromium.launch({
@@ -148,19 +229,27 @@ async function main() {
           if (out) writeFileSync(join(out, `${name}.json`), result.report)
           const { scores: s, failing } = scores(result.lhr)
           measured.push(s)
-          console.error(`${name}: ${JSON.stringify(s)}`)
+          const m = metrics(result.lhr)
+          timed.push(m)
+          console.error(`${name}: ${JSON.stringify(s)}${lcpCheck ? ` ${JSON.stringify(m)}` : ''}`)
           for (const f of failing) console.error(`  ${f}`)
         } finally {
           await chrome.close()
         }
       }
-      rows.push({ page, preset, scores: medianScores(measured) })
+      rows.push({ page, preset, scores: medianScores(measured), metrics: medianMetrics(timed) })
     }
   }
   console.log(table(rows, categories))
   const failing = below(rows, categories)
   for (const line of failing) console.error(`under ${MINIMUM}: ${line}`)
   if (failing.length) process.exitCode = 1
+  if (lcpCheck) {
+    console.log(`\n${lcpTable(rows)}`)
+    const slow = overTarget(rows)
+    if (slow.length) process.exitCode = 1
+    for (const line of slow) console.error(`mobile LCP over ${LCP_TARGET} s: ${line}`)
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main()
