@@ -7,9 +7,9 @@ import type { StageKind } from '../types-stage'
 import type { StageKindModule } from './kind'
 import { loadStageKind } from './load'
 
-/** the kind's module; the canvas kind with its decorations' pictures set */
+/** the kind's module; the canvas and fixed kinds with their pictures set (10.4, 13.4) */
 export async function loadStageKindWithArt(kind: StageKind): Promise<StageKindModule> {
-  if (kind !== 'canvas') return loadStageKind(kind)
+  if (kind !== 'canvas' && kind !== 'fixed') return loadStageKind(kind)
   const [module, paint, art] = await Promise.all([
     loadStageKind(kind),
     import('./canvas/paint'),

@@ -13,6 +13,7 @@
   import BackgroundLayers from './layers/Panel.svelte'
   import { currentStop, stageFrame, stageTarget, stageView } from './state.svelte'
   import StageStill from './StageStill.svelte'
+  import { createShape } from '../../utils/factory'
 
   /**
    * Stage mode's side panel (docs/spec/slides-stage.md, 4.1 and 4.5): on a document without
@@ -21,7 +22,7 @@
    */
   let { narrow = false }: { narrow?: boolean } = $props()
 
-  const KINDS: StageKind[] = ['strip', 'model', 'road', 'space', 'canvas']
+  const KINDS: StageKind[] = ['strip', 'model', 'road', 'space', 'canvas', 'fixed']
   /** the stage a choice sets; the 3D object sets none until its model is picked (4.4) */
   const DEFAULTS: Record<StageKind, Stage | null> = {
     strip: { kind: 'strip', theme: 'meadow' },
@@ -29,6 +30,7 @@
     road: { kind: 'road', theme: 'neon' },
     space: { kind: 'space', environment: { theme: 'night' } },
     canvas: { kind: 'canvas' },
+    fixed: { kind: 'fixed' },
   }
   /** what each kind's preview still draws */
   const SAMPLES: Record<StageKind, Stage> = {
@@ -37,6 +39,35 @@
     road: DEFAULTS.road!,
     space: DEFAULTS.space!,
     canvas: DEFAULTS.canvas!,
+    // a scene of two discs, the one passing over the other
+    fixed: {
+      kind: 'fixed',
+      backdrop: '#1c2541',
+      objects: [
+        {
+          element: createShape({
+            id: 'a',
+            shapeId: 'circle',
+            x: 760,
+            y: 340,
+            width: 400,
+            height: 400,
+            fill: '#ffd166',
+          }),
+        },
+        {
+          element: createShape({
+            id: 'b',
+            shapeId: 'circle',
+            x: 900,
+            y: 300,
+            width: 400,
+            height: 400,
+            fill: '#0b1020',
+          }),
+        },
+      ],
+    },
   }
   /** a canvas's preview is in flight, so it shows two boards on the plane */
   const SAMPLE_T: Partial<Record<StageKind, number>> = { canvas: 0.5 }

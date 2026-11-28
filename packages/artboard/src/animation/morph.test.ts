@@ -3,7 +3,7 @@
 // Morph (docs/spec/editors.md, Morph).
 import { describe, expect, it, vi } from 'vitest'
 import { createPage, createShape, createText } from '../utils/factory'
-import { morphPairs, playMorph } from './morph'
+import { morphPairs, morphTween, playMorph } from './morph'
 
 describe('Morph', () => {
   it('matches elements by name, then by content, each once', () => {
@@ -67,5 +67,18 @@ describe('Morph', () => {
     node.animate = vi.fn(() => ({}) as Animation) as never
     expect(() => playMorph(root, [], to, 700)).not.toThrow()
     expect(node.animate).toHaveBeenCalled()
+  })
+
+  // the fixed camera's tween (docs/spec/slides-stage.md, 13.3)
+  it('morphTween moves the box, turn and opacity from one element to the other', () => {
+    const from = createShape({ x: 0, y: 100, width: 100, height: 50, rotation: 0, opacity: 1 })
+    const to = { ...from, x: 200, y: 300, width: 300, height: 150, rotation: 90, opacity: 0 }
+    const mid = morphTween(from, to, 0.25)
+    expect([mid.x, mid.y, mid.width, mid.height, mid.rotation, mid.opacity]).toEqual([
+      50, 150, 150, 75, 22.5, 0.75,
+    ])
+    expect(mid.id).toBe(from.id)
+    expect(morphTween(from, to, 0)).toEqual(from)
+    expect(morphTween(from, to, 1)).toEqual(to)
   })
 })

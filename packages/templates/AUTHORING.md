@@ -1770,7 +1770,14 @@ Check with `bun tools/stage-check.ts <slug>` (the reader must keep the stage unc
   slide or section a board placed on one plane by `boards[stopId] = { x, y, rotation, scale }`
   in plane units, one unit a pixel of a 1080 px high frame; `decorations` are ordinary elements
   on the plane between the boards, each with an optional `lift`; `plane`, `card`, `depth`;
-  spec section 10). Spec section 1 has every field.
+  spec section 10), `fixed` (Fixed camera: one scene in a locked frame; `objects` are ordinary
+  elements in units of a 1080 px high frame, each with `states[stopId] = { x?, y?, width?,
+height?, rotation?, opacity?, fill?, color? }`; the objects tween between stops as Morph
+  tweens, the slides cross-fade; spec section 13). Spec section 1 has every field.
+- **Fixed camera.** Key every stop where an object must stand still (a stop without a key lies
+  between the keys around it). A gradient fill does not change per stop: tween opacity (a
+  night sky over a day sky) and change plain `fill` colours. Text goes on the slides, not in
+  the scene.
 - **Canvas.** Place the boards so each move tells something (a tilted board, a smaller board
   zoomed into, a turn); keep at least half a board's height of plane between boards so the
   zoom-out shows the path. A detail board lying on a larger board must sit on an empty part

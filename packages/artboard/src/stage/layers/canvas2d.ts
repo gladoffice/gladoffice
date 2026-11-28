@@ -28,17 +28,24 @@ function picture(url: string): Promise<HTMLImageElement | null> {
 
 /**
  * A still with standing layers round a picture (a 3D object's poster): the back layers, the
- * picture, the front ones, PNG; the picture alone without a document
+ * picture, the front ones, PNG, over the colour `under` when given; the picture alone without a
+ * document
  */
 export async function withStandingLayers(
   placed: readonly PlacedLayer[],
   src: string,
   frame: { width: number; height: number },
+  under?: string,
 ): Promise<string> {
   if (!placed.length || typeof document === 'undefined') return src
   const canvas = Object.assign(document.createElement('canvas'), frame)
   const ctx = canvas.getContext('2d')
   if (!ctx) return src
+  // a colour under everything (a Fixed camera's backdrop, 13.4)
+  if (under) {
+    ctx.fillStyle = under
+    ctx.fillRect(0, 0, frame.width, frame.height)
+  }
   const mats = placed.map((): Mat => [1, 0, 0, 1, 0, 0])
   const back = placed.filter((p) => !p.front)
   const front = placed.filter((p) => p.front)

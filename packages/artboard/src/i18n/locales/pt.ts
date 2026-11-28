@@ -3300,6 +3300,23 @@ export default {
   'the sky, stars and clouds in motion|stage pptx loss':
     'as animações do céu, das estrelas e das nuvens',
   'the flights over the globe|stage pptx loss': 'os voos sobre a Terra',
+  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 13)
+  'Fixed camera|stage kind': 'Fixed camera',
+  'Scene objects|fixed camera': 'Scene objects',
+  'Move the selected elements into the scene|fixed camera':
+    'Move the selected elements into the scene',
+  'At this stop|fixed camera': 'At this stop',
+  'X|fixed camera': 'X',
+  'Y|fixed camera': 'Y',
+  'Width|fixed camera': 'Width',
+  'Height|fixed camera': 'Height',
+  'Rotation|fixed camera': 'Rotation',
+  'Opacity|fixed camera': 'Opacity',
+  'Color|fixed camera': 'Color',
+  'In between|fixed camera': 'In between',
+  'Remove from the scene|fixed camera': 'Remove from the scene',
+  'Pick an object, then set where it is at this stop.|fixed camera':
+    'Pick an object, then set where it is at this stop.',
   // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
   'Snow|road scenery': 'Snow',
   'Circuit|road scenery': 'Circuit',

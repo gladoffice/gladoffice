@@ -11,4 +11,5 @@ export const STAGE_STYLES: Record<StageKind | 'canvas' | 'space', readonly strin
   road: ['retro-futurism', 'synthwave', 'neon', 'cyberpunk', 'vaporwave'],
   canvas: ['isometric', 'paper-layers', 'paper-sculpture', 'editorial'],
   space: ['immersive-3d', 'soft-3d', 'clay', 'space', 'holographic'],
+  fixed: ['flat-vector', 'minimalism', 'space', 'editorial'],
 }

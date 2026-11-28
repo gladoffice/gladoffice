@@ -9,7 +9,7 @@ import { serializeDoc } from '../export/gladoffice-file'
 import { layerAssetIds, layerPreset } from '../stage/layers/presets'
 import { findCity, searchCities } from '../stage/space/cities'
 import { editor } from '../store/editorStore.svelte'
-import type { CanvasStage, SpaceStage, StripStage } from '../types-stage'
+import type { CanvasStage, FixedStage, SpaceStage, StripStage } from '../types-stage'
 import { createDocument, createPage, createShape } from '../utils/factory'
 import {
   applyDesignOps,
@@ -514,6 +514,44 @@ describe('stage ops', () => {
       { op: 'addStageItem', stop: 's1', dx: 0, role: 'coin' },
     ])
     expect('failure' in bare && bare.failure.error).toMatch(/element/)
+  })
+
+  it('fixed camera ops add an object, key its state at a stop and clear it', () => {
+    const out = applyDesignOps(deck(), [
+      { op: 'setStage', kind: 'fixed', backdrop: '#102030' },
+      {
+        op: 'addStageItem',
+        element: { type: 'shape', x: 100, y: 200, width: 300, height: 300, fill: '#ffcc00' },
+        id: 'sun',
+      },
+      { op: 'setStageItem', id: 'sun', stop: 's2', state: { x: 600, fill: '#000000' } },
+      { op: 'setStageItem', id: 'sun', stop: 's1', state: { opacity: 0.5 } },
+      { op: 'setStageItem', id: 'sun', stop: 's1', state: null },
+      { op: 'setStageItem', id: 'sun', element: { name: 'Sun' } },
+    ])
+    if ('failure' in out) throw new Error(out.failure.error)
+    const stage = out.doc.stage as FixedStage
+    expect(stage.backdrop).toBe('#102030')
+    expect(stage.objects).toHaveLength(1)
+    expect(stage.objects![0]!.element).toMatchObject({ id: 'sun', name: 'Sun', x: 100 })
+    expect(stage.objects![0]!.states).toEqual({ s2: { x: 600, fill: '#000000' } })
+    const read = describeDesign(out.doc) as unknown as { stage: { objects: unknown[] } }
+    expect(read.stage.objects).toEqual([
+      {
+        id: 'sun',
+        type: 'shape',
+        name: 'Sun',
+        box: [100, 200, 300, 300],
+        states: { s2: { x: 600, fill: '#000000' } },
+      },
+    ])
+    const bad = applyDesignOps(out.doc, [
+      { op: 'setStageItem', id: 'sun', stop: 'nope', state: { x: 1 } },
+    ])
+    expect('failure' in bad && bad.failure.error).toMatch(/no stop/)
+    const gone = applyDesignOps(out.doc, [{ op: 'removeStageItem', id: 'sun' }])
+    if ('failure' in gone) throw new Error(gone.failure.error)
+    expect((gone.doc.stage as FixedStage).objects).toBeUndefined()
   })
 
   it('arrangeBoards aligns, distributes and circles the boards in one undo step', async () => {

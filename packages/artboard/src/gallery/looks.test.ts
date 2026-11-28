@@ -107,6 +107,9 @@ describe('gallery filters', () => {
       'stage-strip': 'Platformer',
       'stage-model': '3D object',
       'stage-road': 'Depth road',
+      'stage-space': '3D space',
+      'stage-canvas': '2D canvas',
+      'stage-fixed': 'Fixed camera',
     })
     const staged = [
       meta('a', [], ['full-bleed', ...stageLooks({ stage: { kind: 'road' }, pages: [] })]),

@@ -49,6 +49,7 @@ import { sanitizeLiving } from '../animation/living'
 import { sanitizeModel3d } from '../model3d/glad'
 import { sanitizeLightFields } from '../lightfield/glad'
 import { prunedStages, sanitizeStages } from './glad-stage'
+import { stageElements } from '../stage/edit'
 import { sanitizeAudio, sanitizeCaptions, sanitizeMediaClip, validTime } from '../video/model'
 import { isEffectSound } from '../sound/sounds'
 import { GLAD_DOC_KINDS, GLAD_FORMAT, GLAD_SCHEMA_VERSION, GLAD_MUSIC_SCORE } from './glad-schema'
@@ -1058,12 +1059,11 @@ function sanitizeExtras(doc: ArtboardDocument) {
     sanitizeLayout(page as unknown as Record<string, unknown>, 'page')
     visit(page.elements)
   }
-  // a canvas stage's decorations are elements too (docs/spec/slides-stage.md, 10.1)
+  // a canvas stage's decorations and a fixed camera's scene objects are elements too
+  // (docs/spec/slides-stage.md, 10.1 and 13.1)
   for (const { stage } of [doc, ...doc.pages]) {
-    if (stage?.kind !== 'canvas' || !stage.decorations) continue
-    stage.decorations = stage.decorations.filter((d) => elementProblem(d.element) === null)
-    if (stage.decorations.length) visit(stage.decorations.map((d) => d.element))
-    else delete stage.decorations
+    const kept = stageElements(stage, (el) => elementProblem(el) === null)
+    if (kept.length) visit(kept)
   }
 }
 

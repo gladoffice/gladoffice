@@ -133,7 +133,7 @@ describe('the kind chooser', () => {
     const kinds = [...document.querySelectorAll<HTMLElement>('[data-stage-kind]')].map(
       (b) => b.dataset.stageKind,
     )
-    expect(kinds).toEqual(['strip', 'model', 'road', 'space', 'canvas', 'none'])
+    expect(kinds).toEqual(['strip', 'model', 'road', 'space', 'canvas', 'fixed', 'none'])
     // a choice sets the kind's default stage, one undo step
     const before = editor.past.length
     document.querySelector<HTMLElement>('[data-stage-kind="road"]')!.click()
