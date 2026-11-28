@@ -441,7 +441,8 @@ driver of its own.
   stop (`FlyThroughBackdrop`, `mode: 'show'`, the layer Present mounts), then the scene; in a move
   both scenes' fills (the arriving one fading in by the move's progress), the layer at `t`
   drawn as moving (the hero walks), and the two scenes laid out by the kind's `planes(track,
-t)` as the export's 2-D matrices (`planeMatrix`), nearer in front. Paused, the frame at the
+t)` as the export's 2-D matrices (`planeMatrix`), nearer in front, each scene's revealing
+  elements at zoom reveal's share for its stop at `t` (11.3, `revealAt`), as the export draws them. Paused, the frame at the
   playhead; playing, the same as the playhead runs.
 - **Reduced motion** (the system setting): a cut, as in Present (2.4): from the move's first
   moment the fly-through stands at the arriving stop and only the arriving scene shows. The export
@@ -471,7 +472,7 @@ t)` as the export's 2-D matrices (`planeMatrix`), nearer in front. Paused, the f
   (`fly-through/glad.test.ts`), `the video driver rests at each scene's stop and eases through the
 move a scene enters with`, `a video with a fly-through exports frames whose scene changes show the
 move` (`export/video/fly-through.test.ts`), `the preview draws the fly-through at the playhead's driver
-and lays a move's scenes out by planes`, `reduced motion cuts a video's fly-through to the
+and lays a move's scenes out by planes`, `the preview fades a moving scene's revealing elements by the camera, as the export does`, `reduced motion cuts a video's fly-through to the
 arriving stop` (`components/video/PreviewStage-fly-through.test.ts`), `Fly-through is offered on a
 video` (`components/fly-through/fly-through-mode.test.ts`), `fly-through ops accept a video`
   (`agent/fly-through-ops.test.ts`), `a video template keeps its fly-through`
@@ -1806,7 +1807,7 @@ camera's place, never by a clock.
   Fly-through mode show everything (the author edits it). **Website:** the runtime sets each
   revealing element's opacity from the scroll's `t` (the export marks them
   `data-fly-through-reveal` with their own opacity); reduced motion: whole once the section is in
-  view. **Video:** follows the frame's `t` (the moving slides drawn as their kept part and
+  view. **Video:** the export and the preview (2.7) follow the frame's `t` (the moving slides drawn as their kept part and
   their revealing part at `r`). **Phone stills, PNG, PDF, print, thumbnails:** whole.
   **PowerPoint:** each revealing element of a slide whose stop reveals gets an entrance
   **Fade** "With Previous" first in the slide's timeline (an element that already has an
