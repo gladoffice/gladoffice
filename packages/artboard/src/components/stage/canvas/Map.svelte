@@ -16,6 +16,7 @@
   import { decorationSvg } from '../../../stage/canvas/art'
   import { canvasOf, removeCanvasDecoration, setCanvasBoard } from '../../../stage/canvas/edit'
   import { createPage } from '../../../utils/factory'
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { slideFace } from '../../../stage/slide-faces'
   import { stageView } from '../state.svelte'
   import { applyGesture, mapCamera, pickedPlace, toPlane, type Gesture, type MapPick } from './map'
@@ -109,6 +110,10 @@
     let svg = markups.get(d.element)
     if (svg === undefined) markups.set(d.element, (svg = decorationSvg(d, `map-${artPrefix(d)}`)))
     return sizedSvg(svg, box.width, box.height)
+  }
+  /** an attachment that draws a decoration's markup into its node, again when it changes */
+  const artOf = (d: CanvasDecoration, box: CanvasNode) => (node: HTMLElement) => {
+    node.innerHTML = trustedHtml(markup(d, box))
   }
   /** a board's slide picture (a deck's; a website's sections have none) */
   const face = (index: number) =>
@@ -365,7 +370,9 @@
             {:else if src}<img {src} alt="" draggable="false" />{/if}
           {/await}
         {:else if box.decoration}
-          {@html markup(box.decoration, box)}
+          <!-- the decoration's own SVG (pageToSvg), set by an attachment: an {@html} block here
+               broke the whole map in a built app (a Svelte runtime error, 2026-11-28) -->
+          <div class="art" {@attach artOf(box.decoration, box)}></div>
         {/if}
       </div>
     {/each}
@@ -457,7 +464,19 @@
     left: 0.75rem;
     top: 0.75rem;
     z-index: 2;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--color-ink-200);
+    border-radius: 0.375rem;
     background: var(--color-surface);
+    color: var(--color-ink-700);
+    font: 500 12px/1.2 var(--font-ui);
+    cursor: pointer;
+  }
+  .add-camera:hover {
+    border-color: var(--color-brand-400);
+  }
+  .art {
+    display: contents;
   }
   .node img {
     position: absolute;
