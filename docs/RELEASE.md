@@ -45,9 +45,18 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    Nothing reruns. Check it yourself first with the command
    `node tools/ci/release-gate.mjs v1.0.0-alpha.1`.
 6. **Web build and deploy**: `release-web.yml` (started by the tag) builds every deployed
-   folder on GitHub's runners, attests the build and attaches the file manifest to the
-   release ([The web build's manifest and provenance](#the-web-builds-manifest-and-provenance),
-   below). When it is green, deploy **that** build, never a local one:
+   folder on GitHub's runners, attests the build, attaches the file manifest to the release
+   and, once you approve it, deploys that same build to Cloudflare
+   ([The web build's manifest and provenance](#the-web-builds-manifest-and-provenance),
+   below). Watch the run in Actions. When `build` and `provenance` are green, `deploy` waits
+   for you: open it, check that the tag and commit are the release you meant, and press
+   Review deployments › Approve (the Environment `production`, set up once in
+   [deploy-cloudflare.md](deploy-cloudflare.md), step 4). The job then verifies the
+   attestation and every file, uploads the nine asset sites and the three Workers in the
+   order of that file's steps 6 and 8, and checks the live sites against the manifest; a red
+   job means the release is not (fully) online: read the log, fix, and run the failed job
+   again (a deploy of the same files is harmless to repeat; approve it again). To deploy by
+   hand instead (the job cannot run, or an emergency), take **that** build, never a local one:
 
    ```bash
    gh run download <run id> -R gladoffice/gladoffice -n gladoffice-web   # the tarball and the manifest (they may land in a folder named gladoffice-web)
@@ -79,14 +88,14 @@ that came from, so anyone can check that the live sites hold the files GitHub bu
 tag. Byte-for-byte reproducible builds are not a goal (owner decision, 2026-11-28): the proof
 is the attestation of the build that was deployed, not a rebuild.
 
-**The build.** `.github/workflows/release-web.yml` runs on a `v*` tag, behind the release gate
-(`release-gate.yml`, as `desktop-release.yml` does), on GitHub's runners:
+**The build and the deploy.** `.github/workflows/release-web.yml` runs on a `v*` tag, behind
+the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub's runners:
 
 1. `build` builds the tag's commit with every pack and the production addresses of
    [deploy-cloudflare.md](deploy-cloudflare.md) step 5 (`bun run build:site`), runs the deploy
    guard `check-deploy` (it runs `check-web-build`), writes the manifest, packs the deployed folders into
    `gladoffice-web.tar.gz` and keeps it with the manifest as the workflow artifact
-   `gladoffice-web` (90 days). Nothing is deployed from the workflow.
+   `gladoffice-web` (90 days). It deploys nothing.
 2. `provenance` attests the manifest and the tarball with GitHub artifact attestations
    (`actions/attest-build-provenance`, pinned by commit; no key to keep) and attaches
    `gladoffice-web-manifest.txt` to the tag's GitHub Release, which the first of the two
@@ -94,8 +103,49 @@ is the attestation of the build that was deployed, not a rebuild.
    the workflow file, the tag and the commit. A repository must be public for it (the
    repository will be).
 
+3. `on-main` fails a tag whose commit is not in `main` (the compare API: behind or
+   identical), before anyone is asked to approve anything; such a tag is built and released
+   but never deployed.
+4. `deploy` runs for a `v*` tag only, after `provenance` and `on-main`, in the GitHub
+   Environment `production`: its required reviewer (the owner) approves each deploy, and the
+   two secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` belong to that environment
+   alone ([deploy-cloudflare.md](deploy-cloudflare.md), step 4 has the one-time setup and
+   the token's scopes). The concurrency group `production-deploy` lets one deploy run at a
+   time across all tags and never cancels a waiting one. The job reads the repository and
+   the attestations and writes nothing (`contents: read`, `attestations: read`). It runs only
+   the manifest tool, `gh` and wrangler, pinned to 4.169.0 like the root
+   deploy scripts, and no install, cache or build step. In order:
+   1. check out the tag, without the token kept in git and sparse: `package.json`,
+      `tools/release-manifest.mjs` and the three `wrangler*.toml` files only;
+   2. download the artifact `gladoffice-web` of this run and run `gh attestation verify` on
+      the tarball and on the manifest: built by `release-web.yml` of this repository, from
+      this tag (`--source-ref`) and this commit (`--source-digest`);
+   3. unpack the tarball and run `release-manifest.mjs --check .` against the attested
+      manifest: every file, and no extra file in a deployed folder;
+   4. keep the previous release's content pages: the newest other `v*` release is taken from
+      the Releases (none on a first release, and one without a manifest is skipped with a
+      warning), its manifest asset is downloaded and verified with `gh attestation verify`,
+      and `release-manifest.mjs --carry-over` fetches the files it lists for
+      `dist-usercontent/` that this build does not write from the live site, checks each
+      against that manifest's hash and adds them to the folder, all or none (a page that
+      differs fails the job; one not on the site is only reported). One release back, never
+      further: this is what keeps a window open on the previous release working, as step 6 of
+      [deploy-cloudflare.md](deploy-cloudflare.md) asks, since a Pages upload replaces the
+      site's files. These pages are not in this release's manifest (the live check lists no extra
+      file of a site); each is vouched for by the previous release's attested one;
+   5. in one step, which alone holds the two secrets: refuse to start unless all nine asset
+      folders are there, then `wrangler pages deploy` each of `dist-font` → `dist-font1` →
+      `dist-img` → `dist-img1` → `dist-img2` → `dist-tmpl` → `dist-styles-thumb` →
+      `dist-styles-preview` → `dist-usercontent` to the Pages project
+      `gladoffice-<subdomain>` with `--branch main` (the production deployment), then
+      `wrangler deploy` the style site's, the Knowledge site's and the app's Worker, the
+      order of `bun run deploy` ([deploy-cloudflare.md](deploy-cloudflare.md), steps 6 and 8);
+   6. check all ten live hosts against the manifest, up to three times 30 s apart (a site can
+      need a moment to serve the new files everywhere); the job fails loudly with the files
+      that differ when the last try does not match.
+
 A run by hand without a tag (`gh workflow run release-web.yml --ref <branch>`) builds and keeps
-the artifact but attests and attaches nothing; `skip-release-suite` is the owner's emergency
+the artifact but attests and deploys nothing; `skip-release-suite` is the owner's emergency
 skip, as for `desktop-release.yml`.
 
 **The manifest.** `gladoffice-web-manifest.txt` has one line for every file of every deployed
@@ -122,6 +172,9 @@ node tools/release-manifest.mjs --check https://gladoffice.com/ https://tmpl0.gl
   --manifest gladoffice-web-manifest.txt
 # check a local copy: a folder that holds the deployed folders by name
 node tools/release-manifest.mjs --check ./unpacked --manifest gladoffice-web-manifest.txt
+
+# add the previous release's pages of one folder to this build's (the deploy job does this)
+node tools/release-manifest.mjs --carry-over previous-manifest.txt --folder dist-usercontent
 ```
 
 `--check` takes any number of targets, each an `http(s)` address or a directory.
@@ -138,7 +191,12 @@ http://127.0.0.1:4179/ --folder dist`, `--check ./dist --folder dist`). `_header
 sorted list (a spot check of a site with tens of thousands of files), and `--manifest FILE`
 defaults to `gladoffice-web-manifest.txt`. It prints one line for each file that is missing,
 differs, is extra or could not be read (the first 50), then a summary, and exits 1 on any
-problem; a server error or a dropped connection is tried again twice before it counts.
+problem; a server error or a dropped connection is tried again twice before it counts. `--carry-over MANIFEST --folder NAME` (one folder; `--from URL`
+defaults to the folder's site, `--root DIR` to the repository) fetches the files of that
+previous manifest's folder that the folder under the root lacks, checks each against its hash
+and writes it there; a file that differs or cannot be read stops it with nothing written,
+one that is not on the site is listed and skipped, and `_headers` and `_redirects` are never
+fetched.
 
 **Anyone can verify a release:**
 
@@ -163,16 +221,27 @@ manifest`, `the manifest does not depend on the order files are read or the fold
 in`, `a missing deployed folder, a symbolic link and a file name with a line break are
 refused`, `a manifest is parsed back, and a malformed, duplicate or unsorted line is
 refused`, `a local copy that matches passes, one that changed, lacks or adds a file fails`,
-`a folder that is not unpacked is named and not checked`, `a site is checked file by file,
+`the previous release's pages that the new build does not write are carried over, verified
+against its manifest`, `a page that differs from the previous manifest or cannot be read is
+not carried over, and nothing is written`, `the command line carries over the previous
+release's pages from the site and exits 1 on a page that differs`, `a folder that is not
+unpacked is named and not checked`, `a site is checked file by file,
 with redirects followed and special characters in a path escaped`, `a changed file, a 404 and
 a failing server are found on a site; a flaky one is tried again`, `a site does not serve
 _headers and _redirects`, `a known site names its folders, an unknown one needs --folder`,
 `--sample checks every n-th file of the sorted list`, `the tool's table of deployed folders is
 the runbook's and the Workers'`, `the command line writes and checks a manifest and exits 1
 on a difference`; and in `tools/tests/release-web-workflow.test.mjs`: `the web release builds
-with the runbook's addresses behind the gate and deploys nothing`, `the manifest and the
-tarball are attested by their digests and the manifest is attached to the release`, `the
-tarball holds the folders the manifest lists`, `every action is pinned by commit`.
+with the runbook's addresses behind the gate and keeps Cloudflare out of the build`, `the
+manifest and the tarball are attested by their digests and the manifest is attached to the
+release`, `the tarball holds the folders the manifest lists`, `the deploy job runs only for a v
+tag on main, in the production environment, one at a time`, `the deploy job verifies the
+attestation and every file before it uploads anything, and runs nothing else`, `the
+Cloudflare secrets reach only the deploy step, and the targets follow the runbook's order`,
+`the previous release's content pages are kept: from one release back, attested, before the
+upload`, `the live sites are checked after the deploy against the manifest, and a mismatch
+fails the job`, `the workflow and the root deploy scripts pin the same wrangler, and the runbook names
+the projects`, `every action is pinned by commit`.
 
 ## What keeps a record valid
 
