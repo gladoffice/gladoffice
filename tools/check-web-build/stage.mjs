@@ -6,7 +6,11 @@ import { lazyErrors } from './viewers.mjs'
  * Nothing of the stage but its types enters the initial shell or a first open: the kinds,
  * the engine's drawing and moves, StageBackdrop, the show's and Stage mode's components and
  * the website runtimes load with `import()`. The file's reader and writer (`sanitize.ts`,
- * `edit.ts`), the hosts' shot (`shot.ts`) and the names (`names.ts`) are the exceptions.
+ * `edit.ts`), the hosts' shot (`shot.ts`) and the names (`names.ts`) are the exceptions, with
+ * the parts of the reader it calls synchronously for every file with a stage (the .glad
+ * reader's `sanitizeStages` runs inside its synchronous clean-up): `canvas/sanitize.ts`
+ * (0.8 KiB Brotli), `space/sanitize.ts` (1.1 KiB; every stop's entry goes through
+ * `cleanSpaceStop`) and `layers/sanitize.ts` (0.7 KiB; every kind's `layers`).
  */
 const stageLazyModule =
   /packages\/artboard\/src\/(?:stage\/(?!(?:sanitize|edit|shot|names|canvas\/sanitize|space\/sanitize|layers\/sanitize)\.ts$)|components\/stage\/|components\/canvas\/StageBackdrop\.svelte|components\/show\/Stage(?:Show|Planes)\.svelte|agent\/stage-ops\.ts$)/
