@@ -4,6 +4,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  checkModuleGraph,
+  docsTextErrors,
   feature3dOffErrors,
   featureLivingOffErrors,
   featureSvgOffErrors,
@@ -32,6 +34,68 @@ import {
   flyThroughLazyErrors,
   flyThroughRuntimeChecks,
 } from '../check-web-build.mjs'
+
+test('Docs fails the build when its navigation pane, text-file or chart parts enter the opening', () => {
+  const parts = [
+    '/r/apps/docs/src/renderer/navigation-session.ts',
+    '/r/packages/docs-core/src/editor/nav-outline.ts',
+    '/r/apps/docs/src/renderer/markdown-files.ts',
+    '/r/apps/docs/src/renderer/html-import.ts',
+    '/r/apps/docs/src/renderer/html-export.ts',
+    '/r/apps/docs/src/web/markdown-session.ts',
+    'C:\\r\\apps\\docs\\src\\web\\text-format-adapter.ts?transform',
+    '/r/packages/docs-core/src/editor/protected-render/chart-svg.ts',
+    '/r/packages/docs-core/src/editor/protected-render/chart-axes.ts',
+    '/r/packages/docs-core/src/editor/protected-render/chart-plots.ts',
+  ]
+  const report = {
+    modules: {
+      'assets/docs.js': ['/r/apps/docs/src/renderer/nav-pane-pref.ts'],
+      'assets/on-use.js': parts,
+    },
+    initialJavaScript: [],
+    firstOpen: { docs: ['assets/docs.js'] },
+  }
+  assert.deepEqual(checkModuleGraph(report), [])
+  report.firstOpen.docs.push('assets/on-use.js')
+  assert.deepEqual(
+    checkModuleGraph(report),
+    parts.map((id) => `A part Docs loads on use entered Docs first open: ${id}`),
+  )
+})
+
+test("no pdf-lib in docs-text's static closure", () => {
+  const pdfLib = 'node_modules/pdf-lib/es/index.js'
+  const pdfExport = '/r/apps/docs/src/web/pdf-export/index.ts'
+  const report = {
+    modules: {
+      'assets/docs-text.js': ['apps/docs/src/web/markdown-session.ts'],
+      'assets/chart.js': [
+        'C:\\r\\packages\\docs-core\\src\\editor\\protected-render\\chart-svg.ts?transform',
+      ],
+      'assets/pdf-export.js': [pdfExport],
+      'assets/pdf-lib.js': [pdfLib],
+    },
+  }
+  const manifest = {
+    text: { file: 'assets/docs-text.js', imports: ['shared'], dynamicImports: ['pdfExport'] },
+    chart: { file: 'assets/chart.js' },
+    shared: { file: 'assets/shared.js' },
+    pdfExport: { file: 'assets/pdf-export.js', imports: ['pdfLib'] },
+    pdfLib: { file: 'assets/pdf-lib.js' },
+  }
+  assert.deepEqual(docsTextErrors(report, manifest), [])
+  manifest.shared.imports = ['pdfLib']
+  manifest.chart.imports = ['pdfExport']
+  assert.deepEqual(docsTextErrors(report, manifest), [
+    `Docs' text and chart chunk assets/docs-text.js statically loads ${pdfLib}; pdf-lib loads only with the PDF export.`,
+    `Docs' text and chart chunk assets/chart.js statically loads ${pdfExport}; pdf-lib loads only with the PDF export.`,
+    `Docs' text and chart chunk assets/chart.js statically loads ${pdfLib}; pdf-lib loads only with the PDF export.`,
+  ])
+  delete report.modules['assets/docs-text.js']
+  delete report.modules['assets/chart.js']
+  assert.deepEqual(docsTextErrors(report, manifest), [])
+})
 
 test("the picture formats stay out of the image editor's first open", () => {
   const report = {

@@ -13,6 +13,7 @@ import { kindsWith } from '../apps/web/src/shell-registry.ts'
 import { decodeSummary } from '../packages/templates/scripts/summary-core.mjs'
 import {
   checkModuleGraph,
+  docsTextErrors,
   feature3dOffErrors,
   featureLivingOffErrors,
   featureSvgOffErrors,
@@ -31,6 +32,7 @@ import {
   firstOpenTimeErrors,
   manifestGraph,
 } from './check-web-build/first-open-time.mjs'
+import { actionsTable } from './check-web-build/actions.mjs'
 import {
   brotli11,
   engineChecks,
@@ -91,6 +93,7 @@ export {
   DOCS_FIRST_OPEN_BROTLI,
   WORKER_FILES,
   checkModuleGraph,
+  docsTextErrors,
   preloadErrors,
   SLIDES_FIRST_OPEN_CSS_BROTLI,
   slidesCssErrors,
@@ -294,19 +297,20 @@ async function main() {
   errors.push(...platformEntryErrors(report))
   errors.push(...audioEffectOpeningErrors(preload))
   errors.push(...svgFontEmbedOpeningErrors(preload, report))
+  const viteManifest = JSON.parse(readFileSync(resolve(dist, '.vite', 'manifest.json'), 'utf8'))
+  errors.push(...docsTextErrors(report, viteManifest))
   // each first open's modelled time (quality.md, Budgets, First-open time)
+  const graph = manifestGraph(viteManifest)
   const sizeOf = new Map(report.sizes.map((entry) => [entry.file, entry]))
-  const models = firstOpenModels(
-    preload,
-    manifestGraph(JSON.parse(readFileSync(resolve(dist, '.vite', 'manifest.json'), 'utf8'))),
-    (file) => ({
-      brotli: sizeOf.get(file)?.brotli ?? 0,
-      raw: preload.sizes?.[file] ?? sizeOf.get(file)?.raw ?? 0,
-    }),
-  )
+  const models = firstOpenModels(preload, graph, (file) => ({
+    brotli: sizeOf.get(file)?.brotli ?? 0,
+    raw: preload.sizes?.[file] ?? sizeOf.get(file)?.raw ?? 0,
+  }))
   errors.push(...firstOpenTimeErrors(models))
   for (const [kind, model] of Object.entries(models))
     console.log(firstOpenLine(kind, model, FIRST_OPEN_MS[kind]))
+  console.log('Common actions (cold, after the opening and the shell; quality.md, Budgets):')
+  console.log(actionsTable({ report, preload, graph }).join('\n'))
   const worker = readFileSync(resolve(dist, 'sw.js'), 'utf8')
   const shellList = /const SHELL = (\[[^\]]*\])/.exec(worker)
   if (!shellList) errors.push('Service worker shell precache list not found')
