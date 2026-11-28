@@ -8,8 +8,11 @@ const DECK = 'presentation-spare-cuff-repair-tag'
 
 test.describe.configure({ timeout: 180_000 })
 
-/** a board at rest fills the frame: its card untransformed */
-const AT_REST = 'translate3d(0px, 0px, 0px) rotate(0deg) scale(1)'
+/**
+ * a board at rest fills the frame: its card centred and square to the frame (a board of
+ * scale s is a card s times the frame, drawn at 1/s), its box the frame's
+ */
+const AT_REST = /^translate3d\(0px, 0px, 0px\) rotate\(0deg\) scale\([\d.]+\)$/
 
 test('a canvas deck plays in Present: the camera frames the next board', async ({ page }) => {
   const { frame, inner } = await openTemplate(page, DECK)
@@ -18,14 +21,28 @@ test('a canvas deck plays in Present: the camera frames the next board', async (
   await expect(frame.locator(board(0))).toHaveAttribute('style', /transform/, { timeout: 30_000 })
   const transform = (i: number) =>
     frame.locator(board(i)).evaluate((el) => (el as HTMLElement).style.transform)
-  expect(await transform(0)).toBe(AT_REST)
+  /** how far (px) the board's box is from the frame's, edge by edge */
+  const offFrame = (i: number) =>
+    frame.locator(board(i)).evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      const f = el.parentElement!.getBoundingClientRect()
+      return Math.max(
+        Math.abs(r.left - f.left),
+        Math.abs(r.top - f.top),
+        Math.abs(r.right - f.right),
+        Math.abs(r.bottom - f.bottom),
+      )
+    })
+  expect(await transform(0)).toMatch(AT_REST)
+  expect(await offFrame(0)).toBeLessThan(1.5)
   await startProbes(inner, { next: { selector: board(1), read: 'style' } })
   await page.keyboard.press('ArrowRight')
   // the camera travels: the next board takes many places on the way, then fills the frame
   await expect
     .poll(async () => seen(await probeRows(inner), 'next').size, { timeout: 15_000 })
     .toBeGreaterThan(3)
-  await expect.poll(() => transform(1), { timeout: 15_000 }).toBe(AT_REST)
+  await expect.poll(() => transform(1), { timeout: 15_000 }).toMatch(AT_REST)
+  expect(await offFrame(1)).toBeLessThan(1.5)
   // the slide's content flew with its board: at rest it is the show's own slide again (the
   // planes left at rest are only other boards in view, slides-stage.md 11.4)
   await expect
