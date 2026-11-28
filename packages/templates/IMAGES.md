@@ -71,6 +71,8 @@ Work down this list and take the first that applies:
 
 All three tools refuse to overwrite an existing asset name unless you pass `--force`, convert to WebP
 within the size budget, measure the file, and write its provenance into `assets/manifest.json`.
+They name new pictures `img2-…` for the open site (`NEW_PICTURE_SITE`), and CI runs
+`bun run check:picture-sites` from the repository root to catch new names on closed sites.
 
 ## 3. Art-direction checklist
 

@@ -95,6 +95,11 @@ jobs:
       - name: Check no pictures or fonts are added
         run: bun run check:binaries
 
+      # Picture files live in packs. Their new manifest names must put them on the
+      # open picture site or a later one (docs/spec/architecture.md, Pictures site).
+      - name: Check new pictures go to an open site
+        run: bun run check:picture-sites
+
       # Keep tracked code comments and contributor-facing documentation
       # English-only; functional CJK strings and AI prompt examples are allowed.
       - name: Check comments/docs are English-only

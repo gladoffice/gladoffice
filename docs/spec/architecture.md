@@ -1635,6 +1635,12 @@ outside the fixed shards fail the build check`.
     `img<N>-` (N ≥ 1) is on site N, `img<N>.gladoffice.com`; every other name is on
     site 0, `img0`. When a site is full, new pictures take the next site's prefix, so
     adding a site never moves an existing picture and needs no table.
+    `bun run check:picture-sites` (`tools/check-picture-sites.mjs`, in CI on every push and
+    pull request) fails when the working tree's `packages/templates/assets/manifest.json`
+    gains a name that `pictureSite` puts below `NEW_PICTURE_SITE`, so a closed site never
+    grows. It compares the manifest keys with the base (`next` locally, the push or pull
+    request base in CI). Updating a record under its existing name or removing it adds no
+    picture to the site.
     `GLADOFFICE_IMAGES_URL` then lists the sites in order, comma-separated
     (`https://img0.gladoffice.com/,https://img1.gladoffice.com/`), and the build writes
     site N to `dist-img<N>/` (site 0 to `dist-img/`); a build fails when a picture's site
@@ -1714,6 +1720,13 @@ its img1 name` (`src/typical-pictures.test.ts`),
     `moves pictures to another site, renaming only names` (`src/move-to-site.test.ts`),
     `pictures of a further picture site come from that site`
     (`e2e/web/template-site.spec.ts`, with two picture sites).
+    The push gate's tests (`tools/tests/check-picture-sites.test.mjs`) are
+    `fails a new picture named for a closed site`,
+    `accepts new pictures on the open site and later ones`,
+    `a changed or removed record is not a new picture`,
+    `an uncommitted new picture counts too`,
+    `an unresolvable base compares with HEAD and says so` and
+    `--base and FORMAT_BASE_REF choose the base`.
   - The service worker answers picture-site requests from the template cache,
     `gladoffice-templates`, stale-while-revalidate, as it does template-site requests,
     and keeps only successful CORS or same-origin responses: a template opened once
