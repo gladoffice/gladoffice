@@ -102,7 +102,12 @@ export type PageGapSpec = {
   /** w:tblHeader repetition: cloned header rows rendered right after a table gap
    *  (the slicing engine already reserved their height on the new page) */
   repeatHeaderEls?: HTMLElement[]
+  /** In-row gap: a copy of the header grid at the bottom of the gap, with its
+   *  reserved height below the next page's header/footer band. */
+  repeatHeaderStrip?: { el: HTMLElement; height: number }
   repeatHeaderKey?: string
+  /** Other cells that continue at an in-row gap share its height. */
+  cellPeerPositions?: number[]
   /** page forced by an explicit break (w:br page / pageBreakBefore): Word drops the
    *  lead block's space-before, so a node decoration zeroes its margin-top */
   suppressLeadMt?: boolean
@@ -155,7 +160,7 @@ export function setPageGaps(
   let ordinal = -1
   for (const gap of gaps) {
     ordinal++
-    const { metrics, notes, hfEls } = gap
+    const { metrics, notes, hfEls, repeatHeaderStrip } = gap
     let pos: number
     let kind: GapKind
     if ('el' in gap) {
@@ -205,6 +210,8 @@ export function setPageGaps(
     // boundaryY in the key: a reused widget must not keep a stale boundary
     // (cols too: a table-structure edit must rebuild the spanning cell)
     const mKey = `${metrics.marginTop},${metrics.marginBottom},${metrics.marginLeft},${metrics.marginRight},${Math.round(gap.pullUp ?? 0)},${Math.round(gap.boundaryY ?? -1)},${gap.cols ?? 0},${Math.round(metrics.pageLeft ?? -1)}`
+    const height =
+      metrics.marginBottom + GAP_BAND + metrics.marginTop + (repeatHeaderStrip?.height ?? 0)
     decos.push(
       Decoration.widget(
         pos,
@@ -217,13 +224,21 @@ export function setPageGaps(
             el.style.marginTop = `-${gap.pullUp}px`
           // table-row gaps position their notes and strips inside the absolutely-filled
           // cell (paper coordinates, alignTableGapFills); zero-height cut markers carry none
-          const fill = kind === 'table' ? el.querySelector('.page-gap-table-fill') : null
-          if (notes) (fill ?? el).appendChild(notes)
-          if (hfEls && (kind === 'block' || kind === 'inline' || kind === 'cell')) {
-            for (const hf of hfEls) el.appendChild(hf)
-          } else if (hfEls && fill) {
-            for (const hf of hfEls) fill.appendChild(hf)
+          const fill =
+            kind === 'table' ? el.querySelector<HTMLElement>('.page-gap-table-fill') : null
+          let band = fill ?? el
+          if (repeatHeaderStrip) {
+            const headerHeight = repeatHeaderStrip.height
+            el.style.height = `${height}px`
+            // Keep the gray band and the next page's paper edge at their usual Y.
+            el.style.setProperty('--gap-mt', `${metrics.marginTop + headerHeight}px`)
+            band = document.createElement('div')
+            band.style.position = 'absolute'
+            band.style.inset = `0 0 ${headerHeight}px`
+            el.append(band, repeatHeaderStrip.el)
           }
+          if (notes) band.appendChild(notes)
+          if (hfEls && kind !== 'cut') band.append(...hfEls)
           return el
         },
         {
@@ -233,10 +248,25 @@ export function setPageGaps(
           // skip the dispatch entirely and lets PM reuse the widget DOM when a
           // dispatch does happen
           // full kind, not kind[0]: 'cut' and 'cell' would collide and skip the rebuild
-          key: `page-gap-${kind}-${ordinal}-${mKey}${gap.notesKey ? `-${gap.notesKey}` : ''}${gap.hfKey ? `-${gap.hfKey}` : ''}`,
+          key: `page-gap-${kind}-${ordinal}-${mKey}${gap.notesKey ? `-${gap.notesKey}` : ''}${gap.hfKey ? `-${gap.hfKey}` : ''}${repeatHeaderStrip ? `-${gap.repeatHeaderKey}` : ''}`,
         },
       ),
     )
+    for (const peerPos of gap.cellPeerPositions ?? []) {
+      decos.push(
+        Decoration.widget(
+          peerPos,
+          () => {
+            const spacer = document.createElement('span')
+            spacer.className = 'page-gap-cell-spacer'
+            spacer.contentEditable = 'false'
+            spacer.style.height = `${height}px`
+            return spacer
+          },
+          { side: -1, key: `page-gap-cell-spacer-${ordinal}-${height}` },
+        ),
+      )
+    }
     // repeated header rows (w:tblHeader) directly after the table gap: one widget per
     // cloned tr, side 0 so they land between the gap (side -1) and the split row
     if (kind === 'table' && gap.repeatHeaderEls?.length) {

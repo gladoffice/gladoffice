@@ -449,6 +449,13 @@ Tests (`apps/docs/tests/pagination-gaps.test.ts`):
 
 - `while measuring, a merged cell spans its own rows again`
 
+- **A page turn inside a row repeats the table header.** At an in-cell page gap, the canvas
+  draws the leading `w:tblHeader` rows at their table columns, below the next page's header
+  strip and above the continued row. The copies fill the height the slicer reserved and are
+  display-only. When several cells continue, their text advances past the same gap
+  (`ds_survey_data_dictionary-fr`, pages 2 and 5). See
+  `an in-row page cut draws the table's repeated header rows` in `apps/docs/tests/pagination-gaps.test.ts`.
+
 - **A row's own cell margins.** A row's table property exception (`w:tblPrEx/w:tblCellMar`)
   replaces the table's cell margins for the cells of that row; a cell's own `w:tcMar` side still
   wins (`tdf164907_rowHeightAtLeast`: the body rows reset the table's 284-twip top and bottom

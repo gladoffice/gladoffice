@@ -53,6 +53,70 @@ function hashStr(str: string): number {
   return h
 }
 
+function cloneRepeatedHeaderRows(table: HTMLTableElement) {
+  const rows: HTMLTableRowElement[] = []
+  const repeatHeaderEls: HTMLTableRowElement[] = []
+  for (const row of table.rows) {
+    if (row.matches('.page-gap, .page-repeat-header')) continue
+    if (row.dataset.repeatHeader !== '1') break
+    const clone = row.cloneNode(true) as HTMLTableRowElement
+    clone.classList.add('page-repeat-header')
+    clone.setAttribute('contenteditable', 'false')
+    for (const widget of clone.querySelectorAll('.page-gap, .page-gap-cut, .page-float-host'))
+      widget.remove()
+    rows.push(row)
+    repeatHeaderEls.push(clone)
+  }
+  return { rows, repeatHeaderEls }
+}
+
+/** The gap itself bleeds to the paper edge. Place a copy of the table grid within it. */
+function cellRepeatHeader(
+  table: HTMLTableElement,
+  height: number,
+  paperLeft: number,
+  factor: number,
+): Pick<PageGapSpec, 'repeatHeaderStrip' | 'repeatHeaderKey'> {
+  const { rows, repeatHeaderEls } = cloneRepeatedHeaderRows(table)
+  if (rows.length === 0) return {}
+  const rect = table.getBoundingClientRect()
+  const copy = table.cloneNode(false) as HTMLTableElement
+  copy.removeAttribute('data-idx')
+  const cs = getComputedStyle(table)
+  Object.assign(copy.style, {
+    width: `${rect.width / factor}px`,
+    maxWidth: 'none',
+    margin: '0',
+    float: 'none',
+    fontFamily: cs.fontFamily,
+    fontSize: cs.fontSize,
+    lineHeight: cs.lineHeight,
+    textAlign: cs.textAlign,
+  })
+  const colgroup = table.querySelector(':scope > colgroup')
+  if (colgroup) copy.appendChild(colgroup.cloneNode(true))
+  repeatHeaderEls.forEach((row, i) => {
+    row.style.height = `${rows[i].getBoundingClientRect().height / factor}px`
+    if (!colgroup?.childElementCount) {
+      Array.from(row.cells).forEach((cell, j) => {
+        cell.style.width = `${rows[i].cells[j].getBoundingClientRect().width / factor}px`
+      })
+    }
+  })
+  copy.createTBody().append(...repeatHeaderEls)
+  const el = document.createElement('div')
+  el.className = 'page-repeat-header-strip'
+  el.setAttribute('inert', '')
+  el.style.left = `${(rect.left - paperLeft) / factor}px`
+  el.style.width = copy.style.width
+  el.style.height = `${height}px`
+  el.appendChild(copy)
+  return {
+    repeatHeaderStrip: { el, height },
+    repeatHeaderKey: String(hashStr(el.outerHTML)),
+  }
+}
+
 /**
  * Document position of a measured line-start DOM anchor. posAtDOM works from the DOM
  * tree, unlike posAtCoords whose viewport hit-testing returns degenerate positions for
@@ -77,6 +141,35 @@ function posFromAnchor(view: Editor['view'], anchor: LineAnchor): number | undef
   } catch {
     return undefined
   }
+}
+
+/** Other cells with lines on the continuation page need the same vertical space. */
+function continuedCellPositions(
+  view: Editor['view'],
+  row: HTMLTableRowElement,
+  host: HTMLTableCellElement,
+  cutY: number,
+  factor: number,
+  lineRectsOf: DomLineRectsFn,
+): number[] | null {
+  const rows = Array.from(host.closest('table')!.rows).filter(
+    (r) => !r.matches('.page-gap, .page-repeat-header'),
+  )
+  const cutIndex = rows.indexOf(row)
+  const positions: number[] = []
+  for (let i = 0; i <= cutIndex; i++) {
+    for (const cell of rows[i].cells) {
+      if (cell === host || i + cell.rowSpan <= cutIndex) continue
+      const offset = (cutY - cell.getBoundingClientRect().top) / factor
+      const anchor = nextLineAnchor(cell, offset, factor, lineRectsOf)
+      if (!anchor) continue
+      if (anchorElement(anchor)?.closest('td, th') !== cell) return null
+      const pos = posFromAnchor(view, anchor)
+      if (pos == null) return null
+      positions.push(pos)
+    }
+  }
+  return positions
 }
 
 /** w:bookmarkStart names in a block's original XML */
@@ -529,7 +622,7 @@ export function buildPrintPageGaps(
       markShown()
       return
     }
-    // mid-paragraph page break (line-level cut point): insert an inline gap at the broken line. In-table cut points are not decorated yet
+    // Mid-paragraph or in-table page break: find its cut anchor.
     const b = fsBlock ?? blockIndex.containing(slice.start, (bb) => !!bb.el)
     if (!b?.el) {
       // deliberate trailing blank page (document ends with a page break): no
@@ -563,7 +656,7 @@ export function buildPrintPageGaps(
       )
       const elTop = b.el.getBoundingClientRect().top
       let matched = false
-      let cutRow: Element | null = null
+      let cutRow: HTMLTableRowElement | null = null
       let cutRowOff = 0
       for (const tr of Array.from(b.el.querySelectorAll('tr')).filter(
         (r) => !r.closest('.doc-nested-table') && !r.classList.contains('page-repeat-header'),
@@ -580,41 +673,18 @@ export function buildPrintPageGaps(
           matched = true
           try {
             const $pos = editor.view.state.doc.resolve(editor.view.posAtDOM(tr, 0))
-            // w:tblHeader repetition: the engine reserved slice.repeatHeader.height
-            // at the top of this page's column, so cloning the source header rows
-            // below the gap fills exactly that space. Clones are decorations —
-            // page-gap-inline keeps them out of the virtual coordinates.
-            let repeatHeaderEls: HTMLElement[] | undefined
-            if (slice.repeatHeader) {
-              const tableEl = tr.closest('table')
-              const srcRows = tableEl
-                ? (Array.from(tableEl.querySelectorAll(':scope > tbody > tr')).filter(
-                    (r) =>
-                      !r.classList.contains('page-gap') &&
-                      !r.classList.contains('page-repeat-header'),
-                  ) as HTMLElement[])
-                : []
-              const els: HTMLElement[] = []
-              let acc = 0
-              for (const row of srcRows) {
-                if (acc >= slice.repeatHeader.height - 1.5) break
-                const clone = row.cloneNode(true) as HTMLElement
-                clone.classList.add('page-gap-inline', 'page-repeat-header')
-                clone.setAttribute('contenteditable', 'false')
-                els.push(clone)
-                acc += row.getBoundingClientRect().height / factor
-              }
-              if (els.length > 0) repeatHeaderEls = els
-            }
+            const table = tr.closest('table')!
+            const repeatHeaderEls = slice.repeatHeader
+              ? cloneRepeatedHeaderRows(table).repeatHeaderEls
+              : []
+            // The clones are real grid rows here, hidden during natural-flow measurement.
+            for (const row of repeatHeaderEls) row.classList.add('page-gap-inline')
             // the spanning gap cell must cover exactly the table's column
             // grid: a wider colSpan adds phantom columns, which collapses
             // colgroup-less fixed-layout tables to ~1px columns (makeGapEl)
             const gridCols = Math.max(
               1,
-              ...Array.from(
-                tr.closest('table')?.querySelectorAll<HTMLTableRowElement>(':scope > tbody > tr') ??
-                  [],
-              )
+              ...Array.from(table.rows)
                 .filter(
                   (r) =>
                     !r.classList.contains('page-gap') &&
@@ -638,12 +708,14 @@ export function buildPrintPageGaps(
                   metrics: tableMetrics,
                   ...(notes ? { notes, notesKey } : {}),
                   ...hfProps,
-                  ...(repeatHeaderEls
+                  ...(repeatHeaderEls.length > 0
                     ? {
                         repeatHeaderEls,
                         // content signature: header edits with unchanged height
                         // must still rebuild the widgets (same rule as hfKey)
-                        repeatHeaderKey: `${repeatHeaderEls.length}-${Math.round(slice.repeatHeader!.height)}-${hashStr(repeatHeaderEls.map((e) => e.innerHTML).join('§'))}`,
+                        repeatHeaderKey: String(
+                          hashStr(repeatHeaderEls.map((e) => e.outerHTML).join('§')),
+                        ),
                       }
                     : {}),
                 })
@@ -682,13 +754,32 @@ export function buildPrintPageGaps(
         }
         const pos = posFromAnchor(editor.view, anchor)
         if (pos == null) return
-        const cutCell = singleCutCell(cutRow, anchor)
+        let cutCell = singleCutCell(cutRow, anchor)
+        let cellPeerPositions: number[] | null = null
+        if (!cutCell && cutRow && slice.repeatHeader) {
+          const cell = anchorElement(anchor)?.closest<HTMLTableCellElement>('td, th')
+          if (cell?.parentElement === cutRow) {
+            cellPeerPositions = continuedCellPositions(
+              editor.view,
+              cutRow,
+              cell,
+              elTop + cutOff * factor,
+              factor,
+              lineRectsOf,
+            )
+            if (cellPeerPositions) cutCell = cell
+          }
+        }
         if (cutCell) {
-          // single-column row: insert a real inline gap band; bleed to the paper
-          // edges from the anchor's block (the widget's containing block)
-          const r = (
-            anchorElement(anchor)?.closest('td > *, th > *') ?? cutCell
-          ).getBoundingClientRect()
+          // Bleed the gap to the paper edges from the anchor's block. The
+          // repeated header occupies the start of the new page's body.
+          const host = anchorElement(anchor)?.closest('td > *, th > *') ?? cutCell
+          const r = host.getBoundingClientRect()
+          const css = getComputedStyle(host)
+          // Inline widgets start at the content box, including on indented list lines.
+          const inset = (padding: string, border: string) =>
+            (parseFloat(padding) || 0) + (parseFloat(border) || 0)
+          const paperLeft = pmRect.left + pageLeftOf(nextSec) * factor
           gaps.push({
             pos,
             kind: 'cell',
@@ -696,11 +787,24 @@ export function buildPrintPageGaps(
             metrics: {
               ...metrics,
               // rect offsets from the paper edge already include the page margins
-              marginLeft: (r.left - pmRect.left) / factor - pageLeftOf(nextSec),
-              marginRight: (pmRect.right - r.right) / factor - pageLeftOf(nextSec),
+              marginLeft:
+                (r.left - paperLeft) / factor + inset(css.paddingLeft, css.borderLeftWidth),
+              marginRight:
+                (pmRect.right - r.right) / factor -
+                pageLeftOf(nextSec) +
+                inset(css.paddingRight, css.borderRightWidth),
             },
             ...(pullUp > 0.5 ? { pullUp } : {}),
             ...hfProps,
+            ...(cellPeerPositions?.length ? { cellPeerPositions } : {}),
+            ...(slice.repeatHeader
+              ? cellRepeatHeader(
+                  cutCell.closest('table')!,
+                  slice.repeatHeader.height,
+                  paperLeft,
+                  factor,
+                )
+              : {}),
           })
         } else {
           // multi-cell row: keep the zero-height dashed marker (no hfProps — it can't host header/footer strips)

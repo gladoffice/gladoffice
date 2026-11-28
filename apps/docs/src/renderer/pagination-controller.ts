@@ -207,7 +207,9 @@ export function mountPagination(context: PaginationContext): () => void {
     // repeated-header clones are float content (the carry covers only the
     // gap bands; the continuation's page starts at the gap's bottom)
     let gapAbove = 0
-    for (const gap of pm.querySelectorAll('.page-gap:not(.page-gap-carry), .page-repeat-header')) {
+    for (const gap of pm.querySelectorAll(
+      '.page-gap:not(.page-gap-carry), .page-repeat-header:not(.page-gap *)',
+    )) {
       if (gap.classList.contains('page-repeat-header') && insideFloatTable(gap)) continue
       const r = gap.getBoundingClientRect()
       if (r.top < midScreen) gapAbove += Math.min(r.height, midScreen - r.top)

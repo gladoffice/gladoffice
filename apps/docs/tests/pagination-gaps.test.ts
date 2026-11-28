@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
+import { buildBlankDocx, DEFAULT_SECTION, parseDocx } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   GAP_BAND,
@@ -19,8 +20,12 @@ import {
   pageBorderStyleOf,
   rowFillAttrs,
   syncPageBorders,
+  type PageGapSpec,
 } from '@gladoffice/docs-core/editor/pagination-gaps'
 import { createLineRectsCache, singleCutCell } from '@gladoffice/docs-core/pagination'
+import { BlockIndex } from '@gladoffice/docs-core/pagination-index'
+import { NO_LAYOUT_FIELDS } from '../src/renderer/layout-fields-pass'
+import { buildPrintPageGaps } from '../src/renderer/pagination-print-gaps'
 
 const rowOf = (cells: number): HTMLTableRowElement => {
   const tr = document.createElement('tr')
@@ -39,6 +44,139 @@ describe('page gap header push', () => {
 })
 
 describe('in-row table cut decorations', () => {
+  it("an in-row page cut draws the table's repeated header rows", async () => {
+    const parsed = await parseDocx(await buildBlankDocx())
+    const para = (text: string, bold = false) => ({
+      type: 'docParagraph',
+      content: [{ type: 'text', text, ...(bold ? { marks: [{ type: 'bold' }] } : {}) }],
+    })
+    const cell = (...content: ReturnType<typeof para>[]) => ({ type: 'docTableCell', content })
+    const host = document.body.appendChild(document.createElement('div'))
+    const editor = new Editor({
+      element: host,
+      extensions: editorExtensions,
+      content: {
+        type: 'doc',
+        content: [
+          {
+            type: 'docTable',
+            attrs: { colWidthsPct: [30, 70] },
+            content: [
+              {
+                type: 'docTableRow',
+                attrs: { repeatHeader: true },
+                content: [cell(para('Subject')), cell(para('Question'))],
+              },
+              {
+                type: 'docTableRow',
+                attrs: { repeatHeader: true },
+                content: [cell(para('Category')), cell(para('Responses'))],
+              },
+              {
+                type: 'docTableRow',
+                content: [
+                  cell(para('A'), para('Subject continued', true)),
+                  cell(para('Before'), para('Continued', true)),
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    })
+    try {
+      const pm = editor.view.dom
+      const table = pm.querySelector('table')!
+      const [first, second, body] = Array.from(table.rows)
+      const [left, right] = Array.from(body.cells)
+      const subjectContinued = left.querySelector('strong')!
+      const continuation = right.querySelector('strong')!
+      // Supply the browser's natural geometry in jsdom: both cells continue below the cut.
+      pm.getBoundingClientRect = () => new DOMRect(0, 0, 816, 392)
+      table.getBoundingClientRect = () => new DOMRect(96, 96, 600, 200)
+      first.getBoundingClientRect = () => new DOMRect(96, 96, 600, 18)
+      second.getBoundingClientRect = () => new DOMRect(96, 114, 600, 22)
+      body.getBoundingClientRect = () => new DOMRect(96, 136, 600, 160)
+      left.getBoundingClientRect = () => new DOMRect(96, 136, 180, 160)
+      subjectContinued.parentElement!.getBoundingClientRect = () => new DOMRect(96, 240, 180, 20)
+      continuation.getBoundingClientRect = () => new DOMRect(280, 216, 150, 16)
+      continuation.parentElement!.getBoundingClientRect = () => new DOMRect(280, 216, 410, 20)
+      continuation.parentElement!.style.paddingLeft = '30px'
+      const blocks = [{ el: table, top: 0, height: 200 }]
+      const gaps: PageGapSpec[] = []
+      const original = editor.getJSON()
+      buildPrintPageGaps({
+        doc: { parsed, filePath: null, fileName: 'Table.docx', hash: '' },
+        section: { ...DEFAULT_SECTION, pageHeight: 312 * 15 },
+        editor,
+        editNote: () => {},
+        evenOddHf: false,
+        hfResolveAt: (_section, kind) => ({
+          value: kind === 'header' ? { text: 'Page header' } : null,
+          owner: 0,
+        }),
+        hfSections: [],
+        mirrorMargins: false,
+        pageFootnotesOf: () => [],
+        pendingWatermarkImage: null,
+        singleHfPx: { headerPx: 0, footerPx: 0 },
+        titlePg: false,
+        watermarkDirty: false,
+        pm,
+        factor: 1,
+        canvasTop: 96,
+        pageLeftOf: () => 0,
+        mixedPaper: false,
+        slices: [
+          { start: 0, end: 120, section: 0 },
+          { start: 120, end: 200, section: 0, repeatHeader: { top: 0, height: 40 } },
+        ],
+        blocks,
+        secList: null,
+        hfHs: null,
+        floatSplits: [],
+        blockIndex: new BlockIndex(blocks),
+        fields: NO_LAYOUT_FIELDS,
+        gaps,
+        carryGaps: new Map(),
+        overlayCutAnchors: [],
+        lineRectsOf: (el) =>
+          el === left
+            ? [{ offset: 104, bottom: 120, left: 96, top: 240, node: subjectContinued }]
+            : [{ offset: 120, bottom: 136, left: 280, top: 216, node: continuation }],
+        gapIds: new Set(),
+      })
+      setPageGaps(editor.view, gaps)
+
+      const gap = body.querySelector<HTMLElement>('.page-gap-cell')!
+      expect(gap.querySelector('.page-gap-hf')?.textContent).toBe('Page header')
+      const copies = Array.from(gap.querySelectorAll<HTMLTableRowElement>('tr.page-repeat-header'))
+      expect(copies.map((row) => Array.from(row.cells, (td) => td.textContent))).toEqual([
+        ['Subject', 'Question'],
+        ['Category', 'Responses'],
+      ])
+      expect(copies.every((row) => row.getAttribute('contenteditable') === 'false')).toBe(true)
+      expect(copies.map((row) => row.style.height)).toEqual(['18px', '22px'])
+      const strip = gap.querySelector<HTMLElement>('.page-repeat-header-strip')!
+      expect(strip.style.left).toBe('96px')
+      expect(strip.style.width).toBe('600px')
+      expect(strip.querySelector('colgroup')?.outerHTML).toBe(
+        table.querySelector('colgroup')?.outerHTML,
+      )
+      expect(gap.style.height).toBe(`${96 + GAP_BAND + 96 + 40}px`)
+      expect(gap.style.getPropertyValue('--gap-mt')).toBe('136px')
+      expect(gap.style.marginLeft).toBe('-310px')
+      expect(gap.nextElementSibling).toBe(continuation)
+      const peer = left.querySelector<HTMLElement>('.page-gap-cell-spacer')
+      expect(peer?.style.height).toBe(gap.style.height)
+      expect(peer?.nextElementSibling).toBe(subjectContinued)
+      expect(editor.getJSON()).toEqual(original)
+    } finally {
+      editor.destroy()
+      host.remove()
+    }
+  })
+
   it('single-cell row: real inline gap band, not a zero-height cut marker', () => {
     const tr = rowOf(1)
     expect(singleCutCell(tr)).toBe(tr.firstElementChild)

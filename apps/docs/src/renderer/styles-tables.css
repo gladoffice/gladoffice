@@ -4,3 +4,23 @@
 .doc-table[data-fixed-layout] > tbody > tr > :is(td, th) {
   white-space: inherit !important;
 }
+
+.page-repeat-header-strip {
+  position: absolute;
+  bottom: 0;
+  overflow: clip;
+}
+
+/* One gap paints the page turn; peers only move the rest of the row's text. */
+.page-gap-cell-spacer {
+  display: inline-block;
+  vertical-align: top;
+  width: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.editor-scroll .doc-page.measuring-natural .page-gap-cell-spacer,
+.pv-clip .page-gap-cell-spacer {
+  display: none;
+}
