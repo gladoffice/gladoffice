@@ -392,10 +392,10 @@ export default {
     '* Vermutlich keine Schriftart mit offener Lizenz. Sie müssen sicherstellen, dass Sie die Schriftart einbetten dürfen.',
   'fontEmbed.starDetails':
     'Manche Schriftarten lassen sich nur für die Anzeige oder gar nicht einbetten. Word und PowerPoint öffnen die Datei dann möglicherweise schreibgeschützt oder verwenden die Schriftart nicht.',
-  'fontEmbed.scope': 'How much of each font',
-  'fontEmbed.scope.font': 'Whole font',
-  'fontEmbed.scope.slices': 'Used slices',
-  'fontEmbed.scope.characters': 'Used characters',
+  'fontEmbed.scope': 'Einbettungsumfang je Schriftart',
+  'fontEmbed.scope.font': 'Vollständige Schriftart',
+  'fontEmbed.scope.slices': 'Verwendete Zeichenbereiche',
+  'fontEmbed.scope.characters': 'Verwendete Zeichen',
 
   'toast.openFailed': 'Diese Datei konnte nicht geöffnet werden.',
   'toast.importLottieFailed': 'Diese Lottie-Datei konnte nicht importiert werden.',

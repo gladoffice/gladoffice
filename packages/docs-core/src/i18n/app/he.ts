@@ -81,7 +81,7 @@ export const he = {
   appExportPdf: 'ייצוא PDF',
   appExportHtmlSingle: 'HTML (קובץ יחיד)',
   appExportHtmlFolder: 'HTML (תיקיית אתר .zip)',
-  appExportHtmlTitle: 'Export HTML',
+  appExportHtmlTitle: 'ייצוא HTML',
   appExportHtmlFontUnavailable:
     'לא ניתן היה להטמיע אחד מגופני המסמך. המתינו לסיום טעינת הגופנים, ואז ייצאו שוב.',
   appExportPdfFailed: 'ייצוא PDF נכשל: {error}',
@@ -559,10 +559,10 @@ export const he = {
   appFontEmbedStar: '* סביר שלגופן הזה אין רישיון פתוח. באחריותכם לוודא שיש לכם הרשאה להטביע אותו.',
   appFontEmbedStarDetails:
     'גופנים מסוימים מאפשרים הטבעה לצפייה בלבד או אינם מאפשרים הטבעה כלל. במקרים כאלה Word ו־PowerPoint עשויים לפתוח את הקובץ לקריאה בלבד או לא להשתמש בגופן.',
-  appFontEmbedScope: 'How much of each font',
-  appFontEmbedScopeFont: 'Whole font',
-  appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeCharacters: 'Used characters',
+  appFontEmbedScope: 'היקף ההטבעה לכל גופן',
+  appFontEmbedScopeFont: 'גופן מלא',
+  appFontEmbedScopeSlices: 'טווחי תווים נדרשים',
+  appFontEmbedScopeCharacters: 'תווים בשימוש',
   appDocInfo: 'מידע',
   appDocInfoTitle: 'כותרת',
   appDocInfoAuthor: 'מחבר',

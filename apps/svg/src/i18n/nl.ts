@@ -389,10 +389,10 @@ export default {
     '* Dit lettertype heeft waarschijnlijk geen open licentie. Je moet zelf nagaan of je het mag insluiten.',
   'fontEmbed.starDetails':
     'Sommige lettertypen mogen alleen voor weergave worden ingesloten, andere helemaal niet. Word en PowerPoint kunnen het bestand dan als alleen-lezen openen of het lettertype niet gebruiken.',
-  'fontEmbed.scope': 'How much of each font',
-  'fontEmbed.scope.font': 'Whole font',
-  'fontEmbed.scope.slices': 'Used slices',
-  'fontEmbed.scope.characters': 'Used characters',
+  'fontEmbed.scope': 'In te sluiten deel per lettertype',
+  'fontEmbed.scope.font': 'Volledig lettertype',
+  'fontEmbed.scope.slices': 'Gebruikte tekenbereiken',
+  'fontEmbed.scope.characters': 'Gebruikte tekens',
 
   'toast.openFailed': 'Dat bestand kan niet worden geopend.',
   'toast.importLottieFailed': 'Dat Lottie-bestand kan niet worden geïmporteerd.',

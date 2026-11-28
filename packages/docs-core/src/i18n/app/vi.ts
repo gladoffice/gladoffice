@@ -84,7 +84,7 @@ export const vi = {
   appExportPdf: 'Xuất PDF',
   appExportHtmlSingle: 'HTML (một tệp)',
   appExportHtmlFolder: 'HTML (thư mục trang web .zip)',
-  appExportHtmlTitle: 'Export HTML',
+  appExportHtmlTitle: 'Xuất HTML',
   appExportHtmlFontUnavailable:
     'Không thể nhúng một phông chữ trong tài liệu. Hãy đợi các phông chữ tải xong rồi xuất lại.',
   appExportPdfFailed: 'Xuất PDF thất bại: {error}',
@@ -571,10 +571,10 @@ export const vi = {
     '* Phông chữ này có lẽ không có giấy phép mở. Bạn có trách nhiệm bảo đảm mình có quyền nhúng phông chữ này.',
   appFontEmbedStarDetails:
     'Một số phông chữ chỉ cho phép nhúng để xem hoặc không cho phép nhúng. Khi đó, Word và PowerPoint có thể mở tệp ở chế độ chỉ đọc hoặc không dùng phông chữ đó.',
-  appFontEmbedScope: 'How much of each font',
-  appFontEmbedScopeFont: 'Whole font',
-  appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeCharacters: 'Used characters',
+  appFontEmbedScope: 'Phạm vi nhúng phông chữ',
+  appFontEmbedScopeFont: 'Toàn bộ phông chữ',
+  appFontEmbedScopeSlices: 'Dải chứa ký tự đã dùng',
+  appFontEmbedScopeCharacters: 'Chỉ ký tự đã dùng',
   appDocInfo: 'Thông tin',
   appDocInfoTitle: 'Tiêu đề',
   appDocInfoAuthor: 'Tác giả',

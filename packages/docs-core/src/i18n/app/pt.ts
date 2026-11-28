@@ -86,7 +86,7 @@ export const pt = {
   appExportPdf: 'Exportar PDF',
   appExportHtmlSingle: 'HTML (arquivo único)',
   appExportHtmlFolder: 'HTML (pasta do site .zip)',
-  appExportHtmlTitle: 'Export HTML',
+  appExportHtmlTitle: 'Exportar HTML',
   appExportHtmlFontUnavailable:
     'Não foi possível incorporar uma fonte do documento. Aguarde o carregamento completo das fontes e exporte novamente.',
   appExportPdfFailed: 'Falha ao exportar PDF: {error}',
@@ -578,10 +578,10 @@ export const pt = {
     '* É provável que esta fonte não tenha uma licença aberta. É sua responsabilidade ter permissão para incorporá-la.',
   appFontEmbedStarDetails:
     'Algumas fontes só podem ser incorporadas para visualização, e outras não podem ser incorporadas. Nesses casos, o Word e o PowerPoint podem abrir o arquivo em modo somente leitura ou não usar a fonte.',
-  appFontEmbedScope: 'How much of each font',
-  appFontEmbedScopeFont: 'Whole font',
-  appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeCharacters: 'Used characters',
+  appFontEmbedScope: 'Parte de cada fonte a incorporar',
+  appFontEmbedScopeFont: 'Fonte inteira',
+  appFontEmbedScopeSlices: 'Faixas de caracteres usadas',
+  appFontEmbedScopeCharacters: 'Caracteres usados',
   appDocInfo: 'Informações',
   appDocInfoTitle: 'Título',
   appDocInfoAuthor: 'Autor',

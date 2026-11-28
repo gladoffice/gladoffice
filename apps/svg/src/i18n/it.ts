@@ -389,10 +389,10 @@ export default {
     '* Probabilmente questo font non ha una licenza libera. È tua responsabilità assicurarti di avere il diritto di incorporarlo.',
   'fontEmbed.starDetails':
     'Alcuni font si possono incorporare solo per la visualizzazione, altri non si possono incorporare affatto. Word e PowerPoint potrebbero quindi aprire il file in sola lettura o non usare il font.',
-  'fontEmbed.scope': 'How much of each font',
-  'fontEmbed.scope.font': 'Whole font',
-  'fontEmbed.scope.slices': 'Used slices',
-  'fontEmbed.scope.characters': 'Used characters',
+  'fontEmbed.scope': 'Parte di ogni font da incorporare',
+  'fontEmbed.scope.font': 'Font intero',
+  'fontEmbed.scope.slices': 'Intervalli di caratteri usati',
+  'fontEmbed.scope.characters': 'Caratteri usati',
 
   'toast.openFailed': 'Impossibile aprire il file.',
   'toast.importLottieFailed': 'Impossibile importare il file Lottie.',

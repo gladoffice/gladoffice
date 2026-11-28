@@ -87,7 +87,7 @@ export const ms = {
   appExportPdf: 'Eksport PDF',
   appExportHtmlSingle: 'HTML (fail tunggal)',
   appExportHtmlFolder: 'HTML (folder tapak web .zip)',
-  appExportHtmlTitle: 'Export HTML',
+  appExportHtmlTitle: 'Eksport HTML',
   appExportHtmlFontUnavailable:
     'Salah satu fon dokumen tidak dapat dibenamkan. Tunggu sehingga fon selesai dimuatkan, kemudian eksport semula.',
   appExportPdfFailed: 'Eksport PDF gagal: {error}',
@@ -579,10 +579,10 @@ export const ms = {
     '* Fon ini mungkin tidak berlesen terbuka. Anda bertanggungjawab memastikan anda berhak membenamkannya.',
   appFontEmbedStarDetails:
     'Sesetengah fon hanya boleh dibenamkan untuk paparan, manakala yang lain langsung tidak boleh dibenamkan. Word dan PowerPoint mungkin membuka fail dalam mod baca sahaja atau tidak menggunakan fon itu.',
-  appFontEmbedScope: 'How much of each font',
-  appFontEmbedScopeFont: 'Whole font',
-  appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeCharacters: 'Used characters',
+  appFontEmbedScope: 'Skop pembenaman fon',
+  appFontEmbedScopeFont: 'Seluruh fon',
+  appFontEmbedScopeSlices: 'Julat aksara yang diperlukan',
+  appFontEmbedScopeCharacters: 'Aksara yang digunakan sahaja',
   appDocInfo: 'Maklumat',
   appDocInfoTitle: 'Tajuk',
   appDocInfoAuthor: 'Pengarang',

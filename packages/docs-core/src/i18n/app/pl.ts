@@ -86,7 +86,7 @@ export const pl = {
   appExportPdf: 'Eksportuj PDF',
   appExportHtmlSingle: 'HTML (pojedynczy plik)',
   appExportHtmlFolder: 'HTML (folder witryny .zip)',
-  appExportHtmlTitle: 'Export HTML',
+  appExportHtmlTitle: 'Eksportuj HTML',
   appExportHtmlFontUnavailable:
     'Nie udało się osadzić jednej z czcionek dokumentu. Poczekaj, aż czcionki się załadują, a następnie wyeksportuj ponownie.',
   appExportPdfFailed: 'Eksport PDF nie powiódł się: {error}',
@@ -582,10 +582,10 @@ export const pl = {
     '* Ta czcionka prawdopodobnie nie ma otwartej licencji. Odpowiadasz za to, by mieć prawo do jej osadzenia.',
   appFontEmbedStarDetails:
     'Niektóre czcionki można osadzać tylko do wyświetlania, a innych nie można osadzać wcale. Word i PowerPoint mogą wtedy otworzyć plik tylko do odczytu lub pominąć czcionkę.',
-  appFontEmbedScope: 'How much of each font',
-  appFontEmbedScopeFont: 'Whole font',
-  appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeCharacters: 'Used characters',
+  appFontEmbedScope: 'Zakres osadzania każdej czcionki',
+  appFontEmbedScopeFont: 'Cała czcionka',
+  appFontEmbedScopeSlices: 'Użyte zakresy znaków',
+  appFontEmbedScopeCharacters: 'Użyte znaki',
   appDocInfo: 'Informacje',
   appDocInfoTitle: 'Tytuł',
   appDocInfoAuthor: 'Autor',
