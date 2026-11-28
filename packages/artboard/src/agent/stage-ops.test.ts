@@ -149,7 +149,8 @@ describe('stage ops', () => {
 
   it('setStage with a new strip theme copies its SVGs', async () => {
     const ops = [{ op: 'setStage', kind: 'strip', theme: 'track', preset: 'platformer-track' }]
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>'
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>'
     const stagePresets = await prepareStagePresets(ops, async () => svg)
     const doc = deck()
     const result = applyDesignOpsInPlace(doc, ops, { stagePresets })

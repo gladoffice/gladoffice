@@ -35,6 +35,14 @@
     cave: 'Cave|platformer theme',
     park: 'Park|platformer theme',
     toytown: 'Toytown|platformer theme',
+    track: 'Running track|platformer theme',
+    street: 'City street|platformer theme',
+    'snow-town': 'Snowy town|platformer theme',
+    'ski-slope': 'Ski slope|platformer theme',
+    'ski-jump': 'Ski-jump hill|platformer theme',
+    'snow-forest': 'Winter forest|platformer theme',
+    alpine: 'Alpine ridge|platformer theme',
+    'dirt-track': 'Dirt track|platformer theme',
   }
 
   const stage = $derived(stripOf(editor.doc, target))

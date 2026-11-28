@@ -108,6 +108,15 @@ export function groundMarkup(scene: StripScene, ids: StripIds): string {
             `<rect x="${n(x)}" y="${n(top)}" width="${n(line)}" height="${n(H - top + 1)}" fill="${style.line}"/>`,
           )
     }
+    for (const mark of style.marks ?? []) {
+      const y = n(top + mark.at * H)
+      const dash = mark.dash
+        ? ` stroke-dasharray="${n(mark.dash[0] * H)} ${n(mark.dash[1] * H)}"`
+        : ''
+      out.push(
+        `<line x1="${n(run.a)}" y1="${y}" x2="${n(run.b)}" y2="${y}" stroke="${mark.color}" stroke-width="${n(mark.width * H)}"${dash}/>`,
+      )
+    }
   }
   return out.join('')
 }
