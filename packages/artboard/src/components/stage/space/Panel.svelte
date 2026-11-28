@@ -18,6 +18,7 @@
   import { resolveSpace, type ResolvedStop } from '../../../stage/space/resolve'
   import { placeMatrix } from '../../../stage/view'
   import { editor } from '../../../store/editorStore.svelte'
+  import { createPage } from '../../../utils/factory'
   import type { Vec3 } from '../../../types-stage-space'
   import { stageView } from '../state.svelte'
 
@@ -106,7 +107,7 @@
           stops.map((s, i) => (refs[i]!.id === active.id ? { ...s, board: active.board } : s)),
         )
       : resolved
-    return preview.map(({ board }, i) => {
+    return preview.map(({ board, camera }, i) => {
       const [x, y] = toMap(board.at)
       const matrix = placeMatrix({ at: board.at, turn: board.turn })
       // The third column is the board's +z direction; project it onto the map.
@@ -114,12 +115,42 @@
       const nz = matrix[10]!
       const length = Math.hypot(nx, nz)
       const tick = length > 1e-6 ? 16 / length : 0
-      return { id: refs[i]!.id, board, x, y, tickX: x + tick * nx, tickY: y + tick * nz }
+      return {
+        id: refs[i]!.id,
+        board,
+        camera: !!camera,
+        x,
+        y,
+        tickX: x + tick * nx,
+        tickY: y + tick * nz,
+      }
     })
   })
 
   function editStop(id: string, patch: Parameters<typeof setStageStop>[2]) {
     editor.mapDocument((doc) => setStageStop(doc, id, patch, target))
+  }
+
+  /**
+   * Add camera stop here (docs/spec/slides-stage.md, 11.2): a slide after the current one, with
+   * no content, as a camera stop seeing what the editor's view shows (the orbit view, else the
+   * current stop's view); one undo step
+   */
+  function addCameraStop() {
+    const view =
+      (stageView.spaceView === 'orbit' ? stageView.readOrbitCamera?.() : undefined) ??
+      (current
+        ? { eye: current.view.eye, target: current.view.target, fov: current.view.fov }
+        : undefined)
+    if (!view || target.page !== undefined) return
+    const at = editor.pageIndex + 1
+    const background = editor.page.background
+    const page = createPage(typeof background === 'string' ? background : '#ffffff')
+    editor.mapDocument((doc) => {
+      doc.pages.splice(at, 0, page)
+      setStageStop(doc, page.id, { camera: true, view }, target)
+    })
+    editor.setPageIndex(at)
   }
 
   function startDrag(e: PointerEvent & { currentTarget: SVGGElement }, id: string, board: Board) {
@@ -246,6 +277,11 @@
   data-page={target.page}
 >
   {#if space}
+    {#if target.page === undefined}
+      <button type="button" data-space-add="camera" onclick={addCameraStop}>
+        {t('Add camera stop here')}
+      </button>
+    {/if}
     <h3>{t('Map|3D space')}</h3>
     <svg
       class="map"
@@ -257,32 +293,33 @@
     >
       {#if path}<path class="flight-path" d={path} />{/if}
       {#each dots as dot, i (dot.id)}
-        <g
-          class="stop-dot"
-          class:current={dot.id === stop}
-          class:dragging={drag?.id === dot.id}
-          role="button"
-          tabindex="0"
-          aria-label={t('Stop {n}|3D space', { n: i + 1 })}
-          aria-current={dot.id === stop ? 'true' : undefined}
-          data-space-stop={dot.id}
-          onpointerdown={(e) => startDrag(e, dot.id, dot.board)}
-          onpointermove={moveDrag}
-          onpointerup={finishDrag}
-          onpointercancel={finishDrag}
-          onkeydown={(e) => moveByKey(e, dot.id, dot.board)}
-        >
-          <line x1={dot.x} y1={dot.y} x2={dot.tickX} y2={dot.tickY} />
-          <circle cx={dot.x} cy={dot.y} r="9" />
-          <text x={dot.x} y={dot.y} dy="0.35em">{i + 1}</text>
-        </g>
+        <!-- a camera stop has no board to place: its camera shows in the orbit view (11.2) -->
+        {#if !dot.camera}<g
+            class="stop-dot"
+            class:current={dot.id === stop}
+            class:dragging={drag?.id === dot.id}
+            role="button"
+            tabindex="0"
+            aria-label={t('Stop {n}|3D space', { n: i + 1 })}
+            aria-current={dot.id === stop ? 'true' : undefined}
+            data-space-stop={dot.id}
+            onpointerdown={(e) => startDrag(e, dot.id, dot.board)}
+            onpointermove={moveDrag}
+            onpointerup={finishDrag}
+            onpointercancel={finishDrag}
+            onkeydown={(e) => moveByKey(e, dot.id, dot.board)}
+          >
+            <line x1={dot.x} y1={dot.y} x2={dot.tickX} y2={dot.tickY} />
+            <circle cx={dot.x} cy={dot.y} r="9" />
+            <text x={dot.x} y={dot.y} dy="0.35em">{i + 1}</text>
+          </g>{/if}
       {/each}
     </svg>
 
     {#if current && stop}
       {@const id = stop}
       {@const { board, view } = current}
-      <section class="fields">
+      <section class="fields" hidden={current.camera}>
         <h3>{t('Board|3D space')}</h3>
         {@render vector(POSITION, board.at, POS_LIMIT, 'stage.space.board', (at) =>
           editStop(id, { board: { ...board, at } }),
