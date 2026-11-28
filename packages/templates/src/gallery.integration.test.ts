@@ -196,8 +196,14 @@ describe('TemplateGallery on the real catalog', () => {
     expect(screen.getByPlaceholderText<HTMLInputElement>(/search by name/i).value).toBe('')
   })
   it("the Looks filter has a look per stage kind that keeps that kind's stage templates", async () => {
-    // the nine templates with a stage (g35374 … g35382), by the kind of their stage
-    const kinds: Record<string, string[]> = {
+    // the templates with a stage, by the kind of their stage (the index build's stage looks)
+    const staged = TEMPLATE_INDEX.filter((m) => m.looks?.some((id) => id.startsWith('stage-')))
+    const kinds: Record<string, string[]> = {}
+    for (const m of staged)
+      for (const look of m.looks!.filter((id) => id.startsWith('stage-')))
+        (kinds[look.slice('stage-'.length)] ??= []).push(m.id)
+    // the first nine stage templates (g35374 … g35382) keep their kinds
+    const first: Record<string, string[]> = {
       strip: [
         'presentation-the-lantern-below-g35380',
         'presentation-the-listening-walk-g35381',
@@ -214,9 +220,8 @@ describe('TemplateGallery on the real catalog', () => {
         'website-spindle-skate-hall-g35376',
       ],
     }
-    // a template without a stage has none of these looks
-    const staged = TEMPLATE_INDEX.filter((m) => m.looks?.some((id) => id.startsWith('stage-')))
-    expect(staged.map((m) => m.id).sort()).toEqual(Object.values(kinds).flat().sort())
+    for (const [kind, ids] of Object.entries(first))
+      expect(kinds[kind]).toEqual(expect.arrayContaining(ids))
     await renderGallery()
     await fireEvent.click(screen.getByRole('button', { name: 'Looks' }))
     const panel = await screen.findByRole('dialog', { name: 'Looks' })
@@ -225,6 +230,8 @@ describe('TemplateGallery on the real catalog', () => {
       strip: 'Platformer',
       model: '3D object',
       road: 'Depth road',
+      canvas: '2D canvas',
+      space: '3D space',
     }
     // the kinds are the Fly-through group, whose heading chooses them all
     const heading = await waitFor(() => {
@@ -235,12 +242,11 @@ describe('TemplateGallery on the real catalog', () => {
     expect(heading.textContent).toContain('Fly-through')
     expect(heading.getAttribute('aria-pressed')).toBe('false')
     await fireEvent.click(heading)
-    await waitFor(() => expect(count()).toBe('9 templates'))
-    expect(
-      cards()
-        .map((card) => card.textContent!.trim())
-        .sort(),
-    ).toEqual(Object.values(kinds).flat().sort())
+    await waitFor(() => expect(count()).toBe(`${staged.length} templates`))
+    // the gallery draws its first page of cards; every one is a stage template
+    const stagedIds = new Set(staged.map((m) => m.id))
+    expect(cards()).toHaveLength(Math.min(staged.length, PAGE))
+    expect(cards().every((card) => stagedIds.has(card.textContent!.trim()))).toBe(true)
     expect(heading.getAttribute('aria-pressed')).toBe('true')
     await fireEvent.click(heading)
     await waitFor(() => expect(count()).toBe(`${TEMPLATE_INDEX.length} templates`))
@@ -255,11 +261,8 @@ describe('TemplateGallery on the real catalog', () => {
       const box = row.querySelector('input')!
       await fireEvent.click(box)
       await waitFor(() => expect(count()).toBe(`${ids.length} templates`))
-      expect(
-        cards()
-          .map((card) => card.textContent!.trim())
-          .sort(),
-      ).toEqual([...ids].sort())
+      expect(cards()).toHaveLength(Math.min(ids.length, PAGE))
+      expect(cards().every((card) => ids.includes(card.textContent!.trim()))).toBe(true)
       await fireEvent.click(box)
     }
   }, 60_000)
