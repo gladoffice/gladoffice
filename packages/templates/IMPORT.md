@@ -506,7 +506,8 @@ Then, as for any new website pages: `bun tools/store-schemes.ts <ids>` (both col
 and the colour map), `node tools/settle-geometry.mjs <ids> --write` (the layout engine's
 geometry; Dot cannot run it and is off by up to 150 px), `node tools/translations.mjs check
 <ids> --lang <l> --fix-sizes` for each language, `node scripts/validate.mjs <ids>` (no
-`semantics` note on a new page; a `text-overlaps-previous` warning on a copied header whose
+`semantics` note on a new page, no `unknown field` for a field the reader refuses, as a
+picture's `filters` copied onto the group around it; a `text-overlaps-previous` warning on a copied header whose
 pulled-up text pair the home page has recorded in `scripts/text-gaps-measured.json` per page:
 `node tools/no-negative-text-gap.mjs <id> --write` records it for the new pages),
 `node scripts/build-index.mjs`, and a render of both pages at 1440 and 390 px by eye (scroll

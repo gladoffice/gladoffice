@@ -712,6 +712,14 @@ Architecture refactor K1, 2026-11-15: the shape of a template file is a JSON Sch
   generator joined shapes of one colour without turning them) fails validation, naming the
   shape and `bun tools/fix-winding.ts --write <id>`; a delivery import repairs it first
   (svg-asset-library.md, 13, Templates refuse such joins).
+- **Fields the reader keeps.** The schema above does not hold each element type's own fields,
+  and the validator did not either, so a delivery's group around a picture, with the picture's
+  `filters`, `naturalAspect`, `flipH`, `flipV`, `shadow` or `borderColor` copied onto it, passed
+  every check and then failed the round trip of `templates.integration.test.ts` (the reader
+  refuses a field its model does not know: editors/design.md, The .glad file, Strict fields).
+  The validator now asks the reader's own `strayField` for each template's pages
+  (`tools/stray-fields-check.ts`, run by `scripts/validate.mjs`, Bun) and names each such
+  field with its path; the fix is in the template (the picture inside keeps its own fields).
 - **Made from the types.** No schema generator is a dependency, so the schema is written by
   hand and tied to the TypeScript types the templates follow (`packages/artboard/src/types.ts`:
   `Template`, `Page`, `CanvasElement`, `DocMotion`, `ColorScheme`, `AudioClip`, `CaptionCue`,
