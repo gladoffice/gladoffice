@@ -428,15 +428,25 @@ export function fitPerfectShape(subpaths: SubPath[], tolerance: number): Perfect
   const { points, area } = outline
   // Even the smallest allowed circle or rounded square has area 4π.
   if (area * 1.02 < 4 * Math.PI) return null
-  const ellipse = fitEllipse(points, tolerance)
-  if (
-    ellipse &&
-    areaMatches(Math.PI * ellipse.rx * ellipse.ry, area) &&
-    ellipseMatches(points, ellipse, tolerance)
-  ) {
-    return ellipse
+  const ellipse = () => {
+    const fit = fitEllipse(points, tolerance)
+    return fit &&
+      areaMatches(Math.PI * fit.rx * fit.ry, area) &&
+      ellipseMatches(points, fit, tolerance)
+      ? fit
+      : null
   }
-  return fitRectangle(points, area, tolerance)
+  // a long thin outline is a bar first (a lens-shaped ellipse fits one too loosely)
+  let [minX, maxX, minY, maxY] = [Infinity, -Infinity, Infinity, -Infinity]
+  for (const { x, y } of points) {
+    minX = Math.min(minX, x)
+    maxX = Math.max(maxX, x)
+    minY = Math.min(minY, y)
+    maxY = Math.max(maxY, y)
+  }
+  const long = Math.max(maxX - minX, maxY - minY) > 2.5 * Math.min(maxX - minX, maxY - minY)
+  if (long) return fitRectangle(points, area, tolerance) ?? ellipse()
+  return ellipse() ?? fitRectangle(points, area, tolerance)
 }
 
 type Vertex = Point & { snappedX?: number; snappedY?: number }
@@ -594,4 +604,202 @@ export function snapLines(sub: SubPath, tolerance: number): SubPath {
   }
   if (closed) path.push({ type: 'Z' })
   return path
+}
+
+/**
+ * A straight-sided outline (a star, a triangle: 3 to 12 sides) as an exact polygon: the
+ * corners where the outline turns (Ramer–Douglas–Peucker), each side the least-squares line
+ * through the middle of its points, each corner where two sides meet (so a tip the curve fit
+ * rounded is sharp again). Null unless every point lies within `tolerance` of the polygon.
+ */
+export function fitPolygon(subpaths: SubPath[], tolerance: number): SubPath | null {
+  if (subpaths.length !== 1) return null
+  const flat = flatten(subpaths[0]!)
+  if (!flat || flat.points.length < 12) return null
+  const points = flat.points
+  const n = points.length
+  // the corners: RDP on the closed ring, from the point farthest from the first
+  let far = 0
+  for (let i = 1; i < n; i++)
+    if (dist2(points[i]!, points[0]!) > dist2(points[far]!, points[0]!)) far = i
+  const keep = new Set([0, far])
+  const split = (a: number, b: number) => {
+    const span = (b - a + n) % n
+    if (span < 2) return
+    let worst = -1
+    let at = -1
+    for (let k = 1; k < span; k++) {
+      const i = (a + k) % n
+      const d = lineDistance(points[i]!, points[a]!, points[b]!)
+      if (d > worst) [worst, at] = [d, i]
+    }
+    if (worst > tolerance * 1.5) {
+      keep.add(at)
+      split(a, at)
+      split(at, b)
+    }
+  }
+  split(0, far)
+  split(far, 0)
+  // a tip the curve fit cut off leaves a short side across it: drop it, so the two long
+  // sides meet at the tip
+  let corners = [...keep].sort((a, b) => a - b)
+  corners = corners.filter((a, i) => {
+    const b = corners[(i + 1) % corners.length]!
+    return Math.sqrt(dist2(points[a]!, points[b]!)) > tolerance * 6
+  })
+  if (corners.length < 3 || corners.length > 12) return null
+  // each side's line through the middle 70 % of its points
+  let curved = false
+  const lines = corners.map((a, i) => {
+    const b = corners[(i + 1) % corners.length]!
+    const span = (b - a + n) % n
+    const members: Point[] = []
+    for (let k = Math.floor(span * 0.15); k <= Math.ceil(span * 0.85); k++)
+      members.push(points[(a + k) % n]!)
+    const line = fitLine(members.length >= 2 ? members : [points[a]!, points[b]!])
+    // a side is straight: its points stay near its line (a curve's chord bows away)
+    for (const p of members)
+      if (Math.abs((p.x - line.x) * line.dy - (p.y - line.y) * line.dx) > tolerance * 0.75)
+        curved = true
+    return line
+  })
+  if (curved) return null
+  // neighbouring sides on one line (a corner the cut tip added) are one side
+  for (let i = lines.length - 1; i >= 0 && lines.length > 3; i--) {
+    const a = lines[i]!
+    const b = lines[(i + 1) % lines.length]!
+    if (Math.abs(a.dx * b.dy - a.dy * b.dx) < Math.sin(8 * RAD))
+      lines.splice((i + 1) % lines.length, 1)
+  }
+  // the corners where the sides meet; a side shorter than a few tolerances (across a tip
+  // the curve fit cut) goes, and its neighbours meet at the tip instead
+  let vertices: Point[] = []
+  for (;;) {
+    if (lines.length < 3) return null
+    vertices = []
+    for (let i = 0; i < lines.length; i++) {
+      const v = meet(lines[(i + lines.length - 1) % lines.length]!, lines[i]!)
+      if (!v) return null
+      vertices.push(v)
+    }
+    const short = vertices.findIndex(
+      (v, i) => Math.sqrt(dist2(v, vertices[(i + 1) % vertices.length]!)) < tolerance * 6,
+    )
+    if (short < 0) break
+    lines.splice(short, 1)
+  }
+  // every corner turns sharply (a curve the tracer cut into short lines turns by little)
+  for (let i = 0; i < lines.length; i++) {
+    const a = vertices[(i + vertices.length - 1) % vertices.length]!
+    const v = vertices[i]!
+    const b = vertices[(i + 1) % vertices.length]!
+    const turn = Math.abs(
+      Math.atan2(
+        (v.x - a.x) * (b.y - v.y) - (v.y - a.y) * (b.x - v.x),
+        (v.x - a.x) * (b.x - v.x) + (v.y - a.y) * (b.y - v.y),
+      ),
+    )
+    if (turn < 35 * RAD) return null
+  }
+  // every point near the polygon, but for the few by a sharp tip the curve fit rounded (a
+  // curve along a side, as a letter's shoulder, is no polygon)
+  const polygon = vertices.map((v, i) => [v, vertices[(i + 1) % vertices.length]!] as const)
+  let off = 0
+  for (const p of points) {
+    const d = Math.min(...polygon.map(([a, b]) => segmentDistance(p, a, b)))
+    if (d <= tolerance) continue
+    if (Math.min(...vertices.map((v) => Math.sqrt(dist2(p, v)))) > tolerance * 8) return null
+    off++
+  }
+  if (off > n * 0.05) return null
+  return [
+    { type: 'M', x: vertices[0]!.x, y: vertices[0]!.y },
+    ...vertices.slice(1).map((v) => ({ type: 'L' as const, x: v.x, y: v.y })),
+    { type: 'Z' },
+  ]
+}
+
+const dist2 = (a: Point, b: Point) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2
+
+function lineDistance(p: Point, a: Point, b: Point): number {
+  const length = Math.sqrt(dist2(a, b))
+  if (length < 1e-9) return Math.sqrt(dist2(p, a))
+  return Math.abs((p.x - a.x) * (b.y - a.y) - (p.y - a.y) * (b.x - a.x)) / length
+}
+
+function segmentDistance(p: Point, a: Point, b: Point): number {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const t = Math.max(
+    0,
+    Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)),
+  )
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy)
+}
+
+/** the least-squares line through points: a point on it and its direction */
+function fitLine(points: Point[]) {
+  let mx = 0
+  let my = 0
+  for (const p of points) {
+    mx += p.x
+    my += p.y
+  }
+  mx /= points.length
+  my /= points.length
+  let xx = 0
+  let yy = 0
+  let xy = 0
+  for (const p of points) {
+    xx += (p.x - mx) ** 2
+    yy += (p.y - my) ** 2
+    xy += (p.x - mx) * (p.y - my)
+  }
+  const angle = Math.atan2(2 * xy, xx - yy) / 2
+  return { x: mx, y: my, dx: Math.cos(angle), dy: Math.sin(angle) }
+}
+
+function meet(a: ReturnType<typeof fitLine>, b: ReturnType<typeof fitLine>): Point | null {
+  const det = a.dx * b.dy - a.dy * b.dx
+  if (Math.abs(det) < 1e-6) return null
+  const t = ((b.x - a.x) * b.dy - (b.y - a.y) * b.dx) / det
+  return { x: a.x + t * a.dx, y: a.y + t * a.dy }
+}
+
+/** a perfect shape as one outline of lines and quarter-circle curves (a counter's hole) */
+export function perfectPath(shape: PerfectShape): SubPath {
+  const angle = (shape.rotation * Math.PI) / 180
+  const cos = Math.cos(angle)
+  const sin = Math.sin(angle)
+  const cx = shape.type === 'ellipse' ? shape.cx : shape.x + shape.width / 2
+  const cy = shape.type === 'ellipse' ? shape.cy : shape.y + shape.height / 2
+  const at = (x: number, y: number) => ({ x: cx + cos * x - sin * y, y: cy + sin * x + cos * y })
+  const [hw, hh, r] =
+    shape.type === 'ellipse'
+      ? [shape.rx, shape.ry, Math.min(shape.rx, shape.ry)]
+      : [shape.width / 2, shape.height / 2, Math.min(shape.r, shape.width / 2, shape.height / 2)]
+  // an ellipse is a rounded rectangle whose corners are quarter ellipses
+  const [rx, ry] = shape.type === 'ellipse' ? [hw, hh] : [r, r]
+  const k = 0.5523
+  const sub: SubPath = []
+  // corners clockwise from the top right: the corner's centre and its start and end directions
+  const corners = [
+    [hw - rx, ry - hh, 0, -1, 1, 0],
+    [hw - rx, hh - ry, 1, 0, 0, 1],
+    [rx - hw, hh - ry, 0, 1, -1, 0],
+    [rx - hw, ry - hh, -1, 0, 0, -1],
+  ] as const
+  for (const [x, y, sx, sy, ex, ey] of corners) {
+    const start = at(x + sx * rx, y + sy * ry)
+    const end = at(x + ex * rx, y + ey * ry)
+    sub.push(sub.length ? { type: 'L', ...start } : { type: 'M', ...start })
+    if (rx > 0 && ry > 0) {
+      const c1 = at(x + sx * rx + ex * rx * k, y + sy * ry + ey * ry * k)
+      const c2 = at(x + ex * rx + sx * rx * k, y + ey * ry + sy * ry * k)
+      sub.push({ type: 'C', x1: c1.x, y1: c1.y, x2: c2.x, y2: c2.y, x: end.x, y: end.y })
+    }
+  }
+  sub.push({ type: 'Z' })
+  return sub
 }

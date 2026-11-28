@@ -8,6 +8,11 @@ export function minRegionArea(detail: number, width: number, height: number): nu
   return Math.max(2, Math.round((areaAt800 * width * height) / (800 * 800)))
 }
 
+/** a mark (mergeSmallRegions) differs this much (OKLab ΔE) from all its neighbours */
+const MARK_CONTRAST = 0.12
+/** and covers at least this many pixels */
+const MARK_AREA = 4
+
 function rootOf(parents: Uint32Array, id: number): number {
   while (parents[id] !== id) {
     const parent = parents[id]!
@@ -16,7 +21,12 @@ function rootOf(parents: Uint32Array, id: number): number {
   return id
 }
 
-export function mergeSmallRegions(map: LabelMap, minArea: number): LabelMap {
+/**
+ * Specks under `minArea` join a neighbour. With `marks`, a compact speck that stands out
+ * from all around it and has the colour of a large region close by stays: a dot or accent
+ * belongs to its letter.
+ */
+export function mergeSmallRegions(map: LabelMap, minArea: number, marks = false): LabelMap {
   if (minArea <= 1) return map
   const { width, height } = map
   const labels = map.labels.slice()
@@ -112,6 +122,35 @@ export function mergeSmallRegions(map: LabelMap, minArea: number): LabelMap {
       const total = counts.reduce((a, b) => a + b, 0)
       return counts.length >= 2 && counts[1]! >= total * 0.25
     }
+    /** a compact speck, with a large region of its colour within a few of its sizes */
+    const isMark = (root: number) => {
+      const area = areas[root]!
+      if (area < MARK_AREA) return false
+      let left = width
+      let right = 0
+      let top = height
+      let bottom = 0
+      for (let run = heads[root]!; run !== 0; run = links[run]!) {
+        const start = starts[run]!
+        const x = start % width
+        const y = (start - x) / width
+        left = Math.min(left, x)
+        right = Math.max(right, x + stops[run]! - start - 1)
+        top = Math.min(top, y)
+        bottom = Math.max(bottom, y)
+      }
+      const w = right - left + 1
+      const h = bottom - top + 1
+      if (Math.max(w, h) > 4 * Math.min(w, h) || area < 0.3 * w * h) return false
+      const reach = Math.ceil(5 * Math.max(w, h, Math.sqrt(minArea)))
+      const color = colors[root]!
+      for (let y = Math.max(0, top - reach); y <= Math.min(height - 1, bottom + reach); y++)
+        for (let x = Math.max(0, left - reach); x <= Math.min(width - 1, right + reach); x++) {
+          const other = components[y * width + x]!
+          if (other !== root && colors[other] === color && areas[other]! >= minArea) return true
+        }
+      return false
+    }
     const targets = new Uint32Array(runs + 1)
     const candidates = new Uint32Array(runs)
     let candidateCount = 0
@@ -203,6 +242,10 @@ export function mergeSmallRegions(map: LabelMap, minArea: number): LabelMap {
         if (start + width < n) {
           for (let q = start + width; q < stop + width; q++) addBorder(components[q]!)
         }
+      }
+      if (marks && closest > MARK_CONTRAST && isMark(id)) {
+        targets[id] = id
+        continue
       }
       if (best !== 0 || touchesNone) {
         targets[id] = best
@@ -300,7 +343,8 @@ export interface Regions {
   scale: number
 }
 
-export function regionsOf(map: LabelMap): Regions {
+/** `flat`: a graphic, whose split colours may lie under what splits them (layUnder) */
+export function regionsOf(map: LabelMap, flat = false): Regions {
   const { width, height, labels } = map
   const n = labels.length
   const parent = new Int32Array(n)
@@ -338,7 +382,10 @@ export function regionsOf(map: LabelMap): Regions {
   // pieces, so it stays under what splits it
   const colorArea = new Float64Array(256)
   for (const r of roots) if (!back(r)) colorArea[labels[r]!]! += area[r]!
-  const total = (r: number) => colorArea[labels[r]!]!
+  // a colour whose pieces, with one region that lies on them, fill their joint outline (a
+  // disc under a star) goes under that region, however large it is
+  const under = flat ? layUnder(map, roots, area, root, back) : new Map<number, number>()
+  const total = (r: number) => colorArea[labels[r]!]! + (under.get(labels[r]!) ?? 0)
   roots.sort((a, b) => back(b) - back(a) || total(b) - total(a) || area[b]! - area[a]! || a - b)
   const order = new Uint32Array(n)
   const color = new Uint8Array(roots.length)
@@ -349,4 +396,159 @@ export function regionsOf(map: LabelMap): Regions {
   const out = new Uint32Array(n).fill(NO_REGION)
   for (let p = 0; p < n; p++) if (labels[p] !== NONE) out[p] = order[root(p)]!
   return { width, height, labels: out, color, scale: map.scale }
+}
+
+/**
+ * For each colour in two or more pieces: when its convex hull is filled by the colour and
+ * one other region (95 %), that region lies on it; the extra area that sorts the colour
+ * under it (colour → area to add).
+ */
+function layUnder(
+  { width, height, labels }: LabelMap,
+  roots: number[],
+  area: Uint32Array,
+  root: (p: number) => number,
+  back: (r: number) => number,
+): Map<number, number> {
+  const size = width * height
+  const pieces = new Map<number, number>()
+  const colorArea = new Map<number, number>()
+  for (const r of roots) {
+    if (back(r) || area[r]! < size * 0.0005) continue
+    const c = labels[r]!
+    pieces.set(c, (pieces.get(c) ?? 0) + 1)
+    colorArea.set(c, (colorArea.get(c) ?? 0) + area[r]!)
+  }
+  const out = new Map<number, number>()
+  for (const [c, count] of pieces) {
+    if (count < 2) continue
+    // the hull of the colour's pixels, from each row's ends
+    const points: [number, number][] = []
+    for (let y = 0; y < height; y++) {
+      let left = -1
+      let right = -1
+      for (let x = 0; x < width; x++)
+        if (labels[y * width + x] === c) {
+          if (left < 0) left = x
+          right = x
+        }
+      if (left >= 0) points.push([left, y], [right + 1, y], [left, y + 1], [right + 1, y + 1])
+    }
+    const hull = convex(points)
+    if (hull.length < 3) continue
+    // count the pixels in the hull, row by row
+    const inside = new Map<number, number>()
+    let hullArea = 0
+    let own = 0
+    for (let y = 0; y < height; y++) {
+      const [from, to] = span(hull, y + 0.5)
+      for (
+        let x = Math.max(0, Math.ceil(from - 0.5));
+        x <= Math.min(width - 1, Math.floor(to - 0.5));
+        x++
+      ) {
+        hullArea++
+        const p = y * width + x
+        const l = labels[p]!
+        if (l === c) own++
+        else if (l !== NONE) {
+          const r = root(p)
+          inside.set(r, (inside.get(r) ?? 0) + 1)
+        }
+      }
+    }
+    let best = -1
+    for (const [r, n] of inside) if (best < 0 || n > inside.get(best)!) best = r
+    if (best >= 0 && own + inside.get(best)! >= hullArea * 0.95)
+      out.set(c, Math.max(0, area[best]! - colorArea.get(c)! + 1))
+  }
+  return out
+}
+
+function convex(points: [number, number][]): [number, number][] {
+  const sorted = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  const cross = (o: [number, number], a: [number, number], b: [number, number]) =>
+    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+  const half = (list: [number, number][]) => {
+    const out: [number, number][] = []
+    for (const p of list) {
+      while (out.length >= 2 && cross(out[out.length - 2]!, out[out.length - 1]!, p) <= 0) out.pop()
+      out.push(p)
+    }
+    out.pop()
+    return out
+  }
+  return [...half(sorted), ...half(sorted.reverse())]
+}
+
+/** where the row y crosses a convex polygon: [from, to] (empty when from > to) */
+function span(hull: [number, number][], y: number): [number, number] {
+  let from = Infinity
+  let to = -Infinity
+  for (let i = 0; i < hull.length; i++) {
+    const [ax, ay] = hull[i]!
+    const [bx, by] = hull[(i + 1) % hull.length]!
+    if ((ay <= y && by >= y) || (by <= y && ay >= y)) {
+      const x = ay === by ? Math.min(ax, bx) : ax + ((y - ay) * (bx - ax)) / (by - ay)
+      from = Math.min(from, ay === by ? Math.min(ax, bx) : x)
+      to = Math.max(to, ay === by ? Math.max(ax, bx) : x)
+    }
+  }
+  return [from, to]
+}
+
+/**
+ * Counters: for each region, the one region around it (all its outside neighbours, and it
+ * touches neither the picture's edge nor an empty pixel), or -1 (a letter's counter inside
+ * its letter); and whether a region lies on the `ground` colour alone, painted before it
+ * (every neighbour outside it of that colour and lower in paint order), so a hole in it shows
+ * that colour.
+ */
+export function counters(
+  { width, height, labels, color }: Regions,
+  ground: number,
+): { around: Int32Array; onGround: Uint8Array } {
+  const around = new Int32Array(color.length).fill(-1)
+  const open = new Uint8Array(color.length)
+  const n = labels.length
+  const meet = (r: number, q: number) => {
+    const other = labels[q]!
+    if (other === r) return
+    if (other === NO_REGION || (around[r] !== -1 && around[r] !== other)) open[r] = 1
+    else around[r] = other
+  }
+  for (let p = 0; p < n; p++) {
+    const r = labels[p]!
+    if (r === NO_REGION || open[r]) continue
+    const x = p % width
+    const y = (p - x) / width
+    if (x === 0 || y === 0 || x === width - 1 || y === height - 1) {
+      open[r] = 1
+      continue
+    }
+    meet(r, p - 1)
+    meet(r, p + 1)
+    meet(r, p - width)
+    meet(r, p + width)
+  }
+  for (let r = 0; r < around.length; r++) if (open[r]) around[r] = -1
+  const onGround = new Uint8Array(color.length).fill(1)
+  const check = (r: number, o: number) => {
+    if (o === r || around[o] === r) return
+    if (o === NO_REGION || color[o] !== ground || o > r) onGround[r] = 0
+  }
+  for (let p = 0; p < n; p++) {
+    const r = labels[p]!
+    if (r === NO_REGION) continue
+    const x = p % width
+    if (x + 1 < width) {
+      check(r, labels[p + 1]!)
+      check(labels[p + 1]!, r)
+    }
+    if (p + width < n) {
+      check(r, labels[p + width]!)
+      check(labels[p + width]!, r)
+    }
+  }
+  return { around, onGround }
 }

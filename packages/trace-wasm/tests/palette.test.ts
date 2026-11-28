@@ -174,3 +174,51 @@ it('keeps paper clear and traces scan ink in black', () => {
   expect(coverage).toBeGreaterThan(0.02)
   expect(coverage).toBeLessThan(0.3)
 })
+
+/** cream, with a block of each ink and a thin line of `line` ink, its pixels covered from
+ * 40 % to fully, as along an anti-aliased stroke */
+function inksAndLine(inks: Rgb[], line: Rgb) {
+  const width = 120
+  const height = 60
+  const cream: Rgb = [250, 246, 238]
+  const data = new Uint8ClampedArray(width * height * 4)
+  for (let p = 0; p < width * height; p++) {
+    const x = p % width
+    const y = Math.floor(p / width)
+    let c = cream
+    inks.forEach((ink, i) => {
+      if (y >= 10 && y < 30 && x >= 10 + i * 30 && x < 30 + i * 30) c = ink
+    })
+    if (y === 45 && x >= 10 && x < 110) {
+      const cover = [1, 0.7, 0.4, 0.7][x % 4]!
+      c = cream.map((v, i) => Math.round(v + (line[i]! - v) * cover)) as Rgb
+    }
+    data.set([...c, 255], p * 4)
+  }
+  return { width, height, data }
+}
+
+it("a graphic's thin line takes its own ink, not a nearer third colour", () => {
+  const dark: Rgb = [34, 34, 34]
+  const red: Rgb = [179, 33, 43]
+  const map = quantize(inksAndLine([dark, red], dark), {
+    ...automatic,
+    snapEdges: true,
+    flatColours: true,
+  })
+  const label = (x: number, y: number) => map.labels[y * map.width + x]!
+  const darkLabel = label(15, 15)
+  // the whole line is ink, its fainter pixels too (or it would break); none is red
+  for (let x = 12; x < 108; x++) expect(label(x, 45)).toBe(darkLabel)
+})
+
+it('a graphic keeps two near shades apart when each fills a block', () => {
+  const maroon: Rgb = [55, 6, 23]
+  const red: Rgb = [157, 2, 8]
+  const map = quantize(inksAndLine([maroon, red], maroon), {
+    ...automatic,
+    snapEdges: true,
+    flatColours: true,
+  })
+  expect(map.labels[15 * map.width + 15]).not.toBe(map.labels[15 * map.width + 45])
+})

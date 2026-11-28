@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Checks which traced outlines become exact shapes and how paths snap together.
 import { expect, test } from 'vitest'
-import { fitPerfectShape, snapLines } from '../src/shapes'
+import { fitPerfectShape, fitPolygon, snapLines } from '../src/shapes'
 import type { SubPath } from '../src/types'
 
 function polygon(points: number[][], closed = true): SubPath {
@@ -248,4 +248,43 @@ test('snaps a closed square identically in both directions', () => {
   expect(clockwise).toEqual(polygon(snapped))
   const [first, ...rest] = snapped
   expect(counterclockwise).toEqual(polygon([first!, ...rest.reverse()]))
+})
+
+test('a star with rounded tips becomes a polygon of ten sharp corners', () => {
+  const corners = Array.from({ length: 10 }, (_, i) => {
+    const angle = (i * Math.PI) / 5 - Math.PI / 2
+    const r = i % 2 ? 60 : 150
+    return { x: 400 + r * Math.cos(angle), y: 400 + r * Math.sin(angle) }
+  })
+  // the outline as a tracer gives it: each tip cut 3 px short by a little curve
+  const sub: SubPath = []
+  corners.forEach((c, i) => {
+    const prev = corners[(i + 9) % 10]!
+    const next = corners[(i + 1) % 10]!
+    const toward = (p: { x: number; y: number }, d: number) => {
+      const l = Math.hypot(p.x - c.x, p.y - c.y)
+      return { x: c.x + ((p.x - c.x) * d) / l, y: c.y + ((p.y - c.y) * d) / l }
+    }
+    const a = toward(prev, 3)
+    const b = toward(next, 3)
+    sub.push(i === 0 ? { type: 'M', x: a.x, y: a.y } : { type: 'L', x: a.x, y: a.y })
+    sub.push({ type: 'C', x1: c.x, y1: c.y, x2: c.x, y2: c.y, x: b.x, y: b.y })
+  })
+  sub.push({ type: 'Z' })
+  const polygon = fitPolygon([sub], 1)
+  expect(polygon).not.toBeNull()
+  const vertices = polygon!.flatMap((c) => ('x' in c ? [c] : []))
+  expect(vertices).toHaveLength(10)
+  for (const c of corners)
+    expect(Math.min(...vertices.map((v) => Math.hypot(v.x - c.x, v.y - c.y)))).toBeLessThan(0.5)
+})
+
+test('a circle is no polygon', () => {
+  const sub: SubPath = [{ type: 'M', x: 100, y: 50 }]
+  for (let i = 1; i <= 64; i++) {
+    const a = (i * Math.PI * 2) / 64
+    sub.push({ type: 'L', x: 50 + 50 * Math.cos(a), y: 50 + 50 * Math.sin(a) })
+  }
+  sub.push({ type: 'Z' })
+  expect(fitPolygon([sub], 1)).toBeNull()
 })

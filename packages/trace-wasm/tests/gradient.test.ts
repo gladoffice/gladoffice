@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-// Verifies that adjacent palette bands merge into linear and radial gradients.
+// Verifies that adjacent palette bands merge into linear and radial gradients, and that a
+// gently shaded large region is fitted as one.
 import { expect, it } from 'vitest'
 import { mergeRamps } from '../src/gradient'
+import { mae } from '../src/metrics'
 import { quantize } from '../src/palette'
+import { autoSettings, tracePicture } from '../src/pipeline'
+import { rasterize } from '../src/raster'
 import { mergeSmallRegions, minRegionArea } from '../src/regions'
 import { NONE, type Rgb, type Rgba } from '../src/types'
+import { testCore } from './core'
 import { fixture, REAL, scene } from './png'
 
 function picture(
@@ -210,4 +215,26 @@ it.skipIf(!REAL)('merges the photo ramps in under eight seconds (a loaded machin
     expect(used.has(label)).toBe(true)
   }
   expect(elapsed).toBeLessThan(8000)
+})
+
+it('Automatic traces a gently shaded background as one gradient, under its text', async () => {
+  // #355c7d to #6c5b7b along the diagonal, with a white bar and disc on it
+  const width = 400
+  const height = 210
+  const data = new Uint8ClampedArray(width * height * 4)
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const t = (x / width + y / height) / 2
+      const ink = (x >= 60 && x < 340 && y >= 40 && y < 70) || Math.hypot(x - 200, y - 140) < 30
+      data.set(
+        ink ? [255, 255, 255, 255] : [53 + 55 * t, 92 - t, 125 - 2 * t, 255].map(Math.round),
+        (y * width + x) * 4,
+      )
+    }
+  const picture = { width, height, data }
+  const settings = autoSettings(picture)
+  expect(settings.gradients).toBe(true)
+  const result = tracePicture(await testCore(), picture, settings)
+  expect(result.shapes[0]!.gradient?.type).toBe('linear')
+  expect(mae(rasterize(result, width, height), picture)).toBeLessThan(1.5)
 })

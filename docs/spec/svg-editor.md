@@ -731,8 +731,9 @@ never name the tracing library or any other tracer.
 - **Settings:** Preset (Automatic, the default, picks one of Logo & flat, Illustration,
   Photo, Line art from the picture, and turns Gradients on, with little smoothing, for a
   graphic that is mostly colour ramps, such as an icon (owner review, 2026-11-27); or Custom); Mode (Colour, Black & white); Colours
-  (Automatic, or 2–32); Detail 0–100 (40); Smoothness 0–100 (60); Corners (Smooth, Automatic,
-  Sharp); Layers (Stacked: shapes lie on the colour under them, no gaps; Cut out: shapes
+  (Automatic, or 2–32); Detail 0–100 (40); Smoothness 0–100 (60); Corners (Smooth: a turn
+  over 135° is a corner, Automatic: over 90°, Sharp: over 60°, so a gentle curve's pixel
+  steps never are); Layers (Stacked: shapes lie on the colour under them, no gaps; Cut out: shapes
   share their edges and do not overlap); Ignore background (Off; By colour: the corner
   colour, everywhere; Subject: what the subject model does not keep);
   Draw (Fill, Outline only, Centreline: line art only); Perfect shapes (on); Gradients
@@ -746,14 +747,26 @@ never name the tracing library or any other tracer.
   (or kept) as **one undo step**; the new group is selected.
 - **How it traces** (`packages/trace-wasm`): decode in the worker
   (`createImageBitmap`, `OffscreenCanvas`, long edge capped by Quality); detect the picture
-  kind; pre-pass (flat: 3×3 median; illustration: light bilateral; photo: bilateral and a
+  kind; pre-pass (flat: 3×3 median that leaves lines one or two pixels wide and dots; illustration: light bilateral; photo: bilateral and a
   light mean shift, then a 3×3 vote; line art: background estimate and division, then an
   adaptive threshold); palette: OKLab k-means++ whose K grows while the error still drops
-  (≤ 24 automatic, 2–32 set); small regions merge into the neighbour they share most border
-  the closest colour (thin lines stay); in graphics an anti-aliased edge pixel takes the
+  (≤ 24 automatic, 2–32 set; a flat picture clusters only its flat pixels and the middles
+  of its thin lines, and K also grows while some of them are far from every colour, so a
+  thin stroke's ink and near shades keep colours of their own; each of its other pixels is
+  a blend of a flat colour within two pixels and the ink of that neighbourhood (its pixel
+  farthest from that colour) and takes the nearer of the two, never a third colour; a thin
+  stroke's fainter pixels count as ink so it does not break; a colour with few flat pixels
+  is a blend, not an ink, and goes); small regions merge into the neighbour they share most border
+  the closest colour (thin lines stay; in flat pictures a compact speck that stands out from
+  all around it and has the colour of a large region close by stays: an i-dot, an accent, a
+  full stop); in graphics an anti-aliased edge pixel takes the
   label of the side it is closer to; Gradients: neighbouring bands that together fit one
   linear or radial gradient (a ramp) merge into one region filled with it, tried from the
-  closest colours, kept when the fit misses its pixels by little; sub-pixel edges for flat
+  closest colours, kept when the fit misses its pixels by little; a colour covering 15 % of
+  the picture or more whose inner pixels fit one gradient (a gently shaded background the
+  palette caught as one colour) is filled with it, and Automatic counts it as a ramp
+  (flat colours on such a background, as text on a shaded panel, trace as a flat picture
+  with Gradients on); sub-pixel edges for flat
   pictures and illustrations (soft coverage of each colour, upsampled ×2: the 0.5
   iso-line, read from the bands before their ramps merge); each connected region becomes one
   shape, in paint order: the picture's background (a region along a quarter of its border)
@@ -764,7 +777,14 @@ never name the tracing library or any other tracer.
   snap and collinear merge; perfect circles, ellipses, rectangles and rounded rectangles
   (stacked only; an outline of up to 64 commands that keeps within 1.2 % of its size of the
   shape, gradient fills included unless turned; sides at the median of their points, the
-  corner radius by least squares); Find the best
+  corner radius by least squares; a long thin outline tries the rectangle first, within a
+  fifth of its short side; in flat pictures an outline of 3–12 straight sides becomes that
+  polygon (its sides straight, every corner turning 35° or more, so a curve is never one),
+  its sides by least squares, and a colour split into pieces by one region that
+  fills their joint hull lies under it, as a star on a disc; in a stacked flat picture a
+  region of the background's colour inside one other region that lies on the background
+  alone, a letter's counter, is an even-odd hole in that region's shape, its fitted outline
+  kept, not a shape of the background colour on top); Find the best
   settings traces six settings on a reduced copy and keeps the lowest error + λ·nodes;
   Centreline turns line art into stroked centre lines.
 - **Code:** `packages/trace-wasm` (Rust core in `rust/`, the vendored tracer in `vendor/`
@@ -781,7 +801,10 @@ SVGs, a cartoon, a photo and a scan) stay outside git and run locally with
 2026-11-27): at most 8 shapes, the background one rounded rectangle with a gradient, the
 bars rounded rectangles with gradients, the sphere a circle with a radial gradient, MAE ≤
 2.5, a straight side within 0.5 px; logo ≤ 220 nodes with MAE < 0.55; photo ≤ 6,000 nodes
-with MAE ≤ 8.2; cartoon ≤ 9,000 nodes with MAE ≤ 9. `tests/quality.test.ts` holds them.
+with MAE ≤ 8.2; cartoon ≤ 9,000 nodes with MAE ≤ 9. `tests/quality.test.ts` holds them. Text logos (owner
+review, 2026-11-27; twelve, local with `TRACE_TEXT`, `tests/text.test.ts`): each within
+its MAE budget, and their small marks (i-dots, accents, full stops) kept in
+their colour, at least 80 % (the first version kept 38 %).
 
 **Acceptance** (unit in `packages/trace-wasm` and `apps/svg`, E2E `e2e/web/svg-trace.spec.ts`):
 
@@ -800,6 +823,12 @@ with MAE ≤ 8.2; cartoon ≤ 9,000 nodes with MAE ≤ 9. `tests/quality.test.ts
 - `the trace chunk loads only when the dialog opens and stays within its size budget`
   (E2E and `tools/check-web-build.mjs`)
 - `a 4000 px picture is scaled to the quality limit and the dialog says so` (E2E)
+- `the logo's star is one polygon of ten straight sides, above the disc`
+- `a graphic's thin line takes its own ink, not a nearer third colour`
+- `a dot beside a large region of its colour stays a mark; the same dot alone merges`
+- `a letter counter is a hole in the letter, not a shape of the background colour`
+- `a letter with counters is one path with even-odd holes`
+- `Automatic traces a gently shaded background as one gradient, under its text`
 
 ## Lottie import
 
