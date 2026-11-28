@@ -6,7 +6,6 @@
   "type": "module",
   "description": "Visual styles for every document and template: the style catalogue, taxonomy, item libraries and the pure style engine",
   "exports": {
-    ".": "./src/core/index.ts",
     "./engine": "./src/engine/index.ts",
     "./engine/blank": "./src/engine/blank.ts",
     "./designmd": "./src/designmd/index.ts",

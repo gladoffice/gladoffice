@@ -165,7 +165,7 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
       if (!iso.has(r)) err(w, `region ${r} is not an ISO 3166-1 alpha-2 code`)
   }
 
-  // Voices, compat, bans, schemes, shapes.
+  // Voices, compat, schemes, shapes.
   const voices = j<{ voices: Named[] }>('voices.json').voices.map((v) => v.id)
   const compat = j<{
     voices: string[]
@@ -185,26 +185,6 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
     if (!styleById.has(s)) err(d('compat.json'), `override for unknown style ${s}`)
     for (const v of Object.keys(row))
       if (!voices.includes(v)) err(d('compat.json'), `${s}: unknown voice ${v}`)
-  }
-
-  const bans = j<{
-    base: Named[]
-    hard: Named[]
-    conditional: Named[]
-    winsBackExamples: Record<string, string[]>
-  }>('bans.json')
-  const winnable = new Set([...bans.base, ...bans.conditional].map((b) => b.id))
-  const hard = new Set(bans.hard.map((b) => b.id))
-  for (const id of duplicates([...bans.base, ...bans.hard, ...bans.conditional].map((b) => b.id))) {
-    err(d('bans.json'), `duplicate id ${id}`)
-  }
-  for (const [s, ids] of Object.entries(bans.winsBackExamples)) {
-    if (!styleById.has(s)) err(d('bans.json'), `winsBackExamples: unknown style ${s}`)
-    for (const id of ids) {
-      if (hard.has(id))
-        err(d('bans.json'), `winsBackExamples.${s}: ${id} is a hard ban and cannot be won back`)
-      else if (!winnable.has(id)) err(d('bans.json'), `winsBackExamples.${s}: unknown ban ${id}`)
-    }
   }
 
   const color = j<
@@ -345,12 +325,6 @@ function checkFragments(
         })
     }
   }
-  const bans = readJson<{ base: Named[]; hard: Named[]; conditional: Named[] }>(
-    'data/bans.json',
-    root,
-  )
-  const winnable = new Set([...bans.base, ...bans.conditional].map((b) => b.id))
-  const hard = new Set(bans.hard.map((b) => b.id))
   for (const [key, f] of all) {
     const [, dim, id] = key.split('/') as [string, string, string]
     const where = `ai/prompts/${key}.md`
@@ -363,8 +337,6 @@ function checkFragments(
     for (const i of checkFragment(where, f, {
       copyVoice: Boolean(style?.copyVoice),
       profession: style?.family === 'profession',
-      winnable,
-      hard,
     }))
       issues.push(i)
   }

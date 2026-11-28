@@ -1887,8 +1887,11 @@ and its fonts`, `the export is deterministic`, `the command writes the folders a
 - **Exports**: each new line kind in PPTX, PDF, SVG and HTML.
 - **Decks**: applying a style writes `doc.theme`, and a PPTX round trip keeps the theme colours and fonts.
 - **UI**: creating with a style, changing style, fine-tuning and undo end to end.
-- The byeskills design core keeps its unit tests (session, palette, compile, specimen) when
-  it moves; the ten profile snapshots stay byte-identical.
+- The byeskills design core keeps its palette unit tests when it moves. Its taste-test engine
+  (session, profile, the STYLE.md and DESIGN.md compiler, specimen and stimuli) was deleted on
+  2026-11-28 with its tests and the ten profile snapshots, because nothing in GladOffice used it;
+  the baseline rules (`ai/prompts/<lang>/base/`) and `data/bans.json` went with it. The commit
+  before the deletion holds their clean-room text, should a STYLE.md export come back.
 
 ## 10. Languages and licences
 
@@ -1898,12 +1901,6 @@ and its fonts`, `the export is deterministic`, `the command writes the folders a
 - Code, style data, option libraries and fragments: MIT; pictures: CC0-1.0, recorded per
   picture. The limited-colour paper and ink values come from yanliudesign/mono-color-skill
   (Apache-2.0), noticed in `packages/stylepick/NOTICE`. New files carry the SPDX line.
-- The baseline rules (`ai/prompts/<lang>/base/*.md`) and `data/bans.json` are GladOffice's own
-  text, written clean-room on 2026-11-28 (owner decision) to replace a rewrite of third-party
-  rules: a writer that never saw the old text or its sources wrote the English from a brief of
-  topics and GladOffice's own design principles; the old and new English share no 8-word run.
-  Every language's bans, SVG check and excluded imagery live in `data/bans.json` (English fills
-  a missing language).
 
 ## 11. Moving from byeskills
 

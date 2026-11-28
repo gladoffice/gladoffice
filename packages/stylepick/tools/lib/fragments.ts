@@ -137,7 +137,6 @@ const LIMITS: Record<string, Record<'zh' | 'words', [number, number]>> = {
   'style-short': { zh: [80, 150], words: [60, 110] },
   // Short fragments with a fifth section (Copy voice, Beyond the convention): DECISIONS B29.
   'style-short-plus': { zh: [100, 200], words: [75, 140] },
-  base: { zh: [150, 400], words: [110, 300] },
   other: { zh: [60, 150], words: [45, 110] },
 }
 
@@ -150,7 +149,7 @@ export interface FragmentIssue {
 export function checkFragment(
   key: string,
   f: Fragment,
-  opts: { copyVoice: boolean; profession: boolean; winnable: Set<string>; hard: Set<string> },
+  opts: { copyVoice: boolean; profession: boolean },
 ): FragmentIssue[] {
   const issues: FragmentIssue[] = []
   const err = (message: string) => issues.push({ where: key, message, level: 'error' })
@@ -176,11 +175,6 @@ export function checkFragment(
       f.swatch.some((c) => !/^#[0-9A-Fa-f]{6}$/.test(c))
     )
       err('swatch needs 3–5 #RRGGBB colours')
-    if (!Array.isArray(f.winsBack)) err('winsBack must be a list (may be empty)')
-    for (const w of f.winsBack ?? []) {
-      if (opts.hard.has(w)) err(`winsBack ${w} is a hard ban and cannot be won back`)
-      else if (!opts.winnable.has(w)) err(`winsBack ${w} is not a ban id`)
-    }
     if (!Array.isArray(f.finish) || !f.finish.length) err('finish must list at least one finish')
     const prompt = f.sections.find((s) => s.key === 'prompt')?.body ?? ''
     // translated patterns are allowed (owner decision, 2026-11-08); {subject} stays once
@@ -192,9 +186,7 @@ export function checkFragment(
   const kind =
     f.dimension === 'style'
       ? `style-${f.tier}${f.tier === 'short' && (opts.copyVoice || opts.profession) ? '-plus' : ''}`
-      : f.dimension === 'base'
-        ? 'base'
-        : 'other'
+      : 'other'
   const [lo0, hi0] = LIMITS[kind]![contentLanguage(f.lang) === 'zh' ? 'zh' : 'words']
   // French runs about 15% longer than English for the same content.
   const [lo, hi] = f.lang === 'fr' ? [lo0, Math.round(hi0 * 1.15)] : [lo0, hi0]
