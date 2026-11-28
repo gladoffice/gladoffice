@@ -40,6 +40,8 @@ export interface SpaceGl {
       object?: { id: string; matrix: Matrix4 }
       /** these objects at these poses (the 3D object kind's poses on the frame, 9.8) */
       poses?: Record<string, MovingSpacePose>
+      /** a direct jump's view of the track (11.1) */
+      jump?: Track
     },
   ): void
   /** whether the object loaded */
@@ -119,7 +121,7 @@ export async function spaceGl(
   const doc = host.ownerDocument
   const bodies = { maps: opts.maps ?? {}, light: opts.light, doc }
   let stage = first
-  let track = firstTrack
+  let current = firstTrack
   const renderer = opts.view?.renderer ?? new WebGLRenderer({ alpha: true, antialias: !opts.light })
   renderer.setClearColor(0x000000, 0)
   renderer.toneMapping = NeutralToneMapping
@@ -183,6 +185,7 @@ export async function spaceGl(
     canvas,
     has: (id) => loaded.some((l) => l.object.id === id),
     draw(t, drawOpts = {}) {
+      const track = drawOpts.jump ?? current
       const w = Math.max(1, host.clientWidth || frame.width)
       const h = Math.max(1, host.clientHeight || frame.height)
       renderer.setPixelRatio(opts.pixelRatio)
@@ -237,7 +240,7 @@ export async function spaceGl(
     },
     async update(next, nextTrack) {
       stage = next
-      track = nextTrack
+      current = nextTrack
       await load()
     },
     dispose() {

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { SpaceStage, StageStop } from '../../types-stage'
 import { REST_DISTANCE } from '../road/camera'
-import { stageTrack } from '../track'
+import { jumpTrack, stageTrack } from '../track'
 import { apply } from '@gladoffice/scene3d-core/mat4'
 import { placeMatrix, viewMatrix } from '../view'
 import { pathLengths, spaceCameraAt } from './path'
@@ -76,6 +76,22 @@ describe('space boards and views', () => {
     expect(spacePlanes(fade, 0).map((s) => s.index)).toEqual([0])
     const mid = spacePlanes(fade, 0.5)
     expect(mid.every((s) => s.opacity === 0 || s.opacity < 1)).toBe(true)
+  })
+
+  it('a space jump flies straight between the two views and rises on a long one', () => {
+    const track = stageTrack(space(), refs(4), frame)
+    const jump = jumpTrack(track, 0, 3)
+    const mid = spaceShot(jump, 1.5).camera
+    // halfway between the eyes (z 1407 and −7593), backed away and up by 0.35 × 9000
+    close(mid.eye, [0, 1575, (REST_DISTANCE - 9000 + REST_DISTANCE) / 2 + 3150], 3)
+    close(mid.target, [0, 0, -4500], 6)
+    // the ends are the two stops' views; the driver's path through b and c never rises
+    close(spaceShot(jump, 0).camera.eye, [0, 0, REST_DISTANCE])
+    close(spaceShot(jump, 3).camera.eye, [0, 0, -9000 + REST_DISTANCE])
+    expect(spaceShot(track, 1.5).camera.eye[1]).toBeCloseTo(0)
+    // the planes keep the leaving and the arriving boards, by their own indices
+    const shown = spacePlanes(jump, 1.5).map((p) => p.index)
+    expect(shown).toEqual(expect.arrayContaining([3]))
   })
 
   it('a board behind the camera or turned away does not show', () => {

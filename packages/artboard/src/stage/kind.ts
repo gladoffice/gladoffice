@@ -27,8 +27,11 @@ export interface StageFrame {
 export interface StageLayer {
   /** the assets the layer needs are loaded */
   ready: Promise<void>
-  /** draw the stage at driver t; `moving` while the driver changes (the hero walks) */
-  draw(t: number, moving?: boolean): void
+  /**
+   * draw the stage at driver t; `moving` while the driver changes (the hero walks); `jump`:
+   * a direct kind's jump view (docs/spec/slides-stage.md, 11.1), read with `span`
+   */
+  draw(t: number, moving?: boolean, jump?: Track): void
   resize(width: number, height: number): void
   /** the stage was edited */
   update(stage: Stage, track: Track): void
@@ -60,8 +63,24 @@ export interface StageKindModule {
     t: number,
     size: { width: number; height: number },
   ): Promise<string>
-  /** which stops' contents show at t and how (2.4) */
+  /** which stops' contents show at t and how (2.4); a direct jump passes its jump view (11.1) */
   planes(track: Track, t: number): PlaneShot[]
+}
+
+/**
+ * The move t is in: stops a and b and the eased progress u from a to b. On a jump view
+ * (docs/spec/slides-stage.md, 11.1) within the jump that is the whole jump, from its lower stop
+ * to its higher one; elsewhere the two stops around t.
+ */
+export function span(track: Track, t: number): { a: number; b: number; u: number } {
+  const jump = track.jump
+  if (jump) {
+    const a = Math.min(jump.from, jump.to)
+    const b = Math.max(jump.from, jump.to)
+    if (t >= a && t <= b && b > a) return { a, b, u: (t - a) / (b - a) }
+  }
+  const [a, b] = between(track, t)
+  return { a, b, u: a === b ? 0 : Math.min(1, Math.max(0, t - a)) }
 }
 
 /** the stop indices around t: the one at or before it and the next (a and b of a move) */

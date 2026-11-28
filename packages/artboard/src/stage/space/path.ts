@@ -6,6 +6,7 @@
  */
 import type { Vec3 } from '../../types-stage-space'
 import type { ResolvedStop } from './resolve'
+import { REST_DISTANCE } from '../road/camera'
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 const dist = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
@@ -83,6 +84,38 @@ function globeFlight(a: ResolvedStop, b: ResolvedStop, u: number): SpaceCamera |
     eye: at(oa.radius + alt),
     target: at(oa.radius),
     up,
+    fov: a.view.fov + (b.view.fov - a.view.fov) * u,
+    roll: turnTo(a.view.roll, b.view.roll, u),
+  }
+}
+
+/** a long jump's rise: the eye backs away by this share of the distance, at most JUMP_RISE_MAX */
+export const JUMP_RISE = 0.35
+export const JUMP_RISE_MAX = 8 * REST_DISTANCE
+
+/**
+ * The camera at progress u of a direct jump from stop a to stop b (docs/spec/slides-stage.md,
+ * 11.1): the eye and the target straight between the two views, the eye backing away from what
+ * it looks at (and up by half as much) by `min(0.35 · d, 8 · D) · sin(π u)`; two city stops over
+ * the same globe fly its great circle
+ */
+export function spaceJumpCamera(a: ResolvedStop, b: ResolvedStop, u: number): SpaceCamera {
+  if (u <= 0) return { ...a.view, up: a.up }
+  if (u >= 1) return { ...b.view, up: b.up }
+  const flight = globeFlight(a, b, u)
+  if (flight) return flight
+  const mix = (p: Vec3, q: Vec3) => [0, 1, 2].map((k) => p[k]! + (q[k]! - p[k]!) * u) as Vec3
+  const eye = mix(a.view.eye, b.view.eye)
+  const target = mix(a.view.target, b.view.target)
+  const rise =
+    Math.min(JUMP_RISE * dist(a.view.eye, b.view.eye), JUMP_RISE_MAX) * Math.sin(Math.PI * u)
+  const back = same(eye, target)
+    ? ([0, 0, 1] as Vec3)
+    : unit([0, 1, 2].map((k) => eye[k]! - target[k]!) as Vec3)
+  return {
+    eye: [eye[0] + back[0] * rise, eye[1] + back[1] * rise + rise / 2, eye[2] + back[2] * rise],
+    target,
+    up: mix(a.up, b.up),
     fov: a.view.fov + (b.view.fov - a.view.fov) * u,
     roll: turnTo(a.view.roll, b.view.roll, u),
   }

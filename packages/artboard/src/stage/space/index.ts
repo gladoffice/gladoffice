@@ -75,17 +75,19 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
   }
   size(frame.width, frame.height)
 
+  /** a direct jump's view of the track while one plays (11.1) */
+  let jump: Track | undefined
   const paint = () => {
     if (gone || lastT === null) return
     const ctx = canvas.getContext('2d') as Ctx2D | null
     if (ctx) {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       if (draw && hasField(space))
-        paintSpace(draw, ctx, space, current, lastT, canvas.width, canvas.height, {
+        paintSpace(draw, ctx, space, jump ?? current, lastT, canvas.width, canvas.height, {
           light: frame.light,
         })
     }
-    gl?.draw(lastT, { still: frame.reduced })
+    gl?.draw(lastT, { still: frame.reduced, jump })
     placeBoards()
   }
 
@@ -166,8 +168,9 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
 
   const layer: StageLayer = {
     ready,
-    draw(t) {
+    draw(t, _moving, jumpView) {
       lastT = frame.reduced ? Math.round(t) : t
+      jump = frame.reduced ? undefined : jumpView
       paint()
     },
     resize(width, height) {

@@ -89,11 +89,14 @@ export function mountModelLayer(
 
   const layer: StageLayer = {
     ready: frame.mode === 'show' ? startLive() : Promise.resolve(),
-    draw(next) {
+    draw(next, _moving, jump) {
       t = next
       showPoster()
+      // a jump goes straight from the leaving pose to the arriving one (11.1)
       live?.draw(
-        poseAt(space(track), frame.reduced ? nearest(track, t) : t, { light: frame.light }),
+        poseAt(space(jump ?? track), frame.reduced ? nearest(track, t) : t, {
+          light: frame.light,
+        }),
       )
     },
     resize() {

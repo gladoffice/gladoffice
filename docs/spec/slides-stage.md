@@ -35,6 +35,8 @@ interface StageStop {
   posterOf?: string // model: the pose key the poster was drawn for; another key: stale
   bend?: number // road: the billboard's sideways place, -1 … 1 of the road's half width; absent 0
   rise?: number // road: the billboard's height above the course's start, units, -3000 … 3000; absent 0
+  camera?: true // a camera stop: a framing with no board of its own (11.2)
+  reveal?: true // zoom reveal: the stop's content fades in as the camera arrives (11.3)
 }
 
 interface StageBase {
@@ -170,8 +172,7 @@ fourth, in **eased** progress.
 - **Slides:** `t` is the slide index plus the transition's progress: going from stop `a` to
   stop `b` over `moveDuration(track, a, b)` ms, `t = a + (b − a) · ease(elapsed / duration)`
   (`moveT`). Going back plays the same move backwards (`t` falls). A jump of more than one
-  stop (a slide number typed, Home, End, a link) is one move straight over the distance with
-  the arriving stop's duration and ease, at most 1.6 times its duration.
+  stop (a slide number typed, Home, End, a link, a board clicked) is section 11.1.
 - **Websites:** `t` is scroll progress over the page's sections (`scrollT`): with `top[i]`
   the scroll position at which section `i`'s top reaches the viewport's top (clamped to the
   page's scroll range), `t = i + (scroll − top[i]) / (top[i+1] − top[i])` between two
@@ -927,7 +928,7 @@ Engine (`packages/artboard/src/stage/*.test.ts`):
 - `the track puts each stop at the sum of the gaps before it, with each kind's defaults`
 - `a new slide is a stop at once and a deleted one takes its stop and items with it`
 - `moveT eases t from one stop to the next over the arriving stop's duration and back`
-- `a jump of several stops is one move at most 1.6 times the arriving duration`
+- jumps of several stops: 11.5
 - `scrollT maps a page's scroll to t over its sections' tops`
 - `reduced motion cuts: t goes straight to the arriving stop`
 - `sanitizeStage clamps numbers, drops stray stops, foreign assets and outside references`
@@ -1494,3 +1495,153 @@ E2E: `a canvas deck plays in Present: the camera frames the next board`
 (`e2e/web/canvas-site-stage.spec.ts`, with the website template on its own branch).
 Templates: `presentation-spare-cuff-repair-tag`, `presentation-brindlewash-penny-ferry` and
 `website-common-rafter`.
+
+## 11. Every kind: jumps, camera stops, zoom reveal, boards in view
+
+Owner decisions, 2026-11-28 (Alpha). Shared by every kind; a kind adds only what it says
+here. A sixth kind (`fixed`, being built on its own branch) hooks in as 11.1 says.
+
+### 11.1 Jumps
+
+A **jump** is a move of more than one stop: a slide number typed and Enter, Home, End, a
+link (to a chosen slide or a slide step, editors/design-editing.md, Slide links), a board
+clicked (11.4), Last Viewed, a zoom. Every jump plays a real move; going back plays it in
+reverse (time reversed, as 2.1). Decks without a stage keep their page transition; websites
+and videos are continuous already and do not change. Reduced motion cuts, as every move.
+
+- **Two ways, by kind** (`jumpWay(kind)`, `stage/driver.ts`):
+  - **direct** (`model`, `space`, `fixed`): the camera goes straight from the leaving stop's
+    state to the arriving one's, past nothing between. The host plays the jump on the
+    track's **jump view** (`jumpTrack(track, from, to)`, `stage/track.ts`: the same stops,
+    `jump: { from, to }`), so the driver still runs from `from` to `to` and every plane keeps
+    its stop index; a kind reads the move it is in with `span(track, t)` (`stage/kind.ts`:
+    `{ a, b, u }`, on a jump view `a = from`, `b = to`, `u = (t − from) / (to − from)`),
+    and the layer gets the jump as `draw(t, moving, jump)`. The model: the leaving pose to the
+    arriving pose by the arriving stop's motion, the turn by the shortest slerp, the slides
+    cross-fading (`model` planes). The space: the eye and the target straight between the two
+    stops' views, with a **rise**: the eye backs away from what it looks at and up by
+    `min(0.35 · d, 8 · D) · sin(π u)` (`d` the distance between the two eyes, `D` the rest
+    distance; half of it up), so a long jump sees the world on its way; the fov and roll as
+    a move's; two city stops over the same globe fly its great circle (9.3); the objects
+    travel from their pose at the leaving stop to the arriving one's; the light field's
+    travel goes straight between the two places. A `fixed` kind tweens its state straight
+    from `from` to `to` by `u` (its draw and planes read `span`).
+  - **in sequence** (`strip`, `road`, `canvas`): the camera passes every stop between, as one
+    run: the strip's hero walks and jumps every item on the way, the road drives along the
+    road, the canvas passes over the boards between (10.3, a zoom-out bump on each segment).
+    The driver crosses the stops' indices; nothing of the kind changes.
+- **Time** (`moveDuration`, `moveT`): a jump never lasts longer than **2.5 s**
+  (`JUMP_MAX`). Direct, and the canvas: one move of the arriving stop's duration × 1.6, at
+  most 2.5 s, eased by its ease (the canvas's rule of 10.3 kept). Strip and road: the moves
+  on the way keep their order and their shares: the run lasts the sum of their durations,
+  at most 2.5 s (each move compressed by the same factor), its progress eased once by the
+  arriving stop's ease (it leaves and arrives smoothly and does not stop at the stops between)
+  and spent over the moves in proportion to their own durations.
+- **Where:** the show (`StageShow.move`), the presenter view and the audience window, Preview
+  transition, and an exported deck's runtime (`gladoffice:slide`) all go through
+  `playStageMove`, which picks the jump view and the time; nothing else plays moves.
+- **Keys** stay PowerPoint's (design-slide-tools.md, Slide show): a number and Enter, Home
+  and End, the wheel; they and links already go through the show's one `go`, so every one of
+  them jumps with the stage. No new key.
+- **For the `fixed` kind** (its branch): add `'fixed'` to `DIRECT_JUMP` in `stage/driver.ts`
+  (or nothing, it is already listed by name); read the move with `span(track, t)` in
+  `draw` and `planes` instead of `between` and `t − a`; nothing else.
+
+### 11.2 Camera stops
+
+A **camera stop** is a stop with no board of its own, only a framing of the camera: back to
+the overview between topics (without a copy of a board), a detail of a picture or a
+decoration, a pause that frames two topics. Data: `StageStop.camera?: true`.
+
+- **In the deck** a camera stop is a slide like any other (in the rail, the sorter, the
+  ribbon, hidden or not, reordered, linked to, a number to type), made with no content of its
+  own; its thumbnail is the stage's still at its stop (2.3). Whatever the author still puts
+  on it shows over the stage, as any slide's content.
+- **Canvas:** the stop's `boards[id]` is the camera's frame (its place, turn and size), and
+  nothing is drawn for it: no card, no plane, no picture in the map but a dashed frame. A
+  camera stop without a frame frames the **overview**: the box of every other board (their
+  turned corners), 5 % margin, turn 0. Boards after it that have no place of their own lie
+  below the last board, not below the camera stop (10.2). PowerPoint: its slide is the
+  plane picture under its camera with Morph, as every slide's (10.6).
+- **Space:** the stop's `view` is the camera; no board stands for it and no plane shows. A
+  camera stop without a view frames the overview: looking at the centre of every other
+  board, from above its front (the eye along `(0, 0.5, 1)`, normalised) at the distance that
+  fits the farthest board's corner in the fov. A camera stop with a `globe` is a city stop
+  without a board. Boards after it without a place stand ahead of the last board.
+- **Strip, model, road:** the flag changes nothing; a slide with no content is already a
+  camera stop there (the strip's hero walks to it, the model takes its pose, the road stops
+  before an empty billboard).
+- **Websites:** a section with no content is a scroll stop; nothing else. **Video:** a scene
+  with no content. **Phone stills, PNG, PDF:** the stage's still at the stop.
+- **The editor** (canvas, Stage mode): the overview map's **Add camera stop here** adds a
+  slide after the current one, with no content (no layout placeholders), as a camera stop
+  whose frame is what the map shows (one undo step); the map draws it as a dashed frame the
+  board handles move, scale and turn (one undo step a drag). The ops: `setStageStop`
+  takes `camera` (`true`, or `null` to clear).
+
+### 11.3 Zoom reveal
+
+A per-stop option: `StageStop.reveal?: true`. With it, that stop's slide content is hidden
+while the camera is far from the stop and fades in as the camera comes to it, driven by the
+camera's place, never by a clock.
+
+- **What reveals:** every element of the slide (a website: of the section) except those that
+  stay: by default an element whose `role` is `title` or `heading`, or whose `placeholder` is
+  `title`, `heading` or `heading2`, stays visible; an element's own `reveal` (`true`: it
+  reveals; `false`: it stays) overrides the default (the ops' `setElement` takes it; no UI in
+  Alpha). The fill and the stage itself always show.
+- **How much** (`revealAt(track, t, i)`, `stage/reveal.ts`, pure): with `d` the camera's
+  distance to stop i in the driver's own units (`|t − i|`: the driver is the camera's place
+  along its path in every kind, so in a canvas or a space it is the zoom and the distance, on
+  a road or a strip the approach), the content shows `1 − smoothstep(0.1, 0.5, d)`: whole
+  within a tenth of a move of the stop, gone from half a move away. In a direct jump (11.1)
+  `d` is measured on the jump (`1 − u` for the arriving stop, `u` for the leaving one) and
+  a stop between is far (0). A revealing element's opacity is its own × that.
+- **Where:** the show's planes (`StagePlanes`, a page drawn through `revealPage(page, r)`),
+  so the overview of a camera stop shows the other boards' titles and the rest fades in as
+  the camera arrives; at rest on its own stop a slide is whole. The editor's canvas and
+  Stage mode show everything (the author edits it). **Website:** the runtime sets each
+  revealing element's opacity from the scroll's `t` (the export marks them
+  `data-stage-reveal` with their own opacity); reduced motion: whole once the section is in
+  view. **Video:** follows the frame's `t` (the moving slides drawn as their kept part and
+  their revealing part at `r`). **Phone stills, PNG, PDF, print, thumbnails:** whole.
+  **PowerPoint:** each revealing element of a slide whose stop reveals gets an entrance
+  **Fade** "With Previous" first in the slide's timeline (an element that already has an
+  entrance effect keeps its own).
+- **UI:** one checkbox, **Zoom reveal**, in the transition chip's panel of the stop (4.1;
+  the stop's panel every kind has). One undo step.
+
+### 11.4 Boards in view
+
+- **At rest the show lays out the other stops' planes in view** (`planes(track, i)` without
+  stop i itself), not only during a move, so a camera stop's overview, or a stop that sees
+  other boards, shows their slides (with zoom reveal, their titles).
+- **A click on one of them flies there** (a jump, 11.1) when the current slide has no element
+  under the pointer; a click elsewhere moves on as before (a click on the current slide
+  advances). **Previous** (←, Page Up, P, Backspace, the wheel up) then comes back along the
+  boards visited by clicks, one at a time; any other move forgets that path. Escape still
+  ends the show (PowerPoint's). No overview key in Alpha.
+
+### 11.5 Acceptance
+
+`stage/*.test.ts` unless named:
+
+- `a direct jump goes straight from the leaving stop to the arriving one in at most 2.5 s` (`driver.test.ts`, `play.test.ts`)
+- `a strip or road jump plays the moves on the way in order, compressed to at most 2.5 s, and back in reverse` (`driver.test.ts`)
+- `a canvas jump passes over the boards between in one move at most 1.6 times the arriving duration` (`driver.test.ts`)
+- `a model jump slerps the shortest way from the leaving pose to the arriving one` (`model/motion.test.ts`)
+- `a space jump flies straight between the two views and rises on a long one` (`space/camera.test.ts`)
+- `a space jump moves the objects from the leaving pose to the arriving one` (`space/motion.test.ts`)
+- `a jump in the show plays one move on the jump view` (`components/show/StageShow.test.ts`)
+- `a canvas camera stop draws no card, frames its box, and frames the overview without one` (`canvas/camera.test.ts`)
+- `boards after a camera stop lie below the last board` (`canvas/camera.test.ts`)
+- `a space camera stop shows no board and frames the overview without a view` (`space/camera.test.ts`)
+- `Add camera stop here adds an empty slide framed as the map shows, one undo step` (`components/stage/canvas/Panel.test.ts`)
+- `zoom reveal hides a stop's content far from it and shows it whole at the stop; titles stay` (`reveal.test.ts`)
+- `zoom reveal measures a direct jump on the jump` (`reveal.test.ts`)
+- `the show draws the other boards in view at rest, revealing by the camera` (`components/show/StageShow.test.ts`)
+- `a click on another board in the show flies there and Previous comes back` (`dialogs/PresentMode.controls.test.ts`)
+- `a revealing element gets a fade entrance in PowerPoint` (`pptx.test.ts`)
+- `an exported website reveals a stop's content with the scroll` (`site/runtime.test.ts`)
+- `the Zoom reveal checkbox sets the stop's reveal in one undo step` (`components/stage/stage-mode.test.ts`)
+- E2E (`e2e/web/slides-stage.spec.ts`, Chromium): `typing a slide number on a stage deck flies there`, `a canvas camera stop shows the overview and a click flies to a board`

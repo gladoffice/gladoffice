@@ -2,8 +2,8 @@
 // One camera move from stop to stop (docs/spec/slides-stage.md, 2.4): a frame loop that
 // eases the driver, draws the layer and hands the host the planes to lay out.
 import type { PlaneShot, StageKindModule, StageLayer } from './kind'
-import { moveDuration, moveT } from './driver'
-import type { Track } from './track'
+import { jumpWay, moveDuration, moveT } from './driver'
+import { jumpTrack, type Track } from './track'
 
 export interface StageMove {
   track: Track
@@ -28,14 +28,19 @@ export function playStageMove(move: StageMove): Promise<void> {
   const { track, kind, layer, from, to } = move
   const opts = { reduced: move.reduced }
   const duration = moveDuration(track, from, to, opts)
+  // a direct kind plays a jump of several stops on the jump view (docs/spec/slides-stage.md, 11.1)
+  const jump =
+    Math.abs(to - from) > 1 && jumpWay(track.kind) === 'direct'
+      ? jumpTrack(track, from, to)
+      : undefined
   const start = now()
   return new Promise((resolve) => {
     const step = () => {
       const elapsed = now() - start
       const done = elapsed >= duration || move.signal?.aborted === true
       const t = done && !move.signal?.aborted ? to : moveT(track, from, to, elapsed, opts)
-      layer.draw(t, !done)
-      move.onPlanes(kind.planes(track, t), t)
+      layer.draw(t, !done, done ? undefined : jump)
+      move.onPlanes(kind.planes(!done && jump ? jump : track, t), t)
       if (done) resolve()
       else frame(step)
     }
