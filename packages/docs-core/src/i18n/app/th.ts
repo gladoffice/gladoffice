@@ -84,7 +84,7 @@ export const th = {
   appExportPdf: 'ส่งออก PDF',
   appExportHtmlSingle: 'HTML (ไฟล์เดียว)',
   appExportHtmlFolder: 'HTML (โฟลเดอร์เว็บไซต์ .zip)',
-  appExportHtmlTitle: 'Export HTML',
+  appExportHtmlTitle: 'ส่งออก HTML',
   appExportHtmlFontUnavailable:
     'ไม่สามารถฝังฟอนต์ของเอกสารได้ รอให้ฟอนต์โหลดเสร็จ แล้วส่งออกอีกครั้ง',
   appExportPdfFailed: 'ส่งออก PDF ไม่สำเร็จ: {error}',
@@ -567,10 +567,10 @@ export const th = {
     '* ฟอนต์นี้น่าจะไม่มีสัญญาอนุญาตแบบเปิด คุณมีหน้าที่ตรวจสอบว่าคุณมีสิทธิ์ฝังฟอนต์นี้',
   appFontEmbedStarDetails:
     'ฟอนต์บางแบบอนุญาตให้ฝังเพื่อดูเท่านั้นหรือไม่อนุญาตให้ฝังเลย ในกรณีนี้ Word และ PowerPoint อาจเปิดไฟล์ในโหมดอ่านอย่างเดียวหรือไม่ใช้ฟอนต์นั้น',
-  appFontEmbedScope: 'How much of each font',
-  appFontEmbedScopeFont: 'Whole font',
-  appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeCharacters: 'Used characters',
+  appFontEmbedScope: 'ขอบเขตการฝังฟอนต์',
+  appFontEmbedScopeFont: 'ฟอนต์แบบเต็ม',
+  appFontEmbedScopeSlices: 'ช่วงอักขระที่ใช้',
+  appFontEmbedScopeCharacters: 'เฉพาะอักขระที่ใช้',
   appDocInfo: 'ข้อมูล',
   appDocInfoTitle: 'ชื่อเรื่อง',
   appDocInfoAuthor: 'ผู้เขียน',

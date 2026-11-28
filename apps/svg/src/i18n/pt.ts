@@ -388,10 +388,10 @@ export default {
     '* É provável que esta fonte não tenha uma licença aberta. É sua responsabilidade ter permissão para incorporá-la.',
   'fontEmbed.starDetails':
     'Algumas fontes só podem ser incorporadas para visualização, e outras não podem ser incorporadas. Nesses casos, o Word e o PowerPoint podem abrir o arquivo em modo somente leitura ou não usar a fonte.',
-  'fontEmbed.scope': 'How much of each font',
-  'fontEmbed.scope.font': 'Whole font',
-  'fontEmbed.scope.slices': 'Used slices',
-  'fontEmbed.scope.characters': 'Used characters',
+  'fontEmbed.scope': 'Parte de cada fonte a incorporar',
+  'fontEmbed.scope.font': 'Fonte inteira',
+  'fontEmbed.scope.slices': 'Faixas de caracteres usadas',
+  'fontEmbed.scope.characters': 'Caracteres usados',
 
   'toast.openFailed': 'Não foi possível abrir esse arquivo.',
   'toast.importLottieFailed': 'Não foi possível importar esse arquivo do Lottie.',

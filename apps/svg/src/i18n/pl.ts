@@ -390,10 +390,10 @@ export default {
     '* Ta czcionka prawdopodobnie nie ma otwartej licencji. Odpowiadasz za to, by mieć prawo do jej osadzenia.',
   'fontEmbed.starDetails':
     'Niektóre czcionki można osadzać tylko do wyświetlania, a innych nie można osadzać wcale. Word i PowerPoint mogą wtedy otworzyć plik tylko do odczytu lub pominąć czcionkę.',
-  'fontEmbed.scope': 'How much of each font',
-  'fontEmbed.scope.font': 'Whole font',
-  'fontEmbed.scope.slices': 'Used slices',
-  'fontEmbed.scope.characters': 'Used characters',
+  'fontEmbed.scope': 'Zakres osadzania każdej czcionki',
+  'fontEmbed.scope.font': 'Cała czcionka',
+  'fontEmbed.scope.slices': 'Użyte zakresy znaków',
+  'fontEmbed.scope.characters': 'Użyte znaki',
 
   'toast.openFailed': 'Nie udało się otworzyć tego pliku.',
   'toast.importLottieFailed': 'Nie udało się zaimportować tego pliku Lottie.',

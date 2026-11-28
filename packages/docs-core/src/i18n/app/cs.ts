@@ -84,7 +84,7 @@ export const cs = {
   appExportPdf: 'Exportovat PDF',
   appExportHtmlSingle: 'HTML (jeden soubor)',
   appExportHtmlFolder: 'HTML (složka webu .zip)',
-  appExportHtmlTitle: 'Export HTML',
+  appExportHtmlTitle: 'Exportovat HTML',
   appExportHtmlFontUnavailable:
     'Nepodařilo se vložit jedno z písem dokumentu. Počkejte, až se písma načtou, a pak export opakujte.',
   appExportPdfFailed: 'Export PDF se nezdařil: {error}',
@@ -573,10 +573,10 @@ export const cs = {
     '* Písmo pravděpodobně nemá otevřenou licenci. Ověřit si, že ho smíte vložit, je na vás.',
   appFontEmbedStarDetails:
     'Některá písma lze vložit jen pro zobrazení, jiná vůbec. Word a PowerPoint pak mohou soubor otevřít jen pro čtení nebo písmo nepoužít.',
-  appFontEmbedScope: 'How much of each font',
-  appFontEmbedScopeFont: 'Whole font',
-  appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeCharacters: 'Used characters',
+  appFontEmbedScope: 'Rozsah vložení písma',
+  appFontEmbedScopeFont: 'Celé písmo',
+  appFontEmbedScopeSlices: 'Potřebné rozsahy znaků',
+  appFontEmbedScopeCharacters: 'Použité znaky',
   appDocInfo: 'Informace',
   appDocInfoTitle: 'Název',
   appDocInfoAuthor: 'Autor',

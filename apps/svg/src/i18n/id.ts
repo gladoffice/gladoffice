@@ -386,10 +386,10 @@ export default {
     '* Font ini kemungkinan tidak berlisensi terbuka. Anda bertanggung jawab memastikan bahwa Anda berhak menyematkannya.',
   'fontEmbed.starDetails':
     'Beberapa font hanya boleh disematkan untuk ditampilkan, dan ada yang tidak boleh disematkan sama sekali. Word dan PowerPoint mungkin membuka file dalam mode baca saja atau tidak menggunakan font tersebut.',
-  'fontEmbed.scope': 'How much of each font',
-  'fontEmbed.scope.font': 'Whole font',
-  'fontEmbed.scope.slices': 'Used slices',
-  'fontEmbed.scope.characters': 'Used characters',
+  'fontEmbed.scope': 'Cakupan penyematan font',
+  'fontEmbed.scope.font': 'Font utuh',
+  'fontEmbed.scope.slices': 'Rentang yang memuat karakter terpakai',
+  'fontEmbed.scope.characters': 'Hanya karakter yang digunakan',
 
   'toast.openFailed': 'Tidak dapat membuka file tersebut.',
   'toast.importLottieFailed': 'Tidak dapat mengimpor file Lottie tersebut.',

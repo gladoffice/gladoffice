@@ -87,7 +87,7 @@ export const es = {
   appExportPdf: 'Exportar PDF',
   appExportHtmlSingle: 'HTML (archivo único)',
   appExportHtmlFolder: 'HTML (carpeta del sitio web .zip)',
-  appExportHtmlTitle: 'Export HTML',
+  appExportHtmlTitle: 'Exportar HTML',
   appExportHtmlFontUnavailable:
     'No se pudo incrustar una fuente del documento. Espera a que terminen de cargarse las fuentes y vuelve a exportar.',
   appExportPdfFailed: 'Error al exportar PDF: {error}',
@@ -581,10 +581,10 @@ export const es = {
     '* Es probable que esta fuente no tenga una licencia abierta. Es su responsabilidad contar con permiso para incrustarla.',
   appFontEmbedStarDetails:
     'Algunas fuentes solo permiten incrustarse para su visualización o no lo permiten en absoluto. En esos casos, Word y PowerPoint pueden abrir el archivo en modo de solo lectura o no usar la fuente.',
-  appFontEmbedScope: 'How much of each font',
-  appFontEmbedScopeFont: 'Whole font',
-  appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeCharacters: 'Used characters',
+  appFontEmbedScope: 'Parte de cada fuente que se incrustará',
+  appFontEmbedScopeFont: 'Fuente completa',
+  appFontEmbedScopeSlices: 'Rangos de caracteres usados',
+  appFontEmbedScopeCharacters: 'Caracteres usados',
   appDocInfo: 'Información',
   appDocInfoTitle: 'Título',
   appDocInfoAuthor: 'Autor',

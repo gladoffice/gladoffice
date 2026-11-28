@@ -87,7 +87,7 @@ export const it = {
   appExportPdf: 'Esporta PDF',
   appExportHtmlSingle: 'HTML (file unico)',
   appExportHtmlFolder: 'HTML (cartella del sito web .zip)',
-  appExportHtmlTitle: 'Export HTML',
+  appExportHtmlTitle: 'Esporta HTML',
   appExportHtmlFontUnavailable:
     'Impossibile incorporare un font del documento. Attendi che i font finiscano di caricarsi, poi esporta di nuovo.',
   appExportPdfFailed: 'Esportazione PDF non riuscita: {error}',
@@ -583,10 +583,10 @@ export const it = {
     '* Probabilmente questo font non ha una licenza libera. È tua responsabilità assicurarti di avere il diritto di incorporarlo.',
   appFontEmbedStarDetails:
     'Alcuni font si possono incorporare solo per la visualizzazione, altri non si possono incorporare affatto. Word e PowerPoint potrebbero quindi aprire il file in sola lettura o non usare il font.',
-  appFontEmbedScope: 'How much of each font',
-  appFontEmbedScopeFont: 'Whole font',
-  appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeCharacters: 'Used characters',
+  appFontEmbedScope: 'Parte di ogni font da incorporare',
+  appFontEmbedScopeFont: 'Font intero',
+  appFontEmbedScopeSlices: 'Intervalli di caratteri usati',
+  appFontEmbedScopeCharacters: 'Caratteri usati',
   appDocInfo: 'Info',
   appDocInfoTitle: 'Titolo',
   appDocInfoAuthor: 'Autore',

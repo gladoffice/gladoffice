@@ -380,10 +380,10 @@ export default {
   'fontEmbed.star': '* هذا الخط على الأرجح ليس بترخيص مفتوح. عليك التأكد من أن لديك إذنًا بتضمينه.',
   'fontEmbed.starDetails':
     'تسمح بعض الخطوط بالتضمين للعرض فقط، وبعضها لا يسمح به إطلاقًا. قد يفتح Word وPowerPoint الملف للقراءة فقط أو لا يستخدمان الخط.',
-  'fontEmbed.scope': 'How much of each font',
-  'fontEmbed.scope.font': 'Whole font',
-  'fontEmbed.scope.slices': 'Used slices',
-  'fontEmbed.scope.characters': 'Used characters',
+  'fontEmbed.scope': 'نطاق تضمين كل خط',
+  'fontEmbed.scope.font': 'الخط بالكامل',
+  'fontEmbed.scope.slices': 'نطاقات الأحرف المستخدمة',
+  'fontEmbed.scope.characters': 'الأحرف المستخدمة',
 
   'toast.openFailed': 'تعذّر فتح هذا الملف.',
   'toast.importLottieFailed': 'تعذّر استيراد ملف Lottie هذا.',
