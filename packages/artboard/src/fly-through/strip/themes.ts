@@ -716,7 +716,7 @@ export const STRIP_THEMES: StripTheme[] = [
     pit: '#27a9c6',
     far: 'nature-beach-horizon-layer-back',
     farLift: -0.01,
-    mid: 'nature-beach-layer-mid',
+    mid: 'nature-beach-shoreline-layer-mid',
     front: 'nature-dune-grass',
     lane: ['nature-seashell', 'nature-starfish', 'nature-driftwood'],
     ground: {
