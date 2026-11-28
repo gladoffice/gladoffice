@@ -42,7 +42,7 @@
     ['uranus', 'Uranus|3D space'],
     ['neptune', 'Neptune|3D space'],
   ] as const
-  const NAMES: readonly (readonly [string, MessageKey])[] = [...BODIES, ...PLANETS]
+  const NAMES: readonly (readonly [string, MessageKey, ...unknown[]])[] = [...BODIES, ...PLANETS]
   const POSITION = ['X|3D space', 'Y|3D space', 'Z|3D space'] as const
   const TURN = ['Turn X|3D space', 'Turn Y|3D space', 'Turn Z|3D space'] as const
   const MOTIONS: [StageMotion, MessageKey][] = [
