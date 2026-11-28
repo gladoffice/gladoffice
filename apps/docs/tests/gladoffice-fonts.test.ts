@@ -215,7 +215,9 @@ it('a document naming GladOffice fonts loads them on open and leaves them out of
     { family: 'Montserrat', face: null, sameWidths: false },
   ])
   // the status bar only says the file opened (docs/spec/fonts.md, Font substitution notice)
-  expect(setStatus).toHaveBeenLastCalledWith(translate('en', 'appOpenedFile', { name: 'Fonts.docx' }))
+  expect(setStatus).toHaveBeenLastCalledWith(
+    translate('en', 'appOpenedFile', { name: 'Fonts.docx' }),
+  )
 })
 
 // docs/spec/fonts.md, The math font
