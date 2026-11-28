@@ -103,7 +103,7 @@ function inBlock(rgba: Rgba, p: number, x: number, y: number): boolean {
   return like <= 8
 }
 
-export function median3(rgba: Rgba): Rgba {
+function median3(rgba: Rgba): Rgba {
   const { width, height, data } = rgba
   const out = data.slice()
   const red = new Uint8Array(9)
