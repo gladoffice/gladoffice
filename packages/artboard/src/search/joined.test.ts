@@ -63,7 +63,7 @@ describe('Joined', () => {
     expect(joined.cjk.size).toBe(0)
     for (const step of joined.joinCjk()) void step
     expect([...joined.cjk.keys()].sort()).toEqual([...single.cjk.keys].sort())
-    // a character's bigrams: 生 starts 生日
+    // a character's bigrams: the character for birth starts the word for birthday
     const birth = '生'.charCodeAt(0)
     expect(joined.bigrams.get(birth)).toEqual([0x10000 * (birth + 1) + '日'.charCodeAt(0)])
   })
