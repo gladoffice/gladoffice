@@ -7,7 +7,7 @@ Website text, the prose that appears only on GladOffice's websites (the style de
 
 Text that also ships inside the app or the command-line tool, such as the AI guides and the in-app help, is Apache-2.0 with the code.
 
-Prompts that the Styles site and the app give you to copy, such as the style prompts, are dedicated to the public domain under CC0 1.0 Universal (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/legalcode). Parts adapted from third-party projects keep their licences (packages/stylepick/NOTICE). Check what AI makes from a prompt before you use it, including whether it infringes anyone's rights.
+Prompts that the Styles site and the app give you to copy, such as the style prompts, are dedicated to the public domain under CC0 1.0 Universal (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/legalcode). Check what AI makes from a prompt before you use it, including whether it infringes anyone's rights.
 
 Per-file SPDX notices identify the applicable licence where the format supports comments; JSON package metadata uses licence fields.
 
