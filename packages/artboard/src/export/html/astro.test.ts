@@ -22,7 +22,7 @@ function site(): ArtboardDocument {
   return d
 }
 
-/** the folder as the HTML zip holds it, with a stage's runtime, still and data on Home */
+/** the folder as the HTML zip holds it, with a fly-through's runtime, still and data on Home */
 function folder(): Map<string, string | Uint8Array> {
   const files = folderHtmlFiles(buildHtmlFiles(site(), 'site'))
   const home = files.get('index.html') as string
@@ -30,11 +30,11 @@ function folder(): Map<string, string | Uint8Array> {
     'index.html',
     home.replace(
       '</body>',
-      '<style>.gladoffice-stage{inset:0}</style><script type="application/json" id="gladoffice-stage">{"stops":[{"t":0}]}</script><script type="module" src="js/stage-room.js"></script></body>',
+      '<style>.gladoffice-fly-through{inset:0}</style><script type="application/json" id="gladoffice-fly-through">{"stops":[{"t":0}]}</script><script type="module" src="js/fly-through-room.js"></script></body>',
     ),
   )
-  files.set('js/stage-room.js', 'export const room = {}')
-  files.set('assets/stage-1-1.webp', new Uint8Array([1, 2, 3]))
+  files.set('js/fly-through-room.js', 'export const room = {}')
+  files.set('assets/fly-through-1-1.webp', new Uint8Array([1, 2, 3]))
   files.set('fonts/fonts.css', '@font-face{font-family:Inter;src:url(Inter-400.woff2)}')
   files.set('fonts/Inter-400.woff2', new Uint8Array([4, 5]))
   files.set('css/site.css', `${files.get('css/site.css')}\n.x{background:url(../assets/1.png)}`)
@@ -121,7 +121,7 @@ describe('the Astro project (website-app.md, Export › Astro project)', () => {
     expect(tags.length).toBeGreaterThan(2)
     for (const tag of tags) expect(tag).toContain('is:inline')
     expect(page).toMatch(/<script [^>]*src="js\/site\.js"[^>]*>/)
-    expect(page).toContain('src="js/stage-room.js"')
+    expect(page).toContain('src="js/fly-through-room.js"')
     expect(page).toContain('{"stops":[{"t":0}]}')
     expect(text(files, 'public/js/site.js')).toContain('document.currentScript')
     // the page's own CSS is a module of src/styles; the site's shared CSS reaches public from the root
@@ -134,12 +134,14 @@ describe('the Astro project (website-app.md, Export › Astro project)', () => {
     expect(page).not.toContain('tokens.css')
   })
 
-  it('assets, fonts and the stage runtime move to public unchanged', () => {
+  it('assets, fonts and the fly-through runtime move to public unchanged', () => {
     const source = folder()
     const files = astroProject(source, 'Chair Studio')
     expect(files.get('public/assets/1.png')).toBe(source.get('assets/1.png'))
-    expect(files.get('public/assets/stage-1-1.webp')).toBe(source.get('assets/stage-1-1.webp'))
-    expect(files.get('public/js/stage-room.js')).toBe('export const room = {}')
+    expect(files.get('public/assets/fly-through-1-1.webp')).toBe(
+      source.get('assets/fly-through-1-1.webp'),
+    )
+    expect(files.get('public/js/fly-through-room.js')).toBe('export const room = {}')
     expect(files.get('public/fonts/Inter-400.woff2')).toBe(source.get('fonts/Inter-400.woff2'))
     expect(files.get('public/fonts/fonts.css')).toBe(source.get('fonts/fonts.css'))
     expect(files.has('public/README.md')).toBe(false)

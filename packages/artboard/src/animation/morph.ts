@@ -45,7 +45,7 @@ const TWEENED = ['x', 'y', 'width', 'height', 'rotation', 'opacity'] as const
 /**
  * `from` moved towards `to` by `p` (0–1), as Morph moves a shared element: its box, turn and
  * opacity interpolated linearly; everything else is `from`'s (the fixed camera's tween,
- * docs/spec/slides-stage.md, 13.3)
+ * docs/spec/fly-through.md, 13.3)
  */
 export function morphTween<T extends CanvasElement>(
   from: T,

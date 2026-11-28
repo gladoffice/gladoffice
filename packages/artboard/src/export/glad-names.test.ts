@@ -15,7 +15,7 @@ import { ANIMATION_EFFECTS } from '../template-rules/animation-effects.mjs'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
 import { SHAPES } from '../data/shapes'
 import { effectOf } from '../animation/effects/index'
-import { sanitizeStage } from '../stage/sanitize'
+import { sanitizeFlyThrough } from '../fly-through/sanitize'
 
 const box = { x: 10, y: 10, width: 100, height: 50 }
 const step = { duration: 400, delay: 0, order: 0, trigger: 'auto' }
@@ -125,13 +125,13 @@ describe('names from a growing list', () => {
     expect(notes.resets!.join(' ')).toContain('role')
   })
 
-  it('a stage stop keeps an unknown easing', () => {
-    const stage = sanitizeStage({
+  it('a fly-through stop keeps an unknown easing', () => {
+    const flyThrough = sanitizeFlyThrough({
       kind: 'strip',
       theme: 'meadow',
       stops: { a: { ease: 'future-ease' } },
     })
-    expect(stage?.stops?.a?.ease).toBe('future-ease')
+    expect(flyThrough?.stops?.a?.ease).toBe('future-ease')
   })
 
   it('an unknown effect degrades to an entrance without motion', () => {

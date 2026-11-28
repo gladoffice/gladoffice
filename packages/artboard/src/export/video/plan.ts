@@ -8,7 +8,13 @@ import { buildTimeline, groupEnd, pageContext, type Timeline } from '../../anima
 import { playedTransition } from '../../animation/transition-frame'
 import { documentSeed } from '../../animation/random'
 import { VIDEO_MAX, isVideo, sceneLength } from '../../video/model'
-import { stageMove, stopOf, videoStage, type StageMove, type VideoStage } from './stage-frames'
+import {
+  flyThroughMove,
+  stopOf,
+  videoFlyThrough,
+  type FlyThroughMove,
+  type VideoFlyThrough,
+} from './fly-through-frames'
 
 /** ms between the end of a click build and the next one on a page without its own time */
 export const CLICK_GAP = 1000
@@ -35,9 +41,9 @@ export interface PlannedPage {
   transition?: { effect: string; duration: number; params?: Record<string, unknown> }
   /** the page's compiled timeline (its size and the document's seed, full motion) */
   timeline: Timeline
-  /** a deck with a stage (slides-stage.md, 5): the page's stop, and the move it enters with */
+  /** a deck with a fly-through (fly-through.md, 5): the page's stop, and the move it enters with */
   stop?: number
-  move?: StageMove
+  move?: FlyThroughMove
 }
 
 export interface VideoPlan {
@@ -46,8 +52,8 @@ export interface VideoPlan {
   duration: number
   /** what the notice should say: `morph` (played as a fade) */
   notes: string[]
-  /** a deck's continuous stage: its moves are the transitions (slides-stage.md, 5) */
-  stage?: VideoStage
+  /** a deck's fly-through: its moves are the transitions (fly-through.md, 5) */
+  flyThrough?: VideoFlyThrough
 }
 
 /**
@@ -90,7 +96,7 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
   const seed = documentSeed(doc)
   const notes = new Set<string>()
   const pages: PlannedPage[] = []
-  const stage = videoStage(doc)
+  const flyThrough = videoFlyThrough(doc)
   let start = 0
   for (const index of settings.pages) {
     const page = doc.pages[index]
@@ -104,12 +110,13 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
     if (isVideo(doc) && duration <= 0) break
     const planned: PlannedPage = { index, start, duration, clicks, timeline }
     const tr = page.transition
-    if (stage) {
-      // the stage's move is the transition; a slide's own is kept but not played
-      const stop = stopOf(stage, page.id)
+    if (flyThrough) {
+      // the fly-through's move is the transition; a slide's own is kept but not played
+      const stop = stopOf(flyThrough, page.id)
       const before = pages.at(-1)?.stop
       if (stop >= 0) planned.stop = stop
-      const move = before === undefined ? undefined : stageMove(stage, before, stop, duration)
+      const move =
+        before === undefined ? undefined : flyThroughMove(flyThrough, before, stop, duration)
       if (move) planned.move = move
     } else if (pages.length && tr && tr.duration > 0) {
       if (tr.effect === 'morph') notes.add('morph')
@@ -123,7 +130,7 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
     pages.push(planned)
     start += duration
   }
-  return { pages, duration: start, notes: [...notes], ...(stage ? { stage } : {}) }
+  return { pages, duration: start, notes: [...notes], ...(flyThrough ? { flyThrough } : {}) }
 }
 
 /** frames in a video of `plan` at `fps` (at least one) */
@@ -145,8 +152,8 @@ interface VideoMoment {
     local: number
     params?: Record<string, unknown>
   }
-  /** in a stage's move (slides-stage.md, 5): the move and ms into it */
-  move?: StageMove & { local: number }
+  /** in a fly-through's move (fly-through.md, 5): the move and ms into it */
+  move?: FlyThroughMove & { local: number }
 }
 
 /** ms before a page's end its last frame before a cut shows (inside its time windows) */

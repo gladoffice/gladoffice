@@ -1363,7 +1363,7 @@ their editors` (`e2e/web/template-groups.spec.ts`).
       has any chosen look (OR). Each chosen look is a chip with ✕. The names (`loadLookNames`)
       load when the popover first opens.
       **Groups** (owner decision, 2026-11-27): the looks are listed under seven group headings,
-      always in this order: Fly-through (the stage kinds, below), Layout & composition, Type,
+      always in this order: Fly-through (the fly-through kinds, below), Layout & composition, Type,
       Colour & ground, Pictures, Inspired by, Memes & jokes. Which group a look belongs to is
       data, one map beside the look ids (`LOOK_GROUPS`, `gallery/look-groups.ts`), and a look
       of `looks/looks.json` that is in no group fails a test, so a new look is grouped when it
@@ -1376,21 +1376,21 @@ their editors` (`e2e/web/template-groups.spec.ts`).
       with no headings. The group names are interface strings (`Fly-through|look group`,
       `Layout & composition|look group`, `Type|look group`, `Colour & ground|look group`,
       `Pictures|look group`, `Inspired by|look group`, `Memes & jokes|look group`).
-      **Fly-through** (owner decisions, 2026-11-27): a template with a continuous stage
-      (slides-stage.md; on the document or on a page, any kind) also has one look per kind of
-      its stages, `stage-<kind>` (`stage-strip`, `stage-model`, `stage-road`, and each kind
-      added later), which shows and filters like the other looks, with no look for "any stage".
-      The index build merges them into `looks` from the template's stage data (`stageLooks`,
-      `stage/looks.ts`; never tagged by hand, and the template validator rejects them), and
-      the gallery names them with the Stage mode's names for the kinds (`STAGE_KIND_NAMES`,
+      **Fly-through** (owner decisions, 2026-11-27): a template with a fly-through
+      (fly-through.md; on the document or on a page, any kind) also has one look per kind of
+      its fly-throughs, `fly-through-<kind>` (`fly-through-strip`, `fly-through-model`, `fly-through-road`, and each kind
+      added later), which shows and filters like the other looks, with no look for "any fly-through".
+      The index build merges them into `looks` from the template's fly-through data (`flyThroughLooks`,
+      `fly-through/looks.ts`; never tagged by hand, and the template validator rejects them), and
+      the gallery names them with the Fly-through mode's names for the kinds (`FLY_THROUGH_KIND_NAMES`,
       translated with the interface) as the look files do not hold them. Acceptance: `every
 look of the vocabulary is in exactly one group, and every grouped look exists`, `lists the
-looks under headings in the fixed order, most used first within a group`, `a stage gives its
-template one look per kind; no stage, none`, `names the stage looks with the Stage mode names,
+looks under headings in the fixed order, most used first within a group`, `a fly-through gives its
+template one look per kind; no fly-through, none`, `names the fly-through looks with the Fly-through mode names,
 and filters by them` (`packages/artboard/src/gallery/looks.test.ts`), `a look group heading
 chooses its looks together, and shows when all of them are chosen`
-      (`packages/artboard/src/gallery/filters.test.ts`), `the Looks filter has a look per stage
-kind that keeps that kind's stage templates`
+      (`packages/artboard/src/gallery/filters.test.ts`), `the Looks filter has a look per fly-through
+kind that keeps that kind's fly-through templates`
       (`packages/templates/src/gallery.integration.test.ts`); end to end (Chromium,
       `e2e/web/template-filters.spec.ts`): `a Looks group heading chooses all its looks`.
     - **Use** (owner decision, 2026-11-01; template-semantics.md, Uses): a "Use" button (with
@@ -1670,12 +1670,12 @@ from the address and reports changes`, `the tag filter shows as a removable chip
       `the gallery category lists are links to their filtered addresses`
       (`packages/artboard/src/gallery/filters.test.ts`).
 
-    - **Preview pages with a stage** (owner report, 2026-11-27). The preview draws every page
-      as the editor's page strip does: a page of a template with a continuous stage (a
-      website page's, a deck's; slides-stage.md) shows the stage's still at its stop behind
-      its elements, light in the page strip (`templateShot`, `stage/shot.ts`). Acceptance:
-      `a stage template's preview page draws its stage still` (`stage/shot.test.ts`), Chromium
-      `e2e/web/template-preview-stage.spec.ts`.
+    - **Preview pages with a fly-through** (owner report, 2026-11-27). The preview draws every page
+      as the editor's page strip does: a page of a template with a fly-through (a
+      website page's, a deck's; fly-through.md) shows the fly-through's still at its stop behind
+      its elements, light in the page strip (`templateShot`, `fly-through/shot.ts`). Acceptance:
+      `a fly-through template's preview page draws its fly-through still` (`fly-through/shot.test.ts`), Chromium
+      `e2e/web/template-preview-fly-through.spec.ts`.
 
     - **Preview facts** (owner decision, 2026-11-02). A preview's facts are Size, Pages,
       Language (when the template has one) and **Uses**: the template's use cases (`uses`,

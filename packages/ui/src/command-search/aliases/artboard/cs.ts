@@ -119,6 +119,6 @@ export default {
   'file.saveAsTemplate': 'uložit jako šablonu, moje šablony, znovu použít návrh',
   'file.siteSettings':
     'nastavení webu, název stránky, popis, náhledový obrázek, favicon, jazyk, seo',
-  'panel.status.stage':
+  'panel.status.fly-through':
     'režim scény, souvislá scéna, pohyb kamery, scéna za snímky, 3d objekty, plošinovka',
 }

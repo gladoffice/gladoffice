@@ -5,7 +5,7 @@
  * both call these, so a batch export writes what the dialog writes. The heavy writers load
  * on use.
  */
-import { pageShot } from '../stage/shot'
+import { pageShot } from '../fly-through/shot'
 import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import type { ArtboardDocument, ColorScheme, DocKind, Page } from '../types'
@@ -43,7 +43,7 @@ export const pagePicture = (doc: ArtboardDocument, index: number, opts: PictureO
     {
       format: opts.format,
       number: index + 1,
-      stage: pageShot(doc, page, 'still'),
+      flyThrough: pageShot(doc, page, 'still'),
       ...(opts.scale ? { scale: opts.scale } : {}),
       ...(opts.quality !== undefined ? { quality: opts.quality } : {}),
       ...(opts.fonts ? { fonts: opts.fonts } : {}),

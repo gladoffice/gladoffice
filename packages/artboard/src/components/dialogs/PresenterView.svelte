@@ -12,7 +12,7 @@
   import { hiddenNext, pageHeight, showOrder, stepShown } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
-  import { pageShot } from '../../stage/shot'
+  import { pageShot } from '../../fly-through/shot'
   import { toast } from '../overlays.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
@@ -365,7 +365,7 @@
                 width={show.doc.width}
                 {height}
                 number={nextIndex + 1}
-                stage={pageShot(show.doc, next, 'still')}
+                flyThrough={pageShot(show.doc, next, 'still')}
               />
             </div>
           </div>
@@ -430,7 +430,7 @@
           height={pageHeight(show.doc, p)}
           targetWidth={96}
           number={i + 1}
-          stage={pageShot(show.doc, p, 'still', true)}
+          flyThrough={pageShot(show.doc, p, 'still', true)}
         />
       </button>
     {/each}

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Makes a GLB lighter by re-encoding its pictures (docs/spec/slides-stage.md, 4.1, Lighter
+ * Makes a GLB lighter by re-encoding its pictures (docs/spec/fly-through.md, 4.1, Lighter
  * library models): each embedded picture at most `max` px a side, JPEG where it is opaque
  * and PNG where it has transparency, kept only when smaller than it was. Geometry, materials,
  * animations and everything else stay as they are. Our own code over ImageMagick, a tool of

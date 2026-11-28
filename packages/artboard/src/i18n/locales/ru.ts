@@ -3015,31 +3015,31 @@ export default {
   Tunnel: 'Туннель',
   Orbit: 'Орбита',
   Dust: 'Светящаяся пыль',
-  // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
-  'Stage|continuous stage': 'Сцена',
-  'Stage mode': 'Режим сцены',
-  'Choose a stage': 'Выбрать сцену',
-  'None|stage kind': 'Нет',
+  // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
+  'Fly-through|fly-through': 'Пролёт камеры',
+  'Fly-through mode': 'Режим пролёта камеры',
+  'Choose a fly-through': 'Выберите пролёт камеры',
+  'None|fly-through kind': 'Нет',
   'Preview transition': 'Просмотр перехода',
-  'Stage ribbon': 'Лента сцены',
+  'Fly-through ribbon': 'Лента пролёта камеры',
   'Go to stop {n}': 'К остановке {n}',
   'Drag to change the distance': 'Перетащите, чтобы изменить расстояние',
   'Transition to stop {n}': 'Переход к остановке {n}',
-  'Straight|stage motion': 'По прямой',
-  'Spin 360|stage motion': 'Поворот на 360°',
-  'Bounce|stage motion': 'Отскок',
-  'Burst and reassemble|stage motion': 'Разлёт и сборка',
-  // ── continuous stage: engine (docs/spec/slides-stage.md, 2.4)
-  'The stage moves between slides': 'Сцена движется при смене слайдов',
-  // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
-  'Platformer|stage kind': 'Платформер',
-  'Terrain|platformer stage': 'Ландшафт',
+  'Straight|fly-through motion': 'По прямой',
+  'Spin 360|fly-through motion': 'Поворот на 360°',
+  'Bounce|fly-through motion': 'Отскок',
+  'Burst and reassemble|fly-through motion': 'Разлёт и сборка',
+  // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
+  'The fly-through moves between slides': 'Пролёт камеры служит переходом между слайдами',
+  // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
+  'Platformer|fly-through kind': 'Платформер',
+  'Terrain|platformer fly-through': 'Ландшафт',
   'Meadow|platformer theme': 'Луг',
   'Cave|platformer theme': 'Пещера',
   'Park|platformer theme': 'Парк',
   'Toytown|platformer theme': 'Игрушечный городок',
-  'Ground line|platformer stage': 'Уровень земли',
-  'Hero|platformer stage': 'Герой',
+  'Ground line|platformer fly-through': 'Уровень земли',
+  'Hero|platformer fly-through': 'Герой',
   'Tiles|platformer palette': 'Элементы ландшафта',
   'Props|platformer palette': 'Декорации',
   'Hazards|platformer palette': 'Опасности',
@@ -3054,8 +3054,8 @@ export default {
     'Перетащите элемент на слайд, чтобы разместить его.',
   'Drag to move it; Delete removes it.|platformer item':
     'Перетащите элемент для перемещения или нажмите Delete для удаления.',
-  // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
-  '3D object|stage kind': '3D-объект',
+  // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
+  '3D object|fly-through kind': '3D-объект',
   'Model|3D object': 'Модель',
   'From a file|3D object': 'Из файла',
   'Pick a model for the 3D object|3D object': 'Выбрать модель для 3D-объекта',
@@ -3076,8 +3076,8 @@ export default {
   'Move|3D object gizmo': 'Переместить',
   'Resize|3D object gizmo': 'Изменить размер',
   'Turn|3D object gizmo': 'Повернуть',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
-  'Depth road|stage kind': 'Дорога в перспективе',
+  // ── fly-through: depth road (docs/spec/fly-through.md, 4.6)
+  'Depth road|fly-through kind': 'Дорога в перспективе',
   'Route map|depth road': 'Карта маршрута',
   'Stop {n}|depth road': 'Остановка {n}',
   'Drag a stop sideways to bend the road, or along it to change the distance|depth road':
@@ -3086,8 +3086,8 @@ export default {
   'Neon|road scenery': 'Неон',
   'Sunset|road scenery': 'Закат',
   'Night|road scenery': 'Ночь',
-  // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
-  'Sections are the stops|website stage': 'Каждый раздел — остановка',
+  // ── fly-through: websites (docs/spec/fly-through.md, 4.5)
+  'Sections are the stops|website fly-through': 'Каждый раздел — остановка',
   // ── keyboard shortcuts
   '⌘-drag / ⌥-drag': '⌘-перетаскивание / ⌥-перетаскивание',
   '⌘M': '⌘M',
@@ -3119,8 +3119,8 @@ export default {
   'Show the next hidden slide': 'Показать следующий скрытый слайд',
   'B / W': 'B / W',
   'Black / white screen': 'Чёрный / белый экран',
-  // ── continuous stage: videos (docs/spec/slides-stage.md, 2.7), English until translated
-  'The stage moves between scenes': 'При смене сцен видео камера перемещается по общей сцене',
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  'The fly-through moves between scenes': 'Пролёт камеры служит переходом между сценами',
   'Drag a piece onto the scene to place it.|platformer palette': 'Перетащите деталь на сцену.',
   'Pose on this scene|3D object': 'Положение в этой сцене',
   'Move to this scene|3D object': 'Движение к этой сцене',
@@ -3173,9 +3173,9 @@ export default {
     'Если каждый покажет свою работу и коротко о ней расскажет, у всех может появиться идея для следующего проекта.',
   'The page you are looking for is not here.': 'Страницы, которую вы ищете, здесь нет.',
   'Back to the home page': 'На главную страницу',
-  // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
-  '3D space|stage kind': '3D-пространство',
-  // ── continuous stage: 3D space panel (docs/spec/slides-stage.md, 9.6)
+  // ── fly-through: 3D space (docs/spec/fly-through.md, 9.6)
+  '3D space|fly-through kind': '3D-пространство',
+  // ── fly-through: 3D space panel (docs/spec/fly-through.md, 9.6)
   'Map|3D space': 'Карта',
   'Stop {n}|3D space': 'Остановка {n}',
   'Board|3D space': 'Панель',
@@ -3242,7 +3242,7 @@ export default {
   'Longitude|3D space': 'Долгота',
   'Altitude|3D space': 'Высота',
   'Not over the globe|3D space': 'Отвязать от глобуса',
-  // ── 3D space orbit view (docs/spec/slides-stage.md, 9.6)
+  // ── 3D space orbit view (docs/spec/fly-through.md, 9.6)
   'Orbit view|3D space': 'Орбитальный вид',
   'View from stop|3D space': 'Вид с остановки',
   'Set from view|3D space': 'Применить текущий вид',
@@ -3252,37 +3252,37 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Выберите файл модели меньшего размера или сначала удалите одну из моделей.',
-  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10); English until translated
-  '2D canvas|stage kind': '2D-холст',
-  'Slight depth|canvas stage': 'Лёгкий эффект глубины',
-  'Decorations|canvas stage': 'Декорации',
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  '2D canvas|fly-through kind': '2D-холст',
+  'Slight depth|canvas fly-through': 'Лёгкий эффект глубины',
+  'Decorations|canvas fly-through': 'Декорации',
   'Shape|canvas decoration': 'Фигура',
   'Text|canvas decoration': 'Текст',
   'Picture…|canvas decoration': 'Изображение…',
   'Lift|canvas decoration': 'Высота над плоскостью',
   'Remove|canvas decoration': 'Удалить',
-  'Move the selected elements onto the plane|canvas stage':
+  'Move the selected elements onto the plane|canvas fly-through':
     'Перенести выбранные элементы на плоскость',
-  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through':
     'Перетаскивайте панели и декорации по карте. Угловой маркер меняет размер, круглый поворачивает.',
-  'Canvas map|canvas stage': 'Карта холста',
+  'Canvas map|canvas fly-through': 'Карта холста',
   'Scale|canvas map': 'Изменить размер',
   'Turn|canvas map': 'Повернуть',
-  // ── continuous stage: PowerPoint notice (docs/spec/slides-stage.md, 5); English until translated
-  'PowerPoint leaves out: {list}|stage pptx notice': 'PowerPoint не сохраняет: {list}',
-  "the hero's walk and jumps|stage pptx loss": 'ходьбу и прыжки героя',
-  'the parallax layers|stage pptx loss': 'слои с параллаксом',
-  'the flight along the road|stage pptx loss': 'пролёт вдоль дороги',
-  'the bounce and burst moves|stage pptx loss': 'движения с отскоком и разлётом',
-  "the plane's lean|stage pptx loss": 'наклон плоскости',
-  "the decorations' lift|stage pptx loss": 'подъём декораций над плоскостью',
-  // ── continuous stage: what a 3D space loses in PowerPoint (docs/spec/slides-stage.md, 9.7)
-  'the camera flight between the boards|stage pptx loss': 'пролёт камеры между панелями',
-  "the 3D objects' moves|stage pptx loss": 'движения 3D-объектов',
-  'the sky, stars and clouds in motion|stage pptx loss': 'движение неба, звёзд и облаков',
-  'the flights over the globe|stage pptx loss': 'пролёты над земным шаром',
-  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 13)
-  'Fixed camera|stage kind': 'Неподвижная камера',
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint не сохраняет: {list}',
+  "the hero's walk and jumps|fly-through pptx loss": 'ходьбу и прыжки героя',
+  'the parallax layers|fly-through pptx loss': 'слои с параллаксом',
+  'the flight along the road|fly-through pptx loss': 'пролёт вдоль дороги',
+  'the bounce and burst moves|fly-through pptx loss': 'движения с отскоком и разлётом',
+  "the plane's lean|fly-through pptx loss": 'наклон плоскости',
+  "the decorations' lift|fly-through pptx loss": 'подъём декораций над плоскостью',
+  // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
+  'the camera flight between the boards|fly-through pptx loss': 'пролёт камеры между панелями',
+  "the 3D objects' moves|fly-through pptx loss": 'движения 3D-объектов',
+  'the sky, stars and clouds in motion|fly-through pptx loss': 'движение неба, звёзд и облаков',
+  'the flights over the globe|fly-through pptx loss': 'пролёты над земным шаром',
+  // ── fly-through: fixed camera (docs/spec/fly-through.md, 13)
+  'Fixed camera|fly-through kind': 'Неподвижная камера',
   'Scene objects|fixed camera': 'Объекты сцены',
   'Move the selected elements into the scene|fixed camera':
     'Переместить выбранные элементы на сцену',
@@ -3298,10 +3298,10 @@ export default {
   'Remove from the scene|fixed camera': 'Удалить со сцены',
   'Pick an object, then set where it is at this stop.|fixed camera':
     'Выберите объект и задайте его положение на этой остановке.',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  // ── fly-through: depth road (docs/spec/fly-through.md, 3.3, Landscapes)
   'Snow|road scenery': 'Снег',
   'Circuit|road scenery': 'Гоночная трасса',
-  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
   'Zoom reveal': 'Появление при приближении',
   "Hide this stop's content until the camera comes near":
     'Скрывать содержимое этой остановки, пока камера не приблизится',
@@ -3309,47 +3309,47 @@ export default {
   'First slide': 'Первый слайд',
   'Last slide': 'Последний слайд',
   'Previous slide': 'Предыдущий слайд',
-  // ── continuous stage: board shapes and background layers (12)
+  // ── fly-through: board shapes and background layers (12)
   'Arrange in a circle|canvas boards': 'Расположить по кругу',
-  'Shape|stage board': 'Форма',
+  'Shape|fly-through board': 'Форма',
   'Rounded|board shape': 'Скруглённая',
   'Rectangle|board shape': 'Прямоугольник',
   'Circle|board shape': 'Круг',
   'None|board shape': 'Нет',
-  'Background layers|stage': 'Слои фона',
+  'Background layers|fly-through': 'Слои фона',
   'Far|layer depth': 'Далеко',
   'Near|layer depth': 'Близко',
   'Depth of {name}|layer depth': 'Глубина слоя «{name}»',
-  'Remove layer|stage layers': 'Удалить слой',
-  '+ Add layer|stage layers': '+ Добавить слой',
-  'Picture|stage layer': 'Изображение',
-  'Picture from a file…|stage layer': 'Изображение из файла…',
-  'Gradient|stage layer': 'Градиент',
-  'Theme pieces|stage layer': 'Детали темы',
-  'Search pictures|stage layer': 'Поиск изображений',
-  'Presets|stage layers': 'Наборы настроек',
+  'Remove layer|fly-through layers': 'Удалить слой',
+  '+ Add layer|fly-through layers': '+ Добавить слой',
+  'Picture|fly-through layer': 'Изображение',
+  'Picture from a file…|fly-through layer': 'Изображение из файла…',
+  'Gradient|fly-through layer': 'Градиент',
+  'Theme pieces|fly-through layer': 'Детали темы',
+  'Search pictures|fly-through layer': 'Поиск изображений',
+  'Presets|fly-through layers': 'Наборы настроек',
   'Snow mountains|layer preset': 'Заснеженные горы',
   'Meadow|layer preset': 'Луг',
   'City|layer preset': 'Город',
   'Starry sky|layer preset': 'Звёздное небо',
-  'Colour|stage layer': 'Цвет',
+  'Colour|fly-through layer': 'Цвет',
   'Running track|platformer theme': 'Беговая дорожка',
   'City street|platformer theme': 'Городская улица',
   'Snowy town|platformer theme': 'Заснеженный городок',
-  'Ski slope|platformer theme': 'Горнолыжная трасса',
+  'Ski slope|platformer theme': 'Горнолыжный склон',
   'Ski-jump hill|platformer theme': 'Лыжный трамплин',
   'Winter forest|platformer theme': 'Зимний лес',
   'Alpine ridge|platformer theme': 'Альпийский хребет',
   'Dirt track|platformer theme': 'Грунтовая трасса',
-  'Forest ice track|road scenery': 'Лесная ледовая трасса',
-  'Alpine ice track|road scenery': 'Альпийская ледовая трасса',
+  'Forest ice track|road scenery': 'Ледовая трасса в лесу',
+  'Alpine ice track|road scenery': 'Ледовая трасса в горах',
   'Floodlit ice track|road scenery': 'Освещённая ледовая трасса',
-  'Ice oval|road scenery': 'Конькобежный овал',
+  'Ice oval|road scenery': 'Ледовый овал',
   'Winter forest|layer preset': 'Зимний лес',
   'Alpine ridge|layer preset': 'Альпийский хребет',
   'Ski-jump hill|layer preset': 'Лыжный трамплин',
   'Snowy village|layer preset': 'Заснеженная деревня',
-  // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
+  // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Город',
   'Country or region|globe place type': 'Страна или регион',
   'Continent|globe place type': 'Континент',

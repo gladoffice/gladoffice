@@ -3,7 +3,7 @@
 // motion's keys sampled in time (the mirrored half added) and the forward kinematics that
 // turns pose values into one matrix per bone. Used by the SVG Vector editor's motion library
 // (`apps/svg/src/library/motion.ts`), the asset checker (`tools/svg-assets/lib/pose.mjs`)
-// and the platformer stage's hero (`stage/strip/hero.ts`). Pure, no imports, so Node runs it
+// and the platformer fly-through's hero (`fly-through/strip/hero.ts`). Pure, no imports, so Node runs it
 // straight from the asset tools.
 
 /** Bone rotations in degrees relative to the setup pose, plus `<bone>.x` and `<bone>.y` shifts. */

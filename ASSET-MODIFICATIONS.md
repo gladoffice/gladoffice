@@ -1092,7 +1092,7 @@ converts each one, and changes nothing else:
 - The 40 models above 600 KB (all Poly Haven) had their pictures re-encoded on 2026-11-27
   with `tools/model-library/lighten-glb.mjs` (at most 1024 px a side, JPEG quality 82 where
   opaque, PNG where transparent, kept only when smaller): 45.1 MB → 33.1 MB in all, geometry
-  and materials unchanged (docs/spec/slides-stage.md, 4.1, Lighter library models).
+  and materials unchanged (docs/spec/fly-through.md, 4.1, Lighter library models).
 - Thumbnails (`files/thumbs/<id>.webp`, 256 px) are our own renders of the GLBs.
 - The sample scene `scene-character-hello` (`files/scenes/`, listed in `scenes.json`) embeds
   the library model `kenney-people-character-female-c` from Kenney Mini Characters
@@ -1124,10 +1124,10 @@ files.
 `docs/spec/architecture.md`). One change: the gap cursor's border is `currentColor`
 instead of `black`, as the UI rules allow no raw colours.
 
-## 3D space bodies (packages/artboard/src/stage/space/bodies)
+## 3D space bodies (packages/artboard/src/fly-through/space/bodies)
 
 The built-in Earth, Moon, Mercury, Mars and Jupiter of the 3D space stage
-(docs/spec/slides-stage.md, 9.5) are textured with US government public domain maps
+(docs/spec/fly-through.md, 9.5) are textured with US government public domain maps
 (Earth and Moon downloaded 2026-11-27, the planets 2026-11-28), resized with ImageMagick
 and saved as WebP. No CC-BY or other licensed source is used (none from Solar System
 Scope); the Sun is drawn by a shader, and Venus, Saturn, Uranus and Neptune are painted by
@@ -1171,10 +1171,10 @@ code (`bodies/procedural.ts`), with no picture.
   https://www.nasa.gov/nasa-brand-center/images-and-media/). Credit: NASA/JPL/Space Science
   Institute.
 
-## Globe places (packages/artboard/src/stage/space/places.ts)
+## Globe places (packages/artboard/src/fly-through/space/places.ts)
 
 The countries' and regions' centres and fit altitudes in the 3D space stage's globe search
-(docs/spec/slides-stage.md, Places on the globe) are our own numbers, computed once at dev
+(docs/spec/fly-through.md, Places on the globe) are our own numbers, computed once at dev
 time from Natural Earth's `ne_50m_admin_0_countries` (version 5, public domain,
 https://www.naturalearthdata.com/about/terms-of-use/): for each admin-0 feature, the bounding
 box of its largest piece and of the pieces within 2,500 km of it (longitudes unwrapped around

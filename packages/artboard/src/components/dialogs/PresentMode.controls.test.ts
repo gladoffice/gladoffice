@@ -19,8 +19,11 @@ vi.mock('../../sound/player', () => ({
   }),
 }))
 
-// the stage in the show: a stand-in that finds a board where the test says
-vi.mock('../show/StageShow.svelte', async () => await import('../show/StageShow.fake.svelte'))
+// the fly-through in the show: a stand-in that finds a board where the test says
+vi.mock(
+  '../show/FlyThroughShow.svelte',
+  async () => await import('../show/FlyThroughShow.fake.svelte'),
+)
 
 let app: ReturnType<typeof mount> | null = null
 
@@ -258,7 +261,7 @@ describe('clicks on the slide', () => {
   it('a click on another board in the show flies there and Previous comes back', async () => {
     const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
     doc.pages = Array.from({ length: 5 }, () => createPage())
-    doc.stage = { kind: 'canvas' }
+    doc.flyThrough = { kind: 'canvas' }
     const w = window as unknown as { __fakeBoard?: number | null; __fakeMoves?: number[][] }
     w.__fakeMoves = []
     editor.loadDoc(doc)
@@ -266,7 +269,7 @@ describe('clicks on the slide', () => {
     ui.presenting = true
     app = mount(PresentMode, { target: document.body.appendChild(document.createElement('div')) })
     flushSync()
-    // the stage loads with import(): the first move it plays shows it is there
+    // the fly-through loads with import(): the first move it plays shows it is there
     w.__fakeBoard = null
     await vi.waitFor(() => {
       key('End')

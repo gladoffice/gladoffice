@@ -17,7 +17,7 @@ import {
   photoCount,
   templateText,
 } from './detect-lang.mjs'
-import { stageLooks } from '../../artboard/src/stage/looks.ts'
+import { flyThroughLooks } from '../../artboard/src/fly-through/looks.ts'
 import { buildLexicon } from './build-lexicon.mjs'
 import { writeCatalog } from './catalog-files.mjs'
 import { readFamilies, translationLangs } from './build-translations.mjs'
@@ -215,8 +215,8 @@ for (const { t } of sources) {
   }
   // style and look ids for the gallery's Style and Looks filters; their names are searched
   if (t.styles?.length) meta.styles = t.styles
-  // and one look per kind of its stage, derived from its data (docs/spec/shell.md, Looks)
-  const looks = [...(t.looks ?? []), ...stageLooks(t)]
+  // and one look per kind of its fly-through, derived from its data (docs/spec/shell.md, Looks)
+  const looks = [...(t.looks ?? []), ...flyThroughLooks(t)]
   if (looks.length) meta.looks = looks
   // the days it is made for (template-semantics.md, Occasions)
   if (t.occasions?.length) meta.occasions = t.occasions

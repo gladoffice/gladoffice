@@ -387,7 +387,7 @@ class="<kind>">` with `aria-labelledby` its heading's id; a band with no heading
 - Classes are **added** for people and tools reading the code; nothing in the exported CSS
   selects by them (it keeps selecting `[data-el-id]` and the `al-*` / `gl-*` classes), so a
   wrong class can never change the look.
-- Ids: a band's id stays its anchor id (in-page links, stage stops); a heading gets
+- Ids: a band's id stays its anchor id (in-page links, fly-through stops); a heading gets
   `id="<band>-heading"` for `aria-labelledby`.
 
 #### Alt text
@@ -428,7 +428,7 @@ their kinds, page roles and alt text from the start (Authoring); the validator h
    the `website-side-a-social` home, 1,861 px holding a title, two headings and two pictures)
    is looked into: its direct child frames become the bands (the export retags them; the data
    marks them `section`). Absolute decoration at top level stays decoration. A page with a
-   continuous stage keeps its stop list (the pass maps old stop ids to the new band ids, or
+   fly-through keeps its stop list (the pass maps old stop ids to the new band ids, or
    skips that page). Bands that start at the same height come shortest first, so a header drawn
    over a hero precedes it. A header or footer inside a band is a band of its own:
    - the first band's outermost nested group with the `brand` and at least 2 `nav` links in the
@@ -633,7 +633,7 @@ Standard pages and the Astro project: website-app.md, Standard pages.
 - **Wrong kinds by rule** are invisible (no look change) and only cost semantics; the
   validator and the render overlay catch the gross ones. AI cost grows with the vocabulary,
   which is why the new kinds are four.
-- **Stage pages' stops** change when bands are relabelled; the pass keeps a stage page's stop
+- **Fly-through pages' stops** change when bands are relabelled; the pass keeps a fly-through page's stop
   list (Labelling, Bands).
 - **Two renderings of the article** (canvas elements in the editor, prose CSS in the Astro
   project) can drift; one `roleStyles` and a comparison test contain it.

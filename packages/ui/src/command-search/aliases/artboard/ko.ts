@@ -111,6 +111,6 @@ export default {
   'file.saveAsTemplate': '내 템플릿, 서식으로 저장, 디자인 재사용, 템플릿 만들기',
   'file.siteSettings':
     '사이트 제목, 사이트 설명, 공유 이미지, 파비콘, 사이트 언어, 검색 최적화, SEO',
-  'panel.status.stage':
+  'panel.status.fly-through':
     '무대 모드, 연속 무대, 슬라이드 배경 장면, 카메라 이동, 3D 오브젝트, 깊이 방향 경로, 플랫포머',
 }

@@ -12,7 +12,7 @@ lane (2026-11-12), all KISS:
 - Nothing of three.js or `@gladoffice/scene3d-core` is in Design's or Slides' first open:
   they load when a 3D model is inserted, turned, replaced or edited, or when a poster has to
   be drawn again.
-- **Without the 3D switch** (owner approval, 2026-11-25; [slides-stage.md](slides-stage.md),
+- **Without the 3D switch** (owner approval, 2026-11-25; [fly-through.md](fly-through.md),
   3.2): Slides and Website & App offer Insert › 3D model (a file or From the model library),
   Turn, the views, Replace model, the poster, PowerPoint 3D and the `addModel3d` op whatever
   `FEATURE_3D` says (`offersModel3d`, `src/model3d/host.ts`); Design offers the insert and
@@ -197,7 +197,7 @@ saved in `.glad` (`interactive`, `autoRotate`; a value that is not `true` is dro
   exported as a folder), a single HTML file and Present (owner decision, 2026-11-27): a
   self-contained page carries the viewer inline and the GLB as a
   `data:model/gltf-binary;base64,` URL, which the viewer reads in memory (`glbBytes`, as the
-  model stage reads its own), so Present's frame, which connects to nothing, turns it too.
+  model fly-through reads its own), so Present's frame, which connects to nothing, turns it too.
 - **Markup.** The element's box (`.artboard-model3d`) keeps its poster `<img>` and gets
   `data-model3d-src` (the GLB file), `data-model3d-view` (JSON: `camera`, `radius` of the
   bounds, `matrix` when there is one, `autoRotate` when on), `tabindex="0"`,
@@ -267,8 +267,8 @@ key on `beta`: `3D models`, `3D model`, `Insert 3D model`, `Turn`, `View`, `Rese
 `tools/check-web-build.mjs` (`model3dLazyErrors`): no module of three.js, of
 `packages/scene3d-core/src/`, of `apps/scene3d/src/` and `packages/model-library/` (the
 library browser and its catalogue), of `packages/artboard/src/model3d/{draw,live,insert,linked}.ts`,
-of `packages/artboard/src/model3d/site/` or of the 3D object stage
-(`packages/artboard/src/stage/model/`) in the initial shell or in the first open of
+of `packages/artboard/src/model3d/site/` or of the 3D object fly-through
+(`packages/artboard/src/fly-through/model/`) in the initial shell or in the first open of
 `design` or `slides`. `feature3dOffErrors`: a build with 3D off holds no module of
 `apps/scene3d/src/` but the library browser (`library/{pick,browser,files,place,strings.en}.ts`,
 `LibraryBrowser.svelte`) and the 3D editor's strings it loads (`i18n.ts`, `locales/`). `model3dViewerChecks`: the website viewer is a worker-pipeline chunk
@@ -335,7 +335,7 @@ PowerPoint (`packages/pptx-artboard/tests/model3d-element.test.ts`):
 - `an imported 3D model with a turned camera saves its block again with the new camera`
 - `an imported 3D model exports its PowerPoint parts back`
 
-Without the 3D switch (`packages/artboard/src/stage/model/switch.test.ts`):
+Without the 3D switch (`packages/artboard/src/fly-through/model/switch.test.ts`):
 `the 3D model element and the 3D object are offered in Slides with FEATURE_3D off`,
 `the 3D editor and Edit in 3D editor stay behind FEATURE_3D`.
 

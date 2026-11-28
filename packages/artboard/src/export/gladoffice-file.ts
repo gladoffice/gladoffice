@@ -48,8 +48,8 @@ import { sanitizeSlot } from '../media/slot'
 import { sanitizeLiving } from '../animation/living'
 import { sanitizeModel3d } from '../model3d/glad'
 import { sanitizeLightFields } from '../lightfield/glad'
-import { prunedStages, sanitizeStages } from './glad-stage'
-import { stageElements } from '../stage/edit'
+import { prunedFlyThroughs, sanitizeFlyThroughs } from './glad-fly-through'
+import { flyThroughElements } from '../fly-through/edit'
 import { sanitizeAudio, sanitizeCaptions, sanitizeMediaClip, validTime } from '../video/model'
 import { isEffectSound } from '../sound/sounds'
 import { GLAD_DOC_KINDS, GLAD_FORMAT, GLAD_SCHEMA_VERSION, GLAD_MUSIC_SCORE } from './glad-schema'
@@ -83,11 +83,11 @@ const keptSound = (v: unknown) => isEffectSound(v) || isCatalogName(v)
  * two branches differ. A deck's `layouts` go when its master pages hold them (the reader
  * derives them: `layoutOfPage`). */
 export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
-  const { createdAt: _c, updatedAt: _u, unknownStage: _s, fonts, info, layouts, ...rest } = doc
+  const { createdAt: _c, updatedAt: _u, unknownFlyThrough: _s, fonts, info, layouts, ...rest } = doc
   return omitDefaults({
     ...rest,
     ...(layouts && !hasLayoutPages(doc) ? { layouts } : {}),
-    ...prunedStages(doc),
+    ...prunedFlyThroughs(doc),
     ...fontsEntry(fonts),
     ...(isEmptyInfo(info) ? {} : { info: cleanDocInfo(info!) }),
     format: GLAD_FORMAT,
@@ -1009,7 +1009,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     })
     if (!ok || !masters.length) delete raw.masters
   }
-  sanitizeStages(doc) // the deck's or website pages' stages (docs/spec/slides-stage.md, 1)
+  sanitizeFlyThroughs(doc) // the deck's or website pages' fly-throughs (docs/spec/fly-through.md, 1)
   for (const page of [...doc.pages, ...(doc.masters ?? []).map((m) => m.page)]) {
     const p = page as unknown as Record<string, unknown>
     if (!validFill(p.background)) p.background = '#ffffff'
@@ -1059,10 +1059,10 @@ function sanitizeExtras(doc: ArtboardDocument) {
     sanitizeLayout(page as unknown as Record<string, unknown>, 'page')
     visit(page.elements)
   }
-  // a canvas stage's decorations and a fixed camera's scene objects are elements too
-  // (docs/spec/slides-stage.md, 10.1 and 13.1)
-  for (const { stage } of [doc, ...doc.pages]) {
-    const kept = stageElements(stage, (el) => elementProblem(el) === null)
+  // a canvas fly-through's decorations and a fixed camera's scene objects are elements too
+  // (docs/spec/fly-through.md, 10.1 and 13.1)
+  for (const { flyThrough } of [doc, ...doc.pages]) {
+    const kept = flyThroughElements(flyThrough, (el) => elementProblem(el) === null)
     if (kept.length) visit(kept)
   }
 }

@@ -124,16 +124,19 @@ describe('.glad schema 6 files', () => {
     expect(read.pages[0]!.elements[0]).toMatchObject({ role: 'title', custom: ['fontSize'] })
   })
 
-  it("a canvas stage's decoration elements keep their own fields in app objects too", async () => {
+  it("a canvas fly-through's decoration elements keep their own fields in app objects too", async () => {
     const doc = deck(1)
     const ring = { ...createShape({ x: 10, y: 10 }), deco: 'drawing' as const }
-    doc.stage = { kind: 'canvas', decorations: [{ element: ring }] } as ArtboardDocument['stage']
+    doc.flyThrough = {
+      kind: 'canvas',
+      decorations: [{ element: ring }],
+    } as ArtboardDocument['flyThrough']
     const bytes = await writeGlad(doc)
     const document = JSON.parse(filesOf(bytes)['document.json']!)
-    expect(document.stage.decorations[0].element.app).toEqual({ deco: 'drawing' })
-    expect(document.stage.decorations[0].element).not.toHaveProperty('deco')
+    expect(document.flyThrough.decorations[0].element.app).toEqual({ deco: 'drawing' })
+    expect(document.flyThrough.decorations[0].element).not.toHaveProperty('deco')
     const read = await readGlad(bytes)
-    expect(read.stage).toMatchObject({ decorations: [{ element: { deco: 'drawing' } }] })
+    expect(read.flyThrough).toMatchObject({ decorations: [{ element: { deco: 'drawing' } }] })
   })
 
   it('an app field outside app, or an unknown field inside it, is refused with its file and path', async () => {

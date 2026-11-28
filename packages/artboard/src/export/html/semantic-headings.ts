@@ -31,7 +31,7 @@ export function pageBands(page: Page, viewport = page.height ?? 900): Band[] {
     element.type === 'group' && !element.deco
   let frames = page.elements.filter(frame)
   const outer = frames[0]
-  if (frames.length === 1 && outer && outer.height > 1.5 * viewport && !page.stage) {
+  if (frames.length === 1 && outer && outer.height > 1.5 * viewport && !page.flyThrough) {
     const nested = outer.children.filter(frame)
     if (nested.filter((child) => headingsIn(child.children).length).length >= 2) frames = nested
   }

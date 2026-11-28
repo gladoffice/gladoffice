@@ -5,17 +5,17 @@
  * Render templates with the editor's real PageRenderer and report text problems.
  *   node tools/render.mjs <slug…> [--pages 1,3] [--scale 1] [--out dir] [--roles] [--deco]
  *   node tools/render.mjs <slug…> --time <ms[,ms…]> [--pages n] [--out dir]
- *   node tools/render.mjs <slug…> --stage-t <t[,t…]> [--pages n] [--scale 1] [--out dir]
+ *   node tools/render.mjs <slug…> --fly-through-t <t[,t…]> [--pages n] [--scale 1] [--out dir]
  * Use --file <path> in place of <slug…> to render a template JSON from any directory.
  * The output folder takes its name from the template's id.
  * Writes .render/<slug>/p<N>.png + measure.json. Look at every PNG.
  * --time draws each moment as the video export does (element times, motion, captions)
  *        through the CLI's `render --time` (lib/render-at-time.mjs): .render/<slug>/t<ms>.png,
  *        on the video's clock, or p<n>-t<ms>.png on scene n's with --pages n.
- * --stage-t draws a template's continuous stage at driver values between its stops (1.5: halfway
+ * --fly-through-t draws a template's fly-through at driver values between its stops (1.5: halfway
  *        from the second slide to the third), the slides laid out as Present shows the move:
- *        .render/<slug>/s<t>.png (docs/spec/slides-stage.md, 2.4); a website's page n with
- *        --pages n. Without it, every page shows the stage at its own stop behind it.
+ *        .render/<slug>/s<t>.png (docs/spec/fly-through.md, 2.4); a website's page n with
+ *        --pages n. Without it, every page shows the fly-through at its own stop behind it.
  * --roles draws each element's role as a labelled outline, and the page's role.
  * --deco draws each decoration kind: solid where the element carries it, dashed where
  *        tools/infer-deco-core.mjs proposes it ("?" when unsure), grey where nothing fits.
@@ -42,7 +42,7 @@ const decoAt = args.indexOf('--deco')
 const deco = decoAt >= 0 && !!args.splice(decoAt, 1)
 const pagesArg = opt('--pages')
 const timeArg = opt('--time')
-const stageArg = opt('--stage-t')
+const flyThroughArg = opt('--fly-through-t')
 const scale = Number(opt('--scale') ?? 1)
 const outRoot = opt('--out') ?? join(TEMPLATES_ROOT, '.render')
 const takesFile = args.includes('--file')
@@ -52,7 +52,7 @@ if (takesFile ? !fileArg || slugs.length : !slugs.length) {
   console.error(
     'usage: node tools/render.mjs (<slug…> | --file <path>) [--pages 1,3] [--scale 1] [--out dir] [--roles] [--deco]\n' +
       '       node tools/render.mjs (<slug…> | --file <path>) --time <ms[,ms…]> [--pages n] [--out dir]\n' +
-      '       node tools/render.mjs (<slug…> | --file <path>) --stage-t <t[,t…]> [--pages n] [--scale 1] [--out dir]',
+      '       node tools/render.mjs (<slug…> | --file <path>) --fly-through-t <t[,t…]> [--pages n] [--scale 1] [--out dir]',
   )
   process.exit(2)
 }
@@ -102,11 +102,11 @@ if (timeArg !== undefined) {
   process.exit(0)
 }
 
-// the continuous stage between its stops (docs/spec/slides-stage.md, 2.4)
-if (stageArg !== undefined) {
-  const drivers = stageArg.split(',').map(Number)
+// the fly-through between its stops (docs/spec/fly-through.md, 2.4)
+if (flyThroughArg !== undefined) {
+  const drivers = flyThroughArg.split(',').map(Number)
   if (!drivers.length || drivers.some((t) => !Number.isFinite(t) || t < 0)) {
-    console.error('--stage-t takes driver values of 0 or more, as 0,0.5,1')
+    console.error('--fly-through-t takes driver values of 0 or more, as 0,0.5,1')
     process.exit(2)
   }
   const pageIndex = pagesArg ? Number(pagesArg) - 1 : 0
@@ -119,7 +119,7 @@ if (stageArg !== undefined) {
         await page.setViewportSize({ width: Math.ceil(t.width), height: Math.ceil(t.height) })
         for (const driver of drivers) {
           await page.evaluate(
-            ([tpl, d, i]) => window.__renderStage(tpl, d, i),
+            ([tpl, d, i]) => window.__renderFlyThrough(tpl, d, i),
             [t, driver, pageIndex],
           )
           const file = join(dir, `s${driver}.png`)

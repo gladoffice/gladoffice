@@ -5,7 +5,7 @@
   import { pageHeight } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { provideStillMedia } from '../../media/playing.svelte'
-  import { pageShot, type StageShot } from '../../stage/shot'
+  import { pageShot, type FlyThroughShot } from '../../fly-through/shot'
 
   /**
    * Printed sheets (docs/spec/editors.md, Print): full slides, notes pages, handouts or
@@ -25,8 +25,8 @@
     sheets: number[][]
     /** how many sheets come before these (the preview shows one at a time) */
     first?: number
-    /** each slide's stage with its still made beforehand, by page index (printing) */
-    stills?: Map<number, StageShot>
+    /** each slide's fly-through with its still made beforehand, by page index (printing) */
+    stills?: Map<number, FlyThroughShot>
   } = $props()
 
   const DPI = 96
@@ -58,7 +58,7 @@
         width={doc.width}
         height={ph}
         number={index + 1}
-        stage={stills?.get(index) ?? pageShot(doc, page, 'still')}
+        flyThrough={stills?.get(index) ?? pageShot(doc, page, 'still')}
       />
     </div>
   </div>

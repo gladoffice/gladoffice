@@ -26,9 +26,9 @@
   <LazyPart part={lazyParts.livingOverlay} />
 {/if}
 <PlaceholderUpload />
-{#if editor.doc.stage?.kind === 'model'}
-  <!-- a deck's 3D object: selected and posed per slide (docs/spec/slides-stage.md, 4.2) -->
-  {#await import('../stage/model/PageObject.svelte') then object}<object.default />{/await}
+{#if editor.doc.flyThrough?.kind === 'model'}
+  <!-- a deck's 3D object: selected and posed per slide (docs/spec/fly-through.md, 4.2) -->
+  {#await import('../fly-through/model/PageObject.svelte') then object}<object.default />{/await}
 {/if}
 {#await scrollbars then { default: CanvasScrollbars }}
   <CanvasScrollbars

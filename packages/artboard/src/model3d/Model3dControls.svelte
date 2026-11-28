@@ -21,7 +21,7 @@
    * The 3D model toolbar (docs/spec/scene3d-embed.md, Insert and properties): Turn, the
    * views, On the web (Live 3D on exported websites), in a video Turn speed (video.md, 12),
    * Replace model and Edit in 3D editor. Replace model shows where Insert › 3D model does
-   * (`offersModel3d`: Slides and Website & App always, docs/spec/slides-stage.md, 3.2); Edit
+   * (`offersModel3d`: Slides and Website & App always, docs/spec/fly-through.md, 3.2); Edit
    * in 3D editor only with the 3D switch on (`with3d`, docs/spec/scene3d.md, Feature switch).
    */
   let { el, with3d = FEATURE_3D }: { el: Model3dElement; with3d?: boolean } = $props()

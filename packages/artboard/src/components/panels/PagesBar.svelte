@@ -19,7 +19,7 @@
   import { copiedSlides } from '../../store/slideClipboard'
   import { createImage } from '../../utils/factory'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
-  import { pageShot } from '../../stage/shot'
+  import { pageShot } from '../../fly-through/shot'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Popover from '../ui/Popover.svelte'
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
@@ -423,7 +423,7 @@
                 height={Math.min(pageHeight(doc, page), doc.height)}
                 {targetWidth}
                 number={i + 1}
-                stage={pageShot(doc, page, 'still', true)}
+                flyThrough={pageShot(doc, page, 'still', true)}
                 defer
               />
             </div>

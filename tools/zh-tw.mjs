@@ -49,8 +49,8 @@ export const SOURCES = [
   'packages/ai-web/src/agent-panel-sheets-preset-locales/zh.ts',
   'packages/ai-web/src/locales/zh.ts',
   'packages/artboard/src/i18n/locales/zh.ts',
-  'packages/artboard/src/stage/space/city-names/zh.ts',
-  'packages/artboard/src/stage/space/place-names/zh.ts',
+  'packages/artboard/src/fly-through/space/city-names/zh.ts',
+  'packages/artboard/src/fly-through/space/place-names/zh.ts',
   'packages/cutout/src/locales/zh.ts',
   'packages/tts-ui/src/locales/zh.ts',
   'packages/image-editor/src/locales/zh.ts',
@@ -139,11 +139,11 @@ const UI = {
     SOURCES.includes(path) || OPTIONAL_UI_SOURCES.includes(path) || KNOWLEDGE.test(path),
 }
 
-/** the globe's city and place names (slides-stage.md, City stops, Places on the globe) */
+/** the globe's city and place names (fly-through.md, City stops, Places on the globe) */
 const CITY_NAMES = {
   test: (path) =>
-    path === 'packages/artboard/src/stage/space/city-names/zh.ts' ||
-    path === 'packages/artboard/src/stage/space/place-names/zh.ts',
+    path === 'packages/artboard/src/fly-through/space/city-names/zh.ts' ||
+    path === 'packages/artboard/src/fly-through/space/place-names/zh.ts',
 }
 
 /**

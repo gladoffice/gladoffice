@@ -12,7 +12,7 @@
 // frame, while that effect plays: the page stays mounted for it until the export lets go.
 // An animated SVG editor picture is a clip whose frames the page draws with the editor's
 // sampler (docs/spec/svg-editor.md, Artwork in Design and Video).
-import type { StageShot } from '../../stage/shot'
+import type { FlyThroughShot } from '../../fly-through/shot'
 import type { Options } from 'modern-screenshot'
 import type { CanvasElement, ImageElement, MediaElement, Page } from '../../types'
 import type { Timeline } from '../../animation/timeline'
@@ -56,7 +56,7 @@ export interface CapturedPage {
     living?: LivingClip
     lightfield?: LightFieldClip
   }[]
-  /** a stage deck's page (`backdrop`): its own fill and background picture, without elements */
+  /** a fly-through deck's page (`backdrop`): its own fill and background picture, without elements */
   backdrop?: Picture | null
 }
 
@@ -337,10 +337,10 @@ export async function openPage(
      * each layer is captured where it rests on the page at the output size
      */
     times?: number[]
-    /** the continuous stage behind the page, a still (docs/spec/slides-stage.md, 5) */
-    stage?: StageShot
+    /** the fly-through behind the page, a still (docs/spec/fly-through.md, 5) */
+    flyThrough?: FlyThroughShot
     /**
-     * a deck with a stage, drawn frame by frame (stage.ts): the page's fill captured on its
+     * a deck with a fly-through, drawn frame by frame (fly-through.ts): the page's fill captured on its
      * own (`CapturedPage.backdrop`), every layer without it
      */
     backdrop?: boolean
@@ -366,7 +366,7 @@ export async function openPage(
     width,
     height,
     opts.number,
-    opts.stage,
+    opts.flyThrough,
   )
   // the player's hidden state, for the sampled layers
   const hiddenCss = document.createElement('style')

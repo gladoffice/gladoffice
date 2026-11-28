@@ -121,6 +121,6 @@ export default {
     'zapisz jako szablon, moje szablony, własny szablon, użyj projektu ponownie',
   'file.siteSettings':
     'ustawienia witryny, tytuł strony, opis, obraz podglądu, favicon, język, seo',
-  'panel.status.stage':
+  'panel.status.fly-through':
     'tryb sceny, ciągła scena, ruch kamery, scena za slajdami, obiekty 3D, droga w perspektywie, platformówka',
 }

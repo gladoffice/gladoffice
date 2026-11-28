@@ -6,7 +6,7 @@ import { elementAabb } from './geometry'
 import { uid } from './id'
 import { remapCtaBar, remapPageLinks, remapSync } from './pages'
 import { scaleRunSizes } from '../text/runs'
-import { rekeyStage } from '../stage/sanitize'
+import { rekeyFlyThrough } from '../fly-through/sanitize'
 
 /**
  * Layout-aware resizing — the deterministic "magic resize".
@@ -204,8 +204,8 @@ export function copyPages(
   const pages = doc.pages.map((p) => {
     const ids = new Map<string, string>()
     const copy = clonePageMappingIds(p, ids)
-    // a website page's stage, its stops the sections (slides-stage.md, 4.1)
-    if (copy.stage) copy.stage = rekeyStage(copy.stage, ids)
+    // a website page's fly-through, its stops the sections (fly-through.md, 4.1)
+    if (copy.flyThrough) copy.flyThrough = rekeyFlyThrough(copy.flyThrough, ids)
     idMap.set(p.id, copy.id)
     elementIds.set(p.id, ids)
     if (to) {

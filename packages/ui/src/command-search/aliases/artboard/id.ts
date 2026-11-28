@@ -127,6 +127,6 @@ export default {
     'simpan sebagai templat, templat saya, gunakan ulang desain, jadikan templat',
   'file.siteSettings':
     'pengaturan situs, judul situs, deskripsi halaman, gambar pratinjau, favicon, bahasa situs, SEO',
-  'panel.status.stage':
+  'panel.status.fly-through':
     'mode panggung, panggung berkelanjutan, latar slide, objek 3D, gerak kamera, jalur kedalaman, game platformer',
 }

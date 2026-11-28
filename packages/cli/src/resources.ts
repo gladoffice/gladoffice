@@ -164,7 +164,7 @@ let svgAssets: Map<string, string> | null = null
 
 /**
  * The checkout's SVG asset library by id (`apps/svg/library/bundles`, filled by `bun run
- * assets:fetch`): what a stage's layer preset copies in (docs/spec/slides-stage.md, 12.7);
+ * assets:fetch`): what a fly-through's layer preset copies in (docs/spec/fly-through.md, 12.7);
  * undefined for an id it does not have, or without the library
  */
 export async function readSvgAsset(id: string): Promise<string | undefined> {

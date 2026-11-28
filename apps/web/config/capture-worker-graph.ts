@@ -6,7 +6,7 @@ import { repoRoot } from './build-env'
 /** the modules of each worker chunk (`worker:<file>`), for the notices (static-output.ts) */
 export const workerModuleGraph: Record<string, string[]> = {}
 
-/** the chunks each worker chunk imports, statically or with `import()` (a stage runtime: none) */
+/** the chunks each worker chunk imports, statically or with `import()` (a fly-through runtime: none) */
 export const workerImportGraph: Record<string, string[]> = {}
 
 export function moduleProvenance(id: string): string {

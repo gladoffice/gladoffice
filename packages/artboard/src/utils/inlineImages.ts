@@ -104,13 +104,13 @@ export async function inlineTemplateImages<T extends { pages: Page[] }>(
 }
 
 /**
- * The template's library models (`model:<id>`: a model stage's, a space object's or a 3D
+ * The template's library models (`model:<id>`: a model fly-through's, a space object's or a 3D
  * model element's `src`) fetched from our own origin and embedded as GLB data URLs
- * (docs/spec/slides-stage.md, 4.1, Library models in templates); a model that cannot be
+ * (docs/spec/fly-through.md, 4.1, Library models in templates); a model that cannot be
  * loaded is taken out
  */
 async function inlineLibraryModels(
-  t: { stage?: unknown; pages: Page[] },
+  t: { flyThrough?: unknown; pages: Page[] },
   fetchImpl: typeof fetch,
   missing?: (urls: string[]) => void,
 ): Promise<void> {

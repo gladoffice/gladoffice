@@ -251,11 +251,11 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
       'video recipes with numbers: caused cuts, a software demo with cursorPath, a card flip, a chart hover tour, a score of its own, light fields',
   },
   {
-    uri: 'gladoffice://guide/design/stage-recipes',
-    name: 'Stage recipes',
-    argv: ['guide', 'design', 'stage-recipes'],
+    uri: 'gladoffice://guide/design/fly-through-recipes',
+    name: 'Fly-through recipes',
+    argv: ['guide', 'design', 'fly-through-recipes'],
     description:
-      'the continuous stage behind a deck or website page: a platformer, a 3D object or a depth road, one recipe per kind',
+      'the fly-through behind a deck or website page: a platformer, a 3D object or a depth road, one recipe per kind',
   },
   {
     uri: 'gladoffice://guide/design/keyframes',

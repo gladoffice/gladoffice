@@ -128,6 +128,6 @@ export default {
   'file.saveAsTemplate': 'simpan sebagai templat, templat saya, guna semula reka bentuk',
   'file.siteSettings':
     'tetapan laman, tajuk laman, perihalan, imej perkongsian, favicon, bahasa laman, SEO',
-  'panel.status.stage':
+  'panel.status.fly-through':
     'mod pentas, pentas berterusan, latar slaid, objek 3D, gerakan kamera, laluan 3D, permainan platform',
 }

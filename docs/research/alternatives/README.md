@@ -58,14 +58,14 @@ the method.
     for Beta.
 - **Fly-through** (added 2026-11-28). A group of rows in the Presentations table, and one row
   each in Website & App and Video, compares continuous-camera features: a camera that moves
-  through one scene behind a whole deck, page or video (GladOffice's continuous stage,
-  `docs/spec/slides-stage.md`). In these rows "No" means we found no such feature in the
+  through one scene behind a whole deck, page or video (GladOffice's fly-through,
+  [spec](../../spec/fly-through.md)). In these rows "No" means we found no such feature in the
   product's own help or documentation on the day of the check; add-ins, plug-ins and custom
   code are not counted. A GladOffice feature that is being built on its own branch (the Fixed
   camera kind, zoom reveal, camera stops, click-a-board jump, board shapes, shared background
   layers, auto-arrange, flights between any two slides, slide links to first, last, next,
   previous and N) is written "in progress (Alpha)" until its branch merges. The Design table has
-  no such row: Design has no stage in Alpha.
+  no such row because Design has no fly-through in Alpha.
 - **Collaboration.** Only real-time co-editing, sharing and cloud review. Comments and
   tracked changes stored in the files are in the Review row, and "through git" is in the
   Version control row.

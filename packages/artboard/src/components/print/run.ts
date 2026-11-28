@@ -8,15 +8,15 @@ import { ensureDocumentFonts, fontsSettled } from '../../fonts/loader'
 import { sheetSize, type PrintOptions } from '../../export/print'
 import type { ArtboardDocument } from '../../types'
 import PrintSheets from './PrintSheets.svelte'
-import { pageShot, type StageShot } from '../../stage/shot'
+import { pageShot, type FlyThroughShot } from '../../fly-through/shot'
 
 let active: (() => void) | null = null
 
-/** each printed slide's stage with its still, so the sheets draw it at once (slides-stage.md, 5) */
-async function stageStills(doc: ArtboardDocument, sheets: number[][]) {
-  const out = new Map<number, StageShot>()
-  if (!doc.stage) return out
-  const { withStill } = await import('../../stage/still')
+/** each printed slide's fly-through with its still, so the sheets draw it at once (fly-through.md, 5) */
+async function flyThroughStills(doc: ArtboardDocument, sheets: number[][]) {
+  const out = new Map<number, FlyThroughShot>()
+  if (!doc.flyThrough) return out
+  const { withStill } = await import('../../fly-through/still')
   for (const index of new Set(sheets.flat())) {
     const page = doc.pages[index]
     const shot = page && pageShot(doc, page, 'still')
@@ -57,7 +57,7 @@ export async function printSheets(
 }`
   root.append(style)
   document.body.append(root)
-  const stills = await stageStills(doc, sheets)
+  const stills = await flyThroughStills(doc, sheets)
   const app = mount(PrintSheets, { target: root, props: { doc, options, sheets, stills } })
   const cleanup = () => {
     if (active !== cleanup) return

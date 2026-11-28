@@ -142,14 +142,14 @@ for (const [size, width, height] of [
   })
 }
 
-test("phone: Slides and Website & App: the status bar's views fold into More and the search shows Slide Sorter and Stage there", async ({
+test("phone: Slides and Website & App: the status bar's views fold into More and the search shows Slide Sorter and Fly-through there", async ({
   page,
 }) => {
   test.slow()
   await page.setViewportSize({ width: 390, height: 844 })
   for (const [card, query, name, id] of [
     ['slides', 'slide sorter', 'Slide Sorter', 'panel.status.Slide Sorter'],
-    ['web', 'stage', 'Stage', 'panel.status.stage'],
+    ['web', 'fly-through', 'Fly-through', 'panel.status.fly-through'],
   ] as const) {
     const root = await open(page, card, card === 'slides' ? 'slides' : 'design')
     // the views are folded: only More shows at the bar's end

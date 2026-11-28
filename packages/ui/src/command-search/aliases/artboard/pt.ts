@@ -129,6 +129,6 @@ export default {
   'file.saveAsTemplate': 'salvar como modelo, meus modelos, reutilizar design',
   'file.siteSettings':
     'configurações do site, título, descrição, imagem de compartilhamento, favicon, idioma, seo',
-  'panel.status.stage':
+  'panel.status.fly-through':
     'modo palco, palco contínuo, movimento de câmera, cenário atrás dos slides, objetos 3D, caminho em perspectiva, jogo de plataforma',
 }

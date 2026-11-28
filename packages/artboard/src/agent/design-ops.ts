@@ -516,7 +516,7 @@ export function loadedGroups(doc: Pick<ArtboardDocument, 'kind'>): DesignOpGroup
 
 /**
  * every op's schema: the built-in ops and the registered groups'. addModel3d is offered
- * whatever the 3D switch says (docs/spec/slides-stage.md, 3.2).
+ * whatever the 3D switch says (docs/spec/fly-through.md, 3.2).
  */
 function schemaOf(name: string): z.ZodType | undefined {
   if (name in OP_SCHEMAS) return OP_SCHEMAS[name as DesignOpName]

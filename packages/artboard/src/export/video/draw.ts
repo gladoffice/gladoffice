@@ -58,7 +58,7 @@ export interface DrawnPage {
   clips?: Map<string, (CanvasImageSource & { width: number; height: number }) | null>
   /** this frame's pictures of sampled layers, by layer (LayerMeta.sampled) */
   samples?: Map<number, Picture | null>
-  /** a stage deck's page: its own fill, drawn under the stage (CapturedPage.backdrop) */
+  /** a fly-through deck's page: its own fill, drawn under the fly-through (CapturedPage.backdrop) */
   backdrop?: Picture | null
 }
 
@@ -498,7 +498,7 @@ function drawPicture(ctx: Ctx2D, p: Picture, placement: Placement, alpha: number
   ctx.restore()
 }
 
-/** a page laid out by a stage plane, from `buffer`, moved and faded as a whole */
+/** a page laid out by a fly-through plane, from `buffer`, moved and faded as a whole */
 function drawPlane(
   ctx: Ctx2D,
   buffer: CanvasImageSource,
@@ -517,14 +517,14 @@ function drawPlane(
 /**
  * The frame on `ctx` (output px): black where no page is, each page of the scene bottom
  * first. `scratch` gives canvases of the same size for transitions and masks. A deck's
- * stage (stage.ts): the pages' fills, then `stage`, the stage's picture, under the pages.
+ * fly-through (fly-through.ts): the pages' fills, then `flyThrough`, the fly-through's picture, under the pages.
  */
 export function drawFrame(
   ctx: Ctx2D,
   scene: PageDraw[],
   pageOf: (planIndex: number) => DrawnPage,
   scratch: Scratch,
-  stage?: Picture | null,
+  flyThrough?: Picture | null,
 ): void {
   const { width, height } = ctx.canvas
   ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -539,7 +539,7 @@ export function drawFrame(
         const fill = pageOf(f.page).backdrop
         if (fill) drawPicture(ctx, fill, pageOf(f.page).placement, f.alpha)
       }
-      if (stage) drawPicture(ctx, stage, page.placement, 1)
+      if (flyThrough) drawPicture(ctx, flyThrough, page.placement, 1)
     }
     if (!draw.transition && !draw.plane) {
       drawPage(ctx, draw, page, scratch)

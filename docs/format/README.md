@@ -87,15 +87,15 @@ letters, digits, `.`, `_`, `:` or `-`; anything else in these fields is dropped 
 | `.glad` element `role`, `section`, `deco`, `ornamentKind`; page `role` | counts as none (no role, band or mark)  |
 | `.glad` text `placeholder`, a layout placeholder's `role`              | an ordinary text box                    |
 | `.glad` `animation.effect` / `animations[].effect`                     | the element appears without motion      |
-| `.glad` `easing` (effects, stage stops)                                | linear                                  |
+| `.glad` `easing` (effects, fly-through stops)                                | linear                                  |
 | `.glad` page or link `transition.effect`                               | a fade                                  |
 | `.glad` `camera.move`                                                  | the page holds still                    |
 | `.glad` an effect's `sound`, a page's `transitionSound` (a built-in id) | silent                                  |
 | `.glad` shape `shapeId`, picture `mask`                                | a rectangle                             |
-| `.glad` a stage's `kind` (the whole stage kept as written), a strip item's `role`   | not drawn; no op edits it, removing works |
+| `.glad` a fly-through's `kind` (the whole fly-through kept as written), a strip item's `role`   | not drawn; no op edits it, removing works |
 | `.gladmusic` a track's `instrument.preset` (its `params` kept as written) | plays as the piano                   |
 
-A page's `layout`, a master's `layout` and a strip or road stage's `theme` already take any
+A page's `layout`, a master's `layout` and a strip or road fly-through's `theme` already take any
 string. Every other word with a fixed meaning (an alignment, a trigger, a fit, a
 document's `kind`) stays closed: a new one is a version change, below.
 

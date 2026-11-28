@@ -3027,31 +3027,31 @@ export default {
   Tunnel: 'Tunnel',
   Orbit: 'Omloopbaan',
   Dust: 'Lichtdeeltjes',
-  // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
-  'Stage|continuous stage': 'Scène',
-  'Stage mode': 'Scènemodus',
-  'Choose a stage': 'Kies een scène',
-  'None|stage kind': 'Geen',
+  // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
+  'Fly-through|fly-through': 'Cameravlucht',
+  'Fly-through mode': 'Cameravluchtmodus',
+  'Choose a fly-through': 'Kies een cameravlucht',
+  'None|fly-through kind': 'Geen',
   'Preview transition': 'Overgang bekijken',
-  'Stage ribbon': 'Scènebalk',
+  'Fly-through ribbon': 'Balk voor de cameravlucht',
   'Go to stop {n}': 'Naar stoppunt {n}',
   'Drag to change the distance': 'Sleep om de afstand aan te passen',
   'Transition to stop {n}': 'Overgang naar stoppunt {n}',
-  'Straight|stage motion': 'Rechtlijnig',
-  'Spin 360|stage motion': '360° draaien',
-  'Bounce|stage motion': 'Stuiteren',
-  'Burst and reassemble|stage motion': 'Uiteenvallen en weer samenvoegen',
-  // ── continuous stage: engine (docs/spec/slides-stage.md, 2.4)
-  'The stage moves between slides': 'De scène beweegt bij het wisselen van dia',
-  // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
-  'Platformer|stage kind': 'Platformspel',
-  'Terrain|platformer stage': 'Terrein',
+  'Straight|fly-through motion': 'Rechtlijnig',
+  'Spin 360|fly-through motion': '360° draaien',
+  'Bounce|fly-through motion': 'Stuiteren',
+  'Burst and reassemble|fly-through motion': 'Uiteenvallen en weer samenvoegen',
+  // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
+  'The fly-through moves between slides': 'De cameravlucht verbindt de dia’s',
+  // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
+  'Platformer|fly-through kind': 'Platformspel',
+  'Terrain|platformer fly-through': 'Terrein',
   'Meadow|platformer theme': 'Weide',
   'Cave|platformer theme': 'Grot',
   'Park|platformer theme': 'Park',
   'Toytown|platformer theme': 'Speelgoedstad',
-  'Ground line|platformer stage': 'Grondhoogte',
-  'Hero|platformer stage': 'Personage',
+  'Ground line|platformer fly-through': 'Grondhoogte',
+  'Hero|platformer fly-through': 'Personage',
   'Tiles|platformer palette': 'Terreintegels',
   'Props|platformer palette': 'Decorstukken',
   'Hazards|platformer palette': 'Gevaren',
@@ -3066,8 +3066,8 @@ export default {
     'Sleep een onderdeel naar de dia om het te plaatsen.',
   'Drag to move it; Delete removes it.|platformer item':
     'Sleep het onderdeel om het te verplaatsen of druk op Delete om het te verwijderen.',
-  // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
-  '3D object|stage kind': '3D-object',
+  // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
+  '3D object|fly-through kind': '3D-object',
   'Model|3D object': 'Model',
   'From a file|3D object': 'Uit een bestand',
   'Pick a model for the 3D object|3D object': 'Kies een model voor het 3D-object',
@@ -3088,8 +3088,8 @@ export default {
   'Move|3D object gizmo': 'Verplaatsen',
   'Resize|3D object gizmo': 'Formaat aanpassen',
   'Turn|3D object gizmo': 'Roteren',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
-  'Depth road|stage kind': 'Weg in perspectief',
+  // ── fly-through: depth road (docs/spec/fly-through.md, 4.6)
+  'Depth road|fly-through kind': 'Weg in perspectief',
   'Route map|depth road': 'Routekaart',
   'Stop {n}|depth road': 'Stoppunt {n}',
   'Drag a stop sideways to bend the road, or along it to change the distance|depth road':
@@ -3098,8 +3098,8 @@ export default {
   'Neon|road scenery': 'Neon',
   'Sunset|road scenery': 'Zonsondergang',
   'Night|road scenery': 'Nacht',
-  // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
-  'Sections are the stops|website stage': 'Elke sectie is een stoppunt',
+  // ── fly-through: websites (docs/spec/fly-through.md, 4.5)
+  'Sections are the stops|website fly-through': 'Elke sectie is een stoppunt',
   // ── keyboard shortcuts
   '⌘-drag / ⌥-drag': '⌘-slepen / ⌥-slepen',
   '⌘M': '⌘M',
@@ -3131,8 +3131,8 @@ export default {
   'Show the next hidden slide': 'Volgende verborgen dia weergeven',
   'B / W': 'B / W',
   'Black / white screen': 'Zwart / wit scherm',
-  // ── continuous stage: videos (docs/spec/slides-stage.md, 2.7), English until translated
-  'The stage moves between scenes': 'Het decor beweegt bij het wisselen van scène',
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  'The fly-through moves between scenes': 'De cameravlucht verbindt de scènes',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Sleep een onderdeel naar de scène om het te plaatsen.',
   'Pose on this scene|3D object': 'Stand in deze scène',
@@ -3186,9 +3186,9 @@ export default {
     'Als iedereen kort zijn werk laat zien en er iets bij vertelt, kan dat anderen op ideeën brengen voor hun volgende project.',
   'The page you are looking for is not here.': 'De pagina die je zoekt, staat hier niet.',
   'Back to the home page': 'Terug naar de homepage',
-  // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
-  '3D space|stage kind': '3D-ruimte',
-  // ── continuous stage: 3D space panel (docs/spec/slides-stage.md, 9.6)
+  // ── fly-through: 3D space (docs/spec/fly-through.md, 9.6)
+  '3D space|fly-through kind': '3D-ruimte',
+  // ── fly-through: 3D space panel (docs/spec/fly-through.md, 9.6)
   'Map|3D space': 'Kaart',
   'Stop {n}|3D space': 'Stoppunt {n}',
   'Board|3D space': 'Paneel',
@@ -3255,7 +3255,7 @@ export default {
   'Longitude|3D space': 'Lengtegraad',
   'Altitude|3D space': 'Hoogte',
   'Not over the globe|3D space': 'Stoppunt loskoppelen van de wereldbol',
-  // ── 3D space orbit view (docs/spec/slides-stage.md, 9.6)
+  // ── 3D space orbit view (docs/spec/fly-through.md, 9.6)
   'Orbit view|3D space': 'Orbitweergave',
   'View from stop|3D space': 'Weergave vanaf stoppunt',
   'Set from view|3D space': 'Huidige weergave overnemen',
@@ -3265,38 +3265,38 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Gebruik een kleiner modelbestand of verwijder eerst een model.',
-  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10); English until translated
-  '2D canvas|stage kind': '2D-canvas',
-  'Slight depth|canvas stage': 'Subtiel diepte-effect',
-  'Decorations|canvas stage': 'Decoraties',
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  '2D canvas|fly-through kind': '2D-canvas',
+  'Slight depth|canvas fly-through': 'Subtiel diepte-effect',
+  'Decorations|canvas fly-through': 'Decoraties',
   'Shape|canvas decoration': 'Vorm',
   'Text|canvas decoration': 'Tekst',
   'Picture…|canvas decoration': 'Afbeelding…',
   'Lift|canvas decoration': 'Hoogte boven het vlak',
   'Remove|canvas decoration': 'Verwijderen',
-  'Move the selected elements onto the plane|canvas stage':
+  'Move the selected elements onto the plane|canvas fly-through':
     'Geselecteerde elementen naar het vlak verplaatsen',
-  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through':
     'Versleep panelen en decoraties op de kaart. Met de hoekgreep wijzig je de grootte, met de ronde greep draai je ze.',
-  'Canvas map|canvas stage': 'Canvasoverzicht',
+  'Canvas map|canvas fly-through': 'Canvasoverzicht',
   'Scale|canvas map': 'Schalen',
   'Turn|canvas map': 'Roteren',
-  // ── continuous stage: PowerPoint notice (docs/spec/slides-stage.md, 5); English until translated
-  'PowerPoint leaves out: {list}|stage pptx notice': 'PowerPoint laat weg: {list}',
-  "the hero's walk and jumps|stage pptx loss": 'het lopen en springen van het personage',
-  'the parallax layers|stage pptx loss': 'de parallaxlagen',
-  'the flight along the road|stage pptx loss': 'de cameravlucht langs de weg',
-  'the bounce and burst moves|stage pptx loss': 'het stuiteren en uiteenvallen',
-  "the plane's lean|stage pptx loss": 'de kanteling van het vlak',
-  "the decorations' lift|stage pptx loss": 'de verhoging van de decoraties',
-  // ── continuous stage: what a 3D space loses in PowerPoint (docs/spec/slides-stage.md, 9.7)
-  'the camera flight between the boards|stage pptx loss': 'de cameravlucht tussen de panelen',
-  "the 3D objects' moves|stage pptx loss": 'de bewegingen van de 3D-objecten',
-  'the sky, stars and clouds in motion|stage pptx loss':
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint laat weg: {list}',
+  "the hero's walk and jumps|fly-through pptx loss": 'het lopen en springen van het personage',
+  'the parallax layers|fly-through pptx loss': 'de parallaxlagen',
+  'the flight along the road|fly-through pptx loss': 'de cameravlucht langs de weg',
+  'the bounce and burst moves|fly-through pptx loss': 'het stuiteren en uiteenvallen',
+  "the plane's lean|fly-through pptx loss": 'de kanteling van het vlak',
+  "the decorations' lift|fly-through pptx loss": 'de verhoging van de decoraties',
+  // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
+  'the camera flight between the boards|fly-through pptx loss': 'de cameravlucht tussen de panelen',
+  "the 3D objects' moves|fly-through pptx loss": 'de bewegingen van de 3D-objecten',
+  'the sky, stars and clouds in motion|fly-through pptx loss':
     'de animaties van de lucht, sterren en wolken',
-  'the flights over the globe|stage pptx loss': 'de vluchten boven de aarde',
-  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 13)
-  'Fixed camera|stage kind': 'Vaste camera',
+  'the flights over the globe|fly-through pptx loss': 'de vluchten boven de aarde',
+  // ── fly-through: fixed camera (docs/spec/fly-through.md, 13)
+  'Fixed camera|fly-through kind': 'Vaste camera',
   'Scene objects|fixed camera': 'Scèneobjecten',
   'Move the selected elements into the scene|fixed camera':
     'Geselecteerde elementen naar de scène verplaatsen',
@@ -3312,10 +3312,10 @@ export default {
   'Remove from the scene|fixed camera': 'Uit de scène verwijderen',
   'Pick an object, then set where it is at this stop.|fixed camera':
     'Kies een object en stel de positie ervan op dit stoppunt in.',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  // ── fly-through: depth road (docs/spec/fly-through.md, 3.3, Landscapes)
   'Snow|road scenery': 'Sneeuw',
   'Circuit|road scenery': 'Racecircuit',
-  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
   'Zoom reveal': 'Tonen bij nadering',
   "Hide this stop's content until the camera comes near":
     'De inhoud van dit stoppunt verbergen totdat de camera dichterbij komt',
@@ -3323,47 +3323,47 @@ export default {
   'First slide': 'Eerste dia',
   'Last slide': 'Laatste dia',
   'Previous slide': 'Vorige dia',
-  // ── continuous stage: board shapes and background layers (12)
+  // ── fly-through: board shapes and background layers (12)
   'Arrange in a circle|canvas boards': 'In een cirkel rangschikken',
-  'Shape|stage board': 'Vorm',
+  'Shape|fly-through board': 'Vorm',
   'Rounded|board shape': 'Afgerond',
   'Rectangle|board shape': 'Rechthoek',
   'Circle|board shape': 'Cirkel',
   'None|board shape': 'Geen',
-  'Background layers|stage': 'Achtergrondlagen',
+  'Background layers|fly-through': 'Achtergrondlagen',
   'Far|layer depth': 'Ver weg',
   'Near|layer depth': 'Dichtbij',
   'Depth of {name}|layer depth': 'Diepte van {name}',
-  'Remove layer|stage layers': 'Laag verwijderen',
-  '+ Add layer|stage layers': '+ Laag toevoegen',
-  'Picture|stage layer': 'Afbeelding',
-  'Picture from a file…|stage layer': 'Afbeelding uit een bestand…',
-  'Gradient|stage layer': 'Verloop',
-  'Theme pieces|stage layer': 'Themaonderdelen',
-  'Search pictures|stage layer': 'Afbeeldingen zoeken',
-  'Presets|stage layers': 'Voorinstellingen',
+  'Remove layer|fly-through layers': 'Laag verwijderen',
+  '+ Add layer|fly-through layers': '+ Laag toevoegen',
+  'Picture|fly-through layer': 'Afbeelding',
+  'Picture from a file…|fly-through layer': 'Afbeelding uit een bestand…',
+  'Gradient|fly-through layer': 'Verloop',
+  'Theme pieces|fly-through layer': 'Themaonderdelen',
+  'Search pictures|fly-through layer': 'Afbeeldingen zoeken',
+  'Presets|fly-through layers': 'Voorinstellingen',
   'Snow mountains|layer preset': 'Besneeuwde bergen',
   'Meadow|layer preset': 'Weide',
   'City|layer preset': 'Stad',
   'Starry sky|layer preset': 'Sterrenhemel',
-  'Colour|stage layer': 'Kleur',
+  'Colour|fly-through layer': 'Kleur',
   'Running track|platformer theme': 'Atletiekbaan',
   'City street|platformer theme': 'Stadsstraat',
   'Snowy town|platformer theme': 'Besneeuwd stadje',
   'Ski slope|platformer theme': 'Skipiste',
   'Ski-jump hill|platformer theme': 'Skischans',
   'Winter forest|platformer theme': 'Winterbos',
-  'Alpine ridge|platformer theme': 'Alpiene bergkam',
-  'Dirt track|platformer theme': 'Onverhard racecircuit',
-  'Forest ice track|road scenery': 'IJsbaan door bos',
-  'Alpine ice track|road scenery': 'Alpiene ijsbaan',
-  'Floodlit ice track|road scenery': 'Verlichte ijsbaan',
+  'Alpine ridge|platformer theme': 'Alpenkam',
+  'Dirt track|platformer theme': 'Onverharde baan',
+  'Forest ice track|road scenery': 'IJsbaan in het bos',
+  'Alpine ice track|road scenery': 'IJsbaan in de bergen',
+  'Floodlit ice track|road scenery': 'IJsbaan met schijnwerpers',
   'Ice oval|road scenery': 'Ovale ijsbaan',
   'Winter forest|layer preset': 'Winterbos',
-  'Alpine ridge|layer preset': 'Alpiene bergkam',
+  'Alpine ridge|layer preset': 'Alpenkam',
   'Ski-jump hill|layer preset': 'Skischans',
   'Snowy village|layer preset': 'Besneeuwd dorp',
-  // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
+  // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Stad',
   'Country or region|globe place type': 'Land of regio',
   'Continent|globe place type': 'Continent',

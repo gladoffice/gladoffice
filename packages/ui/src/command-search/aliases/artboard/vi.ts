@@ -115,6 +115,6 @@ export default {
   'file.resize': 'đổi kích thước, khổ trang, tỉ lệ khung hình, kích thước vùng vẽ',
   'file.saveAsTemplate': 'lưu làm mẫu, mẫu của tôi, dùng lại thiết kế, tạo mẫu riêng',
   'file.siteSettings': 'tiêu đề trang web, mô tả, ảnh chia sẻ, biểu tượng trang web, ngôn ngữ, SEO',
-  'panel.status.stage':
+  'panel.status.fly-through':
     'chế độ sân khấu, sân khấu liên tục, cảnh sau trang chiếu, di chuyển máy quay, vật thể 3D, đường có chiều sâu, game đi cảnh',
 }

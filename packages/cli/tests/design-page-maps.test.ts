@@ -13,7 +13,7 @@ describe("the CLI's design page", () => {
       stdin: {
         contents:
           "import { BODY_MAPS } from './bodies/maps'; import other from './other.webp?url'; globalThis.out = { maps: BODY_MAPS, other }",
-        resolveDir: join(repo, 'packages/artboard/src/stage/space'),
+        resolveDir: join(repo, 'packages/artboard/src/fly-through/space'),
         loader: 'ts',
       },
       bundle: true,

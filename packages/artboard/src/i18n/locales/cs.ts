@@ -3000,31 +3000,31 @@ export default {
   Tunnel: 'Tunel',
   Orbit: 'Oběžná dráha',
   Dust: 'Světelný prach',
-  // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
-  'Stage|continuous stage': 'Scéna',
-  'Stage mode': 'Režim scény',
-  'Choose a stage': 'Vybrat scénu',
-  'None|stage kind': 'Žádná',
+  // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
+  'Fly-through|fly-through': 'Průlet scénou',
+  'Fly-through mode': 'Režim průletu scénou',
+  'Choose a fly-through': 'Vyberte průlet scénou',
+  'None|fly-through kind': 'Žádná',
   'Preview transition': 'Náhled přechodu',
-  'Stage ribbon': 'Lišta scény',
+  'Fly-through ribbon': 'Pás průletu scénou',
   'Go to stop {n}': 'Přejít na zastávku {n}',
   'Drag to change the distance': 'Přetažením změníte rozestup',
   'Transition to stop {n}': 'Přechod na zastávku {n}',
-  'Straight|stage motion': 'Přímo',
-  'Spin 360|stage motion': 'Otočení o 360°',
-  'Bounce|stage motion': 'Odskok',
-  'Burst and reassemble|stage motion': 'Rozpad a opětovné složení',
-  // ── continuous stage: engine (docs/spec/slides-stage.md, 2.4)
-  'The stage moves between slides': 'Při přechodu mezi snímky se scéna pohybuje',
-  // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
-  'Platformer|stage kind': 'Plošinovka',
-  'Terrain|platformer stage': 'Terén',
+  'Straight|fly-through motion': 'Přímo',
+  'Spin 360|fly-through motion': 'Otočení o 360°',
+  'Bounce|fly-through motion': 'Odskok',
+  'Burst and reassemble|fly-through motion': 'Rozpad a opětovné složení',
+  // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
+  'The fly-through moves between slides': 'Průlet scénou zajišťuje přechody mezi snímky',
+  // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
+  'Platformer|fly-through kind': 'Plošinovka',
+  'Terrain|platformer fly-through': 'Terén',
   'Meadow|platformer theme': 'Louka',
   'Cave|platformer theme': 'Jeskyně',
   'Park|platformer theme': 'Park',
   'Toytown|platformer theme': 'Město hraček',
-  'Ground line|platformer stage': 'Výška terénu',
-  'Hero|platformer stage': 'Postava',
+  'Ground line|platformer fly-through': 'Výška terénu',
+  'Hero|platformer fly-through': 'Postava',
   'Tiles|platformer palette': 'Díly terénu',
   'Props|platformer palette': 'Rekvizity',
   'Hazards|platformer palette': 'Nástrahy',
@@ -3039,8 +3039,8 @@ export default {
     'Díl umístíte přetažením na snímek.',
   'Drag to move it; Delete removes it.|platformer item':
     'Přetažením prvek přesunete, klávesou Delete ho odstraníte.',
-  // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
-  '3D object|stage kind': '3D objekt',
+  // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
+  '3D object|fly-through kind': '3D objekt',
   'Model|3D object': 'Model',
   'From a file|3D object': 'Ze souboru',
   'Pick a model for the 3D object|3D object': 'Vybrat model pro 3D objekt',
@@ -3061,8 +3061,8 @@ export default {
   'Move|3D object gizmo': 'Přesunout',
   'Resize|3D object gizmo': 'Změnit velikost',
   'Turn|3D object gizmo': 'Otočit',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
-  'Depth road|stage kind': 'Silnice v perspektivě',
+  // ── fly-through: depth road (docs/spec/fly-through.md, 4.6)
+  'Depth road|fly-through kind': 'Silnice v perspektivě',
   'Route map|depth road': 'Mapa trasy',
   'Stop {n}|depth road': 'Zastávka {n}',
   'Drag a stop sideways to bend the road, or along it to change the distance|depth road':
@@ -3071,8 +3071,8 @@ export default {
   'Neon|road scenery': 'Neon',
   'Sunset|road scenery': 'Západ slunce',
   'Night|road scenery': 'Noc',
-  // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
-  'Sections are the stops|website stage': 'Každý oddíl je zastávka',
+  // ── fly-through: websites (docs/spec/fly-through.md, 4.5)
+  'Sections are the stops|website fly-through': 'Každý oddíl je zastávka',
   // ── keyboard shortcuts
   '⌘-drag / ⌥-drag': '⌘-tažení / ⌥-tažení',
   '⌘M': '⌘M',
@@ -3104,8 +3104,8 @@ export default {
   'Show the next hidden slide': 'Zobrazit další skrytý snímek',
   'B / W': 'B / W',
   'Black / white screen': 'Černá / bílá obrazovka',
-  // ── continuous stage: videos (docs/spec/slides-stage.md, 2.7), English until translated
-  'The stage moves between scenes': 'Společná scéna se při střídání scén videa posouvá',
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  'The fly-through moves between scenes': 'Průlet scénou zajišťuje přechody mezi scénami',
   'Drag a piece onto the scene to place it.|platformer palette': 'Přetáhněte dílek na scénu.',
   'Pose on this scene|3D object': 'Póza v této scéně',
   'Move to this scene|3D object': 'Pohyb do této scény',
@@ -3158,9 +3158,9 @@ export default {
     'Když každý krátce představí svůj výtvor, mohou si všichni odnést nápad na další projekt.',
   'The page you are looking for is not here.': 'Stránka, kterou hledáte, tu není.',
   'Back to the home page': 'Zpět na úvodní stránku',
-  // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
-  '3D space|stage kind': '3D prostor',
-  // ── continuous stage: 3D space panel (docs/spec/slides-stage.md, 9.6)
+  // ── fly-through: 3D space (docs/spec/fly-through.md, 9.6)
+  '3D space|fly-through kind': '3D prostor',
+  // ── fly-through: 3D space panel (docs/spec/fly-through.md, 9.6)
   'Map|3D space': 'Mapa',
   'Stop {n}|3D space': 'Zastávka {n}',
   'Board|3D space': 'Panel',
@@ -3227,7 +3227,7 @@ export default {
   'Longitude|3D space': 'Zeměpisná délka',
   'Altitude|3D space': 'Výška nad povrchem',
   'Not over the globe|3D space': 'Zrušit vazbu na zeměkouli',
-  // ── 3D space orbit view (docs/spec/slides-stage.md, 9.6)
+  // ── 3D space orbit view (docs/spec/fly-through.md, 9.6)
   'Orbit view|3D space': 'Obíhání scény',
   'View from stop|3D space': 'Pohled ze zastávky',
   'Set from view|3D space': 'Převzít aktuální pohled',
@@ -3237,36 +3237,37 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Použijte menší soubor modelu nebo nejprve některý model odeberte.',
-  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10); English until translated
-  '2D canvas|stage kind': '2D plátno',
-  'Slight depth|canvas stage': 'Mírná hloubka',
-  'Decorations|canvas stage': 'Dekorace',
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  '2D canvas|fly-through kind': '2D plátno',
+  'Slight depth|canvas fly-through': 'Mírná hloubka',
+  'Decorations|canvas fly-through': 'Dekorace',
   'Shape|canvas decoration': 'Tvar',
   'Text|canvas decoration': 'Text',
   'Picture…|canvas decoration': 'Obrázek…',
   'Lift|canvas decoration': 'Výška nad rovinou',
   'Remove|canvas decoration': 'Odebrat',
-  'Move the selected elements onto the plane|canvas stage': 'Přesunout vybrané prvky na rovinu',
-  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+  'Move the selected elements onto the plane|canvas fly-through':
+    'Přesunout vybrané prvky na rovinu',
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through':
     'Přetahujte panely a dekorace po mapě. Rohovým úchytem změníte velikost, kulatým je otočíte.',
-  'Canvas map|canvas stage': 'Mapa plátna',
+  'Canvas map|canvas fly-through': 'Mapa plátna',
   'Scale|canvas map': 'Změnit velikost',
   'Turn|canvas map': 'Otočit',
-  // ── continuous stage: PowerPoint notice (docs/spec/slides-stage.md, 5); English until translated
-  'PowerPoint leaves out: {list}|stage pptx notice': 'PowerPoint vynechá: {list}',
-  "the hero's walk and jumps|stage pptx loss": 'chůzi a skoky hlavní postavy',
-  'the parallax layers|stage pptx loss': 'vrstvy s paralaxou',
-  'the flight along the road|stage pptx loss': 'průlet po silnici',
-  'the bounce and burst moves|stage pptx loss': 'pohyby s odskokem a rozpadem',
-  "the plane's lean|stage pptx loss": 'naklonění roviny',
-  "the decorations' lift|stage pptx loss": 'vyvýšení dekorací',
-  // ── continuous stage: what a 3D space loses in PowerPoint (docs/spec/slides-stage.md, 9.7)
-  'the camera flight between the boards|stage pptx loss': 'průlet kamery mezi panely',
-  "the 3D objects' moves|stage pptx loss": 'pohyby 3D objektů',
-  'the sky, stars and clouds in motion|stage pptx loss': 'pohyb oblohy, hvězd a oblaků',
-  'the flights over the globe|stage pptx loss': 'průlety nad zeměkoulí',
-  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 13)
-  'Fixed camera|stage kind': 'Statická kamera',
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint vynechá: {list}',
+  "the hero's walk and jumps|fly-through pptx loss": 'chůzi a skoky hlavní postavy',
+  'the parallax layers|fly-through pptx loss': 'vrstvy s paralaxou',
+  'the flight along the road|fly-through pptx loss': 'průlet po silnici',
+  'the bounce and burst moves|fly-through pptx loss': 'pohyby s odskokem a rozpadem',
+  "the plane's lean|fly-through pptx loss": 'naklonění roviny',
+  "the decorations' lift|fly-through pptx loss": 'vyvýšení dekorací',
+  // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
+  'the camera flight between the boards|fly-through pptx loss': 'průlet kamery mezi panely',
+  "the 3D objects' moves|fly-through pptx loss": 'pohyby 3D objektů',
+  'the sky, stars and clouds in motion|fly-through pptx loss': 'pohyb oblohy, hvězd a oblaků',
+  'the flights over the globe|fly-through pptx loss': 'průlety nad zeměkoulí',
+  // ── fly-through: fixed camera (docs/spec/fly-through.md, 13)
+  'Fixed camera|fly-through kind': 'Statická kamera',
   'Scene objects|fixed camera': 'Objekty scény',
   'Move the selected elements into the scene|fixed camera': 'Přesunout vybrané prvky na scénu',
   'At this stop|fixed camera': 'Na této zastávce',
@@ -3281,10 +3282,10 @@ export default {
   'Remove from the scene|fixed camera': 'Odebrat ze scény',
   'Pick an object, then set where it is at this stop.|fixed camera':
     'Vyberte objekt a nastavte jeho polohu na této zastávce.',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  // ── fly-through: depth road (docs/spec/fly-through.md, 3.3, Landscapes)
   'Snow|road scenery': 'Sníh',
   'Circuit|road scenery': 'Závodní okruh',
-  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
   'Zoom reveal': 'Zobrazení při přiblížení',
   "Hide this stop's content until the camera comes near":
     'Skrýt obsah této zastávky, dokud se kamera nepřiblíží',
@@ -3292,47 +3293,47 @@ export default {
   'First slide': 'První snímek',
   'Last slide': 'Poslední snímek',
   'Previous slide': 'Předchozí snímek',
-  // ── continuous stage: board shapes and background layers (12)
+  // ── fly-through: board shapes and background layers (12)
   'Arrange in a circle|canvas boards': 'Rozmístit do kruhu',
-  'Shape|stage board': 'Tvar',
+  'Shape|fly-through board': 'Tvar',
   'Rounded|board shape': 'Zaoblený',
   'Rectangle|board shape': 'Obdélník',
   'Circle|board shape': 'Kruh',
   'None|board shape': 'Žádný',
-  'Background layers|stage': 'Vrstvy pozadí',
+  'Background layers|fly-through': 'Vrstvy pozadí',
   'Far|layer depth': 'Daleko',
   'Near|layer depth': 'Blízko',
   'Depth of {name}|layer depth': 'Hloubka vrstvy {name}',
-  'Remove layer|stage layers': 'Odebrat vrstvu',
-  '+ Add layer|stage layers': '+ Přidat vrstvu',
-  'Picture|stage layer': 'Obrázek',
-  'Picture from a file…|stage layer': 'Obrázek ze souboru…',
-  'Gradient|stage layer': 'Barevný přechod',
-  'Theme pieces|stage layer': 'Dílky motivu',
-  'Search pictures|stage layer': 'Hledat obrázky',
-  'Presets|stage layers': 'Předvolby',
+  'Remove layer|fly-through layers': 'Odebrat vrstvu',
+  '+ Add layer|fly-through layers': '+ Přidat vrstvu',
+  'Picture|fly-through layer': 'Obrázek',
+  'Picture from a file…|fly-through layer': 'Obrázek ze souboru…',
+  'Gradient|fly-through layer': 'Barevný přechod',
+  'Theme pieces|fly-through layer': 'Dílky motivu',
+  'Search pictures|fly-through layer': 'Hledat obrázky',
+  'Presets|fly-through layers': 'Předvolby',
   'Snow mountains|layer preset': 'Zasněžené hory',
   'Meadow|layer preset': 'Louka',
   'City|layer preset': 'Město',
   'Starry sky|layer preset': 'Hvězdná obloha',
-  'Colour|stage layer': 'Barva',
-  'Running track|platformer theme': 'Atletická dráha',
+  'Colour|fly-through layer': 'Barva',
+  'Running track|platformer theme': 'Běžecká dráha',
   'City street|platformer theme': 'Městská ulice',
   'Snowy town|platformer theme': 'Zasněžené městečko',
   'Ski slope|platformer theme': 'Sjezdovka',
   'Ski-jump hill|platformer theme': 'Skokanský můstek',
   'Winter forest|platformer theme': 'Zimní les',
   'Alpine ridge|platformer theme': 'Alpský hřeben',
-  'Dirt track|platformer theme': 'Terénní závodní trať',
-  'Forest ice track|road scenery': 'Lesní ledová dráha',
-  'Alpine ice track|road scenery': 'Alpská ledová dráha',
+  'Dirt track|platformer theme': 'Hliněná dráha',
+  'Forest ice track|road scenery': 'Ledová dráha v lese',
+  'Alpine ice track|road scenery': 'Ledová dráha v horách',
   'Floodlit ice track|road scenery': 'Osvětlená ledová dráha',
-  'Ice oval|road scenery': 'Rychlobruslařský ovál',
+  'Ice oval|road scenery': 'Ledový ovál',
   'Winter forest|layer preset': 'Zimní les',
   'Alpine ridge|layer preset': 'Alpský hřeben',
   'Ski-jump hill|layer preset': 'Skokanský můstek',
   'Snowy village|layer preset': 'Zasněžená vesnice',
-  // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
+  // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Město',
   'Country or region|globe place type': 'Země nebo region',
   'Continent|globe place type': 'Světadíl',

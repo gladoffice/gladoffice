@@ -1906,7 +1906,7 @@
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
         "packages/artboard/src/model3d/linked.test.ts › Edit in 3D editor opens the GLB in a linked tab whose Save puts the new GLB back in one undo step",
-        "packages/artboard/src/stage/model/switch.test.ts › the 3D editor and Edit in 3D editor stay behind FEATURE_3D"
+        "packages/artboard/src/fly-through/model/switch.test.ts › the 3D editor and Edit in 3D editor stay behind FEATURE_3D"
       ],
       "status": "covered",
       "note": "via openLinkedModel3d; menu presence checked separately"
@@ -5460,13 +5460,13 @@
       "status": "covered"
     },
     {
-      "id": "panel.status.Stage|continuous stage",
-      "label": "Stage",
+      "id": "panel.status.Fly-through|fly-through",
+      "label": "Fly-through",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/StatusBar.svelte",
       "tests": [
-        "packages/artboard/src/components/stage/stage-mode.test.ts › the Stage toggle shows for decks, videos and website pages only",
-        "packages/artboard/src/components/stage/stage-mode.test.ts › Stage switches between Page mode and Stage mode"
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › the Fly-through toggle shows for decks, videos and website pages only",
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › Fly-through switches between Page mode and Fly-through mode"
       ],
       "status": "covered"
     },

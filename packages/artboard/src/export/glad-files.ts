@@ -66,22 +66,22 @@ const nestElement = (el: unknown, depth = 0): unknown => {
   return out
 }
 
-/** a stage's decorations, their elements nested like a page's (canvas decorations) */
-const nestStage = (stage: unknown): unknown =>
-  isObject(stage) && Array.isArray(stage.decorations)
+/** a fly-through's decorations, their elements nested like a page's (canvas decorations) */
+const nestFlyThrough = (fly: unknown): unknown =>
+  isObject(fly) && Array.isArray(fly.decorations)
     ? {
-        ...stage,
-        decorations: stage.decorations.map((d) =>
+        ...fly,
+        decorations: fly.decorations.map((d) =>
           isObject(d) ? { ...d, element: nestElement(d.element) } : d,
         ),
       }
-    : stage
+    : fly
 
 const nestPage = (page: unknown): unknown => {
   if (!isObject(page)) return page
   const out = nest(page, APP_PAGE)
   if (Array.isArray(page.elements)) out.elements = page.elements.map((el) => nestElement(el))
-  if (out.stage !== undefined) out.stage = nestStage(out.stage)
+  if (out.flyThrough !== undefined) out.flyThrough = nestFlyThrough(out.flyThrough)
   return out
 }
 
@@ -91,7 +91,7 @@ const nestPage = (page: unknown): unknown => {
  */
 export function nestApp(doc: Json): Json {
   const out = nest(doc, APP_DOC)
-  if (out.stage !== undefined) out.stage = nestStage(out.stage)
+  if (out.flyThrough !== undefined) out.flyThrough = nestFlyThrough(out.flyThrough)
   if (Array.isArray(doc.pages)) out.pages = doc.pages.map(nestPage)
   if (Array.isArray(doc.masters))
     out.masters = doc.masters.map((m) => (isObject(m) ? { ...m, page: nestPage(m.page) } : m))
@@ -192,12 +192,12 @@ function liftElements(list: unknown, path: string, stray: Parameters<typeof lift
   }
 }
 
-function liftStage(stage: unknown, path: string, stray: Parameters<typeof lift>[3]) {
-  if (!isObject(stage) || !Array.isArray(stage.decorations)) return
-  for (const [n, d] of stage.decorations.entries()) {
+function liftFlyThrough(fly: unknown, path: string, stray: Parameters<typeof lift>[3]) {
+  if (!isObject(fly) || !Array.isArray(fly.decorations)) return
+  for (const [n, d] of fly.decorations.entries()) {
     if (!isObject(d)) continue
     const one = [d.element]
-    liftElements(one, `${path}stage.decorations[${n}].element`, stray)
+    liftElements(one, `${path}flyThrough.decorations[${n}].element`, stray)
     d.element = one[0]
   }
 }
@@ -206,7 +206,7 @@ function liftPage(page: unknown, path: string, stray: Parameters<typeof lift>[3]
   if (!isObject(page)) return
   lift(page, APP_PAGE, path, stray)
   liftElements(page.elements, `${path}elements`, stray)
-  liftStage(page.stage, path, stray)
+  liftFlyThrough(page.flyThrough, path, stray)
 }
 
 /**
@@ -278,7 +278,7 @@ export function assemblePackage(
     notes?.ignored?.push(where(path))
   }
   lift(doc, APP_DOC, '', stray)
-  liftStage(doc.stage, '', stray)
+  liftFlyThrough(doc.flyThrough, '', stray)
   ;(doc.pages as Json[]).forEach((page, n) => liftPage(page, `pages[${n}].`, stray))
   if (Array.isArray(doc.masters))
     doc.masters.forEach((m, n) => isObject(m) && liftPage(m.page, `masters[${n}].page.`, stray))

@@ -2948,31 +2948,31 @@ export default {
   Tunnel: 'نفق',
   Orbit: 'مدار',
   Dust: 'غبار مضيء',
-  // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
-  'Stage|continuous stage': 'المسرح',
-  'Stage mode': 'وضع المسرح',
-  'Choose a stage': 'اختيار مسرح',
-  'None|stage kind': 'بلا مسرح',
+  // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
+  'Fly-through|fly-through': 'جولة بالكاميرا',
+  'Fly-through mode': 'وضع جولة بالكاميرا',
+  'Choose a fly-through': 'اختيار جولة بالكاميرا',
+  'None|fly-through kind': 'بلا مسرح',
   'Preview transition': 'معاينة الانتقال',
-  'Stage ribbon': 'شريط المسرح',
+  'Fly-through ribbon': 'شريط أدوات جولة بالكاميرا',
   'Go to stop {n}': 'انتقل إلى نقطة التوقف {n}',
   'Drag to change the distance': 'اسحب لتغيير المسافة',
   'Transition to stop {n}': 'انتقال إلى نقطة التوقف {n}',
-  'Straight|stage motion': 'في خط مستقيم',
-  'Spin 360|stage motion': 'دوران 360°',
-  'Bounce|stage motion': 'ارتداد',
-  'Burst and reassemble|stage motion': 'تفتّت وإعادة تجميع',
-  // ── continuous stage: engine (docs/spec/slides-stage.md, 2.4)
-  'The stage moves between slides': 'يتحرك المسرح عند الانتقال بين الشرائح',
-  // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
-  'Platformer|stage kind': 'لعبة منصات',
-  'Terrain|platformer stage': 'التضاريس',
+  'Straight|fly-through motion': 'في خط مستقيم',
+  'Spin 360|fly-through motion': 'دوران 360°',
+  'Bounce|fly-through motion': 'ارتداد',
+  'Burst and reassemble|fly-through motion': 'تفتّت وإعادة تجميع',
+  // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
+  'The fly-through moves between slides': 'تتنقل الجولة بالكاميرا بين الشرائح',
+  // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
+  'Platformer|fly-through kind': 'لعبة منصات',
+  'Terrain|platformer fly-through': 'التضاريس',
   'Meadow|platformer theme': 'مرج',
   'Cave|platformer theme': 'كهف',
   'Park|platformer theme': 'حديقة',
   'Toytown|platformer theme': 'مدينة الدمى',
-  'Ground line|platformer stage': 'مستوى الأرض',
-  'Hero|platformer stage': 'البطل',
+  'Ground line|platformer fly-through': 'مستوى الأرض',
+  'Hero|platformer fly-through': 'البطل',
   'Tiles|platformer palette': 'قطع التضاريس',
   'Props|platformer palette': 'عناصر الزينة',
   'Hazards|platformer palette': 'المخاطر',
@@ -2986,8 +2986,8 @@ export default {
   'Drag a piece onto the slide to place it.|platformer palette': 'اسحب قطعة إلى الشريحة لوضعها.',
   'Drag to move it; Delete removes it.|platformer item':
     'اسحب العنصر لنقله، أو اضغط على Delete لحذفه.',
-  // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
-  '3D object|stage kind': 'كائن ثلاثي الأبعاد',
+  // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
+  '3D object|fly-through kind': 'كائن ثلاثي الأبعاد',
   'Model|3D object': 'النموذج',
   'From a file|3D object': 'من ملف',
   'Pick a model for the 3D object|3D object': 'اختر نموذجًا للكائن الثلاثي الأبعاد',
@@ -3008,8 +3008,8 @@ export default {
   'Move|3D object gizmo': 'نقل',
   'Resize|3D object gizmo': 'تغيير الحجم',
   'Turn|3D object gizmo': 'تدوير',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
-  'Depth road|stage kind': 'طريق بمنظور ثلاثي الأبعاد',
+  // ── fly-through: depth road (docs/spec/fly-through.md, 4.6)
+  'Depth road|fly-through kind': 'طريق بمنظور ثلاثي الأبعاد',
   'Route map|depth road': 'خريطة المسار',
   'Stop {n}|depth road': 'نقطة التوقف {n}',
   'Drag a stop sideways to bend the road, or along it to change the distance|depth road':
@@ -3018,8 +3018,8 @@ export default {
   'Neon|road scenery': 'نيون',
   'Sunset|road scenery': 'غروب الشمس',
   'Night|road scenery': 'ليل',
-  // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
-  'Sections are the stops|website stage': 'كل قسم هو نقطة توقف',
+  // ── fly-through: websites (docs/spec/fly-through.md, 4.5)
+  'Sections are the stops|website fly-through': 'كل قسم هو نقطة توقف',
   // ── keyboard shortcuts
   '⌘-drag / ⌥-drag': '⌘-سحب / ⌥-سحب',
   '⌘M': '⌘M',
@@ -3051,8 +3051,8 @@ export default {
   'Show the next hidden slide': 'عرض الشريحة المخفية التالية',
   'B / W': 'B / W',
   'Black / white screen': 'شاشة سوداء / بيضاء',
-  // ── continuous stage: videos (docs/spec/slides-stage.md, 2.7), English until translated
-  'The stage moves between scenes': 'يتحرك المسرح عند الانتقال بين المشاهد',
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  'The fly-through moves between scenes': 'تتنقل الجولة بالكاميرا بين المشاهد',
   'Drag a piece onto the scene to place it.|platformer palette': 'اسحب قطعة إلى المشهد لوضعها.',
   'Pose on this scene|3D object': 'وضعية الكائن في هذا المشهد',
   'Move to this scene|3D object': 'الحركة إلى هذا المشهد',
@@ -3104,9 +3104,9 @@ export default {
     'عرض سريع لما صنعه كل مشارك يمكن أن يلهم الجميع بأفكار لمشاريعهم المقبلة.',
   'The page you are looking for is not here.': 'الصفحة التي تبحث عنها غير موجودة.',
   'Back to the home page': 'العودة إلى الصفحة الرئيسية',
-  // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
-  '3D space|stage kind': '3D فضاء',
-  // ── continuous stage: 3D space panel (docs/spec/slides-stage.md, 9.6)
+  // ── fly-through: 3D space (docs/spec/fly-through.md, 9.6)
+  '3D space|fly-through kind': '3D فضاء',
+  // ── fly-through: 3D space panel (docs/spec/fly-through.md, 9.6)
   'Map|3D space': 'الخريطة',
   'Stop {n}|3D space': 'نقطة التوقف {n}',
   'Board|3D space': 'اللوحة',
@@ -3173,7 +3173,7 @@ export default {
   'Longitude|3D space': 'خط الطول',
   'Altitude|3D space': 'الارتفاع',
   'Not over the globe|3D space': 'إلغاء الربط بالكرة الأرضية',
-  // ── 3D space orbit view (docs/spec/slides-stage.md, 9.6)
+  // ── 3D space orbit view (docs/spec/fly-through.md, 9.6)
   'Orbit view|3D space': 'عرض مداري',
   'View from stop|3D space': 'العرض من نقطة التوقف',
   'Set from view|3D space': 'اعتماد العرض الحالي',
@@ -3183,36 +3183,36 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'استخدم ملف نموذج أصغر أو أزل أحد النماذج أولًا.',
-  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10); English until translated
-  '2D canvas|stage kind': '2D لوحة رسم',
-  'Slight depth|canvas stage': 'عمق خفيف',
-  'Decorations|canvas stage': 'الزخارف',
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  '2D canvas|fly-through kind': '2D لوحة رسم',
+  'Slight depth|canvas fly-through': 'عمق خفيف',
+  'Decorations|canvas fly-through': 'الزخارف',
   'Shape|canvas decoration': 'شكل',
   'Text|canvas decoration': 'نص',
   'Picture…|canvas decoration': 'صورة…',
   'Lift|canvas decoration': 'الارتفاع',
   'Remove|canvas decoration': 'إزالة',
-  'Move the selected elements onto the plane|canvas stage': 'انقل العناصر المحددة إلى السطح',
-  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+  'Move the selected elements onto the plane|canvas fly-through': 'انقل العناصر المحددة إلى السطح',
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through':
     'اسحب اللوحات والزخارف على الخريطة. استخدم مقبض الزاوية لتغيير الحجم والمقبض الدائري للتدوير.',
-  'Canvas map|canvas stage': 'خريطة لوحة الرسم',
+  'Canvas map|canvas fly-through': 'خريطة لوحة الرسم',
   'Scale|canvas map': 'تغيير الحجم',
   'Turn|canvas map': 'تدوير',
-  // ── continuous stage: PowerPoint notice (docs/spec/slides-stage.md, 5); English until translated
-  'PowerPoint leaves out: {list}|stage pptx notice': 'يحذف PowerPoint ما يلي: {list}',
-  "the hero's walk and jumps|stage pptx loss": 'مشي الشخصية الرئيسية وقفزاتها',
-  'the parallax layers|stage pptx loss': 'طبقات اختلاف المنظر',
-  'the flight along the road|stage pptx loss': 'التحليق على امتداد الطريق',
-  'the bounce and burst moves|stage pptx loss': 'حركتا الارتداد والتفتّت',
-  "the plane's lean|stage pptx loss": 'ميل السطح',
-  "the decorations' lift|stage pptx loss": 'ارتفاع الزخارف عن السطح',
-  // ── continuous stage: what a 3D space loses in PowerPoint (docs/spec/slides-stage.md, 9.7)
-  'the camera flight between the boards|stage pptx loss': 'تحليق الكاميرا بين اللوحات',
-  "the 3D objects' moves|stage pptx loss": 'حركات الكائنات ثلاثية الأبعاد',
-  'the sky, stars and clouds in motion|stage pptx loss': 'حركة السماء والنجوم والسحب',
-  'the flights over the globe|stage pptx loss': 'التحليق فوق الكرة الأرضية',
-  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 13)
-  'Fixed camera|stage kind': 'كاميرا ثابتة',
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  'PowerPoint leaves out: {list}|fly-through pptx notice': 'يحذف PowerPoint ما يلي: {list}',
+  "the hero's walk and jumps|fly-through pptx loss": 'مشي الشخصية الرئيسية وقفزاتها',
+  'the parallax layers|fly-through pptx loss': 'طبقات اختلاف المنظر',
+  'the flight along the road|fly-through pptx loss': 'التحليق على امتداد الطريق',
+  'the bounce and burst moves|fly-through pptx loss': 'حركتا الارتداد والتفتّت',
+  "the plane's lean|fly-through pptx loss": 'ميل السطح',
+  "the decorations' lift|fly-through pptx loss": 'ارتفاع الزخارف عن السطح',
+  // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
+  'the camera flight between the boards|fly-through pptx loss': 'تحليق الكاميرا بين اللوحات',
+  "the 3D objects' moves|fly-through pptx loss": 'حركات الكائنات ثلاثية الأبعاد',
+  'the sky, stars and clouds in motion|fly-through pptx loss': 'حركة السماء والنجوم والسحب',
+  'the flights over the globe|fly-through pptx loss': 'التحليق فوق الكرة الأرضية',
+  // ── fly-through: fixed camera (docs/spec/fly-through.md, 13)
+  'Fixed camera|fly-through kind': 'كاميرا ثابتة',
   'Scene objects|fixed camera': 'كائنات المشهد',
   'Move the selected elements into the scene|fixed camera': 'انقل العناصر المحددة إلى المشهد',
   'At this stop|fixed camera': 'عند نقطة التوقف هذه',
@@ -3227,10 +3227,10 @@ export default {
   'Remove from the scene|fixed camera': 'إزالة من المشهد',
   'Pick an object, then set where it is at this stop.|fixed camera':
     'اختر كائنًا، ثم حدد موضعه عند نقطة التوقف هذه.',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  // ── fly-through: depth road (docs/spec/fly-through.md, 3.3, Landscapes)
   'Snow|road scenery': 'ثلج',
   'Circuit|road scenery': 'حلبة سباق',
-  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
   'Zoom reveal': 'إظهار عند الاقتراب',
   "Hide this stop's content until the camera comes near":
     'إخفاء محتوى نقطة التوقف هذه حتى تقترب الكاميرا',
@@ -3238,47 +3238,47 @@ export default {
   'First slide': 'الشريحة الأولى',
   'Last slide': 'الشريحة الأخيرة',
   'Previous slide': 'الشريحة السابقة',
-  // ── continuous stage: board shapes and background layers (12)
+  // ── fly-through: board shapes and background layers (12)
   'Arrange in a circle|canvas boards': 'ترتيب على شكل دائرة',
-  'Shape|stage board': 'الشكل',
+  'Shape|fly-through board': 'الشكل',
   'Rounded|board shape': 'مستدير الزوايا',
   'Rectangle|board shape': 'مستطيل',
   'Circle|board shape': 'دائرة',
   'None|board shape': 'بلا',
-  'Background layers|stage': 'طبقات الخلفية',
+  'Background layers|fly-through': 'طبقات الخلفية',
   'Far|layer depth': 'بعيد',
   'Near|layer depth': 'قريب',
   'Depth of {name}|layer depth': 'عمق الطبقة {name}',
-  'Remove layer|stage layers': 'إزالة الطبقة',
-  '+ Add layer|stage layers': '+ إضافة طبقة',
-  'Picture|stage layer': 'صورة',
-  'Picture from a file…|stage layer': 'صورة من ملف…',
-  'Gradient|stage layer': 'تدرج',
-  'Theme pieces|stage layer': 'قطع السمة',
-  'Search pictures|stage layer': 'البحث عن الصور',
-  'Presets|stage layers': 'إعدادات مسبقة',
+  'Remove layer|fly-through layers': 'إزالة الطبقة',
+  '+ Add layer|fly-through layers': '+ إضافة طبقة',
+  'Picture|fly-through layer': 'صورة',
+  'Picture from a file…|fly-through layer': 'صورة من ملف…',
+  'Gradient|fly-through layer': 'تدرج',
+  'Theme pieces|fly-through layer': 'قطع السمة',
+  'Search pictures|fly-through layer': 'البحث عن الصور',
+  'Presets|fly-through layers': 'إعدادات مسبقة',
   'Snow mountains|layer preset': 'جبال ثلجية',
   'Meadow|layer preset': 'مرج',
   'City|layer preset': 'مدينة',
   'Starry sky|layer preset': 'سماء مرصعة بالنجوم',
-  'Colour|stage layer': 'اللون',
+  'Colour|fly-through layer': 'اللون',
   'Running track|platformer theme': 'مضمار جري',
-  'City street|platformer theme': 'شارع المدينة',
-  'Snowy town|platformer theme': 'بلدة ثلجية',
+  'City street|platformer theme': 'شارع في المدينة',
+  'Snowy town|platformer theme': 'بلدة مكسوة بالثلج',
   'Ski slope|platformer theme': 'منحدر تزلج',
-  'Ski-jump hill|platformer theme': 'منحدر القفز التزلجي',
+  'Ski-jump hill|platformer theme': 'منحدر القفز بالزلاجات',
   'Winter forest|platformer theme': 'غابة شتوية',
-  'Alpine ridge|platformer theme': 'حيد جبال الألب',
-  'Dirt track|platformer theme': 'حلبة ترابية',
-  'Forest ice track|road scenery': 'مسار الغابة الجليدي',
-  'Alpine ice track|road scenery': 'مسار الألب الجليدي',
-  'Floodlit ice track|road scenery': 'مسار جليدي مضاء',
-  'Ice oval|road scenery': 'حلبة جليدية بيضاوية',
+  'Alpine ridge|platformer theme': 'عرف جبلي ثلجي',
+  'Dirt track|platformer theme': 'مضمار ترابي',
+  'Forest ice track|road scenery': 'مضمار جليدي في الغابة',
+  'Alpine ice track|road scenery': 'مضمار جليدي بين الجبال',
+  'Floodlit ice track|road scenery': 'مضمار جليدي مضاء',
+  'Ice oval|road scenery': 'مضمار جليدي بيضاوي',
   'Winter forest|layer preset': 'غابة شتوية',
-  'Alpine ridge|layer preset': 'حيد جبال الألب',
-  'Ski-jump hill|layer preset': 'منحدر القفز التزلجي',
-  'Snowy village|layer preset': 'قرية ثلجية',
-  // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
+  'Alpine ridge|layer preset': 'عرف جبلي ثلجي',
+  'Ski-jump hill|layer preset': 'منحدر القفز بالزلاجات',
+  'Snowy village|layer preset': 'قرية مكسوة بالثلج',
+  // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'مدينة',
   'Country or region|globe place type': 'بلد أو منطقة',
   'Continent|globe place type': 'قارة',

@@ -118,16 +118,18 @@ if (figures.status !== 0) {
   )
 }
 
-// continuous stages as the reader keeps them (docs/spec/slides-stage.md, 4.1): TypeScript, so Bun
-const stages = spawnSync('bun', ['tools/stage-check.ts', ...windingIds], {
+// fly-throughs as the reader keeps them (docs/spec/fly-through.md, 4.1): TypeScript, so Bun
+const flyThroughs = spawnSync('bun', ['tools/fly-through-check.ts', ...windingIds], {
   cwd: join(here, '..'),
   encoding: 'utf8',
   maxBuffer: 16 * 1024 * 1024,
 })
-if (stages.status !== 0) {
-  const lines = (stages.stdout ?? '').split('\n').filter(Boolean)
+if (flyThroughs.status !== 0) {
+  const lines = (flyThroughs.stdout ?? '').split('\n').filter(Boolean)
   errors.push(
-    ...(lines.length ? lines : [`stage-check failed: ${stages.error?.message ?? stages.stderr}`]),
+    ...(lines.length
+      ? lines
+      : [`fly-through-check failed: ${flyThroughs.error?.message ?? flyThroughs.stderr}`]),
   )
 }
 

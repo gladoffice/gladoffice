@@ -29,7 +29,7 @@
     countIds,
     groupLookChoices,
     lookChoices,
-    stageLookNames,
+    flyThroughLookNames,
     withLooks,
     withStyle,
     withTag,
@@ -343,8 +343,8 @@
       alive = false
     }
   })
-  // the stage kinds' looks are named by the interface, not the look files (stage/looks.ts)
-  const allLookNames = $derived(lookNames && { ...lookNames, ...stageLookNames() })
+  // the fly-through kinds' looks are named by the interface, not the look files (fly-through/looks.ts)
+  const allLookNames = $derived(lookNames && { ...lookNames, ...flyThroughLookNames() })
   const lookOptions = $derived(
     allLookNames
       ? groupLookChoices(lookChoices(lookCounts, allLookNames, locale.current, looks))

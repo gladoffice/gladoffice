@@ -39,7 +39,7 @@
     number: number
     /** the transition it comes in with, as a CSS animation placed at `local` */
     animation?: string
-    /** its place in a stage's move (slides-stage.md, 2.7): screen px, origin its top left */
+    /** its place in a fly-through's move (fly-through.md, 2.7): screen px, origin its top left */
     plane?: { transform: string; opacity: number; z: number }
   } = $props()
 

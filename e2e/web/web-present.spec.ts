@@ -336,30 +336,33 @@ test('a presented website shows its first view complete at once and nothing shif
   expect(after.reduce((sum, [, v]) => sum + v!, 0)).toBeLessThan(0.01)
 })
 
-/** a website with a stage (docs/spec/slides-stage.md, 2.5) by its template name */
+/** a website with a fly-through (docs/spec/fly-through.md, 2.5) by its template name */
 for (const [name, kind] of [
   ['Pocket Post Parade', 'strip'],
   ['Spindle Skate Hall', 'road'],
   ['A Chair in the Round', 'model'],
 ] as const)
-  test(`a presented website's stage is drawn and moves with the scroll (${kind})`, async ({
+  test(`a presented website's fly-through is drawn and moves with the scroll (${kind})`, async ({
     page,
   }, testInfo) => {
     const errors: string[] = []
     page.on('console', (m) => {
       if (m.type() === 'error' && !isReportOnlyNotice(m.text())) errors.push(m.text())
     })
-    // a one-page site: its stage's switch in the status bar says the template is in
-    const frame = await fromTemplate(page, name, undefined, '[data-stage-toggle]')
+    // a one-page site: its fly-through's switch in the status bar says the template is in
+    const frame = await fromTemplate(page, name, undefined, '[data-fly-through-toggle]')
     await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
     const shown = frame.locator('[data-web-present-frame]')
     await expect(shown).toHaveAttribute('data-web-present-shown', 'true', { timeout: 30_000 })
     const site = frame.frameLocator('[data-web-present-frame]')
-    // the stage's runtime and data came with the page: its live layer is up
-    const layer = site.locator('.gladoffice-stage-layer')
+    // the fly-through's runtime and data came with the page: its live layer is up
+    const layer = site.locator('.gladoffice-fly-through-layer')
     await expect(layer).toHaveCount(1)
-    await expect(site.locator('.gladoffice-stage-backdrop > img')).toHaveCSS('visibility', 'hidden')
-    // the stage alone, at the top and a screen further down: the camera has moved
+    await expect(site.locator('.gladoffice-fly-through-backdrop > img')).toHaveCSS(
+      'visibility',
+      'hidden',
+    )
+    // the fly-through alone, at the top and a screen further down: the camera has moved
     await site
       .locator('body')
       .evaluate(() =>
@@ -374,22 +377,22 @@ for (const [name, kind] of [
       return shown.screenshot()
     }
     const top = await picture(0)
-    // the stage draws something: without its backdrop the frame looks different
+    // the fly-through draws something: without its backdrop the frame looks different
     await site
       .locator('body')
       .evaluate(() =>
         document.head.insertAdjacentHTML(
           'beforeend',
-          '<style id="no-stage">.gladoffice-stage-backdrop{visibility:hidden!important}</style>',
+          '<style id="no-fly-through">.gladoffice-fly-through-backdrop{visibility:hidden!important}</style>',
         ),
       )
     expect((await shown.screenshot()).equals(top)).toBe(false)
-    await site.locator('body').evaluate(() => document.getElementById('no-stage')!.remove())
+    await site.locator('body').evaluate(() => document.getElementById('no-fly-through')!.remove())
     // a model's object is drawn by WebGL in the layer
     if (kind === 'model') {
       // one object: the live canvas alone, its stop poster not drawn under it, in a window too
       await expect(layer.locator('canvas')).toHaveCount(1)
-      const poster = layer.locator('img[data-stage-model-poster]')
+      const poster = layer.locator('img[data-fly-through-model-poster]')
       await expect(poster).toHaveCSS('display', 'none')
       await frame.locator('[data-web-present-mode]').click()
       await expect(frame.locator('[data-web-present-mode]')).toHaveAttribute(
@@ -401,10 +404,10 @@ for (const [name, kind] of [
       await frame.locator('[data-web-present-mode]').click()
     }
     const down = await picture(900)
-    await testInfo.attach(`stage-${kind}-top.png`, { body: top, contentType: 'image/png' })
-    await testInfo.attach(`stage-${kind}-down.png`, { body: down, contentType: 'image/png' })
+    await testInfo.attach(`fly-through-${kind}-top.png`, { body: top, contentType: 'image/png' })
+    await testInfo.attach(`fly-through-${kind}-down.png`, { body: down, contentType: 'image/png' })
     expect(down.equals(top)).toBe(false)
-    expect(errors.filter((e) => /Content Security Policy|Refused|stage/i.test(e))).toEqual([])
+    expect(errors.filter((e) => /Content Security Policy|Refused|fly-through/i.test(e))).toEqual([])
   })
 
 /**
@@ -459,13 +462,18 @@ for (const viewport of [
   { width: 1440, height: 900 },
   { width: 1100, height: 800 },
 ])
-  test(`a presented model stage draws each stop as the editor's stage view does (${viewport.width}×${viewport.height})`, async ({
+  test(`a presented model fly-through draws each stop as the editor's fly-through view does (${viewport.width}×${viewport.height})`, async ({
     page,
   }) => {
-    // slides-stage.md, 2.5, Breakpoints and The last sections (owner reports, 2026-11-27)
+    // fly-through.md, 2.5, Breakpoints and The last sections (owner reports, 2026-11-27)
     test.setTimeout(300_000)
     await page.setViewportSize(viewport)
-    const frame = await fromTemplate(page, 'A Chair in the Round', undefined, '[data-stage-toggle]')
+    const frame = await fromTemplate(
+      page,
+      'A Chair in the Round',
+      undefined,
+      '[data-fly-through-toggle]',
+    )
     // Present: the same stops, each at the scroll that reaches it, the last at the very end
     await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
     const shown = frame.locator('[data-web-present-frame]')
@@ -480,7 +488,7 @@ for (const viewport of [
         ),
       )
     const stopsAt = await site.locator('body').evaluate(() => {
-      const data = JSON.parse(document.getElementById('gladoffice-stage')!.textContent!) as {
+      const data = JSON.parse(document.getElementById('gladoffice-fly-through')!.textContent!) as {
         stops: { id: string }[]
       }
       const max = document.documentElement.scrollHeight - innerHeight
@@ -500,13 +508,13 @@ for (const viewport of [
     await frame
       .locator('[data-web-present-controls]')
       .evaluate((row: HTMLElement) => (row.style.visibility = 'hidden'))
-    const designBox = site.locator('.gladoffice-stage-layer > div').first()
+    const designBox = site.locator('.gladoffice-fly-through-layer > div').first()
     // the editor's picture of each stop, in the design frame: the stills the page carries,
-    // drawn by the editor's own code (stageStill, its Stage view and thumbnails)
+    // drawn by the editor's own code (flyThroughStill, its Fly-through view and thumbnails)
     const stills = await site.locator('body').evaluate(
       () =>
         (
-          JSON.parse(document.getElementById('gladoffice-stage')!.textContent!) as {
+          JSON.parse(document.getElementById('gladoffice-fly-through')!.textContent!) as {
             stills: string[]
           }
         ).stills,
@@ -538,23 +546,30 @@ for (const viewport of [
     }
   })
 
-test('a presented model stage shows its stills on a phone, never stretched', async ({ page }) => {
-  // slides-stage.md, 2.5, Phones (owner decision, 2026-11-27)
-  const frame = await fromTemplate(page, 'A Chair in the Round', undefined, '[data-stage-toggle]')
+test('a presented model fly-through shows its stills on a phone, never stretched', async ({
+  page,
+}) => {
+  // fly-through.md, 2.5, Phones (owner decision, 2026-11-27)
+  const frame = await fromTemplate(
+    page,
+    'A Chair in the Round',
+    undefined,
+    '[data-fly-through-toggle]',
+  )
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const shown = frame.locator('[data-web-present-frame]')
   await expect(shown).toHaveAttribute('data-web-present-shown', 'true', { timeout: 60_000 })
   const site = frame.frameLocator('[data-web-present-frame]')
-  await expect(site.locator('.gladoffice-stage-layer canvas')).toHaveCount(1)
+  await expect(site.locator('.gladoffice-fly-through-layer canvas')).toHaveCount(1)
   // a window 390 px wide: below the phone breakpoint
   await frame.locator('[data-web-present-mode]').click()
   const slider = frame.locator('[data-web-present-width]')
   await slider.focus()
   await page.keyboard.press('Home')
   for (let w = 320; w < 390; w += 10) await page.keyboard.press('ArrowRight')
-  await expect(site.locator('.gladoffice-stage-layer')).toHaveCount(0)
+  await expect(site.locator('.gladoffice-fly-through-layer')).toHaveCount(0)
   await expect(site.locator('canvas')).toHaveCount(0)
-  const still = site.locator('.gladoffice-stage-backdrop > img')
+  const still = site.locator('.gladoffice-fly-through-backdrop > img')
   await expect(still).toHaveCSS('visibility', 'visible')
   await expect(still).toHaveCSS('object-fit', 'cover')
   await expect

@@ -276,7 +276,7 @@ export function validateTemplate(t, fname, cat, notes = []) {
   if (t.film !== undefined && !VIDEO_CATEGORIES.includes(t.category))
     errors.push('film: only templates of the video categories carry film settings')
   else errors.push(...filmProblems(t.film))
-  errors.push(...stageProblems(t))
+  errors.push(...flyThroughProblems(t))
   let assetBytes = 0
   for (const name of usedAssets) assetBytes += cat.ASSETS?.files.get(name)?.bytes ?? 0
   if (assetBytes > ASSET_LIMITS.templateBytes)
@@ -285,21 +285,23 @@ export function validateTemplate(t, fname, cat, notes = []) {
 }
 
 /**
- * Where a template's continuous stage may be (docs/spec/slides-stage.md, 4.1 and 2.7): a
- * deck's or a video's at its top level, a website's on its pages; tools/stage-check.ts
- * checks the stage itself
+ * Where a template's fly-through may be (docs/spec/fly-through.md, 4.1 and 2.7): a
+ * deck's or a video's at its top level, a website's on its pages; tools/fly-through-check.ts
+ * checks the fly-through itself
  */
-export function stageProblems(t) {
+export function flyThroughProblems(t) {
   const errors = []
   if (
-    t.stage !== undefined &&
+    t.flyThrough !== undefined &&
     t.category !== 'presentation' &&
     !VIDEO_CATEGORIES.includes(t.category)
   )
-    errors.push('stage: only presentation and video templates carry a stage at the top level')
+    errors.push(
+      'fly-through: only presentation and video templates carry a fly-through at the top level',
+    )
   for (const page of t.pages ?? [])
-    if (page?.stage !== undefined && t.category !== 'website')
-      errors.push(`page ${page.id}: stage: only website pages carry a stage`)
+    if (page?.flyThrough !== undefined && t.category !== 'website')
+      errors.push(`page ${page.id}: fly-through: only website pages carry a fly-through`)
   return errors
 }
 
@@ -562,13 +564,15 @@ export function embeddedPictureProblems(t) {
 }
 
 /**
- * A template names its 3D models as `model:<library id>` (docs/spec/slides-stage.md, 4.1,
+ * A template names its 3D models as `model:<library id>` (docs/spec/fly-through.md, 4.1,
  * Library models in templates): never an embedded GLB, never an id the library does not have
  */
 export function modelSourceProblems(t) {
   const out = []
   forEachModelSource(t, ({ field, holder, page }) => {
-    const what = { stage: 'model stage', object: 'space object', element: '3D model' }[field]
+    const what = { flyThrough: 'model fly-through', object: 'space object', element: '3D model' }[
+      field
+    ]
     const where = `${page === undefined ? '' : `page ${page} `}${what}`
     const id = modelRefId(holder.src)
     if (id === undefined)

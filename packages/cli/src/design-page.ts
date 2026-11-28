@@ -43,9 +43,9 @@ import { planVideo, videoAt, type VideoPlan } from '@gladoffice/artboard/export/
 import {
   perspectiveOf,
   planeMatrix,
-  stageDrive,
-} from '@gladoffice/artboard/export/video/stage-frames'
-import { pageShot } from '@gladoffice/artboard/stage/shot'
+  flyThroughDrive,
+} from '@gladoffice/artboard/export/video/fly-through-frames'
+import { pageShot } from '@gladoffice/artboard/fly-through/shot'
 import { PER_PAGE_MS } from '@gladoffice/artboard/export/dialog-exports'
 import { exportAnimationCss, transitionAnimation } from '@gladoffice/artboard/animation/keyframes'
 import type { ParamValue } from '@gladoffice/artboard/animation/registry'
@@ -106,7 +106,7 @@ async function renderPage(
   const page = doc.pages[index]!
   const width = doc.width
   const height = pageHeight(doc, page)
-  // a deck's or a video's stage behind the page at its stop (slides-stage.md, 5)
+  // a deck's or a video's fly-through behind the page at its stop (fly-through.md, 5)
   const { node, dispose } = await mountRenderedPage(
     page,
     width,
@@ -188,7 +188,7 @@ async function renderMoment(
   const plan = planVideo(doc, { pages: doc.pages.map((_, i) => i), perPage: PER_PAGE_MS })
   const at = videoAt(plan, time)
   const index = plan.pages[at.current]!.index
-  if (plan.stage && at.move && at.previous) return renderStageMove(doc, plan, at)
+  if (plan.flyThrough && at.move && at.previous) return renderFlyThroughMove(doc, plan, at)
   const size = await renderFrame(doc, index, at.local)
   const tr = at.transition
   if (!tr || !at.previous || !shown) return { ...size, index, local: at.local }
@@ -233,35 +233,35 @@ async function renderMoment(
 }
 
 /**
- * A frame inside a stage's move (docs/spec/slides-stage.md, 2.7 and 5), as the video export
+ * A frame inside a fly-through's move (docs/spec/fly-through.md, 2.7 and 5), as the video export
  * draws it: the two pages' fills (the arriving one fading in by the move's progress), the
- * stage's still at the moment's driver (`stageDrive`), and the two pages without their fills
+ * fly-through's still at the moment's driver (`flyThroughDrive`), and the two pages without their fills
  * laid out by the kind's planes as the export's matrices, each at its own moment.
  */
-async function renderStageMove(
+async function renderFlyThroughMove(
   doc: ArtboardDocument,
   plan: VideoPlan,
   at: ReturnType<typeof videoAt>,
 ): Promise<{ width: number; height: number; index: number; local: number }> {
-  const vs = plan.stage!
-  const { t, u } = stageDrive(
+  const vs = plan.flyThrough!
+  const { t, u } = flyThroughDrive(
     vs,
     plan.pages.map((p) => p.stop),
     at,
   )
   const index = plan.pages[at.current]!.index
   const before = plan.pages[at.previous!.index]!.index
-  // the pages without their fills and without the stage at rest
+  // the pages without their fills and without the fly-through at rest
   const bare: ArtboardDocument = {
     ...doc,
-    stage: undefined,
+    flyThrough: undefined,
     pages: doc.pages.map((p) => ({ ...p, background: 'transparent', backgroundImage: undefined })),
   }
   const size = await renderFrame(bare, index, at.local)
   const { width, height } = size
   const place = (host: HTMLElement, z: number) =>
     (host.style.cssText = `position:absolute;left:0;top:0;width:${width}px;height:${height}px;overflow:hidden;z-index:${z}`)
-  // under them: the fills, then the stage's picture at t
+  // under them: the fills, then the fly-through's picture at t
   const backdrop = document.createElement('div')
   place(backdrop, 0)
   document.body.append(backdrop)
@@ -280,7 +280,7 @@ async function renderStageMove(
   }
   const shot = pageShot(doc, doc.pages[index]!, 'still')
   if (shot) {
-    const { withStill } = await import('@gladoffice/artboard/stage/still')
+    const { withStill } = await import('@gladoffice/artboard/fly-through/still')
     const still = await withStill({ ...shot, t }, { width, height })
     const img = new Image()
     img.src = still.still!
@@ -305,8 +305,8 @@ async function renderStageMove(
     },
   }
   // the kind's planes, as the export lays the two pages out
-  const { stagePlanes } = await import('@gladoffice/artboard/export/video/stage')
-  const planes = (await stagePlanes(vs))(t)
+  const { flyThroughPlanes } = await import('@gladoffice/artboard/export/video/fly-through')
+  const planes = (await flyThroughPlanes(vs))(t)
   const persp = perspectiveOf(vs)
   for (const [stop, host] of [
     [at.move!.from, underHost],
@@ -322,7 +322,7 @@ async function renderStageMove(
     host.style.transformOrigin = '0 0'
     host.style.transform = `matrix(${a}, ${b}, ${c}, ${d}, ${e}, ${f})`
     host.style.opacity = String(Math.min(1, Math.max(0, plane.opacity)))
-    // nearer in front, every page over the stage
+    // nearer in front, every page over the fly-through
     host.style.zIndex = String(10 + plane.z)
   }
   flushSync()

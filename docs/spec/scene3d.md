@@ -35,9 +35,9 @@ build sets `GLADOFFICE_FEATURE_3D=on`. With it off:
   handlers for these formats stay, since they open the viewer.
 - Insert › 3D model is gone from Design and Docs; Video offers no 3D clip; the model
   library offers no insert into a 3D scene. Slides and Website & App keep the 3D model element
-  and the 3D object stage (owner approval, 2026-11-25; slides-stage.md, 3.2;
+  and the 3D object fly-through (owner approval, 2026-11-25; fly-through.md, 3.2;
   scene3d-embed.md, Without the 3D switch).
-- The in-app agent has no 3D tools or ops but `addModel3d` (slides-stage.md, 3.2), and the MCP tool list has no `model3d_*` tools
+- The in-app agent has no 3D tools or ops but `addModel3d` (fly-through.md, 3.2), and the MCP tool list has no `model3d_*` tools
   (76,284 bytes off, 80,765 on: about 4.4 KB of the tool-list budget freed).
 - The CLI has no `model3d` command, and `gladoffice guide` neither lists nor prints the
   `3d` guide (its usage, the domain list and `--fingerprint`), as the MCP guide hides it;

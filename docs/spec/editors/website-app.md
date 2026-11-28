@@ -70,8 +70,8 @@ Part of [editors.md](../editors.md).
     (.zip)**, a website's or app's tile under For developers (command search: "Export as Astro
     project"), written as `<name>-astro.zip`. It is the website folder re-packaged, not a
     second renderer: `astroProject` (`packages/artboard/src/export/html/astro.ts`) takes the
-    folder's own files (`htmlFolder`, the files the HTML zip holds, with the stage runtime,
-    live 3D models, fonts and stage stills) and lays them out as an Astro project; the packer
+    folder's own files (`htmlFolder`, the files the HTML zip holds, with the fly-through runtime,
+    live 3D models, fonts and fly-through stills) and lays them out as an Astro project; the packer
     loads on use. The zip holds:
     - `package.json`: `astro` as the only dependency, at an exact version (`ASTRO_VERSION`),
       and the scripts `dev`, `build` and `preview`; `astro.config.mjs`: static output, pages
@@ -94,9 +94,9 @@ Part of [editors.md](../editors.md).
       and imports of `src/styles/tokens.css` and `src/styles/site.css`; `src/styles/<slug>.css`
       each page's own CSS. Their `url()`s point at `public/` from the root (`/assets/…`).
     - `public/`: everything else of the folder at its own path: `assets/` (pictures, media,
-      GLB models, stage stills), `fonts/` (the embedded WOFF2 fonts, their licences and
+      GLB models, fly-through stills), `fonts/` (the embedded WOFF2 fonts, their licences and
       `fonts.css`), `sounds/`, the share picture and favicon, and the scripts in `js/` (the
-      pages' runtime `site.js`, the stage runtimes, the 3D viewer) unchanged, each loaded by
+      pages' runtime `site.js`, the fly-through runtimes, the 3D viewer) unchanged, each loaded by
       `<script is:inline src>` as the folder loads it; every script and style of a page is
       `is:inline`, so Astro neither bundles nor scopes them.
     - `README.md`: how to run it (`npm install`, `npm run dev`, `npm run build`), deploying
@@ -148,8 +148,8 @@ Astro project is the HTML export's`, `a designed page not found is the Astro pro
         Acceptance (`packages/artboard/src/export/html/astro.test.ts`): `an Astro project has
 package.json with astro pinned, a static config, a layout and a page per page file`, `a page's
 texts move to its content JSON and the page reads them`, `scripts and styles stay inline files
-in public and CSS urls point at public`, `assets, fonts and the stage runtime move to public
-unchanged`; E2E (`e2e/web/export-astro.spec.ts`, Chromium): `a stage website exports as an
+in public and CSS urls point at public`, `assets, fonts and the fly-through runtime move to public
+unchanged`; E2E (`e2e/web/export-astro.spec.ts`, Chromium): `a fly-through website exports as an
 Astro project`, `a plain website exports as an Astro project`.
   - **Website and app exports never use JavaScript for layout or scaling** (owner
     decision, 2026-10-22). The page's scale is CSS, right from the first paint, so a page
@@ -323,9 +323,9 @@ ground colour exports one link that carries both, with no SVG`.
     is turned into one self-contained document (`presentedExport`,
     `packages/artboard/src/export/html/present.ts`): its stylesheets inline, its
     pictures, clips and font files as data URLs, its scripts inline. The pages are the
-    export's as the website plays them (`playedHtmlFiles`): with a stage's data and runtime
-    ([slides-stage.md](../slides-stage.md), 5), its runtime from `js/stage-<kind>.js` inline
-    and the files its data names (the stills) as data (owner report, 2026-11-27: the stage
+    export's as the website plays them (`playedHtmlFiles`): with a fly-through's data and runtime
+    ([fly-through.md](../fly-through.md), 5), its runtime from `js/fly-through-<kind>.js` inline
+    and the files its data names (the stills) as data (owner report, 2026-11-27: the fly-through
     sites showed no backdrop and no motion); an interactive 3D model turns, its GLB a data
     URL however big, which the viewer reads in memory ([scene3d-embed.md](../scene3d-embed.md)). A file of
     64 KB or more (a clip, a large picture) is not inlined: the page names it by a token
@@ -345,7 +345,7 @@ ground colour exports one link that carries both, with no SVG`.
     (`apps/web/usercontent/present.html`; [architecture.md](../architecture.md), Outside
     content), which receives each page by `postMessage` from the editor alone, turns its
     inline scripts into `blob:` scripts (a module stays a module; a data script, such as a
-    stage's `application/json`, stays as it is) and writes it. A `srcdoc` or `blob:` frame cannot be
+    fly-through's `application/json`, stays as it is) and writes it. A `srcdoc` or `blob:` frame cannot be
     used: it inherits the app's CSP, which forbids inline scripts, and the export's pages
     need theirs. The page has its own CSP (`apps/web/config/usercontent.ts`): `default-src
 'none'`, scripts only its own bootstrap (by hash) and `blob:`, styles inline, pictures,
@@ -362,7 +362,7 @@ ground colour exports one link that carries both, with no SVG`.
     hidden start state; everything else is drawn and does not shift. Below the fold the
     scroll reveals play as they scroll in. Acceptance (Chromium
     `e2e/web/web-present.spec.ts`): `a presented website shows its first view complete at
-once and nothing shifts after it shows`, `a presented website's stage is drawn and moves
+once and nothing shifts after it shows`, `a presented website's fly-through is drawn and moves
 with the scroll` (strip, road, model).
   - **Links.** A link to another page of the site opens that page in the frame, from its
     top, or at the element it names; a link to an element of the same page scrolls there
@@ -957,10 +957,10 @@ runs after Semantic boxes and links, on every page of a website, flow and exact 
     its `data-gl-card`).
   - Responsive flow: no box changes, so the breakpoint CSS, menus, accordions, swipe rows and
     the sticky call to action are untouched; the reset covers the new tags.
-  - Continuous stage: the stops are the page's `section` groups top to bottom
-    (slides-stage.md, 1). The labelling pass adds `section` groups on pages that had none, so
-    it keeps a stage page's stop list (it maps old stop ids to the new band ids, or skips that
-    page). Generated pages carry no stage.
+  - Fly-through: the stops are the page's `section` groups top to bottom
+    (fly-through.md, 1). The labelling pass adds `section` groups on pages that had none, so
+    it keeps a fly-through page's stop list (it maps old stop ids to the new band ids, or skips that
+    page). Generated pages carry no fly-through.
   - Keeping content: matching bands by kind (template-semantics.md, Keeping content,
     Sections) becomes possible; a follow-up, not part of this work.
   - Generate semantic code (AI) keeps working; its description gains roles and kinds.

@@ -55,15 +55,15 @@ export const rawText = {
 }
 
 /**
- * The space stage's body maps (`stage/space/bodies/*.webp?url`), inlined as data URLs: the
+ * The 3D space fly-through's body maps (`fly-through/space/bodies/*.webp?url`), inlined as data URLs: the
  * page has no app origin to fetch them from, and a video or picture of a 3D space must show
- * the planets with their maps (docs/spec/slides-stage.md, 9.5). Other pictures stay empty.
+ * the planets with their maps (docs/spec/fly-through.md, 9.5). Other pictures stay empty.
  */
 export const bodyMaps = {
   name: 'body-maps',
   setup(b) {
     b.onResolve({ filter: /\.webp\?url$/ }, (args) =>
-      /[\\/]stage[\\/]space[\\/]bodies$/.test(args.resolveDir)
+      /[\\/]fly-through[\\/]space[\\/]bodies$/.test(args.resolveDir)
         ? { path: join(args.resolveDir, args.path.replace(/\?url$/, '')), namespace: 'body-maps' }
         : undefined,
     )
@@ -141,7 +141,7 @@ export async function bundleDesignPage() {
       '.woff2': 'empty',
       '.ttf': 'empty',
       '.png': 'empty',
-      // other pictures; the space stage's body maps are inlined by `bodyMaps`
+      // other pictures; the 3D space fly-through's body maps are inlined by `bodyMaps`
       '.webp': 'empty',
       '.svg': 'text',
     },

@@ -25,8 +25,8 @@
   import { CalcLive, fieldKey, provideCalcLive } from '../../calc/live.svelte'
   import { EscapeLock, fullScreenLeft, showEscapeDown, showEscapeUp } from '../show/escape-lock'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
-  import type StageShow from '../show/StageShow.svelte'
-  import { pageShot } from '../../stage/shot'
+  import type FlyThroughShow from '../show/FlyThroughShow.svelte'
+  import { pageShot } from '../../fly-through/shot'
   import { fillToCss } from '../../utils/fills'
   import InkLayer from '../show/InkLayer.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
@@ -76,13 +76,13 @@
   const scale = $derived(long ? size.w / doc.width : Math.min(size.w / doc.width, size.h / ph))
   const hasBuilds = $derived(buildTimeline(page).clicks.length > 0)
   /**
-   * a deck's continuous stage: its move replaces the slide transition, the slide's builds
-   * start once it has arrived (docs/spec/slides-stage.md, 2.4)
+   * a deck's fly-through: its move replaces the slide transition, the slide's builds
+   * start once it has arrived (docs/spec/fly-through.md, 2.4)
    */
-  const staged = $derived(!!doc.stage && doc.kind === 'deck')
-  let stageShow = $state<StageShow>()
+  const hasFlyThrough = $derived(!!doc.flyThrough && doc.kind === 'deck')
+  let flyThroughShow = $state<FlyThroughShow>()
   let arrival: Promise<void> | null = null
-  let stageMoving = $state(false)
+  let flyThroughMoving = $state(false)
 
   /**
    * the motion level, read when the show starts: the document's motion policy, else the
@@ -195,11 +195,11 @@
     if (next !== index) lastViewed = index
     nav = how
     zooming = false
-    if (staged && stageShow && next !== index) {
+    if (hasFlyThrough && flyThroughShow && next !== index) {
       morphFrom = null
-      const done = (arrival = stageShow.move(index, next))
-      stageMoving = true
-      void done.then(() => arrival === done && (stageMoving = false))
+      const done = (arrival = flyThroughShow.move(index, next))
+      flyThroughMoving = true
+      void done.then(() => arrival === done && (flyThroughMoving = false))
     }
     index = next
   }
@@ -430,7 +430,7 @@
         tick()
       } else {
         p.reset()
-        // with a stage, the builds start once the camera has arrived
+        // with a fly-through, the builds start once the camera has arrived
         void (arrival ?? Promise.resolve()).then(() => {
           if (stopped) return
           soundSteps(timeline.auto)
@@ -487,9 +487,9 @@
       return
     }
     // another stop's board in view, where the slide has no element, flies there; Previous
-    // comes back along the boards visited (docs/spec/slides-stage.md, 11.4)
-    if (stageShow && !(e.target as Element).closest?.('[data-el-id]')) {
-      const board = stageShow.boardAt(e.clientX, e.clientY)
+    // comes back along the boards visited (docs/spec/fly-through.md, 11.4)
+    if (flyThroughShow && !(e.target as Element).closest?.('[data-el-id]')) {
+      const board = flyThroughShow.boardAt(e.clientX, e.clientY)
       if (board !== null && board !== index) {
         const path = [...visited, index]
         go(board, board < index ? 'back' : 'forward')
@@ -516,16 +516,16 @@
   onclick={onClick}
   oncontextmenu={onMenu}
 >
-  {#if staged}
-    <!-- the stage behind the slides, one layer for the whole show (slides-stage.md, 2.4) -->
+  {#if hasFlyThrough}
+    <!-- the fly-through behind the slides, one layer for the whole show (fly-through.md, 2.4) -->
     <div
-      class="stage-frame"
+      class="fly-through-frame"
       style:width="{doc.width * scale}px"
       style:height="{ph * scale}px"
       style:background={fillToCss(page.background)}
     >
-      {#await import('../show/StageShow.svelte') then { default: Stage }}
-        <Stage bind:this={stageShow} {doc} {index} {scale} reduced={motion !== 'full'} />
+      {#await import('../show/FlyThroughShow.svelte') then { default: FlyThrough }}
+        <FlyThrough bind:this={flyThroughShow} {doc} {index} {scale} reduced={motion !== 'full'} />
       {/await}
       {@render slide()}
     </div>
@@ -539,11 +539,11 @@
         style:position="relative"
         style:width="{doc.width * scale}px"
         style:height="{ph * scale}px"
-        style:visibility={stageMoving ? 'hidden' : undefined}
-        style:animation={zooming && !staged
+        style:visibility={flyThroughMoving ? 'hidden' : undefined}
+        style:animation={zooming && !hasFlyThrough
           ? transitionAnimation('zoom', 700, motion)
           : page.transition &&
-              !staged &&
+              !hasFlyThrough &&
               nav === 'forward' &&
               !(page.transition.effect === 'morph' && morphFrom)
             ? transitionAnimation(
@@ -588,7 +588,7 @@
           style:transform-origin="0 0"
         >
           <PageRenderer
-            page={staged
+            page={hasFlyThrough
               ? { ...page, background: 'transparent', backgroundImage: undefined }
               : page}
             width={doc.width}
@@ -732,7 +732,7 @@
             height={pageHeight(doc, p)}
             targetWidth={200}
             number={i + 1}
-            stage={pageShot(doc, p, 'still', true)}
+            flyThrough={pageShot(doc, p, 'still', true)}
           />
           <span class="thumb-number">{i + 1}</span>
         </button>
@@ -755,7 +755,7 @@
     overflow: hidden;
   }
 
-  .stage-frame {
+  .fly-through-frame {
     position: relative;
   }
 

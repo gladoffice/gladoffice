@@ -9,7 +9,7 @@
   import { t } from '../../../i18n'
   import type { EffectSound, Page, TransitionEffect } from '../../../types'
   import { isVideo } from '../../../video/model'
-  import { stageOf } from '../../../stage/edit'
+  import { flyThroughOf } from '../../../fly-through/edit'
   import NumberField from '../../ui/NumberField.svelte'
   import SoundPicker from '../SoundPicker.svelte'
   import PrintNote from './PrintNote.svelte'
@@ -49,17 +49,17 @@
   const transitionOptions = $derived(transition ? transitionRow(transition.effect) : undefined)
   const setTransitionOption = (key: string, value: ParamValue | undefined) =>
     editPage((p) => setTransitionParam(p, key, value))
-  /** the stage's move is the transition (a deck's or a video's stage) */
-  const staged = $derived(!!stageOf(editor.doc))
+  /** the fly-through's move is the transition (a deck's or a video's fly-through) */
+  const hasFlyThrough = $derived(!!flyThroughOf(editor.doc))
 </script>
 
-{#if staged}
-  <!-- a deck's or a video's stage moves the camera in place of the transition
-       (slides-stage.md, 2.4 and 2.7) -->
-  <p class="stage-note" data-stage-transition>
+{#if hasFlyThrough}
+  <!-- a deck's or a video's fly-through moves the camera in place of the transition
+       (fly-through.md, 2.4 and 2.7) -->
+  <p class="fly-through-note" data-fly-through-transition>
     {isVideo(editor.doc)
-      ? t('The stage moves between scenes')
-      : t('The stage moves between slides')}
+      ? t('The fly-through moves between scenes')
+      : t('The fly-through moves between slides')}
   </p>
 {:else if category === 'print' && !transition}
   <PrintNote {onShowAnyway} />
@@ -83,7 +83,7 @@
     />
   {/await}
 {/if}
-{#if transition && !staged}
+{#if transition && !hasFlyThrough}
   <NumberField
     label={t('Duration')}
     command="panel.animate.transition.Duration"
@@ -155,7 +155,7 @@
 >
 
 <style>
-  .stage-note {
+  .fly-through-note {
     margin: 0;
     color: var(--color-ink-600);
   }

@@ -3034,31 +3034,31 @@ export default {
   Tunnel: 'Terowong',
   Orbit: 'Orbit',
   Dust: 'Debu bercahaya',
-  // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
-  'Stage|continuous stage': 'Pentas',
-  'Stage mode': 'Mod pentas',
-  'Choose a stage': 'Pilih pentas',
-  'None|stage kind': 'Tiada',
+  // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
+  'Fly-through|fly-through': 'Jelajah kamera',
+  'Fly-through mode': 'Mod jelajah kamera',
+  'Choose a fly-through': 'Pilih jenis jelajah kamera',
+  'None|fly-through kind': 'Tiada',
   'Preview transition': 'Pratonton peralihan',
-  'Stage ribbon': 'Bar pentas',
+  'Fly-through ribbon': 'Reben jelajah kamera',
   'Go to stop {n}': 'Ke hentian {n}',
   'Drag to change the distance': 'Seret untuk mengubah jarak',
   'Transition to stop {n}': 'Peralihan ke hentian {n}',
-  'Straight|stage motion': 'Garis lurus',
-  'Spin 360|stage motion': 'Putaran 360°',
-  'Bounce|stage motion': 'Lantunan',
-  'Burst and reassemble|stage motion': 'Pecah dan bercantum semula',
-  // ── continuous stage: engine (docs/spec/slides-stage.md, 2.4)
-  'The stage moves between slides': 'Pentas bergerak apabila slaid bertukar',
-  // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
-  'Platformer|stage kind': 'Permainan platform',
-  'Terrain|platformer stage': 'Rupa bumi',
+  'Straight|fly-through motion': 'Garis lurus',
+  'Spin 360|fly-through motion': 'Putaran 360°',
+  'Bounce|fly-through motion': 'Lantunan',
+  'Burst and reassemble|fly-through motion': 'Pecah dan bercantum semula',
+  // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
+  'The fly-through moves between slides': 'Jelajah kamera mengawal peralihan antara slaid',
+  // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
+  'Platformer|fly-through kind': 'Permainan platform',
+  'Terrain|platformer fly-through': 'Rupa bumi',
   'Meadow|platformer theme': 'Padang rumput',
   'Cave|platformer theme': 'Gua',
   'Park|platformer theme': 'Taman',
   'Toytown|platformer theme': 'Bandar mainan',
-  'Ground line|platformer stage': 'Aras tanah',
-  'Hero|platformer stage': 'Watak utama',
+  'Ground line|platformer fly-through': 'Aras tanah',
+  'Hero|platformer fly-through': 'Watak utama',
   'Tiles|platformer palette': 'Jubin rupa bumi',
   'Props|platformer palette': 'Hiasan',
   'Hazards|platformer palette': 'Bahaya',
@@ -3073,8 +3073,8 @@ export default {
     'Seret komponen ke slaid untuk meletakkannya.',
   'Drag to move it; Delete removes it.|platformer item':
     'Seret item untuk mengalihkannya atau tekan Delete untuk memadamkannya.',
-  // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
-  '3D object|stage kind': 'Objek 3D',
+  // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
+  '3D object|fly-through kind': 'Objek 3D',
   'Model|3D object': 'Model',
   'From a file|3D object': 'Daripada fail',
   'Pick a model for the 3D object|3D object': 'Pilih model untuk objek 3D',
@@ -3095,8 +3095,8 @@ export default {
   'Move|3D object gizmo': 'Alih',
   'Resize|3D object gizmo': 'Ubah saiz',
   'Turn|3D object gizmo': 'Putar',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
-  'Depth road|stage kind': 'Jalan dalam perspektif',
+  // ── fly-through: depth road (docs/spec/fly-through.md, 4.6)
+  'Depth road|fly-through kind': 'Jalan dalam perspektif',
   'Route map|depth road': 'Peta laluan',
   'Stop {n}|depth road': 'Hentian {n}',
   'Drag a stop sideways to bend the road, or along it to change the distance|depth road':
@@ -3105,8 +3105,8 @@ export default {
   'Neon|road scenery': 'Neon',
   'Sunset|road scenery': 'Matahari terbenam',
   'Night|road scenery': 'Malam',
-  // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
-  'Sections are the stops|website stage': 'Setiap bahagian ialah hentian',
+  // ── fly-through: websites (docs/spec/fly-through.md, 4.5)
+  'Sections are the stops|website fly-through': 'Setiap bahagian ialah hentian',
   // ── keyboard shortcuts
   '⌘-drag / ⌥-drag': '⌘-seret / ⌥-seret',
   '⌘M': '⌘M',
@@ -3138,8 +3138,8 @@ export default {
   'Show the next hidden slide': 'Tunjukkan slaid tersembunyi seterusnya',
   'B / W': 'B / W',
   'Black / white screen': 'Skrin hitam / putih',
-  // ── continuous stage: videos (docs/spec/slides-stage.md, 2.7), English until translated
-  'The stage moves between scenes': 'Pentas bergerak apabila adegan bertukar',
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  'The fly-through moves between scenes': 'Jelajah kamera mengawal peralihan antara adegan',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Seret satu komponen ke babak untuk meletakkannya.',
   'Pose on this scene|3D object': 'Kedudukan pada babak ini',
@@ -3193,9 +3193,9 @@ export default {
     'Apabila setiap peserta menunjukkan hasil kerja dan bercerita sedikit tentangnya, semua orang boleh mendapat idea untuk projek seterusnya.',
   'The page you are looking for is not here.': 'Halaman yang anda cari tiada di sini.',
   'Back to the home page': 'Kembali ke halaman utama',
-  // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
-  '3D space|stage kind': '3D ruang',
-  // ── continuous stage: 3D space panel (docs/spec/slides-stage.md, 9.6)
+  // ── fly-through: 3D space (docs/spec/fly-through.md, 9.6)
+  '3D space|fly-through kind': '3D ruang',
+  // ── fly-through: 3D space panel (docs/spec/fly-through.md, 9.6)
   'Map|3D space': 'Peta',
   'Stop {n}|3D space': 'Hentian {n}',
   'Board|3D space': 'Panel',
@@ -3262,7 +3262,7 @@ export default {
   'Longitude|3D space': 'Longitud',
   'Altitude|3D space': 'Altitud',
   'Not over the globe|3D space': 'Putuskan kaitan dengan Bumi',
-  // ── 3D space orbit view (docs/spec/slides-stage.md, 9.6)
+  // ── 3D space orbit view (docs/spec/fly-through.md, 9.6)
   'Orbit view|3D space': 'Pandangan orbit',
   'View from stop|3D space': 'Pandangan dari hentian',
   'Set from view|3D space': 'Guna pandangan semasa',
@@ -3272,36 +3272,38 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Gunakan model dengan saiz fail yang lebih kecil atau alih keluar satu model dahulu.',
-  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10); English until translated
-  '2D canvas|stage kind': '2D kanvas',
-  'Slight depth|canvas stage': 'Kesan kedalaman ringan',
-  'Decorations|canvas stage': 'Hiasan',
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  '2D canvas|fly-through kind': '2D kanvas',
+  'Slight depth|canvas fly-through': 'Kesan kedalaman ringan',
+  'Decorations|canvas fly-through': 'Hiasan',
   'Shape|canvas decoration': 'Bentuk',
   'Text|canvas decoration': 'Teks',
   'Picture…|canvas decoration': 'Gambar…',
   'Lift|canvas decoration': 'Tinggi dari satah',
   'Remove|canvas decoration': 'Alih keluar',
-  'Move the selected elements onto the plane|canvas stage': 'Alihkan unsur terpilih ke satah',
-  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+  'Move the selected elements onto the plane|canvas fly-through': 'Alihkan unsur terpilih ke satah',
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through':
     'Seret panel dan hiasan pada peta. Seret pemegang sudut untuk menukar saiz atau pemegang bulat untuk memutar.',
-  'Canvas map|canvas stage': 'Peta kanvas',
+  'Canvas map|canvas fly-through': 'Peta kanvas',
   'Scale|canvas map': 'Ubah saiz',
   'Turn|canvas map': 'Putar',
-  // ── continuous stage: PowerPoint notice (docs/spec/slides-stage.md, 5); English until translated
-  'PowerPoint leaves out: {list}|stage pptx notice': 'PowerPoint tidak menyertakan: {list}',
-  "the hero's walk and jumps|stage pptx loss": 'langkah dan lompatan watak utama',
-  'the parallax layers|stage pptx loss': 'lapisan paralaks',
-  'the flight along the road|stage pptx loss': 'laluan terbang kamera di sepanjang jalan',
-  'the bounce and burst moves|stage pptx loss': 'gerakan melantun dan berpecah',
-  "the plane's lean|stage pptx loss": 'kecondongan satah',
-  "the decorations' lift|stage pptx loss": 'ketinggian hiasan dari satah',
-  // ── continuous stage: what a 3D space loses in PowerPoint (docs/spec/slides-stage.md, 9.7)
-  'the camera flight between the boards|stage pptx loss': 'laluan terbang kamera antara panel',
-  "the 3D objects' moves|stage pptx loss": 'gerakan objek 3D',
-  'the sky, stars and clouds in motion|stage pptx loss': 'pergerakan langit, bintang dan awan',
-  'the flights over the globe|stage pptx loss': 'laluan terbang di atas Bumi',
-  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 13)
-  'Fixed camera|stage kind': 'Kamera tetap',
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint tidak menyertakan: {list}',
+  "the hero's walk and jumps|fly-through pptx loss": 'langkah dan lompatan watak utama',
+  'the parallax layers|fly-through pptx loss': 'lapisan paralaks',
+  'the flight along the road|fly-through pptx loss': 'laluan terbang kamera di sepanjang jalan',
+  'the bounce and burst moves|fly-through pptx loss': 'gerakan melantun dan berpecah',
+  "the plane's lean|fly-through pptx loss": 'kecondongan satah',
+  "the decorations' lift|fly-through pptx loss": 'ketinggian hiasan dari satah',
+  // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
+  'the camera flight between the boards|fly-through pptx loss':
+    'laluan terbang kamera antara panel',
+  "the 3D objects' moves|fly-through pptx loss": 'gerakan objek 3D',
+  'the sky, stars and clouds in motion|fly-through pptx loss':
+    'pergerakan langit, bintang dan awan',
+  'the flights over the globe|fly-through pptx loss': 'laluan terbang di atas Bumi',
+  // ── fly-through: fixed camera (docs/spec/fly-through.md, 13)
+  'Fixed camera|fly-through kind': 'Kamera tetap',
   'Scene objects|fixed camera': 'Objek dalam adegan',
   'Move the selected elements into the scene|fixed camera':
     'Alihkan elemen yang dipilih ke dalam adegan',
@@ -3317,10 +3319,10 @@ export default {
   'Remove from the scene|fixed camera': 'Alih keluar daripada adegan',
   'Pick an object, then set where it is at this stop.|fixed camera':
     'Pilih satu objek, kemudian tetapkan kedudukannya pada hentian ini.',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  // ── fly-through: depth road (docs/spec/fly-through.md, 3.3, Landscapes)
   'Snow|road scenery': 'Salji',
   'Circuit|road scenery': 'Litar lumba',
-  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
   'Zoom reveal': 'Papar apabila kamera mendekat',
   "Hide this stop's content until the camera comes near":
     'Sembunyikan kandungan hentian ini sehingga kamera mendekat',
@@ -3328,47 +3330,47 @@ export default {
   'First slide': 'Slaid pertama',
   'Last slide': 'Slaid terakhir',
   'Previous slide': 'Slaid sebelumnya',
-  // ── continuous stage: board shapes and background layers (12)
+  // ── fly-through: board shapes and background layers (12)
   'Arrange in a circle|canvas boards': 'Susun dalam bulatan',
-  'Shape|stage board': 'Bentuk',
+  'Shape|fly-through board': 'Bentuk',
   'Rounded|board shape': 'Bucu bulat',
   'Rectangle|board shape': 'Segi empat tepat',
   'Circle|board shape': 'Bulatan',
   'None|board shape': 'Tiada',
-  'Background layers|stage': 'Lapisan latar belakang',
+  'Background layers|fly-through': 'Lapisan latar belakang',
   'Far|layer depth': 'Jauh',
   'Near|layer depth': 'Dekat',
   'Depth of {name}|layer depth': 'Kedalaman {name}',
-  'Remove layer|stage layers': 'Alih keluar lapisan',
-  '+ Add layer|stage layers': '+ Tambah lapisan',
-  'Picture|stage layer': 'Gambar',
-  'Picture from a file…|stage layer': 'Gambar daripada fail…',
-  'Gradient|stage layer': 'Kecerunan',
-  'Theme pieces|stage layer': 'Komponen tema',
-  'Search pictures|stage layer': 'Cari gambar',
-  'Presets|stage layers': 'Pratetap',
+  'Remove layer|fly-through layers': 'Alih keluar lapisan',
+  '+ Add layer|fly-through layers': '+ Tambah lapisan',
+  'Picture|fly-through layer': 'Gambar',
+  'Picture from a file…|fly-through layer': 'Gambar daripada fail…',
+  'Gradient|fly-through layer': 'Kecerunan',
+  'Theme pieces|fly-through layer': 'Komponen tema',
+  'Search pictures|fly-through layer': 'Cari gambar',
+  'Presets|fly-through layers': 'Pratetap',
   'Snow mountains|layer preset': 'Gunung bersalji',
   'Meadow|layer preset': 'Padang rumput',
   'City|layer preset': 'Bandar',
   'Starry sky|layer preset': 'Langit berbintang',
-  'Colour|stage layer': 'Warna',
+  'Colour|fly-through layer': 'Warna',
   'Running track|platformer theme': 'Trek larian',
   'City street|platformer theme': 'Jalan bandar',
-  'Snowy town|platformer theme': 'Bandar bersalji',
-  'Ski slope|platformer theme': 'Cerun ski',
-  'Ski-jump hill|platformer theme': 'Bukit lompat ski',
+  'Snowy town|platformer theme': 'Pekan bersalji',
+  'Ski slope|platformer theme': 'Lereng ski',
+  'Ski-jump hill|platformer theme': 'Bukit lompatan ski',
   'Winter forest|platformer theme': 'Hutan musim sejuk',
-  'Alpine ridge|platformer theme': 'Rabung Alps',
-  'Dirt track|platformer theme': 'Litar tanah',
-  'Forest ice track|road scenery': 'Trek ais hutan',
-  'Alpine ice track|road scenery': 'Trek ais Alps',
-  'Floodlit ice track|road scenery': 'Trek ais berlampu',
-  'Ice oval|road scenery': 'Gelanggang ais bujur',
+  'Alpine ridge|platformer theme': 'Permatang gunung tinggi',
+  'Dirt track|platformer theme': 'Trek tanah',
+  'Forest ice track|road scenery': 'Trek ais di hutan',
+  'Alpine ice track|road scenery': 'Trek ais di pergunungan',
+  'Floodlit ice track|road scenery': 'Trek ais berlampu limpah',
+  'Ice oval|road scenery': 'Trek ais bujur',
   'Winter forest|layer preset': 'Hutan musim sejuk',
-  'Alpine ridge|layer preset': 'Rabung Alps',
-  'Ski-jump hill|layer preset': 'Bukit lompat ski',
+  'Alpine ridge|layer preset': 'Permatang gunung tinggi',
+  'Ski-jump hill|layer preset': 'Bukit lompatan ski',
   'Snowy village|layer preset': 'Kampung bersalji',
-  // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
+  // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Bandar',
   'Country or region|globe place type': 'Negara atau wilayah',
   'Continent|globe place type': 'Benua',

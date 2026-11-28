@@ -195,14 +195,16 @@ describe('TemplateGallery on the real catalog', () => {
     // not part of the search text
     expect(screen.getByPlaceholderText<HTMLInputElement>(/search by name/i).value).toBe('')
   })
-  it("the Looks filter has a look per stage kind that keeps that kind's stage templates", async () => {
-    // the templates with a stage, by the kind of their stage (the index build's stage looks)
-    const staged = TEMPLATE_INDEX.filter((m) => m.looks?.some((id) => id.startsWith('stage-')))
+  it("the Looks filter has a look per fly-through kind that keeps that kind's fly-through templates", async () => {
+    // the templates with a fly-through, by the kind of their fly-through (the index build's fly-through looks)
+    const withFlyThrough = TEMPLATE_INDEX.filter((m) =>
+      m.looks?.some((id) => id.startsWith('fly-through-')),
+    )
     const kinds: Record<string, string[]> = {}
-    for (const m of staged)
-      for (const look of m.looks!.filter((id) => id.startsWith('stage-')))
-        (kinds[look.slice('stage-'.length)] ??= []).push(m.id)
-    // the first nine stage templates (g35374 … g35382) keep their kinds
+    for (const m of withFlyThrough)
+      for (const look of m.looks!.filter((id) => id.startsWith('fly-through-')))
+        (kinds[look.slice('fly-through-'.length)] ??= []).push(m.id)
+    // the first nine fly-through templates (g35374 … g35382) keep their kinds
     const first: Record<string, string[]> = {
       strip: [
         'presentation-the-lantern-below-g35380',
@@ -225,7 +227,7 @@ describe('TemplateGallery on the real catalog', () => {
     await renderGallery()
     await fireEvent.click(screen.getByRole('button', { name: 'Looks' }))
     const panel = await screen.findByRole('dialog', { name: 'Looks' })
-    // named as the Stage mode names the kinds
+    // named as the Fly-through mode names the kinds
     const names: Record<string, string> = {
       strip: 'Platformer',
       model: '3D object',
@@ -243,17 +245,17 @@ describe('TemplateGallery on the real catalog', () => {
     expect(heading.textContent).toContain('Fly-through')
     expect(heading.getAttribute('aria-pressed')).toBe('false')
     await fireEvent.click(heading)
-    await waitFor(() => expect(count()).toBe(`${staged.length} templates`))
-    // the gallery draws its first page of cards; every one is a stage template
-    const stagedIds = new Set(staged.map((m) => m.id))
-    expect(cards()).toHaveLength(Math.min(staged.length, PAGE))
-    expect(cards().every((card) => stagedIds.has(card.textContent!.trim()))).toBe(true)
+    await waitFor(() => expect(count()).toBe(`${withFlyThrough.length} templates`))
+    // the gallery draws its first page of cards; every one is a fly-through template
+    const flyThroughIds = new Set(withFlyThrough.map((m) => m.id))
+    expect(cards()).toHaveLength(Math.min(withFlyThrough.length, PAGE))
+    expect(cards().every((card) => flyThroughIds.has(card.textContent!.trim()))).toBe(true)
     expect(heading.getAttribute('aria-pressed')).toBe('true')
     await fireEvent.click(heading)
     await waitFor(() => expect(count()).toBe(`${TEMPLATE_INDEX.length} templates`))
     for (const [kind, ids] of Object.entries(kinds)) {
       const row = await waitFor(() => {
-        const found = panel.querySelector(`[data-look="stage-${kind}"]`)
+        const found = panel.querySelector(`[data-look="fly-through-${kind}"]`)
         expect(found).toBeTruthy()
         return found!
       })

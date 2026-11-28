@@ -64,7 +64,7 @@ export interface RoleStyles {
   picture?: RolePictureStyle
   /**
    * the generated pages' background: the first inner page's colour when it is an opaque
-   * colour, else white (a gradient, a picture or a transparent stage page)
+   * colour, else white (a gradient, a picture or a transparent fly-through page)
    */
   background: string
   /** a band's inner padding and gap (its auto layout), most common; 0 when none */

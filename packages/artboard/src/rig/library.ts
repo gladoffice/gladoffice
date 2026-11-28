@@ -2,7 +2,7 @@
 // The standard rigs and their motions (docs/spec/svg-asset-library.md, 6 and 10). The JSON
 // files beside this module are the one copy: the SVG Vector editor (`@gladoffice/svg/library`)
 // re-exports them, the asset checker (tools/svg-assets) reads them by path and the
-// platformer stage samples its hero from them. Loaded on use, never in an initial bundle.
+// platformer fly-through samples its hero from them. Loaded on use, never in an initial bundle.
 import humanoidMotions from './motions/humanoid-v1.json'
 import quadrupedMotions from './motions/quadruped-v1.json'
 import humanoid from './rigs/humanoid-v1.json'

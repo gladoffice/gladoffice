@@ -2986,31 +2986,31 @@ export default {
   Tunnel: '터널',
   Orbit: '궤도',
   Dust: '빛 입자',
-  // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
-  'Stage|continuous stage': '무대',
-  'Stage mode': '무대 모드',
-  'Choose a stage': '무대 선택',
-  'None|stage kind': '없음',
+  // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
+  'Fly-through|fly-through': '연속 카메라 이동',
+  'Fly-through mode': '연속 카메라 이동 모드',
+  'Choose a fly-through': '연속 카메라 이동 유형 선택',
+  'None|fly-through kind': '없음',
   'Preview transition': '전환 미리 보기',
-  'Stage ribbon': '무대 탐색 막대',
+  'Fly-through ribbon': '연속 카메라 이동 트랙',
   'Go to stop {n}': '정지 지점 {n}(으)로 이동',
   'Drag to change the distance': '드래그하여 간격 조정',
   'Transition to stop {n}': '정지 지점 {n}(으)로 전환',
-  'Straight|stage motion': '직선 이동',
-  'Spin 360|stage motion': '360° 회전',
-  'Bounce|stage motion': '튕기기',
-  'Burst and reassemble|stage motion': '폭발 후 재조립',
-  // ── continuous stage: engine (docs/spec/slides-stage.md, 2.4)
-  'The stage moves between slides': '슬라이드를 전환하면 무대가 움직입니다',
-  // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
-  'Platformer|stage kind': '플랫포머',
-  'Terrain|platformer stage': '지형',
+  'Straight|fly-through motion': '직선 이동',
+  'Spin 360|fly-through motion': '360° 회전',
+  'Bounce|fly-through motion': '튕기기',
+  'Burst and reassemble|fly-through motion': '폭발 후 재조립',
+  // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
+  'The fly-through moves between slides': '연속 카메라 이동으로 슬라이드가 전환됩니다',
+  // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
+  'Platformer|fly-through kind': '플랫포머',
+  'Terrain|platformer fly-through': '지형',
   'Meadow|platformer theme': '초원',
   'Cave|platformer theme': '동굴',
   'Park|platformer theme': '공원',
   'Toytown|platformer theme': '장난감 마을',
-  'Ground line|platformer stage': '지면 높이',
-  'Hero|platformer stage': '주인공',
+  'Ground line|platformer fly-through': '지면 높이',
+  'Hero|platformer fly-through': '주인공',
   'Tiles|platformer palette': '지형 타일',
   'Props|platformer palette': '소품',
   'Hazards|platformer palette': '위험 요소',
@@ -3025,8 +3025,8 @@ export default {
     '부품을 슬라이드로 드래그하여 배치하세요.',
   'Drag to move it; Delete removes it.|platformer item':
     '드래그하여 이동하거나 Delete 키를 눌러 삭제하세요.',
-  // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
-  '3D object|stage kind': '3D 개체',
+  // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
+  '3D object|fly-through kind': '3D 개체',
   'Model|3D object': '모델',
   'From a file|3D object': '파일에서 가져오기',
   'Pick a model for the 3D object|3D object': '3D 개체의 모델 선택',
@@ -3047,8 +3047,8 @@ export default {
   'Move|3D object gizmo': '이동',
   'Resize|3D object gizmo': '크기 조정',
   'Turn|3D object gizmo': '회전',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
-  'Depth road|stage kind': '원근감 있는 도로',
+  // ── fly-through: depth road (docs/spec/fly-through.md, 4.6)
+  'Depth road|fly-through kind': '원근감 있는 도로',
   'Route map|depth road': '경로 지도',
   'Stop {n}|depth road': '정지 지점 {n}',
   'Drag a stop sideways to bend the road, or along it to change the distance|depth road':
@@ -3057,8 +3057,8 @@ export default {
   'Neon|road scenery': '네온',
   'Sunset|road scenery': '노을',
   'Night|road scenery': '밤',
-  // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
-  'Sections are the stops|website stage': '각 섹션이 정지 지점입니다',
+  // ── fly-through: websites (docs/spec/fly-through.md, 4.5)
+  'Sections are the stops|website fly-through': '각 섹션이 정지 지점입니다',
   // ── keyboard shortcuts
   '⌘-drag / ⌥-drag': '⌘-드래그 / ⌥-드래그',
   '⌘M': '⌘M',
@@ -3090,8 +3090,8 @@ export default {
   'Show the next hidden slide': '다음 숨겨진 슬라이드 표시',
   'B / W': 'B / W',
   'Black / white screen': '검은 화면 / 흰 화면',
-  // ── continuous stage: videos (docs/spec/slides-stage.md, 2.7), English until translated
-  'The stage moves between scenes': '장면을 전환하면 무대가 움직입니다',
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  'The fly-through moves between scenes': '연속 카메라 이동으로 장면이 전환됩니다',
   'Drag a piece onto the scene to place it.|platformer palette':
     '부품을 장면으로 끌어 놓아 배치하세요.',
   'Pose on this scene|3D object': '이 장면의 포즈',
@@ -3143,9 +3143,9 @@ export default {
     '돌아가며 작품을 보여 주고 짧게 이야기를 나누면, 누구나 다음에 만들 작품의 아이디어를 얻을 수 있어요.',
   'The page you are looking for is not here.': '찾으시는 페이지가 여기에 없습니다.',
   'Back to the home page': '홈페이지로 돌아가기',
-  // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
-  '3D space|stage kind': '3D 공간',
-  // ── continuous stage: 3D space panel (docs/spec/slides-stage.md, 9.6)
+  // ── fly-through: 3D space (docs/spec/fly-through.md, 9.6)
+  '3D space|fly-through kind': '3D 공간',
+  // ── fly-through: 3D space panel (docs/spec/fly-through.md, 9.6)
   'Map|3D space': '지도',
   'Stop {n}|3D space': '정지 지점 {n}',
   'Board|3D space': '패널',
@@ -3212,7 +3212,7 @@ export default {
   'Longitude|3D space': '경도',
   'Altitude|3D space': '고도',
   'Not over the globe|3D space': '지구와의 연결 해제',
-  // ── 3D space orbit view (docs/spec/slides-stage.md, 9.6)
+  // ── 3D space orbit view (docs/spec/fly-through.md, 9.6)
   'Orbit view|3D space': '궤도 보기',
   'View from stop|3D space': '정지 지점에서 보기',
   'Set from view|3D space': '현재 뷰 적용',
@@ -3222,36 +3222,37 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     '파일 크기가 더 작은 모델을 사용하거나 먼저 모델을 하나 제거하세요.',
-  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10); English until translated
-  '2D canvas|stage kind': '2D 캔버스',
-  'Slight depth|canvas stage': '은은한 깊이 효과',
-  'Decorations|canvas stage': '장식',
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  '2D canvas|fly-through kind': '2D 캔버스',
+  'Slight depth|canvas fly-through': '은은한 깊이 효과',
+  'Decorations|canvas fly-through': '장식',
   'Shape|canvas decoration': '도형',
   'Text|canvas decoration': '텍스트',
   'Picture…|canvas decoration': '이미지…',
   'Lift|canvas decoration': '평면 위 높이',
   'Remove|canvas decoration': '제거',
-  'Move the selected elements onto the plane|canvas stage': '선택한 요소를 평면으로 이동',
-  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+  'Move the selected elements onto the plane|canvas fly-through': '선택한 요소를 평면으로 이동',
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through':
     '지도에서 패널과 장식을 끌어 이동하세요. 모서리 핸들로 크기를 조절하고 둥근 핸들로 회전할 수 있습니다.',
-  'Canvas map|canvas stage': '캔버스 지도',
+  'Canvas map|canvas fly-through': '캔버스 지도',
   'Scale|canvas map': '크기 조절',
   'Turn|canvas map': '회전',
-  // ── continuous stage: PowerPoint notice (docs/spec/slides-stage.md, 5); English until translated
-  'PowerPoint leaves out: {list}|stage pptx notice': 'PowerPoint에서 제외되는 항목: {list}',
-  "the hero's walk and jumps|stage pptx loss": '캐릭터의 걷기와 점프',
-  'the parallax layers|stage pptx loss': '시차 레이어',
-  'the flight along the road|stage pptx loss': '도로를 따라 날아가는 카메라 움직임',
-  'the bounce and burst moves|stage pptx loss': '튕기기와 폭발 동작',
-  "the plane's lean|stage pptx loss": '평면 기울기',
-  "the decorations' lift|stage pptx loss": '장식의 돌출 높이',
-  // ── continuous stage: what a 3D space loses in PowerPoint (docs/spec/slides-stage.md, 9.7)
-  'the camera flight between the boards|stage pptx loss': '패널 사이를 날아가는 카메라 움직임',
-  "the 3D objects' moves|stage pptx loss": '3D 개체의 움직임',
-  'the sky, stars and clouds in motion|stage pptx loss': '하늘, 별, 구름의 움직임',
-  'the flights over the globe|stage pptx loss': '지구 상공 비행',
-  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 13)
-  'Fixed camera|stage kind': '고정 카메라',
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint에서 제외되는 항목: {list}',
+  "the hero's walk and jumps|fly-through pptx loss": '캐릭터의 걷기와 점프',
+  'the parallax layers|fly-through pptx loss': '시차 레이어',
+  'the flight along the road|fly-through pptx loss': '도로를 따라 날아가는 카메라 움직임',
+  'the bounce and burst moves|fly-through pptx loss': '튕기기와 폭발 동작',
+  "the plane's lean|fly-through pptx loss": '평면 기울기',
+  "the decorations' lift|fly-through pptx loss": '장식의 돌출 높이',
+  // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
+  'the camera flight between the boards|fly-through pptx loss':
+    '패널 사이를 날아가는 카메라 움직임',
+  "the 3D objects' moves|fly-through pptx loss": '3D 개체의 움직임',
+  'the sky, stars and clouds in motion|fly-through pptx loss': '하늘, 별, 구름의 움직임',
+  'the flights over the globe|fly-through pptx loss': '지구 상공 비행',
+  // ── fly-through: fixed camera (docs/spec/fly-through.md, 13)
+  'Fixed camera|fly-through kind': '고정 카메라',
   'Scene objects|fixed camera': '장면 개체',
   'Move the selected elements into the scene|fixed camera': '선택한 요소를 장면으로 이동',
   'At this stop|fixed camera': '이 정지 지점에서',
@@ -3266,10 +3267,10 @@ export default {
   'Remove from the scene|fixed camera': '장면에서 제거',
   'Pick an object, then set where it is at this stop.|fixed camera':
     '개체를 선택한 다음 이 정지 지점에서의 위치를 설정하세요.',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  // ── fly-through: depth road (docs/spec/fly-through.md, 3.3, Landscapes)
   'Snow|road scenery': '설경',
   'Circuit|road scenery': '레이싱 서킷',
-  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
   'Zoom reveal': '가까워지면 표시',
   "Hide this stop's content until the camera comes near":
     '카메라가 가까워질 때까지 이 정지 지점의 콘텐츠 숨기기',
@@ -3277,47 +3278,47 @@ export default {
   'First slide': '첫 슬라이드',
   'Last slide': '마지막 슬라이드',
   'Previous slide': '이전 슬라이드',
-  // ── continuous stage: board shapes and background layers (12)
+  // ── fly-through: board shapes and background layers (12)
   'Arrange in a circle|canvas boards': '원형으로 배치',
-  'Shape|stage board': '도형',
+  'Shape|fly-through board': '도형',
   'Rounded|board shape': '둥근 사각형',
   'Rectangle|board shape': '사각형',
   'Circle|board shape': '원',
   'None|board shape': '없음',
-  'Background layers|stage': '배경 레이어',
+  'Background layers|fly-through': '배경 레이어',
   'Far|layer depth': '멀리',
   'Near|layer depth': '가까이',
   'Depth of {name}|layer depth': '{name}의 깊이',
-  'Remove layer|stage layers': '레이어 제거',
-  '+ Add layer|stage layers': '+ 레이어 추가',
-  'Picture|stage layer': '이미지',
-  'Picture from a file…|stage layer': '파일에서 이미지 가져오기…',
-  'Gradient|stage layer': '그라데이션',
-  'Theme pieces|stage layer': '테마 부품',
-  'Search pictures|stage layer': '이미지 검색',
-  'Presets|stage layers': '사전 설정',
+  'Remove layer|fly-through layers': '레이어 제거',
+  '+ Add layer|fly-through layers': '+ 레이어 추가',
+  'Picture|fly-through layer': '이미지',
+  'Picture from a file…|fly-through layer': '파일에서 이미지 가져오기…',
+  'Gradient|fly-through layer': '그라데이션',
+  'Theme pieces|fly-through layer': '테마 부품',
+  'Search pictures|fly-through layer': '이미지 검색',
+  'Presets|fly-through layers': '사전 설정',
   'Snow mountains|layer preset': '눈 덮인 산',
   'Meadow|layer preset': '초원',
   'City|layer preset': '도시',
   'Starry sky|layer preset': '별이 빛나는 하늘',
-  'Colour|stage layer': '색상',
+  'Colour|fly-through layer': '색상',
   'Running track|platformer theme': '육상 트랙',
-  'City street|platformer theme': '도시의 거리',
+  'City street|platformer theme': '도심 거리',
   'Snowy town|platformer theme': '눈 덮인 소도시',
   'Ski slope|platformer theme': '스키 슬로프',
-  'Ski-jump hill|platformer theme': '스키점프대',
+  'Ski-jump hill|platformer theme': '스키 점프대',
   'Winter forest|platformer theme': '겨울 숲',
-  'Alpine ridge|platformer theme': '알프스 능선',
+  'Alpine ridge|platformer theme': '고산 능선',
   'Dirt track|platformer theme': '비포장 트랙',
-  'Forest ice track|road scenery': '숲속 빙판길',
-  'Alpine ice track|road scenery': '알프스 빙판길',
-  'Floodlit ice track|road scenery': '조명이 비추는 빙판길',
-  'Ice oval|road scenery': '스피드스케이팅 트랙',
+  'Forest ice track|road scenery': '숲속 빙상 트랙',
+  'Alpine ice track|road scenery': '고산 빙상 트랙',
+  'Floodlit ice track|road scenery': '조명을 밝힌 빙상 트랙',
+  'Ice oval|road scenery': '타원형 스케이트장',
   'Winter forest|layer preset': '겨울 숲',
-  'Alpine ridge|layer preset': '알프스 능선',
-  'Ski-jump hill|layer preset': '스키점프대',
+  'Alpine ridge|layer preset': '고산 능선',
+  'Ski-jump hill|layer preset': '스키 점프대',
   'Snowy village|layer preset': '눈 덮인 마을',
-  // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
+  // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': '도시',
   'Country or region|globe place type': '국가 또는 지역',
   'Continent|globe place type': '대륙',

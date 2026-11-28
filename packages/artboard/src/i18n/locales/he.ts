@@ -2929,31 +2929,31 @@ export default {
   Tunnel: 'מנהרה',
   Orbit: 'מסלול הקפה',
   Dust: 'אבק זוהר',
-  // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
-  'Stage|continuous stage': 'במה',
-  'Stage mode': 'מצב במה',
-  'Choose a stage': 'בחירת במה',
-  'None|stage kind': 'ללא',
+  // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
+  'Fly-through|fly-through': 'תנועת מצלמה רציפה',
+  'Fly-through mode': 'מצב תנועת מצלמה רציפה',
+  'Choose a fly-through': 'בחירת תנועת מצלמה רציפה',
+  'None|fly-through kind': 'ללא',
   'Preview transition': 'תצוגה מקדימה של המעבר',
-  'Stage ribbon': 'סרגל הבמה',
+  'Fly-through ribbon': 'רצועת הכלים לתנועת מצלמה רציפה',
   'Go to stop {n}': 'מעבר לתחנה {n}',
   'Drag to change the distance': 'גרירה לשינוי המרחק',
   'Transition to stop {n}': 'המעבר לתחנה {n}',
-  'Straight|stage motion': 'בקו ישר',
-  'Spin 360|stage motion': 'סיבוב 360°',
-  'Bounce|stage motion': 'ניתור',
-  'Burst and reassemble|stage motion': 'התפרקות והרכבה מחדש',
-  // ── continuous stage: engine (docs/spec/slides-stage.md, 2.4)
-  'The stage moves between slides': 'הבמה זזה במעבר בין שקופיות',
-  // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
-  'Platformer|stage kind': 'משחק פלטפורמה',
-  'Terrain|platformer stage': 'תוואי השטח',
+  'Straight|fly-through motion': 'בקו ישר',
+  'Spin 360|fly-through motion': 'סיבוב 360°',
+  'Bounce|fly-through motion': 'ניתור',
+  'Burst and reassemble|fly-through motion': 'התפרקות והרכבה מחדש',
+  // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
+  'The fly-through moves between slides': 'המעבר בין השקופיות נעשה בתנועת מצלמה רציפה',
+  // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
+  'Platformer|fly-through kind': 'משחק פלטפורמה',
+  'Terrain|platformer fly-through': 'תוואי השטח',
   'Meadow|platformer theme': 'אחו',
   'Cave|platformer theme': 'מערה',
   'Park|platformer theme': 'פארק',
   'Toytown|platformer theme': 'עיר צעצועים',
-  'Ground line|platformer stage': 'גובה הקרקע',
-  'Hero|platformer stage': 'דמות ראשית',
+  'Ground line|platformer fly-through': 'גובה הקרקע',
+  'Hero|platformer fly-through': 'דמות ראשית',
   'Tiles|platformer palette': 'אריחי שטח',
   'Props|platformer palette': 'אביזרים',
   'Hazards|platformer palette': 'סכנות',
@@ -2968,8 +2968,8 @@ export default {
     'גררו חלק אל השקופית כדי למקם אותו.',
   'Drag to move it; Delete removes it.|platformer item':
     'גררו את הפריט כדי להזיז אותו או לחצו על Delete כדי למחוק אותו.',
-  // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
-  '3D object|stage kind': 'אובייקט תלת־ממדי',
+  // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
+  '3D object|fly-through kind': 'אובייקט תלת־ממדי',
   'Model|3D object': 'מודל',
   'From a file|3D object': 'מקובץ',
   'Pick a model for the 3D object|3D object': 'בחירת מודל לאובייקט התלת־ממדי',
@@ -2990,8 +2990,8 @@ export default {
   'Move|3D object gizmo': 'הזזה',
   'Resize|3D object gizmo': 'שינוי גודל',
   'Turn|3D object gizmo': 'סיבוב',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
-  'Depth road|stage kind': 'כביש בפרספקטיבה',
+  // ── fly-through: depth road (docs/spec/fly-through.md, 4.6)
+  'Depth road|fly-through kind': 'כביש בפרספקטיבה',
   'Route map|depth road': 'מפת המסלול',
   'Stop {n}|depth road': 'תחנה {n}',
   'Drag a stop sideways to bend the road, or along it to change the distance|depth road':
@@ -3000,8 +3000,8 @@ export default {
   'Neon|road scenery': 'ניאון',
   'Sunset|road scenery': 'שקיעה',
   'Night|road scenery': 'לילה',
-  // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
-  'Sections are the stops|website stage': 'כל מקטע הוא תחנה',
+  // ── fly-through: websites (docs/spec/fly-through.md, 4.5)
+  'Sections are the stops|website fly-through': 'כל מקטע הוא תחנה',
   // ── keyboard shortcuts
   '⌘-drag / ⌥-drag': '⌘-גרירה / ⌥-גרירה',
   '⌘M': '⌘M',
@@ -3033,8 +3033,8 @@ export default {
   'Show the next hidden slide': 'הצגת השקופית המוסתרת הבאה',
   'B / W': 'B / W',
   'Black / white screen': 'מסך שחור / לבן',
-  // ── continuous stage: videos (docs/spec/slides-stage.md, 2.7), English until translated
-  'The stage moves between scenes': 'הבמה זזה במעבר בין סצנות',
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  'The fly-through moves between scenes': 'המעבר בין הסצנות נעשה בתנועת מצלמה רציפה',
   'Drag a piece onto the scene to place it.|platformer palette':
     'יש לגרור פריט אל הסצנה כדי למקם אותו.',
   'Pose on this scene|3D object': 'תנוחת האובייקט בסצנה זו',
@@ -3087,9 +3087,9 @@ export default {
     'סבב קצר שבו כל אחד מציג את מה שיצר יכול לתת לכולם רעיון לפרויקט הבא.',
   'The page you are looking for is not here.': 'הדף שחיפשתם אינו כאן.',
   'Back to the home page': 'חזרה לדף הבית',
-  // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
-  '3D space|stage kind': '3D מרחב',
-  // ── continuous stage: 3D space panel (docs/spec/slides-stage.md, 9.6)
+  // ── fly-through: 3D space (docs/spec/fly-through.md, 9.6)
+  '3D space|fly-through kind': '3D מרחב',
+  // ── fly-through: 3D space panel (docs/spec/fly-through.md, 9.6)
   'Map|3D space': 'מפה',
   'Stop {n}|3D space': 'תחנה {n}',
   'Board|3D space': 'לוח',
@@ -3156,7 +3156,7 @@ export default {
   'Longitude|3D space': 'קו אורך',
   'Altitude|3D space': 'גובה',
   'Not over the globe|3D space': 'ניתוק מכדור הארץ',
-  // ── 3D space orbit view (docs/spec/slides-stage.md, 9.6)
+  // ── 3D space orbit view (docs/spec/fly-through.md, 9.6)
   'Orbit view|3D space': 'תצוגה סיבובית',
   'View from stop|3D space': 'תצוגה מהתחנה',
   'Set from view|3D space': 'הגדרה לפי התצוגה הנוכחית',
@@ -3166,36 +3166,37 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'יש להשתמש בקובץ מודל קטן יותר או להסיר תחילה מודל קיים.',
-  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10); English until translated
-  '2D canvas|stage kind': '2D משטח ציור',
-  'Slight depth|canvas stage': 'עומק עדין',
-  'Decorations|canvas stage': 'עיטורים',
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  '2D canvas|fly-through kind': '2D משטח ציור',
+  'Slight depth|canvas fly-through': 'עומק עדין',
+  'Decorations|canvas fly-through': 'עיטורים',
   'Shape|canvas decoration': 'צורה',
   'Text|canvas decoration': 'טקסט',
   'Picture…|canvas decoration': 'תמונה…',
   'Lift|canvas decoration': 'גובה מעל המשטח',
   'Remove|canvas decoration': 'הסרה',
-  'Move the selected elements onto the plane|canvas stage': 'העברת הרכיבים שנבחרו אל המשטח',
-  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+  'Move the selected elements onto the plane|canvas fly-through': 'העברת הרכיבים שנבחרו אל המשטח',
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through':
     'אפשר לגרור לוחות ועיטורים על המפה. הידית בפינה משנה את הגודל והידית העגולה מסובבת.',
-  'Canvas map|canvas stage': 'מפת משטח הציור',
+  'Canvas map|canvas fly-through': 'מפת משטח הציור',
   'Scale|canvas map': 'שינוי גודל',
   'Turn|canvas map': 'סיבוב',
-  // ── continuous stage: PowerPoint notice (docs/spec/slides-stage.md, 5); English until translated
-  'PowerPoint leaves out: {list}|stage pptx notice': 'PowerPoint משמיט את הפריטים הבאים: {list}',
-  "the hero's walk and jumps|stage pptx loss": 'ההליכה והקפיצות של הדמות הראשית',
-  'the parallax layers|stage pptx loss': 'שכבות הפרלקסה',
-  'the flight along the road|stage pptx loss': 'מעוף המצלמה לאורך הדרך',
-  'the bounce and burst moves|stage pptx loss': 'תנועות הניתור וההתפרקות',
-  "the plane's lean|stage pptx loss": 'הטיית המשטח',
-  "the decorations' lift|stage pptx loss": 'הגבהת העיטורים',
-  // ── continuous stage: what a 3D space loses in PowerPoint (docs/spec/slides-stage.md, 9.7)
-  'the camera flight between the boards|stage pptx loss': 'מעוף המצלמה בין הלוחות',
-  "the 3D objects' moves|stage pptx loss": 'תנועות האובייקטים התלת־ממדיים',
-  'the sky, stars and clouds in motion|stage pptx loss': 'השמיים, הכוכבים והעננים בתנועה',
-  'the flights over the globe|stage pptx loss': 'מעופי המצלמה מעל כדור הארץ',
-  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 13)
-  'Fixed camera|stage kind': 'מצלמה קבועה',
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  'PowerPoint leaves out: {list}|fly-through pptx notice':
+    'PowerPoint משמיט את הפריטים הבאים: {list}',
+  "the hero's walk and jumps|fly-through pptx loss": 'ההליכה והקפיצות של הדמות הראשית',
+  'the parallax layers|fly-through pptx loss': 'שכבות הפרלקסה',
+  'the flight along the road|fly-through pptx loss': 'מעוף המצלמה לאורך הדרך',
+  'the bounce and burst moves|fly-through pptx loss': 'תנועות הניתור וההתפרקות',
+  "the plane's lean|fly-through pptx loss": 'הטיית המשטח',
+  "the decorations' lift|fly-through pptx loss": 'הגבהת העיטורים',
+  // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
+  'the camera flight between the boards|fly-through pptx loss': 'מעוף המצלמה בין הלוחות',
+  "the 3D objects' moves|fly-through pptx loss": 'תנועות האובייקטים התלת־ממדיים',
+  'the sky, stars and clouds in motion|fly-through pptx loss': 'השמיים, הכוכבים והעננים בתנועה',
+  'the flights over the globe|fly-through pptx loss': 'מעופי המצלמה מעל כדור הארץ',
+  // ── fly-through: fixed camera (docs/spec/fly-through.md, 13)
+  'Fixed camera|fly-through kind': 'מצלמה קבועה',
   'Scene objects|fixed camera': 'אובייקטים בסצנה',
   'Move the selected elements into the scene|fixed camera': 'העברת הרכיבים שנבחרו אל הסצנה',
   'At this stop|fixed camera': 'בתחנה זו',
@@ -3210,57 +3211,57 @@ export default {
   'Remove from the scene|fixed camera': 'הסרה מהסצנה',
   'Pick an object, then set where it is at this stop.|fixed camera':
     'בחרו אובייקט וקבעו את מיקומו בתחנה זו.',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  // ── fly-through: depth road (docs/spec/fly-through.md, 3.3, Landscapes)
   'Snow|road scenery': 'שלג',
   'Circuit|road scenery': 'מסלול מרוצים',
-  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
   'Zoom reveal': 'הצגה בהתקרבות',
   "Hide this stop's content until the camera comes near": 'הסתרת תוכן התחנה הזו עד שהמצלמה תתקרב',
   'Add camera stop here': 'הוספת תחנת מצלמה כאן',
   'First slide': 'השקופית הראשונה',
   'Last slide': 'השקופית האחרונה',
   'Previous slide': 'השקופית הקודמת',
-  // ── continuous stage: board shapes and background layers (12)
+  // ── fly-through: board shapes and background layers (12)
   'Arrange in a circle|canvas boards': 'סידור במעגל',
-  'Shape|stage board': 'צורה',
+  'Shape|fly-through board': 'צורה',
   'Rounded|board shape': 'פינות מעוגלות',
   'Rectangle|board shape': 'מלבן',
   'Circle|board shape': 'עיגול',
   'None|board shape': 'ללא',
-  'Background layers|stage': 'שכבות רקע',
+  'Background layers|fly-through': 'שכבות רקע',
   'Far|layer depth': 'רחוק',
   'Near|layer depth': 'קרוב',
   'Depth of {name}|layer depth': 'עומק השכבה {name}',
-  'Remove layer|stage layers': 'הסרת שכבה',
-  '+ Add layer|stage layers': '+ הוספת שכבה',
-  'Picture|stage layer': 'תמונה',
-  'Picture from a file…|stage layer': 'תמונה מקובץ…',
-  'Gradient|stage layer': 'מעבר צבעים',
-  'Theme pieces|stage layer': 'פריטי ערכת נושא',
-  'Search pictures|stage layer': 'חיפוש תמונות',
-  'Presets|stage layers': 'הגדרות קבועות מראש',
+  'Remove layer|fly-through layers': 'הסרת שכבה',
+  '+ Add layer|fly-through layers': '+ הוספת שכבה',
+  'Picture|fly-through layer': 'תמונה',
+  'Picture from a file…|fly-through layer': 'תמונה מקובץ…',
+  'Gradient|fly-through layer': 'מעבר צבעים',
+  'Theme pieces|fly-through layer': 'פריטי ערכת נושא',
+  'Search pictures|fly-through layer': 'חיפוש תמונות',
+  'Presets|fly-through layers': 'הגדרות קבועות מראש',
   'Snow mountains|layer preset': 'הרים מושלגים',
   'Meadow|layer preset': 'אחו',
   'City|layer preset': 'עיר',
   'Starry sky|layer preset': 'שמיים זרועי כוכבים',
-  'Colour|stage layer': 'צבע',
+  'Colour|fly-through layer': 'צבע',
   'Running track|platformer theme': 'מסלול ריצה',
   'City street|platformer theme': 'רחוב עירוני',
   'Snowy town|platformer theme': 'עיירה מושלגת',
-  'Ski slope|platformer theme': 'מסלול סקי',
-  'Ski-jump hill|platformer theme': 'מקפצת סקי',
+  'Ski slope|platformer theme': 'מדרון סקי',
+  'Ski-jump hill|platformer theme': 'מדרון לקפיצות סקי',
   'Winter forest|platformer theme': 'יער חורפי',
-  'Alpine ridge|platformer theme': 'רכס באלפים',
+  'Alpine ridge|platformer theme': 'רכס אלפיני',
   'Dirt track|platformer theme': 'מסלול עפר',
   'Forest ice track|road scenery': 'מסלול קרח ביער',
-  'Alpine ice track|road scenery': 'מסלול קרח באלפים',
+  'Alpine ice track|road scenery': 'מסלול קרח אלפיני',
   'Floodlit ice track|road scenery': 'מסלול קרח מואר',
-  'Ice oval|road scenery': 'מסלול קרח אליפטי',
+  'Ice oval|road scenery': 'מסלול קרח אובלי',
   'Winter forest|layer preset': 'יער חורפי',
-  'Alpine ridge|layer preset': 'רכס באלפים',
-  'Ski-jump hill|layer preset': 'מקפצת סקי',
+  'Alpine ridge|layer preset': 'רכס אלפיני',
+  'Ski-jump hill|layer preset': 'מדרון לקפיצות סקי',
   'Snowy village|layer preset': 'כפר מושלג',
-  // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
+  // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'עיר',
   'Country or region|globe place type': 'מדינה או אזור',
   'Continent|globe place type': 'יבשת',

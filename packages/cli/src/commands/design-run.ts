@@ -54,7 +54,7 @@ import { embedFontsInto, fontsField } from '../formats/font-embed'
 import { RESEND, opSuggestion, type OpFailure } from '../op-errors'
 import { runApplyBatch } from '../batch'
 import { pictureLibrary, readSvgAsset } from '../resources'
-import { prepareStagePresets } from '@gladoffice/artboard/agent/stage-ops'
+import { prepareFlyThroughPresets } from '@gladoffice/artboard/agent/fly-through-ops'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, unavailable } from '../result'
@@ -285,13 +285,13 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
     const speech = ops.some((op) => (op as { op?: unknown } | null)?.op === 'tts')
       ? await (await import('../formats/speech')).readSpeech(ops, ctx.env)
       : undefined
-    // a stage's layer preset copies its SVGs from the checkout's asset library (slides-stage.md 12.7)
-    const stagePresets = await prepareStagePresets(ops, readSvgAsset)
+    // a fly-through's layer preset copies its SVGs from the checkout's asset library (fly-through.md 12.7)
+    const flyThroughPresets = await prepareFlyThroughPresets(ops, readSvgAsset)
     const r = applyDesignOps(doc, ops, {
       audio,
       designMd: designMdDesign,
       ...(speech ? { speech } : {}),
-      ...(stagePresets ? { stagePresets } : {}),
+      ...(flyThroughPresets ? { flyThroughPresets } : {}),
     })
     if ('failure' in r) return { failure: r.failure }
     // a video file the ops added gets its length, as Insert › Video reads it (video.md 11)

@@ -28,19 +28,21 @@ export async function toPptx(doc: ArtboardDocument) {
   ])
   const previous = pictures
   pictures = new Map()
-  // a continuous stage: each slide's still and the transition that maps, and what it loses
-  // (slides-stage.md, 5)
-  const stage = doc.stage ? await import('../stage/pptx') : null
-  const staged = stage ? await stage.withStagePptx(doc) : doc
-  const stageLosses = stage ? stage.stagePptxLosses(doc.stage!).map((key) => t(key)) : []
-  const { bytes, notice } = await exportPptx(await withStills(withShaderStills(staged)), {
+  // a fly-through: each slide's still and the transition that maps, and what it loses
+  // (fly-through.md, 5)
+  const flyThrough = doc.flyThrough ? await import('../fly-through/pptx') : null
+  const withFlyThrough = flyThrough ? await flyThrough.withFlyThroughPptx(doc) : doc
+  const flyThroughLosses = flyThrough
+    ? flyThrough.flyThroughPptxLosses(doc.flyThrough!).map((key) => t(key))
+    : []
+  const { bytes, notice } = await exportPptx(await withStills(withShaderStills(withFlyThrough)), {
     loadImage: (src) => {
       const picture = previous.get(src) ?? pictures.get(src) ?? loadPicture(src)
       pictures.set(src, picture)
       return picture
     },
   })
-  return { bytes: await officeRepaired(bytes), skipped: notice.length, stageLosses }
+  return { bytes: await officeRepaired(bytes), skipped: notice.length, flyThroughLosses }
 }
 
 /** Animated SVG pictures' still PNGs of earlier saves, by their still SVG. */

@@ -19,8 +19,8 @@ import { collectFonts, usage } from './embed'
 
 const carlito = repoFont('Carlito-Regular.ttf')
 
-// the stage runtime's own file is built by the app; here it is a stub
-vi.mock('../stage/site/asset', () => ({ stageScript: async () => 'export {}' }))
+// the fly-through runtime's own file is built by the app; here it is a stub
+vi.mock('../fly-through/site/asset', () => ({ flyThroughScript: async () => 'export {}' }))
 
 beforeEach(() => {
   serveOwnOrigin()
@@ -153,7 +153,7 @@ describe('font embedding', { timeout: 30_000 }, () => {
     const section = { ...createText({ text: 'Section' }), id: 'sec', role: 'section' as const }
     doc.pages[0]!.elements.push(section)
     const words = createText({ text: 'On the plane', fontFamily: 'Device Sans' })
-    doc.pages[0]!.stage = { kind: 'canvas', decorations: [{ element: words }] }
+    doc.pages[0]!.flyThrough = { kind: 'canvas', decorations: [{ element: words }] }
     const files = await exportHtmlFiles(doc, 'site')
     const css = files.get('fonts/fonts.css') as string
     expect(css).toContain('font-family:"Device Sans"')
