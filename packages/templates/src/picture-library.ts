@@ -37,8 +37,9 @@ async function readIndexFile<T>(file: string): Promise<T> {
     const response = await fetch(new URL(`library/${file}`, filesBase()))
     if (!response.ok) throw new Error(`library/${file}: HTTP ${response.status}`)
     return response.json() as Promise<T>
+  } else {
+    return (await import('./catalog-bundled')).libraryFile(file) as Promise<T>
   }
-  return (await import('./catalog-bundled')).libraryFile(file) as Promise<T>
 }
 
 /** loads once; a failed load is tried again next time */
@@ -218,8 +219,9 @@ function lexiconTable(lang: string, n: number): Promise<Lexicon> {
         const response = await fetch(new URL(`search/lexicon.${key}.json`, filesBase()))
         if (!response.ok) throw new Error(`search/lexicon.${key}.json: HTTP ${response.status}`)
         return response.json() as Promise<Lexicon>
+      } else {
+        return (await import('./catalog-bundled')).lexicon(lang, n)
       }
-      return (await import('./catalog-bundled')).lexicon(lang, n)
     })
     lexicons.set(key, load)
   }
