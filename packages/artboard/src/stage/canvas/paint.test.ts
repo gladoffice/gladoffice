@@ -37,6 +37,19 @@ describe('board shapes', () => {
     // `card: null` hides the boards that set no shape, not those that do
     const bare = canvasNodes({ ...stage, card: null }, track).map((n) => n.card!.index)
     expect(bare.sort()).toEqual([1, 2, 4])
+    // a camera stop (11.2) draws as a board of shape none, whatever shape it names
+    const framed: CanvasStage = {
+      ...stage,
+      stops: { e: { camera: true } },
+      boards: { ...stage.boards, e: { x: 960, y: 8000, shape: 'circle' } },
+    }
+    const ftrack = stageTrack(framed, STOPS, FRAME)
+    expect(canvasNodes(framed, ftrack, { every: true }).some((n) => n.card?.index === 4)).toBe(
+      false,
+    )
+    expect(
+      canvasNodes(framed, ftrack, { cameras: true }).find((n) => n.card?.index === 4)?.card,
+    ).toMatchObject({ shape: 'none', camera: true })
     // the still draws the circle as a round card
     const svg = await canvasStillSvg(stage, track, 2, FRAME, true)
     expect(svg).toContain(`rx="${Math.round((diagonal / 2) * 100) / 100}"`)
