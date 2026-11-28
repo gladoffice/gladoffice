@@ -52,8 +52,9 @@ import type { ReadAsset } from '../stage/strip/choose'
 import { elementProblem } from '../export/glad-strict'
 import { STAGE_KIND_NAMES } from '../stage/names'
 import { STAGE_STYLES } from '../stage/styles'
-import { CITIES, findCity, searchCities } from '../stage/space/cities'
-import { objectPoses } from '../stage/space/motion'
+import { CITIES } from '../stage/space/cities'
+import { findPlace, searchPlaces } from '../stage/space/places'
+import { earthRadiusAt, objectPoses } from '../stage/space/motion'
 import { cleanSpaceStop } from '../stage/space/sanitize'
 import { stageTrack, type StageStopRef } from '../stage/track'
 import { uid } from '../utils/id'
@@ -364,7 +365,12 @@ const STAGE_OP_SCHEMAS = {
         'space: the camera at rest, null to frame the board (about 1407 units away at scale 1)',
       ),
       globe: nullable(globe).describe('space: a view over Earth, or null to clear it'),
-      city: z.string().optional().describe('space: a city name or alias in place of globe'),
+      city: z
+        .string()
+        .optional()
+        .describe(
+          'space: a city, country or region, continent or ocean (name or alias) in place of globe; a place sets the altitude that frames it',
+        ),
       page,
     })
     .describe('Set the move arriving at a stop and its pose; null clears a field (one undo step)'),
@@ -532,16 +538,20 @@ function knownStop(stops: readonly StageStopRef[], id: string): number {
   return index
 }
 
-function cityGlobe(query: string) {
-  const city = findCity(query)
-  if (city) return { lat: city.lat, lon: city.lon, name: city.name }
-  let suggestions = searchCities(query, 3).map((match) => match.name)
+/** a city's or place's globe; a place's altitude frames it for the Earth's size (`radius`) */
+function cityGlobe(query: string, radius: number | null) {
+  const place = findPlace(query)
+  if (place)
+    return place.alt === undefined || radius === null
+      ? { lat: place.lat, lon: place.lon, name: place.name }
+      : { lat: place.lat, lon: place.lon, alt: place.alt * radius, name: place.name }
+  let suggestions = searchPlaces(query, 3).map((match) => match.name)
   if (suggestions.length < 3) {
     const guess = didYouMean(
       query,
       CITIES.map((match) => match.name),
     )
-    const prefix = searchCities(query.trim().slice(0, 1), 3)
+    const prefix = searchPlaces(query.trim().slice(0, 1), 3)
     suggestions = [
       ...new Set([
         ...suggestions,
@@ -704,7 +714,16 @@ function applyStageOp(doc: ArtboardDocument, op: StageOp, presets?: PreparedPres
     if ((city !== undefined || globe !== undefined) && stage.kind !== 'space')
       throw new OpError('city and globe belong to a 3D space stage')
     const over =
-      city !== undefined ? cityGlobe(city) : globe ? cleanSpaceStop({ globe }).globe : globe
+      city !== undefined
+        ? cityGlobe(
+            city,
+            stage.kind === 'space'
+              ? earthRadiusAt(stage, stageTrack(stage, stops, doc), knownStop(stops, id))
+              : null,
+          )
+        : globe
+          ? cleanSpaceStop({ globe }).globe
+          : globe
     // a canvas keeps its boards on the stage, a space on each stop (10.1, 9.1)
     let board: unknown
     if (place !== undefined) {
@@ -930,7 +949,7 @@ Recipes:
 - 3D object: setStage {kind:"model", src:"data:model/gltf-binary;base64,…"}; per slide setStageStop {stop, pose:{x, y, size, rx, ry, rz}, motion:"spin"}; a stop without a pose keeps the previous one. Leave room for the object beside the text.
 - Depth road: setStage {kind:"road", theme:"neon"}; use theme:"snow" with foreground:"skis" for skiing or theme:"circuit" with foreground:"car" for racing. Per slide setStageStop {stop, bend: -0.4, rise: 300} to curve and raise the road, gap for a longer flight. Each slide flies in as a billboard on the road.
 - For 3D space, start with setStage {kind:"space"}. Per slide use setStageStop {stop, board:{at:[x,y,z], turn:[0,ry,0]}} to place its board in the world. A stop without a board stands 3000 units ahead of the previous one, turned as it is. The camera frames each board at rest unless the stop has a view {eye, target, fov}. Keep boards a few thousand units apart and turn them to make the flight curve.
-- For a globe flight, setStage {kind:"space", environment:{sky:"space", stars:0.6}} and addStageItem {object:{body:"earth", pose:{at:[0,0,-6000], scale:4}}}. Per slide use setStageStop {stop, city:"Paris"} to fly over the globe. Use addStageItem {object:{body:"moon", pose:{at:[9000,1500,-14000], scale:1.2}}} and a stop with view {eye, target} to fly to the Moon.
+- For a globe flight, setStage {kind:"space", environment:{sky:"space", stars:0.6}} and addStageItem {object:{body:"earth", pose:{at:[0,0,-6000], scale:4}}}. Per slide use setStageStop {stop, city:"Paris"} to fly over the globe; city also takes a country or region, a continent or an ocean (city:"Japan", city:"Europe"), framed whole. Use addStageItem {object:{body:"moon", pose:{at:[9000,1500,-14000], scale:1.2}}} and a stop with view {eye, target} to fly to the Moon.
 - For a solar system, add a body:"sun" (it lights the others from where it stands) and the planets (mercury, venus, earth, mars, jupiter, saturn, uranus, neptune) with orbit:true, placed around the Sun at varied angles; tilt each with pose.turn [0,0,degrees] and give it a slow spin. Frame each planet with a stop's view {eye, target}.
 - Canvas: setStage {kind:"canvas", depth:{tilt:10}}; per slide setStageStop {stop, board:{x, y, rotation, scale}} to place its board on the plane (units: 1 = 1 px of a 1080 px high slide; a board of scale 1 is the slide's size; a stop without a board lies 1350 below the previous one); addStageItem {element:{type:"shape", x, y, width, height, fill}, lift: 200} for decorations between the boards. The camera pans, zooms and turns to frame each board.
 - Fixed camera: setStage {kind:"fixed", backdrop:"#0b1020"}; addStageItem {element:{type:"shape", shapeId:"circle", x, y, width, height, fill}, id:"sun"} for each scene object (units: 1 = 1 px of a 1080 px high slide); per slide setStageItem {id:"sun", stop, state:{x, y, width?, height?, rotation?, opacity?, fill?}} to key where it is there. The first slide shows the element as it is; a slide without a key lies between the keys around it, so key only the slides where something changes. The objects tween between slides as Morph tweens; the slides' own text cross-fades. PowerPoint gets native shapes named !!fixed-<id> with Morph.

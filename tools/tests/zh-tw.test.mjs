@@ -264,6 +264,16 @@ test("city names get Taiwan's names, other dictionaries keep OpenCC's", () => {
   }
 })
 
+test("the globe's place names get Taiwan's names too", () => {
+  const places = 'packages/artboard/src/stage/space/place-names/zh.ts'
+  for (const [zh, tw] of [
+    ['澳大利亚', '澳洲'],
+    ['中国大陆', '中國大陸'],
+    ['澳门', '澳門'],
+  ])
+    assert.equal(toTraditional(zh, places), tw, zh)
+})
+
 test('the template category Menu is a restaurant menu in Taiwan, other menus stay program menus', () => {
   const board = 'packages/artboard/src/i18n/locales/zh.ts'
   assert.equal(toTraditional('菜单', board, 'Menu'), '菜單')

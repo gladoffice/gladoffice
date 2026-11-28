@@ -3307,4 +3307,9 @@ export default {
   'City|layer preset': 'City',
   'Starry sky|layer preset': 'Starry sky',
   'Colour|stage layer': 'Colour',
+  // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
+  'City|globe place type': 'Thành phố',
+  'Country or region|globe place type': 'Quốc gia hoặc khu vực',
+  'Continent|globe place type': 'Châu lục',
+  'Ocean|globe place type': 'Đại dương',
 } satisfies Record<keyof typeof en, string>

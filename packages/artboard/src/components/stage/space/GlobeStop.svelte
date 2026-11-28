@@ -2,9 +2,11 @@
 <script lang="ts">
   import { locale, t } from '../../../i18n'
   import { setStageStop, stageStops, type StageTarget } from '../../../stage/edit'
-  import { cityLabel, searchCities, type City, type CityNames } from '../../../stage/space/cities'
+  import { cityLabel, type CityNames } from '../../../stage/space/cities'
   import { loadCityNames } from '../../../stage/space/city-names'
-  import { OBJECT_SIZE, objectPoses } from '../../../stage/space/motion'
+  import { loadPlaceNames } from '../../../stage/space/place-names'
+  import { PLACE_TYPE_LABEL, searchPlaces, type GlobePlace } from '../../../stage/space/places'
+  import { earthRadiusAt } from '../../../stage/space/motion'
   import { GLOBE_ALTITUDE } from '../../../stage/space/resolve'
   import { stageTrack } from '../../../stage/track'
   import { editor } from '../../../store/editorStore.svelte'
@@ -28,20 +30,21 @@
   const globe = $derived(stop ? space.stops?.[stop]?.globe : undefined)
   const track = $derived(stageTrack(space, stageStops(editor.doc, target), editor.doc))
   const index = $derived(track.stops.findIndex(({ id }) => id === stop))
-  const scale = $derived(earth ? (objectPoses(earth, track)[index]?.scale ?? 1) : 1)
-  const defaultAltitude = $derived((OBJECT_SIZE / 2) * scale * GLOBE_ALTITUDE)
+  const radius = $derived(earthRadiusAt(space, track, index) ?? 0)
+  const defaultAltitude = $derived(radius * GLOBE_ALTITUDE)
   let search = $state<{ stop: string; text: string }>()
   const query = $derived(search?.stop === stop ? search?.text : undefined)
-  // the cities' names in the interface language; the document keeps the English name
+  // the cities' and places' names in the interface language; the document keeps the English name
   let names = $state.raw<CityNames>()
   $effect(() => {
     let current = true
-    loadCityNames(locale.current).then((loaded) => {
-      if (current) names = loaded
+    const lang = locale.current
+    Promise.all([loadCityNames(lang), loadPlaceNames(lang)]).then(([cities, places]) => {
+      if (current) names = { ...cities, ...places }
     })
     return () => (current = false)
   })
-  const results = $derived(searchCities(query ?? '', 8, names))
+  const results = $derived(searchPlaces(query ?? '', 8, names))
 
   function setGlobe(globe: SpaceGlobeStop | null) {
     if (!stop) return
@@ -49,8 +52,9 @@
     editor.mapDocument((doc) => setStageStop(doc, id, { globe }, target))
   }
 
-  function pickCity({ name, lat, lon }: City) {
-    setGlobe({ lat, lon, name })
+  /** a city keeps the default altitude; a place takes the one that frames it */
+  function pick({ name, lat, lon, alt }: GlobePlace) {
+    setGlobe(alt === undefined ? { lat, lon, name } : { lat, lon, alt: alt * radius, name })
     search = undefined
   }
 
@@ -80,9 +84,9 @@
     </div>
     {#if results.length}
       <ul>
-        {#each results as city (city.name)}
-          {@const label = cityLabel(city.name, names)}
-          <li><button type="button" onclick={() => pickCity(city)}>{label}</button></li>
+        {#each results as place (`${place.type}:${place.name}`)}
+          {@const label = `${cityLabel(place.name, names)} · ${t(PLACE_TYPE_LABEL[place.type])}`}
+          <li><button type="button" onclick={() => pick(place)}>{label}</button></li>
         {/each}
       </ul>
     {/if}

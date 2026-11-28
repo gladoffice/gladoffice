@@ -3314,4 +3314,9 @@ export default {
   'City|layer preset': 'City',
   'Starry sky|layer preset': 'Starry sky',
   'Colour|stage layer': 'Colour',
+  // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
+  'City|globe place type': 'शहर',
+  'Country or region|globe place type': 'देश या क्षेत्र',
+  'Continent|globe place type': 'महाद्वीप',
+  'Ocean|globe place type': 'महासागर',
 } satisfies Record<keyof typeof en, string>

@@ -7,6 +7,8 @@ import { flushSync } from 'svelte'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { setLang } from '../../../i18n'
 import { model3dHost } from '../../../model3d/host'
+import { OBJECT_SIZE } from '../../../stage/space/motion'
+import { findPlace } from '../../../stage/space/places'
 import { editor } from '../../../store/editorStore.svelte'
 import type { SpaceStage } from '../../../types-stage'
 import { createDocument } from '../../../utils/factory'
@@ -185,16 +187,17 @@ it.each([
     const before = JSON.stringify(editor.doc)
 
     await fireEvent.input(search, { target: { value: local } })
-    await waitFor(() => expect(getByRole('button', { name: local })).toBeTruthy())
+    const shown = new RegExp(`^${local} · `)
+    await waitFor(() => expect(getByRole('button', { name: shown })).toBeTruthy())
     expect(JSON.stringify(editor.doc)).toBe(before)
 
-    await fireEvent.click(getByRole('button', { name: local }))
+    await fireEvent.click(getByRole('button', { name: shown }))
     expect(space().stops?.b?.globe).toMatchObject({ name: 'Vienna', lat: 48.21, lon: 16.37 })
     expect(search.value).toBe(local)
 
     // the English name still finds the city, listed by its local name
     await fireEvent.input(search, { target: { value: 'vienna' } })
-    expect(getByRole('button', { name: local })).toBeTruthy()
+    expect(getByRole('button', { name: shown })).toBeTruthy()
     expect(space().stops?.b?.globe?.name).toBe('Vienna')
   },
 )
@@ -207,7 +210,7 @@ it("picking a city writes the stop's globe", async () => {
   const search = globe.getByRole<HTMLInputElement>('searchbox', { name: 'Search a city' })
   const past = editor.past.length
   await fireEvent.input(search, { target: { value: 'paris' } })
-  await fireEvent.click(globe.getByRole('button', { name: 'Paris' }))
+  await fireEvent.click(globe.getByRole('button', { name: 'Paris · City' }))
   expect(space().stops?.b).toMatchObject({
     duration: 2400,
     globe: { lat: 48.86, lon: 2.35, name: 'Paris' },
@@ -222,4 +225,30 @@ it("picking a city writes the stop's globe", async () => {
   expect(space().stops?.b?.globe).toBeUndefined()
   expect(search.value).toBe('')
   expect(editor.past.length).toBe(past + 3)
+})
+
+it('picking a country fills lat, lon and alt and the result shows its type', async () => {
+  const { getByRole } = panel()
+  await fireEvent.click(getByRole('button', { name: 'Add Earth' }))
+  const globe = within(getByRole('region', { name: 'Globe stop' }))
+  const search = globe.getByRole<HTMLInputElement>('searchbox', { name: 'Search a city' })
+  await fireEvent.input(search, { target: { value: 'fran' } })
+  await waitFor(() => globe.getByRole('button', { name: 'France · Country or region' }))
+  await fireEvent.input(search, { target: { value: 'europe' } })
+  expect(globe.getByRole('button', { name: 'Europe · Continent' })).toBeTruthy()
+  await fireEvent.input(search, { target: { value: 'pacific' } })
+  expect(globe.getByRole('button', { name: 'Pacific Ocean · Ocean' })).toBeTruthy()
+
+  await fireEvent.input(search, { target: { value: 'france' } })
+  await fireEvent.click(globe.getByRole('button', { name: 'France · Country or region' }))
+  const france = findPlace('France')!
+  const earth = space().objects!.find(({ body }) => body === 'earth')!
+  const radius = (OBJECT_SIZE / 2) * (earth.pose.scale ?? 1)
+  expect(space().stops?.b?.globe).toEqual({
+    lat: france.lat,
+    lon: france.lon,
+    alt: expect.closeTo(france.alt! * radius, 3),
+    name: 'France',
+  })
+  expect(search.value).toBe('France')
 })

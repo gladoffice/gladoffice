@@ -5,6 +5,7 @@
  * 3D object's (3.2): straight, spin, bounce, burst. Pure, no DOM.
  */
 import type { SpaceObject, SpacePose, Vec3 } from '../../types-stage-space'
+import type { SpaceStage } from '../../types-stage'
 import { mul, scale, translate, type Mat4 } from '@gladoffice/scene3d-core/mat4'
 import { span } from '../kind'
 import type { Track } from '../track'
@@ -13,6 +14,13 @@ import { axisQ, BOUNCE_ARC, mulQ, quatOfPose, slerp, SQUASH_SPAN, type Quat } fr
 
 /** an object of scale 1 stands as tall as a board: its bounding sphere 1080 units across */
 export const OBJECT_SIZE = UNIT_HEIGHT
+
+/** the first Earth's radius at stop `index`, units (a globe stop's altitude is above it); null: no Earth */
+export function earthRadiusAt(space: SpaceStage, track: Track, index: number): number | null {
+  const earth = space.objects?.find(({ body }) => body === 'earth')
+  if (!earth) return null
+  return (OBJECT_SIZE / 2) * (objectPoses(earth, track)[index]?.scale ?? earth.pose.scale ?? 1)
+}
 
 /** a pose on its way: `burst` 0 → 1 → 0 while the meshes fly apart; `sx`, `sy` the squash */
 export interface MovingSpacePose {

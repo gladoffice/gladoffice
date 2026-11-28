@@ -1170,3 +1170,20 @@ code (`bodies/procedural.ts`), with no picture.
   included (NASA Images and Media Usage Guidelines,
   https://www.nasa.gov/nasa-brand-center/images-and-media/). Credit: NASA/JPL/Space Science
   Institute.
+
+## Globe places (packages/artboard/src/stage/space/places.ts)
+
+The countries' and regions' centres and fit altitudes in the 3D space stage's globe search
+(docs/spec/slides-stage.md, Places on the globe) are our own numbers, computed once at dev
+time from Natural Earth's `ne_50m_admin_0_countries` (version 5, public domain,
+https://www.naturalearthdata.com/about/terms-of-use/): for each admin-0 feature, the bounding
+box of its largest piece and of the pieces within 2,500 km of it (longitudes unwrapped around
+that piece), its centre, and the altitude at which every vertex fits a 16:9 frame at 42°
+with a 15 % margin (0.01 to 2.5 Earth radii). No geometry, border or outline is shipped,
+only the table (English name, type, lat, lon, altitude, aliases). Uninhabited and
+disputed-zone features were left out (Antarctica is a continent; Ashmore and Cartier, Heard
+and McDonald, the French Southern Lands, South Georgia, the Pitcairn Islands, the Indian Ocean
+Territories, the British Indian Ocean Territory, Siachen, Somaliland, Northern Cyprus), and
+some names were set to neutral short ones ("Mainland China", "Macau", "United States",
+"DR Congo", "Côte d'Ivoire", "Czechia", "Timor-Leste" and others), with Natural Earth's
+names kept as aliases. The seven continents' and four oceans' extents were set by hand.
