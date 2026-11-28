@@ -171,9 +171,8 @@ export async function conform(
 
 /** The ids an op makes when it names them. */
 function madeId(op: Record<string, unknown>): string | undefined {
-  return ['add_track', 'add_section', 'duplicate_track', 'duplicate_section'].includes(
-    String(op.op),
-  ) && typeof op.id === 'string'
+  return ['addTrack', 'addSection', 'duplicateTrack', 'duplicateSection'].includes(String(op.op)) &&
+    typeof op.id === 'string'
     ? op.id
     : undefined
 }

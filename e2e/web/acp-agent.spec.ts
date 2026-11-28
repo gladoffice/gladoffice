@@ -11,7 +11,7 @@ import { existsSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { openAiSettings } from './bar-menu-helpers'
 import { useExtension } from './extension-helpers'
-import { editor, repoRoot } from './helpers'
+import { editor, homeCardName, repoRoot } from './helpers'
 
 test.skip(
   ({ browserName }) => browserName !== 'chromium' || process.platform === 'win32',
@@ -67,7 +67,7 @@ async function localAgentSettings(page: Page) {
 /** Open a new Docs document and pick the custom local agent the extension allows. */
 async function docsOnLocalAgent(page: Page, baseURL: string) {
   await page.goto(baseURL)
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.getByRole('link', { name: homeCardName('New Doc') }).click()
   const docs = await editor(page, 'docs')
   const tabId = (await page
     .locator('.tab[role=tab][aria-selected=true]')

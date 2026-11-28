@@ -280,7 +280,7 @@ export interface AssetInfo {
   id: string
   /** `humanoid-v1`, `quadruped-v1`, `parts`, `frames` or `none` */
   rig: string
-  /** `side`, `front`, `three-quarter`, `top`, `top-down` or `icon` */
+  /** `side`, `front`, `three-quarter`, `top` or `icon` */
   view: string
   /** the asset's own values for the rig's standard poses */
   poses?: Record<string, Record<string, number>>
@@ -297,7 +297,7 @@ export interface AssetFrames {
 }
 
 export interface Project {
-  version: 1
+  schema: 1
   id: string
   name: string
   width: number

@@ -12,6 +12,7 @@ import {
 } from '@gladoffice/docs-core/editor/active-editor'
 import { writeLocalPref } from '@gladoffice/platform/local-pref'
 import { SPELLCHECK_KEY } from './spellcheck-pref'
+import { SHOW_NAV_KEY } from './navigation-session'
 import { createZoomWheelClassifier } from '@gladoffice/ui/wheel-zoom'
 import { nextDocsZoom } from './wheel-zoom'
 import type { DocumentEditor } from './document-editor.svelte'
@@ -199,7 +200,7 @@ export function createDocumentHf(
   $effect(() => {
     void [st.showNav]
     return untrack(() => {
-      writeLocalPref('gladoffice-docs.showNav', st.showNav ? '1' : '0')
+      writeLocalPref(SHOW_NAV_KEY, st.showNav ? '1' : '0')
     })
   })
 

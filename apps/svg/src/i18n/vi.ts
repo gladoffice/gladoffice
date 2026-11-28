@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'Nhóm',
   'menu.edit.ungroup': 'Bỏ nhóm',
   'menu.edit.convertToPath': 'Chuyển thành đường dẫn',
+  'menu.edit.traceImage': 'Đồ lại ảnh…',
   'menu.edit.cut': 'Cắt',
   'menu.edit.selectAll': 'Chọn tất cả',
   'menu.edit.bringForward': 'Đưa lên một bước',
@@ -386,6 +387,10 @@ export default {
     '* Phông chữ này có lẽ không có giấy phép mở. Bạn có trách nhiệm bảo đảm mình có quyền nhúng phông chữ này.',
   'fontEmbed.starDetails':
     'Một số phông chữ chỉ cho phép nhúng để xem hoặc không cho phép nhúng. Khi đó, Word và PowerPoint có thể mở tệp ở chế độ chỉ đọc hoặc không dùng phông chữ đó.',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'Không thể mở tệp đó.',
   'toast.importLottieFailed': 'Không thể nhập tệp Lottie đó.',
@@ -693,6 +698,8 @@ export default {
     'Chọn từ hai hình chữ nhật, hình elip, đa giác hoặc đường dẫn trở lên; không thể kết hợp văn bản, hình ảnh, đường thẳng và nhóm',
   'boolean.empty': 'Kết quả trống nên không có gì thay đổi.',
   'boolean.loadFailed': 'Không thể tải bộ kết hợp hình. Hãy thử lại.',
+  'trace.loadFailed': 'Không tải được công cụ đồ lại ảnh. Hãy thử lại.',
+  'trace.unreadable': 'Không đọc được ảnh này nên không thể đồ lại.',
   'shortcuts.keys.constrainMove': '⇧-kéo',
   'shortcuts.constrainMove': 'Giới hạn di chuyển theo một trục',
   'shortcuts.keys.duplicateDrag': '⌥-kéo',

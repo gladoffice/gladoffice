@@ -588,6 +588,7 @@ export default {
     'Installato dal pacchetto .deb: le nuove versioni vengono installate dallo strumento di aggiornamento software del tuo sistema.',
   appUpdatesDebManual:
     'Installato dal pacchetto .deb: GladOffice ti segnala una nuova versione e ti dà il link per scaricarla.',
+  appUpdatesStore: 'Aggiornamenti automatici tramite Microsoft Store',
   appStorageClearCached: 'Cancella modelli, caratteri, immagini e musica nella cache',
   appStorageClearCachedWithSize:
     'Cancella modelli, caratteri, immagini e musica nella cache (circa {size})',
@@ -654,6 +655,7 @@ export default {
   saveFormat_design_webp: 'WebP animato (.webp)',
   saveFormat_hyperframes: 'Composizione HyperFrames (.zip)',
   saveFormat_remotion: 'Progetto Remotion (.zip)',
+  saveFormat_astro: 'Progetto Astro (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Collegato a {document}',
   linkedPictureUpdated: 'Immagine aggiornata dalla sua scheda di modifica',
@@ -744,7 +746,10 @@ export default {
     '* Probabilmente questo font non ha una licenza libera. È tua responsabilità assicurarti di avere il diritto di incorporarlo.',
   fontEmbedFootnoteDetails:
     'Alcuni font si possono incorporare solo per la visualizzazione, altri non si possono incorporare affatto. Word e PowerPoint potrebbero quindi aprire il file in sola lettura o non usare il font.',
-  fontEmbedSubset: 'Solo i caratteri usati',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Controlla documento…',
   inspectDocument: 'Controlla documento',
   hiddenDataInspecting: 'Ricerca di dati nascosti e informazioni personali…',

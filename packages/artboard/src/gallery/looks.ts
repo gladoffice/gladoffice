@@ -2,6 +2,10 @@
 // The gallery's Style, Looks and Tag filters (docs/spec/shell.md, Home › Templates › Gallery
 // filters): a template's `styles` are the picker's styles, its `looks` the templates' own
 // layout and visual traits (template-semantics.md, Styles and looks).
+import { t } from '../i18n'
+import { STAGE_KIND_NAMES } from '../stage/names'
+import { stageLookId } from '../stage/looks'
+import { LOOK_GROUPS } from './look-groups'
 import type { TemplateMeta } from '../types'
 
 export interface LookChoice {
@@ -10,6 +14,8 @@ export interface LookChoice {
   name: string
   /** templates with this look among those the other filters keep */
   count: number
+  /** a group heading, not a look: pressing it chooses these looks together (`groupLookChoices`) */
+  members?: string[]
 }
 
 /** The templates with any of `looks`; every template when none is chosen. */
@@ -17,6 +23,41 @@ export function withLooks(list: TemplateMeta[], looks: readonly string[]): Templ
   if (!looks.length) return list
   const chosen = new Set(looks)
   return list.filter((meta) => meta.looks?.some((id) => chosen.has(id)))
+}
+
+/**
+ * The names of the stage kinds' looks, which the look files do not hold: the name the Stage
+ * mode shows for the kind, in the interface's language (stage/looks.ts).
+ */
+export function stageLookNames(): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(STAGE_KIND_NAMES).map(([kind, key]) => [stageLookId(kind), t(key)]),
+  )
+}
+
+/**
+ * `choices` (the looks to offer, most used first) under their group headings, in the order of
+ * `LOOK_GROUPS`; a group with no look to offer has no heading, and a look in no group follows
+ * the groups. A heading has the ids of the looks listed under it as its `members`.
+ */
+export function groupLookChoices(choices: LookChoice[]): LookChoice[] {
+  const grouped = new Set<string>()
+  const out = LOOK_GROUPS.flatMap((group) => {
+    const members = choices.filter((choice) => group.looks.includes(choice.id))
+    for (const { id } of members) grouped.add(id)
+    return members.length
+      ? [
+          {
+            id: `group-${group.id}`,
+            name: t(group.name),
+            count: 0,
+            members: members.map((m) => m.id),
+          },
+          ...members,
+        ]
+      : []
+  })
+  return [...out, ...choices.filter(({ id }) => !grouped.has(id))]
 }
 
 /** The templates in `style`; every template without one. */

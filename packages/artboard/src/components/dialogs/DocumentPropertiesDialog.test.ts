@@ -43,7 +43,7 @@ const embedding = (): FontEmbedState => ({
       styles: ['bold'],
     },
   ],
-  setting: { embed: true, subset: true, families: null },
+  setting: { embed: true, scope: 'characters', families: null },
 })
 
 afterEach(() => {
@@ -76,12 +76,13 @@ it('Document properties changes the setting and marks the document unsaved', asy
   )
   expect(dialog.querySelector('[data-section="fonts"] h3')!.textContent).toBe('Fonts')
   box('Gill Sans')!.click()
+  dialog.querySelector<HTMLInputElement>('.font-scope input[value="slices"]')!.click()
   flushSync()
   document.querySelector<HTMLButtonElement>('[data-document-properties-ok]')!.click()
   flushSync()
   expect(f.setFontEmbedSetting).toHaveBeenCalledExactlyOnceWith(editor, {
     embed: true,
-    subset: true,
+    scope: 'slices',
     families: ['Lora', 'Gill Sans'],
   })
   expect(ui.dialog).toBeNull()

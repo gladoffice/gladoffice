@@ -582,6 +582,7 @@ export default {
     '.debパッケージからインストール済み：新しいバージョンはシステムのソフトウェア更新ツールがインストールします。',
   appUpdatesDebManual:
     '.debパッケージからインストール済み：新しいバージョンがあるとGladOfficeが通知し、ダウンロードへのリンクを表示します。',
+  appUpdatesStore: 'Microsoft Storeで自動更新',
   appStorageClearCached: 'キャッシュされたテンプレート、フォント、画像、音楽を消去',
   appStorageClearCachedWithSize:
     'キャッシュされたテンプレート、フォント、画像、音楽を消去（約{size}）',
@@ -649,6 +650,7 @@ export default {
   saveFormat_design_webp: 'アニメーションWebP(.webp)',
   saveFormat_hyperframes: 'HyperFramesコンポジション(.zip)',
   saveFormat_remotion: 'Remotionプロジェクト(.zip)',
+  saveFormat_astro: 'Astroプロジェクト(.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '{document}にリンク中',
   linkedPictureUpdated: '編集用タブから画像を更新しました',
@@ -739,7 +741,10 @@ export default {
     '* オープンライセンスのフォントではない可能性があります。埋め込みが許可されているか、ご自身で確認してください。',
   fontEmbedFootnoteDetails:
     'フォントによっては、閲覧用にしか埋め込めないものや、埋め込み自体ができないものがあります。その場合、WordやPowerPointはファイルを読み取り専用で開くか、そのフォントを使用しないことがあります。',
-  fontEmbedSubset: '使用されている文字のみ',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'ドキュメントの検査…',
   inspectDocument: 'ドキュメントの検査',
   hiddenDataInspecting: '非表示のデータや個人情報を探しています…',

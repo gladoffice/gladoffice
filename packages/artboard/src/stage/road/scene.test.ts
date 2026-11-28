@@ -5,7 +5,8 @@ import { fieldAt } from '../../lightfield/params'
 import type { LightField } from '../../types-lightfield'
 import type { RoadStage } from '../../types-stage'
 import { stageTrack } from '../track'
-import { cameraAt, fieldCamera } from './camera'
+import { fieldCamera } from './camera'
+import { cameraAt } from './space'
 import { sceneField } from './scene'
 import { ROAD_THEMES } from './themes'
 
@@ -46,6 +47,14 @@ describe('depth road scenery', () => {
     const f = sceneField(road('neon', { field: own }), track, 1.5)
     expect(f.layers).toEqual(own.layers)
     expect(f.camera!.focus).toBe(900)
+  })
+
+  it("the light field's camera rises with the road", () => {
+    const stage = road('neon', { stops: { b: { rise: 900 }, c: { rise: -300 } } })
+    const track = stageTrack(stage, refs, FRAME)
+    expect(sceneField(stage, track, 1).camera).toMatchObject({ y: 900, ty: 900 })
+    const y = cameraAt(track, 1.5).y
+    expect(sceneField(stage, track, 1.5).camera).toMatchObject({ y, ty: y })
   })
 
   it('the scenery stays in the world as the camera flies through it', () => {

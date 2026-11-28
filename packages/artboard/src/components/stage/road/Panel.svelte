@@ -10,7 +10,8 @@
     type StageTarget,
   } from '../../../stage/edit'
   import { stageTrack } from '../../../stage/track'
-  import { cameraAt, halfWidth } from '../../../stage/road/camera'
+  import { halfWidth } from '../../../stage/road/camera'
+  import { cameraAt } from '../../../stage/road/space'
   import { ROAD_THEMES } from '../../../stage/road/themes'
   import type { RoadStage } from '../../../types-stage'
 
@@ -35,7 +36,11 @@
         ? t('Sunset|road scenery')
         : id === 'night'
           ? t('Night|road scenery')
-          : id
+          : id === 'snow'
+            ? t('Snow|road scenery')
+            : id === 'circuit'
+              ? t('Circuit|road scenery')
+              : id
 
   const road = $derived.by((): RoadStage | undefined => {
     const s = stageOf(editor.doc, target)

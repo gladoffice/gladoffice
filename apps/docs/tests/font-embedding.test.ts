@@ -39,7 +39,7 @@ async function embeddedDocx() {
   return embedDocxFonts(
     await buildBlankDocx({}),
     [{ family: 'Test Sans', style: 'regular', bytes: REGULAR, stored: false }],
-    { embed: true, subset: false, families: ['Test Sans'] },
+    { embed: true, scope: 'font', families: ['Test Sans'] },
   )
 }
 
@@ -48,7 +48,7 @@ describe('Docs font embedding', () => {
     const docx = await embeddedDocx()
     const parsed = await parseDocx(docx)
     const opened = openedFontEmbedding(parsed)
-    expect(opened.setting).toEqual({ embed: true, subset: false, families: ['Test Sans'] })
+    expect(opened.setting).toEqual({ embed: true, scope: 'font', families: ['Test Sans'] })
     expect(opened.stored.map((face) => [face.family, face.style])).toEqual([
       ['Test Sans', 'regular'],
     ])
@@ -69,7 +69,7 @@ describe('Docs font embedding', () => {
     const parsed = await parseDocx(docx)
     expect(openedFontEmbedding(parsed).setting).toEqual({
       embed: false,
-      subset: true,
+      scope: 'characters',
       families: null,
     })
     expect((await applyDocsFontEmbedding(docx, parsed, null)).bytes).toBe(docx)
@@ -92,19 +92,19 @@ describe('Docs font embedding', () => {
     })
     const embedding = currentFontEmbedding()!
     const state = await embedding.state()
-    expect(state.setting).toEqual({ embed: true, subset: false, families: ['Test Sans'] })
+    expect(state.setting).toEqual({ embed: true, scope: 'font', families: ['Test Sans'] })
     expect(state.rows.map((row) => row.family)).toEqual(['Test Sans'])
     // OK with nothing changed stores nothing
-    embedding.set({ embed: true, subset: false, families: ['Test Sans'] })
+    embedding.set({ embed: true, scope: 'font', families: ['Test Sans'] })
     expect(choose).not.toHaveBeenCalled()
-    embedding.set({ embed: false, subset: false, families: ['Test Sans'] })
+    embedding.set({ embed: false, scope: 'font', families: ['Test Sans'] })
     expect(choose).toHaveBeenCalledTimes(1)
-    expect(chosen).toEqual({ embed: false, subset: false, families: ['Test Sans'] })
+    expect(chosen).toEqual({ embed: false, scope: 'font', families: ['Test Sans'] })
     // a Save As choice equal to the one in force changes nothing
-    await storeFontEmbedding({ embed: false, subset: false, families: ['Test Sans'] })
+    await storeFontEmbedding({ embed: false, scope: 'font', families: ['Test Sans'] })
     expect(choose).toHaveBeenCalledTimes(1)
-    await storeFontEmbedding({ embed: true, subset: true, families: null })
-    expect(chosen).toEqual({ embed: true, subset: true, families: null })
+    await storeFontEmbedding({ embed: true, scope: 'characters', families: null })
+    expect(chosen).toEqual({ embed: true, scope: 'characters', families: null })
     bindFontEmbedding(null)
     expect(currentFontEmbedding()).toBeNull()
   })

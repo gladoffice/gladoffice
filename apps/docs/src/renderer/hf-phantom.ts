@@ -5,7 +5,8 @@
  * the default paragraph style after the header content of section 1 (every
  * variant) and of later sections inheriting it; never footers, never a section
  * with its own header part; a part-less section 1 gets an empty Header-style
- * line first. Layout-only: appended to the values the push-down measure and
+ * line first. Legacy layout only (no compatibilityMode or below 12; Word
+ * 2007 mode and later add no line). Layout-only: appended to the values the push-down measure and
  * the page strips consume, never to the editable or saved state.
  */
 import type {
@@ -27,6 +28,8 @@ interface HfPhantomSpec {
 interface StyleSource {
   styles: Map<string, StyleInfo>
   docDefaults?: DocDefaults
+  /** settings.xml compatibilityMode (0 = absent, legacy layout) */
+  compatibilityMode?: number
 }
 
 function blankPara(d: StyleDisplay | undefined, dd: DocDefaults | undefined): HfParagraph {
@@ -48,7 +51,9 @@ function blankPara(d: StyleDisplay | undefined, dd: DocDefaults | undefined): Hf
 }
 
 /** the phantom paragraph (and the header line a part-less section 1 gets) from the document's styles */
-export function hfPhantomSpec(parsed: StyleSource): HfPhantomSpec {
+export function hfPhantomSpec(parsed: StyleSource): HfPhantomSpec | null {
+  // legacy layout only: Word 2007 mode and later add no line (tdf128959, mode 12)
+  if ((parsed.compatibilityMode ?? 0) >= 12) return null
   let normal: StyleInfo | undefined
   let header: StyleInfo | undefined
   for (const s of parsed.styles.values()) {

@@ -41,8 +41,8 @@ type Outcome =
   | { reopen: RegExp }
   | { stays: true }
   | { rename: true }
-  /** a dialog whose text matches; `confirm` then clicks that button */
-  | { dialog: RegExp; confirm?: RegExp; then?: 'print'; slow?: boolean }
+  /** a dialog whose text matches; `confirm` then clicks that button, which may write `file` */
+  | { dialog: RegExp; confirm?: RegExp; then?: 'print'; slow?: boolean; file?: File }
   | { print: true }
   | { status: RegExp }
   | { toggle: true }
@@ -173,17 +173,16 @@ const targets: Record<string, Target> = {
         magic: [png, zip],
         slow: true,
       },
+      // How much of each font first (font-embedding.md, 7)
       'Export/HTML (single file)': {
-        download: true,
-        name: 'Untitled.html',
-        magic: html,
-        slow: true,
+        dialog: /^Export HTML/,
+        confirm: /^Export$/,
+        file: { name: 'Untitled.html', magic: html },
       },
       'Export/HTML (website folder .zip)': {
-        download: true,
-        name: /^Untitled.*\.zip$/,
-        magic: zip,
-        slow: true,
+        dialog: /^Export HTML/,
+        confirm: /^Export$/,
+        file: { name: /^Untitled.*\.zip$/, magic: zip },
       },
       'Export/EPUB (.epub)': { download: true, name: 'Untitled.epub', magic: zip, slow: true },
       Preferences: { dialog: /^Preferences/ },
@@ -933,7 +932,9 @@ async function run(s: Session, path: string, outcome: Outcome, choice?: string) 
           .toBe(1)
         return page.evaluate(() => (window as unknown as { __printAt: number }).__printAt)
       }
-      if (outcome.then === 'print' && outcome.slow) await slowlyUntil(s, confirm, printed, 'Print')
+      if (outcome.file) await slowly(s, confirm, outcome.file, slowTimeout)
+      else if (outcome.then === 'print' && outcome.slow)
+        await slowlyUntil(s, confirm, printed, 'Print')
       else {
         await confirm()
         if (outcome.then === 'print') await printed()

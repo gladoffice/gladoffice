@@ -331,10 +331,10 @@ editing another tab`).
     `pdf_redact_selection` (`redact`), `pdf_fields_flatten` (`flatten-form`) and
     `pdf_compress` (`compress`); Sheets `propose_operations` deleting a sheet
     (`delete-sheets`), 10 or more rows or columns (`delete-rows`, `delete-columns`), a
-    range of 100 or more cells (`delete_cells`, `clear_range`: `delete-cells`), or
+    range of 100 or more cells (`deleteCells`, `clearRange`: `delete-cells`), or
     writing over 10 or more cells that have content (`overwrite-cells`; at most 2,000
     cells read per written range), freezing 10 or more formulas to values
-    (`convert_to_values`, `overwrite-cells`: the step a model takes before a gated sheet
+    (`convertToValues`, `overwrite-cells`: the step a model takes before a gated sheet
     deletion is asked about itself, so Deny leaves the formulas; `freezing many formulas
 to values is asked about before anything changes`, T14 2026-11-05); Docs `apply_ops` deleting 10 or more blocks and
     `replace_blocks` replacing 10 or more blocks with nothing (`delete-content`),
@@ -1628,10 +1628,10 @@ followed on every sheet`, `references to another workbook are not cells of this 
 - **Sheet ops.** `sheet apply` refuses a field an op does not have, also inside
   objects such as `format`, with the closest field (`did_you_mean`), as `design apply`
   does; `cells` entries and their `style` too. A `cells` style takes the style
-  delta's fields and format_range's `horizontalAlign`, `verticalAlign` and `border`;
-  `type: "text"` writes a value starting with "=" as text. `edit_chart` takes the
+  delta's fields and formatRange's `horizontalAlign`, `verticalAlign` and `border`;
+  `type: "text"` writes a value starting with "=" as text. `editChart` takes the
   chart id `sheet read` lists under `features.charts` (`visual-1`; the entry also
-  gives the part as `path`) or the chart part (`xl/charts/chart1.xml`). `sort_range`
+  gives the part as `path`) or the chart part (`xl/charts/chart1.xml`). `sortRange`
   over rows with formulas moves the formulas whose references stay in their own row
   (a row total `=SUM(B2:D2)`, absolute references outside the sorted rows) with their
   rows, shifted as Excel shifts them; a formula that refers to another row of the
@@ -1830,8 +1830,8 @@ The mobile app's are in [mobile.md](mobile.md#acceptance-test-names).
 - `sheet apply reports cached values when only independent unsupported formulas remain`
 - `sheet apply reports coordinate-dependent kept results as stale after inserting rows`
 - `sheet apply reports coordinate-dependent kept results as stale after inserting columns`
-- `edit_chart takes the chart id sheet read lists, and read lists the chart path`
-- `sort_range moves row-local formulas with their rows and refuses cross-row ones`
+- `editChart takes the chart id sheet read lists, and read lists the chart path`
+- `sortRange moves row-local formulas with their rows and refuses cross-row ones`
 - `sheet apply rejects an unknown op field with the closest one`
 - `cells write literal text with type text and refuse unknown fields`
 - `lists the picture ops with a local file path for bytes`

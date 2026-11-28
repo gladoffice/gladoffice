@@ -3,7 +3,7 @@
 // cached for the session by the stage's content hash, the stops, t and the size.
 import { fnv1a } from '../animation/random'
 import type { Stage } from '../types-stage'
-import { loadStageKind } from './load'
+import { loadStageKindWithArt as loadStageKind } from './load-art'
 import type { StageShot } from './shot'
 import { stageTrack, type Track } from './track'
 

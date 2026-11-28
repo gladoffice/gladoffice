@@ -37,7 +37,7 @@ decoration: applying another template replaces them.
   - Decks: `title`, `section`, `content`, `two-content`, `comparison`, `picture`,
     `quote`, `stats`, `agenda`, `team`, `timeline`, `closing`.
   - Websites (one page per site page): `home`, `about`, `services`, `work`, `contact`,
-    `events`, `article`, `archive`, `other` (`pricing` and `blog` are retired: Semantic
+    `events`, `article`, `archive`, `not-found`, `other` (`pricing` and `blog` are retired: Semantic
     websites, Page roles); a group with role `section` and a `section` field (`nav`, `hero`,
     `features`, `gallery`, `testimonial`, `pricing`, `team`, `faq`, `cta`, `contact`,
     `footer`, `intro`, `posts`, `article`, `newsletter`) marks each band of a page.
@@ -58,8 +58,7 @@ decoration: applying another template replaces them.
 - **Validator:** `role`, page `role` and `section` take only the values above; a group
   with role `collection` has at least two children with role `item`. Every template
   page has at least one element with a text or media role. A website page with a retired
-  role (`pricing`, `blog`) gets the note "retired page role" until `tools/infer-sections.mjs`
-  has relabelled the templates, then it is refused. The checks of a website's bands, title and
+  role (`pricing`, `blog`) is refused (the templates were relabelled once, 2026-11-27). The checks of a website's bands, title and
   pictures are in Semantic websites, Checks. Acceptance: `roles take only the listed
 values`, `a collection holds items`.
 - **Authoring:** AUTHORING.md lists the roles; new templates carry them.
@@ -209,23 +208,23 @@ and `logos` are not added, and bands that would be those stay `features`.
 ### Page roles
 
 The website page roles are `home`, `about`, `services`, `work`, `contact`, `events`,
-`article`, `archive` and `other`. Where the corpus shows the same kind of page, roles merge:
+`article`, `archive`, `not-found` and `other`. Where the corpus shows the same kind of page, roles merge:
 
-| Role                      | Merges                                                                                    | Pages today (estimate)                            |
-| ------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `home`                    | `home`                                                                                    | 2,550                                             |
-| `about`                   | `about`; `other` pages about the people or the place                                      | ~470                                              |
-| `services`                | `services`, `pricing` (a price list is what is offered); `other` classes, workshops, menu | ~1,900                                            |
-| `events` (new)            | `other` programme, sessions, fixtures, calendar, lineup                                   | ~250                                              |
-| `work`                    | `work`; `other` collection, stories, studies                                              | ~300                                              |
-| `contact`                 | `contact`; visit, join, book, tickets                                                     | ~1,950                                            |
-| `article` (new, standard) | an article or text page (website-app.md, Standard pages)                                  | 0 designed today                                  |
-| `archive` (new, standard) | the post list and its category and tag views (website-app.md, Standard pages)             | 0 (the 57 `blog` pages are relabelled by content) |
-| `other`                   | what fits none                                                                            | ~400                                              |
+| Role                        | Merges                                                                                    | Pages today (estimate)                            |
+| --------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `home`                      | `home`                                                                                    | 2,550                                             |
+| `about`                     | `about`; `other` pages about the people or the place                                      | ~470                                              |
+| `services`                  | `services`, `pricing` (a price list is what is offered); `other` classes, workshops, menu | ~1,900                                            |
+| `events` (new)              | `other` programme, sessions, fixtures, calendar, lineup                                   | ~250                                              |
+| `work`                      | `work`; `other` collection, stories, studies                                              | ~300                                              |
+| `contact`                   | `contact`; visit, join, book, tickets                                                     | ~1,950                                            |
+| `article` (new, standard)   | an article or text page (website-app.md, Standard pages)                                  | 0 designed today                                  |
+| `archive` (new, standard)   | the post list and its category and tag views (website-app.md, Standard pages)             | 0 (the 57 `blog` pages are relabelled by content) |
+| `not-found` (new, standard) | the page an unknown address shows: `404.html` (website-app.md, Standard pages)            | 0                                                 |
+| `other`                     | what fits none                                                                            | ~400                                              |
 
 `pricing` and `blog` are **retired**: there is no alias, and every template is relabelled in
-the same change. The validator gives the note "retired page role" until
-`tools/infer-sections.mjs` has relabelled the templates, then refuses both. `services` versus
+the same change: the templates were relabelled once (2026-11-27) and the validator refuses both. `services` versus
 `events` and the remaining `other`s are where the rules are least sure (Labelling, Bands).
 
 ### New fields
@@ -247,7 +246,7 @@ the same change. The validator gives the note "retired page role" until
 - **Schema: no version change (owner decision, 2026-11-27).** The fields land in schema 6.0
   before Alpha: the writer writes `minor` only when a file needs it, and these fields do not.
   No backward compatibility for the website semantics: our templates are migrated in one
-  pass (`tools/infer-sections.mjs`), the retired page roles `pricing` and `blog` are refused,
+  pass (2026-11-27), the retired page roles `pricing` and `blog` are refused,
   and the checks are errors once the pass has run. The template JSON schema
   (`schema/template.json`) and `gladSchema()` have the same fields.
 - **Where they live (owner decision, 2026-11-27).** `role` and `section` stay in `app` (they
@@ -415,10 +414,12 @@ its DOM order is the layer order, which may not be the reading order (owner deci
 
 ### Labelling the templates
 
-All 2,573 website templates (owner agreed, 2026-11-27). `tools/infer-sections.mjs` extends
-`tools/infer-roles.mjs`: the same core-file style, `--write`, keeps every other byte, a second
-run changes nothing. Review with `tools/render.mjs --roles`, which draws roles and kinds over
-the render.
+All 2,573 website templates (owner agreed, 2026-11-27), done once: a rule pass, then Dot for
+the bands and page roles the rules were unsure of (3,725 bands, 638 page roles, package SB1) and
+for the alt text of the 3,338 pictures without a library prompt; the one-shot tools
+(`infer-sections`, `alt-texts`) were deleted after the import (2026-11-28). New templates carry
+their kinds, page roles and alt text from the start (Authoring); the validator holds them to it.
+`tools/render.mjs --roles` draws roles and kinds over the render.
 
 #### Bands
 
@@ -488,9 +489,8 @@ With the four new kinds only, about 800 pages go to AI for bands (the larger fig
   the rules (`RULES.md`).
 - **What Dot returns:** one JSONL line per band `{"t": "<template>", "p": "<page>", "b":
 "<band id>", "k": "<kind>"}` and per page `{"t", "p", "role"}`; nothing else.
-- **Import** (`tools/infer-sections.mjs apply <file.jsonl>`): checks every line (known ids,
-  known values) and writes only `section` and `role`, keeping every other byte, like
-  `tools/uses.mjs apply`.
+- **Import** (done, 2026-11-28): every line checked (known ids, known values), only `section`
+  and `role` written, every other byte kept, like `tools/uses.mjs apply`.
 - Batch: about 800 pages ≈ 3 shards of 300 pages; one Dot run.
 
 #### Alt text
@@ -505,21 +505,19 @@ With the four new kinds only, about 800 pages go to AI for bands (the larger fig
 ### Checks
 
 In the validator (`validate-rules.mjs`, `packages/artboard/src/template-rules/semantic-rules.mjs`),
-on website templates. They are errors since the relabelling ran over every template (owner
-decision, 2026-11-27: no compatibility period; the retired page roles are refused); the alt text
-checks are notes (code `semantics`) until every picture has its alt text (`tools/alt-texts.mjs`),
-then errors too:
+on website templates, all errors since the labelling and the alt text ran over every template
+(owner decision, 2026-11-27: no compatibility period; the retired page roles are refused):
 
 - every top-level band of a website page (a group with content; a divider is decoration) is a
   `section` group with a kind;
 - the `nav` band is the first band (or inside it, as a header drawn over the hero), the `footer`
-  band the last; a page without a header or a footer is a design to finish (a note);
+  band the last; a page has a header and a footer;
 - exactly one `title` per page (heading levels are derived and never skip, by construction:
   `headingLevels` in `export/html/semantic-headings.ts`);
-- every `picture` has a non-empty `alt`; a decorative picture has none (notes for now);
+- every `picture` has a non-empty `alt`; a decorative picture has none;
 - a `collection` holds at least 2 `item`s (exists); an `item` in a `posts` band has a `heading`
   and a `date`;
-- page roles come from the website list; at most one `article` and one `archive` page;
+- page roles come from the website list; at most one `article`, one `archive` and one `not-found` page;
 - an `article` page has exactly one `article` band holding a `title` and a `body`; an
   `archive` page has one `posts` band with a `collection`.
 
@@ -598,11 +596,7 @@ Owner decisions, 2026-11-27, on the open questions; each follows the recommendat
 
 Test names (the files are named when the tests are written). Existing ones:
 `packages/templates/src/roles-validate.test.ts` (`website bands carry kinds and every content
-picture has alt text (notes for now)`, `page roles take the merged website list`),
-`packages/templates/tools/infer-sections.test.mjs` (`infer-sections keeps authored kinds and
-every other byte`, `a second write changes nothing`, `the one-band page is split into its
-frames`, `a stage page is skipped`, `pricing becomes services and blog is relabelled by
-content`, `apply refuses an unknown band id and writes nothing`),
+picture has alt text`, `page roles take the merged website list`),
 `packages/artboard/src/site/role-styles.test.ts` (`the post collection is the article pages
 with post metadata, newest first, no drafts`), `packages/artboard/src/export/glad-files.test.ts`
 (`a .glad with the new roles is schema 6.1 and keeps alt, post and the standard pages`).
@@ -619,10 +613,12 @@ Export:
 - `a picture exports its alt text, a decorative one an empty alt`
 - `a team member's name is plain text, not a heading`
 - `the HTML export dialog lists pictures without alt text`
-- `semantic tags change no box: the exported page matches the canvas` (the visual-diff
-  harness, `tools/semantic-pixel-diff.mjs`, on 40 templates at 1440, 768 and 390)
+- `semantic tags change no box: the exported page matches the canvas` (proved once, on
+  2026-11-27, by a one-shot script now deleted: the website export of 40 templates, 76 pages,
+  before and after the semantic pass, screenshotted in Chromium at 1440, 768 and 390 px:
+  228 comparisons, 0 differing pixels; the structure test below keeps it)
 - `semantic tags change no box: every data-el-id keeps its parent chain`
-- `a .glad with the new roles is schema 6.1 and opens read-only in a 6.0 reader`
+- `a .glad with the new roles keeps alt, post and the standard pages`
 
 Standard pages and the Astro project: website-app.md, Standard pages.
 
@@ -1971,7 +1967,7 @@ template; a little overflow is reported, not a page`). The new page: the templat
   the current page has something to keep for a template in the panel's scope (the page
   holds content and the panel lists templates of the document's kind, not in Slide
   Master view), that is, exactly when the two previews would differ. The choice is
-  remembered in this browser (`localStorage['gladoffice-template-preview']`, `content`
+  remembered in this browser (`localStorage['gladoffice.artboard.templatePreview']`, `content`
   or `template`, read and written in try/catch). With "My content", where applying a
   tile's template would keep content (the document holds content and the template is of
   its kind) the tile draws the current page's own content laid out in the template (the
@@ -2117,6 +2113,10 @@ groups included`). Picture alternatives use `<page id>/<element id>#alt` in `tex
 with its own key and instructions for the translator`, `opens a template with the
 translated alt from its language pack`, `keeps an image alt as written when the
 translation has no alt key`, `a new or changed image alt is stale until its job is applied`).
+  A post's words are `post`, by page id: `{ author?, category?, tags?, excerpt? }` (its
+  `date` is a day, never translated); a field the translation lacks stays as written, and
+  zh-TW converts zh's (acceptance: `a template with a post opened in another language shows
+the translated post fields`).
   `texts` holds every text a reader reads: every text element
   with a role, and every other text with language in it. Text with no language content (numbers, dates,
   prices, e-mail and web addresses, handles, one- or two-letter monograms) stays as it

@@ -3,7 +3,7 @@ id: tiles-td-shore-inner-top-left-pixel
 name: Water and shore, inner top left
 tags: pond, shoreline, corner, sand, waves
 category: tiles
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: edge13 set td-shore piece inner-top-left

@@ -585,6 +585,7 @@ export default {
     'Dipasang daripada pakej .deb: pengemas kini perisian sistem anda memasang versi baharu.',
   appUpdatesDebManual:
     'Dipasang daripada pakej .deb: GladOffice memberitahu anda tentang versi baharu dan memautkan muat turunnya.',
+  appUpdatesStore: 'Aplikasi dikemas kini secara automatik melalui Microsoft Store',
   appStorageClearCached: 'Kosongkan templat, fon, imej dan muzik dalam cache',
   appStorageClearCachedWithSize:
     'Kosongkan templat, fon, imej dan muzik dalam cache (kira-kira {size})',
@@ -649,6 +650,7 @@ export default {
   saveFormat_design_webp: 'WebP Animasi (.webp)',
   saveFormat_hyperframes: 'Komposisi HyperFrames (.zip)',
   saveFormat_remotion: 'Projek Remotion (.zip)',
+  saveFormat_astro: 'Projek Astro (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Dipautkan ke {document}',
   linkedPictureUpdated: 'Imej dikemas kini daripada tab penyuntingannya',
@@ -739,7 +741,10 @@ export default {
     '* Fon ini mungkin tidak berlesen terbuka. Anda bertanggungjawab memastikan anda berhak membenamkannya.',
   fontEmbedFootnoteDetails:
     'Sesetengah fon hanya boleh dibenamkan untuk paparan, manakala yang lain langsung tidak boleh dibenamkan. Word dan PowerPoint mungkin membuka fail dalam mod baca sahaja atau tidak menggunakan fon itu.',
-  fontEmbedSubset: 'Aksara yang digunakan sahaja',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Periksa dokumen…',
   inspectDocument: 'Periksa dokumen',
   hiddenDataInspecting: 'Sedang mencari data tersembunyi dan maklumat peribadi…',

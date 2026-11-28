@@ -153,7 +153,7 @@ test('Forget revokes both editor frames even when a remembered key cannot be del
             const request = db
               .transaction('settings', 'readonly')
               .objectStore('settings')
-              .get('gladoffice.ai.configuration.v1')
+              .get('gladoffice.ai.configuration')
             request.onsuccess = () => {
               resolve(request.result?.value?.remember === true)
               db.close()

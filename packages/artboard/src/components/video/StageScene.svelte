@@ -27,6 +27,7 @@
     playing,
     number,
     animation,
+    plane,
   }: {
     page: Page
     timeline: Timeline
@@ -38,6 +39,8 @@
     number: number
     /** the transition it comes in with, as a CSS animation placed at `local` */
     animation?: string
+    /** its place in a stage's move (slides-stage.md, 2.7): screen px, origin its top left */
+    plane?: { transform: string; opacity: number; z: number }
   } = $props()
 
   provideSlotHints()
@@ -104,9 +107,14 @@
 
 <div
   class="stage-scene"
+  data-stage-scene={page.id}
   style:width="{width * scale}px"
   style:height="{height * scale}px"
   style:animation
+  style:transform={plane?.transform}
+  style:transform-origin={plane ? '0 0' : undefined}
+  style:opacity={plane?.opacity}
+  style:z-index={plane?.z}
 >
   <div
     bind:this={node}

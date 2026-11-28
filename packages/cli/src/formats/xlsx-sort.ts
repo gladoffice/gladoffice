@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// sort_range over rows with formulas (docs/spec/ai.md, Sheet ops): a formula whose
+// sortRange over rows with formulas (docs/spec/ai.md, Sheet ops): a formula whose
 // references stay in its own row (a row total =SUM(B2:D2)) moves with its row and is
 // shifted as Excel shifts it; one that refers to another row of the sorted block is refused.
 import type { CellScalar, CellState } from '@gladoffice/xlsx-gateway/domain/workbook.types'
@@ -18,8 +18,7 @@ interface SortOp {
   hasHeader?: boolean
 }
 
-type SortWrite =
-  { address: string; value: CellScalar } | { address: string; formula: string }
+type SortWrite = { address: string; value: CellScalar } | { address: string; formula: string }
 
 // string literals are skipped; a ref is [sheet!]$A$1[:$B$2] or a whole-row span [sheet!]2:3
 const STRING_RE = /"(?:[^"]|"")*"/g

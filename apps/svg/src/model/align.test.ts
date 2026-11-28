@@ -7,7 +7,7 @@ import type { Project, SceneNode } from './types'
 
 function projectWith(nodes: SceneNode[], rootIds: string[]): Project {
   return {
-    version: 1,
+    schema: 1,
     id: 'align-project',
     name: 'Align test',
     width: 800,

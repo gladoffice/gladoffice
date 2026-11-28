@@ -23,7 +23,7 @@
     },
     {
       "label": "Versi",
-      "value": "Skema 1"
+      "value": "Skema 1, versi minor 0. File yang dibuat dengan versi minor yang lebih baru dibuka dalam mode baca saja"
     },
     {
       "label": "Spesifikasi",
@@ -59,7 +59,8 @@
       "h2": "Menyimpan dokumen di git",
       "paragraphs": [
         "Di menu Simpan Sebagai, pilih **Dokumen GladOffice (.gladdoc)** untuk menyimpan dokumen. Agar git dapat melacak setiap berkasnya, simpan dokumen sebagai folder dengan memilih **Folder dokumen GladOffice (.gladdoc)** di Chrome, Edge, atau aplikasi desktop. Saat Anda menyimpan lagi, hanya berkas yang berubah yang ditulis, dan `.git` tidak pernah disentuh.",
-        "Anda dapat menggabungkan perubahan dengan git saja. Jika dua suntingan menyentuh baris yang sama, git menandai konflik di berkas teks seperti pada kode. Perbaiki baris yang ditandai agar dokumen dapat dibuka kembali."
+        "Anda dapat menggabungkan perubahan dengan git saja. Jika dua suntingan menyentuh baris yang sama, git menandai konflik di berkas teks seperti pada kode. Perbaiki baris yang ditandai agar dokumen dapat dibuka kembali.",
+        "Nama folder tidak disimpan di dalamnya, jadi mengganti nama folder tidak mengubah file apa pun. Satu baris di `.gitattributes` memastikan file teks tetap memakai LF sebagai penanda akhir baris di setiap komputer. Folder tetap bisa dibuka meski Windows mengubah akhir baris file teksnya menjadi CRLF."
       ]
     }
   ],
@@ -70,20 +71,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Mempertahankan seluruh isi",
-      "Dibuka di",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Mempertahankan seluruh isi", "Dibuka di", "Cocok untuk"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "Ya",
-          "GladOffice",
-          "Dokumen yang disimpan di git"
-        ]
+        "cells": ["Ya", "GladOffice", "Dokumen yang disimpan di git"]
       },
       {
         "label": "DOCX",
@@ -113,10 +105,5 @@
       "a": "Tidak. Untuk menggabungkan berkas `.gladdoc`, cukup gunakan git. Anda tidak perlu memasang driver penggabungan."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

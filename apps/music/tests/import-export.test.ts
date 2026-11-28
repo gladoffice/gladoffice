@@ -768,7 +768,7 @@ it('a music import shows its step and Cancel leaves the score and its history un
       { timeout: 5000 },
     )
     const controller = replace.mock.contexts[0] as MusicController
-    expect(controller.apply([{ op: 'set_global', bpm: 97 }])).not.toHaveProperty('failure')
+    expect(controller.apply([{ op: 'setGlobal', bpm: 97 }])).not.toHaveProperty('failure')
     flushSync()
     const steps = controller.latestSteps(10)
     const before = (await app.handle.save()).bytes

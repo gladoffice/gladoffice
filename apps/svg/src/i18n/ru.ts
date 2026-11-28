@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'Сгруппировать',
   'menu.edit.ungroup': 'Разгруппировать',
   'menu.edit.convertToPath': 'Преобразовать в контур',
+  'menu.edit.traceImage': 'Трассировка изображения…',
   'menu.edit.cut': 'Вырезать',
   'menu.edit.selectAll': 'Выделить всё',
   'menu.edit.bringForward': 'Переместить вперёд',
@@ -387,6 +388,10 @@ export default {
     '* Вероятно, у этого шрифта нет открытой лицензии. Вы сами должны убедиться, что у вас есть право его внедрять.',
   'fontEmbed.starDetails':
     'Некоторые шрифты можно внедрять только для просмотра, а некоторые нельзя внедрять совсем. В таких случаях Word и PowerPoint могут открыть файл только для чтения или не использовать шрифт.',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'Не удалось открыть этот файл.',
   'toast.importLottieFailed': 'Не удалось импортировать этот файл Lottie.',
@@ -692,6 +697,8 @@ export default {
     'Выделите не меньше двух прямоугольников, эллипсов, многоугольников или контуров; текст, изображения, линии и группы объединять нельзя',
   'boolean.empty': 'Результат пуст, поэтому ничего не изменилось.',
   'boolean.loadFailed': 'Не удалось загрузить модуль объединения фигур. Повторите попытку.',
+  'trace.loadFailed': 'Не удалось загрузить инструмент трассировки. Повторите попытку.',
+  'trace.unreadable': 'Не удалось прочитать изображение для трассировки.',
   'shortcuts.keys.constrainMove': '⇧-перетаскивание',
   'shortcuts.constrainMove': 'Ограничить перемещение одной осью',
   'shortcuts.keys.duplicateDrag': '⌥-перетаскивание',

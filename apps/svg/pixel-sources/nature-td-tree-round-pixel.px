@@ -3,7 +3,7 @@ id: nature-td-tree-round-pixel
 name: Round tree
 tags: tree, foliage, round, canopy, orchard
 category: nature
-view: top-down
+view: top
 grid: 32x32
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

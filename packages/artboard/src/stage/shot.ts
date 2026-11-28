@@ -2,7 +2,7 @@
 // What a host hands PageRenderer to draw the stage behind a page (docs/spec/slides-stage.md,
 // 2.3). Small and pure: the canvas, the thumbnails and the exports import it on their first
 // open; everything that draws loads with `import()` only when a shot is given.
-import type { ArtboardDocument, Page } from '../types'
+import type { ArtboardDocument, DocKind, Page, Template } from '../types'
 import type { Stage } from '../types-stage'
 import { resolveKind } from '../export/html/kind'
 import { stageOf, stageStops } from './edit'
@@ -14,6 +14,8 @@ export interface StageShot {
   stops: StageStopRef[]
   /** the driver */
   t: number
+  /** the driver is changing (a video's preview in a move): the hero walks */
+  moving?: boolean
   mode: 'edit' | 'show' | 'still'
   /** thumbnails and phones (2.6) */
   light?: boolean
@@ -21,7 +23,7 @@ export interface StageShot {
   frame?: { width: number; height: number }
   /** the picture at `t`, already made (`stageStill`): shown at once, nothing loads */
   still?: string
-  /** a road on the canvas: a stop's slide as a picture, for the billboards ahead (setRoadFaces) */
+  /** a road (or space) on the canvas: a stop's slide as a picture, for the billboards ahead (setStageFaces) */
   faces?: (index: number) => Promise<string | null>
 }
 
@@ -57,15 +59,32 @@ export function pageShot(
     t,
     mode,
     ...(light ? { light } : {}),
-    ...(mode === 'edit' && !site && stage.kind === 'road' ? { faces: facesOf(doc, stops) } : {}),
+    ...(mode === 'edit' &&
+    !site &&
+    (stage.kind === 'road' || stage.kind === 'space' || stage.kind === 'canvas')
+      ? { faces: facesOf(doc, stops) }
+      : {}),
     ...(site ? { frame: { width: doc.width, height: doc.height } } : {}),
   }
+}
+
+/**
+ * A template's page at rest, as the template preview draws it: its stage's still at the
+ * page's stop (a template is a document of its category's kind, `docKindFor`)
+ */
+export function templateShot(
+  template: Template,
+  kind: DocKind,
+  page: Page,
+  light = false,
+): StageShot | undefined {
+  return pageShot({ ...template, kind } as unknown as ArtboardDocument, page, 'still', light)
 }
 
 function facesOf(doc: ArtboardDocument, stops: StageStopRef[]): NonNullable<StageShot['faces']> {
   let faces = roadFaces.get(doc.pages)
   if (!faces) {
-    faces = (i) => import('./road/slide-faces').then((m) => m.slideFace(doc, stops[i]?.id))
+    faces = (i) => import('./slide-faces').then((m) => m.slideFace(doc, stops[i]?.id))
     roadFaces.set(doc.pages, faces)
   }
   return faces

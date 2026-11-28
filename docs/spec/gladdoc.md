@@ -88,7 +88,7 @@ function. ZIP through `fflate` with the limits of `@gladoffice/zip-gate` for unt
   error here too and **a file that checks decodes**. `hasNewerMinor(files)` says whether the file
   is of a newer minor (read-only).
 - `gladdocSchema(id)` (`schema.ts`, from the tables in `fields.ts`) — the JSON Schema of
-  `document.json`, published at `gladoffice.com/schema/gladdoc.json` and `gladdoc-1.json`
+  `document.json`, published at `gladoffice.com/schema/gladdoc.json` and `gladdoc-1.0.json`
   (`apps/web/config/site-meta.ts`, with `.glad`'s; Site metadata in architecture.md). It describes
   the fields of the reader's minor.
 - `GladdocFiles` is a `Map<string, Uint8Array>` keyed by the entry path.
@@ -174,8 +174,8 @@ and `writePackageFolder` does not rewrite a file for that alone (Package folders
   Save as type then starts on the folder type of the tab's format (`currentTabFormat`: the
   type whose extension matches and whose `folder` matches the file's form), and a plain
   Save writes the folder again. Acceptance: `a folder opened again is marked as a folder and
-  a file save drops the mark` (`packages/platform/tests/platform-folders.test.ts`), `Save As
-  starts on the folder type for a file opened from a folder`
+a file save drops the mark` (`packages/platform/tests/platform-folders.test.ts`), `Save As
+starts on the folder type for a file opened from a folder`
   (`apps/web/tests/save-intent.test.ts`), the reopen steps of `e2e/web/glad-folder.spec.ts`.
   The desktop app's Open dialog picks files only; the desktop app has File › **Open
   folder…** for a folder (owner decision, 2026-11-24; [shell.md](shell.md), New and Open
@@ -234,7 +234,7 @@ alignment stays as the second safety.
   name is never written into the file (`name` above).
 - **A file of a newer minor is read-only for the CLI** (2026-11-25): `gladdoc check` and
   `docs check` print the `newer-minor` warning (exit 0), `info` says `read_only: true`, `docs
-  read` and every conversion out of it work, and every write over it (`docs apply` in place,
+read` and every conversion out of it work, and every write over it (`docs apply` in place,
   `convert … --force` onto it, the MCP tools the same) is refused with the code `output_exists`
   and "write a copy with --out <path> (Save As), or update GladOffice"; `--out` another path
   writes the copy at minor 0.

@@ -578,6 +578,7 @@ export default {
     'Đã cài đặt từ gói .deb: trình cập nhật phần mềm của hệ thống sẽ cài đặt các phiên bản mới.',
   appUpdatesDebManual:
     'Đã cài đặt từ gói .deb: GladOffice sẽ báo cho bạn khi có phiên bản mới và cung cấp liên kết tải xuống.',
+  appUpdatesStore: 'Ứng dụng tự động cập nhật qua Microsoft Store',
   appStorageClearCached: 'Xóa mẫu, phông chữ, hình ảnh và nhạc đã lưu trong bộ nhớ đệm',
   appStorageClearCachedWithSize:
     'Xóa mẫu, phông chữ, hình ảnh và nhạc đã lưu trong bộ nhớ đệm (khoảng {size})',
@@ -643,6 +644,7 @@ export default {
   saveFormat_design_webp: 'WebP động (.webp)',
   saveFormat_hyperframes: 'Composition HyperFrames (.zip)',
   saveFormat_remotion: 'Dự án Remotion (.zip)',
+  saveFormat_astro: 'Dự án Astro (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Đã liên kết với {document}',
   linkedPictureUpdated: 'Hình ảnh đã được cập nhật từ thẻ chỉnh sửa',
@@ -733,7 +735,10 @@ export default {
     '* Phông chữ này có lẽ không có giấy phép mở. Bạn có trách nhiệm bảo đảm mình có quyền nhúng phông chữ này.',
   fontEmbedFootnoteDetails:
     'Một số phông chữ chỉ cho phép nhúng để xem hoặc không cho phép nhúng. Khi đó, Word và PowerPoint có thể mở tệp ở chế độ chỉ đọc hoặc không dùng phông chữ đó.',
-  fontEmbedSubset: 'Chỉ những ký tự đã dùng',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Kiểm tra tài liệu…',
   inspectDocument: 'Kiểm tra tài liệu',
   hiddenDataInspecting: 'Đang tìm dữ liệu ẩn và thông tin cá nhân…',

@@ -12,7 +12,11 @@ import { DEFAULT_SECTION } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { type SearchCommand } from '@gladoffice/ui/command-search'
-import { commandlessControls, type GuardException } from '../../../packages/ui/tests/command-guard'
+import {
+  commandlessControls,
+  expectRanksFirst,
+  type GuardException,
+} from '../../../packages/ui/tests/command-guard'
 import Ribbon from '../src/web-svelte/Ribbon.svelte'
 import type { RibbonProps } from '../src/renderer/ribbon-props'
 import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
@@ -244,6 +248,8 @@ describe('command search in Docs', () => {
     for (const [scene, editor, overrides] of scenes) {
       const view = mountDocs(editor(), overrides)
       const commands = await view.search.commands()
+      // docs/spec/command-search.md, Ranking: a well-known command ranks first for its exact name
+      expectRanksFirst(commands, 'Bold', 'home.bold')
       const ids = commands.map((command) => command.id)
       expect(new Set(ids).size, scene).toBe(ids.length)
       for (const command of commands) {

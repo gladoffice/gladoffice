@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Fonts embedded in a PowerPoint save (docs/spec/font-embedding.md, 5, pptx).
 import { readFileSync } from 'node:fs'
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { decodeEmbeddedFont, exportPptx, importPptx } from '@gladoffice/pptx-artboard'
-import type { EmbedFace, FontEmbedSetting } from '@gladoffice/platform/font-embed'
+import {
+  FONT_EMBED_SCOPES,
+  type EmbedFace,
+  type FontEmbedSetting,
+} from '@gladoffice/platform/font-embed'
 import { validatePptx, xmllintAvailable } from '../../../../tools/ooxml-validate/validate-pptx.mjs'
+import { gladFontSetting } from '../export/glad-fonts'
 import { createDocument, createText } from '../utils/factory'
 import { embedPptxFonts } from './embed-fonts'
 
@@ -14,14 +19,25 @@ const ttf = new Uint8Array(
   readFileSync(new URL('../../../ui/src/fonts/Carlito-Regular.ttf', import.meta.url)),
 )
 const bold = ttf.slice()
-const face = (style: EmbedFace['style'], bytes = ttf, family = 'Test Sans'): EmbedFace => ({
+const face = (
+  style: EmbedFace['style'],
+  bytes: Uint8Array = ttf,
+  family = 'Test Sans',
+): EmbedFace => ({
   family,
   style,
   bytes,
   stored: false,
 })
-const ON: FontEmbedSetting = { embed: true, subset: true, families: null }
-const OFF: FontEmbedSetting = { embed: false, subset: true, families: null }
+const ON: FontEmbedSetting = { embed: true, scope: 'characters', families: null }
+const OFF: FontEmbedSetting = { embed: false, scope: 'characters', families: null }
+const CUSTOM = 'docProps/custom.xml'
+const CUSTOM_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/custom-properties'
+const VT_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes'
+const CUSTOM_REL =
+  'http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties'
+const CUSTOM_TYPE = 'application/vnd.openxmlformats-officedocument.custom-properties+xml'
+const PROPERTY_FMTID = '{D5CDD505-2E9C-101B-9397-08002B2CF9AE}'
 
 async function deck(): Promise<Uint8Array> {
   const doc = createDocument({ width: 1920, height: 1080 })
@@ -73,7 +89,7 @@ describe('embedPptxFonts', () => {
     expect(fonts.map(({ family, bold, italic }) => ({ family, bold, italic }))).toEqual([
       { family: 'Test Sans', bold: false, italic: false },
     ])
-    expect(doc.fonts).toEqual({ embed: true, subset: true, families: ['Test Sans'] })
+    expect(doc.fonts).toEqual({ embed: true, scope: 'characters', families: ['Test Sans'] })
   })
 
   it('the presentation names embedTrueTypeFonts and saveSubsetFonts', async () => {
@@ -85,7 +101,7 @@ describe('embedPptxFonts', () => {
         ),
       )![0]
     expect(await tag(ON)).toMatch(/ embedTrueTypeFonts="1" saveSubsetFonts="1"/)
-    const whole = await tag({ ...ON, subset: false })
+    const whole = await tag({ ...ON, scope: 'font' })
     expect(whole).toContain(' embedTrueTypeFonts="1"')
     expect(whole).not.toContain('saveSubsetFonts')
     // turned off: the attributes, the list, the parts and their relationships go
@@ -95,6 +111,84 @@ describe('embedPptxFonts', () => {
     expect(text(off, 'ppt/presentation.xml')).not.toContain('embeddedFontLst')
     expect(Object.keys(off).some((name) => name.startsWith('ppt/fonts/'))).toBe(false)
     expect(text(off, 'ppt/_rels/presentation.xml.rels')).not.toContain('relationships/font"')
+  })
+
+  it('each scope maps to saveSubsetFonts, and Used slices to the GladOfficeFontScope custom property', async () => {
+    const plain = await deck()
+    const rootRels = text(unzipSync(plain), '_rels/.rels')
+    const slices = await embedPptxFonts(plain, [face('regular')], { ...ON, scope: 'slices' })
+    const sliced = unzipSync(slices)
+    expect(text(sliced, CUSTOM)).toContain(
+      `<Properties xmlns="${CUSTOM_NS}" xmlns:vt="${VT_NS}">` +
+        `<property fmtid="${PROPERTY_FMTID}" pid="2" name="GladOfficeFontScope"><vt:lpwstr>slices</vt:lpwstr></property>`,
+    )
+    expect(text(sliced, '_rels/.rels')).toContain(`Type="${CUSTOM_REL}" Target="${CUSTOM}"`)
+    expect(text(sliced, '[Content_Types].xml')).toContain(
+      `<Override PartName="/${CUSTOM}" ContentType="${CUSTOM_TYPE}"/>`,
+    )
+    expect(text(sliced, 'ppt/presentation.xml')).not.toContain('saveSubsetFonts')
+
+    for (const setting of [
+      { ...ON, scope: 'font' } as const,
+      ON,
+      { ...OFF, scope: 'slices' } as const,
+    ]) {
+      const files = unzipSync(
+        await embedPptxFonts(slices, [{ ...face('regular'), stored: true }], setting),
+      )
+      expect(text(files, 'ppt/presentation.xml').includes('saveSubsetFonts="1"')).toBe(
+        setting.embed && setting.scope === 'characters',
+      )
+      expect(files[CUSTOM]).toBeUndefined()
+      expect(text(files, '_rels/.rels')).toBe(rootRels)
+      expect(text(files, '[Content_Types].xml')).not.toContain(CUSTOM)
+    }
+  })
+
+  it('a pptx reopens with the scope it was saved with', async () => {
+    const plain = await deck()
+    for (const scope of FONT_EMBED_SCOPES) {
+      const setting = { ...ON, scope, families: ['Test Sans'] }
+      const bytes = await embedPptxFonts(plain, [face('regular')], setting)
+      const { doc, fonts } = await importPptx(bytes)
+      expect(doc.fonts).toEqual(setting)
+      const stored = { ...face('regular', fonts[0]!.bytes, fonts[0]!.family), stored: true }
+      expect(await embedPptxFonts(bytes, [stored], gladFontSetting(doc.fonts))).toBe(bytes)
+    }
+  })
+
+  it("another program's custom property survives adding and removing Used slices", async () => {
+    const files = unzipSync(await deck())
+    const other = `<cp:property fmtid="${PROPERTY_FMTID}" pid='12' name="Client"><vt:lpwstr>Contoso</vt:lpwstr></cp:property>`
+    const custom = `<cp:Properties xmlns:cp="${CUSTOM_NS}" xmlns:vt="${VT_NS}">${other}</cp:Properties>`
+    const rels = text(files, '_rels/.rels').replace(
+      '</Relationships>',
+      `<Relationship Id='rId20' Type='${CUSTOM_REL}' Target='/${CUSTOM}'/></Relationships>`,
+    )
+    const types = text(files, '[Content_Types].xml').replace(
+      '</Types>',
+      `<Override PartName='/${CUSTOM}' ContentType='${CUSTOM_TYPE}'/></Types>`,
+    )
+    files[CUSTOM] = strToU8(custom)
+    files['_rels/.rels'] = strToU8(rels)
+    files['[Content_Types].xml'] = strToU8(types)
+
+    const font = { ...face('regular'), stored: true }
+    const slices = await embedPptxFonts(zipSync(files), [face('regular')], {
+      ...ON,
+      scope: 'slices',
+    })
+    const sliced = unzipSync(slices)
+    expect(text(sliced, CUSTOM)).toContain(other)
+    expect(text(sliced, CUSTOM)).toContain(
+      `<cp:property fmtid="${PROPERTY_FMTID}" pid="13" name="GladOfficeFontScope">`,
+    )
+    expect((await importPptx(slices)).doc.fonts?.scope).toBe('slices')
+
+    const whole = unzipSync(await embedPptxFonts(slices, [font], { ...ON, scope: 'font' }))
+    expect(text(whole, CUSTOM)).toBe(custom)
+    expect(text(whole, '_rels/.rels')).toBe(rels)
+    expect(text(whole, '[Content_Types].xml').match(/docProps\/custom\.xml/g)).toHaveLength(1)
   })
 
   it('a pptx saved with an unchanged setting keeps every part byte-identical', async () => {
@@ -107,7 +201,9 @@ describe('embedPptxFonts', () => {
     ]
     expect(await embedPptxFonts(embedded, stored, ON)).toBe(embedded)
     // a changed setting or a new face rewrites it
-    expect(await embedPptxFonts(embedded, stored, { ...ON, subset: false })).not.toBe(embedded)
+    const whole = await embedPptxFonts(embedded, stored, { ...ON, scope: 'font' })
+    expect(whole).not.toBe(embedded)
+    expect(await embedPptxFonts(whole, stored, { ...ON, scope: 'slices' })).not.toBe(whole)
     expect(await embedPptxFonts(embedded, [face('regular'), face('bold', bold)], ON)).not.toBe(
       embedded,
     )
@@ -117,7 +213,11 @@ describe('embedPptxFonts', () => {
     'the written pptx validates against the PresentationML schema',
     async () => {
       const faces = [face('regular'), face('italic'), face('regular', ttf, 'Other & "Co"')]
-      expect(await validatePptx(await embedPptxFonts(await deck(), faces, ON))).toEqual([])
+      const plain = await deck()
+      expect(await validatePptx(await embedPptxFonts(plain, faces, ON))).toEqual([])
+      expect(
+        await validatePptx(await embedPptxFonts(plain, faces, { ...ON, scope: 'slices' })),
+      ).toEqual([])
     },
   )
 })

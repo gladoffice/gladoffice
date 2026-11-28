@@ -41,7 +41,7 @@ export const renderCommand: CommandDef = {
     {
       name: 'transitions',
       description:
-        ".glad video with --time, --every or --around: a frame inside a scene's transition draws it, as the export does (default: each scene at rest)",
+        ".glad video with --time, --every or --around (or a deck with a stage, with --time on its video export's clock): a frame inside a scene's transition or a stage's move draws it, as the export does (default: each scene at rest)",
     },
     { name: 'step', value: 'ms', description: '--around: ms between frames (default 100)' },
     { name: 'span', value: 'ms', description: '--around: ms of the strip (default 600)' },

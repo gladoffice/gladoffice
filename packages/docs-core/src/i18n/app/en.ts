@@ -85,6 +85,7 @@ export const en = {
   appExportPdf: 'Export PDF',
   appExportHtmlSingle: 'HTML (single file)',
   appExportHtmlFolder: 'HTML (website folder .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'Could not embed a document font. Let the fonts finish loading, then export again.',
   appExportPdfFailed: 'PDF export failed: {error}',
@@ -566,7 +567,10 @@ export const en = {
     '* Probably not an open font. You are responsible for having the right to embed it.',
   appFontEmbedStarDetails:
     'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
-  appFontEmbedSubset: 'Only the characters used',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: 'Info',
   appDocInfoTitle: 'Title',
   appDocInfoAuthor: 'Author',

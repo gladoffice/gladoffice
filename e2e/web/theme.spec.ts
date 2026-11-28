@@ -126,7 +126,7 @@ test('with reduced motion the theme switches without a transition', async ({ pag
 
 test('static page themes spread from the toggle with Home timing', async ({ page }) => {
   await recordReveals(page)
-  await page.addInitScript(() => localStorage.removeItem('gladoffice-theme'))
+  await page.addInitScript(() => localStorage.removeItem('gladoffice.ui.theme'))
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 844 })
     for (const colorScheme of ['light', 'dark'] as const) {
@@ -176,7 +176,7 @@ test('static page themes spread from the toggle with Home timing', async ({ page
         expect(parseFloat(reveal.endCircle.slice(7))).toBeGreaterThanOrEqual(reach - 1)
         await expect(page.locator('html')).not.toHaveClass(/theme-reveal/)
         await expect(page.locator('.theme-reveal-origin')).toHaveCount(0)
-        expect(await page.evaluate(() => localStorage.getItem('gladoffice-theme'))).toBe(next)
+        expect(await page.evaluate(() => localStorage.getItem('gladoffice.ui.theme'))).toBe(next)
       }
     }
   }
@@ -187,7 +187,7 @@ test('static page themes switch immediately with reduced motion or without View 
 }) => {
   await recordReveals(page)
   await page.addInitScript(() => {
-    localStorage.removeItem('gladoffice-theme')
+    localStorage.removeItem('gladoffice.ui.theme')
     if (new URLSearchParams(location.search).has('no-transition'))
       Object.defineProperty(document, 'startViewTransition', { value: undefined })
   })

@@ -214,8 +214,9 @@ Every `apply` batch is strict by default (`--mode strict`: a rejected op writes 
 and reports every rejected op at once (as `--dry-run` does); `--mode best-effort` writes
 what applied and answers `status: "partial"` with `detail.retry.indexes`, the ops to fix
 and resend. MCP `*_apply` tools take `mode: "strict" | "best-effort"`, and the ops inline
-(`ops`) or from a file (`ops_file`). An op name in the other casing (`setCell` for
-`set_cell`) or an alias is accepted; the answer lists it in `detail.aliased` with the
+(`ops`) or from a file (`ops_file`). Canonical op names are camelCase except for PDF's
+`pdf_`-prefixed names. The former Music and Sheets snake_case names (such as `add_track`
+and `set_cell`) remain aliases. The answer lists alias uses in `detail.aliased` with the
 canonical name.
 
 ### Formula engine limits (`sheet read`, `sheet apply`)
@@ -228,14 +229,14 @@ GladOffice Sheets editor use their own engines, and the editor computes most of 
 below, so the same file shows the right result there (the file is marked to recalculate on
 open).
 
-| Case | What the engine answers |
-| ---- | ---------------------------- |
-| A 3D reference as an argument, `=SUM(Sheet1:Sheet3!B2)` | `#VALUE!` |
-| `OFFSET` with a negative height or width, `=SUM(OFFSET(B5,0,0,-2,1))` | `#VALUE!` |
-| `INDIRECT` of a defined name, `=SUM(INDIRECT("Sales"))` (an address text such as `"Sheet1!A1:A9"` works) | `#REF!` |
-| `TEXT` and the date functions in a workbook that uses the 1904 date system | dates in the 1900 system (`TEXT(17816.6,"d-m-y")` is `10-10-48`, Excel shows `11-10-52`) |
-| A reference to another workbook whose sheet name needs quotes, `='[1]Price list'!A1` | `#REF!`; the values the file keeps for that workbook are not used, so `IFERROR(…,0)` and `IF(ISERROR(…),0,…)` over it answer their error branch |
-| `AGGREGATE`, `GETPIVOTDATA`, `GROUPBY`, the `FORECAST.ETS` functions, the `CUBE` functions, `WEBSERVICE`, `RTD` | not implemented: `#NAME?` |
+| Case                                                                                                            | What the engine answers                                                                                                                         |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| A 3D reference as an argument, `=SUM(Sheet1:Sheet3!B2)`                                                         | `#VALUE!`                                                                                                                                       |
+| `OFFSET` with a negative height or width, `=SUM(OFFSET(B5,0,0,-2,1))`                                           | `#VALUE!`                                                                                                                                       |
+| `INDIRECT` of a defined name, `=SUM(INDIRECT("Sales"))` (an address text such as `"Sheet1!A1:A9"` works)        | `#REF!`                                                                                                                                         |
+| `TEXT` and the date functions in a workbook that uses the 1904 date system                                      | dates in the 1900 system (`TEXT(17816.6,"d-m-y")` is `10-10-48`, Excel shows `11-10-52`)                                                        |
+| A reference to another workbook whose sheet name needs quotes, `='[1]Price list'!A1`                            | `#REF!`; the values the file keeps for that workbook are not used, so `IFERROR(…,0)` and `IF(ISERROR(…),0,…)` over it answer their error branch |
+| `AGGREGATE`, `GETPIVOTDATA`, `GROUPBY`, the `FORECAST.ETS` functions, the `CUBE` functions, `WEBSERVICE`, `RTD` | not implemented: `#NAME?`                                                                                                                       |
 
 `sheet apply` replaces a result the file stores only with one the engine computes. A
 formula the batch did not write keeps the result Excel stored when the engine answers an
@@ -268,7 +269,7 @@ patterns are compact strings, one per bar (the format, with its grammar and exam
 reads it; `music apply` runs every op of the editor (notes, expression marks,
 lyrics, clipboard, harmony, structure, tracks, sound, song; `guide music`) as
 one batch (strict by default; `--mode best-effort`). `music read` prints each bar's chords and notes exactly as the file
-writes them, and `set_bar_notes` writes whole bars in that one notation, the file's event
+writes them, and `setBarNotes` writes whole bars in that one notation, the file's event
 grammar (`"C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1) | C5/2. r/4"`: `|` between bars, `r` a
 rest, `C4+E4` a chord, `~` a tie, `4.` dotted, `@0.8` a velocity, `;` before each mark,
 `v2:` before voice 2; a short bar is filled with rests, an overfull one is refused with
@@ -308,7 +309,7 @@ Then ask, for example: _"Write a calm waltz in D for my video, 16 bars, and
 give me an MP3."_ The agent calls `music_create` (`key: "D major"`,
 `meter: "3/4"`, `style: "ballad"`, `chords`), `music_read` for the section ids,
 `guide("music", "notes")` for the fields, `music_apply` with the melody
-(`paste` a notes clip, `set_lyrics`, `harmonize`), `music_check`, and
+(`paste` a notes clip, `setLyrics`, `harmonize`), `music_check`, and
 `music_render` to `waltz.mp3`. For ready-made music it calls
 `music_library_search` (`mood: "calm"`, `use: "video"`) and
 `music_library_open`. The same works without MCP:
@@ -316,7 +317,7 @@ give me an MP3."_ The agent calls `music_create` (`key: "D major"`,
 ```bash
 gladoffice music create --out waltz.gladmusic --key "D major" --meter 3/4 --style ballad
 gladoffice guide music notes
-echo '[{"op":"set_bar_notes","section":"a","bar":1,"notes":"F#5/2 E5/4 | D5/2."}]' \
+echo '[{"op":"setBarNotes","section":"a","bar":1,"notes":"F#5/2 E5/4 | D5/2."}]' \
   | gladoffice music apply waltz.gladmusic --ops - --json
 gladoffice music check waltz.gladmusic --json
 gladoffice music render waltz.gladmusic --out waltz.mp3
@@ -498,7 +499,7 @@ Each result is the JSON envelope as the first content block and as `structuredCo
 are also resources: `gladoffice://guide/docs`, `…/sheets`, `…/slides`, `…/design`,
 `…/text`, `…/music`, `…/svg`, `…/audio`, `…/image`, `…/pdf`, `…/export`,
 `…/slides/design`, `…/slides/spec`, `…/design/design`, `…/design/video-motion`,
-`…/design/video-recipes`, `…/design/keyframes` and `…/viewers`. A longer deck goes through `deck_start`,
+`…/design/video-recipes`, `…/design/stage-recipes`, `…/design/keyframes` and `…/viewers`. A longer deck goes through `deck_start`,
 `deck_page`, `deck_build` and `deck_replace`. `design_templates`, `design_apply_template`
 and `design_write` are the template tools: write a presentation as content by role and
 lay it out with a template from the catalogue.
@@ -609,11 +610,11 @@ files. `gladoffice setup` installs both as well, and `setup --remove` removes bo
 - **API version.** `api` is an integer, separate from the package version: 1 since
   2026-11-19. It goes up with every breaking change to the tools, parameters, ops, fields,
   error and issue codes or result shapes listed below.
-- **Before 1.0.0** (the `1.0.0-alpha` and `-beta` prereleases) a breaking change is
-  allowed, but only with an `api` bump and a "Breaking" line in `CHANGELOG.md`.
-- **From 1.0.0** changes are additive only. A rename goes through an alias: the old name
+- **From Alpha on** (`1.0.0-alpha` and every later release) changes are additive and
+  compatible (owner decision, 2026-11-27). A rename goes through an alias: the old name
   keeps working and answers a `deprecated` warning for at least one release before it
-  goes.
+  goes. The file formats follow the same rule: a newer minor opens read-only
+  (docs/format/README.md, Status).
 - **Inputs are closed, outputs are open.** An unknown parameter, option, op or field is
   refused (a typo never runs silently); a client must ignore result fields, warning codes,
   issue codes and error codes it does not know.

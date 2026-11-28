@@ -9,7 +9,9 @@ import type { Ctx2D, MakeCanvas } from '../../lightfield/draw'
 import type { LightField } from '../../types-lightfield'
 import type { RoadStage } from '../../types-stage'
 import type { Track } from '../track'
-import { AHEAD, billboards, cameraAt, distanceFade, REST_DISTANCE, UNIT_HEIGHT } from './camera'
+import { AHEAD, billboards, distanceFade, REST_DISTANCE, UNIT_HEIGHT, unitPx } from './camera'
+import { paintLandscape } from './landscape'
+import { cameraAt } from './space'
 import { sceneField, sceneMs } from './scene'
 import { roadTheme } from './themes'
 
@@ -41,7 +43,8 @@ export function facesAhead(track: Track, t: number, light: boolean): number[] {
   return out
 }
 
-function drawSky(ctx: Ctx2D, stage: RoadStage, w: number, h: number) {
+/** the theme's sky under the field (destination-over) */
+export function drawSky(ctx: Ctx2D, stage: Pick<RoadStage, 'theme'>, w: number, h: number) {
   const sky = roadTheme(stage.theme).sky
   if (!sky) return
   const g = ctx.createLinearGradient(0, 0, 0, h)
@@ -52,7 +55,8 @@ function drawSky(ctx: Ctx2D, stage: RoadStage, w: number, h: number) {
   ctx.globalCompositeOperation = 'source-over'
 }
 
-function drawBand(ctx: Ctx2D, stage: RoadStage, w: number, h: number) {
+/** the theme's darker band that keeps the slide's text readable */
+export function drawBand(ctx: Ctx2D, stage: Pick<RoadStage, 'theme'>, w: number, h: number) {
   const { color, alpha } = roadTheme(stage.theme).band
   if (alpha <= 0) return
   const hex = color.replace('#', '')
@@ -75,6 +79,8 @@ function drawBand(ctx: Ctx2D, stage: RoadStage, w: number, h: number) {
  * `y` less half its height); else the frame's bottom at rest, where the slide stands
  */
 export function roadFloor(stage: RoadStage): number {
+  const landscape = roadTheme(stage.theme).landscape
+  if (landscape) return landscape.groundY ?? -UNIT_HEIGHT / 2
   const layers = stage.field?.layers ?? roadTheme(stage.theme).field.layers
   for (const l of layers)
     if (l.kind === 'strands' && l.form === 'grid') return (l.y ?? 0) - Math.abs(l.radius ?? 0)
@@ -148,6 +154,28 @@ function drawFaces(
   ctx.globalAlpha = 1
 }
 
+/**
+ * The course's middle at a place along the road: where the camera is when it passes that
+ * place (its x and its height, the camera standing D before the billboard it rests at), so
+ * the course runs under the camera and follows its smooth path through the bends and the
+ * rises; before the first stop the first's, past the last the last's
+ */
+function courseOf(track: Track, stage: RoadStage): (z: number) => { x: number; y: number } {
+  const ats = track.stops.map((s) => s.at)
+  return (z) => {
+    const travel = REST_DISTANCE - z
+    let t = 0
+    if (ats.length > 1) {
+      let j = 0
+      while (j < ats.length - 2 && ats[j + 1]! <= travel) j++
+      const span = ats[j + 1]! - ats[j]! || 1
+      t = Math.max(0, Math.min(ats.length - 1, j + (travel - ats[j]!) / span))
+    }
+    const cam = cameraAt(track, t, stage)
+    return { x: cam.x, y: cam.y ?? 0 }
+  }
+}
+
 /** paint the road at driver t over the whole `w` × `h` of `ctx` */
 export function paintRoad(
   draw: DrawField,
@@ -162,7 +190,24 @@ export function paintRoad(
   const field = sceneField(stage, track, t, opts.light)
   draw(ctx, field, sceneMs(t), w, h, opts.make)
   ctx.save()
-  if (!field.background) drawSky(ctx, stage, w, h)
+  const theme = roadTheme(stage.theme)
+  if (theme.landscape)
+    paintLandscape(ctx, theme.landscape, cameraAt(track, t, stage), w, h, {
+      // the course is a slide wide unless the landscape says, along the camera's path
+      half: track.width / unitPx(track) / 2,
+      course: courseOf(track, stage),
+      boards: billboards(track, stage).map((b, i) => ({
+        x: b.x,
+        y: track.stops[i]!.stop.rise ?? 0,
+        z: b.z,
+      })),
+      t,
+      foreground: stage.foreground,
+      ms: sceneMs(t),
+      seed: stage.seed ?? theme.field.seed ?? 1,
+      light: opts.light,
+    })
+  else if (!field.background) drawSky(ctx, stage, w, h)
   drawFaces(ctx, stage, track, t, w, h, opts)
   drawBand(ctx, stage, w, h)
   ctx.restore()

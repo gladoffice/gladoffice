@@ -141,13 +141,13 @@
   } = $props()
   /** an accompaniment note was clicked: its track ("drums" for the kit) */
   let hint = $state<{ track: string } | null>(null)
-  /** Convert to notes: the core `freeze_track` op (a drum kit freezes every drum track). */
+  /** Convert to notes: the core `freezeTrack` op (a drum kit freezes every drum track). */
   function freeze(trackId: string): void {
     const tracks =
       trackId === 'drums'
         ? controller.doc.tracks.filter((t) => t.kind === 'auto' && t.role === 'drums')
         : controller.doc.tracks.filter((t) => t.id === trackId)
-    if (apply(tracks.map((t) => ({ op: 'freeze_track', track: t.id })))) hint = null
+    if (apply(tracks.map((t) => ({ op: 'freezeTrack', track: t.id })))) hint = null
   }
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
@@ -380,11 +380,11 @@
       return
     }
     if (chordPitch !== undefined && first) {
-      apply([{ op: 'delete_note', ...first, track: track(), pitch: chordPitch }])
+      apply([{ op: 'deleteNote', ...first, track: track(), pitch: chordPitch }])
       return
     }
     const notes = selected.filter((a) => controller.event(a)?.pitch !== null)
-    if (notes.length) apply(notes.map((a) => ({ op: 'delete_note', ...a, track: track() })))
+    if (notes.length) apply(notes.map((a) => ({ op: 'deleteNote', ...a, track: track() })))
   }
   /** The selection, or the track's first event when nothing is selected. */
   function cursor(): Address | undefined {
@@ -534,7 +534,7 @@
     )
     const count = clip.kind === 'bars' ? clip.bars.length : Math.max(1, Math.ceil(length / ticks))
     const ops: object[] = Array.from({ length: count }, () => ({
-      op: 'add_bar',
+      op: 'addBar',
       section: at.section,
       at: at.bar + 1,
     }))
@@ -951,7 +951,7 @@
    * Add bar, Duplicate and Delete on the selected bars (the whole range, one step), then
    * select the new bars, or the bar that took the deleted ones' place.
    */
-  function editBar(op: 'add_bar' | 'duplicate_bar' | 'delete_bar'): void {
+  function editBar(op: 'addBar' | 'duplicateBar' | 'deleteBar'): void {
     const spans: BarSpan[] | null = barSelection
       ? selectedSpans()
       : currentBar && [{ ...currentBar, toBar: currentBar.bar }]
@@ -963,17 +963,17 @@
     // the last span first, so the bars of the earlier ones keep their numbers
     const ops = [...spans].reverse().flatMap(({ section, bar, toBar }): object[] => {
       const count = toBar - bar + 1
-      if (op === 'duplicate_bar') return [{ op, section, bar, ...(toBar > bar ? { toBar } : {}) }]
+      if (op === 'duplicateBar') return [{ op, section, bar, ...(toBar > bar ? { toBar } : {}) }]
       return Array.from({ length: count }, (_, i) =>
-        op === 'add_bar' ? { op, section, at: toBar + 1 } : { op, section, bar: toBar - i },
+        op === 'addBar' ? { op, section, at: toBar + 1 } : { op, section, bar: toBar - i },
       )
     })
     if (!apply(ops)) return
     const count = head.toBar - head.bar + 1
     const last = displayBars(controller.doc).length - 1
-    const from = op === 'delete_bar' ? Math.min(start, last) : start + count
+    const from = op === 'deleteBar' ? Math.min(start, last) : start + count
     controller.select(null)
-    barSelection = { anchor: from, focus: op === 'delete_bar' ? from : from + count - 1 }
+    barSelection = { anchor: from, focus: op === 'deleteBar' ? from : from + count - 1 }
     pickedBar = displayBars(controller.doc)[from] ?? null
   }
 
@@ -1176,7 +1176,7 @@
       message = { key: 'tempoRange', params: { min: BPM_RANGE.min, max: BPM_RANGE.max } }
       return
     }
-    if (!apply([{ op: 'set_global', bpm }])) field.value = String(controller.doc.global.bpm)
+    if (!apply([{ op: 'setGlobal', bpm }])) field.value = String(controller.doc.global.bpm)
   }
 
   /** The selected bars as spans per section: bars clicked, else the bars of the selected notes. */
@@ -1213,11 +1213,11 @@
     untrack(() => (suggestion = null))
   })
 
-  /** Transpose: the whole song (`transpose_piece`) or the selection, as one step. */
+  /** Transpose: the whole song (`transposePiece`) or the selection, as one step. */
   let transposeAt = $state<{ x: number; y: number } | null>(null)
   function transpose(scope: 'piece' | 'selection', semitones: number): void {
     transposeAt = null
-    if (scope === 'piece') apply([{ op: 'transpose_piece', semitones }])
+    if (scope === 'piece') apply([{ op: 'transposePiece', semitones }])
     else if (selected.length) transposeBy({ semitones })
     else {
       const spans = selectedSpans() ?? []
@@ -1235,7 +1235,7 @@
   }
 
   /** The on-screen piano: a key writes its note at the cursor; Shift adds it to the chord. */
-  const PIANO_KEY = 'gladoffice-music-piano'
+  const PIANO_KEY = 'gladoffice.music.piano'
   let piano = $state(
     (() => {
       try {
@@ -1394,7 +1394,7 @@
         {loopBars}
         onBar={selectBars}
         onClear={clearSelection}
-        onRename={(title) => apply([{ op: 'set_meta', title }])}
+        onRename={(title) => apply([{ op: 'setMeta', title }])}
         bind:zoom
         bind:fitted
         onAccompaniment={(track) => {
@@ -1513,7 +1513,10 @@
       <span>{controller.doc.global.timeSig.join('/')}</span>
       <!-- the last control before Zoom out (docs/spec/editors.md, Keyboard shortcuts button) -->
       <ShortcutsButton label={t('shortcutsHelp')} onclick={() => (shortcutsOpen = true)} />
-      {#await Promise.all([zoomGroup, zoomLate]) then [{ default: ZoomGroup }, lateText]}
+      {#await Promise.all([zoomGroup, zoomLate])}
+        <!-- its room while it loads: the bar never grows under the score (zoom.css) -->
+        <span class="music-zoom-room" aria-hidden="true"></span>
+      {:then [{ default: ZoomGroup }, lateText]}
         <!-- Fit width (up to 100 %) is the group's fit toggle; its key is Ctrl/⌘+0 -->
         <ZoomGroup
           {zoom}
@@ -1553,7 +1556,7 @@
       at={c.at}
       onSet={(symbol) => {
         const result = controller.apply([
-          { op: 'set_chord', section: c.section, bar: c.bar, beat: c.beat, symbol },
+          { op: 'setChord', section: c.section, bar: c.bar, beat: c.beat, symbol },
         ])
         return 'failure' in result ? explain(result.failure) : null
       }}

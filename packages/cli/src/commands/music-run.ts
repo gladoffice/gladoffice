@@ -430,7 +430,7 @@ function harmonize(file: string | undefined, args: ParsedArgs, ctx: CommandConte
     detail: {
       section,
       chords,
-      hint: 'apply with the harmonize op, or set_chord per slot (`gladoffice guide music harmony`)',
+      hint: 'apply with the harmonize op, or setChord per slot (`gladoffice guide music harmony`)',
     },
   }
 }

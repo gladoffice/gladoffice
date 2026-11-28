@@ -13,7 +13,10 @@
     SITE_DESCRIPTION_MAX,
     SITE_TITLE_MAX,
     type SiteSettings,
+    type StandardPages,
   } from '../../site/settings'
+  import LazyPart from '../LazyPart.svelte'
+  import { lazyParts } from '../lazy-parts'
   import Modal from '../ui/Modal.svelte'
   import { ui } from '../uiState.svelte'
 
@@ -32,6 +35,7 @@
   let formError = $state(false)
   let url = $state('')
   let urlError = $state(false)
+  let standardPages = $state.raw<StandardPages>()
 
   // each opening starts from what the document keeps
   $effect.pre(() => {
@@ -48,6 +52,7 @@
       formError = false
       url = site.url ?? ''
       urlError = false
+      standardPages = site.standardPages
     })
   })
 
@@ -88,6 +93,7 @@
       lang,
       url: address,
       form,
+      standardPages,
     }
     editor.mapDocument((d) => {
       d.site = next
@@ -215,6 +221,11 @@
           : t('Without an address the forms send nothing')}
       </span>
     </div>
+    <LazyPart
+      part={lazyParts.standardPages}
+      value={standardPages}
+      onChange={(value: StandardPages | undefined) => (standardPages = value)}
+    />
     <div class="gladoffice-dialog-actions">
       <button type="button" onclick={close}>{t('Cancel')}</button>
       <button type="button" class="gladoffice-dialog-primary" data-site-save onclick={save}

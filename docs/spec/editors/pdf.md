@@ -49,7 +49,7 @@ idle`, `OCR renders through the caller's renderer when given one`
 document` (`tests/app/page-mirror.test.ts`).
 - **OCR language** (owner, 2026-11-20): the OCR dialog starts in the language last chosen
   in either OCR dialog, the PDF editor's or the image editor's (localStorage
-  `gladoffice-ocr-language`, `rememberedOcrLanguage` / `rememberOcrLanguage` in
+  `gladoffice.ui.ocrLanguage`, `rememberedOcrLanguage` / `rememberOcrLanguage` in
   `@gladoffice/i18n/ocr-languages`, every read and write guarded); on first use, or with
   storage blocked, the UI language's tessdata, English when it has none. Choosing a
   language remembers it for both. The PDF dialog still recognises with the one chosen
@@ -184,9 +184,8 @@ copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
   - `PDF operation failures show a translated message, never the engine text`
   - `PDF open failures show a translated message, never the engine text`
   - `PDF trust store refusals are translated, never engine text`
-  - `PDF trust store moves certificates from the earlier storage key once` (the list lives
-    under `gladoffice-pdf-trusted-certificates-v1`; a list saved by an earlier build under the
-    editor's former key is read when the new key is empty, saved under the new key and removed)
+  - `PDF trust store loads and removes trusted certificates` (the list lives under
+    `gladoffice.pdf.trustedCertificates`; the shell's stored-key migration moves older lists)
   - `PDF built-in stamp names follow a live language switch` (the names in the Stamp
     menu are translated; the stamp text on the page stays English, because it is drawn in
     a standard PDF font that has only Latin letters)

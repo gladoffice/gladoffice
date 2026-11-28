@@ -2,12 +2,13 @@
 /**
  * The JSON Schema (2020-12) of the `.gladmusic` envelope (docs/format/gladmusic.md;
  * format-ops.md, File format › Versions), published at gladoffice.com/schema/gladmusic.json
- * and gladmusic-2.json. It checks the structure, keys, types and ranges; the bar, event
+ * and gladmusic-2.0.json. It checks the structure, keys, types and ranges; the bar, event
  * and pattern strings are checked by the grammar and the strict gate (`readMusicFile`).
  */
 import { MAX_BARS, MAX_FORM, MAX_SECTIONS, MAX_TRACKS } from './file'
 import { BAR_KEY, FILE_SCHEMA } from './file-text'
 import { PRESET_NAMES, TRACK_CLEFS } from './model'
+import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 
 const object = (
   properties: Record<string, unknown>,
@@ -64,7 +65,8 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
       role: { enum: ['pad', 'arp', 'bass', 'drums'] },
       pattern: { type: 'string', description: 'a pattern string (docs/format/gladmusic.md)' },
       instrument: object({
-        preset: { enum: [...PRESET_NAMES] },
+        // a preset this version does not know is kept (docs/format/README.md)
+        preset: { type: 'string', pattern: CATALOG_NAME.source, examples: [...PRESET_NAMES] },
         params: { type: 'object', additionalProperties: number },
       }),
       mix: object({
@@ -122,6 +124,7 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
         format: { const: 'gladmusic' },
         schema: { const: FILE_SCHEMA },
         minor: { type: 'integer', minimum: 0 },
+        synth: { type: 'integer', minimum: 1 },
         meta: object({ title: text(200), composer: text(200), source }, ['title']),
         global: object({
           bpm: number,

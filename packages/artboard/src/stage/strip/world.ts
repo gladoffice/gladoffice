@@ -27,7 +27,8 @@ export const layerShift = (layer: StripLayerName, camX: number, light = false) =
   layer === 'far' && light ? 0 : -camX * PARALLAX[layer]
 
 /** the ground line on the frame, absent 0.84 of its height */
-export const groundShare = (stage: StripStage) => Math.min(0.95, Math.max(0.5, stage.ground ?? 0.84))
+export const groundShare = (stage: StripStage) =>
+  Math.min(0.95, Math.max(0.5, stage.ground ?? 0.84))
 
 /** page px per art pixel, a whole number 2–8, absent 4 */
 export const pixelScale = (stage: StripStage) =>
@@ -89,7 +90,11 @@ const svgOf = (stage: StripStage, id: string | undefined) => (id ? stage.assets?
 function sized(svg: string, scale: number, h: number | undefined, w?: number) {
   const [, , vw, vh] = viewBoxOf(svg)
   if (assetMeta(svg).pixel) {
-    const k = w ? Math.max(1, Math.round(w / (vw * scale))) : h ? Math.max(1, Math.round(h / (vh * scale))) : 1
+    const k = w
+      ? Math.max(1, Math.round(w / (vw * scale)))
+      : h
+        ? Math.max(1, Math.round(h / (vh * scale)))
+        : 1
     return { w: vw * scale * k, h: vh * scale * k, pixel: true }
   }
   const height = h ?? (w ? (w * vh) / vw : vh)
@@ -97,9 +102,17 @@ function sized(svg: string, scale: number, h: number | undefined, w?: number) {
 }
 
 /** a piece's drawn size on a frame `H` tall (to centre a dropped piece on the pointer) */
-export function pieceSize(stage: StripStage, role: StripRole, asset: string | undefined, H: number) {
+export function pieceSize(
+  stage: StripStage,
+  role: StripRole,
+  asset: string | undefined,
+  H: number,
+) {
   const theme = stripTheme(stage.theme)
-  const svg = svgOf(stage, asset ?? (role === 'step' || role === 'gap' ? undefined : theme.pieces[role][0]))
+  const svg = svgOf(
+    stage,
+    asset ?? (role === 'step' || role === 'gap' ? undefined : theme.pieces[role][0]),
+  )
   if (!svg) return { w: 0.12 * H, h: 0.1 * H }
   return sized(svg, pixelScale(stage), (theme.sizes?.[role] ?? 0.1) * H)
 }
@@ -107,7 +120,13 @@ export function pieceSize(stage: StripStage, role: StripRole, asset: string | un
 /** the world x of each stop's frame's left edge */
 const stopAt = (track: Track) => new Map(track.stops.map((s) => [s.id, s.at]))
 
-function bandPieces(band: StripBand, stage: StripStage, scene: Pick<StripScene, 'W' | 'H' | 'groundY' | 'scale'>, u0: number, u1: number): Piece[] {
+function bandPieces(
+  band: StripBand,
+  stage: StripStage,
+  scene: Pick<StripScene, 'W' | 'H' | 'groundY' | 'scale'>,
+  u0: number,
+  u1: number,
+): Piece[] {
   const svg = svgOf(stage, band.asset)
   if (!svg) return []
   const { w, h, pixel } = sized(svg, scene.scale, (band.height ?? 0.3) * scene.H)
@@ -116,15 +135,23 @@ function bandPieces(band: StripBand, stage: StripStage, scene: Pick<StripScene, 
   const out: Piece[] = []
   for (let i = Math.floor(u0 / w); i * w < u1; i++)
     // vector copies overlap by a pixel, so no hairline shows where they meet
-    out.push({ url, x: i * w, y: bottom - h, w: pixel ? w : w + 1, h, pixel, flip: band.mirror && i % 2 !== 0, opacity: band.opacity })
+    out.push({
+      url,
+      x: i * w,
+      y: bottom - h,
+      w: pixel ? w : w + 1,
+      h,
+      pixel,
+      flip: band.mirror && i % 2 !== 0,
+      opacity: band.opacity,
+    })
   return out
 }
 
 /** the ground's runs over [from, to] from the steps and gaps */
 function groundRuns(obstacles: Obstacle[], from: number, to: number): GroundRun[] {
   const cuts = [from, to]
-  for (const o of obstacles)
-    if (o.role === 'step' || o.role === 'gap') cuts.push(o.left, o.right)
+  for (const o of obstacles) if (o.role === 'step' || o.role === 'gap') cuts.push(o.left, o.right)
   const xs = [...new Set(cuts.filter((x) => x >= from && x <= to))].sort((a, b) => a - b)
   const spans: { a: number; b: number; height: number | null }[] = []
   for (let i = 0; i < xs.length - 1; i++) {
@@ -134,15 +161,25 @@ function groundRuns(obstacles: Obstacle[], from: number, to: number): GroundRun[
     const gap = obstacles.some((o) => o.role === 'gap' && m >= o.left && m < o.right)
     let height: number | null = gap ? null : 0
     if (!gap)
-      for (const o of obstacles) if (o.role === 'step' && m >= o.left && m < o.right) height = Math.max(height!, o.top)
+      for (const o of obstacles)
+        if (o.role === 'step' && m >= o.left && m < o.right) height = Math.max(height!, o.top)
     const last = spans[spans.length - 1]
     if (last && last.height === height) last.b = b
     else spans.push({ a, b, height })
   }
   return spans.flatMap((s, i) => {
     if (s.height === null) return []
-    const lower = (n: (typeof spans)[number] | undefined) => !n || n.height === null || n.height < s.height!
-    return [{ a: s.a, b: s.b, height: s.height, openLeft: lower(spans[i - 1]), openRight: lower(spans[i + 1]) }]
+    const lower = (n: (typeof spans)[number] | undefined) =>
+      !n || n.height === null || n.height < s.height!
+    return [
+      {
+        a: s.a,
+        b: s.b,
+        height: s.height,
+        openLeft: lower(spans[i - 1]),
+        openRight: lower(spans[i + 1]),
+      },
+    ]
   })
 }
 
@@ -231,14 +268,26 @@ export function stripScene(stage: StripStage, track: Track): StripScene {
   const random = mulberry32(fnv1a(`${stage.seed ?? 1}:${theme.id}`))
   for (const scatter of theme.scatter) {
     const [u0, u1] = range(scatter.layer)
-    for (let x = u0 + random() * scatter.every; x < u1; x += scatter.every * (0.6 + random() * 0.8)) {
+    for (
+      let x = u0 + random() * scatter.every;
+      x < u1;
+      x += scatter.every * (0.6 + random() * 0.8)
+    ) {
       const svg = svgOf(stage, scatter.assets[Math.floor(random() * scatter.assets.length)])
       const lift = scatter.lift[0] + random() * (scatter.lift[1] - scatter.lift[0])
       if (!svg) continue
       const size = sized(svg, scale, scatter.height && scatter.height * H)
       const piece = { url: assetUrl(svg), x: snap(x), y: groundY - lift * H - size.h, ...size }
       // nothing scattered on the hero's lane stands in a gap or on a step
-      if (scatter.layer === 'near' && scene.obstacles.some((o) => (o.role === 'gap' || o.role === 'step') && piece.x + piece.w > o.left && piece.x < o.right))
+      if (
+        scatter.layer === 'near' &&
+        scene.obstacles.some(
+          (o) =>
+            (o.role === 'gap' || o.role === 'step') &&
+            piece.x + piece.w > o.left &&
+            piece.x < o.right,
+        )
+      )
         continue
       scene.layers[scatter.layer].push(frontClamp(scatter.layer, piece, H))
     }
@@ -262,8 +311,14 @@ function placeItem(scene: StripScene, item: StripItem, left: number, snap: (v: n
   const y = item.role === 'block' ? snap(item.y ?? 0) : (item.y ?? 0)
   if (item.role === 'step' || item.role === 'gap') {
     const [dw, dh] = DEFAULT_SPAN[item.role]!
-    const w = Math.max(pixelTheme ? tile : 1, snap(item.w ?? (pixelTheme ? dw * tile : dw * 0.12 * H)))
-    const h = item.role === 'gap' ? 0 : Math.max(pixelTheme ? tile : 1, snap(item.h ?? (pixelTheme ? dh * tile : 0.1 * H)))
+    const w = Math.max(
+      pixelTheme ? tile : 1,
+      snap(item.w ?? (pixelTheme ? dw * tile : dw * 0.12 * H)),
+    )
+    const h =
+      item.role === 'gap'
+        ? 0
+        : Math.max(pixelTheme ? tile : 1, snap(item.h ?? (pixelTheme ? dh * tile : 0.1 * H)))
     scene.obstacles.push({ role: item.role, left: x, right: x + w, bottom: 0, top: h })
     const band = item.role === 'gap' ? 0.06 * H : h
     scene.boxes[item.id] = { x, y: groundY - h, w, h: band, layer: 'near' }
@@ -279,7 +334,13 @@ function placeItem(scene: StripScene, item: StripItem, left: number, snap: (v: n
   scene.layers[layer].push(piece)
   if (item.role === 'coin') scene.coins.push({ id: item.id, left: x, right: x + size.w })
   if (item.role !== 'prop')
-    scene.obstacles.push({ role: item.role, left: x, right: x + size.w, bottom: y, top: y + size.h })
+    scene.obstacles.push({
+      role: item.role,
+      left: x,
+      right: x + size.w,
+      bottom: y,
+      top: y + size.h,
+    })
 }
 
 /** what changes with t: the camera, the hero's place, pose and picture, the coins' pops */

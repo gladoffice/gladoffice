@@ -25,21 +25,21 @@ it('End stops at the room the window leaves, and the handle says so', () => {
   expect(handle.getAttribute('aria-valuemax')).toBe('400')
   key(handle, 'End')
   expect(handle.getAttribute('aria-valuenow')).toBe('400')
-  expect(localStorage.getItem('artboard:panel-width:design')).toBe('400')
+  expect(localStorage.getItem('gladoffice.artboard.panelWidth:design')).toBe('400')
 })
 
 it('a kept size larger than the room shows as the room, and is not overwritten', () => {
-  localStorage.setItem('artboard:panel-width:design', '560')
+  localStorage.setItem('gladoffice.artboard.panelWidth:design', '560')
   render(Splitter, {
     props: { pane: SIDE_PANEL, kind: 'design', label: 'Resize', value: 0, max: 400 },
   })
   const handle = document.querySelector<HTMLElement>('[role="separator"]')!
   expect(handle.getAttribute('aria-valuenow')).toBe('400')
-  expect(localStorage.getItem('artboard:panel-width:design')).toBe('560')
+  expect(localStorage.getItem('gladoffice.artboard.panelWidth:design')).toBe('560')
 })
 
 it("a document that changes kind takes that kind's size, and keeps the old kind's", async () => {
-  localStorage.setItem('artboard:panel-width:app', '420')
+  localStorage.setItem('gladoffice.artboard.panelWidth:app', '420')
   const view = render(Splitter, {
     props: { pane: SIDE_PANEL, kind: 'site', label: 'Resize', value: 0 },
   })
@@ -49,6 +49,6 @@ it("a document that changes kind takes that kind's size, and keeps the old kind'
   flushSync()
   expect(handle.getAttribute('aria-valuenow')).toBe('420')
   key(handle, 'ArrowRight')
-  expect(localStorage.getItem('artboard:panel-width:app')).toBe('436')
-  expect(localStorage.getItem('artboard:panel-width:site')).toBeNull()
+  expect(localStorage.getItem('gladoffice.artboard.panelWidth:app')).toBe('436')
+  expect(localStorage.getItem('gladoffice.artboard.panelWidth:site')).toBeNull()
 })

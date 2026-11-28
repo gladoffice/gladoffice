@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'Raggruppa',
   'menu.edit.ungroup': 'Separa',
   'menu.edit.convertToPath': 'Converti in tracciato',
+  'menu.edit.traceImage': 'Ricalco immagine…',
   'menu.edit.cut': 'Taglia',
   'menu.edit.selectAll': 'Seleziona tutto',
   'menu.edit.bringForward': 'Porta avanti',
@@ -388,6 +389,10 @@ export default {
     '* Probabilmente questo font non ha una licenza libera. È tua responsabilità assicurarti di avere il diritto di incorporarlo.',
   'fontEmbed.starDetails':
     'Alcuni font si possono incorporare solo per la visualizzazione, altri non si possono incorporare affatto. Word e PowerPoint potrebbero quindi aprire il file in sola lettura o non usare il font.',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'Impossibile aprire il file.',
   'toast.importLottieFailed': 'Impossibile importare il file Lottie.',
@@ -705,6 +710,8 @@ export default {
     'Seleziona due o più rettangoli, ellissi, poligoni o tracciati; testo, immagini, linee e gruppi non possono essere combinati',
   'boolean.empty': 'Il risultato è vuoto, quindi non è cambiato nulla.',
   'boolean.loadFailed': 'Impossibile caricare il combinatore di forme. Riprova.',
+  'trace.loadFailed': 'Impossibile caricare lo strumento di ricalco. Riprova.',
+  'trace.unreadable': 'Impossibile leggere l’immagine per ricalcarla.',
   'shortcuts.keys.constrainMove': '⇧-trascina',
   'shortcuts.constrainMove': 'Vincola lo spostamento a un solo asse',
   'shortcuts.keys.duplicateDrag': '⌥-trascina',

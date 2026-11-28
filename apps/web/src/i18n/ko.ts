@@ -572,6 +572,7 @@ export default {
   appUpdatesDebApt: '.deb 패키지로 설치됨: 새 버전은 시스템의 소프트웨어 업데이터가 설치합니다.',
   appUpdatesDebManual:
     '.deb 패키지로 설치됨: 새 버전이 있으면 GladOffice가 알려 주고 다운로드 링크를 안내합니다.',
+  appUpdatesStore: 'Microsoft Store를 통해 자동 업데이트',
   appStorageClearCached: '캐시된 템플릿, 글꼴, 이미지, 음악 지우기',
   appStorageClearCachedWithSize: '캐시된 템플릿, 글꼴, 이미지, 음악 지우기(약 {size})',
   appUninstall_nsis: 'Windows: 설정 › 앱 › 설치된 앱에서 GladOffice › 제거를 선택하세요.',
@@ -635,6 +636,7 @@ export default {
   saveFormat_design_webp: '애니메이션 WebP (.webp)',
   saveFormat_hyperframes: 'HyperFrames 컴포지션 (.zip)',
   saveFormat_remotion: 'Remotion 프로젝트 (.zip)',
+  saveFormat_astro: 'Astro 프로젝트 (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '{document}에 연결됨',
   linkedPictureUpdated: '편집 탭에서 이미지가 업데이트되었습니다',
@@ -724,7 +726,10 @@ export default {
     '* 오픈 라이선스 글꼴이 아닐 가능성이 큽니다. 글꼴을 포함할 권한이 있는지 직접 확인해야 합니다.',
   fontEmbedFootnoteDetails:
     '일부 글꼴은 보기 전용으로만 포함할 수 있거나 아예 포함할 수 없습니다. 이 경우 Word와 PowerPoint에서 파일을 읽기 전용으로 열거나 해당 글꼴을 사용하지 않을 수 있습니다.',
-  fontEmbedSubset: '사용된 문자만',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: '문서 검사…',
   inspectDocument: '문서 검사',
   hiddenDataInspecting: '숨겨진 데이터와 개인 정보를 찾는 중…',

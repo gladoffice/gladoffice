@@ -452,8 +452,18 @@ export function generateWebNotices({
     modules.some((id) => /packages\/audio-core\/src\/encoders\/mp3\.ts/.test(slash(id)))
   )
     manifests.push('tools/mp3-wasm/Cargo.toml')
+  if (
+    files.some((path) => /trace[^/]*\.wasm$/.test(path)) ||
+    modules.some((id) => /packages\/trace-wasm\//.test(slash(id)))
+  )
+    manifests.push('packages/trace-wasm/rust/Cargo.toml')
   let crates = []
-  const wrappers = ['gladoffice-xlsx-wasm', 'xlsx-sidecar', 'gladoffice-mp3-wasm']
+  const wrappers = [
+    'gladoffice-xlsx-wasm',
+    'xlsx-sidecar',
+    'gladoffice-mp3-wasm',
+    'gladoffice-trace-wasm',
+  ]
   if (manifests.length) {
     crates = [
       ...new Map(
@@ -498,6 +508,17 @@ export function generateWebNotices({
         ) {
           texts = textsAt(dirname(parent.manifest_path))
         }
+      }
+      if (pkg.name === 'flo_curves' && pkg.version === '0.3.1' && !texts.length) {
+        // The 0.3.1 release (Apache-2.0 in its manifest) predates the repository's LICENSE
+        // file; the same repository's later release in the lock carries that Apache-2.0 text.
+        const later = crates.find(
+          (other) =>
+            other.name === 'flo_curves' &&
+            other.version !== '0.3.1' &&
+            other.repository?.replace(/\/$/, '') === pkg.repository?.replace(/\/$/, ''),
+        )
+        if (later) texts = textsAt(dirname(later.manifest_path))
       }
       add(
         `Rust/WASM: ${pkg.name}@${pkg.version}`,

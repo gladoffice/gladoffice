@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'تجميع',
   'menu.edit.ungroup': 'فك التجميع',
   'menu.edit.convertToPath': 'تحويل إلى مسار',
+  'menu.edit.traceImage': 'تتبّع الصورة…',
   'menu.edit.cut': 'قص',
   'menu.edit.selectAll': 'تحديد الكل',
   'menu.edit.bringForward': 'تقديم',
@@ -379,6 +380,10 @@ export default {
   'fontEmbed.star': '* هذا الخط على الأرجح ليس بترخيص مفتوح. عليك التأكد من أن لديك إذنًا بتضمينه.',
   'fontEmbed.starDetails':
     'تسمح بعض الخطوط بالتضمين للعرض فقط، وبعضها لا يسمح به إطلاقًا. قد يفتح Word وPowerPoint الملف للقراءة فقط أو لا يستخدمان الخط.',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'تعذّر فتح هذا الملف.',
   'toast.importLottieFailed': 'تعذّر استيراد ملف Lottie هذا.',
@@ -670,6 +675,8 @@ export default {
     'حدّد شكلين أو أكثر من المستطيلات أو القطوع الناقصة أو المضلعات أو المسارات؛ لا يمكن دمج النص والصور والخطوط والمجموعات',
   'boolean.empty': 'النتيجة فارغة، لذلك لم يتغير شيء.',
   'boolean.loadFailed': 'تعذّر تحميل أداة دمج الأشكال. حاول مرة أخرى.',
+  'trace.loadFailed': 'تعذّر تحميل أداة تتبّع الصور. حاول مرة أخرى.',
+  'trace.unreadable': 'تعذّرت قراءة هذه الصورة، لذا لا يمكن تتبّعها.',
   'shortcuts.keys.constrainMove': '⇧-سحب',
   'shortcuts.constrainMove': 'تقييد الحركة بمحور واحد',
   'shortcuts.keys.duplicateDrag': '⌥-سحب',

@@ -28,6 +28,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { glossary, NAMES, RULES as UI_RULES, TARGETS } from '../i18n-untranslated.mjs'
 import { writeFileUnshared } from '../packs/unshared.mjs'
+import { readLibraryIndex } from '../svg-assets/lib/library-index.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const PACKAGE = join(ROOT, 'packages/model-library')
@@ -98,7 +99,9 @@ export const SVG_LIBRARY = join(ROOT, 'apps/svg/library')
  * its licence for the translation files (CC0-1.0, svg-asset-library.md, 1)
  */
 export function readSvgLibrary(dir = SVG_LIBRARY) {
-  const index = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8'))
+  const file = join(dir, 'index.json')
+  const index = readLibraryIndex(JSON.parse(readFileSync(file, 'utf8')))
+  if (!index) throw new Error(`${file}: unsupported SVG library index`)
   return {
     models: index.assets,
     ...(index.license ? { license: `SPDX-License-Identifier: ${index.license}` } : {}),

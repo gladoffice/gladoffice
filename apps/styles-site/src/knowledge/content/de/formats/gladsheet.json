@@ -23,7 +23,7 @@
     },
     {
       "label": "Version",
-      "value": "Schema 1"
+      "value": "Schema 1, Nebenversion 0. Dateien, die mit einer neueren Nebenversion erstellt wurden, lassen sich nur schreibgeschützt öffnen."
     }
   ],
   "sections": [
@@ -55,14 +55,15 @@
       "h2": "Die Arbeitsmappe mit git verwalten",
       "paragraphs": [
         "Wählen Sie im Dialog Speichern unter den Typ **GladOffice-Arbeitsmappe (.gladsheet)**. Soll git die Dateien einzeln verfolgen, speichern Sie die Mappe in Chrome, Edge oder der Desktop-App als **GladOffice-Arbeitsmappenordner (.gladsheet)**. Bei jedem weiteren Speichern werden nur die geänderten Dateien neu geschrieben. Der Ordner `.git` bleibt unberührt.",
-        "Zum Zusammenführen genügt git. Änderungen an unterschiedlichen Zellen, neue Blätter und neue Formate lassen sich ohne Konflikt zusammenführen. Das gilt auch, wenn in einem Zweig eine Zeile eingefügt und im anderen eine Zelle geändert wird. Ändern beide Zweige dieselbe Textzeile, meldet git in dieser Datei wie bei Quellcode einen Konflikt. Lösen Sie ihn in den betroffenen Zeilen, dann lässt sich die Arbeitsmappe wieder öffnen."
+        "Zum Zusammenführen genügt git. Änderungen an unterschiedlichen Zellen, neue Blätter und neue Formate lassen sich ohne Konflikt zusammenführen. Das gilt auch, wenn in einem Zweig eine Zeile eingefügt und im anderen eine Zelle geändert wird. Ändern beide Zweige dieselbe Textzeile, meldet git in dieser Datei wie bei Quellcode einen Konflikt. Lösen Sie ihn in den betroffenen Zeilen, dann lässt sich die Arbeitsmappe wieder öffnen.",
+        "Der Inhalt des Ordners ist unabhängig von seinem Namen. Wenn Sie den Ordner umbenennen, ändert sich keine Datei. Eine Zeile in `.gitattributes` sorgt dafür, dass die Dateien der Tabellenblätter auf jedem Rechner LF-Zeilenenden behalten. Die Arbeitsmappe lässt sich auch dann öffnen, wenn Windows die Zeilenenden dieser Dateien auf CRLF umgestellt hat."
       ]
     },
     {
       "h2": "Prüfung nach dem Zusammenführen",
       "paragraphs": [
         "Auch wenn git keinen Konflikt meldet, müssen manche Ergebnisse von Hand geprüft werden: etwa wenn beide Zweige im selben Blatt Zeilen eingefügt oder gelöscht haben, oder wenn ein Zweig Zeilen verschoben und der andere eine Formel mit deren Zeilennummern geschrieben hat. Wurden Zeilen verschoben oder solche Formeln geschrieben, wird beim Speichern ein kurzer Vermerk angelegt. So lassen sich diese Fälle allein anhand der Dateien erkennen.",
-        "Öffnen Sie eine zusammengeführte Arbeitsmappe mit einem solchen Fall, meldet die App Tabellenkalkulation: „Diese Arbeitsmappe wurde in git zusammengeführt. Prüfen Sie diese Zeilen und Formeln:“ Sie nennt bis zu acht Zellen und gibt an, wie viele weitere betroffen sind. Prüfen Sie die Zellen, korrigieren Sie etwaige Fehler und speichern Sie. Damit gelten die Zellen als geprüft. Außerhalb der App nennt `gladoffice gladsheet check` dieselben Zellen."
+        "Öffnet die App Tabellenkalkulation eine zusammengeführte Arbeitsmappe, in der ein solcher Fall vorliegt, zeigt sie die Meldung „Diese Arbeitsmappe wurde in git zusammengeführt. Prüfen Sie diese Zeilen und Formeln:“ an. Sie nennt bis zu acht Zellen und gibt danach an, wie viele weitere betroffen sind. Prüfen Sie die Zellen, korrigieren Sie etwaige Fehler und speichern Sie. Beim Speichern werden die Zellen als geprüft markiert. Außerhalb der App nennt `gladoffice gladsheet check` dieselben Zellen. Wurden in zwei Branches dieselben Zeilen verschoben, wird die genaue Zelle zu jeder Formel genannt, die in einem der beiden Branches in diese Zeilen geschrieben wurde. So können Sie die jeweilige Formel prüfen, ohne das ganze Tabellenblatt durchsehen zu müssen."
       ]
     }
   ],
@@ -73,20 +74,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Behält alles bei",
-      "Öffnet in",
-      "Geeignet für"
-    ],
+    "columns": ["Format", "Behält alles bei", "Öffnet in", "Geeignet für"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "Ja",
-          "GladOffice",
-          "Arbeitsmappen unter Versionskontrolle mit git"
-        ]
+        "cells": ["Ja", "GladOffice", "Arbeitsmappen unter Versionskontrolle mit git"]
       },
       {
         "label": "XLSX",
@@ -124,9 +116,5 @@
       "a": "Nein. Nur beim Speichern in GladOffice oder mit dem Befehl `gladoffice` entstehen die Vermerke, die für die Prüfung benötigt werden. Eine Zusammenführung von Änderungen, die Sie von Hand vorgenommen haben, wird deshalb nicht geprüft."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

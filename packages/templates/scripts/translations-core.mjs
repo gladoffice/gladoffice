@@ -190,6 +190,15 @@ export function applyTranslation(template, translation, lang) {
     if (typeof fonts[key] === 'string') el.fontFamily = fonts[key]
     if (typeof sizes[key] === 'number') el.fontSize = sizes[key]
   }
+  // a post's words by page id (its day is a date, not text); a field the translation lacks
+  // stays as written
+  for (const page of copy.pages) {
+    const fields = translation.post?.[page.id]
+    if (!page.post || !fields) continue
+    for (const k of ['author', 'category', 'excerpt'])
+      if (typeof fields[k] === 'string') page.post[k] = fields[k]
+    if (Array.isArray(fields.tags)) page.post.tags = fields.tags
+  }
   // caption cues by id; a cue the translation lacks stays in English
   const captions = translation.captions ?? {}
   for (const { cue } of captionCues(copy))
@@ -301,6 +310,16 @@ export function zhTwFromZh(template, zh, toTw, families) {
   const fonts = fontsFor(template, texts, 'zh-TW', families, zh.fonts ?? {})
   if (Object.keys(fonts).length) out.fonts = fonts
   if (zh.sizes && Object.keys(zh.sizes).length) out.sizes = zh.sizes
+  if (zh.post)
+    out.post = Object.fromEntries(
+      Object.entries(zh.post).map(([page, { tags, ...words }]) => [
+        page,
+        {
+          ...Object.fromEntries(Object.entries(words).map(([k, v]) => [k, toTw(v)])),
+          ...(tags ? { tags: tags.map((tag) => toTw(tag)) } : {}),
+        },
+      ]),
+    )
   return { ...out, ...zhTwMeta(template, toTw) }
 }
 

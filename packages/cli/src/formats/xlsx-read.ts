@@ -43,7 +43,7 @@ interface SheetFeatures {
   filter: string | null
   /** merged ranges that touch the read range */
   merges: string[]
-  /** id is what edit_chart takes (as chartPath), path the chart's part in the file */
+  /** id is what editChart takes (as chartPath), path the chart's part in the file */
   charts: {
     id: string
     path?: string

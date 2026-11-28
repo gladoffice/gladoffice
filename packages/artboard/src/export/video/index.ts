@@ -4,7 +4,7 @@
 // each page's layers when the worker asks) or, where a worker cannot, on the page.
 // Loaded only when a video or GIF is exported.
 import { pageShot } from '../../stage/shot'
-import { stagePicture } from './stage'
+import { stagePicture } from './stage-picture'
 import type { ArtboardDocument } from '../../types'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import { drawableDocument } from '../../media/unknown-appearance'

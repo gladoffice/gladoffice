@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'Groeperen',
   'menu.edit.ungroup': 'Groepering opheffen',
   'menu.edit.convertToPath': 'Omzetten naar pad',
+  'menu.edit.traceImage': 'Afbeelding overtrekken…',
   'menu.edit.cut': 'Knippen',
   'menu.edit.selectAll': 'Alles selecteren',
   'menu.edit.bringForward': 'Naar voren halen',
@@ -388,6 +389,10 @@ export default {
     '* Dit lettertype heeft waarschijnlijk geen open licentie. Je moet zelf nagaan of je het mag insluiten.',
   'fontEmbed.starDetails':
     'Sommige lettertypen mogen alleen voor weergave worden ingesloten, andere helemaal niet. Word en PowerPoint kunnen het bestand dan als alleen-lezen openen of het lettertype niet gebruiken.',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'Dat bestand kan niet worden geopend.',
   'toast.importLottieFailed': 'Dat Lottie-bestand kan niet worden geïmporteerd.',
@@ -700,6 +705,9 @@ export default {
   'boolean.empty': 'Het resultaat is leeg, dus er is niets gewijzigd.',
   'boolean.loadFailed':
     'De functie voor het combineren van vormen kan niet worden geladen. Probeer het opnieuw.',
+  'trace.loadFailed': 'Het overtrekgereedschap kon niet worden geladen. Probeer het opnieuw.',
+  'trace.unreadable':
+    'De afbeelding kan niet worden gelezen en daardoor ook niet worden overgetrokken.',
   'shortcuts.keys.constrainMove': '⇧-slepen',
   'shortcuts.constrainMove': 'Een verplaatsing beperken tot één as',
   'shortcuts.keys.duplicateDrag': '⌥-slepen',

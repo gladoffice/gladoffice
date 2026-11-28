@@ -6,7 +6,7 @@
 import type { CanvasElement, GroupElement, Page } from '../types'
 
 /** the elements from the top level down to `id` (empty when it is not on the page) */
-function pathTo(page: Page, id: string): CanvasElement[] {
+export function pathTo(page: Page, id: string): CanvasElement[] {
   const path: CanvasElement[] = []
   const visit = (els: CanvasElement[]): boolean => {
     for (const el of els) {
@@ -49,8 +49,7 @@ export function clickTarget(
   if (deep) return rawId
   const around = scope ? pathTo(page, scope) : []
   let shared = 0
-  while (shared < path.length && shared < around.length && path[shared] === around[shared])
-    shared++
+  while (shared < path.length && shared < around.length && path[shared] === around[shared]) shared++
   if (shared === 0) return path[0]!.id
   return shared < path.length ? path[shared]!.id : null
 }
@@ -63,8 +62,7 @@ type DoubleClick =
   /** the element's own double-click (text, table, picture, chart …) */
   | { kind: 'open'; id: string }
 
-const editable = (el: CanvasElement | undefined) =>
-  el?.type === 'text' && !el.field && !el.locked
+const editable = (el: CanvasElement | undefined) => el?.type === 'text' && !el.field && !el.locked
 
 /**
  * What a double-click on `rawId` does. `before` is the selection before the gesture's first

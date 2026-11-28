@@ -26,6 +26,8 @@
     readTextMode,
     rememberedFamilies,
     rememberFamilies,
+    rememberedScope,
+    rememberScope,
     saveTextMode,
     svgFontRows,
     SVG_TEXT_MODES,
@@ -37,7 +39,11 @@
   import type { Project } from '../../model/types'
   import { getEditor } from '../../store/editor.svelte'
   import { format as formatString } from '@gladoffice/i18n'
-  import type { EmbedFontRow, FontEmbedSetting } from '@gladoffice/platform/font-embed'
+  import type {
+    EmbedFontRow,
+    FontEmbedScope,
+    FontEmbedSetting,
+  } from '@gladoffice/platform/font-embed'
   import { firstFamily } from '../../utils/text-fonts'
   import { EMBED_LIST_KEYS, loadFontEmbedList } from '../../utils/font-embed-keys'
   import { escapeMarkup } from '@gladoffice/platform/escape'
@@ -228,12 +234,16 @@
   const hasText = $derived(textKey !== '[]')
   /** Fonts and outlines per choice, text and families kept as names, loaded once each. */
   const preparing = new Map<string, Promise<PreparedSvgText>>()
-  function textFor(mode: SvgTextMode, names: string[] = []): Promise<PreparedSvgText> | null {
+  function textFor(
+    mode: SvgTextMode,
+    names: string[] = [],
+    scope: FontEmbedScope = 'slices',
+  ): Promise<PreparedSvgText> | null {
     if (mode === 'names' || !hasText) return null
-    const key = `${mode}|${textKey}|${JSON.stringify(names)}`
+    const key = `${mode}|${textKey}|${JSON.stringify(names)}|${scope}`
     let prepared = preparing.get(key)
     if (!prepared) {
-      prepared = prepareSvgText(project, mode, names).catch(() => ({
+      prepared = prepareSvgText(project, mode, names, scope).catch(() => ({
         missing: [...new Set(textNodes(project).map((node) => firstFamily(node.fontFamily)))],
       }))
       preparing.set(key, prepared)
@@ -255,6 +265,8 @@
   }
   /** The checked families; null = the default choice. Remembered per drawing this session. */
   let families = $state<string[] | null>(untrack(() => rememberedFamilies(project.id)))
+  /** How much of each font (Used slices by default), remembered per drawing this session. */
+  let scope = $state<FontEmbedScope>(untrack(() => rememberedScope(project.id)))
   /** The families the list does not embed: they stay names. */
   function keptNames(rows: EmbedFontRow[] | null, chosen: string[] | null): string[] {
     if (!rows) return []
@@ -266,7 +278,8 @@
   /** The SVG tabs' text: Embed fonts waits for the list's rows and leaves out what it keeps. */
   function svgTextFor(mode: SvgTextMode, chosen = families): Promise<PreparedSvgText> | null {
     if (mode !== 'embed' || !hasText) return textFor(mode)
-    return rowsFor().then((rows) => textFor('embed', keptNames(rows, chosen))!)
+    const cut = scope
+    return rowsFor().then((rows) => textFor('embed', keptNames(rows, chosen), cut)!)
   }
   let fontRows = $state<{ key: string; rows: EmbedFontRow[] | null } | null>(null)
   $effect(() => {
@@ -283,11 +296,13 @@
   /** undefined while the rows are read; null without the list */
   const listRows = $derived(fontRows?.key === textKey ? fontRows.rows : undefined)
   const embedding = $derived(
-    listRows ? { rows: listRows, setting: { embed: true, subset: true, families } } : undefined,
+    listRows ? { rows: listRows, setting: { embed: true, scope, families } } : undefined,
   )
   function chooseFamilies(setting: FontEmbedSetting) {
     families = setting.families
+    scope = setting.scope
     rememberFamilies(project.id, families)
+    rememberScope(project.id, scope)
   }
   const embedListT = (source: string, params?: Record<string, string | number>) => {
     const key = EMBED_LIST_KEYS[source]
@@ -299,7 +314,7 @@
   })
 
   let readyText = $state<{ key: string; text: PreparedSvgText } | null>(null)
-  const readyKey = () => `${textMode}|${textKey}|${JSON.stringify(families)}`
+  const readyKey = () => `${textMode}|${textKey}|${JSON.stringify(families)}|${scope}`
   $effect(() => {
     const key = readyKey()
     const prepared = svgFormat ? svgTextFor(textMode) : null
@@ -712,7 +727,6 @@
                       onChange={chooseFamilies}
                       t={embedListT}
                       switchRow={false}
-                      subsetOption={false}
                     />
                   </div>
                 {/await}

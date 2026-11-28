@@ -15,7 +15,7 @@ import {
   subscribeSpellcheck,
 } from '@/engine/text/util/spellcheck';
 
-const STORAGE_KEY = 'stirling.pdfTextEditor.spellcheck';
+const STORAGE_KEY = 'gladoffice.pdf.spellcheck';
 
 const realStorage = window.localStorage;
 

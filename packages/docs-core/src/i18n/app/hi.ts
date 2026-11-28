@@ -84,6 +84,7 @@ export const hi = {
   appExportPdf: 'PDF निर्यात करें',
   appExportHtmlSingle: 'HTML (एक फ़ाइल)',
   appExportHtmlFolder: 'HTML (वेबसाइट फ़ोल्डर .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'दस्तावेज़ का एक फ़ॉन्ट एम्बेड नहीं हो सका। फ़ॉन्ट पूरी तरह लोड होने तक प्रतीक्षा करें, फिर दोबारा निर्यात करें।',
   appExportPdfFailed: 'PDF निर्यात विफल: {error}',
@@ -573,7 +574,10 @@ export const hi = {
     '* शायद इस फ़ॉन्ट का लाइसेंस ओपन नहीं है। इसे एम्बेड करने की अनुमति सुनिश्चित करना आपकी ज़िम्मेदारी है।',
   appFontEmbedStarDetails:
     'कुछ फ़ॉन्ट सिर्फ़ देखने के लिए एम्बेड किए जा सकते हैं, और कुछ बिल्कुल नहीं। ऐसे में हो सकता है कि Word और PowerPoint फ़ाइल को सिर्फ़ पढ़ने के लिए खोलें या उस फ़ॉन्ट का इस्तेमाल न करें।',
-  appFontEmbedSubset: 'केवल उपयोग किए गए वर्ण',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: 'जानकारी',
   appDocInfoTitle: 'शीर्षक',
   appDocInfoAuthor: 'लेखक',

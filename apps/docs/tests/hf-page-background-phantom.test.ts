@@ -47,7 +47,7 @@ const styles = new Map<string, StyleInfo>([
   ],
 ])
 const docDefaults = { sizeHalfPoints: 20, spaceAfterTwips: 200, lineSpacing: 1.15 }
-const spec = hfPhantomSpec({ styles, docDefaults })
+const spec = hfPhantomSpec({ styles, docDefaults })!
 
 // the one-line Header-style header: Georgia 8.5 italic, line 240, after 0
 const headerPara = {
@@ -109,7 +109,7 @@ describe('page background header phantom', () => {
     const bare = new Map<string, StyleInfo>([
       ['Normal', { styleId: 'Normal', name: 'Normal', type: 'paragraph', isDefault: true }],
     ])
-    expect(hfPhantomSpec({ styles: bare, docDefaults }).normal).toMatchObject({
+    expect(hfPhantomSpec({ styles: bare, docDefaults })!.normal).toMatchObject({
       emptyRunSizeHalfPoints: 20,
       lineSpacing: 1.15,
       spaceAfter: 200,
@@ -163,6 +163,15 @@ describe('page background header phantom', () => {
   it('a header found nowhere inherits the part-less section 1 story', () => {
     const st = state([section(5, {}, { default: 'f1' }), section(9)])
     expect(parasOf(layout(st, 1, 'header').value)).toEqual([spec.headerLine, spec.normal])
+  })
+
+  it('no phantom in Word 2007 mode or later', () => {
+    // tdf128959: compatibilityMode 12 with a white page colour; Word's body starts at the margin
+    expect(hfPhantomSpec({ styles, compatibilityMode: 12 })).toBeNull()
+    expect(hfPhantomSpec({ styles, compatibilityMode: 15 })).toBeNull()
+    // endnote, background_-_texture: no compatibility mode, the line is there
+    expect(hfPhantomSpec({ styles, compatibilityMode: 0 })).not.toBeNull()
+    expect(hfPhantomSpec({ styles, compatibilityMode: 11 })).not.toBeNull()
   })
 
   it('nothing without a page background', () => {

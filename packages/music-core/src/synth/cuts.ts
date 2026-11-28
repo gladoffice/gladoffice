@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Cut tails (docs/spec/music/format-ops.md, set_section_mix cutTails): at the start of a
+ * Cut tails (docs/spec/music/format-ops.md, setSectionMix cutTails): at the start of a
  * section with `cutTails`, the sound still ringing from before stops with a 5 ms fade.
  * A track's segments that reach past the cut fade out there (render.ts); the reverb's
  * network fades its old tail out and starts again at rest, so it takes only the section's

@@ -3,7 +3,7 @@ id: buildings-td-inn-pixel
 name: Inn
 tags: inn, tavern, balcony, tankard, porch, building
 category: buildings
-view: top-down
+view: top
 grid: 64x64
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

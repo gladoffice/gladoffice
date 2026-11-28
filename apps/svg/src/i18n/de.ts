@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'Gruppieren',
   'menu.edit.ungroup': 'Gruppierung aufheben',
   'menu.edit.convertToPath': 'In Pfad umwandeln',
+  'menu.edit.traceImage': 'Bild nachzeichnen …',
   'menu.edit.cut': 'Ausschneiden',
   'menu.edit.selectAll': 'Alles auswählen',
   'menu.edit.bringForward': 'Schrittweise nach vorne',
@@ -391,6 +392,10 @@ export default {
     '* Vermutlich keine Schriftart mit offener Lizenz. Sie müssen sicherstellen, dass Sie die Schriftart einbetten dürfen.',
   'fontEmbed.starDetails':
     'Manche Schriftarten lassen sich nur für die Anzeige oder gar nicht einbetten. Word und PowerPoint öffnen die Datei dann möglicherweise schreibgeschützt oder verwenden die Schriftart nicht.',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'Diese Datei konnte nicht geöffnet werden.',
   'toast.importLottieFailed': 'Diese Lottie-Datei konnte nicht importiert werden.',
@@ -711,6 +716,10 @@ export default {
   'boolean.empty': 'Das Ergebnis ist leer, daher wurde nichts geändert.',
   'boolean.loadFailed':
     'Die Funktion zum Kombinieren von Formen konnte nicht geladen werden. Bitte erneut versuchen.',
+  'trace.loadFailed':
+    'Das Werkzeug zum Nachzeichnen konnte nicht geladen werden. Versuche es erneut.',
+  'trace.unreadable':
+    'Dieses Bild lässt sich nicht lesen und kann deshalb nicht nachgezeichnet werden.',
   'shortcuts.keys.constrainMove': '⇧-Ziehen',
   'shortcuts.constrainMove': 'Verschiebung auf eine Achse beschränken',
   'shortcuts.keys.duplicateDrag': '⌥-Ziehen',

@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'קבץ',
   'menu.edit.ungroup': 'בטל קיבוץ',
   'menu.edit.convertToPath': 'המר לנתיב',
+  'menu.edit.traceImage': 'וקטוריזציה של תמונה…',
   'menu.edit.cut': 'גזור',
   'menu.edit.selectAll': 'בחר הכול',
   'menu.edit.bringForward': 'הבא קדימה',
@@ -377,6 +378,10 @@ export default {
   'fontEmbed.star': '* סביר שלגופן הזה אין רישיון פתוח. באחריותכם לוודא שיש לכם הרשאה להטביע אותו.',
   'fontEmbed.starDetails':
     'גופנים מסוימים מאפשרים הטבעה לצפייה בלבד או אינם מאפשרים הטבעה כלל. במקרים כאלה Word ו־PowerPoint עשויים לפתוח את הקובץ לקריאה בלבד או לא להשתמש בגופן.',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'לא ניתן לפתוח את הקובץ הזה.',
   'toast.importLottieFailed': 'לא ניתן לייבא את קובץ ה-Lottie הזה.',
@@ -662,6 +667,8 @@ export default {
     'בחר שניים או יותר מבין מלבנים, אליפסות, מצולעים או נתיבים; לא ניתן לשלב טקסט, תמונות, קווים וקבוצות',
   'boolean.empty': 'התוצאה ריקה, ולכן דבר לא השתנה.',
   'boolean.loadFailed': 'לא ניתן היה לטעון את מנגנון שילוב הצורות. נסה שוב.',
+  'trace.loadFailed': 'לא ניתן לטעון את כלי הווקטוריזציה. כדאי לנסות שוב.',
+  'trace.unreadable': 'לא ניתן לקרוא את התמונה ולכן אי אפשר להמיר אותה לווקטורים.',
   'shortcuts.keys.constrainMove': '⇧-גרירה',
   'shortcuts.constrainMove': 'הגבל תנועה לציר אחד',
   'shortcuts.keys.duplicateDrag': '⌥-גרירה',

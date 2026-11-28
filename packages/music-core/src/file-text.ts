@@ -33,6 +33,8 @@ import { parseKey, pitchName } from './theory'
 export const FILE_SCHEMA = 2
 /** The minor version this app writes and reads in full; a file's absent `minor` is 0. */
 export const FILE_MINOR = 0
+/** The synth version this app plays and writes (docs/format/gladmusic.md, `synth`). */
+export const SYNTH_VERSION = 1
 
 /**
  * Reading a file of a newer minor version: unknown keys and marks are skipped instead of
@@ -717,6 +719,7 @@ function envelope(doc: MusicDoc): Record<string, unknown> {
   return {
     format: 'gladmusic',
     schema: FILE_SCHEMA,
+    synth: doc.synth ?? SYNTH_VERSION,
     meta: metaValue(doc.meta),
     global: {
       bpm: doc.global.bpm,
@@ -914,12 +917,14 @@ export function readMusicFileText(input: string): { doc: MusicDoc; minor: number
       )
   })
   const kinds = new Map(tracks.filter(isRecord).map((t) => [String(t.id), t.kind]))
-  const { format, schema, meta, global, seed, form, master, ...unknown } = rest
+  const { format, schema, synth, meta, global, seed, form, master, ...unknown } = rest
   lenient = minor > FILE_MINOR
   try {
     const doc = {
       format,
       schema,
+      // the doc holds a synth other than this version's only (the writer writes it always)
+      ...(synth === undefined || synth === SYNTH_VERSION ? {} : { synth }),
       meta,
       global,
       seed,

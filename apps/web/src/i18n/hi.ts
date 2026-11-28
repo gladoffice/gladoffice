@@ -574,6 +574,7 @@ export default {
     '.deb पैकेज से इंस्टॉल किया गया: नए वर्शन आपके सिस्टम का सॉफ़्टवेयर अपडेटर इंस्टॉल करता है।',
   appUpdatesDebManual:
     '.deb पैकेज से इंस्टॉल किया गया: GladOffice नए वर्शन के बारे में बताता है और उसका डाउनलोड लिंक देता है।',
+  appUpdatesStore: 'Microsoft Store इस ऐप को अपने आप अपडेट करता है',
   appStorageClearCached: 'कैश किए गए टेम्पलेट, फ़ॉन्ट, इमेज और संगीत साफ़ करें',
   appStorageClearCachedWithSize:
     'कैश किए गए टेम्पलेट, फ़ॉन्ट, इमेज और संगीत साफ़ करें (लगभग {size})',
@@ -640,6 +641,7 @@ export default {
   saveFormat_design_webp: 'एनिमेटेड WebP (.webp)',
   saveFormat_hyperframes: 'HyperFrames कंपोज़िशन (.zip)',
   saveFormat_remotion: 'Remotion प्रोजेक्ट (.zip)',
+  saveFormat_astro: 'Astro प्रोजेक्ट (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '{document} से जुड़ा है',
   linkedPictureUpdated: 'इमेज उसके संपादन टैब से अपडेट हो गई',
@@ -730,7 +732,10 @@ export default {
     '* शायद इस फ़ॉन्ट का लाइसेंस ओपन नहीं है। इसे एम्बेड करने की अनुमति सुनिश्चित करना आपकी ज़िम्मेदारी है।',
   fontEmbedFootnoteDetails:
     'कुछ फ़ॉन्ट सिर्फ़ देखने के लिए एम्बेड किए जा सकते हैं, और कुछ बिल्कुल नहीं। ऐसे में हो सकता है कि Word और PowerPoint फ़ाइल को सिर्फ़ पढ़ने के लिए खोलें या उस फ़ॉन्ट का इस्तेमाल न करें।',
-  fontEmbedSubset: 'केवल उपयोग किए गए वर्ण',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'दस्तावेज़ की जाँच करें…',
   inspectDocument: 'दस्तावेज़ की जाँच',
   hiddenDataInspecting: 'छिपे हुए डेटा और व्यक्तिगत जानकारी की तलाश जारी है…',

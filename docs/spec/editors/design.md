@@ -338,7 +338,7 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
       of one thread had one share. A catalogue under 1,500 templates (a category), a page
       without workers (Node, the CLI, unit tests) or a worker that fails stages on the main
       thread in slices, as before. The first search in All is measured with `node tools/measure-template-search.mjs
-      <preview URL>` (the gallery's cards drawn, then a word typed; median of three runs).
+<preview URL>` (the gallery's cards drawn, then a word typed; median of three runs).
       Measured 2026-11-26 (12,102 templates, Chromium, production previews, "birthday" in
       All, the build before and after alternated): at load average 21–30, 9.9 → 4.5 s
       to the results; at 10–13, 4.6 and 5.3 s (noisy). The search files are in 0.6–0.9 s
@@ -346,12 +346,76 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
       filling the tree stay one main-thread task of 0.8–1.3 s (before: 12 ms slices
       with the longest task 0.3–0.9 s), so the target of 1–2 s is not reached yet
       (TODO.md).
+      Since 2026-11-28 the parts are a category's (next item), not consecutive slices of
+      the catalogue.
       Acceptance: `workers stage the words, in parts, and
 the index answers like the full one`, `a worker that fails leaves the index to the
 main thread`, `the CJK words follow when only the words without CJK came from the
-workers` (`packages/artboard/src/search/templateSearch.test.ts`), `staged in parts as
-the workers stage it, the index answers like the full index`
-      (`packages/templates/src/search.multilingual.test.ts`).
+workers` (`packages/artboard/src/search/templateSearch.test.ts`).
+    - **A category at a time** (coordinator, 2026-11-27: a first
+      All search still took 10–13 s at load average 26–35; target: first results within
+      1.5 s on a mid-range laptop, all of them within 3 s). Measured before the change
+      (Chromium, production preview, "birthday" typed in All, load average 26–35, 10.5–12.9 s
+      to the results): the workers started only about 5 s after the keystrokes, since every
+      search file was awaited first and the catalogue's objects were then copied to the
+      workers in one main-thread task of 1–2 s; joining their parts and filling the tree
+      was a second task of 1.7–2.6 s. Now:
+      - Each category is staged as soon as its search file is in, while the others still
+        load (`arrivingTemplateSearch`, `getCatalogSearch`). The main thread turns its
+        templates into the index's text (`toIndexed`) and sends a worker only that text
+        and the templates' numbers in the scope's order, at most 1,000 templates a
+        request (a larger category in equal pieces). The pool (`stageInWorkers`,
+        stage-pool.ts) keeps up to eight workers, as before; a free worker takes the next
+        request waiting, and with none waiting stages the CJK words asked for of one it
+        has staged: they are asked for by the first query with CJK, or once the full index
+        is in, so no core counts CJK words while a query without CJK waits. A part's
+        words travel as one string, a word a line, and its CJK words as numbers in a
+        `Float64Array`: copying a part costs a message almost nothing.
+      - The parts are joined as they come (`Joined`, joined.ts), each into the words
+        joined so far. A word's first occurrence in the scope (its first template, then its
+        place in that template's part) orders the words into the tree once every part is
+        in, and a word's entries are merged in template order when a search first reads
+        it, so the index is the one a single pass in the scope's order builds and every
+        result list is the same. The CJK parts are kept as they come and joined, in
+        slices, for the first query with CJK. Adding the templates and filling the tree run
+        in 12 ms slices. The staging counts a field's words without making a list of them
+        first (`Stager.add`).
+      - Measured 2026-11-28, only on a loaded machine (load average 16–35): Chromium, the
+        development server reading the production preview's template files, the code before
+        and after alternated, "birthday" in All: median 8.5 → 7.4 s to the results (seven
+        rounds each), longest main-thread task 1.0–2.2 → 0.37–1.0 s; with the main thread
+        slowed four times (`--cpu-throttle 4`), 34.8 → 33.1 s, longest task 7.0 → 1.9 s.
+        Ranking unchanged: 30 queries in five languages give the same lists as before. The
+        targets wait for a measurement of a build on an idle machine (TODO.md).
+      - Rejected (2026-11-28): first results from the templates staged so far (a search
+        still waiting half a second after it started, with a quarter to three quarters of
+        them staged, answered once from an index of those). Its term tree is a second one
+        to build on the main thread, about half the full one's cost: with the main thread
+        slowed four times (DevTools' CPU emulation) the first search took 28.0 s against
+        16.1 s before, and in no measured run did those results show before the full ones
+        were nearly in. The search shows its results once, from the full index.
+      - Kept as it is (2026-11-28): reading a search file on the main thread
+        (`downloadJson`). Decoding its chunks once instead of growing a string costs the
+        same (259–350 against 301–393 ms of CPU for the 31 files, Node), and parsing it in a
+        worker saves nothing: the objects sent back cost as much to take in as the text to
+        parse (169–322 against 192–374 ms).
+      - Rejected (2026-11-28): joining the parts in a worker of its own, which also built
+        the term tree and sent it to the main thread as two flat lists. The main thread was
+        then nearly idle, but the one join worker became the slowest step (it also merged
+        every word's entries into one list to send them), and the first search took
+        9.0–12.6 s against 7.2–8.4 s before (development server, load average 16–20). On a
+        machine without free cores it only moves the work, and on one with free cores the
+        main thread's share (a few hundred milliseconds on an idle machine) is no longer
+        the bottleneck.
+        Acceptance: `stages each category as its search data arrives, in any order, and
+the index answers like the full one`, `sends the workers the templates' text, at most
+1,000 templates a request`, `a category's search data that fails fails the search`
+        (`packages/artboard/src/search/templateSearch.test.ts`), `joins parts in any order as
+one pass in document order would stage them`, `keeps the CJK words until they are asked
+for` (`packages/artboard/src/search/joined.test.ts`), `reports failed search data and
+retries next time` (`packages/artboard/src/gallery/catalogSearch.test.ts`), `staged a
+category at a time, in any order, the index answers like the full index`
+        (`packages/templates/src/search.multilingual.test.ts`).
     - Rejected (2026-11-10): an index built in advance and shipped with the search data
       (each category's words with their per-document counts) is 5,793 KiB Brotli over
       all categories against the 3,730 KiB of today's search files, Presentation's alone
@@ -454,6 +518,14 @@ Video).
   - `any element may carry a poster and a reader keeps it`
   - `the JSON Schema accepts an element of an unknown type and keeps known types strict`
   - `an unknown element is drawn by the PDF, PNG and PPTX exports`
+- **Names from a growing list** (owner decision, 2026-11-27; docs/format/README.md): a role,
+  section kind, decoration kind, ornament kind, placeholder role, effect, easing, transition,
+  camera move, built-in sound or mask shape this version does not know is kept verbatim and
+  written back; only its display degrades (no role; no motion; a fade; linear; still; silent;
+  a rectangle). A value that is not a name (letters, digits, `.`, `_`, `:`, `-`) is dropped.
+  - `every name GladOffice knows today is a catalogue name`
+  - `the reader keeps unknown names verbatim and the writer writes them back`
+  - `an unknown effect degrades to an entrance without motion`
 - **A ZIP package**, written by `writeGlad` and read by `readGlad`
   (`packages/artboard/src/export/glad-package.ts`, loaded only when a file is saved or
   opened), in this order:
@@ -528,13 +600,13 @@ Video).
   `pictureOrigin`, `slot`. They round-trip unchanged; in memory they stay flat (`nestApp` on
   write, lifted on read). One of them outside `app`, or anything else inside it, is refused
   with its file and path. Acceptance: `GladOffice's own fields are written in app objects
-  and read back`, `an app field outside app, or an unknown field inside it, is refused with
-  its file and path`.
+and read back`, `an app field outside app, or an unknown field inside it, is refused with
+its file and path`.
 - **The name is the document's** (owner decision, 2026-11-25). `name` is a field of
   `document.json`, set by the user (Rename) or by the tool that made the file; it is never
   taken from the file's or the folder's name, and no entry's name carries it, so renaming a
   `.glad` folder or file changes no byte inside it. Acceptance: `renaming the document
-  changes one line, and no file name carries the name`.
+changes one line, and no file name carries the name`.
 - **Git-friendly** (owner decision, 2026-11-24, Alpha; the research behind it is the
   `.gladdoc` proof of concept: stable random ids, no global counters, one item per line).
   A `.glad` kept in git diffs by lines and merges with plain `git merge` when two people
@@ -556,8 +628,10 @@ Video).
     they always did). The reader reads any valid JSON, minified included.
   - **No save times, no counters.** `createdAt` and `updatedAt` are in-memory only (an
     edit stamp for the editor); `document.json` does not carry them, since two branches
-    would always change that line. The reader still accepts them (another tool may write
-    them) and keeps them, else 0. Every id the editor, the agent tools, imports and
+    would always change that line. They are not fields of the format (format freeze,
+    2026-11-27): no published schema has them and a reader ignores them (the model's own JSON,
+    which has them, still reads); else 0. A deck's `layouts` are written only when it has no `masters`; with
+    `masters` the reader derives them from the layout pages (`layoutOfPage`). Every id the editor, the agent tools, imports and
     templates make (document, page, element, master, layout, section, custom show, audio
     clip, caption cue, comment) is a random 10-character `uid()`
     (`packages/artboard/src/utils/id.ts`, about 59 bits): two branches that each add things
@@ -570,6 +644,8 @@ Video).
     - `document.json has LF line ends, no trailing whitespace and a final newline`
     - `an unchanged document saves to the same bytes after a reopen`
     - `document.json carries no createdAt or updatedAt`
+    - `createdAt and updatedAt are no fields of the published schema, and the reader ignores them`
+    - `a deck with masters writes no layouts and reads them back from its layout pages`
     - `a minified document.json reads as the laid-out one`
     - `git merges two branches that add elements to different pages`
     - `git merges two branches that change different elements of one page`
@@ -688,10 +764,10 @@ Chromium holds mimetype, kind, document.json and media and reopens from Recent` 
   - The same or a lower minor: an unknown field is an error (Strict fields, above).
   - Acceptance: `a newer minor opens with the fields it does not know dropped and says so`
     (`glad-files.test.ts`), `a file made with a newer GladOffice is refused, never opened
-    with fields dropped` (`glad-package.test.ts`), `a file of a newer minor reports newer to
-    the shell, which keeps it read-only` (`mount.test.ts`: the editor sends
+with fields dropped` (`glad-package.test.ts`), `a file of a newer minor reports newer to
+the shell, which keeps it read-only` (`mount.test.ts`: the editor sends
     `ImportSummary.newer` through `onImportReport`), `a file of a newer version shows its
-    notice with nothing to list` (`apps/web/tests/import-report.test.ts`: the strip's
+notice with nothing to list` (`apps/web/tests/import-report.test.ts`: the strip's
     headline `importNewer`, no Details button).
 - **Resets are named** (owner decision, 2026-11-25). The reader still opens a file with a
   malformed optional value (`fontSize: "huge"`, `opacity: 7`): it resets the value to its
@@ -700,10 +776,10 @@ Chromium holds mimetype, kind, document.json and media and reopens from Recent` 
   comparison of the document before and after the checks, written in the file's shape), and
   `gladoffice design check` and the MCP `design_check` report each as a warning. A file
   GladOffice wrote resets nothing. Acceptance: `the reader names each value it resets or
-  drops in its notes`, and `read(write(doc)) equals doc for templates of every kind` with no
+drops in its notes`, and `read(write(doc)) equals doc for templates of every kind` with no
   reset.
 - **The published JSON Schema** (`gladSchema()`, `/schema/glad.json` and
-  `/schema/glad-6.json`; architecture.md, Site metadata) describes `document.json` at its
+  `/schema/glad-6.0.json`; architecture.md, Site metadata) describes `document.json` at its
   root and a page file at `#/$defs/page`, with the `app` objects: a video, audio or 3D
   model's `src` is a `media/<16 hex>.<ext>` path or a `data:` URL. The optional fields have
   their types and ranges, as the reader's checks accept them, so a value the reader would

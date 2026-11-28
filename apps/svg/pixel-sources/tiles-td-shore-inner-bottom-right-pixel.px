@@ -3,7 +3,7 @@ id: tiles-td-shore-inner-bottom-right-pixel
 name: Water and shore, inner bottom right
 tags: water, shore, pond, sand, corner
 category: tiles
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: edge13 set td-shore piece inner-bottom-right

@@ -3,7 +3,7 @@ id: tiles-td-farm-soil-pixel
 name: Tilled farm soil tile
 tags: soil, furrow, field, ridge, tilled
 category: tiles
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: fill

@@ -590,6 +590,7 @@ export default {
     'Instalado a partir do pacote .deb: o atualizador de programas do seu sistema instala as novas versões.',
   appUpdatesDebManual:
     'Instalado a partir do pacote .deb: o GladOffice avisa sobre uma nova versão e mostra o link de download.',
+  appUpdatesStore: 'Atualizações automáticas pela Microsoft Store',
   appStorageClearCached: 'Limpar modelos, fontes, imagens e músicas em cache',
   appStorageClearCachedWithSize:
     'Limpar modelos, fontes, imagens e músicas em cache (cerca de {size})',
@@ -655,6 +656,7 @@ export default {
   saveFormat_design_webp: 'WebP animado (.webp)',
   saveFormat_hyperframes: 'Composição HyperFrames (.zip)',
   saveFormat_remotion: 'Projeto Remotion (.zip)',
+  saveFormat_astro: 'Projeto Astro (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Vinculado a {document}',
   linkedPictureUpdated: 'Imagem atualizada a partir da aba de edição',
@@ -745,7 +747,10 @@ export default {
     '* É provável que esta fonte não tenha uma licença aberta. É sua responsabilidade ter permissão para incorporá-la.',
   fontEmbedFootnoteDetails:
     'Algumas fontes só podem ser incorporadas para visualização, e outras não podem ser incorporadas. Nesses casos, o Word e o PowerPoint podem abrir o arquivo em modo somente leitura ou não usar a fonte.',
-  fontEmbedSubset: 'Somente os caracteres usados',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Inspecionar documento…',
   inspectDocument: 'Inspecionar documento',
   hiddenDataInspecting: 'Procurando dados ocultos e informações pessoais…',

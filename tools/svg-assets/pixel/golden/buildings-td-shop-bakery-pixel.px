@@ -6,7 +6,7 @@ id: buildings-td-shop-bakery-pixel
 name: Bakery
 tags: bakery, shop, building, house, rpg, town
 category: buildings
-view: top-down
+view: top
 grid: 48x48
 palette: hearth-16
 author: Opus 5.5 (golden sample)

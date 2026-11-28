@@ -842,7 +842,7 @@
       "defined": "packages/cli/src/commands/music-run.ts",
       "tests": [
         "packages/cli/tests/music.test.ts › music apply runs every op group in one atomic batch",
-        "packages/cli/tests/music-notes.test.ts › music_apply set_bar_notes round-trips the library pieces' bars"
+        "packages/cli/tests/music-notes.test.ts › music_apply setBarNotes round-trips the library pieces' bars"
       ],
       "status": "covered"
     },

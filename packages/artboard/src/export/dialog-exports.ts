@@ -7,6 +7,7 @@
  */
 import { pageShot } from '../stage/shot'
 import type { ExportSettings } from '@gladoffice/platform/export-settings'
+import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import type { ArtboardDocument, ColorScheme, DocKind, Page } from '../types'
 import { pageHeight } from '../utils/pages'
 import { fontsSettled } from '../fonts/loader'
@@ -82,7 +83,11 @@ export async function svgExport(
   doc: ArtboardDocument,
   name: string,
   pages: number[],
-  opts: { onMissingFonts?: (families: string[]) => void; zip?: boolean } = {},
+  opts: {
+    onMissingFonts?: (families: string[]) => void
+    zip?: boolean
+    fontScope?: FontEmbedScope
+  } = {},
 ): Promise<Written> {
   const [{ exportSvg }, { measureTextLines }] = await Promise.all([
     import('./svg'),
@@ -94,6 +99,7 @@ export async function svgExport(
     measure: measureTextLines,
     zip,
     ...(opts.onMissingFonts ? { onMissingFonts: opts.onMissingFonts } : {}),
+    ...(opts.fontScope ? { fontScope: opts.fontScope } : {}),
   })
   return { blob, file: zip ? `${name}-svg.zip` : `${name}.svg` }
 }
@@ -112,6 +118,7 @@ export async function htmlExport(
     uiLang: string
     onMissingFonts?: (families: string[]) => void
     loadScheme?: () => Promise<ColorScheme | null>
+    fontScope?: FontEmbedScope
   },
 ): Promise<Written> {
   const output = opts.format ?? htmlOutputFor(kind)
@@ -127,8 +134,65 @@ export async function htmlExport(
     exact: !!opts.exact,
     ...(opts.onMissingFonts ? { onMissingFonts: opts.onMissingFonts } : {}),
     ...(scheme ? { scheme } : {}),
+    ...(opts.fontScope ? { fontScope: opts.fontScope } : {}),
   })
   return { blob, file: output === 'folder' ? `${name}-html.zip` : `${name}.html` }
+}
+
+/**
+ * a website or app as an Astro project (editors/website-app.md, Export): the HTML export's
+ * folder re-packaged as `<name>-astro.zip`; the packer loads on use
+ */
+export async function astroExport(
+  doc: ArtboardDocument,
+  name: string,
+  kind: DocKind,
+  opts: {
+    exact?: boolean
+    uiLang: string
+    onMissingFonts?: (families: string[]) => void
+    loadScheme?: () => Promise<ColorScheme | null>
+  },
+): Promise<Written> {
+  const [{ htmlFolder, htmlPageFiles, zipFiles }, { astroProject }] = await Promise.all([
+    import('./html/bundle'),
+    import('./html/astro'),
+  ])
+  // a website's posts and standard pages are the project's own (Markdown and routes): the
+  // folder has the designed pages, the editor's generated previews and drafts left out
+  if (kind === 'site') {
+    const { withoutGenerated } = await import('../site/standard')
+    doc = withoutGenerated(doc)
+    if (doc.pages.some((p) => p.post?.draft))
+      doc = { ...doc, pages: doc.pages.filter((p) => !p.post?.draft) }
+    // the generated pages show the home page's header and footer, exported as pages of
+    // their own (astro-bands.ts)
+    const on = doc.site?.standardPages
+    if (on?.article || on?.lists || (await import('../site/posts')).postsOf(doc).length)
+      doc = (await import('./html/astro-bands')).withBands(doc)
+  }
+  const scheme = opts.loadScheme ? await opts.loadScheme().catch(() => null) : null
+  const folder = await htmlFolder(
+    doc,
+    kind,
+    {
+      uiLang: opts.uiLang,
+      exact: !!opts.exact,
+      ...(opts.onMissingFonts ? { onMissingFonts: opts.onMissingFonts } : {}),
+      ...(scheme ? { scheme } : {}),
+    },
+    false,
+  )
+  let blog
+  if (kind === 'site') {
+    const [{ astroBlog }, { standardStrings }] = await Promise.all([
+      import('./html/astro-blog'),
+      import('../site/standard-strings'),
+    ])
+    const lang = /<html lang="([^"]+)"/.exec(String(folder.get('index.html')))?.[1] ?? 'en'
+    blog = astroBlog(doc, folder, htmlPageFiles(doc, kind), await standardStrings(lang), lang)
+  }
+  return { blob: zipFiles(astroProject(folder, name, blog)), file: `${name}-astro.zip` }
 }
 
 /** the Export dialog's Seconds per page at its start (5 s) */

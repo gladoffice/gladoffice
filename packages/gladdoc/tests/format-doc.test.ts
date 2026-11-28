@@ -126,14 +126,16 @@ describe('docs/format/gladdoc.md', () => {
     expect(code(relRow[2]!).sort()).toEqual(Object.keys(KNOWN_REL_TYPES).sort())
     // the prefixes a reader declares when a part's root does not
     expect(
-      Object.fromEntries(table('| Prefix | Namespace').map((r) => [code(r[0]!)[0], code(r[1]!)[0]])),
+      Object.fromEntries(
+        table('| Prefix | Namespace').map((r) => [code(r[0]!)[0], code(r[1]!)[0]]),
+      ),
     ).toEqual(KNOWN_NAMESPACES)
   })
 
   it('says what the writer publishes and how to keep the files LF in git', () => {
     expect(workedJson).toContain('"minor": 0')
     expect(page).toContain('gladoffice.com/schema/gladdoc.json')
-    expect(page).toContain('gladoffice.com/schema/gladdoc-1.json')
+    expect(page).toContain('gladoffice.com/schema/gladdoc-1.0.json')
     expect(fenced('gitattributes')).toEqual(['**/*.gladdoc/** text=auto eol=lf\n'])
     // the writer's own envelope has what the page's tables list, minor 0 included
     const docx = new Uint8Array(

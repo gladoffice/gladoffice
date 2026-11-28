@@ -85,7 +85,7 @@
   let status = $state('')
 
   // the reader's last choices, in this browser (docs/spec/styles-site.md, Prompt)
-  const MEMORY = 'gladoffice-style-prompt'
+  const MEMORY = 'gladoffice.styles.promptOptions'
   function recall(): boolean {
     let saved: Record<string, unknown>
     try {

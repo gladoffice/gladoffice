@@ -7,6 +7,7 @@
  */
 import { arrange, secondsAt, secondsFor, type Arrangement } from '../arrange'
 import { DRUM_PRESETS, effectiveParams, type MusicDoc, type Track } from '../model'
+import { playedTrack } from '../played-track'
 import { renderVoice, voiceSeconds } from './instruments'
 import { voiceOf } from './instruments/index'
 import { applyMaster, compressorFor } from './master'
@@ -55,7 +56,8 @@ function panGains(pan: number): [number, number] {
 export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number): SegmentSpec[] {
   const specs: SegmentSpec[] = []
   const cuts = tailCuts(doc, arrangement, sr).tracks
-  for (const { track, events } of arrangement.tracks) {
+  for (const { track: own, events } of arrangement.tracks) {
+    const track = playedTrack(own) // an unknown preset plays as the piano
     const params = effectiveParams(track)
     const legato = voiceOf(track.instrument.preset)?.legato
     const byBar = new Map<number, number[]>()

@@ -163,21 +163,21 @@ test('editor operations an AI run applies survive Save As and reopening', async 
       summary: 'Paste, clean and outline',
       operations: [
         {
-          op: 'copy_range',
+          op: 'copyRange',
           sheetId: id.Paste,
           source: 'A1:B2',
           target: 'D1',
           paste: 'values',
         },
-        { op: 'copy_range', sheetId: id.Paste, source: 'A1:B2', target: 'G1', transpose: true },
-        { op: 'remove_duplicates', sheetId: id.Dup, range: 'A1:B6', hasHeader: true },
-        { op: 'text_to_columns', sheetId: id.Split, range: 'A1:A2', delimiter: 'comma' },
-        { op: 'group_rows', sheetId: id.Dup, row: 2, count: 2 },
-        { op: 'protect_workbook', protected: true },
-        { op: 'set_tab_color', sheetId: id.Shift, color: '#FF0000' },
-        { op: 'apply_cell_style', sheetId: id.Split, range: 'A1', style: 'good' },
+        { op: 'copyRange', sheetId: id.Paste, source: 'A1:B2', target: 'G1', transpose: true },
+        { op: 'removeDuplicates', sheetId: id.Dup, range: 'A1:B6', hasHeader: true },
+        { op: 'textToColumns', sheetId: id.Split, range: 'A1:A2', delimiter: 'comma' },
+        { op: 'groupRows', sheetId: id.Dup, row: 2, count: 2 },
+        { op: 'protectWorkbook', protected: true },
+        { op: 'setTabColor', sheetId: id.Shift, color: '#FF0000' },
+        { op: 'applyCellStyle', sheetId: id.Split, range: 'A1', style: 'good' },
         {
-          op: 'set_allow_edit_ranges',
+          op: 'setAllowEditRanges',
           sheetId: id.Paste,
           ranges: [{ name: 'Inputs', range: 'A1:B2' }],
         },
@@ -185,7 +185,7 @@ test('editor operations an AI run applies survive Save As and reopening', async 
     }),
     toolReply('propose_operations', {
       summary: 'Insert a cell',
-      operations: [{ op: 'insert_cells', sheetId: id.Shift, range: 'B1', shift: 'right' }],
+      operations: [{ op: 'insertCells', sheetId: id.Shift, range: 'B1', shift: 'right' }],
     }),
     toolReply('propose_operations', {
       summary: 'Subtotals',
@@ -295,7 +295,7 @@ test('an AI run edits a saved pivot table and the new layout survives reopening'
       summary: 'Sales by region',
       operations: [
         {
-          op: 'add_pivot',
+          op: 'addPivot',
           sheetId: first.Data,
           sourceRange: 'A1:C5',
           targetSheetId: first.Report,
@@ -327,7 +327,7 @@ test('an AI run edits a saved pivot table and the new layout survives reopening'
       summary: 'Max sales by rep',
       operations: [
         {
-          op: 'edit_pivot',
+          op: 'editPivot',
           sheetId: second.Report,
           cell: 'B2',
           rowFields: ['Rep'],

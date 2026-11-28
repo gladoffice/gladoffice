@@ -570,6 +570,7 @@ export default {
     'ติดตั้งจากแพ็กเกจ .deb แล้ว: ตัวปรับปรุงซอฟต์แวร์ของระบบจะติดตั้งเวอร์ชันใหม่ให้',
   appUpdatesDebManual:
     'ติดตั้งจากแพ็กเกจ .deb แล้ว: GladOffice จะแจ้งเมื่อมีเวอร์ชันใหม่พร้อมลิงก์ดาวน์โหลด',
+  appUpdatesStore: 'แอปจะอัปเดตโดยอัตโนมัติผ่าน Microsoft Store',
   appStorageClearCached: 'ล้างเทมเพลต ฟอนต์ รูปภาพ และเพลงที่แคชไว้',
   appStorageClearCachedWithSize: 'ล้างเทมเพลต ฟอนต์ รูปภาพ และเพลงที่แคชไว้ (ประมาณ {size})',
   appUninstall_nsis:
@@ -633,6 +634,7 @@ export default {
   saveFormat_design_webp: 'WebP แบบเคลื่อนไหว (.webp)',
   saveFormat_hyperframes: 'คอมโพสิชัน HyperFrames (.zip)',
   saveFormat_remotion: 'โปรเจกต์ Remotion (.zip)',
+  saveFormat_astro: 'โปรเจกต์ Astro (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'เชื่อมโยงกับ {document}',
   linkedPictureUpdated: 'อัปเดตรูปภาพจากแท็บแก้ไขแล้ว',
@@ -723,7 +725,10 @@ export default {
     '* ฟอนต์นี้น่าจะไม่มีสัญญาอนุญาตแบบเปิด คุณมีหน้าที่ตรวจสอบว่าคุณมีสิทธิ์ฝังฟอนต์นี้',
   fontEmbedFootnoteDetails:
     'ฟอนต์บางแบบอนุญาตให้ฝังเพื่อดูเท่านั้นหรือไม่อนุญาตให้ฝังเลย ในกรณีนี้ Word และ PowerPoint อาจเปิดไฟล์ในโหมดอ่านอย่างเดียวหรือไม่ใช้ฟอนต์นั้น',
-  fontEmbedSubset: 'เฉพาะอักขระที่ใช้',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'ตรวจสอบเอกสาร…',
   inspectDocument: 'ตรวจสอบเอกสาร',
   hiddenDataInspecting: 'กำลังค้นหาข้อมูลที่ซ่อนอยู่และข้อมูลส่วนบุคคล…',

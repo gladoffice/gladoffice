@@ -3,7 +3,7 @@ id: tiles-td-cliff-inner-top-right-pixel
 name: Cliff edge, inner top right
 tags: cliff, plateau, grass, escarpment, corner
 category: tiles
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: edge13 set td-cliff piece inner-top-right

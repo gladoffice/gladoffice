@@ -61,6 +61,7 @@ export const SITE_PAGE_ROLES = [
   'events',
   'article',
   'archive',
+  'not-found',
   'other',
 ] as const
 export const APP_PAGE_ROLES = [

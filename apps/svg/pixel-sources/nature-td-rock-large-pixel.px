@@ -3,7 +3,7 @@ id: nature-td-rock-large-pixel
 name: Large boulder
 tags: boulder, rock, stone, moss, crag
 category: nature
-view: top-down
+view: top
 grid: 32x32
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

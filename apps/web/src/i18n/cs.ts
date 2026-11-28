@@ -582,6 +582,7 @@ export default {
     'Nainstalováno z balíčku .deb: nové verze instaluje správce aktualizací v systému.',
   appUpdatesDebManual:
     'Nainstalováno z balíčku .deb: GladOffice upozorní na novou verzi a odkáže na její stažení.',
+  appUpdatesStore: 'Aplikace se aktualizuje automaticky prostřednictvím Microsoft Store',
   appStorageClearCached: 'Vymazat šablony, písma, obrázky a hudbu z mezipaměti',
   appStorageClearCachedWithSize:
     'Vymazat šablony, písma, obrázky a hudbu z mezipaměti (asi {size})',
@@ -648,6 +649,7 @@ export default {
   saveFormat_design_webp: 'Animovaný WebP (.webp)',
   saveFormat_hyperframes: 'Kompozice HyperFrames (.zip)',
   saveFormat_remotion: 'Projekt Remotion (.zip)',
+  saveFormat_astro: 'Projekt Astro (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Propojeno s {document}',
   linkedPictureUpdated: 'Obrázek aktualizován z karty, na které se upravoval',
@@ -739,7 +741,10 @@ export default {
     '* Písmo pravděpodobně nemá otevřenou licenci. Ověřit si, že ho smíte vložit, je na vás.',
   fontEmbedFootnoteDetails:
     'Některá písma lze vložit jen pro zobrazení, jiná vůbec. Word a PowerPoint pak mohou soubor otevřít jen pro čtení nebo písmo nepoužít.',
-  fontEmbedSubset: 'Pouze použité znaky',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Zkontrolovat dokument…',
   inspectDocument: 'Kontrola dokumentu',
   hiddenDataInspecting: 'Vyhledávají se skrytá data a osobní údaje…',

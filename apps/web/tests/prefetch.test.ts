@@ -315,7 +315,7 @@ async function startTab({
   vi.stubGlobal('navigator', connection ? { connection } : {})
   vi.stubGlobal(
     'localStorage',
-    memoryStorage(history ? { 'gladoffice-editor-use': JSON.stringify(history) } : {}),
+    memoryStorage(history ? { 'gladoffice.shell.editorUse': JSON.stringify(history) } : {}),
   )
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   const prefetch = await import('../src/prefetch')
@@ -486,6 +486,27 @@ describe('no editor before the first open', () => {
     )
   })
 
+  it('the idle preload works out its files once, not again after each file', async () => {
+    const many = Array.from({ length: 60 }, (_, i) => `assets/docs-${i}.js`)
+    const browser = installBrowser({ ...openings, docs: many }, { ...openings, docs: many })
+    await startTab()
+    const Real = URL
+    let made = 0
+    vi.stubGlobal(
+      'URL',
+      class extends Real {
+        constructor(...args: ConstructorParameters<typeof URL>) {
+          super(...args)
+          made++
+        }
+      },
+    )
+    await vi.advanceTimersByTimeAsync(IDLE + 2000)
+    await vi.waitFor(() => expect(browser.fetched).toHaveLength(62))
+    // one URL per listed file, and a few for the requests, never the list for each file
+    expect(made).toBeLessThan(62 * 4)
+  })
+
   it('user activity restarts the 10 s and pauses the idle preload', async () => {
     const files = {
       docs: ['assets/d1.js', 'assets/d2.js', 'assets/d3.js', 'assets/d4.js', 'assets/d5.js'],
@@ -548,7 +569,7 @@ describe('no editor before the first open', () => {
     vi.stubGlobal(
       'localStorage',
       memoryStorage({
-        'gladoffice-editor-use': JSON.stringify({
+        'gladoffice.shell.editorUse': JSON.stringify({
           docs: { n: 5, at: 100 },
           design: { n: 1, at: 900 },
           code: { n: 2, at: 300 },
@@ -565,7 +586,7 @@ describe('no editor before the first open', () => {
   it('editor use counted under picture counts for image', async () => {
     // the Image editor's kind id was picture (shell.md, Stored data from older versions)
     const storage = memoryStorage({
-      'gladoffice-editor-use': JSON.stringify({
+      'gladoffice.shell.editorUse': JSON.stringify({
         picture: { n: 4, at: 500 },
         image: { n: 1, at: 200 },
         docs: { n: 3, at: 100 },
@@ -576,7 +597,7 @@ describe('no editor before the first open', () => {
     expect(use.editorsUsedBefore()).toEqual(['image', 'docs'])
     expect(use.usedEditors()).toEqual(['image'])
     use.recordEditorUse('docs', 900)
-    expect(JSON.parse(storage.getItem('gladoffice-editor-use')!)).toEqual({
+    expect(JSON.parse(storage.getItem('gladoffice.shell.editorUse')!)).toEqual({
       image: { n: 5, at: 500 },
       docs: { n: 4, at: 900 },
     })
@@ -657,7 +678,7 @@ describe('no editor before the first open', () => {
     recordEditorUse('sheets', 10)
     recordEditorUse('sheets', 20)
     recordEditorUse('music', 30)
-    expect(JSON.parse(storage.getItem('gladoffice-editor-use')!)).toEqual({
+    expect(JSON.parse(storage.getItem('gladoffice.shell.editorUse')!)).toEqual({
       sheets: { n: 2, at: 20 },
       music: { n: 1, at: 30 },
     })
@@ -666,7 +687,7 @@ describe('no editor before the first open', () => {
     recordEditorUse('sheets', 40)
     expect(usedEditors()).toEqual(['sheets'])
     // a damaged record is no history
-    storage.setItem('gladoffice-editor-use', '{nope')
+    storage.setItem('gladoffice.shell.editorUse', '{nope')
     expect(usedEditors()).toEqual([])
     recordEditorUse('docs', 50)
     expect(usedEditors()).toEqual(['docs'])

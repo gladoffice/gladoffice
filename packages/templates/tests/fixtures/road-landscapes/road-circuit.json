@@ -1,0 +1,238 @@
+{
+  "id": "road-circuit",
+  "created": "2026-11-27T22:19:19Z",
+  "name": "Race Circuit",
+  "category": "presentation",
+  "author": "test fixture",
+  "tags": ["racing", "circuit", "curves"],
+  "width": 1920,
+  "height": 1080,
+  "palette": ["#FFFFFF", "rgba(34, 39, 48, 0.9)"],
+  "description": "Five stops on a racing circuit with alternating turns and a crest.",
+  "styles": ["transit-wayfinding"],
+  "looks": ["horizon-layout", "geometric"],
+  "uses": ["travel-itinerary", "travel-journal"],
+  "i18n": {
+    "zh": {
+      "name": "Race Circuit",
+      "tags": ["racing", "circuit", "curves"]
+    },
+    "fr": {
+      "name": "Race Circuit",
+      "tags": ["racing", "circuit", "curves"]
+    }
+  },
+  "stage": {
+    "kind": "road",
+    "theme": "circuit",
+    "foreground": "car",
+    "stops": {
+      "start": {
+        "bend": 0,
+        "rise": 0
+      },
+      "right-hander": {
+        "bend": 0.45,
+        "gap": 3500,
+        "rise": 150
+      },
+      "crest": {
+        "bend": -0.4,
+        "gap": 4200,
+        "rise": 300
+      },
+      "final-turn": {
+        "bend": 0.3,
+        "gap": 4500,
+        "rise": 150
+      },
+      "finish": {
+        "bend": 0,
+        "gap": 3800,
+        "rise": 0
+      }
+    }
+  },
+  "pages": [
+    {
+      "id": "start",
+      "role": "title",
+      "background": "transparent",
+      "elements": [
+        {
+          "id": "start-title",
+          "role": "title",
+          "type": "text",
+          "x": 540,
+          "y": 120,
+          "width": 840,
+          "height": 144,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "Stop 1 — Start",
+          "fontFamily": "Inter",
+          "fontSize": 56,
+          "fontWeight": 700,
+          "italic": false,
+          "underline": false,
+          "strike": false,
+          "align": "center",
+          "lineHeight": 1.25,
+          "letterSpacing": 0,
+          "color": "#FFFFFF",
+          "backgroundColor": "rgba(34, 39, 48, 0.9)",
+          "clipShape": {
+            "inset": [0, 0, 0, 0],
+            "round": 24
+          },
+          "autoHeight": false,
+          "insets": { "l": 32, "t": 37, "r": 32, "b": 37 }
+        }
+      ]
+    },
+    {
+      "id": "right-hander",
+      "role": "content",
+      "background": "transparent",
+      "elements": [
+        {
+          "id": "right-hander-title",
+          "role": "title",
+          "type": "text",
+          "x": 540,
+          "y": 120,
+          "width": 840,
+          "height": 144,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "Stop 2 — Right-Hander",
+          "fontFamily": "Inter",
+          "fontSize": 56,
+          "fontWeight": 700,
+          "italic": false,
+          "underline": false,
+          "strike": false,
+          "align": "center",
+          "lineHeight": 1.25,
+          "letterSpacing": 0,
+          "color": "#FFFFFF",
+          "backgroundColor": "rgba(34, 39, 48, 0.9)",
+          "clipShape": {
+            "inset": [0, 0, 0, 0],
+            "round": 24
+          },
+          "autoHeight": false,
+          "insets": { "l": 32, "t": 37, "r": 32, "b": 37 }
+        }
+      ]
+    },
+    {
+      "id": "crest",
+      "role": "content",
+      "background": "transparent",
+      "elements": [
+        {
+          "id": "crest-title",
+          "role": "title",
+          "type": "text",
+          "x": 540,
+          "y": 120,
+          "width": 840,
+          "height": 144,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "Stop 3 — Crest",
+          "fontFamily": "Inter",
+          "fontSize": 56,
+          "fontWeight": 700,
+          "italic": false,
+          "underline": false,
+          "strike": false,
+          "align": "center",
+          "lineHeight": 1.25,
+          "letterSpacing": 0,
+          "color": "#FFFFFF",
+          "backgroundColor": "rgba(34, 39, 48, 0.9)",
+          "clipShape": {
+            "inset": [0, 0, 0, 0],
+            "round": 24
+          },
+          "autoHeight": false,
+          "insets": { "l": 32, "t": 37, "r": 32, "b": 37 }
+        }
+      ]
+    },
+    {
+      "id": "final-turn",
+      "role": "content",
+      "background": "transparent",
+      "elements": [
+        {
+          "id": "final-turn-title",
+          "role": "title",
+          "type": "text",
+          "x": 540,
+          "y": 120,
+          "width": 840,
+          "height": 144,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "Stop 4 — Final Turn",
+          "fontFamily": "Inter",
+          "fontSize": 56,
+          "fontWeight": 700,
+          "italic": false,
+          "underline": false,
+          "strike": false,
+          "align": "center",
+          "lineHeight": 1.25,
+          "letterSpacing": 0,
+          "color": "#FFFFFF",
+          "backgroundColor": "rgba(34, 39, 48, 0.9)",
+          "clipShape": {
+            "inset": [0, 0, 0, 0],
+            "round": 24
+          },
+          "autoHeight": false,
+          "insets": { "l": 32, "t": 37, "r": 32, "b": 37 }
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "role": "content",
+      "background": "transparent",
+      "elements": [
+        {
+          "id": "finish-title",
+          "role": "title",
+          "type": "text",
+          "x": 540,
+          "y": 120,
+          "width": 840,
+          "height": 144,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "Stop 5 — Finish",
+          "fontFamily": "Inter",
+          "fontSize": 56,
+          "fontWeight": 700,
+          "italic": false,
+          "underline": false,
+          "strike": false,
+          "align": "center",
+          "lineHeight": 1.25,
+          "letterSpacing": 0,
+          "color": "#FFFFFF",
+          "backgroundColor": "rgba(34, 39, 48, 0.9)",
+          "clipShape": {
+            "inset": [0, 0, 0, 0],
+            "round": 24
+          },
+          "autoHeight": false,
+          "insets": { "l": 32, "t": 37, "r": 32, "b": 37 }
+        }
+      ]
+    }
+  ]
+}

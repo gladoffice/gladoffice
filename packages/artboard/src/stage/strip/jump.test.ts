@@ -1,14 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import {
-  coinPop,
-  feetAt,
-  heroPose,
-  jumpArcs,
-  walkFrame,
-  walkPhase,
-  type Obstacle,
-} from './jump'
+import { coinPop, feetAt, heroPose, jumpArcs, walkFrame, walkPhase, type Obstacle } from './jump'
 
 const H = 200
 const block = (left: number, w: number, h: number, role: Obstacle['role'] = 'block'): Obstacle => ({

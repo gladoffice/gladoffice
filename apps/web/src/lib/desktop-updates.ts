@@ -6,7 +6,8 @@ import { appCommand, onUpdateStatus } from '@gladoffice/platform'
 import type { ShellKey } from '../i18n/en'
 
 export type UpdateMode = 'auto' | 'notify' | 'off'
-export type UpdatePackage = 'appimage' | 'nsis' | 'deb' | 'other'
+/** `store`: the Microsoft Store's MSIX, which the Store updates */
+export type UpdatePackage = 'appimage' | 'nsis' | 'deb' | 'store' | 'other'
 type UpdateAction = 'install' | 'offer' | 'system-updater' | 'download'
 export type UpdateStatus =
   | { state: 'idle' | 'checking' | 'current' | 'failed' }

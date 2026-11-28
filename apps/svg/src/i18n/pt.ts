@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'Agrupar',
   'menu.edit.ungroup': 'Desagrupar',
   'menu.edit.convertToPath': 'Converter em Traçado',
+  'menu.edit.traceImage': 'Traçado de imagem…',
   'menu.edit.cut': 'Recortar',
   'menu.edit.selectAll': 'Selecionar tudo',
   'menu.edit.bringForward': 'Avançar',
@@ -387,6 +388,10 @@ export default {
     '* É provável que esta fonte não tenha uma licença aberta. É sua responsabilidade ter permissão para incorporá-la.',
   'fontEmbed.starDetails':
     'Algumas fontes só podem ser incorporadas para visualização, e outras não podem ser incorporadas. Nesses casos, o Word e o PowerPoint podem abrir o arquivo em modo somente leitura ou não usar a fonte.',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'Não foi possível abrir esse arquivo.',
   'toast.importLottieFailed': 'Não foi possível importar esse arquivo do Lottie.',
@@ -701,6 +706,8 @@ export default {
     'Selecione dois ou mais retângulos, elipses, polígonos ou traçados; texto, imagens, linhas e grupos não podem ser combinados',
   'boolean.empty': 'O resultado está vazio, então nada foi alterado.',
   'boolean.loadFailed': 'Não foi possível carregar o combinador de formas. Tente novamente.',
+  'trace.loadFailed': 'Não foi possível carregar a ferramenta de traçado. Tente novamente.',
+  'trace.unreadable': 'Não é possível ler a imagem para traçá-la.',
   'shortcuts.keys.constrainMove': '⇧-arrastar',
   'shortcuts.constrainMove': 'Restringir o movimento a um eixo',
   'shortcuts.keys.duplicateDrag': '⌥-arrastar',

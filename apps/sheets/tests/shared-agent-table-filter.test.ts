@@ -20,18 +20,16 @@ function setup() {
   })
   fixtures.push(f)
   const sheet = f.workbook.getSheetBySheetId('data')!
-  sheet
-    .getRange('A1:C4')
-    .setValues([
-      ['Name', 'Region', 'Sales'],
-      ['a', 'West', 1],
-      ['b', 'East', 2],
-      ['c', 'West', 3],
-    ])
+  sheet.getRange('A1:C4').setValues([
+    ['Name', 'Region', 'Sales'],
+    ['a', 'West', 1],
+    ['b', 'East', 2],
+    ['c', 'West', 3],
+  ])
   return { f, sheet }
 }
 const run = (operations: Record<string, unknown>[]) => ({ summary: 'Edit', operations })
-const table = { op: 'add_table', sheetId: 'data', range: 'A1:C4', name: 'Sales' }
+const table = { op: 'addTable', sheetId: 'data', range: 'A1:C4', name: 'Sales' }
 
 it('a failed plan drops the table it added, so the name and range are free again', async () => {
   const { f, sheet } = setup()
@@ -40,9 +38,9 @@ it('a failed plan drops the table it added, so the name and range are free again
   const failed = value(
     await f.execute(
       run([
-        { op: 'clear_filter', sheetId: 'data' },
+        { op: 'clearFilter', sheetId: 'data' },
         table,
-        { op: 'set_filter_criteria', sheetId: 'data', column: 'B', values: ['West'] },
+        { op: 'setFilterCriteria', sheetId: 'data', column: 'B', values: ['West'] },
       ]),
     ),
   )
@@ -51,15 +49,13 @@ it('a failed plan drops the table it added, so the name and range are free again
   expect(f.state.editJournal.tableAdds).toEqual([])
   expect(sheet.getFilter()).toBeTruthy()
   // the same table after clearing the filter applies
-  const retried = value(
-    await f.execute(run([{ op: 'clear_filter', sheetId: 'data' }, table])),
-  )
+  const retried = value(await f.execute(run([{ op: 'clearFilter', sheetId: 'data' }, table])))
   expect(retried.isError).not.toBe(true)
   expect(f.state.editJournal.tableAdds.map((entry) => entry.name)).toEqual(['Sales'])
   await f.end()
 })
 
-it('undoing add_table drops the table from the save', async () => {
+it('undoing addTable drops the table from the save', async () => {
   const { f } = setup()
   await f.begin()
   expect(value(await f.execute(run([table]))).isError).not.toBe(true)
@@ -69,16 +65,13 @@ it('undoing add_table drops the table from the save', async () => {
   expect(f.state.editJournal.tableAdds).toEqual([])
 })
 
-it('add_table over the sheet auto-filter is refused with the workbook unchanged', async () => {
+it('addTable over the sheet auto-filter is refused with the workbook unchanged', async () => {
   const { f, sheet } = setup()
   sheet.getRange('A1:C4').createFilter()
   await f.begin()
   const result = value(
     await f.execute(
-      run([
-        table,
-        { op: 'set_filter_criteria', sheetId: 'data', column: 'B', values: ['West'] },
-      ]),
+      run([table, { op: 'setFilterCriteria', sheetId: 'data', column: 'B', values: ['West'] }]),
     ),
   )
   expect(result.isError).toBe(true)
@@ -88,11 +81,11 @@ it('add_table over the sheet auto-filter is refused with the workbook unchanged'
   await f.end()
 })
 
-it("set_filter over a table and criteria on a table's filter are refused", async () => {
+it("setFilter over a table and criteria on a table's filter are refused", async () => {
   const { f, sheet } = setup()
   await f.begin()
   const filterOver = value(
-    await f.execute(run([table, { op: 'set_filter', sheetId: 'data', range: 'A1:C4' }])),
+    await f.execute(run([table, { op: 'setFilter', sheetId: 'data', range: 'A1:C4' }])),
   )
   expect(filterOver.isError).toBe(true)
   expect(filterOver.output).toMatch(/table/)
@@ -101,7 +94,7 @@ it("set_filter over a table and criteria on a table's filter are refused", async
   value(await f.execute(run([table])))
   const criteria = value(
     await f.execute(
-      run([{ op: 'set_filter_criteria', sheetId: 'data', column: 'B', values: ['West'] }]),
+      run([{ op: 'setFilterCriteria', sheetId: 'data', column: 'B', values: ['West'] }]),
     ),
   )
   expect(criteria.isError).toBe(true)

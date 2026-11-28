@@ -331,8 +331,8 @@ export async function preparePage(page: Page, theme: Theme): Promise<void> {
   })
   await page.addInitScript((theme) => {
     try {
-      localStorage.setItem('gladoffice-theme', theme)
-      localStorage.setItem('gladoffice-lang', 'en')
+      localStorage.setItem('gladoffice.ui.theme', theme)
+      localStorage.setItem('gladoffice.ui.language', 'en')
     } catch {
       // an opaque frame has no storage
     }

@@ -20,6 +20,7 @@
     "./sfnt": "./src/sfnt.ts",
     "./FontPicker.svelte": "./src/FontPicker.svelte",
     "./FontEmbedList.svelte": "./src/FontEmbedList.svelte",
+    "./FontScopeChoice.svelte": "./src/FontScopeChoice.svelte",
     "./hosted/manifest.json": "./hosted/manifest.json",
     "./face-rule": "./src/face-rule.ts",
     "./hosted": "./src/hosted.ts",

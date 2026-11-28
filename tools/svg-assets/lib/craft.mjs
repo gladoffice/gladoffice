@@ -42,16 +42,6 @@ const VALUE_SPREAD = 30
  * MATERIAL_SPREAD L*. */
 const MATERIALS = ['skin', 'cloth', 'leather', 'metal']
 const MATERIAL_SPREAD = 30
-/**
- * Figures drawn before rule 15 changed (2026-11-26) that keep all four material swatch ids,
- * one reused for another: `materials` warns for them until a redraw round renames the swatch
- * (docs/spec/svg-asset-library.md, Drawing rule 15).
- */
-const MATERIALS_KNOWN = new Set(
-  ['bard', 'blacksmith', 'duelist', 'dwarf-warrior', 'elder-king', 'frost-giant'].map(
-    (name) => `people-${name}-shaded-game`,
-  ),
-)
 /** How far a foot's lowest point may sit from the ground (setup and contact poses). */
 const GROUND_SLACK = 3
 /** A limb drawn bent less than this (degrees) is straight, whichever way it bends. */
@@ -378,7 +368,7 @@ export function checkCraft({ m, shapes, error, warn, box }) {
       MATERIALS.includes(s?.id),
     )
     if (present.length === MATERIALS.length)
-      (MATERIALS_KNOWN.has(m.id) ? warn : error)(
+      error(
         'materials',
         `the figure has all four of ${MATERIALS.join(', ')}; a shaded-game figure has at most three of them (four cannot be ${MATERIAL_SPREAD} L* apart in the body-fill range); name the fourth for what it holds (horn, jerkin) or draw it in one of the others`,
       )

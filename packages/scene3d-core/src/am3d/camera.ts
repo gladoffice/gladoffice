@@ -3,6 +3,7 @@
 // Camera mapping). Plain numbers, no three.js import: a caller passes them to
 // PerspectiveCamera / OrthographicCamera and Matrix4.fromArray.
 import { orbitOf, type Model3dCamera as OrbitCamera } from '../embed/camera'
+import { mul, rotation, scale, translate, type Mat4 } from '../mat4'
 import type { Model3dCamera, Model3dTransform, Ratio, Vec3 } from './model3d'
 
 /** 1 m in EMU (360,000 EMU per cm, ISO/IEC 29500-1, ST_Coordinate). */
@@ -70,27 +71,6 @@ export function threeCameraToAm3d(cam: ThreeCameraSettings): Model3dCamera {
             size: { n: Math.round(1_000_000 / (cam.height || 1)), d: 1_000_000 },
           },
   }
-}
-
-type Mat4 = number[]
-
-/** Column-major 4×4 product a · b. */
-function mul(a: Mat4, b: Mat4): Mat4 {
-  const out = new Array<number>(16).fill(0)
-  for (let c = 0; c < 4; c++)
-    for (let r = 0; r < 4; r++)
-      for (let k = 0; k < 4; k++) out[c * 4 + r]! += a[k * 4 + r]! * b[c * 4 + k]!
-  return out
-}
-const translate = ([x, y, z]: Vec3): Mat4 => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]
-const scale = ([x, y, z]: Vec3): Mat4 => [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1]
-function rotation(axis: 0 | 1 | 2, deg: number): Mat4 {
-  const r = (deg * Math.PI) / 180
-  const c = Math.cos(r)
-  const s = Math.sin(r)
-  if (axis === 0) return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]
-  if (axis === 1) return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]
-  return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
 }
 
 /**

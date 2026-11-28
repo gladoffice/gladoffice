@@ -193,17 +193,19 @@ default) makes the element turn in the exported website; **Turn by itself** (a s
 checkbox, shown when the first is on; off by default) adds a slow auto-rotation. Both are
 saved in `.glad` (`interactive`, `autoRotate`; a value that is not `true` is dropped).
 
-- **Where.** Only the website folder (the zip of a website, an app, or a design or deck
-  exported as a folder): a single HTML file and Present show the poster, as before (a
-  self-contained page carries no script file and no GLB file).
+- **Where.** The website folder (the zip of a website, an app, or a design or deck
+  exported as a folder), a single HTML file and Present (owner decision, 2026-11-27): a
+  self-contained page carries the viewer inline and the GLB as a
+  `data:model/gltf-binary;base64,` URL, which the viewer reads in memory (`glbBytes`, as the
+  model stage reads its own), so Present's frame, which connects to nothing, turns it too.
 - **Markup.** The element's box (`.artboard-model3d`) keeps its poster `<img>` and gets
   `data-model3d-src` (the GLB file), `data-model3d-view` (JSON: `camera`, `radius` of the
   bounds, `matrix` when there is one, `autoRotate` when on), `tabindex="0"`,
   `role="application"`, `aria-roledescription` "3D model" and `aria-label` (the
   element's name, else "3D model", in the document's language), and `position:relative`.
   The page's head gets one `<script type="module" src="js/model-viewer.js">`.
-- **Files.** The GLB is its own file of the site, `assets/model-<n>.glb` (one file per
-  distinct model), never a data URL; `js/model-viewer.js` is one file, shared by every page.
+- **Files.** In a folder the GLB is its own file of the site, `assets/model-<n>.glb` (one
+  file per distinct model), never a data URL; `js/model-viewer.js` is one file, shared by every page.
 - **Compressed models are poster only.** A GLB whose glTF lists Draco
   (`KHR_draco_mesh_compression`), meshopt (`EXT_meshopt_compression`,
   `KHR_meshopt_compression`) or KTX2 (`KHR_texture_basisu`) in `extensionsUsed` or
@@ -212,7 +214,7 @@ saved in `.glad` (`interactive`, `autoRotate`; a value that is not `true` is dro
 - **The viewer** (`packages/artboard/src/model3d/site/viewer.ts`, our own module on
   three.js: `WebGLRenderer`, `GLTFLoader`, no `OrbitControls`; the orbit is
   `site/orbit.ts`, pure and unit-tested). On load it finds every `[data-model3d-src]` and
-  watches it with an `IntersectionObserver`: the GLB is fetched and WebGL made only when the
+  watches it with an `IntersectionObserver`: the GLB is fetched (a data URL read) and WebGL made only when the
   box comes within 200 px of the window, and it draws only while visible (off screen it
   stops its frame loop). It draws the model on a transparent `<canvas>` that fills the box
   (`position:absolute; inset:0; width:100%; height:100%`), from the element's camera, with
@@ -312,7 +314,7 @@ Live 3D on exported websites (`packages/artboard/src/model3d/site/site.test.ts`)
 - `an interactive 3D model exports its GLB file, the viewer script and the viewer's markup over the poster`
 - `a 3D model that is not interactive exports as its poster only`
 - `a compressed model exports as its poster only and the README says so`
-- `the single HTML file and Present keep only the poster`
+- `the single HTML file and Present turn the model, its GLB in the page`
 - `the orbit turns by drag, glides with damping, zooms within its limits and answers the keys`
 - `reduced motion stops the glide and the auto-rotation`
 - `Interactive on the web and Turn by itself are saved in .glad; other values are dropped`

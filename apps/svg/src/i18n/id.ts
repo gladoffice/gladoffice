@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'Grupkan',
   'menu.edit.ungroup': 'Pisahkan grup',
   'menu.edit.convertToPath': 'Ubah menjadi path',
+  'menu.edit.traceImage': 'Jiplak gambar…',
   'menu.edit.cut': 'Potong',
   'menu.edit.selectAll': 'Pilih semua',
   'menu.edit.bringForward': 'Majukan',
@@ -385,6 +386,10 @@ export default {
     '* Font ini kemungkinan tidak berlisensi terbuka. Anda bertanggung jawab memastikan bahwa Anda berhak menyematkannya.',
   'fontEmbed.starDetails':
     'Beberapa font hanya boleh disematkan untuk ditampilkan, dan ada yang tidak boleh disematkan sama sekali. Word dan PowerPoint mungkin membuka file dalam mode baca saja atau tidak menggunakan font tersebut.',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'Tidak dapat membuka file tersebut.',
   'toast.importLottieFailed': 'Tidak dapat mengimpor file Lottie tersebut.',
@@ -691,6 +696,8 @@ export default {
     'Pilih dua atau lebih persegi panjang, elips, poligon, atau path; teks, gambar, garis, dan grup tidak dapat digabungkan',
   'boolean.empty': 'Hasilnya kosong, jadi tidak ada yang berubah.',
   'boolean.loadFailed': 'Tidak dapat memuat penggabung bentuk. Coba lagi.',
+  'trace.loadFailed': 'Alat penjiplak gambar gagal dimuat. Coba lagi.',
+  'trace.unreadable': 'Gambar ini tidak dapat dibaca sehingga tidak bisa dijiplak.',
   'shortcuts.keys.constrainMove': '⇧-seret',
   'shortcuts.constrainMove': 'Batasi pemindahan ke satu sumbu',
   'shortcuts.keys.duplicateDrag': '⌥-seret',

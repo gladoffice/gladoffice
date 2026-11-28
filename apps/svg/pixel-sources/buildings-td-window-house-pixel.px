@@ -3,7 +3,7 @@ id: buildings-td-window-house-pixel
 name: House window
 tags: window, shutter, casement, frame, house
 category: buildings
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

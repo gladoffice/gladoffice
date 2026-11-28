@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'グループ化',
   'menu.edit.ungroup': 'グループ解除',
   'menu.edit.convertToPath': 'パスに変換',
+  'menu.edit.traceImage': '画像トレース…',
   'menu.edit.cut': '切り取り',
   'menu.edit.selectAll': 'すべてを選択',
   'menu.edit.bringForward': '前面へ',
@@ -385,6 +386,10 @@ export default {
     '* オープンライセンスのフォントではない可能性があります。埋め込みが許可されているか、ご自身で確認してください。',
   'fontEmbed.starDetails':
     'フォントによっては、閲覧用にしか埋め込めないものや、埋め込み自体ができないものがあります。その場合、WordやPowerPointはファイルを読み取り専用で開くか、そのフォントを使用しないことがあります。',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'そのファイルを開けませんでした。',
   'toast.importLottieFailed': 'そのLottieファイルをインポートできませんでした。',
@@ -687,6 +692,8 @@ export default {
     '長方形、楕円形、多角形、パスを2つ以上選択してください。テキスト、画像、直線、グループは結合できません',
   'boolean.empty': '結果が空のため、何も変更されませんでした。',
   'boolean.loadFailed': 'シェイプ結合機能を読み込めませんでした。もう一度お試しください。',
+  'trace.loadFailed': '画像トレースツールを読み込めませんでした。もう一度お試しください。',
+  'trace.unreadable': '画像を読み込めないため、トレースできません。',
   'shortcuts.keys.constrainMove': '⇧-ドラッグ',
   'shortcuts.constrainMove': '移動を1つの軸方向に制限',
   'shortcuts.keys.duplicateDrag': '⌥-ドラッグ',

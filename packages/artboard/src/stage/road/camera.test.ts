@@ -2,15 +2,14 @@
 import { describe, expect, it } from 'vitest'
 import type { RoadStage } from '../../types-stage'
 import { stageTrack } from '../track'
-import {
-  billboards,
-  cameraAt,
-  fieldCamera,
-  MAX_YAW,
-  REST_DISTANCE,
-  roadPlanes,
-  unitPx,
-} from './camera'
+import { billboards, fieldCamera, MAX_YAW, REST_DISTANCE, unitPx } from './camera'
+import { cameraAt, roadPlanes } from './space'
+
+/** a plane's matrix3d after its perspective (the identity for `translateZ(0px)`) */
+const matrixOf = (transform: string) => {
+  const m = /matrix3d\(([^)]*)\)/.exec(transform)
+  return m ? m[1]!.split(',').map(Number) : [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+}
 
 const FRAME = { width: 1920, height: 1080 }
 const stage = (bends: number[], gaps: number[] = []): RoadStage => ({
@@ -43,9 +42,9 @@ describe('depth road camera', () => {
       expect(cam.z).toBeCloseTo(boards[i]!.z + REST_DISTANCE, 9)
       expect(cam.yaw).toBe(0)
       // only the stop itself shows, untransformed and opaque
-      expect(roadPlanes(track, i)).toEqual([
-        { index: i, transform: 'translate3d(0px, 0px, 0px)', opacity: 1, z: 3 - i },
-      ])
+      const planes = roadPlanes(track, i)
+      expect(planes).toMatchObject([{ index: i, opacity: 1 }])
+      expect(planes[0]!.transform).toMatch(/^perspective\(1406\.\d+px\) translateZ\(0px\)$/)
     }
     // a 540 px high frame: the same road in units, half the pixels
     const small = trackOf(s, 3, { width: 960, height: 540 })
@@ -87,6 +86,35 @@ describe('depth road camera', () => {
     expect(cameraAt(track, 9)).toEqual(cameraAt(track, n))
   })
 
+  it("a stop's rise lifts its billboard and the camera's path", () => {
+    const s: RoadStage = {
+      kind: 'road',
+      theme: 'neon',
+      stops: { s1: { bend: 0.5, rise: 900 }, s2: { gap: 1800, rise: -300 } },
+    }
+    const track = trackOf(s, 3)
+    for (const [i, rise] of [0, 900, -300].entries()) {
+      expect(cameraAt(track, i).y).toBe(rise)
+      expect(roadPlanes(track, i)).toEqual([
+        { index: i, opacity: 1, transform: 'perspective(1406.75px) translateZ(0px)', z: 1 },
+      ])
+    }
+
+    const halfway = cameraAt(track, 0.5)
+    expect(halfway.y).toBeGreaterThan(0)
+    expect(halfway.y).toBeLessThan(900)
+    const arriving = roadPlanes(track, 0.5).find((p) => p.index === 1)!
+    expect(matrixOf(arriving.transform)[13]).toBeCloseTo(halfway.y - 900, 2)
+
+    const at = cameraAt(track, 1)
+    const before = cameraAt(track, 1 - 0.00001)
+    const after = cameraAt(track, 1 + 0.00001)
+    expect((at.y - before.y) / (before.z - at.z)).toBeCloseTo(
+      (after.y - at.y) / (at.z - after.z),
+      4,
+    )
+  })
+
   it('billboards ahead fade with distance and a passed one fades before the camera reaches it', () => {
     const track = trackOf(stage([0, 0, 0, 0, 0, 0]))
     const at = (t: number) => new Map(roadPlanes(track, t).map((p) => [p.index, p]))
@@ -97,8 +125,8 @@ describe('depth road camera', () => {
     expect(mid.get(2)!.opacity).toBeGreaterThan(mid.get(3)!.opacity)
     // nearer is in front
     expect(mid.get(0)!.z).toBeGreaterThan(mid.get(1)!.z)
-    // each is placed at its depth: translateZ −(at − travelled), in frame px
-    expect(mid.get(2)!.transform).toMatch(/translate3d\(0px, 0px, -5400px\)/)
+    // each is placed at its depth: −(at − travelled), in frame px
+    expect(matrixOf(mid.get(2)!.transform)[14]).toBeCloseTo(-5400, 3)
     // the passed one is gone before the camera reaches its plane (D past its stop)
     const reach = REST_DISTANCE / 3000
     for (let t = 0; t < 1; t += 0.01) {
@@ -121,7 +149,7 @@ describe('depth road camera', () => {
       expect(roadPlanes(track, t).filter((p) => p.index > t).length).toBeLessThanOrEqual(3)
     // a turning camera turns the planes about itself
     const bent = trackOf(stage([0, 1]))
-    expect(roadPlanes(bent, 0.5)[0]!.transform).toMatch(/^translateZ\([\d.]+px\) rotateY\(/)
+    expect(Math.abs(matrixOf(roadPlanes(bent, 0.5)[0]!.transform)[8]!)).toBeGreaterThan(0.01)
   })
 
   it("the light field's camera follows the road's", () => {

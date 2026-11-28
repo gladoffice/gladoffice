@@ -9,7 +9,7 @@ import SceneDefs from './SceneDefs.svelte'
 
 function projectWith(nodes: SceneNode[], preserved?: Project['preserved']): Project {
   return {
-    version: 1,
+    schema: 1,
     id: 'canvas',
     name: 'Canvas',
     width: 100,

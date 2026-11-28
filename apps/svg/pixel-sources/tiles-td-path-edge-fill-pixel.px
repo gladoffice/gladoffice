@@ -3,7 +3,7 @@ id: tiles-td-path-edge-fill-pixel
 name: Path edge on grass, fill
 tags: path, dirt, grass, ground, fill
 category: tiles
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: edge13 set td-path piece fill

@@ -113,6 +113,9 @@ export function normalizeDeg(deg: number): number {
   return ((deg % 360) + 360) % 360
 }
 
+/** a side at `at` and its mirror about `c`, as [that side, the other] */
+const mirror = (at: number, c: number): [number, number] => [at, 2 * c - at]
+
 /**
  * Resize a rotated rect by dragging one of its handles, keeping the opposite
  * handle/edge anchored in page space (which is what users expect when the
@@ -125,9 +128,9 @@ export function resizeRotatedRect(
   start: RotatedRect,
   handle: string,
   pointer: Point,
-  opts: { keepAspect?: boolean; minW?: number; minH?: number } = {},
+  opts: { keepAspect?: boolean; fromCenter?: boolean; minW?: number; minH?: number } = {},
 ): Rect {
-  const { keepAspect = false, minW = 4, minH = 4 } = opts
+  const { keepAspect = false, fromCenter = false, minW = 4, minH = 4 } = opts
   const center = rectCenter(start)
   // pointer in the element's local (unrotated) space
   const local = rotatePoint(pointer, center, -start.rotation)
@@ -143,6 +146,17 @@ export function resizeRotatedRect(
   if (handle.includes('e')) right = Math.max(local.x, left + minW)
   if (handle.includes('n')) top = Math.min(local.y, bottom - minH)
   if (handle.includes('s')) bottom = Math.max(local.y, top + minH)
+  // about the centre (Ctrl/⌘): the dragged sides set half the size, the others mirror them
+  if (fromCenter) {
+    if (handle.includes('w'))
+      [left, right] = mirror(Math.min(local.x, center.x - minW / 2), center.x)
+    if (handle.includes('e'))
+      [right, left] = mirror(Math.max(local.x, center.x + minW / 2), center.x)
+    if (handle.includes('n'))
+      [top, bottom] = mirror(Math.min(local.y, center.y - minH / 2), center.y)
+    if (handle.includes('s'))
+      [bottom, top] = mirror(Math.max(local.y, center.y + minH / 2), center.y)
+  }
 
   if (keepAspect && start.width > 0 && start.height > 0) {
     const aspect = start.width / start.height
@@ -153,10 +167,19 @@ export function resizeRotatedRect(
       // pick the dominant axis
       if (w / aspect > h) h = w / aspect
       else w = h * aspect
-      if (handle.includes('w')) left = right - w
-      else right = left + w
-      if (handle.includes('n')) top = bottom - h
-      else bottom = top + h
+      if (fromCenter)
+        [left, right, top, bottom] = [
+          center.x - w / 2,
+          center.x + w / 2,
+          center.y - h / 2,
+          center.y + h / 2,
+        ]
+      else {
+        if (handle.includes('w')) left = right - w
+        else right = left + w
+        if (handle.includes('n')) top = bottom - h
+        else bottom = top + h
+      }
     } else if (handle === 'e' || handle === 'w') {
       h = w / aspect
       const cy = (top + bottom) / 2
@@ -172,7 +195,8 @@ export function resizeRotatedRect(
 
   const next: Rect = { x: left, y: top, width: right - left, height: bottom - top }
 
-  if (!start.rotation) return next
+  // about the centre the centre stays put, turned or not
+  if (!start.rotation || fromCenter) return next
 
   // Re-anchor: the anchor point must stay fixed in page space after rotation
   // (rotation happens around the *new* center).

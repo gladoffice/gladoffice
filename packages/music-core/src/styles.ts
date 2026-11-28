@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Accompaniment styles (docs/spec/music.md, Accompaniment styles): a style sets the band's
- * patterns at once, as `set_track_pattern` ops on the auto tracks' defaults. Pop is the
+ * patterns at once, as `setTrackPattern` ops on the auto tracks' defaults. Pop is the
  * starter band's own patterns; registers, overrides and other drum voices are kept.
  */
 import {
@@ -132,28 +132,27 @@ export function fittingStyles(doc: MusicDoc): AccompanimentStyle[] {
   return ACCOMPANIMENT_STYLES.filter((s) => count % s.beats === 0 || s.beats % count === 0)
 }
 
-
 /** The ops that give the score's auto tracks a style's patterns (one undoable batch). */
 export function accompanimentStyleOps(
   doc: MusicDoc,
   id: AccompanimentStyleId,
-): { op: 'set_track_pattern'; track: string; pattern: Record<string, unknown> }[] {
+): { op: 'setTrackPattern'; track: string; pattern: Record<string, unknown> }[] {
   const style = ACCOMPANIMENT_STYLES.find((s) => s.id === id)
   if (!style) return []
   const steps = barSteps(doc.global.timeSig)
-  const ops: { op: 'set_track_pattern'; track: string; pattern: Record<string, unknown> }[] = []
+  const ops: { op: 'setTrackPattern'; track: string; pattern: Record<string, unknown> }[] = []
   for (const track of doc.tracks) {
     const pattern = track.kind === 'auto' ? track.pattern : undefined
     if (!pattern) continue
     if (pattern.role === 'arp')
       ops.push({
-        op: 'set_track_pattern',
+        op: 'setTrackPattern',
         track: track.id,
         pattern: { ...pattern, ...style.band.arp },
       })
     else if (pattern.role === 'bass')
       ops.push({
-        op: 'set_track_pattern',
+        op: 'setTrackPattern',
         track: track.id,
         pattern: { ...pattern, hits: style.band.bass },
       })
@@ -162,7 +161,7 @@ export function accompanimentStyleOps(
       if (!part) continue
       const row = style.band.drums[part]
       ops.push({
-        op: 'set_track_pattern',
+        op: 'setTrackPattern',
         track: track.id,
         pattern: {
           ...pattern,

@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'Associer',
   'menu.edit.ungroup': 'Dissocier',
   'menu.edit.convertToPath': 'Convertir en tracé',
+  'menu.edit.traceImage': 'Vectoriser l’image…',
   'menu.edit.cut': 'Couper',
   'menu.edit.selectAll': 'Tout sélectionner',
   'menu.edit.bringForward': 'Avancer',
@@ -391,6 +392,10 @@ export default {
     '* Cette police n’est probablement pas sous licence libre. Il vous revient de vérifier que vous avez le droit de l’incorporer.',
   'fontEmbed.starDetails':
     'Certaines polices ne peuvent être incorporées que pour la consultation, ou pas du tout. Word et PowerPoint peuvent alors ouvrir le fichier en lecture seule ou ne pas utiliser la police.',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'Impossible d’ouvrir ce fichier.',
   'toast.importLottieFailed': 'Impossible d’importer ce fichier Lottie.',
@@ -708,6 +713,8 @@ export default {
     'Sélectionnez au moins deux rectangles, ellipses, polygones ou tracés ; les textes, images, lignes et groupes ne peuvent pas être combinés',
   'boolean.empty': 'Le résultat est vide : rien n’a changé.',
   'boolean.loadFailed': 'Impossible de charger l’outil de combinaison des formes. Réessayez.',
+  'trace.loadFailed': 'Impossible de charger l’outil de vectorisation. Réessayez.',
+  'trace.unreadable': 'Impossible de lire l’image pour la vectoriser.',
   'shortcuts.keys.constrainMove': '⇧-glisser',
   'shortcuts.constrainMove': 'Limiter un déplacement à un seul axe',
   'shortcuts.keys.duplicateDrag': '⌥-glisser',

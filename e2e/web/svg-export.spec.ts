@@ -42,7 +42,7 @@ function part(id: string, x: number, y: number, size: number, color: string, bon
 
 /** An arm on a hip: the hip turns linearly, the arm with easing; one part on each. */
 const project: Project = {
-  version: 1,
+  schema: 1,
   id: 'svg-export-fixture',
   name: 'rig',
   width: 120,
@@ -91,8 +91,8 @@ const project: Project = {
  */
 const fixture = Buffer.from(
   '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80">' +
-    '<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1">' +
-    JSON.stringify(project) +
+    '<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1">' +
+    JSON.stringify({ format: 'glad-svg', ...project }) +
     '</gladoffice:svg></metadata>' +
     '<rect x="30" y="30" width="20" height="20" fill="#3276cd"/>' +
     '<rect x="65" y="35" width="10" height="10" fill="#e01010"/></svg>',
@@ -391,8 +391,8 @@ const textFixture = (() => {
   }
   return Buffer.from(
     '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80">' +
-      '<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1">' +
-      JSON.stringify(words) +
+      '<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1">' +
+      JSON.stringify({ format: 'glad-svg', ...words }) +
       '</gladoffice:svg></metadata>' +
       '<text x="10" y="50" font-family="Inter" font-size="32">Hello</text></svg>',
   )
@@ -427,4 +427,85 @@ test('an SVG export embeds fonts, converts text to outlines or keeps font names'
   expect(named).toContain('font-family="Inter"')
   expect(named).not.toContain('@font-face')
   expect(named).toContain('<text')
+})
+
+/** A Latin line in Outfit and a Chinese line in Noto Sans SC (font-embedding.md, 7). */
+const scopeFixture = (() => {
+  const layer = (id: string, y: number, text: string, fontFamily: string): SceneNode => ({
+    id,
+    name: id,
+    visible: true,
+    locked: false,
+    opacity: 1,
+    transform: { x: 10, y, ...TRANSFORM, anchorX: 0, anchorY: 0 },
+    fill: { kind: 'solid', color: '#172033' },
+    stroke: null,
+    type: 'text',
+    text,
+    fontFamily,
+    fontSize: 24,
+    fontWeight: 400,
+    textAnchor: 'start',
+  })
+  const words: Project = {
+    ...project,
+    id: 'svg-scope-fixture',
+    name: 'scope',
+    width: 320,
+    nodes: {
+      latin: layer('latin', 30, 'GladOffice', 'Outfit'),
+      chinese: layer('chinese', 70, '你好，世界。文档字体嵌入', 'Noto Sans SC'),
+    },
+    rootIds: ['latin', 'chinese'],
+    tracks: [],
+    bones: {},
+    boneOrder: [],
+  }
+  return Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="80" viewBox="0 0 320 80">' +
+      '<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1">' +
+      JSON.stringify(words) +
+      '</gladoffice:svg></metadata>' +
+      '<text x="10" y="30" font-family="Outfit" font-size="24">GladOffice</text>' +
+      '<text x="10" y="70" font-family="Noto Sans SC" font-size="24">你好，世界。文档字体嵌入</text></svg>',
+  )
+})()
+
+test('an SVG exports its fonts with each scope', async ({ page }, testInfo) => {
+  await page.goto('/')
+  await dropFile(page, 'scope.svg', scopeFixture, 'image/svg+xml')
+  const svg = await editor(page, 'svg')
+  await svg.getByRole('button', { name: 'Export…', exact: true }).first().click()
+  const dialog = svg.getByRole('dialog', { name: 'Export' })
+  await dialog.getByRole('tab', { name: 'Static SVG', exact: true }).click()
+  const scope = (name: string) =>
+    dialog.getByRole('radiogroup', { name: 'How much of each font' }).getByRole('radio', { name })
+  // Used slices is the SVG export's default
+  await expect(scope('Used slices')).toBeChecked()
+  const rules = (text: string) => text.match(/@font-face\{/g)?.length ?? 0
+  const sizes: Record<string, number> = {}
+  const files: Record<string, string> = {}
+  for (const name of ['Used slices', 'Whole font', 'Used characters']) {
+    await scope(name).check()
+    files[name] = (await exportAs(page, dialog, 'Static SVG', testInfo)).bytes.toString('utf8')
+    sizes[name] = files[name].length
+    expect(files[name]).toContain('@font-face{font-family:"Outfit"')
+    expect(files[name]).toContain('@font-face{font-family:"Noto Sans SC"')
+    expect(files[name]).toContain('<text')
+  }
+  expect(files['Used slices']).toContain('data:font/woff2;base64,')
+  expect(files['Used slices']).not.toContain('data:font/ttf;base64,')
+  expect(files['Whole font']).not.toContain('data:font/ttf;base64,')
+  expect(rules(files['Whole font']!)).toBeGreaterThan(rules(files['Used slices']!))
+  expect(files['Used characters']).toContain('data:font/ttf;base64,')
+  expect(files['Used characters']).not.toContain('data:font/woff2;base64,')
+  expect(rules(files['Used characters']!)).toBe(rules(files['Used slices']!))
+  expect(sizes['Whole font']).toBeGreaterThan(sizes['Used slices']!)
+  expect(sizes['Used slices']).toBeGreaterThan(sizes['Used characters']!)
+  testInfo.annotations.push({ type: 'sizes', description: JSON.stringify(sizes) })
+  // the scope is remembered for the drawing while the session lasts
+  await dialog.getByRole('button', { name: 'Close export dialog', exact: true }).click()
+  await svg.getByRole('button', { name: 'Export…', exact: true }).first().click()
+  await dialog.getByRole('tab', { name: 'Static SVG', exact: true }).click()
+  await expect(scope('Used characters')).toBeChecked()
 })

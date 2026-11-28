@@ -21,8 +21,12 @@ import {
   layoutOpLabel,
   structuralOpLabel,
   workbookOperationSchema,
-  type WorkbookOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import {
+  sheetOpDiagnostic,
+  toEngineSheetOp,
+  type SheetOperation,
+} from '@gladoffice/sheets-core/op-catalog'
 import type { PathContext } from '../fs'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT, type ErrorHints, type ErrorReason } from '../result'
@@ -63,17 +67,17 @@ export const OP_REJECTED: ErrorHints = {
   suggestion: `fix the op against \`gladoffice guide sheets\`, ${RESEND}`,
 }
 /**
- * edit_chart takes the chart id sheet read lists (visual-1) as well as the chart's part
+ * editChart takes the chart id sheet read lists (visual-1) as well as the chart's part
  * (xl/charts/chart1.xml): ids are turned into parts before the ops are checked.
  */
 async function resolveChartIds(
   rawOps: unknown[],
   sourcePath: string | undefined,
 ): Promise<unknown[]> {
-  const byId = (op: unknown): op is { op: 'edit_chart'; chartPath: string } =>
+  const byId = (op: unknown): op is { op: 'editChart'; chartPath: string } =>
     !!op &&
     typeof op === 'object' &&
-    (op as { op?: unknown }).op === 'edit_chart' &&
+    (op as { op?: unknown }).op === 'editChart' &&
     typeof (op as { chartPath?: unknown }).chartPath === 'string' &&
     /^visual-\d+$/.test((op as { chartPath: string }).chartPath)
   if (!rawOps.some(byId)) return rawOps
@@ -86,8 +90,8 @@ async function resolveChartIds(
     const message = `no chart "${op.chartPath}" in the file${known.length ? ` (charts: ${known.join(', ')})` : ''}`
     throw new CliError(
       EXIT.usage,
-      `ops[${index}] (edit_chart) rejected: ${message}`,
-      pinned(index, 'edit_chart', message, 'target_not_found', { charts: known }),
+      `ops[${index}] (editChart) rejected: ${message}`,
+      pinned(index, 'editChart', message, 'target_not_found', { charts: known }),
       {
         reason: 'target_not_found',
         suggestion: 'sheet read lists the charts under features.charts',
@@ -135,79 +139,79 @@ const TWO_BATCHES: ErrorHints = {
  * state) become the gateway's declarative payloads (xlsx-gateway-ops.ts).
  */
 const ADAPTER_DSL_OPS = [
-  'set_cell',
-  'set_formula',
-  'set_range',
-  'clear_cell',
-  'clear_range',
-  'fill_range',
-  'copy_range',
-  'find_replace',
-  'sort_range',
-  'format_range',
-  'merge_cells',
-  'unmerge_cells',
-  'set_row_height',
-  'set_col_width',
-  'insert_rows',
-  'delete_rows',
-  'insert_cols',
-  'delete_cols',
-  'add_sheet',
-  'delete_sheet',
-  'rename_sheet',
-  'convert_to_values',
-  'remove_duplicates',
-  'apply_cell_style',
+  'setCell',
+  'setFormula',
+  'setRange',
+  'clearCell',
+  'clearRange',
+  'fillRange',
+  'copyRange',
+  'findReplace',
+  'sortRange',
+  'formatRange',
+  'mergeCells',
+  'unmergeCells',
+  'setRowHeight',
+  'setColWidth',
+  'insertRows',
+  'deleteRows',
+  'insertCols',
+  'deleteCols',
+  'addSheet',
+  'deleteSheet',
+  'renameSheet',
+  'convertToValues',
+  'removeDuplicates',
+  'applyCellStyle',
   // expand into the ops above (xlsx-dsl-headless.ts)
-  'text_to_columns',
+  'textToColumns',
   'subtotal',
 ] as const
 
 export const SUPPORTED_DSL_OPS = [...ADAPTER_DSL_OPS, ...GATEWAY_DSL_OPS] as const
 
 /** Gateway ops the adapter refuses to apply to its snapshot (validation still runs through plan()). */
-const ADAPTER_SKIPS = new Set<string>(GATEWAY_DSL_OPS.filter((op) => op !== 'add_chart'))
+const ADAPTER_SKIPS = new Set<string>(GATEWAY_DSL_OPS.filter((op) => op !== 'addChart'))
 /** Ops that touch no cell address: they may ride in a structural batch. */
 const TAB_ONLY = new Set([
-  'rename_sheet',
-  'protect_sheet',
-  'protect_workbook',
-  'set_tab_color',
-  'set_sheet_hidden',
-  'move_sheet',
-  'add_defined_name',
-  'delete_defined_name',
-  'set_page_setup',
-  'set_freeze',
-  'clear_filter',
-  'clear_conditional_formats',
-  'edit_chart',
+  'renameSheet',
+  'protectSheet',
+  'protectWorkbook',
+  'setTabColor',
+  'setSheetHidden',
+  'moveSheet',
+  'addDefinedName',
+  'deleteDefinedName',
+  'setPageSetup',
+  'setFreeze',
+  'clearFilter',
+  'clearConditionalFormats',
+  'editChart',
 ])
-const SHEET_TAB = new Set(['rename_sheet', 'set_sheet_hidden', 'move_sheet'])
+const SHEET_TAB = new Set(['renameSheet', 'setSheetHidden', 'moveSheet'])
 /** Layout ops the gateway saves as row/column changes of their sheet. */
 const ROW_COL = new Set([
-  'merge_cells',
-  'unmerge_cells',
-  'set_row_height',
-  'set_col_width',
-  'set_rows_hidden',
-  'set_cols_hidden',
+  'mergeCells',
+  'unmergeCells',
+  'setRowHeight',
+  'setColWidth',
+  'setRowsHidden',
+  'setColsHidden',
 ])
 /** Ops without a worksheet of their own. */
 export const NO_SHEET = new Set([
-  'add_sheet',
-  'add_defined_name',
-  'delete_defined_name',
-  'edit_chart',
-  'protect_workbook',
+  'addSheet',
+  'addDefinedName',
+  'deleteDefinedName',
+  'editChart',
+  'protectWorkbook',
 ])
 
-const STRUCTURAL = new Set([...REPLAYED_OPS, 'duplicate_sheet'])
+const STRUCTURAL = new Set([...REPLAYED_OPS, 'duplicateSheet'])
 /** Saved from their own addresses after the structural pass, so they must come after any shift of their sheet. */
 const PAYLOAD_OPS = new Set(
-  [...ADAPTER_SKIPS, 'add_chart'].filter(
-    (op) => !TAB_ONLY.has(op) && op !== 'duplicate_sheet' && op !== 'add_table',
+  [...ADAPTER_SKIPS, 'addChart'].filter(
+    (op) => !TAB_ONLY.has(op) && op !== 'duplicateSheet' && op !== 'addTable',
   ),
 )
 /** OOXML column widths are in characters of the default font; 7 px per character is Calibri 11. */
@@ -259,7 +263,7 @@ export async function runWorkbookDsl(
   const frozen = new Map<string, unknown>()
   const adapter = new InMemoryWorkbookAdapter(snapshot)
   const before = adapter.getSnapshot()
-  // one plan per op, applied before the next is planned: sort_range / find_replace
+  // one plan per op, applied before the next is planned: sortRange / findReplace
   // expand against the workbook as the previous ops left it, not the file's snapshot,
   // and a sheet added or renamed by an earlier op is addressable by the ops after it
   const ops: NormalizedOp[] = []
@@ -272,9 +276,9 @@ export async function runWorkbookDsl(
     // sheet is a name too, so it follows a sheet recreated under it
     const fallbackId = fallback ? (live.get(fallback) ?? idByName.get(fallback)) : undefined
     const normalized = normalizeOp(raw, index, new Map([...idByName, ...live]), fallbackId)
-    // convert_to_values expands into several ops that all pin the caller's index
+    // convertToValues expands into several ops that all pin the caller's index
     const expanded =
-      normalized.op === 'sort_range'
+      normalized.op === 'sortRange'
         ? await expandFormulaSort(
             normalized,
             before,
@@ -282,7 +286,7 @@ export async function runWorkbookDsl(
             imported.sheetNamesById,
             opts.sourcePath,
           )
-        : normalized.op === 'convert_to_values'
+        : normalized.op === 'convertToValues'
           ? await expandConvertToValues(
               normalized,
               before,
@@ -292,7 +296,7 @@ export async function runWorkbookDsl(
               convertWarnings,
               frozen,
             )
-          : normalized.op === 'text_to_columns'
+          : normalized.op === 'textToColumns'
             ? expandTextToColumns(normalized, adapter.getSnapshot())
             : normalized.op === 'subtotal'
               ? expandSubtotal(normalized, adapter.getSnapshot())
@@ -301,10 +305,11 @@ export async function runWorkbookDsl(
     for (const op of expanded) {
       ops.push(op)
       const position = ops.length - 1
+      const engineOp = toEngineSheetOp(op)
       // the adapter's plan() rehearses every op on its snapshot, which has nowhere
       // to keep links, rules or visuals: gateway ops are validated by schema only
       if (ADAPTER_SKIPS.has(op.op)) {
-        const parsed = workbookOperationSchema.safeParse(op)
+        const parsed = workbookOperationSchema.safeParse(engineOp)
         if (!parsed.success) {
           const message = describeError(parsed.error)
           throw new CliError(
@@ -314,13 +319,14 @@ export async function runWorkbookDsl(
             OP_REJECTED,
           )
         }
-        Object.assign(op, parsed.data)
         const typed = parsed.data
+        const { op: engineName, ...fields } = typed
+        Object.assign(op, fields)
         // the checks the schema cannot express (pivot layout, rule thresholds)
         if (
-          typed.op === 'add_pivot' ||
-          typed.op === 'add_conditional_format' ||
-          typed.op === 'edit_chart'
+          engineName === 'add_pivot' ||
+          engineName === 'add_conditional_format' ||
+          engineName === 'edit_chart'
         ) {
           try {
             expandToPrimitiveOps([typed])
@@ -349,7 +355,7 @@ export async function runWorkbookDsl(
           transactionId: `gladoffice-${Date.now()}-${position}`,
           baseRevision: adapter.getSnapshot().revision,
           summary: 'gladoffice sheet apply',
-          operations: [op],
+          operations: [engineOp],
         })
       } catch (err) {
         const message = describeError(err)
@@ -384,7 +390,7 @@ export async function runWorkbookDsl(
       }
     }
     // a sort expanded into cell writes is still one sort in the plan
-    if (normalized.op === 'sort_range' && expanded[0] !== normalized) {
+    if (normalized.op === 'sortRange' && expanded[0] !== normalized) {
       labels.splice(
         labelsBefore,
         labels.length - labelsBefore,
@@ -406,29 +412,29 @@ export async function runWorkbookDsl(
     const was = beforeNames.get(s.id)
     return was !== undefined && was !== s.name ? [{ sheetName: was, newName: s.name }] : []
   })
-  // the writer keys sheet writes by file name: an add_sheet taking one would receive both
+  // the writer keys sheet writes by file name: an addSheet taking one would receive both
   const idsByName = new Map<string, string[]>()
   for (const [id, n] of namesById) idsByName.set(n, [...(idsByName.get(n) ?? []), id])
   for (const [n, ids] of idsByName) {
     if (ids.length < 2) continue
-    const hit = ops.find((op) => ids.includes(op.sheetId as string) && op.op !== 'rename_sheet')
+    const hit = ops.find((op) => ids.includes(op.sheetId as string) && op.op !== 'renameSheet')
     if (!hit) continue
     const renamedTo = sheetRenames.find((r) => r.sheetName === n)?.newName
     throw new CliError(
       EXIT.usage,
-      `ops rejected: add_sheet "${n}" reuses the file name of the sheet renamed to "${renamedTo}" while ops[${hit.__index}] (${hit.op}) addresses one of them; run them as two batches`,
+      `ops rejected: addSheet "${n}" reuses the file name of the sheet renamed to "${renamedTo}" while ops[${hit.__index}] (${hit.op}) addresses one of them; run them as two batches`,
       undefined,
       TWO_BATCHES,
     )
   }
-  // everything addressed to a sheet that a later delete_sheet removes is dropped: the
+  // everything addressed to a sheet that a later deleteSheet removes is dropped: the
   // cell diff never sees the sheet, and a payload or format naming it would fail the save
-  // delete_sheet names its own target; duplicate_sheet names the source it copies from the file
+  // deleteSheet names its own target; duplicateSheet names the source it copies from the file
   const onDeletedSheet = (op: BatchOp) =>
     typeof op.sheetId === 'string' &&
     !namesById.has(op.sheetId) &&
-    op.op !== 'delete_sheet' &&
-    op.op !== 'duplicate_sheet'
+    op.op !== 'deleteSheet' &&
+    op.op !== 'duplicateSheet'
   const deletedSheetWarnings = ops.flatMap((op) =>
     onDeletedSheet(op)
       ? [
@@ -438,9 +444,7 @@ export async function runWorkbookDsl(
   )
 
   // the writer refuses name edits next to sheet or row/column changes (sheet indexes move)
-  const nameOps = ops.filter(
-    (op) => op.op === 'add_defined_name' || op.op === 'delete_defined_name',
-  )
+  const nameOps = ops.filter((op) => op.op === 'addDefinedName' || op.op === 'deleteDefinedName')
   const sheetOps = ops.filter(
     (op) => STRUCTURAL.has(op.op) || SHEET_TAB.has(op.op) || ROW_COL.has(op.op),
   )
@@ -453,7 +457,7 @@ export async function runWorkbookDsl(
     )
   }
   // and a new table next to row/column changes on its own sheet
-  for (const table of ops.filter((op) => op.op === 'add_table')) {
+  for (const table of ops.filter((op) => op.op === 'addTable')) {
     const clash = ops.find(
       (op) =>
         op !== table &&
@@ -463,7 +467,7 @@ export async function runWorkbookDsl(
     if (clash) {
       throw new CliError(
         EXIT.usage,
-        `ops rejected: add_table cannot share a batch with row/column, merge or size ops on the same sheet (${clash.op}); run them as two batches`,
+        `ops rejected: addTable cannot share a batch with row/column, merge or size ops on the same sheet (${clash.op}); run them as two batches`,
         undefined,
         TWO_BATCHES,
       )
@@ -555,15 +559,15 @@ export async function runWorkbookDsl(
   }
 
   const gateway = await buildGatewayPayloads({
-    ops: (ops as unknown as (WorkbookOperation & { __index: number })[]).filter(
+    ops: (ops as unknown as (SheetOperation & { __index: number })[]).filter(
       (op) => !onDeletedSheet(op as unknown as BatchOp),
     ),
-    // duplicate_sheet may copy a sheet the batch then deletes: only that source keeps its
+    // duplicateSheet may copy a sheet the batch then deletes: only that source keeps its
     // file name, and after the live sheets so reverse lookups by name find those first
     namesById: new Map([
       ...namesById,
       ...ops.flatMap((op): [string, string][] =>
-        op.op === 'duplicate_sheet' &&
+        op.op === 'duplicateSheet' &&
         typeof op.sheetId === 'string' &&
         !namesById.has(op.sheetId) &&
         beforeNames.has(op.sheetId)
@@ -608,7 +612,7 @@ export async function runWorkbookDsl(
     if (mover) {
       throw new CliError(
         EXIT.usage,
-        `ops rejected: add_pivot cannot share a batch with ${sheetPlan !== undefined ? 'sheet ops' : `row/column ops on ${mover}`}; run them as two batches`,
+        `ops rejected: addPivot cannot share a batch with ${sheetPlan !== undefined ? 'sheet ops' : `row/column ops on ${mover}`}; run them as two batches`,
         undefined,
         TWO_BATCHES,
       )
@@ -621,6 +625,11 @@ export async function runWorkbookDsl(
     ...(sheetPlan ? { sheetPlan } : {}),
     gateway,
     plan: labels,
-    warnings: [...deletedSheetWarnings, ...convertWarnings, ...plan.warnings, ...gateway.warnings],
+    warnings: [
+      ...deletedSheetWarnings,
+      ...convertWarnings,
+      ...plan.warnings.map(sheetOpDiagnostic),
+      ...gateway.warnings,
+    ],
   }
 }

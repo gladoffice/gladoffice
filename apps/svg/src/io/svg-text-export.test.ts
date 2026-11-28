@@ -10,12 +10,16 @@ import { exportAnimatedSvg } from './animated-svg-export'
 import { exportStaticSvg } from './svg-export'
 import { prepareSvgText, readTextMode, saveTextMode, TEXT_MODE_KEY } from './svg-text-export'
 
-/** The GladOffice font files from the package's own hosted/ folder (a file: URL in Vitest). */
+/**
+ * The GladOffice font files from the package's own hosted/ folder (a file: URL in Vitest)
+ * and the subsetter's wasm (a /@fs/ path).
+ */
 async function fileFetch(input: RequestInfo | URL): Promise<Response> {
   const url = String(input)
-  if (!url.startsWith('file:')) return new Response(null, { status: 404 })
+  const fs = /\/@fs(\/[^?]+)/.exec(url)?.[1]
+  if (!url.startsWith('file:') && !fs) return new Response(null, { status: 404 })
   try {
-    const bytes = await readFile(fileURLToPath(url))
+    const bytes = await readFile(fs ?? fileURLToPath(url))
     return new Response(bytes, { status: 200 })
   } catch {
     return new Response(null, { status: 404 })
@@ -70,6 +74,28 @@ describe('text in exported SVGs', () => {
     expect(svg).toContain('src:url("data:font/woff2;base64,')
     expect(svg).toContain('<text')
   })
+
+  it('each font scope carries its characters', async () => {
+    const project = textProject(
+      { text: 'GladOffice', fontFamily: 'Outfit' },
+      { text: '你好，世界', fontFamily: 'Noto Sans SC' },
+    )
+    const [font, slices, glyphs] = await Promise.all(
+      (['font', 'slices', 'characters'] as const).map((scope) =>
+        prepareSvgText(project, 'embed', [], scope),
+      ),
+    )
+    for (const text of [font, slices, glyphs]) expect(text.missing).toEqual([])
+    const css = (text: typeof font) => text.fontCss ?? ''
+    // Used slices: WOFF2 slices; Whole font: every slice; Used characters: TrueType cuts
+    expect(css(slices)).toContain('data:font/woff2;base64,')
+    expect(ruleRanges(css(font)).length).toBeGreaterThan(ruleRanges(css(slices)).length)
+    expect(ruleRanges(css(glyphs))).toEqual(ruleRanges(css(slices)))
+    expect(css(glyphs)).toContain('data:font/ttf;base64,')
+    expect(css(glyphs)).not.toContain('data:font/woff2;base64,')
+    expect(css(font).length).toBeGreaterThan(css(slices).length)
+    expect(css(slices).length).toBeGreaterThan(css(glyphs).length)
+  }, 60_000)
 
   it('every character of the text is in an embedded face', async () => {
     const words = 'Hello Привет'

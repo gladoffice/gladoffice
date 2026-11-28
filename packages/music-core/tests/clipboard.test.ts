@@ -24,17 +24,17 @@ const notes = (doc: MusicDoc, bar: number, track = 'melody', section = 0) =>
 function tune(): MusicDoc {
   return undoable(newScore(), [
     ...['C4', 'D4', 'E4', 'F4'].map((pitch, i) => ({
-      op: 'set_note',
+      op: 'setNote',
       section: 'a',
       bar: 1,
       note: i + 1,
       pitch,
       dur: '4',
     })),
-    { op: 'set_note', section: 'a', bar: 2, note: 1, pitch: 'G4', dur: '2' },
-    { op: 'set_note', section: 'a', bar: 2, note: 2, pitch: 'A4', dur: '2' },
-    { op: 'add_track', name: 'Second' },
-    { op: 'set_note', section: 'a', bar: 1, note: 1, track: 'second', pitch: 'C3' },
+    { op: 'setNote', section: 'a', bar: 2, note: 1, pitch: 'G4', dur: '2' },
+    { op: 'setNote', section: 'a', bar: 2, note: 2, pitch: 'A4', dur: '2' },
+    { op: 'addTrack', name: 'Second' },
+    { op: 'setNote', section: 'a', bar: 1, note: 1, track: 'second', pitch: 'C3' },
   ])
 }
 
@@ -62,7 +62,7 @@ describe('music clipboard', () => {
     })
     // pasted at bar 3 beat 4: E4 fills it, F4 and G4 go on in bar 4
     const pasted = undoable(doc, [
-      { op: 'set_note', section: 'a', bar: 3, note: 1, pitch: 'B3', dur: '2.' },
+      { op: 'setNote', section: 'a', bar: 3, note: 1, pitch: 'B3', dur: '2.' },
       { op: 'paste', section: 'a', bar: 3, note: 2, clip },
     ])
     expect(notes(pasted, 3)).toEqual([
@@ -133,7 +133,7 @@ describe('music clipboard', () => {
   })
 
   it('music clipboard copies whole bars across tracks and pastes or inserts them', () => {
-    const doc = undoable(tune(), [{ op: 'set_chord', section: 'a', bar: 2, beat: 3, symbol: 'Dm' }])
+    const doc = undoable(tune(), [{ op: 'setChord', section: 'a', bar: 2, beat: 3, symbol: 'Dm' }])
     const clip = copySelection(doc, { kind: 'bars', section: 'a', bar: 1, toBar: 2 })
     expect(clip.kind).toBe('bars')
     if (clip.kind !== 'bars') return
@@ -161,7 +161,7 @@ describe('music clipboard', () => {
       chords: false,
     })
     const moved = undoable(doc, [
-      { op: 'set_bar', section: 'a', bar: 4, timeSig: [3, 4] },
+      { op: 'setBar', section: 'a', bar: 4, timeSig: [3, 4] },
       { op: 'paste', section: 'a', bar: 4, track: 'second', clip: one },
     ])
     expect(notes(moved, 4, 'second')).toEqual(notes(doc, 1).slice(0, 3))
@@ -189,7 +189,7 @@ describe('music clipboard', () => {
     ])
     const bars = { kind: 'bars', section: 'a', bar: 1, toBar: 2 } as const
     expect(deleteSelectionOp(bars)).toEqual({
-      op: 'clear_bars',
+      op: 'clearBars',
       section: 'a',
       bar: 1,
       toBar: 2,

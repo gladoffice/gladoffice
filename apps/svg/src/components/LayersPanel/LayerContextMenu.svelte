@@ -4,6 +4,7 @@
   import { menuAt, submenuOf } from '@gladoffice/ui/menu-position'
   import type { NodeId } from '../../model/types'
   import { setNodesBone } from '../../store/bone-actions'
+  import { traceImage } from '../../store/trace-actions'
   import { getEditor } from '../../store/editor.svelte'
   import {
     arrangeSelection,
@@ -54,11 +55,14 @@
 
 {#if contextNode}
   <!-- svelte-ignore a11y_interactive_supports_focus -->
+  <!-- on the canvas the menu sits inside the viewport: its pointer-down must not start a
+       canvas gesture, whose pointer capture would take the click from the item -->
   <div
     class="layer-context-menu"
     role="menu"
     {@attach menuAt({ x, y })}
     oncontextmenu={(event) => event.preventDefault()}
+    onpointerdown={(event) => event.stopPropagation()}
     bind:this={element}
   >
     <button type="button" role="menuitem" onclick={() => run(() => duplicateSelection(editor))}
@@ -70,6 +74,15 @@
       role="menuitem"
       onclick={() => run(() => deleteSelection(editor))}>{t('menu.edit.delete')}</button
     >
+    {#if contextNode.type === 'image'}
+      <div role="separator"></div>
+      <button
+        type="button"
+        role="menuitem"
+        onclick={() => run(() => void traceImage(editor, nodeId))}
+        >{t('menu.edit.traceImage')}</button
+      >
+    {/if}
     <div role="separator"></div>
     <button type="button" role="menuitem" onclick={() => run(() => groupSelection(editor))}
       >{t('menu.edit.group')}</button

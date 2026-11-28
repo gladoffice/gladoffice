@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': '그룹',
   'menu.edit.ungroup': '그룹 해제',
   'menu.edit.convertToPath': '패스로 변환',
+  'menu.edit.traceImage': '이미지 추적…',
   'menu.edit.cut': '잘라내기',
   'menu.edit.selectAll': '모두 선택',
   'menu.edit.bringForward': '앞으로 가져오기',
@@ -381,6 +382,10 @@ export default {
     '* 오픈 라이선스 글꼴이 아닐 가능성이 큽니다. 글꼴을 포함할 권한이 있는지 직접 확인해야 합니다.',
   'fontEmbed.starDetails':
     '일부 글꼴은 보기 전용으로만 포함할 수 있거나 아예 포함할 수 없습니다. 이 경우 Word와 PowerPoint에서 파일을 읽기 전용으로 열거나 해당 글꼴을 사용하지 않을 수 있습니다.',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': '해당 파일을 열 수 없습니다.',
   'toast.importLottieFailed': '해당 Lottie 파일을 가져올 수 없습니다.',
@@ -683,6 +688,8 @@ export default {
     '사각형, 타원, 다각형 또는 패스를 둘 이상 선택하세요. 텍스트, 이미지, 선, 그룹은 합칠 수 없습니다',
   'boolean.empty': '결과가 비어 있어 변경된 내용이 없습니다.',
   'boolean.loadFailed': '도형 결합 기능을 불러올 수 없습니다. 다시 시도하세요.',
+  'trace.loadFailed': '이미지 추적 도구를 불러올 수 없습니다. 다시 시도하세요.',
+  'trace.unreadable': '이미지를 읽을 수 없어 추적할 수 없습니다.',
   'shortcuts.keys.constrainMove': '⇧-드래그',
   'shortcuts.constrainMove': '이동을 한 축 방향으로 제한',
   'shortcuts.keys.duplicateDrag': '⌥-드래그',

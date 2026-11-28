@@ -24,5 +24,7 @@ test('a failed full download says so and Try again downloads every feature', asy
   await expect(failed).toHaveCount(0)
   // the failed file was asked for again
   expect(requested.filter((path) => path === failing)).toHaveLength(2)
-  expect(await page.evaluate(() => localStorage.getItem('gladoffice-offline-mode'))).toBe('full')
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice.shell.offlineMode'))).toBe(
+    'full',
+  )
 })

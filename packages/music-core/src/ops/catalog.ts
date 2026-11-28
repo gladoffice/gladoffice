@@ -6,6 +6,7 @@ import {
   OpError,
   schemaFieldError,
   signatureOf,
+  snakeCase,
   type JsonSchema,
   type OpCatalogBody,
 } from '@gladoffice/platform/op-catalog'
@@ -17,51 +18,51 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
     summary:
       'pitches, durations, rests, transposing, moving notes, tuplets, grace notes, voices; bars stay full',
     ops: [
-      'set_bar_notes',
-      'set_note',
-      'insert_note',
-      'delete_note',
+      'setBarNotes',
+      'setNote',
+      'insertNote',
+      'deleteNote',
       'transpose',
-      'move_notes',
-      'add_tuplet',
-      'remove_tuplet',
-      'insert_grace',
-      'delete_voice',
+      'moveNotes',
+      'addTuplet',
+      'removeTuplet',
+      'insertGrace',
+      'deleteVoice',
     ],
   },
   {
     name: 'expression',
     summary: 'dynamics, hairpins, sustain pedal, articulations',
-    ops: ['set_expression'],
+    ops: ['setExpression'],
   },
   {
     name: 'lyrics',
     summary: 'sung syllables per note and verse',
-    ops: ['set_lyric', 'set_lyrics'],
+    ops: ['setLyric', 'setLyrics'],
   },
   {
     name: 'clipboard',
     summary: 'pasting clipboard payloads, deleting ranges and bars (cut = copy + delete)',
-    ops: ['paste', 'delete_notes', 'clear_bars'],
+    ops: ['paste', 'deleteNotes', 'clearBars'],
   },
   {
     name: 'harmony',
     summary: 'chord symbols per beat, chords suggested from the melody',
-    ops: ['set_chord', 'harmonize'],
+    ops: ['setChord', 'harmonize'],
   },
   {
     name: 'structure',
     summary: 'key, time and tempo changes, repeats, bars, sections and the form',
     ops: [
-      'set_bar',
-      'add_bar',
-      'delete_bar',
-      'duplicate_bar',
-      'add_section',
-      'rename_section',
-      'delete_section',
-      'duplicate_section',
-      'set_form',
+      'setBar',
+      'addBar',
+      'deleteBar',
+      'duplicateBar',
+      'addSection',
+      'renameSection',
+      'deleteSection',
+      'duplicateSection',
+      'setForm',
     ],
   },
   {
@@ -69,73 +70,67 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
     summary:
       'adding, deleting, copying, ordering and renaming tracks; freezing an auto track into notes',
     ops: [
-      'add_track',
-      'delete_track',
-      'duplicate_track',
-      'move_track',
-      'set_track_name',
-      'set_track_clef',
-      'freeze_track',
+      'addTrack',
+      'deleteTrack',
+      'duplicateTrack',
+      'moveTrack',
+      'setTrackName',
+      'setTrackClef',
+      'freezeTrack',
     ],
   },
   {
     name: 'sound',
     summary: 'instruments, mix, accompaniment patterns, master',
-    ops: [
-      'set_track_instrument',
-      'set_track_mix',
-      'set_section_mix',
-      'set_track_pattern',
-      'set_master',
-    ],
+    ops: ['setTrackInstrument', 'setTrackMix', 'setSectionMix', 'setTrackPattern', 'setMaster'],
   },
   {
     name: 'song',
     summary: 'tempo, key, time signature, title, transposing the whole piece',
-    ops: ['set_global', 'set_meta', 'transpose_piece'],
+    ops: ['setGlobal', 'setMeta', 'transposePiece'],
   },
 ]
 
 const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
-  set_bar_notes: [
-    '{"op":"set_bar_notes","section":"a","bar":1,"notes":"G4/4;mf B4/4 D5/4 B4/4 | C5/2. r/4 | E5/8;(1 D5/8;1) C5+E5/4~ C5+E5/2 | E5/8;3:2/8 D5/8 C5/8 B4/4 r/2 v2: G4/1"}',
-    '{"op":"set_bar_notes","section":"a","bar":3,"track":"melody","voice":2,"notes":"C4/2 G3/2"}',
+  setBarNotes: [
+    '{"op":"setBarNotes","section":"a","bar":1,"notes":"G4/4;mf B4/4 D5/4 B4/4 | C5/2. r/4 | E5/8;(1 D5/8;1) C5+E5/4~ C5+E5/2 | E5/8;3:2/8 D5/8 C5/8 B4/4 r/2 v2: G4/1"}',
+    '{"op":"setBarNotes","section":"a","bar":3,"track":"melody","voice":2,"notes":"C4/2 G3/2"}',
   ],
-  set_note: ['{"op":"set_note","section":"a","bar":1,"note":2,"pitch":"F#5","dur":"8"}'],
+  setNote: ['{"op":"setNote","section":"a","bar":1,"note":2,"pitch":"F#5","dur":"8"}'],
   transpose: ['{"op":"transpose","section":"a","steps":2}'],
-  add_tuplet: ['{"op":"add_tuplet","section":"a","bar":2,"note":1,"n":3}'],
-  set_expression: [
-    '{"op":"set_expression","section":"a","bar":1,"note":1,"dyn":"p","hairpin":"cresc"}',
+  addTuplet: ['{"op":"addTuplet","section":"a","bar":2,"note":1,"n":3}'],
+  setExpression: [
+    '{"op":"setExpression","section":"a","bar":1,"note":1,"dyn":"p","hairpin":"cresc"}',
   ],
-  set_bar: [
-    '{"op":"set_bar","section":"a","bar":1,"timeSig":[3,4],"tempo":72}',
-    '{"op":"set_bar","section":"a","bar":4,"repeatEnd":2}',
+  setBar: [
+    '{"op":"setBar","section":"a","bar":1,"timeSig":[3,4],"tempo":72}',
+    '{"op":"setBar","section":"a","bar":4,"repeatEnd":2}',
   ],
-  set_chord: ['{"op":"set_chord","section":"a","bar":3,"beat":3,"symbol":"Em7"}'],
-  set_track_pattern: ['{"op":"set_track_pattern","track":"kick","section":"a","pattern":null}'],
-  set_track_instrument: ['{"op":"set_track_instrument","track":"pad","params":{"attack":1.2}}'],
-  set_track_mix: ['{"op":"set_track_mix","track":"pad","gainDb":-12,"pan":-0.5,"reverbSend":0.6}'],
-  set_master: ['{"op":"set_master","compression":1,"reverb":{"decay":3,"wet":0.8}}'],
-  set_section_mix: [
-    '{"op":"set_section_mix","section":"a","track":"kick","mute":true}',
-    '{"op":"set_section_mix","section":"a","track":"pad","gainDb":4}',
+  setChord: ['{"op":"setChord","section":"a","bar":3,"beat":3,"symbol":"Em7"}'],
+  setTrackPattern: ['{"op":"setTrackPattern","track":"kick","section":"a","pattern":null}'],
+  setTrackInstrument: ['{"op":"setTrackInstrument","track":"pad","params":{"attack":1.2}}'],
+  setTrackMix: ['{"op":"setTrackMix","track":"pad","gainDb":-12,"pan":-0.5,"reverbSend":0.6}'],
+  setMaster: ['{"op":"setMaster","compression":1,"reverb":{"decay":3,"wet":0.8}}'],
+  setSectionMix: [
+    '{"op":"setSectionMix","section":"a","track":"kick","mute":true}',
+    '{"op":"setSectionMix","section":"a","track":"pad","gainDb":4}',
   ],
-  add_track: [
-    '{"op":"add_track","role":"bass","name":"Bass line"}',
-    '{"op":"add_track","kind":"auto","role":"drums","drum":"snare"}',
+  addTrack: [
+    '{"op":"addTrack","role":"bass","name":"Bass line"}',
+    '{"op":"addTrack","kind":"auto","role":"drums","drum":"snare"}',
   ],
-  set_track_name: ['{"op":"set_track_name","track":"melody","name":"Violin I"}'],
-  set_track_clef: ['{"op":"set_track_clef","track":"melody","clef":"tenor"}'],
-  freeze_track: ['{"op":"freeze_track","track":"arp"}'],
-  move_notes: [
-    '{"op":"move_notes","section":"a","notes":[{"bar":1,"note":2},{"bar":1,"note":3}],"steps":1}',
+  setTrackName: ['{"op":"setTrackName","track":"melody","name":"Violin I"}'],
+  setTrackClef: ['{"op":"setTrackClef","track":"melody","clef":"tenor"}'],
+  freezeTrack: ['{"op":"freezeTrack","track":"arp"}'],
+  moveNotes: [
+    '{"op":"moveNotes","section":"a","notes":[{"bar":1,"note":2},{"bar":1,"note":3}],"steps":1}',
   ],
   paste: [
     '{"op":"paste","section":"a","bar":5,"clip":{"format":"gladmusic-clip","version":1,"kind":"notes","events":[{"pitch":"D5","dur":"4"},{"pitch":"E5","dur":"2"}]}}',
   ],
-  set_lyrics: ['{"op":"set_lyrics","section":"a","bar":1,"text":"Hel-lo my friend"}'],
+  setLyrics: ['{"op":"setLyrics","section":"a","bar":1,"text":"Hel-lo my friend"}'],
   harmonize: ['{"op":"harmonize","section":"a"}'],
-  transpose_piece: ['{"op":"transpose_piece","semitones":-2}'],
+  transposePiece: ['{"op":"transposePiece","semitones":-2}'],
 }
 
 const opSchemaJson = (name: MusicOpName) =>
@@ -151,8 +146,10 @@ export function musicOpCatalogBody(): OpCatalogBody {
     ops: GROUPS.flatMap((g) =>
       g.ops.map((op) => {
         const schema = opSchemaJson(op)
+        const previous = snakeCase(op)
         return {
           op,
+          ...(previous === op ? {} : { aliases: [previous] }),
           group: g.name,
           signature: signatureOf(schema),
           note: OP_SCHEMAS[op].description,

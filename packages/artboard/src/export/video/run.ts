@@ -61,7 +61,7 @@ export interface PageSource {
   caption?(cue: number, read?: number): Promise<Picture | null>
   /** an SVG editor picture `id` drawn at `ms` on its own clock (docs/spec/svg-editor.md) */
   artwork?(planIndex: number, id: string, ms: number): Promise<Picture | null>
-  /** a deck's stage at driver `t` over the page's frame (stage.ts `stagePicture`) */
+  /** a deck's stage at driver `t` over the page's frame (stage-picture.ts `stagePicture`) */
   stage?(t: number): Promise<Picture | null>
 }
 

@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'समूह बनाएँ',
   'menu.edit.ungroup': 'समूह भंग करें',
   'menu.edit.convertToPath': 'पाथ में बदलें',
+  'menu.edit.traceImage': 'इमेज ट्रेस करें…',
   'menu.edit.cut': 'कट करें',
   'menu.edit.selectAll': 'सभी चुनें',
   'menu.edit.bringForward': 'आगे लाएँ',
@@ -385,6 +386,10 @@ export default {
     '* शायद इस फ़ॉन्ट का लाइसेंस ओपन नहीं है। इसे एम्बेड करने की अनुमति सुनिश्चित करना आपकी ज़िम्मेदारी है।',
   'fontEmbed.starDetails':
     'कुछ फ़ॉन्ट सिर्फ़ देखने के लिए एम्बेड किए जा सकते हैं, और कुछ बिल्कुल नहीं। ऐसे में हो सकता है कि Word और PowerPoint फ़ाइल को सिर्फ़ पढ़ने के लिए खोलें या उस फ़ॉन्ट का इस्तेमाल न करें।',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'वह फ़ाइल खोली नहीं जा सकी।',
   'toast.importLottieFailed': 'वह Lottie फ़ाइल आयात नहीं की जा सकी।',
@@ -691,6 +696,8 @@ export default {
     'दो या अधिक आयत, दीर्घवृत्त, बहुभुज या पाथ चुनें; टेक्स्ट, इमेज, रेखाएँ और समूह नहीं मिलाए जा सकते',
   'boolean.empty': 'परिणाम खाली है, इसलिए कुछ नहीं बदला।',
   'boolean.loadFailed': 'आकृतियाँ मिलाने वाला मॉड्यूल लोड नहीं हो सका। फिर से कोशिश करें।',
+  'trace.loadFailed': 'इमेज ट्रेस टूल लोड नहीं हो सका। फिर कोशिश करें।',
+  'trace.unreadable': 'इस इमेज को पढ़ा नहीं जा सका, इसलिए इसे ट्रेस नहीं किया जा सकता।',
   'shortcuts.keys.constrainMove': '⇧-खींचें',
   'shortcuts.constrainMove': 'हिलाने को एक अक्ष तक सीमित रखें',
   'shortcuts.keys.duplicateDrag': '⌥-खींचें',

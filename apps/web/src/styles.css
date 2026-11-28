@@ -320,6 +320,13 @@ input {
   --home-gutter: 54px;
   height: 100%;
   overflow: auto;
+  /* the cards arrive after the heading's first paint and never narrow the column (shell.md,
+     Home › Heading first) */
+  scrollbar-gutter: stable;
+  /* the inline-end gutter less that room (--home-scrollbar, measured by Home.svelte), so the
+     column is as wide as with no scrollbar and the create rows keep their sums (shell.md,
+     Balanced create rows) */
+  --home-gutter-end: max(0px, var(--home-gutter) - var(--home-scrollbar, 0px));
   overflow-wrap: anywhere;
   /* Content keeps to a centred column; the create cards and the templates span the
      whole panel, inside the same gutter. */
@@ -327,7 +334,7 @@ input {
   grid-template-columns:
     [full-start] minmax(var(--home-gutter), 1fr)
     [content-start] minmax(0, 1372px)
-    [content-end] minmax(var(--home-gutter), 1fr)
+    [content-end] minmax(var(--home-gutter-end), 1fr)
     [full-end];
   align-content: start;
   padding: 36px 0 24px;
@@ -340,7 +347,7 @@ input {
 }
 .home-panel > :is(.create-section, .templates-section) {
   grid-column: full;
-  padding-inline: var(--home-gutter);
+  padding-inline: var(--home-gutter) var(--home-gutter-end);
 }
 .home-heading {
   display: flex;

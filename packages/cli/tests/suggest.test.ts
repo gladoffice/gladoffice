@@ -12,7 +12,7 @@ describe('didYouMean', () => {
   it('finds one-edit typos and transpositions, and nothing when far away', () => {
     expect(didYouMean('sett', ['set', 'get', 'add'])).toBe('set')
     expect(didYouMean('blod', ['bold', 'italic'])).toBe('bold')
-    expect(didYouMean('set_cel', ['setText', 'set_cell', 'set_formula'])).toBe('set_cell')
+    expect(didYouMean('set_cel', ['setText', 'setCell', 'setFormula'])).toBe('setCell')
     expect(didYouMean('setTxt', ['setText', 'setFill'])).toBe('setText')
     expect(didYouMean('frobnicate', ['info', 'convert', 'create'])).toBeUndefined()
     expect(didYouMean('x', ['info'])).toBeUndefined()

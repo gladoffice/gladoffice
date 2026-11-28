@@ -18,6 +18,7 @@ export const en = {
   'menu.edit.makeClip': 'Make Clipping Mask',
   'menu.edit.releaseClip': 'Release Clipping Mask',
   'menu.edit.convertToPath': 'Convert to Path',
+  'menu.edit.traceImage': 'Trace image…',
   'menu.edit.reversePath': 'Reverse Path Direction',
   'menu.edit.simplifyPath': 'Simplify Path',
   'menu.edit.cut': 'Cut',
@@ -418,6 +419,10 @@ export const en = {
     '* Probably not an open font. You are responsible for having the right to embed it.',
   'fontEmbed.starDetails':
     'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'Unable to open that file.',
   'toast.importLottieFailed': 'Unable to import that Lottie file.',
@@ -728,6 +733,8 @@ export const en = {
     'Select two or more rectangles, ellipses, polygons or paths; text, images, lines and groups cannot be combined',
   'boolean.empty': 'The result is empty, so nothing changed.',
   'boolean.loadFailed': 'Unable to load the shape combiner. Try again.',
+  'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-drag',
   'shortcuts.constrainMove': 'Constrain a move to one axis',
   'shortcuts.keys.duplicateDrag': '⌥-drag',

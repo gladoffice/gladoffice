@@ -569,6 +569,7 @@ export default {
   appUpdatesDebApt: 'مثبّت من حزمة ‎.deb‎: يثبّت مُحدِّث البرامج في نظامك الإصدارات الجديدة.',
   appUpdatesDebManual:
     'مثبّت من حزمة ‎.deb‎: يخبرك GladOffice بوجود إصدار جديد ويوفّر رابط تنزيله.',
+  appUpdatesStore: 'يتولى Microsoft Store تحديث التطبيق تلقائيًا',
   appStorageClearCached: 'مسح القوالب والخطوط والصور والموسيقى المخزّنة مؤقتًا',
   appStorageClearCachedWithSize:
     'مسح القوالب والخطوط والصور والموسيقى المخزّنة مؤقتًا (نحو {size})',
@@ -634,6 +635,7 @@ export default {
   saveFormat_design_webp: 'صورة WebP متحركة (.webp)',
   saveFormat_hyperframes: 'تركيبة HyperFrames (.zip)',
   saveFormat_remotion: 'مشروع Remotion (.zip)',
+  saveFormat_astro: 'مشروع Astro (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'مرتبط بـ {document}',
   linkedPictureUpdated: 'تم تحديث الصورة من علامة تبويب تحريرها',
@@ -725,7 +727,10 @@ export default {
     '* هذا الخط على الأرجح ليس بترخيص مفتوح. عليك التأكد من أن لديك إذنًا بتضمينه.',
   fontEmbedFootnoteDetails:
     'تسمح بعض الخطوط بالتضمين للعرض فقط، وبعضها لا يسمح به إطلاقًا. قد يفتح Word وPowerPoint الملف للقراءة فقط أو لا يستخدمان الخط.',
-  fontEmbedSubset: 'الأحرف المستخدمة فقط',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'فحص المستند…',
   inspectDocument: 'فحص المستند',
   hiddenDataInspecting: 'يجري البحث عن البيانات المخفية والمعلومات الشخصية…',

@@ -3,7 +3,7 @@ id: buildings-td-wall-stone-top-pixel
 name: Stone wall top
 tags: stone, coping, cap, running, bond, masonry
 category: buildings
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: wrap-x

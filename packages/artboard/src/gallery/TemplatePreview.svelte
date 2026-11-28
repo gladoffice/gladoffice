@@ -2,8 +2,9 @@
 <script lang="ts">
   import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
   import { locale, localized, t } from '../i18n'
-  import type { Template, TemplateMeta } from '../types'
-  import { pageHeight } from '../utils/pages'
+  import type { Page, Template, TemplateMeta } from '../types'
+  import { docKindFor, pageHeight } from '../utils/pages'
+  import type { StageShot } from '../stage/shot'
   import { galleryHref } from './galleryUrl'
   import { previewTexts, templateLanguageName, templateLanguages } from './templateLangs'
 
@@ -69,6 +70,21 @@
     return original ? t('{language} (original)', { language: name }) : name
   }
   const pages = $derived(template?.pages ?? [])
+  const kind = $derived(docKindFor(meta.category))
+  /**
+   * a stage template's pages with their stage still (slides-stage.md, 2.3); the stage's code
+   * loads only for a template with one
+   */
+  let shotOf = $state.raw<((p: Page, light?: boolean) => StageShot | undefined) | null>(null)
+  $effect(() => {
+    const shown = template
+    shotOf = null
+    if (!shown || !(shown.stage || shown.pages.some((p) => p.stage))) return
+    const k = kind
+    void import('../stage/shot').then(({ templateShot }) => {
+      if (template === shown) shotOf = (p, light) => templateShot(shown, k, p, light)
+    })
+  })
   const currentPage = $derived(pages[Math.min(page, pages.length - 1)])
   const longPage = $derived(!!template && pageHeight(template, currentPage) > template.height * 1.3)
   // fit the page inside the stage
@@ -157,6 +173,7 @@
               width={template.width}
               height={pageHeight(template, currentPage)}
               targetWidth={stageW}
+              stage={shotOf?.(currentPage!)}
               hints
             />
           </div>
@@ -167,6 +184,7 @@
               width={template.width}
               height={template.height}
               targetWidth={fitW}
+              stage={shotOf?.(currentPage!)}
               hints
             />
           </div>
@@ -190,6 +208,7 @@
                 width={template.width}
                 height={template.height}
                 targetWidth={template.width >= template.height ? 72 : 44}
+                stage={shotOf?.(p, true)}
               />
             </button>
           {/each}

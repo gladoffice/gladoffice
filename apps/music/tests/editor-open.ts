@@ -56,7 +56,8 @@ export function score(): MusicDoc {
   return doc
 }
 
-export async function open(doc = score(), suppliedPlayer?: Player) {
+/** `measured: false`: the score area has no size until the test calls `resize` */
+export async function open(doc = score(), suppliedPlayer?: Player, measured = true) {
   const observers: ((entries: { contentRect: { width: number; height?: number } }[]) => void)[] = []
   vi.stubGlobal(
     'ResizeObserver',
@@ -67,7 +68,7 @@ export async function open(doc = score(), suppliedPlayer?: Player) {
         observers.push(callback)
       }
       observe() {
-        this.callback([{ contentRect: { width: 960 } }])
+        if (measured) this.callback([{ contentRect: { width: 960 } }])
       }
       disconnect() {}
     },
@@ -113,9 +114,10 @@ export async function open(doc = score(), suppliedPlayer?: Player) {
   flushSync()
   // the first open loads VexFlow and the notation font cold: on a loaded machine that
   // takes longer than waitFor's default second
-  await vi.waitFor(() => expect(host.querySelector('.music-bar-number')).not.toBeNull(), {
-    timeout: 15_000,
-  })
+  if (measured)
+    await vi.waitFor(() => expect(host.querySelector('.music-bar-number')).not.toBeNull(), {
+      timeout: 15_000,
+    })
   const surface = host.querySelector<HTMLElement>('.music-score')!
   const key = (key: string, options: KeyboardEventInit = {}, target = surface) => {
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options })

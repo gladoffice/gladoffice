@@ -284,7 +284,7 @@ export function setLyric(event: NoteEvent, lyric: NoteEvent['lyric']): void {
 /**
  * A pitch moved by diatonic steps in the key (the letter moves, the key signature's
  * accidental applies, a chromatic note keeps its offset) or by semitones
- * (docs/spec/music.md, Op catalog › move_notes). Spelling follows the key wherever the
+ * (docs/spec/music.md, Op catalog › moveNotes). Spelling follows the key wherever the
  * pitch is shown.
  */
 export function nudgePitch(
@@ -339,7 +339,7 @@ export function setChordParts(event: NoteEvent, main: ChordPart, others: ChordPa
 
 /**
  * One pitch of a note alone, with its own velocity and tie: what the editor copies for
- * a single selected chord note (docs/spec/music.md, Op catalog › delete_note).
+ * a single selected chord note (docs/spec/music.md, Op catalog › deleteNote).
  */
 export function chordNote(event: NoteEvent, pitch: number): NoteEvent {
   const part = chordParts(event).find((p) => p.pitch === pitch)

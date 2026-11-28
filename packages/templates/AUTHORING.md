@@ -404,6 +404,15 @@ Make it look intended:
 Children use coordinates RELATIVE to the group's top-left, validated against the group's box.
 Use sparingly (repeating units like calendar cells, pricing rows).
 
+### 3D models (model3d elements, model and space stages)
+
+A template never embeds a GLB: it names a model of the 3D model library
+(`packages/model-library/catalogue.json`) as `"src": "model:<library id>"`, with the model's
+`bounds` as the library reads them. The editor fetches the model from our own origin and
+embeds it when the template opens (docs/spec/slides-stage.md, 4.1, Library models in
+templates). `scripts/validate.mjs` refuses a `data:model/…` source and a reference to an id
+the library does not have.
+
 ## Roles
 
 Every element that is content says what it is with `"role"`, and every deck, site and app
@@ -437,9 +446,9 @@ Put `role` right after `id`. One `title` per page (other big lines are `heading`
 bullets is a `list`. `node tools/infer-roles.mjs <slug> --write` proposes roles for a new
 template (roles already set are kept); check them with `node tools/render.mjs <slug> --roles`
 and correct what it got wrong. The validator requires an element with a text or media role on
-every page. For the bands of a website, `node tools/infer-sections.mjs <slug> --write`
-proposes the `section` kinds and page roles the same way (docs/spec/template-semantics.md,
-Semantic websites, Labelling the templates).
+every page. A website's bands carry their `section` kinds, its pages their page roles and its
+pictures their `alt`, set by the author; the validator checks them (docs/spec/template-semantics.md,
+Semantic websites, Checks).
 
 **Alt text** (websites): `alt` is a field of an `image`, at most 250 characters, in the
 template's language (it is translated with the template's text). Every `picture` has a
@@ -515,6 +524,15 @@ A website template is a small site: **3–4 pages that scroll** and link to each
   `nav-link-about` …), identical geometry, fonts and colors. Only the active link changes, and
   only through its nav state (below).
 - Every nav link carries a `link` to its page; the logo links home. Footer may repeat the links.
+- **First-view entrances end within 1.5 s; each entrance lasts at least 300 ms** (owner,
+  2026-11-27; docs/spec/motion/camera-and-web.md, 6.1). The elements that start in the first
+  1440 × 900 view play their entrances with the page: the last one must end within 1500 ms
+  of the page being shown (its section's start plus its delay plus its duration; a section's
+  stagger is capped at 1.2 s), and none lasts under 300 ms. In practice: no entrance in the
+  first view longer than 1.5 s (a slow reveal belongs below the first view or in a loop),
+  few long staggers. Loops, hovers and emphasis do not count. The validator fails a website
+  template that breaks it (`scripts/first-view-gate.mjs`; `node scripts/first-view-gate.mjs
+<id>` checks one); `node tools/first-view-fit.mjs <id>` shortens an existing one.
 - **Semantic structure** (owner decision, 2026-11-27; docs/spec/template-semantics.md,
   Semantic websites, Checks). The export turns roles into HTML tags, so a website template is
   authored to the same rules the validator checks (notes while the existing templates are
@@ -1746,14 +1764,48 @@ the deck's page ids or the page's section ids (`role: "section"` groups), in `st
 Check with `bun tools/stage-check.ts <slug>` (the reader must keep the stage unchanged).
 
 - **Kinds:** `strip` (platformer: `theme`, `hero`, `items`, `assets`), `model` (a 3D object posed
-  per stop: `src` GLB data URL, `bounds`, each stop's `pose` and `motion`), `road` (billboards
-  on a light-field road: `theme`, each stop's `bend` and `gap`). Spec section 1 has every field.
+  per stop: `src` a library model as `model:<id>`, `bounds`, each stop's `pose` and `motion`), `road` (billboards
+  on a light-field road or a landscape: `theme`, `foreground`, each stop's `bend`, `rise`
+  and `gap`), `canvas` (Prezi-like: every
+  slide or section a board placed on one plane by `boards[stopId] = { x, y, rotation, scale }`
+  in plane units, one unit a pixel of a 1080 px high frame; `decorations` are ordinary elements
+  on the plane between the boards, each with an optional `lift`; `plane`, `card`, `depth`;
+  spec section 10). Spec section 1 has every field.
+- **Canvas.** Place the boards so each move tells something (a tilted board, a smaller board
+  zoomed into, a turn); keep at least half a board's height of plane between boards so the
+  zoom-out shows the path. A detail board lying on a larger board must sit on an empty part
+  of that slide: the larger slide's text is drawn over every card while it is in view.
+  Decorations belong between the boards, rarely over them. The card
+  is the slide's background (white unless `card.fill` or a board's `fill` says otherwise), so
+  the slide's own text needs contrast against the card, not the plane.
 - **Let the stage show.** A deck page with a stage has `"background": "transparent"` (a website
   page may keep a calm page colour: it is painted under the stage); section groups have no
   `background` field at all, and no full-bleed picture or band covers the stage. Text sits where the stage is calm
   (a road's dark centre band, a strip's sky above the ground line, the side of the frame the 3D
   object leaves free), with the contrast the text rules ask for; a card behind text is fine.
+- **Styles.** `styles` names the artwork you drew, as everywhere; to choose one, start from the
+  list for the stage's kind (docs/spec/slides-stage.md, 6.1).
 - **The move is the transition.** Pages of a deck with a stage have no `transition`.
+- **Road landscapes (outdoor scenes, sport decks).** A road's `theme` may be a landscape
+  (docs/spec/slides-stage.md, 3.3, Landscapes) instead of a light field: `snow` (a ski course
+  between snowy pines, blue sky, white mountains, falling snow) or `circuit` (an asphalt race
+  track with kerbs, tyre walls, armco and grandstands on grass; every slide on a gantry board
+  over or beside the track; start lights on the first slide that turn from red to green as the
+  move to the second starts; a chequered finish at the last slide). Shape the course with each
+  stop's `bend` (−1 … 1, sideways; alternate signs for left and right curves, about 0.2–0.5 for
+  a clear curve) and `rise` (units, −3000 … 3000; small steps of 100–400 read as gentle
+  hills; ski runs go down: negative rises from stop to stop), and `gap` (units between boards,
+  2400–4500; longer gaps show more of the course in flight). `foreground: "skis"` or `"car"`
+  adds a first-person view in the bottom 14 % of the frame: then keep every slide's content
+  above that margin (the stage is always behind the slide's elements, so content there would
+  hide the skis or the car, not the other way round). With `circuit`, keep the top 20 % of the
+  first slide free (the start lights sit there) and the top 10 % of the last (the chequered
+  banner). The landscapes are bright: put text on a
+  card or panel (a rounded rectangle at 85–95 % opacity) rather than straight on the scene, and
+  keep one generic racing look: never a real series', circuit's or team's name, logo or livery.
+  Review the stops and the flight (`--stage-t 0.02,0.3,0.5,1.5`): the lights must be red at
+  0.02 and green from 0.05, the props must stand on the ground and pass the camera, the course
+  must run under the boards.
 - **Review the moves too:** `node tools/render.mjs <slug>` shows each page at its stop;
   `node tools/render.mjs <slug> --stage-t 0.5,1.5,2.5` draws frames between stops (a website:
   add `--pages n`). Look at both.

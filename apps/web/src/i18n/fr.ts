@@ -594,6 +594,7 @@ export default {
     'Installé depuis le paquet .deb : le gestionnaire de mises à jour de votre système installe les nouvelles versions.',
   appUpdatesDebManual:
     'Installé depuis le paquet .deb : GladOffice vous signale une nouvelle version et fournit le lien de téléchargement.',
+  appUpdatesStore: 'Mises à jour automatiques via le Microsoft Store',
   appStorageClearCached: 'Effacer les modèles, polices, images et musiques mis en cache',
   appStorageClearCachedWithSize:
     'Effacer les modèles, polices, images et musiques mis en cache (environ {size})',
@@ -661,6 +662,7 @@ export default {
   saveFormat_design_webp: 'WebP animé (.webp)',
   saveFormat_hyperframes: 'Composition HyperFrames (.zip)',
   saveFormat_remotion: 'Projet Remotion (.zip)',
+  saveFormat_astro: 'Projet Astro (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Lié à {document}',
   linkedPictureUpdated: 'Image mise à jour depuis son onglet de modification',
@@ -752,7 +754,10 @@ export default {
     '* Cette police n’est probablement pas sous licence libre. Il vous revient de vérifier que vous avez le droit de l’incorporer.',
   fontEmbedFootnoteDetails:
     'Certaines polices ne peuvent être incorporées que pour la consultation, ou pas du tout. Word et PowerPoint peuvent alors ouvrir le fichier en lecture seule ou ne pas utiliser la police.',
-  fontEmbedSubset: 'Uniquement les caractères utilisés',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Inspecter le document…',
   inspectDocument: 'Inspecter le document',
   hiddenDataInspecting: 'Recherche de données masquées et d’informations personnelles…',

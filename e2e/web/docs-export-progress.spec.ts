@@ -6,7 +6,7 @@
 import { expect, test, type Download, type FrameLocator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
-import { editor, fallbackFileApis } from './helpers'
+import { confirmHtmlExport, editor, fallbackFileApis } from './helpers'
 
 const TEXT = 'Exports carry this sentence'
 
@@ -93,6 +93,7 @@ test.describe('downloads', () => {
 
     next = page.waitForEvent('download', { timeout: 150_000 })
     await fileMenu(frame, 'Export', 'HTML (single file)')
+    await confirmHtmlExport(frame)
     download = await next
     expect(download.suggestedFilename()).toBe('Untitled.html')
     const html = (await bytesOf(download)).toString('utf8')
@@ -101,6 +102,7 @@ test.describe('downloads', () => {
 
     next = page.waitForEvent('download', { timeout: 150_000 })
     await fileMenu(frame, 'Export', 'HTML (website folder .zip)')
+    await confirmHtmlExport(frame)
     download = await next
     expect(download.suggestedFilename()).toMatch(/\.zip$/)
     const site = await JSZip.loadAsync(await bytesOf(download))
@@ -253,6 +255,7 @@ test.describe('slowed File › Export', () => {
       const next = page.waitForEvent('download', { timeout: 300_000 })
       const clicked = Date.now()
       await fileMenu(frame, 'Export', format)
+      if (format.startsWith('HTML')) await confirmHtmlExport(frame)
       const download = await next
       const arrived = Date.now()
       expect(download.suggestedFilename()).toBe(file)
@@ -303,6 +306,7 @@ test('an export that outlasts the click asks once with Save file and writes the 
   })
   const frame = await newDocument(page)
   await fileMenu(frame, 'Export', 'HTML (single file)')
+  await confirmHtmlExport(frame)
   const dialog = page.locator('#save-dialog')
   await expect(dialog).toBeVisible({ timeout: 150_000 })
   await expect(dialog).toContainText('Your file is ready')

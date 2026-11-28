@@ -45,4 +45,4 @@ explained in [office-suite.md](office-suite.md).
   Excel Show Changes <https://support.microsoft.com/excel/get-help-with-show-changes-in-excel>,
   Google Sheets history <https://support.google.com/docs/answer/190843>.
 - GladOffice: `docs/spec/version-history.md`; `docs/spec/editors/spreadsheet.md` and the Sheets AI guide
-  (`set_note` saves Excel legacy comments).
+  (`setNote` saves Excel legacy comments).

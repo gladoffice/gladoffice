@@ -46,7 +46,7 @@ import { verifySheetsResponse } from './response-verify'
 import { SHEETS_RENDER, renderSheet } from './render'
 import { attachmentImagePaths, readAttachmentImages } from './attachment-images'
 import { t } from '../i18n/locale'
-import { canonicalSheetOps } from './op-aliases'
+import { sheetOperationsForEngine } from './op-aliases'
 import basePrompt from './prompts/base.md?raw'
 
 /** The workbook guidance (prompts/base.md) and the dock's own limits. */
@@ -238,7 +238,7 @@ export function createSheetsAgentSurface(
               // deleting sheets, many rows or cells, overwriting cells with content
               // an op under another casing is asked about as the op it stands for
               destructive: async (given: Record<string, unknown>) => {
-                const input = { ...given, operations: canonicalSheetOps(given.operations) }
+                const input = { ...given, operations: sheetOperationsForEngine(given.operations) }
                 return (await refusedBeforeApply(input))
                   ? null
                   : destructiveOperations(input, options.readers())

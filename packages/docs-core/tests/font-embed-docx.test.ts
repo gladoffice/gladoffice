@@ -4,12 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import {
-  deobfuscateOdttf,
-  isSfnt,
-  parseDocx,
-  parseFontTable,
-} from '@gladoffice/docx-engine'
+import { deobfuscateOdttf, isSfnt, parseDocx, parseFontTable } from '@gladoffice/docx-engine'
 import type { EmbedFace, FontEmbedSetting } from '@gladoffice/platform/font-embed'
 import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { embedDocxFonts, obfuscateOdttf, readDocxFontEmbedding } from '../src/font-embed/docx'
@@ -45,8 +40,8 @@ const face = (family: string, style: EmbedFace['style'], bytes: Uint8Array, stor
   bytes,
   stored,
 })
-const ON: FontEmbedSetting = { embed: true, subset: true, families: null }
-const OFF: FontEmbedSetting = { embed: false, subset: true, families: null }
+const ON: FontEmbedSetting = { embed: true, scope: 'characters', families: null }
+const OFF: FontEmbedSetting = { embed: false, scope: 'characters', families: null }
 const text = (parts: Record<string, Uint8Array>, name: string) => strFromU8(parts[name])
 /** byte equality (vitest's deep equality is slow on fonts) */
 const same = (a: Uint8Array | undefined, b: Uint8Array | undefined) =>
@@ -166,7 +161,7 @@ describe('embedDocxFonts', () => {
     expect(text(one, 'word/_rels/fontTable.xml.rels').match(/<Relationship\b/g)).toHaveLength(1)
     expect(readDocxFontEmbedding(zipSync(one)).setting).toEqual({
       embed: true,
-      subset: true,
+      scope: 'characters',
       families: ['Test Sans'],
     })
   })
@@ -203,9 +198,77 @@ describe('embedDocxFonts', () => {
     expect(await embedDocxFonts(plain, [face('Test Sans', 'regular', REGULAR)], OFF)).toBe(plain)
   })
 
+  it('each scope maps to saveSubsetFonts, and Used slices to the GladOfficeFontScope variable', async () => {
+    const settingsOf = async (scope: FontEmbedSetting['scope']) =>
+      text(
+        unzipSync(
+          await embedDocxFonts(sampleDocx(), [face('Test Sans', 'regular', REGULAR)], {
+            ...ON,
+            scope,
+          }),
+        ),
+        'word/settings.xml',
+      )
+    const glyphs = await settingsOf('characters')
+    expect(glyphs).toContain('<w:saveSubsetFonts/>')
+    expect(glyphs).not.toContain('GladOfficeFontScope')
+    const font = await settingsOf('font')
+    expect(font).toContain('<w:embedTrueTypeFonts/>')
+    expect(font).not.toMatch(/saveSubsetFonts|GladOfficeFontScope/)
+    const slices = await settingsOf('slices')
+    expect(slices).not.toContain('saveSubsetFonts')
+    expect(slices).toContain(
+      '<w:docVars><w:docVar w:name="GladOfficeFontScope" w:val="slices"/></w:docVars>',
+    )
+    // turning embedding off drops the variable and the w:docVars it made
+    const sliced = await embedDocxFonts(sampleDocx(), [face('Test Sans', 'regular', REGULAR)], {
+      ...ON,
+      scope: 'slices',
+    })
+    expect(text(unzipSync(await embedDocxFonts(sliced, [], OFF)), 'word/settings.xml')).not.toMatch(
+      /docVar/,
+    )
+    // another program's variables stay
+    const own = sampleDocx({
+      'word/settings.xml': `${DECL}<w:settings xmlns:w="${W}"><w:compat/><w:docVars><w:docVar w:name="Client" w:val="A"/></w:docVars><w:rsids/></w:settings>`,
+      'word/_rels/document.xml.rels': `${DECL}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/settings" Target="settings.xml"/></Relationships>`,
+    })
+    const both = text(
+      unzipSync(
+        await embedDocxFonts(own, [face('Test Sans', 'regular', REGULAR)], {
+          ...ON,
+          scope: 'slices',
+        }),
+      ),
+      'word/settings.xml',
+    )
+    expect(both).toContain(
+      '<w:docVars><w:docVar w:name="Client" w:val="A"/><w:docVar w:name="GladOfficeFontScope" w:val="slices"/></w:docVars><w:rsids/>',
+    )
+  })
+
+  it('a docx reopens with the scope it was saved with', async () => {
+    for (const scope of ['font', 'slices', 'characters'] as const) {
+      const saved = await embedDocxFonts(sampleDocx(), [face('Test Sans', 'regular', REGULAR)], {
+        ...ON,
+        scope,
+      })
+      expect(readDocxFontEmbedding(saved).setting.scope, scope).toBe(scope)
+      // saved again unchanged: the same bytes
+      const { setting, stored } = readDocxFontEmbedding(saved)
+      expect(
+        await embedDocxFonts(
+          saved,
+          stored.map((f) => ({ ...f, stored: true })),
+          setting,
+        ),
+      ).toBe(saved)
+    }
+  })
+
   it('reads a docx without a setting as the default', () => {
     expect(readDocxFontEmbedding(sampleDocx())).toEqual({
-      setting: { embed: false, subset: true, families: null },
+      setting: { embed: false, scope: 'characters', families: null },
       stored: [],
     })
   })
@@ -220,7 +283,7 @@ describe('embedDocxFonts', () => {
       const out = await embedDocxFonts(
         base,
         [face('Test Sans', 'regular', REGULAR), face('Test Sans', 'boldItalic', BOLD)],
-        { embed: true, subset: true, families: ['Test Sans'] },
+        { embed: true, scope: 'characters', families: ['Test Sans'] },
       )
       const settings = text(unzipSync(out), 'word/settings.xml')
       expect(settings).toContain(
@@ -229,6 +292,15 @@ describe('embedDocxFonts', () => {
       // the fixture's theme holds only its fonts
       const problems = await validateOoxml(out)
       expect(problems.filter((p) => p.part !== 'word/theme/theme1.xml')).toEqual([])
+      // Used slices: the variable in w:docVars, after w:compat
+      const sliced = await embedDocxFonts(base, [face('Test Sans', 'regular', REGULAR)], {
+        embed: true,
+        scope: 'slices',
+        families: ['Test Sans'],
+      })
+      expect(text(unzipSync(sliced), 'word/settings.xml')).toContain('<w:compat/><w:docVars>')
+      const sliceProblems = await validateOoxml(sliced)
+      expect(sliceProblems.filter((p) => p.part !== 'word/theme/theme1.xml')).toEqual([])
     },
   )
 })

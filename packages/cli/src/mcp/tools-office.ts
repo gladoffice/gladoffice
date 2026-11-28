@@ -332,7 +332,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         kind: OPS_JSON,
         typed: 'cells',
         description:
-          'JSON array of { "cell": "B2", "sheet"?, "value"? | "formula"?, "style"? }; style takes the format fields of the format_range op',
+          'JSON array of { "cell": "B2", "sheet"?, "value"? | "formula"?, "style"? }; style takes the format fields of the formatRange op',
       },
       {
         key: 'ops',
@@ -456,7 +456,8 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       {
         key: 'transitions',
         kind: 'boolean',
-        description: '.glad video frames: draw transitions (default at rest)',
+        description:
+          ".glad video frames (or a stage deck's, on its video clock): draw transitions and stage moves (default at rest)",
       },
       { key: 'step', kind: 'integer', description: 'ms apart (100)' },
       { key: 'span', kind: 'integer', description: 'ms (600)' },

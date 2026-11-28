@@ -2,11 +2,14 @@
 /**
  * The first template search in All (docs/spec/editors/design.md, Templates › search index;
  * quality.md, Template library): Chromium, a fresh profile per run, the gallery opened at
- * `#/templates` with its cards drawn, then a query typed; the time from the keystrokes until
- * the gallery no longer says "Searching…", and the longest task the page's main thread ran
- * meanwhile. Exits 1 when the median time is over `--max-ms`.
+ * `#/templates` with its cards drawn, then a query typed key by key; the time from the first
+ * keystroke until the first cards show (the first results) and until the gallery no longer
+ * says "Searching…" (all of them), and the longest task the page's main thread ran
+ * meanwhile. `--cpu-throttle 4` slows the page's CPU four times (DevTools' emulation, for a
+ * mid-range laptop). Exits 1 when the median time to all results is over `--max-ms`.
  *
  *   node tools/measure-template-search.mjs <base URL> [--query word] [--runs N] [--max-ms ms]
+ *     [--cpu-throttle rate]
  *
  * Wall-clock time on a loaded machine says little: compare runs on an idle machine, or
  * alternate the builds compared.
@@ -24,35 +27,60 @@ const base = (
 ).replace(/\/?$/, '/')
 const query = option('--query', 'birthday')
 const runs = Number(option('--runs', 3))
-const maxMs = Number(option('--max-ms', 2000))
+const maxMs = Number(option('--max-ms', 3000))
+const throttle = Number(option('--cpu-throttle', 1))
 
 async function measure() {
   const browser = await chromium.launch()
   try {
     const page = await browser.newPage({ viewport: { width: 1366, height: 850 } })
-    await page.goto(`${base}#/templates`)
+    await page.goto(`${base}#/templates`, { timeout: 300_000 })
     const gallery = page.locator('#template-gallery')
-    await gallery.getByTestId('template-card').first().waitFor({ timeout: 120_000 })
-    // the main thread's tasks from here on
+    await gallery.getByTestId('template-card').first().waitFor({ timeout: 300_000 })
+    if (throttle > 1)
+      await (
+        await page.context().newCDPSession(page)
+      ).send('Emulation.setCPUThrottlingRate', {
+        rate: throttle,
+      })
+    // the main thread's tasks from here on, and when the first cards of the search show
     await page.evaluate(() => {
-      const tasks = []
-      Object.assign(globalThis, { __searchTasks: tasks })
+      const state = { tasks: [], first: 0, cleared: false }
+      Object.assign(globalThis, { __search: state })
       new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) tasks.push(entry.duration)
+        for (const entry of list.getEntries()) state.tasks.push(entry.duration)
       }).observe({ type: 'longtask' })
+      const cards = () =>
+        globalThis.document.querySelectorAll('#template-gallery [data-testid="template-card"]')
+          .length
+      const watch = () => {
+        if (!state.cleared) state.cleared = cards() === 0
+        else if (!state.first && cards() > 0) state.first = performance.now()
+        if (!state.first) globalThis.requestAnimationFrame(watch)
+      }
+      state.start = performance.now()
+      globalThis.requestAnimationFrame(watch)
     })
-    const start = Date.now()
-    await gallery.locator('[data-gallery-search]').fill(query)
+    const search = gallery.locator('[data-gallery-search]')
+    await search.focus()
+    await page.keyboard.type(query)
     await page.waitForFunction(
       () =>
         !globalThis.document.querySelector('#template-gallery')?.textContent?.includes('Searching'),
       null,
-      { timeout: 300_000, polling: 50 },
+      { timeout: 600_000, polling: 50 },
     )
-    const ms = Date.now() - start
+    const { start, first, tasks, all } = await page.evaluate(() => ({
+      ...globalThis.__search,
+      all: performance.now(),
+    }))
     const cards = await gallery.getByTestId('template-card').count()
-    const tasks = await page.evaluate(() => /** @type {number[]} */ (globalThis.__searchTasks))
-    return { ms, cards, longestTask: Math.round(Math.max(0, ...tasks)) }
+    return {
+      first: Math.round((first || all) - start),
+      ms: Math.round(all - start),
+      cards,
+      longestTask: Math.round(Math.max(0, ...tasks)),
+    }
   } finally {
     await browser.close()
   }
@@ -63,9 +91,12 @@ for (let run = 0; run < runs; run++) {
   const result = await measure()
   results.push(result)
   console.log(
-    `run ${run + 1}: "${query}" in All answered in ${result.ms} ms, ${result.cards} cards, longest main-thread task ${result.longestTask} ms`,
+    `run ${run + 1}: "${query}" in All, first results ${result.first} ms, all ${result.ms} ms, ${result.cards} cards, longest main-thread task ${result.longestTask} ms`,
   )
 }
-const median = results.map((r) => r.ms).sort((a, b) => a - b)[Math.floor(results.length / 2)]
-console.log(`median ${median} ms (limit ${maxMs} ms)`)
-if (median > maxMs) process.exitCode = 1
+const median = (key) =>
+  results.map((r) => r[key]).sort((a, b) => a - b)[Math.floor(results.length / 2)]
+console.log(
+  `median: first results ${median('first')} ms, all ${median('ms')} ms (limit ${maxMs} ms)`,
+)
+if (median('ms') > maxMs) process.exitCode = 1

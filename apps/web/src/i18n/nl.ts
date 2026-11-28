@@ -594,6 +594,7 @@ export default {
     'Geïnstalleerd vanuit het .deb-pakket: de software-updater van je systeem installeert nieuwe versies.',
   appUpdatesDebManual:
     'Geïnstalleerd vanuit het .deb-pakket: GladOffice meldt een nieuwe versie en geeft de downloadlink.',
+  appUpdatesStore: 'Automatische updates via de Microsoft Store',
   appStorageClearCached: 'Sjablonen, lettertypen, afbeeldingen en muziek in de cache wissen',
   appStorageClearCachedWithSize:
     'Sjablonen, lettertypen, afbeeldingen en muziek in de cache wissen (ongeveer {size})',
@@ -659,6 +660,7 @@ export default {
   saveFormat_design_webp: 'Geanimeerde WebP (.webp)',
   saveFormat_hyperframes: 'HyperFrames-compositie (.zip)',
   saveFormat_remotion: 'Remotion-project (.zip)',
+  saveFormat_astro: 'Astro-project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Gekoppeld aan {document}',
   linkedPictureUpdated: 'Afbeelding bijgewerkt vanuit het bewerkingstabblad',
@@ -750,7 +752,10 @@ export default {
     '* Dit lettertype heeft waarschijnlijk geen open licentie. Je moet zelf nagaan of je het mag insluiten.',
   fontEmbedFootnoteDetails:
     'Sommige lettertypen mogen alleen voor weergave worden ingesloten, andere helemaal niet. Word en PowerPoint kunnen het bestand dan als alleen-lezen openen of het lettertype niet gebruiken.',
-  fontEmbedSubset: 'Alleen de gebruikte tekens',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Document controleren…',
   inspectDocument: 'Document controleren',
   hiddenDataInspecting: 'Zoeken naar verborgen en persoonlijke gegevens…',

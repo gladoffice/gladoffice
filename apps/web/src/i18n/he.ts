@@ -561,6 +561,7 @@ export default {
   appUpdatesMode_off: 'לא לבדוק',
   appUpdatesDebApt: 'הותקן מחבילת ‎.deb‎: מעדכן התוכנה של המערכת מתקין גרסאות חדשות.',
   appUpdatesDebManual: 'הותקן מחבילת ‎.deb‎: GladOffice מודיע על גרסה חדשה ומציג קישור להורדתה.',
+  appUpdatesStore: 'האפליקציה מתעדכנת אוטומטית דרך Microsoft Store',
   appStorageClearCached: 'ניקוי תבניות, גופנים, תמונות ומוזיקה השמורים במטמון',
   appStorageClearCachedWithSize: 'ניקוי תבניות, גופנים, תמונות ומוזיקה השמורים במטמון (כ-{size})',
   appUninstall_nsis:
@@ -624,6 +625,7 @@ export default {
   saveFormat_design_webp: 'WebP מונפש (.webp)',
   saveFormat_hyperframes: 'קומפוזיציית HyperFrames (.zip)',
   saveFormat_remotion: 'פרויקט Remotion (.zip)',
+  saveFormat_astro: 'פרויקט Astro (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'מקושר אל {document}',
   linkedPictureUpdated: 'התמונה עודכנה מכרטיסיית העריכה שלה',
@@ -713,7 +715,10 @@ export default {
     '* סביר שלגופן הזה אין רישיון פתוח. באחריותכם לוודא שיש לכם הרשאה להטביע אותו.',
   fontEmbedFootnoteDetails:
     'גופנים מסוימים מאפשרים הטבעה לצפייה בלבד או אינם מאפשרים הטבעה כלל. במקרים כאלה Word ו־PowerPoint עשויים לפתוח את הקובץ לקריאה בלבד או לא להשתמש בגופן.',
-  fontEmbedSubset: 'רק התווים שבשימוש',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'בדיקת מסמך…',
   inspectDocument: 'בדיקת מסמך',
   hiddenDataInspecting: 'מחפש נתונים מוסתרים ומידע אישי…',

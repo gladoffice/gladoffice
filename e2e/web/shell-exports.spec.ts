@@ -6,7 +6,7 @@
 // opens a picker or starts a download of its own, and the export never becomes a recent
 // file.
 import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
-import { dropFile, editor } from './helpers'
+import { confirmHtmlExport, dropFile, editor } from './helpers'
 import { openPdf } from './pdf-helpers'
 
 type Recorder = Window & {
@@ -182,6 +182,7 @@ test('Docs Export HTML goes through the shell and stays out of recent files', as
     async () => {
       await fileMenu(frame, /^Export$/)
       await frame.getByRole('menuitem', { name: 'HTML (single file)', exact: true }).click()
+      await confirmHtmlExport(frame)
     },
     /\.html$/,
   )

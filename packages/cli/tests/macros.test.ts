@@ -130,7 +130,7 @@ describe('macro-enabled files in the apply commands', () => {
       'apply',
       xlsm,
       '--ops',
-      ops(dir, [{ op: 'set_cell', address: 'A1', value: 'edited' }]),
+      ops(dir, [{ op: 'setCell', address: 'A1', value: 'edited' }]),
       '--json',
     ])
     expect(s.code, s.stdout).toBe(0)

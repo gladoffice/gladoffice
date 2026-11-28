@@ -124,6 +124,7 @@
 
   /** the score area's content box, unzoomed */
   let area = $state({ width: 0, height: 0 })
+  let sized = $state(false) // the area had a size: drawn from then on, also in a hidden tab
   let host: HTMLDivElement
   /** the page: systems are laid out for its width divided by the zoom, so none runs past it */
   const width = $derived(area.width > 0 ? layoutWidth(area.width, zoom) : 0)
@@ -170,14 +171,14 @@
   $effect(() => {
     if (typeof ResizeObserver === 'undefined') {
       area = { width: host.clientWidth || 960, height: host.clientHeight }
+      sized = true
       return
     }
     const observer = new ResizeObserver(([entry]) => {
       // whole pixels, so a sub-pixel change does not lay the score out again
-      area = {
-        width: Math.floor(entry!.contentRect.width),
-        height: Math.floor(entry!.contentRect.height || 0),
-      }
+      const width = Math.floor(entry!.contentRect.width)
+      area = { width, height: Math.floor(entry!.contentRect.height || 0) }
+      if (width > 0) sized = true
     })
     observer.observe(host)
     return () => observer.disconnect()
@@ -1101,241 +1102,242 @@
 >
   <!-- the key summary is the score's description, not a tooltip over the staff -->
   <span id="{uid}-keys" hidden>{platformShortcuts(t('keyboardShortcuts'), lang)}</span>
-  <div class="music-paper" style:zoom style:max-width="{PAGE_MAX / zoom}px">
-    {#if renaming}
-      <input
-        class="music-title music-title-field"
-        value={controller.doc.meta.title}
-        aria-label={t('title')}
-        maxlength="200"
-        use:focusField
-        onkeydown={(event) => {
-          if (event.key !== 'Enter' && event.key !== 'Escape') return
-          event.preventDefault()
-          event.stopPropagation()
-          endRename(event.currentTarget, event.key === 'Escape')
-        }}
-        onblur={(event) => endRename(event.currentTarget, false)}
-      />
-    {:else}
-      <!-- the Song tab's Title field is the keyboard route; a double click is a shortcut -->
-      <h1 class="music-title" ondblclick={() => (renaming = true)}>
-        {controller.doc.meta.title}
-      </h1>
-    {/if}
-    {#if controller.doc.meta.composer}
-      <p class="music-composer">{controller.doc.meta.composer}</p>
-    {/if}
-    {#each systems as system, index (index)}
-      <div class="music-system" data-system={index}>
-        <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <div
-          class="music-system-svg"
-          class:over-head={hoverHead}
-          style:height="{system.spec.height}px"
-          bind:this={targets[index]}
-          onpointerdown={(event) => pointerDown(event, index)}
-          onpointermove={(event) => pointerMove(event, index)}
-          onpointerup={pointerUp}
-          onpointercancel={pointerCancel}
-          onpointerleave={() => {
-            if (!press) {
-              ghost = null
-              hoverHead = false
-            }
+  <!-- drawn once the area has a size, at the fit zoom: never at a guess the fit then moves -->
+  {#if sized}<div class="music-paper" style:zoom style:max-width="{PAGE_MAX / zoom}px">
+      {#if renaming}
+        <input
+          class="music-title music-title-field"
+          value={controller.doc.meta.title}
+          aria-label={t('title')}
+          maxlength="200"
+          use:focusField
+          onkeydown={(event) => {
+            if (event.key !== 'Enter' && event.key !== 'Escape') return
+            event.preventDefault()
+            event.stopPropagation()
+            endRename(event.currentTarget, event.key === 'Escape')
           }}
-          oncontextmenu={(event) => contextMenu(event, index)}
-        ></div>
-        {#if drawn[index]}
-          {#each drawn[index] as bar, b (b)}
-            {@const laid = system.bars[b]}
-            {#if b === 0 && bar.staves.length > 1}
-              {#each bar.staves as staff, k (staff.staff)}
-                {@const track = controller.doc.tracks.find((t) => t.id === staff.track)}
-                {#if system.spec.staves[k]?.label !== false}
-                  <span
-                    class="music-staff-name"
-                    class:editing={staff.track === controller.track}
-                    class:muted={!!track?.mix.mute}
-                    style:left="{bar.x + 10}px"
-                    style:top="{staff.top - 28}px"
-                    >{track ? trackName(track, strings) : t('role_drums')}</span
-                  >
-                {/if}
-              {/each}
-            {/if}
-            {#if laid?.sectionStart}
-              <span class="music-section-name" style:left="{bar.x}px"
-                >{laid.sectionName}{laid.repeatPass && laid.repeatPass > 1
-                  ? ` ${t('repeatPass', { n: laid.repeatPass })}`
-                  : ''}</span
-              >
-            {/if}
-            {#if issuesByBar.has(`${bar.section}:${bar.bar}`)}
-              <span
-                class="music-issue"
-                style:left="{bar.x}px"
-                style:top="{first(bar).top - 6}px"
-                style:width="{bar.width}px"
-                style:height="{bar.staves.at(-1)!.bottom - first(bar).top + 12}px"
-                title={issuesByBar
-                  .get(`${bar.section}:${bar.bar}`)!
-                  .map((i) => formatIssue(i, controller.doc, strings))
-                  .join('\n')}
-              ></span>
-            {/if}
-            {@const preview = previewChords?.get(`${bar.section}:${bar.bar}`)}
-            {#each preview ?? laid?.chords ?? [] as chord (chord.beat)}
-              <button
-                type="button"
-                class="music-chord"
-                data-key="{bar.section}:{bar.bar}:{chord.beat}"
-                onkeydown={(event) => rove(event, '.music-chord')}
-                onfocus={(event) => roved(event, '.music-chord')}
-                class:preview={!!preview}
-                style:left="{beatX(bar, chord.beat)}px"
-                style:top="{chordTop(bar)}px"
-                title={t('editChord')}
-                onclick={(event) =>
-                  onChord(bar.section, bar.bar, chord.beat, {
-                    x: event.clientX,
-                    y: event.clientY,
-                  })}>{chord.symbol}</button
-              >
-            {/each}
-            {@const place = offsets[index]! + b}
-            {#if loopBars && inRange(loopBars, place)}
-              <!-- the loop range: its own band along the top of the bar-number strip -->
-              <span
-                class="music-loop-band"
-                class:start={place === loopBars.from}
-                class:end={place === loopBars.to}
-                style:left="{bar.x}px"
-                style:width="{bar.width}px"
-                title={t('loopBand', { from: loopBars.from + 1, to: loopBars.to + 1 })}
-              ></span>
-            {/if}
-            {#if inRange(bars, place)}
-              <span
-                class="music-bar-selected"
-                style:left="{bar.x}px"
-                style:top="{first(bar).top - 6}px"
-                style:width="{bar.width}px"
-                style:height="{bar.staves.at(-1)!.bottom - first(bar).top + 12}px"
-              ></span>
-            {/if}
-            <button
-              type="button"
-              class="music-bar-number"
-              data-key={place}
-              onkeydown={(event) => rove(event, '.music-bar-number')}
-              onfocus={(event) => roved(event, '.music-bar-number')}
-              class:selected={inRange(bars, place)}
-              class:looped={inRange(loopBars, place)}
-              style:left="{bar.x}px"
-              style:width="{bar.width}px"
-              aria-label={t('barN', { n: place + 1 })}
-              aria-pressed={inRange(bars, place)}
-              onclick={(event) => {
-                if (event.detail !== 0) return
-                onBar(place, event.shiftKey)
-                host.focus()
-              }}
-              onpointerdown={(event) => {
-                if (event.button !== 0) return
-                event.preventDefault()
-                dragging = true
-                onBar(place, event.shiftKey)
-                host.focus()
-                // a touch press opens the bar menu (Bars and sections)
-                clearTimeout(barPress)
-                if (event.pointerType === 'touch') {
-                  const at = { x: event.clientX, y: event.clientY }
-                  barPress = setTimeout(() => onBarMenu(bar.section, bar.bar, at), 500)
-                }
-              }}
-              onpointerup={() => clearTimeout(barPress)}
-              onpointercancel={() => clearTimeout(barPress)}
-              oncontextmenu={(event) => {
-                event.preventDefault()
-                clearTimeout(barPress)
-                onBarMenu(bar.section, bar.bar, { x: event.clientX, y: event.clientY })
-              }}
-              onpointerenter={(event) => {
-                if (dragging && event.buttons & 1) onBar(place, true)
-              }}>{place + 1}</button
-            >
-            {@const staff = editing(bar)}
-            {#each staff?.events ?? [] as e (`${e.voice}:${e.note}`)}
-              {#if staff && selectedSet.has(`${bar.section}:${bar.bar}:${e.voice}:${e.note}`)}
+          onblur={(event) => endRename(event.currentTarget, false)}
+        />
+      {:else}
+        <!-- the Song tab's Title field is the keyboard route; a double click is a shortcut -->
+        <h1 class="music-title" ondblclick={() => (renaming = true)}>
+          {controller.doc.meta.title}
+        </h1>
+      {/if}
+      {#if controller.doc.meta.composer}
+        <p class="music-composer">{controller.doc.meta.composer}</p>
+      {/if}
+      {#each systems as system, index (index)}
+        <div class="music-system" data-system={index}>
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <div
+            class="music-system-svg"
+            class:over-head={hoverHead}
+            style:height="{system.spec.height}px"
+            bind:this={targets[index]}
+            onpointerdown={(event) => pointerDown(event, index)}
+            onpointermove={(event) => pointerMove(event, index)}
+            onpointerup={pointerUp}
+            onpointercancel={pointerCancel}
+            onpointerleave={() => {
+              if (!press) {
+                ghost = null
+                hoverHead = false
+              }
+            }}
+            oncontextmenu={(event) => contextMenu(event, index)}
+          ></div>
+          {#if drawn[index]}
+            {#each drawn[index] as bar, b (b)}
+              {@const laid = system.bars[b]}
+              {#if b === 0 && bar.staves.length > 1}
+                {#each bar.staves as staff, k (staff.staff)}
+                  {@const track = controller.doc.tracks.find((t) => t.id === staff.track)}
+                  {#if system.spec.staves[k]?.label !== false}
+                    <span
+                      class="music-staff-name"
+                      class:editing={staff.track === controller.track}
+                      class:muted={!!track?.mix.mute}
+                      style:left="{bar.x + 10}px"
+                      style:top="{staff.top - 28}px"
+                      >{track ? trackName(track, strings) : t('role_drums')}</span
+                    >
+                  {/if}
+                {/each}
+              {/if}
+              {#if laid?.sectionStart}
+                <span class="music-section-name" style:left="{bar.x}px"
+                  >{laid.sectionName}{laid.repeatPass && laid.repeatPass > 1
+                    ? ` ${t('repeatPass', { n: laid.repeatPass })}`
+                    : ''}</span
+                >
+              {/if}
+              {#if issuesByBar.has(`${bar.section}:${bar.bar}`)}
                 <span
-                  class="music-selected"
-                  class:focus={`${bar.section}:${bar.bar}:${e.voice}:${e.note}` === focusKey}
-                  style:left="{e.box.x - 3}px"
-                  style:top="{Math.min(e.box.y, staff.top) - 3}px"
-                  style:width="{e.box.w + 6}px"
-                  style:height="{Math.max(e.box.y + e.box.h, staff.bottom) -
-                    Math.min(e.box.y, staff.top) +
-                    6}px"
+                  class="music-issue"
+                  style:left="{bar.x}px"
+                  style:top="{first(bar).top - 6}px"
+                  style:width="{bar.width}px"
+                  style:height="{bar.staves.at(-1)!.bottom - first(bar).top + 12}px"
+                  title={issuesByBar
+                    .get(`${bar.section}:${bar.bar}`)!
+                    .map((i) => formatIssue(i, controller.doc, strings))
+                    .join('\n')}
                 ></span>
               {/if}
+              {@const preview = previewChords?.get(`${bar.section}:${bar.bar}`)}
+              {#each preview ?? laid?.chords ?? [] as chord (chord.beat)}
+                <button
+                  type="button"
+                  class="music-chord"
+                  data-key="{bar.section}:{bar.bar}:{chord.beat}"
+                  onkeydown={(event) => rove(event, '.music-chord')}
+                  onfocus={(event) => roved(event, '.music-chord')}
+                  class:preview={!!preview}
+                  style:left="{beatX(bar, chord.beat)}px"
+                  style:top="{chordTop(bar)}px"
+                  title={t('editChord')}
+                  onclick={(event) =>
+                    onChord(bar.section, bar.bar, chord.beat, {
+                      x: event.clientX,
+                      y: event.clientY,
+                    })}>{chord.symbol}</button
+                >
+              {/each}
+              {@const place = offsets[index]! + b}
+              {#if loopBars && inRange(loopBars, place)}
+                <!-- the loop range: its own band along the top of the bar-number strip -->
+                <span
+                  class="music-loop-band"
+                  class:start={place === loopBars.from}
+                  class:end={place === loopBars.to}
+                  style:left="{bar.x}px"
+                  style:width="{bar.width}px"
+                  title={t('loopBand', { from: loopBars.from + 1, to: loopBars.to + 1 })}
+                ></span>
+              {/if}
+              {#if inRange(bars, place)}
+                <span
+                  class="music-bar-selected"
+                  style:left="{bar.x}px"
+                  style:top="{first(bar).top - 6}px"
+                  style:width="{bar.width}px"
+                  style:height="{bar.staves.at(-1)!.bottom - first(bar).top + 12}px"
+                ></span>
+              {/if}
+              <button
+                type="button"
+                class="music-bar-number"
+                data-key={place}
+                onkeydown={(event) => rove(event, '.music-bar-number')}
+                onfocus={(event) => roved(event, '.music-bar-number')}
+                class:selected={inRange(bars, place)}
+                class:looped={inRange(loopBars, place)}
+                style:left="{bar.x}px"
+                style:width="{bar.width}px"
+                aria-label={t('barN', { n: place + 1 })}
+                aria-pressed={inRange(bars, place)}
+                onclick={(event) => {
+                  if (event.detail !== 0) return
+                  onBar(place, event.shiftKey)
+                  host.focus()
+                }}
+                onpointerdown={(event) => {
+                  if (event.button !== 0) return
+                  event.preventDefault()
+                  dragging = true
+                  onBar(place, event.shiftKey)
+                  host.focus()
+                  // a touch press opens the bar menu (Bars and sections)
+                  clearTimeout(barPress)
+                  if (event.pointerType === 'touch') {
+                    const at = { x: event.clientX, y: event.clientY }
+                    barPress = setTimeout(() => onBarMenu(bar.section, bar.bar, at), 500)
+                  }
+                }}
+                onpointerup={() => clearTimeout(barPress)}
+                onpointercancel={() => clearTimeout(barPress)}
+                oncontextmenu={(event) => {
+                  event.preventDefault()
+                  clearTimeout(barPress)
+                  onBarMenu(bar.section, bar.bar, { x: event.clientX, y: event.clientY })
+                }}
+                onpointerenter={(event) => {
+                  if (dragging && event.buttons & 1) onBar(place, true)
+                }}>{place + 1}</button
+              >
+              {@const staff = editing(bar)}
+              {#each staff?.events ?? [] as e (`${e.voice}:${e.note}`)}
+                {#if staff && selectedSet.has(`${bar.section}:${bar.bar}:${e.voice}:${e.note}`)}
+                  <span
+                    class="music-selected"
+                    class:focus={`${bar.section}:${bar.bar}:${e.voice}:${e.note}` === focusKey}
+                    style:left="{e.box.x - 3}px"
+                    style:top="{Math.min(e.box.y, staff.top) - 3}px"
+                    style:width="{e.box.w + 6}px"
+                    style:height="{Math.max(e.box.y + e.box.h, staff.bottom) -
+                      Math.min(e.box.y, staff.top) +
+                      6}px"
+                  ></span>
+                {/if}
+              {/each}
+              {#each staff ? undrawnSelected(bar, staff) : [] as slot (slot.address.note)}
+                {@const x0 = cursorX(bar, slot.start, bar.ticks)}
+                <span
+                  class="music-selected"
+                  class:focus={`${bar.section}:${bar.bar}:${slot.address.voice ?? 1}:${slot.address.note}` ===
+                    focusKey}
+                  style:left="{x0}px"
+                  style:top="{staff!.top - 3}px"
+                  style:width="{Math.max(
+                    12,
+                    cursorX(bar, slot.start + slot.ticks, bar.ticks) - x0 - 4,
+                  )}px"
+                  style:height="{staff!.bottom - staff!.top + 6}px"
+                ></span>
+              {/each}
             {/each}
-            {#each staff ? undrawnSelected(bar, staff) : [] as slot (slot.address.note)}
-              {@const x0 = cursorX(bar, slot.start, bar.ticks)}
-              <span
-                class="music-selected"
-                class:focus={`${bar.section}:${bar.bar}:${slot.address.voice ?? 1}:${slot.address.note}` ===
-                  focusKey}
-                style:left="{x0}px"
-                style:top="{staff!.top - 3}px"
-                style:width="{Math.max(
-                  12,
-                  cursorX(bar, slot.start + slot.ticks, bar.ticks) - x0 - 4,
-                )}px"
-                style:height="{staff!.bottom - staff!.top + 6}px"
-              ></span>
-            {/each}
-          {/each}
-        {/if}
-        {#if ghost?.system === index}
-          <GhostNote g={ghost} />
-        {/if}
-        {#if band?.system === index}
-          <span
-            class="music-band"
-            style:left="{Math.min(band.x0, band.x1)}px"
-            style:top="{Math.min(band.y0, band.y1)}px"
-            style:width="{Math.abs(band.x1 - band.x0)}px"
-            style:height="{Math.abs(band.y1 - band.y0)}px"
-          ></span>
-        {/if}
-        {#if cursor?.system === index}
-          <span
-            class="music-cursor"
-            style:left="{cursor.x}px"
-            style:top="{cursor.top}px"
-            style:height="{cursor.height}px"
-          ></span>
-          <!-- dragging the cursor seeks; the transport's slider is the keyboard way -->
-          <span
-            class="music-cursor-handle"
-            class:grabbed={!!grab}
-            aria-hidden="true"
-            style:left="{cursor.x}px"
-            style:top="{cursor.top}px"
-            style:height="{cursor.height}px"
-            onpointerdown={(event) => grabCursor(event, index)}
-          ></span>
-        {/if}
-        {#if lyricSpot?.system === index}
-          {@render lyricInput?.(lyricSpot)}
-        {/if}
-      </div>
-    {/each}
-    {#if !ready}
-      <p class="music-loading">{t('loadingScore')}</p>
-    {/if}
-  </div>
+          {/if}
+          {#if ghost?.system === index}
+            <GhostNote g={ghost} />
+          {/if}
+          {#if band?.system === index}
+            <span
+              class="music-band"
+              style:left="{Math.min(band.x0, band.x1)}px"
+              style:top="{Math.min(band.y0, band.y1)}px"
+              style:width="{Math.abs(band.x1 - band.x0)}px"
+              style:height="{Math.abs(band.y1 - band.y0)}px"
+            ></span>
+          {/if}
+          {#if cursor?.system === index}
+            <span
+              class="music-cursor"
+              style:left="{cursor.x}px"
+              style:top="{cursor.top}px"
+              style:height="{cursor.height}px"
+            ></span>
+            <!-- dragging the cursor seeks; the transport's slider is the keyboard way -->
+            <span
+              class="music-cursor-handle"
+              class:grabbed={!!grab}
+              aria-hidden="true"
+              style:left="{cursor.x}px"
+              style:top="{cursor.top}px"
+              style:height="{cursor.height}px"
+              onpointerdown={(event) => grabCursor(event, index)}
+            ></span>
+          {/if}
+          {#if lyricSpot?.system === index}
+            {@render lyricInput?.(lyricSpot)}
+          {/if}
+        </div>
+      {/each}
+      {#if !ready}
+        <p class="music-loading">{t('loadingScore')}</p>
+      {/if}
+    </div>{/if}
 </div>
 
 {#if grab && destination}

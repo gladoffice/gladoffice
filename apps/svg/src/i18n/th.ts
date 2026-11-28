@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'จัดกลุ่ม',
   'menu.edit.ungroup': 'ยกเลิกการจัดกลุ่ม',
   'menu.edit.convertToPath': 'แปลงเป็นพาธ',
+  'menu.edit.traceImage': 'แปลงภาพเป็นเวกเตอร์…',
   'menu.edit.cut': 'ตัด',
   'menu.edit.selectAll': 'เลือกทั้งหมด',
   'menu.edit.bringForward': 'นำมาข้างหน้า',
@@ -378,6 +379,10 @@ export default {
     '* ฟอนต์นี้น่าจะไม่มีสัญญาอนุญาตแบบเปิด คุณมีหน้าที่ตรวจสอบว่าคุณมีสิทธิ์ฝังฟอนต์นี้',
   'fontEmbed.starDetails':
     'ฟอนต์บางแบบอนุญาตให้ฝังเพื่อดูเท่านั้นหรือไม่อนุญาตให้ฝังเลย ในกรณีนี้ Word และ PowerPoint อาจเปิดไฟล์ในโหมดอ่านอย่างเดียวหรือไม่ใช้ฟอนต์นั้น',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'ไม่สามารถเปิดไฟล์นั้นได้',
   'toast.importLottieFailed': 'ไม่สามารถนำเข้าไฟล์ Lottie นั้นได้',
@@ -664,6 +669,8 @@ export default {
     'เลือกสี่เหลี่ยมผืนผ้า วงรี รูปหลายเหลี่ยม หรือพาธตั้งแต่สองรายการขึ้นไป ไม่สามารถรวมข้อความ รูปภาพ เส้น และกลุ่มได้',
   'boolean.empty': 'ผลลัพธ์ว่างเปล่า จึงไม่มีการเปลี่ยนแปลง',
   'boolean.loadFailed': 'ไม่สามารถโหลดตัวรวมรูปทรงได้ ลองอีกครั้ง',
+  'trace.loadFailed': 'โหลดเครื่องมือแปลงภาพเป็นเวกเตอร์ไม่ได้ ลองอีกครั้ง',
+  'trace.unreadable': 'ไม่สามารถอ่านภาพนี้ได้ จึงแปลงเป็นเวกเตอร์ไม่ได้',
   'shortcuts.keys.constrainMove': '⇧-ลาก',
   'shortcuts.constrainMove': 'จำกัดการเคลื่อนย้ายให้อยู่ในแกนเดียว',
   'shortcuts.keys.duplicateDrag': '⌥-ลาก',

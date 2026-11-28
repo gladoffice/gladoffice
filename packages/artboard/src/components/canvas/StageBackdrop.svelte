@@ -2,15 +2,17 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { StageShot } from '../../stage/shot'
-  import type { StageKindModule, StageLayer } from '../../stage/kind'
+  import { PHONE_QUERY, type StageKindModule, type StageLayer } from '../../stage/kind'
   import type { Track } from '../../stage/track'
-  import { loadStageKind } from '../../stage/load'
-  import { shotTrack, stageStill } from '../../stage/still'
-  import { setRoadFaces } from '../../stage/road/faces'
+  import { loadStageKindWithArt as loadStageKind } from '../../stage/load-art'
+  import { stageStill } from '../../stage/still'
+  import { stageTrack } from '../../stage/track'
+  import { setStageFaces } from '../../stage/faces'
 
   /**
    * The continuous stage behind a page's elements (docs/spec/slides-stage.md, 2.3): the kind's
-   * still in `still` mode, its live layer at the shot's t otherwise. Loaded with `import()`
+   * still in `still` mode, its live layer at the shot's t otherwise; a kind that shows stills
+   * on phones draws the still at the nearest stop there instead (2.6). Loaded with `import()`
    * only when a host gives PageRenderer a shot; locked, it takes no pointer events.
    */
   let {
@@ -26,21 +28,30 @@
     onlayer?: (layer: StageLayer, kind: StageKindModule, track: Track) => void
   } = $props()
 
-  const frame = $derived(shot.frame ?? { width, height })
-  // primitives: a new shot with the same mode and kind keeps the mounted layer
+  // primitives and the stage's own objects: a new shot with the same stage, stops, size, mode
+  // and kind keeps the mounted layer and its track (a video's preview gives one every frame)
+  const frameWidth = $derived(shot.frame?.width ?? width)
+  const frameHeight = $derived(shot.frame?.height ?? height)
+  const frame = $derived({ width: frameWidth, height: frameHeight })
   const shotMode = $derived(shot.mode)
   const shotLight = $derived(!!shot.light)
   const shotKind = $derived(shot.stage.kind)
-  const track = $derived(shotTrack(shot, frame))
+  const shotStage = $derived(shot.stage)
+  const shotStops = $derived(shot.stops)
+  const track = $derived(stageTrack(shotStage, shotStops, frame))
   let still = $state<string | undefined>()
   let host = $state<HTMLElement>()
   let layer: StageLayer | undefined
+  /** a kind with stills on phones, on a phone: the still at the nearest stop, no live layer */
+  let phoneStills = $state(false)
+  const stills = $derived(shot.mode === 'still' || phoneStills)
 
-  // still mode: the cached picture at t
+  // still mode (and stills on a phone): the cached picture at t (at the nearest stop)
   $effect(() => {
-    if (shot.mode !== 'still' || shot.still) return
+    if (!stills || shot.still) return
+    const at = shot.mode === 'still' ? shot : { ...shot, t: Math.round(shot.t) }
     let live = true
-    stageStill(shot, frame).then(
+    stageStill(at, frame).then(
       (src) => live && (still = src),
       () => {},
     )
@@ -61,6 +72,10 @@
       typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
     void loadStageKind(kindName).then((kind) => {
       if (!live) return
+      phoneStills =
+        !!kind.stillsOnPhone &&
+        (light || (typeof matchMedia === 'function' && matchMedia(PHONE_QUERY).matches))
+      if (phoneStills) return
       const { width: w, height: h } = untrack(() => frame)
       const t = untrack(() => track)
       layer = kind.mount(
@@ -78,35 +93,38 @@
       layer.draw(untrack(() => shot.t))
       // a road in edit mode draws the slides ahead as billboards (3.3)
       const faces = untrack(() => shot.faces)
-      if (faces) setRoadFaces(layer, faces)
+      if (faces) setStageFaces(layer, faces)
       onlayer?.(layer, kind, t)
     })
     return () => {
       live = false
       layer?.destroy()
       layer = undefined
+      phoneStills = false
     }
   })
 
   // an edit of the stage or its stops, a new size, a new t
   $effect(() => {
     const t = track
-    const stage = shot.stage
+    const stage = shotStage
     layer?.update(stage, t)
   })
   // read before the layer is there, so each effect runs again when its value changes
   $effect(() => {
-    const { width: w, height: h } = frame
+    const w = frameWidth
+    const h = frameHeight
     layer?.resize(w, h)
   })
   $effect(() => {
     const t = shot.t
-    layer?.draw(t)
+    const moving = !!shot.moving
+    layer?.draw(t, moving)
   })
   // the slides changed: the billboards are asked for anew
   $effect(() => {
     const faces = shot.faces
-    if (layer && faces) setRoadFaces(layer, faces)
+    if (layer && faces) setStageFaces(layer, faces)
   })
 </script>
 
@@ -118,7 +136,7 @@
   style:height="{frame.height}px"
   bind:this={host}
 >
-  {#if shot.mode === 'still' && (shot.still ?? still)}
+  {#if stills && (shot.still ?? still)}
     <img class="stage-still" alt="" src={shot.still ?? still} draggable="false" />
   {/if}
 </div>

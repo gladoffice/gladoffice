@@ -7,8 +7,9 @@
  * transition, the slides laid out by the kind's planes, the builds held until it arrives), a
  * website page from its scroll. Our own code: no third-party animation library.
  */
-import type { Stage, StageKind } from '../../types-stage'
-import type { StageKindModule, StageLayer } from '../kind'
+import type { Stage } from '../../types-stage'
+import { stageRuntime, type StageRuntime } from '../space/needs'
+import { PHONE_QUERY, type StageKindModule, type StageLayer } from '../kind'
 import { scrollT } from '../driver'
 import { playStageMove } from '../play'
 import { stageTrack, type StageStopRef, type Track } from '../track'
@@ -26,6 +27,10 @@ export interface StageData {
   stills?: string[]
   /** a deck: each stop's slide fill (CSS), painted under the live layer */
   fills?: string[]
+  /** the kind's built-in pictures the export copied, by name (a space's body maps) */
+  assets?: Record<string, string>
+  /** a canvas: each decoration's SVG markup, by its element id (10.4) */
+  art?: Record<string, string>
 }
 
 /** the deck runtime's event on every slide change (export/html/shells.ts DECK_RUNTIME) */
@@ -127,6 +132,7 @@ export function runDeck(kind: StageKindModule, data: StageData, doc: Document = 
     mode: 'show',
     reduced,
     light: lightMode(),
+    ...(data.assets ? { assets: data.assets } : {}),
   })
   const fill = fillHost(stageBox, data)
   // the live layer draws: the slides' stills and fills step aside
@@ -202,6 +208,20 @@ export type ScrollLinked = (
   light: boolean,
 ) => boolean
 
+/**
+ * The scroll at which each section's stop is reached: its top, but the sections whose tops
+ * the page cannot scroll to (the last ones, below the end of the scroll) are spread evenly
+ * between the last top it can reach and the end, so the moves to them play over the page's
+ * last screen instead of all at once at its very end (2.5)
+ */
+export function spreadTops(tops: readonly number[], max: number): number[] {
+  const reach = tops.findIndex((top) => top > max)
+  if (reach < 0) return [...tops]
+  const from = reach > 0 ? tops[reach - 1]! : 0
+  const tail = tops.length - reach
+  return tops.map((top, i) => (i < reach ? top : from + ((max - from) * (i - reach + 1)) / tail))
+}
+
 /** a website page: a sticky backdrop the viewport's size, the camera on the scroll */
 export function runSite(
   kind: StageKindModule,
@@ -222,39 +242,61 @@ export function runSite(
   let max = 0
   const measure = () => {
     max = doc.documentElement.scrollHeight - win.innerHeight
-    tops = sections.map((el) => Math.min(max, el.getBoundingClientRect().top + win.scrollY))
+    tops = spreadTops(
+      sections.map((el) => el.getBoundingClientRect().top + win.scrollY),
+      max,
+    )
   }
   measure()
   const frame = () => ({ width: win.innerWidth, height: win.innerHeight })
   let track: Track = stageTrack(data.stage, data.stops, frame())
-  if (reducedMotion()) {
-    // section stills, cut as each section's top passes the middle of the viewport
-    const cut = () => {
-      const middle = win.scrollY + win.innerHeight / 2
-      let i = 0
-      while (i + 1 < tops.length && tops[i + 1]! <= middle) i++
-      const src = data.stills?.[i]
-      if (still && src && still.getAttribute('src') !== src) still.src = src
-    }
-    win.addEventListener('scroll', cut, { passive: true })
-    win.addEventListener('resize', () => (measure(), cut()))
-    return cut()
+  // section stills, cut as each section's top passes the middle of the viewport: reduced
+  // motion, and a kind that draws no live layer on phones (2.5, Phones)
+  const cut = () => {
+    const middle = win.scrollY + win.innerHeight / 2
+    let i = 0
+    while (i + 1 < tops.length && tops[i + 1]! <= middle) i++
+    const src = data.stills?.[i]
+    if (still && src && still.getAttribute('src') !== src) still.src = src
   }
+  const stillsOnly = () =>
+    reducedMotion() ||
+    (!!kind.stillsOnPhone && typeof matchMedia === 'function' && matchMedia(PHONE_QUERY).matches)
+  let layer: StageLayer | null = null
+  let host: HTMLElement | null = null
   const light = lightMode()
-  const host = layerHost(backdrop, ...size(frame()))
-  const layer: StageLayer = kind.mount(host, data.stage, track, {
-    ...frame(),
-    mode: 'show',
-    reduced: false,
-    light,
-  })
-  linked?.(host, track, tops, max, light)
-  if (still) still.style.visibility = 'hidden'
+  /** the live layer where it plays, the stills where it does not (switched on resize) */
+  const choose = () => {
+    if (stillsOnly()) {
+      layer?.destroy()
+      host?.remove()
+      layer = host = null
+      if (still) still.style.visibility = ''
+      return cut()
+    }
+    if (layer) return
+    host = layerHost(backdrop, ...size(frame()))
+    layer = kind.mount(host, data.stage, track, {
+      ...frame(),
+      mode: 'show',
+      reduced: false,
+      light,
+      ...(data.assets ? { assets: data.assets } : {}),
+      design: {
+        width: data.width,
+        height: data.height,
+        responsive: !!root.querySelector('.artboard-frame[data-responsive]'),
+      },
+    })
+    linked?.(host, track, tops, max, light)
+    if (still) still.style.visibility = 'hidden'
+  }
   let lastScroll = -1
   let movedAt = 0
   let queued = false
   const draw = () => {
     queued = false
+    if (!layer) return cut()
     const scroll = win.scrollY
     if (scroll !== lastScroll) movedAt = performance.now()
     lastScroll = scroll
@@ -274,15 +316,19 @@ export function runSite(
     measure()
     const f = frame()
     track = stageTrack(data.stage, data.stops, f)
-    host.style.width = `${f.width}px`
-    host.style.height = `${f.height}px`
-    layer.resize(f.width, f.height)
-    layer.update(data.stage, track)
-    linked?.(host, track, tops, max, light)
+    choose()
+    if (layer && host) {
+      host.style.width = `${f.width}px`
+      host.style.height = `${f.height}px`
+      layer.resize(f.width, f.height)
+      layer.update(data.stage, track)
+      linked?.(host, track, tops, max, light)
+    }
     request()
   }
   if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(doc.body)
   else win.addEventListener('resize', resize)
+  choose()
   request()
   return layer
 }
@@ -296,11 +342,11 @@ const size = (f: { width: number; height: number }) => [f.width, f.height] as co
 export function startStage(
   kind: StageKindModule,
   linked?: ScrollLinked,
-  name?: StageKind,
+  name?: StageRuntime,
   doc: Document = document,
 ): void {
   for (const { data, root } of readStageBlocks(doc)) {
-    if (name && data.stage.kind !== name) continue
+    if (name && stageRuntime(data.stage) !== name) continue
     if (data.host === 'deck') runDeck(kind, data, doc)
     else runSite(kind, data, doc, linked, root)
   }

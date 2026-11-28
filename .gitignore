@@ -94,6 +94,7 @@ packages/templates/.render/
 /apps/scene3d/src/locales/zh-TW.ts
 /apps/svg/src/i18n/zh-TW.ts
 /apps/svg/src/i18n/optimize/zh-TW.ts
+/apps/svg/src/i18n/trace/zh-TW.ts
 /packages/ui/src/command-search/locales/zh-TW.ts
 /packages/ui/src/latex-errors/locales/zh-TW.ts
 /packages/ui/src/command-search/aliases/artboard/zh-TW.ts
@@ -123,6 +124,7 @@ packages/templates/.render/
 /packages/ai-web/src/agent-panel-sheets-preset-locales/zh-TW.ts
 /packages/ai-web/src/locales/zh-TW.ts
 /packages/artboard/src/i18n/locales/zh-TW.ts
+/packages/artboard/src/stage/space/city-names/zh-TW.ts
 /packages/cutout/src/locales/zh-TW.ts
 /apps/sheets/src/chrome/shortcuts/locales/zh-TW.ts
 /apps/pdf/src/app/shortcuts/locales/zh-TW.ts

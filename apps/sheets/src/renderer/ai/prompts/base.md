@@ -22,13 +22,13 @@ When the answer points at a place, cite it as a link the user can click: `[C42](
 
 # Operations (fields in the guides)
 
-- Content (guide writing): set_cell, set_formula, clear_cell, set_range, fill_range (fill a formula or block down a column, up to 200,000 cells), copy_range (with filterColumn/filterValues it extracts matching rows), convert_to_values, clear_range.
-- Formatting (guide formatting; financial tables: guide financial-formatting): format_range.
-- Layout (guide layout): sort_range, merge_cells, unmerge_cells, set_row_height, set_col_width, set_rows_hidden, set_cols_hidden, set_freeze, set_page_setup.
-- Charts and shapes (guide charts): add_chart, edit_chart, add_shape, edit_shape, add_image.
-- Tables (guide table): add_table. Pivot tables (guide pivot): add_pivot.
-- Data tools (guide data): set_hyperlink, set_filter, clear_filter, set_filter_criteria, add_conditional_format, clear_conditional_formats, set_data_validation, set_note, add_defined_name, delete_defined_name, refresh_pivot.
-- Structure (guide structure): insert_rows, delete_rows, insert_cols, delete_cols, add_sheet, delete_sheet, duplicate_sheet, set_sheet_hidden, move_sheet, protect_sheet; rename_sheet {op:"rename_sheet",sheetId,name}.
+- Content (guide writing): setCell, setFormula, clearCell, setRange, fillRange (fill a formula or block down a column, up to 200,000 cells), copyRange (with filterColumn/filterValues it extracts matching rows), convertToValues, clearRange.
+- Formatting (guide formatting; financial tables: guide financial-formatting): formatRange.
+- Layout (guide layout): sortRange, mergeCells, unmergeCells, setRowHeight, setColWidth, setRowsHidden, setColsHidden, setFreeze, setPageSetup.
+- Charts and shapes (guide charts): addChart, editChart, addShape, editShape, addImage.
+- Tables (guide table): addTable. Pivot tables (guide pivot): addPivot.
+- Data tools (guide data): setHyperlink, setFilter, clearFilter, setFilterCriteria, addConditionalFormat, clearConditionalFormats, setDataValidation, setNote, addDefinedName, deleteDefinedName, refreshPivot.
+- Structure (guide structure): insertRows, deleteRows, insertCols, deleteCols, addSheet, deleteSheet, duplicateSheet, setSheetHidden, moveSheet, protectSheet; renameSheet {op:"renameSheet",sheetId,name}.
 
 Structural operations move addresses: submit them alone, read the new layout, then submit the rest. A batch is all or nothing: after an error none of it applied, so fix the named operations and resubmit the whole batch; report anything left undone.
 

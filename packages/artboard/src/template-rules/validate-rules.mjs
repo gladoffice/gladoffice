@@ -1589,7 +1589,7 @@ export function validatePages(
         message: `page ${f.page}#${f.id}: pulled ${-f.margin} px up into the text above it (${f.prev}), its ink may cover that text; run node tools/no-negative-text-gap.mjs ${t.id} --write`,
       })
   // a website template's bands, title and alt texts (template-semantics.md, Semantic websites)
-  if (kind === 'site' && requireRoles) semanticChecks(t.pages, errors, warnings)
+  if (kind === 'site' && requireRoles) semanticChecks(t.pages, errors)
   return { errors, warnings }
 }
 

@@ -3,7 +3,7 @@ id: buildings-td-house-small-pixel
 name: Small cottage
 tags: cottage, chimney, flowerbox, timber, roof, house
 category: buildings
-view: top-down
+view: top
 grid: 48x48
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

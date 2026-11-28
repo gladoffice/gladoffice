@@ -101,6 +101,29 @@ describe('the 3D object layer', () => {
     expect(host.children).toHaveLength(0)
   })
 
+  it("a hidden poster stays hidden under an exported page's img{display:block}", async () => {
+    // the export's reset (export/html/shells.ts) beats the hidden attribute: two objects, the
+    // poster at another pose under the live one (owner report, 2026-11-27)
+    const style = document.head.appendChild(document.createElement('style'))
+    style.textContent = 'img{display:block}'
+    const host = document.body.appendChild(document.createElement('div'))
+    const doc = deck()
+    const layer = kind.mount(host, doc.stage!, trackOf(doc), {
+      width: 1600,
+      height: 900,
+      mode: 'show',
+      reduced: false,
+      light: false,
+    })
+    await layer.ready
+    const img = host.querySelector<HTMLImageElement>('img[data-stage-model-poster]')!
+    expect(img.getAttribute('src')).toBeNull()
+    // inline, so no page CSS shows it (jsdom's cascade lets [hidden] win either way)
+    expect(img.style.display).toBe('none')
+    layer.destroy()
+    style.remove()
+  })
+
   it('stills are the stop posters; the slides cross-fade over the first and last 40 %', async () => {
     const doc = deck()
     const track = trackOf(doc)

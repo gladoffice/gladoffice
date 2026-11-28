@@ -588,6 +588,7 @@ export default {
     'Установлено из пакета .deb: новые версии устанавливает средство обновления ПО вашей системы.',
   appUpdatesDebManual:
     'Установлено из пакета .deb: GladOffice сообщит о новой версии и даст ссылку для её скачивания.',
+  appUpdatesStore: 'Приложение обновляется автоматически через Microsoft Store',
   appStorageClearCached: 'Очистить кэш шаблонов, шрифтов, изображений и музыки',
   appStorageClearCachedWithSize:
     'Очистить кэш шаблонов, шрифтов, изображений и музыки (около {size})',
@@ -654,6 +655,7 @@ export default {
   saveFormat_design_webp: 'Анимированный WebP (.webp)',
   saveFormat_hyperframes: 'Композиция HyperFrames (.zip)',
   saveFormat_remotion: 'Проект Remotion (.zip)',
+  saveFormat_astro: 'Проект Astro (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Связано с {document}',
   linkedPictureUpdated: 'Изображение обновлено из вкладки редактирования',
@@ -745,7 +747,10 @@ export default {
     '* Вероятно, у этого шрифта нет открытой лицензии. Вы сами должны убедиться, что у вас есть право его внедрять.',
   fontEmbedFootnoteDetails:
     'Некоторые шрифты можно внедрять только для просмотра, а некоторые нельзя внедрять совсем. В таких случаях Word и PowerPoint могут открыть файл только для чтения или не использовать шрифт.',
-  fontEmbedSubset: 'Только используемые символы',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Проверить документ…',
   inspectDocument: 'Проверка документа',
   hiddenDataInspecting: 'Поиск скрытых и персональных данных…',

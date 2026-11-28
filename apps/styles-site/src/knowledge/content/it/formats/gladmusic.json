@@ -23,7 +23,7 @@
     },
     {
       "label": "Versioni",
-      "value": "Una versione, schema 1"
+      "value": "Una versione, schema 2"
     },
     {
       "label": "Specifica",
@@ -84,35 +84,19 @@
     "rows": [
       {
         "label": "GLADMUSIC",
-        "cells": [
-          "Sì",
-          "Sì",
-          "Sì"
-        ]
+        "cells": ["Sì", "Sì", "Sì"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Sì",
-          "No",
-          "No"
-        ]
+        "cells": ["Sì", "No", "No"]
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Sì, come eseguite",
-          "No",
-          "Solo numeri di programma"
-        ]
+        "cells": ["Sì, come eseguite", "No", "Solo numeri di programma"]
       },
       {
         "label": "ABC",
-        "cells": [
-          "Sì",
-          "No",
-          "Solo numeri di programma"
-        ]
+        "cells": ["Sì", "No", "Solo numeri di programma"]
       }
     ]
   },
@@ -130,10 +114,5 @@
       "a": "Ogni file indica la versione del formato che usa. Se la versione principale è più recente, il file non si apre e un messaggio invita ad aggiornare GladOffice. Se è più recente solo la versione secondaria, il file si apre in sola lettura, senza gli elementi che la vecchia app non riconosce. Per modificarlo, salva una copia con «Salva con nome». Così non rischi di sovrascrivere l’originale perdendo dati."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/abc",
-    "formats/glad"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/abc", "formats/glad"]
 }

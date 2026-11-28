@@ -14,6 +14,7 @@ import { model3dProblem } from '../model3d/glad'
 import { FORM_CONTROLS } from '../types'
 import { CHART_TYPES } from '../chart/data'
 import {
+  GLAD_FORMAT,
   GLAD_SCHEMA_VERSION,
   GLAD_EMBED_KINDS,
   GLAD_MEDIA_KINDS,
@@ -23,7 +24,10 @@ import {
 type Json = Record<string, unknown>
 const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v)
 
-const DOC = new Set(DOC_FIELDS)
+// `format` is checked and dropped by checkSchemaAndFields; the editor's in-memory edit stamps
+// are not fields of the format, ignored when a model's own JSON
+// has them (docs/spec/editors/design.md, No save times); the reader sets them to 0
+const DOC = new Set([...DOC_FIELDS, 'format', 'createdAt', 'updatedAt'])
 const PAGE = new Set(PAGE_FIELDS)
 const ELEMENT = new Map(Object.entries(ELEMENT_FIELDS).map(([type, keys]) => [type, new Set(keys)]))
 
@@ -98,6 +102,9 @@ export function checkSchemaAndFields(
       `This design was made with a newer GladOffice (file schema ${d.schema}; this version reads ${GLAD_SCHEMA_VERSION}). Update GladOffice to open it.`,
     )
   if (d.schema !== GLAD_SCHEMA_VERSION) fail(`schema is not ${GLAD_SCHEMA_VERSION}`)
+  // the kind string, checked and not kept (absent in a file from before Alpha)
+  if (d.format !== undefined && d.format !== GLAD_FORMAT) fail(`format is not "${GLAD_FORMAT}"`)
+  delete d.format
   const field = strayField(d)
   if (field) fail(`unknown field ${where(field)}; another tool's data belongs in "extensions"`)
 }

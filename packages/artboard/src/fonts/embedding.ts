@@ -6,7 +6,6 @@
  * Loaded on use (Save As, Document properties, a save that embeds), never in a first open.
  */
 import {
-  DEFAULT_FONT_EMBED_SETTING,
   sameFontEmbedSetting,
   type EmbedFace,
   type FaceStyle,
@@ -16,19 +15,12 @@ import {
 } from '@gladoffice/platform/font-embed'
 import type { editor as editorStore } from '../store/editorStore.svelte'
 import type { ArtboardDocument } from '../types'
-import type { DocFonts } from '../types-fonts'
 import { usage } from './embed'
 import { storedFaces } from './deck-fonts'
-import { docFontsOf } from '../export/glad-fonts'
+import { docFontsOf, gladFontSetting } from '../export/glad-fonts'
 
 /** the artboard editor's store, as components hold it */
 type Editor = Pick<typeof editorStore, 'documentNow' | 'mapDocument' | 'dirty'>
-
-/** the stored setting of a document; none stored: off, subset, the default choice */
-export const settingOf = (fonts: DocFonts | undefined): FontEmbedSetting =>
-  fonts
-    ? { embed: fonts.embed, subset: fonts.subset ?? true, families: fonts.families ?? null }
-    : { ...DEFAULT_FONT_EMBED_SETTING }
 
 /** a weight drawn as PowerPoint's and Word's bold */
 const styleOf = (weight: number, italic: boolean): FaceStyle =>
@@ -53,7 +45,10 @@ export function fontUses(doc: ArtboardDocument): FontUse[] {
 export async function fontEmbedState(editor: Pick<Editor, 'documentNow'>): Promise<FontEmbedState> {
   const doc = editor.documentNow
   const { fontEmbedRows } = await import('@gladoffice/fonts/embed')
-  return { rows: await fontEmbedRows(fontUses(doc), storedFaces()), setting: settingOf(doc.fonts) }
+  return {
+    rows: await fontEmbedRows(fontUses(doc), storedFaces()),
+    setting: gladFontSetting(doc.fonts),
+  }
 }
 
 /**
@@ -61,7 +56,7 @@ export async function fontEmbedState(editor: Pick<Editor, 'documentNow'>): Promi
  * document, so it is unsaved, but not an undo step.
  */
 export function setFontEmbedSetting(editor: Editor, setting: FontEmbedSetting): void {
-  if (sameFontEmbedSetting(settingOf(editor.documentNow.fonts), setting)) return
+  if (sameFontEmbedSetting(gladFontSetting(editor.documentNow.fonts), setting)) return
   editor.mapDocument(
     (doc) => {
       doc.fonts = docFontsOf(setting, [])
@@ -81,7 +76,7 @@ async function facesFor(doc: ArtboardDocument, setting: FontEmbedSetting): Promi
 /** The document as a `.glad` save writes it: its setting with the faces it chooses. */
 export async function gladWithFonts(doc: ArtboardDocument): Promise<ArtboardDocument> {
   if (!doc.fonts) return doc
-  const setting = settingOf(doc.fonts)
+  const setting = gladFontSetting(doc.fonts)
   return { ...doc, fonts: docFontsOf(setting, await facesFor(doc, setting)) }
 }
 
@@ -92,7 +87,7 @@ export async function gladWithFonts(doc: ArtboardDocument): Promise<ArtboardDocu
  */
 export async function pptxWithFonts(bytes: Uint8Array, doc: ArtboardDocument): Promise<Uint8Array> {
   if (!doc.fonts) return bytes
-  const setting = settingOf(doc.fonts)
+  const setting = gladFontSetting(doc.fonts)
   const [{ embedPptxFonts }, faces] = await Promise.all([
     import('../pptx/embed-fonts'),
     facesFor(doc, setting),

@@ -16,9 +16,9 @@ anywhere. The loop is the other domains' loop: read → guide → apply → chec
 | `music_read`           | `music read <file> [--section id]`                                                                                                            | A one-line summary (title, tempo, key, meter, sections, bars, tracks, seconds, issues) and the score text the in-app AI reads (`scoreText`, now in `music-core`)                                                                                                                                                                                                                                                                                                                         |
 | `music_apply`          | `music apply <file> --ops <file\|-> [--dry-run] [--out p] [--force]`                                                                          | One atomic batch of `applyMusicOps`: every op of the catalog; a rejected op answers the other `*_apply` tools' envelope (`op N (name) rejected: …`, `detail.failures`, `detail.batch`, `reason`, `suggestion`); `detail.check` counts the checker's findings after the batch                                                                                                                                                                                                             |
 | `music_check`          | `music check <file>`                                                                                                                          | `checkScore` as the shared check envelope (`issues[]` with `code`, `level`, `path` "section a bar 3", `message`; `counts`; `checks`); a file that does not parse is one `parse` error                                                                                                                                                                                                                                                                                                    |
-| `music_create`         | `music create --out <p> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G \| Am F"] [--style s] [--abc f]`                         | A new song from the editor's starter (`apps/music/src/starter.ts`): eight bars C–G–Am–F twice, or the given chords (one bar per chord, or bars split by `\|` with their chords spread over the beats); key, tempo and meter through `set_global`; `style` is `pop` (the starter's band), `ballad`, `ambient` or `piano`, each an op batch on the starter; or the song from ABC notation (`--abc`)                                                                                        |
+| `music_create`         | `music create --out <p> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G \| Am F"] [--style s] [--abc f]`                         | A new song from the editor's starter (`apps/music/src/starter.ts`): eight bars C–G–Am–F twice, or the given chords (one bar per chord, or bars split by `\|` with their chords spread over the beats); key, tempo and meter through `setGlobal`; `style` is `pop` (the starter's band), `ballad`, `ambient` or `piano`, each an op batch on the starter; or the song from ABC notation (`--abc`)                                                                                         |
 | `music_render`         | `music render <file> --out <p> [--format f] [--bits 16\|24] [--start s] [--end s]`                                                            | Audio rendered with the editor's synthesizer and master: WAV 16/24-bit, MP3 (the editor's `rusty_mp3` WASM through audio-core's `encodeAudio`, the encode path the app's export uses; stereo CBR 192 kbit/s, or `kbps` where `renderMusic` is given one), FLAC 24-bit (16 with `--bits 16`), and the score as PDF, SVG or PNG (Score PDF and image; `--no-accompaniment` leaves the auto tracks out). `detail` has seconds, sample rate, peak and RMS in dBFS for audio, pages for a PDF |
-| `music_harmonize`      | `music harmonize <file> --section id [--bar n] [--to-bar n] [--track id] [--voice n]`                                                         | `suggestChords`: one chord per slot with its degree, score and up to three alternatives; nothing is written (`harmonize` and `set_chord` ops apply them)                                                                                                                                                                                                                                                                                                                                 |
+| `music_harmonize`      | `music harmonize <file> --section id [--bar n] [--to-bar n] [--track id] [--voice n]`                                                         | `suggestChords`: one chord per slot with its degree, score and up to three alternatives; nothing is written (`harmonize` and `setChord` ops apply them)                                                                                                                                                                                                                                                                                                                                  |
 | `music_library_search` | `music search [query] [--style l] [--mood l] [--use l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--limit n] [--lang x]` | The library view's search and filters (`queryLibrary`, music-library.md › Agent tools): lists are comma-separated, a piece matching any value of each                                                                                                                                                                                                                                                                                                                                    |
 | `music_library_open`   | `music open <id> --out <p> [--force]`                                                                                                         | Copies a library piece into a new `.gladmusic`                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `convert`              | `convert <file> --to musicxml\|mid\|abc\|gladmusic`                                                                                           | `.gladmusic` → MusicXML (`.musicxml`), MIDI (`.mid`) or ABC (`.abc`); `.musicxml`, `.mxl`, `.xml`, `.mid`, `.midi`, `.abc` → `.gladmusic`. The import or export report is `detail.report` and a `music_deviations` warning                                                                                                                                                                                                                                                               |
@@ -116,15 +116,15 @@ from the score's start.
   - An anchor off the grid (a `hit` or `stop`, such as a lock-up at 11.9467 s): the bar before
     it slows (a ritardando bar: its tempo is computed so the next bar line lands on the
     anchor), and the grid goes on from it. `silenceBefore` (s) puts a rest bar of that length
-    right before the anchor; its section gets `set_section_mix {cutTails: true}` so the
-    gap is silent (Format › set_section_mix), and with `file` the score's auto tracks rest
-    there (`set_track_pattern {pattern: null}`), since they would go on with the chord. On the grid within 2 ms, a span's tempo is set so
+    right before the anchor; its section gets `setSectionMix {cutTails: true}` so the
+    gap is silent (Format › setSectionMix), and with `file` the score's auto tracks rest
+    there (`setTrackPattern {pattern: null}`), since they would go on with the chord. On the grid within 2 ms, a span's tempo is set so
     its bar lines are exact.
   - The answer: `pulse`, `tempo`, per bar its number, section, start and end seconds, time
     signature, grouping, tempo, `rest` and `rit` flags and its anchors (`beat`: the eighth of
     the bar, from 1; `group`: the group it starts, or none; `errorMs`), and `ops`: the
     `music_apply` batch that writes the plan as new sections (`cue1`, `gap1`, `cue2`… or the
-    next free ids; bars added, `set_bar` time signature and tempo where they change, the form
+    next free ids; bars added, `setBar` time signature and tempo where they change, the form
     set to them; the score's other sections stay in the file, out of the form). Without
     `file` the ops are for a new score (`music_create`); with `apply` (and `file`) they are
     applied as one atomic batch (all ops or none), in place or to `out`, and `detail.check` counts the
@@ -143,7 +143,7 @@ from the score's start.
   7 s with the reverb tail; `tail: true` (`--tail`) keeps the release and reverb tail as
   before. `end` renders exactly to that second, as before.
 - **`music_apply` cascades and quiet.** An op rejected only because an earlier op of the batch
-  was rejected (it names a track or section id the earlier `add_track`, `add_section` or
+  was rejected (it names a track or section id the earlier `addTrack`, `addSection` or
   `duplicate_*` op would have made) is not reported on its own: the root failure says
   `N later ops refer to it` with their indexes (`dependents`), and `detail.batch` still
   counts them as failed. `quiet: true` (`--quiet`) leaves out `detail.records` (one line per
@@ -279,24 +279,24 @@ Decided by the owner, not built yet:
 
 ## Acceptance (test names)
 
-- `music ops add_track adds notes and auto tracks with their role's defaults`
-- `music ops add_track and duplicate_track respect the track limit`
-- `music ops delete_track removes its notes and overrides and keeps one track`
-- `music ops duplicate_track copies notes, overrides, instrument and mix`
-- `music ops move_track reorders the tracks`
-- `music ops set_track_name renames a track, trims the name and rejects a blank one`
-- `music ops set_track_name is one undoable step and keeps the track's id, notes and sound`
-- `set_track_clef sets, clears and rejects a clef`
+- `music ops addTrack adds notes and auto tracks with their role's defaults`
+- `music ops addTrack and duplicateTrack respect the track limit`
+- `music ops deleteTrack removes its notes and overrides and keeps one track`
+- `music ops duplicateTrack copies notes, overrides, instrument and mix`
+- `music ops moveTrack reorders the tracks`
+- `music ops setTrackName renames a track, trims the name and rejects a blank one`
+- `music ops setTrackName is one undoable step and keeps the track's id, notes and sound`
+- `setTrackClef sets, clears and rejects a clef`
 - `a track without a clef takes it from its notes or its instrument's range`
 - `MusicXML writes and reads each track's clef`
 - `ABC writes and reads a voice's clef`
-- `set_chord writes the root and the bass in upper case`
+- `setChord writes the root and the bass in upper case`
 - `music names translate default and standard part names with their numbers and keep typed names`
 - `music names translate the instrument names of renamed library tracks`
 - `music e2e renames a track in its header and its settings, with undo, redo, save and reload`
 - `music e2e a renamed track exports its name to MIDI and MusicXML`
-- `music ops freeze_track writes the arranger's events and renders bit-identically`
-- `music ops freeze_track rejects off-grid events and bars that differ between passes`
+- `music ops freezeTrack writes the arranger's events and renders bit-identically`
+- `music ops freezeTrack rejects off-grid events and bars that differ between passes`
 - `music arrange plays a blended chord as one event`
 - `music arrange arpeggio never plays the same pitch twice in its pool`
 - `music file round-trips lyrics and blended chords`
@@ -307,35 +307,35 @@ Decided by the owner, not built yet:
 - `music clipboard cut is a copy and a delete in one undoable batch`
 - `music clipboard payload is versioned JSON and rejects other payloads`
 - `music clipboard writes and reads a MusicXML fragment`
-- `music ops set_bar_notes writes a melody across bars from compact text`
-- `music ops set_bar_notes writes one voice and keeps the others`
-- `music ops set_bar_notes pads a short bar with rests`
-- `music ops set_bar_notes refuses an overfull bar and says how many beats are free`
-- `music ops set_bar_notes refuses a bad pitch, duration or mark with field, expected and got`
-- `set_bar_notes reads the file grammar's examples, velocities and partial ties`
-- `set_bar_notes refuses a voice segment with the voice option`
-- `music ops set_bar_notes refuses text past the section's end`
+- `music ops setBarNotes writes a melody across bars from compact text`
+- `music ops setBarNotes writes one voice and keeps the others`
+- `music ops setBarNotes pads a short bar with rests`
+- `music ops setBarNotes refuses an overfull bar and says how many beats are free`
+- `music ops setBarNotes refuses a bad pitch, duration or mark with field, expected and got`
+- `setBarNotes reads the file grammar's examples, velocities and partial ties`
+- `setBarNotes refuses a voice segment with the voice option`
+- `music ops setBarNotes refuses text past the section's end`
 - `music_read prints each bar's events as the file writes them`
-- `music score text round-trips through set_bar_notes over the test fixtures`
-- `music score text round-trips through set_bar_notes over library pieces`
+- `music score text round-trips through setBarNotes over the test fixtures`
+- `music score text round-trips through setBarNotes over library pieces`
 - `music ops paste takes note names and duration strings in a clip`
 - `music ops paste refuses a bad note name in a clip with field, expected and got`
-- `music_apply set_bar_notes round-trips the library pieces' bars` (packages/cli/tests/music-notes.test.ts)
-- `music ops move_notes moves pitches diatonically and chromatically, spelled in the key`
-- `music ops move_notes moves an onset within the bar`
-- `music ops delete_note with a pitch removes one pitch of a chord`
-- `music ops move_notes with a pitch moves one pitch of a chord`
+- `music_apply setBarNotes round-trips the library pieces' bars` (packages/cli/tests/music-notes.test.ts)
+- `music ops moveNotes moves pitches diatonically and chromatically, spelled in the key`
+- `music ops moveNotes moves an onset within the bar`
+- `music ops deleteNote with a pitch removes one pitch of a chord`
+- `music ops moveNotes with a pitch moves one pitch of a chord`
 - `music lyrics split a phrase on spaces, hyphens and melismas`
-- `music ops set_lyric and set_lyrics write verses and skip rests and tied notes`
+- `music ops setLyric and setLyrics write verses and skip rests and tied notes`
 - `musicxml imports and exports lyrics with verses, syllabic and extend`
 - `music harmonizer gives Twinkle Twinkle I, IV-I, IV-I, V-I`
 - `music harmonizer ends Ode to Joy with a half cadence and an authentic cadence`
 - `music harmonizer harmonizes a minor tune with i, iv, V and i`
 - `music harmonizer is deterministic and scores its alternatives`
 - `music ops harmonize replaces the chords of the range in one step`
-- `music ops transpose_piece moves every note, chord symbol and key`
-- `music ops transpose_piece spells the new key with the fewest accidentals`
-- `music ops transpose_piece leaves drum-voice notes tracks and rejects pitches out of range`
+- `music ops transposePiece moves every note, chord symbol and key`
+- `music ops transposePiece spells the new key with the fewest accidentals`
+- `music ops transposePiece leaves drum-voice notes tracks and rejects pitches out of range`
 - `music metronome clicks each beat, accents beat 1 and follows tempo changes`
 - `music metronome counts in one or two bars at the opening tempo and meter`
 - `music metronome clicks dotted quarters in 6/8 and counts a pickup back from its end`
@@ -411,7 +411,7 @@ Decided by the owner, not built yet:
 - `music arrange places mid-bar tempo changes`
 - `music arrange raises espressivo and accents marcato until the next dynamic or 8 bars`
 - `music check reports an open slur`
-- `music ops set_expression sets and clears schema 3 marks`
+- `music ops setExpression sets and clears schema 3 marks`
 - `music ops transpose moves ornament auxiliaries`
 - `music synth plays pizzicato short and plucked`
 - `music synth enters slurred string notes without a new attack`
@@ -529,8 +529,8 @@ Decided by the owner, not built yet:
 - `music ops make and remove a triplet`
 - `music ops change a duration inside a tuplet within the group`
 - `music ops insert and delete a grace note without bar time`
-- `music ops set_bar changes the time signature and re-fills the bars it governs`
-- `music ops set_expression sets and clears marks`
+- `music ops setBar changes the time signature and re-fills the bars it governs`
+- `music ops setExpression sets and clears marks`
 - `music check reports a voice that is not full, a dangling grace note and an open hairpin`
 - `music arrange plays a triplet in the time of two`
 - `music arrange expands repeats and voltas`
@@ -549,7 +549,7 @@ Decided by the owner, not built yet:
 - `music parse refuses an unknown field and names its path`
 - `music file round-trips extensions byte-identically at the envelope, track and section`
 - `music parse refuses extensions that are not a JSON object`
-- `music ops carry extensions through and duplicate_section and duplicate_track copy them`
+- `music ops carry extensions through and duplicateSection and duplicateTrack copy them`
 - `music schema file matches the zod schema`
 - `music ops keep every bar exactly full`
 - `music ops transpose diatonically within the key`
@@ -575,7 +575,7 @@ Decided by the owner, not built yet:
 - `music master compression renders deterministically and equals partial and incremental renders`
 - `music master compression off is bit-identical to the schema 3 chain`
 - `music file writes compression only when it is stored`
-- `music ops set_master stores compression only when it is not the default`
+- `music ops setMaster stores compression only when it is not the default`
 - `music import mix spreads a string quartet like the stage`
 - `music import mix keeps a solo piano centred and voice with piano close`
 - `music import mix seats mixed ensembles, lowers inner voices and the bass`

@@ -6,7 +6,7 @@ import { createDocument, createPage, createShape } from '../../utils/factory'
 import { frameTime, pageFrames, planVideo, videoAt } from './plan'
 import { frameScene, type PageMeta } from './scene'
 import { drawFrame, type Ctx2D, type DrawnPage, type Picture } from './draw'
-import { planeMatrix, stagePlanes } from './stage'
+import { planeMatrix, stageDrive, stagePlanes } from './stage'
 
 const page = (): Page => ({ ...createPage(), elements: [createShape({ x: 100, y: 100 })] })
 
@@ -102,6 +102,52 @@ describe('the stage in a video export', () => {
     // the slide after the move rests on its own stop
     expect(frameScene(plan, 4500, input, 0, planes)[0]!.under!.t).toBe(1)
     expect(frameTime(45, 10)).toBe(4500)
+  })
+
+  it('a video with a stage exports frames whose scene changes show the move', async () => {
+    const doc = strip({ ...deck(), kind: 'video' })
+    for (const p of doc.pages) p.advanceAfter = 3000
+    // the scene's own transition is kept but not played
+    doc.pages[1]!.transition = { effect: 'fade', duration: 500 }
+    const plan = planVideo(doc, { pages: [0, 1, 2], perPage: 5000 })
+    expect(plan.stage?.track.stops).toHaveLength(3)
+    expect(plan.pages[1]!.move).toEqual({ from: 0, to: 1, duration: 1000, full: 1000 })
+    expect(plan.pages[1]!.transition).toBeUndefined()
+    const planes = await stagePlanes(plan.stage!)
+    const mid = frameScene(plan, 3500, () => ({ meta }), 0, planes)
+    expect(mid[0]!.under!.t).toBeCloseTo(0.5)
+    expect(mid.map((d) => d.page)).toEqual([0, 1])
+  })
+
+  it("the video driver rests at each scene's stop and eases through the move a scene enters with", () => {
+    const doc = strip({ ...deck(), kind: 'video' })
+    for (const p of doc.pages) p.advanceAfter = 3000
+    const plan = planVideo(doc, { pages: [0, 1, 2], perPage: 5000 })
+    const stops = plan.pages.map((p) => p.stop)
+    const drive = (ms: number, reduced = false) =>
+      stageDrive(plan.stage!, stops, videoAt(plan, ms), reduced)
+    expect(drive(1000)).toEqual({ t: 0, u: 1 })
+    // the move is the arriving scene's first 1000 ms (its stop's duration, linear)
+    expect(drive(3250).t).toBeCloseTo(0.25)
+    expect(drive(3250).u).toBeCloseTo(0.25)
+    expect(drive(3750).t).toBeCloseTo(0.75)
+    // then the camera rests at the scene's stop
+    expect(drive(4500)).toEqual({ t: 1, u: 1 })
+    // the third scene's move takes the strip's default 1600 ms
+    expect(drive(8000)).toEqual({ t: 2, u: 1 })
+    // reduced motion: a cut to the arriving stop
+    expect(drive(3250, true)).toEqual({ t: 1, u: 1 })
+    // a scene shorter than its move plays it faster
+    doc.pages[1]!.advanceAfter = 500
+    const short = planVideo(doc, { pages: [0, 1, 2], perPage: 5000 })
+    expect(short.pages[1]!.move).toEqual({ from: 0, to: 1, duration: 500, full: 1000 })
+    expect(
+      stageDrive(
+        short.stage!,
+        short.pages.map((p) => p.stop),
+        videoAt(short, 3250),
+      ).t,
+    ).toBeCloseTo(0.5)
   })
 
   it('a deck without a stage plans its transitions as before', () => {

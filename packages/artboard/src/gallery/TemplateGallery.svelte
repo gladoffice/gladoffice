@@ -25,7 +25,15 @@
   import GalleryFilterRow from './GalleryFilterRow.svelte'
   import GalleryFilterChips from './GalleryFilterChips.svelte'
   import { sizeOptions, withSize } from './sizes'
-  import { countIds, lookChoices, withLooks, withStyle, withTag } from './looks'
+  import {
+    countIds,
+    groupLookChoices,
+    lookChoices,
+    stageLookNames,
+    withLooks,
+    withStyle,
+    withTag,
+  } from './looks'
   import { authorChoices, withAuthors } from './models'
   import { countUses, useChoices, withUses } from './uses'
   import type { UseNames } from '../types'
@@ -335,8 +343,12 @@
       alive = false
     }
   })
+  // the stage kinds' looks are named by the interface, not the look files (stage/looks.ts)
+  const allLookNames = $derived(lookNames && { ...lookNames, ...stageLookNames() })
   const lookOptions = $derived(
-    lookNames ? lookChoices(lookCounts, lookNames, locale.current, looks) : null,
+    allLookNames
+      ? groupLookChoices(lookChoices(lookCounts, allLookNames, locale.current, looks))
+      : null,
   )
 
   // the style picker in filter mode, loaded on demand
@@ -414,7 +426,7 @@
           {style}
           {styleName}
           {looks}
-          {lookNames}
+          lookNames={allLookNames}
           {uses}
           {names}
         />

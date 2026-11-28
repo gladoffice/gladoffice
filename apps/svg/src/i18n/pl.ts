@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'Grupuj',
   'menu.edit.ungroup': 'Rozgrupuj',
   'menu.edit.convertToPath': 'Konwertuj na ścieżkę',
+  'menu.edit.traceImage': 'Wektoryzuj obraz…',
   'menu.edit.cut': 'Wytnij',
   'menu.edit.selectAll': 'Zaznacz wszystko',
   'menu.edit.bringForward': 'Przesuń do przodu',
@@ -389,6 +390,10 @@ export default {
     '* Ta czcionka prawdopodobnie nie ma otwartej licencji. Odpowiadasz za to, by mieć prawo do jej osadzenia.',
   'fontEmbed.starDetails':
     'Niektóre czcionki można osadzać tylko do wyświetlania, a innych nie można osadzać wcale. Word i PowerPoint mogą wtedy otworzyć plik tylko do odczytu lub pominąć czcionkę.',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'Nie udało się otworzyć tego pliku.',
   'toast.importLottieFailed': 'Nie udało się zaimportować tego pliku Lottie.',
@@ -705,6 +710,8 @@ export default {
   'boolean.empty': 'Wynik jest pusty, więc nic się nie zmieniło.',
   'boolean.loadFailed':
     'Nie udało się załadować narzędzia do łączenia kształtów. Spróbuj ponownie.',
+  'trace.loadFailed': 'Nie udało się załadować narzędzia do wektoryzacji. Spróbuj ponownie.',
+  'trace.unreadable': 'Nie można odczytać obrazu, więc nie można go zwektoryzować.',
   'shortcuts.keys.constrainMove': '⇧-przeciągnięcie',
   'shortcuts.constrainMove': 'Ogranicz przesunięcie do jednej osi',
   'shortcuts.keys.duplicateDrag': '⌥-przeciągnięcie',

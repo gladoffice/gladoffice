@@ -41,7 +41,7 @@
 {"id":"printmaking","group":"medium","en":"Printmaking","zh":"版画"},
 {"id":"record-sleeve","group":"visual","en":"Record sleeve","zh":"唱片封套"},
 {"id":"screenshot-annotation","group":"format","en":"Screenshot annotation","zh":"截图标注"},
-{"id":"shaped-pictures","group":"layout","en":"Shaped pictures","zh":"异形图片"},
+{"id":"shaped-pictures","group":"layout","en":"Shaped pictures","zh":"按形状裁切的图片"},
 {"id":"split-layout","group":"layout","en":"Split layout","zh":"分栏对开"},
 {"id":"starter-pack","group":"format","en":"Starter pack","zh":"标配套装"},
 {"id":"still-life","group":"visual","en":"Still life","zh":"静物"},

@@ -586,6 +586,7 @@ export default {
     'Zainstalowano z pakietu .deb: nowe wersje instaluje narzędzie do aktualizacji oprogramowania w systemie.',
   appUpdatesDebManual:
     'Zainstalowano z pakietu .deb: GladOffice informuje o nowej wersji i podaje link do jej pobrania.',
+  appUpdatesStore: 'Automatyczne aktualizacje ze sklepu Microsoft Store',
   appStorageClearCached: 'Wyczyść szablony, czcionki, obrazy i muzykę z pamięci podręcznej',
   appStorageClearCachedWithSize:
     'Wyczyść szablony, czcionki, obrazy i muzykę z pamięci podręcznej (około {size})',
@@ -652,6 +653,7 @@ export default {
   saveFormat_design_webp: 'Animowany WebP (.webp)',
   saveFormat_hyperframes: 'Kompozycja HyperFrames (.zip)',
   saveFormat_remotion: 'Projekt Remotion (.zip)',
+  saveFormat_astro: 'Projekt Astro (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Powiązano z {document}',
   linkedPictureUpdated: 'Obraz zaktualizowano z karty edycji',
@@ -742,7 +744,10 @@ export default {
     '* Ta czcionka prawdopodobnie nie ma otwartej licencji. Odpowiadasz za to, by mieć prawo do jej osadzenia.',
   fontEmbedFootnoteDetails:
     'Niektóre czcionki można osadzać tylko do wyświetlania, a innych nie można osadzać wcale. Word i PowerPoint mogą wtedy otworzyć plik tylko do odczytu lub pominąć czcionkę.',
-  fontEmbedSubset: 'Tylko użyte znaki',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Inspekcja dokumentu…',
   inspectDocument: 'Inspekcja dokumentu',
   hiddenDataInspecting: 'Wyszukiwanie ukrytych danych i informacji osobistych…',

@@ -6,7 +6,7 @@
   import { pageHeight } from '../../utils/pages'
   import { stageOf } from '../../stage/edit'
   import type { PlaneShot } from '../../stage/kind'
-  import { loadStageKind } from '../../stage/load'
+  import { loadStageKindWithArt as loadStageKind } from '../../stage/load-art'
   import { playStageMove } from '../../stage/play'
   import { stageTrack } from '../../stage/track'
   import PageRenderer from '../canvas/PageRenderer.svelte'

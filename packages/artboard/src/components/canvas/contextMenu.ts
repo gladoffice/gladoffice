@@ -6,7 +6,7 @@ import { t } from '../../i18n'
 import { showContextMenu, toast, type MenuItem } from '../overlays.svelte'
 import { toggleText } from '../toolbar/textStyle'
 import {
-  addScene,
+  newPageAfter,
   clickFormatBackground,
   copyStyleAction,
   deletePageWithUndo,
@@ -18,7 +18,6 @@ import { resolveKind } from '../../export/html/kind'
 import { canResize } from '../../data/presets'
 import { keepsItsGroup, removeAutoLayout, toggleAutoLayout } from '../responsive/actions'
 import { preview } from '../responsive/preview.svelte'
-import { layoutsOf, nextLayout } from '../../layouts/layouts'
 import { ui } from '../uiState.svelte'
 import { pickAndFillImage } from './placeholders'
 import { tableMenuItems } from './tableCommands'
@@ -328,6 +327,12 @@ export function pageItems(): MenuItem[] {
         if (ui.guides) editor.showGuides()
       },
     },
+    // View › Snapping: on by default, remembered per user (design-editing.md, Snapping)
+    {
+      label: t('Snapping'),
+      hint: ui.snapping ? t('On') : t('Off'),
+      onClick: () => ui.toggleSnapping(),
+    },
     ...(ui.guides
       ? [
           { label: t('Add vertical guide'), onClick: () => editor.addGuide('v') },
@@ -337,11 +342,8 @@ export function pageItems(): MenuItem[] {
     'divider',
     {
       label: deck ? t('New slide') : scene ? t('Add scene') : t('Add page'),
-      // a slide takes the next layout; a scene keeps a video within 30 minutes (addScene)
-      onClick: () =>
-        deck
-          ? editor.addPage(editor.pageIndex, nextLayout(layoutsOf(editor.doc), editor.page.layout))
-          : addScene(),
+      // a slide takes the next layout; a scene keeps a video within 30 minutes
+      onClick: () => newPageAfter(),
     },
     ...(deck
       ? [

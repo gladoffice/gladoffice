@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'Seskupit',
   'menu.edit.ungroup': 'Zrušit seskupení',
   'menu.edit.convertToPath': 'Převést na cestu',
+  'menu.edit.traceImage': 'Vektorizovat obrázek…',
   'menu.edit.cut': 'Vyjmout',
   'menu.edit.selectAll': 'Vybrat vše',
   'menu.edit.bringForward': 'Přenést blíže',
@@ -386,6 +387,10 @@ export default {
     '* Písmo pravděpodobně nemá otevřenou licenci. Ověřit si, že ho smíte vložit, je na vás.',
   'fontEmbed.starDetails':
     'Některá písma lze vložit jen pro zobrazení, jiná vůbec. Word a PowerPoint pak mohou soubor otevřít jen pro čtení nebo písmo nepoužít.',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'Tento soubor se nepodařilo otevřít.',
   'toast.importLottieFailed': 'Tento soubor Lottie se nepodařilo importovat.',
@@ -694,6 +699,8 @@ export default {
     'Vyberte dva nebo více obdélníků, elips, mnohoúhelníků nebo cest; text, obrázky, úsečky a skupiny nelze kombinovat',
   'boolean.empty': 'Výsledek je prázdný, proto se nic nezměnilo.',
   'boolean.loadFailed': 'Modul pro kombinování tvarů se nepodařilo načíst. Zkuste to znovu.',
+  'trace.loadFailed': 'Nástroj pro vektorizaci se nepodařilo načíst. Zkuste to znovu.',
+  'trace.unreadable': 'Obrázek nelze přečíst, a proto ho nelze vektorizovat.',
   'shortcuts.keys.constrainMove': '⇧-tažení',
   'shortcuts.constrainMove': 'Omezit pohyb na jednu osu',
   'shortcuts.keys.duplicateDrag': '⌥-tažení',

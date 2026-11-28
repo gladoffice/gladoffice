@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The depth road drawn by the space engine (docs/spec/slides-stage.md, 3.3 and 9.8): the
+ * road's camera and its planes are a space's (`spaceOfRoad`: the billboards as boards, the
+ * road's gaps as the stops' places, the camera turning at most MAX_YAW towards its travel).
+ * Pure and Node-safe.
+ */
+import type { PlaneShot } from '../kind'
+import { trackStage, type Track } from '../track'
+import type { RoadStage, SpaceStage } from '../../types-stage'
+import { spaceOfRoad } from '../space/from-road'
+import { spacePlanes, spaceShot } from '../space/planes'
+import { REST_DISTANCE, roadOf, type RoadCamera } from './camera'
+
+/** each track's space, made once for the road it was made from */
+const spaces = new WeakMap<Track, { road: RoadStage; stage: SpaceStage; track: Track }>()
+
+/** the road a track was made for or remembered with */
+function roadOfTrack(track: Track): RoadStage {
+  const made = roadOf(track) ?? trackStage(track)
+  return made?.kind === 'road' ? made : { kind: 'road', theme: '' }
+}
+
+function spaced(track: Track, road: RoadStage = roadOfTrack(track)) {
+  let made = spaces.get(track)
+  if (!made || made.road !== road) {
+    made = { road, ...spaceOfRoad(road, track) }
+    spaces.set(track, made)
+  }
+  return made
+}
+
+/**
+ * The camera at driver t (3.3, World): on the space's path through the billboards (a Hermite
+ * curve in x and y against the distance travelled), the rest distance in front of
+ * each billboard at its stop, turned towards its travel at most MAX_YAW, eased to none at
+ * each stop
+ */
+export function cameraAt(track: Track, t: number, road?: RoadStage): RoadCamera {
+  if (!track.stops.length) return { x: 0, y: 0, z: REST_DISTANCE, yaw: 0, travel: 0 }
+  const s = spaced(track, road)
+  const { camera, travel } = spaceShot(s.track, t, s.stage)
+  const [dx, , dz] = camera.target.map((v, k) => v - camera.eye[k]!)
+  const yaw = (Math.atan2(dx!, -dz!) * 180) / Math.PI || 0
+  const [x, y, z] = camera.eye
+  return { x, y, z, yaw, travel }
+}
+
+/** the stops' contents at t (2.4): the space's planes, each with the road's perspective */
+export function roadPlanes(track: Track, t: number, road?: RoadStage): PlaneShot[] {
+  const s = spaced(track, road)
+  return spacePlanes(s.track, t, s.stage)
+}

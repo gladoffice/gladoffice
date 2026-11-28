@@ -4,10 +4,24 @@
 
 type ShowTool = 'arrow' | 'pen' | 'laser'
 
-/** PowerPoint's keys that move through a show, also in presenter view; null for others. */
-export function showMove(key: string): 'next' | 'previous' | 'first' | 'last' | 'end' | null {
+type ShowMove = 'next' | 'previous' | 'first' | 'last' | 'end' | 'pause' | 'hidden'
+/** the letter keys, only without Ctrl, ⌘ or Alt: N and P move, S and + pause, H a hidden slide */
+const LETTERS: Record<string, ShowMove> = {
+  n: 'next',
+  p: 'previous',
+  s: 'pause',
+  '+': 'pause',
+  h: 'hidden',
+}
+
+/**
+ * PowerPoint's keys that move through a show, also in presenter view; null for others.
+ * `plain`: no Ctrl, ⌘ or Alt is held (the letter keys need it).
+ */
+export function showMove(key: string, plain = true): ShowMove | null {
   if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(key)) return 'next'
   if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(key)) return 'previous'
+  if (plain && LETTERS[key.toLowerCase()]) return LETTERS[key.toLowerCase()]!
   return key === 'Home' ? 'first' : key === 'End' ? 'last' : key === 'Escape' ? 'end' : null
 }
 

@@ -47,7 +47,10 @@ test('the page refuses an unlisted host and still reaches the provider', async (
 
   // a host the user added works after a reload
   await page.evaluate(() =>
-    localStorage.setItem('gladoffice-connect-hosts', JSON.stringify(['https://unlisted.example'])),
+    localStorage.setItem(
+      'gladoffice.ai.connectHosts',
+      JSON.stringify(['https://unlisted.example']),
+    ),
   )
   await page.reload()
   const after = await page.evaluate(() =>

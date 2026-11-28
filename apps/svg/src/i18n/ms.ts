@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'Kumpulkan',
   'menu.edit.ungroup': 'Nyahkumpul',
   'menu.edit.convertToPath': 'Tukar kepada Laluan',
+  'menu.edit.traceImage': 'Surih imej…',
   'menu.edit.cut': 'Potong',
   'menu.edit.selectAll': 'Pilih semua',
   'menu.edit.bringForward': 'Bawa ke hadapan',
@@ -386,6 +387,10 @@ export default {
     '* Fon ini mungkin tidak berlesen terbuka. Anda bertanggungjawab memastikan anda berhak membenamkannya.',
   'fontEmbed.starDetails':
     'Sesetengah fon hanya boleh dibenamkan untuk paparan, manakala yang lain langsung tidak boleh dibenamkan. Word dan PowerPoint mungkin membuka fail dalam mod baca sahaja atau tidak menggunakan fon itu.',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'Tidak dapat membuka fail itu.',
   'toast.importLottieFailed': 'Tidak dapat mengimport fail Lottie itu.',
@@ -700,6 +705,8 @@ export default {
     'Pilih dua atau lebih segi empat tepat, elips, poligon atau laluan; teks, imej, garis dan kumpulan tidak boleh digabungkan',
   'boolean.empty': 'Hasilnya kosong, jadi tiada apa yang berubah.',
   'boolean.loadFailed': 'Tidak dapat memuatkan penggabung bentuk. Cuba lagi.',
+  'trace.loadFailed': 'Alat penyurihan imej tidak dapat dimuatkan. Cuba lagi.',
+  'trace.unreadable': 'Imej ini tidak dapat dibaca dan tidak boleh disurih.',
   'shortcuts.keys.constrainMove': '⇧-seret',
   'shortcuts.constrainMove': 'Hadkan pergerakan kepada satu paksi',
   'shortcuts.keys.duplicateDrag': '⌥-seret',

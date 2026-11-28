@@ -14,6 +14,18 @@ const loaders: Record<StageKind, () => Promise<{ kind: StageKindModule }>> = {
       },
     ),
   road: () => import('./road/index'),
+  // three.js only when a space needs WebGL; the plain runtime (site/space.ts) has none
+  space: () =>
+    import('./space/index').then((m) => {
+      m.setSpaceGl(
+        () => import('./space/webgl'),
+        () => import('./space/bodies/maps').then((b) => b.BODY_MAPS),
+      )
+      return m
+    }),
+  // the decorations' pictures come with ./load-art (the page's own drawing); the exported
+  // runtime reads its data, and the video export's worker has no document to draw them in
+  canvas: () => import('./canvas/index'),
 }
 
 const loaded = new Map<StageKind, Promise<StageKindModule>>()

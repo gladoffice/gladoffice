@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': '编组',
   'menu.edit.ungroup': '取消编组',
   'menu.edit.convertToPath': '转换为路径',
+  'menu.edit.traceImage': '图像描摹…',
   'menu.edit.cut': '剪切',
   'menu.edit.selectAll': '全选',
   'menu.edit.bringForward': '前移一层',
@@ -375,6 +376,10 @@ export default {
   'fontEmbed.star': '* 此字体可能未采用开放许可证。请自行确认有权嵌入此字体。',
   'fontEmbed.starDetails':
     '有些字体仅允许为查看而嵌入，或完全不允许嵌入。此时，Word和PowerPoint可能会以只读方式打开文件，或不使用该字体。',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': '无法打开该文件。',
   'toast.importLottieFailed': '无法导入该Lottie文件。',
@@ -645,6 +650,8 @@ export default {
     '请选择两个或更多矩形、椭圆、多边形或路径；文本、图片、直线和编组无法合并',
   'boolean.empty': '结果为空，因此未作更改。',
   'boolean.loadFailed': '无法加载形状合并模块。请重试。',
+  'trace.loadFailed': '无法加载图像描摹工具。请重试。',
+  'trace.unreadable': '无法读取这张图片，因此无法描摹。',
   'shortcuts.keys.constrainMove': '⇧-拖动',
   'shortcuts.constrainMove': '将移动限制在单一轴向上',
   'shortcuts.keys.duplicateDrag': '⌥-拖动',

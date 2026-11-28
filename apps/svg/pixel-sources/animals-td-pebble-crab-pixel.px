@@ -3,7 +3,7 @@ id: animals-td-pebble-crab-pixel
 name: Pebble crab, top-down
 tags: crab, carapace, pebble, claws, coastal, sidestep
 category: animals
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 8

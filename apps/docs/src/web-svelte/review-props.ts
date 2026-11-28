@@ -4,7 +4,7 @@ import type { Editor } from '@tiptap/core'
 import type { Lang } from '@gladoffice/i18n'
 import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
 
-export const AI_REWRITE_ACK_KEY = 'docs-ai-rewrite-ack'
+export const AI_REWRITE_ACK_KEY = 'gladoffice.docs.aiRewriteAcknowledged'
 
 export interface ReviewProps {
   editor: Editor

@@ -90,6 +90,7 @@ export const ja = {
   appExportPdf: 'PDFのエクスポート',
   appExportHtmlSingle: 'HTML（単一ファイル）',
   appExportHtmlFolder: 'HTML（ウェブサイトのフォルダー、.zip）',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     '文書のフォントを埋め込めませんでした。フォントの読み込みが完了してから、もう一度エクスポートしてください。',
   appExportPdfFailed: 'PDFのエクスポートに失敗しました: {error}',
@@ -599,7 +600,10 @@ export const ja = {
     '* オープンライセンスのフォントではない可能性があります。埋め込みが許可されているか、ご自身で確認してください。',
   appFontEmbedStarDetails:
     'フォントによっては、閲覧用にしか埋め込めないものや、埋め込み自体ができないものがあります。その場合、WordやPowerPointはファイルを読み取り専用で開くか、そのフォントを使用しないことがあります。',
-  appFontEmbedSubset: '使用されている文字のみ',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: '情報',
   appDocInfoTitle: 'タイトル',
   appDocInfoAuthor: '作成者',

@@ -37,14 +37,14 @@ describe('music ops', () => {
   it('music ops keep every bar exactly full', () => {
     let doc = sample()
     // lengthen the first quarter to a half: it consumes the two eighths
-    doc = undoable(doc, [{ op: 'set_note', section: 'a', bar: 1, note: 1, dur: '2' }])
+    doc = undoable(doc, [{ op: 'setNote', section: 'a', bar: 1, note: 1, dur: '2' }])
     expect(melody(doc, 'a', 1).map((e) => [e.pitch, e.dur.base])).toEqual([
       [78, 2],
       [69, 4],
       [74, 4],
     ])
     // lengthen into a partly consumed note: the rest of it becomes a rest
-    doc = undoable(doc, [{ op: 'set_note', section: 'a', bar: 2, note: 2, dur: '4' }])
+    doc = undoable(doc, [{ op: 'setNote', section: 'a', bar: 2, note: 2, dur: '4' }])
     expect(melody(doc, 'a', 2).map((e) => [e.pitch, e.dur.base, e.dur.dots ?? 0])).toEqual([
       [73, 4, 1],
       [71, 4, 0],
@@ -52,7 +52,7 @@ describe('music ops', () => {
       [76, 4, 0],
     ])
     // a new pitch keeps the duration and the notes around it, and survives the file
-    doc = undoable(doc, [{ op: 'set_note', section: 'a', bar: 1, note: 2, pitch: 'B4' }])
+    doc = undoable(doc, [{ op: 'setNote', section: 'a', bar: 1, note: 2, pitch: 'B4' }])
     expect(melody(doc, 'a', 1).map((e) => [e.pitch, e.dur.base])).toEqual([
       [78, 2],
       [71, 4],
@@ -60,19 +60,19 @@ describe('music ops', () => {
     ])
     // shorten: rests follow; delete: a rest; insert: the overflow is cut
     doc = undoable(doc, [
-      { op: 'set_note', section: 'a', bar: 3, note: 2, dur: '16' },
-      { op: 'delete_note', section: 'a', bar: 4, note: 1 },
-      { op: 'insert_note', section: 'a', bar: 5, note: 1, pitch: 'B4', dur: '2.' },
-      { op: 'set_global', timeSig: [3, 4] },
+      { op: 'setNote', section: 'a', bar: 3, note: 2, dur: '16' },
+      { op: 'deleteNote', section: 'a', bar: 4, note: 1 },
+      { op: 'insertNote', section: 'a', bar: 5, note: 1, pitch: 'B4', dur: '2.' },
+      { op: 'setGlobal', timeSig: [3, 4] },
     ])
     expect(melody(doc, 'a', 4)[0]!.pitch).toBeNull()
     full(doc)
     // a note may not cross the bar line
     const crossing = applyMusicOps(doc, [
-      { op: 'set_note', section: 'a', bar: 1, note: 2, dur: '1' },
+      { op: 'setNote', section: 'a', bar: 1, note: 2, dur: '1' },
     ])
     expect('failure' in crossing && crossing.failure.error).toMatch(/crosses the bar line/)
-    full(ok(newScore(), [{ op: 'set_note', section: 'a', bar: 1, note: 1, pitch: 60, dur: '8.' }]))
+    full(ok(newScore(), [{ op: 'setNote', section: 'a', bar: 1, note: 1, pitch: 60, dur: '8.' }]))
   })
 
   it('music ops transpose diatonically within the key', () => {
@@ -104,9 +104,9 @@ describe('music ops', () => {
     expect(chords(section)).toEqual(chords(before))
   })
 
-  it('set_form sets the play order, and playback and the MIDI export follow it', () => {
+  it('setForm sets the play order, and playback and the MIDI export follow it', () => {
     const before = sample()
-    const doc = undoable(before, [{ op: 'set_form', form: ['b', 'intro', 'b'] }])
+    const doc = undoable(before, [{ op: 'setForm', form: ['b', 'intro', 'b'] }])
     expect(doc.form).toEqual(['b', 'intro', 'b'])
     expect(before.form).toEqual(['intro', 'a', 'b', 'a2'])
     expect(parseMusicFile(serialize(doc)).form).toEqual(['b', 'intro', 'b'])
@@ -135,27 +135,25 @@ describe('music ops', () => {
 
   it('music ops reject an unknown chord symbol with the op index and usage', () => {
     const result = applyMusicOps(sample(), [
-      { op: 'set_chord', section: 'a', bar: 1, symbol: 'Em7' },
-      { op: 'set_chord', section: 'a', bar: 2, beat: 3, symbol: 'Hmaj9' },
+      { op: 'setChord', section: 'a', bar: 1, symbol: 'Em7' },
+      { op: 'setChord', section: 'a', bar: 2, beat: 3, symbol: 'Hmaj9' },
     ])
     expect('failure' in result).toBe(true)
     if (!('failure' in result)) return
-    expect(result.failure).toMatchObject({ index: 1, op: 'set_chord', reason: 'op_rejected' })
+    expect(result.failure).toMatchObject({ index: 1, op: 'setChord', reason: 'op_rejected' })
     expect(result.failure.error).toMatch(/unknown chord symbol "Hmaj9"/)
-    expect(result.failure.usage).toMatch(/^Usage: set_chord \{section, bar, beat\?, symbol\}$/)
-    const set = ok(sample(), [
-      { op: 'set_chord', section: 'a', bar: 2, beat: 3, symbol: 'Cmaj7/E' },
-    ])
+    expect(result.failure.usage).toMatch(/^Usage: setChord \{section, bar, beat\?, symbol\}$/)
+    const set = ok(sample(), [{ op: 'setChord', section: 'a', bar: 2, beat: 3, symbol: 'Cmaj7/E' }])
     expect(set.sections[1]!.bars[1]!.chords).toEqual([
       { beat: 1, symbol: 'A' },
       { beat: 3, symbol: 'Cmaj7/E' },
     ])
   })
 
-  it('set_chord writes the root and the bass in upper case', () => {
+  it('setChord writes the root and the bass in upper case', () => {
     const set = ok(sample(), [
-      { op: 'set_chord', section: 'a', bar: 2, beat: 3, symbol: 'am' },
-      { op: 'set_chord', section: 'a', bar: 1, beat: 1, symbol: ' bbm7/f ' },
+      { op: 'setChord', section: 'a', bar: 2, beat: 3, symbol: 'am' },
+      { op: 'setChord', section: 'a', bar: 1, beat: 1, symbol: ' bbm7/f ' },
     ])
     expect(set.sections[1]!.bars[1]!.chords?.at(-1)).toEqual({ beat: 3, symbol: 'Am' })
     expect(set.sections[1]!.bars[0]!.chords?.[0]).toEqual({ beat: 1, symbol: 'Bbm7/F' })
@@ -167,8 +165,8 @@ describe('music ops', () => {
     const doc = sample()
     const before = JSON.stringify(doc)
     const result = applyMusicOps(doc, [
-      { op: 'set_note', section: 'a', bar: 1, note: 1, pitch: 60 },
-      { op: 'set_note', section: 'a', bar: 99, note: 1, pitch: 60 },
+      { op: 'setNote', section: 'a', bar: 1, note: 1, pitch: 60 },
+      { op: 'setNote', section: 'a', bar: 99, note: 1, pitch: 60 },
     ])
     expect('failure' in result && result.failure).toMatchObject({
       index: 1,
@@ -177,19 +175,19 @@ describe('music ops', () => {
     })
     expect(JSON.stringify(doc)).toBe(before)
     const typo = applyMusicOps(doc, [{ op: 'set_nte' }])
-    expect('failure' in typo && typo.failure.did_you_mean).toBe('set_note')
-    const section = applyMusicOps(doc, [{ op: 'delete_bar', section: 'B', bar: 1 }])
+    expect('failure' in typo && typo.failure.did_you_mean).toBe('setNote')
+    const section = applyMusicOps(doc, [{ op: 'deleteBar', section: 'B', bar: 1 }])
     expect('failure' in section && section.failure.did_you_mean).toBe('b')
   })
 
   it('music ops enforce bar limits atomically and round-trip at capacity', () => {
-    for (const op of ['add_bar', 'duplicate_bar']) {
+    for (const op of ['addBar', 'duplicateBar']) {
       const doc = newScore()
       doc.sections[0]!.bars = Array.from({ length: MAX_BARS }, () => ({ notes: {} }))
       expect(parseMusicFile(serialize(doc))).toEqual(doc)
       const before = structuredClone(doc)
-      const growth = op === 'add_bar' ? { op, section: 'a' } : { op, section: 'a', bar: 1 }
-      const result = applyMusicOps(doc, [{ op: 'set_meta', title: 'Changed' }, growth])
+      const growth = op === 'addBar' ? { op, section: 'a' } : { op, section: 'a', bar: 1 }
+      const result = applyMusicOps(doc, [{ op: 'setMeta', title: 'Changed' }, growth])
       expect('failure' in result && result.failure).toMatchObject({
         index: 1,
         op,
@@ -206,7 +204,7 @@ describe('music ops', () => {
   })
 
   it('music ops enforce section limits atomically and round-trip at capacity', () => {
-    for (const op of ['add_section', 'duplicate_section']) {
+    for (const op of ['addSection', 'duplicateSection']) {
       for (const inForm of [true, false]) {
         const doc = newScore()
         doc.sections = Array.from({ length: MAX_SECTIONS }, (_, i) => ({
@@ -218,8 +216,8 @@ describe('music ops', () => {
         expect(parseMusicFile(serialize(doc))).toEqual(doc)
         const before = structuredClone(doc)
         const growth =
-          op === 'add_section' ? { op, name: 'Added', inForm } : { op, section: 's0', inForm }
-        const result = applyMusicOps(doc, [{ op: 'set_meta', title: 'Changed' }, growth])
+          op === 'addSection' ? { op, name: 'Added', inForm } : { op, section: 's0', inForm }
+        const result = applyMusicOps(doc, [{ op: 'setMeta', title: 'Changed' }, growth])
         expect('failure' in result && result.failure).toMatchObject({
           index: 1,
           op,
@@ -237,13 +235,13 @@ describe('music ops', () => {
   })
 
   it('music ops enforce implicit form growth atomically and round-trip at capacity', () => {
-    for (const op of ['add_section', 'duplicate_section']) {
+    for (const op of ['addSection', 'duplicateSection']) {
       const doc = newScore()
       doc.form = Array.from({ length: MAX_FORM }, () => 'a')
       expect(parseMusicFile(serialize(doc))).toEqual(doc)
       const before = structuredClone(doc)
-      const growth = op === 'add_section' ? { op, name: 'Added' } : { op, section: 'a' }
-      const result = applyMusicOps(doc, [{ op: 'set_meta', title: 'Changed' }, growth])
+      const growth = op === 'addSection' ? { op, name: 'Added' } : { op, section: 'a' }
+      const result = applyMusicOps(doc, [{ op: 'setMeta', title: 'Changed' }, growth])
       expect('failure' in result && result.failure).toMatchObject({
         index: 1,
         op,
@@ -269,55 +267,55 @@ describe('music ops', () => {
     const form = Array.from({ length: MAX_FORM }, () => 'a')
     const before = structuredClone(doc)
     const result = applyMusicOps(doc, [
-      { op: 'set_meta', title: 'Changed' },
-      { op: 'set_form', form: [...form, 'a'] },
+      { op: 'setMeta', title: 'Changed' },
+      { op: 'setForm', form: [...form, 'a'] },
     ])
     expect('failure' in result && result.failure).toMatchObject({
       index: 1,
-      op: 'set_form',
+      op: 'setForm',
       reason: 'op_rejected',
     })
     expect(doc).toEqual(before)
     doc.form = form.slice(1)
-    const grown = ok(doc, [{ op: 'set_form', form }])
+    const grown = ok(doc, [{ op: 'setForm', form }])
     expect(grown.form).toHaveLength(MAX_FORM)
     expect(parseMusicFile(serialize(grown))).toEqual(grown)
   })
 
   it('music ops allow adding a section with the maximum bar count', () => {
-    const doc = ok(newScore(), [{ op: 'add_section', name: 'Long', bars: MAX_BARS }])
+    const doc = ok(newScore(), [{ op: 'addSection', name: 'Long', bars: MAX_BARS }])
     expect(doc.sections.at(-1)!.bars).toHaveLength(MAX_BARS)
     expect(parseMusicFile(serialize(doc))).toEqual(doc)
   })
 
-  it('duplicate_bar copies a run of bars as one block', () => {
+  it('duplicateBar copies a run of bars as one block', () => {
     const doc = newScore()
     const bars = doc.sections[0]!.bars
     bars.forEach((bar, i) => (bar.chords = [{ beat: 1, symbol: ['C', 'F', 'G', 'Am'][i % 4]! }]))
     const symbols = (d: typeof doc) => d.sections[0]!.bars.map((b) => b.chords?.[0]?.symbol)
     const before = symbols(doc)
-    const copied = ok(doc, [{ op: 'duplicate_bar', section: 'a', bar: 2, toBar: 3 }])
+    const copied = ok(doc, [{ op: 'duplicateBar', section: 'a', bar: 2, toBar: 3 }])
     expect(symbols(copied)).toEqual([...before.slice(0, 3), 'F', 'G', ...before.slice(3)])
-    const wrong = applyMusicOps(doc, [{ op: 'duplicate_bar', section: 'a', bar: 3, toBar: 2 }])
+    const wrong = applyMusicOps(doc, [{ op: 'duplicateBar', section: 'a', bar: 3, toBar: 2 }])
     expect('failure' in wrong && wrong.failure.reason).toBe('op_rejected')
   })
 
   it('edits structure, sound and patterns', () => {
     const doc = ok(sample(), [
-      { op: 'duplicate_bar', section: 'intro', bar: 2 },
-      { op: 'add_section', name: 'Bridge', bars: 2 },
-      { op: 'set_form', form: ['intro', 'a', 'bridge', 'a2'] },
-      { op: 'set_track_instrument', track: 'melody', preset: 'bell', params: { ratio: 2 } },
-      { op: 'set_track_mix', track: 'pad', mute: true, gainDb: -12 },
-      { op: 'set_track_pattern', track: 'kick', section: 'b', pattern: 'inherit' },
-      { op: 'set_track_pattern', track: 'hat', section: 'a', bar: 2, pattern: null },
-      { op: 'set_master', reverb: { wet: 0.5 }, limiter: false },
-      { op: 'set_global', bpm: 120, key: 'e minor' },
-      { op: 'set_meta', title: 'New' },
+      { op: 'duplicateBar', section: 'intro', bar: 2 },
+      { op: 'addSection', name: 'Bridge', bars: 2 },
+      { op: 'setForm', form: ['intro', 'a', 'bridge', 'a2'] },
+      { op: 'setTrackInstrument', track: 'melody', preset: 'bell', params: { ratio: 2 } },
+      { op: 'setTrackMix', track: 'pad', mute: true, gainDb: -12 },
+      { op: 'setTrackPattern', track: 'kick', section: 'b', pattern: 'inherit' },
+      { op: 'setTrackPattern', track: 'hat', section: 'a', bar: 2, pattern: null },
+      { op: 'setMaster', reverb: { wet: 0.5 }, limiter: false },
+      { op: 'setGlobal', bpm: 120, key: 'e minor' },
+      { op: 'setMeta', title: 'New' },
     ])
     expect(doc.sections[0]!.bars).toHaveLength(3)
     expect(doc.form).toEqual(['intro', 'a', 'bridge', 'a2'])
-    const copied = ok(doc, [{ op: 'duplicate_section', section: 'a', name: 'A again' }])
+    const copied = ok(doc, [{ op: 'duplicateSection', section: 'a', name: 'A again' }])
     const copy = copied.sections[copied.sections.findIndex((s) => s.id === 'a') + 1]!
     expect(copy).toMatchObject({ id: 'a-2', name: 'A again' })
     expect(copy.bars).toEqual(copied.sections.find((s) => s.id === 'a')!.bars)
@@ -333,7 +331,7 @@ describe('music ops', () => {
     expect(doc.master).toMatchObject({ limiter: false, reverb: { wet: 0.5, decay: 2.66 } })
     expect(doc.global).toMatchObject({ bpm: 120, key: 'E minor' })
     const bad = applyMusicOps(doc, [
-      { op: 'set_track_instrument', track: 'melody', params: { ratio: 99 } },
+      { op: 'setTrackInstrument', track: 'melody', params: { ratio: 99 } },
     ])
     expect('failure' in bad && bad.failure).toMatchObject({
       reason: 'out_of_range',
@@ -351,11 +349,11 @@ describe('music ops', () => {
 describe('music section mix', () => {
   const sectionOf = (doc: MusicDoc, id: string) => doc.sections.find((s) => s.id === id)!
 
-  it("set_section_mix sets and clears a track's level and mute in one section", () => {
+  it("setSectionMix sets and clears a track's level and mute in one section", () => {
     let doc = undoable(sample(), [
-      { op: 'set_section_mix', section: 'intro', track: 'kick', mute: true },
-      { op: 'set_section_mix', section: 'b', track: 'pad', gainDb: 4 },
-      { op: 'set_section_mix', section: 'b', track: 'melody', gainDb: -6, mute: true },
+      { op: 'setSectionMix', section: 'intro', track: 'kick', mute: true },
+      { op: 'setSectionMix', section: 'b', track: 'pad', gainDb: 4 },
+      { op: 'setSectionMix', section: 'b', track: 'melody', gainDb: -6, mute: true },
     ])
     expect(sectionOf(doc, 'intro').mix).toEqual({ kick: { mute: true } })
     expect(sectionOf(doc, 'b').mix).toEqual({
@@ -368,47 +366,47 @@ describe('music section mix', () => {
     )
     // 0 dB and mute: false clear the entry, and an empty mix goes
     doc = undoable(doc, [
-      { op: 'set_section_mix', section: 'intro', track: 'kick', mute: false },
-      { op: 'set_section_mix', section: 'b', track: 'melody', gainDb: 0 },
+      { op: 'setSectionMix', section: 'intro', track: 'kick', mute: false },
+      { op: 'setSectionMix', section: 'b', track: 'melody', gainDb: 0 },
     ])
     expect(sectionOf(doc, 'intro').mix).toBeUndefined()
     expect(sectionOf(doc, 'b').mix).toEqual({ pad: { gainDb: 4 }, melody: { mute: true } })
     // out of range, unknown track or section, or nothing to set: rejected
     expect(
-      rejected(doc, [{ op: 'set_section_mix', section: 'b', track: 'pad', gainDb: 20 }]),
+      rejected(doc, [{ op: 'setSectionMix', section: 'b', track: 'pad', gainDb: 20 }]),
     ).toBeTruthy()
     expect(
-      rejected(doc, [{ op: 'set_section_mix', section: 'b', track: 'nope', mute: true }]),
+      rejected(doc, [{ op: 'setSectionMix', section: 'b', track: 'nope', mute: true }]),
     ).toBeTruthy()
     expect(
-      rejected(doc, [{ op: 'set_section_mix', section: 'zz', track: 'pad', mute: true }]),
+      rejected(doc, [{ op: 'setSectionMix', section: 'zz', track: 'pad', mute: true }]),
     ).toBeTruthy()
-    expect(rejected(doc, [{ op: 'set_section_mix', section: 'b', track: 'pad' }])).toBeTruthy()
-    expect(musicOpCatalogBody().ops.some((o) => o.op === 'set_section_mix')).toBe(true)
+    expect(rejected(doc, [{ op: 'setSectionMix', section: 'b', track: 'pad' }])).toBeTruthy()
+    expect(musicOpCatalogBody().ops.some((o) => o.op === 'setSectionMix')).toBe(true)
   })
 
   it('a section mix follows its track when it is deleted, duplicated or frozen', () => {
     const doc = ok(sample(), [
-      { op: 'set_section_mix', section: 'b', track: 'pad', gainDb: 4 },
-      { op: 'set_section_mix', section: 'b', track: 'melody', mute: true },
+      { op: 'setSectionMix', section: 'b', track: 'pad', gainDb: 4 },
+      { op: 'setSectionMix', section: 'b', track: 'melody', mute: true },
     ])
-    const copied = ok(doc, [{ op: 'duplicate_track', track: 'pad' }])
+    const copied = ok(doc, [{ op: 'duplicateTrack', track: 'pad' }])
     const copy = copied.tracks[copied.tracks.findIndex((t) => t.id === 'pad') + 1]!.id
     expect(sectionOf(copied, 'b').mix![copy]).toEqual({ gainDb: 4 })
-    expect(sectionOf(ok(doc, [{ op: 'delete_track', track: 'melody' }]), 'b').mix).toEqual({
+    expect(sectionOf(ok(doc, [{ op: 'deleteTrack', track: 'melody' }]), 'b').mix).toEqual({
       pad: { gainDb: 4 },
     })
-    expect(sectionOf(ok(doc, [{ op: 'freeze_track', track: 'pad' }]), 'b').mix!.pad).toEqual({
+    expect(sectionOf(ok(doc, [{ op: 'freezeTrack', track: 'pad' }]), 'b').mix!.pad).toEqual({
       gainDb: 4,
     })
-    const twice = ok(doc, [{ op: 'duplicate_section', section: 'b' }])
+    const twice = ok(doc, [{ op: 'duplicateSection', section: 'b' }])
     expect(sectionOf(twice, 'b-2').mix).toEqual(sectionOf(doc, 'b').mix)
   })
 
   it("the score text lists a section's mix", () => {
     const doc = ok(sample(), [
-      { op: 'set_section_mix', section: 'intro', track: 'kick', mute: true },
-      { op: 'set_section_mix', section: 'intro', track: 'pad', gainDb: 4 },
+      { op: 'setSectionMix', section: 'intro', track: 'kick', mute: true },
+      { op: 'setSectionMix', section: 'intro', track: 'pad', gainDb: 4 },
     ])
     expect(scoreText(doc)).toContain('  mix in this section: kick muted, pad +4 dB')
   })

@@ -583,6 +583,7 @@ export default {
     'Dipasang dari paket .deb: pemutakhir perangkat lunak di sistem Anda memasang versi baru.',
   appUpdatesDebManual:
     'Dipasang dari paket .deb: GladOffice memberi tahu Anda tentang versi baru dan menautkan unduhannya.',
+  appUpdatesStore: 'Aplikasi diperbarui secara otomatis melalui Microsoft Store',
   appStorageClearCached: 'Hapus template, font, gambar, dan musik yang tersimpan di cache',
   appStorageClearCachedWithSize:
     'Hapus template, font, gambar, dan musik yang tersimpan di cache (sekitar {size})',
@@ -647,6 +648,7 @@ export default {
   saveFormat_design_webp: 'WebP Animasi (.webp)',
   saveFormat_hyperframes: 'Komposisi HyperFrames (.zip)',
   saveFormat_remotion: 'Proyek Remotion (.zip)',
+  saveFormat_astro: 'Proyek Astro (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Tertaut ke {document}',
   linkedPictureUpdated: 'Gambar diperbarui dari tab pengeditannya',
@@ -737,7 +739,10 @@ export default {
     '* Font ini kemungkinan tidak berlisensi terbuka. Anda bertanggung jawab memastikan bahwa Anda berhak menyematkannya.',
   fontEmbedFootnoteDetails:
     'Beberapa font hanya boleh disematkan untuk ditampilkan, dan ada yang tidak boleh disematkan sama sekali. Word dan PowerPoint mungkin membuka file dalam mode baca saja atau tidak menggunakan font tersebut.',
-  fontEmbedSubset: 'Hanya karakter yang digunakan',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Periksa dokumen…',
   inspectDocument: 'Periksa dokumen',
   hiddenDataInspecting: 'Sedang mencari data tersembunyi dan informasi pribadi…',
