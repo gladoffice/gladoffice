@@ -379,7 +379,10 @@ function fitPath(pixels: number[], stride: number, tolerance: number): SubPath {
     ]
   }
   const original = pixels.map((pixel) => pixelCenter(pixel, stride))
-  const closed = pixels[0] === pixels.at(-1)
+  return fitOutline(original, pixels[0] === pixels.at(-1), tolerance)
+}
+
+export function fitOutline(original: Point[], closed: boolean, tolerance: number): SubPath {
   let points = simplify(original, tolerance)
   if (closed) {
     if (points.length < 4) points = original

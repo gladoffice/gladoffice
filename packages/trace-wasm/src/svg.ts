@@ -24,7 +24,10 @@ function pathData(subpaths: PathCommand[][], decimals = 2): string {
 
 function gradientMarkup(id: string, g: Gradient, d: number): string {
   const stops = g.stops
-    .map((s) => `<stop offset="${num(s.offset, 3)}" stop-color="${hex(s.color)}"/>`)
+    .map((s) => {
+      const opacity = s.opacity === undefined ? '' : ` stop-opacity="${num(s.opacity, 3)}"`
+      return `<stop offset="${num(s.offset, 3)}" stop-color="${hex(s.color)}"${opacity}/>`
+    })
     .join('')
   return g.type === 'linear'
     ? `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${num(g.x1, d)}" y1="${num(g.y1, d)}" x2="${num(g.x2, d)}" y2="${num(g.y2, d)}">${stops}</linearGradient>`

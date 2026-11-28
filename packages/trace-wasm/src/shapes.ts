@@ -65,11 +65,12 @@ function areaMatches(fitted: number, outline: number): boolean {
   return Math.abs(fitted - outline) <= outline * 0.02
 }
 
-// Solve the Gauss–Newton step by eliminating the five columns with partial pivoting.
-function solveStep(rows: Float64Array[], parameters: number[]): number {
-  for (let col = 0; col < 5; col++) {
+// Add the solution of the normal equations to the parameters, using partial pivoting.
+export function solveStep(rows: Float64Array[], parameters: number[]): number {
+  const n = parameters.length
+  for (let col = 0; col < n; col++) {
     let pivot = col
-    for (let i = col + 1; i < 5; i++) {
+    for (let i = col + 1; i < n; i++) {
       if (Math.abs(rows[i]![col]!) > Math.abs(rows[pivot]![col]!)) pivot = i
     }
     const row = rows[pivot]!
@@ -77,17 +78,17 @@ function solveStep(rows: Float64Array[], parameters: number[]): number {
     if (Math.abs(diagonal) < 1e-12) return Infinity
     rows[pivot] = rows[col]!
     rows[col] = row
-    for (let j = col; j <= 5; j++) row[j] = row[j]! / diagonal
-    for (let i = 0; i < 5; i++) {
+    for (let j = col; j <= n; j++) row[j] = row[j]! / diagonal
+    for (let i = 0; i < n; i++) {
       if (i === col) continue
       const next = rows[i]!
       const multiple = next[col]!
-      for (let j = col; j <= 5; j++) next[j] = next[j]! - multiple * row[j]!
+      for (let j = col; j <= n; j++) next[j] = next[j]! - multiple * row[j]!
     }
   }
   let largest = 0
-  for (let i = 0; i < 5; i++) {
-    const step = rows[i]![5]!
+  for (let i = 0; i < n; i++) {
+    const step = rows[i]![n]!
     parameters[i] = parameters[i]! + step
     largest = Math.max(largest, Math.abs(step))
   }
@@ -224,7 +225,7 @@ function ellipseMatches(points: Point[], shape: Ellipse, tolerance: number): boo
   })
 }
 
-function convexHull(points: Point[]): Point[] {
+export function convexHull(points: Point[]): Point[] {
   const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y)
   const half = (points: Point[]) => {
     const chain: Point[] = []

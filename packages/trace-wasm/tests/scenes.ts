@@ -209,7 +209,7 @@ function render(width: number, height: number, background: Color, layers: Layer[
   return { width, height, data }
 }
 
-export function syntheticIcon(): Rgba {
+export function syntheticIcon(withShine = true): Rgba {
   const background = gradient(
     (x, y) => (x + y - 128) / 1280,
     [
@@ -245,11 +245,9 @@ export function syntheticIcon(): Rgba {
     ],
   )
 
-  const layers: Layer[] = [
-    [roundedRect(64, 64, 640, 640, 150), background],
-    [shine, shinePaint],
-    [circle(384, 300, 120), orb],
-  ]
+  const layers: Layer[] = [[roundedRect(64, 64, 640, 640, 150), background]]
+  if (withShine) layers.push([shine, shinePaint])
+  layers.push([circle(384, 300, 120), orb])
   for (const [left, top] of [
     [190, 470],
     [339, 430],

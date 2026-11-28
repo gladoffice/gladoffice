@@ -21,6 +21,7 @@ import {
 } from './regions'
 import { presetSettings, type TraceSettings } from './settings'
 import { fitPerfectShape, fitPolygon, perfectPath, snapLines } from './shapes'
+import { withShine } from './shine'
 import { refineLabels } from './subpixel'
 import {
   NONE,
@@ -140,8 +141,11 @@ export function tracePicture(
   }
   if (kind === 'flat' && settings.layers === 'stacked' && background >= 0)
     shapes = withCounters(shapes, regions, background)
-  for (const shape of shapes) delete shape.region
-  return { width: map.width, height: map.height, palette: map.palette, shapes, background }
+  let result = { width: map.width, height: map.height, palette: map.palette, shapes, background }
+  if (gradients.size && settings.layers === 'stacked' && settings.draw === 'fill')
+    result = withShine(result, rgba, regions, boxes)
+  for (const shape of result.shapes) delete shape.region
+  return result
 }
 
 /** each counter's outline joins the shape around it as an even-odd hole */

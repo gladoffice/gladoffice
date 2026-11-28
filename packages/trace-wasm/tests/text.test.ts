@@ -73,13 +73,17 @@ function marksOf({ width, height, data }: Rgba) {
 }
 
 describe.skipIf(!TEXT)('Trace image on text logos (local pictures, TRACE_TEXT)', () => {
-  const traced = new Map<string, { source: Rgba; raster: Rgba }>()
+  const traced = new Map<string, { source: Rgba; raster: Rgba; shapes: number }>()
   async function trace(name: string) {
     let done = traced.get(name)
     if (!done) {
       const source = picture(name)
       const result = tracePicture(await testCore(), source, autoSettings(source))
-      done = { source, raster: rasterize(result, source.width, source.height) }
+      done = {
+        source,
+        raster: rasterize(result, source.width, source.height),
+        shapes: result.shapes.length,
+      }
       traced.set(name, done)
     }
     return done
@@ -90,6 +94,27 @@ describe.skipIf(!TEXT)('Trace image on text logos (local pictures, TRACE_TEXT)',
       const { source, raster } = await trace(name)
       expect(mae(raster, source)).toBeLessThanOrEqual(budget)
     })
+
+  it('a picture with no shine traces as before', async () => {
+    for (const [name, shapes, error] of [
+      ['01-en-sans', 23, 0.89],
+      ['02-en-serif', 40, 1.06],
+      ['03-fr-accents', 118, 1.45],
+      ['04-zh-sans', 34, 1.33],
+      ['05-zh-song', 93, 1.63],
+      ['06-badge-mixed', 83, 1.64],
+      ['07-plate', 62, 0.99],
+      ['08-two-colour', 27, 0.59],
+      ['09-small-text', 88, 0.7],
+      ['10-outline', 37, 2.55],
+      ['11-gradient', 53, 1.01],
+      ['12-emblem', 32, 0.88],
+    ] as const) {
+      const done = await trace(name)
+      expect(done.shapes, name).toBe(shapes)
+      expect(mae(done.raster, done.source), name).toBeCloseTo(error, 2)
+    }
+  })
 
   it('the dots and accents of the text are kept, in their colour', async () => {
     let marks = 0

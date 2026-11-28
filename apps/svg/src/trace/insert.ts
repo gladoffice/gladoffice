@@ -190,7 +190,11 @@ function gradientPaint(
   ky: number,
   origin: { x: number; y: number },
 ): Paint {
-  const stops = g.stops.map((s) => ({ offset: s.offset, color: hex(s.color), opacity: 1 }))
+  const stops = g.stops.map((s) => ({
+    offset: s.offset,
+    color: hex(s.color),
+    opacity: s.opacity ?? 1,
+  }))
   const at = (x: number, y: number) => ({ x: (x - origin.x) * kx, y: (y - origin.y) * ky })
   return g.type === 'linear'
     ? { kind: 'linear-gradient', from: at(g.x1, g.y1), to: at(g.x2, g.y2), stops }
