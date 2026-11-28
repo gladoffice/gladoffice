@@ -262,6 +262,7 @@
         <div class="depth">
           <input
             type="range"
+            class="artboard-range"
             min="0"
             max={MAX_PANEL_DEPTH}
             step="0.05"

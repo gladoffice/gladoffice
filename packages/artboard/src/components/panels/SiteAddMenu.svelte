@@ -16,6 +16,7 @@
     <button
       type="button"
       data-add-page-menu
+      data-command="pages.Add page menu"
       aria-label={t('Add page')}
       title={t('Add page')}
       class="add-page-menu"

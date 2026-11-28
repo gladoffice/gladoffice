@@ -93,6 +93,14 @@ resize`, `a plain rounded rectangle's handle starts at adj 12000`, `a picture cu
 rounded rectangle has circular corners`, `a plain rounded rectangle saves as roundRect
 with adj 12000 and comes back the same`, `bubble, ticket and bookmark corners stay
 circular`.
+- **A small circle still draws** (2026-11-27): the library's circle and ring are written as
+  two half circles each (`M50,0 A50,50 0 1,1 50,100 A50,50 0 1,1 50,0Z`), never as one arc
+  that ends where it starts: such an arc draws nothing once the SVG export rounds its
+  numbers, and a small circle or ring vanished. The silhouette is the same. A drawn kind
+  (hand-drawn, yarn, …) on a circle follows the new path, so the golden "page" hashes of the
+  seven original kinds were regenerated (`utils/drawn.golden.test.ts`, 2026-11-28); their
+  stroke output for any given path is unchanged. Acceptance (`export/svg.test.ts`): `a small
+circle or ring still draws: no arc ends where it starts once rounded`.
 - **Corner radius is a picture's field** (decided 2026-11-17): `radius` (px or
   `'circle'`) belongs to pictures (Design styles › Pictures cut to a shape) and form
   controls only. A shape has none: the Properties panel shows no radius for it, the design

@@ -286,6 +286,9 @@ const RUN: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
     'responsive.width.Phone',
     'responsive.width.Tablet',
     'pages.Add page',
+    // the pages bar's Standard pages toggles, drawn for a website only
+    'pages.standard.article',
+    'pages.standard.lists',
     'panel.status.Present',
     'panel.status.fly-through',
     'toolbar.page.Add page',
@@ -295,6 +298,8 @@ const RUN: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
   ],
   video: [
     'panel.status.Play full screen',
+    // a video may have a fly-through behind its scenes (video.md, The fly-through)
+    'panel.status.fly-through',
     'scene.add',
     'timeline.add-caption',
     'timeline.back-to-start',
