@@ -4,6 +4,8 @@ import { Editor } from '@tiptap/core'
 import { flushSync, mount, unmount } from 'svelte'
 import { buildBlankDocx, DEFAULT_SECTION, parseDocx } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { isPhasedContentPending, setContentPhased } from '@gladoffice/docs-core/phased-content'
+import { appendStreamedNodes } from '../src/renderer/file-load'
 import { mountPagination, type PaginationContext } from '../src/renderer/pagination-controller'
 import Pagination from '../src/web-svelte/Pagination.svelte'
 
@@ -185,6 +187,42 @@ it('Docs pagination disposes listeners, timers and late font callbacks', async (
   expect(own.context.setLastPageNo).toHaveBeenCalledTimes(lastPage)
   expect(own.context.setPageInfo).toHaveBeenCalledTimes(pageInfo)
   expect(own.setHfMeasureEpoch).not.toHaveBeenCalled()
+})
+
+it('Docs pagination measures the whole document as soon as a streamed open settles', async () => {
+  const own = await fixture(1)
+  disposals.push(mountPagination(own.context))
+  const { editor } = own
+  const queued: (() => void)[] = []
+  let clock = 0
+  // a slow clock keeps every chunk at the minimum size, so the tail lands in many chunks
+  const now = () => (clock += 1000)
+  setContentPhased(
+    {
+      owner: editor.view,
+      setContent: (doc) => editor.commands.setContent(doc as never),
+      appendNodes: (nodes) => appendStreamedNodes(editor, nodes),
+      isDestroyed: () => editor.isDestroyed,
+      resetHistory: () => {},
+      setLoading: () => {},
+      getDirty: () => false,
+      setDirty: () => {},
+    },
+    {
+      type: 'doc',
+      content: Array.from({ length: 200 }, (_, i) => paragraph(`Page ${i + 1}`)),
+    },
+    (cb) => queued.push(cb),
+    now,
+  )
+  // one paced pass while the tail streams; the next chunk arms the next paced pass
+  queued.shift()?.()
+  await vi.advanceTimersByTimeAsync(1000)
+  queued.shift()?.()
+  while (queued.length > 0) queued.shift()?.()
+  expect(isPhasedContentPending(editor.view)).toBe(false)
+  await vi.advanceTimersByTimeAsync(0)
+  expect(own.context.pageLayoutRef.current?.blocks).toHaveLength(200)
 })
 
 it('Docs Svelte pagination shares canvas layout and releases it on disposal', async () => {

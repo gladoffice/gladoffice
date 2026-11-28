@@ -261,11 +261,20 @@ export function setPageGaps(
   else bridge()
 }
 
+/** Enter or leave the pagination's natural-flow measuring state (`.measuring-natural`
+ *  hides the page-gap widgets). Merged cells span their own rows while the phantom rows
+ *  are hidden, so the rowspans are bridged again on every change (docs-word-fidelity.md, 9). */
+export function setMeasuringNatural(view: EditorView, on: boolean): void {
+  const dom = view.dom as HTMLElement
+  if (dom.classList.contains('measuring-natural') === on) return
+  dom.classList.toggle('measuring-natural', on)
+  bridgePhantomRowspans(view)
+}
+
 /** DOM-only rowspan bridging over the phantom rows (syncPhantomRowspans); observer
  *  paused so PM never re-parses the mutated cells (a reparse would wipe cell attrs
- *  that don't round-trip through DOM). Also run when the measuring state hides or
- *  shows the phantom rows. */
-export function bridgePhantomRowspans(view: EditorView): void {
+ *  that don't round-trip through DOM). */
+function bridgePhantomRowspans(view: EditorView): void {
   const obs = (view as unknown as { domObserver?: { stop(): void; start(): void } }).domObserver
   obs?.stop()
   try {

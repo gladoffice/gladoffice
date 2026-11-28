@@ -15,8 +15,8 @@ export {
 } from './pagination-gaps/gap-plugins'
 export {
   GAP_BAND,
-  bridgePhantomRowspans,
   makeGapEl,
+  setMeasuringNatural,
   setPageGaps,
   syncCutOverlays,
 } from './pagination-gaps/page-gaps'
