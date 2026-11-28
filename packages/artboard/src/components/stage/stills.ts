@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Small stills of a stage for Stage mode's chooser and ribbon (docs/spec/slides-stage.md, 4.1),
 // cached per stage object: an edit makes a new stage object, so its stills are drawn again.
-import { loadStageKind } from '../../stage/load'
+import { loadStageKindWithArt as loadStageKind } from '../../stage/load-art'
 import type { Track } from '../../stage/track'
 import type { Stage } from '../../types-stage'
 

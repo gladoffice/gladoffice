@@ -4,7 +4,7 @@
   import type { StageShot } from '../../stage/shot'
   import { PHONE_QUERY, type StageKindModule, type StageLayer } from '../../stage/kind'
   import type { Track } from '../../stage/track'
-  import { loadStageKind } from '../../stage/load'
+  import { loadStageKindWithArt as loadStageKind } from '../../stage/load-art'
   import { stageStill } from '../../stage/still'
   import { stageTrack } from '../../stage/track'
   import { setStageFaces } from '../../stage/faces'
