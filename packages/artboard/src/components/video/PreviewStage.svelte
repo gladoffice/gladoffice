@@ -6,9 +6,9 @@
   import type { ParamValue } from '../../animation/registry'
   import type { Page, TransitionEffect } from '../../types'
   import { planVideo, videoAt } from '../../export/video/plan'
-  import { perspectiveOf, planeMatrix, stageDrive } from '../../export/video/stage-frames'
-  import type { PlaneShot } from '../../stage/kind'
-  import { stageStops } from '../../stage/edit'
+  import { perspectiveOf, planeMatrix, flyThroughDrive } from '../../export/video/fly-through-frames'
+  import type { PlaneShot } from '../../fly-through/kind'
+  import { flyThroughStops } from '../../fly-through/edit'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { createSoundPlayer } from '../../sound/player'
   import { documentSounds, nearSounds, stepSounds } from '../../sound/sounds'
@@ -54,7 +54,7 @@
     moment?.previous ? layer(moment.previous.index, moment.previous.local) : null,
   )
   /**
-   * a video's continuous stage (docs/spec/slides-stage.md, 2.7), drawn as the export draws it:
+   * a video's continuous stage (docs/spec/fly-through.md, 2.7), drawn as the export draws it:
    * the scenes' fills, the live layer at the playhead's driver, then the scenes, laid out in
    * a move by the kind's planes; reduced motion cuts, a phone draws the light mode
    */
@@ -62,10 +62,10 @@
   const reduced = media('(prefers-reduced-motion: reduce)')
   const light = media('(max-width: 639px)')
   const vs = $derived(plan.stage)
-  const stops = $derived(vs ? stageStops(doc) : [])
+  const stops = $derived(vs ? flyThroughStops(doc) : [])
   const drive = $derived(
     vs && moment
-      ? stageDrive(
+      ? flyThroughDrive(
           vs,
           plan.pages.map((p) => p.stop),
           moment,
@@ -80,7 +80,7 @@
     const v = vs
     if (!v) return
     let live = true
-    void import('../../export/video/stage')
+    void import('../../export/video/fly-through')
       .then((m) => m.stagePlanes(v))
       .then((f) => live && (planesOf = f))
     return () => {
@@ -255,7 +255,7 @@
       {#if bloomSvg}{@html trustedHtml(bloomSvg)}{/if}
       <div class="graded" style:filter={sceneFilter}>
         {#if vs && drive}
-          <!-- the stage: the scenes' fills, then the live layer (slides-stage.md, 2.7) -->
+          <!-- the stage: the scenes' fills, then the live layer (fly-through.md, 2.7) -->
           <div
             class="stage-under"
             style:width="{doc.width}px"
@@ -272,8 +272,8 @@
                 />
               </div>
             {/each}
-            <!-- loaded only for a video with a stage (slides-stage.md, 7) -->
-            {#await import('../canvas/StageBackdrop.svelte') then { default: StageBackdrop }}
+            <!-- loaded only for a video with a stage (fly-through.md, 7) -->
+            {#await import('../canvas/FlyThroughBackdrop.svelte') then { default: StageBackdrop }}
               <StageBackdrop
                 shot={{ stage: vs.stage, stops, t: drive.t, mode: 'show', light, moving }}
                 width={doc.width}

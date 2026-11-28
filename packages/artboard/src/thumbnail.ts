@@ -7,7 +7,7 @@ import { readGlad } from './export/glad-package'
 import { rasterizePage } from './export/rasterize'
 import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { ensureDocumentFonts } from './fonts/loader'
-import { pageShot } from './stage/shot'
+import { pageShot } from './fly-through/shot'
 
 /** A JPEG data URL of the first page of a `.glad` file, `width` pixels wide. */
 export async function designThumbnail(bytes: Uint8Array, width = 192): Promise<string> {

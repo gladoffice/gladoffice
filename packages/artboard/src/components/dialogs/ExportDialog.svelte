@@ -342,7 +342,7 @@
         )
         if (saved && skipped)
           toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
-        // the stage's moves PowerPoint does not play (docs/spec/slides-stage.md, 5)
+        // the stage's moves PowerPoint does not play (docs/spec/fly-through.md, 5)
         if (saved && stageLosses?.length)
           toast(
             t('PowerPoint leaves out: {list}|stage pptx notice', { list: stageLosses.join(', ') }),

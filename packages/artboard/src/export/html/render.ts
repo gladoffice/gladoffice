@@ -14,7 +14,7 @@ import { clipSettings, isVideo } from '../../video/model'
 import { isResult } from '../../calc/model'
 import { calcModule } from '../../calc/load'
 import { sanitizeField } from '../../lightfield/params'
-import type { StageShot } from '../../stage/shot'
+import type { FlyThroughShot } from '../../fly-through/shot'
 
 /** the element's layer name, or a readable stand-in */
 function layerName(el: CanvasElement): string {
@@ -105,8 +105,8 @@ export function renderPageMarkup(
   pageIndex: number,
   hrefFor: (pageId: string, via?: string) => string | null,
   fileFor: (url: string) => string = (url) => url,
-  /** the continuous stage behind the page, its still made (docs/spec/slides-stage.md, 5) */
-  stage?: StageShot,
+  /** the continuous stage behind the page, its still made (docs/spec/fly-through.md, 5) */
+  stage?: FlyThroughShot,
 ): string {
   const page = doc.pages[pageIndex]
   const host = document.createElement('div')

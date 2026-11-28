@@ -11,8 +11,8 @@ import type { MaskPlan } from '../../animation/pieces'
 import type { BlendMode } from '../../animation/clip-shape'
 import { videoAt, type VideoPlan } from './plan'
 import { layerTint } from './tint'
-import { stageScene, type StageUnder } from './stage-frames'
-import type { PlaneShot } from '../../stage/kind'
+import { flyThroughScene, type FlyThroughUnder } from './fly-through-frames'
+import type { PlaneShot } from '../../fly-through/kind'
 
 /** a 2D affine matrix as canvas `setTransform(a, b, c, d, e, f)` takes it */
 export type Mat = [number, number, number, number, number, number]
@@ -638,7 +638,7 @@ export interface PageDraw {
   /** the page shaken by an effect (caption slam), px */
   shake?: [number, number]
   /** a deck's stage, drawn before this page (stage.ts): the pages' fills, then the stage */
-  under?: StageUnder
+  under?: FlyThroughUnder
   /** the page laid out by a stage plane: page px → page px, and its opacity */
   plane?: { matrix: Mat; opacity: number }
 }
@@ -689,7 +689,7 @@ export function frameScene(
   const at = videoAt(plan, t, frame)
   if (plan.stage && planes) {
     const stops = plan.pages.map((p) => p.stop)
-    return stageScene(
+    return flyThroughScene(
       plan.stage,
       stops,
       at,

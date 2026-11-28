@@ -2889,31 +2889,31 @@ export default {
   Tunnel: '隧道',
   Orbit: '轨道',
   Dust: '微光粒子',
-  // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
-  'Stage|continuous stage': '舞台',
-  'Stage mode': '舞台模式',
-  'Choose a stage': '选择舞台',
-  'None|stage kind': '无',
+  // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
+  'Fly-through|fly-through': '舞台',
+  'Fly-through mode': '舞台模式',
+  'Choose a fly-through': '选择舞台',
+  'None|fly-through kind': '无',
   'Preview transition': '预览转场',
-  'Stage ribbon': '舞台导航栏',
+  'Fly-through ribbon': '舞台导航栏',
   'Go to stop {n}': '前往停靠点{n}',
   'Drag to change the distance': '拖动可调整间距',
   'Transition to stop {n}': '到停靠点{n}的转场',
-  'Straight|stage motion': '直线移动',
-  'Spin 360|stage motion': '旋转360°',
-  'Bounce|stage motion': '弹跳',
-  'Burst and reassemble|stage motion': '爆裂后重组',
-  // ── continuous stage: engine (docs/spec/slides-stage.md, 2.4)
-  'The stage moves between slides': '切换幻灯片时，舞台会移动',
-  // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
-  'Platformer|stage kind': '平台跳跃',
-  'Terrain|platformer stage': '地形',
+  'Straight|fly-through motion': '直线移动',
+  'Spin 360|fly-through motion': '旋转360°',
+  'Bounce|fly-through motion': '弹跳',
+  'Burst and reassemble|fly-through motion': '爆裂后重组',
+  // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
+  'The fly-through moves between slides': '切换幻灯片时，舞台会移动',
+  // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
+  'Platformer|fly-through kind': '平台跳跃',
+  'Terrain|platformer fly-through': '地形',
   'Meadow|platformer theme': '草地',
   'Cave|platformer theme': '洞穴',
   'Park|platformer theme': '公园',
   'Toytown|platformer theme': '玩具小镇',
-  'Ground line|platformer stage': '地面高度',
-  'Hero|platformer stage': '主角',
+  'Ground line|platformer fly-through': '地面高度',
+  'Hero|platformer fly-through': '主角',
   'Tiles|platformer palette': '地形部件',
   'Props|platformer palette': '道具',
   'Hazards|platformer palette': '危险物',
@@ -2926,8 +2926,8 @@ export default {
   'Gap|platformer piece': '缺口',
   'Drag a piece onto the slide to place it.|platformer palette': '将部件拖到幻灯片上即可放置。',
   'Drag to move it; Delete removes it.|platformer item': '拖动可移动，按Delete键可删除。',
-  // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
-  '3D object|stage kind': '3D对象',
+  // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
+  '3D object|fly-through kind': '3D对象',
   'Model|3D object': '模型',
   'From a file|3D object': '从文件导入',
   'Pick a model for the 3D object|3D object': '为3D对象选择模型',
@@ -2948,8 +2948,8 @@ export default {
   'Move|3D object gizmo': '移动',
   'Resize|3D object gizmo': '调整尺寸',
   'Turn|3D object gizmo': '旋转',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
-  'Depth road|stage kind': '纵深道路',
+  // ── fly-through: depth road (docs/spec/fly-through.md, 4.6)
+  'Depth road|fly-through kind': '纵深道路',
   'Route map|depth road': '路线图',
   'Stop {n}|depth road': '停靠点{n}',
   'Drag a stop sideways to bend the road, or along it to change the distance|depth road':
@@ -2958,8 +2958,8 @@ export default {
   'Neon|road scenery': '霓虹',
   'Sunset|road scenery': '日落',
   'Night|road scenery': '夜景',
-  // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
-  'Sections are the stops|website stage': '每个区块都是一个停靠点',
+  // ── fly-through: websites (docs/spec/fly-through.md, 4.5)
+  'Sections are the stops|website fly-through': '每个区块都是一个停靠点',
   // ── keyboard shortcuts
   '⌘-drag / ⌥-drag': '⌘-拖动 / ⌥-拖动',
   '⌘M': '⌘M',
@@ -2991,8 +2991,8 @@ export default {
   'Show the next hidden slide': '显示下一张隐藏的幻灯片',
   'B / W': 'B / W',
   'Black / white screen': '黑屏 / 白屏',
-  // ── continuous stage: videos (docs/spec/slides-stage.md, 2.7), English until translated
-  'The stage moves between scenes': '切换场景时，舞台会移动',
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  'The fly-through moves between scenes': '切换场景时，舞台会移动',
   'Drag a piece onto the scene to place it.|platformer palette': '将部件拖到场景中即可放置。',
   'Pose on this scene|3D object': '此场景中的姿态',
   'Move to this scene|3D object': '移至此场景的动效',
@@ -3043,9 +3043,9 @@ export default {
     '大家轮流展示作品，简单讲讲做法，说不定就能找到下一个项目的灵感。',
   'The page you are looking for is not here.': '你要找的页面不在这里。',
   'Back to the home page': '返回首页',
-  // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
-  '3D space|stage kind': '3D空间',
-  // ── continuous stage: 3D space panel (docs/spec/slides-stage.md, 9.6)
+  // ── fly-through: 3D space (docs/spec/fly-through.md, 9.6)
+  '3D space|fly-through kind': '3D空间',
+  // ── fly-through: 3D space panel (docs/spec/fly-through.md, 9.6)
   'Map|3D space': '布局图',
   'Stop {n}|3D space': '停靠点{n}',
   'Board|3D space': '画板',
@@ -3112,7 +3112,7 @@ export default {
   'Longitude|3D space': '经度',
   'Altitude|3D space': '高度',
   'Not over the globe|3D space': '取消地球定位',
-  // ── 3D space orbit view (docs/spec/slides-stage.md, 9.6)
+  // ── 3D space orbit view (docs/spec/fly-through.md, 9.6)
   'Orbit view|3D space': '环绕视图',
   'View from stop|3D space': '从停靠点查看',
   'Set from view|3D space': '使用当前视图',
@@ -3122,36 +3122,36 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     '请使用文件更小的模型，或先移除一个模型。',
-  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10); English until translated
-  '2D canvas|stage kind': '2D画布',
-  'Slight depth|canvas stage': '轻微纵深',
-  'Decorations|canvas stage': '装饰',
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  '2D canvas|fly-through kind': '2D画布',
+  'Slight depth|canvas fly-through': '轻微纵深',
+  'Decorations|canvas fly-through': '装饰',
   'Shape|canvas decoration': '形状',
   'Text|canvas decoration': '文本',
   'Picture…|canvas decoration': '图片…',
   'Lift|canvas decoration': '离平面高度',
   'Remove|canvas decoration': '移除',
-  'Move the selected elements onto the plane|canvas stage': '将选中的元素移到平面上',
-  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+  'Move the selected elements onto the plane|canvas fly-through': '将选中的元素移到平面上',
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through':
     '在布局图上拖动画板和装饰。拖动角上的手柄可缩放，拖动圆形手柄可旋转。',
-  'Canvas map|canvas stage': '画布布局图',
+  'Canvas map|canvas fly-through': '画布布局图',
   'Scale|canvas map': '缩放',
   'Turn|canvas map': '旋转',
-  // ── continuous stage: PowerPoint notice (docs/spec/slides-stage.md, 5); English until translated
-  'PowerPoint leaves out: {list}|stage pptx notice': 'PowerPoint会省略：{list}',
-  "the hero's walk and jumps|stage pptx loss": '角色的行走和跳跃',
-  'the parallax layers|stage pptx loss': '视差图层',
-  'the flight along the road|stage pptx loss': '沿道路飞行的镜头',
-  'the bounce and burst moves|stage pptx loss': '弹跳和爆裂动效',
-  "the plane's lean|stage pptx loss": '平面倾斜效果',
-  "the decorations' lift|stage pptx loss": '装饰的浮起效果',
-  // ── continuous stage: what a 3D space loses in PowerPoint (docs/spec/slides-stage.md, 9.7)
-  'the camera flight between the boards|stage pptx loss': '镜头在画板间的飞行',
-  "the 3D objects' moves|stage pptx loss": '3D对象的动效',
-  'the sky, stars and clouds in motion|stage pptx loss': '天空、星星和云的动效',
-  'the flights over the globe|stage pptx loss': '飞越地球上空的镜头',
-  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 13)
-  'Fixed camera|stage kind': '固定相机',
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint会省略：{list}',
+  "the hero's walk and jumps|fly-through pptx loss": '角色的行走和跳跃',
+  'the parallax layers|fly-through pptx loss': '视差图层',
+  'the flight along the road|fly-through pptx loss': '沿道路飞行的镜头',
+  'the bounce and burst moves|fly-through pptx loss': '弹跳和爆裂动效',
+  "the plane's lean|fly-through pptx loss": '平面倾斜效果',
+  "the decorations' lift|fly-through pptx loss": '装饰的浮起效果',
+  // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
+  'the camera flight between the boards|fly-through pptx loss': '镜头在画板间的飞行',
+  "the 3D objects' moves|fly-through pptx loss": '3D对象的动效',
+  'the sky, stars and clouds in motion|fly-through pptx loss': '天空、星星和云的动效',
+  'the flights over the globe|fly-through pptx loss': '飞越地球上空的镜头',
+  // ── fly-through: fixed camera (docs/spec/fly-through.md, 13)
+  'Fixed camera|fly-through kind': '固定相机',
   'Scene objects|fixed camera': '场景对象',
   'Move the selected elements into the scene|fixed camera': '将所选元素移入场景',
   'At this stop|fixed camera': '在此停靠点',
@@ -3166,40 +3166,40 @@ export default {
   'Remove from the scene|fixed camera': '从场景中移除',
   'Pick an object, then set where it is at this stop.|fixed camera':
     '选择一个对象，然后设置它在此停靠点的位置。',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  // ── fly-through: depth road (docs/spec/fly-through.md, 3.3, Landscapes)
   'Snow|road scenery': '雪地',
   'Circuit|road scenery': '赛车赛道',
-  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
   'Zoom reveal': '拉近时显示',
   "Hide this stop's content until the camera comes near": '相机靠近前隐藏此停靠点的内容',
   'Add camera stop here': '在此添加相机停靠点',
   'First slide': '第一张幻灯片',
   'Last slide': '最后一张幻灯片',
   'Previous slide': '上一张幻灯片',
-  // ── continuous stage: board shapes and background layers (12)
+  // ── fly-through: board shapes and background layers (12)
   'Arrange in a circle|canvas boards': '排列成圆形',
-  'Shape|stage board': '形状',
+  'Shape|fly-through board': '形状',
   'Rounded|board shape': '圆角矩形',
   'Rectangle|board shape': '矩形',
   'Circle|board shape': '圆形',
   'None|board shape': '无',
-  'Background layers|stage': '背景图层',
+  'Background layers|fly-through': '背景图层',
   'Far|layer depth': '远',
   'Near|layer depth': '近',
   'Depth of {name}|layer depth': '{name}的深度',
-  'Remove layer|stage layers': '移除图层',
-  '+ Add layer|stage layers': '+ 添加图层',
-  'Picture|stage layer': '图片',
-  'Picture from a file…|stage layer': '从文件导入图片…',
-  'Gradient|stage layer': '渐变',
-  'Theme pieces|stage layer': '主题部件',
-  'Search pictures|stage layer': '搜索图片',
-  'Presets|stage layers': '预设',
+  'Remove layer|fly-through layers': '移除图层',
+  '+ Add layer|fly-through layers': '+ 添加图层',
+  'Picture|fly-through layer': '图片',
+  'Picture from a file…|fly-through layer': '从文件导入图片…',
+  'Gradient|fly-through layer': '渐变',
+  'Theme pieces|fly-through layer': '主题部件',
+  'Search pictures|fly-through layer': '搜索图片',
+  'Presets|fly-through layers': '预设',
   'Snow mountains|layer preset': '雪山',
   'Meadow|layer preset': '草地',
   'City|layer preset': '城市',
   'Starry sky|layer preset': '星空',
-  'Colour|stage layer': '颜色',
+  'Colour|fly-through layer': '颜色',
   'Running track|platformer theme': 'Running track',
   'City street|platformer theme': 'City street',
   'Snowy town|platformer theme': 'Snowy town',
@@ -3216,7 +3216,7 @@ export default {
   'Alpine ridge|layer preset': 'Alpine ridge',
   'Ski-jump hill|layer preset': 'Ski-jump hill',
   'Snowy village|layer preset': 'Snowy village',
-  // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
+  // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': '城市',
   'Country or region|globe place type': '国家或地区',
   'Continent|globe place type': '大洲',

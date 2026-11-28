@@ -6,7 +6,7 @@ import { expect, test, type FrameLocator, type Page, type TestInfo } from '@play
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
-import { exportHtml, openTemplate } from './stage-helpers'
+import { exportHtml, openTemplate } from './fly-through-helpers'
 
 test.describe.configure({ timeout: 240_000 })
 

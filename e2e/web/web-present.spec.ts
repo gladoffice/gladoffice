@@ -336,7 +336,7 @@ test('a presented website shows its first view complete at once and nothing shif
   expect(after.reduce((sum, [, v]) => sum + v!, 0)).toBeLessThan(0.01)
 })
 
-/** a website with a stage (docs/spec/slides-stage.md, 2.5) by its template name */
+/** a website with a stage (docs/spec/fly-through.md, 2.5) by its template name */
 for (const [name, kind] of [
   ['Pocket Post Parade', 'strip'],
   ['Spindle Skate Hall', 'road'],
@@ -462,7 +462,7 @@ for (const viewport of [
   test(`a presented model stage draws each stop as the editor's stage view does (${viewport.width}×${viewport.height})`, async ({
     page,
   }) => {
-    // slides-stage.md, 2.5, Breakpoints and The last sections (owner reports, 2026-11-27)
+    // fly-through.md, 2.5, Breakpoints and The last sections (owner reports, 2026-11-27)
     test.setTimeout(300_000)
     await page.setViewportSize(viewport)
     const frame = await fromTemplate(page, 'A Chair in the Round', undefined, '[data-stage-toggle]')
@@ -539,7 +539,7 @@ for (const viewport of [
   })
 
 test('a presented model stage shows its stills on a phone, never stretched', async ({ page }) => {
-  // slides-stage.md, 2.5, Phones (owner decision, 2026-11-27)
+  // fly-through.md, 2.5, Phones (owner decision, 2026-11-27)
   const frame = await fromTemplate(page, 'A Chair in the Round', undefined, '[data-stage-toggle]')
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const shown = frame.locator('[data-web-present-frame]')

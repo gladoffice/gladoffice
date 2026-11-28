@@ -4,7 +4,7 @@
   import { locale, localized, t } from '../i18n'
   import type { Page, Template, TemplateMeta } from '../types'
   import { docKindFor, pageHeight } from '../utils/pages'
-  import type { StageShot } from '../stage/shot'
+  import type { FlyThroughShot } from '../fly-through/shot'
   import { galleryHref } from './galleryUrl'
   import { previewTexts, templateLanguageName, templateLanguages } from './templateLangs'
 
@@ -72,16 +72,16 @@
   const pages = $derived(template?.pages ?? [])
   const kind = $derived(docKindFor(meta.category))
   /**
-   * a stage template's pages with their stage still (slides-stage.md, 2.3); the stage's code
+   * a stage template's pages with their stage still (fly-through.md, 2.3); the stage's code
    * loads only for a template with one
    */
-  let shotOf = $state.raw<((p: Page, light?: boolean) => StageShot | undefined) | null>(null)
+  let shotOf = $state.raw<((p: Page, light?: boolean) => FlyThroughShot | undefined) | null>(null)
   $effect(() => {
     const shown = template
     shotOf = null
     if (!shown || !(shown.stage || shown.pages.some((p) => p.stage))) return
     const k = kind
-    void import('../stage/shot').then(({ templateShot }) => {
+    void import('../fly-through/shot').then(({ templateShot }) => {
       if (template === shown) shotOf = (p, light) => templateShot(shown, k, p, light)
     })
   })

@@ -11,7 +11,7 @@
   import { pageHeight } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { showTimeline, type ShowStep } from './stage'
-  import type StageShow from './StageShow.svelte'
+  import type FlyThroughShow from './FlyThroughShow.svelte'
   import { fillToCss } from '../../utils/fills'
 
   /**
@@ -55,11 +55,11 @@
   let played = 0
 
   /**
-   * a deck's continuous stage (docs/spec/slides-stage.md, 2.4): its move replaces the slide
+   * a deck's continuous stage (docs/spec/fly-through.md, 2.4): its move replaces the slide
    * transition, in every window from the same step; the builds start once it has arrived
    */
   const staged = $derived(!!step.doc.stage && step.doc.kind === 'deck')
-  let stageShow = $state<StageShow>()
+  let stageShow = $state<FlyThroughShow>()
   let arrival: Promise<void> | null = null
   let stageMoving = $state(false)
   let shownIndex = untrack(() => step.index)
@@ -121,7 +121,7 @@
     style:height="{height * scale}px"
     style:background={fillToCss(page.background)}
   >
-    {#await import('./StageShow.svelte') then { default: Stage }}
+    {#await import('./FlyThroughShow.svelte') then { default: Stage }}
       <Stage
         bind:this={stageShow}
         doc={step.doc}

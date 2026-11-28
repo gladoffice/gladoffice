@@ -6,7 +6,7 @@ import type { ArtboardDocument, CanvasElement, Page, Template } from '../types'
 import { takeTemplateSound } from './template-sound'
 import { docKindFor, kindFamily } from './pages'
 import { copyPages } from './resize'
-import { rekeyStage } from '../stage/sanitize'
+import { rekeyFlyThrough } from '../fly-through/sanitize'
 
 /**
  * The template's pages, size and kind replace the design's (an immer draft); its name
@@ -19,9 +19,9 @@ export function takeTemplate(d: ArtboardDocument, template: Template) {
   d.height = template.height
   d.pages = copyPages(template)
   d.template = template.id
-  // a deck's stage, its stops the slides (slides-stage.md, 4.1), as docFromTemplate keys it
+  // a deck's stage, its stops the slides (fly-through.md, 4.1), as docFromTemplate keys it
   if (template.stage)
-    d.stage = rekeyStage(
+    d.stage = rekeyFlyThrough(
       template.stage,
       new Map(template.pages.map((p, i) => [p.id, d.pages[i]!.id])),
     )

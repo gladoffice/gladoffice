@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
-// Library models in templates (docs/spec/slides-stage.md, 4.1): a template names a model of the
+// Library models in templates (docs/spec/fly-through.md, 4.1): a template names a model of the
 // 3D model library as `model:<id>`; the tools read it from the library's fetched files.
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { modelSourceProblems } from '../scripts/validate-core.mjs'
 import { inlineModelsFromDisk, libraryModelFile } from '../scripts/model-sources.mjs'
 import { referenceModels } from '../tools/models-to-library.mjs'
-import { stageCheck } from '../tools/stage-check'
+import { flyThroughCheck } from '../tools/fly-through-check'
 import type { Template } from '@gladoffice/artboard/types'
 
 const GLB = 'data:model/gltf-binary;base64,Z2xURgIAAAA='
@@ -57,7 +57,7 @@ describe('library models in templates', () => {
         bounds: { center: [0, 0.4, 0], radius: 0.6 },
       },
     } as unknown as Template
-    expect(stageCheck(real)).toEqual([])
+    expect(flyThroughCheck(real)).toEqual([])
   })
 
   it('the migration names an embedded library model by its id and leaves the others', () => {

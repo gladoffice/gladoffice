@@ -651,47 +651,47 @@
     {
       "id": "op.addStageItem",
       "surface": "ai-op",
-      "defined": "packages/artboard/src/agent/stage-ops.ts",
+      "defined": "packages/artboard/src/agent/fly-through-ops.ts",
       "tests": [
-        "packages/artboard/src/agent/stage-ops.test.ts › stage ops set the stage, its stops and items and undo as one step",
-        "packages/artboard/src/agent/stage-ops.test.ts › the ops refuse what the stage cannot hold"
+        "packages/artboard/src/agent/fly-through-ops.test.ts › stage ops set the stage, its stops and items and undo as one step",
+        "packages/artboard/src/agent/fly-through-ops.test.ts › the ops refuse what the stage cannot hold"
       ],
       "status": "covered"
     },
     {
       "id": "op.removeStageItem",
       "surface": "ai-op",
-      "defined": "packages/artboard/src/agent/stage-ops.ts",
+      "defined": "packages/artboard/src/agent/fly-through-ops.ts",
       "tests": [
-        "packages/artboard/src/agent/stage-ops.test.ts › stage ops set the stage, its stops and items and undo as one step"
+        "packages/artboard/src/agent/fly-through-ops.test.ts › stage ops set the stage, its stops and items and undo as one step"
       ],
       "status": "covered"
     },
     {
       "id": "op.setStage",
       "surface": "ai-op",
-      "defined": "packages/artboard/src/agent/stage-ops.ts",
+      "defined": "packages/artboard/src/agent/fly-through-ops.ts",
       "tests": [
-        "packages/artboard/src/agent/stage-ops.test.ts › stage ops set the stage, its stops and items and undo as one step",
-        "packages/artboard/src/agent/stage-ops.test.ts › a website page's stage takes its sections as the stops"
+        "packages/artboard/src/agent/fly-through-ops.test.ts › stage ops set the stage, its stops and items and undo as one step",
+        "packages/artboard/src/agent/fly-through-ops.test.ts › a website page's stage takes its sections as the stops"
       ],
       "status": "covered"
     },
     {
       "id": "op.setStageItem",
       "surface": "ai-op",
-      "defined": "packages/artboard/src/agent/stage-ops.ts",
+      "defined": "packages/artboard/src/agent/fly-through-ops.ts",
       "tests": [
-        "packages/artboard/src/agent/stage-ops.test.ts › stage ops set the stage, its stops and items and undo as one step"
+        "packages/artboard/src/agent/fly-through-ops.test.ts › stage ops set the stage, its stops and items and undo as one step"
       ],
       "status": "covered"
     },
     {
       "id": "op.setStageStop",
       "surface": "ai-op",
-      "defined": "packages/artboard/src/agent/stage-ops.ts",
+      "defined": "packages/artboard/src/agent/fly-through-ops.ts",
       "tests": [
-        "packages/artboard/src/agent/stage-ops.test.ts › stage ops set the stage, its stops and items and undo as one step"
+        "packages/artboard/src/agent/fly-through-ops.test.ts › stage ops set the stage, its stops and items and undo as one step"
       ],
       "status": "covered"
     },

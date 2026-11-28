@@ -409,7 +409,7 @@ Use sparingly (repeating units like calendar cells, pricing rows).
 A template never embeds a GLB: it names a model of the 3D model library
 (`packages/model-library/catalogue.json`) as `"src": "model:<library id>"`, with the model's
 `bounds` as the library reads them. The editor fetches the model from our own origin and
-embeds it when the template opens (docs/spec/slides-stage.md, 4.1, Library models in
+embeds it when the template opens (docs/spec/fly-through.md, 4.1, Library models in
 templates). `scripts/validate.mjs` refuses a `data:model/…` source and a reference to an id
 the library does not have.
 
@@ -1758,7 +1758,7 @@ a ramp. Mark the timeline page `"role": "timeline"` (decks).
 
 ## Continuous stage (decks and websites)
 
-A deck or a website page may carry a continuous stage (docs/spec/slides-stage.md): one scene
+A deck or a website page may carry a continuous stage (docs/spec/fly-through.md): one scene
 behind every slide or section, the camera moving from stop to stop. A deck's `stage` is a
 top-level field of the template; a website page's is a field of that page. Stops are keyed by
 the deck's page ids or the page's section ids (`role: "section"` groups), in `stage.stops`.
@@ -1792,10 +1792,10 @@ height?, rotation?, opacity?, fill?, color? }`; the objects tween between stops 
   (a road's dark centre band, a strip's sky above the ground line, the side of the frame the 3D
   object leaves free), with the contrast the text rules ask for; a card behind text is fine.
 - **Styles.** `styles` names the artwork you drew, as everywhere; to choose one, start from the
-  list for the stage's kind (docs/spec/slides-stage.md, 6.1).
+  list for the stage's kind (docs/spec/fly-through.md, 6.1).
 - **The move is the transition.** Pages of a deck with a stage have no `transition`.
 - **Road landscapes (outdoor scenes, sport decks).** A road's `theme` may be a landscape
-  (docs/spec/slides-stage.md, 3.3, Landscapes) instead of a light field: `snow` (a ski course
+  (docs/spec/fly-through.md, 3.3, Landscapes) instead of a light field: `snow` (a ski course
   between snowy pines, blue sky, white mountains, falling snow) or `circuit` (an asphalt race
   track with kerbs, tyre walls, armco and grandstands on grass; every slide on a gantry board
   over or beside the track; start lights on the first slide that turn from red to green as the

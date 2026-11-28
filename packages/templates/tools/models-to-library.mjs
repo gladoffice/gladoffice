@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
 /**
- * Moves the 3D models a template embeds to library references (docs/spec/slides-stage.md, 4.1,
+ * Moves the 3D models a template embeds to library references (docs/spec/fly-through.md, 4.1,
  * Library models in templates): each embedded GLB (a model stage's, a space object's or a 3D
  * model element's `src`) whose bytes are a model of the library (the same SHA-256 as one of
  * `packages/model-library/files/models/*.glb`) becomes `model:<id>`; one that is not in the

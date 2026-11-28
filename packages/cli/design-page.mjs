@@ -57,7 +57,7 @@ export const rawText = {
 /**
  * The space stage's body maps (`stage/space/bodies/*.webp?url`), inlined as data URLs: the
  * page has no app origin to fetch them from, and a video or picture of a 3D space must show
- * the planets with their maps (docs/spec/slides-stage.md, 9.5). Other pictures stay empty.
+ * the planets with their maps (docs/spec/fly-through.md, 9.5). Other pictures stay empty.
  */
 export const bodyMaps = {
   name: 'body-maps',

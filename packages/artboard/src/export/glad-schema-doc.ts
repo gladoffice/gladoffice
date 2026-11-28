@@ -49,7 +49,7 @@ import {
 
 const at = (limit: number) => range(-limit, limit)
 
-/** a space stage's vectors and poses (docs/spec/slides-stage.md, 9.1) */
+/** a space stage's vectors and poses (docs/spec/fly-through.md, 9.1) */
 const spaceDistance = range(0, 10_000_000)
 const spaceVector = list(at(10_000_000), { minItems: 3, maxItems: 3 })
 const spacePose = {
@@ -64,7 +64,7 @@ const stageBounds = obj({ center: list(finite, { minItems: 3, maxItems: 3 }), ra
   'radius',
 ])
 
-/** a continuous stage (docs/spec/slides-stage.md, 1), as stage/sanitize.ts keeps it */
+/** a continuous stage (docs/spec/fly-through.md, 1), as fly-through/sanitize.ts keeps it */
 const stageStop = obj(
   {
     gap: range(0, 1_000_000),
@@ -89,7 +89,7 @@ const stageStop = obj(
     posterOf: str,
     bend: range(-1, 1),
     rise: at(3000),
-    // a camera stop and zoom reveal (slides-stage.md, 11.2 and 11.3)
+    // a camera stop and zoom reveal (fly-through.md, 11.2 and 11.3)
     camera: { const: true },
     reveal: { const: true },
     board: obj(spacePose, ['at'], true),
@@ -108,7 +108,7 @@ const stageStop = obj(
   [],
   true,
 )
-/** a background layer (docs/spec/slides-stage.md, 11.1); unknown fields are kept */
+/** a background layer (docs/spec/fly-through.md, 11.1); unknown fields are kept */
 const stageLayer = obj({
   src: dataOr(/^data:image\/(png|jpeg|webp);base64,/, ['png', 'jpg', 'webp']),
   asset: str,
@@ -276,7 +276,7 @@ export const STAGE: Schema = {
       ['kind'],
       true,
     ),
-    // a canvas keeps fields it does not know (docs/spec/slides-stage.md, 10.1)
+    // a canvas keeps fields it does not know (docs/spec/fly-through.md, 10.1)
     obj(
       {
         kind: { const: 'canvas' },
@@ -308,7 +308,7 @@ export const STAGE: Schema = {
       },
       ['kind'],
     ),
-    // a fixed camera keeps fields it does not know too (docs/spec/slides-stage.md, 13.1)
+    // a fixed camera keeps fields it does not know too (docs/spec/fly-through.md, 13.1)
     obj(
       {
         kind: { const: 'fixed' },

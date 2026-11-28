@@ -2989,31 +2989,31 @@ export default {
   Tunnel: 'Đường hầm',
   Orbit: 'Quỹ đạo',
   Dust: 'Bụi sáng',
-  // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
-  'Stage|continuous stage': 'Sân khấu',
-  'Stage mode': 'Chế độ sân khấu',
-  'Choose a stage': 'Chọn sân khấu',
-  'None|stage kind': 'Không có',
+  // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
+  'Fly-through|fly-through': 'Sân khấu',
+  'Fly-through mode': 'Chế độ sân khấu',
+  'Choose a fly-through': 'Chọn sân khấu',
+  'None|fly-through kind': 'Không có',
   'Preview transition': 'Xem trước hiệu ứng chuyển tiếp',
-  'Stage ribbon': 'Thanh điều hướng sân khấu',
+  'Fly-through ribbon': 'Thanh điều hướng sân khấu',
   'Go to stop {n}': 'Đến điểm dừng {n}',
   'Drag to change the distance': 'Kéo để đổi khoảng cách',
   'Transition to stop {n}': 'Chuyển tiếp đến điểm dừng {n}',
-  'Straight|stage motion': 'Đi thẳng',
-  'Spin 360|stage motion': 'Xoay 360°',
-  'Bounce|stage motion': 'Nảy',
-  'Burst and reassemble|stage motion': 'Tách tung rồi ghép lại',
-  // ── continuous stage: engine (docs/spec/slides-stage.md, 2.4)
-  'The stage moves between slides': 'Sân khấu di chuyển khi đổi trang chiếu',
-  // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
-  'Platformer|stage kind': 'Trò chơi đi cảnh',
-  'Terrain|platformer stage': 'Địa hình',
+  'Straight|fly-through motion': 'Đi thẳng',
+  'Spin 360|fly-through motion': 'Xoay 360°',
+  'Bounce|fly-through motion': 'Nảy',
+  'Burst and reassemble|fly-through motion': 'Tách tung rồi ghép lại',
+  // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
+  'The fly-through moves between slides': 'Sân khấu di chuyển khi đổi trang chiếu',
+  // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
+  'Platformer|fly-through kind': 'Trò chơi đi cảnh',
+  'Terrain|platformer fly-through': 'Địa hình',
   'Meadow|platformer theme': 'Đồng cỏ',
   'Cave|platformer theme': 'Hang động',
   'Park|platformer theme': 'Công viên',
   'Toytown|platformer theme': 'Thị trấn đồ chơi',
-  'Ground line|platformer stage': 'Độ cao mặt đất',
-  'Hero|platformer stage': 'Nhân vật chính',
+  'Ground line|platformer fly-through': 'Độ cao mặt đất',
+  'Hero|platformer fly-through': 'Nhân vật chính',
   'Tiles|platformer palette': 'Ô địa hình',
   'Props|platformer palette': 'Đạo cụ',
   'Hazards|platformer palette': 'Mối nguy',
@@ -3028,8 +3028,8 @@ export default {
     'Kéo một bộ phận vào trang chiếu để đặt nó.',
   'Drag to move it; Delete removes it.|platformer item':
     'Kéo để di chuyển hoặc nhấn Delete để xóa.',
-  // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
-  '3D object|stage kind': 'Đối tượng 3D',
+  // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
+  '3D object|fly-through kind': 'Đối tượng 3D',
   'Model|3D object': 'Mô hình',
   'From a file|3D object': 'Từ tệp',
   'Pick a model for the 3D object|3D object': 'Chọn mô hình cho đối tượng 3D',
@@ -3050,8 +3050,8 @@ export default {
   'Move|3D object gizmo': 'Di chuyển',
   'Resize|3D object gizmo': 'Đổi kích thước',
   'Turn|3D object gizmo': 'Xoay',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
-  'Depth road|stage kind': 'Đường có chiều sâu',
+  // ── fly-through: depth road (docs/spec/fly-through.md, 4.6)
+  'Depth road|fly-through kind': 'Đường có chiều sâu',
   'Route map|depth road': 'Bản đồ tuyến đường',
   'Stop {n}|depth road': 'Điểm dừng {n}',
   'Drag a stop sideways to bend the road, or along it to change the distance|depth road':
@@ -3060,8 +3060,8 @@ export default {
   'Neon|road scenery': 'Đèn neon',
   'Sunset|road scenery': 'Hoàng hôn',
   'Night|road scenery': 'Ban đêm',
-  // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
-  'Sections are the stops|website stage': 'Mỗi phần là một điểm dừng',
+  // ── fly-through: websites (docs/spec/fly-through.md, 4.5)
+  'Sections are the stops|website fly-through': 'Mỗi phần là một điểm dừng',
   // ── keyboard shortcuts
   '⌘-drag / ⌥-drag': '⌘-kéo / ⌥-kéo',
   '⌘M': '⌘M',
@@ -3093,8 +3093,8 @@ export default {
   'Show the next hidden slide': 'Hiện trang chiếu ẩn kế tiếp',
   'B / W': 'B / W',
   'Black / white screen': 'Màn hình đen / trắng',
-  // ── continuous stage: videos (docs/spec/slides-stage.md, 2.7), English until translated
-  'The stage moves between scenes': 'Sân khấu di chuyển khi chuyển cảnh',
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  'The fly-through moves between scenes': 'Sân khấu di chuyển khi chuyển cảnh',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Kéo một mảnh ghép vào cảnh để đặt vào vị trí.',
   'Pose on this scene|3D object': 'Tư thế trong cảnh này',
@@ -3147,9 +3147,9 @@ export default {
     'Khi mỗi người cho xem món đồ mình làm và kể đôi lời về nó, ai cũng có thể tìm được ý tưởng cho dự án tiếp theo.',
   'The page you are looking for is not here.': 'Trang bạn đang tìm không có ở đây.',
   'Back to the home page': 'Quay lại trang chủ',
-  // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
-  '3D space|stage kind': '3D không gian',
-  // ── continuous stage: 3D space panel (docs/spec/slides-stage.md, 9.6)
+  // ── fly-through: 3D space (docs/spec/fly-through.md, 9.6)
+  '3D space|fly-through kind': '3D không gian',
+  // ── fly-through: 3D space panel (docs/spec/fly-through.md, 9.6)
   'Map|3D space': 'Bản đồ',
   'Stop {n}|3D space': 'Điểm dừng {n}',
   'Board|3D space': 'Bảng',
@@ -3216,7 +3216,7 @@ export default {
   'Longitude|3D space': 'Kinh độ',
   'Altitude|3D space': 'Độ cao',
   'Not over the globe|3D space': 'Bỏ liên kết với Trái Đất',
-  // ── 3D space orbit view (docs/spec/slides-stage.md, 9.6)
+  // ── 3D space orbit view (docs/spec/fly-through.md, 9.6)
   'Orbit view|3D space': 'Góc nhìn quỹ đạo',
   'View from stop|3D space': 'Góc nhìn từ điểm dừng',
   'Set from view|3D space': 'Dùng góc nhìn hiện tại',
@@ -3226,37 +3226,37 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Dùng tệp mô hình nhỏ hơn hoặc xóa một mô hình trước.',
-  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10); English until translated
-  '2D canvas|stage kind': '2D khung vẽ',
-  'Slight depth|canvas stage': 'Hiệu ứng chiều sâu nhẹ',
-  'Decorations|canvas stage': 'Đồ trang trí',
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  '2D canvas|fly-through kind': '2D khung vẽ',
+  'Slight depth|canvas fly-through': 'Hiệu ứng chiều sâu nhẹ',
+  'Decorations|canvas fly-through': 'Đồ trang trí',
   'Shape|canvas decoration': 'Hình dạng',
   'Text|canvas decoration': 'Văn bản',
   'Picture…|canvas decoration': 'Hình ảnh…',
   'Lift|canvas decoration': 'Độ cao trên mặt phẳng',
   'Remove|canvas decoration': 'Xóa',
-  'Move the selected elements onto the plane|canvas stage':
+  'Move the selected elements onto the plane|canvas fly-through':
     'Chuyển các thành phần đã chọn lên mặt phẳng',
-  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through':
     'Kéo các bảng và đồ trang trí trên bản đồ. Kéo tay nắm ở góc để đổi kích thước hoặc tay nắm tròn để xoay.',
-  'Canvas map|canvas stage': 'Bản đồ khung vẽ',
+  'Canvas map|canvas fly-through': 'Bản đồ khung vẽ',
   'Scale|canvas map': 'Đổi kích thước',
   'Turn|canvas map': 'Xoay',
-  // ── continuous stage: PowerPoint notice (docs/spec/slides-stage.md, 5); English until translated
-  'PowerPoint leaves out: {list}|stage pptx notice': 'PowerPoint sẽ bỏ qua: {list}',
-  "the hero's walk and jumps|stage pptx loss": 'bước đi và cú nhảy của nhân vật chính',
-  'the parallax layers|stage pptx loss': 'các lớp thị sai',
-  'the flight along the road|stage pptx loss': 'đường bay của máy quay dọc theo con đường',
-  'the bounce and burst moves|stage pptx loss': 'chuyển động nảy và tách tung',
-  "the plane's lean|stage pptx loss": 'độ nghiêng của mặt phẳng',
-  "the decorations' lift|stage pptx loss": 'độ nâng của đồ trang trí',
-  // ── continuous stage: what a 3D space loses in PowerPoint (docs/spec/slides-stage.md, 9.7)
-  'the camera flight between the boards|stage pptx loss': 'đường bay của máy quay giữa các bảng',
-  "the 3D objects' moves|stage pptx loss": 'chuyển động của các đối tượng 3D',
-  'the sky, stars and clouds in motion|stage pptx loss': 'chuyển động của bầu trời, sao và mây',
-  'the flights over the globe|stage pptx loss': 'các đường bay phía trên Trái Đất',
-  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 13)
-  'Fixed camera|stage kind': 'Máy quay cố định',
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint sẽ bỏ qua: {list}',
+  "the hero's walk and jumps|fly-through pptx loss": 'bước đi và cú nhảy của nhân vật chính',
+  'the parallax layers|fly-through pptx loss': 'các lớp thị sai',
+  'the flight along the road|fly-through pptx loss': 'đường bay của máy quay dọc theo con đường',
+  'the bounce and burst moves|fly-through pptx loss': 'chuyển động nảy và tách tung',
+  "the plane's lean|fly-through pptx loss": 'độ nghiêng của mặt phẳng',
+  "the decorations' lift|fly-through pptx loss": 'độ nâng của đồ trang trí',
+  // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
+  'the camera flight between the boards|fly-through pptx loss': 'đường bay của máy quay giữa các bảng',
+  "the 3D objects' moves|fly-through pptx loss": 'chuyển động của các đối tượng 3D',
+  'the sky, stars and clouds in motion|fly-through pptx loss': 'chuyển động của bầu trời, sao và mây',
+  'the flights over the globe|fly-through pptx loss': 'các đường bay phía trên Trái Đất',
+  // ── fly-through: fixed camera (docs/spec/fly-through.md, 13)
+  'Fixed camera|fly-through kind': 'Máy quay cố định',
   'Scene objects|fixed camera': 'Đối tượng trong cảnh',
   'Move the selected elements into the scene|fixed camera': 'Chuyển các phần tử đã chọn vào cảnh',
   'At this stop|fixed camera': 'Tại điểm dừng này',
@@ -3271,10 +3271,10 @@ export default {
   'Remove from the scene|fixed camera': 'Xóa khỏi cảnh',
   'Pick an object, then set where it is at this stop.|fixed camera':
     'Chọn một đối tượng rồi đặt vị trí của đối tượng đó tại điểm dừng này.',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  // ── fly-through: depth road (docs/spec/fly-through.md, 3.3, Landscapes)
   'Snow|road scenery': 'Tuyết',
   'Circuit|road scenery': 'Đường đua',
-  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
   'Zoom reveal': 'Hiện khi máy quay đến gần',
   "Hide this stop's content until the camera comes near":
     'Ẩn nội dung ở điểm dừng này cho đến khi máy quay đến gần',
@@ -3282,30 +3282,30 @@ export default {
   'First slide': 'Trang chiếu đầu tiên',
   'Last slide': 'Trang chiếu cuối cùng',
   'Previous slide': 'Trang chiếu trước',
-  // ── continuous stage: board shapes and background layers (12)
+  // ── fly-through: board shapes and background layers (12)
   'Arrange in a circle|canvas boards': 'Sắp xếp thành vòng tròn',
-  'Shape|stage board': 'Hình dạng',
+  'Shape|fly-through board': 'Hình dạng',
   'Rounded|board shape': 'Bo góc',
   'Rectangle|board shape': 'Hình chữ nhật',
   'Circle|board shape': 'Hình tròn',
   'None|board shape': 'Không có',
-  'Background layers|stage': 'Lớp nền',
+  'Background layers|fly-through': 'Lớp nền',
   'Far|layer depth': 'Xa',
   'Near|layer depth': 'Gần',
   'Depth of {name}|layer depth': 'Độ sâu của {name}',
-  'Remove layer|stage layers': 'Xóa lớp',
-  '+ Add layer|stage layers': '+ Thêm lớp',
-  'Picture|stage layer': 'Hình ảnh',
-  'Picture from a file…|stage layer': 'Hình ảnh từ tệp…',
-  'Gradient|stage layer': 'Chuyển sắc',
-  'Theme pieces|stage layer': 'Mảnh ghép theo chủ đề',
-  'Search pictures|stage layer': 'Tìm hình ảnh',
-  'Presets|stage layers': 'Thiết lập sẵn',
+  'Remove layer|fly-through layers': 'Xóa lớp',
+  '+ Add layer|fly-through layers': '+ Thêm lớp',
+  'Picture|fly-through layer': 'Hình ảnh',
+  'Picture from a file…|fly-through layer': 'Hình ảnh từ tệp…',
+  'Gradient|fly-through layer': 'Chuyển sắc',
+  'Theme pieces|fly-through layer': 'Mảnh ghép theo chủ đề',
+  'Search pictures|fly-through layer': 'Tìm hình ảnh',
+  'Presets|fly-through layers': 'Thiết lập sẵn',
   'Snow mountains|layer preset': 'Núi tuyết',
   'Meadow|layer preset': 'Đồng cỏ',
   'City|layer preset': 'Thành phố',
   'Starry sky|layer preset': 'Bầu trời đầy sao',
-  'Colour|stage layer': 'Màu sắc',
+  'Colour|fly-through layer': 'Màu sắc',
   'Running track|platformer theme': 'Running track',
   'City street|platformer theme': 'City street',
   'Snowy town|platformer theme': 'Snowy town',
@@ -3322,7 +3322,7 @@ export default {
   'Alpine ridge|layer preset': 'Alpine ridge',
   'Ski-jump hill|layer preset': 'Ski-jump hill',
   'Snowy village|layer preset': 'Snowy village',
-  // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
+  // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Thành phố',
   'Country or region|globe place type': 'Quốc gia hoặc khu vực',
   'Continent|globe place type': 'Châu lục',

@@ -118,7 +118,7 @@ if (figures.status !== 0) {
   )
 }
 
-// continuous stages as the reader keeps them (docs/spec/slides-stage.md, 4.1): TypeScript, so Bun
+// continuous stages as the reader keeps them (docs/spec/fly-through.md, 4.1): TypeScript, so Bun
 const stages = spawnSync('bun', ['tools/stage-check.ts', ...windingIds], {
   cwd: join(here, '..'),
   encoding: 'utf8',

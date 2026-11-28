@@ -20,7 +20,7 @@ import { collectFonts, usage } from './embed'
 const carlito = repoFont('Carlito-Regular.ttf')
 
 // the stage runtime's own file is built by the app; here it is a stub
-vi.mock('../stage/site/asset', () => ({ stageScript: async () => 'export {}' }))
+vi.mock('../fly-through/site/asset', () => ({ stageScript: async () => 'export {}' }))
 
 beforeEach(() => {
   serveOwnOrigin()

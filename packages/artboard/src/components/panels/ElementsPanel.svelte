@@ -376,7 +376,7 @@
   </div>
   {#if offersModel3d(editor.doc)}
     <!-- Insert › 3D model: Slides and Website & App, Design with the 3D switch on
-      (docs/spec/slides-stage.md, 3.2) -->
+      (docs/spec/fly-through.md, 3.2) -->
     {#await import('../../model3d/InsertModel3d.svelte') then insert}
       {@render sectionLabel(t('3D models'))}
       <insert.default />

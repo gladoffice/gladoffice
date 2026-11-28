@@ -324,7 +324,7 @@ ground colour exports one link that carries both, with no SVG`.
     `packages/artboard/src/export/html/present.ts`): its stylesheets inline, its
     pictures, clips and font files as data URLs, its scripts inline. The pages are the
     export's as the website plays them (`playedHtmlFiles`): with a stage's data and runtime
-    ([slides-stage.md](../slides-stage.md), 5), its runtime from `js/stage-<kind>.js` inline
+    ([fly-through.md](../fly-through.md), 5), its runtime from `js/stage-<kind>.js` inline
     and the files its data names (the stills) as data (owner report, 2026-11-27: the stage
     sites showed no backdrop and no motion); an interactive 3D model turns, its GLB a data
     URL however big, which the viewer reads in memory ([scene3d-embed.md](../scene3d-embed.md)). A file of
@@ -958,7 +958,7 @@ runs after Semantic boxes and links, on every page of a website, flow and exact 
   - Responsive flow: no box changes, so the breakpoint CSS, menus, accordions, swipe rows and
     the sticky call to action are untouched; the reset covers the new tags.
   - Continuous stage: the stops are the page's `section` groups top to bottom
-    (slides-stage.md, 1). The labelling pass adds `section` groups on pages that had none, so
+    (fly-through.md, 1). The labelling pass adds `section` groups on pages that had none, so
     it keeps a stage page's stop list (it maps old stop ids to the new band ids, or skips that
     page). Generated pages carry no stage.
   - Keeping content: matching bands by kind (template-semantics.md, Keeping content,

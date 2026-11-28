@@ -20,7 +20,7 @@ vi.mock('../../sound/player', () => ({
 }))
 
 // the stage in the show: a stand-in that finds a board where the test says
-vi.mock('../show/StageShow.svelte', async () => await import('../show/StageShow.fake.svelte'))
+vi.mock('../show/FlyThroughShow.svelte', async () => await import('../show/FlyThroughShow.fake.svelte'))
 
 let app: ReturnType<typeof mount> | null = null
 

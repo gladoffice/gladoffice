@@ -2,7 +2,7 @@
 <script lang="ts">
   import type { Page } from '../../types'
   import PageRenderer from './PageRenderer.svelte'
-  import type { StageShot } from '../../stage/shot'
+  import type { FlyThroughShot } from '../../fly-through/shot'
   import { provideSlotHints, provideStillMedia } from '../../media/playing.svelte'
   import { pageAbove } from '../../utils/geometry'
   import { flushSync, untrack } from 'svelte'
@@ -35,8 +35,8 @@
     defer?: boolean
     /** an empty slot keeps its icon and label (the template preview's page; video.md, 11) */
     hints?: boolean
-    /** the continuous stage behind the page, a light still (docs/spec/slides-stage.md, 2.3) */
-    stage?: StageShot
+    /** the continuous stage behind the page, a light still (docs/spec/fly-through.md, 2.3) */
+    stage?: FlyThroughShot
   } = $props()
 
   const scale = $derived(targetWidth / width)

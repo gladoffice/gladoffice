@@ -18,8 +18,8 @@ import { uid } from './id'
 import { shapeById } from '../data/shapes'
 import { docKindFor, remapCtaBar, remapPageLinks, remapSync } from './pages'
 import { templateSound } from './template-sound'
-import { rekeyStage } from '../stage/sanitize'
-import { docStaged } from '../stage/edit'
+import { rekeyFlyThrough } from '../fly-through/sanitize'
+import { docHoldsFlyThrough } from '../fly-through/edit'
 
 /** the name of a document made without one */
 export const UNTITLED_DESIGN = 'Untitled design'
@@ -77,15 +77,15 @@ export function docFromTemplate(t: Template): ArtboardDocument {
     return p
   })
   remapPageLinks(pages, idMap, elementIds)
-  // a website page's continuous stage, its stops the page's sections (slides-stage.md, 4.1)
+  // a website page's continuous stage, its stops the page's sections (fly-through.md, 4.1)
   for (const [i, p] of pages.entries())
-    if (p.stage) p.stage = rekeyStage(p.stage, elementIds.get(t.pages[i]!.id)!)
+    if (p.stage) p.stage = rekeyFlyThrough(p.stage, elementIds.get(t.pages[i]!.id)!)
   const doc = createDocument({ name: t.name, width: t.width, height: t.height })
   doc.pages = pages
   doc.kind = docKindFor(t.category)
   doc.template = t.id
-  // a deck's continuous stage, its stops the slides (docs/spec/slides-stage.md, 4.1)
-  if (t.stage && docStaged(doc)) doc.stage = rekeyStage(t.stage, idMap)
+  // a deck's continuous stage, its stops the slides (docs/spec/fly-through.md, 4.1)
+  if (t.stage && docHoldsFlyThrough(doc)) doc.stage = rekeyFlyThrough(t.stage, idMap)
   // a video template's sound effects and captions (its library music is rendered on use)
   Object.assign(doc, templateSound(t))
   // its film look (docs/spec/motion/film-post.md, 11.1)

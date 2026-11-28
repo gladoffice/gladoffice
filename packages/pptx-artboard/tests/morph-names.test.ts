@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Morph names on export (docs/spec/slides-stage.md, 11.6): a shape named `!!…` keeps that
+// Morph names on export (docs/spec/fly-through.md, 11.6): a shape named `!!…` keeps that
 // name in PowerPoint, so Morph pairs it across slides.
 import { describe, expect, it } from 'vitest'
 import { strFromU8, unzipSync } from 'fflate'

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The stage runtimes are one file each (docs/spec/slides-stage.md, 5).
+// The stage runtimes are one file each (docs/spec/fly-through.md, 5).
 import { describe, expect, it } from 'vitest'
 import type { InputOptions, OutputOptions } from 'rollup'
 import { selfContainedWorkers, STAGE_RUNTIMES } from '../config/self-contained-workers'

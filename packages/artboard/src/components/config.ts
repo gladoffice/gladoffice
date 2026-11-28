@@ -69,7 +69,7 @@ export interface EditorConfig {
    * a deck as PowerPoint (`@gladoffice/pptx-artboard`, loaded by the host on demand);
    * `skipped` counts the elements the file could not hold. Hidden without it.
    */
-  /** `stageLosses`: what of a continuous stage PowerPoint does not play, in words (slides-stage.md, 5) */
+  /** `stageLosses`: what of a continuous stage PowerPoint does not play, in words (fly-through.md, 5) */
   toPptx?: (
     doc: ArtboardDocument,
   ) => Promise<{ bytes: Uint8Array; skipped: number; stageLosses?: string[] }>

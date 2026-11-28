@@ -62,4 +62,4 @@ HyperFrames compositions.
   <https://github.com/heygen-com/hyperframes>, FilmCraft <https://github.com/storytold/filmcraft>.
   "No camera" and "none found" mean that the product's own pages showed no such feature on that
   day; add-ins and custom code are not counted.
-- GladOffice: `docs/spec/slides-stage.md` (2.7 Videos).
+- GladOffice: `docs/spec/fly-through.md` (2.7 Videos).

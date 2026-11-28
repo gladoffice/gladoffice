@@ -5,7 +5,7 @@
  * both call these, so a batch export writes what the dialog writes. The heavy writers load
  * on use.
  */
-import { pageShot } from '../stage/shot'
+import { pageShot } from '../fly-through/shot'
 import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import type { ArtboardDocument, ColorScheme, DocKind, Page } from '../types'

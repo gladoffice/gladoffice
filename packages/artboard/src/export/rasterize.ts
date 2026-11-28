@@ -12,7 +12,7 @@ import { forEachElement } from '../utils/pages'
 import { livingStills } from '../animation/living-still'
 import { FEATURE_LIVING } from '@gladoffice/platform/features'
 import { pictureFonts, type PictureFont } from '@gladoffice/fonts/picture'
-import type { StageShot } from '../stage/shot'
+import type { FlyThroughShot } from '../fly-through/shot'
 
 export { pictureFonts }
 
@@ -47,7 +47,7 @@ interface RasterizeOptions {
    */
   fonts?: (node: Element) => Promise<PictureFont>
   /** the continuous stage behind the page (`pageShot`): its still is drawn behind the elements */
-  stage?: StageShot
+  stage?: FlyThroughShot
 }
 
 // Never modern-screenshot's backgroundColor: it is set on the page's own node with
@@ -90,10 +90,10 @@ export async function mountRenderedPage(
   width: number,
   height: number,
   number?: number,
-  stage?: StageShot,
+  stage?: FlyThroughShot,
 ): Promise<{ node: HTMLElement; dispose(): void }> {
-  // the stage's still made first, so the page draws it as it mounts (slides-stage.md, 5)
-  const shot = stage && (await (await import('../stage/still')).withStill(stage, { width, height }))
+  // the stage's still made first, so the page draws it as it mounts (fly-through.md, 5)
+  const shot = stage && (await (await import('../fly-through/still')).withStill(stage, { width, height }))
   // a chart draws once its renderer is there: load it before the page renders
   if (hasChart(page.elements)) await loadChartRenderer()
   // a living picture's still is drawn first, so the page shows it at once (living-photo.md)
@@ -167,7 +167,7 @@ export async function withRenderedPage<T>(
   height: number,
   capture: (node: HTMLElement) => Promise<T>,
   number?: number,
-  stage?: StageShot,
+  stage?: FlyThroughShot,
 ): Promise<T> {
   const { node, dispose } = await mountRenderedPage(page, width, height, number, stage)
   try {

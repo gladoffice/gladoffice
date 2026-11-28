@@ -29,8 +29,8 @@ export async function toPptx(doc: ArtboardDocument) {
   const previous = pictures
   pictures = new Map()
   // a continuous stage: each slide's still and the transition that maps, and what it loses
-  // (slides-stage.md, 5)
-  const stage = doc.stage ? await import('../stage/pptx') : null
+  // (fly-through.md, 5)
+  const stage = doc.stage ? await import('../fly-through/pptx') : null
   const staged = stage ? await stage.withStagePptx(doc) : doc
   const stageLosses = stage ? stage.stagePptxLosses(doc.stage!).map((key) => t(key)) : []
   const { bytes, notice } = await exportPptx(await withStills(withShaderStills(staged)), {

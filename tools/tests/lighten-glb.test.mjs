@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The GLB lightener (docs/spec/slides-stage.md, 4.1, Lighter library models).
+// The GLB lightener (docs/spec/fly-through.md, 4.1, Lighter library models).
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'

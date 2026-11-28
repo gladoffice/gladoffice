@@ -25,7 +25,7 @@ import { blurScene, type BlurOptions } from './blur'
 import { drawLook, gradedCanvas, grainTile } from './look'
 import { grainCell, type Bloom, type Film } from '../../video/film'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
-import { stagePlanes } from './stage'
+import { flyThroughPlanes } from './fly-through'
 
 export interface VideoJob {
   plan: VideoPlan
@@ -290,7 +290,7 @@ export async function runFrames(
       : null
   // a deck's stage (stage.ts): its kind's planes, and its picture at the frame's t, kept
   // while t stays (a slide at rest)
-  const planes = job.plan.stage ? await stagePlanes(job.plan.stage) : undefined
+  const planes = job.plan.stage ? await flyThroughPlanes(job.plan.stage) : undefined
   let stage = null as { t: number; picture: Picture | null } | null
   // the bloom's code loads only for a film with bloom (11.8)
   const bloom = film?.bloom ? (await import('./bloom')).bloomPass() : null

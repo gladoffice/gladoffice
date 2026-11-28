@@ -2987,31 +2987,31 @@ export default {
   Tunnel: 'トンネル',
   Orbit: '軌道',
   Dust: '光の粒',
-  // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
-  'Stage|continuous stage': 'ステージ',
-  'Stage mode': 'ステージモード',
-  'Choose a stage': 'ステージを選択',
-  'None|stage kind': 'なし',
+  // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
+  'Fly-through|fly-through': 'ステージ',
+  'Fly-through mode': 'ステージモード',
+  'Choose a fly-through': 'ステージを選択',
+  'None|fly-through kind': 'なし',
   'Preview transition': '切り替え効果をプレビュー',
-  'Stage ribbon': 'ステージナビゲーションバー',
+  'Fly-through ribbon': 'ステージナビゲーションバー',
   'Go to stop {n}': '停止位置{n}へ移動',
   'Drag to change the distance': 'ドラッグして間隔を変更',
   'Transition to stop {n}': '停止位置{n}への切り替え',
-  'Straight|stage motion': '直線移動',
-  'Spin 360|stage motion': '360度回転',
-  'Bounce|stage motion': 'バウンド',
-  'Burst and reassemble|stage motion': '飛散して元に戻る',
-  // ── continuous stage: engine (docs/spec/slides-stage.md, 2.4)
-  'The stage moves between slides': 'スライドを切り替えるとステージが移動します',
-  // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
-  'Platformer|stage kind': 'プラットフォームアクション',
-  'Terrain|platformer stage': '地形',
+  'Straight|fly-through motion': '直線移動',
+  'Spin 360|fly-through motion': '360度回転',
+  'Bounce|fly-through motion': 'バウンド',
+  'Burst and reassemble|fly-through motion': '飛散して元に戻る',
+  // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
+  'The fly-through moves between slides': 'スライドを切り替えるとステージが移動します',
+  // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
+  'Platformer|fly-through kind': 'プラットフォームアクション',
+  'Terrain|platformer fly-through': '地形',
   'Meadow|platformer theme': '草原',
   'Cave|platformer theme': '洞窟',
   'Park|platformer theme': '公園',
   'Toytown|platformer theme': 'おもちゃの街',
-  'Ground line|platformer stage': '地面の高さ',
-  'Hero|platformer stage': '主人公',
+  'Ground line|platformer fly-through': '地面の高さ',
+  'Hero|platformer fly-through': '主人公',
   'Tiles|platformer palette': '地形パーツ',
   'Props|platformer palette': '小物',
   'Hazards|platformer palette': '危険物',
@@ -3026,8 +3026,8 @@ export default {
     'パーツをスライドにドラッグして配置します。',
   'Drag to move it; Delete removes it.|platformer item':
     'ドラッグで移動、Deleteキーで削除できます。',
-  // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
-  '3D object|stage kind': '3Dオブジェクト',
+  // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
+  '3D object|fly-through kind': '3Dオブジェクト',
   'Model|3D object': 'モデル',
   'From a file|3D object': 'ファイルから読み込む',
   'Pick a model for the 3D object|3D object': '3Dオブジェクトのモデルを選択',
@@ -3048,8 +3048,8 @@ export default {
   'Move|3D object gizmo': '移動',
   'Resize|3D object gizmo': 'サイズ変更',
   'Turn|3D object gizmo': '回転',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
-  'Depth road|stage kind': '奥行きのある道路',
+  // ── fly-through: depth road (docs/spec/fly-through.md, 4.6)
+  'Depth road|fly-through kind': '奥行きのある道路',
   'Route map|depth road': 'ルートマップ',
   'Stop {n}|depth road': '停止位置{n}',
   'Drag a stop sideways to bend the road, or along it to change the distance|depth road':
@@ -3058,8 +3058,8 @@ export default {
   'Neon|road scenery': 'ネオン',
   'Sunset|road scenery': '夕暮れ',
   'Night|road scenery': '夜',
-  // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
-  'Sections are the stops|website stage': '各セクションが停止位置になります',
+  // ── fly-through: websites (docs/spec/fly-through.md, 4.5)
+  'Sections are the stops|website fly-through': '各セクションが停止位置になります',
   // ── keyboard shortcuts
   '⌘-drag / ⌥-drag': '⌘-ドラッグ / ⌥-ドラッグ',
   '⌘M': '⌘M',
@@ -3091,8 +3091,8 @@ export default {
   'Show the next hidden slide': '次の非表示スライドを表示',
   'B / W': 'B / W',
   'Black / white screen': '黒画面／白画面',
-  // ── continuous stage: videos (docs/spec/slides-stage.md, 2.7), English until translated
-  'The stage moves between scenes': 'シーンを切り替えるとステージが移動します',
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  'The fly-through moves between scenes': 'シーンを切り替えるとステージが移動します',
   'Drag a piece onto the scene to place it.|platformer palette':
     'パーツをシーンにドラッグして配置します。',
   'Pose on this scene|3D object': 'このシーンでのポーズ',
@@ -3145,9 +3145,9 @@ export default {
     'みんなで順番に作品を見せてひとこと話すだけでも、次に作るもののヒントが見つかります。',
   'The page you are looking for is not here.': 'お探しのページはここにはありません。',
   'Back to the home page': 'ホームに戻る',
-  // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
-  '3D space|stage kind': '3D空間',
-  // ── continuous stage: 3D space panel (docs/spec/slides-stage.md, 9.6)
+  // ── fly-through: 3D space (docs/spec/fly-through.md, 9.6)
+  '3D space|fly-through kind': '3D空間',
+  // ── fly-through: 3D space panel (docs/spec/fly-through.md, 9.6)
   'Map|3D space': 'マップ',
   'Stop {n}|3D space': '停止位置{n}',
   'Board|3D space': 'パネル',
@@ -3214,7 +3214,7 @@ export default {
   'Longitude|3D space': '経度',
   'Altitude|3D space': '高度',
   'Not over the globe|3D space': '地球との連動を解除',
-  // ── 3D space orbit view (docs/spec/slides-stage.md, 9.6)
+  // ── 3D space orbit view (docs/spec/fly-through.md, 9.6)
   'Orbit view|3D space': 'オービットビュー',
   'View from stop|3D space': '停止位置からのビュー',
   'Set from view|3D space': '現在のビューを適用',
@@ -3224,36 +3224,36 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'ファイルサイズの小さいモデルを使うか、先にモデルを1つ削除してください。',
-  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10); English until translated
-  '2D canvas|stage kind': '2Dキャンバス',
-  'Slight depth|canvas stage': '軽い奥行き効果',
-  'Decorations|canvas stage': '装飾',
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  '2D canvas|fly-through kind': '2Dキャンバス',
+  'Slight depth|canvas fly-through': '軽い奥行き効果',
+  'Decorations|canvas fly-through': '装飾',
   'Shape|canvas decoration': '図形',
   'Text|canvas decoration': 'テキスト',
   'Picture…|canvas decoration': '画像…',
   'Lift|canvas decoration': '平面からの高さ',
   'Remove|canvas decoration': '削除',
-  'Move the selected elements onto the plane|canvas stage': '選択した要素を平面に移動',
-  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+  'Move the selected elements onto the plane|canvas fly-through': '選択した要素を平面に移動',
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through':
     'マップ上でパネルや装飾をドラッグして移動します。角のハンドルで拡大・縮小し、丸いハンドルで回転します。',
-  'Canvas map|canvas stage': 'キャンバスマップ',
+  'Canvas map|canvas fly-through': 'キャンバスマップ',
   'Scale|canvas map': '拡大・縮小',
   'Turn|canvas map': '回転',
-  // ── continuous stage: PowerPoint notice (docs/spec/slides-stage.md, 5); English until translated
-  'PowerPoint leaves out: {list}|stage pptx notice': 'PowerPointでは次の要素が省略されます：{list}',
-  "the hero's walk and jumps|stage pptx loss": 'キャラクターの歩行とジャンプ',
-  'the parallax layers|stage pptx loss': '視差レイヤー',
-  'the flight along the road|stage pptx loss': '道路に沿ったカメラの飛行',
-  'the bounce and burst moves|stage pptx loss': 'バウンドと飛散の動き',
-  "the plane's lean|stage pptx loss": '平面の傾き',
-  "the decorations' lift|stage pptx loss": '装飾の浮き上がり',
-  // ── continuous stage: what a 3D space loses in PowerPoint (docs/spec/slides-stage.md, 9.7)
-  'the camera flight between the boards|stage pptx loss': 'パネル間を飛行するカメラの動き',
-  "the 3D objects' moves|stage pptx loss": '3Dオブジェクトの動き',
-  'the sky, stars and clouds in motion|stage pptx loss': '空、星、雲のアニメーション',
-  'the flights over the globe|stage pptx loss': '地球上空の飛行',
-  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 13)
-  'Fixed camera|stage kind': '固定カメラ',
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPointでは次の要素が省略されます：{list}',
+  "the hero's walk and jumps|fly-through pptx loss": 'キャラクターの歩行とジャンプ',
+  'the parallax layers|fly-through pptx loss': '視差レイヤー',
+  'the flight along the road|fly-through pptx loss': '道路に沿ったカメラの飛行',
+  'the bounce and burst moves|fly-through pptx loss': 'バウンドと飛散の動き',
+  "the plane's lean|fly-through pptx loss": '平面の傾き',
+  "the decorations' lift|fly-through pptx loss": '装飾の浮き上がり',
+  // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
+  'the camera flight between the boards|fly-through pptx loss': 'パネル間を飛行するカメラの動き',
+  "the 3D objects' moves|fly-through pptx loss": '3Dオブジェクトの動き',
+  'the sky, stars and clouds in motion|fly-through pptx loss': '空、星、雲のアニメーション',
+  'the flights over the globe|fly-through pptx loss': '地球上空の飛行',
+  // ── fly-through: fixed camera (docs/spec/fly-through.md, 13)
+  'Fixed camera|fly-through kind': '固定カメラ',
   'Scene objects|fixed camera': 'シーンのオブジェクト',
   'Move the selected elements into the scene|fixed camera': '選択した要素をシーンに移動',
   'At this stop|fixed camera': 'この停止位置での設定',
@@ -3268,10 +3268,10 @@ export default {
   'Remove from the scene|fixed camera': 'シーンから削除',
   'Pick an object, then set where it is at this stop.|fixed camera':
     'オブジェクトを選択し、この停止位置での配置を設定します。',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  // ── fly-through: depth road (docs/spec/fly-through.md, 3.3, Landscapes)
   'Snow|road scenery': '雪',
   'Circuit|road scenery': 'サーキット',
-  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
   'Zoom reveal': '近づくと表示',
   "Hide this stop's content until the camera comes near":
     'カメラが近づくまで、この停止位置のコンテンツを非表示にする',
@@ -3279,30 +3279,30 @@ export default {
   'First slide': '最初のスライド',
   'Last slide': '最後のスライド',
   'Previous slide': '前のスライド',
-  // ── continuous stage: board shapes and background layers (12)
+  // ── fly-through: board shapes and background layers (12)
   'Arrange in a circle|canvas boards': '円形に配置',
-  'Shape|stage board': '形状',
+  'Shape|fly-through board': '形状',
   'Rounded|board shape': '角丸',
   'Rectangle|board shape': '長方形',
   'Circle|board shape': '円',
   'None|board shape': 'なし',
-  'Background layers|stage': '背景レイヤー',
+  'Background layers|fly-through': '背景レイヤー',
   'Far|layer depth': '遠い',
   'Near|layer depth': '近い',
   'Depth of {name}|layer depth': '{name}の奥行き',
-  'Remove layer|stage layers': 'レイヤーを削除',
-  '+ Add layer|stage layers': '+ レイヤーを追加',
-  'Picture|stage layer': '画像',
-  'Picture from a file…|stage layer': 'ファイルから画像を読み込む…',
-  'Gradient|stage layer': 'グラデーション',
-  'Theme pieces|stage layer': 'テーマのパーツ',
-  'Search pictures|stage layer': '画像を検索',
-  'Presets|stage layers': 'プリセット',
+  'Remove layer|fly-through layers': 'レイヤーを削除',
+  '+ Add layer|fly-through layers': '+ レイヤーを追加',
+  'Picture|fly-through layer': '画像',
+  'Picture from a file…|fly-through layer': 'ファイルから画像を読み込む…',
+  'Gradient|fly-through layer': 'グラデーション',
+  'Theme pieces|fly-through layer': 'テーマのパーツ',
+  'Search pictures|fly-through layer': '画像を検索',
+  'Presets|fly-through layers': 'プリセット',
   'Snow mountains|layer preset': '雪山',
   'Meadow|layer preset': '草原',
   'City|layer preset': '都市',
   'Starry sky|layer preset': '星空',
-  'Colour|stage layer': '色',
+  'Colour|fly-through layer': '色',
   'Running track|platformer theme': 'Running track',
   'City street|platformer theme': 'City street',
   'Snowy town|platformer theme': 'Snowy town',
@@ -3319,7 +3319,7 @@ export default {
   'Alpine ridge|layer preset': 'Alpine ridge',
   'Ski-jump hill|layer preset': 'Ski-jump hill',
   'Snowy village|layer preset': 'Snowy village',
-  // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
+  // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': '都市',
   'Country or region|globe place type': '国または地域',
   'Continent|globe place type': '大陸',

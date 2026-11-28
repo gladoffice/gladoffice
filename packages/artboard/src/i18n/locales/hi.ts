@@ -2996,31 +2996,31 @@ export default {
   Tunnel: 'सुरंग',
   Orbit: 'परिक्रमा पथ',
   Dust: 'चमकती धूल',
-  // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
-  'Stage|continuous stage': 'मंच',
-  'Stage mode': 'मंच मोड',
-  'Choose a stage': 'मंच चुनें',
-  'None|stage kind': 'कोई नहीं',
+  // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
+  'Fly-through|fly-through': 'मंच',
+  'Fly-through mode': 'मंच मोड',
+  'Choose a fly-through': 'मंच चुनें',
+  'None|fly-through kind': 'कोई नहीं',
   'Preview transition': 'ट्रांज़िशन का पूर्वावलोकन',
-  'Stage ribbon': 'मंच की पट्टी',
+  'Fly-through ribbon': 'मंच की पट्टी',
   'Go to stop {n}': 'पड़ाव {n} पर जाएँ',
   'Drag to change the distance': 'दूरी बदलने के लिए खींचें',
   'Transition to stop {n}': 'पड़ाव {n} तक का ट्रांज़िशन',
-  'Straight|stage motion': 'सीधी चाल',
-  'Spin 360|stage motion': '360° घुमाव',
-  'Bounce|stage motion': 'उछाल',
-  'Burst and reassemble|stage motion': 'बिखरकर फिर जुड़ना',
-  // ── continuous stage: engine (docs/spec/slides-stage.md, 2.4)
-  'The stage moves between slides': 'स्लाइड बदलने पर मंच चलता है',
-  // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
-  'Platformer|stage kind': 'प्लैटफ़ॉर्म गेम',
-  'Terrain|platformer stage': 'भूभाग',
+  'Straight|fly-through motion': 'सीधी चाल',
+  'Spin 360|fly-through motion': '360° घुमाव',
+  'Bounce|fly-through motion': 'उछाल',
+  'Burst and reassemble|fly-through motion': 'बिखरकर फिर जुड़ना',
+  // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
+  'The fly-through moves between slides': 'स्लाइड बदलने पर मंच चलता है',
+  // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
+  'Platformer|fly-through kind': 'प्लैटफ़ॉर्म गेम',
+  'Terrain|platformer fly-through': 'भूभाग',
   'Meadow|platformer theme': 'घास का मैदान',
   'Cave|platformer theme': 'गुफा',
   'Park|platformer theme': 'पार्क',
   'Toytown|platformer theme': 'खिलौनों का शहर',
-  'Ground line|platformer stage': 'ज़मीन की ऊँचाई',
-  'Hero|platformer stage': 'मुख्य पात्र',
+  'Ground line|platformer fly-through': 'ज़मीन की ऊँचाई',
+  'Hero|platformer fly-through': 'मुख्य पात्र',
   'Tiles|platformer palette': 'भूभाग के हिस्से',
   'Props|platformer palette': 'सजावटी वस्तुएँ',
   'Hazards|platformer palette': 'ख़तरे',
@@ -3035,8 +3035,8 @@ export default {
     'किसी हिस्से को रखने के लिए उसे स्लाइड पर खींचें।',
   'Drag to move it; Delete removes it.|platformer item':
     'जगह बदलने के लिए खींचें या हटाने के लिए Delete दबाएँ।',
-  // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
-  '3D object|stage kind': '3D ऑब्जेक्ट',
+  // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
+  '3D object|fly-through kind': '3D ऑब्जेक्ट',
   'Model|3D object': 'मॉडल',
   'From a file|3D object': 'फ़ाइल से',
   'Pick a model for the 3D object|3D object': '3D ऑब्जेक्ट के लिए मॉडल चुनें',
@@ -3057,8 +3057,8 @@ export default {
   'Move|3D object gizmo': 'खिसकाएँ',
   'Resize|3D object gizmo': 'आकार बदलें',
   'Turn|3D object gizmo': 'घुमाएँ',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
-  'Depth road|stage kind': 'गहराई वाली सड़क',
+  // ── fly-through: depth road (docs/spec/fly-through.md, 4.6)
+  'Depth road|fly-through kind': 'गहराई वाली सड़क',
   'Route map|depth road': 'मार्ग का नक्शा',
   'Stop {n}|depth road': 'पड़ाव {n}',
   'Drag a stop sideways to bend the road, or along it to change the distance|depth road':
@@ -3067,8 +3067,8 @@ export default {
   'Neon|road scenery': 'नीऑन',
   'Sunset|road scenery': 'सूर्यास्त',
   'Night|road scenery': 'रात',
-  // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
-  'Sections are the stops|website stage': 'हर अनुभाग एक पड़ाव है',
+  // ── fly-through: websites (docs/spec/fly-through.md, 4.5)
+  'Sections are the stops|website fly-through': 'हर अनुभाग एक पड़ाव है',
   // ── keyboard shortcuts
   '⌘-drag / ⌥-drag': '⌘-खींचें / ⌥-खींचें',
   '⌘M': '⌘M',
@@ -3100,8 +3100,8 @@ export default {
   'Show the next hidden slide': 'अगली छिपी स्लाइड दिखाएँ',
   'B / W': 'B / W',
   'Black / white screen': 'काली / सफ़ेद स्क्रीन',
-  // ── continuous stage: videos (docs/spec/slides-stage.md, 2.7), English until translated
-  'The stage moves between scenes': 'दृश्य बदलने पर मंच चलता है',
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  'The fly-through moves between scenes': 'दृश्य बदलने पर मंच चलता है',
   'Drag a piece onto the scene to place it.|platformer palette':
     'किसी हिस्से को रखने के लिए उसे खींचकर दृश्य पर छोड़ें।',
   'Pose on this scene|3D object': 'इस दृश्य में ऑब्जेक्ट की स्थिति',
@@ -3155,9 +3155,9 @@ export default {
     'अगर सभी थोड़ी देर के लिए अपना काम दिखाएँ और उसके बारे में बताएँ, तो हर किसी को अपने अगले प्रोजेक्ट के लिए कोई नया विचार मिल सकता है।',
   'The page you are looking for is not here.': 'आप जिस पेज को ढूँढ रहे हैं, वह यहाँ नहीं है।',
   'Back to the home page': 'मुखपृष्ठ पर वापस जाएँ',
-  // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
-  '3D space|stage kind': '3D स्पेस',
-  // ── continuous stage: 3D space panel (docs/spec/slides-stage.md, 9.6)
+  // ── fly-through: 3D space (docs/spec/fly-through.md, 9.6)
+  '3D space|fly-through kind': '3D स्पेस',
+  // ── fly-through: 3D space panel (docs/spec/fly-through.md, 9.6)
   'Map|3D space': 'मैप',
   'Stop {n}|3D space': 'पड़ाव {n}',
   'Board|3D space': 'बोर्ड',
@@ -3224,7 +3224,7 @@ export default {
   'Longitude|3D space': 'देशांतर',
   'Altitude|3D space': 'सतह से ऊँचाई',
   'Not over the globe|3D space': 'पृथ्वी के ऊपर नहीं',
-  // ── 3D space orbit view (docs/spec/slides-stage.md, 9.6)
+  // ── 3D space orbit view (docs/spec/fly-through.md, 9.6)
   'Orbit view|3D space': 'परिक्रमा दृश्य',
   'View from stop|3D space': 'पड़ाव से दृश्य',
   'Set from view|3D space': 'मौजूदा दृश्य से सेट करें',
@@ -3234,36 +3234,36 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'कम साइज़ की मॉडल फ़ाइल इस्तेमाल करें या पहले कोई मॉडल हटाएँ।',
-  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10); English until translated
-  '2D canvas|stage kind': '2D कैनवास',
-  'Slight depth|canvas stage': 'हल्की गहराई',
-  'Decorations|canvas stage': 'सजावट',
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  '2D canvas|fly-through kind': '2D कैनवास',
+  'Slight depth|canvas fly-through': 'हल्की गहराई',
+  'Decorations|canvas fly-through': 'सजावट',
   'Shape|canvas decoration': 'आकृति',
   'Text|canvas decoration': 'टेक्स्ट',
   'Picture…|canvas decoration': 'चित्र…',
   'Lift|canvas decoration': 'सतह से ऊँचाई',
   'Remove|canvas decoration': 'हटाएँ',
-  'Move the selected elements onto the plane|canvas stage': 'चुने गए एलिमेंट सतह पर ले जाएँ',
-  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+  'Move the selected elements onto the plane|canvas fly-through': 'चुने गए एलिमेंट सतह पर ले जाएँ',
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through':
     'मैप पर बोर्ड और सजावट खींचें। आकार बदलने के लिए कोने का हैंडल और घुमाने के लिए गोल हैंडल खींचें।',
-  'Canvas map|canvas stage': 'कैनवास का मैप',
+  'Canvas map|canvas fly-through': 'कैनवास का मैप',
   'Scale|canvas map': 'आकार बदलें',
   'Turn|canvas map': 'घुमाएँ',
-  // ── continuous stage: PowerPoint notice (docs/spec/slides-stage.md, 5); English until translated
-  'PowerPoint leaves out: {list}|stage pptx notice': 'PowerPoint में ये शामिल नहीं होंगे: {list}',
-  "the hero's walk and jumps|stage pptx loss": 'मुख्य पात्र की चाल और छलाँगें',
-  'the parallax layers|stage pptx loss': 'पैरेलैक्स परतें',
-  'the flight along the road|stage pptx loss': 'सड़क के साथ कैमरे की उड़ान',
-  'the bounce and burst moves|stage pptx loss': 'उछलने और बिखरने की गतियाँ',
-  "the plane's lean|stage pptx loss": 'सतह का झुकाव',
-  "the decorations' lift|stage pptx loss": 'सतह से सजावट की ऊँचाई',
-  // ── continuous stage: what a 3D space loses in PowerPoint (docs/spec/slides-stage.md, 9.7)
-  'the camera flight between the boards|stage pptx loss': 'बोर्डों के बीच कैमरे की उड़ान',
-  "the 3D objects' moves|stage pptx loss": '3D ऑब्जेक्टों की गतियाँ',
-  'the sky, stars and clouds in motion|stage pptx loss': 'आकाश, तारों और बादलों की गति',
-  'the flights over the globe|stage pptx loss': 'पृथ्वी के ऊपर की उड़ानें',
-  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 13)
-  'Fixed camera|stage kind': 'स्थिर कैमरा',
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint में ये शामिल नहीं होंगे: {list}',
+  "the hero's walk and jumps|fly-through pptx loss": 'मुख्य पात्र की चाल और छलाँगें',
+  'the parallax layers|fly-through pptx loss': 'पैरेलैक्स परतें',
+  'the flight along the road|fly-through pptx loss': 'सड़क के साथ कैमरे की उड़ान',
+  'the bounce and burst moves|fly-through pptx loss': 'उछलने और बिखरने की गतियाँ',
+  "the plane's lean|fly-through pptx loss": 'सतह का झुकाव',
+  "the decorations' lift|fly-through pptx loss": 'सतह से सजावट की ऊँचाई',
+  // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
+  'the camera flight between the boards|fly-through pptx loss': 'बोर्डों के बीच कैमरे की उड़ान',
+  "the 3D objects' moves|fly-through pptx loss": '3D ऑब्जेक्टों की गतियाँ',
+  'the sky, stars and clouds in motion|fly-through pptx loss': 'आकाश, तारों और बादलों की गति',
+  'the flights over the globe|fly-through pptx loss': 'पृथ्वी के ऊपर की उड़ानें',
+  // ── fly-through: fixed camera (docs/spec/fly-through.md, 13)
+  'Fixed camera|fly-through kind': 'स्थिर कैमरा',
   'Scene objects|fixed camera': 'दृश्य के ऑब्जेक्ट',
   'Move the selected elements into the scene|fixed camera': 'चुने गए एलिमेंट दृश्य में ले जाएँ',
   'At this stop|fixed camera': 'इस पड़ाव पर',
@@ -3278,10 +3278,10 @@ export default {
   'Remove from the scene|fixed camera': 'दृश्य से हटाएँ',
   'Pick an object, then set where it is at this stop.|fixed camera':
     'कोई ऑब्जेक्ट चुनें, फिर इस पड़ाव पर उसकी जगह तय करें।',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  // ── fly-through: depth road (docs/spec/fly-through.md, 3.3, Landscapes)
   'Snow|road scenery': 'बर्फ़',
   'Circuit|road scenery': 'रेस ट्रैक',
-  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
   'Zoom reveal': 'पास आने पर दिखाएँ',
   "Hide this stop's content until the camera comes near":
     'जब तक कैमरा पास न आए, इस पड़ाव की सामग्री छिपाएँ',
@@ -3289,30 +3289,30 @@ export default {
   'First slide': 'पहली स्लाइड',
   'Last slide': 'आख़िरी स्लाइड',
   'Previous slide': 'पिछली स्लाइड',
-  // ── continuous stage: board shapes and background layers (12)
+  // ── fly-through: board shapes and background layers (12)
   'Arrange in a circle|canvas boards': 'वृत्त में व्यवस्थित करें',
-  'Shape|stage board': 'आकृति',
+  'Shape|fly-through board': 'आकृति',
   'Rounded|board shape': 'गोल कोनों वाली',
   'Rectangle|board shape': 'आयत',
   'Circle|board shape': 'वृत्त',
   'None|board shape': 'कोई नहीं',
-  'Background layers|stage': 'बैकग्राउंड लेयर',
+  'Background layers|fly-through': 'बैकग्राउंड लेयर',
   'Far|layer depth': 'दूर',
   'Near|layer depth': 'पास',
   'Depth of {name}|layer depth': '{name} की गहराई',
-  'Remove layer|stage layers': 'लेयर हटाएँ',
-  '+ Add layer|stage layers': '+ लेयर जोड़ें',
-  'Picture|stage layer': 'इमेज',
-  'Picture from a file…|stage layer': 'फ़ाइल से इमेज…',
-  'Gradient|stage layer': 'ग्रेडिएंट',
-  'Theme pieces|stage layer': 'थीम के हिस्से',
-  'Search pictures|stage layer': 'इमेज खोजें',
-  'Presets|stage layers': 'प्रीसेट',
+  'Remove layer|fly-through layers': 'लेयर हटाएँ',
+  '+ Add layer|fly-through layers': '+ लेयर जोड़ें',
+  'Picture|fly-through layer': 'इमेज',
+  'Picture from a file…|fly-through layer': 'फ़ाइल से इमेज…',
+  'Gradient|fly-through layer': 'ग्रेडिएंट',
+  'Theme pieces|fly-through layer': 'थीम के हिस्से',
+  'Search pictures|fly-through layer': 'इमेज खोजें',
+  'Presets|fly-through layers': 'प्रीसेट',
   'Snow mountains|layer preset': 'बर्फ़ीले पहाड़',
   'Meadow|layer preset': 'घास का मैदान',
   'City|layer preset': 'शहर',
   'Starry sky|layer preset': 'तारों भरा आसमान',
-  'Colour|stage layer': 'रंग',
+  'Colour|fly-through layer': 'रंग',
   'Running track|platformer theme': 'Running track',
   'City street|platformer theme': 'City street',
   'Snowy town|platformer theme': 'Snowy town',
@@ -3329,7 +3329,7 @@ export default {
   'Alpine ridge|layer preset': 'Alpine ridge',
   'Ski-jump hill|layer preset': 'Ski-jump hill',
   'Snowy village|layer preset': 'Snowy village',
-  // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
+  // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'शहर',
   'Country or region|globe place type': 'देश या क्षेत्र',
   'Continent|globe place type': 'महाद्वीप',

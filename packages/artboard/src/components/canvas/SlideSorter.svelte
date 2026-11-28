@@ -7,7 +7,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
   import PageThumbnail from './PageThumbnail.svelte'
-  import { pageShot } from '../../stage/shot'
+  import { pageShot } from '../../fly-through/shot'
   import { dropLineStyle, PageDrag } from '../panels/pageDrag.svelte'
 
   /**

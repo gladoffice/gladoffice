@@ -3028,31 +3028,31 @@ export default {
   Tunnel: 'Tunel',
   Orbit: 'Orbita',
   Dust: 'Świetlisty pył',
-  // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
-  'Stage|continuous stage': 'Scena',
-  'Stage mode': 'Tryb sceny',
-  'Choose a stage': 'Wybierz scenę',
-  'None|stage kind': 'Brak',
+  // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
+  'Fly-through|fly-through': 'Scena',
+  'Fly-through mode': 'Tryb sceny',
+  'Choose a fly-through': 'Wybierz scenę',
+  'None|fly-through kind': 'Brak',
   'Preview transition': 'Podgląd przejścia',
-  'Stage ribbon': 'Pasek sceny',
+  'Fly-through ribbon': 'Pasek sceny',
   'Go to stop {n}': 'Przejdź do przystanku {n}',
   'Drag to change the distance': 'Przeciągnij, aby zmienić odstęp',
   'Transition to stop {n}': 'Przejście do przystanku {n}',
-  'Straight|stage motion': 'Po linii prostej',
-  'Spin 360|stage motion': 'Obrót o 360°',
-  'Bounce|stage motion': 'Odbicie',
-  'Burst and reassemble|stage motion': 'Rozpad i ponowne złożenie',
-  // ── continuous stage: engine (docs/spec/slides-stage.md, 2.4)
-  'The stage moves between slides': 'Scena porusza się przy zmianie slajdów',
-  // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
-  'Platformer|stage kind': 'Platformówka',
-  'Terrain|platformer stage': 'Teren',
+  'Straight|fly-through motion': 'Po linii prostej',
+  'Spin 360|fly-through motion': 'Obrót o 360°',
+  'Bounce|fly-through motion': 'Odbicie',
+  'Burst and reassemble|fly-through motion': 'Rozpad i ponowne złożenie',
+  // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
+  'The fly-through moves between slides': 'Scena porusza się przy zmianie slajdów',
+  // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
+  'Platformer|fly-through kind': 'Platformówka',
+  'Terrain|platformer fly-through': 'Teren',
   'Meadow|platformer theme': 'Łąka',
   'Cave|platformer theme': 'Jaskinia',
   'Park|platformer theme': 'Park',
   'Toytown|platformer theme': 'Zabawkowe miasteczko',
-  'Ground line|platformer stage': 'Poziom podłoża',
-  'Hero|platformer stage': 'Bohater',
+  'Ground line|platformer fly-through': 'Poziom podłoża',
+  'Hero|platformer fly-through': 'Bohater',
   'Tiles|platformer palette': 'Elementy terenu',
   'Props|platformer palette': 'Rekwizyty',
   'Hazards|platformer palette': 'Zagrożenia',
@@ -3067,8 +3067,8 @@ export default {
     'Przeciągnij element na slajd, aby go umieścić.',
   'Drag to move it; Delete removes it.|platformer item':
     'Przeciągnij element, aby go przesunąć, lub naciśnij Delete, aby go usunąć.',
-  // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
-  '3D object|stage kind': 'Obiekt 3D',
+  // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
+  '3D object|fly-through kind': 'Obiekt 3D',
   'Model|3D object': 'Model',
   'From a file|3D object': 'Z pliku',
   'Pick a model for the 3D object|3D object': 'Wybierz model obiektu 3D',
@@ -3089,8 +3089,8 @@ export default {
   'Move|3D object gizmo': 'Przesuń',
   'Resize|3D object gizmo': 'Zmień rozmiar',
   'Turn|3D object gizmo': 'Obróć',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
-  'Depth road|stage kind': 'Droga w perspektywie',
+  // ── fly-through: depth road (docs/spec/fly-through.md, 4.6)
+  'Depth road|fly-through kind': 'Droga w perspektywie',
   'Route map|depth road': 'Mapa trasy',
   'Stop {n}|depth road': 'Przystanek {n}',
   'Drag a stop sideways to bend the road, or along it to change the distance|depth road':
@@ -3099,8 +3099,8 @@ export default {
   'Neon|road scenery': 'Neon',
   'Sunset|road scenery': 'Zachód słońca',
   'Night|road scenery': 'Noc',
-  // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
-  'Sections are the stops|website stage': 'Każda sekcja to przystanek',
+  // ── fly-through: websites (docs/spec/fly-through.md, 4.5)
+  'Sections are the stops|website fly-through': 'Każda sekcja to przystanek',
   // ── keyboard shortcuts
   '⌘-drag / ⌥-drag': '⌘-przeciągnięcie / ⌥-przeciągnięcie',
   '⌘M': '⌘M',
@@ -3132,8 +3132,8 @@ export default {
   'Show the next hidden slide': 'Pokaż następny ukryty slajd',
   'B / W': 'B / W',
   'Black / white screen': 'Czarny / biały ekran',
-  // ── continuous stage: videos (docs/spec/slides-stage.md, 2.7), English until translated
-  'The stage moves between scenes': 'Scenografia przesuwa się przy zmianie sceny',
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  'The fly-through moves between scenes': 'Scenografia przesuwa się przy zmianie sceny',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Przeciągnij element na scenę, aby go umieścić.',
   'Pose on this scene|3D object': 'Ustawienie na tej scenie',
@@ -3187,9 +3187,9 @@ export default {
     'Kiedy każdy krótko pokaże i omówi swoją pracę, wszyscy mogą wpaść na pomysł na kolejny projekt.',
   'The page you are looking for is not here.': 'Nie ma tu strony, której szukasz.',
   'Back to the home page': 'Wróć do strony głównej',
-  // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
-  '3D space|stage kind': 'Przestrzeń 3D',
-  // ── continuous stage: 3D space panel (docs/spec/slides-stage.md, 9.6)
+  // ── fly-through: 3D space (docs/spec/fly-through.md, 9.6)
+  '3D space|fly-through kind': 'Przestrzeń 3D',
+  // ── fly-through: 3D space panel (docs/spec/fly-through.md, 9.6)
   'Map|3D space': 'Mapa',
   'Stop {n}|3D space': 'Przystanek {n}',
   'Board|3D space': 'Plansza',
@@ -3256,7 +3256,7 @@ export default {
   'Longitude|3D space': 'Długość geograficzna',
   'Altitude|3D space': 'Wysokość',
   'Not over the globe|3D space': 'Odłącz przystanek od globu',
-  // ── 3D space orbit view (docs/spec/slides-stage.md, 9.6)
+  // ── 3D space orbit view (docs/spec/fly-through.md, 9.6)
   'Orbit view|3D space': 'Widok orbitalny',
   'View from stop|3D space': 'Widok z przystanku',
   'Set from view|3D space': 'Użyj bieżącego widoku',
@@ -3266,37 +3266,37 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Użyj modelu o mniejszym rozmiarze pliku lub najpierw usuń jeden z modeli.',
-  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10); English until translated
-  '2D canvas|stage kind': 'Płótno 2D',
-  'Slight depth|canvas stage': 'Subtelny efekt głębi',
-  'Decorations|canvas stage': 'Dekoracje',
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  '2D canvas|fly-through kind': 'Płótno 2D',
+  'Slight depth|canvas fly-through': 'Subtelny efekt głębi',
+  'Decorations|canvas fly-through': 'Dekoracje',
   'Shape|canvas decoration': 'Kształt',
   'Text|canvas decoration': 'Tekst',
   'Picture…|canvas decoration': 'Obraz…',
   'Lift|canvas decoration': 'Wysokość nad płaszczyzną',
   'Remove|canvas decoration': 'Usuń',
-  'Move the selected elements onto the plane|canvas stage':
+  'Move the selected elements onto the plane|canvas fly-through':
     'Przenieś zaznaczone elementy na płaszczyznę',
-  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through':
     'Przeciągaj plansze i dekoracje na mapie. Uchwyt narożny zmienia rozmiar, a okrągły obraca.',
-  'Canvas map|canvas stage': 'Mapa płótna',
+  'Canvas map|canvas fly-through': 'Mapa płótna',
   'Scale|canvas map': 'Skaluj',
   'Turn|canvas map': 'Obróć',
-  // ── continuous stage: PowerPoint notice (docs/spec/slides-stage.md, 5); English until translated
-  'PowerPoint leaves out: {list}|stage pptx notice': 'PowerPoint pomija: {list}',
-  "the hero's walk and jumps|stage pptx loss": 'chód i skoki postaci',
-  'the parallax layers|stage pptx loss': 'warstwy paralaksy',
-  'the flight along the road|stage pptx loss': 'przelot kamery wzdłuż drogi',
-  'the bounce and burst moves|stage pptx loss': 'ruchy odbicia i rozpadu',
-  "the plane's lean|stage pptx loss": 'nachylenie płaszczyzny',
-  "the decorations' lift|stage pptx loss": 'uniesienie dekoracji',
-  // ── continuous stage: what a 3D space loses in PowerPoint (docs/spec/slides-stage.md, 9.7)
-  'the camera flight between the boards|stage pptx loss': 'przelot kamery między planszami',
-  "the 3D objects' moves|stage pptx loss": 'ruchy obiektów 3D',
-  'the sky, stars and clouds in motion|stage pptx loss': 'animacje nieba, gwiazd i chmur',
-  'the flights over the globe|stage pptx loss': 'przeloty nad Ziemią',
-  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 13)
-  'Fixed camera|stage kind': 'Nieruchoma kamera',
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint pomija: {list}',
+  "the hero's walk and jumps|fly-through pptx loss": 'chód i skoki postaci',
+  'the parallax layers|fly-through pptx loss': 'warstwy paralaksy',
+  'the flight along the road|fly-through pptx loss': 'przelot kamery wzdłuż drogi',
+  'the bounce and burst moves|fly-through pptx loss': 'ruchy odbicia i rozpadu',
+  "the plane's lean|fly-through pptx loss": 'nachylenie płaszczyzny',
+  "the decorations' lift|fly-through pptx loss": 'uniesienie dekoracji',
+  // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
+  'the camera flight between the boards|fly-through pptx loss': 'przelot kamery między planszami',
+  "the 3D objects' moves|fly-through pptx loss": 'ruchy obiektów 3D',
+  'the sky, stars and clouds in motion|fly-through pptx loss': 'animacje nieba, gwiazd i chmur',
+  'the flights over the globe|fly-through pptx loss': 'przeloty nad Ziemią',
+  // ── fly-through: fixed camera (docs/spec/fly-through.md, 13)
+  'Fixed camera|fly-through kind': 'Nieruchoma kamera',
   'Scene objects|fixed camera': 'Obiekty sceny',
   'Move the selected elements into the scene|fixed camera': 'Przenieś zaznaczone elementy do sceny',
   'At this stop|fixed camera': 'Na tym przystanku',
@@ -3311,10 +3311,10 @@ export default {
   'Remove from the scene|fixed camera': 'Usuń ze sceny',
   'Pick an object, then set where it is at this stop.|fixed camera':
     'Wybierz obiekt i ustaw jego położenie na tym przystanku.',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  // ── fly-through: depth road (docs/spec/fly-through.md, 3.3, Landscapes)
   'Snow|road scenery': 'Śnieg',
   'Circuit|road scenery': 'Tor wyścigowy',
-  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
   'Zoom reveal': 'Pokaż przy zbliżeniu',
   "Hide this stop's content until the camera comes near":
     'Ukryj zawartość tego przystanku, dopóki kamera się nie zbliży',
@@ -3322,30 +3322,30 @@ export default {
   'First slide': 'Pierwszy slajd',
   'Last slide': 'Ostatni slajd',
   'Previous slide': 'Poprzedni slajd',
-  // ── continuous stage: board shapes and background layers (12)
+  // ── fly-through: board shapes and background layers (12)
   'Arrange in a circle|canvas boards': 'Rozmieść na okręgu',
-  'Shape|stage board': 'Kształt',
+  'Shape|fly-through board': 'Kształt',
   'Rounded|board shape': 'Zaokrąglony',
   'Rectangle|board shape': 'Prostokąt',
   'Circle|board shape': 'Koło',
   'None|board shape': 'Brak',
-  'Background layers|stage': 'Warstwy tła',
+  'Background layers|fly-through': 'Warstwy tła',
   'Far|layer depth': 'Daleko',
   'Near|layer depth': 'Blisko',
   'Depth of {name}|layer depth': 'Głębokość warstwy {name}',
-  'Remove layer|stage layers': 'Usuń warstwę',
-  '+ Add layer|stage layers': '+ Dodaj warstwę',
-  'Picture|stage layer': 'Obraz',
-  'Picture from a file…|stage layer': 'Obraz z pliku…',
-  'Gradient|stage layer': 'Gradient',
-  'Theme pieces|stage layer': 'Elementy motywu',
-  'Search pictures|stage layer': 'Szukaj obrazów',
-  'Presets|stage layers': 'Ustawienia wstępne',
+  'Remove layer|fly-through layers': 'Usuń warstwę',
+  '+ Add layer|fly-through layers': '+ Dodaj warstwę',
+  'Picture|fly-through layer': 'Obraz',
+  'Picture from a file…|fly-through layer': 'Obraz z pliku…',
+  'Gradient|fly-through layer': 'Gradient',
+  'Theme pieces|fly-through layer': 'Elementy motywu',
+  'Search pictures|fly-through layer': 'Szukaj obrazów',
+  'Presets|fly-through layers': 'Ustawienia wstępne',
   'Snow mountains|layer preset': 'Ośnieżone góry',
   'Meadow|layer preset': 'Łąka',
   'City|layer preset': 'Miasto',
   'Starry sky|layer preset': 'Gwiaździste niebo',
-  'Colour|stage layer': 'Kolor',
+  'Colour|fly-through layer': 'Kolor',
   'Running track|platformer theme': 'Running track',
   'City street|platformer theme': 'City street',
   'Snowy town|platformer theme': 'Snowy town',
@@ -3362,7 +3362,7 @@ export default {
   'Alpine ridge|layer preset': 'Alpine ridge',
   'Ski-jump hill|layer preset': 'Ski-jump hill',
   'Snowy village|layer preset': 'Snowy village',
-  // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
+  // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Miasto',
   'Country or region|globe place type': 'Kraj lub region',
   'Continent|globe place type': 'Kontynent',

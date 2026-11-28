@@ -12,7 +12,7 @@
 // frame, while that effect plays: the page stays mounted for it until the export lets go.
 // An animated SVG editor picture is a clip whose frames the page draws with the editor's
 // sampler (docs/spec/svg-editor.md, Artwork in Design and Video).
-import type { StageShot } from '../../stage/shot'
+import type { FlyThroughShot } from '../../fly-through/shot'
 import type { Options } from 'modern-screenshot'
 import type { CanvasElement, ImageElement, MediaElement, Page } from '../../types'
 import type { Timeline } from '../../animation/timeline'
@@ -337,8 +337,8 @@ export async function openPage(
      * each layer is captured where it rests on the page at the output size
      */
     times?: number[]
-    /** the continuous stage behind the page, a still (docs/spec/slides-stage.md, 5) */
-    stage?: StageShot
+    /** the continuous stage behind the page, a still (docs/spec/fly-through.md, 5) */
+    stage?: FlyThroughShot
     /**
      * a deck with a stage, drawn frame by frame (stage.ts): the page's fill captured on its
      * own (`CapturedPage.backdrop`), every layer without it

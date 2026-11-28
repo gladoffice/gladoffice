@@ -155,7 +155,7 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
       message: `${made.skipped} element(s) could not be exported to PowerPoint and were left out`,
       suggestion: 'export the pages as pictures (--to png) or as a PDF to keep them',
     })
-  // the stage's moves PowerPoint does not play (docs/spec/slides-stage.md, 5)
+  // the stage's moves PowerPoint does not play (docs/spec/fly-through.md, 5)
   if (made.stageLosses?.length)
     ctx.warn({
       code: 'stage_not_in_pptx',

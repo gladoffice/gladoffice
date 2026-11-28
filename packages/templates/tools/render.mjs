@@ -14,7 +14,7 @@
  *        on the video's clock, or p<n>-t<ms>.png on scene n's with --pages n.
  * --stage-t draws a template's continuous stage at driver values between its stops (1.5: halfway
  *        from the second slide to the third), the slides laid out as Present shows the move:
- *        .render/<slug>/s<t>.png (docs/spec/slides-stage.md, 2.4); a website's page n with
+ *        .render/<slug>/s<t>.png (docs/spec/fly-through.md, 2.4); a website's page n with
  *        --pages n. Without it, every page shows the stage at its own stop behind it.
  * --roles draws each element's role as a labelled outline, and the page's role.
  * --deco draws each decoration kind: solid where the element carries it, dashed where
@@ -102,7 +102,7 @@ if (timeArg !== undefined) {
   process.exit(0)
 }
 
-// the continuous stage between its stops (docs/spec/slides-stage.md, 2.4)
+// the continuous stage between its stops (docs/spec/fly-through.md, 2.4)
 if (stageArg !== undefined) {
   const drivers = stageArg.split(',').map(Number)
   if (!drivers.length || drivers.some((t) => !Number.isFinite(t) || t < 0)) {

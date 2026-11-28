@@ -285,7 +285,7 @@ export function validateTemplate(t, fname, cat, notes = []) {
 }
 
 /**
- * Where a template's continuous stage may be (docs/spec/slides-stage.md, 4.1 and 2.7): a
+ * Where a template's continuous stage may be (docs/spec/fly-through.md, 4.1 and 2.7): a
  * deck's or a video's at its top level, a website's on its pages; tools/stage-check.ts
  * checks the stage itself
  */
@@ -562,7 +562,7 @@ export function embeddedPictureProblems(t) {
 }
 
 /**
- * A template names its 3D models as `model:<library id>` (docs/spec/slides-stage.md, 4.1,
+ * A template names its 3D models as `model:<library id>` (docs/spec/fly-through.md, 4.1,
  * Library models in templates): never an embedded GLB, never an id the library does not have
  */
 export function modelSourceProblems(t) {

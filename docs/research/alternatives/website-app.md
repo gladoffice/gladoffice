@@ -57,4 +57,4 @@ static HTML; it does not host sites. The others are hosted site builders.
   Figma Sites <https://help.figma.com/hc/en-us/articles/35895820755095>,
   <https://www.figma.com/blog/introducing-figma-sites/>. "No" and "none found" mean that the
   product's own help showed no such feature on that day; add-ins and custom code are not counted.
-- GladOffice: `docs/spec/slides-stage.md` (2.5 Websites, 5 Output and fallbacks).
+- GladOffice: `docs/spec/fly-through.md` (2.5 Websites, 5 Output and fallbacks).

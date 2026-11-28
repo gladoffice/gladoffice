@@ -2953,31 +2953,31 @@ export default {
   Tunnel: 'อุโมงค์',
   Orbit: 'วงโคจร',
   Dust: 'ละอองแสง',
-  // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
-  'Stage|continuous stage': 'ฉาก',
-  'Stage mode': 'โหมดฉาก',
-  'Choose a stage': 'เลือกฉาก',
-  'None|stage kind': 'ไม่มี',
+  // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
+  'Fly-through|fly-through': 'ฉาก',
+  'Fly-through mode': 'โหมดฉาก',
+  'Choose a fly-through': 'เลือกฉาก',
+  'None|fly-through kind': 'ไม่มี',
   'Preview transition': 'ดูตัวอย่างการเปลี่ยน',
-  'Stage ribbon': 'แถบฉาก',
+  'Fly-through ribbon': 'แถบฉาก',
   'Go to stop {n}': 'ไปยังจุดหยุด {n}',
   'Drag to change the distance': 'ลากเพื่อปรับระยะห่าง',
   'Transition to stop {n}': 'การเปลี่ยนไปยังจุดหยุด {n}',
-  'Straight|stage motion': 'เคลื่อนที่เป็นเส้นตรง',
-  'Spin 360|stage motion': 'หมุน 360°',
-  'Bounce|stage motion': 'เด้ง',
-  'Burst and reassemble|stage motion': 'แตกกระจายแล้วประกอบใหม่',
-  // ── continuous stage: engine (docs/spec/slides-stage.md, 2.4)
-  'The stage moves between slides': 'ฉากจะเคลื่อนที่เมื่อเปลี่ยนสไลด์',
-  // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
-  'Platformer|stage kind': 'เกมแพลตฟอร์ม',
-  'Terrain|platformer stage': 'ภูมิประเทศ',
+  'Straight|fly-through motion': 'เคลื่อนที่เป็นเส้นตรง',
+  'Spin 360|fly-through motion': 'หมุน 360°',
+  'Bounce|fly-through motion': 'เด้ง',
+  'Burst and reassemble|fly-through motion': 'แตกกระจายแล้วประกอบใหม่',
+  // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
+  'The fly-through moves between slides': 'ฉากจะเคลื่อนที่เมื่อเปลี่ยนสไลด์',
+  // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
+  'Platformer|fly-through kind': 'เกมแพลตฟอร์ม',
+  'Terrain|platformer fly-through': 'ภูมิประเทศ',
   'Meadow|platformer theme': 'ทุ่งหญ้า',
   'Cave|platformer theme': 'ถ้ำ',
   'Park|platformer theme': 'สวนสาธารณะ',
   'Toytown|platformer theme': 'เมืองของเล่น',
-  'Ground line|platformer stage': 'ระดับพื้น',
-  'Hero|platformer stage': 'ตัวละครหลัก',
+  'Ground line|platformer fly-through': 'ระดับพื้น',
+  'Hero|platformer fly-through': 'ตัวละครหลัก',
   'Tiles|platformer palette': 'ชิ้นส่วนพื้น',
   'Props|platformer palette': 'ของประกอบฉาก',
   'Hazards|platformer palette': 'สิ่งอันตราย',
@@ -2990,8 +2990,8 @@ export default {
   'Gap|platformer piece': 'ช่องว่าง',
   'Drag a piece onto the slide to place it.|platformer palette': 'ลากชิ้นส่วนไปวางบนสไลด์',
   'Drag to move it; Delete removes it.|platformer item': 'ลากเพื่อย้าย หรือกด Delete เพื่อลบ',
-  // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
-  '3D object|stage kind': 'วัตถุ 3D',
+  // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
+  '3D object|fly-through kind': 'วัตถุ 3D',
   'Model|3D object': 'โมเดล',
   'From a file|3D object': 'จากไฟล์',
   'Pick a model for the 3D object|3D object': 'เลือกโมเดลสำหรับวัตถุ 3D',
@@ -3012,8 +3012,8 @@ export default {
   'Move|3D object gizmo': 'ย้าย',
   'Resize|3D object gizmo': 'ปรับขนาด',
   'Turn|3D object gizmo': 'หมุน',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
-  'Depth road|stage kind': 'ถนนแบบทัศนมิติ',
+  // ── fly-through: depth road (docs/spec/fly-through.md, 4.6)
+  'Depth road|fly-through kind': 'ถนนแบบทัศนมิติ',
   'Route map|depth road': 'แผนที่เส้นทาง',
   'Stop {n}|depth road': 'จุดหยุด {n}',
   'Drag a stop sideways to bend the road, or along it to change the distance|depth road':
@@ -3022,8 +3022,8 @@ export default {
   'Neon|road scenery': 'นีออน',
   'Sunset|road scenery': 'พระอาทิตย์ตก',
   'Night|road scenery': 'กลางคืน',
-  // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
-  'Sections are the stops|website stage': 'แต่ละส่วนคือจุดหยุดหนึ่งจุด',
+  // ── fly-through: websites (docs/spec/fly-through.md, 4.5)
+  'Sections are the stops|website fly-through': 'แต่ละส่วนคือจุดหยุดหนึ่งจุด',
   // ── keyboard shortcuts
   '⌘-drag / ⌥-drag': '⌘-ลาก / ⌥-ลาก',
   '⌘M': '⌘M',
@@ -3055,8 +3055,8 @@ export default {
   'Show the next hidden slide': 'แสดงสไลด์ถัดไปที่ซ่อนไว้',
   'B / W': 'B / W',
   'Black / white screen': 'หน้าจอดำ / ขาว',
-  // ── continuous stage: videos (docs/spec/slides-stage.md, 2.7), English until translated
-  'The stage moves between scenes': 'ฉากต่อเนื่องจะเคลื่อนที่เมื่อเปลี่ยนฉากวิดีโอ',
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  'The fly-through moves between scenes': 'ฉากต่อเนื่องจะเคลื่อนที่เมื่อเปลี่ยนฉากวิดีโอ',
   'Drag a piece onto the scene to place it.|platformer palette': 'ลากชิ้นส่วนไปวางบนฉาก',
   'Pose on this scene|3D object': 'ท่าจัดวางบนฉากนี้',
   'Move to this scene|3D object': 'การเคลื่อนเข้าสู่ฉากนี้',
@@ -3108,9 +3108,9 @@ export default {
     'ให้แต่ละคนผลัดกันโชว์ผลงานและเล่าให้ฟังสั้น ๆ ทุกคนอาจได้ไอเดียไปทำงานชิ้นต่อไป',
   'The page you are looking for is not here.': 'ไม่มีหน้าที่คุณกำลังมองหาอยู่ที่นี่',
   'Back to the home page': 'กลับไปหน้าแรก',
-  // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
-  '3D space|stage kind': '3D พื้นที่',
-  // ── continuous stage: 3D space panel (docs/spec/slides-stage.md, 9.6)
+  // ── fly-through: 3D space (docs/spec/fly-through.md, 9.6)
+  '3D space|fly-through kind': '3D พื้นที่',
+  // ── fly-through: 3D space panel (docs/spec/fly-through.md, 9.6)
   'Map|3D space': 'แผนที่',
   'Stop {n}|3D space': 'จุดหยุด {n}',
   'Board|3D space': 'แผ่นภาพ',
@@ -3177,7 +3177,7 @@ export default {
   'Longitude|3D space': 'ลองจิจูด',
   'Altitude|3D space': 'ระดับความสูง',
   'Not over the globe|3D space': 'ไม่ได้อยู่เหนือโลก',
-  // ── 3D space orbit view (docs/spec/slides-stage.md, 9.6)
+  // ── 3D space orbit view (docs/spec/fly-through.md, 9.6)
   'Orbit view|3D space': 'มุมมองโคจร',
   'View from stop|3D space': 'มุมมองจากจุดหยุด',
   'Set from view|3D space': 'ตั้งค่าจากมุมมองปัจจุบัน',
@@ -3187,36 +3187,36 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'ใช้ไฟล์โมเดลที่มีขนาดเล็กลง หรือนำโมเดลออกก่อนหนึ่งรายการ',
-  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10); English until translated
-  '2D canvas|stage kind': '2D แคนวาส',
-  'Slight depth|canvas stage': 'ความลึกเล็กน้อย',
-  'Decorations|canvas stage': 'ของตกแต่ง',
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  '2D canvas|fly-through kind': '2D แคนวาส',
+  'Slight depth|canvas fly-through': 'ความลึกเล็กน้อย',
+  'Decorations|canvas fly-through': 'ของตกแต่ง',
   'Shape|canvas decoration': 'รูปร่าง',
   'Text|canvas decoration': 'ข้อความ',
   'Picture…|canvas decoration': 'รูปภาพ…',
   'Lift|canvas decoration': 'ความสูงเหนือระนาบ',
   'Remove|canvas decoration': 'นำออก',
-  'Move the selected elements onto the plane|canvas stage': 'ย้ายองค์ประกอบที่เลือกไปยังระนาบ',
-  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+  'Move the selected elements onto the plane|canvas fly-through': 'ย้ายองค์ประกอบที่เลือกไปยังระนาบ',
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through':
     'ลากแผ่นภาพและของตกแต่งบนแผนที่ ลากจุดจับที่มุมเพื่อปรับขนาด หรือจุดจับกลมเพื่อหมุน',
-  'Canvas map|canvas stage': 'แผนที่แคนวาส',
+  'Canvas map|canvas fly-through': 'แผนที่แคนวาส',
   'Scale|canvas map': 'ปรับขนาด',
   'Turn|canvas map': 'หมุน',
-  // ── continuous stage: PowerPoint notice (docs/spec/slides-stage.md, 5); English until translated
-  'PowerPoint leaves out: {list}|stage pptx notice': 'PowerPoint จะไม่เก็บรายการต่อไปนี้: {list}',
-  "the hero's walk and jumps|stage pptx loss": 'การเดินและการกระโดดของตัวละครหลัก',
-  'the parallax layers|stage pptx loss': 'เลเยอร์พารัลแลกซ์',
-  'the flight along the road|stage pptx loss': 'การบินของกล้องตามแนวถนน',
-  'the bounce and burst moves|stage pptx loss': 'การเคลื่อนไหวแบบเด้งและแตกกระจาย',
-  "the plane's lean|stage pptx loss": 'การเอียงของระนาบ',
-  "the decorations' lift|stage pptx loss": 'การยกของตกแต่งเหนือระนาบ',
-  // ── continuous stage: what a 3D space loses in PowerPoint (docs/spec/slides-stage.md, 9.7)
-  'the camera flight between the boards|stage pptx loss': 'การบินของกล้องระหว่างแผ่นภาพ',
-  "the 3D objects' moves|stage pptx loss": 'การเคลื่อนไหวของวัตถุ 3D',
-  'the sky, stars and clouds in motion|stage pptx loss': 'การเคลื่อนไหวของท้องฟ้า ดาว และเมฆ',
-  'the flights over the globe|stage pptx loss': 'การบินเหนือโลก',
-  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 13)
-  'Fixed camera|stage kind': 'กล้องคงที่',
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint จะไม่เก็บรายการต่อไปนี้: {list}',
+  "the hero's walk and jumps|fly-through pptx loss": 'การเดินและการกระโดดของตัวละครหลัก',
+  'the parallax layers|fly-through pptx loss': 'เลเยอร์พารัลแลกซ์',
+  'the flight along the road|fly-through pptx loss': 'การบินของกล้องตามแนวถนน',
+  'the bounce and burst moves|fly-through pptx loss': 'การเคลื่อนไหวแบบเด้งและแตกกระจาย',
+  "the plane's lean|fly-through pptx loss": 'การเอียงของระนาบ',
+  "the decorations' lift|fly-through pptx loss": 'การยกของตกแต่งเหนือระนาบ',
+  // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
+  'the camera flight between the boards|fly-through pptx loss': 'การบินของกล้องระหว่างแผ่นภาพ',
+  "the 3D objects' moves|fly-through pptx loss": 'การเคลื่อนไหวของวัตถุ 3D',
+  'the sky, stars and clouds in motion|fly-through pptx loss': 'การเคลื่อนไหวของท้องฟ้า ดาว และเมฆ',
+  'the flights over the globe|fly-through pptx loss': 'การบินเหนือโลก',
+  // ── fly-through: fixed camera (docs/spec/fly-through.md, 13)
+  'Fixed camera|fly-through kind': 'กล้องคงที่',
   'Scene objects|fixed camera': 'วัตถุในฉาก',
   'Move the selected elements into the scene|fixed camera': 'ย้ายองค์ประกอบที่เลือกเข้าไปในฉาก',
   'At this stop|fixed camera': 'ที่จุดหยุดนี้',
@@ -3231,10 +3231,10 @@ export default {
   'Remove from the scene|fixed camera': 'นำออกจากฉาก',
   'Pick an object, then set where it is at this stop.|fixed camera':
     'เลือกวัตถุแล้วกำหนดตำแหน่งของวัตถุที่จุดหยุดนี้',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  // ── fly-through: depth road (docs/spec/fly-through.md, 3.3, Landscapes)
   'Snow|road scenery': 'หิมะ',
   'Circuit|road scenery': 'สนามแข่งรถ',
-  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
   'Zoom reveal': 'แสดงเมื่อกล้องเข้าใกล้',
   "Hide this stop's content until the camera comes near":
     'ซ่อนเนื้อหาที่จุดหยุดนี้จนกว่ากล้องจะเข้าใกล้',
@@ -3242,30 +3242,30 @@ export default {
   'First slide': 'สไลด์แรก',
   'Last slide': 'สไลด์สุดท้าย',
   'Previous slide': 'สไลด์ก่อนหน้า',
-  // ── continuous stage: board shapes and background layers (12)
+  // ── fly-through: board shapes and background layers (12)
   'Arrange in a circle|canvas boards': 'จัดเรียงเป็นวงกลม',
-  'Shape|stage board': 'รูปร่าง',
+  'Shape|fly-through board': 'รูปร่าง',
   'Rounded|board shape': 'มุมมน',
   'Rectangle|board shape': 'สี่เหลี่ยมผืนผ้า',
   'Circle|board shape': 'วงกลม',
   'None|board shape': 'ไม่มี',
-  'Background layers|stage': 'เลเยอร์พื้นหลัง',
+  'Background layers|fly-through': 'เลเยอร์พื้นหลัง',
   'Far|layer depth': 'ไกล',
   'Near|layer depth': 'ใกล้',
   'Depth of {name}|layer depth': 'ความลึกของ {name}',
-  'Remove layer|stage layers': 'นำเลเยอร์ออก',
-  '+ Add layer|stage layers': '+ เพิ่มเลเยอร์',
-  'Picture|stage layer': 'รูปภาพ',
-  'Picture from a file…|stage layer': 'รูปภาพจากไฟล์…',
-  'Gradient|stage layer': 'ไล่ระดับสี',
-  'Theme pieces|stage layer': 'ชิ้นส่วนตามธีม',
-  'Search pictures|stage layer': 'ค้นหารูปภาพ',
-  'Presets|stage layers': 'ชุดค่าที่ตั้งไว้',
+  'Remove layer|fly-through layers': 'นำเลเยอร์ออก',
+  '+ Add layer|fly-through layers': '+ เพิ่มเลเยอร์',
+  'Picture|fly-through layer': 'รูปภาพ',
+  'Picture from a file…|fly-through layer': 'รูปภาพจากไฟล์…',
+  'Gradient|fly-through layer': 'ไล่ระดับสี',
+  'Theme pieces|fly-through layer': 'ชิ้นส่วนตามธีม',
+  'Search pictures|fly-through layer': 'ค้นหารูปภาพ',
+  'Presets|fly-through layers': 'ชุดค่าที่ตั้งไว้',
   'Snow mountains|layer preset': 'ภูเขาหิมะ',
   'Meadow|layer preset': 'ทุ่งหญ้า',
   'City|layer preset': 'เมือง',
   'Starry sky|layer preset': 'ท้องฟ้าพราวดาว',
-  'Colour|stage layer': 'สี',
+  'Colour|fly-through layer': 'สี',
   'Running track|platformer theme': 'Running track',
   'City street|platformer theme': 'City street',
   'Snowy town|platformer theme': 'Snowy town',
@@ -3282,7 +3282,7 @@ export default {
   'Alpine ridge|layer preset': 'Alpine ridge',
   'Ski-jump hill|layer preset': 'Ski-jump hill',
   'Snowy village|layer preset': 'Snowy village',
-  // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
+  // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'เมือง',
   'Country or region|globe place type': 'ประเทศหรือภูมิภาค',
   'Continent|globe place type': 'ทวีป',

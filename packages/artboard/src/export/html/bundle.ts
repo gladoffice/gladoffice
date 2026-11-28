@@ -16,9 +16,9 @@ import { stillPolicy } from '../../animation/reduce'
 import { drawableDocument } from '../../media/unknown-appearance'
 import { t, textIn } from '../../i18n'
 import { collectFonts, embeddedFontCss, type ExportFonts } from '../../fonts/embed'
-import { decorationPages } from '../../stage/edit'
+import { decorationPages } from '../../fly-through/edit'
 import type { ArtboardDocument, CanvasElement, ColorScheme, DocKind, Page } from '../../types'
-import type { StageShot } from '../../stage/shot'
+import type { FlyThroughShot } from '../../fly-through/shot'
 import { overrideAt } from '../../layout/breakpoints'
 import { fillToCss } from '../../utils/fills'
 import { forEachElement, pageHeight } from '../../utils/pages'
@@ -187,7 +187,7 @@ export function buildHtmlFiles(
   /** a website's or app's two colour schemes (docs/spec/editors.md, Light and dark colours) */
   scheme?: SchemeExport,
   /** a deck's or a video's stage with each page's still, by page id (`stageStillsFor`) */
-  stills?: Map<string, StageShot>,
+  stills?: Map<string, FlyThroughShot>,
   semanticLabels?: SemanticLabels,
 ): Map<string, string | Uint8Array> {
   source = drawableDocument(source, t('Needs a newer GladOffice'))
@@ -254,7 +254,7 @@ export function buildHtmlFiles(
             ),
             height: pageHeight(doc, p),
             ...(p.transitionSound ? { sound: soundKey(p.transitionSound) } : {}),
-            // a stage's move replaces the slides' transitions (slides-stage.md, 2.4)
+            // a stage's move replaces the slides' transitions (fly-through.md, 2.4)
             transition:
               p.transition && !stills?.size
                 ? transitionAnimation(
@@ -301,7 +301,7 @@ export function buildHtmlFiles(
           return file + query
         },
         fileFor,
-        // a video's scene: its stop's still behind it (slides-stage.md, 2.7)
+        // a video's scene: its stop's still behind it (fly-through.md, 2.7)
         stillShot(stills?.get(doc.pages[i]!.id), i, files),
       ),
     )
@@ -553,7 +553,7 @@ export async function exportHtmlFiles(
     kind === 'site' || kind === 'app'
       ? { ...inlined, pages: inlined.pages.map((p) => hoverReadable(p)) }
       : inlined
-  // a canvas stage's decorations draw text too: their fonts go with the pages' (slides-stage.md, 10.4)
+  // a canvas stage's decorations draw text too: their fonts go with the pages' (fly-through.md, 10.4)
   const embedded = await collectFonts([...ready.pages, ...decorationPages(ready)], fontScope)
   onMissingFonts?.(embedded.missing)
   // the pause toggle speaks the document's language; only motion that never ends needs it
@@ -577,9 +577,9 @@ export async function exportHtmlFiles(
   const schemes = both
     ? schemeExport(both, await textIn(lang, 'Switch between light and dark'))
     : undefined
-  // a deck's or a video's stage: each slide's or scene's still behind it (slides-stage.md, 5)
+  // a deck's or a video's stage: each slide's or scene's still behind it (fly-through.md, 5)
   const stills = ready.stage
-    ? await (await import('../../stage/site/export')).stageStillsFor(ready, kind)
+    ? await (await import('../../fly-through/site/export')).stageStillsFor(ready, kind)
     : undefined
   const labels =
     kind === 'site'
@@ -606,10 +606,10 @@ export async function exportHtmlFiles(
 
 /** a slide's stage shot with its still written as a file of the export (an SVG stays inline) */
 function stillShot(
-  shot: StageShot | undefined,
+  shot: FlyThroughShot | undefined,
   n: number,
   files: Map<string, string | Uint8Array>,
-): StageShot | undefined {
+): FlyThroughShot | undefined {
   const ext = shot?.still && /^data:image\/(png|jpeg|webp);/i.exec(shot.still)?.[1]
   if (!shot || !ext) return shot
   const path = `assets/stage-${n + 1}.${ext === 'jpeg' ? 'jpg' : ext}`
@@ -625,8 +625,8 @@ async function withStageRuntime(
   single: boolean,
 ): Promise<Map<string, string | Uint8Array>> {
   if (!doc.stage && !doc.pages.some((p) => p.stage)) return files
-  const { withStage } = await import('../../stage/site/export')
-  const { stageScript } = await import('../../stage/site/asset')
+  const { withStage } = await import('../../fly-through/site/export')
+  const { stageScript } = await import('../../fly-through/site/asset')
   return withStage(files, doc, kind, single, htmlPageFiles(doc, kind), stageScript)
 }
 

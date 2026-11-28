@@ -13,7 +13,7 @@ export const model3dHost: Pick<ArtboardEditorContext, 'pickLibraryModel'> = {}
 
 /**
  * Whether the document offers Insert › 3D model and Replace model: Slides and Website & App
- * always (docs/spec/slides-stage.md, 3.2), Design only with the 3D switch on (scene3d.md,
+ * always (docs/spec/fly-through.md, 3.2), Design only with the 3D switch on (scene3d.md,
  * Feature switch). Edit in 3D editor stays behind the switch everywhere.
  */
 export const offersModel3d = (doc: ArtboardDocument, with3d = FEATURE_3D): boolean =>
@@ -24,7 +24,7 @@ export const offersModel3d = (doc: ArtboardDocument, with3d = FEATURE_3D): boole
  * editor's own chunk, so the island reaches it through the editor: an `import()` of the
  * library in the island itself would count the browser and its catalogue in Design's and
  * Slides' first open (scene3d-embed.md, Budgets). It is the library's browser only, without
- * the 3D editor, so it is offered whatever the 3D switch says (slides-stage.md, 3.2).
+ * the 3D editor, so it is offered whatever the 3D switch says (fly-through.md, 3.2).
  */
 export function pickFromLibrary(
   options: PickModelOptions,

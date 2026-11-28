@@ -59,7 +59,7 @@ the method.
 - **Fly-through** (added 2026-11-28). A group of rows in the Presentations table, and one row
   each in Website & App and Video, compares continuous-camera features: a camera that moves
   through one scene behind a whole deck, page or video (GladOffice's continuous stage,
-  `docs/spec/slides-stage.md`). In these rows "No" means we found no such feature in the
+  `docs/spec/fly-through.md`). In these rows "No" means we found no such feature in the
   product's own help or documentation on the day of the check; add-ins, plug-ins and custom
   code are not counted. A GladOffice feature that is being built on its own branch (the Fixed
   camera kind, zoom reveal, camera stops, click-a-board jump, board shapes, shared background

@@ -69,7 +69,7 @@ import {
   videoFirstOpenErrors,
   viewerChecks,
 } from './check-web-build/viewers.mjs'
-import { stageLazyErrors, stageRuntimeChecks } from './check-web-build/stage.mjs'
+import { flyThroughLazyErrors, flyThroughRuntimeChecks } from './check-web-build/fly-through.mjs'
 import {
   converterErrors,
   fontsInSiteErrors,
@@ -139,10 +139,10 @@ export {
   pdfPictureDecoderErrors,
 } from './check-web-build/pictures.mjs'
 export {
-  STAGE_RUNTIME_BROTLI,
-  stageLazyErrors,
-  stageRuntimeChecks,
-} from './check-web-build/stage.mjs'
+  FLY_THROUGH_RUNTIME_BROTLI,
+  flyThroughLazyErrors,
+  flyThroughRuntimeChecks,
+} from './check-web-build/fly-through.mjs'
 export {
   VIEWER_FIRST_OPEN_BROTLI,
   model3dLazyErrors,
@@ -225,9 +225,9 @@ async function main() {
   errors.push(...decoderErrors(report))
   errors.push(...model3dLazyErrors(report))
   errors.push(...lightfieldLazyErrors(report))
-  // the continuous stage (docs/spec/slides-stage.md, 7)
-  errors.push(...stageLazyErrors(report))
-  const stageRuntimes = stageRuntimeChecks(report)
+  // the continuous stage (docs/spec/fly-through.md, 7)
+  errors.push(...flyThroughLazyErrors(report))
+  const stageRuntimes = flyThroughRuntimeChecks(report)
   errors.push(...stageRuntimes.errors)
   console.log(
     `Stage runtimes (exported decks and websites only): ${Object.entries(stageRuntimes.sizes)

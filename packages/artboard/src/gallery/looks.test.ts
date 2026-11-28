@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { TemplateMeta } from '../types'
-import { stageLooks } from '../stage/looks'
+import { flyThroughLooks } from '../fly-through/looks'
 import { LOOK_GROUPS } from './look-groups'
 import {
   countIds,
@@ -92,14 +92,14 @@ describe('gallery filters', () => {
   // docs/spec/shell.md, Gallery filters › Looks: a look per stage kind, derived from the stage
   it('a stage gives its template one look per kind; no stage, none', () => {
     const page = {}
-    expect(stageLooks({ pages: [page] })).toEqual([])
+    expect(flyThroughLooks({ pages: [page] })).toEqual([])
     // a deck's stage is on the document, a website's on its pages
-    expect(stageLooks({ stage: { kind: 'road' }, pages: [page] })).toEqual(['stage-road'])
+    expect(flyThroughLooks({ stage: { kind: 'road' }, pages: [page] })).toEqual(['stage-road'])
     expect(
-      stageLooks({ pages: [{ stage: { kind: 'strip' } }, page, { stage: { kind: 'strip' } }] }),
+      flyThroughLooks({ pages: [{ stage: { kind: 'strip' } }, page, { stage: { kind: 'strip' } }] }),
     ).toEqual(['stage-strip'])
     // any kind, also one the editor does not name yet
-    expect(stageLooks({ stage: { kind: 'canvas' }, pages: [page] })).toEqual(['stage-canvas'])
+    expect(flyThroughLooks({ stage: { kind: 'canvas' }, pages: [page] })).toEqual(['stage-canvas'])
   })
 
   it('names the stage looks with the Stage mode names, and filters by them', () => {
@@ -112,8 +112,8 @@ describe('gallery filters', () => {
       'stage-fixed': 'Fixed camera',
     })
     const staged = [
-      meta('a', [], ['full-bleed', ...stageLooks({ stage: { kind: 'road' }, pages: [] })]),
-      meta('b', [], stageLooks({ stage: { kind: 'strip' }, pages: [] })),
+      meta('a', [], ['full-bleed', ...flyThroughLooks({ stage: { kind: 'road' }, pages: [] })]),
+      meta('b', [], flyThroughLooks({ stage: { kind: 'strip' }, pages: [] })),
       meta('c', [], ['full-bleed']),
     ]
     expect(ids(withLooks(staged, ['stage-road']))).toEqual(['a'])

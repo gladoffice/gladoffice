@@ -441,7 +441,7 @@ children +0.04 to +0.08. The checker warns outside these ranges.
 The rig files are `packages/artboard/src/rig/rigs/humanoid-v1.json` and `quadruped-v1.json`
 (exported as `@gladoffice/artboard/rig/library` and again as `@gladoffice/svg/library`; the
 checker reads them by path). They are the single source for the checker, the editor's import,
-the motion library (section 10) and the platformer stage's hero (slides-stage.md, 3.1). The
+the motion library (section 10) and the platformer stage's hero (fly-through.md, 3.1). The
 posing maths (motion keys in time, forward kinematics, bone matrices on an asset's text) is one
 module beside them, `packages/artboard/src/rig/pose.ts` (`@gladoffice/artboard/rig`), which the
 checker imports too.

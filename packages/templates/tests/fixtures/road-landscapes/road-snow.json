@@ -22,7 +22,7 @@
       "tags": ["snow", "skiing", "downhill"]
     }
   },
-  "stage": {
+  "flyThrough": {
     "kind": "road",
     "theme": "snow",
     "foreground": "skis",

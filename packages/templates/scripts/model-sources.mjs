@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 /**
  * The template tools' path of packages/artboard/src/template-rules/model-sources.mjs, and the
- * library models read from disk (docs/spec/slides-stage.md, 4.1, Library models in templates):
+ * library models read from disk (docs/spec/fly-through.md, 4.1, Library models in templates):
  * the render tools, the stage check and the validator resolve `model:<id>` from the model
  * library's fetched files (`bun run assets:fetch`).
  */

@@ -9,7 +9,7 @@
   import { t } from '../../../i18n'
   import type { EffectSound, Page, TransitionEffect } from '../../../types'
   import { isVideo } from '../../../video/model'
-  import { stageOf } from '../../../stage/edit'
+  import { flyThroughOf } from '../../../fly-through/edit'
   import NumberField from '../../ui/NumberField.svelte'
   import SoundPicker from '../SoundPicker.svelte'
   import PrintNote from './PrintNote.svelte'
@@ -50,12 +50,12 @@
   const setTransitionOption = (key: string, value: ParamValue | undefined) =>
     editPage((p) => setTransitionParam(p, key, value))
   /** the stage's move is the transition (a deck's or a video's stage) */
-  const staged = $derived(!!stageOf(editor.doc))
+  const staged = $derived(!!flyThroughOf(editor.doc))
 </script>
 
 {#if staged}
   <!-- a deck's or a video's stage moves the camera in place of the transition
-       (slides-stage.md, 2.4 and 2.7) -->
+       (fly-through.md, 2.4 and 2.7) -->
   <p class="stage-note" data-stage-transition>
     {isVideo(editor.doc)
       ? t('The stage moves between scenes')

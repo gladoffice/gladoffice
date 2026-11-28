@@ -343,7 +343,7 @@
       alive = false
     }
   })
-  // the stage kinds' looks are named by the interface, not the look files (stage/looks.ts)
+  // the stage kinds' looks are named by the interface, not the look files (fly-through/looks.ts)
   const allLookNames = $derived(lookNames && { ...lookNames, ...stageLookNames() })
   const lookOptions = $derived(
     allLookNames

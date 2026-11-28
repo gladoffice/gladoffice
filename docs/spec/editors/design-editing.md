@@ -29,7 +29,7 @@ Part of [editors.md](../editors.md).
   link is on, hidden slides skipped, the custom show's order in a custom show; the ends
   clamp). The Link popover's "Go to page" list starts with the four (decks only), then the
   pages. In the show a click follows it as the keys would (`data-link-show` on the node), with
-  the stage's jump animation where the deck has a stage (docs/spec/slides-stage.md, 11.1).
+  the stage's jump animation where the deck has a stage (docs/spec/fly-through.md, 11.1).
   PowerPoint: `ppaction://hlinkshowjump?jump=firstslide|lastslide|nextslide|previousslide`
   both ways (element and run; `lastslideviewed` and `endshow` stay an import notice) and a
   chosen slide as `ppaction://hlinksldjump` as before. HTML export of a deck: the four are

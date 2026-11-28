@@ -56,7 +56,7 @@ with Prezi AI).
 Fly-through is GladOffice's name for a continuous camera behind a whole deck or website page:
 every slide (or section) is a camera stop and going to the next one moves the camera. Its kinds
 are Platformer, 3D object, Depth road, 3D space and 2D canvas, with Fixed camera in progress
-(Alpha); the spec is `docs/spec/slides-stage.md`. In the Fly-through rows "No" means that we
+(Alpha); the spec is `docs/spec/fly-through.md`. In the Fly-through rows "No" means that we
 found no such feature in the product's own help or documentation on 2026-11-28; add-ins, plug-ins
 and custom code are not counted.
 
@@ -122,9 +122,9 @@ what exists today.
   <https://revealjs.com/backgrounds/>, <https://revealjs.com/overview/>,
   <https://revealjs.com/transitions/>, <https://revealjs.com/plugins/>,
   <https://revealjs.com/vertical-slides/>, <https://revealjs.com/scroll-view/>.
-- GladOffice, Fly-through rows: `docs/spec/slides-stage.md` (sections 1 to 3 and 5 for Platformer,
+- GladOffice, Fly-through rows: `docs/spec/fly-through.md` (sections 1 to 3 and 5 for Platformer,
   3D object, Depth road and the outputs; 9 for 3D space; 10 for 2D canvas),
   `packages/artboard/src/components/dialogs/PresentMode.svelte` (a click in a show: slide links,
-  Zoom pictures, See All Slides, a typed slide number), `packages/artboard/src/components/show/StageShow.svelte`
+  Zoom pictures, See All Slides, a typed slide number), `packages/artboard/src/components/show/FlyThroughShow.svelte`
   (the stage does not take the pointer), `docs/spec/editors/design-slide-tools.md` (Zoom, Morph),
   `docs/spec/shell.md` (the Fly-through gallery group).

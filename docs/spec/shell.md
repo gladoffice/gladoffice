@@ -1377,11 +1377,11 @@ their editors` (`e2e/web/template-groups.spec.ts`).
       `Layout & composition|look group`, `Type|look group`, `Colour & ground|look group`,
       `Pictures|look group`, `Inspired by|look group`, `Memes & jokes|look group`).
       **Fly-through** (owner decisions, 2026-11-27): a template with a continuous stage
-      (slides-stage.md; on the document or on a page, any kind) also has one look per kind of
+      (fly-through.md; on the document or on a page, any kind) also has one look per kind of
       its stages, `stage-<kind>` (`stage-strip`, `stage-model`, `stage-road`, and each kind
       added later), which shows and filters like the other looks, with no look for "any stage".
       The index build merges them into `looks` from the template's stage data (`stageLooks`,
-      `stage/looks.ts`; never tagged by hand, and the template validator rejects them), and
+      `fly-through/looks.ts`; never tagged by hand, and the template validator rejects them), and
       the gallery names them with the Stage mode's names for the kinds (`STAGE_KIND_NAMES`,
       translated with the interface) as the look files do not hold them. Acceptance: `every
 look of the vocabulary is in exactly one group, and every grouped look exists`, `lists the
@@ -1672,10 +1672,10 @@ from the address and reports changes`, `the tag filter shows as a removable chip
 
     - **Preview pages with a stage** (owner report, 2026-11-27). The preview draws every page
       as the editor's page strip does: a page of a template with a continuous stage (a
-      website page's, a deck's; slides-stage.md) shows the stage's still at its stop behind
-      its elements, light in the page strip (`templateShot`, `stage/shot.ts`). Acceptance:
-      `a stage template's preview page draws its stage still` (`stage/shot.test.ts`), Chromium
-      `e2e/web/template-preview-stage.spec.ts`.
+      website page's, a deck's; fly-through.md) shows the stage's still at its stop behind
+      its elements, light in the page strip (`templateShot`, `fly-through/shot.ts`). Acceptance:
+      `a stage template's preview page draws its stage still` (`fly-through/shot.test.ts`), Chromium
+      `e2e/web/template-preview-fly-through.spec.ts`.
 
     - **Preview facts** (owner decision, 2026-11-02). A preview's facts are Size, Pages,
       Language (when the template has one) and **Uses**: the template's use cases (`uses`,

@@ -71,7 +71,7 @@ class UiState {
   /** Outline view: every slide's text in place of the canvas */
   outline = $state(false)
   /**
-   * Stage mode (docs/spec/slides-stage.md, 4.1): the continuous stage editable on the canvas,
+   * Stage mode (docs/spec/fly-through.md, 4.1): the continuous stage editable on the canvas,
    * its ribbon in place of the speaker notes; false is Page mode
    */
   stage = $state(false)

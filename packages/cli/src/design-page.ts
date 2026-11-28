@@ -45,7 +45,7 @@ import {
   planeMatrix,
   stageDrive,
 } from '@gladoffice/artboard/export/video/stage-frames'
-import { pageShot } from '@gladoffice/artboard/stage/shot'
+import { pageShot } from '@gladoffice/artboard/fly-through/shot'
 import { PER_PAGE_MS } from '@gladoffice/artboard/export/dialog-exports'
 import { exportAnimationCss, transitionAnimation } from '@gladoffice/artboard/animation/keyframes'
 import type { ParamValue } from '@gladoffice/artboard/animation/registry'
@@ -106,7 +106,7 @@ async function renderPage(
   const page = doc.pages[index]!
   const width = doc.width
   const height = pageHeight(doc, page)
-  // a deck's or a video's stage behind the page at its stop (slides-stage.md, 5)
+  // a deck's or a video's stage behind the page at its stop (fly-through.md, 5)
   const { node, dispose } = await mountRenderedPage(
     page,
     width,
@@ -233,7 +233,7 @@ async function renderMoment(
 }
 
 /**
- * A frame inside a stage's move (docs/spec/slides-stage.md, 2.7 and 5), as the video export
+ * A frame inside a stage's move (docs/spec/fly-through.md, 2.7 and 5), as the video export
  * draws it: the two pages' fills (the arriving one fading in by the move's progress), the
  * stage's still at the moment's driver (`stageDrive`), and the two pages without their fills
  * laid out by the kind's planes as the export's matrices, each at its own moment.
@@ -280,7 +280,7 @@ async function renderStageMove(
   }
   const shot = pageShot(doc, doc.pages[index]!, 'still')
   if (shot) {
-    const { withStill } = await import('@gladoffice/artboard/stage/still')
+    const { withStill } = await import('@gladoffice/artboard/fly-through/still')
     const still = await withStill({ ...shot, t }, { width, height })
     const img = new Image()
     img.src = still.still!

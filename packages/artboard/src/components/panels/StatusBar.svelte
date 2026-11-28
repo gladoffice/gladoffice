@@ -12,7 +12,7 @@
   import { platformShortcuts } from '@gladoffice/i18n'
   import { locale } from '../../i18n/locale.svelte'
   import { resolveKind } from '../../export/html/kind'
-  import { docStaged } from '../../stage/edit'
+  import { docHoldsFlyThrough } from '../../fly-through/edit'
   import { editor, MAX_ZOOM, MIN_ZOOM } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
@@ -30,7 +30,7 @@
   /** a deck folds its slides (rail, or strip on a phone) for itself; elsewhere the page strip */
   const deck = $derived(resolveKind(editor.doc) === 'deck')
   /** the continuous stage: a deck's, a video's or a website page's (never an app screen's) */
-  const staged = $derived(docStaged(editor.doc) || resolveKind(editor.doc) === 'site')
+  const staged = $derived(docHoldsFlyThrough(editor.doc) || resolveKind(editor.doc) === 'site')
   const folded = $derived(deck ? ui.railCollapsed : ui.pagesFolded(isVideo(editor.doc)))
 
   /** a tooltip with its shortcut, in this system's key names: "Fit width (Ctrl+Alt+0)" */
@@ -219,7 +219,7 @@
     </IconBtn>
   {/if}
   {#if staged && !editor.masterView}
-    <!-- Page mode / Stage mode (docs/spec/slides-stage.md, 4.1): decks and website pages -->
+    <!-- Page mode / Stage mode (docs/spec/fly-through.md, 4.1): decks and website pages -->
     <IconBtn
       label={stageView.label}
       data-command={stageView.command}

@@ -22,7 +22,7 @@
       "tags": ["racing", "circuit", "curves"]
     }
   },
-  "stage": {
+  "flyThrough": {
     "kind": "road",
     "theme": "circuit",
     "foreground": "car",

@@ -119,7 +119,7 @@
       "items": { "$ref": "#/$defs/audioClip" }
     },
     "stage": {
-      "description": "a deck's continuous stage, its stops keyed by page id (docs/spec/slides-stage.md, 4.1); checked whole by tools/stage-check.ts",
+      "description": "a deck's continuous stage, its stops keyed by page id (docs/spec/fly-through.md, 4.1); checked whole by tools/stage-check.ts",
       "type": "object",
       "required": ["kind"],
       "properties": { "kind": { "enum": ["strip", "model", "road", "space", "canvas", "fixed"] } }
@@ -360,7 +360,7 @@
         "advanceAfter": { "type": "number", "minimum": 0 },
         "camera": { "description": "docs/spec/motion.md, 5.1", "type": "object" },
         "stage": {
-          "description": "a website page's continuous stage, its stops keyed by section id (docs/spec/slides-stage.md, 4.1)",
+          "description": "a website page's continuous stage, its stops keyed by section id (docs/spec/fly-through.md, 4.1)",
           "type": "object",
           "required": ["kind"],
           "properties": {
@@ -417,7 +417,7 @@
         "animation": { "type": "object" },
         "animations": { "type": "array", "items": { "type": "object" } },
         "depth": { "type": ["number", "null"] },
-        "reveal": { "description": "slides-stage.md, 11.3", "type": "boolean" },
+        "reveal": { "description": "fly-through.md, 11.3", "type": "boolean" },
         "role": { "description": "template-semantics.md, Roles", "type": "string" },
         "section": { "type": "string" },
         "deco": { "type": "string" },

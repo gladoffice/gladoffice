@@ -93,17 +93,17 @@ export const SETS = [
   { en: 'apps/svg/src/i18n/optimize/en.ts', dir: 'apps/svg/src/i18n/optimize' },
   // the Trace image panel and its messages, loaded with it
   { en: 'apps/svg/src/i18n/trace/en.ts', dir: 'apps/svg/src/i18n/trace' },
-  // the city names of the 3D space stage's Globe stop (slides-stage.md, City stops): proper
+  // the city names of the 3D space stage's Globe stop (fly-through.md, City stops): proper
   // names, so a language's value may be the English name (Berlin, New York) without a list entry
   {
-    en: 'packages/artboard/src/stage/space/city-names/en.ts',
-    dir: 'packages/artboard/src/stage/space/city-names',
+    en: 'packages/artboard/src/fly-through/space/city-names/en.ts',
+    dir: 'packages/artboard/src/fly-through/space/city-names',
     properNames: true,
   },
-  // the globe's places (slides-stage.md, Places on the globe): proper names too
+  // the globe's places (fly-through.md, Places on the globe): proper names too
   {
-    en: 'packages/artboard/src/stage/space/place-names/en.ts',
-    dir: 'packages/artboard/src/stage/space/place-names',
+    en: 'packages/artboard/src/fly-through/space/place-names/en.ts',
+    dir: 'packages/artboard/src/fly-through/space/place-names',
     properNames: true,
   },
   { en: 'packages/music-library/src/strings.ts', dir: 'packages/music-library/src/i18n' },

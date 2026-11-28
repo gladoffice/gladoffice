@@ -707,7 +707,7 @@ test("three.js and the 3D model element's lazy parts stay out of Design's and Sl
   assert.deepEqual(shell, [
     'A part of the 3D model element loaded on use entered the initial shell: /r/packages/artboard/src/model3d/live.ts',
   ])
-  // the 3D object stage's kind (slides-stage.md, 3.2) is never in a first open either
+  // the 3D object stage's kind (fly-through.md, 3.2) is never in a first open either
   assert.deepEqual(
     model3dLazyErrors({
       ...report,
@@ -1174,7 +1174,7 @@ test('a build with 3D off holds no 3D editor module but may hold the model libra
       '/repo/apps/scene3d/src/library/scenes.ts',
       '/repo/packages/viewer-model/src/index.ts',
     ],
-    // the library's browser, for the 3D model element and the 3D object (slides-stage.md, 3.2)
+    // the library's browser, for the 3D model element and the 3D object (fly-through.md, 3.2)
     'assets/library.js': [
       '/repo/apps/scene3d/src/library/pick.ts',
       '/repo/apps/scene3d/src/library/browser.ts',
@@ -1313,7 +1313,7 @@ test('the stage modules are imported only on use', () => {
         `${S}/types-stage.ts`,
       ],
       'assets/stage.js': [
-        `${S}/components/canvas/StageBackdrop.svelte`,
+        `${S}/components/canvas/FlyThroughBackdrop.svelte`,
         `${S}/stage/still.ts`,
         `${S}/stage/strip/index.ts`,
       ],
@@ -1328,8 +1328,8 @@ test('the stage modules are imported only on use', () => {
     `${S}/stage/strip/index.ts`,
     `${S}/stage/site/runtime.ts`,
     `${S}/components/stage/kind-panels.ts`,
-    `${S}/components/canvas/StageBackdrop.svelte`,
-    `${S}/components/show/StageShow.svelte`,
+    `${S}/components/canvas/FlyThroughBackdrop.svelte`,
+    `${S}/components/show/FlyThroughShow.svelte`,
     `${S}/agent/stage-ops.ts`,
   ]) {
     const errors = stageLazyErrors({
@@ -1392,7 +1392,7 @@ test('the stage runtimes stay within their budgets', () => {
     },
   })
   assert.match(plain.errors.join(), /space stage runtime holds three\.js/)
-  // the canvas runtime stays within 8 KiB (docs/spec/slides-stage.md, 10.5)
+  // the canvas runtime stays within 8 KiB (docs/spec/fly-through.md, 10.5)
   const canvas = stageRuntimeChecks({
     ...report,
     sizes: [...report.sizes.slice(0, 3), { file: 'assets/canvas-d.js', brotli: 9 * 1024 }],
@@ -1401,7 +1401,7 @@ test('the stage runtimes stay within their budgets', () => {
     canvas.errors.join(),
     /canvas stage runtime is 9\.0 KiB Brotli, over its budget of 8 KiB/,
   )
-  // the fixed camera runtime stays within 8 KiB (docs/spec/slides-stage.md, 13.5)
+  // the fixed camera runtime stays within 8 KiB (docs/spec/fly-through.md, 13.5)
   const fixed = stageRuntimeChecks({
     ...report,
     sizes: [...report.sizes.slice(0, 6), { file: 'assets/fixed-f.js', brotli: 9 * 1024 }],

@@ -58,7 +58,7 @@ import { readPackageFolder, writePackageFolder } from '../package-folder'
 
 // the video ops (docs/spec/video.md, 6): the CLI takes every kind, so they are always in its catalog
 registerVideoOps()
-// the continuous stage's ops (docs/spec/slides-stage.md, 6), for decks, videos and websites
+// the continuous stage's ops (docs/spec/fly-through.md, 6), for decks, videos and websites
 registerStageOps()
 
 export type { ArtboardDocument }
@@ -502,7 +502,7 @@ export function designFromTemplate(t: LoadedTemplate): {
   const doc = docFromTemplate(t)
   const missingAssets = inlineAssetPictures(doc, t.assetDirs)
   // the library models (`model:<id>`) from the fetched model library, as the editor embeds
-  // them (docs/spec/slides-stage.md, 4.1); one that is not there is taken out
+  // them (docs/spec/fly-through.md, 4.1); one that is not there is taken out
   const models = modelLibraryDir()
   forEachModelSource(doc, (source) => {
     const id = modelRefId(source.holder.src)

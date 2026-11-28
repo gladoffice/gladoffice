@@ -121,7 +121,7 @@ describe('Present for websites and apps', () => {
       ['assets/stage-1-1.png', new Uint8Array([1])],
     ])
     const page = parse(presentedExport(files, ['index.html']).page('index.html')!)
-    // a stage's runtime (docs/spec/slides-stage.md) comes inline, still a module
+    // a stage's runtime (docs/spec/fly-through.md) comes inline, still a module
     const run = page.querySelector('script[type="module"]')!
     expect(run.hasAttribute('src')).toBe(false)
     expect(run.textContent).toBe('console.log("stage")')

@@ -48,7 +48,7 @@ it('keeping content in a template on every page takes its style and drops the ol
 })
 
 it('taking a template keeps its stage on the copied sections and slides', () => {
-  // docs/spec/slides-stage.md, 4.1: a stage's stops are keyed by the sections' and slides'
+  // docs/spec/fly-through.md, 4.1: a stage's stops are keyed by the sections' and slides'
   // ids, which the copy renews (owner report, 2026-11-27: a website's model never turned)
   const section = (id: string, y: number) => ({
     ...createShape({ y }),

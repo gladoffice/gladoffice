@@ -33,7 +33,7 @@
   import ContextToolbar from './components/toolbar/ContextToolbar.svelte'
   import TopBar from './components/toolbar/TopBar.svelte'
   import { resolveKind } from './export/html/kind'
-  import { docStaged } from './stage/edit'
+  import { docHoldsFlyThrough } from './fly-through/edit'
   import { nearSounds } from './sound/sounds'
   import { warmSounds } from './sound/player'
 
@@ -66,11 +66,11 @@
   const deck = $derived(kind === 'deck')
   /** the accent follows the kind of document (theme.css): Website & App share one */
   const accentKind = $derived(kind === 'app' ? 'site' : kind)
-  /** Stage mode (docs/spec/slides-stage.md, 4.1): a deck's, a video's or a website page's */
+  /** Stage mode (docs/spec/fly-through.md, 4.1): a deck's, a video's or a website page's */
   const staging = $derived(
-    ui.stage && (docStaged(editor.doc) || kind === 'site') && !editor.masterView,
+    ui.stage && (docHoldsFlyThrough(editor.doc) || kind === 'site') && !editor.masterView,
   )
-  const stageMode = () => import('./components/stage/index')
+  const stageMode = () => import('./components/fly-through/index')
 
   // the panes never take the canvas: the room each may show in, from the measured window
   // (docs/spec/editors.md, Resizable panes)

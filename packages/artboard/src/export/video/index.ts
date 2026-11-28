@@ -3,8 +3,8 @@
 // plans the video, picks the encoder, and runs the frames in a worker (the page renders
 // each page's layers when the worker asks) or, where a worker cannot, on the page.
 // Loaded only when a video or GIF is exported.
-import { pageShot } from '../../stage/shot'
-import { stagePicture } from './stage-picture'
+import { pageShot } from '../../fly-through/shot'
+import { flyThroughPicture } from './fly-through-picture'
 import type { ArtboardDocument } from '../../types'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import { drawableDocument } from '../../media/unknown-appearance'
@@ -251,7 +251,7 @@ export async function exportVideo(
           video: isVideo(doc),
           times: pageFrames(plan, i, opts.fps),
           // a deck's stage is drawn frame by frame under its fill-less pages (stage.ts); a
-          // website page shows its first section's still (slides-stage.md, 5)
+          // website page shows its first section's still (fly-through.md, 5)
           ...(plan.stage
             ? { backdrop: true, reveal: plan.stage.reveal?.[planned.stop!] }
             : { stage: pageShot(doc, page, 'still') }),
@@ -269,7 +269,7 @@ export async function exportVideo(
     ...(plan.stage
       ? {
           stage: (t: number) =>
-            serial(() => stagePicture(plan.stage!, t, job.placements[0]!.scale)),
+            serial(() => flyThroughPicture(plan.stage!, t, job.placements[0]!.scale)),
         }
       : {}),
     release: (i) => {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Every place a template or document names a 3D model (docs/spec/slides-stage.md, 4.1, Library
+ * Every place a template or document names a 3D model (docs/spec/fly-through.md, 4.1, Library
  * models in templates): a 3D model element's `src` (in groups at any depth), a model stage's
  * `src` and a space object's `src`, the deck's stage and each page's. A template names a model
  * of our library as `model:<library id>`; a document carries the GLB itself. Pure, no Node

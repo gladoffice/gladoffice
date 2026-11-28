@@ -56,7 +56,7 @@ declare global {
       pageIndex: number,
       opts?: { roles?: boolean; deco?: boolean },
     ) => Promise<void>
-    /** the continuous stage at driver t, the planes laid out as Present does (slides-stage.md, 2.4) */
+    /** the continuous stage at driver t, the planes laid out as Present does (fly-through.md, 2.4) */
     __renderStage: (t: Template, driver: number, pageIndex?: number) => Promise<void>
     __measure: () => { id: string; kind: 'overflow' | 'wrapped' | 'offpage'; detail: string }[]
     __inkBoxes: () => Record<string, { box: Box; lines: Box[] }>

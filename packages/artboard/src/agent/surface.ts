@@ -988,11 +988,11 @@ export function createArtboardAgentSurface(
               return rejected({ applied: false, failure: read.failure }, 'Design edit rejected')
             context = read
           }
-          // a stage's layer preset copies its SVGs from the asset library (slides-stage.md 12.7)
+          // a stage's layer preset copies its SVGs from the asset library (fly-through.md 12.7)
           if ((input.ops as { preset?: unknown }[]).some((op) => op?.preset !== undefined)) {
             const [{ prepareStagePresets }, { readAsset }] = await Promise.all([
-              import('./stage-ops'),
-              import('../components/stage/strip/library'),
+              import('./fly-through-ops'),
+              import('../components/fly-through/strip/library'),
             ])
             const stagePresets = await prepareStagePresets(input.ops as unknown[], readAsset)
             if (stagePresets) context = { ...context, stagePresets }

@@ -8,7 +8,7 @@
   import { providePageNumber } from './pageNumber'
   import { resolvedPage } from '../../layout/render'
   import type { Resolved } from '../../layout/resolve'
-  import type { StageShot } from '../../stage/shot'
+  import type { FlyThroughShot } from '../../fly-through/shot'
 
   /**
    * Pure document renderer. Used identically by the live canvas, page thumbnails, the
@@ -40,8 +40,8 @@
     designWidth?: number
     /** an app screen's breakpoints (docs/spec/auto-layout.md, Apps) */
     layoutKind?: 'site' | 'app'
-    /** the continuous stage behind the elements (docs/spec/slides-stage.md, 2.3) */
-    stage?: StageShot
+    /** the continuous stage behind the elements (docs/spec/fly-through.md, 2.3) */
+    stage?: FlyThroughShot
   } = $props()
   const shown = $derived(
     boxes ? resolvedPage(page, boxes, width, designWidth ?? width, layoutKind) : page,
@@ -77,7 +77,7 @@
       style="position:absolute;left:0;top:0;width:{frame.width}px;height:{frame.height}px;pointer-events:none"
     />
   {:else if stage}
-    {#await import('./StageBackdrop.svelte') then { default: StageBackdrop }}
+    {#await import('./FlyThroughBackdrop.svelte') then { default: StageBackdrop }}
       <StageBackdrop shot={stage} {width} {height} />
     {/await}
   {/if}

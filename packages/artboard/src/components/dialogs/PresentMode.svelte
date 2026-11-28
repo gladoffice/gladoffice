@@ -25,8 +25,8 @@
   import { CalcLive, fieldKey, provideCalcLive } from '../../calc/live.svelte'
   import { EscapeLock, fullScreenLeft, showEscapeDown, showEscapeUp } from '../show/escape-lock'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
-  import type StageShow from '../show/StageShow.svelte'
-  import { pageShot } from '../../stage/shot'
+  import type FlyThroughShow from '../show/FlyThroughShow.svelte'
+  import { pageShot } from '../../fly-through/shot'
   import { fillToCss } from '../../utils/fills'
   import InkLayer from '../show/InkLayer.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
@@ -77,10 +77,10 @@
   const hasBuilds = $derived(buildTimeline(page).clicks.length > 0)
   /**
    * a deck's continuous stage: its move replaces the slide transition, the slide's builds
-   * start once it has arrived (docs/spec/slides-stage.md, 2.4)
+   * start once it has arrived (docs/spec/fly-through.md, 2.4)
    */
   const staged = $derived(!!doc.stage && doc.kind === 'deck')
-  let stageShow = $state<StageShow>()
+  let stageShow = $state<FlyThroughShow>()
   let arrival: Promise<void> | null = null
   let stageMoving = $state(false)
 
@@ -487,7 +487,7 @@
       return
     }
     // another stop's board in view, where the slide has no element, flies there; Previous
-    // comes back along the boards visited (docs/spec/slides-stage.md, 11.4)
+    // comes back along the boards visited (docs/spec/fly-through.md, 11.4)
     if (stageShow && !(e.target as Element).closest?.('[data-el-id]')) {
       const board = stageShow.boardAt(e.clientX, e.clientY)
       if (board !== null && board !== index) {
@@ -517,14 +517,14 @@
   oncontextmenu={onMenu}
 >
   {#if staged}
-    <!-- the stage behind the slides, one layer for the whole show (slides-stage.md, 2.4) -->
+    <!-- the stage behind the slides, one layer for the whole show (fly-through.md, 2.4) -->
     <div
       class="stage-frame"
       style:width="{doc.width * scale}px"
       style:height="{ph * scale}px"
       style:background={fillToCss(page.background)}
     >
-      {#await import('../show/StageShow.svelte') then { default: Stage }}
+      {#await import('../show/FlyThroughShow.svelte') then { default: Stage }}
         <Stage bind:this={stageShow} {doc} {index} {scale} reduced={motion !== 'full'} />
       {/await}
       {@render slide()}

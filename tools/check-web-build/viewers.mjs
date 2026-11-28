@@ -93,7 +93,7 @@ export const decoderFile =
 
 /**
  * The 3D model element of Design and Slides (scene3d-embed.md, Budgets) and the 3D object
- * stage (slides-stage.md, 3.2 and 7): three.js, core, the 3D editor's model library
+ * stage (fly-through.md, 3.2 and 7): three.js, core, the 3D editor's model library
  * (apps/scene3d, its catalogue), the element's drawing, live view, insert, linked-tab and
  * website modules and the stage's model kind load on use, so none is in the initial shell
  * or in Design's or Slides' first open.

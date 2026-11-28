@@ -3058,17 +3058,17 @@ export const en = {
   'Company|document properties': 'Company|document properties',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Needs a newer GladOffice',
-  // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
-  'Stage|continuous stage': 'Stage|continuous stage',
-  'Stage mode': 'Stage mode',
-  'Choose a stage': 'Choose a stage',
-  'None|stage kind': 'None|stage kind',
+  // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
+  'Fly-through|fly-through': 'Fly-through|fly-through',
+  'Fly-through mode': 'Fly-through mode',
+  'Choose a fly-through': 'Choose a fly-through',
+  'None|fly-through kind': 'None|fly-through kind',
   'Preview transition': 'Preview transition',
-  'Stage ribbon': 'Stage ribbon',
+  'Fly-through ribbon': 'Fly-through ribbon',
   'Go to stop {n}': 'Go to stop {n}',
   'Drag to change the distance': 'Drag to change the distance',
   'Transition to stop {n}': 'Transition to stop {n}',
-  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
   'Zoom reveal': 'Zoom reveal',
   "Hide this stop's content until the camera comes near":
     "Hide this stop's content until the camera comes near",
@@ -3076,22 +3076,22 @@ export const en = {
   'First slide': 'First slide',
   'Last slide': 'Last slide',
   'Previous slide': 'Previous slide',
-  'Straight|stage motion': 'Straight|stage motion',
-  'Spin 360|stage motion': 'Spin 360|stage motion',
-  'Bounce|stage motion': 'Bounce|stage motion',
-  'Burst and reassemble|stage motion': 'Burst and reassemble|stage motion',
-  // ── continuous stage: engine (docs/spec/slides-stage.md, 2.4)
-  'The stage moves between slides': 'The stage moves between slides',
-  'The stage moves between scenes': 'The stage moves between scenes',
-  // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
-  'Platformer|stage kind': 'Platformer|stage kind',
-  'Terrain|platformer stage': 'Terrain|platformer stage',
+  'Straight|fly-through motion': 'Straight|fly-through motion',
+  'Spin 360|fly-through motion': 'Spin 360|fly-through motion',
+  'Bounce|fly-through motion': 'Bounce|fly-through motion',
+  'Burst and reassemble|fly-through motion': 'Burst and reassemble|fly-through motion',
+  // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
+  'The fly-through moves between slides': 'The fly-through moves between slides',
+  'The fly-through moves between scenes': 'The fly-through moves between scenes',
+  // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
+  'Platformer|fly-through kind': 'Platformer|fly-through kind',
+  'Terrain|platformer fly-through': 'Terrain|platformer fly-through',
   'Meadow|platformer theme': 'Meadow|platformer theme',
   'Cave|platformer theme': 'Cave|platformer theme',
   'Park|platformer theme': 'Park|platformer theme',
   'Toytown|platformer theme': 'Toytown|platformer theme',
-  'Ground line|platformer stage': 'Ground line|platformer stage',
-  'Hero|platformer stage': 'Hero|platformer stage',
+  'Ground line|platformer fly-through': 'Ground line|platformer fly-through',
+  'Hero|platformer fly-through': 'Hero|platformer fly-through',
   'Tiles|platformer palette': 'Tiles|platformer palette',
   'Props|platformer palette': 'Props|platformer palette',
   'Hazards|platformer palette': 'Hazards|platformer palette',
@@ -3108,8 +3108,8 @@ export const en = {
     'Drag a piece onto the scene to place it.|platformer palette',
   'Drag to move it; Delete removes it.|platformer item':
     'Drag to move it; Delete removes it.|platformer item',
-  // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
-  '3D object|stage kind': '3D object|stage kind',
+  // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
+  '3D object|fly-through kind': '3D object|fly-through kind',
   'Model|3D object': 'Model|3D object',
   'From a file|3D object': 'From a file|3D object',
   'Pick a model for the 3D object|3D object': 'Pick a model for the 3D object|3D object',
@@ -3132,8 +3132,8 @@ export const en = {
   'Move|3D object gizmo': 'Move|3D object gizmo',
   'Resize|3D object gizmo': 'Resize|3D object gizmo',
   'Turn|3D object gizmo': 'Turn|3D object gizmo',
-  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 13)
-  'Fixed camera|stage kind': 'Fixed camera|stage kind',
+  // ── fly-through: fixed camera (docs/spec/fly-through.md, 13)
+  'Fixed camera|fly-through kind': 'Fixed camera|fly-through kind',
   'Scene objects|fixed camera': 'Scene objects|fixed camera',
   'Move the selected elements into the scene|fixed camera':
     'Move the selected elements into the scene|fixed camera',
@@ -3149,42 +3149,42 @@ export const en = {
   'Remove from the scene|fixed camera': 'Remove from the scene|fixed camera',
   'Pick an object, then set where it is at this stop.|fixed camera':
     'Pick an object, then set where it is at this stop.|fixed camera',
-  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10)
-  '2D canvas|stage kind': '2D canvas|stage kind',
-  'Slight depth|canvas stage': 'Slight depth|canvas stage',
-  'Decorations|canvas stage': 'Decorations|canvas stage',
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
+  '2D canvas|fly-through kind': '2D canvas|fly-through kind',
+  'Slight depth|canvas fly-through': 'Slight depth|canvas fly-through',
+  'Decorations|canvas fly-through': 'Decorations|canvas fly-through',
   'Shape|canvas decoration': 'Shape|canvas decoration',
   'Text|canvas decoration': 'Text|canvas decoration',
   'Picture…|canvas decoration': 'Picture…|canvas decoration',
   'Lift|canvas decoration': 'Lift|canvas decoration',
   'Remove|canvas decoration': 'Remove|canvas decoration',
-  'Move the selected elements onto the plane|canvas stage':
-    'Move the selected elements onto the plane|canvas stage',
-  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
-    'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage',
-  'Canvas map|canvas stage': 'Canvas map|canvas stage',
+  'Move the selected elements onto the plane|canvas fly-through':
+    'Move the selected elements onto the plane|canvas fly-through',
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through':
+    'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through',
+  'Canvas map|canvas fly-through': 'Canvas map|canvas fly-through',
   'Scale|canvas map': 'Scale|canvas map',
   'Turn|canvas map': 'Turn|canvas map',
   'Arrange in a circle|canvas boards': 'Arrange in a circle|canvas boards',
-  // ── continuous stage: board shapes (docs/spec/slides-stage.md, 10.1)
-  'Shape|stage board': 'Shape|stage board',
+  // ── fly-through: board shapes (docs/spec/fly-through.md, 10.1)
+  'Shape|fly-through board': 'Shape|fly-through board',
   'Rounded|board shape': 'Rounded|board shape',
   'Rectangle|board shape': 'Rectangle|board shape',
   'Circle|board shape': 'Circle|board shape',
   'None|board shape': 'None|board shape',
-  // ── continuous stage: background layers (docs/spec/slides-stage.md, 12)
-  'Background layers|stage': 'Background layers|stage',
+  // ── fly-through: background layers (docs/spec/fly-through.md, 12)
+  'Background layers|fly-through': 'Background layers|fly-through',
   'Far|layer depth': 'Far|layer depth',
   'Near|layer depth': 'Near|layer depth',
   'Depth of {name}|layer depth': 'Depth of {name}|layer depth',
-  'Remove layer|stage layers': 'Remove layer|stage layers',
-  '+ Add layer|stage layers': '+ Add layer|stage layers',
-  'Picture|stage layer': 'Picture|stage layer',
-  'Picture from a file…|stage layer': 'Picture from a file…|stage layer',
-  'Gradient|stage layer': 'Gradient|stage layer',
-  'Theme pieces|stage layer': 'Theme pieces|stage layer',
-  'Search pictures|stage layer': 'Search pictures|stage layer',
-  'Presets|stage layers': 'Presets|stage layers',
+  'Remove layer|fly-through layers': 'Remove layer|fly-through layers',
+  '+ Add layer|fly-through layers': '+ Add layer|fly-through layers',
+  'Picture|fly-through layer': 'Picture|fly-through layer',
+  'Picture from a file…|fly-through layer': 'Picture from a file…|fly-through layer',
+  'Gradient|fly-through layer': 'Gradient|fly-through layer',
+  'Theme pieces|fly-through layer': 'Theme pieces|fly-through layer',
+  'Search pictures|fly-through layer': 'Search pictures|fly-through layer',
+  'Presets|fly-through layers': 'Presets|fly-through layers',
   'Running track|platformer theme': 'Running track|platformer theme',
   'City street|platformer theme': 'City street|platformer theme',
   'Snowy town|platformer theme': 'Snowy town|platformer theme',
@@ -3205,18 +3205,18 @@ export const en = {
   'Meadow|layer preset': 'Meadow|layer preset',
   'City|layer preset': 'City|layer preset',
   'Starry sky|layer preset': 'Starry sky|layer preset',
-  'Colour|stage layer': 'Colour|stage layer',
-  // ── continuous stage: what PowerPoint does not play (docs/spec/slides-stage.md, 5)
-  'PowerPoint leaves out: {list}|stage pptx notice':
-    'PowerPoint leaves out: {list}|stage pptx notice',
-  "the hero's walk and jumps|stage pptx loss": "the hero's walk and jumps|stage pptx loss",
-  'the parallax layers|stage pptx loss': 'the parallax layers|stage pptx loss',
-  'the flight along the road|stage pptx loss': 'the flight along the road|stage pptx loss',
-  'the bounce and burst moves|stage pptx loss': 'the bounce and burst moves|stage pptx loss',
-  "the plane's lean|stage pptx loss": "the plane's lean|stage pptx loss",
-  "the decorations' lift|stage pptx loss": "the decorations' lift|stage pptx loss",
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
-  'Depth road|stage kind': 'Depth road|stage kind',
+  'Colour|fly-through layer': 'Colour|fly-through layer',
+  // ── fly-through: what PowerPoint does not play (docs/spec/fly-through.md, 5)
+  'PowerPoint leaves out: {list}|fly-through pptx notice':
+    'PowerPoint leaves out: {list}|fly-through pptx notice',
+  "the hero's walk and jumps|fly-through pptx loss": "the hero's walk and jumps|fly-through pptx loss",
+  'the parallax layers|fly-through pptx loss': 'the parallax layers|fly-through pptx loss',
+  'the flight along the road|fly-through pptx loss': 'the flight along the road|fly-through pptx loss',
+  'the bounce and burst moves|fly-through pptx loss': 'the bounce and burst moves|fly-through pptx loss',
+  "the plane's lean|fly-through pptx loss": "the plane's lean|fly-through pptx loss",
+  "the decorations' lift|fly-through pptx loss": "the decorations' lift|fly-through pptx loss",
+  // ── fly-through: depth road (docs/spec/fly-through.md, 4.6)
+  'Depth road|fly-through kind': 'Depth road|fly-through kind',
   'Route map|depth road': 'Route map|depth road',
   'Stop {n}|depth road': 'Stop {n}|depth road',
   'Drag a stop sideways to bend the road, or along it to change the distance|depth road':
@@ -3225,8 +3225,8 @@ export const en = {
   'Neon|road scenery': 'Neon|road scenery',
   'Sunset|road scenery': 'Sunset|road scenery',
   'Night|road scenery': 'Night|road scenery',
-  // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
-  'Sections are the stops|website stage': 'Sections are the stops|website stage',
+  // ── fly-through: websites (docs/spec/fly-through.md, 4.5)
+  'Sections are the stops|website fly-through': 'Sections are the stops|website fly-through',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'Article',
@@ -3269,9 +3269,9 @@ export const en = {
     'A quick round of show and tell can give everyone an idea for their next project.',
   'The page you are looking for is not here.': 'The page you are looking for is not here.',
   'Back to the home page': 'Back to the home page',
-  // ── continuous stage: 3D space (docs/spec/slides-stage.md, 9.6)
-  '3D space|stage kind': '3D space|stage kind',
-  // ── continuous stage: 3D space panel (docs/spec/slides-stage.md, 9.6)
+  // ── fly-through: 3D space (docs/spec/fly-through.md, 9.6)
+  '3D space|fly-through kind': '3D space|fly-through kind',
+  // ── fly-through: 3D space panel (docs/spec/fly-through.md, 9.6)
   'Map|3D space': 'Map|3D space',
   'Stop {n}|3D space': 'Stop {n}|3D space',
   'Board|3D space': 'Board|3D space',
@@ -3338,7 +3338,7 @@ export const en = {
   'Longitude|3D space': 'Longitude|3D space',
   'Altitude|3D space': 'Altitude|3D space',
   'Not over the globe|3D space': 'Not over the globe|3D space',
-  // ── 3D space orbit view (docs/spec/slides-stage.md, 9.6)
+  // ── 3D space orbit view (docs/spec/fly-through.md, 9.6)
   'Orbit view|3D space': 'Orbit view|3D space',
   'View from stop|3D space': 'View from stop|3D space',
   'Set from view|3D space': 'Set from view|3D space',
@@ -3348,18 +3348,18 @@ export const en = {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Use a smaller model or remove a model first.|3D space',
-  // ── continuous stage: what a 3D space loses in PowerPoint (docs/spec/slides-stage.md, 9.7)
-  'the camera flight between the boards|stage pptx loss':
-    'the camera flight between the boards|stage pptx loss',
-  "the 3D objects' moves|stage pptx loss": "the 3D objects' moves|stage pptx loss",
-  'the sky, stars and clouds in motion|stage pptx loss':
-    'the sky, stars and clouds in motion|stage pptx loss',
-  'the flights over the globe|stage pptx loss': 'the flights over the globe|stage pptx loss',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
+  'the camera flight between the boards|fly-through pptx loss':
+    'the camera flight between the boards|fly-through pptx loss',
+  "the 3D objects' moves|fly-through pptx loss": "the 3D objects' moves|fly-through pptx loss",
+  'the sky, stars and clouds in motion|fly-through pptx loss':
+    'the sky, stars and clouds in motion|fly-through pptx loss',
+  'the flights over the globe|fly-through pptx loss': 'the flights over the globe|fly-through pptx loss',
+  // ── fly-through: depth road (docs/spec/fly-through.md, 3.3, Landscapes)
   'Snow|road scenery': 'Snow|road scenery',
-  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  // ── fly-through: depth road (docs/spec/fly-through.md, 3.3, Landscapes)
   'Circuit|road scenery': 'Circuit|road scenery',
-  // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
+  // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'City|globe place type',
   'Country or region|globe place type': 'Country or region|globe place type',
   'Continent|globe place type': 'Continent|globe place type',

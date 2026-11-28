@@ -123,18 +123,18 @@ const asDoc = async (t: Template) => {
 /** the page's stage shot with its still made, or undefined without a stage */
 async function stageShotOf(t: Template, pageIndex: number) {
   if (!t.stage && !t.pages[pageIndex]!.stage) return undefined
-  const { pageShot } = await import('../../src/stage/shot')
-  const { withStill } = await import('../../src/stage/still')
+  const { pageShot } = await import('../../src/fly-through/shot')
+  const { withStill } = await import('../../src/fly-through/still')
   const shot = pageShot(await asDoc(t), t.pages[pageIndex]!, 'still')
   return shot && withStill(shot, { width: t.width, height: t.height })
 }
 
 window.__renderStage = async (t, driver, pageIndex = 0) => {
   const doc = await asDoc(t)
-  const { pageShot } = await import('../../src/stage/shot')
-  const { shotTrack, withStill } = await import('../../src/stage/still')
-  const { loadStageKind } = await import('../../src/stage/load')
-  const StagePlanes = (await import('../../src/components/show/StagePlanes.svelte')).default
+  const { pageShot } = await import('../../src/fly-through/shot')
+  const { shotTrack, withStill } = await import('../../src/fly-through/still')
+  const { loadStageKind } = await import('../../src/fly-through/load')
+  const StagePlanes = (await import('../../src/components/show/FlyThroughPlanes.svelte')).default
   const rest = pageShot(doc, doc.pages[pageIndex]!, 'still')
   if (!rest) throw new Error(`${t.id} has no stage`)
   const size = { width: t.width, height: t.height }
@@ -158,7 +158,7 @@ window.__renderStage = async (t, driver, pageIndex = 0) => {
     // a website: the page's content scrolled to where the driver puts it, over the backdrop
     const page = doc.pages[pageIndex]!
     const { pageHeight } = await import('../../src/utils/pages')
-    const { scrollT } = await import('../../src/stage/driver')
+    const { scrollT } = await import('../../src/fly-through/driver')
     const height = pageHeight(doc, page)
     const max = Math.max(0, height - t.height)
     const tops = shot.stops.map((s) =>
@@ -207,7 +207,7 @@ window.__renderPage = async (t, pageIndex, opts = {}) => {
   const height = t.pages[pageIndex].height ?? t.height
   if (rendered) void unmount(rendered)
   root.innerHTML = `<div id="artboard-page" style="width:${t.width}px;height:${height}px;position:relative;overflow:hidden"></div>`
-  // a template's continuous stage behind the page, at the page's stop (slides-stage.md, 4.1)
+  // a template's continuous stage behind the page, at the page's stop (fly-through.md, 4.1)
   const stage = await stageShotOf(t, pageIndex)
   rendered = mount(PageRenderer, {
     target: document.getElementById('artboard-page')!,
