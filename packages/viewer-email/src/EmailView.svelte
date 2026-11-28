@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { contentFrame } from '@gladoffice/ui/content-frame'
+  import type { Attachment as FrameAttachment } from 'svelte/attachments'
   import { text, uiLang, type Strings } from './i18n'
   import type { Attachment, Message } from './message'
 
@@ -11,7 +11,7 @@
    */
   let {
     message,
-    html,
+    body,
     lang,
     strings,
     date,
@@ -20,8 +20,8 @@
     onSave,
   }: {
     message: Message
-    /** the sanitized HTML body as the frame's page (`bodyDocument`) */
-    html: string | undefined
+    /** the frame showing the sanitized HTML body (`contentFrame` with `bodyDocument`) */
+    body: FrameAttachment<HTMLIFrameElement> | undefined
     lang: string
     strings: Strings
     date: (lang: string) => string
@@ -94,13 +94,13 @@
       </section>
     {/if}
   </header>
-  {#if html !== undefined}
+  {#if body}
     <!-- on the content origin, never the app's (docs/spec/architecture.md, Outside content) -->
     <iframe
       class="ve-body"
       title={t('body')}
       referrerpolicy="no-referrer"
-      {@attach contentFrame('show', { html })}
+      {@attach body}
       data-email-body
     ></iframe>
   {:else}
