@@ -36,6 +36,8 @@ reference, generated from the same schemas `apply` validates against.
 ```
 gladoffice info report.docx
 gladoffice convert scan.pdf --to docx                       # pdf→docx/pptx/xlsx, csv/xls/xlsb/ods→xlsx, md→docx/html, docx→md/html, xlsx→csv
+gladoffice convert letter.dotm letter.docx                  # create a Word document from a template (.gladdoc keeps its macros)
+gladoffice convert budget.xltm budget.xlsx                  # create an Excel workbook from a template (.gladsheet keeps its macros)
 gladoffice convert data.csv --to xlsx --out out/data.xlsx --force
 gladoffice convert book.xlsx --to csv --sheet Data          # one sheet, cell text as displayed, UTF-8 BOM, CRLF
 gladoffice convert notes.md --to docx|html                  # Mermaid/WaveDrom drawn in a local Chrome (below)

@@ -1101,8 +1101,10 @@ new `.xlsm`), `.pptm` (Slides), the CLI and MCP:
   ppt, odp, PDF) writes no VBA part, and an Office package takes its family's plain main
   content type. Every Office package loses them through one helper, `dropMacros` in
   `@gladoffice/ooxml-repair` (`hasMacros`, `@gladoffice/ooxml-repair/has-macros`, tells
-  whether a package holds a VBA project without the repair code). Save as type shows the
-  `macros` notice ("Macros are not saved in this format.") before saving: as the type's own
+  whether a package holds a VBA project without the repair code). By default `dropMacros`
+  keeps a template's plain template type, while `{ asDocument: true }` gives it the
+  document or workbook content type. Save as type shows the `macros` notice ("Macros are
+  not saved in this format.") before saving: as the type's own
   notice for docx, dotx, xlsx and pptx, and beside the type's lossy or converter notice for
   the others (`SaveFormat.macros`, [shell.md](shell.md), Save as type). A Save As from a
   `.pptm` lists `.pptx`; from an `.xlsm`, `.xlsx`; Docs lists the four Word families always.
@@ -1115,18 +1117,21 @@ new `.xlsm`), `.pptm` (Slides), the CLI and MCP:
   `.gladsheet` from an `.xlsm` to `.xlsm`, and Save As lists both the macro-enabled type and
   the macro-free one, with the notice ([gladdoc.md](gladdoc.md), Macros;
   [gladsheet.md](gladsheet.md), Macros).
-- **CLI routes.** A `.docm`, `.xlsm` or `.pptm` converts as its family's file: to `docx`,
-  `xlsx` or `pptx` and to every target of that file (`allRoutes`,
-  `packages/cli/src/commands/convert.ts`), the macros dropped first; `gladdoc` and
-  `gladsheet` keep them. A `.gladdoc` that holds macros converts to `docm` with them and to
-  `docx` (and the docx targets) without them; a `.gladsheet` to `xlsm` and `xlsx` alike; one
-  without macros is refused as `docm` or `xlsm`. The macro-enabled templates and slide show
-  (`.dotm`, `.xltm`, `.potm`, `.ppsm`) have no convert routes, and Slides does not open
-  `.potm` or `.ppsm`.
+- **CLI routes.** A `.docm`, `.dotm`, `.xlsm`, `.xltm` or `.pptm` converts to its family's
+  `docx`, `xlsx` or `pptx` and to every target of that file (`allRoutes` in
+  `packages/cli/src/commands/convert.ts`). A `.dotm` or `.xltm` converts as the new document
+  Office makes from the template, so the main part of a `.docx` or `.xlsx` takes the document
+  or workbook content type. The CLI drops macros before converting, except when writing
+  `gladdoc` or `gladsheet`, which keep them. A `.gladdoc` that holds macros converts to
+  `docm` with them and to `docx` (and the docx targets) without them. A `.gladsheet`
+  converts to `xlsm` and `xlsx` in the same way. A `.gladdoc` or `.gladsheet`
+  without macros is refused as `docm` or `xlsm`. Slides does not open `.potm` or `.ppsm`,
+  and neither has CLI convert routes.
 
 Acceptance: `dropMacros removes the VBA project from an xlsm and a docm`, `dropMacros leaves a
 package without macros as it is`, `dropMacros gives a macro-enabled package without a VBA
-project its plain content type` (`packages/ooxml-repair/tests/macros.test.ts`); `a format
+project its plain content type`, `dropMacros with asDocument gives a template its document
+content type and leaves the default alone` (`packages/ooxml-repair/tests/macros.test.ts`); `a format
 list keeps the macros caution` (`apps/web/tests/save-intent.test.ts`); `Docs save formats
 add the macros caution to the converter and text types of a document with macros`
 (`apps/docs/tests/docs-save-as.test.ts`); `a workbook with macros adds the macros caution to
@@ -1141,8 +1146,11 @@ round-trips through .gladdoc with its VBA project and its macro-enabled type`
 (`packages/gladdoc/tests/macros.test.ts`); CLI (`packages/cli/tests/macros.test.ts`): `convert
 docm to docx, md and html drops the macros with a warning, gladdoc keeps them`, `a gladdoc
 with macros converts to docm with them and to docx without them`, `convert xlsm to xlsx and
-csv drops the macros with a warning`, `convert pptm to pptx and glad drops the macros with a
-warning`, `docs apply, sheet apply and slides apply keep the VBA project of a macro file`.
+csv drops the macros with a warning`, `convert dotm to docx, md and html drops the macros
+with a warning and writes a document, gladdoc keeps them`, `convert xltm to xlsx and csv
+drops the macros with a warning and writes a workbook, gladsheet keeps them`,
+`convert pptm to pptx and glad drops the macros with a warning`,
+`docs apply, sheet apply and slides apply keep the VBA project of a macro file`.
 
 ## CLI matrix
 

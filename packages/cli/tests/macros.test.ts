@@ -32,23 +32,36 @@ const saysNothing = (result: Awaited<ReturnType<typeof convert>>) => {
 }
 
 describe('macro-enabled files in gladoffice convert', () => {
-  it('convert docm to docx, md and html drops the macros with a warning, gladdoc keeps them', async () => {
+  it.each([
+    {
+      ext: 'docm',
+      name: 'convert docm to docx, md and html drops the macros with a warning, gladdoc keeps them',
+    },
+    {
+      ext: 'dotm',
+      name: 'convert dotm to docx, md and html drops the macros with a warning and writes a document, gladdoc keeps them',
+    },
+  ] as const)('$name', async ({ ext }) => {
     const dir = tempDir()
-    const docm = withMacros(DOCX, 'docm', dir, 'report')
+    const source = withMacros(DOCX, ext, dir, 'report')
     const docx = join(dir, 'report.docx')
-    saysRemoved(await convert(docm, docx))
+    saysRemoved(await convert(source, docx))
     expect(hasVba(docx)).toBe(false)
     expect(contentTypes(docx)).toContain('wordprocessingml.document.main+xml')
-    expect(contentTypes(docx)).not.toMatch(/macroEnabled|vbaProject/)
-    for (const to of ['md', 'html']) saysRemoved(await convert(docm, join(dir, `report.${to}`)))
-    // the docx's targets are a docm's: the help lists them
-    const help = await run(['convert', docm, '--to', 'odt', '--json'])
+    expect(contentTypes(docx)).not.toMatch(/template|macroEnabled|vbaProject/)
+    for (const to of ['md', 'html']) saysRemoved(await convert(source, join(dir, `report.${to}`)))
+    const help = await run(['convert', source, '--to', 'odt', '--json'])
     expect(help.json().detail.supported).toEqual(
       expect.arrayContaining(['docx', 'md', 'html', 'epub', 'gladdoc', 'pdf']),
     )
     const gladdoc = join(dir, 'report.gladdoc')
-    saysNothing(await convert(docm, gladdoc))
-    expect(hasVba(gladdoc)).toBe(true)
+    saysNothing(await convert(source, gladdoc))
+    expect(parts(gladdoc)['parts/word/vbaProject.bin']).toEqual(
+      parts(source)['word/vbaProject.bin'],
+    )
+    const fromGladdoc = join(dir, 'from-gladdoc.docx')
+    saysRemoved(await convert(gladdoc, fromGladdoc))
+    expect(contentTypes(fromGladdoc)).toContain('wordprocessingml.document.main+xml')
   })
 
   it('a gladdoc with macros converts to docm with them and to docx without them', async () => {
@@ -72,15 +85,30 @@ describe('macro-enabled files in gladoffice convert', () => {
     expect(refused.json().code).toBe('unsupported')
   })
 
-  it('convert xlsm to xlsx and csv drops the macros with a warning', async () => {
+  it.each([
+    { ext: 'xlsm', name: 'convert xlsm to xlsx and csv drops the macros with a warning' },
+    {
+      ext: 'xltm',
+      name: 'convert xltm to xlsx and csv drops the macros with a warning and writes a workbook, gladsheet keeps them',
+    },
+  ] as const)('$name', async ({ ext }) => {
     const dir = tempDir()
+    const source =
+      ext === 'xlsm'
+        ? XLSM
+        : withMacros(join(REPO, 'apps/sheets/fixtures/compatibility-basic.xlsx'), ext, dir)
     const xlsx = join(dir, 'book.xlsx')
-    saysRemoved(await convert(XLSM, xlsx))
+    saysRemoved(await convert(source, xlsx))
     expect(hasVba(xlsx)).toBe(false)
-    expect(contentTypes(xlsx)).not.toMatch(/macroEnabled|vbaProject/)
-    saysRemoved(await convert(XLSM, join(dir, 'book.csv')))
+    expect(contentTypes(xlsx)).toContain('spreadsheetml.sheet.main+xml')
+    expect(contentTypes(xlsx)).not.toMatch(/template|macroEnabled|vbaProject/)
+    saysRemoved(await convert(source, join(dir, 'book.csv')))
     const gladsheet = join(dir, 'book.gladsheet')
-    saysNothing(await convert(XLSM, gladsheet))
+    saysNothing(await convert(source, gladsheet))
+    expect(Object.values(parts(gladsheet))).toContainEqual(parts(source)['xl/vbaProject.bin'])
+    const fromGladsheet = join(dir, 'from-gladsheet.xlsx')
+    saysRemoved(await convert(gladsheet, fromGladsheet))
+    expect(contentTypes(fromGladsheet)).toContain('spreadsheetml.sheet.main+xml')
   })
 
   it('convert pptm to pptx and glad drops the macros with a warning', async () => {

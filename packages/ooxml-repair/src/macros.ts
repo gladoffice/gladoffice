@@ -11,12 +11,21 @@ const VBA_CONTENT = 'application/vnd.ms-office.vbaProject'
 const OOXML = 'application/vnd.openxmlformats-officedocument.'
 
 /** each macro-enabled main content type and the plain one of its family */
-const PLAIN: Readonly<Record<string, string>> = {
+const PLAIN = {
   'application/vnd.ms-excel.sheet.macroEnabled.main+xml': `${OOXML}spreadsheetml.sheet.main+xml`,
   'application/vnd.ms-excel.template.macroEnabled.main+xml': `${OOXML}spreadsheetml.template.main+xml`,
   'application/vnd.ms-word.document.macroEnabled.main+xml': `${OOXML}wordprocessingml.document.main+xml`,
   'application/vnd.ms-word.template.macroEnabledTemplate.main+xml': `${OOXML}wordprocessingml.template.main+xml`,
   'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml': `${OOXML}presentationml.presentation.main+xml`,
+}
+
+/** `PLAIN`, with a macro-enabled template mapped to the document or workbook it makes */
+const AS_DOCUMENT = {
+  ...PLAIN,
+  'application/vnd.ms-word.template.macroEnabledTemplate.main+xml':
+    PLAIN['application/vnd.ms-word.document.macroEnabled.main+xml'],
+  'application/vnd.ms-excel.template.macroEnabled.main+xml':
+    PLAIN['application/vnd.ms-excel.sheet.macroEnabled.main+xml'],
 }
 
 const encoder = new TextEncoder()
@@ -33,9 +42,14 @@ function cut(el: El): void {
  * The package without its VBA project: the project, the parts only it refers to (its
  * signature, its data) and their relationships and content types go, and the main part
  * takes its family's plain content type (also when the package had no project). A package
- * without macros comes back as the same bytes.
+ * without macros comes back as the same bytes. With `asDocument` a macro-enabled template
+ * takes the document's (or workbook's) content type instead of the template's, as Office
+ * makes a new document from a template (the CLI's `convert`, docs/spec/conversions.md, 11).
  */
-export async function dropMacros(bytes: Uint8Array): Promise<Uint8Array> {
+export async function dropMacros(
+  bytes: Uint8Array,
+  { asDocument = false } = {},
+): Promise<Uint8Array> {
   const { unzipSync, zipSync } = await import('fflate')
   const parts = unzipSync(bytes)
   const removed = new Set<string>()
@@ -62,8 +76,10 @@ export async function dropMacros(bytes: Uint8Array): Promise<Uint8Array> {
     if (changed) rewritten.set(rels, encoder.encode(doc.head + serialize(doc.root)))
   }
   const typesText = decoder.decode(parts['[Content_Types].xml'] ?? new Uint8Array())
+  const mainTypes: Readonly<Record<string, string>> = asDocument ? AS_DOCUMENT : PLAIN
   // a macro-enabled package without a VBA project still takes the plain content type
-  if (!removed.size && !Object.keys(PLAIN).some((type) => typesText.includes(type))) return bytes
+  if (!removed.size && !Object.keys(mainTypes).some((type) => typesText.includes(type)))
+    return bytes
   const types = parse(typesText)
   if (types) {
     const left = Object.keys(parts).filter((name) => !removed.has(name))
@@ -71,7 +87,7 @@ export async function dropMacros(bytes: Uint8Array): Promise<Uint8Array> {
       const type = attr(node, 'ContentType') ?? ''
       if (node.name === 'Override') {
         if (removed.has((attr(node, 'PartName') ?? '').replace(/^\//, ''))) cut(node)
-        else if (PLAIN[type]) setAttr(node, 'ContentType', PLAIN[type])
+        else if (mainTypes[type]) setAttr(node, 'ContentType', mainTypes[type])
       } else if (node.name === 'Default' && type === VBA_CONTENT) {
         const ext = (attr(node, 'Extension') ?? '').toLowerCase()
         if (!left.some((name) => name.toLowerCase().endsWith(`.${ext}`))) cut(node)

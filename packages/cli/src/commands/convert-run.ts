@@ -151,7 +151,9 @@ async function convertFile(
 /** the target that keeps a source's macros (docs/spec/conversions.md, 11) */
 const KEEPS_MACROS: Readonly<Record<string, string>> = {
   docm: 'gladdoc',
+  dotm: 'gladdoc',
   xlsm: 'gladsheet',
+  xltm: 'gladsheet',
   gladdoc: 'docm',
   gladsheet: 'xlsm',
 }
@@ -244,7 +246,8 @@ async function fromGladdoc(
       })
     return { bytes: docx, detail: {} }
   }
-  return macroFree(input, 'docx', macros ? await dropMacros(docx) : docx, macros, to, (copy) =>
+  const bytes = macros ? await dropMacros(docx, { asDocument: true }) : docx
+  return macroFree(input, 'docx', bytes, macros, to, (copy) =>
     produce(copy, 'docx', to, output, args, ctx),
   )
 }
@@ -264,7 +267,8 @@ async function fromMacroFile(
   const { dropMacros, hasMacros } = await import('@gladoffice/ooxml-repair')
   const bytes = readInput(input)
   // the plain content type also for a macro-enabled file without a VBA project
-  return macroFree(input, plain, await dropMacros(bytes), hasMacros(bytes), to, (copy) =>
+  const document = await dropMacros(bytes, { asDocument: true })
+  return macroFree(input, plain, document, hasMacros(bytes), to, (copy) =>
     produce(copy, plain, to, output, args, ctx),
   )
 }
@@ -337,7 +341,7 @@ async function fromGladsheet(
         suggestion: 'convert it to .xlsx',
       })
     if (to === 'xlsx' && macros)
-      xlsx = await (await import('@gladoffice/ooxml-repair')).dropMacros(xlsx)
+      xlsx = await (await import('@gladoffice/ooxml-repair')).dropMacros(xlsx, { asDocument: true })
     const w = await writeComputed(xlsx, output)
     return {
       detail: {
