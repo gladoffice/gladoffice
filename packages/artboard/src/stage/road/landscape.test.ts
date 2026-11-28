@@ -2,7 +2,7 @@
 // A road theme's landscape (docs/spec/slides-stage.md, 3.3, Landscapes).
 import { describe, expect, it } from 'vitest'
 import type { Ctx2D } from '../../lightfield/draw'
-import { paintLandscape } from './landscape'
+import { paintLandscape, type Landscape } from './landscape'
 import { FOREGROUND_MARGIN, paintForeground } from './landscape-foreground'
 import { propSpots, type PropKind } from './landscape-props'
 import { roadTheme } from './themes'
@@ -149,6 +149,131 @@ describe('road landscapes', () => {
       const spots = (light: boolean) =>
         propSpots(l.props[0]!, { half: 720, course, camZ: 0, light, seed: 1 })
       expect(spots(true).length * 2).toBe(spots(false).length)
+    }
+  })
+
+  it("the ice channel's walls follow the course and the outer wall rises in a bend", () => {
+    const walls = { height: 160, color: '#6083a4', inner: '#b1d4ef', lip: '#f0f5ff' }
+    const lip = (path: typeof optsWithPath, bank: number) => {
+      const r = recorder()
+      paintLandscape(
+        r.ctx,
+        { sky: [], ground: snow.ground, course: { half: 620, walls: { ...walls, bank } } },
+        cam(1407),
+        1920,
+        1080,
+        { ...opts, course: path },
+      )
+      return r.calls
+        .filter((c) => c.fill === walls.lip && c.name === 'moveTo')
+        .map((c) => c.args as number[])
+    }
+    const optsWithPath = (z: number) => ({ x: 0.12 * z, y: 0 })
+    const straight = lip(optsWithPath, 0)
+    expect(straight.length).toBeGreaterThan(4)
+    // A constant heading, even a diagonal one, must not bank the track.
+    expect(lip(optsWithPath, 0.6)).toEqual(straight)
+    const rise = lip((z) => ({ x: 0.12 * z + 30, y: 20 }), 0)
+    expect(rise[0]![0]).toBeGreaterThan(straight[0]![0]!)
+    expect(rise[0]![1]).toBeLessThan(straight[0]![1]!)
+    for (const turn of [-1, 1]) {
+      // Signed curvature throughout; check points at roughly the first stop, on both lips.
+      const bend = (z: number) => ({ x: turn * 400 * (Math.hypot(1, z / 700) - 1), y: 0 })
+      const flat = lip(bend, 0)
+      const banked = lip(bend, 0.6)
+      const near = flat
+        .map(([x, y], i) => ({ x: x!, y: y!, top: banked[i]![1]! }))
+        .filter(({ y }) => y > 800 && y < 1050)
+      const outer = near.filter(({ x }) => (x - 960) * turn < 0)
+      const inner = near.filter(({ x }) => (x - 960) * turn > 0)
+      expect(outer.some(({ y, top }) => top < y - 1)).toBe(true)
+      expect(inner.length).toBeGreaterThan(0)
+      expect(inner.every(({ y, top }) => Math.abs(top - y) < 0.001)).toBe(true)
+    }
+  })
+
+  it('floodlights glow only in a night landscape', () => {
+    const base: Landscape = {
+      sky: [],
+      ground: snow.ground,
+      props: [{ kind: 'floodlight', spacing: 900, offset: 130, skip: 0 }],
+    }
+    const showsGlow = (l: Landscape) => {
+      const r = recorder()
+      paintLandscape(r.ctx, l, cam(1407), 1920, 1080, opts)
+      return r.calls.some((c) => c.name === 'fill' && c.fill === '#fff2c8')
+    }
+    expect(showsGlow(base)).toBe(false)
+    expect(showsGlow({ ...base, night: { glow: '#fff2c8' } })).toBe(true)
+    expect(showsGlow({ ...base, props: [], night: { glow: '#fff2c8' } })).toBe(false)
+  })
+
+  it('stars stand still in reduced motion', () => {
+    const stars = (seed: number, ms: number) => {
+      const r = recorder()
+      paintLandscape(
+        r.ctx,
+        { sky: [], ground: snow.ground, stars: { count: 24, alpha: 0.7 } },
+        cam(1407),
+        1920,
+        1080,
+        { ...opts, seed, ms },
+      )
+      return r.calls.filter((c) => c.name === 'arc').map((c) => c.args)
+    }
+    const first = stars(31, 0)
+    expect(first).toHaveLength(24)
+    expect(first.every(([, y]) => Number(y) < 540)).toBe(true)
+    expect(stars(31, 5000)).toEqual(first)
+    expect(stars(32, 0)).not.toEqual(first)
+  })
+
+  it('the ice oval draws lane lines and no walls', () => {
+    const oval = roadTheme('ice-oval')
+    expect(oval.id).toBe('ice-oval')
+    const surface = oval.landscape!.course!
+    expect(surface.walls).toBeUndefined()
+    expect(surface.lanes!.count).toBe(2)
+    const lanes = (count: number) => {
+      const r = recorder()
+      paintLandscape(
+        r.ctx,
+        {
+          sky: [],
+          ground: snow.ground,
+          course: { ...surface, lanes: { color: '#ededed', count, markers: '#a73331' } },
+        },
+        cam(1407),
+        1920,
+        1080,
+        opts,
+      )
+      return r.calls.filter((c) => c.name === 'fill')
+    }
+    const one = lanes(1)
+    const two = lanes(2)
+    const n = (list: typeof one, color: string) => list.filter((c) => c.fill === color).length
+    expect(n(two, '#a73331')).toBeGreaterThan(3)
+    expect(n(one, '#ededed')).toBeGreaterThan(0)
+    expect(n(two, '#ededed')).toBe(2 * n(one, '#ededed'))
+  })
+
+  it('the light mode draws one row of props a side in the ice themes', () => {
+    const used = new Set<PropKind>()
+    for (const id of ['ice-forest', 'ice-alpine', 'ice-night', 'ice-oval']) {
+      const th = roadTheme(id)
+      expect(th.id).toBe(id)
+      for (const row of th.landscape!.props!) {
+        used.add(row.kind)
+        const spots = (light: boolean) =>
+          propSpots({ ...row, rows: 2, skip: 0 }, { half: 620, course, seed: 7, camZ: 0, light })
+        const light = spots(true)
+        expect(light.length).toBeGreaterThan(0)
+        expect(light.length * 2).toBe(spots(false).length)
+      }
+    }
+    for (const kind of ['floodlight', 'fence', 'flags', 'hut', 'rock'] as const) {
+      expect(used.has(kind)).toBe(true)
     }
   })
 
