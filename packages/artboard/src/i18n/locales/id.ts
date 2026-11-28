@@ -3344,8 +3344,8 @@ export default {
   'Starry sky|layer preset': 'Starry sky',
   'Colour|stage layer': 'Colour',
   // ── 3D space: globe place types (docs/spec/slides-stage.md, Places on the globe)
-  'City|globe place type': 'City',
-  'Country or region|globe place type': 'Country or region',
-  'Continent|globe place type': 'Continent',
-  'Ocean|globe place type': 'Ocean',
+  'City|globe place type': 'Kota',
+  'Country or region|globe place type': 'Negara atau wilayah',
+  'Continent|globe place type': 'Benua',
+  'Ocean|globe place type': 'Samudra',
 } satisfies Record<keyof typeof en, string>

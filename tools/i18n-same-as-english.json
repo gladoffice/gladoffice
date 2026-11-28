@@ -1773,6 +1773,8 @@
   ],
   "packages/ai-web/src/locales|instructionsTitle": ["fr"],
   "packages/ai-web/src/locales|provider": ["nl"],
+  "packages/artboard/src/i18n/locales|Continent|globe place type": ["fr", "nl"],
+  "packages/artboard/src/i18n/locales|Ocean|globe place type": ["pl"],
   "packages/artboard/src/i18n/locales|{count} pages": ["fr"],
   "packages/artboard/src/i18n/locales|{count} styles": ["fr"],
   "packages/artboard/src/i18n/locales|{language} (original)": ["es", "pt"],
