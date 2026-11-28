@@ -2,8 +2,10 @@
 // The validator knows every element type the editor makes, and lets a saved document
 // keep fonts that are not GladOffice fonts, which templates may not (docs/spec/agent-editors.md).
 import { readFileSync } from 'node:fs'
+import { SLIDE_STEPS } from '@gladoffice/artboard/types'
 import { describe, expect, it } from 'vitest'
 import { loadCatalog, validateDocument, validateTemplate } from '../scripts/validate-core.mjs'
+import * as rules from '../scripts/validate-rules.mjs'
 
 const cat = loadCatalog()
 
@@ -85,6 +87,92 @@ const doc = (elements: unknown[], kind?: string) => ({
 })
 
 const errorsOf = (d: unknown) => validateDocument(d, cat).errors
+
+describe('validator: slide-step links', () => {
+  const title = { ...text('Inter'), id: 'title', role: 'title' }
+  const button = { ...text('Inter', 'Continue'), id: 'continue', y: 400, role: 'cta' }
+  const labels = { name: 'Slide steps', tags: ['a', 'b', 'c'] }
+  const scheme = {
+    ground: '#ffffff',
+    surface: '#ffffff',
+    text: '#111111',
+    muted: '#111111',
+    primary: '#111111',
+    accent: '#111111',
+    accent2: '#111111',
+    line: '#111111',
+  }
+
+  const check = (category: string, link: Record<string, unknown>) => {
+    const id = `${category}-slide-steps`
+    return validateTemplate(
+      {
+        id,
+        ...labels,
+        created: '2026-10-08T14:03:22Z',
+        category,
+        uses: [],
+        width: 1920,
+        height: 1080,
+        palette: ['#ffffff', '#111111'],
+        i18n: { zh: labels, fr: labels },
+        ...(category === 'website' || category === 'mobile-app'
+          ? {
+              colorScheme: {
+                light: scheme,
+                dark: { ...scheme, ground: '#111111', text: '#ffffff' },
+              },
+            }
+          : {}),
+        pages: [
+          { id: 'p1', background: '#ffffff', elements: [title, { ...button, link }] },
+          { id: 'p2', background: '#ffffff', elements: [title, button] },
+        ],
+      },
+      `${id}.json`,
+      cat,
+    )
+  }
+
+  it("a deck template's element may link to the first, last, next or previous slide", () => {
+    for (const show of ['first', 'last', 'next', 'previous'])
+      expect(check('presentation', { show }), show).toEqual([])
+  })
+
+  it('a slide step on a website or an app template is refused', () => {
+    const error = ['page0#continue: only decks may use a slide-step link']
+    for (const category of [
+      'website',
+      'mobile-app',
+      'poster',
+      'video',
+      'mobile-video',
+      'social-story',
+    ])
+      expect(check(category, { show: 'next' }), category).toEqual(error)
+  })
+
+  it('a slide step with another step name or another key is refused', () => {
+    for (const show of ['forward', 1, null])
+      expect(check('presentation', { show }), String(show)).toEqual([
+        'page0#continue: link show must be one of first, last, next, previous',
+      ])
+    for (const extra of [
+      { page: 'p2' },
+      { url: 'https://example.com' },
+      { element: 'title' },
+      { transition: { effect: 'fade' } },
+      { label: 'Continue' },
+    ])
+      expect(check('presentation', { show: 'next', ...extra }), JSON.stringify(extra)).toEqual([
+        'page0#continue: a slide-step link must contain only show',
+      ])
+  })
+
+  it("the validator's slide steps are the editor's SLIDE_STEPS", () => {
+    expect(rules.SLIDE_STEPS).toEqual(SLIDE_STEPS)
+  })
+})
 
 describe('validator: table, chart and media elements', () => {
   it('a deck with a table, a chart and a video passes design_check', () => {

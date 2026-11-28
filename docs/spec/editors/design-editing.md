@@ -42,6 +42,15 @@ Part of [editors.md](../editors.md).
 slide in a deck` (`toolbar/LinkPopover.test.ts`), `a slide-step link in the show goes
 where the keys would` (`dialogs/PresentMode.controls.test.ts`), `an exported deck follows a
 slide-step link` (`export/html`).
+  **Templates:** an element of a presentation template (a deck) may carry `{ "show": <step> }`
+  with exactly one of the four steps and no other key (`page`, `url`, `element` and
+  `transition` are not allowed with it); a website, a mobile app and every other non-deck
+  template may not (a website page has no slide steps, above). The template validator
+  (`template-rules/validate-rules.mjs`, with its own list of the four steps) checks this.
+  Acceptance (`packages/templates/src/elements-validate.test.ts`): `a deck template's element
+may link to the first, last, next or previous slide`, `a slide step on a website or an app
+template is refused`, `a slide step with another step name or another key is refused`,
+  `the validator's slide steps are the editor's SLIDE_STEPS`.
 - **Keyboard:** Enter or F2 edits a selected text box (or the picked table cell); typing
   with a text box selected replaces its text, as in PowerPoint. Tab and Shift+Tab step
   through the slide's elements in z-order while the canvas has the keyboard focus; past
