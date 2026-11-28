@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import type { SpaceObject, SpaceStage } from '../../types-stage'
-import { stageTrack } from '../track'
+import { jumpTrack, stageTrack } from '../track'
 import { objectPoseAt } from './motion'
 
 const refs = ['a', 'b', 'c'].map((id) => ({ id }))
@@ -36,6 +36,19 @@ describe('space objects', () => {
     expect(objectPoseAt(motion('burst'), track, 0.5, { light: true }).burst).toBe(0)
     // an unknown motion travels straight
     expect(objectPoseAt(motion('wobble'), track, 0.5).at[0]).toBeCloseTo(500)
+  })
+
+  it('a space jump moves the objects from the leaving pose to the arriving one', () => {
+    const four = stageTrack({ kind: 'space' } as SpaceStage, [...refs, { id: 'd' }], {
+      width: 1920,
+      height: 1080,
+    })
+    const o = object({
+      poses: { b: { at: [5000, 0, 0] }, c: { at: [-5000, 0, 0] }, d: { at: [2000, 0, 0] } },
+    })
+    // the driver crosses b and c, the object goes straight from a's pose to d's
+    expect(objectPoseAt(o, jumpTrack(four, 0, 3), 1.5).at[0]).toBeCloseTo(1000)
+    expect(objectPoseAt(o, four, 1.5).at[0]).toBeCloseTo(0)
   })
 
   it('an object spins by the driver clock, and stands still for reduced motion', () => {

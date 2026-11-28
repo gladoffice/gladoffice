@@ -37,33 +37,48 @@ export interface CanvasNode {
   width: number
   height: number
   /** a board's card: its scale is in the box's size, not in `node` */
-  card?: { fill: string; radius: number; shadow: boolean; index: number; scale: number }
+  card?: {
+    fill: string
+    radius: number
+    shadow: boolean
+    index: number
+    scale: number
+    /** a camera stop's frame (the map's only, 11.2) */
+    camera?: boolean
+  }
   decoration?: CanvasDecoration
 }
 
 /**
  * the cards (the larger first, so a detail board lying on an overview board shows on it; then
- * stop order), then the decorations (a higher lift later)
+ * stop order), then the decorations (a higher lift later); with `cameras` (the Stage mode map)
+ * the camera stops' frames last
  */
-export function canvasNodes(stage: CanvasStage, track: Track): CanvasNode[] {
+export function canvasNodes(
+  stage: CanvasStage,
+  track: Track,
+  opts: { cameras?: boolean } = {},
+): CanvasNode[] {
   const unit = unitPx(track)
   const out: CanvasNode[] = []
   const card = stage.card
   if (card !== null)
     for (const [index, board] of canvasBoards(stage, track).entries())
-      out.push({
-        key: `b:${track.stops[index]!.id}`,
-        node: { x: board.x, y: board.y, rotation: board.rotation },
-        width: track.width * board.scale,
-        height: track.height * board.scale,
-        card: {
-          fill: board.fill ?? card?.fill ?? CANVAS_DEFAULTS.cardFill,
-          radius: (card?.radius ?? CANVAS_DEFAULTS.cardRadius) * unit * board.scale,
-          shadow: card?.shadow ?? true,
-          index,
-          scale: board.scale,
-        },
-      })
+      // a camera stop is a framing, not a card (docs/spec/slides-stage.md, 11.2)
+      if (!board.camera)
+        out.push({
+          key: `b:${track.stops[index]!.id}`,
+          node: { x: board.x, y: board.y, rotation: board.rotation },
+          width: track.width * board.scale,
+          height: track.height * board.scale,
+          card: {
+            fill: board.fill ?? card?.fill ?? CANVAS_DEFAULTS.cardFill,
+            radius: (card?.radius ?? CANVAS_DEFAULTS.cardRadius) * unit * board.scale,
+            shadow: card?.shadow ?? true,
+            index,
+            scale: board.scale,
+          },
+        })
   out.sort((a, b) => b.card!.scale - a.card!.scale)
   const decorations = [...(stage.decorations ?? [])].sort((a, b) => (a.lift ?? 0) - (b.lift ?? 0))
   for (const d of decorations) {
@@ -81,6 +96,23 @@ export function canvasNodes(stage: CanvasStage, track: Track): CanvasNode[] {
       decoration: d,
     })
   }
+  if (opts.cameras)
+    for (const [index, board] of canvasBoards(stage, track).entries())
+      if (board.camera)
+        out.push({
+          key: `b:${track.stops[index]!.id}`,
+          node: { x: board.x, y: board.y, rotation: board.rotation },
+          width: track.width * board.scale,
+          height: track.height * board.scale,
+          card: {
+            fill: 'transparent',
+            radius: 0,
+            shadow: false,
+            index,
+            scale: board.scale,
+            camera: true,
+          },
+        })
   return out
 }
 

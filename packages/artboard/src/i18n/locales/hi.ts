@@ -3254,7 +3254,7 @@ export default {
   "the 3D objects' moves|stage pptx loss": '3D ऑब्जेक्टों की गतियाँ',
   'the sky, stars and clouds in motion|stage pptx loss': 'आकाश, तारों और बादलों की गति',
   'the flights over the globe|stage pptx loss': 'पृथ्वी के ऊपर की उड़ानें',
-  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 11)
+  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 12)
   'Fixed camera|stage kind': 'Fixed camera',
   'Scene objects|fixed camera': 'Scene objects',
   'Move the selected elements into the scene|fixed camera':
@@ -3271,4 +3271,15 @@ export default {
   'Remove from the scene|fixed camera': 'Remove from the scene',
   'Pick an object, then set where it is at this stop.|fixed camera':
     'Pick an object, then set where it is at this stop.',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  'Circuit|road scenery': 'Circuit',
+  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  'Zoom reveal': 'Zoom reveal',
+  "Hide this stop's content until the camera comes near":
+    "Hide this stop's content until the camera comes near",
+  'Add camera stop here': 'Add camera stop here',
+  'First slide': 'First slide',
+  'Last slide': 'Last slide',
+  'Previous slide': 'Previous slide',
 } satisfies Record<keyof typeof en, string>

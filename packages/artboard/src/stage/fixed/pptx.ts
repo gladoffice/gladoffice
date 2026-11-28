@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * A fixed camera deck for PowerPoint (docs/spec/slides-stage.md, 11.6): native shapes and
+ * A fixed camera deck for PowerPoint (docs/spec/slides-stage.md, 12.6): native shapes and
  * Morph. Every slide gets each scene object as an ordinary element at that slide's state (an
  * in-between colour mixed), first on the slide so it stands behind the slide's elements, named
  * `!!fixed-<id>` so that Morph pairs it across slides; the backdrop as the slide's fill.

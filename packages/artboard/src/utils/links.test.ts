@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
-import { linkTarget, normalizeLinkUrl, safeLinkUrl } from './links'
+import {
+  hrefLink,
+  linkHref,
+  linkTarget,
+  normalizeLinkUrl,
+  readableLink,
+  safeLinkUrl,
+} from './links'
 
 describe('normalizeLinkUrl', () => {
   it('adds https:// to bare domains and keeps safe schemes', () => {
@@ -27,6 +34,25 @@ describe('linkTarget', () => {
     expect(linkTarget(doc, { page: 'zz' })).toEqual({ kind: 'missing' })
     expect(linkTarget(doc, { url: 'https://x.y' })).toEqual({ kind: 'url', url: 'https://x.y' })
     expect(linkTarget(doc, undefined)).toBeNull()
+  })
+
+  it('a link can go to the first, last, next or previous slide', () => {
+    for (const step of ['first', 'last', 'next', 'previous'] as const) {
+      expect(linkTarget(doc, { show: step })).toEqual({ kind: 'show', step })
+      // a run keeps it as show:<step>
+      expect(hrefLink(linkHref({ show: step }))).toEqual({ show: step })
+    }
+    expect(hrefLink('show:sideways')).toBeUndefined()
+    expect(hrefLink('page:b')).toEqual({ page: 'b' })
+    expect(hrefLink('https://x.y')).toEqual({ url: 'https://x.y' })
+    expect(hrefLink('')).toBeUndefined()
+    // read from a file: a slide step keeps its step alone; an unknown step is no link
+    const read = { show: 'next', page: 'x' } as Record<string, unknown>
+    expect(readableLink(read)).toBe(true)
+    expect(read).toEqual({ show: 'next' })
+    expect(readableLink({ show: 'up' })).toBe(false)
+    expect(readableLink({ page: 'a' })).toBe(true)
+    expect(readableLink({ url: 'javascript:x' })).toBe(false)
   })
 })
 

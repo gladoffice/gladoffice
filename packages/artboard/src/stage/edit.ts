@@ -172,7 +172,7 @@ export function pruneStage(stage: Stage, stops: readonly StageStopRef[]): void {
 }
 
 /**
- * A stage's own elements: a canvas's decorations (10.1), a fixed camera's scene objects (11.1);
+ * A stage's own elements: a canvas's decorations (10.1), a fixed camera's scene objects (12.1);
  * with `keep`, the others are dropped from the stage first. None for the other kinds.
  */
 export function stageElements(
@@ -192,7 +192,7 @@ export function stageElements(
 /**
  * A canvas stage's decorations and a fixed camera's scene objects as pages (one per stage that
  * has any), so the exports collect their fonts with the pages' own (docs/spec/slides-stage.md,
- * 10.4 and 11.1)
+ * 10.4 and 12.1)
  */
 export function decorationPages(doc: ArtboardDocument): Page[] {
   return [doc, ...doc.pages].flatMap((holder) => {

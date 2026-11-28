@@ -4,7 +4,7 @@
 // by slerp of the two stops' quaternions.
 import { mulberry32 } from '../../animation/random'
 import type { ModelPose, StageMotion } from '../../types-stage'
-import { between } from '../kind'
+import { span } from '../kind'
 import type { Track } from '../track'
 
 /** a pose on its way: `burst` 0 → 1 → 0 while the meshes fly apart; `sx`, `sy` the squash */
@@ -99,8 +99,8 @@ export const SQUASH_SPAN = 0.12
 export function poseAt(track: Track, t: number, opts: { light?: boolean } = {}): MovingPose {
   const poses = stopPoses(track)
   if (poses.length === 0) return { ...defaultPose(track), burst: 0, sx: 1, sy: 1 }
-  const [a, b] = between(track, t)
-  const p = a === b ? 0 : clamp(t - a, 0, 1)
+  // on a jump view the whole jump is one move: the shortest slerp from pose a to pose b (11.1)
+  const { a, b, u: p } = span(track, t)
   const from = poses[a]!
   const to = poses[b]!
   if (p === 0 || p === 1) return { ...(p === 1 ? to : from), burst: 0, sx: 1, sy: 1 }

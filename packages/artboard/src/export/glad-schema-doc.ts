@@ -88,6 +88,10 @@ const stageStop = obj(
     poster: dataOr(/^data:image\/(png|jpeg|webp);base64,/, ['png', 'jpg', 'webp']),
     posterOf: str,
     bend: range(-1, 1),
+    rise: at(3000),
+    // a camera stop and zoom reveal (slides-stage.md, 11.2 and 11.3)
+    camera: { const: true },
+    reveal: { const: true },
     board: obj(spacePose, ['at'], true),
     view: obj(
       { eye: spaceVector, target: spaceVector, fov: range(10, 100), roll: at(3600) },
@@ -229,6 +233,7 @@ export const STAGE: Schema = {
         ...stageBase,
         field: object,
         width: { type: 'number', exclusiveMinimum: 0, maximum: 1_000_000 },
+        foreground: { enum: ['skis', 'car', null] },
       },
       ['kind', 'theme'],
       true,
@@ -270,7 +275,7 @@ export const STAGE: Schema = {
       },
       ['kind'],
     ),
-    // a fixed camera keeps fields it does not know too (docs/spec/slides-stage.md, 11.1)
+    // a fixed camera keeps fields it does not know too (docs/spec/slides-stage.md, 12.1)
     obj(
       {
         kind: { const: 'fixed' },

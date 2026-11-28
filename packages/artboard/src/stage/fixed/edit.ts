@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The fixed camera's edits (docs/spec/slides-stage.md, 11.7 and 11.8): pure functions on a draft
+// The fixed camera's edits (docs/spec/slides-stage.md, 12.7 and 12.8): pure functions on a draft
 // document, run by the ops inside their batch and by Stage mode inside `editor.mapDocument`
 // (one undo step each).
 import type { ArtboardDocument, CanvasElement } from '../../types'

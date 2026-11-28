@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The fixed camera's scene at a driver value (docs/spec/slides-stage.md, 11.2 and 11.3), pure:
+ * The fixed camera's scene at a driver value (docs/spec/slides-stage.md, 12.2 and 12.3), pure:
  * each object's state at a stop (its key, or between the nearest keys), tweened between two
  * stops by Morph's tween, and its looks (a state's colour) with their shares.
  */
 import type { CanvasElement } from '../../types'
 import type { FixedObject, FixedStage, FixedState } from '../../types-stage'
 import { morphTween } from '../../animation/morph'
-import { between, type PlaneShot } from '../kind'
+import { span, type PlaneShot } from '../kind'
 import type { Track } from '../track'
 
 /** an object drawn in one colour: its element with that colour, unturned, opaque */
@@ -26,7 +26,6 @@ export interface FixedObjectAt {
   looks: { look: FixedLook; weight: number }[]
 }
 
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 const NUMBERS = ['x', 'y', 'width', 'height', 'rotation', 'opacity'] as const
 
 /** the colour field a state sets for this element (a shape's fill, a text's colour) */
@@ -104,9 +103,9 @@ function mix(a: FixedObjectAt, b: FixedObjectAt, p: number): FixedObjectAt {
   }
 }
 
-/** the object at stop `index`: its key there, or between the nearest keys (11.2) */
+/** the object at stop `index`: its key there, or between the nearest keys (12.2) */
 export function objectAtStop(object: FixedObject, track: Track, index: number): FixedObjectAt {
-  // the first stop without a key of its own shows the element as it is (11.2)
+  // the first stop without a key of its own shows the element as it is (12.2)
   const keys = track.stops.flatMap((s, i) => (i === 0 || object.states?.[s.id] ? [i] : []))
   const at = (i: number | undefined): FixedObjectAt => {
     const state = i === undefined ? undefined : object.states?.[track.stops[i]!.id]
@@ -125,9 +124,9 @@ export function objectAtStop(object: FixedObject, track: Track, index: number): 
 
 /** the object at driver `t`: between the two stops around it, by Morph's tween */
 export function objectAt(object: FixedObject, track: Track, t: number): FixedObjectAt {
-  const [a, b] = between(track, t)
+  // a jump (11.1) is one move from the stop it leaves to the one it arrives at
+  const { a, b, u } = span(track, t)
   const from = objectAtStop(object, track, a)
-  const u = a === b ? 0 : clamp01(t - a)
   return u > 0 ? mix(from, objectAtStop(object, track, b), u) : from
 }
 
@@ -147,10 +146,9 @@ export function lookOpacities(weights: readonly number[]): number[] {
   })
 }
 
-/** the slides cross-fade, as Morph fades the elements the two slides do not share (11.4) */
+/** the slides cross-fade, as Morph fades the elements the two slides do not share (12.4) */
 export function fixedPlanes(track: Track, t: number): PlaneShot[] {
-  const [a, b] = between(track, t)
-  const u = a === b ? 0 : clamp01(t - a)
+  const { a, b, u } = span(track, t)
   if (u <= 0) return [{ index: a, transform: 'none', opacity: 1, z: 1 }]
   if (u >= 1) return [{ index: b, transform: 'none', opacity: 1, z: 1 }]
   return [

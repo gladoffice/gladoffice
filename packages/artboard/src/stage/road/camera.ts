@@ -67,7 +67,7 @@ export function billboards(track: Track, stage?: RoadStage): Billboard[] {
 
 export interface RoadCamera {
   x: number
-  /** the camera stands at y 0 */
+  y: number
   z: number
   /** degrees it is turned from −z, positive towards +x */
   yaw: number
@@ -80,10 +80,10 @@ export function fieldCamera(cam: RoadCamera): FieldCamera {
   const yaw = cam.yaw * RAD
   return {
     x: cam.x,
-    y: 0,
+    y: cam.y,
     z: cam.z,
     tx: cam.x + REST_DISTANCE * Math.sin(yaw),
-    ty: 0,
+    ty: cam.y,
     tz: cam.z - REST_DISTANCE * Math.cos(yaw),
     fov: ROAD_FOV,
   }

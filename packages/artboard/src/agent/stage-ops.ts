@@ -284,6 +284,9 @@ const STAGE_OP_SCHEMAS = {
         .describe('strip: the ground line, a share of the height from the top'),
       src: z.string().optional().describe('model: the GLB as data:model/gltf-binary;base64,…'),
       field: lightField.optional().describe("road: a light field replacing the theme's"),
+      foreground: nullable(z.enum(['skis', 'car'])).describe(
+        "road: a landscape theme's first-person view",
+      ),
       show: z
         .enum(['all', 'fade'])
         .optional()
@@ -322,6 +325,9 @@ const STAGE_OP_SCHEMAS = {
       ),
       bend: nullable(z.number().min(-1).max(1)).describe(
         "road: the billboard's sideways place, a fraction of the road's half width, -1 to 1, default 0",
+      ),
+      rise: nullable(z.number().min(-3000).max(3000)).describe(
+        "road: the billboard's height above the course's start, units",
       ),
       view: nullable(view).describe(
         'space: the camera at rest, null to frame the board (about 1407 units away at scale 1)',
@@ -458,7 +464,13 @@ function newStage(
   if (!theme) throw new OpError(`theme: a ${kind} stage needs a theme`)
   if (kind === 'road') {
     const prev = same?.kind === 'road' ? same : undefined
-    return { ...prev, kind, theme, ...(op.field ? { field: op.field } : {}) }
+    return {
+      ...prev,
+      kind,
+      theme,
+      ...(op.field ? { field: op.field } : {}),
+      ...(op.foreground !== undefined ? { foreground: op.foreground } : {}),
+    }
   }
   const prev = same?.kind === 'strip' ? same : undefined
   const stage = { ...prev, kind, theme } as Stage & { kind: 'strip' }
@@ -682,7 +694,7 @@ function applyDecorationOp(
   return { op: op.op, id: op.id }
 }
 
-/** a scene object op on a fixed camera (11.7) */
+/** a scene object op on a fixed camera (12.7) */
 function applyFixedOp(stage: FixedStage, op: ItemOp, stops: readonly StageStopRef[]): OpRecord {
   if (op.op === 'addStageItem') {
     if (!op.element) throw new OpError('element: a fixed camera scene object is an element')
@@ -789,7 +801,7 @@ Kinds: ${KINDS.map((k) => `${k} (${STAGE_KIND_NAMES[k].split('|')[0]})`).join(',
 Recipes:
 - Platformer: setStage {kind:"strip", theme:"meadow"}; per slide setStageStop {stop, gap: 2400} for a longer walk; addStageItem {stop, dx: 600, role:"coin", y: 160} and {role:"block", dx: 900}; the hero jumps every block, hazard and gap on its own. Keep the slide's text off the lower fifth (the ground and the hero).
 - 3D object: setStage {kind:"model", src:"data:model/gltf-binary;base64,…"}; per slide setStageStop {stop, pose:{x, y, size, rx, ry, rz}, motion:"spin"}; a stop without a pose keeps the previous one. Leave room for the object beside the text.
-- Depth road: setStage {kind:"road", theme:"neon"}; per slide setStageStop {stop, bend: -0.4} to curve the road, gap for a longer flight. Each slide flies in as a billboard on the road.
+- Depth road: setStage {kind:"road", theme:"neon"}; use theme:"snow" with foreground:"skis" for skiing or theme:"circuit" with foreground:"car" for racing. Per slide setStageStop {stop, bend: -0.4, rise: 300} to curve and raise the road, gap for a longer flight. Each slide flies in as a billboard on the road.
 - For 3D space, start with setStage {kind:"space"}. Per slide use setStageStop {stop, board:{at:[x,y,z], turn:[0,ry,0]}} to place its board in the world. A stop without a board stands 3000 units ahead of the previous one, turned as it is. The camera frames each board at rest unless the stop has a view {eye, target, fov}. Keep boards a few thousand units apart and turn them to make the flight curve.
 - For a globe flight, setStage {kind:"space", environment:{sky:"space", stars:0.6}} and addStageItem {object:{body:"earth", pose:{at:[0,0,-6000], scale:4}}}. Per slide use setStageStop {stop, city:"Paris"} to fly over the globe. Use addStageItem {object:{body:"moon", pose:{at:[9000,1500,-14000], scale:1.2}}} and a stop with view {eye, target} to fly to the Moon.
 - Canvas: setStage {kind:"canvas", depth:{tilt:10}}; per slide setStageStop {stop, board:{x, y, rotation, scale}} to place its board on the plane (units: 1 = 1 px of a 1080 px high slide; a board of scale 1 is the slide's size; a stop without a board lies 1350 below the previous one); addStageItem {element:{type:"shape", x, y, width, height, fill}, lift: 200} for decorations between the boards. The camera pans, zooms and turns to frame each board.

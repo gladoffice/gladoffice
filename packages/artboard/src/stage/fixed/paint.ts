@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * What a fixed camera draws (docs/spec/slides-stage.md, 11.4): each object's box in the frame's
+ * What a fixed camera draws (docs/spec/slides-stage.md, 12.4): each object's box in the frame's
  * px, shared by the live layer and the stills, and the still itself (SVG made without a canvas,
  * so the CLI makes it too). The looks' markup comes from the canvas's art hook (10.4).
  */
@@ -11,7 +11,7 @@ import { UNIT_FRAME } from '../canvas/camera'
 import { canvasArt, sizedSvg } from '../canvas/paint'
 import { lookOpacities, objectLooks, sceneAt, type FixedLook } from './scene'
 
-/** the frame px of a unit and the left edge of the design frame, centred across `frame` (11.5) */
+/** the frame px of a unit and the left edge of the design frame, centred across `frame` (12.5) */
 export function fixedPlace(track: Track, frame: { width: number; height: number }) {
   const unit = frame.height / UNIT_FRAME
   const design = (track.width / Math.max(1, track.height)) * UNIT_FRAME

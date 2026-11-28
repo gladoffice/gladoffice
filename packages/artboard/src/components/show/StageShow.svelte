@@ -7,6 +7,7 @@
   import { stageStops } from '../../stage/edit'
   import { pageShot } from '../../stage/shot'
   import { playStageMove } from '../../stage/play'
+  import { revealAt } from '../../stage/reveal'
   import StageBackdrop from '../canvas/StageBackdrop.svelte'
   import StagePlanes from './StagePlanes.svelte'
 
@@ -40,8 +41,40 @@
   const shot = $derived({ stage: doc.stage!, stops, t: rest, mode: 'show' as const })
   let live: { layer: StageLayer; kind: StageKindModule; track: Track } | undefined
   let planes = $state.raw<PlaneShot[]>([])
-  let moving = $state(false)
+  /** the driver and the track the planes were laid out at (zoom reveal reads them, 11.3) */
+  let planesAt = $state.raw<{ t: number; track?: Track }>({ t: 0 })
   let abort: AbortController | undefined
+
+  /**
+   * The other stops' planes in view at rest (docs/spec/slides-stage.md, 11.4): on a canvas at
+   * every stop, on the other kinds at a camera stop; the current slide is the show's own
+   */
+  const restPlanes = (t: number): PlaneShot[] => {
+    if (!live) return []
+    const i = Math.round(t)
+    const camera = live.track.stops[i]?.stop.camera === true
+    if (!camera && live.track.kind !== 'canvas') return []
+    return live.kind.planes(live.track, t).filter((p) => p.index !== i)
+  }
+  const atRest = (t: number) => {
+    planes = restPlanes(t)
+    planesAt = { t, track: live?.track }
+  }
+
+  /** the page of the other stop's plane under a point of the window, topmost first (11.4) */
+  export function boardAt(x: number, y: number): number | null {
+    const hit = [...(box?.querySelectorAll<HTMLElement>('[data-stage-plane]') ?? [])]
+      .map((node) => ({ node, z: Number(node.style.zIndex) || 0 }))
+      .sort((p, q) => q.z - p.z)
+      .find(({ node }) => {
+        const r = node.getBoundingClientRect()
+        return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
+      })
+    const id = hit && stops[Number(hit.node.getAttribute('data-stage-plane'))]?.id
+    const page = id ? doc.pages.findIndex((p) => p.id === id) : -1
+    return page >= 0 ? page : null
+  }
+  let box = $state<HTMLElement>()
 
   /**
    * play the move from page `from` to page `to`; resolves when it has arrived (at once for a
@@ -54,29 +87,33 @@
     const target = b >= 0 ? b : (pageShot(doc, doc.pages[to]!, 'show')?.t ?? 0)
     if (!live || a < 0 || b < 0 || a === b || reduced) {
       rest = target
+      atRest(target)
       return
     }
     const controller = (abort = new AbortController())
-    moving = true
     await playStageMove({
       ...live,
       from: a,
       to: b,
       reduced,
       signal: controller.signal,
-      onPlanes: (shots) => (planes = shots),
+      onPlanes: (shots, t, view) => {
+        // the arriving slide is the show's own once the camera is there
+        planes = shots
+        planesAt = { t, track: view }
+      },
     })
     if (abort !== controller) return
     rest = target
     live.layer.draw(target)
-    moving = false
-    planes = []
+    atRest(target)
   }
 
   $effect(() => () => abort?.abort())
 </script>
 
 <div
+  bind:this={box}
   class="stage-show"
   aria-hidden="true"
   style:width="{doc.width}px"
@@ -87,10 +124,18 @@
     {shot}
     width={doc.width}
     height={doc.height}
-    onlayer={(layer, kind, track) => (live = { layer, kind, track })}
+    onlayer={(layer, kind, track) => {
+      live = { layer, kind, track }
+      if (!abort || abort.signal.aborted) atRest(rest)
+    }}
   />
-  {#if moving}
-    <StagePlanes {doc} {stops} {planes} />
+  {#if planes.length}
+    <StagePlanes
+      {doc}
+      {stops}
+      {planes}
+      reveal={(i) => (planesAt.track ? revealAt(planesAt.track, planesAt.t, i) : 1)}
+    />
   {/if}
 </div>
 

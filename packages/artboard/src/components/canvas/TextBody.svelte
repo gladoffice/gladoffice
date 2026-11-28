@@ -535,6 +535,7 @@
                   data-run={own(runData(run))}
                   data-link-page={own(runLinkAttrs(view, run).page)}
                   data-link-url={own(runLinkAttrs(view, run).url)}
+                  data-link-show={own(runLinkAttrs(view, run).show)}
                   data-motion-part={part}
                   data-nav={navStyle}
                   data-nav-on={navOn}
@@ -555,6 +556,7 @@
               data-run={own(runData(run))}
               data-link-page={own(runLinkAttrs(view, run).page)}
               data-link-url={own(runLinkAttrs(view, run).url)}
+              data-link-show={own(runLinkAttrs(view, run).show)}
               data-motion-part={part}
               data-nav={navStyle}
               data-nav-on={navOn}
@@ -568,6 +570,7 @@
             data-run={own(runData(run))}
             data-link-page={own(runLinkAttrs(view, run).page)}
             data-link-url={own(runLinkAttrs(view, run).url)}
+            data-link-show={own(runLinkAttrs(view, run).show)}
             data-motion-part={part}
             data-nav={navStyle}
             data-nav-on={navOn}

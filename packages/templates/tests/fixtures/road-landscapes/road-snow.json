@@ -1,0 +1,238 @@
+{
+  "id": "road-snow",
+  "created": "2026-11-27T22:19:19Z",
+  "name": "Snow Run",
+  "category": "presentation",
+  "author": "test fixture",
+  "tags": ["snow", "skiing", "downhill"],
+  "width": 1920,
+  "height": 1080,
+  "palette": ["#14253A", "rgba(246, 250, 255, 0.9)"],
+  "description": "Five stops on a downhill ski run.",
+  "styles": ["transit-wayfinding"],
+  "looks": ["horizon-layout", "geometric"],
+  "uses": ["travel-itinerary", "travel-journal"],
+  "i18n": {
+    "zh": {
+      "name": "Snow Run",
+      "tags": ["snow", "skiing", "downhill"]
+    },
+    "fr": {
+      "name": "Snow Run",
+      "tags": ["snow", "skiing", "downhill"]
+    }
+  },
+  "stage": {
+    "kind": "road",
+    "theme": "snow",
+    "foreground": "skis",
+    "stops": {
+      "start": {
+        "bend": 0,
+        "rise": 0
+      },
+      "first-turn": {
+        "bend": -0.3,
+        "gap": 3000,
+        "rise": -200
+      },
+      "pine-glade": {
+        "bend": 0.25,
+        "gap": 3100,
+        "rise": -450
+      },
+      "lower-slope": {
+        "bend": -0.2,
+        "gap": 2900,
+        "rise": -650
+      },
+      "finish": {
+        "bend": 0.35,
+        "gap": 3000,
+        "rise": -900
+      }
+    }
+  },
+  "pages": [
+    {
+      "id": "start",
+      "role": "title",
+      "background": "transparent",
+      "elements": [
+        {
+          "id": "start-title",
+          "role": "title",
+          "type": "text",
+          "x": 540,
+          "y": 120,
+          "width": 840,
+          "height": 144,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "Stop 1 — Start",
+          "fontFamily": "Inter",
+          "fontSize": 56,
+          "fontWeight": 700,
+          "italic": false,
+          "underline": false,
+          "strike": false,
+          "align": "center",
+          "lineHeight": 1.25,
+          "letterSpacing": 0,
+          "color": "#14253A",
+          "backgroundColor": "rgba(246, 250, 255, 0.9)",
+          "clipShape": {
+            "inset": [0, 0, 0, 0],
+            "round": 24
+          },
+          "autoHeight": false,
+          "insets": { "l": 32, "t": 37, "r": 32, "b": 37 }
+        }
+      ]
+    },
+    {
+      "id": "first-turn",
+      "role": "content",
+      "background": "transparent",
+      "elements": [
+        {
+          "id": "first-turn-title",
+          "role": "title",
+          "type": "text",
+          "x": 540,
+          "y": 120,
+          "width": 840,
+          "height": 144,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "Stop 2 — First Turn",
+          "fontFamily": "Inter",
+          "fontSize": 56,
+          "fontWeight": 700,
+          "italic": false,
+          "underline": false,
+          "strike": false,
+          "align": "center",
+          "lineHeight": 1.25,
+          "letterSpacing": 0,
+          "color": "#14253A",
+          "backgroundColor": "rgba(246, 250, 255, 0.9)",
+          "clipShape": {
+            "inset": [0, 0, 0, 0],
+            "round": 24
+          },
+          "autoHeight": false,
+          "insets": { "l": 32, "t": 37, "r": 32, "b": 37 }
+        }
+      ]
+    },
+    {
+      "id": "pine-glade",
+      "role": "content",
+      "background": "transparent",
+      "elements": [
+        {
+          "id": "pine-glade-title",
+          "role": "title",
+          "type": "text",
+          "x": 540,
+          "y": 120,
+          "width": 840,
+          "height": 144,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "Stop 3 — Pine Glade",
+          "fontFamily": "Inter",
+          "fontSize": 56,
+          "fontWeight": 700,
+          "italic": false,
+          "underline": false,
+          "strike": false,
+          "align": "center",
+          "lineHeight": 1.25,
+          "letterSpacing": 0,
+          "color": "#14253A",
+          "backgroundColor": "rgba(246, 250, 255, 0.9)",
+          "clipShape": {
+            "inset": [0, 0, 0, 0],
+            "round": 24
+          },
+          "autoHeight": false,
+          "insets": { "l": 32, "t": 37, "r": 32, "b": 37 }
+        }
+      ]
+    },
+    {
+      "id": "lower-slope",
+      "role": "content",
+      "background": "transparent",
+      "elements": [
+        {
+          "id": "lower-slope-title",
+          "role": "title",
+          "type": "text",
+          "x": 540,
+          "y": 120,
+          "width": 840,
+          "height": 144,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "Stop 4 — Lower Slope",
+          "fontFamily": "Inter",
+          "fontSize": 56,
+          "fontWeight": 700,
+          "italic": false,
+          "underline": false,
+          "strike": false,
+          "align": "center",
+          "lineHeight": 1.25,
+          "letterSpacing": 0,
+          "color": "#14253A",
+          "backgroundColor": "rgba(246, 250, 255, 0.9)",
+          "clipShape": {
+            "inset": [0, 0, 0, 0],
+            "round": 24
+          },
+          "autoHeight": false,
+          "insets": { "l": 32, "t": 37, "r": 32, "b": 37 }
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "role": "content",
+      "background": "transparent",
+      "elements": [
+        {
+          "id": "finish-title",
+          "role": "title",
+          "type": "text",
+          "x": 540,
+          "y": 120,
+          "width": 840,
+          "height": 144,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "Stop 5 — Finish",
+          "fontFamily": "Inter",
+          "fontSize": 56,
+          "fontWeight": 700,
+          "italic": false,
+          "underline": false,
+          "strike": false,
+          "align": "center",
+          "lineHeight": 1.25,
+          "letterSpacing": 0,
+          "color": "#14253A",
+          "backgroundColor": "rgba(246, 250, 255, 0.9)",
+          "clipShape": {
+            "inset": [0, 0, 0, 0],
+            "round": 24
+          },
+          "autoHeight": false,
+          "insets": { "l": 32, "t": 37, "r": 32, "b": 37 }
+        }
+      ]
+    }
+  ]
+}

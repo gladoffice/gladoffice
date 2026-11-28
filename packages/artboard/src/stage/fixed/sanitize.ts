@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The reader's clean-up of a fixed camera stage (docs/spec/slides-stage.md, 11.1): string tests
+// The reader's clean-up of a fixed camera stage (docs/spec/slides-stage.md, 12.1): string tests
 // only, no DOM. Unknown fields are kept as written; known ones are checked, clamped or dropped.
 import type { FixedObject, FixedStage, FixedState, StageStop } from '../../types-stage'
 import { MAX_DECORATIONS, safeColor } from '../canvas/sanitize'

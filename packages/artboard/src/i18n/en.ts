@@ -3068,6 +3068,14 @@ export const en = {
   'Go to stop {n}': 'Go to stop {n}',
   'Drag to change the distance': 'Drag to change the distance',
   'Transition to stop {n}': 'Transition to stop {n}',
+  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  'Zoom reveal': 'Zoom reveal',
+  "Hide this stop's content until the camera comes near":
+    "Hide this stop's content until the camera comes near",
+  'Add camera stop here': 'Add camera stop here',
+  'First slide': 'First slide',
+  'Last slide': 'Last slide',
+  'Previous slide': 'Previous slide',
   'Straight|stage motion': 'Straight|stage motion',
   'Spin 360|stage motion': 'Spin 360|stage motion',
   'Bounce|stage motion': 'Bounce|stage motion',
@@ -3124,7 +3132,7 @@ export const en = {
   'Move|3D object gizmo': 'Move|3D object gizmo',
   'Resize|3D object gizmo': 'Resize|3D object gizmo',
   'Turn|3D object gizmo': 'Turn|3D object gizmo',
-  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 11)
+  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 12)
   'Fixed camera|stage kind': 'Fixed camera|stage kind',
   'Scene objects|fixed camera': 'Scene objects|fixed camera',
   'Move the selected elements into the scene|fixed camera':
@@ -3298,6 +3306,10 @@ export const en = {
   'the sky, stars and clouds in motion|stage pptx loss':
     'the sky, stars and clouds in motion|stage pptx loss',
   'the flights over the globe|stage pptx loss': 'the flights over the globe|stage pptx loss',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow|road scenery',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Circuit|road scenery': 'Circuit|road scenery',
 }
 
 export type MessageKey = keyof typeof en

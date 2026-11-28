@@ -240,6 +240,8 @@ const link: Schema = {
   anyOf: [
     obj({ page: str, element: str, transition: transition(positive) }, ['page']),
     obj({ url: linkUrl }, ['url']),
+    // a deck's slide step (editors/design-editing.md, Slide links)
+    obj({ show: oneOf(['first', 'last', 'next', 'previous']) }, ['show']),
   ],
 }
 
@@ -367,6 +369,8 @@ export const APP_ELEMENT_VALUES: Fields = {
   deco: named(DECO_KINDS),
   ornamentKind: named(ORNAMENT_KINDS),
   role: named(ELEMENT_ROLES),
+  // zoom reveal on a stage stop (slides-stage.md, 11.3)
+  reveal: bool,
   section: named(SECTION_KINDS),
   slot: oneOf(['picture', 'video', 'screenshot']),
   picture: pattern(/^[a-z0-9][a-z0-9-]*\.(webp|svg|png|jpg)$/),

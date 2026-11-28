@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The fixed camera stage: one scene of shared objects in a locked frame, each object with a
-// state per stop (docs/spec/slides-stage.md, 11.1). Units: one unit is one pixel of a 1080 px
+// state per stop (docs/spec/slides-stage.md, 12.1). Units: one unit is one pixel of a 1080 px
 // high frame.
 import type { CanvasElement } from './types'
 
@@ -25,7 +25,7 @@ export interface FixedState {
 export interface FixedObject {
   /** its look, and its state where no stop sets one */
   element: CanvasElement
-  /** by stop id; a stop without one lies between the nearest stops that have one (11.2) */
+  /** by stop id; a stop without one lies between the nearest stops that have one (12.2) */
   states?: Record<string, FixedState>
 }
 

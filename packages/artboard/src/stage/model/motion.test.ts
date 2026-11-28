@@ -2,7 +2,8 @@
 // The 3D object's pose between stops (docs/spec/slides-stage.md, 3.2).
 import { describe, expect, it } from 'vitest'
 import type { ModelPose, ModelStage, StageStop } from '../../types-stage'
-import { stageTrack } from '../track'
+import { jumpTrack, stageTrack } from '../track'
+import { kind } from './index'
 import { burstTurns, defaultPose, poseAt, quatOfPose } from './motion'
 
 const frame = { width: 1600, height: 900 }
@@ -58,6 +59,26 @@ describe('the 3D object between stops', () => {
     const [from, to] = [poseAt(tilted, 0), poseAt(tilted, 1)]
     expect(angleBetween(from, half)).toBeCloseTo(angleBetween(half, to), 4)
     expect(angleBetween(from, half) * 2).toBeCloseTo(angleBetween(from, to), 4)
+  })
+
+  it('a model jump slerps the shortest way from the leaving pose to the arriving one', () => {
+    const tr = track({
+      a: { pose: pose({ x: 400, ry: 0 }) },
+      b: { pose: pose({ x: 1500, ry: 170, rx: 80 }) },
+      c: { pose: pose({ x: 100, ry: -120 }) },
+      d: { pose: pose({ x: 1200, ry: 60 }) },
+    })
+    const jump = jumpTrack(tr, 0, 3)
+    const mid = poseAt(jump, 1.5)
+    // straight from a to d, past nothing between
+    expect(mid.x).toBeCloseTo(800)
+    expect(mid.ry).toBeCloseTo(30)
+    expect(mid.rx).toBeCloseTo(0)
+    expect(angleBetween(poseAt(jump, 0), poseAt(jump, 1))).toBeCloseTo(20, 4)
+    // back plays the same move
+    expect(poseAt(jumpTrack(tr, 3, 0), 1.5).x).toBeCloseTo(800)
+    // the slides cross-fade a into d
+    expect(kind.planes(jump, 1.5).map((p) => p.index)).toEqual([0, 3])
   })
 
   it('spin adds one turn, bounce arcs and lands, burst flies apart and comes back', () => {

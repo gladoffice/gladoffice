@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The fixed camera stage kind (docs/spec/slides-stage.md, 11): one scene in a locked frame,
+ * The fixed camera stage kind (docs/spec/slides-stage.md, 12): one scene in a locked frame,
  * its objects tweened between their states at each stop; a DOM layer, SVG stills and the
  * slides cross-fading as Morph fades what they do not share.
  */

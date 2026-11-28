@@ -32,7 +32,7 @@ import {
 import { validStretch } from '../utils/crop'
 import { NUMBER_STYLES } from '../text/list'
 import { cleanVariation, isFontStretch } from '../text/axes'
-import { safeLinkUrl } from '../utils/links'
+import { readableLink } from '../utils/links'
 import { sanitizeFilters } from '../utils/image-filters'
 import { keepGrain } from '../textures/grain'
 import { keepWebsite } from './glad-semantics'
@@ -687,10 +687,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       sanitizeBasics(el)
       const link = el.link as Record<string, unknown> | undefined
       if (link !== undefined) {
-        const ok =
-          typeof link === 'object' &&
-          link !== null &&
-          (typeof link.page === 'string' || safeLinkUrl(link.url) !== null)
+        const ok = typeof link === 'object' && link !== null && readableLink(link)
         if (!ok) delete el.link
         else {
           // a link to an element of the page (docs/spec/motion.md, 9.11)
@@ -822,7 +819,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'model3d') sanitizeModel3d(el)
       if (el.type === 'form') sanitizeForm(el)
       const e = el as unknown as Record<string, unknown>
-      if (e.master !== undefined && typeof e.master !== 'boolean') delete e.master
+      for (const k of ['master', 'reveal'])
+        if (e[k] !== undefined && typeof e[k] !== 'boolean') delete e[k]
       // a shadow's inner and perspective parts: well-formed or gone
       const sh = e.shadow as Record<string, unknown> | undefined
       if (sh && typeof sh === 'object') {
@@ -1062,7 +1060,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     visit(page.elements)
   }
   // a canvas stage's decorations and a fixed camera's scene objects are elements too
-  // (docs/spec/slides-stage.md, 10.1 and 11.1)
+  // (docs/spec/slides-stage.md, 10.1 and 12.1)
   for (const { stage } of [doc, ...doc.pages]) {
     const kept = stageElements(stage, (el) => elementProblem(el) === null)
     if (kept.length) visit(kept)

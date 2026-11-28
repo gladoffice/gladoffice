@@ -630,6 +630,17 @@
                     "minimum": -1,
                     "maximum": 1
                   },
+                  "rise": {
+                    "type": "number",
+                    "minimum": -3000,
+                    "maximum": 3000
+                  },
+                  "camera": {
+                    "const": true
+                  },
+                  "reveal": {
+                    "const": true
+                  },
                   "board": {
                     "type": "object",
                     "required": ["at"],
@@ -988,6 +999,17 @@
                     "minimum": -1,
                     "maximum": 1
                   },
+                  "rise": {
+                    "type": "number",
+                    "minimum": -3000,
+                    "maximum": 3000
+                  },
+                  "camera": {
+                    "const": true
+                  },
+                  "reveal": {
+                    "const": true
+                  },
                   "board": {
                     "type": "object",
                     "required": ["at"],
@@ -1209,6 +1231,17 @@
                     "minimum": -1,
                     "maximum": 1
                   },
+                  "rise": {
+                    "type": "number",
+                    "minimum": -3000,
+                    "maximum": 3000
+                  },
+                  "camera": {
+                    "const": true
+                  },
+                  "reveal": {
+                    "const": true
+                  },
                   "board": {
                     "type": "object",
                     "required": ["at"],
@@ -1320,6 +1353,9 @@
               "type": "number",
               "exclusiveMinimum": 0,
               "maximum": 1000000
+            },
+            "foreground": {
+              "enum": ["skis", "car", null]
             }
           },
           "additionalProperties": false
@@ -1433,6 +1469,17 @@
                     "type": "number",
                     "minimum": -1,
                     "maximum": 1
+                  },
+                  "rise": {
+                    "type": "number",
+                    "minimum": -3000,
+                    "maximum": 3000
+                  },
+                  "camera": {
+                    "const": true
+                  },
+                  "reveal": {
+                    "const": true
                   },
                   "board": {
                     "type": "object",
@@ -1917,6 +1964,17 @@
                     "minimum": -1,
                     "maximum": 1
                   },
+                  "rise": {
+                    "type": "number",
+                    "minimum": -3000,
+                    "maximum": 3000
+                  },
+                  "camera": {
+                    "const": true
+                  },
+                  "reveal": {
+                    "const": true
+                  },
                   "board": {
                     "type": "object",
                     "required": ["at"],
@@ -2228,6 +2286,17 @@
                     "type": "number",
                     "minimum": -1,
                     "maximum": 1
+                  },
+                  "rise": {
+                    "type": "number",
+                    "minimum": -3000,
+                    "maximum": 3000
+                  },
+                  "camera": {
+                    "const": true
+                  },
+                  "reveal": {
+                    "const": true
                   },
                   "board": {
                     "type": "object",
@@ -2871,6 +2940,15 @@
             "url": {
               "type": "string",
               "pattern": "^([hH][tT][tT][pP][sS]?:\\/\\/[^\\s/]|[mM][aA][iI][lL][tT][oO]:|[tT][eE][lL]:)[^\\s<>\"]*$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["show"],
+          "properties": {
+            "show": {
+              "enum": ["first", "last", "next", "previous"]
             }
           }
         }
@@ -5212,6 +5290,17 @@
                         "minimum": -1,
                         "maximum": 1
                       },
+                      "rise": {
+                        "type": "number",
+                        "minimum": -3000,
+                        "maximum": 3000
+                      },
+                      "camera": {
+                        "const": true
+                      },
+                      "reveal": {
+                        "const": true
+                      },
                       "board": {
                         "type": "object",
                         "required": ["at"],
@@ -5570,6 +5659,17 @@
                         "minimum": -1,
                         "maximum": 1
                       },
+                      "rise": {
+                        "type": "number",
+                        "minimum": -3000,
+                        "maximum": 3000
+                      },
+                      "camera": {
+                        "const": true
+                      },
+                      "reveal": {
+                        "const": true
+                      },
                       "board": {
                         "type": "object",
                         "required": ["at"],
@@ -5791,6 +5891,17 @@
                         "minimum": -1,
                         "maximum": 1
                       },
+                      "rise": {
+                        "type": "number",
+                        "minimum": -3000,
+                        "maximum": 3000
+                      },
+                      "camera": {
+                        "const": true
+                      },
+                      "reveal": {
+                        "const": true
+                      },
                       "board": {
                         "type": "object",
                         "required": ["at"],
@@ -5902,6 +6013,9 @@
                   "type": "number",
                   "exclusiveMinimum": 0,
                   "maximum": 1000000
+                },
+                "foreground": {
+                  "enum": ["skis", "car", null]
                 }
               },
               "additionalProperties": false
@@ -6015,6 +6129,17 @@
                         "type": "number",
                         "minimum": -1,
                         "maximum": 1
+                      },
+                      "rise": {
+                        "type": "number",
+                        "minimum": -3000,
+                        "maximum": 3000
+                      },
+                      "camera": {
+                        "const": true
+                      },
+                      "reveal": {
+                        "const": true
                       },
                       "board": {
                         "type": "object",
@@ -6499,6 +6624,17 @@
                         "minimum": -1,
                         "maximum": 1
                       },
+                      "rise": {
+                        "type": "number",
+                        "minimum": -3000,
+                        "maximum": 3000
+                      },
+                      "camera": {
+                        "const": true
+                      },
+                      "reveal": {
+                        "const": true
+                      },
                       "board": {
                         "type": "object",
                         "required": ["at"],
@@ -6810,6 +6946,17 @@
                         "type": "number",
                         "minimum": -1,
                         "maximum": 1
+                      },
+                      "rise": {
+                        "type": "number",
+                        "minimum": -3000,
+                        "maximum": 3000
+                      },
+                      "camera": {
+                        "const": true
+                      },
+                      "reveal": {
+                        "const": true
                       },
                       "board": {
                         "type": "object",
@@ -11238,6 +11385,10 @@
                                           },
                                           {
                                             "type": "string",
+                                            "pattern": "^show:(first|last|next|previous)$"
+                                          },
+                                          {
+                                            "type": "string",
                                             "pattern": "^([hH][tT][tT][pP][sS]?:\\/\\/[^\\s/]|[mM][aA][iI][lL][tT][oO]:|[tT][eE][lL]:)[^\\s<>\"]*$"
                                           }
                                         ]
@@ -11944,6 +12095,10 @@
                               {
                                 "type": "string",
                                 "pattern": "^page:[\\w-]+$"
+                              },
+                              {
+                                "type": "string",
+                                "pattern": "^show:(first|last|next|previous)$"
                               },
                               {
                                 "type": "string",

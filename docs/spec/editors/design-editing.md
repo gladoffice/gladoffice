@@ -21,6 +21,27 @@ Part of [editors.md](../editors.md).
   and in HTML exports (`data-link-*` on the run's span). PPTX: `a:hlinkClick` on the run
   (a slide jump or an external address) both ways; a box linked as a whole keeps an
   element link.
+- **Slide links** (owner decision, 2026-11-28, Alpha): besides a chosen page (`{ page }`,
+  "a place in this document") a link on an element or a run in a deck can go to the
+  **First slide, Last slide, Next slide or Previous slide**: `ElementLink` `{ show: 'first' |
+'last' | 'next' | 'previous' }`, a run's `href` `show:<step>` (`linkTarget` in
+  `utils/links.ts` resolves it against the shown slides: Next and Previous from the slide the
+  link is on, hidden slides skipped, the custom show's order in a custom show; the ends
+  clamp). The Link popover's "Go to page" list starts with the four (decks only), then the
+  pages. In the show a click follows it as the keys would (`data-link-show` on the node), with
+  the stage's jump animation where the deck has a stage (docs/spec/slides-stage.md, 11.1).
+  PowerPoint: `ppaction://hlinkshowjump?jump=firstslide|lastslide|nextslide|previousslide`
+  both ways (element and run; `lastslideviewed` and `endshow` stay an import notice) and a
+  chosen slide as `ppaction://hlinksldjump` as before. HTML export of a deck: the four are
+  in-page anchors the deck runtime turns into its own moves (`#first`, `#last`, `#next`,
+  `#previous`; a stage deck flies, 5); a website page has no slide steps (the four are
+  offered in decks only; a website page link stays a page link, smooth-scrolled on a stage
+  page). Acceptance: `a link can go to the first, last, next or previous slide`
+  (`utils/links.test.ts`), `slide-step links round-trip through PowerPoint as show jumps`
+  (`packages/pptx-artboard`), `the Link popover offers the first, last, next and previous
+slide in a deck` (`toolbar/LinkPopover.test.ts`), `a slide-step link in the show goes
+where the keys would` (`dialogs/PresentMode.controls.test.ts`), `an exported deck follows a
+slide-step link` (`export/html`).
 - **Keyboard:** Enter or F2 edits a selected text box (or the picked table cell); typing
   with a text box selected replaces its text, as in PowerPoint. Tab and Shift+Tab step
   through the slide's elements in z-order while the canvas has the keyboard focus; past

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The fixed camera's layer and stills (docs/spec/slides-stage.md, 11.4).
+// The fixed camera's layer and stills (docs/spec/slides-stage.md, 12.4).
 import { describe, expect, it } from 'vitest'
 import type { FixedStage } from '../../types-stage'
 import { createShape } from '../../utils/factory'

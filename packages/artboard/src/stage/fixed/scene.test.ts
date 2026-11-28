@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// The fixed camera's states and tween (docs/spec/slides-stage.md, 11.2 and 11.3).
+// The fixed camera's states and tween (docs/spec/slides-stage.md, 12.2 and 12.3).
 import { describe, expect, it } from 'vitest'
 import type { FixedObject, FixedStage } from '../../types-stage'
 import { createShape } from '../../utils/factory'
-import { stageTrack } from '../track'
+import { jumpTrack, stageTrack } from '../track'
 import { kind } from './index'
 import { lookOpacities, objectAt, objectAtStop } from './scene'
 
@@ -76,6 +76,12 @@ describe('the fixed camera', () => {
     // the later look over the earlier: opacities that blend to those weights
     expect(lookOpacities([0.25, 0.75])).toEqual([1, 0.75])
     expect(lookOpacities([0, 1])).toEqual([0, 1])
+  })
+
+  it('a direct jump tweens the objects straight from the stop it leaves to the one it arrives at', () => {
+    // stop a shows the element (0, 0), stop e the last key (800, 600): halfway, halfway between them
+    expect(box(objectAt(sun(), jumpTrack(track(), 0, 4), 2))).toEqual([400, 300, 0.5])
+    expect(kind.planes(jumpTrack(track(), 0, 4), 1)[1]).toMatchObject({ index: 4, opacity: 0.25 })
   })
 
   it('planes cross-fade the leaving and the arriving slide, the arriving in front', () => {

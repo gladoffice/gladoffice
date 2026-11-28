@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The fixed camera's live layer (docs/spec/slides-stage.md, 11.4): plain DOM, no canvas. The
+ * The fixed camera's live layer (docs/spec/slides-stage.md, 12.4): plain DOM, no canvas. The
  * backdrop's colour, then each object a box holding its looks; a draw sets each box's place,
  * turn and opacity and each look's share.
  */
@@ -53,16 +53,20 @@ export function mountFixed(
       root.append(box)
       return { box, looks }
     })
-    draw(lastT)
+    draw(lastT, false, lastJump)
   }
 
-  const draw = (t: number) => {
+  // a direct jump (11.1) draws on its jump view of the track
+  let lastJump: Track | undefined
+  const draw = (t: number, _moving?: boolean, jump?: Track) => {
     lastT = frame.reduced ? Math.round(t) : t
+    lastJump = jump
+    const view = jump ?? current
     const place = fixedPlace(current, size)
     for (const [i, object] of (scene.objects ?? []).entries()) {
       const node = nodes[i]
       if (!node || object.element.hidden) continue
-      const at = objectAt(object, current, lastT)
+      const at = objectAt(object, view, lastT)
       const b = fixedBox(at.element, place)
       const s = node.box.style
       s.left = `${b.left}px`
@@ -88,11 +92,12 @@ export function mountFixed(
     draw,
     resize(width, height) {
       size = { width, height }
-      draw(lastT)
+      draw(lastT, false, lastJump)
     },
     update(next, nextTrack) {
       scene = asFixed(next)
       current = nextTrack
+      lastJump = undefined
       build()
     },
     destroy() {

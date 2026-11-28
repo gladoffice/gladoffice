@@ -2,7 +2,7 @@
 // The 3D object stage kind (docs/spec/slides-stage.md, 3.2): its layer, its stills (the
 // stops' posters) and its planes (the slides cross-fade while the object moves).
 import type { ModelStage } from '../../types-stage'
-import { between, type PlaneShot, type StageKindModule } from '../kind'
+import { span, type PlaneShot, type StageKindModule } from '../kind'
 import { mountModelLayer } from './layer'
 import { poseAt, stopPoses } from './motion'
 import { poseKey } from './pose'
@@ -40,8 +40,8 @@ export const kind: StageKindModule = {
     }
   },
   planes(track, t): PlaneShot[] {
-    const [a, b] = between(track, t)
-    const p = a === b ? 0 : clamp01(t - a)
+    // a jump cross-fades the leaving slide into the arriving one (11.1)
+    const { a, b, u: p } = span(track, t)
     if (p <= 0) return [{ index: a, transform: 'none', opacity: 1, z: 1 }]
     if (p >= 1) return [{ index: b, transform: 'none', opacity: 1, z: 1 }]
     return [

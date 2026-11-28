@@ -101,6 +101,40 @@ describe('stage ops', () => {
     expect(removed.doc.unknownStage).toBeUndefined()
   })
 
+  it("the stage ops set a stop's rise and a road's foreground", () => {
+    const out = applyDesignOps(deck(), [
+      { op: 'setStage', kind: 'road', theme: 'snow', foreground: 'skis' },
+      { op: 'setStageStop', stop: 's2', bend: 0.5, rise: -3000 },
+      { op: 'setStage', kind: 'road', theme: 'circuit' },
+    ])
+    if ('failure' in out) throw new Error(out.failure.error)
+    expect(out.doc.stage).toEqual({
+      kind: 'road',
+      theme: 'circuit',
+      foreground: 'skis',
+      stops: { s2: { bend: 0.5, rise: -3000 } },
+    })
+
+    const cleared = applyDesignOps(out.doc, [
+      { op: 'setStage', kind: 'road', foreground: null },
+      { op: 'setStageStop', stop: 's2', rise: null },
+    ])
+    if ('failure' in cleared) throw new Error(cleared.failure.error)
+    expect(cleared.doc.stage).toEqual({
+      kind: 'road',
+      theme: 'circuit',
+      foreground: null,
+      stops: { s2: { bend: 0.5 } },
+    })
+    for (const rise of [-3001, 3001])
+      expect(applyDesignOps(out.doc, [{ op: 'setStageStop', stop: 's2', rise }])).toHaveProperty(
+        'failure',
+      )
+    expect(
+      applyDesignOps(out.doc, [{ op: 'setStage', kind: 'road', foreground: 'bike' }]),
+    ).toHaveProperty('failure')
+  })
+
   it('space ops set boards, views and the environment, one undo step each', async () => {
     const { agent, call, edit } = deckAgent()
 

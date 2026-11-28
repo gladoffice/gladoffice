@@ -263,6 +263,21 @@ describe('edits', () => {
     expect(stageOf(editor.doc)!.stops!.b!.motion).toBeUndefined()
   })
 
+  it('the Zoom reveal checkbox sets the stop reveal in one undo step', async () => {
+    await openDeck([page('a'), page('b')], strip())
+    await enterStage()
+    // the first stop has it too (it has no transition chip)
+    const box = await shown('[data-stage-reveal="a"]')
+    const before = editor.past.length
+    ;(box as HTMLInputElement).click()
+    flushSync()
+    expect(stageOf(editor.doc)!.stops!.a!.reveal).toBe(true)
+    expect(editor.past.length).toBe(before + 1)
+    ;(document.querySelector('[data-stage-reveal="a"]') as HTMLInputElement).click()
+    flushSync()
+    expect(stageOf(editor.doc)!.stops!.a!.reveal).toBeUndefined()
+  })
+
   it('in Page mode the stage is locked and a click goes through to the page', async () => {
     const shape = createShape({ id: 'box', shapeId: 'rect', x: 10, y: 10, width: 200, height: 200 })
     await openEditor([shape], { kind: 'deck', width: W, height: H })

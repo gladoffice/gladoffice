@@ -163,12 +163,20 @@ describe('the stage in the .glad file', () => {
     site.kind = 'site'
     const section = { ...createShape(), id: 'sec1', role: 'section' as const }
     site.pages = [{ id: 'home', background: '#ffffff', elements: [section] }]
-    site.pages[0]!.stage = { kind: 'road', theme: 'neon', stops: { sec1: { bend: 0.5 }, x: {} } }
-    const opened = await readGlad(await writeGlad(site))
+    site.pages[0]!.stage = {
+      kind: 'road',
+      theme: 'circuit',
+      foreground: 'car',
+      stops: { sec1: { bend: 0.5, rise: -250 }, x: {} },
+    }
+    const bytes = await writeGlad(site)
+    expect(schemaErrors(bytes)).toEqual([])
+    const opened = await readGlad(bytes)
     expect(opened.pages[0]!.stage).toEqual({
       kind: 'road',
-      theme: 'neon',
-      stops: { sec1: { bend: 0.5 } },
+      theme: 'circuit',
+      foreground: 'car',
+      stops: { sec1: { bend: 0.5, rise: -250 } },
     })
 
     const design = createDocument({ name: 'Poster', width: 800, height: 600 })
