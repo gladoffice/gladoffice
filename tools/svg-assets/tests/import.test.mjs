@@ -237,8 +237,9 @@ test('the index holds exactly its fields, sorted', async () => {
   const out = newOut()
   await run({ approved: ids, from: [from], out, batch: 'P2' })
   const index = readIndex(out)
-  assert.deepEqual(Object.keys(index), ['version', 'license', 'assets'])
-  assert.equal(index.version, 1)
+  assert.deepEqual(Object.keys(index), ['format', 'schema', 'license', 'assets'])
+  assert.equal(index.format, 'glad-svg-library')
+  assert.equal(index.schema, 1)
   // by category, then style, then id
   assert.deepEqual(
     index.assets.map((a) => a.id),
