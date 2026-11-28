@@ -13,4 +13,5 @@ export const stagePanels: Record<StageKind, () => Promise<{ default: StagePanel 
   road: () => import('./road/Panel.svelte'),
   space: () => import('./space/Panel.svelte'),
   canvas: () => import('./canvas/Panel.svelte'),
+  fixed: () => import('./fixed/Panel.svelte'),
 }

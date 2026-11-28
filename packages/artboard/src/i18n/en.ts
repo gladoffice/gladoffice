@@ -3124,6 +3124,23 @@ export const en = {
   'Move|3D object gizmo': 'Move|3D object gizmo',
   'Resize|3D object gizmo': 'Resize|3D object gizmo',
   'Turn|3D object gizmo': 'Turn|3D object gizmo',
+  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 11)
+  'Fixed camera|stage kind': 'Fixed camera|stage kind',
+  'Scene objects|fixed camera': 'Scene objects|fixed camera',
+  'Move the selected elements into the scene|fixed camera':
+    'Move the selected elements into the scene|fixed camera',
+  'At this stop|fixed camera': 'At this stop|fixed camera',
+  'X|fixed camera': 'X|fixed camera',
+  'Y|fixed camera': 'Y|fixed camera',
+  'Width|fixed camera': 'Width|fixed camera',
+  'Height|fixed camera': 'Height|fixed camera',
+  'Rotation|fixed camera': 'Rotation|fixed camera',
+  'Opacity|fixed camera': 'Opacity|fixed camera',
+  'Color|fixed camera': 'Color|fixed camera',
+  'In between|fixed camera': 'In between|fixed camera',
+  'Remove from the scene|fixed camera': 'Remove from the scene|fixed camera',
+  'Pick an object, then set where it is at this stop.|fixed camera':
+    'Pick an object, then set where it is at this stop.|fixed camera',
   // ── continuous stage: canvas (docs/spec/slides-stage.md, 10)
   '2D canvas|stage kind': '2D canvas|stage kind',
   'Slight depth|canvas stage': 'Slight depth|canvas stage',

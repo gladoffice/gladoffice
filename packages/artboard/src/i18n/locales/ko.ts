@@ -3242,4 +3242,21 @@ export default {
   "the 3D objects' moves|stage pptx loss": '3D 개체의 움직임',
   'the sky, stars and clouds in motion|stage pptx loss': '하늘, 별, 구름의 움직임',
   'the flights over the globe|stage pptx loss': '지구 상공 비행',
+  // ── continuous stage: fixed camera (docs/spec/slides-stage.md, 11)
+  'Fixed camera|stage kind': 'Fixed camera',
+  'Scene objects|fixed camera': 'Scene objects',
+  'Move the selected elements into the scene|fixed camera':
+    'Move the selected elements into the scene',
+  'At this stop|fixed camera': 'At this stop',
+  'X|fixed camera': 'X',
+  'Y|fixed camera': 'Y',
+  'Width|fixed camera': 'Width',
+  'Height|fixed camera': 'Height',
+  'Rotation|fixed camera': 'Rotation',
+  'Opacity|fixed camera': 'Opacity',
+  'Color|fixed camera': 'Color',
+  'In between|fixed camera': 'In between',
+  'Remove from the scene|fixed camera': 'Remove from the scene',
+  'Pick an object, then set where it is at this stop.|fixed camera':
+    'Pick an object, then set where it is at this stop.',
 } satisfies Record<keyof typeof en, string>

@@ -3,11 +3,12 @@
 // slide or section (docs/spec/slides-stage.md, 1).
 import type { LightField } from './types-lightfield'
 import type { CanvasStageFields } from './types-stage-canvas'
+import type { FixedStageFields } from './types-stage-fixed'
 import type { SpaceEnvironment, SpaceObject, SpaceStopFields } from './types-stage-space'
 
 export type * from './types-stage-space'
 
-export type StageKind = 'strip' | 'model' | 'road' | 'space' | 'canvas'
+export type StageKind = 'strip' | 'model' | 'road' | 'space' | 'canvas' | 'fixed'
 
 /** how a model's pose travels to a stop (docs/spec/slides-stage.md, 3.2) */
 export type StageMotion = 'straight' | 'spin' | 'bounce' | 'burst'
@@ -137,7 +138,13 @@ export interface CanvasStage extends StageBase, CanvasStageFields {
 }
 export type * from './types-stage-canvas'
 
-export type Stage = StripStage | ModelStage | RoadStage | SpaceStage | CanvasStage
+/** the fixed camera kind (docs/spec/slides-stage.md, 11) */
+export interface FixedStage extends StageBase, FixedStageFields {
+  kind: 'fixed'
+}
+export type * from './types-stage-fixed'
+
+export type Stage = StripStage | ModelStage | RoadStage | SpaceStage | CanvasStage | FixedStage
 
 /** what holds a continuous stage: a deck's document, a website page (docs/spec/slides-stage.md) */
 export interface StageHolder {

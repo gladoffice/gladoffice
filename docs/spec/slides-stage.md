@@ -5,7 +5,7 @@
 Owner approval, 2026-11-25 (Alpha): a scene behind a whole deck, or behind a whole website
 page, in which every slide (or section) is a **camera stop**. Going to the next slide moves
 the camera from one stop to the next; scrolling a website moves it continuously. The slide's
-own elements stay ordinary elements, edited as today. Five kinds:
+own elements stay ordinary elements, edited as today. Six kinds:
 
 | Kind     | Name in the UI | The scene                                                                                       | The move between stops                                                     |
 | -------- | -------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -14,6 +14,7 @@ own elements stay ordinary elements, edited as today. Five kinds:
 | `road`   | Depth road     | a road receding into the distance, drawn with the light field; slides stand on it as billboards | the camera flies forward along the road to the next billboard              |
 | `space`  | 3D space       | slides as boards anywhere in a 3D world, with 3D objects, an environment, a globe, Moon and Sun | the camera flies a smooth path to the next stop's view (section 9)         |
 | `canvas` | 2D canvas      | a big plane with every slide a board anywhere on it, and decorations between them (section 10)  | the camera pans, zooms and turns to frame the next board                   |
+| `fixed`  | Fixed camera   | one scene of shared objects in a locked frame, each object with a state per stop (section 11)   | the camera stands; the objects tween as Morph tweens them                  |
 
 Code: `packages/artboard/src/stage/` (the engine, framework-free), `stage/<kind>/` (each kind),
 `components/stage/` (the Stage mode UI). The types are in `packages/artboard/src/types-stage.ts`.
@@ -23,7 +24,7 @@ Code: `packages/artboard/src/stage/` (the engine, framework-free), `stage/<kind>
 ## 1. The model
 
 ```ts
-type StageKind = 'strip' | 'model' | 'road' | 'space' | 'canvas' // space: section 9; canvas: section 10
+type StageKind = 'strip' | 'model' | 'road' | 'space' | 'canvas' | 'fixed' // space: 9; canvas: 10; fixed: 11
 
 interface StageStop {
   gap?: number // world distance from the previous stop (strip: px, road: units); absent: the kind's default
@@ -98,7 +99,7 @@ interface RoadStage extends StageBase {
   width?: number // the road's half width in units; absent: the frame's width
 }
 
-type Stage = StripStage | ModelStage | RoadStage | CanvasStage // CanvasStage: 10.1
+type Stage = StripStage | ModelStage | RoadStage | CanvasStage | FixedStage // CanvasStage: 10.1; FixedStage: 11.1
 ```
 
 - **Where it lives.** A deck's stage is `ArtboardDocument.stage`, and so is a video's (owner
@@ -792,7 +793,8 @@ canvas from the current section to the next one. App screens have no stage in Al
   `stage_not_in_pptx`), naming only what this stage uses that PowerPoint does not play: a
   strip's hero's walk and jumps and its parallax layers; a road's flight along the road; a
   model's bounce and burst moves (straight and spin map to Morph); a canvas's lean (with
-  depth) and its decorations' lift (with depth). A stage that maps whole names nothing.
+  depth) and its decorations' lift (with depth). A stage that maps whole names nothing (a
+  fixed camera always maps whole: 11.6).
   Acceptance (`stage/pptx.test.ts`): `the PowerPoint notice names what the stage loses, per kind`.
 - **The CLI** (`gladoffice convert`, `render`): a strip's stills are made in Node (SVG); a
   model's stored posters are used; a road needs a canvas, so without the browser bridge its
@@ -847,6 +849,7 @@ this table is the same list (`stage/styles.test.ts` compares them).
 | `road`   | `retro-futurism`, `synthwave`, `neon`, `cyberpunk`, `vaporwave`                   | the light field's neon, sunset and night roads                      |
 | `canvas` | `isometric`, `paper-layers`, `paper-sculpture`, `editorial`                       | a scene that is drawn or built; any style works                     |
 | `space`  | `immersive-3d`, `soft-3d`, `clay`, `space`, `holographic`                         | a scene in depth; `space` is the catalogue's "Deep space"           |
+| `fixed`  | `flat-vector`, `minimalism`, `space`, `editorial`                                 | one calm scene that changes in place, drawn in shapes               |
 
 `canvas` and `space` are listed here for the kinds specced in their own sections; the code
 and the op's description take them when the kinds exist (`STAGE_STYLES` is keyed by every kind).
@@ -1438,3 +1441,168 @@ E2E: `a canvas deck plays in Present: the camera frames the next board`
 (`e2e/web/canvas-site-stage.spec.ts`, with the website template on its own branch).
 Templates: `presentation-spare-cuff-repair-tag`, `presentation-brindlewash-penny-ferry` and
 `website-common-rafter`.
+
+## 11. Fixed camera (`fixed`)
+
+Owner decision, 2026-11-28 (Alpha): a long take with a locked camera. One scene stands behind
+the whole deck (or website page): a backdrop and **scene objects** (ordinary elements). Each
+stop keeps a **state** per object: its place, size, turn, opacity and colour. Between two stops
+the objects tween as Morph tweens a slide's shared elements (`animation/morph.ts`); the slides'
+own content changes as usual, the leaving slide fading out while the arriving one fades in, as
+Morph fades the elements the two slides do not share. Nothing moves the camera. Code:
+`stage/fixed/` (the kind), `components/stage/fixed/` (Stage mode); types in
+`types-stage-fixed.ts`, re-exported by `types-stage.ts`. UI name **Fixed camera** (no "2D" or
+"3D": the camera does not move, so neither applies).
+
+### 11.1 The model
+
+Units are the canvas's (10.1): one unit is one pixel of a 1080 px high frame, so on a
+1920 × 1080 deck a unit is a slide pixel. x runs right from the frame's left edge, y down from
+its top, turns are degrees clockwise.
+
+```ts
+interface FixedState {
+  x?: number // the object's box at this stop, units; absent: the element's own
+  y?: number
+  width?: number
+  height?: number
+  rotation?: number // degrees
+  opacity?: number // 0–1
+  fill?: string // a shape's fill colour (CSS); absent: the element's own
+  color?: string // a text's colour (CSS); absent: the element's own
+}
+
+interface FixedObject {
+  element: CanvasElement // an ordinary element: the object's look, and its state where none is set
+  states?: Record<string, FixedState> // by stop id (11.2)
+}
+
+interface FixedStage extends StageBase {
+  kind: 'fixed'
+  backdrop?: string // the scene's colour (CSS) behind the objects; absent: none (the slides' fills show)
+  objects?: FixedObject[] // at most 200, drawn in order (the first at the back)
+}
+```
+
+- **Unknown values are preserved** (format decision, 2026-11-27): unknown fields of the stage,
+  an object or a state are kept as written. No `.glad` minor bump (`stage` is new in schema 6
+  minor 0, unreleased; formats-final-before-alpha: no migration of our own files).
+- **The file.** `sanitizeFixed` (`stage/fixed/sanitize.ts`, string tests only): an object is
+  kept only when its element has an id, a type and a box, element ids unique; states of stops
+  that are not stops are dropped (and on saving, `pruneStage`); a state's numbers are clamped
+  (a box within ±1 000 000 units, a size of at least 0, opacity 0–1, a turn −3600–3600), its
+  colours follow `safeColor` (10.1). The `.glad` reader then drops an object whose element
+  fails its element check (`elementProblem`) and cleans the rest as page elements; the HTML
+  export collects their fonts with the pages' (`decorationPages`). The JSON Schema describes
+  it. Templates: `tools/stage-check.ts` as for the other kinds. Copies that renew the ids
+  rekey the states (`rekeyStage`).
+
+### 11.2 States and the track
+
+- **An object's state at a stop** is the stop's own state (a key) over the element's own
+  values. The first stop without a key of its own counts as a key of the element as it is. A
+  stop **without** a state for the object lies **between** the nearest keys before and after
+  it: the Morph tween of their two states at the stop's share of the way between them by index
+  (`(i − before) / (after − before)`); after the last key, that key's state. So a slide
+  inserted between two stops takes the in-between state at once, with no copy made, and
+  deleting a slide keeps its neighbours' keys. Moving an element into the scene keys it at the
+  current stop where it stands.
+- **Moves:** duration 1500 ms, ease `glide`; `stageTrack` keeps `at` as the index (as a
+  canvas's: `gap` is unused).
+
+### 11.3 The tween
+
+One tween, Morph's (`morphTween`, `animation/morph.ts`): at progress `u` the box (x, y, width,
+height), the turn and the opacity interpolate linearly from one state to the other, the
+numbers Morph's own animation interpolates when it plays a slide's shared elements. Between
+stops a and b, `u = t − a` (already eased, 2.1).
+
+- **Colour** is a **look**: the object's element with a state's `fill` (shape) or `color`
+  (text). A colour change cross-fades the object's looks inside its box (the later look drawn
+  over the earlier at the share of the way), which is the same sRGB blend as tweening the
+  colour, for any element (`fixedLooks`). A stop between two keys of different colours shows
+  the two looks at its share; a move blends the looks of its two stops.
+- No geometry tween beyond the box: Morph moves boxes, so a shape's outline scales with its box.
+
+### 11.4 Drawing (`stage/fixed/layer.ts`, `paint.ts`)
+
+- **The layer** (DOM, small, no canvas): the backdrop's colour, then each object a box at its
+  state, `transform: rotate()` about its centre and its opacity, holding its looks (each look's
+  markup made by the SVG export, `pageToSvg`, given with the canvas's art hook: `setCanvasArt`,
+  10.4; the exported runtime reads it from the stage data, `StageData.art`, by look key).
+- **Stills** are SVG made without a canvas (the CLI makes them too): the same boxes and looks.
+- **Planes** (`fixedPlanes`, Slides): at rest the current slide alone; in a move the leaving
+  slide with opacity `1 − u` and the arriving one with `u`, untransformed, the arriving in
+  front (Morph's fade of the unshared elements).
+- **The light mode** draws the same (nothing in it is heavy). **Phones** keep the live layer:
+  the kind is not `stillsOnPhone`; its layer is a few DOM boxes.
+- **Reduced motion:** a cut (2.4), as every kind.
+
+### 11.5 Websites
+
+The stops are the page's sections (2.5); the scene follows the scroll, so the objects scrub
+between their states as the page scrolls. The design frame (`track.width × track.height`) is
+scaled to the viewport's height and centred across it. The runtime: `js/stage-fixed.js`, at
+most **8 KiB** (Brotli).
+
+### 11.6 Outputs
+
+| Output                             | The fixed camera                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Present, presenter, HTML, video    | the move (2.4, 2.7, 5): the still or layer at t, the slides laid out by `fixedPlanes`                                                                                                                                                                                                                                                                                            |
+| PNG, JPEG, PDF, print, SVG         | each slide's stop as a still behind its elements (5)                                                                                                                                                                                                                                                                                                                             |
+| PowerPoint (`stage/fixed/pptx.ts`) | native shapes and Morph: every slide gets each scene object as an ordinary element at that slide's state (an in-between colour mixed, `mixColors`), first on the slide so it stands behind the slide's elements, named `!!fixed-<id>` so that PowerPoint's Morph pairs it across slides; the backdrop as the slide's fill; **Morph** with the stop's duration as the transition. |
+
+The PowerPoint notice (5) names nothing for a fixed camera: Morph plays its moves whole.
+
+### 11.7 AI, the CLI and MCP
+
+The stage ops (6) take the fixed camera:
+
+| Op                | Fixed camera fields                                                                                                                                                               |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setStage`        | `kind: 'fixed'`, `backdrop?`; the objects are kept while the kind stays                                                                                                           |
+| `addStageItem`    | `element` (an element, as `addElement` takes it, its box in units): a scene object; its id is the element's (one is made when absent)                                             |
+| `setStageItem`    | `id`, `element?` (fields merged into the object's element), `stop` with `state` (`{ x?, y?, width?, height?, rotation?, opacity?, fill?, color? }`, `null` clears the stop's key) |
+| `removeStageItem` | `id`                                                                                                                                                                              |
+
+`design read` lists the objects (type, box) and each one's states by stop.
+
+### 11.8 The editor (Stage mode)
+
+- **The kind chooser** offers Fixed camera (with a still preview); it sets an empty scene.
+- **The side panel** (`components/stage/fixed/Panel.svelte`): **Move the selected elements
+  into the scene** (a deck: the slide's selected elements become scene objects where they
+  stand, so anything Insert or the libraries put on a slide can join the scene; one undo
+  step); the scene objects as a list (pick one); for the picked object **at this stop** (the
+  ribbon's current marker): X, Y, Width, Height, Rotation, Opacity and, for a shape or a text,
+  its colour. Each change records the object's whole state at that stop as its key (one undo
+  step); **In between** clears the stop's key (11.2); **Remove from the scene** removes the
+  object. The canvas shows the scene at the current stop (2.3).
+- The ribbon's markers are evenly spaced (as a canvas's); the transition chip sets duration
+  and ease.
+
+### 11.9 Acceptance
+
+Engine (`stage/fixed/*.test.ts`, `animation/morph.test.ts`):
+
+- `morphTween moves the box, turn and opacity from one element to the other`
+- `a stop with a key shows it, a stop between two keys lies between them, the first stop the element, after the last key that key`
+- `a slide inserted between two stops takes the in-between state`
+- `in a move the objects tween between the two stops' states`
+- `a colour change cross-fades the object's looks at the share of the way`
+- `planes cross-fade the leaving and the arriving slide, the arriving in front`
+- `a fixed still is SVG made without a canvas, the objects at their states`
+- `sanitizeFixed keeps unknown fields, clamps states and drops stray states and malformed objects`
+- `the reader drops a scene object whose element fails its check` (`stage/glad.test.ts`)
+- `a fixed camera deck exports to pptx with each object at its slide's state, named for Morph` (`stage/fixed/pptx.test.ts`)
+- `the PowerPoint notice names what the stage loses, per kind` (`stage/pptx.test.ts`: nothing for a fixed camera)
+- `fixed camera ops add an object, key its state at a stop and clear it` (`agent/stage-ops.test.ts`)
+- `the fixed camera runtime stays within 8 KiB` (`tools/tests/check-web-build-lazy.test.mjs`)
+
+Editor (`components/stage/fixed/Panel.test.ts`): `editing the picked object's place at a stop
+records its state there in one undo step`, `moving the selected elements into the scene makes
+them scene objects`.
+
+E2E (Chromium): `a fixed camera deck plays in Present: the objects tween to the next stop`
+(`e2e/web/fixed-stage.spec.ts`). Template: `presentation-eclipse-luxor-2027-fixed-g1`.

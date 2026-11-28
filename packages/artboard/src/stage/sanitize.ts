@@ -21,6 +21,7 @@ import type { StageStopRef } from './track'
 import { MAX_STRIP_ITEMS } from './edit'
 import { cleanSpaceStop, sanitizeSpace } from './space/sanitize'
 import { sanitizeCanvas } from './canvas/sanitize'
+import { sanitizeFixed } from './fixed/sanitize'
 
 /** at most this much SVG in a strip's `assets` (chars) */
 const MAX_ASSET_CHARS = 2 * 1024 * 1024
@@ -187,6 +188,7 @@ const KINDS: Record<Stage['kind'], true> = {
   road: true,
   canvas: true,
   space: true,
+  fixed: true,
 }
 
 /**
@@ -265,6 +267,8 @@ export function sanitizeStage(raw: unknown, stops?: readonly StageStopRef[]): St
       return sanitizeSpace(raw, base, ids)
     case 'canvas':
       return sanitizeCanvas(raw, base, ids)
+    case 'fixed':
+      return sanitizeFixed(raw, base, ids)
     default:
       return null
   }
@@ -300,5 +304,8 @@ export function rekeyStage(stage: Stage, ids: ReadonlyMap<string, string>): Stag
   if (copy.kind === 'space')
     for (const object of copy.objects ?? [])
       if (object.poses) object.poses = rekeyStops(object.poses, ids)
+  if (copy.kind === 'fixed')
+    for (const object of copy.objects ?? [])
+      if (object.states) object.states = rekeyStops(object.states, ids)
   return copy
 }

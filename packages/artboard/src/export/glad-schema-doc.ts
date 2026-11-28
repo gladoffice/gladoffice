@@ -270,6 +270,37 @@ export const STAGE: Schema = {
       },
       ['kind'],
     ),
+    // a fixed camera keeps fields it does not know too (docs/spec/slides-stage.md, 11.1)
+    obj(
+      {
+        kind: { const: 'fixed' },
+        ...stageBase,
+        backdrop: str,
+        objects: list(
+          obj(
+            {
+              element: { $ref: '#/$defs/element' },
+              states: {
+                type: 'object',
+                additionalProperties: obj({
+                  x: at(1e6),
+                  y: at(1e6),
+                  width: range(0, 1e6),
+                  height: range(0, 1e6),
+                  rotation: at(3600),
+                  opacity: range(0, 1),
+                  fill: str,
+                  color: str,
+                }),
+              },
+            },
+            ['element'],
+          ),
+          { maxItems: 200 },
+        ),
+      },
+      ['kind'],
+    ),
   ],
 }
 

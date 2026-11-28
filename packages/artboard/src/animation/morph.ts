@@ -39,6 +39,25 @@ export function morphPairs(from: Page, to: Page): MorphPair[] {
   return pairs
 }
 
+/** the numbers Morph moves: the box, the turn and the opacity (as `box` writes them) */
+const TWEENED = ['x', 'y', 'width', 'height', 'rotation', 'opacity'] as const
+
+/**
+ * `from` moved towards `to` by `p` (0–1), as Morph moves a shared element: its box, turn and
+ * opacity interpolated linearly; everything else is `from`'s (the fixed camera's tween,
+ * docs/spec/slides-stage.md, 11.3)
+ */
+export function morphTween<T extends CanvasElement>(
+  from: T,
+  to: Pick<CanvasElement, (typeof TWEENED)[number]>,
+  p: number,
+): T {
+  if (p <= 0) return from
+  const out = { ...from }
+  for (const key of TWEENED) out[key] = from[key] + (to[key] - from[key]) * Math.min(1, p)
+  return out
+}
+
 const box = (el: CanvasElement) => ({
   left: `${el.x}px`,
   top: `${el.y}px`,

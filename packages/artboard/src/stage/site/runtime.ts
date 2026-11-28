@@ -29,7 +29,7 @@ export interface StageData {
   fills?: string[]
   /** the kind's built-in pictures the export copied, by name (a space's body maps) */
   assets?: Record<string, string>
-  /** a canvas: each decoration's SVG markup, by its element id (10.4) */
+  /** a canvas: each decoration's SVG markup, by its element id (10.4); a fixed camera: each look's, by its key (11.4) */
   art?: Record<string, string>
 }
 

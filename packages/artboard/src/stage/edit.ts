@@ -2,7 +2,7 @@
 // Where a document's stage lives, its stops, and the edits every host and op makes to it
 // (docs/spec/slides-stage.md, 1 and 6). Pure functions on a draft document: the editor runs
 // them inside `editor.mapDocument` (one undo step), the ops inside their batch.
-import type { ArtboardDocument, Page } from '../types'
+import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import type { Stage, StageStop, StripItem, StripStage } from '../types-stage'
 import { resolveKind } from '../export/html/kind'
 import type { StageStopRef } from './track'
@@ -164,21 +164,45 @@ export function pruneStage(stage: Stage, stops: readonly StageStopRef[]): void {
   }
   if (stage.kind === 'canvas' && stage.boards)
     for (const id of Object.keys(stage.boards)) if (!ids.has(id)) delete stage.boards[id]
+  if (stage.kind === 'fixed')
+    for (const object of stage.objects ?? []) {
+      if (!object.states) continue
+      for (const id of Object.keys(object.states)) if (!ids.has(id)) delete object.states[id]
+    }
 }
 
 /**
- * A canvas stage's decorations as pages (one per stage that has any), so the exports collect
- * their fonts with the pages' own (docs/spec/slides-stage.md, 10.4)
+ * A stage's own elements: a canvas's decorations (10.1), a fixed camera's scene objects (11.1);
+ * with `keep`, the others are dropped from the stage first. None for the other kinds.
+ */
+export function stageElements(
+  stage: Stage | undefined,
+  keep?: (el: CanvasElement) => boolean,
+): CanvasElement[] {
+  const key = stage?.kind === 'canvas' ? 'decorations' : stage?.kind === 'fixed' ? 'objects' : null
+  const holder = stage as unknown as Record<string, { element: CanvasElement }[] | undefined>
+  const list = key ? holder[key] : undefined
+  if (!key || !list) return []
+  const kept = keep ? list.filter((d) => keep(d.element)) : list
+  if (!kept.length) delete holder[key]
+  else if (keep) holder[key] = kept
+  return kept.map((d) => d.element)
+}
+
+/**
+ * A canvas stage's decorations and a fixed camera's scene objects as pages (one per stage that
+ * has any), so the exports collect their fonts with the pages' own (docs/spec/slides-stage.md,
+ * 10.4 and 11.1)
  */
 export function decorationPages(doc: ArtboardDocument): Page[] {
   return [doc, ...doc.pages].flatMap((holder) => {
-    const stage = holder.stage
-    if (stage?.kind !== 'canvas' || !stage.decorations?.length) return []
+    const elements = stageElements(holder.stage)
+    if (!elements.length) return []
     return [
       {
         id: 'canvas-decorations',
         background: 'transparent',
-        elements: stage.decorations.map((d) => d.element),
+        elements,
       } as Page,
     ]
   })

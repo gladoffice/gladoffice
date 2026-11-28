@@ -8,7 +8,7 @@ import { newNotes } from '../export/glad-files'
 import { readGlad, writeGlad } from '../export/glad-package'
 import { createDocument, createPage, createShape, docFromTemplate } from '../utils/factory'
 import type { ArtboardDocument, Template } from '../types'
-import type { SpaceStage, StripStage } from '../types-stage'
+import type { FixedStage, SpaceStage, StripStage } from '../types-stage'
 
 const ID = 'https://gladoffice.com/schema/glad.json'
 const ajv = new Ajv2020({ strict: true, allowUnionTypes: true })
@@ -55,6 +55,36 @@ function deck(): ArtboardDocument {
 }
 
 describe('the stage in the .glad file', () => {
+  it('the reader drops a scene object whose element fails its check', async () => {
+    const doc = deck()
+    const sun = {
+      ...createShape({ fill: '#ffcc00' }),
+      id: 'sun',
+      x: 10,
+      y: 20,
+      width: 100,
+      height: 100,
+    }
+    doc.stage = {
+      kind: 'fixed',
+      backdrop: '#102030',
+      later: { kept: true },
+      objects: [
+        { element: sun, states: { s2: { x: 400, fill: '#000000' }, gone: { x: 1 } } },
+        { element: { ...sun, id: 'bad', type: 'group' } as never },
+      ],
+    } as never
+    // the schema takes the good one; the reader drops the bad one
+    const good = structuredClone(doc)
+    ;(good.stage as FixedStage).objects!.pop()
+    expect(schemaErrors(await writeGlad(good))).toEqual([])
+    const bytes = await writeGlad(doc)
+    const read = (await readGlad(bytes)).stage as FixedStage & { later?: unknown }
+    expect(read.later).toEqual({ kept: true })
+    expect(read.objects!.map((o) => o.element.id)).toEqual(['sun'])
+    expect(read.objects![0]!.states).toEqual({ s2: { x: 400, fill: '#000000' } })
+  })
+
   it('a space stage saves to .glad and opens with its boards, views, objects and environment', async () => {
     const doc = deck()
     const stage: SpaceStage = {

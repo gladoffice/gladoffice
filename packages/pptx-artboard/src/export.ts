@@ -350,6 +350,13 @@ export async function writeElements(
       const spid = added ? elementSpid(added) : null
       if (spid != null) {
         written.push({ spid, el, top: top.id })
+        // a Morph name (`!!…`, docs/spec/slides-stage.md 11.6) is the shape's own, so
+        // PowerPoint's Morph pairs it with the same name on the next slide
+        if (added && el.name?.startsWith('!!'))
+          added.anchor.originalXml = added.anchor.originalXml.replace(
+            /(<p:cNvPr\b[^>]*?\sname=)("[^"]*"|'[^']*')/,
+            (_all, head: string) => `${head}"${escapeXmlAttr(el.name!)}"`,
+          )
         if (el.type === 'media' && (el.loop || el.volume !== undefined)) {
           live.bodySuffix = patchMediaTimingXml(live.bodySuffix, [
             {

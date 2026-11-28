@@ -33,11 +33,18 @@ async function assetsOf(stage: Stage, single: boolean, out: Map<string, string |
   return assets ? { assets } : {}
 }
 
-/** a canvas's decorations as markup for the runtime (10.4); nothing for another kind */
-const artData = async (stage: Stage): Promise<Pick<StageData, 'art'>> =>
-  stage.kind === 'canvas' && stage.decorations?.length
-    ? { art: (await import('../canvas/art')).canvasArtData(stage) }
-    : {}
+/** a canvas's decorations or a fixed camera's looks as markup for the runtime (10.4, 11.4) */
+async function artData(stage: Stage): Promise<Pick<StageData, 'art'>> {
+  if (stage.kind === 'canvas' && stage.decorations?.length)
+    return { art: (await import('../canvas/art')).canvasArtData(stage) }
+  if (stage.kind !== 'fixed' || !stage.objects?.length) return {}
+  const [{ decorationSvg }, { stageLooks }] = await Promise.all([
+    import('../canvas/art'),
+    import('../fixed/paint'),
+  ])
+  const looks = stageLooks(stage)
+  return { art: Object.fromEntries(looks.map((l) => [l.key, decorationSvg(l, l.key)])) }
+}
 
 /** JSON safe inside a script element */
 const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')

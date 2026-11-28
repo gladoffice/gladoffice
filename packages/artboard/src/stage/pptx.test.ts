@@ -112,5 +112,9 @@ describe('the stage in PowerPoint', () => {
       'the sky, stars and clouds in motion|stage pptx loss',
       'the flights over the globe|stage pptx loss',
     ])
+    // a fixed camera maps whole: its objects are shapes that Morph moves (11.6)
+    expect(
+      stagePptxLosses({ kind: 'fixed', objects: [{ element: { id: 'o' } as never }] }),
+    ).toEqual([])
   })
 })

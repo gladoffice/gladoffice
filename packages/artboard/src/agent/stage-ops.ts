@@ -8,7 +8,14 @@ import { z } from 'zod'
 import { didYouMean, OpError, type GuideTopic } from '@gladoffice/platform/op-catalog'
 import { glbBounds, glbBytes, glbJson } from '@gladoffice/scene3d-core/embed'
 import type { ArtboardDocument, CanvasElement } from '../types'
-import type { CanvasDecoration, CanvasStage, SpaceStage, Stage, StageKind } from '../types-stage'
+import type {
+  CanvasDecoration,
+  CanvasStage,
+  FixedStage,
+  SpaceStage,
+  Stage,
+  StageKind,
+} from '../types-stage'
 import { resolveKind } from '../export/html/kind'
 import { isEasingId } from '../animation/easing'
 import {
@@ -30,6 +37,12 @@ import {
   setCanvasBoard,
   setCanvasDecoration,
 } from '../stage/canvas/edit'
+import {
+  addFixedObject,
+  removeFixedObject,
+  setFixedElement,
+  setFixedState,
+} from '../stage/fixed/edit'
 import { elementProblem } from '../export/glad-strict'
 import { STAGE_KIND_NAMES } from '../stage/names'
 import { STAGE_STYLES } from '../stage/styles'
@@ -55,7 +68,7 @@ const stop = z
     "the stop: a slide's or a scene's page id (a deck, a video) or a section's element id (a website page)",
   )
 const nullable = <T extends z.ZodType>(t: T) => t.nullable().optional()
-const KINDS = ['strip', 'model', 'road', 'space', 'canvas'] as const
+const KINDS = ['strip', 'model', 'road', 'space', 'canvas', 'fixed'] as const
 const lightField = z.record(z.string(), z.unknown())
 const motion = z.enum(['straight', 'spin', 'bounce', 'burst'])
 const pose = z.object({
@@ -217,6 +230,16 @@ const lift = z
 const decorationElement = z
   .record(z.string(), z.unknown())
   .describe('canvas: an element as addElement takes it, its box in plane units')
+const fixedState = z.object({
+  x: z.number().min(-1e6).max(1e6).optional(),
+  y: z.number().min(-1e6).max(1e6).optional(),
+  width: z.number().min(0).max(1e6).optional(),
+  height: z.number().min(0).max(1e6).optional(),
+  rotation: z.number().min(-3600).max(3600).optional().describe('degrees clockwise'),
+  opacity: z.number().min(0).max(1).optional(),
+  fill: z.string().max(64).optional().describe("a shape's fill colour here"),
+  color: z.string().max(64).optional().describe("a text's colour here"),
+})
 const canvasFields = {
   plane: z.string().max(64).optional().describe("canvas: the plane's colour"),
   card: z
@@ -244,7 +267,7 @@ const STAGE_OP_SCHEMAS = {
         .enum(KINDS)
         .nullable()
         .describe(
-          'strip: Platformer; model: 3D object; road: Depth road; space: 3D space (slides as boards anywhere in a 3D world, the camera flying between their views); canvas: Canvas; null removes the stage',
+          'strip: Platformer; model: 3D object; road: Depth road; space: 3D space (slides as boards anywhere in a 3D world, the camera flying between their views); canvas: Canvas; fixed: Fixed camera (one scene in a locked frame, its objects with a state per slide, tweened as Morph tweens); null removes the stage',
         ),
       theme: z
         .string()
@@ -274,6 +297,11 @@ const STAGE_OP_SCHEMAS = {
         .max(30)
         .optional()
         .describe('space: maximum degrees the camera turns toward its direction of travel'),
+      backdrop: z
+        .string()
+        .max(64)
+        .optional()
+        .describe('fixed: the colour behind the scene objects'),
       ...canvasFields,
       page,
     })
@@ -317,7 +345,7 @@ const STAGE_OP_SCHEMAS = {
       page,
     })
     .describe(
-      'Add a platformer item (stop, dx, role: coin, block, hazard, step, gap, prop), a 3D space object (object) or a canvas decoration (element, lift?). Returns its id',
+      'Add a platformer item (stop, dx, role: coin, block, hazard, step, gap, prop), a 3D space object (object), a canvas decoration (element, lift?) or a fixed camera scene object (element). Returns its id',
     ),
   setStageItem: z
     .object({
@@ -347,15 +375,20 @@ const STAGE_OP_SCHEMAS = {
         .describe(
           "canvas: fields merged into the decoration's element (x, y, width, height, rotation, text, fill…)",
         ),
+      state: nullable(fixedState).describe(
+        "fixed: the object's state at stop (a key; the box in units, 1 = 1 px of a 1080 px high slide); null: back to in between",
+      ),
       lift: nullable(lift.unwrap()),
       page,
     })
     .describe(
-      'Edit a platformer item, a 3D space object (its pose or motion at a stop) or a canvas decoration; null clears a field (one undo step)',
+      'Edit a platformer item, a 3D space object (its pose or motion at a stop), a canvas decoration or a fixed camera scene object (element, or its state at a stop); null clears a field (one undo step)',
     ),
   removeStageItem: z
     .object({ op: z.literal('removeStageItem'), id: z.string(), page })
-    .describe('Remove a platformer item, a 3D space object or a canvas decoration'),
+    .describe(
+      'Remove a platformer item, a 3D space object, a canvas decoration or a fixed camera scene object',
+    ),
 } as const
 
 type StageOp = {
@@ -389,6 +422,10 @@ function newStage(
   old: Stage | undefined,
 ) {
   const same = old?.kind === kind ? old : undefined
+  if (kind === 'fixed') {
+    const prev = same?.kind === 'fixed' ? same : undefined
+    return { ...prev, kind, ...(op.backdrop !== undefined ? { backdrop: op.backdrop } : {}) }
+  }
   if (kind === 'canvas') {
     const prev = same?.kind === 'canvas' ? same : undefined
     const { plane, card, depth, tiltAtRest } = op
@@ -571,6 +608,7 @@ function applyStageOp(doc: ArtboardDocument, op: StageOp): OpRecord {
     return { op: op.op, id }
   }
   if (stage.kind === 'canvas') return applyDecorationOp(stage, op)
+  if (stage.kind === 'fixed') return applyFixedOp(stage, op, stops)
   if (stage.kind === 'space') return applySpaceItemOp(doc, stage, op, stops)
   if (stage.kind !== 'strip')
     throw new OpError('items belong to a platformer (strip), 3D space or canvas stage')
@@ -608,6 +646,7 @@ function applyStageOp(doc: ArtboardDocument, op: StageOp): OpRecord {
       name: _name,
       element: _element,
       lift: _lift,
+      state: _state,
       ...patch
     } = op
     if (!setStripItem(doc, id, patch, target)) throw new OpError(`no item "${id}"`)
@@ -640,6 +679,35 @@ function applyDecorationOp(
     return { op: op.op, id: op.id }
   }
   if (!removeCanvasDecoration(stage, op.id)) throw new OpError(`no decoration "${op.id}"`)
+  return { op: op.op, id: op.id }
+}
+
+/** a scene object op on a fixed camera (11.7) */
+function applyFixedOp(stage: FixedStage, op: ItemOp, stops: readonly StageStopRef[]): OpRecord {
+  if (op.op === 'addStageItem') {
+    if (!op.element) throw new OpError('element: a fixed camera scene object is an element')
+    const element = newElementOf({ ...op.element, ...(op.id ? { id: op.id } : {}) })
+    if (typeof element === 'string') throw new OpError(`element: ${element}`)
+    if (!addFixedObject(stage, { element }))
+      throw new OpError(`id "${element.id}" is already used, or the scene holds 200 objects`)
+    return { op: op.op, created: element.id }
+  }
+  if (op.op === 'removeStageItem') {
+    if (!removeFixedObject(stage, op.id)) throw new OpError(`no scene object "${op.id}"`)
+    return { op: op.op, id: op.id }
+  }
+  if (!stage.objects?.some((o) => o.element.id === op.id))
+    throw new OpError(`no scene object "${op.id}"`)
+  if (op.state !== undefined) {
+    if (op.stop === undefined) throw new OpError('stop: name the stop the state belongs to')
+    knownStop(stops, op.stop)
+    setFixedState(stage, op.id, op.stop, op.state ? defined(op.state) : null)
+  }
+  if (op.element) {
+    setFixedElement(stage, op.id, op.element as Partial<CanvasElement>)
+    const problem = elementProblem(stage.objects.find((o) => o.element.id === op.id)!.element)
+    if (problem) throw new OpError(`element: it ${problem}`)
+  }
   return { op: op.op, id: op.id }
 }
 
@@ -690,6 +758,18 @@ function describeStage(stage: Stage, stops: { id: string }[]) {
           })),
         }
       : {}),
+    ...(stage.kind === 'fixed' && stage.backdrop ? { backdrop: stage.backdrop } : {}),
+    ...(stage.kind === 'fixed' && stage.objects?.length
+      ? {
+          objects: stage.objects.map(({ element: e, states }) => ({
+            id: e.id,
+            type: e.type,
+            ...(e.name ? { name: e.name } : {}),
+            box: [e.x, e.y, e.width, e.height],
+            ...(states ? { states } : {}),
+          })),
+        }
+      : {}),
   }
 }
 
@@ -704,7 +784,7 @@ function describe(doc: ArtboardDocument): Record<string, unknown> {
 /** the `stage-recipes` guide topic: one recipe per kind (the CLI and MCP guide print it too) */
 export const STAGE_GUIDE = `The continuous stage (docs/spec/slides-stage.md): one scene behind a whole deck, or behind a website page, with a camera stop per slide (per section on a website, top to bottom). Moving to the next slide moves the camera; scrolling a website moves it continuously. The slides' own elements stay ordinary elements. Everything about a move belongs to the stop it arrives at (as a transition is the arriving slide's); the stage's move replaces the slides' transitions.
 
-Kinds: ${KINDS.map((k) => `${k} (${STAGE_KIND_NAMES[k].split('|')[0]})`).join(', ')}. Defaults: strip gap = the slide's width, 1600 ms, glide; model 1400 ms, settle; road gap 3000, 1500 ms, glide; space 1800 ms, glide; canvas 1500 ms, glide.
+Kinds: ${KINDS.map((k) => `${k} (${STAGE_KIND_NAMES[k].split('|')[0]})`).join(', ')}. Defaults: strip gap = the slide's width, 1600 ms, glide; model 1400 ms, settle; road gap 3000, 1500 ms, glide; space 1800 ms, glide; canvas 1500 ms, glide; fixed 1500 ms, glide.
 
 Recipes:
 - Platformer: setStage {kind:"strip", theme:"meadow"}; per slide setStageStop {stop, gap: 2400} for a longer walk; addStageItem {stop, dx: 600, role:"coin", y: 160} and {role:"block", dx: 900}; the hero jumps every block, hazard and gap on its own. Keep the slide's text off the lower fifth (the ground and the hero).
@@ -713,6 +793,7 @@ Recipes:
 - For 3D space, start with setStage {kind:"space"}. Per slide use setStageStop {stop, board:{at:[x,y,z], turn:[0,ry,0]}} to place its board in the world. A stop without a board stands 3000 units ahead of the previous one, turned as it is. The camera frames each board at rest unless the stop has a view {eye, target, fov}. Keep boards a few thousand units apart and turn them to make the flight curve.
 - For a globe flight, setStage {kind:"space", environment:{sky:"space", stars:0.6}} and addStageItem {object:{body:"earth", pose:{at:[0,0,-6000], scale:4}}}. Per slide use setStageStop {stop, city:"Paris"} to fly over the globe. Use addStageItem {object:{body:"moon", pose:{at:[9000,1500,-14000], scale:1.2}}} and a stop with view {eye, target} to fly to the Moon.
 - Canvas: setStage {kind:"canvas", depth:{tilt:10}}; per slide setStageStop {stop, board:{x, y, rotation, scale}} to place its board on the plane (units: 1 = 1 px of a 1080 px high slide; a board of scale 1 is the slide's size; a stop without a board lies 1350 below the previous one); addStageItem {element:{type:"shape", x, y, width, height, fill}, lift: 200} for decorations between the boards. The camera pans, zooms and turns to frame each board.
+- Fixed camera: setStage {kind:"fixed", backdrop:"#0b1020"}; addStageItem {element:{type:"shape", shapeId:"circle", x, y, width, height, fill}, id:"sun"} for each scene object (units: 1 = 1 px of a 1080 px high slide); per slide setStageItem {id:"sun", stop, state:{x, y, width?, height?, rotation?, opacity?, fill?}} to key where it is there. The first slide shows the element as it is; a slide without a key lies between the keys around it, so key only the slides where something changes. The objects tween between slides as Morph tweens; the slides' own text cross-fades. PowerPoint gets native shapes named !!fixed-<id> with Morph.
 On a website give page (the page whose sections are the stops). design read shows the stage's kind, theme or environment, objects, and stops with their items, boards or views.`
 
 const TOPICS: GuideTopic[] = [
