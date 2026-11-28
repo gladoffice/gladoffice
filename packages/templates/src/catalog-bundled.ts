@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Only dev servers and tests use module loaders; builds fetch category JSON files.
+// Only dev servers and tests use module loaders. Builds fetch the files from the template site.
 import type { SearchResources, TemplateMeta, UseNames } from '@gladoffice/artboard/model'
 // Raw JSON avoids turning multilingual dictionaries into thousands of JavaScript
 // object properties during the development server's module transform.

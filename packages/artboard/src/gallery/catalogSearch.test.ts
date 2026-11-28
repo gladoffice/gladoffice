@@ -11,6 +11,8 @@ import {
   loadCatalog,
   searchCatalog,
 } from './catalogSearch'
+import { Stager, toIndexed } from '../search/stage'
+import { encodeStaged, idsFingerprint } from '../search/staged-file.mjs'
 import { lexiconBucket } from '../search/lexicon-shards.mjs'
 const meta: TemplateMeta = {
   id: 'a',
@@ -282,4 +284,36 @@ describe('searchCatalog', () => {
     expect(loaded.length).toBeLessThan(count)
     for (const term of terms) expect(loaded).toContain(lexiconBucket(term, count))
   })
+})
+
+it("a search fetches each category's index file and no text", async () => {
+  const rows = [meta, { ...meta, id: 'b', category: 'poster' }, { ...meta, id: 'c' }]
+  const loadSearchResources = vi.fn(async () => {
+    throw new Error('text unavailable')
+  })
+  const loadSearchIndex = vi.fn(async (category: string) => {
+    const own = rows.filter((m) => m.category === category)
+    const stager = new Stager()
+    own.forEach((m, i) => stager.add(toIndexed(m, { t: ['fixtureword'] }), i))
+    const fileIds = own.map((m) => m.id)
+    return {
+      fileIds,
+      categoryTerms: { poster: ['affiche'] },
+      index: encodeStaged(stager.packWords(), {
+        docs: own.length,
+        ids: idsFingerprint(fileIds),
+        styles: [],
+      }),
+    }
+  })
+  const library = {
+    index: [...rows].reverse(),
+    loadCategory: async (category: string) => rows.filter((m) => m.category === category),
+    loadSearchResources,
+    loadSearchIndex,
+  }
+  expect(await searchCatalog(library, 'fixtureword', 'en')).toEqual(['c', 'b', 'a'])
+  expect(await searchCatalog(library, 'affiche', 'en')).toEqual(['b'])
+  expect(loadSearchIndex.mock.calls.flat().sort()).toEqual(['poster', 'resume'])
+  expect(loadSearchResources).not.toHaveBeenCalled()
 })

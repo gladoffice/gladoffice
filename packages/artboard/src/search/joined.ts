@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The template search index's staged parts joined as they come (docs/spec/editors/design.md,
- * Templates › search index; `arriving` in templateSearch.ts), a word's entries left in its
- * parts until a search reads it.
+ * Joins prebuilt and text-staged category indexes as they arrive. Postings stay in
+ * their category until a search reads the word (docs/spec/editors/design.md, Templates).
  */
 import { FIELDS, type StagedCjk, type StagedWords } from './stage'
 
@@ -15,9 +14,8 @@ const FIRST_SPAN = 2 ** 24
 const KEY_SPAN = 2 ** 21
 
 /**
- * A word's occurrences in the staged parts: where it first occurs in the scope
- * (`FIRST_SPAN`), and a reference per part that has it (`KEY_SPAN`), in the order the parts
- * came.
+ * A word's tree position (`FIRST_SPAN`) and a reference to each part that contains
+ * it (`KEY_SPAN`), in arrival order.
  */
 export interface Occurrences {
   first: number
@@ -30,11 +28,10 @@ interface Part {
 }
 
 /**
- * The staged parts joined so far, in the order they came: each word's occurrences and where
- * it first occurs in the scope (its first document, then its place among that part's keys:
- * the order a single pass in document order meets the words), each document's field
- * lengths, and the CJK words, joined only once a query needs them (`joinCjk`), so that the
- * other words are in first.
+ * Collects each document's field lengths and each word's posting lists. The first
+ * document in scope order determines where a word enters the tree. Words first found
+ * in the same document keep their category's key order, which a prebuilt file takes
+ * from the original catalogue. CJK lists are joined when a query needs them.
  */
 export class Joined {
   private readonly parts: Part[] = []
@@ -105,7 +102,7 @@ export class Joined {
     }
   }
 
-  /** the words in the order they first occur in the scope */
+  /** Tree insertion order, independent of which category arrived first. */
   ordered(): [string, Occurrences][] {
     return [...this.words].sort((a, b) => a[1].first - b[1].first)
   }

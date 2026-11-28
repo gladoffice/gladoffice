@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { Joined, type TermData } from './joined'
-import { Stager, toIndexed, type StagedWords } from './stage'
+import { Stager, toIndexed, type StagedWords } from '@gladoffice/artboard/search/stage-core.mjs'
 import type { TemplateMeta } from '../types'
 
 const metas = [

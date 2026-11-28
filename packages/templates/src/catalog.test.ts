@@ -214,6 +214,8 @@ describe('category catalogue', () => {
     expect(categoryFileBudget('catalog/presentation.json')).toBe(500 * 1024)
     expect(categoryFileBudget('catalog/presentation.zh-TW.json')).toBe(500 * 1024)
     expect(categoryFileBudget('search/presentation.json')).toBe(1024 * 1024)
+    expect(categoryFileBudget('search/presentation.idx')).toBe(1024 * 1024)
+    expect(categoryFileBudget('search/presentation.cjk')).toBe(1024 * 1024)
     expect(categoryFileBudget('search/lexicon.zh-TW.0.json')).toBe(128 * 1024)
     expect(categoryFileBudget('search/lexicon.th.12.json')).toBe(128 * 1024)
     expect(categoryFileBudget('search/looks.en.json')).toBe(128 * 1024)

@@ -35,6 +35,8 @@ export interface TemplateLibrary {
    * names follow (docs/spec/shell.md, Category groups)
    */
   categoryGroups?: readonly CategoryGroup[]
+  /** Each category's prebuilt word index, and its CJK file on demand. */
+  loadSearchIndex?: (category: string) => Promise<SearchResources['staged']>
   /** heavy multilingual search data, loaded on first search */
   loadSearchResources?: (category: string) => Promise<SearchResources>
   /**
@@ -231,6 +233,7 @@ export type TemplateCatalog = Pick<
   | 'categories'
   | 'loadCategory'
   | 'loadSearchResources'
+  | 'loadSearchIndex'
   | 'loadNames'
   | 'lexiconShards'
   | 'loadLexicon'

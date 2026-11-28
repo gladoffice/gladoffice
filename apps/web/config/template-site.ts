@@ -9,6 +9,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { resolve } from 'node:path'
+import { buildSearchIndexFiles } from '@gladoffice/templates/search-index'
 import { TEMPLATE_FOLDER, templateShardOf, templateShards } from '@gladoffice/templates/shards'
 
 /**
@@ -117,6 +118,10 @@ export function writeTemplateFiles(
       cpSync(resolve(templatesPackage, 'src', folder, name), resolve(outDir, folder, name))
       files++
     }
+  }
+  for (const [name, bytes] of buildSearchIndexFiles(resolve(templatesPackage, 'src'))) {
+    writeFileSync(resolve(outDir, 'search', name), bytes)
+    files++
   }
   return files
 }

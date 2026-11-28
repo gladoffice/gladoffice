@@ -64,6 +64,10 @@ __pycache__/
 # file (or delete) instead of committing them under this name.
 _scratch-*
 
+# The template-site build generates search indexes in its output; never commit source copies.
+/packages/templates/src/search/*.idx
+/packages/templates/src/search/*.cjk
+
 # Template tooling caches (renders, downloaded fonts)
 packages/templates/.cache/
 packages/templates/.render/

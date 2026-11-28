@@ -65,7 +65,7 @@ const engines = new WeakMap<TemplateCatalog, Map<string, Promise<CatalogEngine>>
 
 /**
  * The scope's engine once its catalogue is in, its search data still loading, a category at
- * a time (`arrivingTemplateSearch`): each category is staged as soon as its data is in. An
+ * a time (`arrivingTemplateSearch`). Each source offers its index and a text fallback. An
  * engine whose catalogue or search data fails is dropped, and the next search loads it again.
  */
 function catalogEngine(library: TemplateCatalog, categories: string[]): Promise<CatalogEngine> {
@@ -76,9 +76,17 @@ function catalogEngine(library: TemplateCatalog, categories: string[]): Promise<
   if (!engine) {
     // the search data loads beside the catalogue, not after it
     const sources = categories.map((category) => {
-      const resources = Promise.resolve(library.loadSearchResources?.(category) ?? {})
+      const text = () => library.loadSearchResources?.(category) ?? Promise.resolve({})
+      const resources = library.loadSearchIndex
+        ? library
+            .loadSearchIndex(category)
+            .then(
+              (staged) => (staged ? { staged, categoryTerms: staged.categoryTerms } : text()),
+              text,
+            )
+        : text()
       void resources.catch(() => undefined)
-      return { category, resources }
+      return { category, resources, text }
     })
     const drop = () => {
       if (scopes!.get(key) === engine) scopes!.delete(key)

@@ -48,10 +48,7 @@ import {
   templateShardErrors,
   musicLibraryErrors,
 } from '../check-web-build.mjs'
-import {
-  LIBRARY_BUDGETS,
-  libraryCatalogs,
-} from '../../packages/music-library/scripts/budgets.mjs'
+import { LIBRARY_BUDGETS, libraryCatalogs } from '../../packages/music-library/scripts/budgets.mjs'
 import { CATALOGUE_BUDGETS } from '../../packages/templates/scripts/catalog-files.mjs'
 import { TEMPLATE_SHARDS, templateShardFile } from '../../packages/templates/scripts/shards.mjs'
 
@@ -658,7 +655,10 @@ test('a build without the music library files fails the build check', () => {
   }
   const music = libraryCatalogs((path) => disk[path])
   assert.deepEqual(music, { pieces: ['a', 'b', 'video-score-001'], shards: ['video/'] })
-  assert.equal(libraryCatalogs(() => undefined), null)
+  assert.equal(
+    libraryCatalogs(() => undefined),
+    null,
+  )
   assert.match(
     musicLibraryErrors(files, music.pieces, music.shards).join(),
     /misses its shard video\/catalog\.json.*misses 1 piece files, such as video-score-001/,
@@ -1139,6 +1139,32 @@ test("each category's template data stays within its Brotli budget", () => {
   assert.match(templateDataErrors([]).join(), /Missing the template catalogue/)
 })
 
+test('each category needs both prebuilt files within the served size ceiling', () => {
+  const limit = 1024 * 1024
+  const files = [
+    { path: 'catalog/poster.json', brotli: 10 },
+    { path: 'search/poster.json', brotli: 20 },
+    { path: 'search/poster.idx', gzip: limit },
+    { path: 'search/poster.cjk', gzip: limit },
+  ]
+  assert.deepEqual(templateDataErrors(files, ['poster']), [])
+  for (const ext of ['idx', 'cjk']) {
+    const path = `search/poster.${ext}`
+    assert.ok(
+      templateDataErrors(
+        files.filter((f) => f.path !== path),
+        ['poster'],
+      ).includes(`Missing template ${path}`),
+    )
+    assert.ok(
+      templateDataErrors(
+        files.map((f) => (f.path === path ? { path, gzip: limit + 1 } : f)),
+        ['poster'],
+      ).some((e) => e.includes(path) && e.includes('1024 KiB')),
+    )
+  }
+})
+
 test('template files outside the fixed shards fail the build check', () => {
   // docs/spec/architecture.md, Templates, Template shards: a fixed set, whatever the count
   const shards = Array.from(
@@ -1171,15 +1197,31 @@ test('the sizes of All are the sums of its categories', () => {
     { path: 'catalog/menu.json', brotli: 30, gzip: 40 },
     { path: 'search/poster.json', brotli: 100, gzip: 200 },
     { path: 'search/menu.json', brotli: 300, gzip: 400 },
+    { path: 'search/menu.idx', gzip: 70 },
+    { path: 'search/menu.cjk', gzip: 90 },
     { path: 'search/lexicon.zh.0.json', brotli: 50, gzip: 60 },
   ])
   assert.deepEqual(sizes.categories, [
-    { category: 'menu', catalogue: { brotli: 30, gzip: 40 }, search: { brotli: 300, gzip: 400 } },
-    { category: 'poster', catalogue: { brotli: 10, gzip: 20 }, search: { brotli: 100, gzip: 200 } },
+    {
+      category: 'menu',
+      catalogue: { brotli: 30, gzip: 40 },
+      search: { brotli: 300, gzip: 400 },
+      idx: 70,
+      cjk: 90,
+    },
+    {
+      category: 'poster',
+      catalogue: { brotli: 10, gzip: 20 },
+      search: { brotli: 100, gzip: 200 },
+      idx: 0,
+      cjk: 0,
+    },
   ])
   assert.deepEqual(sizes.all, {
     catalogue: { brotli: 40, gzip: 60 },
     search: { brotli: 400, gzip: 600 },
+    idx: 70,
+    cjk: 90,
   })
   assert.deepEqual(sizes.shards, { count: 1, brotli: 50, largest: 50 })
 })

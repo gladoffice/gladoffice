@@ -1461,12 +1461,14 @@ posters in the template cache` (`apps/web/tests/service-worker-cache.test.ts`).
     Japanese and Korean in `catalog/<category>.<lang>.json` (the reader's language
     only); descriptions, excerpts and facets live in
     `search/<category>.json` (the text: the tag filter reads its translated tags, and it
-    makes the files below), the words of that text counted at build time in
+    makes the files below). The template-site build (`writeTemplateFiles`) combines the
+    catalogue and search JSON into two output files per category,
     `search/<category>.idx` and `search/<category>.cjk` (gzipped by us, since the host
     compresses text types only; the format and the fallback to the text are in
     editors/design.md, Templates › search index › Prebuilt; a search fetches the `.idx` of
-    its scope and the `.cjk` only for a query with CJK), and the multilingual lexicon, the same for every category,
-    in numbered hash buckets, `search/lexicon.<lang>.<n>.json`, with each language's
+    its scope and the `.cjk` only for a query with CJK). Both build modes generate these files
+    outside the source tree in 10–20 s of one core. A checkout searches the text. The multilingual
+    lexicon is the same for every category and lives in numbered hash buckets, `search/lexicon.<lang>.<n>.json`, with each language's
     bucket count in `lexicon-shards.json`. Generation splits a language until every
     bucket fits its unchanged budget; the browser and CLI load only the buckets needed
     by the query's folded terms, phrases and CJK substrings, reusing each file
@@ -1579,7 +1581,7 @@ outside the fixed shards fail the build check`.
     (`writes the main site's templates folder without headers of its own`).
   - Category loading acceptance: `Home loads shelf candidates without category catalogues`,
     `a category gallery searches and opens a template without other categories`,
-    `Home search finds posters across categories`,
+    `a search in All fetches each category's own index file and no combined file`,
     `editor template panels load only their category scope`,
     `a loaded category can be searched again offline`,
     `a failed category load can be retried`, and
