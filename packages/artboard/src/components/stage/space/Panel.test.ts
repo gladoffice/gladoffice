@@ -213,12 +213,16 @@ describe('3D space panel', () => {
       ['night', 'Night'],
       ['snow', 'Snow'],
       ['circuit', 'Circuit'],
+      ['ice-forest', 'Forest ice track'],
+      ['ice-alpine', 'Alpine ice track'],
+      ['ice-night', 'Floodlit ice track'],
+      ['ice-oval', 'Ice oval'],
     ])
     expect(select.value).toBe('')
 
     const past = editor.past.length
-    await fireEvent.change(select, { target: { value: 'night' } })
-    expect(space().environment).toEqual({ sky: 'dusk', stars: 0.5, theme: 'night' })
+    await fireEvent.change(select, { target: { value: 'ice-night' } })
+    expect(space().environment).toEqual({ sky: 'dusk', stars: 0.5, theme: 'ice-night' })
     await fireEvent.change(select, { target: { value: '' } })
     expect(space().environment).toEqual({ sky: 'dusk', stars: 0.5 })
     expect(editor.past.length).toBe(past + 2)
