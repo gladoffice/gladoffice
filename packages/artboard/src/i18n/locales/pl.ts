@@ -3029,12 +3029,12 @@ export default {
   Orbit: 'Orbita',
   Dust: 'Świetlisty pył',
   // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
-  'Fly-through|fly-through': 'Scena',
-  'Fly-through mode': 'Tryb sceny',
-  'Choose a fly-through': 'Wybierz scenę',
+  'Fly-through|fly-through': 'Fly-through',
+  'Fly-through mode': 'Fly-through mode',
+  'Choose a fly-through': 'Choose a fly-through',
   'None|fly-through kind': 'Brak',
   'Preview transition': 'Podgląd przejścia',
-  'Fly-through ribbon': 'Pasek sceny',
+  'Fly-through ribbon': 'Fly-through ribbon',
   'Go to stop {n}': 'Przejdź do przystanku {n}',
   'Drag to change the distance': 'Przeciągnij, aby zmienić odstęp',
   'Transition to stop {n}': 'Przejście do przystanku {n}',
@@ -3043,7 +3043,7 @@ export default {
   'Bounce|fly-through motion': 'Odbicie',
   'Burst and reassemble|fly-through motion': 'Rozpad i ponowne złożenie',
   // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
-  'The fly-through moves between slides': 'Scena porusza się przy zmianie slajdów',
+  'The fly-through moves between slides': 'The fly-through moves between slides',
   // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
   'Platformer|fly-through kind': 'Platformówka',
   'Terrain|platformer fly-through': 'Teren',
@@ -3133,7 +3133,7 @@ export default {
   'B / W': 'B / W',
   'Black / white screen': 'Czarny / biały ekran',
   // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
-  'The fly-through moves between scenes': 'Scenografia przesuwa się przy zmianie sceny',
+  'The fly-through moves between scenes': 'The fly-through moves between scenes',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Przeciągnij element na scenę, aby go umieścić.',
   'Pose on this scene|3D object': 'Ustawienie na tej scenie',

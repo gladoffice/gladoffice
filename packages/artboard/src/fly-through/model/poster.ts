@@ -17,7 +17,10 @@ export async function flyThroughPoster(
   frame: { width: number; height: number },
   draw?: DrawPoster,
 ): Promise<{ poster: string; posterOf: string }> {
-  const { poster } = await renderPoster(flyThroughElement(flyThrough, pose, frame), draw ? { draw } : {})
+  const { poster } = await renderPoster(
+    flyThroughElement(flyThrough, pose, frame),
+    draw ? { draw } : {},
+  )
   return { poster, posterOf: poseKey(flyThrough, pose, frame) }
 }
 

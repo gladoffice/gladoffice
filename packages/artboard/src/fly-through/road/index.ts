@@ -29,7 +29,12 @@ const asRoad = (flyThrough: FlyThrough): RoadFlyThrough =>
 /** a still at most this many px a side is a thumbnail: drawn in the light mode */
 const LIGHT_STILL = 640
 
-function mount(host: HTMLElement, flyThrough: FlyThrough, track: Track, frame: FlyThroughFrame): FlyThroughLayer {
+function mount(
+  host: HTMLElement,
+  flyThrough: FlyThrough,
+  track: Track,
+  frame: FlyThroughFrame,
+): FlyThroughLayer {
   const doc = host.ownerDocument
   const canvas = doc.createElement('canvas')
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'

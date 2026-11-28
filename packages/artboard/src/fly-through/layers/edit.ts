@@ -22,7 +22,11 @@ export function pruneAssets(flyThrough: FlyThrough): void {
   else if (used.length < entries.length) flyThrough.assets = Object.fromEntries(used)
 }
 
-export function addLayer(flyThrough: FlyThrough, layer: FlyThroughBackLayer, svgs?: Record<string, string>): void {
+export function addLayer(
+  flyThrough: FlyThrough,
+  layer: FlyThroughBackLayer,
+  svgs?: Record<string, string>,
+): void {
   if ((flyThrough.layers?.length ?? 0) < MAX_LAYERS) {
     flyThrough.layers = [...(flyThrough.layers ?? []), layer]
     if (svgs) flyThrough.assets = { ...flyThrough.assets, ...svgs }
@@ -61,7 +65,11 @@ export function setLayers(flyThrough: FlyThrough, layers: FlyThroughBackLayer[] 
   pruneAssets(flyThrough)
 }
 
-export async function applyPreset(flyThrough: FlyThrough, presetId: string, read: ReadAsset): Promise<void> {
+export async function applyPreset(
+  flyThrough: FlyThrough,
+  presetId: string,
+  read: ReadAsset,
+): Promise<void> {
   const preset = layerPreset(presetId)
   if (!preset) return
   const layers = structuredClone(preset.layers)

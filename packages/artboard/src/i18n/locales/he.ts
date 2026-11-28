@@ -2930,12 +2930,12 @@ export default {
   Orbit: 'מסלול הקפה',
   Dust: 'אבק זוהר',
   // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
-  'Fly-through|fly-through': 'במה',
-  'Fly-through mode': 'מצב במה',
-  'Choose a fly-through': 'בחירת במה',
+  'Fly-through|fly-through': 'Fly-through',
+  'Fly-through mode': 'Fly-through mode',
+  'Choose a fly-through': 'Choose a fly-through',
   'None|fly-through kind': 'ללא',
   'Preview transition': 'תצוגה מקדימה של המעבר',
-  'Fly-through ribbon': 'סרגל הבמה',
+  'Fly-through ribbon': 'Fly-through ribbon',
   'Go to stop {n}': 'מעבר לתחנה {n}',
   'Drag to change the distance': 'גרירה לשינוי המרחק',
   'Transition to stop {n}': 'המעבר לתחנה {n}',
@@ -2944,7 +2944,7 @@ export default {
   'Bounce|fly-through motion': 'ניתור',
   'Burst and reassemble|fly-through motion': 'התפרקות והרכבה מחדש',
   // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
-  'The fly-through moves between slides': 'הבמה זזה במעבר בין שקופיות',
+  'The fly-through moves between slides': 'The fly-through moves between slides',
   // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
   'Platformer|fly-through kind': 'משחק פלטפורמה',
   'Terrain|platformer fly-through': 'תוואי השטח',
@@ -3034,7 +3034,7 @@ export default {
   'B / W': 'B / W',
   'Black / white screen': 'מסך שחור / לבן',
   // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
-  'The fly-through moves between scenes': 'הבמה זזה במעבר בין סצנות',
+  'The fly-through moves between scenes': 'The fly-through moves between scenes',
   'Drag a piece onto the scene to place it.|platformer palette':
     'יש לגרור פריט אל הסצנה כדי למקם אותו.',
   'Pose on this scene|3D object': 'תנוחת האובייקט בסצנה זו',
@@ -3182,7 +3182,8 @@ export default {
   'Scale|canvas map': 'שינוי גודל',
   'Turn|canvas map': 'סיבוב',
   // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
-  'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint משמיט את הפריטים הבאים: {list}',
+  'PowerPoint leaves out: {list}|fly-through pptx notice':
+    'PowerPoint משמיט את הפריטים הבאים: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'ההליכה והקפיצות של הדמות הראשית',
   'the parallax layers|fly-through pptx loss': 'שכבות הפרלקסה',
   'the flight along the road|fly-through pptx loss': 'מעוף המצלמה לאורך הדרך',

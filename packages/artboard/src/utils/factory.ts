@@ -77,15 +77,15 @@ export function docFromTemplate(t: Template): ArtboardDocument {
     return p
   })
   remapPageLinks(pages, idMap, elementIds)
-  // a website page's continuous stage, its stops the page's sections (fly-through.md, 4.1)
+  // a website page's fly-through, its stops the page's sections (fly-through.md, 4.1)
   for (const [i, p] of pages.entries())
-    if (p.stage) p.stage = rekeyFlyThrough(p.stage, elementIds.get(t.pages[i]!.id)!)
+    if (p.flyThrough) p.flyThrough = rekeyFlyThrough(p.flyThrough, elementIds.get(t.pages[i]!.id)!)
   const doc = createDocument({ name: t.name, width: t.width, height: t.height })
   doc.pages = pages
   doc.kind = docKindFor(t.category)
   doc.template = t.id
-  // a deck's continuous stage, its stops the slides (docs/spec/fly-through.md, 4.1)
-  if (t.stage && docHoldsFlyThrough(doc)) doc.stage = rekeyFlyThrough(t.stage, idMap)
+  // a deck's fly-through, its stops the slides (docs/spec/fly-through.md, 4.1)
+  if (t.flyThrough && docHoldsFlyThrough(doc)) doc.flyThrough = rekeyFlyThrough(t.flyThrough, idMap)
   // a video template's sound effects and captions (its library music is rendered on use)
   Object.assign(doc, templateSound(t))
   // its film look (docs/spec/motion/film-post.md, 11.1)

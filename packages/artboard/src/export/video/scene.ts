@@ -637,9 +637,9 @@ export interface PageDraw {
   origin?: string
   /** the page shaken by an effect (caption slam), px */
   shake?: [number, number]
-  /** a deck's stage, drawn before this page (stage.ts): the pages' fills, then the stage */
+  /** a deck's fly-through, drawn before this page (fly-through.ts): the pages' fills, then the fly-through */
   under?: FlyThroughUnder
-  /** the page laid out by a stage plane: page px → page px, and its opacity */
+  /** the page laid out by a fly-through plane: page px → page px, and its opacity */
   plane?: { matrix: Mat; opacity: number }
 }
 
@@ -683,14 +683,14 @@ export function frameScene(
   input: (planIndex: number) => PageInput,
   /** ms a frame lasts: a page's last frame before a cut shows its end (plan.ts `videoAt`) */
   frame = 0,
-  /** a deck with a stage: its kind's planes (stage.ts `stagePlanes`) */
+  /** a deck with a fly-through: its kind's planes (fly-through.ts `flyThroughPlanes`) */
   planes?: (t: number) => PlaneShot[],
 ): PageDraw[] {
   const at = videoAt(plan, t, frame)
-  if (plan.stage && planes) {
+  if (plan.flyThrough && planes) {
     const stops = plan.pages.map((p) => p.stop)
     return flyThroughScene(
-      plan.stage,
+      plan.flyThrough,
       stops,
       at,
       (i, local) => sampleAt(plan, i, input(i), local),

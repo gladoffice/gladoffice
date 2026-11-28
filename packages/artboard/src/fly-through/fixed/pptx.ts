@@ -64,7 +64,9 @@ export function withFixedScene(
       const { transition: _own, ...base } = page
       return {
         ...base,
-        ...(flyThrough.backdrop ? { background: flyThrough.backdrop, backgroundImage: undefined } : {}),
+        ...(flyThrough.backdrop
+          ? { background: flyThrough.backdrop, backgroundImage: undefined }
+          : {}),
         elements: [...scene, ...page.elements],
         ...(i > 0
           ? { transition: { effect: 'morph' as const, duration: track.stops[i]!.duration } }

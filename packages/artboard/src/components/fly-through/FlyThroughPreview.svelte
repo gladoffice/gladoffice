@@ -104,7 +104,12 @@
   })
 </script>
 
-<div class="preview" data-fly-through-preview bind:clientWidth={boxWidth} bind:clientHeight={boxHeight}>
+<div
+  class="preview"
+  data-fly-through-preview
+  bind:clientWidth={boxWidth}
+  bind:clientHeight={boxHeight}
+>
   <div
     class="frame"
     style:width="{frame.width}px"

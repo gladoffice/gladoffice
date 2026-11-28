@@ -3209,10 +3209,13 @@ export const en = {
   // ── fly-through: what PowerPoint does not play (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice':
     'PowerPoint leaves out: {list}|fly-through pptx notice',
-  "the hero's walk and jumps|fly-through pptx loss": "the hero's walk and jumps|fly-through pptx loss",
+  "the hero's walk and jumps|fly-through pptx loss":
+    "the hero's walk and jumps|fly-through pptx loss",
   'the parallax layers|fly-through pptx loss': 'the parallax layers|fly-through pptx loss',
-  'the flight along the road|fly-through pptx loss': 'the flight along the road|fly-through pptx loss',
-  'the bounce and burst moves|fly-through pptx loss': 'the bounce and burst moves|fly-through pptx loss',
+  'the flight along the road|fly-through pptx loss':
+    'the flight along the road|fly-through pptx loss',
+  'the bounce and burst moves|fly-through pptx loss':
+    'the bounce and burst moves|fly-through pptx loss',
   "the plane's lean|fly-through pptx loss": "the plane's lean|fly-through pptx loss",
   "the decorations' lift|fly-through pptx loss": "the decorations' lift|fly-through pptx loss",
   // ── fly-through: depth road (docs/spec/fly-through.md, 4.6)
@@ -3354,7 +3357,8 @@ export const en = {
   "the 3D objects' moves|fly-through pptx loss": "the 3D objects' moves|fly-through pptx loss",
   'the sky, stars and clouds in motion|fly-through pptx loss':
     'the sky, stars and clouds in motion|fly-through pptx loss',
-  'the flights over the globe|fly-through pptx loss': 'the flights over the globe|fly-through pptx loss',
+  'the flights over the globe|fly-through pptx loss':
+    'the flights over the globe|fly-through pptx loss',
   // ── fly-through: depth road (docs/spec/fly-through.md, 3.3, Landscapes)
   'Snow|road scenery': 'Snow|road scenery',
   // ── fly-through: depth road (docs/spec/fly-through.md, 3.3, Landscapes)

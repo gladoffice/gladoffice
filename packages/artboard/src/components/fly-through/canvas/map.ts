@@ -23,7 +23,12 @@ export interface MapView {
 }
 
 /** the map's camera: the plane's extent fitted to `view` with a margin, then the user's view */
-export function mapCamera(flyThrough: CanvasFlyThrough, track: Track, view: Size, user: MapView): Camera {
+export function mapCamera(
+  flyThrough: CanvasFlyThrough,
+  track: Track,
+  view: Size,
+  user: MapView,
+): Camera {
   const unit = unitPx(track)
   const box = canvasExtent(flyThrough, track) ?? { x: 0, y: 0, w: track.width / unit, h: 1080 }
   const fit = 0.92 * Math.min(view.width / box.w, view.height / box.h)

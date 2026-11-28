@@ -2890,12 +2890,12 @@ export default {
   Orbit: '轨道',
   Dust: '微光粒子',
   // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
-  'Fly-through|fly-through': '舞台',
-  'Fly-through mode': '舞台模式',
-  'Choose a fly-through': '选择舞台',
+  'Fly-through|fly-through': 'Fly-through',
+  'Fly-through mode': 'Fly-through mode',
+  'Choose a fly-through': 'Choose a fly-through',
   'None|fly-through kind': '无',
   'Preview transition': '预览转场',
-  'Fly-through ribbon': '舞台导航栏',
+  'Fly-through ribbon': 'Fly-through ribbon',
   'Go to stop {n}': '前往停靠点{n}',
   'Drag to change the distance': '拖动可调整间距',
   'Transition to stop {n}': '到停靠点{n}的转场',
@@ -2904,7 +2904,7 @@ export default {
   'Bounce|fly-through motion': '弹跳',
   'Burst and reassemble|fly-through motion': '爆裂后重组',
   // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
-  'The fly-through moves between slides': '切换幻灯片时，舞台会移动',
+  'The fly-through moves between slides': 'The fly-through moves between slides',
   // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
   'Platformer|fly-through kind': '平台跳跃',
   'Terrain|platformer fly-through': '地形',
@@ -2992,7 +2992,7 @@ export default {
   'B / W': 'B / W',
   'Black / white screen': '黑屏 / 白屏',
   // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
-  'The fly-through moves between scenes': '切换场景时，舞台会移动',
+  'The fly-through moves between scenes': 'The fly-through moves between scenes',
   'Drag a piece onto the scene to place it.|platformer palette': '将部件拖到场景中即可放置。',
   'Pose on this scene|3D object': '此场景中的姿态',
   'Move to this scene|3D object': '移至此场景的动效',

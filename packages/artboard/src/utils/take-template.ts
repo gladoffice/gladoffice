@@ -19,13 +19,13 @@ export function takeTemplate(d: ArtboardDocument, template: Template) {
   d.height = template.height
   d.pages = copyPages(template)
   d.template = template.id
-  // a deck's stage, its stops the slides (fly-through.md, 4.1), as docFromTemplate keys it
-  if (template.stage)
-    d.stage = rekeyFlyThrough(
-      template.stage,
+  // a deck's fly-through, its stops the slides (fly-through.md, 4.1), as docFromTemplate keys it
+  if (template.flyThrough)
+    d.flyThrough = rekeyFlyThrough(
+      template.flyThrough,
       new Map(template.pages.map((p, i) => [p.id, d.pages[i]!.id])),
     )
-  else delete d.stage
+  else delete d.flyThrough
   // the kind decides the editor the file opens in: a deck stays in Slides, a design
   // (or website, or app) in Design; a design and a video keep their kind
   // (docs/spec/video.md, 1)

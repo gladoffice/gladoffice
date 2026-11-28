@@ -119,7 +119,10 @@ function cleanStop(v: unknown): FlyThroughStop {
   })
 }
 
-function cleanStops(v: unknown, ids?: ReadonlySet<string>): Record<string, FlyThroughStop> | undefined {
+function cleanStops(
+  v: unknown,
+  ids?: ReadonlySet<string>,
+): Record<string, FlyThroughStop> | undefined {
   if (!obj(v)) return undefined
   const out = Object.fromEntries(
     Object.entries(v)
@@ -208,7 +211,10 @@ export const isUnknownFlyThrough = (raw: unknown): raw is Raw =>
  * whose GLB is missing or names a file outside it drops the fly-through. With `stops`, the entries
  * and strip items or space poses of any other stop are dropped too.
  */
-export function sanitizeFlyThrough(raw: unknown, stops?: readonly FlyThroughStopRef[]): FlyThrough | null {
+export function sanitizeFlyThrough(
+  raw: unknown,
+  stops?: readonly FlyThroughStopRef[],
+): FlyThrough | null {
   if (!obj(raw)) return null
   const ids = stops ? new Set(stops.map((s) => s.id)) : undefined
   const assets = cleanAssets(raw.assets) ?? {}
@@ -298,7 +304,10 @@ function rekeyStops<T>(entries: Record<string, T>, ids: ReadonlyMap<string, stri
  * A copy of `fly-through` with its stops, strip items, space poses and canvas boards under new ids. Entries
  * whose stop has no new id are dropped (docs/spec/fly-through.md, 4.1 and 9.1).
  */
-export function rekeyFlyThrough(flyThrough: FlyThrough, ids: ReadonlyMap<string, string>): FlyThrough {
+export function rekeyFlyThrough(
+  flyThrough: FlyThrough,
+  ids: ReadonlyMap<string, string>,
+): FlyThrough {
   const copy = structuredClone(flyThrough)
   if (copy.stops) copy.stops = rekeyStops(copy.stops, ids)
   if (copy.kind === 'canvas' && copy.boards) copy.boards = rekeyStops(copy.boards, ids)

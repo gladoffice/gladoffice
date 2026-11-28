@@ -2997,12 +2997,12 @@ export default {
   Orbit: 'परिक्रमा पथ',
   Dust: 'चमकती धूल',
   // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
-  'Fly-through|fly-through': 'मंच',
-  'Fly-through mode': 'मंच मोड',
-  'Choose a fly-through': 'मंच चुनें',
+  'Fly-through|fly-through': 'Fly-through',
+  'Fly-through mode': 'Fly-through mode',
+  'Choose a fly-through': 'Choose a fly-through',
   'None|fly-through kind': 'कोई नहीं',
   'Preview transition': 'ट्रांज़िशन का पूर्वावलोकन',
-  'Fly-through ribbon': 'मंच की पट्टी',
+  'Fly-through ribbon': 'Fly-through ribbon',
   'Go to stop {n}': 'पड़ाव {n} पर जाएँ',
   'Drag to change the distance': 'दूरी बदलने के लिए खींचें',
   'Transition to stop {n}': 'पड़ाव {n} तक का ट्रांज़िशन',
@@ -3011,7 +3011,7 @@ export default {
   'Bounce|fly-through motion': 'उछाल',
   'Burst and reassemble|fly-through motion': 'बिखरकर फिर जुड़ना',
   // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
-  'The fly-through moves between slides': 'स्लाइड बदलने पर मंच चलता है',
+  'The fly-through moves between slides': 'The fly-through moves between slides',
   // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
   'Platformer|fly-through kind': 'प्लैटफ़ॉर्म गेम',
   'Terrain|platformer fly-through': 'भूभाग',
@@ -3101,7 +3101,7 @@ export default {
   'B / W': 'B / W',
   'Black / white screen': 'काली / सफ़ेद स्क्रीन',
   // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
-  'The fly-through moves between scenes': 'दृश्य बदलने पर मंच चलता है',
+  'The fly-through moves between scenes': 'The fly-through moves between scenes',
   'Drag a piece onto the scene to place it.|platformer palette':
     'किसी हिस्से को रखने के लिए उसे खींचकर दृश्य पर छोड़ें।',
   'Pose on this scene|3D object': 'इस दृश्य में ऑब्जेक्ट की स्थिति',
@@ -3250,7 +3250,8 @@ export default {
   'Scale|canvas map': 'आकार बदलें',
   'Turn|canvas map': 'घुमाएँ',
   // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
-  'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint में ये शामिल नहीं होंगे: {list}',
+  'PowerPoint leaves out: {list}|fly-through pptx notice':
+    'PowerPoint में ये शामिल नहीं होंगे: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'मुख्य पात्र की चाल और छलाँगें',
   'the parallax layers|fly-through pptx loss': 'पैरेलैक्स परतें',
   'the flight along the road|fly-through pptx loss': 'सड़क के साथ कैमरे की उड़ान',

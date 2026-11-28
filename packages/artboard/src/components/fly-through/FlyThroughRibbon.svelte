@@ -23,7 +23,9 @@
   const flyThrough = $derived(flyThroughOf(editor.doc, target))
   const at = $derived(currentStop(editor.doc, editor.page.id))
   const frame = $derived(flyThroughFrame(editor.doc))
-  const track = $derived<Track | null>(flyThrough ? flyThroughTrack(flyThrough, at.stops, frame) : null)
+  const track = $derived<Track | null>(
+    flyThrough ? flyThroughTrack(flyThrough, at.stops, frame) : null,
+  )
   const layout = $derived(track ? ribbonLayout(track) : null)
   const stillWidth = $derived(Math.round((STILL_HEIGHT * frame.width) / frame.height))
   const draggable = $derived(track?.kind === 'strip' || track?.kind === 'road')
@@ -97,7 +99,8 @@
             kind={flyThrough.kind}
             defaults={KIND_DEFAULTS[flyThrough.kind]}
             left={(layout.xs[i - 1]! + x) / 2}
-            onChange={(patch) => editor.mapDocument((d) => setFlyThroughStop(d, stop.id, patch, target))}
+            onChange={(patch) =>
+              editor.mapDocument((d) => setFlyThroughStop(d, stop.id, patch, target))}
           />
         {/if}
         <button

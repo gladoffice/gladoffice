@@ -152,7 +152,7 @@ const DECK_RUNTIME = `
     s.classList.add('is-current');
     fit();
     window.scrollTo(0, 0);
-    // a continuous stage moves here (docs/spec/fly-through.md, 5); the builds wait for it
+    // a fly-through moves here (docs/spec/fly-through.md, 5); the builds wait for it
     document.dispatchEvent(new CustomEvent('gladoffice:slide', { detail: {
       from: from, to: i, how: how, hold: function (p) { held.push(p); } } }));
     // the slide left stops: its timers, loops and pieces end with it

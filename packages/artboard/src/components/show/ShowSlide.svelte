@@ -55,23 +55,23 @@
   let played = 0
 
   /**
-   * a deck's continuous stage (docs/spec/fly-through.md, 2.4): its move replaces the slide
+   * a deck's fly-through (docs/spec/fly-through.md, 2.4): its move replaces the slide
    * transition, in every window from the same step; the builds start once it has arrived
    */
-  const staged = $derived(!!step.doc.stage && step.doc.kind === 'deck')
-  let stageShow = $state<FlyThroughShow>()
+  const hasFlyThrough = $derived(!!step.doc.flyThrough && step.doc.kind === 'deck')
+  let flyThroughShow = $state<FlyThroughShow>()
   let arrival: Promise<void> | null = null
-  let stageMoving = $state(false)
+  let flyThroughMoving = $state(false)
   let shownIndex = untrack(() => step.index)
   $effect.pre(() => {
     const to = step.index
     untrack(() => {
       const from = shownIndex
       shownIndex = to
-      if (!staged || !stageShow || from === to) return
-      const done = (arrival = stageShow.move(from, to))
-      stageMoving = true
-      void done.then(() => arrival === done && (stageMoving = false))
+      if (!hasFlyThrough || !flyThroughShow || from === to) return
+      const done = (arrival = flyThroughShow.move(from, to))
+      flyThroughMoving = true
+      void done.then(() => arrival === done && (flyThroughMoving = false))
     })
   })
 
@@ -113,17 +113,17 @@
   })
 </script>
 
-{#if staged}
-  <!-- the stage behind the slides, one layer for the whole show -->
+{#if hasFlyThrough}
+  <!-- the fly-through behind the slides, one layer for the whole show -->
   <div
     style:position="relative"
     style:width="{step.doc.width * scale}px"
     style:height="{height * scale}px"
     style:background={fillToCss(page.background)}
   >
-    {#await import('./FlyThroughShow.svelte') then { default: Stage }}
-      <Stage
-        bind:this={stageShow}
+    {#await import('./FlyThroughShow.svelte') then { default: FlyThrough }}
+      <FlyThrough
+        bind:this={flyThroughShow}
         doc={step.doc}
         index={step.index}
         {scale}
@@ -143,8 +143,8 @@
       style:position="relative"
       style:width="{step.doc.width * scale}px"
       style:height="{height * scale}px"
-      style:visibility={stageMoving ? 'hidden' : undefined}
-      style:animation={page.transition && !staged && step.nav === 'forward'
+      style:visibility={flyThroughMoving ? 'hidden' : undefined}
+      style:animation={page.transition && !hasFlyThrough && step.nav === 'forward'
         ? transitionAnimation(
             page.transition.effect,
             page.transition.duration,
@@ -162,7 +162,9 @@
         style:transform-origin="0 0"
       >
         <PageRenderer
-          page={staged ? { ...page, background: 'transparent', backgroundImage: undefined } : page}
+          page={hasFlyThrough
+            ? { ...page, background: 'transparent', backgroundImage: undefined }
+            : page}
           width={step.doc.width}
           {height}
           number={step.index + 1}

@@ -51,7 +51,8 @@ function undo() {
 it('the panel adds, reorders, removes and sets the depth of a layer, one undo step each', async () => {
   editor.loadDoc(deck({ kind: 'canvas', layers: [layer], assets: { hills: svg } }))
   const { container, getByRole } = render(Panel, { props: { target: {} } })
-  const row = (i: number) => container.querySelector<HTMLElement>(`[data-fly-through-layer="${i}"]`)!
+  const row = (i: number) =>
+    container.querySelector<HTMLElement>(`[data-fly-through-layer="${i}"]`)!
 
   await fireEvent.click(getByRole('button', { name: '+ Add layer' }))
   await fireEvent.click(getByRole('button', { name: 'Gradient' }))

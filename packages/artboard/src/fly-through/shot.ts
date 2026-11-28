@@ -81,7 +81,10 @@ export function templateShot(
   return pageShot({ ...template, kind } as unknown as ArtboardDocument, page, 'still', light)
 }
 
-function facesOf(doc: ArtboardDocument, stops: FlyThroughStopRef[]): NonNullable<FlyThroughShot['faces']> {
+function facesOf(
+  doc: ArtboardDocument,
+  stops: FlyThroughStopRef[],
+): NonNullable<FlyThroughShot['faces']> {
   let faces = roadFaces.get(doc.pages)
   if (!faces) {
     faces = (i) => import('./slide-faces').then((m) => m.slideFace(doc, stops[i]?.id))

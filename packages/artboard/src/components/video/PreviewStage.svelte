@@ -6,7 +6,11 @@
   import type { ParamValue } from '../../animation/registry'
   import type { Page, TransitionEffect } from '../../types'
   import { planVideo, videoAt } from '../../export/video/plan'
-  import { perspectiveOf, planeMatrix, flyThroughDrive } from '../../export/video/fly-through-frames'
+  import {
+    perspectiveOf,
+    planeMatrix,
+    flyThroughDrive,
+  } from '../../export/video/fly-through-frames'
   import type { PlaneShot } from '../../fly-through/kind'
   import { flyThroughStops } from '../../fly-through/edit'
   import PageRenderer from '../canvas/PageRenderer.svelte'
@@ -54,14 +58,14 @@
     moment?.previous ? layer(moment.previous.index, moment.previous.local) : null,
   )
   /**
-   * a video's continuous stage (docs/spec/fly-through.md, 2.7), drawn as the export draws it:
+   * a video's fly-through (docs/spec/fly-through.md, 2.7), drawn as the export draws it:
    * the scenes' fills, the live layer at the playhead's driver, then the scenes, laid out in
    * a move by the kind's planes; reduced motion cuts, a phone draws the light mode
    */
   const media = (query: string) => typeof matchMedia === 'function' && matchMedia(query).matches
   const reduced = media('(prefers-reduced-motion: reduce)')
   const light = media('(max-width: 639px)')
-  const vs = $derived(plan.stage)
+  const vs = $derived(plan.flyThrough)
   const stops = $derived(vs ? flyThroughStops(doc) : [])
   const drive = $derived(
     vs && moment
@@ -81,7 +85,7 @@
     if (!v) return
     let live = true
     void import('../../export/video/fly-through')
-      .then((m) => m.stagePlanes(v))
+      .then((m) => m.flyThroughPlanes(v))
       .then((f) => live && (planesOf = f))
     return () => {
       live = false
@@ -105,7 +109,7 @@
     return { under: at(from), shown: at(to) }
   })
   /**
-   * a scene over the stage without its fill, and its fill alone under the stage: one object
+   * a scene over the fly-through without its fill, and its fill alone under the fly-through: one object
    * per page, so a frame that moves the playhead draws no page anew
    */
   const bares = new WeakMap<Page, Page>()
@@ -255,15 +259,15 @@
       {#if bloomSvg}{@html trustedHtml(bloomSvg)}{/if}
       <div class="graded" style:filter={sceneFilter}>
         {#if vs && drive}
-          <!-- the stage: the scenes' fills, then the live layer (fly-through.md, 2.7) -->
+          <!-- the fly-through: the scenes' fills, then the live layer (fly-through.md, 2.7) -->
           <div
-            class="stage-under"
+            class="fly-through-under"
             style:width="{doc.width}px"
             style:height="{doc.height}px"
             style:transform="scale({scale})"
           >
             {#each moving && under ? [under, shown] : [shown] as fill, i (fill.page.id)}
-              <div class="stage-fill" style:opacity={i === 1 ? drive.u : 1}>
+              <div class="fly-through-fill" style:opacity={i === 1 ? drive.u : 1}>
                 <PageRenderer
                   page={fillOf(fill.page)}
                   width={doc.width}
@@ -272,10 +276,10 @@
                 />
               </div>
             {/each}
-            <!-- loaded only for a video with a stage (fly-through.md, 7) -->
-            {#await import('../canvas/FlyThroughBackdrop.svelte') then { default: StageBackdrop }}
-              <StageBackdrop
-                shot={{ stage: vs.stage, stops, t: drive.t, mode: 'show', light, moving }}
+            <!-- loaded only for a video with a fly-through (fly-through.md, 7) -->
+            {#await import('../canvas/FlyThroughBackdrop.svelte') then { default: FlyThroughBackdrop }}
+              <FlyThroughBackdrop
+                shot={{ flyThrough: vs.flyThrough, stops, t: drive.t, mode: 'show', light, moving }}
                 width={doc.width}
                 height={doc.height}
               />
@@ -341,8 +345,8 @@
     inset: 0;
   }
 
-  .stage-under,
-  .stage-fill {
+  .fly-through-under,
+  .fly-through-fill {
     position: absolute;
     left: 0;
     top: 0;

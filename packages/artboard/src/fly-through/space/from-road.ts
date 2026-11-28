@@ -12,7 +12,10 @@ import { billboards, MAX_YAW } from '../road/camera'
 import { rememberSpace } from './planes'
 
 /** the road's space and its track (the road's stops with their boards), remembered for planes */
-export function spaceOfRoad(road: RoadFlyThrough, track: Track): { flyThrough: SpaceFlyThrough; track: Track } {
+export function spaceOfRoad(
+  road: RoadFlyThrough,
+  track: Track,
+): { flyThrough: SpaceFlyThrough; track: Track } {
   const boards = billboards(track, road)
   const stops: Record<string, FlyThroughStop> = {}
   const mapped: Track = {

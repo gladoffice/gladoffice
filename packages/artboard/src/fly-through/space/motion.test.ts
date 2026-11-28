@@ -5,7 +5,10 @@ import { jumpTrack, flyThroughTrack } from '../track'
 import { objectPoseAt } from './motion'
 
 const refs = ['a', 'b', 'c'].map((id) => ({ id }))
-const track = flyThroughTrack({ kind: 'space' } as SpaceFlyThrough, refs, { width: 1920, height: 1080 })
+const track = flyThroughTrack({ kind: 'space' } as SpaceFlyThrough, refs, {
+  width: 1920,
+  height: 1080,
+})
 const object = (over: Partial<SpaceObject> = {}): SpaceObject => ({
   id: 'o',
   body: 'moon',

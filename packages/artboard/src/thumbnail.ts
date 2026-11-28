@@ -20,7 +20,7 @@ export async function designThumbnail(bytes: Uint8Array, width = 192): Promise<s
     format: 'jpeg',
     quality: 0.82,
     number: 1,
-    stage: pageShot(doc, page, 'still', true),
+    flyThrough: pageShot(doc, page, 'still', true),
   })
   return blobToDataUrl(jpeg)
 }

@@ -14,7 +14,10 @@ import { spaceLayerMatrices, spaceLayers } from '../space/back'
 import { REST_DISTANCE, roadOf, type RoadCamera } from './camera'
 
 /** each track's space, made once for the road it was made from */
-const spaces = new WeakMap<Track, { road: RoadFlyThrough; flyThrough: SpaceFlyThrough; track: Track }>()
+const spaces = new WeakMap<
+  Track,
+  { road: RoadFlyThrough; flyThrough: SpaceFlyThrough; track: Track }
+>()
 
 /** the road a track was made for or remembered with */
 function roadOfTrack(track: Track): RoadFlyThrough {
@@ -54,7 +57,8 @@ export function roadLayers(track: Track, road: RoadFlyThrough) {
   const placed = spaceLayers(flyThrough, s.track)
   return {
     placed,
-    at: (t: number, light: boolean) => spaceLayerMatrices(flyThrough, s.track, placed, t, { light }),
+    at: (t: number, light: boolean) =>
+      spaceLayerMatrices(flyThrough, s.track, placed, t, { light }),
   }
 }
 

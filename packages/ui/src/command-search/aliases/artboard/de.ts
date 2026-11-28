@@ -124,6 +124,6 @@ export default {
   'file.saveAsTemplate': 'als vorlage speichern, eigene vorlagen, design wiederverwenden',
   'file.siteSettings':
     'website-einstellungen, seitentitel, beschreibung, vorschaubild, favicon, sprache, seo',
-  'panel.status.stage':
+  'panel.status.fly-through':
     'bühnenmodus, durchgehende bühne, kamerafahrt, szene hinter den folien, 3d-objekte, jump ’n’ run',
 }

@@ -25,7 +25,7 @@
     sheets: number[][]
     /** how many sheets come before these (the preview shows one at a time) */
     first?: number
-    /** each slide's stage with its still made beforehand, by page index (printing) */
+    /** each slide's fly-through with its still made beforehand, by page index (printing) */
     stills?: Map<number, FlyThroughShot>
   } = $props()
 
@@ -58,7 +58,7 @@
         width={doc.width}
         height={ph}
         number={index + 1}
-        stage={stills?.get(index) ?? pageShot(doc, page, 'still')}
+        flyThrough={stills?.get(index) ?? pageShot(doc, page, 'still')}
       />
     </div>
   </div>

@@ -365,7 +365,7 @@
                 width={show.doc.width}
                 {height}
                 number={nextIndex + 1}
-                stage={pageShot(show.doc, next, 'still')}
+                flyThrough={pageShot(show.doc, next, 'still')}
               />
             </div>
           </div>
@@ -430,7 +430,7 @@
           height={pageHeight(show.doc, p)}
           targetWidth={96}
           number={i + 1}
-          stage={pageShot(show.doc, p, 'still', true)}
+          flyThrough={pageShot(show.doc, p, 'still', true)}
         />
       </button>
     {/each}

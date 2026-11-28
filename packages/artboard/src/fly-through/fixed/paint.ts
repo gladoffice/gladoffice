@@ -77,7 +77,9 @@ export async function fixedStillSvg(
     body.push(`<g transform="translate(${n(b.left)} ${n(b.top)})${turn}"${opacity}>${looks}</g>`)
   }
   const art = canvasArt()
-  const css = art?.css ? await art.css(flyThroughLooks(flyThrough).map((l) => ({ element: l.element }))) : ''
+  const css = art?.css
+    ? await art.css(flyThroughLooks(flyThrough).map((l) => ({ element: l.element })))
+    : ''
   const style = css ? `<defs><style>${css}</style></defs>` : ''
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${n(track.width)} ${n(track.height)}" width="${n(size.width)}" height="${n(size.height)}" overflow="hidden">${style}${backdrop ? fixedBackdropSvg(flyThrough) : ''}${body.join('')}</svg>`
 }

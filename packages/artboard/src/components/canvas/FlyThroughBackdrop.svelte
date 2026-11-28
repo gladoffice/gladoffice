@@ -2,7 +2,11 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { FlyThroughShot } from '../../fly-through/shot'
-  import { PHONE_QUERY, type FlyThroughKindModule, type FlyThroughLayer } from '../../fly-through/kind'
+  import {
+    PHONE_QUERY,
+    type FlyThroughKindModule,
+    type FlyThroughLayer,
+  } from '../../fly-through/kind'
   import type { Track } from '../../fly-through/track'
   import { loadFlyThroughKindWithArt as loadFlyThroughKind } from '../../fly-through/load-art'
   import { flyThroughStill } from '../../fly-through/still'

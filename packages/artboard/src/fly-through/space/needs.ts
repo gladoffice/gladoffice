@@ -11,7 +11,8 @@ export type FlyThroughRuntime = FlyThroughKind | 'space-3d' | 'layers'
  * whether a page needs `js/fly-through-layers.js` before its kind's runtime: a fly-through with layers of
  * a kind that takes their code from the hook (the platformer carries its own, 12.3)
  */
-export const needsLayersRuntime = (flyThrough: FlyThrough) => !!flyThrough.layers?.length && flyThrough.kind !== 'strip'
+export const needsLayersRuntime = (flyThrough: FlyThrough) =>
+  !!flyThrough.layers?.length && flyThrough.kind !== 'strip'
 
 /** whether a space draws anything with WebGL */
 export function spaceNeedsGl(flyThrough: SpaceFlyThrough): boolean {

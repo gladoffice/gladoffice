@@ -2,7 +2,12 @@
 <script lang="ts">
   import { formatColor, parseColor } from '@gladoffice/ui/color'
   import { t } from '../../../i18n'
-  import { setFlyThrough, flyThroughOf, flyThroughStops, type FlyThroughTarget } from '../../../fly-through/edit'
+  import {
+    setFlyThrough,
+    flyThroughOf,
+    flyThroughStops,
+    type FlyThroughTarget,
+  } from '../../../fly-through/edit'
   import { spaceShot } from '../../../fly-through/space/planes'
   import { flyThroughTrack } from '../../../fly-through/track'
   import { editor } from '../../../store/editorStore.svelte'

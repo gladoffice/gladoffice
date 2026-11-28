@@ -43,7 +43,9 @@ async function goToStop(frame: FrameLocator, i: number) {
   await expect(marker).toHaveAttribute('aria-current', 'step')
 }
 
-test('a platformer fly-through plays in Present: the hero walks to the next stop', async ({ page }) => {
+test('a platformer fly-through plays in Present: the hero walks to the next stop', async ({
+  page,
+}) => {
   const { frame, inner } = await openTemplate(page, STRIP)
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   // the live layer behind the slides, the hero standing at the first stop
@@ -112,7 +114,9 @@ test('typing a slide number on a fly-through deck flies there', async ({ page })
 
 /** a palette piece dragged onto the canvas at a share of the page (x across, `above` the ground) */
 async function dropPiece(frame: FrameLocator, role: string, x: number, above: number) {
-  const tile = frame.locator(`[data-fly-through-panel="strip"] [data-strip-piece="${role}"]`).first()
+  const tile = frame
+    .locator(`[data-fly-through-panel="strip"] [data-strip-piece="${role}"]`)
+    .first()
   const surface = frame.locator('[data-fly-through-canvas]')
   const shell = (await frame
     .locator('.artboard-viewport .artboard-page-shell')
@@ -322,9 +326,12 @@ test('a globe deck flies over its cities in Present', async ({ page }) => {
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   // the Earth, the Moon and the stars draw on the fly-through's WebGL canvas behind the slides
   await expect
-    .poll(() => inner.evaluate(() => document.querySelectorAll('.fly-through-show canvas').length), {
+    .poll(
+      () => inner.evaluate(() => document.querySelectorAll('.fly-through-show canvas').length),
+      {
       timeout: 30_000,
-    })
+      },
+    )
     .toBeGreaterThan(1)
   await startProbes(inner, {
     leaving: { selector: '[data-fly-through-plane="0"]', read: 'style:opacity' },

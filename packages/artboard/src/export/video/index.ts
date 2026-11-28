@@ -250,11 +250,11 @@ export async function exportVideo(
           clicks: planned.clicks,
           video: isVideo(doc),
           times: pageFrames(plan, i, opts.fps),
-          // a deck's stage is drawn frame by frame under its fill-less pages (stage.ts); a
+          // a deck's fly-through is drawn frame by frame under its fill-less pages (fly-through.ts); a
           // website page shows its first section's still (fly-through.md, 5)
-          ...(plan.stage
-            ? { backdrop: true, reveal: plan.stage.reveal?.[planned.stop!] }
-            : { stage: pageShot(doc, page, 'still') }),
+          ...(plan.flyThrough
+            ? { backdrop: true, reveal: plan.flyThrough.reveal?.[planned.stop!] }
+            : { flyThrough: pageShot(doc, page, 'still') }),
         }),
       )
       sessions.set(i, s)
@@ -266,10 +266,10 @@ export async function exportVideo(
     page: async (i) => (await session(i)).page,
     sample: (i, layer, local) => session(i).then((s) => serial(() => s.sample(layer, local))),
     artwork: (i, id, ms) => session(i).then((s) => s.artwork(id, ms)),
-    ...(plan.stage
+    ...(plan.flyThrough
       ? {
-          stage: (t: number) =>
-            serial(() => flyThroughPicture(plan.stage!, t, job.placements[0]!.scale)),
+          flyThrough: (t: number) =>
+            serial(() => flyThroughPicture(plan.flyThrough!, t, job.placements[0]!.scale)),
         }
       : {}),
     release: (i) => {
@@ -411,7 +411,7 @@ function inWorker(
       else if (msg.type === 'artwork')
         answer(msg.id, source.artwork!(msg.index, msg.element, msg.ms))
       else if (msg.type === 'caption') answer(msg.id, source.caption!(msg.cue, msg.read))
-      else if (msg.type === 'stage') answer(msg.id, source.stage!(msg.t))
+      else if (msg.type === 'flyThrough') answer(msg.id, source.flyThrough!(msg.t))
       else if (msg.type === 'release') source.release(msg.index)
       else if (msg.type === 'progress') hooks.onProgress(msg.done, msg.total, false)
       else if (msg.type === 'note') note(msg.note)

@@ -225,12 +225,14 @@ async function main() {
   errors.push(...decoderErrors(report))
   errors.push(...model3dLazyErrors(report))
   errors.push(...lightfieldLazyErrors(report))
-  // the continuous stage (docs/spec/fly-through.md, 7)
+  // the fly-through (docs/spec/fly-through.md, 7)
   errors.push(...flyThroughLazyErrors(report))
-  const stageRuntimes = flyThroughRuntimeChecks(report)
-  errors.push(...stageRuntimes.errors)
+  const flyThroughRuntimes = flyThroughRuntimeChecks(report)
+  errors.push(...flyThroughRuntimes.errors)
   console.log(
-    `Stage runtimes (exported decks and websites only): ${Object.entries(stageRuntimes.sizes)
+    `FlyThrough runtimes (exported decks and websites only): ${Object.entries(
+      flyThroughRuntimes.sizes,
+    )
       .map(([kind, bytes]) => `${kind} ${(bytes / 1024).toFixed(1)} KiB`)
       .join(', ')} Brotli.`,
   )

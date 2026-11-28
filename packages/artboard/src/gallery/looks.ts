@@ -26,10 +26,10 @@ export function withLooks(list: TemplateMeta[], looks: readonly string[]): Templ
 }
 
 /**
- * The names of the stage kinds' looks, which the look files do not hold: the name the Stage
+ * The names of the fly-through kinds' looks, which the look files do not hold: the name the Fly-through
  * mode shows for the kind, in the interface's language (fly-through/looks.ts).
  */
-export function stageLookNames(): Record<string, string> {
+export function flyThroughLookNames(): Record<string, string> {
   return Object.fromEntries(
     Object.entries(FLY_THROUGH_KIND_NAMES).map(([kind, key]) => [flyThroughLookId(kind), t(key)]),
   )

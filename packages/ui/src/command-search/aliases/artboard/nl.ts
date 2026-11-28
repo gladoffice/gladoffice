@@ -128,6 +128,6 @@ export default {
   'file.saveAsTemplate': 'opslaan als sjabloon, mijn sjablonen, ontwerp hergebruiken',
   'file.siteSettings':
     'website-instellingen, paginatitel, beschrijving, deelafbeelding, favicon, taal, seo',
-  'panel.status.stage':
+  'panel.status.fly-through':
     'podiummodus, doorlopend podium, camerabeweging, scène achter de dia’s, 3d-objecten, platformspel',
 }

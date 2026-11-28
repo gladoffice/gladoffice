@@ -14,7 +14,11 @@ export const canvasOf = (doc: ArtboardDocument, target: FlyThroughTarget = {}) =
 }
 
 /** place a stop's board (null: back to its default place) */
-export function setCanvasBoard(flyThrough: CanvasFlyThrough, stop: string, board: CanvasBoard | null): void {
+export function setCanvasBoard(
+  flyThrough: CanvasFlyThrough,
+  stop: string,
+  board: CanvasBoard | null,
+): void {
   const boards = { ...(flyThrough.boards ?? {}) }
   if (board) boards[stop] = board
   else delete boards[stop]
@@ -23,7 +27,10 @@ export function setCanvasBoard(flyThrough: CanvasFlyThrough, stop: string, board
 }
 
 /** add a decoration; false when the fly-through is full or the id is taken */
-export function addCanvasDecoration(flyThrough: CanvasFlyThrough, decoration: CanvasDecoration): boolean {
+export function addCanvasDecoration(
+  flyThrough: CanvasFlyThrough,
+  decoration: CanvasDecoration,
+): boolean {
   const list = flyThrough.decorations ?? []
   if (list.length >= MAX_DECORATIONS) return false
   if (list.some((d) => d.element.id === decoration.element.id)) return false

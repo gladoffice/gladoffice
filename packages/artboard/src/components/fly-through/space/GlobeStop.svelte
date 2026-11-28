@@ -1,11 +1,19 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { locale, t } from '../../../i18n'
-  import { setFlyThroughStop, flyThroughStops, type FlyThroughTarget } from '../../../fly-through/edit'
+  import {
+    setFlyThroughStop,
+    flyThroughStops,
+    type FlyThroughTarget,
+  } from '../../../fly-through/edit'
   import { cityLabel, type CityNames } from '../../../fly-through/space/cities'
   import { loadCityNames } from '../../../fly-through/space/city-names'
   import { loadPlaceNames } from '../../../fly-through/space/place-names'
-  import { PLACE_TYPE_LABEL, searchPlaces, type GlobePlace } from '../../../fly-through/space/places'
+  import {
+    PLACE_TYPE_LABEL,
+    searchPlaces,
+    type GlobePlace,
+  } from '../../../fly-through/space/places'
   import { earthRadiusAt } from '../../../fly-through/space/motion'
   import { GLOBE_ALTITUDE } from '../../../fly-through/space/resolve'
   import { flyThroughTrack } from '../../../fly-through/track'

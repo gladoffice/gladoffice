@@ -42,13 +42,21 @@ export function canvasLayerMatrix(
 }
 
 /** the fly-through's layers laid out over what the track's cameras can show of each */
-export function canvasLayers(flyThrough: CanvasFlyThrough, track: Track, at: CameraAt): PlacedLayer[] {
+export function canvasLayers(
+  flyThrough: CanvasFlyThrough,
+  track: Track,
+  at: CameraAt,
+): PlacedLayer[] {
   if (!flyThrough.layers?.length) return []
   const frame = { width: track.width, height: track.height }
   const cam0 = at(0)
   const cams: Camera[] = []
   for (let t = 0; t <= Math.max(0, track.stops.length - 1) + 1e-9; t += 0.25) cams.push(at(t))
-  return placeLayers(flyThrough.layers, flyThrough.assets, { ...frame, seed: flyThrough.seed }, (d) =>
+  return placeLayers(
+    flyThrough.layers,
+    flyThrough.assets,
+    { ...frame, seed: flyThrough.seed },
+    (d) =>
     coverageOf(
       cams.map((cam) => canvasLayerMatrix(cam, cam0, d, frame)),
       frame,

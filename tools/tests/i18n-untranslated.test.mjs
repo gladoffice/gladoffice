@@ -6,11 +6,19 @@ import { leftInEnglish, placeholders, scan } from '../i18n-untranslated.mjs'
 test('a |context key counts as left in English when its value is the words before the |', () => {
   // the artboard's natural keys: the English value is the key itself, `|context` included
   assert.equal(
-    leftInEnglish('Slight depth|canvas stage', 'Slight depth|canvas stage', 'Slight depth'),
+    leftInEnglish(
+      'Slight depth|canvas fly-through',
+      'Slight depth|canvas fly-through',
+      'Slight depth',
+    ),
     true,
   )
   assert.equal(
-    leftInEnglish('Slight depth|canvas stage', 'Slight depth|canvas stage', 'Profondeur légère'),
+    leftInEnglish(
+      'Slight depth|canvas fly-through',
+      'Slight depth|canvas fly-through',
+      'Profondeur légère',
+    ),
     false,
   )
   assert.equal(leftInEnglish('Bold|icon weight', 'Bold|icon weight', 'Bold|icon weight'), true)

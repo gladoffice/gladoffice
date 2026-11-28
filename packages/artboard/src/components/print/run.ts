@@ -12,10 +12,10 @@ import { pageShot, type FlyThroughShot } from '../../fly-through/shot'
 
 let active: (() => void) | null = null
 
-/** each printed slide's stage with its still, so the sheets draw it at once (fly-through.md, 5) */
-async function stageStills(doc: ArtboardDocument, sheets: number[][]) {
+/** each printed slide's fly-through with its still, so the sheets draw it at once (fly-through.md, 5) */
+async function flyThroughStills(doc: ArtboardDocument, sheets: number[][]) {
   const out = new Map<number, FlyThroughShot>()
-  if (!doc.stage) return out
+  if (!doc.flyThrough) return out
   const { withStill } = await import('../../fly-through/still')
   for (const index of new Set(sheets.flat())) {
     const page = doc.pages[index]
@@ -57,7 +57,7 @@ export async function printSheets(
 }`
   root.append(style)
   document.body.append(root)
-  const stills = await stageStills(doc, sheets)
+  const stills = await flyThroughStills(doc, sheets)
   const app = mount(PrintSheets, { target: root, props: { doc, options, sheets, stills } })
   const cleanup = () => {
     if (active !== cleanup) return

@@ -47,7 +47,9 @@
 
   const flyThrough = $derived(stripOf(editor.doc, target))
   const theme = $derived(stripTheme(flyThrough?.theme))
-  const heroId = $derived(flyThrough?.hero === null ? null : (flyThrough?.hero?.asset ?? theme.hero))
+  const heroId = $derived(
+    flyThrough?.hero === null ? null : (flyThrough?.hero?.asset ?? theme.hero),
+  )
 
   /** pictures of library assets not in the fly-through yet (heroes, search results), and names */
   let pictures = $state<Record<string, string>>({})
@@ -147,7 +149,9 @@
         onchange={(e) => void setTheme(target, e.currentTarget.value)}
       >
         {#each STRIP_THEMES as option (option.id)}
-          <option value={option.id}>{t(THEME_NAMES[option.id] ?? 'Platformer|fly-through kind')}</option>
+          <option value={option.id}
+            >{t(THEME_NAMES[option.id] ?? 'Platformer|fly-through kind')}</option
+          >
         {/each}
       </select>
     </label>

@@ -33,7 +33,11 @@ export function spaceLayerMatrices(
  * The fly-through's layers laid out over every camera of the track; none without the layers' code
  * (a runtime of a fly-through without layers, 12.3)
  */
-export function spaceLayers(flyThrough: SpaceFlyThrough, track: Track, still = false): PlacedLayer[] {
+export function spaceLayers(
+  flyThrough: SpaceFlyThrough,
+  track: Track,
+  still = false,
+): PlacedLayer[] {
   const part = layersPart()
   if (!flyThrough.layers?.length || !part) return []
   const { coverageOf, placeLayers } = part
@@ -43,7 +47,11 @@ export function spaceLayers(flyThrough: SpaceFlyThrough, track: Track, still = f
   const cams = still ? [] : ts.map((t) => spaceShot(track, t, flyThrough).camera)
   const cam0 = cams[0]
   const unit = spaceUnitPx(track)
-  return placeLayers(flyThrough.layers, flyThrough.assets, { ...frame, seed: flyThrough.seed }, (d) =>
+  return placeLayers(
+    flyThrough.layers,
+    flyThrough.assets,
+    { ...frame, seed: flyThrough.seed },
+    (d) =>
     coverageOf(
       cam0
         ? cams

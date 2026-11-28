@@ -14,7 +14,9 @@ const loaders: Record<FlyThroughKind, () => Promise<{ kind: FlyThroughKindModule
       import('./model/poster'),
     ]).then(([kind, layer, refresh, poster]) => {
       kind.setModelPoster(poster.flyThroughPoster)
-      layer.setStaleRefresh((flyThrough, track) => void refresh.refreshFlyThroughPosters(flyThrough, track))
+      layer.setStaleRefresh(
+        (flyThrough, track) => void refresh.refreshFlyThroughPosters(flyThrough, track),
+      )
       return kind
     }),
   road: () => import('./road/index'),

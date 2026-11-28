@@ -369,7 +369,7 @@ export const APP_ELEMENT_VALUES: Fields = {
   deco: named(DECO_KINDS),
   ornamentKind: named(ORNAMENT_KINDS),
   role: named(ELEMENT_ROLES),
-  // zoom reveal on a stage stop (fly-through.md, 11.3)
+  // zoom reveal on a fly-through stop (fly-through.md, 11.3)
   reveal: bool,
   section: named(SECTION_KINDS),
   slot: oneOf(['picture', 'video', 'screenshot']),

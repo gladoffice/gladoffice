@@ -129,7 +129,11 @@ describe('space fly-throughs in the reader', () => {
 
   it('omits empty space fields, keeps null fog and caps clouds and objects', () => {
     expect(
-      sanitizeFlyThrough({ kind: 'space', objects: [], environment: { fog: { near: 20, far: 10 } } }),
+      sanitizeFlyThrough({
+        kind: 'space',
+        objects: [],
+        environment: { fog: { near: 20, far: 10 } },
+      }),
     ).toStrictEqual({ kind: 'space' })
     expect(sanitizeFlyThrough({ kind: 'space', environment: { fog: null } })).toStrictEqual({
       kind: 'space',

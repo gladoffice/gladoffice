@@ -289,13 +289,13 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
       dir,
     )
     png(dir, 'photo.png', 64, 48)
-    // the continuous stage is a deck's (or a website page's): its examples run on a blank deck
+    // the fly-through is a deck's (or a website page's): its examples run on a blank deck
     await ok(
       cli,
       ['design', 'create', '--blank', '1920x1080', '--kind', 'deck', '--out', 'deck.glad'],
       dir,
     )
-    return { command: 'design', file: 'd.glad', groupFiles: { stage: 'deck.glad' } }
+    return { command: 'design', file: 'd.glad', groupFiles: { flyThrough: 'deck.glad' } }
   },
 
   async text(dir) {

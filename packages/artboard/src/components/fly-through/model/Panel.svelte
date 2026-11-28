@@ -64,7 +64,12 @@
   const arriving = $derived(object && object.index > 0 ? object.track.stops[object.index]! : null)
 </script>
 
-<div class="fly-through-panel" data-fly-through-panel="model" data-stop={stop} data-page={target.page}>
+<div
+  class="fly-through-panel"
+  data-fly-through-panel="model"
+  data-stop={stop}
+  data-page={target.page}
+>
   <h3 class="heading">{t('Model|3D object')}</h3>
   {#if flyThrough?.kind === 'model' && flyThrough.name}<p class="name" data-fly-through-model-name>
       {flyThrough.name}
@@ -97,7 +102,9 @@
       onclick={() => input?.click()}
     >
       <Icon icon={Box} size={15} />
-      {flyThrough?.kind === 'model' && flyThrough.src ? t('Replace model') : t('From a file|3D object')}
+      {flyThrough?.kind === 'model' && flyThrough.src
+        ? t('Replace model')
+        : t('From a file|3D object')}
     </button>
     <input
       bind:this={input}

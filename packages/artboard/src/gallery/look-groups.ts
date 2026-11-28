@@ -16,7 +16,7 @@ interface LookGroup {
 }
 
 export const LOOK_GROUPS: readonly LookGroup[] = [
-  // the stage kinds, whatever kinds there are (fly-through/looks.ts)
+  // the fly-through kinds, whatever kinds there are (fly-through/looks.ts)
   {
     id: 'fly-through',
     name: 'Fly-through|look group',

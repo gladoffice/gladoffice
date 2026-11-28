@@ -273,7 +273,7 @@ npm run dev
 - **Pictures, videos, 3D models and sounds:** \`public/assets/\` and \`public/sounds/\`. Replace a
   file with one of the same name, or change its path in the page.
 - **Fonts:** \`public/fonts/\`, each with its licence.
-- **Scripts:** \`public/js/\` holds the pages' motion, stage and 3D runtime. They load as they
+- **Scripts:** \`public/js/\` holds the pages' motion, fly-through and 3D runtime. They load as they
   are; Astro does not bundle them.
 
 ${blog ? BLOG_README : ''}\`DESIGN.md\` describes the design: its pages, colours and fonts.

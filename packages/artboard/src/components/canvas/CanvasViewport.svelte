@@ -989,7 +989,7 @@
         designWidth={editor.doc.width}
         layoutKind={preview.kind ?? undefined}
         number={editor.pageIndex + 1}
-        stage={pageShot(editor.doc, page, 'edit')}
+        flyThrough={pageShot(editor.doc, page, 'edit')}
       />
     </div>
     {#if preview.layout}

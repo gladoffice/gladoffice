@@ -24,7 +24,9 @@ test('an exported canvas website follows the scroll', async ({ page, context }, 
     site.on('pageerror', (e) => errors.push(e.message))
     await site.setViewportSize({ width, height })
     await site.goto(base)
-    const first = site.locator('.gladoffice-fly-through-backdrop .gladoffice-canvas [data-board="0"]')
+    const first = site.locator(
+      '.gladoffice-fly-through-backdrop .gladoffice-canvas [data-board="0"]',
+    )
     await expect(first, `${width} px`).toBeAttached({ timeout: 30_000 })
     const rest = await first.evaluate((el) => (el as HTMLElement).style.transform)
     expect(rest, `${width} px: the first board fills the viewport`).toBe(AT_REST)

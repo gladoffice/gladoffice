@@ -2988,12 +2988,12 @@ export default {
   Orbit: '軌道',
   Dust: '光の粒',
   // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
-  'Fly-through|fly-through': 'ステージ',
-  'Fly-through mode': 'ステージモード',
-  'Choose a fly-through': 'ステージを選択',
+  'Fly-through|fly-through': 'Fly-through',
+  'Fly-through mode': 'Fly-through mode',
+  'Choose a fly-through': 'Choose a fly-through',
   'None|fly-through kind': 'なし',
   'Preview transition': '切り替え効果をプレビュー',
-  'Fly-through ribbon': 'ステージナビゲーションバー',
+  'Fly-through ribbon': 'Fly-through ribbon',
   'Go to stop {n}': '停止位置{n}へ移動',
   'Drag to change the distance': 'ドラッグして間隔を変更',
   'Transition to stop {n}': '停止位置{n}への切り替え',
@@ -3002,7 +3002,7 @@ export default {
   'Bounce|fly-through motion': 'バウンド',
   'Burst and reassemble|fly-through motion': '飛散して元に戻る',
   // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
-  'The fly-through moves between slides': 'スライドを切り替えるとステージが移動します',
+  'The fly-through moves between slides': 'The fly-through moves between slides',
   // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
   'Platformer|fly-through kind': 'プラットフォームアクション',
   'Terrain|platformer fly-through': '地形',
@@ -3092,7 +3092,7 @@ export default {
   'B / W': 'B / W',
   'Black / white screen': '黒画面／白画面',
   // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
-  'The fly-through moves between scenes': 'シーンを切り替えるとステージが移動します',
+  'The fly-through moves between scenes': 'The fly-through moves between scenes',
   'Drag a piece onto the scene to place it.|platformer palette':
     'パーツをシーンにドラッグして配置します。',
   'Pose on this scene|3D object': 'このシーンでのポーズ',
@@ -3240,7 +3240,8 @@ export default {
   'Scale|canvas map': '拡大・縮小',
   'Turn|canvas map': '回転',
   // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
-  'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPointでは次の要素が省略されます：{list}',
+  'PowerPoint leaves out: {list}|fly-through pptx notice':
+    'PowerPointでは次の要素が省略されます：{list}',
   "the hero's walk and jumps|fly-through pptx loss": 'キャラクターの歩行とジャンプ',
   'the parallax layers|fly-through pptx loss': '視差レイヤー',
   'the flight along the road|fly-through pptx loss': '道路に沿ったカメラの飛行',

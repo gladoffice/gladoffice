@@ -358,9 +358,12 @@ copy of the document (strict by default: one rejected op writes nothing; `--mode
 | `removePage`    | `page`                                                                                                                                |
 | `fillFields`    | `values: { Field: value }`, `page?` (fills `{{Field}}` placeholders)                                                                  |
 
-These are the most used of the 48 design ops, in 8 groups (elements, arrange, format,
-tables, animation, pages, document, content); `gladoffice guide design` lists them all
-with their fields.
+The table shows common design ops. `gladoffice guide design` lists all groups and their fields.
+
+Use `gladoffice guide design flyThrough` for the fly-through ops and
+`gladoffice guide design fly-through-recipes` for examples of the six kinds. In the output of
+`design read <file> --json`, look for `detail.flyThrough` on a deck or video and
+`detail.flyThroughs` for website pages.
 
 `page` is a 0-based index or a page id; an op given an element `id` and a `page` the element
 is not on is refused with the element's look-alikes on that page, and `addPage` with
@@ -499,7 +502,7 @@ Each result is the JSON envelope as the first content block and as `structuredCo
 are also resources: `gladoffice://guide/docs`, `…/sheets`, `…/slides`, `…/design`,
 `…/text`, `…/music`, `…/svg`, `…/audio`, `…/image`, `…/pdf`, `…/export`,
 `…/slides/design`, `…/slides/spec`, `…/design/design`, `…/design/video-motion`,
-`…/design/video-recipes`, `…/design/stage-recipes`, `…/design/keyframes` and `…/viewers`. A longer deck goes through `deck_start`,
+`…/design/video-recipes`, `…/design/fly-through-recipes`, `…/design/keyframes` and `…/viewers`. A longer deck goes through `deck_start`,
 `deck_page`, `deck_build` and `deck_replace`. `design_templates`, `design_apply_template`
 and `design_write` are the template tools: write a presentation as content by role and
 lay it out with a template from the catalogue.

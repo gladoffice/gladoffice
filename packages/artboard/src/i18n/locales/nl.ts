@@ -3028,12 +3028,12 @@ export default {
   Orbit: 'Omloopbaan',
   Dust: 'Lichtdeeltjes',
   // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
-  'Fly-through|fly-through': 'Scène',
-  'Fly-through mode': 'Scènemodus',
-  'Choose a fly-through': 'Kies een scène',
+  'Fly-through|fly-through': 'Fly-through',
+  'Fly-through mode': 'Fly-through mode',
+  'Choose a fly-through': 'Choose a fly-through',
   'None|fly-through kind': 'Geen',
   'Preview transition': 'Overgang bekijken',
-  'Fly-through ribbon': 'Scènebalk',
+  'Fly-through ribbon': 'Fly-through ribbon',
   'Go to stop {n}': 'Naar stoppunt {n}',
   'Drag to change the distance': 'Sleep om de afstand aan te passen',
   'Transition to stop {n}': 'Overgang naar stoppunt {n}',
@@ -3042,7 +3042,7 @@ export default {
   'Bounce|fly-through motion': 'Stuiteren',
   'Burst and reassemble|fly-through motion': 'Uiteenvallen en weer samenvoegen',
   // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
-  'The fly-through moves between slides': 'De scène beweegt bij het wisselen van dia',
+  'The fly-through moves between slides': 'The fly-through moves between slides',
   // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
   'Platformer|fly-through kind': 'Platformspel',
   'Terrain|platformer fly-through': 'Terrein',
@@ -3132,7 +3132,7 @@ export default {
   'B / W': 'B / W',
   'Black / white screen': 'Zwart / wit scherm',
   // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
-  'The fly-through moves between scenes': 'Het decor beweegt bij het wisselen van scène',
+  'The fly-through moves between scenes': 'The fly-through moves between scenes',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Sleep een onderdeel naar de scène om het te plaatsen.',
   'Pose on this scene|3D object': 'Stand in deze scène',

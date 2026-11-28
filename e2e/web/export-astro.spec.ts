@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Astro project export (docs/spec/editors/website-app.md, Export › Astro project) as the
 // browser makes it: File › Export design › Astro project (.zip) downloads the website folder
-// re-packaged, a page per page file, the stage runtime and the pictures unchanged in public/.
+// re-packaged, a page per page file, the fly-through runtime and the pictures unchanged in public/.
 import { expect, test, type FrameLocator, type Page, type TestInfo } from '@playwright/test'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -80,19 +80,19 @@ async function checkAstro(page: Page, testInfo: TestInfo, template: string) {
   return { folder, astro, text }
 }
 
-test('a stage website exports as an Astro project', async ({ page }, testInfo) => {
+test('a fly-through website exports as an Astro project', async ({ page }, testInfo) => {
   const { folder, text } = await checkAstro(page, testInfo, 'website-chair-in-the-round-g35379')
-  const runtimes = [...folder.keys()].filter((p) => /^js\/stage-[a-z0-9-]+\.js$/.test(p))
+  const runtimes = [...folder.keys()].filter((p) => /^js\/fly-through-[a-z0-9-]+\.js$/.test(p))
   expect(runtimes.length).toBeGreaterThan(0)
   const home = text('src/pages/index.astro')
-  expect(home).toMatch(/<script [^>]*src="js\/stage-[a-z0-9-]+\.js"[^>]*is:inline/)
-  expect(home).toMatch(/id="gladoffice-stage"/)
-  expect([...folder.keys()].some((p) => /^assets\/stage-1-1\.\w+$/.test(p))).toBe(true)
+  expect(home).toMatch(/<script [^>]*src="js\/fly-through-[a-z0-9-]+\.js"[^>]*is:inline/)
+  expect(home).toMatch(/id="gladoffice-fly-through"/)
+  expect([...folder.keys()].some((p) => /^assets\/fly-through-1-1\.\w+$/.test(p))).toBe(true)
 })
 
 test('a plain website exports as an Astro project', async ({ page }, testInfo) => {
   const { folder, text } = await checkAstro(page, testInfo, 'website-four-weathers-tea-room-g30406')
-  expect([...folder.keys()].some((p) => p.startsWith('js/stage-'))).toBe(false)
+  expect([...folder.keys()].some((p) => p.startsWith('js/fly-through-'))).toBe(false)
   expect(text('src/pages/index.astro')).toMatch(/<script [^>]*src="js\/site\.js"/)
   expect(text('src/styles/site.css').length).toBeGreaterThan(0)
 })

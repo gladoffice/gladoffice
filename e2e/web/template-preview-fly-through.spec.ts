@@ -13,7 +13,9 @@ for (const [id, kind] of [
   ['presentation-the-foley-room-g35375', 'road'],
   ['presentation-croissant-tasting-g35378', 'model'],
 ] as const)
-  test(`a fly-through template's preview page draws its fly-through still (${id})`, async ({ page }) => {
+  test(`a fly-through template's preview page draws its fly-through still (${id})`, async ({
+    page,
+  }) => {
     await fallbackFileApis(page)
     await page.goto(`/#/templates/${id}`)
     const preview = page.locator('.template-preview')
@@ -33,7 +35,9 @@ for (const [id, kind] of [
     if (id.startsWith('presentation-'))
       await expect(
         preview
-          .locator(`.template-preview-pages :is([data-fly-through="${kind}"], [data-fly-through-still])`)
+          .locator(
+            `.template-preview-pages :is([data-fly-through="${kind}"], [data-fly-through-still])`,
+          )
           .first(),
       ).toBeAttached()
   })

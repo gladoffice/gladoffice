@@ -156,7 +156,13 @@ export interface FixedFlyThrough extends FlyThroughBase, FixedFlyThroughFields {
 }
 export type * from './types-fly-through-fixed'
 
-export type FlyThrough = StripFlyThrough | ModelFlyThrough | RoadFlyThrough | SpaceFlyThrough | CanvasFlyThrough | FixedFlyThrough
+export type FlyThrough =
+  | StripFlyThrough
+  | ModelFlyThrough
+  | RoadFlyThrough
+  | SpaceFlyThrough
+  | CanvasFlyThrough
+  | FixedFlyThrough
 
 /** what holds a fly-through: a deck's document, a website page (docs/spec/fly-through.md) */
 export interface FlyThroughHolder {

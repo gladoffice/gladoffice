@@ -54,7 +54,9 @@ describe('the fixed camera panel', () => {
     const { container } = render(Panel, { props: { target: {}, stop: 'b' } })
     await fireEvent.click(container.querySelector('[data-fixed-pick="sun"]')!)
     // stop b lies halfway between the element at a and the key at c
-    const x = container.querySelector<HTMLInputElement>('input[data-command="fly-through.fixed.x"]')!
+    const x = container.querySelector<HTMLInputElement>(
+      'input[data-command="fly-through.fixed.x"]',
+    )!
     expect(x.value).toBe('400')
     const past = editor.past.length
     await fireEvent.blur(x, { target: { value: '500' } })

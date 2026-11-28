@@ -20,8 +20,8 @@
    * adds a scene after the selected one, the wedge on its left edge is its transition.
    */
   let { blocks, px }: { blocks: SceneBlock[]; px: (ms: number) => number } = $props()
-  /** a video with a stage plays its moves, not the scenes' transitions (fly-through.md, 2.7) */
-  const wedges = $derived(!editor.doc.stage)
+  /** a video with a fly-through plays its moves, not the scenes' transitions (fly-through.md, 2.7) */
+  const wedges = $derived(!editor.doc.flyThrough)
 
   const THUMB_H = 34
   const thumbW = $derived(Math.round((THUMB_H * editor.doc.width) / editor.doc.height))
@@ -134,7 +134,7 @@
                 width={editor.doc.width}
                 height={editor.doc.height}
                 targetWidth={thumbW}
-                stage={pageShot(editor.doc, block.page, 'still', true)}
+                flyThrough={pageShot(editor.doc, block.page, 'still', true)}
                 defer
               />
             </div>

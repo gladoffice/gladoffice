@@ -22,7 +22,8 @@ export function addFixedObject(flyThrough: FixedFlyThrough, object: FixedObject)
   return true
 }
 
-const objectOf = (flyThrough: FixedFlyThrough, id: string) => flyThrough.objects?.find((o) => o.element.id === id)
+const objectOf = (flyThrough: FixedFlyThrough, id: string) =>
+  flyThrough.objects?.find((o) => o.element.id === id)
 
 /** set an object's state at a stop (null: back to in between); false when there is no object */
 export function setFixedState(

@@ -3026,12 +3026,12 @@ export default {
   Orbit: 'Orbit',
   Dust: 'Debu bercahaya',
   // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
-  'Fly-through|fly-through': 'Panggung',
-  'Fly-through mode': 'Mode panggung',
-  'Choose a fly-through': 'Pilih panggung',
+  'Fly-through|fly-through': 'Fly-through',
+  'Fly-through mode': 'Fly-through mode',
+  'Choose a fly-through': 'Choose a fly-through',
   'None|fly-through kind': 'Tidak ada',
   'Preview transition': 'Pratinjau transisi',
-  'Fly-through ribbon': 'Bilah panggung',
+  'Fly-through ribbon': 'Fly-through ribbon',
   'Go to stop {n}': 'Ke titik henti {n}',
   'Drag to change the distance': 'Seret untuk mengubah jarak',
   'Transition to stop {n}': 'Transisi ke titik henti {n}',
@@ -3040,7 +3040,7 @@ export default {
   'Bounce|fly-through motion': 'Memantul',
   'Burst and reassemble|fly-through motion': 'Pecah lalu menyatu kembali',
   // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
-  'The fly-through moves between slides': 'Panggung bergerak saat berganti slide',
+  'The fly-through moves between slides': 'The fly-through moves between slides',
   // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
   'Platformer|fly-through kind': 'Gim platform',
   'Terrain|platformer fly-through': 'Medan',
@@ -3130,7 +3130,7 @@ export default {
   'B / W': 'B / W',
   'Black / white screen': 'Layar hitam / putih',
   // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
-  'The fly-through moves between scenes': 'Panggung bergerak saat berganti adegan',
+  'The fly-through moves between scenes': 'The fly-through moves between scenes',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Seret satu komponen ke adegan untuk menempatkannya.',
   'Pose on this scene|3D object': 'Pose pada adegan ini',
@@ -3272,7 +3272,8 @@ export default {
   'Picture…|canvas decoration': 'Gambar…',
   'Lift|canvas decoration': 'Tinggi di atas bidang',
   'Remove|canvas decoration': 'Hapus',
-  'Move the selected elements onto the plane|canvas fly-through': 'Pindahkan elemen terpilih ke bidang',
+  'Move the selected elements onto the plane|canvas fly-through':
+    'Pindahkan elemen terpilih ke bidang',
   'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through':
     'Seret panel dan dekorasi di peta. Tarik pegangan sudut untuk mengubah ukuran atau pegangan bulat untuk memutar.',
   'Canvas map|canvas fly-through': 'Peta kanvas',
@@ -3287,7 +3288,8 @@ export default {
   "the plane's lean|fly-through pptx loss": 'kemiringan bidang',
   "the decorations' lift|fly-through pptx loss": 'ketinggian dekorasi di atas bidang',
   // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
-  'the camera flight between the boards|fly-through pptx loss': 'lintasan terbang kamera antarpanel',
+  'the camera flight between the boards|fly-through pptx loss':
+    'lintasan terbang kamera antarpanel',
   "the 3D objects' moves|fly-through pptx loss": 'gerakan objek 3D',
   'the sky, stars and clouds in motion|fly-through pptx loss': 'gerak langit, bintang, dan awan',
   'the flights over the globe|fly-through pptx loss': 'lintasan terbang di atas Bumi',

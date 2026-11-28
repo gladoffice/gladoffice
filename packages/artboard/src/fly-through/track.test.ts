@@ -6,7 +6,11 @@ import { moveDuration, moveT, scrollT, worldAt } from './driver'
 
 const frame = { width: 1920, height: 1080 }
 const refs = (...ids: string[]) => ids.map((id) => ({ id }))
-const strip = (stops: FlyThrough['stops'] = {}): FlyThrough => ({ kind: 'strip', theme: 'meadow', stops })
+const strip = (stops: FlyThrough['stops'] = {}): FlyThrough => ({
+  kind: 'strip',
+  theme: 'meadow',
+  stops,
+})
 
 describe('fly-through track', () => {
   it("the track puts each stop at the sum of the gaps before it, with each kind's defaults", () => {

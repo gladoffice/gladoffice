@@ -514,7 +514,7 @@
       },
       "additionalProperties": false
     },
-    "stage": {
+    "flyThrough": {
       "oneOf": [
         {
           "type": "object",
@@ -5842,7 +5842,7 @@
           "additionalProperties": false,
           "minProperties": 1
         },
-        "stage": {
+        "flyThrough": {
           "oneOf": [
             {
               "type": "object",

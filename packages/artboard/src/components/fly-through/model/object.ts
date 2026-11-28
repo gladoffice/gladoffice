@@ -5,7 +5,13 @@
 import { editor } from '../../../store/editorStore.svelte'
 import type { ArtboardDocument } from '../../../types'
 import type { ModelPose, ModelFlyThrough, FlyThroughStop } from '../../../types-fly-through'
-import { setFlyThrough, setFlyThroughStop, flyThroughOf, flyThroughStops, type FlyThroughTarget } from '../../../fly-through/edit'
+import {
+  setFlyThrough,
+  setFlyThroughStop,
+  flyThroughOf,
+  flyThroughStops,
+  type FlyThroughTarget,
+} from '../../../fly-through/edit'
 import { flyThroughTrack, type Track } from '../../../fly-through/track'
 import { stopPoses } from '../../../fly-through/model/motion'
 

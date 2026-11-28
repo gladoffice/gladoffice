@@ -42,7 +42,10 @@ function deck(): ArtboardDocument {
   return doc
 }
 const trackOf = (doc: ArtboardDocument) =>
-  flyThroughTrack(flyThroughOf(doc)!, flyThroughStops(doc), { width: doc.width, height: doc.height })
+  flyThroughTrack(flyThroughOf(doc)!, flyThroughStops(doc), {
+    width: doc.width,
+    height: doc.height,
+  })
 
 beforeEach(() => {
   clearPosterCache()

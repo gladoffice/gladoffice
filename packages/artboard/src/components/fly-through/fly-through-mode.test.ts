@@ -53,7 +53,11 @@ const page = (id: string, more: Partial<Page> = {}): Page => ({ ...createPage(),
 /** a deck of `pages` (with `fly-through`), opened at slide 1 */
 async function openDeck(pages: Page[], flyThrough?: FlyThrough) {
   await openEditor([], { kind: 'deck', width: W, height: H })
-  editor.loadDoc({ ...editor.doc, pages, ...(flyThrough ? { flyThrough } : {}) } as ArtboardDocument)
+  editor.loadDoc({
+    ...editor.doc,
+    pages,
+    ...(flyThrough ? { flyThrough } : {}),
+  } as ArtboardDocument)
   flushSync()
 }
 
@@ -63,7 +67,11 @@ async function enterFlyThrough() {
   await settle()
 }
 
-const strip = (stops: FlyThrough['stops'] = {}): FlyThrough => ({ kind: 'strip', theme: 'meadow', stops })
+const strip = (stops: FlyThrough['stops'] = {}): FlyThrough => ({
+  kind: 'strip',
+  theme: 'meadow',
+  stops,
+})
 
 describe('the Fly-through toggle', () => {
   it('the Fly-through toggle shows for decks, videos and website pages only', async () => {
@@ -213,9 +221,9 @@ describe('the ribbon', () => {
     document.querySelector<HTMLElement>('[data-fly-through-marker="s2"]')!.click()
     flushSync()
     expect(flyThroughView.section).toBe('s2')
-    expect(document.querySelector('[data-fly-through-marker="s2"]')!.getAttribute('aria-current')).toBe(
-      'step',
-    )
+    expect(
+      document.querySelector('[data-fly-through-marker="s2"]')!.getAttribute('aria-current'),
+    ).toBe('step')
     // the fly-through is the page's, and the panel edits it
     await shown(`[data-fly-through-panel="strip"][data-page="${pageId}"][data-stop="s2"]`)
   })

@@ -33,7 +33,9 @@
   let { target, stop }: { target: FlyThroughTarget; stop: string | undefined } = $props()
 
   const canvas = $derived(canvasOf(editor.doc, target))
-  const track = $derived(canvas && flyThroughTrack(canvas, flyThroughStops(editor.doc, target), editor.doc))
+  const track = $derived(
+    canvas && flyThroughTrack(canvas, flyThroughStops(editor.doc, target), editor.doc),
+  )
   const deck = $derived(target.page === undefined)
   const boardId = $derived(
     canvasMap.pick && 'board' in canvasMap.pick ? canvasMap.pick.board : stop,

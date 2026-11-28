@@ -8,7 +8,12 @@ import { newNotes } from '../export/glad-files'
 import { readGlad, writeGlad } from '../export/glad-package'
 import { createDocument, createPage, createShape, docFromTemplate } from '../utils/factory'
 import type { ArtboardDocument, Template } from '../types'
-import type { FixedFlyThrough, SpaceFlyThrough, FlyThroughBackLayer, StripFlyThrough } from '../types-fly-through'
+import type {
+  FixedFlyThrough,
+  SpaceFlyThrough,
+  FlyThroughBackLayer,
+  StripFlyThrough,
+} from '../types-fly-through'
 
 const ID = 'https://gladoffice.com/schema/glad.json'
 const ajv = new Ajv2020({ strict: true, allowUnionTypes: true })

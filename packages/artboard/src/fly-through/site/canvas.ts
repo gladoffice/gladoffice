@@ -16,7 +16,11 @@ setCanvasArt({ svg: (d) => art[d.element.id] ?? '' })
  * The kind as the runtime plays it: the live layer and the planes. The export brings every
  * stop's still as a picture, so the runtime makes none and leaves the SVG stills out (10.5).
  */
-const kind: FlyThroughKindModule = { mount: mountCanvas, planes: canvasPlanes, still: async () => '' }
+const kind: FlyThroughKindModule = {
+  mount: mountCanvas,
+  planes: canvasPlanes,
+  still: async () => '',
+}
 
 // the background layers ride the scroll timeline where there is one (12.6), when the page runs
 // js/fly-through-layers.js before this runtime

@@ -38,7 +38,8 @@ export function setSpaceGl(load: LoadGl, maps?: LoadMaps): void {
   if (maps) loadMaps = maps
 }
 
-const asSpace = (flyThrough: FlyThrough): SpaceFlyThrough => (flyThrough.kind === 'space' ? flyThrough : { kind: 'space' })
+const asSpace = (flyThrough: FlyThrough): SpaceFlyThrough =>
+  flyThrough.kind === 'space' ? flyThrough : { kind: 'space' }
 
 /** the fly-through the 3D scene draws: under background layers, no sky dome (the layers are the sky) */
 const glFlyThrough = (flyThrough: SpaceFlyThrough): SpaceFlyThrough =>
@@ -53,7 +54,12 @@ const FACES = 6
 
 const FILL = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
 
-function mount(host: HTMLElement, flyThrough: FlyThrough, track: Track, frame: FlyThroughFrame): FlyThroughLayer {
+function mount(
+  host: HTMLElement,
+  flyThrough: FlyThrough,
+  track: Track,
+  frame: FlyThroughFrame,
+): FlyThroughLayer {
   const doc = host.ownerDocument
   const canvas = doc.createElement('canvas')
   canvas.style.cssText = FILL
@@ -81,7 +87,9 @@ function mount(host: HTMLElement, flyThrough: FlyThrough, track: Track, frame: F
     backLayers = part.bindLayers(
       host,
       placed,
-      part.perT(placed, (t) => spaceLayerMatrices(flyThrough, track, placed, t, { light: frame.light })),
+      part.perT(placed, (t) =>
+        spaceLayerMatrices(flyThrough, track, placed, t, { light: frame.light }),
+      ),
     )
   }
   let gl: SpaceGl | null = null
@@ -302,7 +310,11 @@ async function still(
     const box = document.createElement('div')
     try {
       const [m, maps] = await Promise.all([loadGl(), loadMaps()])
-      const gl = await m.spaceGl(box, glFlyThrough(space), track, px, { pixelRatio: 1, light, maps })
+      const gl = await m.spaceGl(box, glFlyThrough(space), track, px, {
+        pixelRatio: 1,
+        light,
+        maps,
+      })
       gl.draw(t)
       ctx.drawImage(gl.canvas, 0, 0, px.width, px.height)
       gl.dispose()

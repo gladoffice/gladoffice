@@ -19,8 +19,15 @@ const UNITS = 1000
 export const MODEL_OBJECT = 'model'
 
 /** the 3D object as a space, every stop seen from the fixed camera */
-export function spaceOfModel(model: ModelFlyThrough, track: Track): { flyThrough: SpaceFlyThrough; track: Track } {
-  const view = { eye: [0, 0, 0], target: [0, 0, -1], fov: FLY_THROUGH_FOV } as FlyThroughStop['view']
+export function spaceOfModel(
+  model: ModelFlyThrough,
+  track: Track,
+): { flyThrough: SpaceFlyThrough; track: Track } {
+  const view = {
+    eye: [0, 0, 0],
+    target: [0, 0, -1],
+    fov: FLY_THROUGH_FOV,
+  } as FlyThroughStop['view']
   const stops: Record<string, FlyThroughStop> = {}
   const mapped: Track = {
     ...track,

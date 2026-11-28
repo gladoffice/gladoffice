@@ -83,7 +83,7 @@ const keptSound = (v: unknown) => isEffectSound(v) || isCatalogName(v)
  * two branches differ. A deck's `layouts` go when its master pages hold them (the reader
  * derives them: `layoutOfPage`). */
 export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
-  const { createdAt: _c, updatedAt: _u, unknownStage: _s, fonts, info, layouts, ...rest } = doc
+  const { createdAt: _c, updatedAt: _u, unknownFlyThrough: _s, fonts, info, layouts, ...rest } = doc
   return omitDefaults({
     ...rest,
     ...(layouts && !hasLayoutPages(doc) ? { layouts } : {}),
@@ -1009,7 +1009,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     })
     if (!ok || !masters.length) delete raw.masters
   }
-  sanitizeFlyThroughs(doc) // the deck's or website pages' stages (docs/spec/fly-through.md, 1)
+  sanitizeFlyThroughs(doc) // the deck's or website pages' fly-throughs (docs/spec/fly-through.md, 1)
   for (const page of [...doc.pages, ...(doc.masters ?? []).map((m) => m.page)]) {
     const p = page as unknown as Record<string, unknown>
     if (!validFill(p.background)) p.background = '#ffffff'
@@ -1059,10 +1059,10 @@ function sanitizeExtras(doc: ArtboardDocument) {
     sanitizeLayout(page as unknown as Record<string, unknown>, 'page')
     visit(page.elements)
   }
-  // a canvas stage's decorations and a fixed camera's scene objects are elements too
+  // a canvas fly-through's decorations and a fixed camera's scene objects are elements too
   // (docs/spec/fly-through.md, 10.1 and 13.1)
-  for (const { stage } of [doc, ...doc.pages]) {
-    const kept = flyThroughElements(stage, (el) => elementProblem(el) === null)
+  for (const { flyThrough } of [doc, ...doc.pages]) {
+    const kept = flyThroughElements(flyThrough, (el) => elementProblem(el) === null)
     if (kept.length) visit(kept)
   }
 }

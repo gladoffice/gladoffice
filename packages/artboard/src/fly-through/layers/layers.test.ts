@@ -2,7 +2,12 @@
 // The background layers (docs/spec/fly-through.md, 12): the reader, the layout, each kind's
 // matrix, the shared lift mapping, the light mode, the Fixed camera's drift and the order.
 import { describe, expect, it } from 'vitest'
-import type { CanvasFlyThrough, SpaceFlyThrough, FlyThroughBackLayer, StripFlyThrough } from '../../types-fly-through'
+import type {
+  CanvasFlyThrough,
+  SpaceFlyThrough,
+  FlyThroughBackLayer,
+  StripFlyThrough,
+} from '../../types-fly-through'
 import { flyThroughTrack } from '../track'
 import { cameraAt, canvasTransform } from '../canvas/camera'
 import { canvasLayerMatrix, canvasLayerMatrices, canvasLayers } from '../canvas/back'
@@ -254,7 +259,11 @@ describe('each kind moves its layers', () => {
 
 describe('stills', () => {
   it("a strip's and a canvas's still include the layers", async () => {
-    const strip: StripFlyThrough = { kind: 'strip', theme: 'park', layers: [{ colors: ['#123456'] }] }
+    const strip: StripFlyThrough = {
+      kind: 'strip',
+      theme: 'park',
+      layers: [{ colors: ['#123456'] }],
+    }
     const track = flyThroughTrack(strip, STOPS, FRAME)
     const scene = stripScene(strip, track)
     expect(stillSvg(scene, stripShot(scene, 0, 0), FRAME)).toContain('stop-color="#123456"')

@@ -10,7 +10,11 @@ import type { VideoFlyThrough } from './fly-through-frames'
  * The fly-through at `t` as a picture of the page's frame (page px) at `scale` output px per page
  * px: the kind's still, drawn on the page (a still may need the DOM or WebGL)
  */
-export async function flyThroughPicture(vs: VideoFlyThrough, t: number, scale: number): Promise<Picture> {
+export async function flyThroughPicture(
+  vs: VideoFlyThrough,
+  t: number,
+  scale: number,
+): Promise<Picture> {
   const { width, height } = vs.track
   const kind = await loadFlyThroughKindWithArt(vs.flyThrough.kind)
   const url = await kind.still(vs.flyThrough, vs.track, t, { width, height })

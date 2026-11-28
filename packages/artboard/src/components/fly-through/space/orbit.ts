@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Box3, MathUtils, Matrix4, Vector3, type Object3D } from 'three'
 import type { Transform } from '@gladoffice/scene3d-core/view'
-import { setFlyThrough, setFlyThroughStop, flyThroughOf, type FlyThroughTarget } from '../../../fly-through/edit'
+import {
+  setFlyThrough,
+  setFlyThroughStop,
+  flyThroughOf,
+  type FlyThroughTarget,
+} from '../../../fly-through/edit'
 import { spaceUnitPx } from '../../../fly-through/space/planes'
 import { SPACE_FOV } from '../../../fly-through/space/resolve'
 import type { TrackStop } from '../../../fly-through/track'

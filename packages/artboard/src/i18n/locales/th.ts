@@ -2954,12 +2954,12 @@ export default {
   Orbit: 'วงโคจร',
   Dust: 'ละอองแสง',
   // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
-  'Fly-through|fly-through': 'ฉาก',
-  'Fly-through mode': 'โหมดฉาก',
-  'Choose a fly-through': 'เลือกฉาก',
+  'Fly-through|fly-through': 'Fly-through',
+  'Fly-through mode': 'Fly-through mode',
+  'Choose a fly-through': 'Choose a fly-through',
   'None|fly-through kind': 'ไม่มี',
   'Preview transition': 'ดูตัวอย่างการเปลี่ยน',
-  'Fly-through ribbon': 'แถบฉาก',
+  'Fly-through ribbon': 'Fly-through ribbon',
   'Go to stop {n}': 'ไปยังจุดหยุด {n}',
   'Drag to change the distance': 'ลากเพื่อปรับระยะห่าง',
   'Transition to stop {n}': 'การเปลี่ยนไปยังจุดหยุด {n}',
@@ -2968,7 +2968,7 @@ export default {
   'Bounce|fly-through motion': 'เด้ง',
   'Burst and reassemble|fly-through motion': 'แตกกระจายแล้วประกอบใหม่',
   // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
-  'The fly-through moves between slides': 'ฉากจะเคลื่อนที่เมื่อเปลี่ยนสไลด์',
+  'The fly-through moves between slides': 'The fly-through moves between slides',
   // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
   'Platformer|fly-through kind': 'เกมแพลตฟอร์ม',
   'Terrain|platformer fly-through': 'ภูมิประเทศ',
@@ -3056,7 +3056,7 @@ export default {
   'B / W': 'B / W',
   'Black / white screen': 'หน้าจอดำ / ขาว',
   // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
-  'The fly-through moves between scenes': 'ฉากต่อเนื่องจะเคลื่อนที่เมื่อเปลี่ยนฉากวิดีโอ',
+  'The fly-through moves between scenes': 'The fly-through moves between scenes',
   'Drag a piece onto the scene to place it.|platformer palette': 'ลากชิ้นส่วนไปวางบนฉาก',
   'Pose on this scene|3D object': 'ท่าจัดวางบนฉากนี้',
   'Move to this scene|3D object': 'การเคลื่อนเข้าสู่ฉากนี้',
@@ -3196,14 +3196,16 @@ export default {
   'Picture…|canvas decoration': 'รูปภาพ…',
   'Lift|canvas decoration': 'ความสูงเหนือระนาบ',
   'Remove|canvas decoration': 'นำออก',
-  'Move the selected elements onto the plane|canvas fly-through': 'ย้ายองค์ประกอบที่เลือกไปยังระนาบ',
+  'Move the selected elements onto the plane|canvas fly-through':
+    'ย้ายองค์ประกอบที่เลือกไปยังระนาบ',
   'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through':
     'ลากแผ่นภาพและของตกแต่งบนแผนที่ ลากจุดจับที่มุมเพื่อปรับขนาด หรือจุดจับกลมเพื่อหมุน',
   'Canvas map|canvas fly-through': 'แผนที่แคนวาส',
   'Scale|canvas map': 'ปรับขนาด',
   'Turn|canvas map': 'หมุน',
   // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
-  'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint จะไม่เก็บรายการต่อไปนี้: {list}',
+  'PowerPoint leaves out: {list}|fly-through pptx notice':
+    'PowerPoint จะไม่เก็บรายการต่อไปนี้: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'การเดินและการกระโดดของตัวละครหลัก',
   'the parallax layers|fly-through pptx loss': 'เลเยอร์พารัลแลกซ์',
   'the flight along the road|fly-through pptx loss': 'การบินของกล้องตามแนวถนน',

@@ -21,7 +21,11 @@
   import { assetUrl } from '../../../fly-through/strip/assets'
   import { STRIP_THEMES, type StripTheme } from '../../../fly-through/strip/themes'
   import { editor } from '../../../store/editorStore.svelte'
-  import type { CanvasFlyThrough, FlyThrough, FlyThroughBackLayer } from '../../../types-fly-through'
+  import type {
+    CanvasFlyThrough,
+    FlyThrough,
+    FlyThroughBackLayer,
+  } from '../../../types-fly-through'
   import { errorToast } from '../../overlays.svelte'
   import { flyThroughView } from '../state.svelte'
   import { libraryAssets, readAsset } from '../strip/library'
@@ -113,7 +117,10 @@
     menu = null
   }
 
-  async function load(name: string, prepare: (before: FlyThrough) => Promise<(draft: FlyThrough) => void>) {
+  async function load(
+    name: string,
+    prepare: (before: FlyThrough) => Promise<(draft: FlyThrough) => void>,
+  ) {
     const where = target
     const before = flyThrough
     if (!before) return
@@ -315,7 +322,9 @@
       <button type="button" onclick={() => fileInput?.click()}
         >{t('Picture from a file…|fly-through layer')}</button
       >
-      <button type="button" onclick={() => (menu = 'gradient')}>{t('Gradient|fly-through layer')}</button>
+      <button type="button" onclick={() => (menu = 'gradient')}
+        >{t('Gradient|fly-through layer')}</button
+      >
       <button type="button" onclick={() => (menu = 'pieces')}
         >{t('Theme pieces|fly-through layer')}</button
       >

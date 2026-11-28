@@ -72,14 +72,14 @@
   const pages = $derived(template?.pages ?? [])
   const kind = $derived(docKindFor(meta.category))
   /**
-   * a stage template's pages with their stage still (fly-through.md, 2.3); the stage's code
+   * a fly-through template's pages with their fly-through still (fly-through.md, 2.3); the fly-through's code
    * loads only for a template with one
    */
   let shotOf = $state.raw<((p: Page, light?: boolean) => FlyThroughShot | undefined) | null>(null)
   $effect(() => {
     const shown = template
     shotOf = null
-    if (!shown || !(shown.stage || shown.pages.some((p) => p.stage))) return
+    if (!shown || !(shown.flyThrough || shown.pages.some((p) => p.flyThrough))) return
     const k = kind
     void import('../fly-through/shot').then(({ templateShot }) => {
       if (template === shown) shotOf = (p, light) => templateShot(shown, k, p, light)
@@ -173,7 +173,7 @@
               width={template.width}
               height={pageHeight(template, currentPage)}
               targetWidth={stageW}
-              stage={shotOf?.(currentPage!)}
+              flyThrough={shotOf?.(currentPage!)}
               hints
             />
           </div>
@@ -184,7 +184,7 @@
               width={template.width}
               height={template.height}
               targetWidth={fitW}
-              stage={shotOf?.(currentPage!)}
+              flyThrough={shotOf?.(currentPage!)}
               hints
             />
           </div>
@@ -208,7 +208,7 @@
                 width={template.width}
                 height={template.height}
                 targetWidth={template.width >= template.height ? 72 : 44}
-                stage={shotOf?.(p, true)}
+                flyThrough={shotOf?.(p, true)}
               />
             </button>
           {/each}

@@ -66,11 +66,11 @@
   const deck = $derived(kind === 'deck')
   /** the accent follows the kind of document (theme.css): Website & App share one */
   const accentKind = $derived(kind === 'app' ? 'site' : kind)
-  /** Stage mode (docs/spec/fly-through.md, 4.1): a deck's, a video's or a website page's */
-  const staging = $derived(
-    ui.stage && (docHoldsFlyThrough(editor.doc) || kind === 'site') && !editor.masterView,
+  /** Fly-through mode (docs/spec/fly-through.md, 4.1): a deck's, a video's or a website page's */
+  const flyThroughModeOpen = $derived(
+    ui.flyThrough && (docHoldsFlyThrough(editor.doc) || kind === 'site') && !editor.masterView,
   )
-  const stageMode = () => import('./components/fly-through/index')
+  const flyThroughMode = () => import('./components/fly-through/index')
 
   // the panes never take the canvas: the room each may show in, from the measured window
   // (docs/spec/editors.md, Resizable panes)
@@ -163,7 +163,8 @@
               />{:else if deck && ui.outline}<LazyPart
                 part={lazyParts.outline}
               />{:else}<CanvasViewport />{/if}
-            {#if staging}{#await stageMode() then stage}<stage.StageCanvas />{/await}{/if}
+            {#if flyThroughModeOpen}{#await flyThroughMode() then flyThrough}<flyThrough.FlyThroughCanvas
+                />{/await}{/if}
             {#if ui.find}<LazyPart part={lazyParts.find} />{/if}
             {#if ui.pen}<LazyPart part={lazyParts.pen} />{/if}
             <!-- a video's preview stage over the canvas (loaded only for a video) -->
@@ -172,7 +173,7 @@
             {/if}
           </div>
           {#if annotate.active}<LazyPart part={lazyParts.annotate} side={!narrow.current} />{/if}
-          {#if staging}{#await stageMode() then stage}<stage.StageMode
+          {#if flyThroughModeOpen}{#await flyThroughMode() then flyThrough}<flyThrough.FlyThroughMode
                 narrow={narrow.current}
               />{/await}{/if}
         </div>
@@ -185,11 +186,13 @@
         {/if}
         {#if deck}
           {#if narrow.current && !ui.railCollapsed}<PagesBar />{/if}
-          {#if staging}{#await stageMode() then stage}<stage.StageRibbon />{/await}
+          {#if flyThroughModeOpen}{#await flyThroughMode() then flyThrough}<flyThrough.FlyThroughRibbon
+              />{/await}
           {:else if !editor.masterView}<NotesPane {kind} />{/if}
         {:else}
           <!-- a website page's ribbon is its sections; the pages bar still picks the page -->
-          {#if staging}{#await stageMode() then stage}<stage.StageRibbon />{/await}{/if}
+          {#if flyThroughModeOpen}{#await flyThroughMode() then flyThrough}<flyThrough.FlyThroughRibbon
+              />{/await}{/if}
           {#if !ui.pagesFolded(kind === 'video')}<PagesBar />{/if}
         {/if}
         <StatusBar />

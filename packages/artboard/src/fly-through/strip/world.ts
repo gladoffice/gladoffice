@@ -86,7 +86,8 @@ export interface StripScene {
   hero: { art: HeroArt; h: number } | null
 }
 
-const svgOf = (flyThrough: StripFlyThrough, id: string | undefined) => (id ? flyThrough.assets?.[id] : undefined)
+const svgOf = (flyThrough: StripFlyThrough, id: string | undefined) =>
+  id ? flyThrough.assets?.[id] : undefined
 
 /** a piece's drawn size on a frame `H` tall (to centre a dropped piece on the pointer) */
 export function pieceSize(
@@ -184,14 +185,17 @@ export function stripScene(flyThrough: StripFlyThrough, track: Track): StripScen
   const range = (f: number): [number, number] => [min * f - W * 0.1, (max - W) * f + W * 1.1]
 
   // the hero first: its height measures the jumps
-  const heroSvg = flyThrough.hero === null ? undefined : svgOf(flyThrough, flyThrough.hero?.asset ?? theme.hero)
+  const heroSvg =
+    flyThrough.hero === null ? undefined : svgOf(flyThrough, flyThrough.hero?.asset ?? theme.hero)
   if (heroSvg) {
     const art = heroArt(heroSvg)
     let h: number
     if (art.pixel) {
       // drawn in the world's own pixels; a set height in whole multiples of them
       const unit = art.tall * scale
-      h = flyThrough.hero?.height ? Math.max(1, Math.round(flyThrough.hero.height / unit)) * unit : unit
+      h = flyThrough.hero?.height
+        ? Math.max(1, Math.round(flyThrough.hero.height / unit)) * unit
+        : unit
     } else h = flyThrough.hero?.height ?? 0.22 * H
     scene.hero = { art, h }
   }

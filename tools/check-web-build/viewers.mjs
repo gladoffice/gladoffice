@@ -93,13 +93,13 @@ export const decoderFile =
 
 /**
  * The 3D model element of Design and Slides (scene3d-embed.md, Budgets) and the 3D object
- * stage (fly-through.md, 3.2 and 7): three.js, core, the 3D editor's model library
+ * fly-through (fly-through.md, 3.2 and 7): three.js, core, the 3D editor's model library
  * (apps/scene3d, its catalogue), the element's drawing, live view, insert, linked-tab and
- * website modules and the stage's model kind load on use, so none is in the initial shell
+ * website modules and the fly-through's model kind load on use, so none is in the initial shell
  * or in Design's or Slides' first open.
  */
 const model3dLazyModule =
-  /node_modules\/three\/|packages\/scene3d-core\/src\/|apps\/scene3d\/src\/|packages\/model-library\/|packages\/artboard\/src\/(?:model3d\/(?:(?:draw|live|insert|linked)\.ts$|site\/)|stage\/model\/)/
+  /node_modules\/three\/|packages\/scene3d-core\/src\/|apps\/scene3d\/src\/|packages\/model-library\/|packages\/artboard\/src\/(?:model3d\/(?:(?:draw|live|insert|linked)\.ts$|site\/)|fly-through\/model\/)/
 
 const isVideoPanel = (id) =>
   /packages\/artboard\/src\/components\/video\//.test(id.replaceAll('\\', '/'))

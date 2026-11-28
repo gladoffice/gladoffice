@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A picture's pixel size from its first bytes, without decoding it (the critic's checks and
-// the stage's background layers read it; string and byte tests only, Node-safe).
+// the fly-through's background layers read it; string and byte tests only, Node-safe).
 
 /** A picture's size from its data URL header (PNG, JPEG, GIF, WebP); undefined otherwise. */
 export function pictureHeaderSize(src: string): { width: number; height: number } | undefined {

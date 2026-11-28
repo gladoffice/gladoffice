@@ -28,7 +28,11 @@ const FLY_THROUGH_CSS =
   '.gladoffice-fly-through-backdrop>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}'
 
 /** a space's body maps for the runtime (`./space-assets`, loaded only for a space) */
-async function assetsOf(flyThrough: FlyThrough, single: boolean, out: Map<string, string | Uint8Array>) {
+async function assetsOf(
+  flyThrough: FlyThrough,
+  single: boolean,
+  out: Map<string, string | Uint8Array>,
+) {
   if (flyThrough.kind !== 'space' || !flyThrough.objects?.some((o) => o.body)) return {}
   const assets = await (await import('./space-assets')).spaceAssets(flyThrough, single, out)
   return assets ? { assets } : {}

@@ -203,7 +203,9 @@ export async function spaceGl(
     }
     const next = (
       await Promise.all(
-        (flyThrough.objects ?? []).map((o) => loadObject(o, flyThrough.seed ?? 1, bodies).catch(() => null)),
+        (flyThrough.objects ?? []).map((o) =>
+          loadObject(o, flyThrough.seed ?? 1, bodies).catch(() => null),
+        ),
       )
     ).filter((l): l is Loaded => l !== null)
     for (const l of loaded) {

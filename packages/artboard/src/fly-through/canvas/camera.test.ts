@@ -24,7 +24,10 @@ const track = (flyThrough: CanvasFlyThrough) => {
 
 describe('canvas camera', () => {
   it('a board without a place lies below the previous one, and the first fills the frame', () => {
-    const flyThrough: CanvasFlyThrough = { kind: 'canvas', boards: { b: { x: 4000, y: 200, scale: 2 } } }
+    const flyThrough: CanvasFlyThrough = {
+      kind: 'canvas',
+      boards: { b: { x: 4000, y: 200, scale: 2 } },
+    }
     const boards = canvasBoards(flyThrough, track(flyThrough))
     expect(boards[0]).toMatchObject({ x: 960, y: 540, rotation: 0, scale: 1 })
     expect(boards[1]).toMatchObject({ x: 4000, y: 200, scale: 2 })
@@ -204,7 +207,10 @@ describe('canvas camera', () => {
   }, 120_000)
 
   it("a host's own track of the same stops finds the fly-through its still was drawn with", () => {
-    const flyThrough: CanvasFlyThrough = { kind: 'canvas', boards: { a: { x: 0, y: 0, rotation: 30 } } }
+    const flyThrough: CanvasFlyThrough = {
+      kind: 'canvas',
+      boards: { a: { x: 0, y: 0, rotation: 30 } },
+    }
     track(flyThrough)
     const own = flyThroughTrack(flyThrough, refs, frame)
     expect(canvasPlanes(own, 0)[0]!.transform).toBe(

@@ -3053,12 +3053,12 @@ export default {
   Orbit: 'Orbite',
   Dust: 'Poussière lumineuse',
   // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
-  'Fly-through|fly-through': 'Scène',
-  'Fly-through mode': 'Mode Scène',
-  'Choose a fly-through': 'Choisir une scène',
+  'Fly-through|fly-through': 'Fly-through',
+  'Fly-through mode': 'Fly-through mode',
+  'Choose a fly-through': 'Choose a fly-through',
   'None|fly-through kind': 'Aucune',
   'Preview transition': 'Aperçu de la transition',
-  'Fly-through ribbon': 'Bandeau de la scène',
+  'Fly-through ribbon': 'Fly-through ribbon',
   'Go to stop {n}': 'Aller à l’arrêt {n}',
   'Drag to change the distance': 'Faire glisser pour régler la distance',
   'Transition to stop {n}': 'Transition vers l’arrêt {n}',
@@ -3067,7 +3067,7 @@ export default {
   'Bounce|fly-through motion': 'Rebond',
   'Burst and reassemble|fly-through motion': 'Éclatement puis reconstitution',
   // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
-  'The fly-through moves between slides': 'La scène se déplace d’une diapositive à l’autre',
+  'The fly-through moves between slides': 'The fly-through moves between slides',
   // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
   'Platformer|fly-through kind': 'Jeu de plateformes',
   'Terrain|platformer fly-through': 'Terrain',
@@ -3157,7 +3157,7 @@ export default {
   'B / W': 'B / W',
   'Black / white screen': 'Écran noir / blanc',
   // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
-  'The fly-through moves between scenes': 'Le plateau se déplace d’une scène à l’autre',
+  'The fly-through moves between scenes': 'The fly-through moves between scenes',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Faites glisser une pièce dans la scène pour la placer.',
   'Pose on this scene|3D object': 'Pose dans cette scène',
@@ -3310,7 +3310,8 @@ export default {
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint omet : {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'la marche et les sauts du personnage',
   'the parallax layers|fly-through pptx loss': 'les calques de parallaxe',
-  'the flight along the road|fly-through pptx loss': 'le déplacement de la caméra le long de la route',
+  'the flight along the road|fly-through pptx loss':
+    'le déplacement de la caméra le long de la route',
   'the bounce and burst moves|fly-through pptx loss': 'les mouvements de rebond et d’éclatement',
   "the plane's lean|fly-through pptx loss": 'l’inclinaison du plan',
   "the decorations' lift|fly-through pptx loss": 'le relief des décorations',

@@ -16,6 +16,7 @@ interface HasFlyThrough {
  */
 export function flyThroughLooks(template: HasFlyThrough & { pages: HasFlyThrough[] }): string[] {
   const kinds = new Set<string>()
-  for (const { flyThrough } of [template, ...template.pages]) if (flyThrough) kinds.add(flyThrough.kind)
+  for (const { flyThrough } of [template, ...template.pages])
+    if (flyThrough) kinds.add(flyThrough.kind)
   return [...kinds].map(flyThroughLookId)
 }

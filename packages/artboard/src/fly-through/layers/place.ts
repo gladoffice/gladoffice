@@ -277,8 +277,11 @@ export function standingLayers(
   frame: { width: number; height: number },
   margin = 0.1,
 ): PlacedLayer[] {
-  return placeLayers(flyThrough.layers, flyThrough.assets, { ...frame, seed: flyThrough.seed }, () =>
-    coverageOf([IDENTITY], frame, margin),
+  return placeLayers(
+    flyThrough.layers,
+    flyThrough.assets,
+    { ...frame, seed: flyThrough.seed },
+    () => coverageOf([IDENTITY], frame, margin),
   )
 }
 

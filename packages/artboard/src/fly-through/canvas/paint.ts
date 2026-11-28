@@ -95,7 +95,9 @@ export function canvasNodes(
     })
   }
   out.sort((a, b) => b.card!.scale - a.card!.scale)
-  const decorations = [...(flyThrough.decorations ?? [])].sort((a, b) => (a.lift ?? 0) - (b.lift ?? 0))
+  const decorations = [...(flyThrough.decorations ?? [])].sort(
+    (a, b) => (a.lift ?? 0) - (b.lift ?? 0),
+  )
   for (const d of decorations) {
     const el = d.element
     out.push({
@@ -244,7 +246,8 @@ export async function canvasSvg(
     body.push(`<g ${at}${filter}>${sizedSvg(markup, box.width, box.height)}</g>`)
   }
   if (plane) body.push(layerAt(true))
-  const css = draw?.css && flyThrough.decorations?.length ? await draw.css(flyThrough.decorations) : ''
+  const css =
+    draw?.css && flyThrough.decorations?.length ? await draw.css(flyThrough.decorations) : ''
   const style = css ? `<style>${css}</style>` : ''
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${n(frame.width)} ${n(frame.height)}" width="${n(size.width)}" height="${n(size.height)}" overflow="hidden"><defs>${style}${defs.join('')}${ids?.defs() ?? ''}</defs>${plane ? `<rect width="100%" height="100%" fill="${esc(flyThrough.plane ?? CANVAS_DEFAULTS.plane)}"/>` : ''}${body.join('')}</svg>`
 }

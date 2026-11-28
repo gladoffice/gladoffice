@@ -3001,12 +3001,12 @@ export default {
   Orbit: 'Oběžná dráha',
   Dust: 'Světelný prach',
   // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
-  'Fly-through|fly-through': 'Scéna',
-  'Fly-through mode': 'Režim scény',
-  'Choose a fly-through': 'Vybrat scénu',
+  'Fly-through|fly-through': 'Fly-through',
+  'Fly-through mode': 'Fly-through mode',
+  'Choose a fly-through': 'Choose a fly-through',
   'None|fly-through kind': 'Žádná',
   'Preview transition': 'Náhled přechodu',
-  'Fly-through ribbon': 'Lišta scény',
+  'Fly-through ribbon': 'Fly-through ribbon',
   'Go to stop {n}': 'Přejít na zastávku {n}',
   'Drag to change the distance': 'Přetažením změníte rozestup',
   'Transition to stop {n}': 'Přechod na zastávku {n}',
@@ -3015,7 +3015,7 @@ export default {
   'Bounce|fly-through motion': 'Odskok',
   'Burst and reassemble|fly-through motion': 'Rozpad a opětovné složení',
   // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
-  'The fly-through moves between slides': 'Při přechodu mezi snímky se scéna pohybuje',
+  'The fly-through moves between slides': 'The fly-through moves between slides',
   // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
   'Platformer|fly-through kind': 'Plošinovka',
   'Terrain|platformer fly-through': 'Terén',
@@ -3105,7 +3105,7 @@ export default {
   'B / W': 'B / W',
   'Black / white screen': 'Černá / bílá obrazovka',
   // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
-  'The fly-through moves between scenes': 'Společná scéna se při střídání scén videa posouvá',
+  'The fly-through moves between scenes': 'The fly-through moves between scenes',
   'Drag a piece onto the scene to place it.|platformer palette': 'Přetáhněte dílek na scénu.',
   'Pose on this scene|3D object': 'Póza v této scéně',
   'Move to this scene|3D object': 'Pohyb do této scény',
@@ -3246,7 +3246,8 @@ export default {
   'Picture…|canvas decoration': 'Obrázek…',
   'Lift|canvas decoration': 'Výška nad rovinou',
   'Remove|canvas decoration': 'Odebrat',
-  'Move the selected elements onto the plane|canvas fly-through': 'Přesunout vybrané prvky na rovinu',
+  'Move the selected elements onto the plane|canvas fly-through':
+    'Přesunout vybrané prvky na rovinu',
   'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas fly-through':
     'Přetahujte panely a dekorace po mapě. Rohovým úchytem změníte velikost, kulatým je otočíte.',
   'Canvas map|canvas fly-through': 'Mapa plátna',

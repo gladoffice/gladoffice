@@ -40,7 +40,8 @@ export function stripPlanes(track: Track, t: number): PlaneShot[] {
 }
 
 export const kind: FlyThroughKindModule = {
-  mount: (host, flyThrough, track, frame) => mountStrip(host, flyThrough as StripFlyThrough, track, frame),
+  mount: (host, flyThrough, track, frame) =>
+    mountStrip(host, flyThrough as StripFlyThrough, track, frame),
   async still(flyThrough, track, t, size) {
     const key = `${fnv1a(JSON.stringify(flyThrough))}:${fnv1a(JSON.stringify(track))}:${t}:${size.width}x${size.height}`
     let url = stills.get(key)

@@ -112,7 +112,12 @@
   $effect(() => () => flyThroughView.reset())
 </script>
 
-<aside class="fly-through-mode" class:narrow data-fly-through-mode aria-label={t('Fly-through mode')}>
+<aside
+  class="fly-through-mode"
+  class:narrow
+  data-fly-through-mode
+  aria-label={t('Fly-through mode')}
+>
   <header class="head">
     <h2>{kind ? t(FLY_THROUGH_KIND_NAMES[kind]) : t('Choose a fly-through')}</h2>
     {#if site}<p class="note">{t(SITE_STOPS_NOTE)}</p>{/if}
@@ -159,7 +164,9 @@
             checked={flyThrough.stops?.[here]?.reveal === true}
             onchange={(e) => {
               const on = e.currentTarget.checked
-              editor.mapDocument((d) => setFlyThroughStop(d, here, { reveal: on ? true : null }, target))
+              editor.mapDocument((d) =>
+                setFlyThroughStop(d, here, { reveal: on ? true : null }, target),
+              )
             }}
           />
           {t('Zoom reveal')}

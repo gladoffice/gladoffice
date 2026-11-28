@@ -12,7 +12,8 @@ import { layersPart, type LayersPart } from '../layers/hook'
 import { fixedBackdropCss, fixedBox, fixedPlace, lookSvg } from './paint'
 import { lookOpacities, objectAt, objectLooks } from './scene'
 
-const asFixed = (flyThrough: FlyThrough): FixedFlyThrough => (flyThrough.kind === 'fixed' ? flyThrough : { kind: 'fixed' })
+const asFixed = (flyThrough: FlyThrough): FixedFlyThrough =>
+  flyThrough.kind === 'fixed' ? flyThrough : { kind: 'fixed' }
 
 export function mountFixed(
   host: HTMLElement,

@@ -2949,12 +2949,12 @@ export default {
   Orbit: 'مدار',
   Dust: 'غبار مضيء',
   // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
-  'Fly-through|fly-through': 'المسرح',
-  'Fly-through mode': 'وضع المسرح',
-  'Choose a fly-through': 'اختيار مسرح',
+  'Fly-through|fly-through': 'Fly-through',
+  'Fly-through mode': 'Fly-through mode',
+  'Choose a fly-through': 'Choose a fly-through',
   'None|fly-through kind': 'بلا مسرح',
   'Preview transition': 'معاينة الانتقال',
-  'Fly-through ribbon': 'شريط المسرح',
+  'Fly-through ribbon': 'Fly-through ribbon',
   'Go to stop {n}': 'انتقل إلى نقطة التوقف {n}',
   'Drag to change the distance': 'اسحب لتغيير المسافة',
   'Transition to stop {n}': 'انتقال إلى نقطة التوقف {n}',
@@ -2963,7 +2963,7 @@ export default {
   'Bounce|fly-through motion': 'ارتداد',
   'Burst and reassemble|fly-through motion': 'تفتّت وإعادة تجميع',
   // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
-  'The fly-through moves between slides': 'يتحرك المسرح عند الانتقال بين الشرائح',
+  'The fly-through moves between slides': 'The fly-through moves between slides',
   // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
   'Platformer|fly-through kind': 'لعبة منصات',
   'Terrain|platformer fly-through': 'التضاريس',
@@ -3052,7 +3052,7 @@ export default {
   'B / W': 'B / W',
   'Black / white screen': 'شاشة سوداء / بيضاء',
   // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
-  'The fly-through moves between scenes': 'يتحرك المسرح عند الانتقال بين المشاهد',
+  'The fly-through moves between scenes': 'The fly-through moves between scenes',
   'Drag a piece onto the scene to place it.|platformer palette': 'اسحب قطعة إلى المشهد لوضعها.',
   'Pose on this scene|3D object': 'وضعية الكائن في هذا المشهد',
   'Move to this scene|3D object': 'الحركة إلى هذا المشهد',

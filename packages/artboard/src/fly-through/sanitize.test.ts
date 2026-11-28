@@ -111,7 +111,12 @@ describe('sanitizeFlyThrough', () => {
     })
     expect(model.stops!.b).toEqual({})
 
-    const road = sanitizeFlyThrough({ kind: 'road', theme: 'neon', field: { layers: [] }, width: -1 })!
+    const road = sanitizeFlyThrough({
+      kind: 'road',
+      theme: 'neon',
+      field: { layers: [] },
+      width: -1,
+    })!
     expect(road).toEqual({ kind: 'road', theme: 'neon' })
   })
 

@@ -13,7 +13,7 @@ import { lazyErrors } from './viewers.mjs'
  * `cleanSpaceStop`) and `layers/sanitize.ts` (0.7 KiB; every kind's `layers`).
  */
 const flyThroughLazyModule =
-  /packages\/artboard\/src\/(?:flyThrough\/(?!(?:sanitize|edit|shot|names|canvas\/sanitize|space\/sanitize|layers\/sanitize|fixed\/sanitize)\.ts$)|components\/fly-through\/|components\/canvas\/FlyThroughBackdrop\.svelte|components\/show\/Fly-through(?:Show|Planes)\.svelte|agent\/fly-through-ops\.ts$)/
+  /packages\/artboard\/src\/(?:fly-through\/(?!(?:sanitize|edit|shot|names|canvas\/sanitize|space\/sanitize|layers\/sanitize|fixed\/sanitize)\.ts$)|components\/fly-through\/|components\/canvas\/FlyThroughBackdrop\.svelte|components\/show\/FlyThrough(?:Show|Planes)\.svelte|agent\/fly-through-ops\.ts$)/
 
 /** Errors for any part of the fly-through loaded on use in the shell or a first open */
 export const flyThroughLazyErrors = (report) =>
@@ -57,7 +57,9 @@ export function flyThroughRuntimeChecks(report) {
     )
     if (!chunks.length) errors.push(`No chunk of the ${kind} fly-through runtime was built`)
     if (chunks.length > 1)
-      errors.push(`The ${kind} fly-through runtime is in ${chunks.length} chunks; it must be one file`)
+      errors.push(
+        `The ${kind} fly-through runtime is in ${chunks.length} chunks; it must be one file`,
+      )
     let bytes = 0
     for (const [chunk, modules] of chunks) {
       // three.js only in the 3D object's and the 3D space's runtimes
@@ -86,7 +88,9 @@ export function flyThroughRuntimeChecks(report) {
           `The ${kind} fly-through runtime ${chunk} loads other chunks (${loads.join(', ')}); it must be one self-contained file`,
         )
       if (!chunk.startsWith('worker:')) {
-        errors.push(`${chunk} bundles the ${kind} fly-through runtime; it must be a file of its own`)
+        errors.push(
+          `${chunk} bundles the ${kind} fly-through runtime; it must be a file of its own`,
+        )
         continue
       }
       bytes += size.get(chunk.replace(/^worker:/, '')) ?? 0

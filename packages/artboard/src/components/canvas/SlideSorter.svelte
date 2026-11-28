@@ -76,7 +76,7 @@
             height={Math.min(pageHeight(doc, page), doc.height)}
             targetWidth={220}
             number={i + 1}
-            stage={pageShot(doc, page, 'still', true)}
+            flyThrough={pageShot(doc, page, 'still', true)}
           />
         </div>
         <div class="number">

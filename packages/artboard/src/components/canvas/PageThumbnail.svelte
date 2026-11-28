@@ -20,7 +20,7 @@
     number,
     defer = false,
     hints = false,
-    stage,
+    flyThrough,
   }: {
     page: Page
     width: number
@@ -35,8 +35,8 @@
     defer?: boolean
     /** an empty slot keeps its icon and label (the template preview's page; video.md, 11) */
     hints?: boolean
-    /** the continuous stage behind the page, a light still (docs/spec/fly-through.md, 2.3) */
-    stage?: FlyThroughShot
+    /** the fly-through behind the page, a light still (docs/spec/fly-through.md, 2.3) */
+    flyThrough?: FlyThroughShot
   } = $props()
 
   const scale = $derived(targetWidth / width)
@@ -96,6 +96,6 @@
     style:contain="strict"
     style:visibility={drawn === Infinity ? undefined : 'hidden'}
   >
-    {#if drawn > 0}<PageRenderer page={drawnPage} {width} {height} {number} {stage} />{/if}
+    {#if drawn > 0}<PageRenderer page={drawnPage} {width} {height} {number} {flyThrough} />{/if}
   </div>
 </div>

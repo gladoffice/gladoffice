@@ -163,14 +163,14 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
           if (path) el.setAttribute(attr, dataUrl(path))
         }
       for (const script of Array.from(doc.querySelectorAll('script'))) {
-        // a runtime the folder keeps in js/ (a stage's) comes inline
+        // a runtime the folder keeps in js/ (a fly-through's) comes inline
         const path = fileOf(script.getAttribute('src'), '')
         if (path) {
           script.removeAttribute('src')
           const body = files.get(path)!
           script.textContent = typeof body === 'string' ? body : new TextDecoder().decode(body)
         }
-        // a data script names export files by their paths (a stage's stills): their data
+        // a data script names export files by their paths (a fly-through's stills): their data
         if (script.type === 'application/json')
           script.textContent = (script.textContent ?? '').replace(
             /"([\w./-]+)"/g,

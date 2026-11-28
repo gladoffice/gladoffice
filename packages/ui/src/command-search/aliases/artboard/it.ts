@@ -126,6 +126,6 @@ export default {
   'file.saveAsTemplate': 'salva come modello, modelli personali, riusa progetto',
   'file.siteSettings':
     'impostazioni sito, titolo, descrizione, immagine di condivisione, favicon, lingua, seo',
-  'panel.status.stage':
+  'panel.status.fly-through':
     'modalità palco, scena continua, movimento di camera, movimento della telecamera, scena dietro le diapositive, oggetti 3d, gioco a piattaforme',
 }

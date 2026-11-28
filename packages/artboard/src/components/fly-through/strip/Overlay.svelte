@@ -5,7 +5,15 @@
   import { flyThroughStops, type FlyThroughTarget } from '../../../fly-through/edit'
   import { flyThroughTrack } from '../../../fly-through/track'
   import { PARALLAX, stripScene } from '../../../fly-through/strip/world'
-  import { deleteItem, moveItem, PIECE_MIME, PIECE_NAMES, placePiece, stripOf, type PalettePiece } from './actions'
+  import {
+    deleteItem,
+    moveItem,
+    PIECE_MIME,
+    PIECE_NAMES,
+    placePiece,
+    stripOf,
+    type PalettePiece,
+  } from './actions'
 
   /**
    * The platformer's placed pieces over the canvas in Fly-through mode (docs/spec/fly-through.md,
@@ -13,7 +21,6 @@
    * it; the canvas takes the palette's drops. Fixed over the page, the canvas untouched.
    */
   let { target, stop }: { target: FlyThroughTarget; stop: string | undefined } = $props()
-
 
   /** the canvas's page box, followed as the canvas pans, zooms and resizes */
   let frame = $state<DOMRect | null>(null)
@@ -51,7 +58,13 @@
       if (!box) return
       const s = box.width / editor.doc.width
       const piece = JSON.parse(data) as PalettePiece
-      void placePiece(target, stop, piece, { x: (e.clientX - box.left) / s, y: (e.clientY - box.top) / s }, editor.doc.height)
+      void placePiece(
+        target,
+        stop,
+        piece,
+        { x: (e.clientX - box.left) / s, y: (e.clientY - box.top) / s },
+        editor.doc.height,
+      )
     }
     // the canvas area: Fly-through mode's surface lies over the viewport and takes the drop
     const area = document.querySelector<HTMLElement>('[data-canvas-area]') ?? viewport

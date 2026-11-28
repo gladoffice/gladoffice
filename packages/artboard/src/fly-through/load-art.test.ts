@@ -24,8 +24,12 @@ describe('canvas art', () => {
     // the worker loads the kinds for their planes (fly-through.ts, run.ts); the art measures text with
     // a component, which the worker's bundle cannot hold
     expect(source('./load.ts')).not.toMatch(/canvas\/art/)
-    expect(source('../export/video/fly-through.ts')).not.toMatch(/from '[^']*(load-art|canvas\/art)'/)
-    expect(source('../export/video/run.ts')).not.toMatch(/from '[^']*(fly-through-picture|load-art)'/)
+    expect(source('../export/video/fly-through.ts')).not.toMatch(
+      /from '[^']*(load-art|canvas\/art)'/,
+    )
+    expect(source('../export/video/run.ts')).not.toMatch(
+      /from '[^']*(fly-through-picture|load-art)'/,
+    )
     // the page side: the fly-through's picture is the kind's still with the decorations
     expect(source('../export/video/fly-through-picture.ts')).toMatch(/loadFlyThroughKindWithArt/)
     expect(source('../export/video/index.ts')).toMatch(/from '\.\/fly-through-picture'/)

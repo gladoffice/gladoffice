@@ -186,7 +186,7 @@ export function buildHtmlFiles(
   menu = responsive?.menu,
   /** a website's or app's two colour schemes (docs/spec/editors.md, Light and dark colours) */
   scheme?: SchemeExport,
-  /** a deck's or a video's stage with each page's still, by page id (`stageStillsFor`) */
+  /** a deck's or a video's fly-through with each page's still, by page id (`flyThroughStillsFor`) */
   stills?: Map<string, FlyThroughShot>,
   semanticLabels?: SemanticLabels,
 ): Map<string, string | Uint8Array> {
@@ -254,7 +254,7 @@ export function buildHtmlFiles(
             ),
             height: pageHeight(doc, p),
             ...(p.transitionSound ? { sound: soundKey(p.transitionSound) } : {}),
-            // a stage's move replaces the slides' transitions (fly-through.md, 2.4)
+            // a fly-through's move replaces the slides' transitions (fly-through.md, 2.4)
             transition:
               p.transition && !stills?.size
                 ? transitionAnimation(
@@ -553,7 +553,7 @@ export async function exportHtmlFiles(
     kind === 'site' || kind === 'app'
       ? { ...inlined, pages: inlined.pages.map((p) => hoverReadable(p)) }
       : inlined
-  // a canvas stage's decorations draw text too: their fonts go with the pages' (fly-through.md, 10.4)
+  // a canvas fly-through's decorations draw text too: their fonts go with the pages' (fly-through.md, 10.4)
   const embedded = await collectFonts([...ready.pages, ...decorationPages(ready)], fontScope)
   onMissingFonts?.(embedded.missing)
   // the pause toggle speaks the document's language; only motion that never ends needs it
@@ -577,9 +577,9 @@ export async function exportHtmlFiles(
   const schemes = both
     ? schemeExport(both, await textIn(lang, 'Switch between light and dark'))
     : undefined
-  // a deck's or a video's stage: each slide's or scene's still behind it (fly-through.md, 5)
-  const stills = ready.stage
-    ? await (await import('../../fly-through/site/export')).stageStillsFor(ready, kind)
+  // a deck's or a video's fly-through: each slide's or scene's still behind it (fly-through.md, 5)
+  const stills = ready.flyThrough
+    ? await (await import('../../fly-through/site/export')).flyThroughStillsFor(ready, kind)
     : undefined
   const labels =
     kind === 'site'
@@ -604,7 +604,7 @@ export async function exportHtmlFiles(
   )
 }
 
-/** a slide's stage shot with its still written as a file of the export (an SVG stays inline) */
+/** a slide's fly-through shot with its still written as a file of the export (an SVG stays inline) */
 function stillShot(
   shot: FlyThroughShot | undefined,
   n: number,
@@ -612,26 +612,26 @@ function stillShot(
 ): FlyThroughShot | undefined {
   const ext = shot?.still && /^data:image\/(png|jpeg|webp);/i.exec(shot.still)?.[1]
   if (!shot || !ext) return shot
-  const path = `assets/stage-${n + 1}.${ext === 'jpeg' ? 'jpg' : ext}`
+  const path = `assets/fly-through-${n + 1}.${ext === 'jpeg' ? 'jpg' : ext}`
   files.set(path, dataUrlBytes(shot.still!))
   return { ...shot, still: path }
 }
 
-/** the export with its stage's data and runtime (a deck or website page with a stage) */
-async function withStageRuntime(
+/** the export with its fly-through's data and runtime (a deck or website page with a fly-through) */
+async function withFlyThroughRuntime(
   files: Map<string, string | Uint8Array>,
   doc: ArtboardDocument,
   kind: DocKind,
   single: boolean,
 ): Promise<Map<string, string | Uint8Array>> {
-  if (!doc.stage && !doc.pages.some((p) => p.stage)) return files
-  const { withStage } = await import('../../fly-through/site/export')
-  const { stageScript } = await import('../../fly-through/site/asset')
-  return withStage(files, doc, kind, single, htmlPageFiles(doc, kind), stageScript)
+  if (!doc.flyThrough && !doc.pages.some((p) => p.flyThrough)) return files
+  const { withFlyThrough } = await import('../../fly-through/site/export')
+  const { flyThroughScript } = await import('../../fly-through/site/asset')
+  return withFlyThrough(files, doc, kind, single, htmlPageFiles(doc, kind), flyThroughScript)
 }
 
 /**
- * The export's pages as Present plays them (editors/website-app.md): with the stage's data
+ * The export's pages as Present plays them (editors/website-app.md): with the fly-through's data
  * and runtime and the live 3D models, as the folder has them
  */
 export async function playedHtmlFiles(
@@ -640,7 +640,7 @@ export async function playedHtmlFiles(
   options: HtmlExportOptions = {},
 ): Promise<Map<string, string | Uint8Array>> {
   const files = await withLiveModels(await exportHtmlFiles(doc, kind, options), doc)
-  return withStageRuntime(files, doc, kind, false)
+  return withFlyThroughRuntime(files, doc, kind, false)
 }
 
 /**
@@ -658,7 +658,7 @@ export async function exportHtml(
     const { singleHtmlFile } = await import('./present')
     const html = singleHtmlFile(await withLiveModels(files, doc), htmlPageFiles(doc, kind))
     const page = (
-      await withStageRuntime(
+      await withFlyThroughRuntime(
         await withVideoClips(new Map([['index.html', html]]), doc, true),
         doc,
         kind,
@@ -700,7 +700,7 @@ const siteAsExported = async (
 
 /**
  * The website folder's files, as its zip holds them: pages, CSS and scripts as files, the
- * stage runtime, live 3D models and fonts. The Astro project (./astro) re-packages them.
+ * fly-through runtime, live 3D models and fonts. The Astro project (./astro) re-packages them.
  */
 export async function htmlFolder(
   doc: ArtboardDocument,
@@ -711,7 +711,7 @@ export async function htmlFolder(
 ): Promise<Map<string, string | Uint8Array>> {
   doc = await siteAsExported(doc, kind, options.uiLang, standard)
   const files = await exportHtmlFiles(doc, kind, options)
-  return withStageRuntime(
+  return withFlyThroughRuntime(
     folderHtmlFiles(await withVideoClips(await withLiveModels(files, doc), doc, false)),
     doc,
     kind,
@@ -902,15 +902,15 @@ function nestedPageHtml(html: string, parent: string): string {
         script.outerHTML.replace(/\ssrc="[^"]*"/, () => ` src="${escapeMarkup(url)}"`),
       )
   }
-  const stage = doc.querySelector('script#gladoffice-stage')
-  if (stage) {
-    const data = JSON.parse(stage.textContent!) as { stills?: string[] }
+  const flyThrough = doc.querySelector('script#gladoffice-fly-through')
+  if (flyThrough) {
+    const data = JSON.parse(flyThrough.textContent!) as { stills?: string[] }
     if (data.stills) {
       data.stills = data.stills.map(fromHere)
       const json = JSON.stringify(data).replace(/</g, '\\u003c')
       replaceScript(
-        stage,
-        stage.outerHTML.replace(/>[\s\S]*<\/script>$/, () => `>${json}</script>`),
+        flyThrough,
+        flyThrough.outerHTML.replace(/>[\s\S]*<\/script>$/, () => `>${json}</script>`),
       )
     }
   }

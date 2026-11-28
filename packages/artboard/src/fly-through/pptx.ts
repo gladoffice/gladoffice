@@ -36,7 +36,10 @@ export function flyThroughPptxLosses(flyThrough: FlyThrough): MessageKey[] {
 function kindLosses(flyThrough: FlyThrough): MessageKey[] {
   switch (flyThrough.kind) {
     case 'strip':
-      return ["the hero's walk and jumps|fly-through pptx loss", 'the parallax layers|fly-through pptx loss']
+      return [
+        "the hero's walk and jumps|fly-through pptx loss",
+        'the parallax layers|fly-through pptx loss',
+      ]
     case 'road':
       return ['the flight along the road|fly-through pptx loss']
     case 'model':
@@ -80,7 +83,10 @@ export async function withFlyThroughPptx(doc: ArtboardDocument): Promise<Artboar
   if (!flyThrough || doc.kind !== 'deck') return doc
   // the slides' backgrounds draw the layers (12.6): their code, as the kinds take it
   if (flyThrough.layers?.length) await (await import('./load')).loadLayers()
-  const track = flyThroughTrack(flyThrough, flyThroughStops(doc), { width: doc.width, height: doc.height })
+  const track = flyThroughTrack(flyThrough, flyThroughStops(doc), {
+    width: doc.width,
+    height: doc.height,
+  })
   return withRevealFades(await flyThroughPages(doc, flyThrough, track), track)
 }
 

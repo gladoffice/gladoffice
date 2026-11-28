@@ -32,8 +32,12 @@ describe('board shapes', () => {
     // an unknown name draws rounded
     expect(byIndex.get(4)?.shape).toBe('rounded')
     // the map and the extent still see the board without a card
-    expect(canvasNodes(flyThrough, track, { every: true }).some((n) => n.card?.index === 3)).toBe(true)
-    expect(canvasExtent(flyThrough, track)!.y + canvasExtent(flyThrough, track)!.h).toBeGreaterThan(8000)
+    expect(canvasNodes(flyThrough, track, { every: true }).some((n) => n.card?.index === 3)).toBe(
+      true,
+    )
+    expect(canvasExtent(flyThrough, track)!.y + canvasExtent(flyThrough, track)!.h).toBeGreaterThan(
+      8000,
+    )
     // `card: null` hides the boards that set no shape, not those that do
     const bare = canvasNodes({ ...flyThrough, card: null }, track).map((n) => n.card!.index)
     expect(bare.sort()).toEqual([1, 2, 4])

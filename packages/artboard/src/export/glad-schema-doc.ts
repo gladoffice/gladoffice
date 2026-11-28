@@ -49,7 +49,7 @@ import {
 
 const at = (limit: number) => range(-limit, limit)
 
-/** a space stage's vectors and poses (docs/spec/fly-through.md, 9.1) */
+/** a space fly-through's vectors and poses (docs/spec/fly-through.md, 9.1) */
 const spaceDistance = range(0, 10_000_000)
 const spaceVector = list(at(10_000_000), { minItems: 3, maxItems: 3 })
 const spacePose = {
@@ -57,15 +57,15 @@ const spacePose = {
   turn: list(at(3600), { minItems: 3, maxItems: 3 }),
   scale: range(0.01, 100),
 }
-const stageName = { ...str, maxLength: 256 }
-const stageGlb = dataOr(GLB_DATA_URL, ['glb'])
-const stageBounds = obj({ center: list(finite, { minItems: 3, maxItems: 3 }), radius: positive }, [
-  'center',
-  'radius',
-])
+const flyThroughName = { ...str, maxLength: 256 }
+const flyThroughGlb = dataOr(GLB_DATA_URL, ['glb'])
+const flyThroughBounds = obj(
+  { center: list(finite, { minItems: 3, maxItems: 3 }), radius: positive },
+  ['center', 'radius'],
+)
 
-/** a continuous stage (docs/spec/fly-through.md, 1), as fly-through/sanitize.ts keeps it */
-const stageStop = obj(
+/** a fly-through (docs/spec/fly-through.md, 1), as fly-through/sanitize.ts keeps it */
+const flyThroughStop = obj(
   {
     gap: range(0, 1_000_000),
     duration: range(300, 6000),
@@ -99,7 +99,7 @@ const stageStop = obj(
       true,
     ),
     globe: obj(
-      { lat: at(90), lon: at(180), alt: spaceDistance, name: stageName },
+      { lat: at(90), lon: at(180), alt: spaceDistance, name: flyThroughName },
       ['lat', 'lon'],
       true,
     ),
@@ -109,7 +109,7 @@ const stageStop = obj(
   true,
 )
 /** a background layer (docs/spec/fly-through.md, 11.1); unknown fields are kept */
-const stageLayer = obj({
+const flyThroughLayer = obj({
   src: dataOr(/^data:image\/(png|jpeg|webp);base64,/, ['png', 'jpg', 'webp']),
   asset: str,
   colors: list({ ...str, maxLength: 64 }, { maxItems: 4 }),
@@ -130,12 +130,12 @@ const stageLayer = obj({
   mirror: bool,
   opacity: range(0, 1),
   drift: range(-1, 1),
-  name: stageName,
+  name: flyThroughName,
 })
-const stageBase = {
-  stops: { type: 'object', additionalProperties: stageStop },
+const flyThroughBase = {
+  stops: { type: 'object', additionalProperties: flyThroughStop },
   seed: int(0, 2 ** 32 - 1),
-  layers: list(stageLayer, { maxItems: 12 }),
+  layers: list(flyThroughLayer, { maxItems: 12 }),
   assets: { type: 'object', additionalProperties: pattern(/<svg[\s>]/) },
 }
 const stripItem = obj(
@@ -158,10 +158,10 @@ const spaceObject = {
   ...obj(
     {
       id: str,
-      src: stageGlb,
+      src: flyThroughGlb,
       body: { ...str, minLength: 1 },
-      bounds: stageBounds,
-      name: stageName,
+      bounds: flyThroughBounds,
+      name: flyThroughName,
       pose: obj(spacePose, ['at'], true),
       poses: {
         type: 'object',
@@ -207,13 +207,13 @@ const spaceEnvironment = obj(
   true,
 )
 
-export const STAGE: Schema = {
+export const FLY_THROUGH: Schema = {
   oneOf: [
     obj(
       {
         kind: { const: 'strip' },
         theme,
-        ...stageBase,
+        ...flyThroughBase,
         ground: range(0.5, 0.95),
         scale: int(2, 8),
         hero: {
@@ -244,10 +244,10 @@ export const STAGE: Schema = {
     obj(
       {
         kind: { const: 'model' },
-        src: stageGlb,
-        bounds: stageBounds,
-        name: stageName,
-        ...stageBase,
+        src: flyThroughGlb,
+        bounds: flyThroughBounds,
+        name: flyThroughName,
+        ...flyThroughBase,
       },
       ['kind', 'src', 'bounds'],
       true,
@@ -256,7 +256,7 @@ export const STAGE: Schema = {
       {
         kind: { const: 'road' },
         theme,
-        ...stageBase,
+        ...flyThroughBase,
         field: object,
         width: { type: 'number', exclusiveMinimum: 0, maximum: 1_000_000 },
         foreground: { enum: ['skis', 'car', null] },
@@ -267,7 +267,7 @@ export const STAGE: Schema = {
     obj(
       {
         kind: { const: 'space' },
-        ...stageBase,
+        ...flyThroughBase,
         objects: list(spaceObject, { maxItems: 24 }),
         environment: spaceEnvironment,
         show: str,
@@ -280,7 +280,7 @@ export const STAGE: Schema = {
     obj(
       {
         kind: { const: 'canvas' },
-        ...stageBase,
+        ...flyThroughBase,
         boards: {
           type: 'object',
           additionalProperties: obj(
@@ -312,7 +312,7 @@ export const STAGE: Schema = {
     obj(
       {
         kind: { const: 'fixed' },
-        ...stageBase,
+        ...flyThroughBase,
         backdrop: str,
         objects: list(
           obj(
@@ -377,7 +377,7 @@ export const PAGE_VALUES: Record<string, Schema> = {
   grain,
   autoLayout,
   responsive,
-  stage: STAGE,
+  flyThrough: FLY_THROUGH,
   post: obj(
     {
       date: pattern(/^\d{4}-\d{2}-\d{2}$/),
@@ -510,7 +510,7 @@ export const DOC_VALUES: Record<string, Schema> = {
     [],
     true,
   ),
-  stage: STAGE,
+  flyThrough: FLY_THROUGH,
   theme: obj(
     {
       name: str,

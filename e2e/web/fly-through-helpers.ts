@@ -71,7 +71,9 @@ export async function startProbes(target: Page | Frame, probes: Record<string, P
 
 export const probeRows = (target: Page | Frame): Promise<ProbeRow[]> =>
   target.evaluate(
-    () => (window as unknown as { __flyThroughProbe?: { rows: ProbeRow[] } }).__flyThroughProbe?.rows ?? [],
+    () =>
+      (window as unknown as { __flyThroughProbe?: { rows: ProbeRow[] } }).__flyThroughProbe?.rows ??
+      [],
   )
 
 /** the distinct non-empty values a probe has had */

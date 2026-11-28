@@ -4,7 +4,12 @@
   import { t } from '../../../i18n'
   import type { MessageKey } from '../../../i18n/en'
   import { model3dHost } from '../../../model3d/host'
-  import { setFlyThrough, flyThroughOf, flyThroughStops, type FlyThroughTarget } from '../../../fly-through/edit'
+  import {
+    setFlyThrough,
+    flyThroughOf,
+    flyThroughStops,
+    type FlyThroughTarget,
+  } from '../../../fly-through/edit'
   import { objectPoses } from '../../../fly-through/space/motion'
   import { spaceShot } from '../../../fly-through/space/planes'
   import { flyThroughTrack } from '../../../fly-through/track'
@@ -114,7 +119,11 @@
 
   function removeObject(id: string) {
     editor.mapDocument((doc) =>
-      setFlyThrough(doc, { ...space, objects: objects.filter((object) => object.id !== id) }, target),
+      setFlyThrough(
+        doc,
+        { ...space, objects: objects.filter((object) => object.id !== id) },
+        target,
+      ),
     )
     if (selectedId === id) selectedId = undefined
   }
@@ -122,7 +131,8 @@
   function updateObject(edit: (object: SpaceObject) => void) {
     editor.mapDocument((doc) => {
       const flyThrough = flyThroughOf(doc, target)
-      const object = flyThrough?.kind === 'space' && flyThrough.objects?.find(({ id }) => id === selectedId)
+      const object =
+        flyThrough?.kind === 'space' && flyThrough.objects?.find(({ id }) => id === selectedId)
       if (object) edit(object)
     })
   }

@@ -48,7 +48,13 @@ export const ITEMS: StripItem[] = [
 ]
 
 /** a fly-through of the theme with the items above, and its track */
-export async function themedFlyThrough(theme: string): Promise<{ flyThrough: StripFlyThrough; track: Track }> {
-  const flyThrough = await chooseTheme({ kind: 'strip', theme, items: ITEMS }, theme, readLibraryAsset)
+export async function themedFlyThrough(
+  theme: string,
+): Promise<{ flyThrough: StripFlyThrough; track: Track }> {
+  const flyThrough = await chooseTheme(
+    { kind: 'strip', theme, items: ITEMS },
+    theme,
+    readLibraryAsset,
+  )
   return { flyThrough, track: flyThroughTrack(flyThrough, STOPS, FRAME) }
 }

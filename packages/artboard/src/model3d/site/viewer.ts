@@ -52,7 +52,7 @@ async function start(box: HTMLElement, src: string, config: ViewConfig, clip = f
     return null // no WebGL: the poster stays
   }
   // a self-contained page (a single file, Present) carries the GLB as a data URL, read in
-  // memory as the model stage reads its own; a site's folder has it as a file
+  // memory as the model fly-through reads its own; a site's folder has it as a file
   const bytes = glbBytes(src)
   const gltf = await new GLTFLoader().parseAsync(
     bytes ? bytes.slice().buffer : await (await fetch(src)).arrayBuffer(),

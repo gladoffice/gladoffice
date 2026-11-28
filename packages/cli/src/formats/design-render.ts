@@ -93,7 +93,7 @@ export async function renderDesignToPngs(
         }))
     const files: RenderedFile[] = []
     // with transitions, a frame of a video's clock inside one draws it (render --transitions);
-    // a deck with a stage plays on its video export's clock, its moves drawn (fly-through.md, 5)
+    // a deck with a fly-through plays on its video export's clock, its moves drawn (fly-through.md, 5)
     const moments =
       !!opts.transitions && opts.only === undefined && (isVideo(doc) || !!flyThroughOf(doc))
     for (const { index, local, time } of shots) {

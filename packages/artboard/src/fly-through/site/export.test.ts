@@ -65,7 +65,14 @@ describe('the fly-through in the HTML export', () => {
     // the fly-through's move replaces the slides' transitions
     expect(page.querySelector('.artboard-slide[data-transition]')).toBeNull()
 
-    const folder = await withFlyThrough(files, doc, 'deck', false, htmlPageFiles(doc, 'deck'), script)
+    const folder = await withFlyThrough(
+      files,
+      doc,
+      'deck',
+      false,
+      htmlPageFiles(doc, 'deck'),
+      script,
+    )
     expect([...folder.keys()].filter((k) => k.startsWith('js/fly-through-'))).toEqual([
       'js/fly-through-strip.js',
     ])
@@ -73,7 +80,12 @@ describe('the fly-through in the HTML export', () => {
     const html = folder.get('index.html') as string
     expect(html).toContain('<script type="module" src="js/fly-through-strip.js"></script>')
     const data = readFlyThroughData(new DOMParser().parseFromString(html, 'text/html'))!
-    expect(data).toMatchObject({ host: 'deck', width: 800, height: 450, flyThrough: doc.flyThrough })
+    expect(data).toMatchObject({
+      host: 'deck',
+      width: 800,
+      height: 450,
+      flyThrough: doc.flyThrough,
+    })
     expect(data.stops.map((s) => s.id)).toEqual([doc.pages[0]!.id, doc.pages[2]!.id])
     // the shown slides' fills, painted under the live layer
     expect(data.fills).toEqual(['#ffffff', '#ffffff'])
@@ -87,7 +99,9 @@ describe('the fly-through in the HTML export', () => {
       ['index.html'],
       script,
     )
-    expect(single.get('index.html')).toContain('<script type="module">/* fly-through-strip */</script>')
+    expect(single.get('index.html')).toContain(
+      '<script type="module">/* fly-through-strip */</script>',
+    )
     expect([...single.keys()]).toEqual(['index.html'])
   })
 
@@ -95,20 +109,42 @@ describe('the fly-through in the HTML export', () => {
     const doc = deck()
     doc.flyThrough = { kind: 'canvas', layers: [{ colors: ['#123'] }] }
     const files = await exportHtmlFiles(doc, 'deck')
-    const folder = await withFlyThrough(files, doc, 'deck', false, htmlPageFiles(doc, 'deck'), script)
+    const folder = await withFlyThrough(
+      files,
+      doc,
+      'deck',
+      false,
+      htmlPageFiles(doc, 'deck'),
+      script,
+    )
     expect([...folder.keys()].filter((k) => k.startsWith('js/fly-through-')).sort()).toEqual([
       'js/fly-through-canvas.js',
       'js/fly-through-layers.js',
     ])
     const html = folder.get('index.html') as string
-    expect(html.indexOf('js/fly-through-layers.js')).toBeLessThan(html.indexOf('js/fly-through-canvas.js'))
+    expect(html.indexOf('js/fly-through-layers.js')).toBeLessThan(
+      html.indexOf('js/fly-through-canvas.js'),
+    )
     // without layers, no layers runtime; a platformer carries its own
-    for (const flyThrough of [{ kind: 'canvas' as const }, { kind: 'strip' as const, theme: 'park' }]) {
+    for (const flyThrough of [
+      { kind: 'canvas' as const },
+      { kind: 'strip' as const, theme: 'park' },
+    ]) {
       const plain = {
         ...doc,
-        flyThrough: { ...flyThrough, layers: flyThrough.kind === 'strip' ? [{ colors: ['#123'] }] : undefined },
+        flyThrough: {
+          ...flyThrough,
+          layers: flyThrough.kind === 'strip' ? [{ colors: ['#123'] }] : undefined,
+        },
       }
-      const out = await withFlyThrough(files, plain, 'deck', false, htmlPageFiles(plain, 'deck'), script)
+      const out = await withFlyThrough(
+        files,
+        plain,
+        'deck',
+        false,
+        htmlPageFiles(plain, 'deck'),
+        script,
+      )
       expect(out.has('js/fly-through-layers.js')).toBe(false)
     }
   })
@@ -138,7 +174,11 @@ describe('the fly-through in the HTML export', () => {
       const html = new DOMParser().parseFromString(files.get(path) as string, 'text/html')
       return html.querySelector('[data-fly-through-still]')?.getAttribute('src')
     })
-    expect(srcs).toEqual(['assets/fly-through-1.png', 'assets/fly-through-2.png', 'assets/fly-through-3.png'])
+    expect(srcs).toEqual([
+      'assets/fly-through-1.png',
+      'assets/fly-through-2.png',
+      'assets/fly-through-3.png',
+    ])
     expect(files.has('assets/fly-through-3.png')).toBe(true)
     // the scenes are pages: no runtime moves between them
     const out = await withFlyThrough(files, doc, 'video', false, pages, script)
@@ -227,7 +267,12 @@ describe('the fly-through in the HTML export', () => {
         role: 'section' as const,
         y: i * 900,
       }))
-      return { ...createPage(), elements: sections, height: 1800, flyThrough: { kind, theme: 'neon' } }
+      return {
+        ...createPage(),
+        elements: sections,
+        height: 1800,
+        flyThrough: { kind, theme: 'neon' },
+      }
     }
     doc.pages = [page('road'), page('strip'), { ...page('road'), flyThrough: undefined }]
     const html =
@@ -248,11 +293,9 @@ describe('the fly-through in the HTML export', () => {
     const single = new DOMParser().parseFromString(out.get('index.html') as string, 'text/html')
     const roots = [...single.querySelectorAll('[data-html-page]')]
     // each page with a fly-through: its backdrop first in its own root, and its data beside it
-    expect(roots.map((r) => !!r.querySelector(':scope > .gladoffice-fly-through-backdrop'))).toEqual([
-      true,
-      true,
-      false,
-    ])
+    expect(
+      roots.map((r) => !!r.querySelector(':scope > .gladoffice-fly-through-backdrop')),
+    ).toEqual([true, true, false])
     const blocks = readFlyThroughBlocks(single)
     expect(blocks.map((b) => [b.root, b.data.flyThrough.kind])).toEqual([
       [roots[0], 'road'],

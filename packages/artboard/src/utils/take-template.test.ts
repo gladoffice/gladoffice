@@ -47,8 +47,8 @@ it('keeping content in a template on every page takes its style and drops the ol
   expect(design.theme).toBeDefined()
 })
 
-it('taking a template keeps its stage on the copied sections and slides', () => {
-  // docs/spec/fly-through.md, 4.1: a stage's stops are keyed by the sections' and slides'
+it('taking a template keeps its fly-through on the copied sections and slides', () => {
+  // docs/spec/fly-through.md, 4.1: a fly-through's stops are keyed by the sections' and slides'
   // ids, which the copy renews (owner report, 2026-11-27: a website's model never turned)
   const section = (id: string, y: number) => ({
     ...createShape({ y }),
@@ -57,7 +57,7 @@ it('taking a template keeps its stage on the copied sections and slides', () => 
   })
   const site = createDocument({ width: 1440, height: 900 })
   site.pages[0]!.elements = [section('hero', 0), section('end', 900)]
-  site.pages[0]!.stage = {
+  site.pages[0]!.flyThrough = {
     kind: 'strip',
     stops: { hero: { ease: 'out' }, end: { ease: 'in' } },
   } as never
@@ -66,13 +66,13 @@ it('taking a template keeps its stage on the copied sections and slides', () => 
   takeTemplate(into, web)
   const ids = into.pages[0]!.elements.map((e) => e.id)
   expect(ids).not.toContain('hero')
-  expect(Object.keys(into.pages[0]!.stage!.stops!)).toEqual(ids)
-  // a deck's stage, keyed by its slides
+  expect(Object.keys(into.pages[0]!.flyThrough!.stops!)).toEqual(ids)
+  // a deck's fly-through, keyed by its slides
   const deck = { ...createDocument({ width: 1920, height: 1080 }), category: 'presentation' }
   deck.pages = [deck.pages[0]!, { ...deck.pages[0]!, id: 'two' }]
   const [a, b] = deck.pages.map((p) => p.id)
-  ;(deck as { stage?: unknown }).stage = { kind: 'road', stops: { [a!]: {}, [b!]: {} } }
+  ;(deck as { flyThrough?: unknown }).flyThrough = { kind: 'road', stops: { [a!]: {}, [b!]: {} } }
   const slides = createDocument({ width: 1920, height: 1080 })
   takeTemplate(slides, deck as unknown as Template)
-  expect(Object.keys(slides.stage!.stops!)).toEqual(slides.pages.map((p) => p.id))
+  expect(Object.keys(slides.flyThrough!.stops!)).toEqual(slides.pages.map((p) => p.id))
 })

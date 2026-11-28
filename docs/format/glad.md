@@ -264,7 +264,7 @@ times its minified size).
 | `layouts`     | no | a deck's slide layouts when it has no `masters` (a deck imported from PowerPoint); with `masters` they are derived from the layout pages and not written; absent: the built-in set |
 | `masters`     | no | a deck's slide master and layouts, as pages (`{id, name, kind: "master" \| "layout", page, …}`), inline |
 | `sections`    | no | a deck's sections, in order: `{id, name, start}` (`start` is the page id of its first slide) |
-| `stage`       | no | a deck's continuous stage: its `kind` (`strip`, `model` or `road`), its `stops` keyed by page id, its items and settings; an unknown kind is kept verbatim and not drawn ([docs/spec/fly-through.md](../spec/fly-through.md), 1) |
+| `flyThrough`  | no | a deck's or video's fly-through: its `kind` (`strip`, `model`, `road`, `space`, `canvas` or `fixed`), its `stops` keyed by page id, its items and settings; an unknown kind is kept verbatim and not drawn ([docs/spec/fly-through.md](../spec/fly-through.md), 1) |
 | `theme`       | no | a deck's theme: `colors` (the twelve PowerPoint slots `dk1` … `folHlink` as `#rrggbb`) and `fonts` (`major`, `minor`) |
 | `customShows` | no | named runs of slides: `{id, name, pages}` (page ids) |
 | `audio`       | no | a video's sound clips, any number (Animation and time, below) |
@@ -320,7 +320,7 @@ A page file holds one page:
 | `transitionSound` | no | the sound the page plays when it appears |
 | `advanceAfter` | no | milliseconds before the show moves on by itself; a video scene's exact length |
 | `camera`       | no | a camera move over the page: `{move, amount?, duration?, direction?}` |
-| `stage`        | no | a website page's continuous stage, as the document's, its stops keyed by the section group's element id ([docs/spec/fly-through.md](../spec/fly-through.md), 1) |
+| `flyThrough`        | no | a website page's fly-through, as the document's, its stops keyed by the section group's element id ([docs/spec/fly-through.md](../spec/fly-through.md), 1) |
 | `backgroundImage` | no | a picture over `background` |
 | `grain`        | no | a print texture over the page |
 | `comments`     | no | review comments |

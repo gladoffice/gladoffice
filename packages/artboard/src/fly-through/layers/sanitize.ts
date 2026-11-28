@@ -45,7 +45,10 @@ function cleanPieces(v: unknown, assets: Readonly<Record<string, string>>): Raw 
 }
 
 /** a layer as the reader keeps it, or null when it is not an object */
-function cleanLayer(v: unknown, assets: Readonly<Record<string, string>>): FlyThroughBackLayer | null {
+function cleanLayer(
+  v: unknown,
+  assets: Readonly<Record<string, string>>,
+): FlyThroughBackLayer | null {
   if (!obj(v)) return null
   const out: Raw = { ...v }
   const had = ['src', 'asset', 'colors', 'pieces'].some((k) => k in v)

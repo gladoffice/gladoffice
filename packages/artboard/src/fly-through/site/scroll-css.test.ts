@@ -49,13 +49,15 @@ describe('the strip on a scroll timeline', () => {
     expect(far).toContain('25%{transform:translateX(-150px)')
     // the light mode: the far layer stands
     stripScrollCss(el, track, [0, 500, 2000], 2000, true)
-    expect(document.head.querySelector('style[data-fly-through-scroll]')!.textContent).not.toContain(
-      `${scope.slice(1)}-far`,
-    )
+    expect(
+      document.head.querySelector('style[data-fly-through-scroll]')!.textContent,
+    ).not.toContain(`${scope.slice(1)}-far`)
     // measured again (a resize): the same rules, rewritten, not added
     stripScrollCss(el, track, [0, 1000, 2000], 2000, false)
     expect(document.head.querySelectorAll('style[data-fly-through-scroll]')).toHaveLength(1)
-    expect(document.head.querySelector('style[data-fly-through-scroll]')!.textContent).toContain('50%{')
+    expect(document.head.querySelector('style[data-fly-through-scroll]')!.textContent).toContain(
+      '50%{',
+    )
   })
 
   it('layers ride the scroll timeline in an exported website', () => {

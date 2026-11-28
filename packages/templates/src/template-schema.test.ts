@@ -66,7 +66,7 @@ const TEMPLATE_KEYS = [
   'tr',
   'thumb',
   'artwork',
-  'stage',
+  'flyThrough',
 ] as const
 const I18N_KEYS = ['name', 'tags', 'description', 'source'] as const
 const PAGE_KEYS = [
@@ -90,7 +90,7 @@ const PAGE_KEYS = [
   'autoLayout',
   'responsive',
   'grain',
-  'stage',
+  'flyThrough',
 ] as const
 const ELEMENT_KEYS = [
   'type',
@@ -177,10 +177,10 @@ const typesMatch: [
   Same<(typeof I18N_KEYS)[number], keyof I18nEntry | 'source'>,
   // a template carries no other tool's data: `extensions` is a .glad file's (design.md);
   // `generated` marks a generated standard page in memory, never stored (site/standard.ts);
-  // `unknownStage` holds a stage of a kind this version does not know, written back as `stage`
+  // `unknownFlyThrough` holds a fly-through of a kind this version does not know, written back as `flyThrough`
   Same<
     (typeof PAGE_KEYS)[number],
-    Exclude<keyof Page, 'extensions' | 'generated' | 'unknownStage'>
+    Exclude<keyof Page, 'extensions' | 'generated' | 'unknownFlyThrough'>
   >,
   Same<(typeof ELEMENT_KEYS)[number], Exclude<keyof CanvasElement, 'extensions'>>,
   Same<(typeof MOTION_KEYS)[number], keyof DocMotion>,

@@ -4,7 +4,11 @@
   import { editor } from '../../../store/editorStore.svelte'
   import type { CanvasElement } from '../../../types'
   import type { CanvasDecoration } from '../../../types-fly-through'
-  import { setFlyThroughStop, flyThroughStops, type FlyThroughTarget } from '../../../fly-through/edit'
+  import {
+    setFlyThroughStop,
+    flyThroughStops,
+    type FlyThroughTarget,
+  } from '../../../fly-through/edit'
   import { flyThroughTrack } from '../../../fly-through/track'
   import {
     CANVAS_DEFAULTS,
@@ -12,9 +16,18 @@
     nodeMatrix,
     type Camera,
   } from '../../../fly-through/canvas/camera'
-  import { artPrefix, canvasNodes, sizedSvg, type CanvasNode } from '../../../fly-through/canvas/paint'
+  import {
+    artPrefix,
+    canvasNodes,
+    sizedSvg,
+    type CanvasNode,
+  } from '../../../fly-through/canvas/paint'
   import { decorationSvg } from '../../../fly-through/canvas/art'
-  import { canvasOf, removeCanvasDecoration, setCanvasBoard } from '../../../fly-through/canvas/edit'
+  import {
+    canvasOf,
+    removeCanvasDecoration,
+    setCanvasBoard,
+  } from '../../../fly-through/canvas/edit'
   import { createPage } from '../../../utils/factory'
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { slideFace } from '../../../fly-through/slide-faces'
@@ -53,13 +66,16 @@
   const flyThrough = $derived(canvasOf(editor.doc, target))
   const refs = $derived(flyThroughStops(editor.doc, target))
   const track = $derived(
-    flyThrough ? flyThroughTrack(flyThrough, refs, { width: editor.doc.width, height: editor.doc.height }) : null,
+    flyThrough
+      ? flyThroughTrack(flyThrough, refs, { width: editor.doc.width, height: editor.doc.height })
+      : null,
   )
   const size = $derived(view ? { width: view.width, height: view.height } : null)
   /** held still during a gesture, so the map does not refit under the pointer */
   let held = $state.raw<Camera | null>(null)
   const cam = $derived(
-    held ?? (flyThrough && track && size ? mapCamera(flyThrough, track, size, canvasMap.view) : null),
+    held ??
+      (flyThrough && track && size ? mapCamera(flyThrough, track, size, canvasMap.view) : null),
   )
   // every board, a board without a card (shape none) as its outline, the camera stops' frames
   const nodes = $derived(

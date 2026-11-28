@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The fly-through's ops (docs/spec/fly-through.md, 6): a design op group (`fly-through`) on
+ * The fly-through's ops (docs/spec/fly-through.md, 6): a design op group (`flyThrough`) on
  * decks and website pages. DOM-free: every edit is a `fly-through/edit.ts` function, run inside
  * the batch (one undo step in the app); the result passes the reader's `sanitizeFlyThrough`.
  */
@@ -65,6 +65,19 @@ import {
   registerDesignOpGroup,
   type DesignOpGroup,
 } from './design-ops'
+import {
+  globe,
+  lightField,
+  MAX_GLB_CHARS,
+  MAX_OBJECTS,
+  name,
+  nullable,
+  spaceEnvironment,
+  spaceObject,
+  spacePose,
+  spin,
+  view,
+} from './fly-through-space-fields'
 
 const page = pageRef
   .optional()
@@ -74,10 +87,8 @@ const stop = z
   .describe(
     "the stop: a slide's or a scene's page id (a deck, a video) or a section's element id (a website page)",
   )
-const nullable = <T extends z.ZodType>(t: T) => t.nullable().optional()
 const KINDS = ['strip', 'model', 'road', 'space', 'canvas', 'fixed'] as const
 const PRESET_IDS = LAYER_PRESETS.map(({ id }) => id)
-const lightField = z.record(z.string(), z.unknown())
 const motion = z.enum(['straight', 'spin', 'bounce', 'burst'])
 const pose = z.object({
   x: z
@@ -99,106 +110,6 @@ const pose = z.object({
   ry: z.number().min(-3600).max(3600).describe('turn about Y, degrees, -3600 to 3600'),
   rz: z.number().min(-3600).max(3600).describe('turn about Z, degrees, -3600 to 3600'),
 })
-const WORLD_LIMIT = 10_000_000
-const MAX_OBJECTS = 24
-const MAX_GLB_CHARS = 30 * 1024 * 1024
-const coordinate = z.number().min(-WORLD_LIMIT).max(WORLD_LIMIT).describe('world units')
-const worldPoint = z.tuple([coordinate, coordinate, coordinate])
-const distance = z.number().min(0).max(WORLD_LIMIT).describe('world units')
-const angle = z.number().min(-3600).max(3600).describe('degrees')
-const spacePose = z.object({
-  at: worldPoint.describe('centre [x, y, z], one unit per px of a 1080 px high frame'),
-  turn: z
-    .tuple([angle, angle, angle])
-    .optional()
-    .describe('degrees, X then Y then Z, default [0, 0, 0]'),
-  scale: z
-    .number()
-    .min(0.01)
-    .max(100)
-    .optional()
-    .describe('scale relative to the frame, default 1'),
-})
-const view = z.object({
-  eye: worldPoint.describe("the camera's position [x, y, z] in world units"),
-  target: worldPoint.describe('where it looks [x, y, z] in world units'),
-  fov: z
-    .number()
-    .min(10)
-    .max(100)
-    .optional()
-    .describe('vertical field of view, degrees, default 42'),
-  roll: angle.optional().describe("degrees about the line of sight, default the board's up"),
-})
-const name = z.string().max(256).optional()
-const globe = z.object({
-  lat: z.number().min(-90).max(90).describe('latitude in degrees'),
-  lon: z.number().describe('longitude in degrees, any value, wrapped to -180 through 180'),
-  alt: distance.optional().describe('height above the surface in world units'),
-  name,
-})
-const color = z.string().max(64).optional()
-const fog = z
-  .object({ near: distance, far: distance, color })
-  .refine(({ near, far }) => far > near, { path: ['far'], message: 'must be greater than near' })
-const spaceEnvironment = z.object({
-  theme: z.string().optional().describe('a road theme id'),
-  field: lightField.optional().describe("a light field replacing the theme's"),
-  sky: z.enum(['day', 'dusk', 'night', 'space']).optional(),
-  stars: z.number().min(0).max(1).optional().describe('star density, a fraction 0-1, default 0'),
-  fog: nullable(fog).describe('near and far in world units, or null to turn fog off'),
-  clouds: z
-    .array(
-      z.object({
-        kind: z.enum(['puffs', 'particles']),
-        count: z.number().min(1).max(5000).optional().describe('number of clouds, 1 to 5000'),
-        spread: worldPoint.optional(),
-        at: worldPoint.optional(),
-        color,
-      }),
-    )
-    .max(8)
-    .optional(),
-  light: z
-    .object({
-      sun: worldPoint.optional(),
-      intensity: z.number().min(0).max(10).optional().describe('a multiplier, 0 to 10'),
-    })
-    .optional()
-    .describe('key light direction and intensity'),
-})
-const spin = z
-  .number()
-  .min(-3600)
-  .max(3600)
-  .optional()
-  .describe('degrees per second about its own Y')
-const spaceObject = z
-  .object({
-    body: z
-      .enum([
-        'sun',
-        'mercury',
-        'venus',
-        'earth',
-        'moon',
-        'mars',
-        'jupiter',
-        'saturn',
-        'uranus',
-        'neptune',
-      ])
-      .optional()
-      .describe('a built-in body, one of each; the Sun lights the others'),
-    src: z.string().optional().describe('a self-contained GLB data URL'),
-    name,
-    pose: spacePose,
-    spin,
-    orbit: z.boolean().optional().describe('a body: draw its orbit about the Sun'),
-  })
-  .refine(({ body, src }) => (body === undefined) !== (src === undefined), {
-    message: 'give exactly one of body or src',
-  })
 const ROLES = ['coin', 'block', 'hazard', 'step', 'gap', 'prop'] as const
 const itemFields = {
   dx: z
@@ -207,7 +118,10 @@ const itemFields = {
     .max(1_000_000)
     .describe("px from the stop's frame's left edge to the item's left edge, -1000000 to 1000000"),
   role: z.enum(ROLES),
-  asset: z.string().optional().describe("an id in the fly-through's assets; absent: the theme's piece"),
+  asset: z
+    .string()
+    .optional()
+    .describe("an id in the fly-through's assets; absent: the theme's piece"),
   w: z
     .number()
     .positive()
@@ -453,7 +367,10 @@ const FLY_THROUGH_OP_SCHEMAS = {
 type FlyThroughOp = {
   [K in keyof typeof FLY_THROUGH_OP_SCHEMAS]: z.infer<(typeof FLY_THROUGH_OP_SCHEMAS)[K]>
 }[keyof typeof FLY_THROUGH_OP_SCHEMAS]
-type ItemOp = Extract<FlyThroughOp, { op: 'addFlyThroughItem' | 'setFlyThroughItem' | 'removeFlyThroughItem' }>
+type ItemOp = Extract<
+  FlyThroughOp,
+  { op: 'addFlyThroughItem' | 'setFlyThroughItem' | 'removeFlyThroughItem' }
+>
 
 /** the op's fly-through holder: a website's page, else the deck */
 function targetOf(doc: ArtboardDocument, ref: number | string | undefined): FlyThroughTarget {
@@ -615,7 +532,8 @@ function applySpaceItemOp(
         if (!Object.keys(object.poses).length) delete object.poses
       }
     } else if (op.pose || op.motion || (op.motion === null && own)) {
-      const pose = op.pose ?? own ?? objectPoses(object, flyThroughTrack(flyThrough, stops, doc))[index]!
+      const pose =
+        op.pose ?? own ?? objectPoses(object, flyThroughTrack(flyThrough, stops, doc))[index]!
       const motion = op.motion === undefined ? own?.motion : (op.motion ?? undefined)
       object.poses = { ...object.poses, [op.stop]: defined({ ...pose, motion }) }
     }
@@ -660,7 +578,11 @@ export function prepareFlyThroughPresets(
   ).then((entries) => new Map(entries))
 }
 
-function applyFlyThroughOp(doc: ArtboardDocument, op: FlyThroughOp, presets?: PreparedPresets): OpRecord {
+function applyFlyThroughOp(
+  doc: ArtboardDocument,
+  op: FlyThroughOp,
+  presets?: PreparedPresets,
+): OpRecord {
   const target = targetOf(doc, op.page)
   if (op.op === 'setFlyThrough') {
     if (op.kind === null) {
@@ -695,7 +617,8 @@ function applyFlyThroughOp(doc: ArtboardDocument, op: FlyThroughOp, presets?: Pr
   if (!flyThrough) throw new OpError('there is no fly-through: add one with setFlyThrough')
   const stops = flyThroughStops(doc, target)
   if (op.op === 'arrangeBoards') {
-    if (flyThrough.kind !== 'canvas') throw new OpError('arranging boards needs a canvas fly-through')
+    if (flyThrough.kind !== 'canvas')
+      throw new OpError('arranging boards needs a canvas fly-through')
     const ids = new Set(op.stops)
     for (const id of ids) knownStop(stops, id)
     if (ids.size < 2) throw new OpError('stops: give two or more distinct stops')
@@ -723,7 +646,11 @@ function applyFlyThroughOp(doc: ArtboardDocument, op: FlyThroughOp, presets?: Pr
         ? cityGlobe(
             city,
             flyThrough.kind === 'space'
-              ? earthRadiusAt(flyThrough, flyThroughTrack(flyThrough, stops, doc), knownStop(stops, id))
+              ? earthRadiusAt(
+                  flyThrough,
+                  flyThroughTrack(flyThrough, stops, doc),
+                  knownStop(stops, id),
+                )
               : null,
           )
         : globe
@@ -775,7 +702,8 @@ function applyFlyThroughOp(doc: ArtboardDocument, op: FlyThroughOp, presets?: Pr
     const item = { ...fields, id: id ?? uid(), stop, dx, role }
     if (flyThrough.items?.some((i) => i.id === item.id))
       throw new OpError(`id "${item.id}" is already used`)
-    if (!addStripItem(doc, item, target)) throw new OpError('the fly-through holds 400 items at most')
+    if (!addStripItem(doc, item, target))
+      throw new OpError('the fly-through holds 400 items at most')
     return { op: op.op, created: item.id }
   }
   if (op.op === 'setFlyThroughItem') {
@@ -803,7 +731,10 @@ function applyFlyThroughOp(doc: ArtboardDocument, op: FlyThroughOp, presets?: Pr
 /** a decoration op on a canvas (10.7) */
 function applyDecorationOp(
   flyThrough: CanvasFlyThrough,
-  op: Extract<FlyThroughOp, { op: 'addFlyThroughItem' | 'setFlyThroughItem' | 'removeFlyThroughItem' }>,
+  op: Extract<
+    FlyThroughOp,
+    { op: 'addFlyThroughItem' | 'setFlyThroughItem' | 'removeFlyThroughItem' }
+  >,
 ): OpRecord {
   if (op.op === 'addFlyThroughItem') {
     if (!op.element) throw new OpError('element: a canvas decoration is an element')
@@ -816,7 +747,8 @@ function applyDecorationOp(
   }
   if (op.op === 'setFlyThroughItem') {
     const patch = { element: op.element as Partial<CanvasElement> | undefined, lift: op.lift }
-    if (!setCanvasDecoration(flyThrough, op.id, patch)) throw new OpError(`no decoration "${op.id}"`)
+    if (!setCanvasDecoration(flyThrough, op.id, patch))
+      throw new OpError(`no decoration "${op.id}"`)
     const d = flyThrough.decorations!.find((x) => x.element.id === op.id)!
     const problem = elementProblem(d.element)
     if (problem) throw new OpError(`element: it ${problem}`)
@@ -827,7 +759,11 @@ function applyDecorationOp(
 }
 
 /** a scene object op on a fixed camera (13.7) */
-function applyFixedOp(flyThrough: FixedFlyThrough, op: ItemOp, stops: readonly FlyThroughStopRef[]): OpRecord {
+function applyFixedOp(
+  flyThrough: FixedFlyThrough,
+  op: ItemOp,
+  stops: readonly FlyThroughStopRef[],
+): OpRecord {
   if (op.op === 'addFlyThroughItem') {
     if (!op.element) throw new OpError('element: a fixed camera scene object is an element')
     const element = newElementOf({ ...op.element, ...(op.id ? { id: op.id } : {}) })
@@ -921,7 +857,9 @@ function describeFlyThrough(flyThrough: FlyThrough, stops: { id: string }[]) {
           })),
         }
       : {}),
-    ...(flyThrough.kind === 'fixed' && flyThrough.backdrop ? { backdrop: flyThrough.backdrop } : {}),
+    ...(flyThrough.kind === 'fixed' && flyThrough.backdrop
+      ? { backdrop: flyThrough.backdrop }
+      : {}),
     ...(flyThrough.kind === 'fixed' && flyThrough.objects?.length
       ? {
           objects: flyThrough.objects.map(({ element: e, states }) => ({
@@ -937,9 +875,14 @@ function describeFlyThrough(flyThrough: FlyThrough, stops: { id: string }[]) {
 }
 
 function describe(doc: ArtboardDocument): Record<string, unknown> {
-  if (docHoldsFlyThrough(doc)) return doc.flyThrough ? { flyThrough: describeFlyThrough(doc.flyThrough, flyThroughStops(doc)) } : {}
+  if (docHoldsFlyThrough(doc))
+    return doc.flyThrough
+      ? { flyThrough: describeFlyThrough(doc.flyThrough, flyThroughStops(doc)) }
+      : {}
   const pages = doc.pages.flatMap((p) =>
-    p.flyThrough ? [{ page: p.id, ...describeFlyThrough(p.flyThrough, flyThroughStops(doc, { page: p.id })) }] : [],
+    p.flyThrough
+      ? [{ page: p.id, ...describeFlyThrough(p.flyThrough, flyThroughStops(doc, { page: p.id })) }]
+      : [],
   )
   return pages.length ? { flyThroughs: pages } : {}
 }
@@ -980,7 +923,8 @@ const FLY_THROUGH_OPS: DesignOpGroup = {
   schemas: FLY_THROUGH_OP_SCHEMAS,
   accepts: (doc) => doc.kind === 'deck' || doc.kind === 'video' || doc.kind === 'site',
   refusal: 'this op works on a deck, a video or a website only (kind deck, video or site)',
-  apply: (doc, op, context) => applyFlyThroughOp(doc, op as FlyThroughOp, context.flyThroughPresets),
+  apply: (doc, op, context) =>
+    applyFlyThroughOp(doc, op as FlyThroughOp, context.flyThroughPresets),
   describe,
   notes: ['The fly-through: recipes per kind in guide fly-through-recipes.'],
   topics: TOPICS,

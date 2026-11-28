@@ -3,7 +3,14 @@
 import { describe, expect, it } from 'vitest'
 import { orbitEye } from '@gladoffice/scene3d-core/embed'
 import type { ModelFlyThrough } from '../../types-fly-through'
-import { designPlace, onSphere, poseKey, poseMatrix, FLY_THROUGH_CAMERA, flyThroughElement } from './pose'
+import {
+  designPlace,
+  onSphere,
+  poseKey,
+  poseMatrix,
+  FLY_THROUGH_CAMERA,
+  flyThroughElement,
+} from './pose'
 
 const frame = { width: 1600, height: 900 }
 const flyThrough: ModelFlyThrough = {
@@ -83,6 +90,8 @@ describe('a pose in the scene', () => {
     ])
     expect(onSphere(pose, 800, 600)).toBe(true)
     expect(onSphere(pose, 800, 601)).toBe(false)
-    expect(poseKey(flyThrough, pose, frame)).not.toBe(poseKey(flyThrough, { ...pose, rz: 31 }, frame))
+    expect(poseKey(flyThrough, pose, frame)).not.toBe(
+      poseKey(flyThrough, { ...pose, rz: 31 }, frame),
+    )
   })
 })

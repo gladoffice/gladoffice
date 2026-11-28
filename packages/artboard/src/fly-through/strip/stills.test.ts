@@ -26,7 +26,10 @@ describe.skipIf(!folder || !hasLibrary)('platformer stills', () => {
         ['jump', jumpT],
         ['step', 1.2],
       ] as const)
-        writeFileSync(join(folder!, `${theme.id}-${name}.svg`), stripStill(flyThrough, track, t, FRAME))
+        writeFileSync(
+          join(folder!, `${theme.id}-${name}.svg`),
+          stripStill(flyThrough, track, t, FRAME),
+        )
     }
   })
 })

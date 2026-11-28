@@ -137,6 +137,6 @@ export default {
   'file.saveAsTemplate': 'mes modèles, créer un modèle, réutiliser cette création',
   'file.siteSettings':
     'titre du site, description du site, image de partage, favicon, langue du site, référencement, métadonnées',
-  'panel.status.stage':
+  'panel.status.fly-through':
     'mode scène, scène continue, jeu de plateformes, objet 3D, parcours en profondeur, décor derrière les diapositives, mouvement de caméra',
 }

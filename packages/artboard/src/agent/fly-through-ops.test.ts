@@ -11,7 +11,12 @@ import { findCity } from '../fly-through/space/cities'
 import { OBJECT_SIZE } from '../fly-through/space/motion'
 import { findPlace, searchPlaces } from '../fly-through/space/places'
 import { editor } from '../store/editorStore.svelte'
-import type { CanvasFlyThrough, FixedFlyThrough, SpaceFlyThrough, StripFlyThrough } from '../types-fly-through'
+import type {
+  CanvasFlyThrough,
+  FixedFlyThrough,
+  SpaceFlyThrough,
+  StripFlyThrough,
+} from '../types-fly-through'
 import { createDocument, createPage, createShape } from '../utils/factory'
 import {
   applyDesignOps,
@@ -20,7 +25,11 @@ import {
   designGuideTopics,
   designOpCatalogBody,
 } from './design-ops'
-import { dropFlyThroughOps, prepareFlyThroughPresets, registerFlyThroughOps } from './fly-through-ops'
+import {
+  dropFlyThroughOps,
+  prepareFlyThroughPresets,
+  registerFlyThroughOps,
+} from './fly-through-ops'
 import { createArtboardAgentSurface } from './surface'
 
 beforeAll(() => registerFlyThroughOps())
@@ -125,7 +134,9 @@ describe('fly-through ops', () => {
 
     await edit([layers, { op: 'setFlyThrough', kind: 'canvas', preset: preset.id }])
     expect(editor.documentNow.flyThrough?.layers).toEqual(preset.layers)
-    expect(Object.keys(editor.documentNow.flyThrough!.assets!)).toEqual(layerAssetIds(preset.layers))
+    expect(Object.keys(editor.documentNow.flyThrough!.assets!)).toEqual(
+      layerAssetIds(preset.layers),
+    )
     expect(describeDesign(editor.documentNow)).toMatchObject({
       flyThrough: {
         layers: [
@@ -198,9 +209,9 @@ describe('fly-through ops', () => {
       stops: { s2: { bend: 0.5 } },
     })
     for (const rise of [-3001, 3001])
-      expect(applyDesignOps(out.doc, [{ op: 'setFlyThroughStop', stop: 's2', rise }])).toHaveProperty(
-        'failure',
-      )
+      expect(
+        applyDesignOps(out.doc, [{ op: 'setFlyThroughStop', stop: 's2', rise }]),
+      ).toHaveProperty('failure')
     expect(
       applyDesignOps(out.doc, [{ op: 'setFlyThrough', kind: 'road', foreground: 'bike' }]),
     ).toHaveProperty('failure')
@@ -303,7 +314,12 @@ describe('fly-through ops', () => {
       motion: 'spin',
     })
     expect(motion.objects?.[0]?.poses).toEqual({ s2: { ...pose, scale: 5, motion: 'spin' } })
-    const placed = await edit('place', { op: 'setFlyThroughItem', id: 'earth', stop: 's2', pose: next })
+    const placed = await edit('place', {
+      op: 'setFlyThroughItem',
+      id: 'earth',
+      stop: 's2',
+      pose: next,
+    })
     const read = await call('read', 'design_read', {})
     expect(read.isError, read.output).toBeFalsy()
     expect(read.output).not.toContain(src)
@@ -329,7 +345,12 @@ describe('fly-through ops', () => {
       motion: null,
     })
     expect(straight.objects?.[0]?.poses).toEqual({ s2: next })
-    const cleared = await edit('clear', { op: 'setFlyThroughItem', id: 'earth', stop: 's2', pose: null })
+    const cleared = await edit('clear', {
+      op: 'setFlyThroughItem',
+      id: 'earth',
+      stop: 's2',
+      pose: null,
+    })
     expect(cleared.objects?.[0]?.poses).toBeUndefined()
     const removed = await edit('remove', { op: 'removeFlyThroughItem', id: 'cube' })
     expect(removed.objects?.map(({ id }) => id)).toEqual(['earth'])
@@ -365,11 +386,15 @@ describe('fly-through ops', () => {
     const custom = applyDesignOps(result.doc, [{ op: 'setFlyThroughStop', stop: 's2', globe }])
     if ('failure' in custom) throw new Error(custom.failure.error)
     expect(custom.doc.flyThrough?.stops?.s2?.globe).toEqual(globe)
-    const cleared = applyDesignOps(custom.doc, [{ op: 'setFlyThroughStop', stop: 's2', globe: null }])
+    const cleared = applyDesignOps(custom.doc, [
+      { op: 'setFlyThroughStop', stop: 's2', globe: null },
+    ])
     if ('failure' in cleared) throw new Error(cleared.failure.error)
     expect(cleared.doc.flyThrough?.stops?.s2?.globe).toBeUndefined()
 
-    const ambiguous = applyDesignOps(result.doc, [{ op: 'setFlyThroughStop', stop: 's2', city: 'San' }])
+    const ambiguous = applyDesignOps(result.doc, [
+      { op: 'setFlyThroughStop', stop: 's2', city: 'San' },
+    ])
     expect(ambiguous).toMatchObject({
       failure: {
         error: expect.stringContaining(
@@ -379,7 +404,9 @@ describe('fly-through ops', () => {
         ),
       },
     })
-    const typo = applyDesignOps(result.doc, [{ op: 'setFlyThroughStop', stop: 's2', city: 'Pariss' }])
+    const typo = applyDesignOps(result.doc, [
+      { op: 'setFlyThroughStop', stop: 's2', city: 'Pariss' },
+    ])
     expect(typo).toMatchObject({ failure: { error: expect.stringContaining('Paris, ') } })
     const mixed = applyDesignOps(result.doc, [
       { op: 'setFlyThroughStop', stop: 's2', city: 'Paris', globe },
@@ -405,7 +432,9 @@ describe('fly-through ops', () => {
     })
     expect(result.doc.flyThrough?.stops?.s1?.globe).toMatchObject({ name: 'Pacific Ocean' })
     // a city keeps the default altitude
-    const paris = applyDesignOps(result.doc, [{ op: 'setFlyThroughStop', stop: 's2', city: 'Paris' }])
+    const paris = applyDesignOps(result.doc, [
+      { op: 'setFlyThroughStop', stop: 's2', city: 'Paris' },
+    ])
     if ('failure' in paris) throw new Error(paris.failure.error)
     expect(paris.doc.flyThrough?.stops?.s2?.globe?.alt).toBeUndefined()
   })

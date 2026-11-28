@@ -9,7 +9,8 @@ const SITE = 'website-pocket-post-parade-g35382'
 
 test.describe.configure({ timeout: 180_000 })
 
-const LAYER = '.gladoffice-fly-through-backdrop .gladoffice-fly-through-layer [data-fly-through-strip]'
+const LAYER =
+  '.gladoffice-fly-through-backdrop .gladoffice-fly-through-layer [data-fly-through-strip]'
 const layerOf = (name: string) => `${LAYER} [data-layer="${name}"]`
 
 /** the fly-through's sections' tops on the page, from the export's own data */

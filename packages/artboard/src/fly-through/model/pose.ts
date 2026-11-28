@@ -69,8 +69,11 @@ export function poseTransform(
 }
 
 /** the pose's model matrix, column-major (three.js `Matrix4.fromArray`) */
-export const poseMatrix = (flyThrough: Pick<ModelFlyThrough, 'bounds'>, pose: ModelPose, frame: Frame) =>
-  am3dModelMatrix(poseTransform(flyThrough, pose, frame))
+export const poseMatrix = (
+  flyThrough: Pick<ModelFlyThrough, 'bounds'>,
+  pose: ModelPose,
+  frame: Frame,
+) => am3dModelMatrix(poseTransform(flyThrough, pose, frame))
 
 /** where a website's design frame lies on a viewport, as its page lays out its content (2.5) */
 export interface DesignPlace {
@@ -94,7 +97,11 @@ export function designPlace(view: Frame, design: Frame & { responsive?: boolean 
 const r2 = (v: number) => Math.round(v * 100) / 100
 
 /** what a stop's poster is drawn for: the pose, the frame and the model */
-export function poseKey(flyThrough: Pick<ModelFlyThrough, 'src'>, pose: ModelPose, frame: Frame): string {
+export function poseKey(
+  flyThrough: Pick<ModelFlyThrough, 'src'>,
+  pose: ModelPose,
+  frame: Frame,
+): string {
   const p = [pose.x, pose.y, pose.size, pose.rx, pose.ry, pose.rz].map(r2).join(',')
   return `${p}|${frame.width}x${frame.height}|${flyThrough.src.length}:${flyThrough.src.slice(-24)}`
 }

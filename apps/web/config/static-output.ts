@@ -207,7 +207,7 @@ export function staticOutput(): Plugin {
         firstOpen: firstOpenAssets,
         sizes,
         modules: moduleGraph,
-        // the chunks each worker chunk loads (tools/check-web-build: a stage runtime loads none)
+        // the chunks each worker chunk loads (tools/check-web-build: a fly-through runtime loads none)
         workerImports: byKey(workerImportGraph),
       }
       writeFileSync(resolve(outDir, 'gladoffice-build.json'), JSON.stringify(report, null, 2))

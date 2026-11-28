@@ -404,7 +404,7 @@ Make it look intended:
 Children use coordinates RELATIVE to the group's top-left, validated against the group's box.
 Use sparingly (repeating units like calendar cells, pricing rows).
 
-### 3D models (model3d elements, model and space stages)
+### 3D models (model3d elements, model and space fly-throughs)
 
 A template never embeds a GLB: it names a model of the 3D model library
 (`packages/model-library/catalogue.json`) as `"src": "model:<library id>"`, with the model's
@@ -1756,18 +1756,19 @@ Chevron bands are `chevron-right` (or `arrow-right`) shapes 6-12 px apart; a gra
 band is one `pill` with a gradient fill and dividers, or adjacent `rect`s stepping through
 a ramp. Mark the timeline page `"role": "timeline"` (decks).
 
-## Continuous stage (decks and websites)
+## Fly-through (decks, videos and websites)
 
-A deck or a website page may carry a continuous stage (docs/spec/fly-through.md): one scene
-behind every slide or section, the camera moving from stop to stop. A deck's `stage` is a
-top-level field of the template; a website page's is a field of that page. Stops are keyed by
-the deck's page ids or the page's section ids (`role: "section"` groups), in `stage.stops`.
-Check with `bun tools/stage-check.ts <slug>` (the reader must keep the stage unchanged).
+A fly-through puts one scene behind every slide, video scene or website section and moves
+the camera from stop to stop (docs/spec/fly-through.md). Set `flyThrough` at the top level of
+a deck or video template, or on a website page. Key `flyThrough.stops` by slide or video scene
+id, or by the website page's section ids (`role: "section"` groups).
+Check with `bun tools/fly-through-check.ts <slug>` (the reader must keep the fly-through unchanged).
 
 - **Kinds:** `strip` (platformer: `theme`, `hero`, `items`, `assets`), `model` (a 3D object posed
   per stop: `src` a library model as `model:<id>`, `bounds`, each stop's `pose` and `motion`), `road` (billboards
   on a light-field road or a landscape: `theme`, `foreground`, each stop's `bend`, `rise`
-  and `gap`), `canvas` (Prezi-like: every
+  and `gap`), `space` (boards and objects in a 3D world with an `environment` and a camera
+  `view` per stop, spec section 9), `canvas` (Prezi-like: every
   slide or section a board placed on one plane by `boards[stopId] = { x, y, rotation, scale }`
   in plane units, one unit a pixel of a 1080 px high frame; `decorations` are ordinary elements
   on the plane between the boards, each with an optional `lift`; `plane`, `card`, `depth`;
@@ -1786,14 +1787,14 @@ height?, rotation?, opacity?, fill?, color? }`; the objects tween between stops 
   Decorations belong between the boards, rarely over them. The card
   is the slide's background (white unless `card.fill` or a board's `fill` says otherwise), so
   the slide's own text needs contrast against the card, not the plane.
-- **Let the stage show.** A deck page with a stage has `"background": "transparent"` (a website
-  page may keep a calm page colour: it is painted under the stage); section groups have no
-  `background` field at all, and no full-bleed picture or band covers the stage. Text sits where the stage is calm
+- **Let the fly-through show.** A deck page with a fly-through has `"background": "transparent"` (a website
+  page may keep a calm page colour: it is painted under the fly-through); section groups have no
+  `background` field at all, and no full-bleed picture or band covers the fly-through. Text sits where the fly-through is calm
   (a road's dark centre band, a strip's sky above the ground line, the side of the frame the 3D
   object leaves free), with the contrast the text rules ask for; a card behind text is fine.
 - **Styles.** `styles` names the artwork you drew, as everywhere; to choose one, start from the
-  list for the stage's kind (docs/spec/fly-through.md, 6.1).
-- **The move is the transition.** Pages of a deck with a stage have no `transition`.
+  list for the fly-through's kind (docs/spec/fly-through.md, 6.1).
+- **The move is the transition.** Pages of a deck with a fly-through have no `transition`.
 - **Road landscapes (outdoor scenes, sport decks).** A road's `theme` may be a landscape
   (docs/spec/fly-through.md, 3.3, Landscapes) instead of a light field: `snow` (a ski course
   between snowy pines, blue sky, white mountains, falling snow) or `circuit` (an asphalt race
@@ -1805,17 +1806,17 @@ height?, rotation?, opacity?, fill?, color? }`; the objects tween between stops 
   hills; ski runs go down: negative rises from stop to stop), and `gap` (units between boards,
   2400–4500; longer gaps show more of the course in flight). `foreground: "skis"` or `"car"`
   adds a first-person view in the bottom 14 % of the frame: then keep every slide's content
-  above that margin (the stage is always behind the slide's elements, so content there would
+  above that margin (the fly-through is always behind the slide's elements, so content there would
   hide the skis or the car, not the other way round). With `circuit`, keep the top 20 % of the
   first slide free (the start lights sit there) and the top 10 % of the last (the chequered
   banner). The landscapes are bright: put text on a
   card or panel (a rounded rectangle at 85–95 % opacity) rather than straight on the scene, and
   keep one generic racing look: never a real series', circuit's or team's name, logo or livery.
-  Review the stops and the flight (`--stage-t 0.02,0.3,0.5,1.5`): the lights must be red at
+  Review the stops and the flight (`--fly-through-t 0.02,0.3,0.5,1.5`): the lights must be red at
   0.02 and green from 0.05, the props must stand on the ground and pass the camera, the course
   must run under the boards.
 - **Review the moves too:** `node tools/render.mjs <slug>` shows each page at its stop;
-  `node tools/render.mjs <slug> --stage-t 0.5,1.5,2.5` draws frames between stops (a website:
+  `node tools/render.mjs <slug> --fly-through-t 0.5,1.5,2.5` draws frames between stops (a website:
   add `--pages n`). Look at both.
 
 ## Recipes & common gotchas (learned from real authoring)

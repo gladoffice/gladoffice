@@ -23,7 +23,7 @@
     boxes,
     designWidth,
     layoutKind,
-    stage,
+    flyThrough,
   }: {
     page: Page
     width: number
@@ -40,8 +40,8 @@
     designWidth?: number
     /** an app screen's breakpoints (docs/spec/auto-layout.md, Apps) */
     layoutKind?: 'site' | 'app'
-    /** the continuous stage behind the elements (docs/spec/fly-through.md, 2.3) */
-    stage?: FlyThroughShot
+    /** the fly-through behind the elements (docs/spec/fly-through.md, 2.3) */
+    flyThrough?: FlyThroughShot
   } = $props()
   const shown = $derived(
     boxes ? resolvedPage(page, boxes, width, designWidth ?? width, layoutKind) : page,
@@ -67,18 +67,18 @@
   style:overflow="hidden"
 >
   {#if page.backgroundImage}<BackgroundImageLayer image={page.backgroundImage} />{/if}
-  {#if stage?.still}
-    <!-- a still made beforehand (the exports): drawn at once, nothing of the stage loads -->
-    {@const frame = stage.frame ?? { width, height }}
+  {#if flyThrough?.still}
+    <!-- a still made beforehand (the exports): drawn at once, nothing of the fly-through loads -->
+    {@const frame = flyThrough.frame ?? { width, height }}
     <img
-      data-stage-still
+      data-fly-through-still
       alt=""
-      src={stage.still}
+      src={flyThrough.still}
       style="position:absolute;left:0;top:0;width:{frame.width}px;height:{frame.height}px;pointer-events:none"
     />
-  {:else if stage}
-    {#await import('./FlyThroughBackdrop.svelte') then { default: StageBackdrop }}
-      <StageBackdrop shot={stage} {width} {height} />
+  {:else if flyThrough}
+    {#await import('./FlyThroughBackdrop.svelte') then { default: FlyThroughBackdrop }}
+      <FlyThroughBackdrop shot={flyThrough} {width} {height} />
     {/await}
   {/if}
   {#each shown.elements as el (el.id)}

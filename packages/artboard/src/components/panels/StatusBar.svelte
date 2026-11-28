@@ -29,8 +29,10 @@
   /** Slim footer: page indicator + zoom controls. */
   /** a deck folds its slides (rail, or strip on a phone) for itself; elsewhere the page strip */
   const deck = $derived(resolveKind(editor.doc) === 'deck')
-  /** the continuous stage: a deck's, a video's or a website page's (never an app screen's) */
-  const staged = $derived(docHoldsFlyThrough(editor.doc) || resolveKind(editor.doc) === 'site')
+  /** the fly-through: a deck's, a video's or a website page's (never an app screen's) */
+  const supportsFlyThrough = $derived(
+    docHoldsFlyThrough(editor.doc) || resolveKind(editor.doc) === 'site',
+  )
   const folded = $derived(deck ? ui.railCollapsed : ui.pagesFolded(isVideo(editor.doc)))
 
   /** a tooltip with its shortcut, in this system's key names: "Fit width (Ctrl+Alt+0)" */
@@ -46,7 +48,7 @@
     command: editor.masterView ? 'panel.status.Close Master View' : 'panel.status.Slide Master',
     run: () => {
       ui.sorter = false
-      ui.stage = false
+      ui.flyThrough = false
       if (editor.masterView) editor.closeMasterView()
       else editor.enterMasterView()
     },
@@ -56,7 +58,7 @@
     command: ui.outline ? 'panel.status.Normal' : 'panel.status.Outline view',
     run: () => {
       ui.sorter = false
-      ui.stage = false
+      ui.flyThrough = false
       ui.outline = !ui.outline
     },
   })
@@ -73,23 +75,23 @@
     command: ui.sorter ? 'panel.status.Normal' : 'panel.status.Slide Sorter',
     run: () => {
       ui.outline = false
-      ui.stage = false
+      ui.flyThrough = false
       ui.sorter = !ui.sorter
     },
   })
-  const stageView = $derived({
-    label: t('Stage|continuous stage'),
-    command: 'panel.status.stage',
+  const flyThroughView = $derived({
+    label: t('Fly-through|fly-through'),
+    command: 'panel.status.fly-through',
     run: () => {
       ui.sorter = false
       ui.outline = false
-      ui.stage = !ui.stage
+      ui.flyThrough = !ui.flyThrough
     },
   })
   /** the views this document shows: one group of the shared toolbar, whose rows fold into More */
   const shownViews = $derived([
     ...(deck ? [masterView, outlineView, readingView, sorterView] : []),
-    ...(staged && !editor.masterView ? [stageView] : []),
+    ...(supportsFlyThrough && !editor.masterView ? [flyThroughView] : []),
   ])
   const viewGroups: ToolbarGroup[] = $derived(
     shownViews.length
@@ -218,15 +220,15 @@
       <Icon icon={LayoutGrid} size={14} />
     </IconBtn>
   {/if}
-  {#if staged && !editor.masterView}
-    <!-- Page mode / Stage mode (docs/spec/fly-through.md, 4.1): decks and website pages -->
+  {#if supportsFlyThrough && !editor.masterView}
+    <!-- Page mode / Fly-through mode (docs/spec/fly-through.md, 4.1): decks and website pages -->
     <IconBtn
-      label={stageView.label}
-      data-command={stageView.command}
-      active={ui.stage}
-      onclick={stageView.run}
+      label={flyThroughView.label}
+      data-command={flyThroughView.command}
+      active={ui.flyThrough}
+      onclick={flyThroughView.run}
     >
-      <span data-stage-toggle class="icon-hook"><Icon icon={Mountain} size={14} /></span>
+      <span data-fly-through-toggle class="icon-hook"><Icon icon={Mountain} size={14} /></span>
     </IconBtn>
   {/if}
 {/snippet}

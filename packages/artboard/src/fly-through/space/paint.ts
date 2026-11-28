@@ -29,7 +29,12 @@ export const hasField = (flyThrough: SpaceFlyThrough) =>
   !!(flyThrough.environment?.field || flyThrough.environment?.theme)
 
 /** the light field the space draws at t, or null without one */
-function spaceField(flyThrough: SpaceFlyThrough, track: Track, t: number, light = false): LightField | null {
+function spaceField(
+  flyThrough: SpaceFlyThrough,
+  track: Track,
+  t: number,
+  light = false,
+): LightField | null {
   const env = flyThrough.environment
   if (!env || !hasField(flyThrough)) return null
   const { camera, travel } = spaceShot(track, t, flyThrough)

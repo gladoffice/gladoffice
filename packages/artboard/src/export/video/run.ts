@@ -61,8 +61,8 @@ export interface PageSource {
   caption?(cue: number, read?: number): Promise<Picture | null>
   /** an SVG editor picture `id` drawn at `ms` on its own clock (docs/spec/svg-editor.md) */
   artwork?(planIndex: number, id: string, ms: number): Promise<Picture | null>
-  /** a deck's stage at driver `t` over the page's frame (stage-picture.ts `stagePicture`) */
-  stage?(t: number): Promise<Picture | null>
+  /** a deck's fly-through at driver `t` over the page's frame (fly-through-picture.ts `flyThroughPicture`) */
+  flyThrough?(t: number): Promise<Picture | null>
 }
 
 /** a playing clip's frames by time (Mediabunny's decoder), or none when it cannot decode */
@@ -288,10 +288,10 @@ export async function runFrames(
     film?.look && film.grain && film.look.grain > 0
       ? grainTile(grainCell(Math.min(job.width, job.height)))
       : null
-  // a deck's stage (stage.ts): its kind's planes, and its picture at the frame's t, kept
+  // a deck's fly-through (fly-through.ts): its kind's planes, and its picture at the frame's t, kept
   // while t stays (a slide at rest)
-  const planes = job.plan.stage ? await flyThroughPlanes(job.plan.stage) : undefined
-  let stage = null as { t: number; picture: Picture | null } | null
+  const planes = job.plan.flyThrough ? await flyThroughPlanes(job.plan.flyThrough) : undefined
+  let flyThrough = null as { t: number; picture: Picture | null } | null
   // the bloom's code loads only for a film with bloom (11.8)
   const bloom = film?.bloom ? (await import('./bloom')).bloomPass() : null
   /** the scene at `s` ms (inside the video), or null while one of its pages is not loaded */
@@ -325,9 +325,9 @@ export async function runFrames(
 
       const scene = frameScene(job.plan, t, (i) => loaded.get(i)!.input, 1000 / job.fps, planes)
       const under = scene[0]?.under
-      if (under && source.stage && stage?.t !== under.t) {
-        close(stage?.picture?.image)
-        stage = { t: under.t, picture: await source.stage(under.t) }
+      if (under && source.flyThrough && flyThrough?.t !== under.t) {
+        close(flyThrough?.picture?.image)
+        flyThrough = { t: under.t, picture: await source.flyThrough(under.t) }
       }
       if (film?.blur) blurScene(scene, t, film.blur, sceneAt, blurLayers)
       for (const draw of scene) {
@@ -355,7 +355,13 @@ export async function runFrames(
       }
       // with a grade the frame is drawn aside and comes onto the frame through it (look.ts)
       const graded = gradedCanvas(film?.look, scratch)
-      drawFrame(graded?.ctx ?? ctx, scene, (i) => loaded.get(i)!.drawn, scratch, stage?.picture)
+      drawFrame(
+        graded?.ctx ?? ctx,
+        scene,
+        (i) => loaded.get(i)!.drawn,
+        scratch,
+        flyThrough?.picture,
+      )
       // the bloom before the grade, so the grade takes the glow too (11.8)
       if (bloom) bloom(graded?.ctx ?? ctx, film!.bloom!, t)
       if (film?.look) drawLook(ctx, film.look, n, tile, graded?.canvas)
@@ -370,7 +376,7 @@ export async function runFrames(
     }
   } finally {
     captions?.close()
-    close(stage?.picture?.image)
+    close(flyThrough?.picture?.image)
     for (const i of [...loaded.keys()]) release(i)
     // pages still on their way are let go when they arrive
     for (const [i, p] of loading) void p.then(() => release(i)).catch(() => undefined)

@@ -46,7 +46,12 @@ export function facesAhead(track: Track, t: number, light: boolean): number[] {
 }
 
 /** the theme's sky under the field (destination-over) */
-export function drawSky(ctx: Ctx2D, flyThrough: Pick<RoadFlyThrough, 'theme'>, w: number, h: number) {
+export function drawSky(
+  ctx: Ctx2D,
+  flyThrough: Pick<RoadFlyThrough, 'theme'>,
+  w: number,
+  h: number,
+) {
   const sky = roadTheme(flyThrough.theme).sky
   if (!sky) return
   const g = ctx.createLinearGradient(0, 0, 0, h)
@@ -58,7 +63,12 @@ export function drawSky(ctx: Ctx2D, flyThrough: Pick<RoadFlyThrough, 'theme'>, w
 }
 
 /** the theme's darker band that keeps the slide's text readable */
-export function drawBand(ctx: Ctx2D, flyThrough: Pick<RoadFlyThrough, 'theme'>, w: number, h: number) {
+export function drawBand(
+  ctx: Ctx2D,
+  flyThrough: Pick<RoadFlyThrough, 'theme'>,
+  w: number,
+  h: number,
+) {
   const { color, alpha } = roadTheme(flyThrough.theme).band
   if (alpha <= 0) return
   const hex = color.replace('#', '')
@@ -162,7 +172,10 @@ function drawFaces(
  * the course runs under the camera and follows its smooth path through the bends and the
  * rises; before the first stop the first's, past the last the last's
  */
-function courseOf(track: Track, flyThrough: RoadFlyThrough): (z: number) => { x: number; y: number } {
+function courseOf(
+  track: Track,
+  flyThrough: RoadFlyThrough,
+): (z: number) => { x: number; y: number } {
   const ats = track.stops.map((s) => s.at)
   return (z) => {
     const travel = REST_DISTANCE - z

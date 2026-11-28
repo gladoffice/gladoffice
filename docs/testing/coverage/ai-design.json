@@ -649,49 +649,49 @@
       "note": "registered only for a video document (registerVideoOps)"
     },
     {
-      "id": "op.addStageItem",
+      "id": "op.addFlyThroughItem",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/fly-through-ops.ts",
       "tests": [
-        "packages/artboard/src/agent/fly-through-ops.test.ts › stage ops set the stage, its stops and items and undo as one step",
-        "packages/artboard/src/agent/fly-through-ops.test.ts › the ops refuse what the stage cannot hold"
+        "packages/artboard/src/agent/fly-through-ops.test.ts › fly-through ops set the fly-through, its stops and items and undo as one step",
+        "packages/artboard/src/agent/fly-through-ops.test.ts › the ops refuse what the fly-through cannot hold"
       ],
       "status": "covered"
     },
     {
-      "id": "op.removeStageItem",
+      "id": "op.removeFlyThroughItem",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/fly-through-ops.ts",
       "tests": [
-        "packages/artboard/src/agent/fly-through-ops.test.ts › stage ops set the stage, its stops and items and undo as one step"
+        "packages/artboard/src/agent/fly-through-ops.test.ts › fly-through ops set the fly-through, its stops and items and undo as one step"
       ],
       "status": "covered"
     },
     {
-      "id": "op.setStage",
+      "id": "op.setFlyThrough",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/fly-through-ops.ts",
       "tests": [
-        "packages/artboard/src/agent/fly-through-ops.test.ts › stage ops set the stage, its stops and items and undo as one step",
-        "packages/artboard/src/agent/fly-through-ops.test.ts › a website page's stage takes its sections as the stops"
+        "packages/artboard/src/agent/fly-through-ops.test.ts › fly-through ops set the fly-through, its stops and items and undo as one step",
+        "packages/artboard/src/agent/fly-through-ops.test.ts › a website page's fly-through takes its sections as the stops"
       ],
       "status": "covered"
     },
     {
-      "id": "op.setStageItem",
+      "id": "op.setFlyThroughItem",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/fly-through-ops.ts",
       "tests": [
-        "packages/artboard/src/agent/fly-through-ops.test.ts › stage ops set the stage, its stops and items and undo as one step"
+        "packages/artboard/src/agent/fly-through-ops.test.ts › fly-through ops set the fly-through, its stops and items and undo as one step"
       ],
       "status": "covered"
     },
     {
-      "id": "op.setStageStop",
+      "id": "op.setFlyThroughStop",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/fly-through-ops.ts",
       "tests": [
-        "packages/artboard/src/agent/fly-through-ops.test.ts › stage ops set the stage, its stops and items and undo as one step"
+        "packages/artboard/src/agent/fly-through-ops.test.ts › fly-through ops set the fly-through, its stops and items and undo as one step"
       ],
       "status": "covered"
     },

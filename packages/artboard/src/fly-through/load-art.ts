@@ -8,7 +8,9 @@ import type { FlyThroughKindModule } from './kind'
 import { loadFlyThroughKind } from './load'
 
 /** the kind's module; the canvas and fixed kinds with their pictures set (10.4, 13.4) */
-export async function loadFlyThroughKindWithArt(kind: FlyThroughKind): Promise<FlyThroughKindModule> {
+export async function loadFlyThroughKindWithArt(
+  kind: FlyThroughKind,
+): Promise<FlyThroughKindModule> {
   if (kind !== 'canvas' && kind !== 'fixed') return loadFlyThroughKind(kind)
   const [module, paint, art] = await Promise.all([
     loadFlyThroughKind(kind),

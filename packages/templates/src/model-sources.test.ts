@@ -16,10 +16,10 @@ const deck = (src: string) => ({
     {
       id: 'a',
       elements: [{ id: 'm', type: 'model3d', src }],
-      stage: { kind: 'space', objects: [{ id: 'o', src, pose: { at: [0, 0, 0] } }] },
+      flyThrough: { kind: 'space', objects: [{ id: 'o', src, pose: { at: [0, 0, 0] } }] },
     },
   ],
-  stage: { kind: 'model', src, bounds: { center: [0, 0, 0], radius: 1 } },
+  flyThrough: { kind: 'model', src, bounds: { center: [0, 0, 0], radius: 1 } },
 })
 /** a model of the library whose file is fetched here (the `models` pack is optional) */
 const fetched = libraryModelFile('kenney-space-rover') ? 'kenney-space-rover' : null
@@ -28,7 +28,7 @@ describe('library models in templates', () => {
   it('the validator refuses a GLB embedded in a template', () => {
     const problems = modelSourceProblems(deck(GLB))
     expect(problems).toHaveLength(3)
-    expect(problems.join('\n')).toMatch(/model stage: embedded 3D model/)
+    expect(problems.join('\n')).toMatch(/model fly-through: embedded 3D model/)
     expect(problems.join('\n')).toMatch(/page 0 space object: embedded/)
     expect(problems.join('\n')).toMatch(/page 0 3D model: embedded/)
     expect(modelSourceProblems(deck('model:no-such-model'))[0]).toMatch(
@@ -37,21 +37,21 @@ describe('library models in templates', () => {
     expect(modelSourceProblems(deck('model:kenney-space-rover'))).toEqual([])
   })
 
-  it.skipIf(!fetched)('a stage check resolves library models from disk', () => {
+  it.skipIf(!fetched)('a fly-through check resolves library models from disk', () => {
     const { template, missing } = inlineModelsFromDisk(deck(`model:${fetched}`))
     expect(missing).toEqual([])
-    expect((template.stage as { src: string }).src).toMatch(
+    expect((template.flyThrough as { src: string }).src).toMatch(
       /^data:model\/gltf-binary;base64,Z2xURg/,
     )
     const gone = inlineModelsFromDisk(deck('model:not-fetched-here'))
     expect(gone.missing).toHaveLength(3)
-    expect(gone.template.stage).toBeUndefined()
+    expect(gone.template.flyThrough).toBeUndefined()
     expect(gone.template.pages[0]!.elements).toEqual([])
-    // the template's stage checks as the editor will embed it
+    // the template's fly-through checks as the editor will embed it
     const real = {
       id: 'deck',
       pages: [{ id: 'a', elements: [] }],
-      stage: {
+      flyThrough: {
         kind: 'model',
         src: `model:${fetched}`,
         bounds: { center: [0, 0.4, 0], radius: 0.6 },
@@ -67,7 +67,7 @@ describe('library models in templates', () => {
     const moved = referenceModels(text, new Map([[sha, 'kenney-test']]))
     expect(moved.moved).toEqual(['kenney-test', 'kenney-test', 'kenney-test'])
     expect(moved.text).not.toContain('data:model')
-    expect(JSON.parse(moved.text).stage.src).toBe('model:kenney-test')
+    expect(JSON.parse(moved.text).flyThrough.src).toBe('model:kenney-test')
     const left = referenceModels(text, new Map())
     expect(left.moved).toEqual([])
     expect(left.left).toHaveLength(3)

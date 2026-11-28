@@ -1399,8 +1399,8 @@ cross-origin`, `Cache-Control: no-cache`). Templates are public data. CORP was `
     bundling them as JavaScript peaked at about 11.5 GB of memory. With files, both
     builds peaked at about 6.8 GB under the then default 8 GB heap of
     `apps/web/scripts/build.mjs` (2026-10-15). By batch37 (2026-11-26) the build peaked at
-    8.66 GB resident and passed at 8 GB, then ran out of the 8 GB heap with the continuous
-    stage's checks merged (8.59 GB resident at 12 GB); the default heap is 12 GB since, and
+    8.66 GB resident and passed at 8 GB, then ran out of the 8 GB heap with the fly-through
+    checks merged (8.59 GB resident at 12 GB); the default heap is 12 GB since, and
     bringing the peak back under 8 GB is a TODO item. A CI runner with 16 GB of memory still
     fits it. `check-web-build` fails when a chunk of either build holds template
     content (`tools/tests/check-web-build.test.mjs`: `template content in a chunk fails

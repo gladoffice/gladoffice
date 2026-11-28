@@ -197,7 +197,7 @@ saved in `.glad` (`interactive`, `autoRotate`; a value that is not `true` is dro
   exported as a folder), a single HTML file and Present (owner decision, 2026-11-27): a
   self-contained page carries the viewer inline and the GLB as a
   `data:model/gltf-binary;base64,` URL, which the viewer reads in memory (`glbBytes`, as the
-  model stage reads its own), so Present's frame, which connects to nothing, turns it too.
+  model fly-through reads its own), so Present's frame, which connects to nothing, turns it too.
 - **Markup.** The element's box (`.artboard-model3d`) keeps its poster `<img>` and gets
   `data-model3d-src` (the GLB file), `data-model3d-view` (JSON: `camera`, `radius` of the
   bounds, `matrix` when there is one, `autoRotate` when on), `tabindex="0"`,
@@ -267,7 +267,7 @@ key on `beta`: `3D models`, `3D model`, `Insert 3D model`, `Turn`, `View`, `Rese
 `tools/check-web-build.mjs` (`model3dLazyErrors`): no module of three.js, of
 `packages/scene3d-core/src/`, of `apps/scene3d/src/` and `packages/model-library/` (the
 library browser and its catalogue), of `packages/artboard/src/model3d/{draw,live,insert,linked}.ts`,
-of `packages/artboard/src/model3d/site/` or of the 3D object stage
+of `packages/artboard/src/model3d/site/` or of the 3D object fly-through
 (`packages/artboard/src/fly-through/model/`) in the initial shell or in the first open of
 `design` or `slides`. `feature3dOffErrors`: a build with 3D off holds no module of
 `apps/scene3d/src/` but the library browser (`library/{pick,browser,files,place,strings.en}.ts`,

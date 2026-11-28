@@ -9,7 +9,7 @@ import {
   countIds,
   groupLookChoices,
   lookChoices,
-  stageLookNames,
+  flyThroughLookNames,
   withLooks,
   withStyle,
   withTag,
@@ -89,38 +89,51 @@ describe('gallery filters', () => {
     expect(withTag(tagged, undefined)).toBe(tagged)
   })
 
-  // docs/spec/shell.md, Gallery filters › Looks: a look per stage kind, derived from the stage
-  it('a stage gives its template one look per kind; no stage, none', () => {
+  // docs/spec/shell.md, Gallery filters › Looks: a look per fly-through kind, derived from the fly-through
+  it('a fly-through gives its template one look per kind; no fly-through, none', () => {
     const page = {}
     expect(flyThroughLooks({ pages: [page] })).toEqual([])
-    // a deck's stage is on the document, a website's on its pages
-    expect(flyThroughLooks({ stage: { kind: 'road' }, pages: [page] })).toEqual(['stage-road'])
+    // a deck's fly-through is on the document, a website's on its pages
+    expect(flyThroughLooks({ flyThrough: { kind: 'road' }, pages: [page] })).toEqual([
+      'fly-through-road',
+    ])
     expect(
-      flyThroughLooks({ pages: [{ stage: { kind: 'strip' } }, page, { stage: { kind: 'strip' } }] }),
-    ).toEqual(['stage-strip'])
+      flyThroughLooks({
+        pages: [{ flyThrough: { kind: 'strip' } }, page, { flyThrough: { kind: 'strip' } }],
+      }),
+    ).toEqual(['fly-through-strip'])
     // any kind, also one the editor does not name yet
-    expect(flyThroughLooks({ stage: { kind: 'canvas' }, pages: [page] })).toEqual(['stage-canvas'])
+    expect(flyThroughLooks({ flyThrough: { kind: 'canvas' }, pages: [page] })).toEqual([
+      'fly-through-canvas',
+    ])
   })
 
-  it('names the stage looks with the Stage mode names, and filters by them', () => {
-    expect(stageLookNames()).toEqual({
-      'stage-strip': 'Platformer',
-      'stage-model': '3D object',
-      'stage-road': 'Depth road',
-      'stage-space': '3D space',
-      'stage-canvas': '2D canvas',
-      'stage-fixed': 'Fixed camera',
+  it('names the fly-through looks with the Fly-through mode names, and filters by them', () => {
+    expect(flyThroughLookNames()).toEqual({
+      'fly-through-strip': 'Platformer',
+      'fly-through-model': '3D object',
+      'fly-through-road': 'Depth road',
+      'fly-through-space': '3D space',
+      'fly-through-canvas': '2D canvas',
+      'fly-through-fixed': 'Fixed camera',
     })
-    const staged = [
-      meta('a', [], ['full-bleed', ...flyThroughLooks({ stage: { kind: 'road' }, pages: [] })]),
-      meta('b', [], flyThroughLooks({ stage: { kind: 'strip' }, pages: [] })),
+    const withFlyThrough = [
+      meta(
+        'a',
+        [],
+        ['full-bleed', ...flyThroughLooks({ flyThrough: { kind: 'road' }, pages: [] })],
+      ),
+      meta('b', [], flyThroughLooks({ flyThrough: { kind: 'strip' }, pages: [] })),
       meta('c', [], ['full-bleed']),
     ]
-    expect(ids(withLooks(staged, ['stage-road']))).toEqual(['a'])
-    expect(ids(withLooks(staged, ['stage-strip', 'stage-road']))).toEqual(['a', 'b'])
-    expect(lookChoices(countIds(staged, 'looks'), stageLookNames(), 'en')).toEqual([
-      { id: 'stage-road', name: 'Depth road', count: 1 },
-      { id: 'stage-strip', name: 'Platformer', count: 1 },
+    expect(ids(withLooks(withFlyThrough, ['fly-through-road']))).toEqual(['a'])
+    expect(ids(withLooks(withFlyThrough, ['fly-through-strip', 'fly-through-road']))).toEqual([
+      'a',
+      'b',
+    ])
+    expect(lookChoices(countIds(withFlyThrough, 'looks'), flyThroughLookNames(), 'en')).toEqual([
+      { id: 'fly-through-road', name: 'Depth road', count: 1 },
+      { id: 'fly-through-strip', name: 'Platformer', count: 1 },
     ])
   })
 
@@ -131,13 +144,13 @@ describe('gallery filters', () => {
     ) as { id: string }[]
     const vocabulary = rows.map((row) => row.id)
     const grouped = LOOK_GROUPS.flatMap((group) => group.looks).filter(
-      (id) => !id.startsWith('stage-'),
+      (id) => !id.startsWith('fly-through-'),
     )
     expect(vocabulary.filter((id) => !grouped.includes(id))).toEqual([])
     expect(grouped.filter((id) => !vocabulary.includes(id))).toEqual([])
     expect(grouped.filter((id, i) => grouped.indexOf(id) !== i)).toEqual([])
-    // the first group is the stage kinds, whichever the editor has
-    expect(LOOK_GROUPS[0]!.looks).toEqual(Object.keys(stageLookNames()))
+    // the first group is the fly-through kinds, whichever the editor has
+    expect(LOOK_GROUPS[0]!.looks).toEqual(Object.keys(flyThroughLookNames()))
   })
 
   it('lists the looks under headings in the fixed order, most used first within a group', () => {
@@ -146,7 +159,7 @@ describe('gallery filters', () => {
       'full-bleed': 'Full bleed',
       asymmetric: 'Asymmetric',
       'still-life': 'Still life',
-      'stage-road': 'Depth road',
+      'fly-through-road': 'Depth road',
       'dark-ground': 'Dark ground',
     }
     const counts = new Map([
@@ -154,14 +167,14 @@ describe('gallery filters', () => {
       ['full-bleed', 1],
       ['asymmetric', 4],
       ['still-life', 9],
-      ['stage-road', 2],
+      ['fly-through-road', 2],
       ['dark-ground', 0],
     ])
     // a look with no count is not offered; `dark-ground` is chosen, so it stays at 0
     const listed = groupLookChoices(lookChoices(counts, names, 'en', ['dark-ground']))
     expect(listed.map((c) => c.id)).toEqual([
       'group-fly-through',
-      'stage-road',
+      'fly-through-road',
       'group-layout',
       'asymmetric',
       'full-bleed',
@@ -174,7 +187,7 @@ describe('gallery filters', () => {
     ])
     // headings are named by the interface and hold the ids of the looks listed under them
     expect(listed.filter((c) => c.members).map((c) => [c.name, c.members])).toEqual([
-      ['Fly-through', ['stage-road']],
+      ['Fly-through', ['fly-through-road']],
       ['Layout & composition', ['asymmetric', 'full-bleed']],
       ['Type', ['typographic']],
       ['Colour & ground', ['dark-ground']],

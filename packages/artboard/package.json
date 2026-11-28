@@ -49,7 +49,7 @@
     "./restyle/*": "./src/restyle/*.ts",
     "./search/*": "./src/search/*.ts",
     "./sound/*": "./src/sound/*.ts",
-    "./stage/*": "./src/fly-through/*.ts",
+    "./fly-through/*": "./src/fly-through/*.ts",
     "./template-rules/model-sources": "./src/template-rules/model-sources.mjs",
     "./utils/*": "./src/utils/*.ts",
     "./video/*": "./src/video/*.ts",

@@ -29,13 +29,13 @@ Part of [editors.md](../editors.md).
   link is on, hidden slides skipped, the custom show's order in a custom show; the ends
   clamp). The Link popover's "Go to page" list starts with the four (decks only), then the
   pages. In the show a click follows it as the keys would (`data-link-show` on the node), with
-  the stage's jump animation where the deck has a stage (docs/spec/fly-through.md, 11.1).
+  the fly-through's jump animation where the deck has a fly-through (docs/spec/fly-through.md, 11.1).
   PowerPoint: `ppaction://hlinkshowjump?jump=firstslide|lastslide|nextslide|previousslide`
   both ways (element and run; `lastslideviewed` and `endshow` stay an import notice) and a
   chosen slide as `ppaction://hlinksldjump` as before. HTML export of a deck: the four are
   in-page anchors the deck runtime turns into its own moves (`#first`, `#last`, `#next`,
-  `#previous`; a stage deck flies, 5); a website page has no slide steps (the four are
-  offered in decks only; a website page link stays a page link, smooth-scrolled on a stage
+  `#previous`; a fly-through deck flies, 5); a website page has no slide steps (the four are
+  offered in decks only; a website page link stays a page link, smooth-scrolled on a fly-through
   page). Acceptance: `a link can go to the first, last, next or previous slide`
   (`utils/links.test.ts`), `slide-step links round-trip through PowerPoint as show jumps`
   (`packages/pptx-artboard`), `the Link popover offers the first, last, next and previous

@@ -3042,12 +3042,12 @@ export default {
   Orbit: 'Umlaufbahn',
   Dust: 'Staubpartikel',
   // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
-  'Fly-through|fly-through': 'Bühne',
-  'Fly-through mode': 'Bühnenmodus',
-  'Choose a fly-through': 'Bühne auswählen',
+  'Fly-through|fly-through': 'Fly-through',
+  'Fly-through mode': 'Fly-through mode',
+  'Choose a fly-through': 'Choose a fly-through',
   'None|fly-through kind': 'Keine',
   'Preview transition': 'Übergangsvorschau',
-  'Fly-through ribbon': 'Bühnenleiste',
+  'Fly-through ribbon': 'Fly-through ribbon',
   'Go to stop {n}': 'Zu Halt {n} wechseln',
   'Drag to change the distance': 'Ziehen, um den Abstand zu ändern',
   'Transition to stop {n}': 'Übergang zu Halt {n}',
@@ -3056,7 +3056,7 @@ export default {
   'Bounce|fly-through motion': 'Sprung',
   'Burst and reassemble|fly-through motion': 'Zerfall und Wiederaufbau',
   // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
-  'The fly-through moves between slides': 'Die Bühne bewegt sich von Folie zu Folie',
+  'The fly-through moves between slides': 'The fly-through moves between slides',
   // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
   'Platformer|fly-through kind': 'Jump ’n’ Run',
   'Terrain|platformer fly-through': 'Gelände',
@@ -3146,7 +3146,7 @@ export default {
   'B / W': 'B / W',
   'Black / white screen': 'Schwarzer / weißer Bildschirm',
   // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
-  'The fly-through moves between scenes': 'Die Bühne bewegt sich von Szene zu Szene',
+  'The fly-through moves between scenes': 'The fly-through moves between scenes',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Ziehe ein Element auf die Szene, um es zu platzieren.',
   'Pose on this scene|3D object': 'Pose in dieser Szene',
@@ -3305,7 +3305,8 @@ export default {
   "the plane's lean|fly-through pptx loss": 'die Neigung der Fläche',
   "the decorations' lift|fly-through pptx loss": 'die Anhebung der Dekorationen',
   // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
-  'the camera flight between the boards|fly-through pptx loss': 'die Kamerafahrt zwischen den Tafeln',
+  'the camera flight between the boards|fly-through pptx loss':
+    'die Kamerafahrt zwischen den Tafeln',
   "the 3D objects' moves|fly-through pptx loss": 'die Bewegungen der 3D-Objekte',
   'the sky, stars and clouds in motion|fly-through pptx loss':
     'der bewegte Himmel mit Sternen und Wolken',

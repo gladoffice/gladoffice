@@ -35,7 +35,10 @@ function worldStrand(field: LightField, li: number, i: number) {
 describe('depth road scenery', () => {
   it("the light field's camera follows the road's in every theme and in a fly-through's own field", () => {
     const own: LightField = { layers: [{ kind: 'glow', z: -5000 }], camera: { focus: 900 } }
-    for (const flyThrough of [...ROAD_THEMES.map((th) => road(th.id)), road('neon', { field: own })]) {
+    for (const flyThrough of [
+      ...ROAD_THEMES.map((th) => road(th.id)),
+      road('neon', { field: own }),
+    ]) {
       const track = flyThroughTrack(flyThrough, refs, FRAME)
       for (const t of [0, 0.5, 1.25, 2]) {
         const f = sceneField(flyThrough, track, t)
@@ -83,7 +86,8 @@ describe('depth road scenery', () => {
     expect(Math.abs(yAt(0.4, -4000) - yAt(0.2, -4000))).toBeLessThan(15)
     expect(Math.abs(yAt(0.4, -4000) - yAt(0.2, -3000))).toBeGreaterThan(15)
     // dust: each cell keeps its slot and its place, the farthest one fading in
-    const cells = (t: number) => sceneField(flyThrough, track, t).layers.filter((l) => l.kind === 'dust')
+    const cells = (t: number) =>
+      sceneField(flyThrough, track, t).layers.filter((l) => l.kind === 'dust')
     expect(cells(0.2)).toHaveLength(3)
     const zs = (t: number) => cells(t).map((l) => l.z)
     const a = zs(0.2)

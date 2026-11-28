@@ -2987,12 +2987,12 @@ export default {
   Orbit: '궤도',
   Dust: '빛 입자',
   // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
-  'Fly-through|fly-through': '무대',
-  'Fly-through mode': '무대 모드',
-  'Choose a fly-through': '무대 선택',
+  'Fly-through|fly-through': 'Fly-through',
+  'Fly-through mode': 'Fly-through mode',
+  'Choose a fly-through': 'Choose a fly-through',
   'None|fly-through kind': '없음',
   'Preview transition': '전환 미리 보기',
-  'Fly-through ribbon': '무대 탐색 막대',
+  'Fly-through ribbon': 'Fly-through ribbon',
   'Go to stop {n}': '정지 지점 {n}(으)로 이동',
   'Drag to change the distance': '드래그하여 간격 조정',
   'Transition to stop {n}': '정지 지점 {n}(으)로 전환',
@@ -3001,7 +3001,7 @@ export default {
   'Bounce|fly-through motion': '튕기기',
   'Burst and reassemble|fly-through motion': '폭발 후 재조립',
   // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
-  'The fly-through moves between slides': '슬라이드를 전환하면 무대가 움직입니다',
+  'The fly-through moves between slides': 'The fly-through moves between slides',
   // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
   'Platformer|fly-through kind': '플랫포머',
   'Terrain|platformer fly-through': '지형',
@@ -3091,7 +3091,7 @@ export default {
   'B / W': 'B / W',
   'Black / white screen': '검은 화면 / 흰 화면',
   // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
-  'The fly-through moves between scenes': '장면을 전환하면 무대가 움직입니다',
+  'The fly-through moves between scenes': 'The fly-through moves between scenes',
   'Drag a piece onto the scene to place it.|platformer palette':
     '부품을 장면으로 끌어 놓아 배치하세요.',
   'Pose on this scene|3D object': '이 장면의 포즈',
@@ -3246,7 +3246,8 @@ export default {
   "the plane's lean|fly-through pptx loss": '평면 기울기',
   "the decorations' lift|fly-through pptx loss": '장식의 돌출 높이',
   // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
-  'the camera flight between the boards|fly-through pptx loss': '패널 사이를 날아가는 카메라 움직임',
+  'the camera flight between the boards|fly-through pptx loss':
+    '패널 사이를 날아가는 카메라 움직임',
   "the 3D objects' moves|fly-through pptx loss": '3D 개체의 움직임',
   'the sky, stars and clouds in motion|fly-through pptx loss': '하늘, 별, 구름의 움직임',
   'the flights over the globe|fly-through pptx loss': '지구 상공 비행',

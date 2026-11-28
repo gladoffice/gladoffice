@@ -47,7 +47,9 @@
   })
   const refs = $derived(flyThroughStops(editor.doc, target))
   const track = $derived(
-    road ? flyThroughTrack(road, refs, { width: editor.doc.width, height: editor.doc.height }) : null,
+    road
+      ? flyThroughTrack(road, refs, { width: editor.doc.width, height: editor.doc.height })
+      : null,
   )
 
   /** the drag under way: the stop, its bend and its distance from the first stop, as dragged */

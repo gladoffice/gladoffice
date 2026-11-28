@@ -312,7 +312,7 @@ describe('3D models', () => {
       'model3d/site/viewer.ts',
       // the viewer's clip lighting, bundled into that file only
       'model3d/site/clip-lights.ts',
-      // the 3D object stage's own modules, imported with the stage kind (fly-through.md, 7)
+      // the 3D object fly-through's own modules, imported with the fly-through kind (fly-through.md, 7)
       'fly-through/model/live.ts',
       'fly-through/model/pose.ts',
       // the 3D space's WebGL part and its orbit view, imported on use (fly-through.md, 9.4, 9.6)

@@ -29,8 +29,8 @@ import {
   model3dViewerChecks,
   videoFirstOpenErrors,
   svgArtworkErrors,
-  stageLazyErrors,
-  stageRuntimeChecks,
+  flyThroughLazyErrors,
+  flyThroughRuntimeChecks,
 } from '../check-web-build.mjs'
 
 test("the picture formats stay out of the image editor's first open", () => {
@@ -672,7 +672,7 @@ test("three.js and the 3D model element's lazy parts stay out of Design's and Sl
         '/r/packages/scene3d-core/src/render/picture.ts',
       ],
       'assets/live.js': ['/r/packages/artboard/src/model3d/live.ts'],
-      'assets/stage-model.js': ['/r/packages/artboard/src/stage/model/live.ts'],
+      'assets/fly-through-model.js': ['/r/packages/artboard/src/fly-through/model/live.ts'],
     },
     firstOpen: {
       design: ['assets/artboard.js'],
@@ -707,14 +707,17 @@ test("three.js and the 3D model element's lazy parts stay out of Design's and Sl
   assert.deepEqual(shell, [
     'A part of the 3D model element loaded on use entered the initial shell: /r/packages/artboard/src/model3d/live.ts',
   ])
-  // the 3D object stage's kind (fly-through.md, 3.2) is never in a first open either
+  // the 3D object fly-through's kind (fly-through.md, 3.2) is never in a first open either
   assert.deepEqual(
     model3dLazyErrors({
       ...report,
-      firstOpen: { ...report.firstOpen, slides: ['assets/artboard.js', 'assets/stage-model.js'] },
+      firstOpen: {
+        ...report.firstOpen,
+        slides: ['assets/artboard.js', 'assets/fly-through-model.js'],
+      },
     }),
     [
-      'A part of the 3D model element loaded on use entered slides: /r/packages/artboard/src/stage/model/live.ts',
+      'A part of the 3D model element loaded on use entered slides: /r/packages/artboard/src/fly-through/model/live.ts',
     ],
   )
 })
@@ -1300,54 +1303,54 @@ test("a light field's drawing stays out of every first open", () => {
   ])
 })
 
-test('the stage modules are imported only on use', () => {
+test('the fly-through modules are imported only on use', () => {
   const S = '/r/packages/artboard/src'
   const report = {
     modules: {
       'assets/artboard.js': [
         // the reader and writer, the hosts' shot and the names load with the editor
-        `${S}/stage/sanitize.ts`,
-        `${S}/stage/edit.ts`,
-        `${S}/stage/shot.ts`,
-        `${S}/stage/names.ts`,
-        `${S}/types-stage.ts`,
+        `${S}/fly-through/sanitize.ts`,
+        `${S}/fly-through/edit.ts`,
+        `${S}/fly-through/shot.ts`,
+        `${S}/fly-through/names.ts`,
+        `${S}/types-fly-through.ts`,
       ],
-      'assets/stage.js': [
+      'assets/fly-through.js': [
         `${S}/components/canvas/FlyThroughBackdrop.svelte`,
-        `${S}/stage/still.ts`,
-        `${S}/stage/strip/index.ts`,
+        `${S}/fly-through/still.ts`,
+        `${S}/fly-through/strip/index.ts`,
       ],
     },
     initialJavaScript: [{ file: 'assets/artboard.js' }],
     firstOpen: { slides: ['assets/artboard.js'], design: ['assets/artboard.js'] },
   }
-  assert.deepEqual(stageLazyErrors(report), [])
+  assert.deepEqual(flyThroughLazyErrors(report), [])
   for (const id of [
-    `${S}/stage/play.ts`,
-    `${S}/stage/load.ts`,
-    `${S}/stage/strip/index.ts`,
-    `${S}/stage/site/runtime.ts`,
-    `${S}/components/stage/kind-panels.ts`,
+    `${S}/fly-through/play.ts`,
+    `${S}/fly-through/load.ts`,
+    `${S}/fly-through/strip/index.ts`,
+    `${S}/fly-through/site/runtime.ts`,
+    `${S}/components/fly-through/kind-panels.ts`,
     `${S}/components/canvas/FlyThroughBackdrop.svelte`,
     `${S}/components/show/FlyThroughShow.svelte`,
-    `${S}/agent/stage-ops.ts`,
+    `${S}/agent/fly-through-ops.ts`,
   ]) {
-    const errors = stageLazyErrors({
+    const errors = flyThroughLazyErrors({
       ...report,
       modules: { ...report.modules, 'assets/artboard.js': [id] },
     })
     assert.ok(
-      errors.some((e) => e.includes('the continuous stage') && e.includes(id)),
+      errors.some((e) => e.includes('the fly-through') && e.includes(id)),
       `${id} must load on use`,
     )
   }
 })
 
-test('the stage runtimes stay within their budgets', () => {
-  const site = (kind) => `/r/packages/artboard/src/stage/site/${kind}.ts`
+test('the fly-through runtimes stay within their budgets', () => {
+  const site = (kind) => `/r/packages/artboard/src/fly-through/site/${kind}.ts`
   const report = {
     modules: {
-      'worker:assets/strip-a.js': [site('strip'), '/r/packages/artboard/src/stage/play.ts'],
+      'worker:assets/strip-a.js': [site('strip'), '/r/packages/artboard/src/fly-through/play.ts'],
       'worker:assets/road-b.js': [site('road')],
       'worker:assets/model-c.js': [site('model'), '/r/node_modules/three/build/three.core.js'],
       'worker:assets/space-d.js': [site('space')],
@@ -1370,7 +1373,7 @@ test('the stage runtimes stay within their budgets', () => {
       { file: 'assets/layers-g.js', brotli: 6 * 1024 },
     ],
   }
-  assert.deepEqual(stageRuntimeChecks(report), {
+  assert.deepEqual(flyThroughRuntimeChecks(report), {
     errors: [],
     sizes: {
       strip: 20 * 1024,
@@ -1384,49 +1387,49 @@ test('the stage runtimes stay within their budgets', () => {
     },
   })
   // the 3D space's runtime may hold three.js; the plain one may not
-  const plain = stageRuntimeChecks({
+  const plain = flyThroughRuntimeChecks({
     ...report,
     modules: {
       ...report.modules,
       'worker:assets/space-d.js': [site('space'), '/r/node_modules/three/build/three.core.js'],
     },
   })
-  assert.match(plain.errors.join(), /space stage runtime holds three\.js/)
+  assert.match(plain.errors.join(), /space fly-through runtime holds three\.js/)
   // the canvas runtime stays within 8 KiB (docs/spec/fly-through.md, 10.5)
-  const canvas = stageRuntimeChecks({
+  const canvas = flyThroughRuntimeChecks({
     ...report,
     sizes: [...report.sizes.slice(0, 3), { file: 'assets/canvas-d.js', brotli: 9 * 1024 }],
   })
   assert.match(
     canvas.errors.join(),
-    /canvas stage runtime is 9\.0 KiB Brotli, over its budget of 8 KiB/,
+    /canvas fly-through runtime is 9\.0 KiB Brotli, over its budget of 8 KiB/,
   )
   // the fixed camera runtime stays within 8 KiB (docs/spec/fly-through.md, 13.5)
-  const fixed = stageRuntimeChecks({
+  const fixed = flyThroughRuntimeChecks({
     ...report,
     sizes: [...report.sizes.slice(0, 6), { file: 'assets/fixed-f.js', brotli: 9 * 1024 }],
   })
   assert.match(
     fixed.errors.join(),
-    /fixed stage runtime is 9.0 KiB Brotli, over its budget of 8 KiB/,
+    /fixed fly-through runtime is 9.0 KiB Brotli, over its budget of 8 KiB/,
   )
-  const big = stageRuntimeChecks({
+  const big = flyThroughRuntimeChecks({
     ...report,
     sizes: [...report.sizes.slice(1), { file: 'assets/strip-a.js', brotli: 25 * 1024 }],
   })
   assert.match(
     big.errors.join(),
-    /strip stage runtime is 25\.0 KiB Brotli, over its budget of 24 KiB/,
+    /strip fly-through runtime is 25\.0 KiB Brotli, over its budget of 24 KiB/,
   )
-  const three = stageRuntimeChecks({
+  const three = flyThroughRuntimeChecks({
     ...report,
     modules: {
       ...report.modules,
       'worker:assets/road-b.js': [site('road'), '/r/node_modules/three/build/three.core.js'],
     },
   })
-  assert.match(three.errors.join(), /road stage runtime holds three\.js/)
-  const decoders = stageRuntimeChecks({
+  assert.match(three.errors.join(), /road fly-through runtime holds three\.js/)
+  const decoders = flyThroughRuntimeChecks({
     ...report,
     modules: {
       ...report.modules,
@@ -1439,25 +1442,25 @@ test('the stage runtimes stay within their budgets', () => {
   })
   assert.match(
     decoders.errors.join(),
-    /model stage runtime holds the glTF decoders \(meshopt_decoder\.module\.js, KTX2Loader\.js\)/,
+    /model fly-through runtime holds the glTF decoders \(meshopt_decoder\.module\.js, KTX2Loader\.js\)/,
   )
-  const onPage = stageRuntimeChecks({
+  const onPage = flyThroughRuntimeChecks({
     ...report,
     modules: { ...report.modules, 'assets/artboard.js': [site('strip')] },
   })
-  assert.match(onPage.errors.join(), /assets\/artboard\.js bundles the strip stage runtime/)
-  assert.match(stageRuntimeChecks({ modules: {} }).errors.join(), /No chunk of the strip/)
+  assert.match(onPage.errors.join(), /assets\/artboard\.js bundles the strip fly-through runtime/)
+  assert.match(flyThroughRuntimeChecks({ modules: {} }).errors.join(), /No chunk of the strip/)
   // the road's light field drawing split into a chunk of its own: the export never writes it
-  const split = stageRuntimeChecks({
+  const split = flyThroughRuntimeChecks({
     ...report,
     workerImports: { 'worker:assets/road-b.js': ['assets/draw-BaWNut7X.js'] },
   })
   assert.match(
     split.errors.join(),
-    /road stage runtime worker:assets\/road-b\.js loads other chunks \(assets\/draw-BaWNut7X\.js\)/,
+    /road fly-through runtime worker:assets\/road-b\.js loads other chunks \(assets\/draw-BaWNut7X\.js\)/,
   )
   assert.deepEqual(
-    stageRuntimeChecks({ ...report, workerImports: { 'worker:assets/road-b.js': [] } }).errors,
+    flyThroughRuntimeChecks({ ...report, workerImports: { 'worker:assets/road-b.js': [] } }).errors,
     [],
   )
 })

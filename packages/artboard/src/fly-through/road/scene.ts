@@ -71,7 +71,12 @@ function dustCells(layer: FieldLayer, cam: RoadCamera): FieldLayer[] {
 }
 
 /** the light field the road draws at t (`light`: the light mode) */
-export function sceneField(flyThrough: RoadFlyThrough, track: Track, t: number, light = false): LightField {
+export function sceneField(
+  flyThrough: RoadFlyThrough,
+  track: Track,
+  t: number,
+  light = false,
+): LightField {
   const cam = cameraAt(track, t, flyThrough)
   return themeField(flyThrough, cam, fieldCamera(cam), light)
 }

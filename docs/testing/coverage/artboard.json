@@ -5460,13 +5460,13 @@
       "status": "covered"
     },
     {
-      "id": "panel.status.Stage|continuous stage",
-      "label": "Stage",
+      "id": "panel.status.Fly-through|fly-through",
+      "label": "Fly-through",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/StatusBar.svelte",
       "tests": [
-        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › the Stage toggle shows for decks, videos and website pages only",
-        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › Stage switches between Page mode and Stage mode"
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › the Fly-through toggle shows for decks, videos and website pages only",
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › Fly-through switches between Page mode and Fly-through mode"
       ],
       "status": "covered"
     },

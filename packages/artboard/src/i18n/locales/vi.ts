@@ -2990,12 +2990,12 @@ export default {
   Orbit: 'Quỹ đạo',
   Dust: 'Bụi sáng',
   // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
-  'Fly-through|fly-through': 'Sân khấu',
-  'Fly-through mode': 'Chế độ sân khấu',
-  'Choose a fly-through': 'Chọn sân khấu',
+  'Fly-through|fly-through': 'Fly-through',
+  'Fly-through mode': 'Fly-through mode',
+  'Choose a fly-through': 'Choose a fly-through',
   'None|fly-through kind': 'Không có',
   'Preview transition': 'Xem trước hiệu ứng chuyển tiếp',
-  'Fly-through ribbon': 'Thanh điều hướng sân khấu',
+  'Fly-through ribbon': 'Fly-through ribbon',
   'Go to stop {n}': 'Đến điểm dừng {n}',
   'Drag to change the distance': 'Kéo để đổi khoảng cách',
   'Transition to stop {n}': 'Chuyển tiếp đến điểm dừng {n}',
@@ -3004,7 +3004,7 @@ export default {
   'Bounce|fly-through motion': 'Nảy',
   'Burst and reassemble|fly-through motion': 'Tách tung rồi ghép lại',
   // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
-  'The fly-through moves between slides': 'Sân khấu di chuyển khi đổi trang chiếu',
+  'The fly-through moves between slides': 'The fly-through moves between slides',
   // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
   'Platformer|fly-through kind': 'Trò chơi đi cảnh',
   'Terrain|platformer fly-through': 'Địa hình',
@@ -3094,7 +3094,7 @@ export default {
   'B / W': 'B / W',
   'Black / white screen': 'Màn hình đen / trắng',
   // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
-  'The fly-through moves between scenes': 'Sân khấu di chuyển khi chuyển cảnh',
+  'The fly-through moves between scenes': 'The fly-through moves between scenes',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Kéo một mảnh ghép vào cảnh để đặt vào vị trí.',
   'Pose on this scene|3D object': 'Tư thế trong cảnh này',
@@ -3251,9 +3251,11 @@ export default {
   "the plane's lean|fly-through pptx loss": 'độ nghiêng của mặt phẳng',
   "the decorations' lift|fly-through pptx loss": 'độ nâng của đồ trang trí',
   // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
-  'the camera flight between the boards|fly-through pptx loss': 'đường bay của máy quay giữa các bảng',
+  'the camera flight between the boards|fly-through pptx loss':
+    'đường bay của máy quay giữa các bảng',
   "the 3D objects' moves|fly-through pptx loss": 'chuyển động của các đối tượng 3D',
-  'the sky, stars and clouds in motion|fly-through pptx loss': 'chuyển động của bầu trời, sao và mây',
+  'the sky, stars and clouds in motion|fly-through pptx loss':
+    'chuyển động của bầu trời, sao và mây',
   'the flights over the globe|fly-through pptx loss': 'các đường bay phía trên Trái Đất',
   // ── fly-through: fixed camera (docs/spec/fly-through.md, 13)
   'Fixed camera|fly-through kind': 'Máy quay cố định',

@@ -38,13 +38,19 @@ export interface PalettePiece {
 }
 
 /** the target's strip fly-through, or undefined */
-export function stripOf(doc: ArtboardDocument, target: FlyThroughTarget): StripFlyThrough | undefined {
+export function stripOf(
+  doc: ArtboardDocument,
+  target: FlyThroughTarget,
+): StripFlyThrough | undefined {
   const flyThrough = flyThroughOf(doc, target)
   return flyThrough?.kind === 'strip' ? flyThrough : undefined
 }
 
 /** a new fly-through edited from the current one, written in one undo step */
-async function rewrite(target: FlyThroughTarget, next: (flyThrough: StripFlyThrough) => Promise<StripFlyThrough>) {
+async function rewrite(
+  target: FlyThroughTarget,
+  next: (flyThrough: StripFlyThrough) => Promise<StripFlyThrough>,
+) {
   const flyThrough = stripOf(editor.doc, target)
   if (!flyThrough) return
   // the document is immutable (`$state.raw`): the choosers build a new fly-through from it
@@ -80,8 +86,11 @@ export async function placePiece(
 ): Promise<string | null> {
   const flyThrough = stripOf(editor.doc, target)
   if (!flyThrough) return null
-  const svg = piece.asset && !flyThrough.assets?.[piece.asset] ? await readAsset(piece.asset) : undefined
-  const probe = svg ? { ...flyThrough, assets: { ...flyThrough.assets, [piece.asset!]: svg } } : flyThrough
+  const svg =
+    piece.asset && !flyThrough.assets?.[piece.asset] ? await readAsset(piece.asset) : undefined
+  const probe = svg
+    ? { ...flyThrough, assets: { ...flyThrough.assets, [piece.asset!]: svg } }
+    : flyThrough
   const size = pieceSize(probe, piece.role, piece.asset, height)
   const lift = groundShare(flyThrough) * height - at.y - size.h / 2
   const item: StripItem = { id: uid(), stop, dx: Math.round(at.x - size.w / 2), role: piece.role }

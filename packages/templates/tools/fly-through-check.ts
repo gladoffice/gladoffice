@@ -27,7 +27,8 @@ export function flyThroughCheck(raw: Template): string[] {
       out.push(`${t.id}.json: ${where}: the reader would change it (sanitizeFlyThrough)`)
   }
   if (t.flyThrough) check(t.flyThrough, t as unknown as ArtboardDocument, 'flyThrough')
-  for (const page of t.pages) if (page.flyThrough) check(page.flyThrough, page, `page ${page.id}: fly-through`)
+  for (const page of t.pages)
+    if (page.flyThrough) check(page.flyThrough, page, `page ${page.id}: fly-through`)
   return out
 }
 

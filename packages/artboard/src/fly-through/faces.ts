@@ -23,6 +23,9 @@ export function setFlyThroughFaces(layer: FlyThroughLayer, faces: FlyThroughFace
 }
 
 /** the layer's own side: what it does when its faces are set */
-export function onFlyThroughFaces(layer: FlyThroughLayer, listen: (faces: FlyThroughFaces | null) => void): void {
+export function onFlyThroughFaces(
+  layer: FlyThroughLayer,
+  listen: (faces: FlyThroughFaces | null) => void,
+): void {
   listeners.set(layer, listen)
 }

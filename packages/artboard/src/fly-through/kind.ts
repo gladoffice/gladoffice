@@ -55,7 +55,12 @@ export interface FlyThroughKindModule {
   /** on a phone the fly-through shows stills, no live layer (2.5, Phones; 2.6, Stills on phones) */
   stillsOnPhone?: boolean
   /** put the layer's own DOM into `host`, filling it, pointer-events none */
-  mount(host: HTMLElement, flyThrough: FlyThrough, track: Track, frame: FlyThroughFrame): FlyThroughLayer
+  mount(
+    host: HTMLElement,
+    flyThrough: FlyThrough,
+    track: Track,
+    frame: FlyThroughFrame,
+  ): FlyThroughLayer
   /** a picture of the fly-through at t, a PNG or SVG data URL */
   still(
     flyThrough: FlyThrough,

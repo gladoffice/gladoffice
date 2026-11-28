@@ -28,7 +28,11 @@ async function roadVideo(): Promise<string> {
     elements: [{ ...createShape({ x, y: 50, width: 120, height: 120 }), fill: color }],
   })
   doc.pages = [scene('one', '#ff3030', 40), scene('two', '#30c0ff', 240)]
-  doc.flyThrough = { kind: 'road', theme: 'neon', stops: { two: { duration: 1000, ease: 'linear' } } }
+  doc.flyThrough = {
+    kind: 'road',
+    theme: 'neon',
+    stops: { two: { duration: 1000, ease: 'linear' } },
+  }
   const file = join(tempDir(), 'road.glad')
   writeFileSync(file, await serializeDesign(doc))
   return file

@@ -8,7 +8,7 @@ import type { ArtboardSurfaceOptions } from './surface'
  * The agent surface, loaded on first use (docs/spec/agent-editors.md): its tools,
  * validator and font manifest stay out of the editor's first chunk. The video ops and
  * their guide (agent/video-ops.ts) load only while a video document is open
- * (docs/spec/video.md, 6), the stage ops (agent/fly-through-ops.ts) while a deck, a video or a
+ * (docs/spec/video.md, 6), the fly-through ops (agent/fly-through-ops.ts) while a deck, a video or a
  * website is.
  */
 export function createLazyArtboardAgentSurface(
@@ -30,28 +30,36 @@ export function createLazyArtboardAgentSurface(
     )
     return videoOps.then((m) => (video ? m.registerVideoOps() : m.dropVideoOps()))
   }
-  type StageOps = Pick<typeof import('./fly-through-ops'), 'registerStageOps' | 'dropStageOps'>
-  let stageOps: Promise<StageOps> | undefined
-  /** the stage ops while a deck, a video or a website is open (fly-through.md, 6) */
-  const syncStageOps = () => {
+  type FlyThroughOps = Pick<
+    typeof import('./fly-through-ops'),
+    'registerFlyThroughOps' | 'dropFlyThroughOps'
+  >
+  let flyThroughOps: Promise<FlyThroughOps> | undefined
+  /** the fly-through ops while a deck, a video or a website is open (fly-through.md, 6) */
+  const syncFlyThroughOps = () => {
     const kind = store.documentNow.kind
-    const staged = kind === 'deck' || kind === 'video' || kind === 'site'
-    if (!staged && !stageOps) return undefined
-    stageOps ??= import('./fly-through-ops').then(
-      ({ registerStageOps, dropStageOps }) => ({ registerStageOps, dropStageOps }),
+    const supportsFlyThrough = kind === 'deck' || kind === 'video' || kind === 'site'
+    if (!supportsFlyThrough && !flyThroughOps) return undefined
+    flyThroughOps ??= import('./fly-through-ops').then(
+      ({ registerFlyThroughOps, dropFlyThroughOps }) => ({
+        registerFlyThroughOps,
+        dropFlyThroughOps,
+      }),
       (err: unknown) => {
-        stageOps = undefined
+        flyThroughOps = undefined
         throw err
       },
     )
-    return stageOps.then((m) => (staged ? m.registerStageOps() : m.dropStageOps()))
+    return flyThroughOps.then((m) =>
+      supportsFlyThrough ? m.registerFlyThroughOps() : m.dropFlyThroughOps(),
+    )
   }
   return lazyAgentSurface(
     () => import('./surface').then((m) => m.createArtboardAgentSurface(options)),
     () => {
       const video = syncVideoOps()
-      const stage = syncStageOps()
-      return video || stage ? Promise.all([video, stage]) : undefined
+      const flyThrough = syncFlyThroughOps()
+      return video || flyThrough ? Promise.all([video, flyThrough]) : undefined
     },
   )
 }

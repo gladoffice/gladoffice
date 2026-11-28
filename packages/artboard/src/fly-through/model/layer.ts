@@ -15,7 +15,9 @@ import { layersPart } from '../layers/hook'
  * exported page's runtime never draws posters, so it carries none of the editor's code.
  */
 let staleRefresh: ((flyThrough: ModelFlyThrough, track: Track) => void) | null = null
-export function setStaleRefresh(refresh: (flyThrough: ModelFlyThrough, track: Track) => void): void {
+export function setStaleRefresh(
+  refresh: (flyThrough: ModelFlyThrough, track: Track) => void,
+): void {
   staleRefresh = refresh
 }
 

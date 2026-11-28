@@ -93,7 +93,7 @@ export const SETS = [
   { en: 'apps/svg/src/i18n/optimize/en.ts', dir: 'apps/svg/src/i18n/optimize' },
   // the Trace image panel and its messages, loaded with it
   { en: 'apps/svg/src/i18n/trace/en.ts', dir: 'apps/svg/src/i18n/trace' },
-  // the city names of the 3D space stage's Globe stop (fly-through.md, City stops): proper
+  // the city names of the 3D space fly-through's Globe stop (fly-through.md, City stops): proper
   // names, so a language's value may be the English name (Berlin, New York) without a list entry
   {
     en: 'packages/artboard/src/fly-through/space/city-names/en.ts',

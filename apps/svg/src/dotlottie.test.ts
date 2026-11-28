@@ -186,7 +186,7 @@ describe('dotLottie', () => {
           /^svelte(\/|$)|^@gladoffice\/(artboard|ui)(\/|$)/.test(name) &&
           name !== '@gladoffice/ui/color' &&
           // the standard rigs and their posing maths: data and plain functions, no imports
-          // (packages/artboard/src/rig; the continuous stage poses its hero with them)
+          // (packages/artboard/src/rig; the fly-through poses its hero with them)
           !/^@gladoffice\/artboard\/rig(\/library)?$/.test(name),
       ),
     ).toEqual([])

@@ -3035,12 +3035,12 @@ export default {
   Orbit: 'Orbit',
   Dust: 'Debu bercahaya',
   // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
-  'Fly-through|fly-through': 'Pentas',
-  'Fly-through mode': 'Mod pentas',
-  'Choose a fly-through': 'Pilih pentas',
+  'Fly-through|fly-through': 'Fly-through',
+  'Fly-through mode': 'Fly-through mode',
+  'Choose a fly-through': 'Choose a fly-through',
   'None|fly-through kind': 'Tiada',
   'Preview transition': 'Pratonton peralihan',
-  'Fly-through ribbon': 'Bar pentas',
+  'Fly-through ribbon': 'Fly-through ribbon',
   'Go to stop {n}': 'Ke hentian {n}',
   'Drag to change the distance': 'Seret untuk mengubah jarak',
   'Transition to stop {n}': 'Peralihan ke hentian {n}',
@@ -3049,7 +3049,7 @@ export default {
   'Bounce|fly-through motion': 'Lantunan',
   'Burst and reassemble|fly-through motion': 'Pecah dan bercantum semula',
   // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
-  'The fly-through moves between slides': 'Pentas bergerak apabila slaid bertukar',
+  'The fly-through moves between slides': 'The fly-through moves between slides',
   // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
   'Platformer|fly-through kind': 'Permainan platform',
   'Terrain|platformer fly-through': 'Rupa bumi',
@@ -3139,7 +3139,7 @@ export default {
   'B / W': 'B / W',
   'Black / white screen': 'Skrin hitam / putih',
   // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
-  'The fly-through moves between scenes': 'Pentas bergerak apabila adegan bertukar',
+  'The fly-through moves between scenes': 'The fly-through moves between scenes',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Seret satu komponen ke babak untuk meletakkannya.',
   'Pose on this scene|3D object': 'Kedudukan pada babak ini',
@@ -3296,9 +3296,11 @@ export default {
   "the plane's lean|fly-through pptx loss": 'kecondongan satah',
   "the decorations' lift|fly-through pptx loss": 'ketinggian hiasan dari satah',
   // ── fly-through: what a 3D space loses in PowerPoint (docs/spec/fly-through.md, 9.7)
-  'the camera flight between the boards|fly-through pptx loss': 'laluan terbang kamera antara panel',
+  'the camera flight between the boards|fly-through pptx loss':
+    'laluan terbang kamera antara panel',
   "the 3D objects' moves|fly-through pptx loss": 'gerakan objek 3D',
-  'the sky, stars and clouds in motion|fly-through pptx loss': 'pergerakan langit, bintang dan awan',
+  'the sky, stars and clouds in motion|fly-through pptx loss':
+    'pergerakan langit, bintang dan awan',
   'the flights over the globe|fly-through pptx loss': 'laluan terbang di atas Bumi',
   // ── fly-through: fixed camera (docs/spec/fly-through.md, 13)
   'Fixed camera|fly-through kind': 'Kamera tetap',

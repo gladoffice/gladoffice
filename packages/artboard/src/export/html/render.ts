@@ -105,8 +105,8 @@ export function renderPageMarkup(
   pageIndex: number,
   hrefFor: (pageId: string, via?: string) => string | null,
   fileFor: (url: string) => string = (url) => url,
-  /** the continuous stage behind the page, its still made (docs/spec/fly-through.md, 5) */
-  stage?: FlyThroughShot,
+  /** the fly-through behind the page, its still made (docs/spec/fly-through.md, 5) */
+  flyThrough?: FlyThroughShot,
 ): string {
   const page = doc.pages[pageIndex]
   const host = document.createElement('div')
@@ -117,7 +117,7 @@ export function renderPageMarkup(
       width: doc.width,
       height: pageHeight(doc, page),
       number: pageIndex + 1,
-      stage,
+      flyThrough,
     },
   })
   flushSync()

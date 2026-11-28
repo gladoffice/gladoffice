@@ -382,8 +382,12 @@
         {@render vector(EYE, view.eye, POS_LIMIT, 'fly-through.space.camera.eye', (eye) =>
           editStop(id, { view: { ...view, eye } }),
         )}
-        {@render vector(LOOK_AT, view.target, POS_LIMIT, 'fly-through.space.camera.target', (target) =>
-          editStop(id, { view: { ...view, target } }),
+        {@render vector(
+          LOOK_AT,
+          view.target,
+          POS_LIMIT,
+          'fly-through.space.camera.target',
+          (target) => editStop(id, { view: { ...view, target } }),
         )}
         {@render number(
           'Field of view|3D space',

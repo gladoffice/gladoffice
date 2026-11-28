@@ -121,7 +121,9 @@ describe.skipIf(!hasLibrary)('the platformer fly-through', () => {
     }
     // the same fly-through, t and size: the same picture
     const { flyThrough, track } = await themedFlyThrough('meadow')
-    expect(await kind.still(flyThrough, track, 1, FRAME)).toBe(await kind.still(flyThrough, track, 1, FRAME))
+    expect(await kind.still(flyThrough, track, 1, FRAME)).toBe(
+      await kind.still(flyThrough, track, 1, FRAME),
+    )
   })
 
   it('the planes fix each slide to its stop in the world', () => {

@@ -99,7 +99,9 @@ export function readFlyThroughBlocks(
   doc: Document = document,
 ): { data: FlyThroughData; root: Document | HTMLElement }[] {
   const out: { data: FlyThroughData; root: Document | HTMLElement }[] = []
-  for (const node of doc.querySelectorAll('#gladoffice-fly-through, [data-gladoffice-fly-through]')) {
+  for (const node of doc.querySelectorAll(
+    '#gladoffice-fly-through, [data-gladoffice-fly-through]',
+  )) {
     try {
       const data = JSON.parse(node.textContent ?? '') as FlyThroughData
       const root = node.id ? doc : node.closest<HTMLElement>('[data-html-page]')
@@ -150,20 +152,29 @@ function fillHost(parent: HTMLElement, data: FlyThroughData): ((t: number) => vo
 }
 
 /** a deck: the layer behind the slides, a move on every slide change */
-export function runDeck(kind: FlyThroughKindModule, data: FlyThroughData, doc: Document = document) {
+export function runDeck(
+  kind: FlyThroughKindModule,
+  data: FlyThroughData,
+  doc: Document = document,
+) {
   const flyThroughBox = doc.querySelector<HTMLElement>('.artboard-stage')
   if (!flyThroughBox) return
   const slides = [...doc.querySelectorAll<HTMLElement>('.artboard-slide')]
   const track = flyThroughTrack(data.flyThrough, data.stops, data)
   const reduced = reducedMotion()
-  const layer = kind.mount(layerHost(flyThroughBox, data.width, data.height), data.flyThrough, track, {
+  const layer = kind.mount(
+    layerHost(flyThroughBox, data.width, data.height),
+    data.flyThrough,
+    track,
+    {
     width: data.width,
     height: data.height,
     mode: 'show',
     reduced,
     light: lightMode(),
     ...(data.assets ? { assets: data.assets } : {}),
-  })
+    },
+  )
   const fill = fillHost(flyThroughBox, data)
   // zoom reveal in the moving slides; at rest a slide is whole (11.3)
   const reveal = revealer(data, (i) => slides[i] ?? null)

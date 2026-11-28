@@ -634,7 +634,7 @@ export interface ElementBase extends ElementComposite, Extensible {
   /** what the element is for (docs/spec/template-semantics.md, Roles); none: decoration */
   role?: ElementRole
   /**
-   * on a stage stop with zoom reveal (docs/spec/fly-through.md, 11.3): true reveals, false
+   * on a fly-through stop with zoom reveal (docs/spec/fly-through.md, 11.3): true reveals, false
    * stays visible; absent: a title or heading stays, the rest reveals
    */
   reveal?: boolean
@@ -1711,5 +1711,5 @@ export interface Template extends TemplateMeta {
   captions?: Captions
   /** a video template's film look and motion blur (docs/spec/motion/film-post.md) */
   film?: FilmSettings
-  stage?: FlyThrough // a deck template's continuous stage (docs/spec/fly-through.md, 4.1)
+  flyThrough?: FlyThrough // a deck template's fly-through (docs/spec/fly-through.md, 4.1)
 }

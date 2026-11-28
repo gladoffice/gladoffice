@@ -215,7 +215,7 @@ for (const { t } of sources) {
   }
   // style and look ids for the gallery's Style and Looks filters; their names are searched
   if (t.styles?.length) meta.styles = t.styles
-  // and one look per kind of its stage, derived from its data (docs/spec/shell.md, Looks)
+  // and one look per kind of its fly-through, derived from its data (docs/spec/shell.md, Looks)
   const looks = [...(t.looks ?? []), ...flyThroughLooks(t)]
   if (looks.length) meta.looks = looks
   // the days it is made for (template-semantics.md, Occasions)

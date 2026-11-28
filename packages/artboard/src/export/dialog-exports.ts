@@ -43,7 +43,7 @@ export const pagePicture = (doc: ArtboardDocument, index: number, opts: PictureO
     {
       format: opts.format,
       number: index + 1,
-      stage: pageShot(doc, page, 'still'),
+      flyThrough: pageShot(doc, page, 'still'),
       ...(opts.scale ? { scale: opts.scale } : {}),
       ...(opts.quality !== undefined ? { quality: opts.quality } : {}),
       ...(opts.fonts ? { fonts: opts.fonts } : {}),

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 /**
  * Moves the 3D models a template embeds to library references (docs/spec/fly-through.md, 4.1,
- * Library models in templates): each embedded GLB (a model stage's, a space object's or a 3D
+ * Library models in templates): each embedded GLB (a model fly-through's, a space object's or a 3D
  * model element's `src`) whose bytes are a model of the library (the same SHA-256 as one of
  * `packages/model-library/files/models/*.glb`) becomes `model:<id>`; one that is not in the
  * library is listed and left as it is. The file's text is edited in place, so its layout stays.

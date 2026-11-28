@@ -224,13 +224,13 @@ on the right tab), scrolls it into view within every scrolling part around it, a
 spotlights it, as on a wide screen.
 
 The artboard's status bar (owner, 2026-11-27): its view buttons (Slide Master, Outline view,
-Reading View and Slide Sorter in a deck; Stage in a deck and on a website page) are one group
+Reading View and Slide Sorter in a deck; Fly-through in a deck and on a website page) are one group
 of the shared toolbar (`ToolbarOverflow`). On a phone (below 40rem) the group's row is only
 as wide as its More (…) button, so every view folds into More at the bar's right end, its menu
 opening upwards, each row with the button's name and command id; from 40rem the buttons show
 as before. Command search finds them there: More opens and the row is spotlit. Test (phone,
 390 × 844): `phone: Slides and Website & App: the status bar's views fold into More and the
-search shows Slide Sorter and Stage there` (`e2e/web/command-search-spotlight.spec.ts`).
+search shows Slide Sorter and Fly-through there` (`e2e/web/command-search-spotlight.spec.ts`).
 
 ## The index and the adapters
 

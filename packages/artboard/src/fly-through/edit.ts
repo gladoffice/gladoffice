@@ -28,7 +28,10 @@ const targetPage = (doc: ArtboardDocument, target: FlyThroughTarget): Page | und
   target.page === undefined ? undefined : doc.pages.find((p) => p.id === target.page)
 
 /** the fly-through of a deck or a video, or of a website page; undefined when it has none */
-export function flyThroughOf(doc: ArtboardDocument, target: FlyThroughTarget = {}): FlyThrough | undefined {
+export function flyThroughOf(
+  doc: ArtboardDocument,
+  target: FlyThroughTarget = {},
+): FlyThrough | undefined {
   if (isSite(doc)) return targetPage(doc, target)?.flyThrough
   return docHoldsFlyThrough(doc) ? doc.flyThrough : undefined
 }
@@ -51,7 +54,10 @@ export function sectionStops(page: Page): FlyThroughStopRef[] {
 }
 
 /** the stops of a deck or a video (its slides or scenes that are not hidden) or of a website page (its sections) */
-export function flyThroughStops(doc: ArtboardDocument, target: FlyThroughTarget = {}): FlyThroughStopRef[] {
+export function flyThroughStops(
+  doc: ArtboardDocument,
+  target: FlyThroughTarget = {},
+): FlyThroughStopRef[] {
   if (isSite(doc)) {
     const page = targetPage(doc, target)
     return page ? sectionStops(page) : []
@@ -179,7 +185,8 @@ export function flyThroughElements(
   flyThrough: FlyThrough | undefined,
   keep?: (el: CanvasElement) => boolean,
 ): CanvasElement[] {
-  const key = flyThrough?.kind === 'canvas' ? 'decorations' : flyThrough?.kind === 'fixed' ? 'objects' : null
+  const key =
+    flyThrough?.kind === 'canvas' ? 'decorations' : flyThrough?.kind === 'fixed' ? 'objects' : null
   const holder = flyThrough as unknown as Record<string, { element: CanvasElement }[] | undefined>
   const list = key ? holder[key] : undefined
   if (!key || !list) return []

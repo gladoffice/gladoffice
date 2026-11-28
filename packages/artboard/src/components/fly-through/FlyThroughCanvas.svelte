@@ -28,7 +28,13 @@
   }
 </script>
 
-<div bind:this={surface} class="fly-through-canvas" data-fly-through-canvas role="presentation" onwheel={wheel}>
+<div
+  bind:this={surface}
+  class="fly-through-canvas"
+  data-fly-through-canvas
+  role="presentation"
+  onwheel={wheel}
+>
   {#if flyThrough?.kind === 'space'}
     {#key page}
       {#await import('./space/OrbitView.svelte') then { default: OrbitView }}
@@ -48,7 +54,9 @@
     {/if}
   {/if}
   {#if flyThroughView.previewing}
-    {#key flyThroughView.previewing}<FlyThroughPreview controller={flyThroughView.previewing} />{/key}
+    {#key flyThroughView.previewing}<FlyThroughPreview
+        controller={flyThroughView.previewing}
+      />{/key}
   {/if}
 </div>
 
@@ -79,7 +87,10 @@
 
   /* the slide's own elements, dimmed while the fly-through is edited */
   :global(
-    .canvas-area:has(> [data-fly-through-canvas]) .artboard-page-shell [data-artboard-page] > [data-el-id]
+    .canvas-area:has(> [data-fly-through-canvas])
+      .artboard-page-shell
+      [data-artboard-page]
+      > [data-el-id]
   ) {
     opacity: 0.4;
   }

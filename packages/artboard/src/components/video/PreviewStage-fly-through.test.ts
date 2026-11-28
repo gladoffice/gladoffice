@@ -105,7 +105,7 @@ const mounted = () =>
 
 const planes = (root: Element) =>
   [...root.querySelectorAll<HTMLElement>('[data-stage-scene]')].map((el) => ({
-    scene: el.dataset.flyThroughScene,
+    scene: el.dataset.stageScene,
     transform: el.style.transform,
   }))
 
@@ -161,8 +161,8 @@ it('a video with a fly-through shows no transition wedge on its scenes', () => {
   const doc = load()
   doc.pages[1]!.transition = { effect: 'fade', duration: 500 }
   editor.loadDoc(structuredClone(doc))
-  const blocks = (staged: boolean) => {
-    if (!staged) editor.loadDoc({ ...structuredClone(doc), flyThrough: undefined })
+  const blocks = (hasFlyThrough: boolean) => {
+    if (!hasFlyThrough) editor.loadDoc({ ...structuredClone(doc), flyThrough: undefined })
     const pages = editor.doc.pages
     const view = render(SceneStrip, {
       blocks: pages.map((page, index) => ({ page, index, start: index * 3000, length: 3000 })),

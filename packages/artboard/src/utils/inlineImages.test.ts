@@ -201,11 +201,15 @@ describe('inlineTemplateImages', () => {
     const missing = vi.fn()
     const model = (id: string, src: string) => ({ ...image(id, ''), type: 'model3d', src })
     const t = {
-      stage: { kind: 'model', src: 'model:kenney-rover', bounds: { center: [0, 0, 0], radius: 1 } },
+      flyThrough: {
+        kind: 'model',
+        src: 'model:kenney-rover',
+        bounds: { center: [0, 0, 0], radius: 1 },
+      },
       pages: [
         {
           id: 'p',
-          stage: {
+          flyThrough: {
             kind: 'space',
             objects: [
               { id: 'a', src: 'model:kenney-rover', pose: { at: [0, 0, 0] } },
@@ -218,12 +222,12 @@ describe('inlineTemplateImages', () => {
       ] as unknown as Page[],
     }
     const out = (await inlineTemplateImages(t, fetchImpl, missing)) as unknown as {
-      stage: { src: string }
-      pages: { stage: { objects: { id: string; src?: string }[] }; elements: El[] }[]
+      flyThrough: { src: string }
+      pages: { flyThrough: { objects: { id: string; src?: string }[] }; elements: El[] }[]
     }
     const glb = 'data:model/gltf-binary;base64,Z2xURg=='
-    expect(out.stage.src).toBe(glb)
-    expect(out.pages[0]!.stage.objects.map((o) => [o.id, o.src])).toEqual([
+    expect(out.flyThrough.src).toBe(glb)
+    expect(out.pages[0]!.flyThrough.objects.map((o) => [o.id, o.src])).toEqual([
       ['a', glb],
       ['c', undefined],
     ])

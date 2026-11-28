@@ -50,7 +50,9 @@ describe('sanitizeCanvas', () => {
   })
 
   it('null card and depth stay null; a plain fly-through reads as written', () => {
-    expect(sanitizeFlyThrough({ kind: 'canvas', card: null, depth: null, plane: '#123456' })).toEqual({
+    expect(
+      sanitizeFlyThrough({ kind: 'canvas', card: null, depth: null, plane: '#123456' }),
+    ).toEqual({
       kind: 'canvas',
       card: null,
       depth: null,

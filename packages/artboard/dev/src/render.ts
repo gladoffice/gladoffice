@@ -55,10 +55,10 @@ declare global {
       opts?: { roles?: boolean; deco?: boolean },
     ) => Promise<void>
     /**
-     * a template's stage at driver `t` with the slides laid out by the kind's planes, as
-     * Present shows a move (a website page: its stage alone); `pageIndex` the website page
+     * a template's fly-through at driver `t` with the slides laid out by the kind's planes, as
+     * Present shows a move (a website page: its fly-through alone); `pageIndex` the website page
      */
-    __renderStage: (tpl: Template, t: number, pageIndex?: number) => Promise<void>
+    __renderFlyThrough: (tpl: Template, t: number, pageIndex?: number) => Promise<void>
     __measure: () => MeasureItem[]
     /**
      * every text's drawn box ([x, y, width, height]) and the ink of each of its lines (the
@@ -120,30 +120,31 @@ const asDoc = async (t: Template) => {
   return { ...t, kind: docKindFor(t.category) } as unknown as ArtboardDocument
 }
 
-/** the page's stage shot with its still made, or undefined without a stage */
-async function stageShotOf(t: Template, pageIndex: number) {
-  if (!t.stage && !t.pages[pageIndex]!.stage) return undefined
+/** the page's fly-through shot with its still made, or undefined without a fly-through */
+async function flyThroughShotOf(t: Template, pageIndex: number) {
+  if (!t.flyThrough && !t.pages[pageIndex]!.flyThrough) return undefined
   const { pageShot } = await import('../../src/fly-through/shot')
   const { withStill } = await import('../../src/fly-through/still')
   const shot = pageShot(await asDoc(t), t.pages[pageIndex]!, 'still')
   return shot && withStill(shot, { width: t.width, height: t.height })
 }
 
-window.__renderStage = async (t, driver, pageIndex = 0) => {
+window.__renderFlyThrough = async (t, driver, pageIndex = 0) => {
   const doc = await asDoc(t)
   const { pageShot } = await import('../../src/fly-through/shot')
   const { shotTrack, withStill } = await import('../../src/fly-through/still')
-  const { loadStageKind } = await import('../../src/fly-through/load')
-  const StagePlanes = (await import('../../src/components/show/FlyThroughPlanes.svelte')).default
+  const { loadFlyThroughKind } = await import('../../src/fly-through/load')
+  const FlyThroughPlanes = (await import('../../src/components/show/FlyThroughPlanes.svelte'))
+    .default
   const rest = pageShot(doc, doc.pages[pageIndex]!, 'still')
-  if (!rest) throw new Error(`${t.id} has no stage`)
+  if (!rest) throw new Error(`${t.id} has no flyThrough`)
   const size = { width: t.width, height: t.height }
   const shot = await withStill({ ...rest, t: driver }, size)
-  const kind = await loadStageKind(shot.stage.kind)
+  const kind = await loadFlyThroughKind(shot.flyThrough.kind)
   const track = shotTrack(shot, size)
   const site = doc.kind === 'site'
   const planes = site ? [] : kind.planes(track, driver)
-  // the frame's fill: the page the move leaves (a website: its page), under the stage, as
+  // the frame's fill: the page the move leaves (a website: its page), under the fly-through, as
   // Present paints it
   const a = Math.max(0, Math.min(shot.stops.length - 1, Math.floor(driver)))
   const under = site
@@ -184,9 +185,9 @@ window.__renderStage = async (t, driver, pageIndex = 0) => {
       },
     })
   } else
-    rendered = mount(StagePlanes, {
+    rendered = mount(FlyThroughPlanes, {
       target: frame,
-      props: { doc, stops: shot.stops, planes, kind: shot.stage.kind },
+      props: { doc, stops: shot.stops, planes, kind: shot.flyThrough.kind },
     })
   flushSync()
   await ensureDocumentFonts(t)
@@ -207,11 +208,11 @@ window.__renderPage = async (t, pageIndex, opts = {}) => {
   const height = t.pages[pageIndex].height ?? t.height
   if (rendered) void unmount(rendered)
   root.innerHTML = `<div id="artboard-page" style="width:${t.width}px;height:${height}px;position:relative;overflow:hidden"></div>`
-  // a template's continuous stage behind the page, at the page's stop (fly-through.md, 4.1)
-  const stage = await stageShotOf(t, pageIndex)
+  // a template's fly-through behind the page, at the page's stop (fly-through.md, 4.1)
+  const flyThrough = await flyThroughShotOf(t, pageIndex)
   rendered = mount(PageRenderer, {
     target: document.getElementById('artboard-page')!,
-    props: { page: t.pages[pageIndex], width: t.width, height, stage },
+    props: { page: t.pages[pageIndex], width: t.width, height, flyThrough },
   })
   flushSync()
   // fonts.check() is true while no @font-face matches yet, so first wait for the

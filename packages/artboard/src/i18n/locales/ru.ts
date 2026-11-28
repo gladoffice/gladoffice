@@ -3016,12 +3016,12 @@ export default {
   Orbit: 'Орбита',
   Dust: 'Светящаяся пыль',
   // ── fly-through: Fly-through mode shell and ribbon (docs/spec/fly-through.md, 4.1)
-  'Fly-through|fly-through': 'Сцена',
-  'Fly-through mode': 'Режим сцены',
-  'Choose a fly-through': 'Выбрать сцену',
+  'Fly-through|fly-through': 'Fly-through',
+  'Fly-through mode': 'Fly-through mode',
+  'Choose a fly-through': 'Choose a fly-through',
   'None|fly-through kind': 'Нет',
   'Preview transition': 'Просмотр перехода',
-  'Fly-through ribbon': 'Лента сцены',
+  'Fly-through ribbon': 'Fly-through ribbon',
   'Go to stop {n}': 'К остановке {n}',
   'Drag to change the distance': 'Перетащите, чтобы изменить расстояние',
   'Transition to stop {n}': 'Переход к остановке {n}',
@@ -3030,7 +3030,7 @@ export default {
   'Bounce|fly-through motion': 'Отскок',
   'Burst and reassemble|fly-through motion': 'Разлёт и сборка',
   // ── fly-through: engine (docs/spec/fly-through.md, 2.4)
-  'The fly-through moves between slides': 'Сцена движется при смене слайдов',
+  'The fly-through moves between slides': 'The fly-through moves between slides',
   // ── fly-through: platformer (docs/spec/fly-through.md, 4.3)
   'Platformer|fly-through kind': 'Платформер',
   'Terrain|platformer fly-through': 'Ландшафт',
@@ -3120,7 +3120,7 @@ export default {
   'B / W': 'B / W',
   'Black / white screen': 'Чёрный / белый экран',
   // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
-  'The fly-through moves between scenes': 'При смене сцен видео камера перемещается по общей сцене',
+  'The fly-through moves between scenes': 'The fly-through moves between scenes',
   'Drag a piece onto the scene to place it.|platformer palette': 'Перетащите деталь на сцену.',
   'Pose on this scene|3D object': 'Положение в этой сцене',
   'Move to this scene|3D object': 'Движение к этой сцене',

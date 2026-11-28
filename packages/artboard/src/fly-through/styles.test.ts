@@ -35,7 +35,9 @@ describe('fly-through styles', () => {
     // the setFlyThrough op's description is what `guide design fly-through`, the MCP guide and the in-app agent read
     const note = designOpCatalogBody().ops.find((e) => e.op === 'setFlyThrough')?.note ?? ''
     for (const kind of Object.keys(FLY_THROUGH_KIND_NAMES))
-      expect(note, kind).toContain(`${kind}: ${FLY_THROUGH_STYLES[kind as FlyThroughKind].join(', ')}`)
+      expect(note, kind).toContain(
+        `${kind}: ${FLY_THROUGH_STYLES[kind as FlyThroughKind].join(', ')}`,
+      )
 
     // the table under "6.1 Recommended styles": | `kind` | `a`, `b` | why |
     const spec = readFileSync(join(packages, '..', 'docs/spec/fly-through.md'), 'utf8')

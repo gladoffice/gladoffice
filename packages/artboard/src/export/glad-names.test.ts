@@ -125,13 +125,13 @@ describe('names from a growing list', () => {
     expect(notes.resets!.join(' ')).toContain('role')
   })
 
-  it('a stage stop keeps an unknown easing', () => {
-    const stage = sanitizeFlyThrough({
+  it('a fly-through stop keeps an unknown easing', () => {
+    const flyThrough = sanitizeFlyThrough({
       kind: 'strip',
       theme: 'meadow',
       stops: { a: { ease: 'future-ease' } },
     })
-    expect(stage?.stops?.a?.ease).toBe('future-ease')
+    expect(flyThrough?.stops?.a?.ease).toBe('future-ease')
   })
 
   it('an unknown effect degrades to an entrance without motion', () => {

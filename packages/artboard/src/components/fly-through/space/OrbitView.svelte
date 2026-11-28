@@ -51,8 +51,11 @@
   import type { OrbitSelection } from './orbit'
 
   /** The space's editor view (docs/spec/fly-through.md, 9.6). Its world shares the show renderer. */
-  let { flyThrough, target, hidden }: { flyThrough: SpaceFlyThrough; target: FlyThroughTarget; hidden: boolean } =
-    $props()
+  let {
+    flyThrough,
+    target,
+    hidden,
+  }: { flyThrough: SpaceFlyThrough; target: FlyThroughTarget; hidden: boolean } = $props()
 
   const modes = [
     { mode: 'move', key: 'W', label: 'Move|3D space gizmo' },
@@ -68,7 +71,9 @@
   )
 
   const doc = $derived(editor.doc)
-  const track = $derived(flyThroughTrack(flyThrough, flyThroughStops(doc, target), flyThroughFrame(doc)))
+  const track = $derived(
+    flyThroughTrack(flyThrough, flyThroughStops(doc, target), flyThroughFrame(doc)),
+  )
   const index = $derived(currentStop(doc, editor.page.id).index)
   const world = $derived({
     doc,
