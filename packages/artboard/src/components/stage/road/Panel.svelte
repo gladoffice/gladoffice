@@ -29,18 +29,17 @@
   const MIN_GAP = 500
   const MAX_GAP = 20000
   /** a theme's name, read at render so a language switch shows at once */
-  const themeName = (id: string) =>
-    id === 'neon'
-      ? t('Neon|road scenery')
-      : id === 'sunset'
-        ? t('Sunset|road scenery')
-        : id === 'night'
-          ? t('Night|road scenery')
-          : id === 'snow'
-            ? t('Snow|road scenery')
-            : id === 'circuit'
-              ? t('Circuit|road scenery')
-              : id
+  const themeLabels: Record<string, string> = {
+    neon: 'Neon|road scenery',
+    sunset: 'Sunset|road scenery',
+    night: 'Night|road scenery',
+    snow: 'Snow|road scenery',
+    circuit: 'Circuit|road scenery',
+    'ice-forest': 'Forest ice track|road scenery',
+    'ice-alpine': 'Alpine ice track|road scenery',
+    'ice-night': 'Floodlit ice track|road scenery',
+    'ice-oval': 'Ice oval|road scenery',
+  }
 
   const road = $derived.by((): RoadStage | undefined => {
     const s = stageOf(editor.doc, target)
@@ -216,7 +215,7 @@
         onchange={(e) => setTheme(e.currentTarget.value)}
       >
         {#each ROAD_THEMES as th (th.id)}
-          <option value={th.id}>{themeName(th.id)}</option>
+          <option value={th.id}>{t(themeLabels[th.id] ?? th.id)}</option>
         {/each}
       </select>
     </label>

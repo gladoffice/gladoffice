@@ -25,6 +25,8 @@ export interface View {
   groundY: number
   /** a colour far things fade into */
   haze: string
+  /** Floodlight colour of a night landscape; absent in daylight. */
+  glow?: string
 }
 
 const hex = (c: string) => {

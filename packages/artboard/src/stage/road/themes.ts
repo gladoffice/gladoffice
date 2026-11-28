@@ -33,6 +33,28 @@ export interface RoadTheme {
 /** the near ends of the tubes lie this far behind the camera, out of view */
 const BEHIND = 900
 
+// Shared ice textures and atmosphere; the four courses have different silhouettes and landmarks.
+const channel = {
+  color: '#cfe3f2',
+  half: 620,
+  walls: { height: 160, color: '#93adc4', inner: '#e6f2fb', lip: '#ffffff', bank: 0.6 },
+}
+const iceNight = {
+  sky: [
+    { at: 0, color: '#060b1f' },
+    { at: 0.32, color: '#1b2a52' },
+    { at: 0.5, color: '#3a4c7a' },
+  ],
+  stars: { count: 96, alpha: 0.78 },
+  night: { glow: '#fff2c8' },
+}
+const iceTheme = (id: string, seed: number, landscape: Landscape): RoadTheme => ({
+  id,
+  field: { seed, layers: [] },
+  band: { color: '#ffffff', alpha: 0 },
+  landscape,
+})
+
 export const ROAD_THEMES: RoadTheme[] = [
   {
     // a grid tunnel in magenta and cyan
@@ -229,6 +251,143 @@ export const ROAD_THEMES: RoadTheme[] = [
       finish: true,
     },
   },
+  iceTheme('ice-forest', 29, {
+    sky: [
+      { at: 0, color: '#3d7fd1' },
+      { at: 0.32, color: '#89b9df' },
+      { at: 0.5, color: '#dcebf7' },
+    ],
+    sun: { x: 0.25, y: 0.13, size: 32, color: '#fff6dd' },
+    clouds: { count: 5, color: '#ffffff', alpha: 0.64, speed: 9 },
+    mountains: [
+      { color: '#a7bacb', snow: '#f4f8fc', height: 0.53, snowline: 0.17, peaks: 3 },
+      { color: '#829cae', snow: '#ebf3f8', height: 0.31, snowline: 0.13, peaks: 5 },
+    ],
+    ground: { far: '#e3edf6', near: '#ffffff' },
+    course: channel,
+    props: [
+      {
+        kind: 'pine',
+        spacing: 520,
+        offset: 280,
+        rows: 2,
+        colors: ['#254e57', '#f8fcff'],
+        skip: 0.12,
+      },
+      { kind: 'fence', spacing: 300, offset: 90, skip: 0 },
+      { kind: 'floodlight', spacing: 2400, offset: 180, skip: 0.12 },
+      {
+        kind: 'flags',
+        spacing: 560,
+        offset: 165,
+        stops: 'all',
+        colors: ['#a44d36', '#f4bc57'],
+        skip: 0,
+      },
+    ],
+    snow: { count: 58, size: 2.2, speed: 57 },
+  }),
+  iceTheme('ice-alpine', 43, {
+    sky: [
+      { at: 0, color: '#2f73c8' },
+      { at: 0.35, color: '#9bc8ed' },
+      { at: 0.5, color: '#e6f1fa' },
+    ],
+    sun: { x: 0.75, y: 0.13, size: 43, color: '#fff9dc' },
+    mountains: [
+      { color: '#b3c6d7', snow: '#f4f9fc', height: 0.93, snowline: 0.08, peaks: 2 },
+      { color: '#8da8bf', snow: '#ffffff', height: 0.77, snowline: 0.12, peaks: 3 },
+      { color: '#738ba3', snow: '#e8f3fb', height: 0.47, snowline: 0.1, peaks: 5 },
+    ],
+    ground: { far: '#e0eaf4', near: '#ffffff' },
+    course: channel,
+    props: [
+      { kind: 'rock', spacing: 680, offset: 320, skip: 0.25, colors: ['#748397', '#f4f8ff'] },
+      { kind: 'fence', spacing: 390, offset: 130, side: 'right', skip: 0 },
+      {
+        kind: 'flags',
+        spacing: 650,
+        offset: 145,
+        stops: 'all',
+        side: 'left',
+        colors: ['#bd6a32', '#ffcb78'],
+        skip: 0,
+      },
+    ],
+  }),
+  iceTheme('ice-night', 53, {
+    ...iceNight,
+    mountains: [
+      { color: '#293659', snow: '#8493b0', height: 0.57, snowline: 0.25, peaks: 3 },
+      { color: '#202d48', snow: '#657e9d', height: 0.34, snowline: 0.21, peaks: 5 },
+    ],
+    ground: { far: '#26324d', near: '#7d8fb0' },
+    groundY: -720,
+    course: {
+      ...channel,
+      color: '#9fb7d6',
+      walls: { ...channel.walls, color: '#657fa1', inner: '#adbedb', lip: '#dce7f1' },
+    },
+    props: [
+      { kind: 'floodlight', spacing: 900, offset: 130, skip: 0, colors: ['#46526d', '#d9e2ed'] },
+      {
+        kind: 'pine',
+        spacing: 760,
+        offset: 540,
+        rows: 2,
+        colors: ['#1b3340', '#8198b3'],
+        skip: 0.31,
+      },
+      {
+        kind: 'hut',
+        spacing: 1000,
+        offset: 380,
+        side: 'left',
+        stops: 'first',
+        skip: 0,
+        colors: ['#785446', '#aabdd1'],
+      },
+    ],
+    posts: { color: '#657791', face: '#202b40' },
+  }),
+  iceTheme('ice-oval', 61, {
+    ...iceNight,
+    ground: { far: '#556c89', near: '#c4d5e4' },
+    course: {
+      color: '#b9cde4',
+      half: 900,
+      lanes: { color: '#f9fcff', count: 2, markers: '#ae5848' },
+    },
+    props: [
+      { kind: 'floodlight', spacing: 1100, offset: 190, skip: 0 },
+      {
+        kind: 'fence',
+        spacing: 360,
+        offset: 90,
+        height: [102, 102],
+        colors: ['#396b9d', '#edf6fb'],
+        padded: true,
+        skip: 0,
+      },
+      {
+        kind: 'grandstand',
+        spacing: 3700,
+        offset: 360,
+        side: 'right',
+        colors: ['#92a6bc', '#547394', '#b67a52', '#9fc1dd', '#d6caa5'],
+        skip: 0.16,
+      },
+      {
+        kind: 'hut',
+        spacing: 1200,
+        offset: 280,
+        side: 'left',
+        stops: 'first',
+        skip: 0,
+        colors: ['#3f6787', '#dce8f2'],
+      },
+    ],
+  }),
 ]
 
 /** a theme by id; an unknown id: the first */

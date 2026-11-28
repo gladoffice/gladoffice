@@ -9,7 +9,17 @@
 import { mulberry32 } from '../../animation/random'
 import { groundAt, mix, project, quad, type View } from './landscape-view'
 
-export type PropKind = 'pine' | 'tyres' | 'armco' | 'grandstand' | 'cone'
+export type PropKind =
+  | 'pine'
+  | 'tyres'
+  | 'armco'
+  | 'grandstand'
+  | 'cone'
+  | 'floodlight'
+  | 'fence'
+  | 'flags'
+  | 'hut'
+  | 'rock'
 
 export interface PropRow {
   kind: PropKind
@@ -24,6 +34,10 @@ export interface PropRow {
   /** the kind's colours (a pine: needles and snow; tyres: rubber and band; …) */
   colors?: string[]
   side?: 'both' | 'left' | 'right'
+  /** Place a slot at each stop, or only at the first one, instead of a repeating row. */
+  stops?: 'all' | 'first'
+  /** A skating rink's padded fence instead of an open mesh panel. */
+  padded?: boolean
   /** the share of slots left empty, 0–1; absent 0.18 */
   skip?: number
 }
@@ -37,6 +51,11 @@ const HEIGHTS: Record<PropKind, [number, number]> = {
   armco: [110, 110],
   grandstand: [700, 900],
   cone: [90, 90],
+  floodlight: [540, 540],
+  fence: [112, 112],
+  flags: [225, 245],
+  hut: [300, 330],
+  rock: [110, 290],
 }
 
 /** one prop to draw: where it stands, its height and its row's slot */
@@ -57,6 +76,7 @@ export function propSpots(
     half: number
     course: (z: number) => { x: number }
     camZ: number
+    stops?: readonly { z: number }[]
     light: boolean
     seed: number
   },
@@ -68,20 +88,23 @@ export function propSpots(
   const sides = row.side === 'left' ? [-1] : row.side === 'right' ? [1] : [-1, 1]
   const [lo, hi] = row.height ?? HEIGHTS[row.kind]
   const out: PropSpot[] = []
-  for (let n = first; n <= last; n++)
+  const stops = row.stops === 'first' ? opts.stops?.slice(0, 1) : opts.stops
+  for (let n = row.stops ? 0 : first; n <= (row.stops ? (stops?.length ?? 0) - 1 : last); n++)
     for (const side of sides)
       for (let r = 0; r < rows; r++) {
         const seed = opts.seed + n * 977 + (side + 1) * 131 + r * 7919
         const random = mulberry32(seed)
         if (random() < (row.skip ?? 0.18)) continue
         // walls and rails run on: their slots stand in line; the others scatter a little
-        const solid = row.kind === 'tyres' || row.kind === 'armco'
-        const z = -(n + (solid ? 0 : random() * 0.8)) * row.spacing
+        const solid = row.kind === 'tyres' || row.kind === 'armco' || row.kind === 'fence'
+        const anchored = row.stops ? stops![n]!.z : undefined
+        const z = anchored ?? -(n + (solid ? 0 : random() * 0.8)) * row.spacing
+        if (anchored !== undefined && (z > opts.camZ + 600 || z < opts.camZ - PROP_FAR)) continue
         const out_ =
           opts.half +
           row.offset +
           r * row.spacing * 0.9 +
-          (solid ? 0 : random() * row.spacing * 0.7)
+          (solid || row.stops ? 0 : random() * row.spacing * 0.7)
         out.push({
           row,
           x: opts.course(z).x + side * out_,
@@ -287,12 +310,145 @@ function cone(v: View, p: PropSpot, fade: number) {
   ctx.fill()
 }
 
+/** Low mesh panels along the course, or two-tone pads around the skating oval. */
+function fence(v: View, p: PropSpot, fade: number) {
+  const [rails = '#66849c', mesh = '#c3d5e3'] = p.row.colors ?? []
+  if (p.row.padded) {
+    wall(v, p, fade, mesh, rails, mesh)
+    return
+  }
+  const z1 = p.z - p.row.spacing
+  const x1 = p.x + v.course(z1).x - v.course(p.z).x
+  const foot = project(v, p.x, groundAt(v, p.z), p.z)
+  const head = project(v, p.x, groundAt(v, p.z) + p.height, p.z)
+  const end = project(v, x1, groundAt(v, z1), z1)
+  const top = project(v, x1, groundAt(v, z1) + p.height, z1)
+  if (!foot || !head || !end || !top) return
+  const ctx = v.ctx
+  const line = (a: number[], b: number[]) => {
+    ctx.moveTo(a[0]!, a[1]!)
+    ctx.lineTo(b[0]!, b[1]!)
+  }
+  ctx.beginPath()
+  ctx.strokeStyle = mix(rails, v.haze, fade * 0.85)
+  ctx.lineWidth = Math.max(0.55 * v.k, (9 * v.f) / foot[2])
+  line(foot, head)
+  line(head, top)
+  ctx.stroke()
+  if (!v.light) {
+    ctx.beginPath()
+    ctx.strokeStyle = mix(mesh, v.haze, fade * 0.8)
+    ctx.lineWidth = Math.max(0.4 * v.k, (3 * v.f) / foot[2])
+    line(foot, top)
+    line(head, end)
+    ctx.stroke()
+  }
+}
+
+/** Trackside silhouettes in prop-height coordinates; positive u faces towards the course. */
+function iceProp(v: View, p: PropSpot, fade: number) {
+  const at = project(v, p.x, groundAt(v, p.z), p.z)
+  if (!at) return
+  const [x, y, d] = at
+  const h = (p.height * v.f) / d
+  if (h < 1 || x + h * 2.5 < 0 || x - h * 2.5 > v.w) return
+  const ctx = v.ctx
+  const tone = (c: string) => mix(c, v.haze, fade * 0.88)
+  const [base = '#536b82', accent = '#e7f2fa'] = p.row.colors ?? []
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.scale(-p.side * h, h)
+  if (p.row.kind === 'floodlight') {
+    // Tilt the lamp into the course. At night, a translucent cone ends in a pool on the ice.
+    ctx.fillStyle = tone(v.glow ?? accent)
+    ctx.fillRect(0.03, -0.985, 0.16, 0.035)
+    ctx.fillStyle = tone(base)
+    ctx.fillRect(-0.018, -1, 0.036, 1)
+    ctx.fillRect(-0.055, -1.035, 0.27, 0.065)
+    if (v.glow) {
+      ctx.fillStyle = v.glow
+      ctx.globalAlpha = 0.19 * (1 - fade)
+      ctx.beginPath()
+      ctx.ellipse(0.87, -0.015, 0.65, 0.09, 0, 0, 2 * Math.PI)
+      ctx.fill()
+      if (!v.light) {
+        ctx.globalAlpha = 0.075 * (1 - fade)
+        ctx.beginPath()
+        ctx.moveTo(0.04, -0.95)
+        ctx.lineTo(0.18, -0.95)
+        ctx.lineTo(1.5, -0.015)
+        ctx.lineTo(0.22, -0.015)
+        ctx.closePath()
+        ctx.fill()
+      }
+    }
+  } else if (p.row.kind === 'flags') {
+    for (let i = 0; i < 3; i++) {
+      const u = i * -0.28
+      const top = -1 + i * 0.075
+      ctx.fillStyle = tone(i === 1 ? accent : base)
+      ctx.beginPath()
+      ctx.moveTo(u, top)
+      ctx.lineTo(u + 0.23, top + 0.07)
+      ctx.lineTo(u, top + 0.19)
+      ctx.closePath()
+      ctx.fill()
+      ctx.fillStyle = tone('#667d8c')
+      ctx.fillRect(u - 0.012, top, 0.024, -top)
+    }
+  } else if (p.row.kind === 'hut') {
+    ctx.fillStyle = tone(v.glow ?? '#b1d3e4')
+    ctx.fillRect(-0.54, -0.47, 0.43, 0.19)
+    ctx.fillStyle = tone('#394e67')
+    ctx.fillRect(0.14, -0.45, 0.21, 0.45)
+    ctx.fillStyle = tone(accent)
+    ctx.beginPath()
+    ctx.moveTo(-0.88, -0.54)
+    ctx.lineTo(-0.14, -1)
+    ctx.lineTo(0.82, -0.58)
+    ctx.lineTo(0.7, -0.52)
+    ctx.closePath()
+    ctx.fill()
+    ctx.fillStyle = tone(base)
+    ctx.fillRect(-0.72, -0.59, 1.39, 0.59)
+  } else {
+    // A snow cap and a broken face on the same seeded boulder.
+    const peak = -0.38 + mulberry32(p.seed)() * 0.46
+    ctx.fillStyle = tone(accent)
+    ctx.beginPath()
+    ctx.moveTo(-0.85, -0.42)
+    ctx.lineTo(peak, -1)
+    ctx.lineTo(0.57, -0.79)
+    ctx.lineTo(0.83, -0.38)
+    ctx.lineTo(0.14, -0.56)
+    ctx.lineTo(-0.13, -0.46)
+    ctx.closePath()
+    ctx.fill()
+    ctx.fillStyle = tone(base)
+    ctx.beginPath()
+    ctx.moveTo(-1.03, 0)
+    ctx.lineTo(-0.85, -0.42)
+    ctx.lineTo(peak, -1)
+    ctx.lineTo(0.57, -0.79)
+    ctx.lineTo(0.83, -0.38)
+    ctx.lineTo(0.98, -0.04)
+    ctx.closePath()
+    ctx.fill()
+  }
+  ctx.restore()
+}
+
 const DRAW: Record<PropKind, (v: View, p: PropSpot, fade: number) => void> = {
   pine,
   tyres,
   armco,
   grandstand,
   cone,
+  floodlight: iceProp,
+  flags: iceProp,
+  hut: iceProp,
+  rock: iceProp,
+  fence,
 }
 
 /** draws one prop, faded by its distance */

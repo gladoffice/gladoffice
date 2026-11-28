@@ -266,10 +266,15 @@ describe('road landscapes', () => {
       for (const row of th.landscape!.props!) {
         used.add(row.kind)
         const spots = (light: boolean) =>
-          propSpots({ ...row, rows: 2, skip: 0 }, { half: 620, course, seed: 7, camZ: 0, light })
+          propSpots(
+            { ...row, rows: 2, skip: 0 },
+            { half: 620, course, stops: [{ z: 0 }, { z: -3000 }], seed: 7, camZ: 0, light },
+          )
         const light = spots(true)
         expect(light.length).toBeGreaterThan(0)
         expect(light.length * 2).toBe(spots(false).length)
+        if (row.stops === 'first') expect(light.map((p) => p.z)).toEqual([0])
+        if (row.stops === 'all') expect([...new Set(light.map((p) => p.z))]).toEqual([0, -3000])
       }
     }
     for (const kind of ['floodlight', 'fence', 'flags', 'hut', 'rock'] as const) {
