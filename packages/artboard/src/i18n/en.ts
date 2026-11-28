@@ -3044,7 +3044,10 @@ export const en = {
     '* Probably not an open font. You are responsible for having the right to embed it.',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
-  'Only the characters used': 'Only the characters used',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': 'Info|document properties',
   'Title|document properties': 'Title|document properties',
   'Author|document properties': 'Author|document properties',
@@ -3292,6 +3295,10 @@ export const en = {
   'the sky, stars and clouds in motion|stage pptx loss':
     'the sky, stars and clouds in motion|stage pptx loss',
   'the flights over the globe|stage pptx loss': 'the flights over the globe|stage pptx loss',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow|road scenery',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Circuit|road scenery': 'Circuit|road scenery',
 }
 
 export type MessageKey = keyof typeof en

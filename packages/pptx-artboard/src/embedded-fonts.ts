@@ -2,6 +2,7 @@
 // EOT framing and PPTX font relationships (docs/spec/pptx-embedded-fonts.md).
 import { XMLParser } from 'fast-xml-parser'
 import type { PackageArchive } from '@gladoffice/pptx-engine'
+import type { FontEmbedSetting } from '@gladoffice/platform/font-embed'
 import { decodeMtx } from './mtx'
 import { partPath } from '@gladoffice/platform/part-path'
 
@@ -120,13 +121,33 @@ const parser = new XMLParser({
   removeNSPrefix: true,
   parseTagValue: false,
   trimValues: false,
-  isArray: (name) => name === 'embeddedFont',
+  isArray: (name) => name === 'embeddedFont' || name === 'property',
 })
 
 function node(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : {}
+}
+
+/** Whether docProps/custom.xml records GladOffice's Used slices setting. */
+export function hasPptxFontSlices(xml: string | null): boolean {
+  if (!xml) return false
+  try {
+    const properties = node(node(parser.parse(xml)).Properties).property
+    return (
+      Array.isArray(properties) &&
+      properties.some((property) => {
+        const { '@_name': name, lpwstr } = node(property)
+        return (
+          name === 'GladOfficeFontScope' &&
+          (lpwstr === 'slices' || node(lpwstr)['#text'] === 'slices')
+        )
+      })
+    )
+  } catch {
+    return false
+  }
 }
 
 /** The declared faces with their font parts as stored (EOT or sfnt, not yet decoded). */
@@ -173,12 +194,12 @@ export function readEmbeddedFontFiles(archive: PackageArchive): EmbeddedFont[] {
 
 /**
  * The deck's stored font embedding (docs/spec/font-embedding.md, 1): `embedTrueTypeFonts` and
- * `saveSubsetFonts` on `p:presentation`, the families of its embedded font list as the
- * choice; undefined for a deck that says nothing of embedding.
+ * `saveSubsetFonts` on `p:presentation`, GladOfficeFontScope in `docProps/custom.xml`, and
+ * the families of its embedded font list. Undefined for a deck that says nothing of embedding.
  */
 export function readFontEmbedding(
   archive: PackageArchive,
-): { embed: boolean; subset: boolean; families: string[] } | undefined {
+): (FontEmbedSetting & { families: string[] }) | undefined {
   const xml = archive.readText(PRESENTATION)
   if (!xml) return undefined
   let root: Record<string, unknown>
@@ -191,7 +212,12 @@ export function readFontEmbedding(
   const families = [...new Set(readEmbeddedFontFiles(archive).map((font) => font.family))]
   const embed = on(root['@_embedTrueTypeFonts'])
   if (!embed && !families.length) return undefined
-  return { embed: true, subset: on(root['@_saveSubsetFonts']), families }
+  const slices = hasPptxFontSlices(archive.readText('docProps/custom.xml'))
+  return {
+    embed: true,
+    scope: slices ? 'slices' : on(root['@_saveSubsetFonts']) ? 'characters' : 'font',
+    families,
+  }
 }
 
 /** Decode each face independently so one bad font cannot hide the others. */

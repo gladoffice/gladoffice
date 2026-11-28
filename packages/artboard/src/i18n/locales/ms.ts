@@ -3011,7 +3011,10 @@ export default {
     '* Fon ini mungkin tidak berlesen terbuka. Anda bertanggungjawab memastikan anda berhak membenamkannya.',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Sesetengah fon hanya boleh dibenamkan untuk paparan, manakala yang lain langsung tidak boleh dibenamkan. Word dan PowerPoint mungkin membuka fail dalam mod baca sahaja atau tidak menggunakan fon itu.',
-  'Only the characters used': 'Aksara yang digunakan sahaja',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': 'Maklumat',
   'Title|document properties': 'Tajuk',
   'Author|document properties': 'Pengarang',
@@ -3303,4 +3306,7 @@ export default {
   "the 3D objects' moves|stage pptx loss": 'gerakan objek 3D',
   'the sky, stars and clouds in motion|stage pptx loss': 'pergerakan langit, bintang dan awan',
   'the flights over the globe|stage pptx loss': 'laluan terbang di atas Bumi',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<keyof typeof en, string>

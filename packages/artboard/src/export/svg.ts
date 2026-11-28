@@ -8,6 +8,7 @@ import { cropGeometry } from '../utils/crop'
 import { recolorFilter } from '../utils/recolor-filter'
 import { shapeGeometry, SHADES } from '../data/shapes'
 import { collectFonts, embeddedFontCss, fontDataUrl, type EmbeddedFont } from '../fonts/embed'
+import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import { listMarker, paragraphMarkers } from '../text/list'
 import { cleanVariation, variationSettings } from '../text/axes'
 import { fitted } from '../text/autofit'
@@ -889,11 +890,14 @@ export async function exportSvg(
   {
     onMissingFonts,
     zip = false,
+    fontScope,
     ...opts
   }: SvgOptions & {
     onMissingFonts?: (families: string[]) => void
     /** a zip even of one page (Batch convert: every page in one zip; conversions.md 10.7) */
     zip?: boolean
+    /** how much of each font goes in (docs/spec/font-embedding.md, 7); default Used slices */
+    fontScope?: FontEmbedScope
   } = {},
 ): Promise<Blob> {
   const ready = await inlineBlobImages(drawableDocument(doc, t('Needs a newer GladOffice')))
@@ -901,7 +905,7 @@ export async function exportSvg(
   const missing = new Set<string>()
   // each SVG stands alone: it carries the font files its own text needs
   const page = async (i: number) => {
-    const embedded = await collectFonts([ready.pages[i]])
+    const embedded = await collectFonts([ready.pages[i]], fontScope)
     for (const family of embedded.missing) missing.add(family)
     return pageToSvg(ready, i, { ...opts, fonts: embedded.fonts })
   }

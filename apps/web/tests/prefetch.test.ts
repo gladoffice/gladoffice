@@ -486,6 +486,27 @@ describe('no editor before the first open', () => {
     )
   })
 
+  it('the idle preload works out its files once, not again after each file', async () => {
+    const many = Array.from({ length: 60 }, (_, i) => `assets/docs-${i}.js`)
+    const browser = installBrowser({ ...openings, docs: many }, { ...openings, docs: many })
+    await startTab()
+    const Real = URL
+    let made = 0
+    vi.stubGlobal(
+      'URL',
+      class extends Real {
+        constructor(...args: ConstructorParameters<typeof URL>) {
+          super(...args)
+          made++
+        }
+      },
+    )
+    await vi.advanceTimersByTimeAsync(IDLE + 2000)
+    await vi.waitFor(() => expect(browser.fetched).toHaveLength(62))
+    // one URL per listed file, and a few for the requests, never the list for each file
+    expect(made).toBeLessThan(62 * 4)
+  })
+
   it('user activity restarts the 10 s and pauses the idle preload', async () => {
     const files = {
       docs: ['assets/d1.js', 'assets/d2.js', 'assets/d3.js', 'assets/d4.js', 'assets/d5.js'],

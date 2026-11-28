@@ -88,6 +88,7 @@ export const nl = {
   appExportPdf: 'PDF exporteren',
   appExportHtmlSingle: 'HTML (één bestand)',
   appExportHtmlFolder: 'HTML (map met website .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'Een lettertype van het document kon niet worden ingesloten. Wacht tot de lettertypen volledig zijn geladen en exporteer daarna opnieuw.',
   appExportPdfFailed: 'PDF-export mislukt: {error}',
@@ -587,7 +588,10 @@ export const nl = {
     '* Dit lettertype heeft waarschijnlijk geen open licentie. Je moet zelf nagaan of je het mag insluiten.',
   appFontEmbedStarDetails:
     'Sommige lettertypen mogen alleen voor weergave worden ingesloten, andere helemaal niet. Word en PowerPoint kunnen het bestand dan als alleen-lezen openen of het lettertype niet gebruiken.',
-  appFontEmbedSubset: 'Alleen de gebruikte tekens',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: 'Info',
   appDocInfoTitle: 'Titel',
   appDocInfoAuthor: 'Auteur',

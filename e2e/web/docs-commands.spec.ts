@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import JSZip from 'jszip'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { confirmHtmlExport, dropFile, editor, fallbackFileApis } from './helpers'
 
 async function openDocument(page: Page, twoPages = false) {
   await fallbackFileApis(page)
@@ -52,6 +52,11 @@ test('Docs File commands and browser shortcuts reach print, export and preferenc
   // File › Export holds the two HTML formats (docs/spec/shell.md, File menu)
   await frame.getByRole('menuitem', { name: 'Export', exact: true }).click()
   await frame.getByRole('menuitem', { name: 'HTML (single file)', exact: true }).click()
+  // How much of each font: Used slices unless chosen (font-embedding.md, 7)
+  await expect(
+    frame.getByRole('dialog', { name: 'Export HTML' }).getByRole('radio', { name: 'Used slices' }),
+  ).toBeChecked()
+  await confirmHtmlExport(frame)
   const download = await next
   expect(download.suggestedFilename()).toBe('Commands.html')
   expect(await readFile((await download.path())!, 'utf8')).toContain('Document command content')

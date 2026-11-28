@@ -67,7 +67,7 @@ it('editor capture forwards a chosen Save As format only when one was chosen', a
 
 it('editor capture forwards the font embedding Save As chose', async () => {
   const handle = { save: vi.fn(async () => file) }
-  const fonts = { embed: true, subset: true, families: ['Lora'] }
+  const fonts = { embed: true, scope: 'slices' as const, families: ['Lora'] }
   expect(await captureEditor(handle, { background: false, format: 'docx', fonts })).toBe(file)
   expect(handle.save).toHaveBeenCalledExactlyOnceWith({ background: false, format: 'docx', fonts })
 })

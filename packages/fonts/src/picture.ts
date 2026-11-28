@@ -7,7 +7,12 @@
  * megabytes, which WebKit refuses to load). Here only the rules of the families the page
  * uses that draw one of its characters go in: per face, a character draws in the last
  * declared rule whose unicode-range covers it (as the browser picks).
+ *
+ * Docs' HTML export takes the same rules with How much of each font
+ * (docs/spec/font-embedding.md, 7): `slices` as above, `font` every rule of each face
+ * drawn, `characters` each needed rule's file cut to the characters it draws.
  */
+import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import { inRange } from './loader'
 import { toBase64 } from '@gladoffice/platform/base64'
 
@@ -33,7 +38,9 @@ export type PictureFont = { cssText: string } | false
  * @font-face rules its text needs, their files inlined. Each file is fetched once per
  * function, so one is made per export and used for all its pages.
  */
-export function pictureFonts(): (node: Element) => Promise<PictureFont> {
+export function pictureFonts({ scope = 'slices' }: { scope?: FontEmbedScope } = {}): (
+  node: Element,
+) => Promise<PictureFont> {
   const files = new Map<string, Promise<string | null>>()
   const dataUrl = (url: string) => {
     let file = files.get(url)
@@ -79,13 +86,15 @@ export function pictureFonts(): (node: Element) => Promise<PictureFont> {
       const key = FACE.map((name) => rule.style.getPropertyValue(name).trim()).join('|')
       faces.set(key, [...(faces.get(key) ?? []), rule])
     }
-    const needed = new Set<CSSFontFaceRule>()
+    // each needed rule with the characters it draws
+    const needed = new Map<CSSFontFaceRule, string>()
     for (const rules of faces.values()) {
       if (!drawsWeight(rules[0]!, faces, families)) continue
+      if (scope === 'font') for (const rule of rules) needed.set(rule, '')
       for (const char of chars)
         for (let i = rules.length - 1; i >= 0; i--)
           if (covers(rules[i]!)(char)) {
-            needed.add(rules[i]!)
+            needed.set(rules[i]!, (needed.get(rules[i]!) ?? '') + String.fromCodePoint(char))
             break
           }
     }
@@ -97,6 +106,13 @@ export function pictureFonts(): (node: Element) => Promise<PictureFont> {
       for (const match of css.matchAll(/url\((['"]?)([^'")]+)\1\)/g)) {
         if (match[2]!.startsWith('data:')) continue
         const url = resolve(match[2]!, base)
+        const cut = url && scope === 'characters' && (await cutDataUrl(url, needed.get(rule)!))
+        if (cut) {
+          css = css
+            .replace(match[0], `url("${cut}")`)
+            .replace(/format\((['"]?)(woff2?|opentype)\1\)/, 'format("truetype")')
+          continue
+        }
         const inlined = url && (await dataUrl(url))
         if (inlined) css = css.replace(match[0], `url("${inlined}")`)
       }
@@ -157,6 +173,25 @@ async function fetchDataUrl(url: string): Promise<string | null> {
   }
 }
 
+/**
+ * A font file cut to `text` (plus the space) with the HarfBuzz subsetter, as a TrueType
+ * data URL; null when it cannot be read or cut (the whole file goes in then). The decoder
+ * and the subsetter load only for this.
+ */
+async function cutDataUrl(url: string, text: string): Promise<string | null> {
+  try {
+    const response = await fetch(url)
+    if (!response.ok) return null
+    let bytes: Uint8Array = new Uint8Array(await response.arrayBuffer())
+    if (String.fromCharCode(...bytes.subarray(0, 4)) === 'wOF2')
+      bytes = await (await import('./woff2')).woff2ToSfnt(bytes)
+    const { subset } = await import('./sfnt-bytes')
+    return `data:font/ttf;base64,${toBase64(await subset.subset(bytes, `${text} `))}`
+  } catch {
+    return null
+  }
+}
+
 /** An absolute URL; null for one that cannot be resolved (a frame's about:srcdoc base). */
 function resolve(url: string, base: string): string | null {
   try {
@@ -189,4 +224,3 @@ function fontFaceRules(doc: Document): CSSFontFaceRule[] {
   }
   return out
 }
-

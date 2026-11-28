@@ -3005,7 +3005,10 @@ export default {
     '* Ta czcionka prawdopodobnie nie ma otwartej licencji. Odpowiadasz za to, by mieć prawo do jej osadzenia.',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Niektóre czcionki można osadzać tylko do wyświetlania, a innych nie można osadzać wcale. Word i PowerPoint mogą wtedy otworzyć plik tylko do odczytu lub pominąć czcionkę.',
-  'Only the characters used': 'Tylko użyte znaki',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': 'Informacje',
   'Title|document properties': 'Tytuł',
   'Author|document properties': 'Autor',
@@ -3298,4 +3301,7 @@ export default {
   "the 3D objects' moves|stage pptx loss": 'ruchy obiektów 3D',
   'the sky, stars and clouds in motion|stage pptx loss': 'animacje nieba, gwiazd i chmur',
   'the flights over the globe|stage pptx loss': 'przeloty nad Ziemią',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<keyof typeof en, string>

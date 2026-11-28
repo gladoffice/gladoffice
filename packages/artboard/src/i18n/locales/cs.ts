@@ -2977,7 +2977,10 @@ export default {
     '* Písmo pravděpodobně nemá otevřenou licenci. Ověřit si, že ho smíte vložit, je na vás.',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Některá písma lze vložit jen pro zobrazení, jiná vůbec. Word a PowerPoint pak mohou soubor otevřít jen pro čtení nebo písmo nepoužít.',
-  'Only the characters used': 'Pouze použité znaky',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': 'Informace',
   'Title|document properties': 'Název',
   'Author|document properties': 'Autor',
@@ -3268,4 +3271,7 @@ export default {
   "the 3D objects' moves|stage pptx loss": 'pohyby 3D objektů',
   'the sky, stars and clouds in motion|stage pptx loss': 'pohyb oblohy, hvězd a oblaků',
   'the flights over the globe|stage pptx loss': 'průlety nad zeměkoulí',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<keyof typeof en, string>

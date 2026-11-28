@@ -727,7 +727,10 @@ export default {
     '* هذا الخط على الأرجح ليس بترخيص مفتوح. عليك التأكد من أن لديك إذنًا بتضمينه.',
   fontEmbedFootnoteDetails:
     'تسمح بعض الخطوط بالتضمين للعرض فقط، وبعضها لا يسمح به إطلاقًا. قد يفتح Word وPowerPoint الملف للقراءة فقط أو لا يستخدمان الخط.',
-  fontEmbedSubset: 'الأحرف المستخدمة فقط',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'فحص المستند…',
   inspectDocument: 'فحص المستند',
   hiddenDataInspecting: 'يجري البحث عن البيانات المخفية والمعلومات الشخصية…',

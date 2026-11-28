@@ -6,6 +6,7 @@ import { flushSync } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
 import FontEmbedList from '../src/FontEmbedList.svelte'
+import FontScopeChoice from '../src/FontScopeChoice.svelte'
 import { FONT_EMBED_STRINGS } from '../src/embed-strings'
 
 const f = vi.hoisted(() => ({
@@ -37,10 +38,10 @@ const state = (embed: boolean): FontEmbedState => ({
     row('Calibri', 'metric-only', false),
     row('Nowhere', 'missing', false),
   ],
-  setting: { embed, subset: true, families: null },
+  setting: { embed, scope: 'characters', families: null },
 })
 
-it('the font list draws statuses, the star footnote and the subset option', async () => {
+it('the font list draws statuses, the star footnote and the scope choice', async () => {
   const changes: FontEmbedSetting[] = []
   // every string goes through the host's translate function
   const t = vi.fn((source: string) => `[${source}]`)
@@ -58,7 +59,7 @@ it('the font list draws statuses, the star footnote and the subset option', asyn
 
   embed.click()
   flushSync()
-  expect(changes.at(-1)).toEqual({ embed: true, subset: true, families: null })
+  expect(changes.at(-1)).toEqual({ embed: true, scope: 'characters', families: null })
   const rows = [...container.querySelectorAll<HTMLElement>('.font-embed-row')]
   expect(rows.map((r) => r.dataset.family)).toEqual([
     'Lora',
@@ -110,14 +111,18 @@ it('the font list draws statuses, the star footnote and the subset option', asyn
   flushSync()
   expect(changes.at(-1)!.families).toEqual(['Brand Sans', 'Gill Sans'])
 
-  // Only the characters used: on by default
-  const subset = container.querySelector<HTMLInputElement>('.font-embed-subset input')!
-  expect(subset.checked).toBe(true)
-  subset.click()
+  // How much of each font: the setting's scope, Used characters for a document
+  const scopes = [...container.querySelectorAll<HTMLInputElement>('.font-scope input')]
+  expect(scopes.map((input) => [input.value, input.checked])).toEqual([
+    ['font', false],
+    ['slices', false],
+    ['characters', true],
+  ])
+  scopes[1]!.click()
   flushSync()
   expect(changes.at(-1)).toEqual({
     embed: true,
-    subset: false,
+    scope: 'slices',
     families: ['Brand Sans', 'Gill Sans'],
   })
 
@@ -148,11 +153,11 @@ it('without the switch row the list always shows (the SVG export)', () => {
     embedding: state(false),
     onChange: () => {},
     switchRow: false,
-    subsetOption: false,
+    scopeOption: false,
   })
   expect(container.querySelector('.font-embed-switch')).toBeNull()
   expect(container.querySelectorAll('.font-embed-row')).toHaveLength(6)
-  expect(container.querySelector('.font-embed-subset')).toBeNull()
+  expect(container.querySelector('.font-scope')).toBeNull()
 })
 
 it('the list says so while the fonts are read', () => {
@@ -162,4 +167,29 @@ it('the list says so while the fonts are read', () => {
     switchRow: false,
   })
   expect(container.querySelector('.font-embed-note')!.textContent).toBe('Reading the fonts…')
+})
+
+it('the scope choice offers Whole font, Used slices and Used characters', () => {
+  const chosen: string[] = []
+  const t = vi.fn((source: string) => `[${source}]`)
+  const { container } = render(FontScopeChoice, {
+    scope: 'slices',
+    onChange: (scope: string) => chosen.push(scope),
+    t,
+  })
+  const group = container.querySelector<HTMLElement>('[role="radiogroup"]')!
+  expect(group.dataset.scope).toBe('slices')
+  expect(document.getElementById(group.getAttribute('aria-labelledby')!)!.textContent).toBe(
+    '[How much of each font]',
+  )
+  const options = [...container.querySelectorAll('.font-scope-option')]
+  expect(options.map((o) => o.textContent!.trim())).toEqual([
+    '[Whole font]',
+    '[Used slices]',
+    '[Used characters]',
+  ])
+  options[0]!.querySelector('input')!.click()
+  flushSync()
+  expect(chosen).toEqual(['font'])
+  for (const [source] of t.mock.calls) expect(FONT_EMBED_STRINGS).toContain(source)
 })

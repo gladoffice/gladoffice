@@ -9,6 +9,9 @@ import { dropFile, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.beforeEach(async ({ page }) => {
+  // the pages bar (the Standard pages block, the generated pages) starts folded in a window
+  // under 720 px tall, as the editor's frame is here (readPagesCollapsed, uiState.svelte.ts)
+  await page.addInitScript(() => localStorage.setItem('gladoffice.artboard.pagesCollapsed', '0'))
   await fallbackFileApis(page)
   await page.goto('/')
 })

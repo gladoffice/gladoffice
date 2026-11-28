@@ -3029,7 +3029,10 @@ export default {
     '* Cette police n’est probablement pas sous licence libre. Il vous revient de vérifier que vous avez le droit de l’incorporer.',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Certaines polices ne peuvent être incorporées que pour la consultation, ou pas du tout. Word et PowerPoint peuvent alors ouvrir le fichier en lecture seule ou ne pas utiliser la police.',
-  'Only the characters used': 'Uniquement les caractères utilisés',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': 'Infos',
   'Title|document properties': 'Titre',
   'Author|document properties': 'Auteur',
@@ -3324,4 +3327,7 @@ export default {
   'the sky, stars and clouds in motion|stage pptx loss':
     'les animations du ciel, des étoiles et des nuages',
   'the flights over the globe|stage pptx loss': 'les survols du globe',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<keyof typeof en, string>

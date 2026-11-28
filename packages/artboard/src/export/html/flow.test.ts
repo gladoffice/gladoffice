@@ -954,6 +954,29 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
       '.al-page [data-el-type="text"]:lang(ko),.al-page [data-el-type="text"]:lang(ko) [style*="word-break"]{word-break:keep-all!important;overflow-wrap:anywhere}',
     )
   })
+
+  it('below desktop only running text hyphenates: a heading keeps its words whole', () => {
+    const html = page(
+      site([
+        createText({ id: 'h', text: 'Where the orange peel lands', role: 'title', fontSize: 64 }),
+        createText({
+          id: 'b',
+          text: 'Running text may hyphenate on a phone, as the page language allows.',
+          role: 'body',
+          fontSize: 18,
+        }),
+      ]),
+    )
+    // every text may break a word that would not fit on its own line; hyphens are for running text
+    expect(html).toContain('.al-page [data-el-type="text"]{overflow-wrap:break-word}')
+    expect(html).toContain(
+      '.al-page [data-el-type="text"].al-run{hyphens:auto;-webkit-hyphens:auto}',
+    )
+    expect(html).not.toMatch(/\.al-page \[data-el-type="text"\]\{[^}]*hyphens/)
+    const dom = new DOMParser().parseFromString(html, 'text/html')
+    expect(dom.querySelector('[data-el-id="b"]')?.classList.contains('al-run')).toBe(true)
+    expect(dom.querySelector('[data-el-id="h"]')?.classList.contains('al-run')).toBe(false)
+  })
 })
 
 describe('flow export, a zooming picture stays inside its frame (docs/spec/motion.md, 2.4)', () => {

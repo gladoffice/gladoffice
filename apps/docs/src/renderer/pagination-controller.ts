@@ -37,6 +37,7 @@ import {
   alignTableGapFills,
   floatFlowChangedMeta,
   insideFloatTable,
+  bridgePhantomRowspans,
   setPageGaps,
   syncAnchorBands,
   syncCutOverlays,
@@ -383,7 +384,11 @@ export function mountPagination(context: PaginationContext): () => void {
       lastPassMs = performance.now() - lastPassAt
       // a pass that threw between the add and the pre-setPageGaps remove
       // must not leave the gap widgets hidden
-      pmEl()?.classList.remove('measuring-natural')
+      const pm = pmEl()
+      if (pm?.classList.contains('measuring-natural')) {
+        pm.classList.remove('measuring-natural')
+        if (editor) bridgePhantomRowspans(editor.view)
+      }
     }
   }
   const remeasurePass = (dirty: number | null) => {
@@ -409,6 +414,8 @@ export function mountPagination(context: PaginationContext): () => void {
     // setPageGaps so widget building and later display-state reads (strip
     // alignment, cut overlays, locate) run against the real layout.
     pm.classList.add('measuring-natural')
+    // merged cells span their own rows while the phantom rows are hidden (docs-word-fidelity.md, 9)
+    if (editor) bridgePhantomRowspans(editor.view)
     // a columned canvas measures + slices in the single-flow measuring state (fillLineBoxes
     // also reads the DOM for line sampling, so it must share the state); display-state DOM
     // reads like gap positioning happen outside the measuring state
@@ -654,6 +661,7 @@ export function mountPagination(context: PaginationContext): () => void {
         gaps,
       })
       pm.classList.remove('measuring-natural')
+      bridgePhantomRowspans(editor.view)
       setPageGaps(editor.view, gaps, firstPageFloats, layoutBatch)
       stage('pageGaps')
       const { colSpecs, colGranted, secWSpecs, vertSpecs, charSpecs } = applyLayoutSpecs({

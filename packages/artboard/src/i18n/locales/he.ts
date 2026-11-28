@@ -2906,7 +2906,10 @@ export default {
     '* סביר שלגופן הזה אין רישיון פתוח. באחריותכם לוודא שיש לכם הרשאה להטביע אותו.',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'גופנים מסוימים מאפשרים הטבעה לצפייה בלבד או אינם מאפשרים הטבעה כלל. במקרים כאלה Word ו־PowerPoint עשויים לפתוח את הקובץ לקריאה בלבד או לא להשתמש בגופן.',
-  'Only the characters used': 'רק התווים שבשימוש',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': 'מידע',
   'Title|document properties': 'כותרת',
   'Author|document properties': 'מחבר',
@@ -3197,4 +3200,7 @@ export default {
   "the 3D objects' moves|stage pptx loss": 'תנועות האובייקטים התלת־ממדיים',
   'the sky, stars and clouds in motion|stage pptx loss': 'השמיים, הכוכבים והעננים בתנועה',
   'the flights over the globe|stage pptx loss': 'מעופי המצלמה מעל כדור הארץ',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<keyof typeof en, string>

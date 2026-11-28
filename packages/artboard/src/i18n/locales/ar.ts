@@ -2925,7 +2925,10 @@ export default {
     '* هذا الخط على الأرجح ليس بترخيص مفتوح. عليك التأكد من أن لديك إذنًا بتضمينه.',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'تسمح بعض الخطوط بالتضمين للعرض فقط، وبعضها لا يسمح به إطلاقًا. قد يفتح Word وPowerPoint الملف للقراءة فقط أو لا يستخدمان الخط.',
-  'Only the characters used': 'الأحرف المستخدمة فقط',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': 'معلومات',
   'Title|document properties': 'العنوان',
   'Author|document properties': 'الكاتب',
@@ -3214,4 +3217,7 @@ export default {
   "the 3D objects' moves|stage pptx loss": 'حركات الكائنات ثلاثية الأبعاد',
   'the sky, stars and clouds in motion|stage pptx loss': 'حركة السماء والنجوم والسحب',
   'the flights over the globe|stage pptx loss': 'التحليق فوق الكرة الأرضية',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<keyof typeof en, string>

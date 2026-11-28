@@ -2966,7 +2966,10 @@ export default {
     '* Phông chữ này có lẽ không có giấy phép mở. Bạn có trách nhiệm bảo đảm mình có quyền nhúng phông chữ này.',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Một số phông chữ chỉ cho phép nhúng để xem hoặc không cho phép nhúng. Khi đó, Word và PowerPoint có thể mở tệp ở chế độ chỉ đọc hoặc không dùng phông chữ đó.',
-  'Only the characters used': 'Chỉ những ký tự đã dùng',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': 'Thông tin',
   'Title|document properties': 'Tiêu đề',
   'Author|document properties': 'Tác giả',
@@ -3258,4 +3261,7 @@ export default {
   "the 3D objects' moves|stage pptx loss": 'chuyển động của các đối tượng 3D',
   'the sky, stars and clouds in motion|stage pptx loss': 'chuyển động của bầu trời, sao và mây',
   'the flights over the globe|stage pptx loss': 'các đường bay phía trên Trái Đất',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<keyof typeof en, string>

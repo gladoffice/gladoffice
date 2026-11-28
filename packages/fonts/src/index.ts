@@ -32,6 +32,7 @@ export {
 } from './loader'
 export * from './device'
 export {
+  hostedSliceSubset,
   sfntBytes,
   type SfntFace,
   type SfntRefusal,

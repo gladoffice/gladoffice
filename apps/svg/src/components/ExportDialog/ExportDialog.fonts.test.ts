@@ -11,7 +11,7 @@ import ExportDialog from './ExportDialog.svelte'
 
 const f = vi.hoisted(() => ({
   uses: [] as FontUse[][],
-  prepared: [] as { mode: string; names: readonly string[] }[],
+  prepared: [] as { mode: string; names: readonly string[]; scope?: string }[],
 }))
 
 /** The status logic: Inter a GladOffice font, Gill Sans a device font. */
@@ -42,8 +42,13 @@ vi.mock('@gladoffice/fonts/embed', () => ({
 /** The fonts without fetching: every family not kept as a name is carried. */
 vi.mock('../../io/svg-text-export', async (actual) => ({
   ...(await actual<typeof import('../../io/svg-text-export')>()),
-  prepareSvgText: async (_project: Project, mode: string, names: readonly string[] = []) => {
-    f.prepared.push({ mode, names })
+  prepareSvgText: async (
+    _project: Project,
+    mode: string,
+    names: readonly string[] = [],
+    scope?: string,
+  ) => {
+    f.prepared.push({ mode, names, ...(scope ? { scope } : {}) })
     return mode === 'embed'
       ? {
           fontCss: ['Inter', 'Gill Sans']
@@ -110,9 +115,8 @@ describe('SVG export font list', () => {
       { family: 'Inter', text: { regular: 'Hello' } },
       { family: 'Gill Sans', text: { bold: 'Title' } },
     ])
-    // no switch and no subset option: the Text choice is the switch
+    // no switch: the Text choice is the switch
     expect(dialog.container.querySelector('.export-font-embed .font-embed-switch')).toBeNull()
-    expect(dialog.container.querySelector('.export-font-embed .font-embed-subset')).toBeNull()
     // the device font is starred, unchecked, and stays a name
     const box = (family: string) => row(family)!.querySelector<HTMLInputElement>('input')!
     expect(box('Inter').checked).toBe(true)
@@ -131,7 +135,7 @@ describe('SVG export font list', () => {
     await fireEvent.click(box('Gill Sans'))
     await fireEvent.click(box('Inter'))
     await vi.waitFor(() => expect(preview()).toContain('font-family:"Gill Sans"'), WAIT)
-    expect(f.prepared.at(-1)).toEqual({ mode: 'embed', names: ['Inter'] })
+    expect(f.prepared.at(-1)).toEqual({ mode: 'embed', names: ['Inter'], scope: 'slices' })
     expect(choice()).toContain('Kept as font names, so other devices may show another font: Inter')
     dialog.unmount()
 
@@ -153,5 +157,24 @@ describe('SVG export font list', () => {
     expect(f.prepared.filter((call) => call.mode !== 'embed').every((c) => !c.names.length)).toBe(
       true,
     )
+  }, 30_000)
+
+  it("the SVG export's scope defaults to Used slices and is remembered per drawing", async () => {
+    const project = { ...textProject(), id: 'drawing-2' }
+    const dialog = open(project)
+    await fireEvent.click(dialog.tab('Static SVG'))
+    const scopes = (view: typeof dialog) => [
+      ...view.container.querySelectorAll<HTMLInputElement>('.export-font-embed .font-scope input'),
+    ]
+    await vi.waitFor(() => expect(scopes(dialog)).toHaveLength(3), WAIT)
+    expect(scopes(dialog).find((input) => input.checked)!.value).toBe('slices')
+    await fireEvent.click(scopes(dialog)[2]!)
+    await vi.waitFor(() => expect(f.prepared.at(-1)).toMatchObject({ scope: 'characters' }), WAIT)
+    dialog.unmount()
+    const again = open(project)
+    await fireEvent.click(again.tab('Static SVG'))
+    await vi.waitFor(() => expect(scopes(again)).toHaveLength(3), WAIT)
+    expect(scopes(again).find((input) => input.checked)!.value).toBe('characters')
+    again.unmount()
   }, 30_000)
 })

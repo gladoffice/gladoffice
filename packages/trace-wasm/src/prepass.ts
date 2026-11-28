@@ -19,7 +19,91 @@ function sameColor(data: Uint8ClampedArray, p: number, q: number): boolean {
   )
 }
 
-export function median3(rgba: Rgba): Rgba {
+function similarPixel({ width, height, data }: Rgba, p: number, x: number, y: number): boolean {
+  if (x < 0 || x >= width || y < 0 || y >= height) return false
+  const q = (y * width + x) * 4
+  return (
+    data[q + 3]! >= 128 &&
+    Math.abs(data[p]! - data[q]!) +
+      Math.abs(data[p + 1]! - data[q + 1]!) +
+      Math.abs(data[p + 2]! - data[q + 2]!) <
+      24
+  )
+}
+
+function similarWidth(
+  rgba: Rgba,
+  p: number,
+  x: number,
+  y: number,
+  dx: number,
+  dy: number,
+  limit: number,
+): number {
+  let count = 1
+  for (let d = 1; count <= limit && similarPixel(rgba, p, x - d * dx, y - d * dy); d++) count++
+  for (let d = 1; count <= limit && similarPixel(rgba, p, x + d * dx, y + d * dy); d++) count++
+  return count
+}
+
+function thinAcross(rgba: Rgba, p: number, x: number, y: number, dx: number, dy: number): boolean {
+  if (dx && dy)
+    return similarWidth(rgba, p, x, y, 1, 0, 3) <= 3 && similarWidth(rgba, p, x, y, 0, 1, 3) <= 3
+  return similarWidth(rgba, p, x, y, -dy, dx, 2) <= 2
+}
+
+const LINE_DIRECTIONS = [
+  [1, 0],
+  [0, 1],
+  [1, 1],
+  [1, -1],
+] as const
+
+function hasThinRun(rgba: Rgba, p: number, x: number, y: number): boolean {
+  const rowWidth = similarWidth(rgba, p, x, y, 1, 0, 3)
+  const columnWidth = similarWidth(rgba, p, x, y, 0, 1, 3)
+  // A two-pixel diagonal crosses up to three samples in a row or column.
+  const diagonalFits = rowWidth <= 3 && columnWidth <= 3
+  if (rowWidth > 2 && columnWidth > 2 && !diagonalFits) return false
+  for (const [dx, dy] of LINE_DIRECTIONS) {
+    if ((dx === 0 && rowWidth > 2) || (dy === 0 && columnWidth > 2) || (dx && dy && !diagonalFits))
+      continue
+    const before = similarPixel(rgba, p, x - dx, y - dy)
+    const after = similarPixel(rgba, p, x + dx, y + dy)
+    if (before && after) return true
+    if (!before && !after) continue
+    // At an endpoint, measure width at the middle of the run to reject bumps on wide regions.
+    const side = before ? -1 : 1
+    if (
+      similarPixel(rgba, p, x + 2 * side * dx, y + 2 * side * dy) &&
+      thinAcross(rgba, p, x + side * dx, y + side * dy, dx, dy)
+    )
+      return true
+  }
+  return false
+}
+
+/**
+ * A dot: a corner of a 2 x 2 block of its colour with no more than a 3 x 3 block's worth of
+ * its colour around it (a 5 x 5 window), so the median keeps an i-dot or a full stop but
+ * still trims the anti-aliased tip of a large shape.
+ */
+function inBlock(rgba: Rgba, p: number, x: number, y: number): boolean {
+  let corner = false
+  for (const dx of [-1, 1])
+    for (const dy of [-1, 1])
+      corner ||=
+        similarPixel(rgba, p, x + dx, y) &&
+        similarPixel(rgba, p, x, y + dy) &&
+        similarPixel(rgba, p, x + dx, y + dy)
+  if (!corner) return false
+  let like = 0
+  for (let dy = -2; dy <= 2; dy++)
+    for (let dx = -2; dx <= 2; dx++) if ((dx || dy) && similarPixel(rgba, p, x + dx, y + dy)) like++
+  return like <= 8
+}
+
+function median3(rgba: Rgba): Rgba {
   const { width, height, data } = rgba
   const out = data.slice()
   const red = new Uint8Array(9)
@@ -57,6 +141,9 @@ export function median3(rgba: Rgba): Rgba {
         }
       }
       const middle = n >> 1
+      if (red[middle] === data[p] && green[middle] === data[p + 1] && blue[middle] === data[p + 2])
+        continue
+      if (hasThinRun(rgba, p, x, y) || inBlock(rgba, p, x, y)) continue
       out[p] = red[middle]!
       out[p + 1] = green[middle]!
       out[p + 2] = blue[middle]!

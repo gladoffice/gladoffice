@@ -2992,7 +2992,10 @@ export default {
     '* Вероятно, у этого шрифта нет открытой лицензии. Вы сами должны убедиться, что у вас есть право его внедрять.',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Некоторые шрифты можно внедрять только для просмотра, а некоторые нельзя внедрять совсем. В таких случаях Word и PowerPoint могут открыть файл только для чтения или не использовать шрифт.',
-  'Only the characters used': 'Только используемые символы',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': 'Сведения',
   'Title|document properties': 'Название',
   'Author|document properties': 'Автор',
@@ -3284,4 +3287,7 @@ export default {
   "the 3D objects' moves|stage pptx loss": 'движения 3D-объектов',
   'the sky, stars and clouds in motion|stage pptx loss': 'движение неба, звёзд и облаков',
   'the flights over the globe|stage pptx loss': 'пролёты над земным шаром',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<keyof typeof en, string>

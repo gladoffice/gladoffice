@@ -3,8 +3,8 @@
  * Fonts embedded in a PowerPoint file (docs/spec/font-embedding.md, 5): `p:embeddedFontLst`
  * in `ppt/presentation.xml` after `p:notesSz` (and `p:smartTags`), as pml.xsd orders it, one
  * `p:embeddedFont` per family, each face an EOT `ppt/fonts/font<N>.fntdata` part with a font
- * relationship from the presentation, and `embedTrueTypeFonts` and `saveSubsetFonts` on
- * `p:presentation`. Loaded with a PowerPoint save that embeds or had embedded fonts.
+ * relationship from the presentation, and the embedding flags on the presentation.
+ * The GladOfficeFontScope custom property records Used slices (section 1).
  */
 import { unzipSync, zipSync, type Zippable } from 'fflate'
 import { escapeMarkup } from '@gladoffice/platform/escape'
@@ -13,12 +13,14 @@ import {
   FACE_STYLES,
   type EmbedFace,
   type FaceStyle,
+  type FontEmbedScope,
   type FontEmbedSetting,
 } from '@gladoffice/platform/font-embed'
 import { eotOf } from './eot'
 
 const PRESENTATION = 'ppt/presentation.xml'
 const RELS = 'ppt/_rels/presentation.xml.rels'
+const ROOT_RELS = '_rels/.rels'
 const TYPES = '[Content_Types].xml'
 const FONT_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/font'
 const FONT_RELS = new Set([
@@ -26,6 +28,15 @@ const FONT_RELS = new Set([
   'http://purl.oclc.org/ooxml/officeDocument/relationships/font',
 ])
 const R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+const RELS_NS = 'http://schemas.openxmlformats.org/package/2006/relationships'
+const CUSTOM = 'docProps/custom.xml'
+const CUSTOM_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/custom-properties'
+const CUSTOM_REL = `${R_NS}/custom-properties`
+const CUSTOM_TYPE = 'application/vnd.openxmlformats-officedocument.custom-properties+xml'
+const VT_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes'
+const SCOPE_NAME = 'GladOfficeFontScope'
+const PROPERTY_FMTID = '{D5CDD505-2E9C-101B-9397-08002B2CF9AE}'
+const XML_DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
 const FONT_DEFAULT = '<Default Extension="fntdata" ContentType="application/x-fontdata"/>'
 /** every entry's date in a rewritten package, so the same content gives the same bytes */
 const MTIME = new Date(1980, 0, 1)
@@ -33,13 +44,16 @@ const MTIME = new Date(1980, 0, 1)
 /** What a PowerPoint file says about its fonts. */
 interface PptxFonts {
   embed: boolean
-  subset: boolean
+  scope: FontEmbedScope
   /** the faces of `p:embeddedFontLst` whose relationship names a part of the package */
   faces: { family: string; style: FaceStyle; part: string }[]
 }
 
 const truthy = (value: string | undefined) => value === '1' || value === 'true'
-const attribute = (tag: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1]
+function attribute(tag: string, name: string): string | undefined {
+  const match = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(tag)
+  return match?.[1] ?? match?.[2]
+}
 const decode = (text: string) =>
   text
     .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
@@ -74,6 +88,121 @@ function listOf(xml: string, p: string): RegExpExecArray | null {
   return new RegExp(`<${p}embeddedFontLst\\b(?:[^>]*/>|[\\s\\S]*?</${p}embeddedFontLst>)`).exec(xml)
 }
 
+/** Match complete elements so edits can leave the surrounding XML as it was. */
+function elements(xml: string, name: string): RegExpMatchArray[] {
+  const pattern = new RegExp(
+    `<!--[\\s\\S]*?-->|(<((?:[\\w.-]+:)?${name})(?=[\\s/>])(?:[^>"']|"[^"]*"|'[^']*')*?)(?:\\/>|>([\\s\\S]*?)<\\/\\2\\s*>)`,
+    'g',
+  )
+  return [...xml.matchAll(pattern)].filter((match) => match[1])
+}
+
+const findScope = (properties: RegExpMatchArray[]) =>
+  properties.find(([, tag]) => attribute(tag, 'name') === SCOPE_NAME)
+
+function usedSlices(property: RegExpMatchArray | undefined): boolean {
+  const content = property?.[3]?.trim()
+  if (!content) return false
+  const value = elements(content, 'lpwstr')[0]
+  return value?.[0] === content && decode(value[3] ?? '') === 'slices'
+}
+
+function removeElement(xml: string, match: RegExpMatchArray): string {
+  const at = match.index!
+  return xml.slice(0, at) + xml.slice(at + match[0].length)
+}
+
+function appendChild(
+  xml: string,
+  rootName: string,
+  child: (prefix: string, rootTag: string) => string,
+): string {
+  const root = new RegExp(`<((?:[\\w.-]+:)?${rootName})(?=[\\s/>])[^>]*>`).exec(xml)
+  if (!root) throw new Error(`Missing ${rootName} in PowerPoint package`)
+  const [tag, name] = root
+  const content = child(name.slice(0, name.lastIndexOf(':') + 1), tag)
+  if (tag.endsWith('/>')) return xml.replace(tag, () => `${tag.slice(0, -2)}>${content}</${name}>`)
+  return xml.replace(new RegExp(`</${escapeRe(name)}\\s*>`), (close) => content + close)
+}
+
+/** Store the Used slices marker and its package declarations, or remove it. */
+function setScopeProperty(files: Record<string, Uint8Array>, slices: boolean): boolean {
+  const decoder = new TextDecoder()
+  const encoder = new TextEncoder()
+  const custom = decoder.decode(files[CUSTOM])
+  const properties = elements(custom, 'property')
+  const old = findScope(properties)
+  if (!slices) {
+    if (!old) return false
+    if (properties.length > 1) {
+      files[CUSTOM] = encoder.encode(removeElement(custom, old))
+      return true
+    }
+  }
+
+  const rels = decoder.decode(files[ROOT_RELS])
+  const types = decoder.decode(files[TYPES])
+  const relationships = elements(rels, 'Relationship')
+  const rel = relationships.find(([, tag]) => {
+    const target = attribute(tag, 'Target')
+    const mode = attribute(tag, 'TargetMode')
+    return (
+      attribute(tag, 'Type') === CUSTOM_REL &&
+      target &&
+      (!mode || mode.toLowerCase() === 'internal') &&
+      partPath('', decode(target)) === CUSTOM
+    )
+  })
+  const override = elements(types, 'Override').find(
+    ([, tag]) => attribute(tag, 'PartName') === `/${CUSTOM}`,
+  )
+  if (!slices) {
+    delete files[CUSTOM]
+    if (rel) files[ROOT_RELS] = encoder.encode(removeElement(rels, rel))
+    if (override) files[TYPES] = encoder.encode(removeElement(types, override))
+    return true
+  }
+
+  const hasSlices = usedSlices(old)
+  if (!hasSlices) {
+    const maxPid = properties.reduce((max, [, tag]) => {
+      const pid = Number(attribute(tag, 'pid'))
+      return Number.isInteger(pid) ? Math.max(max, pid) : max
+    }, 1)
+    const empty = XML_DECL + `<Properties xmlns="${CUSTOM_NS}" xmlns:vt="${VT_NS}"/>`
+    const withoutOld = old ? removeElement(custom, old) : custom
+    const xml = appendChild(withoutOld || empty, 'Properties', (prefix, tag) => {
+      const vtDecl = attribute(tag, 'xmlns:vt') === VT_NS ? '' : ` xmlns:vt="${VT_NS}"`
+      return (
+        `<${prefix}property fmtid="${PROPERTY_FMTID}" pid="${maxPid + 1}" name="${SCOPE_NAME}">` +
+        `<vt:lpwstr${vtDecl}>slices</vt:lpwstr></${prefix}property>`
+      )
+    })
+    files[CUSTOM] = encoder.encode(xml)
+  }
+  if (!rel) {
+    const ids = new Set(relationships.map(([, tag]) => attribute(tag, 'Id')))
+    let n = ids.size + 1
+    while (ids.has(`rId${n}`)) n++
+    const xml = appendChild(
+      rels || XML_DECL + `<Relationships xmlns="${RELS_NS}"/>`,
+      'Relationships',
+      (p) => `<${p}Relationship Id="rId${n}" Type="${CUSTOM_REL}" Target="${CUSTOM}"/>`,
+    )
+    files[ROOT_RELS] = encoder.encode(xml)
+  }
+  const hasOverride = !!override && attribute(override[1], 'ContentType') === CUSTOM_TYPE
+  if (!hasOverride) {
+    const xml = appendChild(
+      override ? removeElement(types, override) : types,
+      'Types',
+      (p) => `<${p}Override PartName="/${CUSTOM}" ContentType="${CUSTOM_TYPE}"/>`,
+    )
+    files[TYPES] = encoder.encode(xml)
+  }
+  return !hasSlices || !rel || !hasOverride
+}
+
 /** The setting and the embedded faces of a PowerPoint file's parts. */
 function fontsOf(files: Record<string, Uint8Array>): PptxFonts | null {
   const text = (path: string) => (files[path] ? new TextDecoder().decode(files[path]) : '')
@@ -99,7 +228,11 @@ function fontsOf(files: Record<string, Uint8Array>): PptxFonts | null {
   }
   return {
     embed: truthy(attribute(top.tag, 'embedTrueTypeFonts')),
-    subset: truthy(attribute(top.tag, 'saveSubsetFonts')),
+    scope: usedSlices(findScope(elements(text(CUSTOM), 'property')))
+      ? 'slices'
+      : truthy(attribute(top.tag, 'saveSubsetFonts'))
+        ? 'characters'
+        : 'font',
     faces,
   }
 }
@@ -120,9 +253,12 @@ export async function embedPptxFonts(
   const before = fontsOf(files)
   if (!before) return pptx
   const written = setting.embed ? faces : []
+  const writeSlices = setting.embed && setting.scope === 'slices'
+  const scopeChanged = (writeSlices || files[CUSTOM]) && setScopeProperty(files, writeSlices)
   const same =
+    !scopeChanged &&
     before.embed === setting.embed &&
-    (!setting.embed || before.subset === setting.subset) &&
+    (!setting.embed || before.scope === setting.scope) &&
     written.every((face) => face.stored) &&
     new Set(written.map(key)).size === written.length &&
     written.length === before.faces.length &&
@@ -149,11 +285,11 @@ export async function embedPptxFonts(
   if (list) xml = xml.slice(0, list.index) + xml.slice(list.index + list[0].length)
 
   // the start tag's attributes
-  let tag = top.tag.replace(/\s(embedTrueTypeFonts|saveSubsetFonts)="[^"]*"/g, '')
+  let tag = top.tag.replace(/\s(embedTrueTypeFonts|saveSubsetFonts)\s*=\s*(?:"[^"]*"|'[^']*')/g, '')
   const end = tag.endsWith('/>') ? -2 : -1
   const extra =
     (setting.embed ? ' embedTrueTypeFonts="1"' : '') +
-    (setting.embed && setting.subset ? ' saveSubsetFonts="1"' : '') +
+    (setting.embed && setting.scope === 'characters' ? ' saveSubsetFonts="1"' : '') +
     (written.length && !/\sxmlns:r="/.test(tag) ? ` xmlns:r="${R_NS}"` : '')
   tag = tag.slice(0, end) + extra + tag.slice(end)
   xml = xml.slice(0, top.at) + tag + xml.slice(top.at + top.tag.length)

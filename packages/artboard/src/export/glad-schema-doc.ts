@@ -12,7 +12,7 @@ import { CLIPS_GUARD, MUSIC_SCORE_URL } from '../video/model'
 import { EASING_IDS } from '../animation/easing'
 import { CAMERA_MOVES } from './glad-transitions'
 import { GLB_DATA_URL } from '../model3d/glb-url'
-import { FACE_STYLES } from '@gladoffice/platform/font-embed'
+import { FACE_STYLES, FONT_EMBED_SCOPES } from '@gladoffice/platform/font-embed'
 import { DOC_INFO_FIELDS } from '@gladoffice/ooxml-repair/doc-info-fields'
 import {
   atLeast0,
@@ -88,6 +88,7 @@ const stageStop = obj(
     poster: dataOr(/^data:image\/(png|jpeg|webp);base64,/, ['png', 'jpg', 'webp']),
     posterOf: str,
     bend: range(-1, 1),
+    rise: at(3000),
     board: obj(spacePose, ['at'], true),
     view: obj(
       { eye: spaceVector, target: spaceVector, fov: range(10, 100), roll: at(3600) },
@@ -229,6 +230,7 @@ export const STAGE: Schema = {
         ...stageBase,
         field: object,
         width: { type: 'number', exclusiveMinimum: 0, maximum: 1_000_000 },
+        foreground: { enum: ['skis', 'car', null] },
       },
       ['kind', 'theme'],
       true,
@@ -363,7 +365,7 @@ export const DOC_VALUES: Record<string, Schema> = {
   fonts: obj(
     {
       embed: bool,
-      subset: bool,
+      scope: oneOf(FONT_EMBED_SCOPES),
       families: list(name, { maxItems: 256, uniqueItems: true }),
       files: list(
         obj(

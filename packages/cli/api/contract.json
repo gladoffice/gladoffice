@@ -7492,6 +7492,20 @@
             "type": "number",
             "unit": "degrees"
           },
+          "foreground": {
+            "anyOf": [
+              {
+                "enum": [
+                  "skis",
+                  "car"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "ground": {
             "maximum": 0.95,
             "minimum": 0.5,
@@ -7933,6 +7947,18 @@
                   }
                 },
                 "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rise": {
+            "anyOf": [
+              {
+                "maximum": 3000,
+                "minimum": -3000,
+                "type": "number"
               },
               {
                 "type": "null"

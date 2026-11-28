@@ -13,7 +13,13 @@ export {
   insideFloatTable,
   setFloatVShifts,
 } from './pagination-gaps/gap-plugins'
-export { GAP_BAND, makeGapEl, setPageGaps, syncCutOverlays } from './pagination-gaps/page-gaps'
+export {
+  GAP_BAND,
+  bridgePhantomRowspans,
+  makeGapEl,
+  setPageGaps,
+  syncCutOverlays,
+} from './pagination-gaps/page-gaps'
 export type { GapMetrics, GapKind, PageGapSpec } from './pagination-gaps/page-gaps'
 export {
   pageBorderArtStripStyle,

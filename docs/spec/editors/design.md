@@ -394,6 +394,11 @@ workers` (`packages/artboard/src/search/templateSearch.test.ts`).
         slowed four times (DevTools' CPU emulation) the first search took 28.0 s against
         16.1 s before, and in no measured run did those results show before the full ones
         were nearly in. The search shows its results once, from the full index.
+      - Kept as it is (2026-11-28): reading a search file on the main thread
+        (`downloadJson`). Decoding its chunks once instead of growing a string costs the
+        same (259–350 against 301–393 ms of CPU for the 31 files, Node), and parsing it in a
+        worker saves nothing: the objects sent back cost as much to take in as the text to
+        parse (169–322 against 192–374 ms).
       - Rejected (2026-11-28): joining the parts in a worker of its own, which also built
         the term tree and sent it to the main thread as two flat lists. The main thread was
         then nearly idle, but the one join worker became the slowest step (it also merged

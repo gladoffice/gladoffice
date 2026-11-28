@@ -41,8 +41,8 @@ type Outcome =
   | { reopen: RegExp }
   | { stays: true }
   | { rename: true }
-  /** a dialog whose text matches; `confirm` then clicks that button */
-  | { dialog: RegExp; confirm?: RegExp; then?: 'print'; slow?: boolean }
+  /** a dialog whose text matches; `confirm` then clicks that button, which may write `file` */
+  | { dialog: RegExp; confirm?: RegExp; then?: 'print'; slow?: boolean; file?: File }
   | { print: true }
   | { status: RegExp }
   | { toggle: true }
@@ -97,6 +97,24 @@ const artboardFormats = (stem: string): Record<string, File & { slow?: boolean }
   },
   'Project file': { name: `${stem}.glad`, magic: glad },
 })
+
+/**
+ * An Astro project as the spec lays it out (editors/website-app.md, Export › Astro project):
+ * package.json with astro as the only dependency and the dev/build/preview scripts, the
+ * config, and a page per page file under src/pages.
+ */
+function astroZip(bytes: Uint8Array) {
+  const files = unzipSync(bytes)
+  const paths = Object.keys(files)
+  expect(paths).toContain('astro.config.mjs')
+  expect(paths).toContain('src/pages/index.astro')
+  const pkg = JSON.parse(new TextDecoder().decode(files['package.json']!)) as {
+    dependencies: Record<string, string>
+    scripts: Record<string, string>
+  }
+  expect(Object.keys(pkg.dependencies)).toEqual(['astro'])
+  expect(Object.keys(pkg.scripts).sort()).toEqual(['build', 'dev', 'preview'])
+}
 
 /**
  * A HyperFrames zip as the writer guarantees it (export/hyperframes/write.ts): `index.html`
@@ -173,17 +191,16 @@ const targets: Record<string, Target> = {
         magic: [png, zip],
         slow: true,
       },
+      // How much of each font first (font-embedding.md, 7)
       'Export/HTML (single file)': {
-        download: true,
-        name: 'Untitled.html',
-        magic: html,
-        slow: true,
+        dialog: /^Export HTML/,
+        confirm: /^Export$/,
+        file: { name: 'Untitled.html', magic: html },
       },
       'Export/HTML (website folder .zip)': {
-        download: true,
-        name: /^Untitled.*\.zip$/,
-        magic: zip,
-        slow: true,
+        dialog: /^Export HTML/,
+        confirm: /^Export$/,
+        file: { name: /^Untitled.*\.zip$/, magic: zip },
       },
       'Export/EPUB (.epub)': { download: true, name: 'Untitled.epub', magic: zip, slow: true },
       Preferences: { dialog: /^Preferences/ },
@@ -257,7 +274,18 @@ const targets: Record<string, Target> = {
     open: { link: /: New Website$/ },
     entries: {
       ...artboardShared,
-      'Export design': { exportFormats: artboardFormats('Untitled website') },
+      'Export design': {
+        exportFormats: {
+          ...artboardFormats('Untitled website'),
+          // websites and apps (docs/spec/editors/website-app.md, Export › Astro project)
+          'Astro project (.zip)': {
+            name: 'Untitled website-astro.zip',
+            magic: zip,
+            slow: true,
+            check: astroZip,
+          },
+        },
+      },
       // website documents only (docs/spec/editors/website-app.md, Website settings)
       'Website settings…': { dialog: /^Website settings/ },
     },
@@ -933,7 +961,9 @@ async function run(s: Session, path: string, outcome: Outcome, choice?: string) 
           .toBe(1)
         return page.evaluate(() => (window as unknown as { __printAt: number }).__printAt)
       }
-      if (outcome.then === 'print' && outcome.slow) await slowlyUntil(s, confirm, printed, 'Print')
+      if (outcome.file) await slowly(s, confirm, outcome.file, slowTimeout)
+      else if (outcome.then === 'print' && outcome.slow)
+        await slowlyUntil(s, confirm, printed, 'Print')
       else {
         await confirm()
         if (outcome.then === 'print') await printed()

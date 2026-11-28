@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { EmbedStatus } from '@gladoffice/platform/font-embed'
+import type { EmbedStatus, FontEmbedScope } from '@gladoffice/platform/font-embed'
 
 /**
  * The English source of every string the font embedding list shows
@@ -20,7 +20,10 @@ export const FONT_EMBED_STRINGS = [
   'Not installed on this device',
   '* Probably not an open font. You are responsible for having the right to embed it.',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
-  'Only the characters used',
+  'How much of each font',
+  'Whole font',
+  'Used slices',
+  'Used characters',
 ] as const
 
 export type FontEmbedString = (typeof FONT_EMBED_STRINGS)[number]
@@ -35,4 +38,11 @@ export const EMBED_STATUS_TEXT: Record<EmbedStatus, FontEmbedString> = {
     "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
   'metric-only': 'Drawn with a compatible font; not embedded',
   missing: 'Not installed on this device',
+}
+
+/** The scope choice's labels (section 3). */
+export const SCOPE_TEXT: Record<FontEmbedScope, FontEmbedString> = {
+  font: 'Whole font',
+  slices: 'Used slices',
+  characters: 'Used characters',
 }

@@ -696,7 +696,10 @@ export default {
   fontEmbedFootnote: '* 此字体可能未采用开放许可证。请自行确认有权嵌入此字体。',
   fontEmbedFootnoteDetails:
     '有些字体仅允许为查看而嵌入，或完全不允许嵌入。此时，Word和PowerPoint可能会以只读方式打开文件，或不使用该字体。',
-  fontEmbedSubset: '仅嵌入已使用的字符',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: '检查文档…',
   inspectDocument: '检查文档',
   hiddenDataInspecting: '正在查找隐藏数据和个人信息…',

@@ -3009,7 +3009,10 @@ export default {
     '* É provável que esta fonte não tenha uma licença aberta. É sua responsabilidade ter permissão para incorporá-la.',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Algumas fontes só podem ser incorporadas para visualização, e outras não podem ser incorporadas. Nesses casos, o Word e o PowerPoint podem abrir o arquivo em modo somente leitura ou não usar a fonte.',
-  'Only the characters used': 'Somente os caracteres usados',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': 'Informações',
   'Title|document properties': 'Título',
   'Author|document properties': 'Autor',
@@ -3303,4 +3306,7 @@ export default {
   'the sky, stars and clouds in motion|stage pptx loss':
     'as animações do céu, das estrelas e das nuvens',
   'the flights over the globe|stage pptx loss': 'os voos sobre a Terra',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<keyof typeof en, string>

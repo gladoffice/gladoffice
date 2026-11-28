@@ -106,3 +106,18 @@ it('cleans an 800 by 800 drawing within 300 ms of CPU time', () => {
   expect(result.labels.at(-1)).toBe(1)
   expect((user + system) / 1000).toBeLessThan(300)
 })
+
+it('a dot beside a large region of its colour stays a mark; the same dot alone merges', () => {
+  // an "i": a stem of colour 0 and, two rows above it, its 3 x 3 dot, on colour 2
+  const rows = Array.from({ length: 30 }, () => Array(20).fill('2'))
+  for (let y = 2; y < 5; y++) for (let x = 8; x < 11; x++) rows[y]![x] = '0'
+  for (let y = 7; y < 28; y++) for (let x = 8; x < 11; x++) rows[y]![x] = '0'
+  const withStem = mapOf(...rows.map((r) => r.join('')))
+  const kept = mergeSmallRegions(withStem, 36, true)
+  expect(kept.labels[3 * 20 + 9]).toBe(0)
+  // without marks, or without the stem, the dot goes
+  expect(mergeSmallRegions(withStem, 36).labels[3 * 20 + 9]).toBe(2)
+  for (let y = 7; y < 28; y++) for (let x = 8; x < 11; x++) rows[y]![x] = '2'
+  const alone = mergeSmallRegions(mapOf(...rows.map((r) => r.join(''))), 36, true)
+  expect(alone.labels[3 * 20 + 9]).toBe(2)
+})

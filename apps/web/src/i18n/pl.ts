@@ -744,7 +744,10 @@ export default {
     '* Ta czcionka prawdopodobnie nie ma otwartej licencji. Odpowiadasz za to, by mieć prawo do jej osadzenia.',
   fontEmbedFootnoteDetails:
     'Niektóre czcionki można osadzać tylko do wyświetlania, a innych nie można osadzać wcale. Word i PowerPoint mogą wtedy otworzyć plik tylko do odczytu lub pominąć czcionkę.',
-  fontEmbedSubset: 'Tylko użyte znaki',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Inspekcja dokumentu…',
   inspectDocument: 'Inspekcja dokumentu',
   hiddenDataInspecting: 'Wyszukiwanie ukrytych danych i informacji osobistych…',

@@ -2964,7 +2964,10 @@ export default {
     '* オープンライセンスのフォントではない可能性があります。埋め込みが許可されているか、ご自身で確認してください。',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'フォントによっては、閲覧用にしか埋め込めないものや、埋め込み自体ができないものがあります。その場合、WordやPowerPointはファイルを読み取り専用で開くか、そのフォントを使用しないことがあります。',
-  'Only the characters used': '使用されている文字のみ',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': '情報',
   'Title|document properties': 'タイトル',
   'Author|document properties': '作成者',
@@ -3255,4 +3258,7 @@ export default {
   "the 3D objects' moves|stage pptx loss": '3Dオブジェクトの動き',
   'the sky, stars and clouds in motion|stage pptx loss': '空、星、雲のアニメーション',
   'the flights over the globe|stage pptx loss': '地球上空の飛行',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<keyof typeof en, string>

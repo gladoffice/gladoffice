@@ -2,6 +2,8 @@
 // The page side of the browser bridge (docs/spec/browser-bridge.md, Page side): sessions,
 // approval, calls through a fake control, Disconnect, and hop D with a fake content script
 // over a fake window's messages.
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import {
   PAGE_MARK as PROTOCOL_PAGE_MARK,
@@ -587,6 +589,15 @@ function windowBridge(win: ReturnType<typeof fakeWindow>) {
 }
 
 describe('page listener', () => {
+  it('the page listens before its first await, so it hears the content script ext_ready', () => {
+    // the content script says ext_ready once, at document_idle, which a module's first
+    // await lets pass; a page that missed it never offers the extension's local agents
+    const main = readFileSync(resolve(__dirname, '../src/main.ts'), 'utf8')
+    const listen = main.indexOf('listenForBridge(window')
+    expect(listen).toBeGreaterThan(-1)
+    expect(listen).toBeLessThan(main.search(/^[^/\n]*\bawait\b/m))
+  })
+
   it('page listener announces page_ready, answers ext_ready and loads the bridge on the first message', async () => {
     expect(PAGE_MARK).toBe(PROTOCOL_PAGE_MARK)
     expect(PROTOCOL_VERSION).toBe(1)

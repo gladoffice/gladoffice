@@ -272,7 +272,7 @@ times its minified size).
 | `film`        | no | a video's motion blur, grade and grain ([docs/spec/motion/film-post.md](../spec/motion/film-post.md)) |
 | `colorScheme` | no | the light and dark colour schemes by role ([docs/spec/editors/design-styles.md](../spec/editors/design-styles.md), Light and dark colours) |
 | `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form`, `standardPages` (`{article?: true, lists?: true}`: the standard pages that are on; absent: both off) |
-| `fonts`       | no | embedded fonts: `embed`, `subset` and `files` (Embedded fonts, below) |
+| `fonts`       | no | embedded fonts: `embed`, `scope`, `families` and `files` (Embedded fonts, below) |
 | `info`        | no | Document properties › Info: `title`, `author`, `subject`, `keywords`, `category`, `comments`, `company`, each a non-empty string ([docs/spec/document-info.md](../spec/document-info.md)) |
 | `app`         | no | GladOffice's own fields (App fields, below) |
 | `extensions`  | no | data of other programs, kept verbatim and never interpreted (Versions and extensions, below) |
@@ -280,8 +280,9 @@ times its minified size).
 ### Embedded fonts
 
 A document whose user chose to embed fonts ([docs/spec/font-embedding.md](../spec/font-embedding.md))
-has `fonts: {embed, subset, files}`: `embed` (boolean) and `subset` (boolean, "only the
-characters used") are the stored setting, and `files` lists one face each:
+has `fonts: {embed, scope, families, files}`: `embed` (boolean) and `scope` (`"font"`, `"slices"` or
+`"characters"`: Whole font, Used slices or Used characters; absent: Used characters) are the stored
+setting, and `files` lists one face each:
 `{family, style, src}` with `style` one of `regular`, `bold`, `italic`, `boldItalic` and `src`
 a `media/<16 hex>.ttf` or `.otf` entry (a static single-face TrueType or OpenType file). A
 reader registers each face under its family and style before it draws text in that family;

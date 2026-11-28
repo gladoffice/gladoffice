@@ -86,6 +86,7 @@ export const id = {
   appExportPdf: 'Ekspor PDF',
   appExportHtmlSingle: 'HTML (file tunggal)',
   appExportHtmlFolder: 'HTML (folder situs web .zip)',
+  appExportHtmlTitle: 'Export HTML',
   appExportHtmlFontUnavailable:
     'Salah satu font dokumen tidak dapat disematkan. Tunggu hingga font selesai dimuat, lalu ekspor lagi.',
   appExportPdfFailed: 'Gagal mengekspor PDF: {error}',
@@ -575,7 +576,10 @@ export const id = {
     '* Font ini kemungkinan tidak berlisensi terbuka. Anda bertanggung jawab memastikan bahwa Anda berhak menyematkannya.',
   appFontEmbedStarDetails:
     'Beberapa font hanya boleh disematkan untuk ditampilkan, dan ada yang tidak boleh disematkan sama sekali. Word dan PowerPoint mungkin membuka file dalam mode baca saja atau tidak menggunakan font tersebut.',
-  appFontEmbedSubset: 'Hanya karakter yang digunakan',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: 'Info',
   appDocInfoTitle: 'Judul',
   appDocInfoAuthor: 'Penulis',

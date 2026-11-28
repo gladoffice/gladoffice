@@ -2930,7 +2930,10 @@ export default {
     '* ฟอนต์นี้น่าจะไม่มีสัญญาอนุญาตแบบเปิด คุณมีหน้าที่ตรวจสอบว่าคุณมีสิทธิ์ฝังฟอนต์นี้',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'ฟอนต์บางแบบอนุญาตให้ฝังเพื่อดูเท่านั้นหรือไม่อนุญาตให้ฝังเลย ในกรณีนี้ Word และ PowerPoint อาจเปิดไฟล์ในโหมดอ่านอย่างเดียวหรือไม่ใช้ฟอนต์นั้น',
-  'Only the characters used': 'เฉพาะอักขระที่ใช้',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': 'ข้อมูล',
   'Title|document properties': 'ชื่อเรื่อง',
   'Author|document properties': 'ผู้เขียน',
@@ -3218,4 +3221,7 @@ export default {
   "the 3D objects' moves|stage pptx loss": 'การเคลื่อนไหวของวัตถุ 3D',
   'the sky, stars and clouds in motion|stage pptx loss': 'การเคลื่อนไหวของท้องฟ้า ดาว และเมฆ',
   'the flights over the globe|stage pptx loss': 'การบินเหนือโลก',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
+  'Snow|road scenery': 'Snow',
+  'Circuit|road scenery': 'Circuit',
 } satisfies Record<keyof typeof en, string>

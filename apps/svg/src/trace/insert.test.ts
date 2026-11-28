@@ -104,6 +104,27 @@ describe('Trace image', () => {
     expect(editor.document.project).toBe(before)
   })
 
+  it('a letter with counters is one path with even-odd holes', () => {
+    const editor = editorWith(
+      [createImage({ id: 'img', width: 100, height: 50, href: 'data:,' })],
+      ['img'],
+    )
+    const letter = { color: 1, subpaths: [square(10, 10, 30), square(20, 20, 10)], evenOdd: true }
+    const id = commitTrace(
+      editor,
+      'img',
+      { ...RESULT, shapes: [RESULT.shapes[0]!, letter] },
+      { keepOriginal: false, decimals: 2, name: 'Traced image' },
+    )!
+    const project = editor.document.project
+    const red = (project.nodes[id] as GroupNode).children
+      .map((c) => project.nodes[c] as GroupNode)
+      .find((g) => g.name === '#ff0000')!
+    const path = project.nodes[red.children[0]!] as PathNode
+    expect(path.attrs?.['fill-rule']).toBe('evenodd')
+    expect(path.d.match(/M/g)).toHaveLength(2)
+  })
+
   it('keeps the original visible when asked to', () => {
     const editor = editorWith(
       [createImage({ id: 'img', width: 100, height: 50, href: 'data:,' })],
