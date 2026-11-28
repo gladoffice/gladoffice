@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# The `.gladmusic` format (schema 2, preview)
+# The `.gladmusic` format (schema 2)
 
 A `.gladmusic` file is a song or score made in the GladOffice Music & Scores app. It is
 UTF-8 JSON: a small envelope for the structure (meta, global settings, play order,
@@ -10,8 +10,8 @@ holds one string per track playing in it and its own bar string. Any JSON tool o
 a change to one track in one bar is a one-line diff, and two people who add a bar and a
 track on two git branches get a file that merges and opens.
 
-**Status: preview.** The format may change before GladOffice 1.0, and no backward
-compatibility is promised until then ([README.md](README.md)).
+**Status: compatible from Alpha on.** From Alpha on, changes are additive and compatible;
+a file of a newer minor version opens read-only ([README.md](README.md), Status).
 
 |               |                                          |
 | ------------- | ---------------------------------------- |
@@ -19,7 +19,7 @@ compatibility is promised until then ([README.md](README.md)).
 | Media type    | `application/vnd.gladoffice.music+json`  |
 | Encoding      | UTF-8 JSON (a leading byte order mark is ignored) |
 | Version field | `"schema": 2` (this version is 2.0; Versions and extensions) |
-| JSON Schema   | [gladoffice.com/schema/gladmusic.json](https://gladoffice.com/schema/gladmusic.json) (pinned: [gladmusic-2.json](https://gladoffice.com/schema/gladmusic-2.json)) |
+| JSON Schema   | [gladoffice.com/schema/gladmusic.json](https://gladoffice.com/schema/gladmusic.json) (pinned: [gladmusic-2.0.json](https://gladoffice.com/schema/gladmusic-2.0.json)) |
 | Reader        | `readMusicFile` / `parseMusicFile` (`packages/music-core/src/file.ts`) |
 | Writer        | `serializeText` / `writeMusicText` (`packages/music-core/src/file-text.ts`) |
 
@@ -30,7 +30,7 @@ This page describes the file for someone who writes a reader or a writer.
 
 The strings in it (event strings, bar strings, pattern strings, below) are also the
 notation GladOffice's AI tools read and write: `gladoffice music read` and MCP
-`music_read` print them, and the `set_bar_notes` operation takes them. One notation
+`music_read` print them, and the `setBarNotes` operation takes them. One notation
 everywhere.
 
 ## A minimal file
@@ -39,6 +39,7 @@ everywhere.
 {
   "format": "gladmusic",
   "schema": 2,
+  "synth": 1,
   "meta": {"title": "Hello"},
   "global": {"bpm": 100, "key": "C major", "timeSig": [4, 4]},
   "seed": 1,
@@ -80,6 +81,7 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | `format`   | always `"gladmusic"` |
 | `schema`   | the major version, `2` |
 | `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice 2.0 writes none |
+| `synth`    | the synth version the file was made for, a whole number 1 or more; GladOffice writes `1` (absent: 1). A later GladOffice whose instruments sound different raises it and keeps a file of an older `synth` sounding as it did, or says that it plays it differently; a file of a higher `synth` than the reader has plays with the reader's own synth, which may sound different, and is written back with its number |
 | `meta`     | `title` (string; the file's own, never taken from the file name), optional `composer`, optional `source` (where a library piece was transcribed from: `url`, `edition?`, `license` `"CC0"` or `"public-domain"`, `deviations` (a list), `others?`, `record?`) |
 | `global`   | `bpm` (number), `key` (`"D major"`, `"B minor"`), `timeSig` (`[upper, lower]`, upper 1 to 16, lower 2, 4 or 8) |
 | `seed`     | an integer 0 to 4294967295; every random value of a render derives from it, so a file sounds the same everywhere |
@@ -98,7 +100,7 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | `kind`       | `"notes"` (written notes) or `"auto"` (plays a pattern from the chord symbols) |
 | `role`       | auto tracks only, required there: `pad`, `arp`, `bass` or `drums` |
 | `pattern`    | auto tracks only, required there: a pattern string of the track's role (below) |
-| `instrument` | `preset` (an instrument name such as `piano`, `violin`, `flute`, `fingerBass`, `kick`; the list is `PRESET_NAMES` in `packages/music-core/src/model.ts`) and `params` (an object of that preset's parameter names to numbers; `{}` keeps the preset's defaults) |
+| `instrument` | `preset` (an instrument name such as `piano`, `violin`, `flute`, `fingerBass`, `kick`; the list is `PRESET_NAMES` in `packages/music-core/src/model.ts`; a name this version does not know is kept with its `params` and plays as the piano: README, Names from a growing list) and `params` (an object of that preset's parameter names to numbers; `{}` keeps the preset's defaults) |
 | `mix`        | `gainDb`, `pan`, `reverbSend` (numbers), `mute`, `solo` (booleans); all five are written |
 | `clef`       | notes tracks only, optional: `treble`, `bass`, `alto` or `tenor`; absent, the app chooses |
 | `extensions` | optional; data of other programs, kept verbatim and never interpreted |
@@ -306,6 +308,7 @@ A pattern must fit its track's role.
 {
   "format": "gladmusic",
   "schema": 2,
+  "synth": 1,
   "meta": {"title": "Harbour Song", "composer": "A. Writer"},
   "global": {"bpm": 96, "key": "G major", "timeSig": [4, 4]},
   "seed": 42,
@@ -472,7 +475,7 @@ file (`sections[0].bars[3].melody`) and the token. It refuses:
   bar object key that is neither a track nor `bar`, ids in a section's `patterns` that are
   not auto tracks, and ids in a section's `mix` that are not tracks;
 - a pattern that does not fit its track's role, a notes track with a `role` or `pattern`,
-  an auto track without them or with a `clef`, and a parameter name the preset does not
+  an auto track without them or with a `clef`, and a parameter name a known preset does not
   have;
 - a duration outside the allowed set (one dot on whole to 32nd, two dots on whole to
   16th), a tuplet group that does not close or nests, a grace note that is a rest, tied or

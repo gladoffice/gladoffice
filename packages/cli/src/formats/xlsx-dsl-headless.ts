@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Editor ops that run headless by expanding into ops the CLI already applies
-// (docs/spec/sheets-agent.md, Headless editor ops): text_to_columns becomes set_range rows,
-// subtotal becomes insert_rows plus the total rows' labels, formulas and bold. The rules are
+// (docs/spec/sheets-agent.md, Headless editor ops): textToColumns becomes setRange rows,
+// subtotal becomes insertRows plus the total rows' labels, formulas and bold. The rules are
 // the editor's own (@gladoffice/sheets-core/outline-subtotal), read against the workbook as
 // the batch has left it so far.
 import { columnIndex, columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { workbookOperationSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { toEngineSheetOp } from '@gladoffice/sheets-core/op-catalog'
 import {
   splitFields,
   SUBTOTAL_FUNCTION,
@@ -25,7 +26,7 @@ const MAX_SUBTOTAL_GROUPS = 200
 const letter = columnLabel
 
 function parsed<K extends 'text_to_columns' | 'subtotal'>(op: NormalizedOp, kind: K) {
-  const result = workbookOperationSchema.safeParse(op)
+  const result = workbookOperationSchema.safeParse(toEngineSheetOp(op))
   if (!result.success || result.data.op !== kind) {
     const message = result.success ? 'invalid op' : describeError(result.error)
     throw rejected(op, message)
@@ -42,7 +43,7 @@ function rejected(op: NormalizedOp, message: string): CliError {
   )
 }
 
-/** Data › Text to Columns: one set_range per cell that holds the delimiter. */
+/** Data › Text to Columns: one setRange per cell that holds the delimiter. */
 export function expandTextToColumns(op: NormalizedOp, current: WorkbookSnapshot): NormalizedOp[] {
   const data = parsed(op, 'text_to_columns')
   const bounds = parseRange(data.range)
@@ -60,7 +61,7 @@ export function expandTextToColumns(op: NormalizedOp, current: WorkbookSnapshot)
     const fields = splitFields(value, data.delimiter, data.custom, data.treatConsecutiveAsOne)
     if (fields === null) continue
     out.push({
-      op: 'set_range',
+      op: 'setRange',
       sheetId: data.sheetId,
       start: address,
       values: [fields],
@@ -101,20 +102,20 @@ export function expandSubtotal(op: NormalizedOp, current: WorkbookSnapshot): Nor
       __index: op.__index,
     }) as NormalizedOp
   const out: NormalizedOp[] = rows.map((total) =>
-    at({ op: 'insert_rows', row: total.row + 1, count: 1 }),
+    at({ op: 'insertRows', row: total.row + 1, count: 1 }),
   )
   // the editor writes each total row's label and formulas bold
   const bold = (address: string) =>
-    at({ op: 'format_range', range: `${address}:${address}`, format: { bold: true } })
+    at({ op: 'formatRange', range: `${address}:${address}`, format: { bold: true } })
   for (const total of rows) {
     const label = `${groupLetter}${total.row + 1}`
-    out.push(at({ op: 'set_cell', address: label, value: total.label }), bold(label))
+    out.push(at({ op: 'setCell', address: label, value: total.label }), bold(label))
     for (const column of valueColumns) {
       const valueLetter = letter(column)
       const address = `${valueLetter}${total.row + 1}`
       out.push(
         at({
-          op: 'set_formula',
+          op: 'setFormula',
           address,
           formula: subtotalFormula(fn, valueLetter, total.from, total.to),
         }),

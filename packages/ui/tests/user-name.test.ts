@@ -7,26 +7,12 @@ import { onUserNameChange, readUserName, writeUserName } from '../src/user-name'
 beforeEach(() => localStorage.clear())
 afterEach(() => vi.restoreAllMocks())
 
-it('the name moves over from the comment author, else the PDF author, and the old keys are no longer written', () => {
+it('the shared name is stored trimmed and can be cleared', () => {
   expect(readUserName()).toBe('')
-  localStorage.setItem('otp.author', 'Pat PDF')
-  expect(readUserName()).toBe('Pat PDF')
-  expect(localStorage.getItem('gladoffice-name')).toBe('Pat PDF')
-
-  localStorage.clear()
-  localStorage.setItem('otp.author', 'Pat PDF')
-  localStorage.setItem('gladoffice-comment-author', 'Kim Comments')
-  // both differ and neither says when: the comment author's
-  expect(readUserName()).toBe('Kim Comments')
-  // the new key wins from now on
-  localStorage.setItem('gladoffice-comment-author', 'Someone else')
-  expect(readUserName()).toBe('Kim Comments')
 
   writeUserName('  Alex  ')
   expect(readUserName()).toBe('Alex')
-  expect(localStorage.getItem('gladoffice-comment-author')).toBe('Someone else')
-  expect(localStorage.getItem('otp.author')).toBe('Pat PDF')
-  // an emptied name stays empty: no move-over again
+  expect(localStorage.getItem('gladoffice.ui.userName')).toBe('Alex')
   writeUserName('')
   expect(readUserName()).toBe('')
 
@@ -39,12 +25,12 @@ it('the name moves over from the comment author, else the PDF author, and the ol
 it('a name changed in another document reaches this one', () => {
   const listener = vi.fn()
   const stop = onUserNameChange(listener)
-  localStorage.setItem('gladoffice-name', 'Robin')
-  window.dispatchEvent(new StorageEvent('storage', { key: 'gladoffice-name' }))
+  localStorage.setItem('gladoffice.ui.userName', 'Robin')
+  window.dispatchEvent(new StorageEvent('storage', { key: 'gladoffice.ui.userName' }))
   expect(listener).toHaveBeenCalledWith('Robin')
-  window.dispatchEvent(new StorageEvent('storage', { key: 'gladoffice-theme' }))
+  window.dispatchEvent(new StorageEvent('storage', { key: 'gladoffice.ui.theme' }))
   expect(listener).toHaveBeenCalledTimes(1)
   stop()
-  window.dispatchEvent(new StorageEvent('storage', { key: 'gladoffice-name' }))
+  window.dispatchEvent(new StorageEvent('storage', { key: 'gladoffice.ui.userName' }))
   expect(listener).toHaveBeenCalledTimes(1)
 })

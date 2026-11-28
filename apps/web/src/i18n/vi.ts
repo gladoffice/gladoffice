@@ -578,6 +578,7 @@ export default {
     'Đã cài đặt từ gói .deb: trình cập nhật phần mềm của hệ thống sẽ cài đặt các phiên bản mới.',
   appUpdatesDebManual:
     'Đã cài đặt từ gói .deb: GladOffice sẽ báo cho bạn khi có phiên bản mới và cung cấp liên kết tải xuống.',
+  appUpdatesStore: 'Ứng dụng tự động cập nhật qua Microsoft Store',
   appStorageClearCached: 'Xóa mẫu, phông chữ, hình ảnh và nhạc đã lưu trong bộ nhớ đệm',
   appStorageClearCachedWithSize:
     'Xóa mẫu, phông chữ, hình ảnh và nhạc đã lưu trong bộ nhớ đệm (khoảng {size})',
@@ -643,6 +644,7 @@ export default {
   saveFormat_design_webp: 'WebP động (.webp)',
   saveFormat_hyperframes: 'Composition HyperFrames (.zip)',
   saveFormat_remotion: 'Dự án Remotion (.zip)',
+  saveFormat_astro: 'Dự án Astro (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Đã liên kết với {document}',
   linkedPictureUpdated: 'Hình ảnh đã được cập nhật từ thẻ chỉnh sửa',

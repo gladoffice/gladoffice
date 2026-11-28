@@ -30,7 +30,7 @@ async function openHome(
           configurable: true,
           get: () => true,
         })
-      if (history) localStorage.setItem('gladoffice-editor-use', JSON.stringify(history))
+      if (history) localStorage.setItem('gladoffice.shell.editorUse', JSON.stringify(history))
     },
     [connection, history, installed] as const,
   )

@@ -12,7 +12,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Pages and elements of a GladOffice design (.glad: Design, Website & App, Slides, Video): element ids, type, geometry in page px, text with font and color, fills, image sources (data URLs summarized) and the {{field}} placeholders; a video also its timeline (scene lengths, element times, motions, audio clips). design_apply ops target these ids and page indexes.',
+      'Pages and elements of a GladOffice design (.glad: Design, Website & App, Slides, Video): ids, roles, section kinds, post metadata, geometry in page px, text styles, fills, image sources (data URLs summarized), alt text and {{field}} placeholders; a video also its timeline. design_apply ops target these ids and page indexes.',
     positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
     options: ['page'],
   },
@@ -21,7 +21,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'apply',
     description:
-      'Edit a .glad design with a batch of ops (elements, arrange, effects, tables, charts, animations, pages, slides, theme, sections, template fields; video timing and audio: guide("design", "video")), listed in guide("design"): read guide("design", <group>) for their fields first. ' +
+      'Edit a .glad design with a batch of ops (including element and page roles, section kinds, image alt and website posts). Read guide("design", <group>) for their fields. ' +
       READ_THEN_APPLY +
       'detail.check holds the template validator verdict; ops that add validator errors are refused.',
     positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
@@ -61,7 +61,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'create',
     description:
-      'Create a .glad design from a template (a library id where the template library is installed, or a template .json path; images are inlined) or an empty page of a given size. With style, the result carries the prompt of that style (detail.stylePrompt) to design in. Then design_read for the ids and design_apply to fill it.',
+      'Create a .glad design from a template (an installed library id or a template .json path; images are inlined) or an empty page of a given size. With style, the result carries detail.stylePrompt. Then design_read for ids and design_apply to fill it, including page and element roles, section kinds and alt text on websites.',
     options: [
       'template',
       'blank',

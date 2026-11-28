@@ -3,7 +3,7 @@ id: objects-td-bed-double-pixel
 name: Double bed
 tags: bed, quilt, pillows, bedroom, furniture
 category: objects
-view: top-down
+view: top
 grid: 32x32
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

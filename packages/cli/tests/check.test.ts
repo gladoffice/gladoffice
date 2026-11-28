@@ -143,7 +143,7 @@ describe('sheet check', () => {
     })
     expect(issues.find((i) => i.code === 'formula_not_evaluated')?.context).toBe('B4')
     const overflow = issues.find((i) => i.code === 'number_overflow')!
-    expect(overflow.suggest).toMatchObject({ op: 'set_col_width', sheet: 't', column: 'C' })
+    expect(overflow.suggest).toMatchObject({ op: 'setColWidth', sheet: 't', column: 'C' })
     const columns = issues.filter((i) => i.code === 'number_overflow').map((i) => i.path)
     expect(columns).toContain('t!E:E')
     expect(columns).toContain('t!F:F')

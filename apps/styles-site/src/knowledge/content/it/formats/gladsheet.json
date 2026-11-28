@@ -23,7 +23,7 @@
     },
     {
       "label": "Versione",
-      "value": "Schema 1"
+      "value": "Schema 1, versione secondaria 0. Un file creato con una versione secondaria più recente si apre in sola lettura"
     }
   ],
   "sections": [
@@ -55,14 +55,15 @@
       "h2": "Gestire la cartella di lavoro con git",
       "paragraphs": [
         "In Salva con nome, scegli **Foglio di calcolo GladOffice (.gladsheet)** per salvare la cartella di lavoro. Per conservarla in una cartella di cui git possa seguire i singoli file, scegli **Cartella di un foglio di calcolo GladOffice (.gladsheet)** in Chrome, Edge o nell’app desktop. Ai salvataggi successivi vengono riscritti solo i file modificati, senza toccare la cartella `.git`.",
-        "Per l’unione basta git. Si possono unire senza conflitti modifiche a celle diverse, nuovi fogli, nuovi formati o anche una riga inserita da una parte e una cella modificata dall’altra. Se entrambe le parti modificano la stessa riga di testo, git segnala un conflitto nel file, come nel codice sorgente. Risolvi il conflitto in quelle righe per poter riaprire la cartella di lavoro."
+        "Per l’unione basta git. Si possono unire senza conflitti modifiche a celle diverse, nuovi fogli, nuovi formati o anche una riga inserita da una parte e una cella modificata dall’altra. Se entrambe le parti modificano la stessa riga di testo, git segnala un conflitto nel file, come nel codice sorgente. Risolvi il conflitto in quelle righe per poter riaprire la cartella di lavoro.",
+        "Il contenuto della cartella non dipende dal suo nome, quindi puoi rinominarla senza modificare alcun file. Una riga in `.gitattributes` mantiene le terminazioni di riga LF nei file dei fogli su ogni computer. Puoi comunque aprire la cartella di lavoro se Windows ha convertito le terminazioni di riga in CRLF."
       ]
     },
     {
       "h2": "Il controllo dopo un’unione",
       "paragraphs": [
         "Alcune unioni che per git non presentano conflitti richiedono un controllo: per esempio, entrambi i rami hanno inserito o eliminato righe nello stesso foglio, oppure un ramo ha spostato righe a cui una nuova formula nell’altro ramo fa riferimento per numero. Quando sposta righe o scrive una formula di questo tipo, ogni salvataggio lascia una breve nota. Bastano così i file per riconoscere questi casi.",
-        "Quando l’app Foglio di calcolo apre una cartella di lavoro unita in uno di questi casi, avvisa: «Questa cartella di lavoro è stata unita in git. Controlla queste righe e formule:». Elenca al massimo otto celle e indica quante altre ce ne sono. Controllale, correggi gli errori e salva per contrassegnarle come verificate. Fuori dall’app, `gladoffice gladsheet check` indica le stesse celle."
+        "Quando l’app Foglio di calcolo apre una cartella di lavoro unita in uno di questi casi, mostra il messaggio «Questa cartella di lavoro è stata unita in git. Verifica queste righe e formule:» ed elenca fino a otto celle. Se ce ne sono altre, indica quante sono. Controllale, correggi gli errori e salva per contrassegnarle come verificate. Fuori dall’app, `gladoffice gladsheet check` indica le stesse celle. Se due rami hanno spostato le stesse righe, l’elenco indica con precisione le celle interessate. Comprende le celle di tutte le formule scritte in quelle righe da uno o dall’altro ramo, così puoi limitare il controllo del foglio alla formula indicata."
       ]
     }
   ],
@@ -73,20 +74,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Conserva tutto",
-      "Si apre in",
-      "Ideale per"
-    ],
+    "columns": ["Formato", "Conserva tutto", "Si apre in", "Ideale per"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "Sì",
-          "GladOffice",
-          "Gestire una cartella di lavoro con git"
-        ]
+        "cells": ["Sì", "GladOffice", "Gestire una cartella di lavoro con git"]
       },
       {
         "label": "XLSX",
@@ -124,9 +116,5 @@
       "a": "No. Le note usate dal controllo vengono scritte solo salvando da GladOffice o con il comando `gladoffice`. Un’unione che riguarda modifiche manuali non viene quindi controllata."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

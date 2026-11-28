@@ -24,6 +24,7 @@ import {
   siteLangs,
   siteChrome,
   sitePageFiles,
+  withAppTheme,
 } from '../config/site-pages'
 import { SITE_DICTIONARIES, type SiteStrings } from '../site'
 import { en } from '../site/en'
@@ -464,6 +465,35 @@ describe('site pages', () => {
     }
   })
 
+  it('the app sets the theme before startup and migrates the old choice', () => {
+    const html = withAppTheme(readFileSync(resolve('index.html'), 'utf8'))
+    const script = html.match(/<head>[\s\S]*?<script>([\s\S]*?)<\/script>/)?.[1]
+    expect(script).toBeDefined()
+    const dom = new JSDOM(html, { url: options.siteUrl, runScripts: 'outside-only' })
+    const { window } = dom
+    mockScheme(window)
+    const theme = () => window.document.documentElement.dataset.theme
+    const storage = window.localStorage
+    const oldKey = 'gladoffice-theme'
+    const newKey = 'gladoffice.ui.theme'
+    storage.setItem(oldKey, 'dark')
+    window.eval(script!)
+    expect(theme()).toBe('dark')
+    expect(storage.getItem(newKey)).toBe('dark')
+    expect(storage.getItem(oldKey)).toBeNull()
+    storage.setItem(oldKey, 'dark')
+    storage.setItem(newKey, 'light')
+    window.eval(script!)
+    expect(theme()).toBe('light')
+    expect(storage.getItem(oldKey)).toBeNull()
+    dom.window.close()
+
+    const rules = parseStaticHeaders(readFileSync(resolve('public/_headers'), 'utf8'))
+    const policy = headersForPath(rules, '/index.html')['Content-Security-Policy']!
+    const hash = createHash('sha256').update(script!).digest('base64')
+    expect(policy.match(/script-src ([^;]+)/)?.[1]).toContain(`'sha256-${hash}'`)
+  })
+
   it('the site CSP allows the exact theme and language scripts without arbitrary inline scripts', () => {
     const rules = parseStaticHeaders(readFileSync(resolve('public/_headers'), 'utf8'))
     for (const [file, html] of Object.entries({ ...files, ...notFound })) {
@@ -531,7 +561,7 @@ describe('site pages', () => {
           url: 'https://gladoffice.com/about',
           runScripts: 'dangerously',
           beforeParse(window) {
-            if (saved) window.localStorage.setItem('gladoffice-theme', saved)
+            if (saved) window.localStorage.setItem('gladoffice.ui.theme', saved)
             window.matchMedia = () =>
               ({
                 get matches() {
@@ -558,7 +588,7 @@ describe('site pages', () => {
         button.click()
         const next = initial === 'dark' ? 'light' : 'dark'
         expect(doc.documentElement.dataset.theme).toBe(next)
-        expect(dom.window.localStorage.getItem('gladoffice-theme')).toBe(next)
+        expect(dom.window.localStorage.getItem('gladoffice.ui.theme')).toBe(next)
         expect(button.title).toBe(next === 'dark' ? shellEn.switchToLight : shellEn.switchToDark)
         schemeChanged()
         expect(doc.documentElement.dataset.theme).toBe(next)

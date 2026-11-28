@@ -103,11 +103,11 @@ export function buildWorkbookContext(deps: SheetsSkillDeps): string {
           'materializes the viewed region on demand. Consequences: (1) formulas you write stay live — their ' +
           'referenced file cells are loaded into the engine automatically — but only within a session budget of ' +
           '~50,000 referenced cells; batches beyond it are rejected: compute with aggregate_range and write static ' +
-          'values instead; (2) to extract/split rows, use copy_range with filterColumn/filterValues (copies matching ' +
-          'rows as static values, reading the real file data) into a sheet created with add_sheet rows/columns sized ' +
+          'values instead; (2) to extract/split rows, use copyRange with filterColumn/filterValues (copies matching ' +
+          'rows as static values, reading the real file data) into a sheet created with addSheet rows/columns sized ' +
           'to the expected data (aggregate_range gives per-value counts) — never FILTER-formula spills; ' +
-          '(3) add_pivot, refresh_pivot, duplicate_sheet, and filter edits are unavailable on the ' +
-          "file's sheets; sort_range works, but ranges of 2000 cells or fewer must be read_range'd (loaded) first. " +
+          '(3) addPivot, refreshPivot, duplicateSheet, and filter edits are unavailable on the ' +
+          "file's sheets; sortRange works, but ranges of 2000 cells or fewer must be read_range'd (loaded) first. " +
           'Sheets added this session are fully live and exempt from all of this.'
         : 'Mode: imported real xlsx file (some regions may still be streaming in)',
   ]
@@ -127,7 +127,7 @@ export function buildWorkbookContext(deps: SheetsSkillDeps): string {
     lines.push(
       `READ-ONLY sheets: ${oversized.map((sheet) => sheet.name).join(', ')} — the worksheet XML is above ` +
         'the save-patch limit, so edits there can never be saved and every mutating op on them is rejected. ' +
-        'Read them freely (read_range/aggregate_range/copy_range source) and write results to other sheets.',
+        'Read them freely (read_range/aggregate_range/copyRange source) and write results to other sheets.',
     )
   }
   if (info.selection) {
@@ -153,7 +153,7 @@ export function buildWorkbookContext(deps: SheetsSkillDeps): string {
   }
   if (info.charts && info.charts.length > 0) {
     lines.push(
-      'Charts in the workbook (use the path below with edit_chart to edit an existing chart; use add_chart to create one):',
+      'Charts in the workbook (use the path below with editChart to edit an existing chart; use addChart to create one):',
     )
     for (const chart of info.charts) {
       lines.push(

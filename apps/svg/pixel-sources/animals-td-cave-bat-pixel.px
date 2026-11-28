@@ -3,7 +3,7 @@ id: animals-td-cave-bat-pixel
 name: Cave bat, top-down
 tags: bat, wings, cave, flight, fangs, grey
 category: animals
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 10

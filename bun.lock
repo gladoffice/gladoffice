@@ -408,10 +408,13 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/artboard": "*",
+        "@gladoffice/cutout": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/trace-wasm": "*",
         "@gladoffice/ui": "*",
         "fflate": "^0.8.3",
         "pdf-lib": "^1.17.1",
@@ -1290,6 +1293,18 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/trace-wasm": {
+      "name": "@gladoffice/trace-wasm",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/cutout": "*",
+      },
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "typescript": "~6.0.3",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/tts": {
       "name": "@gladoffice/tts",
       "version": "0.1.0",
@@ -2023,6 +2038,8 @@
     "@gladoffice/svg": ["@gladoffice/svg@workspace:apps/svg"],
 
     "@gladoffice/templates": ["@gladoffice/templates@workspace:packages/templates"],
+
+    "@gladoffice/trace-wasm": ["@gladoffice/trace-wasm@workspace:packages/trace-wasm"],
 
     "@gladoffice/tts": ["@gladoffice/tts@workspace:packages/tts"],
 

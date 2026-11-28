@@ -301,9 +301,9 @@ describe('3D models', () => {
 
   it('the model3d modules are imported only on use', () => {
     const root = join(__dirname, '..')
-    // core's `./embed` is plain numbers (docs/spec/docs-model3d.md, Shared code)
+    // core's `./embed` and `./mat4` are plain numbers (docs/spec/docs-model3d.md, Shared code)
     const lazy =
-      /^(three|@gladoffice\/(scene3d|scene3d-core(?!\/embed$)|model-library))(\/|$)|^model3d\/(draw|live|insert|linked)(\.ts)?$/
+      /^(three|@gladoffice\/(scene3d|scene3d-core(?!\/(embed|mat4)$)|model-library))(\/|$)|^model3d\/(draw|live|insert|linked)(\.ts)?$/
     // the website viewer is a file of its own, imported only as `?worker&url` (site/asset.ts)
     const allowed = new Set([
       'model3d/draw.ts',
@@ -315,6 +315,12 @@ describe('3D models', () => {
       // the 3D object stage's own modules, imported with the stage kind (slides-stage.md, 7)
       'stage/model/live.ts',
       'stage/model/pose.ts',
+      // the 3D space's WebGL part and its orbit view, imported on use (slides-stage.md, 9.4, 9.6)
+      'stage/space/webgl.ts',
+      'stage/space/scenery.ts',
+      'stage/space/burst.ts',
+      'components/stage/space/OrbitView.svelte',
+      'components/stage/space/orbit.ts',
     ])
     const files: string[] = []
     const walk = (dir: string) => {

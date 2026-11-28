@@ -3,7 +3,7 @@ id: buildings-td-mine-entrance-pixel
 name: Mine entrance
 tags: mine, entrance, lantern, ore, rails, timber
 category: buildings
-view: top-down
+view: top
 grid: 48x32
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

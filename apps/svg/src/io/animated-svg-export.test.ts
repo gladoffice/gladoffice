@@ -15,7 +15,7 @@ function track(
 
 function projectWithTracks(nodes: SceneNode[], tracks: AnimTrack[]): Project {
   return {
-    version: 1,
+    schema: 1,
     id: 'animated-export',
     name: 'Animated export & preview',
     width: 320,

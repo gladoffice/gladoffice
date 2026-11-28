@@ -3,7 +3,7 @@ id: people-td-kid-raincoat-pixel
 name: Kid in a yellow raincoat, top-down
 tags: raincoat, hood, boots, child, walk
 category: people
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 6

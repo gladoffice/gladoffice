@@ -514,7 +514,7 @@ describe('artboard agent template tools', () => {
   })
 
   it('a site page without a role gets one by decision or by the rules', async () => {
-    const decide = vi.fn<Decider>(async () => ({ page1: { type: 'choice', choice: 'pricing' } }))
+    const decide = vi.fn<Decider>(async () => ({ page1: { type: 'choice', choice: 'events' } }))
     const site = {
       ...createDocument({ name: 'Site', width: 1440, height: 900 }),
       kind: 'site' as const,
@@ -531,7 +531,7 @@ describe('artboard agent template tools', () => {
         ],
       }),
     )
-    expect(result.roles).toEqual(['home', 'pricing', 'contact'])
+    expect(result.roles).toEqual(['home', 'events', 'contact'])
     // a presentation template is no website template
     const deck = await run.call('write_content', { template: 'sunrise-pitch', pages: slides })
     expect(deck.isError).toBe(true)
@@ -561,8 +561,10 @@ describe('artboard agent template tools', () => {
     // dropped (the system prompt and the guide tool state it) (2026-11-19); 39,642 with the
     // people-set rule in svg_asset_search (owner, 2026-11-21), then 39,287 with the input
     // fields' repeats of their schemas and of the tool text dropped (2026-11-22); 39,312 with
-    // addModel3d offered without the 3D switch (owner approval, 2026-11-25, slides-stage.md 3.2).
-    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_320)
+    // addModel3d offered without the 3D switch (owner approval, 2026-11-25, slides-stage.md 3.2);
+    // 39,324 with the merged website page roles (events, article, archive; owner, 2026-11-27);
+    // 39,336 with the not-found page role (a converted Page not found, website-app.md).
+    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_336)
   })
 })
 

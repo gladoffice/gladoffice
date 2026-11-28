@@ -5,12 +5,12 @@ import { readLocalPref } from '@gladoffice/platform/local-pref'
 // The reader's explicit choice lives in localStorage so it applies before the
 // first paint and is visible to same-origin editor frames. Until they choose,
 // GladOffice follows the browser's preferred languages.
-const languageKey = 'gladoffice-lang'
+export const LANGUAGE_KEY = 'gladoffice.ui.language'
 
 export { nativeLanguageNames } from './language-names'
 
 function storedLanguage(): Lang | undefined {
-  const value = readLocalPref(languageKey)
+  const value = readLocalPref(LANGUAGE_KEY)
   return isLang(value) ? value : undefined
 }
 
@@ -31,7 +31,7 @@ export function resolveLanguage(): Lang {
 /** False when the browser refuses storage, so the choice cannot be kept. */
 export function storeLanguage(lang: Lang): boolean {
   try {
-    localStorage.setItem(languageKey, lang)
+    localStorage.setItem(LANGUAGE_KEY, lang)
     return true
   } catch {
     return false

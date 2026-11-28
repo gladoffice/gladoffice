@@ -5,7 +5,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { type CommandSearchSource } from '@gladoffice/ui/command-search'
-import { commandlessControls, type GuardException } from '../../../packages/ui/tests/command-guard'
+import {
+  commandlessControls,
+  expectRanksFirst,
+  type GuardException,
+} from '../../../packages/ui/tests/command-guard'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { mountEditor } from '../src/index'
@@ -122,6 +126,8 @@ describe('Code & Text command search', () => {
     for (const control of host.querySelectorAll('.code-tools button, .code-status-end button'))
       expect(control.getAttribute('data-command'), control.outerHTML).toBeTruthy()
     const commands = await adapter!.commands()
+    // docs/spec/command-search.md, Ranking: a well-known command ranks first for its exact name
+    expectRanksFirst(commands, 'Wrap lines', 'toolbar.wrap')
     const ids = commands.map((command) => command.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const id of ['toolbar.find', 'toolbar.wrap', 'toolbar.preview']) expect(ids).toContain(id)

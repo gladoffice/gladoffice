@@ -572,6 +572,7 @@ export default {
   appUpdatesDebApt: '.deb 패키지로 설치됨: 새 버전은 시스템의 소프트웨어 업데이터가 설치합니다.',
   appUpdatesDebManual:
     '.deb 패키지로 설치됨: 새 버전이 있으면 GladOffice가 알려 주고 다운로드 링크를 안내합니다.',
+  appUpdatesStore: 'Microsoft Store를 통해 자동 업데이트',
   appStorageClearCached: '캐시된 템플릿, 글꼴, 이미지, 음악 지우기',
   appStorageClearCachedWithSize: '캐시된 템플릿, 글꼴, 이미지, 음악 지우기(약 {size})',
   appUninstall_nsis: 'Windows: 설정 › 앱 › 설치된 앱에서 GladOffice › 제거를 선택하세요.',
@@ -635,6 +636,7 @@ export default {
   saveFormat_design_webp: '애니메이션 WebP (.webp)',
   saveFormat_hyperframes: 'HyperFrames 컴포지션 (.zip)',
   saveFormat_remotion: 'Remotion 프로젝트 (.zip)',
+  saveFormat_astro: 'Astro 프로젝트 (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '{document}에 연결됨',
   linkedPictureUpdated: '편집 탭에서 이미지가 업데이트되었습니다',

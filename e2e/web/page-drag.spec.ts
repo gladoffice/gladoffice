@@ -7,7 +7,7 @@ import { editor, fallbackFileApis } from './helpers'
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   // the page strip open whatever the window's height
-  await page.addInitScript(() => localStorage.setItem('artboard:pages-collapsed', '0'))
+  await page.addInitScript(() => localStorage.setItem('gladoffice.artboard.pagesCollapsed', '0'))
   await page.goto('/')
 })
 

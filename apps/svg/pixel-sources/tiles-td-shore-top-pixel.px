@@ -3,7 +3,7 @@ id: tiles-td-shore-top-pixel
 name: Water and shore, top
 tags: pond, shoreline, sand, waves, north
 category: tiles
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: edge13 set td-shore piece top

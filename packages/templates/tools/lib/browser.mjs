@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assetName, forEachPictureSource } from '../../scripts/picture-sources.mjs'
+import { inlineModelsFromDisk } from '../../scripts/model-sources.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 export const TEMPLATES_ROOT = join(here, '..', '..')
@@ -116,5 +117,6 @@ export function inlineAssetsForRender(t, { fields = ['image', 'background', 'fil
     if (p.backgroundImage && !p.backgroundImage.src) delete p.backgroundImage
     drop(p.elements)
   }
-  return copy
+  // the library models, as the editor embeds them when a template opens
+  return inlineModelsFromDisk(copy).template
 }

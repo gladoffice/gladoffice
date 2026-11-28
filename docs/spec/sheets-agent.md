@@ -11,6 +11,12 @@ existing workbook tools (`tools.ts`), the DSL validation and plan builder
 operation executor (`applyChangePlan`). Provider configuration stays in `ai-web`.
 Opening, inspection and launch requests never call a provider.
 
+The workbook operation catalogue uses camelCase names such as `setCell` and `insertRows`.
+The CLI, MCP and in-app agent accept the former snake_case names through the shared op
+aliases. CLI and MCP answers report the canonical names in `detail.aliased`. The shared
+Sheets catalogue in `@gladoffice/sheets-core/op-catalog` defines the mapping to the
+engine's snake_case workbook DSL. Apply translates op names when calling that DSL.
+
 The mount binding stays small: it creates the controller on the first agent
 inspection or explicit launch. Opening a workbook alone does not import the tools,
 readers or DSL planner. Ribbon edits load the shared operation executor when needed;
@@ -66,15 +72,15 @@ whole fill at about 20 seconds with the page responsive
   registered for the save: a table it added frees its name and range again, as Ctrl/Cmd+Z
   on an added table does.
 - A table and the sheet's auto-filter never overlap: a table keeps its own filter, and
-  the save refuses a table over the sheet auto-filter. `add_table` (and Home › Format as
-  Table) over the auto-filter is refused with the workbook unchanged, `set_filter` over a
-  table is refused, and `set_filter_criteria` on a sheet whose only filter is a table's
+  the save refuses a table over the sheet auto-filter. `addTable` (and Home › Format as
+  Table) over the auto-filter is refused with the workbook unchanged, `setFilter` over a
+  table is refused, and `setFilterCriteria` on a sheet whose only filter is a table's
   says that table filters cannot be set yet. Such a batch used to leave the workbook
   unsaveable (recovery and Save As failed).
 - Deleting rows or columns is refused before it applies when a formula outside the
   deleted span references only that span (the save cannot rewrite it to `#REF!` yet).
   Formulas inside the deleted span go with it and do not count.
-- `format_range` alignment maps to the grid's own values (`right` is the facade's
+- `formatRange` alignment maps to the grid's own values (`right` is the facade's
   `normal`); a null alignment clears it.
 - Inserting or deleting rows, columns or cells on a sheet a file PivotTable reads
   its data from is refused before it applies (AI ops and the grid's own row/column
@@ -95,7 +101,7 @@ whole fill at about 20 seconds with the page responsive
   (`read_range marks a number stored as text with a leading apostrophe`).
 - `read_sheet_features` also lists the sheet's Excel tables (name, range and column
   names; a table added this session reads its names as the save writes them), so the
-  table ops (`add_table_row`, `delete_table`, …) can name a table the run did not create
+  table ops (`addTableRow`, `deleteTable`, …) can name a table the run did not create
   (`read_sheet_features reports the live table name range and columns`).
 - Undo: Univer's history has no public way to merge entries, so each tool call is
   one undo step and a run is that run's steps. "Undo run" replays the editor's
@@ -135,64 +141,64 @@ needs in the edit journal, and is one step of the run's undo. Ops the CLI cannot
 are listed in `REFUSED_DSL_OPS` (or `refusedOpVariant` for a variant of a supported op) and
 answer "not available headless … use the GladOffice app".
 
-- **Paste Special** is `copy_range` with `paste` (`all` by default, `values`, `formulas`,
+- **Paste Special** is `copyRange` with `paste` (`all` by default, `values`, `formulas`,
   `formats`) and `transpose`. Values paste computed results, formulas paste formulas and
   constants, both keep the target's formats; formats reset the target's formats and lay the
   source's, keeping its contents. Transpose swaps the target's size and shifts each formula by
   its own cell's move. A filtered copy cannot transpose or paste formats. Headless, `formats`
   is refused and `values` over formula cells is rejected (the CLI holds no formula results).
-- **remove_duplicates** `{sheetId, range, hasHeader?, columns?}` runs the ribbon's Remove
+- **removeDuplicates** `{sheetId, range, hasHeader?, columns?}` runs the ribbon's Remove
   Duplicates core (`remove-duplicates.ts`): first occurrence kept, text compared
   case-insensitively, kept rows move up as raw values (dates stay numbers), formats stay, the
   rows left over clear. Like the ribbon it needs the fully loaded workbook. Headless the same
   algorithm (`dedupeRows`) runs on the CLI's snapshot.
-- **text_to_columns** `{sheetId, range (one column), delimiter, custom?, treatConsecutiveAsOne?}`
+- **textToColumns** `{sheetId, range (one column), delimiter, custom?, treatConsecutiveAsOne?}`
   runs the ribbon's corrected split command (`text-to-columns.ts`) addressed to the op's sheet;
-  fields overwrite the cells to the right. **insert_cells** / **delete_cells**
+  fields overwrite the cells to the right. **insertCells** / **deleteCells**
   `{sheetId, range, shift}` run Univer's range-shift commands as Home › Insert/Delete Cells
   does (the op's sheet becomes active first; they journal as a move-range, like a drag-move). All three carry the
   App's command gates (the full load with live formulas; range shifts refuse pivot sheets), and
-  the range shifts are structural (own batch). Headless, text_to_columns runs (see Headless
+  the range shifts are structural (own batch). Headless, textToColumns runs (see Headless
   editor ops below); the range shifts are refused.
-- **group_rows** / **group_cols** `{sheetId, row|column, count, action?}` run the ribbon's
+- **groupRows** / **groupCols** `{sheetId, row|column, count, action?}` run the ribbon's
   Data › Outline core (`applyOutline`): group/ungroup shift outline levels (0-7), hide/show
   detail hide the span and mark the summary row/column collapsed. The outline is recorded as
   journal outline ops with one undo step. **subtotal**
   `{sheetId, range, groupBy, columns, function}` runs the Subtotal dialog's core (`insertSubtotals`, now with several value
   columns); it inserts rows, so it is structural and carries the full-load and pivot-sheet
   gates. Headless all three run (see Headless editor ops below).
-- **protect_workbook** `{protected}` and **set_allow_edit_ranges** `{sheetId, ranges}` run the
+- **protectWorkbook** `{protected}` and **setAllowEditRanges** `{sheetId, ranges}` run the
   Review › Protection cores (`protection-actions.ts`) the ribbon and the Allow Edit Ranges
   dialog use: the structure lock and the sheet's range list are save payloads in the journal;
   password-bearing elements are refused. The ops add the undo step the ribbon's toggle does not
-  take, so Undo run reverts them. Headless `protect_workbook` writes `workbookProtection`
-  through the gateway; `set_allow_edit_ranges` is refused (the CLI does not read the ranges).
-- **apply_cell_style** `{sheetId, range, style}` applies a Home › Cell Styles gallery style.
+  take, so Undo run reverts them. Headless `protectWorkbook` writes `workbookProtection`
+  through the gateway; `setAllowEditRanges` is refused (the CLI does not read the ranges).
+- **applyCellStyle** `{sheetId, range, style}` applies a Home › Cell Styles gallery style.
   The presets moved to the gateway domain (`cell-styles.ts`) so the ribbon, the dock and the CLI
-  share them; the op expands to the preset's `format_range` patches, the ribbon's path.
-- **set_theme** `{theme?, colors?, fonts?}` runs Page Layout › Themes (`applyWorkbookTheme`,
+  share them; the op expands to the preset's `formatRange` patches, the ribbon's path.
+- **setTheme** `{theme?, colors?, fonts?}` runs Page Layout › Themes (`applyWorkbookTheme`,
   shared with the ribbon): the schemes are journaled for the save's theme rewrite and
   theme-provenance styles re-resolve at once. Ids are the editor's presets, checked when the
   batch is proposed; the op adds an undo step restoring palette, fonts and styles. Headless it
   is refused.
-- **set_tab_color** `{sheetId, color}` (null removes) runs Univer's tab color command and records
+- **setTabColor** `{sheetId, color}` (null removes) runs Univer's tab color command and records
   the color in the sheet's page-setup journal state; the gateway writes it as
   `<sheetPr><tabColor>` (the app had no tab color save before), and the CLI writes it the same
   way.
-- **edit_pivot** `{sheetId, cell, rowFields, columnField?, values, groupings?, filters?}` runs the
+- **editPivot** `{sheetId, cell, rowFields, columnField?, values, groupings?, filters?}` runs the
   Edit PivotTable dialog's path: the pivot whose output holds `cell` is checked as the dialog
   checks it (`pivotEditTarget`, no report filters, calculated fields, groupings or filters yet)
   and relaid out over its own source in place (`applyAiPivotAdd` with the relayout), the
-  layout rules shared with `add_pivot`. The journal's cache refresh and new definition, and the
+  layout rules shared with `addPivot`. The journal's cache refresh and new definition, and the
   output's bounds, get an undo step (the dialog's apply has none); the grid writes undo
   natively. Headless it is refused.
-- **goal_seek** `{sheetId, setCell, toValue, byCell}` runs the Goal Seek dialog's solver
+- **goalSeek** `{sheetId, setCell, toValue, byCell}` runs the Goal Seek dialog's solver
   (`solveGoalSeek`, now addressable to a sheet); its guesses are journaled writes inside the
   run's batch, so the run's undo reverts them; without a solution the op fails and `byCell` keeps
-  its value. **set_calculation_mode** `{mode}` and **calculate** `{sheetId?}` run Formulas ›
+  its value. **setCalculationMode** `{mode}` and **calculate** `{sheetId?}` run Formulas ›
   Calculation Options and Calculate Now / Sheet (`calc-options.ts`); the mode is session state
   (never saved), and its change now notifies the ribbon's echo. Headless all three are refused.
-- **add_image** in the dock inserts a picture the user attached to the Send:
+- **addImage** in the dock inserts a picture the user attached to the Send:
   `path: "attachment:<index>"` (0-based, as for `merge_attached_workbooks`). The bytes come
   only from the shell host's `readAttachment` (PNG, JPEG or GIF, at most 20 MB, measured before
   the plan applies, `ai/attachment-images.ts`); the insert is the picture insert's journal path
@@ -206,20 +212,20 @@ Ships in Alpha (owner decision, 2026-11-19); no feature switch, it widens an exi
 own rules. The grid-free parts live in `@gladoffice/sheets-core/outline-subtotal`, which the
 editor's Data tools (`data-tools-actions.ts`) use too.
 
-- **text_to_columns** expands into one `set_range` per cell of the column that holds the
+- **textToColumns** expands into one `setRange` per cell of the column that holds the
   delimiter, read from the workbook as the batch has left it: the fields overwrite the cells to
   the right, numeric fields are numbers, empty fields clear their cell, and a cell without the
   delimiter or with a formula is left alone (`splitFields`, the editor split's rules).
-- **subtotal** expands into `insert_rows` for every total row (top to bottom, at their final
+- **subtotal** expands into `insertRows` for every total row (top to bottom, at their final
   places), then each total row's label (`<value> Total`, `Grand Total`), its
   `=SUBTOTAL(9|3|1,$C$a:$C$b)` formulas and bold, as `insertSubtotals` writes them; the batch's
   later ops address the shifted grid. At most 200 groups, as in the editor.
-- **group_rows** / **group_cols** become the gateway's outline ops (`set-rows-outline`,
+- **groupRows** / **groupCols** become the gateway's outline ops (`set-rows-outline`,
   `set-cols-outline`): levels start from the file's `outlineLevel` attributes and follow the
   batch's earlier group ops; group/ungroup move each run by one (0-7, `outlineLevelRuns`),
   hide/show detail hides or shows the span and marks the next row or column collapsed or not.
   A group at level 7 or an ungroup with nothing grouped is rejected.
-- Still refused headless: **insert_cells** / **delete_cells** (shifting part of a row or
+- Still refused headless: **insertCells** / **deleteCells** (shifting part of a row or
   column needs the reference updates Univer makes) and the table row/column ops (they target a
   table created in the same editor session; a file's tables are not addressable yet). Left for
   a later round.
@@ -239,12 +245,12 @@ and columns`.
 
 Ships in Alpha (owner decision, 2026-11-19); no feature switch, it widens an existing op.
 
-- **edit_chart** takes `valueAxis {min?, max?}` (CLI, MCP and the dock): the bounds of the
+- **editChart** takes `valueAxis {min?, max?}` (CLI, MCP and the dock): the bounds of the
   chart's first value axis, a number or null to reset that bound to automatic; min must be
   below max when both are numbers. It is the same chart edit the editor's Format Chart pane
   writes (Axis min/max, `xlsx-chart.ts` `setValueAxisBounds`, `<c:scaling><c:max/><c:min/>`),
   so it renders, saves and reopens as the pane's own; the gateway needed no change.
-- The CLI now runs edit_chart's expansion checks headless (at least one property, the bounds).
+- The CLI now runs editChart's expansion checks headless (at least one property, the bounds).
 - **valueAxis.majorUnit** (a positive number, null = automatic) writes `<c:majorUnit>` on the
   first value axis after `crossBetween`.
 - **seriesAxis** `{"<index>": "secondary" | "primary"}` moves a series onto a secondary value
@@ -272,8 +278,8 @@ Ships in Alpha (owner decision, 2026-11-19); no feature switch, it widens an exi
 
 Acceptance (test names):
 
-- `packages/cli/tests/xlsx-gateway-ops.test.ts › edit_chart sets and resets the value-axis
-bounds`, `edit_chart sets the major unit, a secondary-axis series and a linear trendline`.
+- `packages/cli/tests/xlsx-gateway-ops.test.ts › editChart sets and resets the value-axis
+bounds`, `editChart sets the major unit, a secondary-axis series and a linear trendline`.
 - `packages/sheets-core/tests/chart-axes.test.ts › the major unit sits after crossBetween and
 null removes it`, `a series moves to a secondary axis of its own and back`, `a linear
 trendline goes before the series data and none removes it`.
@@ -281,7 +287,7 @@ trendline goes before the series data and none removes it`.
 ### Icon sets and thresholds
 
 Ships in Alpha (owner decision, 2026-11-19); no feature switch, it extends an existing op.
-`add_conditional_format` (CLI, MCP and the dock) gains icon sets and thresholds for color
+`addConditionalFormat` (CLI, MCP and the dock) gains icon sets and thresholds for color
 scales and data bars. The editor already shows and edits both through its conditional
 formatting panel (Home › Conditional Formatting, Univer's panel: icon style, per-icon
 operator, type and value; min/mid/max type and value), reads them from files and saves them
@@ -309,7 +315,7 @@ threshold as Excel does, without the leading =`).
   rule model for the CLI (`cfWireRule`) and the dock (`applyAiConditionalFormat`), and turns
   a file's icon set into the same model when the editor reads it, so the three cannot drift.
 - Checks the schema cannot express (slot types, 0-100, icon counts, `mid` without
-  `midColor`) run headless too: the CLI now expands `add_conditional_format` before it
+  `midColor`) run headless too: the CLI now expands `addConditionalFormat` before it
   applies a batch, which also enforces `value2` for between rules.
 - File: `<iconSet iconSet reverse? showValue?>` with `<cfvo type val gte?>`, the first cfvo
   the catch-all `percent 0`; `<colorScale>` and `<dataBar>` cfvos carry type and value.
@@ -319,7 +325,7 @@ Acceptance (test names):
 - `packages/sheets-core/tests/cf-scale-rules.test.ts › an icon set saves with Excel default
 thresholds`, `an icon set saves its thresholds, gte, reverse and showValue`, `the file
 reader and the op build the same icon chain`, `color scale and data bar thresholds save
-type and value`, `thresholds are checked per slot`, `add_conditional_format refuses
+type and value`, `thresholds are checked per slot`, `addConditionalFormat refuses
 thresholds that do not fit`.
 - `apps/sheets/tests/editor-ops-data.test.ts › add_conditional_format installs a iconSet rule
 for grid and save and undo removes it` (and the dataBar-with-thresholds case).
@@ -372,20 +378,20 @@ editable and the shell host can read run attachments.
 - `paste 'formats' replaces the target's formats and keeps its contents`
 - `transpose turns source rows into target columns`
 - `pastes transposed and refuses Paste Special formats headless`
-- `convert_to_values waits for a formula result the engine has not computed yet`
+- `convertToValues waits for a formula result the engine has not computed yet`
 - `keeps the first of each row, moves kept rows up and clears the rest`
 - `compares only the chosen columns`
 - `needs the whole workbook loaded`
 - `removes duplicate rows headless and moves the kept rows up`
 - `splits one column at the delimiter through the ribbon command`
-- `insert_cells shifts the neighbours right on the op sheet`
-- `delete_cells shifts the cells below up`
+- `insertCells shifts the neighbours right on the op sheet`
+- `deleteCells shifts the cells below up`
 - `refuses editor-only ops with the reason and points to the app`
 - `groups rows into the outline the save writes, and undoes with the run`
 - `hides a column group detail and marks the summary column collapsed`
 - `subtotal inserts a total row per group and a grand total`
-- `protect_workbook records the structure lock for the save and undoes with the run`
-- `set_allow_edit_ranges replaces the sheet ranges the save writes`
+- `protectWorkbook records the structure lock for the save and undoes with the run`
+- `setAllowEditRanges replaces the sheet ranges the save writes`
 - `protects and unprotects the workbook structure headless`
 - `applies the gallery style as the ribbon does and undoes with the run`
 - `applies a gallery cell style headless as its format patches`
@@ -395,7 +401,7 @@ editable and the shell host can read run attachments.
 - `relays the pivot out through the Edit PivotTable path and undoes with the run`
 - `refuses a cell outside any pivot and a pivot with report filters`
 - `manual mode holds results until calculate, and undo returns to automatic`
-- `goal_seek solves the input cell through the dialog solver and undoes with the run`
+- `goalSeek solves the input cell through the dialog solver and undoes with the run`
 - `inserts an attached picture through the picture insert and undoes with the run`
 - `refuses local paths, URLs and attachments that are not pictures`
 - `shared Sheets Send applies real DSL cells and recalculates cross-sheet formulas`
@@ -417,12 +423,12 @@ editable and the shell host can read run attachments.
 - Chromium `the dock merges attached spreadsheets into the open workbook`
 - Chromium `editor operations an AI run applies survive Save As and reopening`
 - Chromium `an AI run edits a saved pivot table and the new layout survives reopening`
-- `format_range aligns right and a null alignment clears it`
+- `formatRange aligns right and a null alignment clears it`
 - `a plan that fails part-way leaves the workbook unchanged and says so`
 - `a failed plan drops the table it added, so the name and range are free again`
-- `undoing add_table drops the table from the save`
-- `add_table over the sheet auto-filter is refused with the workbook unchanged`
-- `set_filter over a table and criteria on a table's filter are refused`
+- `undoing addTable drops the table from the save`
+- `addTable over the sheet auto-filter is refused with the workbook unchanged`
+- `setFilter over a table and criteria on a table's filter are refused`
 - `formulas inside the deleted rows do not block the deletion`
 - `a batch that would be refused is not asked about`
 - `the dock prompt asks for the destructive change before preparing it`

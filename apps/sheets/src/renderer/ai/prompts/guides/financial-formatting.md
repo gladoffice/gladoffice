@@ -1,6 +1,6 @@
 # Financial statement formatting guide (financial-formatting)
 
-Applies to balance sheets, income statements, cash flow statements, P&L statements, financial analysis, and other accounting/finance tables. All operations use the `format_range` / `set_cell` / `merge_cells` / `set_hyperlink` DSL; format and content classes can share a batch, structural changes (row/column insertion/deletion) need their own batch.
+Applies to balance sheets, income statements, cash flow statements, P&L statements, financial analysis, and other accounting/finance tables. All operations use the `formatRange` / `setCell` / `mergeCells` / `setHyperlink` DSL; format and content classes can share a batch, structural changes (row/column insertion/deletion) need their own batch.
 
 ## Number formats (accounting grade)
 
@@ -10,18 +10,25 @@ Applies to balance sheets, income statements, cash flow statements, P&L statemen
 - Numbers **right-aligned**, consistent decimal places within a column; note thousand/million units in the header ("Amount (thousands)").
 
 ```json
-{"op":"format_range","sheetId":"s1","range":"B5:F20",
- "format":{"numberFormat":"[$$-409]#,##0;[Red]([$$-409]#,##0);\"-\"","horizontalAlign":"right"}}
+{
+  "op": "formatRange",
+  "sheetId": "s1",
+  "range": "B5:F20",
+  "format": {
+    "numberFormat": "[$$-409]#,##0;[Red]([$$-409]#,##0);\"-\"",
+    "horizontalAlign": "right"
+  }
+}
 ```
 
 ## Hierarchy visualization
 
-- Parent line items **bold**; child items express the parent-child relationship via format_range's `indent` field (+1 per level, effective both on screen and in the file).
+- Parent line items **bold**; child items express the parent-child relationship via formatRange's `indent` field (+1 per level, effective both on screen and in the file).
 - Do not simulate indentation with leading spaces — spaces pollute the cell text and break lookups and formula references.
 
 ```json
-{"op":"set_cell","sheetId":"s1","address":"A6","value":"Accounts receivable"}
-{"op":"format_range","sheetId":"s1","range":"A6","format":{"indent":1}}
+{"op":"setCell","sheetId":"s1","address":"A6","value":"Accounts receivable"}
+{"op":"formatRange","sheetId":"s1","range":"A6","format":{"indent":1}}
 ```
 
 ## Total / subtotal rows
@@ -30,9 +37,24 @@ Bold + light gray fill `#F2F2F2`, separated with a thin top border + double bott
 
 ```json
 [
- {"op":"format_range","sheetId":"s1","range":"A20:F20","format":{"bold":true,"fillColor":"#F2F2F2"}},
- {"op":"format_range","sheetId":"s1","range":"A20:F20","format":{"border":{"type":"top","color":"#000000"}}},
- {"op":"format_range","sheetId":"s1","range":"A20:F20","format":{"border":{"type":"bottom","color":"#000000"}}}
+  {
+    "op": "formatRange",
+    "sheetId": "s1",
+    "range": "A20:F20",
+    "format": { "bold": true, "fillColor": "#F2F2F2" }
+  },
+  {
+    "op": "formatRange",
+    "sheetId": "s1",
+    "range": "A20:F20",
+    "format": { "border": { "type": "top", "color": "#000000" } }
+  },
+  {
+    "op": "formatRange",
+    "sheetId": "s1",
+    "range": "A20:F20",
+    "format": { "border": { "type": "bottom", "color": "#000000" } }
+  }
 ]
 ```
 
@@ -43,10 +65,20 @@ Bold + light gray fill `#F2F2F2`, separated with a thin top border + double bott
 
 ```json
 [
- {"op":"merge_cells","sheetId":"s1","range":"A1:F1"},
- {"op":"set_cell","sheetId":"s1","address":"A1","value":"Balance Sheet"},
- {"op":"format_range","sheetId":"s1","range":"A1:F1","format":{"bold":true,"horizontalAlign":"center"}},
- {"op":"format_range","sheetId":"s1","range":"B2:F2","format":{"bold":true,"horizontalAlign":"center"}}
+  { "op": "mergeCells", "sheetId": "s1", "range": "A1:F1" },
+  { "op": "setCell", "sheetId": "s1", "address": "A1", "value": "Balance Sheet" },
+  {
+    "op": "formatRange",
+    "sheetId": "s1",
+    "range": "A1:F1",
+    "format": { "bold": true, "horizontalAlign": "center" }
+  },
+  {
+    "op": "formatRange",
+    "sheetId": "s1",
+    "range": "B2:F2",
+    "format": { "bold": true, "horizontalAlign": "center" }
+  }
 ]
 ```
 
@@ -59,7 +91,12 @@ Bold + light gray fill `#F2F2F2`, separated with a thin top border + double bott
 - Thin grid separators: `#D9D9D9` (border inner lines)
 
 ```json
-{"op":"format_range","sheetId":"s1","range":"A2:F2","format":{"fillColor":"#1F3864","fontColor":"#FFFFFF","bold":true}}
+{
+  "op": "formatRange",
+  "sheetId": "s1",
+  "range": "A2:F2",
+  "format": { "fillColor": "#1F3864", "fontColor": "#FFFFFF", "bold": true }
+}
 ```
 
 ## Financial model input coloring (when building models)
@@ -70,7 +107,7 @@ Bold + light gray fill `#F2F2F2`, separated with a thin top border + double bott
 
 ## Layout
 
-- Widen the first column (line item names) with `set_col_width` to ~200px; value columns uniformly ~100px.
+- Widen the first column (line item names) with `setColWidth` to ~200px; value columns uniformly ~100px.
 - Use border inner lines (`#D9D9D9`) for a light grid; avoid heavy outlines.
 
 ## Data source attribution
@@ -79,9 +116,24 @@ Financial data must cite sources (see the `data-attribution` guide): italic smal
 
 ```json
 [
- {"op":"set_cell","sheetId":"s1","address":"A22","value":"Source: SEC 10-K Filing, FY2024"},
- {"op":"format_range","sheetId":"s1","range":"A22","format":{"italic":true,"fontColor":"#666666"}},
- {"op":"set_hyperlink","sheetId":"s1","address":"A22","target":"https://sec.gov/Archives/edgar/..."}
+  {
+    "op": "setCell",
+    "sheetId": "s1",
+    "address": "A22",
+    "value": "Source: SEC 10-K Filing, FY2024"
+  },
+  {
+    "op": "formatRange",
+    "sheetId": "s1",
+    "range": "A22",
+    "format": { "italic": true, "fontColor": "#666666" }
+  },
+  {
+    "op": "setHyperlink",
+    "sheetId": "s1",
+    "address": "A22",
+    "target": "https://sec.gov/Archives/edgar/..."
+  }
 ]
 ```
 

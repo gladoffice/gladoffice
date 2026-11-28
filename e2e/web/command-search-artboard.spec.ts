@@ -154,3 +154,76 @@ for (const item of cases)
     await expectPulse(swatch)
     await expect(pages).toHaveText(before)
   })
+
+// Save as and export types (docs/spec/command-search.md, Save as and export types): a type the
+// Save As dialog lists is found by its name or alias, Enter shows File › Save As… and
+// Shift+Enter opens the dialog on that type; an export format of the Export dialog is found as
+// "Export as <format>" and showing it opens the dialog on that tile.
+for (const item of cases.filter((c) => c.name === 'Design' || c.name === 'Slides'))
+  test(`${item.name}: "folder" finds Save as ...Folder, Shift+Enter opens Save As on it; "Export as PDF" opens the Export dialog on PDF`, async ({
+    page,
+  }) => {
+    test.slow()
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await fallbackFileApis(page)
+    const root = await open(page, item)
+    test.skip(
+      !(await page.evaluate(() => 'showDirectoryPicker' in window)),
+      'this browser writes no folders',
+    )
+    const tab = page.locator('.tab[aria-selected="true"]')
+    const tabText = await tab.innerText()
+    let downloads = 0
+    page.on('download', () => (downloads += 1))
+    const dialog = page.locator('#save-format-dialog')
+    const menu = root.getByRole('menu', { name: 'File' })
+    const first = root.locator('.gladoffice-command-search-name').first()
+    const field = root.locator(
+      '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
+    )
+
+    // the File menu reads the shell's offer as it opens and gains New from template… and Version
+    // history…; open it once first, so the search finds its rows as they stay (the row the search
+    // takes while the menu opens is kept by the keyed rows: packages/ui/tests/file-menu.test.ts)
+    await root.locator('.gladoffice-file-menu-trigger').click()
+    await expect(root.locator('[data-command="file-menu.versions"]')).toBeAttached()
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeHidden()
+
+    // Enter shows File › Save As… and opens no dialog
+    await root.locator('[data-command="quick.search"]').click()
+    await recordPulses(field)
+    await field.fill('folder')
+    await expect(first).toHaveText('Save as GladOffice Design Folder (.glad)')
+    await page.keyboard.press('Enter')
+    await expect(menu).toBeVisible()
+    await expectPulse(root.locator('[data-command="file-menu.saveAs"]'))
+    await expect(dialog).toBeHidden()
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeHidden()
+
+    // Shift+Enter: the Save As dialog, on that type; Cancel saves nothing
+    await root.locator('[data-command="quick.search"]').click()
+    await field.fill('folder')
+    await expect(first).toHaveText('Save as GladOffice Design Folder (.glad)')
+    await page.keyboard.press('Shift+Enter')
+    await expect(dialog).toBeVisible()
+    await expect(dialog.locator('.save-format-field')).toHaveAttribute('data-value', 'glad_folder')
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(tab).toHaveText(tabText)
+    expect(downloads).toBe(0)
+
+    // "Export as PDF": Enter opens the Export dialog on the PDF tile, which is spotlit
+    await root.locator('[data-command="quick.search"]').click()
+    await recordPulses(field)
+    await field.fill('export as pdf')
+    await expect(first).toHaveText('Export as PDF')
+    await page.keyboard.press('Enter')
+    const exporting = root.getByRole('dialog', { name: 'Export' })
+    await expect(exporting).toBeVisible()
+    const pdf = exporting.locator('[data-export-format="pdf"]')
+    await expect(pdf).toHaveClass(/selected/)
+    await expectPulse(pdf)
+    expect(downloads).toBe(0)
+  })

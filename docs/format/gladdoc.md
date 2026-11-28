@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# The `.gladdoc` format (schema 1, preview)
+# The `.gladdoc` format (schema 1)
 
 A `.gladdoc` file is a Word document kept in a form that git can diff and merge. It holds
 exactly what the `.docx` holds: the text is written as lines of text where the format can
@@ -9,8 +9,8 @@ of each block), and everything else is kept as verbatim OOXML. Every independent
 comment, a footnote, a style, a list definition, a picture, an XML fragment) is a file of
 its own. The same entries are either a ZIP file or an unpacked folder.
 
-**Status: preview.** The format may change before GladOffice 1.0, and no backward
-compatibility is promised until then ([README.md](README.md)).
+**Status: compatible from Alpha on.** From Alpha on, changes are additive and compatible;
+a file of a newer minor version opens read-only ([README.md](README.md), Status).
 
 |                 |                                          |
 | --------------- | ---------------------------------------- |
@@ -18,7 +18,7 @@ compatibility is promised until then ([README.md](README.md)).
 | Media type      | `application/vnd.gladoffice.document+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
 | Version field   | `"schema": 1` and an optional `"minor"` in `document.json` (this version: schema 1, minor 0) |
-| JSON Schema     | [gladoffice.com/schema/gladdoc.json](https://gladoffice.com/schema/gladdoc.json) (this version, pinned: [gladdoc-1.json](https://gladoffice.com/schema/gladdoc-1.json)) |
+| JSON Schema     | [gladoffice.com/schema/gladdoc.json](https://gladoffice.com/schema/gladdoc.json) (this version, pinned: [gladdoc-1.0.json](https://gladoffice.com/schema/gladdoc-1.0.json)) |
 | Reader, writer  | `gladdocToDocx`, `docxToGladdoc` (`packages/gladdoc/src/decode.ts`, `encode.ts`) |
 | The two forms   | `packGladdoc`, `unpackGladdoc`, `isGladdocZip` (`packages/gladdoc/src/container.ts`) |
 | Checker         | `checkGladdoc` (`packages/gladdoc/src/check.ts`) |

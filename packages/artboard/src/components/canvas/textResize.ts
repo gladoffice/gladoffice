@@ -11,21 +11,23 @@ export const TEXT_HANDLES: HandleId[] = ['nw', 'ne', 'se', 'sw', 'e', 'w', 'n', 
 /**
  * One step of a resize drag on a text box: `start` is the box as the drag began, `next`
  * its new frame. Corners scale the type, left and right change the width only (a growing
- * box re-measures its height), top and bottom set the height and make it fixed.
+ * box re-measures its height), top and bottom set the height and make it fixed. `free`
+ * (Shift on a corner): the corner sets the width and a fixed height, the type keeps its size.
  */
 export function resizeTextBox(
   draft: TextElement,
   start: TextElement,
   handle: HandleId,
   next: { x: number; y: number; width: number; height: number },
+  free = false,
 ) {
   draft.x = next.x
   draft.y = next.y
   draft.width = next.width
-  if (handle.length === 2) {
+  if (handle.length === 2 && !free) {
     scaleTextFrom(draft, start, next.width / start.width, 2)
     draft.height = next.height
-  } else if (handle === 'n' || handle === 's') {
+  } else if (handle.length === 2 || handle === 'n' || handle === 's') {
     draft.height = next.height
     // a shrinking box keeps its autofit and refits to the new height
     draft.autoHeight = false

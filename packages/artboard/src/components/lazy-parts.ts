@@ -45,6 +45,12 @@ export const lazyParts = {
   layers: lazyPart(() => import('./panels/LayersPanel.svelte')),
   comments: lazyPart(() => import('./panels/CommentsPanel.svelte')),
   myTemplates: lazyPart(() => import('./panels/MyTemplates.svelte')),
+  // a website's standard pages (docs/spec/editors/website-app.md): the pages bar's block, the
+  // Auto-generated mark, the add menu and Post details; no other kind loads them
+  standardPages: lazyPart(() => import('./panels/StandardPagesBlock.svelte')),
+  generatedBadge: lazyPart(() => import('./panels/GeneratedBadge.svelte')),
+  siteAddMenu: lazyPart(() => import('./panels/SiteAddMenu.svelte')),
+  postDetails: lazyPart(() => import('./dialogs/PostDetailsDialog.svelte')),
   // Living Photo's panel and its marks on the canvas (docs/spec/living-photo.md, 4.2): in no
   // bundle with the switch off. The build's own constant comes first and is written out here,
   // since only a test folded in this module drops the import() before Vite loads the panel and

@@ -8,7 +8,8 @@ import type { ArtboardSurfaceOptions } from './surface'
  * The agent surface, loaded on first use (docs/spec/agent-editors.md): its tools,
  * validator and font manifest stay out of the editor's first chunk. The video ops and
  * their guide (agent/video-ops.ts) load only while a video document is open
- * (docs/spec/video.md, 6), the stage ops (agent/stage-ops.ts) while a deck or website is.
+ * (docs/spec/video.md, 6), the stage ops (agent/stage-ops.ts) while a deck, a video or a
+ * website is.
  */
 export function createLazyArtboardAgentSurface(
   options: ArtboardSurfaceOptions = {},
@@ -31,10 +32,10 @@ export function createLazyArtboardAgentSurface(
   }
   type StageOps = Pick<typeof import('./stage-ops'), 'registerStageOps' | 'dropStageOps'>
   let stageOps: Promise<StageOps> | undefined
-  /** the stage ops while a deck or website is open (docs/spec/slides-stage.md, 6) */
+  /** the stage ops while a deck, a video or a website is open (slides-stage.md, 6) */
   const syncStageOps = () => {
     const kind = store.documentNow.kind
-    const staged = kind === 'deck' || kind === 'site'
+    const staged = kind === 'deck' || kind === 'video' || kind === 'site'
     if (!staged && !stageOps) return undefined
     stageOps ??= import('./stage-ops').then(
       ({ registerStageOps, dropStageOps }) => ({ registerStageOps, dropStageOps }),

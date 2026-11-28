@@ -87,7 +87,7 @@ it('music render worker streams chunks for a long score and patches a small edit
   expect(left.every((x, i) => x === full[i])).toBe(true)
 
   // a one-bar edit then patches the finished render at once
-  const edited = applyMusicOps(doc, [{ op: 'set_note', section: 'a', bar: 3, note: 1, pitch: 72 }])
+  const edited = applyMusicOps(doc, [{ op: 'setNote', section: 'a', bar: 3, note: 1, pitch: 72 }])
   if ('failure' in edited) throw new Error(edited.failure.error)
   replies.length = 0
   receive(new MessageEvent('message', { data: { id: 2, doc: edited.doc } }))
@@ -97,7 +97,7 @@ it('music render worker streams chunks for a long score and patches a small edit
 
   // a render that wants sound at 30 s first renders from there, then everything exactly
   replies.length = 0
-  const moved = applyMusicOps(edited.doc, [{ op: 'set_global', bpm: 61 }])
+  const moved = applyMusicOps(edited.doc, [{ op: 'setGlobal', bpm: 61 }])
   if ('failure' in moved) throw new Error(moved.failure.error)
   receive(new MessageEvent('message', { data: { id: 3, doc: moved.doc, from: 30 } }))
   await vi.runAllTimersAsync()

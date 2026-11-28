@@ -9,6 +9,7 @@
   import { host } from './components/host.svelte'
   import { bindShortcuts } from './components/shortcuts'
   import { ui } from './components/uiState.svelte'
+  import { bindGeneratedEditToast } from './components/overlays.svelte'
   import OverlayHost from './components/OverlayHost.svelte'
   import CanvasViewport from './components/canvas/CanvasViewport.svelte'
   import LazyPart from './components/LazyPart.svelte'
@@ -32,6 +33,7 @@
   import ContextToolbar from './components/toolbar/ContextToolbar.svelte'
   import TopBar from './components/toolbar/TopBar.svelte'
   import { resolveKind } from './export/html/kind'
+  import { docStaged } from './stage/edit'
   import { nearSounds } from './sound/sounds'
   import { warmSounds } from './sound/player'
 
@@ -59,12 +61,15 @@
   const narrow = new MediaQuery('(max-width: 639px)')
 
   const kind = $derived(resolveKind(editor.doc))
+  $effect(() => (kind === 'site' ? bindGeneratedEditToast(editor) : undefined))
   /** a deck edits like slides: a slide rail beside the canvas and speaker notes under it */
   const deck = $derived(kind === 'deck')
   /** the accent follows the kind of document (theme.css): Website & App share one */
   const accentKind = $derived(kind === 'app' ? 'site' : kind)
-  /** Stage mode (docs/spec/slides-stage.md, 4.1): a deck's or a website page's; loaded on use */
-  const staging = $derived(ui.stage && (deck || kind === 'site') && !editor.masterView)
+  /** Stage mode (docs/spec/slides-stage.md, 4.1): a deck's, a video's or a website page's */
+  const staging = $derived(
+    ui.stage && (docStaged(editor.doc) || kind === 'site') && !editor.masterView,
+  )
   const stageMode = () => import('./components/stage/index')
 
   // the panes never take the canvas: the room each may show in, from the measured window

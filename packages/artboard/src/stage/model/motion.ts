@@ -14,7 +14,7 @@ export interface MovingPose extends ModelPose {
   sy: number
 }
 
-type Quat = [number, number, number, number]
+export type Quat = [number, number, number, number]
 
 const rad = (deg: number) => (deg * Math.PI) / 180
 const deg = (r: number) => (r * 180) / Math.PI
@@ -40,13 +40,13 @@ export function stopPoses(track: Track): ModelPose[] {
 }
 
 /** a ⊗ b */
-const mulQ = ([ax, ay, az, aw]: Quat, [bx, by, bz, bw]: Quat): Quat => [
+export const mulQ = ([ax, ay, az, aw]: Quat, [bx, by, bz, bw]: Quat): Quat => [
   aw * bx + ax * bw + ay * bz - az * by,
   aw * by - ax * bz + ay * bw + az * bx,
   aw * bz + ax * by - ay * bx + az * bw,
   aw * bw - ax * bx - ay * by - az * bz,
 ]
-const axisQ = (axis: 0 | 1 | 2, degrees: number): Quat => {
+export const axisQ = (axis: 0 | 1 | 2, degrees: number): Quat => {
   const q: Quat = [0, 0, 0, Math.cos(rad(degrees) / 2)]
   q[axis] = Math.sin(rad(degrees) / 2)
   return q
@@ -57,7 +57,7 @@ export const quatOfPose = (p: Pick<ModelPose, 'rx' | 'ry' | 'rz'>): Quat =>
   mulQ(axisQ(2, p.rz), mulQ(axisQ(1, p.ry), axisQ(0, p.rx)))
 
 /** the shortest turn from a to b at p */
-function slerp(a: Quat, b: Quat, p: number): Quat {
+export function slerp(a: Quat, b: Quat, p: number): Quat {
   let dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]
   const to = (dot < 0 ? b.map((v) => -v) : [...b]) as Quat
   dot = Math.abs(dot)
@@ -89,8 +89,8 @@ function anglesOf([x, y, z, w]: Quat): Pick<ModelPose, 'rx' | 'ry' | 'rz'> {
 }
 
 /** the bounce's arc, a share of the frame's height, and the share of the move it lands over */
-const BOUNCE_ARC = 0.35
-const SQUASH_SPAN = 0.12
+export const BOUNCE_ARC = 0.35
+export const SQUASH_SPAN = 0.12
 
 /**
  * The object's pose at driver t: the stops' poses at rest, the arriving stop's motion between

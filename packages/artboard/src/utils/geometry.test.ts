@@ -56,6 +56,31 @@ describe('resizeRotatedRect', () => {
     expect(next.height).toBe(80)
   })
 
+  it('a resize about the centre keeps the centre, also turned', () => {
+    const start = { x: 10, y: 10, width: 100, height: 50, rotation: 0 }
+    // centre (60, 35): the se corner dragged to (130, 50) doubles both halves' reach
+    expect(resizeRotatedRect(start, 'se', { x: 130, y: 50 }, { fromCenter: true })).toEqual({
+      x: -10,
+      y: 20,
+      width: 140,
+      height: 30,
+    })
+    // with proportions kept the centre stays too
+    const kept = resizeRotatedRect(
+      start,
+      'se',
+      { x: 160, y: 60 },
+      { fromCenter: true, keepAspect: true },
+    )
+    expect(kept.x + kept.width / 2).toBeCloseTo(60)
+    expect(kept.y + kept.height / 2).toBeCloseTo(35)
+    expect(kept.width / kept.height).toBeCloseTo(2)
+    const turned = { ...start, rotation: 30 }
+    const r = resizeRotatedRect(turned, 'e', { x: 140, y: 80 }, { fromCenter: true })
+    expect(r.x + r.width / 2).toBeCloseTo(60)
+    expect(r.y + r.height / 2).toBeCloseTo(35)
+  })
+
   it('keeps the anchor fixed in page space when rotated', () => {
     const start = { x: 100, y: 100, width: 80, height: 60, rotation: 30 }
     const anchorBefore = rectCorners(start)[0] // nw corner in page space (anchor for se drag)
@@ -115,7 +140,12 @@ describe('pageAbove', () => {
   it('looks into groups, keeping the lists that lose nothing', () => {
     const inner = [el('a', 0), el('b', 2000)]
     const kept = [el('c', 0)]
-    const g = { ...el('g', 100), type: 'group', height: 3000, children: inner } as unknown as CanvasElement
+    const g = {
+      ...el('g', 100),
+      type: 'group',
+      height: 3000,
+      children: inner,
+    } as unknown as CanvasElement
     const h = { ...el('h', 0), type: 'group', children: kept } as unknown as CanvasElement
     const out = pageAbove(page([g, h]), 900)
     const [g2, h2] = out.elements as { children: CanvasElement[] }[]

@@ -7,7 +7,7 @@
 import type { MusicDoc, NoteEvent } from '@gladoffice/music-core'
 import type { RenderReply, RenderRequest } from './render-worker'
 
-const STORAGE_KEY = 'gladoffice-music-play-on-entry'
+const STORAGE_KEY = 'gladoffice.music.playOnEntry'
 /** How long a preview sounds, in seconds, with a short fade at its end. */
 const LENGTH = 0.6
 const FADE = 0.12

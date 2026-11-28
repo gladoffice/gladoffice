@@ -12,13 +12,14 @@
 
   /**
    * What the audience sees in its own window during presenter view: the current slide,
-   * scaled to fit, on black, playing in step with the presenter's. Keys in this window
-   * steer the talk too.
+   * scaled to fit, on black, playing in step with the presenter's. Keys and the wheel in this
+   * window steer the talk too.
    */
   let {
     show,
     win,
     onKey,
+    onWheel,
     tools,
     motion = 'full',
     number = 0,
@@ -26,6 +27,8 @@
     show: ShowStep
     win: Window
     onKey: (event: KeyboardEvent) => void
+    /** the mouse wheel steers the talk too; `stop` is where a scroller search ends */
+    onWheel?: (event: WheelEvent, stop: Element) => void
     /** the presenter's ink, laser and blank screen, mirrored */
     tools?: ShowTools
     /** the show's motion level and its number in the session (as the presenter's slide) */
@@ -68,11 +71,14 @@
       if (e.key === 'f' || e.key === 'F') void win.document.documentElement.requestFullscreen?.()
       else onKey(e)
     }
+    const wheel = (e: WheelEvent) => onWheel?.(e, win.document.body)
     win.addEventListener('resize', onResize)
     win.addEventListener('keydown', keys)
+    win.addEventListener('wheel', wheel, { passive: true })
     return () => {
       win.removeEventListener('resize', onResize)
       win.removeEventListener('keydown', keys)
+      win.removeEventListener('wheel', wheel)
     }
   })
 </script>

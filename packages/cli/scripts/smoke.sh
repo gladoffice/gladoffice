@@ -24,7 +24,7 @@ echo "== xlsx"
 # sheet apply caches values only for formulas written in the batch, so B4 keeps its old value
 echo '[["item","qty"],["Apple",2],["Pear",3],["Total","=SUM(B2:B3)"]]' > t.json
 o create --type xlsx --from t.json --out b.xlsx --json > /dev/null
-echo '[{"op":"set_cell","sheet":"t","address":"B2","value":10}]' > x-ops.json
+echo '[{"op":"setCell","sheet":"t","address":"B2","value":10}]' > x-ops.json
 o sheet apply b.xlsx --ops x-ops.json --json > /dev/null
 o sheet read b.xlsx --json | node -e 'const r=JSON.parse(require("fs").readFileSync(0));const rows=r.detail.rows;if(rows[1][1]!==10||r.detail.formulas.B4!=="=SUM(B2:B3)")throw new Error(JSON.stringify(rows));console.log("xlsx ok:",JSON.stringify(rows))'
 o sheet check b.xlsx --json > /dev/null

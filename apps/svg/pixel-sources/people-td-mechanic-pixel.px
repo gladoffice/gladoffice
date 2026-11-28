@@ -3,7 +3,7 @@ id: people-td-mechanic-pixel
 name: Mechanic in overalls, top-down
 tags: mechanic, overalls, wrench, bun, worker, rpg
 category: people
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 6

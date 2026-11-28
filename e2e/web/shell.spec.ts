@@ -168,7 +168,7 @@ test('format bubble dots follow the last visible extension after resizing and in
     await page.setViewportSize({ width, height: 844 })
     await expect.poll(() => bubbleProblems(page)).toEqual([])
   }
-  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'ar'))
+  await page.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'ar'))
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await expect(page.locator('.card-formats')).toHaveCount(feature3d ? 26 : 24)
@@ -232,8 +232,8 @@ test('format tooltips flip and shift inside the viewport', async ({ page }) => {
   expect(shifted!.x + shifted!.width).toBeLessThanOrEqual(312)
 
   await page.evaluate(() => {
-    localStorage.setItem('gladoffice-lang', 'ar')
-    localStorage.setItem('gladoffice-theme', 'dark')
+    localStorage.setItem('gladoffice.ui.language', 'ar')
+    localStorage.setItem('gladoffice.ui.theme', 'dark')
   })
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
@@ -343,14 +343,7 @@ test('home is an immediately useful suite without accounts or external requests'
       name: 'One free office to rule them all. No account, no tracking',
     }),
   ).toBeVisible()
-  for (const name of [
-    'New Doc',
-    'New Sheet',
-    'New Slides',
-    'New PDF',
-    'New Text',
-    'New Score',
-  ])
+  for (const name of ['New Doc', 'New Sheet', 'New Slides', 'New PDF', 'New Text', 'New Score'])
     await expect(page.getByRole('link', { name: homeCardName(name) })).toBeVisible()
   await expect(
     page.getByRole('button', { name: 'Open or drop a file', exact: false }),

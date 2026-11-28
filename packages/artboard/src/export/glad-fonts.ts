@@ -67,7 +67,7 @@ export const gladFontSetting = (fonts: DocFonts | undefined): FontEmbedSetting =
     : { ...DEFAULT_FONT_EMBED_SETTING }
 
 /** Write the scope and omit settings that use every default and carry no faces. */
-export function fontsForSave(fonts: DocFonts | undefined): DocFonts | undefined {
+function fontsForSave(fonts: DocFonts | undefined): DocFonts | undefined {
   if (!fonts) return
   const { embed, families, files } = fonts
   const scope = scopeOf(fonts)
@@ -78,6 +78,12 @@ export function fontsForSave(fonts: DocFonts | undefined): DocFonts | undefined 
     ...(families ? { families } : {}),
     ...(files?.length ? { files } : {}),
   }
+}
+
+/** `documentObject`'s `fonts` entry: the field as saved, or nothing when it says nothing. */
+export function fontsEntry(fonts: DocFonts | undefined): { fonts?: DocFonts } {
+  const saved = fontsForSave(fonts)
+  return saved ? { fonts: saved } : {}
 }
 
 /** A TrueType or OpenType (CFF) face, by its first four bytes. */

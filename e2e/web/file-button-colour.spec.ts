@@ -248,7 +248,7 @@ async function settled(trigger: Locator, want: string) {
 for (const theme of ['light', 'dark'] as const)
   test(`the File button is the kind colour at rest and on hover in ${theme}`, async ({ page }) => {
     await fallbackFileApis(page)
-    await page.addInitScript((t) => localStorage.setItem('gladoffice-theme', t), theme)
+    await page.addInitScript((t) => localStorage.setItem('gladoffice.ui.theme', t), theme)
     await page.emulateMedia({ colorScheme: theme })
     // every kind is checked; the report names each one that fails and how
     const failures: string[] = []

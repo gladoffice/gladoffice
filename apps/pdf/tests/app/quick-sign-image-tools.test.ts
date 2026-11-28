@@ -188,7 +188,7 @@ describe('QuickSign image and field integration', () => {
     expect(captureVisualSignatureTarget(0, 0)).toBeNull();
     expect(historyStore.getState().past).toHaveLength(1);
     expect(viewStore.getState().tool).toBe('hand');
-    expect(JSON.parse(localStorage.getItem('otp.signatures')!)).toHaveLength(1);
+    expect(JSON.parse(localStorage.getItem('gladoffice.pdf.signatures')!)).toHaveLength(1);
   });
 
   it.each(['cancel', 'dispose', 'replace'] as const)(
@@ -221,7 +221,7 @@ describe('QuickSign image and field integration', () => {
         readAnnotations(documentStore.getState().doc!, 0).filter((a) => a.subtype === ANNOT.STAMP),
       ).toHaveLength(0);
       expect(historyStore.getState().past).toHaveLength(0);
-      expect(localStorage.getItem('otp.signatures')).toBeNull();
+      expect(localStorage.getItem('gladoffice.pdf.signatures')).toBeNull();
       expect(viewStore.getState().tool).toBe('hand');
     },
   );
@@ -259,7 +259,7 @@ describe('QuickSign image and field integration', () => {
     });
     expect(screen.getByTestId('quicksign-place')).toBeDisabled();
     expect(historyStore.getState().past).toHaveLength(0);
-    expect(localStorage.getItem('otp.signatures')).toBeNull();
+    expect(localStorage.getItem('gladoffice.pdf.signatures')).toBeNull();
     await act(async () => {
       second();
       await Promise.resolve();
@@ -294,7 +294,7 @@ describe('QuickSign image and field integration', () => {
       await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
       expect(annotationStore.getState().stamp.kind).toBe('image');
       expect(viewStore.getState().tool).toBe('stamp');
-      expect(JSON.parse(localStorage.getItem('otp.signatures')!)).toHaveLength(1);
+      expect(JSON.parse(localStorage.getItem('gladoffice.pdf.signatures')!)).toHaveLength(1);
     },
   );
 
@@ -315,6 +315,6 @@ describe('QuickSign image and field integration', () => {
     await reused.unmount();
     setup({ onClose });
     click(screen.getByRole('button', { name: t('common.remove') }));
-    expect(JSON.parse(localStorage.getItem('otp.signatures')!)).toHaveLength(0);
+    expect(JSON.parse(localStorage.getItem('gladoffice.pdf.signatures')!)).toHaveLength(0);
   });
 });

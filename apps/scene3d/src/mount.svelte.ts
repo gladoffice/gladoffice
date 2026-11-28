@@ -27,7 +27,10 @@ export async function mountEditor(
   const strings = await stringsFor(lang)
   const open = async (bytes: Uint8Array, fileName: string): Promise<SceneDocLike> => {
     try {
-      return await openDoc(bytes, fileName)
+      return await openDoc(bytes, fileName, (newer) => {
+        context.onSaveAsFirst?.()
+        context.onImportReport?.({ compat: [], items: [], newer })
+      })
     } catch (error) {
       throw new Error(
         text(strings, lang, 'cannotOpen', {

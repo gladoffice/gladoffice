@@ -3,7 +3,7 @@ id: buildings-td-watchtower-pixel
 name: Wooden watchtower
 tags: watchtower, timber, lookout, ladder, village
 category: buildings
-view: top-down
+view: top
 grid: 32x48
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

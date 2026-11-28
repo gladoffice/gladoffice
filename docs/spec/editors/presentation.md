@@ -100,8 +100,8 @@ video sizes`.
     bottom strip on a phone, whatever the window's height and however the last deck was
     left. Folding them holds for the open document only; nothing is saved in the browser.
     Designs, websites and social posts keep their remembered strip
-    (`artboard:pages-collapsed`) and videos their scenes bar
-    (`artboard:scenes-collapsed`); a deck never reads or writes either (owner decision,
+    (`gladoffice.artboard.pagesCollapsed`) and videos their scenes bar
+    (`gladoffice.video.scenesCollapsed`); a deck never reads or writes either (owner decision,
     2026-11-21; `a deck opened after the rail was folded shows the rail`,
     `folding the rail holds within the open deck`,
     `a design keeps its remembered page strip after a deck opens`);
@@ -190,8 +190,8 @@ chosen` (unit); `dragging a slide shows the insertion line and moves it there`,
     16 px (↑ grows), Home and End go to the bounds, a double-click returns to the
     default, and Escape cancels a drag.
   - Each size is kept per pane and per document kind in `localStorage`
-    (`artboard:rail-width:<kind>`, `artboard:panel-width:<kind>`,
-    `artboard:notes-height:<kind>`); a stored value is clamped, and storage that throws
+    (`gladoffice.artboard.railWidth:<kind>`, `gladoffice.artboard.panelWidth:<kind>`,
+    `gladoffice.artboard.notesHeight:<kind>`); a stored value is clamped, and storage that throws
     falls back to the default. A document that changes kind in place (a template of
     another kind) takes that kind's sizes (`a document that changes kind takes that
 kind's size, and keeps the old kind's`, `panels/Splitter.test.ts`).

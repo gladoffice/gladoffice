@@ -23,7 +23,7 @@ test('the gallery finds a template by its id in All and in its category', async 
   await findsIt(page)
 
   // in another interface language, by its g-number, in its category
-  await page.addInitScript(() => localStorage.setItem('gladoffice-lang', 'de'))
+  await page.addInitScript(() => localStorage.setItem('gladoffice.ui.language', 'de'))
   await page.goto('/#/templates?category=video&q=g35211')
   // only the hash changed: load the page again, in German
   await page.reload()

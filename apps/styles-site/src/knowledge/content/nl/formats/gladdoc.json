@@ -23,7 +23,7 @@
     },
     {
       "label": "Versie",
-      "value": "Schema 1"
+      "value": "Schema 1, minorversie 0. Een bestand dat met een nieuwere minorversie is gemaakt, wordt alleen-lezen geopend"
     },
     {
       "label": "Specificatie",
@@ -59,7 +59,8 @@
       "h2": "Het document bijhouden in git",
       "paragraphs": [
         "Kies bij Opslaan als voor **GladOffice-document (.gladdoc)**. Wil je het document bewaren als een map waarin git elk bestand apart volgt? Kies dan **GladOffice-documentmap (.gladdoc)** in Chrome, Edge of de desktopapp. Als je opnieuw opslaat, worden alleen de gewijzigde bestanden weggeschreven. De map `.git` blijft altijd ongemoeid.",
-        "Voor samenvoegen heb je alleen git nodig. Als twee bewerkingen dezelfde regel wijzigen, markeert git een conflict in het tekstbestand, net als bij code. Pas de betreffende regels aan en je kunt het document weer openen."
+        "Voor samenvoegen heb je alleen git nodig. Als twee bewerkingen dezelfde regel wijzigen, markeert git een conflict in het tekstbestand, net als bij code. Pas de betreffende regels aan en je kunt het document weer openen.",
+        "De naam van de map wordt in de map zelf niet opgeslagen. Als je de map hernoemt, verandert er dus geen enkel bestand. Met een regel in `.gitattributes` behouden de tekstbestanden op elke computer hun LF-regeleinden. Je kunt de map ook openen als Windows de regeleinden naar CRLF heeft omgezet."
       ]
     }
   ],
@@ -70,20 +71,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Behoudt alles",
-      "Opent in",
-      "Geschikt voor"
-    ],
+    "columns": ["Formaat", "Behoudt alles", "Opent in", "Geschikt voor"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "Ja",
-          "GladOffice",
-          "Een document bijhouden in git"
-        ]
+        "cells": ["Ja", "GladOffice", "Een document bijhouden in git"]
       },
       {
         "label": "DOCX",
@@ -113,10 +105,5 @@
       "a": "Nee. Met git kun je `.gladdoc`-bestanden samenvoegen zonder een merge-driver te installeren."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

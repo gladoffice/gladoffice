@@ -190,8 +190,8 @@ search uses for every kind of target: a ribbon or toolbar button, a File menu or
 dropdown row (the menu is opened first, then the row inside it is spotlit), a dialog's
 control, and a side panel's contents.
 
-- **Scrim with a cut-out:** a translucent dark scrim over the whole editor
-  (`--spotlight-scrim`, 45 % black, the same in the light and dark themes), with a rounded
+- **Scrim with a cut-out:** a translucent dark scrim over the whole app, the shell's tab
+  bar included (`--spotlight-scrim`, 45 % black, the same in the light and dark themes), with a rounded
   cut-out 4 px around the target. A field drawn by its label or button (a colour well) is
   spotlit on that label or button.
 - **Ring:** a 2 px ring in `--spotlight-ring` (the brand blue in both themes; never the
@@ -205,8 +205,14 @@ control, and a side panel's contents.
   (a menu placing itself, a panel opening, a smooth scroll) moves it with the target; a
   target that leaves the document ends it.
 - It is in the top layer (`popover="manual"`, shown after any open menu or dialog), so it
-  is drawn over menus and dialogs; one spotlight at a time.
-- The target carries `data-spotlight` while it is spotlit (for tests).
+  is drawn over menus and dialogs; one spotlight at a time. An editor in a frame draws it in
+  the outermost page of the same origin (the shell), its place offset by the frame's, so the
+  tab bar is under the scrim too; a press, key, wheel or resize there ends it as one in the
+  editor does.
+- The target carries `data-spotlight` while it is spotlit (for tests). The E2E specs record
+  the spotlight from the press that reveals the command on (`recordSpotlight`,
+  `e2e/web/helpers/command-search.ts`) and check what it drew while it showed: a loaded
+  machine's checks before it (in view, focused) can outlast its 2 s (2026-11-27).
 
 ### Narrow screens
 
@@ -216,6 +222,15 @@ phone panel sheet and its bottom tabs, a top bar that scrolls sideways, a panel 
 scrolls. Showing a command opens whatever holds it (the More menu, the drawer, the sheet
 on the right tab), scrolls it into view within every scrolling part around it, and then
 spotlights it, as on a wide screen.
+
+The artboard's status bar (owner, 2026-11-27): its view buttons (Slide Master, Outline view,
+Reading View and Slide Sorter in a deck; Stage in a deck and on a website page) are one group
+of the shared toolbar (`ToolbarOverflow`). On a phone (below 40rem) the group's row is only
+as wide as its More (…) button, so every view folds into More at the bar's right end, its menu
+opening upwards, each row with the button's name and command id; from 40rem the buttons show
+as before. Command search finds them there: More opens and the row is spotlit. Test (phone,
+390 × 844): `phone: Slides and Website & App: the status bar's views fold into More and the
+search shows Slide Sorter and Stage there` (`e2e/web/command-search-spotlight.spec.ts`).
 
 ## The index and the adapters
 
@@ -278,7 +293,10 @@ spotlights it, as on a wide screen.
   items are not commands: each template, picture, icon, shape, line preset, font pairing,
   upload, layer row, comment, effect row and style option. `panels/commands.test.ts` fails when
   a `data-command` in a panel's markup is neither in the list nor a library item, or a listed
-  id is drawn by no panel. The transition's and camera's None are value pickers (`data-picker`): no Run.
+  id is drawn by no panel. The transition's and camera's None are value pickers (`data-picker`): no Run. Delete comment and
+  Delete template (owner, 2026-11-27) are each row's own button: the search shows the first
+  row's, and as they delete without asking they have no Run. The Draw panel's pen widths are
+  named "Thickness 4 px" (Thickness and {width} px, `penWidthName`).
 - **Menu buttons' rows** (owner, 2026-11-23): a menu button whose menu's rows are the
   commands, not the button (a image editor rail group with more than one tool, the zoom
   group's Zoom in the image editor and SVG Vector) carries `aria-haspopup="menu"` and no
@@ -342,8 +360,7 @@ and the adapter read, and a reveal that opens the Pages panel and the menu on a 
 image); the 3D picture group (3D is off) is not listed. In the artboard side panels, the
 motion pickers and parameters (`panels/motion/`), the shape grid, the WordArt gallery, the 3D
 model insert, the motion policy, an effect's trigger and sequence, the Design panel's style
-options and colours and the Draw panel's pen colours and widths carry no ids yet; the
-spotlight covers the editor frame, not the shell's tab bar above it.
+options and colours and the Draw panel's pen colours carry no ids yet.
 
 ## Search quality
 
@@ -358,13 +375,39 @@ spotlight covers the editor frame, not the shell's tab bar above it.
 - **Normalisation:** lower case, Unicode compatibility forms (full-width Latin), Latin,
   Greek, Cyrillic and Arabic diacritics dropped (accent-insensitive), punctuation as spaces,
   the trailing "…" dropped. Japanese voiced marks stay.
-- **Ranking**, best first: exact match; prefix of the whole name; every query word a prefix
-  of a word of the name in order (word prefix); substring (CJK has no spaces, so this is how
-  Chinese and Japanese match); a fuzzy subsequence whose first letter starts a word and
-  which skips at most one and a half letters per query letter, scored down by the skips. The name in the interface language counts a little more than the English
-  name, and either more than an alias. Recently used results get a small boost (the last
-  eight per editor, kept in `localStorage` where it is available). Ties keep the editor's
-  order. At most 50 rows show.
+- **Ranking:** below (Ranking). At most 50 rows show.
+
+## Ranking
+
+Owner decision, 2026-11-27: one simple, predictable ranking, the same in every editor, by one
+shared implementation (`packages/i18n/src/search-rank.ts`, `@gladoffice/i18n/search-rank`, also used by the template and library
+searches); no editor sorts its own results. Matching ignores case and diacritics (Normalisation
+above), in the interface language plus the English names and aliases.
+
+1. **Exact:** the command's name is the query; then one whose other text (its English name,
+   an alias) is the query.
+2. **Prefix:** the name starts with the query.
+3. **Word starts:** every query word starts a word of the name, in any order.
+4. **All words:** every query word appears in the name, the English name, the aliases or the
+   menu path; hits all in the name come before hits that need the other texts.
+5. **Partial**, only when nothing matched 1–4: the commands matching some of the query
+   words, more words first. There is no fuzzy letter-skipping.
+
+Stop words (the, a, of, and… of the interface language and English) are not required words
+in 3–5; a query of stop words alone still searches for them. Chinese, Japanese and Thai have no
+spaces: a query matches inside the name (4). Ties: a command available now before a disabled
+one, then the shorter name, then the editor's own menu and ribbon order. With an empty field
+the recently used commands come first (the last eight per editor, kept in `localStorage`
+where it is available), then the rest in the editor's order; a typed query is not boosted by
+recent use.
+
+Tests: `search-rank` tier tests (`packages/i18n/tests/search-rank.test.ts`), the command
+index's (`packages/ui/tests/command-search-match.test.ts`), and in each editor family's own
+command search test (Docs, Sheets, the artboard, SVG Vector, Music, Code & Text, Audio, PDF,
+Image), over its live commands, a well-known command ranks first for its exact name
+(`expectRanksFirst`, `packages/ui/tests/command-guard.ts`): Bold, Freeze Top Row, Export,
+Snap, Metronome, Wrap lines, Reverb, Rotate Right 90°, Crop. Stop words leave out "as", which
+names commands (Save as, Export as).
 
 ## Strings
 
@@ -403,7 +446,10 @@ Unit and component tests:
   `the spotlight lasts about 2 s, then fades out`, `the spotlight ends at once on <event>`
   (pointer down, key, wheel, resize), `with reduced motion the spotlight is steady for the same
 time and ends without a fade`, `the spotlight follows the target when the layout moves it, and
-one spotlight shows at a time` (`packages/ui/tests/spotlight.test.ts`)
+one spotlight shows at a time`, `the spotlight of a control in an editor frame covers the page
+around the frame too, and a press there ends it` (`packages/ui/tests/spotlight.test.ts`)
+- `pen widths are named by their thickness, and a row's Delete is listed without Run`
+  (`packages/artboard/src/components/command-search.test.ts`)
 - `the reset weighs nothing, so a shared component keeps its own look`
   (`packages/artboard/src/styles.test.ts`: the popover was drawn bare in the artboard
   editors, whose reset outweighed its classes)

@@ -4,8 +4,12 @@
   import { untrack } from 'svelte'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import type { ParamValue } from '../../animation/registry'
-  import type { TransitionEffect } from '../../types'
+  import type { Page, TransitionEffect } from '../../types'
   import { planVideo, videoAt } from '../../export/video/plan'
+  import { perspectiveOf, planeMatrix, stageDrive } from '../../export/video/stage-frames'
+  import type { PlaneShot } from '../../stage/kind'
+  import { stageStops } from '../../stage/edit'
+  import PageRenderer from '../canvas/PageRenderer.svelte'
   import { createSoundPlayer } from '../../sound/player'
   import { documentSounds, nearSounds, stepSounds } from '../../sound/sounds'
   import { editor, VIDEO_FIT_MARGIN } from '../../store/editorStore.svelte'
@@ -49,6 +53,78 @@
   const under = $derived(
     moment?.previous ? layer(moment.previous.index, moment.previous.local) : null,
   )
+  /**
+   * a video's continuous stage (docs/spec/slides-stage.md, 2.7), drawn as the export draws it:
+   * the scenes' fills, the live layer at the playhead's driver, then the scenes, laid out in
+   * a move by the kind's planes; reduced motion cuts, a phone draws the light mode
+   */
+  const media = (query: string) => typeof matchMedia === 'function' && matchMedia(query).matches
+  const reduced = media('(prefers-reduced-motion: reduce)')
+  const light = media('(max-width: 639px)')
+  const vs = $derived(plan.stage)
+  const stops = $derived(vs ? stageStops(doc) : [])
+  const drive = $derived(
+    vs && moment
+      ? stageDrive(
+          vs,
+          plan.pages.map((p) => p.stop),
+          moment,
+          reduced,
+        )
+      : null,
+  )
+  /** in a move (not cut): the scene before is drawn too */
+  const moving = $derived(!!drive && !!moment?.move && !reduced && drive.u < 1)
+  let planesOf = $state.raw<((t: number) => PlaneShot[]) | null>(null)
+  $effect(() => {
+    const v = vs
+    if (!v) return
+    let live = true
+    void import('../../export/video/stage')
+      .then((m) => m.stagePlanes(v))
+      .then((f) => live && (planesOf = f))
+    return () => {
+      live = false
+    }
+  })
+  /** each drawn scene's place in a move: the export's matrix of its plane, by plan index */
+  const placed = $derived.by(() => {
+    if (!vs || !drive || !moving || !moment?.move || !planesOf) return null
+    const { from, to } = moment.move
+    const byStop = new Map(planesOf(drive.t).map((p) => [p.index, p]))
+    const at = (stop: number) => {
+      const p = byStop.get(stop)
+      if (!p) return { transform: 'none', opacity: 0, z: 0 }
+      const [a, b, c, d, e, f] = planeMatrix(p.transform, doc.width, doc.height, perspectiveOf(vs))
+      return {
+        transform: `matrix(${a}, ${b}, ${c}, ${d}, ${e * scale}, ${f * scale})`,
+        opacity: Math.min(1, Math.max(0, p.opacity)),
+        z: p.z,
+      }
+    }
+    return { under: at(from), shown: at(to) }
+  })
+  /**
+   * a scene over the stage without its fill, and its fill alone under the stage: one object
+   * per page, so a frame that moves the playhead draws no page anew
+   */
+  const bares = new WeakMap<Page, Page>()
+  const fills = new WeakMap<Page, Page>()
+  const once = (cache: WeakMap<Page, Page>, page: Page, make: () => Page) => {
+    let out = cache.get(page)
+    if (!out) cache.set(page, (out = make()))
+    return out
+  }
+  const bare = (page: Page): Page =>
+    vs
+      ? once(bares, page, () => ({
+          ...page,
+          background: 'transparent',
+          backgroundImage: undefined,
+        }))
+      : page
+  const fillOf = (page: Page): Page => once(fills, page, () => ({ ...page, elements: [] }))
+
   /** the transition placed at the moment, paused there (set again on every frame it plays) */
   const animation = $derived.by(() => {
     const tr = moment?.transition
@@ -178,10 +254,38 @@
     <div class="screen" style:width="{doc.width * scale}px" style:height="{shown.height * scale}px">
       {#if bloomSvg}{@html trustedHtml(bloomSvg)}{/if}
       <div class="graded" style:filter={sceneFilter}>
-        {#if under}
+        {#if vs && drive}
+          <!-- the stage: the scenes' fills, then the live layer (slides-stage.md, 2.7) -->
+          <div
+            class="stage-under"
+            style:width="{doc.width}px"
+            style:height="{doc.height}px"
+            style:transform="scale({scale})"
+          >
+            {#each moving && under ? [under, shown] : [shown] as fill, i (fill.page.id)}
+              <div class="stage-fill" style:opacity={i === 1 ? drive.u : 1}>
+                <PageRenderer
+                  page={fillOf(fill.page)}
+                  width={doc.width}
+                  height={fill.height}
+                  number={fill.planned.index + 1}
+                />
+              </div>
+            {/each}
+            <!-- loaded only for a video with a stage (slides-stage.md, 7) -->
+            {#await import('../canvas/StageBackdrop.svelte') then { default: StageBackdrop }}
+              <StageBackdrop
+                shot={{ stage: vs.stage, stops, t: drive.t, mode: 'show', light, moving }}
+                width={doc.width}
+                height={doc.height}
+              />
+            {/await}
+          </div>
+        {/if}
+        {#if under && (!vs || moving)}
           {#key under.page.id}
             <StageScene
-              page={under.page}
+              page={bare(under.page)}
               timeline={under.planned.timeline}
               width={doc.width}
               height={under.height}
@@ -189,12 +293,13 @@
               local={under.local}
               playing={timeline.playing}
               number={under.planned.index + 1}
+              plane={placed?.under}
             />
           {/key}
         {/if}
         {#key shown.page.id}
           <StageScene
-            page={shown.page}
+            page={bare(shown.page)}
             timeline={shown.planned.timeline}
             width={doc.width}
             height={shown.height}
@@ -203,6 +308,7 @@
             playing={timeline.playing}
             number={shown.planned.index + 1}
             {animation}
+            plane={placed?.shown}
           />
         {/key}
       </div>
@@ -233,6 +339,14 @@
   .graded {
     position: absolute;
     inset: 0;
+  }
+
+  .stage-under,
+  .stage-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
   }
 
   .screen {

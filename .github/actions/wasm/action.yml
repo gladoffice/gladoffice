@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# The spreadsheet engine's WASM and the locked crate sources the web build's notices read
+# The spreadsheet engine's and the image tracer's WASM and the locked crate sources the web build's notices read
 # (docs/testing/ci.md, Caches): the Rust toolchain; the generated WASM
 # (packages/xlsx-wasm/generated) cached on the hash of its Rust sources, so a run compiles
 # it only when they change; the wasm-bindgen-cli 0.2.114 binary cached on its version; the
@@ -32,13 +32,16 @@ runs:
         workspaces: |
           apps/sheets/native/xlsx-engine
           packages/xlsx-wasm/rust
+          packages/trace-wasm/rust
           tools/mp3-wasm
     - name: Built WASM cache
       id: wasm
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: packages/xlsx-wasm/generated
-        key: xlsx-wasm-${{ runner.os }}-${{ hashFiles('packages/xlsx-wasm/rust/**', 'packages/xlsx-wasm/vendor/**', 'apps/sheets/native/xlsx-engine/**', 'packages/xlsx-wasm/scripts/build.mjs', '!packages/xlsx-wasm/rust/target/**', '!apps/sheets/native/xlsx-engine/target/**') }}
+        path: |
+          packages/xlsx-wasm/generated
+          packages/trace-wasm/generated
+        key: wasm-${{ runner.os }}-${{ hashFiles('packages/xlsx-wasm/rust/**', 'packages/xlsx-wasm/vendor/**', 'apps/sheets/native/xlsx-engine/**', 'packages/xlsx-wasm/scripts/build.mjs', 'packages/trace-wasm/rust/**', 'packages/trace-wasm/vendor/**', 'packages/trace-wasm/scripts/build.mjs', '!packages/xlsx-wasm/rust/target/**', '!packages/trace-wasm/rust/target/**', '!apps/sheets/native/xlsx-engine/target/**') }}
     - name: WASM bindings generator cache
       if: steps.wasm.outputs.cache-hit != 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -52,7 +55,7 @@ runs:
         if [ "$(wasm-bindgen --version 2>/dev/null)" != "wasm-bindgen 0.2.114" ]; then
           cargo install wasm-bindgen-cli --version 0.2.114 --locked
         fi
-    - name: Build spreadsheet engine
+    - name: Build spreadsheet engine and image tracer
       if: steps.wasm.outputs.cache-hit != 'true'
       shell: bash
       run: bun run build:wasm
@@ -62,3 +65,4 @@ runs:
       run: |
         cargo fetch --locked --manifest-path packages/xlsx-wasm/rust/Cargo.toml
         cargo fetch --locked --manifest-path tools/mp3-wasm/Cargo.toml
+        cargo fetch --locked --manifest-path packages/trace-wasm/rust/Cargo.toml

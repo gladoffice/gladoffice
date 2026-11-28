@@ -3,7 +3,7 @@ id: nature-td-tree-fruit-pixel
 name: Fruit tree
 tags: fruit, tree, canopy, orchard, branches
 category: nature
-view: top-down
+view: top
 grid: 32x32
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

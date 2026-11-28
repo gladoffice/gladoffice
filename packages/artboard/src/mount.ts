@@ -800,6 +800,7 @@ export async function mountEditor(
       // a template's music still on its way joins first: an export is never silent for it
       await templateMusicReady()
       const doc = editor.documentNow
+      const kind = resolveKind(doc)
       const name = safeFileName(doc.name)
       let blob: Blob
       let file = `${name}.${format}`
@@ -811,7 +812,7 @@ export async function mountEditor(
       ].includes(format)
         ? await retryDocumentFonts(doc)
         : []
-      // the fonts an SVG or HTML export could not embed (the dialog's notice)
+      // the fonts an SVG, HTML or Astro export could not embed (the dialog's notice)
       let notEmbedded: string[] = []
       const onMissingFonts = (families: string[]) => (notEmbedded = families)
       // what an animated export kept still or left out (the dialog's toast)
@@ -861,7 +862,15 @@ export async function mountEditor(
       else if (format === 'html')
         ({ blob, file } = await (
           await dialog()
-        ).htmlExport(doc, name, resolveKind(doc), {
+        ).htmlExport(doc, name, kind, {
+          uiLang: htmlLang(locale.current),
+          onMissingFonts,
+          loadScheme: () => editor.loadScheme(),
+        }))
+      else if (format === 'astro' && (kind === 'site' || kind === 'app'))
+        ({ blob, file } = await (
+          await dialog()
+        ).astroExport(doc, name, kind, {
           uiLang: htmlLang(locale.current),
           onMissingFonts,
           loadScheme: () => editor.loadScheme(),
@@ -873,7 +882,7 @@ export async function mountEditor(
         format === 'apng' ||
         format === 'webp'
       ) {
-        if (!playsAsVideo(resolveKind(doc))) throw new Error(`Unknown export format: ${format}`)
+        if (!playsAsVideo(kind)) throw new Error(`Unknown export format: ${format}`)
         ;({ blob, file } = await (
           await dialog()
         ).motionExport(
@@ -883,7 +892,7 @@ export async function mountEditor(
           exportSettingsFor(format === 'mp4' || format === 'webm' ? 'video' : 'gif', settings),
           onProgress,
         ))
-      } else if (format === 'hyperframes' && playsAsVideo(resolveKind(doc))) {
+      } else if (format === 'hyperframes' && playsAsVideo(kind)) {
         // the Export dialog's HyperFrames (docs/spec/video.md, 5)
         const { exportHyperFrames } = await import('./export/hyperframes')
         const out = await exportHyperFrames(doc, { uiLang: htmlLang(locale.current) })
@@ -895,7 +904,7 @@ export async function mountEditor(
           motionNotice = t('Exported. Some motion stays at its end state: {elements}', {
             elements: kept.join(', '),
           })
-      } else if (format === 'remotion' && resolveKind(doc) === 'video') {
+      } else if (format === 'remotion' && kind === 'video') {
         // the Export dialog's Remotion project (docs/spec/video.md, 13)
         const out = await (await import('./export/remotion')).exportRemotion(doc)
         ;({ blob } = out)
@@ -908,7 +917,7 @@ export async function mountEditor(
           })
       } else if (format === 'glad' && source) {
         blob = new Blob([(await gladBytes(doc)) as BlobPart], { type: GLADOFFICE_MIME })
-      } else if (format === 'handouts' && resolveKind(doc) === 'deck') {
+      } else if (format === 'handouts' && kind === 'deck') {
         blob = await (
           await import('./export/handouts')
         ).exportHandouts(doc, { label: (n) => t('Slide {n}', { n }), onProgress })
@@ -917,7 +926,7 @@ export async function mountEditor(
         const { pptxDocument } = await import('./export/pptx-pages')
         const { bytes } = await toPptx(pptxDocument(doc))
         blob = new Blob([bytes.slice()], { type: PPTX_MIME })
-      } else if (format === 'docx' && resolveKind(doc) === 'design') {
+      } else if (format === 'docx' && kind === 'design') {
         // the document's fonts first (docs/spec/design-docx-export.md)
         await ensureDocumentFonts(doc)
         blob = await (await import('./export/docx')).exportDocx(doc, { onProgress })

@@ -197,7 +197,7 @@ and sharing data of Search engines, below.
   behaviour to `/zh/about`. It is rendered at build time by the static pages' own renderer
   (`siteChrome`, `apps/web/config/site-pages.ts`, run by `scripts/data.ts` into
   `.cache/chrome.json`), and the static pages' own inline scripts: the theme script (the reveal from the
-  toggle, the choice in `localStorage['gladoffice-theme']`, shared with the app and its
+  toggle, the choice in `localStorage['gladoffice.ui.theme']`, shared with the app and its
   static pages on this origin) and the language menu. The Download & storage icon is a link
   to the app's `/#/install` (shell.md, Install › Address). Its CSS is the app's `tokens.css`, `topbar.css`,
   `dialog.css` and the static pages' `site/chrome.css` and `packages/ui/src/wordmark.css` (the brand
@@ -269,7 +269,7 @@ and sharing data of Search engines, below.
     through. A menu is a `var(--surface)` panel with a border and `--shadow-menu`, no
     `backdrop-filter`, opacity 1 once open, in both schemes. Acceptance
     (`e2e/styles-site/knowledge.spec.ts`): `every top-bar dropdown is a solid panel, in both
-    themes, with or without today's theme sheet`.
+themes, with or without today's theme sheet`.
 - **Footer** (owner decision, 2026-11-02). Every page, 404 included, ends with the main
   site's footer (shell.md, Site footer): the GladOffice logo with its wordmark (to the main
   site's home, `/`), Styles (`aria-current="page"` on every page of the style site), Knowledge, About,
@@ -341,13 +341,13 @@ and sharing data of Search engines, below.
 another word for it`, `exact hits rank above synonym hits`, `the synonyms file keeps only the
 concepts that can matter for styles`; with the real data (`tests/style-words.test.ts`): `the Chinese for funny finds
 rage-comic on the Chinese pages, and the Chinese for humor finds it through the lexicon`. Sizes on 2026-11-09
-(gzip): 3.9 KB of synonyms on the English pages (only the English terms of styles and looks
-beyond their names), 66–106 KB on the others (3,700–4,700 concepts), beside an index of
-110–290 KB. Since 2026-11-10 English has a synonym table of its own, the lexicon's `en.json`
-(template-semantics.md, Search in every language, Synonym groups): "hilarious", "amusing",
-"goofy" and "wacky" find a style whose words say only "humorous", "comedic" or "silly"
-(`an English synonym finds a style whose words say only another word for it`,
-`tests/style-words.test.ts`). On a style page it sits in the top
+  (gzip): 3.9 KB of synonyms on the English pages (only the English terms of styles and looks
+  beyond their names), 66–106 KB on the others (3,700–4,700 concepts), beside an index of
+  110–290 KB. Since 2026-11-10 English has a synonym table of its own, the lexicon's `en.json`
+  (template-semantics.md, Search in every language, Synonym groups): "hilarious", "amusing",
+  "goofy" and "wacky" find a style whose words say only "humorous", "comedic" or "silly"
+  (`an English synonym finds a style whose words say only another word for it`,
+  `tests/style-words.test.ts`). On a style page it sits in the top
   bar; Enter opens the first match. On Home the browser's own search box takes its place;
   without JavaScript the bar's form sends `?q=` to Home, which the browser reads.
 - **Style page** (`/styles/<style-id>`): a breadcrumb (family › sub-category › the style),
@@ -379,13 +379,9 @@ beyond their names), 66–106 KB on the others (3,700–4,700 concepts), beside 
     flyer, résumé, invitation, infographic, poster, business card, certificate, social post
     and story, each labelled by its name (`formatPresentation`…; the app's own names of its
     template categories). Each button's accessible name and tooltip say it in full, "Start a new poster in
-    <style> in GladOffice" (`startPoster`…, `{style}` the style's name in the page language),
+    `<style>` in GladOffice" (`startPoster`…, `{style}` the style's name in the page language),
     with "(opens in a new tab)" for screen readers. The buttons wrap, take the style's colours
     and radius, and fill with the text colour on hover.
-    
-    
-    
-    
 
   - _Contents_ (owner decision, 2026-11-03). The page lists its sections: "On this page"
     (`tocLabel`) over **Intro** (`tocIntro`, a link to `#top`, the top of the page), then
@@ -512,7 +508,7 @@ beyond their names), 66–106 KB on the others (3,700–4,700 concepts), beside 
 composing, copying and restoring an image prompt`; `tests/i18n.test.ts`: `every site
 language names the Image prompt choice`, `every site language names the Video prompt
 choice` (`promptKindVideo`, translated by Sonnet, Traditional Chinese generated);
-`tests/prompt-video.test.ts`: `Made for Video composes the video prompt with the page
+      `tests/prompt-video.test.ts`: `Made for Video composes the video prompt with the page
 controls`.
     - _Include example links for the AI to study_ (owner decision, 2026-11-02): a checkbox,
       on by default (the page's own text has the links too). It ends the prompt with
@@ -565,7 +561,7 @@ only once the prompt carries the guide, and an earlier edit is kept`. _Short des
       fixed version; translated with the guide (the guide file's `review`), else in English.
       Acceptance (unit, `tests/prompt-short-guide.test.ts`):
       `the prompt ends with the full design guide, or with the design rules when the short
-      guide is checked`, `either guide ends with the request to render, review and fix`.
+guide is checked`, `either guide ends with the request to render, review and fix`.
       _Video motion guide_ (owner decision, 2026-11-18: every video uses the latest motion
       guide): with Made for Video, the prompt ends with the design guide (or the short rules)
       and then the video motion guide in its tool-neutral form (`VIDEO_MOTION_NEUTRAL`, no
@@ -580,17 +576,17 @@ only once the prompt carries the guide, and an earlier edit is kept`. _Short des
       git-ignored); a language without it gets the English under the English heading. Both
       are dynamic imports made only for Video. Acceptance (unit,
       `tests/prompt-video.test.ts`): `Made for Video ends with the design guide, then the
-      motion guide and the review request`; `tests/prompt-guide-translations.test.ts`: `the
-      motion guide follows the prompt language where translated, else English`; E2E
+motion guide and the review request`; `tests/prompt-guide-translations.test.ts`: `the
+motion guide follows the prompt language where translated, else English`; E2E
       (`e2e/styles-site/prompt-video.spec.ts`): `Made for Video ends the prompt with the
-      tool-neutral motion guide and the review request`.
+tool-neutral motion guide and the review request`.
     - _Remembered options_ (owner decision, 2026-11-09): the box remembers the reader's last
       Language, Made for, Fonts, example-links and short-guide choices in this browser
-      (`localStorage['gladoffice-style-prompt']`, read and written in try/catch, ignored when
+      (`localStorage['gladoffice.styles.promptOptions']`, read and written in try/catch, ignored when
       unreadable or holding unknown values) and opens every style page's prompt with them;
       untouched, a page starts as before (the page's language, Any, GladOffice fonts, links
       on, the full guide). Acceptance (unit, `tests/prompt-options-memory.test.ts`): `the
-      prompt box opens with the options chosen last time`.
+prompt box opens with the options chosen last time`.
     - _Fonts_ (owner decision, 2026-11-02): a select beside Made for, "Link GladOffice fonts"
       (the default; the page's own text has it), "Link Google Fonts" or "Download font
       files". It adds the prompt's Fonts section (stylepick.md 8.1, Fonts) after Type, with
@@ -611,7 +607,7 @@ the picker's and its similar styles the picker's` (with the default Fonts sectio
       own; the other languages are translated by Sol (2026-11-03). Acceptance:
       `the prompt note is in every language, the Chinese the owner's own` (unit,
       `tests/i18n.test.ts`) and `a style page's prompt box ends with the note in its
-      language` (build).
+language` (build).
     - _Size_ (owner decision, 2026-11-11): a small muted count among the actions, before
       Restore and Copy, of the text as it now stands, edits included, updated on every input:
       its size in KB (UTF-8 bytes / 1,024, one decimal) and an estimated number of tokens,
@@ -669,8 +665,8 @@ style picker (editors/design-styles.md, Style picker), with the same filters and
   no randomness, and the same in every language. Home, the family pages and the sub-category
   pages list them so, the static (no-JS) pages as the browser; the list has no family headings
   (the families mix in this order). Acceptance (`tests/browse.test.ts`): `the default order
-  lets the families and their sub-categories take turns, each by number of templates, ties by
-  id A to Z`.
+lets the families and their sub-categories take turns, each by number of templates, ties by
+id A to Z`.
   A pager (Previous, page numbers, Next) under the list; changing a filter or the query goes
   back to page 1.
 - **The address.** Every filter has its own query parameter, by stable id, never a label:
@@ -742,7 +738,7 @@ style picker (editors/design-styles.md, Style picker), with the same filters and
 
 Owner decision, 2026-11-03: the visitor's favourite styles are one list for the app and the
 style site, which share an origin in production (`gladoffice.com/`,
-`gladoffice.com/styles/`): `localStorage['gladoffice-style-favourites']`, a JSON array of
+`gladoffice.com/styles/`): `localStorage['gladoffice.styles.favourites']`, a JSON array of
 style ids, newest first (`@gladoffice/ui/style-favourites`; editors.md, Favourites shared with
 the style site). A style favourited in the app's gallery is one here and the other way round.
 
@@ -781,7 +777,7 @@ kind; stylepick.md 8.1, 5.10) becomes CSS variables on that page (`--s-ground`, 
 `--s-font-display`, `--s-font-body`, `--s-radius`, `--s-border`, `--s-shadow`). All site CSS
 is written against these variables, with `tokens.css` as the fallback; no component has a
 raw colour. The light set applies in light mode and the dark set in dark mode (the system's,
-or the choice saved in this origin's `localStorage['gladoffice-theme']` by the page's toggle).
+or the choice saved in this origin's `localStorage['gladoffice.ui.theme']` by the page's toggle).
 Text colours are checked at build time against their grounds (4.5:1 for text, 3:1 for large
 text and accents) and nudged toward the text end until they pass.
 
@@ -838,9 +834,9 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
     - _every pair is readable_ (WCAG AA): text and muted 4.5:1 on the ground and the surface;
       primary and accent 4.5:1 on the ground (links are body text, and buttons put the
       ground's colour on them) and 3:1 on the surface; the second accent 3:1 on the ground.
-    A colour already in range keeps its exact value. Style pages keep `readable` (text and
-    muted 4.5:1 on ground and surface, primary and accent 3:1 on the ground): their palettes
-    are designed for a page;
+      A colour already in range keeps its exact value. Style pages keep `readable` (text and
+      muted 4.5:1 on ground and surface, primary and accent 3:1 on the ground): their palettes
+      are designed for a page;
   - _fonts_: the heading face is the family and weight most used (by characters) by its
     title, heading, brand, stat and quote texts, the body face that of every other text; a
     family the font site does not host falls back to the style's face, then to the system's;
@@ -917,7 +913,7 @@ is small and adds the render-blocking theme stylesheet before the body`
   left in. The site is rebuilt with every deploy; a build left a year and more old shows only
   the fixed-date occasions until the next.
 - **The visitor's choice** (owner decisions, 2026-11-01): one choice for the whole site, in
-  `localStorage['gladoffice-styles-occasion']`: absent, today's template (the day's occasion,
+  `localStorage['gladoffice.styles.occasion']`: absent, today's template (the day's occasion,
   above); `none`, the default look; `<occasion id>|<YYYY-MM-DD>`, an occasion chosen and the
   calendar day it was chosen from (the day is left empty when the choice came from an
   address). Choosing today's own occasion in the calendar is going back to today's template: the
@@ -1254,7 +1250,7 @@ Owner decision, 2026-10-31 (architecture.md, Site metadata):
 ## Theme, layout and brand
 
 Light and dark follow the system until the reader chooses with the top bar's theme switch
-(stored in `localStorage['gladoffice-theme']`, shared with the app and the static pages on
+(stored in `localStorage['gladoffice.ui.theme']`, shared with the app and the static pages on
 this origin, and set before the first paint by the static pages' theme script, in
 try/catch). Pages read well from 320 px wide, every button and link has
 a pointer cursor, and the brand is GladOffice: internal project names never appear.

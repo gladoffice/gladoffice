@@ -90,6 +90,7 @@
           <button
             type="button"
             aria-label={t('Delete template')}
+            data-command="panel.templates.Delete template"
             title={t('Delete template')}
             onclick={() => void deleteMyTemplate(storage, template.id)}
             class="delete"

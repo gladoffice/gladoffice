@@ -57,8 +57,8 @@ it.each([false, true] as const)(
         await f.execute({
           summary: 'Update loaded cell',
           operations: [
-            { op: 'set_cell', sheetId: 'data', address: 'A30', value: 701 },
-            { op: 'format_range', sheetId: 'data', range: 'A30', format: { bold: true } },
+            { op: 'setCell', sheetId: 'data', address: 'A30', value: 701 },
+            { op: 'formatRange', sheetId: 'data', range: 'A30', format: { bold: true } },
           ],
         }),
       )

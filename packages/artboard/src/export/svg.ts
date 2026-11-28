@@ -90,6 +90,8 @@ interface SvgOptions {
   fonts?: EmbeddedFont[]
   /** the page's number, for slide number fields */
   pageNumber?: number
+  /** the prefix of every id the SVG defines; absent `p<page number>-` */
+  prefix?: string
 }
 
 const n = (v: number) => String(Math.round(v * 100) / 100)
@@ -858,7 +860,7 @@ export function pageToSvg(doc: ArtboardDocument, pageIndex: number, opts: SvgOpt
   const page = doc.pages[pageIndex]
   const w = doc.width
   const h = pageHeight(doc, page)
-  const defs = new Defs(`p${pageIndex + 1}-`)
+  const defs = new Defs(opts.prefix ?? `p${pageIndex + 1}-`)
   const background =
     `<rect width="${n(w)}" height="${n(h)}" fill="${paint(defs, page.background, { w, h })}"/>` +
     backgroundImageSvg(defs, page.backgroundImage, w, h)

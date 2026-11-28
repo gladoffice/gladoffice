@@ -46,6 +46,7 @@ packages/templates/src/index.json
 packages/templates/src/catalog/
 packages/templates/src/search/
 packages/templates/src/layout/
+packages/templates/src/library/
 packages/templates/src/shelf.json
 packages/templates/src/featured.json
 

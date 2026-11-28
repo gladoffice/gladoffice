@@ -23,7 +23,7 @@
     },
     {
       "label": "Versi",
-      "value": "Skema 1"
+      "value": "Skema 1, versi minor 0. Fail yang dibuat dengan versi minor yang lebih baharu dibuka dalam mod baca sahaja."
     },
     {
       "label": "Spesifikasi",
@@ -59,7 +59,8 @@
       "h2": "Menyimpan dokumen dalam git",
       "paragraphs": [
         "Dalam menu Simpan Sebagai, pilih **Dokumen GladOffice (.gladdoc)** untuk menyimpan dokumen. Untuk menyimpannya sebagai folder supaya git dapat menjejaki setiap fail, pilih **Folder dokumen GladOffice (.gladdoc)** dalam Chrome, Edge atau aplikasi desktop. Apabila anda menyimpan dokumen itu lagi, hanya fail yang berubah akan ditulis. Aplikasi tidak akan mengubah `.git`.",
-        "Anda boleh menggabungkan suntingan dengan git sahaja. Jika dua suntingan melibatkan baris yang sama, git menandakan konflik dalam fail teks seperti dalam kod. Betulkan baris yang ditandakan supaya dokumen dapat dibuka semula."
+        "Anda boleh menggabungkan suntingan dengan git sahaja. Jika dua suntingan melibatkan baris yang sama, git menandakan konflik dalam fail teks seperti dalam kod. Betulkan baris yang ditandakan supaya dokumen dapat dibuka semula.",
+        "Nama folder tidak disimpan di dalamnya. Jadi, menukar nama folder tidak mengubah sebarang fail. Satu baris dalam `.gitattributes` memastikan fail teks menggunakan LF sebagai penamat baris pada setiap komputer. Folder itu masih boleh dibuka walaupun Windows menukar penamat baris dalam failnya kepada CRLF."
       ]
     }
   ],
@@ -70,28 +71,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Mengekalkan semua kandungan",
-      "Boleh dibuka dalam",
-      "Sesuai untuk"
-    ],
+    "columns": ["Format", "Mengekalkan semua kandungan", "Boleh dibuka dalam", "Sesuai untuk"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "Ya",
-          "GladOffice",
-          "Dokumen yang disimpan dalam git"
-        ]
+        "cells": ["Ya", "GladOffice", "Dokumen yang disimpan dalam git"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "Ya",
-          "Word dan kebanyakan aplikasi dokumen",
-          "Berkongsi dokumen untuk disunting"
-        ]
+        "cells": ["Ya", "Word dan kebanyakan aplikasi dokumen", "Berkongsi dokumen untuk disunting"]
       },
       {
         "label": "Markdown",
@@ -113,10 +101,5 @@
       "a": "Tidak. Anda boleh menggabungkan fail `.gladdoc` dengan git sahaja tanpa memasang pemacu penggabungan."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

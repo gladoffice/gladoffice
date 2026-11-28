@@ -5,7 +5,11 @@ import { resolve } from 'node:path'
 import { fireEvent } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { commandlessControls, type GuardException } from '../../../packages/ui/tests/command-guard'
+import {
+  commandlessControls,
+  expectRanksFirst,
+  type GuardException,
+} from '../../../packages/ui/tests/command-guard'
 import { bone, makeProject, rect } from './bones/testing'
 import { source } from './command-search'
 import { mountApp, stubCanvasLayout } from './hooks/test/app-testing'
@@ -85,6 +89,8 @@ describe('command search', () => {
   it('svg: every searchable command can be located in the UI', async () => {
     const { search, view } = await mount()
     const commands = await search.commands()
+    // docs/spec/command-search.md, Ranking: a well-known command ranks first for its exact name
+    expectRanksFirst(commands, 'Snap', 'svg.view.snap')
     const ids = commands.map((command) => command.id)
     expect(new Set(ids).size).toBe(ids.length)
     // the menus, the tools, the inspector, the transport, the zoom controls and key-only rows
@@ -162,6 +168,7 @@ describe('command search', () => {
       'svg.edit.sendToBack',
       'svg.edit.simplifyPath',
       'svg.edit.subtract',
+      'svg.edit.traceImage',
       'svg.edit.undo',
       'svg.edit.ungroup',
       'svg.edit.union',

@@ -3,7 +3,7 @@ id: buildings-td-temple-ruins-pixel
 name: Ancient ruins
 tags: ruins, colonnade, stone, rubble, vines, temple
 category: buildings
-view: top-down
+view: top
 grid: 64x48
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

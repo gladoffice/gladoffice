@@ -325,6 +325,17 @@
       "status": "covered"
     },
     {
+      "id": "menu.edit.traceImage",
+      "label": "Trace image…",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
+      "tests": [
+        "apps/svg/src/trace/insert.test.ts › Trace image inserts one group per colour as one undo step",
+        "e2e/web/svg-trace.spec.ts › Trace image turns the picture into one group per colour, as one undo step"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "menu.edit.union",
       "label": "Union",
       "surface": "menu",
@@ -1271,6 +1282,16 @@
       "defined": "apps/svg/src/components/LayersPanel/LayerContextMenu.svelte",
       "tests": [
         "apps/svg/src/hooks/edit-commands.test.ts › Duplicate copies the selection 10 units down and right"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "context.traceImage",
+      "label": "Trace image…",
+      "surface": "context-menu",
+      "defined": "apps/svg/src/components/LayersPanel/LayerContextMenu.svelte",
+      "tests": [
+        "e2e/web/svg-trace.spec.ts › Trace image turns the picture into one group per colour, as one undo step"
       ],
       "status": "covered"
     },

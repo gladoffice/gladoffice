@@ -10,6 +10,8 @@ import { PAGE_ROLES } from '../roles'
 import { THEME_SLOTS } from '../utils/theme'
 import { CLIPS_GUARD, MUSIC_SCORE_URL } from '../video/model'
 import { EASING_IDS } from '../animation/easing'
+import { CAMERA_MOVES } from './glad-transitions'
+import { GLB_DATA_URL } from '../model3d/glb-url'
 import { FACE_STYLES, FONT_EMBED_SCOPES } from '@gladoffice/platform/font-embed'
 import { DOC_INFO_FIELDS } from '@gladoffice/ooxml-repair/doc-info-fields'
 import {
@@ -31,6 +33,7 @@ import {
   list,
   obj,
   object,
+  named,
   oneOf,
   pattern,
   positive,
@@ -46,13 +49,28 @@ import {
 
 const at = (limit: number) => range(-limit, limit)
 
+/** a space stage's vectors and poses (docs/spec/slides-stage.md, 9.1) */
+const spaceDistance = range(0, 10_000_000)
+const spaceVector = list(at(10_000_000), { minItems: 3, maxItems: 3 })
+const spacePose = {
+  at: spaceVector,
+  turn: list(at(3600), { minItems: 3, maxItems: 3 }),
+  scale: range(0.01, 100),
+}
+const stageName = { ...str, maxLength: 256 }
+const stageGlb = dataOr(GLB_DATA_URL, ['glb'])
+const stageBounds = obj({ center: list(finite, { minItems: 3, maxItems: 3 }), radius: positive }, [
+  'center',
+  'radius',
+])
+
 /** a continuous stage (docs/spec/slides-stage.md, 1), as stage/sanitize.ts keeps it */
 const stageStop = obj(
   {
     gap: range(0, 1_000_000),
     duration: range(300, 6000),
     ease: {
-      anyOf: [oneOf(EASING_IDS), pattern(/^(steps|cubic-bezier|spring|back|elastic)\(.*\)$/)],
+      anyOf: [named(EASING_IDS), pattern(/^(steps|cubic-bezier|spring|back|elastic)\(.*\)$/)],
     },
     motion: oneOf(['straight', 'spin', 'bounce', 'burst']),
     pose: obj(
@@ -70,6 +88,17 @@ const stageStop = obj(
     poster: dataOr(/^data:image\/(png|jpeg|webp);base64,/, ['png', 'jpg', 'webp']),
     posterOf: str,
     bend: range(-1, 1),
+    board: obj(spacePose, ['at'], true),
+    view: obj(
+      { eye: spaceVector, target: spaceVector, fov: range(10, 100), roll: at(3600) },
+      ['eye', 'target'],
+      true,
+    ),
+    globe: obj(
+      { lat: at(90), lon: at(180), alt: spaceDistance, name: stageName },
+      ['lat', 'lon'],
+      true,
+    ),
   },
   [],
   true,
@@ -94,6 +123,59 @@ const stripItem = obj(
   true,
 )
 const theme = { type: 'string', minLength: 1 }
+const spaceObject = {
+  ...obj(
+    {
+      id: str,
+      src: stageGlb,
+      body: { ...str, minLength: 1 },
+      bounds: stageBounds,
+      name: stageName,
+      pose: obj(spacePose, ['at'], true),
+      poses: {
+        type: 'object',
+        additionalProperties: obj({ ...spacePose, motion: str }, ['at'], true),
+      },
+      spin: at(3600),
+    },
+    ['id', 'pose'],
+    true,
+  ),
+  oneOf: [obj({ src: true }, ['src']), obj({ body: true }, ['body'])],
+}
+const spaceColor = { ...str, maxLength: 64 }
+const spaceEnvironment = obj(
+  {
+    field: object,
+    theme: str,
+    sky: str,
+    fog: {
+      anyOf: [
+        { type: 'null' },
+        obj({ color: spaceColor, near: spaceDistance, far: spaceDistance }, ['near', 'far'], true),
+      ],
+    },
+    stars: range(0, 1),
+    clouds: list(
+      obj(
+        {
+          kind: str,
+          count: range(1, 5000),
+          spread: spaceVector,
+          at: spaceVector,
+          color: spaceColor,
+        },
+        ['kind'],
+        true,
+      ),
+      { maxItems: 8 },
+    ),
+    light: obj({ sun: spaceVector, intensity: range(0, 10) }, [], true),
+  },
+  [],
+  true,
+)
+
 export const STAGE: Schema = {
   oneOf: [
     obj(
@@ -132,12 +214,9 @@ export const STAGE: Schema = {
     obj(
       {
         kind: { const: 'model' },
-        src: dataOr(/^data:model\/gltf-binary;base64,/, ['glb']),
-        bounds: obj({ center: list(finite, { minItems: 3, maxItems: 3 }), radius: positive }, [
-          'center',
-          'radius',
-        ]),
-        name: { type: 'string', maxLength: 256 },
+        src: stageGlb,
+        bounds: stageBounds,
+        name: stageName,
         ...stageBase,
       },
       ['kind', 'src', 'bounds'],
@@ -153,6 +232,43 @@ export const STAGE: Schema = {
       },
       ['kind', 'theme'],
       true,
+    ),
+    obj(
+      {
+        kind: { const: 'space' },
+        ...stageBase,
+        objects: list(spaceObject, { maxItems: 24 }),
+        environment: spaceEnvironment,
+        show: str,
+        follow: range(0, 30),
+      },
+      ['kind'],
+      true,
+    ),
+    // a canvas keeps fields it does not know (docs/spec/slides-stage.md, 10.1)
+    obj(
+      {
+        kind: { const: 'canvas' },
+        ...stageBase,
+        boards: {
+          type: 'object',
+          additionalProperties: obj(
+            { x: at(1e6), y: at(1e6), rotation: at(180), scale: range(0.05, 20), fill: str },
+            ['x', 'y'],
+          ),
+        },
+        decorations: list(
+          obj({ element: { $ref: '#/$defs/element' }, lift: range(0, 1000) }, ['element']),
+          { maxItems: 200 },
+        ),
+        plane: str,
+        card: {
+          anyOf: [{ type: 'null' }, obj({ fill: str, radius: range(0, 2000), shadow: bool })],
+        },
+        depth: { anyOf: [{ type: 'null' }, obj({ tilt: range(0, 20) })] },
+        tiltAtRest: bool,
+      },
+      ['kind'],
     ),
   ],
 }
@@ -171,7 +287,7 @@ export const PAGE_VALUES: Record<string, Schema> = {
   transitionSound: sound,
   camera: obj(
     {
-      move: oneOf(['drift', 'push-in', 'pull-out', 'depth-parallax']),
+      move: named(CAMERA_MOVES),
       amount: range(0, 0.1),
       duration: range(0, 120_000),
       direction: oneOf(['right', 'left', 'up', 'down']),
@@ -193,10 +309,22 @@ export const PAGE_VALUES: Record<string, Schema> = {
   autoLayout,
   responsive,
   stage: STAGE,
+  post: obj(
+    {
+      date: pattern(/^\d{4}-\d{2}-\d{2}$/),
+      author: str,
+      category: str,
+      tags: list(str),
+      excerpt: str,
+      draft: bool,
+    },
+    ['date'],
+    true,
+  ),
 }
 
 /** a page's `app` fields */
-export const APP_PAGE_VALUES: Record<string, Schema> = { role: oneOf(PAGE_ROLES), custom }
+export const APP_PAGE_VALUES: Record<string, Schema> = { role: named(PAGE_ROLES), custom }
 
 /** both colour schemes' roles as #rrggbb in lower case, every role in each */
 const schemeSet = obj(
@@ -209,8 +337,6 @@ const name = { type: 'string', minLength: 1, maxLength: 256, pattern: '\\S' }
 /** the document's own fields (types.ts ArtboardDocument) */
 export const DOC_VALUES: Record<string, Schema> = {
   id: str,
-  createdAt: finite,
-  updatedAt: finite,
   // a clip's score snapshot (docs/spec/video.md, 1): the `.gladmusic` file, shared in media/
   audio: list(obj({ score: dataOr(MUSIC_SCORE_URL, ['gladmusic']) }), {
     minItems: 1,
@@ -273,7 +399,7 @@ export const DOC_VALUES: Record<string, Schema> = {
         placeholders: list(
           obj(
             {
-              role: oneOf(PLACEHOLDERS),
+              role: named(PLACEHOLDERS),
               x: finite,
               y: finite,
               width: finite,
@@ -310,6 +436,7 @@ export const DOC_VALUES: Record<string, Schema> = {
         ['action'],
         true,
       ),
+      standardPages: obj({ article: { const: true }, lists: { const: true } }, [], true),
     },
     [],
     true,

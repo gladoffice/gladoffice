@@ -71,7 +71,7 @@ export function copyClip(doc: MusicDoc, selection: ClipSelection, pitch?: number
     cut:
       one && selection.kind === 'notes'
         ? {
-            op: 'delete_note',
+            op: 'deleteNote',
             section: selection.section,
             bar: selection.bar,
             note: selection.note,

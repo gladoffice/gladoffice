@@ -471,21 +471,21 @@ its `footer` (`number` → page-number, `date` → date, `text` → footer), map
 _J_ = judgement call, settled by this table; `logo`, `video` and `qr` are null (a logo is the client's
 mark, media has no mask fields, a QR code in style colours may stop scanning), which corrects §5.1. A test asserts its keys equal `ELEMENT_ROLES`.
 
-| `role` (`roles.ts`)                                                   | StyleRole            | Font slot            | Weight     | Colour                  |
-| --------------------------------------------------------------------- | -------------------- | -------------------- | ---------- | ----------------------- |
-| `title`, `heading`, `brand` _J_                                       | heading              | heading              | item       | text                    |
-| `subtitle` _J_                                                        | heading              | heading              | kept       | muted                   |
-| `name` _J_                                                            | heading              | heading              | kept       | text                    |
-| `eyebrow` _J_                                                         | heading              | body                 | kept       | primary                 |
-| `body`, `list`, `contact` _J_, `location` _J_, `nav` _J_              | body                 | body                 | kept       | text                    |
-| `caption`, `attribution` _J_, `footer` _J_, `role-title` _J_, `blank` | body                 | body                 | kept       | muted                   |
-| `quote`                                                               | quote                | accent, else heading | the face's | text                    |
-| `stat`                                                                | number               | heading              | item       | primary                 |
-| `label`, `date`, `time` _J_, `price` _J_                              | label                | body                 | kept       | text                    |
-| `stat-label`, `page-number` _J_                                       | label                | body                 | kept       | muted                   |
-| `cta`                                                                 | button               | body                 | kept       | on-accent, else primary |
-| `picture` · `icon` · `chart`, `table`                                 | frame · icon · chart |                      |            |                         |
-| `logo`, `video`, `qr`, `collection`, `item`, `section`                | null                 |                      |            |                         |
+| `role` (`roles.ts`)                                                            | StyleRole            | Font slot            | Weight     | Colour                  |
+| ------------------------------------------------------------------------------ | -------------------- | -------------------- | ---------- | ----------------------- |
+| `title`, `heading`, `brand` _J_                                                | heading              | heading              | item       | text                    |
+| `subtitle` _J_                                                                 | heading              | heading              | kept       | muted                   |
+| `name` _J_                                                                     | heading              | heading              | kept       | text                    |
+| `eyebrow` _J_                                                                  | heading              | body                 | kept       | primary                 |
+| `body`, `list`, `contact` _J_, `location` _J_, `nav` _J_, `lead`               | body                 | body                 | kept       | text                    |
+| `caption`, `attribution` _J_, `footer` _J_, `role-title` _J_, `blank`, `legal` | body                 | body                 | kept       | muted                   |
+| `quote`                                                                        | quote                | accent, else heading | the face's | text                    |
+| `stat`                                                                         | number               | heading              | item       | primary                 |
+| `label`, `date`, `time` _J_, `price` _J_, `tag`, `author`                      | label                | body                 | kept       | text                    |
+| `stat-label`, `page-number` _J_                                                | label                | body                 | kept       | muted                   |
+| `cta`                                                                          | button               | body                 | kept       | on-accent, else primary |
+| `picture` · `icon` · `chart`, `table`                                          | frame · icon · chart |                      |            |                         |
+| `logo`, `video`, `qr`, `collection`, `item`, `section`                         | null                 |                      |            |                         |
 
 "item" = the weight of the font item's slot; "kept" = `fontWeight` is never written (bold labels
 stay bold, and no weight depends on an earlier style). A quote takes the accent face's weight, or
@@ -534,7 +534,7 @@ text roles read on their grounds`.
   below 4.5:1 (3:1 for large text, 5.10) it takes `c('text')` instead (2026-11-15: the Forward
   poster's wide title box, its centre just on the photo, went light on a light ground). Acceptance
   (`engine-stacks.test.ts`): `a text reaching well past the photo onto the ground reads on the
-  ground`. Over an accent it takes **on-accent**: whichever of `c('ground')`, `c('text')` contrasts
+ground`. Over an accent it takes **on-accent**: whichever of `c('ground')`, `c('text')` contrasts
   more with `c('primary')`, or with the colour that accent was written with (5.8.5). Both read only roles, decos and geometry, which the engine never changes.
 
 #### 5.8.3 Light and dark
@@ -1387,7 +1387,7 @@ in GladOffice's Video editor. The same words serve all three: durations in ms wi
   the op-named `VIDEO_MOTION_GUIDE`, worded without GladOffice's op and field names or check
   tools, for an AI working in any tool; written beside it and held to the same headings,
   numbers and line count by `video-motion-guide.test.ts`: `has a tool-neutral twin with the
-  same sections, rules and numbers and no op names`;
+same sections, rules and numbers and no op names`;
   `@gladoffice/artboard/agent/video-motion-guide`; video.md, 6, Motion guide) under its heading
   "Video motion guide", after everything else, the design guide included, for every purpose
   and length. Like the design guide it is the caller's (`stylePrompt` with `motion`, a

@@ -72,6 +72,25 @@ export function poseTransform(
 export const poseMatrix = (stage: Pick<ModelStage, 'bounds'>, pose: ModelPose, frame: Frame) =>
   am3dModelMatrix(poseTransform(stage, pose, frame))
 
+/** where a website's design frame lies on a viewport, as its page lays out its content (2.5) */
+export interface DesignPlace {
+  x: number
+  y: number
+  scale: number
+}
+
+/**
+ * The design frame's place on a viewport of `view`'s size: a page laid out by CSS
+ * (`responsive`) keeps its design width at most and centres it, a scaled page fills the
+ * width; both from the viewport's top. The one placement of a website's stage
+ * (docs/spec/slides-stage.md, 2.5, Breakpoints): the editor draws the design frame as is.
+ */
+export function designPlace(view: Frame, design: Frame & { responsive?: boolean }): DesignPlace {
+  const fit = view.width / design.width
+  const scale = design.responsive ? Math.min(1, fit) : fit
+  return { x: (view.width - design.width * scale) / 2, y: 0, scale }
+}
+
 const r2 = (v: number) => Math.round(v * 100) / 100
 
 /** what a stop's poster is drawn for: the pose, the frame and the model */

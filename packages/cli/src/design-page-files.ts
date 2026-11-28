@@ -52,9 +52,9 @@ async function exportPictures(
 async function exportPptxFile(doc: ArtboardDocument) {
   begin()
   exportProgress(0, 1)
-  const { bytes, skipped } = await toPptx(pptxDocument(doc))
+  const { bytes, skipped, stageLosses } = await toPptx(pptxDocument(doc))
   exportProgress(1, 1)
-  return { bytes: keepExport(bytes), slides: doc.pages.length, skipped }
+  return { bytes: keepExport(bytes), slides: doc.pages.length, skipped, stageLosses }
 }
 
 /** The dialog's HTML: a website folder as a ZIP, or one file; the fonts it does not carry. */

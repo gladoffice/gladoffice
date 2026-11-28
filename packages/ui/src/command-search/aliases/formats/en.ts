@@ -60,6 +60,7 @@ export default {
   'file-menu.saveAs.handouts': 'word handouts, notes pages, slides with notes, docx',
   'file-menu.saveAs.hyperframes': 'html composition, video composition, developer',
   'file-menu.saveAs.remotion': 'react video, video project, developer',
+  'file-menu.saveAs.astro': 'astro, static site, website project, developer',
   'file-menu.saveAs.webm': 'video, movie',
   'file-menu.saveAs.mp4': 'video, movie, h264',
   'file-menu.saveAs.wav': 'sound, audio, uncompressed, 16 bit',

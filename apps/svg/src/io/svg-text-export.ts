@@ -22,7 +22,7 @@ export type SvgTextMode = 'embed' | 'outline' | 'names'
 export const SVG_TEXT_MODES: readonly SvgTextMode[] = ['embed', 'outline', 'names']
 
 /** Where the last choice is kept, per browser. */
-export const TEXT_MODE_KEY = 'gladoffice-svg-export-text'
+export const TEXT_MODE_KEY = 'gladoffice.svg.exportText'
 
 /** The remembered choice, or Embed fonts. */
 export function readTextMode(): SvgTextMode {

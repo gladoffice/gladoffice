@@ -194,8 +194,8 @@ describe('music clefs (owner decision #5)', () => {
     // the score lays a track out in its own clef; a new cello starts in the bass clef
     const doc = newScore('Clefs')
     const result = applyMusicOps(doc, [
-      { op: 'set_track_clef', track: 'melody', clef: 'alto' },
-      { op: 'add_track', preset: 'cello', id: 'cello' },
+      { op: 'setTrackClef', track: 'melody', clef: 'alto' },
+      { op: 'addTrack', preset: 'cello', id: 'cello' },
     ])
     if ('failure' in result) throw new Error(result.failure.error)
     const [first] = layoutScore(result.doc, 900, false)

@@ -4,6 +4,7 @@ import type {
   ArtboardDocument,
   CanvasElement,
   FormControlElement,
+  GroupElement,
   ImageElement,
   LineElement,
   Page,
@@ -18,6 +19,7 @@ import { shapeById } from '../data/shapes'
 import { docKindFor, remapCtaBar, remapPageLinks, remapSync } from './pages'
 import { templateSound } from './template-sound'
 import { rekeyStage } from '../stage/sanitize'
+import { docStaged } from '../stage/edit'
 
 /** the name of a document made without one */
 export const UNTITLED_DESIGN = 'Untitled design'
@@ -83,7 +85,7 @@ export function docFromTemplate(t: Template): ArtboardDocument {
   doc.kind = docKindFor(t.category)
   doc.template = t.id
   // a deck's continuous stage, its stops the slides (docs/spec/slides-stage.md, 4.1)
-  if (t.stage && doc.kind === 'deck') doc.stage = rekeyStage(t.stage, idMap)
+  if (t.stage && docStaged(doc)) doc.stage = rekeyStage(t.stage, idMap)
   // a video template's sound effects and captions (its library music is rendered on use)
   Object.assign(doc, templateSound(t))
   // its film look (docs/spec/motion/film-post.md, 11.1)
@@ -115,6 +117,20 @@ export function docFromTemplate(t: Template): ArtboardDocument {
 const baseDefaults = {
   rotation: 0,
   opacity: 1,
+}
+
+export function createGroup(partial: Partial<GroupElement> = {}): GroupElement {
+  return {
+    id: uid(),
+    type: 'group',
+    x: 100,
+    y: 100,
+    width: 200,
+    height: 200,
+    ...baseDefaults,
+    children: [],
+    ...partial,
+  }
 }
 
 export function createText(partial: Partial<TextElement> = {}): TextElement {

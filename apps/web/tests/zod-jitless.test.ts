@@ -24,9 +24,10 @@ it('zod parses without making code from strings', async () => {
   expect(made).toEqual([])
 })
 
-// Only these two come before it: each must be first in its own right (architecture.md,
-// Connections narrowed at startup), and neither reaches zod.
-const BEFORE = ['@gladoffice/platform/trusted-types-default', './connect-meta']
+// The shell migrates preferences before the connection policy reads the allowed hosts.
+const POLICY = '@gladoffice/platform/trusted-types-default'
+const MIGRATION = './settings/migrate-on-startup'
+const CONNECT = './connect-meta'
 const SRC = new URL('../src/', import.meta.url)
 const ROOT = new URL('../../../', import.meta.url)
 
@@ -53,7 +54,9 @@ function packagesReached(file: URL, seen = new Set<string>(), out = new Set<stri
   if (seen.has(file.href)) return out
   seen.add(file.href)
   const source = readFileSync(file, 'utf8')
-  for (const [, spec] of source.matchAll(/^\s*(?:import|export)\b[^'"]*?(?:from\s*)?['"]([^'"]+)['"]/gm)) {
+  for (const [, spec] of source.matchAll(
+    /^\s*(?:import|export)\b(?!\s+type\b)[^'"]*?(?:from\s*)?['"]([^'"]+)['"]/gm,
+  )) {
     const next = resolveImport(spec, file)
     if (next) packagesReached(next, seen, out)
     else out.add(spec)
@@ -61,17 +64,21 @@ function packagesReached(file: URL, seen = new Set<string>(), out = new Set<stri
   return out
 }
 
-it('the shell and the editor frame set it before anything but the Trusted Types policy and connect-meta', () => {
+it('the shell and editor frame disable zod JIT before loading the app', () => {
   for (const entry of ['main.ts', 'editor-runtime.ts']) {
     const source = readFileSync(new URL(entry, SRC), 'utf8')
     const imports = [...source.matchAll(/^import .*$/gm)].map((m) => m[0])
-    expect(imports.slice(0, 3), entry).toEqual([
-      ...BEFORE.map((spec) => `import '${spec}'`),
+    const before = entry === 'main.ts' ? [POLICY, MIGRATION, CONNECT] : [POLICY, CONNECT]
+    expect(imports.slice(0, before.length + 1), entry).toEqual([
+      ...before.map((spec) => `import '${spec}'`),
       "import './zod-jitless'",
     ])
   }
-  for (const spec of BEFORE) {
+  for (const spec of [POLICY, MIGRATION, CONNECT]) {
     const reached = [...packagesReached(resolveImport(spec, SRC)!)]
-    expect(reached.filter((p) => p === 'zod' || p.startsWith('zod/')), spec).toEqual([])
+    expect(
+      reached.filter((p) => p === 'zod' || p.startsWith('zod/')),
+      spec,
+    ).toEqual([])
   }
 })

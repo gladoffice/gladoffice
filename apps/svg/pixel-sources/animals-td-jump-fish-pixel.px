@@ -3,7 +3,7 @@ id: animals-td-jump-fish-pixel
 name: Leaping fish, top-down
 tags: trout, fish, ripple, leap, freshwater
 category: animals
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 8

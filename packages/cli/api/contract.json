@@ -1,5 +1,103 @@
 {
   "api": 1,
+  "catalogues": {
+    "element_roles": [
+      "title",
+      "subtitle",
+      "eyebrow",
+      "heading",
+      "body",
+      "list",
+      "quote",
+      "attribution",
+      "stat",
+      "stat-label",
+      "date",
+      "time",
+      "location",
+      "cta",
+      "caption",
+      "label",
+      "nav",
+      "brand",
+      "contact",
+      "footer",
+      "price",
+      "name",
+      "role-title",
+      "page-number",
+      "blank",
+      "tag",
+      "author",
+      "lead",
+      "legal",
+      "picture",
+      "logo",
+      "icon",
+      "chart",
+      "table",
+      "video",
+      "qr",
+      "collection",
+      "item",
+      "section"
+    ],
+    "page_roles": {
+      "app": [
+        "onboarding",
+        "home",
+        "list",
+        "detail",
+        "form",
+        "profile",
+        "settings",
+        "other"
+      ],
+      "deck": [
+        "title",
+        "section",
+        "content",
+        "two-content",
+        "comparison",
+        "picture",
+        "quote",
+        "stats",
+        "agenda",
+        "team",
+        "timeline",
+        "closing"
+      ],
+      "site": [
+        "home",
+        "about",
+        "services",
+        "work",
+        "contact",
+        "events",
+        "article",
+        "archive",
+        "not-found",
+        "other"
+      ]
+    },
+    "section_kinds": [
+      "nav",
+      "hero",
+      "features",
+      "gallery",
+      "testimonial",
+      "pricing",
+      "team",
+      "faq",
+      "cta",
+      "contact",
+      "footer",
+      "intro",
+      "posts",
+      "article",
+      "newsletter"
+    ]
+  },
   "cli": {
     "archive": {
       "options": {
@@ -2998,7 +3096,8 @@
                   "text",
                   "shape",
                   "image",
-                  "line"
+                  "line",
+                  "group"
                 ],
                 "required": true,
                 "type": "string"
@@ -3754,6 +3853,39 @@
           },
           "name": {
             "type": "string"
+          },
+          "role": {
+            "enum": [
+              "title",
+              "section",
+              "content",
+              "two-content",
+              "comparison",
+              "picture",
+              "quote",
+              "stats",
+              "agenda",
+              "team",
+              "timeline",
+              "closing",
+              "home",
+              "about",
+              "services",
+              "work",
+              "contact",
+              "events",
+              "article",
+              "archive",
+              "not-found",
+              "other",
+              "onboarding",
+              "list",
+              "detail",
+              "form",
+              "profile",
+              "settings"
+            ],
+            "type": "string"
           }
         },
         "group": "pages"
@@ -3842,7 +3974,6 @@
           "dx": {
             "maximum": 1000000,
             "minimum": -1000000,
-            "required": true,
             "type": "number",
             "unit": "px"
           },
@@ -3862,6 +3993,52 @@
               "front"
             ],
             "type": "string"
+          },
+          "object": {
+            "properties": {
+              "body": {
+                "enum": [
+                  "earth",
+                  "moon",
+                  "sun"
+                ],
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "pose": {
+                "properties": {
+                  "at": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "required": true,
+                    "type": "array"
+                  },
+                  "scale": {
+                    "maximum": 100,
+                    "minimum": 0.01,
+                    "type": "number"
+                  },
+                  "turn": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  }
+                },
+                "required": true,
+                "type": "object"
+              },
+              "spin": {
+                "maximum": 3600,
+                "minimum": -3600,
+                "type": "number"
+              },
+              "src": {
+                "type": "string"
+              }
+            },
+            "type": "object"
           },
           "page": {
             "anyOf": [
@@ -3884,11 +4061,9 @@
               "gap",
               "prop"
             ],
-            "required": true,
             "type": "string"
           },
           "stop": {
-            "required": true,
             "type": "string"
           },
           "w": {
@@ -6804,6 +6979,92 @@
         },
         "group": "pages"
       },
+      "setPage": {
+        "fields": {
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "post": {
+            "anyOf": [
+              {
+                "properties": {
+                  "author": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "required": true,
+                    "type": "string"
+                  },
+                  "draft": {
+                    "type": "boolean"
+                  },
+                  "excerpt": {
+                    "type": "string"
+                  },
+                  "tags": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "enum": [
+              "title",
+              "section",
+              "content",
+              "two-content",
+              "comparison",
+              "picture",
+              "quote",
+              "stats",
+              "agenda",
+              "team",
+              "timeline",
+              "closing",
+              "home",
+              "about",
+              "services",
+              "work",
+              "contact",
+              "events",
+              "article",
+              "archive",
+              "not-found",
+              "other",
+              "onboarding",
+              "list",
+              "detail",
+              "form",
+              "profile",
+              "settings"
+            ],
+            "type": "string"
+          }
+        },
+        "group": "pages"
+      },
       "setRichText": {
         "fields": {
           "id": {
@@ -6999,6 +7260,24 @@
               }
             ]
           },
+          "standardPages": {
+            "anyOf": [
+              {
+                "properties": {
+                  "article": {
+                    "type": "boolean"
+                  },
+                  "lists": {
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "title": {
             "anyOf": [
               {
@@ -7043,8 +7322,116 @@
       },
       "setStage": {
         "fields": {
+          "environment": {
+            "properties": {
+              "clouds": {
+                "items": {
+                  "properties": {
+                    "at": {
+                      "maxItems": 3,
+                      "minItems": 3,
+                      "type": "array"
+                    },
+                    "color": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "maximum": 5000,
+                      "minimum": 1,
+                      "type": "number"
+                    },
+                    "kind": {
+                      "enum": [
+                        "puffs",
+                        "particles"
+                      ],
+                      "required": true,
+                      "type": "string"
+                    },
+                    "spread": {
+                      "maxItems": 3,
+                      "minItems": 3,
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 8,
+                "type": "array"
+              },
+              "field": {
+                "type": "object"
+              },
+              "fog": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "color": {
+                        "type": "string"
+                      },
+                      "far": {
+                        "maximum": 10000000,
+                        "minimum": 0,
+                        "required": true,
+                        "type": "number"
+                      },
+                      "near": {
+                        "maximum": 10000000,
+                        "minimum": 0,
+                        "required": true,
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "light": {
+                "properties": {
+                  "intensity": {
+                    "maximum": 10,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "sun": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              "sky": {
+                "enum": [
+                  "day",
+                  "dusk",
+                  "night",
+                  "space"
+                ],
+                "type": "string"
+              },
+              "stars": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "theme": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
           "field": {
             "type": "object"
+          },
+          "follow": {
+            "maximum": 30,
+            "minimum": 0,
+            "type": "number",
+            "unit": "degrees"
           },
           "ground": {
             "maximum": 0.95,
@@ -7063,7 +7450,8 @@
                 "enum": [
                   "strip",
                   "model",
-                  "road"
+                  "road",
+                  "space"
                 ],
                 "type": "string"
               },
@@ -7084,6 +7472,13 @@
                 "type": "string"
               }
             ]
+          },
+          "show": {
+            "enum": [
+              "all",
+              "fade"
+            ],
+            "type": "string"
           },
           "src": {
             "type": "string"
@@ -7140,6 +7535,25 @@
               }
             ]
           },
+          "motion": {
+            "anyOf": [
+              {
+                "enum": [
+                  "straight",
+                  "spin",
+                  "bounce",
+                  "burst"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
           "page": {
             "anyOf": [
               {
@@ -7149,6 +7563,34 @@
               },
               {
                 "type": "string"
+              }
+            ]
+          },
+          "pose": {
+            "anyOf": [
+              {
+                "properties": {
+                  "at": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "required": true,
+                    "type": "array"
+                  },
+                  "scale": {
+                    "maximum": 100,
+                    "minimum": 0.01,
+                    "type": "number"
+                  },
+                  "turn": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -7162,6 +7604,12 @@
               "prop"
             ],
             "type": "string"
+          },
+          "spin": {
+            "maximum": 3600,
+            "minimum": -3600,
+            "type": "number",
+            "unit": "degrees"
           },
           "stop": {
             "type": "string"
@@ -7209,6 +7657,37 @@
             ],
             "unit": "fraction"
           },
+          "board": {
+            "anyOf": [
+              {
+                "properties": {
+                  "at": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "required": true,
+                    "type": "array"
+                  },
+                  "scale": {
+                    "maximum": 100,
+                    "minimum": 0.01,
+                    "type": "number"
+                  },
+                  "turn": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "city": {
+            "type": "string"
+          },
           "duration": {
             "anyOf": [
               {
@@ -7239,6 +7718,36 @@
               }
             ],
             "unit": "px"
+          },
+          "globe": {
+            "anyOf": [
+              {
+                "properties": {
+                  "alt": {
+                    "maximum": 10000000,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "lat": {
+                    "maximum": 90,
+                    "minimum": -90,
+                    "required": true,
+                    "type": "number"
+                  },
+                  "lon": {
+                    "required": true,
+                    "type": "number"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "motion": {
             "anyOf": [
@@ -7318,6 +7827,40 @@
           "stop": {
             "required": true,
             "type": "string"
+          },
+          "view": {
+            "anyOf": [
+              {
+                "properties": {
+                  "eye": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "required": true,
+                    "type": "array"
+                  },
+                  "fov": {
+                    "maximum": 100,
+                    "minimum": 10,
+                    "type": "number"
+                  },
+                  "roll": {
+                    "maximum": 3600,
+                    "minimum": -3600,
+                    "type": "number"
+                  },
+                  "target": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "required": true,
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "group": "stage"
@@ -11067,7 +11610,10 @@
       }
     },
     "music": {
-      "add_bar": {
+      "addBar": {
+        "aliases": [
+          "add_bar"
+        ],
         "fields": {
           "at": {
             "maximum": 9007199254740991,
@@ -11081,7 +11627,10 @@
         },
         "group": "structure"
       },
-      "add_section": {
+      "addSection": {
+        "aliases": [
+          "add_section"
+        ],
         "fields": {
           "after": {
             "type": "string"
@@ -11105,7 +11654,10 @@
         },
         "group": "structure"
       },
-      "add_track": {
+      "addTrack": {
+        "aliases": [
+          "add_track"
+        ],
         "fields": {
           "at": {
             "maximum": 9007199254740991,
@@ -11237,7 +11789,10 @@
         },
         "group": "tracks"
       },
-      "add_tuplet": {
+      "addTuplet": {
+        "aliases": [
+          "add_tuplet"
+        ],
         "fields": {
           "bar": {
             "maximum": 9007199254740991,
@@ -11309,7 +11864,10 @@
         },
         "group": "notes"
       },
-      "clear_bars": {
+      "clearBars": {
+        "aliases": [
+          "clear_bars"
+        ],
         "fields": {
           "bar": {
             "maximum": 9007199254740991,
@@ -11341,7 +11899,10 @@
         },
         "group": "clipboard"
       },
-      "delete_bar": {
+      "deleteBar": {
+        "aliases": [
+          "delete_bar"
+        ],
         "fields": {
           "bar": {
             "maximum": 9007199254740991,
@@ -11357,7 +11918,10 @@
         },
         "group": "structure"
       },
-      "delete_note": {
+      "deleteNote": {
+        "aliases": [
+          "delete_note"
+        ],
         "fields": {
           "bar": {
             "maximum": 9007199254740991,
@@ -11431,7 +11995,10 @@
         },
         "group": "notes"
       },
-      "delete_notes": {
+      "deleteNotes": {
+        "aliases": [
+          "delete_notes"
+        ],
         "fields": {
           "bar": {
             "maximum": 9007199254740991,
@@ -11501,7 +12068,10 @@
         },
         "group": "clipboard"
       },
-      "delete_section": {
+      "deleteSection": {
+        "aliases": [
+          "delete_section"
+        ],
         "fields": {
           "section": {
             "required": true,
@@ -11510,7 +12080,10 @@
         },
         "group": "structure"
       },
-      "delete_track": {
+      "deleteTrack": {
+        "aliases": [
+          "delete_track"
+        ],
         "fields": {
           "track": {
             "required": true,
@@ -11519,7 +12092,10 @@
         },
         "group": "tracks"
       },
-      "delete_voice": {
+      "deleteVoice": {
+        "aliases": [
+          "delete_voice"
+        ],
         "fields": {
           "bar": {
             "maximum": 9007199254740991,
@@ -11570,7 +12146,10 @@
         },
         "group": "notes"
       },
-      "duplicate_bar": {
+      "duplicateBar": {
+        "aliases": [
+          "duplicate_bar"
+        ],
         "fields": {
           "bar": {
             "maximum": 9007199254740991,
@@ -11592,7 +12171,10 @@
         },
         "group": "structure"
       },
-      "duplicate_section": {
+      "duplicateSection": {
+        "aliases": [
+          "duplicate_section"
+        ],
         "fields": {
           "inForm": {
             "type": "boolean"
@@ -11607,7 +12189,10 @@
         },
         "group": "structure"
       },
-      "duplicate_track": {
+      "duplicateTrack": {
+        "aliases": [
+          "duplicate_track"
+        ],
         "fields": {
           "name": {
             "type": "string"
@@ -11619,7 +12204,10 @@
         },
         "group": "tracks"
       },
-      "freeze_track": {
+      "freezeTrack": {
+        "aliases": [
+          "freeze_track"
+        ],
         "fields": {
           "track": {
             "required": true,
@@ -11686,7 +12274,10 @@
         },
         "group": "harmony"
       },
-      "insert_grace": {
+      "insertGrace": {
+        "aliases": [
+          "insert_grace"
+        ],
         "fields": {
           "bar": {
             "maximum": 9007199254740991,
@@ -11826,7 +12417,10 @@
         },
         "group": "notes"
       },
-      "insert_note": {
+      "insertNote": {
+        "aliases": [
+          "insert_note"
+        ],
         "fields": {
           "bar": {
             "maximum": 9007199254740991,
@@ -11966,7 +12560,10 @@
         },
         "group": "notes"
       },
-      "move_notes": {
+      "moveNotes": {
+        "aliases": [
+          "move_notes"
+        ],
         "fields": {
           "notes": {
             "items": {
@@ -12065,7 +12662,10 @@
         },
         "group": "notes"
       },
-      "move_track": {
+      "moveTrack": {
+        "aliases": [
+          "move_track"
+        ],
         "fields": {
           "to": {
             "maximum": 9007199254740991,
@@ -13340,7 +13940,10 @@
         },
         "group": "clipboard"
       },
-      "remove_tuplet": {
+      "removeTuplet": {
+        "aliases": [
+          "remove_tuplet"
+        ],
         "fields": {
           "bar": {
             "maximum": 9007199254740991,
@@ -13402,7 +14005,10 @@
         },
         "group": "notes"
       },
-      "rename_section": {
+      "renameSection": {
+        "aliases": [
+          "rename_section"
+        ],
         "fields": {
           "name": {
             "required": true,
@@ -13415,7 +14021,10 @@
         },
         "group": "structure"
       },
-      "set_bar": {
+      "setBar": {
+        "aliases": [
+          "set_bar"
+        ],
         "fields": {
           "bar": {
             "maximum": 9007199254740991,
@@ -13589,7 +14198,10 @@
         },
         "group": "structure"
       },
-      "set_bar_notes": {
+      "setBarNotes": {
+        "aliases": [
+          "set_bar_notes"
+        ],
         "fields": {
           "bar": {
             "maximum": 9007199254740991,
@@ -13649,7 +14261,10 @@
         },
         "group": "notes"
       },
-      "set_chord": {
+      "setChord": {
+        "aliases": [
+          "set_chord"
+        ],
         "fields": {
           "bar": {
             "maximum": 9007199254740991,
@@ -13682,7 +14297,10 @@
         },
         "group": "harmony"
       },
-      "set_expression": {
+      "setExpression": {
+        "aliases": [
+          "set_expression"
+        ],
         "fields": {
           "art": {
             "items": {
@@ -14061,7 +14679,10 @@
         },
         "group": "expression"
       },
-      "set_form": {
+      "setForm": {
+        "aliases": [
+          "set_form"
+        ],
         "fields": {
           "form": {
             "items": {
@@ -14075,7 +14696,10 @@
         },
         "group": "structure"
       },
-      "set_global": {
+      "setGlobal": {
+        "aliases": [
+          "set_global"
+        ],
         "fields": {
           "bpm": {
             "maximum": 300,
@@ -14094,7 +14718,10 @@
         },
         "group": "song"
       },
-      "set_lyric": {
+      "setLyric": {
+        "aliases": [
+          "set_lyric"
+        ],
         "fields": {
           "bar": {
             "maximum": 9007199254740991,
@@ -14185,7 +14812,10 @@
         },
         "group": "lyrics"
       },
-      "set_lyrics": {
+      "setLyrics": {
+        "aliases": [
+          "set_lyrics"
+        ],
         "fields": {
           "bar": {
             "maximum": 9007199254740991,
@@ -14255,7 +14885,10 @@
         },
         "group": "lyrics"
       },
-      "set_master": {
+      "setMaster": {
+        "aliases": [
+          "set_master"
+        ],
         "fields": {
           "compression": {
             "maximum": 2,
@@ -14306,7 +14939,10 @@
         },
         "group": "sound"
       },
-      "set_meta": {
+      "setMeta": {
+        "aliases": [
+          "set_meta"
+        ],
         "fields": {
           "composer": {
             "type": "string"
@@ -14317,7 +14953,10 @@
         },
         "group": "song"
       },
-      "set_note": {
+      "setNote": {
+        "aliases": [
+          "set_note"
+        ],
         "fields": {
           "bar": {
             "maximum": 9007199254740991,
@@ -14489,7 +15128,10 @@
         },
         "group": "notes"
       },
-      "set_section_mix": {
+      "setSectionMix": {
+        "aliases": [
+          "set_section_mix"
+        ],
         "fields": {
           "cutTails": {
             "type": "boolean",
@@ -14513,7 +15155,10 @@
         },
         "group": "sound"
       },
-      "set_track_clef": {
+      "setTrackClef": {
+        "aliases": [
+          "set_track_clef"
+        ],
         "fields": {
           "clef": {
             "anyOf": [
@@ -14539,7 +15184,10 @@
         },
         "group": "tracks"
       },
-      "set_track_instrument": {
+      "setTrackInstrument": {
+        "aliases": [
+          "set_track_instrument"
+        ],
         "fields": {
           "params": {
             "type": "object"
@@ -14641,7 +15289,10 @@
         },
         "group": "sound"
       },
-      "set_track_mix": {
+      "setTrackMix": {
+        "aliases": [
+          "set_track_mix"
+        ],
         "fields": {
           "gainDb": {
             "maximum": 12,
@@ -14674,7 +15325,10 @@
         },
         "group": "sound"
       },
-      "set_track_name": {
+      "setTrackName": {
+        "aliases": [
+          "set_track_name"
+        ],
         "fields": {
           "name": {
             "required": true,
@@ -14687,7 +15341,10 @@
         },
         "group": "tracks"
       },
-      "set_track_pattern": {
+      "setTrackPattern": {
+        "aliases": [
+          "set_track_pattern"
+        ],
         "fields": {
           "bar": {
             "maximum": 9007199254740991,
@@ -14945,7 +15602,10 @@
         },
         "group": "notes"
       },
-      "transpose_piece": {
+      "transposePiece": {
+        "aliases": [
+          "transpose_piece"
+        ],
         "fields": {
           "semitones": {
             "maximum": 24,
@@ -15131,7 +15791,10 @@
       }
     },
     "sheets": {
-      "add_chart": {
+      "addChart": {
+        "aliases": [
+          "add_chart"
+        ],
         "fields": {
           "anchorCell": {
             "type": "string"
@@ -15164,7 +15827,10 @@
         },
         "group": "visuals"
       },
-      "add_conditional_format": {
+      "addConditionalFormat": {
+        "aliases": [
+          "add_conditional_format"
+        ],
         "fields": {
           "range": {
             "required": true,
@@ -15649,7 +16315,10 @@
         },
         "group": "format"
       },
-      "add_defined_name": {
+      "addDefinedName": {
+        "aliases": [
+          "add_defined_name"
+        ],
         "fields": {
           "name": {
             "required": true,
@@ -15662,7 +16331,10 @@
         },
         "group": "data"
       },
-      "add_image": {
+      "addImage": {
+        "aliases": [
+          "add_image"
+        ],
         "fields": {
           "anchorCell": {
             "required": true,
@@ -15678,7 +16350,10 @@
         },
         "group": "visuals"
       },
-      "add_pivot": {
+      "addPivot": {
+        "aliases": [
+          "add_pivot"
+        ],
         "fields": {
           "columnField": {
             "anyOf": [
@@ -15904,7 +16579,10 @@
         },
         "group": "data"
       },
-      "add_shape": {
+      "addShape": {
+        "aliases": [
+          "add_shape"
+        ],
         "fields": {
           "anchorCell": {
             "required": true,
@@ -16033,7 +16711,10 @@
         },
         "group": "visuals"
       },
-      "add_sheet": {
+      "addSheet": {
+        "aliases": [
+          "add_sheet"
+        ],
         "fields": {
           "columns": {
             "maximum": 16384,
@@ -16052,7 +16733,10 @@
         },
         "group": "structure"
       },
-      "add_sparkline": {
+      "addSparkline": {
+        "aliases": [
+          "add_sparkline"
+        ],
         "fields": {
           "color": {
             "type": "string"
@@ -16079,7 +16763,10 @@
         },
         "group": "visuals"
       },
-      "add_table": {
+      "addTable": {
+        "aliases": [
+          "add_table"
+        ],
         "fields": {
           "bandedRows": {
             "type": "boolean"
@@ -16100,17 +16787,26 @@
         },
         "group": "data"
       },
-      "add_table_column": {
+      "addTableColumn": {
+        "aliases": [
+          "add_table_column"
+        ],
         "fields": {},
         "group": "editor-only",
         "needs": "app"
       },
-      "add_table_row": {
+      "addTableRow": {
+        "aliases": [
+          "add_table_row"
+        ],
         "fields": {},
         "group": "editor-only",
         "needs": "app"
       },
-      "apply_cell_style": {
+      "applyCellStyle": {
+        "aliases": [
+          "apply_cell_style"
+        ],
         "fields": {
           "range": {
             "required": true,
@@ -16147,7 +16843,10 @@
         "group": "editor-only",
         "needs": "app"
       },
-      "clear_cell": {
+      "clearCell": {
+        "aliases": [
+          "clear_cell"
+        ],
         "fields": {
           "address": {
             "required": true,
@@ -16159,7 +16858,10 @@
         },
         "group": "content"
       },
-      "clear_conditional_formats": {
+      "clearConditionalFormats": {
+        "aliases": [
+          "clear_conditional_formats"
+        ],
         "fields": {
           "sheet": {
             "type": "string"
@@ -16167,7 +16869,10 @@
         },
         "group": "format"
       },
-      "clear_filter": {
+      "clearFilter": {
+        "aliases": [
+          "clear_filter"
+        ],
         "fields": {
           "sheet": {
             "type": "string"
@@ -16175,7 +16880,10 @@
         },
         "group": "layout"
       },
-      "clear_range": {
+      "clearRange": {
+        "aliases": [
+          "clear_range"
+        ],
         "fields": {
           "range": {
             "required": true,
@@ -16187,7 +16895,10 @@
         },
         "group": "content"
       },
-      "convert_to_values": {
+      "convertToValues": {
+        "aliases": [
+          "convert_to_values"
+        ],
         "fields": {
           "range": {
             "required": true,
@@ -16199,7 +16910,10 @@
         },
         "group": "content"
       },
-      "copy_range": {
+      "copyRange": {
+        "aliases": [
+          "copy_range"
+        ],
         "fields": {
           "filterColumn": {
             "type": "string"
@@ -16241,12 +16955,18 @@
         },
         "group": "content"
       },
-      "delete_cells": {
+      "deleteCells": {
+        "aliases": [
+          "delete_cells"
+        ],
         "fields": {},
         "group": "editor-only",
         "needs": "app"
       },
-      "delete_cols": {
+      "deleteCols": {
+        "aliases": [
+          "delete_cols"
+        ],
         "fields": {
           "column": {
             "required": true,
@@ -16264,7 +16984,10 @@
         },
         "group": "structure"
       },
-      "delete_defined_name": {
+      "deleteDefinedName": {
+        "aliases": [
+          "delete_defined_name"
+        ],
         "fields": {
           "name": {
             "required": true,
@@ -16273,7 +16996,10 @@
         },
         "group": "data"
       },
-      "delete_rows": {
+      "deleteRows": {
+        "aliases": [
+          "delete_rows"
+        ],
         "fields": {
           "count": {
             "maximum": 500,
@@ -16294,7 +17020,10 @@
         },
         "group": "structure"
       },
-      "delete_sheet": {
+      "deleteSheet": {
+        "aliases": [
+          "delete_sheet"
+        ],
         "fields": {
           "sheet": {
             "type": "string"
@@ -16302,27 +17031,42 @@
         },
         "group": "structure"
       },
-      "delete_table": {
+      "deleteTable": {
+        "aliases": [
+          "delete_table"
+        ],
         "fields": {},
         "group": "editor-only",
         "needs": "app"
       },
-      "delete_table_column": {
+      "deleteTableColumn": {
+        "aliases": [
+          "delete_table_column"
+        ],
         "fields": {},
         "group": "editor-only",
         "needs": "app"
       },
-      "delete_table_row": {
+      "deleteTableRow": {
+        "aliases": [
+          "delete_table_row"
+        ],
         "fields": {},
         "group": "editor-only",
         "needs": "app"
       },
-      "delete_visual": {
+      "deleteVisual": {
+        "aliases": [
+          "delete_visual"
+        ],
         "fields": {},
         "group": "editor-only",
         "needs": "app"
       },
-      "duplicate_sheet": {
+      "duplicateSheet": {
+        "aliases": [
+          "duplicate_sheet"
+        ],
         "fields": {
           "name": {
             "type": "string"
@@ -16333,7 +17077,10 @@
         },
         "group": "structure"
       },
-      "edit_chart": {
+      "editChart": {
+        "aliases": [
+          "edit_chart"
+        ],
         "fields": {
           "axisTitles": {
             "properties": {
@@ -16444,17 +17191,26 @@
         },
         "group": "visuals"
       },
-      "edit_pivot": {
+      "editPivot": {
+        "aliases": [
+          "edit_pivot"
+        ],
         "fields": {},
         "group": "editor-only",
         "needs": "app"
       },
-      "edit_shape": {
+      "editShape": {
+        "aliases": [
+          "edit_shape"
+        ],
         "fields": {},
         "group": "editor-only",
         "needs": "app"
       },
-      "fill_range": {
+      "fillRange": {
+        "aliases": [
+          "fill_range"
+        ],
         "fields": {
           "sheet": {
             "type": "string"
@@ -16473,7 +17229,10 @@
         },
         "group": "content"
       },
-      "find_replace": {
+      "findReplace": {
+        "aliases": [
+          "find_replace"
+        ],
         "fields": {
           "find": {
             "required": true,
@@ -16499,7 +17258,10 @@
         },
         "group": "content"
       },
-      "format_range": {
+      "formatRange": {
+        "aliases": [
+          "format_range"
+        ],
         "fields": {
           "format": {
             "properties": {
@@ -17056,12 +17818,18 @@
         },
         "group": "format"
       },
-      "goal_seek": {
+      "goalSeek": {
+        "aliases": [
+          "goal_seek"
+        ],
         "fields": {},
         "group": "editor-only",
         "needs": "app"
       },
-      "group_cols": {
+      "groupCols": {
+        "aliases": [
+          "group_cols"
+        ],
         "fields": {
           "action": {
             "enum": [
@@ -17088,7 +17856,10 @@
         },
         "group": "layout"
       },
-      "group_rows": {
+      "groupRows": {
+        "aliases": [
+          "group_rows"
+        ],
         "fields": {
           "action": {
             "enum": [
@@ -17118,12 +17889,18 @@
         },
         "group": "layout"
       },
-      "insert_cells": {
+      "insertCells": {
+        "aliases": [
+          "insert_cells"
+        ],
         "fields": {},
         "group": "editor-only",
         "needs": "app"
       },
-      "insert_cols": {
+      "insertCols": {
+        "aliases": [
+          "insert_cols"
+        ],
         "fields": {
           "column": {
             "required": true,
@@ -17141,7 +17918,10 @@
         },
         "group": "structure"
       },
-      "insert_rows": {
+      "insertRows": {
+        "aliases": [
+          "insert_rows"
+        ],
         "fields": {
           "count": {
             "maximum": 500,
@@ -17162,7 +17942,10 @@
         },
         "group": "structure"
       },
-      "merge_cells": {
+      "mergeCells": {
+        "aliases": [
+          "merge_cells"
+        ],
         "fields": {
           "range": {
             "required": true,
@@ -17174,7 +17957,10 @@
         },
         "group": "layout"
       },
-      "move_sheet": {
+      "moveSheet": {
+        "aliases": [
+          "move_sheet"
+        ],
         "fields": {
           "position": {
             "maximum": 1000,
@@ -17189,7 +17975,10 @@
         },
         "group": "structure"
       },
-      "protect_sheet": {
+      "protectSheet": {
+        "aliases": [
+          "protect_sheet"
+        ],
         "fields": {
           "protected": {
             "required": true,
@@ -17201,7 +17990,10 @@
         },
         "group": "layout"
       },
-      "protect_workbook": {
+      "protectWorkbook": {
+        "aliases": [
+          "protect_workbook"
+        ],
         "fields": {
           "protected": {
             "required": true,
@@ -17210,12 +18002,18 @@
         },
         "group": "layout"
       },
-      "refresh_pivot": {
+      "refreshPivot": {
+        "aliases": [
+          "refresh_pivot"
+        ],
         "fields": {},
         "group": "editor-only",
         "needs": "app"
       },
-      "remove_duplicates": {
+      "removeDuplicates": {
+        "aliases": [
+          "remove_duplicates"
+        ],
         "fields": {
           "columns": {
             "items": {
@@ -17238,7 +18036,10 @@
         },
         "group": "content"
       },
-      "rename_sheet": {
+      "renameSheet": {
+        "aliases": [
+          "rename_sheet"
+        ],
         "fields": {
           "name": {
             "required": true,
@@ -17250,43 +18051,26 @@
         },
         "group": "structure"
       },
-      "setDocumentInfo": {
-        "fields": {
-          "author": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string"
-          },
-          "comments": {
-            "type": "string"
-          },
-          "company": {
-            "type": "string"
-          },
-          "keywords": {
-            "type": "string"
-          },
-          "subject": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "group": "data"
-      },
-      "set_allow_edit_ranges": {
+      "setAllowEditRanges": {
+        "aliases": [
+          "set_allow_edit_ranges"
+        ],
         "fields": {},
         "group": "editor-only",
         "needs": "app"
       },
-      "set_calculation_mode": {
+      "setCalculationMode": {
+        "aliases": [
+          "set_calculation_mode"
+        ],
         "fields": {},
         "group": "editor-only",
         "needs": "app"
       },
-      "set_cell": {
+      "setCell": {
+        "aliases": [
+          "set_cell"
+        ],
         "fields": {
           "address": {
             "required": true,
@@ -17315,7 +18099,10 @@
         },
         "group": "content"
       },
-      "set_col_width": {
+      "setColWidth": {
+        "aliases": [
+          "set_col_width"
+        ],
         "fields": {
           "column": {
             "required": true,
@@ -17338,7 +18125,10 @@
         },
         "group": "layout"
       },
-      "set_cols_hidden": {
+      "setColsHidden": {
+        "aliases": [
+          "set_cols_hidden"
+        ],
         "fields": {
           "column": {
             "required": true,
@@ -17359,7 +18149,10 @@
         },
         "group": "layout"
       },
-      "set_data_validation": {
+      "setDataValidation": {
+        "aliases": [
+          "set_data_validation"
+        ],
         "fields": {
           "range": {
             "required": true,
@@ -17476,7 +18269,36 @@
         },
         "group": "format"
       },
-      "set_filter": {
+      "setDocumentInfo": {
+        "fields": {
+          "author": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "comments": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "keywords": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "data"
+      },
+      "setFilter": {
+        "aliases": [
+          "set_filter"
+        ],
         "fields": {
           "range": {
             "required": true,
@@ -17488,7 +18310,10 @@
         },
         "group": "layout"
       },
-      "set_filter_criteria": {
+      "setFilterCriteria": {
+        "aliases": [
+          "set_filter_criteria"
+        ],
         "fields": {
           "column": {
             "required": true,
@@ -17516,7 +18341,10 @@
         },
         "group": "layout"
       },
-      "set_formula": {
+      "setFormula": {
+        "aliases": [
+          "set_formula"
+        ],
         "fields": {
           "address": {
             "required": true,
@@ -17535,7 +18363,10 @@
         },
         "group": "content"
       },
-      "set_freeze": {
+      "setFreeze": {
+        "aliases": [
+          "set_freeze"
+        ],
         "fields": {
           "columns": {
             "maximum": 100,
@@ -17555,7 +18386,10 @@
         },
         "group": "layout"
       },
-      "set_hyperlink": {
+      "setHyperlink": {
+        "aliases": [
+          "set_hyperlink"
+        ],
         "fields": {
           "address": {
             "required": true,
@@ -17578,7 +18412,10 @@
         },
         "group": "data"
       },
-      "set_note": {
+      "setNote": {
+        "aliases": [
+          "set_note"
+        ],
         "fields": {
           "address": {
             "required": true,
@@ -17601,7 +18438,10 @@
         },
         "group": "data"
       },
-      "set_page_setup": {
+      "setPageSetup": {
+        "aliases": [
+          "set_page_setup"
+        ],
         "fields": {
           "colBreaks": {
             "items": {
@@ -17730,7 +18570,10 @@
         },
         "group": "layout"
       },
-      "set_range": {
+      "setRange": {
+        "aliases": [
+          "set_range"
+        ],
         "fields": {
           "range": {
             "type": "string"
@@ -17763,7 +18606,10 @@
         },
         "group": "content"
       },
-      "set_row_height": {
+      "setRowHeight": {
+        "aliases": [
+          "set_row_height"
+        ],
         "fields": {
           "count": {
             "maximum": 500,
@@ -17790,7 +18636,10 @@
         },
         "group": "layout"
       },
-      "set_rows_hidden": {
+      "setRowsHidden": {
+        "aliases": [
+          "set_rows_hidden"
+        ],
         "fields": {
           "count": {
             "maximum": 10000,
@@ -17814,7 +18663,10 @@
         },
         "group": "layout"
       },
-      "set_sheet_hidden": {
+      "setSheetHidden": {
+        "aliases": [
+          "set_sheet_hidden"
+        ],
         "fields": {
           "hidden": {
             "required": true,
@@ -17826,7 +18678,10 @@
         },
         "group": "structure"
       },
-      "set_tab_color": {
+      "setTabColor": {
+        "aliases": [
+          "set_tab_color"
+        ],
         "fields": {
           "color": {
             "anyOf": [
@@ -17845,12 +18700,18 @@
         },
         "group": "layout"
       },
-      "set_theme": {
+      "setTheme": {
+        "aliases": [
+          "set_theme"
+        ],
         "fields": {},
         "group": "editor-only",
         "needs": "app"
       },
-      "sort_range": {
+      "sortRange": {
+        "aliases": [
+          "sort_range"
+        ],
         "fields": {
           "byColumn": {
             "required": true,
@@ -17911,7 +18772,10 @@
         },
         "group": "data"
       },
-      "text_to_columns": {
+      "textToColumns": {
+        "aliases": [
+          "text_to_columns"
+        ],
         "fields": {
           "custom": {
             "type": "string"
@@ -17940,7 +18804,10 @@
         },
         "group": "content"
       },
-      "unmerge_cells": {
+      "unmergeCells": {
+        "aliases": [
+          "unmerge_cells"
+        ],
         "fields": {
           "range": {
             "required": true,
@@ -23048,6 +23915,10 @@
     },
     {
       "mimeType": "text/plain",
+      "uri": "gladoffice://guide/design/stage-recipes"
+    },
+    {
+      "mimeType": "text/plain",
       "uri": "gladoffice://guide/design/video-explainer"
     },
     {
@@ -23968,9 +24839,11 @@
                   "about",
                   "services",
                   "work",
-                  "pricing",
                   "contact",
-                  "blog",
+                  "events",
+                  "article",
+                  "archive",
+                  "not-found",
                   "other",
                   "onboarding",
                   "list",

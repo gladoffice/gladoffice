@@ -7,7 +7,19 @@ import type { CommandDef } from '../registry'
 
 /** the op guides, without a part its feature switch leaves out (as the MCP server does) */
 export const GUIDE_DOMAINS: readonly GuideDomain[] = (
-  ['slides', 'docs', 'sheets', 'design', 'text', 'music', '3d', 'svg', 'audio', 'image', 'pdf'] as const
+  [
+    'slides',
+    'docs',
+    'sheets',
+    'design',
+    'text',
+    'music',
+    '3d',
+    'svg',
+    'audio',
+    'image',
+    'pdf',
+  ] as const
 ).filter((d) => (FEATURE_3D || d !== '3d') && (FEATURE_SVG || d !== 'svg'))
 
 /** `guide style --prompt --kind`: the app's prompt kinds and, outside the app, a DESIGN.md and a video */
@@ -15,8 +27,7 @@ export const STYLE_PROMPT_CHOICES = [...STYLE_PROMPT_KINDS, 'designmd', 'video']
 
 export const guideCommand: CommandDef = {
   name: 'guide',
-  summary:
-    `Print the op reference and design guides an agent needs before writing ops or specs; \`guide\` alone lists every domain with its groups; \`guide style <style-id>\` prints a visual style's brief or AI prompt. Topics beyond the groups: slides design|spec, design design|video-motion|check${FEATURE_3D ? ', 3d recipe|gallery' : ''}.`,
+  summary: `Print the op reference and design guides an agent needs before writing ops or specs; \`guide\` alone lists every domain with its groups; \`guide style <style-id>\` prints a visual style's brief or AI prompt. Topics beyond the groups: slides design|spec, design design|video-motion|stage-recipes|check${FEATURE_3D ? ', 3d recipe|gallery' : ''}.`,
   usage: `guide [<${[...GUIDE_DOMAINS, 'viewers', 'export'].join('|')}> [<group>|<op>|<topic>]] [--index] [--fingerprint] | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]`,
   options: [
     {

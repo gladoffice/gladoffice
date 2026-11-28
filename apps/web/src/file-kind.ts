@@ -240,7 +240,7 @@ const choiceForFile = (
       )
     : undefined)
 
-const choiceKey = (choice: EditorChoice) => `gladoffice-${choice.id}-editor`
+const choiceKey = (choice: EditorChoice) => `gladoffice.shell.openWith:${choice.id}`
 
 /** the editor a file of this format opens in: the last one chosen, else the default */
 function chosenEditor(choice: EditorChoice): EditorKind {

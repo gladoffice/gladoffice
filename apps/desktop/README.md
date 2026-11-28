@@ -21,8 +21,11 @@ and UI belong in `apps/web` and the editor packages. The mobile app is the same 
 - `scripts/release-assets.mjs`, `latest-json.mjs`, `apt-repo.mjs`, `deb-apt-source.mjs`,
   `verify-deb.mjs`, `preflight.mjs`, `smoke.mjs`: release, apt repository and checks.
 - `scripts/native-notices.mjs` and `scripts/native-notices/`: the Cargo licence inventory.
+- `scripts/msix.mjs`: the Microsoft Store package's layout and manifest, packed with the
+  Windows SDK's makeappx (docs/spec/desktop.md, Microsoft Store package (MSIX)).
 - `converter.json`: the pinned converter package; `release-assets.json`: the release asset
-  names; `apt/`: the apt repository's key and maintainer scripts.
+  names; `store.json`: the Store identity (Partner Center), languages and MSIX name;
+  `apt/`: the apt repository's key and maintainer scripts.
 
 ## Tests
 

@@ -21,7 +21,13 @@ const OUTSIDE = /outside GLADOFFICE_ALLOWED_ROOTS/
 
 async function createWorkbook(dir: string): Promise<string> {
   const table = join(dir, 'rows.json')
-  writeFileSync(table, JSON.stringify([['a', 'b'], [1, 2]]))
+  writeFileSync(
+    table,
+    JSON.stringify([
+      ['a', 'b'],
+      [1, 2],
+    ]),
+  )
   const out = join(dir, 'book.xlsx')
   expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', out])).code).toBe(0)
   return out
@@ -63,7 +69,7 @@ describe('paths outside the allowed roots are refused before they are probed', (
     const { root, present, missing, ctx } = setup()
     const book = readFileSync(await createWorkbook(root))
     const add = (path: string) =>
-      runWorkbookDsl(book, [{ op: 'add_image', path, anchorCell: 'B2' }], undefined, ctx)
+      runWorkbookDsl(book, [{ op: 'addImage', path, anchorCell: 'B2' }], undefined, ctx)
     await expect(add(present)).rejects.toThrow(OUTSIDE)
     await expect(add(missing)).rejects.toThrow(OUTSIDE)
   })
@@ -74,7 +80,7 @@ describe('paths outside the allowed roots are refused before they are probed', (
     await expect(
       runWorkbookDsl(
         book,
-        [{ op: 'add_image', path: present, anchorCell: 'B2' }],
+        [{ op: 'addImage', path: present, anchorCell: 'B2' }],
         undefined,
         undefined as never,
       ),

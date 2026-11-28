@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'Gruppieren',
   'menu.edit.ungroup': 'Gruppierung aufheben',
   'menu.edit.convertToPath': 'In Pfad umwandeln',
+  'menu.edit.traceImage': 'Bild nachzeichnen …',
   'menu.edit.cut': 'Ausschneiden',
   'menu.edit.selectAll': 'Alles auswählen',
   'menu.edit.bringForward': 'Schrittweise nach vorne',
@@ -715,6 +716,10 @@ export default {
   'boolean.empty': 'Das Ergebnis ist leer, daher wurde nichts geändert.',
   'boolean.loadFailed':
     'Die Funktion zum Kombinieren von Formen konnte nicht geladen werden. Bitte erneut versuchen.',
+  'trace.loadFailed':
+    'Das Werkzeug zum Nachzeichnen konnte nicht geladen werden. Versuche es erneut.',
+  'trace.unreadable':
+    'Dieses Bild lässt sich nicht lesen und kann deshalb nicht nachgezeichnet werden.',
   'shortcuts.keys.constrainMove': '⇧-Ziehen',
   'shortcuts.constrainMove': 'Verschiebung auf eine Achse beschränken',
   'shortcuts.keys.duplicateDrag': '⌥-Ziehen',

@@ -34,6 +34,10 @@ Browser storage is origin-local, quota-limited and can be evicted or cleared. Pr
 order, a small object on one line, a larger one a field per line, chosen lists always an item
 per line. The SVG editor's saved file uses it (docs/spec/svg-editor.md, Git-friendly layout).
 
+`./catalog-name` (`CATALOG_NAME`, `isCatalogName`) is what a format reader keeps from a list
+that grows (a role, an effect, an instrument) when it does not know the value
+(docs/format/README.md, Names from a growing list): `.glad` and `.gladmusic` use it.
+
 Small preferences in localStorage go through `./local-pref` (`readLocalPref`,
 `writeLocalPref`, `removeLocalPref`): blocked storage reads as unset and a write lasts for the
 visit, never an error.

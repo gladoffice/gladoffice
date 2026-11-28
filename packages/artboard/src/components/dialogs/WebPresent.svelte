@@ -48,6 +48,8 @@
   let arrive = (html: string, _query: string) => html
   /** each page opened gets a fresh frame, as a browser loads a fresh document */
   let visit = $state(0)
+  /** the frame's page is complete and shows (editors/website-app.md, Reveal); until then the wait */
+  let shown = $state(false)
   let frame = $state<HTMLIFrameElement>()
   let root: HTMLElement
   let size = $state({ w: window.innerWidth, h: window.innerHeight })
@@ -152,6 +154,7 @@
       file = target
       anchor = href.split('#')[1] ?? ''
       query = /\?([^#]*)/.exec(href)?.[1] ?? ''
+      shown = false
       visit += 1
       return
     }
@@ -219,7 +222,8 @@
         )
         // the keyboard scrolls the page from the start
         frame.focus()
-      } else if (data?.type === 'gladoffice-present-link' && typeof data.href === 'string')
+      } else if (data?.type === 'gladoffice-present-shown') shown = true
+      else if (data?.type === 'gladoffice-present-link' && typeof data.href === 'string')
         follow(data.href)
       else if (data?.type === 'gladoffice-present-escape') exit()
       // the page's own toggle switched its look
@@ -265,7 +269,9 @@
       allowfullscreen
       referrerpolicy="no-referrer"
       data-web-present-frame={file}
+      data-web-present-shown={shown}
       class="page-frame"
+      class:page-waiting={!shown}
       {style}
     ></iframe>
   {/key}
@@ -354,8 +360,9 @@
         {/if}
       </div>
     {/if}
-  {:else}
-    <!-- building: the spinner shows once it has taken 200 ms (editor.css) -->
+  {/if}
+  {#if !site || !shown}
+    <!-- building, then the page completing: the spinner shows once it has taken 200 ms (editor.css) -->
     <div
       data-web-present-wait
       role="status"
@@ -417,6 +424,11 @@
     left: 0;
     border-style: solid;
     border-width: 0;
+  }
+
+  /* laid out and drawn, not yet seen: the page shows complete, at once */
+  .page-waiting {
+    opacity: 0;
   }
 
   .web-present {

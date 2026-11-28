@@ -3,7 +3,7 @@ id: people-td-grandma-cane-pixel
 name: Grandmother with cane, top-down
 tags: grandmother, cane, bun, shawl, walking
 category: people
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 6

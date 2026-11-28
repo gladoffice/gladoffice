@@ -29,6 +29,8 @@ function context(file?: OfficeFile): EditorContext {
     platform: {} as EditorContext['platform'],
     onDirty: vi.fn(),
     onTitle: vi.fn(),
+    onSaveAsFirst: vi.fn(),
+    onImportReport: vi.fn(),
     request: vi.fn(),
     exportFile: vi.fn(async () => true),
   }
@@ -101,7 +103,7 @@ describe('SVG editor', () => {
     const text = new TextDecoder().decode(saved.bytes)
     expect(text).toMatch(/^<svg[\s>]/)
     expect(text).toContain(
-      '\n  <metadata>\n    <gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1">\n',
+      '\n  <metadata>\n    <gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1">\n',
     )
     expect(readSvgFile(text, saved.name).project.rootIds).toHaveLength(1)
 
@@ -109,6 +111,20 @@ describe('SVG editor', () => {
     tab.handle.saved?.(saved)
     expect(tab.context.onDirty).toHaveBeenLastCalledWith(false)
     expect(await tab.handle.save()).toBe(saved)
+    tab.handle.dispose()
+  })
+
+  it('a newer minor opens and asks the shell for Save As', async () => {
+    const project = createDefaultProject()
+    const text = serializeSvgFile(project).replace('"schema": 1,', '"schema": 1,\n  "minor": 3,')
+    const tab = await open(svgFile(text))
+    expect(tab.context.onTitle).toHaveBeenCalledWith('drawing.svg')
+    expect(tab.context.onSaveAsFirst).toHaveBeenCalledOnce()
+    expect(tab.context.onImportReport).toHaveBeenCalledWith({
+      compat: [],
+      items: [],
+      newer: { schema: 1, minor: 3 },
+    })
     tab.handle.dispose()
   })
 

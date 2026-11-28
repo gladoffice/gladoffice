@@ -3,7 +3,7 @@ id: nature-td-rock-small-pixel
 name: Small rock
 tags: rock, boulder, pebble, stone, terrain
 category: nature
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

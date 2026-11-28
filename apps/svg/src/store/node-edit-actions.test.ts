@@ -21,7 +21,7 @@ beforeEach(() => {
 
 function projectWith(nodes: SceneNode[], tracks: AnimTrack[] = []): Project {
   return {
-    version: 1,
+    schema: 1,
     id: 'node-edit-actions-project',
     name: 'Node edit actions test',
     width: 800,

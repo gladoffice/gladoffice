@@ -15,7 +15,7 @@ const CHARCODE_STRATEGIES: readonly CharcodeStrategy[] = [
   'content-stream',
 ] as const;
 
-const STORAGE_KEY = 'pdfTextEditor.charcodeStrategy';
+const STORAGE_KEY = 'gladoffice.pdf.charcodeStrategy';
 const URL_PARAM = 'charcodeStrategy';
 
 // Resolve the active strategy: URL param wins over localStorage, which wins

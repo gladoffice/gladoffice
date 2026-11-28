@@ -3,7 +3,7 @@ id: people-td-mage-apprentice-pixel
 name: Apprentice mage, top-down
 tags: apprentice, mage, floppy hat, robe, rpg
 category: people
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 6

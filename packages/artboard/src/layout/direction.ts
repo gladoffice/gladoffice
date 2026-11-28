@@ -21,13 +21,27 @@ export function documentText(doc: Pick<ArtboardDocument, 'pages'>): string {
   return out.join('\n')
 }
 
-let last: { text: string; rtl: boolean } | null = null
+let last: { text: string; fallback: string; language: ReturnType<typeof documentLanguage> } | null =
+  null
 
-/** whether the document's text is in a right-to-left language (the last answer is kept) */
-export function isRtlDocument(doc: Pick<ArtboardDocument, 'pages'>): boolean {
+function detectedLanguage(doc: Pick<ArtboardDocument, 'pages'>, fallback: string) {
   const text = documentText(doc)
-  if (last?.text !== text) last = { text, rtl: documentLanguage(text, 'en').dir === 'rtl' }
-  return last.rtl
+  if (last?.text !== text || last.fallback !== fallback)
+    last = { text, fallback, language: documentLanguage(text, fallback) }
+  return last.language
+}
+
+/** the document's language for spell check */
+export function documentLang(
+  doc: Pick<ArtboardDocument, 'pages' | 'site'>,
+  fallback: string,
+): string {
+  return doc.site?.lang || detectedLanguage(doc, fallback).lang
+}
+
+/** whether the document's text is in a right-to-left language */
+export function isRtlDocument(doc: Pick<ArtboardDocument, 'pages'>): boolean {
+  return detectedLanguage(doc, 'en').dir === 'rtl'
 }
 
 /**

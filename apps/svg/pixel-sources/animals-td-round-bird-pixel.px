@@ -3,7 +3,7 @@ id: animals-td-round-bird-pixel
 name: Round bird, top-down
 tags: bird, wings, feathers, hop, woodland
 category: animals
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 8

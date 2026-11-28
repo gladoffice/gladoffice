@@ -601,6 +601,7 @@ an empty design applies in place and keeps the untitled name` (E2E,
     `e2e/web/libraries.spec.ts`), `a template from Home keeps the untitled name and the
 first save suggests its title`, `in German a template link is untitled and a renamed
 document saves under its name` (E2E, `e2e/web/tab-names.spec.ts`).
+
   - **First save suggests the first page's title** (owner decision, 2026-11-25). While a
     Slides, Design, Website & App or Video document still has its kind's default name
     (the tab's `named` and `renamed` flags are both false and it was not opened from a
@@ -677,7 +678,7 @@ title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc
   - Choosing a language switches immediately: the shell, open editors and the AI panel
     all re-render.
   - The page is not reloaded, and the scroll position and unsaved work are kept.
-  - The choice is stored in `localStorage['gladoffice-lang']`. Until the user chooses, the
+  - The choice is stored in `localStorage['gladoffice.ui.language']`. Until the user chooses, the
     first supported browser language is used.
   - Every item lies wholly inside the window, left-to-right and right-to-left. On
     phones (640px and narrower) the menu hangs from the header's end edge, not from
@@ -688,7 +689,7 @@ title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc
     the same for `ar` and `he` (right-to-left), and each `… at 320 × 640`.
 - **Theme toggle.** Two states. It shows a sun in light mode and a moon in dark mode.
   The first visit follows the system. A choice is stored in
-  `localStorage['gladoffice-theme']`.
+  `localStorage['gladoffice.ui.theme']`.
   - The app page declares `<meta name="color-scheme" content="light dark">`; a chosen
     theme narrows it to that scheme (`setTheme`, `apps/web/src/protocol.ts`), so the
     browser's own parts (scroll bars, form controls, the canvas before the CSS) match.
@@ -765,6 +766,21 @@ tab` (`e2e/web/site-pages.spec.ts`).
   Acceptance: `the create cards and template rows
 span the window on a wide screen`, `Templates show without scrolling on a laptop
 window` (`e2e/web/layout.spec.ts`).
+- **Heading first** (2026-11-27, mobile LCP; docs/perf.md). When the app starts, the
+  first frame holds the top bar and Home's heading only; the create cards, the sections
+  and the site footer follow in the next task, after that frame has painted
+  (`nextPaint`). The heading is Home's largest text, so it paints without waiting for the
+  cards' work, and what follows appears below it without moving it. Home's panel keeps
+  its scrollbar's room (`scrollbar-gutter: stable`), so the cards' arrival never narrows
+  the column. That room comes off the inline-end gutter (Home measures it as
+  `--home-scrollbar`), so the column is as wide as with no scrollbar and the create rows
+  keep the sums of Balanced create rows (6 + 5 at 1366 px, 2026-11-27). A new link
+  (`/#/new/<type>`) opens its tab only after that first frame.
+  Mounted on its own (the unit tests), Home draws everything at once. Acceptance: `Home
+draws its heading first and the rest after the first paint`, `Home takes its scrollbar's
+room off the inline-end gutter, so the create rows keep their sums`
+  (`apps/web/tests/components/home.test.ts`), `Home create cards wrap into two balanced rows
+of up to seven (6 + 5 for eleven), never a lonely card` (`e2e/web/home-layout.spec.ts`).
 - **Balanced create rows** (owner, 2026-11-11; two rows of up to seven, owner,
   2026-11-12). The create cards wrap into rows that differ by at most one card, the
   fuller rows first, never a lonely card on its own row. A row holds at most seven
@@ -978,21 +994,21 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         named in the test with their reason.
       - Per editor (Alpha):
 
-        | Card | Opens | Saves | Exports |
-        | --- | --- | --- | --- |
-        | Document | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf .pages .md .markdown .html .htm .txt` | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf` | `.pdf .html .png .md .txt .epub` |
-        | Spreadsheet | `.xlsx .xlsm .csv .tsv .gladsheet .xls .ods .xltx .xltm .xlsb .numbers .json` | `.xlsx .xlsm .gladsheet .xls .ods` | `.pdf .csv .tsv .html .json` |
-        | Presentation | `.pptx .glad .pptm .ppsx .ppt .potx .odp .key` | `.pptx .glad .pptm .ppsx .ppt .odp` | `.pdf .html .mp4 .png .jpg .svg .webm .gif .apng .webp .docx` |
-        | Design | `.glad .vsdx .vsd .pub` | `.glad` | `.png .jpg .pdf .svg .html .pptx .docx .mp4 .webm .gif .apng .webp` |
-        | Website & App | `.glad` | `.glad` | `.html .png .pdf .jpg .svg` |
-        | Video | `.glad` | `.glad` | `.mp4 .webm .gif .apng .webp .html .png .jpg .pdf .svg` |
-        | PDF | `.pdf` | `.pdf` | `.docx .pptx .xlsx .png .jpg .txt` |
-        | Image | the image formats, HEIC, JPEG XL, camera RAW, `.svg` | `.png .jpg .webp .gif .avif .tif .psd .bmp .tga` | `.ico` |
-        | SVG Vector | `.svg .lottie .json` | `.svg` | `.png .pdf .svg .json .lottie .mp4 .webm .gif` (`.svg`: Optimized SVG) |
-        | Code & Text | its text formats, `.csv .tsv` | its text formats but the exports | `.docx .epub .json .yaml .toml .xml .csv .srt .vtt` |
-        | Music | `.musicxml .gladmusic .mid .mxl .abc .xml` | `.gladmusic` | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png` |
-        | Audio | `.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v` | `.mp3 .wav .m4a .flac .ogg .opus` | none |
-        | 3D (off in Alpha) | `.glb .gltf .obj .stl` | `.glb` | `.obj .stl .png .jpg .webp .mp4 .webm .gif` |
+        | Card              | Opens                                                                                  | Saves                                             | Exports                                                                |
+        | ----------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------- |
+        | Document          | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf .pages .md .markdown .html .htm .txt` | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf` | `.pdf .html .png .md .txt .epub`                                       |
+        | Spreadsheet       | `.xlsx .xlsm .csv .tsv .gladsheet .xls .ods .xltx .xltm .xlsb .numbers .json`          | `.xlsx .xlsm .gladsheet .xls .ods`                | `.pdf .csv .tsv .html .json`                                           |
+        | Presentation      | `.pptx .glad .pptm .ppsx .ppt .potx .odp .key`                                         | `.pptx .glad .pptm .ppsx .ppt .odp`               | `.pdf .html .mp4 .png .jpg .svg .webm .gif .apng .webp .docx`          |
+        | Design            | `.glad .vsdx .vsd .pub`                                                                | `.glad`                                           | `.png .jpg .pdf .svg .html .pptx .docx .mp4 .webm .gif .apng .webp`    |
+        | Website & App     | `.glad`                                                                                | `.glad`                                           | `.html .png .pdf .jpg .svg`                                            |
+        | Video             | `.glad`                                                                                | `.glad`                                           | `.mp4 .webm .gif .apng .webp .html .png .jpg .pdf .svg`                |
+        | PDF               | `.pdf`                                                                                 | `.pdf`                                            | `.docx .pptx .xlsx .png .jpg .txt`                                     |
+        | Image             | the image formats, HEIC, JPEG XL, camera RAW, `.svg`                                   | `.png .jpg .webp .gif .avif .tif .psd .bmp .tga`  | `.ico`                                                                 |
+        | SVG Vector        | `.svg .lottie .json`                                                                   | `.svg`                                            | `.png .pdf .svg .json .lottie .mp4 .webm .gif` (`.svg`: Optimized SVG) |
+        | Code & Text       | its text formats, `.csv .tsv`                                                          | its text formats but the exports                  | `.docx .epub .json .yaml .toml .xml .csv .srt .vtt`                    |
+        | Music             | `.musicxml .gladmusic .mid .mxl .abc .xml`                                             | `.gladmusic`                                      | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png`         |
+        | Audio             | `.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v`                            | `.mp3 .wav .m4a .flac .ogg .opus`                 | none                                                                   |
+        | 3D (off in Alpha) | `.glb .gltf .obj .stl`                                                                 | `.glb`                                            | `.obj .stl .png .jpg .webp .mp4 .webm .gif`                            |
 
         Music saves `.gladmusic` only: an opened MusicXML, MIDI or ABC file becomes a new
         `.gladmusic` song, and those formats are written by Export (`apps/music/src/formats.ts`).
@@ -1335,9 +1351,40 @@ their editors` (`e2e/web/template-groups.spec.ts`).
       which clears it too.
     - **Looks:** a button (with the number chosen) opens a popover, a sheet on phones: a
       search box over the look names, the looks in scope as checkboxes with their template
-      counts, most first then by name (a chosen look stays listed at 0), Clear and Done.
-      A template matches when it has any chosen look (OR). Each chosen look is a chip with
-      ✕. The names (`loadLookNames`) load when the popover first opens.
+      counts (a chosen look stays listed at 0), Clear and Done. A template matches when it
+      has any chosen look (OR). Each chosen look is a chip with ✕. The names (`loadLookNames`)
+      load when the popover first opens.
+      **Groups** (owner decision, 2026-11-27): the looks are listed under seven group headings,
+      always in this order: Fly-through (the stage kinds, below), Layout & composition, Type,
+      Colour & ground, Pictures, Inspired by, Memes & jokes. Which group a look belongs to is
+      data, one map beside the look ids (`LOOK_GROUPS`, `gallery/look-groups.ts`), and a look
+      of `looks/looks.json` that is in no group fails a test, so a new look is grouped when it
+      is added. Within a group the looks are most templates first, then by name; a look with no
+      template in scope is hidden (unless chosen) and a group with no look to show has no
+      heading. A heading is a button (`aria-pressed`): pressing it chooses every look listed
+      under it; pressed again while all of them are chosen it unchooses them. It looks pressed
+      whenever every look listed under it is chosen, also when chosen one by one; with only
+      some chosen it does not. While the search box has text the matching looks are listed flat,
+      with no headings. The group names are interface strings (`Fly-through|look group`,
+      `Layout & composition|look group`, `Type|look group`, `Colour & ground|look group`,
+      `Pictures|look group`, `Inspired by|look group`, `Memes & jokes|look group`).
+      **Fly-through** (owner decisions, 2026-11-27): a template with a continuous stage
+      (slides-stage.md; on the document or on a page, any kind) also has one look per kind of
+      its stages, `stage-<kind>` (`stage-strip`, `stage-model`, `stage-road`, and each kind
+      added later), which shows and filters like the other looks, with no look for "any stage".
+      The index build merges them into `looks` from the template's stage data (`stageLooks`,
+      `stage/looks.ts`; never tagged by hand, and the template validator rejects them), and
+      the gallery names them with the Stage mode's names for the kinds (`STAGE_KIND_NAMES`,
+      translated with the interface) as the look files do not hold them. Acceptance: `every
+look of the vocabulary is in exactly one group, and every grouped look exists`, `lists the
+looks under headings in the fixed order, most used first within a group`, `a stage gives its
+template one look per kind; no stage, none`, `names the stage looks with the Stage mode names,
+and filters by them` (`packages/artboard/src/gallery/looks.test.ts`), `a look group heading
+chooses its looks together, and shows when all of them are chosen`
+      (`packages/artboard/src/gallery/filters.test.ts`), `the Looks filter has a look per stage
+kind that keeps that kind's stage templates`
+      (`packages/templates/src/gallery.integration.test.ts`); end to end (Chromium,
+      `e2e/web/template-filters.spec.ts`): `a Looks group heading chooses all its looks`.
     - **Use** (owner decision, 2026-11-01; template-semantics.md, Uses): a "Use" button (with
       the number chosen) opens the same popover as Looks (`ChoiceFilter.svelte`): a search box,
       then the 15 groups of the use vocabulary, each a checkbox row in bold with its use cases
@@ -1615,6 +1662,13 @@ from the address and reports changes`, `the tag filter shows as a removable chip
       `the gallery category lists are links to their filtered addresses`
       (`packages/artboard/src/gallery/filters.test.ts`).
 
+    - **Preview pages with a stage** (owner report, 2026-11-27). The preview draws every page
+      as the editor's page strip does: a page of a template with a continuous stage (a
+      website page's, a deck's; slides-stage.md) shows the stage's still at its stop behind
+      its elements, light in the page strip (`templateShot`, `stage/shot.ts`). Acceptance:
+      `a stage template's preview page draws its stage still` (`stage/shot.test.ts`), Chromium
+      `e2e/web/template-preview-stage.spec.ts`.
+
     - **Preview facts** (owner decision, 2026-11-02). A preview's facts are Size, Pages,
       Language (when the template has one) and **Uses**: the template's use cases (`uses`,
       template-semantics.md, Uses), at most four in the template's own order, under the Use
@@ -1823,7 +1877,7 @@ swapped cards to their new places without resizing them`, `Home cards change pla
 once with reduced motion`, `only a Move animates the Home cards`; browser acceptance
     (`e2e/web/home-card-move.spec.ts`): `a moved Home card glides to its new place and
 keeps focus and its link`.
-  - All choices use one versioned JSON value in `localStorage['gladoffice-home-layout']`,
+  - All choices use one versioned JSON value in `localStorage['gladoffice.home.layout']`,
     read and written with try/catch. Missing, invalid or unknown-version values use the
     default layout. Storage failure leaves the controls usable for the current visit.
   - The old file drop box is removed. The whole page remains a file drop target and
@@ -2050,7 +2104,7 @@ prefetched for offline use and not part of its opening`).
     any other device (desktop) as unmetered (owner decision, 2026-10-28). A connection
     that turns metered stops the rest of the installed app's prefetch.
   - The history is a count and a time per editor kind in
-    `localStorage['gladoffice-editor-use']`, recorded when a tab is created (not when a
+    `localStorage['gladoffice.shell.editorUse']`, recorded when a tab is created (not when a
     session restores one); it never leaves the browser and holds no file names. Blocked
     storage means no history: nothing is prefetched.
   - Tests: `a browser tab prefetches the main editors' openings after 10 s idle, once
@@ -2208,7 +2262,7 @@ of New links); the static site pages (About, Privacy, …) do not read them.
 
 - **`?lang=<code>`.** When `<code>` is an interface language (`LANGS`, matched without regard
   to case: `zh-tw` is `zh-TW`), the app starts in it and saves it as the reader's choice in
-  `localStorage['gladoffice-lang']`, replacing any earlier choice, exactly as choosing it in the
+  `localStorage['gladoffice.ui.language']`, replacing any earlier choice, exactly as choosing it in the
   language menu does (Header, Language). Storage that throws is ignored: the visit still uses
   the language. An unsupported or malformed code is ignored and the usual rules apply (the saved
   choice, else the browser's languages).
@@ -2391,10 +2445,10 @@ never shows a download bar`.
   tab's types for those entries (`file-menu` offer, `saveTypes`: id and the name the dialog
   shows, in the interface language and in English), only where the dialog is asked (more than
   one type). Acceptance: `the shell offers the Save As types of an editor that writes more
-  than one` (`apps/web/tests/workspace-file-menu.test.ts`), `Save As starts its type list on
-  the type a search entry asked for` and `an in-page editor's Save as type request opens Save
-  As on that type` (`apps/web/tests/workspace-save-as.test.ts`), `New, New from template and
-  Open with reach the shell from an editor frame` (`apps/web/tests/editor-runtime-file-menu.test.ts`,
+than one` (`apps/web/tests/workspace-file-menu.test.ts`), `Save As starts its type list on
+the type a search entry asked for` and `an in-page editor's Save as type request opens Save
+As on that type` (`apps/web/tests/workspace-save-as.test.ts`), `New, New from template and
+Open with reach the shell from an editor frame` (`apps/web/tests/editor-runtime-file-menu.test.ts`,
   which also sends the `save-as` command with `format`). A lossy type's caution names what it loses by the type's MIME family: a
   picture's quality (`image/*`), a sound's (`audio/*`), a video's picture and sound
   (`video/*`), a 3D scene's materials, lights, cameras, sliders and animation (`model/*`:
@@ -2774,7 +2828,7 @@ Install dialog's frame and look (`shell-dialog gladoffice-dialog`, the title bar
 `.shell-dialog-body`), titled **Settings**; its code and its strings load only when first
 opened (`SettingsDialog.svelte`; the strings in `apps/web/src/settings/locales/`, English
 with it, other languages fetched when needed). Each choice is stored as soon as it changes,
-one localStorage key each, as `gladoffice-theme` is, holding only a choice that differs from
+one localStorage key each, as `gladoffice.ui.theme` is, holding only a choice that differs from
 the default (`apps/web/src/settings/store.ts`, loaded with the dialog; Home and the top bar
 read the Home choices from `ui`, `apps/web/src/lib/ui.svelte.ts`); without storage the defaults apply and
 a change lasts for the visit. A change applies at once, without a reload. Theme and language
@@ -2791,36 +2845,34 @@ keep their own controls in the top bar.
 - **Sections**, in this order (owner decision, 2026-11-25): Home, Links, Comments, Motion,
   Back up.
 - **Home**:
-  - **Show the Home heading**, a checkbox, on by default (`gladoffice-home-heading` =
+  - **Show the Home heading**, a checkbox, on by default (`gladoffice.home.heading` =
     `hidden` when off). Off hides Home's heading (the title, the subtitle and the Open
     button, `.home-heading`), and the top bar shows the **Open** "+" button after the tabs
     (Header) in its place.
   - **Show descriptions on Home cards**, a checkbox, on by default
-    (`gladoffice-home-descriptions` = `hidden` when off). Off hides each create card's
+    (`gladoffice.home.descriptions` = `hidden` when off). Off hides each create card's
     description (`.card-description`) at every height.
   - **Restore default Home layout**, a button: every hidden card, section and the install
     hint come back and the cards and sections return to their default order (the layout of
-    a first visit, `gladoffice-home-layout` removed). A notice says "Home layout restored."
+    a first visit, `gladoffice.home.layout` removed). A notice says "Home layout restored."
     with **Undo**, which brings back the layout it replaced.
 - **Links** (web only; the desktop app has no such section): **Open links in a new browser
-  tab on middle click**, a checkbox, off by default (`gladoffice-middle-click` = `browser`
+  tab on middle click**, a checkbox, off by default (`gladoffice.shell.middleClick` = `browser`
   when on). Off, the app's rule for middle, Ctrl and ⌘ clicks applies (Home › Links to
   routes); on, they are the browser's.
 - **Comments** (owner decisions, 2026-11-20; moved after Home and renamed from You / Your name
   on 2026-11-21, as the name is used only there): **Name on comments**, a text field, empty by default
-  (`gladoffice-name`; `@gladoffice/ui/user-name`). It is the one name the app puts on what
-  you author: the PDF editor's annotations and the Design and Slides comments, which each
-  kept a name of their own before (`otp.author`, `gladoffice-comment-author`). On its first
-  read the name moves over: the comment author's name if it is set (the stores keep no
-  time, so the comment author wins when both differ), else the PDF annotation author's; it
-  is then written under the new key, and the old keys are no longer written. The Comments
+  (`gladoffice.ui.userName`; `@gladoffice/ui/user-name`). It is the one name the app puts on what
+  you author: the PDF editor's annotations and the Design and Slides comments. At startup
+  the stored-key migration takes the most recent shared name, then the comment author's
+  name, then the PDF annotation author's name, in that order. The Comments
   panel's name box edits the same name, and an open editor follows a change made elsewhere
   (the `storage` event). Names already in documents and exported files stay as they were.
 - **Motion** (owner decisions, 2026-11-20; a dropdown in place of radio buttons on
   2026-11-25): **Follow the system** (the default, nothing stored), **Full motion**,
   **Reduced motion** or **No motion**: a native select (the native-controls rule; the shared
   closed-select look of `gladoffice-form`, the pointer cursor on hover) named by the
-  section's heading, for the player's levels (`gladoffice-motion` = `full`, `reduced` or
+  section's heading, for the player's levels (`gladoffice.ui.motion` = `full`, `reduced` or
   `off`; motion/principles.md, 1.5 Reduced motion). By default the system's
   `prefers-reduced-motion` decides; a choice overrides it. The player reads it each time it
   plays (`motionLevel()`), so it applies at once.
@@ -2843,7 +2895,7 @@ keep their own controls in the top bar.
     exported and the never-exported keys are one list (`transfer-keys.ts`); a key the app
     stores and neither list names fails a test.
   - **Never exported**, whatever a file says: AI provider keys and endpoints
-    (`gladoffice.ai.configuration.v1`, the keychain entry), the grants the app was given
+    (`gladoffice.ai.configuration` in IndexedDB and the system keychain entry), the grants the app was given
     (connected hosts, the page bridge), signatures and trusted certificates, reading
     positions, recent-use lists, caches, the session and thumbnails. A line under the button
     says "AI provider keys are never exported."
@@ -2875,8 +2927,8 @@ export and import round trip in the browser`.
 
 Acceptance (`apps/web/tests/components/settings.test.ts`): `each setting defaults to the owner's
 choice and stores only a change`, `settings survive blocked storage for the visit`;
-(`packages/ui/tests/user-name.test.ts`) `the name moves over from the comment author, else
-the PDF author, and the old keys are no longer written`, `a name changed in another
+(`packages/ui/tests/user-name.test.ts`) `the shared name is stored trimmed and can be cleared`,
+`a name changed in another
 document reaches this one`; (`packages/artboard/src/components/panels/CommentsPanel-name.test.ts`)
 `the Comments panel shows and edits the one name`; (`packages/artboard/src/animation/reduce.test.ts`)
 `the app's Motion setting overrides the system's and is read on each play`;
@@ -3016,7 +3068,7 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   downloads deletes them).
   It is resumable: a file the caches already hold is skipped and counted as done, so a
   closed window, a lost connection or a new release continues where it stopped.
-- **The choice** is stored in `localStorage['gladoffice-offline-mode']` (`full` or
+- **The choice** is stored in `localStorage['gladoffice.shell.offlineMode']` (`full` or
   `light`; light without it or with blocked storage). It is taken when an install
   button is pressed: with the browser's install prompt, an accepted prompt stores it and,
   for full, starts the download in that window; without the prompt it is stored and the
@@ -3348,6 +3400,37 @@ dark OS preference keeps the page light`, `apps/docs/tests/doc-page-theme.test.t
 transparent cells in a dark interface`). Univer draws the formula bar's text field
   through the same colour service, so it shows light as well.
 
+## Stored settings keys
+
+Owner decision, 2026-11-27. Persisted formats and names are finalized before Alpha.
+Changes after Alpha preserve compatibility. Browser localStorage keys use
+`gladoffice.<area>.<key>`: a lower-case owning area and a camelCase key. A per-item
+suffix follows a colon, as in `gladoffice.artboard.panelWidth:design` and
+`gladoffice.music.accompaniment:<songId>`. The areas in use are `ai`, `artboard`,
+`docs`, `ebook`, `export`, `home`, `knowledge`, `music`, `pdf`, `sheets`,
+`shell`, `styles`, `svg`, `ui` and `video`. Shared Slides, Design and Website & App
+preferences belong to `artboard`. Editor-specific preferences use their editor's area.
+
+At startup, before the shell and editors read preferences, one migration moves each
+old key to its new name, carrying through any per-item suffix. If the new key is already
+present, its value wins. The migration removes the old key after the value is secured,
+can run again safely, and tolerates unavailable storage. The theme script does this
+for the theme before first paint and reads the new value first. Settings exports list
+the new names. Import translates old names before checking which keys each category
+accepts, and a file containing both names uses the value under the new name.
+The Styles and Knowledge pages also migrate their own preferences before reading them.
+The browser's remembered AI configuration moves within IndexedDB to
+`gladoffice.ai.configuration`.
+
+Acceptance (`apps/web/tests/settings-transfer.test.ts`): `startup migration moves stored
+values and removes old keys`, `startup migration keeps existing new values and is
+idempotent`, `startup migration preserves values when storage refuses writes`,
+`settings export and import round trip by category`, `settings import accepts legacy names
+and prefers new names when both are present`, `runtime sources use only the new stored
+key names`, `remembered AI configuration moves within IndexedDB without entering localStorage`.
+Acceptance (`apps/web/tests/site-pages.test.ts`): `the app sets the theme
+before startup and migrates the old choice`.
+
 ## Stored data from older versions
 
 The Image editor's kind id was `picture` until 2026-11-14 (image-editor.md). A browser keeps
@@ -3357,14 +3440,14 @@ only the new id:
 
 - **Open tabs.** A session (`shell.session` in the IndexedDB settings) with a tab of kind
   `picture` restores it in Image, with its file, name and unsaved state.
-- **Home layout.** A layout (`localStorage['gladoffice-home-layout']`) whose `cards` or
+- **Home layout.** A layout (`localStorage['gladoffice.home.layout']`) whose `cards` or
   `hidden` list the card `picture` keeps the Image card in its place, hidden or not; the next
   write stores `image`.
-- **Editor use.** `localStorage['gladoffice-editor-use']` counts kept under `picture` count
+- **Editor use.** `localStorage['gladoffice.shell.editorUse']` counts kept under `picture` count
   for `image` (added to any under `image`; the later time wins); the next use writes the
   whole value again with `image` only.
-- **Open with choices.** A remembered editor (`localStorage['gladoffice-<format>-editor']`,
-  such as `gladoffice-svg-editor`) of `picture` opens the file in Image.
+- **Open with choices.** A remembered editor (`localStorage['gladoffice.shell.openWith:<format>']`,
+  such as `gladoffice.shell.openWith:svg`) of `picture` opens the file in Image.
 - **New links.** `#/new/picture` and `#/new/photo` stay aliases of `#/new/image` (New links).
 
 Nothing else stored the kind id: recent files and recovery copies are files whose kind
@@ -3582,7 +3665,7 @@ it starts with Open and Open with.
    editor opens: each of those editors by its kind name (`label_<kind>`), the current one
    checked. Choosing another reopens the document there in the same place (asking about
    unsaved changes first), as the editor-choice strip does (`reopenIn`), and remembers the
-   choice for the format in the same `localStorage['gladoffice-<format>-editor']` key.
+   choice for the format in the same `localStorage['gladoffice.shell.openWith:<format>']` key.
    A document of a format with one editor, and a new document, shows no Open with.
 4. **Open folder…**, directly under Open… (owner decision, 2026-11-24), **in the desktop app
    only** (`Platform.app === 'desktop'`): the app's folder dialog (`pick_folder`), and the
@@ -3594,9 +3677,9 @@ it starts with Open and Open with.
    from Recent files. The row is the shell's offer (`FileMenuOffer.openFolder`, the label in
    the interface language, as Version history), so the File menu holds no string of it and an
    editor on its own shows no row. Acceptance: `File lists Open folder… under Open only when
-   the shell offers it` (`packages/ui/tests/file-menu.test.ts`), `the File menu offers Open
-   folder… only in the desktop app` (`apps/web/tests/workspace-file-menu.test.ts`), `Open folder
-   opens a package folder and says when a folder is not one`
+the shell offers it` (`packages/ui/tests/file-menu.test.ts`), `the File menu offers Open
+folder… only in the desktop app` (`apps/web/tests/workspace-file-menu.test.ts`), `Open folder
+opens a package folder and says when a folder is not one`
    (`packages/platform/tests/platform-folders.test.ts`).
 
 The editors per format, the first being the default, are one list,

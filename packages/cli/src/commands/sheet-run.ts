@@ -460,7 +460,7 @@ function featureCounts(g: GatewayPayloads): Record<string, number> {
   return Object.fromEntries(Object.entries(counts).filter(([, n]) => n > 0))
 }
 
-/** A cells style may use format_range's alignment and border names: they become the style delta's. */
+/** A cells style may use formatRange's alignment and border names: they become the style delta's. */
 function formatStyle(input: CellInput): CellInput {
   const style = input?.style as Record<string, unknown> | undefined
   if (!style || typeof style !== 'object') return input

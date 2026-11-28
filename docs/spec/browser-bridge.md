@@ -151,6 +151,17 @@ disconnect forgets it`).
   the files of dead processes. A client picks the newest unless told otherwise
   (`--app <kind|pid>`, `pickEndpoint`). A refused connection (a reused pid) is treated as
   stale as well.
+- **The Microsoft Store package.** Windows redirects the folders a packaged (MSIX) app
+  creates under `%LOCALAPPDATA%` into that package's private copy,
+  `%LOCALAPPDATA%\Packages\<package family name>\LocalCache\Local\` (docs/spec/desktop.md,
+  Microsoft Store package), which other processes do not see. The app keeps writing to the
+  endpoint directory as everywhere; on Windows `listEndpoints()` also lists
+  `GladOffice\run` in every package's private copy that has one
+  (`packagedEndpointDirectories`), so a client finds the Store app whatever the package's
+  identity and whichever process made the folder first. Its stale files are removed there
+  too. Named pipes are not redirected, so the address is the same. Acceptance
+  (`packages/bridge-protocol/tests/endpoints.test.ts`): `on Windows the listing also finds
+the Store app's endpoints in its package's private copy`.
 - **Authentication** is the user-only directory and pipe: no tokens. See Security model.
 
 ### Hop C: native messaging

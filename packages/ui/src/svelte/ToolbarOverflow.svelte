@@ -78,11 +78,13 @@
   $effect(() => {
     if (!row) return
     void groups.length
+    fit()
+    // no observer where there is no layout (a test's document): the row is fitted once
+    if (typeof ResizeObserver !== 'function') return
     const observer = new ResizeObserver(() => fit())
     observer.observe(row)
     for (const element of row.querySelectorAll(':scope > [data-toolbar-group]'))
       observer.observe(element)
-    fit()
     return () => observer.disconnect()
   })
 

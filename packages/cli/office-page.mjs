@@ -348,6 +348,8 @@ function bundle(entry, files, format) {
       '.woff2': 'empty',
       '.ttf': 'empty',
       '.png': 'empty',
+      // the space stage's body maps (`?url`): the page draws the bodies without them
+      '.webp': 'empty',
       '.svg': 'text',
     },
     plugins: [entries, noPdfjs, englishOnly, css, moduleUrls, url, rawText, svelte, noNode],

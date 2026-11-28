@@ -22,6 +22,8 @@ import type { DocumentState } from './document-state.svelte'
 import { createDocumentPanes, type DocumentPanes } from './document-panes.svelte'
 import type { resolveHf } from './hf-sections'
 
+const TABLE_GRIDLINES_KEY = 'gladoffice.docs.tableGridlines'
+
 /** what this state reads from parts of the controller created after it, read on use */
 export interface DocumentPanelsLate {
   readonly editor: Editor
@@ -358,7 +360,7 @@ export function createDocumentPanels(st: DocumentState, late: DocumentPanelsLate
         : value
   }
 
-  let tableGridlines = $state.raw(readLocalPref('gladoffice-docs.tableGridlines') === '1')
+  let tableGridlines = $state.raw(readLocalPref(TABLE_GRIDLINES_KEY) === '1')
   const setTableGridlines = (
     value: typeof tableGridlines | ((previous: typeof tableGridlines) => typeof tableGridlines),
   ): void => {
@@ -372,7 +374,7 @@ export function createDocumentPanels(st: DocumentState, late: DocumentPanelsLate
     void []
     return () =>
       setTableGridlines((on) => {
-        writeLocalPref('gladoffice-docs.tableGridlines', on ? '0' : '1')
+        writeLocalPref(TABLE_GRIDLINES_KEY, on ? '0' : '1')
         return !on
       })
   })

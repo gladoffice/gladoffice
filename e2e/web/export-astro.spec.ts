@@ -1,0 +1,98 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Astro project export (docs/spec/editors/website-app.md, Export › Astro project) as the
+// browser makes it: File › Export design › Astro project (.zip) downloads the website folder
+// re-packaged, a page per page file, the stage runtime and the pictures unchanged in public/.
+import { expect, test, type FrameLocator, type Page, type TestInfo } from '@playwright/test'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import { strFromU8, unzipSync } from 'fflate'
+import { exportHtml, openTemplate } from './stage-helpers'
+
+test.describe.configure({ timeout: 240_000 })
+
+/** File › Export design › Astro project (.zip): the zip's files by path */
+async function exportAstro(page: Page, frame: FrameLocator, testInfo: TestInfo) {
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  await dialog.getByTitle('Export as Astro project (.zip)').click()
+  const next = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const download = await next
+  expect(download.suggestedFilename()).toMatch(/-astro\.zip$/)
+  const path = testInfo.outputPath(download.suggestedFilename())
+  await download.saveAs(path)
+  return unzipSync(new Uint8Array(readFileSync(path)))
+}
+
+/** every file under `dir`, by its path there */
+function folderFiles(dir: string): Map<string, Uint8Array> {
+  const out = new Map<string, Uint8Array>()
+  const walk = (at: string) => {
+    for (const name of readdirSync(at)) {
+      const path = join(at, name)
+      if (statSync(path).isDirectory()) walk(path)
+      else out.set(relative(dir, path).split('\\').join('/'), readFileSync(path))
+    }
+  }
+  walk(dir)
+  return out
+}
+
+/** the Astro zip of `template` against its own website folder */
+async function checkAstro(page: Page, testInfo: TestInfo, template: string) {
+  const { frame } = await openTemplate(page, template)
+  const folder = folderFiles(await exportHtml(page, frame, testInfo, 'html'))
+  const astro = await exportAstro(page, frame, testInfo)
+  const text = (path: string) => {
+    expect(astro[path], path).toBeDefined()
+    return strFromU8(astro[path]!)
+  }
+
+  const pkg = JSON.parse(text('package.json'))
+  expect(Object.keys(pkg.dependencies)).toEqual(['astro'])
+  expect(pkg.dependencies.astro).toMatch(/^\d+\.\d+\.\d+$/)
+  expect(text('astro.config.mjs')).toContain("output: 'static'")
+  expect(text('README.md')).toContain('npm run dev')
+  expect(text('src/layouts/Base.astro')).toContain('<slot name="head" />')
+
+  // a page per page file of the folder, with its texts beside it
+  const pages = [...folder.keys()].filter((p) => p.endsWith('.html'))
+  expect(pages).toContain('index.html')
+  for (const file of pages) {
+    const slug = file.replace(/\.html$/, '')
+    const markup = text(`src/pages/${slug}.astro`)
+    expect(markup).toContain(`import text from '../content/${slug}.json'`)
+    const texts = JSON.parse(text(`src/content/${slug}.json`))
+    expect(Object.keys(texts).length, slug).toBeGreaterThan(1)
+    for (const tag of markup.match(/<(script|style)\b[^>]*>/g) ?? [])
+      expect(tag, slug).toContain('is:inline')
+  }
+  expect(Object.keys(astro).filter((p) => p.endsWith('.html'))).toEqual([])
+  // every other file of the folder sits unchanged in public/
+  for (const [path, bytes] of folder) {
+    if (path.endsWith('.html') || path.endsWith('.css') || path === 'README.md') {
+      if (path === 'fonts/fonts.css') expect(astro[`public/${path}`], path).toEqual(bytes)
+      continue
+    }
+    expect(astro[`public/${path}`], path).toEqual(bytes)
+  }
+  return { folder, astro, text }
+}
+
+test('a stage website exports as an Astro project', async ({ page }, testInfo) => {
+  const { folder, text } = await checkAstro(page, testInfo, 'website-chair-in-the-round-g35379')
+  const runtimes = [...folder.keys()].filter((p) => /^js\/stage-[a-z0-9-]+\.js$/.test(p))
+  expect(runtimes.length).toBeGreaterThan(0)
+  const home = text('src/pages/index.astro')
+  expect(home).toMatch(/<script [^>]*src="js\/stage-[a-z0-9-]+\.js"[^>]*is:inline/)
+  expect(home).toMatch(/id="gladoffice-stage"/)
+  expect([...folder.keys()].some((p) => /^assets\/stage-1-1\.\w+$/.test(p))).toBe(true)
+})
+
+test('a plain website exports as an Astro project', async ({ page }, testInfo) => {
+  const { folder, text } = await checkAstro(page, testInfo, 'website-four-weathers-tea-room-g30406')
+  expect([...folder.keys()].some((p) => p.startsWith('js/stage-'))).toBe(false)
+  expect(text('src/pages/index.astro')).toMatch(/<script [^>]*src="js\/site\.js"/)
+  expect(text('src/styles/site.css').length).toBeGreaterThan(0)
+})

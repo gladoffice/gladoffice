@@ -3,7 +3,7 @@ id: vehicles-td-cart-horse-pixel
 name: Horse cart
 tags: horse, cart, wagon, sacks, wheel, trot
 category: vehicles
-view: top-down
+view: top
 grid: 32x32
 palette: hearth-16
 fps: 8

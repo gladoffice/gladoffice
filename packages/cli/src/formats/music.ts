@@ -127,9 +127,9 @@ const MUSIC_GUIDE_INTRO = [
   'Music ops (`gladoffice music apply --ops`): a JSON array; every entry has "op". A batch is strict by default (one rejected op changes nothing); best-effort mode applies the valid ops and reports the rest.',
   'Sections are addressed by id; bars, notes and beats are 1-based; notes count within one voice (1-8, default 1). Every voice of a bar is exactly full: a longer duration consumes the following notes or rests, a shorter one leaves rests.',
   'Pitches are MIDI numbers or names ("F#5", in paste clips too); durations "1" "2" "4" "8" "16" "32" "64" (whole = 1) with "." or ".." for dots, or {base, dots?}. Tracks: notes tracks hold written notes; auto tracks (pad, arp, bass, drums) play patterns from the chord symbols.',
-  'Writing a melody: set_bar_notes takes bars in the text `music read` prints for a track, the .gladmusic file\'s event grammar ("C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1) | D5/16;acciaccatura C5/4 r/2.": | between bars, r a rest, C4+E4 a chord, ~ a tie, @0.8 a velocity, ;marks after an event such as p, staccato, 3:2/8 for a tuplet, lyric=Twin-, v2: before voice 2); a short bar is filled with rests, an overfull one is refused with the beats still free.',
+  'Writing a melody: setBarNotes takes bars in the text `music read` prints for a track, the .gladmusic file\'s event grammar ("C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1) | D5/16;acciaccatura C5/4 r/2.": | between bars, r a rest, C4+E4 a chord, ~ a tie, @0.8 a velocity, ;marks after an event such as p, staccato, 3:2/8 for a tuplet, lyric=Twin-, v2: before voice 2); a short bar is filled with rests, an overfull one is refused with the beats still free.',
   `${FIELD_NOTATION} \`gladoffice music read <file>\` shows the section ids, tracks and notes.`,
-  'Music for a film cut: music_conform turns the anchor times (hits, accents, a stop) into bars whose lines land on them and gives the ops; music_read with timeline gives the start second of every bar; set_section_mix cutTails makes a gap silent (no release or reverb from before); music_render without end stops at the end of the score.',
+  'Music for a film cut: music_conform turns the anchor times (hits, accents, a stop) into bars whose lines land on them and gives the ops; music_read with timeline gives the start second of every bar; setSectionMix cutTails makes a gap silent (no release or reverb from before); music_render without end stops at the end of the score.',
   'A song from a music model the user runs locally (e.g. YuE2, which writes an ABC score beside its audio): turn the score into an editable song with music_create (abc) or convert, then edit, check and render it. GladOffice never runs or calls such a model itself.',
 ]
 
@@ -210,33 +210,33 @@ const STYLE_OPS: Record<MusicStyle, { bpm: number; ops: Record<string, unknown>[
   ballad: {
     bpm: 72,
     ops: [
-      { op: 'set_track_instrument', track: 'melody', preset: 'piano' },
-      { op: 'set_track_instrument', track: 'arp', preset: 'piano' },
-      { op: 'delete_track', track: 'hat' },
-      { op: 'set_track_mix', track: 'kick', gainDb: -9 },
-      { op: 'set_track_mix', track: 'snare', gainDb: -18 },
+      { op: 'setTrackInstrument', track: 'melody', preset: 'piano' },
+      { op: 'setTrackInstrument', track: 'arp', preset: 'piano' },
+      { op: 'deleteTrack', track: 'hat' },
+      { op: 'setTrackMix', track: 'kick', gainDb: -9 },
+      { op: 'setTrackMix', track: 'snare', gainDb: -18 },
     ],
   },
   ambient: {
     bpm: 70,
     ops: [
-      { op: 'delete_track', track: 'kick' },
-      { op: 'delete_track', track: 'snare' },
-      { op: 'delete_track', track: 'hat' },
-      { op: 'set_track_instrument', track: 'melody', preset: 'bell' },
-      { op: 'set_track_mix', track: 'pad', gainDb: -16, reverbSend: 0.8 },
+      { op: 'deleteTrack', track: 'kick' },
+      { op: 'deleteTrack', track: 'snare' },
+      { op: 'deleteTrack', track: 'hat' },
+      { op: 'setTrackInstrument', track: 'melody', preset: 'bell' },
+      { op: 'setTrackMix', track: 'pad', gainDb: -16, reverbSend: 0.8 },
     ],
   },
   piano: {
     bpm: 90,
     ops: [
-      { op: 'set_track_instrument', track: 'melody', preset: 'piano' },
-      { op: 'set_track_instrument', track: 'arp', preset: 'piano' },
-      { op: 'set_track_instrument', track: 'bass', preset: 'piano' },
-      { op: 'delete_track', track: 'pad' },
-      { op: 'delete_track', track: 'kick' },
-      { op: 'delete_track', track: 'snare' },
-      { op: 'delete_track', track: 'hat' },
+      { op: 'setTrackInstrument', track: 'melody', preset: 'piano' },
+      { op: 'setTrackInstrument', track: 'arp', preset: 'piano' },
+      { op: 'setTrackInstrument', track: 'bass', preset: 'piano' },
+      { op: 'deleteTrack', track: 'pad' },
+      { op: 'deleteTrack', track: 'kick' },
+      { op: 'deleteTrack', track: 'snare' },
+      { op: 'deleteTrack', track: 'hat' },
     ],
   },
 }
@@ -334,7 +334,7 @@ export function newSong(options: NewSongOptions): MusicDoc {
   }
   const ops = [
     {
-      op: 'set_global',
+      op: 'setGlobal',
       bpm,
       ...(options.key ? { key: options.key } : {}),
       ...(timeSig ? { timeSig } : {}),

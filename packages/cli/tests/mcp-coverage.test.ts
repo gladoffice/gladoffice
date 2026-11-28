@@ -400,8 +400,8 @@ describe('op-batch tools refuse a bad op through MCP and write nothing', () => {
         return f
       },
       unknown: { op: 'format_rang', range: 'A1', format: { bold: true } },
-      unknownGuess: 'format_range',
-      misspelt: { op: 'format_range', range: 'A1', format: { fontColour: '#FF0000' } },
+      unknownGuess: 'formatRange',
+      misspelt: { op: 'formatRange', range: 'A1', format: { fontColour: '#FF0000' } },
       misspeltGuess: 'fontColor',
     },
     {
@@ -459,8 +459,8 @@ describe('op-batch tools refuse a bad op through MCP and write nothing', () => {
         return f
       },
       unknown: { op: 'set_chrd', section: 'a', bar: 1, beat: 1, symbol: 'F' },
-      unknownGuess: 'set_chord',
-      misspelt: { op: 'set_chord', section: 'a', bar: 1, beat: 1, symbl: 'F' },
+      unknownGuess: 'setChord',
+      misspelt: { op: 'setChord', section: 'a', bar: 1, beat: 1, symbl: 'F' },
       misspeltGuess: 'symbol',
     },
     {
@@ -523,7 +523,7 @@ describe('op-batch tools refuse a bad op through MCP and write nothing', () => {
       case 'docs_apply':
         return { op: 'setWatermark', text: 'DRAFT' }
       case 'sheet_apply':
-        return { op: 'format_range', range: 'A1', format: { bold: true } }
+        return { op: 'formatRange', range: 'A1', format: { bold: true } }
       case 'slides_apply':
         return { op: 'setTransition', target: { slide: 0 }, kind: 'fade' }
       case 'design_apply':
@@ -533,7 +533,7 @@ describe('op-batch tools refuse a bad op through MCP and write nothing', () => {
       case 'svg_apply':
         return { op: 'addEllipse', cx: 50, cy: 50, rx: 10, ry: 10 }
       default:
-        return { op: 'set_chord', section: 'a', bar: 1, beat: 1, symbol: 'Am' }
+        return { op: 'setChord', section: 'a', bar: 1, beat: 1, symbol: 'Am' }
     }
   }
 })

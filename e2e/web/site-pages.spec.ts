@@ -209,7 +209,8 @@ test('the Information menu opens on hover, by keyboard and by tap and links the 
   browser,
 }) => {
   await page.addInitScript(() => {
-    if (!localStorage.getItem('gladoffice-lang')) localStorage.setItem('gladoffice-lang', 'zh')
+    if (!localStorage.getItem('gladoffice.ui.language'))
+      localStorage.setItem('gladoffice.ui.language', 'zh')
   })
   await page.goto('/')
   await expect(page.locator('#panels')).toBeVisible()
@@ -285,7 +286,7 @@ test('the Information menu opens on hover, by keyboard and by tap and links the 
   await expect(list).toBeHidden()
 
   // every interface language has pages of its own (site-pages.md: all 21 languages)
-  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'fr'))
+  await page.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'fr'))
   await page.reload()
   expect(await infoLinks(page)).toEqual([
     ['info-styles-link', 'styles/fr/'],
@@ -295,7 +296,7 @@ test('the Information menu opens on hover, by keyboard and by tap and links the 
     ['info-about-link', 'fr/about'],
   ])
   // English, with its labels
-  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'en'))
+  await page.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'en'))
   await page.reload()
   expect(await infoLinks(page)).toEqual([
     ['info-styles-link', 'styles/'],
@@ -327,7 +328,8 @@ test('the Information menu opens on hover, by keyboard and by tap and links the 
 
 test("the Home panel's footer links all four pages in the interface language", async ({ page }) => {
   await page.addInitScript(() => {
-    if (!localStorage.getItem('gladoffice-lang')) localStorage.setItem('gladoffice-lang', 'zh')
+    if (!localStorage.getItem('gladoffice.ui.language'))
+      localStorage.setItem('gladoffice.ui.language', 'zh')
   })
   await page.goto('/')
   const home = page.locator('#home-panel')
@@ -335,13 +337,13 @@ test("the Home panel's footer links all four pages in the interface language", a
   await expect(home.locator('#footer-privacy-link')).toHaveAttribute('href', 'zh/privacy')
   await expect(home.locator('#footer-licenses-link')).toHaveAttribute('href', 'zh/licenses')
   await expect(home.locator('#footer-styles-link')).toHaveAttribute('href', 'styles/zh/')
-  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'ko'))
+  await page.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'ko'))
   await page.reload()
   await expect(home.locator('#footer-about-link')).toHaveAttribute('href', 'ko/about')
   await expect(home.locator('#footer-privacy-link')).toHaveAttribute('href', 'ko/privacy')
   await expect(home.locator('#footer-licenses-link')).toHaveAttribute('href', 'ko/licenses')
   await expect(home.locator('#footer-styles-link')).toHaveAttribute('href', 'styles/ko/')
-  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'pt'))
+  await page.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'pt'))
   await page.reload()
   // every interface language has pages of its own (site-pages.md: all 21 languages)
   await expect(home.locator('#footer-about-link')).toHaveAttribute('href', 'pt/about')
@@ -599,12 +601,12 @@ test('static page themes follow the system and share explicit choices with the a
   await page.goto('/about')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect(page.locator('#theme-button')).toHaveAccessibleName('Theme: dark')
-  expect(await page.evaluate(() => localStorage.getItem('gladoffice-theme'))).toBeNull()
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice.ui.theme'))).toBeNull()
   await page.emulateMedia({ colorScheme: 'light' })
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await page.locator('#theme-button').click()
   await expect(page.locator('#theme-button [data-icon="moon"]')).toBeVisible()
-  expect(await page.evaluate(() => localStorage.getItem('gladoffice-theme'))).toBe('dark')
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice.ui.theme'))).toBe('dark')
   await page.goto('/')
   await expect(page.locator('#theme-button')).toHaveAccessibleName('Theme: dark')
   await page.locator('#theme-button').click()
@@ -627,7 +629,7 @@ test('static page themes paint correctly before content and work from local file
 }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.addInitScript(() => {
-    if (location.protocol !== 'file:') localStorage.setItem('gladoffice-theme', 'light')
+    if (location.protocol !== 'file:') localStorage.setItem('gladoffice.ui.theme', 'light')
     const observer = new MutationObserver(() => {
       if (document.body) {
         document.documentElement.dataset.themeBeforeContent =
@@ -1140,7 +1142,8 @@ test('the site footer is the same on Home, About and a style page, and GitHub op
   context,
 }) => {
   await page.addInitScript(() => {
-    if (!localStorage.getItem('gladoffice-lang')) localStorage.setItem('gladoffice-lang', 'zh')
+    if (!localStorage.getItem('gladoffice.ui.language'))
+      localStorage.setItem('gladoffice.ui.language', 'zh')
   })
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })

@@ -299,7 +299,7 @@ export function siteTemplate(id: string, name: string, accent: string): Template
         ]),
         footer(2000),
       ]),
-      long('pricing', 1800, [
+      long('services', 1800, [
         ...nav(),
         text('title', 'Sample pricing title', {
           x: 80,

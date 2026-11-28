@@ -3,7 +3,7 @@ id: nature-td-tree-palm-pixel
 name: Palm tree
 tags: palm, frond, coconut, coastal, sand, tree
 category: nature
-view: top-down
+view: top
 grid: 32x32
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

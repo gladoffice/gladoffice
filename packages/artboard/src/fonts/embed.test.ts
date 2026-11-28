@@ -11,13 +11,16 @@ import {
   serveOwnOrigin,
   withFsType,
 } from '../../../fonts/tests/helpers'
-import { buildHtmlFiles } from '../export/html/bundle'
+import { buildHtmlFiles, exportHtmlFiles } from '../export/html/bundle'
 import { pageToSvg } from '../export/svg'
 import { createDocument, createPage, createText } from '../utils/factory'
 import { styleRange } from '../text/runs'
 import { collectFonts, usage } from './embed'
 
 const carlito = repoFont('Carlito-Regular.ttf')
+
+// the stage runtime's own file is built by the app; here it is a stub
+vi.mock('../stage/site/asset', () => ({ stageScript: async () => 'export {}' }))
 
 beforeEach(() => {
   serveOwnOrigin()
@@ -141,5 +144,19 @@ describe('font embedding', { timeout: 30_000 }, () => {
     expect(embedded.fonts.every((f) => f.family === 'Inter' && f.mime === 'font/woff2')).toBe(true)
     expect(embedded.fonts.length).toBeGreaterThan(0)
     expect(query).not.toHaveBeenCalled()
+  })
+
+  it('a decoration in a font no page text uses gets its @font-face in the website export', async () => {
+    localFontAccess([fontData('Device Sans', 'Regular', 'CarlitoGO', carlito)])
+    const doc = design(['Inter', 'Hello'])
+    doc.kind = 'site'
+    const section = { ...createText({ text: 'Section' }), id: 'sec', role: 'section' as const }
+    doc.pages[0]!.elements.push(section)
+    const words = createText({ text: 'On the plane', fontFamily: 'Device Sans' })
+    doc.pages[0]!.stage = { kind: 'canvas', decorations: [{ element: words }] }
+    const files = await exportHtmlFiles(doc, 'site')
+    const css = files.get('fonts/fonts.css') as string
+    expect(css).toContain('font-family:"Device Sans"')
+    expect(css).toContain('font-family:"Inter"')
   })
 })

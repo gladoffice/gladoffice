@@ -3,7 +3,7 @@ id: buildings-td-door-house-pixel
 name: House door
 tags: house, door, threshold, hinge, pane, wood
 category: buildings
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

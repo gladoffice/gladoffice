@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
+import { canonicalOpName, opAliasIndex } from '@gladoffice/platform/op-catalog'
 import type { CommandContext, CommandDef } from '../registry'
 import { designGuideText, designOpCatalog } from '../formats/design'
 import { docsCatalog } from '../formats/docx'
@@ -38,7 +39,7 @@ import { DOC_INFO_OP, docInfoEntry } from '../formats/doc-info'
 /** topics beyond the op groups, per domain */
 const EXTRA_TOPICS: Partial<Record<GuideDomain, string[]>> = {
   slides: ['design', 'spec'],
-  design: ['design', 'video-motion', 'check'],
+  design: ['design', 'video-motion', 'stage-recipes', 'check'],
   '3d': ['recipe', 'gallery'],
 }
 
@@ -100,6 +101,10 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
       await import('@gladoffice/artboard/agent/video-explainer-guide')
     return { summary: VIDEO_EXPLAINER_GUIDE }
   }
+  if (domain === 'design' && topic === 'stage-recipes') {
+    const { STAGE_GUIDE } = await import('@gladoffice/artboard/agent/stage-ops')
+    return { summary: STAGE_GUIDE }
+  }
   if (domain === 'design' && topic === 'keyframes') {
     const { keyframesGuide } = await import('@gladoffice/artboard/agent/keyframes-guide')
     return { summary: keyframesGuide() }
@@ -127,7 +132,11 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
         : {}),
     }
   }
-  const entry = catalog.ops.find((e) => e.op === topic)
+  const op =
+    domain === 'music' || domain === 'sheets'
+      ? canonicalOpName(opAliasIndex(catalog.ops), topic)
+      : topic
+  const entry = catalog.ops.find((e) => e.op === op)
   if (!entry) {
     const names = [...catalog.groups.map((g) => g.name), ...catalog.ops.map((e) => e.op)]
     const guess = didYouMean(topic, names)

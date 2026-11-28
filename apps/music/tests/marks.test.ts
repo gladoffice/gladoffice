@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Marks tools (docs/spec/music.md, Editing marks): each control as set_expression ops.
+// The Marks tools (docs/spec/music.md, Editing marks): each control as setExpression ops.
 import { describe, expect, it } from 'vitest'
 import { applyMusicOps, newScore, type MusicDoc, type NoteEvent } from '@gladoffice/music-core'
 import {

@@ -6,6 +6,7 @@ import type { ArtboardDocument, CanvasElement, Page, Template } from '../types'
 import { takeTemplateSound } from './template-sound'
 import { docKindFor, kindFamily } from './pages'
 import { copyPages } from './resize'
+import { rekeyStage } from '../stage/sanitize'
 
 /**
  * The template's pages, size and kind replace the design's (an immer draft); its name
@@ -18,6 +19,13 @@ export function takeTemplate(d: ArtboardDocument, template: Template) {
   d.height = template.height
   d.pages = copyPages(template)
   d.template = template.id
+  // a deck's stage, its stops the slides (slides-stage.md, 4.1), as docFromTemplate keys it
+  if (template.stage)
+    d.stage = rekeyStage(
+      template.stage,
+      new Map(template.pages.map((p, i) => [p.id, d.pages[i]!.id])),
+    )
+  else delete d.stage
   // the kind decides the editor the file opens in: a deck stays in Slides, a design
   // (or website, or app) in Design; a design and a video keep their kind
   // (docs/spec/video.md, 1)

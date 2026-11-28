@@ -5645,6 +5645,13 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   display: block;
 }
 
+/* ProseMirror's caret separator ahead of that block would sit on a line of its own:
+   one blank line too many before the text (3401.0overseasarrivals: a paragraph
+   opening with a w:br ran 18 px long) */
+.doc-page .ProseMirror-separator:first-child:has(+ .doc-br-line) {
+  display: none !important;
+}
+
 /* a field the layout evaluates (PAGEREF, layout-field-decos): the cached result
    hides behind the widget that shows the page's value (docs-layout-fields.md) */
 .doc-field-cached {
@@ -5856,6 +5863,14 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
    rule-run or text size and any auto line spacing; a rule alone or after text keeps
    the full line) */
 .doc-inline-rule[data-lead-rule] {
+  padding-top: 5.5pt;
+  padding-bottom: 0;
+}
+
+/* the last paragraph of a w:hideMark cell has no mark line: a rule alone there sits
+   like a leading rule, ~5.5pt under the row top (3401.0overseasarrivals: 1.5pt rule
+   rows about 6.5pt tall in Word's PDF) */
+.doc-mark-hidden > .doc-inline-rule {
   padding-top: 5.5pt;
   padding-bottom: 0;
 }
@@ -10185,188 +10200,4 @@ tr > .page-gap-cut {
   color: var(--text-secondary);
   font-size: 12px;
   cursor: pointer;
-}
-
-/* ---- table operations wave: 9-way cell alignment, small dialogs, screen gridlines ---- */
-.cell-align-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 22px);
-  gap: 1px;
-}
-
-.table-tool-group .cell-align-grid > button {
-  min-height: 20px;
-  height: 20px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.table-tool-group .cell-align-grid > button.active,
-.table-tool-group .table-tool-button.active {
-  border-color: var(--border);
-  background: var(--active-bg);
-}
-
-.table-border-style {
-  font-family: ui-monospace, Menlo, monospace;
-  letter-spacing: -0.5px;
-}
-
-.table-small-dialog {
-  width: min(360px, calc(100vw - 48px));
-}
-
-.zoom-dialog {
-  width: min(380px, calc(100vw - 48px));
-}
-
-.zoom-dialog-group {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 14px 12px;
-  margin: 0 0 14px;
-}
-
-.zoom-dialog-group legend {
-  padding: 0 4px;
-  font-size: 12px;
-  color: var(--text-dim);
-}
-
-.zoom-dialog-radios {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px 14px;
-}
-
-/* scoped above the generic .modal label rule */
-.zoom-dialog .zoom-dialog-radio,
-.zoom-dialog .zoom-dialog-percent {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--text);
-  margin: 0;
-}
-
-.zoom-dialog-percent input {
-  display: inline-block;
-  margin: 0;
-}
-
-.zoom-dialog-percent input {
-  width: 84px;
-  height: 30px;
-}
-
-.table-dialog-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px 14px;
-}
-
-.table-dialog-radios {
-  display: grid;
-  gap: 6px;
-  margin: 4px 0 12px;
-}
-
-.table-dialog-radios label,
-.table-dialog-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--text);
-}
-
-.table-dialog-radios label.disabled,
-.table-dialog-check.disabled {
-  color: var(--text-dim);
-}
-
-.table-dialog-check input {
-  margin: 0;
-}
-
-.table-properties-inline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 10px 16px;
-  margin-bottom: 10px;
-}
-
-.table-properties-inline > label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--text-dim);
-}
-
-.table-properties-inline > label > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.table-properties-inline input[type='number'] {
-  width: 76px;
-}
-
-.table-properties-card .table-dialog-check {
-  margin: 6px 0;
-}
-
-.table-properties-nav {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.table-properties-nav button {
-  padding: 5px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.table-properties-nav button:hover:not(:disabled) {
-  background: var(--hover);
-}
-
-.table-alt-text label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-bottom: 10px;
-  font-size: 12px;
-  color: var(--text-dim);
-}
-
-.table-alt-text textarea {
-  resize: vertical;
-  font: inherit;
-  padding: 6px 8px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--text);
-}
-
-/* Word's View Gridlines: a faint dashed grid on screen only, never printed or exported */
-@media screen {
-  .show-table-gridlines .doc-table td,
-  .show-table-gridlines .doc-table th {
-    outline: 1px dashed var(--border-strong);
-    outline-offset: -1px;
-  }
 }

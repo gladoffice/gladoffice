@@ -100,7 +100,7 @@ describe('mcp music workflow', () => {
       ops: [
         { op: 'paste', section: 'a', bar: 1, track: 'melody', clip },
         {
-          op: 'set_lyrics',
+          op: 'setLyrics',
           section: 'a',
           bar: 1,
           track: 'melody',
@@ -193,10 +193,10 @@ describe('mcp music workflow', () => {
     expect(starts.some((s: number) => Math.abs(s - 4.67) < 1e-6)).toBe(true)
     const quiet = await ok('music_apply', {
       file: song,
-      ops: [{ op: 'set_meta', title: 'Cue' }],
+      ops: [{ op: 'setMeta', title: 'Cue' }],
       quiet: true,
     })
-    expect(quiet.detail.applied).toEqual({ set_meta: 1 })
+    expect(quiet.detail.applied).toEqual({ setMeta: 1 })
     const wav = await ok('music_render', { file: song, out: join(dir, 'cue.wav') })
     expect(Math.abs(wav.detail.seconds - read.detail.timeline.end)).toBeLessThan(0.001)
   }, 120_000)

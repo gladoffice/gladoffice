@@ -2,7 +2,6 @@
 // propose_operations reads op names as the CLI does (docs/spec/agent-editors.md, Op aliases
 // and unknown fields): another casing is confirmed and applied as the DSL op it stands for.
 import { afterEach, expect, it } from 'vitest'
-import { canonicalSheetOps } from '../src/renderer/ai/op-aliases'
 import { value, workbookFixture } from './shared-agent-fixture'
 
 const fixtures: ReturnType<typeof workbookFixture>[] = []
@@ -11,11 +10,6 @@ afterEach(() => {
 })
 
 it('the in-app sheets apply accepts the same aliases', async () => {
-  expect(canonicalSheetOps([{ op: 'setCell' }, { op: 'deleteSheet' }, { op: 'nope' }])).toEqual([
-    { op: 'set_cell' },
-    { op: 'delete_sheet' },
-    { op: 'nope' },
-  ])
   const f = workbookFixture()
   fixtures.push(f)
   await f.begin()
@@ -25,10 +19,22 @@ it('the in-app sheets apply accepts the same aliases', async () => {
       call: {
         id: 'call',
         name: 'propose_operations',
-        input: { summary: 'Edit', operations: [{ op: 'deleteSheet', sheetId: 'total' }] },
+        input: { summary: 'Edit', operations: [{ op: 'delete_sheet', sheetId: 'total' }] },
       },
     }),
   )
   expect(notice).toEqual({ kind: 'delete-sheets', count: 1 })
+  const result = value(
+    await f.execute({
+      summary: 'Edit',
+      operations: [
+        { op: 'set_cell', sheetId: 'data', address: 'B1', value: 'legacy edit' },
+        { op: 'setCell', sheetId: 'data', address: 'C1', value: 'canonical edit' },
+      ],
+    }),
+  )
+  expect(result.isError).not.toBe(true)
+  const sheet = f.workbook.getSheetBySheetId('data')!
+  expect(sheet.getRange('B1:C1').getValues()).toEqual([['legacy edit', 'canonical edit']])
   await f.end()
 })

@@ -18,6 +18,7 @@ export default {
   'menu.edit.group': 'Grupuj',
   'menu.edit.ungroup': 'Rozgrupuj',
   'menu.edit.convertToPath': 'Konwertuj na ścieżkę',
+  'menu.edit.traceImage': 'Wektoryzuj obraz…',
   'menu.edit.cut': 'Wytnij',
   'menu.edit.selectAll': 'Zaznacz wszystko',
   'menu.edit.bringForward': 'Przesuń do przodu',
@@ -709,6 +710,8 @@ export default {
   'boolean.empty': 'Wynik jest pusty, więc nic się nie zmieniło.',
   'boolean.loadFailed':
     'Nie udało się załadować narzędzia do łączenia kształtów. Spróbuj ponownie.',
+  'trace.loadFailed': 'Nie udało się załadować narzędzia do wektoryzacji. Spróbuj ponownie.',
+  'trace.unreadable': 'Nie można odczytać obrazu, więc nie można go zwektoryzować.',
   'shortcuts.keys.constrainMove': '⇧-przeciągnięcie',
   'shortcuts.constrainMove': 'Ogranicz przesunięcie do jednej osi',
   'shortcuts.keys.duplicateDrag': '⌥-przeciągnięcie',

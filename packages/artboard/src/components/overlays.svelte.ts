@@ -11,6 +11,7 @@
 import { showToast, type ToastData } from '@gladoffice/ui/toast-bus'
 import { t } from '../i18n'
 import { retryDocumentFonts } from '../fonts/loader'
+import type { editor } from '../store/editorStore.svelte'
 import type { Page } from '../types'
 
 interface DialogChoice<T extends string = string> {
@@ -62,9 +63,40 @@ export const overlays = $state({
   menu: null as { x: number; y: number; items: MenuItem[] } | null,
 })
 
+let refusedEdit = false
+
 /** Show a short message; pass an action for things like "Undo". */
 export function toast(message: string, opts: Pick<ToastData, 'action' | 'duration'> = {}) {
-  showToast(message, 'info', undefined, opts)
+  if (!refusedEdit) showToast(message, 'info', undefined, opts)
+}
+
+/** Offer conversion once while the notice is showing, even during a drag. */
+export function bindGeneratedEditToast(store: Pick<typeof editor, 'doc' | 'standard'>) {
+  const duration = 5000
+  let shownUntil = 0
+  store.standard.onGeneratedEdit = (index) => {
+    if (refusedEdit) return
+    const now = performance.now()
+    if (now >= shownUntil) {
+      const id = store.doc.pages[index]!.id
+      shownUntil = now + duration
+      toast(t('Auto-generated page'), {
+        duration,
+        action: {
+          label: t('Convert to ordinary page'),
+          onClick: () => {
+            shownUntil = 0
+            const at = store.doc.pages.findIndex((page) => page.id === id)
+            if (at >= 0) store.standard.convert(at)
+          },
+        },
+      })
+    }
+    // Commands like Delete normally announce Undo after the store call.
+    refusedEdit = true
+    queueMicrotask(() => (refusedEdit = false))
+  }
+  return () => (store.standard.onGeneratedEdit = null)
 }
 
 /**

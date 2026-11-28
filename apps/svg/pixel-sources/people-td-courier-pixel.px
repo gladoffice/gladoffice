@@ -3,7 +3,7 @@ id: people-td-courier-pixel
 name: Courier with satchel, top-down
 tags: courier, satchel, delivery, jacket, walk, worker
 category: people
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 6

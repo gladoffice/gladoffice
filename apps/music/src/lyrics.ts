@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Lyrics entry (docs/spec/music.md, Lyrics entry): where the lyrics field goes next,
- * which `syllabic` a syllable gets, and the `set_lyric` ops that write it. Every batch
+ * which `syllabic` a syllable gets, and the `setLyric` ops that write it. Every batch
  * is one history step through `controller.apply`.
  */
 import {
@@ -43,7 +43,7 @@ const MAX_VERSE = 8
 
 /**
  * The notes of a voice that can take a syllable, in score order: not a rest, not a
- * grace note, not tied from the note before (as `set_lyrics` skips them).
+ * grace note, not tied from the note before (as `setLyrics` skips them).
  */
 export function sungNotes(doc: MusicDoc, track: string, voice: VoiceNo = 1): Address[] {
   const out: Address[] = []
@@ -178,7 +178,7 @@ function lyricOp(
   lyric: { text: string; syllabic?: Lyric['syllabic']; extend?: true } | null,
 ): Op {
   return {
-    op: 'set_lyric',
+    op: 'setLyric',
     section: at.section,
     bar: at.bar,
     note: at.note,
@@ -301,7 +301,7 @@ export function endLyric(
 
 /**
  * A phrase typed or pasted into the field, written over the following sung notes as
- * `set_lyrics` does, in one batch: what does not fit on the track is left out. The field
+ * `setLyrics` does, in one batch: what does not fit on the track is left out. The field
  * goes to the note after the last one written.
  */
 export function pasteLyrics(

@@ -9,7 +9,10 @@ import type { StripItem, StripStage } from '../../types-stage'
 import { stageTrack, type Track } from '../track'
 import { chooseTheme } from './choose'
 
-const BUNDLES = join(dirname(fileURLToPath(import.meta.url)), '../../../../../apps/svg/library/bundles/')
+const BUNDLES = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '../../../../../apps/svg/library/bundles/',
+)
 
 /** the fetched library is here (tests that draw real assets skip without it) */
 export const hasLibrary = existsSync(BUNDLES)
@@ -21,7 +24,9 @@ export async function readLibraryAsset(id: string): Promise<string | undefined> 
   if (!library) {
     library = new Map()
     for (const name of readdirSync(BUNDLES).filter((n) => n.endsWith('.json'))) {
-      const bundle = JSON.parse(readFileSync(BUNDLES + name, 'utf8')) as { assets: Record<string, string> }
+      const bundle = JSON.parse(readFileSync(BUNDLES + name, 'utf8')) as {
+        assets: Record<string, string>
+      }
       for (const [key, svg] of Object.entries(bundle.assets)) library.set(key, svg)
     }
   }

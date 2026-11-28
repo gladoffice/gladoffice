@@ -265,7 +265,7 @@ export function copySelection(doc: MusicDoc, selection: ClipSelection): MusicCli
 export function deleteSelectionOp(selection: ClipSelection): Record<string, unknown> {
   if (selection.kind === 'bars')
     return {
-      op: 'clear_bars',
+      op: 'clearBars',
       section: selection.section,
       bar: selection.bar,
       ...(selection.toBar !== undefined ? { toBar: selection.toBar } : {}),
@@ -273,7 +273,7 @@ export function deleteSelectionOp(selection: ClipSelection): Record<string, unkn
       ...(selection.chords !== false ? { chords: true } : {}),
     }
   const { kind: _kind, ...rest } = selection
-  return { op: 'delete_notes', ...rest }
+  return { op: 'deleteNotes', ...rest }
 }
 
 /** Parse a payload read from the clipboard: the clip, or undefined when it is not one. */

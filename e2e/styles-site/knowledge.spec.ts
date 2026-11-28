@@ -400,7 +400,7 @@ test('the GladOffice intro collapses to one line and remembers it', async ({ pag
   await expect(toggle).toHaveAttribute('aria-expanded', 'false')
   await expect(cards).toBeHidden()
   expect((await page.locator('.glad').boundingBox())!.height).toBeLessThanOrEqual(100)
-  expect(await page.evaluate(() => localStorage.getItem('gladoffice-knowledge-intro'))).toBe(
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice.knowledge.intro'))).toBe(
     'closed',
   )
   // remembered on the next page, folded before the first paint
@@ -418,7 +418,7 @@ test('the GladOffice intro collapses to one line and remembers it', async ({ pag
   await page.keyboard.press('Enter')
   await expect(page.locator('#glad-cards')).toBeVisible()
   await expect(page.locator('.glad-toggle')).toHaveAttribute('aria-expanded', 'true')
-  expect(await page.evaluate(() => localStorage.getItem('gladoffice-knowledge-intro'))).toBe('open')
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice.knowledge.intro'))).toBe('open')
   // without script: open, and no button that cannot work
   const context = await browser.newContext({ javaScriptEnabled: false })
   const plain = await context.newPage()

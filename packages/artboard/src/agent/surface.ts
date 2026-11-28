@@ -84,7 +84,7 @@ import {
   templateQuery,
   templateQuestion,
 } from './templates'
-import { artboardGuideTopics, artboardTools } from './tools'
+import { artboardGuideTopics, artboardTools, WEBSITE_SEMANTICS } from './tools'
 import { canonicalDesignInput, destructiveDesignCall } from './destructive'
 import { checkDesign, fontFamilies } from './validate'
 import { redesignDocument, shareUnchanged } from '../restyle/restyle'
@@ -208,7 +208,7 @@ const DOMAIN_PROMPT = [
 ]
 const TEMPLATE_PROMPT = [
   'template_search finds templates; apply_template changes layout when requested, keeping content for the same document kind; on an empty document it brings sample text, so write_content follows. One template per request; never switch templates for a local edit. After a template or write_content on existing content, say which sections or texts it left out (unplaced, emptied).',
-  "For new content, outline only the requested sections/modules, then use write_content with each page's role and text, never coordinates or styles. write_content makes one page per entry: a one-page website (a landing page with several sections) is one page, so describe it with write_design. Pass a same-kind template id from template_search, or omit it to keep the open design or let GladOffice pick. Use write_design for free-form designs described element by element; both writing tools replace every page, never use them for local edits.",
+  'For new content, outline only the requested sections/modules, then use write_content with page roles and text, without coordinates or styles. Give a same-kind template id or omit it to keep the design or let GladOffice pick. A one-page website (a landing page with several sections) is one page, so describe it with write_design. Both tools replace all pages; use design_apply for local edits.',
 ]
 const DECK_PROMPT =
   'This document is a presentation: pages are slides. add_slide adds a slide from a layout; set_slide_notes writes speaker notes; placeholder boxes take text with setText. design_apply also sets transitions, animations, layouts, slide order, hidden slides, backgrounds, the theme, Header and Footer and sections. On a 1920 px wide slide titles are 56-80 px and body text 28-40 px (scale with the width), never under 24 px.'
@@ -627,6 +627,7 @@ export function createArtboardAgentSurface(
           : []),
         ...(deck() ? [DECK_PROMPT] : []),
         ...(site() ? [SITE_PROMPT] : []),
+        ...(store.documentNow.kind === 'site' ? [WEBSITE_SEMANTICS] : []),
         ...loadedGroups(store.documentNow).flatMap((g) => (g.prompt ? [g.prompt] : [])),
         DESIGN_RULES,
         `## Full design guide\n\n${DESIGN_GUIDE}`,

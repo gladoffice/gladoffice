@@ -69,7 +69,7 @@ test('a two-second animation exports as a WebM with the asked size and length', 
   page,
 }) => {
   await page.goto('/')
-  await page.evaluate(() => localStorage.setItem('gladoffice-model-editor', 'scene3d'))
+  await page.evaluate(() => localStorage.setItem('gladoffice.shell.openWith:model', 'scene3d'))
   await dropFile(page, 'moving.glb', movingCube(), 'model/gltf-binary')
   const root = await sceneEditor(page)
   await root.getByRole('button', { name: 'Export video', exact: true }).click()

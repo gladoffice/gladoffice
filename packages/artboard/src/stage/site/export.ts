@@ -8,7 +8,8 @@
  * section's still, and every section's still for reduced motion. Loaded only on export.
  */
 import type { ArtboardDocument, DocKind } from '../../types'
-import type { StageKind } from '../../types-stage'
+import type { Stage } from '../../types-stage'
+import { stageRuntime, type StageRuntime } from '../space/needs'
 import { stageOf, stageStops } from '../edit'
 import { pageShot, type StageShot } from '../shot'
 import { withStill } from '../still'
@@ -25,16 +26,32 @@ const STAGE_CSS =
   '.gladoffice-stage-backdrop~* [data-artboard-page],.gladoffice-stage-backdrop~[data-artboard-page]{background:transparent!important}' +
   '.gladoffice-stage-backdrop>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}'
 
+/** a space's body maps for the runtime (`./space-assets`, loaded only for a space) */
+async function assetsOf(stage: Stage, single: boolean, out: Map<string, string | Uint8Array>) {
+  if (stage.kind !== 'space' || !stage.objects?.some((o) => o.body)) return {}
+  const assets = await (await import('./space-assets')).spaceAssets(stage, single, out)
+  return assets ? { assets } : {}
+}
+
+/** a canvas's decorations as markup for the runtime (10.4); nothing for another kind */
+const artData = async (stage: Stage): Promise<Pick<StageData, 'art'>> =>
+  stage.kind === 'canvas' && stage.decorations?.length
+    ? { art: (await import('../canvas/art')).canvasArtData(stage) }
+    : {}
+
 /** JSON safe inside a script element */
 const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
 
-/** every slide's stage with its still made, by page id (a deck with a stage; else empty) */
+/**
+ * every slide's or scene's stage with its still made, by page id (a deck or a video with a
+ * stage; else empty)
+ */
 export async function stageStillsFor(
   doc: ArtboardDocument,
   kind: DocKind,
 ): Promise<Map<string, StageShot>> {
   const out = new Map<string, StageShot>()
-  if (kind !== 'deck' || !doc.stage) return out
+  if ((kind !== 'deck' && kind !== 'video') || !stageOf(doc)) return out
   const size = { width: doc.width, height: doc.height }
   for (const page of doc.pages) {
     const shot = pageShot(doc, page, 'still')
@@ -84,11 +101,11 @@ export async function withStage(
   kind: DocKind,
   single: boolean,
   pageFiles: string[],
-  script: (kind: StageKind) => Promise<string>,
+  script: (runtime: StageRuntime) => Promise<string>,
 ): Promise<Map<string, string | Uint8Array>> {
   const out = new Map(files)
-  const used = new Set<StageKind>()
-  const runtime = async (k: StageKind) => {
+  const used = new Set<StageRuntime>()
+  const runtime = async (k: StageRuntime) => {
     used.add(k)
     return single ? { inline: await script(k) } : { src: `js/stage-${k}.js` }
   }
@@ -105,13 +122,18 @@ export async function withStage(
         fills: stageStops(doc).map((s) =>
           fillToCss(doc.pages.find((p) => p.id === s.id)!.background),
         ),
+        ...(await assetsOf(doc.stage, single, out)),
+        ...(await artData(doc.stage)),
       }
-      out.set('index.html', before(html, /<\/body>/i, tail(data, await runtime(doc.stage.kind))))
+      out.set(
+        'index.html',
+        before(html, /<\/body>/i, tail(data, await runtime(stageRuntime(doc.stage)))),
+      )
     }
   }
   // a single file of several pages holds each page in its own root (present.ts singleHtmlFile)
   const merged = kind === 'site' && single && doc.pages.length > 1
-  const scripts = new Map<StageKind, string>()
+  const scripts = new Map<StageRuntime, string>()
   if (kind === 'site')
     for (const [i, page] of doc.pages.entries()) {
       const stage = stageOf(doc, { page: page.id })
@@ -132,7 +154,15 @@ export async function withStage(
           stills.push(file)
         }
       }
-      const data: StageData = { host: 'site', stage, stops: rest.stops, ...size, stills }
+      const data: StageData = {
+        host: 'site',
+        stage,
+        stops: rest.stops,
+        ...size,
+        stills,
+        ...(await assetsOf(stage, single, out)),
+        ...(await artData(stage)),
+      }
       // the page's fill under the stage (page fill, stage, content, as in the editor)
       const fill = fillToCss(page.background).replace(/"/g, '&quot;')
       const backdrop = `<div class="gladoffice-stage-backdrop" aria-hidden="true" style="background:${fill}"><img alt="" src="${stills[0]}"></div>`
@@ -142,12 +172,17 @@ export async function withStage(
         if (!root) continue
         const at = root.index + root[0].length
         out.set(path, html.slice(0, at) + backdrop + dataScript(data, false) + html.slice(at))
-        if (!scripts.has(stage.kind)) scripts.set(stage.kind, runScript(await runtime(stage.kind)))
+        const name = stageRuntime(stage)
+        if (!scripts.has(name)) scripts.set(name, runScript(await runtime(name)))
         continue
       }
       out.set(
         path,
-        before(afterBody(html, backdrop), /<\/body>/i, tail(data, await runtime(stage.kind))),
+        before(
+          afterBody(html, backdrop),
+          /<\/body>/i,
+          tail(data, await runtime(stageRuntime(stage))),
+        ),
       )
     }
   if (scripts.size) {

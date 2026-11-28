@@ -2,7 +2,7 @@
 
 ## Operation definition
 
-`{op:"format_range", sheetId, range:"A1:C1", format:{…}}` — format needs at least one field; a field value of **null clears that property**:
+`{op:"formatRange", sheetId, range:"A1:C1", format:{…}}` — format needs at least one field; a field value of **null clears that property**:
 
 - `bold` / `italic` / `underline` / `strikethrough`: boolean or null
 - `fontFamily`: font name (e.g. "Calibri", "微软雅黑") or null
@@ -55,8 +55,8 @@ At thousand/million scale, decimals are usually 0 (`[$$-409]#,##0`) and the unit
 
 ## Cell styles
 
-`{op:"apply_cell_style", sheetId, range, style}` — Home › Cell Styles: applies one of the gallery's built-in named styles as its format patches (same pipeline as format_range). style: `good` `bad` `neutral` (status fills), `input` `output` `calculation` (model inputs/results, boxed), `warning-text`, `title` `heading-1` `heading-2` `total` (report hierarchy), `accent1-20` `accent1-40` `accent1` (accent fills). Later format_range ops in the batch refine it.
+`{op:"applyCellStyle", sheetId, range, style}` — Home › Cell Styles: applies one of the gallery's built-in named styles as its format patches (same pipeline as formatRange). style: `good` `bad` `neutral` (status fills), `input` `output` `calculation` (model inputs/results, boxed), `warning-text`, `title` `heading-1` `heading-2` `total` (report hierarchy), `accent1-20` `accent1-40` `accent1` (accent fills). Later formatRange ops in the batch refine it.
 
 ## Workbook theme
 
-`{op:"set_theme", theme?, colors?, fonts?}` — Page Layout › Themes: `theme` applies a preset's colors and fonts; `colors` / `fonts` apply a Theme Colors or Theme Fonts scheme on its own (and override the preset's). Theme and color ids: `office` `ember` `indigo` `forest` `cream` `rose` `graphite` `midnight`; font ids: `office` `arial` `georgia` `candara` `segoe` `trebuchet`. Cells formatted with theme colors (`accent1`, `dk2-25%`, …) or the theme fonts change with it; explicit #RRGGBB colors do not. Workbook-level, layout-class; a file without a theme part refuses it.
+`{op:"setTheme", theme?, colors?, fonts?}` — Page Layout › Themes: `theme` applies a preset's colors and fonts; `colors` / `fonts` apply a Theme Colors or Theme Fonts scheme on its own (and override the preset's). Theme and color ids: `office` `ember` `indigo` `forest` `cream` `rose` `graphite` `midnight`; font ids: `office` `arial` `georgia` `candara` `segoe` `trebuchet`. Cells formatted with theme colors (`accent1`, `dk2-25%`, …) or the theme fonts change with it; explicit #RRGGBB colors do not. Workbook-level, layout-class; a file without a theme part refuses it.
