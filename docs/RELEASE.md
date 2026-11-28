@@ -40,21 +40,139 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
 4. **The green run is the record.** After it, a change that touches no product file keeps
    it valid (below); anything else needs a new run of the suite.
 5. **Tag** the commit (`git tag v1.0.0-alpha.1 && git push origin v1.0.0-alpha.1`). The tag
-   starts `desktop-release.yml`, whose first job is the release gate: it looks the record up
-   and fails, saying what to trigger, when none covers the commit. Nothing reruns. Check it
-   yourself first with `node tools/ci/release-gate.mjs v1.0.0-alpha.1`.
-6. **Deploy**: build and upload the asset and Pages sites, then `bun run deploy`
-   ([deploy-cloudflare.md](deploy-cloudflare.md), steps 5, 6 and 8). `bun run deploy` and
-   `bun run deploy:app` run the same gate first (`node tools/ci/release-gate.mjs`, with the
-   commit's tag) and stop when it fails.
+   starts `desktop-release.yml` and `release-web.yml`, whose first job is the release gate: it
+   looks the record up and fails, saying what to trigger, when none covers the commit.
+   Nothing reruns. Check it yourself first with the command
+   `node tools/ci/release-gate.mjs v1.0.0-alpha.1`.
+6. **Web build and deploy**: `release-web.yml` (started by the tag) builds every deployed
+   folder on GitHub's runners, attests the build and attaches the file manifest to the
+   release ([The web build's manifest and provenance](#the-web-builds-manifest-and-provenance),
+   below). When it is green, deploy **that** build, never a local one:
+
+   ```bash
+   gh run download <run id> -R gladoffice/gladoffice -n gladoffice-web   # the tarball and the manifest (they may land in a folder named gladoffice-web)
+   gh attestation verify gladoffice-web.tar.gz -R gladoffice/gladoffice  # built by that workflow, from the tag
+   git clone https://github.com/gladoffice/gladoffice release && cd release && git checkout v1.0.0-alpha.1
+   tar -xzf ../gladoffice-web.tar.gz                                     # the deployed folders, at the root
+   bun install --frozen-lockfile --ignore-scripts                        # the deploy checks need the sources, not a build
+   node tools/release-manifest.mjs --check . --manifest ../gladoffice-web-manifest.txt
+   ```
+
+   Then upload the asset sites and run `bun run deploy` from that checkout
+   ([deploy-cloudflare.md](deploy-cloudflare.md), steps 6 and 8; no build step). The deploy
+   commands run the release gate first, with the commit's tag, and stop when it fails.
+
 7. **Desktop release**: `desktop-release.yml` (started by the tag) builds the Linux and
    Windows packages once, smoke-tests them and attaches them to the GitHub Release, then
    `latest.json` and the apt repository; upload that to `apt.gladoffice.com`
    ([deploy-cloudflare.md](deploy-cloudflare.md), step 9).
-8. **After the release**: the deploy smoke test (`node tools/smoke-deploy.mjs`,
+8. **After the release**: check the live sites against the release's manifest (below), the
+   deploy smoke test (`node tools/smoke-deploy.mjs`,
    [spec/quality.md](spec/quality.md) › Release process), the after-launch checks
    ([deploy-cloudflare.md](deploy-cloudflare.md), step 10), then close the issues the
    release fixed and any "Release suite … failing" issue left open.
+
+## The web build's manifest and provenance
+
+Owner decisions, 2026-11-28. Every release says what gladoffice.com should serve and where
+that came from, so anyone can check that the live sites hold the files GitHub built from the
+tag. Byte-for-byte reproducible builds are not a goal (owner decision, 2026-11-28): the proof
+is the attestation of the build that was deployed, not a rebuild.
+
+**The build.** `.github/workflows/release-web.yml` runs on a `v*` tag, behind the release gate
+(`release-gate.yml`, as `desktop-release.yml` does), on GitHub's runners:
+
+1. `build` builds the tag's commit with every pack and the production addresses of
+   [deploy-cloudflare.md](deploy-cloudflare.md) step 5 (`bun run build:site`), runs the deploy
+   guard `check-deploy` (it runs `check-web-build`), writes the manifest, packs the deployed folders into
+   `gladoffice-web.tar.gz` and keeps it with the manifest as the workflow artifact
+   `gladoffice-web` (90 days). Nothing is deployed from the workflow.
+2. `provenance` attests the manifest and the tarball with GitHub artifact attestations
+   (`actions/attest-build-provenance`, pinned by commit; no key to keep) and attaches
+   `gladoffice-web-manifest.txt` to the tag's GitHub Release, which the first of the two
+   release workflows creates if it does not exist yet. The attestation names the repository,
+   the workflow file, the tag and the commit. A repository must be public for it (the
+   repository will be).
+
+A run by hand without a tag (`gh workflow run release-web.yml --ref <branch>`) builds and keeps
+the artifact but attests and attaches nothing; `skip-release-suite` is the owner's emergency
+skip, as for `desktop-release.yml`.
+
+**The manifest.** `gladoffice-web-manifest.txt` has one line for every file of every deployed
+folder (`dist`, `dist-styles`, `dist-knowledge`, the asset sites and `dist-usercontent`,
+[deploy-cloudflare.md](deploy-cloudflare.md) step 5, `_headers`, `_redirects` and dotfiles
+included): the file's SHA-256 in lower-case hex, two spaces, and its path from the repository
+root (`dist/index.html`, `dist-tmpl/templates/…`), with `/` separators. The lines are sorted by
+path in byte order (`LC_ALL=C sort`), end in `\n` and there is no header, so the same
+files always give the same manifest and `sha256sum -c gladoffice-web-manifest.txt` checks a
+folder that holds them. A file name with a line break is refused.
+
+**The tool.** `tools/release-manifest.mjs` uses Node's standard library only and runs alone,
+from a copy of the file:
+
+```bash
+# write (the workflow does this; no folder named means all twelve, and each must exist)
+node tools/release-manifest.mjs --out gladoffice-web-manifest.txt [FOLDER ...]
+
+# check the live sites, one address each (a site answers for the folders it serves)
+node tools/release-manifest.mjs --check https://gladoffice.com/ https://tmpl0.gladoffice.com/ \
+  https://img0.gladoffice.com/ https://img1.gladoffice.com/ https://img2.gladoffice.com/ \
+  https://font0.gladoffice.com/ https://font1.gladoffice.com/ https://thumb0.gladoffice.com/ \
+  https://preview0.gladoffice.com/ https://usercontent.gladoffice.com/ \
+  --manifest gladoffice-web-manifest.txt
+# check a local copy: a folder that holds the deployed folders by name
+node tools/release-manifest.mjs --check ./unpacked --manifest gladoffice-web-manifest.txt
+```
+
+`--check` takes any number of targets, each an `http(s)` address or a directory.
+A **directory** holds the manifest's folders as subfolders (a checkout, an unpacked
+tarball); the folders it lacks are named and not checked, and a file in a folder the manifest
+does not list is reported as extra. An **address** is read file by file (`<address><path inside
+the folder>`, redirects followed, the response body as served, decompressed); it is a site of
+the table `SITES` in the tool (the folders of [deploy-cloudflare.md](deploy-cloudflare.md)
+step 5 and their addresses), and `--folder NAME` (repeatable) names the folders of any other
+address or directory instead: such a target serves that folder's files at its root (`--check
+http://127.0.0.1:4179/ --folder dist`, `--check ./dist --folder dist`). `_headers` and
+`_redirects` are not served by any host and are skipped on an address. `--concurrency N`
+(default 16) sets the parallel reads, `--sample N` checks about N files spread evenly over the
+sorted list (a spot check of a site with tens of thousands of files), and `--manifest FILE`
+defaults to `gladoffice-web-manifest.txt`. It prints one line for each file that is missing,
+differs, is extra or could not be read (the first 50), then a summary, and exits 1 on any
+problem; a server error or a dropped connection is tried again twice before it counts.
+
+**Anyone can verify a release:**
+
+```bash
+gh release download v1.0.0-alpha.1 -R gladoffice/gladoffice -p gladoffice-web-manifest.txt
+gh attestation verify gladoffice-web-manifest.txt -R gladoffice/gladoffice \
+  --signer-workflow gladoffice/gladoffice/.github/workflows/release-web.yml
+node tools/release-manifest.mjs --check https://gladoffice.com/ --manifest gladoffice-web-manifest.txt
+```
+
+The first command is the release's list, the second proves that GitHub's workflow, from the
+tag, made it, and the third proves the live site serves exactly those files. What a
+difference means: the owner deployed another build, a deploy is half done, an older file is
+still in a cache, or a Cloudflare feature rewrites pages (Email Address Obfuscation and
+Rocket Loader change the bytes of HTML; they stay off,
+[deploy-cloudflare.md](deploy-cloudflare.md) step 1). A deploy that does not match is a
+failed release check; do not edit the manifest.
+
+Acceptance (`tools/tests/release-manifest.test.mjs`): `the manifest has one line for every
+file of every folder: its SHA-256 and its path, sorted by bytes`, `sha256sum reads the
+manifest`, `the manifest does not depend on the order files are read or the folder they are
+in`, `a missing deployed folder, a symbolic link and a file name with a line break are
+refused`, `a manifest is parsed back, and a malformed, duplicate or unsorted line is
+refused`, `a local copy that matches passes, one that changed, lacks or adds a file fails`,
+`a folder that is not unpacked is named and not checked`, `a site is checked file by file,
+with redirects followed and special characters in a path escaped`, `a changed file, a 404 and
+a failing server are found on a site; a flaky one is tried again`, `a site does not serve
+_headers and _redirects`, `a known site names its folders, an unknown one needs --folder`,
+`--sample checks every n-th file of the sorted list`, `the tool's table of deployed folders is
+the runbook's and the Workers'`, `the command line writes and checks a manifest and exits 1
+on a difference`; and in `tools/tests/release-web-workflow.test.mjs`: `the web release builds
+with the runbook's addresses behind the gate and deploys nothing`, `the manifest and the
+tarball are attested by their digests and the manifest is attached to the release`, `the
+tarball holds the folders the manifest lists`, `every action is pinned by commit`.
 
 ## What keeps a record valid
 

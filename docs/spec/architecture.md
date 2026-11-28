@@ -598,6 +598,13 @@ would answer fails the deploy check`). After launch the Workers metrics must sho
   sitemap and the style and Knowledge sites' per-language sitemaps beside it; nothing is
   copied between the folders (`tools/tests/sitemap-index.test.mjs`: `the sitemap index lists
 the sitemaps of the style and Knowledge folders`).
+- **The release build** (owner decisions, 2026-11-28) is made by `.github/workflows/release-web.yml`
+  on GitHub's runners from the release tag, with the build command and addresses of
+  docs/deploy-cloudflare.md step 5, and attested with GitHub artifact attestations; the
+  release carries `gladoffice-web-manifest.txt`, the SHA-256 of every file of every
+  deployed folder, and `tools/release-manifest.mjs --check` compares it with a live site or
+  a local copy (docs/RELEASE.md, The web build's manifest and provenance). The deploy is of
+  that build, run by the owner.
 - **Deploying** is `bun run deploy` only (docs/deploy-cloudflare.md, step 8):
   `node tools/check-deploy.mjs`, then `bunx wrangler deploy -c` the style site's, the
   Knowledge site's and the app's wrangler file, in that order. `bun run deploy:app`,

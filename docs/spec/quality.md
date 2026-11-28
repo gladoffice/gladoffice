@@ -1485,7 +1485,11 @@ inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escap
    runs first; [`docs/RELEASE.md`](../RELEASE.md),
    [`docs/testing/ci.md`](../testing/ci.md) › Release gate).
 2. Deploy the picture sites, the template site and the font site, then the main site
-   (architecture.md, Build and hosting).
+   (architecture.md, Build and hosting), from the build `release-web.yml` made on GitHub for
+   the tag: its tarball is attested, and the release carries the SHA-256 manifest of every
+   deployed file, which `node tools/release-manifest.mjs --check <address>` compares with a
+   live site ([`docs/RELEASE.md`](../RELEASE.md) › The web build's manifest and provenance;
+   owner decisions, 2026-11-28: the build is attested, not reproducible byte for byte).
 3. After every deploy, also a deploy without a release: the smoke test,
    `node tools/smoke-deploy.mjs` (MIT, `tools/smoke-deploy.mjs`; `--help` lists the flags).
    It exits 1 when any check fails and prints one PASS or FAIL line per check:
