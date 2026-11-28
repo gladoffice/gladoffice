@@ -35,7 +35,7 @@ import type { Core } from './wasm'
 /** Ignore background › By colour clears the palette colours this close (ΔE) to the corners' */
 const BACKGROUND_TOLERANCE = 12
 
-export interface TraceExtras {
+interface TraceExtras {
   /** Ignore background › Subject: the subject mask (0–255 a pixel) at the picture's size */
   subject?: Uint8ClampedArray | undefined
 }
@@ -187,7 +187,7 @@ function backgroundOf({ width, height, labels, palette }: LabelMap): number {
 }
 
 /** the settings as the curve tracer's parameters, in label-map pixels */
-export function coreOptions(settings: TraceSettings, scale: number) {
+function coreOptions(settings: TraceSettings, scale: number) {
   // a turn sharper than this many degrees is a corner (90 keeps a square's corners)
   const corner = { smooth: 135, auto: 90, sharp: 45 }[settings.corners]
   return {

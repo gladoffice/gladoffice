@@ -9,8 +9,8 @@ import type { Rgba } from '../src/types'
 import { syntheticIcon, syntheticLogo, syntheticScan } from './scenes'
 
 export const FIXTURES = ['logo', 'icon', 'cartoon', 'photo', 'scan'] as const
-export type Fixture = (typeof FIXTURES)[number]
-export type Scene = 'logo' | 'icon' | 'scan'
+type Fixture = (typeof FIXTURES)[number]
+type Scene = 'logo' | 'icon' | 'scan'
 
 const drawn = new Map<Scene, Rgba>()
 const DRAW = { logo: syntheticLogo, icon: syntheticIcon, scan: syntheticScan }
