@@ -6,9 +6,12 @@
  * with the plane; the lean is the layers' box's, as the plane's.
  */
 import type { CanvasStage } from '../../types-stage'
-import { coverageOf, IDENTITY, placeLayers, type Mat, type PlacedLayer } from '../layers/place'
+import { layersPart } from '../layers/hook'
+import type { Mat, PlacedLayer } from '../layers/place'
 import type { Track } from '../track'
 import { cameraAt, type Camera } from './camera'
+
+const IDENTITY: Mat = [1, 0, 0, 1, 0, 0]
 
 const RAD = Math.PI / 180
 const turn = (a: number, b: number) => ((((b - a) % 360) + 540) % 360) - 180
@@ -36,9 +39,14 @@ export function canvasLayerMatrix(
   return [cos, sin, -sin, cos, cx - (cos * cx - sin * cy) + tx, cy - (sin * cx + cos * cy) + ty]
 }
 
-/** the stage's layers laid out over what the track's cameras can show of each */
+/**
+ * The stage's layers laid out over what the track's cameras can show of each; none without
+ * the layers' code (a runtime of a stage without layers)
+ */
 export function canvasLayers(stage: CanvasStage, track: Track): PlacedLayer[] {
-  if (!stage.layers?.length) return []
+  const part = layersPart()
+  if (!stage.layers?.length || !part) return []
+  const { coverageOf, placeLayers } = part
   const frame = { width: track.width, height: track.height }
   const cam0 = cameraAt(stage, track, 0)
   const cams: Camera[] = []

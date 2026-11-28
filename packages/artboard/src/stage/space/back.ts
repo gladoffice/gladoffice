@@ -4,7 +4,10 @@
 // 3D object are drawn through the same functions (their tracks remember a space).
 import type { SpaceStage } from '../../types-stage'
 import { billboardMatrix } from '../layers/billboard'
-import { coverageOf, IDENTITY, placeLayers, type Mat, type PlacedLayer } from '../layers/place'
+import { layersPart } from '../layers/hook'
+import type { Mat, PlacedLayer } from '../layers/place'
+
+const IDENTITY: Mat = [1, 0, 0, 1, 0, 0]
 import type { Track } from '../track'
 import { spaceShot, spaceUnitPx } from './planes'
 
@@ -26,9 +29,14 @@ export function spaceLayerMatrices(
   return placed.map((p) => billboardMatrix(cam, cam0, p.depth, track, unit) ?? HIDDEN)
 }
 
-/** the stage's layers laid out over every camera of the track */
+/**
+ * The stage's layers laid out over every camera of the track; none without the layers' code
+ * (a runtime of a stage without layers, 12.3)
+ */
 export function spaceLayers(stage: SpaceStage, track: Track, still = false): PlacedLayer[] {
-  if (!stage.layers?.length) return []
+  const part = layersPart()
+  if (!stage.layers?.length || !part) return []
+  const { coverageOf, placeLayers } = part
   const frame = { width: track.width, height: track.height }
   const ts: number[] = []
   for (let t = 0; t <= Math.max(0, track.stops.length - 1) + 1e-9; t += 0.25) ts.push(t)

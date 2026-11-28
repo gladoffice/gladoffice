@@ -7,7 +7,7 @@
 import type { FixedStage } from '../../types-stage'
 import type { StageKindModule } from '../kind'
 import { svgDataUrl } from '../../utils/generated-icon'
-import { standingLayers } from '../layers/place'
+import { layersPart } from '../layers/hook'
 import { mountFixed } from './layer'
 import { fixedBackdropCss, fixedStillSvg } from './paint'
 import { fixedPlanes } from './scene'
@@ -17,13 +17,14 @@ export const kind: StageKindModule = {
   async still(stage, track, t, size) {
     const scene = stage as FixedStage
     // the background layers stand round the scene, over its backdrop (13.4)
-    const placed = standingLayers(scene, track)
-    // without a document (the CLI) the layers cannot be drawn: the scene alone, its backdrop too
-    if (!placed.length || typeof document === 'undefined')
+    // the layers' code is there only for a stage with layers (12.3, the hook); without it or
+    // without a document (the CLI) the scene alone, its backdrop too
+    const part = layersPart()
+    const placed = part ? part.standingLayers(scene, track) : []
+    if (!part || !placed.length || typeof document === 'undefined')
       return svgDataUrl(await fixedStillSvg(scene, track, t, size))
     const picture = svgDataUrl(await fixedStillSvg(scene, track, t, track, { backdrop: false }))
-    const { withStandingLayers } = await import('../layers/canvas2d')
-    return withStandingLayers(placed, picture, track, fixedBackdropCss(scene) || undefined)
+    return part.withStandingLayers(placed, picture, track, fixedBackdropCss(scene) || undefined)
   },
   planes: fixedPlanes,
 }

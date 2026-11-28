@@ -8,8 +8,7 @@ import type { FixedStage, Stage, StageBackLayer } from '../../types-stage'
 import type { StageFrame, StageLayer } from '../kind'
 import type { Track } from '../track'
 import { sizedSvg } from '../canvas/paint'
-import { fillLayerBoxes, layerBox } from '../layers/dom'
-import { driftMatrix, standingLayers } from '../layers/place'
+import { layersPart, type LayersPart } from '../layers/hook'
 import { fixedBackdropCss, fixedBox, fixedPlace, lookSvg } from './paint'
 import { lookOpacities, objectAt, objectLooks } from './scene'
 
@@ -37,10 +36,14 @@ export function mountFixed(
   // the front ones over them; a drifting layer slides on its own clock (13.4)
   let drifting: { group: SVGGElement; layer: StageBackLayer }[] = []
   const started = performance.now()
+  let part: LayersPart | null = null
   const drift = () => {
     const seconds = frame.reduced ? 0 : (performance.now() - started) / 1000
     for (const { group, layer } of drifting)
-      group.setAttribute('transform', `matrix(${driftMatrix(layer, seconds, current).join(' ')})`)
+      group.setAttribute(
+        'transform',
+        `matrix(${part!.driftMatrix(layer, seconds, current).join(' ')})`,
+      )
   }
   let ticking = 0
   const tick = () => {
@@ -51,15 +54,23 @@ export function mountFixed(
   const build = () => {
     root.replaceChildren()
     root.style.background = fixedBackdropCss(scene)
-    const layers = scene.layers ?? []
+    // the layers' code is there only for a stage with layers (12.3, the hook)
+    part = layersPart()
+    const layers = (part && scene.layers) || []
     const moves = layers.some((l) => l.drift)
-    const placed = standingLayers(scene, current, moves ? 1 : undefined)
-    const backs = [layerBox(doc), layerBox(doc)]
-    fillLayerBoxes(backs, [placed.filter((p) => !p.front), placed.filter((p) => p.front)], current)
+    const placed =
+      part && layers.length ? part.standingLayers(scene, current, moves ? 1 : undefined) : []
+    const backs = part && placed.length ? [part.layerBox(doc), part.layerBox(doc)] : []
+    if (backs.length)
+      part!.fillLayerBoxes(
+        backs,
+        [placed.filter((p) => !p.front), placed.filter((p) => p.front)],
+        current,
+      )
     drifting = [...backs.flatMap((b) => [...b.querySelectorAll<SVGGElement>('[data-back-layer]')])]
       .map((group) => ({ group, layer: layers[Number(group.dataset.backLayer)]! }))
       .filter(({ layer }) => layer?.drift)
-    root.append(backs[0]!)
+    if (backs[0]) root.append(backs[0])
     nodes = (scene.objects ?? []).map((object) => {
       const box = doc.createElement('div')
       box.dataset.fixedObject = object.element.id
@@ -79,7 +90,7 @@ export function mountFixed(
       root.append(box)
       return { box, looks }
     })
-    root.append(backs[1]!)
+    if (backs[1]) root.append(backs[1])
     cancelAnimationFrame(ticking)
     drift()
     if (drifting.length && frame.mode === 'show' && !frame.reduced) tick()

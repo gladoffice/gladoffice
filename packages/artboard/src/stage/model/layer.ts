@@ -8,8 +8,7 @@ import type { Track } from '../track'
 import { poseAt } from './motion'
 import { designPlace } from './pose'
 import type { StageLive } from './live'
-import { fillLayerBoxes, layerBox } from '../layers/dom'
-import { standingLayers } from '../layers/place'
+import { layersPart } from '../layers/hook'
 
 /**
  * The editor's redrawing of stale stop posters (`./refresh`), given by `loadStageKind`: an
@@ -57,17 +56,21 @@ export function mountModelLayer(
   img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
   box.append(img)
   // the background layers stand: the 3D object's camera is fixed (12.2)
-  const backs = [layerBox(doc), layerBox(doc)]
-  const fillLayers = () =>
-    fillLayerBoxes(
+  // (only where the layers' code is: the hook)
+  const part = layersPart()
+  const backs = part ? [part.layerBox(doc), part.layerBox(doc)] : []
+  const fillLayers = () => {
+    if (!part) return
+    const placed = part.standingLayers(stage, track)
+    part.fillLayerBoxes(
       backs,
-      ((placed) => [placed.filter((p) => !p.front), placed.filter((p) => p.front)])(
-        standingLayers(stage, track),
-      ),
+      [placed.filter((p) => !p.front), placed.filter((p) => p.front)],
       track,
     )
+  }
   fillLayers()
-  host.append(backs[0]!, box, backs[1]!)
+  if (part) host.append(backs[0]!, box, backs[1]!)
+  else host.append(box)
 
   const showPoster = () => {
     const poster = track.stops[nearest(track, t)]?.stop.poster

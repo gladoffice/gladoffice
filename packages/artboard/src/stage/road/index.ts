@@ -15,8 +15,7 @@ import type { StageFrame, StageKindModule, StageLayer } from '../kind'
 import type { Track } from '../track'
 import { rememberStage } from './camera'
 import { roadLayers, roadPlanes } from './space'
-import { drawLayers } from '../layers/canvas2d'
-import { bindLayers, fillLayerBoxes, layerBox, perT, spaceGroups } from '../layers/dom'
+import { layersPart } from '../layers/hook'
 import type { PlacedLayer } from '../layers/place'
 import { hasBackdrop } from '../space/back'
 import { onStageFaces, type StageFaces } from '../faces'
@@ -36,19 +35,23 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
   canvas.setAttribute('aria-hidden', 'true')
   // the background layers (12.3): the backdrop under the scenery, the others over it
-  const boxes = [layerBox(doc), layerBox(doc), layerBox(doc)]
-  host.append(boxes[0]!, canvas, boxes[1]!, boxes[2]!)
+  // only where the layers' code is (the hook)
+  const part = layersPart()
+  const boxes = part ? [part.layerBox(doc), part.layerBox(doc), part.layerBox(doc)] : []
+  if (part) host.append(boxes[0]!, canvas, boxes[1]!, boxes[2]!)
+  else host.append(canvas)
   let road = asRoad(stage)
   let current = track
   rememberStage(current, road)
-  let backLayers: ReturnType<typeof bindLayers> | null = null
+  let backLayers: { draw(t: number): void } | null = null
   const buildLayers = () => {
+    if (!part) return
     const { placed, at } = roadLayers(current, road)
-    fillLayerBoxes(boxes, spaceGroups(placed), current)
-    backLayers = bindLayers(
+    part.fillLayerBoxes(boxes, part.spaceGroups(placed), current)
+    backLayers = part.bindLayers(
       host,
       placed,
-      perT(placed, (t) => at(t, frame.light)),
+      part.perT(placed, (t) => at(t, frame.light)),
     )
   }
   buildLayers()
@@ -169,9 +172,10 @@ async function paintStill(
   const { placed, at } = roadLayers(track, road)
   const mats = at(t, light)
   const k = px.width / track.width
-  const some = (keep: (p: PlacedLayer) => boolean) => {
+  const some = async (keep: (p: PlacedLayer) => boolean) => {
     const is = placed.flatMap((p, i) => (keep(p) ? [i] : []))
-    return drawLayers(
+    // `placed` is empty without the layers' code
+    return layersPart()?.drawLayers(
       ctx,
       is.map((i) => placed[i]!),
       is.map((i) => mats[i]!),

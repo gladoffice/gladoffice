@@ -78,6 +78,8 @@ function kindLosses(stage: Stage): MessageKey[] {
 export async function withStagePptx(doc: ArtboardDocument): Promise<ArtboardDocument> {
   const stage = doc.stage
   if (!stage || doc.kind !== 'deck') return doc
+  // the slides' backgrounds draw the layers (12.6): their code, as the kinds take it
+  if (stage.layers?.length) await (await import('./load')).loadLayers()
   const track = stageTrack(stage, stageStops(doc), { width: doc.width, height: doc.height })
   return withRevealFades(await stagePages(doc, stage, track), track)
 }

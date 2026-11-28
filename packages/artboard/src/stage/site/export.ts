@@ -10,7 +10,7 @@
 import type { ArtboardDocument, CanvasElement, DocKind } from '../../types'
 import { staysVisible } from '../reveal'
 import type { Stage } from '../../types-stage'
-import { stageRuntime, type StageRuntime } from '../space/needs'
+import { needsLayersRuntime, stageRuntime, type StageRuntime } from '../space/needs'
 import { stageOf, stageStops } from '../edit'
 import { pageShot, type StageShot } from '../shot'
 import { withStill } from '../still'
@@ -96,9 +96,9 @@ const runScript = (script: { inline: string } | { src: string }) =>
 const dataScript = (data: StageData, own = true) =>
   `<script type="application/json" ${own ? 'id="gladoffice-stage"' : 'data-gladoffice-stage'}>${scriptJson(data)}</script>`
 
-/** the data and runtime markup to put before `</body>` */
-function tail(data: StageData, script: { inline: string } | { src: string }): string {
-  return `<style>${STAGE_CSS}</style>${dataScript(data)}${runScript(script)}`
+/** the data and runtime markup to put before `</body>` (the layers' runtime first, 12.6) */
+function tail(data: StageData, scripts: ({ inline: string } | { src: string })[]): string {
+  return `<style>${STAGE_CSS}</style>${dataScript(data)}${scripts.map(runScript).join('')}`
 }
 
 const before = (html: string, mark: RegExp, insert: string) => {
@@ -135,6 +135,12 @@ export async function withStage(
     used.add(k)
     return single ? { inline: await script(k) } : { src: `js/stage-${k}.js` }
   }
+  /** a stage's runtimes in order: the layers' code (only with layers), then its kind's */
+  const runtimesOf = (stage: Stage): StageRuntime[] => [
+    ...(needsLayersRuntime(stage) ? (['layers'] as const) : []),
+    stageRuntime(stage),
+  ]
+  const scriptsOf = (stage: Stage) => Promise.all(runtimesOf(stage).map(runtime))
   if (kind === 'deck' && doc.stage) {
     const html = out.get('index.html')
     if (typeof html === 'string') {
@@ -156,10 +162,7 @@ export async function withStage(
           (id) => doc.pages.find((p) => p.id === id)?.elements,
         ),
       }
-      out.set(
-        'index.html',
-        before(html, /<\/body>/i, tail(data, await runtime(stageRuntime(doc.stage)))),
-      )
+      out.set('index.html', before(html, /<\/body>/i, tail(data, await scriptsOf(doc.stage))))
     }
   }
   // a single file of several pages holds each page in its own root (present.ts singleHtmlFile)
@@ -207,24 +210,28 @@ export async function withStage(
         if (!root) continue
         const at = root.index + root[0].length
         out.set(path, html.slice(0, at) + backdrop + dataScript(data, false) + html.slice(at))
-        const name = stageRuntime(stage)
-        if (!scripts.has(name)) scripts.set(name, runScript(await runtime(name)))
+        for (const name of runtimesOf(stage))
+          if (!scripts.has(name)) scripts.set(name, runScript(await runtime(name)))
         continue
       }
       out.set(
         path,
-        before(
-          afterBody(html, backdrop),
-          /<\/body>/i,
-          tail(data, await runtime(stageRuntime(stage))),
-        ),
+        before(afterBody(html, backdrop), /<\/body>/i, tail(data, await scriptsOf(stage))),
       )
     }
   if (scripts.size) {
     const html = out.get('index.html') as string
     out.set(
       'index.html',
-      before(html, /<\/body>/i, `<style>${STAGE_CSS}</style>${[...scripts.values()].join('')}`),
+      before(
+        html,
+        /<\/body>/i,
+        // the layers' code before every kind's runtime that takes it
+        `<style>${STAGE_CSS}</style>${[...scripts]
+          .sort(([a], [b]) => Number(b === 'layers') - Number(a === 'layers'))
+          .map(([, s]) => s)
+          .join('')}`,
+      ),
     )
   }
   if (!single) for (const k of used) out.set(`js/stage-${k}.js`, await script(k))

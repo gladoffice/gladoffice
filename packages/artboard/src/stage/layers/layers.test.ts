@@ -19,6 +19,11 @@ import { cleanLayers } from './sanitize'
 import { driftMatrix, placeLayers, standingLayers, type Mat } from './place'
 import { layersMarkup } from './svg'
 import { StripIds } from '../strip/render'
+import * as part from './part'
+import { setLayersPart } from './hook'
+
+// the kinds take the layers' code from the hook, as the editor registers it (12.3)
+setLayersPart(part)
 
 const FRAME = { width: 1920, height: 1080 }
 const STOPS = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]

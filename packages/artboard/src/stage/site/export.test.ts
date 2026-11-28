@@ -85,6 +85,28 @@ describe('the stage in the HTML export', () => {
     expect([...single.keys()]).toEqual(['index.html'])
   })
 
+  it('the layers runtime is written only for a stage with layers, before its kind', async () => {
+    const doc = deck()
+    doc.stage = { kind: 'canvas', layers: [{ colors: ['#123'] }] }
+    const files = await exportHtmlFiles(doc, 'deck')
+    const folder = await withStage(files, doc, 'deck', false, htmlPageFiles(doc, 'deck'), script)
+    expect([...folder.keys()].filter((k) => k.startsWith('js/stage-')).sort()).toEqual([
+      'js/stage-canvas.js',
+      'js/stage-layers.js',
+    ])
+    const html = folder.get('index.html') as string
+    expect(html.indexOf('js/stage-layers.js')).toBeLessThan(html.indexOf('js/stage-canvas.js'))
+    // without layers, no layers runtime; a platformer carries its own
+    for (const stage of [{ kind: 'canvas' as const }, { kind: 'strip' as const, theme: 'park' }]) {
+      const plain = {
+        ...doc,
+        stage: { ...stage, layers: stage.kind === 'strip' ? [{ colors: ['#123'] }] : undefined },
+      }
+      const out = await withStage(files, plain, 'deck', false, htmlPageFiles(plain, 'deck'), script)
+      expect(out.has('js/stage-layers.js')).toBe(false)
+    }
+  })
+
   it("a strip's SVG still stays a data URL in its img, never a file of the site", async () => {
     testKind.still = `data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg"/>')}`
     try {

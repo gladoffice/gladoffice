@@ -8,6 +8,8 @@ import { setCanvasArt } from '../canvas/paint'
 import { canvasArt } from '../canvas/art'
 import { stageTrack } from '../track'
 import { kind } from './index'
+import * as layersCode from '../layers/part'
+import { setLayersPart } from '../layers/hook'
 
 const frame = { width: 1920, height: 1080 }
 const refs = [{ id: 'a' }, { id: 'b' }]
@@ -29,6 +31,7 @@ const stage: FixedStage = {
   ],
 }
 setCanvasArt(canvasArt)
+setLayersPart(layersCode)
 
 describe('the fixed camera layer', () => {
   it('draws the backdrop and each object at its state, its looks blended on draw', async () => {
