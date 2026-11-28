@@ -110,7 +110,9 @@ export function cssFontFamily(font: string, followAltName = true): string {
   // a missing "Arial MT Black"-style name with a fontTable altName substitutes
   // like any unknown face (Word draws its Courier New alias)
   if (
-    (f === 'arial' || f.startsWith('arial ') || /^arial(?:-bold|-italic|-bolditalic)?mt$/.test(f)) &&
+    (f === 'arial' ||
+      f.startsWith('arial ') ||
+      /^arial(?:-bold|-italic|-bolditalic)?mt$/.test(f)) &&
     !(followAltName && fontTableAltName(font))
   )
     return `${chain(font, 'Liberation Sans', CJK_SANS)},sans-serif`
