@@ -257,4 +257,16 @@ describe("PDF's idle part", () => {
       /^import (?!type )[^\n]*from '\.\/(?:markdown-session|text-format-adapter)'/m,
     )
   })
+
+  it('Docs loads the Markdown reader and writer and the HTML import with its print parts, on use', () => {
+    for (const file of ['markdown-files', 'html-import'])
+      expect(sharedLibraryChunk(`/repo/apps/docs/src/renderer/${file}.ts`)).toBe('docs-print')
+    // only the lazy text-file session and each other import them before their use
+    for (const path of ['web/mount.ts', 'web/save-as.ts', 'renderer/ai/agent-surface.ts']) {
+      const source = readFileSync(resolve(repo, 'apps/docs/src', path), 'utf8')
+      expect(source).not.toMatch(
+        /^import (?!type )[^\n]*from '[./]+(?:renderer\/)?(?:markdown-files|html-import)'/m,
+      )
+    }
+  })
 })

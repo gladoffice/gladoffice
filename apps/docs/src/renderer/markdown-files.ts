@@ -21,7 +21,12 @@ import {
   inlineMathLatex,
   latexParserReady,
 } from '@gladoffice/docs-core/editor/equation'
-import type { MarkdownBlockMetadata, MarkdownContainer } from './markdown-metadata'
+import {
+  FILE_TOO_COMPLEX,
+  FILE_TOO_LARGE,
+  type MarkdownBlockMetadata,
+  type MarkdownContainer,
+} from './markdown-metadata'
 import { builtInStyleId, type StyleMap } from './style-gallery'
 import { fromBase64 } from '@gladoffice/platform/base64'
 
@@ -67,9 +72,6 @@ const diagnostic = (
   severity: 'warning' | 'error' = 'error',
 ): MarkdownDiagnostic => ({ code, path, severity })
 const failed = (diagnostics: MarkdownDiagnostic[]): Failure => ({ ok: false, diagnostics })
-/** A file refused by the Markdown limits (docs/spec/quality.md, Malformed files). */
-export const FILE_TOO_LARGE = 'file-too-large'
-export const FILE_TOO_COMPLEX = 'file-too-complex'
 const limitFailure = (error: unknown): Failure | null =>
   isMarkupLimitError(error)
     ? failed([diagnostic(error.reason === 'too-large' ? FILE_TOO_LARGE : FILE_TOO_COMPLEX, '')])

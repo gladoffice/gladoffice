@@ -2,6 +2,13 @@
 import { Extension, Mark } from '@tiptap/core'
 import { htmlInert } from '@gladoffice/docs-core/editor/html-inert'
 
+/**
+ * A file refused by the Markdown limits (docs/spec/quality.md, Malformed files): here, not in
+ * markdown-files.ts, so Docs' opening names them without loading the Markdown import.
+ */
+export const FILE_TOO_LARGE = 'file-too-large'
+export const FILE_TOO_COMPLEX = 'file-too-complex'
+
 /** Syntax containers flattened by the DOCX editing model, retained in document order. */
 export interface MarkdownContainer {
   id: string

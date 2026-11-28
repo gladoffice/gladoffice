@@ -6,12 +6,11 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { encodeText } from '@gladoffice/platform'
 import { MARKUP_LIMITS, assertHtmlNesting } from '@gladoffice/markdown-docx/off-thread'
 import {
-  FILE_TOO_COMPLEX,
-  FILE_TOO_LARGE,
   importMarkdownFile,
   type MarkdownDiagnostic,
   type MarkdownImportResult,
 } from './markdown-files'
+import { FILE_TOO_COMPLEX, FILE_TOO_LARGE } from './markdown-metadata'
 
 const ACTIVE = 'script,iframe,object,embed,form,input,button,video,audio,canvas,svg'
 const REMOVED = `${ACTIVE},style,link`
