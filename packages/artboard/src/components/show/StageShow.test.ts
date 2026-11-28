@@ -25,7 +25,7 @@ function deck(): ArtboardDocument {
 }
 
 async function shown(doc: ArtboardDocument, reduced = false) {
-  const kind = await loadStageKind('strip')
+  const kind = await loadStageKind(doc.stage!.kind)
   const draw = vi.fn()
   vi.spyOn(kind, 'mount').mockImplementation(() => ({
     ready: Promise.resolve(),
@@ -39,7 +39,10 @@ async function shown(doc: ArtboardDocument, reduced = false) {
   const show = app as unknown as { move(from: number, to: number): Promise<void> }
   flushSync()
   // the layer mounts once its kind has loaded
-  await vi.waitFor(() => expect(draw).toHaveBeenCalledWith(0))
+  // (a canvas loads its decorations' drawing with it: give it time)
+  await vi.waitFor(() => expect(draw.mock.calls.map((c) => c[0])).toContain(0), {
+    timeout: 15000,
+  })
   return { target, show, draw, app }
 }
 
@@ -58,6 +61,65 @@ describe('the stage in a show', () => {
     const ts = draw.mock.calls.map((c) => c[0] as number)
     expect(ts.some((t) => t > 0 && t < 1)).toBe(true)
     expect(ts.at(-1)).toBe(1)
+    void unmount(app)
+  })
+
+  it('a jump in the show plays one move on the jump view', async () => {
+    const doc = deck()
+    doc.stage = {
+      kind: 'model',
+      src: 'data:model/gltf-binary;base64,AAAA',
+      bounds: { center: [0, 0, 0], radius: 1 },
+      stops: Object.fromEntries(doc.pages.map((p) => [p.id, { duration: 300 }])),
+    }
+    const { target, show, draw, app } = await shown(doc)
+    const moving = show.move(0, 2)
+    flushSync()
+    // the slides cross-fade from the first to the third: the second never shows
+    await vi.waitFor(() =>
+      expect(target.querySelectorAll('[data-stage-plane]').length).toBeGreaterThan(0),
+    )
+    const planes = [...target.querySelectorAll('[data-stage-plane]')].map((p) =>
+      p.getAttribute('data-stage-plane'),
+    )
+    expect(planes).not.toContain('1')
+    await moving
+    const jumps = draw.mock.calls
+      .filter((c) => c[2])
+      .map((c) => (c[2] as { jump?: { to: number } }).jump?.to)
+    expect(jumps.length).toBeGreaterThan(0)
+    expect(new Set(jumps)).toEqual(new Set([2]))
+    void unmount(app)
+  })
+
+  it('the show draws the other boards in view at rest, revealing by the camera', async () => {
+    const doc = deck()
+    const [a, b, c] = doc.pages
+    b!.elements = [
+      { ...createText({ text: 'Title' }), role: 'title' },
+      { ...createText({ text: 'Body' }), opacity: 1 },
+    ]
+    doc.stage = {
+      kind: 'canvas',
+      // the first stop is a camera stop: the overview of the two boards, side by side
+      stops: { [a!.id]: { camera: true, duration: 300 }, [b!.id]: { reveal: true } },
+      boards: { [b!.id]: { x: 960, y: 540 }, [c!.id]: { x: 2880, y: 540 } },
+    }
+    const { target, app } = await shown(doc)
+    flushSync()
+    await vi.waitFor(() =>
+      expect(
+        [...target.querySelectorAll('[data-stage-plane]')].map((p) =>
+          p.getAttribute('data-stage-plane'),
+        ),
+      ).toEqual(expect.arrayContaining(['1', '2'])),
+    )
+    // far from b, its body is hidden and its title stays
+    const plane = target.querySelector('[data-stage-plane="1"]')!
+    const opacities = [...plane.querySelectorAll<HTMLElement>('[data-el-id]')].map(
+      (n) => n.style.opacity,
+    )
+    expect(opacities).toEqual(['1', '0'])
     void unmount(app)
   })
 

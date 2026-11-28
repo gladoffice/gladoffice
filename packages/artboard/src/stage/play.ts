@@ -12,8 +12,11 @@ export interface StageMove {
   from: number
   to: number
   reduced: boolean
-  /** lay out the stops' contents for this frame (the host renders each shot's page) */
-  onPlanes(shots: PlaneShot[], t: number): void
+  /**
+   * lay out the stops' contents for this frame (the host renders each shot's page); `view`:
+   * the track the planes were read on (a direct jump's jump view, 11.1; zoom reveal reads it)
+   */
+  onPlanes(shots: PlaneShot[], t: number, view: Track): void
   /** stops the move where it is; the promise then resolves */
   signal?: AbortSignal
   /** the clock and the frame scheduler; default performance.now and requestAnimationFrame */
@@ -40,7 +43,8 @@ export function playStageMove(move: StageMove): Promise<void> {
       const done = elapsed >= duration || move.signal?.aborted === true
       const t = done && !move.signal?.aborted ? to : moveT(track, from, to, elapsed, opts)
       layer.draw(t, !done, done ? undefined : jump)
-      move.onPlanes(kind.planes(!done && jump ? jump : track, t), t)
+      const view = !done && jump ? jump : track
+      move.onPlanes(kind.planes(view, t), t, view)
       if (done) resolve()
       else frame(step)
     }

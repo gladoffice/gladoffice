@@ -1608,14 +1608,17 @@ camera's place, never by a clock.
   **PowerPoint:** each revealing element of a slide whose stop reveals gets an entrance
   **Fade** "With Previous" first in the slide's timeline (an element that already has an
   entrance effect keeps its own).
-- **UI:** one checkbox, **Zoom reveal**, in the transition chip's panel of the stop (4.1;
-  the stop's panel every kind has). One undo step.
+- **UI:** one checkbox, **Zoom reveal**, in Stage mode's side panel under the kind's own
+  panel, for the current stop (every kind, every stop, the first included: the transition
+  chip belongs to the move arriving at a stop, so the first stop has none). One undo step.
 
 ### 11.4 Boards in view
 
 - **At rest the show lays out the other stops' planes in view** (`planes(track, i)` without
-  stop i itself), not only during a move, so a camera stop's overview, or a stop that sees
-  other boards, shows their slides (with zoom reveal, their titles).
+  stop i itself), not only during a move: on a canvas at every stop (a detail board lying on
+  an overview board shows on it), on the other kinds at a camera stop (a space's boards in a
+  row would otherwise show through the slide at rest). So a camera stop's overview shows the
+  boards' slides (with zoom reveal, their titles).
 - **A click on one of them flies there** (a jump, 11.1) when the current slide has no element
   under the pointer; a click elsewhere moves on as before (a click on the current slide
   advances). **Previous** (←, Page Up, P, Backspace, the wheel up) then comes back along the

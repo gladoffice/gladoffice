@@ -180,7 +180,11 @@
   let zooming = $state(false)
   /** the slide a Morph comes from, while it plays */
   let morphFrom = $state.raw<Page | null>(null)
+  /** the slides left by clicking a board in view, to come back to with Previous (11.4) */
+  const visited: number[] = []
   const go = (i: number, how: Nav = i < index ? 'back' : 'forward') => {
+    // any move but coming back along them forgets the boards visited
+    visited.length = 0
     record()
     const next = Math.max(0, Math.min(count - 1, i))
     ended = false
@@ -230,7 +234,12 @@
   }
   const back = () => {
     if (ended) ended = false
-    else if (prevIndex !== index) go(prevIndex, 'back')
+    else if (visited.length) {
+      const path = visited.slice(0, -1)
+      const to = visited.at(-1)!
+      go(to, 'back')
+      visited.push(...path)
+    } else if (prevIndex !== index) go(prevIndex, 'back')
   }
 
   /** what each of the keys' moves does; the wheel's steps are two of them */
@@ -476,6 +485,17 @@
       const safe = safeLinkUrl(url)
       if (safe) window.open(safe, '_blank', 'noopener')
       return
+    }
+    // another stop's board in view, where the slide has no element, flies there; Previous
+    // comes back along the boards visited (docs/spec/slides-stage.md, 11.4)
+    if (stageShow && !(e.target as Element).closest?.('[data-el-id]')) {
+      const board = stageShow.boardAt(e.clientX, e.clientY)
+      if (board !== null && board !== index) {
+        const path = [...visited, index]
+        go(board, board < index ? 'back' : 'forward')
+        visited.push(...path)
+        return
+      }
     }
     // anywhere on the slide moves on, as PowerPoint (no "back" zone)
     forward()

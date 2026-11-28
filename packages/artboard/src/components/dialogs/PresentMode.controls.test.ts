@@ -19,6 +19,9 @@ vi.mock('../../sound/player', () => ({
   }),
 }))
 
+// the stage in the show: a stand-in that finds a board where the test says
+vi.mock('../show/StageShow.svelte', async () => await import('../show/StageShow.fake.svelte'))
+
 let app: ReturnType<typeof mount> | null = null
 
 afterEach(() => {
@@ -250,6 +253,47 @@ describe('clicks on the slide', () => {
     click(document.querySelector('.artboard-tr')!, { clientX: window.innerWidth - 1 })
     expect(document.querySelector('[data-show-screen]')).toBeNull()
     expect(shown()).toBe('1 / 2')
+  })
+
+  it('a click on another board in the show flies there and Previous comes back', async () => {
+    const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+    doc.pages = Array.from({ length: 5 }, () => createPage())
+    doc.stage = { kind: 'canvas' }
+    const w = window as unknown as { __fakeBoard?: number | null; __fakeMoves?: number[][] }
+    w.__fakeMoves = []
+    editor.loadDoc(doc)
+    editor.setPageIndex(0)
+    ui.presenting = true
+    app = mount(PresentMode, { target: document.body.appendChild(document.createElement('div')) })
+    flushSync()
+    // the stage loads with import(): the first move it plays shows it is there
+    w.__fakeBoard = null
+    await vi.waitFor(() => {
+      key('End')
+      key('Home')
+      expect(w.__fakeMoves!.length).toBeGreaterThan(0)
+    })
+    w.__fakeMoves = []
+    // a board under the pointer: it flies there, past the slides between
+    w.__fakeBoard = 3
+    click(document.querySelector('.artboard-tr')!)
+    expect(shown()).toBe('4 / 5')
+    w.__fakeBoard = 1
+    click(document.querySelector('.artboard-tr')!)
+    expect(shown()).toBe('2 / 5')
+    expect(w.__fakeMoves).toEqual([
+      [0, 3],
+      [3, 1],
+    ])
+    // Previous comes back along the boards visited, then steps as usual
+    key('ArrowLeft')
+    expect(shown()).toBe('4 / 5')
+    key('ArrowLeft')
+    expect(shown()).toBe('1 / 5')
+    // no board under the pointer: a click moves on
+    w.__fakeBoard = null
+    click(document.querySelector('.artboard-tr')!)
+    expect(shown()).toBe('2 / 5')
   })
 
   it('a slide-step link in the show goes where the keys would', () => {

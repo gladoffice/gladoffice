@@ -4,7 +4,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { setStage, stageOf } from '../../stage/edit'
+  import { setStage, setStageStop, stageOf } from '../../stage/edit'
   import { SITE_STOPS_NOTE, STAGE_KIND_NAMES } from '../../stage/names'
   import { stageTrack } from '../../stage/track'
   import type { Stage, StageKind } from '../../types-stage'
@@ -117,6 +117,22 @@
       {#await stagePanels[kind]() then panel}
         <panel.default {target} stop={at.stops[at.index]?.id} />
       {/await}
+      {@const here = at.stops[at.index]?.id}
+      {#if stage && here}
+        <!-- every kind's stop: zoom reveal (docs/spec/slides-stage.md, 11.3) -->
+        <label class="reveal" title={t("Hide this stop's content until the camera comes near")}>
+          <input
+            type="checkbox"
+            data-stage-reveal={here}
+            checked={stage.stops?.[here]?.reveal === true}
+            onchange={(e) => {
+              const on = e.currentTarget.checked
+              editor.mapDocument((d) => setStageStop(d, here, { reveal: on ? true : null }, target))
+            }}
+          />
+          {t('Zoom reveal')}
+        </label>
+      {/if}
     {/if}
   </div>
 
@@ -178,6 +194,14 @@
     flex: 1;
     overflow-y: auto;
     padding: 0.5rem 0.75rem;
+  }
+
+  .reveal {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+    cursor: pointer;
   }
 
   .kinds {

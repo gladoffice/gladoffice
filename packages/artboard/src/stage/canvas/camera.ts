@@ -6,7 +6,7 @@
  */
 import type { CanvasStage } from '../../types-stage'
 import type { PlaneShot } from '../kind'
-import type { Track } from '../track'
+import { trackStage, type Track } from '../track'
 
 /** plane units: one unit is one pixel of a 1080 px high frame */
 export const UNIT_FRAME = 1080
@@ -282,7 +282,11 @@ export function rememberCanvas(track: Track, stage: CanvasStage): void {
  * at most six, the stop nearest t in front
  */
 export function canvasPlanes(track: Track, t: number): PlaneShot[] {
-  const stage = stages.get(track) ?? byStops.get(stopsKey(track)) ?? { kind: 'canvas' }
+  const made = trackStage(track)
+  const stage =
+    stages.get(track) ??
+    byStops.get(stopsKey(track)) ??
+    (made?.kind === 'canvas' ? made : { kind: 'canvas' })
   const cam = cameraAt(stage, track, t)
   const frame = { width: track.width, height: track.height }
   const mx = frame.width * 0.1
