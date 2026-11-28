@@ -37,7 +37,7 @@ import {
   alignTableGapFills,
   floatFlowChangedMeta,
   insideFloatTable,
-  bridgePhantomRowspans,
+  setMeasuringNatural,
   setPageGaps,
   syncAnchorBands,
   syncCutOverlays,
@@ -60,7 +60,10 @@ import { setBodyFieldResults } from '@gladoffice/docs-core/editor/layout-field-d
 import { NO_LAYOUT_FIELDS, passLayoutFields } from './layout-fields-pass'
 import { applyTocPageDisplays } from '@gladoffice/docs-core/editor/toc-refresh'
 import { BlockIndex } from '@gladoffice/docs-core/pagination-index'
-import { isPhasedContentPending } from '@gladoffice/docs-core/phased-content'
+import {
+  PHASED_CONTENT_SETTLED_EVENT,
+  isPhasedContentPending,
+} from '@gladoffice/docs-core/phased-content'
 import {
   blocksKeepSlicing,
   firstChangedTopLevelIndex,
@@ -384,11 +387,7 @@ export function mountPagination(context: PaginationContext): () => void {
       lastPassMs = performance.now() - lastPassAt
       // a pass that threw between the add and the pre-setPageGaps remove
       // must not leave the gap widgets hidden
-      const pm = pmEl()
-      if (pm?.classList.contains('measuring-natural')) {
-        pm.classList.remove('measuring-natural')
-        if (editor) bridgePhantomRowspans(editor.view)
-      }
+      if (pmEl() && editor) setMeasuringNatural(editor.view, false)
     }
   }
   const remeasurePass = (dirty: number | null) => {
@@ -413,9 +412,7 @@ export function mountPagination(context: PaginationContext): () => void {
     // cut-anchor resolution below see the natural wrap; removed before
     // setPageGaps so widget building and later display-state reads (strip
     // alignment, cut overlays, locate) run against the real layout.
-    pm.classList.add('measuring-natural')
-    // merged cells span their own rows while the phantom rows are hidden (docs-word-fidelity.md, 9)
-    if (editor) bridgePhantomRowspans(editor.view)
+    if (editor) setMeasuringNatural(editor.view, true)
     // a columned canvas measures + slices in the single-flow measuring state (fillLineBoxes
     // also reads the DOM for line sampling, so it must share the state); display-state DOM
     // reads like gap positioning happen outside the measuring state
@@ -660,8 +657,7 @@ export function mountPagination(context: PaginationContext): () => void {
         carryGaps,
         gaps,
       })
-      pm.classList.remove('measuring-natural')
-      bridgePhantomRowspans(editor.view)
+      setMeasuringNatural(editor.view, false)
       setPageGaps(editor.view, gaps, firstPageFloats, layoutBatch)
       stage('pageGaps')
       const { colSpecs, colGranted, secWSpecs, vertSpecs, charSpecs } = applyLayoutSpecs({
@@ -981,6 +977,13 @@ export function mountPagination(context: PaginationContext): () => void {
     if (props.transaction.getMeta(floatFlowChangedMeta)) followUp('float-flow')
   }
   editor?.on('transaction', onShrinkTr)
+  // a streamed open settled: the due pass runs now, not at the streaming pace (runtime spec)
+  const onPhasedSettled = () => {
+    if (disposed || editor?.isDestroyed || !timer || isPhasedContentPending(editor?.view)) return
+    window.clearTimeout(timer)
+    remeasure()
+  }
+  document.addEventListener(PHASED_CONTENT_SETTLED_EVENT, onPhasedSettled)
   return () => {
     disposed = true
     for (const frame of frames) cancelAnimationFrame(frame)
@@ -991,5 +994,6 @@ export function mountPagination(context: PaginationContext): () => void {
     scroller.removeEventListener('scroll', locate)
     editor?.off('update', onDocUpdate)
     editor?.off('transaction', onShrinkTr)
+    document.removeEventListener(PHASED_CONTENT_SETTLED_EVENT, onPhasedSettled)
   }
 }
