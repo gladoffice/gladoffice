@@ -8,6 +8,7 @@ import { editor } from '../../../store/editorStore.svelte'
 import type { SpaceStage } from '../../../types-stage'
 import { createDocument } from '../../../utils/factory'
 import Panel from './Panel.svelte'
+import { stageView } from '../state.svelte'
 
 const space = () => editor.doc.stage as SpaceStage
 const resolved = () => resolveSpace(['a', 'b', 'c'].map((id) => space().stops?.[id] ?? {}))
@@ -200,5 +201,32 @@ describe('3D space panel', () => {
     await fireEvent.change(select, { target: { value: '' } })
     expect(space().environment).toEqual({ sky: 'dusk', stars: 0.5 })
     expect(editor.past.length).toBe(past + 2)
+  })
+
+  it('Add camera stop here adds an empty slide seeing the editor view, one undo step', async () => {
+    const view = { eye: [100, 2000, 9000] as const, target: [0, 0, -3000] as const, fov: 50 }
+    stageView.spaceView = 'orbit'
+    stageView.readOrbitCamera = () => ({
+      eye: [...view.eye],
+      target: [...view.target],
+      fov: view.fov,
+    })
+    const { container } = panel()
+    const past = editor.past.length
+    await fireEvent.click(container.querySelector('[data-space-add="camera"]')!)
+    expect(editor.past.length).toBe(past + 1)
+    const added = editor.doc.pages[1]!
+    expect(editor.doc.pages).toHaveLength(4)
+    expect(added.elements).toEqual([])
+    expect(editor.pageIndex).toBe(1)
+    expect(space().stops![added.id]).toEqual({
+      camera: true,
+      view: { ...view, eye: [...view.eye], target: [...view.target] },
+    })
+    // the map has no dot for it: a camera stop has no board
+    expect(container.querySelector(`[data-space-stop="${added.id}"]`)).toBeNull()
+    editor.undo()
+    expect(editor.documentNow.pages).toHaveLength(3)
+    stageView.reset()
   })
 })

@@ -1633,8 +1633,14 @@ decoration, a pause that frames two topics. Data: `StageStop.camera?: true`.
 - **The editor** (canvas, Stage mode): the overview map's **Add camera stop here** adds a
   slide after the current one, with no content (no layout placeholders), as a camera stop
   whose frame is what the map shows (one undo step); the map draws it as a dashed frame the
-  board handles move, scale and turn (one undo step a drag). The ops: `setStageStop`
-  takes `camera` (`true`, or `null` to clear).
+  board handles move, scale and turn (one undo step a drag). The 3D space (owner, 2026-11-28):
+  the panel's **Add camera stop here** (the same words) adds the same empty slide as a camera
+  stop whose `view` is the editor's view (the orbit view, else the current stop's), one undo
+  step; the orbit view draws no board for a camera stop, only its camera's marker, which the
+  camera gizmo moves, and the panel's map has no dot for it (its Board section is hidden). The
+  ops: `setStageStop` takes `camera` (`true`, or `null` to clear). Acceptance
+  (`components/stage/space/Panel.test.ts`): `Add camera stop here adds an empty slide seeing
+the editor view, one undo step`.
 
 ### 11.3 Zoom reveal
 
