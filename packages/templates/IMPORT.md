@@ -474,7 +474,9 @@ shard whose output fails a check and says why.
 ## Page deliveries: pages added to existing templates
 
 Dot's SP1 package (2026-11-27: an `article` and an `archive` page for each of 80 websites;
-template-semantics.md, Curated article and list pages) is not a delta delivery: its zip holds
+template-semantics.md, Curated article and list pages) and its follow-up SP1b (2026-11-28: the
+websites SP1 skipped, with the navigation lifted out of the first hero) are not delta
+deliveries: a zip holds
 `delivery/templates/<id>.json` (the template as Dot was sent it, plus two pages),
 `delivery/translations/<lang>/<id>.json` (`texts`, `alt`, `post` of the new pages),
 renders, change notes, `REPORT.md` and `SHA256SUMS`. The stored templates have changed since
@@ -506,7 +508,10 @@ geometry; Dot cannot run it and is off by up to 150 px), `node tools/translation
 pulled-up text pair the home page has recorded in `scripts/text-gaps-measured.json` per page:
 `node tools/no-negative-text-gap.mjs <id> --write` records it for the new pages),
 `node scripts/build-index.mjs`, and a render of both pages at 1440 and 390 px by eye (scroll
-through the page before the screenshot: content revealed on scroll is hidden until then).
+through the page before the screenshot: content revealed on scroll is hidden until then; and
+dispatch `gladoffice-present-shown` on `window` first: the harness's `__exportHtml` page is the
+one Present shows, so it keeps the first view's entrances, the header brand among them, hidden
+until that signal).
 Cut-out pictures (a transparent background) are drawn to cover their frame: a frame of another
 shape than the subject cuts it, which Dot's own renders show too; the measure (share of the
 subject's opaque box outside the frame, more than 10 % is a cut) is the package's
