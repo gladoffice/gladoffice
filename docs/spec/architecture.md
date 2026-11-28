@@ -1401,16 +1401,49 @@ cross-origin`, `Cache-Control: no-cache`). Templates are public data. CORP was `
     to the page. No build turns templates, pictures or translation shards into modules:
     bundling them as JavaScript peaked at about 11.5 GB of memory. With files, both
     builds peaked at about 6.8 GB under the then default 8 GB heap of
-    `apps/web/scripts/build.mjs` (2026-10-15). By batch37 (2026-11-26) the build peaked at
-    8.66 GB resident and passed at 8 GB, then ran out of the 8 GB heap with the continuous
-    stage's checks merged (8.59 GB resident at 12 GB); the default heap is 12 GB since, and
-    bringing the peak back under 8 GB is a TODO item. A CI runner with 16 GB of memory still
+    `apps/web/scripts/build.mjs` (2026-10-15); what the build's memory is made of since,
+    and what brought it back under 8 GB, is the next item. A CI runner with 16 GB of memory
     fits it. `check-web-build` fails when a chunk of either build holds template
     content (`tools/tests/check-web-build.test.mjs`: `template content in a chunk fails
 the build check`), and when a build without the variable has no `dist/templates/`. Only the deploy build sets the variable. A `dist` without it or
     `GLADOFFICE_FONTS_URL` has about 25,200 files (2026-10-15: 1,174 of the app, 11,674
     templates, 12,360 fonts), over the host's limit and not meant to be deployed; the
     deploy build's `dist` has 1,174, `dist-tmpl` 11,675 and `dist-font` 12,361.
+  - Build memory (measured 2026-11-28 with `tools/build-memory`, README there): Rollup keeps
+    the syntax tree of every module it loads until the files are written, so the peak is the
+    module graph plus what writing adds, and what the build loads is what it costs (about
+    5 GiB of live heap for 100 M characters of code). The build of `fix/b39-integration`
+    (`a9dc1c4dfc`) loaded 43,192 modules (192 M characters: 5.95 GiB live after loading,
+    6.6 GiB of heap in use when rendering ended; the 39 worker bundles are 5,000 more modules,
+    held only while each builds) and peaked at 8,753,584 KB resident (8.35 GiB) as it began
+    to write the files. Nothing needed bisecting: four things were loaded for nothing or held at
+    once, each fixed where the build reads it, and the output is byte for byte the same
+    (the version hash and the module lists in `gladoffice-build.json` and the whole of
+    `check-web-build`'s output are identical).
+    (1) The dev-only template loaders: `picture-library.ts` ended two `if` branches of the
+    build constant in a `return`, and esbuild's define pass drops a dead ternary or `else`
+    branch but not what follows a `return`, so every build loaded `catalog-bundled.ts` and
+    with it the 399 catalog, search and library JSON files as `?raw` modules (55 M
+    characters, 0.26 GiB), then dropped them. Acceptance, in
+    `packages/templates/src/dev-loaders.test.ts`:
+    `a build leaves no import of the dev-only template loaders`.
+    (2) `ownLucideIcons` gave each of 12 packages a copy of the whole lucide barrel (1,869 icon
+    modules each, 22,500 together) for the 20 to 300 icons it uses: the copy now holds the
+    icons the package's sources import by name (a package that imports more than names keeps
+    the whole barrel). Acceptance, in `apps/web/tests/own-lucide-icons.test.ts`:
+    `keeps exactly the requested icon exports in barrel order and preserves the helpers`,
+    `every owner imports only values available in the installed Lucide barrel`.
+    (3) The barrel of `@fluentui/react-icons` loads 30 chunks of sized icons (13 M characters)
+    that Sheets' icon catalog never imports: `fluentIconsWithoutSizes` leaves them out
+    (`apps/web/tests/fluent-icons-without-sizes.test.ts`). Together (2) and (3) are 0.63 GiB.
+    (4) Vite's size table gzipped every chunk and asset at once as the files were written
+    (about 0.4 GiB more at the peak): `build.reportCompressedSize` is off, and
+    `config/static-output.ts` measures the sizes it needs.
+    After: 22,602 modules (110 M characters, 5.06 GiB live after loading) and a peak of
+    7,304,808 KB resident (6.97 GiB), 1.38 GiB less, at an 8 GiB heap; with its esbuild
+    child 7.44 GiB. `GLADOFFICE_BUILD_HEAP_MB` defaults to 8 GiB again (12 GiB from
+    2026-11-26 to 2026-11-28). The next such group shows in `modules.json` of a
+    `BM_STOP=buildEnd` run of the harness.
   - Dev servers and unit tests have no `dist`: there `loadTemplate` reads the package's
     own files through `import.meta.glob` (`packages/templates/src/bundled.ts`), which
     loads one template at a time. The CLI reads the template folder from disk.
