@@ -327,13 +327,20 @@ test('a globe deck flies over its cities in Present', async ({ page }) => {
     })
     .toBeGreaterThan(1)
   await startProbes(inner, {
+    leaving: { selector: '[data-stage-plane="0"]', read: 'style:opacity' },
     arriving: { selector: '[data-stage-plane="1"]', read: 'style:opacity' },
   })
   await page.keyboard.press('ArrowRight')
-  // the flight to the first city: the leaving slide fades out, the arriving one fades in
-  await expect
-    .poll(async () => seen(await probeRows(inner), 'arriving').size, { timeout: 15_000 })
-    .toBeGreaterThan(2)
+  // the flight to the first city: the leaving slide fades out over the move's first 40 %, the
+  // arriving one in over its last 40 %. Software WebGL draws the globe at a few frames a
+  // second in flight, so the two fades together, not the arriving one alone, show the steps
+  const steps = async () => {
+    const rows = await probeRows(inner)
+    return seen(rows, 'leaving').size + seen(rows, 'arriving').size
+  }
+  await expect.poll(steps, { timeout: 15_000 }).toBeGreaterThan(3)
+  // and it arrives: the second slide is the show's current one
+  await expect(frame.locator('.page-count')).toContainText('2 /', { timeout: 15_000 })
   await page.keyboard.press('Escape')
   expect(errors).toEqual([])
 })
