@@ -52,6 +52,8 @@ const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
 const STROKE_STYLES = new Set(['solid', 'dashed', 'dotted', 'dash-dot'])
 const ALIGNS = new Set(['left', 'center', 'right', 'justify'])
+/** the deck link steps (packages/artboard/src/types-link.ts, SLIDE_STEPS) */
+export const SLIDE_STEPS = ['first', 'last', 'next', 'previous']
 /** the nav-state devices (packages/artboard/src/types.ts, NAV_STYLES) */
 export const NAV_STYLES = new Set([
   'pill',
@@ -721,7 +723,13 @@ function checkElement(errors, el, W, H, path, cat) {
   if (el.link !== undefined) {
     const l = el.link
     if (typeof l !== 'object' || l === null) errors.push(`${where}: link must be an object`)
-    else if ('page' in l) {
+    else if ('show' in l) {
+      if (cat.kind !== 'deck') errors.push(`${where}: only decks may use a slide-step link`)
+      else if (!SLIDE_STEPS.includes(l.show))
+        errors.push(`${where}: link show must be one of ${SLIDE_STEPS.join(', ')}`)
+      else if (Object.keys(l).some((key) => key !== 'show'))
+        errors.push(`${where}: a slide-step link must contain only show`)
+    } else if ('page' in l) {
       if (!cat.pageIds?.has(l.page))
         errors.push(`${where}: link points to missing page "${l.page}"`)
       // an in-page link names an element of that page (docs/spec/motion.md, 9.11)
@@ -745,7 +753,7 @@ function checkElement(errors, el, W, H, path, cat) {
       if (typeof l.url !== 'string' || !/^(https:\/\/|mailto:|tel:)/.test(l.url))
         errors.push(`${where}: link url must start with https://, mailto: or tel:`)
       if (l.transition !== undefined) errors.push(`${where}: a web link has no transition`)
-    } else errors.push(`${where}: link needs page or url`)
+    } else errors.push(`${where}: link needs page, url or a slide step`)
   }
   if (el.animations !== undefined && !Array.isArray(el.animations))
     errors.push(`${where}: animations must be an array`)

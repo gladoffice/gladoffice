@@ -676,6 +676,7 @@ Any element may carry `"link"`:
 
 - `{ "page": "<page id>" }` — another page of the same template (the validator checks the id).
 - `{ "url": "https://…" }` — `https://`, `mailto:` or `tel:` only.
+- `{ "show": "next" }` — presentation templates only. Use `first`, `last`, `next` or `previous` as the value, with `show` as the only key.
 
 Links work when presenting, in the HTML export (real `<a>` tags) and in the app prototype.
 

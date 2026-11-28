@@ -34,6 +34,7 @@ export const STROKE_PARAMS: string[]
 export const DESIGN_ITEMS: string[]
 /** Element ids that occur more than once among `elements` and their groups' children. */
 export function repeatedIds(elements: unknown[]): string[]
+export const SLIDE_STEPS: readonly string[]
 export const NAV_STYLES: Set<string>
 export type Box = { x: number; y: number; width: number; height: number }
 export function pageBoxes(page: { elements?: unknown[] }): Map<Record<string, any>, Box>
