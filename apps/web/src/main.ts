@@ -100,6 +100,18 @@ if (pageAddress !== undefined) history.replaceState(history.state, '', pageAddre
 // a new link makes a document once the session is back (shell.md, New links)
 // a deep link's template wins over a new link's kind: one document, never two
 const startupNew = deepLink.template || deepLink.format ? undefined : newRoute(startupRoute)
+// An outside AI's messages and the local agents (docs/spec/browser-bridge.md, Hop D): in a
+// browser the page listens before anything awaits, since the extension's content script says
+// `ext_ready` once, at document_idle; the bridge loads on the first message, once the shell
+// is up. The desktop app listens below; the mobile app has no bridge (docs/spec/mobile.md).
+let shellUp = () => {}
+const shellStarted = new Promise<void>((resolve) => (shellUp = resolve))
+if (!platform.app)
+  listenForBridge(window, () =>
+    shellStarted
+      .then(() => import('./lib/page-bridge.svelte'))
+      .then((bridge) => bridge.loadWindowBridge()),
+  )
 // Strings load before anything renders; English needs no extra request.
 const [language] = await Promise.all([
   setLanguage(deepLink.lang ?? resolveLanguage()),
@@ -110,19 +122,14 @@ applyDocumentLanguage(language)
 startTitleBar()
 mount(App, { target: document.querySelector('#app')! })
 startWorkspace()
+shellUp()
 // the app's rule for middle, Ctrl and ⌘ clicks, after the first paint (shell.md, Links to routes)
 setTimeout(() => void import('./middle-click').then((module) => module.followMiddleClicks()), 500)
-// An outside AI's messages (docs/spec/browser-bridge.md): through the extension in a
-// browser, from the app's own endpoint on the desktop. The bridge loads on the first one.
-// The mobile app has no bridge (docs/spec/mobile.md).
+// the desktop app's endpoint: the bridge loads on the app's first mail
 if (platform.app === 'desktop')
   void listenForDesktopBridge(desktopBridgeChannel(), (channel) =>
     import('./lib/page-bridge.svelte').then((bridge) => bridge.loadDesktopBridge(channel)),
   ).catch((error: unknown) => console.error('GladOffice could not start the bridge', error))
-else if (!platform.app)
-  listenForBridge(window, () =>
-    import('./lib/page-bridge.svelte').then((bridge) => bridge.loadWindowBridge()),
-  )
 
 registerServiceWorker(
   (apply) =>
