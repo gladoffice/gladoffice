@@ -28,6 +28,8 @@
     number,
     animation,
     plane,
+    revealIds,
+    revealShare = 1,
   }: {
     page: Page
     timeline: Timeline
@@ -41,6 +43,9 @@
     animation?: string
     /** its place in a fly-through's move (fly-through.md, 2.7): screen px, origin its top left */
     plane?: { transform: string; opacity: number; z: number }
+    /** the export plan's revealing elements and their share at this camera position */
+    revealIds?: readonly string[]
+    revealShare?: number
   } = $props()
 
   provideSlotHints()
@@ -52,11 +57,27 @@
 
   let node = $state<HTMLElement>()
   let player: Player | null = null
+  let revealLayers = $state.raw<HTMLElement[]>([])
 
   $effect(() => {
     const el = node
+    const ids = revealIds
     if (!el) return
     return untrack(() => {
+      // Wrap before the player mounts its effects. Its opacity keyframes replace the element's
+      // own opacity, so the camera multiplies that result on a separate layer as export does.
+      const layers: HTMLElement[] = []
+      if (ids?.length) {
+        const revealing = new Set(ids)
+        for (const target of el.querySelectorAll<HTMLElement>('[data-el-id]')) {
+          if (!revealing.has(target.dataset.elId!)) continue
+          const layer = el.ownerDocument.createElement('div')
+          target.before(layer)
+          layer.append(target)
+          layers.push(layer)
+        }
+      }
+      revealLayers = layers
       const p = artboardPlayer(el, timeline, livePieces)
       player = p
       p.reset()
@@ -66,8 +87,16 @@
       return () => {
         player = null
         p.cancel()
+        for (const layer of layers) layer.replaceWith(...layer.childNodes)
       }
     })
+  })
+  $effect(() => {
+    const whole = revealShare >= 1
+    for (const layer of revealLayers) {
+      layer.style.display = whole ? 'contents' : ''
+      layer.style.opacity = whole ? '' : String(revealShare)
+    }
   })
   // paused: the frame at the playhead; playing: on from where it stands
   $effect(() => {

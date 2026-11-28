@@ -13,6 +13,7 @@
   } from '../../export/video/fly-through-frames'
   import type { PlaneShot } from '../../fly-through/kind'
   import { flyThroughStops } from '../../fly-through/edit'
+  import { revealAt } from '../../fly-through/reveal'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { createSoundPlayer } from '../../sound/player'
   import { documentSounds, nearSounds, stepSounds } from '../../sound/sounds'
@@ -51,7 +52,9 @@
   const layer = (i: number, local: number) => {
     const planned = plan.pages[i]!
     const page = doc.pages[planned.index]!
-    return { planned, page, height: pageHeight(doc, page), local }
+    const revealIds =
+      planned.stop === undefined ? undefined : plan.flyThrough?.reveal?.[planned.stop]
+    return { planned, page, height: pageHeight(doc, page), local, revealIds }
   }
   const shown = $derived(moment ? layer(moment.current, moment.local) : null)
   const under = $derived(
@@ -79,6 +82,8 @@
   )
   /** in a move (not cut): the scene before is drawn too */
   const moving = $derived(!!drive && !!moment?.move && !reduced && drive.u < 1)
+  const revealShare = (stop: number | undefined) =>
+    moving && vs && drive && stop !== undefined ? revealAt(vs.track, drive.t, stop) : 1
   let planesOf = $state.raw<((t: number) => PlaneShot[]) | null>(null)
   $effect(() => {
     const v = vs
@@ -298,6 +303,8 @@
               playing={timeline.playing}
               number={under.planned.index + 1}
               plane={placed?.under}
+              revealIds={under.revealIds}
+              revealShare={revealShare(under.planned.stop)}
             />
           {/key}
         {/if}
@@ -313,6 +320,8 @@
             number={shown.planned.index + 1}
             {animation}
             plane={placed?.shown}
+            revealIds={shown.revealIds}
+            revealShare={revealShare(shown.planned.stop)}
           />
         {/key}
       </div>
