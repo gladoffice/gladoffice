@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
-import type { ArtboardDocument, CanvasElement, DocKind, Template } from '@gladoffice/artboard/types'
+import type { ArtboardDocument, DocKind, Template } from '@gladoffice/artboard/types'
 import {
   gladEntries,
   readGlad,
@@ -10,9 +10,11 @@ import {
 } from '@gladoffice/artboard/export/glad-package'
 import { newNotes, pageNames, type GladReadNotes } from '@gladoffice/artboard/export/glad-files'
 import { GLAD_MINOR, GLAD_SCHEMA_VERSION } from '@gladoffice/artboard/export/glad-schema'
+import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import type { PackageFiles } from '@gladoffice/platform/package-folder'
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { createDocument, docFromTemplate } from '@gladoffice/artboard/utils/factory'
+import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import {
   applyDesignOps,
   DESIGN_ELEMENT_FIELDS,
@@ -76,9 +78,10 @@ export async function parseDesign(
   notes?: GladReadNotes,
 ): Promise<ArtboardDocument> {
   try {
-    return await (source instanceof Uint8Array
-      ? readGlad(source, notes)
-      : readGladEntries(source, notes))
+    if (source instanceof Uint8Array) return await readGlad(source, notes, embedAssetPictures)
+    const entries = new Map(source)
+    embedAssetPictures(entries)
+    return await readGladEntries(entries, notes)
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     const invalid = /^Not a valid \.glad design file: /
@@ -358,11 +361,13 @@ export const DESIGN_CHECKS = [
 
 const TEMPLATE_ID = /^[a-z0-9][a-z0-9-]*$/
 
-export type LoadedTemplate = Template & {
-  assetDir: string
-  /** throws for an image path outside the allowed roots (template files only; the library is ours) */
-  checkAsset?: (path: string) => void
+interface AssetDir {
+  dir: string
+  /** Checks a template file's own picture against the allowed roots. */
+  check?: (path: string) => void
 }
+
+export type LoadedTemplate = Template & { assetDirs: AssetDir[] }
 
 /** `--template <id|file.json>`: a library id (in a checkout) or a template JSON file. */
 export function loadTemplate(
@@ -371,7 +376,7 @@ export function loadTemplate(
   checkRead: (p: string) => void,
 ): LoadedTemplate {
   let file: string
-  let checkAsset: ((path: string) => void) | undefined
+  let assetDirs: AssetDir[]
   if (TEMPLATE_ID.test(spec) && !spec.endsWith('.json')) {
     const dir = templatesDir()
     if (!dir) {
@@ -382,6 +387,7 @@ export function loadTemplate(
       )
     }
     file = join(dir, `${spec}.json`)
+    assetDirs = [{ dir: join(dir, '..', 'assets', 'img') }]
     if (!existsSync(file)) {
       const ids = readdirSync(dir).map((n) => n.replace(/\.json$/, ''))
       const guess = didYouMean(spec, ids)
@@ -394,7 +400,9 @@ export function loadTemplate(
     }
   } else {
     file = resolvePath(spec)
-    checkAsset = checkRead
+    assetDirs = [{ dir: join(dirname(file), '..', 'assets', 'img'), check: checkRead }]
+    const library = pictureLibrary()
+    if (library) assetDirs.push({ dir: library.img })
   }
   let raw: unknown
   try {
@@ -420,7 +428,7 @@ export function loadTemplate(
       reason: 'invalid_argument',
     })
   }
-  return { ...t, assetDir: join(dirname(file), '..', 'assets', 'img'), checkAsset }
+  return { ...t, assetDirs }
 }
 
 const MIME: Record<string, string> = {
@@ -430,43 +438,69 @@ const MIME: Record<string, string> = {
   svg: 'image/svg+xml',
 }
 
+function assetPictureDataUrl(name: string, dirs: AssetDir[]): string | undefined {
+  const match = /^[a-z0-9][a-z0-9-]*\.(webp|svg|png|jpg)$/.exec(name)
+  if (!match) return undefined
+  for (const { dir, check } of dirs) {
+    const path = join(dir, name)
+    if (!existsSync(path)) continue
+    check?.(path)
+    return bytesToDataUrl(readFileSync(path), MIME[match[1]!]!)
+  }
+}
+
+/** Resolve whole JSON strings before the document reader resets an asset: picture. */
+function embedAssetPictures(entries: PackageFiles): void {
+  const library = pictureLibrary()
+  if (!library) return
+  const dirs = [{ dir: library.img }]
+  for (const [path, bytes] of entries) {
+    if (!path.endsWith('.json')) continue
+    const text = new TextDecoder().decode(bytes)
+    if (!text.includes('"asset:')) continue
+    const embedded = text.replace(/(?<!\\)"asset:([^"\\]+)"/g, (ref, name: string) => {
+      const url = assetPictureDataUrl(name, dirs)
+      return url ? `"${url}"` : ref
+    })
+    if (embedded !== text) entries.set(path, new TextEncoder().encode(embedded))
+  }
+}
+
 /**
- * A new document from a template (fresh ids, kind from the category) whose
- * `asset:` pictures (images, page backgrounds, picture and texture fills) are inlined as
- * data URLs from the template library; an image whose asset is not there becomes an
- * empty placeholder frame, a background or fill without its asset is dropped.
+ * Embed each `asset:` picture from the first directory that has it. A missing picture
+ * leaves an empty image frame or drops the background or fill that names it.
  */
-export function designFromTemplate(t: LoadedTemplate): {
-  doc: ArtboardDocument
-  missingAssets: string[]
-} {
-  const doc = docFromTemplate(t)
-  const { assetDir, checkAsset } = t
+function inlineAssetPictures(doc: ArtboardDocument, dirs: AssetDir[]): string[] {
   const missingAssets: string[] = []
   const inline = (source: { src: string }): boolean => {
     if (!source.src.startsWith('asset:')) return true
     const name = source.src.slice('asset:'.length)
-    const path = assetDir ? join(assetDir, name) : null
-    if (path && /^[a-z0-9][a-z0-9-]*\.(webp|svg|png|jpg)$/.test(name) && existsSync(path)) {
-      checkAsset?.(path)
-      source.src = `data:${MIME[name.split('.').pop()!]};base64,${readFileSync(path).toString('base64')}`
+    const url = assetPictureDataUrl(name, dirs)
+    if (url) {
+      source.src = url
       return true
     }
     missingAssets.push(name)
     source.src = ''
     return false
   }
-  const visit = (els: CanvasElement[]) => {
-    for (const el of els) {
-      if (el.type === 'group') visit(el.children)
-      if (el.type === 'image') inline(el)
-      if (el.type === 'shape' && el.fillImage && !inline(el.fillImage)) delete el.fillImage
-    }
-  }
   for (const p of doc.pages) {
     if (p.backgroundImage && !inline(p.backgroundImage)) delete p.backgroundImage
-    visit(p.elements)
+    forEachElement(p, (el) => {
+      if (el.type === 'image') inline(el)
+      if (el.type === 'shape' && el.fillImage && !inline(el.fillImage)) delete el.fillImage
+    })
   }
+  return missingAssets
+}
+
+/** A new document with fresh ids, the template's kind, and its pictures and models embedded. */
+export function designFromTemplate(t: LoadedTemplate): {
+  doc: ArtboardDocument
+  missingAssets: string[]
+} {
+  const doc = docFromTemplate(t)
+  const missingAssets = inlineAssetPictures(doc, t.assetDirs)
   // the library models (`model:<id>`) from the fetched model library, as the editor embeds
   // them (docs/spec/slides-stage.md, 4.1); one that is not there is taken out
   const models = modelLibraryDir()
