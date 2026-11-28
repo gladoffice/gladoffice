@@ -78,20 +78,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Giữ lại mọi thứ",
-      "Mở bằng",
-      "Phù hợp nhất để"
-    ],
+    "columns": ["Định dạng", "Giữ lại mọi thứ", "Mở bằng", "Phù hợp nhất để"],
     "rows": [
       {
         "label": "GLAD",
-        "cells": [
-          "Có",
-          "GladOffice",
-          "Tệp gốc để tiếp tục chỉnh sửa"
-        ]
+        "cells": ["Có", "GladOffice", "Tệp gốc để tiếp tục chỉnh sửa"]
       },
       {
         "label": "PPTX",
@@ -133,10 +124,5 @@
       "a": "Có. Hãy lưu thiết kế dưới dạng thư mục hoặc chạy `gladoffice design unpack`. Thư mục chứa đúng các tệp như trong gói ZIP: mỗi trang và mỗi ảnh là một tệp riêng, dữ liệu được ghi mỗi trường một dòng. Nhờ vậy, Git hiển thị những gì đã thay đổi: di chuyển một trang chỉ làm thay đổi một dòng và bạn có thể hợp nhất các chỉnh sửa trên những trang khác nhau. Xem hướng dẫn tại [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
-  "related": [
-    "formats/svg",
-    "formats/pptx",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
 }

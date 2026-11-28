@@ -13,7 +13,10 @@
     {
       "label": "Media type",
       "value": "`application/vnd.gladoffice.document+zip`",
-      "src": ["docs/spec/gladdoc.md (Media type)", "packages/platform/src/zip-head.ts GLADDOC_MIMETYPE"]
+      "src": [
+        "docs/spec/gladdoc.md (Media type)",
+        "packages/platform/src/zip-head.ts GLADDOC_MIMETYPE"
+      ]
     },
     {
       "label": "Made by",
@@ -36,7 +39,11 @@
     {
       "label": "Specification",
       "value": "A public format description, stable from the Alpha release on (changes are additive and compatible; a newer minor opens read-only): [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)",
-      "src": ["docs/format/gladdoc.md", "packages/gladdoc/tests/format-doc.test.ts", "docs/format/README.md › Status: compatible from Alpha on"]
+      "src": [
+        "docs/format/gladdoc.md",
+        "packages/gladdoc/tests/format-doc.test.ts",
+        "docs/format/README.md › Status: compatible from Alpha on"
+      ]
     }
   ],
   "sections": [
@@ -111,7 +118,10 @@
         "cells": ["The text and headings, not the layout", "Any text editor", "Notes and READMEs"]
       }
     ],
-    "src": ["docs/spec/gladdoc.md › What it is", "docs/spec/docs-format-entry.md (txt, md and html are lossy)"]
+    "src": [
+      "docs/spec/gladdoc.md › What it is",
+      "docs/spec/docs-format-entry.md (txt, md and html are lossy)"
+    ]
   },
   "faq": [
     {

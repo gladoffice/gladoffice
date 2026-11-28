@@ -78,20 +78,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Mengekalkan semuanya",
-      "Boleh dibuka dengan",
-      "Paling sesuai untuk"
-    ],
+    "columns": ["Format", "Mengekalkan semuanya", "Boleh dibuka dengan", "Paling sesuai untuk"],
     "rows": [
       {
         "label": "GLAD",
-        "cells": [
-          "Ya",
-          "GladOffice",
-          "Fail kerja anda"
-        ]
+        "cells": ["Ya", "GladOffice", "Fail kerja anda"]
       },
       {
         "label": "PPTX",
@@ -133,10 +124,5 @@
       "a": "Ya. Simpan reka bentuk sebagai folder atau jalankan `gladoffice design unpack`. Kandungan folder sama dengan kandungan ZIP: setiap halaman dan setiap gambar disimpan dalam fail tersendiri, dengan satu medan pada setiap baris. Git menunjukkan perkara yang berubah: mengalihkan satu halaman hanya mengubah satu baris dan suntingan pada halaman yang berlainan boleh digabungkan. Caranya diterangkan dalam [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
-  "related": [
-    "formats/svg",
-    "formats/pptx",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
 }

@@ -78,20 +78,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Czy zachowuje wszystko?",
-      "W czym otworzysz",
-      "Najlepsze zastosowanie"
-    ],
+    "columns": ["Format", "Czy zachowuje wszystko?", "W czym otworzysz", "Najlepsze zastosowanie"],
     "rows": [
       {
         "label": "GLAD",
-        "cells": [
-          "Tak",
-          "GladOffice",
-          "Twój plik roboczy"
-        ]
+        "cells": ["Tak", "GladOffice", "Twój plik roboczy"]
       },
       {
         "label": "PPTX",
@@ -133,10 +124,5 @@
       "a": "Tak. Zapisz projekt jako folder lub uruchom `gladoffice design unpack`. W folderze znajdziesz te same pliki co w archiwum ZIP. Każda strona i każdy obraz mają osobny plik, a w plikach JSON każde pole zajmuje osobny wiersz. Dzięki temu Git pokazuje, co się zmieniło. Przesunięcie strony zmienia tylko jeden wiersz, a zmiany na różnych stronach można scalić. Instrukcje znajdziesz w [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
-  "related": [
-    "formats/svg",
-    "formats/pptx",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
 }

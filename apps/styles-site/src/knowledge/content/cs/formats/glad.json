@@ -78,20 +78,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Zachová vše",
-      "Kde ho otevřete",
-      "Nejlepší využití"
-    ],
+    "columns": ["Formát", "Zachová vše", "Kde ho otevřete", "Nejlepší využití"],
     "rows": [
       {
         "label": "GLAD",
-        "cells": [
-          "Ano",
-          "GladOffice",
-          "Váš pracovní soubor"
-        ]
+        "cells": ["Ano", "GladOffice", "Váš pracovní soubor"]
       },
       {
         "label": "PPTX",
@@ -103,11 +94,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Vzhled bez možnosti úprav",
-          "Libovolná čtečka PDF",
-          "Odesílání a tisk"
-        ]
+        "cells": ["Vzhled bez možnosti úprav", "Libovolná čtečka PDF", "Odesílání a tisk"]
       },
       {
         "label": "SVG",
@@ -133,10 +120,5 @@
       "a": "Ano. Uložte návrh jako složku nebo spusťte příkaz `gladoffice design unpack`. Složka obsahuje stejné soubory jako archiv ZIP. Každá stránka i každý obrázek mají vlastní soubor a v souborech JSON je každé pole na samostatném řádku. Git tak ukáže, co se změnilo. Přesunutí stránky změní jediný řádek a změny na různých stránkách lze sloučit. Postup najdete v [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
-  "related": [
-    "formats/svg",
-    "formats/pptx",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
 }

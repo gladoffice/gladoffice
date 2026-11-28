@@ -78,20 +78,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "是否保留全部内容",
-      "用什么打开",
-      "最适合的用途"
-    ],
+    "columns": ["格式", "是否保留全部内容", "用什么打开", "最适合的用途"],
     "rows": [
       {
         "label": "GLAD",
-        "cells": [
-          "是",
-          "GladOffice",
-          "可继续编辑的工作文件"
-        ]
+        "cells": ["是", "GladOffice", "可继续编辑的工作文件"]
       },
       {
         "label": "PPTX",
@@ -103,19 +94,11 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "保留外观，不保留编辑结构",
-          "任何PDF阅读器",
-          "发送和打印"
-        ]
+        "cells": ["保留外观，不保留编辑结构", "任何PDF阅读器", "发送和打印"]
       },
       {
         "label": "SVG",
-        "cells": [
-          "以矢量形式保留外观",
-          "浏览器和矢量编辑器",
-          "将单页作为绘图使用"
-        ]
+        "cells": ["以矢量形式保留外观", "浏览器和矢量编辑器", "将单页作为绘图使用"]
       }
     ]
   },
@@ -133,10 +116,5 @@
       "a": "可以。将设计另存为文件夹，或运行`gladoffice design unpack`。文件夹里的文件和ZIP包中的相同，每个页面、每张图片都是独立文件，数据按每行一个字段写入。这样，Git就能显示具体改动：移动页面只改一行，不同页面上的修改也能合并。具体做法见[docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)。"
     }
   ],
-  "related": [
-    "formats/svg",
-    "formats/pptx",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
 }

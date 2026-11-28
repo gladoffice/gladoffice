@@ -78,20 +78,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Behoudt alles",
-      "Te openen met",
-      "Vooral geschikt voor"
-    ],
+    "columns": ["Formaat", "Behoudt alles", "Te openen met", "Vooral geschikt voor"],
     "rows": [
       {
         "label": "GLAD",
-        "cells": [
-          "Ja",
-          "GladOffice",
-          "Je werkbestand"
-        ]
+        "cells": ["Ja", "GladOffice", "Je werkbestand"]
       },
       {
         "label": "PPTX",
@@ -133,10 +124,5 @@
       "a": "Ja. Sla het ontwerp op als map of voer `gladoffice design unpack` uit. De map bevat dezelfde bestanden als het ZIP-archief. Elke pagina heeft een eigen bestand en dat geldt ook voor elke afbeelding. In de JSON-bestanden staat elk veld op een aparte regel. Zo laat Git zien wat er is veranderd. Als je een pagina verplaatst, verandert er maar één regel. Wijzigingen op verschillende pagina’s kun je samenvoegen. In [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md) lees je hoe dat werkt."
     }
   ],
-  "related": [
-    "formats/svg",
-    "formats/pptx",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
 }
