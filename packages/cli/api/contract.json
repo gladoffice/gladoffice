@@ -4346,6 +4346,61 @@
         },
         "group": "arrange"
       },
+      "arrangeBoards": {
+        "fields": {
+          "align": {
+            "enum": [
+              "left",
+              "centerH",
+              "right",
+              "top",
+              "centerV",
+              "bottom"
+            ],
+            "type": "string"
+          },
+          "axis": {
+            "enum": [
+              "h",
+              "v"
+            ],
+            "type": "string"
+          },
+          "center": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "align",
+              "distribute",
+              "circle"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "stops": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "stage"
+      },
       "cursorPath": {
         "fields": {
           "bend": {
@@ -7535,6 +7590,19 @@
             ],
             "required": true
           },
+          "layers": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "page": {
             "anyOf": [
               {
@@ -7548,6 +7616,19 @@
             ]
           },
           "plane": {
+            "type": "string"
+          },
+          "preset": {
+            "enum": [
+              "snow-mountains",
+              "meadow",
+              "city",
+              "starry-sky",
+              "platformer-meadow",
+              "platformer-cave",
+              "platformer-park",
+              "platformer-toytown"
+            ],
             "type": "string"
           },
           "show": {
@@ -7771,6 +7852,9 @@
                         "minimum": 0.05,
                         "type": "number"
                       },
+                      "shape": {
+                        "type": "string"
+                      },
                       "x": {
                         "maximum": 1000000,
                         "minimum": -1000000,
@@ -7963,6 +8047,12 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "shape": {
+            "type": [
+              "string",
+              "null"
             ]
           },
           "stop": {

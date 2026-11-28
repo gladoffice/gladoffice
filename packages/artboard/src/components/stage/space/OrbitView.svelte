@@ -421,6 +421,12 @@
       const pages = new Map(next.doc.pages.map((page, i) => [page.id, { page, number: i + 1 }]))
       const site = target.page === undefined ? undefined : pages.get(target.page)?.page
       next.track.stops.forEach(({ id }, i) => {
+        // a camera stop has no board, only its camera's marker (slides-stage.md, 11.2)
+        if (stops[i]!.camera) {
+          const own = boards.get(id)
+          if (own) removeBoard(id, own)
+          return
+        }
         const page = pages.get(id)
         const number = page?.number ?? i + 1
         const board = boards.get(id) ?? addBoard(id, number)

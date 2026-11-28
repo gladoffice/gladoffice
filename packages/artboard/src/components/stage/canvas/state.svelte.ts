@@ -5,10 +5,12 @@ import type { MapPick, MapView } from './map'
 
 class CanvasMapState {
   pick = $state<MapPick | null>(null)
+  boards = $state<string[]>([])
   view = $state<MapView>({ zoom: 1, x: 0, y: 0 })
 
   reset() {
     this.pick = null
+    this.boards = []
     this.view = { zoom: 1, x: 0, y: 0 }
   }
 }

@@ -23,6 +23,8 @@ export interface ResolvedStop {
   up: Vec3
   /** a city stop: the globe it flies over and the camera's height above its surface */
   orbit?: { center: Vec3; radius: number; alt: number }
+  /** a camera stop: a view with no board of its own (docs/spec/slides-stage.md, 11.2) */
+  camera?: true
 }
 
 /** the first Earth at a stop: its centre, radius (units) and turn as a quaternion [x, y, z, w] */
@@ -104,7 +106,19 @@ export function resolveSpace(
 ): ResolvedStop[] {
   const out: ResolvedStop[] = []
   let prev: Required<SpacePose> | null = null
+  const overviews: number[] = []
   for (const [i, stop] of stops.entries()) {
+    // a camera stop (11.2): no board; its view its own, else the overview, filled in below
+    if (stop.camera && !stop.view && !stop.globe) {
+      overviews.push(i)
+      out.push({
+        board: { at: [0, 0, 0], turn: [0, 0, 0], scale: 1 },
+        view: OVERVIEW_VIEW,
+        up: [0, 1, 0],
+        camera: true,
+      })
+      continue
+    }
     const globe = stop.globe && !stop.view ? globeAt?.(i) : null
     const own: Required<SpaceView> | null = stop.view
       ? { fov: SPACE_FOV, roll: 0, ...stop.view }
@@ -140,8 +154,43 @@ export function resolveSpace(
             alt: stop.globe!.alt ?? GLOBE_ALTITUDE * globe.radius,
           }
         : undefined
-    out.push({ board, view, up, ...(orbit ? { orbit } : {}) })
-    prev = board
+    out.push({
+      board,
+      view,
+      up,
+      ...(orbit ? { orbit } : {}),
+      ...(stop.camera ? { camera: true } : {}),
+    })
+    // a camera stop with its own view stands for no board: the next one follows the last board
+    if (!stop.camera) prev = board
+  }
+  if (overviews.length) {
+    const view = overviewView(out.filter((s) => !s.camera).map((s) => s.board))
+    for (const i of overviews) out[i] = { ...out[i]!, view }
   }
   return out
+}
+
+const OVERVIEW_VIEW: Required<SpaceView> = {
+  eye: [0, 0, REST_DISTANCE],
+  target: [0, 0, 0],
+  fov: SPACE_FOV,
+  roll: 0,
+}
+/** a board of scale 1 is the frame's size: its half diagonal at 16:9, units */
+const HALF_DIAGONAL = Math.hypot(960, 540)
+
+/**
+ * The overview (11.2): looking at the centre of the boards from above their front (along
+ * (0, 0.5, 1)), as far as fits the farthest board's corner in the fov
+ */
+function overviewView(boards: Required<SpacePose>[]): Required<SpaceView> {
+  if (!boards.length) return OVERVIEW_VIEW
+  const n = boards.length
+  const target = [0, 1, 2].map((k) => boards.reduce((s, b) => s + b.at[k]!, 0) / n) as Vec3
+  const reach = Math.max(
+    ...boards.map((b) => Math.hypot(...sub(b.at, target)) + HALF_DIAGONAL * b.scale),
+  )
+  const distance = reach / Math.sin((SPACE_FOV / 2) * RAD)
+  return { eye: add(target, unit([0, 0.5, 1]), distance), target, fov: SPACE_FOV, roll: 0 }
 }

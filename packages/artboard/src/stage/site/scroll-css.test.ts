@@ -3,7 +3,9 @@
 // A strip's parallax on an exported website's scroll timeline (docs/spec/slides-stage.md, 2.5).
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { stageTrack } from '../track'
-import { stripScrollCss } from './scroll-css'
+import { layersScrollCss, stripScrollCss } from './scroll-css'
+import { bindLayers } from '../layers/dom'
+import type { Mat } from '../layers/place'
 
 const track = stageTrack(
   {
@@ -54,6 +56,38 @@ describe('the strip on a scroll timeline', () => {
     stripScrollCss(el, track, [0, 1000, 2000], 2000, false)
     expect(document.head.querySelectorAll('style[data-stage-scroll]')).toHaveLength(1)
     expect(document.head.querySelector('style[data-stage-scroll]')!.textContent).toContain('50%{')
+  })
+
+  it('layers ride the scroll timeline in an exported website', () => {
+    vi.stubGlobal('CSS', { supports: (q: string) => q === 'animation-timeline: scroll()' })
+    document.head.innerHTML = ''
+    document.body.innerHTML =
+      '<div class="layer"><svg><g data-back-layer="0"></g><g data-back-layer="1"></g></svg></div>'
+    const el = document.querySelector<HTMLElement>('.layer')!
+    const placed = [0, 1].map((index) => ({
+      index,
+      layer: {},
+      depth: index * 0.5,
+      front: false,
+      pieces: [],
+    }))
+    // the layer's matrix follows t: here 100 px a stop for the second
+    bindLayers(el, placed, (p, t): Mat => [1, 0, 0, 1, -100 * t * p.index, 0])
+    expect(layersScrollCss(el, track, [0, 500, 2000], 2000)).toBe(true)
+    const css = document.head.querySelector('style[data-stage-scroll]')!.textContent!
+    const scope = [...el.classList].find((c) => c.startsWith('gs-scroll'))!
+    expect(css).toContain(
+      `.${scope} [data-back-layer="1"]{animation:${scope}-l1 auto linear both;animation-timeline:scroll(root block)}`,
+    )
+    const second = css.slice(css.indexOf(`@keyframes ${scope}-l1`))
+    // a keyframe at each section's offset, the layer's matrix at that stop
+    expect(second).toContain('25%{transform:matrix(1,0,0,1,-100,0)}')
+    expect(second).toContain('100%{transform:matrix(1,0,0,1,-200,0)}')
+    // seven between two sections, on the arriving stop's ease (linear into the second)
+    expect(second).toContain('3.125%{transform:matrix(1,0,0,1,-12.5,0)}')
+    // without layers nothing is written and the runtime draws
+    const none = document.createElement('div')
+    expect(layersScrollCss(none, track, [0, 500, 2000], 2000)).toBe(false)
   })
 
   it('without scroll timelines the runtime moves every layer itself', () => {

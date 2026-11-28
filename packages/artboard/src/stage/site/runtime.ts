@@ -13,6 +13,7 @@ import { PHONE_QUERY, type StageKindModule, type StageLayer } from '../kind'
 import { scrollT } from '../driver'
 import { playStageMove } from '../play'
 import { stageTrack, type StageStopRef, type Track } from '../track'
+import { revealAt } from '../reveal'
 
 /** what the export writes into `#gladoffice-stage` */
 export interface StageData {
@@ -31,6 +32,35 @@ export interface StageData {
   assets?: Record<string, string>
   /** a canvas: each decoration's SVG markup, by its element id (10.4) */
   art?: Record<string, string>
+  /** zoom reveal: the ids of the elements that reveal, by the index of their stop (11.3) */
+  reveal?: Record<string, string[]>
+}
+
+/**
+ * Zoom reveal on the page (docs/spec/slides-stage.md, 11.3): each revealing element's opacity
+ * its own × `revealAt` for its stop at t (a null track: whole); `scope(i)` the node stop i's
+ * elements are in (a deck's slide, a website's page)
+ */
+function revealer(
+  data: StageData,
+  scope: (index: number) => ParentNode | null,
+): ((t: number, track: Track | null) => void) | null {
+  if (!data.reveal) return null
+  const nodes = Object.entries(data.reveal).map(([i, ids]) => {
+    const box = scope(Number(i))
+    const els = ids.flatMap((id) => {
+      const el = box?.querySelector<HTMLElement>(`[data-el-id="${CSS.escape(id)}"]`)
+      return el ? [{ el, own: el.style.opacity }] : []
+    })
+    return { index: Number(i), els }
+  })
+  return (t, track) => {
+    for (const { index, els } of nodes) {
+      const r = track ? revealAt(track, t, index) : 1
+      for (const { el, own } of els)
+        el.style.opacity = r >= 1 ? own : String((own === '' ? 1 : Number(own)) * r)
+    }
+  }
 }
 
 /** the deck runtime's event on every slide change (export/html/shells.ts DECK_RUNTIME) */
@@ -135,6 +165,8 @@ export function runDeck(kind: StageKindModule, data: StageData, doc: Document = 
     ...(data.assets ? { assets: data.assets } : {}),
   })
   const fill = fillHost(stageBox, data)
+  // zoom reveal in the moving slides; at rest a slide is whole (11.3)
+  const reveal = revealer(data, (i) => slides[i] ?? null)
   // the live layer draws: the slides' stills and fills step aside
   stageBox.classList.add('gladoffice-stage-live')
   let at = Math.max(
@@ -173,8 +205,9 @@ export function runDeck(kind: StageKindModule, data: StageData, doc: Document = 
         to,
         reduced,
         signal: controller.signal,
-        onPlanes(shots, t) {
+        onPlanes(shots, t, view) {
           fill?.(t)
+          reveal?.(t, view)
           const shown = new Set(shots.map((p) => p.index))
           for (const [i, s] of slides.entries()) {
             const shot = shots.find((p) => p.index === i)
@@ -189,7 +222,9 @@ export function runDeck(kind: StageKindModule, data: StageData, doc: Document = 
           }
         },
       }).then(() => {
-        if (abort === controller) clear()
+        if (abort !== controller) return
+        clear()
+        reveal?.(to, null)
       }),
     )
   })
@@ -294,14 +329,21 @@ export function runSite(
   let lastScroll = -1
   let movedAt = 0
   let queued = false
+  // zoom reveal with the scroll; reduced motion and stills show it whole (11.3)
+  const reveal = revealer(data, () => root)
   const draw = () => {
     queued = false
-    if (!layer) return cut()
+    if (!layer) {
+      reveal?.(0, null)
+      return cut()
+    }
     const scroll = win.scrollY
     if (scroll !== lastScroll) movedAt = performance.now()
     lastScroll = scroll
     const moving = performance.now() - movedAt < 150
-    layer.draw(scrollT(track, scroll, tops), moving)
+    const t = scrollT(track, scroll, tops)
+    layer.draw(t, moving)
+    reveal?.(t, track)
     // once more after the scroll stops, so the hero stands
     if (moving) request()
   }

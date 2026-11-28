@@ -6,7 +6,7 @@
  */
 import type { SpaceObject, SpacePose, Vec3 } from '../../types-stage-space'
 import { mul, scale, translate, type Mat4 } from '@gladoffice/scene3d-core/mat4'
-import { between } from '../kind'
+import { span } from '../kind'
 import type { Track } from '../track'
 import { UNIT_HEIGHT } from '../road/camera'
 import { axisQ, BOUNCE_ARC, mulQ, quatOfPose, slerp, SQUASH_SPAN, type Quat } from '../model/motion'
@@ -26,7 +26,6 @@ export interface MovingSpacePose {
 }
 
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 const quatOf = (turn: Vec3 | undefined): Quat =>
   quatOfPose({ rx: turn?.[0] ?? 0, ry: turn?.[1] ?? 0, rz: turn?.[2] ?? 0 })
 
@@ -67,8 +66,8 @@ export function objectPoseAt(
     sy: 1,
   })
   if (!poses.length) return rest(object.pose)
-  const [a, b] = between(track, t)
-  const p = a === b ? 0 : clamp(t - a, 0, 1)
+  // a jump moves the object straight from its leaving pose to its arriving one (11.1)
+  const { a, b, u: p } = span(track, t)
   const from = poses[a]!
   const to = poses[b]!
   if (p === 0 || p === 1) return rest(p === 1 ? to : from)

@@ -12,6 +12,7 @@ import {
   nodeMatrix,
   rememberCanvas,
 } from './camera'
+import { canvasNodes } from './paint'
 
 const frame = { width: 1920, height: 1080 }
 const refs = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
@@ -30,6 +31,46 @@ describe('canvas camera', () => {
     expect(boards[2]).toMatchObject({ x: 4000, y: 1550, rotation: 0, scale: 1 })
     // the track keeps the index as the stop's place
     expect(track(stage).stops.map((s) => s.at)).toEqual([0, 1, 2])
+  })
+
+  it('a canvas camera stop draws no card, frames its box, and frames the overview without one', () => {
+    const four = [...refs, { id: 'd' }]
+    const stage: CanvasStage = {
+      kind: 'canvas',
+      stops: { b: { camera: true }, d: { camera: true } },
+      boards: { a: { x: 960, y: 540 }, c: { x: 2880, y: 1620 }, d: { x: 100, y: 200, scale: 0.5 } },
+    }
+    const tr = stageTrack(stage, four, frame)
+    rememberCanvas(tr, stage)
+    const boards = canvasBoards(stage, tr)
+    // b frames the overview of a and c: from (0, 0) to (3840, 2160), 5 % margin
+    expect(boards[1]).toMatchObject({ x: 1920, y: 1080, rotation: 0, camera: true })
+    expect(boards[1]!.scale).toBeCloseTo(2.1)
+    // d frames its own box
+    expect(boards[3]).toMatchObject({ x: 100, y: 200, scale: 0.5, camera: true })
+    // at rest on b the camera shows the overview
+    expect(cameraAt(stage, tr, 1).zoom).toBeCloseTo(1 / 2.1)
+    // no card, and no plane of its own: the two boards show
+    expect(
+      canvasNodes(stage, tr)
+        .filter((n) => n.card)
+        .map((n) => n.card!.index),
+    ).toEqual([0, 2])
+    expect(
+      canvasPlanes(tr, 1)
+        .map((p) => p.index)
+        .sort(),
+    ).toEqual([0, 2])
+  })
+
+  it('boards after a camera stop lie below the last board', () => {
+    const stage: CanvasStage = {
+      kind: 'canvas',
+      stops: { b: { camera: true } },
+      boards: { b: { x: 9000, y: 9000 } },
+    }
+    const boards = canvasBoards(stage, track(stage))
+    expect(boards[2]).toMatchObject({ x: 960, y: 540 + 1350 })
   })
 
   it('at rest the camera frames the board: centre, turn and zoom', () => {

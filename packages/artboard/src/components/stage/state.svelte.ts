@@ -13,6 +13,8 @@ class StageView {
   section = $state<string | null>(null)
   /** Preview transition is playing over the canvas: Escape (or its end) stops it */
   previewing = $state.raw<AbortController | null>(null)
+  /** The layer depth under the slider while it is being edited. */
+  layerPreview = $state<{ index: number; depth: number } | null>(null)
   /**
    * a kind chosen in the chooser that sets no stage by itself (the 3D object waits for its
    * model): its panel shows until the stage exists
@@ -26,6 +28,7 @@ class StageView {
     this.section = null
     this.previewing?.abort()
     this.previewing = null
+    this.layerPreview = null
     this.pending = null
     this.spaceView = 'orbit'
     this.readOrbitCamera = null

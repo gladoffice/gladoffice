@@ -89,6 +89,27 @@ test('a platformer stage plays in Present: the hero walks to the next stop', asy
   await page.keyboard.press('Escape')
 })
 
+test('typing a slide number on a stage deck flies there', async ({ page }) => {
+  // slides-stage.md, 11.1: a jump plays a real move (the strip runs past the stops between)
+  const { frame, inner } = await openTemplate(page, STRIP)
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+  const near = '.stage-show [data-stage-strip] [data-layer="near"]'
+  await expect(frame.locator(near)).toHaveAttribute('transform', /.+/, { timeout: 30_000 })
+  const count = await frame.locator('.page-count').textContent()
+  const last = Number(/\/\s*(\d+)/.exec(count ?? '')?.[1] ?? 3)
+  await startProbes(inner, { near: { selector: near, read: 'transform' } })
+  const started = Date.now()
+  await page.keyboard.type(String(last))
+  await page.keyboard.press('Enter')
+  // the camera travels through many places, and arrives within the 2.5 s cap (and some slack)
+  await expect
+    .poll(async () => seen(await probeRows(inner), 'near').size, { timeout: 15_000 })
+    .toBeGreaterThan(5)
+  await expect(frame.locator('.page-count')).toContainText(`${last} /`)
+  expect(Date.now() - started).toBeLessThan(10_000)
+  await page.keyboard.press('Escape')
+})
+
 /** a palette piece dragged onto the canvas at a share of the page (x across, `above` the ground) */
 async function dropPiece(frame: FrameLocator, role: string, x: number, above: number) {
   const tile = frame.locator(`[data-stage-panel="strip"] [data-strip-piece="${role}"]`).first()

@@ -6,6 +6,8 @@
  */
 import type { CanvasDecoration, CanvasStage } from '../../types-stage'
 import type { Track } from '../track'
+import { layersPart } from '../layers/hook'
+import { boardShape, shapeBox } from '../board-shape'
 import {
   CANVAS_DEFAULTS,
   cameraAt,
@@ -37,33 +39,61 @@ export interface CanvasNode {
   width: number
   height: number
   /** a board's card: its scale is in the box's size, not in `node` */
-  card?: { fill: string; radius: number; shadow: boolean; index: number; scale: number }
+  card?: {
+    fill: string
+    radius: number
+    shadow: boolean
+    index: number
+    scale: number
+    shape: 'rounded' | 'rect' | 'circle' | 'none'
+    /** a camera stop's frame (the map's only, 11.2): drawn as a board of shape none */
+    camera?: boolean
+  }
   decoration?: CanvasDecoration
 }
 
 /**
  * the cards (the larger first, so a detail board lying on an overview board shows on it; then
- * stop order), then the decorations (a higher lift later)
+ * stop order), then the decorations (a higher lift later). `every`: the boards without a card
+ * too (shape none), for the map and the plane's extent; `cameras` (the Stage mode map): the
+ * camera stops' frames last, which draw as boards of shape none
  */
-export function canvasNodes(stage: CanvasStage, track: Track): CanvasNode[] {
+export function canvasNodes(
+  stage: CanvasStage,
+  track: Track,
+  opts: { every?: boolean; cameras?: boolean } = {},
+): CanvasNode[] {
   const unit = unitPx(track)
   const out: CanvasNode[] = []
   const card = stage.card
-  if (card !== null)
-    for (const [index, board] of canvasBoards(stage, track).entries())
-      out.push({
-        key: `b:${track.stops[index]!.id}`,
-        node: { x: board.x, y: board.y, rotation: board.rotation },
-        width: track.width * board.scale,
-        height: track.height * board.scale,
-        card: {
-          fill: board.fill ?? card?.fill ?? CANVAS_DEFAULTS.cardFill,
-          radius: (card?.radius ?? CANVAS_DEFAULTS.cardRadius) * unit * board.scale,
-          shadow: card?.shadow ?? true,
-          index,
-          scale: board.scale,
-        },
-      })
+  const every = !!opts.every
+  for (const [index, board] of canvasBoards(stage, track).entries()) {
+    // a camera stop is a framing, not a card (docs/spec/slides-stage.md, 11.2)
+    if (board.camera) continue
+    const shape = boardShape(board.shape, card === null)
+    if (shape === 'none' && !every) continue
+    // a circle passes through the frame's corners: the slide is the rectangle inscribed in it
+    const { width, height } = shapeBox(shape, track.width * board.scale, track.height * board.scale)
+    out.push({
+      key: `b:${track.stops[index]!.id}`,
+      node: { x: board.x, y: board.y, rotation: board.rotation },
+      width,
+      height,
+      card: {
+        fill: board.fill ?? card?.fill ?? CANVAS_DEFAULTS.cardFill,
+        radius:
+          shape === 'circle'
+            ? width / 2
+            : shape === 'rect'
+              ? 0
+              : (card?.radius ?? CANVAS_DEFAULTS.cardRadius) * unit * board.scale,
+        shadow: card?.shadow ?? true,
+        index,
+        scale: board.scale,
+        shape,
+      },
+    })
+  }
   out.sort((a, b) => b.card!.scale - a.card!.scale)
   const decorations = [...(stage.decorations ?? [])].sort((a, b) => (a.lift ?? 0) - (b.lift ?? 0))
   for (const d of decorations) {
@@ -81,6 +111,24 @@ export function canvasNodes(stage: CanvasStage, track: Track): CanvasNode[] {
       decoration: d,
     })
   }
+  if (opts.cameras)
+    for (const [index, board] of canvasBoards(stage, track).entries())
+      if (board.camera)
+        out.push({
+          key: `b:${track.stops[index]!.id}`,
+          node: { x: board.x, y: board.y, rotation: board.rotation },
+          width: track.width * board.scale,
+          height: track.height * board.scale,
+          card: {
+            fill: 'transparent',
+            radius: 0,
+            shadow: false,
+            index,
+            scale: board.scale,
+            shape: 'none',
+            camera: true,
+          },
+        })
   return out
 }
 
@@ -92,7 +140,7 @@ export function canvasExtent(stage: CanvasStage, track: Track) {
   let x1 = -Infinity
   let y1 = -Infinity
   // the boards count with or without their cards
-  for (const box of canvasNodes({ ...stage, card: {} }, track)) {
+  for (const box of canvasNodes(stage, track, { every: true })) {
     const w = box.width / unit / 2
     const h = box.height / unit / 2
     const a = ((box.node.rotation ?? 0) * Math.PI) / 180
@@ -144,12 +192,32 @@ export async function canvasSvg(
   cam: Camera,
   frame: { width: number; height: number },
   size: { width: number; height: number },
-  { light = false, plane = true }: { light?: boolean; plane?: boolean } = {},
+  {
+    light = false,
+    plane = true,
+    layersOnly = false,
+  }: { light?: boolean; plane?: boolean; layersOnly?: boolean } = {},
 ): Promise<string> {
   const defs: string[] = []
   const body: string[] = []
   const draw = art
-  for (const [i, box] of canvasNodes(stage, track).entries()) {
+  // the background layers, under the cards and over the decorations (12.3)
+  const part = layersPart()
+  const placed =
+    plane && part ? part.canvasLayers(stage, track, (t) => cameraAt(stage, track, t)) : []
+  const ids = part && new part.StripIds('cl')
+  const cam0 = cameraAt(stage, track, 0, { light })
+  const mats = placed.map((p) =>
+    light ? part!.IDENTITY : part!.canvasLayerMatrix(cam, cam0, p.depth, track),
+  )
+  const k = frame.width / track.width
+  const layerAt = (front: boolean) => {
+    const markup = part && ids ? part.layersMarkup(placed, mats, ids, track.height, front) : ''
+    return markup ? `<g transform="scale(${n(k)})">${markup}</g>` : ''
+  }
+  if (plane) body.push(layerAt(false))
+  // the background layers alone: PowerPoint's slide backgrounds under the plane picture
+  for (const [i, box] of layersOnly ? [] : canvasNodes(stage, track).entries()) {
     const m = nodeMatrix(cam, box.node, box, frame)
     const at = `transform="matrix(${m.map(n).join(' ')})"`
     if (box.card) {
@@ -175,9 +243,10 @@ export async function canvasSvg(
     }
     body.push(`<g ${at}${filter}>${sizedSvg(markup, box.width, box.height)}</g>`)
   }
+  if (plane) body.push(layerAt(true))
   const css = draw?.css && stage.decorations?.length ? await draw.css(stage.decorations) : ''
   const style = css ? `<style>${css}</style>` : ''
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${n(frame.width)} ${n(frame.height)}" width="${n(size.width)}" height="${n(size.height)}" overflow="hidden"><defs>${style}${defs.join('')}</defs>${plane ? `<rect width="100%" height="100%" fill="${esc(stage.plane ?? CANVAS_DEFAULTS.plane)}"/>` : ''}${body.join('')}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${n(frame.width)} ${n(frame.height)}" width="${n(size.width)}" height="${n(size.height)}" overflow="hidden"><defs>${style}${defs.join('')}${ids?.defs() ?? ''}</defs>${plane ? `<rect width="100%" height="100%" fill="${esc(stage.plane ?? CANVAS_DEFAULTS.plane)}"/>` : ''}${body.join('')}</svg>`
 }
 
 /** the markup's root sized to its box (its viewBox stays), drawn unclipped */

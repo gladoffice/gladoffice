@@ -104,6 +104,24 @@ describe('the stage in a video export', () => {
     expect(frameTime(45, 10)).toBe(4500)
   })
 
+  it('a video follows zoom reveal: the arriving slide content fades in by t', async () => {
+    const doc = strip(deck())
+    const arriving = doc.pages[1]!
+    doc.stage!.stops![arriving.id] = { duration: 1000, ease: 'linear', reveal: true }
+    const plan = planVideo(doc, { pages: [0, 1, 2], perPage: 3000 })
+    const shape = arriving.elements[0]!.id
+    expect(plan.stage!.reveal).toEqual({ 1: [shape] })
+    const planes = await stagePlanes(plan.stage!)
+    const own: PageMeta = { ...meta, layers: [{ chain: [shape], rect: meta.layers[0]!.rect }] }
+    const input = () => ({ meta: own })
+    const alphaOf = (ms: number) =>
+      frameScene(plan, ms, input, 0, planes).find((d) => d.page === 1)?.ops[0]?.alpha
+    // a quarter of the way: far, hidden; nearly there: almost whole; at rest: whole
+    expect(alphaOf(3250)).toBe(0)
+    expect(alphaOf(3950)).toBeGreaterThan(0.9)
+    expect(alphaOf(4500)).toBe(1)
+  })
+
   it('a video with a stage exports frames whose scene changes show the move', async () => {
     const doc = strip({ ...deck(), kind: 'video' })
     for (const p of doc.pages) p.advanceAfter = 3000

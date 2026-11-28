@@ -7,7 +7,7 @@
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { hiddenNext, pageHeight, showOrder, stepShown } from '../../utils/pages'
-  import { safeLinkUrl } from '../../utils/links'
+  import { safeLinkUrl, slideStep } from '../../utils/links'
   import { sectionRanges } from '../../sections/sections'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import { artboardPlayer } from '../../animation/player'
@@ -180,7 +180,11 @@
   let zooming = $state(false)
   /** the slide a Morph comes from, while it plays */
   let morphFrom = $state.raw<Page | null>(null)
+  /** the slides left by clicking a board in view, to come back to with Previous (11.4) */
+  const visited: number[] = []
   const go = (i: number, how: Nav = i < index ? 'back' : 'forward') => {
+    // any move but coming back along them forgets the boards visited
+    visited.length = 0
     record()
     const next = Math.max(0, Math.min(count - 1, i))
     ended = false
@@ -230,7 +234,12 @@
   }
   const back = () => {
     if (ended) ended = false
-    else if (prevIndex !== index) go(prevIndex, 'back')
+    else if (visited.length) {
+      const path = visited.slice(0, -1)
+      const to = visited.at(-1)!
+      go(to, 'back')
+      visited.push(...path)
+    } else if (prevIndex !== index) go(prevIndex, 'back')
   }
 
   /** what each of the keys' moves does; the wheel's steps are two of them */
@@ -453,9 +462,20 @@
     if (tools.tool !== 'arrow') return
     // a click into a number input on the slide is the input's
     if ((e.target as Element).closest?.('[data-show-input]')) return
-    const linked = (e.target as HTMLElement).closest?.('[data-link-page],[data-link-url]')
+    const linked = (e.target as HTMLElement).closest?.(
+      '[data-link-page],[data-link-url],[data-link-show]',
+    )
     const target = linked?.getAttribute('data-link-page')
     const url = linked?.getAttribute('data-link-url')
+    // a slide step goes where the keys would (design-editing.md, Slide links)
+    const step = slideStep(linked?.getAttribute('data-link-show'))
+    if (step) {
+      if (step === 'first') moves.first()
+      else if (step === 'last') moves.last()
+      else if (step === 'next' && nextIndex !== index) go(nextIndex, 'forward')
+      else if (step === 'previous' && prevIndex !== index) go(prevIndex, 'back')
+      return
+    }
     if (target) {
       const i = doc.pages.findIndex((p) => p.id === target)
       // a link to a deleted page is ignored
@@ -465,6 +485,17 @@
       const safe = safeLinkUrl(url)
       if (safe) window.open(safe, '_blank', 'noopener')
       return
+    }
+    // another stop's board in view, where the slide has no element, flies there; Previous
+    // comes back along the boards visited (docs/spec/slides-stage.md, 11.4)
+    if (stageShow && !(e.target as Element).closest?.('[data-el-id]')) {
+      const board = stageShow.boardAt(e.clientX, e.clientY)
+      if (board !== null && board !== index) {
+        const path = [...visited, index]
+        go(board, board < index ? 'back' : 'forward')
+        visited.push(...path)
+        return
+      }
     }
     // anywhere on the slide moves on, as PowerPoint (no "back" zone)
     forward()

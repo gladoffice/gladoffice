@@ -33,4 +33,26 @@ describe('LinkPopover', () => {
     await rerender({ els: [b], ids: ['b'] })
     expect(urlInput()?.value).toBe('https://b.example')
   })
+
+  it('the Link popover offers the first, last, next and previous slide in a deck', async () => {
+    const doc = { ...createDocument({ width: 400, height: 300 }), kind: 'deck' as const }
+    const c = createText({ id: 'c' })
+    doc.pages[0].elements = [c]
+    editor.loadDoc(doc)
+    render(LinkPopover, { els: [c], ids: ['c'] })
+    await fireEvent.click(document.querySelector('button[aria-label="Link"]') as HTMLButtonElement)
+    const steps = [...document.querySelectorAll('[data-link-step]')].map((o) =>
+      o.getAttribute('data-link-step'),
+    )
+    expect(steps).toEqual(['first', 'last', 'next', 'previous'])
+    const select = document.querySelector('select') as HTMLSelectElement
+    await fireEvent.change(select, { target: { value: 'show:next' } })
+    expect(editor.doc.pages[0].elements[0]!.link).toEqual({ show: 'next' })
+  })
+
+  it('a design offers no slide steps', async () => {
+    render(LinkPopover, { els: [a], ids: ['a'] })
+    await fireEvent.click(document.querySelector('button[aria-label="Link"]') as HTMLButtonElement)
+    expect(document.querySelector('[data-link-step]')).toBeNull()
+  })
 })

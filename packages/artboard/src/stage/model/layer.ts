@@ -8,6 +8,7 @@ import type { Track } from '../track'
 import { poseAt } from './motion'
 import { designPlace } from './pose'
 import type { StageLive } from './live'
+import { layersPart } from '../layers/hook'
 
 /**
  * The editor's redrawing of stale stop posters (`./refresh`), given by `loadStageKind`: an
@@ -54,7 +55,22 @@ export function mountModelLayer(
   img.dataset.stageModelPoster = ''
   img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
   box.append(img)
-  host.append(box)
+  // the background layers stand: the 3D object's camera is fixed (12.2)
+  // (only where the layers' code is: the hook)
+  const part = layersPart()
+  const backs = part ? [part.layerBox(doc), part.layerBox(doc)] : []
+  const fillLayers = () => {
+    if (!part) return
+    const placed = part.standingLayers(stage, track)
+    part.fillLayerBoxes(
+      backs,
+      [placed.filter((p) => !p.front), placed.filter((p) => p.front)],
+      track,
+    )
+  }
+  fillLayers()
+  if (part) host.append(backs[0]!, box, backs[1]!)
+  else host.append(box)
 
   const showPoster = () => {
     const poster = track.stops[nearest(track, t)]?.stop.poster
@@ -89,11 +105,14 @@ export function mountModelLayer(
 
   const layer: StageLayer = {
     ready: frame.mode === 'show' ? startLive() : Promise.resolve(),
-    draw(next) {
+    draw(next, _moving, jump) {
       t = next
       showPoster()
+      // a jump goes straight from the leaving pose to the arriving one (11.1)
       live?.draw(
-        poseAt(space(track), frame.reduced ? nearest(track, t) : t, { light: frame.light }),
+        poseAt(space(jump ?? track), frame.reduced ? nearest(track, t) : t, {
+          light: frame.light,
+        }),
       )
     },
     resize() {
@@ -105,6 +124,7 @@ export function mountModelLayer(
       stage = model
       track = nextTrack
       fit()
+      fillLayers()
       if (replaced && live) {
         live.dispose()
         live = null
@@ -118,6 +138,7 @@ export function mountModelLayer(
       live?.dispose()
       live = null
       box.remove()
+      for (const b of backs) b.remove()
     },
   }
   showPoster()

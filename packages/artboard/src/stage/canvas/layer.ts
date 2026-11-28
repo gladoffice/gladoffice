@@ -10,6 +10,9 @@ import type { StageFrame, StageLayer } from '../kind'
 import type { Track } from '../track'
 import { onStageFaces, type StageFaces } from '../faces'
 import { CANVAS_DEFAULTS, cameraAt, canvasTransform, rememberCanvas } from './camera'
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { layersPart, type LayersPart } from '../layers/hook'
+import type { PlacedLayer } from '../layers/place'
 import {
   artPrefix,
   canvasArt,
@@ -22,6 +25,8 @@ import {
 
 const asCanvas = (stage: Stage): CanvasStage =>
   stage.kind === 'canvas' ? stage : { kind: 'canvas' }
+
+let mounted = 0
 
 export function mountCanvas(
   host: HTMLElement,
@@ -40,11 +45,53 @@ export function mountCanvas(
   let nodes: { box: CanvasNode; el: HTMLElement }[] = []
   let faces: StageFaces | null = null
   let lastT = 0
+  let back: SVGSVGElement | null = null
+  let boxes: SVGSVGElement[] = []
+  let layers: { draw(t: number): void } | null = null
+
+  /** the background layers: one SVG behind the cards, one over the decorations (12.3) */
+  const layerSvg = (
+    part: LayersPart,
+    placed: PlacedLayer[],
+    ids: InstanceType<LayersPart['StripIds']>,
+    front: boolean,
+  ) => {
+    const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    svg.setAttribute('viewBox', `0 0 ${current.width} ${current.height}`)
+    svg.setAttribute('preserveAspectRatio', 'none')
+    svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;overflow:visible'
+    const ident = placed.map(() => part.IDENTITY)
+    svg.innerHTML = trustedHtml(part.layersMarkup(placed, ident, ids, current.height, front))
+    return svg
+  }
 
   const build = () => {
     rememberCanvas(current, canvas)
     root.replaceChildren()
     root.style.background = canvas.plane ?? CANVAS_DEFAULTS.plane
+    // the layers' code is there only for a stage with layers (12.3, the hook)
+    const part = layersPart()
+    const placed = part
+      ? part.canvasLayers(canvas, current, (t) => cameraAt(canvas, current, t))
+      : []
+    const ids = part && new part.StripIds(`gcl${++mounted}-`)
+    back = part && ids && placed.some((p) => !p.front) ? layerSvg(part, placed, ids, false) : null
+    const front =
+      part && ids && placed.some((p) => p.front) ? layerSvg(part, placed, ids, true) : null
+    if (back) root.append(back)
+    const cam0 = cameraAt(canvas, current, 0)
+    const light = frame.light
+    const track = current
+    const stage = canvas
+    layers =
+      part && placed.length
+        ? part.bindLayers(root, placed, (p, t) =>
+            light
+              ? part.IDENTITY
+              : part.canvasLayerMatrix(cameraAt(stage, track, t), cam0, p.depth, track),
+          )
+        : null
+    boxes = [back, front].filter((el): el is SVGSVGElement => !!el)
     nodes = canvasNodes(canvas, current).map((box) => {
       const el = doc.createElement('div')
       el.style.cssText = `position:absolute;left:${(current.width - box.width) / 2}px;top:${(current.height - box.height) / 2}px;width:${box.width}px;height:${box.height}px;transform-origin:50% 50%`
@@ -65,6 +112,14 @@ export function mountCanvas(
       root.append(el)
       return { box, el }
     })
+    if (front) root.append(front)
+    if (ids && placed.length) {
+      // the pictures' symbols, once for both
+      const defs = doc.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      defs.style.cssText = 'position:absolute;width:0;height:0'
+      defs.innerHTML = trustedHtml(`<defs>${ids.defs()}</defs>`)
+      root.append(defs)
+    }
     showFaces()
     draw(lastT)
   }
@@ -81,7 +136,13 @@ export function mountCanvas(
         const img = doc.createElement('img')
         img.alt = ''
         img.src = url
-        img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
+        // a circle's slide is the frame inscribed in it
+        const w = current.width * box.card!.scale
+        const h = current.height * box.card!.scale
+        img.style.cssText =
+          box.card!.shape === 'circle'
+            ? `position:absolute;left:${(box.width - w) / 2}px;top:${(box.height - h) / 2}px;width:${w}px;height:${h}px`
+            : 'position:absolute;inset:0;width:100%;height:100%'
         el.replaceChildren(img)
         draw(lastT)
       })
@@ -92,6 +153,9 @@ export function mountCanvas(
     lastT = frame.reduced ? Math.round(t) : t
     const cam = cameraAt(canvas, current, lastT, { light: frame.light })
     const at = Math.round(lastT)
+    layers?.draw(lastT)
+    const lean = boxes.length ? (layersPart()?.canvasLayerLean(cam) ?? '') : ''
+    for (const box of boxes) box.style.transform = lean
     for (const { box, el } of nodes) {
       el.style.transform = canvasTransform(cam, box.node)
       // the current board's slide is the page itself: its picture steps aside

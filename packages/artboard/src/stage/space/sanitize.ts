@@ -10,6 +10,7 @@ import type {
   Vec3,
 } from '../../types-stage'
 import { sanitizeField } from '../../lightfield/params'
+import { isCatalogName } from '@gladoffice/platform/catalog-name'
 import {
   clamp,
   cleanModelBounds,
@@ -68,12 +69,13 @@ export function cleanSpaceStop(v: Record<string, unknown>): SpaceStopFields {
             name: cleanName(globe.name),
           })
         : undefined,
+    shape: isCatalogName(v.shape) ? v.shape : undefined,
   })
 }
 
 export function sanitizeSpace(
   raw: Record<string, unknown>,
-  base: Pick<SpaceStage, 'stops' | 'seed'>,
+  base: Pick<SpaceStage, 'stops' | 'seed' | 'layers' | 'assets'>,
   ids?: ReadonlySet<string>,
 ): SpaceStage {
   const objects: SpaceObject[] = []

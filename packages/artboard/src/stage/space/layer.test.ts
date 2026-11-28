@@ -92,6 +92,40 @@ describe('space layer', () => {
     expect(asked).toEqual([])
   })
 
+  it('a space board draws a card only when its stop sets a shape', async () => {
+    const shaped: SpaceStage = {
+      ...stage,
+      stops: { a: { shape: 'circle' }, b: { shape: 'none' }, c: { shape: 'rect' } },
+    }
+    const track = stageTrack(shaped, refs, { width: 1600, height: 900 })
+    const host = document.createElement('div')
+    const layer = kind.mount(host, shaped, track, frame())
+    await layer.ready
+    const cards = (root = host) => [...root.querySelectorAll<HTMLElement>('[data-board-card]')]
+    layer.draw(0)
+    // at the first stop: its circle through the frame's corners
+    const circle = cards().find((el) => el.dataset.boardCard === 'circle')!
+    expect(parseFloat(circle.style.width)).toBeCloseTo(Math.hypot(1600, 900))
+    // the second sets none: never a card of its own
+    for (const t of [0, 1, 2]) {
+      layer.draw(t)
+      expect(cards().map((el) => el.dataset.boardCard)).not.toContain('none')
+    }
+    layer.draw(2)
+    expect(cards().map((el) => el.dataset.boardCard)).toContain('rect')
+    // a stage without shapes draws no card
+    const plain = document.createElement('div')
+    const bare = kind.mount(
+      plain,
+      stage,
+      stageTrack(stage, refs, { width: 1600, height: 900 }),
+      frame(),
+    )
+    await bare.ready
+    bare.draw(0)
+    expect(cards(plain)).toEqual([])
+  })
+
   it('a still is a PNG drawn at its size', async () => {
     const track = stageTrack(stage, refs, { width: 1600, height: 900 })
     vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,AA')

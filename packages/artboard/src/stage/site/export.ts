@@ -7,9 +7,10 @@
  * each slide by PageRenderer); a website page gets a sticky backdrop with its first
  * section's still, and every section's still for reduced motion. Loaded only on export.
  */
-import type { ArtboardDocument, DocKind } from '../../types'
+import type { ArtboardDocument, CanvasElement, DocKind } from '../../types'
+import { staysVisible } from '../reveal'
 import type { Stage } from '../../types-stage'
-import { stageRuntime, type StageRuntime } from '../space/needs'
+import { needsLayersRuntime, stageRuntime, type StageRuntime } from '../space/needs'
 import { stageOf, stageStops } from '../edit'
 import { pageShot, type StageShot } from '../shot'
 import { withStill } from '../still'
@@ -38,6 +39,24 @@ const artData = async (stage: Stage): Promise<Pick<StageData, 'art'>> =>
   stage.kind === 'canvas' && stage.decorations?.length
     ? { art: (await import('../canvas/art')).canvasArtData(stage) }
     : {}
+
+/**
+ * Zoom reveal's elements for the runtime (11.3): by stop index, the ids of the elements of each
+ * revealing stop that do not stay (a deck's slide's elements, a website section's children)
+ */
+function revealData(
+  stage: Stage,
+  stops: readonly { id: string }[],
+  content: (id: string) => readonly CanvasElement[] | undefined,
+): Pick<StageData, 'reveal'> {
+  const reveal: Record<string, string[]> = {}
+  for (const [i, s] of stops.entries()) {
+    if (!stage.stops?.[s.id]?.reveal) continue
+    const ids = (content(s.id) ?? []).filter((el) => !staysVisible(el)).map((el) => el.id)
+    if (ids.length) reveal[i] = ids
+  }
+  return Object.keys(reveal).length ? { reveal } : {}
+}
 
 /** JSON safe inside a script element */
 const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
@@ -70,9 +89,9 @@ const runScript = (script: { inline: string } | { src: string }) =>
 const dataScript = (data: StageData, own = true) =>
   `<script type="application/json" ${own ? 'id="gladoffice-stage"' : 'data-gladoffice-stage'}>${scriptJson(data)}</script>`
 
-/** the data and runtime markup to put before `</body>` */
-function tail(data: StageData, script: { inline: string } | { src: string }): string {
-  return `<style>${STAGE_CSS}</style>${dataScript(data)}${runScript(script)}`
+/** the data and runtime markup to put before `</body>` (the layers' runtime first, 12.6) */
+function tail(data: StageData, scripts: ({ inline: string } | { src: string })[]): string {
+  return `<style>${STAGE_CSS}</style>${dataScript(data)}${scripts.map(runScript).join('')}`
 }
 
 const before = (html: string, mark: RegExp, insert: string) => {
@@ -109,6 +128,12 @@ export async function withStage(
     used.add(k)
     return single ? { inline: await script(k) } : { src: `js/stage-${k}.js` }
   }
+  /** a stage's runtimes in order: the layers' code (only with layers), then its kind's */
+  const runtimesOf = (stage: Stage): StageRuntime[] => [
+    ...(needsLayersRuntime(stage) ? (['layers'] as const) : []),
+    stageRuntime(stage),
+  ]
+  const scriptsOf = (stage: Stage) => Promise.all(runtimesOf(stage).map(runtime))
   if (kind === 'deck' && doc.stage) {
     const html = out.get('index.html')
     if (typeof html === 'string') {
@@ -124,11 +149,13 @@ export async function withStage(
         ),
         ...(await assetsOf(doc.stage, single, out)),
         ...(await artData(doc.stage)),
+        ...revealData(
+          doc.stage,
+          stageStops(doc),
+          (id) => doc.pages.find((p) => p.id === id)?.elements,
+        ),
       }
-      out.set(
-        'index.html',
-        before(html, /<\/body>/i, tail(data, await runtime(stageRuntime(doc.stage)))),
-      )
+      out.set('index.html', before(html, /<\/body>/i, tail(data, await scriptsOf(doc.stage))))
     }
   }
   // a single file of several pages holds each page in its own root (present.ts singleHtmlFile)
@@ -162,6 +189,10 @@ export async function withStage(
         stills,
         ...(await assetsOf(stage, single, out)),
         ...(await artData(stage)),
+        ...revealData(stage, rest.stops, (id) => {
+          const section = page.elements.find((el) => el.id === id)
+          return section?.type === 'group' ? section.children : undefined
+        }),
       }
       // the page's fill under the stage (page fill, stage, content, as in the editor)
       const fill = fillToCss(page.background).replace(/"/g, '&quot;')
@@ -172,24 +203,28 @@ export async function withStage(
         if (!root) continue
         const at = root.index + root[0].length
         out.set(path, html.slice(0, at) + backdrop + dataScript(data, false) + html.slice(at))
-        const name = stageRuntime(stage)
-        if (!scripts.has(name)) scripts.set(name, runScript(await runtime(name)))
+        for (const name of runtimesOf(stage))
+          if (!scripts.has(name)) scripts.set(name, runScript(await runtime(name)))
         continue
       }
       out.set(
         path,
-        before(
-          afterBody(html, backdrop),
-          /<\/body>/i,
-          tail(data, await runtime(stageRuntime(stage))),
-        ),
+        before(afterBody(html, backdrop), /<\/body>/i, tail(data, await scriptsOf(stage))),
       )
     }
   if (scripts.size) {
     const html = out.get('index.html') as string
     out.set(
       'index.html',
-      before(html, /<\/body>/i, `<style>${STAGE_CSS}</style>${[...scripts.values()].join('')}`),
+      before(
+        html,
+        /<\/body>/i,
+        // the layers' code before every kind's runtime that takes it
+        `<style>${STAGE_CSS}</style>${[...scripts]
+          .sort(([a], [b]) => Number(b === 'layers') - Number(a === 'layers'))
+          .map(([, s]) => s)
+          .join('')}`,
+      ),
     )
   }
   if (!single) for (const k of used) out.set(`js/stage-${k}.js`, await script(k))

@@ -31,6 +31,15 @@ export interface Track {
   stops: TrackStop[]
   /** the last stop's world position */
   length: number
+  /** a jump view (docs/spec/slides-stage.md, 11.1): the move goes straight from `from` to `to` */
+  jump?: StageJump
+}
+
+/** a direct jump: the stop indices it leaves and arrives at, and the track it is a view of */
+export interface StageJump {
+  from: number
+  to: number
+  base: Track
 }
 
 /** each kind's defaults; a strip's gap is the frame's width */
@@ -49,7 +58,26 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 
 /** each track's stage, for a kind whose planes read more than the track (a space's `show`) */
 const made = new WeakMap<Track, Stage>()
-export const trackStage = (track: Track): Stage | undefined => made.get(track)
+export const trackStage = (track: Track): Stage | undefined =>
+  made.get(track) ?? (track.jump ? made.get(track.jump.base) : undefined)
+
+/** the track a jump view was made from (itself when it is none) */
+export const baseTrack = (track: Track): Track => track.jump?.base ?? track
+
+const views = new WeakMap<Track, Map<string, Track>>()
+/**
+ * The jump view of `track` from stop `from` to stop `to` (11.1): the same stops, read by a
+ * direct kind as one move between the two; one object per jump, so kinds may cache by it
+ */
+export function jumpTrack(track: Track, from: number, to: number): Track {
+  const base = baseTrack(track)
+  let mine = views.get(base)
+  if (!mine) views.set(base, (mine = new Map()))
+  const key = `${from}>${to}`
+  let view = mine.get(key)
+  if (!view) mine.set(key, (view = { ...base, jump: { from, to, base } }))
+  return view
+}
 
 /** the track of `stage` over the host's stops `refs`, in their order */
 export function stageTrack(

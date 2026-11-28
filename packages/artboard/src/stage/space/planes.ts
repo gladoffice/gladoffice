@@ -6,11 +6,11 @@
  */
 import type { SpaceStage } from '../../types-stage'
 import type { PlaneShot } from '../kind'
-import { between } from '../kind'
-import { trackStage, type Track } from '../track'
+import { span } from '../kind'
+import { baseTrack, trackStage, type Track } from '../track'
 import { focalPx, placeMatrix, planeCss, viewMatrix, type Mat4 } from '../view'
 import { billboardShot, UNIT_HEIGHT } from '../road/camera'
-import { pathLengths, spaceCameraAt, type SpaceCamera } from './path'
+import { pathLengths, spaceCameraAt, spaceJumpCamera, type SpaceCamera } from './path'
 import { OBJECT_SIZE, objectPoseAt } from './motion'
 import { resolveSpace, type GlobeAt, type ResolvedStop } from './resolve'
 
@@ -28,7 +28,7 @@ export const spaceUnitPx = (track: Pick<Track, 'height'>) => track.height / UNIT
 
 /** the space a track was made for or remembered with */
 function spaceOf(track: Track): SpaceStage | undefined {
-  const made = stages.get(track) ?? trackStage(track)
+  const made = stages.get(baseTrack(track)) ?? trackStage(track)
   return made?.kind === 'space' ? made : undefined
 }
 
@@ -45,7 +45,7 @@ export function rememberSpace(track: Track, stage: SpaceStage, at?: number[]): v
 
 /** the stops' places along the way: a remembered one, else the summed distance between eyes */
 const stopPlaces = (track: Track, stops: readonly ResolvedStop[]): number[] =>
-  places.get(track) ?? pathLengths(stops)
+  places.get(baseTrack(track)) ?? pathLengths(stops)
 
 /** the way travelled at t over the stops' places */
 function travelAt(at: readonly number[], t: number): number {
@@ -83,12 +83,16 @@ export function spaceShot(track: Track, t: number, stage = spaceOf(track)): Spac
     globeAt(track, stage),
   )
   const at = stopPlaces(track, stops)
-  const camera = spaceCameraAt(stops, at, t, stage?.follow ?? 0)
+  // a direct jump flies straight between its two stops (11.1)
+  const jump = track.jump && stops.length ? span(track, t) : null
+  const camera = jump
+    ? spaceJumpCamera(stops[jump.a]!, stops[jump.b]!, jump.u)
+    : spaceCameraAt(stops, at, t, stage?.follow ?? 0)
   return {
     stops,
     camera,
     view: viewMatrix(camera.eye, camera.target, camera.up, camera.roll),
-    travel: travelAt(at, t),
+    travel: jump ? at[jump.a]! + (at[jump.b]! - at[jump.a]!) * jump.u : travelAt(at, t),
     at,
   }
 }
@@ -106,11 +110,12 @@ export function spacePlanes(track: Track, t: number, stage = spaceOf(track)): Pl
   const { stops, camera, view, travel, at } = spaceShot(track, t, stage)
   const k = spaceUnitPx(track)
   const perspective = `perspective(${r2(focalPx(track.height, camera.fov))}px) `
-  const [a, b] = between(track, t)
-  const u = a === b ? 0 : clamp01(t - a)
+  const { a, b, u } = span(track, t)
   const show = stage?.show === 'fade' || stage?.show === 'ahead' ? stage.show : 'all'
   const shots: (PlaneShot & { depth: number })[] = []
   stops.forEach((stop, i) => {
+    // a camera stop has no board (11.2)
+    if (stop.camera) return
     let opacity: number
     if (show === 'fade') {
       if (i !== a && i !== b) return

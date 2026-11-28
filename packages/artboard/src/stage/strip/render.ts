@@ -4,41 +4,14 @@
 // `image-rendering: pixelated`. Strings only: a still is made without a canvas, in Node too.
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { Piece, StripLayerName, StripScene, StripShot } from './world'
-import { layerShift } from './world'
+import { backMatrix, layerShift } from './world'
+import { layersMarkup, pieceMarkup, StripIds } from '../layers/svg'
+
+// the shared definitions and piece markup live with the layers (12.3), the strip's own too
+export { pieceMarkup, StripIds }
 
 const n = (v: number) => String(Math.round(v * 100) / 100)
-
-/** ids of the definitions, unique per mounted layer (`prefix`) */
-export class StripIds {
-  private readonly symbols = new Map<string, string>()
-  constructor(readonly prefix: string) {}
-  symbol(url: string): string {
-    let id = this.symbols.get(url)
-    if (!id) {
-      id = `${this.prefix}a${this.symbols.size}`
-      this.symbols.set(url, id)
-    }
-    return id
-  }
-  /** every picture used, as a symbol 1 × 1 that `<use>` stretches */
-  defs(): string {
-    return [...this.symbols]
-      .map(
-        ([url, id]) =>
-          `<symbol id="${id}" viewBox="0 0 1 1" preserveAspectRatio="none"><image href="${escapeMarkup(url)}" width="1" height="1" preserveAspectRatio="none"/></symbol>`,
-      )
-      .join('')
-  }
-}
-
 const PIXELATED = ' style="image-rendering:pixelated"'
-
-/** one placed picture */
-export function pieceMarkup(piece: Piece, ids: StripIds): string {
-  const flip = piece.flip ? ` transform="translate(${n(2 * piece.x + piece.w)} 0) scale(-1 1)"` : ''
-  const opacity = piece.opacity !== undefined ? ` opacity="${n(piece.opacity)}"` : ''
-  return `<use href="#${ids.symbol(piece.url)}" x="${n(piece.x)}" y="${n(piece.y)}" width="${n(piece.w)}" height="${n(piece.h)}"${flip}${opacity}${piece.pixel ? PIXELATED : ''}/>`
-}
 
 /** a coin's pop as a transform about its middle */
 export function popTransform(piece: Piece, pop: { scale: number }): string {
@@ -47,14 +20,16 @@ export function popTransform(piece: Piece, pop: { scale: number }): string {
   return `translate(${n(cx)} ${n(cy)}) scale(${n(pop.scale)}) translate(${n(-cx)} ${n(-cy)})`
 }
 
-/** the sky: its gradient and backdrop, fixed */
-export function skyMarkup(scene: StripScene, ids: StripIds): string {
-  const [top, bottom] = scene.theme.sky
-  const id = `${ids.prefix}sky`
-  const backdrop = scene.backdrop
-    ? `<image href="${escapeMarkup(scene.backdrop)}" width="${n(scene.W)}" height="${n(scene.H)}" preserveAspectRatio="xMidYMid slice"${scene.theme.style === 'pixel' ? PIXELATED : ''}/>`
-    : ''
-  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs><rect width="${n(scene.W)}" height="${n(scene.H)}" fill="url(#${id})"/>${backdrop}`
+/** the background layers behind (or in front of) the lane at a camera x (12.3) */
+export function backMarkup(
+  scene: StripScene,
+  ids: StripIds,
+  camX: number,
+  front: boolean,
+  light = false,
+): string {
+  const mats = scene.back.map((p) => backMatrix(p.depth, camX, light))
+  return layersMarkup(scene.back, mats, ids, scene.H, front)
 }
 
 /** the ground's runs: pixel tiles, or a vector theme's band and edge */
@@ -187,11 +162,12 @@ export function stillSvg(
   light = false,
 ): string {
   const ids = new StripIds('s')
-  const sky = skyMarkup(scene, ids)
+  const back = backMarkup(scene, ids, shot.camX, false, light)
+  const front = backMarkup(scene, ids, shot.camX, true, light)
   const layers = (['far', 'mid', 'near', 'front'] as const).map((layer) => {
     const content =
       layerContent(scene, layer, ids, shot) + (layer === 'near' ? heroMarkup(shot) : '')
     return `<g transform="translate(${n(layerShift(layer, shot.camX, light))} 0)">${content}</g>`
   })
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(scene.W)} ${n(scene.H)}" width="${n(size.width)}" height="${n(size.height)}" preserveAspectRatio="xMidYMid slice" overflow="hidden"><defs>${ids.defs()}</defs>${sky}${layers.join('')}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(scene.W)} ${n(scene.H)}" width="${n(size.width)}" height="${n(size.height)}" preserveAspectRatio="xMidYMid slice" overflow="hidden"><defs>${ids.defs()}</defs>${back}${layers.join('')}${front}</svg>`
 }

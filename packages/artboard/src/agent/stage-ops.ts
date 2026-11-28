@@ -24,12 +24,18 @@ import {
   type StageTarget,
 } from '../stage/edit'
 import { defined, isStageGlb, sanitizeStage } from '../stage/sanitize'
+import { arrangeBoards } from '../stage/canvas/arrange'
 import {
   addCanvasDecoration,
   removeCanvasDecoration,
   setCanvasBoard,
   setCanvasDecoration,
 } from '../stage/canvas/edit'
+import { layerDepth } from '../stage/layers/depth'
+import { applyPreset, setLayers } from '../stage/layers/edit'
+import { LAYER_PRESETS, layerAssetIds } from '../stage/layers/presets'
+import { cleanLayers } from '../stage/layers/sanitize'
+import type { ReadAsset } from '../stage/strip/choose'
 import { elementProblem } from '../export/glad-strict'
 import { STAGE_KIND_NAMES } from '../stage/names'
 import { STAGE_STYLES } from '../stage/styles'
@@ -56,6 +62,7 @@ const stop = z
   )
 const nullable = <T extends z.ZodType>(t: T) => t.nullable().optional()
 const KINDS = ['strip', 'model', 'road', 'space', 'canvas'] as const
+const PRESET_IDS = LAYER_PRESETS.map(({ id }) => id)
 const lightField = z.record(z.string(), z.unknown())
 const motion = z.enum(['straight', 'spin', 'bounce', 'burst'])
 const pose = z.object({
@@ -222,6 +229,7 @@ const board = z.object({
   rotation: z.number().min(-180).max(180).optional().describe('degrees clockwise'),
   scale: z.number().min(0.05).max(20).optional().describe("of the slide's size, default 1"),
   fill: z.string().max(64).optional().describe("the board's card colour"),
+  shape: z.string().optional().describe('the board card: rounded, rect, circle or none'),
 })
 const lift = z
   .number()
@@ -293,6 +301,13 @@ const STAGE_OP_SCHEMAS = {
         .optional()
         .describe('space: maximum degrees the camera turns toward its direction of travel'),
       ...canvasFields,
+      layers: nullable(z.array(z.record(z.string(), z.unknown()))).describe(
+        'replace the background layers, back to front (up to 12); null removes them. Give each layer one of src (PNG, JPEG or WebP data URL), asset (an SVG id already in the stage), colors (one colour or a gradient) or pieces ({assets, every, height?, lift}), with depth (0–2), repeat and align as needed.',
+      ),
+      preset: z
+        .enum(PRESET_IDS)
+        .optional()
+        .describe('fill the background layers and copy their SVGs; takes precedence over layers'),
       page,
     })
     .describe(
@@ -308,8 +323,9 @@ const STAGE_OP_SCHEMAS = {
       motion: nullable(motion).describe('model: how the pose travels here'),
       pose: nullable(pose).describe("model: the object's pose at this stop"),
       board: nullable(z.union([board, spacePose])).describe(
-        "canvas: where the slide's board lies on the plane {x, y, rotation?, scale?, fill?}; null: below the previous board. space: the board's place and turn in the world {at, turn?, scale?}; null: the default place",
+        "canvas: where the slide's board lies on the plane {x, y, rotation?, scale?, fill?, shape?}; null: below the previous board. space: the board's place and turn in the world {at, turn?, scale?}; null: the default place",
       ),
+      shape: nullable(z.string()).describe('space: the board card, rounded, rect, circle or none'),
       bend: nullable(z.number().min(-1).max(1)).describe(
         "road: the billboard's sideways place, a fraction of the road's half width, -1 to 1, default 0",
       ),
@@ -324,6 +340,17 @@ const STAGE_OP_SCHEMAS = {
       page,
     })
     .describe('Set the move arriving at a stop and its pose; null clears a field (one undo step)'),
+  arrangeBoards: z
+    .object({
+      op: z.literal('arrangeBoards'),
+      stops: z.array(stop).min(2).describe('the stop ids of the selected canvas boards'),
+      mode: z.enum(['align', 'distribute', 'circle']),
+      align: z.enum(['left', 'centerH', 'right', 'top', 'centerV', 'bottom']).optional(),
+      axis: z.enum(['h', 'v']).optional().describe('the distribution axis'),
+      center: stop.optional().describe('the selected stop to keep at the centre of the circle'),
+      page,
+    })
+    .describe('Align, distribute or circle the selected canvas boards (one undo step)'),
   addStageItem: z
     .object({
       op: z.literal('addStageItem'),
@@ -546,7 +573,42 @@ function applySpaceItemOp(
   return { op: op.op, id: op.id }
 }
 
-function applyStageOp(doc: ArtboardDocument, op: StageOp): OpRecord {
+type PreparedPresets = ReadonlyMap<string, Pick<Stage, 'layers' | 'assets'>>
+
+declare module './op-common' {
+  interface OpContext {
+    /** Background presets and their SVGs resolved by the host before running the batch. */
+    stagePresets?: PreparedPresets
+  }
+}
+
+/** Resolve the presets a batch uses before the synchronous, undoable edit. */
+export function prepareStagePresets(
+  ops: readonly unknown[],
+  read: ReadAsset,
+): Promise<PreparedPresets> | undefined {
+  const ids = new Set<string>()
+  for (const raw of ops) {
+    const op = raw as { op?: unknown; kind?: unknown; preset?: unknown } | null
+    if (
+      op?.op === 'setStage' &&
+      op.kind !== null &&
+      typeof op.preset === 'string' &&
+      PRESET_IDS.includes(op.preset)
+    )
+      ids.add(op.preset)
+  }
+  if (!ids.size) return undefined
+  return Promise.all(
+    [...ids].map(async (id) => {
+      const stage: CanvasStage = { kind: 'canvas' }
+      await applyPreset(stage, id, read)
+      return [id, stage] as const
+    }),
+  ).then((entries) => new Map(entries))
+}
+
+function applyStageOp(doc: ArtboardDocument, op: StageOp, presets?: PreparedPresets): OpRecord {
   const target = targetOf(doc, op.page)
   if (op.op === 'setStage') {
     if (op.kind === null) {
@@ -558,17 +620,48 @@ function applyStageOp(doc: ArtboardDocument, op: StageOp): OpRecord {
       throw new OpError(
         `the stage is a ${String(unknown.kind)} stage of a newer GladOffice, which this version keeps but cannot edit: remove it first (kind null)`,
       )
-    const clean = sanitizeStage(newStage(op, op.kind, stageOf(doc, target)))
-    if (!clean) throw new OpError('the stage is not well formed')
-    setStage(doc, clean, target)
+    let next = sanitizeStage(newStage(op, op.kind, stageOf(doc, target)))
+    if (!next) throw new OpError('the stage is not well formed')
+    if (op.preset) {
+      const preset = presets?.get(op.preset)
+      if (!preset?.layers) throw new OpError(`preset: load the SVG library to use "${op.preset}"`)
+      next.assets = { ...preset.assets, ...next.assets }
+      setLayers(next, preset.layers)
+      const withPreset = sanitizeStage(next)
+      if (!withPreset || layerAssetIds(preset.layers).some((id) => !withPreset.assets?.[id]))
+        throw new OpError(
+          `preset: "${op.preset}" is missing SVGs; make the SVG library available and try again`,
+        )
+      next = withPreset
+    } else if (op.layers !== undefined) {
+      setLayers(next, cleanLayers(op.layers, next.assets) ?? null)
+    }
+    setStage(doc, next, target)
     return { op: op.op }
   }
   const stage = stageOf(doc, target)
   if (!stage) throw new OpError('there is no stage: add one with setStage')
   const stops = stageStops(doc, target)
+  if (op.op === 'arrangeBoards') {
+    if (stage.kind !== 'canvas') throw new OpError('arranging boards needs a canvas stage')
+    const ids = new Set(op.stops)
+    for (const id of ids) knownStop(stops, id)
+    if (ids.size < 2) throw new OpError('stops: give two or more distinct stops')
+    if (op.mode === 'align' && !op.align) throw new OpError('align: give an alignment')
+    if (op.mode === 'distribute') {
+      if (ids.size < 3) throw new OpError('stops: give three or more distinct stops to distribute')
+      if (!op.axis) throw new OpError('axis: give h or v to distribute')
+    }
+    if (op.center !== undefined && !ids.has(op.center))
+      throw new OpError('center: name one of the selected stops')
+    arrangeBoards(stage, stageTrack(stage, stops, doc), op.stops, op.mode, op)
+    return { op: op.op }
+  }
   if (op.op === 'setStageStop') {
     knownStop(stops, op.stop)
     if (op.ease && !isEasingId(op.ease)) throw new OpError(`ease: "${op.ease}" is no easing`)
+    if (op.shape !== undefined && stage.kind !== 'space')
+      throw new OpError('shape: set it on the board for canvas, or on the stop for 3D space')
     const { op: _op, stop: id, page: _page, city, globe, board: place, ...patch } = op
     if (city !== undefined && globe !== undefined) throw new OpError('city: give city or globe')
     if ((city !== undefined || globe !== undefined) && stage.kind !== 'space')
@@ -580,7 +673,7 @@ function applyStageOp(doc: ArtboardDocument, op: StageOp): OpRecord {
     if (place !== undefined) {
       if (stage.kind === 'canvas') {
         if (place && !('x' in place))
-          throw new OpError('board: a canvas board is {x, y, rotation?, scale?, fill?}')
+          throw new OpError('board: a canvas board is {x, y, rotation?, scale?, fill?, shape?}')
         setCanvasBoard(stage, id, place as Parameters<typeof setCanvasBoard>[2])
       } else if (stage.kind === 'space') {
         if (place && !('at' in place))
@@ -677,6 +770,24 @@ function describeStage(stage: Stage, stops: { id: string }[]) {
     kind: stage.kind,
     ...('theme' in stage ? { theme: stage.theme } : {}),
     ...(stage.kind === 'model' && stage.name ? { name: stage.name } : {}),
+    ...(stage.layers?.length
+      ? {
+          layers: stage.layers.map((layer) => ({
+            kind: layer.colors?.length
+              ? 'gradient'
+              : layer.pieces
+                ? 'pieces'
+                : layer.asset
+                  ? 'svg'
+                  : layer.src
+                    ? 'picture'
+                    : null,
+            depth: layerDepth(layer),
+            repeat: layer.repeat ?? 'x',
+            align: layer.align ?? 'bottom',
+          })),
+        }
+      : {}),
     ...(stage.kind === 'space'
       ? {
           show: stage.show,
@@ -742,6 +853,7 @@ Recipes:
 - For a globe flight, setStage {kind:"space", environment:{sky:"space", stars:0.6}} and addStageItem {object:{body:"earth", pose:{at:[0,0,-6000], scale:4}}}. Per slide use setStageStop {stop, city:"Paris"} to fly over the globe. Use addStageItem {object:{body:"moon", pose:{at:[9000,1500,-14000], scale:1.2}}} and a stop with view {eye, target} to fly to the Moon.
 - For a solar system, add a body:"sun" (it lights the others from where it stands) and the planets (mercury, venus, earth, mars, jupiter, saturn, uranus, neptune) with orbit:true, placed around the Sun at varied angles; tilt each with pose.turn [0,0,degrees] and give it a slow spin. Frame each planet with a stop's view {eye, target}.
 - Canvas: setStage {kind:"canvas", depth:{tilt:10}}; per slide setStageStop {stop, board:{x, y, rotation, scale}} to place its board on the plane (units: 1 = 1 px of a 1080 px high slide; a board of scale 1 is the slide's size; a stop without a board lies 1350 below the previous one); addStageItem {element:{type:"shape", x, y, width, height, fill}, lift: 200} for decorations between the boards. The camera pans, zooms and turns to frame each board.
+In setStage, use layers:[...] to replace the background layers or preset:"snow-mountains" to fill them from a landscape or platformer preset.
 On a website give page (the page whose sections are the stops). design read shows the stage's kind, theme or environment, objects, and stops with their items, boards or views.`
 
 const TOPICS: GuideTopic[] = [
@@ -761,7 +873,7 @@ const STAGE_OPS: DesignOpGroup = {
   schemas: STAGE_OP_SCHEMAS,
   accepts: (doc) => doc.kind === 'deck' || doc.kind === 'video' || doc.kind === 'site',
   refusal: 'this op works on a deck, a video or a website only (kind deck, video or site)',
-  apply: (doc, op) => applyStageOp(doc, op as StageOp),
+  apply: (doc, op, context) => applyStageOp(doc, op as StageOp, context.stagePresets),
   describe,
   notes: ['The continuous stage: recipes per kind in guide stage-recipes.'],
   topics: TOPICS,

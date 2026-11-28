@@ -13,9 +13,13 @@ import type { StageFrame, StageKindModule, StageLayer } from '../kind'
 import type { Track } from '../track'
 import { spaceNeedsGl } from './needs'
 import { hasField, paintSpace } from './paint'
-import { rememberSpace, spacePlanes } from './planes'
+import { rememberSpace, spacePlanes, spaceUnitPx } from './planes'
+import { boardShape, shapeBox } from '../board-shape'
 import type { BodyMaps } from './scenery'
 import type { SpaceGl } from './webgl'
+import { layersPart } from '../layers/hook'
+import type { PlacedLayer } from '../layers/place'
+import { hasBackdrop, spaceLayerMatrices, spaceLayers } from './back'
 
 const loadDraw = () => import('../../lightfield/draw').then((m) => m.drawField)
 
@@ -36,6 +40,12 @@ export function setSpaceGl(load: LoadGl, maps?: LoadMaps): void {
 
 const asSpace = (stage: Stage): SpaceStage => (stage.kind === 'space' ? stage : { kind: 'space' })
 
+/** the stage the 3D scene draws: under background layers, no sky dome (the layers are the sky) */
+const glStage = (stage: SpaceStage): SpaceStage =>
+  stage.layers?.length && stage.environment?.sky
+    ? { ...stage, environment: { ...stage.environment, sky: undefined } }
+    : stage
+
 /** a still at most this many px a side is a thumbnail: drawn in the light mode */
 const LIGHT_STILL = 640
 /** the other boards an edit-mode picture shows at most (light: 2) */
@@ -54,12 +64,31 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
   const boards = doc.createElement('div')
   boards.style.cssText = `${FILL};overflow:hidden`
   boards.setAttribute('aria-hidden', 'true')
-  host.append(canvas, glBox, boards)
+  // the background layers (12.3): the backdrop under the field, the other back ones over it,
+  // the front ones over the boards' cards; only where the layers' code is (the hook)
+  const part = layersPart()
+  const layerBoxes = part ? [part.layerBox(doc), part.layerBox(doc), part.layerBox(doc)] : []
+  if (part) host.append(layerBoxes[0]!, canvas, layerBoxes[1]!, glBox, boards, layerBoxes[2]!)
+  else host.append(canvas, glBox, boards)
   let space = asSpace(stage)
+  let backLayers: { draw(t: number): void } | null = null
+  const buildLayers = () => {
+    if (!part) return
+    const placed = spaceLayers(space, current)
+    part.fillLayerBoxes(layerBoxes, part.spaceGroups(placed), current)
+    const stage = space
+    const track = current
+    backLayers = part.bindLayers(
+      host,
+      placed,
+      part.perT(placed, (t) => spaceLayerMatrices(stage, track, placed, t, { light: frame.light })),
+    )
+  }
   let gl: SpaceGl | null = null
   let glStarting: Promise<void> | null = null
   let current = track
   rememberSpace(current, space)
+  buildLayers()
   let draw: Awaited<ReturnType<typeof loadDraw>> | null = null
   let lastT: number | null = null
   let faces: StageFaces | null = null
@@ -75,18 +104,22 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
   }
   size(frame.width, frame.height)
 
+  /** a direct jump's view of the track while one plays (11.1) */
+  let jump: Track | undefined
   const paint = () => {
     if (gone || lastT === null) return
     const ctx = canvas.getContext('2d') as Ctx2D | null
     if (ctx) {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       if (draw && hasField(space))
-        paintSpace(draw, ctx, space, current, lastT, canvas.width, canvas.height, {
+        paintSpace(draw, ctx, space, jump ?? current, lastT, canvas.width, canvas.height, {
           light: frame.light,
+          noSky: hasBackdrop(space),
         })
     }
-    gl?.draw(lastT, { still: frame.reduced })
+    gl?.draw(lastT, { still: frame.reduced, jump })
     placeBoards()
+    backLayers?.draw(lastT)
   }
 
   /** start (or drop) the WebGL part as the stage needs it */
@@ -96,11 +129,11 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
       gl = null
       return Promise.resolve()
     }
-    if (gl) return gl.update(space, current).then(paint)
+    if (gl) return gl.update(glStage(space), current).then(paint)
     const gl3d = loadGl
     glStarting ??= Promise.all([gl3d(), frame.assets ?? loadMaps()])
       .then(([m, maps]) =>
-        m.spaceGl(glBox, space, current, frame, {
+        m.spaceGl(glBox, glStage(space), current, frame, {
           pixelRatio: frame.light ? 1 : Math.min(2, doc.defaultView?.devicePixelRatio ?? 1),
           light: frame.light,
           maps,
@@ -119,7 +152,34 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
 
   /** edit mode: the other boards in view as pictures, where the show would lay them out */
   const placeBoards = () => {
-    const shown: HTMLImageElement[] = []
+    const shown: HTMLElement[] = []
+    // the boards' cards, where a stop sets a shape (9.1), behind their slides
+    if (lastT !== null)
+      for (const shot of spacePlanes(current, lastT, space)) {
+        // a camera stop has no board: no card, as shape none (11.2)
+        const own = current.stops[shot.index]?.stop
+        const shape = own?.camera ? 'none' : boardShape(own?.shape, true)
+        if (shape === 'none') continue
+        const { width, height } = shapeBox(shape, frame.width, frame.height)
+        const card = doc.createElement('div')
+        card.dataset.boardCard = shape
+        const radius =
+          shape === 'circle' ? '50%' : shape === 'rect' ? '0' : `${24 * spaceUnitPx(current)}px`
+        Object.assign(card.style, {
+          position: 'absolute',
+          left: `${(frame.width - width) / 2}px`,
+          top: `${(frame.height - height) / 2}px`,
+          width: `${width}px`,
+          height: `${height}px`,
+          background: '#fff',
+          borderRadius: radius,
+          transformOrigin: '50% 50%',
+          transform: shot.transform,
+          opacity: String(shot.opacity),
+          zIndex: String(2 * shot.z - 1),
+        })
+        shown.push(card)
+      }
     if (frame.mode === 'edit' && faces && lastT !== null) {
       const here = Math.round(lastT)
       const shots = spacePlanes(current, lastT, space)
@@ -134,7 +194,7 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
         img.alt = ''
         img.style.cssText =
           `position:absolute;left:0;top:0;width:${frame.width}px;height:${frame.height}px;` +
-          `transform-origin:50% 50%;transform:${shot.transform};opacity:${shot.opacity};z-index:${shot.z}`
+          `transform-origin:50% 50%;transform:${shot.transform};opacity:${shot.opacity};z-index:${2 * shot.z}`
         shown.push(img)
       }
     }
@@ -166,8 +226,9 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
 
   const layer: StageLayer = {
     ready,
-    draw(t) {
+    draw(t, _moving, jumpView) {
       lastT = frame.reduced ? Math.round(t) : t
+      jump = frame.reduced ? undefined : jumpView
       paint()
     },
     resize(width, height) {
@@ -179,6 +240,7 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
       space = asSpace(next)
       current = nextTrack
       rememberSpace(current, space)
+      buildLayers()
       paint()
       void syncGl()
     },
@@ -189,6 +251,7 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
       canvas.remove()
       glBox.remove()
       boards.remove()
+      for (const svg of layerBoxes) svg.remove()
     },
   }
   onStageFaces(layer, (next) => {
@@ -216,13 +279,30 @@ async function still(
       ? new OffscreenCanvas(px.width, px.height)
       : Object.assign(document.createElement('canvas'), px)
   const ctx = canvas.getContext('2d') as Ctx2D
-  paintSpace(draw, ctx, space, track, t, px.width, px.height, { light })
+  // the background layers (12.3): the backdrop, the field, the other back ones, the 3D scene, the front ones
+  const placed = spaceLayers(space, track)
+  const mats = spaceLayerMatrices(space, track, placed, t, { light })
+  const layersOf = async (keep: (p: PlacedLayer) => boolean) => {
+    const at = placed.flatMap((p, i) => (keep(p) ? [i] : []))
+    const k = px.width / track.width
+    // `placed` is empty without the layers' code
+    return layersPart()?.drawLayers(
+      ctx as CanvasRenderingContext2D,
+      at.map((i) => placed[i]!),
+      at.map((i) => mats[i]!),
+      k,
+      track.height,
+    )
+  }
+  await layersOf((p) => p.depth === 0)
+  paintSpace(draw, ctx, space, track, t, px.width, px.height, { light, noSky: hasBackdrop(space) })
+  await layersOf((p) => p.depth > 0 && !p.front)
   if (spaceNeedsGl(space) && loadGl && typeof document !== 'undefined') {
     // the 3D scene drawn once off the page, over the field
     const box = document.createElement('div')
     try {
       const [m, maps] = await Promise.all([loadGl(), loadMaps()])
-      const gl = await m.spaceGl(box, space, track, px, { pixelRatio: 1, light, maps })
+      const gl = await m.spaceGl(box, glStage(space), track, px, { pixelRatio: 1, light, maps })
       gl.draw(t)
       ctx.drawImage(gl.canvas, 0, 0, px.width, px.height)
       gl.dispose()
@@ -230,6 +310,18 @@ async function still(
       // no WebGL here: the field alone
     }
   }
+  // at a stop, its board's card fills the frame (a circle's passes its corners, 9.1)
+  const at = Math.round(t)
+  const stop = track.stops[at]?.stop
+  const shape = Math.abs(t - at) < 1e-6 && !stop?.camera ? boardShape(stop?.shape, true) : 'none'
+  if (shape !== 'none') {
+    ctx.fillStyle = '#fff'
+    ctx.beginPath()
+    const r = shape === 'rounded' ? 24 * (px.height / 1080) : 0
+    ctx.roundRect(0, 0, px.width, px.height, r)
+    ctx.fill()
+  }
+  await layersOf((p) => p.front)
   return 'toDataURL' in canvas
     ? canvas.toDataURL('image/png')
     : blobToDataUrl(await canvas.convertToBlob({ type: 'image/png' }))

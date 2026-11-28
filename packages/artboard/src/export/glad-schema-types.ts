@@ -72,7 +72,9 @@ const runStyle: Fields = {
   letterSpacing: finite,
   baseline,
   textTransform,
-  href: { anyOf: [pattern(/^page:[\w-]+$/), linkUrl] },
+  href: {
+    anyOf: [pattern(/^page:[\w-]+$/), pattern(/^show:(first|last|next|previous)$/), linkUrl],
+  },
   highlight: color,
 }
 const paragraphs = list(

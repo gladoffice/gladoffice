@@ -3,5 +3,8 @@
 // kind driven by the stage runtime, one self-contained module (built by ./asset.ts).
 import { kind } from '../road/index'
 import { startStage } from './runtime'
+import { linkedLayers } from '../layers/hook'
 
-startStage(kind, undefined, 'road')
+// the background layers ride the scroll timeline where there is one (12.6), when the page runs
+// js/stage-layers.js before this runtime
+startStage(kind, linkedLayers, 'road')

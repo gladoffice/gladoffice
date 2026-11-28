@@ -30,11 +30,18 @@ const loaders: Record<StageKind, () => Promise<{ kind: StageKindModule }>> = {
 
 const loaded = new Map<StageKind, Promise<StageKindModule>>()
 
-/** the kind's module, imported once */
+/** the background layers' code, which the kinds take from the hook (12.3) */
+let layers: Promise<void> | null = null
+export const loadLayers = (): Promise<void> =>
+  (layers ??= Promise.all([import('./layers/part'), import('./layers/hook')]).then(([part, hook]) =>
+    hook.setLayersPart(part),
+  ))
+
+/** the kind's module, imported once, with the background layers' code */
 export function loadStageKind(kind: StageKind): Promise<StageKindModule> {
   let module = loaded.get(kind)
   if (!module) {
-    module = loaders[kind]().then((m) => m.kind)
+    module = Promise.all([loaders[kind](), loadLayers()]).then(([m]) => m.kind)
     loaded.set(kind, module)
   }
   return module

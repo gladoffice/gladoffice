@@ -215,7 +215,16 @@ const DECK_RUNTIME = `
     var a = e.target.closest && e.target.closest('a');
     if (a) {
       var href = a.getAttribute('href') || '';
-      if (href.charAt(0) === '#') { e.preventDefault(); show(+href.slice(1) - 1, 'forward'); }
+      // a slide link (#n) or a slide step (#first, #last, #next, #previous)
+      var step = href.slice(1);
+      if (href.charAt(0) === '#') {
+        e.preventDefault();
+        if (step === 'first') show(0, 'forward');
+        else if (step === 'last') show(slides.length - 1, 'back');
+        else if (step === 'next') show(index + 1, 'forward');
+        else if (step === 'previous') show(index - 1, 'back');
+        else show(+step - 1, 'forward');
+      }
       return;
     }
     if (e.clientX < innerWidth * 0.3) prev(); else next();

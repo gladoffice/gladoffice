@@ -35,22 +35,25 @@ interface StageStop {
   posterOf?: string // model: the pose key the poster was drawn for; another key: stale
   bend?: number // road: the billboard's sideways place, -1 … 1 of the road's half width; absent 0
   rise?: number // road: the billboard's height above the course's start, units, -3000 … 3000; absent 0
+  camera?: true // a camera stop: a framing with no board of its own (11.2)
+  reveal?: true // zoom reveal: the stop's content fades in as the camera arrives (11.3)
 }
 
 interface StageBase {
   kind: StageKind
   stops?: Record<string, StageStop> // by stop id; ids that are no longer stops are dropped on save
   seed?: number // for anything seeded (scattered props, dust); absent: the document's motion seed
+  layers?: StageBackLayer[] // the background layers, back to front, at most 12 (section 12)
+  assets?: Record<string, string> // library asset id → its SVG, every asset the stage draws (self-contained)
 }
 
 interface StripStage extends StageBase {
   kind: 'strip'
-  theme: string // a terrain theme (`stage/strip/themes.ts`): sky, far, mid and near layers, ground tiles
+  theme: string // a terrain theme (`stage/strip/themes.ts`): its ground, pieces, lane props and heroes
   ground?: number // the ground line, a share of the frame's height from the top, 0.5–0.95; absent 0.84
   scale?: number // page px per art pixel of pixel assets, a whole number 2–8; absent 4
   hero?: StripHero | null // a rigged character; absent: the theme's; null: none
   items?: StripItem[] // at most 400
-  assets?: Record<string, string> // library asset id → its SVG, every asset the stage draws (self-contained)
 }
 
 interface StripHero {
@@ -170,8 +173,7 @@ fourth, in **eased** progress.
 - **Slides:** `t` is the slide index plus the transition's progress: going from stop `a` to
   stop `b` over `moveDuration(track, a, b)` ms, `t = a + (b − a) · ease(elapsed / duration)`
   (`moveT`). Going back plays the same move backwards (`t` falls). A jump of more than one
-  stop (a slide number typed, Home, End, a link) is one move straight over the distance with
-  the arriving stop's duration and ease, at most 1.6 times its duration.
+  stop (a slide number typed, Home, End, a link, a board clicked) is section 11.1.
 - **Websites:** `t` is scroll progress over the page's sections (`scrollT`): with `top[i]`
   the scroll position at which section `i`'s top reaches the viewport's top (clamped to the
   page's scroll range), `t = i + (scroll − top[i]) / (top[i+1] − top[i])` between two
@@ -455,14 +457,20 @@ level, a website on its pages` (`packages/templates/src/stage-validate.test.ts`)
 - **World.** x in frame px; stop i's frame spans `[at[i], at[i] + width]`, `at[0] = 0`,
   `at[i] = at[i−1] + gap[i]`. The world runs from `−width` to `at[last] + 2 · width`, so
   nothing ends in view. The camera's frame at `t` starts at `worldAt(t)`.
-- **Layers and parallax.** `sky` (fixed), `far` (moves at 0.15 of the camera), `mid` (0.45),
-  `near` (1: the ground, the tiles, the items, the hero's lane) and `front` (1.25, props
-  only, never over the middle half of the frame's height). A theme gives each layer its
-  pieces: wrap-x tiles repeated across, pieces scattered from the stage's seed.
+- **Layers and parallax.** The scenery behind and in front of the lane is the stage's
+  background layers (section 12): a layer at depth `d` moves at `d` of the camera, so the old
+  fixed layers are depths: `sky` 0, `far` 0.15, `mid` 0.45, `near` 1, `front` 1.25. The
+  **lane** stays the strip's own: `near` (1: the ground, the tiles, the items, the theme's
+  lane pieces scattered on the ground, the hero) and the props an item puts in `far`, `mid` or
+  `front` (`front` never over the middle half of the frame's height). Layers of depth 1 or
+  less draw behind the lane, deeper ones in front of it; in a strip a layer aligned to the
+  bottom stands on the ground line. A theme is a **preset** (12.4): choosing it fills the
+  layers with its sky, backdrop, bands and scattered pieces, and replaces the layers there were.
 - **Themes are matched sets** (coordinator, 2026-11-25): the hero and the world always share
   one style family; a vector hero never stands on pixel tiles. A theme is data
   (`stage/strip/themes.ts`): its style, its library asset ids per layer and role, the sky
-  gradient, its default hero and the heroes it allows (the hero picker offers only those).
+  gradient and bands as a layer preset, its default hero and the heroes it allows (the hero
+  picker offers only those).
   At least four in Alpha (each theme lists its heroes: all eleven pixel characters, or twelve
   `humanoid-v1` side views of its vector style):
   - **pixel** themes from the library's pixel platformer set (`tiles-pf-*`, `objects-pf-*`,
@@ -927,7 +935,7 @@ Engine (`packages/artboard/src/stage/*.test.ts`):
 - `the track puts each stop at the sum of the gaps before it, with each kind's defaults`
 - `a new slide is a stop at once and a deleted one takes its stop and items with it`
 - `moveT eases t from one stop to the next over the arriving stop's duration and back`
-- `a jump of several stops is one move at most 1.6 times the arriving duration`
+- jumps of several stops: 11.5
 - `scrollT maps a page's scroll to t over its sections' tops`
 - `reduced motion cuts: t goes straight to the arriving stop`
 - `sanitizeStage clamps numbers, drops stray stops, foreign assets and outside references`
@@ -1044,6 +1052,7 @@ interface StageStop {
   board?: SpacePose // where the stop's slide stands; absent: 9.2
   view?: SpaceView // the camera at rest here; absent: framing the board (9.2)
   globe?: { lat: number; lon: number; alt?: number; name?: string } // a stop over the globe (9.5)
+  shape?: BoardShape // the board's card (10.1, Board shapes); absent 'none': no card, as before
 }
 
 interface SpaceObject {
@@ -1095,6 +1104,11 @@ interface SpaceStage extends StageBase {
 }
 ```
 
+- **Board shapes** (owner, 2026-11-28): a space board has no card unless its stop sets `shape`
+  (`rounded`, `rect` or `circle`): then the space layer draws a white card of that shape
+  (10.1, Board shapes) where the board stands, behind its slide, in every live mode, and a
+  still at a stop draws that stop's card (mid-move stills draw no cards in Alpha, as they
+  draw no other boards); `none` draws none and an unknown name draws rounded.
 - **Fields every 3D stage needs are here now** (owner, 2026-11-27): later work (a 3D
   decoration element, lights, more bodies) adds fields; none changes meaning. No `.glad`
   minor bump: `stage` was added in schema 6 minor 0, still unreleased.
@@ -1379,7 +1393,10 @@ interface CanvasBoard {
   rotation?: number // degrees, -180 … 180; absent 0
   scale?: number // of the frame's size, 0.05–20; absent 1
   fill?: string // this board's card colour (CSS); absent: the stage's `card.fill`
+  shape?: BoardShape // absent: 'rounded' (the stage's `card`)
 }
+
+type BoardShape = 'rounded' | 'rect' | 'circle' | 'none' // a name: an unknown one is kept and drawn 'rounded'
 
 interface CanvasDecoration {
   element: Element // an ordinary element (types.ts), its x, y, width, height and rotation in plane units
@@ -1410,6 +1427,20 @@ interface CanvasStage extends StageBase {
   `tools/stage-check.ts` as for the other kinds.
 - Slides keep their own fill in the file, but on a canvas deck the board's card is what
   shows (`fill` per board): the plane covers the frame, as a strip's sky does.
+- **Board shapes** (owner, 2026-11-28; `stage/board-shape.ts`, shared with space): a board's
+  `shape` overrides the global `card` for that board (`card: null` hides only the boards
+  that set no shape). `rounded` is today's card (the `card` radius); `rect` has square
+  corners; `circle` is the circle through the frame's corners (diameter the frame's
+  diagonal × scale, centred on the board), so the slide, unchanged and unscaled, is the
+  rectangle inscribed in the circle: what the slide shows at rest is exactly what Page mode
+  edits, and the circle shows round the slide whenever the camera is farther out (in flight,
+  the overview map, a scrolled website); `none` draws no card: the board only says what
+  the camera frames (to zoom into part of a picture lying on the plane). The camera, the
+  planes and the track ignore the shape. Every output draws the shape: the live layer, the
+  stills (so PNG, PDF, video and the website's stills), the website runtime, the PowerPoint
+  plane picture. Acceptance (`stage/canvas/paint.test.ts`, `stage/space/layer.test.ts`):
+  `a board's shape overrides the card: rounded, rect, circle through the frame's corners and none`,
+  `a space board draws a card only when its stop sets a shape`.
 
 ### 10.2 Defaults and the track
 
@@ -1489,13 +1520,14 @@ desktop's wide one). The runtime: `js/stage-canvas.js`, at most **8 KiB** (Brotl
 
 The stage ops (6) take the canvas:
 
-| Op                | Canvas fields                                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `setStage`        | `kind: 'canvas'`, `plane?`, `card?`, `depth?`; the boards and decorations are kept while the kind stays             |
-| `setStageStop`    | `board?` (`{ x, y, rotation?, scale?, fill? }`, `null` clears it: the default place), with `duration?`, `ease?`     |
-| `addStageItem`    | `element` (an element, as `addElement` takes it), `lift?`; its id is the element's (one is made when absent)        |
-| `setStageItem`    | `id`, `element?` (fields merged into the decoration's element: x, y, width, height, rotation, text, fill…), `lift?` |
-| `removeStageItem` | `id`                                                                                                                |
+| Op                | Canvas fields                                                                                                                                                                          |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setStage`        | `kind: 'canvas'`, `plane?`, `card?`, `depth?`; the boards and decorations are kept while the kind stays                                                                                |
+| `setStageStop`    | `board?` (`{ x, y, rotation?, scale?, fill?, shape? }`, `null` clears it: the default place), with `duration?`, `ease?`                                                                |
+| `arrangeBoards`   | `stops` (two or more stop ids), `mode` (`align`, `distribute`, `circle`), `align?` (`left`, `centerH`, `right`, `top`, `centerV`, `bottom`), `axis?` (`h`, `v`), `center?` (a stop id) | arranges the boards (10.8, Arranging boards), one undo step |
+| `addStageItem`    | `element` (an element, as `addElement` takes it), `lift?`; its id is the element's (one is made when absent)                                                                           |
+| `setStageItem`    | `id`, `element?` (fields merged into the decoration's element: x, y, width, height, rotation, text, fill…), `lift?`                                                                    |
+| `removeStageItem` | `id`                                                                                                                                                                                   |
 
 `design read` lists the boards (place, turn, scale) and the decorations (type, box, lift).
 
@@ -1519,6 +1551,32 @@ The stage ops (6) take the canvas:
   (templates and AI set them).
 - The ribbon's markers are evenly spaced (as a model's); the transition chip sets duration
   and ease.
+- **Board shape** (owner, 2026-11-28): the board panel (the selected board's section of the
+  side panel) has one **Shape** choice: Rounded, Rectangle, Circle, None (`shape`, one undo
+  step). The same choice shows in the space panel's Board section.
+- **Arranging boards** (owner, 2026-11-28; `stage/canvas/arrange.ts`, pure). Shift+click on the
+  overview map adds a board to the selection or takes it out (the selection is the map's,
+  never saved). With two or more boards selected, the panel shows the design editor's Align
+  (left, centre, right, top, middle, bottom) and Distribute (horizontally, vertically)
+  commands and one more beside them, **Arrange in a circle**; each is one undo step:
+  - align and distribute act on the boards' boxes on the plane (each the board's frame ×
+    its scale, turned boxes by their bounds), by the design editor's own `alignElements` and
+    `distributeElements` run over those boxes (to the box round the selection; distribute
+    needs three), and move only the boards' centres;
+  - **in a circle**: the boards are spaced evenly on a circle round the centre of their box,
+    starting at the top and going clockwise in stop order; the radius is the least that keeps
+    neighbours from overlapping (adjacent centres at least the larger of two boards'
+    diagonals apart, plus 10 %) and no less than the box's half diagonal. When one board is
+    clearly the largest (its scale at least 1.5 times every other's), or `center` names one,
+    that board stays at the centre and the others orbit it, the radius also clearing its
+    diagonal.
+  - Acceptance (`stage/canvas/arrange.test.ts`): `aligning boards moves their boxes as the
+design editor aligns elements`, `distributing three boards spaces their boxes evenly`,
+    `arranging in a circle spaces the boards from the top clockwise without overlap`, `the
+clearly largest board stays at the centre and the others orbit it`; (`agent/stage-ops.test.ts`)
+    `arrangeBoards aligns, distributes and circles the boards in one undo step`;
+    (`components/stage/canvas/Panel.test.ts`) `with two boards selected the panel offers align,
+distribute and arrange in a circle`.
 
 ### 10.9 Acceptance
 
@@ -1543,3 +1601,346 @@ E2E: `a canvas deck plays in Present: the camera frames the next board`
 (`e2e/web/canvas-site-stage.spec.ts`, with the website template on its own branch).
 Templates: `presentation-spare-cuff-repair-tag`, `presentation-brindlewash-penny-ferry` and
 `website-common-rafter`.
+
+## 11. Every kind: jumps, camera stops, zoom reveal, boards in view
+
+Owner decisions, 2026-11-28 (Alpha). Shared by every kind; a kind adds only what it says
+here. A sixth kind (`fixed`, being built on its own branch) hooks in as 11.1 says.
+
+### 11.1 Jumps
+
+A **jump** is a move of more than one stop: a slide number typed and Enter, Home, End, a
+link (to a chosen slide or a slide step, editors/design-editing.md, Slide links), a board
+clicked (11.4), Last Viewed, a zoom. Every jump plays a real move; going back plays it in
+reverse (time reversed, as 2.1). Decks without a stage keep their page transition; websites
+and videos are continuous already and do not change. Reduced motion cuts, as every move.
+
+- **Two ways, by kind** (`jumpWay(kind)`, `stage/driver.ts`):
+  - **direct** (`model`, `space`, `fixed`): the camera goes straight from the leaving stop's
+    state to the arriving one's, past nothing between. The host plays the jump on the
+    track's **jump view** (`jumpTrack(track, from, to)`, `stage/track.ts`: the same stops,
+    `jump: { from, to }`), so the driver still runs from `from` to `to` and every plane keeps
+    its stop index; a kind reads the move it is in with `span(track, t)` (`stage/kind.ts`:
+    `{ a, b, u }`, on a jump view `a = from`, `b = to`, `u = (t − from) / (to − from)`),
+    and the layer gets the jump as `draw(t, moving, jump)`. The model: the leaving pose to the
+    arriving pose by the arriving stop's motion, the turn by the shortest slerp, the slides
+    cross-fading (`model` planes). The space: the eye and the target straight between the two
+    stops' views, with a **rise**: the eye backs away from what it looks at and up by
+    `min(0.35 · d, 8 · D) · sin(π u)` (`d` the distance between the two eyes, `D` the rest
+    distance; half of it up), so a long jump sees the world on its way; the fov and roll as
+    a move's; two city stops over the same globe fly its great circle (9.3); the objects
+    travel from their pose at the leaving stop to the arriving one's; the light field's
+    travel goes straight between the two places. A `fixed` kind tweens its state straight
+    from `from` to `to` by `u` (its draw and planes read `span`).
+  - **in sequence** (`strip`, `road`, `canvas`): the camera passes every stop between, as one
+    run: the strip's hero walks and jumps every item on the way, the road drives along the
+    road, the canvas passes over the boards between (10.3, a zoom-out bump on each segment).
+    The driver crosses the stops' indices; nothing of the kind changes.
+- **Time** (`moveDuration`, `moveT`): a jump never lasts longer than **2.5 s**
+  (`JUMP_MAX`). Direct, and the canvas: one move of the arriving stop's duration × 1.6, at
+  most 2.5 s, eased by its ease (the canvas's rule of 10.3 kept). Strip and road: the moves
+  on the way keep their order and their shares: the run lasts the sum of their durations,
+  at most 2.5 s (each move compressed by the same factor), its progress eased once by the
+  arriving stop's ease (it leaves and arrives smoothly and does not stop at the stops between)
+  and spent over the moves in proportion to their own durations.
+- **Where:** the show (`StageShow.move`), the presenter view and the audience window, Preview
+  transition, and an exported deck's runtime (`gladoffice:slide`) all go through
+  `playStageMove`, which picks the jump view and the time; nothing else plays moves.
+- **Keys** stay PowerPoint's (design-slide-tools.md, Slide show): a number and Enter, Home
+  and End, the wheel; they and links already go through the show's one `go`, so every one of
+  them jumps with the stage. No new key.
+- **For the `fixed` kind** (its branch): add `'fixed'` to `DIRECT_JUMP` in `stage/driver.ts`
+  (or nothing, it is already listed by name); read the move with `span(track, t)` in
+  `draw` and `planes` instead of `between` and `t − a`; nothing else.
+
+### 11.2 Camera stops
+
+A **camera stop** is a stop with no board of its own, only a framing of the camera: back to
+the overview between topics (without a copy of a board), a detail of a picture or a
+decoration, a pause that frames two topics. Data: `StageStop.camera?: true`.
+
+- **In the deck** a camera stop is a slide like any other (in the rail, the sorter, the
+  ribbon, hidden or not, reordered, linked to, a number to type), made with no content of its
+  own; its thumbnail is the stage's still at its stop (2.3). Whatever the author still puts
+  on it shows over the stage, as any slide's content.
+- **Canvas:** the stop's `boards[id]` is the camera's frame (its place, turn and size), and
+  nothing is drawn for it: no card, no plane, no picture in the map but a dashed frame. A
+  camera stop without a frame frames the **overview**: the box of every other board (their
+  turned corners), 5 % margin, turn 0. Boards after it that have no place of their own lie
+  below the last board, not below the camera stop (10.2). PowerPoint: its slide is the
+  plane picture under its camera with Morph, as every slide's (10.6).
+- **Space:** the stop's `view` is the camera; no board stands for it and no plane shows. A
+  camera stop without a view frames the overview: looking at the centre of every other
+  board, from above its front (the eye along `(0, 0.5, 1)`, normalised) at the distance that
+  fits the farthest board's corner in the fov. A camera stop with a `globe` is a city stop
+  without a board. Boards after it without a place stand ahead of the last board.
+- **Strip, model, road:** the flag changes nothing; a slide with no content is already a
+  camera stop there (the strip's hero walks to it, the model takes its pose, the road stops
+  before an empty billboard).
+- **Websites:** a section with no content is a scroll stop; nothing else. **Video:** a scene
+  with no content. **Phone stills, PNG, PDF:** the stage's still at the stop.
+- **The editor** (canvas, Stage mode): the overview map's **Add camera stop here** adds a
+  slide after the current one, with no content (no layout placeholders), as a camera stop
+  whose frame is what the map shows (one undo step); the map draws it as a dashed frame the
+  board handles move, scale and turn (one undo step a drag). The 3D space (owner, 2026-11-28):
+  the panel's **Add camera stop here** (the same words) adds the same empty slide as a camera
+  stop whose `view` is the editor's view (the orbit view, else the current stop's), one undo
+  step; the orbit view draws no board for a camera stop, only its camera's marker, which the
+  camera gizmo moves, and the panel's map has no dot for it (its Board section is hidden). The
+  ops: `setStageStop` takes `camera` (`true`, or `null` to clear). Acceptance
+  (`components/stage/space/Panel.test.ts`): `Add camera stop here adds an empty slide seeing
+the editor view, one undo step`.
+
+### 11.3 Zoom reveal
+
+A per-stop option: `StageStop.reveal?: true`. With it, that stop's slide content is hidden
+while the camera is far from the stop and fades in as the camera comes to it, driven by the
+camera's place, never by a clock.
+
+- **What reveals:** every element of the slide (a website: of the section) except those that
+  stay: by default an element whose `role` is `title` or `heading`, or whose `placeholder` is
+  `title`, `heading` or `heading2`, stays visible; an element's own `reveal` (`true`: it
+  reveals; `false`: it stays) overrides the default (the ops' `setElement` takes it; no UI in
+  Alpha). The fill and the stage itself always show.
+- **How much** (`revealAt(track, t, i)`, `stage/reveal.ts`, pure): with `d` the camera's
+  distance to stop i in the driver's own units (`|t − i|`: the driver is the camera's place
+  along its path in every kind, so in a canvas or a space it is the zoom and the distance, on
+  a road or a strip the approach), the content shows `1 − smoothstep(0.1, 0.5, d)`: whole
+  within a tenth of a move of the stop, gone from half a move away. In a direct jump (11.1)
+  `d` is measured on the jump (`1 − u` for the arriving stop, `u` for the leaving one) and
+  a stop between is far (0). A revealing element's opacity is its own × that.
+- **Where:** the show's planes (`StagePlanes`, a page drawn through `revealPage(page, r)`),
+  so the overview of a camera stop shows the other boards' titles and the rest fades in as
+  the camera arrives; at rest on its own stop a slide is whole. The editor's canvas and
+  Stage mode show everything (the author edits it). **Website:** the runtime sets each
+  revealing element's opacity from the scroll's `t` (the export marks them
+  `data-stage-reveal` with their own opacity); reduced motion: whole once the section is in
+  view. **Video:** follows the frame's `t` (the moving slides drawn as their kept part and
+  their revealing part at `r`). **Phone stills, PNG, PDF, print, thumbnails:** whole.
+  **PowerPoint:** each revealing element of a slide whose stop reveals gets an entrance
+  **Fade** "With Previous" first in the slide's timeline (an element that already has an
+  entrance effect keeps its own).
+- **UI:** one checkbox, **Zoom reveal**, in Stage mode's side panel under the kind's own
+  panel, for the current stop (every kind, every stop, the first included: the transition
+  chip belongs to the move arriving at a stop, so the first stop has none). One undo step.
+
+### 11.4 Boards in view
+
+- **At rest the show lays out the other stops' planes in view** (`planes(track, i)` without
+  stop i itself), not only during a move: on a canvas at every stop (a detail board lying on
+  an overview board shows on it), on the other kinds at a camera stop (a space's boards in a
+  row would otherwise show through the slide at rest). So a camera stop's overview shows the
+  boards' slides (with zoom reveal, their titles).
+- **A click on one of them flies there** (a jump, 11.1) when the current slide has no element
+  under the pointer; a click elsewhere moves on as before (a click on the current slide
+  advances). **Previous** (←, Page Up, P, Backspace, the wheel up) then comes back along the
+  boards visited by clicks, one at a time; any other move forgets that path. Escape still
+  ends the show (PowerPoint's). No overview key in Alpha.
+
+### 11.5 Acceptance
+
+`stage/*.test.ts` unless named:
+
+- `a direct jump goes straight from the leaving stop to the arriving one in at most 2.5 s` (`driver.test.ts`, `play.test.ts`)
+- `a strip or road jump plays the moves on the way in order, compressed to at most 2.5 s, and back in reverse` (`driver.test.ts`)
+- `a canvas jump passes over the boards between in one move at most 1.6 times the arriving duration` (`driver.test.ts`)
+- `a model jump slerps the shortest way from the leaving pose to the arriving one` (`model/motion.test.ts`)
+- `a space jump flies straight between the two views and rises on a long one` (`space/camera.test.ts`)
+- `a space jump moves the objects from the leaving pose to the arriving one` (`space/motion.test.ts`)
+- `a jump in the show plays one move on the jump view` (`components/show/StageShow.test.ts`)
+- `a canvas camera stop draws no card, frames its box, and frames the overview without one` (`canvas/camera.test.ts`)
+- `boards after a camera stop lie below the last board` (`canvas/camera.test.ts`)
+- `a space camera stop shows no board and frames the overview without a view` (`space/camera.test.ts`)
+- `Add camera stop here adds an empty slide framed as the map shows, one undo step` (`components/stage/canvas/Panel.test.ts`)
+- `zoom reveal hides a stop's content far from it and shows it whole at the stop; titles stay` (`reveal.test.ts`)
+- `zoom reveal measures a direct jump on the jump` (`reveal.test.ts`)
+- `the show draws the other boards in view at rest, revealing by the camera` (`components/show/StageShow.test.ts`)
+- `a click on another board in the show flies there and Previous comes back` (`dialogs/PresentMode.controls.test.ts`)
+- `a revealing element gets a fade entrance in PowerPoint` (`pptx.test.ts`)
+- `an exported website reveals a stop's content with the scroll` (`site/runtime.test.ts`)
+- `the Zoom reveal checkbox sets the stop's reveal in one undo step` (`components/stage/stage-mode.test.ts`)
+- E2E (`e2e/web/slides-stage.spec.ts`, Chromium): `typing a slide number on a stage deck flies there`, `a canvas camera stop shows the overview and a click flies to a board`
+
+## 12. Background layers
+
+Owner decision, 2026-11-28 (Alpha): every fly-through kind can have full-bleed **background
+layers** behind (and in front of) its content, each at a **depth** that sets how much it moves
+with the camera, so a flight shows depth. This generalises the platformer's five fixed
+layers (3.1): its themes are presets that fill these layers. Code: `stage/layers/` (pure but
+`dom.ts`), `components/stage/layers/` (the panel). Layers and decorations stay separate
+things: decorations (10.1) are objects placed on the plane, layers are full-bleed backgrounds.
+
+### 12.1 The model
+
+```ts
+interface StageBackLayer {
+  // its content, exactly one of:
+  src?: string // a picture: a PNG, JPEG or WebP data URL (uploaded, or a library picture inlined)
+  asset?: string // an SVG of the asset library: an id in the stage's `assets`
+  colors?: string[] // one colour, or 2–4 for a gradient from the top of the frame to its bottom
+  pieces?: { assets: string[]; every: number; height?: number; lift: [number, number] }
+  // ^ a theme's piece set: ids in `assets`, about one piece per `every` px across, scattered
+  //   from the stage's seed; `height` a share of the frame's height (pixel art at its scale);
+  //   `lift` the range of a piece's bottom above the aligned edge, shares of the frame's height
+  depth?: number // 0 = farthest, fixed like the sky; 1 = moves with the content; about 1.5 = foreground. 0–2; absent 0
+  repeat?: 'x' | 'y' | 'both' | 'none' // a picture's tiling; absent 'x'
+  align?: 'bottom' | 'top' | 'center' // the edge a picture or the pieces stand on; absent 'bottom'
+  height?: number // a picture's height, a share of the frame's height, 0.02–4; absent 1 (`none`: covering the frame)
+  lift?: number // a picture's shift up from its edge, a share of the frame's height, -1 … 1; absent 0
+  mirror?: boolean // every other copy mirrored, so copies meet without a seam
+  opacity?: number // 0–1; absent 1
+  drift?: number // the Fixed camera's slow drift, a share of the frame's width a second, -1 … 1; absent 0
+  name?: string // what the panel calls it (a preset's or a picture's name), at most 256 characters
+}
+```
+
+- **On every kind** (`StageBase.layers`, at most 12, back to front); their SVGs live in the
+  stage's `assets`, which every kind now has (the strip's moved there; the same gate,
+  `safeStageSvg`, 2 MB in all).
+- **The file.** `cleanLayers` (`stage/layers/sanitize.ts`, string tests only): numbers
+  clamped into their ranges; a `src` that is not a PNG, JPEG or WebP data URL is dropped, an
+  `asset` or a piece not in `assets` is dropped; colours are strings of at most 64 characters
+  without `url(`, `;`, `{` or `<`. **Unknown values are preserved** (format decision,
+  2026-11-27): an unknown `repeat` or `align` name is kept and drawn as its default, unknown
+  fields of a layer are kept as written, and a layer with none of the four contents is kept
+  verbatim and not drawn. The JSON Schema describes it. Templates: `tools/stage-check.ts`.
+- **Minimal:** a stage without `layers` draws no background layers: the other kinds as
+  before; a platformer then shows its lane over the page fill (choosing a theme fills the
+  layers, 3.1, and the three platformer templates carry theirs).
+
+### 12.2 Where a layer is (`stage/layers/place.ts`, pure)
+
+A layer is laid out once in **layer space**: the frame at the first stop at rest (`W × H`
+px, y down). A picture is `height × H` tall (its width by its aspect; pixel art at whole
+multiples of the stage's pixel scale, absent 4), its edge on the aligned edge (bottom:
+the frame's bottom, in a strip the ground line; top: the frame's top; center: the frame's
+middle) moved up by `lift × H`, repeated across (`x`), down (`y`), both, or once (`none`,
+centred; without `height` it covers the frame, as a backdrop). Colours fill the layer, the
+gradient from the frame's top to its bottom and its end colours beyond. Pieces stand with
+their bottoms `lift` above the aligned edge, across. Tiles and pieces are made over the
+**coverage**: what the frame can show of the layer over the whole track (the frame mapped
+back through the layer's matrix at every stop and halfway between, plus a tenth), so nothing
+ends in view.
+
+Each kind gives the layer's **matrix at t**, a 2D affine map from layer space to the frame:
+
+- **Platformer:** `translate(−d × camX, 0)` (camX 0 at the first stop), the old layer shifts.
+- **2D canvas:** with `c` the camera's centre, `z` its zoom and `r` its turn, and `c0`,
+  `z0`, `r0` the first stop's: scale `s = (z / z0)^d`, turned by `−d × (r − r0)`, moved by
+  `−d × (c − c0) × unitPx × z0 × s` (turned into the screen), about the frame's centre. So a
+  far layer barely changes, depth 1 moves exactly with the plane, a near one pans and zooms
+  more. The plane's lean (10.3, depth) applies to the layers as to the plane: the layers' box
+  is under the same `perspective() rotateX() rotateY()`.
+- **3D space, road, 3D object (the space engine):** depth 0 is the backdrop: it stands, as
+  the sky. A layer of depth `d > 0` is a large **billboard** at distance `L = D / d` in front
+  of the first stop's eye (`D` the rest distance, 9.1), facing it, `L / D` times the frame's
+  size so at the first stop it fills the frame. It keeps its distance as the camera travels
+  forward (along the first stop's line of sight: it is never passed) and stays in the world
+  sideways and up and down, so it shifts by `d` of what the boards shift: farther ones less,
+  a foreground (`d > 1`) more; the camera's turns move it as everything else. Drawn through its
+  corners as a 2D matrix (as the video draws turned planes); a billboard behind the camera
+  draws nothing. The 3D object's camera is fixed: its layers stand.
+- **Fixed camera** (`fixed`, its own branch): the layers stand; a layer with `drift` slides
+  sideways by `drift × W` a second, wrapping (`driftMatrix(layer, seconds, frame)`, the hook
+  that kind calls with its own clock).
+- **The light mode** (2.6; phones, thumbnails) and **reduced motion:** every layer stands
+  (its matrix at the first stop), so a phone draws them once; reduced motion cuts as the kind
+  does.
+- **Lift and depth share one mapping** (`stage/layers/depth.ts`): a canvas decoration lifted
+  by `lift` units moves (under depth, 10.3) as a layer of depth `depthOfLift(lift) =
+2160 / (2160 − lift)` (2160 units the canvas perspective, twice the frame's height), and
+  `liftOfDepth` is its inverse; the panel's slider and the decorations' lift read the same
+  function, so a layer and a decoration at one depth show the same parallax.
+
+### 12.3 Drawing (`stage/layers/svg.ts`, `dom.ts`)
+
+- **SVG**, every picture an `<image>` (pixel art `image-rendering: pixelated`), the strip's
+  own piece markup reused (`stage/strip/render.ts`). One `<g>` per layer with its matrix.
+- **Order:** the layers of depth 1 or less behind the kind's content, in their order; deeper
+  ones in front of it, in their order. Platformer: behind and in front of the lane (3.1).
+  Canvas: over the plane's colour and under the cards, and over the decorations. Space
+  engine: the backdrop and the back billboards over the light field (whose sky and background
+  the backdrop replaces when there is a depth-0 layer) and under the 3D scene (whose sky dome
+  is left out while there are layers), the front ones over the boards' cards. Everything is
+  under the slides, as every stage layer is (2.3).
+- **The live layer** writes each `<g>`'s matrix on every draw; nothing is laid out again.
+- **Stills:** the strip's and the canvas's SVG stills include the layers; the space engine's
+  PNG stills draw them on the still's canvas through the same matrices.
+- **Loaded only with layers** (coordinator, 2026-11-28: budgets, lazy first): the kinds take
+  the layers' code (`stage/layers/part.ts`: layout, SVG, DOM, 2D drawing, the scroll rules)
+  from a tiny hook (`stage/layers/hook.ts`); without it a kind draws no layers. The editor
+  registers it with the kinds (`loadStageKind`, and the PowerPoint export of a stage with
+  layers). An exported page writes it as its own runtime, `js/stage-layers.js` (≤ 8 KiB
+  Brotli; inlined in a single file), only when its stage has layers, and runs it before its
+  kind's runtime, which finds it on the global object; so a runtime of a stage without layers
+  carries none of it. The platformer always has layers and carries its code itself.
+  Acceptance (`stage/site/export.test.ts`): `the layers runtime is written only for a stage
+with layers, before its kind`.
+
+### 12.4 Presets (`stage/layers/presets.ts`, data)
+
+A preset fills several layers at once (it replaces the layers there were) and copies the SVGs
+they draw into `assets`. Alpha's: **Snow mountains**, **Meadow**, **City**, **Starry sky**
+(each a sky gradient and the asset library's `layer-back`, `layer-mid` and `layer-front`
+landscape of that subject in `flat-cut`, at depths 0, 0.2, 0.5 and 1.3), and the
+Platformer's themes **Meadow (pixel)**, **Cave**, **Park**, **Toytown**: each theme's sky (0),
+backdrop (0), far band (0.15), mid band (0.45), its far and mid pieces (0.15, 0.45) and its
+front pieces (1.25), with the theme's own heights and lifts. The theme's lane pieces (its
+`near` scatter, kept off steps and gaps) stay the strip's (3.1). The three platformer
+templates are migrated to layers and keep their look (rendered before and after).
+Acceptance (`stage/layers/presets.test.ts`): `a platformer theme's preset draws its old
+layers at their old factors`, `every preset's assets exist in the library and share one style`.
+
+### 12.5 The editor (Stage mode)
+
+One **Background layers** panel (`components/stage/layers/Panel.svelte`), the same section in
+every kind's side panel (owner-approved UI, 2026-11-28; nothing else visible):
+
+- a row per layer, back to front: a thumbnail, a **far ↔ near** slider (depth 0–1.5), drag
+  to reorder (and Alt+↑/↓ on a focused row), and remove;
+- **+ Add layer**: a picture (from the asset library's search, or a file), a gradient (two
+  colours) or theme pieces (a platformer theme's piece set);
+- **Presets**: the list of 12.4, filling the layers.
+
+Every change is one undo step; while a slider is dragged the canvas previews the parallax
+live: the stage is drawn at the move from the current stop to the next, at its middle,
+without an undo step, and the release writes the depth (one undo step).
+
+### 12.6 Outputs
+
+| Output                     | The layers                                                                                                                                                                                                                                                                        |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Present, presenter, HTML   | the live layer's (12.3)                                                                                                                                                                                                                                                           |
+| Website                    | CSS scroll-driven: each layer's `<g>` animates on the `scroll(root block)` timeline, keyframes at each section's offset and seven between it and the next (the layer's matrix there), as the strip's lane (2.5); without scroll timelines the runtime draws them; no layout by JS |
+| Phones, the light mode     | a static still: the layers stand                                                                                                                                                                                                                                                  |
+| Video                      | follows t: the kind's still at each frame's t includes the layers                                                                                                                                                                                                                 |
+| PNG, JPEG, PDF, print, SVG | in each stop's still                                                                                                                                                                                                                                                              |
+| PowerPoint                 | flattened into each slide's background picture (the stop's still; a canvas: the plane's colour and the layers at the stop, under the Morph plane picture); the notice (5) names the layers' parallax                                                                              |
+
+### 12.7 AI, the CLI and MCP
+
+`setStage` takes `layers?` (the array, replacing the layers; `null` removes them) and
+`preset?` (a preset id of 12.4, filling the layers and copying its assets on the CLI too).
+`design read` lists the layers (content kind, depth, repeat, align). The stage recipes
+mention them.
+
+### 12.8 Acceptance
+
+`stage/layers/*.test.ts` unless named:
+
+- `cleanLayers clamps numbers, drops pictures and assets it cannot draw and keeps unknown values`
+- `a picture layer is laid out by its height, edge, lift and repeat over the coverage`
+- `a strip layer at depth d moves at d of the camera`
+- `a canvas layer pans by d of the camera and scales by its zoom to the power d`
+- `a decoration's lift and a layer's depth share one mapping and the same parallax`
+- `a space layer is a billboard at D over d that is never passed and shifts by d sideways`
+- `in the light mode every layer stands`
+- `the fixed camera's drift slides a layer and wraps`
+- `layers of depth one or less draw behind the content and deeper ones in front`
+- `a strip's and a canvas's still include the layers` (the space engine's PNG stills draw them
+  through `drawLayers`, checked in the visual pass)
+- `layers ride the scroll timeline in an exported website` (`stage/site/scroll-css.test.ts`)
+- `setStage sets layers and a preset in one undo step` (`agent/stage-ops.test.ts`)
+- `the panel adds, reorders, removes and sets the depth of a layer, one undo step each`
+  (`components/stage/layers/Panel.test.ts`)
+- `a stage's layers save to .glad and open as they were` (`stage/glad.test.ts`)
