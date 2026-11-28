@@ -3,5 +3,7 @@
 // kind driven by the stage runtime, one self-contained module (built by ./asset.ts).
 import { kind } from '../road/index'
 import { startStage } from './runtime'
+import { layersScrollCss } from './scroll-css'
 
-startStage(kind, undefined, 'road')
+// the background layers ride the scroll timeline where there is one (11.6)
+startStage(kind, layersScrollCss, 'road')

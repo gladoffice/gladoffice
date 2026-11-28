@@ -1,13 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import {
-    AlignCenterHorizontal,
-    AlignCenterVertical,
-    AlignEndHorizontal,
-    AlignEndVertical,
     AlignHorizontalDistributeCenter,
-    AlignStartHorizontal,
-    AlignStartVertical,
     AlignVerticalDistributeCenter,
     Blend,
     ChevronDown,
@@ -23,7 +17,7 @@
     Trash2,
     Ungroup,
   } from 'lucide'
-  import { editor, type AlignOp, type ReorderOp } from '../../store/editorStore.svelte'
+  import { editor, type ReorderOp } from '../../store/editorStore.svelte'
   import { ui } from '../uiState.svelte'
   import type {
     ImageElement,
@@ -56,6 +50,7 @@
   import { isResult } from '../../calc/model'
   import { assetGroupOf } from '../../utils/assetGroup'
   import { GHOST_BTN } from './shared'
+  import { ALIGN_BUTTONS } from './align-buttons'
   import { preview } from '../responsive/preview.svelte'
   import { keepsItsGroup, writeLayout } from '../responsive/actions'
   import FrameControls from '../responsive/FrameControls.svelte'
@@ -86,15 +81,6 @@
     id: string,
     patch: { x?: number; y?: number; width?: number; height?: number },
   ) => (preview.bp === 'desktop' ? editor.updateElements([id], patch) : writeLayout(id, patch))
-
-  const ALIGN_BUTTONS: { op: AlignOp; label: string; icon: typeof Copy }[] = [
-    { op: 'left', label: 'Align left', icon: AlignStartVertical },
-    { op: 'centerH', label: 'Align center', icon: AlignCenterVertical },
-    { op: 'right', label: 'Align right', icon: AlignEndVertical },
-    { op: 'top', label: 'Align top', icon: AlignStartHorizontal },
-    { op: 'centerV', label: 'Align middle', icon: AlignCenterHorizontal },
-    { op: 'bottom', label: 'Align bottom', icon: AlignEndHorizontal },
-  ]
 
   const ORDER_BUTTONS: { op: ReorderOp; label: string; icon: typeof Copy }[] = [
     { op: 'front', label: 'Bring to front', icon: ChevronsUp },

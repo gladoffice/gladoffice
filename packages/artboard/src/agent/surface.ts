@@ -1066,6 +1066,15 @@ export function createArtboardAgentSurface(
               return rejected({ applied: false, failure: read.failure }, 'Design edit rejected')
             context = read
           }
+          // a stage's layer preset copies its SVGs from the asset library (slides-stage.md 11.7)
+          if ((input.ops as { preset?: unknown }[]).some((op) => op?.preset !== undefined)) {
+            const [{ prepareStagePresets }, { readAsset }] = await Promise.all([
+              import('./stage-ops'),
+              import('../components/stage/strip/library'),
+            ])
+            const stagePresets = await prepareStagePresets(input.ops as unknown[], readAsset)
+            if (stagePresets) context = { ...context, stagePresets }
+          }
           let outcome: ReturnType<typeof applyDesignOpsInPlace> = { records: [] }
           let sectioned: Sectioned[] = []
           let next: ArtboardDocument

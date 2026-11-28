@@ -22,6 +22,14 @@ const TRANSITION = { strip: 'push', road: 'zoom', model: 'fade', space: 'fade' }
  * only what this stage uses
  */
 export function stagePptxLosses(stage: Stage): MessageKey[] {
+  const own = kindLosses(stage)
+  // the background layers are flattened into each slide's background (11.6)
+  const moving = stage.layers?.some((l) => (l.depth ?? 0) > 0)
+  const layers = 'the parallax layers|stage pptx loss' as const
+  return moving && stage.kind !== 'model' && !own.includes(layers) ? [...own, layers] : own
+}
+
+function kindLosses(stage: Stage): MessageKey[] {
   switch (stage.kind) {
     case 'strip':
       return ["the hero's walk and jumps|stage pptx loss", 'the parallax layers|stage pptx loss']

@@ -1,17 +1,25 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter } from 'lucide'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { t } from '../../../i18n'
   import { editor } from '../../../store/editorStore.svelte'
   import type { CanvasElement } from '../../../types'
+  import type { BoardShape, CanvasBoard } from '../../../types-stage'
   import { stageStops, type StageTarget } from '../../../stage/edit'
   import { stageTrack } from '../../../stage/track'
+  import { arrangeBoards } from '../../../stage/canvas/arrange'
+  import { canvasBoards } from '../../../stage/canvas/camera'
   import {
     addCanvasDecoration,
     canvasOf,
     removeCanvasDecoration,
+    setCanvasBoard,
     setCanvasDecoration,
   } from '../../../stage/canvas/edit'
   import { createImage, createShape, createText } from '../../../utils/factory'
+  import { ALIGN_BUTTONS } from '../../toolbar/align-buttons'
+  import IconBtn from '../../ui/IconBtn.svelte'
   import { pickedPlace } from './map'
   import { onPlane } from './place'
   import { canvasMap } from './state.svelte'
@@ -25,7 +33,11 @@
   let { target, stop }: { target: StageTarget; stop: string | undefined } = $props()
 
   const canvas = $derived(canvasOf(editor.doc, target))
+  const track = $derived(canvas && stageTrack(canvas, stageStops(editor.doc, target), editor.doc))
   const deck = $derived(target.page === undefined)
+  const boardId = $derived(
+    canvasMap.pick && 'board' in canvasMap.pick ? canvasMap.pick.board : stop,
+  )
   const picked = $derived.by(() => {
     const pick = canvasMap.pick
     return pick && 'decoration' in pick
@@ -39,8 +51,7 @@
 
   /** the current board's centre on the plane, units */
   function here() {
-    if (!canvas || !stop) return { x: 0, y: 0 }
-    const track = stageTrack(canvas, stageStops(editor.doc, target), editor.doc)
+    if (!canvas || !track || !stop) return { x: 0, y: 0 }
     return pickedPlace(canvas, track, { board: stop }) ?? { x: 0, y: 0 }
   }
 
@@ -57,6 +68,7 @@
       if (s) addCanvasDecoration(s, { element: el })
     })
     canvasMap.pick = { decoration: el.id }
+    canvasMap.boards = []
   }
 
   const addShape = () => add(createShape({ width: 320, height: 320 }))
@@ -84,8 +96,7 @@
 
   /** the slide's selected elements onto the plane, where they stand on its board */
   function moveToPlane() {
-    if (!canvas || !stop || !selected.length) return
-    const track = stageTrack(canvas, stageStops(editor.doc, target), editor.doc)
+    if (!canvas || !track || !stop || !selected.length) return
     const board = pickedPlace(canvas, track, { board: stop })
     if (!board) return
     const ids = new Set(selected.map((e) => e.id))
@@ -138,6 +149,32 @@
       else delete stage.depth
     })
   }
+
+  function arrange(
+    mode: Parameters<typeof arrangeBoards>[3],
+    opts: Parameters<typeof arrangeBoards>[4],
+  ) {
+    if (!track) return
+    editor.mapDocument((d) => {
+      const s = canvasOf(d, target)
+      if (s) arrangeBoards(s, track, canvasMap.boards, mode, opts)
+    })
+  }
+
+  function setShape(id: string, shape: BoardShape) {
+    if (!track) return
+    editor.mapDocument((d) => {
+      const s = canvasOf(d, target)
+      if (!s) return
+      const index = track.stops.findIndex((stop) => stop.id === id)
+      const place = s.boards?.[id] ?? canvasBoards(s, track)[index]
+      if (!place) return
+      const board: CanvasBoard = { ...place }
+      if (shape === 'rounded') delete board.shape
+      else board.shape = shape
+      setCanvasBoard(s, id, board)
+    })
+  }
 </script>
 
 <Map {target} />
@@ -148,6 +185,60 @@
   data-stop={stop}
   data-page={target.page}
 >
+  {#if boardId && canvas}
+    {@const id = boardId}
+    <label class="row shape">
+      <span>{t('Shape|stage board')}</span>
+      <select
+        class="artboard-select"
+        data-board-shape
+        value={canvas.boards?.[id]?.shape ?? 'rounded'}
+        onchange={(e) => setShape(id, e.currentTarget.value)}
+      >
+        <option value="rounded">{t('Rounded|board shape')}</option>
+        <option value="rect">{t('Rectangle|board shape')}</option>
+        <option value="circle">{t('Circle|board shape')}</option>
+        <option value="none">{t('None|board shape')}</option>
+      </select>
+    </label>
+  {/if}
+  {#if canvasMap.boards.length >= 2}
+    <section class="arrange">
+      <div class="section">{t('Align')}</div>
+      <div class="adds">
+        {#each ALIGN_BUTTONS as b (b.op)}
+          <IconBtn label={t(b.label)} onclick={() => arrange('align', { align: b.op })}>
+            <Icon icon={b.icon} size={15} />
+          </IconBtn>
+        {/each}
+      </div>
+      {#if canvasMap.boards.length >= 3}
+        <div class="adds">
+          <button
+            type="button"
+            class="artboard-btn-ghost distribute"
+            title={t('Distribute horizontally')}
+            onclick={() => arrange('distribute', { axis: 'h' })}
+          >
+            <Icon icon={AlignHorizontalDistributeCenter} size={13} />
+            {t('Distribute H')}
+          </button>
+          <button
+            type="button"
+            class="artboard-btn-ghost distribute"
+            title={t('Distribute vertically')}
+            onclick={() => arrange('distribute', { axis: 'v' })}
+          >
+            <Icon icon={AlignVerticalDistributeCenter} size={13} />
+            {t('Distribute V')}
+          </button>
+        </div>
+      {/if}
+      <button type="button" class="artboard-btn-ghost" onclick={() => arrange('circle', {})}>
+        {t('Arrange in a circle|canvas boards')}
+      </button>
+    </section>
+  {/if}
   <div class="section">{t('Decorations|canvas stage')}</div>
   <div class="adds">
     <button type="button" class="artboard-btn-ghost" data-canvas-add="shape" onclick={addShape}
@@ -243,6 +334,20 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
+  }
+  .arrange {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.375rem;
+  }
+  .distribute {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .shape {
+    justify-content: space-between;
   }
   .text {
     border: 1px solid var(--color-ink-200);

@@ -29,6 +29,7 @@ export interface Board {
   rotation: number
   scale: number
   fill?: string
+  shape?: string
 }
 
 export interface Camera {
@@ -81,6 +82,7 @@ export function canvasBoards(stage: CanvasStage, track: Track): Board[] {
         rotation: own.rotation ?? 0,
         scale: own.scale ?? 1,
         ...(own.fill ? { fill: own.fill } : {}),
+        ...(own.shape ? { shape: own.shape } : {}),
       })
     else if (prev) out.push({ x: prev.x, y: prev.y + BOARD_STEP, rotation: 0, scale: 1 })
     else

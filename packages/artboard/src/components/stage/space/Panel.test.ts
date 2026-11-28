@@ -113,6 +113,29 @@ describe('3D space panel', () => {
     expect(editor.past.length).toBe(past + 2)
   })
 
+  it('the Board Shape choice sets the current stop and None clears it, one undo step each', async () => {
+    const { getByRole } = panel()
+    const select = getByRole('combobox', { name: 'Shape' }) as HTMLSelectElement
+    expect([...select.options].map((option) => option.text)).toEqual([
+      'Rounded',
+      'Rectangle',
+      'Circle',
+      'None',
+    ])
+    expect(select.value).toBe('none')
+
+    const past = editor.past.length
+    await fireEvent.change(select, { target: { value: 'circle' } })
+    expect(space().stops!.b).toEqual({ duration: 2200, shape: 'circle' })
+    expect(editor.past.length).toBe(past + 1)
+
+    await fireEvent.change(select, { target: { value: 'none' } })
+    expect(space().stops!.b).toEqual({ duration: 2200 })
+    expect(editor.past.length).toBe(past + 2)
+    flushSync(() => editor.undo())
+    expect(select.value).toBe('circle')
+  })
+
   it('Frame the board clears the view', async () => {
     const { getByRole } = panel()
     const input = getByRole('textbox', { name: 'Eye x' }) as HTMLInputElement

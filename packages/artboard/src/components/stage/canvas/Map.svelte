@@ -54,7 +54,8 @@
   const cam = $derived(
     held ?? (stage && track && size ? mapCamera(stage, track, size, canvasMap.view) : null),
   )
-  const nodes = $derived(stage && track ? canvasNodes(stage, track) : [])
+  // every board, a board without a card (shape none) as its outline
+  const nodes = $derived(stage && track ? canvasNodes(stage, track, { every: true }) : [])
   const current = $derived(
     target.page === undefined
       ? refs.findIndex((r) => r.id === editor.page.id)
@@ -142,6 +143,17 @@
     let base: Drag['base'] = null
     if (pick) {
       canvasMap.pick = pick
+      if (mode === 'move') {
+        if ('board' in pick) {
+          const id = pick.board
+          const { boards } = canvasMap
+          canvasMap.boards = !e.shiftKey
+            ? [id]
+            : boards.includes(id)
+              ? boards.filter((board) => board !== id)
+              : [...boards, id]
+        } else canvasMap.boards = []
+      }
       go(pick)
       base = pickedPlace(stage, track, pick)
       const el =
@@ -149,7 +161,10 @@
           ? stage.decorations?.find((d) => d.element.id === pick.decoration)?.element
           : undefined
       if (base && el) base = { ...base, width: el.width, height: el.height }
-    } else canvasMap.pick = null
+    } else {
+      canvasMap.pick = null
+      canvasMap.boards = []
+    }
     drag = {
       mode,
       pick,
@@ -282,19 +297,33 @@
       <div
         class="node"
         class:card={!!box.card}
+        class:bare={box.card?.shape === 'none'}
         class:current={box.card?.index === current}
+        class:selected={box.card && canvasMap.boards.includes(refs[box.card.index]!.id)}
         data-canvas-node={box.key}
         style:width="{box.width}px"
         style:height="{box.height}px"
         style:transform={matrix(box)}
-        style:background={box.card?.fill}
+        style:background={box.card?.shape === 'none' ? undefined : box.card?.fill}
         style:border-radius={box.card ? `${box.card.radius}px` : undefined}
         onpointerdown={(e) => start(e, 'move', pickOf(box))}
         role="presentation"
       >
         {#if box.card}
           {#await face(box.card.index) then src}
-            {#if src}<img {src} alt="" draggable="false" />{/if}
+            {#if src && box.card.shape === 'circle' && track}
+              <!-- a circle's slide is the frame inscribed in it -->
+              {@const d = Math.hypot(track.width, track.height)}
+              <img
+                {src}
+                alt=""
+                draggable="false"
+                style:left="{(50 * (d - track.width)) / d}%"
+                style:top="{(50 * (d - track.height)) / d}%"
+                style:width="{(100 * track.width) / d}%"
+                style:height="{(100 * track.height) / d}%"
+              />
+            {:else if src}<img {src} alt="" draggable="false" />{/if}
           {/await}
         {:else if box.decoration}
           {@html markup(box.decoration, box)}
@@ -357,7 +386,15 @@
     overflow: hidden;
     box-shadow: var(--shadow-menu);
   }
+  /* a board without a card: only what the camera frames */
+  .node.bare {
+    box-shadow: none;
+    outline: 2px dashed var(--color-brand-400);
+  }
   .node.current {
+    outline: 3px solid var(--color-brand-400);
+  }
+  .node.selected {
     outline: 3px solid var(--color-brand-600);
   }
   .node img {

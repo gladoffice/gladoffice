@@ -20,7 +20,7 @@ export interface StripBand {
 
 /** pieces scattered over a layer from the stage's seed */
 export interface StripScatter {
-  layer: 'far' | 'mid' | 'near' | 'front'
+  layer: 'far' | 'mid' | 'front'
   assets: string[]
   /** about one piece per this many px of the layer */
   every: number
@@ -64,7 +64,10 @@ export interface StripTheme {
   backdrop?: string
   far?: StripBand
   mid?: StripBand
+  /** the background layers' scattered pieces (its preset, 11.4) */
   scatter: StripScatter[]
+  /** the lane's pieces on the ground, kept off steps and gaps (the strip's own, 3.1) */
+  lane: Omit<StripScatter, 'layer'>[]
   ground: StripGround
   /** the pieces each role draws; the first is the role's default */
   pieces: Record<Exclude<StripRole, 'step' | 'gap'>, string[]>
@@ -103,9 +106,9 @@ export const STRIP_THEMES: StripTheme[] = [
     backdrop: 'buildings-pf-backdrop-sky-day-pixel',
     far: { asset: 'buildings-pf-backdrop-hills-far-pixel', lift: 0.02 },
     mid: { asset: 'buildings-pf-backdrop-hills-near-pixel', lift: -0.01 },
-    scatter: [
+    scatter: [],
+    lane: [
       {
-        layer: 'near',
         assets: ['tiles-pf-fence-wood-pixel', 'objects-pf-sign-arrow-right-pixel'],
         every: 2600,
         lift: [0, 0],
@@ -152,13 +155,8 @@ export const STRIP_THEMES: StripTheme[] = [
         every: 900,
         lift: [0.12, 0.3],
       },
-      {
-        layer: 'near',
-        assets: ['objects-pf-gem-blue-pixel'],
-        every: 3000,
-        lift: [0, 0],
-      },
     ],
+    lane: [{ assets: ['objects-pf-gem-blue-pixel'], every: 3000, lift: [0, 0] }],
     ground: {
       kind: 'tiles',
       top: ['tiles-pf-stone-top-left-pixel', 'tiles-pf-stone-top-right-pixel'],
@@ -203,18 +201,19 @@ export const STRIP_THEMES: StripTheme[] = [
         lift: [0.33, 0.38],
       },
       {
-        layer: 'near',
-        assets: ['nature-grass-tuft-flat-cut', 'nature-mushroom-flat-cut', 'nature-bush-flat-cut'],
-        every: 900,
-        height: 0.06,
-        lift: [-0.005, -0.005],
-      },
-      {
         layer: 'front',
         assets: ['nature-grass-tuft-flat-cut'],
         every: 1400,
         height: 0.07,
         lift: [-0.13, -0.11],
+      },
+    ],
+    lane: [
+      {
+        assets: ['nature-grass-tuft-flat-cut', 'nature-mushroom-flat-cut', 'nature-bush-flat-cut'],
+        every: 900,
+        height: 0.06,
+        lift: [-0.005, -0.005],
       },
     ],
     ground: { kind: 'band', fill: '#3d725f', edge: '#8fb873', edgeWidth: 0.022, deep: '#2f5d4d' },
@@ -265,9 +264,8 @@ export const STRIP_THEMES: StripTheme[] = [
       lift: -0.105,
       mirror: true,
     },
-    scatter: [
+    lane: [
       {
-        layer: 'near',
         assets: [
           'nature-mushroom-rounded-cartoon',
           'nature-flower-bed-rounded-cartoon',
@@ -277,6 +275,8 @@ export const STRIP_THEMES: StripTheme[] = [
         height: 0.06,
         lift: [-0.005, -0.005],
       },
+    ],
+    scatter: [
       {
         layer: 'front',
         assets: ['nature-hedge-rounded-cartoon'],
@@ -347,7 +347,7 @@ export function themeAssetIds(theme: StripTheme): string[] {
     theme.backdrop,
     theme.far?.asset,
     theme.mid?.asset,
-    ...theme.scatter.flatMap((s) => s.assets),
+    ...[...theme.scatter, ...theme.lane].flatMap((s) => s.assets),
     ...(theme.ground.kind === 'tiles'
       ? [...theme.ground.top, theme.ground.fill, theme.ground.left, theme.ground.right]
       : []),

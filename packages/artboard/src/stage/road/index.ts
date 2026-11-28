@@ -14,7 +14,11 @@ import type { RoadStage, Stage } from '../../types-stage'
 import type { StageFrame, StageKindModule, StageLayer } from '../kind'
 import type { Track } from '../track'
 import { rememberStage } from './camera'
-import { roadPlanes } from './space'
+import { roadLayers, roadPlanes } from './space'
+import { drawLayers } from '../layers/canvas2d'
+import { bindLayers, fillLayerBoxes, layerBox, perT, spaceGroups } from '../layers/dom'
+import type { PlacedLayer } from '../layers/place'
+import { hasBackdrop } from '../space/back'
 import { onStageFaces, type StageFaces } from '../faces'
 import { facesAhead, paintRoad, type FacePicture } from './paint'
 
@@ -31,10 +35,23 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
   const canvas = doc.createElement('canvas')
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
   canvas.setAttribute('aria-hidden', 'true')
-  host.append(canvas)
+  // the background layers (11.3): the backdrop under the scenery, the others over it
+  const boxes = [layerBox(doc), layerBox(doc), layerBox(doc)]
+  host.append(boxes[0]!, canvas, boxes[1]!, boxes[2]!)
   let road = asRoad(stage)
   let current = track
   rememberStage(current, road)
+  let backLayers: ReturnType<typeof bindLayers> | null = null
+  const buildLayers = () => {
+    const { placed, at } = roadLayers(current, road)
+    fillLayerBoxes(boxes, spaceGroups(placed), current)
+    backLayers = bindLayers(
+      host,
+      placed,
+      perT(placed, (t) => at(t, frame.light)),
+    )
+  }
+  buildLayers()
   let draw: Awaited<ReturnType<typeof loadDraw>> | null = null
   let lastT: number | null = null
   let faces: StageFaces | null = null
@@ -63,7 +80,9 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
     paintRoad(draw, ctx, road, current, lastT, canvas.width, canvas.height, {
       light: frame.light,
       faces: shown,
+      noSky: hasBackdrop(road),
     })
+    backLayers?.draw(lastT)
   }
 
   /** ask the host for stop i's picture, then draw again */
@@ -111,11 +130,13 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
       road = asRoad(next)
       current = nextTrack
       rememberStage(current, road)
+      buildLayers()
       paint()
     },
     destroy() {
       gone = true
       canvas.remove()
+      for (const box of boxes) box.remove()
     },
   }
   onStageFaces(layer, (next) => {
@@ -139,16 +160,34 @@ async function paintStill(
   const draw = await loadDraw()
   const px = pictureSize(size)
   const light = Math.max(size.width, size.height) <= LIGHT_STILL
-  if (typeof OffscreenCanvas !== 'undefined') {
-    const canvas = new OffscreenCanvas(px.width, px.height)
-    paintRoad(draw, canvas.getContext('2d')!, road, track, t, px.width, px.height, { light })
-    return blobToDataUrl(await canvas.convertToBlob({ type: 'image/png' }))
+  const canvas =
+    typeof OffscreenCanvas !== 'undefined'
+      ? new OffscreenCanvas(px.width, px.height)
+      : Object.assign(document.createElement('canvas'), px)
+  const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
+  // the backdrop, the scenery, the other layers (11.3)
+  const { placed, at } = roadLayers(track, road)
+  const mats = at(t, light)
+  const k = px.width / track.width
+  const some = (keep: (p: PlacedLayer) => boolean) => {
+    const is = placed.flatMap((p, i) => (keep(p) ? [i] : []))
+    return drawLayers(
+      ctx,
+      is.map((i) => placed[i]!),
+      is.map((i) => mats[i]!),
+      k,
+      track.height,
+    )
   }
-  const canvas = document.createElement('canvas')
-  canvas.width = px.width
-  canvas.height = px.height
-  paintRoad(draw, canvas.getContext('2d')!, road, track, t, px.width, px.height, { light })
-  return canvas.toDataURL('image/png')
+  await some((p) => p.depth === 0)
+  paintRoad(draw, ctx as unknown as Ctx2D, road, track, t, px.width, px.height, {
+    light,
+    noSky: hasBackdrop(road),
+  })
+  await some((p) => p.depth > 0)
+  return 'toDataURL' in canvas
+    ? canvas.toDataURL('image/png')
+    : blobToDataUrl(await canvas.convertToBlob({ type: 'image/png' }))
 }
 
 export const kind: StageKindModule = {

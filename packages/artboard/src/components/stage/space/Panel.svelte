@@ -299,6 +299,23 @@
           (scale) => editStop(id, { board: { ...board, scale } }),
           0.01,
         )}
+        <label class="field-row">
+          <span>{t('Shape|stage board')}</span>
+          <select
+            class="artboard-select"
+            data-board-shape
+            value={own?.shape ?? 'none'}
+            onchange={(e) => {
+              const shape = e.currentTarget.value
+              editStop(id, { shape: shape === 'none' ? null : shape })
+            }}
+          >
+            <option value="rounded">{t('Rounded|board shape')}</option>
+            <option value="rect">{t('Rectangle|board shape')}</option>
+            <option value="circle">{t('Circle|board shape')}</option>
+            <option value="none">{t('None|board shape')}</option>
+          </select>
+        </label>
         <button type="button" disabled={!own?.board} onclick={() => editStop(id, { board: null })}>
           {t('Default place|3D space')}
         </button>

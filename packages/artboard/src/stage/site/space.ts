@@ -3,5 +3,7 @@
 // space kind without WebGL driven by the stage runtime, one self-contained module (./asset.ts).
 import { kind } from '../space/index'
 import { startStage } from './runtime'
+import { layersScrollCss } from './scroll-css'
 
-startStage(kind, undefined, 'space')
+// the background layers ride the scroll timeline where there is one (11.6)
+startStage(kind, layersScrollCss, 'space')

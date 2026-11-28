@@ -100,13 +100,40 @@ const stageStop = obj(
       ['lat', 'lon'],
       true,
     ),
+    shape: str,
   },
   [],
   true,
 )
+/** a background layer (docs/spec/slides-stage.md, 11.1); unknown fields are kept */
+const stageLayer = obj({
+  src: dataOr(/^data:image\/(png|jpeg|webp);base64,/, ['png', 'jpg', 'webp']),
+  asset: str,
+  colors: list({ ...str, maxLength: 64 }, { maxItems: 4 }),
+  pieces: obj(
+    {
+      assets: list(str),
+      every: range(20, 100_000),
+      height: range(0.005, 4),
+      lift: list(range(-2, 2), { minItems: 2, maxItems: 2 }),
+    },
+    ['assets', 'every', 'lift'],
+  ),
+  depth: range(0, 2),
+  repeat: str,
+  align: str,
+  height: range(0.02, 4),
+  lift: range(-1, 1),
+  mirror: bool,
+  opacity: range(0, 1),
+  drift: range(-1, 1),
+  name: stageName,
+})
 const stageBase = {
   stops: { type: 'object', additionalProperties: stageStop },
   seed: int(0, 2 ** 32 - 1),
+  layers: list(stageLayer, { maxItems: 12 }),
+  assets: { type: 'object', additionalProperties: pattern(/<svg[\s>]/) },
 }
 const stripItem = obj(
   {
@@ -207,7 +234,6 @@ export const STAGE: Schema = {
           ],
         },
         items: list(stripItem, { maxItems: 400 }),
-        assets: { type: 'object', additionalProperties: pattern(/<svg[\s>]/) },
       },
       ['kind', 'theme'],
       true,
@@ -255,7 +281,14 @@ export const STAGE: Schema = {
         boards: {
           type: 'object',
           additionalProperties: obj(
-            { x: at(1e6), y: at(1e6), rotation: at(180), scale: range(0.05, 20), fill: str },
+            {
+              x: at(1e6),
+              y: at(1e6),
+              rotation: at(180),
+              scale: range(0.05, 20),
+              fill: str,
+              shape: str,
+            },
             ['x', 'y'],
           ),
         },

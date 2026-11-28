@@ -1092,8 +1092,9 @@ interface SpaceStage extends StageBase {
 
 - **Board shapes** (owner, 2026-11-28): a space board has no card unless its stop sets `shape`
   (`rounded`, `rect` or `circle`): then the space layer draws a white card of that shape
-  (10.1, Board shapes) where the board stands, behind its slide, in every mode and in the
-  stills; `none` and an unknown name draw none.
+  (10.1, Board shapes) where the board stands, behind its slide, in every live mode, and a
+  still at a stop draws that stop's card (mid-move stills draw no cards in Alpha, as they
+  draw no other boards); `none` draws none and an unknown name draws rounded.
 - **Fields every 3D stage needs are here now** (owner, 2026-11-27): later work (a 3D
   decoration element, lights, more bodies) adds fields; none changes meaning. No `.glad`
   minor bump: `stage` was added in schema 6 minor 0, still unreleased.
@@ -1469,14 +1470,14 @@ desktop's wide one). The runtime: `js/stage-canvas.js`, at most **8 KiB** (Brotl
 
 The stage ops (6) take the canvas:
 
-| Op                | Canvas fields                                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `setStage`        | `kind: 'canvas'`, `plane?`, `card?`, `depth?`; the boards and decorations are kept while the kind stays             |
-| `setStageStop`    | `board?` (`{ x, y, rotation?, scale?, fill?, shape? }`, `null` clears it: the default place), with `duration?`, `ease?` |
+| Op                | Canvas fields                                                                                                                                                                          |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setStage`        | `kind: 'canvas'`, `plane?`, `card?`, `depth?`; the boards and decorations are kept while the kind stays                                                                                |
+| `setStageStop`    | `board?` (`{ x, y, rotation?, scale?, fill?, shape? }`, `null` clears it: the default place), with `duration?`, `ease?`                                                                |
 | `arrangeBoards`   | `stops` (two or more stop ids), `mode` (`align`, `distribute`, `circle`), `align?` (`left`, `centerH`, `right`, `top`, `centerV`, `bottom`), `axis?` (`h`, `v`), `center?` (a stop id) | arranges the boards (10.8, Arranging boards), one undo step |
-| `addStageItem`    | `element` (an element, as `addElement` takes it), `lift?`; its id is the element's (one is made when absent)        |
-| `setStageItem`    | `id`, `element?` (fields merged into the decoration's element: x, y, width, height, rotation, text, fill…), `lift?` |
-| `removeStageItem` | `id`                                                                                                                |
+| `addStageItem`    | `element` (an element, as `addElement` takes it), `lift?`; its id is the element's (one is made when absent)                                                                           |
+| `setStageItem`    | `id`, `element?` (fields merged into the decoration's element: x, y, width, height, rotation, text, fill…), `lift?`                                                                    |
+| `removeStageItem` | `id`                                                                                                                                                                                   |
 
 `design read` lists the boards (place, turn, scale) and the decorations (type, box, lift).
 
@@ -1594,7 +1595,9 @@ interface StageBackLayer {
   2026-11-27): an unknown `repeat` or `align` name is kept and drawn as its default, unknown
   fields of a layer are kept as written, and a layer with none of the four contents is kept
   verbatim and not drawn. The JSON Schema describes it. Templates: `tools/stage-check.ts`.
-- **Minimal:** a stage without `layers` draws as before (the strip: see 3.1).
+- **Minimal:** a stage without `layers` draws no background layers: the other kinds as
+  before; a platformer then shows its lane over the page fill (choosing a theme fills the
+  layers, 3.1, and the three platformer templates carry theirs).
 
 ### 11.2 Where a layer is (`stage/layers/place.ts`, pure)
 
@@ -1686,14 +1689,14 @@ without an undo step, and the release writes the depth (one undo step).
 
 ### 11.6 Outputs
 
-| Output                     | The layers                                                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Present, presenter, HTML   | the live layer's (11.3)                                                                                       |
+| Output                     | The layers                                                                                                                                                                                                                                                                        |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Present, presenter, HTML   | the live layer's (11.3)                                                                                                                                                                                                                                                           |
 | Website                    | CSS scroll-driven: each layer's `<g>` animates on the `scroll(root block)` timeline, keyframes at each section's offset and seven between it and the next (the layer's matrix there), as the strip's lane (2.5); without scroll timelines the runtime draws them; no layout by JS |
-| Phones, the light mode     | a static still: the layers stand                                                                              |
-| Video                      | follows t: the kind's still at each frame's t includes the layers                                             |
-| PNG, JPEG, PDF, print, SVG | in each stop's still                                                                                          |
-| PowerPoint                 | flattened into each slide's background picture (the stop's still; a canvas: the plane's colour and the layers at the stop, under the Morph plane picture); the notice (5) names the layers' parallax |
+| Phones, the light mode     | a static still: the layers stand                                                                                                                                                                                                                                                  |
+| Video                      | follows t: the kind's still at each frame's t includes the layers                                                                                                                                                                                                                 |
+| PNG, JPEG, PDF, print, SVG | in each stop's still                                                                                                                                                                                                                                                              |
+| PowerPoint                 | flattened into each slide's background picture (the stop's still; a canvas: the plane's colour and the layers at the stop, under the Morph plane picture); the notice (5) names the layers' parallax                                                                              |
 
 ### 11.7 AI, the CLI and MCP
 
@@ -1715,7 +1718,8 @@ mention them.
 - `in the light mode every layer stands`
 - `the fixed camera's drift slides a layer and wraps`
 - `layers of depth one or less draw behind the content and deeper ones in front`
-- `a strip, canvas and space still include the layers`
+- `a strip's and a canvas's still include the layers` (the space engine's PNG stills draw them
+  through `drawLayers`, checked in the visual pass)
 - `layers ride the scroll timeline in an exported website` (`stage/site/scroll-css.test.ts`)
 - `setStage sets layers and a preset in one undo step` (`agent/stage-ops.test.ts`)
 - `the panel adds, reorders, removes and sets the depth of a layer, one undo step each`

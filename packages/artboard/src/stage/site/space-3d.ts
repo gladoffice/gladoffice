@@ -5,6 +5,8 @@
 import { kind, setSpaceGl } from '../space/index'
 import * as gl from '../space/webgl'
 import { startStage } from './runtime'
+import { layersScrollCss } from './scroll-css'
 
 setSpaceGl(async () => gl)
-startStage(kind, undefined, 'space-3d')
+// the background layers ride the scroll timeline where there is one (11.6)
+startStage(kind, layersScrollCss, 'space-3d')

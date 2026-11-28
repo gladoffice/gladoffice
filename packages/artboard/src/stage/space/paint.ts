@@ -52,10 +52,12 @@ export function paintSpace(
   t: number,
   w: number,
   h: number,
-  opts: { light: boolean; make?: MakeCanvas },
+  opts: { light: boolean; make?: MakeCanvas; noSky?: boolean },
 ): void {
-  const field = spaceField(stage, track, t, opts.light)
-  if (!field) return
+  const own = spaceField(stage, track, t, opts.light)
+  if (!own) return
+  // under a backdrop layer the field keeps no sky or background of its own (11.3)
+  const field = opts.noSky ? { ...own, background: undefined } : own
   draw(ctx, field, sceneMs(t), w, h, opts.make)
   const theme = stage.environment?.theme
   if (!theme) return
@@ -79,7 +81,7 @@ export function paintSpace(
       h,
       { half: 960, ms: sceneMs(t), seed: stage.seed ?? 1, light: opts.light },
     )
-  } else if (!field.background) drawSky(ctx, { theme }, w, h)
+  } else if (!field.background && !opts.noSky) drawSky(ctx, { theme }, w, h)
   drawBand(ctx, { theme }, w, h)
   ctx.restore()
 }

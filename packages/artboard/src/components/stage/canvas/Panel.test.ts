@@ -37,6 +37,85 @@ afterEach(() => {
 })
 
 describe('the canvas panel', () => {
+  it('with two boards selected the panel offers align, distribute and arrange in a circle', async () => {
+    const { getByRole, queryByRole } = render(Panel, { props: { target: {}, stop: 'b' } })
+    const clickMap = async (node: Element, shiftKey = false) => {
+      await fireEvent.pointerDown(node, { button: 0, pointerId: 1, shiftKey })
+      await fireEvent.pointerUp(node, { pointerId: 1 })
+    }
+    const a = document.querySelector('[data-canvas-node="b:a"]')!
+    const b = document.querySelector('[data-canvas-node="b:b"]')!
+    await clickMap(a)
+    await clickMap(b, true)
+    expect(canvasMap.boards).toEqual(['a', 'b'])
+    expect(canvasMap.pick).toEqual({ board: 'b' })
+    expect(editor.pageIndex).toBe(1)
+    expect((getByRole('button', { name: 'Align left' }) as HTMLButtonElement).disabled).toBe(false)
+    expect(queryByRole('button', { name: 'Distribute H' })).toBeNull()
+
+    const past = editor.past.length
+    await fireEvent.click(getByRole('button', { name: 'Arrange in a circle' }))
+    expect(canvas().boards?.a).toMatchObject({ x: 2480, y: expect.any(Number) })
+    expect(canvas().boards?.a?.y).toBeLessThan(540)
+    expect(canvas().boards?.b?.y).toBeGreaterThan(540)
+    expect(editor.past.length).toBe(past + 1)
+    editor.undo()
+    expect(canvas().boards).toEqual({ b: { x: 4000, y: 540 } })
+
+    await clickMap(b, true)
+    expect(canvasMap.boards).toEqual(['a'])
+    expect(canvasMap.pick).toEqual({ board: 'b' })
+    await clickMap(b)
+    expect(canvasMap.boards).toEqual(['b'])
+    await clickMap(document.querySelector('[data-canvas-map]')!)
+    expect(canvasMap.boards).toEqual([])
+  })
+
+  it('distribute spaces three selected boards in one undo step', async () => {
+    const doc = editor.documentNow
+    editor.loadDoc({
+      ...doc,
+      pages: [...doc.pages, { ...doc.pages[0]!, id: 'c' }],
+      stage: { kind: 'canvas', boards: { b: { x: 4000, y: 540 }, c: { x: 9000, y: 540 } } },
+    })
+    const { getByRole } = render(Panel, { props: { target: {}, stop: 'a' } })
+    for (const id of ['a', 'b', 'c']) {
+      const board = document.querySelector(`[data-canvas-node="b:${id}"]`)!
+      await fireEvent.pointerDown(board, { button: 0, pointerId: 1, shiftKey: id !== 'a' })
+      await fireEvent.pointerUp(board, { pointerId: 1 })
+    }
+
+    const past = editor.past.length
+    await fireEvent.click(getByRole('button', { name: 'Distribute H' }))
+    expect(canvas().boards?.b).toMatchObject({ x: 4980, y: 540 })
+    expect(editor.past.length).toBe(past + 1)
+    editor.undo()
+    expect(canvas().boards?.b).toEqual({ x: 4000, y: 540 })
+  })
+
+  it('the Shape choice writes the picked board at its default place and Rounded clears its shape', async () => {
+    const { getByRole } = render(Panel, { props: { target: {}, stop: 'b' } })
+    const select = getByRole('combobox', { name: 'Shape' }) as HTMLSelectElement
+    const before = editor.past.length
+    await fireEvent.change(select, { target: { value: 'rect' } })
+    expect(canvas().boards?.b).toEqual({ x: 4000, y: 540, shape: 'rect' })
+    expect(editor.past.length).toBe(before + 1)
+
+    const board = document.querySelector('[data-canvas-node="b:a"]')!
+    await fireEvent.pointerDown(board, { button: 0, pointerId: 1 })
+    await fireEvent.pointerUp(board, { pointerId: 1 })
+    expect(select.value).toBe('rounded')
+    await fireEvent.change(select, { target: { value: 'circle' } })
+    expect(canvas().boards?.a).toMatchObject({ x: 960, y: 540, shape: 'circle' })
+    expect(editor.past.length).toBe(before + 2)
+
+    await fireEvent.change(select, { target: { value: 'rounded' } })
+    expect(canvas().boards?.a).not.toHaveProperty('shape')
+    expect(editor.past.length).toBe(before + 3)
+    editor.undo()
+    expect(canvas().boards?.a?.shape).toBe('circle')
+  })
+
   it('adding a decoration puts it on the plane in view', async () => {
     const { container } = render(Panel, { props: { target: {}, stop: 'b' } })
     await fireEvent.click(container.querySelector('[data-canvas-add="shape"]')!)

@@ -1,16 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 // The platformer's world laid out once per stage and frame (docs/spec/slides-stage.md, 3.1):
-// the parallax layers' pieces, the ground's runs, the items at their world places, the jump
-// arcs and the hero's picture. Pure and Node-safe; `render.ts` writes it as SVG.
+// the background layers (section 11), the lane's pieces, the ground's runs, the items at their
+// world places, the jump arcs and the hero's picture. Pure and Node-safe; `render.ts` writes
+// it as SVG.
 import { fnv1a, mulberry32 } from '../../animation/random'
 import type { StripItem, StripLayer, StripRole, StripStage } from '../../types-stage'
 import { worldAt } from '../driver'
+import {
+  IDENTITY,
+  placeLayers,
+  sized,
+  type Mat,
+  type Piece,
+  type PlacedLayer,
+} from '../layers/place'
 import type { Track } from '../track'
-import { assetMeta, assetUrl, viewBoxOf } from './assets'
+import { assetUrl } from './assets'
 import { heroArt, heroFrameUrl, type HeroArt } from './hero'
 import { coinPop, feetAt, heroPose, jumpArcs, type Arc, type Obstacle } from './jump'
-import { stripTheme, type StripBand, type StripTheme } from './themes'
+import { stripTheme, type StripTheme } from './themes'
 
+export type { Piece }
 export type StripLayerName = 'sky' | StripLayer
 
 /** each layer's share of the camera's move */
@@ -22,9 +32,13 @@ export const PARALLAX: Record<StripLayerName, number> = {
   front: 1.25,
 }
 
-/** a layer's shift on the frame for the camera at world x (light mode: the far layer stands) */
+/** a lane group's shift on the frame for the camera at world x (light mode: the far props stand) */
 export const layerShift = (layer: StripLayerName, camX: number, light = false) =>
   layer === 'far' && light ? 0 : -camX * PARALLAX[layer]
+
+/** a background layer's matrix for the camera at world x (11.2; light mode: it stands) */
+export const backMatrix = (depth: number, camX: number, light = false): Mat =>
+  light ? IDENTITY : [1, 0, 0, 1, -camX * depth || 0, 0]
 
 /** the ground line on the frame, absent 0.84 of its height */
 export const groundShare = (stage: StripStage) =>
@@ -33,20 +47,6 @@ export const groundShare = (stage: StripStage) =>
 /** page px per art pixel, a whole number 2–8, absent 4 */
 export const pixelScale = (stage: StripStage) =>
   Math.min(8, Math.max(2, Math.round(stage.scale ?? 4)))
-
-/** a picture placed in a layer, in that layer's coordinates (y down from the frame's top) */
-export interface Piece {
-  url: string
-  x: number
-  y: number
-  w: number
-  h: number
-  pixel: boolean
-  flip?: boolean
-  opacity?: number
-  /** a coin: it pops by the hero's x */
-  coin?: string
-}
 
 /** a run of ground at one height (up from the ground line, px) */
 export interface GroundRun {
@@ -71,8 +71,10 @@ export interface StripScene {
   /** the world's ends: the camera's frame starts between `min` and `max − W` */
   min: number
   max: number
+  /** the lane's pieces by group: the items and the theme's lane pieces */
   layers: Record<Exclude<StripLayerName, 'sky'>, Piece[]>
-  backdrop?: string
+  /** the stage's background layers (11) */
+  back: PlacedLayer[]
   ground: GroundRun[]
   /** images of the ground's tiles by role (pixel), with their art size */
   tiles?: { top: string[]; fill: string; left: string; right: string }
@@ -85,21 +87,6 @@ export interface StripScene {
 }
 
 const svgOf = (stage: StripStage, id: string | undefined) => (id ? stage.assets?.[id] : undefined)
-
-/** a piece's drawn size: pixel art at whole multiples of the scale, vector art at `h` px tall */
-function sized(svg: string, scale: number, h: number | undefined, w?: number) {
-  const [, , vw, vh] = viewBoxOf(svg)
-  if (assetMeta(svg).pixel) {
-    const k = w
-      ? Math.max(1, Math.round(w / (vw * scale)))
-      : h
-        ? Math.max(1, Math.round(h / (vh * scale)))
-        : 1
-    return { w: vw * scale * k, h: vh * scale * k, pixel: true }
-  }
-  const height = h ?? (w ? (w * vh) / vw : vh)
-  return { w: w ?? (height * vw) / vh, h: height, pixel: false }
-}
 
 /** a piece's drawn size on a frame `H` tall (to centre a dropped piece on the pointer) */
 export function pieceSize(
@@ -119,34 +106,6 @@ export function pieceSize(
 
 /** the world x of each stop's frame's left edge */
 const stopAt = (track: Track) => new Map(track.stops.map((s) => [s.id, s.at]))
-
-function bandPieces(
-  band: StripBand,
-  stage: StripStage,
-  scene: Pick<StripScene, 'W' | 'H' | 'groundY' | 'scale'>,
-  u0: number,
-  u1: number,
-): Piece[] {
-  const svg = svgOf(stage, band.asset)
-  if (!svg) return []
-  const { w, h, pixel } = sized(svg, scene.scale, (band.height ?? 0.3) * scene.H)
-  const bottom = scene.groundY - (band.lift ?? 0) * scene.H
-  const url = assetUrl(svg)
-  const out: Piece[] = []
-  for (let i = Math.floor(u0 / w); i * w < u1; i++)
-    // vector copies overlap by a pixel, so no hairline shows where they meet
-    out.push({
-      url,
-      x: i * w,
-      y: bottom - h,
-      w: pixel ? w : w + 1,
-      h,
-      pixel,
-      flip: band.mirror && i % 2 !== 0,
-      opacity: band.opacity,
-    })
-  return out
-}
 
 /** the ground's runs over [from, to] from the steps and gaps */
 function groundRuns(obstacles: Obstacle[], from: number, to: number): GroundRun[] {
@@ -213,7 +172,7 @@ export function stripScene(stage: StripStage, track: Track): StripScene {
     min,
     max,
     layers: { far: [], mid: [], near: [], front: [] },
-    backdrop: svgOf(stage, theme.backdrop) && assetUrl(svgOf(stage, theme.backdrop)!),
+    back: [],
     ground: [],
     obstacles: [],
     arcs: [],
@@ -221,11 +180,8 @@ export function stripScene(stage: StripStage, track: Track): StripScene {
     boxes: {},
     hero: null,
   }
-  // each layer's own range: what the camera can show of it
-  const range = (layer: StripLayerName): [number, number] => {
-    const f = PARALLAX[layer]
-    return [min * f - W * 0.1, (max - W) * f + W * 1.1]
-  }
+  // what the camera can show of a layer moving at `f` of it
+  const range = (f: number): [number, number] => [min * f - W * 0.1, (max - W) * f + W * 1.1]
 
   // the hero first: its height measures the jumps
   const heroSvg = stage.hero === null ? undefined : svgOf(stage, stage.hero?.asset ?? theme.hero)
@@ -260,14 +216,20 @@ export function stripScene(stage: StripStage, track: Track): StripScene {
     }
   }
 
-  // the bands and the scattered pieces, from the seed
-  for (const layer of ['far', 'mid'] as const) {
-    const band = theme[layer]
-    if (band) scene.layers[layer].push(...bandPieces(band, stage, scene, ...range(layer)))
-  }
+  // the background layers, standing on the ground line
+  scene.back = placeLayers(
+    stage.layers,
+    stage.assets,
+    { width: W, height: H, base: groundY, pixelScale: scale, seed: stage.seed },
+    (depth) => {
+      const [u0, u1] = range(depth)
+      return { x: u0, y: -0.1 * H, w: u1 - u0, h: 1.2 * H }
+    },
+  )
+  // the theme's lane pieces, from the seed
   const random = mulberry32(fnv1a(`${stage.seed ?? 1}:${theme.id}`))
-  for (const scatter of theme.scatter) {
-    const [u0, u1] = range(scatter.layer)
+  for (const scatter of theme.lane) {
+    const [u0, u1] = range(1)
     for (
       let x = u0 + random() * scatter.every;
       x < u1;
@@ -280,7 +242,6 @@ export function stripScene(stage: StripStage, track: Track): StripScene {
       const piece = { url: assetUrl(svg), x: snap(x), y: groundY - lift * H - size.h, ...size }
       // nothing scattered on the hero's lane stands in a gap or on a step
       if (
-        scatter.layer === 'near' &&
         scene.obstacles.some(
           (o) =>
             (o.role === 'gap' || o.role === 'step') &&
@@ -289,7 +250,7 @@ export function stripScene(stage: StripStage, track: Track): StripScene {
         )
       )
         continue
-      scene.layers[scatter.layer].push(frontClamp(scatter.layer, piece, H))
+      scene.layers.near.push(piece)
     }
   }
   return scene

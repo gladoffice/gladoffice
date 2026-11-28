@@ -10,6 +10,7 @@ import { trackStage, type Track } from '../track'
 import type { RoadStage, SpaceStage } from '../../types-stage'
 import { spaceOfRoad } from '../space/from-road'
 import { spacePlanes, spaceShot } from '../space/planes'
+import { spaceLayerMatrices, spaceLayers } from '../space/back'
 import { REST_DISTANCE, roadOf, type RoadCamera } from './camera'
 
 /** each track's space, made once for the road it was made from */
@@ -44,6 +45,17 @@ export function cameraAt(track: Track, t: number, road?: RoadStage): RoadCamera 
   const yaw = (Math.atan2(dx!, -dz!) * 180) / Math.PI || 0
   const [x, y, z] = camera.eye
   return { x, y, z, yaw, travel }
+}
+
+/** the road's background layers laid out and their matrices at t, through its space (11.2) */
+export function roadLayers(track: Track, road: RoadStage) {
+  const s = spaced(track, road)
+  const stage = { ...s.stage, layers: road.layers, assets: road.assets }
+  const placed = spaceLayers(stage, s.track)
+  return {
+    placed,
+    at: (t: number, light: boolean) => spaceLayerMatrices(stage, s.track, placed, t, { light }),
+  }
 }
 
 /** the stops' contents at t (2.4): the space's planes, each with the road's perspective */
