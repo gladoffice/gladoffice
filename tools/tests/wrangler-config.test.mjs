@@ -32,7 +32,7 @@ test('each wrangler file deploys its folder as static assets only, with our 404 
   const names = new Set()
   for (const { config } of workers) {
     const text = readFileSync(new URL(`../../${config}`, import.meta.url), 'utf8')
-    assert.equal(text.split('\n')[0], '# SPDX-License-Identifier: MIT', config)
+    assert.equal(text.split('\n')[0], '# SPDX-License-Identifier: Apache-2.0', config)
     // the settings, without comments and blank lines
     const lines = text
       .split(/\r?\n/)

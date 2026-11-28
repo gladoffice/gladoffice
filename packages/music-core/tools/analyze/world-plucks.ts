@@ -150,7 +150,10 @@ for (const note of notes.filter((note) => !only || only.includes(note.midi))) {
     }
   }
   console.log(`${name} ${note.midi}: ${best.envelope.toFixed(3)} dB / ${best.mfcc.toFixed(3)}`)
-  writeFileSync(path, JSON.stringify({ $comment: 'SPDX-License-Identifier: Apache-2.0', ...model }) + '\n')
+  writeFileSync(
+    path,
+    JSON.stringify({ $comment: 'SPDX-License-Identifier: Apache-2.0', ...model }) + '\n',
+  )
 }
 
 if (name === 'oud') {
@@ -188,5 +191,8 @@ if (name === 'oud') {
     ])
     model.envelope.push([...model.envelope[low]!])
   }
-  writeFileSync(path, JSON.stringify({ $comment: 'SPDX-License-Identifier: Apache-2.0', ...model }) + '\n')
+  writeFileSync(
+    path,
+    JSON.stringify({ $comment: 'SPDX-License-Identifier: Apache-2.0', ...model }) + '\n',
+  )
 }

@@ -51,7 +51,10 @@ for (const profile of profiles) {
     'gladoffice_xlsx_wasm',
   ])
   // wasm-bindgen-generated glue is an ES module even in standalone benchmarks.
-  writeFileSync(path.join(out, 'package.json'), JSON.stringify({ type: 'module', license: 'Apache-2.0' }))
+  writeFileSync(
+    path.join(out, 'package.json'),
+    JSON.stringify({ type: 'module', license: 'Apache-2.0' }),
+  )
   if (process.env.WASM_OPT) {
     const optimized = `${out}-${profile === 'speed' ? 'o3' : 'oz'}`
     cpSync(out, optimized, { recursive: true })

@@ -121,7 +121,7 @@ test("overrides replace OpenCC's phrase", () => {
 
 test('keys are never converted', () => {
   const zh =
-    "// SPDX-License-Identifier: MIT\nexport default {\n  'Type “text”': '输入“文字”',\n  plain: '软件',\n}\n"
+    "// SPDX-License-Identifier: Apache-2.0\nexport default {\n  'Type “text”': '输入“文字”',\n  plain: '软件',\n}\n"
   const tw = convertModule(zh)
   assert.match(tw, /'Type “text”': '輸入「文字」'/)
   assert.match(tw, /plain: '軟體'/)

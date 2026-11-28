@@ -49,7 +49,10 @@ describe('translations', () => {
     })
     writeFileSync(
       join(root, 'translations', 'zh.json'),
-      JSON.stringify({ license: 'Apache-2.0', pieces: { a: stale('Little Fugue'), b: stale('Old') } }),
+      JSON.stringify({
+        license: 'Apache-2.0',
+        pieces: { a: stale('Little Fugue'), b: stale('Old') },
+      }),
     )
     const english = new Map([
       ['a', { name: 'Little Fugue', description: 'A fugue for organ.' }],

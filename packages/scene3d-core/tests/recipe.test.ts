@@ -386,7 +386,7 @@ describe('recipes', () => {
 
   it('the authoring guide is exported as text', async () => {
     const guide = await recipeGuide()
-    expect(guide).toMatch(/^<!-- SPDX-License-Identifier: MIT -->/)
+    expect(guide).toMatch(/^<!-- SPDX-License-Identifier: Apache-2.0 -->/)
     expect(guide).toContain('"repeat"')
     expect(guide).toContain('2,000 parts')
     // every JSON example in the guide is a valid recipe

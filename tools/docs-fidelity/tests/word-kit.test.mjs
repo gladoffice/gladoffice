@@ -80,7 +80,7 @@ test('convert.ps1 is ASCII (Windows PowerShell 5.1 reads it as ANSI) and carries
     [...text].some((char) => char.charCodeAt(0) > 127),
     false,
   )
-  assert.ok(text.startsWith('# SPDX-License-Identifier: MIT\n'))
+  assert.ok(text.startsWith('# SPDX-License-Identifier: Apache-2.0\n'))
 })
 
 test('the kit file names keep .docx and never exceed the harness file id', () => {

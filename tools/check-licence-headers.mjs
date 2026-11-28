@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Licence headers (AGENTS.md, Licenses): a GenOffice file that GladOffice changed keeps
 // `SPDX-License-Identifier: Apache-2.0` and says `Modified by GladOffice.`; a new source
-// file has an `SPDX-License-Identifier` line. "GenOffice file" means a path that exists in
-// the clone base (UPSTREAM.md); "changed" means its text differs from the base once the
-// GladOffice header lines are set aside, so a file that only gained the SPDX line is not
-// changed. A GenOffice file rewritten so that no upstream code is left may be MIT, and is
-// listed in REWRITTEN with its reason.
+// file says `SPDX-License-Identifier: Apache-2.0`, except a template (packages/templates,
+// MIT) and a file whose header names third-party code with its copyright (it keeps that
+// code's licence). "GenOffice file" means a path that exists in the clone base
+// (UPSTREAM.md); "changed" means its text differs from the base once the GladOffice header
+// lines are set aside, so a file that only gained the SPDX line is not changed. A GenOffice
+// file rewritten so that no upstream code is left needs no `Modified by GladOffice.` line,
+// and is listed in REWRITTEN with its reason.
 //
 //   node tools/check-licence-headers.mjs              check (exit 1 on a problem)
 //   node tools/check-licence-headers.mjs --base REF   compare with another base commit
@@ -35,7 +37,7 @@ const SKIP_DIRS = new Set([
   'snapshots',
   'node_modules',
 ])
-/** GenOffice files rewritten so that no upstream code is left (AGENTS.md: they become MIT). */
+/** GenOffice files rewritten so that no upstream code is left: they need no notice. */
 export const REWRITTEN = {
   'packages/cli/src/commands/image.ts': 'rewritten in 20 lines; the 163 upstream lines are gone',
   'apps/pdf/vitest.config.ts': 'a trivial config file',
@@ -48,6 +50,10 @@ export const REWRITTEN = {
 const HEADER_LINES = 6
 const SPDX = /SPDX-License-Identifier:\s*([A-Za-z0-9.+-]+)/
 const MODIFIED = 'Modified by GladOffice.'
+/** The template library stays MIT (packages/templates/LICENSE). */
+const TEMPLATES = 'packages/templates/'
+/** A header line that names third-party code by its copyright, e.g. `Portions Copyright (c)` */
+const THIRD_PARTY = /Copyright \(c\)/i
 /** A header line that GladOffice added: the SPDX line, or a line that is only the notice */
 const ADDED_LINE =
   /SPDX-License-Identifier|^\s*(?:\/\/|\/\*|<!--|#|\*)\s*Modified by GladOffice\.\s*(?:\*\/|-->)?\s*$/
@@ -81,8 +87,11 @@ export function isChecked(path) {
  */
 export function problemOf(path, text, baseText) {
   const licence = licenceOf(text)
-  if (baseText === undefined)
-    return licence ? '' : 'new file without an SPDX-License-Identifier line'
+  if (baseText === undefined) {
+    if (!licence) return 'new file without an SPDX-License-Identifier line'
+    if (licence !== 'MIT' || path.startsWith(TEMPLATES) || THIRD_PARTY.test(head(text))) return ''
+    return 'new file that says MIT, not Apache-2.0'
+  }
   if (withoutAddedHeader(text) === baseText) return ''
   if (REWRITTEN[path]) return ''
   const missing = []
@@ -172,7 +181,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error(
       `\n${problems.length} licence header problem(s) in ${files} files, against the clone base ${base.slice(0, 10)}.` +
         '\nA changed GenOffice file starts with its SPDX line `Apache-2.0`, then `Modified by GladOffice.`;' +
-        '\na new file starts with `SPDX-License-Identifier: Apache-2.0` (AGENTS.md, Licenses).',
+        '\na new file starts with `SPDX-License-Identifier: Apache-2.0`, a template with MIT (AGENTS.md, Licenses).',
     )
     process.exit(1)
   }
