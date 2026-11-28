@@ -2,17 +2,21 @@
 // The built package as an outside agent runs it (bin/gladoffice → dist/), not the sources:
 // bundling changes how modules load, so these run the real chunks.
 import { spawnSync } from 'node:child_process'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { readWav } from '@gladoffice/audio-core/wav'
 import { tempDir } from './helpers'
 
 const here = resolve(__dirname, '..')
 const bin = join(here, 'bin', 'gladoffice')
 const dist = join(here, 'dist')
+const tts = resolve(here, '../tts')
 
-const cli = (args: string[], cwd: string) => {
-  const r = spawnSync(process.execPath, [bin, ...args, '--json'], { cwd, encoding: 'utf8' })
+const cli = (args: string[], cwd: string, env = process.env) => {
+  const r = spawnSync(process.execPath, [bin, ...args, '--json'], { cwd, env, encoding: 'utf8' })
+  expect(r.status, r.stderr || r.stdout).toBe(0)
   return { status: r.status, json: JSON.parse(r.stdout) as Record<string, any>, stderr: r.stderr }
 }
 
@@ -75,6 +79,41 @@ describe('the built package', () => {
     const packed = (Array.isArray(out) ? out : Object.values(out))[0]!.files.map((f) => f.path)
     for (const file of files) expect(packed).toContain(`dist/skills/${file}`)
   }, 120_000)
+
+  it("the bundle carries onnxruntime's WebAssembly runtime beside its chunks", () => {
+    const require = createRequire(join(tts, 'package.json'))
+    for (const name of ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']) {
+      const source = readFileSync(require.resolve(`onnxruntime-web/${name}`))
+      expect(readFileSync(join(dist, name)).equals(source), name).toBe(true)
+    }
+    expect(readFileSync(join(dist, 'THIRD-PARTY-LICENSES.txt'), 'utf8')).toContain(
+      'onnxruntime-web@1.31.1',
+    )
+  })
+
+  it.skipIf(!existsSync(join(tts, 'files/model.onnx')))(
+    'the built bundle speaks with the real model',
+    () => {
+      const dir = tempDir()
+      const env = { ...process.env }
+      delete env.GLADOFFICE_TTS_DIR
+      const hello = cli(['tts', '--text', 'Hello there.', '--out', 'hello.wav'], dir, env)
+      expect(hello.json.status).toBe('ok')
+      const wav = readWav(readFileSync(join(dir, 'hello.wav')))
+      expect(wav.sampleRate).toBe(24000)
+      expect(wav.channels[0]!.length).toBeGreaterThan(0)
+
+      const words = 'One. Two. Three. Four. Five. Six. Seven. Eight. Nine. Ten. Eleven. Twelve.'
+      const ops = words.split(' ').map((text) => ({ op: 'tts', text }))
+      writeFileSync(join(dir, 'ops.json'), JSON.stringify(ops))
+      const batch = cli(['audio', 'apply', 'hello.wav', '--ops', 'ops.json', '--quiet'], dir, {
+        ...env,
+        GLADOFFICE_TTS_DIR: join(tts, 'files'),
+      })
+      expect(batch.json).toMatchObject({ status: 'ok', detail: { counts: { tts: 12 } } })
+    },
+    300_000,
+  )
 
   it('the bundle carries the English style data: style_prompt works without a checkout', () => {
     const [hash] = readdirSync(join(dist, 'stylepick'))

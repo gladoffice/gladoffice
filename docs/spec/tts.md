@@ -63,7 +63,7 @@ global outside `src/worker.ts` and `src/client.ts`.
   at 24 kHz, 25 ms): each word's start and end are the frame edges of its first and last
   token, accurate to one frame. Punctuation and spaces belong to no word. Times are whole
   samples over the rate, so a word never ends past the audio (test: `a word's end never
-  passes the end of the audio before and with it`).
+passes the end of the audio before and with it`).
 - Output: mono 24 kHz float PCM; WAV (16-bit) through the existing WAV writer
   (`@gladoffice/audio-core`, never a new one), written where the model runs (the speech
   worker, or Node) and handed over as `SpeechResult.wav`: the Audio editor opens with that
@@ -166,7 +166,7 @@ enG2P(text, enData) }`); in English text a run of Han characters and CJK marks, 
   time (all its tokens zero frames) joins the next word's text (the last one the word
   before); a cue that would end within 200 ms of its start joins the next, so cues never
   overlap. Tests: `cues from speech never overlap and their words keep the caption word
-  rules` (platform), `keep every cue and its word times through fitCues`
+rules` (platform), `keep every cue and its word times through fitCues`
   (`packages/artboard/src/video/subtitles.test.ts`).
 
 - **As built:** `wordsToCues(words, lang, at = 0)` and `writeAss(cues, { width, height })` in
@@ -369,7 +369,7 @@ refuses it`.
   format of its extension (`wordsToCues` and the subtitle writers of 5); `detail` gives the
   length, the voice, the language and the word times `{ t0, t1, text }` in seconds. `audio
 apply` takes the `tts` op as above. Without the speech files both say so (`reason:
-  unsupported`). In tests the engine is stubbed.
+unsupported`). In tests the engine is stubbed.
 - **Where the CLI finds the speech files** (`speechFilesDir` in `packages/cli/src/resources.ts`):
   the folder `GLADOFFICE_TTS_DIR` names, else the checkout's `packages/tts/files/`, found from
   the package root so the sources (tests) and the bundle's `dist/` agree; outside a checkout
@@ -412,7 +412,7 @@ limit`, `never cuts inside a word`.
 - `apps/web/tests/service-worker-cache.test.ts`: `keeps speech files across releases and
 drops another release's folder`, `stores nothing of a speech file whose request the page
 cancelled`, `a cancelled download drops a piece whose cache write was still pending`;
-`tests/protocol.test.ts`: `a request after a cancelled first download waits until what was
+  `tests/protocol.test.ts`: `a request after a cancelled first download waits until what was
 stored is forgotten`; `apps/web/tests/offline-files.test.ts`: `measures and
 removes the speech cache`.
 - E2E (Chromium): `generate narration adds a voice clip and word-timed captions` (then Save

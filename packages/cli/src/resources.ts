@@ -28,10 +28,15 @@ export function launcherPath(): string {
   return join(packageRoot(), 'bin', 'gladoffice')
 }
 
+/** The monorepo root when the running module is in the checkout's CLI src/ or dist/. */
+function checkoutRoot(from = scriptDir()): string | undefined {
+  const root = resolve(from, '..', '..', '..')
+  return existsSync(join(root, 'packages', 'cli', 'package.json')) ? root : undefined
+}
+
 /** The monorepo root when this runs inside a checkout, else null. */
 function workspaceRoot(): string | null {
-  const root = resolve(packageRoot(), '..', '..')
-  return existsSync(join(root, 'packages', 'cli', 'package.json')) ? root : null
+  return checkoutRoot() ?? null
 }
 
 /**
@@ -41,10 +46,15 @@ function workspaceRoot(): string | null {
  * checkout. `from` is the running module's folder (a test passes either layout).
  */
 export function modelLibraryDir(from = scriptDir()): string | undefined {
-  const root = resolve(from, '..', '..', '..')
-  return existsSync(join(root, 'packages', 'cli', 'package.json'))
-    ? join(root, 'packages', 'model-library', 'files')
-    : undefined
+  const root = checkoutRoot(from)
+  return root && join(root, 'packages', 'model-library', 'files')
+}
+
+/** The speech files in GLADOFFICE_TTS_DIR or the checkout's packages/tts/files/. */
+export function speechFilesDir(env: NodeJS.ProcessEnv, from = scriptDir()): string | undefined {
+  if (env.GLADOFFICE_TTS_DIR) return env.GLADOFFICE_TTS_DIR
+  const root = checkoutRoot(from)
+  return root && join(root, 'packages', 'tts', 'files')
 }
 
 function firstExisting(candidates: (string | null)[]): string | null {

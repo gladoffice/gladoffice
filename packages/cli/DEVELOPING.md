@@ -26,8 +26,8 @@ into ES module chunks in `dist/` and copies the runtime assets beside them. The 
 `dist/gladoffice.mjs` starts `--version`, `bridge-host`, `live`, `skill` and the MCP server's
 tool list without loading an engine; every other command loads its engine chunks on first
 use, and `dist/mcp-schemas.json` holds the MCP tools' op schemas computed at build time.
-The assets are `pdfium.wasm`,
-the spreadsheet engine `gladoffice_xlsx_wasm_bg.wasm`, the skill, the design
+The assets are `pdfium.wasm`, the spreadsheet engine `gladoffice_xlsx_wasm_bg.wasm`,
+onnxruntime-web's speech runtime (`ort-wasm-simd-threaded.mjs` and `.wasm`), the skill, the design
 validator's catalog (`design-catalog.json`), the licenses and
 `THIRD-PARTY-LICENSES.txt`. jsdom (needed for Word and Markdown) is the only
 runtime dependency. Mermaid and WaveDrom fences in Markdown become pictures in Word
@@ -52,6 +52,9 @@ and dist tests build `dist/` first. `bun run check:skill-version` must pass when
   or `music_library_*` tool and the commands answer `unavailable` with
   `detail.needs: "library:<name>"`. `GLADOFFICE_MUSIC_LIBRARY` points at a music library
   elsewhere. The style data is bundled into the package.
+- **Speech files.** The CLI reads `packages/tts/files/` after `bun run assets:fetch` in a
+  checkout. Set `GLADOFFICE_TTS_DIR` to use files elsewhere. The npm package carries no
+  speech files. Each CLI or MCP process keeps one engine per speech folder.
 - **`design check`** runs `validateDocument` from
   `packages/templates/scripts/validate-core.mjs`, the validator the template library runs
   in CI, with the catalog `build.mjs` copies to `dist/design-catalog.json`.

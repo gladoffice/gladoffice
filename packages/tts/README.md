@@ -13,7 +13,8 @@ times. No UI.
   `wordTimes`, `synthesize` / `synthesizeAll` / `collect` on any `SpeechModel`, `speechWav`.
 - `./client`: `speech: SpeechEngine` in the browser (one Worker, files from `tts/<hash>/` and
   `ort/<hash>/`, loaded on first use).
-- `./node`: `speech` and `nodeSpeech(dir?)`, a `SpeechEngine` reading `packages/tts/files/`.
+- `./node`: `nodeSpeech(dir?)` returns a `SpeechEngine` with one model session. The sources
+  default to `files/` beside `src/`. A bundle passes its speech folder.
 
 ## Layout
 
