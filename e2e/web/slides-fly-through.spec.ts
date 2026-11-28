@@ -329,7 +329,7 @@ test('a globe deck flies over its cities in Present', async ({ page }) => {
     .poll(
       () => inner.evaluate(() => document.querySelectorAll('.fly-through-show canvas').length),
       {
-      timeout: 30_000,
+        timeout: 30_000,
       },
     )
     .toBeGreaterThan(1)

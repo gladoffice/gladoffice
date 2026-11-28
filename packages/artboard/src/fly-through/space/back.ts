@@ -52,14 +52,14 @@ export function spaceLayers(
     flyThrough.assets,
     { ...frame, seed: flyThrough.seed },
     (d) =>
-    coverageOf(
-      cam0
-        ? cams
-            .map((cam) => billboardMatrix(cam, cam0, d, frame, unit))
-            .filter((m): m is Mat => m !== null)
-        : [IDENTITY],
-      frame,
-    ),
+      coverageOf(
+        cam0
+          ? cams
+              .map((cam) => billboardMatrix(cam, cam0, d, frame, unit))
+              .filter((m): m is Mat => m !== null)
+          : [IDENTITY],
+        frame,
+      ),
   )
 }
 

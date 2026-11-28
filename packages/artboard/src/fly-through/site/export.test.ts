@@ -220,7 +220,11 @@ describe('the fly-through in the HTML export', () => {
     const wrapper = createGroup({ id: 'wrapper', children: [heading, body] })
     const section = createGroup({ id: 'section', role: 'section', children: [wrapper] })
     doc.pages[0]!.elements = [section]
-    doc.pages[0]!.flyThrough = { kind: 'road', theme: 'neon', stops: { [section.id]: { reveal: true } } }
+    doc.pages[0]!.flyThrough = {
+      kind: 'road',
+      theme: 'neon',
+      stops: { [section.id]: { reveal: true } },
+    }
     const files = await exportHtmlFiles(doc, 'site')
     const out = await withFlyThrough(files, doc, 'site', false, htmlPageFiles(doc, 'site'), script)
     const page = new DOMParser().parseFromString(out.get('index.html') as string, 'text/html')

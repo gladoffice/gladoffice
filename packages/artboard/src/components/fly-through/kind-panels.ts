@@ -9,10 +9,10 @@ type FlyThroughPanel = Component<{ target: FlyThroughTarget; stop: string | unde
 
 export const flyThroughPanels: Record<FlyThroughKind, () => Promise<{ default: FlyThroughPanel }>> =
   {
-  strip: () => import('./strip/Panel.svelte'),
-  model: () => import('./model/Panel.svelte'),
-  road: () => import('./road/Panel.svelte'),
-  space: () => import('./space/Panel.svelte'),
-  canvas: () => import('./canvas/Panel.svelte'),
-  fixed: () => import('./fixed/Panel.svelte'),
+    strip: () => import('./strip/Panel.svelte'),
+    model: () => import('./model/Panel.svelte'),
+    road: () => import('./road/Panel.svelte'),
+    space: () => import('./space/Panel.svelte'),
+    canvas: () => import('./canvas/Panel.svelte'),
+    fixed: () => import('./fixed/Panel.svelte'),
   }

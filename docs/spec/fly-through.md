@@ -826,12 +826,12 @@ canvas from the current section to the next one. App screens have no fly-through
 
 | Output                        | The fly-through                                                                                                                                                                                       |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Canvas, thumbnails, sorter    | 2.3                                                                                                                                                                                             |
-| Present, presenter view       | 2.4                                                                                                                                                                                             |
-| PNG, JPEG, PDF, print, SVG    | each slide's stop as a still behind its elements                                                                                                                                                |
+| Canvas, thumbnails, sorter    | 2.3                                                                                                                                                                                                   |
+| Present, presenter view       | 2.4                                                                                                                                                                                                   |
+| PNG, JPEG, PDF, print, SVG    | each slide's stop as a still behind its elements                                                                                                                                                      |
 | HTML and website export       | the deck plays its moves with the fly-through runtime (below); every slide's still is an `<img>` behind it, the first paint and the fallback without JavaScript; reduced motion: the stills and a cut |
-| Video export (MP4, WebM, GIF) | each slide's time shows its stop at rest; the move between two slides is the transition's time, drawn frame by frame (below)                                                                    |
-| PowerPoint                    | below                                                                                                                                                                                           |
+| Video export (MP4, WebM, GIF) | each slide's time shows its stop at rest; the move between two slides is the transition's time, drawn frame by frame (below)                                                                          |
+| PowerPoint                    | below                                                                                                                                                                                                 |
 
 - **The fly-through runtime** of an exported deck or site: `js/fly-through-<kind>.js`, one
   self-contained module per kind built with the worker pipeline (`?worker&url`, as the 3D
@@ -917,13 +917,13 @@ rendered frame mid-move differs from both rest frames and matches the export's f
 The design op catalog (`packages/artboard/src/agent/design-ops.ts`, group `flyThrough`), on decks, videos
 and website pages (`page` names the website page; a deck or a video ignores it):
 
-| Op                | Fields                                                                                                                         | Does                                                                   |
+| Op                     | Fields                                                                                                                         | Does                                                                         |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
 | `setFlyThrough`        | `kind` (`strip`, `model`, `road`, or `null` to remove), `theme?`, `hero?`, `ground?`, `src?`, `field?`, `foreground?`, `page?` | adds, replaces or removes the fly-through; a model's `src` is a GLB data URL |
-| `setFlyThroughStop`    | `stop` (a slide's page id or a section's element id), `gap?`, `duration?`, `ease?`, `motion?`, `pose?`, `bend?`, `rise?`       | sets the move arriving at a stop and its pose; `null` clears a field   |
-| `addFlyThroughItem`    | `stop`, `dx`, `role`, `asset?`, `w?`, `h?`, `y?`, `layer?`, `id?`                                                              | places a strip item                                                    |
-| `setFlyThroughItem`    | `id` and the fields to change                                                                                                  | moves or resizes an item                                               |
-| `removeFlyThroughItem` | `id`                                                                                                                           | removes an item                                                        |
+| `setFlyThroughStop`    | `stop` (a slide's page id or a section's element id), `gap?`, `duration?`, `ease?`, `motion?`, `pose?`, `bend?`, `rise?`       | sets the move arriving at a stop and its pose; `null` clears a field         |
+| `addFlyThroughItem`    | `stop`, `dx`, `role`, `asset?`, `w?`, `h?`, `y?`, `layer?`, `id?`                                                              | places a strip item                                                          |
+| `setFlyThroughItem`    | `id` and the fields to change                                                                                                  | moves or resizes an item                                                     |
+| `removeFlyThroughItem` | `id`                                                                                                                           | removes an item                                                              |
 
 `design read` shows the fly-through: its kind, theme, stops (gap, duration, motion, pose) and items
 by stop. The ops are an op group (`agent/fly-through-ops.ts`, `DesignOpGroup`, as the video ops):
@@ -1588,22 +1588,22 @@ desktop's wide one). The runtime: `js/fly-through-canvas.js`, at most **8 KiB** 
 
 ### 10.6 Outputs
 
-| Output                              | The canvas                                                                                                                                                                                                                                                                                                                                                             |
+| Output                                    | The canvas                                                                                                                                                                                                                                                                                                                                                             |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Present, presenter, HTML            | the move (2.4, 5) with the slides laid out by `canvasPlanes`                                                                                                                                                                                                                                                                                                           |
-| PNG, JPEG, PDF, print, SVG          | each slide's stop as a still behind its elements (5)                                                                                                                                                                                                                                                                                                                   |
-| Video                               | as 5: the still at the frame's t under the planes (the lean drawn flat, as other 3-D turns)                                                                                                                                                                                                                                                                            |
+| Present, presenter, HTML                  | the move (2.4, 5) with the slides laid out by `canvasPlanes`                                                                                                                                                                                                                                                                                                           |
+| PNG, JPEG, PDF, print, SVG                | each slide's stop as a still behind its elements (5)                                                                                                                                                                                                                                                                                                                   |
+| Video                                     | as 5: the still at the frame's t under the planes (the lean drawn flat, as other 3-D turns)                                                                                                                                                                                                                                                                            |
 | PowerPoint (`fly-through/canvas/pptx.ts`) | the plane's colour as each slide's background, and the whole plane (cards and decorations, without lift) as one SVG picture named `!!canvas-plane`, first on every slide, placed and turned by that slide's camera, with **Morph** as the transition: PowerPoint pans, zooms and turns it between slides. The notice (5) names the lean and the lift when depth is on. |
 
 ### 10.7 AI, the CLI and MCP
 
 The fly-through ops (6) take the canvas:
 
-| Op                | Canvas fields                                                                                                                                                                          |
+| Op                     | Canvas fields                                                                                                                                                                          |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `setFlyThrough`        | `kind: 'canvas'`, `plane?`, `card?`, `depth?`; the boards and decorations are kept while the kind stays                                                                                |
 | `setFlyThroughStop`    | `board?` (`{ x, y, rotation?, scale?, fill?, shape? }`, `null` clears it: the default place), with `duration?`, `ease?`                                                                |
-| `arrangeBoards`   | `stops` (two or more stop ids), `mode` (`align`, `distribute`, `circle`), `align?` (`left`, `centerH`, `right`, `top`, `centerV`, `bottom`), `axis?` (`h`, `v`), `center?` (a stop id) | arranges the boards (10.8, Arranging boards), one undo step |
+| `arrangeBoards`        | `stops` (two or more stop ids), `mode` (`align`, `distribute`, `circle`), `align?` (`left`, `centerH`, `right`, `top`, `centerV`, `bottom`), `axis?` (`h`, `v`), `center?` (a stop id) | arranges the boards (10.8, Arranging boards), one undo step |
 | `addFlyThroughItem`    | `element` (an element, as `addElement` takes it), `lift?`; its id is the element's (one is made when absent)                                                                           |
 | `setFlyThroughItem`    | `id`, `element?` (fields merged into the decoration's element: x, y, width, height, rotation, text, fill…), `lift?`                                                                    |
 | `removeFlyThroughItem` | `id`                                                                                                                                                                                   |
@@ -2157,10 +2157,10 @@ most **8 KiB** (Brotli).
 
 ### 13.6 Outputs
 
-| Output                             | The fixed camera                                                                                                                                                                                                                                                                                                                                                                 |
+| Output                                   | The fixed camera                                                                                                                                                                                                                                                                                                                                                                 |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Present, presenter, HTML, video    | the move (2.4, 2.7, 5): the still or layer at t, the slides laid out by `fixedPlanes`                                                                                                                                                                                                                                                                                            |
-| PNG, JPEG, PDF, print, SVG         | each slide's stop as a still behind its elements (5)                                                                                                                                                                                                                                                                                                                             |
+| Present, presenter, HTML, video          | the move (2.4, 2.7, 5): the still or layer at t, the slides laid out by `fixedPlanes`                                                                                                                                                                                                                                                                                            |
+| PNG, JPEG, PDF, print, SVG               | each slide's stop as a still behind its elements (5)                                                                                                                                                                                                                                                                                                                             |
 | PowerPoint (`fly-through/fixed/pptx.ts`) | native shapes and Morph: every slide gets each scene object as an ordinary element at that slide's state (an in-between colour mixed, `mixColors`), first on the slide so it stands behind the slide's elements, named `!!fixed-<id>` so that PowerPoint's Morph pairs it across slides; the backdrop as the slide's fill; **Morph** with the stop's duration as the transition. |
 
 The PowerPoint notice (5) names nothing for a fixed camera: Morph plays its moves whole.
@@ -2169,7 +2169,7 @@ The PowerPoint notice (5) names nothing for a fixed camera: Morph plays its move
 
 The fly-through ops (6) take the fixed camera:
 
-| Op                | Fixed camera fields                                                                                                                                                               |
+| Op                     | Fixed camera fields                                                                                                                                                               |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `setFlyThrough`        | `kind: 'fixed'`, `backdrop?`; the objects are kept while the kind stays                                                                                                           |
 | `addFlyThroughItem`    | `element` (an element, as `addElement` takes it, its box in units): a scene object; its id is the element's (one is made when absent)                                             |

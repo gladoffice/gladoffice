@@ -57,11 +57,11 @@ export function canvasLayers(
     flyThrough.assets,
     { ...frame, seed: flyThrough.seed },
     (d) =>
-    coverageOf(
-      cams.map((cam) => canvasLayerMatrix(cam, cam0, d, frame)),
-      frame,
-      flyThrough.depth ? 0.35 : 0.1,
-    ),
+      coverageOf(
+        cams.map((cam) => canvasLayerMatrix(cam, cam0, d, frame)),
+        frame,
+        flyThrough.depth ? 0.35 : 0.1,
+      ),
   )
 }
 

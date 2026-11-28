@@ -167,12 +167,12 @@ export function runDeck(
     data.flyThrough,
     track,
     {
-    width: data.width,
-    height: data.height,
-    mode: 'show',
-    reduced,
-    light: lightMode(),
-    ...(data.assets ? { assets: data.assets } : {}),
+      width: data.width,
+      height: data.height,
+      mode: 'show',
+      reduced,
+      light: lightMode(),
+      ...(data.assets ? { assets: data.assets } : {}),
     },
   )
   const fill = fillHost(flyThroughBox, data)
