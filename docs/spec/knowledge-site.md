@@ -812,6 +812,7 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 
 - `every knowledge content file matches its schema`
 - `every English fact names a source`
+- `the hub's local-agent section names the interface's own labels in every language` checks that all five bold labels match the language's interface strings exactly.
 - `a page has any number of its own questions, or none`
 - `no question asks about a promise of the whole suite`
 - `no question duplicates a conversion page`
