@@ -13,7 +13,12 @@ import { createHash } from 'node:crypto'
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { TEMPLATES_ROOT, readTemplate, readTranslation } from './build-translations.mjs'
-import { TRANSLATED_LANGS, captionCues, hasLanguage, textElements } from './translations-core.mjs'
+import {
+  TRANSLATED_LANGS,
+  captionCues,
+  hasLanguage,
+  translationElements,
+} from './translations-core.mjs'
 
 /** Catalogue metadata a translation file may hold, after its text keys. */
 export const META_KEYS = ['name', 'description', 'tags']
@@ -78,19 +83,25 @@ export function staleI18nItems(template, lang) {
 /**
  * `source` for a translation made from the template as it is now: every text with
  * language and every text the translation holds, then the metadata it holds.
+ * An image alternative without a stored translation still needs a job.
  */
 export function currentSource(template, translation) {
   /** @type {Record<string, string>} */
   const source = {}
-  for (const { key, el } of textElements(template))
-    if (hasLanguage(el.text) || typeof translation.texts?.[key] === 'string')
-      source[key] = sourceHash(el.text)
+  for (const { key, el, field } of translationElements(template))
+    if ((field === 'text' && hasLanguage(el.text)) || typeof translation.texts?.[key] === 'string')
+      source[key] = sourceHash(el[field])
   for (const { key, cue } of captionCues(template))
     if (hasLanguage(cue.text) || typeof translation.captions?.[cue.id] === 'string')
       source[key] = sourceHash(cue.text)
   for (const key of META_KEYS)
     if (translation[key] !== undefined) source[key] = sourceHash(metaSource(template, key))
   return source
+}
+
+function staleReason(text, hash, needed) {
+  if (typeof hash === 'string') return hash === sourceHash(text) ? undefined : 'changed'
+  if (needed) return 'new'
 }
 
 /**
@@ -103,14 +114,31 @@ export function staleItems(template, translation) {
   const source = translation.source ?? {}
   const out = []
   const check = (key, text, needed) => {
-    if (typeof source[key] === 'string') {
-      if (source[key] !== sourceHash(text)) out.push({ key, reason: 'changed' })
-    } else if (needed) out.push({ key, reason: 'new' })
+    const reason = staleReason(text, source[key], needed)
+    if (reason) out.push({ key, reason })
   }
-  for (const { key, el } of textElements(template)) check(key, el.text, hasLanguage(el.text))
+  for (const { key, el, field } of translationElements(template))
+    check(key, el[field], field === 'alt' || hasLanguage(el.text))
   for (const { key, cue } of captionCues(template)) check(key, cue.text, hasLanguage(cue.text))
   for (const key of META_KEYS) check(key, metaSource(template, key), translation[key] !== undefined)
   return out
+}
+
+/** Counts missing template translations and image alternatives still to translate. */
+export function translationCoverage(needed, translated, lang, root) {
+  let missing = 0
+  let pendingAlt = 0
+  for (const template of needed) {
+    const alts = translationElements(template).filter(({ field }) => field === 'alt')
+    if (!translated.has(template.id)) {
+      missing++
+      pendingAlt += alts.length
+    } else if (alts.length) {
+      const source = readTranslation(lang, template.id, root)?.source ?? {}
+      for (const { key, el } of alts) if (staleReason(el.alt, source[key], true)) pendingAlt++
+    }
+  }
+  return { missing, pendingAlt }
 }
 
 /**

@@ -143,11 +143,8 @@ export function authorProblem(author) {
  * `poster-x.json`) used only for the id==filename check. Returns error strings; notes
  * that never fail a template (a field its kind ignores) go into `notes` when given.
  */
-/**
- * warnings a template is not refused for: an ignored field, and the semantic websites checks
- * while the templates are relabelled (template-semantics.md, Semantic websites, Checks)
- */
-const NOTE_CODES = new Set(['ignored', 'semantics'])
+/** warnings a template is not refused for: an ignored field */
+const NOTE_CODES = new Set(['ignored'])
 
 export function validateTemplate(t, fname, cat, notes = []) {
   const errors = []

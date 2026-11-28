@@ -36,19 +36,26 @@ export function shardOf(id) {
   return (idHash(id) % SHARDS).toString(16).padStart(2, '0')
 }
 
-/** Every text element of a template with its key `<page id>/<element id>`, groups included. */
-export function textElements(template) {
+/** Text boxes and non-empty picture alternatives, keyed by page and element, groups included. */
+export function translationElements(template, includeAlt = true) {
   const out = []
   for (const page of template.pages) {
     const visit = (els) => {
       for (const el of els) {
-        if (el.type === 'text') out.push({ key: `${page.id}/${el.id}`, el, page })
+        if (el.type === 'text') out.push({ key: `${page.id}/${el.id}`, el, page, field: 'text' })
+        else if (includeAlt && el.type === 'image' && typeof el.alt === 'string' && el.alt.trim())
+          out.push({ key: `${page.id}/${el.id}#alt`, el, page, field: 'alt' })
         else if (el.type === 'group') visit(el.children)
       }
     }
     visit(page.elements)
   }
   return out
+}
+
+/** Text boxes for typography and fit checks. */
+export function textElements(template) {
+  return translationElements(template, false)
 }
 
 /** The key prefix of a caption cue in jobs and source hashes (`cue:<cue id>`). */
@@ -166,17 +173,31 @@ export function applyTranslation(template, translation, lang) {
   const copy = JSON.parse(JSON.stringify(template))
   const { texts = {}, fonts = {}, sizes = {} } = translation
   const turns = new Set(translation.turns ?? [])
-  for (const { key, el } of textElements(copy)) {
-    if (typeof texts[key] === 'string') {
+  for (const { key, el, field } of translationElements(copy)) {
+    const text = texts[key]
+    if (field === 'alt') {
+      if (typeof text === 'string') el.alt = text
+      continue
+    }
+    if (typeof text === 'string') {
       if (turns.has(key) && isStackedVertical(el)) turnQuarter(el)
       const links = runLinks(el)
-      el.text = texts[key]
+      el.text = text
       delete el.paragraphs
       const paragraphs = linkedParagraphs(el.text, links)
       if (paragraphs) el.paragraphs = paragraphs
     }
     if (typeof fonts[key] === 'string') el.fontFamily = fonts[key]
     if (typeof sizes[key] === 'number') el.fontSize = sizes[key]
+  }
+  // a post's words by page id (its day is a date, not text); a field the translation lacks
+  // stays as written
+  for (const page of copy.pages) {
+    const fields = translation.post?.[page.id]
+    if (!page.post || !fields) continue
+    for (const k of ['author', 'category', 'excerpt'])
+      if (typeof fields[k] === 'string') page.post[k] = fields[k]
+    if (Array.isArray(fields.tags)) page.post.tags = fields.tags
   }
   // caption cues by id; a cue the translation lacks stays in English
   const captions = translation.captions ?? {}
@@ -289,6 +310,16 @@ export function zhTwFromZh(template, zh, toTw, families) {
   const fonts = fontsFor(template, texts, 'zh-TW', families, zh.fonts ?? {})
   if (Object.keys(fonts).length) out.fonts = fonts
   if (zh.sizes && Object.keys(zh.sizes).length) out.sizes = zh.sizes
+  if (zh.post)
+    out.post = Object.fromEntries(
+      Object.entries(zh.post).map(([page, { tags, ...words }]) => [
+        page,
+        {
+          ...Object.fromEntries(Object.entries(words).map(([k, v]) => [k, toTw(v)])),
+          ...(tags ? { tags: tags.map((tag) => toTw(tag)) } : {}),
+        },
+      ]),
+    )
   return { ...out, ...zhTwMeta(template, toTw) }
 }
 
@@ -301,10 +332,14 @@ export function zhTwFromTemplate(template, toTw, families) {
   if (detectTemplateLanguage(template, families) !== 'zh') return null
   const texts = {}
   const fonts = {}
-  for (const { key, el } of textElements(template)) {
-    const converted = toTw(el.text)
-    if (converted !== el.text) texts[key] = converted
-    if (HAN.test(converted) && needsFont(el.fontFamily, converted, 'zh-TW', families))
+  for (const { key, el, field } of translationElements(template)) {
+    const converted = toTw(el[field])
+    if (converted !== el[field]) texts[key] = converted
+    if (
+      field === 'text' &&
+      HAN.test(converted) &&
+      needsFont(el.fontFamily, converted, 'zh-TW', families)
+    )
       fonts[key] = mapFont(el.fontFamily, 'zh-TW', families)
   }
   const captions = {}

@@ -158,25 +158,22 @@ describe('validator: roles', () => {
     })
     const hero = group('h', [text('t', { role: 'title' }), picture({})], { y: 100 })
     const foot = group('f', [text('c', { role: 'legal' })], { role: 'section', section: 'footer' })
-    const notes: string[] = []
     const t = template('website', { role: 'home' }, [nav, hero, foot])
-    // the band checks are errors; the alt texts are notes until every picture has one
-    expect(validateTemplate(t, 'website-roles.json', cat, notes).join('\n')).toMatch(
-      /1 band\(s\) without a section kind/,
-    )
-    expect(notes.join('\n')).toMatch(/1 picture\(s\) without alt text/)
+    const errors = validateTemplate(t, 'website-roles.json', cat).join('\n')
+    expect(errors).toMatch(/1 band\(s\) without a section kind/)
+    expect(errors).toMatch(/1 picture\(s\) without alt text/)
     const done: string[] = []
     ;(hero as Record<string, unknown>).role = 'section'
     ;(hero as Record<string, unknown>).section = 'hero'
     ;(hero.children[1] as Record<string, unknown>).alt = 'A potter at the wheel'
     const semantic = /band|alt|title|nav|footer/
-    const errors = validateTemplate(
+    const fixed = validateTemplate(
       template('website', { role: 'home' }, [nav, hero, foot]),
       'website-roles.json',
       cat,
       done,
     )
-    expect([...errors, ...done].filter((n) => semantic.test(n))).toEqual([])
+    expect([...fixed, ...done].filter((n) => semantic.test(n))).toEqual([])
     expect(
       validateTemplate(
         // a header below the hero (bands go top to bottom, whatever their layer order)

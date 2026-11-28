@@ -3,7 +3,7 @@
 
 /** A template's text in one language (docs/spec/template-semantics.md, Translations). */
 export interface TemplateTranslation {
-  /** `<page id>/<element id>` → the element's text in this language */
+  /** `<page id>/<element id>` → text, or `<page id>/<element id>#alt` → image alternative */
   texts: Record<string, string>
   /** a video template's caption cue id → the cue's text in this language */
   captions?: Record<string, string>
@@ -18,6 +18,8 @@ export interface TemplateTranslation {
   /** the template's description and tags in this language: generated (zh-TW), or translated */
   description?: string
   tags?: string[]
+  /** a post's words by page id: its author, category, tags and excerpt in this language */
+  post?: Record<string, { author?: string; category?: string; tags?: string[]; excerpt?: string }>
   /** item key → hash of the source it was made from (never shipped in a shard) */
   source?: Record<string, string>
 }
@@ -40,9 +42,16 @@ export const SHARDS: number
 export function shardOf(id: string): string
 export function textElements(template: TemplateLike): {
   key: string
+  field: 'text'
   el: { id: string; text: string; fontFamily: string; fontSize: number; [k: string]: unknown }
   page: { id: string }
 }[]
+export function translationElements(
+  template: TemplateLike,
+): (
+  | ReturnType<typeof textElements>[number]
+  | { key: string; field: 'alt'; el: { id: string; alt: string }; page: { id: string } }
+)[]
 /** The key prefix of a caption cue in jobs and source hashes. */
 export const CUE_PREFIX: string
 /** A video template's caption cues, each with its key `cue:<cue id>`. */

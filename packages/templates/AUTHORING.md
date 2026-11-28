@@ -446,9 +446,9 @@ Put `role` right after `id`. One `title` per page (other big lines are `heading`
 bullets is a `list`. `node tools/infer-roles.mjs <slug> --write` proposes roles for a new
 template (roles already set are kept); check them with `node tools/render.mjs <slug> --roles`
 and correct what it got wrong. The validator requires an element with a text or media role on
-every page. For the bands of a website, `node tools/infer-sections.mjs <slug> --write`
-proposes the `section` kinds and page roles the same way (docs/spec/template-semantics.md,
-Semantic websites, Labelling the templates).
+every page. A website's bands carry their `section` kinds, its pages their page roles and its
+pictures their `alt`, set by the author; the validator checks them (docs/spec/template-semantics.md,
+Semantic websites, Checks).
 
 **Alt text** (websites): `alt` is a field of an `image`, at most 250 characters, in the
 template's language (it is translated with the template's text). Every `picture` has a
