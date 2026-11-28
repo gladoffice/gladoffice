@@ -4,8 +4,6 @@ dimension: style
 name: "ボクセル"
 summary: "同じ大きさの小さな立方体で場面を組み、柔らかなアンビエントオクルージョンで照らし、アイソメトリックの視点で見せます。"
 swatch: ["#EAF2F8", "#7BBF6A", "#C9A26B", "#5B8FD9", "#4A4E5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"763290b7"}
 ---

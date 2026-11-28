@@ -4,8 +4,6 @@ dimension: style
 name: "古典主义文学"
 summary: "对称的规则式园林与柱廊立面，光线均匀，一切各安其位。"
 swatch: ["#ECE6DA", "#B7B0A2", "#4A5A6A", "#B89A5A", "#2C2C2C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1fbef91a"}
 ---

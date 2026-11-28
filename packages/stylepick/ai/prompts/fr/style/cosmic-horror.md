@@ -4,8 +4,6 @@ dimension: style
 name: "Horreur cosmique"
 summary: "De vastes formes impossibles dans un ciel maladif, des formes tentaculaires et une échelle écrasante, inquiétant mais sans sang."
 swatch: ["#0E1410", "#7FA36B", "#2D3B2E", "#C9D6A3", "#4B3A5C"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"0791011d"}
 ---

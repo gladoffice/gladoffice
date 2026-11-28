@@ -4,8 +4,6 @@ dimension: style
 name: "멕시코 감성 건축"
 summary: "닫힌 중정을 높고 거의 빈 회벽으로 둘러싸고 선명한 분홍·황토·보라 면, 절제된 개구부, 깊은 그림자로 구성해요."
 swatch: ["#E5527A", "#D99A3E", "#6B4FA0", "#B5523B", "#EDE6DA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"26311617"}
 ---

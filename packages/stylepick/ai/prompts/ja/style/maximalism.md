@@ -4,8 +4,6 @@ dimension: style
 name: "マキシマリズム"
 summary: "すべての面を模様で覆い、あえて模様同士をぶつけ、多くの物と色で満たします。"
 swatch: ["#C2185B", "#1B5E20", "#F9A825", "#0D47A1", "#F3E5D8"]
-winsBack: [one-dominant-move, saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"2b2acd00"}
 ---

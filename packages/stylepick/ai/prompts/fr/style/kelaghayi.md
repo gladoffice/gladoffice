@@ -4,8 +4,6 @@ dimension: style
 name: "Soie kelaghayi"
 summary: "Carrés de soie aux rangées de petits buta en goutte réservés à la cire au bloc, teints en rouge profond, safran ou noir."
 swatch: ["#8E1F2A", "#E0A43A", "#1E1B1C", "#F4EDE2", "#6E7F45"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fc80f375"}
 ---

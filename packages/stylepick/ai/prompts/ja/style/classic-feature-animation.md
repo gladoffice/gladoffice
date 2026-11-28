@@ -4,8 +4,6 @@ dimension: style
 name: "クラシックな長編アニメーション"
 summary: "柔らかな色付き輪郭を持つ手描きのセル画を、豊かな水彩背景に重ね、マルチプレーンカメラのような奥行きを作ります。"
 swatch: ["#F3E6C8", "#7FA37A", "#4E6E8E", "#D98A5F", "#2E2A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"db852d6d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Lao silk weaving"
 summary: "Supplementary-weft diamonds, hooked motifs and serpent-like scrolls woven in gold on deep red or indigo silk."
 swatch: ["#7A1C24", "#1F2A4E", "#C9A13B", "#E7DCC5", "#2A2420"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

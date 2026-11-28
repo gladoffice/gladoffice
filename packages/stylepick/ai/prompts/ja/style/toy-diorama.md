@@ -4,8 +4,6 @@ dimension: style
 name: "おもちゃのジオラマ"
 summary: "被写体をおもちゃ、塗装した木材、プラスチックで卓上のミニチュアとして組み立て、浅い被写界深度で接写します。"
 swatch: ["#F3EEE6", "#2B2A28", "#E2574C", "#3D8FC7", "#F2C14E"]
-winsBack: [real-imagery]
-finish: [matte]
 tier: short
 source: {"prompt":"675e097c"}
 ---

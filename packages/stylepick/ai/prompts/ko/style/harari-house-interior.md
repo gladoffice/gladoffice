@@ -4,8 +4,6 @@ dimension: style
 name: "하라리 주택 실내"
 summary: "회칠한 방에 계단형 단과 벽감을 두고, 벽에는 다채로운 색의 고리 엮기 바구니와 에나멜 접시를 빽빽하게 걸어요."
 swatch: ["#F4F1EA", "#C8242F", "#E8A33D", "#2A7F62", "#2D4E8A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4047f502"}
 ---

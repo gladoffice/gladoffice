@@ -4,8 +4,6 @@ dimension: style
 name: "1950s limited animation"
 summary: "Flat, angular stylised shapes, colour fills slipped off loose lines, and sparse backgrounds of one or two colour fields."
 swatch: ["#F2E3C6", "#E05A3A", "#2F6E73", "#F2B134", "#1E1E1E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

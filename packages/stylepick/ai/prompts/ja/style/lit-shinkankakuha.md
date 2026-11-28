@@ -4,8 +4,6 @@ dimension: style
 name: "新感覚派"
 summary: "1920年代の東京の路面電車と文字のない発光看板をモンタージュの帯に切り、鋭い感覚のクローズアップを添えます。"
 swatch: ["#D9D7D0", "#7C7F84", "#1F2124", "#D4E04A", "#B23A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a098dc24"}
 ---

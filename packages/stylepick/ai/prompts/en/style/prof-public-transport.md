@@ -4,8 +4,6 @@ dimension: style
 name: "Public transport"
 summary: "Diagram maps at 45 degrees, one saturated colour per line, round interchange markers and pictogram signs on tiled walls."
 swatch: ["#FFFFFF", "#1A1A1A", "#E3242B", "#0072BC", "#FFD100"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

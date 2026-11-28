@@ -4,8 +4,6 @@ dimension: style
 name: "프레스코"
 summary: "석회 회벽 위에 분필 느낌의 무광 흙빛을 써요. 넓은 벽화 형태, 부드럽고 바랜 가장자리, 가는 균열이 특징이에요."
 swatch: ["#E9DFCC", "#C77B5A", "#8FA6A0", "#D9B56E", "#6E5A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"03800b00"}
 ---

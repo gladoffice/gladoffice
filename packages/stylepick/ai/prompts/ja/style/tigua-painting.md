@@ -4,8 +4,6 @@ dimension: style
 name: "ティグア絵画"
 summary: "羊皮に鮮やかなエナメルで描きます。急斜面のパッチワーク状のアンデスの畑、雪を頂く火山、農家、ラマ、コンドルをすべて明瞭に描写します。"
 swatch: ["#3E9B4F", "#F2C230", "#2F6DB5", "#D9452B", "#F5EFE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1114d810"}
 ---

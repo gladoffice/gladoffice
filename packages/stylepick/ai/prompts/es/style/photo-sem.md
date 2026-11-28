@@ -4,8 +4,6 @@ dimension: style
 name: "Micrografía electrónica de barrido"
 summary: "Superficies microscópicas en relieve gris, nítidas de delante a atrás, con bordes pálidos luminosos y huecos oscuros."
 swatch: ["#0E0F10", "#5A5D60", "#B7BABD", "#E9EBEC", "#C9A84E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"73ff10ba"}
 ---

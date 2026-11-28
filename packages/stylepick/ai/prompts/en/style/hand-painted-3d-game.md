@@ -4,8 +4,6 @@ dimension: style
 name: "Hand-painted 3D game art"
 summary: "Chunky exaggerated 3D forms with hand-painted textures, painted highlights and shadows, oversized props and a warm saturated palette."
 swatch: ["#F2B84B", "#4FA36B", "#3A6FB0", "#C2553A", "#F5EBD7"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

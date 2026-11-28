@@ -4,8 +4,6 @@ dimension: style
 name: "颗粒矢量插画"
 summary: "简洁的扁平矢量形状，用细密噪点代替渐变做明暗，配色柔和偏灰。"
 swatch: ["#F1E9DB", "#E07A5F", "#3D405B", "#81B29A", "#F2CC8F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59fa0b31"}
 ---

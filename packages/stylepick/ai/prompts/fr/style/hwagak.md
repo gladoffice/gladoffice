@@ -4,8 +4,6 @@ dimension: style
 name: "Hwagak, peinture sur corne"
 summary: "Motifs rouges, jaunes et verts peints au revers de fines plaques de corne translucide, posées en grille sur de petits coffrets."
 swatch: ["#C8322B", "#E9B92F", "#2F8B57", "#F4EEDC", "#2A2321"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a12258b9"}
 ---

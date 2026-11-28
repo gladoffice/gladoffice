@@ -4,8 +4,6 @@ dimension: style
 name: "シュプレマティスム"
 summary: "主題を平面的な四角形、棒、円に還元し、広い白地に斜めに浮かべます。"
 swatch: ["#F4F1EA", "#1B1B1B", "#C8322B", "#2D4FA0", "#E7B934"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"71cc18fd"}
 ---

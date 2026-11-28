@@ -4,8 +4,6 @@ dimension: style
 name: "Scrapbook journal"
 summary: "A personal journal spread: washi tape, small photos with corners, ticket stubs, stickers and handwritten notes on dotted paper."
 swatch: ["#FBF7EF", "#3B3430", "#E58F7B", "#8FB8A9", "#F2C76E"]
-winsBack: [basic-shape-clipart, swatch-strips]
-finish: [matte]
 tier: short
 ---
 

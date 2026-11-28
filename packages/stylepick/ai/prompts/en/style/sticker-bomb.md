@@ -4,8 +4,6 @@ dimension: style
 name: "Sticker bomb"
 summary: "Dozens of overlapping die-cut cartoon stickers with white borders covering the surface edge to edge."
 swatch: ["#FFFFFF", "#FF4D6D", "#FFD23F", "#3BCEAC", "#1A1A1A"]
-winsBack: [emoji-icons, svg-illustration, saturation-cap]
-finish: [matte]
 tier: short
 ---
 

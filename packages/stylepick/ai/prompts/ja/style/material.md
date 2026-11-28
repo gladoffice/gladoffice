@@ -4,8 +4,6 @@ dimension: style
 name: "Materialの紙レイヤー"
 summary: "平らな色紙を異なる高さで重ね、柔らかく写実的な落ち影だけで奥行きを示します。"
 swatch: ["#F7F7F5", "#2F6FDB", "#F2B632", "#E2E2DE", "#263238"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7a75e171"}
 ---

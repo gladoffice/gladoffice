@@ -4,8 +4,6 @@ dimension: style
 name: "잔디집"
 summary: "잔디 흙과 돌을 쌓은 벽에 낮은 목조 박공을 끼우고 풀 지붕을 덮어, 넓고 부드러운 북쪽 하늘 아래 보여 줘요."
 swatch: ["#5E7A3A", "#3E3427", "#F0EEE8", "#8E9AA3", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"46f95b93"}
 ---

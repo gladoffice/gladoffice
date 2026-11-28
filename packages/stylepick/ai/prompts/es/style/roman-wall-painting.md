@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura mural romana"
 summary: "Paneles rojo pompeyano y negros, columnas pintadas y pequeñas escenas flotantes en un fresco de aspecto calcáreo sobre enlucido agrietado."
 swatch: ["#9E2B20", "#1C1A18", "#D9B65C", "#E9DFC9", "#4F6B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"caccdbc8"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "일러스트레이터 및 아티스트"
 summary: "옅은 바탕에 온전히 보여 주는 완성작, 옆에 놓인 스케치북 페이지, 인터페이스의 소수 손그림 표시."
 swatch: ["#F7F4EE", "#222222", "#F25C3B", "#9BB7D4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"909e9d37"}
 ---

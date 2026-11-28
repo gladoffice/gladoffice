@@ -4,8 +4,6 @@ dimension: style
 name: "Schéma de notice"
 summary: "Des contours d’épaisseur égale sans ombre, des objets simplifiés et une flèche franche pour chaque étape, sur blanc."
 swatch: ["#FCFCFA", "#222222", "#D6D6D2", "#F2A93B"]
-winsBack: ["svg-illustration"]
-finish: [matte]
 tier: short
 source: {"prompt":"2cf0ff40"}
 ---

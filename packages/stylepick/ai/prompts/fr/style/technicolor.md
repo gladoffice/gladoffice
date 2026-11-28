@@ -4,8 +4,6 @@ dimension: style
 name: "Film en couleurs trichromes"
 summary: "Un plateau de studio des années 1950 en primaires sursaturées, lumière brillante et égale, noirs relevés, grain fin."
 swatch: ["#C8102E", "#0047AB", "#F2C230", "#2E8B57", "#F5E6D3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2c6b41d4"}
 ---

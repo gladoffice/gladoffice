@@ -4,8 +4,6 @@ dimension: style
 name: "象徴主義"
 summary: "インディゴ、紫、くすんだ金の静かな夢のような薄暮に、淡い光1つと様式化した花を置きます。"
 swatch: ["#2E2A4A", "#6E5C8A", "#B79A5A", "#9DB0A8", "#E6D8C0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"79d2fb0c"}
 ---

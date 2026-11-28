@@ -4,8 +4,6 @@ dimension: style
 name: "Sello postal"
 summary: "Una diminuta viñeta grabada dentro de un rectángulo de papel dentado, con líneas finas en uno o dos colores y un marco estrecho."
 swatch: ["#F6F1E4", "#7A2E2E", "#2D4F6E", "#C9A24B", "#E9E2D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8307e86f"}
 ---

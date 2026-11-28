@@ -4,8 +4,6 @@ dimension: style
 name: "Abalorios zulúes"
 summary: "Paneles planos de cuentas pequeñas de vidrio sobre fondo blanco, con triángulos, rombos y rayas nítidos en bloques de colores vivos."
 swatch: ["#F7F6F2", "#D62828", "#1D3557", "#F4A261", "#2A9D8F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"adfb0abc"}
 ---

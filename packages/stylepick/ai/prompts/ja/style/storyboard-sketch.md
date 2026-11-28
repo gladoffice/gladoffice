@@ -4,8 +4,6 @@ dimension: style
 name: "絵コンテのスケッチ"
 summary: "定規で引いたコマを連続して並べ、鉛筆とグレーのマーカーで素早く描きます。強い遠近感と矢印でカメラの動きを示します。"
 swatch: ["#FFFFFF", "#2B2B2B", "#9E9E9E", "#C9C9C9", "#D2453A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7bc34c42"}
 ---

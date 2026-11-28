@@ -4,8 +4,6 @@ dimension: style
 name: "キコイの縞"
 summary: "海岸地方の手織り綿布。無地の中央部を細太の縞の帯で縁取り、撚った房で仕上げる織物。"
 swatch: ["#F4EFE3", "#2C6E9B", "#E07A5F", "#D9C29C", "#1E3D59"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fdfb0c3b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Silhouette animation"
 summary: "Black cut-paper silhouettes with lace-fine edges, set against glowing coloured backdrops."
 swatch: ["#0E0E10", "#F2A541", "#E4572E", "#7DB4B5", "#F6E7C1"]
-winsBack: []
-finish: [gradient]
 tier: short
 ---
 

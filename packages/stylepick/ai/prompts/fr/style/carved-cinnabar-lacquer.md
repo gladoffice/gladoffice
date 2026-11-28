@@ -4,8 +4,6 @@ dimension: style
 name: "Laque de cinabre sculptée"
 summary: "Un relief profond taillé dans de nombreuses couches de laque vermillon : fleurs et nuages denses sur un fin fond losangé."
 swatch: ["#B23A26", "#8E2A1C", "#D8603E", "#4A1E14", "#C94B32"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4dad0e61"}
 ---

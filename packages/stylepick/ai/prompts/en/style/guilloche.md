@@ -4,8 +4,6 @@ dimension: style
 name: "Guilloché security engraving"
 summary: "Intricate rosettes and wave bands of fine machine-engraved lines, with moiré where they cross, as on banknotes and certificates."
 swatch: ["#F3EEDF", "#1F4A3A", "#5A2E4A", "#8C8A6E", "#C7C0A6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Arpillera"
 summary: "A small picture of cloth scraps stitched onto burlap: layered mountains, houses, sun and clotheslines, with a wool border."
 swatch: ["#C9B48A", "#2F6DB5", "#E2483D", "#F2C230", "#3E8E4F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

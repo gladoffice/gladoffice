@@ -4,8 +4,6 @@ dimension: style
 name: "Insurance"
 summary: "Warm cream, calm blue and soft rounded shapes that make cover feel close to everyday home life."
 swatch: ["#FBF7F1", "#1E4A6B", "#E8A87C", "#7FA88E", "#5A5F66"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "사르치 소달구지 채색"
 summary: "붉은 주황 바탕의 단단한 나무 바퀴에 방사형 별꽃 무늬를 그리고, 옆판에는 덩굴 꽃과 작은 풍경을 넣은 공예."
 swatch: ["#D9461F", "#F3C21B", "#1F4FA0", "#F7F2E8", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"af4c170d"}
 ---

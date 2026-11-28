@@ -4,8 +4,6 @@ dimension: style
 name: "丸顔ミームスタンプ"
 summary: "手描きのパンダ頭の輪郭に、描いた写真のような架空の人の顔をはめ込み、大げさな表情で、白黒に安っぽい赤を1つ添えます。"
 swatch: ["#FFFFFF", "#111111", "#FF3B30", "#FFD60A", "#8E8E93"]
-winsBack: [basic-shape-clipart, emoji-icons]
-finish: [matte]
 tier: short
 source: {"prompt":"218ea4da"}
 ---

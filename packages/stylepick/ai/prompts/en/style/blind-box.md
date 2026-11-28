@@ -4,8 +4,6 @@ dimension: style
 name: "Blind-box toy"
 summary: "The subjects as matte soft-vinyl collectible figurines on display plinths in an acrylic case, shot like product photos under softboxes."
 swatch: ["#F3EEE8", "#F6B7C4", "#9BD3E0", "#FFE08A", "#B9A7E6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

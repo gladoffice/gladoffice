@@ -4,8 +4,6 @@ dimension: style
 name: "Teñido con reserva de cera de Guizhou"
 summary: "Finas líneas blancas de cera sobre índigo profundo: espirales, aves y peces en paneles, bajo una red de craquelado finísimo."
 swatch: ["#F3F1EA", "#1F3A6B", "#3D5C8C", "#9FB3CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"83932b08"}
 ---

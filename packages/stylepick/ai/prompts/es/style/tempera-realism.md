@@ -4,8 +4,6 @@ dimension: style
 name: "Realismo en temple al huevo"
 summary: "Pintura seca y precisa con finos trazos de rayado: colores tierra apagados, luz plana y superficie mate calcárea."
 swatch: ["#E7E0CF", "#B59B6A", "#7C7E62", "#5B4E3E", "#9AA3A1"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d57c47dc"}
 ---

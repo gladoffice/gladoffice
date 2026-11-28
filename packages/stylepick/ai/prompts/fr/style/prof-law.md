@@ -4,8 +4,6 @@ dimension: style
 name: "Cabinet d’avocats"
 summary: "Bleu marine profond et anthracite, serif sobre et marges larges pour dire sérieux et fiabilité."
 swatch: ["#F6F4EF", "#1F2A44", "#4A4F57", "#B8A67E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f86be3b9"}
 ---

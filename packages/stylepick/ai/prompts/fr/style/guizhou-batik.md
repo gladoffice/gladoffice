@@ -4,8 +4,6 @@ dimension: style
 name: "Batik du Guizhou"
 summary: "Fines lignes de cire blanches sur indigo profond : spirales, oiseaux et poissons en panneaux, sous un fin craquelé."
 swatch: ["#F3F1EA", "#1F3A6B", "#3D5C8C", "#9FB3CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"83932b08"}
 ---

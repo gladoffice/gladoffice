@@ -4,8 +4,6 @@ dimension: style
 name: "Ikat d’Asie centrale"
 summary: "Une soie à chaîne réservée aux grands motifs francs dont les bords se brisent en courtes stries verticales, magenta, safran, émeraude et indigo."
 swatch: ["#C2185B", "#F2A900", "#0F7B5F", "#24306E", "#F4EFE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dfee0f1d"}
 ---

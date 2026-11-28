@@ -4,8 +4,6 @@ dimension: style
 name: "Rioplatense silverwork"
 summary: "Chased and repoussé silver on mate cups, belt coins, sheaths and stirrups, dense acanthus scrolls with small gold accents."
 swatch: ["#C9CCCF", "#8A8F94", "#C9A245", "#3A2A1E", "#1C1A17"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

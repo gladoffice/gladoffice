@@ -4,8 +4,6 @@ dimension: style
 name: "대리석·나뭇결 모사 도장"
 summary: "대리석 맥과 나뭇결을 물감으로 모사해요. 밑칠 위의 글레이즈를 끌고 빗고 깃털로 쓸어 표현해요."
 swatch: ["#E9E4DA", "#9A8F7E", "#5B6E66", "#7A4E2E", "#C9A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f98b09e1"}
 ---

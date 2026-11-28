@@ -4,8 +4,6 @@ dimension: style
 name: "Maximalism"
 summary: "Every surface patterned and the patterns clashing on purpose, with an abundance of objects and colours."
 swatch: ["#C2185B", "#1B5E20", "#F9A825", "#0D47A1", "#F3E5D8"]
-winsBack: [one-dominant-move, saturation-cap]
-finish: [matte]
 tier: short
 ---
 

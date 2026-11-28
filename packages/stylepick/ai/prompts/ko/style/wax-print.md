@@ -4,8 +4,6 @@ dimension: style
 name: "아프리카 왁스 프린트"
 summary: "면직물에 채도 높고 대비가 강한 대담한 무늬를 반복하며 선명한 가장자리와 밀랍 방염의 가는 균열을 살려요."
 swatch: ["#F2A900", "#C1272D", "#00563F", "#1B3A6B", "#F5F0E1"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5c9c03db"}
 ---

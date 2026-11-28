@@ -4,8 +4,6 @@ dimension: style
 name: "巴西木刻小册"
 summary: "粗糙的黑色木刻印在廉价米白纸上，刀痕粗放，民间形象简单正面。"
 swatch: ["#E6DDC8", "#1A1A1A", "#C9A774", "#B3412E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6462901c"}
 ---

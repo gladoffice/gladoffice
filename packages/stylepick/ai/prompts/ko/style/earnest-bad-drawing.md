@@ -4,8 +4,6 @@ dimension: style
 name: "진지한 똥손 그림"
 summary: "흰 바탕에 가늘고 떨리는 한 줄 선으로, 아기가 끄적인 듯 형편없이 그려요. 마우스가 미끄러지거나 엉뚱한 손으로 그린 느낌이에요."
 swatch: ["#FFFFFF", "#1A1A1A", "#BDBDBD", "#F5F5F5", "#3A7BD5"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"8d50d05e"}
 ---

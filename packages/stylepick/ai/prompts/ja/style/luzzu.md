@@ -4,8 +4,6 @@ dimension: style
 name: "マルタのルッツ漁船"
 summary: "両端が尖った木造漁船を、つやのある青、黄、赤、緑の帯で彩り、日差しを浴びる石灰岩の港に浮かべます。"
 swatch: ["#1C64B5", "#F2C433", "#D4352B", "#2E8A57", "#F4F1E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1b1706f9"}
 ---

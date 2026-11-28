@@ -4,8 +4,6 @@ dimension: style
 name: "개발자 도구"
 summary: "다크 테마, 실제 코드 블록, 터미널 모티프를 쓰고 고정폭 서체는 코드에만 써요."
 swatch: ["#0F1115", "#1B1F27", "#E6E8EB", "#7EE787", "#8B949E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"93ae8c99"}
 ---

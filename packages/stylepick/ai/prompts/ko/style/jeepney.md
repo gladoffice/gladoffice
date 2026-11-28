@@ -4,8 +4,6 @@ dimension: style
 name: "지프니 아트"
 summary: "긴 크롬 승합차를 손으로 그린 줄무늬, 불꽃, 풍경, 말 장식과 채도 높은 에나멜색으로 덮은 표현."
 swatch: ["#C8102E", "#F4D03F", "#1F5AA6", "#D9D9D9", "#1E8449"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"c93689d5"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Réalisme social"
 summary: "Travail quotidien et rues de la ville en formes robustes et simplifiées, cernées comme une fresque, en terre d’ombre et ardoise."
 swatch: ["#D8CFBE", "#5A5246", "#8A6A4A", "#3F4A52", "#A4473A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc2b689b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "아츠 앤드 크래프츠"
 summary: "차분한 초록과 인디고로 얽힌 식물과 작은 새를 빽빽하고 평면적으로 반복해 목판 인쇄처럼 보여 줘요."
 swatch: ["#2F4A3A", "#6E8B5A", "#2C3E6B", "#C9A86A", "#E9E1CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6a0b9dff"}
 ---

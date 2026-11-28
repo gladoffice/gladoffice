@@ -4,8 +4,6 @@ dimension: style
 name: "Argenterie niellée"
 summary: "Des volutes d’argent clair qui se détachent d’un fond noir brillant fondu dans le métal, gravées et polies jusqu’au contraste net."
 swatch: ["#141414", "#C9CCD1", "#8E9298", "#D9B45A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"664139d4"}
 ---

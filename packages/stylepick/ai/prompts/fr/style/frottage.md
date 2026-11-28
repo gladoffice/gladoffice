@@ -4,8 +4,6 @@ dimension: style
 name: "Frottage"
 summary: "Du graphite frotté sur le fil du bois, des feuilles et des tissus, ces textures trouvées assemblées en paysages et créatures étranges."
 swatch: ["#F2EFE8", "#3D3B38", "#7C7972", "#B5B0A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c5338de6"}
 ---

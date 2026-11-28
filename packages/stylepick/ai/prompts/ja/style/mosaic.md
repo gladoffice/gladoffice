@@ -4,8 +4,6 @@ dimension: style
 name: "モザイク"
 summary: "石やガラスの小さなテッセラを、目地を見せながら主題の輪郭に沿って並べます。"
 swatch: ["#E6D9C2", "#B5543A", "#C99A48", "#4E5A63", "#1E1C1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"70786587"}
 ---

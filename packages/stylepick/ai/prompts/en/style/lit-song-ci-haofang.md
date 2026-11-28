@@ -4,8 +4,6 @@ dimension: style
 name: "Song lyric, heroic school"
 summary: "A great river beneath towering cliffs, wind tearing at the waves, painted in bold wet ink."
 swatch: ["#ECE6D8", "#1E1E1E", "#5C5F5A", "#8A3A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

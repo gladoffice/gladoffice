@@ -4,8 +4,6 @@ dimension: style
 name: "Guochao"
 summary: "Des motifs chinois traditionnels redessinés en aplats francs, rouge, jade et jaune saturés, mis en page comme une affiche streetwear."
 swatch: ["#C8102E", "#1F7A6B", "#F2B705", "#1A1A1A", "#F4EFE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"47ef8576"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ASCII 아트"
 summary: "어두운 화면에 고정폭 문자로 장면을 그리고 글리프 밀도로 명암을 표현해요."
 swatch: ["#0C0F0C", "#33FF66", "#1E8F3E", "#FFB000"]
-winsBack: [mono-costume]
-finish: [matte]
 tier: short
 source: {"prompt":"29c3261b"}
 ---

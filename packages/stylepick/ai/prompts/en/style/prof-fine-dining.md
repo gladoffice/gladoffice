@@ -4,8 +4,6 @@ dimension: style
 name: "Fine dining"
 summary: "Dark, moody food photography, minimal type and textured paper menus, with silence between courses."
 swatch: ["#141210", "#2A2522", "#EDE6DA", "#8C6A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

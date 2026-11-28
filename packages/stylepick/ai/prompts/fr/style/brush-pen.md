@@ -4,8 +4,6 @@ dimension: style
 name: "Croquis au feutre pinceau"
 summary: "Des traits rapides au feutre pinceau noir, du délié au plein, des queues de trait sèches et des ombres en noir plein sur papier blanc."
 swatch: ["#FFFFFF", "#121212", "#8C8C8C", "#D94F3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"634868a6"}
 ---

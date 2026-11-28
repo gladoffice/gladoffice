@@ -4,8 +4,6 @@ dimension: style
 name: "Persian classical poetry"
 summary: "A single rose spray and a nightingale painted close up on dark glossy lacquer, with thin gold veins and faint craquelure."
 swatch: ["#1E1414", "#5A1E22", "#C8475A", "#6E7B4A", "#C9A04A"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

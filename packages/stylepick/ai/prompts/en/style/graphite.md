@@ -4,8 +4,6 @@ dimension: style
 name: "Graphite drawing"
 summary: "Pencil on white paper: hatched and smudged tones in many steps, paper-white highlights, edges fading to blank."
 swatch: ["#F4F2EE", "#C9C6C0", "#8A8781", "#4A4845", "#22211F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

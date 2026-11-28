@@ -4,8 +4,6 @@ dimension: style
 name: "Bidriware"
 summary: "Matte jet-black metal inlaid with bright silver wire and sheet in poppy sprays, vines and chevron bands."
 swatch: ["#1A1A1C", "#2C2C30", "#D9D9DC", "#A9A9AE"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

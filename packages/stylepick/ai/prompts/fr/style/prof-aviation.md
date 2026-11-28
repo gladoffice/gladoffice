@@ -4,8 +4,6 @@ dimension: style
 name: "Aéronautique"
 summary: "Dégradés de ciel, blanc net et bleu marine, silhouettes d’avions et typographie précise de la signalétique aéroportuaire."
 swatch: ["#FFFFFF", "#0E2A4D", "#8FB8DE", "#C9D3DD", "#F2A900"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5bb98740"}
 ---

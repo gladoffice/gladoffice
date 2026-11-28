@@ -4,8 +4,6 @@ dimension: style
 name: "Dibujos animados televisivos de los años 1990"
 summary: "Contornos negros gruesos y algo temblorosos, colores planos saturados y deformaciones exageradas por aplastamiento y estiramiento."
 swatch: ["#FFD400", "#FF5A1F", "#2EC4F1", "#7ED957", "#111111"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"13148130"}
 ---

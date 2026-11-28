@@ -4,8 +4,6 @@ dimension: style
 name: "Bloques de juguete"
 summary: "El motivo construido con bloques de plástico: salientes en la parte superior, colores primarios y poca profundidad de campo de fotografía de juguetes."
 swatch: ["#F4F4F2", "#D7261E", "#F6C21A", "#1F5FB4", "#2E8B3E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"92af88a2"}
 ---

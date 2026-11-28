@@ -4,8 +4,6 @@ dimension: style
 name: "Political campaign"
 summary: "Lawn signs, buttons and door hangers in two or three solid colours, a heavy name band and the polling date."
 swatch: ["#F6F3EC", "#1F2F4F", "#E2662B", "#F3C548"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

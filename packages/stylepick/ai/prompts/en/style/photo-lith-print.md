@@ -4,8 +4,6 @@ dimension: style
 name: "Lith print"
 summary: "A gritty black-and-white print with coal-black shadows and soft peach-pink highlights."
 swatch: ["#F1D9C4", "#D9A88A", "#7A5A4E", "#1E1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

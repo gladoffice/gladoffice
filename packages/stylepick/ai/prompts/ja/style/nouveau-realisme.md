@@ -4,8 +4,6 @@ dimension: style
 name: "ヌーヴォー・レアリスム"
 summary: "同じ物を詰めた箱、圧縮した金属、破いた街頭ポスターの層など、現実の日用品そのものを素材にします。"
 swatch: ["#C7C2B8", "#8A8F94", "#C23B2E", "#E3C94A", "#2D2D2D"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"4e8b00fa"}
 ---

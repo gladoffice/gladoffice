@@ -4,8 +4,6 @@ dimension: style
 name: "Matyo embroidery"
 summary: "Dense satin-stitch roses and peonies in red, pink, blue and yellow, packed into bouquets on black or white cloth."
 swatch: ["#151515", "#D62839", "#E86A92", "#2E5EAA", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

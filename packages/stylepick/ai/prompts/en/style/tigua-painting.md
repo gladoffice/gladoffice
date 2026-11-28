@@ -4,8 +4,6 @@ dimension: style
 name: "Tigua painting"
 summary: "Bright enamel on sheepskin: steep patchwork Andean fields, a snow-capped volcano, farmhouses, llamas and condors, all crisp."
 swatch: ["#3E9B4F", "#F2C230", "#2F6DB5", "#D9452B", "#F5EFE2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

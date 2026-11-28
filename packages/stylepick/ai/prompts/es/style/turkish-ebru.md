@@ -4,8 +4,6 @@ dimension: style
 name: "Marmoleado ebru"
 summary: "Pigmento flotado sobre agua espesada, peinado en ondas y remolinos y transferido al papel: índigo, rojo de rubia y ocre."
 swatch: ["#F1E9D8", "#1F3F7A", "#B33A3A", "#D9A441", "#3F7F6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"218de8fd"}
 ---

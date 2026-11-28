@@ -4,8 +4,6 @@ dimension: style
 name: "니엘로 은기"
 summary: "녹여 넣은 윤기 나는 검은 바탕 위로 밝은 은 덩굴무늬가 드러나고, 새김과 연마로 또렷한 대비를 만들어요."
 swatch: ["#141414", "#C9CCD1", "#8E9298", "#D9B45A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"664139d4"}
 ---

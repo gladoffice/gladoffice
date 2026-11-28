@@ -4,8 +4,6 @@ dimension: style
 name: "ディストピア小説"
 summary: "一枚岩のようなコンクリート、監視塔、灰色の反復を、小さな色の痕跡一つで破ります。"
 swatch: ["#2B2E31", "#55595C", "#8E9294", "#C9C7BF", "#B33A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f833a7e1"}
 ---

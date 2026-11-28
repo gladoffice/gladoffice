@@ -4,8 +4,6 @@ dimension: style
 name: "손그림 무대 배경막"
 summary: "거대한 캔버스에 방이나 풍경을 그리고, 멀리서 보도록 넓은 무광 붓질과 강제 원근법을 사용해요."
 swatch: ["#C9B48A", "#6F8A7B", "#3C4B5A", "#B86B4A", "#EADFC6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"43978531"}
 ---

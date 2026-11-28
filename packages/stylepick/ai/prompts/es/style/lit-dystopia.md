@@ -4,8 +4,6 @@ dimension: style
 name: "Ficción distópica"
 summary: "Hormigón monolítico, torres de vigilancia y repetición gris, interrumpidos por un pequeño rastro de color."
 swatch: ["#2B2E31", "#55595C", "#8E9294", "#C9C7BF", "#B33A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f833a7e1"}
 ---

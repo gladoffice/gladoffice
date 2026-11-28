@@ -4,8 +4,6 @@ dimension: style
 name: "初期のレイトレーシング"
 summary: "何もない空の下、無限の市松模様に鏡面の球とガラスの立体を置きます。硬い影と完全な反射が特徴です。"
 swatch: ["#1B4F9C", "#D7263D", "#F2F2F2", "#F5C518", "#7FB2E5"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"ef1106ea"}
 ---

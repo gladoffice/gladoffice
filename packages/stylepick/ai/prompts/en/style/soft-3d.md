@@ -4,8 +4,6 @@ dimension: style
 name: "Soft 3D"
 summary: "Rounded inflated forms in matte pastel materials, softly lit like friendly toys."
 swatch: ["#F6F1FA", "#3D3A5C", "#F4A6B7", "#9FD3C7", "#FFD98E"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

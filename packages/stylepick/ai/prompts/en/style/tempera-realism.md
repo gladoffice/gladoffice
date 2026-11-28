@@ -4,8 +4,6 @@ dimension: style
 name: "Egg tempera realism"
 summary: "Dry, precise painting in fine hatched strokes: muted earth colours, flat light and a chalky matte surface."
 swatch: ["#E7E0CF", "#B59B6A", "#7C7E62", "#5B4E3E", "#9AA3A1"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

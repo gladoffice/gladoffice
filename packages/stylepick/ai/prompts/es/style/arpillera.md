@@ -4,8 +4,6 @@ dimension: style
 name: "Arpillera"
 summary: "Una pequeña escena de retales cosidos sobre arpillera: montañas superpuestas, casas, sol y tendederos, con un borde de lana."
 swatch: ["#C9B48A", "#2F6DB5", "#E2483D", "#F2C230", "#3E8E4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6f14f7a5"}
 ---

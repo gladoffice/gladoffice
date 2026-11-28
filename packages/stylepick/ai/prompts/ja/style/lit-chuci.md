@@ -4,8 +4,6 @@ dimension: style
 name: "楚辞・騒体"
 summary: "霧のかかる南方の川辺に蘭を置き、雲と風を楚の赤黒い漆器のような渦巻きで描きます。"
 swatch: ["#1A1414", "#A7322A", "#C79A4B", "#5E7A55", "#D9D3C3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7c598673"}
 ---

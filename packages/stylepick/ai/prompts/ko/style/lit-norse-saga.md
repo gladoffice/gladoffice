@@ -4,8 +4,6 @@ dimension: style
 name: "북유럽 사가"
 summary: "낮게 드리운 폭풍 하늘 아래 피오르, 자갈밭의 롱십, 잔디 지붕과 목각. 차갑고 간결하며 소박해요."
 swatch: ["#2C3338", "#5F6F73", "#A39A88", "#8A4B2F", "#D9D4C7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0a53c95e"}
 ---

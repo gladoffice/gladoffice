@@ -4,8 +4,6 @@ dimension: style
 name: "Kintsugi"
 summary: "Dark matte ceramics with real fracture lines repaired in raised gold lacquer, seen close in low light."
 swatch: ["#2E2B28", "#C8A24A", "#6E2A22", "#8B857C"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Desserts"
 summary: "Rose, pistache et citron pastel, gros plans brillants de coupes et de glaçages, typographie arrondie et carte présentée comme une vitrine."
 swatch: ["#FFF6F2", "#F4B6C2", "#B9D8A9", "#F3D9A4", "#5A3E3B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3c31fd7c"}
 ---

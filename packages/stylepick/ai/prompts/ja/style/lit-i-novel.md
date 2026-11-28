@@ -4,8 +4,6 @@ dimension: style
 name: "私小説"
 summary: "狭い借間の畳、原稿用紙を置いた文机、冷えた火鉢、紙の引き戸に当たる雨を描きます。"
 swatch: ["#E6DFCF", "#B7AD98", "#5E5A52", "#2E2C29", "#8C6A4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b1dc8581"}
 ---

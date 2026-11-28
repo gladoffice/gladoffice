@@ -4,8 +4,6 @@ dimension: style
 name: "Mono-ha"
 summary: "Piedra, acero, madera y vidrio sin trabajar, en contacto tranquilo dentro de una habitación vacía, sin nada tallado ni pintado."
 swatch: ["#E9E6DF", "#8A857C", "#4A4A48", "#B08B62", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"69fabfa8"}
 ---

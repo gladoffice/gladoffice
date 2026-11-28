@@ -4,8 +4,6 @@ dimension: style
 name: "Purismo"
 summary: "Bodegón de precisión mecánica: botellas y vasos como siluetas planas entrelazadas en terracota, gris, crema y azul apagados."
 swatch: ["#C46A4A", "#8C8C88", "#EFE6D4", "#8FA7B8", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7f35c696"}
 ---

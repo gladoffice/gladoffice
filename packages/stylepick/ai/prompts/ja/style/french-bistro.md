@@ -4,8 +4,6 @@ dimension: style
 name: "フレンチビストロ"
 summary: "亜鉛のカウンター、籐の椅子、大理石のテーブル、縞のひさしを、窓からの暖かな午後の光が包みます。"
 swatch: ["#F2EADB", "#A8322D", "#2F3A33", "#9AA0A3", "#C4A574"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fcf13764"}
 ---

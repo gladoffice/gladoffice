@@ -4,8 +4,6 @@ dimension: style
 name: "香港の看板"
 summary: "密集する夜の街の上にネオン管と彩色看板を重ねます。赤と緑を中心に、文字のようでも読めない形にします。"
 swatch: ["#120F14", "#E8323C", "#1FA35B", "#F6C445", "#F4EDE4"]
-winsBack: ["glow"]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"54ebbca9"}
 ---

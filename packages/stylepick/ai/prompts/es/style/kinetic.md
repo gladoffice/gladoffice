@@ -4,8 +4,6 @@ dimension: style
 name: "Arte cinético"
 summary: "Rayas, varillas y retículas transparentes superpuestas que hacen cambiar el color y el muaré cuando el espectador se mueve."
 swatch: ["#F4F4F2", "#141414", "#E23B2E", "#1F6FC4", "#F2B705"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"68924e60"}
 ---

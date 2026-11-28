@@ -4,8 +4,6 @@ dimension: style
 name: "黒基調のテックミニマル"
 summary: "黒に近い地に、くっきりした白文字、控えめなグラデーション、細く光る線や軌道、小さな製品の指標を組み合わせた表現。AIやSaaS製品らしい落ち着いた印象。"
 swatch: ["#07080B", "#F5F7FA", "#7C8CFF", "#3A3F4B", "#36E2C4"]
-winsBack: [glow, pure-black]
-finish: [gradient]
 tier: full
 source: {"prompt":"8b0acb30"}
 ---

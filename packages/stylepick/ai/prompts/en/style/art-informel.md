@@ -4,8 +4,6 @@ dimension: style
 name: "Art Informel"
 summary: "Thick paint mixed with sand and plaster, scraped and encrusted into formless gestural matter in earthy darks."
 swatch: ["#2E2A26", "#6B5A48", "#A39A88", "#C7B07A", "#8A3A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

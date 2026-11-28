@@ -4,8 +4,6 @@ dimension: style
 name: "オヤのニードルレース"
 summary: "結んだ絹糸の小さな花が、無地の綿のスカーフの縁から立ち上がるように並びます。"
 swatch: ["#F4EFE6", "#D94B6A", "#F2B134", "#3F8F5A", "#6A4FA3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"da915272"}
 ---

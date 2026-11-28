@@ -4,8 +4,6 @@ dimension: style
 name: "Drypoint"
 summary: "Sparse scratched lines softened by a velvety burr, fuzzy rich darks, and a thin film of plate tone wiped from the light."
 swatch: ["#F5F2EA", "#1A1918", "#4E4A45", "#B9B2A6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

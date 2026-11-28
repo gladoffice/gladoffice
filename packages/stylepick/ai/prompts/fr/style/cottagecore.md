@@ -4,8 +4,6 @@ dimension: style
 name: "Cottagecore"
 summary: "Fleurs des champs, lin, une cuisine de campagne ensoleillée et du pain fait maison, dans une douce nostalgie chaleureuse."
 swatch: ["#F7F1E5", "#4A3F35", "#C98B7A", "#9DB38A", "#E8CFA0"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"6d0fbea5"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Orphism"
 summary: "Overlapping discs and rings of pure prismatic colour, complementary hues set side by side so they vibrate."
 swatch: ["#E4572E", "#F2B33D", "#3F6FB5", "#5BA35B", "#B43E8F"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 ---
 

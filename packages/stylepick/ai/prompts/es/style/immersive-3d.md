@@ -4,8 +4,6 @@ dimension: style
 name: "3D inmersivo"
 summary: "Escenas 3D de renderizado realista con gran profundidad espacial, luz atmosférica y resplandor: islas flotantes y arquitectura suspendida en un mundo vasto y brumoso."
 swatch: ["#0B1026", "#E8ECF8", "#6C5CE7", "#2EC5CE", "#FFB86B"]
-winsBack: [glow]
-finish: [gradient]
 tier: full
 source: {"prompt":"44c227ec"}
 ---

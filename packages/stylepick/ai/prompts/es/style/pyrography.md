@@ -4,8 +4,6 @@ dimension: style
 name: "Pirograbado"
 summary: "Imágenes quemadas en madera clara con una punta caliente, en marrones desde tostado claro hasta negro carbonizado."
 swatch: ["#EBD9B8", "#C89B65", "#8A5A32", "#3B2416"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"afd8fbf7"}
 ---

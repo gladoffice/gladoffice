@@ -4,8 +4,6 @@ dimension: style
 name: "Čičmany painted houses"
 summary: "Dark log houses painted with crisp white lime zigzags, triangles, rosettes and dotted rows along the joints."
 swatch: ["#3A2C22", "#F7F5EE", "#5E4836", "#8C8F86"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

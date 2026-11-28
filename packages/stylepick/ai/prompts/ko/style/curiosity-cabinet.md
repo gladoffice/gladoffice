@@ -4,8 +4,6 @@ dimension: style
 name: "호기심의 방"
 summary: "어두운 나무 선반과 유리 돔에 조개, 광물, 핀으로 고정한 곤충, 산호와 황동 기구를 가득 채워요."
 swatch: ["#2E2118", "#6B4A2E", "#B08D57", "#E8DCC2", "#4F6B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d27aaed2"}
 ---

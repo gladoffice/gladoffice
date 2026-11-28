@@ -4,8 +4,6 @@ dimension: style
 name: "헌톨로지"
 summary: "1970년대 공공방송과 학교 소책자의 기묘하고 희미한 기억: 바랜 겨자색과 청록색, 단순한 상징, 텅 빈 장소."
 swatch: ["#C9A13B", "#2F6F6A", "#6B4A32", "#E6DCC3", "#3B3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"eb5796d4"}
 ---

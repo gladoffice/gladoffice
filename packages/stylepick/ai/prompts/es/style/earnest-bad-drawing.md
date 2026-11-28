@@ -4,8 +4,6 @@ dimension: style
 name: "Dibujo malo y sincero"
 summary: "Líneas finas y temblorosas sobre blanco, tan mal dibujadas que parecen garabatos de un bebé, con un ratón que se resbala o la mano equivocada."
 swatch: ["#FFFFFF", "#1A1A1A", "#BDBDBD", "#F5F5F5", "#3A7BD5"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"8d50d05e"}
 ---

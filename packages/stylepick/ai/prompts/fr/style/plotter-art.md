@@ -4,8 +4,6 @@ dimension: style
 name: "Dessin au traceur"
 summary: "Des milliers de traits d’encre réguliers tracés par une machine sur papier ; la valeur naît de la seule densité."
 swatch: ["#F6F3EC", "#1E1E24", "#D9483B", "#2F5DA8"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"2c4f514c"}
 ---

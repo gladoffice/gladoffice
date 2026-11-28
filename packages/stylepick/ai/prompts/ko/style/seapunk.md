@@ -4,8 +4,6 @@ dimension: style
 name: "시펑크"
 summary: "2010년대 초반 웹 미학. 청록빛 물 질감, 돌고래, 조개와 광택 나는 3D 렌더를 터키석색과 네온 그린으로 표현한 스타일."
 swatch: ["#19E3D2", "#7FFFD4", "#39FF88", "#2A6BFF", "#F2F7FF"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"5b520eff"}
 ---

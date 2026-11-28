@@ -4,8 +4,6 @@ dimension: style
 name: "初期のウェブ"
 summary: "タイル状の星空背景、硬い縁のクリップアート、面取りされた灰色のボタン、低解像度でディザリングのあるGIF風の見た目が特徴です。"
 swatch: ["#000080", "#C0C0C0", "#FFFF00", "#00FFFF", "#FF00FF"]
-winsBack: [emoji-icons, hard-offset-shadow]
-finish: [matte]
 tier: short
 source: {"prompt":"2989639d"}
 ---

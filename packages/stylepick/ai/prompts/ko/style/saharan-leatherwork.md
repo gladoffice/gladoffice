@@ -4,8 +4,6 @@ dimension: style
 name: "사하라 가죽 공예"
 summary: "빨강, 초록, 노랑, 검정으로 염색한 염소가죽을 기하학적 아플리케로 오리고, 섬세하게 새긴 뒤 긴 술로 마무리한 공예."
 swatch: ["#A4362A", "#2F6B45", "#D9A63A", "#1E1814", "#C8A57A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"389df8b4"}
 ---

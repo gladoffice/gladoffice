@@ -4,8 +4,6 @@ dimension: style
 name: "Patent drawing"
 summary: "Fine uniform black line on white, stippled and line-shaded, with exploded views pulled apart along dashed axes."
 swatch: ["#FAFAF7", "#1C1C1C", "#8C8C8C", "#E6E3DA"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

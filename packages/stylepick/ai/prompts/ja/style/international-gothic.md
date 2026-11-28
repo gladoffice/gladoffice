@@ -4,8 +4,6 @@ dimension: style
 name: "国際ゴシック様式"
 summary: "宮廷の暦絵のような風景。小塔のある城、模様化された畑、群青の空、刻印を施した金装飾を、隅々まで繊細に描く表現。"
 swatch: ["#1E3C8C", "#C9A13B", "#B0302E", "#5E7A3A", "#F2E8D0"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"58cd26a7"}
 ---

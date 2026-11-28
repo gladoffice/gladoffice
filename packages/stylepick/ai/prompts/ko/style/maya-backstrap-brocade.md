@@ -4,8 +4,6 @@ dimension: style
 name: "마야 허리베틀 브로케이드"
 summary: "붉은 면직물 위에 새, 마름모, 지그재그, 별의 브로케이드 무늬를 줄지어 넣고 보라·노랑·초록 띠와 솟은 위사 부사를 보여줘요."
 swatch: ["#B3202A", "#5B2A86", "#F2C12E", "#1E7B4F", "#F5EFE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"806066b7"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Novela de caballerías"
 summary: "Un camino de búsqueda atraviesa un bosque encantado hacia un castillo en una colina, plano y florido como un tapiz medieval."
 swatch: ["#2F4A3A", "#8E2C2A", "#C9A24A", "#E8DDC3", "#2E3A5C"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"7fe178e1"}
 ---

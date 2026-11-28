@@ -4,8 +4,6 @@ dimension: style
 name: "Early webcam"
 summary: "A 2000s 0.3-megapixel webcam frame: soft blocky pixels, heavy colour noise, blown-out windows, a green or purple cast, motion smear."
 swatch: ["#2C3A2A", "#6F7F5C", "#E8F0E0", "#4A3B5A", "#A39A8C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

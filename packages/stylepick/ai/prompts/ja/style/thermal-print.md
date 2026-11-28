@@ -4,8 +4,6 @@ dimension: style
 name: "感熱レシート印刷"
 summary: "光沢のある細長い感熱紙に粗い黒のディザで印刷し、片端で色あせ、かすかな横縞を残します。"
 swatch: ["#F9F9F6", "#1A1A1A", "#7D7D7D", "#E8E6DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a0a9cbe8"}
 ---

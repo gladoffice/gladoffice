@@ -4,8 +4,6 @@ dimension: style
 name: "Escuela de conducción"
 summary: "Rojo, amarillo y azul de las señales viales, tipografía condensada y gruesa y pictogramas de tráfico, con paquetes y precios en grandes bloques."
 swatch: ["#FFFFFF", "#E03C31", "#FFCD00", "#1F4E9C", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9ca5089e"}
 ---

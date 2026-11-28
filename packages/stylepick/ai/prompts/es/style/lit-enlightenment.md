@@ -4,8 +4,6 @@ dimension: style
 name: "Literatura de la Ilustración"
 summary: "Una lámina de enciclopedia: herramientas, instrumentos y máquinas en corte grabados en negro sobre papel verjurado blanco."
 swatch: ["#F4EFE3", "#2A2A2A", "#7D6E5A", "#A8B5BE"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5f13ae0c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Événements sportifs"
 summary: "Un système de couleurs saturées, des photos d’action figées au sommet, des bandes diagonales et de gros chiffres condensés pour le compte à rebours."
 swatch: ["#FFFFFF", "#E4002B", "#00A3E0", "#FFC72C", "#0B1B3F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f4c94542"}
 ---

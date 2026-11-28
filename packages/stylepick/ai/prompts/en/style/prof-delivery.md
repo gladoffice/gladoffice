@@ -4,8 +4,6 @@ dimension: style
 name: "Delivery"
 summary: "One loud brand colour on white, cube bags and parcels at the door, and a map with a single dotted route."
 swatch: ["#FFFFFF", "#FFC400", "#1E1E1E", "#00A86B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

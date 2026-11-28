@@ -4,8 +4,6 @@ dimension: style
 name: "경매사"
 summary: "회색 무배경 위의 물건 하나, 큰 로트 번호, 넓은 여백의 도록 펼침면, 짙은 초록색 경매장 벽."
 swatch: ["#ECEAE5", "#1F1F1F", "#2F4A3E", "#8C7B63"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0c8bd08e"}
 ---

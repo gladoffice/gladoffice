@@ -4,8 +4,6 @@ dimension: style
 name: "Broderie toghu"
 summary: "Velours noir brodé au point de chaînette, en bandes de zigzags et de losanges jaunes, orange, rouges et blancs."
 swatch: ["#141214", "#F2C230", "#E8702A", "#C42B2B", "#F4F0E4"]
-winsBack: [pure-black]
-finish: [matte]
 tier: short
 source: {"prompt":"dda4481d"}
 ---

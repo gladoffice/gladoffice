@@ -4,8 +4,6 @@ dimension: style
 name: "샌드 애니메이션"
 summary: "아래에서 빛을 비춘 유리 테이블 위 모래에 손가락으로 그린 이미지. 얇은 부분의 따뜻한 호박색 빛, 어둡고 거친 덩어리, 부드러운 경계."
 swatch: ["#1C140E", "#5A3A22", "#C98A3E", "#F2C46D", "#FFF1C9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a632f179"}
 ---

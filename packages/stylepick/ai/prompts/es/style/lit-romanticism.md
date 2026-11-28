@@ -4,8 +4,6 @@ dimension: style
 name: "Literatura romántica"
 summary: "Naturaleza salvaje a una escala abrumadora, ruinas a la luz de la luna y un claro de luz entre nubes, en óleo suelto."
 swatch: ["#2F3B4C", "#6B7A8F", "#C9B48A", "#E9DFC8", "#4E5B3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"404ace2a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Dieselpunk"
 summary: "Máquinas pesadas remachadas de las décadas de 1930 y 1940 en sepia, gris pavonado y humo, vistas desde abajo."
 swatch: ["#3A3A36", "#8A8578", "#B07A3C", "#D8C9A3", "#5B2E22"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"8eaf9e75"}
 ---

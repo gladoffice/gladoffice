@@ -4,8 +4,6 @@ dimension: style
 name: "Terror atmosférico"
 summary: "Sugiere, no muestres: una luz tenue, sombras largas, gris verdoso desaturado y un detalle ligeramente fuera de lugar."
 swatch: ["#14161A", "#3B3F3A", "#6F726A", "#A39E8C", "#5A2A22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8d3fa8d1"}
 ---

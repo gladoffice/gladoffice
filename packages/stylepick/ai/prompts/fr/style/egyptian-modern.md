@@ -4,8 +4,6 @@ dimension: style
 name: "Graphisme égyptien contemporain"
 summary: "Les enseignes peintes à la main du Caire et les couleurs passées des vieilles affiches de cinéma : turquoise, ocre et rouge brique."
 swatch: ["#2FA4A9", "#D9A23A", "#C8462C", "#F1E4C8", "#1D1D1D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"30c305cf"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Estilo Wei-Jin"
 summary: "Un bosquecillo de bambú con una cítara sobre una piedra, una tinaja de vino y rollos sueltos entre niebla de montaña."
 swatch: ["#EEE8DA", "#5F7257", "#2B2A27", "#A88B5E", "#C5C9C0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5ac38f4b"}
 ---

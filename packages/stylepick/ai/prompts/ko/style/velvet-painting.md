@@ -4,8 +4,6 @@ dimension: style
 name: "검은 벨벳 그림"
 summary: "검은 벨벳 위에 채도 높은 색을 칠하고 천의 깊은 검정을 배경과 그림자로 남겨요."
 swatch: ["#0B0A0C", "#E8462E", "#F2B33D", "#2FA39A", "#F4EDE0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"874361b8"}
 ---

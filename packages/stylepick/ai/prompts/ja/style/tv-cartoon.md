@@ -4,8 +4,6 @@ dimension: style
 name: "1990年代のテレビアニメ"
 summary: "太く少し揺れる黒い輪郭線、鮮やかなベタ塗り、誇張したスクワッシュ＆ストレッチが特徴です。"
 swatch: ["#FFD400", "#FF5A1F", "#2EC4F1", "#7ED957", "#111111"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"13148130"}
 ---

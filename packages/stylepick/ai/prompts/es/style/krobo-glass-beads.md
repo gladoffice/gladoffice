@@ -4,8 +4,6 @@ dimension: style
 name: "Cuentas de vidrio krobo"
 summary: "Cuentas de vidrio reciclado, opacas con polvo fino y translúcidas con fragmentos mayores, pintadas con puntos, rayas y espirales y ensartadas en filas irregulares."
 swatch: ["#F2C53D", "#2A8C82", "#D64C3B", "#F4EEE2", "#2C3E7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"55ce6aa0"}
 ---

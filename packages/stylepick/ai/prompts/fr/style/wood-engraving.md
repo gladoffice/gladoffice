@@ -4,8 +4,6 @@ dimension: style
 name: "Gravure sur bois de bout"
 summary: "De petites estampes précises où de fins traits blancs creusés dans un bloc noir font chaque valeur, des éclats de lumière aux tailles parallèles."
 swatch: ["#F7F4EC", "#0E0D0C", "#4A4743", "#C9C3B6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cdd20c3e"}
 ---

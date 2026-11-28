@@ -4,8 +4,6 @@ dimension: style
 name: "Teatro y artes escénicas"
 summary: "Un haz de luz escénica en una sala oscura, una imagen impactante por producción y una temporada dispuesta como calendario."
 swatch: ["#121014", "#7C1C2B", "#EDE4D3", "#D8B45C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7b84a1a1"}
 ---

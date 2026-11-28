@@ -4,8 +4,6 @@ dimension: style
 name: "孔版印刷"
 summary: "颗粒感的荧光专色，略微错版，叠印出新的颜色。"
 swatch: ["#FFF9F0", "#FF48B0", "#0078BF", "#FFE800", "#3B2E5A"]
-winsBack: []
-finish: [fluorescent]
 tier: full
 source: {"prompt":"78f3adef"}
 ---

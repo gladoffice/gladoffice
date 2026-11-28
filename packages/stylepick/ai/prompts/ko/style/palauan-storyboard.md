@@ -4,8 +4,6 @@ dimension: style
 name: "팔라우 이야기판"
 summary: "긴 경목 판에 단순한 인물, 집, 카누, 어구, 물고기의 일상 장면을 얕은 부조로 새겨 왼쪽에서 오른쪽으로 읽게 해요."
 swatch: ["#6B4A2E", "#A57A4F", "#E9E2D2", "#3B2A1C", "#C8A06B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"21d8a56b"}
 ---

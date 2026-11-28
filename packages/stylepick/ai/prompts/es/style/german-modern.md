@@ -4,8 +4,6 @@ dimension: style
 name: "Funcionalismo alemán"
 summary: "Retículas estrictas, superficies de producto blancas y grises, tipografía sans serif alineada a la izquierda y un único control en rojo de señalización."
 swatch: ["#F2F2EF", "#1A1A1A", "#8A8D8F", "#D52B1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59172244"}
 ---

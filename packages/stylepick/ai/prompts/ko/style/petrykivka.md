@@ -4,8 +4,6 @@ dimension: style
 name: "페트리키우카"
 summary: "흰 바탕에 선명한 붓질 하나하나로 꽃과 잎을 만들고 윤곽선은 쓰지 않아요."
 swatch: ["#F7F5EF", "#D2222D", "#F28E1C", "#2E8B3E", "#2C5AA0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dee57deb"}
 ---

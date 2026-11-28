@@ -4,8 +4,6 @@ dimension: style
 name: "Techwear"
 summary: "Matte black technical clothing and gear: taped seams, straps, buckles and pouches in a wet city at night."
 swatch: ["#0F1012", "#2A2D31", "#5A5F66", "#A9AEB5", "#E04A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

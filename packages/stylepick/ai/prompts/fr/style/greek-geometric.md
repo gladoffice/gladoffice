@@ -4,8 +4,6 @@ dimension: style
 name: "Style géométrique grec"
 summary: "Bandes peintes à l’engobe sombre sur terre cuite claire : méandres, zigzags et cercles concentriques en frises superposées."
 swatch: ["#C8743E", "#1E1A17", "#E8D2B0", "#8A4B2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a94828a0"}
 ---

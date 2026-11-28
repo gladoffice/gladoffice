@@ -4,8 +4,6 @@ dimension: style
 name: "Islamic geometric"
 summary: "Interlacing stars and rosettes built on a compass grid, tiled edge to edge in turquoise, cobalt and white."
 swatch: ["#2BA5A5", "#1E4C9A", "#F4F3EE", "#C99A3B", "#1E5B4A"]
-winsBack: [asymmetry-first, svg-illustration]
-finish: [matte]
 tier: short
 ---
 

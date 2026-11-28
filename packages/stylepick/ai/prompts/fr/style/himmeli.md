@@ -4,8 +4,6 @@ dimension: style
 name: "Himmeli en paille"
 summary: "Des tubes de paille dorée enfilés en octaèdres et pyramides emboîtés, suspendus devant un mur clair aux ombres filiformes."
 swatch: ["#D9B76A", "#B8913F", "#F2EDE3", "#6B5A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0801a073"}
 ---

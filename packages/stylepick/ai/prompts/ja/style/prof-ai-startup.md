@@ -4,8 +4,6 @@ dimension: style
 name: "AIスタートアップ"
 summary: "暖かなオフホワイトの地、柔らかくぼかしたグラデーションの形を1つ、中立的なサンセリフ、大きく見せる実際の製品UI。"
 swatch: ["#FAFAF8", "#111111", "#F3B88C", "#C7D3F5", "#7A7A7A"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"8bdeb178"}
 ---

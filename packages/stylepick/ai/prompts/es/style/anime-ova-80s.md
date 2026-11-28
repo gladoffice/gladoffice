@@ -4,8 +4,6 @@ dimension: style
 name: "Anime ciberpunk OVA de los años ochenta"
 summary: "Acetatos nocturnos pintados a mano: sombras negras densas, neón rojo y cian, estelas de luz y grano de vídeo antiguo."
 swatch: ["#07070D", "#E0262E", "#E23A9B", "#2BC4D9", "#F2E9D0"]
-winsBack: [glow, pure-black]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"be8bee27"}
 ---

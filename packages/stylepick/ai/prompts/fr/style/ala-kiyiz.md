@@ -4,8 +4,6 @@ dimension: style
 name: "Feutre ala-kiyiz"
 summary: "Un feutre de laine épais et pressé où la laine colorée, posée puis feutrée, forme spirales et cornes aux bords flous et doux."
 swatch: ["#F0E6D2", "#A8322D", "#D9A23A", "#6B4A32", "#2F3A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"903700d2"}
 ---

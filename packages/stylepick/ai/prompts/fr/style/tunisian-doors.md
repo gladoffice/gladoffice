@@ -4,8 +4,6 @@ dimension: style
 name: "Portes tunisiennes"
 summary: "Portes de bois cintrées peintes en bleu ou jaune saturé, cloutées de motifs noirs, dans des murs blanchis à la chaux."
 swatch: ["#F7F6F2", "#1F5FAE", "#F2C230", "#1A1A1A", "#8FB8DE"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ad0a07f0"}
 ---

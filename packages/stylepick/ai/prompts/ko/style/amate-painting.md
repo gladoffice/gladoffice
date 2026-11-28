@@ -4,8 +4,6 @@ dimension: style
 name: "아마테 나무껍질 종이 그림"
 summary: "거친 갈색 나무껍질 종이에 검은 윤곽선으로 선명한 새와 꽃을 그리고, 대칭 테두리를 두른 뒤 빈틈을 잎으로 채워요."
 swatch: ["#8A6A4A", "#1C1A17", "#F2C230", "#E8417A", "#2FA35A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e71f3c8c"}
 ---

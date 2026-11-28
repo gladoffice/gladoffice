@@ -4,8 +4,6 @@ dimension: style
 name: "Magic-realist fiction"
 summary: "A humid, ordinary town where one impossible thing happens and nobody looks surprised."
 swatch: ["#E9DFC6", "#2F5D50", "#D9A441", "#B5523B", "#5A7FA6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

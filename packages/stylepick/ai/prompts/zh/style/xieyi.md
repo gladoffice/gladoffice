@@ -4,8 +4,6 @@ dimension: style
 name: "写意"
 summary: "生宣上大胆淋漓的泼墨写意，点几处颜色，大半张纸留白。"
 swatch: ["#F2ECDD", "#1E1E1E", "#7A7A72", "#B8432F", "#6E8A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fd594bc6"}
 ---

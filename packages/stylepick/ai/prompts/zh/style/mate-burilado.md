@@ -4,8 +4,6 @@ dimension: style
 name: "秘鲁雕刻葫芦"
 summary: "干葫芦上刻满一圈圈细小的村庄、农田和动物，深色刻线加烘出的褐色块面，底为蜜金色。"
 swatch: ["#D9A55B", "#B47A3C", "#5A3518", "#2B1A0E", "#F1E2C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"124e1247"}
 ---

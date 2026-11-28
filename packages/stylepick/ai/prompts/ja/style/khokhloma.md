@@ -4,8 +4,6 @@ dimension: style
 name: "ホフロマ塗り"
 summary: "暖かい金色の漆地に、赤と黒で渦を巻くベリー、葉、草の蔓を描く表現。"
 swatch: ["#D4A017", "#C1272D", "#161210", "#3B6E3B"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"e02ca716"}
 ---

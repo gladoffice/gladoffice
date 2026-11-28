@@ -4,8 +4,6 @@ dimension: style
 name: "Monotype"
 summary: "A one-off print pulled from an inked glass plate: soft painterly ink, roller marks and pale, ghostly passages."
 swatch: ["#F3EEE4", "#2A2622", "#5E6B78", "#A79F92"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

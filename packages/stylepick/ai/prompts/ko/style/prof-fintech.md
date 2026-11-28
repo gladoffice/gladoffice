@@ -4,8 +4,6 @@ dimension: style
 name: "핀테크"
 summary: "대담한 브랜드 색 하나, 둥근 기하학적 인터페이스, 카드와 휴대폰 이미지, 깔끔하고 여유로운 간격."
 swatch: ["#F7F7F5", "#111418", "#00A86B", "#FF6B3D", "#D9DEE3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3ef00e3e"}
 ---

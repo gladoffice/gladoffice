@@ -4,8 +4,6 @@ dimension: style
 name: "Nuage de points"
 summary: "Des millions de points scannés dessinent les surfaces du sujet, creuses et lacunaires, dans un vide sombre."
 swatch: ["#0B0D12", "#2D6CDF", "#3FC1A5", "#F2D541", "#E9EEF2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f3ec5570"}
 ---

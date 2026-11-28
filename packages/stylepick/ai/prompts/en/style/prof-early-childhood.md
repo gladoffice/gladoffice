@@ -4,8 +4,6 @@ dimension: style
 name: "Early childhood"
 summary: "Soft pastels, chunky rounded shapes and friendly animal characters, calm enough for small children and their parents."
 swatch: ["#FFF8EE", "#F7C8B6", "#A9D6C2", "#F9E08B", "#4A3F55"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

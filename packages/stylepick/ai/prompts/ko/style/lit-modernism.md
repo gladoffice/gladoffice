@@ -4,8 +4,6 @@ dimension: style
 name: "모더니즘 문학"
 summary: "1920년대 도시를 생각의 흐름처럼 겹치는 각진 면으로 분해하고, 회색과 크림색에 녹슨 색을 더해요."
 swatch: ["#1E1E1E", "#5C6670", "#B8B2A6", "#E8E3D8", "#A0522D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6bc38d94"}
 ---

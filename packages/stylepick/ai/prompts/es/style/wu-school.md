@@ -4,8 +4,6 @@ dimension: style
 name: "Escuela de Wu"
 summary: "Rollos altos con jardines de letrados y pinares, en líneas finas y secas y aguadas pálidas de ocre y azul verdoso."
 swatch: ["#EFE6D2", "#C8A878", "#7E9C8A", "#4A4A42", "#9DB3B0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8ee8d9e3"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "마이야르 스타일"
 summary: "캐러멜, 커피, 밤, 토스트 색의 갈색을 겹치고, 따뜻한 가을빛 아래 스웨이드, 가죽, 울과 니트 질감을 나란히 놓아요."
 swatch: ["#2E1F14", "#5A3A22", "#8B5A2B", "#C08A57", "#E7D3B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"045aec25"}
 ---

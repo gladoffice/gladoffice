@@ -4,8 +4,6 @@ dimension: style
 name: "Lettrage à la main"
 summary: "Mots dessinés plutôt que composés : lettres bondissantes au pinceau et au feutre, styles mêlés, bandeaux, paraphes décoratifs et petits gribouillis autour."
 swatch: ["#FBF6EC", "#26221F", "#E2563F", "#2F7D74", "#F2B33D"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"8d17fc29"}
 ---

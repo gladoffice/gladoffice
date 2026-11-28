@@ -4,8 +4,6 @@ dimension: style
 name: "치바 버스 채색"
 summary: "시골의 목조 버스를 선명한 줄무늬, 기하학 테두리, 작은 액자형 풍경으로 칠해요."
 swatch: ["#F2C230", "#D6302B", "#1F6FB2", "#2E8B57", "#FFFFFF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5ff89f1c"}
 ---

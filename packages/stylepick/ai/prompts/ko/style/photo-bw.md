@@ -4,8 +4,6 @@ dimension: style
 name: "흑백 다큐멘터리"
 summary: "가용광으로 찍은 입자감 있는 은염 사진으로, 진짜 검정과 담백한 정직함을 보여 줘요."
 swatch: ["#F4F4F2", "#141414", "#5C5C5C", "#A3A3A3"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"ab7c0702"}
 ---

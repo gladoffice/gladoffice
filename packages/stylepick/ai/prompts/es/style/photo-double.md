@@ -4,8 +4,6 @@ dimension: style
 name: "Doble exposición"
 summary: "Silueta simple rellena con una segunda imagen de hojas, olas o cielo sobre un fondo pálido casi vacío."
 swatch: ["#F1EEE8", "#2F3B45", "#8BA38A", "#C9B8A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1391ab84"}
 ---

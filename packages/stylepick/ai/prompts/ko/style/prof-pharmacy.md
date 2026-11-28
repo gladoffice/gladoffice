@@ -4,8 +4,6 @@ dimension: style
 name: "약국"
 summary: "흰색과 산뜻한 초록에 따뜻한 포인트 하나, 정돈된 선반, 명확한 분류 표지, 일상 건강에 대한 차분하고 쉬운 조언."
 swatch: ["#FFFFFF", "#1E9E6A", "#E7F4EE", "#F2A541", "#253238"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4a564c3f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "분채 자기"
 summary: "흰 자기 위에 부드럽고 불투명한 분홍·초록·노랑 상회 안료를 칠해요. 명암을 넣은 모란, 나비, 복숭아가 특징이에요."
 swatch: ["#FBF8F2", "#E7A3B4", "#A9C9A0", "#F0D27A", "#B9A3CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c4ae1025"}
 ---

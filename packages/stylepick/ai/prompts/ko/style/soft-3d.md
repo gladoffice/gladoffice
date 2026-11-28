@@ -4,8 +4,6 @@ dimension: style
 name: "소프트 3D"
 summary: "둥글고 부푼 형태에 무광 파스텔 재질을 입히고 친근한 장난감처럼 부드럽게 비춘 표현."
 swatch: ["#F6F1FA", "#3D3A5C", "#F4A6B7", "#9FD3C7", "#FFD98E"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"75a18084"}
 ---

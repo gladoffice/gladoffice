@@ -4,8 +4,6 @@ dimension: style
 name: "우르네스 양식"
 summary: "가늘고 구불거리는 동물을 나무 부조로 새기고, 굵고 가는 띠 모양 몸체를 열린 8자 곡선으로 얽어요."
 swatch: ["#8B6B4A", "#3A2E25", "#1E1A17", "#B8AFA3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"eba5bce9"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Tela teñida con barro"
 summary: "Marcas de color crema pintadas a mano sobre algodón teñido de marrón oscuro con barro, en una cuadrícula de paneles con irregularidades de trazo manual."
 swatch: ["#3B2A1E", "#E9DFC9", "#8B5A3C", "#1E1A16"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5fb89b84"}
 ---

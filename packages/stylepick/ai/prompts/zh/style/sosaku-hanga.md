@@ -4,8 +4,6 @@ dimension: style
 name: "创作版画"
 summary: "作者自刻自印的木版画，形体概括大胆，木纹可见，土色手工压印。"
 swatch: ["#EFE7D6", "#1F1F1F", "#2F5D7C", "#C2502E", "#B9A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"af2480e1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Entrelazo celta"
 summary: "Bandas de nudos sin fin que se entretejen por encima y por debajo, con espirales y animales alargados dispuestos en paneles."
 swatch: ["#EDE3CC", "#2F5A3E", "#A33A2B", "#C5A045", "#1F1A16"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"056e7150"}
 ---

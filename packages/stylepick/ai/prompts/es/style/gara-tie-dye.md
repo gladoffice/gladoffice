@@ -4,8 +4,6 @@ dimension: style
 name: "Teñido por reserva gara"
 summary: "Damasco de algodón atado, cosido y reservado con cera, después teñido en capas de colores saturados: círculos radiantes, remolinos marmoleados y bordes de atado difuminados."
 swatch: ["#2B3A8C", "#D9462B", "#F2B630", "#6A2A6E", "#F3EDE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e3d1d68f"}
 ---

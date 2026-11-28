@@ -4,8 +4,6 @@ dimension: style
 name: "Bas-relief khmer"
 summary: "Des rinceaux, boutons de lotus et rosaces taillés profond dans un grès gris rosé patiné, sous un soleil rasant."
 swatch: ["#8C7F78", "#B59B8E", "#4E4A42", "#6F7A55", "#D9CFC2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e43a9f15"}
 ---

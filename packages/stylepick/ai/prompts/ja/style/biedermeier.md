@@ -4,8 +4,6 @@ dimension: style
 name: "ビーダーマイヤー"
 summary: "淡いサクラ材やカバ材の家具、単純な曲線、縞の壁、柔らかな緑とバターイエローの光に包まれた、静かな住まいの室内です。"
 swatch: ["#C98B5A", "#F2E6C8", "#A7B98C", "#E8C76A", "#2B2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9489f198"}
 ---

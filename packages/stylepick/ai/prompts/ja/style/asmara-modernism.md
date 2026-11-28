@@ -4,8 +4,6 @@ dimension: style
 name: "アスマラのモダニズム建築"
 summary: "1930年代の流線形建築です。丸い角、片持ちの翼、丸窓を備え、パステル色のスタッコが高原の高い太陽に照らされます。"
 swatch: ["#E8C98F", "#A9D3C1", "#E9B7AE", "#F4EFE6", "#3F7FB5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2bdd0e7b"}
 ---

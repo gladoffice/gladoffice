@@ -4,8 +4,6 @@ dimension: style
 name: "ベツァレル派"
 summary: "20世紀初頭の金属細線細工と、蔓やザクロを描くインクの縁飾り。砂色、オリーブ色、古びた真鍮色の表現。"
 swatch: ["#EFE4CC", "#8A5A2B", "#3E5C4A", "#B08D57", "#6B2E2A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"5f276050"}
 ---

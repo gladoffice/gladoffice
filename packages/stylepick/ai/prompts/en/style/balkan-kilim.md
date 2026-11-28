@@ -4,8 +4,6 @@ dimension: style
 name: "Balkan and Anatolian kilim"
 summary: "Slit-tapestry wool with stepped diamonds, hooked lozenges and comb motifs, a madder-red ground with indigo, cream, saffron and dark brown."
 swatch: ["#A8322D", "#2C3E6B", "#E9DFC8", "#3B2A20", "#C9973B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

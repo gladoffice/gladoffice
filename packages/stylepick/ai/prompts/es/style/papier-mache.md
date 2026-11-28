@@ -4,8 +4,6 @@ dimension: style
 name: "Papel maché"
 summary: "Formas irregulares de tiras de papel encoladas, pintadas con vivos colores populares y pinceladas visibles."
 swatch: ["#F3E9D8", "#D6336C", "#F28C28", "#1FA5A0", "#F5C518"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bcfbfccb"}
 ---

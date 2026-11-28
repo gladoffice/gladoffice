@@ -4,8 +4,6 @@ dimension: style
 name: "Enlightenment literature"
 summary: "An encyclopedia plate: tools, instruments and cutaway machines engraved in black on white laid paper."
 swatch: ["#F4EFE3", "#2A2A2A", "#7D6E5A", "#A8B5BE"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

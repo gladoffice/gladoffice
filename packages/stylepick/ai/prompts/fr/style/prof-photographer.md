@@ -4,8 +4,6 @@ dimension: style
 name: "Photographe"
 summary: "Des photos à fond perdu, une interface réduite à un nom et un compteur, une typographie discrète et un travail classé par série."
 swatch: ["#FFFFFF", "#111111", "#9B9B9B", "#EDEDED"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d73532e9"}
 ---

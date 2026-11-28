@@ -4,8 +4,6 @@ dimension: style
 name: "핸드 레터링"
 summary: "입력하지 않고 그리는 단어로, 통통 튀는 붓과 마커 글씨, 섞인 서체, 띠 배너, 스와시와 주변의 작은 낙서를 사용해요."
 swatch: ["#FBF6EC", "#26221F", "#E2563F", "#2F7D74", "#F2B33D"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"8d17fc29"}
 ---

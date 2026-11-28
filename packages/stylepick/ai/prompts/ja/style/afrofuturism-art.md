@@ -4,8 +4,6 @@ dimension: style
 name: "アフロフューチャリズム美術"
 summary: "宇宙の空の下に想像上の建築を置き、織物由来の幾何学を銅や金で表してまとわせます。"
 swatch: ["#14121F", "#C99A3B", "#2E6E8E", "#B4472C", "#7A4FA3"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"12be1179"}
 ---

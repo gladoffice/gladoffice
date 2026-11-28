@@ -4,8 +4,6 @@ dimension: style
 name: "Zócalos de Guatapé"
 summary: "Panneaux de ciment en bas-relief peints au pied des murs blancs : animaux, fruits, barques et cadres géométriques aux couleurs vives."
 swatch: ["#F7F5F0", "#E2483D", "#F2C230", "#2F9C8F", "#3456A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8b1362ca"}
 ---

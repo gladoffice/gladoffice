@@ -4,8 +4,6 @@ dimension: style
 name: "Bordado de oro zardozi"
 summary: "Hilos de oro y plata realzados con relleno y fijados sobre terciopelo, con densos ramos florales y paisleys salpicados de lentejuelas sobre granate o verde intenso."
 swatch: ["#5A1424", "#C9A13B", "#E8D9A0", "#1F3B2C", "#B9B9C0"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"d0d199d2"}
 ---

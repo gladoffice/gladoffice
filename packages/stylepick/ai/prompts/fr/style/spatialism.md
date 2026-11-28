@@ -4,8 +4,6 @@ dimension: style
 name: "Spatialisme"
 summary: "Une surface monochrome plate ouverte par quelques entailles nettes ou perforations, avec l’ombre et la lumière dans les coupures."
 swatch: ["#C8102E", "#F4F1EA", "#1A1A1A", "#2F5FA8", "#D9C8A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"54870335"}
 ---

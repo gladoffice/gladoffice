@@ -4,8 +4,6 @@ dimension: style
 name: "ポーランド民芸モダン"
 summary: "重ねた民芸の切り紙による雄鶏、鳥、花束を、白地に鮮やかなベタ塗りで明快に描き直します。"
 swatch: ["#F6F1E7", "#D7263D", "#1B998B", "#F4A300", "#2E294E"]
-winsBack: [saturation-cap, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"8edd55d1"}
 ---

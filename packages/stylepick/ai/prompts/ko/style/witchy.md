@@ -4,8 +4,6 @@ dimension: style
 name: "아늑한 마녀의 방"
 summary: "사람 사는 기척이 있는 오두막 작업실에 말린 허브, 병, 초를 두고 호박빛과 황혼의 보라로 표현해요."
 swatch: ["#2E2438", "#5B4A6B", "#8A9A6B", "#C79A5B", "#EADBC4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9f406232"}
 ---

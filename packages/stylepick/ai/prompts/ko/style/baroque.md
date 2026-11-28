@@ -4,8 +4,6 @@ dimension: style
 name: "바로크 테네브리즘"
 summary: "강한 스포트라이트 하나, 짙은 검정 주변, 진홍과 금색으로 연극적인 긴장감을 만들어요."
 swatch: ["#0E0B09", "#E8D3A8", "#8E1B1B", "#B8892E", "#3A2A1E"]
-winsBack: [pure-black]
-finish: [metallic]
 tier: full
 source: {"prompt":"3ba30587"}
 ---

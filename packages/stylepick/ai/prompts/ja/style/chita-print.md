@@ -4,8 +4,6 @@ dimension: style
 name: "チタの花柄コットン"
 summary: "糊付けした平織りの綿布を、鮮やかな青や赤の地に、黒い輪郭の大きな熱帯の花を赤、黄、ピンクで敷き詰めます。"
 swatch: ["#1F5FAE", "#D7261E", "#F6C21C", "#E86FA4", "#2E8B57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"48cf79c6"}
 ---

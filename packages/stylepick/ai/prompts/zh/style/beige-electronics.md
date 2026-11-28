@@ -4,8 +4,6 @@ dimension: style
 name: "80年代米色电子产品"
 summary: "油灰色和暖灰塑料外壳，条状散热格栅，厚实的灰色按键，一颗小红灯。"
 swatch: ["#D8CDB4", "#B9AF9A", "#8A8780", "#C93A2E", "#4B4A47"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d7a27607"}
 ---

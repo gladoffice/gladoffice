@@ -4,8 +4,6 @@ dimension: style
 name: "Aso oke, tissage en bandes"
 summary: "Bandes étroites tissées main et cousues côte à côte, fines rayures, jours ajourés et fil métallique qui accroche la lumière."
 swatch: ["#5B1A2B", "#C9A24A", "#1F2F5A", "#E8DCC4"]
-winsBack: []
-finish: [metallic, matte]
 tier: short
 source: {"prompt":"947fadab"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Cerámica de Delft"
 summary: "Pintura de pincel en azul cobalto sobre esmalte blanco de estaño, con un pequeño motivo por azulejo cuadrado y adornos en las esquinas."
 swatch: ["#F8F7F2", "#1D3F8F", "#5C7FC0", "#C3D0EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f8e73427"}
 ---

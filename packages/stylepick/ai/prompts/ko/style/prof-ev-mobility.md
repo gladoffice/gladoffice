@@ -4,8 +4,6 @@ dimension: style
 name: "전기차 및 모빌리티"
 summary: "밝은 흰색과 연회색에 전기적인 포인트 하나, 햇빛 드는 거리의 매끄러운 차량, 앱처럼 배치한 지도와 주행 거리."
 swatch: ["#F6F7F8", "#D9DDE1", "#1C1F24", "#21C7A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"316e1c2f"}
 ---

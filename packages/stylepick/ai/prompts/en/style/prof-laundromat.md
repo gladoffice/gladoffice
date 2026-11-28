@@ -4,8 +4,6 @@ dimension: style
 name: "Laundromat"
 summary: "Rows of round-doored machines, pastel tiles, chrome and white enamel, retro sign lettering and plain boards of cycles and prices."
 swatch: ["#F4F6F2", "#9ED8C9", "#F4B9B2", "#C9CED3", "#2B3440"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

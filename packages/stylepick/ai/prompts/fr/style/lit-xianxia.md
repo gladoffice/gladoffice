@@ -4,8 +4,6 @@ dimension: style
 name: "Xianxia"
 summary: "Pics flottant au-dessus d’une mer de nuages, pavillons lointains, cascades qui se dissolvent dans une brume lumineuse."
 swatch: ["#F4F6F8", "#BFD8E6", "#E9D9A6", "#7FA8A0", "#3D5A73"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ba16d864"}
 ---

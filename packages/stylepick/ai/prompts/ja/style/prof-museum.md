@@ -4,8 +4,6 @@ dimension: style
 name: "博物館とギャラリー"
 summary: "余白、作品だけが持つ色、モジュラーグリッド上の厳密なタイポグラフィ、展示ラベルのようなキャプション。"
 swatch: ["#FAFAF7", "#1A1A1A", "#9A9893", "#D9D5CC", "#B23A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2fb992eb"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "파톨라 이중 이카트"
 summary: "염색한 날실과 씨실이 맞물려 작은 코끼리·앵무새·꽃의 정교한 계단형 격자를 만드는 실크 이중 이카트예요."
 swatch: ["#9E1B22", "#1C1A1A", "#F3E9D6", "#E3A21A", "#2F6B3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"251179b0"}
 ---

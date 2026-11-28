@@ -4,8 +4,6 @@ dimension: style
 name: "말레이 목조각"
 summary: "연속해서 휘감기는 덩굴과 잎을 단단한 나무 패널에 투각하고 빈틈으로 빛을 통과시켜요."
 swatch: ["#6B3F22", "#A86F3D", "#E9D9BC", "#2B1A10"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9e9fa530"}
 ---

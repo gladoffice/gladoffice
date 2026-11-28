@@ -4,8 +4,6 @@ dimension: style
 name: "Consumer electronics"
 summary: "One product on a plain paper sweep, precise reflections on glass and metal, minimal type and large spec figures, one feature per screen."
 swatch: ["#F5F5F7", "#1D1D1F", "#8E9196", "#2F6FED"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

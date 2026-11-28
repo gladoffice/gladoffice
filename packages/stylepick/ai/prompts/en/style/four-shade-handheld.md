@@ -4,8 +4,6 @@ dimension: style
 name: "Four-shade handheld pixel art"
 summary: "A tiny low-resolution screen in exactly four shades of olive green, crisp pixels, tile-based scenery and small iconic sprites."
 swatch: ["#1F2E1B", "#4D6A39", "#97AD60", "#DAE4AE"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Classic feature animation"
 summary: "Hand-inked cels with soft coloured outlines over lush watercolour backgrounds, layered in depth like a multiplane camera."
 swatch: ["#F3E6C8", "#7FA37A", "#4E6E8E", "#D98A5F", "#2E2A33"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

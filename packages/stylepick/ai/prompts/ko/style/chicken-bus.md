@@ -4,8 +4,6 @@ dimension: style
 name: "중미 치킨 버스"
 summary: "퇴역한 스쿨버스를 광택 있는 줄무늬, 곡선, 별로 다시 칠하고 연마한 크롬 그릴과 지붕 짐받이를 달아요."
 swatch: ["#E32B2B", "#F7C52A", "#1E63C6", "#2DA44E", "#C9CED6"]
-winsBack: []
-finish: [matte, chrome]
 tier: short
 source: {"prompt":"4df27201"}
 ---

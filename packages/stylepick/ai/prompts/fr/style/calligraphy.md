@@ -4,8 +4,6 @@ dimension: style
 name: "Calligraphie"
 summary: "L’écriture fait image : traits d’encre assurés à la plume large ou au pinceau, rythme de pleins et déliés, fioritures et larges marges."
 swatch: ["#F7F2E7", "#1B1A19", "#9E2B25", "#5B5348", "#C2A56B"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"da138eb0"}
 ---

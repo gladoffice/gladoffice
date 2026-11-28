@@ -4,8 +4,6 @@ dimension: style
 name: "Bolga basket"
 summary: "Tightly twined elephant grass in bands of natural straw and two or three dyes, magenta, indigo or orange, zigzags spiralling up a round form."
 swatch: ["#D8B98A", "#C2306B", "#24508F", "#2E8A57", "#E8782A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

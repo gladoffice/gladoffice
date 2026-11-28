@@ -4,8 +4,6 @@ dimension: style
 name: "Hong Kong signage"
 summary: "Neon tubes and painted signboards stacked over dense night streets, mostly red and green, shaped like lettering but never readable."
 swatch: ["#120F14", "#E8323C", "#1FA35B", "#F6C445", "#F4EDE4"]
-winsBack: ["glow"]
-finish: [fluorescent]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "미드센추리 모던 그래픽"
 summary: "1945년부터 1965년까지의 인쇄물과 제품 디자인으로, 평평한 기하학 도형, 장난기 있는 추상, 손으로 만든 글자, 질감 있는 종이를 크림색 바탕의 머스터드, 틸, 오렌지, 올리브색으로 표현해요."
 swatch: ["#F3EAD3", "#2A2622", "#1F7A7A", "#D9932B", "#D2572B"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"734fe02a"}
 ---

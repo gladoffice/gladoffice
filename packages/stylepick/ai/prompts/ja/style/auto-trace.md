@@ -4,8 +4,6 @@ dimension: style
 name: "ポスタライズした自動トレース"
 summary: "写真を少数の平坦な色に減らし、丸く膨らんだベクター形状にトレースして、細かな斑点を残します。"
 swatch: ["#F4F1EA", "#1F2933", "#C8553D", "#F28F3B", "#588B8B"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"1326ed95"}
 ---

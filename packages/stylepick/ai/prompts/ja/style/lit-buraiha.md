@@ -4,8 +4,6 @@ dimension: style
 name: "無頼派"
 summary: "戦後の狭い酒場に裸電球一つ、欠けた盃と煙を置き、外の闇市の露店には雨を降らせます。"
 swatch: ["#141414", "#3A3835", "#7A746A", "#C9BFAE", "#8A3B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"75031bfb"}
 ---

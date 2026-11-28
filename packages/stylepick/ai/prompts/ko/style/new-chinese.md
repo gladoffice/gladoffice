@@ -4,8 +4,6 @@ dimension: style
 name: "신중식 스타일"
 summary: "차분한 현대 공간에 짙은 나무 격자, 수묵 포인트, 청자색과 차분한 빨강을 두고 벽은 넉넉히 비워 둬요."
 swatch: ["#F3EFE6", "#3B2A20", "#A9C2B2", "#9E3B2E", "#2E2E2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"35f9cbf6"}
 ---

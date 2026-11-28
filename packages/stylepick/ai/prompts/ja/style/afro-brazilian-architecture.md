@@ -4,8 +4,6 @@ dimension: style
 name: "アフロ・ブラジリアンの都市住宅"
 summary: "西アフリカの帰還者が建てた住宅で、ピンク、黄土、ライム色の2階建て漆喰ファサード、付け柱、ルーバー雨戸、鉄のバルコニーを備えます。"
 swatch: ["#E7B9A8", "#D9A752", "#B9C98A", "#F3ECDD", "#5A4636"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b4742f67"}
 ---

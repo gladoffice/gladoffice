@@ -4,8 +4,6 @@ dimension: style
 name: "1980年代のベージュ家電"
 summary: "パテ色と暖かなグレーのプラスチック筐体、リブ状の通気口、厚いグレーのキー、小さな赤いLEDを使います。"
 swatch: ["#D8CDB4", "#B9AF9A", "#8A8780", "#C93A2E", "#4B4A47"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d7a27607"}
 ---

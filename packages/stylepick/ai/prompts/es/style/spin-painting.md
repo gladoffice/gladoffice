@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura centrífuga"
 summary: "Pintura goteada sobre una superficie giratoria y lanzada hacia fuera: vetas radiales, salpicaduras y anillos en torno a un centro."
 swatch: ["#F6F4EF", "#E6332A", "#1E5AA8", "#F5C518", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"66e9d346"}
 ---

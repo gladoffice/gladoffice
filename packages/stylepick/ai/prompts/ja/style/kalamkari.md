@@ -4,8 +4,6 @@ dimension: style
 name: "カラムカリ"
 summary: "生成りの綿にペンで黒い輪郭を描き、茜色、藍色、マスタードで埋める密な花模様。"
 swatch: ["#A8322A", "#2C3E66", "#D4A537", "#1E1A17", "#EADFC8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"95068dfc"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Grunge"
 summary: "Texture de photocopie très contrastée, papiers déchirés et ruban adhésif superposés, en noir sale et gris journal."
 swatch: ["#1A1A18", "#5A5448", "#B9B2A1", "#8C2F1E", "#E3DCC8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5a6511b2"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "超絶主義"
 summary: "秋の森の澄んだ池のほとりの小屋。簡素な椅子と開いた日記が、澄み切った朝の光の中にあります。"
 swatch: ["#F1EBDD", "#C4692E", "#5E7A52", "#7D99A8", "#3B342C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94f8f457"}
 ---

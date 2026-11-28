@@ -4,8 +4,6 @@ dimension: style
 name: "映画のスチル"
 summary: "ワイド画面に撮影現場のような光を当て、アナモフィックのボケ、実景のランプ、控えめな2色のグレーディングを使います。"
 swatch: ["#1B2630", "#3F5A66", "#C98B4E", "#E8D8B8", "#0E1114"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"408bdec9"}
 ---

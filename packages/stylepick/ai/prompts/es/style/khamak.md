@@ -4,8 +4,6 @@ dimension: style
 name: "Bordado khamak"
 summary: "Puntadas satinadas contadas muy finas en un único color de seda sobre algodón claro, formando medallones, estrellas y triángulos geométricos."
 swatch: ["#F7F4EE", "#B65A4A", "#D9A6A0", "#4C5C7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"172e642d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "아날로그 호러"
 summary: "낡은 비디오테이프에 담긴 평범한 장소에 트래킹 선, 색 번짐, 테이프 노이즈와 함께 작은 이상 징후 하나가 보여요."
 swatch: ["#1A1B1F", "#3D4A5C", "#7A8C7E", "#C9C2A8", "#B3261E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"89983312"}
 ---

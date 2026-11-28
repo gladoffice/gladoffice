@@ -4,8 +4,6 @@ dimension: style
 name: "Rótulos antiguos de Beirut"
 summary: "Rótulos de tiendas pintados a mano y desvaídos sobre estuco pastel gastado por el sol, ventanas de triple arco y balcones de hierro con volutas."
 swatch: ["#EADFC9", "#C97B63", "#7FA6A0", "#2F4858", "#E3B85B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e5d319d0"}
 ---

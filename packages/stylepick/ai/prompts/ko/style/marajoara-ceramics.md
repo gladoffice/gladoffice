@@ -4,8 +4,6 @@ dimension: style
 name: "마라조아라 양식에서 영감을 받은 현대 도자기"
 summary: "새로 만든 광택 낸 그릇과 접시의 크림색 화장토 위에 빨강·검정의 미로형 기하학, 나선, 계단형 문양을 그려요."
 swatch: ["#EFE3CC", "#A83A24", "#1E1A17", "#C98B5A", "#6E4A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0e2679ab"}
 ---

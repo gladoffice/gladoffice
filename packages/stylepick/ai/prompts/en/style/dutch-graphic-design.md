@@ -4,8 +4,6 @@ dimension: style
 name: "Dutch graphic design"
 summary: "A strict grid broken on purpose, oversized cropped letterforms and flat orange, blue and fluorescent fields, with one dry visual joke."
 swatch: ["#FFFFFF", "#FF5A1F", "#1A1A1A", "#2D5BFF", "#F2E600"]
-winsBack: []
-finish: [matte, fluorescent]
 tier: short
 ---
 

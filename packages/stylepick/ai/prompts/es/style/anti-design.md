@@ -4,8 +4,6 @@ dimension: style
 name: "Antidiseño"
 summary: "Colores predeterminados sin retocar que chocan entre sí, recortes incómodos y proporciones estiradas, con cada ruptura deliberada."
 swatch: ["#FF00FF", "#00FF00", "#0000FF", "#FFFF00", "#C0C0C0"]
-winsBack: [saturation-cap, one-dominant-move]
-finish: [matte]
 tier: short
 source: {"prompt":"c2565ff8"}
 ---

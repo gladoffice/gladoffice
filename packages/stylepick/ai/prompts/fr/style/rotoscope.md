@@ -4,8 +4,6 @@ dimension: style
 name: "Rotoscopie"
 summary: "Des formes décalquées sur des prises de vues réelles : proportions et mouvements vrais, aplats de couleur et contours fins qui tremblent."
 swatch: ["#E8E2D6", "#6B7F8E", "#C46A4A", "#2F3B45", "#D9B36C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0187c158"}
 ---

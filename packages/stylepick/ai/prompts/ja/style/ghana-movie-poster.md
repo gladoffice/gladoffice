@@ -4,8 +4,6 @@ dimension: style
 name: "ガーナの手描き映画ポスター"
 summary: "縫い合わせた小麦粉袋にけばけばしい油彩。架空のヒーロー、怪物、稲妻が誇張された1つの場面にひしめきます。"
 swatch: ["#B5121B", "#F2C230", "#1E6B3A", "#2A1A12", "#E9DCC0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f8024ed3"}
 ---

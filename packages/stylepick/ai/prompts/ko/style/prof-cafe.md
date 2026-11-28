@@ -4,8 +4,6 @@ dimension: style
 name: "카페"
 summary: "따뜻한 나무와 도자기, 친근하거나 손으로 그린 글자, 단골의 아침 같은 포근한 자연광."
 swatch: ["#F6EFE4", "#3E2C23", "#B07A4F", "#7E8C6A", "#E9DCC7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ac40139e"}
 ---

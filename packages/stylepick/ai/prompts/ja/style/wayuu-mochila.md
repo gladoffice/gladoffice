@@ -4,8 +4,6 @@ dimension: style
 name: "ワユー族のモチラバッグ"
 summary: "綿糸の緊密な細編みで菱形、ジグザグ、階段状の雷文を密に繰り返し、丸底と編み込んだストラップを付けます。"
 swatch: ["#E2483D", "#F2A93B", "#2F6DB5", "#1E1E1E", "#F5EFE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9bc7ebdd"}
 ---

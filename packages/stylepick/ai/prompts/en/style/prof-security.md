@@ -4,8 +4,6 @@ dimension: style
 name: "Security services"
 summary: "Black and safety yellow, access hardware under steady floodlight, and plain signs that say what is watched and who to call."
 swatch: ["#141A22", "#F2C230", "#3C4A5C", "#D9DEE4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

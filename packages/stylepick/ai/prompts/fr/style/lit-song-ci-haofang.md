@@ -4,8 +4,6 @@ dimension: style
 name: "Ci des Song, école héroïque"
 summary: "Un grand fleuve sous des falaises vertigineuses, le vent qui arrache les vagues, peint à l’encre noire et mouillée."
 swatch: ["#ECE6D8", "#1E1E1E", "#5C5F5A", "#8A3A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7569f862"}
 ---

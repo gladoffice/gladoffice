@@ -4,8 +4,6 @@ dimension: style
 name: "콩고 대중 회화"
 summary: "거리, 술집, 강가의 일상을 평평하고 선명한 아크릴색과 확실한 윤곽으로 그려요. 은근한 풍자와 빈 설명 칸을 더해요."
 swatch: ["#2C7FB8", "#F2C12E", "#D9412B", "#2E8B57", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e5326847"}
 ---

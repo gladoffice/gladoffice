@@ -4,8 +4,6 @@ dimension: style
 name: "Album jeunesse contemporain"
 summary: "Gouache numérique texturée, formes simplifiées et joueuses, palette chaude limitée."
 swatch: ["#F6EFE3", "#E86A4F", "#F2C14E", "#4F8A8B", "#2E3A3F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a326926a"}
 ---

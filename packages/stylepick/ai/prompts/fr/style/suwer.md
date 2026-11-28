@@ -4,8 +4,6 @@ dimension: style
 name: "Fixé sous verre sénégalais"
 summary: "Des couleurs vives en aplat peintes au revers du verre, des cernes noirs épais et des scènes du quotidien vues à travers une surface brillante."
 swatch: ["#F4D35E", "#2E86AB", "#E4572E", "#1B1B1B", "#76B041"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a3b51c11"}
 ---

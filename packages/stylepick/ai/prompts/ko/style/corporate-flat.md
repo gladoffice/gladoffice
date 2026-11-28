@@ -4,8 +4,6 @@ dimension: style
 name: "기업용 플랫 일러스트"
 summary: "윤곽선 없는 평면 인물에 길고 유연한 팔다리, 작은 머리, 몇 가지 소품과 넓은 흰 여백을 더해요."
 swatch: ["#FFFFFF", "#4C6EF5", "#FF8A65", "#FFD166", "#2D3142"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"2bd8e8c9"}
 ---

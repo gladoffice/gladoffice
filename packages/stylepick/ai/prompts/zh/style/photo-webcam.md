@@ -4,8 +4,6 @@ dimension: style
 name: "老摄像头"
 summary: "2000年代30万像素摄像头画面：方块像素、彩色噪点、过曝的窗、偏色、拖影。"
 swatch: ["#2C3A2A", "#6F7F5C", "#E8F0E0", "#4A3B5A", "#A39A8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e86cf830"}
 ---

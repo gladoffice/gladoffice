@@ -4,8 +4,6 @@ dimension: style
 name: "Réalisme à la tempera"
 summary: "Une peinture sèche et précise en fines hachures : terres éteintes, lumière plate, surface mate et crayeuse."
 swatch: ["#E7E0CF", "#B59B6A", "#7C7E62", "#5B4E3E", "#9AA3A1"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d57c47dc"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Toy diorama"
 summary: "The subject built as a tabletop miniature from toys, painted wood and plastic, photographed close with shallow focus."
 swatch: ["#F3EEE6", "#2B2A28", "#E2574C", "#3D8FC7", "#F2C14E"]
-winsBack: [real-imagery]
-finish: [matte]
 tier: short
 ---
 

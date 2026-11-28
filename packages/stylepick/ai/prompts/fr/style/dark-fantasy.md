@@ -4,8 +4,6 @@ dimension: style
 name: "Dark fantasy"
 summary: "Ruines, arbres tordus et brouillard froid en gris-vert désaturé, un rouge de braise éteinte, une lumière faible."
 swatch: ["#1A1C1E", "#3C4038", "#6B6A5C", "#8A8F94", "#6E2B24"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"892087f2"}
 ---

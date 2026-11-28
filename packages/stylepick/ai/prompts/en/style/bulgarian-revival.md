@@ -4,8 +4,6 @@ dimension: style
 name: "Bulgarian Revival houses"
 summary: "Timber upper storeys jutting over stone on curved brackets, symmetrical bays and wide eaves, facades painted blue, ox-blood and ochre."
 swatch: ["#2C4A8C", "#B23A2E", "#E1A93A", "#F2E8D5", "#4A3A2C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

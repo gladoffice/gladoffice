@@ -4,8 +4,6 @@ dimension: style
 name: "玛雅背带织机提花"
 summary: "红棉布上一排排挑花：小鸟、菱形、折线和星，配紫、黄、绿色条，浮线凸起。"
 swatch: ["#B3202A", "#5B2A86", "#F2C12E", "#1E7B4F", "#F5EFE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"806066b7"}
 ---

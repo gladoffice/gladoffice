@@ -4,8 +4,6 @@ dimension: style
 name: "Natte tressée en pandanus"
 summary: "Des lanières de feuille de pandanus séchée tressées en biais, avec des chevrons en escalier magenta, verts et noirs."
 swatch: ["#D9C08A", "#B5357A", "#2F6B3F", "#1E1A16", "#EADBB5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"946ee005"}
 ---

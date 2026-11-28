@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura vernácula del interior australiano"
 summary: "Chapa ondulada oxidada, un molino de viento y letreros pintados y descoloridos sobre tierra roja bajo un cielo azul intenso."
 swatch: ["#B5532A", "#D9B27C", "#8A8D8F", "#2F6FA8", "#7E8A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b624d59c"}
 ---

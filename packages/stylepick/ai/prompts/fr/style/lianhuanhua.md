@@ -4,8 +4,6 @@ dimension: style
 name: "Lianhuanhua"
 summary: "Traits fins à la plume et hachures croisées à l’encre noire sur papier blanc cassé, cadrés comme un plan de cinéma."
 swatch: ["#EFE8D8", "#1E1E1E", "#8A8579", "#C9C0AC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"09f89bac"}
 ---

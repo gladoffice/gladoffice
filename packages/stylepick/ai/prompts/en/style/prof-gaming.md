@@ -4,8 +4,6 @@ dimension: style
 name: "Game industry"
 summary: "Dramatic key art, glowing effects and bold display type on dark backgrounds, built around one world."
 swatch: ["#0B0D17", "#1E2240", "#F25C05", "#3DD6D0", "#F2F2F2"]
-winsBack: [glow]
-finish: [matte]
 tier: short
 ---
 

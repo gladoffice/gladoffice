@@ -4,8 +4,6 @@ dimension: style
 name: "Régionalisme américain"
 summary: "Campagne ondulante de collines rondes, de sillons et d’arbres dodus, en or blé, vert sauge et rouge grange."
 swatch: ["#E7D29A", "#7E9A4B", "#B8733C", "#4F6E8C", "#5A3E2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6faf0658"}
 ---

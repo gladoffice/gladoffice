@@ -4,8 +4,6 @@ dimension: style
 name: "양주팔괴"
 summary: "개성적인 먹 매화, 대나무, 난초를 가늘고 뻣뻣한 마른 획, 뭉툭한 젖은 먹 덩어리, 독특한 잘림, 넓은 종이 여백으로 표현해요."
 swatch: ["#F2ECDD", "#2A2A2A", "#8A8A80", "#C77A6A", "#7FA08A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e4e1734d"}
 ---

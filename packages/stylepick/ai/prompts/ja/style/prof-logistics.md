@@ -4,8 +4,6 @@ dimension: style
 name: "物流"
 summary: "強い1色、コンテナ、トラック、地図。矢印と経路で動きを示します。"
 swatch: ["#F5F5F2", "#1A1A1A", "#E8540E", "#5B6670"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4a5fbb89"}
 ---

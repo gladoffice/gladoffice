@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture de la Compagnie"
 summary: "Un seul oiseau, une plante ou un animal sur papier crème uni, détail exact d’histoire naturelle, pinceau de miniature et modelé doux à l’aquarelle."
 swatch: ["#F2EAD6", "#5E7A45", "#A8472F", "#C9A24A", "#3E4A6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ff2a7c0c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Minhwa"
 summary: "Korean folk painting: flat mineral colours on hanji paper, firm outlines, mixed viewpoints and playful humour."
 swatch: ["#C8452D", "#3F8F6F", "#E0B04A", "#2F5D9A", "#F1E7D0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

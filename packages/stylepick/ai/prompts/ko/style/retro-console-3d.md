@@ -4,8 +4,6 @@ dimension: style
 name: "1990년대 후반 콘솔 3D"
 summary: "떨리는 폴리곤 위에서 뒤틀리는 저해상도 텍스처에 디더링과 원거리 안개를 더한 1990년대 후반 가정용 게임기 스타일."
 swatch: ["#5A6470", "#8C8F7A", "#A65E3C", "#2F3D52", "#C9C2A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"84af09a1"}
 ---

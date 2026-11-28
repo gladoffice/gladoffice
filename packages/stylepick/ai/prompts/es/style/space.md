@@ -4,8 +4,6 @@ dimension: style
 name: "Espacio profundo"
 summary: "Espacio azul negruzco profundo, una nebulosa en capas y estrellas puntuales, con un objeto pequeño que transmite una escala inmensa."
 swatch: ["#07091A", "#1E2A5A", "#7A3E8E", "#E7A86B", "#F4F1E8"]
-winsBack: [glow]
-finish: [gradient]
 tier: short
 source: {"prompt":"d966875b"}
 ---

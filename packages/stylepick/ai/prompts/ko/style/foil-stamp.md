@@ -4,8 +4,6 @@ dimension: style
 name: "핫 포일 스탬핑"
 summary: "두꺼운 무광 종이에 금박이나 동박을 선명하게 눌러 찍어요. 평평한 바탕 위의 날카로운 금속 선과 형태가 빛을 받아요."
 swatch: ["#14213D", "#C9A44C", "#E9D9A6", "#F4EFE6", "#8C5A3C"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0422d7c5"}
 ---

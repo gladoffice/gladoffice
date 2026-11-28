@@ -4,8 +4,6 @@ dimension: style
 name: "Romanian folk embroidery"
 summary: "Dense red and black embroidery on white linen: stepped rhombuses, stars and stylised flowers in wide and narrow bands."
 swatch: ["#F4F0E6", "#B5202E", "#1A1A1A", "#C9A44C", "#2E4A7D"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "키드코어"
 summary: "원색 플라스틱 장난감, 크레용 낙서, 스티커와 1990년대 어린 시절의 밝은 에너지."
 swatch: ["#FFFFFF", "#1B1B1B", "#E8262A", "#1F6FE5", "#FFD400"]
-winsBack: [emoji-icons, basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"673478dc"}
 ---

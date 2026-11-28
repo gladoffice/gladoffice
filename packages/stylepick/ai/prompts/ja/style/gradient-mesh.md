@@ -4,8 +4,6 @@ dimension: style
 name: "グラデーションメッシュ"
 summary: "滑らかにぼけた色面が溶け合い、その中にシンプルな発光する形が少しだけ浮かびます。"
 swatch: ["#FBE3D2", "#F59E85", "#C9B3E6", "#A8CBEF", "#FFF4E8"]
-winsBack: [gradient-as-image]
-finish: [gradient]
 tier: short
 source: {"prompt":"8dcd4af7"}
 ---

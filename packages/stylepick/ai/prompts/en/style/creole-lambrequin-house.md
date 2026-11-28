@@ -4,8 +4,6 @@ dimension: style
 name: "Creole lambrequin houses"
 summary: "Island timber houses with deep verandas, lace-like fretwork along the eaves, white and pastel paint and corrugated roofs."
 swatch: ["#F7F4EC", "#9CCFC4", "#F0B9A8", "#5F8F4E", "#B8473A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

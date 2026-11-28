@@ -4,8 +4,6 @@ dimension: style
 name: "Ebru, marbrure turque"
 summary: "Pigments posés sur une eau épaissie, peignés en vagues et en volutes puis relevés sur papier : indigo, garance et ocre."
 swatch: ["#F1E9D8", "#1F3F7A", "#B33A3A", "#D9A441", "#3F7F6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"218de8fd"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Cyber-mérite"
 summary: "Le « cyber-mérite » en version blague : néons rouge et or, lampes lotus et encens LED, poisson de bois électronique jetant des particules lumineuses."
 swatch: ["#0D0709", "#FF2A3D", "#FFC23A", "#FF6A1A", "#7A1020"]
-winsBack: [glow]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"e5687a9f"}
 ---

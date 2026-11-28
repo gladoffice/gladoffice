@@ -4,8 +4,6 @@ dimension: style
 name: "Energy"
 summary: "Wide landscapes with turbines, panels and grid lines, bold sky blues and greens, and numbers about real capacity."
 swatch: ["#F4F7F9", "#0F3B5F", "#2E9CCA", "#5BAA4B", "#F2B705"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

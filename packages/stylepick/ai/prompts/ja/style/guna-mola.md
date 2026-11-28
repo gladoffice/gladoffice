@@ -4,8 +4,6 @@ dimension: style
 name: "グナのモラ"
 summary: "重ねた綿布を切り抜いて下の色を見せ、迷路のような平行の溝でモチーフの輪郭を繰り返します。"
 swatch: ["#C8202F", "#F07A1F", "#141414", "#F2D21B", "#2E7DC0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"335e1fd4"}
 ---

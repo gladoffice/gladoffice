@@ -4,8 +4,6 @@ dimension: style
 name: "알부민 인화"
 summary: "따뜻한 세피아와 자두빛 갈색, 바랜 밝은 부분을 가진 19세기 종이 사진을 크림색 카드지에 붙여요."
 swatch: ["#EADBC0", "#B48A5E", "#6B4A3A", "#3A2A26", "#D9C7A7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5d6b7632"}
 ---

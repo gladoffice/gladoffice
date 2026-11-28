@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura de campos de color"
 summary: "Dos o tres grandes campos de color teñido, de bordes suaves, flotan sobre un fondo; serenos y próximos en valor tonal."
 swatch: ["#C8462F", "#E07A3A", "#2D3A6B", "#6B2F4A", "#EFE3CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7188a87b"}
 ---

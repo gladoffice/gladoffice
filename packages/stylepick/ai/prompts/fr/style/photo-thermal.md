@@ -4,8 +4,6 @@ dimension: style
 name: "Imagerie thermique"
 summary: "Une carte de chaleur en fausses couleurs : zones froides indigo et noires, zones chaudes qui passent de l’orange au jaune puis au blanc."
 swatch: ["#0B0A26", "#4B1170", "#C23B4E", "#F28C28", "#FFF3B0"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"857af262"}
 ---

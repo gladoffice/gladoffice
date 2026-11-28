@@ -4,8 +4,6 @@ dimension: style
 name: "北欧犯罪小说"
 summary: "蓝色暮光里雪岸上一座孤零零的木屋，一扇亮窗，钠灯照着湿沥青路。"
 swatch: ["#1E2830", "#4A5A66", "#9AA7B0", "#E4E8EA", "#C98A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"08398d00"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "黒板のチョーク画"
 summary: "暗緑の黒板に白とパステルのチョークで描き、粉っぽい線、側面で引く太い跡、かすかな消し残しを見せます。"
 swatch: ["#2F3E36", "#F2F0E6", "#E8C76A", "#E79A9A", "#9CC7E0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0f19e4d5"}
 ---

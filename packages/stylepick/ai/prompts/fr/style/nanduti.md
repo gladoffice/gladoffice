@@ -4,8 +4,6 @@ dimension: style
 name: "Dentelle ñandutí"
 summary: "Roues de dentelle à l’aiguille en toile d’araignée, anneaux de pétales et de nœuds minuscules, fils vifs sur fond sombre."
 swatch: ["#1E1E24", "#E2483D", "#F2C230", "#2F9C8F", "#F5F2EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"06abe1a2"}
 ---

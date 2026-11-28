@@ -4,8 +4,6 @@ dimension: style
 name: "I-novel"
 summary: "A small rented tatami room, a low desk with manuscript paper and a cold brazier, rain on paper doors."
 swatch: ["#E6DFCF", "#B7AD98", "#5E5A52", "#2E2C29", "#8C6A4F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

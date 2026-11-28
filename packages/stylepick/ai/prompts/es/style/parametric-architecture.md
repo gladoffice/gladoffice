@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura paramétrica"
 summary: "Una envolvente blanca continua de curvas fluidas, con nervaduras y perforaciones que varían suavemente por la superficie."
 swatch: ["#F4F4F2", "#D9DADB", "#9EA3A8", "#2F3A45", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fa6cc5b6"}
 ---

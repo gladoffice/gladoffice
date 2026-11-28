@@ -4,8 +4,6 @@ dimension: style
 name: "Modernismo tropical africano"
 summary: "Edificios de hormigón anteriores y posteriores a la independencia, con profundas retículas de protección solar, celosías de bloques y grandes voladizos bajo luz tropical intensa."
 swatch: ["#E9E4DA", "#9C9A94", "#B8562F", "#5C9BC4", "#2F3A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"55364e10"}
 ---

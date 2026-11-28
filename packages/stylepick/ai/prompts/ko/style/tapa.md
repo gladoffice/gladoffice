@@ -4,8 +4,6 @@ dimension: style
 name: "타파 나무껍질 천"
 summary: "섬유가 보이는 옅은 두드린 나무껍질 천 위에 녹슨 갈색과 검정의 기하학 패널을 스텐실로 찍어요."
 swatch: ["#E8D9BC", "#7A4A2A", "#3B2418", "#1A1410", "#B08A5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2fce66de"}
 ---

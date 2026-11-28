@@ -4,8 +4,6 @@ dimension: style
 name: "Cotonnade à grandes fleurs"
 summary: "De grandes pivoines imprimées à plat sur un coton rouge, vert ou bleu saturé : le tissu populaire des couvre-lits et des rideaux."
 swatch: ["#C8102E", "#1E7B4F", "#F28DB2", "#FFFFFF", "#1D4E9E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"69b63864"}
 ---

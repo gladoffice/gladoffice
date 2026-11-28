@@ -4,8 +4,6 @@ dimension: style
 name: "Fresco"
 summary: "Colores tierra mates y de aspecto calcáreo sobre enlucido de cal, grandes formas murales, bordes suaves y desvaídos y grietas finas."
 swatch: ["#E9DFCC", "#C77B5A", "#8FA6A0", "#D9B56E", "#6E5A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"03800b00"}
 ---

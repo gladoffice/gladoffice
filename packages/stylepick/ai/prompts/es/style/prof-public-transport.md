@@ -4,8 +4,6 @@ dimension: style
 name: "Transporte público"
 summary: "Planos esquemáticos a 45 grados, un color saturado por línea, transbordos circulares y pictogramas sobre paredes de azulejos."
 swatch: ["#FFFFFF", "#1A1A1A", "#E3242B", "#0072BC", "#FFD100"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2147cc51"}
 ---

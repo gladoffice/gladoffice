@@ -4,8 +4,6 @@ dimension: style
 name: "자피마니리 목각"
 summary: "풍화된 목재 패널과 덧창에 삼각형 칩을 파내 벌집, 별, 방사형 원, 맞물린 사각형의 기하 무늬를 새겨요."
 swatch: ["#B9B2A6", "#8C8274", "#5E564B", "#D8D1C4", "#3A342D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cd1c88d5"}
 ---

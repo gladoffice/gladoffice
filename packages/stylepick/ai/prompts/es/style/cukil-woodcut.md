@@ -4,8 +4,6 @@ dimension: style
 name: "Xilografía cukil indonesia"
 summary: "Estampas de contrachapado tallado a mano en negro sólido sobre papel kraft o tela, con marcas de cincel toscas, escenas densas y un acento rojo."
 swatch: ["#151413", "#C9A97A", "#B5281F", "#E8C33A", "#EFE6D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f97ddebc"}
 ---

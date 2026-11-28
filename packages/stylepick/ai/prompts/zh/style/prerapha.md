@@ -4,8 +4,6 @@ dimension: style
 name: "拉斐尔前派"
 summary: "白底上宝石般明亮的祖母绿、石榴红、蓝宝石色，每片叶子每朵花都清清楚楚。"
 swatch: ["#1F5E4A", "#7A1F3D", "#2C3F7A", "#D8B04A", "#EFE6D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8f671e6b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Autocalco posterizado"
 summary: "Una foto reducida a unos pocos colores planos y calcada en formas vectoriales abultadas con motas sueltas."
 swatch: ["#F4F1EA", "#1F2933", "#C8553D", "#F28F3B", "#588B8B"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"1326ed95"}
 ---

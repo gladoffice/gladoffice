@@ -4,8 +4,6 @@ dimension: style
 name: "Illustrator and artist"
 summary: "Finished work shown whole on a pale ground, sketchbook pages beside it and a few hand-drawn interface marks."
 swatch: ["#F7F4EE", "#222222", "#F25C3B", "#9BB7D4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

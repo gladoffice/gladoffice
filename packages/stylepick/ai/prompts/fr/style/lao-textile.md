@@ -4,8 +4,6 @@ dimension: style
 name: "Tissage de soie lao"
 summary: "Losanges, motifs crochetés et volutes serpentines en trame supplémentaire, or sur soie rouge profond ou indigo."
 swatch: ["#7A1C24", "#1F2A4E", "#C9A13B", "#E7DCC5", "#2A2420"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"d4044fa7"}
 ---

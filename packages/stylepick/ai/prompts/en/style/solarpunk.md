@@ -4,8 +4,6 @@ dimension: style
 name: "Solarpunk"
 summary: "Lush plants woven into clean solar architecture, bright daylight and hopeful organic curves."
 swatch: ["#F4FAF0", "#1F3B2D", "#5DAE5A", "#F2C14E", "#4FA3C7"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

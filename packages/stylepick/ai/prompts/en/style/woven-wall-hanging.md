@@ -4,8 +4,6 @@ dimension: style
 name: "Woven wall hanging"
 summary: "Frame-loom tapestry in large colour blocks, mixing flat weave, raised braids and thick wool pile."
 swatch: ["#EFE6D8", "#D9A47E", "#9C6B4E", "#6F7D64", "#2F3A3F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Broderie à miroirs du Rajasthan"
 summary: "De nombreux petits miroirs cousus, cerclés de fil vif, sur un coton rouge, rose et orange."
 swatch: ["#C8102E", "#E8457C", "#F28C28", "#F2C230", "#1B5E5A"]
-winsBack: [saturation-cap]
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"1afe66e0"}
 ---

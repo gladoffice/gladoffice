@@ -4,8 +4,6 @@ dimension: style
 name: "Ghadames painted interiors"
 summary: "Whitewashed rooms painted with bold red triangles, lozenges and lace-like borders, hung with small mirrors and brass."
 swatch: ["#FAF7F0", "#C1272D", "#2F7A4A", "#E8B53A", "#C5A55A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

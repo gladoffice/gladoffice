@@ -4,8 +4,6 @@ dimension: style
 name: "アンデスの織物"
 summary: "経糸が表面を覆うウール織物に、コチニールレッド、黄色、青、緑の帯で階段状の菱形やジグザグを織り込みます。"
 swatch: ["#B3202A", "#F2B01E", "#1F3B73", "#2E8B57", "#1C1A18"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d6d1efe6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "大学与学术"
 summary: "传统学院色、衬线字和石材与图书馆的质感，带着长年治学的分量。"
 swatch: ["#F5F1E8", "#5B1A24", "#1F3A5F", "#B89B5E", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"91253da5"}
 ---

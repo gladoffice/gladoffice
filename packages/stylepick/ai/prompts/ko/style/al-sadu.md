@@ -4,8 +4,6 @@ dimension: style
 name: "알 사두 직조"
 summary: "날실이 드러나는 베두인 양모에 빨강, 검정, 흰색, 주황의 삼각형과 마름모를 좁은 띠로 넣어요."
 swatch: ["#9E2B25", "#1E1A18", "#EEE7DA", "#D9792E", "#6A4A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"be126a00"}
 ---

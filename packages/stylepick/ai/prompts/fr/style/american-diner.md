@@ -4,8 +4,6 @@ dimension: style
 name: "Diner américain"
 summary: "Chrome, banquettes de skaï rouge, damier et comptoirs menthe sous la lumière vive des années 1950."
 swatch: ["#F4F1EA", "#C8102E", "#A8DCC8", "#1A1A1A", "#C0C4C8"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"d6bd4dd5"}
 ---

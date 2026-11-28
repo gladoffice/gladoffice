@@ -4,8 +4,6 @@ dimension: style
 name: "Campo de flujo generativo"
 summary: "Miles de líneas finas trazadas a través de un campo de flujo con semilla, cuya densidad construye el contorno del tema."
 swatch: ["#F5F2EA", "#1B2A41", "#C2553A", "#9AA5B1"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"45f833b2"}
 ---

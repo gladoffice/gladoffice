@@ -4,8 +4,6 @@ dimension: style
 name: "Mooi Indië"
 summary: "Vues tropicales idéalisées : volcan au-dessus de rizières en terrasses, cocotiers, eau calme et douce lumière dorée du matin."
 swatch: ["#8DB8D9", "#4E8A3E", "#C9D88A", "#E8C277", "#5A6B7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"62f52714"}
 ---

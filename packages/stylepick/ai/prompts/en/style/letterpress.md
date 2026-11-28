@@ -4,8 +4,6 @@ dimension: style
 name: "Letterpress"
 summary: "Ornaments, rules and blocky shapes pressed deep into thick cotton paper, the ink slightly uneven, in two flat colours."
 swatch: ["#F6F1E7", "#1F1D1B", "#C8372D", "#2E4E7E", "#D9D2C3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

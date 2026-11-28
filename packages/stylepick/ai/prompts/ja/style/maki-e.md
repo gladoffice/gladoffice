@@ -4,8 +4,6 @@ dimension: style
 name: "蒔絵"
 summary: "黒漆に金粉と銀粉を蒔き、草、波、梅の枝を繊細な金の浮き彫りで表します。"
 swatch: ["#0E0C0B", "#2A1B14", "#C9A04A", "#E6CF8A", "#B7B9B6"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"a0183de1"}
 ---

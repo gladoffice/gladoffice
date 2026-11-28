@@ -4,8 +4,6 @@ dimension: style
 name: "リアリズム文学"
 summary: "日常の部屋と通りを観察に基づく精密さで描き、ペンのハッチング、控えめな土色、窓からの日光を使います。"
 swatch: ["#5A4A3A", "#8C7A62", "#B9A98C", "#E6DCC8", "#3F4A44"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fcf8b2f6"}
 ---

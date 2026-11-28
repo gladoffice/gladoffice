@@ -4,8 +4,6 @@ dimension: style
 name: "Kuba raffia cloth"
 summary: "Palm-fibre cloth in straw, rust and dark brown, with cut-pile embroidery and lozenge patterns that shift and break off mid-line."
 swatch: ["#D8C39A", "#9B4A22", "#3A2618", "#EADCC0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

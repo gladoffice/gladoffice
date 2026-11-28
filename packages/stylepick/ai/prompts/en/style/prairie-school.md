@@ -4,8 +4,6 @@ dimension: style
 name: "Prairie School architecture"
 summary: "Long, low houses with deep eaves, bands of geometric art-glass windows and earthy brick that hugs the flat land."
 swatch: ["#C7A15A", "#7E8B66", "#6B4A33", "#E9DFC8", "#A23E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

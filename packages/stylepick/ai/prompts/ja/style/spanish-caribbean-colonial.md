@@ -4,8 +4,6 @@ dimension: style
 name: "スペイン語圏カリブの旧市街建築"
 summary: "剥がれたパステルの2階建ての漆喰ファサード、半円アーチの回廊、高い木戸、石畳の上の錬鉄のバルコニー。"
 swatch: ["#9CC3D5", "#F2D16B", "#E8A0A8", "#F3EEE4", "#5C4A3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4fd98ea3"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "마그레브 수제 토기"
 summary: "흙가래를 쌓아 만든 붉은 토기에 크림색 화장토를 입히고 검정과 빨강으로 가는 삼각형과 마름모를 그려요."
 swatch: ["#B0563A", "#EADAC0", "#22201E", "#C98E3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"441f244a"}
 ---

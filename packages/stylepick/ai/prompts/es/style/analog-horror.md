@@ -4,8 +4,6 @@ dimension: style
 name: "Terror analógico"
 summary: "Lugares corrientes en una cinta de vídeo deteriorada: líneas de tracking, sangrado de color y ruido de cinta, con un pequeño detalle fuera de lugar."
 swatch: ["#1A1B1F", "#3D4A5C", "#7A8C7E", "#C9C2A8", "#B3261E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"89983312"}
 ---

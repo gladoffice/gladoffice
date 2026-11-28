@@ -4,8 +4,6 @@ dimension: style
 name: "당삼채 유약"
 summary: "호박색, 초록, 크림색 납유가 틀로 만든 도기 위에서 서로 흘러 섞이고, 광택 있는 표면 아래 굽에는 맨흙이 드러나요."
 swatch: ["#C98A2E", "#3F7A3A", "#EFE3C4", "#8A4E22", "#F4EEE0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7bbad610"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Personal portfolio and resume"
 summary: "One clear column, a strong name line, one accent colour and a few projects told as short case stories."
 swatch: ["#FFFFFF", "#1C1C1E", "#C2410C", "#E7E5E0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

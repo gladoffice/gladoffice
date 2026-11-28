@@ -4,8 +4,6 @@ dimension: style
 name: "Fresque"
 summary: "Des terres crayeuses et mates sur enduit de chaux, de grandes formes murales, des bords passés et de fines fissures."
 swatch: ["#E9DFCC", "#C77B5A", "#8FA6A0", "#D9B56E", "#6E5A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"03800b00"}
 ---

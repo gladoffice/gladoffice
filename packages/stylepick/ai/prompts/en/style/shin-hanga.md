@@ -4,8 +4,6 @@ dimension: style
 name: "Shin-hanga"
 summary: "Early 20th-century Japanese woodblock prints with soft gradients, twilight, rain or snow, and a quiet, still mood."
 swatch: ["#2B3A67", "#E39B5B", "#A9C3D9", "#F2F0EA", "#5E7A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

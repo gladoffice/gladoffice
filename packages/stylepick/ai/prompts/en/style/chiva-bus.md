@@ -4,8 +4,6 @@ dimension: style
 name: "Chiva bus painting"
 summary: "Wooden rural buses painted in bright stripes, geometric borders and small framed landscapes."
 swatch: ["#F2C230", "#D6302B", "#1F6FB2", "#2E8B57", "#FFFFFF"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

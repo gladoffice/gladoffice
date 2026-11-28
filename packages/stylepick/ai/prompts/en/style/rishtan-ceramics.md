@@ -4,8 +4,6 @@ dimension: style
 name: "Rishtan ceramics"
 summary: "White-slipped red earthenware brushed with cobalt and turquoise rosettes, pomegranates and almonds under a transparent alkaline glaze."
 swatch: ["#1C8FA6", "#1E3F8A", "#F2EEE3", "#6B3E26", "#A7D3D8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Nonsense verse"
 summary: "Odd creatures and impossible contraptions in quick pen-and-ink, deadpan and full of white paper."
 swatch: ["#FAF6EC", "#1A1A1A", "#D9534F", "#5B8DB8", "#E8C547"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

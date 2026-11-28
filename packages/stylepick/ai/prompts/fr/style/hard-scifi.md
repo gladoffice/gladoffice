@@ -4,8 +4,6 @@ dimension: style
 name: "Science-fiction réaliste"
 summary: "Des machines crédibles d’ingénieur : panneaux blancs, joints visibles, une couleur de sécurité orange, lumière froide et égale."
 swatch: ["#EEF0F2", "#B9C0C7", "#4A535C", "#E5772E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ca97f85c"}
 ---

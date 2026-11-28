@@ -4,8 +4,6 @@ dimension: style
 name: "탈라베라 도기"
 summary: "우윳빛 흰 주석 유약 위에 코발트, 노랑, 초록으로 민속 꽃무늬를 두껍게 그린 도기예요."
 swatch: ["#F6F3EA", "#1E3F8F", "#EDB82E", "#3F8A4C", "#D86A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"983ce670"}
 ---

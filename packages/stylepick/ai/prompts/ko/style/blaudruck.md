@@ -4,8 +4,6 @@ dimension: style
 name: "블라우드루크 인디고 날염"
 summary: "짙은 인디고색 리넨 위에 목판으로 찍어 염색되지 않게 남긴 흰 잔가지, 점, 테두리 무늬가 있는 중부 유럽 방염 날염이에요."
 swatch: ["#1E2F5C", "#2E4A86", "#F3F0E6", "#8FA3C8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3cc29153"}
 ---

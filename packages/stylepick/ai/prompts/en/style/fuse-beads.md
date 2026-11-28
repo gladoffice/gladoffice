@@ -4,8 +4,6 @@ dimension: style
 name: "Fuse beads"
 summary: "Plastic tube beads on a square grid, ironed together into a bright pixel-like picture with a hole in every bead."
 swatch: ["#FFFFFF", "#E94B3C", "#FFC93C", "#2D9CDB", "#27AE60"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

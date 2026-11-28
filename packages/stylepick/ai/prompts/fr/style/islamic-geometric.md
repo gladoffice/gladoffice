@@ -4,8 +4,6 @@ dimension: style
 name: "Géométrie islamique"
 summary: "Étoiles et rosaces entrelacées, construites au compas et pavées bord à bord en turquoise, cobalt et blanc."
 swatch: ["#2BA5A5", "#1E4C9A", "#F4F3EE", "#C99A3B", "#1E5B4A"]
-winsBack: [asymmetry-first, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"76cb0ebe"}
 ---

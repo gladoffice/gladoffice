@@ -4,8 +4,6 @@ dimension: style
 name: "Color field"
 summary: "Deux ou trois grands champs de couleur imprégnée aux bords doux, flottant sur un fond, calmes et proches en valeur."
 swatch: ["#C8462F", "#E07A3A", "#2D3A6B", "#6B2F4A", "#EFE3CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7188a87b"}
 ---

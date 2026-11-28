@@ -4,8 +4,6 @@ dimension: style
 name: "Bodega"
 summary: "Paisajes de viñedos, etiquetas de estilo grabado, rojos profundos y dorado apagado sobre papel texturado."
 swatch: ["#F3ECDF", "#4A1424", "#2E2A24", "#A88A4E", "#6B7A4B"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"28a53a57"}
 ---

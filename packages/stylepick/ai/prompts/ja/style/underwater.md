@@ -4,8 +4,6 @@ dimension: style
 name: "水中の夢景色"
 summary: "青緑から深い青へ重なる水の色、揺れる集光模様、漂う粒子、上から差す柔らかな光で表現します。"
 swatch: ["#0B2A4A", "#0F5E7A", "#2FA3A8", "#9FDCD6", "#E8F4EF"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"d177b1a0"}
 ---

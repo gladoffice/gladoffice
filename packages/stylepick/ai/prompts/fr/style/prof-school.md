@@ -4,8 +4,6 @@ dimension: style
 name: "École primaire et secondaire"
 summary: "Couleurs primaires vives, typo arrondie et amicale et gribouillis joueurs, organisés clairement pour parents et élèves."
 swatch: ["#FFFFFF", "#1F4E9C", "#F2B134", "#E4572E", "#4CAF7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"112d69cc"}
 ---

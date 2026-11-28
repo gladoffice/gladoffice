@@ -4,8 +4,6 @@ dimension: style
 name: "Interiores pintados de Ghadames"
 summary: "Habitaciones encaladas con triángulos, rombos y bordes de encaje en rojo intenso, decoradas con pequeños espejos y piezas de latón."
 swatch: ["#FAF7F0", "#C1272D", "#2F7A4A", "#E8B53A", "#C5A55A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6ebaeb02"}
 ---

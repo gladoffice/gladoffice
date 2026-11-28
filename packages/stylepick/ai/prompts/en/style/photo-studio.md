@@ -4,8 +4,6 @@ dimension: style
 name: "Studio color-backdrop photo"
 summary: "A single saturated paper backdrop, one hard light and crisp graphic shadows around a few objects."
 swatch: ["#2149C9", "#E4472F", "#F3EFE8", "#1E1E24"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

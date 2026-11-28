@@ -4,8 +4,6 @@ dimension: style
 name: "Fragrance"
 summary: "One sculptural bottle on a soft gradient, the raw notes around it, colours drawn from the scent family and thin, widely spaced type."
 swatch: ["#EFE7DE", "#C49A7A", "#3B2A2C", "#A68BA6"]
-winsBack: []
-finish: [gradient]
 tier: short
 ---
 

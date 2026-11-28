@@ -4,8 +4,6 @@ dimension: style
 name: "海地铁皮镂刻"
 summary: "压平的油桶铁皮整片镂刻成树、鸟、鱼和太阳的剪影，锤出起伏，锈褐或黑色。"
 swatch: ["#2A2522", "#7A4A2C", "#B5683A", "#E9E4DA", "#4A4A48"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"5ab75019"}
 ---

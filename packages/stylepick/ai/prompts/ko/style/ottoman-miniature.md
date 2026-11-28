@@ -4,8 +4,6 @@ dimension: style
 name: "오스만 세밀화"
 summary: "돔, 성벽, 정원, 항구의 도시를 지도 같은 조감도로 보고 크림색 종이에 평평하고 또렷하게 그려요."
 swatch: ["#F1E6CC", "#1F4E8C", "#B2342B", "#3E7A4A", "#C9A13B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4caefa18"}
 ---

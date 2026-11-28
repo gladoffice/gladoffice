@@ -4,8 +4,6 @@ dimension: style
 name: "Retrato de estudio de África occidental"
 summary: "Retratos cuadrados en blanco y negro, con pose frontal ante telas de fondo de patrones llamativos, luz diurna suave y grano fino."
 swatch: ["#F1EEE8", "#9A968F", "#4A4744", "#141414"]
-winsBack: [pure-black]
-finish: [matte]
 tier: short
 source: {"prompt":"cec443bb"}
 ---

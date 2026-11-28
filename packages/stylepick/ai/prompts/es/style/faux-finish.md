@@ -4,8 +4,6 @@ dimension: style
 name: "Imitación pintada de mármol y madera"
 summary: "Imitación pintada de vetas de mármol y madera: veladuras arrastradas, peinadas y trabajadas con pluma sobre una capa base."
 swatch: ["#E9E4DA", "#9A8F7E", "#5B6E66", "#7A4E2E", "#C9A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f98b09e1"}
 ---

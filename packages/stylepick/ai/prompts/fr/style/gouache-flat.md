@@ -4,8 +4,6 @@ dimension: style
 name: "Gouache en aplats"
 summary: "Des formes opaques et mates en quelques couleurs, simplifiées comme un livre d’images du milieu du siècle."
 swatch: ["#F3EBDD", "#2E4A5A", "#D9663B", "#E9B949", "#6F9A7A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"82750e95"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "3D de console fin des années 1990"
 summary: "Des textures basse résolution qui se déforment sur des polygones tremblants, avec tramage et brouillard, comme les consoles de la fin des années 1990."
 swatch: ["#5A6470", "#8C8F7A", "#A65E3C", "#2F3D52", "#C9C2A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"84af09a1"}
 ---

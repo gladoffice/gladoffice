@@ -4,8 +4,6 @@ dimension: style
 name: "Wei-Jin style"
 summary: "A bamboo grove with a zither left on a stone, a wine jar and loose scrolls in drifting mountain mist."
 swatch: ["#EEE8DA", "#5F7257", "#2B2A27", "#A88B5E", "#C5C9C0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Pastoral poetry"
 summary: "Meadows, grazing flocks and a slow stream under soft golden light: idyllic, unhurried calm."
 swatch: ["#F2EEDC", "#8DAA6B", "#C9B26E", "#6E8FA8", "#5B6B3E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "기사도 로맨스"
 summary: "마법의 숲을 지나 언덕 위 성으로 향하는 탐색의 길을 중세 태피스트리처럼 평평하고 꽃 가득하게 그려요."
 swatch: ["#2F4A3A", "#8E2C2A", "#C9A24A", "#E8DDC3", "#2E3A5C"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"7fe178e1"}
 ---

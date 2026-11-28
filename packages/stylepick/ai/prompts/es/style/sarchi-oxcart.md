@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura de carretas de Sarchí"
 summary: "Ruedas macizas de madera pintadas con rosetones estrellados sobre rojo anaranjado, con flores en volutas y pequeños paisajes en los paneles."
 swatch: ["#D9461F", "#F3C21B", "#1F4FA0", "#F7F2E8", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"af4c170d"}
 ---

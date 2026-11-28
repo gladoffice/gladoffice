@@ -4,8 +4,6 @@ dimension: style
 name: "Roman noir hard-boiled"
 summary: "Une ville de nuit luisante de pluie, reflets d’enseignes et ombres de stores, peinte comme une couverture de poche d’après-guerre."
 swatch: ["#14161C", "#2E3A4A", "#B8323A", "#E3B04B", "#D8D2C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6a2ff8b7"}
 ---

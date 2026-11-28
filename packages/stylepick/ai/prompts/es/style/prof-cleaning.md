@@ -4,8 +4,6 @@ dimension: style
 name: "Servicios de limpieza"
 summary: "Luz diurna sobre superficies impecables, paños codificados por color y doblados en hileras, aguamarina y blanco con un acento soleado."
 swatch: ["#FFFFFF", "#2BB3A3", "#E9F5F3", "#FFC845", "#2A3A45"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0f5742d0"}
 ---

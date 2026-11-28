@@ -4,8 +4,6 @@ dimension: style
 name: "抽象表现主义"
 summary: "滴、泼、甩的颜料一层层布满整个画面，主体只剩一点暗示。"
 swatch: ["#1C1C1C", "#EDE6D6", "#C8372D", "#E3B93A", "#6F7C86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"46e2e332"}
 ---

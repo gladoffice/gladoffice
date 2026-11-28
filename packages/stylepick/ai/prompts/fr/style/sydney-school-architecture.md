@@ -4,8 +4,6 @@ dimension: style
 name: "École de Sydney (architecture)"
 summary: "Maisons du milieu du siècle en brique recuite et bois sombre, qui descendent les pentes boisées à demi cachées par les eucalyptus."
 swatch: ["#5B4636", "#8A7A68", "#3E4A3A", "#C9B79C", "#2B2A28"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d7d7389c"}
 ---

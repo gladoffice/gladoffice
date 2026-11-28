@@ -4,8 +4,6 @@ dimension: style
 name: "ガラス上のペイントアニメーション"
 summary: "光を当てたガラスの上で油絵具を動かし、筆跡や指の擦れ、溶け合う形、背後から輝く色を見せます。"
 swatch: ["#1E3A5F", "#C8452C", "#E8B44A", "#5E8A4F", "#F2E3C6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0eb5c0b9"}
 ---

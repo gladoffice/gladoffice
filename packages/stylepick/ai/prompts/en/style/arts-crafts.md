@@ -4,8 +4,6 @@ dimension: style
 name: "Arts and Crafts"
 summary: "A dense, flat repeat of twining plants and small birds in muted greens and indigo, printed from wood blocks."
 swatch: ["#2F4A3A", "#6E8B5A", "#2C3E6B", "#C9A86A", "#E9E1CC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

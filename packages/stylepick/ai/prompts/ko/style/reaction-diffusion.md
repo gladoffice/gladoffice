@@ -4,8 +4,6 @@ dimension: style
 name: "반응 확산 패턴"
 summary: "산호나 동물 털무늬처럼 시뮬레이션한 미로 줄무늬와 갈라지는 반점으로 대상의 실루엣을 채운 스타일."
 swatch: ["#F3EFE7", "#1F3A5F", "#E07A5F", "#0F1A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59f6b7d9"}
 ---

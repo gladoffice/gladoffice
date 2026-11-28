@@ -4,8 +4,6 @@ dimension: style
 name: "Tropicália"
 summary: "Collage tropical psychédélique de feuilles, d’oiseaux, de béton moderniste et d’aplats à pleine saturation."
 swatch: ["#1F8A3C", "#F7D117", "#E8452C", "#E46FB0", "#1D3F8F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"331716ba"}
 ---

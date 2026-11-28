@@ -4,8 +4,6 @@ dimension: style
 name: "Interior design"
 summary: "Straight-on room photographs in soft daylight paired with material close-ups, warm neutrals and quiet type in magazine-like spreads."
 swatch: ["#EFEAE3", "#B9A48C", "#4A4038", "#6F7F6A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

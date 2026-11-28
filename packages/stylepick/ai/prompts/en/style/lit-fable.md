@@ -4,8 +4,6 @@ dimension: style
 name: "Fable"
 summary: "Two animals, one situation, a plain ground: woodcut clarity that makes the lesson readable at a glance."
 swatch: ["#F1E9D8", "#2B2622", "#8A5A3C", "#6F7F4F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Interfaz de mosaicos planos"
 summary: "Mosaicos cuadrados y anchos de color sólido llenan una cuadrícula apretada, con iconos de línea blanca fina, sin sombras ni esquinas redondeadas."
 swatch: ["#0078D7", "#00A300", "#E3008C", "#FFB900", "#1D1D1D"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"3c79ac71"}
 ---

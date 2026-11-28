@@ -4,8 +4,6 @@ dimension: style
 name: "Maroon woodcarving"
 summary: "Symmetrical interlaced ribbons cut in low relief on paddles, stools and panels, painted red, yellow, white and black, with brass tacks."
 swatch: ["#C2311F", "#E8B923", "#F4EFE4", "#1C1A17", "#8A5A34"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

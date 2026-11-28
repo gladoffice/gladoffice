@@ -4,8 +4,6 @@ dimension: style
 name: "Songket"
 summary: "Des fils d’or et d’argent flottant sur une soie sombre en bandes géométriques serrées : le brocart de fête du monde malais."
 swatch: ["#5A1424", "#C9A24A", "#1F2F6B", "#E8D9A8", "#141414"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"97db39a0"}
 ---

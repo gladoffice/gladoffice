@@ -4,8 +4,6 @@ dimension: style
 name: "Poesía del sinsentido"
 summary: "Criaturas extrañas y artefactos imposibles en trazos rápidos de pluma y tinta, impasibles y con mucho papel blanco."
 swatch: ["#FAF6EC", "#1A1A1A", "#D9534F", "#5B8DB8", "#E8C547"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"871b6bcb"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Universidad y academia"
 summary: "Colores tradicionales, tipografía serif y texturas de piedra y biblioteca que transmiten el peso de años de estudio."
 swatch: ["#F5F1E8", "#5B1A24", "#1F3A5F", "#B89B5E", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"91253da5"}
 ---

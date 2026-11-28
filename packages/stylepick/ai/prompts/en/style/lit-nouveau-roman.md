@@ -4,8 +4,6 @@ dimension: style
 name: "Nouveau roman"
 summary: "A bare table seen from straight above, a cup ring and slatted shadows measured across a tiled floor."
 swatch: ["#E4E1DA", "#9B9890", "#4F5257", "#C8B27A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

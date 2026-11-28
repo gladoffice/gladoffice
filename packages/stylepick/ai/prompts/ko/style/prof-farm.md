@@ -4,8 +4,6 @@ dimension: style
 name: "농장 및 농업"
 summary: "밭, 흙, 수확물을 솔직하게 담은 다큐멘터리 사진, 흙빛 초록과 갈색, 단순하고 튼튼한 서체."
 swatch: ["#F2EDE1", "#3F5B2E", "#8A6A44", "#D9A441", "#2B2B26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"852d4ba0"}
 ---

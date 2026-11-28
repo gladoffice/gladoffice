@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture populaire congolaise"
 summary: "Scènes de rue, de bar et de fleuve à l’acrylique en aplats vifs, cernées fermement, un brin satiriques, avec un cartouche vide."
 swatch: ["#2C7FB8", "#F2C12E", "#D9412B", "#2E8B57", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e5326847"}
 ---

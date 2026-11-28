@@ -4,8 +4,6 @@ dimension: style
 name: "Grupo ZERO"
 summary: "Relieves monocromos blancos de clavos, agujeros o puntos donde la luz rasante y las sombras finas son toda la imagen."
 swatch: ["#F7F6F2", "#E4E2DC", "#C9C6BE", "#9A968C", "#5E5B55"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"20f4de3b"}
 ---

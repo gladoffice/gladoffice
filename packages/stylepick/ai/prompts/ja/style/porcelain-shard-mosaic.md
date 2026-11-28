@@ -4,8 +4,6 @@ dimension: style
 name: "ベトナムの陶片モザイク"
 summary: "青と白の磁器や多彩な磁器の破片を石灰漆喰に埋め込み、屋根の棟や破風に沿って曲線を描きます。"
 swatch: ["#2C5AA0", "#E9E4D8", "#3E8A63", "#D4A530", "#9A8F7E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6c76467"}
 ---

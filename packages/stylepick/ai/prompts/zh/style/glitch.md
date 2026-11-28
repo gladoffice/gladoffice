@@ -4,8 +4,6 @@ dimension: style
 name: "故障艺术"
 summary: "RGB错位、像素排序、损坏的色块和扫描线，把坏掉的信号变美。"
 swatch: ["#0B0B12", "#F2F2F2", "#FF2E63", "#08D9D6", "#7A5CFF"]
-winsBack: [cyan-neon-on-black]
-finish: [matte]
 tier: full
 source: {"prompt":"306e6f00"}
 ---

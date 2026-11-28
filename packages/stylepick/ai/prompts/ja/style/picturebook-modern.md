@@ -4,8 +4,6 @@ dimension: style
 name: "現代の絵本"
 summary: "質感のあるデジタルガッシュ、遊び心のある簡略化した形、色数を絞った暖かなパレット。"
 swatch: ["#F6EFE3", "#E86A4F", "#F2C14E", "#4F8A8B", "#2E3A3F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a326926a"}
 ---

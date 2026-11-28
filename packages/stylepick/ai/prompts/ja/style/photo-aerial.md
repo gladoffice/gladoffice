@@ -4,8 +4,6 @@ dimension: style
 name: "俯瞰・航空写真"
 summary: "真下に撮影し、物や風景を平面的な図形に変え、低い太陽の長い影を添えます。"
 swatch: ["#D8C7A3", "#6E8B5A", "#3B6E8F", "#B5633C", "#F0EBE0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29742527"}
 ---

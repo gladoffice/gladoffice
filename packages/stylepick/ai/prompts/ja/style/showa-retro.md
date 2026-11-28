@@ -4,8 +4,6 @@ dimension: style
 name: "昭和レトロ"
 summary: "1960〜70年代の日本の日常イラスト。色あせた特色、単純で丸い形、わずかに版ずれした印刷。"
 swatch: ["#D9534F", "#E3B04B", "#4F9A94", "#F2E8D5", "#5A4636"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7543ed2d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Porcelaine famille rose"
 summary: "Des émaux opaques et doux, roses, verts et jaunes, sur porcelaine blanche : pivoines nuancées, papillons et pêches."
 swatch: ["#FBF8F2", "#E7A3B4", "#A9C9A0", "#F0D27A", "#B9A3CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c4ae1025"}
 ---

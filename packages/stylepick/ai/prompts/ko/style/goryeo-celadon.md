@@ -4,8 +4,6 @@ dimension: style
 name: "고려 상감청자"
 summary: "청록빛 유약을 입힌 석기 위에 학, 구름, 꽃을 백토와 흑토로 상감해요."
 swatch: ["#9DB8A4", "#C7D6C4", "#F2F0E6", "#2E3430", "#6F8A78"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f408b20d"}
 ---

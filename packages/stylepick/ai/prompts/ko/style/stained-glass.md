@@ -4,8 +4,6 @@ dimension: style
 name: "스테인드글라스"
 summary: "어두운 납선으로 나눈 보석색 유리 조각이 뒤에서 들어오는 빛으로 빛나는 표현."
 swatch: ["#13161C", "#2A62B8", "#C8352B", "#E6B33A", "#3E8E5A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"da6a2d9c"}
 ---

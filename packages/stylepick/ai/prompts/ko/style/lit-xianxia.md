@@ -4,8 +4,6 @@ dimension: style
 name: "선협"
 summary: "운해 위 떠 있는 봉우리, 먼 누각, 빛나는 안개에 녹아드는 폭포."
 swatch: ["#F4F6F8", "#BFD8E6", "#E9D9A6", "#7FA8A0", "#3D5A73"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ba16d864"}
 ---

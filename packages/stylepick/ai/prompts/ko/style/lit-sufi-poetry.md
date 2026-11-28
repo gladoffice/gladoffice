@@ -4,8 +4,6 @@ dimension: style
 name: "수피 시"
 summary: "어두운 방의 촛불 하나를 도는 나방, 갈대 피리와 빈 잔, 그 너머 별빛 가득한 사막의 밤."
 swatch: ["#141A2E", "#26345C", "#C8963E", "#E9D9B0", "#7A2E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"358e4a10"}
 ---

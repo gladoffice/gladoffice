@@ -4,8 +4,6 @@ dimension: style
 name: "Czech Cubism"
 summary: "Crystal-like folded facets, pyramids and diagonal ridges that cast crisp triangular shadows under raking light."
 swatch: ["#EDE8DF", "#2F2F2F", "#9A7B5B", "#5F7A8A", "#C7B9A5"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Tingatinga"
 summary: "Pinturas de esmalte brillante de animales y plantas estilizados, repletos de puntos y rayas sobre un fondo vivo plano."
 swatch: ["#3BA7D9", "#F4C20D", "#EE7B22", "#3E9C35", "#1A1A1A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"598f82ed"}
 ---

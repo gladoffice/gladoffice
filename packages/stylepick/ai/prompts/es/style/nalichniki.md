@@ -4,8 +4,6 @@ dimension: style
 name: "Marcos de ventana tallados"
 summary: "Marcos de madera tallada como encaje, pintados de blanco y azul cielo, rodean pequeñas ventanas en paredes de troncos oscuros."
 swatch: ["#F5F3EE", "#5C8FC4", "#3D6B4A", "#4A3A2C", "#2B2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"71581a7d"}
 ---

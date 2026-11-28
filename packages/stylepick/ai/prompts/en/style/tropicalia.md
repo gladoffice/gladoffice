@@ -4,8 +4,6 @@ dimension: style
 name: "Tropicália"
 summary: "Psychedelic tropical collage of leaves, birds, modernist concrete and flat colour panels at full saturation."
 swatch: ["#1F8A3C", "#F7D117", "#E8452C", "#E46FB0", "#1D3F8F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

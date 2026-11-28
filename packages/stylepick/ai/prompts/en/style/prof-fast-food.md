@@ -4,8 +4,6 @@ dimension: style
 name: "Fast food"
 summary: "Saturated reds and yellows, big appetizing close-ups and chunky type that reads from across the street."
 swatch: ["#DA291C", "#FFC72C", "#FFFFFF", "#2B2B2B", "#F7E9D7"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 ---
 

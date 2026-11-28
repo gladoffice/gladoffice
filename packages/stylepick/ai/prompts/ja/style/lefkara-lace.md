@@ -4,8 +4,6 @@ dimension: style
 name: "レフカラレース"
 summary: "白や生成りのリネンに糸抜きの透かしを施し、中心の星をジグザグの帯と三角形で囲みます。"
 swatch: ["#EFE6D3", "#FAF8F2", "#C9B38E", "#D8D2C4", "#6E5B45"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"12f38fa8"}
 ---

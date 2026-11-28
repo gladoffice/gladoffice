@@ -4,8 +4,6 @@ dimension: style
 name: "고딕 미술"
 summary: "첨두아치, 트레이서리, 장미창의 기하학. 어두운 돌을 배경으로 루비색, 울트라마린, 금색이 빛나요."
 swatch: ["#24232B", "#8E1B2C", "#1F3E8F", "#C9A13B", "#BFB6A5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"46891b70"}
 ---

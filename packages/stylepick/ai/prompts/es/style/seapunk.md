@@ -4,8 +4,6 @@ dimension: style
 name: "Seapunk"
 summary: "Estética web de principios de los años 2010 con texturas de agua, delfines, conchas y renders 3D brillantes en turquesa y verde neón."
 swatch: ["#19E3D2", "#7FFFD4", "#39FF88", "#2A6BFF", "#F2F7FF"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"5b520eff"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "儿童蜡笔画（彩色）"
 summary: "孩子用蜡笔和水彩笔画的画：使劲涂出线外，顶上一条蓝天，颜色随心。"
 swatch: ["#FFFFFF", "#2F6FE0", "#F2C200", "#E8432E", "#3BAA45"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"5b13e5a1"}
 ---

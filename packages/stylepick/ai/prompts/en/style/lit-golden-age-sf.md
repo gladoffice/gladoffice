@@ -4,8 +4,6 @@ dimension: style
 name: "Golden-age science fiction"
 summary: "Painted space-age paperback covers: finned silver rockets, ringed planets and confident orange-and-blue skies."
 swatch: ["#0E1B3D", "#E8662A", "#F2D16B", "#7FB7C9", "#C7CDD3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

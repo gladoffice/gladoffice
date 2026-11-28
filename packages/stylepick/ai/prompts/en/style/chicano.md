@@ -4,8 +4,6 @@ dimension: style
 name: "Chicano art"
 summary: "Mural-scale flat colour and flowing outlines, with lowrider pinstriping, candy paint and airbrushed sunsets."
 swatch: ["#C8102E", "#F2A900", "#00857C", "#5B2C83", "#1C1C1C"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

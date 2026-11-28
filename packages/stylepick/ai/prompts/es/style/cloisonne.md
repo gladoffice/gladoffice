@@ -4,8 +4,6 @@ dimension: style
 name: "Esmalte cloisonné"
 summary: "Celdas de fino alambre de oro rellenas de esmalte brillante turquesa, cobalto y coral sobre una superficie pulida."
 swatch: ["#1E9AA0", "#1F3F8F", "#E0644A", "#C9A24A", "#F2E6C8"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"ab9f1a42"}
 ---

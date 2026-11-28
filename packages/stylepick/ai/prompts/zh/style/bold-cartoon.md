@@ -4,8 +4,6 @@ dimension: style
 name: "粗线条卡通"
 summary: "粗而均匀的黑色描边、明亮的平涂和圆润友好的形，一眼就能看懂。"
 swatch: ["#FFF8E7", "#1A1A1A", "#F24E3E", "#2F7DE1", "#FFC93C"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"ee843f71"}
 ---

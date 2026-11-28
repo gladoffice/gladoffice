@@ -4,8 +4,6 @@ dimension: style
 name: "비드리 공예"
 summary: "무광의 새까만 금속에 밝은 은선과 은판을 상감해 양귀비 가지, 덩굴, 갈매기형 띠를 넣어요."
 swatch: ["#1A1A1C", "#2C2C30", "#D9D9DC", "#A9A9AE"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"1e21f28b"}
 ---

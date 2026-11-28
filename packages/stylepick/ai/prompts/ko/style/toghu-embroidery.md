@@ -4,8 +4,6 @@ dimension: style
 name: "토구 자수"
 summary: "검은 벨벳 위에 노랑, 주황, 빨강, 흰색의 연결된 자수 고리를 드러내며 지그재그와 마름모 띠를 만들어요."
 swatch: ["#141214", "#F2C230", "#E8702A", "#C42B2B", "#F4F0E4"]
-winsBack: [pure-black]
-finish: [matte]
 tier: short
 source: {"prompt":"dda4481d"}
 ---

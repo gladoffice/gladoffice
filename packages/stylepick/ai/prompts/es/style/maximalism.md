@@ -4,8 +4,6 @@ dimension: style
 name: "Maximalismo"
 summary: "Todas las superficies están cubiertas de patrones que chocan a propósito, con abundancia de objetos y colores."
 swatch: ["#C2185B", "#1B5E20", "#F9A825", "#0D47A1", "#F3E5D8"]
-winsBack: [one-dominant-move, saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"2b2acd00"}
 ---

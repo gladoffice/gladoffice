@@ -4,8 +4,6 @@ dimension: style
 name: "Autochrome"
 summary: "Une plaque couleur ancienne : de fins grains d’amidon teintés composent des couleurs douces et peu contrastées."
 swatch: ["#C9B9A0", "#8C9A6A", "#B67C7E", "#6E6488", "#3B3530"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2d5cbe10"}
 ---

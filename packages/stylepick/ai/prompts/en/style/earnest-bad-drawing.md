@@ -4,8 +4,6 @@ dimension: style
 name: "Earnest bad drawing"
 summary: "Thin wobbly single lines on white, so badly drawn they look scribbled by a toddler, with a slipping mouse or the wrong hand."
 swatch: ["#FFFFFF", "#1A1A1A", "#BDBDBD", "#F5F5F5", "#3A7BD5"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 ---
 

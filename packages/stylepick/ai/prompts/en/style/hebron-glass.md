@@ -4,8 +4,6 @@ dimension: style
 name: "Hebron blown glass"
 summary: "Hand-blown cobalt, turquoise and amber glass full of trapped bubbles, glowing against the light."
 swatch: ["#1D4FA3", "#2FA3B5", "#3E8E4B", "#D58A2E", "#F2EFE8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

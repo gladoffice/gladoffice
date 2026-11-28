@@ -4,8 +4,6 @@ dimension: style
 name: "해안 페시시르 바틱"
 summary: "밝은 바탕에 가는 손그림 밀랍 선과 점 채움을 넣고 꽃다발, 새, 나비를 밝은 빨강, 분홍, 초록으로 표현해요."
 swatch: ["#F4EBDD", "#C2364A", "#E59BB0", "#4F8A5B", "#7EA6CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"715235d3"}
 ---

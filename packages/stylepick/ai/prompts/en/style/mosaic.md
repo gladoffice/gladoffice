@@ -4,8 +4,6 @@ dimension: style
 name: "Mosaic"
 summary: "Small cut stone and glass tesserae set with visible grout, in rows that follow the contours of the subject."
 swatch: ["#E6D9C2", "#B5543A", "#C99A48", "#4E5A63", "#1E1C1A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

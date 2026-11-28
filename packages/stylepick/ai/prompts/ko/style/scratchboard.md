@@ -4,8 +4,6 @@ dimension: style
 name: "스크래치보드"
 summary: "검정 면을 긁어 드러낸 가는 흰 선, 형태를 따라 새긴 해칭, 선명한 대비."
 swatch: ["#151515", "#F3F0E8", "#7A7A7A", "#B9452E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c3584674"}
 ---

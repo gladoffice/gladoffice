@@ -4,8 +4,6 @@ dimension: style
 name: "Persian miniature"
 summary: "Tilted perspective, intricate patterns, lapis blue and gold, and delicate garden scenes."
 swatch: ["#F3E9D2", "#1F3F7A", "#C9A24A", "#B5452B", "#4F7B5A"]
-winsBack: []
-finish: [metallic]
 tier: full
 ---
 

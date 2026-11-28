@@ -4,8 +4,6 @@ dimension: style
 name: "Suprematism"
 summary: "The subject reduced to flat squares, bars and a circle floating at angles on a wide white ground."
 swatch: ["#F4F1EA", "#1B1B1B", "#C8322B", "#2D4FA0", "#E7B934"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 ---
 

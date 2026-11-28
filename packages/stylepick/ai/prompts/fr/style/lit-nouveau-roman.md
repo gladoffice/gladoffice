@@ -4,8 +4,6 @@ dimension: style
 name: "Nouveau roman"
 summary: "Une table nue vue d’aplomb, un rond de tasse et les ombres d’une jalousie mesurées sur un carrelage."
 swatch: ["#E4E1DA", "#9B9890", "#4F5257", "#C8B27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"22bcbe84"}
 ---

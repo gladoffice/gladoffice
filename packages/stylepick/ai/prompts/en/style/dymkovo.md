@@ -4,8 +4,6 @@ dimension: style
 name: "Dymkovo clay toys"
 summary: "Chunky hand-moulded clay animals, chalk white and painted with bright dots, rings, wavy lines and checks."
 swatch: ["#FAF8F2", "#E23B2E", "#F2A428", "#2E63C4", "#3EA05A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

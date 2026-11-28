@@ -4,8 +4,6 @@ dimension: style
 name: "Escuela de Shanghái"
 summary: "Grandes flores y aves en pinceladas rápidas y húmedas, con rojo y verde saturados depositados en tinta oscura."
 swatch: ["#F2E8D5", "#C0392B", "#E67E22", "#2E6B4F", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8c959db"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "サンの現代版画"
 summary: "動物、植物、昆虫、日用品の平面的なシルエットを鮮やかな色面で表す、現代のリノカットとリトグラフ。"
 swatch: ["#F7F4EC", "#E4572E", "#F3A712", "#29335C", "#669BBC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"38bdc616"}
 ---

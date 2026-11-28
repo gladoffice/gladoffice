@@ -4,8 +4,6 @@ dimension: style
 name: "낭만주의 문학"
 summary: "압도적인 규모의 야생 자연, 달빛 아래 폐허, 구름 사이 빛 한 덩이를 느슨한 유화로 표현해요."
 swatch: ["#2F3B4C", "#6B7A8F", "#C9B48A", "#E9DFC8", "#4E5B3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"404ace2a"}
 ---

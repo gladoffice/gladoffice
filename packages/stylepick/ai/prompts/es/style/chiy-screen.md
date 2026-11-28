@@ -4,8 +4,6 @@ dimension: style
 name: "Mampara de juncos chiy"
 summary: "Filas de juncos de estepa verticales, cada uno envuelto en lana de color, que juntos forman cuernos de carnero y rombos con finas rayas verticales."
 swatch: ["#D8C08E", "#A3262A", "#D98E2B", "#1E1A18", "#F2E7D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fc6dee10"}
 ---

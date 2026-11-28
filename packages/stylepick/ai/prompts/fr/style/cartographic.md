@@ -4,8 +4,6 @@ dimension: style
 name: "Carte illustrée"
 summary: "Le sujet dessiné comme une carte faite main, avec courbes de niveau, sentiers en pointillé et petits repères, sans noms."
 swatch: ["#F2E8D2", "#8FB3A8", "#C9A46B", "#5A6B4A", "#3B3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6056379"}
 ---

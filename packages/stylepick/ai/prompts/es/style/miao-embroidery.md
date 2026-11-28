@@ -4,8 +4,6 @@ dimension: style
 name: "Bordado miao"
 summary: "Mariposas, peces y espirales bordados de extremo a extremo con hilos vivos y densos sobre tela índigo casi negra."
 swatch: ["#1C1F33", "#C62A3A", "#E8B23A", "#2F8F5B", "#E05A9A"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"b286306e"}
 ---

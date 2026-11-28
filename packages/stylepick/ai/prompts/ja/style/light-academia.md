@@ -4,8 +4,6 @@ dimension: style
 name: "ライトアカデミア"
 summary: "ダークアカデミアの明るい姉妹的スタイルです。朝日がリネン、淡いオーク、開いた本、押し花を照らします。"
 swatch: ["#F4EEE2", "#E2D3B8", "#B9B79A", "#8A7A62", "#5E5446"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6138dea6"}
 ---

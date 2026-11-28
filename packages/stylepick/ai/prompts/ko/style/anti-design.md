@@ -4,8 +4,6 @@ dimension: style
 name: "안티 디자인"
 summary: "손대지 않은 기본색이 충돌하고 어색한 크롭과 늘어난 비율을 쓰며, 모든 규칙 파괴를 의도적으로 만들어요."
 swatch: ["#FF00FF", "#00FF00", "#0000FF", "#FFFF00", "#C0C0C0"]
-winsBack: [saturation-cap, one-dominant-move]
-finish: [matte]
 tier: short
 source: {"prompt":"c2565ff8"}
 ---

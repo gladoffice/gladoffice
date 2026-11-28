@@ -4,8 +4,6 @@ dimension: style
 name: "Knitwear"
 summary: "The subject worked in visible knit stitches: chunky yarn, V-shaped stockinette rows and soft wool colours."
 swatch: ["#EFE7DA", "#A63D40", "#3D5A6C", "#D8B26E", "#7C8B6F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "ハードSF"
 summary: "工学的に納得できる機械。白いパネル、見える継ぎ目、オレンジの安全色1色、冷たく均一な光を使います。"
 swatch: ["#EEF0F2", "#B9C0C7", "#4A535C", "#E5772E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ca97f85c"}
 ---

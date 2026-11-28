@@ -4,8 +4,6 @@ dimension: style
 name: "フィンランドの大胆な花柄"
 summary: "巨大な平たい花や葉を3〜4色の高彩度色で刷り、白い綿布の地を広く残します。"
 swatch: ["#FFFFFF", "#E2231A", "#1B1B1B", "#F6B400", "#2A6EBB"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4e43383a"}
 ---

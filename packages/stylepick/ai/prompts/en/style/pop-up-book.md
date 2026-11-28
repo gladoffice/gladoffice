@@ -4,8 +4,6 @@ dimension: style
 name: "Pop-up book"
 summary: "Printed card cut and folded so layered scenery stands up from the centre fold of an open book."
 swatch: ["#F7F3E8", "#E4572E", "#2E86AB", "#F2C14E", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

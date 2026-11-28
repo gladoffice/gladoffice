@@ -4,8 +4,6 @@ dimension: style
 name: "Bordado popular rumano"
 summary: "Bordado denso rojo y negro sobre lino blanco: rombos escalonados, estrellas y flores estilizadas en bandas anchas y estrechas."
 swatch: ["#F4F0E6", "#B5202E", "#1A1A1A", "#C9A44C", "#2E4A7D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b0af262b"}
 ---

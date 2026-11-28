@@ -4,8 +4,6 @@ dimension: style
 name: "Blind embossing"
 summary: "Images raised from thick white paper without ink, visible only through soft shadows along the relief under raking light."
 swatch: ["#FBFAF7", "#ECE9E2", "#CFCBC2", "#A8A39A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

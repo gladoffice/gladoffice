@@ -4,8 +4,6 @@ dimension: style
 name: "法律事務所"
 summary: "深いネイビーとチャコール、控えめなセリフ体、広い余白で、丁寧さと信頼性を伝えます。"
 swatch: ["#F6F4EF", "#1F2A44", "#4A4F57", "#B8A67E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f86be3b9"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "조각보"
 summary: "반투명한 모시와 비단을 작은 직사각형으로 이어 붙여, 더 짙은 솔기 사이로 빛이 은은하게 비쳐요."
 swatch: ["#F4EFE4", "#E7D8C2", "#C9B8A0", "#9DB4A9", "#D9A6A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59de7d7c"}
 ---

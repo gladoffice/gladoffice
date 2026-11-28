@@ -4,8 +4,6 @@ dimension: style
 name: "アウトバックの風土建築"
 summary: "赤土の上に錆びた波板鉄板、風車、褪せた彩色看板を置き、強い青空を背景にします。"
 swatch: ["#B5532A", "#D9B27C", "#8A8D8F", "#2F6FA8", "#7E8A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b624d59c"}
 ---

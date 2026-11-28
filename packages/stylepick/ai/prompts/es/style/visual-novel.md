@@ -4,8 +4,6 @@ dimension: style
 name: "Fondo de novela visual"
 summary: "Escenas vacías pintadas al estilo anime y a la altura de los ojos, con degradados suaves, luz de contorno cálida y un tercio inferior sereno reservado al diálogo."
 swatch: ["#F7E9DC", "#F2B6A0", "#8DB7DD", "#55617E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4d95b0ef"}
 ---

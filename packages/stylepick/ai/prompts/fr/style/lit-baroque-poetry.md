@@ -4,8 +4,6 @@ dimension: style
 name: "Poésie baroque"
 summary: "Une vanité de bougie, sablier, rose coupée et miroir, drapés et volutes dorées sur fond sombre."
 swatch: ["#1E1714", "#6B1E22", "#B08A3E", "#D8C7A3", "#3A3F2E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"9ff75620"}
 ---

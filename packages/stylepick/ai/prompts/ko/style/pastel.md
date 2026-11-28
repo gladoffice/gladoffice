@@ -4,8 +4,6 @@ dimension: style
 name: "소프트 파스텔"
 summary: "색지 위의 가루 같은 부드러운 파스텔 자국으로, 일부 가장자리는 문지르고 나머지는 종이 결에 끊기게 해요."
 swatch: ["#3F4A5A", "#F2C6B4", "#A8C8D8", "#F6E3A1", "#C9A3C7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cef04804"}
 ---

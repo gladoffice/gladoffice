@@ -4,8 +4,6 @@ dimension: style
 name: "Purisme"
 summary: "Nature morte nette comme une machine : bouteilles et verres en silhouettes plates imbriquées, terre cuite, gris, crème et bleu éteints."
 swatch: ["#C46A4A", "#8C8C88", "#EFE6D4", "#8FA7B8", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7f35c696"}
 ---

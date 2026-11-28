@@ -4,8 +4,6 @@ dimension: style
 name: "バロック詩"
 summary: "暗い地に、ろうそく、砂時計、切り取ったバラ、鏡のヴァニタス静物を置き、襞のある布と金の渦巻きで囲みます。"
 swatch: ["#1E1714", "#6B1E22", "#B08A3E", "#D8C7A3", "#3A3F2E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"9ff75620"}
 ---

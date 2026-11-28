@@ -4,8 +4,6 @@ dimension: style
 name: "Soviet modernist mosaic"
 summary: "Monumental geometric mosaic on concrete: orbits, suns and waves in smalti, brick red, cobalt and ochre."
 swatch: ["#C7392B", "#1E5AA8", "#E8B23A", "#EDE6D6", "#3C3C3C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

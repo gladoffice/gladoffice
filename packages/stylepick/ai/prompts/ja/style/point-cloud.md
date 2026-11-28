@@ -4,8 +4,6 @@ dimension: style
 name: "点群スキャン"
 summary: "何百万ものスキャン点が被写体の表面を描き、空洞や欠落を伴って暗い空間に浮かびます。"
 swatch: ["#0B0D12", "#2D6CDF", "#3FC1A5", "#F2D541", "#E9EEF2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f3ec5570"}
 ---

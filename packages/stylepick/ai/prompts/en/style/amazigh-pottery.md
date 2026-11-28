@@ -4,8 +4,6 @@ dimension: style
 name: "Maghreb hand-built pottery"
 summary: "Coiled red earthenware with cream slip and fine black-and-red painted triangles and lozenges."
 swatch: ["#B0563A", "#EADAC0", "#22201E", "#C98E3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

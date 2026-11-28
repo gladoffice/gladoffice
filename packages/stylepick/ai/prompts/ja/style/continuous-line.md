@@ -4,8 +4,6 @@ dimension: style
 name: "一筆描き"
 summary: "太さが一定の途切れない1本の線で主題全体を描き、ときには柔らかな単色の形を背後に置きます。"
 swatch: ["#FAF8F3", "#1A1A1A", "#E8B4A0", "#9DB7C9"]
-winsBack: ["svg-illustration"]
-finish: [matte]
 tier: short
 source: {"prompt":"7dce1eb8"}
 ---

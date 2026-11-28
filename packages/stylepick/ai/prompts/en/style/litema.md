@@ -4,8 +4,6 @@ dimension: style
 name: "Litema wall patterns"
 summary: "Mud-plastered walls combed by hand into repeating grooves, chevrons and ploughed-field lines, painted in earth ochre, grey and white."
 swatch: ["#C9A27A", "#8E6B4E", "#E9DFCF", "#7D7A73", "#A4532E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

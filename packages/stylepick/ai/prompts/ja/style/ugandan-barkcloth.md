@@ -4,8 +4,6 @@ dimension: style
 name: "ウガンダの樹皮布"
 summary: "ムトゥバのイチジクの内樹皮を叩いて作る、フェルト状の柔らかなシートです。テラコッタ色から栗色で、薄い部分や縫い目があります。"
 swatch: ["#8A4B2A", "#B5693C", "#5C3018", "#D9A273", "#1E1A17"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee27722f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Deportes electrónicos"
 summary: "Formas angulares, acentos neón sobre negro y tipografía condensada agresiva en torno a los colores del equipo."
 swatch: ["#07080C", "#16181F", "#FF2E63", "#F5F5F5", "#FFD23F"]
-winsBack: [glow]
-finish: [matte, fluorescent]
 tier: short
 source: {"prompt":"c931eae4"}
 ---

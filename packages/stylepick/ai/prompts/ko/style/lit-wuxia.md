@@ -4,8 +4,6 @@ dimension: style
 name: "무협"
 summary: "바람 속 대나무, 안개 낀 봉우리 아래 길가 여관. 정적과 속도 사이를 먹과 차분한 색으로 잡아요."
 swatch: ["#E8E2D3", "#2A2E2B", "#5E7A5A", "#8C3B2E", "#A9A28F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c766d541"}
 ---

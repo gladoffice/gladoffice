@@ -4,8 +4,6 @@ dimension: style
 name: "Spatialism"
 summary: "A flat monochrome surface opened by a few clean slits or punctures, with dark space and light in the cuts."
 swatch: ["#C8102E", "#F4F1EA", "#1A1A1A", "#2F5FA8", "#D9C8A0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

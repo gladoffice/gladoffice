@@ -4,8 +4,6 @@ dimension: style
 name: "Acrylique coulée"
 summary: "Une peinture fluide versée puis inclinée sur la toile : bandes brillantes qui coulent, cellules rondes et fine dentelle, sans coup de pinceau."
 swatch: ["#14375E", "#2E8C8A", "#F2E9DC", "#D9A441", "#B23A48"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b0232cfe"}
 ---

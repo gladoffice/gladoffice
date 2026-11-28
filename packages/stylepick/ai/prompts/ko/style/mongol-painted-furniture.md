@@ -4,8 +4,6 @@ dimension: style
 name: "몽골 채색 가구"
 summary: "주황빛 빨강의 궤와 낮은 탁자를 파랑, 초록, 흰색, 금색의 대칭 덩굴 장식과 구름무늬로 덮어요."
 swatch: ["#D2541E", "#1F4E8C", "#2E8B6A", "#F2EAD8", "#D8A93A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ffc3153e"}
 ---

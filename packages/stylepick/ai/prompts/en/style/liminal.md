@@ -4,8 +4,6 @@ dimension: style
 name: "Liminal space"
 summary: "Empty transitional interiors under flat fluorescent light, centred and still, with one proportion slightly wrong."
 swatch: ["#E8E2C8", "#D6CFA0", "#B8C2B4", "#9AA39A", "#F2F2EC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

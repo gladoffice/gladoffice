@@ -4,8 +4,6 @@ dimension: style
 name: "Négritude"
 summary: "Volcanic cliffs and a laterite road under a huge sun, painted in bold mid-century rhythms of ochre and indigo."
 swatch: ["#1E1A18", "#2E3F73", "#C9752E", "#E8C46A", "#7A9A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

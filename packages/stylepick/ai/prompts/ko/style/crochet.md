@@ -4,8 +4,6 @@ dimension: style
 name: "코바늘 뜨개"
 summary: "촘촘한 면사 코바늘 뜨개로 속을 채운 둥근 형태, 그래니 스퀘어와 피코 가장자리를 부드럽고 선명한 실 색으로 만들어요."
 swatch: ["#F6EFE6", "#F2A7A0", "#8FC1B5", "#F4D06F", "#6B7FB8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d29755c0"}
 ---

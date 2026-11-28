@@ -4,8 +4,6 @@ dimension: style
 name: "高级餐厅"
 summary: "暗调氛围的菜品摄影、极简的字体和有纹理的纸质菜单，菜与菜之间留着安静。"
 swatch: ["#141210", "#2A2522", "#EDE6DA", "#8C6A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c78dd6ae"}
 ---

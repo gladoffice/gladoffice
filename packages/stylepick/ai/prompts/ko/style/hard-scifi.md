@@ -4,8 +4,6 @@ dimension: style
 name: "하드 SF"
 summary: "공학적으로 그럴듯한 기계: 흰 패널, 보이는 이음새, 주황 안전색 하나, 차갑고 균일한 빛."
 swatch: ["#EEF0F2", "#B9C0C7", "#4A535C", "#E5772E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ca97f85c"}
 ---

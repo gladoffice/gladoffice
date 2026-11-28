@@ -4,8 +4,6 @@ dimension: style
 name: "Escuela primaria y secundaria"
 summary: "Colores primarios vivos, tipografía redondeada y amable y garabatos juguetones, organizados con claridad para familias y alumnos."
 swatch: ["#FFFFFF", "#1F4E9C", "#F2B134", "#E4572E", "#4CAF7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"112d69cc"}
 ---

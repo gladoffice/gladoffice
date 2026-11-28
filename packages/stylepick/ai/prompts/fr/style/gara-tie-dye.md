@@ -4,8 +4,6 @@ dimension: style
 name: "Gara, teinture à réserve"
 summary: "Damas de coton ligaturé, cousu et réservé à la cire, puis teint en couleurs saturées superposées : cercles rayonnants, marbrures, réserves aux bords fondus."
 swatch: ["#2B3A8C", "#D9462B", "#F2B630", "#6A2A6E", "#F3EDE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e3d1d68f"}
 ---

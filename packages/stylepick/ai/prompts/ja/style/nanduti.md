@@ -4,8 +4,6 @@ dimension: style
 name: "ニャンドゥティレース"
 summary: "蜘蛛の巣状の円いニードルレースに、小さな花弁や結び目の輪を重ね、鮮やかな色糸か白糸を暗い地に映えさせます。"
 swatch: ["#1E1E24", "#E2483D", "#F2C230", "#2F9C8F", "#F5F2EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"06abe1a2"}
 ---

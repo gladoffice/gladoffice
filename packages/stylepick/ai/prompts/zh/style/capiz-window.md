@@ -4,8 +4,6 @@ dimension: style
 name: "菲律宾海月贝窗"
 summary: "推拉硬木窗格里嵌满半透明的方形贝片，把日光滤成柔和的珍珠白。"
 swatch: ["#F3EEE2", "#E4DCC8", "#4A2E1C", "#B89C78"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"5b1ff9fa"}
 ---

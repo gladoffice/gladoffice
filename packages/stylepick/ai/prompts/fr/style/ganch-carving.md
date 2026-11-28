@@ -4,8 +4,6 @@ dimension: style
 name: "Stuc sculpté ganch"
 summary: "Un enduit blanc à base de gypse et d’argile, sculpté de rinceaux et de rosaces profonds, ombres nettes dans les creux et touches de bleu pâle et d’or."
 swatch: ["#F4F1EA", "#D8D2C4", "#8FB3C9", "#C9A54A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"097307f2"}
 ---

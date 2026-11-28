@@ -4,8 +4,6 @@ dimension: style
 name: "1980s beige electronics"
 summary: "Putty and warm-grey plastic housings, ribbed vents, chunky grey keys and one small red LED."
 swatch: ["#D8CDB4", "#B9AF9A", "#8A8780", "#C93A2E", "#4B4A47"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

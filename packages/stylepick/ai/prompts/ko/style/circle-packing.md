@@ -4,8 +4,6 @@ dimension: style
 name: "원 패킹"
 summary: "주제 실루엣을 겹치지 않는 원으로 채우며 넓은 곳에는 큰 원, 가장자리에는 아주 작은 원을 넣어요."
 swatch: ["#F7F4EE", "#264653", "#F4A261", "#E76F51", "#2A9D8F"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"657769b6"}
 ---

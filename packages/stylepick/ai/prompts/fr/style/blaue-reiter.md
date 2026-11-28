@@ -4,8 +4,6 @@ dimension: style
 name: "Le Cavalier bleu (Der Blaue Reiter)"
 summary: "Animaux et collines fondus en plans prismatiques de cobalt, de jaune et de cramoisi, la couleur comme émotion, au bord de l’abstraction."
 swatch: ["#1F3F9E", "#F2C230", "#B5233A", "#3E8E5A", "#F4EEDD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8ff13599"}
 ---

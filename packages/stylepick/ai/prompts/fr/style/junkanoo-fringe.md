@@ -4,8 +4,6 @@ dimension: style
 name: "Franges de papier crépon du Junkanoo"
 summary: "Des milliers de franges de papier crépon coupées à la main, collées comme des plumes en zones géométriques saturées."
 swatch: ["#E0218A", "#14B3C2", "#F2B705", "#F26B1D", "#1D3F9E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7e857f40"}
 ---

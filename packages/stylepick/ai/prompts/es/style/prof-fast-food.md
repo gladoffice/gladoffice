@@ -4,8 +4,6 @@ dimension: style
 name: "Comida rápida"
 summary: "Rojos y amarillos saturados, grandes primeros planos apetitosos y tipografía gruesa que se lee desde la acera de enfrente."
 swatch: ["#DA291C", "#FFC72C", "#FFFFFF", "#2B2B2B", "#F7E9D7"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"471aefa8"}
 ---

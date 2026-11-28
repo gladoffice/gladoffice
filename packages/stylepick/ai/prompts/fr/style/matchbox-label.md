@@ -4,8 +4,6 @@ dimension: style
 name: "Étiquette d’allumettes indienne"
 summary: "De petites étiquettes imprimées en trois ou quatre aplats lithographiques un peu décalés, un emblème centré et un cadre décoratif."
 swatch: ["#F2E3C2", "#C8322B", "#1F4E79", "#E2A72E", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"14c9be65"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "印度支那风格室内"
 summary: "深色漆木、藤编、花砖地面和百叶窗，赭黄墙面落着一条条热带光影。"
 swatch: ["#2E1F17", "#C89B4E", "#E8DCC2", "#5E7A5A", "#9CB8A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9471999f"}
 ---

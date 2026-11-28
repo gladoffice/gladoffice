@@ -4,8 +4,6 @@ dimension: style
 name: "Cybersecurity"
 summary: "Dark navy grounds, cool blues with one warning colour, network diagrams and data given more room than illustration."
 swatch: ["#0A1628", "#13294B", "#2E6BE6", "#E8EDF4", "#F2B134"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

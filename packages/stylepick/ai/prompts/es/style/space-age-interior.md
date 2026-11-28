@@ -4,8 +4,6 @@ dimension: style
 name: "Interior de la era espacial"
 summary: "Cápsulas de fibra de vidrio blanca moldeada, lámparas esféricas, asientos curvos integrados y ventanas redondas, en naranja y blanco con cromo."
 swatch: ["#F7F5F0", "#F26B1D", "#D9D9D9", "#E8C547", "#7A7F85"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3ece488b"}
 ---

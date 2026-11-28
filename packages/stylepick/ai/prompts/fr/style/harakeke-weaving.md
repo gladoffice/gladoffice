@@ -4,8 +4,6 @@ dimension: style
 name: "Tressage de harakeke"
 summary: "Lin de Nouvelle-Zélande tressé, vert doré, crème et noir, en damiers diagonaux et sergés à gradins."
 swatch: ["#C8A64A", "#7A7B3A", "#1E1B18", "#E8DDBF", "#8C5A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e61326bf"}
 ---

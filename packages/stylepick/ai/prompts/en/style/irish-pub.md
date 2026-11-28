@@ -4,8 +4,6 @@ dimension: style
 name: "Irish pub"
 summary: "Dark carved wood, brass and bottle green under low amber lamplight, snug and close."
 swatch: ["#2A1C14", "#5C3A22", "#1F4D3A", "#C9A24A", "#E8C98A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

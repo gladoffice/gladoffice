@@ -4,8 +4,6 @@ dimension: style
 name: "Haute Renaissance"
 summary: "Un équilibre pyramidal serein, une perspective à point de fuite unique, un sfumato doux et un paysage bleu-gris au loin."
 swatch: ["#8A6A44", "#C9A878", "#3E5A7A", "#6F7A4E", "#E6D7B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"598452f9"}
 ---

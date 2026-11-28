@@ -4,8 +4,6 @@ dimension: style
 name: "하이키 사진"
 summary: "흰색이 지배하는 밝고 거의 그림자 없는 사진에 대상의 디테일이 보일 정도의 중간톤만 남겨요."
 swatch: ["#FBFBF9", "#EFEDE8", "#D6D3CC", "#A9B4BC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d6f0d14c"}
 ---

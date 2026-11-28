@@ -4,8 +4,6 @@ dimension: style
 name: "Pen line and wash"
 summary: "Confident ink lines with crosshatched shadow, finished with a light two-colour wash."
 swatch: ["#FAF7F0", "#1F1F1F", "#5E7FA3", "#D49A6A", "#9AA79C"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 ---
 

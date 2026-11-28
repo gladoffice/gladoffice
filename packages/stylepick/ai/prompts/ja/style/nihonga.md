@@ -4,8 +4,6 @@ dimension: style
 name: "日本画"
 summary: "粒子感のある岩絵具で絹に平面的で優美な季節の自然を描き、金箔や銀箔を背景にします。"
 swatch: ["#EFE6D2", "#2E5E4E", "#4A7FA7", "#C9A44C", "#B5483B"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"a76e6347"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "建築のウォッシュレンダリング"
 summary: "クリーム色の紙に精密な墨線の立面図を描き、45度の投影と段階的な透明ウォッシュで影を表現します。"
 swatch: ["#F1ECDF", "#2E2B28", "#8D8A84", "#C6C0B4", "#A9B6BE"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4225b2c7"}
 ---

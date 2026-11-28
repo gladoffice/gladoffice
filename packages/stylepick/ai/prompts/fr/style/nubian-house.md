@@ -4,8 +4,6 @@ dimension: style
 name: "Maisons peintes nubiennes"
 summary: "Murs de brique crue blanchis et coupoles peints de grands triangles, rayures et palmiers bleus, ocre et terre cuite."
 swatch: ["#F5F1E8", "#2F6FB3", "#E2A13B", "#C1583A", "#3DB2B0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7004983a"}
 ---

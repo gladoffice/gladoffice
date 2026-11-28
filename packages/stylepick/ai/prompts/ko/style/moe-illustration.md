@@ -4,8 +4,6 @@ dimension: style
 name: "모에 일러스트"
 summary: "카툰 느낌의 라이트노벨 일러스트의 매력을 반짝이는 큰 눈, 굵고 깔끔한 윤곽선, 파스텔 셀 음영, 귀여운 표정으로 담아요."
 swatch: ["#FFF7FB", "#3B3550", "#FF8FB1", "#8EC5FF", "#FFD98E"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"c2bad306"}
 ---

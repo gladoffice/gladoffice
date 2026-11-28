@@ -4,8 +4,6 @@ dimension: style
 name: "Vidrio líquido"
 summary: "Gruesas cápsulas y lentes de vidrio transparente que curvan y magnifican en sus bordes lo que hay detrás, con brillos claros en el contorno que se desplazan al moverse."
 swatch: ["#F3F5F9", "#0F1218", "#2E6BE6", "#F27D52", "#8FD6C8"]
-winsBack: [glassmorphism]
-finish: [gradient]
 tier: full
 source: {"prompt":"40f945f6"}
 ---

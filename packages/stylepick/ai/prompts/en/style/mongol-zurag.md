@@ -4,8 +4,6 @@ dimension: style
 name: "Mongol zurag"
 summary: "A steppe panorama seen from slightly above, scattered with tiny gers, herds and daily tasks in flat, bright mineral colours."
 swatch: ["#7FB3D5", "#6E9A4E", "#D9B26A", "#C0392B", "#F2EAD8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

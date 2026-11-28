@@ -4,8 +4,6 @@ dimension: style
 name: "Kalamkari"
 summary: "Contours noirs tracés au calame, remplis de rouge garance, d’indigo et de moutarde sur coton écru, en motifs floraux denses."
 swatch: ["#A8322A", "#2C3E66", "#D4A537", "#1E1A17", "#EADFC8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"95068dfc"}
 ---

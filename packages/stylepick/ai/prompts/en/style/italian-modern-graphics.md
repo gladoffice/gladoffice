@@ -4,8 +4,6 @@ dimension: style
 name: "Italian modernist graphics"
 summary: "Mid-century posters and packaging: the object reduced to a few flat shapes in vermilion, black and ochre, with one light visual joke."
 swatch: ["#F2EDE3", "#D9381E", "#141414", "#D99A2B", "#2F5D8A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

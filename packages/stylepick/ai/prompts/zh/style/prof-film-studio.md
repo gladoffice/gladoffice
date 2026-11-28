@@ -4,8 +4,6 @@ dimension: style
 name: "电影公司"
 summary: "像剧照一样布光的宽银幕主视觉，双色调色，近黑底色，小而窄的片名字。"
 swatch: ["#0B0C10", "#1F2833", "#C5A572", "#8B1E1E", "#E8E2D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"508e103e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Gorpcore"
 summary: "L’équipement technique de plein air porté au quotidien : ripstop, polaire, sangles et mousquetons en olive, gris pierre et orange brûlé."
 swatch: ["#5E6B45", "#B8B2A3", "#D2622A", "#2E3A3F", "#D8F03A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2966a66a"}
 ---

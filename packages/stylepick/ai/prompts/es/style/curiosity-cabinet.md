@@ -4,8 +4,6 @@ dimension: style
 name: "Gabinete de curiosidades"
 summary: "Estantes de madera oscura y campanas de vidrio repletos de conchas, minerales, insectos con alfileres, coral e instrumentos de latón."
 swatch: ["#2E2118", "#6B4A2E", "#B08D57", "#E8DCC2", "#4F6B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d27aaed2"}
 ---

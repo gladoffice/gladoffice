@@ -4,8 +4,6 @@ dimension: style
 name: "极繁主义"
 summary: "每个面都铺满图案，图案故意相撞，物件与颜色多到满溢。"
 swatch: ["#C2185B", "#1B5E20", "#F9A825", "#0D47A1", "#F3E5D8"]
-winsBack: [one-dominant-move, saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"2b2acd00"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "バイオパンク"
 summary: "実験機器と一体に育った生体組織。湿って血管が浮く膜、病的な緑、生々しいピンクを臨床的な白に配します。"
 swatch: ["#1F2A22", "#7FA35A", "#C9D67A", "#8E3B4A", "#E8D9C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cca5f8b6"}
 ---

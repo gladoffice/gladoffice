@@ -4,8 +4,6 @@ dimension: style
 name: "Heidelberg School"
 summary: "Hot, glaring plein-air light on dry grass and gum trees: blond straw, lilac shadows and blue distant haze."
 swatch: ["#E9D6A3", "#C9A56A", "#A8A7C9", "#6F8A7A", "#8FB2D0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

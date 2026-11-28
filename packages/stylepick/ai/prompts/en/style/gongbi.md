@@ -4,8 +4,6 @@ dimension: style
 name: "Gongbi fine brush"
 summary: "Precise ink outlines filled with layered mineral colours on silk, delicate and exact."
 swatch: ["#EFE6D2", "#2F2A24", "#B5452B", "#3F7C6B", "#C9A45C"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Coastal pesisir batik"
 summary: "Fine hand-drawn wax lines and dotted fills, bouquets, birds and butterflies in bright reds, pinks and greens on a light ground."
 swatch: ["#F4EBDD", "#C2364A", "#E59BB0", "#4F8A5B", "#7EA6CF"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

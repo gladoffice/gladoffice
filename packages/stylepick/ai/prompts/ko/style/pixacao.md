@@ -4,8 +4,6 @@ dimension: style
 name: "피샤상"
 summary: "글자가 아닌 창작 획, 긴 수직선, 각진 갈고리와 짧은 가로선을 높고 검은 줄로 쌓아 콘크리트 타워 외벽 전체를 덮어요."
 swatch: ["#1A1A1A", "#8C8C88", "#BDBAB3", "#4A4A48", "#D8D4CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ebc42a1c"}
 ---

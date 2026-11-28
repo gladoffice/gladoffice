@@ -4,8 +4,6 @@ dimension: style
 name: "Envases retro tailandeses"
 summary: "Etiquetas y latas de mediados del siglo XX en rojo, verde, oro y crema planos, con bordes de roleos, medallones y mascotas animales."
 swatch: ["#C62F2B", "#1F6B45", "#D6A83A", "#F2E8CF", "#1E2F5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"65f61bf7"}
 ---

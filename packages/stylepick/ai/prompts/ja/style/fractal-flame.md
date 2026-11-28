@@ -4,8 +4,6 @@ dimension: style
 name: "フラクタルフレーム"
 summary: "光る糸が折り重なり、自身の小さなコピーへと分かれます。黒地に照らされた煙のような表現です。"
 swatch: ["#05060F", "#1B3B8C", "#B5179E", "#F7A541", "#FCE8C3"]
-winsBack: [glow, pure-black]
-finish: [gradient]
 tier: short
 source: {"prompt":"e25aeb9b"}
 ---

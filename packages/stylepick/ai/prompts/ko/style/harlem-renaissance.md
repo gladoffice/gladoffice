@@ -4,8 +4,6 @@ dimension: style
 name: "할렘 르네상스"
 summary: "평평한 보라색 실루엣을 동심원 빛이 가로지르고, 아르데코 리듬과 금색 포인트를 더해요."
 swatch: ["#2B1F3A", "#5B3A7A", "#C9A24A", "#E8D9B0", "#7A6A8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"58c6adb1"}
 ---

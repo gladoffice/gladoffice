@@ -4,8 +4,6 @@ dimension: style
 name: "Qu de la dinastía Yuan (teatro y canción)"
 summary: "Un escenario al aire libre en una ciudad de mercado animada, pilares rojos y telón pintado, en una xilografía viva de varias planchas de color."
 swatch: ["#EDE2C8", "#B8322A", "#2F5C6E", "#E0A43A", "#2A2522"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"575aa69a"}
 ---

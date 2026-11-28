@@ -4,8 +4,6 @@ dimension: style
 name: "ティンガティンガ"
 summary: "鮮やかな単色の背景に、点や縞で埋めた様式的な動植物を光沢のあるエナメルで描きます。"
 swatch: ["#3BA7D9", "#F4C20D", "#EE7B22", "#3E9C35", "#1A1A1A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"598f82ed"}
 ---

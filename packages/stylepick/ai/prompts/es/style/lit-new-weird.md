@@ -4,8 +4,6 @@ dimension: style
 name: "New Weird"
 summary: "Una ciudad inmensa donde los edificios y los tejidos vivos han crecido juntos, dibujada con tinta densa y aguadas enfermizas."
 swatch: ["#2A2620", "#6B7A4A", "#C9C2A8", "#8E3B3B", "#4E5B66"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f05b8e3"}
 ---

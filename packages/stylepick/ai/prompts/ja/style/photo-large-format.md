@@ -4,8 +4,6 @@ dimension: style
 name: "大判のモノクロ風景"
 summary: "全階調を持つモノクロ風景を、近い岩から遠い峰まで鮮明にし、暗く立体的な空を配します。"
 swatch: ["#F5F5F3", "#BDBDBA", "#7A7A77", "#3A3A39", "#121212"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"77c42e15"}
 ---

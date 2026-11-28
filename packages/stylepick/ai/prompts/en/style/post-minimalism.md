@@ -4,8 +4,6 @@ dimension: style
 name: "Post-minimalism"
 summary: "Soft, sagging materials and slightly irregular hand-made repeats: felt, latex, resin and rope hanging in a white room."
 swatch: ["#F2EFEA", "#C8A27A", "#8C6E54", "#6A6A66", "#D9C9A8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "ブラジルのモダニズム建築"
 summary: "細いピロティに載る自由曲線の白いコンクリート。ブリーズ・ソレイユやコボゴの透かし壁が模様の影を落とし、青白のタイル壁画が彩ります。"
 swatch: ["#F4F4F0", "#2F5FA8", "#2E6B3E", "#D9D4C7", "#1E1E1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29944bd0"}
 ---

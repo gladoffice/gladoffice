@@ -4,8 +4,6 @@ dimension: style
 name: "파피에 마셰"
 summary: "붙인 종이 띠로 만든 울퉁불퉁한 형태에 선명한 민속 색채와 붓 자국을 남겨요."
 swatch: ["#F3E9D8", "#D6336C", "#F28C28", "#1FA5A0", "#F5C518"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bcfbfccb"}
 ---

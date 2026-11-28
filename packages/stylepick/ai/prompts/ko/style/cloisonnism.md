@@ -4,8 +4,6 @@ dimension: style
 name: "클루아조니슴과 종합주의"
 summary: "법랑이나 납선 스테인드글라스처럼 두껍고 어두운 윤곽 안에 평평하고 선명한 색면을 담아요."
 swatch: ["#1F1F2A", "#D9A23B", "#2E4FA0", "#3E7B4E", "#C2452F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f7c1a614"}
 ---

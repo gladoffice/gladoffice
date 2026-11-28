@@ -4,8 +4,6 @@ dimension: style
 name: "초기 그림판 프로그램 드로잉"
 summary: "흰 캔버스에 흔들리는 마우스 선, 페인트통 채우기, 스프레이 점을 선명한 기본색으로 그려요."
 swatch: ["#FFFFFF", "#000000", "#FF0000", "#0000FF", "#FFFF00"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"5b259c50"}
 ---

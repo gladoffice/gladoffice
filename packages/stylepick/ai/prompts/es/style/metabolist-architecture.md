@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura metabolista"
 summary: "Cápsulas prefabricadas acopladas a núcleos de megaestructuras de hormigón, con ventanas de ojo de buey y celdas modulares apiladas."
 swatch: ["#9A9890", "#D8D4CA", "#5A5F63", "#C4482F", "#2E3236"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d88130f7"}
 ---

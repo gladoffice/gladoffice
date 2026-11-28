@@ -4,8 +4,6 @@ dimension: style
 name: "Classical Arabic desert ode"
 summary: "Traces of an abandoned campsite in wind-rippled sand, blackened hearth stones and a camel track toward a far ridge."
 swatch: ["#EBD7B0", "#C99A5B", "#8A5A35", "#B9C7D2", "#3A2F27"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

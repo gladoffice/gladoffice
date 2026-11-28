@@ -4,8 +4,6 @@ dimension: style
 name: "ポストモダン建築"
 summary: "古典的な部材を平たく巨大にし、切り抜いた破風、巨大な柱、要石のあるアーチをピンク、ミント、テラコッタのスタッコで表現します。"
 swatch: ["#F2B5A7", "#9BD3C2", "#C8643B", "#F4EBD9", "#3D5A80"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f4c3f446"}
 ---

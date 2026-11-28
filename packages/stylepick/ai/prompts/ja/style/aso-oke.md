@@ -4,8 +4,6 @@ dimension: style
 name: "アソ・オケの細幅織り"
 summary: "細幅の手織り布を横に縫い合わせ、細い縞、透かし穴、光を受ける金属糸を見せます。"
 swatch: ["#5B1A2B", "#C9A24A", "#1F2F5A", "#E8DCC4"]
-winsBack: []
-finish: [metallic, matte]
 tier: short
 source: {"prompt":"947fadab"}
 ---

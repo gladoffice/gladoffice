@@ -4,8 +4,6 @@ dimension: style
 name: "個人ポートフォリオと履歴書"
 summary: "明快な1カラム、目立つ名前の行、1つのアクセントカラー、短い事例として伝える少数のプロジェクト。"
 swatch: ["#FFFFFF", "#1C1C1E", "#C2410C", "#E7E5E0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"10f1d3d3"}
 ---

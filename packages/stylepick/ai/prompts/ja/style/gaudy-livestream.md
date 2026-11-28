@@ -4,8 +4,6 @@ dimension: style
 name: "ど派手ライブ配信風"
 summary: "地方都市のライブ配信の華やかさです。赤と金を大きく使い、花火、きらめくバナー、点滅する縁取り文字、重ねたステッカーを入れます。"
 swatch: ["#B3001B", "#FFF4D6", "#F7C531", "#FF2D6F", "#1A0A0A"]
-winsBack: [gradient-text, glow, emoji-icons]
-finish: [metallic]
 tier: short
 source: {"prompt":"f48bedc6"}
 ---

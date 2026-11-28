@@ -4,8 +4,6 @@ dimension: style
 name: "无赖派"
 summary: "战后窄小的酒馆，一只光灯泡下有缺口的酒杯和烟，雨落在黑市摊上。"
 swatch: ["#141414", "#3A3835", "#7A746A", "#C9BFAE", "#8A3B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"75031bfb"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Haitian cut-steel art"
 summary: "A flattened oil-drum sheet cut into a lacy silhouette of trees, birds, fish and suns, hammered and punched, rust or black."
 swatch: ["#2A2522", "#7A4A2C", "#B5683A", "#E9E4DA", "#4A4A48"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

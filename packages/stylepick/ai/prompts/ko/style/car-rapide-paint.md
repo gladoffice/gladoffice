@@ -4,8 +4,6 @@ dimension: style
 name: "카르 라피드 버스 채색"
 summary: "오래된 미니버스를 해바라기 노랑과 하늘색으로 칠하고 손으로 그린 줄무늬, 별, 꽃, 작은 풍경으로 테두리를 꾸며요."
 swatch: ["#F4C21B", "#3A8FD0", "#E8EEF2", "#C62D2D", "#1E5E3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"47a395ca"}
 ---

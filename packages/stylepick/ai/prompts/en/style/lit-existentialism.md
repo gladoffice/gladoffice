@@ -4,8 +4,6 @@ dimension: style
 name: "Existentialist literature"
 summary: "Grey city cafés and empty streets in stark black and white, one cold light and one empty seat."
 swatch: ["#111214", "#4A4C50", "#9A9C9E", "#E6E4DF"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

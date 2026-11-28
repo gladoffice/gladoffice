@@ -4,8 +4,6 @@ dimension: style
 name: "Garabato ingenuo"
 summary: "Líneas temblorosas de marcador y rellenos garabateados, alegres y sueltos como una página de un cuaderno de bocetos."
 swatch: ["#FFFDF6", "#222222", "#FF6B5B", "#4DA3FF", "#FFD34E"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"b201fd9b"}
 ---

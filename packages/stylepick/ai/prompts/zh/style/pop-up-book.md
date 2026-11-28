@@ -4,8 +4,6 @@ dimension: style
 name: "立体书"
 summary: "印刷卡纸切割折叠，层层景物从打开的书本中缝立起。"
 swatch: ["#F7F3E8", "#E4572E", "#2E86AB", "#F2C14E", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9d52d57c"}
 ---

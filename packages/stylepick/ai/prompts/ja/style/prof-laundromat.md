@@ -4,8 +4,6 @@ dimension: style
 name: "コインランドリー"
 summary: "丸い扉の洗濯機の列、パステルのタイル、クロームと白いホーロー、レトロな看板文字、コースと料金の簡潔な掲示。"
 swatch: ["#F4F6F2", "#9ED8C9", "#F4B9B2", "#C9CED3", "#2B3440"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"eb3a58db"}
 ---

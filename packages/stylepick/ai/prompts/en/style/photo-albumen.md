@@ -4,8 +4,6 @@ dimension: style
 name: "Albumen print"
 summary: "Nineteenth-century paper print in warm sepia and plum-brown, with faded highlights and a cream card mount."
 swatch: ["#EADBC0", "#B48A5E", "#6B4A3A", "#3A2A26", "#D9C7A7"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

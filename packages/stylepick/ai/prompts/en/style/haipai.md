@@ -4,8 +4,6 @@ dimension: style
 name: "Shanghai school"
 summary: "Large flowers and birds in fast, wet brushwork, saturated red and green dropped into dark ink."
 swatch: ["#F2E8D5", "#C0392B", "#E67E22", "#2E6B4F", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

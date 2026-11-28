@@ -4,8 +4,6 @@ dimension: style
 name: "베트남 나전 상감"
 summary: "검게 옻칠한 나무에 작은 무지갯빛 조개 조각을 표면과 높이가 같도록 박아 꽃, 새, 대나무를 만들어요."
 swatch: ["#16120F", "#3A2418", "#E8E4DA", "#B9D3CB", "#E3C6CF"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"847dd6c6"}
 ---

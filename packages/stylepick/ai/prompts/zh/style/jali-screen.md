@@ -4,8 +4,6 @@ dimension: style
 name: "石雕镂空窗"
 summary: "整块石板镂刻出六边形、星形和藤蔓花格，阳光把花纹投在地面上。"
 swatch: ["#B4573A", "#E9DCC6", "#F7F3EA", "#3A2C24"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8b34e2b"}
 ---

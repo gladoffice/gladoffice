@@ -4,8 +4,6 @@ dimension: style
 name: "Jardín clásico de Jiangnan"
 summary: "Muros blancos y tejas grises, puertas de luna y ventanas de celosía que enmarcan rocallas, estanques y galerías bajo una luz brumosa."
 swatch: ["#F1EFE9", "#4A4E52", "#7E8C7A", "#A9B8A3", "#8A5E3B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"540c7f91"}
 ---

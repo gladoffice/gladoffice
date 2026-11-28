@@ -4,8 +4,6 @@ dimension: style
 name: "香港招牌"
 summary: "霓虹灯管和手绘招牌层层叠叠伸出夜街，红绿为主，形似字体却没有一个可读的字。"
 swatch: ["#120F14", "#E8323C", "#1FA35B", "#F6C445", "#F4EDE4"]
-winsBack: ["glow"]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"54ebbca9"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "自転車店"
 summary: "鮮明な真横の自転車、中立的なグレーに大胆なフレーム色を1色、ありのままの工房写真、距離と獲得標高を示すルート図。"
 swatch: ["#F2F1EE", "#E4502B", "#2B3A42", "#9AA6A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"df2b0bd1"}
 ---

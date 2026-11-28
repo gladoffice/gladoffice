@@ -4,8 +4,6 @@ dimension: style
 name: "Estampe de Đông Hồ"
 summary: "Xylographie en aplats sur papier nacré à la poudre de coquillage, pigments naturels, animaux dodus et scènes de village."
 swatch: ["#EDE3CC", "#C0392B", "#2E6B3F", "#E2B13C", "#1E1B18"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fd69803c"}
 ---

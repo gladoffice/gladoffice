@@ -4,8 +4,6 @@ dimension: style
 name: "Ventanas talladas newar"
 summary: "Ventanas de celosía de madera oscura tallada en muros de ladrillo rojo, con finos entramados encajados, bandas florales y abanicos de pavo real."
 swatch: ["#3B2618", "#6A4128", "#A8432B", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"18c751f8"}
 ---

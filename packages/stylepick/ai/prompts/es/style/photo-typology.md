@@ -4,8 +4,6 @@ dimension: style
 name: "Retícula tipológica impasible"
 summary: "Retícula de fotografías frontales casi idénticas de cosas similares, con luz gris plana y el mismo encuadre."
 swatch: ["#F2F2F0", "#C9C9C6", "#7C7C79", "#2B2B2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"be826f09"}
 ---

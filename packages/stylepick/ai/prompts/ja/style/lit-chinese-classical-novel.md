@@ -4,8 +4,6 @@ dimension: style
 name: "中国古典の世情小説"
 summary: "洗練された庭園、亭、刺繍の絹が織りなす、大家族の親密で細やかな世界です。"
 swatch: ["#F3EBDD", "#6E8B74", "#C25B56", "#D9B37A", "#3B3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3fedf2b7"}
 ---

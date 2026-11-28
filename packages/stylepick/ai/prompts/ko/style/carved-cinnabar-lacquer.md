@@ -4,8 +4,6 @@ dimension: style
 name: "주칠 조각 칠기"
 summary: "여러 겹의 주홍 옻칠을 깊게 깎아 촘촘한 꽃과 구름을 섬세한 반복 바탕무늬 위에 드러내요."
 swatch: ["#B23A26", "#8E2A1C", "#D8603E", "#4A1E14", "#C94B32"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4dad0e61"}
 ---

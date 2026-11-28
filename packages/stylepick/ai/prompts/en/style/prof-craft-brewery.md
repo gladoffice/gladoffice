@@ -4,8 +4,6 @@ dimension: style
 name: "Craft brewery"
 summary: "Bold illustrated labels in limited screen-print colours, a new character for every beer, chunky hand lettering held together by one shared layout."
 swatch: ["#F4EBD9", "#E2A12B", "#2D6A4F", "#C8442D", "#1E2A33"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

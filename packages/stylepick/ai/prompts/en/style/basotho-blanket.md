@@ -4,8 +4,6 @@ dimension: style
 name: "Basotho blanket"
 summary: "Thick wool blankets with large symmetrical motifs around a central field, four vertical pinstripes, in maroon, mustard, teal and black."
 swatch: ["#6E1F2B", "#D9A62E", "#1F6F6B", "#1B1B1B", "#E8DCC4"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

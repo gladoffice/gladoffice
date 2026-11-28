@@ -4,8 +4,6 @@ dimension: style
 name: "Danube school"
 summary: "Wild, dense forest of firs hung with moss and twisting branches, dark against a glowing sunset sky."
 swatch: ["#2B3A2A", "#5B6E3A", "#C98A3E", "#E8B45A", "#3A2E28"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

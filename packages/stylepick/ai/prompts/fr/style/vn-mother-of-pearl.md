@@ -4,8 +4,6 @@ dimension: style
 name: "Incrustation de nacre vietnamienne"
 summary: "De minuscules éclats de nacre irisée incrustés à fleur d’un bois laqué noir, dessinant fleurs, oiseaux et bambous."
 swatch: ["#16120F", "#3A2418", "#E8E4DA", "#B9D3CB", "#E3C6CF"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"847dd6c6"}
 ---

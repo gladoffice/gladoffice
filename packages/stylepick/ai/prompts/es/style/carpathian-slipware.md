@@ -4,8 +4,6 @@ dimension: style
 name: "Cerámica de Horezu decorada con engobe"
 summary: "Cerámica de Horezu, Rumanía: platos de barro rojo con engobe crema aplicado en líneas, gallos, estrellas, espirales y bandas onduladas bajo vidriado transparente."
 swatch: ["#E9DCC0", "#8A4A25", "#C98B2A", "#3F6E3A", "#2C4E8A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b8b45bc9"}
 ---

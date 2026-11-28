@@ -4,8 +4,6 @@ dimension: style
 name: "Hotel"
 summary: "Calm interior photography, a neutral warm palette and refined type that make a stay feel restful."
 swatch: ["#F5F1EA", "#2C2A27", "#B9A48A", "#6E7B6C", "#E3D9CB"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

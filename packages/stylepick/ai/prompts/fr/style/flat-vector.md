@@ -4,8 +4,6 @@ dimension: style
 name: "Vectoriel plat"
 summary: "Des formes géométriques simplifiées, sans contours ni dégradés, cinq couleurs et un espace négatif apaisé."
 swatch: ["#F7F5F0", "#22313F", "#E4572E", "#29A19C", "#F3A712"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"809a2243"}
 ---

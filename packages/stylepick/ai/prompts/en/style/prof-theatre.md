@@ -4,8 +4,6 @@ dimension: style
 name: "Theatre and performance"
 summary: "One pool of stage light in a dark room, a single striking production image and a season laid out like a calendar."
 swatch: ["#121014", "#7C1C2B", "#EDE4D3", "#D8B45C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

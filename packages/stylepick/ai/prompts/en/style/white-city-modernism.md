@@ -4,8 +4,6 @@ dimension: style
 name: "Tel Aviv White City modernism"
 summary: "White rendered apartment blocks with curved balconies and ribbon windows, cut by hard sun and palm shadows."
 swatch: ["#F5F2EA", "#DCD6C8", "#8FB4C7", "#3B3B3B", "#E9C46A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

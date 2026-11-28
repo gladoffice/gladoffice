@@ -4,8 +4,6 @@ dimension: style
 name: "카세나 채색 벽"
 summary: "둥근 흙벽을 붉은 라테라이트, 검은 흑연, 흰 카올린으로 손그린 삼각형, 갈매기형, 체크 띠가 감싸는 표현."
 swatch: ["#9E3B22", "#1C1A18", "#EFE6D6", "#C27A4A"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"1338f0c4"}
 ---

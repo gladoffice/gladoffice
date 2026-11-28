@@ -4,8 +4,6 @@ dimension: style
 name: "마키아이올리"
 summary: "작은 가로 패널을 햇빛과 그림자의 평평한 색면으로 구성해요. 흰 벽, 먼지 낀 길, 강한 대비가 특징이에요."
 swatch: ["#F1E9D8", "#C9A46A", "#6B7F4E", "#4A4038", "#9EB4C8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"89dabcc0"}
 ---

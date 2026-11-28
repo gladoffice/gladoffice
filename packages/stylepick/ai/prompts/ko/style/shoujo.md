@@ -4,8 +4,6 @@ dimension: style
 name: "순정만화"
 summary: "가늘고 섬세한 펜선, 부드러운 스크린톤, 옅은 분홍과 라일락색으로 떠다니는 꽃과 꽃잎, 반짝임."
 swatch: ["#FFF5F8", "#F4B6C2", "#C9B6E4", "#FFFFFF", "#5A4A5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"953f5fc7"}
 ---

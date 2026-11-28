@@ -4,8 +4,6 @@ dimension: style
 name: "우캄바 도기"
 summary: "점토 띠를 쌓아 만든 둥근 항아리를 문질러 광을 내고 연기로 검게 해 흑연 같은 윤기를 주며, 어깨에는 돌출 점 무리나 새긴 갈매기무늬를 넣어요."
 swatch: ["#1E1C1A", "#3A3632", "#6B6560", "#B9A68C", "#D8CFC0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2ebf583d"}
 ---

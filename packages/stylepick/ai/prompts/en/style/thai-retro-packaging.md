@@ -4,8 +4,6 @@ dimension: style
 name: "Thai retro packaging"
 summary: "Mid-century labels and tins in flat red, green, gold and cream, with scroll borders, medallions and animal mascots."
 swatch: ["#C62F2B", "#1F6B45", "#D6A83A", "#F2E8CF", "#1E2F5C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

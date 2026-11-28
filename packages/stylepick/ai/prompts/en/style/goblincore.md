@@ -4,8 +4,6 @@ dimension: style
 name: "Goblincore"
 summary: "The forest floor up close: moss, mushrooms, snails and small found treasures in mud brown and moss green."
 swatch: ["#4B3A26", "#6E7B3A", "#A7A35A", "#8A5A3C", "#C9B68C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

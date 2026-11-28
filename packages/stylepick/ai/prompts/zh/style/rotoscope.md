@@ -4,8 +4,6 @@ dimension: style
 name: "转描动画"
 summary: "沿真人实拍画面描摹：比例和动作逼真，平涂色块，细而微颤的轮廓线。"
 swatch: ["#E8E2D6", "#6B7F8E", "#C46A4A", "#2F3B45", "#D9B36C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0187c158"}
 ---

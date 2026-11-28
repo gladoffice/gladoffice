@@ -4,8 +4,6 @@ dimension: style
 name: "Daguerreotype"
 summary: "A mirror-bright silver plate with needle-sharp detail, cool grey tones and tarnish blooming at the edges."
 swatch: ["#C9C6BD", "#6E6A62", "#2F2D2A", "#8E6B3A", "#5C6E8A"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "ジュエリー"
 summary: "深いニュートラルカラーの背景に、きらめきを抑えて撮るマクロ写真。金属と宝石の色、繊細な書体、各作品を囲む広い余白。"
 swatch: ["#F3EEE8", "#1D1A19", "#C6A15B", "#8E3B46"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"84934e8f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Pets and veterinary"
 summary: "Warm light grounds, one cheerful colour, rounded shapes and close, eye-level animal photography."
 swatch: ["#FFF6E9", "#F29E4C", "#3E8E7E", "#2D3142", "#FFD6A5"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

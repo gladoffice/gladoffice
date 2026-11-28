@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture Beaux-Arts"
 summary: "La grandeur symétrique de la pierre calcaire : arc central, colonnes jumelées, guirlandes sculptées et toit mansardé en cuivre vert-de-gris."
 swatch: ["#E8DCC4", "#B9A27E", "#5E8C7A", "#3A3A36", "#C9A44C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"339bf0b8"}
 ---

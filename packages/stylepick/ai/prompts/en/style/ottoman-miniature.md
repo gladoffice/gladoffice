@@ -4,8 +4,6 @@ dimension: style
 name: "Ottoman miniature"
 summary: "A bird's-eye, map-like city of domes, walls, gardens and harbour, painted flat and crisp on cream paper."
 swatch: ["#F1E6CC", "#1F4E8C", "#B2342B", "#3E7A4A", "#C9A13B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

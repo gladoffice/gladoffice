@@ -4,8 +4,6 @@ dimension: style
 name: "자르도지 금속사 자수"
 summary: "짙은 적갈색이나 초록 벨벳에 금은사를 패딩 위에 징금수로 고정해 솟게 하고, 빽빽한 꽃가지와 페이즐리에 스팽글을 박아요."
 swatch: ["#5A1424", "#C9A13B", "#E8D9A0", "#1F3B2C", "#B9B9C0"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"d0d199d2"}
 ---

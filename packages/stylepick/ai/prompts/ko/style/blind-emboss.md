@@ -4,8 +4,6 @@ dimension: style
 name: "무색 엠보싱"
 summary: "두꺼운 흰 종이에 잉크 없이 도드라지게 만든 이미지로, 비스듬한 빛 아래 부조 가장자리의 부드러운 그림자로만 보여요."
 swatch: ["#FBFAF7", "#ECE9E2", "#CFCBC2", "#A8A39A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fa1a638b"}
 ---

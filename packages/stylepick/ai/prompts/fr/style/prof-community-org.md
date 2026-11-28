@@ -4,8 +4,6 @@ dimension: style
 name: "Association de quartier"
 summary: "Affichettes deux couleurs sur un panneau de liège, plans du quartier dessinés et languettes à détacher."
 swatch: ["#F4F0E6", "#FF6F59", "#2D5DA8", "#F2C14E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c925800d"}
 ---

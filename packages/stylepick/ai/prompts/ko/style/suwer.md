@@ -4,8 +4,6 @@ dimension: style
 name: "세네갈 유리 뒷면 그림"
 summary: "유리 뒤에 칠한 밝은 단색 면, 굵은 검은 윤곽선, 생동감 있는 일상 장면을 광택 있는 표면 너머로 보여 줘요."
 swatch: ["#F4D35E", "#2E86AB", "#E4572E", "#1B1B1B", "#76B041"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a3b51c11"}
 ---

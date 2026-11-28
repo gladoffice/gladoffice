@@ -4,8 +4,6 @@ dimension: style
 name: "Web3 y cripto"
 summary: "Fondos casi negros, objetos 3D abstractos iridiscentes, retículas finas de red y títulos anchos en sans serif sobre cifras en directo."
 swatch: ["#0D0E14", "#5B4BFF", "#29E0C2", "#F2F2F7"]
-winsBack: []
-finish: [iridescent, gradient]
 tier: short
 source: {"prompt":"f8626aa1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "스그라피토 도자기"
 summary: "짙은 화장토를 긁어 밝은 태토를 드러내고, 굵직한 새김 무늬가 굽은 기물을 감싸는 기법."
 swatch: ["#EADCC6", "#2E2620", "#7A3E2A", "#C9A77C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5df6ee5d"}
 ---

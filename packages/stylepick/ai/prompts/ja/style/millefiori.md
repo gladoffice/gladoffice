@@ -4,8 +4,6 @@ dimension: style
 name: "ヴェネツィアのミルフィオリガラス"
 summary: "模様入りのガラス棒の断面を小さな花や星のように詰め、光を通す1つのつややかな面に融着します。"
 swatch: ["#1D3E9E", "#D23A2F", "#F5F3EE", "#2BB3B1", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"77c4e419"}
 ---

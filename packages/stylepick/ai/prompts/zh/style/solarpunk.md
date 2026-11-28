@@ -4,8 +4,6 @@ dimension: style
 name: "太阳朋克"
 summary: "繁茂的植物织进干净的太阳能建筑，明亮日光和充满希望的有机曲线。"
 swatch: ["#F4FAF0", "#1F3B2D", "#5DAE5A", "#F2C14E", "#4FA3C7"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"de2144fc"}
 ---

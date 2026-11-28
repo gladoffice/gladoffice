@@ -4,8 +4,6 @@ dimension: style
 name: "Pochoir"
 summary: "Des formes découpées à bords francs, bombées en deux ou trois aplats, avec leurs ponts et un léger halo de pulvérisation."
 swatch: ["#E9E4DA", "#1C1C1C", "#C8352B", "#8A8A84"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dedc1bd2"}
 ---

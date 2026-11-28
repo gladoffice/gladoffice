@@ -4,8 +4,6 @@ dimension: style
 name: "Peintres de Skagen"
 summary: "L’heure bleue nordique sur une large plage : mer et ciel fondus en un même bleu laiteux au-dessus d’un sable pâle."
 swatch: ["#9DB7D5", "#C9D6E3", "#E8DDC6", "#5E7FA8", "#F2EEE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7953b8d0"}
 ---

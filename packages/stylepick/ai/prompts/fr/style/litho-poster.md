@@ -4,8 +4,6 @@ dimension: style
 name: "Affiche lithographique ancienne"
 summary: "L’affiche de voyage des années 1930 : formes franches, cinq couleurs, ciel en dégradé lisse et vue basse."
 swatch: ["#F2E6CF", "#1F5F8B", "#E07A3F", "#2E3A4B", "#F4C95D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4b065309"}
 ---

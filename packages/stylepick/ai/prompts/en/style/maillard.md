@@ -4,8 +4,6 @@ dimension: style
 name: "Maillard style"
 summary: "Brown on brown in caramel, coffee, chestnut and toast tones, with suede, leather, wool and knit textures in warm autumn light."
 swatch: ["#2E1F14", "#5A3A22", "#8B5A2B", "#C08A57", "#E7D3B8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Generación beat"
 summary: "Instantáneas granuladas en blanco y negro de la carretera y el club de madrugada, páginas mecanografiadas y energía inquieta e inacabada."
 swatch: ["#EDE8DD", "#1C1C1C", "#6E6A63", "#A8402E", "#C9A15B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"82dd585c"}
 ---

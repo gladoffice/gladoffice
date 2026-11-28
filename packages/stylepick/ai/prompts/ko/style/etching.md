@@ -4,8 +4,6 @@ dimension: style
 name: "에칭"
 summary: "따뜻한 검정 잉크의 가는 해칭과 점묘로 옛 과학 도판의 정밀함을 표현해요."
 swatch: ["#F5EFE2", "#2A2420", "#6E655C", "#B9AE9C"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"020d1a03"}
 ---

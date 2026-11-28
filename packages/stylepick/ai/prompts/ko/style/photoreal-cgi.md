@@ -4,8 +4,6 @@ dimension: style
 name: "포토리얼 CGI"
 summary: "완벽한 제품형 3D 렌더로 이상적인 스튜디오 조명, 또렷한 반사, 실물에는 없는 청결함을 보여 줘요."
 swatch: ["#EDEEF0", "#C9CDD3", "#8A929C", "#2B2F36", "#D8B48A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"abce5921"}
 ---

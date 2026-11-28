@@ -4,8 +4,6 @@ dimension: style
 name: "Lamba malgache"
 summary: "Seda silvestre y rafia tejidas a mano en rayas de distintos anchos, teñidas en tonos canela, óxido, marrón oscuro y oliva."
 swatch: ["#C9B48A", "#7A4A2B", "#3E4A2E", "#B0632F", "#E9DFC9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cef9772a"}
 ---

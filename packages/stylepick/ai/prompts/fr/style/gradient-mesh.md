@@ -4,8 +4,6 @@ dimension: style
 name: "Dégradé maillé"
 summary: "Des champs de couleur doux et flous qui se fondent les uns dans les autres, où flottent quelques formes simples et lumineuses."
 swatch: ["#FBE3D2", "#F59E85", "#C9B3E6", "#A8CBEF", "#FFF4E8"]
-winsBack: [gradient-as-image]
-finish: [gradient]
 tier: short
 source: {"prompt":"8dcd4af7"}
 ---

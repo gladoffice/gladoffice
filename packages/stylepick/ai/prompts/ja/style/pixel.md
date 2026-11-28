@@ -4,8 +4,6 @@ dimension: style
 name: "16ビットピクセルアート"
 summary: "目に見える正方形のピクセル、16色、ディザによるグラデーションで、1990年代半ばのゲームを思わせます。"
 swatch: ["#1B1D2B", "#F4E9C8", "#E25A3C", "#3F8CD6", "#6FBF5B"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: full
 source: {"prompt":"ed559e69"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Taiwanese old-street facade"
 summary: "Rows of early twentieth-century red-brick shophouses with arcades and grey washed-stone parapets moulded with fruit and flowers."
 swatch: ["#A4462F", "#8E8C86", "#EDE6D6", "#5F6A5A", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

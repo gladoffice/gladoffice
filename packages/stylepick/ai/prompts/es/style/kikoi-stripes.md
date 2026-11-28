@@ -4,8 +4,6 @@ dimension: style
 name: "Rayas kikoi"
 summary: "Algodón costero tejido a mano: un campo liso bordeado por bandas de rayas estrechas y anchas, rematado con flecos retorcidos."
 swatch: ["#F4EFE3", "#2C6E9B", "#E07A5F", "#D9C29C", "#1E3D59"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fdfb0c3b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "École de langues"
 summary: "Corail, bleu ciel et jaune vifs, bulles de dialogue et typographie arrondie, avec des cours rangés comme une échelle de niveaux."
 swatch: ["#FFFFFF", "#FF6B4A", "#3BA6FF", "#FFD447", "#21324A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"54870fb8"}
 ---

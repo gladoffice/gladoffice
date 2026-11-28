@@ -4,8 +4,6 @@ dimension: style
 name: "ミニマリズム小説"
 summary: "普通の台所や駐車場を、ありのままの日光で写し、画面には余計なものを入れません。"
 swatch: ["#ECEAE4", "#5B6066", "#A9B0B5", "#C7A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1a1e7a4e"}
 ---

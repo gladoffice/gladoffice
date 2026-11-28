@@ -4,8 +4,6 @@ dimension: style
 name: "マドゥバニ絵画"
 summary: "二重の輪郭を細かなハッチングで埋め、魚、鳥、つる草であらゆる隙間を満たします。"
 swatch: ["#F4E6C8", "#1E1A16", "#C8402E", "#2E6E4E", "#E5A93B"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"77a176d3"}
 ---

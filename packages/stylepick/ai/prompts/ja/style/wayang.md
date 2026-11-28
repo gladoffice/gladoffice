@@ -4,8 +4,6 @@ dimension: style
 name: "ワヤン・クリ"
 summary: "皮から切り抜いた細長い横向きのシルエットにレース状の穴と金の彩色を施し、琥珀色に光る幕の前に置きます。"
 swatch: ["#1A1410", "#E8A33C", "#C9A24A", "#8C2F23", "#F2D9A6"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"30709ec4"}
 ---

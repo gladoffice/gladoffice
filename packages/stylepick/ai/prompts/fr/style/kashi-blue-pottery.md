@@ -4,8 +4,6 @@ dimension: style
 name: "Céramique bleue d’Asie du Sud"
 summary: "Des arabesques florales cobalt et turquoise peintes sur fond blanc sous une glaçure claire et brillante, sur carreaux et vases ronds."
 swatch: ["#F6F3EC", "#1D3F8F", "#2BA3B5", "#7FB8D6", "#3B6E3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"13fac63a"}
 ---

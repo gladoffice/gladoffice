@@ -4,8 +4,6 @@ dimension: style
 name: "AI startup"
 summary: "Warm off-white grounds, one soft blurred gradient form, a neutral sans and the real product interface shown large."
 swatch: ["#FAFAF8", "#111111", "#F3B88C", "#C7D3F5", "#7A7A7A"]
-winsBack: []
-finish: [gradient]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "大津巴布韦干砌石墙"
 summary: "不用灰浆的花岗岩墙，长长的弧形石层，顶部有人字纹和鱼骨纹带，灰赭石色带地衣。"
 swatch: ["#9B958A", "#C2A57A", "#6F6A60", "#D9D2C3", "#7E8B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e773cc1b"}
 ---

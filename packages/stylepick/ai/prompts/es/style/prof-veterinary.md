@@ -4,8 +4,6 @@ dimension: style
 name: "Mascotas y veterinaria"
 summary: "Fondos cálidos y claros, un color alegre, formas redondeadas y fotografías de animales cercanas y a la altura de sus ojos."
 swatch: ["#FFF6E9", "#F29E4C", "#3E8E7E", "#2D3142", "#FFD6A5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"692d4578"}
 ---

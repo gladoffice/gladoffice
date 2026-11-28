@@ -4,8 +4,6 @@ dimension: style
 name: "만데 그리오 구술 서사시"
 summary: "황혼의 흙벽돌 벽에 기댄 코라, 바오바브 아래 밤의 불, 넓은 사헬 지평선을 그려요."
 swatch: ["#E2C08D", "#B5652F", "#6A3B22", "#2C2A26", "#D9B44A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0c44522b"}
 ---

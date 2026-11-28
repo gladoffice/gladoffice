@@ -4,8 +4,6 @@ dimension: style
 name: "Đông Hồ woodblock print"
 summary: "Flat woodblock colours on pearly shell-coated paper: natural pigments, plump animals and simple village scenes."
 swatch: ["#EDE3CC", "#C0392B", "#2E6B3F", "#E2B13C", "#1E1B18"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

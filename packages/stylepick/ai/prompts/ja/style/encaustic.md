@@ -4,8 +4,6 @@ dimension: style
 name: "エンカウスティーク"
 summary: "色を付けた熱い蝋を木の上で半透明の層に融着させます。柔らかく光る奥行き、削った線、縁にたまった蝋が特徴です。"
 swatch: ["#E9D9B5", "#C46A3A", "#5E7C6B", "#2F3B4A", "#D8B44A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f6dc66bd"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Retro-futurism"
 summary: "Tomorrow as the 1960s pictured it: chrome fins, bubble domes and smooth curves under a sunny pastel sky."
 swatch: ["#F2E3C6", "#E8846B", "#5FB3B3", "#C7CCD1", "#2F4858"]
-winsBack: []
-finish: [chrome]
 tier: short
 ---
 

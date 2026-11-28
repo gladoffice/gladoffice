@@ -4,8 +4,6 @@ dimension: style
 name: "サヘルの土の建築"
 summary: "手で塗った黄土色の泥壁、突き出すヤシ材の梁、円錐を頂いた尖塔が強い光の下でくっきりした影を落とす建築。"
 swatch: ["#C08A52", "#8E5B33", "#E9D3A8", "#F4EFE6", "#3A2A1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"64ac6d54"}
 ---

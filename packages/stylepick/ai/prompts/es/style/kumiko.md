@@ -4,8 +4,6 @@ dimension: style
 name: "Carpintería kumiko"
 summary: "Tiras finas de madera clara encajadas sin clavos en celosías de hojas de cáñamo, estrellas y rombos, iluminadas a través de papel."
 swatch: ["#E9D9B8", "#C8AE82", "#8C6E4A", "#F7F3EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6ad420c0"}
 ---

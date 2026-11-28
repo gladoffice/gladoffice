@@ -4,8 +4,6 @@ dimension: style
 name: "Gothic art"
 summary: "Pointed arches, tracery and rose-window geometry, ruby, ultramarine and gold glowing against dark stone."
 swatch: ["#24232B", "#8E1B2C", "#1F3E8F", "#C9A13B", "#BFB6A5"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

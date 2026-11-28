@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture naïve haïtienne"
 summary: "Des marchés et paysages tropicaux foisonnants en aplats saturés, chaque feuille, fruit et toit peint un à un."
 swatch: ["#2E7D32", "#FBC02D", "#E53935", "#1E88E5", "#F57C00"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aefb7312"}
 ---

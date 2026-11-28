@@ -4,8 +4,6 @@ dimension: style
 name: "Sagas nordiques"
 summary: "Fjords sous un ciel d’orage bas, un drakkar sur les galets, toits de tourbe et bois sculpté : froid, sobre et nu."
 swatch: ["#2C3338", "#5F6F73", "#A39A88", "#8A4B2F", "#D9D4C7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0a53c95e"}
 ---

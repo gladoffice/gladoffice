@@ -4,8 +4,6 @@ dimension: style
 name: "ケルトの組紐模様"
 summary: "終わりのない結び目の帯が上下に交差し、螺旋や細長い動物とともに区画に収まります。"
 swatch: ["#EDE3CC", "#2F5A3E", "#A33A2B", "#C5A045", "#1F1A16"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"056e7150"}
 ---

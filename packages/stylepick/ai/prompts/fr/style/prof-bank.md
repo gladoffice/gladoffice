@@ -4,8 +4,6 @@ dimension: style
 name: "Banque"
 summary: "Bleu profond ou vert sombre, typographie solide, calme de pierre et de verre pour dire que l’argent est à l’abri."
 swatch: ["#F5F3EE", "#14365C", "#1F4D3A", "#5C6670", "#C9B47C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ca243c46"}
 ---

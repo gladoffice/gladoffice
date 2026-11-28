@@ -4,8 +4,6 @@ dimension: style
 name: "기후소설"
 summary: "한낮의 침수된 도시 거리, 가로등에 묶인 배, 소금 얼룩 벽, 아지랑이 속 옥상 정원을 그려요."
 swatch: ["#ECE7DA", "#A9B8B5", "#5E7F86", "#C4A574", "#3A4246"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b11f5f93"}
 ---

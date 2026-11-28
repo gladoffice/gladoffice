@@ -4,8 +4,6 @@ dimension: style
 name: "Yangzhou eccentrics"
 summary: "Quirky ink plum, bamboo and orchids: wiry dry strokes, blunt wet blots, odd cropping and wide empty paper."
 swatch: ["#F2ECDD", "#2A2A2A", "#8A8A80", "#C77A6A", "#7FA08A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

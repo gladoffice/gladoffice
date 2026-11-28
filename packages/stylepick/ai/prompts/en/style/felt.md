@@ -4,8 +4,6 @@ dimension: style
 name: "Needle felt"
 summary: "Small needle-felted wool figures with fuzzy surfaces, rounded forms and a soft, handmade look."
 swatch: ["#F1EADF", "#C98B6B", "#8BA88E", "#E3C46F", "#6E7E9C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

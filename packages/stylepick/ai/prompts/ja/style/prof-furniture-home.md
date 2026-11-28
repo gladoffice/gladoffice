@@ -4,8 +4,6 @@ dimension: style
 name: "家具と住まい"
 summary: "暖かな日光の部屋と切り抜きの商品画像、温かいニュートラルカラー。カタロググリッドでは名前、寸法、価格を常に示します。"
 swatch: ["#F3F0EA", "#C8A27C", "#3E4A3D", "#D8CFC4", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"324ea006"}
 ---

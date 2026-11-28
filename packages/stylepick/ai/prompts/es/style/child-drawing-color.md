@@ -4,8 +4,6 @@ dimension: style
 name: "Dibujo infantil con lápices de cera"
 summary: "Dibujo infantil con lápices de cera y marcadores: rellenos garabateados con fuerza fuera del contorno, una franja de cielo azul arriba y colores vivos arbitrarios."
 swatch: ["#FFFFFF", "#2F6FE0", "#F2C200", "#E8432E", "#3BAA45"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"5b13e5a1"}
 ---

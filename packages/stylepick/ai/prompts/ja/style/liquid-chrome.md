@@ -4,8 +4,6 @@ dimension: style
 name: "リキッドクローム"
 summary: "鏡のように輝く溶けた金属が水銀のように流れ、波打ち、したたり、はねて、なめらかな流体の形が簡素なスタジオの空を映します。"
 swatch: ["#E9ECF1", "#101216", "#3E5C88", "#8E98A6", "#D9C2A7"]
-winsBack: []
-finish: [chrome]
 tier: full
 source: {"prompt":"86dc95c0"}
 ---

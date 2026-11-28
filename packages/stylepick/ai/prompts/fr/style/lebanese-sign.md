@@ -4,8 +4,6 @@ dimension: style
 name: "Enseignes anciennes de Beyrouth"
 summary: "Enseignes peintes et passées sur un stuc pastel usé, fenêtres à triple arcade et balcons de fer enroulé."
 swatch: ["#EADFC9", "#C97B63", "#7FA6A0", "#2F4858", "#E3B85B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e5d319d0"}
 ---

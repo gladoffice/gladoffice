@@ -4,8 +4,6 @@ dimension: style
 name: "反応拡散パターン"
 summary: "サンゴや動物の毛皮のような、シミュレーションによる迷路状の縞と分裂する斑点で対象のシルエットを埋める構成。"
 swatch: ["#F3EFE7", "#1F3A5F", "#E07A5F", "#0F1A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59f6b7d9"}
 ---

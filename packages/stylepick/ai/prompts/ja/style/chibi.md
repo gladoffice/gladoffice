@@ -4,8 +4,6 @@ dimension: style
 name: "ちびキャラ・SD"
 summary: "すべてを短く丸く、上部の重い形に縮め、太く柔らかな輪郭と明るいベタ塗りで描きます。"
 swatch: ["#FFFFFF", "#2B2B2B", "#FF8FA8", "#7FD3F7", "#FFE066"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"6c22e7b9"}
 ---

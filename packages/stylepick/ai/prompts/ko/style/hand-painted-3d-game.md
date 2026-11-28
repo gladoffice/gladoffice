@@ -4,8 +4,6 @@ dimension: style
 name: "손으로 채색한 3D 게임 아트"
 summary: "두툼하고 과장된 3D 형태에 손으로 그린 텍스처, 그려 넣은 빛과 그림자, 커다란 소품, 따뜻하고 채도 높은 색을 사용해요."
 swatch: ["#F2B84B", "#4FA36B", "#3A6FB0", "#C2553A", "#F5EBD7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7e5fdb06"}
 ---

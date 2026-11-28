@@ -4,8 +4,6 @@ dimension: style
 name: "Sécession viennoise"
 summary: "Feuille d’or en aplat, damiers et spirales carrées dans une grille stricte, de grands champs nus face aux bandes ornées."
 swatch: ["#F4EFE3", "#C9A13B", "#1E1E1E", "#6E7B5A", "#B8B2A3"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0c1b5fb1"}
 ---

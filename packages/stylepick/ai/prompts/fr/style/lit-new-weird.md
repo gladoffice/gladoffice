@@ -4,8 +4,6 @@ dimension: style
 name: "New Weird"
 summary: "Une ville tentaculaire où bâtiments et tissus vivants ont poussé ensemble, à l’encre dense et aux lavis maladifs."
 swatch: ["#2A2620", "#6B7A4A", "#C9C2A8", "#8E3B3B", "#4E5B66"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f05b8e3"}
 ---

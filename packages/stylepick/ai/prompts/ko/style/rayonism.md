@@ -4,8 +4,6 @@ dimension: style
 name: "광선주의"
 summary: "형태를 교차하는 색빛으로 녹이고 어두운 바탕 위 파랑, 노랑, 주황의 조밀한 선으로 표현한 스타일."
 swatch: ["#1E2A3A", "#3C7DC4", "#E8C547", "#D9573A", "#6BB38A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c5710535"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Acrylic pour"
 summary: "Fluid paint poured and tilted across the canvas: glossy flowing bands, round cells and fine lacing, no brushwork."
 swatch: ["#14375E", "#2E8C8A", "#F2E9DC", "#D9A441", "#B23A48"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "光を強調したデジタルアニメ"
 summary: "極端に鮮やかな空、陽光を浴びた高い積雲、レンズフレアとブルーム。すべての縁が光をまといます。"
 swatch: ["#0E3F8C", "#4FA3F0", "#FFFFFF", "#FFD27A", "#FF8A5B"]
-winsBack: [glow, saturation-cap]
-finish: [gradient]
 tier: short
 source: {"prompt":"4a396e01"}
 ---

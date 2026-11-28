@@ -4,8 +4,6 @@ dimension: style
 name: "Tang chuanqi tales"
 summary: "A Tang capital at night behind ward walls, a lantern-lit pavilion, a dagger and a silk letter left behind."
 swatch: ["#1B2238", "#2E3F66", "#B23A2A", "#D4A64A", "#E9DCC0"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

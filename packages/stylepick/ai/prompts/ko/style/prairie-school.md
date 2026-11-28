@@ -4,8 +4,6 @@ dimension: style
 name: "프레리 스쿨 건축"
 summary: "깊은 처마가 있는 길고 낮은 주택에 기하학적 장식 유리 창 띠와 흙빛 벽돌이 평평한 대지에 바짝 붙어요."
 swatch: ["#C7A15A", "#7E8B66", "#6B4A33", "#E9DFC8", "#A23E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a65992db"}
 ---

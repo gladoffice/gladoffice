@@ -4,8 +4,6 @@ dimension: style
 name: "泰国复古包装"
 summary: "二十世纪中叶的标签与铁盒：红、绿、金、米白平涂，卷草边框、圆章和动物吉祥物。"
 swatch: ["#C62F2B", "#1F6B45", "#D6A83A", "#F2E8CF", "#1E2F5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"65f61bf7"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Dibujo animado de contorno grueso"
 summary: "Contornos gruesos y uniformes, colores planos vivos y formas redondeadas y amables que se leen de un vistazo."
 swatch: ["#FFF8E7", "#1A1A1A", "#F24E3E", "#2F7DE1", "#FFC93C"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"ee843f71"}
 ---

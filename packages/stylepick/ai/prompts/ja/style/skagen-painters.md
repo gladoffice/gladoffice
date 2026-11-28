@@ -4,8 +4,6 @@ dimension: style
 name: "スケーエン派"
 summary: "広い浜辺の北欧のブルーアワー。淡い砂の上で、海と空が同じ乳白がかった青に溶け合います。"
 swatch: ["#9DB7D5", "#C9D6E3", "#E8DDC6", "#5E7FA8", "#F2EEE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7953b8d0"}
 ---

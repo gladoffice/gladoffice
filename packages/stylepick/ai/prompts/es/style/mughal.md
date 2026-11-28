@@ -4,8 +4,6 @@ dimension: style
 name: "Miniatura mogola"
 summary: "Acuarela opaca de gran finura, espacio plano e inclinado y colores de joyas, enmarcados por líneas trazadas con regla y una ancha cenefa floral dorada."
 swatch: ["#26619C", "#D9472B", "#C9A04A", "#3D8C5A", "#F2E9D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"edee51fe"}
 ---

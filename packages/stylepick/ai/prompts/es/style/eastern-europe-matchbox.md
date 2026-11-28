@@ -4,8 +4,6 @@ dimension: style
 name: "Etiquetas de cajas de fósforos de Europa del Este"
 summary: "Etiquetas diminutas de mediados del siglo XX impresas en dos o tres tintas planas: un pictograma ingenioso, un borde fino y un ligero desajuste de registro."
 swatch: ["#F1E7CF", "#D2382A", "#1F5BA8", "#1C1C1C", "#E8B42C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1cffcfa0"}
 ---

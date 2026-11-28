@@ -4,8 +4,6 @@ dimension: style
 name: "トーナリズム"
 summary: "夕暮れの霧の風景を、1つの柔らかな主調色で覆い、低いコントラストとぼけた縁で描きます。"
 swatch: ["#5C6658", "#8A8F7A", "#B9B49A", "#3E4038", "#C7B98F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2489bc52"}
 ---

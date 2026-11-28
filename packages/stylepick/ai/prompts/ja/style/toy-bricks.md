@@ -4,8 +4,6 @@ dimension: style
 name: "おもちゃのブロック"
 summary: "主題をプラスチックのブロックで作り、上面の突起、原色、おもちゃ写真の浅い被写界深度を見せます。"
 swatch: ["#F4F4F2", "#D7261E", "#F6C21A", "#1F5FB4", "#2E8B3E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"92af88a2"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Casas criollas con lambrequines"
 summary: "Casas isleñas de madera con galerías profundas, calados como encaje en los aleros, pintura blanca y pastel y techos de chapa ondulada."
 swatch: ["#F7F4EC", "#9CCFC4", "#F0B9A8", "#5F8F4E", "#B8473A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"50ea7aaa"}
 ---

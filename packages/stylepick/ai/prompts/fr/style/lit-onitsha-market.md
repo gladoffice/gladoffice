@@ -4,8 +4,6 @@ dimension: style
 name: "Littérature du marché d’Onitsha"
 summary: "Des piles de brochures bon marché des années 1950-60 sur un étal ensoleillé, couvertures bichromes vives et encre inégale."
 swatch: ["#F0E3C2", "#E2462B", "#F2B92E", "#2E6B4E", "#1C1A18"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"60a177ef"}
 ---

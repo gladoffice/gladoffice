@@ -4,8 +4,6 @@ dimension: style
 name: "스와힐리 조각문"
 summary: "흰 산호석 벽에 짙은 경재로 만든 묵직한 문을 두고, 연꽃·사슬·물고기 비늘 무늬를 깊게 새긴 띠와 황동 장식 못을 더해요."
 swatch: ["#3B2416", "#6B4226", "#B8893A", "#EDE6D6", "#8C8478"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"b25de491"}
 ---

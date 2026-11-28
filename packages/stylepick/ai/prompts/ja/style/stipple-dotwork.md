@@ -4,8 +4,6 @@ dimension: style
 name: "ペンによる点描"
 summary: "白い紙に黒いインクの点だけで明暗を作り、影では密に、光の中では紙の白が現れるまで疎にします。"
 swatch: ["#FFFFFF", "#111111", "#6B6B6B", "#BDBDBD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b1e2c4e5"}
 ---

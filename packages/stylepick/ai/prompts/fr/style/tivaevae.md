@@ -4,8 +4,6 @@ dimension: style
 name: "Tīvaevae en appliqué des îles Cook"
 summary: "Courtepointes cousues main : grandes fleurs et lianes symétriques découpées dans un seul tissu vif, sur un fond uni contrasté."
 swatch: ["#D7262E", "#FFF4E0", "#F2B705", "#1F7A4D", "#E46AA5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee5310bd"}
 ---

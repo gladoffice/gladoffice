@@ -4,8 +4,6 @@ dimension: style
 name: "Maison de thé"
 summary: "Natures mortes de terre cuite et de porcelaine, feuilles sèches et infusées sur bois sombre, vert thé, céladon et brun torréfié, larges marges calmes."
 swatch: ["#EFEAE0", "#7C8B5B", "#5B4636", "#A9C1B4", "#2E2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"89217bb7"}
 ---

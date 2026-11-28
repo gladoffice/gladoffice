@@ -4,8 +4,6 @@ dimension: style
 name: "Kabyle enamelled silver"
 summary: "Bright silver with cloisonné enamel in cobalt, green and yellow, set with domed red coral."
 swatch: ["#C4C6C8", "#2A6FB0", "#3A9A55", "#E6C23A", "#C8443A"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

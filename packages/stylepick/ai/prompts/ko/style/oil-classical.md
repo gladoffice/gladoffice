@@ -4,8 +4,6 @@ dimension: style
 name: "고전 글레이징 유화"
 summary: "얇은 글레이즈, 매끄러운 전환, 따뜻한 바니시 광채로 옛 거장들의 방식을 표현해요."
 swatch: ["#EFE3C8", "#2A2118", "#8B5A2B", "#5E6B4E", "#B08D57"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"163d73b9"}
 ---

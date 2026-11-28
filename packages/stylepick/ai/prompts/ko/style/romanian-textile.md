@@ -4,8 +4,6 @@ dimension: style
 name: "루마니아 민속 자수"
 summary: "흰 리넨 위의 촘촘한 빨강과 검정 자수. 계단형 마름모, 별, 양식화한 꽃이 넓고 좁은 띠를 이루는 무늬."
 swatch: ["#F4F0E6", "#B5202E", "#1A1A1A", "#C9A44C", "#2E4A7D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b0af262b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "泼彩"
 summary: "石青石绿泼入墨中，洇成柔软色团，几根细墨线定形。"
 swatch: ["#F3EEE2", "#1F4E8C", "#2E8B6E", "#15202A", "#C23B22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"91156796"}
 ---

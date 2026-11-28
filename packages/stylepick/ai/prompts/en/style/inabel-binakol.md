@@ -4,8 +4,6 @@ dimension: style
 name: "Inabel binakol weave"
 summary: "Handloomed cotton in concentric squares and zigzags that seem to spin, indigo or red on white."
 swatch: ["#F3F0E8", "#1E3566", "#B3262E", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

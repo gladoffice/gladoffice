@@ -4,8 +4,6 @@ dimension: style
 name: "Excéntricos de Yangzhou"
 summary: "Ciruelos, bambúes y orquídeas a tinta de aire peculiar: trazos secos y tensos, manchas húmedas y contundentes, recortes extraños y amplios vacíos."
 swatch: ["#F2ECDD", "#2A2A2A", "#8A8A80", "#C77A6A", "#7FA08A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e4e1734d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "中国のシニアの挨拶画像"
 summary: "中国のシニアが送り合う挨拶画像です。きらめくバラとハス、金の輝き、虹色グラデーション、星形フレア、発光する切り抜きレイヤーで表します。"
 swatch: ["#E8173A", "#FFD23F", "#FF6FB5", "#2EC4F6", "#7A1FA2"]
-winsBack: [glow, saturation-cap]
-finish: [metallic, gradient]
 tier: short
 source: {"prompt":"a62e18bf"}
 ---

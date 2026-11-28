@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture gond"
 summary: "Animaux et arbres plats aux couleurs vives, chacun rempli d’une seule marque répétée, sur fond crème uni."
 swatch: ["#F4EBD9", "#E2462B", "#F2B705", "#1E8C6E", "#1C4E9A"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"25a1e486"}
 ---

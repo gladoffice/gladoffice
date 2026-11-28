@@ -123,14 +123,12 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
   }
 
   // Stimulus plan ↔ catalogue (IMAGES.md, design SPEC 3.2).
-  const themes = j<{ themes: Named[] }>('themes.json').themes.map((t) => t.id)
   const plan = readJson<PlanItem[]>('stimuli/plan.json', root)
   for (const id of duplicates(plan.map((p) => p.id))) err('stimuli/plan.json', `duplicate id ${id}`)
   for (const p of plan) {
     const w = `stimuli/plan.json ${p.id}`
     const s = styleById.get(p.style)
     if (p.id !== `${p.style}--${p.theme}`) err(w, 'id must be <style>--<theme>')
-    if (!themes.includes(p.theme)) err(w, `unknown theme ${p.theme}`)
     if (!s) err(w, `unknown style ${p.style}`)
     else {
       if (!s.stimulus) err(w, `style ${p.style} is not marked stimulus: true`)
@@ -141,7 +139,9 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
     if (p.file !== `public/design/stimuli/img/${p.id}.webp`)
       err(w, 'file must be public/design/stimuli/img/<id>.webp')
   }
+  // every stimulus style has a row for each theme the plan uses (still and scene)
   const planned = new Set(plan.map((p) => p.id))
+  const themes = new Set(plan.map((p) => p.theme))
   for (const s of styles.filter((x) => x.stimulus)) {
     for (const t of themes) {
       if (!planned.has(`${s.id}--${t}`)) err(`stimuli/plan.json`, `missing ${s.id}--${t}`)
@@ -165,31 +165,10 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
       if (!iso.has(r)) err(w, `region ${r} is not an ISO 3166-1 alpha-2 code`)
   }
 
-  // Voices, compat, schemes, shapes.
-  const voices = j<{ voices: Named[] }>('voices.json').voices.map((v) => v.id)
-  const compat = j<{
-    voices: string[]
-    families: Record<string, Record<string, number>>
-    overrides: Record<string, Record<string, number>>
-  }>('compat.json')
-  if (JSON.stringify(compat.voices) !== JSON.stringify(voices))
-    err(d('compat.json'), 'voices must match voices.json in order')
-  for (const [f, row] of Object.entries(compat.families)) {
-    if (!families.includes(f)) err(d('compat.json'), `unknown family ${f}`)
-    for (const v of Object.keys(row))
-      if (!voices.includes(v)) err(d('compat.json'), `${f}: unknown voice ${v}`)
-  }
-  for (const f of families)
-    if (!(f in compat.families)) err(d('compat.json'), `family ${f} has no row`)
-  for (const [s, row] of Object.entries(compat.overrides)) {
-    if (!styleById.has(s)) err(d('compat.json'), `override for unknown style ${s}`)
-    for (const v of Object.keys(row))
-      if (!voices.includes(v)) err(d('compat.json'), `${s}: unknown voice ${v}`)
-  }
-
+  // Colour schemes and shapes.
   const color = j<
     { schemes: (Named & { affinity?: Record<string, number> })[] } & Record<
-      'tones' | 'hues' | 'neutrals' | 'substrates' | 'inks' | 'inkPairs' | 'inkTrios' | 'finishes',
+      'tones' | 'hues' | 'neutrals' | 'substrates' | 'inks' | 'inkPairs' | 'inkTrios',
       Named[]
     >
   >('color.json')
@@ -219,37 +198,14 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
     ink: color.inks.map((x) => x.id),
     inkPair: color.inkPairs.map((x) => x.id),
     inkTrio: color.inkTrios.map((x) => x.id),
-    finish: color.finishes.map((x) => x.id),
     family: families,
     paletteCategory: j<{ categories: Named[] }>('palettes.json').categories.map((x) => x.id),
-    voice: j<{ voices: Named[] }>('voices.json').voices.map((x) => x.id),
   }
   for (const [list, ids] of Object.entries(lists))
     for (const id of ids)
       for (const lang of LANGS)
         if (!names[list]?.[id]?.[lang]?.trim())
           err(d('names.json'), `${list} ${id}: no ${lang} name`)
-
-  // Quiz copy (content.json): every text field in every language.
-  type Copy = Record<string, unknown>
-  for (const set of j<{ sets: Copy[] }>('content.json').sets)
-    for (const key of [
-      'name',
-      'brand',
-      'title',
-      'subtitle',
-      'buttons',
-      'nav',
-      'card',
-      'list',
-      'listMeta',
-      'poster',
-      'footer',
-      'doc',
-    ])
-      for (const lang of LANGS)
-        if (!(set[key] as Copy | undefined)?.[lang])
-          err(d('content.json'), `${String(set.id)}.${key}: no ${lang} text`)
 
   checkFragments(root, issues, styleById, opts)
   // Every catalogue style has a fragment in every language (M7; B24: no silent English fallback).

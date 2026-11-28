@@ -4,8 +4,6 @@ dimension: style
 name: "ピーニャ布の刺繍"
 summary: "透ける象牙色のパイナップル繊維の布に、白地に白の花刺繍と透かし格子を施し、光にかざすと重さを感じさせません。"
 swatch: ["#F4EEDF", "#E3D7BC", "#FFFFFF", "#B9A98A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"78db6422"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Late-1990s console 3D"
 summary: "Low-resolution textures warping across jittery polygons, with dithering and distance fog, like late-1990s home console games."
 swatch: ["#5A6470", "#8C8F7A", "#A65E3C", "#2F3D52", "#C9C2A8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

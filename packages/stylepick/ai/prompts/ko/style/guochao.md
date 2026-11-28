@@ -4,8 +4,6 @@ dimension: style
 name: "궈차오"
 summary: "중국 전통 문양을 채도 높은 빨강·비취색·노랑의 대담한 평면 그래픽으로 다시 그려 스트리트웨어 포스터처럼 배치해요."
 swatch: ["#C8102E", "#1F7A6B", "#F2B705", "#1A1A1A", "#F4EFE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"47ef8576"}
 ---

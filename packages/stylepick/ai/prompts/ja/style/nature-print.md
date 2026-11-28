@@ -4,8 +4,6 @@ dimension: style
 name: "植物の直接印刷"
 summary: "本物の葉や植物にインクをつけて紙に押し当て、すべての葉脈と縁を1〜2色の穏やかなインクで写し取ります。"
 swatch: ["#F4F0E6", "#2F4A35", "#6E7F4E", "#A89A74", "#7A3B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0a0fd28e"}
 ---

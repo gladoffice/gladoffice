@@ -4,8 +4,6 @@ dimension: style
 name: "저주받은 이미지"
 summary: "평범한 장면 어딘가가 은근히 이상한 아마추어의 서툰 플래시 사진이에요. 이상한 프레이밍, 엉뚱한 곳의 물체, 뒤편의 새까만 어둠으로 표현해요."
 swatch: ["#0A0A0A", "#E6DFC8", "#9A8D62", "#56633A", "#B5482C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dcbf06c1"}
 ---

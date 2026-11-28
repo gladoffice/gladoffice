@@ -4,8 +4,6 @@ dimension: style
 name: "Case obus musgum"
 summary: "Hautes cases d’argile en forme d’obus, côtelées de nervures en V renversé, ocre pâle sous une lumière plate et claire."
 swatch: ["#D8B07A", "#B07A45", "#EFE3CC", "#7FA7C9"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"3b39a3de"}
 ---

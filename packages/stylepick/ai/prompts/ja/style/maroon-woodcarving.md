@@ -4,8 +4,6 @@ dimension: style
 name: "マルーンの木彫"
 summary: "パドル、腰掛け、板に、左右対称に組み合うリボンを浅浮き彫りで刻み、赤、黄、白、黒で塗って真鍮の鋲を添えます。"
 swatch: ["#C2311F", "#E8B923", "#F4EFE4", "#1C1A17", "#8A5A34"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bead263f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Kiwiana"
 summary: "Le kitsch néo-zélandais du milieu du siècle : coquille de pāua, fleurs de pōhutukawa, fougères, tongs et cabanons de plage en impression rétro."
 swatch: ["#C8312B", "#2E8C8A", "#F2E2B8", "#3C5A3A", "#4A6FA5"]
-winsBack: []
-finish: [matte, iridescent]
 tier: short
 source: {"prompt":"bec933bc"}
 ---

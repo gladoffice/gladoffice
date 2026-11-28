@@ -4,8 +4,6 @@ dimension: style
 name: "Manga en blanco y negro"
 summary: "Líneas de tinta nítidas, puntos de trama y líneas de velocidad, con un encuadre dramático de viñeta."
 swatch: ["#FAFAF7", "#111111", "#8A8A8A", "#C9C9C9"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 source: {"prompt":"fcd55173"}
 ---

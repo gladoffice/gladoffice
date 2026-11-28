@@ -4,8 +4,6 @@ dimension: style
 name: "Zhostovo tray painting"
 summary: "Lush bouquets of roses and peonies painted in layers on glossy black lacquered metal, framed by a fine gold border."
 swatch: ["#0E0E10", "#C2273A", "#F2E6D5", "#3E7A3C", "#C9A44A"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

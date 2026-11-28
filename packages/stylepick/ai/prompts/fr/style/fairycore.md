@@ -4,8 +4,6 @@ dimension: style
 name: "Fairycore"
 summary: "Des fleurs couvertes de rosée à l’échelle d’une petite créature, particules lumineuses et brume pastel à contre-jour."
 swatch: ["#F6E9F2", "#D9C6EA", "#BFE3D0", "#F7D6C9", "#FFF8E1"]
-winsBack: [glow]
-finish: [iridescent]
 tier: short
 source: {"prompt":"6279fc3c"}
 ---

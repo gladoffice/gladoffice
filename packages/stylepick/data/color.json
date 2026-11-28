@@ -168,7 +168,6 @@
       "always": true
     }
   ],
-  "schemeRound": "第4轮显示9张：from-image、from-style、curated三种来源必出；其余13种按affinity与当前气质画像的点积排序取前5；再加1个意外位。‘换一组’显示剩下的。",
   "tones": [
     {
       "id": "pastel",
@@ -283,7 +282,6 @@
       "energy": 5
     }
   ],
-  "toneRound": "全彩结构的第5轮显示全部8种色调，用当前结构和插图主色的色相。限色结构的第5轮改为选纸与墨（见inkRound）；精选配色的第5轮改为挑精选配色；from-image和from-style跳过第5、6轮。",
   "hues": [
     {
       "id": "red",
@@ -402,7 +400,6 @@
       ]
     }
   ],
-  "hueRound": "全彩结构的第6轮显示6张：3个取插图主色附近的色相，1个互补，1个换中性色冷暖的变体，1个意外位；中性色在候选之间交错。画像页提供连续色环微调（0–360°）。",
   "attribution": "substrates里的中性白、冷灰、浅米，以及inks、inkPairs的色值，取自yanliudesign/mono-color-skill的design-system/colors.json（MIT License, Copyright (c) 2026 Yan Liu），仓库NOTICE和README致谢中注明；只用色值，不用它的任何图片（它的examples图片不在MIT授权内）。牛皮纸、黑卡纸和inkTrios（含其中的cmyk组）为本项目自定的通用近似值，不对应任何品牌油墨。",
   "substrates": [
     {
@@ -593,55 +590,6 @@
       ]
     }
   ],
-  "inkRound": "限色结构的第5轮选纸与墨，第6轮跳过。mono-ink和duo-ink：从对应清单挑6个（3个与插图主色相近，2个形成对比，1个意外位），纸色在候选之间交错。tri-ink：显示全部4组。bw：只选纸，显示全部5种纸色（黑卡纸上为反白）。",
-  "inkRules": [
-    "纸色不算颜色；同一种墨的深浅和网点密度不算新颜色；两墨重叠处用mix-blend-mode: multiply叠印，叠出的深色不算新墨",
-    "先给每种墨定职责：主墨承担插图和标题，副墨只用于日期、标注或一个被选中的物件",
-    "始终露出纸色，不能把整页染成一层数码单色",
-    "墨色太浅时正文改用炭黑（inks里lightInk为true的墨，或inkPairs里lightInkIndex指向的那一种）；黑卡纸上的正文用最亮的一种墨或纸白"
-  ],
-  "imageFilters": "黑白用filter: grayscale(1) contrast(…)；单墨、双墨、三色用内联SVG滤镜（feColorMatrix转灰度，再接feComponentTransfer做渐变映射）把插图明暗映射到“纸色到墨色”。其余结构插图保持原色。",
-  "finishes": [
-    {
-      "id": "matte",
-      "zh": "哑光平涂",
-      "en": "Matte",
-      "default": true,
-      "css": "纯色填充"
-    },
-    {
-      "id": "metallic",
-      "zh": "金属（金、银、铜）",
-      "en": "Metallic",
-      "css": "多段线性渐变模拟反光，加1 px高光描边；只用于标题、分隔线和小面积装饰，不用于正文"
-    },
-    {
-      "id": "chrome",
-      "zh": "镀铬",
-      "en": "Chrome",
-      "css": "高对比的多段渐变加环境反射色；只用于标题和图形"
-    },
-    {
-      "id": "iridescent",
-      "zh": "镭射幻彩",
-      "en": "Iridescent",
-      "css": "conic-gradient色相循环，低不透明度叠在浅色面上"
-    },
-    {
-      "id": "fluorescent",
-      "zh": "荧光",
-      "en": "Fluorescent",
-      "css": "使用neon色调或荧光墨；深底或黑卡纸上效果最好"
-    },
-    {
-      "id": "gradient",
-      "zh": "渐变",
-      "en": "Gradient",
-      "css": "两到三个相邻色的平滑渐变或弥散渐变（mesh）；赢回默认禁令里与渐变相关的项"
-    }
-  ],
-  "finishRule": "质感不在测验中提问：取所选风格片段front matter的finish（默认matte），画像页可以开关。",
-  "modes": "产物同时输出浅色和深色两套token。默认模式：气质luminance ≤ −1或结构为drenched且主色L < 0.4时为深色，否则浅色；画像页可改。深色模式底色L 0.15–0.22、带少量色相，不用纯黑。",
   "derived": [
     "语义色：成功145°、警告75°、错误25°、信息250°，明度和彩度取当前色调的范围，并保证与底色的对比度",
     "图表配色：分类色6–8个，从主色起在OKLCH色相上等距取，L交错以便区分；顺序色7级（单色相由浅到深）；发散色7级（主色到互补色，中间为中性）",

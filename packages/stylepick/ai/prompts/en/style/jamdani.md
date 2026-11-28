@@ -4,8 +4,6 @@ dimension: style
 name: "Jamdani muslin"
 summary: "Sheer handloom muslin with small flowers and diagonal vines woven in, floating on a translucent white, grey or pale indigo ground."
 swatch: ["#F2F0EA", "#C9CED6", "#3F4D73", "#B9A06A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "X光片"
 summary: "黑底上半透明的白色结构：看得见物体内部，越致密越亮。"
 swatch: ["#0C0F12", "#3E4A52", "#9FB0BA", "#E8EEF2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"da49f789"}
 ---

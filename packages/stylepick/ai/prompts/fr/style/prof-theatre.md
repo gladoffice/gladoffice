@@ -4,8 +4,6 @@ dimension: style
 name: "Théâtre et spectacle vivant"
 summary: "Une flaque de lumière dans le noir, une seule image forte par création, une saison rangée comme un calendrier."
 swatch: ["#121014", "#7C1C2B", "#EDE4D3", "#D8B45C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7b84a1a1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Services funéraires"
 summary: "Pierre pâle et ardoise, nature au repos, un serif calme pour les noms et des informations claires sur les étapes et les prix."
 swatch: ["#F2F0EC", "#5E6B66", "#2F3437", "#A89F91", "#C9D1CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"752ef040"}
 ---

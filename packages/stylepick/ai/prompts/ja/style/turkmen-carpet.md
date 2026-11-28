@@ -4,8 +4,6 @@ dimension: style
 name: "トルクメン絨毯"
 summary: "深い茜色の地に八角形のギュル文様を列状に繰り返し、濃紺、象牙色、黒に近い色を合わせます。"
 swatch: ["#7E1A1C", "#A8322D", "#1C2440", "#EDE3CF", "#2B1E1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1b494437"}
 ---

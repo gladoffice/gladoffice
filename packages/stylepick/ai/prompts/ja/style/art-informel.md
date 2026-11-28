@@ -4,8 +4,6 @@ dimension: style
 name: "アンフォルメル"
 summary: "砂や石膏を混ぜた厚い絵具を削り、固い層にして、暗い土色で身振りの痕跡を残す無定形の物質にします。"
 swatch: ["#2E2A26", "#6B5A48", "#A39A88", "#C7B07A", "#8A3A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b1bc894c"}
 ---

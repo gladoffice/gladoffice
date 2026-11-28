@@ -4,8 +4,6 @@ dimension: style
 name: "Russian Silver Age"
 summary: "A pale white night over granite embankments, a candlelit cabaret cellar and Art Nouveau mirrors."
 swatch: ["#D9DCDF", "#8E949B", "#C79A9A", "#2A2A2E", "#B8A67A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

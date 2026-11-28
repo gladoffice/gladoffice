@@ -4,8 +4,6 @@ dimension: style
 name: "西班牙摩尔式光泽陶"
 summary: "奶白锡釉陶盘上以金铜色光泽彩为主，点缀少量钴蓝：葡萄叶、点纹底、同心圆带。"
 swatch: ["#F1E9D6", "#B07A2A", "#8A5520", "#24438A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"aee65acc"}
 ---

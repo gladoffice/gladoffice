@@ -4,8 +4,6 @@ dimension: style
 name: "École du Danube"
 summary: "Une forêt sauvage et dense de sapins chargés de mousse et de branches tordues, sombre contre un ciel de couchant lumineux."
 swatch: ["#2B3A2A", "#5B6E3A", "#C98A3E", "#E8B45A", "#3A2E28"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cca55b7a"}
 ---

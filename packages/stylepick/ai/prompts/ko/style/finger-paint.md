@@ -4,8 +4,6 @@ dimension: style
 name: "손가락 그림"
 summary: "걸쭉한 포스터 물감을 손가락으로 밀어 그려요. 지문 점, 문질러 만든 소용돌이, 원색, 흔들리는 형태가 특징이에요."
 swatch: ["#FAF7F0", "#E63B2E", "#F7C531", "#2B6CC4", "#3FA34D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f54a38d"}
 ---

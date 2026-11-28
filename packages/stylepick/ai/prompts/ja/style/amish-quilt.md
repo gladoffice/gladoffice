@@ -4,8 +4,6 @@ dimension: style
 name: "アーミッシュキルト"
 summary: "黒地に深い宝石色の無地のウールや綿を大きなブロックで配し、細かく密な手縫いのキルティングでつなぎます。"
 swatch: ["#1C1A1E", "#5B2A4E", "#1F5E63", "#7A1F2B", "#4F5F2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4ca6bb28"}
 ---

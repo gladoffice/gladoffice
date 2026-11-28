@@ -4,8 +4,6 @@ dimension: style
 name: "직광 플래시 스냅"
 summary: "카메라의 강한 직광 플래시, 단단한 그림자, 어두운 배경으로 밤 외출의 활기를 담아요."
 swatch: ["#0E0E10", "#F5F2EC", "#D9382E", "#E8C547", "#6A6A70"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 source: {"prompt":"5367628c"}
 ---

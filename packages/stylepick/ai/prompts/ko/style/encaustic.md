@@ -4,8 +4,6 @@ dimension: style
 name: "엔카우스틱"
 summary: "뜨거운 유색 밀랍을 나무 위에 반투명 층으로 녹여 붙여요. 부드럽게 빛나는 깊이, 긁어낸 선, 가장자리에 고인 밀랍이 특징이에요."
 swatch: ["#E9D9B5", "#C46A3A", "#5E7C6B", "#2F3B4A", "#D8B44A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f6dc66bd"}
 ---

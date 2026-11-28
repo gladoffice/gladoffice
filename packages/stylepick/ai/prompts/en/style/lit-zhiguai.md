@@ -4,8 +4,6 @@ dimension: style
 name: "Chinese strange tales"
 summary: "Moonlit wilderness, an abandoned courtyard, one paper lantern and a fox in the grass: a quiet, uncanny night."
 swatch: ["#1C1F24", "#3E4A4C", "#C9B98F", "#B8432F", "#E6DFC8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

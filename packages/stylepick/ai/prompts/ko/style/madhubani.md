@@ -4,8 +4,6 @@ dimension: style
 name: "마두바니 회화"
 summary: "이중 윤곽선 안을 가는 해칭으로 채우고 물고기, 새, 덩굴로 모든 공간을 메워요."
 swatch: ["#F4E6C8", "#1E1A16", "#C8402E", "#2E6E4E", "#E5A93B"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"77a176d3"}
 ---

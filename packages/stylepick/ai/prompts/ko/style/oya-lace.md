@@ -4,8 +4,6 @@ dimension: style
 name: "오야 바늘 레이스"
 summary: "작은 비단 매듭 꽃이 무지 면 스카프 가장자리에서 도드라져 줄지어 있어요."
 swatch: ["#F4EFE6", "#D94B6A", "#F2B134", "#3F8F5A", "#6A4FA3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"da915272"}
 ---

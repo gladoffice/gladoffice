@@ -4,8 +4,6 @@ dimension: style
 name: "박 조각"
 summary: "반으로 가른 박에 기하학적 로제트, 지그재그, 새를 긁거나 태워 새겨요. 꿀빛 노란 껍질 위에 어두운 선이 보여요."
 swatch: ["#D9A441", "#8A5A2B", "#3B2414", "#EFD9A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"55efa9f6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Kiwiana"
 summary: "Mid-century New Zealand kitsch: pāua shell, pōhutukawa blossom, fern fronds, jandals and beach huts in cheerful retro print."
 swatch: ["#C8312B", "#2E8C8A", "#F2E2B8", "#3C5A3A", "#4A6FA5"]
-winsBack: []
-finish: [matte, iridescent]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Théâtre de l’absurde"
 summary: "Un plateau nu, une route de campagne et un arbre sans feuilles sous une lumière plate, imperturbable et immobile."
 swatch: ["#D9D4C7", "#A9A496", "#6E6A60", "#2F2E2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b8d66446"}
 ---

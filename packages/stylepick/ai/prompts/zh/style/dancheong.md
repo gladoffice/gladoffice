@@ -4,8 +4,6 @@ dimension: style
 name: "丹青纹样"
 summary: "韩国建筑彩画：青绿底上对称排列的程式化花纹，朱红、土黄，由浅到深分级。"
 swatch: ["#2A8C7A", "#C8372D", "#E2A93B", "#23477A", "#F2EEE4"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"dd80c517"}
 ---

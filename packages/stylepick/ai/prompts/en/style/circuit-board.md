@@ -4,8 +4,6 @@ dimension: style
 name: "Circuit-board graphics"
 summary: "The subject traced as copper paths on a green board, straight runs with 45-degree bends, ending in round pads."
 swatch: ["#0F5132", "#1E7A4C", "#C8A25A", "#E8E4D8", "#2B2B2B"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

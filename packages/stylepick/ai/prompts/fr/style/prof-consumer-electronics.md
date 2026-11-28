@@ -4,8 +4,6 @@ dimension: style
 name: "Électronique grand public"
 summary: "Un seul produit sur fond continu, reflets précis sur verre et métal, typographie minimale et grandes caractéristiques chiffrées, un argument par écran."
 swatch: ["#F5F5F7", "#1D1D1F", "#8E9196", "#2F6FED"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9cbbe5e3"}
 ---

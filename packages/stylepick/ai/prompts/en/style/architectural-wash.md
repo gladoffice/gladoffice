@@ -4,8 +4,6 @@ dimension: style
 name: "Architectural wash rendering"
 summary: "Precise ink elevations with shadows cast at 45 degrees and built from graded transparent washes, on cream paper."
 swatch: ["#F1ECDF", "#2E2B28", "#8D8A84", "#C6C0B4", "#A9B6BE"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

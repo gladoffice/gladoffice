@@ -4,8 +4,6 @@ dimension: style
 name: "Impresión en papel lokta"
 summary: "Papel artesanal rugoso de fibras de corteza, con fibras visibles y bordes barbados, impreso con bloques en una o dos tintas sobre hojas teñidas."
 swatch: ["#EFE6D2", "#D9661F", "#B0235F", "#2C3E73", "#5B4A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"66cb361f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Dibujo lineal de manual de instrucciones"
 summary: "Contornos uniformes sin sombreado, objetos simplificados y una flecha gruesa que muestra cada paso sobre blanco."
 swatch: ["#FCFCFA", "#222222", "#D6D6D2", "#F2A93B"]
-winsBack: ["svg-illustration"]
-finish: [matte]
 tier: short
 source: {"prompt":"2cf0ff40"}
 ---

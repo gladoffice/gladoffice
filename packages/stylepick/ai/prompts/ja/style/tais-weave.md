@@ -4,8 +4,6 @@ dimension: style
 name: "ティモールのタイス織"
 summary: "腰機で織った綿布に赤、藍、黒の長い縞を通し、鉤形とひし形の細い絣帯を挟みます。"
 swatch: ["#8B2323", "#1F2A4D", "#141414", "#EDE4D0", "#C58A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b9c69ec7"}
 ---

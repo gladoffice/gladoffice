@@ -4,8 +4,6 @@ dimension: style
 name: "ビドリウェア"
 summary: "マットな漆黒の金属に明るい銀線と銀板を象嵌し、ケシの花枝、蔓、山形の帯を描きます。"
 swatch: ["#1A1A1C", "#2C2C30", "#D9D9DC", "#A9A9AE"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"1e21f28b"}
 ---

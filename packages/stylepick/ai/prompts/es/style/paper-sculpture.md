@@ -4,8 +4,6 @@ dimension: style
 name: "Escultura de papel blanco"
 summary: "Papel blanco marcado, curvado y plegado en bajorrelieve, definido por completo por luz rasante y sombras."
 swatch: ["#FAFAF7", "#E9E7E1", "#C9C6BE", "#8F8C86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee5e0098"}
 ---

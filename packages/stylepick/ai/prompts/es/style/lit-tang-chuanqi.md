@@ -4,8 +4,6 @@ dimension: style
 name: "Relatos chuanqi de la dinastía Tang"
 summary: "Una capital Tang de noche tras los muros de sus barrios, un pabellón iluminado por faroles, una daga y una carta de seda abandonadas."
 swatch: ["#1B2238", "#2E3F66", "#B23A2A", "#D4A64A", "#E9DCC0"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"565b1050"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Industria automotriz"
 summary: "Estudios oscuros, largos reflejos sobre metal pintado y líneas de movimiento fluidas, con un color de marca profundo."
 swatch: ["#0D0F12", "#2B2F36", "#C9CDD2", "#B0161E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"b79ade81"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Minimalismo"
 summary: "De una a tres formas geométricas precisas o unidades idénticas repetidas, color plano, materiales industriales y un enorme espacio vacío."
 swatch: ["#F4F3EF", "#1E1E1E", "#9A9A96", "#B9B4A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0b443c6e"}
 ---

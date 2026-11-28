@@ -4,8 +4,6 @@ dimension: style
 name: "墨西哥手绘街招"
 summary: "直接画在白灰墙上的亮漆招牌：黑线勾边的商品插画，带错位投影的空白招牌底板。"
 swatch: ["#F4F1E8", "#D7261E", "#F6C21C", "#1F5FAE", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c7d8d073"}
 ---

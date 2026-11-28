@@ -4,8 +4,6 @@ dimension: style
 name: "Bohème"
 summary: "Tapis superposés, macramé, rotin, terre cuite et herbes séchées en rouille chaude, sable et olive."
 swatch: ["#B6542E", "#E3CBA8", "#7A7A45", "#F3EBDD", "#5B3A29"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1b8b788a"}
 ---

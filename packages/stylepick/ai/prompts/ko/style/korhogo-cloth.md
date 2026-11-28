@@ -4,8 +4,6 @@ dimension: style
 name: "코로고 채색 천"
 summary: "염색하지 않은 띠 직조 면에 검갈색 동물 실루엣을 손으로 줄지어 그리고 해칭 채움과 점 테두리를 넣은 표현."
 swatch: ["#E9DFC8", "#2A211B", "#6E4A2E", "#B39A74"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8298a5b1"}
 ---

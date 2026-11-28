@@ -4,8 +4,6 @@ dimension: style
 name: "Conseil en stratégie"
 summary: "Bleu marine, blanc et un accent vif, avec des graphiques nets qui donnent la conclusion avant le détail."
 swatch: ["#FFFFFF", "#14284B", "#E4572E", "#6B7480", "#E9ECF0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b4dc899c"}
 ---

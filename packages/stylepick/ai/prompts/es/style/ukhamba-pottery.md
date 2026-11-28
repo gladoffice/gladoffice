@@ -4,8 +4,6 @@ dimension: style
 name: "Cerámica ukhamba"
 summary: "Vasijas redondas hechas con rollos de arcilla, bruñidas y ennegrecidas con humo hasta obtener un brillo de grafito, con grupos de puntos en relieve o chevrones incisos en el hombro."
 swatch: ["#1E1C1A", "#3A3632", "#6B6560", "#B9A68C", "#D8CFC0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2ebf583d"}
 ---

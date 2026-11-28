@@ -4,8 +4,6 @@ dimension: style
 name: "Figura de caja sorpresa"
 summary: "Objetos como figuras coleccionables de vinilo blando mate, sobre peanas en una vitrina acrílica, fotografiados como productos con cajas de luz."
 swatch: ["#F3EEE8", "#F6B7C4", "#9BD3E0", "#FFE08A", "#B9A7E6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"df371d3e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Kikoi rayé"
 summary: "Un coton tissé à la main de la côte : champ uni bordé de bandes de rayures inégales, franges torsadées aux extrémités."
 swatch: ["#F4EFE3", "#2C6E9B", "#E07A5F", "#D9C29C", "#1E3D59"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fdfb0c3b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Beauty and cosmetics"
 summary: "Soft blush and nude palettes, glossy product textures in close-up and airy, calm layouts."
 swatch: ["#FBF4F0", "#EAC7C0", "#C98B7A", "#3B2A2A", "#F5E6DA"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

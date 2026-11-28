@@ -4,8 +4,6 @@ dimension: style
 name: "줄루 비즈 공예"
 summary: "흰 바탕 위에 작은 유리구슬로 평평한 패널을 만들고 날카로운 삼각형, 마름모, 줄무늬를 밝은 색면으로 넣어요."
 swatch: ["#F7F6F2", "#D62828", "#1D3557", "#F4A261", "#2A9D8F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"adfb0abc"}
 ---

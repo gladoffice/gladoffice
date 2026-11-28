@@ -4,8 +4,6 @@ dimension: style
 name: "Screen-printed gig poster"
 summary: "Screen-printed look: three or four flat inks, overprinted colours, slight misregistration and grain."
 swatch: ["#F1E9D8", "#E4572E", "#1D3557", "#F2C14E", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

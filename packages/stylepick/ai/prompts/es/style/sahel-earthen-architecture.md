@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura de tierra del Sahel"
 summary: "Muros de barro ocre enlucidos a mano, vigas de palma salientes y pináculos cónicos que proyectan sombras duras bajo una luz intensa."
 swatch: ["#C08A52", "#8E5B33", "#E9D3A8", "#F4EFE6", "#3A2A1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"64ac6d54"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Enseignes peintes de Lagos"
 summary: "Des enseignes de boutiques peintes à la main, couleurs vives en aplat, images naïves de produits et formes de lettres sans mots lisibles."
 swatch: ["#FFFFFF", "#E63B2E", "#1D4ED8", "#FACC15", "#16A34A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"afa45050"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Blanc des Cyclades"
 summary: "Maisons cubiques blanchies à la chaux, arêtes adoucies, étagées sur une pente ; portes bleues, soleil dur, ombres bleu pâle."
 swatch: ["#FBFBF8", "#1F4FA3", "#D8D2C4", "#7FB2D9", "#C6623A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4662a317"}
 ---

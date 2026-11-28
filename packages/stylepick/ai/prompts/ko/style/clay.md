@@ -4,8 +4,6 @@ dimension: style
 name: "클레이 스톱 모션"
 summary: "지문과 도구 자국이 남은 수작업 유토 모형을 미니어처 영화 세트처럼 조명해요."
 swatch: ["#F4E9D8", "#3B3029", "#E07B54", "#6FA37C", "#F2C14E"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"90dab3d8"}
 ---

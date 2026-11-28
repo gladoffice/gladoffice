@@ -4,8 +4,6 @@ dimension: style
 name: "浪漫主义崇高风景"
 summary: "浩大的风暴天空下渺小的主体，一道金光从层层乌云的缺口倾泻而下。"
 swatch: ["#2E3440", "#6B7A8F", "#D9B46A", "#4C5A3C", "#E8E1D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b48194fb"}
 ---

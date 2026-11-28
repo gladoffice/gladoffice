@@ -4,8 +4,6 @@ dimension: style
 name: "Escuela del Danubio"
 summary: "Bosque salvaje y denso de abetos cubiertos de musgo y ramas retorcidas, oscuro contra un cielo de atardecer luminoso."
 swatch: ["#2B3A2A", "#5B6E3A", "#C98A3E", "#E8B45A", "#3A2E28"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cca55b7a"}
 ---

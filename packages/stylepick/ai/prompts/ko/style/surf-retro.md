@@ -4,8 +4,6 @@ dimension: style
 name: "레트로 서프"
 summary: "햇볕에 바랜 1960년대 서핑 문화로, 줄무늬 롱보드와 손으로 그린 말리는 파도, 청록색, 코럴색, 모래색이 특징이에요."
 swatch: ["#3E9C9A", "#F08A6B", "#E9D8B4", "#F6F1E4", "#1F4E6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"151e1b41"}
 ---

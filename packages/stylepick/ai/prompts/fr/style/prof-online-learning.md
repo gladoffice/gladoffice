@@ -4,8 +4,6 @@ dimension: style
 name: "Formation en ligne"
 summary: "Interfaces nettes, visuels de progression et illustrations plates et gaies qui rendent la leçon suivante évidente."
 swatch: ["#FFFFFF", "#F5F7FA", "#1D2B53", "#2BB673", "#FFB547"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c7262a9c"}
 ---

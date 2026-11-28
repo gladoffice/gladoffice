@@ -4,8 +4,6 @@ dimension: style
 name: "Bookstore"
 summary: "Wood shelves, handwritten staff picks, kraft bags with a stamped mark and lamplight over a reading chair."
 swatch: ["#F1E8D8", "#2E2A26", "#7A5236", "#3E5C47"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

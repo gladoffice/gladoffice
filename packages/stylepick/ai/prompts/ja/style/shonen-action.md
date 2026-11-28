@@ -4,8 +4,6 @@ dimension: style
 name: "少年漫画のバトル表現"
 summary: "太いペン線、極端な遠近感、集中線、噴き出す光のオーラ。フルカラーの表紙のような勢い。"
 swatch: ["#FFFFFF", "#111111", "#E8242B", "#FFC21A", "#1E6FE0"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"5a81e8a8"}
 ---

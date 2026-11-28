@@ -4,8 +4,6 @@ dimension: style
 name: "Aviación"
 summary: "Degradados de cielo, blanco nítido y azul marino, siluetas de aeronaves y la tipografía precisa de la señalización aeroportuaria."
 swatch: ["#FFFFFF", "#0E2A4D", "#8FB8DE", "#C9D3DD", "#F2A900"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5bb98740"}
 ---

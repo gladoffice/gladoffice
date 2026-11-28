@@ -4,8 +4,6 @@ dimension: style
 name: "박물관 및 갤러리"
 summary: "흰 여백, 유일한 색이 되는 작품, 모듈 그리드의 엄격한 타이포그래피, 전시 라벨처럼 쓴 캡션."
 swatch: ["#FAFAF7", "#1A1A1A", "#9A9893", "#D9D5CC", "#B23A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2fb992eb"}
 ---

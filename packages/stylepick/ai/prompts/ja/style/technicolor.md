@@ -4,8 +4,6 @@ dimension: style
 name: "3ストリップ・カラー映画"
 summary: "1950年代のスタジオセットを、超高彩度の原色、均一で艶やかな光、持ち上げた黒、細かいフィルムグレインで見せます。"
 swatch: ["#C8102E", "#0047AB", "#F2C230", "#2E8B57", "#F5E6D3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2c6b41d4"}
 ---

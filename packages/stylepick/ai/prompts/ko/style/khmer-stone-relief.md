@@ -4,8 +4,6 @@ dimension: style
 name: "크메르 석조 부조"
 summary: "풍화된 회분홍 사암에 깊이 새긴 덩굴, 연꽃 봉오리, 로제트가 비스듬한 햇빛을 받는 표현."
 swatch: ["#8C7F78", "#B59B8E", "#4E4A42", "#6F7A55", "#D9CFC2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e43a9f15"}
 ---

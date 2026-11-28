@@ -4,8 +4,6 @@ dimension: style
 name: "Animation en pâte à modeler"
 summary: "Des modèles en pâte à modeler faits main, avec empreintes et traces d’outils, éclairés comme un plateau miniature."
 swatch: ["#F4E9D8", "#3B3029", "#E07B54", "#6FA37C", "#F2C14E"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"90dab3d8"}
 ---

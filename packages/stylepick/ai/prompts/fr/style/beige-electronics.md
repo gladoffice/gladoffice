@@ -4,8 +4,6 @@ dimension: style
 name: "Électronique beige des années 1980"
 summary: "Des boîtiers en plastique mastic et gris chaud, des ouïes nervurées, de grosses touches grises et une petite LED rouge."
 swatch: ["#D8CDB4", "#B9AF9A", "#8A8780", "#C93A2E", "#4B4A47"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d7a27607"}
 ---

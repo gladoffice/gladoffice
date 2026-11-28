@@ -4,8 +4,6 @@ dimension: style
 name: "Médias d’information"
 summary: "Grilles denses et hiérarchisées, titres en serif robuste, photos documentaires créditées et une seule couleur de signal pour l’urgence."
 swatch: ["#FFFFFF", "#121212", "#5C5C5C", "#E3E3E3", "#C8102E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9c960751"}
 ---

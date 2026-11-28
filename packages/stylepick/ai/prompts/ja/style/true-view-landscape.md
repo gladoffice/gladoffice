@@ -4,8 +4,6 @@ dimension: style
 name: "真景山水"
 summary: "韓国の実在する山々を力強い墨で描きます。花崗岩の峰を大きな縦の筆跡で、松を濃い点描で描き、霧を立ち上らせます。"
 swatch: ["#F1EADA", "#1E1E1E", "#6B6B66", "#A8B5A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"086e059e"}
 ---

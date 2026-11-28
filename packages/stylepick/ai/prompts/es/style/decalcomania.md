@@ -4,8 +4,6 @@ dimension: style
 name: "Decalcomanía"
 summary: "Pintura húmeda prensada entre dos hojas y separada, que deja crestas ramificadas que sugieren roca, coral y bosque."
 swatch: ["#1E2B2A", "#4E6B5C", "#B48A3C", "#8A3B2E", "#D9CFB4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0752a766"}
 ---

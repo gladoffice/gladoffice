@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture moderniste brésilienne"
 summary: "Béton blanc aux courbes libres sur pilotis, brise-soleil et claustras de cobogó aux ombres ajourées, fresques d’azulejos bleu et blanc."
 swatch: ["#F4F4F0", "#2F5FA8", "#2E6B3E", "#D9D4C7", "#1E1E1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29944bd0"}
 ---

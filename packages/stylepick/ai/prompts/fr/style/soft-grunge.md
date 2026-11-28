@@ -4,8 +4,6 @@ dimension: style
 name: "Soft grunge"
 summary: "Le soft grunge des blogs du début des années 2010 : rose et lavande délavés, textures de galaxie, grain, fuites de lumière et pâquerettes."
 swatch: ["#F4C6D3", "#C9B6E4", "#F2E8DC", "#7A6A8F", "#2B2440"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c52ca8bd"}
 ---

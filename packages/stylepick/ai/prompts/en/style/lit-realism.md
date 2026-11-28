@@ -4,8 +4,6 @@ dimension: style
 name: "Literary realism"
 summary: "Ordinary rooms and streets drawn with observed precision in pen hatching, sober earthy tones and window daylight."
 swatch: ["#5A4A3A", "#8C7A62", "#B9A98C", "#E6DCC8", "#3F4A44"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

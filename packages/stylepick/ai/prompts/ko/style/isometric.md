@@ -4,8 +4,6 @@ dimension: style
 name: "아이소메트릭"
 summary: "30도 등각 투영 벡터 일러스트. 각 표면을 세 가지 톤으로 표현하고 장면을 정돈된 미니어처 디오라마로 보여줘요."
 swatch: ["#F4F1EC", "#6C8EBF", "#A7C4A0", "#F2B880", "#3B4A63"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"314d5d8b"}
 ---

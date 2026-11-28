@@ -4,8 +4,6 @@ dimension: style
 name: "能源"
 summary: "开阔的风景里有风机、光伏板和输电线，鲜明的天蓝与草绿，用真实的装机数字说话。"
 swatch: ["#F4F7F9", "#0F3B5F", "#2E9CCA", "#5BAA4B", "#F2B705"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"68550d9a"}
 ---

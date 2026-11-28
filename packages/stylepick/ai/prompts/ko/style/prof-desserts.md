@@ -4,8 +4,6 @@ dimension: style
 name: "디저트"
 summary: "파스텔 핑크, 피스타치오색, 레몬색, 잘린 단면과 글레이즈의 윤기 나는 클로즈업, 둥근 서체, 진열장처럼 구성한 메뉴."
 swatch: ["#FFF6F2", "#F4B6C2", "#B9D8A9", "#F3D9A4", "#5A3E3B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3c31fd7c"}
 ---

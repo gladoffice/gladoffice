@@ -4,8 +4,6 @@ dimension: style
 name: "海派金石写意"
 summary: "粗钝笔画如刻石般边缘斑驳，浓艳朱砂紧贴浓黑墨。"
 swatch: ["#F1E8D4", "#1A1714", "#C8321E", "#A8243F", "#D9A53A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"70961404"}
 ---

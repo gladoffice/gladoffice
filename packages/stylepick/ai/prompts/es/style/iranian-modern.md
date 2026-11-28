@@ -4,8 +4,6 @@ dimension: style
 name: "Diseño gráfico iraní contemporáneo"
 summary: "Grandes formas abstractas derivadas de trazos caligráficos, dos o tres tintas planas y amplios espacios negativos, sin letras legibles."
 swatch: ["#F1ECE2", "#1A1A1A", "#B3261E", "#1F6F78", "#D9A441"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6cb030ae"}
 ---

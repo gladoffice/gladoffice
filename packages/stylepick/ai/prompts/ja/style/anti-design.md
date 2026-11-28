@@ -4,8 +4,6 @@ dimension: style
 name: "アンチデザイン"
 summary: "初期設定のままの色が衝突し、不自然なトリミングと引き伸ばした比率を使います。どの逸脱も意図的に作ります。"
 swatch: ["#FF00FF", "#00FF00", "#0000FF", "#FFFF00", "#C0C0C0"]
-winsBack: [saturation-cap, one-dominant-move]
-finish: [matte]
 tier: short
 source: {"prompt":"c2565ff8"}
 ---

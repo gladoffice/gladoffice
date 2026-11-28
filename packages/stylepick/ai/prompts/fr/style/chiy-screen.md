@@ -4,8 +4,6 @@ dimension: style
 name: "Écran de roseaux chiy"
 summary: "Des roseaux de steppe dressés, chacun enroulé de laine colorée, qui forment ensemble cornes de bélier et losanges en fines rayures verticales."
 swatch: ["#D8C08E", "#A3262A", "#D98E2B", "#1E1A18", "#F2E7D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fc6dee10"}
 ---

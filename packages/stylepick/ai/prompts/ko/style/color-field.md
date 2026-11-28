@@ -4,8 +4,6 @@ dimension: style
 name: "색면 회화"
 summary: "부드러운 경계의 크고 스며든 색면 두세 개가 바탕 위에 떠 있어요. 명도는 가깝고 분위기는 차분해요."
 swatch: ["#C8462F", "#E07A3A", "#2D3A6B", "#6B2F4A", "#EFE3CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7188a87b"}
 ---

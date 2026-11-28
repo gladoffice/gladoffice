@@ -4,8 +4,6 @@ dimension: style
 name: "Op art"
 summary: "Precise black-and-white stripes and checks that bend and swell until the surface seems to move."
 swatch: ["#111111", "#F5F5F2", "#8C8C8C", "#3A5BA0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

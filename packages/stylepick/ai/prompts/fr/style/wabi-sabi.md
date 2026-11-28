@@ -4,8 +4,6 @@ dimension: style
 name: "Wabi-sabi"
 summary: "Des objets faits main imparfaits, des surfaces usées et des tons de terre éteints, décentrés dans un grand vide calme."
 swatch: ["#CFC8BC", "#8A6F5A", "#3B3833", "#6F7559", "#EEE9DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ceed8aaf"}
 ---

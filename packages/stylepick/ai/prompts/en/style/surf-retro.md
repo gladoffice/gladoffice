@@ -4,8 +4,6 @@ dimension: style
 name: "Retro surf"
 summary: "Sun-faded 1960s surf culture: striped longboards, curling painted waves, teal, coral and sand."
 swatch: ["#3E9C9A", "#F08A6B", "#E9D8B4", "#F6F1E4", "#1F4E6B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

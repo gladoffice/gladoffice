@@ -4,8 +4,6 @@ dimension: style
 name: "스크랩북 다이어리"
 summary: "개인 다이어리의 펼친 두 페이지처럼 도트 종이에 마스킹 테이프, 포토 코너를 붙인 작은 사진, 표 반권, 스티커와 손글씨 메모를 배치해요."
 swatch: ["#FBF7EF", "#3B3430", "#E58F7B", "#8FB8A9", "#F2C76E"]
-winsBack: [basic-shape-clipart, swatch-strips]
-finish: [matte]
 tier: short
 source: {"prompt":"96e1816d"}
 ---

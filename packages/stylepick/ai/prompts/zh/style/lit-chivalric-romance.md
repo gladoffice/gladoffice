@@ -4,8 +4,6 @@ dimension: style
 name: "骑士文学"
 summary: "一条寻访之路穿过魔法森林，通向山顶城堡，平面而开满小花，像中世纪挂毯。"
 swatch: ["#2F4A3A", "#8E2C2A", "#C9A24A", "#E8DDC3", "#2E3A5C"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"7fe178e1"}
 ---

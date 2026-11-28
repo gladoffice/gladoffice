@@ -4,8 +4,6 @@ dimension: style
 name: "ウッドバーニング"
 summary: "熱したペンで明るい木に焼き付ける画像。軽い焦げ色から焼けた黒までの茶色。"
 swatch: ["#EBD9B8", "#C89B65", "#8A5A32", "#3B2416"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"afd8fbf7"}
 ---

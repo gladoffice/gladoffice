@@ -4,8 +4,6 @@ dimension: style
 name: "Punto Fair Isle"
 summary: "Tejido de lana con hilos flotantes en bandas horizontales de motivos geométricos grandes y pequeños, dos colores por vuelta y cambios de tono entre bandas."
 swatch: ["#2E3A55", "#B5562E", "#D9C7A1", "#6D7B3E", "#D9A53B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"105fa708"}
 ---

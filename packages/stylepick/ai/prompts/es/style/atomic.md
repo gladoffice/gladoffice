@@ -4,8 +4,6 @@ dimension: style
 name: "Era atómica"
 summary: "Bumeranes, estrellas radiantes y formas de riñón en turquesa y mandarina: el optimismo de los años cincuenta."
 swatch: ["#F6EEDC", "#2B3A42", "#2FB5A9", "#F28C38", "#E8C547"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"9733a7b0"}
 ---

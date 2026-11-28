@@ -4,8 +4,6 @@ dimension: style
 name: "Cryptidcore"
 summary: "Blurry trail-camera frames of foggy forests and a vague shape between the trees, with roadside campground kitsch."
 swatch: ["#1E2A22", "#3F5240", "#7C8A6A", "#C77A3A", "#D9D3C0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "셰렌슈니트 실루엣 종이 오리기"
 summary: "검정 종이 한 장에서 나무, 하트, 덩굴과 걷는 동물의 대칭 알프스 풍경을 오려 흰 카드지에 붙인 표현."
 swatch: ["#111111", "#FAF7F0", "#E8E1D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b069893d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "怪獣特撮"
 summary: "着ぐるみとミニチュアによる巨大怪獣映画。模型都市、実物の煙や火花、やや平坦な撮影所の照明で作る表現。"
 swatch: ["#4A5A4E", "#7D8B91", "#E07A2E", "#2B2A2C", "#C9C6BD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dfe11464"}
 ---

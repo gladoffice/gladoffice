@@ -4,8 +4,6 @@ dimension: style
 name: "Museum and gallery"
 summary: "White space, the artwork as the only colour, strict typography on a modular grid and captions written like wall labels."
 swatch: ["#FAFAF7", "#1A1A1A", "#9A9893", "#D9D5CC", "#B23A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

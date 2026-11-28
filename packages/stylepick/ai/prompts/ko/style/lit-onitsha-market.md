@@ -4,8 +4,6 @@ dimension: style
 name: "오니차 시장 문학"
 summary: "햇빛이 드는 시장 좌판에 쌓인 1950~60년대의 값싼 소책자. 선명한 2색 표지, 굵은 괘선, 고르지 않은 잉크."
 swatch: ["#F0E3C2", "#E2462B", "#F2B92E", "#2E6B4E", "#1C1A18"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"60a177ef"}
 ---

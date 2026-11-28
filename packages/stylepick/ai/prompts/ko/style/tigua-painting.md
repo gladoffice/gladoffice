@@ -4,8 +4,6 @@ dimension: style
 name: "티과 회화"
 summary: "양가죽에 밝은 에나멜로 가파른 조각보 같은 안데스 밭, 눈 덮인 화산, 농가, 라마, 콘도르를 모두 선명하게 그려요."
 swatch: ["#3E9B4F", "#F2C230", "#2F6DB5", "#D9452B", "#F5EFE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1114d810"}
 ---

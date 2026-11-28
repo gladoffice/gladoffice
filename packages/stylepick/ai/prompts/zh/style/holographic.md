@@ -4,8 +4,6 @@ dimension: style
 name: "镭射幻彩"
 summary: "镭射箔表面随折痕和曲面变换彩虹光泽，带金属光感。"
 swatch: ["#E6E9EE", "#9FE7F5", "#F7A8D8", "#C7A8F2", "#F4E3A1"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"9946f11f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Japanese modernist poster"
 summary: "A few pure geometric shapes in flat saturated colour, placed with exact balance, more than half the space left white."
 swatch: ["#F5F3EE", "#D7261E", "#1B1B1B", "#1F5FAE", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

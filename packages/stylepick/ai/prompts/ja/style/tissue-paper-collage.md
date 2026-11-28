@@ -4,8 +4,6 @@ dimension: style
 name: "彩色薄紙のコラージュ"
 summary: "手で彩色した薄紙を切り抜き、ちぎって作る絵本の動物や物。柔らかな縁と、目に見える筆跡の質感が特徴です。"
 swatch: ["#FFFFFF", "#2A2A2A", "#E2463A", "#2F7FC1", "#7CB342"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"16f8f582"}
 ---

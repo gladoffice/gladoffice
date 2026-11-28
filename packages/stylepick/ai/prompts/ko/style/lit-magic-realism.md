@@ -4,8 +4,6 @@ dimension: style
 name: "마술적 사실주의 소설"
 summary: "불가능한 일이 하나 벌어져도 아무도 놀라지 않는, 습하고 평범한 마을."
 swatch: ["#E9DFC6", "#2F5D50", "#D9A441", "#B5523B", "#5A7FA6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"343c2348"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Gutai"
 summary: "Peinture jetée, versée, étalée par le corps et le geste, couleur franche et épaisse, chaque trace de l’acte visible."
 swatch: ["#F2EFE8", "#D62828", "#1A1A1A", "#F7B801", "#2F4F9F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"56104b83"}
 ---

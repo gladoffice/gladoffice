@@ -4,8 +4,6 @@ dimension: style
 name: "분위기로 만드는 공포"
 summary: "보여 주지 말고 암시하세요. 희미한 빛 하나, 긴 그림자, 채도 낮은 회녹색, 조금 어긋난 디테일 하나."
 swatch: ["#14161A", "#3B3F3A", "#6F726A", "#A39E8C", "#5A2A22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8d3fa8d1"}
 ---

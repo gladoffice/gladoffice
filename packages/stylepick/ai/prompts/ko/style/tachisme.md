@@ -4,8 +4,6 @@ dimension: style
 name: "타시슴"
 summary: "옅은 바탕에 얼룩, 붓 자국, 색 튀김을 즉흥적이고 계획 없이 흩뿌려요."
 swatch: ["#F4F0E6", "#1E3A6E", "#D94A2B", "#E8B83A", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"582b9ecf"}
 ---

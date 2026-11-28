@@ -4,8 +4,6 @@ dimension: style
 name: "Cosmic horror"
 summary: "Vast impossible shapes in a sickly sky, tendril forms and crushing scale, unsettling but bloodless."
 swatch: ["#0E1410", "#7FA36B", "#2D3B2E", "#C9D6A3", "#4B3A5C"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

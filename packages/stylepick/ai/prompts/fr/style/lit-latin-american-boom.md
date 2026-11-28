@@ -4,8 +4,6 @@ dimension: style
 name: "Boom latino-américain"
 summary: "Une ville coloniale en labyrinthe, pliée comme une carte, plusieurs époques dans une même rue, pluie sur les tuiles."
 swatch: ["#E7D8B8", "#B5562F", "#2F5D4A", "#D9A441", "#2A2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"48a122b6"}
 ---

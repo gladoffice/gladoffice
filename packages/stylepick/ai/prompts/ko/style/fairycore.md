@@ -4,8 +4,6 @@ dimension: style
 name: "페어리코어"
 summary: "아주 작은 생물의 눈높이에서 본 이슬 맺힌 꽃, 빛나는 티끌, 파스텔 안개를 부드러운 아침 역광으로 표현해요."
 swatch: ["#F6E9F2", "#D9C6EA", "#BFE3D0", "#F7D6C9", "#FFF8E1"]
-winsBack: [glow]
-finish: [iridescent]
 tier: short
 source: {"prompt":"6279fc3c"}
 ---

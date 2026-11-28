@@ -4,8 +4,6 @@ dimension: style
 name: "중국 어르신 인사 이미지"
 summary: "중국 어르신들이 주고받는 인사 이미지예요. 반짝이는 장미와 연꽃, 금빛 반짝임, 무지개 그라데이션, 별빛 플레어와 빛나는 누끼 레이어로 표현해요."
 swatch: ["#E8173A", "#FFD23F", "#FF6FB5", "#2EC4F6", "#7A1FA2"]
-winsBack: [glow, saturation-cap]
-finish: [metallic, gradient]
 tier: short
 source: {"prompt":"a62e18bf"}
 ---

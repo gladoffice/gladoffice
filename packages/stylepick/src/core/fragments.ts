@@ -6,17 +6,7 @@
  */
 import type { DataLang, PromptLang } from './i18n'
 
-export type FragmentDimension =
-  | 'style'
-  | 'temperament'
-  | 'scheme'
-  | 'tone'
-  | 'finish'
-  | 'voice'
-  | 'layout'
-  | 'density'
-  | 'shape'
-  | 'motion'
+export type FragmentDimension = 'style' | 'temperament' | 'layout' | 'density' | 'shape' | 'motion'
 
 export type SectionKey =
   | 'how'
@@ -38,8 +28,6 @@ export interface Fragment {
   name: string
   summary: string
   swatch?: string[]
-  winsBack?: string[]
-  finish?: string[]
   tier?: 'full' | 'short'
   /**
    * A translation's sources (stylepick.md 8.1, Style data translations): per translated field

@@ -4,8 +4,6 @@ dimension: style
 name: "소프트 그런지"
 summary: "2010년대 초 블로그 시절의 소프트 그런지예요. 바랜 분홍과 라벤더, 은하 텍스처, 필름 그레인, 빛샘과 데이지로 표현해요."
 swatch: ["#F4C6D3", "#C9B6E4", "#F2E8DC", "#7A6A8F", "#2B2440"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c52ca8bd"}
 ---

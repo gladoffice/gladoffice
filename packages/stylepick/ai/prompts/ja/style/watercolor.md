@@ -4,8 +4,6 @@ dimension: style
 name: "透明水彩"
 summary: "白い紙に濡れた透明なウォッシュを重ね、にじみや柔らかな縁を作り、光の部分は紙を塗らずに残します。"
 swatch: ["#FBF8F2", "#3E5C76", "#C96F4A", "#8BAA8A", "#E8C27A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"4fbea83c"}
 ---

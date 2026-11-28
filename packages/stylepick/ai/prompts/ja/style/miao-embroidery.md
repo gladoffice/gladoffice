@@ -4,8 +4,6 @@ dimension: style
 name: "ミャオ族の刺繍"
 summary: "黒に近い藍色の布を、鮮やかな糸の蝶、魚、らせんで端から端まで密に刺し埋めます。"
 swatch: ["#1C1F33", "#C62A3A", "#E8B23A", "#2F8F5B", "#E05A9A"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"b286306e"}
 ---

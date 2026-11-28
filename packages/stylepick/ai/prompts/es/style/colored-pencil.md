@@ -4,8 +4,6 @@ dimension: style
 name: "Lápices de colores"
 summary: "Trazos finos de lápiz superpuestos que mezclan los colores sobre el papel, modelado suave y realista y fondo blanco."
 swatch: ["#FBF8F2", "#C25B4E", "#5E8C6A", "#4F6D9A", "#E3B85C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5caa1807"}
 ---

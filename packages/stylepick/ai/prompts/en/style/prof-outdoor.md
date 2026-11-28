@@ -4,8 +4,6 @@ dimension: style
 name: "Outdoor gear"
 summary: "Mountain and trail photography, earthy colours with one bright accent and rugged, honest textures."
 swatch: ["#F1EDE4", "#2F3B2F", "#7A6A4F", "#E8562A", "#9AA79B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

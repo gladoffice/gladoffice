@@ -4,8 +4,6 @@ dimension: style
 name: "Cabinet dentaire"
 summary: "Blanc et vert menthe pâle, sans serif arrondi et photos du cabinet en lumière douce, pour rassurer le patient inquiet."
 swatch: ["#F8FBFA", "#8FD3C6", "#2E5E66", "#DDE6EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d26a8bd7"}
 ---

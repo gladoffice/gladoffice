@@ -4,8 +4,6 @@ dimension: style
 name: "Brique émaillée mésopotamienne"
 summary: "Lions et taureaux émaillés de jaune et de blanc en relief sur brique bleu lapis, frises de rosettes, joints toujours visibles."
 swatch: ["#1F3F8C", "#2C5BA8", "#E2B64A", "#F1EAD7", "#3A2A1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c3adc45a"}
 ---

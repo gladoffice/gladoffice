@@ -4,8 +4,6 @@ dimension: style
 name: "Linograbado y xilografía"
 summary: "Formas talladas contundentes con marcas de gubia visibles, negro más una tinta plana, impresas a mano."
 swatch: ["#F3EEE3", "#141414", "#B3261E", "#6E6A60"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"e94acd0b"}
 ---

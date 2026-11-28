@@ -4,8 +4,6 @@ dimension: style
 name: "中国水墨画"
 summary: "墨の濃淡と広い余白で情景を生む表現。少ない筆数に豊かな意味を込めます。"
 swatch: ["#F4F1EA", "#2B2B2B", "#8C8C8C", "#C8C3B8"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"4a497300"}
 ---

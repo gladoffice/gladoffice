@@ -4,8 +4,6 @@ dimension: style
 name: "Napier Art Deco"
 summary: "A seaside town rebuilt in the 1930s: low pastel stucco shopfronts with zigzags, sunbursts and stepped parapets."
 swatch: ["#F2C9C0", "#BFE0D2", "#F3E6C4", "#D9A86C", "#5C8C9A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

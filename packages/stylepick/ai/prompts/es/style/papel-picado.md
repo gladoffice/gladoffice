@@ -4,8 +4,6 @@ dimension: style
 name: "Papel picado"
 summary: "Filas de papel de seda de colores vivos, recortado con motivos de encaje y colgado de un hilo por donde pasa la luz."
 swatch: ["#E6007E", "#F28C28", "#00A6A6", "#FFD23F", "#8BC53F"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"70fac77e"}
 ---

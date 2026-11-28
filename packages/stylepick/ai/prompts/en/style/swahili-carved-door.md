@@ -4,8 +4,6 @@ dimension: style
 name: "Swahili carved doors"
 summary: "Heavy dark hardwood doors with deeply carved bands of lotus, chain and fish-scale, brass bosses, set in white coral-stone walls."
 swatch: ["#3B2416", "#6B4226", "#B8893A", "#EDE6D6", "#8C8478"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

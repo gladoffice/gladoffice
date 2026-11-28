@@ -4,8 +4,6 @@ dimension: style
 name: "Celosía de yurta"
 summary: "Paredes de celosía de sauce pintadas de rojo y varas de techo radiales que suben hasta una corona redonda, con bandas tejidas rojas, ocres y negras."
 swatch: ["#B3342B", "#E9DEC7", "#D99A2B", "#2A1F1A", "#8C6B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c32b2fe9"}
 ---

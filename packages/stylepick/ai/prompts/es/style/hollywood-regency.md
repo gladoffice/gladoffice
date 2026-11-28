@@ -4,8 +4,6 @@ dimension: style
 name: "Hollywood Regency"
 summary: "Laca negra de alto brillo, espejos y latón, suelos en blanco y negro y terciopelo capitoné esmeralda o rosa en una habitación simétrica."
 swatch: ["#111111", "#F5F1EA", "#1E6B52", "#E9A3B5", "#C9A14A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"a38f1b3c"}
 ---

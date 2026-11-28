@@ -4,8 +4,6 @@ dimension: style
 name: "Light academia"
 summary: "El lado luminoso del dark academia: sol de la mañana sobre lino, roble claro, libros abiertos y flores prensadas."
 swatch: ["#F4EEE2", "#E2D3B8", "#B9B79A", "#8A7A62", "#5E5446"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6138dea6"}
 ---

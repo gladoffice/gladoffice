@@ -4,8 +4,6 @@ dimension: style
 name: "카피스 조개 창"
 summary: "단단한 나무 미닫이 틀에 작은 정사각형 반투명 조개판을 채워 햇빛을 부드러운 진주빛으로 바꿔요."
 swatch: ["#F3EEE2", "#E4DCC8", "#4A2E1C", "#B89C78"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"5b1ff9fa"}
 ---

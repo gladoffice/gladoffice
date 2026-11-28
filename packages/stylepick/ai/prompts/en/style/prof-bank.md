@@ -4,8 +4,6 @@ dimension: style
 name: "Banking"
 summary: "Steady deep blue or dark green, solid type and stone-and-glass calm that say the money is safe."
 swatch: ["#F5F3EE", "#14365C", "#1F4D3A", "#5C6670", "#C9B47C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Latón de Foumban a la cera perdida"
 summary: "Latón amarillo fundido cubierto de textura granulada, cordones retorcidos y bandas espirales en alto relieve, oscuro en los huecos y brillante en las crestas."
 swatch: ["#C9A04A", "#8A6A2E", "#3B2E1F", "#E6CE8A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"9234e8b1"}
 ---

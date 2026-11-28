@@ -4,8 +4,6 @@ dimension: style
 name: "복셀"
 summary: "작고 균일한 큐브로 장면을 만들고 부드러운 앰비언트 오클루전으로 비추며 아이소메트릭 카메라로 바라봐요."
 swatch: ["#EAF2F8", "#7BBF6A", "#C9A26B", "#5B8FD9", "#4A4E5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"763290b7"}
 ---

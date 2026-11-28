@@ -4,8 +4,6 @@ dimension: style
 name: "杂志编辑风"
 summary: "像杂志一样的页面：衬线体大标题，常用斜体；分栏网格、大面积留白，以照片为主叙事并配图片说明，配色克制。"
 swatch: ["#F7F4EE", "#151515", "#8C2F1F", "#6B6B66", "#D9D2C5"]
-winsBack: [asymmetry-first, real-imagery]
-finish: [matte]
 tier: full
 source: {"prompt":"bb49e7f3"}
 ---

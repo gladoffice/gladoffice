@@ -4,8 +4,6 @@ dimension: style
 name: "미국 지역주의"
 summary: "둥근 언덕, 줄지은 작물과 통통한 나무의 구릉 농지를 따뜻한 밀 금색, 세이지, 헛간 빨강으로 그린 스타일."
 swatch: ["#E7D29A", "#7E9A4B", "#B8733C", "#4F6E8C", "#5A3E2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6faf0658"}
 ---

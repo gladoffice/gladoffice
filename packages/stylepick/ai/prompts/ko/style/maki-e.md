@@ -4,8 +4,6 @@ dimension: style
 name: "마키에 칠공예"
 summary: "검은 옻칠 위에 금가루와 은가루를 뿌려 풀, 파도, 매화 가지를 섬세한 금빛 부조로 표현해요."
 swatch: ["#0E0C0B", "#2A1B14", "#C9A04A", "#E6CF8A", "#B7B9B6"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"a0183de1"}
 ---

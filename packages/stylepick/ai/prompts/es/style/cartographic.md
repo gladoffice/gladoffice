@@ -4,8 +4,6 @@ dimension: style
 name: "Mapa ilustrado"
 summary: "El tema dibujado como un mapa artesanal, con curvas de nivel, caminos punteados y pequeños hitos, sin etiquetas."
 swatch: ["#F2E8D2", "#8FB3A8", "#C9A46B", "#5A6B4A", "#3B3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6056379"}
 ---

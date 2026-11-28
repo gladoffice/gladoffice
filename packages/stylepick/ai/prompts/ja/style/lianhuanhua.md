@@ -4,8 +4,6 @@ dimension: style
 name: "中国の絵物語・連環画"
 summary: "生成りの紙に細いペン線と黒のクロスハッチングで描き、映画の一場面のように1ページ1枚で構成します。"
 swatch: ["#EFE8D8", "#1E1E1E", "#8A8579", "#C9C0AC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"09f89bac"}
 ---

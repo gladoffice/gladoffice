@@ -4,8 +4,6 @@ dimension: style
 name: "Céramique de Horezu"
 summary: "Céramique de Horezu, en Roumanie : assiettes de terre rouge ornées d’engobe crème au barolet, coqs, étoiles, spirales et ondes sous glaçure."
 swatch: ["#E9DCC0", "#8A4A25", "#C98B2A", "#3F6E3A", "#2C4E8A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b8b45bc9"}
 ---

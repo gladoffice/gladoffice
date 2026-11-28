@@ -4,8 +4,6 @@ dimension: style
 name: "실레타 꽃 모자이크"
 summary: "나무틀에 수천 송이의 생화를 촘촘히 채워 빨강, 노랑, 흰색과 보라의 또렷한 색면으로 평면 디자인을 만드는 공예."
 swatch: ["#E2483D", "#F2C230", "#F5F2EA", "#8E44AD", "#3E8E4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"85fcd6ef"}
 ---

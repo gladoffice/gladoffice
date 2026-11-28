@@ -4,8 +4,6 @@ dimension: style
 name: "키클라데스의 흰 회칠"
 summary: "부드러운 모서리의 회칠한 정육면체 집을 비탈에 쌓고, 파란 문과 덧문, 강한 햇빛과 옅은 파란 그림자로 표현해요."
 swatch: ["#FBFBF8", "#1F4FA3", "#D8D2C4", "#7FB2D9", "#C6623A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4662a317"}
 ---

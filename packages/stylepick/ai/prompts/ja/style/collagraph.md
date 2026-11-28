@@ -4,8 +4,6 @@ dimension: style
 name: "コラグラフ"
 summary: "厚紙、布、ひも、砂を貼り付けた版から刷り、素材ごとの質感と縁のエンボスを残します。"
 swatch: ["#EFE8DA", "#3A3530", "#8C6A4A", "#5F7266", "#C7B9A3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d95d4842"}
 ---

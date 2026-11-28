@@ -4,8 +4,6 @@ dimension: style
 name: "Xianxia"
 summary: "Floating peaks above a sea of clouds, far pavilions and waterfalls dissolving into luminous mist."
 swatch: ["#F4F6F8", "#BFD8E6", "#E9D9A6", "#7FA8A0", "#3D5A73"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "디네(나바호) 러그 직조"
 summary: "태피스트리로 짠 양모에 톱니 마름모와 계단식 단을 만들고, 자연스러운 회색, 갈색, 검정, 크림색에 짙은 빨강을 더해요."
 swatch: ["#E9E2D3", "#8C8479", "#4A3B30", "#1E1B19", "#9E2B25"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"77ee5f03"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Maisons gingerbread des Caraïbes"
 summary: "Vérandas et avant-toits caribéens ornés de bois découpé, avec toitures pentues et persiennes, en turquoise, corail et citron passés."
 swatch: ["#4FB3B0", "#F28C6B", "#F5DE6A", "#F7F5EF", "#6C7A80"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2374cc83"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Cassette futurism"
 summary: "The future as imagined around 1980: beige consoles, green CRT screens, toggle switches and tape drives."
 swatch: ["#D8CFB8", "#8C8A80", "#3A3F3A", "#7CFF6B", "#F2A33A"]
-winsBack: [cyan-neon-on-black, mono-costume]
-finish: [matte]
 tier: short
 ---
 

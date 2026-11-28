@@ -4,8 +4,6 @@ dimension: style
 name: "Métal découpé haïtien"
 summary: "Une tôle de baril aplatie découpée en dentelle d’arbres, d’oiseaux, de poissons et de soleils, martelée, rouille ou noire."
 swatch: ["#2A2522", "#7A4A2C", "#B5683A", "#E9E4DA", "#4A4A48"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"5ab75019"}
 ---

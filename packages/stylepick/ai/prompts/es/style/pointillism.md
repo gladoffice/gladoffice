@@ -4,8 +4,6 @@ dimension: style
 name: "Puntillismo"
 summary: "Una imagen hecha enteramente de pequeños puntos de color puro que se mezclan en el ojo, luminosa y quieta."
 swatch: ["#F2D16B", "#4E7FC0", "#E57A3C", "#6DAE5B", "#B58AC9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94dc623c"}
 ---

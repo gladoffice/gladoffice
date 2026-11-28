@@ -4,8 +4,6 @@ dimension: style
 name: "Cinema"
 summary: "Dark grounds, velvet red and marquee gold, bold programme-poster type and a clear grid of showtimes at the centre."
 swatch: ["#14121A", "#B3202A", "#F2C14E", "#EDE6DA"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

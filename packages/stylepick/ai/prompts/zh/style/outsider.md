@@ -4,8 +4,6 @@ dimension: style
 name: "原生艺术"
 summary: "圆珠笔、彩铅和水粉画出的强迫式图案填满每个空隙，空间扁平、不讲章法。"
 swatch: ["#2B2A6B", "#C8372D", "#E8C547", "#2E6B3A", "#F1E9D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"862261e2"}
 ---

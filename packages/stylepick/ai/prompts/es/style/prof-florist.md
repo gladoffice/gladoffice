@@ -4,8 +4,6 @@ dimension: style
 name: "Floristería"
 summary: "Las flores de temporada aportan todo el color sobre fondos de papel liso, con ramos fotografiados de día en la mesa de trabajo, tipografía delicada y composiciones sueltas."
 swatch: ["#F7F3EE", "#D97C8A", "#7E9A6B", "#E6B65C", "#4A3B35"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d51d7d3a"}
 ---

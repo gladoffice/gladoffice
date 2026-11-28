@@ -4,8 +4,6 @@ dimension: style
 name: "Imprimé floral du Pacifique"
 summary: "Hibiscus, frangipaniers et feuilles d’arbre à pain sérigraphiés en grand, une ou deux bandes unies contrastées, deux ou trois couleurs sur coton."
 swatch: ["#D62E3A", "#F7F2E6", "#1C6E5C", "#F2A93B", "#20345A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a0b385ab"}
 ---

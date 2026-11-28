@@ -4,8 +4,6 @@ dimension: style
 name: "16-bit pixel art"
 summary: "Visible square pixels, sixteen colours and dithered gradients, like a mid-1990s game."
 swatch: ["#1B1D2B", "#F4E9C8", "#E25A3C", "#3F8CD6", "#6FBF5B"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: full
 ---
 

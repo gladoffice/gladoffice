@@ -4,8 +4,6 @@ dimension: style
 name: "Splashed colour"
 summary: "Pools of azurite and malachite poured over ink, bleeding into soft blooms, held by a few fine ink lines."
 swatch: ["#F3EEE2", "#1F4E8C", "#2E8B6E", "#15202A", "#C23B22"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

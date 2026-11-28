@@ -4,8 +4,6 @@ dimension: style
 name: "Pixação"
 summary: "Trazos inventados que no forman letras, largas verticales, ganchos angulosos y travesaños cortos, apilados en altas hileras negras por fachadas enteras de torres de hormigón."
 swatch: ["#1A1A1A", "#8C8C88", "#BDBAB3", "#4A4A48", "#D8D4CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ebc42a1c"}
 ---

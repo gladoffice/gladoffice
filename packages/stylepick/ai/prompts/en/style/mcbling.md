@@ -4,8 +4,6 @@ dimension: style
 name: "McBling"
 summary: "Early-2000s shine: rhinestones, glitter and pink chrome, hot pink with silver, star sparkles everywhere."
 swatch: ["#FF4FA3", "#F8B8D8", "#E4E6EE", "#C0F0FF", "#FFFFFF"]
-winsBack: [glow]
-finish: [chrome, iridescent]
 tier: short
 ---
 

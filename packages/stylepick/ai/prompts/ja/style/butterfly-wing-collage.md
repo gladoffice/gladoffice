@@ -4,8 +4,6 @@ dimension: style
 name: "蝶の翅のコラージュ"
 summary: "蝶の翅の小片をモザイクのように隙間なく貼り合わせた絵。黒い厚紙の上できらめきます。"
 swatch: ["#1A1A1A", "#2F6FB3", "#E07A1F", "#6B4A2B", "#E9D9A8"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"aa44d597"}
 ---

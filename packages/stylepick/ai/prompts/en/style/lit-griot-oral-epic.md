@@ -4,8 +4,6 @@ dimension: style
 name: "Mande griot oral epic"
 summary: "A kora against a mud-brick wall at dusk, a night fire under a baobab, the wide Sahel horizon."
 swatch: ["#E2C08D", "#B5652F", "#6A3B22", "#2C2A26", "#D9B44A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

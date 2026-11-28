@@ -4,8 +4,6 @@ dimension: style
 name: "Lavandería autoservicio"
 summary: "Filas de máquinas de puerta redonda, azulejos pastel, cromo y esmalte blanco, letras de rótulo retro y paneles sencillos de programas y precios."
 swatch: ["#F4F6F2", "#9ED8C9", "#F4B9B2", "#C9CED3", "#2B3440"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"eb3a58db"}
 ---

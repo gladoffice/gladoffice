@@ -4,8 +4,6 @@ dimension: style
 name: "Poesía sufí"
 summary: "Una polilla rodea una vela en una habitación oscura, una flauta de caña y una copa vacía, con una noche estrellada de desierto al fondo."
 swatch: ["#141A2E", "#26345C", "#C8963E", "#E9D9B0", "#7A2E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"358e4a10"}
 ---

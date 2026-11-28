@@ -4,8 +4,6 @@ dimension: style
 name: "诅咒图"
 summary: "业余闪光灯下的寻常场景，有处悄悄不对：构图歪斜、东西放错、身后一片黑。"
 swatch: ["#0A0A0A", "#E6DFC8", "#9A8D62", "#56633A", "#B5482C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dcbf06c1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "퀸즐랜더 주택"
 summary: "기둥 위로 올린 아열대 목조 주택과 그늘진 베란다, 격자, 골함석."
 swatch: ["#F3EFE6", "#9DB8A0", "#8FA9B3", "#7B8C8E", "#E7B36A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"96f621e5"}
 ---

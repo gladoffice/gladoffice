@@ -4,8 +4,6 @@ dimension: style
 name: "色背景のスタジオ写真"
 summary: "高彩度の紙背景1色、硬い光1灯、少数の物体の周囲の鮮明で図形的な影を使います。"
 swatch: ["#2149C9", "#E4472F", "#F3EFE8", "#1E1E24"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"72fa745b"}
 ---

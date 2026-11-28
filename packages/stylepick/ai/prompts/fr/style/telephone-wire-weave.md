@@ -4,8 +4,6 @@ dimension: style
 name: "Vannerie en fil téléphonique"
 summary: "Des plats et bols spiralés en fil téléphonique coloré et brillant, anneaux, étoiles et zigzags rayonnants en couleurs saturées."
 swatch: ["#E63946", "#F1C40F", "#1D7AC9", "#2DB36F", "#141414"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"702e5e52"}
 ---

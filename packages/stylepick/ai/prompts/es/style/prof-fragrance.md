@@ -4,8 +4,6 @@ dimension: style
 name: "Perfumería"
 summary: "Un frasco escultórico sobre un degradado suave, sus ingredientes aromáticos alrededor, colores de la familia olfativa y tipografía fina y muy espaciada."
 swatch: ["#EFE7DE", "#C49A7A", "#3B2A2C", "#A68BA6"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"c9081dad"}
 ---

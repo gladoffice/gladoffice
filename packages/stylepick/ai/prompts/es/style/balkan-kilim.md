@@ -4,8 +4,6 @@ dimension: style
 name: "Kilim de los Balcanes y Anatolia"
 summary: "Tapicería de lana con ranuras, rombos escalonados, rombos con ganchos y motivos de peine, sobre rojo granza con índigo, crema, azafrán y marrón oscuro."
 swatch: ["#A8322D", "#2C3E6B", "#E9DFC8", "#3B2A20", "#C9973B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"45297359"}
 ---

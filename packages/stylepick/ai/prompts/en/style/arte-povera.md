@@ -4,8 +4,6 @@ dimension: style
 name: "Arte Povera"
 summary: "Humble raw materials such as stone, cloth, earth and wax, placed simply on a bare floor and photographed plainly."
 swatch: ["#D8D2C4", "#8B7E6A", "#5A5A55", "#C9B48A", "#3C3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

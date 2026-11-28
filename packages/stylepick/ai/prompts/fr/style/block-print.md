@@ -4,8 +4,6 @@ dimension: style
 name: "Impression à la planche"
 summary: "De petits motifs gravés imprimés en rangs sur coton, indigo et rouge garance sur écru, avec un repérage un peu décalé."
 swatch: ["#24426B", "#B23A2E", "#EDE3CF", "#2A2522", "#7C7A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94e480ca"}
 ---

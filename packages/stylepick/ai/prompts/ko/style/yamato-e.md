@@ -4,8 +4,6 @@ dimension: style
 name: "야마토에"
 summary: "지붕을 없앤 방을 내려다보는 조감도, 가파른 대각선, 평면 광물색, 떠가는 금빛 구름 띠가 특징이에요."
 swatch: ["#F1E7D0", "#3F7A5A", "#C8452E", "#D9B24C", "#2A2622"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"84e6be8d"}
 ---

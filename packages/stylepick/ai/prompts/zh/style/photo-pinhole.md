@@ -4,8 +4,6 @@ dimension: style
 name: "针孔摄影"
 summary: "从近到远一样柔，四角重重压暗，动过的东西只留下幽灵般的残影。"
 swatch: ["#C8C2B4", "#8A8578", "#4B4840", "#22211E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"defc3cdc"}
 ---

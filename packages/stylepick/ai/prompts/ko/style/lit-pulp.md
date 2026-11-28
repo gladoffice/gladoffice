@@ -4,8 +4,6 @@ dimension: style
 name: "펄프 잡지"
 summary: "값싼 종이 위 자극적인 표지 그림. 뜨거운 빨강과 노랑, 멈춰 선 위험의 한순간."
 swatch: ["#F2E3C4", "#C8281E", "#F2B705", "#1E3A5F", "#2A2522"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c5f1f234"}
 ---

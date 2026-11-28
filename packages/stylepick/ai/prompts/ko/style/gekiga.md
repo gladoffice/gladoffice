@@ -4,8 +4,6 @@ dimension: style
 name: "극화"
 summary: "1960~70년대의 묵직한 검정 잉크로 그린 극적인 만화예요. 사실적인 비례, 거친 붓 명암, 거친 밤거리, 영화적 각도가 특징이에요."
 swatch: ["#F0EBE0", "#141414", "#5C5C5C", "#A8A39A", "#8A2A22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"82d22b3d"}
 ---

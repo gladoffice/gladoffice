@@ -4,8 +4,6 @@ dimension: style
 name: "Construction"
 summary: "Hi-vis yellow and black, bold condensed type and site photography that shows real work in progress."
 swatch: ["#FFD100", "#111111", "#F2F2F0", "#8C8C88", "#E4572E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

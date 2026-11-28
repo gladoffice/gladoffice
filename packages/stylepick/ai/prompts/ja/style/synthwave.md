@@ -4,8 +4,6 @@ dimension: style
 name: "シンセウェーブ"
 summary: "ネオンのマゼンタとシアン、クローム、地平線まで続くレーザーグリッド、夜の縞模様の夕日が特徴です。"
 swatch: ["#0D0221", "#FF2A6D", "#05D9E8", "#D1F7FF", "#7700A6"]
-winsBack: [cyan-neon-on-black, glow]
-finish: [chrome, gradient]
 tier: full
 source: {"prompt":"3830a62c"}
 ---

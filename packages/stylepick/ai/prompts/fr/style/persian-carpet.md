@@ -4,8 +4,6 @@ dimension: style
 name: "Tapis persan"
 summary: "Un velours de laine noué main, médaillon central, palmettes et rinceaux sur tout le champ, et plusieurs bordures de garde."
 swatch: ["#8C1C1C", "#1F2D5A", "#F1E4C8", "#D9A03F", "#2F5D50"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3f6da401"}
 ---

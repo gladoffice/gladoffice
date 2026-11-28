@@ -4,8 +4,6 @@ dimension: style
 name: "African wax print"
 summary: "Bold repeating motifs in saturated contrasting colours on cotton, with crisp edges and the fine crackle of wax resist."
 swatch: ["#F2A900", "#C1272D", "#00563F", "#1B3A6B", "#F5F0E1"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

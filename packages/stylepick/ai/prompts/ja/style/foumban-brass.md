@@ -4,8 +4,6 @@ dimension: style
 name: "フンバンのロストワックス黄銅"
 summary: "黄銅の鋳物を粒状の珠、ねじれた稜線、螺旋の帯の高浮彫で覆います。くぼみは暗く、稜線は明るく光ります。"
 swatch: ["#C9A04A", "#8A6A2E", "#3B2E1F", "#E6CE8A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"9234e8b1"}
 ---

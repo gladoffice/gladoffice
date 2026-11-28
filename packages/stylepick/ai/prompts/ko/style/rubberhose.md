@@ -4,8 +4,6 @@ dimension: style
 name: "러버 호스 애니메이션"
 summary: "1930년대 만화의 통통 튀는 움직임. 국수처럼 휘는 팔다리, 사물에 달린 파이 조각 모양으로 파인 눈과 흑백 필름 입자."
 swatch: ["#F2EDE3", "#141414", "#7A7A7A", "#C2BDB3"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"c09340aa"}
 ---

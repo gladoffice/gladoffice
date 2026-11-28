@@ -4,8 +4,6 @@ dimension: style
 name: "南アジアのポップグラフィック"
 summary: "道沿いのキッチュさを再構成する現代の南アジアのグラフィックです。鮮やかなピンク、サフラン、ターコイズ、網点コラージュ、看板画家風の枠を使います。"
 swatch: ["#FF2E88", "#FF9F1C", "#1FB5A8", "#7BC043", "#1A1A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d60ffada"}
 ---

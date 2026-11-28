@@ -4,8 +4,6 @@ dimension: style
 name: "手写字体"
 summary: "字是画的：活泼的毛笔与马克笔字形混搭，周围配横幅、花体长尾和小涂鸦。"
 swatch: ["#FBF6EC", "#26221F", "#E2563F", "#2F7D74", "#F2B33D"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"8d17fc29"}
 ---

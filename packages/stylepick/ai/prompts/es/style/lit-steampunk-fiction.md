@@ -4,8 +4,6 @@ dimension: style
 name: "Narrativa steampunk"
 summary: "Una ciudad victoriana entre niebla al anochecer, con dirigibles amarrados a chimeneas, dibujada como un grabado de revista antigua."
 swatch: ["#ECE3CF", "#2A2622", "#6E6458", "#A0743A", "#5B6E73"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"371f84f8"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Cleaning services"
 summary: "Daylight on spotless surfaces, colour-coded cloths folded in rows, aqua and white with one sunny accent."
 swatch: ["#FFFFFF", "#2BB3A3", "#E9F5F3", "#FFC845", "#2A3A45"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

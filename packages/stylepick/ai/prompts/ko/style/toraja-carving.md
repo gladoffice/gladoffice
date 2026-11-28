@@ -4,8 +4,6 @@ dimension: style
 name: "토라자 조각 패널"
 summary: "서로 맞물린 나선과 단순한 기하학 띠를 판자에 얕게 새기고 적토색, 검정, 흰색, 노랑으로 칠해요."
 swatch: ["#8E2B1E", "#151413", "#F0EBDD", "#D6A53A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f53b9f9e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "제품 디자인 스케치"
 summary: "구조선을 남긴 빠른 사물 투시도에 차가운 회색 마커 음영, 강조색 하나, 흰 하이라이트를 더해요."
 swatch: ["#FFFFFF", "#1E1F22", "#9DA3A8", "#C8CDD1", "#E5512B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"33322d74"}
 ---

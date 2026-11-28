@@ -4,8 +4,6 @@ dimension: style
 name: "唐三彩の釉薬"
 summary: "琥珀色、緑、クリーム色の鉛釉が型成形の陶器の上で流れ合います。艶があり、底部には素地が見えます。"
 swatch: ["#C98A2E", "#3F7A3A", "#EFE3C4", "#8A4E22", "#F4EEE0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7bbad610"}
 ---

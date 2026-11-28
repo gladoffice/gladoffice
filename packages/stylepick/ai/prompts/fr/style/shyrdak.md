@@ -4,8 +4,6 @@ dimension: style
 name: "Shyrdak, feutre kirghize"
 summary: "Spirales en corne de bélier découpées dans deux feutres qui s’emboîtent, cernées d’un cordon cousu, rouge et bleu sombre."
 swatch: ["#B3262E", "#1F3A6E", "#F0E6D2", "#E3A21A", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9b6055fe"}
 ---

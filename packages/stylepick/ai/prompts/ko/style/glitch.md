@@ -4,8 +4,6 @@ dimension: style
 name: "글리치 아트"
 summary: "RGB 채널 분리, 픽셀 소팅, 손상된 블록과 주사선으로 고장 난 신호를 아름답게 표현해요."
 swatch: ["#0B0B12", "#F2F2F2", "#FF2E63", "#08D9D6", "#7A5CFF"]
-winsBack: [cyan-neon-on-black]
-finish: [matte]
 tier: full
 source: {"prompt":"306e6f00"}
 ---

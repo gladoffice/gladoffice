@@ -4,8 +4,6 @@ dimension: style
 name: "Animación por rotoscopia"
 summary: "Formas trazadas sobre imágenes de acción real: proporciones y movimiento naturales, superficies de color plano y contornos finos y temblorosos."
 swatch: ["#E8E2D6", "#6B7F8E", "#C46A4A", "#2F3B45", "#D9B36C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0187c158"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "흑백 만화"
 summary: "선명한 잉크 선, 스크린톤 점, 속도선을 만화 한 칸처럼 극적으로 구성해요."
 swatch: ["#FAFAF7", "#111111", "#8A8A8A", "#C9C9C9"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 source: {"prompt":"fcd55173"}
 ---

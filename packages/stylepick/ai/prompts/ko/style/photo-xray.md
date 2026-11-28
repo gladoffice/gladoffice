@@ -4,8 +4,6 @@ dimension: style
 name: "X선 사진"
 summary: "검정 위의 반투명 흰 구조로 사물 내부를 드러내고 밀도가 가장 높은 곳을 가장 밝게 보여 줘요."
 swatch: ["#0C0F12", "#3E4A52", "#9FB0BA", "#E8EEF2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"da49f789"}
 ---

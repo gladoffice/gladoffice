@@ -4,8 +4,6 @@ dimension: style
 name: "테라초"
 summary: "광택을 낸 시멘트 바닥에 각진 돌과 유리 조각을 흩뿌리고 황동 띠로 구역을 나눠요."
 swatch: ["#EEE9E1", "#D9826B", "#2F5D62", "#E8C27A", "#8E8A84"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"db10f0e7"}
 ---

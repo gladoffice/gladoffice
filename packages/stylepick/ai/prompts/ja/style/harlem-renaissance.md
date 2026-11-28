@@ -4,8 +4,6 @@ dimension: style
 name: "ハーレム・ルネサンス"
 summary: "平面的な紫のシルエットを同心円の光が横切り、アール・デコのリズムと金のアクセントを加えます。"
 swatch: ["#2B1F3A", "#5B3A7A", "#C9A24A", "#E8D9B0", "#7A6A8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"58c6adb1"}
 ---

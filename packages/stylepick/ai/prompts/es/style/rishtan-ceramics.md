@@ -4,8 +4,6 @@ dimension: style
 name: "Cerámica de Rishtan"
 summary: "Loza roja con engobe blanco pintada con rosetas, granadas y almendras cobalto y turquesa bajo un vidriado alcalino transparente."
 swatch: ["#1C8FA6", "#1E3F8A", "#F2EEE3", "#6B3E26", "#A7D3D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9a5121ff"}
 ---

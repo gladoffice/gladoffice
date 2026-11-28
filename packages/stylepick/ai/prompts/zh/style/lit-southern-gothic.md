@@ -4,8 +4,6 @@ dimension: style
 name: "南方哥特"
 summary: "朽坏的门廊、垂挂的苔藓、热浪：一天将尽时潮湿而不安的静。"
 swatch: ["#2E2A24", "#6B6A4E", "#B9A77E", "#8C3F2B", "#D8CFB8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"69fcd24b"}
 ---

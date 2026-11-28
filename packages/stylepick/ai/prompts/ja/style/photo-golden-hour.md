@@ -4,8 +4,6 @@ dimension: style
 name: "ゴールデンアワーの逆光"
 summary: "主題の後ろの低い太陽で、暖かい霞、光る輪郭、カメラに向かう長い影を作ります。"
 swatch: ["#F6C77A", "#E39A4B", "#B4673A", "#5B4636", "#F8E6C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"62a934c0"}
 ---

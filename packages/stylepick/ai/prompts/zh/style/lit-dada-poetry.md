@@ -4,8 +4,6 @@ dimension: style
 name: "达达诗歌"
 summary: "随手剪碎的报纸条从帽子里倒在半空的桌上，纸上只有抽象墨迹，旁边是歪斜的印章。"
 swatch: ["#E6E1D3", "#1A1A1A", "#C0392B", "#9A968C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e3c79120"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "零派"
 summary: "白色单色浮雕，钉子、孔或圆点排成阵列，侧光与细影就是全部图像。"
 swatch: ["#F7F6F2", "#E4E2DC", "#C9C6BE", "#9A968C", "#5E5B55"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"20f4de3b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Guatapé zócalos"
 summary: "Painted cement bas-relief panels along the base of white walls: animals, fruit, boats and geometric frames in bright contrasts."
 swatch: ["#F7F5F0", "#E2483D", "#F2C230", "#2F9C8F", "#3456A8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

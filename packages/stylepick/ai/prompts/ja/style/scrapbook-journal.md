@@ -4,8 +4,6 @@ dimension: style
 name: "スクラップブック手帳"
 summary: "個人の手帳の見開き。ドット罫の紙に、和紙のマスキングテープ、フォトコーナー付きの小さな写真、半券、ステッカー、手書きメモを配します。"
 swatch: ["#FBF7EF", "#3B3430", "#E58F7B", "#8FB8A9", "#F2C76E"]
-winsBack: [basic-shape-clipart, swatch-strips]
-finish: [matte]
 tier: short
 source: {"prompt":"96e1816d"}
 ---

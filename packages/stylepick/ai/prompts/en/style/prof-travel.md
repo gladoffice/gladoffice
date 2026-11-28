@@ -4,8 +4,6 @@ dimension: style
 name: "Travel"
 summary: "Sweeping destination photography, sunny palettes and map and stamp motifs that make distance feel close."
 swatch: ["#FFF9EF", "#0F4C5C", "#F4A259", "#5B8E7D", "#E3D5B8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Roman picaresque"
 summary: "Routes poussiéreuses, auberges et épisodes comiques, gravés comme les premiers bois imprimés et coloriés à la main."
 swatch: ["#EFE4CC", "#2A2420", "#9C6B3F", "#B5462F", "#7D8456"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0b02a445"}
 ---

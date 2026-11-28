@@ -4,8 +4,6 @@ dimension: style
 name: "Point-cloud scan"
 summary: "Millions of scanned dots outline the subject's surfaces, hollow and gappy, floating in a dark void."
 swatch: ["#0B0D12", "#2D6CDF", "#3FC1A5", "#F2D541", "#E9EEF2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

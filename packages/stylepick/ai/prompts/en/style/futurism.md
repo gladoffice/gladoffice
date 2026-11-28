@@ -4,8 +4,6 @@ dimension: style
 name: "Futurism"
 summary: "Speed made visible: forms repeated in staggered overlaps, cut by diagonal force lines in hot red and steel grey."
 swatch: ["#D9452B", "#F2B33D", "#2A3A5C", "#8A8F98", "#EDE6D6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

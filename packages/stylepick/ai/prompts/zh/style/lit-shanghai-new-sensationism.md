@@ -4,8 +4,6 @@ dimension: style
 name: "海派新感觉派"
 summary: "三十年代上海的舞厅和霓虹夜街，铜管、赛车和旋转玻璃门，倾斜的蒙太奇。"
 swatch: ["#0F0E10", "#C9A24A", "#D5302E", "#2F5D8A", "#EDE4D0"]
-winsBack: [cyan-neon-on-black]
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"9b2bec53"}
 ---

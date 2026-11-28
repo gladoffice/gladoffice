@@ -4,8 +4,6 @@ dimension: style
 name: "Croquis de design produit"
 summary: "Des perspectives rapides d’objets, lignes de construction apparentes, ombrage au feutre gris froid, une couleur d’accent et des rehauts blancs."
 swatch: ["#FFFFFF", "#1E1F22", "#9DA3A8", "#C8CDD1", "#E5512B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"33322d74"}
 ---

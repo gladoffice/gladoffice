@@ -4,8 +4,6 @@ dimension: style
 name: "Estampe du Nouvel An chinois"
 summary: "Des contours noirs affirmés, du rouge, du vert et du jaune saturés et des formes dodues porte-bonheur, imprimés sur bois."
 swatch: ["#FBF1DC", "#1C1C1C", "#D7262E", "#1E8E4E", "#F2B705"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"258cfedf"}
 ---

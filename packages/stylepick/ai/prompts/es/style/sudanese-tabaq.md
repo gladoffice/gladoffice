@@ -4,8 +4,6 @@ dimension: style
 name: "Cestería tabaq sudanesa"
 summary: "Tapas y bandejas de hojas de palma enrolladas, con marcados zigzags concéntricos rojos, morados, verdes y naranjas."
 swatch: ["#D8BE8A", "#C2362F", "#5B2C6F", "#3C8A4A", "#E37B2D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"586fe16f"}
 ---

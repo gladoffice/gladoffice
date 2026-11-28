@@ -4,8 +4,6 @@ dimension: style
 name: "Sōsaku-hanga"
 summary: "Self-carved woodblock prints with bold simplified shapes, visible wood grain and hand-rubbed earthy colour."
 swatch: ["#EFE7D6", "#1F1F1F", "#2F5D7C", "#C2502E", "#B9A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

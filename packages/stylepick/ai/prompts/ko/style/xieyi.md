@@ -4,8 +4,6 @@ dimension: style
 name: "사의의 자유로운 붓질"
 summary: "흡수성 종이에 대담하고 젖은 붓질과 번진 먹, 약간의 색을 쓰고 종이의 절반 이상을 비워요."
 swatch: ["#F2ECDD", "#1E1E1E", "#7A7A72", "#B8432F", "#6E8A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fd594bc6"}
 ---

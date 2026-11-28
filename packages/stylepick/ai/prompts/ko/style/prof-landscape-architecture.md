@@ -4,8 +4,6 @@ dimension: style
 name: "조경 설계"
 summary: "항공 뷰, 식재 사이로 눈높이에서 찍은 사진, 부드러운 해칭의 배치도, 현장의 초록과 돌과 흙 색."
 swatch: ["#F1EFE6", "#5E7F4E", "#A5B58A", "#8C7A62", "#4C6E7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"67055110"}
 ---

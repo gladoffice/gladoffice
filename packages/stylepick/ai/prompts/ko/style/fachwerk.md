@@ -4,8 +4,6 @@ dimension: style
 name: "파흐베르크 목골조"
 summary: "독일과 알자스 마을의 옅은 회벽 위에 짙은 참나무 골조, 교차·곡선 버팀대, 돌출된 위층과 가파른 지붕이 보여요."
 swatch: ["#3A2A1E", "#F1EADB", "#C98E4E", "#9C3B2C", "#6E7B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3c8a727a"}
 ---

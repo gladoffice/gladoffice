@@ -4,8 +4,6 @@ dimension: style
 name: "トラックアート"
 summary: "すべての面を区画に分けて鮮やかな花、クジャク、縁飾りで埋め、反射テープと鏡片を加えます。"
 swatch: ["#D6246E", "#F5C518", "#1E9E5A", "#2F9FD6", "#D7261E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"c0728833"}
 ---

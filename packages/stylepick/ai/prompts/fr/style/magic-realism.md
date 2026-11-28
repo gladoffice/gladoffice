@@ -4,8 +4,6 @@ dimension: style
 name: "Réalisme magique"
 summary: "Une scène quotidienne calme et précise qui abrite un seul élément impossible, dont personne ne s’étonne."
 swatch: ["#D8C9A8", "#6E8CA0", "#B5643E", "#3E4A3A", "#EFE9DC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a148326d"}
 ---

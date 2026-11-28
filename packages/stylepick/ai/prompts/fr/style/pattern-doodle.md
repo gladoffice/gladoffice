@@ -4,8 +4,6 @@ dimension: style
 name: "Gribouillage à motifs"
 summary: "Une forme découpée en zones, chacune remplie d’un motif répété à l’encre noire : boucles, écailles, rayures et points."
 swatch: ["#FFFFFF", "#111111", "#5C5C5C", "#BFBFBF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"79f00de4"}
 ---

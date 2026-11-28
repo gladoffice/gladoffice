@@ -4,8 +4,6 @@ dimension: style
 name: "반투명 블로브젝트"
 summary: "사탕색 반투명 플라스틱으로 만든 둥글고 부푼 제품 외장으로, 내부 부품이 비치며 이음매 없는 흰 배경 위에 놓여요."
 swatch: ["#F28A2E", "#3A6FD8", "#8CD43F", "#F2F2F0", "#B05FC9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dd14e564"}
 ---

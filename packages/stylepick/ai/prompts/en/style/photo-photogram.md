@@ -4,8 +4,6 @@ dimension: style
 name: "Photogram"
 summary: "A cameraless print: objects laid on photographic paper leave white and grey silhouettes on deep black."
 swatch: ["#141414", "#F2F0EA", "#9A9894", "#4A4947"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

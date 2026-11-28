@@ -4,8 +4,6 @@ dimension: style
 name: "Dark tech minimal"
 summary: "Near-black ground, crisp white type, subtle gradients and thin glowing lines and orbits with small product metrics: the calm look of an AI or SaaS product."
 swatch: ["#07080B", "#F5F7FA", "#7C8CFF", "#3A3F4B", "#36E2C4"]
-winsBack: [glow, pure-black]
-finish: [gradient]
 tier: full
 ---
 

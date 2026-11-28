@@ -4,8 +4,6 @@ dimension: style
 name: "美容・化粧品"
 summary: "柔らかなブラッシュやヌードのパレット、製品の光沢のある質感の接写、風通しのよい穏やかなレイアウト。"
 swatch: ["#FBF4F0", "#EAC7C0", "#C98B7A", "#3B2A2A", "#F5E6DA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"606d5f9e"}
 ---

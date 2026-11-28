@@ -4,8 +4,6 @@ dimension: style
 name: "수제 맥주 양조장"
 summary: "제한된 실크스크린 색의 대담한 일러스트 라벨, 맥주마다 새로운 캐릭터, 두툼한 손글씨를 공통 레이아웃으로 묶어요."
 swatch: ["#F4EBD9", "#E2A12B", "#2D6A4F", "#C8442D", "#1E2A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9a8f985c"}
 ---

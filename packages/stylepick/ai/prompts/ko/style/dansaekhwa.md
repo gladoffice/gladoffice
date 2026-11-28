@@ -4,8 +4,6 @@ dimension: style
 name: "단색화"
 summary: "무채색에 가까운 한 가지 색을 손의 반복된 흔적으로 화면 전체에 쌓고, 초점이 되는 물체는 두지 않아요."
 swatch: ["#F1EDE4", "#D8D1C2", "#A39B8B", "#5E5A54", "#2F3B4C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1821edd4"}
 ---

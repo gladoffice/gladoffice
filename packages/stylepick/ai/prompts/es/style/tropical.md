@@ -4,8 +4,6 @@ dimension: style
 name: "Tropical"
 summary: "Hojas enormes superpuestas de borde a borde, aves de colores vivos y rosa intenso bajo un sol duro de mediodía."
 swatch: ["#0F6B4A", "#3FAE5A", "#FF5C8A", "#FFB627", "#F7F3E3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"890a1957"}
 ---

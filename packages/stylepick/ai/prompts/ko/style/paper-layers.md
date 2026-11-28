@@ -4,8 +4,6 @@ dimension: style
 name: "겹겹이 쌓은 종이 오리기"
 summary: "색 카드지 다섯~일곱 장의 또렷한 가장자리와 층 사이의 부드러운 그림자가 특징이에요."
 swatch: ["#F6EFE6", "#2D4B5A", "#E07A5F", "#81B29A", "#F2CC8F"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"b2c5f382"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "シュウェシュウェのプリント"
 summary: "藍、茶、赤の綿布に白く抜染した細かな幾何学模様。小さく規則的で、輪郭が鮮明。"
 swatch: ["#1F3A68", "#F2F2EE", "#7A4A2A", "#A3262A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"21ab3c2f"}
 ---

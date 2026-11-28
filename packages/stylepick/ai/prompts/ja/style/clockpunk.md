@@ -4,8 +4,6 @@ dimension: style
 name: "クロックパンク"
 summary: "時計仕掛けで動くルネサンスの発明品です。クルミ材、青銅の歯車、リネンの翼、羊皮紙上のセピア色のスケッチで表現します。"
 swatch: ["#5A3B22", "#A0723A", "#C9A464", "#EADBB8", "#3F4A3C"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"2a0c3c7e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Instituto de investigación"
 summary: "Espacio en blanco, sans serif precisa e imágenes y gráficos científicos reales, con el color al servicio de los datos, no de la decoración."
 swatch: ["#FFFFFF", "#1B2733", "#2A7FBA", "#D8DEE4", "#E07A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b439b5a2"}
 ---

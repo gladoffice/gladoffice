@@ -4,8 +4,6 @@ dimension: style
 name: "装飾写本"
 summary: "犢皮紙の細密画。磨いた金の地、ウルトラマリンと朱、平面的な空間、伸びる蔓の縁取り。"
 swatch: ["#EFE3C8", "#C9A23F", "#2B3F94", "#C8372D", "#3E6B3A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"123bd90b"}
 ---

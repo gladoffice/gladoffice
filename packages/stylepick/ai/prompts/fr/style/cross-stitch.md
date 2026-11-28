@@ -4,8 +4,6 @@ dimension: style
 name: "Point de croix"
 summary: "Une grille de petites croix brodées sur toile Aïda, en quelques couleurs franches, chaque forme en escalier comme des pixels."
 swatch: ["#F7F4EC", "#B23A48", "#2F6E5B", "#E3A83B", "#2A3550"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6809ef16"}
 ---

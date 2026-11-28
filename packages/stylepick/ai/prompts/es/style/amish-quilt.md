@@ -4,8 +4,6 @@ dimension: style
 name: "Quilt amish"
 summary: "Grandes bloques de lana o algodón liso en tonos profundos de piedras preciosas sobre negro, unidos por un acolchado manual fino y denso."
 swatch: ["#1C1A1E", "#5B2A4E", "#1F5E63", "#7A1F2B", "#4F5F2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4ca6bb28"}
 ---

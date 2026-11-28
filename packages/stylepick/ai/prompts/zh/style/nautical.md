@@ -4,8 +4,6 @@ dimension: style
 name: "航海"
 summary: "海军蓝、信号红和帆布米白，取自工作船的绳索、罗盘和旧海图。"
 swatch: ["#1D2E4A", "#B23A33", "#EFE6D2", "#C8A96B", "#6F8A9A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"97bd713b"}
 ---

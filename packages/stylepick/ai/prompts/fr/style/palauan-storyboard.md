@@ -4,8 +4,6 @@ dimension: style
 name: "Storyboard palaosien"
 summary: "Une longue planche de bois dur sculptée en bas-relief d’une scène quotidienne : figures simples, maisons, pirogues, engins de pêche et poissons."
 swatch: ["#6B4A2E", "#A57A4F", "#E9E2D2", "#3B2A1C", "#C8A06B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"21d8a56b"}
 ---

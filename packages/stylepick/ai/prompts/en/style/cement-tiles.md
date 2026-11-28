@@ -4,8 +4,6 @@ dimension: style
 name: "Encaustic cement tiles"
 summary: "Matte cement tiles with pressed coloured patterns, arranged here as four-tile rosettes."
 swatch: ["#EDE6D8", "#2B2B2B", "#C8853F", "#A84E3A", "#5B7186"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

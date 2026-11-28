@@ -4,8 +4,6 @@ dimension: style
 name: "ハラケケの編み細工"
 summary: "ニュージーランドフラックスを金緑、クリーム、黒で編み、斜めの市松模様や階段状の綾模様を作ります。"
 swatch: ["#C8A64A", "#7A7B3A", "#1E1B18", "#E8DDBF", "#8C5A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e61326bf"}
 ---

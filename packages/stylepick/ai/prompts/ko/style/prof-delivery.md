@@ -4,8 +4,6 @@ dimension: style
 name: "배달"
 summary: "흰 바탕의 강렬한 브랜드 색 하나, 문 앞의 정육면체 가방과 소포, 점선 경로 하나가 있는 지도."
 swatch: ["#FFFFFF", "#FFC400", "#1E1E1E", "#00A86B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"998cdbbd"}
 ---

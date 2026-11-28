@@ -4,8 +4,6 @@ dimension: style
 name: "Khokhloma"
 summary: "Swirling berries, leaves and grass curls in red and black over a warm gold lacquered ground."
 swatch: ["#D4A017", "#C1272D", "#161210", "#3B6E3B"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Cartel litográfico de época"
 summary: "Estética de cartel de viajes de los años treinta: formas planas audaces, cinco colores, cielo de degradado suave y un punto de vista bajo y dramático."
 swatch: ["#F2E6CF", "#1F5F8B", "#E07A3F", "#2E3A4B", "#F4C95D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4b065309"}
 ---

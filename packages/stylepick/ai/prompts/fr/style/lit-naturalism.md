@@ -4,8 +4,6 @@ dimension: style
 name: "Naturalisme littéraire"
 summary: "Des lieux de travail durs, sans adoucir : fumée, poussière de charbon, lumière grise et noirs de fusain."
 swatch: ["#2E2E2C", "#55534D", "#7D776B", "#A39886", "#6B3A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8cbdcd7"}
 ---

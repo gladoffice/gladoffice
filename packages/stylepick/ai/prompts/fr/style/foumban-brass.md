@@ -4,8 +4,6 @@ dimension: style
 name: "Laiton à la cire perdue de Foumban"
 summary: "Laiton jaune coulé, couvert de granulations, cordons torsadés et spirales en haut relief, sombre dans les creux, vif sur les arêtes."
 swatch: ["#C9A04A", "#8A6A2E", "#3B2E1F", "#E6CE8A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"9234e8b1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Senegalese reverse-glass painting"
 summary: "Flat bright colours painted behind glass, bold black outlines and lively everyday scenes, seen through a glossy surface."
 swatch: ["#F4D35E", "#2E86AB", "#E4572E", "#1B1B1B", "#76B041"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

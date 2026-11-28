@@ -4,8 +4,6 @@ dimension: style
 name: "Quill and bistre wash"
 summary: "Quick brown quill lines and broad transparent washes of the same ink on cream paper, light left as bare paper."
 swatch: ["#EFE4CC", "#6B4423", "#9C6B3F", "#C9A57A", "#3A2615"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

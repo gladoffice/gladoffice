@@ -4,8 +4,6 @@ dimension: style
 name: "모더니즘 원시주의"
 summary: "유럽 모더니즘의 단순화로, 깎아낸 듯 묵직한 입체와 얕은 공간, 테라코타와 황토색, 검정의 거친 팔레트를 써요."
 swatch: ["#B5653A", "#D7A54E", "#2A211C", "#E6D3B3", "#7A5A3C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a979f131"}
 ---

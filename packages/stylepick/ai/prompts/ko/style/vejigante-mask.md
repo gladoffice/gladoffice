@@ -4,8 +4,6 @@ dimension: style
 name: "베히간테 카니발 가면"
 summary: "뿔이 빽빽하게 돋은 파피에마셰 카니발 가면에 빨강, 노랑, 검정, 초록의 물방울무늬와 줄무늬를 그려요."
 swatch: ["#E02A2A", "#F6CE1F", "#141414", "#2A9D4B", "#F5F2EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4d43cc41"}
 ---

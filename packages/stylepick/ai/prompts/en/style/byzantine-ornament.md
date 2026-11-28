@@ -4,8 +4,6 @@ dimension: style
 name: "Byzantine ornament"
 summary: "Gold-ground glass mosaic of shimmering tesserae, with interlace, peacocks and vines in lapis, crimson and emerald."
 swatch: ["#C9A13B", "#1F3F73", "#7A1F2B", "#2F6B4F", "#EDE3C8"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

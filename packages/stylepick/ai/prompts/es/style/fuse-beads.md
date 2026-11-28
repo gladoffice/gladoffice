@@ -4,8 +4,6 @@ dimension: style
 name: "Cuentas para planchar"
 summary: "Cuentas tubulares de plástico sobre una cuadrícula, unidas con plancha en una imagen viva similar a píxeles, con un agujero en cada cuenta."
 swatch: ["#FFFFFF", "#E94B3C", "#FFC93C", "#2D9CDB", "#27AE60"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8e993216"}
 ---

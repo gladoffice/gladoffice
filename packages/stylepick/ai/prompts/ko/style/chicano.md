@@ -4,8 +4,6 @@ dimension: style
 name: "치카노 아트"
 summary: "벽화 규모의 단색과 흐르는 윤곽에 로라이더 핀스트라이프, 캔디 도장, 에어브러시 석양을 더해요."
 swatch: ["#C8102E", "#F2A900", "#00857C", "#5B2C83", "#1C1C1C"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"9351b8ff"}
 ---

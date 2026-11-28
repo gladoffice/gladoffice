@@ -4,8 +4,6 @@ dimension: style
 name: "Textile copte"
 summary: "Fragments de lin délavé tissés de médaillons de laine : entrelacs, rinceaux et petits animaux, pourpre et garance."
 swatch: ["#E6DCC8", "#4A2C4E", "#A44A3A", "#C79A4A", "#2B2522"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"abe13980"}
 ---

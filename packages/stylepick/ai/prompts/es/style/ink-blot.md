@@ -4,8 +4,6 @@ dimension: style
 name: "Mancha de tinta simétrica"
 summary: "Tinta húmeda prensada en papel doblado para crear formas especulares, con bordes deshilachados y centros oscuros de tinta acumulada."
 swatch: ["#FFFFFF", "#0F0F12", "#3B2F5C", "#9A97A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"45b35fac"}
 ---

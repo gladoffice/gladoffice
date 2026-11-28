@@ -4,8 +4,6 @@ dimension: style
 name: "Manga shōjo"
 summary: "Líneas de pluma finas y delicadas, tramas suaves, flores, pétalos y destellos flotantes en rosa pálido y lila."
 swatch: ["#FFF5F8", "#F4B6C2", "#C9B6E4", "#FFFFFF", "#5A4A5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"953f5fc7"}
 ---

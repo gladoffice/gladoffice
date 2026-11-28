@@ -4,8 +4,6 @@ dimension: style
 name: "北欧サガ"
 summary: "低い嵐雲の下のフィヨルド、砂利浜の長船、芝土の屋根と木彫。冷たく、簡潔で、飾り気のない世界。"
 swatch: ["#2C3338", "#5F6F73", "#A39A88", "#8A4B2F", "#D9D4C7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0a53c95e"}
 ---

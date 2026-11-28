@@ -4,8 +4,6 @@ dimension: style
 name: "에티오피아 직조 테두리"
 summary: "손으로 짠 섬세하고 비칠 듯한 흰 면직물에 촘촘한 유색 기하학무늬의 좁은 테두리 하나를 넣어요."
 swatch: ["#FAF8F2", "#D9B23A", "#2E7D4F", "#B8323A", "#2C4F9E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9bcc39ac"}
 ---

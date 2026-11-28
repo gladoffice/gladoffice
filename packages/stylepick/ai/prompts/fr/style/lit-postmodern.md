@@ -4,8 +4,6 @@ dimension: style
 name: "Fiction postmoderne"
 summary: "Un collage de fragments mal assortis, des cadres dans des cadres, une image qui se sait image."
 swatch: ["#F2EFE8", "#1F1F1F", "#E0442E", "#2E6FD9", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29925413"}
 ---

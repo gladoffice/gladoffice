@@ -4,8 +4,6 @@ dimension: style
 name: "오아하카의 환상 목조각"
 summary: "나무를 손으로 깎아 만든 환상 생물에 선명한 바탕색을 칠하고 대비되는 점과 줄무늬를 빽빽하게 채워요."
 swatch: ["#D81B60", "#00A6B4", "#F9C80E", "#F86624", "#662E9B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1b020694"}
 ---

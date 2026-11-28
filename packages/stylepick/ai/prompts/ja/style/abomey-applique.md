@@ -4,8 +4,6 @@ dimension: style
 name: "アボメイのアップリケ"
 summary: "赤、黄、緑、白の平らな切り布のシルエットを、黒または金の地に広く間隔を空けて縫い付けます。"
 swatch: ["#141414", "#C8282E", "#F2C12E", "#2E7D3A", "#F4F0E6"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"6adc947d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Services de nettoyage"
 summary: "Lumière du jour sur des surfaces nettes, chiffons codés par couleur pliés en rangs, turquoise et blanc, une touche de jaune."
 swatch: ["#FFFFFF", "#2BB3A3", "#E9F5F3", "#FFC845", "#2A3A45"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0f5742d0"}
 ---

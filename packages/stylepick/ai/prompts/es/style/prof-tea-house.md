@@ -4,8 +4,6 @@ dimension: style
 name: "Casa de té"
 summary: "Bodegones de barro y porcelana, hojas secas y húmedas sobre madera oscura, verde té, celadón y marrón tostado, con márgenes amplios y serenos."
 swatch: ["#EFEAE0", "#7C8B5B", "#5B4636", "#A9C1B4", "#2E2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"89217bb7"}
 ---

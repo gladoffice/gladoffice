@@ -4,8 +4,6 @@ dimension: style
 name: "Vanguardia cubana"
 summary: "Cubismo tropical: planos fragmentados entretejidos con ventanas semicirculares de vidrieras, hierro forjado, palmeras y fruta en turquesa, amarillo y coral."
 swatch: ["#2BB3B1", "#F2C230", "#E5674D", "#3C8D40", "#2A2A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3e257d07"}
 ---

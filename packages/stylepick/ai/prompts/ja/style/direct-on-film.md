@@ -4,8 +4,6 @@ dimension: style
 name: "フィルム直接描画アニメーション"
 summary: "黒いフィルムに引っかいて描き、半透明の染料で彩色した跡。揺れる線、はじける形、点に、ほこりや細かな傷が混じります。"
 swatch: ["#141414", "#F24A2E", "#F2D43A", "#3AB5F2", "#7FE07A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8f4405a9"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Color salpicado (pocai)"
 summary: "Charcos de azurita y malaquita vertidos sobre tinta, con manchas suaves por difusión y unas pocas líneas finas de tinta como anclaje."
 swatch: ["#F3EEE2", "#1F4E8C", "#2E8B6E", "#15202A", "#C23B22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"91156796"}
 ---

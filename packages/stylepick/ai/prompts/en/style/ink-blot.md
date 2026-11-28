@@ -4,8 +4,6 @@ dimension: style
 name: "Symmetrical ink blot"
 summary: "Wet ink pressed between folded paper into mirror-symmetric shapes, with feathered edges and pooled dark centres."
 swatch: ["#FFFFFF", "#0F0F12", "#3B2F5C", "#9A97A0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

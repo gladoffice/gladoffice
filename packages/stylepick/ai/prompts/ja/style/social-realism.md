@@ -4,8 +4,6 @@ dimension: style
 name: "社会的リアリズム"
 summary: "日々の労働や街路を、壁画のように輪郭を取った頑丈で単純な形と、落ち着いたアンバーやスレート色で描く表現。"
 swatch: ["#D8CFBE", "#5A5246", "#8A6A4A", "#3F4A52", "#A4473A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc2b689b"}
 ---

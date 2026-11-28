@@ -4,8 +4,6 @@ dimension: style
 name: "Isotype"
 summary: "Filas de pictogramas planos idénticos, cada uno equivalente a una cantidad fija: más cantidad significa más símbolos, nunca símbolos más grandes."
 swatch: ["#F4F1E8", "#C8402E", "#2B4C7E", "#1E1E1E", "#7A9A4A"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"08bddcf0"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Classic storybook"
 summary: "Fine pen cross-hatching under transparent watercolour washes, in faded moss and russet, with gentle whimsy."
 swatch: ["#F4ECD8", "#8C5A3C", "#6E8B6B", "#B85C4A", "#2E2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

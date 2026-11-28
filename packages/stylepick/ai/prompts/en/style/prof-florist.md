@@ -4,8 +4,6 @@ dimension: style
 name: "Florist"
 summary: "Seasonal flowers bring all the colour against plain paper grounds, bouquets shot in daylight on the worktable, delicate type and loose layouts."
 swatch: ["#F7F3EE", "#D97C8A", "#7E9A6B", "#E6B65C", "#4A3B35"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

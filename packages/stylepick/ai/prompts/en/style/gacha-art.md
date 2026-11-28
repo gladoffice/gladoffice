@@ -4,8 +4,6 @@ dimension: style
 name: "Gacha game splash art"
 summary: "Polished splash art: every object a treasure with gold filigree and gems in swirling magical light."
 swatch: ["#1B1340", "#D4A93A", "#7B3FE4", "#22B5C9", "#F4E9FF"]
-winsBack: [glow, saturation-cap]
-finish: [metallic]
 tier: short
 ---
 

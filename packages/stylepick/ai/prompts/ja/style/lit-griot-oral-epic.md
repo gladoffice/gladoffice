@@ -4,8 +4,6 @@ dimension: style
 name: "マンデのグリオによる口承叙事詩"
 summary: "夕暮れの土煉瓦の壁にコラを立て掛け、バオバブの下の夜の火と、広いサヘルの地平線を描きます。"
 swatch: ["#E2C08D", "#B5652F", "#6A3B22", "#2C2A26", "#D9B44A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0c44522b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "电信"
 summary: "白底上一种明亮的平涂品牌色，圆润的字体，大号资费数字，用线和点画出连接。"
 swatch: ["#FFFFFF", "#E5202E", "#1C1C22", "#F1F1F3", "#FFB81C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9ef84bbc"}
 ---

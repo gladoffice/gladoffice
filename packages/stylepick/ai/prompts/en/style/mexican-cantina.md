@@ -4,8 +4,6 @@ dimension: style
 name: "Mexican cantina graphics"
 summary: "Flat, black-outlined pictures like an old printed card game, papel-picado colours and paint worn to the plaster."
 swatch: ["#F2E6CC", "#C8102E", "#0F7B6C", "#F2A900", "#1B1B1B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

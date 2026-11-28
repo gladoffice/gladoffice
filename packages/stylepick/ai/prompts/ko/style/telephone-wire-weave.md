@@ -4,8 +4,6 @@ dimension: style
 name: "전화선 바구니 공예"
 summary: "광택 있는 색 전화선을 감아 만든 접시와 그릇에 고채도의 원형 띠, 별, 지그재그를 방사형으로 넣어요."
 swatch: ["#E63946", "#F1C40F", "#1D7AC9", "#2DB36F", "#141414"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"702e5e52"}
 ---

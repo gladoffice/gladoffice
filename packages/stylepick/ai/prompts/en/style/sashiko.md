@@ -4,8 +4,6 @@ dimension: style
 name: "Sashiko"
 summary: "White running stitches on indigo cotton, forming hemp-leaf stars, waves and interlocking circles."
 swatch: ["#1E2B4A", "#2F4373", "#F4F1E8", "#C9C2B0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

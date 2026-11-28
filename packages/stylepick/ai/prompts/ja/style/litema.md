@@ -4,8 +4,6 @@ dimension: style
 name: "リテマの壁面文様"
 summary: "泥を塗った壁を手で梳き、繰り返す溝、山形、耕地の線にし、土の黄土色、グレー、白で塗ります。"
 swatch: ["#C9A27A", "#8E6B4E", "#E9DFCF", "#7D7A73", "#A4532E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b49ab7c1"}
 ---

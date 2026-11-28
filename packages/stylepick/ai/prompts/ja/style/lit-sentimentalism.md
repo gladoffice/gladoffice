@@ -4,8 +4,6 @@ dimension: style
 name: "感傷主義"
 summary: "封をしていない手紙、押し花、庭の壺に垂れる柳を、柔らかなパステルの点刻で刷ります。"
 swatch: ["#F3EBDD", "#E3C7C2", "#A9B59B", "#9DB0C4", "#6E5848"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c154fb79"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Pastel goth"
 summary: "Soft pink, lavender and mint with black outlines and spooky-cute bats, skulls and moons."
 swatch: ["#F7C6D9", "#CDB4F0", "#B8E3E0", "#2A2430", "#FFFFFF"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Arte Madí"
 summary: "Geometría lúdica que escapa del rectángulo: lienzos irregulares con muescas y ángulos, colores primarios planos y paneles articulados sobre una pared blanca."
 swatch: ["#FFFFFF", "#D7262E", "#F4C20D", "#1F4FA0", "#1A1A1A"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"c0776567"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Dibujo a tres tizas sobre papel de color"
 summary: "Tiza roja, negra y blanca con rayado sobre papel de tono medio, cuyo color sirve de valor intermedio."
 swatch: ["#C9B48F", "#A4472B", "#2A2522", "#F3EEE4", "#8E9AA3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"808a5c3a"}
 ---

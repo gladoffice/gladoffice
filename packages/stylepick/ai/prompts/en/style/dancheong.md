@@ -4,8 +4,6 @@ dimension: style
 name: "Dancheong"
 summary: "Korean painted architectural ornament: symmetric bands of stylised flowers in blue-green, cinnabar and ochre, stepped light to dark."
 swatch: ["#2A8C7A", "#C8372D", "#E2A93B", "#23477A", "#F2EEE4"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 ---
 

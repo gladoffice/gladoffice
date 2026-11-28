@@ -4,8 +4,6 @@ dimension: style
 name: "ザルドズィの金糸刺繍"
 summary: "深い赤褐色や緑のベルベットに金銀糸を留め付けて盛り上げ、密な花枝やペイズリーにスパンコールを散らします。"
 swatch: ["#5A1424", "#C9A13B", "#E8D9A0", "#1F3B2C", "#B9B9C0"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"d0d199d2"}
 ---

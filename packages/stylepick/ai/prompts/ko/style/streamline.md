@@ -4,8 +4,6 @@ dimension: style
 name: "스트림라인 모던"
 summary: "길고 수평적인 유선형 곡선, 세 줄의 속도선, 크림색 위의 광택 크롬으로 1930년대 기계 시대의 낙관을 표현해요."
 swatch: ["#F1E9D8", "#C7CCD1", "#1F3B57", "#B5523B", "#2A2A2A"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"041bdb0b"}
 ---

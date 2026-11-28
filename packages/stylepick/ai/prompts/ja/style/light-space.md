@@ -4,8 +4,6 @@ dimension: style
 name: "ライト・アンド・スペース"
 summary: "空の部屋や半透明の形を柔らかな色光で満たし、表面と光が溶け合うまで縁を発光させます。"
 swatch: ["#F4F1EC", "#F2C6B4", "#B9C8E8", "#F2D49B", "#D9D2E6"]
-winsBack: [glow, gradient-as-image]
-finish: [gradient]
 tier: short
 source: {"prompt":"54ec64b1"}
 ---

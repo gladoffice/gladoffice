@@ -4,8 +4,6 @@ dimension: style
 name: "Impression thermique"
 summary: "Un tramage noir grossier sur une étroite bande de papier thermique brillant, qui pâlit vers un bord avec de légères bandes horizontales."
 swatch: ["#F9F9F6", "#1A1A1A", "#7D7D7D", "#E8E6DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a0a9cbe8"}
 ---

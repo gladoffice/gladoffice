@@ -4,8 +4,6 @@ dimension: style
 name: "클루아조네 칠보"
 summary: "가는 금선으로 나눈 칸에 광택 있는 청록색, 코발트색, 산호색 법랑을 채우고 표면을 매끈하게 연마해요."
 swatch: ["#1E9AA0", "#1F3F8F", "#E0644A", "#C9A24A", "#F2E6C8"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"ab9f1a42"}
 ---

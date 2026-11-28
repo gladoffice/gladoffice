@@ -4,8 +4,6 @@ dimension: style
 name: "瓦尤编织包"
 summary: "紧密短针钩织的棉线包，菱形、折线和阶梯回纹密密重复，配圆底和编绳背带。"
 swatch: ["#E2483D", "#F2A93B", "#2F6DB5", "#1E1E1E", "#F5EFE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9bc7ebdd"}
 ---

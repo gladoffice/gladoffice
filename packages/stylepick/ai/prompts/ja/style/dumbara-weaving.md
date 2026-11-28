@@ -4,8 +4,6 @@ dimension: style
 name: "ドゥンバラ織り"
 summary: "ハナの葉の繊維を手織りした敷物です。鳥、象、菱形を階段状の密な帯にし、自然なベージュ、黒、土の赤で表します。"
 swatch: ["#D8C49A", "#1E1A17", "#9A3B26", "#6E5A3C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dc6314ff"}
 ---

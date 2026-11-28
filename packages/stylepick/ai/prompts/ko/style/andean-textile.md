@@ -4,8 +4,6 @@ dimension: style
 name: "안데스 직물"
 summary: "경사가 표면을 덮는 모직물에 코치닐 레드, 노랑, 파랑, 초록 띠로 계단형 마름모와 지그재그를 넣어요."
 swatch: ["#B3202A", "#F2B01E", "#1F3B73", "#2E8B57", "#1C1A18"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d6d1efe6"}
 ---

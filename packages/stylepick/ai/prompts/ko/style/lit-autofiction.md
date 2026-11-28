@@ -4,8 +4,6 @@ dimension: style
 name: "오토픽션"
 summary: "임대 아파트의 어수선한 책상, 엎어 둔 휴대전화, 먹다 남긴 식사를 평평한 낮빛의 일상 스냅처럼 보여 줘요."
 swatch: ["#E9E6DF", "#B9B4A9", "#6D6A64", "#7E93A3", "#C98F6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1fefce8b"}
 ---

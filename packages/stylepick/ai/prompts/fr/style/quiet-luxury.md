@@ -4,8 +4,6 @@ dimension: style
 name: "Luxe discret"
 summary: "La retenue « vieille fortune » : crème, camel et marine, cachemire, lin et boiseries, discrets rappels d’équitation et de voile, lumière douce."
 swatch: ["#F3EDE3", "#D9C9AE", "#B08A5E", "#1F2A44", "#5A4332"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ea167628"}
 ---

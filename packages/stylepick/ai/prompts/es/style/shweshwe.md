@@ -4,8 +4,6 @@ dimension: style
 name: "Estampado shweshwe"
 summary: "Finísimos estampados geométricos por descarga, blancos sobre algodón índigo, marrón o rojo, nítidos, regulares y de pequeña escala."
 swatch: ["#1F3A68", "#F2F2EE", "#7A4A2A", "#A3262A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"21ab3c2f"}
 ---

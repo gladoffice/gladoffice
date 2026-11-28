@@ -4,8 +4,6 @@ dimension: style
 name: "Steampunk fiction"
 summary: "A fog-bound Victorian city at dusk, airships moored to chimney stacks, drawn as an old magazine engraving."
 swatch: ["#ECE3CF", "#2A2622", "#6E6458", "#A0743A", "#5B6E73"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

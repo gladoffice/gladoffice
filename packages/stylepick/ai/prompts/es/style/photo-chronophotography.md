@@ -4,8 +4,6 @@ dimension: style
 name: "Cronofotografía"
 summary: "Un movimiento dividido en fases sucesivas, como tira de fotogramas o exposiciones repetidas ante una retícula de medición."
 swatch: ["#141414", "#E9E4D8", "#8E8A80", "#C8B89A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ebd5ae39"}
 ---

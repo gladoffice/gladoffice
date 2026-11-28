@@ -4,8 +4,6 @@ dimension: style
 name: "摄影师"
 summary: "满版照片，界面只剩名字和计数器，字体安静，作品按项目成组。"
 swatch: ["#FFFFFF", "#111111", "#9B9B9B", "#EDEDED"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d73532e9"}
 ---

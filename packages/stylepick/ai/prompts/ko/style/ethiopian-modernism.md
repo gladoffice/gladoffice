@@ -4,8 +4,6 @@ dimension: style
 name: "에티오피아 모더니즘"
 summary: "여러 겹 쌓고 긁어낸 물감 위에서 고채도의 빨강·노랑·초록·남색 반추상 면을 굵고 어두운 선이 묶어 줘요."
 swatch: ["#B8322A", "#E8B530", "#2F7A45", "#23306B", "#1C1A18"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"86ffc95c"}
 ---

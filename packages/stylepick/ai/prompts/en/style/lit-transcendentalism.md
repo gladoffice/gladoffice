@@ -4,8 +4,6 @@ dimension: style
 name: "Transcendentalism"
 summary: "A small cabin by a clear pond in autumn woods, a plain chair and an open journal in crisp morning light."
 swatch: ["#F1EBDD", "#C4692E", "#5E7A52", "#7D99A8", "#3B342C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

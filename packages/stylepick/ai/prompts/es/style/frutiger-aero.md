@@ -4,8 +4,6 @@ dimension: style
 name: "Frutiger Aero"
 summary: "Cielo azul, hierba verde, agua clara y burbujas, todo húmedo y brillante con reflejos blancos y degradados aguamarina."
 swatch: ["#7FD3F7", "#2E9BE0", "#7BC74D", "#E8F7FF", "#FFFFFF"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"415eb887"}
 ---

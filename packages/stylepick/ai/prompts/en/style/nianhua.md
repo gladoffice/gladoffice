@@ -4,8 +4,6 @@ dimension: style
 name: "Chinese New Year print"
 summary: "Bold black outlines, saturated red, green and yellow, and plump auspicious forms, printed from woodblocks."
 swatch: ["#FBF1DC", "#1C1C1C", "#D7262E", "#1E8E4E", "#F2B705"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

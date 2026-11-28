@@ -4,8 +4,6 @@ dimension: style
 name: "ドナウ派"
 summary: "苔とねじれた枝をまとったモミの、野生的で密な森を、輝く夕空の前に暗く描きます。"
 swatch: ["#2B3A2A", "#5B6E3A", "#C98A3E", "#E8B45A", "#3A2E28"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cca55b7a"}
 ---

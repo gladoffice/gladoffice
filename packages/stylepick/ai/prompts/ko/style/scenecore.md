@@ -4,8 +4,6 @@ dimension: style
 name: "씬코어"
 summary: "2000년대 후반 씬 키드 그래픽. 검정 위의 네온 동물 무늬, 픽셀 하트, 체커보드와 글리터."
 swatch: ["#0B0B0B", "#FF2EA6", "#A6FF00", "#1F7BFF", "#FFE600"]
-winsBack: [cyan-neon-on-black, basic-shape-clipart]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"f7088e74"}
 ---

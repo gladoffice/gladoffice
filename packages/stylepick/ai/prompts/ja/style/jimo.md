@@ -4,8 +4,6 @@ dimension: style
 name: "積墨"
 summary: "点と途切れた筆致で墨を何層も重ね、ほぼ黒い形の中に素地の紙の小さなきらめきを残します。"
 swatch: ["#E9E2D2", "#0F0E0C", "#3A3833", "#8A6A3C", "#2C3E50"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bdd3485e"}
 ---

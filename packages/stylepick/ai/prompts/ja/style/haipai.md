@@ -4,8 +4,6 @@ dimension: style
 name: "海上画派"
 summary: "素早く湿った筆致で大きな花鳥を描き、濃い墨の中へ高彩度の赤や緑を差します。"
 swatch: ["#F2E8D5", "#C0392B", "#E67E22", "#2E6B4F", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8c959db"}
 ---

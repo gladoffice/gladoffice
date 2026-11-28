@@ -4,8 +4,6 @@ dimension: style
 name: "ポスト印象派"
 summary: "厚く渦巻く筆跡、暗い輪郭、強い補色を使い、空間を少し平面化します。"
 swatch: ["#2D4E9A", "#E8B931", "#3F7D4A", "#D9622B", "#1E2A44"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0f57546b"}
 ---

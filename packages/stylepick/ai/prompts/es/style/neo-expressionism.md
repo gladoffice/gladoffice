@@ -4,8 +4,6 @@ dimension: style
 name: "Neoexpresionismo"
 summary: "Pintura rápida y áspera: formas toscas, contornos negros garabateados y choques de rojo, amarillo y cobalto sobre lienzo crudo."
 swatch: ["#D9362B", "#F2C23A", "#1F3E8A", "#1B1B1B", "#EFE6D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ea8a3a8e"}
 ---

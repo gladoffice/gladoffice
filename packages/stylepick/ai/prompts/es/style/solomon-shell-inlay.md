@@ -4,8 +4,6 @@ dimension: style
 name: "Incrustación de concha de las Islas Salomón"
 summary: "Madera negra pulida incrustada con minúsculas piezas de concha de nautilo en bandas de zigzags y chevrones, negro brillante frente a blanco nacarado."
 swatch: ["#141210", "#3A2B22", "#F1EDE4", "#C9D3D6", "#8E7F6E"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"ddb8bfb1"}
 ---

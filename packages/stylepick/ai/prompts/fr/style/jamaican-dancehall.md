@@ -4,8 +4,6 @@ dimension: style
 name: "Affiche dancehall"
 summary: "Aplats peints à la main sur panneau, gros contours noirs, piles d’enceintes, rose, jaune et vert fluo sur fond noir."
 swatch: ["#111111", "#FF2BA6", "#FFE21F", "#2BD94A", "#FF6A13"]
-winsBack: []
-finish: [fluorescent]
 tier: short
 source: {"prompt":"ee9a2b5b"}
 ---

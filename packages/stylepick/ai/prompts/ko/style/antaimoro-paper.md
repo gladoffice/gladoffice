@@ -4,8 +4,6 @@ dimension: style
 name: "안타이모로 꽃 종이"
 summary: "나무껍질 섬유로 만든 수제 종이 안에 마른 꽃과 잎을 눌러 넣고, 자연스러운 가장자리와 크림색, 바랜 꽃잎색을 보여 줘요."
 swatch: ["#F2E8D2", "#E0CDA4", "#C98B5A", "#9C6B8E", "#7C8B4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4cfa51e1"}
 ---

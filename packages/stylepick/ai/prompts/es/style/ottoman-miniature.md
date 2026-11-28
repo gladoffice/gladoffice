@@ -4,8 +4,6 @@ dimension: style
 name: "Miniatura otomana"
 summary: "Una ciudad vista de pájaro, como un mapa de cúpulas, murallas, jardines y puerto, pintada plana y nítida sobre papel crema."
 swatch: ["#F1E6CC", "#1F4E8C", "#B2342B", "#3E7A4A", "#C9A13B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4caefa18"}
 ---

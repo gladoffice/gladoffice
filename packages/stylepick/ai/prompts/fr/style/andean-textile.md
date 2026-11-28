@@ -4,8 +4,6 @@ dimension: style
 name: "Textile andin"
 summary: "Un tissage de laine à effet de chaîne, losanges à degrés et zigzags en bandes rouge cochenille, jaune, bleu et vert."
 swatch: ["#B3202A", "#F2B01E", "#1F3B73", "#2E8B57", "#1C1A18"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d6d1efe6"}
 ---

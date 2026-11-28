@@ -4,8 +4,6 @@ dimension: style
 name: "Najdi mud-brick architecture"
 summary: "Ochre earth walls with triangular crenellations and vents, and wooden doors painted in bright geometric triangles."
 swatch: ["#C49A6C", "#9A7048", "#E3CDA8", "#2F6E8E", "#7B2E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Cerf-volant wau bulan"
 summary: "Un cerf-volant à queue en croissant, fait de couches de papier découpé, rinceaux et fleurs symétriques en rouge, jaune, vert et bleu."
 swatch: ["#C8282E", "#F2C230", "#2E7D4F", "#244C9A", "#F5EFE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1e9d264e"}
 ---

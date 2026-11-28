@@ -4,8 +4,6 @@ dimension: style
 name: "병원 및 클리닉"
 summary: "밝고 차분한 실내, 부드러운 파랑과 초록, 명확한 길 안내, 친근한 둥근 형태."
 swatch: ["#F7FAFA", "#2F7F8C", "#A8D5C9", "#1F3B4D", "#F2B67A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"12dfa121"}
 ---

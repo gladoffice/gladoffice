@@ -4,8 +4,6 @@ dimension: style
 name: "ボロノイセル"
 summary: "被写体を不規則な凸多角形のセルに分け、輪郭沿いは小さく、穏やかな部分は大きくし、各セルを一色で塗ります。"
 swatch: ["#F2F0EB", "#264653", "#2A9D8F", "#E9C46A", "#E76F51"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"f5364d6a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Alfombra turcomana"
 summary: "Hileras de medallones gul octogonales repetidos sobre un fondo rojo de rubia intenso, con azul oscuro, marfil y casi negro."
 swatch: ["#7E1A1C", "#A8322D", "#1C2440", "#EDE3CF", "#2B1E1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1b494437"}
 ---

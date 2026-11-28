@@ -4,8 +4,6 @@ dimension: style
 name: "ウルネス様式"
 summary: "木の浮き彫りに細長くうねる動物を刻み、太細の帯状の体を開いた8の字に絡ませます。"
 swatch: ["#8B6B4A", "#3A2E25", "#1E1A17", "#B8AFA3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"eba5bce9"}
 ---

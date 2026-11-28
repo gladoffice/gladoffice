@@ -4,8 +4,6 @@ dimension: style
 name: "Similigravure de journal"
 summary: "Une trame grossière en noir seul sur papier journal jauni, avec engraissement, transparence du verso et points un peu flous."
 swatch: ["#E8E0C9", "#3A3835", "#7D7A72", "#BDB59F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9ec6a42a"}
 ---

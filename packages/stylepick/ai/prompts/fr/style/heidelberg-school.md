@@ -4,8 +4,6 @@ dimension: style
 name: "École de Heidelberg"
 summary: "Une lumière de plein air dure et éblouissante sur l’herbe sèche et les eucalyptus : paille blonde, ombres lilas, brume bleue au loin."
 swatch: ["#E9D6A3", "#C9A56A", "#A8A7C9", "#6F8A7A", "#8FB2D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d48fce08"}
 ---

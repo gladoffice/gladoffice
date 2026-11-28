@@ -4,8 +4,6 @@ dimension: style
 name: "Al-Qatt Al-Asiri"
 summary: "Hand-painted bands of triangles, zigzags, diamonds and stripes on a whitewashed wall, outlined in black, filled with bright colour."
 swatch: ["#F4EFE6", "#E2412B", "#1E4FA3", "#F2B705", "#2E8B57"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 ---
 

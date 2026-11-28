@@ -4,8 +4,6 @@ dimension: style
 name: "服装款式图"
 summary: "服装正反面平面图，保留实际剪裁，黑色实线勾边、虚线画明线，不画人体。"
 swatch: ["#FFFFFF", "#111111", "#9A9A9A", "#D9D4CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0a733c97"}
 ---

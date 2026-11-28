@@ -4,8 +4,6 @@ dimension: style
 name: "Salon de tatouage"
 summary: "Planches de flash aux traits noirs épais et aplats rouge, jaune, vert, un salon sombre et un poste en inox impeccable."
 swatch: ["#151313", "#E8DCC3", "#C1272D", "#F2B705", "#2E7D4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cafe2f16"}
 ---

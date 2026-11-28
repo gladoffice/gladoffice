@@ -4,8 +4,6 @@ dimension: style
 name: "Calçada portugaise"
 summary: "Petits cubes de pierre noirs et blancs taillés à la main, posés en vagues amples sur toute une place."
 swatch: ["#EDEAE2", "#1E1E1E", "#BDB7AC", "#6E6A63"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"58774a5c"}
 ---

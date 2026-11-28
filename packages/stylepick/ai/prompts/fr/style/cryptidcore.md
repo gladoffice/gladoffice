@@ -4,8 +4,6 @@ dimension: style
 name: "Cryptidcore"
 summary: "Images floues de caméra de chasse dans des forêts brumeuses, une forme vague entre les arbres, et le kitsch des campings de bord de route."
 swatch: ["#1E2A22", "#3F5240", "#7C8A6A", "#C77A3A", "#D9D3C0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3f852d7a"}
 ---

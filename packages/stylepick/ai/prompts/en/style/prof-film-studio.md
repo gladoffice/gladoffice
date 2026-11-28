@@ -4,8 +4,6 @@ dimension: style
 name: "Film studio"
 summary: "Widescreen key art lit like a film still, a two-tone colour grade, near-black grounds and small condensed titles."
 swatch: ["#0B0C10", "#1F2833", "#C5A572", "#8B1E1E", "#E8E2D0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

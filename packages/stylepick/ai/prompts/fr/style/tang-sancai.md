@@ -4,8 +4,6 @@ dimension: style
 name: "Glaçure sancai des Tang"
 summary: "Glaçures plombifères ambre, vertes et crème qui coulent les unes dans les autres sur une terre moulée brillante, le pied nu."
 swatch: ["#C98A2E", "#3F7A3A", "#EFE3C4", "#8A4E22", "#F4EEE0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7bbad610"}
 ---

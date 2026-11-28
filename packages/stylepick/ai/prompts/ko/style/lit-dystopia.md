@@ -4,8 +4,6 @@ dimension: style
 name: "디스토피아 소설"
 summary: "거대한 콘크리트 덩어리, 감시탑, 회색의 반복을 작은 색 흔적 하나로 깨뜨려요."
 swatch: ["#2B2E31", "#55595C", "#8E9294", "#C9C7BF", "#B33A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f833a7e1"}
 ---

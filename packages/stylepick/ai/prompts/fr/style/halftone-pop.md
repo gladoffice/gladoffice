@@ -4,8 +4,6 @@ dimension: style
 name: "Trame pop en demi-teintes"
 summary: "De gros points de trame visibles, des aplats francs et un trait noir épais, avec l’énergie de l’impression de bande dessinée."
 swatch: ["#FFF6E5", "#111111", "#E63A2E", "#1E5BD8", "#FFD23F"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"31259e87"}
 ---

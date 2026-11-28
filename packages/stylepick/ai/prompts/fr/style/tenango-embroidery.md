@@ -4,8 +4,6 @@ dimension: style
 name: "Broderie de Tenango"
 summary: "Animaux, oiseaux et plantes remplis de points croisés serrés de Tenango sur coton blanc, chaque motif d’une seule couleur, sans contour."
 swatch: ["#FAF8F3", "#D2246B", "#1F8A70", "#F2A93B", "#3B4BA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a275a77a"}
 ---

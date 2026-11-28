@@ -4,8 +4,6 @@ dimension: style
 name: "Bogolan"
 summary: "Des marques crème peintes à la main sur coton teint brun foncé à la boue, en grille de panneaux, irrégulières comme à main levée."
 swatch: ["#3B2A1E", "#E9DFC9", "#8B5A3C", "#1E1A16"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5fb89b84"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "バルニス・デ・パスト"
 summary: "紙のように薄い色付き樹脂を鳥、花、縁飾りの平たい形に切って木製品に貼り、銀箔の上に半透明の色を重ねます。"
 swatch: ["#C8202F", "#2E8B57", "#2F5FA8", "#C0C0C0", "#1E1A17"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"48fa9ba4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Lebanese triple-arch house"
 summary: "Sandstone houses with a triple pointed-arch window, red tiled roof and green shutters in bright coastal light."
 swatch: ["#E2C9A0", "#B5532F", "#4F7A5A", "#A9C9DC", "#F6F1E7"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

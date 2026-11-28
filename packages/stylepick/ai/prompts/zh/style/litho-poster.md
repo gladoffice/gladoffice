@@ -4,8 +4,6 @@ dimension: style
 name: "复古石版海报"
 summary: "上世纪三十年代旅行海报：大胆的平涂形、五种颜色、平滑渐变的天空和低视角。"
 swatch: ["#F2E6CF", "#1F5F8B", "#E07A3F", "#2E3A4B", "#F4C95D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4b065309"}
 ---

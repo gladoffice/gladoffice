@@ -4,8 +4,6 @@ dimension: style
 name: "唐诗意境"
 summary: "山间明月、大江孤舟、遥远的边关：长卷上的水墨与青绿。"
 swatch: ["#EFE7D6", "#2F3A3F", "#5E8C7A", "#B04A35", "#C9A35B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"340ecac0"}
 ---

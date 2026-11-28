@@ -4,8 +4,6 @@ dimension: style
 name: "파스텔 고스"
 summary: "부드러운 분홍·라벤더·민트에 검은 윤곽선을 더하고 으스스하면서 귀여운 박쥐·해골·달을 그려요."
 swatch: ["#F7C6D9", "#CDB4F0", "#B8E3E0", "#2A2430", "#FFFFFF"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"7e624984"}
 ---

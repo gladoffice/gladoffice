@@ -4,8 +4,6 @@ dimension: style
 name: "신감각파"
 summary: "1920년대 도쿄의 전차와 글자 없는 발광 간판을 몽타주 띠로 자르고 날카로운 감각적 클로즈업을 더해요."
 swatch: ["#D9D7D0", "#7C7F84", "#1F2124", "#D4E04A", "#B23A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a098dc24"}
 ---

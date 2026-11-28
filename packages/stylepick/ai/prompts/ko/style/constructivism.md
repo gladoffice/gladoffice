@@ -4,8 +4,6 @@ dimension: style
 name: "구성주의"
 summary: "강한 대각선 위에 빨강, 검정, 크림색을 놓고 망점 사진 조각을 쐐기와 원 모양으로 잘라 더해요."
 swatch: ["#C8282A", "#1A1A1A", "#EFE6D2", "#8A8A84"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0077ef06"}
 ---

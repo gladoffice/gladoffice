@@ -4,8 +4,6 @@ dimension: style
 name: "Fotograma cinematográfico"
 summary: "Encuadre panorámico iluminado como un set: bokeh anamórfico, lámparas de escena y etalonaje sobrio de dos tonos."
 swatch: ["#1B2630", "#3F5A66", "#C98B4E", "#E8D8B8", "#0E1114"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"408bdec9"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "드라이포인트"
 summary: "드문드문 긁은 선이 벨벳 같은 버로 부드러워져요. 짙은 어둠은 보송하게 번지고, 얇은 판면 톤은 밝은 곳에서만 닦아내요."
 swatch: ["#F5F2EA", "#1A1918", "#4E4A45", "#B9B2A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"732683f8"}
 ---

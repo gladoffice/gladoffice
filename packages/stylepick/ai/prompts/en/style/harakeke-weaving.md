@@ -4,8 +4,6 @@ dimension: style
 name: "Harakeke flax weaving"
 summary: "Plaited New Zealand flax in gold-green, cream and black, with diagonal checks and stepped twill patterns."
 swatch: ["#C8A64A", "#7A7B3A", "#1E1B18", "#E8DDBF", "#8C5A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

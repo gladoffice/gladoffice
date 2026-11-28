@@ -4,8 +4,6 @@ dimension: style
 name: "Photo haute vitesse"
 summary: "Un éclair d’une microseconde fige le liquide en l’air : couronnes, gouttes et voiles de verre, nets sur un fond propre."
 swatch: ["#F4F7FA", "#2C7FB8", "#E04E39", "#101418", "#BFD9EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6cf622c"}
 ---

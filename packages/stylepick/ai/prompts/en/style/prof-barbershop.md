@@ -4,8 +4,6 @@ dimension: style
 name: "Barbershop"
 summary: "Navy, red and cream from old enamel signs, dark wood, leather and chrome, sign-painted lettering and a short board of cuts and prices."
 swatch: ["#1E2A3A", "#B22E2E", "#F1EBDD", "#8C6A4A", "#B8BCC2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

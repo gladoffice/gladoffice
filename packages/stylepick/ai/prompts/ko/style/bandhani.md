@@ -4,8 +4,6 @@ dimension: style
 name: "반다니 타이다이"
 summary: "밝은 빨강, 사프란색, 초록 위에 수천 개의 작은 옅은 점을 넣어 물결, 마름모, 메달리온을 만들어요."
 swatch: ["#C8102E", "#F2A900", "#B5175E", "#1E6B3C", "#FBEFD5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6b8cd9ae"}
 ---

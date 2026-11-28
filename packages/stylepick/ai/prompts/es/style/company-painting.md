@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura de la Compañía"
 summary: "Un ave, una planta o un animal sobre papel crema liso, con detalle preciso de historia natural, pincelada fina de miniatura y modelado suave a la acuarela."
 swatch: ["#F2EAD6", "#5E7A45", "#A8472F", "#C9A24A", "#3E4A6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ff2a7c0c"}
 ---

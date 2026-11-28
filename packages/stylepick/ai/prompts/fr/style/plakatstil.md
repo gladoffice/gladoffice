@@ -4,8 +4,6 @@ dimension: style
 name: "Plakatstil"
 summary: "Un seul objet agrandi, en deux ou trois aplats, posé sur un fond uni très contrasté, et presque rien d’autre."
 swatch: ["#E8D9B0", "#D2361F", "#1A1A1A", "#2F5DA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b02cb37c"}
 ---

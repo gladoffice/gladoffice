@@ -4,8 +4,6 @@ dimension: style
 name: "Skeuomorphisme"
 summary: "Chaque objet imite sa matière réelle, cuir surpiqué, bois veiné, métal brossé, avec ombres douces et reflets."
 swatch: ["#6B4A2E", "#C9A27A", "#E9E4DA", "#3A3A3A", "#9FB7C9"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"cb4b450b"}
 ---

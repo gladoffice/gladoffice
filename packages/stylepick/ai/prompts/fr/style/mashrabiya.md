@@ -4,8 +4,6 @@ dimension: style
 name: "Moucharabieh"
 summary: "Treillis serrés de fuseaux de bois tourné qui brisent le soleil en une ombre finement pointillée."
 swatch: ["#4B3222", "#1E1712", "#F1E2C2", "#D99A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"09a7b121"}
 ---

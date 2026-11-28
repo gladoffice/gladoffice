@@ -4,8 +4,6 @@ dimension: style
 name: "Industria farmacéutica"
 summary: "Blanco y tonos fríos, abstracción molecular o celular y composiciones precisas y clínicas."
 swatch: ["#FFFFFF", "#E9EEF2", "#1C4E80", "#3FA7B5", "#7A8793"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8843ef9e"}
 ---

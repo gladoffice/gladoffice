@@ -4,8 +4,6 @@ dimension: style
 name: "Indienne provençale"
 summary: "Petits cachemires, brins et rameaux d’olivier imprimés à la planche en safran, garance, olive et bleu profond, bordés de frises rayées."
 swatch: ["#E3A82B", "#B23A2E", "#6B7A3A", "#2F5D9E", "#F5EBD3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2a71ee46"}
 ---

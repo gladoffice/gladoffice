@@ -4,8 +4,6 @@ dimension: style
 name: "Hi-fi argentée des années 1970"
 summary: "Des façades en aluminium brossé, des rangées de boutons moletés et d’interrupteurs, des vumètres à lueur ambrée et des joues en noyer."
 swatch: ["#C9CCCF", "#8D9196", "#2A2B2E", "#F2A93B", "#6B4428"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"7f13972d"}
 ---

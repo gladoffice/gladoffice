@@ -4,8 +4,6 @@ dimension: style
 name: "Siluetas recortadas Scherenschnitt"
 summary: "Una hoja de papel negro recortada en una escena alpina en espejo de árboles, corazones, enredaderas y animales caminando sobre cartulina blanca."
 swatch: ["#111111", "#FAF7F0", "#E8E1D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b069893d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "온라인 학습"
 summary: "깔끔한 인터페이스, 진도 시각화, 다음 강의를 명확하게 보여 주는 밝은 평면 삽화."
 swatch: ["#FFFFFF", "#F5F7FA", "#1D2B53", "#2BB673", "#FFB547"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c7262a9c"}
 ---

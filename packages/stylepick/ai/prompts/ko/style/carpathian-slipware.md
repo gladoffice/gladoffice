@@ -4,8 +4,6 @@ dimension: style
 name: "호레주 분장토 장식 도기"
 summary: "루마니아 호레주 도기로, 붉은 토기 접시에 크림색 분장토 선과 수탉, 별, 나선, 물결 띠를 넣고 투명 유약을 씌워요."
 swatch: ["#E9DCC0", "#8A4A25", "#C98B2A", "#3F6E3A", "#2C4E8A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b8b45bc9"}
 ---

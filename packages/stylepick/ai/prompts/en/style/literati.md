@@ -4,8 +4,6 @@ dimension: style
 name: "Chinese literati painting"
 summary: "Dry-brush ink on raw paper: a rock, bamboo or plum branch, few tones, more than half the sheet left empty."
 swatch: ["#F1EAD8", "#2B2B2B", "#7A7A72", "#B9B2A0", "#A33B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "タイのレトロパッケージ"
 summary: "20世紀半ばのラベルや缶を、赤、緑、金、クリームの平面色と、唐草の縁、メダリオン、動物のマスコットで表します。"
 swatch: ["#C62F2B", "#1F6B45", "#D6A83A", "#F2E8CF", "#1E2F5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"65f61bf7"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Papier-mâché"
 summary: "Lumpy sculpted forms of pasted paper strips, painted in bright folk colours with visible brush marks."
 swatch: ["#F3E9D8", "#D6336C", "#F28C28", "#1FA5A0", "#F5C518"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

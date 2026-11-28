@@ -4,8 +4,6 @@ dimension: style
 name: "萌系插画"
 summary: "卡通感轻小说插画魅力：闪亮大眼睛、粗净轮廓线、平涂粉彩赛璐璐阴影、可爱表情。"
 swatch: ["#FFF7FB", "#3B3550", "#FF8FB1", "#8EC5FF", "#FFD98E"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"c2bad306"}
 ---

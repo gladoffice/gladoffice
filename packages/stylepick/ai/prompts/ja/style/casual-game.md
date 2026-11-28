@@ -4,8 +4,6 @@ dimension: style
 name: "カジュアルモバイルゲーム"
 summary: "キャンディカラーの分厚くつややかな3D玩具。跳ねそうな物を中央に1つ置き、周囲を空けます。"
 swatch: ["#FFD23F", "#FF6B9A", "#4CC9F0", "#7BE07B", "#FFFFFF"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"3748440f"}
 ---

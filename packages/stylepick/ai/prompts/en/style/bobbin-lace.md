@@ -4,8 +4,6 @@ dimension: style
 name: "Bobbin lace"
 summary: "Fine white linen threads plaited into dense motifs on an open mesh, with scalloped edges, laid flat on dark velvet."
 swatch: ["#F4EFE3", "#E2D6BE", "#1E2433", "#7A6E5D"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

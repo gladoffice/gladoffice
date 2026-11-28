@@ -4,8 +4,6 @@ dimension: style
 name: "シーンコア"
 summary: "2000年代後半のシーン・キッズのグラフィック。黒地にネオンのアニマル柄、ピクセルのハート、市松模様、グリッター。"
 swatch: ["#0B0B0B", "#FF2EA6", "#A6FF00", "#1F7BFF", "#FFE600"]
-winsBack: [cyan-neon-on-black, basic-shape-clipart]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"f7088e74"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Antillean madras"
 summary: "Light cotton plaid where saffron, orange and red stripes cross thin pink, green, white and blue lines, dyes slightly bleeding."
 swatch: ["#F2B705", "#E2541B", "#C81D3A", "#E77BA6", "#2E8B57"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

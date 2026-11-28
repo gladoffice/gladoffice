@@ -4,8 +4,6 @@ dimension: style
 name: "Poesía brumosa"
 summary: "El crepúsculo sobre un espacio vacío, una ventana iluminada en un muro oscuro y una barca varada en el barro, entre sombras granulosas."
 swatch: ["#1C1E22", "#3F454C", "#8A8F93", "#D8A25A", "#E6E1D6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"df820a79"}
 ---

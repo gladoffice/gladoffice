@@ -4,8 +4,6 @@ dimension: style
 name: "Topographic contour lines"
 summary: "The subject's shape told only by nested lines of equal height, crowding where it is steep."
 swatch: ["#F4F0E6", "#8B5E3C", "#3E7CB1", "#C9B79C"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

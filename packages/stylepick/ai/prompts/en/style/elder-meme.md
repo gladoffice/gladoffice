@@ -4,8 +4,6 @@ dimension: style
 name: "Elder greeting image"
 summary: "The Chinese elder greeting image: glittering roses and lotus, gold sparkles, rainbow gradients, flare stars and cut-out layers with a glow."
 swatch: ["#E8173A", "#FFD23F", "#FF6FB5", "#2EC4F6", "#7A1FA2"]
-winsBack: [glow, saturation-cap]
-finish: [metallic, gradient]
 tier: short
 ---
 

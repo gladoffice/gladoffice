@@ -4,8 +4,6 @@ dimension: style
 name: "CoBrA"
 summary: "튜브에서 바로 짠 두껍고 선명한 물감으로 어린아이 그림 같은 생물을 그리고, 거친 검은 윤곽과 빽빽한 에너지를 담아요."
 swatch: ["#F2EADB", "#E23A2B", "#F2C12E", "#2456A6", "#1B1B1B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1992d4d5"}
 ---

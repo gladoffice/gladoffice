@@ -4,8 +4,6 @@ dimension: style
 name: "Futurismo"
 summary: "La velocidad hecha visible: formas repetidas en superposiciones escalonadas, cortadas por líneas de fuerza diagonales en rojo intenso y gris acero."
 swatch: ["#D9452B", "#F2B33D", "#2A3A5C", "#8A8F98", "#EDE6D6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"97e635c7"}
 ---

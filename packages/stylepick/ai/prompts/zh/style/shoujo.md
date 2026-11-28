@@ -4,8 +4,6 @@ dimension: style
 name: "少女漫画"
 summary: "纤细的笔线、柔和网点，花瓣与闪光漂浮，淡粉与浅紫。"
 swatch: ["#FFF5F8", "#F4B6C2", "#C9B6E4", "#FFFFFF", "#5A4A5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"953f5fc7"}
 ---

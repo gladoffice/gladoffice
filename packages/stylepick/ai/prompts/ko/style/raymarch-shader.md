@@ -4,8 +4,6 @@ dimension: style
 name: "레이마칭 셰이더 아트"
 summary: "매끄럽게 합쳐진 형태가 색 안개 속으로 끝없이 반복되고 부드러운 그림자와 오클루전이 더해진 스타일."
 swatch: ["#101828", "#F2E9DC", "#E26D5A", "#6EC5B8", "#3C4C7A"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"e4ddab7d"}
 ---

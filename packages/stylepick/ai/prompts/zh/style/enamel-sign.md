@@ -4,8 +4,6 @@ dimension: style
 name: "搪瓷招牌"
 summary: "钢板上的玻璃质搪瓷：亮面平色、圆角、卷边，几处崩口露出深色金属。"
 swatch: ["#F1ECDF", "#1C2430", "#1F4F8C", "#C8312B", "#F0C419"]
-winsBack: [svg-illustration]
-finish: [metallic]
 tier: short
 source: {"prompt":"f1e2121e"}
 ---

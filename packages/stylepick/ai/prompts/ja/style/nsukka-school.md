@@ -4,8 +4,6 @@ dimension: style
 name: "ヌスカ派"
 summary: "黒や土の顔料による、太さが膨らむまばらな曲線と螺旋が、広い白い余白に浮かびます。"
 swatch: ["#F6F2EA", "#1C1A18", "#8A5A3A", "#C9A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8301ca9"}
 ---

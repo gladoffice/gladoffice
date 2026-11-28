@@ -4,8 +4,6 @@ dimension: style
 name: "Dorure à chaud"
 summary: "Une feuille d’or ou de cuivre nette, pressée dans un papier épais et mat, traits et formes métalliques qui accrochent la lumière sur un fond uni."
 swatch: ["#14213D", "#C9A44C", "#E9D9A6", "#F4EFE6", "#8C5A3C"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0422d7c5"}
 ---

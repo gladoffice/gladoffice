@@ -4,8 +4,6 @@ dimension: style
 name: "모노가타리"
 summary: "위에서 내려다본 달빛 아래 툇마루, 병풍과 겹겹의 비단옷. 아련한 궁정의 세계예요."
 swatch: ["#F1EADF", "#3C3A4A", "#A7445A", "#7C8F6E", "#C8A96B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e96f104e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Agencia de publicidad"
 summary: "Una frase enorme sobre campos de color saturado, grandes imágenes de campañas, movimiento rápido y juguetón y una jerarquía tipográfica sencilla."
 swatch: ["#FFE600", "#111111", "#FFFFFF", "#FF3B30", "#2D5BFF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"71517523"}
 ---

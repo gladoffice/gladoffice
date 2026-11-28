@@ -4,8 +4,6 @@ dimension: style
 name: "Futurist poetry"
 summary: "A page that seems to explode: irregular solid ink blocks in black and red, rules and arrows flung on steep diagonals."
 swatch: ["#F1ECE0", "#111111", "#D2261E", "#8C8C86"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

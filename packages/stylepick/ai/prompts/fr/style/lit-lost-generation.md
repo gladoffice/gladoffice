@@ -4,8 +4,6 @@ dimension: style
 name: "Génération perdue"
 summary: "Une terrasse de café des années 1920 en plein soleil : deux verres entamés, des papiers vierges pliés, un billet de train."
 swatch: ["#F0E4C8", "#2F4B5C", "#B5523B", "#8D9A82", "#2A2723"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"276b9652"}
 ---

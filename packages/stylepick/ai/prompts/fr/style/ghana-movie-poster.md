@@ -4,8 +4,6 @@ dimension: style
 name: "Affiche de cinéma peinte du Ghana"
 summary: "Huile criarde sur sacs de farine cousus : une scène bondée et outrée de héros, de monstres et d’éclairs inventés."
 swatch: ["#B5121B", "#F2C230", "#1E6B3A", "#2A1A12", "#E9DCC0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f8024ed3"}
 ---

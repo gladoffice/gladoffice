@@ -4,8 +4,6 @@ dimension: style
 name: "Voûtes à muqarnas"
 summary: "Étages alvéolés de petites cellules concaves qui montent en coupole, plâtre sculpté et ombres étagées."
 swatch: ["#EEE6D6", "#6F6A62", "#3E8E8A", "#C5A35A", "#2B4C8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5f38a9e4"}
 ---

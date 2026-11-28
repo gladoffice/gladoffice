@@ -4,8 +4,6 @@ dimension: style
 name: "Vannerie spiralée du Botswana"
 summary: "De larges coupes plates en lanières de palmier cousues sur une âme d’herbe, crème avec zigzags, triangles et anneaux châtaigne et brun foncé."
 swatch: ["#EBDDBF", "#8B5A2B", "#4A2E1A", "#C49A6C", "#F6F0E2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3f2babf3"}
 ---

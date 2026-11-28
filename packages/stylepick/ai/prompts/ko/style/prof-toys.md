@@ -4,8 +4,6 @@ dimension: style
 name: "장난감"
 summary: "단색 바탕의 밝은 장난감 색, 장난스럽게 기울인 두껍고 둥근 서체와 장난감 자체의 눈높이로 촬영한 사진."
 swatch: ["#FFFDF7", "#F0412E", "#FFC93C", "#2A6FDB", "#2DB36F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6b0294e5"}
 ---

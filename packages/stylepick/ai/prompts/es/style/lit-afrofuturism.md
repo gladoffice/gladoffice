@@ -4,8 +4,6 @@ dimension: style
 name: "Ficción afrofuturista"
 summary: "Ciudades futuras luminosas construidas con geometrías textiles africanas bajo un cielo cósmico profundo."
 swatch: ["#14122B", "#E0A526", "#C2452D", "#2A9D8F", "#6A4C93"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"2a8c5745"}
 ---

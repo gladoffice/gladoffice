@@ -4,8 +4,6 @@ dimension: style
 name: "生成的なフローフィールド"
 summary: "シード付きのフローフィールドに沿って何千本もの細線を描き、その密度で主題の輪郭を作ります。"
 swatch: ["#F5F2EA", "#1B2A41", "#C2553A", "#9AA5B1"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"45f833b2"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Kinetic art"
 summary: "Layered stripes, rods and transparent grids that make colour and moiré shift as the viewer moves."
 swatch: ["#F4F4F2", "#141414", "#E23B2E", "#1F6FC4", "#F2B705"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

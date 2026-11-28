@@ -4,8 +4,6 @@ dimension: style
 name: "코워킹"
 summary: "자연광이 밝게 드는 실내에 식물과 공유 테이블을 두고 크림색 바탕에 한두 가지 명랑한 색의 굵고 친근한 글자를 써요."
 swatch: ["#FFFDF7", "#FF6B3D", "#2B6E4F", "#1E1E1E", "#F7D046"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4fccd7dd"}
 ---

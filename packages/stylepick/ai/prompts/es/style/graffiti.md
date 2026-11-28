@@ -4,8 +4,6 @@ dimension: style
 name: "Graffiti callejero"
 summary: "Formas pintadas con aerosol, con contornos dobles gruesos, goteos y rellenos intensos sobre un muro de ladrillo, sin letras legibles."
 swatch: ["#E23B6A", "#2EB0D9", "#F2D43A", "#1B1B1B", "#9A4A34"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b375a273"}
 ---

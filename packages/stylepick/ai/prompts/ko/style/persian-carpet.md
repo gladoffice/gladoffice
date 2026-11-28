@@ -4,8 +4,6 @@ dimension: style
 name: "페르시아 카펫"
 summary: "손으로 매듭지은 양모 파일에 중앙 메달리온, 팔메트, 덩굴무늬가 면을 채우고 여러 겹의 테두리가 둘러싸요."
 swatch: ["#8C1C1C", "#1F2D5A", "#F1E4C8", "#D9A03F", "#2F5D50"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3f6da401"}
 ---

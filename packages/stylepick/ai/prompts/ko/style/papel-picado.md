@@ -4,8 +4,6 @@ dimension: style
 name: "파펠 피카도"
 summary: "레이스처럼 오려 낸 선명한 색의 얇은 종이를 줄에 매달아 빛이 통과하게 한 장식이에요."
 swatch: ["#E6007E", "#F28C28", "#00A6A6", "#FFD23F", "#8BC53F"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"70fac77e"}
 ---

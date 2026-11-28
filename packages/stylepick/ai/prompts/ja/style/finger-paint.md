@@ -4,8 +4,6 @@ dimension: style
 name: "指絵"
 summary: "濃いポスターカラーを指で押し広げます。指紋の点、こすれた渦、原色、揺れる形が特徴です。"
 swatch: ["#FAF7F0", "#E63B2E", "#F7C531", "#2B6CC4", "#3FA34D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f54a38d"}
 ---

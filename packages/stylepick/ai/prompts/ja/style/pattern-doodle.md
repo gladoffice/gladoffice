@@ -4,8 +4,6 @@ dimension: style
 name: "模様で埋めるドゥードル"
 summary: "形を区分けし、各部分を黒インクの輪、鱗、縞、点など異なる反復模様で埋めます。"
 swatch: ["#FFFFFF", "#111111", "#5C5C5C", "#BFBFBF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"79f00de4"}
 ---

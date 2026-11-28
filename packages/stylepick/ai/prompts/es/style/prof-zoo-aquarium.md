@@ -4,8 +4,6 @@ dimension: style
 name: "Zoológico y acuario"
 summary: "Luz azul a través del cristal del acuario, recintos con vegetación, pictogramas de siluetas animales y un plano ilustrado del parque."
 swatch: ["#0B3C5D", "#2E8B57", "#F2E8CF", "#F28C28", "#7CC6D6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c118558a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Parfumerie"
 summary: "Un flacon sculptural sur un dégradé doux, ses matières premières autour, des couleurs tirées de la famille olfactive et une typographie fine et espacée."
 swatch: ["#EFE7DE", "#C49A7A", "#3B2A2C", "#A68BA6"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"c9081dad"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "송사 호방파"
 summary: "높은 절벽 아래 큰 강, 파도를 찢는 바람을 대담한 젖은 먹으로 그려요."
 swatch: ["#ECE6D8", "#1E1E1E", "#5C5F5A", "#8A3A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7569f862"}
 ---

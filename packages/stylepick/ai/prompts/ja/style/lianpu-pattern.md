@@ -4,8 +4,6 @@ dimension: style
 name: "京劇の臉譜文様"
 summary: "京劇の顔の彩色に見られる文様の表現。左右対称の赤、黒、白、金の面と、大きく流れる眉や渦巻きを装飾に使います。"
 swatch: ["#F5EFE4", "#1A1716", "#C8202F", "#D9A73A", "#2D5B9A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"6b2527ed"}
 ---

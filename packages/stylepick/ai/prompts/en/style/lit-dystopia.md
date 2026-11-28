@@ -4,8 +4,6 @@ dimension: style
 name: "Dystopian fiction"
 summary: "Monolithic concrete, surveillance towers and grey repetition, broken by one small trace of colour."
 swatch: ["#2B2E31", "#55595C", "#8E9294", "#C9C7BF", "#B33A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

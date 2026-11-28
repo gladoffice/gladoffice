@@ -4,8 +4,6 @@ dimension: style
 name: "七人画派"
 summary: "用大胆简化的节奏画北方荒野：被风吹弯的松、分层的湖、秋红金黄与深绿的厚笔。"
 swatch: ["#C2452D", "#E2A93B", "#2F5D4E", "#3D6E9E", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0d7e0bf1"}
 ---

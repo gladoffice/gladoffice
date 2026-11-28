@@ -4,8 +4,6 @@ dimension: style
 name: "Warli painting"
 summary: "White rice-paste triangles, circles and lines on red-brown mud: small figures, trees and huts in flat rhythmic rows."
 swatch: ["#7A3B26", "#A0522D", "#F2EDE4", "#5A2A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

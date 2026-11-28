@@ -4,8 +4,6 @@ dimension: style
 name: "Esténcil"
 summary: "Formas recortadas de bordes duros rociadas en dos o tres colores planos, con puentes en los cortes y pulverización suave en los bordes."
 swatch: ["#E9E4DA", "#1C1C1C", "#C8352B", "#8A8A84"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dedc1bd2"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "カピス貝の窓"
 summary: "堅木の引き違い枠に小さな正方形の半透明の貝殻をはめ、日光を柔らかな真珠色に変えます。"
 swatch: ["#F3EEE2", "#E4DCC8", "#4A2E1C", "#B89C78"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"5b1ff9fa"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Champ de flux génératif"
 summary: "Des milliers de traits fins tracés dans un champ de flux à graine fixe, leur densité dessinant le contour du sujet."
 swatch: ["#F5F2EA", "#1B2A41", "#C2553A", "#9AA5B1"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"45f833b2"}
 ---

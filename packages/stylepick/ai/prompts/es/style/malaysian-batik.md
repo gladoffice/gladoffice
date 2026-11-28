@@ -4,8 +4,6 @@ dimension: style
 name: "Batik malasio pintado a mano"
 summary: "Grandes hibiscos, hojas y helechos perfilados con cera sobre seda y rellenos con tintes aplicados a pincel que se funden entre sí."
 swatch: ["#C7246E", "#1E8C8C", "#F2C230", "#F7EFE6", "#3A2A5A"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"a555092a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Timbre-poste"
 summary: "Une minuscule vignette gravée dans un rectangle de papier dentelé, des traits fins en une ou deux couleurs et un cadre étroit."
 swatch: ["#F6F1E4", "#7A2E2E", "#2D4F6E", "#C9A24B", "#E9E2D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8307e86f"}
 ---

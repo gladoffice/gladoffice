@@ -4,8 +4,6 @@ dimension: style
 name: "Joyería"
 summary: "Fotografías macro con brillo controlado sobre fondos neutros profundos, colores del metal y las gemas, tipografía fina y márgenes amplios alrededor de cada pieza."
 swatch: ["#F3EEE8", "#1D1A19", "#C6A15B", "#8E3B46"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"84934e8f"}
 ---

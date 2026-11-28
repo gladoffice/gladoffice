@@ -4,8 +4,6 @@ dimension: style
 name: "Papier découpé en couches"
 summary: "Cinq à sept feuilles de papier de couleur aux bords nets, avec des ombres douces entre les couches."
 swatch: ["#F6EFE6", "#2D4B5A", "#E07A5F", "#81B29A", "#F2CC8F"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"b2c5f382"}
 ---

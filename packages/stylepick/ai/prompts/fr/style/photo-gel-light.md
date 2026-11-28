@@ -4,8 +4,6 @@ dimension: style
 name: "Éclairage aux gélatines colorées"
 summary: "Deux lumières dures à travers des gélatines saturées peignent le sujet de teintes opposées, ombres comprises."
 swatch: ["#D7307A", "#F29A2E", "#2B3A8C", "#2A2629", "#F4E3EC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b6c65b76"}
 ---

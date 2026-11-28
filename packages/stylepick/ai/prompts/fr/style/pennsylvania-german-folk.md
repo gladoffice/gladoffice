@@ -4,8 +4,6 @@ dimension: style
 name: "Art populaire germano-pennsylvanien"
 summary: "Encre et aquarelle sur papier crème : tulipes, cœurs et oiseaux en symétrie stricte, avec une étoile de grange en médaillon."
 swatch: ["#F3E9D2", "#B23A2E", "#D9A43B", "#3F6B3A", "#1F1D1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6315398"}
 ---

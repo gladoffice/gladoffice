@@ -4,8 +4,6 @@ dimension: style
 name: "보헤미안 스타일"
 summary: "겹친 러그, 마크라메, 라탄, 테라코타, 마른 풀을 따뜻한 녹슨 적갈색, 모래색, 올리브색으로 구성해요."
 swatch: ["#B6542E", "#E3CBA8", "#7A7A45", "#F3EBDD", "#5B3A29"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1b8b788a"}
 ---

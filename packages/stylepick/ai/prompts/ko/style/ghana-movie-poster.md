@@ -4,8 +4,6 @@ dimension: style
 name: "가나의 손그림 영화 포스터"
 summary: "꿰맨 밀가루 포대 위의 현란한 유화: 가상의 영웅, 괴물, 번개가 과장된 한 장면을 가득 채워요."
 swatch: ["#B5121B", "#F2C230", "#1E6B3A", "#2A1A12", "#E9DCC0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f8024ed3"}
 ---

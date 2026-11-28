@@ -4,8 +4,6 @@ dimension: style
 name: "Vieille webcam"
 summary: "Une image de webcam 0,3 mégapixel des années 2000 : pixels mous, bruit coloré, fenêtres brûlées, dominante verte ou violette, flou de bougé."
 swatch: ["#2C3A2A", "#6F7F5C", "#E8F0E0", "#4A3B5A", "#A39A8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e86cf830"}
 ---

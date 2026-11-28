@@ -4,8 +4,6 @@ dimension: style
 name: "アンダーグラウンド・コミックス"
 summary: "安価な新聞用紙のコマに、密なペンのクロスハッチング、でこぼこしたゴム状の形、グロテスクな誇張を詰め込みます。"
 swatch: ["#F1E9D2", "#1A1A1A", "#E2492F", "#F2C12E", "#4A8C5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc6853bf"}
 ---

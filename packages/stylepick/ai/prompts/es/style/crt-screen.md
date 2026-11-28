@@ -4,8 +4,6 @@ dimension: style
 name: "Pantalla CRT"
 summary: "La imagen sobre un tubo de rayos catódicos curvo: líneas de barrido, puntos de fósforo, resplandor suave y esquinas curvadas y oscurecidas."
 swatch: ["#101214", "#E8443A", "#3FD16B", "#3C6EE8", "#F2E9D8"]
-winsBack: [glow]
-finish: [matte]
 tier: short
 source: {"prompt":"6ce83e9b"}
 ---

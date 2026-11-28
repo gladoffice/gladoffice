@@ -4,8 +4,6 @@ dimension: style
 name: "Sello de goma"
 summary: "Pequeños sellos tallados a mano, estampados con una o dos tintas en filas, con entintado irregular y colocación ligeramente torcida."
 swatch: ["#F4EEE2", "#D2452F", "#2C3E66", "#B9AE98"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"680a85d1"}
 ---

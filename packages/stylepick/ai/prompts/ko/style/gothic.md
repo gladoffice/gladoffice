@@ -4,8 +4,6 @@ dimension: style
 name: "고딕"
 summary: "수직 첨두아치, 단철, 검은 레이스. 달빛과 촛불 아래 검정 위에 짙은 진홍색을 더해요."
 swatch: ["#0F0D12", "#3A0E16", "#7A1E2A", "#4A4652", "#D8D2C8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e1fe22db"}
 ---

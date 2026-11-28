@@ -4,8 +4,6 @@ dimension: style
 name: "동물원과 수족관"
 summary: "수족관 유리를 통과한 푸른빛, 식물이 있는 사육 공간, 동물 실루엣 픽토그램과 그림으로 된 공원 지도."
 swatch: ["#0B3C5D", "#2E8B57", "#F2E8CF", "#F28C28", "#7CC6D6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c118558a"}
 ---

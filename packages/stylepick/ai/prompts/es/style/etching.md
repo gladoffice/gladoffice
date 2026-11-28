@@ -4,8 +4,6 @@ dimension: style
 name: "Aguafuerte"
 summary: "Rayados finos y punteado en tinta negra cálida, con la precisión de las antiguas láminas científicas."
 swatch: ["#F5EFE2", "#2A2420", "#6E655C", "#B9AE9C"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"020d1a03"}
 ---

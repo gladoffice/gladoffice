@@ -4,8 +4,6 @@ dimension: style
 name: "手账拼贴"
 summary: "私人手账跨页：点阵纸上配和纸胶带、带相角的小照片、票根、贴纸和手写笔记。"
 swatch: ["#FBF7EF", "#3B3430", "#E58F7B", "#8FB8A9", "#F2C76E"]
-winsBack: [basic-shape-clipart, swatch-strips]
-finish: [matte]
 tier: short
 source: {"prompt":"96e1816d"}
 ---

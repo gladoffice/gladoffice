@@ -4,8 +4,6 @@ dimension: style
 name: "Fitness"
 summary: "High-contrast action photography, bold condensed type and energetic diagonals with one loud accent."
 swatch: ["#111111", "#F4F4F2", "#D7FF3A", "#5E6166"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

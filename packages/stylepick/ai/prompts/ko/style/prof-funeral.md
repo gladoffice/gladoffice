@@ -4,8 +4,6 @@ dimension: style
 name: "장례 서비스"
 summary: "옅은 돌색과 슬레이트색, 고요한 자연, 이름을 위한 차분한 세리프, 절차와 가격에 대한 명료하고 공개적인 정보."
 swatch: ["#F2F0EC", "#5E6B66", "#2F3437", "#A89F91", "#C9D1CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"752ef040"}
 ---

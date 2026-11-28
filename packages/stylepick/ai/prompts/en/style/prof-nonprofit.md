@@ -4,8 +4,6 @@ dimension: style
 name: "Nonprofit"
 summary: "Hopeful documentary photography, warm light grounds, one action colour for the donation call and impact shown as a few large numbers."
 swatch: ["#FFF8EE", "#E07A3F", "#2F5D50", "#F2C14E", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "非洲蜡染印花布"
 summary: "棉布上反差强烈的饱和色大图案循环，边缘利落，带蜡防染的细裂纹。"
 swatch: ["#F2A900", "#C1272D", "#00563F", "#1B3A6B", "#F5F0E1"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5c9c03db"}
 ---

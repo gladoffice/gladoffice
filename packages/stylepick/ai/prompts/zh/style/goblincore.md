@@ -4,8 +4,6 @@ dimension: style
 name: "哥布林核"
 summary: "贴近林地：苔藓、蘑菇、蜗牛和捡来的小宝贝，泥棕配苔绿。"
 swatch: ["#4B3A26", "#6E7B3A", "#A7A35A", "#8A5A3C", "#C9B68C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"47157e1a"}
 ---

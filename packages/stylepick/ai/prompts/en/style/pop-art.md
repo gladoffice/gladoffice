@@ -4,8 +4,6 @@ dimension: style
 name: "Pop art"
 summary: "Classic 1960s Pop Art: thick black outlines, flat primary colours, Ben-Day dots, comic speech balloons and bold repeated portraits or products."
 swatch: ["#FFFBF0", "#111111", "#E3262E", "#FFD400", "#1E63C6"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

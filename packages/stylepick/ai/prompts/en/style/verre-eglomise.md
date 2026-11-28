@@ -4,8 +4,6 @@ dimension: style
 name: "Verre églomisé"
 summary: "Gold leaf laid on the back of glass, engraved with fine lines and backed with black or deep red paint."
 swatch: ["#14110F", "#C9A24A", "#E8D9A8", "#7A1E1E", "#B8B6B0"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

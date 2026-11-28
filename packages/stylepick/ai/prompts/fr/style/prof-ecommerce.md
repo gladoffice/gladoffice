@@ -4,8 +4,6 @@ dimension: style
 name: "E-commerce"
 summary: "Grilles de produits, bannières promotionnelles et couleurs d’appel à l’action franches sur blanc net."
 swatch: ["#FFFFFF", "#F3F4F6", "#111111", "#FF5A1F", "#6B7280"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c8024cf4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture Prairie School"
 summary: "Des maisons longues et basses aux avant-toits profonds, des bandeaux de vitraux géométriques et une brique terreuse collée à la plaine."
 swatch: ["#C7A15A", "#7E8B66", "#6B4A33", "#E9DFC8", "#A23E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a65992db"}
 ---

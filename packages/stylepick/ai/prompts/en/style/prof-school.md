@@ -4,8 +4,6 @@ dimension: style
 name: "Primary and secondary school"
 summary: "Bright primary colours, friendly rounded type and playful doodles, organised clearly for parents and pupils."
 swatch: ["#FFFFFF", "#1F4E9C", "#F2B134", "#E4572E", "#4CAF7A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

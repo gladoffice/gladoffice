@@ -4,8 +4,6 @@ dimension: style
 name: "ゲストハウス"
 summary: "土地のアースカラー、自然光で撮った各客室、手描きの地図、ホストからの短い手紙。"
 swatch: ["#F2ECE2", "#A9714B", "#6E7F5C", "#3A342E", "#D9C3A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1262c645"}
 ---

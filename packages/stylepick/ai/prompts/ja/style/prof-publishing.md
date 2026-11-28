@@ -4,8 +4,6 @@ dimension: style
 name: "出版"
 summary: "主役となる書影、本来のイタリックを備えた古典的な書籍書体、非塗工紙の色、印刷されたページの静かな余白。"
 swatch: ["#F3EEE3", "#1E1E1E", "#8C2F23", "#2E4A62", "#C9B994"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94ee17de"}
 ---

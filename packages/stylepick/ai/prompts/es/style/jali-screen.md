@@ -4,8 +4,6 @@ dimension: style
 name: "Celosía jali"
 summary: "Celosía de piedra calada con hexágonos, estrellas y tracería vegetal entrelazados, cuya sombra solar dibuja el patrón sobre el suelo."
 swatch: ["#B4573A", "#E9DCC6", "#F7F3EA", "#3A2C24"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8b34e2b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "아보메 아플리케"
 summary: "빨강, 노랑, 초록, 흰색의 평평한 오린 천 실루엣을 검정이나 금색 바탕에 널찍하게 꿰매요."
 swatch: ["#141414", "#C8282E", "#F2C12E", "#2E7D3A", "#F4F0E6"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"6adc947d"}
 ---

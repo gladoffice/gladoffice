@@ -4,8 +4,6 @@ dimension: style
 name: "カリブ海のジンジャーブレッド住宅"
 summary: "木製のベランダと軒に糸鋸細工を施し、急勾配の屋根とルーバー雨戸を備え、日焼けしたターコイズ、コーラル、レモン色で彩ります。"
 swatch: ["#4FB3B0", "#F28C6B", "#F5DE6A", "#F7F5EF", "#6C7A80"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2374cc83"}
 ---

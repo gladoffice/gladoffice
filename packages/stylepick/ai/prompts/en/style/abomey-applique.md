@@ -4,8 +4,6 @@ dimension: style
 name: "Abomey appliqué"
 summary: "Flat cut-cloth silhouettes in red, yellow, green and white, sewn and widely spaced on a black or gold ground."
 swatch: ["#141414", "#C8282E", "#F2C12E", "#2E7D3A", "#F4F0E6"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Famille rose porcelain"
 summary: "Soft opaque pinks, greens and yellows enamelled on white porcelain: shaded peonies, butterflies and peaches."
 swatch: ["#FBF8F2", "#E7A3B4", "#A9C9A0", "#F0D27A", "#B9A3CF"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

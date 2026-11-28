@@ -4,8 +4,6 @@ dimension: style
 name: "Cuisine de rue"
 summary: "Enseignes d’étal peintes à la main aux couleurs qui claquent, plats saisis en pleine cuisson et grandes cartes illustrées, volontairement chargées."
 swatch: ["#FFF4D6", "#E63B2E", "#FFC21A", "#1F7A4D", "#22201E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7616fa77"}
 ---

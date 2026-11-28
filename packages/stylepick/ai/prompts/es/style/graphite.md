@@ -4,8 +4,6 @@ dimension: style
 name: "Dibujo a grafito"
 summary: "Lápiz sobre papel blanco: tonos tramados y difuminados en muchos niveles, luces del blanco del papel y bordes que se desvanecen hasta quedar vacíos."
 swatch: ["#F4F2EE", "#C9C6C0", "#8A8781", "#4A4845", "#22211F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3b35d9ac"}
 ---

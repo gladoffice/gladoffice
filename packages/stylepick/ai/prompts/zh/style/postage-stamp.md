@@ -4,8 +4,6 @@ dimension: style
 name: "邮票"
 summary: "带齿孔的小纸片里一幅雕刻小画，一两种颜色的细线，外加一道窄框。"
 swatch: ["#F6F1E4", "#7A2E2E", "#2D4F6E", "#C9A24B", "#E9E2D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8307e86f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Cerámica esgrafiada"
 summary: "Engobe oscuro raspado hasta la arcilla clara, con motivos grabados contundentes que rodean una vasija curva."
 swatch: ["#EADCC6", "#2E2620", "#7A3E2A", "#C9A77C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5df6ee5d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Ilustrador y artista"
 summary: "Obras terminadas mostradas completas sobre un fondo claro, páginas de cuaderno al lado y unas pocas marcas dibujadas a mano en la interfaz."
 swatch: ["#F7F4EE", "#222222", "#F25C3B", "#9BB7D4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"909e9d37"}
 ---

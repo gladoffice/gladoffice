@@ -4,8 +4,6 @@ dimension: style
 name: "Affiche-calendrier de Shanghai"
 summary: "Un modelé au fusain estompé sous des lavis pastel, lisse comme la porcelaine, dans un cadre doré Art déco."
 swatch: ["#F3E6CF", "#E6A6A1", "#7FA99B", "#C9A35B", "#6B4A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3317cf77"}
 ---

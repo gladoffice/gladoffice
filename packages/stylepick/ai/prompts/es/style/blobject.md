@@ -4,8 +4,6 @@ dimension: style
 name: "Blobject translúcido"
 summary: "Carcasas abombadas de plástico translúcido en colores de caramelo, con piezas internas visibles, sobre un fondo continuo blanco."
 swatch: ["#F28A2E", "#3A6FD8", "#8CD43F", "#F2F2F0", "#B05FC9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dd14e564"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Pointillé à l’encre"
 summary: "Des valeurs construites uniquement avec des points d’encre noire sur papier blanc, serrés dans l’ombre, raréfiés jusqu’au blanc dans la lumière."
 swatch: ["#FFFFFF", "#111111", "#6B6B6B", "#BDBDBD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b1e2c4e5"}
 ---

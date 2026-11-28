@@ -4,8 +4,6 @@ dimension: style
 name: "Instantané au flash direct"
 summary: "Un flash cru sur l’appareil, des ombres dures et des fonds sombres, avec l’énergie d’une soirée."
 swatch: ["#0E0E10", "#F5F2EC", "#D9382E", "#E8C547", "#6A6A70"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 source: {"prompt":"5367628c"}
 ---

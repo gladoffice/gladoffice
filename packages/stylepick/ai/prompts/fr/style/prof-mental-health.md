@@ -4,8 +4,6 @@ dimension: style
 name: "Santé mentale"
 summary: "Palettes naturelles et douces de sauge, avoine et argile, illustrations paisibles, typographie arrondie et espacement généreux."
 swatch: ["#F5F0E8", "#9DB5A5", "#D8B49C", "#3F4B47"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6780e3b1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Talla de madera de los cimarrones de Surinam"
 summary: "Cintas entrelazadas simétricas talladas en bajorrelieve sobre remos, taburetes y paneles, pintadas en rojo, amarillo, blanco y negro, con tachuelas de latón."
 swatch: ["#C2311F", "#E8B923", "#F4EFE4", "#1C1A17", "#8A5A34"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bead263f"}
 ---

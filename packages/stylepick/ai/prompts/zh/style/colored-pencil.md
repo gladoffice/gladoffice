@@ -4,8 +4,6 @@ dimension: style
 name: "彩色铅笔精绘"
 summary: "细密彩铅笔触在纸上层层混色，柔和写实的塑形，背景留白。"
 swatch: ["#FBF8F2", "#C25B4E", "#5E8C6A", "#4F6D9A", "#E3B85C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5caa1807"}
 ---

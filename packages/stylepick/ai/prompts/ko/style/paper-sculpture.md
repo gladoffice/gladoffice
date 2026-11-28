@@ -4,8 +4,6 @@ dimension: style
 name: "흰 종이 조각"
 summary: "금을 긋고 말고 접은 흰 종이의 얕은 부조를 비스듬한 빛과 그림자만으로 표현해요."
 swatch: ["#FAFAF7", "#E9E7E1", "#C9C6BE", "#8F8C86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee5e0098"}
 ---

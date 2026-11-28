@@ -4,8 +4,6 @@ dimension: style
 name: "Horreur d’atmosphère"
 summary: "Suggérer sans montrer : une lumière faible, de longues ombres, un gris-vert désaturé et un détail qui cloche."
 swatch: ["#14161A", "#3B3F3A", "#6F726A", "#A39E8C", "#5A2A22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8d3fa8d1"}
 ---

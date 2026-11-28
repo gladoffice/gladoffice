@@ -4,8 +4,6 @@ dimension: style
 name: "ナジュドの日干し煉瓦建築"
 summary: "黄土色の土壁に三角形の胸壁と通気孔を設け、木の扉を鮮やかな幾何学的な三角模様で彩ります。"
 swatch: ["#C49A6C", "#9A7048", "#E3CDA8", "#2F6E8E", "#7B2E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c3e7c3a7"}
 ---

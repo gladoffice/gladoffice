@@ -4,8 +4,6 @@ dimension: style
 name: "Banna'i glazed brickwork"
 summary: "Buff brick walls with glazed turquoise and blue bricks set into large stepped meanders and lozenges that follow the brick courses."
 swatch: ["#C9A77C", "#1FA3A8", "#1D3B78", "#F1E7D3", "#8A6A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

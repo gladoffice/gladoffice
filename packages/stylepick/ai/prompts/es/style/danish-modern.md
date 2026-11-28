@@ -4,8 +4,6 @@ dimension: style
 name: "Diseño moderno danés"
 summary: "Muebles de teca y roble con bordes suavemente redondeados, textiles avena y oliva, luz diurna baja y cálida y mucho suelo vacío."
 swatch: ["#F3EEE6", "#A0663B", "#D9C4A3", "#5E6B5A", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ab1daa68"}
 ---

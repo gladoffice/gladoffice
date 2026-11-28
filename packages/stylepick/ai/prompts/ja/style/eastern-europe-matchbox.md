@@ -4,8 +4,6 @@ dimension: style
 name: "東欧のマッチ箱ラベル"
 summary: "20世紀半ばの小さなラベルです。平坦な2〜3色の特色刷りに、気の利いたピクトグラム、細い枠、わずかな見当ずれを加えます。"
 swatch: ["#F1E7CF", "#D2382A", "#1F5BA8", "#1C1C1C", "#E8B42C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1cffcfa0"}
 ---

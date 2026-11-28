@@ -4,8 +4,6 @@ dimension: style
 name: "迷惘的一代"
 summary: "二十年代咖啡馆露台，午后烈日：两杯没喝完的酒、几张折起的空白纸张、一张火车票。"
 swatch: ["#F0E4C8", "#2F4B5C", "#B5523B", "#8D9A82", "#2A2723"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"276b9652"}
 ---

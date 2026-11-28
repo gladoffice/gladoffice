@@ -4,8 +4,6 @@ dimension: style
 name: "劇画"
 summary: "1960〜70年代の重厚な黒インクによるドラマ性のある漫画です。写実的な比率、荒い筆の陰影、ざらついた夜の街、映画的なアングルが特徴です。"
 swatch: ["#F0EBE0", "#141414", "#5C5C5C", "#A8A39A", "#8A2A22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"82d22b3d"}
 ---

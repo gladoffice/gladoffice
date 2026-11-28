@@ -4,8 +4,6 @@ dimension: style
 name: "Photo instantanée"
 summary: "Des instantanés carrés au flou léger, pastels délavés tirant vers le cyan et le magenta, dans un cadre blanc."
 swatch: ["#F4EFE4", "#9FCFD0", "#E7A9B8", "#D9C78E", "#5E6E7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9164805d"}
 ---

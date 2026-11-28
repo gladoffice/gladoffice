@@ -4,8 +4,6 @@ dimension: style
 name: "武侠"
 summary: "风中的竹林、云雾群峰下的路边客栈，水墨淡彩，介于静与快之间。"
 swatch: ["#E8E2D3", "#2A2E2B", "#5E7A5A", "#8C3B2E", "#A9A28F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c766d541"}
 ---

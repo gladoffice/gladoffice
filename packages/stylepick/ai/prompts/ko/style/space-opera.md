@@ -4,8 +4,6 @@ dimension: style
 name: "스페이스 오페라"
 summary: "낭만적인 성간 장관. 화려하게 장식한 거대 우주선, 고리 행성, 쌍둥이 태양과 파랑, 보라, 금색의 회화적 성운."
 swatch: ["#0D1440", "#3B2A7A", "#2F7FD0", "#E7B44C", "#F2E9D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7d7059f4"}
 ---

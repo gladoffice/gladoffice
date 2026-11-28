@@ -4,8 +4,6 @@ dimension: style
 name: "サモアのファレ"
 summary: "ラグーンのそばの石の基壇に立つ、壁のない木柱の家。高いドーム状の葉葺き屋根を載せています。"
 swatch: ["#C9A877", "#6B4F2E", "#E9E4DA", "#2A8C8C", "#4E6B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2d4d2728"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "单线插画"
 summary: "粗细统一的单线矢量画，圆头圆角，不填色，通透轻盈。"
 swatch: ["#F7F5F0", "#22313F", "#E4572E", "#A3B1BD"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"8e289113"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "CRT 화면"
 summary: "곡면 브라운관 위의 이미지예요. 주사선, 형광체 점, 부드러운 빛 번짐과 휘어지고 어두워진 모서리로 표현해요."
 swatch: ["#101214", "#E8443A", "#3FD16B", "#3C6EE8", "#F2E9D8"]
-winsBack: [glow]
-finish: [matte]
 tier: short
 source: {"prompt":"6ce83e9b"}
 ---

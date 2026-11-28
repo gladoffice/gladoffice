@@ -4,8 +4,6 @@ dimension: style
 name: "暴走漫画"
 summary: "画图软件式的粗糙表情脸，黑线粗抖，灰色平涂，格子歪斜，结尾一张夸张大脸。"
 swatch: ["#FFFFFF", "#111111", "#BDBDBD", "#E53935", "#F5F5F5"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"febc15de"}
 ---

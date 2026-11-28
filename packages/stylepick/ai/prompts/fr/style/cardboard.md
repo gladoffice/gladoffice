@@ -4,8 +4,6 @@ dimension: style
 name: "Carton bricolé"
 summary: "Un petit diorama fait main en carton ondulé : bords coupés, ruban adhésif, colle et quelques détails peints."
 swatch: ["#EDE3D1", "#B48A5A", "#8E8478", "#E05A3A", "#3E6EA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2526209b"}
 ---

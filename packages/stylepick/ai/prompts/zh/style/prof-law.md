@@ -4,8 +4,6 @@ dimension: style
 name: "律师事务所"
 summary: "深藏青与炭灰、克制的衬线字、大片留白，传达可靠与审慎。"
 swatch: ["#F6F4EF", "#1F2A44", "#4A4F57", "#B8A67E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f86be3b9"}
 ---

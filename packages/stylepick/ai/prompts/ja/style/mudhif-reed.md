@@ -4,8 +4,6 @@ dimension: style
 name: "湿地の葦建築"
 summary: "束ねた葦のアーチと編んだ敷物でつくる筒形ヴォールトの広間が、静かな湿地の水辺に立ちます。"
 swatch: ["#D8B878", "#A88446", "#5E4A2C", "#9CB7B4", "#F2E6C9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1aac0583"}
 ---

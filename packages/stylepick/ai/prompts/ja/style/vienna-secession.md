@@ -4,8 +4,6 @@ dimension: style
 name: "ウィーン分離派"
 summary: "厳密な格子に平らな金箔、市松模様、四角い渦巻きを配し、密な装飾の隣に大きな無地の面を置きます。"
 swatch: ["#F4EFE3", "#C9A13B", "#1E1E1E", "#6E7B5A", "#B8B2A3"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0c1b5fb1"}
 ---

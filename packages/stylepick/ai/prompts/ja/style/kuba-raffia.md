@@ -4,8 +4,6 @@ dimension: style
 name: "クバのラフィア布"
 summary: "麦わら色、錆色、濃褐色のヤシ繊維布。カットパイル刺繍と、途中で変わったり途切れたりするひし形模様。"
 swatch: ["#D8C39A", "#9B4A22", "#3A2618", "#EADCC0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d7be9264"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Vidrieras cubanas de medio punto"
 summary: "Una ventana semicircular de vidrios rojos, azules, ámbar y verdes entre varillas de madera radiales, cuya luz de color se derrama sobre paredes blancas."
 swatch: ["#F4F1EA", "#C8312B", "#2C5DA8", "#E3A12B", "#3E8A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ef68b057"}
 ---

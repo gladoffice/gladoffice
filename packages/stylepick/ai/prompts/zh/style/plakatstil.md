@@ -4,8 +4,6 @@ dimension: style
 name: "德国物件海报"
 summary: "一件放大的物件，平涂两三色，压在强对比的纯色底上，别的几乎什么都没有。"
 swatch: ["#E8D9B0", "#D2361F", "#1A1A1A", "#2F5DA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b02cb37c"}
 ---

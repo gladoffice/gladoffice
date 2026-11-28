@@ -4,8 +4,6 @@ dimension: style
 name: "현대 파시피카 그래픽"
 summary: "태평양 지역의 도시적 그래픽 디자인으로, 삼각형·마름모·계단형 띠를 독창적인 평면 벡터 패턴으로 반복하고 검정에 황토색과 바다색을 더해요."
 swatch: ["#1A1A1A", "#C1440E", "#E8B04A", "#1E5A8C", "#F4EFE6"]
-winsBack: ["basic-shape-clipart", "svg-illustration"]
-finish: [matte]
 tier: short
 source: {"prompt":"516b94c8"}
 ---

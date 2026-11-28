@@ -4,8 +4,6 @@ dimension: style
 name: "Classical glazed oil"
 summary: "Thin glazes, smooth transitions and a warm varnish glow, in the manner of old masters."
 swatch: ["#EFE3C8", "#2A2118", "#8B5A2B", "#5E6B4E", "#B08D57"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

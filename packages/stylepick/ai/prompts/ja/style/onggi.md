@@ -4,8 +4,6 @@ dimension: style
 name: "オンギの陶器"
 summary: "茶釉の丸い貯蔵壺に指で素早く植物の線を描き、日当たりのよい中庭に並べます。"
 swatch: ["#3B2418", "#6A4027", "#9C6B43", "#D9C7A8", "#5E6B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6c132a60"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Costa australiana"
 summary: "Madera blanqueada por el sol, verde salvia de eucalipto y cielo azul intenso y despejado bajo una luz de mediodía dura y brillante."
 swatch: ["#F5F0E6", "#D9CBB0", "#7E9C88", "#3E8EC4", "#E8A87C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6e7e8d7b"}
 ---

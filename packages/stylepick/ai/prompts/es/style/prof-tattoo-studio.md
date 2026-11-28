@@ -4,8 +4,6 @@ dimension: style
 name: "Estudio de tatuajes"
 summary: "Láminas de diseños con líneas negras gruesas y rojo, amarillo y verde planos, un estudio oscuro y un puesto de acero impecable."
 swatch: ["#151313", "#E8DCC3", "#C1272D", "#F2B705", "#2E7D4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cafe2f16"}
 ---

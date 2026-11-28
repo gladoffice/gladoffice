@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura modernista de Asmara"
 summary: "Edificios aerodinámicos de los años treinta con esquinas curvas, alas en voladizo y ventanas de ojo de buey, en estuco pastel bajo el alto sol de las tierras altas."
 swatch: ["#E8C98F", "#A9D3C1", "#E9B7AE", "#F4EFE6", "#3F7FB5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2bdd0e7b"}
 ---

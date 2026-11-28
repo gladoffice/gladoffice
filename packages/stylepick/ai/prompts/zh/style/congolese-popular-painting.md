@@ -4,8 +4,6 @@ dimension: style
 name: "刚果大众绘画"
 summary: "丙烯平涂的街头、酒吧和河边生活场景，轮廓肯定，略带讽刺，留一块空白题字框。"
 swatch: ["#2C7FB8", "#F2C12E", "#D9412B", "#2E8B57", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e5326847"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Fotografía coloreada a mano"
 summary: "Copia en blanco y negro con finas capas de color transparente en unas pocas zonas, dejando el resto gris."
 swatch: ["#E7E1D6", "#D9A3A0", "#9FB8C9", "#9DB28A", "#5A5650"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4754d264"}
 ---

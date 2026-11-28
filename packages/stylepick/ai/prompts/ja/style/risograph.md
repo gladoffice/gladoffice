@@ -4,8 +4,6 @@ dimension: style
 name: "リソグラフ"
 summary: "粒子のある蛍光特色インク、わずかな版ずれ、重ね刷りで生まれる新しい色。"
 swatch: ["#FFF9F0", "#FF48B0", "#0078BF", "#FFE800", "#3B2E5A"]
-winsBack: []
-finish: [fluorescent]
 tier: full
 source: {"prompt":"78f3adef"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "柴油朋克"
 summary: "三四十年代的铆接重型机器，棕褐、炮铜灰和烟雾，低机位仰拍。"
 swatch: ["#3A3A36", "#8A8578", "#B07A3C", "#D8C9A3", "#5B2E22"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"8eaf9e75"}
 ---

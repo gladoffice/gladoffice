@@ -4,8 +4,6 @@ dimension: style
 name: "烘焙"
 summary: "奶油色与粉彩、面粉的质感、金黄的面包壳和一点手绘的笔触。"
 swatch: ["#FBF3E6", "#E9C7A6", "#B7743A", "#5A3B26", "#F2D9D3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"295fb160"}
 ---

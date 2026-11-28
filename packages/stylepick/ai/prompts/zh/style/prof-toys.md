@@ -4,8 +4,6 @@ dimension: style
 name: "玩具"
 summary: "纯色底上鲜艳的红黄蓝绿、俏皮倾斜的粗圆体字，按玩具自身尺度拍摄。"
 swatch: ["#FFFDF7", "#F0412E", "#FFC93C", "#2A6FDB", "#2DB36F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6b0294e5"}
 ---

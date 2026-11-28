@@ -4,8 +4,6 @@ dimension: style
 name: "Imigongo"
 summary: "Des panneaux en relief géométrique, spirales, zigzags et losanges emboîtés, peints en noir, blanc, rouille et ocre mats."
 swatch: ["#141414", "#F3EFE6", "#9E3B22", "#C98B3A", "#6B5E52"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2de4750c"}
 ---

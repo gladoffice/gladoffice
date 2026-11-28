@@ -4,8 +4,6 @@ dimension: style
 name: "바로크 시"
 summary: "어두운 바탕 위의 촛불, 모래시계, 꺾은 장미, 거울로 바니타스 정물을 만들고 주름진 천과 금빛 곡선으로 감싸요."
 swatch: ["#1E1714", "#6B1E22", "#B08A3E", "#D8C7A3", "#3A3F2E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"9ff75620"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "电子包浆"
 summary: "被反复转发压缩到面目全非：过饱和、JPEG方块、绿色色边、锐化白边、乱入的光斑。"
 swatch: ["#FF3B00", "#FFD400", "#18C21A", "#FF1FA8", "#2A1606"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"d25126ce"}
 ---

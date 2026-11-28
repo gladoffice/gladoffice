@@ -4,8 +4,6 @@ dimension: style
 name: "Realism"
 summary: "An ordinary scene painted as it is: earthy palette, plain daylight, direct brushwork and worn materials."
 swatch: ["#5B4A36", "#8C7A5A", "#6B6F5A", "#C9BCA0", "#2E2A24"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

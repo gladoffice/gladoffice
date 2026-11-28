@@ -4,8 +4,6 @@ dimension: style
 name: "언더그라운드 코믹스"
 summary: "빽빽한 펜 교차 해칭, 울퉁불퉁한 고무 같은 형태, 기괴한 과장을 값싼 신문용지의 칸 안에 가득 채워요."
 swatch: ["#F1E9D2", "#1A1A1A", "#E2492F", "#F2C12E", "#4A8C5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc6853bf"}
 ---

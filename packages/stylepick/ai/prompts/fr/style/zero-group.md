@@ -4,8 +4,6 @@ dimension: style
 name: "Groupe ZERO"
 summary: "Reliefs blancs monochromes de clous, de trous ou de points où la lumière rasante et les ombres fines font toute l’image."
 swatch: ["#F7F6F2", "#E4E2DC", "#C9C6BE", "#9A968C", "#5E5B55"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"20f4de3b"}
 ---

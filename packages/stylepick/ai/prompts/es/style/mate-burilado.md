@@ -4,8 +4,6 @@ dimension: style
 name: "Mates burilados peruanos"
 summary: "Calabazas secas grabadas por completo con bandas de pueblos, campos y animales diminutos, incisiones oscuras finas y zonas marrones tostadas sobre un fondo dorado miel."
 swatch: ["#D9A55B", "#B47A3C", "#5A3518", "#2B1A0E", "#F1E2C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"124e1247"}
 ---

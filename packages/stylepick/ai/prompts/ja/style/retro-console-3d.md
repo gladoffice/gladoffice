@@ -4,8 +4,6 @@ dimension: style
 name: "1990年代後半のゲーム機3D"
 summary: "揺れるポリゴンに歪む低解像度テクスチャ、ディザと遠景の霧。1990年代後半の家庭用ゲーム機の見た目。"
 swatch: ["#5A6470", "#8C8F7A", "#A65E3C", "#2F3D52", "#C9C2A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"84af09a1"}
 ---

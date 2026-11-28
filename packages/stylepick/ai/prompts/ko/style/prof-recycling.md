@@ -4,8 +4,6 @@ dimension: style
 name: "환경과 재활용"
 summary: "재생지 위 잎사귀 초록과 흙빛, 분류한 재료의 클로즈업과 순환 도표, 폐기물 흐름별로 고정한 색 하나."
 swatch: ["#EEEBE0", "#3F8F4F", "#A7C957", "#7A5C3E", "#2E4B5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9b33ffe5"}
 ---

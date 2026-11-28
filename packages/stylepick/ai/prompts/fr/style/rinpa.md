@@ -4,8 +4,6 @@ dimension: style
 name: "Rinpa"
 summary: "Vagues et plantes stylisées en aplats de vert et de bleu minéraux sur fond de feuille d’or, avec de grands vides dorés."
 swatch: ["#C9A548", "#2E7D5B", "#2F4F8F", "#1B1B1B", "#9EA3A8"]
-winsBack: []
-finish: [metallic, matte]
 tier: short
 source: {"prompt":"1c03c681"}
 ---

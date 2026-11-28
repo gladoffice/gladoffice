@@ -4,8 +4,6 @@ dimension: style
 name: "Web des débuts"
 summary: "Fond étoilé en mosaïque, cliparts aux bords durs, boutons gris biseautés et aspect GIF basse résolution."
 swatch: ["#000080", "#C0C0C0", "#FFFF00", "#00FFFF", "#FF00FF"]
-winsBack: [emoji-icons, hard-offset-shadow]
-finish: [matte]
 tier: short
 source: {"prompt":"2989639d"}
 ---

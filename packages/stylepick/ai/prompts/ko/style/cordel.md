@@ -4,8 +4,6 @@ dimension: style
 name: "코르델 목판화"
 summary: "저렴한 미색 종이에 거친 검은 목판화를 찍고, 대담한 끌 자국과 단순한 정면형 민속 형태를 보여줘요."
 swatch: ["#E6DDC8", "#1A1A1A", "#C9A774", "#B3412E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6462901c"}
 ---

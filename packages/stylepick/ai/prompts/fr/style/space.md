@@ -4,8 +4,6 @@ dimension: style
 name: "Espace lointain"
 summary: "Un espace noir bleuté, une nébuleuse en couches et des étoiles ponctuelles, un petit objet pour dire l’immensité."
 swatch: ["#07091A", "#1E2A5A", "#7A3E8E", "#E7A86B", "#F4F1E8"]
-winsBack: [glow]
-finish: [gradient]
 tier: short
 source: {"prompt":"d966875b"}
 ---

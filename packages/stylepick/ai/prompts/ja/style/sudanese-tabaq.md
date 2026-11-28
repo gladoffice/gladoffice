@@ -4,8 +4,6 @@ dimension: style
 name: "スーダンのタバクかご細工"
 summary: "ヤシの葉を渦巻き状に巻いた覆いと盆に、赤、紫、緑、オレンジの鮮やかな同心ジグザグ模様を入れます。"
 swatch: ["#D8BE8A", "#C2362F", "#5B2C6F", "#3C8A4A", "#E37B2D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"586fe16f"}
 ---

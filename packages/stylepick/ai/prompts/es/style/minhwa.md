@@ -4,8 +4,6 @@ dimension: style
 name: "Minhwa"
 summary: "Pintura popular coreana: colores minerales planos sobre papel hanji, contornos firmes, puntos de vista mezclados y humor juguetón."
 swatch: ["#C8452D", "#3F8F6F", "#E0B04A", "#2F5D9A", "#F1E7D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e75fd42d"}
 ---

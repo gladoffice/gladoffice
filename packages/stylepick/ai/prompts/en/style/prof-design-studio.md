@@ -4,8 +4,6 @@ dimension: style
 name: "Design studio"
 summary: "One oversized typographic idea, strict case-study grids, black and white with one bright colour, and confident empty space."
 swatch: ["#F4F4F0", "#111111", "#FF4F1F", "#BDBDB5"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

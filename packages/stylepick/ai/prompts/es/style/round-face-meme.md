@@ -4,8 +4,6 @@ dimension: style
 name: "Sticker meme de cara redonda"
 summary: "Un contorno de cabeza de panda dibujado con una cara humana inventada, casi fotográfica, pegada dentro, exagerada, en blanco y negro con un rojo barato."
 swatch: ["#FFFFFF", "#111111", "#FF3B30", "#FFD60A", "#8E8E93"]
-winsBack: [basic-shape-clipart, emoji-icons]
-finish: [matte]
 tier: short
 source: {"prompt":"218ea4da"}
 ---

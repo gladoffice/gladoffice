@@ -4,8 +4,6 @@ dimension: style
 name: "Torsades d’Aran"
 summary: "Laine crème non teinte en panneaux verticaux de torsades, nid d’abeille et losanges, le motif porté par le relief et la lumière rasante."
 swatch: ["#EFE6D2", "#D8CBB0", "#A8977A", "#5C5244"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ece1f0aa"}
 ---

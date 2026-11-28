@@ -4,8 +4,6 @@ dimension: style
 name: "太平洋花卉印花布"
 summary: "丝网印的大朵扶桑、鸡蛋花和面包树叶，配一两道对比色素边，两三色印在棉布上。"
 swatch: ["#D62E3A", "#F7F2E6", "#1C6E5C", "#F2A93B", "#20345A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a0b385ab"}
 ---

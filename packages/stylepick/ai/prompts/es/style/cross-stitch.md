@@ -4,8 +4,6 @@ dimension: style
 name: "Punto de cruz"
 summary: "Una cuadrícula de pequeñas puntadas en X sobre tela Aida, con pocos colores planos de hilo y formas escalonadas como píxeles gruesos."
 swatch: ["#F7F4EC", "#B23A48", "#2F6E5B", "#E3A83B", "#2A3550"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6809ef16"}
 ---

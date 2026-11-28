@@ -4,8 +4,6 @@ dimension: style
 name: "이탈리아 리비에라"
 summary: "항구 위로 겹쳐진 파스텔색 건물 정면, 줄무늬 파라솔, 레몬, 짙푸른 바다를 밝은 아침 햇살로 비춘 풍경."
 swatch: ["#F4E9D2", "#F2C94C", "#E59866", "#2E7DAF", "#E8B7A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8ed812ec"}
 ---

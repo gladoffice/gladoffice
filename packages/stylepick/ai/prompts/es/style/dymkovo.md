@@ -4,8 +4,6 @@ dimension: style
 name: "Juguetes de arcilla de Dymkovo"
 summary: "Animales robustos de arcilla modelados a mano, blancos como la tiza y pintados con puntos, anillos, ondas y cuadros vivos."
 swatch: ["#FAF8F2", "#E23B2E", "#F2A428", "#2E63C4", "#3EA05A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c1865a8d"}
 ---

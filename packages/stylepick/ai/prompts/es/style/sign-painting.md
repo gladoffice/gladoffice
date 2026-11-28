@@ -4,8 +4,6 @@ dimension: style
 name: "Rotulación a mano"
 summary: "Rótulos comerciales pintados a mano: esmaltes planos, sombras con pan de oro, sombras proyectadas y florituras; formas de letras trazadas a pincel."
 swatch: ["#F4EBD6", "#1E1B18", "#B5312A", "#1D4E6E", "#C9A23A"]
-winsBack: [hard-offset-shadow]
-finish: [metallic]
 tier: short
 source: {"prompt":"caa5e7d6"}
 ---

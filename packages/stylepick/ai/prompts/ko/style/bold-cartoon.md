@@ -4,8 +4,6 @@ dimension: style
 name: "굵은 윤곽선 카툰"
 summary: "굵고 고른 윤곽선, 선명한 단색 채우기, 둥글고 친근한 형태로 한눈에 읽혀요."
 swatch: ["#FFF8E7", "#1A1A1A", "#F24E3E", "#2F7DE1", "#FFC93C"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"ee843f71"}
 ---

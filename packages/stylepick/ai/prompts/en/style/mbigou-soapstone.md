@@ -4,8 +4,6 @@ dimension: style
 name: "Mbigou soapstone carving"
 summary: "Hand-polished soft stone in grey, green and rose, natural veins running through simplified rounded forms."
 swatch: ["#8E948A", "#B9A79A", "#5E6B5A", "#D8D2C6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

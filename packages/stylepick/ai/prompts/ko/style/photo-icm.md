@@ -4,8 +4,6 @@ dimension: style
 name: "의도적 카메라 움직임"
 summary: "느린 노출 중 카메라를 한 방향으로 쓸어 나무·바다·빛을 부드러운 줄기로 바꿔요."
 swatch: ["#2F4A3A", "#7A9B6E", "#C9C1A3", "#3E5868", "#E6D9B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"134a0f47"}
 ---

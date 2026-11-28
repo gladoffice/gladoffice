@@ -4,8 +4,6 @@ dimension: style
 name: "쇼와 레트로"
 summary: "1960~70년대 일본 일상 삽화. 빛바랜 별색, 단순하고 둥근 형태, 살짝 어긋난 인쇄 맞춤."
 swatch: ["#D9534F", "#E3B04B", "#4F9A94", "#F2E8D5", "#5A4636"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7543ed2d"}
 ---

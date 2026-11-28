@@ -4,8 +4,6 @@ dimension: style
 name: "파르친 카리 석재 상감"
 summary: "색돌로 오린 꽃과 식물을 광택 낸 흰 대리석에 평평하게 넣고, 머리카락처럼 가는 이음새와 엄격한 대칭으로 마무리해요."
 swatch: ["#F5F2EC", "#1F4E8C", "#B5432E", "#3E7A5A", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"51aa5bc4"}
 ---

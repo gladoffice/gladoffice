@@ -4,8 +4,6 @@ dimension: style
 name: "Tirage albuminé"
 summary: "Un tirage du XIXe siècle en sépia chaud tirant vers le brun prune, aux blancs passés, monté sur un carton crème."
 swatch: ["#EADBC0", "#B48A5E", "#6B4A3A", "#3A2A26", "#D9C7A7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5d6b7632"}
 ---

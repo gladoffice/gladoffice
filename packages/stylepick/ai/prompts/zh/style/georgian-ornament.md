@@ -4,8 +4,6 @@ dimension: style
 name: "格鲁吉亚纹样"
 summary: "暖色砂岩上的深刻浮雕：首尾相连的编结纹、绳辫带和葡萄藤卷草。"
 swatch: ["#D9B98C", "#A9825A", "#6B4E35", "#EFE3CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f3bddd6"}
 ---

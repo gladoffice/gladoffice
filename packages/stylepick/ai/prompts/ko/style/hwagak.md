@@ -4,8 +4,6 @@ dimension: style
 name: "화각"
 summary: "얇고 반투명한 쇠뿔 판 뒷면에 선명한 빨강·노랑·초록 문양을 그려 작은 상자에 격자로 붙여요."
 swatch: ["#C8322B", "#E9B92F", "#2F8B57", "#F4EEDC", "#2A2321"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a12258b9"}
 ---

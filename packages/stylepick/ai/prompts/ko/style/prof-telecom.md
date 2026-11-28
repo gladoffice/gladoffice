@@ -4,8 +4,6 @@ dimension: style
 name: "통신"
 summary: "흰 바탕 위 밝은 단색 브랜드 색 하나, 둥근 서체, 큰 가격 숫자와 선과 점으로 그린 연결."
 swatch: ["#FFFFFF", "#E5202E", "#1C1C22", "#F1F1F3", "#FFB81C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9ef84bbc"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Encáustica"
 summary: "Cera caliente pigmentada fundida en capas translúcidas sobre madera: profundidad suave y luminosa, líneas raspadas y bordes con cera acumulada."
 swatch: ["#E9D9B5", "#C46A3A", "#5E7C6B", "#2F3B4A", "#D8B44A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f6dc66bd"}
 ---

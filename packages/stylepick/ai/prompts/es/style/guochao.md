@@ -4,8 +4,6 @@ dimension: style
 name: "Guochao"
 summary: "Motivos tradicionales chinos redibujados como gráficos planos y contundentes en rojo, jade y amarillo saturados, compuestos como carteles de streetwear."
 swatch: ["#C8102E", "#1F7A6B", "#F2B705", "#1A1A1A", "#F4EFE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"47ef8576"}
 ---

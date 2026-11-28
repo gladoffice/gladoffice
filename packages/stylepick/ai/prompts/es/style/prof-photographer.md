@@ -4,8 +4,6 @@ dimension: style
 name: "Fotógrafo"
 summary: "Fotografías a sangre, una interfaz reducida a un nombre y un contador, tipografía discreta y trabajos agrupados por proyecto."
 swatch: ["#FFFFFF", "#111111", "#9B9B9B", "#EDEDED"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d73532e9"}
 ---

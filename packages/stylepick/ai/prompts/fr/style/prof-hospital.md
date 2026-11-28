@@ -4,8 +4,6 @@ dimension: style
 name: "Hôpital et clinique"
 summary: "Intérieurs clairs et calmes, bleus et verts doux, signalétique nette et formes arrondies accueillantes."
 swatch: ["#F7FAFA", "#2F7F8C", "#A8D5C9", "#1F3B4D", "#F2B67A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"12dfa121"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "라자스탄 거울 자수"
 summary: "강렬한 빨강, 분홍, 주황 면직물 위에 밝은 실로 둘러 꿰맨 수많은 작은 거울."
 swatch: ["#C8102E", "#E8457C", "#F28C28", "#F2C230", "#1B5E5A"]
-winsBack: [saturation-cap]
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"1afe66e0"}
 ---

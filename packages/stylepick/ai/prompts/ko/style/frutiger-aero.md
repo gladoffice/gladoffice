@@ -4,8 +4,6 @@ dimension: style
 name: "Frutiger Aero"
 summary: "파란 하늘, 초록 잔디, 맑은 물, 거품을 흰 하이라이트와 아쿠아 그라데이션으로 촉촉하고 반짝이게 표현해요."
 swatch: ["#7FD3F7", "#2E9BE0", "#7BC74D", "#E8F7FF", "#FFFFFF"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"415eb887"}
 ---

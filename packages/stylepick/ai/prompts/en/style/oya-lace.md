@@ -4,8 +4,6 @@ dimension: style
 name: "Oya needle lace"
 summary: "Rows of tiny knotted silk flowers standing out from the edge of a plain cotton scarf."
 swatch: ["#F4EFE6", "#D94B6A", "#F2B134", "#3F8F5A", "#6A4FA3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

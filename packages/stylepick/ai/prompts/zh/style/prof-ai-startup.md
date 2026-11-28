@@ -4,8 +4,6 @@ dimension: style
 name: "AI创业公司"
 summary: "暖米白底色、一团柔和的模糊渐变、中性的无衬线，把真实的产品界面放大展示。"
 swatch: ["#FAFAF8", "#111111", "#F3B88C", "#C7D3F5", "#7A7A7A"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"8bdeb178"}
 ---

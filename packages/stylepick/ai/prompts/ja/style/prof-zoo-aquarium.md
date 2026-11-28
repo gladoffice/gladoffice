@@ -4,8 +4,6 @@ dimension: style
 name: "動物園と水族館"
 summary: "水槽ガラスを透過する青い光、植物のある飼育展示、動物のシルエットピクトグラム、イラストの園内マップ。"
 swatch: ["#0B3C5D", "#2E8B57", "#F2E8CF", "#F28C28", "#7CC6D6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c118558a"}
 ---

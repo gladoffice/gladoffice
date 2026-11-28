@@ -4,8 +4,6 @@ dimension: style
 name: "Sistema operativo de escritorio retro"
 summary: "Paneles grises biselados, pequeños iconos de píxeles y degradados con tramado: el aspecto de un PC de escritorio de los años 1990."
 swatch: ["#C0C0C0", "#008080", "#000080", "#FFFFFF", "#808080"]
-winsBack: [mono-costume]
-finish: [matte]
 tier: short
 source: {"prompt":"0b87cba3"}
 ---

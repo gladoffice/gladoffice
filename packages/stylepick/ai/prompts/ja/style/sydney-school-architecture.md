@@ -4,8 +4,6 @@ dimension: style
 name: "シドニー派の建築"
 summary: "20世紀半ばの住宅が焼き過ぎレンガと濃色木材で造られ、ユーカリに半ば隠れながら自然林の斜面を段々に下ります。"
 swatch: ["#5B4636", "#8A7A68", "#3E4A3A", "#C9B79C", "#2B2A28"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d7d7389c"}
 ---

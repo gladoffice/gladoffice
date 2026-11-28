@@ -4,8 +4,6 @@ dimension: style
 name: "북유럽 누아르"
 summary: "푸른 황혼의 눈 덮인 해안에 홀로 선 목조 주택, 불 켜진 창 하나, 젖은 아스팔트 위 나트륨등 빛."
 swatch: ["#1E2830", "#4A5A66", "#9AA7B0", "#E4E8EA", "#C98A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"08398d00"}
 ---

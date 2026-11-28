@@ -4,8 +4,6 @@ dimension: style
 name: "Neumorphisme"
 summary: "Des formes de la couleur du fond, qui semblent en sortir ou s’y enfoncer grâce à deux ombres douces, l’une claire, l’autre sombre."
 swatch: ["#E4E8EE", "#FFFFFF", "#A3B1C6", "#5B6B82"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"df19a9ee"}
 ---

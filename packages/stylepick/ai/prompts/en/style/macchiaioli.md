@@ -4,8 +4,6 @@ dimension: style
 name: "Macchiaioli"
 summary: "Small horizontal panels built from flat patches of sun and shade: white walls, dusty roads, strong contrast."
 swatch: ["#F1E9D8", "#C9A46A", "#6B7F4E", "#4A4038", "#9EB4C8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

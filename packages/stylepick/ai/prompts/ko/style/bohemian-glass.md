@@ -4,8 +4,6 @@ dimension: style
 name: "보헤미아 컷글라스"
 summary: "두꺼운 크리스털의 루비색이나 코발트색 겉층을 투명층까지 깊은 면과 별무늬로 깎고 섬세한 덩굴무늬를 새겨요."
 swatch: ["#8E1B2B", "#1E3A8A", "#E8EEF2", "#B9C6D0", "#2A2F36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2a884b9a"}
 ---

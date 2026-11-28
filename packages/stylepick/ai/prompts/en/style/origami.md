@@ -4,8 +4,6 @@ dimension: style
 name: "Origami"
 summary: "Folded paper models with crisp creases in single-colour sheets, softly lit so each facet reads as its own plane."
 swatch: ["#F2EFEA", "#D94F3D", "#2F5D8A", "#E8B647", "#BDB7AD"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

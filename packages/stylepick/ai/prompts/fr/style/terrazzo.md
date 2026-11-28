@@ -4,8 +4,6 @@ dimension: style
 name: "Terrazzo"
 summary: "Un sol de ciment poli parsemé d’éclats anguleux de pierre et de verre, compartimenté par des joints de laiton."
 swatch: ["#EEE9E1", "#D9826B", "#2F5D62", "#E8C27A", "#8E8A84"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"db10f0e7"}
 ---

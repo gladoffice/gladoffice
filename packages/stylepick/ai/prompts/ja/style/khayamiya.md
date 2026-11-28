@@ -4,8 +4,6 @@ dimension: style
 name: "ハイヤミーヤのアップリケ"
 summary: "象牙色に赤、黄土色、ティール、黒の星や蓮を手縫いの綿のアップリケで表すパネル。"
 swatch: ["#B8322A", "#D9A441", "#2F7F86", "#F1E7D2", "#222222"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"15a4cdf3"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Three-strip colour film"
 summary: "A 1950s studio set in super-saturated primaries, glossy even light, lifted blacks and fine film grain."
 swatch: ["#C8102E", "#0047AB", "#F2C230", "#2E8B57", "#F5E6D3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

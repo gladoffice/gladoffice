@@ -4,8 +4,6 @@ dimension: style
 name: "그룹 오브 세븐"
 summary: "북쪽의 야생을 대담하게 단순화한 리듬: 바람에 휜 소나무, 띠로 표현한 호수, 가을 빨강·금색·짙은 초록의 두꺼운 붓질."
 swatch: ["#C2452D", "#E2A93B", "#2F5D4E", "#3D6E9E", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0d7e0bf1"}
 ---

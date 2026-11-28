@@ -4,8 +4,6 @@ dimension: style
 name: "Película de diapositivas en color"
 summary: "Transparencia de color rico y denso: primarios saturados, sombras profundas y grano fino."
 swatch: ["#C8202A", "#1F4E9A", "#E8B723", "#14171C", "#F1EEE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"87ed25d1"}
 ---

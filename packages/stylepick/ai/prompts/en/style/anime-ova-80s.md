@@ -4,8 +4,6 @@ dimension: style
 name: "1980s OVA cyberpunk anime"
 summary: "Hand-painted night cels: heavy black shadows, red and cyan neon, light trails, old-video grain."
 swatch: ["#07070D", "#E0262E", "#E23A9B", "#2BC4D9", "#F2E9D0"]
-winsBack: [glow, pure-black]
-finish: [fluorescent]
 tier: short
 ---
 

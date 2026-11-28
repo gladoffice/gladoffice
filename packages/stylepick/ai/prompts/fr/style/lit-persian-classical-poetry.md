@@ -4,8 +4,6 @@ dimension: style
 name: "Poésie persane classique"
 summary: "Une seule branche de rosier et un rossignol peints en gros plan sur une laque sombre et brillante, fines nervures d’or, léger craquelé."
 swatch: ["#1E1414", "#5A1E22", "#C8475A", "#6E7B4A", "#C9A04A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"8e5519c6"}
 ---

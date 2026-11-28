@@ -4,8 +4,6 @@ dimension: style
 name: "구타이"
 summary: "물감을 던지고 붓고 몸과 동작으로 문질러, 두껍고 대담한 색에 행위의 흔적을 모두 남겨요."
 swatch: ["#F2EFE8", "#D62828", "#1A1A1A", "#F7B801", "#2F4F9F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"56104b83"}
 ---

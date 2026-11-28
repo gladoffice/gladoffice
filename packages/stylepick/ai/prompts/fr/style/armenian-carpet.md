@@ -4,8 +4,6 @@ dimension: style
 name: "Tapis arménien"
 summary: "Grands médaillons en escalier et formes de dragons et d’oiseaux sur fond garance, laine indigo, ivoire et ambre."
 swatch: ["#8E1F24", "#1F2D55", "#E6D7B9", "#C98A3A", "#2E2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"43be72ba"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Escuela de los patos mandarines y las mariposas"
 summary: "Una portada de revista de Shanghái de los años veinte: patos mandarines en un estanque de lotos, mariposas y sauces en suaves pasteles litográficos."
 swatch: ["#F2E6D0", "#E3A9A2", "#8DB3A5", "#5E7FA6", "#C9A15A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"84614f49"}
 ---

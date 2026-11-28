@@ -4,8 +4,6 @@ dimension: style
 name: "미크로네시아 판다누스 직조"
 summary: "옅은 판다누스 잎을 가늘게 엮고 갈색·검정 마름모 테두리와 작은 개오지 껍데기로 가장자리를 마무리해요."
 swatch: ["#E6D3A3", "#C2A06A", "#5A3A22", "#1E1A16", "#F5F0E4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"05033742"}
 ---

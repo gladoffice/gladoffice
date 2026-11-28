@@ -4,8 +4,6 @@ dimension: style
 name: "어린이 크레용 그림"
 summary: "아이가 크레용과 마커로 그린 그림이에요. 힘줘 휘갈겨 윤곽 밖으로 삐져나온 색칠, 위쪽의 파란 하늘 띠, 마음대로 고른 밝은 색으로 표현해요."
 swatch: ["#FFFFFF", "#2F6FE0", "#F2C200", "#E8432E", "#3BAA45"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"5b13e5a1"}
 ---

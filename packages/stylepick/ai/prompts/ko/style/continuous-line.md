@@ -4,8 +4,6 @@ dimension: style
 name: "한 줄 드로잉"
 summary: "굵기가 일정한 끊기지 않는 선 하나로 대상 전체를 그리고, 때로는 뒤에 부드러운 단색 형태를 놓아요."
 swatch: ["#FAF8F3", "#1A1A1A", "#E8B4A0", "#9DB7C9"]
-winsBack: ["svg-illustration"]
-finish: [matte]
 tier: short
 source: {"prompt":"7dce1eb8"}
 ---

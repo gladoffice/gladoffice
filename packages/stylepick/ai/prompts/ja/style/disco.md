@@ -4,8 +4,6 @@ dimension: style
 name: "ディスコ"
 summary: "1970年代のナイトクラブの輝き。ミラーボールの光点がクローム、ラメ、光るタイル床に散らばります。"
 swatch: ["#2A0F3D", "#E0457B", "#F28C28", "#E8C35A", "#C9CCD6"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"34e59b2c"}
 ---

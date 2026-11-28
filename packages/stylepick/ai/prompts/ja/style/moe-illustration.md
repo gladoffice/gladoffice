@@ -4,8 +4,6 @@ dimension: style
 name: "萌えイラスト"
 summary: "カートゥーン調のライトノベルイラストの魅力を、大きくきらめく瞳、太くすっきりした輪郭線、パステルのべた塗りセル影、かわいい表情で表します。"
 swatch: ["#FFF7FB", "#3B3550", "#FF8FB1", "#8EC5FF", "#FFD98E"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"c2bad306"}
 ---

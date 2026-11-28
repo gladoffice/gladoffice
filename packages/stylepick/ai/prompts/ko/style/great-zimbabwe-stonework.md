@@ -4,8 +4,6 @@ dimension: style
 name: "그레이트 짐바브웨의 건식 석축"
 summary: "모르타르 없이 긴 곡선 층으로 쌓은 화강암 벽. 위쪽에는 갈매기형과 헤링본 띠를 두르고, 회색·황토색 돌에 지의류가 붙어 있어요."
 swatch: ["#9B958A", "#C2A57A", "#6F6A60", "#D9D2C3", "#7E8B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e773cc1b"}
 ---

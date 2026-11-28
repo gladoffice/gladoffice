@@ -4,8 +4,6 @@ dimension: style
 name: "Weddings"
 summary: "Ivory and blush palettes, soft backlit florals, a high-contrast serif with a touch of script, and airy centred layouts."
 swatch: ["#FBF7F2", "#E8C9C1", "#B7A58C", "#6E7B6C", "#3D3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

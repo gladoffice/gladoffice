@@ -4,8 +4,6 @@ dimension: style
 name: "Gótico sureño"
 summary: "Porches deteriorados, musgo colgante y bruma de calor: una quietud húmeda e inquietante al final del día."
 swatch: ["#2E2A24", "#6B6A4E", "#B9A77E", "#8C3F2B", "#D8CFB8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"69fcd24b"}
 ---

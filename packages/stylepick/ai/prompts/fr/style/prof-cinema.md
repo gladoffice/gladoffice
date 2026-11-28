@@ -4,8 +4,6 @@ dimension: style
 name: "Cinéma"
 summary: "Fonds sombres, rouge velours et lumière dorée des ampoules, typographie d’affiche de programme et une grille des séances bien lisible au centre."
 swatch: ["#14121A", "#B3202A", "#F2C14E", "#EDE6DA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fea28867"}
 ---

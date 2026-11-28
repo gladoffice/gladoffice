@@ -4,8 +4,6 @@ dimension: style
 name: "구기 건축"
 summary: "위로 들린 지붕, 부메랑 모양의 간판 지주, 별빛 모양 간판을 단 도로변 건물. 강렬한 파란 하늘 아래 터키석색과 코럴을 사용해요."
 swatch: ["#3FB8AF", "#F26B5B", "#F7F3E8", "#F2B134", "#2E4A62"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a659800d"}
 ---

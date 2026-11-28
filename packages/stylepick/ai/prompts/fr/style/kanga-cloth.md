@@ -4,8 +4,6 @@ dimension: style
 name: "Kanga"
 summary: "Un rectangle de coton imprimé : large bordure à motif, champ central à motif répété ou grand médaillon, aplats francs et une bande laissée vide."
 swatch: ["#141414", "#C8202F", "#F2C230", "#14805E", "#F6F1E4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fd4dd534"}
 ---

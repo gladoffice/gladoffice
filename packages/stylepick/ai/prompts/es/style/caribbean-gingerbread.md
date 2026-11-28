@@ -4,8 +4,6 @@ dimension: style
 name: "Casas gingerbread del Caribe"
 summary: "Porches y aleros de madera caribeños con calados, tejados inclinados y persianas de lamas, en turquesa, coral y limón desvaídos por el sol."
 swatch: ["#4FB3B0", "#F28C6B", "#F5DE6A", "#F7F5EF", "#6C7A80"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2374cc83"}
 ---

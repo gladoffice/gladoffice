@@ -4,8 +4,6 @@ dimension: style
 name: "골판지 공예"
 summary: "골판지로 손수 만든 디오라마로, 자른 가장자리와 테이프, 접착제, 약간의 손그림 디테일을 보여 줘요."
 swatch: ["#EDE3D1", "#B48A5A", "#8E8478", "#E05A3A", "#3E6EA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2526209b"}
 ---

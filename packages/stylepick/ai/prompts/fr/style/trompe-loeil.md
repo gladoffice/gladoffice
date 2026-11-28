@@ -4,8 +4,6 @@ dimension: style
 name: "Trompe-l’œil"
 summary: "Une peinture qui trompe l’œil : des objets semblent sortir d’une surface plane, textures exactes et ombres portées."
 swatch: ["#D9CDB4", "#8B6A45", "#4A3B2C", "#EFE8DA", "#6E7B6A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a7cc4025"}
 ---

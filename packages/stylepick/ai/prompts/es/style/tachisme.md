@@ -4,8 +4,6 @@ dimension: style
 name: "Tachismo"
 summary: "Manchas, toques y salpicaduras de color dispersos sobre un fondo pálido, espontáneos y sin plan previo."
 swatch: ["#F4F0E6", "#1E3A6E", "#D94A2B", "#E8B83A", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"582b9ecf"}
 ---

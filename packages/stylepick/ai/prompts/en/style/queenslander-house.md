@@ -4,8 +4,6 @@ dimension: style
 name: "Queenslander house"
 summary: "Subtropical timber houses lifted on stumps and wrapped in shaded verandahs, lattice and corrugated iron."
 swatch: ["#F3EFE6", "#9DB8A0", "#8FA9B3", "#7B8C8E", "#E7B36A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

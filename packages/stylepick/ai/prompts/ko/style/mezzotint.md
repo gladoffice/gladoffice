@@ -4,8 +4,6 @@ dimension: style
 name: "메조틴트"
 summary: "벨벳 같은 검은 바탕을 긁고 문질러 형태가 빛으로 떠오르게 하고 길고 부드러운 명암 변화로 표현해요."
 swatch: ["#120F0D", "#3A322C", "#8C7F70", "#E8DFCC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c7e43668"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Studio de cinéma"
 summary: "Des visuels en format large éclairés comme des photogrammes, un étalonnage à deux teintes, des fonds presque noirs et de petits titres étroits."
 swatch: ["#0B0C10", "#1F2833", "#C5A572", "#8B1E1E", "#E8E2D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"508e103e"}
 ---

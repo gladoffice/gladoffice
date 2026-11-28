@@ -4,8 +4,6 @@ dimension: style
 name: "Groupe des Sept"
 summary: "La nature sauvage du Nord en rythmes simplifiés : pins courbés par le vent, lacs en bandes, touches épaisses rouge d’automne, or et vert profond."
 swatch: ["#C2452D", "#E2A93B", "#2F5D4E", "#3D6E9E", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0d7e0bf1"}
 ---

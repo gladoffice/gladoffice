@@ -4,8 +4,6 @@ dimension: style
 name: "Renaissance du Nord"
 summary: "Glacis à l’huile et détail microscopique : lumière de fenêtre sur le laiton, le verre et la fourrure, petit paysage par la fenêtre."
 swatch: ["#1A1714", "#7E1F1F", "#2F4F3A", "#C9A86B", "#E8DCC4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3ce8bd6d"}
 ---

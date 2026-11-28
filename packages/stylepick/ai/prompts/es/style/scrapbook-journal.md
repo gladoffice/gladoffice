@@ -4,8 +4,6 @@ dimension: style
 name: "Diario de scrapbooking"
 summary: "Una doble página de diario personal: washi tape, pequeñas fotos con cantoneras, entradas usadas, pegatinas y notas manuscritas sobre papel de puntos."
 swatch: ["#FBF7EF", "#3B3430", "#E58F7B", "#8FB8A9", "#F2C76E"]
-winsBack: [basic-shape-clipart, swatch-strips]
-finish: [matte]
 tier: short
 source: {"prompt":"96e1816d"}
 ---

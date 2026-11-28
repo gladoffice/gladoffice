@@ -4,8 +4,6 @@ dimension: style
 name: "Diseño gráfico modernista italiano"
 summary: "Carteles y envases de mediados del siglo XX: el objeto reducido a unas pocas formas planas en bermellón, negro y ocre, con un toque de humor visual."
 swatch: ["#F2EDE3", "#D9381E", "#141414", "#D99A2B", "#2F5D8A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d7fa2441"}
 ---

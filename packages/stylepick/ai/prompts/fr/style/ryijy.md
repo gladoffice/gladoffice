@@ -4,8 +4,6 @@ dimension: style
 name: "Ryijy"
 summary: "Un tapis mural noué à longues mèches : de grandes formes simples en rouges, bleus et ocres mêlés, aux bords fondus dans le poil."
 swatch: ["#8E2A2A", "#2C3E6B", "#C98B2E", "#4F6B3A", "#E7D7B5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d0ed04ec"}
 ---

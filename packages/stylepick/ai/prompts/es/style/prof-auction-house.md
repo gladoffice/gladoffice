@@ -4,8 +4,6 @@ dimension: style
 name: "Casa de subastas"
 summary: "Un objeto sobre un fondo continuo gris, un gran número de lote, una doble página de catálogo con márgenes amplios y paredes verde oscuro en la sala de subastas."
 swatch: ["#ECEAE5", "#1F1F1F", "#2F4A3E", "#8C7B63"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0c8bd08e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Gekiga"
 summary: "Cómic dramático de los años sesenta y setenta en tinta negra densa: proporciones realistas, sombreado áspero a pincel, calles nocturnas crudas y ángulos cinematográficos."
 swatch: ["#F0EBE0", "#141414", "#5C5C5C", "#A8A39A", "#8A2A22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"82d22b3d"}
 ---

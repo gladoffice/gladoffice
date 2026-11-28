@@ -4,8 +4,6 @@ dimension: style
 name: "Roman policier de l’âge d’or"
 summary: "Une bibliothèque de manoir à la porte verrouillée, une pendule arrêtée et une tasse froide, en jaquette des années 1930."
 swatch: ["#EFE6D2", "#3E5B47", "#7A2E2E", "#C2A15A", "#2B2A28"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6bb3b81d"}
 ---

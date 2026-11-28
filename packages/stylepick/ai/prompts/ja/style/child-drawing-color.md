@@ -4,8 +4,6 @@ dimension: style
 name: "子どものクレヨン画"
 summary: "子どもがクレヨンとマーカーで描いた絵です。強い筆圧で輪郭からはみ出す塗り、上端の青い空の帯、自由に選んだ鮮やかな色で表します。"
 swatch: ["#FFFFFF", "#2F6FE0", "#F2C200", "#E8432E", "#3BAA45"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"5b13e5a1"}
 ---

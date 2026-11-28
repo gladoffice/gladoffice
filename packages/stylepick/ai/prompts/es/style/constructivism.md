@@ -4,8 +4,6 @@ dimension: style
 name: "Constructivismo"
 summary: "Rojo, negro y crema sobre diagonales marcadas, con fragmentos de fotografías de semitonos recortados en cuñas y círculos."
 swatch: ["#C8282A", "#1A1A1A", "#EFE6D2", "#8A8A84"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0077ef06"}
 ---

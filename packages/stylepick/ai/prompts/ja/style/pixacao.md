@@ -4,8 +4,6 @@ dimension: style
 name: "ピシャソン"
 summary: "文字にならない創作の線、長い縦線、角張った鉤、短い横棒を、コンクリート高層建築の外壁全体に黒い縦長の列として重ねます。"
 swatch: ["#1A1A1A", "#8C8C88", "#BDBAB3", "#4A4A48", "#D8D4CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ebc42a1c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "1970년대 실버 하이파이"
 summary: "브러시드 알루미늄 전면판, 줄지은 널링 노브와 토글, 호박색으로 비춘 아날로그 계기와 호두나무 측판."
 swatch: ["#C9CCCF", "#8D9196", "#2A2B2E", "#F2A93B", "#6B4428"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"7f13972d"}
 ---

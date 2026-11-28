@@ -4,8 +4,6 @@ dimension: style
 name: "Rosemaling"
 summary: "Volutas fluidas en C y S, acantos y flores estilizadas en colores populares apagados, pintados sobre madera."
 swatch: ["#2F5D62", "#8E3B2F", "#C99A45", "#EADFC7", "#7C9CB5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e0a32e1a"}
 ---

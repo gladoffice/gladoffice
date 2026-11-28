@@ -4,8 +4,6 @@ dimension: style
 name: "구이저우 납염"
 summary: "짙은 쪽빛 위의 가는 흰 밀랍 선: 패널 안에 나선, 새, 물고기를 그리고 머리카락처럼 가는 균열무늬를 더해요."
 swatch: ["#F3F1EA", "#1F3A6B", "#3D5C8C", "#9FB3CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"83932b08"}
 ---

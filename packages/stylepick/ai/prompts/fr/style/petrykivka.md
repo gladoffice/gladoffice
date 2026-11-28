@@ -4,8 +4,6 @@ dimension: style
 name: "Petrykivka"
 summary: "Des fleurs et des feuilles faites de touches de pinceau vives et uniques sur fond blanc, sans contour."
 swatch: ["#F7F5EF", "#D2222D", "#F28E1C", "#2E8B3E", "#2C5AA0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dee57deb"}
 ---

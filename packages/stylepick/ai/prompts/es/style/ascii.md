@@ -4,8 +4,6 @@ dimension: style
 name: "Arte ASCII"
 summary: "Una escena dibujada con caracteres monoespaciados sobre una pantalla oscura, donde la densidad de los glifos representa el tono."
 swatch: ["#0C0F0C", "#33FF66", "#1E8F3E", "#FFB000"]
-winsBack: [mono-costume]
-finish: [matte]
 tier: short
 source: {"prompt":"29c3261b"}
 ---

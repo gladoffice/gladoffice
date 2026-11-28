@@ -4,8 +4,6 @@ dimension: style
 name: "路面のチョークアート"
 summary: "ざらつく灰色のアスファルトに鮮やかなチョークとソフトパステルを手でなじませ、どの色にも石粒を透かします。"
 swatch: ["#6F6E6B", "#F2C14E", "#3FA7D6", "#E4572E", "#F5F1E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1bb326d8"}
 ---

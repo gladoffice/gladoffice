@@ -4,8 +4,6 @@ dimension: style
 name: "Barro negro pottery"
 summary: "Smoke-fired black clay where burnished and matte zones alternate, with openwork and incised flowers under low light."
 swatch: ["#121212", "#2E2F31", "#5A5C5F", "#8E9093", "#D9D4CB"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

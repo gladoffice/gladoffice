@@ -4,8 +4,6 @@ dimension: style
 name: "Company painting"
 summary: "A single bird, plant or animal on plain cream paper, exact natural-history detail in fine miniature brushwork and gentle watercolour modelling."
 swatch: ["#F2EAD6", "#5E7A45", "#A8472F", "#C9A24A", "#3E4A6B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

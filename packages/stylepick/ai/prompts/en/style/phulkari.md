@@ -4,8 +4,6 @@ dimension: style
 name: "Phulkari embroidery"
 summary: "Long darning stitches in glossy untwisted silk floss form dense geometric lozenges that shine against coarse rust-red cotton."
 swatch: ["#8E3B24", "#F2B705", "#E87A1E", "#F7F1E1", "#5A2318"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

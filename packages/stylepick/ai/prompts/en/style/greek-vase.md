@@ -4,8 +4,6 @@ dimension: style
 name: "Greek black-figure"
 summary: "Glossy black silhouettes with scratched-in details on orange clay, framed by meander bands around a curved vase."
 swatch: ["#C8662E", "#1A1512", "#E9DCC4", "#7A2A22", "#D99A62"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

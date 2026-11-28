@@ -4,8 +4,6 @@ dimension: style
 name: "バー"
 summary: "暗い木と真鍮に落ちる低い琥珀色の光、逆光のボトル、深緑とオックスブラッド、古い看板の書体。ドリンクメニューが主役のページです。"
 swatch: ["#1A1715", "#B5833F", "#25402F", "#6E1F23", "#E8DCC6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"119d0a99"}
 ---

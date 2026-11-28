@@ -4,8 +4,6 @@ dimension: style
 name: "Puertas talladas suajilis"
 summary: "Pesadas puertas de madera dura oscura con franjas de loto, cadenas y escamas de pez talladas en profundidad y clavos de latón, en muros blancos de piedra coralina."
 swatch: ["#3B2416", "#6B4226", "#B8893A", "#EDE6D6", "#8C8478"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"b25de491"}
 ---

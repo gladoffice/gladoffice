@@ -4,8 +4,6 @@ dimension: style
 name: "家装维修"
 summary: "安全橙配炭灰、结实的粗衬线标题和真实施工照片，服务和电话随时找得到。"
 swatch: ["#F5F3EF", "#F26B1D", "#2F3337", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9d0d9657"}
 ---

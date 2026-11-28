@@ -4,8 +4,6 @@ dimension: style
 name: "Poesía épica"
 summary: "Mares, montañas y cielos inmensos desplegados como un largo friso, con viajeros diminutos a escala heroica."
 swatch: ["#E6DCC6", "#2D3A4A", "#8C5A2B", "#B89A5E", "#5E6E78"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"628e6ef2"}
 ---

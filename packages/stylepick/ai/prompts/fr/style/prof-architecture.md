@@ -4,8 +4,6 @@ dimension: style
 name: "Agence d’architecture"
 summary: "Noir, blanc et gris béton, grandes photos de bâtiments et grille stricte pour laisser parler les projets."
 swatch: ["#FFFFFF", "#111111", "#9A9893", "#D9D6D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4a140cb7"}
 ---

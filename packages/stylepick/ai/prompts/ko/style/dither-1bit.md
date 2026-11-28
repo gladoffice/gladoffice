@@ -4,8 +4,6 @@ dimension: style
 name: "1비트 디더링"
 summary: "흑백 픽셀만 사용하고 모든 회색을 규칙적인 패턴이나 오차 확산 점으로 만들어요."
 swatch: ["#000000", "#FFFFFF", "#F0EEE6", "#2B2B2B"]
-winsBack: [pure-black]
-finish: [matte]
 tier: short
 source: {"prompt":"7a85e607"}
 ---

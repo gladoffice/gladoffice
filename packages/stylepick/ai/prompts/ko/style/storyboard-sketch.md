@@ -4,8 +4,6 @@ dimension: style
 name: "스토리보드 스케치"
 summary: "자로 그은 프레임을 연속으로 배치하고 연필과 회색 마커로 빠르게 그려, 강한 원근감과 카메라 이동 화살표를 보여 줘요."
 swatch: ["#FFFFFF", "#2B2B2B", "#9E9E9E", "#C9C9C9", "#D2453A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7bc34c42"}
 ---

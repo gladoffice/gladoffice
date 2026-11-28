@@ -4,8 +4,6 @@ dimension: style
 name: "애시캔 화파"
 summary: "거친 도시 거리와 서민 주택을 어둡고 자유로운 유화 붓질로 그리며, 엄버와 그을음 회색에 따뜻한 등불을 더해요."
 swatch: ["#3A342E", "#6B5E4E", "#A08A6A", "#C9B99A", "#7A3B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0cb95443"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Spiral tie-dye"
 summary: "Cotton twisted into a spiral and dyed in rainbow wedges, with white resist veins and bleeding edges."
 swatch: ["#E63946", "#F4A261", "#F1DD5B", "#2A9D8F", "#3D5A98"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 ---
 

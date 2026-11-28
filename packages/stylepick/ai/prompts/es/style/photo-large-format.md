@@ -4,8 +4,6 @@ dimension: style
 name: "Paisaje monocromo de gran formato"
 summary: "Paisaje monocromo de gama tonal completa, nítido desde la roca cercana hasta las cumbres, bajo cielos oscuros y esculpidos."
 swatch: ["#F5F5F3", "#BDBDBA", "#7A7A77", "#3A3A39", "#121212"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"77c42e15"}
 ---

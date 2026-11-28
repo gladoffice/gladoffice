@@ -4,8 +4,6 @@ dimension: style
 name: "Pattachitra"
 summary: "Flat mineral reds and yellows inside firm black outlines, nature scenes framed by nested ornate borders."
 swatch: ["#F2E3C2", "#B8321F", "#E3A72F", "#1E1E1E", "#2F6B4F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

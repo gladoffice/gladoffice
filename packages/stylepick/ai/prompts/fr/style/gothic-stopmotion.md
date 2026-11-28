@@ -4,8 +4,6 @@ dimension: style
 name: "Animation gothique image par image"
 summary: "Des marionnettes filiformes, des rayures, une architecture de travers et une palette gris-bleu de clair de lune, fantasques et inquiétantes."
 swatch: ["#1A1E26", "#9AA5B4", "#D8DEE6", "#5E4B6B", "#C9A24A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"41f57c97"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Layered sand bottle art"
 summary: "Clear glass bottles packed with coloured sand in wavy strata that form dunes, sky and palms."
 swatch: ["#C2573A", "#D9A45A", "#F0DEC0", "#6FA8C9", "#6B3B26"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

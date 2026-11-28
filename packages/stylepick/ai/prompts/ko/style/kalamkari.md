@@ -4,8 +4,6 @@ dimension: style
 name: "칼람카리"
 summary: "표백하지 않은 면에 펜으로 검은 윤곽선을 그리고 꼭두서니 빨강, 쪽빛, 겨자색을 채운 촘촘한 꽃무늬."
 swatch: ["#A8322A", "#2C3E66", "#D4A537", "#1E1A17", "#EADFC8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"95068dfc"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "景泰蓝"
 summary: "细金丝隔出小格，填满孔雀蓝、钴蓝和珊瑚红的亮釉，表面抛光。"
 swatch: ["#1E9AA0", "#1F3F8F", "#E0644A", "#C9A24A", "#F2E6C8"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"ab9f1a42"}
 ---

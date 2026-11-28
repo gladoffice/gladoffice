@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura de autobús chiva"
 summary: "Autobuses rurales de madera pintados con franjas vivas, bordes geométricos y pequeños paisajes enmarcados."
 swatch: ["#F2C230", "#D6302B", "#1F6FB2", "#2E8B57", "#FFFFFF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5ff89f1c"}
 ---

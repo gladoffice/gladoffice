@@ -4,8 +4,6 @@ dimension: style
 name: "Isometric"
 summary: "Vector illustration in 30-degree isometric projection, each surface in three tones, the scene shown as a tidy miniature diorama."
 swatch: ["#F4F1EC", "#6C8EBF", "#A7C4A0", "#F2B880", "#3B4A63"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "チババスの彩色"
 summary: "木製の農村バスに鮮やかな縞、幾何学の縁模様、小さな額入りの風景を描きます。"
 swatch: ["#F2C230", "#D6302B", "#1F6FB2", "#2E8B57", "#FFFFFF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5ff89f1c"}
 ---

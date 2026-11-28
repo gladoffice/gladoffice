@@ -4,8 +4,6 @@ dimension: style
 name: "アイソタイプ"
 summary: "同一の平面的なピクトグラムを列で並べ、それぞれが一定量を表す方式。量の多さは記号の数で示し、決して大きさでは示しません。"
 swatch: ["#F4F1E8", "#C8402E", "#2B4C7E", "#1E1E1E", "#7A9A4A"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"08bddcf0"}
 ---

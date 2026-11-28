@@ -4,8 +4,6 @@ dimension: style
 name: "운하 주택의 박공"
 summary: "계단형과 종형 박공을 단 높고 좁은 벽돌집이 줄지어 서고, 흰 오르내리창과 화물 인양 들보가 잔잔한 운하 위에 놓여요."
 swatch: ["#5A2E22", "#8C4A32", "#F2EEE6", "#1E2A2E", "#6F8A8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"867922fc"}
 ---

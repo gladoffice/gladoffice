@@ -4,8 +4,6 @@ dimension: style
 name: "Blue-and-white porcelain"
 summary: "Cobalt-blue brushwork under a glossy white glaze on curved porcelain, from deep strokes to pale washes."
 swatch: ["#F6F7F9", "#1E3F8F", "#4F6FB5", "#A9BCE0", "#E4E9F2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

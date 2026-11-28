@@ -4,8 +4,6 @@ dimension: style
 name: "Toile peinte de Korhogo"
 summary: "Coton écru tissé en bandes, peint à main levée de silhouettes animales brun-noir en rangées, hachures et bordures pointillées."
 swatch: ["#E9DFC8", "#2A211B", "#6E4A2E", "#B39A74"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8298a5b1"}
 ---

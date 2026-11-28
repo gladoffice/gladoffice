@@ -4,8 +4,6 @@ dimension: style
 name: "Dessin technique de mode"
 summary: "Des vêtements dessinés à plat, devant et dos, en respectant leur coupe, avec des traits noirs nets et des surpiqûres en tirets, sans corps."
 swatch: ["#FFFFFF", "#111111", "#9A9A9A", "#D9D4CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0a733c97"}
 ---

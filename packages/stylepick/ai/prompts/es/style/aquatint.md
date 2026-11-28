@@ -4,8 +4,6 @@ dimension: style
 name: "Aguatinta"
 summary: "Zonas tonales planas de fino grano, grabadas por etapas del gris pálido al negro, como aguadas de tinta impresas desde una plancha metálica."
 swatch: ["#F1EADB", "#1E1B18", "#5B5650", "#A39C90", "#7A5C3E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b7722f45"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "École de Barbizon"
 summary: "Lisières et champs ordinaires peints sur le motif, verts et bruns terreux sous une lumière couverte."
 swatch: ["#C9C4B0", "#5E6B45", "#7A5A3A", "#3D3A2E", "#A9A48C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aa16eb62"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Cafe"
 summary: "Warm wood and ceramics, friendly or hand-lettered type and cosy daylight that feels like a regular's morning."
 swatch: ["#F6EFE4", "#3E2C23", "#B07A4F", "#7E8C6A", "#E9DCC7"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

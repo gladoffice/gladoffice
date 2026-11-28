@@ -4,8 +4,6 @@ dimension: style
 name: "Mosaico"
 summary: "Pequeñas teselas de piedra y vidrio con juntas visibles, dispuestas en hileras que siguen los contornos del motivo."
 swatch: ["#E6D9C2", "#B5543A", "#C99A48", "#4E5A63", "#1E1C1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"70786587"}
 ---

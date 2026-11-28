@@ -4,8 +4,6 @@ dimension: style
 name: "キクラデスの白い石灰塗り"
 summary: "角の柔らかな立方体の石灰塗り住宅を斜面に積み重ね、青い扉と鎧戸、強い日差し、淡い青の影で描きます。"
 swatch: ["#FBFBF8", "#1F4FA3", "#D8D2C4", "#7FB2D9", "#C6623A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4662a317"}
 ---

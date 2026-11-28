@@ -4,8 +4,6 @@ dimension: style
 name: "民藝"
 summary: "素朴な手作りの炻器、藍の布、木に手仕事の跡を残し、横の窓からの柔らかな日光で見せます。"
 swatch: ["#EDE4D3", "#2C3E5C", "#8B5A3C", "#C9B48A", "#3B3B36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"982b6bc1"}
 ---

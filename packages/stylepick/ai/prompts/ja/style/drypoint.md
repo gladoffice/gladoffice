@@ -4,8 +4,6 @@ dimension: style
 name: "ドライポイント"
 summary: "まばらに引っかいた線が、ビロードのようなまくれで柔らかくなります。濃い暗部はふわりとにじみ、薄いプレートトーンは明部だけ拭き取ります。"
 swatch: ["#F5F2EA", "#1A1918", "#4E4A45", "#B9B2A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"732683f8"}
 ---

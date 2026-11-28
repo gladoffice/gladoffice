@@ -4,8 +4,6 @@ dimension: style
 name: "Publishing"
 summary: "Book covers as heroes, classic book typography with true italics, uncoated paper tones and the calm margins of a printed page."
 swatch: ["#F3EEE3", "#1E1E1E", "#8C2F23", "#2E4A62", "#C9B994"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

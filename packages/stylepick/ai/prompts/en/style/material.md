@@ -4,8 +4,6 @@ dimension: style
 name: "Material paper layers"
 summary: "Flat coloured sheets stacked at different heights, with depth shown only by soft, realistic drop shadows."
 swatch: ["#F7F7F5", "#2F6FDB", "#F2B632", "#E2E2DE", "#263238"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

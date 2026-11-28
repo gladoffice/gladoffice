@@ -4,8 +4,6 @@ dimension: style
 name: "이나벨 비나콜 직조"
 summary: "회전하는 듯한 동심 사각형과 지그재그를 흰 바탕에 쪽빛이나 빨강으로 손직조한 면직물."
 swatch: ["#F3F0E8", "#1E3566", "#B3262E", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5f0fa39a"}
 ---

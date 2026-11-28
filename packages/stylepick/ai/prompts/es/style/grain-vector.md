@@ -4,8 +4,6 @@ dimension: style
 name: "Ilustración vectorial con grano"
 summary: "Formas vectoriales planas y sencillas, sombreadas con grano fino de ruido en lugar de degradados, en una paleta apagada."
 swatch: ["#F1E9DB", "#E07A5F", "#3D405B", "#81B29A", "#F2CC8F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59fa0b31"}
 ---

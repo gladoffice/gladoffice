@@ -4,8 +4,6 @@ dimension: style
 name: "Narrativa de realismo mágico"
 summary: "Un pueblo corriente y húmedo donde ocurre algo imposible y nadie parece sorprenderse."
 swatch: ["#E9DFC6", "#2F5D50", "#D9A441", "#B5523B", "#5A7FA6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"343c2348"}
 ---

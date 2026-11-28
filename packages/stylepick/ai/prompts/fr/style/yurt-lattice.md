@@ -4,8 +4,6 @@ dimension: style
 name: "Charpente de yourte"
 summary: "Des parois en treillis de saule peint en rouge et des perches rayonnant vers une couronne ronde, avec des sangles tissées rouge, ocre et noir."
 swatch: ["#B3342B", "#E9DEC7", "#D99A2B", "#2A1F1A", "#8C6B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c32b2fe9"}
 ---

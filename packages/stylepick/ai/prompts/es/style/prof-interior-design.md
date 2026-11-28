@@ -4,8 +4,6 @@ dimension: style
 name: "Diseño de interiores"
 summary: "Habitaciones fotografiadas de frente con luz diurna suave junto a detalles de materiales, neutros cálidos y tipografía discreta en composiciones de revista."
 swatch: ["#EFEAE3", "#B9A48C", "#4A4038", "#6F7F6A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9a48fbd1"}
 ---

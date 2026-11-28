@@ -4,8 +4,6 @@ dimension: style
 name: "발리 바투안 회화"
 summary: "먹과 템페라를 겹쳐 어둡고 빽빽한 장면을 만들고 잎, 계단식 논, 동물로 구석구석을 채워요."
 swatch: ["#1E1F1A", "#4A4A3C", "#8A8670", "#D8CFB0", "#6E7B4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"915e9f97"}
 ---

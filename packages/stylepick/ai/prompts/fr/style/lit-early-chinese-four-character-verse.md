@@ -4,8 +4,6 @@ dimension: style
 name: "Poésie chinoise ancienne en vers de quatre syllabes"
 summary: "Roseaux givrés au bord du fleuve, mûriers et millet mûr, à l’encre légère et aux verts pâles sur soie écrue."
 swatch: ["#E8DFC8", "#C9C3A6", "#8FA58A", "#B48A57", "#2E2B27"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a06deb41"}
 ---

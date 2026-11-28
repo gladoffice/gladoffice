@@ -4,8 +4,6 @@ dimension: style
 name: "ロトスコープアニメーション"
 summary: "実写映像をなぞった形。実物らしい比率と動き、平坦な色面、細く揺れる輪郭線。"
 swatch: ["#E8E2D6", "#6B7F8E", "#C46A4A", "#2F3B45", "#D9B36C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0187c158"}
 ---

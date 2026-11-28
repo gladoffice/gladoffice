@@ -4,8 +4,6 @@ dimension: style
 name: "Grands imprimés floraux finlandais"
 summary: "Des fleurs et des feuilles géantes en aplat, trois ou quatre couleurs saturées imprimées sur un large fond de coton blanc."
 swatch: ["#FFFFFF", "#E2231A", "#1B1B1B", "#F6B400", "#2A6EBB"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4e43383a"}
 ---

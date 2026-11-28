@@ -4,8 +4,6 @@ dimension: style
 name: "ポショワール"
 summary: "繊細な黒い線画にステンシルで手彩色し、平面的なガッシュの形の内部に、たたき染めの柔らかな濃淡を付けます。"
 swatch: ["#F4EEDF", "#1C1C1C", "#2F6E8E", "#D9734E", "#E7C35A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7bf19d5f"}
 ---

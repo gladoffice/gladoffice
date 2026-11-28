@@ -4,8 +4,6 @@ dimension: style
 name: "刺子绣"
 summary: "深蓝棉布上的白色平针，绣出麻叶、海浪和七宝等几何纹。"
 swatch: ["#1E2B4A", "#2F4373", "#F4F1E8", "#C9C2B0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8762465d"}
 ---

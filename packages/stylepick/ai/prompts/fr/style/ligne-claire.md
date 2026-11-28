@@ -4,8 +4,6 @@ dimension: style
 name: "Ligne claire"
 summary: "Des contours propres et réguliers, des aplats de couleur et des décors détaillés, sans hachures ni ombres."
 swatch: ["#FBF8F1", "#1F1F1F", "#2E6DB4", "#E2B53E", "#C8473A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"fef4d9aa"}
 ---

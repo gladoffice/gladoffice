@@ -4,8 +4,6 @@ dimension: style
 name: "CADビューポートのレンダリング"
 summary: "主題を精密な灰色のソリッドモデルとし、暗い稜線と、アクセントカラーの切断面を1か所に使います。"
 swatch: ["#E9ECEF", "#B8BEC4", "#3A4048", "#E36414", "#4C6EF5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e0364187"}
 ---

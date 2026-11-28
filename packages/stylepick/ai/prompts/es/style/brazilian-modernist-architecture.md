@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura modernista brasileña"
 summary: "Hormigón blanco de curvas libres sobre esbeltos pilotis, parasoles y celosías cobogó que proyectan sombras estampadas, con murales de azulejos azules y blancos."
 swatch: ["#F4F4F0", "#2F5FA8", "#2E6B3E", "#D9D4C7", "#1E1E1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29944bd0"}
 ---

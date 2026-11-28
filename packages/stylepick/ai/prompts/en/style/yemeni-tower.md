@@ -4,8 +4,6 @@ dimension: style
 name: "Yemeni tower houses"
 summary: "Tall brown mud-brick facades with white gypsum friezes around windows and half-round fanlights of coloured glass."
 swatch: ["#8B5A3C", "#B9805A", "#F5F1E8", "#3E6FB0", "#C83A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

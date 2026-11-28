@@ -4,8 +4,6 @@ dimension: style
 name: "Literatura gauchesca"
 summary: "La pampa interminable al anochecer, un ombú solitario, una fogata con un mate y una guitarra junto a un rancho de adobe."
 swatch: ["#E6D3A8", "#9C7A45", "#5C6B3A", "#7A3B26", "#2B2722"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6e2675d6"}
 ---

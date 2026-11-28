@@ -4,8 +4,6 @@ dimension: style
 name: "Tabla narrativa de Palaos"
 summary: "Un tablón largo de madera dura tallado en bajorrelieve con una escena cotidiana que se lee de izquierda a derecha: figuras sencillas, casas, canoas, aparejos y peces."
 swatch: ["#6B4A2E", "#A57A4F", "#E9E2D2", "#3B2A1C", "#C8A06B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"21d8a56b"}
 ---

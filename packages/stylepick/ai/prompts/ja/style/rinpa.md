@@ -4,8 +4,6 @@ dimension: style
 name: "琳派"
 summary: "金箔地に平面的で様式化した波や植物。岩絵具の緑と青、広く空いた金地。"
 swatch: ["#C9A548", "#2E7D5B", "#2F4F8F", "#1B1B1B", "#9EA3A8"]
-winsBack: []
-finish: [metallic, matte]
 tier: short
 source: {"prompt":"1c03c681"}
 ---

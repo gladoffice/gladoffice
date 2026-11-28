@@ -4,8 +4,6 @@ dimension: style
 name: "Macrofotografía"
 summary: "Un detalle pequeño llena el encuadre, con una lámina finísima de enfoque flotando en un desenfoque suave y cremoso."
 swatch: ["#24361F", "#7FA34A", "#E8E1C6", "#B85A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8fe8e89"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Broderie suzani"
 summary: "Grands disques solaires et fleurs ouvertes brodés de soie sur coton écru, en rouge, rose, vert et bleu sombre."
 swatch: ["#F1E6CF", "#C0272D", "#E07A8B", "#3E7D4F", "#1F2C5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d62ba81d"}
 ---

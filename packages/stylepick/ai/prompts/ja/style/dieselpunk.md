@@ -4,8 +4,6 @@ dimension: style
 name: "ディーゼルパンク"
 summary: "1930〜40年代の重いリベット留めの機械を、セピア、ガンメタル、煙の中で低い位置から見上げます。"
 swatch: ["#3A3A36", "#8A8578", "#B07A3C", "#D8C9A3", "#5B2E22"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"8eaf9e75"}
 ---

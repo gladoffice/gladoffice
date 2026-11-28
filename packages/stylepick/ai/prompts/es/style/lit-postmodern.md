@@ -4,8 +4,6 @@ dimension: style
 name: "Narrativa posmoderna"
 summary: "Un collage de fragmentos dispares, marcos dentro de marcos y una imagen que sabe que es una imagen."
 swatch: ["#F2EFE8", "#1F1F1F", "#E0442E", "#2E6FD9", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29925413"}
 ---

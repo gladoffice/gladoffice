@@ -4,8 +4,6 @@ dimension: style
 name: "타델라크트 미장"
 summary: "석회 미장을 돌과 올리브유 비누로 문질러 이음매 없이 마감하고, 방마다 흙빛 한 색과 부드러운 윤기, 둥근 모서리를 사용해요."
 swatch: ["#C98F78", "#DCC2A2", "#B9824D", "#6E4A3A", "#EFE7DC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"da7085e3"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Quiet luxury"
 summary: "Old-money restraint: cream, camel and navy, cashmere, linen and wood panelling, quiet equestrian and sailing hints, soft daylight."
 swatch: ["#F3EDE3", "#D9C9AE", "#B08A5E", "#1F2A44", "#5A4332"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

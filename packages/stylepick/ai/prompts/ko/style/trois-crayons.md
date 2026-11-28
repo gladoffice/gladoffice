@@ -4,8 +4,6 @@ dimension: style
 name: "색지 위 삼색 초크 드로잉"
 summary: "중간 명도 종이 위에 빨강, 검정, 흰색 초크로 해칭하고 종이 자체를 중간 명암으로 사용해요."
 swatch: ["#C9B48F", "#A4472B", "#2A2522", "#F3EEE4", "#8E9AA3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"808a5c3a"}
 ---

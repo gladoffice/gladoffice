@@ -4,8 +4,6 @@ dimension: style
 name: "アトミック・エイジ"
 summary: "ターコイズとタンジェリンのブーメラン、スターバースト、腎臓形で、1950年代の楽観性を表します。"
 swatch: ["#F6EEDC", "#2B3A42", "#2FB5A9", "#F28C38", "#E8C547"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"9733a7b0"}
 ---

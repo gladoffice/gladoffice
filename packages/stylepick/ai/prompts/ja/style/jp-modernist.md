@@ -4,8 +4,6 @@ dimension: style
 name: "日本のモダニズムポスター"
 summary: "少数の純粋な幾何学形を鮮やかなベタ色で正確に釣り合わせ、半分を超える面積を白く残す表現。"
 swatch: ["#F5F3EE", "#D7261E", "#1B1B1B", "#1F5FAE", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0aff1cc5"}
 ---

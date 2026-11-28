@@ -4,8 +4,6 @@ dimension: style
 name: "土库曼地毯"
 summary: "深茜红底上成排重复的八角“古尔”团花，配深蓝、象牙白和近黑色。"
 swatch: ["#7E1A1C", "#A8322D", "#1C2440", "#EDE3CF", "#2B1E1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1b494437"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "タパの樹皮布"
 summary: "繊維の見える淡い叩き樹皮布に、さび茶と黒の幾何学パネルを型染めします。"
 swatch: ["#E8D9BC", "#7A4A2A", "#3B2418", "#1A1410", "#B08A5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2fce66de"}
 ---

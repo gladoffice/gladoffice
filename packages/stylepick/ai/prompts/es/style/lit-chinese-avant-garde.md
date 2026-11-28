@@ -4,8 +4,6 @@ dimension: style
 name: "Ficción china de vanguardia"
 summary: "Un pequeño pueblo húmedo del sur entre niebla, con el mismo puente de piedra repetido y desalineado, y su camino terminando en muros distintos."
 swatch: ["#C9CDCB", "#7D8A8E", "#3B4448", "#A8302A", "#E4E0D6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"16e81359"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Kidcore"
 summary: "Juguetes de plástico de colores primarios, garabatos de cera, pegatinas y la energía luminosa de la infancia de los años noventa."
 swatch: ["#FFFFFF", "#1B1B1B", "#E8262A", "#1F6FE5", "#FFD400"]
-winsBack: [emoji-icons, basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"673478dc"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Tissage diné (navajo)"
 summary: "Losanges dentelés et gradins tissés en tapisserie, laine grise, brune, noire et crème avec un rouge profond."
 swatch: ["#E9E2D3", "#8C8479", "#4A3B30", "#1E1B19", "#9E2B25"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"77ee5f03"}
 ---

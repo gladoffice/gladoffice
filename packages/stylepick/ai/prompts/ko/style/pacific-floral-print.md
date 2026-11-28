@@ -4,8 +4,6 @@ dimension: style
 name: "태평양 섬 꽃무늬 프린트"
 summary: "히비스커스, 플루메리아, 빵나무 잎을 큼직하게 실크스크린으로 찍고 대조되는 단색 테두리 띠 한두 줄을 더해 면에 두세 색으로 표현해요."
 swatch: ["#D62E3A", "#F7F2E6", "#1C6E5C", "#F2A93B", "#20345A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a0b385ab"}
 ---

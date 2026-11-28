@@ -4,8 +4,6 @@ dimension: style
 name: "Poesía pastoril"
 summary: "Prados, rebaños que pastan y un arroyo lento bajo una luz dorada suave: calma idílica y sin prisas."
 swatch: ["#F2EEDC", "#8DAA6B", "#C9B26E", "#6E8FA8", "#5B6B3E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7aada423"}
 ---

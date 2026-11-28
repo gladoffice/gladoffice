@@ -4,8 +4,6 @@ dimension: style
 name: "Luxury goods"
 summary: "Restraint, deep colours or stark ivory, wide letter-spaced wordmarks and one object in careful studio light."
 swatch: ["#F4F0E8", "#14110F", "#3A2E25", "#A88B5A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

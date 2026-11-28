@@ -4,8 +4,6 @@ dimension: style
 name: "Chiy reed screen"
 summary: "Rows of upright steppe reeds each wrapped in coloured wool, together forming ram's-horn and lozenge patterns with fine vertical striping."
 swatch: ["#D8C08E", "#A3262A", "#D98E2B", "#1E1A18", "#F2E7D0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

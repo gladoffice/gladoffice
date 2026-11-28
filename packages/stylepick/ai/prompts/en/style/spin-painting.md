@@ -4,8 +4,6 @@ dimension: style
 name: "Spin painting"
 summary: "Paint dropped onto a spinning surface and flung outward: radial streaks, spatter and rings around a centre."
 swatch: ["#F6F4EF", "#E6332A", "#1E5AA8", "#F5C518", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

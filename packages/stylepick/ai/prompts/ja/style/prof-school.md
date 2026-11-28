@@ -4,8 +4,6 @@ dimension: style
 name: "小中高校"
 summary: "鮮やかな原色、親しみやすい丸みのある書体、遊び心のある落書き。保護者と児童・生徒向けに明快に整理した構成。"
 swatch: ["#FFFFFF", "#1F4E9C", "#F2B134", "#E4572E", "#4CAF7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"112d69cc"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture de terre sahélienne"
 summary: "Murs de banco ocre lissés à la main, poutres de rônier en saillie et pinacles coniques qui projettent des ombres nettes en plein soleil."
 swatch: ["#C08A52", "#8E5B33", "#E9D3A8", "#F4EFE6", "#3A2A1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"64ac6d54"}
 ---

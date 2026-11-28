@@ -4,8 +4,6 @@ dimension: style
 name: "Pulp magazines"
 summary: "Lurid painted covers on cheap paper: hot reds and yellows and one frozen moment of danger."
 swatch: ["#F2E3C4", "#C8281E", "#F2B705", "#1E3A5F", "#2A2522"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

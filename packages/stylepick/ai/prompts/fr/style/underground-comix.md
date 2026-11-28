@@ -4,8 +4,6 @@ dimension: style
 name: "Comix underground"
 summary: "Des hachures croisées serrées à la plume, des formes caoutchouteuses et grumeleuses, une exagération grotesque, entassées dans des cases sur du papier journal."
 swatch: ["#F1E9D2", "#1A1A1A", "#E2492F", "#F2C12E", "#4A8C5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc6853bf"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "막대 인간 만화"
 summary: "둥근 머리의 가는 선 인물, 네모난 칸, 흔들리는 말풍선, 화이트보드 화살표로 가장 적은 선만으로 농담을 전해요."
 swatch: ["#FFFFFF", "#111111", "#E0362C", "#2A6FDB", "#E9E9E9"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"7e4e3db5"}
 ---

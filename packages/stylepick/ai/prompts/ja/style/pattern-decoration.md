@@ -4,8 +4,6 @@ dimension: style
 name: "パターン・アンド・デコレーション"
 summary: "布地のような花柄、キルトのブロック、レースを楽しげに重ね、全面を豊かに覆います。"
 swatch: ["#F6E7D4", "#D9476B", "#2F8C7A", "#F2B33D", "#4A5DA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6681aaee"}
 ---

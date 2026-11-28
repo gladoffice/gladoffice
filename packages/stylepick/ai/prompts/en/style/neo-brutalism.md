@@ -4,8 +4,6 @@ dimension: style
 name: "Neo-brutalism"
 summary: "Thick black outlines, hard offset shadows and flat saturated blocks, loud and direct."
 swatch: ["#FFFDF5", "#111111", "#FF6B35", "#4ECDC4", "#FFE66D"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: full
 ---
 

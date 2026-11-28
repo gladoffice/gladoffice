@@ -4,8 +4,6 @@ dimension: style
 name: "Palauan storyboard"
 summary: "A long hardwood plank carved in low relief with an everyday scene read left to right: simple figures, houses, canoes, fishing gear and fish."
 swatch: ["#6B4A2E", "#A57A4F", "#E9E2D2", "#3B2A1C", "#C8A06B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

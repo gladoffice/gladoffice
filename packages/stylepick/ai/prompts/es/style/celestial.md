@@ -4,8 +4,6 @@ dimension: style
 name: "Celestial"
 summary: "Finos dibujos de líneas doradas de soles, lunas, estrellas y constelaciones sobre azul medianoche profundo."
 swatch: ["#0F1A3A", "#1F2E5C", "#D4AF5A", "#F1E4C0", "#7C8DB5"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"9b4c02b9"}
 ---

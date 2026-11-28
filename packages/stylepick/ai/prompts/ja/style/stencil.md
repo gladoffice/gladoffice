@@ -4,8 +4,6 @@ dimension: style
 name: "ステンシル"
 summary: "切り抜いた硬い縁の形に2〜3色の平坦な色を吹きつけ、切り抜きにブリッジを残し、縁に柔らかな吹きこぼれをつける技法。"
 swatch: ["#E9E4DA", "#1C1C1C", "#C8352B", "#8A8A84"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dedc1bd2"}
 ---

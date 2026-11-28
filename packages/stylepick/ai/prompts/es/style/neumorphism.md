@@ -4,8 +4,6 @@ dimension: style
 name: "Neumorfismo"
 summary: "Formas del mismo color que el fondo, que parecen sobresalir o hundirse gracias a una sombra clara y otra oscura, ambas suaves."
 swatch: ["#E4E8EE", "#FFFFFF", "#A3B1C6", "#5B6B82"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"df19a9ee"}
 ---

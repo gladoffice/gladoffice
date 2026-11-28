@@ -4,8 +4,6 @@ dimension: style
 name: "Clasicismo"
 summary: "Un jardín formal simétrico ante una fachada con columnas bajo luz uniforme, con todo en su sitio."
 swatch: ["#ECE6DA", "#B7B0A2", "#4A5A6A", "#B89A5A", "#2C2C2C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1fbef91a"}
 ---

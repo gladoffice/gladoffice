@@ -4,8 +4,6 @@ dimension: style
 name: "Recursos humanos"
 summary: "Blanco cálido con coral y verde azulado, tipografía redondeada cercana y fotos espontáneas del trabajo, con políticas organizadas en pasos claros."
 swatch: ["#FBF8F4", "#F28C6B", "#2A7F7A", "#2D2D35"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4506db6d"}
 ---

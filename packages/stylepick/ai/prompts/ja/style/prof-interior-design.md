@@ -4,8 +4,6 @@ dimension: style
 name: "インテリアデザイン"
 summary: "柔らかな日光で正面から撮った部屋と素材の接写、温かいニュートラルカラー、静かな書体。雑誌の見開きのように組みます。"
 swatch: ["#EFEAE3", "#B9A48C", "#4A4038", "#6F7F6A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9a48fbd1"}
 ---

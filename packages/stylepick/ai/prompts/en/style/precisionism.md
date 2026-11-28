@@ -4,8 +4,6 @@ dimension: style
 name: "Precisionism"
 summary: "Factories and silos simplified into smooth geometric volumes with crisp shadows under a clear, empty sky."
 swatch: ["#E9E4D8", "#9DB3C4", "#6E6A63", "#C7623A", "#2E3138"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

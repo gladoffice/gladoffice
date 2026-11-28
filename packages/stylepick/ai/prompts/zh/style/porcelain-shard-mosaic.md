@@ -4,8 +4,6 @@ dimension: style
 name: "越南碎瓷镶嵌"
 summary: "青花与彩瓷碎片压进石灰灰泥，沿屋脊和山墙卷曲盘绕。"
 swatch: ["#2C5AA0", "#E9E4D8", "#3E8A63", "#D4A530", "#9A8F7E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6c76467"}
 ---

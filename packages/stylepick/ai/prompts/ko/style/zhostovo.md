@@ -4,8 +4,6 @@ dimension: style
 name: "조스토보 쟁반 그림"
 summary: "광택 있는 검은 옻칠 금속에 풍성한 장미와 작약 꽃다발을 겹겹이 그리고 가는 금빛 테두리로 감싸요."
 swatch: ["#0E0E10", "#C2273A", "#F2E6D5", "#3E7A3C", "#C9A44A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"afada43e"}
 ---

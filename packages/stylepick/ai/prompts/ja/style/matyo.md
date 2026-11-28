@@ -4,8 +4,6 @@ dimension: style
 name: "マチョー刺繍"
 summary: "赤、ピンク、青、黄のバラやボタンを密なサテンステッチで刺し、黒か白の布に花束として詰め込みます。"
 swatch: ["#151515", "#D62839", "#E86A92", "#2E5EAA", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"acbab870"}
 ---

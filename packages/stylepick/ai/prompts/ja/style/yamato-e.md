@@ -4,8 +4,6 @@ dimension: style
 name: "大和絵"
 summary: "屋根を外した室内を鳥瞰し、急な斜線、平らな鉱物顔料の色、たなびく金雲の帯で構成します。"
 swatch: ["#F1E7D0", "#3F7A5A", "#C8452E", "#D9B24C", "#2A2622"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"84e6be8d"}
 ---

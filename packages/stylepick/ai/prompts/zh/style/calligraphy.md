@@ -4,8 +4,6 @@ dimension: style
 name: "书法"
 summary: "以书写为图：宽尖笔或毛笔的果断墨线，粗细节奏、花饰与宽阔留白。"
 swatch: ["#F7F2E7", "#1B1A19", "#9E2B25", "#5B5348", "#C2A56B"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"da138eb0"}
 ---

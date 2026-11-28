@@ -4,8 +4,6 @@ dimension: style
 name: "Web3 et crypto"
 summary: "Fonds presque noirs, objets 3D abstraits irisés, fines grilles de réseau et grands titres larges au-dessus de chiffres en direct."
 swatch: ["#0D0E14", "#5B4BFF", "#29E0C2", "#F2F2F7"]
-winsBack: []
-finish: [iridescent, gradient]
 tier: short
 source: {"prompt":"f8626aa1"}
 ---

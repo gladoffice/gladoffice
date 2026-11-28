@@ -4,8 +4,6 @@ dimension: style
 name: "苏丹编织食罩"
 summary: "棕榈叶盘绕的食罩和托盘，用红、紫、绿、橙编出醒目的同心折线。"
 swatch: ["#D8BE8A", "#C2362F", "#5B2C6F", "#3C8A4A", "#E37B2D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"586fe16f"}
 ---

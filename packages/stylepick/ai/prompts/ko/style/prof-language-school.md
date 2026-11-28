@@ -4,8 +4,6 @@ dimension: style
 name: "어학원"
 summary: "선명한 코럴, 하늘색, 노랑, 말풍선 형태와 둥근 서체, 단계별 사다리처럼 배치한 강좌."
 swatch: ["#FFFFFF", "#FF6B4A", "#3BA6FF", "#FFD447", "#21324A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"54870fb8"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ガンチの漆喰彫刻"
 summary: "石膏と粘土の白い漆喰に、花のアラベスクやロゼットを深く彫ります。くぼみの鮮明な影に、淡い青と金を添えます。"
 swatch: ["#F4F1EA", "#D8D2C4", "#8FB3C9", "#C9A54A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"097307f2"}
 ---

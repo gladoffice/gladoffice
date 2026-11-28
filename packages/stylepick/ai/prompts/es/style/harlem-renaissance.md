@@ -4,8 +4,6 @@ dimension: style
 name: "Renacimiento de Harlem"
 summary: "Siluetas violetas planas atravesadas por anillos concéntricos de luz, con ritmo art déco y acentos dorados."
 swatch: ["#2B1F3A", "#5B3A7A", "#C9A24A", "#E8D9B0", "#7A6A8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"58c6adb1"}
 ---

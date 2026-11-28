@@ -4,8 +4,6 @@ dimension: style
 name: "팝 하프톤 인쇄"
 summary: "크고 눈에 보이는 하프톤 점, 대담한 평면색, 굵은 주 윤곽선으로 인쇄 만화의 에너지를 표현해요."
 swatch: ["#FFF6E5", "#111111", "#E63A2E", "#1E5BD8", "#FFD23F"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"31259e87"}
 ---

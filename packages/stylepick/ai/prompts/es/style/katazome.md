@@ -4,8 +4,6 @@ dimension: style
 name: "Katazome"
 summary: "Algodón teñido con plantilla: motivos de papel recortado nítidos en crema sin teñir sobre índigo, repetidos en una retícula escalonada."
 swatch: ["#1F3A5F", "#EDE6D6", "#8FA9C4", "#A2512E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b2075a39"}
 ---

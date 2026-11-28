@@ -4,8 +4,6 @@ dimension: style
 name: "エチオピアのハラグ組紐文様"
 summary: "写本の縁飾りに由来する彩色の組紐です。帯を上下に編み、黒い輪郭の内側を赤、黄、緑、青で平塗りします。"
 swatch: ["#EFE3C6", "#B3261E", "#E2B33C", "#2F7D4F", "#24448C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"04cd5bf8"}
 ---

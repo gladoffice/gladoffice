@@ -4,8 +4,6 @@ dimension: style
 name: "Eau-forte"
 summary: "De fines hachures et un pointillé à l’encre noire chaude, avec la précision des anciennes planches scientifiques."
 swatch: ["#F5EFE2", "#2A2420", "#6E655C", "#B9AE9C"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"020d1a03"}
 ---

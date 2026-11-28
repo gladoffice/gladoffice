@@ -4,8 +4,6 @@ dimension: style
 name: "랄리 퀼트"
 summary: "빨강, 검정, 흰색, 노랑의 작은 면 사각형과 삼각형을 이은 패치워크와 오려낸 아플리케, 줄지은 홈질."
 swatch: ["#B22222", "#1B1B1B", "#F5F0E6", "#E8B923", "#2E7D4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"175c3c76"}
 ---

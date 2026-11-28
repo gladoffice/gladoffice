@@ -4,8 +4,6 @@ dimension: style
 name: "Music festival"
 summary: "Fluorescent colour blocks, a tiered line-up poster, a field at dusk and an illustrated site map."
 swatch: ["#FF4F8B", "#FFD23F", "#2B2D8E", "#1FC2A6", "#F4EFE6"]
-winsBack: []
-finish: [fluorescent]
 tier: short
 ---
 

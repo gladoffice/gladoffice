@@ -4,8 +4,6 @@ dimension: style
 name: "Early-2000s web vector cartoon"
 summary: "Vector puppets with thick uniform outlines, flat fills and simple linear gradients, against stiff layered backgrounds."
 swatch: ["#FFD23F", "#3BCEAC", "#EE4266", "#540D6E", "#F7F7F2"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

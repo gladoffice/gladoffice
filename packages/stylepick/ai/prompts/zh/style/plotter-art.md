@@ -4,8 +4,6 @@ dimension: style
 name: "绘图仪线稿"
 summary: "机器在纸上画出成千上万条等宽墨线，明暗只靠排线疏密。"
 swatch: ["#F6F3EC", "#1E1E24", "#D9483B", "#2F5DA8"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"2c4f514c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Muros de piedra seca del Gran Zimbabue"
 summary: "Muros de granito sin mortero en largas hiladas curvas, con franjas de chevrones y espiga cerca de la parte superior, piedra gris ocre y líquenes."
 swatch: ["#9B958A", "#C2A57A", "#6F6A60", "#D9D2C3", "#7E8B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e773cc1b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Ciencia ficción dura"
 summary: "Maquinaria de ingeniería plausible: paneles blancos, juntas visibles, un solo color de seguridad naranja y luz fría y uniforme."
 swatch: ["#EEF0F2", "#B9C0C7", "#4A535C", "#E5772E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ca97f85c"}
 ---

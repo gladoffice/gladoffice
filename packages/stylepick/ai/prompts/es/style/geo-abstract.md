@@ -4,8 +4,6 @@ dimension: style
 name: "Abstracción geométrica"
 summary: "Círculos, semicírculos, rectángulos y barras gruesas en colores primarios más negro, planos y contundentes."
 swatch: ["#F4F1EA", "#151515", "#D7262E", "#1F4FB3", "#F2C12E"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"88abfa3b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "神秘生物核"
 summary: "雾中森林的模糊红外相机画面，树间一个看不清的影子，加上路边营地的俗气小物。"
 swatch: ["#1E2A22", "#3F5240", "#7C8A6A", "#C77A3A", "#D9D3C0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3f852d7a"}
 ---

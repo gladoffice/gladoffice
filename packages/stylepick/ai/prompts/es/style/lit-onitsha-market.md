@@ -4,8 +4,6 @@ dimension: style
 name: "Literatura del mercado de Onitsha"
 summary: "Montones de folletos baratos de los años cincuenta y sesenta en un puesto de mercado al sol, con cubiertas bicolores vivas, filetes gruesos y tinta irregular."
 swatch: ["#F0E3C2", "#E2462B", "#F2B92E", "#2E6B4E", "#1C1A18"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"60a177ef"}
 ---

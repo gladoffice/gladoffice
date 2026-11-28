@@ -4,8 +4,6 @@ dimension: style
 name: "絵画的な寄木細工"
 summary: "色と木目で選んだ薄板を組み合わせて絵を作り、縁を焦がして陰影を付けます。"
 swatch: ["#E8D3A8", "#C08A4B", "#6B3F22", "#2A1C14", "#B57B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3352d2b4"}
 ---

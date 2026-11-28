@@ -4,8 +4,6 @@ dimension: style
 name: "Art ASCII"
 summary: "La scène dessinée en caractères à chasse fixe sur un écran sombre, la densité des glyphes tenant lieu de valeur."
 swatch: ["#0C0F0C", "#33FF66", "#1E8F3E", "#FFB000"]
-winsBack: [mono-costume]
-finish: [matte]
 tier: short
 source: {"prompt":"29c3261b"}
 ---

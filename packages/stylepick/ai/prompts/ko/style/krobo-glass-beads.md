@@ -4,8 +4,6 @@ dimension: style
 name: "크로보 유리구슬"
 summary: "재활용 유리의 고운 가루로 만든 불투명 구슬과 큰 조각으로 만든 반투명 구슬에 점, 줄무늬, 나선을 그리고 고르지 않은 줄로 꿴 표현."
 swatch: ["#F2C53D", "#2A8C82", "#D64C3B", "#F4EEE2", "#2C3E7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"55ce6aa0"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Boiseries peintes ajami"
 summary: "Panneaux de bois à reliefs de gesso, peints rouge profond, vert et bleu, rehaussés d’or."
 swatch: ["#7A1E22", "#2F5A3C", "#1F3B66", "#C7A04A", "#E9DCC1"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"5daf86fa"}
 ---

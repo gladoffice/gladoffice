@@ -4,8 +4,6 @@ dimension: style
 name: "와우 불란 연"
 summary: "초승달 꼬리를 가진 연에 오린 종이를 겹치고 빨강, 노랑, 초록, 파랑의 덩굴과 꽃을 좌우 대칭으로 배치해요."
 swatch: ["#C8282E", "#F2C230", "#2E7D4F", "#244C9A", "#F5EFE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1e9d264e"}
 ---

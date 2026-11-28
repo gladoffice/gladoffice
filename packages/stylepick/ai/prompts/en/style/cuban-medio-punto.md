@@ -4,8 +4,6 @@ dimension: style
 name: "Cuban medio punto glass"
 summary: "A half-circle fanlight of red, blue, amber and green glass in radiating wooden bars, its coloured light spilling on white walls."
 swatch: ["#F4F1EA", "#C8312B", "#2C5DA8", "#E3A12B", "#3E8A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

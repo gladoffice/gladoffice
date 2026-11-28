@@ -4,8 +4,6 @@ dimension: style
 name: "Imagen maldita"
 summary: "Mala foto de aficionado con flash de una escena corriente donde algo falla: encuadre extraño, objetos fuera de lugar y oscuridad negra detrás."
 swatch: ["#0A0A0A", "#E6DFC8", "#9A8D62", "#56633A", "#B5482C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dcbf06c1"}
 ---

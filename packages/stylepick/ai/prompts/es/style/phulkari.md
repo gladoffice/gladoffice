@@ -4,8 +4,6 @@ dimension: style
 name: "Bordado phulkari"
 summary: "Largas puntadas de zurcido con seda brillante sin torcer forman densos rombos geométricos que relucen sobre algodón basto de color rojo óxido."
 swatch: ["#8E3B24", "#F2B705", "#E87A1E", "#F7F1E1", "#5A2318"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ae98a787"}
 ---

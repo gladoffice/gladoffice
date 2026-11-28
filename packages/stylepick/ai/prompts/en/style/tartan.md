@@ -4,8 +4,6 @@ dimension: style
 name: "Tartan"
 summary: "Woven wool checks: one sequence of wide and narrow stripes repeated both ways, with blended colours where they cross."
 swatch: ["#1F3B2C", "#1C2541", "#A3242B", "#121212", "#E2C04A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

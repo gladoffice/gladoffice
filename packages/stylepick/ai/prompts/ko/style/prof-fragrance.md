@@ -4,8 +4,6 @@ dimension: style
 name: "향수"
 summary: "부드러운 그라데이션 위의 조각 같은 병 하나, 주변의 향 원료, 향 계열에서 가져온 색, 가늘고 자간이 넓은 서체."
 swatch: ["#EFE7DE", "#C49A7A", "#3B2A2C", "#A68BA6"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"c9081dad"}
 ---

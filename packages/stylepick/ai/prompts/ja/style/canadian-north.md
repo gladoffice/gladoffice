@@ -4,8 +4,6 @@ dimension: style
 name: "カナダ北部"
 summary: "白樺、トウヒ、冷たい湖の青に、赤い格子柄のウールと山小屋の琥珀色の光を合わせます。"
 swatch: ["#F2EEE6", "#A7322B", "#2E4A3A", "#3F6E8C", "#8A6B4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1c4c557d"}
 ---

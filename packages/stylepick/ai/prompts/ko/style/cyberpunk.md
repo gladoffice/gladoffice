@@ -4,8 +4,6 @@ dimension: style
 name: "사이버펑크"
 summary: "비에 젖은 네온 밤, 마젠타와 시안 반사, 빽빽하게 겹친 기술 잡동사니를 표현해요."
 swatch: ["#0A0E1A", "#FF2E97", "#00E5FF", "#F5F7FA", "#3B4A6B"]
-winsBack: [cyan-neon-on-black, glow]
-finish: [fluorescent]
 tier: full
 source: {"prompt":"fd7a2639"}
 ---

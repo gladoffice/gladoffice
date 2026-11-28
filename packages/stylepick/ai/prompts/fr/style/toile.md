@@ -4,8 +4,6 @@ dimension: style
 name: "Toile de Jouy"
 summary: "De petites scènes champêtres gravées d’une seule encre, répétées en raccord sauté sur un coton écru."
 swatch: ["#F3EEE1", "#B23A3A", "#2E4A7A", "#6E3B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8e68060e"}
 ---

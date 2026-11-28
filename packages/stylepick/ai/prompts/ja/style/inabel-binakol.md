@@ -4,8 +4,6 @@ dimension: style
 name: "イナベル・ビナコル織"
 summary: "回転して見える同心の正方形とジグザグを、白地に藍色や赤で織り込んだ手織りの綿布。"
 swatch: ["#F3F0E8", "#1E3566", "#B3262E", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5f0fa39a"}
 ---

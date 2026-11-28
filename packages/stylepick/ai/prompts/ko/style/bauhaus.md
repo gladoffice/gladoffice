@@ -4,8 +4,6 @@ dimension: style
 name: "바우하우스"
 summary: "빨강, 노랑, 파랑의 원, 정사각형, 삼각형을 굵은 검은 막대와 함께 미색 종이의 대각 격자에 놓아요."
 swatch: ["#F1ECE0", "#D2342A", "#F2C12E", "#1F4E9C", "#1A1A1A"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"d9054934"}
 ---

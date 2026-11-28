@@ -4,8 +4,6 @@ dimension: style
 name: "Bistró francés"
 summary: "Barra de zinc, sillas de ratán, mesas de mármol y un toldo a rayas bajo la luz cálida de la tarde que entra por la ventana."
 swatch: ["#F2EADB", "#A8322D", "#2F3A33", "#9AA0A3", "#C4A574"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fcf13764"}
 ---

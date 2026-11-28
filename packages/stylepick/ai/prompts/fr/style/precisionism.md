@@ -4,8 +4,6 @@ dimension: style
 name: "Précisionnisme"
 summary: "Usines et silos réduits à des volumes géométriques lisses, ombres nettes sous un ciel clair et vide."
 swatch: ["#E9E4D8", "#9DB3C4", "#6E6A63", "#C7623A", "#2E3138"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5c9e286a"}
 ---

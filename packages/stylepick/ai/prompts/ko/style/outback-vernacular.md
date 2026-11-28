@@ -4,8 +4,6 @@ dimension: style
 name: "아웃백 토속 건축"
 summary: "붉은 땅 위에 녹슨 골함석, 풍차, 바랜 채색 간판을 놓고 강렬한 파란 하늘을 배경으로 해요."
 swatch: ["#B5532A", "#D9B27C", "#8A8D8F", "#2F6FA8", "#7E8A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b624d59c"}
 ---

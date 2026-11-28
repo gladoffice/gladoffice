@@ -4,8 +4,6 @@ dimension: style
 name: "Pop surrealism"
 summary: "Glossy, airbrush-smooth painting of cute creatures in candy colours, with one quietly creepy twist."
 swatch: ["#F4B6C8", "#9ED9D0", "#F7E2A0", "#5A3A5E", "#2B2230"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Nouvelle esthétique"
 summary: "Le monde physique vu par les machines : tuiles satellite, pixels qui débordent dans les objets réels, cadres de détection vides."
 swatch: ["#E9ECEF", "#3A6EA5", "#8FA3B8", "#2E3440", "#7FB685"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a4871f96"}
 ---

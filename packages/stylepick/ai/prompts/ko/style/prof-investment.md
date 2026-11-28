@@ -4,8 +4,6 @@ dimension: style
 name: "투자 운용"
 summary: "짙은 초록이나 네이비, 절제된 세리프 제목, 엄격한 그리드 위의 섬세한 차트, 거래 화면 대신 차분한 건축."
 swatch: ["#0E3B34", "#F2F2EE", "#5F6A6A", "#9DB5A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee69986e"}
 ---

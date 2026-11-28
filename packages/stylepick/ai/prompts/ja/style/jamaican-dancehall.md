@@ -4,8 +4,6 @@ dimension: style
 name: "ダンスホールの看板"
 summary: "太い輪郭の手描きの平面形と積み重なるスピーカーボックス。黒い板に蛍光ピンク、黄、緑を配する表現。"
 swatch: ["#111111", "#FF2BA6", "#FFE21F", "#2BD94A", "#FF6A13"]
-winsBack: []
-finish: [fluorescent]
 tier: short
 source: {"prompt":"ee9a2b5b"}
 ---

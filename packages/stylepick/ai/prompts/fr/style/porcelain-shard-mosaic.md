@@ -4,8 +4,6 @@ dimension: style
 name: "Mosaïque de tessons vietnamienne"
 summary: "Des tessons de porcelaine bleu et blanc et colorés enfoncés dans un enduit de chaux, qui s’enroulent le long des faîtages et des pignons."
 swatch: ["#2C5AA0", "#E9E4D8", "#3E8A63", "#D4A530", "#9A8F7E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6c76467"}
 ---

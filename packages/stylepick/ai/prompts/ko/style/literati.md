@@ -4,8 +4,6 @@ dimension: style
 name: "중국 문인화"
 summary: "생선지에 마른 붓의 먹으로 바위, 대나무, 매화 가지를 적은 농담으로 그리고 종이 절반 이상을 비워요."
 swatch: ["#F1EAD8", "#2B2B2B", "#7A7A72", "#B9B2A0", "#A33B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4f07e6dd"}
 ---

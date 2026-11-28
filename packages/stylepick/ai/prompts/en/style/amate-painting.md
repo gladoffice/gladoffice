@@ -4,8 +4,6 @@ dimension: style
 name: "Amate bark painting"
 summary: "Bright birds and flowers outlined in black on rough brown bark paper, a symmetrical border, every gap filled with leaves."
 swatch: ["#8A6A4A", "#1C1A17", "#F2C230", "#E8417A", "#2FA35A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

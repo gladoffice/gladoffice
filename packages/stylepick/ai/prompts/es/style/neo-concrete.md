@@ -4,8 +4,6 @@ dimension: style
 name: "Neoconcretismo"
 summary: "Planos geométricos de color puro que se pliegan, articulan y levantan de la superficie: geometría física y cálida."
 swatch: ["#F2EEE6", "#1F1F1F", "#D9442B", "#F2C230", "#2F5FA8"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"2c95f68a"}
 ---

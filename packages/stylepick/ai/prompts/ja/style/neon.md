@@ -4,8 +4,6 @@ dimension: style
 name: "ネオンサイン"
 summary: "1〜2色に光る曲げたガラス管で暗い煉瓦壁に主題の輪郭を描き、柔らかな光のにじみと留め具を見せます。"
 swatch: ["#141215", "#FF3D8B", "#FFE3B0", "#3AD6FF", "#4A3A36"]
-winsBack: [glow]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"0e8db9f9"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "알 카트 알 아시리"
 summary: "하얗게 칠한 벽에 삼각형, 지그재그, 마름모, 줄무늬 띠를 손으로 그리고 검은 윤곽선 안에 선명한 색을 채워요."
 swatch: ["#F4EFE6", "#E2412B", "#1E4FA3", "#F2B705", "#2E8B57"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"133d4c76"}
 ---

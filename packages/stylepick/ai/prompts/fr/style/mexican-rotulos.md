@@ -4,8 +4,6 @@ dimension: style
 name: "Rótulos mexicains"
 summary: "Murs de boutiques peints à la laque : produits cernés de noir et panneaux vides à ombre portée décalée sur fond chaulé."
 swatch: ["#F4F1E8", "#D7261E", "#F6C21C", "#1F5FAE", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c7d8d073"}
 ---

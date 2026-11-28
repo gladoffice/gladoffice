@@ -4,8 +4,6 @@ dimension: style
 name: "アンティルのマドラスチェック"
 summary: "薄手の綿の格子柄で、サフラン、オレンジ、赤の幅広の縞に、ピンク、緑、白、青の細線が交差し、染料がわずかににじみます。"
 swatch: ["#F2B705", "#E2541B", "#C81D3A", "#E77BA6", "#2E8B57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"233735a4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Faux marbre et faux bois"
 summary: "Une imitation peinte du marbre et du bois : glacis tirés, peignés et effleurés à la plume sur une couche de fond."
 swatch: ["#E9E4DA", "#9A8F7E", "#5B6E66", "#7A4E2E", "#C9A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f98b09e1"}
 ---

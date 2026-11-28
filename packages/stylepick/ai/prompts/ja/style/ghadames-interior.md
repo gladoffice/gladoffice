@@ -4,8 +4,6 @@ dimension: style
 name: "ガダメスの彩色室内"
 summary: "白く塗った部屋に大胆な赤い三角形、菱形、レース状の縁取りを描き、小さな鏡や真鍮を飾ります。"
 swatch: ["#FAF7F0", "#C1272D", "#2F7A4A", "#E8B53A", "#C5A55A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6ebaeb02"}
 ---

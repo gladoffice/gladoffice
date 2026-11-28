@@ -4,8 +4,6 @@ dimension: style
 name: "バロ・ネグロの黒陶"
 summary: "燻し焼きの黒い土に磨いた面とマットな面を交互に配し、低い光で透かしや刻んだ花を見せます。"
 swatch: ["#121212", "#2E2F31", "#5A5C5F", "#8E9093", "#D9D4CB"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1fb36dbd"}
 ---

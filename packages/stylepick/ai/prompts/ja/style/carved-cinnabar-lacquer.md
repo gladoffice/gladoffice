@@ -4,8 +4,6 @@ dimension: style
 name: "堆朱の彫漆"
 summary: "朱漆を幾重にも重ねて深く彫り、細密な地紋の上に花や雲を密に浮かび上がらせます。"
 swatch: ["#B23A26", "#8E2A1C", "#D8603E", "#4A1E14", "#C94B32"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4dad0e61"}
 ---

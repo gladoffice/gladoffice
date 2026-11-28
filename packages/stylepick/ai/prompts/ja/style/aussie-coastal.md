@@ -4,8 +4,6 @@ dimension: style
 name: "オーストラリアの海岸"
 summary: "日焼けして白くなった木、ユーカリのセージ色、強く澄んだ青空を、硬く明るい真昼の光で見せます。"
 swatch: ["#F5F0E6", "#D9CBB0", "#7E9C88", "#3E8EC4", "#E8A87C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6e7e8d7b"}
 ---

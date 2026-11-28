@@ -4,8 +4,6 @@ dimension: style
 name: "朦朧詩"
 summary: "夕闇の空き地、暗い壁の明かりのついた窓、泥地に取り残された舟を、粒子の粗い影で描きます。"
 swatch: ["#1C1E22", "#3F454C", "#8A8F93", "#D8A25A", "#E6E1D6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"df820a79"}
 ---

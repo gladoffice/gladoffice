@@ -4,8 +4,6 @@ dimension: style
 name: "手彩色写真"
 summary: "白黒プリントの数か所に薄い透明色を刷毛で重ね、ほかは灰色に残します。"
 swatch: ["#E7E1D6", "#D9A3A0", "#9FB8C9", "#9DB28A", "#5A5650"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4754d264"}
 ---

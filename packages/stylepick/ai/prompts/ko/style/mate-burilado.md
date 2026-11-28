@@ -4,8 +4,6 @@ dimension: style
 name: "페루 조각 박 공예"
 summary: "마른 박 전체에 작은 마을, 들판, 동물의 띠를 새기고 꿀빛 바탕에 가는 검은 새김선과 열로 그을린 갈색 면을 표현해요."
 swatch: ["#D9A55B", "#B47A3C", "#5A3518", "#2B1A0E", "#F1E2C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"124e1247"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ルネサンス人文主義"
 summary: "明るい日光の差す学者の書斎。開いた大判本、地球儀、コンパス、正確な遠近法による古典的なアーチ。"
 swatch: ["#E9DFC9", "#7A4E2D", "#3E5A6B", "#B88A4A", "#2B2622"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a03bc3f5"}
 ---

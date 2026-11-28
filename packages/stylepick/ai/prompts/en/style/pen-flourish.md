@@ -4,8 +4,6 @@ dimension: style
 name: "Ornamental pen flourishing"
 summary: "Birds, swans and scrolls built from sweeping flexible-pen strokes, thick on the downstroke and hairline on the upstroke."
 swatch: ["#F5EFE1", "#14110F", "#5A4632", "#B08D57"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

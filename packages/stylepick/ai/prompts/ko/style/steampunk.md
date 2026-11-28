@@ -4,8 +4,6 @@ dimension: style
 name: "스팀펑크"
 summary: "따뜻한 가스등 아래 작동하는 황동, 구리, 가죽과 짙은 나무의 증기 기계."
 swatch: ["#B5873A", "#7A4A2A", "#2E2A26", "#C9B48A", "#5E7A6E"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"6b275966"}
 ---

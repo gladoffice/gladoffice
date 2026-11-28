@@ -4,8 +4,6 @@ dimension: style
 name: "이집트 현대 그래픽"
 summary: "카이로의 손으로 그린 상점 간판과 바랜 영화 포스터의 색이에요. 햇빛에 바랜 터키색, 황토색, 벽돌색 빨강을 사용해요."
 swatch: ["#2FA4A9", "#D9A23A", "#C8462C", "#F1E4C8", "#1D1D1D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"30c305cf"}
 ---

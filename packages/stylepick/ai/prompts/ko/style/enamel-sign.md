@@ -4,8 +4,6 @@ dimension: style
 name: "법랑 간판"
 summary: "강판 위의 유리질 법랑으로, 광택 나는 평면색, 둥근 모서리, 말아 넣은 가장자리와 어두운 금속이 드러나는 몇 군데의 벗겨짐을 보여줘요."
 swatch: ["#F1ECDF", "#1C2430", "#1F4F8C", "#C8312B", "#F0C419"]
-winsBack: [svg-illustration]
-finish: [metallic]
 tier: short
 source: {"prompt":"f1e2121e"}
 ---

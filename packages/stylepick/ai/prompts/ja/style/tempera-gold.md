@@ -4,8 +4,6 @@ dimension: style
 name: "金地テンペラ"
 summary: "板に描く卵テンペラです。磨いた金地、細いハッチングによる立体表現、平面的に積み重ねた空間、細かな亀裂が特徴です。"
 swatch: ["#C9A13B", "#8C2F28", "#2F4A7A", "#E8DCC0", "#5A4630"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"36205cb1"}
 ---

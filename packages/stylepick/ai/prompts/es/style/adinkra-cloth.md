@@ -4,8 +4,6 @@ dimension: style
 name: "Tela adinkra estampada"
 summary: "Algodón liso dividido en cuadrados por bandas negras trazadas con peine, cada cuadrado estampado repetidamente con un motivo."
 swatch: ["#EDE3CF", "#1E1A17", "#8A6A3E", "#B23A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7c2328ca"}
 ---

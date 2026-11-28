@@ -4,8 +4,6 @@ dimension: style
 name: "サンスクリットのカーヴィヤ"
 summary: "宮苑の上のモンスーンの雲、テラスの孔雀、蓮池、雨で暗くなったマンゴーの木を、豊かな鉱物顔料で描きます。"
 swatch: ["#2F3E5C", "#5B7A3A", "#D9A23A", "#B8432F", "#EAD9B5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6f728850"}
 ---

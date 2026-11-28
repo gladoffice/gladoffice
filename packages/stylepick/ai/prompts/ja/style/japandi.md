@@ -4,8 +4,6 @@ dimension: style
 name: "ジャパンディ"
 summary: "天然素材の低く端正な形。暖かいグレージュ、粘土色、チャコールを、広い余白の中で静かに釣り合わせる表現。"
 swatch: ["#EFE9E1", "#B8A58C", "#6B5D4F", "#2F2C28", "#8A8F7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"32160d4f"}
 ---

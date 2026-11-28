@@ -4,8 +4,6 @@ dimension: style
 name: "네오지오"
 summary: "선명한 경계의 기하학 패널 옆에 상표 없는 대량 생산품을 놓고, 평평한 고채도 색과 매끈한 합성 표면으로 차가운 쇼룸 진열을 표현해요."
 swatch: ["#9A9A9A", "#ECEAE6", "#FF4FA3", "#F7E94B", "#2A6FDB"]
-winsBack: [basic-shape-clipart]
-finish: [matte, fluorescent]
 tier: short
 source: {"prompt":"28f295d1"}
 ---

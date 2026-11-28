@@ -4,8 +4,6 @@ dimension: style
 name: "スイス・アルプス"
 summary: "澄んだ光の中の濃色木造シャレー、牧草地、雪山に、白地に赤の対称的な民俗切り絵を合わせます。"
 swatch: ["#F7F5F0", "#C8102E", "#1A1A1A", "#5E7F4F", "#8FB3D9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"db201c32"}
 ---

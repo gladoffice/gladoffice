@@ -4,8 +4,6 @@ dimension: style
 name: "Sturm und Drang"
 summary: "A storm tearing through oaks above a roaring torrent, lightning on a crag, all on violent diagonals."
 swatch: ["#1C1F22", "#3D4A3A", "#8A4A2A", "#C9B98F", "#6A7580"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

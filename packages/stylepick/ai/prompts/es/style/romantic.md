@@ -4,8 +4,6 @@ dimension: style
 name: "Sublime romántico"
 summary: "Un motivo diminuto bajo un inmenso cielo de tormenta, con un único haz dorado que atraviesa nubes imponentes."
 swatch: ["#2E3440", "#6B7A8F", "#D9B46A", "#4C5A3C", "#E8E1D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b48194fb"}
 ---

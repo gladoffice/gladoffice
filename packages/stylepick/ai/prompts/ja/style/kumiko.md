@@ -4,8 +4,6 @@ dimension: style
 name: "組子細工"
 summary: "釘を使わずに薄い木片を組み、麻の葉、星、ひし形の格子を作り、紙越しに照らす細工。"
 swatch: ["#E9D9B8", "#C8AE82", "#8C6E4A", "#F7F3EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6ad420c0"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "中国古代の四言詩"
 summary: "川辺の霜を帯びた葦、桑の木、実った黍を、生絹にまばらな墨と淡い緑で描きます。"
 swatch: ["#E8DFC8", "#C9C3A6", "#8FA58A", "#B48A57", "#2E2B27"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a06deb41"}
 ---

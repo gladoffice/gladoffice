@@ -4,8 +4,6 @@ dimension: style
 name: "Spirit duplicator"
 summary: "Soft violet lines on cheap white paper, fuzzy and fading unevenly across the sheet, like an old classroom handout."
 swatch: ["#F7F6F2", "#5B3E8E", "#8F7BB8", "#C9BFDD"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

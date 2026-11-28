@@ -4,8 +4,6 @@ dimension: style
 name: "Mesopotamian glazed brick"
 summary: "Yellow and white lions and bulls raised in glaze on lapis-blue brick, rosette friezes, brick joints always visible."
 swatch: ["#1F3F8C", "#2C5BA8", "#E2B64A", "#F1EAD7", "#3A2A1E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

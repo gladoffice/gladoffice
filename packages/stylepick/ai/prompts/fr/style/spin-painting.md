@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture centrifuge"
 summary: "De la peinture lâchée sur une surface en rotation et projetée vers l’extérieur : traînées rayonnantes, éclaboussures et anneaux."
 swatch: ["#F6F4EF", "#E6332A", "#1E5AA8", "#F5C518", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"66e9d346"}
 ---

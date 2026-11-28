@@ -4,8 +4,6 @@ dimension: style
 name: "Mampostería ablaq a franjas"
 summary: "Muros y arcos en hiladas alternas de caliza pálida y basalto oscuro, con dovelas bicolores entrelazadas."
 swatch: ["#E9DFC9", "#2B2A28", "#B7643F", "#C9B28F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ffbd8985"}
 ---

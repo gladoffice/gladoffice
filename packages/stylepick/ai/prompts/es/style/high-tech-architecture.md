@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura high-tech"
 summary: "El edificio vuelto del revés: cerchas de acero expuestas, escaleras y conductos exteriores, y tuberías codificadas en rojo, azul, amarillo y verde."
 swatch: ["#E9ECEE", "#C7302B", "#2A5DA8", "#F2C230", "#3A8C5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"51e34611"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "バルトの織物"
 summary: "白いリネンに細かな赤い幾何学記号を織り込み、菱形、八芒星、太陽のロゼットを細い反復帯に並べます。"
 swatch: ["#F2EEE4", "#B22A2A", "#7A1F1F", "#D8CDB8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e7f2c417"}
 ---

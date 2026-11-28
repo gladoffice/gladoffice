@@ -4,8 +4,6 @@ dimension: style
 name: "폴란드 민속 모던"
 summary: "여러 겹의 민속 종이 오리기 수탉, 새, 꽃다발을 흰 바탕에 선명하고 평면적인 고채도 색으로 다시 그려요."
 swatch: ["#F6F1E7", "#D7263D", "#1B998B", "#F4A300", "#2E294E"]
-winsBack: [saturation-cap, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"8edd55d1"}
 ---

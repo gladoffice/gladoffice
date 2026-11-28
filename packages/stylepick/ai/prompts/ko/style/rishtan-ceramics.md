@@ -4,8 +4,6 @@ dimension: style
 name: "리슈탄 도자기"
 summary: "백색 화장토를 바른 붉은 도기에 코발트와 터키석색 로제트, 석류, 아몬드를 그리고 투명 알칼리 유약을 입힌 스타일."
 swatch: ["#1C8FA6", "#1E3F8A", "#F2EEE3", "#6B3E26", "#A7D3D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9a5121ff"}
 ---

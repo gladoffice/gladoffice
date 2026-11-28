@@ -4,8 +4,6 @@ dimension: style
 name: "Shweshwe print"
 summary: "Fine geometric discharge prints, white on indigo, brown or red cotton, crisp, regular and small in scale."
 swatch: ["#1F3A68", "#F2F2EE", "#7A4A2A", "#A3262A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

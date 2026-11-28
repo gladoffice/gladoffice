@@ -4,8 +4,6 @@ dimension: style
 name: "Cianotipia"
 summary: "Siluetas blancas impresas al sol sobre azul de Prusia profundo, con bordes suaves, marcas de brocha y margen de papel."
 swatch: ["#123F7A", "#2D63A6", "#8FB2D9", "#F3F1EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ea4268b5"}
 ---

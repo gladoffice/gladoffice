@@ -4,8 +4,6 @@ dimension: style
 name: "가우초 문학"
 summary: "끝없는 황혼의 팜파스에 외로운 옴부나무, 어도비 흙집, 모닥불, 마테박과 기타를 놓아요."
 swatch: ["#E6D3A8", "#9C7A45", "#5C6B3A", "#7A3B26", "#2B2722"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6e2675d6"}
 ---

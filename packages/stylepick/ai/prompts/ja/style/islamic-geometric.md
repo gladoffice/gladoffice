@@ -4,8 +4,6 @@ dimension: style
 name: "イスラム幾何学模様"
 summary: "コンパスのグリッドから構成した星形とロゼットの組み合わせ。ターコイズ、コバルト、白で隙間なく敷き詰める模様。"
 swatch: ["#2BA5A5", "#1E4C9A", "#F4F3EE", "#C99A3B", "#1E5B4A"]
-winsBack: [asymmetry-first, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"76cb0ebe"}
 ---

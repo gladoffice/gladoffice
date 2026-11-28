@@ -4,8 +4,6 @@ dimension: style
 name: "贝鲁特老招牌"
 summary: "晒旧的彩色灰泥墙、三联拱窗和铁艺阳台，手绘店招早已褪色。"
 swatch: ["#EADFC9", "#C97B63", "#7FA6A0", "#2F4858", "#E3B85B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e5d319d0"}
 ---

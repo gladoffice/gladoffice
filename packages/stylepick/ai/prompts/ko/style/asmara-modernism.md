@@ -4,8 +4,6 @@ dimension: style
 name: "아스마라 모더니즘 건축"
 summary: "둥근 모서리, 캔틸레버 날개, 둥근 창이 있는 1930년대 유선형 건물을 파스텔 스투코로 마감하고 고원의 높은 햇빛 아래 놓아요."
 swatch: ["#E8C98F", "#A9D3C1", "#E9B7AE", "#F4EFE6", "#3F7FB5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2bdd0e7b"}
 ---

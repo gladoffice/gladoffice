@@ -4,8 +4,6 @@ dimension: style
 name: "비잔틴 장식"
 summary: "금빛 바탕에서 유리 모자이크 조각이 반짝이고 라피스 블루, 진홍, 에메랄드의 얽힌 무늬, 공작, 포도 덩굴이 놓여요."
 swatch: ["#C9A13B", "#1F3F73", "#7A1F2B", "#2F6B4F", "#EDE3C8"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0627be61"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ベイルートの古い看板"
 summary: "日差しで風化したパステル色の漆喰に、色あせた手描きの店看板、三連アーチ窓、渦巻く鉄のバルコニーを配します。"
 swatch: ["#EADFC9", "#C97B63", "#7FA6A0", "#2F4858", "#E3B85B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e5d319d0"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Design acide Y3K"
 summary: "Masses de chrome liquide et lignes acérées de tatouage, vert acide et argent sur presque noir, esprit pochette hyperpop."
 swatch: ["#0A0A0B", "#C6FF00", "#C0C4CC", "#F2F3F5", "#4E535A"]
-winsBack: [cyan-neon-on-black]
-finish: [chrome, fluorescent]
 tier: short
 source: {"prompt":"1ee9977f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Ilustración de juegos gacha"
 summary: "Ilustración pulida: cada objeto es un tesoro con filigrana dorada y gemas entre remolinos de luz mágica."
 swatch: ["#1B1340", "#D4A93A", "#7B3FE4", "#22B5C9", "#F4E9FF"]
-winsBack: [glow, saturation-cap]
-finish: [metallic]
 tier: short
 source: {"prompt":"ded32763"}
 ---

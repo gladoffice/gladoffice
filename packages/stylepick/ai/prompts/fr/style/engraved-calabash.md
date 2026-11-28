@@ -4,8 +4,6 @@ dimension: style
 name: "Calebasse gravée"
 summary: "Calebasses coupées en deux, couvertes de rosaces, zigzags et oiseaux gravés et brûlés, traits sombres sur écorce couleur miel."
 swatch: ["#D9A441", "#8A5A2B", "#3B2414", "#EFD9A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"55efa9f6"}
 ---

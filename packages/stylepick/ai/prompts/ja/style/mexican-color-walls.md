@@ -4,8 +4,6 @@ dimension: style
 name: "メキシコの情緒的建築"
 summary: "閉じた中庭を高くほぼ無地の漆喰壁で囲み、鮮やかなピンク、黄土、紫の面、抑えた開口、深い影で構成します。"
 swatch: ["#E5527A", "#D99A3E", "#6B4FA0", "#B5523B", "#EDE6DA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"26311617"}
 ---

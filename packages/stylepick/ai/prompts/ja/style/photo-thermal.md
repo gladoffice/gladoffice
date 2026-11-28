@@ -4,8 +4,6 @@ dimension: style
 name: "熱画像"
 summary: "疑似カラーの熱分布を、冷部の藍色と黒から、暖部のオレンジ、黄、白への輝きで見せます。"
 swatch: ["#0B0A26", "#4B1170", "#C23B4E", "#F28C28", "#FFF3B0"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"857af262"}
 ---

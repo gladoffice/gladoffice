@@ -4,8 +4,6 @@ dimension: style
 name: "ダダ詩"
 summary: "抽象的な墨の印を載せた無作為な新聞紙の切れ端が、帽子から半分空の卓へこぼれ、傾いたスタンプが添えられます。"
 swatch: ["#E6E1D3", "#1A1A1A", "#C0392B", "#9A968C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e3c79120"}
 ---

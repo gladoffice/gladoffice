@@ -4,8 +4,6 @@ dimension: style
 name: "Tingatinga"
 summary: "Peinture à l’émail brillant d’animaux et de plantes stylisés, remplis de points et de rayures sur un fond vif uni."
 swatch: ["#3BA7D9", "#F4C20D", "#EE7B22", "#3E9C35", "#1A1A1A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"598f82ed"}
 ---

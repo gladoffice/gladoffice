@@ -4,8 +4,6 @@ dimension: style
 name: "Accounting"
 summary: "Neutral greys, one trusted colour and tabular precision; the page looks as if it has already been checked twice."
 swatch: ["#F7F7F5", "#2E3A46", "#8A939B", "#1F6E5A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

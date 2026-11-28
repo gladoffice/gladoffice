@@ -4,8 +4,6 @@ dimension: style
 name: "Chibi superdeformado"
 summary: "Todo comprimido en formas bajas, redondas y pesadas arriba, con contornos gruesos y suaves y colores planos vivos."
 swatch: ["#FFFFFF", "#2B2B2B", "#FF8FA8", "#7FD3F7", "#FFE066"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"6c22e7b9"}
 ---

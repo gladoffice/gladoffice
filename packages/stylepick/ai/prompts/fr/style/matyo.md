@@ -4,8 +4,6 @@ dimension: style
 name: "Broderie matyó"
 summary: "Des roses et des pivoines serrées au passé plat, rouge, rose, bleu et jaune, en bouquets denses sur toile noire ou blanche."
 swatch: ["#151515", "#D62839", "#E86A92", "#2E5EAA", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"acbab870"}
 ---

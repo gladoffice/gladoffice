@@ -4,8 +4,6 @@ dimension: style
 name: "Fale samoan"
 summary: "Une maison ouverte sur poteaux de bois, sous un haut toit de chaume en dôme, posée sur une plateforme de pierre face au lagon."
 swatch: ["#C9A877", "#6B4F2E", "#E9E4DA", "#2A8C8C", "#4E6B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2d4d2728"}
 ---

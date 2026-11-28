@@ -4,8 +4,6 @@ dimension: style
 name: "Pacific island floral print"
 summary: "Bold screen-printed hibiscus, frangipani and breadfruit leaves with one or two plain contrasting border stripes, two or three colours on cotton."
 swatch: ["#D62E3A", "#F7F2E6", "#1C6E5C", "#F2A93B", "#20345A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

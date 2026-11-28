@@ -4,8 +4,6 @@ dimension: style
 name: "フォトリアルCGI"
 summary: "完璧な製品風3Dレンダリングに、理想的なスタジオ光、鮮明な反射、実物にはない清潔さを与えます。"
 swatch: ["#EDEEF0", "#C9CDD3", "#8A929C", "#2B2F36", "#D8B48A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"abce5921"}
 ---

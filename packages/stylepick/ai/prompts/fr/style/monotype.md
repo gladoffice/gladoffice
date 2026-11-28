@@ -4,8 +4,6 @@ dimension: style
 name: "Monotype"
 summary: "Une épreuve unique tirée d’une plaque encrée : encre souple et picturale, traces de rouleau, passages pâles et fantomatiques."
 swatch: ["#F3EEE4", "#2A2622", "#5E6B78", "#A79F92"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"33b7c3b8"}
 ---

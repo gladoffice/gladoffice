@@ -4,8 +4,6 @@ dimension: style
 name: "Enluminure médiévale"
 summary: "Une miniature sur vélin : fond d’or bruni, outremer et vermillon, espace plat et bordure de rinceaux grimpants."
 swatch: ["#EFE3C8", "#C9A23F", "#2B3F94", "#C8372D", "#3E6B3A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"123bd90b"}
 ---

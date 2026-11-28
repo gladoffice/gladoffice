@@ -4,8 +4,6 @@ dimension: style
 name: "이탈리아 모더니즘 그래픽"
 summary: "20세기 중반의 포스터와 패키지. 사물을 주홍색, 검정, 황토색의 몇 가지 평면 형태로 줄이고 가벼운 시각적 농담 하나를 더해요."
 swatch: ["#F2EDE3", "#D9381E", "#141414", "#D99A2B", "#2F5D8A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d7fa2441"}
 ---

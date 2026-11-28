@@ -4,8 +4,6 @@ dimension: style
 name: "Littérature existentialiste"
 summary: "Cafés gris et rues vides en noir et blanc tranché, une lumière froide et une chaise vide."
 swatch: ["#111214", "#4A4C50", "#9A9C9E", "#E6E4DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d35bfb13"}
 ---

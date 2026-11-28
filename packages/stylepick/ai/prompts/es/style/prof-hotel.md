@@ -4,8 +4,6 @@ dimension: style
 name: "Hotel"
 summary: "Fotografía serena de interiores, una paleta neutra cálida y tipografía refinada que transmiten una estancia reparadora."
 swatch: ["#F5F1EA", "#2C2A27", "#B9A48A", "#6E7B6C", "#E3D9CB"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fc07f7b6"}
 ---

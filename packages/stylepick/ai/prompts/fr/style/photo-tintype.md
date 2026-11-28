@@ -4,8 +4,6 @@ dimension: style
 name: "Ferrotype au collodion"
 summary: "Une image gris argent sur plaque de métal sombre, netteté très mince, bords tourbillonnants et traces de coulée."
 swatch: ["#1C1A17", "#4B463F", "#8F8A7F", "#D3CDBF", "#6B5437"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"21321207"}
 ---

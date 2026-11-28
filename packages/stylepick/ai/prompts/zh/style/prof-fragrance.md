@@ -4,8 +4,6 @@ dimension: style
 name: "香水"
 summary: "柔和渐变底上一只雕塑感的瓶子，四周放原料，颜色取自香调，字体纤细、字距宽。"
 swatch: ["#EFE7DE", "#C49A7A", "#3B2A2C", "#A68BA6"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"c9081dad"}
 ---

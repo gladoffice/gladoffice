@@ -4,8 +4,6 @@ dimension: style
 name: "차분한 진(ZINE) 목판화"
 summary: "동아시아 독립출판 진처럼 옅은 잉크와 가는 선으로 작고 차분한 볼록판화를 찍고, 종이 여백은 넉넉히 두고 활자는 아주 작게 써요."
 swatch: ["#F6F3EC", "#3A3A38", "#8DA3A6", "#C98B6B", "#D9D2C3"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"f5193ee4"}
 ---

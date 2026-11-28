@@ -4,8 +4,6 @@ dimension: style
 name: "環境とリサイクル"
 summary: "再生紙に葉の緑と土の色、分別素材のクローズアップと循環図、廃棄物の種類ごとに固定した1色。"
 swatch: ["#EEEBE0", "#3F8F4F", "#A7C957", "#7A5C3E", "#2E4B5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9b33ffe5"}
 ---

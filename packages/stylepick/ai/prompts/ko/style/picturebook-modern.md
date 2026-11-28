@@ -4,8 +4,6 @@ dimension: style
 name: "현대 그림책"
 summary: "질감 있는 디지털 과슈, 장난스럽게 단순화한 형태, 제한된 따뜻한 색상 팔레트."
 swatch: ["#F6EFE3", "#E86A4F", "#F2C14E", "#4F8A8B", "#2E3A3F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a326926a"}
 ---

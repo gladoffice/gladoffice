@@ -4,8 +4,6 @@ dimension: style
 name: "City pop"
 summary: "Airbrushed 1980s album-cover scenes: pastel skies, palm trees, pools, glossy cars and sunsets with clean hard edges."
 swatch: ["#F7B7A3", "#7EC8E3", "#FFE29A", "#2B3A67", "#F2F2F2"]
-winsBack: []
-finish: [gradient]
 tier: short
 ---
 

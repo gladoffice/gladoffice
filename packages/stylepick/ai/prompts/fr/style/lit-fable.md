@@ -4,8 +4,6 @@ dimension: style
 name: "Fable"
 summary: "Deux animaux, une situation, un fond nu : la netteté de la gravure rend la leçon lisible d’un coup d’œil."
 swatch: ["#F1E9D8", "#2B2622", "#8A5A3C", "#6F7F4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9e9cb42e"}
 ---

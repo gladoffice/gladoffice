@@ -4,8 +4,6 @@ dimension: style
 name: "ポップなハーフトーン印刷"
 summary: "大きく見える網点、大胆な平塗り、太い主線で、印刷漫画の勢いを表します。"
 swatch: ["#FFF6E5", "#111111", "#E63A2E", "#1E5BD8", "#FFD23F"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"31259e87"}
 ---

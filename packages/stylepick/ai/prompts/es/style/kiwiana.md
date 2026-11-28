@@ -4,8 +4,6 @@ dimension: style
 name: "Kiwiana"
 summary: "Kitsch neozelandés de mediados del siglo XX: concha de pāua, flores de pōhutukawa, frondas de helecho, sandalias de dedo y cabañas de playa en una alegre impresión retro."
 swatch: ["#C8312B", "#2E8C8A", "#F2E2B8", "#3C5A3A", "#4A6FA5"]
-winsBack: []
-finish: [matte, iridescent]
 tier: short
 source: {"prompt":"bec933bc"}
 ---

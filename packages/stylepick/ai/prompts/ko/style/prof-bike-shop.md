@@ -4,8 +4,6 @@ dimension: style
 name: "자전거 매장"
 summary: "깔끔한 측면 자전거, 중립 회색과 대담한 프레임 색 하나, 솔직한 작업장 사진, 거리와 상승고도가 있는 경로 지도."
 swatch: ["#F2F1EE", "#E4502B", "#2B3A42", "#9AA6A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"df2b0bd1"}
 ---

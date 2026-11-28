@@ -4,8 +4,6 @@ dimension: style
 name: "タラベラ陶器"
 summary: "乳白色の錫釉に、コバルト、黄、緑で民俗的な花を厚く描いた陶器です。"
 swatch: ["#F6F3EA", "#1E3F8F", "#EDB82E", "#3F8A4C", "#D86A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"983ce670"}
 ---

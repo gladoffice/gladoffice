@@ -4,8 +4,6 @@ dimension: style
 name: "イミゴンゴ"
 summary: "螺旋、ジグザグ、入れ子のひし形を盛り上げた幾何学的なレリーフパネル。黒、白、錆色、黄土色のつや消し塗装。"
 swatch: ["#141414", "#F3EFE6", "#9E3B22", "#C98B3A", "#6B5E52"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2de4750c"}
 ---

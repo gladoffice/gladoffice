@@ -4,8 +4,6 @@ dimension: style
 name: "不条理演劇"
 summary: "平坦で影のない光の下に、何もない舞台、田舎道、葉のない木一本を置き、無表情で静止した場面にします。"
 swatch: ["#D9D4C7", "#A9A496", "#6E6A60", "#2F2E2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b8d66446"}
 ---

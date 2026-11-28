@@ -4,8 +4,6 @@ dimension: style
 name: "マッキアイオーリ"
 summary: "小さな横長の板に、日なたと影の平たい色斑で、白壁や埃っぽい道を強い明暗対比で描きます。"
 swatch: ["#F1E9D8", "#C9A46A", "#6B7F4E", "#4A4038", "#9EB4C8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"89dabcc0"}
 ---

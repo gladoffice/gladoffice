@@ -4,8 +4,6 @@ dimension: style
 name: "대칭 잉크 얼룩"
 summary: "접은 종이 사이에서 젖은 잉크를 눌러 만든 거울 대칭 형태. 가장자리는 가늘게 번지고 중심에는 짙은 잉크가 고여요."
 swatch: ["#FFFFFF", "#0F0F12", "#3B2F5C", "#9A97A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"45b35fac"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "新版画"
 summary: "20世紀初頭の日本の木版画。柔らかなぼかし、夕暮れ、雨や雪、静かで落ち着いた雰囲気。"
 swatch: ["#2B3A67", "#E39B5B", "#A9C3D9", "#F2F0EA", "#5E7A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b44398a2"}
 ---

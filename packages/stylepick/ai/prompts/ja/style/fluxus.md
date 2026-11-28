@@ -4,8 +4,6 @@ dimension: style
 name: "フルクサス"
 summary: "安い拾い物、カード、スタンプを押した紙片を収めた手作りの小箱です。手に持てるゲームとしてのアートを表します。"
 swatch: ["#F4F1E8", "#1A1A1A", "#D23B2F", "#E9C94B", "#9A8F7E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"87a220e2"}
 ---

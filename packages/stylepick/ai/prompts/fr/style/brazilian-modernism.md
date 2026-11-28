@@ -4,8 +4,6 @@ dimension: style
 name: "Modernisme brésilien"
 summary: "Formes tropicales gonflées et lisses en rose, orange, céruléen et vert : cactus géants, feuilles de bananier, terre plate de rêve."
 swatch: ["#F08A9A", "#F28C28", "#3FA7D6", "#4F9A4A", "#F6E3C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d66f3345"}
 ---

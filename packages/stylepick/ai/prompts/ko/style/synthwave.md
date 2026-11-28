@@ -4,8 +4,6 @@ dimension: style
 name: "신스웨이브"
 summary: "네온 마젠타와 시안, 크롬, 레이저 그리드 수평선, 밤 속 줄무늬 석양이 특징이에요."
 swatch: ["#0D0221", "#FF2A6D", "#05D9E8", "#D1F7FF", "#7700A6"]
-winsBack: [cyan-neon-on-black, glow]
-finish: [chrome, gradient]
 tier: full
 source: {"prompt":"3830a62c"}
 ---

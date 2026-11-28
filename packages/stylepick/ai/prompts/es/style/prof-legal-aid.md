@@ -4,8 +4,6 @@ dimension: style
 name: "Asistencia jurídica y notaría"
 summary: "Formularios sencillos, un sello en relieve y pasos numerados en un color sobrio: el derecho explicado para cualquiera."
 swatch: ["#F5F3EE", "#24343B", "#3F6E5E", "#B23A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8b519f7"}
 ---

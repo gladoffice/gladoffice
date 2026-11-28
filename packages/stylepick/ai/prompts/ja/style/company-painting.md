@@ -4,8 +4,6 @@ dimension: style
 name: "カンパニー絵画"
 summary: "無地のクリーム色の紙に鳥、植物、動物を1つだけ置き、細密画の繊細な筆と柔らかな水彩の陰影で、博物画のように正確に描きます。"
 swatch: ["#F2EAD6", "#5E7A45", "#A8472F", "#C9A24A", "#3E4A6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ff2a7c0c"}
 ---

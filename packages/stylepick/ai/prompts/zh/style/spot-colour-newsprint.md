@@ -4,8 +4,6 @@ dimension: style
 name: "套色报纸印刷"
 summary: "廉价报纸彩色增刊：灰色新闻纸上，黑墨加两种平涂专色，套印略错位。"
 swatch: ["#E9E4D6", "#1E1D1B", "#D6402E", "#2C6FB0", "#F1C232"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"93353f21"}
 ---

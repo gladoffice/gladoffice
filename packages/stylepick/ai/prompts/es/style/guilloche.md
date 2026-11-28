@@ -4,8 +4,6 @@ dimension: style
 name: "Grabado de seguridad guilloché"
 summary: "Intrincadas rosetas y bandas onduladas de líneas finas grabadas a máquina, con muaré donde se cruzan, como en billetes y certificados."
 swatch: ["#F3EEDF", "#1F4A3A", "#5A2E4A", "#8C8A6E", "#C7C0A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bebf14d4"}
 ---

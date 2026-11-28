@@ -4,8 +4,6 @@ dimension: style
 name: "Céramique sgraffitée"
 summary: "Un engobe sombre gratté jusqu’à la terre claire, des motifs francs qui épousent la courbe du pot."
 swatch: ["#EADCC6", "#2E2620", "#7A3E2A", "#C9A77C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5df6ee5d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Parchin kari"
 summary: "Des plantes en fleurs taillées dans des pierres de couleur et incrustées à fleur de marbre blanc poli, joints imperceptibles et symétrie stricte."
 swatch: ["#F5F2EC", "#1F4E8C", "#B5432E", "#3E7A5A", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"51aa5bc4"}
 ---

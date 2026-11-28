@@ -4,8 +4,6 @@ dimension: style
 name: "신발"
 summary: "강렬한 단색 바탕에 한 번에 신발 하나의 옆모습, 밑창과 스티치 클로즈업, 역동적인 그리드의 굵고 좁은 서체."
 swatch: ["#F0EFEC", "#16181B", "#FF5A1F", "#B7C4CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a7894aa6"}
 ---

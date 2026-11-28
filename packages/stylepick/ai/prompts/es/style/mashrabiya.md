@@ -4,8 +4,6 @@ dimension: style
 name: "Celosía mashrabiya"
 summary: "Celosías densas de pequeños balaustres de madera torneada que fragmentan el sol fuerte en una sombra de puntos finos."
 swatch: ["#4B3222", "#1E1712", "#F1E2C2", "#D99A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"09a7b121"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ブラジルのコンクリート・アート"
 summary: "硬い輪郭の幾何学単位を段階的に反復し、白地に原色を平塗りして、物象の代わりにリズムを生みます。"
 swatch: ["#F4F2EC", "#1A1A1A", "#D7261E", "#F2C200", "#1F4FA3"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"be2d79ab"}
 ---

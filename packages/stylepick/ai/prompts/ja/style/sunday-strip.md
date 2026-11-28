@@ -4,8 +4,6 @@ dimension: style
 name: "日曜版の新聞コミック"
 summary: "カラーのコマを列に並べ、確かな筆の線、原色のベタ塗り、わずかに版ずれしたベンデイドットを黄ばんだ新聞紙に印刷します。"
 swatch: ["#F4E7C5", "#D8352A", "#2F5DA8", "#F2C230", "#1E1E1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b15eb1e6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "가챠 게임 일러스트"
 summary: "모든 물체를 금세공과 보석으로 장식한 보물로 그리고, 소용돌이치는 마법의 빛으로 감싼 완성도 높은 일러스트예요."
 swatch: ["#1B1340", "#D4A93A", "#7B3FE4", "#22B5C9", "#F4E9FF"]
-winsBack: [glow, saturation-cap]
-finish: [metallic]
 tier: short
 source: {"prompt":"ded32763"}
 ---

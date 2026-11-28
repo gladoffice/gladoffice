@@ -4,8 +4,6 @@ dimension: style
 name: "Natte thundu kunaa"
 summary: "Des nattes très fines de lanières de souchet teintes, tressées en petits damiers, zigzags et losanges précis, noir, brun doré et paille."
 swatch: ["#D9C59A", "#1C1B19", "#8C5A2B", "#B98A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"84dc5560"}
 ---

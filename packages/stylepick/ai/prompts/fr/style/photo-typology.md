@@ -4,8 +4,6 @@ dimension: style
 name: "Typologie en grille"
 summary: "Une grille de photographies frontales presque identiques d’objets semblables, même lumière grise, même cadrage."
 swatch: ["#F2F2F0", "#C9C9C6", "#7C7C79", "#2B2B2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"be826f09"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "赛博朋克小说"
 summary: "灰色黎明，俯瞰无尽巨城的狭小出租屋：缠绕的线缆、二手硬件、一块廉价屏幕。"
 swatch: ["#1A1C1E", "#2B3033", "#5E6B63", "#A7B0A8", "#C46A2D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"49a4a02e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Modernisme hispano-américain"
 summary: "Un cygne blanc sur un lac d’azur sous une balustrade de marbre, lys et perles, ornement doré fin de siècle."
 swatch: ["#F4EFE4", "#4F7FC0", "#A9C4E6", "#C8A54E", "#2F3550"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"c8d2df04"}
 ---

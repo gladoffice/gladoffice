@@ -4,8 +4,6 @@ dimension: style
 name: "Cordel woodcut"
 summary: "Rough black woodcuts on cheap off-white paper, with bold gouge marks and simple, frontal folk forms."
 swatch: ["#E6DDC8", "#1A1A1A", "#C9A774", "#B3412E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

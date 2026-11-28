@@ -4,8 +4,6 @@ dimension: style
 name: "Comida callejera"
 summary: "Rótulos de puestos pintados a mano con colores vivos que chocan, comida en plena cocción entre vapor y llamas y grandes menús ilustrados deliberadamente recargados."
 swatch: ["#FFF4D6", "#E63B2E", "#FFC21A", "#1F7A4D", "#22201E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7616fa77"}
 ---

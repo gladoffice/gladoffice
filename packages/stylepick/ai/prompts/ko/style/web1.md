@@ -4,8 +4,6 @@ dimension: style
 name: "초기 웹"
 summary: "타일형 별 배경, 딱딱한 가장자리의 클립 아트, 모서리를 깎은 회색 버튼, 저해상도 디더링 GIF 느낌이 특징이에요."
 swatch: ["#000080", "#C0C0C0", "#FFFF00", "#00FFFF", "#FF00FF"]
-winsBack: [emoji-icons, hard-offset-shadow]
-finish: [matte]
 tier: short
 source: {"prompt":"2989639d"}
 ---

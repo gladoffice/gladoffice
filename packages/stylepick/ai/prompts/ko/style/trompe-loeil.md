@@ -4,8 +4,6 @@ dimension: style
 name: "트롱프뢰유"
 summary: "눈을 속이는 그림으로, 정확한 질감과 드리운 그림자를 통해 사물이 평면에서 튀어나온 듯 보이게 해요."
 swatch: ["#D9CDB4", "#8B6A45", "#4A3B2C", "#EFE8DA", "#6E7B6A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a7cc4025"}
 ---

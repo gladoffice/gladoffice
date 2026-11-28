@@ -4,8 +4,6 @@ dimension: style
 name: "Sculpture en fil de fer"
 summary: "Un seul fil de fer noir plié dessine le sujet dans l’air ; son ombre nette le redessine sur un mur blanc."
 swatch: ["#F7F6F2", "#1C1C1C", "#BDBAB3", "#8C8A85"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"08d76684"}
 ---

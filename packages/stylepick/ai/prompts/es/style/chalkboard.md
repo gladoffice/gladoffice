@@ -4,8 +4,6 @@ dimension: style
 name: "Pizarra de tiza"
 summary: "Tiza blanca y pastel sobre una pizarra verde oscura: líneas polvorientas, trazos anchos de costado y tenues restos borrados."
 swatch: ["#2F3E36", "#F2F0E6", "#E8C76A", "#E79A9A", "#9CC7E0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0f19e4d5"}
 ---

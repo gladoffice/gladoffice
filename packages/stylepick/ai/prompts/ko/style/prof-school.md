@@ -4,8 +4,6 @@ dimension: style
 name: "초중등학교"
 summary: "밝은 원색, 친근하고 둥근 서체, 장난스러운 낙서를 학부모와 학생을 위해 명확하게 정리한 스타일."
 swatch: ["#FFFFFF", "#1F4E9C", "#F2B134", "#E4572E", "#4CAF7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"112d69cc"}
 ---

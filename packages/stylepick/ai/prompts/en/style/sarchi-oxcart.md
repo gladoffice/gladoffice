@@ -4,8 +4,6 @@ dimension: style
 name: "Sarchí oxcart painting"
 summary: "Solid wooden cart wheels painted with radiating star rosettes on red-orange, with scrolling flowers and small landscapes on the panels."
 swatch: ["#D9461F", "#F3C21B", "#1F4FA0", "#F7F2E8", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

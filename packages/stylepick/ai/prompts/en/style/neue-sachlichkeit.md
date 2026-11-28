@@ -4,8 +4,6 @@ dimension: style
 name: "New Objectivity"
 summary: "Cool sharp-focus realism: enamel-smooth surfaces, isolated objects and flat light in sober greys."
 swatch: ["#D9D4C7", "#4A5560", "#8C8F7E", "#B5543C", "#1F2226"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Talla malaya en madera"
 summary: "Paneles calados de madera dura con enredaderas y hojas que se curvan sin interrupción y dejan pasar la luz."
 swatch: ["#6B3F22", "#A86F3D", "#E9D9BC", "#2B1A10"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9e9fa530"}
 ---

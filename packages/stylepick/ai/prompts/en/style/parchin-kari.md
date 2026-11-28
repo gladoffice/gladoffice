@@ -4,8 +4,6 @@ dimension: style
 name: "Parchin kari stone inlay"
 summary: "Flowering plants cut from coloured stones and set flush into polished white marble, with hairline joints and strict symmetry."
 swatch: ["#F5F2EC", "#1F4E8C", "#B5432E", "#3E7A5A", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

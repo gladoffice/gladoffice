@@ -4,8 +4,6 @@ dimension: style
 name: "보츠와나 감아 엮기 바구니"
 summary: "풀 심 위에 야자 잎 띠를 감은 넓고 얕은 그릇으로, 크림색 위에 밤색과 짙은 갈색의 지그재그, 삼각형, 고리가 중심에서 퍼져요."
 swatch: ["#EBDDBF", "#8B5A2B", "#4A2E1A", "#C49A6C", "#F6F0E2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3f2babf3"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "天体モチーフ"
 summary: "深いミッドナイトブルーに、太陽、月、星、星座を細い金線で描きます。"
 swatch: ["#0F1A3A", "#1F2E5C", "#D4AF5A", "#F1E4C0", "#7C8DB5"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"9b4c02b9"}
 ---

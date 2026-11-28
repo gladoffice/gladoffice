@@ -4,8 +4,6 @@ dimension: style
 name: "孔雀石雕"
 summary: "抛光的绿石，同心纹带从浅薄荷绿到近黑，雕成简洁圆润的形体。"
 swatch: ["#0F3B2A", "#1F7A4F", "#5FBF8C", "#B8E6CC", "#F2F0EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f13966d"}
 ---

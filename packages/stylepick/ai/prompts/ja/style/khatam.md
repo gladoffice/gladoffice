@@ -4,8 +4,6 @@ dimension: style
 name: "ハータムの寄木細工"
 summary: "木、骨、金属の極小の三角形を六芒星のモザイクに組み、磨いた箱や額縁に施す細工。"
 swatch: ["#5A3A22", "#EDE3CF", "#B58A3C", "#2B1D14", "#2F6B5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ba62c072"}
 ---

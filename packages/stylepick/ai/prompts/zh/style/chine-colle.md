@@ -4,8 +4,6 @@ dimension: style
 name: "薄纸拼贴版画"
 summary: "版画印在一张粘到白纸上的薄色纸上，一小块安静的色块衬在线条后面。"
 swatch: ["#FAF8F3", "#1C1B1A", "#E8C9A0", "#B7C9C2", "#D9A3A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59366f80"}
 ---

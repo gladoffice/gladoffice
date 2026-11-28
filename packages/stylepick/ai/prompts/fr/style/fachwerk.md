@@ -4,8 +4,6 @@ dimension: style
 name: "Colombages"
 summary: "Pans de bois de chêne sombre, croix et décharges courbes sur enduit clair, étages en encorbellement et toits pentus d’Alsace et d’Allemagne."
 swatch: ["#3A2A1E", "#F1EADB", "#C98E4E", "#9C3B2C", "#6E7B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3c8a727a"}
 ---

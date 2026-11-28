@@ -4,8 +4,6 @@ dimension: style
 name: "失われた世代"
 summary: "1920年代のカフェのテラスに差す強い午後の日差し。飲みかけのグラスが二つ、折り畳んだ無地の紙、鉄道の切符。"
 swatch: ["#F0E4C8", "#2F4B5C", "#B5523B", "#8D9A82", "#2A2723"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"276b9652"}
 ---

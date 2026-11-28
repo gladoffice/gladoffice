@@ -4,8 +4,6 @@ dimension: style
 name: "ラ・パルマの民俗絵画"
 summary: "小さな松板に、平面的な家、丸い丘、鳥、太陽を鮮やかな純色と黒い輪郭で描く表現。"
 swatch: ["#F5F0E6", "#E94B3C", "#F6C12E", "#2F8FD1", "#3DAA5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8d2059b1"}
 ---

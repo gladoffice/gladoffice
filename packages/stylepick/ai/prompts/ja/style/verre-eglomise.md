@@ -4,8 +4,6 @@ dimension: style
 name: "ヴェール・エグロミゼ"
 summary: "ガラスの裏に金箔を貼り、細い線を刻んで、黒や深い赤の絵具で裏打ちします。"
 swatch: ["#14110F", "#C9A24A", "#E8D9A8", "#7A1E1E", "#B8B6B0"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"6a4b0745"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "プレシジョニズム"
 summary: "工場やサイロを滑らかな幾何学的立体に単純化し、澄んだ何もない空の下で鮮明な影を付けます。"
 swatch: ["#E9E4D8", "#9DB3C4", "#6E6A63", "#C7623A", "#2E3138"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5c9e286a"}
 ---

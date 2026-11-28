@@ -4,8 +4,6 @@ dimension: style
 name: "法律扶助と公証"
 summary: "簡素な書式、浮き出しの印章、落ち着いた1色の番号付き手順。誰にでも法律を分かりやすく伝えます。"
 swatch: ["#F5F3EE", "#24343B", "#3F6E5E", "#B23A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8b519f7"}
 ---

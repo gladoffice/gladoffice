@@ -4,8 +4,6 @@ dimension: style
 name: "Mud cloth"
 summary: "Hand-painted cream marks on dark brown mud-dyed cotton, arranged in a grid of panels with hand-drawn irregularity."
 swatch: ["#3B2A1E", "#E9DFC9", "#8B5A3C", "#1E1A16"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

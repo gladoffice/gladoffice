@@ -4,8 +4,6 @@ dimension: style
 name: "バルカンとアナトリアのキリム"
 summary: "隙間織りのウールに、階段状の菱形、鉤付きの菱形、櫛形を配し、茜色の地に藍、クリーム、サフラン、濃い茶色を合わせます。"
 swatch: ["#A8322D", "#2C3E6B", "#E9DFC8", "#3B2A20", "#C9973B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"45297359"}
 ---

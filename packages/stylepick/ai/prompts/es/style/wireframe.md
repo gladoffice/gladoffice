@@ -4,8 +4,6 @@ dimension: style
 name: "Modelo de alambre vectorial"
 summary: "Formas 3D dibujadas solo con aristas finas luminosas sobre una pantalla casi negra, como una pantalla vectorial temprana."
 swatch: ["#05080A", "#39FF88", "#1C7A4A", "#0E2A1E"]
-winsBack: [glow, cyan-neon-on-black]
-finish: [matte]
 tier: short
 source: {"prompt":"403d1691"}
 ---

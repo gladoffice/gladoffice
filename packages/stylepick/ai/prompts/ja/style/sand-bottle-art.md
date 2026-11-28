@@ -4,8 +4,6 @@ dimension: style
 name: "砂の層で描くボトルアート"
 summary: "透明なガラス瓶に色砂を詰め、波打つ層で砂丘、空、ヤシを描く工芸。"
 swatch: ["#C2573A", "#D9A45A", "#F0DEC0", "#6FA8C9", "#6B3B26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc0c546a"}
 ---

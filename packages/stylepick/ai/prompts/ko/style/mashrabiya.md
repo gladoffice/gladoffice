@@ -4,8 +4,6 @@ dimension: style
 name: "마슈라비야 격자"
 summary: "선반으로 깎은 짧은 나무 살을 촘촘한 격자로 엮어 강한 햇빛을 촘촘한 점무늬 그림자로 나눠요."
 swatch: ["#4B3222", "#1E1712", "#F1E2C2", "#D99A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"09a7b121"}
 ---

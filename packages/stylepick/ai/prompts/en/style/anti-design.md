@@ -4,8 +4,6 @@ dimension: style
 name: "Anti-design"
 summary: "Untouched default colours clashing, awkward crops and stretched proportions, with every break made on purpose."
 swatch: ["#FF00FF", "#00FF00", "#0000FF", "#FFFF00", "#C0C0C0"]
-winsBack: [saturation-cap, one-dominant-move]
-finish: [matte]
 tier: short
 ---
 

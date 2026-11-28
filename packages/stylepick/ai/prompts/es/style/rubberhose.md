@@ -4,8 +4,6 @@ dimension: style
 name: "Animación rubber hose"
 summary: "Rebote de dibujos animados de los años 1930: extremidades flexibles como fideos, ojos con muesca en los objetos y grano de película en blanco y negro."
 swatch: ["#F2EDE3", "#141414", "#7A7A7A", "#C2BDB3"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"c09340aa"}
 ---

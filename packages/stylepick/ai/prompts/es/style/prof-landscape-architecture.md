@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura del paisaje"
 summary: "Vistas aéreas, fotos a la altura de los ojos entre la vegetación y planos del lugar con tramados suaves, en los verdes, piedras y tierras del sitio."
 swatch: ["#F1EFE6", "#5E7F4E", "#A5B58A", "#8C7A62", "#4C6E7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"67055110"}
 ---

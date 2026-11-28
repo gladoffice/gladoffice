@@ -4,8 +4,6 @@ dimension: style
 name: "공공 서비스"
 summary: "접근성을 갖춘 고대비 페이지, 쉬운 말, 공공기관을 나타내는 색 하나, 이름표가 있는 단순한 아이콘과 번호가 붙은 단계."
 swatch: ["#FFFFFF", "#111418", "#1F5FA8", "#EEF0F2", "#F5C400"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7c8ab9d1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Kidcore"
 summary: "Des jouets en plastique aux couleurs primaires, des gribouillis de crayon, des autocollants et l’énergie vive d’une enfance des années 1990."
 swatch: ["#FFFFFF", "#1B1B1B", "#E8262A", "#1F6FE5", "#FFD400"]
-winsBack: [emoji-icons, basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"673478dc"}
 ---

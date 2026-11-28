@@ -4,8 +4,6 @@ dimension: style
 name: "에그 템페라 사실주의"
 summary: "가는 해칭으로 건조하고 정밀하게 그리며, 차분한 흙빛과 평평한 빛, 분필 같은 무광 표면을 사용해요."
 swatch: ["#E7E0CF", "#B59B6A", "#7C7E62", "#5B4E3E", "#9AA3A1"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d57c47dc"}
 ---

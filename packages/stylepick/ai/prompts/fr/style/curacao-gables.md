@@ -4,8 +4,6 @@ dimension: style
 name: "Pignons de Curaçao"
 summary: "Hautes maisons étroites à pignons courbes ou à gradins cernés de blanc, jaune, corail, menthe et bleu, reflétées dans le port."
 swatch: ["#F4C430", "#F08A6C", "#9ED9C3", "#3D7CC9", "#F7F5F0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c6ef4643"}
 ---

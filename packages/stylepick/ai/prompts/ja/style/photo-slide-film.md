@@ -4,8 +4,6 @@ dimension: style
 name: "カラーリバーサルフィルム"
 summary: "豊かで濃密な色のポジフィルムを、高彩度の原色、深い影、細粒子で表します。"
 swatch: ["#C8202A", "#1F4E9A", "#E8B723", "#14171C", "#F1EEE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"87ed25d1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Copia solarizada"
 summary: "Copia en blanco y negro con tonos parcialmente invertidos y una línea fina luminosa que recorre cada borde."
 swatch: ["#D8D8D4", "#8C8C88", "#3A3A3C", "#1C1C1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b8bda1fc"}
 ---

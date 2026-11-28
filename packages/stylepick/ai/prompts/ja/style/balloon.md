@@ -4,8 +4,6 @@ dimension: style
 name: "バルーンアート"
 summary: "長い光沢のある風船をひねって主題を作ります。ソーセージ状の節、鮮やかなキャンディカラー、接合部のきついひねりを見せます。"
 swatch: ["#FFF6EE", "#FF4F79", "#FFC93C", "#3FB8F0", "#6DD47E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2fb7139d"}
 ---

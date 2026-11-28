@@ -4,8 +4,6 @@ dimension: style
 name: "라이트 아카데미아"
 summary: "다크 아카데미아의 밝은 자매 같은 스타일로, 오전 햇살이 리넨, 밝은 참나무, 펼친 책, 압화를 비춰요."
 swatch: ["#F4EEE2", "#E2D3B8", "#B9B79A", "#8A7A62", "#5E5446"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6138dea6"}
 ---

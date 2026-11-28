@@ -4,8 +4,6 @@ dimension: style
 name: "Neon sign"
 summary: "Bent glass tubes glowing in one or two colours, outlining the subject on a dark brick wall, with soft bloom and visible mounts."
 swatch: ["#141215", "#FF3D8B", "#FFE3B0", "#3AD6FF", "#4A3A36"]
-winsBack: [glow]
-finish: [fluorescent]
 tier: short
 ---
 

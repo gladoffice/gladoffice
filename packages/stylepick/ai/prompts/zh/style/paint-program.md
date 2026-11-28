@@ -4,8 +4,6 @@ dimension: style
 name: "早期画图软件涂鸦"
 summary: "颤抖的鼠标线、油漆桶填色和喷枪点，鲜艳的默认色，白画布。"
 swatch: ["#FFFFFF", "#000000", "#FF0000", "#0000FF", "#FFFF00"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"5b259c50"}
 ---

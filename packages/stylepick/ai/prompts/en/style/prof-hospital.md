@@ -4,8 +4,6 @@ dimension: style
 name: "Hospital and clinic"
 summary: "Light, calm interiors, soft blues and greens, clear wayfinding and friendly rounded shapes."
 swatch: ["#F7FAFA", "#2F7F8C", "#A8D5C9", "#1F3B4D", "#F2B67A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

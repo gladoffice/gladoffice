@@ -4,8 +4,6 @@ dimension: style
 name: "Fantasía épica"
 summary: "Tierras inmensas en matte painting: montañas escarpadas, una ciudadela sobre un acantilado, lejanía azul brumosa y un único haz de luz dorada."
 swatch: ["#2C3E50", "#5E7D6B", "#C9A66B", "#E8D9B5", "#8BB4D9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9f50c485"}
 ---

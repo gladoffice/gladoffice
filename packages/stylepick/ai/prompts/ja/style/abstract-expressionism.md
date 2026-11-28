@@ -4,8 +4,6 @@ dimension: style
 name: "抽象表現主義"
 summary: "滴下、流し込み、投げ付けた絵の具が幾重もの線として端まで広がり、主題はかすかに示されます。"
 swatch: ["#1C1C1C", "#EDE6D6", "#C8372D", "#E3B93A", "#6F7C86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"46e2e332"}
 ---

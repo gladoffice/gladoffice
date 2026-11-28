@@ -4,8 +4,6 @@ dimension: style
 name: "소박파 회화"
 summary: "밝은 평면 색채, 성실하지만 훈련되지 않은 원근법, 한 잎씩 그린 잎사귀를 고른 빛 아래 보여 줘요."
 swatch: ["#3E7A3A", "#F2D04A", "#4A7FC0", "#D9442E", "#F4EEDD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2b0e9c34"}
 ---

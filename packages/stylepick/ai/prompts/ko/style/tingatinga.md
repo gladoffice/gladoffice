@@ -4,8 +4,6 @@ dimension: style
 name: "팅가팅가"
 summary: "광택 에나멜로 양식화한 동물과 식물을 그리고, 밝은 단색 배경 위 형태 안을 점과 줄무늬로 가득 채워요."
 swatch: ["#3BA7D9", "#F4C20D", "#EE7B22", "#3E9C35", "#1A1A1A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"598f82ed"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "组子细工"
 summary: "浅色木条不用钉子拼成麻叶、星形和菱形格子，透过纸背光。"
 swatch: ["#E9D9B8", "#C8AE82", "#8C6E4A", "#F7F3EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6ad420c0"}
 ---

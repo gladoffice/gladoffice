@@ -4,8 +4,6 @@ dimension: style
 name: "ハイデルバーグ派"
 summary: "乾いた草とユーカリに降り注ぐ、熱くまぶしい戸外の光。明るい麦わら色、ライラックの影、遠方の青い霞。"
 swatch: ["#E9D6A3", "#C9A56A", "#A8A7C9", "#6F8A7A", "#8FB2D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d48fce08"}
 ---

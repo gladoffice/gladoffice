@@ -4,8 +4,6 @@ dimension: style
 name: "제약"
 summary: "흰색과 차가운 색조, 분자나 세포의 추상 표현, 정밀하고 임상적인 레이아웃."
 swatch: ["#FFFFFF", "#E9EEF2", "#1C4E80", "#3FA7B5", "#7A8793"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8843ef9e"}
 ---

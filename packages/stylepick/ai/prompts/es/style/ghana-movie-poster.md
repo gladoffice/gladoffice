@@ -4,8 +4,6 @@ dimension: style
 name: "Cartel de cine ghanés pintado a mano"
 summary: "Óleo estridente sobre sacos de harina cosidos: una escena abarrotada y exagerada de héroes inventados, monstruos y relámpagos."
 swatch: ["#B5121B", "#F2C230", "#1E6B3A", "#2A1A12", "#E9DCC0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f8024ed3"}
 ---

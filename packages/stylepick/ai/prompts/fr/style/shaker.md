@@ -4,8 +4,6 @@ dimension: style
 name: "Mobilier shaker"
 summary: "Des meubles sobres de merisier et de pin, des chaises pendues à une barre à chevilles, des boîtes ovales et des couleurs à la peinture au lait."
 swatch: ["#B5643C", "#F1EADB", "#4C6A8A", "#8E2F25", "#D9C7A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6daf42cd"}
 ---

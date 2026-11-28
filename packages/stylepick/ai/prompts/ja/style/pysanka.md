@@ -4,8 +4,6 @@ dimension: style
 name: "中東欧のろうけつ染め卵"
 summary: "白から黒への染色層に重なる髪の毛ほど細い防染線。星、渦巻き、麦の穂、メアンダーを帯や区画に配置。"
 swatch: ["#FFFFFF", "#F2C230", "#E07A1F", "#B5221F", "#151515"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2299c211"}
 ---

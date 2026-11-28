@@ -4,8 +4,6 @@ dimension: style
 name: "Indochina school silk painting"
 summary: "Soft translucent washes on fine silk: muted greens, pinks and pale umber, lotus ponds and bamboo in quiet light."
 swatch: ["#D8E0C8", "#E9C9C2", "#A89A7E", "#6E8A70", "#F3EEE2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

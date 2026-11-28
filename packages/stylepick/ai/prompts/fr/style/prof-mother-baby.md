@@ -4,8 +4,6 @@ dimension: style
 name: "Puériculture"
 summary: "Pêche, menthe et beurre sur blanc chaud, typographie arrondie, lumière douce du matin sur chambres et textiles, informations de sécurité posées avec calme."
 swatch: ["#FFF9F4", "#F6CDBE", "#BFDCD1", "#F4E3A8", "#5E5650"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"39309dbf"}
 ---

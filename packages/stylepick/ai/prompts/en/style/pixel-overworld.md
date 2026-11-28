@@ -4,8 +4,6 @@ dimension: style
 name: "Top-down pixel RPG"
 summary: "A tile map seen from above in crisp square pixels: grass, paths and a shoreline, small cottages with red tile roofs, trees and fences, little characters on the grid and a dialogue box at the bottom."
 swatch: ["#4F9A48", "#E9C47C", "#4D93D0", "#C3473F", "#3D3654"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

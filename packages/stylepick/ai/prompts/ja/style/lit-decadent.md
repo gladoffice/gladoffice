@@ -4,8 +4,6 @@ dimension: style
 name: "デカダンス"
 summary: "空気のよどんだ黒いベルベットの部屋に、温室の蘭、熟れすぎた果物、裸石を置き、笠付きのランプ一つで照らします。"
 swatch: ["#120E10", "#3A1F2E", "#5C6B2E", "#B8963E", "#D9C2B0"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"062d860b"}
 ---

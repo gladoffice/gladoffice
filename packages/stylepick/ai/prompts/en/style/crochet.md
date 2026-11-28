@@ -4,8 +4,6 @@ dimension: style
 name: "Crochet"
 summary: "Tight cotton crochet: stuffed rounded forms, granny squares and picot edges in soft bright yarn."
 swatch: ["#F6EFE6", "#F2A7A0", "#8FC1B5", "#F4D06F", "#6B7FB8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Cycladic whitewash"
 summary: "Cubic lime-washed houses with soft edges stacked up a slope, blue doors and shutters, hard sun and pale blue shadows."
 swatch: ["#FBFBF8", "#1F4FA3", "#D8D2C4", "#7FB2D9", "#C6623A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

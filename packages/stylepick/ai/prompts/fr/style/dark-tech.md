@@ -4,8 +4,6 @@ dimension: style
 name: "minimalisme tech sombre"
 summary: "Un fond presque noir, une typographie blanche nette, des dégradés subtils, de fines lignes et orbites lumineuses et de petits indicateurs produit : l’allure calme d’un produit AI ou SaaS."
 swatch: ["#07080B", "#F5F7FA", "#7C8CFF", "#3A3F4B", "#36E2C4"]
-winsBack: [glow, pure-black]
-finish: [gradient]
 tier: full
 source: {"prompt":"8b0acb30"}
 ---

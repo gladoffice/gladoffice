@@ -4,8 +4,6 @@ dimension: style
 name: "Cabinet of curiosities"
 summary: "Dark wood shelves and bell jars crowded with shells, minerals, pinned insects, coral and brass instruments."
 swatch: ["#2E2118", "#6B4A2E", "#B08D57", "#E8DCC2", "#4F6B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

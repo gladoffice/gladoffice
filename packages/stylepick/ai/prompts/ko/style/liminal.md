@@ -4,8 +4,6 @@ dimension: style
 name: "리미널 스페이스"
 summary: "평평한 형광등 아래 텅 빈 전이 공간을 중앙에 고요하게 두고, 비례 한 곳만 살짝 어긋나게 해요."
 swatch: ["#E8E2C8", "#D6CFA0", "#B8C2B4", "#9AA39A", "#F2F2EC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7cefc221"}
 ---

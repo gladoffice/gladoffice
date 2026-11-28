@@ -4,8 +4,6 @@ dimension: style
 name: "Macchiaioli"
 summary: "Petits panneaux en largeur faits de taches plates de soleil et d’ombre : murs blancs, routes poussiéreuses, contraste fort."
 swatch: ["#F1E9D8", "#C9A46A", "#6B7F4E", "#4A4038", "#9EB4C8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"89dabcc0"}
 ---

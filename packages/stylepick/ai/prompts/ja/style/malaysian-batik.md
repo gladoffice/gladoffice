@@ -4,8 +4,6 @@ dimension: style
 name: "マレーシアの手描きバティック"
 summary: "絹にろうで大きなハイビスカス、葉、シダを縁取り、筆で染料を入れて色を溶け合わせます。"
 swatch: ["#C7246E", "#1E8C8C", "#F2C230", "#F7EFE6", "#3A2A5A"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"a555092a"}
 ---

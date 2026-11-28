@@ -4,8 +4,6 @@ dimension: style
 name: "로키 사진"
 summary: "대부분을 깊은 그림자로 채우고 좁고 따뜻한 빛 하나로 대상 가장자리를 조각하듯 드러내요."
 swatch: ["#0F0D0B", "#2A221C", "#7A5A3A", "#D9A766"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f30dcf0e"}
 ---

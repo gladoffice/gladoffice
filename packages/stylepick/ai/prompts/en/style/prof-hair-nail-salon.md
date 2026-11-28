@@ -4,8 +4,6 @@ dimension: style
 name: "Hair and nail salon"
 summary: "Blush, nude and lilac on pale grounds, close-ups of hair texture and nails, a modern serif name and a clear menu of services."
 swatch: ["#FBF4F1", "#E7B3AE", "#B98370", "#3A2F2D"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

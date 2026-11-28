@@ -4,8 +4,6 @@ dimension: style
 name: "Cubism"
 summary: "Objects broken into overlapping facets seen from several angles at once, in muted ochres and greys."
 swatch: ["#E9E1D0", "#2E2A26", "#A47E4E", "#7D7A70", "#5B6E6A"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

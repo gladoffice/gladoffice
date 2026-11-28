@@ -4,8 +4,6 @@ dimension: style
 name: "Estilo Urnes"
 summary: "Animales esbeltos y sinuosos tallados en relieve de madera, entrelazados en ochos abiertos de cintas gruesas y finas."
 swatch: ["#8B6B4A", "#3A2E25", "#1E1A17", "#B8AFA3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"eba5bce9"}
 ---

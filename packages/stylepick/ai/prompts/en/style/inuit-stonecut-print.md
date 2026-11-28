@@ -4,8 +4,6 @@ dimension: style
 name: "Inuit stonecut print"
 summary: "Flat silhouettes of Arctic animals printed from stone and stencil, black with one or two soft colours, wide blank paper."
 swatch: ["#F2EEE4", "#1E1E1E", "#3E6E8E", "#C2563A", "#9BA88A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

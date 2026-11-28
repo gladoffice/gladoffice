@@ -4,8 +4,6 @@ dimension: style
 name: "Muselina jamdani"
 summary: "Muselina transparente tejida a mano con pequeñas flores y enredaderas diagonales que flotan sobre un fondo translúcido blanco, gris o índigo pálido."
 swatch: ["#F2F0EA", "#C9CED6", "#3F4D73", "#B9A06A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dc7d9a7e"}
 ---

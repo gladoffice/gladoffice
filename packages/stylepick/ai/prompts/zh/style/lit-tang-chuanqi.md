@@ -4,8 +4,6 @@ dimension: style
 name: "唐传奇"
 summary: "夜里坊墙后的长安，灯笼照亮的院亭，桌上留下一把匕首和一封绢书。"
 swatch: ["#1B2238", "#2E3F66", "#B23A2A", "#D4A64A", "#E9DCC0"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"565b1050"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Supergraphisme"
 summary: "Des bandes et des arcs peints géants, orange, rouges, jaunes et bleus, qui balaient murs, plafonds et escaliers sans tenir compte des angles."
 swatch: ["#F7F5F0", "#F26B1D", "#E0322B", "#F4C430", "#2456A6"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"cd331013"}
 ---

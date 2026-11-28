@@ -4,8 +4,6 @@ dimension: style
 name: "Casas torre yemeníes"
 summary: "Altas fachadas de adobe marrón con frisos de yeso blanco alrededor de las ventanas y montantes semicirculares de vidrio de colores."
 swatch: ["#8B5A3C", "#B9805A", "#F5F1E8", "#3E6FB0", "#C83A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"870b2973"}
 ---

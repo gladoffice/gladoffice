@@ -4,8 +4,6 @@ dimension: style
 name: "ナンセンス詩"
 summary: "奇妙な生き物と動くはずのない機械を、素早いペンとインクで大まじめに描き、白紙をたっぷり残します。"
 swatch: ["#FAF6EC", "#1A1A1A", "#D9534F", "#5B8DB8", "#E8C547"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"871b6bcb"}
 ---

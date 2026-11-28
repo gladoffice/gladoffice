@@ -4,8 +4,6 @@ dimension: style
 name: "목구판화"
 summary: "검은 판에 새긴 가는 흰 선이 짧게 튀는 하이라이트부터 평행선의 행까지 모든 명암을 만드는 작고 정밀한 판화예요."
 swatch: ["#F7F4EC", "#0E0D0C", "#4A4743", "#C9C3B6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cdd20c3e"}
 ---

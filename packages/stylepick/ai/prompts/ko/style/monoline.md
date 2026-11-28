@@ -4,8 +4,6 @@ dimension: style
 name: "모노라인"
 summary: "하나의 일정한 선 굵기와 둥근 선 끝·이음으로 그린 벡터 그림이에요. 면 채움 없이 시원하고 여유 있게 표현해요."
 swatch: ["#F7F5F0", "#22313F", "#E4572E", "#A3B1BD"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"8e289113"}
 ---

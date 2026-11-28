@@ -4,8 +4,6 @@ dimension: style
 name: "Science-fiction de l’âge d’or"
 summary: "Couvertures peintes de l’ère spatiale : fusées argentées à ailerons, planètes à anneaux, ciels orange et bleus confiants."
 swatch: ["#0E1B3D", "#E8662A", "#F2D16B", "#7FB7C9", "#C7CDD3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e83ae3d6"}
 ---

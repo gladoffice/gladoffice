@@ -4,8 +4,6 @@ dimension: style
 name: "ボツワナの巻き編み籠"
 summary: "草の芯にヤシの細片を巻いた幅広く浅い鉢。クリーム地に栗色と濃い茶のジグザグ、三角、輪が中心から広がります。"
 swatch: ["#EBDDBF", "#8B5A2B", "#4A2E1A", "#C49A6C", "#F6F0E2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3f2babf3"}
 ---

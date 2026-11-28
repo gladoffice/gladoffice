@@ -4,8 +4,6 @@ dimension: style
 name: "Poésie confessionnelle"
 summary: "Pièces intimes dans une lumière douce de fenêtre : un journal ouvert, un lit défait, sans défense."
 swatch: ["#EFE6DA", "#3A3A44", "#9C8E80", "#B66A5B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c90b118b"}
 ---

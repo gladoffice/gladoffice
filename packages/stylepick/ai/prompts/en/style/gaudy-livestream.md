@@ -4,8 +4,6 @@ dimension: style
 name: "Gaudy livestream"
 summary: "Small-town livestream glamour: big red and gold, fireworks, glittering banners, flashing outlined text and stacked stickers."
 swatch: ["#B3001B", "#FFF4D6", "#F7C531", "#FF2D6F", "#1A0A0A"]
-winsBack: [gradient-text, glow, emoji-icons]
-finish: [metallic]
 tier: short
 ---
 

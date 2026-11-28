@@ -4,8 +4,6 @@ dimension: style
 name: "Metaphysical painting"
 summary: "An empty arcaded square under a deep green sky, long raking shadows and unrelated objects in eerie stillness."
 swatch: ["#D9A458", "#2E4E5A", "#8E3B2A", "#E8D9B5", "#2A2420"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

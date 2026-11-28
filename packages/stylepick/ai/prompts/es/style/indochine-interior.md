@@ -4,8 +4,6 @@ dimension: style
 name: "Interior indochino"
 summary: "Madera lacada oscura, ratán, baldosas de cemento con motivos y contraventanas de lamas, paredes ocres bajo franjas de luz tropical."
 swatch: ["#2E1F17", "#C89B4E", "#E8DCC2", "#5E7A5A", "#9CB8A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9471999f"}
 ---

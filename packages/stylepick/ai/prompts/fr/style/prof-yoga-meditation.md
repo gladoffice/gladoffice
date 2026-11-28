@@ -4,8 +4,6 @@ dimension: style
 name: "Yoga et méditation"
 summary: "Vert sauge, sable et argile sur blanc chaud, studios calmes dans la lumière du matin, typographie fine et arrondie, beaucoup de vide."
 swatch: ["#F4F0E8", "#B7C3A8", "#C9A98A", "#5C5A4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9ff29b52"}
 ---

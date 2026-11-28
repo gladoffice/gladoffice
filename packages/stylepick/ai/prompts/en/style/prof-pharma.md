@@ -4,8 +4,6 @@ dimension: style
 name: "Pharmaceutical"
 summary: "White and cool tones, molecular or cellular abstraction and precise, clinical layouts."
 swatch: ["#FFFFFF", "#E9EEF2", "#1C4E80", "#3FA7B5", "#7A8793"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

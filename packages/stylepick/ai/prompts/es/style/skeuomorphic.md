@@ -4,8 +4,6 @@ dimension: style
 name: "Esqueuomorfismo"
 summary: "Cada objeto imita su material real: cuero cosido, madera veteada, metal cepillado, con sombras suaves y reflejos brillantes."
 swatch: ["#6B4A2E", "#C9A27A", "#E9E4DA", "#3A3A3A", "#9FB7C9"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"cb4b450b"}
 ---

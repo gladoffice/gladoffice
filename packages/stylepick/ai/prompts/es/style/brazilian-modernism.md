@@ -4,8 +4,6 @@ dimension: style
 name: "Modernismo brasileño"
 summary: "Formas tropicales hinchadas y suaves en rosa, naranja, cerúleo y verde: cactus gigantes, hojas de plátano y un paisaje plano de ensueño."
 swatch: ["#F08A9A", "#F28C28", "#3FA7D6", "#4F9A4A", "#F6E3C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d66f3345"}
 ---

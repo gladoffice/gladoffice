@@ -4,8 +4,6 @@ dimension: style
 name: "Motivos de lianpu"
 summary: "El lenguaje ornamental del maquillaje de la ópera de Pekín: campos simétricos rojos, negros, blancos y dorados, con cejas amplias y volutas como decoración."
 swatch: ["#F5EFE4", "#1A1716", "#C8202F", "#D9A73A", "#2D5B9A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"6b2527ed"}
 ---

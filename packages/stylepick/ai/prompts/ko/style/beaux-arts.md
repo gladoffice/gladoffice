@@ -4,8 +4,6 @@ dimension: style
 name: "보자르 건축"
 summary: "대칭적인 석회암의 웅장함을 중앙 아치, 쌍기둥, 조각한 화환, 녹청색 구리 망사르 지붕으로 보여 줘요."
 swatch: ["#E8DCC4", "#B9A27E", "#5E8C7A", "#3A3A36", "#C9A44C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"339bf0b8"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "아메리칸 다이너"
 summary: "크롬, 빨간 비닐 부스 좌석, 체커보드 바닥, 민트색 카운터를 1950년대의 밝은 천장 조명이 비춰요."
 swatch: ["#F4F1EA", "#C8102E", "#A8DCC8", "#1A1A1A", "#C0C4C8"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"d6bd4dd5"}
 ---

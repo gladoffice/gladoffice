@@ -4,8 +4,6 @@ dimension: style
 name: "Animación clásica de largometraje"
 summary: "Cels entintados a mano con contornos de color suaves sobre ricos fondos de acuarela, dispuestos en profundidad como con una cámara multiplano."
 swatch: ["#F3E6C8", "#7FA37A", "#4E6E8E", "#D98A5F", "#2E2A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"db852d6d"}
 ---

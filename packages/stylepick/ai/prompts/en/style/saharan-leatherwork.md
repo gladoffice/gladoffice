@@ -4,8 +4,6 @@ dimension: style
 name: "Saharan leatherwork"
 summary: "Dyed goatskin in red, green, yellow and black, cut into geometric appliqué, finely incised and finished with long fringes."
 swatch: ["#A4362A", "#2F6B45", "#D9A63A", "#1E1814", "#C8A57A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "핀스트라이핑"
 summary: "광택 도장 위에 손으로 길고 유려한 에나멜 선을 그어 좌우 대칭의 소용돌이와 물방울 무늬를 만들어요."
 swatch: ["#141618", "#E23B2E", "#F2F0EA", "#E7B33A", "#3A6EA5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0123ad17"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Libro desplegable"
 summary: "Cartulina impresa recortada y plegada para que un escenario en capas se levante desde el pliegue central de un libro abierto."
 swatch: ["#F7F3E8", "#E4572E", "#2E86AB", "#F2C14E", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9d52d57c"}
 ---

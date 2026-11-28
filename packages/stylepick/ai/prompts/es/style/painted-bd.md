@@ -4,8 +4,6 @@ dimension: style
 name: "Álbum de cómic europeo pintado"
 summary: "Viñetas pintadas por completo con gouache y acrílico: encuadres amplios de cine, luz atmosférica y escenarios detallados en tonos terrosos apagados."
 swatch: ["#3B3A36", "#7A6A55", "#B89C72", "#4E6B73", "#C2462E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"275b8bf2"}
 ---

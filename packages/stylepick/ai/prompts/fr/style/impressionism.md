@@ -4,8 +4,6 @@ dimension: style
 name: "Impressionnisme"
 summary: "Des touches visibles et fragmentées, la lumière du plein air et des ombres colorées, peints sur le motif."
 swatch: ["#F5EFDC", "#3B5B8C", "#E7A84B", "#8DB36A", "#C97B8E"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"1a971332"}
 ---

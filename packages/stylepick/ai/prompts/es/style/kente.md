@@ -4,8 +4,6 @@ dimension: style
 name: "Tejido inspirado en kente"
 summary: "Tiras estrechas tejidas y cosidas una junto a otra, con bloques desplazados que forman un damero dorado, verde, rojo y negro."
 swatch: ["#E5B226", "#1F7A3D", "#C0272D", "#1B1B1B", "#2A4E9B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f009e1f2"}
 ---

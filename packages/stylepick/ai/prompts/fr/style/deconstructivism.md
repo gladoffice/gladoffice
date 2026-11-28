@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture déconstructiviste"
 summary: "Des plans brisés et des volumes en éclats qui se heurtent à des angles instables, en acier brossé, zinc et plâtre blanc."
 swatch: ["#B8BCC0", "#5E6469", "#E9E7E2", "#1F2326", "#B3462C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"98b3b0ba"}
 ---

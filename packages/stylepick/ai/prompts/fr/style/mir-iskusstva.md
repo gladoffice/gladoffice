@@ -4,8 +4,6 @@ dimension: style
 name: "Le Monde de l’art"
 summary: "Scènes de parc nostalgiques comme un décor de théâtre : silhouettes noires sur ciel de crépuscule à la gouache, ornement fin, rose et or éteints."
 swatch: ["#2A2A33", "#C9877F", "#C9A55A", "#5E6A7A", "#EFE4D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c71acfa4"}
 ---

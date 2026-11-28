@@ -4,8 +4,6 @@ dimension: style
 name: "Pointe sèche"
 summary: "Des traits rares, grattés dans la plaque et adoucis par des barbes veloutées, des noirs duveteux et un léger voile d’encre essuyé dans les lumières."
 swatch: ["#F5F2EA", "#1A1918", "#4E4A45", "#B9B2A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"732683f8"}
 ---

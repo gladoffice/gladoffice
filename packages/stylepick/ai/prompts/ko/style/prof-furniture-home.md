@@ -4,8 +4,6 @@ dimension: style
 name: "가구 및 홈"
 summary: "따뜻한 자연광의 방 연출과 누끼 제품 이미지, 따뜻한 중립색, 이름과 크기와 가격을 항상 보여 주는 카탈로그 그리드."
 swatch: ["#F3F0EA", "#C8A27C", "#3E4A3D", "#D8CFC4", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"324ea006"}
 ---

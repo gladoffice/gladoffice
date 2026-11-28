@@ -4,8 +4,6 @@ dimension: style
 name: "Art déco"
 summary: "Soleils rayonnants, éventails et gradins symétriques, tracés en fins filets d’or sur bleu nuit, noir ou jade."
 swatch: ["#0F2A3D", "#C9A24A", "#1A1A1A", "#E8DCC2", "#2F5E4E"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"2a971db0"}
 ---

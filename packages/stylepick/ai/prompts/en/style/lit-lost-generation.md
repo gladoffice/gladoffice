@@ -4,8 +4,6 @@ dimension: style
 name: "Lost Generation"
 summary: "A 1920s café terrace in hard afternoon sun: two half-finished drinks, blank folded papers, a railway ticket."
 swatch: ["#F0E4C8", "#2F4B5C", "#B5523B", "#8D9A82", "#2A2723"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

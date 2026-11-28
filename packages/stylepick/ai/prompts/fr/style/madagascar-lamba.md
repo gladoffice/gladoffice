@@ -4,8 +4,6 @@ dimension: style
 name: "Lamba malgache"
 summary: "Soie sauvage et raphia tissés main en rayures de largeurs variées, teintes fauve, rouille, brun sombre et olive."
 swatch: ["#C9B48A", "#7A4A2B", "#3E4A2E", "#B0632F", "#E9DFC9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cef9772a"}
 ---

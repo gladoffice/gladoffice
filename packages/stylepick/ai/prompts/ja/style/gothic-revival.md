@@ -4,8 +4,6 @@ dimension: style
 name: "ゴシック・リヴァイヴァル建築"
 summary: "赤レンガと淡い石の縞、尖頭窓、急勾配のスレート屋根、鉄の棟飾りを持つ19世紀の公共建築。"
 swatch: ["#8E3B2E", "#D8CFC0", "#4A5059", "#C08A3E", "#2A2622"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cdaaeb0d"}
 ---

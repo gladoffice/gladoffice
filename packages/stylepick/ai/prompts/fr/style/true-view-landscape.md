@@ -4,8 +4,6 @@ dimension: style
 name: "Paysage de vue réelle"
 summary: "De vraies montagnes coréennes à l’encre franche : pics de granit en larges traits verticaux, pins sombres en points, brume qui monte."
 swatch: ["#F1EADA", "#1E1E1E", "#6B6B66", "#A8B5A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"086e059e"}
 ---

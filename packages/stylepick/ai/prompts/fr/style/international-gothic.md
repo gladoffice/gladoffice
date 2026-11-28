@@ -4,8 +4,6 @@ dimension: style
 name: "Gothique international"
 summary: "Paysages de calendrier courtois : châteaux à tourelles, champs en motifs, ciels outremer et or poinçonné, fins dans chaque détail."
 swatch: ["#1E3C8C", "#C9A13B", "#B0302E", "#5E7A3A", "#F2E8D0"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"58cd26a7"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ルナパンク"
 summary: "ソーラーパンクの夜の側面です。月の下に緑豊かな都市を描き、街灯の代わりに光る植物で照らします。"
 swatch: ["#0E1430", "#243A6B", "#3FD1C4", "#9B6BE0", "#C9D4E8"]
-winsBack: [cyan-neon-on-black, glow]
-finish: [matte]
 tier: short
 source: {"prompt":"90684581"}
 ---

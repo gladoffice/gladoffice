@@ -4,8 +4,6 @@ dimension: style
 name: "Imagisme"
 summary: "Une seule image précise dans une lumière dure et claire : bords nets, fond uni, aucun ornement."
 swatch: ["#F5F4F0", "#222222", "#7D8A8F", "#B23B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2c7afaed"}
 ---

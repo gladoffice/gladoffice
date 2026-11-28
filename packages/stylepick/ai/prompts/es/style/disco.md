@@ -4,8 +4,6 @@ dimension: style
 name: "Disco"
 summary: "El brillo de las discotecas de los años setenta: una bola de espejos proyecta puntos de luz sobre cromo, lamé y un suelo de baldosas luminosas."
 swatch: ["#2A0F3D", "#E0457B", "#F28C28", "#E8C35A", "#C9CCD6"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"34e59b2c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "당시"
 summary: "산 위의 달, 넓은 강의 배, 먼 변방 고개를 긴 두루마리에 먹과 광물색으로 그려요."
 swatch: ["#EFE7D6", "#2F3A3F", "#5E8C7A", "#B04A35", "#C9A35B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"340ecac0"}
 ---

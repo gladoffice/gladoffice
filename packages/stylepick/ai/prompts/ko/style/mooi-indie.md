@@ -4,8 +4,6 @@ dimension: style
 name: "모이 인디에"
 summary: "계단식 논 위의 화산, 코코넛 야자, 잔잔한 물, 부드러운 금빛 아침 햇살로 이상화한 열대 풍경을 그려요."
 swatch: ["#8DB8D9", "#4E8A3E", "#C9D88A", "#E8C277", "#5A6B7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"62f52714"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "貴州のろうけつ染め"
 summary: "深い藍色に細い白い蝋の線。パネルに螺旋、鳥、魚を配し、極細のひび模様を重ねます。"
 swatch: ["#F3F1EA", "#1F3A6B", "#3D5C8C", "#9FB3CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"83932b08"}
 ---

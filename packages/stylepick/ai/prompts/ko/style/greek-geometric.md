@@ -4,8 +4,6 @@ dimension: style
 name: "그리스 기하학 양식"
 summary: "밝은 테라코타 위에 짙은 화장토로 그린 띠. 그리스 뇌문, 지그재그, 동심원을 가로 장식 띠로 층층이 쌓아요."
 swatch: ["#C8743E", "#1E1A17", "#E8D2B0", "#8A4B2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a94828a0"}
 ---

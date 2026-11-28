@@ -4,8 +4,6 @@ dimension: style
 name: "Dibujos animados vectoriales web de principios de los 2000"
 summary: "Marionetas vectoriales con contornos gruesos uniformes, rellenos planos y degradados lineales simples, sobre fondos rígidos por capas."
 swatch: ["#FFD23F", "#3BCEAC", "#EE4266", "#540D6E", "#F7F7F2"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"c0f50141"}
 ---

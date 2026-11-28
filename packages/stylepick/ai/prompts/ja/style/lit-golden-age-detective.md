@@ -4,8 +4,6 @@ dimension: style
 name: "黄金時代の探偵小説"
 summary: "田舎の屋敷の書斎に施錠された扉、止まった時計、冷めた紅茶を置き、1930年代の鮮明な装画で描きます。"
 swatch: ["#EFE6D2", "#3E5B47", "#7A2E2E", "#C2A15A", "#2B2A28"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6bb3b81d"}
 ---

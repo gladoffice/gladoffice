@@ -4,8 +4,6 @@ dimension: style
 name: "会計"
 summary: "中立的なグレー、信頼を感じる1色、表組みの精密さで、すでに2度確認されたようなページにします。"
 swatch: ["#F7F7F5", "#2E3A46", "#8A939B", "#1F6E5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7771fcf8"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Neumorphism"
 summary: "Shapes in the same colour as the ground, pressed out of it or into it by one light and one dark soft shadow."
 swatch: ["#E4E8EE", "#FFFFFF", "#A3B1C6", "#5B6B82"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

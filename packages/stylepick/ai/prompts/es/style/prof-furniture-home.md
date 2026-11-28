@@ -4,8 +4,6 @@ dimension: style
 name: "Muebles y hogar"
 summary: "Ambientes con luz diurna cálida junto a productos recortados, neutros cálidos y retículas de catálogo que siempre muestran nombres, medidas y precios."
 swatch: ["#F3F0EA", "#C8A27C", "#3E4A3D", "#D8CFC4", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"324ea006"}
 ---

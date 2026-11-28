@@ -4,8 +4,6 @@ dimension: style
 name: "발파라이소의 채색 골함석 주택"
 summary: "발파라이소 항구의 가파른 언덕에 골함석 집들이 저마다 다른 고채도 색으로 겹겹이 놓이고 계단과 푸니쿨라로 이어져요."
 swatch: ["#D23A2E", "#2753A6", "#E3B23C", "#3C8D5A", "#E9E6DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8ff2cf6"}
 ---

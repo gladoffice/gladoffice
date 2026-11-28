@@ -4,8 +4,6 @@ dimension: style
 name: "고속 물보라 사진"
 summary: "마이크로초 플래시로 공중의 액체를 얼려 왕관·물방울·유리 같은 막을 깨끗한 배경에 선명하게 보여 줘요."
 swatch: ["#F4F7FA", "#2C7FB8", "#E04E39", "#101418", "#BFD9EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6cf622c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "選挙キャンペーン"
 summary: "2〜3色のベタ色で作る庭先の看板、缶バッジ、ドアハンガー。太い名前の帯と投票日。"
 swatch: ["#F6F3EC", "#1F2F4F", "#E2662B", "#F3C548"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6d8795fc"}
 ---

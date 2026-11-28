@@ -4,8 +4,6 @@ dimension: style
 name: "木雕浮雕"
 summary: "在暖色木板上刻出的浅浮雕，留着刀痕，木纹可见，形体只高出底面几毫米。"
 swatch: ["#E2C9A6", "#B3875A", "#7A5233", "#3F2A1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2e519c02"}
 ---

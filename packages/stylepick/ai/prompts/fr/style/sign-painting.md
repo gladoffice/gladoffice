@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture en lettres"
 summary: "Enseignes peintes à la main : aplats d’émail, feuille d’or ombrée, ombres portées et fioritures, formes des lettres tracées au pinceau."
 swatch: ["#F4EBD6", "#1E1B18", "#B5312A", "#1D4E6E", "#C9A23A"]
-winsBack: [hard-offset-shadow]
-finish: [metallic]
 tier: short
 source: {"prompt":"caa5e7d6"}
 ---

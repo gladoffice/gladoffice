@@ -4,8 +4,6 @@ dimension: style
 name: "Encaustic"
 summary: "Hot pigmented wax fused in translucent layers on wood: soft glowing depth, scraped lines and pooled edges."
 swatch: ["#E9D9B5", "#C46A3A", "#5E7C6B", "#2F3B4A", "#D8B44A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

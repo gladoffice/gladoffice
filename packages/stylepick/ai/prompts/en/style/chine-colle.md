@@ -4,8 +4,6 @@ dimension: style
 name: "Chine-collé"
 summary: "A printed image laid over a thin tinted tissue bonded to white paper, a quiet rectangle of colour behind the lines."
 swatch: ["#FAF8F3", "#1C1B1A", "#E8C9A0", "#B7C9C2", "#D9A3A0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

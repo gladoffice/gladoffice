@@ -4,8 +4,6 @@ dimension: style
 name: "Lefkara lace"
 summary: "White and ecru linen with drawn-thread cutwork, zigzag bands and triangles around a central star."
 swatch: ["#EFE6D3", "#FAF8F2", "#C9B38E", "#D8D2C4", "#6E5B45"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

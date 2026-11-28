@@ -4,8 +4,6 @@ dimension: style
 name: "Arabesques à la plume"
 summary: "Oiseaux, cygnes et volutes tracés à grands gestes à la plume souple, pleins appuyés à la descente, déliés fins comme un cheveu."
 swatch: ["#F5EFE1", "#14110F", "#5A4632", "#B08D57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"19024c13"}
 ---

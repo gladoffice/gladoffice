@@ -4,8 +4,6 @@ dimension: style
 name: "하이테크 건축"
 summary: "건물을 뒤집어 놓은 듯한 표현: 노출된 철골 트러스, 외부 계단과 덕트, 빨강·파랑·노랑·초록으로 기능을 구분한 배관."
 swatch: ["#E9ECEE", "#C7302B", "#2A5DA8", "#F2C230", "#3A8C5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"51e34611"}
 ---

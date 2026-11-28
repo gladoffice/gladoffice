@@ -4,8 +4,6 @@ dimension: style
 name: "빛과 공간"
 summary: "빈 방과 반투명 형태를 부드러운 색광으로 채우고, 표면과 빛이 하나가 될 때까지 가장자리를 빛나게 해요."
 swatch: ["#F4F1EC", "#F2C6B4", "#B9C8E8", "#F2D49B", "#D9D2E6"]
-winsBack: [glow, gradient-as-image]
-finish: [gradient]
 tier: short
 source: {"prompt":"54ec64b1"}
 ---

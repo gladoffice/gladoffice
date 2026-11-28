@@ -4,8 +4,6 @@ dimension: style
 name: "Kaijū en effets spéciaux"
 summary: "Les films de monstres géants tournés en costume et en maquettes : villes miniatures, fumée et étincelles réelles, lumière de plateau un peu plate."
 swatch: ["#4A5A4E", "#7D8B91", "#E07A2E", "#2B2A2C", "#C9C6BD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dfe11464"}
 ---

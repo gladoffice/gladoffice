@@ -4,8 +4,6 @@ dimension: style
 name: "Baldosas hidráulicas de cemento"
 summary: "Baldosas de cemento mates con patrones de color prensados, dispuestas aquí en rosetas de cuatro piezas."
 swatch: ["#EDE6D8", "#2B2B2B", "#C8853F", "#A84E3A", "#5B7186"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29460279"}
 ---

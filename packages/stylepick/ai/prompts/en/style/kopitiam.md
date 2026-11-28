@@ -4,8 +4,6 @@ dimension: style
 name: "Kopitiam coffee shop"
 summary: "Marble-top tables, bentwood chairs, green-and-white floor tiles and worn mint walls in warm morning light."
 swatch: ["#EFE8D6", "#9CC5A8", "#2F5D46", "#7A4A2A", "#D9D4CC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

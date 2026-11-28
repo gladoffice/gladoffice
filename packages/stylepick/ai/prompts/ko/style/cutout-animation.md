@@ -4,8 +4,6 @@ dimension: style
 name: "컷아웃 애니메이션"
 summary: "관절로 연결한 종이 조각과 질감 있는 종이, 천을 벽돌색, 병녹색, 황토색으로 구성하고 민속적 기발함을 더해요."
 swatch: ["#D9C9A3", "#9C3D2E", "#4E6E58", "#C68A3A", "#2F2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0fb95b78"}
 ---

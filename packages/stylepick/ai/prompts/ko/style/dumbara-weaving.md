@@ -4,8 +4,6 @@ dimension: style
 name: "둠바라 직조"
 summary: "하나 잎 섬유로 손으로 짠 매트예요. 새, 코끼리, 마름모를 촘촘한 계단형 띠로 엮고 천연 베이지, 검정, 흙빛 빨강을 써요."
 swatch: ["#D8C49A", "#1E1A17", "#9A3B26", "#6E5A3C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dc6314ff"}
 ---

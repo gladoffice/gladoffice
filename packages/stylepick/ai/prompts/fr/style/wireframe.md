@@ -4,8 +4,6 @@ dimension: style
 name: "Fil de fer vectoriel"
 summary: "Des formes 3D dessinées seulement par leurs arêtes fines et lumineuses sur un écran presque noir, comme un ancien écran vectoriel."
 swatch: ["#05080A", "#39FF88", "#1C7A4A", "#0E2A1E"]
-winsBack: [glow, cyan-neon-on-black]
-finish: [matte]
 tier: short
 source: {"prompt":"403d1691"}
 ---

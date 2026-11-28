@@ -4,8 +4,6 @@ dimension: style
 name: "Briques émaillées banna’i"
 summary: "Des murs de brique beige où des briques émaillées turquoise et bleues forment de grands méandres en escalier qui suivent les assises."
 swatch: ["#C9A77C", "#1FA3A8", "#1D3B78", "#F1E7D3", "#8A6A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"44dc2814"}
 ---

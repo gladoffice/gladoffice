@@ -4,8 +4,6 @@ dimension: style
 name: "Zurag mongol"
 summary: "Un panorama de steppe vu d’un peu haut, semé de yourtes, de troupeaux et de scènes minuscules en couleurs minérales vives."
 swatch: ["#7FB3D5", "#6E9A4E", "#D9B26A", "#C0392B", "#F2EAD8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"15c22fa7"}
 ---

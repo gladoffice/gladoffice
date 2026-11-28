@@ -4,8 +4,6 @@ dimension: style
 name: "Transcendantalisme"
 summary: "Une petite cabane au bord d’un étang clair dans les bois d’automne, une chaise et un carnet ouvert au matin."
 swatch: ["#F1EBDD", "#C4692E", "#5E7A52", "#7D99A8", "#3B342C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94f8f457"}
 ---

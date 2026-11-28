@@ -4,8 +4,6 @@ dimension: style
 name: "Reparto"
 summary: "Un color de marca llamativo sobre blanco, bolsas cúbicas y paquetes en la puerta, y un mapa con una sola ruta de puntos."
 swatch: ["#FFFFFF", "#FFC400", "#1E1E1E", "#00A86B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"998cdbbd"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Patola, double ikat"
 summary: "Une soie en double ikat dont la chaîne et la trame teintes forment des grilles en escalier de petits éléphants, perroquets et fleurs."
 swatch: ["#9E1B22", "#1C1A1A", "#F3E9D6", "#E3A21A", "#2F6B3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"251179b0"}
 ---

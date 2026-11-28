@@ -4,8 +4,6 @@ dimension: style
 name: "Trencadís"
 summary: "Fragmentos de azulejos y vajilla rotos colocados en mortero blanco sobre superficies curvas, en azul vivo, amarillo, verde y rojo."
 swatch: ["#F4F0E6", "#2E7FC1", "#F2B51D", "#2E9E5B", "#D9472B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee8a6d7b"}
 ---

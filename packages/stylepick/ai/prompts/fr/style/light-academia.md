@@ -4,8 +4,6 @@ dimension: style
 name: "Light academia"
 summary: "Le versant lumineux de la dark academia : soleil du matin sur le lin, chêne clair, livres ouverts et fleurs séchées sous presse."
 swatch: ["#F4EEE2", "#E2D3B8", "#B9B79A", "#8A7A62", "#5E5446"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6138dea6"}
 ---

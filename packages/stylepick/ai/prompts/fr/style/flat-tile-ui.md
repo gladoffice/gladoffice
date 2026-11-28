@@ -4,8 +4,6 @@ dimension: style
 name: "Interface en tuiles plates"
 summary: "Des tuiles carrées et larges de couleur unie, bord à bord dans une grille serrée, icônes au trait blanc fin, sans ombre ni angle arrondi."
 swatch: ["#0078D7", "#00A300", "#E3008C", "#FFB900", "#1D1D1D"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"3c79ac71"}
 ---

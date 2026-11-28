@@ -4,8 +4,6 @@ dimension: style
 name: "漆絵"
 summary: "黒と朱の漆を重ね、研ぎ出して鏡のように磨き、卵殻のモザイクと金箔を添えます。"
 swatch: ["#120D0B", "#9E1B14", "#C9962F", "#EFE6D2", "#5B3A22"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"7db6d5d4"}
 ---

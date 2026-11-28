@@ -4,8 +4,6 @@ dimension: style
 name: "基科伊条纹布"
 summary: "海岸手织棉布：素色布面，边缘几组宽窄不一的条纹，两端捻成流苏。"
 swatch: ["#F4EFE3", "#2C6E9B", "#E07A5F", "#D9C29C", "#1E3D59"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fdfb0c3b"}
 ---

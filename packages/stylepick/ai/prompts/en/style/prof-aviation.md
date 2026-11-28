@@ -4,8 +4,6 @@ dimension: style
 name: "Aviation"
 summary: "Sky gradients, crisp white and navy, aircraft silhouettes and the precise type of airport wayfinding."
 swatch: ["#FFFFFF", "#0E2A4D", "#8FB8DE", "#C9D3DD", "#F2A900"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Gongbi de pincel fino"
 summary: "Contornos precisos de tinta rellenos con capas de colores minerales sobre seda, delicados y exactos."
 swatch: ["#EFE6D2", "#2F2A24", "#B5452B", "#3F7C6B", "#C9A45C"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"83604ef0"}
 ---

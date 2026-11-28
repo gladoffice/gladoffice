@@ -4,8 +4,6 @@ dimension: style
 name: "Dancheong"
 summary: "Ornamento arquitectónico pintado coreano: bandas simétricas de flores estilizadas en verde azulado, cinabrio y ocre, escalonadas de claro a oscuro."
 swatch: ["#2A8C7A", "#C8372D", "#E2A93B", "#23477A", "#F2EEE4"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"dd80c517"}
 ---

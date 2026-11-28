@@ -4,8 +4,6 @@ dimension: style
 name: "Diorama de juguetes"
 summary: "El motivo construido como miniatura de sobremesa con juguetes, madera pintada y plástico, fotografiado de cerca con poca profundidad de campo."
 swatch: ["#F3EEE6", "#2B2A28", "#E2574C", "#3D8FC7", "#F2C14E"]
-winsBack: [real-imagery]
-finish: [matte]
 tier: short
 source: {"prompt":"675e097c"}
 ---

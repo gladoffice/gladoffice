@@ -4,8 +4,6 @@ dimension: style
 name: "盲盒潮玩"
 summary: "把物件变成哑光软胶收藏手办，立在展台上、罩进亚克力盒，按柔光箱产品照来拍。"
 swatch: ["#F3EEE8", "#F6B7C4", "#9BD3E0", "#FFE08A", "#B9A7E6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"df371d3e"}
 ---

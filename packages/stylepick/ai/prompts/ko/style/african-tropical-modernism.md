@@ -4,8 +4,6 @@ dimension: style
 name: "아프리카 열대 모더니즘"
 summary: "독립 전후의 콘크리트 건물에 깊은 차양 격자, 투각 블록 벽, 넓은 돌출 지붕을 두고 강한 열대 빛을 비춰요."
 swatch: ["#E9E4DA", "#9C9A94", "#B8562F", "#5C9BC4", "#2F3A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"55364e10"}
 ---

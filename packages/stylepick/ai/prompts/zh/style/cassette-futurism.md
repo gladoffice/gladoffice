@@ -4,8 +4,6 @@ dimension: style
 name: "卡带未来主义"
 summary: "八十年代想象中的未来：米色控制台、绿色显像管屏幕、拨杆开关和磁带机。"
 swatch: ["#D8CFB8", "#8C8A80", "#3A3F3A", "#7CFF6B", "#F2A33A"]
-winsBack: [cyan-neon-on-black, mono-costume]
-finish: [matte]
 tier: short
 source: {"prompt":"5ce32f78"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Pixação"
 summary: "Invented nonletter strokes, long verticals, angular hooks and short crossbars, stacked in tall black rows up whole concrete tower facades."
 swatch: ["#1A1A1A", "#8C8C88", "#BDBAB3", "#4A4A48", "#D8D4CC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

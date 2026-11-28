@@ -4,8 +4,6 @@ dimension: style
 name: "Universalisme constructif"
 summary: "Une grille irrégulière de cases aux tons de terre, chacune avec un pictogramme simple : poisson, soleil, horloge, maison, ancre."
 swatch: ["#B88A4A", "#6B4A2E", "#1E1B18", "#E6DCC6", "#8C7A5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0a6b7141"}
 ---

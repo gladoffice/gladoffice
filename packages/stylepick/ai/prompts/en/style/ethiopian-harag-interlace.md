@@ -4,8 +4,6 @@ dimension: style
 name: "Ethiopian harag interlace"
 summary: "Painted ribbon interlace from manuscript borders: bands woven over and under in flat red, yellow, green and blue with black outlines."
 swatch: ["#EFE3C6", "#B3261E", "#E2B33C", "#2F7D4F", "#24448C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

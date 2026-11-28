@@ -4,8 +4,6 @@ dimension: style
 name: "코스믹 호러"
 summary: "병든 듯한 하늘의 거대하고 불가능한 형태, 덩굴손 같은 모양과 짓누르는 규모로 피 없이 불안을 만들어요."
 swatch: ["#0E1410", "#7FA36B", "#2D3B2E", "#C9D6A3", "#4B3A5C"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"0791011d"}
 ---

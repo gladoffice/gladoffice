@@ -4,8 +4,6 @@ dimension: style
 name: "Korhogo painted cloth"
 summary: "Undyed strip-woven cotton painted freehand with flat black-brown silhouettes of animals in rows, hatched fills and dotted borders."
 swatch: ["#E9DFC8", "#2A211B", "#6E4A2E", "#B39A74"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

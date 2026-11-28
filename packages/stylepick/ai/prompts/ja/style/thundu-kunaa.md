@@ -4,8 +4,6 @@ dimension: style
 name: "トゥンドゥ・クナーの敷物"
 summary: "染めたカヤツリグサの細い帯を緻密に織り、黒、金褐色、わら色で小さく正確な格子、ジグザグ、ひし形の帯を作ります。"
 swatch: ["#D9C59A", "#1C1B19", "#8C5A2B", "#B98A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"84dc5560"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "上海のカレンダーポスター"
 summary: "擦った木炭粉の柔らかな明暗にパステルの水彩を重ね、磁器のように滑らかにし、金のアール・デコの枠で囲みます。"
 swatch: ["#F3E6CF", "#E6A6A1", "#7FA99B", "#C9A35B", "#6B4A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3317cf77"}
 ---

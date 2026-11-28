@@ -4,8 +4,6 @@ dimension: style
 name: "ダーラナの民俗絵画"
 summary: "木に不透明な民俗色で描きます。赤橙の地、巻く葉の唐草、丸い花の群れ、単純な木彫り馬の形を使います。"
 swatch: ["#C8321E", "#F0E2C0", "#2F6B9A", "#3E8A4A", "#E8B23A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ad5fa80d"}
 ---

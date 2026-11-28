@@ -4,8 +4,6 @@ dimension: style
 name: "발채"
 summary: "먹 위에 부은 남동석의 파랑과 공작석의 초록이 부드럽게 번지고, 가는 먹선 몇 개가 형태를 잡아 줘요."
 swatch: ["#F3EEE2", "#1F4E8C", "#2E8B6E", "#15202A", "#C23B22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"91156796"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Impresionismo"
 summary: "Pinceladas fragmentadas y visibles, luz del sol al aire libre y sombras de color, pintadas del natural."
 swatch: ["#F5EFDC", "#3B5B8C", "#E7A84B", "#8DB36A", "#C97B8E"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"1a971332"}
 ---

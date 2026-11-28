@@ -4,8 +4,6 @@ dimension: style
 name: "パンダナスの葉の敷物編み"
 summary: "乾燥したパンダナスの平たい葉の帯を斜めに編み、マゼンタ、緑、黒の段状の山形模様をつくります。"
 swatch: ["#D9C08A", "#B5357A", "#2F6B3F", "#1E1A16", "#EADBB5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"946ee005"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "신판화"
 summary: "20세기 초 일본 목판화. 부드러운 그라데이션, 황혼, 비나 눈, 고요하고 정적인 분위기."
 swatch: ["#2B3A67", "#E39B5B", "#A9C3D9", "#F2F0EA", "#5E7A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b44398a2"}
 ---

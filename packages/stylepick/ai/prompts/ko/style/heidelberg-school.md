@@ -4,8 +4,6 @@ dimension: style
 name: "하이델베르크 화파"
 summary: "마른 풀과 유칼립투스 위의 뜨겁고 눈부신 야외 빛: 밝은 짚색, 라일락 그림자, 먼 푸른 안개."
 swatch: ["#E9D6A3", "#C9A56A", "#A8A7C9", "#6F8A7A", "#8FB2D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d48fce08"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "古巴半圆彩窗"
 summary: "门上半圆扇窗，木格放射分隔红、蓝、琥珀、绿玻璃，彩光落在白墙上。"
 swatch: ["#F4F1EA", "#C8312B", "#2C5DA8", "#E3A12B", "#3E8A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ef68b057"}
 ---

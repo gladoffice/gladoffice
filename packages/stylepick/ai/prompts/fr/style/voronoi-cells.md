@@ -4,8 +4,6 @@ dimension: style
 name: "Cellules de Voronoï"
 summary: "Le sujet découpé en cellules convexes irrégulières, petites sur les bords, grandes dans les zones calmes, chacune en aplat."
 swatch: ["#F2F0EB", "#264653", "#2A9D8F", "#E9C46A", "#E76F51"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"f5364d6a"}
 ---

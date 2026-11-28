@@ -4,8 +4,6 @@ dimension: style
 name: "フラットなアクリルポップ"
 summary: "鮮やかで不透明な平塗りを、テープで区切ったような鮮明な形にし、薄い筆の質感を残して混色しません。"
 swatch: ["#FF5A5F", "#FFC93C", "#2EC4B6", "#3A86FF", "#FDF6EC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c0ffd687"}
 ---

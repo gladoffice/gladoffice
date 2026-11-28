@@ -4,8 +4,6 @@ dimension: style
 name: "누보 레알리슴"
 summary: "상자에 빽빽하게 담은 같은 물건, 압축한 금속, 찢긴 거리 포스터 층처럼 실제 일상 사물을 재료로 써요."
 swatch: ["#C7C2B8", "#8A8F94", "#C23B2E", "#E3C94A", "#2D2D2D"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"4e8b00fa"}
 ---

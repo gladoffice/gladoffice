@@ -4,8 +4,6 @@ dimension: style
 name: "Yerevan tuff architecture"
 summary: "Pink and apricot volcanic stone facades with deep arches and shallow carved friezes under hard sun."
 swatch: ["#D9A08B", "#E8C2A0", "#9C5B4A", "#F3E6D8", "#5E6B73"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

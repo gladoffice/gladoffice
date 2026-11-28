@@ -4,8 +4,6 @@ dimension: style
 name: "Secesión vienesa"
 summary: "Pan de oro plano, dameros y espirales cuadradas en una retícula estricta, con grandes campos lisos junto a ornamentación densa."
 swatch: ["#F4EFE3", "#C9A13B", "#1E1E1E", "#6E7B5A", "#B8B2A3"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0c1b5fb1"}
 ---

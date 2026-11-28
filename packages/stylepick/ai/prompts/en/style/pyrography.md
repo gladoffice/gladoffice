@@ -4,8 +4,6 @@ dimension: style
 name: "Pyrography"
 summary: "Images burned into pale wood with a hot pen, browns from light toast to scorched black."
 swatch: ["#EBD9B8", "#C89B65", "#8A5A32", "#3B2416"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

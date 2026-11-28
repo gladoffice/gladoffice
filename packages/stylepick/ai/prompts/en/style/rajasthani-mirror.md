@@ -4,8 +4,6 @@ dimension: style
 name: "Rajasthani mirror work"
 summary: "Many small stitched mirrors ringed in bright thread on hot red, pink and orange cotton."
 swatch: ["#C8102E", "#E8457C", "#F28C28", "#F2C230", "#1B5E5A"]
-winsBack: [saturation-cap]
-finish: [matte, metallic]
 tier: short
 ---
 

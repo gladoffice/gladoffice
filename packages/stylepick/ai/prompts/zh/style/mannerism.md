@@ -4,8 +4,6 @@ dimension: style
 name: "风格主义"
 summary: "被拉长、扭转的形体挤在不真实的浅空间里，用酸涩的闪色画成，每道褶子都在变色。"
 swatch: ["#D86F8C", "#7FB3A3", "#E3C35A", "#4C5FA8", "#2A2630"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d66b0258"}
 ---

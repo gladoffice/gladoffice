@@ -4,8 +4,6 @@ dimension: style
 name: "特色刷りの新聞"
 summary: "安価な新聞のカラー別刷り。灰色の新聞用紙に黒と2色の特色をベタで刷り、わずかに版をずらします。"
 swatch: ["#E9E4D6", "#1E1D1B", "#D6402E", "#2C6FB0", "#F1C232"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"93353f21"}
 ---

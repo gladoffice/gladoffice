@@ -4,8 +4,6 @@ dimension: style
 name: "カーボンダストの医学イラスト"
 summary: "凹凸のある紙に炭素粉を刷毛で塗った柔らかなビロード調の灰色に、ペンで輪郭を整える、古典的な解剖図版の表現です。"
 swatch: ["#F4F2EE", "#2A2A2C", "#6E6E72", "#B9B8B5", "#B57C6E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c32c9725"}
 ---

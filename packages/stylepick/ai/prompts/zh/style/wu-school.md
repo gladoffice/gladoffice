@@ -4,8 +4,6 @@ dimension: style
 name: "吴门画派"
 summary: "细而干的笔线、浅绛和淡青绿，画文人园林与松林的高幅立轴。"
 swatch: ["#EFE6D2", "#C8A878", "#7E9C8A", "#4A4A42", "#9DB3B0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8ee8d9e3"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Opticien et lunetterie"
 summary: "Montures sur fond blanc ou teinté pâle, gros plans d’acétate et de charnières, reflets doux, rangées bien alignées."
 swatch: ["#FAFAF8", "#5A3A22", "#B8865B", "#1F2A30", "#A9D4D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fe9bf147"}
 ---

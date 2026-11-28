@@ -4,8 +4,6 @@ dimension: style
 name: "Caligrafía"
 summary: "La escritura como imagen: trazos seguros de tinta con plumilla ancha o pincel, ritmo de gruesos y finos, florituras y márgenes amplios."
 swatch: ["#F7F2E7", "#1B1A19", "#9E2B25", "#5B5348", "#C2A56B"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"da138eb0"}
 ---

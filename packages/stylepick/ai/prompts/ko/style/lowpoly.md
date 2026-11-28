@@ -4,8 +4,6 @@ dimension: style
 name: "로우 폴리"
 summary: "수백 개의 삼각형과 플랫 셰이딩으로 만든 각진 3D 형태를 부드러운 그라데이션 하늘 아래 배치해요."
 swatch: ["#F6D7C3", "#A9C6E8", "#5E8C6A", "#E59A6C", "#3C4F6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1a8a887e"}
 ---

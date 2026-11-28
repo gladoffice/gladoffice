@@ -4,8 +4,6 @@ dimension: style
 name: "フォトグラム"
 summary: "カメラを使わず、印画紙に置いた物が深い黒の上に白や灰色のシルエットを残すプリントです。"
 swatch: ["#141414", "#F2F0EA", "#9A9894", "#4A4947"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"98b03cc9"}
 ---

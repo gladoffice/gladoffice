@@ -4,8 +4,6 @@ dimension: style
 name: "アメリカのルミニズム"
 summary: "広大で霞んだ淡い金色の空の下に、鏡のように静かな水面を描き、筆跡を消して完全な静けさを表します。"
 swatch: ["#F3E6C4", "#E9C77E", "#BFC7C2", "#7F8C8A", "#3F4A4C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8a877be3"}
 ---

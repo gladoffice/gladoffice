@@ -4,8 +4,6 @@ dimension: style
 name: "Rayonism"
 summary: "Forms dissolved into crossing rays of coloured light: dense streaks of blue, yellow and orange on a dark ground."
 swatch: ["#1E2A3A", "#3C7DC4", "#E8C547", "#D9573A", "#6BB38A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

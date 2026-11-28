@@ -4,8 +4,6 @@ dimension: style
 name: "パンチニードルとタフティング"
 summary: "密なウールのループとカットパイルによる遊び心のある平面的な色形。色の間には刈り込んだ溝。"
 swatch: ["#F4EEE3", "#E86A4A", "#F2B84B", "#4F8A8B", "#2C2C3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0483aacc"}
 ---

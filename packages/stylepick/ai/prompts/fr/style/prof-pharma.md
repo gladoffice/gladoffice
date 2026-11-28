@@ -4,8 +4,6 @@ dimension: style
 name: "Pharmaceutique"
 summary: "Blanc et tons froids, abstraction moléculaire ou cellulaire, mises en page précises et cliniques."
 swatch: ["#FFFFFF", "#E9EEF2", "#1C4E80", "#3FA7B5", "#7A8793"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8843ef9e"}
 ---

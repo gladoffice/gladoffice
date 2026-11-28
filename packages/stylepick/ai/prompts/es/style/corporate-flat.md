@@ -4,8 +4,6 @@ dimension: style
 name: "Ilustración corporativa plana"
 summary: "Figuras planas sin contornos, con extremidades largas y flexibles y cabezas pequeñas, pocos accesorios y mucho blanco."
 swatch: ["#FFFFFF", "#4C6EF5", "#FF8A65", "#FFD166", "#2D3142"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"2bd8e8c9"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "오일 파스텔"
 summary: "흰 종이 위에 밝은 색의 두껍고 왁스 같은 획을 서로 문질러 섞고, 긁어 낸 선과 대담하고 단순한 형태를 더해요."
 swatch: ["#F7F4EE", "#E6392F", "#F5B700", "#1F7A8C", "#2E2A6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5b7652b6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ハードボイルド探偵小説"
 summary: "雨に濡れた夜の街、看板の反射、ブラインドの影を、20世紀半ばのペーパーバック表紙のように描きます。"
 swatch: ["#14161C", "#2E3A4A", "#B8323A", "#E3B04B", "#D8D2C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6a2ff8b7"}
 ---

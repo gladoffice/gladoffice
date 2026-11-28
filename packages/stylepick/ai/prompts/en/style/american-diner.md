@@ -4,8 +4,6 @@ dimension: style
 name: "American diner"
 summary: "Chrome, red vinyl booths, checkerboard floors and mint counters under bright 1950s ceiling light."
 swatch: ["#F4F1EA", "#C8102E", "#A8DCC8", "#1A1A1A", "#C0C4C8"]
-winsBack: []
-finish: [chrome]
 tier: short
 ---
 

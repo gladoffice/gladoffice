@@ -4,8 +4,6 @@ dimension: style
 name: "Javanese batik"
 summary: "Wax-resist cotton drawn with a fine spouted tool: diagonal parang bands and small flowers in indigo, soga brown and cream."
 swatch: ["#F0E6D2", "#1F2E4D", "#7A4A26", "#B98A55", "#2B1D14"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

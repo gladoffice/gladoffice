@@ -4,8 +4,6 @@ dimension: style
 name: "Roman cyberpunk"
 summary: "Une chambre louée exiguë à l’aube grise au-dessus d’une mégapole : câbles emmêlés, matériel d’occasion, un écran bon marché."
 swatch: ["#1A1C1E", "#2B3033", "#5E6B63", "#A7B0A8", "#C46A2D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"49a4a02e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "호주 해안"
 summary: "햇볕에 바랜 나무, 유칼립투스 세이지, 강렬하고 맑은 파란 하늘을 단단하고 밝은 한낮 빛 아래 보여 줘요."
 swatch: ["#F5F0E6", "#D9CBB0", "#7E9C88", "#3E8EC4", "#E8A87C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6e7e8d7b"}
 ---

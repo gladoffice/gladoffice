@@ -4,8 +4,6 @@ dimension: style
 name: "Recrutement"
 summary: "Une couleur saturée, de grands titres directs et des offres bien étiquetées ; chaque écran finit sur une étape suivante évidente."
 swatch: ["#F7F7F5", "#2D5BFF", "#FFC93C", "#14171F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"42a5b21b"}
 ---

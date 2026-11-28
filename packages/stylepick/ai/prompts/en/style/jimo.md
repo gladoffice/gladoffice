@@ -4,8 +4,6 @@ dimension: style
 name: "Accumulated ink"
 summary: "Layer on layer of ink dots and broken strokes until forms are nearly black, lit by tiny glints of bare paper."
 swatch: ["#E9E2D2", "#0F0E0C", "#3A3833", "#8A6A3C", "#2C3E50"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "フラットベクター"
 summary: "単純化した幾何学形を使い、輪郭線やグラデーションを付けず、5色と穏やかな余白で構成します。"
 swatch: ["#F7F5F0", "#22313F", "#E4572E", "#29A19C", "#F3A712"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"809a2243"}
 ---

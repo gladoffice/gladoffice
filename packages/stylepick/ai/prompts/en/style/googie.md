@@ -4,8 +4,6 @@ dimension: style
 name: "Googie architecture"
 summary: "Roadside buildings with upswept roofs, boomerang pylons and starburst signs in turquoise and coral under a hard blue sky."
 swatch: ["#3FB8AF", "#F26B5B", "#F7F3E8", "#F2B134", "#2E4A62"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

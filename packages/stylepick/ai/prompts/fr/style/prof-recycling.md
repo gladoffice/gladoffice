@@ -4,8 +4,6 @@ dimension: style
 name: "Environnement et recyclage"
 summary: "Vert feuille et tons de terre sur papier recyclé, gros plans de matières triées, schémas circulaires et une couleur fixe par flux."
 swatch: ["#EEEBE0", "#3F8F4F", "#A7C957", "#7A5C3E", "#2E4B5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9b33ffe5"}
 ---

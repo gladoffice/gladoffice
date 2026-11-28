@@ -4,8 +4,6 @@ dimension: style
 name: "Ndebele-inspired painting"
 summary: "Thick black outlines dividing a white wall into stepped geometric fields, filled with flat bright colour."
 swatch: ["#1A1A1A", "#F5F3EC", "#F2B90F", "#D2342B", "#2B6CB0"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 ---
 

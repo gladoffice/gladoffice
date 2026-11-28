@@ -4,8 +4,6 @@ dimension: style
 name: "アイルランド文芸復興"
 summary: "風にさらされた大西洋の島に、空積みの石壁、茅葺きの家、泥炭湿地、低い雲、砂利浜の舟を描きます。"
 swatch: ["#D9DCD3", "#6F8462", "#5A4A3A", "#3C4A55", "#C4B48E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"81e8247e"}
 ---

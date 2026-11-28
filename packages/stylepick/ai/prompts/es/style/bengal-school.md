@@ -4,8 +4,6 @@ dimension: style
 name: "Escuela de Bengala"
 summary: "Capas de aguadas suaves sobre papel que disuelven los contornos en un tono apagado y brumoso de ocre, salvia y rojo tierra."
 swatch: ["#EFE6D2", "#C9A66B", "#8A9A7B", "#B5684A", "#6F5B4B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b10f75f7"}
 ---

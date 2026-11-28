@@ -4,8 +4,6 @@ dimension: style
 name: "海派の金石画風"
 summary: "刻まれた石のように縁がかすれた太く鈍い筆致。濃い黒墨に鮮やかな朱を隣り合わせます。"
 swatch: ["#F1E8D4", "#1A1714", "#C8321E", "#A8243F", "#D9A53A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"70961404"}
 ---

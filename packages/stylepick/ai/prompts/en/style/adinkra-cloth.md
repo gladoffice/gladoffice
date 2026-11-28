@@ -4,8 +4,6 @@ dimension: style
 name: "Adinkra stamped cloth"
 summary: "Plain cotton ruled into squares by combed black bands, each square stamped over and over with one motif."
 swatch: ["#EDE3CF", "#1E1A17", "#8A6A3E", "#B23A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

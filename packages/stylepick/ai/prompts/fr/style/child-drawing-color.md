@@ -4,8 +4,6 @@ dimension: style
 name: "Dessin d’enfant aux craies grasses"
 summary: "Un dessin d’enfant aux craies grasses et aux feutres : gribouillis appuyés qui débordent, bande de ciel bleu en haut, couleurs vives au hasard."
 swatch: ["#FFFFFF", "#2F6FE0", "#F2C200", "#E8432E", "#3BAA45"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"5b13e5a1"}
 ---

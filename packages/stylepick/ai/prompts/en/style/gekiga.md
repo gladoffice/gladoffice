@@ -4,8 +4,6 @@ dimension: style
 name: "Gekiga"
 summary: "Dramatic 1960s–70s comics in heavy black ink: realistic proportions, rough brush shading, gritty night streets and cinematic angles."
 swatch: ["#F0EBE0", "#141414", "#5C5C5C", "#A8A39A", "#8A2A22"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

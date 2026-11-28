@@ -4,8 +4,6 @@ dimension: style
 name: "켈트 매듭무늬"
 summary: "끝없는 매듭 띠를 위아래로 엮고 나선과 길쭉한 동물을 함께 패널 안에 배치해요."
 swatch: ["#EDE3CC", "#2F5A3E", "#A33A2B", "#C5A045", "#1F1A16"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"056e7150"}
 ---

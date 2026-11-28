@@ -4,8 +4,6 @@ dimension: style
 name: "おとぎ話"
 summary: "古い絵本の一ページとして、ペンと水彩で暗い森の縁、小さな家、蔓の縁取りを描きます。"
 swatch: ["#F4EBD9", "#3E5C3A", "#B23A3A", "#2F3E66", "#D8B45A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ef22453d"}
 ---

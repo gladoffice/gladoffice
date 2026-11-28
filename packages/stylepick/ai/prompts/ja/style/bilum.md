@@ -4,8 +4,6 @@ dimension: style
 name: "ビルムの網袋"
 summary: "鮮やかな糸をループ状に連ねた袋。縞、ジグザグ、菱形の帯が並び、近くでは伸縮する網目が見えます。"
 swatch: ["#C8262E", "#F2C230", "#1F7A3D", "#1B1B1B", "#2B5DA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"32a6548f"}
 ---

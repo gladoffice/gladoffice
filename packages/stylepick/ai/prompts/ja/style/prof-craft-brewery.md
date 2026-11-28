@@ -4,8 +4,6 @@ dimension: style
 name: "クラフトビール醸造所"
 summary: "少数のシルクスクリーン色による大胆なイラストラベル、ビールごとに異なるキャラクター、太い手描き文字を共通のレイアウトでまとめます。"
 swatch: ["#F4EBD9", "#E2A12B", "#2D6A4F", "#C8442D", "#1E2A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9a8f985c"}
 ---

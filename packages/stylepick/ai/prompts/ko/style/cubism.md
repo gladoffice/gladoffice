@@ -4,8 +4,6 @@ dimension: style
 name: "입체주의"
 summary: "사물을 여러 각도에서 동시에 본 듯 겹치는 면으로 나누고 차분한 황토색과 회색으로 표현해요."
 swatch: ["#E9E1D0", "#2E2A26", "#A47E4E", "#7D7A70", "#5B6E6A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"ee7d68bb"}
 ---

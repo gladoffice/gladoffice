@@ -4,8 +4,6 @@ dimension: style
 name: "ミクストメディア・コラージュ"
 summary: "破いた紙、網点のある切れ端、絵の具の跡、テープを、少しずつ角度を付けて手で重ねます。"
 swatch: ["#F1EADF", "#262626", "#D9502F", "#3C6E91", "#E9C46A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"dcf6b333"}
 ---

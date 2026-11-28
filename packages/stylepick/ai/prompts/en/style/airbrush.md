@@ -4,8 +4,6 @@ dimension: style
 name: "Airbrush illustration"
 summary: "Ultra-smooth sprayed gradients, chrome reflections and small star glints on glossy, idealised forms."
 swatch: ["#1B1F4B", "#E2558C", "#F6A04D", "#7FD1E8", "#D9DDE3"]
-winsBack: []
-finish: [gradient, chrome]
 tier: short
 ---
 

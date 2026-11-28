@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture lettrée chinoise"
 summary: "Encre au pinceau sec sur papier brut : un rocher, un bambou ou un prunier, peu de valeurs, plus de la moitié laissée vide."
 swatch: ["#F1EAD8", "#2B2B2B", "#7A7A72", "#B9B2A0", "#A33B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4f07e6dd"}
 ---

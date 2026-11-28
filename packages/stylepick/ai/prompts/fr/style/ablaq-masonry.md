@@ -4,8 +4,6 @@ dimension: style
 name: "Appareil ablaq"
 summary: "Murs et arcs en assises alternées de calcaire clair et de basalte sombre, claveaux bicolores emboîtés."
 swatch: ["#E9DFC9", "#2B2A28", "#B7643F", "#C9B28F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ffbd8985"}
 ---

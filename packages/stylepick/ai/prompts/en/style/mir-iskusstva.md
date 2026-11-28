@@ -4,8 +4,6 @@ dimension: style
 name: "World of Art"
 summary: "Nostalgic, stage-like park scenes: black silhouettes against gouache dusk skies, fine ink ornament, muted rose and gold."
 swatch: ["#2A2A33", "#C9877F", "#C9A55A", "#5E6A7A", "#EFE4D0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

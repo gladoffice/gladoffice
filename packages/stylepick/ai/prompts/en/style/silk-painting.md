@@ -4,8 +4,6 @@ dimension: style
 name: "Gutta silk painting"
 summary: "Luminous dyes on stretched white silk, held inside thin resist outlines and blending softly within each shape."
 swatch: ["#F8F6F2", "#D63C6B", "#2E7FC0", "#F2B544", "#4FA36B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

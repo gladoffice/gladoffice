@@ -4,8 +4,6 @@ dimension: style
 name: "基克拉泽斯白屋"
 summary: "边角圆润的方块白灰屋沿坡堆叠，蓝门蓝窗，烈日下淡蓝色的影子。"
 swatch: ["#FBFBF8", "#1F4FA3", "#D8D2C4", "#7FB2D9", "#C6623A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4662a317"}
 ---

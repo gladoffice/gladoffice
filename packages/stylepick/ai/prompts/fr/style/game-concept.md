@@ -4,8 +4,6 @@ dimension: style
 name: "Concept art de jeu vidéo"
 summary: "Touche numérique libre et sûre, profondeur par perspective atmosphérique et lumière dramatique."
 swatch: ["#2B2F36", "#6C7A89", "#C98B4F", "#E8D8B8", "#3E5C4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3fdf12e4"}
 ---

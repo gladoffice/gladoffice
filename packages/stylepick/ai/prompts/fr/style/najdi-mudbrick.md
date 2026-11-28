@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture de terre du Najd"
 summary: "Murs de terre ocre à merlons et évents triangulaires, portes de bois peintes de triangles vifs."
 swatch: ["#C49A6C", "#9A7048", "#E3CDA8", "#2F6E8E", "#7B2E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c3e7c3a7"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ヴィンテージ・ハロウィン"
 summary: "20世紀中頃の紙のパーティー飾りです。古びた厚紙に、型抜きのカボチャ、黒猫、コウモリ、月をオレンジと黒のベタ色で表します。"
 swatch: ["#E8741E", "#141414", "#F1E3C2", "#6B3E8E", "#A8B04A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8273365e"}
 ---

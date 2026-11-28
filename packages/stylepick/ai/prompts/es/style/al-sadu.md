@@ -4,8 +4,6 @@ dimension: style
 name: "Tejido Al Sadu"
 summary: "Lana beduina de efecto urdimbre en bandas estrechas de triángulos y rombos, en rojo, negro, blanco y naranja."
 swatch: ["#9E2B25", "#1E1A18", "#EEE7DA", "#D9792E", "#6A4A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"be126a00"}
 ---

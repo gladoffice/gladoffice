@@ -4,8 +4,6 @@ dimension: style
 name: "Imagen deep-fried"
 summary: "Imagen arruinada por reenvíos y recompresiones: colores sobresaturados y empastados, bloques JPEG, bordes verdosos, halos de enfoque y destellos de lente sueltos."
 swatch: ["#FF3B00", "#FFD400", "#18C21A", "#FF1FA8", "#2A1606"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"d25126ce"}
 ---

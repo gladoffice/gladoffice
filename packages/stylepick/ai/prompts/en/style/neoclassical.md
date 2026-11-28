@@ -4,8 +4,6 @@ dimension: style
 name: "Neoclassicism"
 summary: "Crisp contours, a frieze-like arrangement and cool marble light in stone white and grey with one sober red or blue."
 swatch: ["#EDE8DE", "#8C8A84", "#8E2F2A", "#2F4A6B", "#3B332B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

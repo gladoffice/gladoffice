@@ -4,8 +4,6 @@ dimension: style
 name: "北欧ノワール"
 summary: "青い薄暮の雪の海岸に孤立する木造の家。明かりのついた窓一つと、濡れたアスファルトを照らすナトリウム灯。"
 swatch: ["#1E2830", "#4A5A66", "#9AA7B0", "#E4E8EA", "#C98A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"08398d00"}
 ---

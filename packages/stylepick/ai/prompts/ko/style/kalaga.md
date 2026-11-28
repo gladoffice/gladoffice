@@ -4,8 +4,6 @@ dimension: style
 name: "미얀마 칼라가 태피스트리"
 summary: "검은 벨벳 위에 도톰하게 솟은 형태를 금속실로 두르고 스팽글과 유리구슬로 덮은 표현."
 swatch: ["#141212", "#7A1420", "#D4AF4A", "#C9CCD1", "#2F6E5A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"680ad813"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Croquis au stylo bille"
 summary: "Un seul bille bleu sur cahier ligné : hachures croisées serrées, traces de pression, pâtés et gribouillis en marge."
 swatch: ["#F7F5EE", "#B8CFE6", "#E58A8A", "#1F3A93", "#0F1E57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"24881811"}
 ---

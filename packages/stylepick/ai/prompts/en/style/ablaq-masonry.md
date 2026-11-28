@@ -4,8 +4,6 @@ dimension: style
 name: "Ablaq striped masonry"
 summary: "Walls and arches in alternating courses of pale limestone and dark basalt, with interlocking two-colour voussoirs."
 swatch: ["#E9DFC9", "#2B2A28", "#B7643F", "#C9B28F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

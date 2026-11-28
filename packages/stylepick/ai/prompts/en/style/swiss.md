@@ -4,8 +4,6 @@ dimension: style
 name: "Swiss International Style"
 summary: "A strict grid, asymmetric balance, photography cut into blocks and cool restraint."
 swatch: ["#F5F5F2", "#111111", "#E1251B", "#8A8A8A"]
-winsBack: [section-numbers]
-finish: [matte]
 tier: full
 ---
 

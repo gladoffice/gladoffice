@@ -4,8 +4,6 @@ dimension: style
 name: "Contre-jour à l’heure dorée"
 summary: "Le soleil bas derrière le sujet : brume chaude, liseré lumineux et longues ombres vers l’objectif."
 swatch: ["#F6C77A", "#E39A4B", "#B4673A", "#5B4636", "#F8E6C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"62a934c0"}
 ---

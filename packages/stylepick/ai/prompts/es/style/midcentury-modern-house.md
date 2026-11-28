@@ -4,8 +4,6 @@ dimension: style
 name: "Casa moderna de mediados de siglo"
 summary: "Un pabellón bajo de pilares y vigas con cubierta plana, paredes de vidrio, paneles de nogal y muebles mostaza y oliva bajo un sol fuerte."
 swatch: ["#D9A43B", "#7A7A3A", "#8B5A34", "#F2EBDD", "#3F6A75"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e745b8b6"}
 ---

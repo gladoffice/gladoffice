@@ -4,8 +4,6 @@ dimension: style
 name: "Casas de chapa ondulada pintada de Valparaíso"
 summary: "Casas de chapa ondulada apiladas en las empinadas colinas portuarias de Valparaíso, cada una de un color saturado distinto y conectadas por escaleras y funiculares."
 swatch: ["#D23A2E", "#2753A6", "#E3B23C", "#3C8D5A", "#E9E6DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8ff2cf6"}
 ---

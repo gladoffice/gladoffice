@@ -4,8 +4,6 @@ dimension: style
 name: "布宜诺斯艾利斯装饰花线"
 summary: "布宜诺斯艾利斯的招牌装饰：黑底上卷曲的莨苕叶、飘带和花朵，亮色带晕染。"
 swatch: ["#111111", "#D7263D", "#F4D35E", "#1B998B", "#8EC5E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9e9f4974"}
 ---

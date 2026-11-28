@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura sobre papel amate"
 summary: "Aves y flores de colores vivos contorneadas en negro sobre papel de corteza marrón y rugoso, con una cenefa simétrica y hojas en cada hueco."
 swatch: ["#8A6A4A", "#1C1A17", "#F2C230", "#E8417A", "#2FA35A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e71f3c8c"}
 ---

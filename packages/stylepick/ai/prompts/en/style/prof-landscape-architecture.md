@@ -4,8 +4,6 @@ dimension: style
 name: "Landscape architecture"
 summary: "Aerial views, eye-level photographs through planting and softly hatched site plans, in the greens, stones and earths of the site."
 swatch: ["#F1EFE6", "#5E7F4E", "#A5B58A", "#8C7A62", "#4C6E7A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

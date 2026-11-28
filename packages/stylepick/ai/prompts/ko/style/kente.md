@@ -4,8 +4,6 @@ dimension: style
 name: "켄테풍 직조"
 summary: "좁은 직조 띠를 나란히 꿰매고 색 블록을 엇갈리게 해 금색, 초록, 빨강, 검정의 체커보드를 만드는 표현."
 swatch: ["#E5B226", "#1F7A3D", "#C0272D", "#1B1B1B", "#2A4E9B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f009e1f2"}
 ---

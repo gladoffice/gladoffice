@@ -4,8 +4,6 @@ dimension: style
 name: "Cartel de cine pintado a mano"
 summary: "Cartel de cine brillante pintado a mano: collage de escenas dramáticas a distintas escalas, iluminadas en rojo intenso y azul profundo."
 swatch: ["#D62828", "#F28C28", "#1D3557", "#F6D743", "#141414"]
-winsBack: []
-finish: [matte, gradient]
 tier: short
 source: {"prompt":"8a209ac5"}
 ---

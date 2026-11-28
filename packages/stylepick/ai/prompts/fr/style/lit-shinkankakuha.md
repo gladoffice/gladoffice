@@ -4,8 +4,6 @@ dimension: style
 name: "Shinkankakuha (Néo-sensationnisme)"
 summary: "Le Tokyo des années 1920, tramways et panneaux lumineux sans lettres découpés en bandes de montage, gros plans sensoriels."
 swatch: ["#D9D7D0", "#7C7F84", "#1F2124", "#D4E04A", "#B23A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a098dc24"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Revista"
 summary: "Una gran cabecera sobre una imagen de portada a sangre, dobles páginas con grandes citas destacadas y un ritmo constante de espacios blancos."
 swatch: ["#FAF7F2", "#111111", "#E0352B", "#B9B1A6"]
-winsBack: [pagination-labels]
-finish: [matte]
 tier: short
 source: {"prompt":"1d45a626"}
 ---

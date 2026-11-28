@@ -4,8 +4,6 @@ dimension: style
 name: "西非照相馆肖像"
 summary: "方画幅黑白人像，正面端坐，背后是花纹张扬的布幕，柔和日光，细腻颗粒。"
 swatch: ["#F1EEE8", "#9A968F", "#4A4744", "#141414"]
-winsBack: [pure-black]
-finish: [matte]
 tier: short
 source: {"prompt":"cec443bb"}
 ---

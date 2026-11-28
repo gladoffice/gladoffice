@@ -4,8 +4,6 @@ dimension: style
 name: "オーストラリアのモダニズム・テキスタイルプリント"
 summary: "ミッドセンチュリーの手刷りリネンです。在来の花、ユーカリの葉、種莢を、土色の平坦なインク2〜3色で刷ります。"
 swatch: ["#EDE3D0", "#B4702F", "#4F6B4A", "#2E2B28", "#C9A24B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"00baf7d3"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "디젤펑크"
 summary: "1930~40년대의 무거운 리벳 기계를 세피아, 건메탈과 연기 속에서 아래로부터 올려다봐요."
 swatch: ["#3A3A36", "#8A8578", "#B07A3C", "#D8C9A3", "#5B2E22"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"8eaf9e75"}
 ---

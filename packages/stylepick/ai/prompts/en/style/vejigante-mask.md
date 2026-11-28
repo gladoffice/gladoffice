@@ -4,8 +4,6 @@ dimension: style
 name: "Vejigante carnival masks"
 summary: "Papier-mâché carnival masks bristling with horns, painted in red, yellow, black and green dots and stripes."
 swatch: ["#E02A2A", "#F6CE1F", "#141414", "#2A9D4B", "#F5F2EA"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Ala-kiyiz felt"
 summary: "Thick pressed wool felt with coloured wool laid in and felted into soft-edged spirals and horn scrolls, outlines blurred."
 swatch: ["#F0E6D2", "#A8322D", "#D9A23A", "#6B4A32", "#2F3A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

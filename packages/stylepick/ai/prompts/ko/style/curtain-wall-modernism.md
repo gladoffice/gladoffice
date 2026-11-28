@@ -4,8 +4,6 @@ dimension: style
 name: "유리 커튼월 모더니즘"
 summary: "텅 빈 석재 광장 위에 착색 유리와 가는 강철 멀리언으로 된 판상 타워를 세우고 같은 격자를 꼭대기까지 반복해요."
 swatch: ["#2B2621", "#6E5A43", "#8C9196", "#D9D4C8", "#4F6470"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aae8cd4f"}
 ---

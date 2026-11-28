@@ -4,8 +4,6 @@ dimension: style
 name: "Mixed-media collage"
 summary: "Torn paper, halftone scraps, paint marks and tape, layered at slight angles by hand."
 swatch: ["#F1EADF", "#262626", "#D9502F", "#3C6E91", "#E9C46A"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

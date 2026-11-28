@@ -4,8 +4,6 @@ dimension: style
 name: "Shaker design"
 summary: "Plain cherry and pine furniture, chairs hung on a peg rail, oval bentwood boxes and milk-paint colours on whitewashed walls."
 swatch: ["#B5643C", "#F1EADB", "#4C6A8A", "#8E2F25", "#D9C7A0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "哥特小说"
 summary: "夜里的破败庄园、一扇亮着烛光的窗、旧铜版插画般的阴影。"
 swatch: ["#1B1A1F", "#3B3540", "#8C7B6B", "#D9C9A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5d7e9bd0"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Oil pastel"
 summary: "Thick, waxy strokes of bright colour smeared together on white paper, with scratched lines and bold, simple shapes."
 swatch: ["#F7F4EE", "#E6392F", "#F5B700", "#1F7A8C", "#2E2A6B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

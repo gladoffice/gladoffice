@@ -4,8 +4,6 @@ dimension: style
 name: "フラットタイルUI"
 summary: "単色の正方形と横長のタイルを隙間の少ないグリッドで敷き詰めます。細い白線のアイコンを使い、影も角丸も付けません。"
 swatch: ["#0078D7", "#00A300", "#E3008C", "#FFB900", "#1D1D1D"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"3c79ac71"}
 ---

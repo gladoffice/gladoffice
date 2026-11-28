@@ -4,8 +4,6 @@ dimension: style
 name: "자수"
 summary: "리넨 위에 면사와 견사로 손바느질해요. 새틴 스티치 면, 프렌치 노트, 약간 우는 천이 특징이에요."
 swatch: ["#EDE6D8", "#B5473A", "#3F6B5A", "#D9A441", "#2E3A59"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2ff01d56"}
 ---

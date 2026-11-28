@@ -4,8 +4,6 @@ dimension: style
 name: "Diapositive couleur"
 summary: "Une diapositive aux couleurs denses : primaires saturées, ombres profondes et grain fin."
 swatch: ["#C8202A", "#1F4E9A", "#E8B723", "#14171C", "#F1EEE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"87ed25d1"}
 ---

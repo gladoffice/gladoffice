@@ -4,8 +4,6 @@ dimension: style
 name: "Híbrido de cómic y 3D"
 summary: "Escenas 3D de apariencia impresa: puntos de semitono y rayado en las sombras, colores desregistrados, contornos y efectos entintados a mano."
 swatch: ["#1B1E3C", "#F2385A", "#F5D442", "#3ED6E8", "#F2F2F2"]
-winsBack: []
-finish: [matte, fluorescent]
 tier: short
 source: {"prompt":"b23f9837"}
 ---

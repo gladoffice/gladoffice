@@ -4,8 +4,6 @@ dimension: style
 name: "Developer tools"
 summary: "Dark themes, real code blocks and terminal motifs, with monospace kept for code and nothing else."
 swatch: ["#0F1115", "#1B1F27", "#E6E8EB", "#7EE787", "#8B949E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

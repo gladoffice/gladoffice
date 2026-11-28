@@ -4,8 +4,6 @@ dimension: style
 name: "俳句"
 summary: "広い静けさの中に、蛙、蝉、門の霜など季節の小さな細部を一つ置き、紙の余白を多く残します。"
 swatch: ["#F3EFE6", "#2E2E2C", "#9A9A92", "#B5654A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc9021ad"}
 ---

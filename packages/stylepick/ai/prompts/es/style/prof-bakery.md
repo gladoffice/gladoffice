@@ -4,8 +4,6 @@ dimension: style
 name: "Panadería"
 summary: "Tonos crema y pastel, texturas de harina, cortezas doradas y pequeños toques dibujados a mano."
 swatch: ["#FBF3E6", "#E9C7A6", "#B7743A", "#5A3B26", "#F2D9D3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"295fb160"}
 ---

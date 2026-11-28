@@ -4,8 +4,6 @@ dimension: style
 name: "Vóxel"
 summary: "Una escena construida con pequeños cubos uniformes, con oclusión ambiental suave y vista desde una cámara isométrica."
 swatch: ["#EAF2F8", "#7BBF6A", "#C9A26B", "#5B8FD9", "#4A4E5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"763290b7"}
 ---

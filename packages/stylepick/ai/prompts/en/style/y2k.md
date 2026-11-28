@@ -4,8 +4,6 @@ dimension: style
 name: "Y2K chrome"
 summary: "Liquid chrome, pearly iridescent gradients and glossy translucent bubbles, rendered like early-2000s 3D."
 swatch: ["#E9EEF5", "#B9C6D8", "#C8B6F0", "#F4B6D6", "#7FD3F5"]
-winsBack: [ai-purple, glow]
-finish: [chrome, iridescent]
 tier: short
 ---
 

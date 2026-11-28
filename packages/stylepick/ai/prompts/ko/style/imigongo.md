@@ -4,8 +4,6 @@ dimension: style
 name: "이미공고"
 summary: "나선, 지그재그, 겹친 마름모가 솟아오른 기하학적 부조 패널에 무광 검정, 흰색, 녹슨 적갈색, 황토색을 칠한 표현."
 swatch: ["#141414", "#F3EFE6", "#9E3B22", "#C98B3A", "#6B5E52"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2de4750c"}
 ---

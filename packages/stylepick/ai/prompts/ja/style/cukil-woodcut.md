@@ -4,8 +4,6 @@ dimension: style
 name: "インドネシアのチュキル木版画"
 summary: "合板を手で彫り、クラフト紙や布に黒一色で刷ります。粗い彫り跡、密集した場面、赤のアクセント1つを見せます。"
 swatch: ["#151413", "#C9A97A", "#B5281F", "#E8C33A", "#EFE6D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f97ddebc"}
 ---

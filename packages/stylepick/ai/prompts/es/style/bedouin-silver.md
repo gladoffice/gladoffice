@@ -4,8 +4,6 @@ dimension: style
 name: "Plata beduina de Arabia"
 summary: "Brazaletes y pendientes pesados de plata oxidada con granulado, filigrana y cascabeles colgantes, engastados con coral, cornalina y turquesa."
 swatch: ["#BFC2C4", "#4B4D50", "#C6463A", "#B5552B", "#3A9C9A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"ee1ed3a2"}
 ---

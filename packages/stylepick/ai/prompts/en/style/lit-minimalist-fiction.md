@@ -4,8 +4,6 @@ dimension: style
 name: "Minimalist fiction"
 summary: "Ordinary kitchens and parking lots in plain daylight, with nothing extra in the frame."
 swatch: ["#ECEAE4", "#5B6066", "#A9B0B5", "#C7A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "羽根ペンとビストルの淡彩"
 summary: "クリーム色の紙に茶色の羽根ペンで素早く線を引き、同じインクの透明な淡彩を広げ、明部は紙を残します。"
 swatch: ["#EFE4CC", "#6B4423", "#9C6B3F", "#C9A57A", "#3A2615"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6b9dc110"}
 ---

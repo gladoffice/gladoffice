@@ -4,8 +4,6 @@ dimension: style
 name: "Ethiopian woven borders"
 summary: "Fine, gauzy white handwoven cotton with one narrow border of tightly woven geometric colour."
 swatch: ["#FAF8F2", "#D9B23A", "#2E7D4F", "#B8323A", "#2C4F9E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Grocery retail"
 summary: "Bright produce colours, clear price tags and friendly bold type that make a weekly shop easy to scan."
 swatch: ["#FFFFFF", "#1E7B3A", "#F2C200", "#E2412B", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

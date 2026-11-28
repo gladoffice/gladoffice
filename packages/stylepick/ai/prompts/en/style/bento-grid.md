@@ -4,8 +4,6 @@ dimension: style
 name: "Bento grid"
 summary: "A mosaic of rounded tiles in mixed sizes on a light grey canvas, each tile carrying one idea, with even gutters."
 swatch: ["#F2F2F0", "#FFFFFF", "#1C1C1E", "#8E8E93", "#FF6A3D"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura senegalesa sobre el reverso del vidrio"
 summary: "Colores vivos planos pintados detrás del vidrio, contornos negros gruesos y animadas escenas cotidianas vistas a través de una superficie brillante."
 swatch: ["#F4D35E", "#2E86AB", "#E4572E", "#1B1B1B", "#76B041"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a3b51c11"}
 ---

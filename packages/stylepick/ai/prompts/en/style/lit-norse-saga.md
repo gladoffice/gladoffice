@@ -4,8 +4,6 @@ dimension: style
 name: "Norse sagas"
 summary: "Fjords under a low storm sky, a longship on the shingle, turf roofs and carved wood: cold, spare and plain."
 swatch: ["#2C3338", "#5F6F73", "#A39A88", "#8A4B2F", "#D9D4C7"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

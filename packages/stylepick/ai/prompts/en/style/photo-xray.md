@@ -4,8 +4,6 @@ dimension: style
 name: "X-ray radiograph"
 summary: "Translucent white structure on black: the inside of things revealed, the densest parts brightest."
 swatch: ["#0C0F12", "#3E4A52", "#9FB0BA", "#E8EEF2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Sculpture en papier blanc"
 summary: "Du papier blanc rainé, galbé et plié en bas-relief, que seule la lumière rasante dessine."
 swatch: ["#FAFAF7", "#E9E7E1", "#C9C6BE", "#8F8C86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee5e0098"}
 ---

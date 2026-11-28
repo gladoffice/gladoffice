@@ -4,8 +4,6 @@ dimension: style
 name: "Orfèvrerie rioplatense"
 summary: "Argent repoussé et ciselé sur calebasses à maté, boucles, fourreaux et étriers, rinceaux d’acanthe denses et touches d’or."
 swatch: ["#C9CCCF", "#8A8F94", "#C9A245", "#3A2A1E", "#1C1A17"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"838b2b3e"}
 ---

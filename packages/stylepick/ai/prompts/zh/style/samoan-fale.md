@@ -4,8 +4,6 @@ dimension: style
 name: "萨摩亚法雷屋"
 summary: "不设墙的木柱屋，高耸的穹顶茅草顶，坐在石砌高台上，面朝潟湖。"
 swatch: ["#C9A877", "#6B4F2E", "#E9E4DA", "#2A8C8C", "#4E6B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2d4d2728"}
 ---

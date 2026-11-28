@@ -4,8 +4,6 @@ dimension: style
 name: "Expresionismo en ladrillo"
 summary: "Ladrillo clínker oscuro modelado como una escultura: ondas, zigzags, bandas escalonadas y torres de esquina redondeadas bajo un cielo norteño bajo."
 swatch: ["#4A2C2A", "#7A3B2E", "#B5652D", "#C9A46A", "#2F3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4f5dd080"}
 ---

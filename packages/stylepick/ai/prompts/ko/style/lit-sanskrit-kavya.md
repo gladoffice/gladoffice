@@ -4,8 +4,6 @@ dimension: style
 name: "산스크리트 카브야"
 summary: "궁전 정원 위 몬순 구름, 테라스의 공작, 연못의 연꽃, 비에 짙어진 망고나무를 풍부한 광물색으로 표현해요."
 swatch: ["#2F3E5C", "#5B7A3A", "#D9A23A", "#B8432F", "#EAD9B5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6f728850"}
 ---

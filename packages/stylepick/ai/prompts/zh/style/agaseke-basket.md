@@ -4,8 +4,6 @@ dimension: style
 name: "阿加塞克编篮"
 summary: "高高的盘绕剑麻篮，尖顶锥形盖，针脚紧密，草色底上细细的黑色和锈红锯齿纹。"
 swatch: ["#E3CFA0", "#C2A56B", "#1C1A18", "#9A4A2C", "#F5EEDD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3d9d97db"}
 ---

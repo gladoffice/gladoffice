@@ -4,8 +4,6 @@ dimension: style
 name: "알라 프리마 유화 스케치"
 summary: "한 번에 완성하는 작은 유화 습작으로, 따뜻한 바탕색을 드러내며 크고 단호한 붓질을 놓아요."
 swatch: ["#B9784A", "#E8DCC4", "#4F6A7A", "#2E2A26", "#9AA66E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4fbd6281"}
 ---

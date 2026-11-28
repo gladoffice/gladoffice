@@ -4,8 +4,6 @@ dimension: style
 name: "칠판 분필화"
 summary: "짙은 초록 칠판에 흰색과 파스텔 분필로 그려, 가루 같은 선과 옆면으로 그은 넓은 획, 희미한 지운 흔적을 보여 줘요."
 swatch: ["#2F3E36", "#F2F0E6", "#E8C76A", "#E79A9A", "#9CC7E0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0f19e4d5"}
 ---

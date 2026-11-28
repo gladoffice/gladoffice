@@ -4,8 +4,6 @@ dimension: style
 name: "东湖木版画"
 summary: "雕版平涂套印在涂了扇贝壳粉的纸上，天然颜料，圆胖的动物和乡村场景。"
 swatch: ["#EDE3CC", "#C0392B", "#2E6B3F", "#E2B13C", "#1E1B18"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fd69803c"}
 ---

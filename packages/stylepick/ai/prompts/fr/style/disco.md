@@ -4,8 +4,6 @@ dimension: style
 name: "Disco"
 summary: "L’éclat des boîtes de nuit des années 1970 : une boule à facettes qui sème des taches de lumière sur le chrome, le lamé et une piste lumineuse."
 swatch: ["#2A0F3D", "#E0457B", "#F28C28", "#E8C35A", "#C9CCD6"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"34e59b2c"}
 ---

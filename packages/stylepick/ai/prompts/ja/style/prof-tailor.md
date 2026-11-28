@@ -4,8 +4,6 @@ dimension: style
 name: "ビスポークテーラー"
 summary: "ウールのチャコ線、フックに掛けた茶色の紙型、作業灯の下の生地見本帳。チャコール、ネイビー、チョークホワイト。"
 swatch: ["#2B2D31", "#1F2C44", "#EDE7DA", "#A07A52"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8324a73"}
 ---

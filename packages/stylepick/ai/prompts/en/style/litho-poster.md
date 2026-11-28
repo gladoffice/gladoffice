@@ -4,8 +4,6 @@ dimension: style
 name: "Vintage lithograph poster"
 summary: "1930s travel-poster look: bold flat shapes, five colours, a smooth gradient sky and a low, dramatic viewpoint."
 swatch: ["#F2E6CF", "#1F5F8B", "#E07A3F", "#2E3A4B", "#F4C95D"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

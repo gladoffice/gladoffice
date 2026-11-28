@@ -4,8 +4,6 @@ dimension: style
 name: "리노컷과 목판화"
 summary: "선명하게 파낸 형태와 눈에 보이는 조각칼 자국을 검정에 별색 하나를 더해 손으로 찍어요."
 swatch: ["#F3EEE3", "#141414", "#B3261E", "#6E6A60"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"e94acd0b"}
 ---

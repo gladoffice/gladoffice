@@ -4,8 +4,6 @@ dimension: style
 name: "大地艺术"
 summary: "用石头、泥土或草在辽阔大地上造出一个简单的大形，从高处俯瞰。"
 swatch: ["#C9B38A", "#7A6A55", "#5E6E5A", "#A8B4BC", "#3A3530"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b8c954cb"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Sports events"
 summary: "A saturated colour system, frozen peak-action photographs, diagonal bands and heavy condensed numerals counting down to the start."
 swatch: ["#FFFFFF", "#E4002B", "#00A3E0", "#FFC72C", "#0B1B3F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

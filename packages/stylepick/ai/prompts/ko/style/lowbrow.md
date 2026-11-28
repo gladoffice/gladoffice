@@ -4,8 +4,6 @@ dimension: style
 name: "팝 초현실주의"
 summary: "에어브러시처럼 매끈하고 광택 있는 그림에 사탕색의 귀여운 생물과 은근히 섬뜩한 반전 하나를 더해요."
 swatch: ["#F4B6C8", "#9ED9D0", "#F7E2A0", "#5A3A5E", "#2B2230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"16481ce4"}
 ---

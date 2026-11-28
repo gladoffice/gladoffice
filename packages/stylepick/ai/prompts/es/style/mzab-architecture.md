@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura del valle del M’zab"
 summary: "Casas cúbicas modeladas a mano, con encalados pálidos, apiladas en una ladera con aristas suaves y sombras profundas."
 swatch: ["#F2EEE6", "#A9C7DB", "#D7B27A", "#E3C2AE", "#8B7E70"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6ab8e251"}
 ---

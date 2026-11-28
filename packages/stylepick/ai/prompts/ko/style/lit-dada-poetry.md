@@ -4,8 +4,6 @@ dimension: style
 name: "다다 시"
 summary: "추상적인 잉크 자국이 있는 무작위 신문지 조각이 모자에서 반쯤 빈 탁자로 쏟아지고 비뚤어진 도장이 곁들여져요."
 swatch: ["#E6E1D3", "#1A1A1A", "#C0392B", "#9A968C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e3c79120"}
 ---

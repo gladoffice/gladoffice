@@ -4,8 +4,6 @@ dimension: style
 name: "八大山人"
 summary: "ゆっくりとした丸い筆致を少数だけ使い、上部の重い奇妙な形を一点で支え、広い余白に孤立させます。"
 swatch: ["#F4F0E6", "#1C1C1C", "#6B6B66", "#A9A9A2", "#D9D4C7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7eb83e1a"}
 ---

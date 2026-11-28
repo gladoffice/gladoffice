@@ -4,8 +4,6 @@ dimension: style
 name: "Pub irlandés"
 summary: "Madera oscura tallada, latón y verde botella bajo una tenue luz ámbar, en un encuadre íntimo y cercano."
 swatch: ["#2A1C14", "#5C3A22", "#1F4D3A", "#C9A24A", "#E8C98A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"162472e5"}
 ---

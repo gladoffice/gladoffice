@@ -4,8 +4,6 @@ dimension: style
 name: "Talavera"
 summary: "Tin-glazed pottery with thick cobalt, yellow and green folk flowers painted on milky white glaze."
 swatch: ["#F6F3EA", "#1E3F8F", "#EDB82E", "#3F8A4C", "#D86A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

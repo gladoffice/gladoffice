@@ -4,8 +4,6 @@ dimension: style
 name: "Geometric abstraction"
 summary: "Circles, half circles, rectangles and thick bars in primary colours plus black, flat and bold."
 swatch: ["#F4F1EA", "#151515", "#D7262E", "#1F4FB3", "#F2C12E"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 ---
 

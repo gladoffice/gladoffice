@@ -4,8 +4,6 @@ dimension: style
 name: "Newar carved windows"
 summary: "Dark carved wooden lattice windows set in red brick walls, with fine interlocking latticework, floral bands and peacock fans."
 swatch: ["#3B2618", "#6A4128", "#A8432B", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

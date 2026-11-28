@@ -4,8 +4,6 @@ dimension: style
 name: "カマク刺繍"
 summary: "淡い綿布に単色の絹糸で極細のサテンステッチを数え刺しし、幾何学的なメダリオン、星、三角形を作る刺繍。"
 swatch: ["#F7F4EE", "#B65A4A", "#D9A6A0", "#4C5C7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"172e642d"}
 ---

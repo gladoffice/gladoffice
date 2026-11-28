@@ -4,8 +4,6 @@ dimension: style
 name: "Congolese popular painting"
 summary: "Flat, bright acrylic scenes of street, bar and river life, firmly outlined, gently satirical, with a blank caption panel."
 swatch: ["#2C7FB8", "#F2C12E", "#D9412B", "#2E8B57", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

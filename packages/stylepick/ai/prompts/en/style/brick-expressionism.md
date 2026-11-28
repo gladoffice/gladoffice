@@ -4,8 +4,6 @@ dimension: style
 name: "Brick Expressionism"
 summary: "Dark clinker brick shaped like sculpture: waves, zigzags, stepped bands and rounded corner towers under a low northern sky."
 swatch: ["#4A2C2A", "#7A3B2E", "#B5652D", "#C9A46A", "#2F3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

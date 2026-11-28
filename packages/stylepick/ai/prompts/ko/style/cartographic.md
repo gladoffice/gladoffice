@@ -4,8 +4,6 @@ dimension: style
 name: "일러스트 지도"
 summary: "주제를 손으로 만든 지도처럼 그리고 등고선, 점선 길, 작은 지형지물을 넣되 이름표는 쓰지 않아요."
 swatch: ["#F2E8D2", "#8FB3A8", "#C9A46B", "#5A6B4A", "#3B3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6056379"}
 ---

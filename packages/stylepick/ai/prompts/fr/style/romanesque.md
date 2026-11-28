@@ -4,8 +4,6 @@ dimension: style
 name: "Art roman"
 summary: "Formes plates cernées de sombre, ocres de fresque et bleu ardoise, encadrées d’arcs en plein cintre et de chevrons."
 swatch: ["#E8DCC4", "#A4472E", "#C99A3E", "#3E5C76", "#5B4A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7a9bf48f"}
 ---

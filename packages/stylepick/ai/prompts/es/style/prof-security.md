@@ -4,8 +4,6 @@ dimension: style
 name: "Servicios de seguridad"
 summary: "Negro y amarillo de seguridad, equipos de acceso bajo iluminación estable y señales sencillas que indican qué se vigila y a quién llamar."
 swatch: ["#141A22", "#F2C230", "#3C4A5C", "#D9DEE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4904c726"}
 ---

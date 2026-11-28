@@ -4,8 +4,6 @@ dimension: style
 name: "검 바이크로메이트 인화"
 summary: "수채화지에 안료를 붓으로 겹쳐 인화한 사진으로, 그림처럼 부드럽고 도포 가장자리에 붓 자국이 남아요."
 swatch: ["#E8DFCC", "#6F7A6B", "#A3613F", "#2E3540", "#C9B48C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cb6d85c7"}
 ---

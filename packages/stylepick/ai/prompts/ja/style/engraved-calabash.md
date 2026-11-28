@@ -4,8 +4,6 @@ dimension: style
 name: "ひょうたんの彫刻装飾"
 summary: "半割りのひょうたんに、幾何学的なロゼット、ジグザグ、鳥を刻んだり焼き付けたりします。蜂蜜色の皮に暗い線が走ります。"
 swatch: ["#D9A441", "#8A5A2B", "#3B2414", "#EFD9A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"55efa9f6"}
 ---

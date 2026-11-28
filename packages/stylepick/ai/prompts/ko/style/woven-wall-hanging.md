@@ -4,8 +4,6 @@ dimension: style
 name: "직조 벽걸이"
 summary: "프레임 직기로 큰 색면의 태피스트리를 짜고 평직, 솟은 땋은 무늬, 두꺼운 양모 파일을 섞어요."
 swatch: ["#EFE6D8", "#D9A47E", "#9C6B4E", "#6F7D64", "#2F3A3F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a7c07f84"}
 ---

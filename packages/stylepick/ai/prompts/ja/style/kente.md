@@ -4,8 +4,6 @@ dimension: style
 name: "ケンテ風織物"
 summary: "細い織り帯を横に縫い合わせ、ずらした色面が金、緑、赤、黒の市松を作る織物。"
 swatch: ["#E5B226", "#1F7A3D", "#C0272D", "#1B1B1B", "#2A4E9B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f009e1f2"}
 ---

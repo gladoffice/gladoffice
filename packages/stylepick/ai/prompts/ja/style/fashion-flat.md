@@ -4,8 +4,6 @@ dimension: style
 name: "服飾のテクニカルフラット"
 summary: "服の前後を平らに描き、裁断の形を保ちます。きれいな黒線と破線のステッチを使い、人体は描きません。"
 swatch: ["#FFFFFF", "#111111", "#9A9A9A", "#D9D4CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0a733c97"}
 ---

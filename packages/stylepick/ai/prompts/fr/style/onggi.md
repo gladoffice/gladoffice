@@ -4,8 +4,6 @@ dimension: style
 name: "Onggi"
 summary: "Des rangées de jarres rondes à glaçure brune, ornées d’un trait de plante tracé au doigt, dans une cour ensoleillée."
 swatch: ["#3B2418", "#6A4027", "#9C6B43", "#D9C7A8", "#5E6B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6c132a60"}
 ---

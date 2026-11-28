@@ -4,8 +4,6 @@ dimension: style
 name: "Image de cinéma"
 summary: "Un cadre large éclairé comme un plateau : bokeh anamorphique, lampes dans le champ et étalonnage sobre en deux teintes."
 swatch: ["#1B2630", "#3F5A66", "#C98B4E", "#E8D8B8", "#0E1114"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"408bdec9"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "가타조메"
 summary: "종이 형판으로 염색한 면직물. 쪽빛 위에 염색하지 않은 크림색의 선명한 오림 문양을 엇갈린 격자로 반복해요."
 swatch: ["#1F3A5F", "#EDE6D6", "#8FA9C4", "#A2512E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b2075a39"}
 ---

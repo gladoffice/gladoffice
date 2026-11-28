@@ -4,8 +4,6 @@ dimension: style
 name: "后印象派"
 summary: "厚重的旋转笔触、深色轮廓和强烈的互补色，空间略被压平。"
 swatch: ["#2D4E9A", "#E8B931", "#3F7D4A", "#D9622B", "#1E2A44"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0f57546b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture émotionnelle mexicaine"
 summary: "De hauts murs de stuc presque nus autour de cours closes, pans rose, ocre et violet saturés, ouvertures rares, ombres profondes."
 swatch: ["#E5527A", "#D99A3E", "#6B4FA0", "#B5523B", "#EDE6DA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"26311617"}
 ---

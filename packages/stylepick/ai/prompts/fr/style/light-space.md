@@ -4,8 +4,6 @@ dimension: style
 name: "Light and Space"
 summary: "Pièces vides et formes translucides emplies de lumière colorée douce, aux bords luminescents où surface et lumière se confondent."
 swatch: ["#F4F1EC", "#F2C6B4", "#B9C8E8", "#F2D49B", "#D9D2E6"]
-winsBack: [glow, gradient-as-image]
-finish: [gradient]
 tier: short
 source: {"prompt":"54ec64b1"}
 ---

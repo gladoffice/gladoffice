@@ -4,8 +4,6 @@ dimension: style
 name: "청기사파(Der Blaue Reiter)"
 summary: "동물과 언덕이 코발트, 노랑, 진홍의 프리즘 같은 색면으로 녹아들며, 추상의 문턱에서 색으로 감정을 나타내요."
 swatch: ["#1F3F9E", "#F2C230", "#B5233A", "#3E8E5A", "#F4EEDD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8ff13599"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Plakatstil"
 summary: "One enlarged object in two or three flat colours on a strongly contrasting plain ground, and almost nothing else."
 swatch: ["#E8D9B0", "#D2361F", "#1A1A1A", "#2F5DA8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Toys"
 summary: "Bright toy colours on flat colour grounds, chunky rounded type at playful angles and toys photographed at their own scale."
 swatch: ["#FFFDF7", "#F0412E", "#FFC93C", "#2A6FDB", "#2DB36F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

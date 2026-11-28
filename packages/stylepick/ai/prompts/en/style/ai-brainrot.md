@@ -4,8 +4,6 @@ dimension: style
 name: "AI brainrot"
 summary: "Objects turned into earnest nonsense creatures, rendered with the glossy, over-smooth plastic sheen and dramatic light of viral AI images."
 swatch: ["#1E5FD8", "#F2F3F6", "#FF7A1A", "#8AD8FF", "#1A1B24"]
-winsBack: []
-finish: [gradient]
 tier: short
 ---
 

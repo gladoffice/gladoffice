@@ -4,8 +4,6 @@ dimension: style
 name: "セルシェーディングの3D"
 summary: "3D形状を硬い2色の陰影、墨の輪郭、鮮やかな平塗りで描き、手描きアニメを3Dにしたように見せます。"
 swatch: ["#F7F3E8", "#FF6B3D", "#2E9BE6", "#FFD23F", "#1E1E2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"80b9e67f"}
 ---

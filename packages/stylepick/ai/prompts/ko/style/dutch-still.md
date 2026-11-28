@@ -4,8 +4,6 @@ dimension: style
 name: "네덜란드 황금시대 정물화"
 summary: "검정에 가까운 갈색 속에서 탁자 가장자리의 물체가 떠올라요. 창 하나가 비추고 반사와 물방울 하나하나를 그려요."
 swatch: ["#14110D", "#5A4630", "#C9A05A", "#8E2A1E", "#E8E0CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f80a2a94"}
 ---

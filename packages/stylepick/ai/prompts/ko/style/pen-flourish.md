@@ -4,8 +4,6 @@ dimension: style
 name: "펜 장식 플러리시"
 summary: "유연한 펜의 큰 곡선으로 새·백조·소용돌이를 만들고 내릴 때는 굵게, 올릴 때는 머리카락처럼 가늘게 그려요."
 swatch: ["#F5EFE1", "#14110F", "#5A4632", "#B08D57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"19024c13"}
 ---

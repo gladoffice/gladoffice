@@ -4,8 +4,6 @@ dimension: style
 name: "Retro desktop OS"
 summary: "Grey bevelled panels, small pixel icons and dithered gradients: the look of a 1990s desktop computer."
 swatch: ["#C0C0C0", "#008080", "#000080", "#FFFFFF", "#808080"]
-winsBack: [mono-costume]
-finish: [matte]
 tier: short
 ---
 

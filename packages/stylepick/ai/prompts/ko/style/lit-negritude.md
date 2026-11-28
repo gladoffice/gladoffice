@@ -4,8 +4,6 @@ dimension: style
 name: "네그리튀드"
 summary: "거대한 태양 아래 화산 절벽과 붉은 라테라이트 길을 황토색과 남색의 대담한 세기 중반 리듬으로 그려요."
 swatch: ["#1E1A18", "#2E3F73", "#C9752E", "#E8C46A", "#7A9A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ab168cd6"}
 ---

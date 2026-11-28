@@ -4,8 +4,6 @@ dimension: style
 name: "Techwear"
 summary: "Vêtements et équipements techniques noir mat : coutures thermocollées, sangles, boucles et poches, dans une ville mouillée la nuit."
 swatch: ["#0F1012", "#2A2D31", "#5A5F66", "#A9AEB5", "#E04A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f5abdc70"}
 ---

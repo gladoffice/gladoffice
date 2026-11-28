@@ -4,8 +4,6 @@ dimension: style
 name: "Barniz de Pasto"
 summary: "Películas de resina coloreada finas como papel, recortadas en aves, flores y cenefas planas sobre objetos de madera, con color translúcido sobre pan de plata."
 swatch: ["#C8202F", "#2E8B57", "#2F5FA8", "#C0C0C0", "#1E1A17"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"48fa9ba4"}
 ---

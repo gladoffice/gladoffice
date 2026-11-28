@@ -4,8 +4,6 @@ dimension: style
 name: "Kumiko woodwork"
 summary: "Thin strips of pale wood fitted without nails into hemp-leaf, star and diamond lattices, lit through paper."
 swatch: ["#E9D9B8", "#C8AE82", "#8C6E4A", "#F7F3EA"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

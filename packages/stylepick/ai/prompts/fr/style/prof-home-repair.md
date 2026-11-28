@@ -4,8 +4,6 @@ dimension: style
 name: "Rénovation et dépannage"
 summary: "Orange de sécurité et anthracite, titres en égyptienne robuste et photos franches de vrais chantiers, services et téléphone toujours à portée."
 swatch: ["#F5F3EF", "#F26B1D", "#2F3337", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9d0d9657"}
 ---

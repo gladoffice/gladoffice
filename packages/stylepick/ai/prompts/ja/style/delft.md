@@ -4,8 +4,6 @@ dimension: style
 name: "デルフト陶器"
 summary: "白い錫釉にコバルトで筆描きし、正方形のタイルごとに小さな図柄1つと四隅の装飾を置きます。"
 swatch: ["#F8F7F2", "#1D3F8F", "#5C7FC0", "#C3D0EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f8e73427"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "リノカットと木版画"
 summary: "大胆に彫った形と目に見える彫刻刀の跡を使い、黒と一色の特色で手刷りします。"
 swatch: ["#F3EEE3", "#141414", "#B3261E", "#6E6A60"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"e94acd0b"}
 ---

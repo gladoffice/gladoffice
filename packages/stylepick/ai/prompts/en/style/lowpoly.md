@@ -4,8 +4,6 @@ dimension: style
 name: "Low poly"
 summary: "Faceted 3D built from a few hundred triangles with flat shading, under a soft gradient sky."
 swatch: ["#F6D7C3", "#A9C6E8", "#5E8C6A", "#E59A6C", "#3C4F6B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

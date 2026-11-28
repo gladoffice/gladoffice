@@ -4,8 +4,6 @@ dimension: style
 name: "ドリームコア"
 summary: "日常的な子ども時代の場所に、静かなあり得なさを持つ要素を1つ置きます。ぼんやりした光のにじみと色あせたパステルが、甘さと不安を生みます。"
 swatch: ["#F3E6F0", "#BFD8F2", "#F5E7A8", "#D7B3D9", "#9FC7B0"]
-winsBack: [glow]
-finish: [gradient]
 tier: short
 source: {"prompt":"797aac9b"}
 ---

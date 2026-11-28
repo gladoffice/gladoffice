@@ -4,8 +4,6 @@ dimension: style
 name: "Classicism"
 summary: "A symmetrical formal garden before a columned facade in even light, everything in its proper place."
 swatch: ["#ECE6DA", "#B7B0A2", "#4A5A6A", "#B89A5A", "#2C2C2C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

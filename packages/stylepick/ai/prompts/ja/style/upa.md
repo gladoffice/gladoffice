@@ -4,8 +4,6 @@ dimension: style
 name: "1950年代のリミテッドアニメーション"
 summary: "平面的で角張った様式的な形、ゆるい線からずれた色面、一、二枚の色面だけで構成する簡素な背景が特徴です。"
 swatch: ["#F2E3C6", "#E05A3A", "#2F6E73", "#F2B134", "#1E1E1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"79a8d9d6"}
 ---

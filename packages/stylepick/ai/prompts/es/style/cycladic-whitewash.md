@@ -4,8 +4,6 @@ dimension: style
 name: "Encalado de las Cícladas"
 summary: "Casas cúbicas encaladas de bordes suaves se apilan en una ladera, con puertas y contraventanas azules, sol duro y sombras azul pálido."
 swatch: ["#FBFBF8", "#1F4FA3", "#D8D2C4", "#7FB2D9", "#C6623A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4662a317"}
 ---

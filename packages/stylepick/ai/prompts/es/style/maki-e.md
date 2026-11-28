@@ -4,8 +4,6 @@ dimension: style
 name: "Laca maki-e"
 summary: "Polvo de oro y plata espolvoreado en laca negra: hierbas, olas y ramas de ciruelo en un fino relieve dorado."
 swatch: ["#0E0C0B", "#2A1B14", "#C9A04A", "#E6CF8A", "#B7B9B6"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"a0183de1"}
 ---

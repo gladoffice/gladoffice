@@ -4,8 +4,6 @@ dimension: style
 name: "セネガルのガラス裏絵"
 summary: "ガラスの裏に塗った鮮やかな平面色と太い黒い輪郭線で、生き生きした日常の場面を光沢面越しに見せます。"
 swatch: ["#F4D35E", "#2E86AB", "#E4572E", "#1B1B1B", "#76B041"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a3b51c11"}
 ---

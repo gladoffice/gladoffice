@@ -4,8 +4,6 @@ dimension: style
 name: "Risographie"
 summary: "Des encres d’accompagnement fluorescentes et granuleuses, légèrement décalées, qui se superposent en nouvelles couleurs."
 swatch: ["#FFF9F0", "#FF48B0", "#0078BF", "#FFE800", "#3B2E5A"]
-winsBack: []
-finish: [fluorescent]
 tier: full
 source: {"prompt":"78f3adef"}
 ---

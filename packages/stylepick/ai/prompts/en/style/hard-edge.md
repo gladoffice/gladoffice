@@ -4,8 +4,6 @@ dimension: style
 name: "Hard-edge painting"
 summary: "A few large flat shapes of saturated colour meeting at razor-sharp edges, with no brush marks."
 swatch: ["#F4F1EA", "#E0412B", "#1E4E9C", "#F2B41F", "#1A1A1A"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 ---
 

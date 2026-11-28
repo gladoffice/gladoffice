@@ -4,8 +4,6 @@ dimension: style
 name: "흐르는 유약 석기"
 summary: "반점이 있는 석기 위에 두꺼운 반응성 유약을 입혀요. 유약은 돌출부에서 옅어지고 아래로 흘러내려 유약을 바르지 않은 굽 위에 고여요."
 swatch: ["#E8DFD2", "#B9A58A", "#2F4A54", "#6E8F7A", "#8A4B2F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4ebbc46b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Impasto oil"
 summary: "Thick, sculpted oil paint with visible brush and knife marks and rich, layered colour."
 swatch: ["#F1E7D2", "#2C3E63", "#D7892E", "#4F7A4A", "#B33A2C"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

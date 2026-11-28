@@ -4,8 +4,6 @@ dimension: style
 name: "보카프의 채색 주택"
 summary: "강한 햇살 아래 자갈 포장 비탈에 늘어선 평지붕 연립주택으로, 선명한 라임색, 분홍, 청록, 노랑에 흰 장식을 둘러요."
 swatch: ["#B7D433", "#F06BA8", "#2EC4C9", "#F7D33C", "#F8F8F4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6acc4557"}
 ---

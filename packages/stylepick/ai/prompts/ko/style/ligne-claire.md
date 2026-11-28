@@ -4,8 +4,6 @@ dimension: style
 name: "리뉴 클레르"
 summary: "균일하고 깔끔한 윤곽선, 단색 면, 세밀한 배경을 쓰고 해칭과 그림자는 넣지 않아요."
 swatch: ["#FBF8F1", "#1F1F1F", "#2E6DB4", "#E2B53E", "#C8473A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"fef4d9aa"}
 ---

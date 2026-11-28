@@ -4,8 +4,6 @@ dimension: style
 name: "Papel floral antaimoro"
 summary: "Papel artesanal de fibra de corteza con flores y hojas secas prensadas dentro, bordes irregulares y tonos crema y de pétalos desvaídos."
 swatch: ["#F2E8D2", "#E0CDA4", "#C98B5A", "#9C6B8E", "#7C8B4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4cfa51e1"}
 ---

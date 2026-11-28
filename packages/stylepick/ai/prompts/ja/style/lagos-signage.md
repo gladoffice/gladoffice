@@ -4,8 +4,6 @@ dimension: style
 name: "ラゴスの手描き看板"
 summary: "鮮やかなベタ塗り、素朴な商品画、読める言葉を持たない文字状の形で描く店舗やサービスの看板です。"
 swatch: ["#FFFFFF", "#E63B2E", "#1D4ED8", "#FACC15", "#16A34A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"afa45050"}
 ---

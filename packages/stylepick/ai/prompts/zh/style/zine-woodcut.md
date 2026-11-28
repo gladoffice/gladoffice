@@ -4,8 +4,6 @@ dimension: style
 name: "独立小志木刻"
 summary: "东亚独立小志般的小幅静谧凸版画，淡墨细线，大片纸面配极小字号。"
 swatch: ["#F6F3EC", "#3A3A38", "#8DA3A6", "#C98B6B", "#D9D2C3"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"f5193ee4"}
 ---

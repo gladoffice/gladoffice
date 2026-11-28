@@ -4,8 +4,6 @@ dimension: style
 name: "바버숍"
 summary: "옛 에나멜 간판의 네이비, 빨강, 크림색에 어두운 나무, 가죽, 크롬, 손으로 그린 간판 글자와 짧은 커트·가격표를 더해요."
 swatch: ["#1E2A3A", "#B22E2E", "#F1EBDD", "#8C6A4A", "#B8BCC2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3ad1af76"}
 ---

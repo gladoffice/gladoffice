@@ -4,8 +4,6 @@ dimension: style
 name: "스포츠 클럽"
 summary: "팀 색, 엠블럼, 경기장 사진과 큰 숫자로 경기일을 그래픽으로 만드는 스타일."
 swatch: ["#0B2545", "#FFFFFF", "#C8102E", "#13315C", "#E8E8E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"401fc704"}
 ---

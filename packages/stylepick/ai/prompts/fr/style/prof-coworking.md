@@ -4,8 +4,6 @@ dimension: style
 name: "Espace de coworking"
 summary: "Intérieurs lumineux avec plantes et tables partagées, typographie franche et sympathique dans une ou deux couleurs gaies sur crème."
 swatch: ["#FFFDF7", "#FF6B3D", "#2B6E4F", "#1E1E1E", "#F7D046"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4fccd7dd"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Gráfica pasifika contemporánea"
 summary: "Diseño gráfico urbano del Pacífico: repeticiones vectoriales planas originales de triángulos, rombos y bandas escalonadas, en negro con ocre y azul océano."
 swatch: ["#1A1A1A", "#C1440E", "#E8B04A", "#1E5A8C", "#F4EFE6"]
-winsBack: ["basic-shape-clipart", "svg-illustration"]
-finish: [matte]
 tier: short
 source: {"prompt":"516b94c8"}
 ---

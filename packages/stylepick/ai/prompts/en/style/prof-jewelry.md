@@ -4,8 +4,6 @@ dimension: style
 name: "Jewelry"
 summary: "Macro photographs with controlled sparkle on deep neutral grounds, metal and gem colours, fine type and wide margins around every piece."
 swatch: ["#F3EEE8", "#1D1A19", "#C6A15B", "#8E3B46"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

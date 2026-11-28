@@ -4,8 +4,6 @@ dimension: style
 name: "Chita floral cotton"
 summary: "Plain-woven, starch-finished cotton covered with oversized black-outlined tropical flowers in red, yellow and pink on bright blue or red."
 swatch: ["#1F5FAE", "#D7261E", "#F6C21C", "#E86FA4", "#2E8B57"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

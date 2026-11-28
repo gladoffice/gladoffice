@@ -4,8 +4,6 @@ dimension: style
 name: "スイス・インターナショナル・スタイル"
 summary: "厳密なグリッド、非対称の均衡、ブロック状に切り取った写真、冷静な抑制が特徴です。"
 swatch: ["#F5F5F2", "#111111", "#E1251B", "#8A8A8A"]
-winsBack: [section-numbers]
-finish: [matte]
 tier: full
 source: {"prompt":"7432b870"}
 ---

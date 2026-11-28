@@ -4,8 +4,6 @@ dimension: style
 name: "Chinese avant-garde fiction"
 summary: "A damp southern small town in fog, the same stone bridge shown twice, misaligned, its road ending at different walls."
 swatch: ["#C9CDCB", "#7D8A8E", "#3B4448", "#A8302A", "#E4E0D6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

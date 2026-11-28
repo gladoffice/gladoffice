@@ -4,8 +4,6 @@ dimension: style
 name: "深宇宙"
 summary: "深い青黒の宇宙に、層を持つ1つの星雲と点のような星。小さな物体が広大なスケールを示す。"
 swatch: ["#07091A", "#1E2A5A", "#7A3E8E", "#E7A86B", "#F4F1E8"]
-winsBack: [glow]
-finish: [gradient]
 tier: short
 source: {"prompt":"d966875b"}
 ---

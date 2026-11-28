@@ -4,8 +4,6 @@ dimension: style
 name: "Escuela de Poto-Poto"
 summary: "Siluetas alargadas y finísimas en hileras rítmicas sobre fondos planos y vivos de naranja, ocre y turquesa."
 swatch: ["#E8792E", "#D9A441", "#2BA6A0", "#1A1A1A", "#F4EEDC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a9e71173"}
 ---

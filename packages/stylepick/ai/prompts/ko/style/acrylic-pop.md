@@ -4,8 +4,6 @@ dimension: style
 name: "평면 아크릴 팝"
 summary: "테이프로 가린 듯 선명한 형태에 밝고 불투명한 단색을 쓰고, 옅은 붓 질감만 남기며 섞지 않아요."
 swatch: ["#FF5A5F", "#FFC93C", "#2EC4B6", "#3A86FF", "#FDF6EC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c0ffd687"}
 ---

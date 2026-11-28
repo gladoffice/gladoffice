@@ -4,8 +4,6 @@ dimension: style
 name: "Wood engraving"
 summary: "Small, crisp prints where fine white lines cut into a black block make every tone, from flicked highlights to rows of parallel lines."
 swatch: ["#F7F4EC", "#0E0D0C", "#4A4743", "#C9C3B6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

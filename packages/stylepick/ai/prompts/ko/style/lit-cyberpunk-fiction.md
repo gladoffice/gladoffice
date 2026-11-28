@@ -4,8 +4,6 @@ dimension: style
 name: "사이버펑크 소설"
 summary: "끝없는 거대 도시 위 회색 새벽의 비좁은 셋방에 얽힌 케이블, 중고 하드웨어, 값싼 화면 하나를 놓아요."
 swatch: ["#1A1C1E", "#2B3033", "#5E6B63", "#A7B0A8", "#C46A2D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"49a4a02e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ラリーキルト"
 summary: "赤、黒、白、黄色の小さな綿の四角と三角によるパッチワークと切り抜きアップリケ。並ぶなみ縫いで留める構成。"
 swatch: ["#B22222", "#1B1B1B", "#F5F0E6", "#E8B923", "#2E7D4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"175c3c76"}
 ---

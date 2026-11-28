@@ -4,8 +4,6 @@ dimension: style
 name: "민속미술"
 summary: "평면적이고 대칭적인 꽃, 새, 덩굴을 밝은 순색으로 손수 그리고, 소박한 비례와 반복되는 테두리로 구성해요."
 swatch: ["#F6EFE0", "#2A2320", "#C8322B", "#1F5A9E", "#E8B32C"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"d80d7709"}
 ---

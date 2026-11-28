@@ -4,8 +4,6 @@ dimension: style
 name: "Style Empire"
 summary: "L’acajou sombre aux bronzes dorés de lauriers et de palmettes, la soie émeraude et cramoisie, le tout en stricte symétrie."
 swatch: ["#4A1F14", "#1E4D3A", "#9E1B23", "#C9A14A", "#EDE3CC"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"e8be8963"}
 ---

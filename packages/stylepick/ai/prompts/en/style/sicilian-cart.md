@@ -4,8 +4,6 @@ dimension: style
 name: "Sicilian cart painting"
 summary: "Carved wood covered edge to edge in glossy red and yellow enamel: framed panels, scroll and diamond borders, painted wheels."
 swatch: ["#D12A2A", "#F2C21B", "#1F5FB0", "#2E8B47", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

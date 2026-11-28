@@ -4,8 +4,6 @@ dimension: style
 name: "Space opera"
 summary: "Romantic interstellar spectacle: colossal ornate starships, ringed planets, twin suns and painted nebulae in blue, violet and gold."
 swatch: ["#0D1440", "#3B2A7A", "#2F7FD0", "#E7B44C", "#F2E9D8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

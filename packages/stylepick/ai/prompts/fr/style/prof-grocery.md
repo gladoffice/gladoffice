@@ -4,8 +4,6 @@ dimension: style
 name: "Supermarché et épicerie"
 summary: "Couleurs vives des produits frais, étiquettes de prix claires et typo grasse et amicale pour parcourir les courses d’un coup d’œil."
 swatch: ["#FFFFFF", "#1E7B3A", "#F2C200", "#E2412B", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6c589aa4"}
 ---

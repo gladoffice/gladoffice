@@ -4,8 +4,6 @@ dimension: style
 name: "Avant-garde cubaine"
 summary: "Un cubisme tropical : plans fragmentés tissés d’impostes en demi-lune vitrées, de fer forgé, de palmes et de fruits, turquoise, jaune et corail."
 swatch: ["#2BB3B1", "#F2C230", "#E5674D", "#3C8D40", "#2A2A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3e257d07"}
 ---

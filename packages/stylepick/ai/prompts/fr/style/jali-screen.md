@@ -4,8 +4,6 @@ dimension: style
 name: "Jali"
 summary: "Un treillis de pierre ajourée en hexagones, étoiles et rinceaux, dont le soleil projette le motif sur le sol."
 swatch: ["#B4573A", "#E9DCC6", "#F7F3EA", "#3A2C24"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8b34e2b"}
 ---

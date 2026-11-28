@@ -4,8 +4,6 @@ dimension: style
 name: "Language school"
 summary: "Bright coral, sky blue and yellow, speech-bubble shapes and rounded type, with courses laid out as a ladder of levels."
 swatch: ["#FFFFFF", "#FF6B4A", "#3BA6FF", "#FFD447", "#21324A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

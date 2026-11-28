@@ -4,8 +4,6 @@ dimension: style
 name: "針金の玩具車"
 summary: "曲げた針金で空中に車を描き、開いた骨組み、瓶蓋の車輪、長い操縦棒、接合部に巻いた色付きプラスチックで仕上げます。"
 swatch: ["#9EA3A8", "#5B6066", "#D93A2B", "#2C6FB7", "#F2C12E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"87281a48"}
 ---

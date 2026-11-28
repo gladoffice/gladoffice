@@ -4,8 +4,6 @@ dimension: style
 name: "Céramique de Richtan"
 summary: "Une terre rouge engobée de blanc, peinte de rosaces, grenades et amandes cobalt et turquoise sous une glaçure alcaline transparente."
 swatch: ["#1C8FA6", "#1E3F8A", "#F2EEE3", "#6B3E26", "#A7D3D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9a5121ff"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "크리스털 패싯"
 summary: "빛을 받아 분산시키는 보석 같은 평평한 면을 써요. 깔끔하게 각진 면, 밝은 모서리, 작은 프리즘 섬광으로 표현해요."
 swatch: ["#F4F6FA", "#1C2236", "#5B6CFF", "#38C6D9", "#F27BC3"]
-winsBack: [svg-illustration, gradient-as-image]
-finish: [iridescent]
 tier: short
 source: {"prompt":"cb43286e"}
 ---

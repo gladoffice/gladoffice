@@ -4,8 +4,6 @@ dimension: style
 name: "Fotografía de salpicaduras a alta velocidad"
 summary: "Un flash de microsegundos congela líquido en el aire: coronas, gotas y láminas vítreas nítidas sobre fondo limpio."
 swatch: ["#F4F7FA", "#2C7FB8", "#E04E39", "#101418", "#BFD9EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6cf622c"}
 ---

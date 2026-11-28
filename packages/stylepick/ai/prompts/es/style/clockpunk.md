@@ -4,8 +4,6 @@ dimension: style
 name: "Clockpunk"
 summary: "Inventos renacentistas movidos por mecanismos de relojería: nogal, engranajes de bronce, alas de lino y bocetos sepia sobre pergamino."
 swatch: ["#5A3B22", "#A0723A", "#C9A464", "#EADBB8", "#3F4A3C"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"2a0c3c7e"}
 ---

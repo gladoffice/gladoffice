@@ -4,8 +4,6 @@ dimension: style
 name: "Polish folk modern"
 summary: "Layered folk paper-cut roosters, birds and bouquets redrawn crisp and flat in saturated colours on white."
 swatch: ["#F6F1E7", "#D7263D", "#1B998B", "#F4A300", "#2E294E"]
-winsBack: [saturation-cap, svg-illustration]
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Roots-seeking literature"
 summary: "Loess ravines and cave dwellings, an ancient tree at a village edge, as a rough woodcut in earth yellow and black."
 swatch: ["#E3CFA0", "#B98A4A", "#6B4A2E", "#1F1B17", "#9A9C8A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

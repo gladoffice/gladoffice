@@ -4,8 +4,6 @@ dimension: style
 name: "经典童话插画"
 summary: "细钢笔排线打底，再罩透明水彩，褪色的苔绿与赭红，温和而奇趣。"
 swatch: ["#F4ECD8", "#8C5A3C", "#6E8B6B", "#B85C4A", "#2E2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"81bc50e6"}
 ---

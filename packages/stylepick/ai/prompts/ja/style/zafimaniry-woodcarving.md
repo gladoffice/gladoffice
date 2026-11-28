@@ -4,8 +4,6 @@ dimension: style
 name: "ザフィマニリの木彫"
 summary: "風化した木の板や鎧戸に小さな三角形の切り込みを入れ、蜂の巣、星、放射状の円、組み合う正方形を刻みます。"
 swatch: ["#B9B2A6", "#8C8274", "#5E564B", "#D8D1C4", "#3A342D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cd1c88d5"}
 ---

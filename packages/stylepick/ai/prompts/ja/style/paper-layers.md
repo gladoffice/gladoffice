@@ -4,8 +4,6 @@ dimension: style
 name: "重ね切り絵"
 summary: "5〜7枚の色厚紙を重ね、鮮明な切り口と層の間の柔らかな影で表現します。"
 swatch: ["#F6EFE6", "#2D4B5A", "#E07A5F", "#81B29A", "#F2CC8F"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"b2c5f382"}
 ---

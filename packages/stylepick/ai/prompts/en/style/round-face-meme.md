@@ -4,8 +4,6 @@ dimension: style
 name: "Round-face meme sticker"
 summary: "A hand-drawn panda-head outline with a drawn, photo-like human face pasted in, wildly exaggerated, black and white with one cheap red."
 swatch: ["#FFFFFF", "#111111", "#FF3B30", "#FFD60A", "#8E8E93"]
-winsBack: [basic-shape-clipart, emoji-icons]
-finish: [matte]
 tier: short
 ---
 

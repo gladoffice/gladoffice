@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture de rickshaw"
 summary: "Des panneaux de tôle peints à la main en couleurs vives, fleurs, oiseaux, rivières et villes, bordés de pointillés et d’émail brillant."
 swatch: ["#E63946", "#F1C40F", "#2A9D8F", "#1D3557", "#FFFFFF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1d0446da"}
 ---

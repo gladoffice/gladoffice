@@ -4,8 +4,6 @@ dimension: style
 name: "Sijo"
 summary: "Un pino solitario en una colina rocosa, flores de ciruelo entre nieves tardías y la luna sobre un pabellón junto al río, en tinta pálida sobre hanji."
 swatch: ["#F0EBDD", "#2C2B28", "#6E7F6A", "#C7646B", "#A9A08C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7135fbc8"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Cerámica azul del sur de Asia"
 summary: "Arabescos florales en cobalto y turquesa pintados sobre fondo blanco bajo un vidriado transparente y brillante, en azulejos y jarrones redondeados."
 swatch: ["#F6F3EC", "#1D3F8F", "#2BA3B5", "#7FB8D6", "#3B6E3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"13fac63a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Cambodian hol silk ikat"
 summary: "Weft-ikat silk with tiny diamonds and lattices in deep red, ochre, green and black, edges offset at thread scale."
 swatch: ["#7A1E1E", "#C99A2E", "#2F4F3A", "#1C1A17", "#E6D3A3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

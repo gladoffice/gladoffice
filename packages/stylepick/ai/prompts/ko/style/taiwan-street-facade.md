@@ -4,8 +4,6 @@ dimension: style
 name: "대만 옛 거리 파사드"
 summary: "20세기 초 붉은 벽돌 상가주택이 줄지어 서고, 아케이드와 과일·꽃을 성형한 회색 골재 노출 마감 난간벽을 갖춰요."
 swatch: ["#A4462F", "#8E8C86", "#EDE6D6", "#5F6A5A", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6c71f2fe"}
 ---

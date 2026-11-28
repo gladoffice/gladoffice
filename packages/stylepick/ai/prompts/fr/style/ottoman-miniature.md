@@ -4,8 +4,6 @@ dimension: style
 name: "Miniature ottomane"
 summary: "Une ville vue d’en haut comme une carte, coupoles, remparts, jardins et port, peinte à plat et nette sur papier crème."
 swatch: ["#F1E6CC", "#1F4E8C", "#B2342B", "#3E7A4A", "#C9A13B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4caefa18"}
 ---

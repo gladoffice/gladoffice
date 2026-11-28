@@ -4,8 +4,6 @@ dimension: style
 name: "Online learning"
 summary: "Clean interfaces, progress visuals and cheerful flat illustrations that make the next lesson obvious."
 swatch: ["#FFFFFF", "#F5F7FA", "#1D2B53", "#2BB673", "#FFB547"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

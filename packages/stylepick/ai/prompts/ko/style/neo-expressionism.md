@@ -4,8 +4,6 @@ dimension: style
 name: "신표현주의"
 summary: "빠르고 거친 그림으로, 투박한 형태와 휘갈긴 검은 윤곽, 충돌하는 빨강·노랑·코발트색을 생캔버스에 얹어요."
 swatch: ["#D9362B", "#F2C23A", "#1F3E8A", "#1B1B1B", "#EFE6D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ea8a3a8e"}
 ---

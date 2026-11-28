@@ -4,8 +4,6 @@ dimension: style
 name: "Bada Shanren"
 summary: "A few slow, rounded strokes; strange top-heavy forms balanced on a point, lonely on a mostly empty sheet."
 swatch: ["#F4F0E6", "#1C1C1C", "#6B6B66", "#A9A9A2", "#D9D4C7"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Hand-painted film poster"
 summary: "Glossy hand-painted cinema poster: a collage of dramatic scenes at different scales, lit in hot red and deep blue."
 swatch: ["#D62828", "#F28C28", "#1D3557", "#F6D743", "#141414"]
-winsBack: []
-finish: [matte, gradient]
 tier: short
 ---
 

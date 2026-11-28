@@ -4,8 +4,6 @@ dimension: style
 name: "Optician and eyewear"
 summary: "Frames on white or pale tints, acetate and hinge close-ups, soft lens reflections and tidy rows on a display wall."
 swatch: ["#FAFAF8", "#5A3A22", "#B8865B", "#1F2A30", "#A9D4D8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Chronophotography"
 summary: "One movement split into successive phases, as a strip of frames or repeated exposures before a measuring grid."
 swatch: ["#141414", "#E9E4D8", "#8E8A80", "#C8B89A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

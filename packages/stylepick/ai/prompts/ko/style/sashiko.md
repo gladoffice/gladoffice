@@ -4,8 +4,6 @@ dimension: style
 name: "사시코"
 summary: "남색 면 위에 흰 홈질로 삼잎 별무늬, 물결, 맞물린 원을 만드는 자수."
 swatch: ["#1E2B4A", "#2F4373", "#F4F1E8", "#C9C2B0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8762465d"}
 ---

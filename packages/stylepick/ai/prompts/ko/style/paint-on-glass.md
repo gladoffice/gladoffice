@@ -4,8 +4,6 @@ dimension: style
 name: "유리 위 페인팅 애니메이션"
 summary: "빛을 비춘 유리 위에서 유화 물감을 밀어, 붓 자국과 손가락 문지름, 서로 녹아드는 형태, 뒤에서 빛나는 색을 보여 줘요."
 swatch: ["#1E3A5F", "#C8452C", "#E8B44A", "#5E8A4F", "#F2E3C6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0eb5c0b9"}
 ---

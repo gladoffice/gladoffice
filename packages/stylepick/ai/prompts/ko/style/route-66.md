@@ -4,8 +4,6 @@ dimension: style
 name: "로드사이드 아메리카나"
 summary: "곧게 뻗은 사막 도로 옆의 높고 빛바랜 모텔 간판, 전구로 두른 화살표와 해 질 녘의 네온."
 swatch: ["#E9D8B4", "#C8452C", "#2F6F8F", "#F2B33D", "#4A3B32"]
-winsBack: [glow]
-finish: [matte]
 tier: short
 source: {"prompt":"1ec28543"}
 ---

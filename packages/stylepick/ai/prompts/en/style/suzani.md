@@ -4,8 +4,6 @@ dimension: style
 name: "Suzani embroidery"
 summary: "Large sun-like discs and open flowers embroidered in silk on undyed cotton, in red, pink, green and dark blue."
 swatch: ["#F1E6CF", "#C0272D", "#E07A8B", "#3E7D4F", "#1F2C5C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

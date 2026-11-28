@@ -4,8 +4,6 @@ dimension: style
 name: "Cine"
 summary: "Fondos oscuros, rojo terciopelo y oro de marquesina, tipografía contundente de cartel de programación y una cuadrícula clara de sesiones en el centro."
 swatch: ["#14121A", "#B3202A", "#F2C14E", "#EDE6DA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fea28867"}
 ---

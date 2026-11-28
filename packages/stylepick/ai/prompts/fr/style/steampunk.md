@@ -4,8 +4,6 @@ dimension: style
 name: "Steampunk"
 summary: "Des machines à vapeur en laiton, cuivre, cuir et bois sombre, sous la lumière chaude des becs de gaz."
 swatch: ["#B5873A", "#7A4A2A", "#2E2A26", "#C9B48A", "#5E7A6E"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"6b275966"}
 ---

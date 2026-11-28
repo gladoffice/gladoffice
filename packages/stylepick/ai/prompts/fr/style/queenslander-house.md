@@ -4,8 +4,6 @@ dimension: style
 name: "Maison queenslander"
 summary: "Maisons de bois subtropicales posées sur pilotis, ceintes de vérandas ombragées, de claustras et de tôle ondulée."
 swatch: ["#F3EFE6", "#9DB8A0", "#8FA9B3", "#7B8C8E", "#E7B36A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"96f621e5"}
 ---

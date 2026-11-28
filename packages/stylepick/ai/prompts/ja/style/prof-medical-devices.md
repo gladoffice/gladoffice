@@ -4,8 +4,6 @@ dimension: style
 name: "医療機器"
 summary: "淡いグレーの背景の精密な製品レンダリング、分解図、ブルーグレーとシグナルカラー1色。技術仕様書のように構成します。"
 swatch: ["#F4F6F8", "#1E3A5F", "#8A99A8", "#00A6A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"14c62e1c"}
 ---

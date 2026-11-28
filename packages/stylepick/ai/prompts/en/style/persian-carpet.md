@@ -4,8 +4,6 @@ dimension: style
 name: "Persian carpet"
 summary: "Hand-knotted wool pile with a central medallion, palmettes and scrolling vines filling the field, and layers of guard borders."
 swatch: ["#8C1C1C", "#1F2D5A", "#F1E4C8", "#D9A03F", "#2F5D50"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

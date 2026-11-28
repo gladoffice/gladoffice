@@ -4,8 +4,6 @@ dimension: style
 name: "필름 누아르"
 summary: "강한 대비의 흑백, 블라인드 그림자, 연기 낀 밤을 표현해요."
 swatch: ["#0C0C0C", "#EDEDED", "#6E6E6E", "#2A2A2A"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 source: {"prompt":"3c704420"}
 ---

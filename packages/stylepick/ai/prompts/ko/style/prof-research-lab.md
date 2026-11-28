@@ -4,8 +4,6 @@ dimension: style
 name: "연구기관"
 summary: "흰 여백, 정밀한 산세리프와 실제 과학 이미지 및 그래프를 쓰고 색은 장식이 아닌 데이터로 활용하는 스타일."
 swatch: ["#FFFFFF", "#1B2733", "#2A7FBA", "#D8DEE4", "#E07A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b439b5a2"}
 ---

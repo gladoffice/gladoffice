@@ -4,8 +4,6 @@ dimension: style
 name: "항해풍"
 summary: "네이비, 신호용 빨강, 돛천의 크림색에 작업선의 밧줄, 나침반, 바랜 해도를 더해요."
 swatch: ["#1D2E4A", "#B23A33", "#EFE6D2", "#C8A96B", "#6F8A9A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"97bd713b"}
 ---

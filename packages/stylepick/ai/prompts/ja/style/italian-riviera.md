@@ -4,8 +4,6 @@ dimension: style
 name: "イタリアン・リヴィエラ"
 summary: "港の上に重なるパステル色の建物、縞模様のパラソル、レモン、深い青の海を明るい朝の陽光で見せる風景。"
 swatch: ["#F4E9D2", "#F2C94C", "#E59866", "#2E7DAF", "#E8B7A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8ed812ec"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Sijo"
 summary: "A lone pine on a rocky hill, plum blossom in late snow, a moon over a river pavilion, in pale ink on hanji."
 swatch: ["#F0EBDD", "#2C2B28", "#6E7F6A", "#C7646B", "#A9A08C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

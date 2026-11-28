@@ -4,8 +4,6 @@ dimension: style
 name: "Q版"
 summary: "所有东西压得矮圆、头重脚轻，粗软描边配明亮平涂。"
 swatch: ["#FFFFFF", "#2B2B2B", "#FF8FA8", "#7FD3F7", "#FFE066"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"6c22e7b9"}
 ---

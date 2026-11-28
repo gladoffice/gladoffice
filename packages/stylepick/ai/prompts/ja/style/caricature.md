@@ -4,8 +4,6 @@ dimension: style
 name: "カリカチュア"
 summary: "主題の最も特徴的な部分を誇張し、弾むような墨線と自由な平塗りの淡彩で描きます。"
 swatch: ["#FBF6EC", "#1E1B18", "#E8B07A", "#D9534F", "#6FA8DC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d0871613"}
 ---

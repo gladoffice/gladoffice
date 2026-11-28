@@ -4,8 +4,6 @@ dimension: style
 name: "毛绒玩偶"
 summary: "一切都被重塑为柔软的填充玩偶，覆以短而柔滑的绒毛，带缝线接缝、刺绣细节和圆润软塌的造型，笼罩在柔和的摄影棚光下。"
 swatch: ["#F6EFE6", "#4A3A33", "#C76F6A", "#9CC3DE", "#F3D27A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"bc7ebda5"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Muralisme mexicain"
 summary: "Des formes monumentales et arrondies, une palette chaude et terreuse, et l’échelle d’une peinture murale."
 swatch: ["#EED9B7", "#3A2A1C", "#B4482A", "#2F6B5E", "#D9963A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"9aeef834"}
 ---

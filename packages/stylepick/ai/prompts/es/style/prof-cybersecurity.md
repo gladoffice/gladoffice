@@ -4,8 +4,6 @@ dimension: style
 name: "Ciberseguridad"
 summary: "Fondos azul marino oscuro, azules fríos con un color de advertencia, diagramas de red y más espacio para los datos que para la ilustración."
 swatch: ["#0A1628", "#13294B", "#2E6BE6", "#E8EDF4", "#F2B134"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"03d9b4d8"}
 ---

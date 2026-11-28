@@ -4,8 +4,6 @@ dimension: style
 name: "Narrativa utópica"
 summary: "Una ciudad planificada y armoniosa entre jardines: edificios blancos y agua bajo una luz matinal limpia y brillante."
 swatch: ["#F7F5EE", "#8FBF8A", "#5FA3C7", "#E9D8A6", "#3E5641"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ff8d4d7b"}
 ---

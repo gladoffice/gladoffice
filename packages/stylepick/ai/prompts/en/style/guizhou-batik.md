@@ -4,8 +4,6 @@ dimension: style
 name: "Guizhou wax-resist dyeing"
 summary: "Fine white wax lines on deep indigo: spirals, birds and fish in panels, under a hairline crackle web."
 swatch: ["#F3F1EA", "#1F3A6B", "#3D5C8C", "#9FB3CC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

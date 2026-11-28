@@ -4,8 +4,6 @@ dimension: style
 name: "農場と農業"
 summary: "田畑、土、収穫物の飾らない記録写真、大地の緑と茶、素朴で頑丈な書体。"
 swatch: ["#F2EDE1", "#3F5B2E", "#8A6A44", "#D9A441", "#2B2B26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"852d4ba0"}
 ---

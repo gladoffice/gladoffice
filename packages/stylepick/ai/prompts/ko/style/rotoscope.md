@@ -4,8 +4,6 @@ dimension: style
 name: "로토스코프 애니메이션"
 summary: "실사 영상을 따라 그린 형태. 실제 같은 비례와 움직임, 평평한 색면, 가늘고 흔들리는 윤곽선."
 swatch: ["#E8E2D6", "#6B7F8E", "#C46A4A", "#2F3B45", "#D9B36C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0187c158"}
 ---

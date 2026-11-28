@@ -4,8 +4,6 @@ dimension: style
 name: "Biopunk"
 summary: "Du tissu vivant poussé dans le matériel de labo : membranes veinées et humides, verts maladifs et rose cru sur blanc clinique."
 swatch: ["#1F2A22", "#7FA35A", "#C9D67A", "#8E3B4A", "#E8D9C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cca5f8b6"}
 ---

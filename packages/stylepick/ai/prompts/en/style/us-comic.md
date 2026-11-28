@@ -4,8 +4,6 @@ dimension: style
 name: "American comic book"
 summary: "Heavy tapered black inks, forced perspective and Ben-Day dot screens over flat primary colours."
 swatch: ["#E8DFC8", "#D62828", "#1D4E89", "#F7C548", "#111111"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "罗马尼亚民间刺绣"
 summary: "白亚麻上的红黑密绣，阶梯菱形、八角星和程式化花朵排成宽窄饰带。"
 swatch: ["#F4F0E6", "#B5202E", "#1A1A1A", "#C9A44C", "#2E4A7D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b0af262b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Coquette"
 summary: "Satin bows, lace, pearls and tiny florals in blush pink and ivory, soft and a little old-fashioned."
 swatch: ["#F7E1E3", "#FBF6EE", "#E9B8C0", "#D7C3A8", "#B97C86"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

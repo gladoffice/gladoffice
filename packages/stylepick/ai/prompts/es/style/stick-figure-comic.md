@@ -4,8 +4,6 @@ dimension: style
 name: "Cómic de monigotes"
 summary: "Personas de cabeza redonda y línea fina en viñetas cuadradas, bocadillos temblorosos y flechas de pizarra: un chiste contado con las menos líneas posibles."
 swatch: ["#FFFFFF", "#111111", "#E0362C", "#2A6FDB", "#E9E9E9"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"7e4e3db5"}
 ---

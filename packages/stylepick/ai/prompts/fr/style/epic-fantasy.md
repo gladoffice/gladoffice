@@ -4,8 +4,6 @@ dimension: style
 name: "Fantasy épique"
 summary: "De vastes terres en matte painting : montagnes, citadelle sur une falaise, lointains bleutés et un rayon d’or."
 swatch: ["#2C3E50", "#5E7D6B", "#C9A66B", "#E8D9B5", "#8BB4D9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9f50c485"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "캘리그래피"
 summary: "글씨 자체가 이미지가 되어, 넓은 펜촉이나 붓의 자신 있는 잉크 획, 굵고 가는 리듬, 장식 곡선과 넓은 여백으로 표현해요."
 swatch: ["#F7F2E7", "#1B1A19", "#9E2B25", "#5B5348", "#C2A56B"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"da138eb0"}
 ---

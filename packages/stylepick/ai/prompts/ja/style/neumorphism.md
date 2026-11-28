@@ -4,8 +4,6 @@ dimension: style
 name: "ニューモーフィズム"
 summary: "地と同じ色の形を、明暗1つずつの柔らかな影によって、表面から押し出したり押し込んだりしたように見せます。"
 swatch: ["#E4E8EE", "#FFFFFF", "#A3B1C6", "#5B6B82"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"df19a9ee"}
 ---

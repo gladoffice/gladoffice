@@ -4,8 +4,6 @@ dimension: style
 name: "16位像素"
 summary: "看得见的方块像素、十六种颜色和抖动渐变，像九十年代中期的游戏。"
 swatch: ["#1B1D2B", "#F4E9C8", "#E25A3C", "#3F8CD6", "#6FBF5B"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: full
 source: {"prompt":"ed559e69"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "리오플라텐세 은공예"
 summary: "마테 잔, 허리띠 동전 장식, 칼집, 등자의 쪼음과 돋을새김 은공예. 빽빽한 아칸서스 덩굴과 작은 금색 포인트."
 swatch: ["#C9CCCF", "#8A8F94", "#C9A245", "#3A2A1E", "#1C1A17"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"838b2b3e"}
 ---

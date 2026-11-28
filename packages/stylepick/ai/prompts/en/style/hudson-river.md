@@ -4,8 +4,6 @@ dimension: style
 name: "Hudson River School"
 summary: "Vast luminous valleys seen from a rocky height, fine detail up front and golden haze toward the horizon."
 swatch: ["#F1D9A0", "#C98B3E", "#4F6B3A", "#7A93A8", "#3B2F25"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

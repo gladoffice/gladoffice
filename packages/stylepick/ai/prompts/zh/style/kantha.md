@@ -4,8 +4,6 @@ dimension: style
 name: "康塔绗缝"
 summary: "几层旧棉布用密密的细小平针缝在一起，布面起伏，针脚绣出花、鱼和藤蔓。"
 swatch: ["#F1E6D0", "#B23A2E", "#2E4A7A", "#5E7F4F", "#D9A441"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e1cb7689"}
 ---

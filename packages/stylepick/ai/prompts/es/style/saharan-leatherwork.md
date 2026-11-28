@@ -4,8 +4,6 @@ dimension: style
 name: "Artesanía de cuero sahariana"
 summary: "Piel de cabra teñida de rojo, verde, amarillo y negro, recortada en apliques geométricos, finamente incisa y rematada con largos flecos."
 swatch: ["#A4362A", "#2F6B45", "#D9A63A", "#1E1814", "#C8A57A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"389df8b4"}
 ---

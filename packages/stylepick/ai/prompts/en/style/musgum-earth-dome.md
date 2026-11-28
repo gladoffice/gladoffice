@@ -4,8 +4,6 @@ dimension: style
 name: "Musgum earth dome"
 summary: "Tall shell-shaped clay houses ribbed all over with raised inverted-V ridges, pale ochre under flat bright light."
 swatch: ["#D8B07A", "#B07A45", "#EFE3CC", "#7FA7C9"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 ---
 

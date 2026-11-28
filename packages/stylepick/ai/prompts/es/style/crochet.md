@@ -4,8 +4,6 @@ dimension: style
 name: "Ganchillo"
 summary: "Ganchillo de algodón tupido: formas redondeadas con relleno, cuadrados de la abuela y bordes de piquitos en hilo de colores suaves y vivos."
 swatch: ["#F6EFE6", "#F2A7A0", "#8FC1B5", "#F4D06F", "#6B7FB8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d29755c0"}
 ---

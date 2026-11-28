@@ -4,8 +4,6 @@ dimension: style
 name: "Onitsha market literature"
 summary: "Stacks of cheap 1950s-60s pamphlets on a sunlit market stall, bright duotone covers, bold rules and uneven ink."
 swatch: ["#F0E3C2", "#E2462B", "#F2B92E", "#2E6B4E", "#1C1A18"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

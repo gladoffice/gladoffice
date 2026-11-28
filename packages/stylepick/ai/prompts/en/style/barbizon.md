@@ -4,8 +4,6 @@ dimension: style
 name: "Barbizon school"
 summary: "Ordinary forest edges and fields painted outdoors in earthy greens and browns under soft overcast light."
 swatch: ["#C9C4B0", "#5E6B45", "#7A5A3A", "#3D3A2E", "#A9A48C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

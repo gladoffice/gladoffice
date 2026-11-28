@@ -4,8 +4,6 @@ dimension: style
 name: "Junkanoo crepe-paper fringe"
 summary: "Thousands of hand-cut crepe-paper fringes layered like feathers over cardboard frames, in bold saturated geometric zones."
 swatch: ["#E0218A", "#14B3C2", "#F2B705", "#F26B1D", "#1D3F9E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

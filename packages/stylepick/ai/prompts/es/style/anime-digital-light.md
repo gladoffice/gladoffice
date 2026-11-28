@@ -4,8 +4,6 @@ dimension: style
 name: "Luz de anime digital"
 summary: "Cielos de saturación extrema, cúmulos imponentes iluminados por el sol, destellos de lente y bloom; bordes ribeteados de luz."
 swatch: ["#0E3F8C", "#4FA3F0", "#FFFFFF", "#FFD27A", "#FF8A5B"]
-winsBack: [glow, saturation-cap]
-finish: [gradient]
 tier: short
 source: {"prompt":"4a396e01"}
 ---

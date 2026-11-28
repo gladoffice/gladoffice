@@ -4,8 +4,6 @@ dimension: style
 name: "シルエットアニメーション"
 summary: "レースのように繊細な縁を持つ黒い切り紙のシルエットを、光る色付きの背景に置く表現。"
 swatch: ["#0E0E10", "#F2A541", "#E4572E", "#7DB4B5", "#F6E7C1"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"c4b7fe1a"}
 ---

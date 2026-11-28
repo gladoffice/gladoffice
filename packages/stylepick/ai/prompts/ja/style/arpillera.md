@@ -4,8 +4,6 @@ dimension: style
 name: "アルピジェラ"
 summary: "粗い麻布に端切れを縫い付けた小さな布絵です。山、家、太陽、物干し綱を重ね、毛糸で縁をかがります。"
 swatch: ["#C9B48A", "#2F6DB5", "#E2483D", "#F2C230", "#3E8E4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6f14f7a5"}
 ---

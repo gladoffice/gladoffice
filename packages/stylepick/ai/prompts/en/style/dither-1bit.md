@@ -4,8 +4,6 @@ dimension: style
 name: "1-bit dithering"
 summary: "Only black and white pixels, every grey built from ordered patterns or error-diffusion speckle."
 swatch: ["#000000", "#FFFFFF", "#F0EEE6", "#2B2B2B"]
-winsBack: [pure-black]
-finish: [matte]
 tier: short
 ---
 

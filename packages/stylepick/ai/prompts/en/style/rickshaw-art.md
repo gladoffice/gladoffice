@@ -4,8 +4,6 @@ dimension: style
 name: "Rickshaw art"
 summary: "Bright hand-painted tin panels with flowers, birds, rivers and city scenes, framed by dotted borders and glossy enamel."
 swatch: ["#E63946", "#F1C40F", "#2A9D8F", "#1D3557", "#FFFFFF"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

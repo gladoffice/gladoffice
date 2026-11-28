@@ -4,8 +4,6 @@ dimension: style
 name: "儿童涂鸦（单色）"
 summary: "五六岁孩子用一支铅笔画的画：方房子、三角屋顶、带光芒的太阳、抖抖的线。"
 swatch: ["#FAFAF7", "#4A4A4A", "#9A9A9A", "#2B4FA3"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"f9e893b0"}
 ---

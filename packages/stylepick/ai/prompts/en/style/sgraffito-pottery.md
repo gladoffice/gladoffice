@@ -4,8 +4,6 @@ dimension: style
 name: "Sgraffito pottery"
 summary: "Dark slip scratched through to pale clay, bold carved motifs wrapping around a curved pot."
 swatch: ["#EADCC6", "#2E2620", "#7A3E2A", "#C9A77C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

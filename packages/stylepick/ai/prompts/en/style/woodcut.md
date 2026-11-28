@@ -4,8 +4,6 @@ dimension: style
 name: "Linocut and woodcut"
 summary: "Bold carved shapes with visible gouge marks, black plus one spot colour, printed by hand."
 swatch: ["#F3EEE3", "#141414", "#B3261E", "#6E6A60"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

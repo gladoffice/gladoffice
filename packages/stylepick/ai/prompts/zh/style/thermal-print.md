@@ -4,8 +4,6 @@ dimension: style
 name: "热敏纸打印"
 summary: "窄长的光面热敏纸条上，图像是粗糙的黑色抖动点，边缘发灰，有淡淡的横向条纹。"
 swatch: ["#F9F9F6", "#1A1A1A", "#7D7D7D", "#E8E6DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a0a9cbe8"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "唐伝奇"
 summary: "夜の唐の都、坊の壁の奥にある灯籠の灯る亭。残された短剣と絹の手紙。"
 swatch: ["#1B2238", "#2E3F66", "#B23A2A", "#D4A64A", "#E9DCC0"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"565b1050"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Comix underground"
 summary: "Tramas cruzadas densas a tinta, formas abultadas y elásticas y exageración grotesca, apiñadas en viñetas sobre papel de periódico barato."
 swatch: ["#F1E9D2", "#1A1A1A", "#E2492F", "#F2C12E", "#4A8C5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc6853bf"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Alta cocina"
 summary: "Fotografía gastronómica oscura y atmosférica, tipografía mínima y menús en papel texturado, con silencio entre platos."
 swatch: ["#141210", "#2A2522", "#EDE6DA", "#8C6A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c78dd6ae"}
 ---

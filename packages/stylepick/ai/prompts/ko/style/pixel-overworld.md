@@ -4,8 +4,6 @@ dimension: style
 name: "탑다운 픽셀 RPG"
 summary: "선명한 정사각형 픽셀로 그린 탑다운 타일 맵에 잔디와 길, 물가, 빨간 기와지붕 오두막, 나무와 울타리, 격자에 선 작은 캐릭터를 놓고 아래에는 대화창을 두세요."
 swatch: ["#4F9A48", "#E9C47C", "#4D93D0", "#C3473F", "#3D3654"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"cdbd9ae7"}
 ---

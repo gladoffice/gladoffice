@@ -4,8 +4,6 @@ dimension: style
 name: "피카레스크 소설"
 summary: "먼지 나는 길, 길가 여관, 우스운 일화를 초기 인쇄 목판화처럼 새기고 손으로 채색해요."
 swatch: ["#EFE4CC", "#2A2420", "#9C6B3F", "#B5462F", "#7D8456"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0b02a445"}
 ---

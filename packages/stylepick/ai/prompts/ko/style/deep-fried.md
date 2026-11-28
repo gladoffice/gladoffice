@@ -4,8 +4,6 @@ dimension: style
 name: "딥프라이드 이미지"
 summary: "반복 공유와 재압축으로 망가진 이미지예요. 뭉개진 과포화 색, JPEG 블록, 초록 테두리, 샤프닝 후광과 엉뚱한 렌즈 플레어로 표현해요."
 swatch: ["#FF3B00", "#FFD400", "#18C21A", "#FF1FA8", "#2A1606"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"d25126ce"}
 ---

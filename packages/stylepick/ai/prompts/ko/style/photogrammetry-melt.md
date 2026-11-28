@@ -4,8 +4,6 @@ dimension: style
 name: "녹아내린 3D 지도"
 summary: "장면을 망가진 위성 사진측량 메시로 표현해요. 덩어리진 나무, 처진 지붕, 벽 아래로 늘어진 텍스처, 구멍과 잘린 타일 가장자리가 특징이에요."
 swatch: ["#6F7A5A", "#A79C86", "#3E4A3A", "#C9C4B8", "#8AA0B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"98153c9d"}
 ---

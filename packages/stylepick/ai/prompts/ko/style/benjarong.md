@@ -4,8 +4,6 @@ dimension: style
 name: "벤자롱 도자기"
 summary: "도자기에 유약 위 채색 에나멜로 꽃 격자와 꽃잎 테두리를 빽빽하게 그려요."
 swatch: ["#2E7D6B", "#C7A440", "#B8323A", "#F2EFE6", "#1D3F7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3bd74fba"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ポーランド・ポスター派"
 summary: "2つの発想を1つの形に融合した、手描きの超現実的な視覚的メタファー。不穏な機知を感じさせます。"
 swatch: ["#E9E0CC", "#C0392B", "#1C1C1C", "#5B6E4F", "#D9A441"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b0c7b5b3"}
 ---

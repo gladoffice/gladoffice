@@ -4,8 +4,6 @@ dimension: style
 name: "이슬람 기하학 문양"
 summary: "컴퍼스 격자로 구성한 별과 로제트가 서로 얽히고, 청록색, 코발트색, 흰색으로 가장자리까지 빈틈없이 이어지는 문양."
 swatch: ["#2BA5A5", "#1E4C9A", "#F4F3EE", "#C99A3B", "#1E5B4A"]
-winsBack: [asymmetry-first, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"76cb0ebe"}
 ---

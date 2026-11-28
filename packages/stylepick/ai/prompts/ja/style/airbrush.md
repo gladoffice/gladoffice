@@ -4,8 +4,6 @@ dimension: style
 name: "エアブラシイラスト"
 summary: "光沢のある理想化した形に、極めて滑らかな吹き付けグラデーション、クローム反射、小さな星の輝きを加えます。"
 swatch: ["#1B1F4B", "#E2558C", "#F6A04D", "#7FD1E8", "#D9DDE3"]
-winsBack: []
-finish: [gradient, chrome]
 tier: short
 source: {"prompt":"23befcd0"}
 ---

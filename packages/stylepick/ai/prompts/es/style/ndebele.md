@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura inspirada en los ndebele"
 summary: "Contornos negros gruesos dividen una pared blanca en campos geométricos escalonados, rellenos de colores planos y vivos."
 swatch: ["#1A1A1A", "#F5F3EC", "#F2B90F", "#D2342B", "#2B6CB0"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"85305d85"}
 ---

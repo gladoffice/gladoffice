@@ -4,8 +4,6 @@ dimension: style
 name: "Cloisonnisme et synthétisme"
 summary: "Aplats de couleur saturée enfermés dans d’épais contours sombres, comme un émail cloisonné ou un vitrail."
 swatch: ["#1F1F2A", "#D9A23B", "#2E4FA0", "#3E7B4E", "#C2452F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f7c1a614"}
 ---

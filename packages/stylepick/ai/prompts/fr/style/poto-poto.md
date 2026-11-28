@@ -4,8 +4,6 @@ dimension: style
 name: "École de Poto-Poto"
 summary: "Silhouettes allongées et filiformes en rangées rythmées sur des fonds plats et vifs d’orange, d’ocre et de turquoise."
 swatch: ["#E8792E", "#D9A441", "#2BA6A0", "#1A1A1A", "#F4EEDC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a9e71173"}
 ---

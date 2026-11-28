@@ -4,8 +4,6 @@ dimension: style
 name: "Simbolismo"
 summary: "Un crepúsculo inmóvil y onírico en índigo, violeta y oro apagado, con una única luz pálida y flores estilizadas."
 swatch: ["#2E2A4A", "#6E5C8A", "#B79A5A", "#9DB0A8", "#E6D8C0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"79d2fb0c"}
 ---

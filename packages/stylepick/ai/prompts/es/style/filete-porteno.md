@@ -4,8 +4,6 @@ dimension: style
 name: "Filete porteño"
 summary: "Ornamento de rótulos de Buenos Aires: roleos de acanto, cintas y flores en colores vivos sombreados sobre fondo negro."
 swatch: ["#111111", "#D7263D", "#F4D35E", "#1B998B", "#8EC5E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9e9f4974"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "민화"
 summary: "한지 위에 광물 안료를 평면적으로 칠하고 단단한 윤곽선, 여러 시점, 익살스러운 유머로 표현하는 한국 민간 회화예요."
 swatch: ["#C8452D", "#3F8F6F", "#E0B04A", "#2F5D9A", "#F1E7D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e75fd42d"}
 ---

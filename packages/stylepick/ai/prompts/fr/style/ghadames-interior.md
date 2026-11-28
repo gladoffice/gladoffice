@@ -4,8 +4,6 @@ dimension: style
 name: "Intérieurs peints de Ghadamès"
 summary: "Pièces blanchies à la chaux, peintes de triangles, losanges et bordures dentelées rouges, avec petits miroirs et cuivres."
 swatch: ["#FAF7F0", "#C1272D", "#2F7A4A", "#E8B53A", "#C5A55A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6ebaeb02"}
 ---

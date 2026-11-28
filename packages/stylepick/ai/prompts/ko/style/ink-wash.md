@@ -4,8 +4,6 @@ dimension: style
 name: "중국 수묵화"
 summary: "먹의 농담과 넓은 종이 여백으로 분위기를 만드는 표현. 적은 획에 풍부한 의미를 담아요."
 swatch: ["#F4F1EA", "#2B2B2B", "#8C8C8C", "#C8C3B8"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"4a497300"}
 ---

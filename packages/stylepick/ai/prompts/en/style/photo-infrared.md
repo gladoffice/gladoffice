@@ -4,8 +4,6 @@ dimension: style
 name: "Infrared photo"
 summary: "False-colour infrared: white or pink foliage under a dark sky, familiar places made dreamlike."
 swatch: ["#F3E6EE", "#E58FB5", "#1E2A4A", "#F7F4EF", "#6B7C9A"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

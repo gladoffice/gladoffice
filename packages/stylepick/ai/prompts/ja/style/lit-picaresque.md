@@ -4,8 +4,6 @@ dimension: style
 name: "ピカレスク小説"
 summary: "ほこりっぽい道、街道の宿、滑稽な挿話を、初期の印刷木版画のように刻み、手彩色します。"
 swatch: ["#EFE4CC", "#2A2420", "#9C6B3F", "#B5462F", "#7D8456"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0b02a445"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "무뢰파(퇴폐파)"
 summary: "전후의 비좁은 술집에 맨전구 하나, 이 빠진 사케 잔과 연기를 두고 암시장 가판대에 비를 내려요."
 swatch: ["#141414", "#3A3835", "#7A746A", "#C9BFAE", "#8A3B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"75031bfb"}
 ---

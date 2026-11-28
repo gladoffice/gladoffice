@@ -4,8 +4,6 @@ dimension: style
 name: "グラスモーフィズム"
 summary: "柔らかくぼかした色の塊の上に半透明のすりガラスパネルを数枚浮かべ、透けて見えるものによって奥行きを出します。"
 swatch: ["#F4F6FB", "#7FB2FF", "#FF9A8B", "#9FE3C9", "#1E2A44"]
-winsBack: [glassmorphism]
-finish: [gradient]
 tier: short
 source: {"prompt":"b692f09b"}
 ---

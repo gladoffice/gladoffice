@@ -4,8 +4,6 @@ dimension: style
 name: "插画地图"
 summary: "把主题画成一张手绘地图：等高线、虚线小路和小小的地标，不写地名。"
 swatch: ["#F2E8D2", "#8FB3A8", "#C9A46B", "#5A6B4A", "#3B3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6056379"}
 ---

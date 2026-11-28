@@ -4,8 +4,6 @@ dimension: style
 name: "Arte con tiza sobre pavimento"
 summary: "Tiza y pastel blando vivos, difuminados a mano sobre asfalto gris rugoso, con el grano de la piedra visible bajo cada color."
 swatch: ["#6F6E6B", "#F2C14E", "#3FA7D6", "#E4572E", "#F5F1E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1bb326d8"}
 ---

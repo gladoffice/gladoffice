@@ -4,8 +4,6 @@ dimension: style
 name: "Art conceptuel"
 summary: "L’idée plutôt que l’objet : une règle simple, consignée en une rangée de photographies documentaires de même taille sur un mur blanc."
 swatch: ["#FFFFFF", "#ECECEA", "#1A1A1A", "#8C8C8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f7780b51"}
 ---

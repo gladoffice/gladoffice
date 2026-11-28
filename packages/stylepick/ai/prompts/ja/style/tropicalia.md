@@ -4,8 +4,6 @@ dimension: style
 name: "トロピカリア"
 summary: "葉、鳥、モダニズムのコンクリート建築、平面的な色パネルを、最大の彩度で重ねるサイケデリックな熱帯コラージュです。"
 swatch: ["#1F8A3C", "#F7D117", "#E8452C", "#E46FB0", "#1D3F8F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"331716ba"}
 ---

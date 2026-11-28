@@ -4,8 +4,6 @@ dimension: style
 name: "ドイツ機能主義"
 summary: "厳密なグリッド、白とグレーの製品表面、左揃えのサンセリフ書体、シグナルレッドの操作部を1つ。"
 swatch: ["#F2F2EF", "#1A1A1A", "#8A8D8F", "#D52B1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59172244"}
 ---

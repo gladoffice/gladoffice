@@ -4,8 +4,6 @@ dimension: style
 name: "Wu school"
 summary: "Tall scrolls of scholars' gardens and pine groves in fine dry lines and pale ochre and blue-green washes."
 swatch: ["#EFE6D2", "#C8A878", "#7E9C8A", "#4A4A42", "#9DB3B0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

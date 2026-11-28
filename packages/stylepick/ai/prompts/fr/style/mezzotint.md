@@ -4,8 +4,6 @@ dimension: style
 name: "Manière noire"
 summary: "Un fond noir velouté d’où les formes sont grattées et brunies vers la lumière, en lentes gradations douces."
 swatch: ["#120F0D", "#3A322C", "#8C7F70", "#E8DFCC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c7e43668"}
 ---

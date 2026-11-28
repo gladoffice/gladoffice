@@ -4,8 +4,6 @@ dimension: style
 name: "Dessin de brevet"
 summary: "Trait noir fin et régulier sur blanc, ombré au pointillé, avec des vues éclatées le long d’axes en tirets."
 swatch: ["#FAFAF7", "#1C1C1C", "#8C8C8C", "#E6E3DA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b58938c8"}
 ---

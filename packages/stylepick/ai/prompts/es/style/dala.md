@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura popular de Dalecarlia"
 summary: "Pintura popular opaca sobre madera: fondos rojo anaranjado, volutas de hojas, flores redondas y formas simples de caballos tallados."
 swatch: ["#C8321E", "#F0E2C0", "#2F6B9A", "#3E8A4A", "#E8B23A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ad5fa80d"}
 ---

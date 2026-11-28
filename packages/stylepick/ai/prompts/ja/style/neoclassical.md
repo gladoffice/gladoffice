@@ -4,8 +4,6 @@ dimension: style
 name: "新古典主義"
 summary: "明快な輪郭、フリーズのような配置、大理石の冷たい光を、石の白とグレーに落ち着いた赤か青を1色加えて表します。"
 swatch: ["#EDE8DE", "#8C8A84", "#8E2F2A", "#2F4A6B", "#3B332B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4d5ee281"}
 ---

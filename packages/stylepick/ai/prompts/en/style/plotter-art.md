@@ -4,8 +4,6 @@ dimension: style
 name: "Pen-plotter drawing"
 summary: "Thousands of even machine-drawn ink lines on paper, tone made only by hatching density."
 swatch: ["#F6F3EC", "#1E1E24", "#D9483B", "#2F5DA8"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

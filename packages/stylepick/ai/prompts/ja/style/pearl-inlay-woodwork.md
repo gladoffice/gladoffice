@@ -4,8 +4,6 @@ dimension: style
 name: "レヴァントの螺鈿細工"
 summary: "暗いウォールナットに小さな貝、骨、明るい木片を象嵌し、星形、山形、縁取りを作ります。"
 swatch: ["#4A2F1E", "#EDE8DF", "#CFC8D8", "#D9CDB4", "#241812"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"1ef56497"}
 ---

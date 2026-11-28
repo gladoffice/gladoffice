@@ -4,8 +4,6 @@ dimension: style
 name: "具体"
 summary: "身体と行為で絵具を投げ、流し、塗り広げます。厚く大胆な色に、行為の痕跡をすべて残します。"
 swatch: ["#F2EFE8", "#D62828", "#1A1A1A", "#F7B801", "#2F4F9F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"56104b83"}
 ---

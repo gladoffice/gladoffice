@@ -4,8 +4,6 @@ dimension: style
 name: "포토리얼리즘"
 summary: "선명한 사진처럼 보이는 회화로, 크롬과 유리 위에 일상적인 거리의 반사가 여러 겹으로 겹쳐져요."
 swatch: ["#C0C4C8", "#2F3A44", "#D84A3A", "#E9E4DA", "#6A8AA6"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"44e035b8"}
 ---

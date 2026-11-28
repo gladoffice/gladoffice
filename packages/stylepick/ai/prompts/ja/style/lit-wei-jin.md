@@ -4,8 +4,6 @@ dimension: style
 name: "魏晋の風度"
 summary: "竹林の石に置かれた琴、酒壺、無造作な巻物を、たなびく山霧の中に描きます。"
 swatch: ["#EEE8DA", "#5F7257", "#2B2A27", "#A88B5E", "#C5C9C0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5ac38f4b"}
 ---

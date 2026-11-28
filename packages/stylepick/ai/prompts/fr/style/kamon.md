@@ -4,8 +4,6 @@ dimension: style
 name: "Kamon"
 summary: "Un blason plat d’une seule couleur, tracé au compas, strictement symétrique, seul dans beaucoup d’espace."
 swatch: ["#F5F1E8", "#1A1A1A", "#8E2A2A", "#C8B99A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"c4bc7382"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "マニエリスム"
 summary: "引き伸ばしてねじった形を、狭く非現実的な空間に詰め込み、ひだごとに色相が変わる刺激的な玉虫色で描きます。"
 swatch: ["#D86F8C", "#7FB3A3", "#E3C35A", "#4C5FA8", "#2A2630"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d66b0258"}
 ---

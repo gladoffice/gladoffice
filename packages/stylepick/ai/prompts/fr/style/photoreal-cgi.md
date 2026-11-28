@@ -4,8 +4,6 @@ dimension: style
 name: "Image de synthèse photoréaliste"
 summary: "Un rendu 3D sans défaut, façon packshot : éclairage de studio parfait, reflets nets, une propreté qu’aucun objet réel n’a."
 swatch: ["#EDEEF0", "#C9CDD3", "#8A929C", "#2B2F36", "#D8B48A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"abce5921"}
 ---

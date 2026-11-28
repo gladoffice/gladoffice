@@ -4,8 +4,6 @@ dimension: style
 name: "Platería nielada"
 summary: "Volutas de plata brillante destacan sobre un fondo negro lustroso fundido, grabadas y pulidas hasta crear un contraste nítido."
 swatch: ["#141414", "#C9CCD1", "#8E9298", "#D9B45A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"664139d4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "俳句"
 summary: "一个季节里的小细节，放进大片寂静：一只蛙、一声蝉、门上的霜。"
 swatch: ["#F3EFE6", "#2E2E2C", "#9A9A92", "#B5654A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc9021ad"}
 ---

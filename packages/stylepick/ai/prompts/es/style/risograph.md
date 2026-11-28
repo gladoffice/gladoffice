@@ -4,8 +4,6 @@ dimension: style
 name: "Risografía"
 summary: "Tintas planas fluorescentes con grano y ligero desajuste de registro que se sobreimprimen para crear nuevos colores."
 swatch: ["#FFF9F0", "#FF48B0", "#0078BF", "#FFE800", "#3B2E5A"]
-winsBack: []
-finish: [fluorescent]
 tier: full
 source: {"prompt":"78f3adef"}
 ---

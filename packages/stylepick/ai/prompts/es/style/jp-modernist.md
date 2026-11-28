@@ -4,8 +4,6 @@ dimension: style
 name: "Cartel modernista japonés"
 summary: "Unas pocas formas geométricas puras en colores planos saturados, colocadas con equilibrio exacto y más de la mitad del espacio en blanco."
 swatch: ["#F5F3EE", "#D7261E", "#1B1B1B", "#1F5FAE", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0aff1cc5"}
 ---

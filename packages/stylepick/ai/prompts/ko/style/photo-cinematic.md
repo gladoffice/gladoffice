@@ -4,8 +4,6 @@ dimension: style
 name: "영화 스틸"
 summary: "영화 촬영장처럼 조명한 와이드 화면에 아나모픽 보케, 장면 속 조명, 절제한 두 색조 보정을 사용해요."
 swatch: ["#1B2630", "#3F5A66", "#C98B4E", "#E8D8B8", "#0E1114"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"408bdec9"}
 ---

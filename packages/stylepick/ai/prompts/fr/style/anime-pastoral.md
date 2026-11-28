@@ -4,8 +4,6 @@ dimension: style
 name: "Décor d’anime pastoral"
 summary: "Une campagne peinte à la gouache : herbe foisonnante en petites touches, hauts nuages doux, chaude lumière d’été."
 swatch: ["#6E9B4A", "#A9C978", "#F5F1E4", "#8DB8D8", "#B5754A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"64b270eb"}
 ---

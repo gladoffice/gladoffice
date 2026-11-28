@@ -4,8 +4,6 @@ dimension: style
 name: "엔지니어링 및 제조"
 summary: "강철 회색, 안전색인 노랑이나 주황의 포인트, 제작 방식을 보여 주는 기술 도면."
 swatch: ["#EEF0F2", "#2F3A44", "#7D8790", "#F2A900", "#1C2228"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dbc90c6f"}
 ---

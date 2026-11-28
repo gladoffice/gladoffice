@@ -4,8 +4,6 @@ dimension: style
 name: "뉴스 미디어"
 summary: "촘촘하고 계층이 분명한 그리드, 견고한 세리프 제목, 출처가 있는 다큐멘터리 사진, 긴급 항목에만 쓰는 시그널 색 하나."
 swatch: ["#FFFFFF", "#121212", "#5C5C5C", "#E3E3E3", "#C8102E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9c960751"}
 ---

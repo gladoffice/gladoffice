@@ -4,8 +4,6 @@ dimension: style
 name: "特許図面"
 summary: "白地に細く均一な黒線を引き、点描と線で陰影を付け、破線の軸に沿って部品を離した分解図にします。"
 swatch: ["#FAFAF7", "#1C1C1C", "#8C8C8C", "#E6E3DA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b58938c8"}
 ---

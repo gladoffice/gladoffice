@@ -4,8 +4,6 @@ dimension: style
 name: "Bauhaus"
 summary: "Circle, square and triangle in red, yellow and blue with heavy black bars, set on a diagonal grid on off-white paper."
 swatch: ["#F1ECE0", "#D2342A", "#F2C12E", "#1F4E9C", "#1A1A1A"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 ---
 

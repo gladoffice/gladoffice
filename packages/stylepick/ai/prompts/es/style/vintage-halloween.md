@@ -4,8 +4,6 @@ dimension: style
 name: "Halloween de época"
 summary: "Decoraciones de fiesta de papel de mediados del siglo XX: calabazas, gatos negros, murciélagos y lunas troquelados, en naranja y negro planos sobre cartulina envejecida."
 swatch: ["#E8741E", "#141414", "#F1E3C2", "#6B3E8E", "#A8B04A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8273365e"}
 ---

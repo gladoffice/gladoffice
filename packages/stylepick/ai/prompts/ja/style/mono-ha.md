@@ -4,8 +4,6 @@ dimension: style
 name: "もの派"
 summary: "未加工の石、鋼、木、ガラスを空の部屋で静かに触れ合わせ、彫刻も彩色もしません。"
 swatch: ["#E9E6DF", "#8A857C", "#4A4A48", "#B08B62", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"69fabfa8"}
 ---

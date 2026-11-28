@@ -4,8 +4,6 @@ dimension: style
 name: "Ligne claire"
 summary: "Uniform clean outlines, flat colour and detailed backgrounds, with no hatching and no shadow."
 swatch: ["#FBF8F1", "#1F1F1F", "#2E6DB4", "#E2B53E", "#C8473A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Transit wayfinding"
 summary: "Colour-coded line bands, big arrows and pictograms on dark enamel panels, set in a strict modular sign system."
 swatch: ["#1F2A44", "#FFFFFF", "#E03A2F", "#F2B705", "#0A8F5A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

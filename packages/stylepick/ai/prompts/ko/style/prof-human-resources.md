@@ -4,8 +4,6 @@ dimension: style
 name: "인사"
 summary: "따뜻한 흰색에 코럴과 틸, 친근하고 둥근 서체, 자연스러운 직장 사진, 명확한 단계로 정리한 정책."
 swatch: ["#FBF8F4", "#F28C6B", "#2A7F7A", "#2D2D35"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4506db6d"}
 ---

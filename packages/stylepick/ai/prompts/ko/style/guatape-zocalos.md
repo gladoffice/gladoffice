@@ -4,8 +4,6 @@ dimension: style
 name: "과타페 소칼로"
 summary: "흰 벽 아랫부분에 놓인 채색 시멘트 저부조 패널. 동물, 과일, 배, 기하학적 테두리를 선명한 대비로 표현해요."
 swatch: ["#F7F5F0", "#E2483D", "#F2C230", "#2F9C8F", "#3456A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8b1362ca"}
 ---

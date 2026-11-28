@@ -4,8 +4,6 @@ dimension: style
 name: "Embroidery"
 summary: "Hand stitches in cotton and silk thread on linen: satin-stitch fills, French knots and slightly puckered fabric."
 swatch: ["#EDE6D8", "#B5473A", "#3F6B5A", "#D9A441", "#2E3A59"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

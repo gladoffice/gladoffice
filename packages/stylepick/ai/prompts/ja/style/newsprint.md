@@ -4,8 +4,6 @@ dimension: style
 name: "新聞の網点"
 summary: "黄ばんだ新聞紙に黒1色の粗い網点を刷り、インクの太り、裏写り、少しぼけた網目を見せます。"
 swatch: ["#E8E0C9", "#3A3835", "#7D7A72", "#BDB59F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9ec6a42a"}
 ---

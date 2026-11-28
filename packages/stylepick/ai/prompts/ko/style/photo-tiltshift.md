@@ -4,8 +4,6 @@ dimension: style
 name: "틸트 시프트 미니어처"
 summary: "실제 장면을 위에서 보고 좁은 선명한 띠와 강한 흐림으로 장난감 모형처럼 보여 줘요."
 swatch: ["#5FA8D3", "#F2C14E", "#E2574C", "#7DBB5A", "#EDEAE3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"041051e1"}
 ---

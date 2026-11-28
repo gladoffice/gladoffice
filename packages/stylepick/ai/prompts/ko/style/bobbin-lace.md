@@ -4,8 +4,6 @@ dimension: style
 name: "보빈 레이스"
 summary: "가는 흰 리넨 실로 성긴 망 위에 촘촘한 무늬를 엮고 조개 모양 가장자리를 두른 뒤 어두운 벨벳에 평평하게 놓아요."
 swatch: ["#F4EFE3", "#E2D6BE", "#1E2433", "#7A6E5D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f9ad223a"}
 ---

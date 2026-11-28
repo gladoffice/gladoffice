@@ -4,8 +4,6 @@ dimension: style
 name: "Engineering and manufacturing"
 summary: "Steel greys, a safety yellow or orange accent and technical drawings that show how things are built."
 swatch: ["#EEF0F2", "#2F3A44", "#7D8790", "#F2A900", "#1C2228"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

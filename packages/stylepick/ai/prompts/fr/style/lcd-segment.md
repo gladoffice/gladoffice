@@ -4,8 +4,6 @@ dimension: style
 name: "Écran LCD à segments"
 summary: "Des formes sombres fixes sur un panneau gris-vert réfléchissant, allumées ou éteintes, avec le fantôme des segments éteints."
 swatch: ["#B8C2A4", "#9AA68A", "#2B2F2A", "#5C6656"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"11528dd7"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Photo en low-key"
 summary: "Une image presque toute dans l’ombre, où un seul faisceau chaud sculpte les contours du sujet."
 swatch: ["#0F0D0B", "#2A221C", "#7A5A3A", "#D9A766"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f30dcf0e"}
 ---

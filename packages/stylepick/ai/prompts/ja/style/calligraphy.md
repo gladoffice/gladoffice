@@ -4,8 +4,6 @@ dimension: style
 name: "カリグラフィー"
 summary: "文字を絵として扱い、幅広のペン先や筆による迷いのない墨線、太細のリズム、装飾的な筆運び、広い余白で見せます。"
 swatch: ["#F7F2E7", "#1B1A19", "#9E2B25", "#5B5348", "#C2A56B"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"da138eb0"}
 ---

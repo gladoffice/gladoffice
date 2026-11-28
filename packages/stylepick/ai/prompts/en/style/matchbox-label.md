@@ -4,8 +4,6 @@ dimension: style
 name: "Indian matchbox label"
 summary: "Small printed labels in three or four flat litho colours with slight misregistration, one centred emblem and a decorative frame."
 swatch: ["#F2E3C2", "#C8322B", "#1F4E79", "#E2A72E", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

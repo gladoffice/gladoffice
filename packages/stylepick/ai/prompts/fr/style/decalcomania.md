@@ -4,8 +4,6 @@ dimension: style
 name: "Décalcomanie"
 summary: "De la peinture fraîche pressée entre deux surfaces puis décollée, laissant des crêtes ramifiées qui évoquent roche, corail et forêt."
 swatch: ["#1E2B2A", "#4E6B5C", "#B48A3C", "#8A3B2E", "#D9CFB4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0752a766"}
 ---

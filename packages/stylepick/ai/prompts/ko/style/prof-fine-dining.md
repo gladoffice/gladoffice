@@ -4,8 +4,6 @@ dimension: style
 name: "파인 다이닝"
 summary: "어둡고 분위기 있는 음식 사진, 최소한의 타이포그래피, 질감 있는 종이 메뉴, 코스 사이의 고요함."
 swatch: ["#141210", "#2A2522", "#EDE6DA", "#8C6A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c78dd6ae"}
 ---

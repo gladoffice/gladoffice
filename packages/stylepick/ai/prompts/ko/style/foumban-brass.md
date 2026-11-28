@@ -4,8 +4,6 @@ dimension: style
 name: "품반 로스트 왁스 황동"
 summary: "노란 황동 주물에 알갱이 질감, 꼬인 돌출선, 나선 띠의 높은 부조를 빽빽하게 넣어요. 오목한 곳은 어둡고 능선은 밝아요."
 swatch: ["#C9A04A", "#8A6A2E", "#3B2E1F", "#E6CE8A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"9234e8b1"}
 ---

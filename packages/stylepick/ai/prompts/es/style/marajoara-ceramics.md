@@ -4,8 +4,6 @@ dimension: style
 name: "Cerámica contemporánea de inspiración marajoara"
 summary: "Geometría laberíntica roja y negra sobre engobe crema, con espirales y grecas escalonadas en cuencos y platos bruñidos recién hechos."
 swatch: ["#EFE3CC", "#A83A24", "#1E1A17", "#C98B5A", "#6E4A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0e2679ab"}
 ---

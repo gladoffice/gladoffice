@@ -4,8 +4,6 @@ dimension: style
 name: "Dark academia"
 summary: "Des bibliothèques lambrissées à la bougie et des piles de vieux livres, brun profond et vert bouteille."
 swatch: ["#2B1E16", "#4A3424", "#2F3D2C", "#8C6A43", "#E3D4B4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b6adaca2"}
 ---

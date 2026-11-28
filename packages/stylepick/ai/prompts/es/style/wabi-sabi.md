@@ -4,8 +4,6 @@ dimension: style
 name: "Wabi-sabi"
 summary: "Objetos artesanales imperfectos, superficies gastadas y tonos tierra apagados, descentrados en un espacio amplio y sereno."
 swatch: ["#CFC8BC", "#8A6F5A", "#3B3833", "#6F7559", "#EEE9DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ceed8aaf"}
 ---

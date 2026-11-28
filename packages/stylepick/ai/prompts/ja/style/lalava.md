@@ -4,8 +4,6 @@ dimension: style
 name: "ララヴァのココナツ繊維結束"
 summary: "ココナツ繊維の紐を梁に密に巻き付け、黄褐色と黒で菱形や山形を作ります。"
 swatch: ["#B98E5A", "#2A211B", "#E2CBA0", "#6E4E32"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3f2b78fa"}
 ---

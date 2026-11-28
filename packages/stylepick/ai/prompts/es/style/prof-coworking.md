@@ -4,8 +4,6 @@ dimension: style
 name: "Coworking"
 summary: "Interiores luminosos con luz natural, plantas y mesas compartidas, tipografía gruesa y cercana en uno o dos colores alegres sobre crema."
 swatch: ["#FFFDF7", "#FF6B3D", "#2B6E4F", "#1E1E1E", "#F7D046"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4fccd7dd"}
 ---

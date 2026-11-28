@@ -4,8 +4,6 @@ dimension: style
 name: "国潮"
 summary: "中国の伝統文様を、鮮やかな赤・翡翠色・黄の大胆な平面グラフィックへ描き直し、ストリートウェアのポスターのように構成します。"
 swatch: ["#C8102E", "#1F7A6B", "#F2B705", "#1A1A1A", "#F4EFE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"47ef8576"}
 ---

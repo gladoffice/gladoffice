@@ -4,8 +4,6 @@ dimension: style
 name: "Poésie de Chu (forme sao)"
 summary: "Orchidées au bord d’un fleuve brumeux du Sud, nuages et vent en volutes de laque rouge et noire."
 swatch: ["#1A1414", "#A7322A", "#C79A4B", "#5E7A55", "#D9D3C3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7c598673"}
 ---

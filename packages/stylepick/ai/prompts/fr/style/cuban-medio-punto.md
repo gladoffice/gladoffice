@@ -4,8 +4,6 @@ dimension: style
 name: "Vitrail cubain en demi-lune"
 summary: "Une imposte en demi-cercle, rayons de bois et verres rouges, bleus, ambre et verts, la lumière colorée sur les murs blancs."
 swatch: ["#F4F1EA", "#C8312B", "#2C5DA8", "#E3A12B", "#3E8A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ef68b057"}
 ---

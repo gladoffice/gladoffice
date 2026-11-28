@@ -4,8 +4,6 @@ dimension: style
 name: "手绘招牌"
 summary: "手绘店招：平涂瓷漆、带明暗的金箔、投影和花饰，笔绘字形。"
 swatch: ["#F4EBD6", "#1E1B18", "#B5312A", "#1D4E6E", "#C9A23A"]
-winsBack: [hard-offset-shadow]
-finish: [metallic]
 tier: short
 source: {"prompt":"caa5e7d6"}
 ---

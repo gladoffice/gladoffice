@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura de toba de Ereván"
 summary: "Fachadas de piedra volcánica rosa y albaricoque con arcos profundos y frisos de bajorrelieve bajo un sol duro."
 swatch: ["#D9A08B", "#E8C2A0", "#9C5B4A", "#F3E6D8", "#5E6B73"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"73e940a5"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "원앙호접파"
 summary: "1920년대 상하이 잡지 표지. 연꽃 연못의 원앙과 나비, 버드나무를 부드러운 석판화 파스텔 색조로 표현해요."
 swatch: ["#F2E6D0", "#E3A9A2", "#8DB3A5", "#5E7FA6", "#C9A15A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"84614f49"}
 ---

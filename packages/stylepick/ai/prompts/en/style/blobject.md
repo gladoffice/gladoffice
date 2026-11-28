@@ -4,8 +4,6 @@ dimension: style
 name: "Translucent blobject"
 summary: "Bulbous product housings in candy-coloured translucent plastic, internal parts showing through, on a plain white sweep."
 swatch: ["#F28A2E", "#3A6FD8", "#8CD43F", "#F2F2F0", "#B05FC9"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

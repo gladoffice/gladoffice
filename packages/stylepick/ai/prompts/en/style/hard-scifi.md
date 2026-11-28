@@ -4,8 +4,6 @@ dimension: style
 name: "Hard science fiction"
 summary: "Plausible engineered machinery: white panels, visible seams, one orange safety colour, cool even light."
 swatch: ["#EEF0F2", "#B9C0C7", "#4A535C", "#E5772E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

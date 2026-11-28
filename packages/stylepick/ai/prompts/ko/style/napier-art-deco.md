@@ -4,8 +4,6 @@ dimension: style
 name: "네이피어 아르데코"
 summary: "1930년대에 재건한 해안 도시로, 낮은 파스텔 스투코 상점 정면에 지그재그, 햇살 무늬, 계단식 난간벽을 더해요."
 swatch: ["#F2C9C0", "#BFE0D2", "#F3E6C4", "#D9A86C", "#5C8C9A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aefedb7a"}
 ---

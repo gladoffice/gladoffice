@@ -4,8 +4,6 @@ dimension: style
 name: "アカデミズム美術"
 summary: "磁器のように滑らかなサロン絵画で、舞台的な構図、正確な大理石・絹・青銅、冷たい銀色の光を使います。"
 swatch: ["#2B2621", "#EDE6DA", "#9C8F7E", "#5D6E7E", "#A33A2F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f70bd7ea"}
 ---

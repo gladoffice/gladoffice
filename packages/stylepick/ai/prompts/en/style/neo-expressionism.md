@@ -4,8 +4,6 @@ dimension: style
 name: "Neo-Expressionism"
 summary: "Fast, rough painting: crude shapes, scribbled black contours and clashing red, yellow and cobalt over raw canvas."
 swatch: ["#D9362B", "#F2C23A", "#1F3E8A", "#1B1B1B", "#EFE6D2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

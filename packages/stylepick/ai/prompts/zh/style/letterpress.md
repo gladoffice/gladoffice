@@ -4,8 +4,6 @@ dimension: style
 name: "凸版活字印刷"
 summary: "装饰花饰、铅线和块状木活字形状深深压进厚棉纸，墨色略不均匀，两种平涂颜色。"
 swatch: ["#F6F1E7", "#1F1D1B", "#C8372D", "#2E4E7E", "#D9D2C3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7824152d"}
 ---

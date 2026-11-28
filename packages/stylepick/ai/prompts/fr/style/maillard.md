@@ -4,8 +4,6 @@ dimension: style
 name: "Style Maillard"
 summary: "Brun sur brun, caramel, café, châtaigne et pain grillé, avec daim, cuir, laine et tricot dans une lumière chaude d’automne."
 swatch: ["#2E1F14", "#5A3A22", "#8B5A2B", "#C08A57", "#E7D3B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"045aec25"}
 ---

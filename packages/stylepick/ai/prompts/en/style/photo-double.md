@@ -4,8 +4,6 @@ dimension: style
 name: "Double exposure"
 summary: "A simple silhouette filled with a second image of leaves, waves or sky, on a pale, mostly empty ground."
 swatch: ["#F1EEE8", "#2F3B45", "#8BA38A", "#C9B8A0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

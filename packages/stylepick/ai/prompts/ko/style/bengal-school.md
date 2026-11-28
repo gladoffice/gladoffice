@@ -4,8 +4,6 @@ dimension: style
 name: "벵골 화파"
 summary: "종이에 부드러운 워시를 겹쳐 윤곽을 녹이고 황토색, 세이지, 흙빛 빨강을 차분하고 안개 낀 하나의 톤으로 가라앉혀요."
 swatch: ["#EFE6D2", "#C9A66B", "#8A9A7B", "#B5684A", "#6F5B4B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b10f75f7"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Club deportivo"
 summary: "Colores del equipo, un escudo, fotografías del estadio y grandes números que convierten el día del partido en gráficos."
 swatch: ["#0B2545", "#FFFFFF", "#C8102E", "#13315C", "#E8E8E8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"401fc704"}
 ---

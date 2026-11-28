@@ -4,8 +4,6 @@ dimension: style
 name: "Caricatura"
 summary: "Proporciones exageradas del rasgo más distintivo del tema, líneas de tinta elásticas y aguadas planas sueltas."
 swatch: ["#FBF6EC", "#1E1B18", "#E8B07A", "#D9534F", "#6FA8DC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d0871613"}
 ---

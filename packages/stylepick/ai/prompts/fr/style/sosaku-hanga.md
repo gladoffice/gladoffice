@@ -4,8 +4,6 @@ dimension: style
 name: "Sōsaku hanga"
 summary: "Estampes gravées et imprimées par l’artiste lui-même, formes franches, fil du bois visible, couleurs terreuses frottées à la main."
 swatch: ["#EFE7D6", "#1F1F1F", "#2F5D7C", "#C2502E", "#B9A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"af2480e1"}
 ---

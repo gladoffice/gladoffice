@@ -4,8 +4,6 @@ dimension: style
 name: "素朴な落書き"
 summary: "揺れるマーカーの線と走り描きの塗りで、スケッチブックの1ページのような楽しさと気ままさを表します。"
 swatch: ["#FFFDF6", "#222222", "#FF6B5B", "#4DA3FF", "#FFD34E"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"b201fd9b"}
 ---

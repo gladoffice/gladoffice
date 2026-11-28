@@ -4,8 +4,6 @@ dimension: style
 name: "トワル・ド・ジュイ"
 summary: "クリーム色の綿布に、単色インクの版画風の小さな田園風景を半ずらしで繰り返します。"
 swatch: ["#F3EEE1", "#B23A3A", "#2E4A7A", "#6E3B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8e68060e"}
 ---

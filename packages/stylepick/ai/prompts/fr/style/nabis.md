@@ -4,8 +4,6 @@ dimension: style
 name: "Nabis"
 summary: "Intérieurs intimes aplatis en motifs juxtaposés, tons précieux éteints, mats comme une détrempe sur carton."
 swatch: ["#E9DCC0", "#8C3B3B", "#5D6B3F", "#C79A4A", "#3B3A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f39a87f"}
 ---

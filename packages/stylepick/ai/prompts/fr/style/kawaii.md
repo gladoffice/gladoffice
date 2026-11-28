@@ -4,8 +4,6 @@ dimension: style
 name: "Kawaii"
 summary: "Des formes rondes et potelées, de petits visages en points sur les objets, des couleurs pastel et quelques étincelles."
 swatch: ["#FFF4F7", "#4A3B4F", "#FFB3C7", "#A8E0D8", "#FFE29A"]
-winsBack: [emoji-icons, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"3936dfbd"}
 ---

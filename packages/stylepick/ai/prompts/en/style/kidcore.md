@@ -4,8 +4,6 @@ dimension: style
 name: "Kidcore"
 summary: "Primary-colour plastic toys, crayon scribbles, stickers and bright 1990s childhood energy."
 swatch: ["#FFFFFF", "#1B1B1B", "#E8262A", "#1F6FE5", "#FFD400"]
-winsBack: [emoji-icons, basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 ---
 

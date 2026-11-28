@@ -4,8 +4,6 @@ dimension: style
 name: "Feutre à l’aiguille"
 summary: "De petites figurines en laine feutrée à l’aiguille, aux surfaces duveteuses et aux formes rondes, d’allure faite main."
 swatch: ["#F1EADF", "#C98B6B", "#8BA88E", "#E3C46F", "#6E7E9C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0ddbe166"}
 ---

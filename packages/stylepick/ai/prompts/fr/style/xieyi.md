@@ -4,8 +4,6 @@ dimension: style
 name: "Xieyi, peinture à main levée"
 summary: "Un pinceau libre, hardi et mouillé, de l’encre éclaboussée sur papier brut, quelques touches de couleur et plus de la moitié de la feuille laissée vide."
 swatch: ["#F2ECDD", "#1E1E1E", "#7A7A72", "#B8432F", "#6E8A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fd594bc6"}
 ---

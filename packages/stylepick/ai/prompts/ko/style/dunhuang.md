@@ -4,8 +4,6 @@ dimension: style
 name: "둔황 벽화"
 summary: "갈라지고 바랜 회벽 위에 광물성 초록과 황토색으로 흐르는 리본, 말리는 구름, 연꽃 덩굴무늬를 그려요."
 swatch: ["#3F7A6A", "#B5562E", "#D9B47A", "#2E4A7A", "#E9DCC2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3b9ada8f"}
 ---

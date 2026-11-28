@@ -4,8 +4,6 @@ dimension: style
 name: "스포츠 행사"
 summary: "채도 높은 색 체계, 동작의 절정을 멈춘 사진, 대각선 띠와 시작까지 세는 굵고 좁은 숫자."
 swatch: ["#FFFFFF", "#E4002B", "#00A3E0", "#FFC72C", "#0B1B3F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f4c94542"}
 ---

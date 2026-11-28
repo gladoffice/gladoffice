@@ -4,8 +4,6 @@ dimension: style
 name: "メキシコのカンティーナのグラフィック"
 summary: "古い印刷カードゲームのような黒い輪郭の平塗り絵に、パペルピカドの色と、漆喰が見えるまで擦れた塗装を使います。"
 swatch: ["#F2E6CC", "#C8102E", "#0F7B6C", "#F2A900", "#1B1B1B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"068eff72"}
 ---

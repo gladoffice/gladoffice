@@ -4,8 +4,6 @@ dimension: style
 name: "ナビ派"
 summary: "親密な室内を落ち着いた宝石色の模様の並びへと平面化し、板に描いた膠彩のようなマットな質感にします。"
 swatch: ["#E9DCC0", "#8C3B3B", "#5D6B3F", "#C79A4A", "#3B3A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f39a87f"}
 ---

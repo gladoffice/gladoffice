@@ -4,8 +4,6 @@ dimension: style
 name: "Mezzotint"
 summary: "A velvety black ground with forms scraped and burnished up toward the light in slow, soft gradations."
 swatch: ["#120F0D", "#3A322C", "#8C7F70", "#E8DFCC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

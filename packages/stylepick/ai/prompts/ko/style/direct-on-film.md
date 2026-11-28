@@ -4,8 +4,6 @@ dimension: style
 name: "필름 직접 그리기 애니메이션"
 summary: "검은 필름을 긁고 반투명 염료로 칠한 흔적이에요. 흔들리는 선, 터지는 형태와 점에 먼지와 가는 흠집이 섞여 있어요."
 swatch: ["#141414", "#F24A2E", "#F2D43A", "#3AB5F2", "#7FE07A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8f4405a9"}
 ---

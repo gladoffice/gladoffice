@@ -4,8 +4,6 @@ dimension: style
 name: "Gulf futurism"
 summary: "Mirrored towers in desert haze, empty highways and cool gold-and-chrome atriums under dusty dusk light."
 swatch: ["#E8DCC8", "#C8A96A", "#5FA4A8", "#1C2333", "#D9D4CF"]
-winsBack: []
-finish: [chrome]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "ラッテストーンのデザイン"
 summary: "先細りの柱身と幅広い半球状の柱頭を持つラッテ型の新しいコンクリート柱を、現代建築に組み込みます。"
 swatch: ["#B8B2A7", "#6E6A63", "#2E6B4F", "#2C6E9E", "#E7E1D4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"95eea555"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Automobile"
 summary: "Studios sombres, longs reflets sur la carrosserie et lignes de mouvement fluides, avec une couleur de marque profonde."
 swatch: ["#0D0F12", "#2B2F36", "#C9CDD2", "#B0161E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"b79ade81"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Pluma y aguada de bistre"
 summary: "Trazos rápidos de pluma en marrón y amplias aguadas transparentes de la misma tinta sobre papel crema, con luces reservadas en el papel."
 swatch: ["#EFE4CC", "#6B4423", "#9C6B3F", "#C9A57A", "#3A2615"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6b9dc110"}
 ---

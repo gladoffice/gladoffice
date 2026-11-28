@@ -4,8 +4,6 @@ dimension: style
 name: "포인트 클라우드 스캔"
 summary: "수백만 개의 스캔 점이 대상의 표면을 그려내며, 속이 비고 군데군데 누락된 형태로 어두운 허공에 떠 있어요."
 swatch: ["#0B0D12", "#2D6CDF", "#3FC1A5", "#F2D541", "#E9EEF2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f3ec5570"}
 ---

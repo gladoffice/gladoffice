@@ -4,8 +4,6 @@ dimension: style
 name: "Truchet tiles"
 summary: "A grid of identical arc tiles, rotated by chance so the arcs join into endless winding paths."
 swatch: ["#F3EDE2", "#1D3557", "#E76F51", "#2A9D8F"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 ---
 

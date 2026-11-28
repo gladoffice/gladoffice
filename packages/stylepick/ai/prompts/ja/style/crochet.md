@@ -4,8 +4,6 @@ dimension: style
 name: "かぎ針編み"
 summary: "綿糸を密にかぎ針編みし、詰め物入りの丸い形、グラニースクエア、ピコットの縁を、柔らかく鮮やかな糸色で作ります。"
 swatch: ["#F6EFE6", "#F2A7A0", "#8FC1B5", "#F4D06F", "#6B7FB8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d29755c0"}
 ---

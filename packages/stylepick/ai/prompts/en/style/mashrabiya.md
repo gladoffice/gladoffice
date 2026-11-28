@@ -4,8 +4,6 @@ dimension: style
 name: "Mashrabiya lattice"
 summary: "Dense lattices of lathe-turned wooden spindles that break hard sun into fine dotted shade."
 swatch: ["#4B3222", "#1E1712", "#F1E2C2", "#D99A4E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

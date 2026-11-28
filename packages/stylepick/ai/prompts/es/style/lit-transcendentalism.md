@@ -4,8 +4,6 @@ dimension: style
 name: "Trascendentalismo"
 summary: "Una pequeña cabaña junto a un estanque claro en un bosque otoñal, una silla sencilla y un diario abierto bajo la luz nítida de la mañana."
 swatch: ["#F1EBDD", "#C4692E", "#5E7A52", "#7D99A8", "#3B342C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94f8f457"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "메소포타미아 유약 벽돌"
 summary: "청금석 파랑 벽돌 위에 노랑·흰색 유약의 사자와 황소를 돋우고 로제트 띠를 넣되 벽돌 이음은 항상 보이게 해요."
 swatch: ["#1F3F8C", "#2C5BA8", "#E2B64A", "#F1EAD7", "#3A2A1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c3adc45a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "公共図書館"
 summary: "日光の入る閲覧室、請求記号ラベル、目録の引き出し、色分けした区域。誰にでも開かれた無料の公共の部屋。"
 swatch: ["#F6F2E9", "#2B3A55", "#E4572E", "#7FB069", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"efc736bf"}
 ---

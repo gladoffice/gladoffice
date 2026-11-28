@@ -4,8 +4,6 @@ dimension: style
 name: "北方ルネサンス"
 summary: "油彩のグレーズで微細な細部を描き、真鍮、ガラス、毛皮に当たる窓の光と、窓越しの小さな風景を見せます。"
 swatch: ["#1A1714", "#7E1F1F", "#2F4F3A", "#C9A86B", "#E8DCC4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3ce8bd6d"}
 ---

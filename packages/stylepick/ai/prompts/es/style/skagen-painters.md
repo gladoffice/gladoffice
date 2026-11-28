@@ -4,8 +4,6 @@ dimension: style
 name: "Pintores de Skagen"
 summary: "La hora azul nórdica en una playa amplia: mar y cielo fundidos en un mismo azul lechoso sobre arena pálida."
 swatch: ["#9DB7D5", "#C9D6E3", "#E8DDC6", "#5E7FA8", "#F2EEE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7953b8d0"}
 ---

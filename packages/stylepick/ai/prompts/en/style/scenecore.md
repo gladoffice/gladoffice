@@ -4,8 +4,6 @@ dimension: style
 name: "Scenecore"
 summary: "Late-2000s scene kid graphics: neon animal prints, pixel hearts, checkerboard and glitter on black."
 swatch: ["#0B0B0B", "#FF2EA6", "#A6FF00", "#1F7BFF", "#FFE600"]
-winsBack: [cyan-neon-on-black, basic-shape-clipart]
-finish: [fluorescent]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Katazome"
 summary: "Stencil-dyed cotton: crisp cut-paper motifs in undyed cream on indigo, repeated in a staggered grid."
 swatch: ["#1F3A5F", "#EDE6D6", "#8FA9C4", "#A2512E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Streamline Moderne"
 summary: "Courbes horizontales aérodynamiques, triples lignes de vitesse, chrome poli sur crème : l’optimisme machiniste des années 1930."
 swatch: ["#F1E9D8", "#C7CCD1", "#1F3B57", "#B5523B", "#2A2A2A"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"041bdb0b"}
 ---

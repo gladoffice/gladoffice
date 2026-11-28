@@ -4,8 +4,6 @@ dimension: style
 name: "灵魂画手"
 summary: "白底上细而抖的单线，画得烂到像幼儿涂鸦，鼠标打滑，或用错了手。"
 swatch: ["#FFFFFF", "#1A1A1A", "#BDBDBD", "#F5F5F5", "#3A7BD5"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"8d50d05e"}
 ---

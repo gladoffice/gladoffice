@@ -4,8 +4,6 @@ dimension: style
 name: "Jardín seco karesansui"
 summary: "Grava blanca rastrillada en líneas y anillos alrededor de unas pocas rocas erosionadas y musgo bajo, enmarcada por un sencillo muro de tierra."
 swatch: ["#E6E2D8", "#B9B3A6", "#6E6A60", "#5F7148", "#A88A62"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"52c4c9ba"}
 ---

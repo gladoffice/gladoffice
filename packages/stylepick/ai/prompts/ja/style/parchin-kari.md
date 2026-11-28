@@ -4,8 +4,6 @@ dimension: style
 name: "パルチン・カリの石象嵌"
 summary: "色石から切り出した花草を白い磨き大理石に平らに埋め込み、極細の継ぎ目と厳密な対称性で仕上げます。"
 swatch: ["#F5F2EC", "#1F4E8C", "#B5432E", "#3E7A5A", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"51aa5bc4"}
 ---

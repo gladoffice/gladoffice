@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura nazarena"
 summary: "Contornos nítidos y colores locales puros bajo una luz diurna uniforme, con la claridad serena de los primeros frescos."
 swatch: ["#E9E1CF", "#B23A2E", "#2E5A9A", "#6E8B4E", "#3A3026"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9f7f4e7e"}
 ---

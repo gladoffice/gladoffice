@@ -4,8 +4,6 @@ dimension: style
 name: "枯山水"
 summary: "白砂を線と輪に掻き、少数の風化した岩や低い苔の周りに巡らせ、素朴な土塀で囲む庭。"
 swatch: ["#E6E2D8", "#B9B3A6", "#6E6A60", "#5F7148", "#A88A62"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"52c4c9ba"}
 ---

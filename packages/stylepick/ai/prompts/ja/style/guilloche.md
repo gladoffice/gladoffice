@@ -4,8 +4,6 @@ dimension: style
 name: "ギヨシェのセキュリティ彫刻"
 summary: "機械彫刻の細線が作る複雑なロゼットと波の帯。紙幣や証書のように、交差部分にモアレが生まれます。"
 swatch: ["#F3EEDF", "#1F4A3A", "#5A2E4A", "#8C8A6E", "#C7C0A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bebf14d4"}
 ---

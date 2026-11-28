@@ -4,8 +4,6 @@ dimension: style
 name: "Dancheong"
 summary: "L’ornement peint de l’architecture coréenne : bandes symétriques de fleurs stylisées en vert-bleu, cinabre et ocre, en paliers du clair au foncé."
 swatch: ["#2A8C7A", "#C8372D", "#E2A93B", "#23477A", "#F2EEE4"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"dd80c517"}
 ---

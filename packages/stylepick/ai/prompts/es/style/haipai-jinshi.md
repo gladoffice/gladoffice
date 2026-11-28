@@ -4,8 +4,6 @@ dimension: style
 name: "Escuela de Shanghái: pincelada jinshi"
 summary: "Trazos gruesos y romos con bordes quebrados como piedra tallada; bermellón saturado junto a tinta negra densa."
 swatch: ["#F1E8D4", "#1A1714", "#C8321E", "#A8243F", "#D9A53A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"70961404"}
 ---

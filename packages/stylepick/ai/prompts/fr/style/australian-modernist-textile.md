@@ -4,8 +4,6 @@ dimension: style
 name: "Textile imprimé moderniste australien"
 summary: "Lins sérigraphiés à la main au milieu du siècle : fleurs indigènes, feuilles d’eucalyptus et gousses en deux ou trois encres terreuses."
 swatch: ["#EDE3D0", "#B4702F", "#4F6B4A", "#2E2B28", "#C9A24B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"00baf7d3"}
 ---

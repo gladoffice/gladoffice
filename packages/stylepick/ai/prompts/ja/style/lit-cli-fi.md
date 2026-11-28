@@ -4,8 +4,6 @@ dimension: style
 name: "気候小説"
 summary: "正午の冠水した街路に、街灯につながれた舟、塩で汚れた壁、陽炎の中の屋上菜園を描きます。"
 swatch: ["#ECE7DA", "#A9B8B5", "#5E7F86", "#C4A574", "#3A4246"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b11f5f93"}
 ---

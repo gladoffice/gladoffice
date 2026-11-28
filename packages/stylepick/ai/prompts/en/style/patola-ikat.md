@@ -4,8 +4,6 @@ dimension: style
 name: "Patola double ikat"
 summary: "Silk double ikat whose dyed warp and weft lock into crisp stepped grids of tiny elephants, parrots and flowers."
 swatch: ["#9E1B22", "#1C1A1A", "#F3E9D6", "#E3A21A", "#2F6B3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

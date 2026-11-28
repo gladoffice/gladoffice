@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura mural de Dunhuang"
 summary: "Cintas ondulantes, nubes enroscadas y roleos de loto en verdes minerales y ocres sobre un enlucido agrietado y desvaído."
 swatch: ["#3F7A6A", "#B5562E", "#D9B47A", "#2E4A7A", "#E9DCC2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3b9ada8f"}
 ---

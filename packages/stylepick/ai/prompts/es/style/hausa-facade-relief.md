@@ -4,8 +4,6 @@ dimension: style
 name: "Relieves de fachada hausa"
 summary: "Frentes de casas revocados con tierra, con entrelazados y nudos en relieve que enmarcan la puerta y algunas crestas resaltadas con pintura."
 swatch: ["#B98A5E", "#E8D9BF", "#2E6E8E", "#4C7A4A", "#6B4A30"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"a6449c83"}
 ---

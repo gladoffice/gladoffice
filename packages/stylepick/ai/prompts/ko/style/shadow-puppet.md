@@ -4,8 +4,6 @@ dimension: style
 name: "그림자 인형극"
 summary: "무늬를 뚫은 반투명 염색 가죽 인형을 따뜻하게 빛나는 스크린 뒤에서 비춘 표현."
 swatch: ["#1A0F0A", "#F2B25C", "#B23A25", "#2E6B5A", "#E8D7A8"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"c2c36bba"}
 ---

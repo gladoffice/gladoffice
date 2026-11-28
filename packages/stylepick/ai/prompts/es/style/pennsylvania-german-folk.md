@@ -4,8 +4,6 @@ dimension: style
 name: "Arte popular germano de Pensilvania"
 summary: "Tinta y acuarela sobre papel crema: tulipanes, corazones y aves emparejadas en estricta simetría, con un medallón de estrella de granero."
 swatch: ["#F3E9D2", "#B23A2E", "#D9A43B", "#3F6B3A", "#1F1D1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e6315398"}
 ---

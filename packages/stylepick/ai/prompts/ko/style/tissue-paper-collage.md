@@ -4,8 +4,6 @@ dimension: style
 name: "채색 티슈 페이퍼 콜라주"
 summary: "손으로 칠한 티슈 페이퍼를 오리고 찢어 그림책 속 동물과 사물을 만들어요. 가장자리는 부드럽고 붓질의 질감이 드러나요."
 swatch: ["#FFFFFF", "#2A2A2A", "#E2463A", "#2F7FC1", "#7CB342"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"16f8f582"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Barbier"
 summary: "Bleu marine, rouge et crème des vieilles plaques émaillées, bois sombre, cuir et chrome, lettres d’enseigne et un court tableau des coupes et des prix."
 swatch: ["#1E2A3A", "#B22E2E", "#F1EBDD", "#8C6A4A", "#B8BCC2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3ad1af76"}
 ---

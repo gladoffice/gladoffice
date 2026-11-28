@@ -4,8 +4,6 @@ dimension: style
 name: "Climate fiction"
 summary: "A flooded city street at noon, boats tied to lamp posts, salt-stained walls and rooftop gardens in heat haze."
 swatch: ["#ECE7DA", "#A9B8B5", "#5E7F86", "#C4A574", "#3A4246"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

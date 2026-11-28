@@ -4,8 +4,6 @@ dimension: style
 name: "サイケデリック"
 summary: "溶ける液状の形、渦巻くパターン、振動する補色による1960年代のポスター様式。"
 swatch: ["#2B0F4C", "#FF6B35", "#F7C548", "#3EC1D3", "#E43F6F"]
-winsBack: []
-finish: [fluorescent]
 tier: full
 source: {"prompt":"58ce14b3"}
 ---

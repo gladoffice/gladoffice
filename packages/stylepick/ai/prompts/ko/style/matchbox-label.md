@@ -4,8 +4,6 @@ dimension: style
 name: "인도 성냥갑 라벨"
 summary: "3~4개의 평평한 석판 인쇄색과 약간의 핀 어긋남으로 작은 라벨을 만들고 중앙 문장 하나와 장식 테두리를 넣어요."
 swatch: ["#F2E3C2", "#C8322B", "#1F4E79", "#E2A72E", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"14c9be65"}
 ---

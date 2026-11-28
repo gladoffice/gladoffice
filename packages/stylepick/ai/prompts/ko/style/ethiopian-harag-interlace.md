@@ -4,8 +4,6 @@ dimension: style
 name: "에티오피아 하라그 엮임무늬"
 summary: "필사본 테두리에서 온 채색 리본 엮임무늬예요. 검정 윤곽선 안의 빨강·노랑·초록·파랑 평면 띠가 위아래로 엇갈려요."
 swatch: ["#EFE3C6", "#B3261E", "#E2B33C", "#2F7D4F", "#24448C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"04cd5bf8"}
 ---

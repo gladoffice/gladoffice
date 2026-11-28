@@ -4,8 +4,6 @@ dimension: style
 name: "동화"
 summary: "옛 그림책 한 페이지처럼 잉크와 수채로 어두운 숲 가장자리, 작은 오두막, 덩굴 테두리를 그려요."
 swatch: ["#F4EBD9", "#3E5C3A", "#B23A3A", "#2F3E66", "#D8B45A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ef22453d"}
 ---

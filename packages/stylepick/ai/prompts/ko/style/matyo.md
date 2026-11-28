@@ -4,8 +4,6 @@ dimension: style
 name: "머초 자수"
 summary: "빨강, 분홍, 파랑, 노랑의 촘촘한 새틴 스티치 장미와 모란을 검거나 흰 천 위에 꽃다발로 가득 모아요."
 swatch: ["#151515", "#D62839", "#E86A92", "#2E5EAA", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"acbab870"}
 ---

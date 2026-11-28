@@ -4,8 +4,6 @@ dimension: style
 name: "Batik pesisir de la côte"
 summary: "De fines lignes de cire tracées à la main et des remplissages pointillés, bouquets, oiseaux et papillons rouges, roses et verts sur fond clair."
 swatch: ["#F4EBDD", "#C2364A", "#E59BB0", "#4F8A5B", "#7EA6CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"715235d3"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ピンホール写真"
 summary: "近景から遠景まで均等に柔らかくし、強い周辺減光と動いたものの残像を見せます。"
 swatch: ["#C8C2B4", "#8A8578", "#4B4840", "#22211E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"defc3cdc"}
 ---

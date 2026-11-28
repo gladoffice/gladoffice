@@ -4,8 +4,6 @@ dimension: style
 name: "Imagen térmica"
 summary: "Mapa de calor en falso color: zonas frías en índigo y negro y cálidas que brillan de naranja y amarillo a blanco."
 swatch: ["#0B0A26", "#4B1170", "#C23B4E", "#F28C28", "#FFF3B0"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"857af262"}
 ---

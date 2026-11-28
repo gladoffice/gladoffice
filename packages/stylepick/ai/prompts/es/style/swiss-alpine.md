@@ -4,8 +4,6 @@ dimension: style
 name: "Alpino suizo"
 summary: "Chalés de madera oscura, praderas y cumbres nevadas bajo una luz nítida, con recortes populares simétricos de papel rojo sobre blanco."
 swatch: ["#F7F5F0", "#C8102E", "#1A1A1A", "#5E7F4F", "#8FB3D9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"db201c32"}
 ---

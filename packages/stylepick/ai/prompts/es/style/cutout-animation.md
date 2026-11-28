@@ -4,8 +4,6 @@ dimension: style
 name: "Animación de recortes"
 summary: "Piezas de papel recortado articuladas, papeles y telas con textura en rojo ladrillo, verde botella y ocre, con fantasía popular."
 swatch: ["#D9C9A3", "#9C3D2E", "#4E6E58", "#C68A3A", "#2F2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0fb95b78"}
 ---

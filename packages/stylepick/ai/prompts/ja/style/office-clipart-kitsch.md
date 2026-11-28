@@ -4,8 +4,6 @@ dimension: style
 name: "オフィスクリップアート・キッチュ"
 summary: "2000年代初頭のオフィス文書を全力で再現します。虹色の立体ワードアート、陽気なクリップアートの人物、エンボスのボタン、既定のスライドグラデーションを使います。"
 swatch: ["#FFFFFF", "#1F1F1F", "#1E5BD8", "#F2A10F", "#2E9E44"]
-winsBack: [basic-shape-clipart, gradient-text, emoji-icons]
-finish: [gradient]
 tier: short
 source: {"prompt":"b3ab4181"}
 ---

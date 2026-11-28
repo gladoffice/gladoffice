@@ -4,8 +4,6 @@ dimension: style
 name: "针幕动画"
 summary: "侧光下数千根针的影子组成画面：颗粒状的灰，丝绒般的黑，梦一样的单色。"
 swatch: ["#F2F0EB", "#B8B5AE", "#6E6B66", "#2E2C2A", "#121110"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"99deca78"}
 ---

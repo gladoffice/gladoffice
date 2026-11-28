@@ -4,8 +4,6 @@ dimension: style
 name: "Fractale flamme"
 summary: "Des filaments lumineux qui se replient en copies plus petites d’eux-mêmes, comme une fumée éclairée sur fond noir."
 swatch: ["#05060F", "#1B3B8C", "#B5179E", "#F7A541", "#FCE8C3"]
-winsBack: [glow, pure-black]
-finish: [gradient]
 tier: short
 source: {"prompt":"e25aeb9b"}
 ---

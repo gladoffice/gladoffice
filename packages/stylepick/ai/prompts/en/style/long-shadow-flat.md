@@ -4,8 +4,6 @@ dimension: style
 name: "Long-shadow flat"
 summary: "Flat icons on saturated square or round fields, each casting a long hard 45-degree shadow that runs off the edge."
 swatch: ["#2EB398", "#E74C3C", "#F1C40F", "#3498DB", "#2C3E50"]
-winsBack: [hard-offset-shadow, svg-illustration]
-finish: [matte]
 tier: short
 ---
 

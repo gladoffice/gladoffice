@@ -4,8 +4,6 @@ dimension: style
 name: "Madhubani"
 summary: "Des contours à double trait remplis de fines hachures, avec poissons, oiseaux et vrilles dans chaque espace."
 swatch: ["#F4E6C8", "#1E1A16", "#C8402E", "#2E6E4E", "#E5A93B"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"77a176d3"}
 ---

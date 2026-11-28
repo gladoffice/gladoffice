@@ -4,8 +4,6 @@ dimension: style
 name: "Dada poetry"
 summary: "Randomly cut newsprint strips with abstract ink marks spilling from a hat onto a half-empty table, crooked stamps."
 swatch: ["#E6E1D3", "#1A1A1A", "#C0392B", "#9A968C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Carreaux peranakan"
 summary: "Carreaux de majolique en relief rose, vert menthe et cobalt, porcelaine nyonya et détails de façades de shophouses."
 swatch: ["#F6E7EC", "#E58FA6", "#7FB89A", "#3E6FA8", "#F2D16B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"89ba54a6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Poterie modelée du Maghreb"
 summary: "Terre rouge montée au colombin, engobe crème et fins triangles et losanges peints en noir et rouge."
 swatch: ["#B0563A", "#EADAC0", "#22201E", "#C98E3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"441f244a"}
 ---

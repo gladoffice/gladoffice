@@ -4,8 +4,6 @@ dimension: style
 name: "线框3D"
 summary: "三维形体只画成近黑屏幕上发光的细边线，像早期的矢量显示器。"
 swatch: ["#05080A", "#39FF88", "#1C7A4A", "#0E2A1E"]
-winsBack: [glow, cyan-neon-on-black]
-finish: [matte]
 tier: short
 source: {"prompt":"403d1691"}
 ---

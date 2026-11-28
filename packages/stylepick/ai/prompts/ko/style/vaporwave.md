@@ -4,8 +4,6 @@ dimension: style
 name: "베이퍼웨이브"
 summary: "파스텔 분홍과 청록, 대리석 흉상, 격자 바닥, 석양 그라데이션, 글리치가 섞인 1990년대 컴퓨터 그래픽으로 표현해요."
 swatch: ["#2A1B3D", "#FF8ED4", "#7DF9FF", "#F8F5FF", "#6B5BD6"]
-winsBack: [ai-purple, gradient-text]
-finish: [gradient, iridescent]
 tier: full
 source: {"prompt":"fadeee72"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "油画棒"
 summary: "白纸上厚重的蜡质亮色笔触相互抹开，配刮出的线和简单大胆的造型。"
 swatch: ["#F7F4EE", "#E6392F", "#F5B700", "#1F7A8C", "#2E2A6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5b7652b6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Wau bulan kite"
 summary: "A crescent-tailed kite of stacked cut-paper layers, mirror-symmetrical vines and flowers in red, yellow, green and blue."
 swatch: ["#C8282E", "#F2C230", "#2E7D4F", "#244C9A", "#F5EFE2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

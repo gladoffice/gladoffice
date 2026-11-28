@@ -4,8 +4,6 @@ dimension: style
 name: "热蜡画"
 summary: "热熔的彩色蜂蜡一层层在木板上熔合：柔和透亮的深度、刮出的线条、积聚的蜡边。"
 swatch: ["#E9D9B5", "#C46A3A", "#5E7C6B", "#2F3B4A", "#D8B44A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f6dc66bd"}
 ---

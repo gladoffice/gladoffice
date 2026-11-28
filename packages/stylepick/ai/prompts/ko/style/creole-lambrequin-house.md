@@ -4,8 +4,6 @@ dimension: style
 name: "램브레퀸 장식의 크리올 주택"
 summary: "깊은 베란다, 처마의 레이스 같은 투각 장식, 흰색과 파스텔 도장, 골함석 지붕이 있는 섬의 목조 주택이에요."
 swatch: ["#F7F4EC", "#9CCFC4", "#F0B9A8", "#5F8F4E", "#B8473A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"50ea7aaa"}
 ---

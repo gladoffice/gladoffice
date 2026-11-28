@@ -4,8 +4,6 @@ dimension: style
 name: "カール・ラピッドのバス彩色"
 summary: "古いミニバスをヒマワリ色と空色に塗り、手描きの縞、星、花、小さな風景で縁取ります。"
 swatch: ["#F4C21B", "#3A8FD0", "#E8EEF2", "#C62D2D", "#1E5E3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"47a395ca"}
 ---

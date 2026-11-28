@@ -4,8 +4,6 @@ dimension: style
 name: "Tadelakt plaster"
 summary: "Seamless lime plaster burnished with stone and olive-oil soap, in one earth tone per room, with a soft sheen and rounded edges."
 swatch: ["#C98F78", "#DCC2A2", "#B9824D", "#6E4A3A", "#EFE7DC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

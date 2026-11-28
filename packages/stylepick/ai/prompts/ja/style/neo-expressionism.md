@@ -4,8 +4,6 @@ dimension: style
 name: "新表現主義"
 summary: "速く荒い描写で、粗い形、走り描きの黒い輪郭、ぶつかり合う赤、黄、コバルトを生のキャンバスに重ねます。"
 swatch: ["#D9362B", "#F2C23A", "#1F3E8A", "#1B1B1B", "#EFE6D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ea8a3a8e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ネオコンクレティズム"
 summary: "純色の幾何学的な面が折れ、蝶番で開き、表面から浮き上がり、幾何学に物質感と温かさを与えます。"
 swatch: ["#F2EEE6", "#1F1F1F", "#D9442B", "#F2C230", "#2F5FA8"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"2c95f68a"}
 ---

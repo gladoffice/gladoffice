@@ -4,8 +4,6 @@ dimension: style
 name: "eスポーツ"
 summary: "角張った形、黒地のネオンアクセント、チームカラーを軸にした攻撃的なコンデンス書体。"
 swatch: ["#07080C", "#16181F", "#FF2E63", "#F5F5F5", "#FFD23F"]
-winsBack: [glow]
-finish: [matte, fluorescent]
 tier: short
 source: {"prompt":"c931eae4"}
 ---

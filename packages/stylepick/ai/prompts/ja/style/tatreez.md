@@ -4,8 +4,6 @@ dimension: style
 name: "タトリーズ刺繍"
 summary: "黒か生成りのリネンに深紅のクロスステッチで、八芒星、糸杉、段状のひし形を密な区画に刺繍します。"
 swatch: ["#1C1A1A", "#A3202A", "#E9E1D0", "#2F5D3A", "#C79A3B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"27b9f1a8"}
 ---

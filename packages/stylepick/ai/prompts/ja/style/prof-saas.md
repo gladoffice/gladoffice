@@ -4,8 +4,6 @@ dimension: style
 name: "ソフトウェアとSaaS"
 summary: "明るい背景、すっきりしたサンセリフ、ブランドカラー1色、明瞭に見せる製品そのもの。"
 swatch: ["#FFFFFF", "#F4F5F7", "#111827", "#3B5BDB", "#9CA3AF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bcfcdc33"}
 ---

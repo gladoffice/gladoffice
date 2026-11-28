@@ -4,8 +4,6 @@ dimension: style
 name: "Pastel al óleo"
 summary: "Trazos gruesos y cerosos de colores vivos que se embadurnan entre sí sobre papel blanco, con líneas raspadas y formas simples y rotundas."
 swatch: ["#F7F4EE", "#E6392F", "#F5B700", "#1F7A8C", "#2E2A6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5b7652b6"}
 ---

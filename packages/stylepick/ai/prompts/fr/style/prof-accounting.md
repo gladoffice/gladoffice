@@ -4,8 +4,6 @@ dimension: style
 name: "Expertise comptable"
 summary: "Gris neutres, une couleur de confiance et une précision de tableau : la page semble déjà vérifiée deux fois."
 swatch: ["#F7F7F5", "#2E3A46", "#8A939B", "#1F6E5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7771fcf8"}
 ---

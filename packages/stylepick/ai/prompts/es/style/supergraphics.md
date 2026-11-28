@@ -4,8 +4,6 @@ dimension: style
 name: "Supergráficos"
 summary: "Franjas y arcos pintados gigantes en naranja vivo, rojo, amarillo y azul recorren paredes, techos y escaleras sin detenerse en las esquinas."
 swatch: ["#F7F5F0", "#F26B1D", "#E0322B", "#F4C430", "#2456A6"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"cd331013"}
 ---

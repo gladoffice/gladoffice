@@ -4,8 +4,6 @@ dimension: style
 name: "プログレッシブ・アーティスツ・グループ"
 summary: "20世紀半ばのインドのモダニズム。太い黒の輪郭、分断された面、血の赤、オーカー、コバルトの重い厚塗り。"
 swatch: ["#8E1B1B", "#C98A2E", "#1F3E8F", "#1A1A1A", "#E9DDC4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3466b8be"}
 ---

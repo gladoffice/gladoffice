@@ -4,8 +4,6 @@ dimension: style
 name: "북유럽 르네상스"
 summary: "유화 글레이징으로 미세한 세부를 그리고, 황동·유리·모피에 비치는 창빛과 창 너머의 작은 풍경을 보여 줘요."
 swatch: ["#1A1714", "#7E1F1F", "#2F4F3A", "#C9A86B", "#E8DCC4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3ce8bd6d"}
 ---

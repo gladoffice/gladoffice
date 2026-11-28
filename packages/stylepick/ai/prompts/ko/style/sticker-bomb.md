@@ -4,8 +4,6 @@ dimension: style
 name: "스티커 봄"
 summary: "흰 테두리가 있는 다이컷 카툰 스티커 수십 장이 서로 겹치며 표면을 가장자리까지 가득 덮어요."
 swatch: ["#FFFFFF", "#FF4D6D", "#FFD23F", "#3BCEAC", "#1A1A1A"]
-winsBack: [emoji-icons, svg-illustration, saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"9ffc60e7"}
 ---

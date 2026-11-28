@@ -54,9 +54,6 @@
     "border": "3 px深色",
     "shadow": "4 px 4 px 0硬投影",
     "surface": "平涂，高饱和",
-    "winsBack": [
-      "hard-offset-shadow"
-    ],
     "affinity": {
       "boldness": 1,
       "intensity": 1
@@ -94,9 +91,6 @@
     "border": "2 px",
     "shadow": "2 px像素硬投影",
     "surface": "平涂",
-    "winsBack": [
-      "hard-offset-shadow"
-    ],
     "affinity": {
       "era": -1,
       "nature": 1
@@ -109,9 +103,6 @@
     "border": "1 px半透明高光",
     "shadow": "柔和",
     "surface": "背景模糊加半透明",
-    "winsBack": [
-      "glassmorphism"
-    ],
     "affinity": {
       "era": 1,
       "sweetness": -1

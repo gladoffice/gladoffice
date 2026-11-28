@@ -4,8 +4,6 @@ dimension: style
 name: "ヨガと瞑想"
 summary: "暖かい白地にセージ、砂色、粘土色。朝の光の静かなスタジオ、細く丸い書体、広い空白。"
 swatch: ["#F4F0E8", "#B7C3A8", "#C9A98A", "#5C5A4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9ff29b52"}
 ---

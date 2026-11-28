@@ -4,8 +4,6 @@ dimension: style
 name: "存在主义文学"
 summary: "灰色城市的咖啡馆和空街，强烈的黑白，一处冷光，一张空椅。"
 swatch: ["#111214", "#4A4C50", "#9A9C9E", "#E6E4DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d35bfb13"}
 ---

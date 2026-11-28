@@ -4,8 +4,6 @@ dimension: style
 name: "Eventos deportivos"
 summary: "Un sistema de colores saturados, fotos que congelan la acción en su punto culminante, franjas diagonales y cifras gruesas y condensadas para la cuenta atrás."
 swatch: ["#FFFFFF", "#E4002B", "#00A3E0", "#FFC72C", "#0B1B3F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f4c94542"}
 ---

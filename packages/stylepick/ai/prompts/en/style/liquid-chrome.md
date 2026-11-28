@@ -4,8 +4,6 @@ dimension: style
 name: "Liquid chrome"
 summary: "Molten, mirror-bright metal that flows, ripples, drips and splashes like mercury, its smooth fluid forms reflecting a simple studio sky."
 swatch: ["#E9ECF1", "#101216", "#3E5C88", "#8E98A6", "#D9C2A7"]
-winsBack: []
-finish: [chrome]
 tier: full
 ---
 

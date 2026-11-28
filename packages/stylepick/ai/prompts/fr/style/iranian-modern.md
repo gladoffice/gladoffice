@@ -4,8 +4,6 @@ dimension: style
 name: "Graphisme iranien contemporain"
 summary: "Grandes formes abstraites issues du trait calligraphique, deux ou trois encres plates et beaucoup de vide, sans lettres lisibles."
 swatch: ["#F1ECE2", "#1A1A1A", "#B3261E", "#1F6F78", "#D9A441"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6cb030ae"}
 ---

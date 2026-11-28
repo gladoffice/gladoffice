@@ -4,8 +4,6 @@ dimension: style
 name: "Law firm"
 summary: "Deep navy and charcoal, restrained serif type and wide margins that signal care and reliability."
 swatch: ["#F6F4EF", "#1F2A44", "#4A4F57", "#B8A67E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

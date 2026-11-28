@@ -4,8 +4,6 @@ dimension: style
 name: "Pointillisme"
 summary: "Une image entièrement faite de petits points de couleur pure qui se mélangent dans l’œil, lumineuse et immobile."
 swatch: ["#F2D16B", "#4E7FC0", "#E57A3C", "#6DAE5B", "#B58AC9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94dc623c"}
 ---

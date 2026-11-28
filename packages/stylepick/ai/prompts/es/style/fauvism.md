@@ -4,8 +4,6 @@ dimension: style
 name: "Fauvismo"
 summary: "Color puro, salvaje y no natural en pinceladas anchas y planas: un árbol rojo, un cielo verde, una sombra naranja."
 swatch: ["#E23B2E", "#F2A93B", "#2E6FD1", "#3FA65A", "#D24FA0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3e90d895"}
 ---

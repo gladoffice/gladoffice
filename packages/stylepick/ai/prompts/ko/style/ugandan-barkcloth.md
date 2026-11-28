@@ -4,8 +4,6 @@ dimension: style
 name: "우간다 나무껍질 천"
 summary: "무투바 무화과나무의 속껍질을 두드려 만든 부드러운 펠트 같은 시트로, 테라코타색에서 밤색을 띠며 얇은 부분과 꿰맨 이음새가 있어요."
 swatch: ["#8A4B2A", "#B5693C", "#5C3018", "#D9A273", "#1E1A17"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee27722f"}
 ---

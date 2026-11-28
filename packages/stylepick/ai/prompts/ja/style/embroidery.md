@@ -4,8 +4,6 @@ dimension: style
 name: "刺繍"
 summary: "リネンに綿糸や絹糸で手刺繍します。サテンステッチの面、フレンチノット、わずかにつれた布が特徴です。"
 swatch: ["#EDE6D8", "#B5473A", "#3F6B5A", "#D9A441", "#2E3A59"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2ff01d56"}
 ---

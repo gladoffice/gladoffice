@@ -4,8 +4,6 @@ dimension: style
 name: "Rendu d’architecture au lavis"
 summary: "Des élévations précises à l’encre, ombres portées à 45 degrés, montées en lavis transparents dégradés sur papier crème."
 swatch: ["#F1ECDF", "#2E2B28", "#8D8A84", "#C6C0B4", "#A9B6BE"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4225b2c7"}
 ---

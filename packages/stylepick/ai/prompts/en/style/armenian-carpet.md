@@ -4,8 +4,6 @@ dimension: style
 name: "Armenian carpet"
 summary: "Large stepped medallions and stylised dragon and bird forms on a madder-red field, in indigo, ivory and amber wool."
 swatch: ["#8E1F24", "#1F2D55", "#E6D7B9", "#C98A3A", "#2E2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

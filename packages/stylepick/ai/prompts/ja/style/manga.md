@@ -4,8 +4,6 @@ dimension: style
 name: "白黒漫画"
 summary: "切れのよい墨線、スクリーントーンの網点、スピード線を、漫画のコマのような劇的な構図にまとめます。"
 swatch: ["#FAFAF7", "#111111", "#8A8A8A", "#C9C9C9"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 source: {"prompt":"fcd55173"}
 ---

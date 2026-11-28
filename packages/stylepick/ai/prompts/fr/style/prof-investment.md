@@ -4,8 +4,6 @@ dimension: style
 name: "Gestion d’actifs"
 summary: "Vert profond ou bleu marine, titres en serif sobre et graphiques au trait fin sur grille stricte, une architecture calme plutôt que des écrans de marché."
 swatch: ["#0E3B34", "#F2F2EE", "#5F6A6A", "#9DB5A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee69986e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Incrustation de nacre des Salomon"
 summary: "Bois noir poli incrusté de minuscules éclats de nautile en bandes de zigzags et de chevrons : noir brillant contre blanc nacré."
 swatch: ["#141210", "#3A2B22", "#F1EDE4", "#C9D3D6", "#8E7F6E"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"ddb8bfb1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "신고전주의"
 summary: "또렷한 윤곽, 프리즈 같은 배열, 차가운 대리석 빛을 돌의 흰색과 회색에 차분한 빨강이나 파랑 하나로 표현해요."
 swatch: ["#EDE8DE", "#8C8A84", "#8E2F2A", "#2F4A6B", "#3B332B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4d5ee281"}
 ---

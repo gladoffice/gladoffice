@@ -4,8 +4,6 @@ dimension: style
 name: "CAD viewport render"
 summary: "The subject as a precise grey solid model with dark edge lines, one section cut in an accent colour."
 swatch: ["#E9ECEF", "#B8BEC4", "#3A4048", "#E36414", "#4C6EF5"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

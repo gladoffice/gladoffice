@@ -4,8 +4,6 @@ dimension: style
 name: "Contemporary Marajoara-inspired pottery"
 summary: "Labyrinthine red and black geometry on cream slip, spirals and stepped frets on newly made burnished bowls and plates."
 swatch: ["#EFE3CC", "#A83A24", "#1E1A17", "#C98B5A", "#6E4A33"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

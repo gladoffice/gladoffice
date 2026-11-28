@@ -4,8 +4,6 @@ dimension: style
 name: "Rótulo de neón"
 summary: "Tubos de vidrio curvados que brillan en uno o dos colores y delinean el motivo sobre una pared de ladrillo oscuro, con halo suave y soportes visibles."
 swatch: ["#141215", "#FF3D8B", "#FFE3B0", "#3AD6FF", "#4A3A36"]
-winsBack: [glow]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"0e8db9f9"}
 ---

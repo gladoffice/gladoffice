@@ -4,8 +4,6 @@ dimension: style
 name: "南部ゴシック"
 summary: "朽ちるポーチ、垂れる苔、陽炎。一日の終わりの、湿って落ち着かない静止。"
 swatch: ["#2E2A24", "#6B6A4E", "#B9A77E", "#8C3F2B", "#D8CFB8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"69fcd24b"}
 ---

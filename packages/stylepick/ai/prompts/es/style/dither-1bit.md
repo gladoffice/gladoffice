@@ -4,8 +4,6 @@ dimension: style
 name: "Tramado de 1 bit"
 summary: "Solo píxeles blancos y negros; cada gris se construye con patrones ordenados o puntos de difusión de error."
 swatch: ["#000000", "#FFFFFF", "#F0EEE6", "#2B2B2B"]
-winsBack: [pure-black]
-finish: [matte]
 tier: short
 source: {"prompt":"7a85e607"}
 ---

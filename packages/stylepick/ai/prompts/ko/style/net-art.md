@@ -4,8 +4,6 @@ dimension: style
 name: "넷 아트"
 summary: "브라우저 작품을 스크린샷으로 기록해 창을 나눈 프레임, 잘린 저해상도 이미지 조각, 깨진 이미지, 링크 파랑 테두리를 보여 줘요."
 swatch: ["#000000", "#C0C0C0", "#0000EE", "#551A8B", "#00FF00"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ba580559"}
 ---

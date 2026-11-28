@@ -4,8 +4,6 @@ dimension: style
 name: "Esteticismo"
 summary: "Un lirio en un jarrón azul y blanco, una pluma de pavo real y paneles de pan de oro dispuestos solo por su belleza."
 swatch: ["#EFE7D2", "#9AA58A", "#2E5E6B", "#C8A85A", "#2B2A26"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"d888b822"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Gothic stop-motion"
 summary: "Spindly puppets, stripes, crooked architecture and a moonlit blue-grey palette, whimsical and eerie."
 swatch: ["#1A1E26", "#9AA5B4", "#D8DEE6", "#5E4B6B", "#C9A24A"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

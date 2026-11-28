@@ -4,8 +4,6 @@ dimension: style
 name: "Vietnamese mother-of-pearl inlay"
 summary: "Tiny pieces of iridescent shell set flush into black lacquered wood, forming blossom, birds and bamboo."
 swatch: ["#16120F", "#3A2418", "#E8E4DA", "#B9D3CB", "#E3C6CF"]
-winsBack: []
-finish: [iridescent]
 tier: short
 ---
 

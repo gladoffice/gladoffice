@@ -4,8 +4,6 @@ dimension: style
 name: "孟菲斯"
 summary: "波浪线、彩纸屑圆点、水磨石，粉彩和三原色撞在一起的趣味几何物件。"
 swatch: ["#FFF7EC", "#1B1B1B", "#FF5C8A", "#3DB6F2", "#FFD23F"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"b1f1d3a7"}
 ---

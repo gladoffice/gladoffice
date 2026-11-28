@@ -4,8 +4,6 @@ dimension: style
 name: "혼합 매체 콜라주"
 summary: "찢은 종이, 망점이 있는 인쇄물 조각, 물감 자국과 테이프를 손으로 조금씩 기울여 겹쳐요."
 swatch: ["#F1EADF", "#262626", "#D9502F", "#3C6E91", "#E9C46A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"dcf6b333"}
 ---

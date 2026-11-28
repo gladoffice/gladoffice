@@ -4,8 +4,6 @@ dimension: style
 name: "しかけ絵本"
 summary: "印刷した厚紙を切って折り、開いた本の中央の折り目から何層もの景色が立ち上がります。"
 swatch: ["#F7F3E8", "#E4572E", "#2E86AB", "#F2C14E", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9d52d57c"}
 ---

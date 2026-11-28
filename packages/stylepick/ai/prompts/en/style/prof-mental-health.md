@@ -4,8 +4,6 @@ dimension: style
 name: "Mental health"
 summary: "Soft natural palettes of sage, oat and clay, gentle illustration, rounded type and calm, generous spacing."
 swatch: ["#F5F0E8", "#9DB5A5", "#D8B49C", "#3F4B47"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

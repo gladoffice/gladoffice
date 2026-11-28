@@ -4,8 +4,6 @@ dimension: style
 name: "Benjarong porcelain"
 summary: "Porcelain densely painted with coloured overglaze enamels, floral lattices and petal borders."
 swatch: ["#2E7D6B", "#C7A440", "#B8323A", "#F2EFE6", "#1D3F7A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

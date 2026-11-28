@@ -4,8 +4,6 @@ dimension: style
 name: "唐詩"
 summary: "山上の月、大河の舟、遠い辺境の関所。長い巻物に墨と鉱物顔料で描きます。"
 swatch: ["#EFE7D6", "#2F3A3F", "#5E8C7A", "#B04A35", "#C9A35B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"340ecac0"}
 ---

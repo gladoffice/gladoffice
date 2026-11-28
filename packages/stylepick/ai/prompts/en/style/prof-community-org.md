@@ -4,8 +4,6 @@ dimension: style
 name: "Community organization"
 summary: "Two-colour flyers on a cork board, hand-drawn local maps and tear-off tabs: made cheaply, by neighbours, for neighbours."
 swatch: ["#F4F0E6", "#FF6F59", "#2D5DA8", "#F2C14E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

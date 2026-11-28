@@ -4,8 +4,6 @@ dimension: style
 name: "Goblincore"
 summary: "Le sol forestier de tout près : mousse, champignons, escargots et petits trésors trouvés, brun de boue et vert mousse."
 swatch: ["#4B3A26", "#6E7B3A", "#A7A35A", "#8A5A3C", "#C9B68C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"47157e1a"}
 ---

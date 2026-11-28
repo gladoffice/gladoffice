@@ -4,8 +4,6 @@ dimension: style
 name: "脱構築主義建築"
 summary: "割れた面と破片状の立体を不安定な角度で衝突させ、ヘアライン仕上げの鋼、亜鉛、白い漆喰で表現します。"
 swatch: ["#B8BCC0", "#5E6469", "#E9E7E2", "#1F2326", "#B3462C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"98b3b0ba"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "玩具相机"
 summary: "廉价塑料相机的效果：四角重暗、交叉冲洗的浓烈色彩、一道漏光、边缘发虚。"
 swatch: ["#1E2B3A", "#E8C547", "#D9483B", "#3FA796", "#F2E6D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"290c9336"}
 ---

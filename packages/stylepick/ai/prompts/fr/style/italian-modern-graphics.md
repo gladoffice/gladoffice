@@ -4,8 +4,6 @@ dimension: style
 name: "Graphisme moderniste italien"
 summary: "Affiches et emballages du milieu du XXe siècle : l’objet réduit à quelques formes plates vermillon, noires et ocre, avec un trait d’esprit léger."
 swatch: ["#F2EDE3", "#D9381E", "#141414", "#D99A2B", "#2F5D8A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d7fa2441"}
 ---

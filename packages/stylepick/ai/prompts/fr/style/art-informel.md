@@ -4,8 +4,6 @@ dimension: style
 name: "Art informel"
 summary: "Peinture épaisse mêlée de sable et de plâtre, grattée et croûteuse, matière gestuelle sans forme dans des tons de terre."
 swatch: ["#2E2A26", "#6B5A48", "#A39A88", "#C7B07A", "#8A3A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b1bc894c"}
 ---

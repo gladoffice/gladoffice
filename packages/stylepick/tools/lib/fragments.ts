@@ -54,8 +54,6 @@ export function parseFragment(text: string, lang: DataLang): Fragment {
     name: String(fm.name ?? ''),
     summary: String(fm.summary ?? ''),
     ...(fm.swatch ? { swatch: fm.swatch as string[] } : {}),
-    ...(fm.winsBack ? { winsBack: fm.winsBack as string[] } : {}),
-    ...(fm.finish ? { finish: fm.finish as string[] } : {}),
     ...(fm.tier ? { tier: fm.tier as 'full' | 'short' } : {}),
     ...(fm.source ? { source: fm.source as Record<string, string> } : {}),
     sections,
@@ -175,7 +173,6 @@ export function checkFragment(
       f.swatch.some((c) => !/^#[0-9A-Fa-f]{6}$/.test(c))
     )
       err('swatch needs 3–5 #RRGGBB colours')
-    if (!Array.isArray(f.finish) || !f.finish.length) err('finish must list at least one finish')
     const prompt = f.sections.find((s) => s.key === 'prompt')?.body ?? ''
     // translated patterns are allowed (owner decision, 2026-11-08); {subject} stays once
     if (prompt.split('{subject}').length !== 2)

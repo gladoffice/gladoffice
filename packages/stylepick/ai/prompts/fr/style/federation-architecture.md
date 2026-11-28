@@ -4,8 +4,6 @@ dimension: style
 name: "Style Fédération australien"
 summary: "Maisons australiennes du tournant du siècle : brique rouge, tuiles de terre cuite, lambrequins de bois blanc et vitraux de fleurs indigènes."
 swatch: ["#8E3B2A", "#E9DCC0", "#C0602F", "#2F4A3A", "#F4EFE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7f53a33b"}
 ---

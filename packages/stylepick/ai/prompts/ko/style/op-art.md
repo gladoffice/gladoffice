@@ -4,8 +4,6 @@ dimension: style
 name: "옵아트"
 summary: "정확한 흑백 줄무늬와 격자가 휘고 부풀어 표면이 움직이는 듯 보이게 해요."
 swatch: ["#111111", "#F5F5F2", "#8C8C8C", "#3A5BA0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"56fe0b61"}
 ---

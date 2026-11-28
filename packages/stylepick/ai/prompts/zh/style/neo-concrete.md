@@ -4,8 +4,6 @@ dimension: style
 name: "新具体主义"
 summary: "纯色几何平面被折起、翻开、抬离画面，让几何有了身体的温度。"
 swatch: ["#F2EEE6", "#1F1F1F", "#D9442B", "#F2C230", "#2F5FA8"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"2c95f68a"}
 ---

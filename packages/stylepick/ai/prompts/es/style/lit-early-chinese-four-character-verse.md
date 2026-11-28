@@ -4,8 +4,6 @@ dimension: style
 name: "Verso chino antiguo de cuatro caracteres"
 summary: "Juncos escarchados junto a un río, moreras y mijo maduro, con tinta escueta y verdes pálidos sobre seda cruda."
 swatch: ["#E8DFC8", "#C9C3A6", "#8FA58A", "#B48A57", "#2E2B27"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a06deb41"}
 ---

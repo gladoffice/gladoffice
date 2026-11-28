@@ -4,8 +4,6 @@ dimension: style
 name: "ホレズの化粧土装飾陶器"
 summary: "ルーマニアのホレズ陶器。赤土の皿にクリーム色の化粧土で線を引き、雄鶏、星、螺旋、波状の帯を透明釉で覆います。"
 swatch: ["#E9DCC0", "#8A4A25", "#C98B2A", "#3F6E3A", "#2C4E8A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b8b45bc9"}
 ---

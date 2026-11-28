@@ -4,8 +4,6 @@ dimension: style
 name: "Documentaire noir et blanc"
 summary: "Des tirages argentiques granuleux en lumière ambiante, avec de vrais noirs et une simplicité honnête."
 swatch: ["#F4F4F2", "#141414", "#5C5C5C", "#A3A3A3"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"ab7c0702"}
 ---

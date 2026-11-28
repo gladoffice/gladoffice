@@ -4,8 +4,6 @@ dimension: style
 name: "マレーの木彫"
 summary: "硬木の透かし彫りパネルを、連続して巻くつると葉で満たし、透かしから光を通します。"
 swatch: ["#6B3F22", "#A86F3D", "#E9D9BC", "#2B1A10"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9e9fa530"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "左右対称のインクブロット"
 summary: "折った紙の間で湿ったインクを押し広げた鏡像対称の形。縁は細くにじみ、中心には濃いインクがたまる表現。"
 swatch: ["#FFFFFF", "#0F0F12", "#3B2F5C", "#9A97A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"45b35fac"}
 ---

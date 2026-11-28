@@ -4,8 +4,6 @@ dimension: style
 name: "Fotograma"
 summary: "Copia sin cámara: objetos sobre papel fotográfico dejan siluetas blancas y grises sobre negro profundo."
 swatch: ["#141414", "#F2F0EA", "#9A9894", "#4A4947"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"98b03cc9"}
 ---

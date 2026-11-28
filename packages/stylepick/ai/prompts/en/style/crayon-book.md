@@ -4,8 +4,6 @@ dimension: style
 name: "Crayon picture book"
 summary: "Picture-book drawing in coloured pencil and wax crayon: warm colours, naive shapes and paper grain showing everywhere."
 swatch: ["#FFF8EC", "#F2A541", "#E2574C", "#5BA4CF", "#7CB563"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

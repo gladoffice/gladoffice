@@ -4,8 +4,6 @@ dimension: style
 name: "1950년대 리미티드 애니메이션"
 summary: "평면적이고 각진 양식화 형태, 느슨한 선에서 어긋난 색면, 한두 색면으로 된 간소한 배경이 특징이에요."
 swatch: ["#F2E3C6", "#E05A3A", "#2F6E73", "#F2B134", "#1E1E1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"79a8d9d6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Paperolles"
 summary: "De fines bandes de papier enroulées en spirales et en volutes, collées sur la tranche pour former un léger relief."
 swatch: ["#FAF6F0", "#E9A6A6", "#9CC5B4", "#F2C879", "#7E9BC9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"558e540f"}
 ---

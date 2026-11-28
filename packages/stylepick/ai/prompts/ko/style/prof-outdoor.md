@@ -4,8 +4,6 @@ dimension: style
 name: "아웃도어 장비"
 summary: "산과 트레일 사진, 흙빛 색상에 밝은 포인트 하나, 거칠고 솔직한 질감."
 swatch: ["#F1EDE4", "#2F3B2F", "#7A6A4F", "#E8562A", "#9AA79B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8eecec3"}
 ---

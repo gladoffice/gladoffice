@@ -4,8 +4,6 @@ dimension: style
 name: "Spot-colour newsprint"
 summary: "A cheap newspaper colour supplement: black plus two flat spot inks on grey newsprint, slightly out of register."
 swatch: ["#E9E4D6", "#1E1D1B", "#D6402E", "#2C6FB0", "#F1C232"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 ---
 

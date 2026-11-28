@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture métaboliste"
 summary: "Des capsules préfabriquées branchées sur des noyaux de béton géants, hublots ronds et cellules modulaires empilées."
 swatch: ["#9A9890", "#D8D4CA", "#5A5F63", "#C4482F", "#2E3236"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d88130f7"}
 ---

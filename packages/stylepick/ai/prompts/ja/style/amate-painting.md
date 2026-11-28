@@ -4,8 +4,6 @@ dimension: style
 name: "アマテ樹皮紙の絵"
 summary: "粗い茶色の樹皮紙に、黒で縁取った鮮やかな鳥や花を描き、対称の縁飾りと葉で隙間を埋めます。"
 swatch: ["#8A6A4A", "#1C1A17", "#F2C230", "#E8417A", "#2FA35A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e71f3c8c"}
 ---

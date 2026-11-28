@@ -4,8 +4,6 @@ dimension: style
 name: "달라르나 민속 회화"
 summary: "나무에 불투명한 민속색을 칠해요. 주홍색 바탕, 휘어지는 잎 덩굴, 둥근 꽃송이와 단순한 목마 형태를 사용해요."
 swatch: ["#C8321E", "#F0E2C0", "#2F6B9A", "#3E8A4A", "#E8B23A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ad5fa80d"}
 ---

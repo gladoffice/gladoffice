@@ -4,8 +4,6 @@ dimension: style
 name: "브라질 모더니즘 건축"
 summary: "가는 필로티 위에 자유 곡선의 흰 콘크리트를 올리고, 차양과 코보고 가림벽이 무늬 그림자를 드리우며 청백색 타일 벽화가 더해져요."
 swatch: ["#F4F4F0", "#2F5FA8", "#2E6B3E", "#D9D4C7", "#1E1E1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29944bd0"}
 ---

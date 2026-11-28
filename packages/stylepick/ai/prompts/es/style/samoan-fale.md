@@ -4,8 +4,6 @@ dimension: style
 name: "Fale samoano"
 summary: "Una casa de lados abiertos sobre postes de madera, con un alto techo abovedado de paja y una plataforma elevada de piedra junto a la laguna."
 swatch: ["#C9A877", "#6B4F2E", "#E9E4DA", "#2A8C8C", "#4E6B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2d4d2728"}
 ---

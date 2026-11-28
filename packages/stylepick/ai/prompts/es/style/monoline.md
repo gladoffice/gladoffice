@@ -4,8 +4,6 @@ dimension: style
 name: "Monolínea"
 summary: "Dibujo vectorial con un único grosor de trazo, extremos y uniones redondeados, sin rellenos y con mucho aire."
 swatch: ["#F7F5F0", "#22313F", "#E4572E", "#A3B1BD"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"8e289113"}
 ---

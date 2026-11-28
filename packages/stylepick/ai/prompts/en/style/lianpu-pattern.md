@@ -4,8 +4,6 @@ dimension: style
 name: "Lianpu pattern"
 summary: "The pattern language of Peking-opera face paint: symmetrical fields of red, black, white and gold, sweeping brows and swirls, used as ornament."
 swatch: ["#F5EFE4", "#1A1716", "#C8202F", "#D9A73A", "#2D5B9A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

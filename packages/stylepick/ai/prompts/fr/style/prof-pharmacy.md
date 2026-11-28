@@ -4,8 +4,6 @@ dimension: style
 name: "Pharmacie"
 summary: "Blanc et vert frais avec un accent chaud, rayons bien rangés, signalétique claire et conseils de santé simples et posés."
 swatch: ["#FFFFFF", "#1E9E6A", "#E7F4EE", "#F2A541", "#253238"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4a564c3f"}
 ---

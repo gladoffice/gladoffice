@@ -4,8 +4,6 @@ dimension: style
 name: "스칸디나비아 미니멀"
 summary: "흰 바탕, 밝은 나무와 리넨, 부드러운 북유럽 자연광 속의 단순하고 둥근 몇 가지 사물."
 swatch: ["#FAF8F4", "#D8C3A5", "#A7B8A8", "#E8C9C0", "#3A3F44"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f5ac0e76"}
 ---

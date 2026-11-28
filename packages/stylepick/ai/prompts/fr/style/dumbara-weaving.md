@@ -4,8 +4,6 @@ dimension: style
 name: "Tissage dumbara"
 summary: "Des nattes en fibres de feuilles de hana tissées main, à bandes serrées d’oiseaux, d’éléphants et de losanges en escalier, beige, noir et rouge terre."
 swatch: ["#D8C49A", "#1E1A17", "#9A3B26", "#6E5A3C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dc6314ff"}
 ---

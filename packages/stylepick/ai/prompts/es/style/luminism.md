@@ -4,8 +4,6 @@ dimension: style
 name: "Luminismo estadounidense"
 summary: "Agua inmóvil como un espejo bajo un vasto cielo brumoso de oro pálido, pinceladas invisibles y calma absoluta."
 swatch: ["#F3E6C4", "#E9C77E", "#BFC7C2", "#7F8C8A", "#3F4A4C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8a877be3"}
 ---

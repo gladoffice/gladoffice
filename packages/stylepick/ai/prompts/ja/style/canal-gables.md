@@ -4,8 +4,6 @@ dimension: style
 name: "運河沿いの家の破風"
 summary: "階段状や鐘形の破風を持つ細く高いレンガの家々。白い上げ下げ窓と荷揚げ梁が、静かな運河の上に並びます。"
 swatch: ["#5A2E22", "#8C4A32", "#F2EEE6", "#1E2A2E", "#6F8A8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"867922fc"}
 ---

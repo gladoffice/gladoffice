@@ -4,8 +4,6 @@ dimension: style
 name: "소년만화 액션"
 summary: "풀컬러 표지처럼 굵은 펜선, 극단적인 원근, 타격선과 터져 나오는 빛나는 에너지를 표현해요."
 swatch: ["#FFFFFF", "#111111", "#E8242B", "#FFC21A", "#1E6FE0"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"5a81e8a8"}
 ---

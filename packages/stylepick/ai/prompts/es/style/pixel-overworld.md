@@ -4,8 +4,6 @@ dimension: style
 name: "RPG cenital en píxeles"
 summary: "Crea un mapa de teselas en vista cenital con píxeles cuadrados y nítidos: hierba, caminos y una orilla, casitas con tejados de tejas rojas, árboles y vallas, pequeños personajes en la cuadrícula y un cuadro de diálogo al pie."
 swatch: ["#4F9A48", "#E9C47C", "#4D93D0", "#C3473F", "#3D3654"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"cdbd9ae7"}
 ---

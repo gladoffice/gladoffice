@@ -4,8 +4,6 @@ dimension: style
 name: "Cartel calendario de Shanghái"
 summary: "Modelado suave con polvo de carbón difuminado bajo acuarela pastel, liso como porcelana, enmarcado por un borde dorado art déco."
 swatch: ["#F3E6CF", "#E6A6A1", "#7FA99B", "#C9A35B", "#6B4A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3317cf77"}
 ---

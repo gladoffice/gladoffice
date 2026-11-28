@@ -4,8 +4,6 @@ dimension: style
 name: "Appliqué d’Abomey"
 summary: "Silhouettes en tissu découpé, rouge, jaune, vert et blanc, cousues bien espacées sur fond noir ou or."
 swatch: ["#141414", "#C8282E", "#F2C12E", "#2E7D3A", "#F4F0E6"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"6adc947d"}
 ---

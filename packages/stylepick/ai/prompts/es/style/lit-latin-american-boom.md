@@ -4,8 +4,6 @@ dimension: style
 name: "Boom latinoamericano"
 summary: "Una ciudad colonial laberíntica como un mapa plegado, con varias épocas superpuestas en una calle y lluvia sobre tejados de teja."
 swatch: ["#E7D8B8", "#B5562F", "#2F5D4A", "#D9A441", "#2A2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"48a122b6"}
 ---

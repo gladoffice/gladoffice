@@ -4,8 +4,6 @@ dimension: style
 name: "CoBrA"
 summary: "Criaturas de dibujo infantil en pintura gruesa y viva recién salida del tubo, con contornos negros toscos y energía abigarrada."
 swatch: ["#F2EADB", "#E23A2B", "#F2C12E", "#2456A6", "#1B1B1B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1992d4d5"}
 ---

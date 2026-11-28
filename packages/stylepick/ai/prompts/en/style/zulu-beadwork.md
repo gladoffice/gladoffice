@@ -4,8 +4,6 @@ dimension: style
 name: "Zulu beadwork"
 summary: "Flat panels of glass seed beads on a white ground, sharp triangles, diamonds and stripes in bright colour blocks."
 swatch: ["#F7F6F2", "#D62828", "#1D3557", "#F4A261", "#2A9D8F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

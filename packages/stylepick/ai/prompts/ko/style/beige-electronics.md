@@ -4,8 +4,6 @@ dimension: style
 name: "1980년대 베이지 전자기기"
 summary: "퍼티색과 따뜻한 회색 플라스틱 케이스, 골이 진 통풍구, 두툼한 회색 키, 작은 빨간 LED 하나를 써요."
 swatch: ["#D8CDB4", "#B9AF9A", "#8A8780", "#C93A2E", "#4B4A47"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d7a27607"}
 ---

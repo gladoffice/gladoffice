@@ -4,8 +4,6 @@ dimension: style
 name: "Alfombra persa"
 summary: "Lana anudada a mano con medallón central, palmetas y enredaderas que llenan el campo, rodeado de varias cenefas."
 swatch: ["#8C1C1C", "#1F2D5A", "#F1E4C8", "#D9A03F", "#2F5D50"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3f6da401"}
 ---

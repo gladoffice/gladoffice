@@ -4,8 +4,6 @@ dimension: style
 name: "Bilum string bag"
 summary: "Looped string bags in bright yarn: stripes, zigzags and diamond bands, the stretchy mesh visible up close."
 swatch: ["#C8262E", "#F2C230", "#1F7A3D", "#1B1B1B", "#2B5DA8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

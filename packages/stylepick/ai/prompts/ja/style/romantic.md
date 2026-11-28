@@ -4,8 +4,6 @@ dimension: style
 name: "ロマン主義の崇高"
 summary: "広大な嵐の空の下に小さな主題を置き、そびえる雲の切れ間から一筋の金色の光が注ぐ風景。"
 swatch: ["#2E3440", "#6B7A8F", "#D9B46A", "#4C5A3C", "#E8E1D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b48194fb"}
 ---

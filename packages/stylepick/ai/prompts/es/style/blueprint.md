@@ -4,8 +4,6 @@ dimension: style
 name: "Plano azul"
 summary: "Líneas técnicas blancas y finas sobre papel azul intenso, con líneas de construcción y precisión de proyección ortogonal."
 swatch: ["#123A73", "#F2F6FC", "#7FA4D9", "#0B2550"]
-winsBack: [decorative-dots]
-finish: [matte]
 tier: full
 source: {"prompt":"276a0bd1"}
 ---

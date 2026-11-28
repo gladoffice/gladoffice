@@ -4,8 +4,6 @@ dimension: style
 name: "ラグジュアリー商品"
 summary: "抑制、深い色かくっきりしたアイボリー、字間の広いワードマーク、丁寧なスタジオ光の中の物1点。"
 swatch: ["#F4F0E8", "#14110F", "#3A2E25", "#A88B5A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"854516c4"}
 ---

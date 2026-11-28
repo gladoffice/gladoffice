@@ -4,8 +4,6 @@ dimension: style
 name: "Gold-ground tempera"
 summary: "Egg tempera on panel: burnished gold ground, fine hatched modelling, flat stacked space and fine cracks."
 swatch: ["#C9A13B", "#8C2F28", "#2F4A7A", "#E8DCC0", "#5A4630"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

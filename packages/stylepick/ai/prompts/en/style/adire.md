@@ -4,8 +4,6 @@ dimension: style
 name: "Adire eleko starch-resist cloth"
 summary: "Deep indigo cotton with pale starch-resist lines and dots, laid out as a quilt-like grid of repeated squares."
 swatch: ["#1B2A4A", "#2F4F86", "#A9BCD8", "#F1EEE6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

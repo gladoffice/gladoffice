@@ -4,8 +4,6 @@ dimension: style
 name: "航空"
 summary: "空のグラデーション、鮮明な白とネイビー、航空機のシルエット、空港の案内表示のような精密な書体。"
 swatch: ["#FFFFFF", "#0E2A4D", "#8FB8DE", "#C9D3DD", "#F2A900"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5bb98740"}
 ---

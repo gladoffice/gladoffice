@@ -4,8 +4,6 @@ dimension: style
 name: "Incrustación de piedra parchin kari"
 summary: "Plantas floridas recortadas en piedras de color e incrustadas al ras en mármol blanco pulido, con juntas finísimas y simetría estricta."
 swatch: ["#F5F2EC", "#1F4E8C", "#B5432E", "#3E7A5A", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"51aa5bc4"}
 ---

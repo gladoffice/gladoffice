@@ -4,8 +4,6 @@ dimension: style
 name: "Tenture kalaga birmane"
 summary: "Des formes rembourrées en relief sur velours noir, cernées de fil métallique et couvertes de paillettes et de perles de verre."
 swatch: ["#141212", "#7A1420", "#D4AF4A", "#C9CCD1", "#2F6E5A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"680ad813"}
 ---

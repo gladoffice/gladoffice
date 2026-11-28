@@ -4,8 +4,6 @@ dimension: style
 name: "キューバ葉巻ラベルのリトグラフ"
 summary: "熱帯の小景を、金のエンボスの透かし模様の枠と硬貨のような印章で囲み、赤、金、深緑で印刷します。"
 swatch: ["#7A1E22", "#C9A245", "#1F3D2E", "#F1E6C8", "#2B2420"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"597156be"}
 ---

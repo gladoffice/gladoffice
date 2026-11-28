@@ -4,8 +4,6 @@ dimension: style
 name: "Iranian contemporary graphics"
 summary: "Large abstract shapes drawn from calligraphic strokes, two or three flat inks and wide negative space, never readable letters."
 swatch: ["#F1ECE2", "#1A1A1A", "#B3261E", "#1F6F78", "#D9A441"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

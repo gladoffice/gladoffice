@@ -4,8 +4,6 @@ dimension: style
 name: "송켓 금직물"
 summary: "짙은 비단 위로 금실과 은실을 띄워 빽빽한 기하학 띠를 짜는 말레이 세계의 축제용 직물."
 swatch: ["#5A1424", "#C9A24A", "#1F2F6B", "#E8D9A8", "#141414"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"97db39a0"}
 ---

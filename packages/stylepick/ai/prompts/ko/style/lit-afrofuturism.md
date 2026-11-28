@@ -4,8 +4,6 @@ dimension: style
 name: "아프로퓨처리즘 소설"
 summary: "깊은 우주 하늘 아래 아프리카 직물의 기하학으로 지은 미래 도시가 빛나요."
 swatch: ["#14122B", "#E0A526", "#C2452D", "#2A9D8F", "#6A4C93"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"2a8c5745"}
 ---

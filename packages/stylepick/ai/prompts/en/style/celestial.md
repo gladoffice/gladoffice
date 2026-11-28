@@ -4,8 +4,6 @@ dimension: style
 name: "Celestial"
 summary: "Fine gold line drawings of suns, moons, stars and constellations on deep midnight blue."
 swatch: ["#0F1A3A", "#1F2E5C", "#D4AF5A", "#F1E4C0", "#7C8DB5"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

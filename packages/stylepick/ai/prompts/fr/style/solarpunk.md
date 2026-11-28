@@ -4,8 +4,6 @@ dimension: style
 name: "Solarpunk"
 summary: "Des plantes luxuriantes mêlées à une architecture solaire propre, une lumière du jour vive et des courbes organiques pleines d’espoir."
 swatch: ["#F4FAF0", "#1F3B2D", "#5DAE5A", "#F2C14E", "#4FA3C7"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"de2144fc"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Chrome Y2K"
 summary: "Chrome liquide, dégradés irisés nacrés et bulles translucides brillantes, rendus comme la 3D du début des années 2000."
 swatch: ["#E9EEF5", "#B9C6D8", "#C8B6F0", "#F4B6D6", "#7FD3F5"]
-winsBack: [ai-purple, glow]
-finish: [chrome, iridescent]
 tier: short
 source: {"prompt":"2b455722"}
 ---

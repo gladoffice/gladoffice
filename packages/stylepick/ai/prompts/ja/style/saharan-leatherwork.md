@@ -4,8 +4,6 @@ dimension: style
 name: "サハラの革工芸"
 summary: "赤、緑、黄、黒に染めた山羊革を幾何学模様のアップリケに切り、細かく刻み、長いフリンジで仕上げる工芸。"
 swatch: ["#A4362A", "#2F6B45", "#D9A63A", "#1E1814", "#C8A57A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"389df8b4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "子どもの絵（鉛筆1本）"
 summary: "5歳の子どもが鉛筆1本か青いボールペンで描いた絵です。四角い家、三角屋根、直線の光線がある太陽、揺れる線、浮いた物で表します。"
 swatch: ["#FAFAF7", "#4A4A4A", "#9A9A9A", "#2B4FA3"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"f9e893b0"}
 ---

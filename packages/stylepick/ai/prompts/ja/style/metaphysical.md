@@ -4,8 +4,6 @@ dimension: style
 name: "形而上絵画"
 summary: "深い緑の空の下の無人のアーケード広場に、長い斜めの影と無関係な物を置き、不気味な静止を表します。"
 swatch: ["#D9A458", "#2E4E5A", "#8E3B2A", "#E8D9B5", "#2A2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"280eb896"}
 ---

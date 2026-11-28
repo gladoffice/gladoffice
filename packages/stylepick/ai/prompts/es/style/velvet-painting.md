@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura sobre terciopelo negro"
 summary: "Color saturado pintado sobre terciopelo negro, dejando el negro profundo de la tela como fondo y sombra."
 swatch: ["#0B0A0C", "#E8462E", "#F2B33D", "#2FA39A", "#F4EDE0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"874361b8"}
 ---

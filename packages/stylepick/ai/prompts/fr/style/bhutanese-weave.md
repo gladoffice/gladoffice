@@ -4,8 +4,6 @@ dimension: style
 name: "Tissage bhoutanais"
 summary: "Des lés étroits tissés au métier à ceinture et cousus bord à bord, couverts de losanges et de croix en escalier entre de fines rayures."
 swatch: ["#B3202A", "#F2C230", "#1F6E43", "#141414", "#F4EFE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"95f9808f"}
 ---

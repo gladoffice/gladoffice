@@ -4,8 +4,6 @@ dimension: style
 name: "유르트 격자 구조"
 summary: "붉게 칠한 버드나무 격자벽에서 둥근 지붕 고리로 서까래가 방사형으로 올라가고 빨강, 황토, 검정의 직조 띠를 둘러요."
 swatch: ["#B3342B", "#E9DEC7", "#D99A2B", "#2A1F1A", "#8C6B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c32b2fe9"}
 ---

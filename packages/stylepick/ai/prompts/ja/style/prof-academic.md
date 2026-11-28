@@ -4,8 +4,6 @@ dimension: style
 name: "大学・学術"
 summary: "伝統的な色、セリフ書体、石や図書館の質感で、長年の学びの重みを伝えます。"
 swatch: ["#F5F1E8", "#5B1A24", "#1F3A5F", "#B89B5E", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"91253da5"}
 ---

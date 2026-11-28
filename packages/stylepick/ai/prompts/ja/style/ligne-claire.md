@@ -4,8 +4,6 @@ dimension: style
 name: "リーニュ・クレール"
 summary: "均一できれいな輪郭、ベタ塗り、緻密な背景を用い、ハッチングも影も付けません。"
 swatch: ["#FBF8F1", "#1F1F1F", "#2E6DB4", "#E2B53E", "#C8473A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"fef4d9aa"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Photo en high-key"
 summary: "Des photos claires, presque sans ombre, où le blanc domine et le sujet garde juste assez de demi-teintes."
 swatch: ["#FBFBF9", "#EFEDE8", "#D6D3CC", "#A9B4BC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d6f0d14c"}
 ---

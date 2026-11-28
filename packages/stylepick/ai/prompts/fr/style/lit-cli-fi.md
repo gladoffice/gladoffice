@@ -4,8 +4,6 @@ dimension: style
 name: "Fiction climatique"
 summary: "Une rue inondée à midi, des barques amarrées aux réverbères, des murs salés et des toits jardins dans la brume de chaleur."
 swatch: ["#ECE7DA", "#A9B8B5", "#5E7F86", "#C4A574", "#3A4246"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b11f5f93"}
 ---

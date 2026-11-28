@@ -4,8 +4,6 @@ dimension: style
 name: "Journal en scrapbooking"
 summary: "Une double page de journal personnel : masking tape, petites photos à coins, talons de billets, autocollants et notes manuscrites sur papier à points."
 swatch: ["#FBF7EF", "#3B3430", "#E58F7B", "#8FB8A9", "#F2C76E"]
-winsBack: [basic-shape-clipart, swatch-strips]
-finish: [matte]
 tier: short
 source: {"prompt":"96e1816d"}
 ---

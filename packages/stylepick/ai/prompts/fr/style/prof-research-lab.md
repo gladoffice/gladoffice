@@ -4,8 +4,6 @@ dimension: style
 name: "Institut de recherche"
 summary: "Du blanc, un sans précis et de vraies images et courbes scientifiques ; la couleur sert les données, pas le décor."
 swatch: ["#FFFFFF", "#1B2733", "#2A7FBA", "#D8DEE4", "#E07A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b439b5a2"}
 ---

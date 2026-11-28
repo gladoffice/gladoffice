@@ -4,8 +4,6 @@ dimension: style
 name: "프로타주"
 summary: "나뭇결, 잎, 천 위에서 흑연을 문질러 얻은 질감을 기묘한 풍경과 생물로 조합해요."
 swatch: ["#F2EFE8", "#3D3B38", "#7C7972", "#B5B0A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c5338de6"}
 ---

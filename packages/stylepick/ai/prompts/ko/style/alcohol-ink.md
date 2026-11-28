@@ -4,8 +4,6 @@ dimension: style
 name: "알코올 잉크 아트"
 summary: "매끄러운 합성지 위로 투명한 보석색 잉크가 번지고, 각 번짐의 가장자리에 선명하고 짙은 테두리가 생겨요."
 swatch: ["#F7F6F2", "#1E8C93", "#C2185B", "#6A3FA0", "#D4A72C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e78c3275"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ラージプート絵画"
 summary: "鮮烈な赤、黄、緑のベタ色面、丸く様式化した木々、白い東屋、渦巻くモンスーンの雲。"
 swatch: ["#C8302A", "#F2B630", "#2E6B3A", "#F4EEDC", "#1F2A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"17e3497b"}
 ---

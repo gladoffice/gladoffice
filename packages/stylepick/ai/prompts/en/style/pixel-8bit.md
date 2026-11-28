@@ -4,8 +4,6 @@ dimension: style
 name: "8-bit pixel art"
 summary: "Chunky visible pixels, a few colours per sprite and flat backgrounds, like a mid-1980s home game console."
 swatch: ["#101020", "#F8F8F0", "#E04830", "#3870E0", "#58C838"]
-winsBack: [hard-offset-shadow]
-finish: [matte]
 tier: short
 ---
 

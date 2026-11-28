@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture de charrette de Sarchí"
 summary: "Roues pleines en bois peintes en rosaces étoilées sur fond rouge orangé, fleurs en volutes et petits paysages sur les ridelles."
 swatch: ["#D9461F", "#F3C21B", "#1F4FA0", "#F7F2E8", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"af4c170d"}
 ---

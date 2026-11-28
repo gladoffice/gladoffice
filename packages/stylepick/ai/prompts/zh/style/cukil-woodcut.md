@@ -4,8 +4,6 @@ dimension: style
 name: "印尼木刻版画（Cukil）"
 summary: "胶合板上手刻，黑墨印在牛皮纸或原色布上，刀痕粗犷，画面拥挤，只加一块红。"
 swatch: ["#151413", "#C9A97A", "#B5281F", "#E8C33A", "#EFE6D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f97ddebc"}
 ---

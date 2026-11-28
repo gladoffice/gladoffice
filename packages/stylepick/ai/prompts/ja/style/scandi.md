@@ -4,8 +4,6 @@ dimension: style
 name: "北欧ミニマル"
 summary: "白い地、明るい木とリネン、北の柔らかな日光に包まれた、少数の単純で丸い物。"
 swatch: ["#FAF8F4", "#D8C3A5", "#A7B8A8", "#E8C9C0", "#3A3F44"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f5ac0e76"}
 ---

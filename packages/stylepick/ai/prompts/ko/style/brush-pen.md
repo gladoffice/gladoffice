@@ -4,8 +4,6 @@ dimension: style
 name: "붓펜 스케치"
 summary: "흰 종이 위에 검은 붓펜으로 가는 선부터 굵은 선까지 빠르게 긋고, 마른 붓의 끊김과 검은 덩어리 그림자를 남겨요."
 swatch: ["#FFFFFF", "#121212", "#8C8C8C", "#D94F3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"634868a6"}
 ---

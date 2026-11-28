@@ -4,8 +4,6 @@ dimension: style
 name: "年画"
 summary: "粗黑的轮廓，饱和的红绿黄，圆胖吉祥的形，木版套印。"
 swatch: ["#FBF1DC", "#1C1C1C", "#D7262E", "#1E8E4E", "#F2B705"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"258cfedf"}
 ---

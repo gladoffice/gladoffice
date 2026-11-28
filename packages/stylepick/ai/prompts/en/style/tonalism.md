@@ -4,8 +4,6 @@ dimension: style
 name: "Tonalism"
 summary: "Misty dusk landscapes veiled in one dominant soft tone, with low contrast and blurred edges."
 swatch: ["#5C6658", "#8A8F7A", "#B9B49A", "#3E4038", "#C7B98F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

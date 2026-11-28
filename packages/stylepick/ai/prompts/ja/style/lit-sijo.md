@@ -4,8 +4,6 @@ dimension: style
 name: "時調"
 summary: "岩山の孤独な松、遅い雪の中の梅、川辺の亭の上の月を、韓紙に淡い墨で描きます。"
 swatch: ["#F0EBDD", "#2C2B28", "#6E7F6A", "#C7646B", "#A9A08C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7135fbc8"}
 ---

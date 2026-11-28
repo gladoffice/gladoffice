@@ -4,8 +4,6 @@ dimension: style
 name: "ファッション"
 summary: "巨大な写真、極端な文字サイズの対比、広い余白。シーズンごとに変化します。"
 swatch: ["#FFFFFF", "#0A0A0A", "#E8E2D9", "#C2412D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8ecf712"}
 ---

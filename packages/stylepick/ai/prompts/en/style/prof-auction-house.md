@@ -4,8 +4,6 @@ dimension: style
 name: "Auction house"
 summary: "One object on a grey sweep, a large lot number, a catalogue spread with wide margins and dark green saleroom walls."
 swatch: ["#ECEAE5", "#1F1F1F", "#2F4A3E", "#8C7B63"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

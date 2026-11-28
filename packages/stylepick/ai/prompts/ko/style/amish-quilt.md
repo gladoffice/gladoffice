@@ -4,8 +4,6 @@ dimension: style
 name: "아미시 퀼트"
 summary: "검은 바탕에 깊은 보석색의 단색 모직이나 면직물 조각을 크게 배치하고, 촘촘하고 섬세한 손누빔으로 이어요."
 swatch: ["#1C1A1E", "#5B2A4E", "#1F5E63", "#7A1F2B", "#4F5F2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4ca6bb28"}
 ---

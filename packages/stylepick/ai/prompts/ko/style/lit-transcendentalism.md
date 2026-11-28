@@ -4,8 +4,6 @@ dimension: style
 name: "초월주의"
 summary: "가을 숲 맑은 연못가의 작은 오두막, 소박한 의자, 펼친 일기를 또렷한 아침빛으로 보여 줘요."
 swatch: ["#F1EBDD", "#C4692E", "#5E7A52", "#7D99A8", "#3B342C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94f8f457"}
 ---

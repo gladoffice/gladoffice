@@ -4,8 +4,6 @@ dimension: style
 name: "Supermercado y alimentación"
 summary: "Colores vivos de productos frescos, etiquetas de precio claras y tipografía gruesa y cercana para recorrer la compra semanal de un vistazo."
 swatch: ["#FFFFFF", "#1E7B3A", "#F2C200", "#E2412B", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6c589aa4"}
 ---

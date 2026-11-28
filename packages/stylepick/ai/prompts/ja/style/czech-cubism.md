@@ -4,8 +4,6 @@ dimension: style
 name: "チェコ・キュビスム"
 summary: "結晶のように折れた面、ピラミッド、斜めの稜線が、低い斜光で鮮明な三角形の影を落とします。"
 swatch: ["#EDE8DF", "#2F2F2F", "#9A7B5B", "#5F7A8A", "#C7B9A5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"69811edf"}
 ---

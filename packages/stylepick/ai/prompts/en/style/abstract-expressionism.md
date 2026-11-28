@@ -4,8 +4,6 @@ dimension: style
 name: "Abstract Expressionism"
 summary: "Dripped, poured and flung paint spread edge to edge in layered skeins, the subject barely suggested."
 swatch: ["#1C1C1C", "#EDE6D6", "#C8372D", "#E3B93A", "#6F7C86"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

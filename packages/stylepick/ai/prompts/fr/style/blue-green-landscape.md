@@ -4,8 +4,6 @@ dimension: style
 name: "Paysage bleu et vert"
 summary: "Des montagnes nettement cernées, remplies d’azurite et de malachite sur une soie chaude, crêtes d’or et bandes de nuages blancs."
 swatch: ["#2E6E8E", "#3F8E6A", "#C9A24A", "#E7DCC4", "#7A5A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"059245d4"}
 ---

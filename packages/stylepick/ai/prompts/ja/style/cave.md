@@ -4,8 +4,6 @@ dimension: style
 name: "洞窟壁画"
 summary: "粗い岩に黄土や木炭で動物を描き、洞窟の壁の膨らみに沿う簡略なシルエットにします。"
 swatch: ["#3A2A20", "#A8452B", "#C98A3E", "#1E1A17", "#D9C7A7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b3a398c5"}
 ---

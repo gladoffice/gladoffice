@@ -4,8 +4,6 @@ dimension: style
 name: "Shōjo manga"
 summary: "Un trait fin et délicat, des trames douces, fleurs, pétales et paillettes qui flottent, en rose pâle et lilas."
 swatch: ["#FFF5F8", "#F4B6C2", "#C9B6E4", "#FFFFFF", "#5A4A5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"953f5fc7"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Farm and agriculture"
 summary: "Fields, soil and produce in honest documentary photography, earthy greens and browns, plain sturdy type."
 swatch: ["#F2EDE1", "#3F5B2E", "#8A6A44", "#D9A441", "#2B2B26"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Maniérisme"
 summary: "Des formes étirées et tordues dans un espace étroit et irréel, en couleurs changeantes et acides qui virent à chaque pli."
 swatch: ["#D86F8C", "#7FB3A3", "#E3C35A", "#4C5FA8", "#2A2630"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d66b0258"}
 ---

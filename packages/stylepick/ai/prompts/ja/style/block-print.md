@@ -4,8 +4,6 @@ dimension: style
 name: "手押し木版プリント"
 summary: "小さく彫った模様を綿布に列状に押し、生成りの地に藍と茜色を重ね、わずかな版ずれを残します。"
 swatch: ["#24426B", "#B23A2E", "#EDE3CF", "#2A2522", "#7C7A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94e480ca"}
 ---

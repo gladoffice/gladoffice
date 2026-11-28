@@ -4,8 +4,6 @@ dimension: style
 name: "Art afrofuturiste"
 summary: "Architecture spéculative sous un ciel cosmique, habillée de géométries textiles rendues en cuivre et en or."
 swatch: ["#14121F", "#C99A3B", "#2E6E8E", "#B4472C", "#7A4FA3"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"12be1179"}
 ---

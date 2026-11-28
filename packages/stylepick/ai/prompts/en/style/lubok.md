@@ -4,8 +4,6 @@ dimension: style
 name: "Lubok"
 summary: "Crude black woodcut outlines hand-coloured in red, yellow and green, with colour spilling over the lines."
 swatch: ["#EFE6D2", "#C8372D", "#E8B33A", "#4A8A4A", "#1A1A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

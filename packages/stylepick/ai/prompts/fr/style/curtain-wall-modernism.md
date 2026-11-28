@@ -4,8 +4,6 @@ dimension: style
 name: "Modernisme du mur-rideau"
 summary: "Une tour-lame de verre teinté et de fins meneaux d’acier au-dessus d’un parvis de pierre vide."
 swatch: ["#2B2621", "#6E5A43", "#8C9196", "#D9D4C8", "#4F6470"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aae8cd4f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Celdas de Voronoi"
 summary: "El motivo dividido en celdas convexas irregulares, pequeñas en los bordes y grandes en las zonas tranquilas, cada una de un color plano."
 swatch: ["#F2F0EB", "#264653", "#2A9D8F", "#E9C46A", "#E76F51"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"f5364d6a"}
 ---

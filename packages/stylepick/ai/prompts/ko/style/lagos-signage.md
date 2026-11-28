@@ -4,8 +4,6 @@ dimension: style
 name: "라고스의 손그림 간판"
 summary: "선명한 단색 면, 소박한 상품 그림, 읽을 수 있는 단어가 없는 글자 모양으로 손수 그린 상점과 서비스 간판이에요."
 swatch: ["#FFFFFF", "#E63B2E", "#1D4ED8", "#FACC15", "#16A34A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"afa45050"}
 ---

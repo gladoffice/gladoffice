@@ -4,8 +4,6 @@ dimension: style
 name: "Porcelaine benjarong"
 summary: "Une porcelaine peinte d’émaux polychromes sur couverte, en treillis floraux et frises de pétales."
 swatch: ["#2E7D6B", "#C7A440", "#B8323A", "#F2EFE6", "#1D3F7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3bd74fba"}
 ---

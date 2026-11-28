@@ -4,8 +4,6 @@ dimension: style
 name: "Nuevo periodismo"
 summary: "Una doble página de revista de finales de los sesenta con instantáneas a flash: una piscina de motel, un descapotable y una sala de prensa abarrotada."
 swatch: ["#F2EDE2", "#D9412B", "#2D6A8E", "#E8B53A", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dd489f54"}
 ---

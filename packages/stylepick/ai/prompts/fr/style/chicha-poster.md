@@ -4,8 +4,6 @@ dimension: style
 name: "Affiches chicha"
 summary: "Encres fluo sur noir ou blanc, blocs en forme de lettres serrés bord à bord et mises en page sérigraphiées pleines d’énergie."
 swatch: ["#000000", "#FF2BD6", "#FFF200", "#39FF14", "#FF6A00"]
-winsBack: []
-finish: [fluorescent]
 tier: short
 source: {"prompt":"8ab1fd4a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "시보리"
 summary: "천을 묶고 접고 꿰매는 남색 방염 염색. 줄무늬, 격자와 점의 경계가 부드럽게 번지는 기법."
 swatch: ["#1B2A52", "#34558B", "#8FA8C8", "#F3F4F1"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9d289a3e"}
 ---

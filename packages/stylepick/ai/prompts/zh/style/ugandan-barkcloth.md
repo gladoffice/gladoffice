@@ -4,8 +4,6 @@ dimension: style
 name: "乌干达树皮布"
 summary: "捶打展开的穆图巴榕树内皮，毡状软布，赤陶到栗色，有薄透处和缝接痕。"
 swatch: ["#8A4B2A", "#B5693C", "#5C3018", "#D9A273", "#1E1A17"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee27722f"}
 ---

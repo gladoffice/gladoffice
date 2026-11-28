@@ -4,8 +4,6 @@ dimension: style
 name: "Maternidad y bebé"
 summary: "Melocotón, menta y mantequilla sobre blanco cálido, tipografía redondeada y luz matinal suave sobre habitaciones infantiles y textiles, con datos de seguridad expuestos con calma."
 swatch: ["#FFF9F4", "#F6CDBE", "#BFDCD1", "#F4E3A8", "#5E5650"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"39309dbf"}
 ---

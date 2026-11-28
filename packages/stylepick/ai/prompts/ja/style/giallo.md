@@ -4,8 +4,6 @@ dimension: style
 name: "ジャッロ"
 summary: "1970年代のイタリア製スリラーのけばけばしい美学。光沢のある黒、鏡、モダニズムの部屋を赤・青・緑のカラーフィルター光で照らします。"
 swatch: ["#0B0B0E", "#C1121F", "#1F3BB3", "#1E8C4E", "#E9C46A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7242032f"}
 ---

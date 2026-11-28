@@ -4,8 +4,6 @@ dimension: style
 name: "ハウサのファサード浮彫り"
 summary: "土で塗った家の正面に、盛り上がる組紐や結び文様で扉を囲み、一部の稜線を彩色します。"
 swatch: ["#B98A5E", "#E8D9BF", "#2E6E8E", "#4C7A4A", "#6B4A30"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"a6449c83"}
 ---

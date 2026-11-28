@@ -4,8 +4,6 @@ dimension: style
 name: "웹툰"
 summary: "세로 스크롤을 위한 깔끔하고 균일한 디지털 선화, 부드러운 셀 명암, 밝은 화면용 색이 특징이에요."
 swatch: ["#FFFFFF", "#FFB4A2", "#7FC8F8", "#FFE66D", "#2B2D42"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ddc20758"}
 ---

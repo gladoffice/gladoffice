@@ -4,8 +4,6 @@ dimension: style
 name: "Folk horror"
 summary: "L’angoisse en plein jour : herbes hautes, piquets de clôture inclinés, chaises de ferme vides et barrières de champ abîmées, aux couleurs fanées des films des années 1970."
 swatch: ["#C9B26B", "#6F7A45", "#A9B79A", "#E8E0C8", "#4A3B2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f4c8c37d"}
 ---

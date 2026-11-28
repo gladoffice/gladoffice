@@ -4,8 +4,6 @@ dimension: style
 name: "Sudanese tabaq basketry"
 summary: "Coiled palm-leaf covers and trays with bold concentric zigzags in red, purple, green and orange."
 swatch: ["#D8BE8A", "#C2362F", "#5B2C6F", "#3C8A4A", "#E37B2D"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

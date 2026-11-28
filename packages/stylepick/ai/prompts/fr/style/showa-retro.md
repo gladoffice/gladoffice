@@ -4,8 +4,6 @@ dimension: style
 name: "Rétro Shōwa"
 summary: "L’illustration japonaise du quotidien des années 1960–1970 : tons directs passés, formes simples et arrondies, repérage un peu décalé."
 swatch: ["#D9534F", "#E3B04B", "#4F9A94", "#F2E8D5", "#5A4636"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7543ed2d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Fleuriste"
 summary: "Les fleurs de saison apportent toute la couleur sur un fond de papier neutre, bouquets photographiés à l’atelier, typographie délicate et mise en page libre."
 swatch: ["#F7F3EE", "#D97C8A", "#7E9A6B", "#E6B65C", "#4A3B35"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d51d7d3a"}
 ---

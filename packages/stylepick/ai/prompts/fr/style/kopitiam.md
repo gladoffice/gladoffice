@@ -4,8 +4,6 @@ dimension: style
 name: "Kopitiam"
 summary: "Tables rondes à plateau de marbre, chaises en bois courbé, carrelage vert et blanc et murs menthe usés dans une lumière chaude du matin."
 swatch: ["#EFE8D6", "#9CC5A8", "#2F5D46", "#7A4A2A", "#D9D4CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5d5347c5"}
 ---

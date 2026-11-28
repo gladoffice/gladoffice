@@ -4,8 +4,6 @@ dimension: style
 name: "ヴィンテージ・サーカス"
 summary: "赤とクリーム色のテントの縞、金の渦巻き装飾、看板の電球、彩色した馬車を、古いポスターの色で描きます。"
 swatch: ["#B3202A", "#F3E6C8", "#D9A43A", "#1E3A6B", "#2B1F1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"eae601a7"}
 ---

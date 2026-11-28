@@ -4,8 +4,6 @@ dimension: style
 name: "ピンストライピング"
 summary: "光沢塗装の上に、手描きの長く流れるエナメルの線で左右対称の渦巻きや涙形を描きます。"
 swatch: ["#141618", "#E23B2E", "#F2F0EA", "#E7B33A", "#3A6EA5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0123ad17"}
 ---

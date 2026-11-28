@@ -4,8 +4,6 @@ dimension: style
 name: "プラカートシュティール"
 summary: "拡大した1つの物体を2〜3色のベタ塗りで、強く対比する無地の背景に置き、ほかにはほとんど何も加えません。"
 swatch: ["#E8D9B0", "#D2361F", "#1A1A1A", "#2F5DA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b02cb37c"}
 ---

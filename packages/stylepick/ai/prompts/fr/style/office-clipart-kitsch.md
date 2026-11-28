@@ -4,8 +4,6 @@ dimension: style
 name: "Clipart de bureautique kitsch"
 summary: "Documents de bureau du début des années 2000, à fond : texte artistique 3D arc-en-ciel, personnages de clipart enjoués, boutons en relief et dégradés de diapositive par défaut."
 swatch: ["#FFFFFF", "#1F1F1F", "#1E5BD8", "#F2A10F", "#2E9E44"]
-winsBack: [basic-shape-clipart, gradient-text, emoji-icons]
-finish: [gradient]
 tier: short
 source: {"prompt":"b3ab4181"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Semitono de papel de periódico"
 summary: "Puntos gruesos de semitono en una sola tinta negra sobre papel de periódico amarillento, con expansión de tinta, transparencia del reverso y trama algo borrosa."
 swatch: ["#E8E0C9", "#3A3835", "#7D7A72", "#BDB59F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9ec6a42a"}
 ---

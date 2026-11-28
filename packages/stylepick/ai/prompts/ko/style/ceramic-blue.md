@@ -4,8 +4,6 @@ dimension: style
 name: "청화백자"
 summary: "굽은 백자 표면의 반짝이는 흰 유약 아래 코발트 붓질이 짙은 획부터 옅은 담채까지 드러나요."
 swatch: ["#F6F7F9", "#1E3F8F", "#4F6FB5", "#A9BCE0", "#E4E9F2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b740ee85"}
 ---

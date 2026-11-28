@@ -4,8 +4,6 @@ dimension: style
 name: "Streamline Moderne"
 summary: "Largas curvas horizontales aerodinámicas, líneas triples de velocidad y cromo pulido sobre crema: el optimismo de la era de la máquina de los años treinta."
 swatch: ["#F1E9D8", "#C7CCD1", "#1F3B57", "#B5523B", "#2A2A2A"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"041bdb0b"}
 ---

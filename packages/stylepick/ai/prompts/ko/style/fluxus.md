@@ -4,8 +4,6 @@ dimension: style
 name: "플럭서스"
 summary: "저렴한 발견물, 카드, 도장 찍힌 종잇조각을 담은 손수 만든 작은 상자예요. 손에 쥘 수 있는 게임으로서의 예술을 표현해요."
 swatch: ["#F4F1E8", "#1A1A1A", "#D23B2F", "#E9C94B", "#9A8F7E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"87a220e2"}
 ---

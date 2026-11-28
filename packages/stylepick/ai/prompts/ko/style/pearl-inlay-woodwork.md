@@ -4,8 +4,6 @@ dimension: style
 name: "레반트 자개 상감"
 summary: "짙은 호두나무에 작은 자개·뼈·밝은 목재 조각을 별, 갈매기 무늬, 테두리로 박아 넣어요."
 swatch: ["#4A2F1E", "#EDE8DF", "#CFC8D8", "#D9CDB4", "#241812"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"1ef56497"}
 ---

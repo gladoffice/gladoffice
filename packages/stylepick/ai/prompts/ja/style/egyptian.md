@@ -4,8 +4,6 @@ dimension: style
 name: "古代エジプトの墓室壁画"
 summary: "厳密な側面の平たい形を横帯に並べ、漆喰に黄土色、ラピスラズリの青、孔雀石の緑で描きます。"
 swatch: ["#E9DCC0", "#B5532E", "#D9A441", "#2C5BA0", "#3F8C6E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fe034c1a"}
 ---

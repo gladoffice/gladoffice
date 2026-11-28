@@ -4,8 +4,6 @@ dimension: style
 name: "Escuela de Lingnan"
 summary: "Pinceladas de tinta con luz occidental: aguadas brumosas degradadas tras hojas de banano, flores de ceiba y garcetas del sur."
 swatch: ["#EEF0E8", "#3F5E4E", "#8DB38B", "#D98C5F", "#5A6B7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ebc07ae6"}
 ---

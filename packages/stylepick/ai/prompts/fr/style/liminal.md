@@ -4,8 +4,6 @@ dimension: style
 name: "Espace liminal"
 summary: "Des intérieurs de passage vides sous une lumière fluorescente plate, centrés, immobiles, une proportion légèrement fausse."
 swatch: ["#E8E2C8", "#D6CFA0", "#B8C2B4", "#9AA39A", "#F2F2EC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7cefc221"}
 ---

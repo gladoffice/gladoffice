@@ -4,8 +4,6 @@ dimension: style
 name: "Cryptidcore"
 summary: "Fotogramas borrosos de cámaras de fauna en bosques brumosos, con una forma vaga entre los árboles y kitsch de campamento de carretera."
 swatch: ["#1E2A22", "#3F5240", "#7C8A6A", "#C77A3A", "#D9D3C0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3f852d7a"}
 ---

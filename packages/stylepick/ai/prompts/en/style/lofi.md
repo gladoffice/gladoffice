@@ -4,8 +4,6 @@ dimension: style
 name: "Lo-fi"
 summary: "A cozy anime room at dusk: warm lamplight in one corner, muted purple-blue outside, simple clean anime shapes and fine grain."
 swatch: ["#2E2A4A", "#6B5B95", "#E9A87C", "#F4D9B0", "#8FA8B8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

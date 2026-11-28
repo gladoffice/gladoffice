@@ -4,8 +4,6 @@ dimension: style
 name: "点描主義"
 summary: "小さな純色の点だけで作る、明るく静かな絵。色は見る人の目の中で混ざります。"
 swatch: ["#F2D16B", "#4E7FC0", "#E57A3C", "#6DAE5B", "#B58AC9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94dc623c"}
 ---

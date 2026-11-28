@@ -4,8 +4,6 @@ dimension: style
 name: "Collage de técnicas mixtas"
 summary: "Papel rasgado, recortes con trama de semitonos, marcas de pintura y cinta adhesiva, superpuestos a mano con ligeras inclinaciones."
 swatch: ["#F1EADF", "#262626", "#D9502F", "#3C6E91", "#E9C46A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"dcf6b333"}
 ---

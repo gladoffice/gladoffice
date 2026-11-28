@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura china a la tinta"
 summary: "Atmósfera construida con tonos de tinta y amplios vacíos de papel; pocos trazos, pleno significado."
 swatch: ["#F4F1EA", "#2B2B2B", "#8C8C8C", "#C8C3B8"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"4a497300"}
 ---

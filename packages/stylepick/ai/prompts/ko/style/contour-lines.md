@@ -4,8 +4,6 @@ dimension: style
 name: "지형 등고선"
 summary: "겹겹의 같은 높이 선만으로 대상의 형태를 나타내고, 경사가 가파른 곳에서는 선을 촘촘하게 모아요."
 swatch: ["#F4F0E6", "#8B5E3C", "#3E7CB1", "#C9B79C"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"a2933ed6"}
 ---

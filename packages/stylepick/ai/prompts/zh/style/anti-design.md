@@ -4,8 +4,6 @@ dimension: style
 name: "反设计"
 summary: "像没调过的默认色故意相撞，裁切别扭、比例拉伸，每一处破坏都是有意的。"
 swatch: ["#FF00FF", "#00FF00", "#0000FF", "#FFFF00", "#C0C0C0"]
-winsBack: [saturation-cap, one-dominant-move]
-finish: [matte]
 tier: short
 source: {"prompt":"c2565ff8"}
 ---

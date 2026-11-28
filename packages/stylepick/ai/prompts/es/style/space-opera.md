@@ -4,8 +4,6 @@ dimension: style
 name: "Ópera espacial"
 summary: "Espectáculo interestelar romántico: naves colosales ornamentadas, planetas con anillos, soles gemelos y nebulosas pintadas en azul, violeta y oro."
 swatch: ["#0D1440", "#3B2A7A", "#2F7FD0", "#E7B44C", "#F2E9D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7d7059f4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ガラスカーテンウォールのモダニズム"
 summary: "色ガラスと細い鋼の方立による板状の高層ビルを、無人の石の広場に置き、同じ格子を頂部まで繰り返します。"
 swatch: ["#2B2621", "#6E5A43", "#8C9196", "#D9D4C8", "#4F6470"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aae8cd4f"}
 ---

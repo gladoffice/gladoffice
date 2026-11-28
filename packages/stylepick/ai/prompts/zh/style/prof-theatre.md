@@ -4,8 +4,6 @@ dimension: style
 name: "剧院与演出"
 summary: "黑暗里的一束舞台光，一张有力的剧照，演出季像日历一样排开。"
 swatch: ["#121014", "#7C1C2B", "#EDE4D3", "#D8B45C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7b84a1a1"}
 ---

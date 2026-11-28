@@ -4,8 +4,6 @@ dimension: style
 name: "パステルゴス"
 summary: "柔らかなピンク、ラベンダー、ミントに黒い輪郭線を合わせ、コウモリ、骸骨、月を不気味でかわいく描きます。"
 swatch: ["#F7C6D9", "#CDB4F0", "#B8E3E0", "#2A2430", "#FFFFFF"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"7e624984"}
 ---

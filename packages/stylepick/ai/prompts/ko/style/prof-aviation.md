@@ -4,8 +4,6 @@ dimension: style
 name: "항공"
 summary: "하늘 그라데이션, 또렷한 흰색과 네이비, 항공기 실루엣, 공항 길 찾기 표지의 정밀한 글꼴."
 swatch: ["#FFFFFF", "#0E2A4D", "#8FB8DE", "#C9D3DD", "#F2A900"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5bb98740"}
 ---

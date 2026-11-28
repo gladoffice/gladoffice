@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture sur verre animée"
 summary: "De la peinture à l’huile poussée sur une vitre éclairée : touches et traces de doigts visibles, formes qui fondent l’une dans l’autre, couleur lumineuse par transparence."
 swatch: ["#1E3A5F", "#C8452C", "#E8B44A", "#5E8A4F", "#F2E3C6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0eb5c0b9"}
 ---

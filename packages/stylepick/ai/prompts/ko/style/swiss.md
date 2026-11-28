@@ -4,8 +4,6 @@ dimension: style
 name: "스위스 국제주의 양식"
 summary: "엄격한 그리드, 비대칭 균형, 블록으로 잘라 낸 사진, 차분한 절제가 특징이에요."
 swatch: ["#F5F5F2", "#111111", "#E1251B", "#8A8A8A"]
-winsBack: [section-numbers]
-finish: [matte]
 tier: full
 source: {"prompt":"7432b870"}
 ---

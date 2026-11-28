@@ -4,8 +4,6 @@ dimension: style
 name: "1980년대 아케이드"
 summary: "순수한 검정 위에 빛나는 벡터 선이나 굵은 픽셀 스프라이트를 놓고 주사선과 약한 형광 번짐을 더해요."
 swatch: ["#000000", "#00E5FF", "#FF2E88", "#FFE600", "#39FF14"]
-winsBack: [glow, cyan-neon-on-black, pure-black]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"d1027e0f"}
 ---

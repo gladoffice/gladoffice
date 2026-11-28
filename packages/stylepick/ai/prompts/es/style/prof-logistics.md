@@ -4,8 +4,6 @@ dimension: style
 name: "Logística"
 summary: "Un color intenso, contenedores, camiones y mapas, con flechas y rutas que muestran movimiento."
 swatch: ["#F5F5F2", "#1A1A1A", "#E8540E", "#5B6670"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4a5fbb89"}
 ---

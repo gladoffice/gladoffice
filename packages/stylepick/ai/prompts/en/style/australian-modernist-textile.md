@@ -4,8 +4,6 @@ dimension: style
 name: "Australian modernist textile print"
 summary: "Mid-century hand screen-printed linens: native flowers, gum leaves and seed pods in two or three flat, earthy inks."
 swatch: ["#EDE3D0", "#B4702F", "#4F6B4A", "#2E2B28", "#C9A24B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

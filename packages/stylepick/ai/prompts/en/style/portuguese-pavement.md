@@ -4,8 +4,6 @@ dimension: style
 name: "Portuguese pavement"
 summary: "Small hand-cut black and white stones set in sand, laid as bold waves and patterns across a square."
 swatch: ["#EDEAE2", "#1E1E1E", "#BDB7AC", "#6E6A63"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

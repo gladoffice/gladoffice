@@ -4,8 +4,6 @@ dimension: style
 name: "Sastrería a medida"
 summary: "Líneas de tiza sobre lana, patrones de papel marrón colgados de ganchos y muestrarios bajo una lámpara de trabajo, en carbón, azul marino y blanco tiza."
 swatch: ["#2B2D31", "#1F2C44", "#EDE7DA", "#A07A52"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8324a73"}
 ---

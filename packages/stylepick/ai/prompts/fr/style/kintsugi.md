@@ -4,8 +4,6 @@ dimension: style
 name: "Kintsugi"
 summary: "Céramique sombre et mate, aux fêlures réelles réparées d’une laque d’or en léger relief, vue de près dans une lumière basse."
 swatch: ["#2E2B28", "#C8A24A", "#6E2A22", "#8B857C"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"12a5ed72"}
 ---

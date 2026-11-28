@@ -4,8 +4,6 @@ dimension: style
 name: "LED 도트 매트릭스 디스플레이"
 summary: "검정 패널 위에 둥근 LED를 격자로 놓고, 두세 가지 선명한 색과 부드러운 빛 번짐으로 주제를 밝혀요."
 swatch: ["#000000", "#1A1A1A", "#FF3B30", "#FFB800", "#34C759"]
-winsBack: [glow, pure-black]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"2c404058"}
 ---

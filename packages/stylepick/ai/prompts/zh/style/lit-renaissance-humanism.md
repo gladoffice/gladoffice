@@ -4,8 +4,6 @@ dimension: style
 name: "文艺复兴人文主义"
 summary: "侧窗日光下的书房：摊开的对开本、地球仪和圆规，窗外拱廊透视严谨。"
 swatch: ["#E9DFC9", "#7A4E2D", "#3E5A6B", "#B88A4A", "#2B2622"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a03bc3f5"}
 ---

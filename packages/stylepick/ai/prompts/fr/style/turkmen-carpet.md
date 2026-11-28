@@ -4,8 +4,6 @@ dimension: style
 name: "Tapis turkmène"
 summary: "Rangées de médaillons octogonaux gül répétés sur un fond garance profond, avec bleu sombre, ivoire et presque noir."
 swatch: ["#7E1A1C", "#A8322D", "#1C2440", "#EDE3CF", "#2B1E1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1b494437"}
 ---

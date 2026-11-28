@@ -4,8 +4,6 @@ dimension: style
 name: "Album illustré aux crayons de cire"
 summary: "Une illustration d’album aux crayons de couleur et de cire : couleurs chaudes, formes naïves, grain du papier partout visible."
 swatch: ["#FFF8EC", "#F2A541", "#E2574C", "#5BA4CF", "#7CB563"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"78a33885"}
 ---

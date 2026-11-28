@@ -4,8 +4,6 @@ dimension: style
 name: "아랍 고전 사막 송가"
 summary: "바람결 모래 위의 버려진 야영지 흔적, 검게 그을린 화덕 돌, 먼 능선으로 향하는 낙타 발자국을 그려요."
 swatch: ["#EBD7B0", "#C99A5B", "#8A5A35", "#B9C7D2", "#3A2F27"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4c42bb13"}
 ---

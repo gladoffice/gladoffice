@@ -4,8 +4,6 @@ dimension: style
 name: "丰班失蜡铜器"
 summary: "黄铜铸件布满颗粒纹，高浮雕绞绳棱和螺旋带，凹处发暗，凸棱发亮。"
 swatch: ["#C9A04A", "#8A6A2E", "#3B2E1F", "#E6CE8A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"9234e8b1"}
 ---

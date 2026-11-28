@@ -4,8 +4,6 @@ dimension: style
 name: "마사이 비즈 공예"
 summary: "작은 유리 구슬을 납작한 동심원 원반과 띠로 엮고 빨강, 흰색, 파랑, 주황, 초록의 선명한 색 블록을 만들어요."
 swatch: ["#C62828", "#F5F2EA", "#1F5FA8", "#F28C28", "#2E8B57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"051c10de"}
 ---

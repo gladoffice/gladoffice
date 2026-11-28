@@ -4,8 +4,6 @@ dimension: style
 name: "4階調の携帯ゲーム機ピクセルアート"
 summary: "極小の低解像度画面を、正確に4階調のオリーブグリーンで表します。鮮明なピクセル、タイル式の背景、小さく象徴的なスプライトが特徴です。"
 swatch: ["#1F2E1B", "#4D6A39", "#97AD60", "#DAE4AE"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bf1a4616"}
 ---

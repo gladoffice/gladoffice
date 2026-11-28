@@ -4,8 +4,6 @@ dimension: style
 name: "Sublime romantique"
 summary: "Un sujet minuscule sous un ciel d’orage immense, et une seule trouée de lumière dorée à travers des nuées gigantesques."
 swatch: ["#2E3440", "#6B7A8F", "#D9B46A", "#4C5A3C", "#E8E1D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b48194fb"}
 ---

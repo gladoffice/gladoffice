@@ -4,8 +4,6 @@ dimension: style
 name: "캐주얼 모바일 게임"
 summary: "사탕색의 두툼하고 반짝이는 3D 장난감으로, 통통 튀는 물체 하나를 중앙에 두고 주변을 비워요."
 swatch: ["#FFD23F", "#FF6B9A", "#4CC9F0", "#7BE07B", "#FFFFFF"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"3748440f"}
 ---

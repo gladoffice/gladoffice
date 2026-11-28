@@ -4,8 +4,6 @@ dimension: style
 name: "Maisons-tours du Yémen"
 summary: "Hautes façades de brique crue brune, frises de gypse blanc autour des fenêtres et impostes en demi-lune de verre coloré."
 swatch: ["#8B5A3C", "#B9805A", "#F5F1E8", "#3E6FB0", "#C83A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"870b2973"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "筆ペンのスケッチ"
 summary: "黒い筆ペンの素早い線が極細から太線へ変化し、白紙にかすれた筆跡と黒い影の塊を描きます。"
 swatch: ["#FFFFFF", "#121212", "#8C8C8C", "#D94F3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"634868a6"}
 ---

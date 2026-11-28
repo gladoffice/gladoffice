@@ -4,8 +4,6 @@ dimension: style
 name: "Adire eleko à réserve d’amidon"
 summary: "Coton indigo profond où la réserve à l’amidon laisse des traits et des points pâles, en grille de carrés répétés comme un patchwork."
 swatch: ["#1B2A4A", "#2F4F86", "#A9BCD8", "#F1EEE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5484111c"}
 ---

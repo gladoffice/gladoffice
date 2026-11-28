@@ -4,8 +4,6 @@ dimension: style
 name: "建筑施工"
 summary: "反光黄配黑、粗壮的窄体字和工地实拍，展示正在进行的真实施工。"
 swatch: ["#FFD100", "#111111", "#F2F2F0", "#8C8C88", "#E4572E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4694425c"}
 ---

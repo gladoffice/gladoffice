@@ -4,8 +4,6 @@ dimension: style
 name: "茶館"
 summary: "陶土と磁器の静物、暗い木の上の乾いた茶葉と湿った茶葉。茶の緑、青磁色、焙煎の茶色と、広く静かな余白。"
 swatch: ["#EFEAE0", "#7C8B5B", "#5B4636", "#A9C1B4", "#2E2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"89217bb7"}
 ---

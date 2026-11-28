@@ -4,8 +4,6 @@ dimension: style
 name: "Solomon Islands shell inlay"
 summary: "Polished blackwood set with tiny pieces of nautilus shell in zigzag and chevron bands, glossy black against pearl white."
 swatch: ["#141210", "#3A2B22", "#F1EDE4", "#C9D3D6", "#8E7F6E"]
-winsBack: []
-finish: [iridescent]
 tier: short
 ---
 

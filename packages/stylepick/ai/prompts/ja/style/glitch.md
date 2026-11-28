@@ -4,8 +4,6 @@ dimension: style
 name: "グリッチアート"
 summary: "RGBチャンネルのずれ、ピクセルソーティング、破損ブロック、走査線で、壊れた信号を美しく見せます。"
 swatch: ["#0B0B12", "#F2F2F2", "#FF2E63", "#08D9D6", "#7A5CFF"]
-winsBack: [cyan-neon-on-black]
-finish: [matte]
 tier: full
 source: {"prompt":"306e6f00"}
 ---

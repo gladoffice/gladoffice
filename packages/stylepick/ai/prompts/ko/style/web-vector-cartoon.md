@@ -4,8 +4,6 @@ dimension: style
 name: "2000년대 초 웹 벡터 애니메이션"
 summary: "굵고 균일한 외곽선, 단색 채움, 단순한 선형 그라데이션의 벡터 인형을 뻣뻣한 다층 배경 앞에 배치해요."
 swatch: ["#FFD23F", "#3BCEAC", "#EE4266", "#540D6E", "#F7F7F2"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"c0f50141"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Ode arabe du désert (qasida)"
 summary: "Les traces d’un campement abandonné dans le sable ridé, pierres de foyer noircies et piste de chameau vers une crête."
 swatch: ["#EBD7B0", "#C99A5B", "#8A5A35", "#B9C7D2", "#3A2F27"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4c42bb13"}
 ---

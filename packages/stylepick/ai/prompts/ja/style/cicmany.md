@@ -4,8 +4,6 @@ dimension: style
 name: "チチュマニの彩色住宅"
 summary: "暗い丸太の家に、継ぎ目に沿って白い石灰で明瞭なジグザグ、三角、ロゼット、点の列を描きます。"
 swatch: ["#3A2C22", "#F7F5EE", "#5E4836", "#8C8F86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"31ba503e"}
 ---

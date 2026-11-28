@@ -4,8 +4,6 @@ dimension: style
 name: "Poésie pastorale"
 summary: "Prairies, troupeaux au pâturage et ruisseau lent sous une douce lumière dorée : un calme idyllique et sans hâte."
 swatch: ["#F2EEDC", "#8DAA6B", "#C9B26E", "#6E8FA8", "#5B6B3E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7aada423"}
 ---

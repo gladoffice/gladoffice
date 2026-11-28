@@ -4,8 +4,6 @@ dimension: style
 name: "구미코 목공"
 summary: "밝은 나무의 얇은 살을 못 없이 맞춰 삼잎, 별, 마름모 격자를 만들고 종이를 통해 빛을 비춘 세공."
 swatch: ["#E9D9B8", "#C8AE82", "#8C6E4A", "#F7F3EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6ad420c0"}
 ---

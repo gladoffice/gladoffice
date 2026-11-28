@@ -4,8 +4,6 @@ dimension: style
 name: "Couleurs éclaboussées"
 summary: "Des nappes d’azurite et de malachite versées sur l’encre, fusant en auréoles douces et tenues par quelques traits d’encre fins."
 swatch: ["#F3EEE2", "#1F4E8C", "#2E8B6E", "#15202A", "#C23B22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"91156796"}
 ---

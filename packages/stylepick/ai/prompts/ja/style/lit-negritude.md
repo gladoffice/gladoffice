@@ -4,8 +4,6 @@ dimension: style
 name: "ネグリチュード"
 summary: "巨大な太陽の下の火山の崖とラテライトの道を、黄土色と藍色による20世紀半ばの大胆なリズムで描きます。"
 swatch: ["#1E1A18", "#2E3F73", "#C9752E", "#E8C46A", "#7A9A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ab168cd6"}
 ---

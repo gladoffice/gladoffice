@@ -4,8 +4,6 @@ dimension: style
 name: "ロココ"
 summary: "パステルピンクとブルー、羽毛のような筆致、非対称の貝殻状の曲線、繊細な金の装飾で囲む軽やかで開放的な情景。"
 swatch: ["#F2C9CF", "#B9D3E6", "#F4EDE0", "#C8A15A", "#A8C3A0"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"ece95ba4"}
 ---

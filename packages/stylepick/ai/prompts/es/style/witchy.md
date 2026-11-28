@@ -4,8 +4,6 @@ dimension: style
 name: "Brujería acogedora"
 summary: "Un taller de casita habitada con hierbas secas, botellas y velas, en luz ámbar y violeta crepuscular."
 swatch: ["#2E2438", "#5B4A6B", "#8A9A6B", "#C79A5B", "#EADBC4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9f406232"}
 ---

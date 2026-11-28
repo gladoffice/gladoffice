@@ -4,8 +4,6 @@ dimension: style
 name: "Malachite carving"
 summary: "Polished green stone with concentric bands from pale mint to near-black, carved into simple rounded forms."
 swatch: ["#0F3B2A", "#1F7A4F", "#5FBF8C", "#B8E6CC", "#F2F0EA"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

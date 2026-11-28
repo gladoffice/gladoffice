@@ -4,8 +4,6 @@ dimension: style
 name: "黄金時代のSF"
 summary: "宇宙時代のペーパーバックの装画として、尾翼付きの銀のロケット、環のある惑星、自信に満ちた橙と青の空を描きます。"
 swatch: ["#0E1B3D", "#E8662A", "#F2D16B", "#7FB7C9", "#C7CDD3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e83ae3d6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Affiche moderniste japonaise"
 summary: "Quelques formes géométriques pures en aplats saturés, posées avec précision, plus de la moitié de l’espace laissée blanche."
 swatch: ["#F5F3EE", "#D7261E", "#1B1B1B", "#1F5FAE", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0aff1cc5"}
 ---

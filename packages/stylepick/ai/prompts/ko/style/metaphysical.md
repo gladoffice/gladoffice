@@ -4,8 +4,6 @@ dimension: style
 name: "형이상학 회화"
 summary: "짙은 초록 하늘 아래 텅 빈 아케이드 광장에 길게 비스듬한 그림자와 서로 무관한 사물을 놓아 섬뜩한 정적을 만들어요."
 swatch: ["#D9A458", "#2E4E5A", "#8E3B2A", "#E8D9B5", "#2A2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"280eb896"}
 ---

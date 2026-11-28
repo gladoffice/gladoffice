@@ -4,8 +4,6 @@ dimension: style
 name: "Sikku kolam sur grille de points"
 summary: "Des lignes de farine de riz blanche bouclent autour d’une grille de points en un nœud continu et symétrique sur un sol sombre balayé."
 swatch: ["#2E2A27", "#F4F1EA", "#7A6A58", "#C0492F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8faf9c34"}
 ---

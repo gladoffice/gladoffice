@@ -4,8 +4,6 @@ dimension: style
 name: "자동차"
 summary: "어두운 스튜디오, 도장 금속을 따라 길게 이어지는 반사, 매끈한 움직임의 선에 짙은 브랜드 색 하나를 써요."
 swatch: ["#0D0F12", "#2B2F36", "#C9CDD2", "#B0161E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"b79ade81"}
 ---

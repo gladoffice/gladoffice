@@ -4,8 +4,6 @@ dimension: style
 name: "ダークアカデミア"
 summary: "ろうそくに照らされた木張りの図書室と積み重なる古書を、深い茶色とボトルグリーンで描きます。"
 swatch: ["#2B1E16", "#4A3424", "#2F3D2C", "#8C6A43", "#E3D4B4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b6adaca2"}
 ---

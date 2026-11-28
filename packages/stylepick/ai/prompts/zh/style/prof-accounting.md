@@ -4,8 +4,6 @@ dimension: style
 name: "会计与审计"
 summary: "中性灰、一种可靠的颜色和表格般的精确，页面看起来像已经核对过两遍。"
 swatch: ["#F7F7F5", "#2E3A46", "#8A939B", "#1F6E5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7771fcf8"}
 ---

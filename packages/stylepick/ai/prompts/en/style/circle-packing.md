@@ -4,8 +4,6 @@ dimension: style
 name: "Circle packing"
 summary: "The subject's silhouette packed with non-overlapping circles, large in the open, tiny at the edges."
 swatch: ["#F7F4EE", "#264653", "#F4A261", "#E76F51", "#2A9D8F"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 ---
 

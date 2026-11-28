@@ -4,8 +4,6 @@ dimension: style
 name: "흑연 소묘"
 summary: "흰 종이 위의 연필: 해칭과 문지르기로 여러 단계의 명암을 만들고, 종이의 흰색으로 하이라이트를 남기며 가장자리는 여백으로 사라져요."
 swatch: ["#F4F2EE", "#C9C6C0", "#8A8781", "#4A4845", "#22211F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3b35d9ac"}
 ---

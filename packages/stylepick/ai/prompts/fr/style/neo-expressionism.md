@@ -4,8 +4,6 @@ dimension: style
 name: "Néo-expressionnisme"
 summary: "Une peinture rapide et brute : formes frustes, contours noirs griffonnés et rouge, jaune et cobalt qui s’entrechoquent sur toile brute."
 swatch: ["#D9362B", "#F2C23A", "#1F3E8A", "#1B1B1B", "#EFE6D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ea8a3a8e"}
 ---

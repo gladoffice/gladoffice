@@ -4,8 +4,6 @@ dimension: style
 name: "Nazarene painting"
 summary: "Clear contour drawing and pure local colour in even daylight, with the calm clarity of early fresco."
 swatch: ["#E9E1CF", "#B23A2E", "#2E5A9A", "#6E8B4E", "#3A3026"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

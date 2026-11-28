@@ -4,8 +4,6 @@ dimension: style
 name: "Magic realism"
 summary: "A calm, precisely painted everyday scene holding one quietly impossible element that nobody remarks on."
 swatch: ["#D8C9A8", "#6E8CA0", "#B5643E", "#3E4A3A", "#EFE9DC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

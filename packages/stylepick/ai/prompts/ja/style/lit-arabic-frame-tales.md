@@ -4,8 +4,6 @@ dimension: style
 name: "アラビアの枠物語"
 summary: "連なる戸口越しに三つの中庭を入れ子にし、それぞれ異なる時刻を細い墨線と黄土色、藍のウォッシュで描きます。"
 swatch: ["#F1E6CF", "#C08A3E", "#2E3C64", "#8A5A3C", "#2A2622"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"23d76772"}
 ---

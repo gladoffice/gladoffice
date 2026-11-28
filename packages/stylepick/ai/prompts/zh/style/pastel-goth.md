@@ -4,8 +4,6 @@ dimension: style
 name: "柔美哥特"
 summary: "柔粉、薰衣草紫和薄荷绿配黑描边，怪可爱的蝙蝠、骷髅和新月。"
 swatch: ["#F7C6D9", "#CDB4F0", "#B8E3E0", "#2A2430", "#FFFFFF"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"7e624984"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Ilustración de historia natural"
 summary: "Contornos precisos de tinta y acuarela transparente, con especímenes y detalles dispuestos como una lámina sobre blanco."
 swatch: ["#FBF8F1", "#4E6B3A", "#A3B86C", "#B8574A", "#5A4632"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1040ac7c"}
 ---

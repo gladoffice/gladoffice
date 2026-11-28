@@ -4,8 +4,6 @@ dimension: style
 name: "City pop"
 summary: "Pochettes des années 1980 à l’aérographe : ciels pastel, palmiers, piscines, voitures brillantes et couchers de soleil aux bords nets."
 swatch: ["#F7B7A3", "#7EC8E3", "#FFE29A", "#2B3A67", "#F2F2F2"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"8055d961"}
 ---

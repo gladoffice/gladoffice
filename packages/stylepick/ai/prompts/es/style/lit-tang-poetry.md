@@ -4,8 +4,6 @@ dimension: style
 name: "Poesía Tang"
 summary: "Luna sobre montañas, una barca en un río ancho y un paso fronterizo lejano: tinta y color mineral en un rollo largo."
 swatch: ["#EFE7D6", "#2F3A3F", "#5E8C7A", "#B04A35", "#C9A35B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"340ecac0"}
 ---

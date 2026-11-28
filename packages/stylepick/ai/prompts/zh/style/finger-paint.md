@@ -4,8 +4,6 @@ dimension: style
 name: "手指画"
 summary: "用手指推开的浓稠颜料：指印圆点、抹开的漩涡、三原色和歪扭的形状。"
 swatch: ["#FAF7F0", "#E63B2E", "#F7C531", "#2B6CC4", "#3FA34D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f54a38d"}
 ---

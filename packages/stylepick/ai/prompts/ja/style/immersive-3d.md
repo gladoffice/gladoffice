@@ -4,8 +4,6 @@ dimension: style
 name: "没入型3D"
 summary: "奥行きのある空間、大気を感じさせる光とほのかな輝きを備えた写実的な3Dレンダー。広大で霞んだ世界に、浮島や建築物が宙に浮かぶ表現。"
 swatch: ["#0B1026", "#E8ECF8", "#6C5CE7", "#2EC5CE", "#FFB86B"]
-winsBack: [glow]
-finish: [gradient]
 tier: full
 source: {"prompt":"44c227ec"}
 ---

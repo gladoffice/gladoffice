@@ -4,8 +4,6 @@ dimension: style
 name: "Náutico"
 summary: "Azul marino, rojo de señalización y crema de lona de vela, con cuerdas, brújulas y cartas náuticas desgastadas de barcos de trabajo."
 swatch: ["#1D2E4A", "#B23A33", "#EFE6D2", "#C8A96B", "#6F8A9A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"97bd713b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Fintech"
 summary: "One bold brand colour, rounded geometric interface, card and phone imagery, crisp and airy spacing."
 swatch: ["#F7F7F5", "#111418", "#00A86B", "#FF6B3D", "#D9DEE3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

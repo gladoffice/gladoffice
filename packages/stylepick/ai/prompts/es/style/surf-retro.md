@@ -4,8 +4,6 @@ dimension: style
 name: "Surf retro"
 summary: "La cultura del surf de los años sesenta desvaída por el sol: longboards a rayas, olas pintadas que se curvan, verde azulado, coral y arena."
 swatch: ["#3E9C9A", "#F08A6B", "#E9D8B4", "#F6F1E4", "#1F4E6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"151e1b41"}
 ---

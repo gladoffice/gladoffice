@@ -4,8 +4,6 @@ dimension: style
 name: "意図的なカメラの動き"
 summary: "低速露光中にカメラを一方向へ動かし、木、海、光を柔らかな流線に変えます。"
 swatch: ["#2F4A3A", "#7A9B6E", "#C9C1A3", "#3E5868", "#E6D9B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"134a0f47"}
 ---

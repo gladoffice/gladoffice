@@ -4,8 +4,6 @@ dimension: style
 name: "고대 로마 벽화"
 summary: "폼페이 레드와 검정 패널, 그려 넣은 기둥과 작게 떠 있는 장면, 갈라진 회벽 위의 분말감 있는 프레스코."
 swatch: ["#9E2B20", "#1C1A18", "#D9B65C", "#E9DFC9", "#4F6B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"caccdbc8"}
 ---

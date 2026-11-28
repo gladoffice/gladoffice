@@ -4,8 +4,6 @@ dimension: style
 name: "Hwagak, pintura sobre cuerno de buey"
 summary: "Motivos rojos, amarillos y verdes vivos pintados al reverso de finos paneles de cuerno translúcido, dispuestos en cuadrícula sobre pequeñas cajas."
 swatch: ["#C8322B", "#E9B92F", "#2F8B57", "#F4EEDC", "#2A2321"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a12258b9"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "タデラクトの漆喰"
 summary: "石とオリーブ油石けんで磨く継ぎ目のない石灰漆喰です。1室に1つのアースカラーを使い、柔らかな艶と丸い縁に仕上げます。"
 swatch: ["#C98F78", "#DCC2A2", "#B9824D", "#6E4A3A", "#EFE7DC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"da7085e3"}
 ---

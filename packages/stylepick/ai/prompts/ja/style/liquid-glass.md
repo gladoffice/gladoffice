@@ -4,8 +4,6 @@ dimension: style
 name: "リキッドグラス"
 summary: "厚く透明なガラスのカプセルやレンズが、縁で背後のものを曲げて拡大し、明るい縁のハイライトが動きにつれて移ります。"
 swatch: ["#F3F5F9", "#0F1218", "#2E6BE6", "#F27D52", "#8FD6C8"]
-winsBack: [glassmorphism]
-finish: [gradient]
 tier: full
 source: {"prompt":"40f945f6"}
 ---

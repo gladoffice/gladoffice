@@ -4,8 +4,6 @@ dimension: style
 name: "Alpes suisses"
 summary: "Chalets de bois sombre, prairies et sommets dans une lumière nette, avec des découpages symétriques rouges sur blanc."
 swatch: ["#F7F5F0", "#C8102E", "#1A1A1A", "#5E7F4F", "#8FB3D9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"db201c32"}
 ---

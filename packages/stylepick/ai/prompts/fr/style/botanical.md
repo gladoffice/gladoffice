@@ -4,8 +4,6 @@ dimension: style
 name: "Planche d’histoire naturelle"
 summary: "Trait d’encre précis et aquarelle transparente, spécimens et détails disposés en planche sur fond blanc."
 swatch: ["#FBF8F1", "#4E6B3A", "#A3B86C", "#B8574A", "#5A4632"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1040ac7c"}
 ---

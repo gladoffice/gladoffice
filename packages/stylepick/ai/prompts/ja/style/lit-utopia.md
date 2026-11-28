@@ -4,8 +4,6 @@ dimension: style
 name: "ユートピア小説"
 summary: "庭園の中の調和の取れた計画都市。白い建物と水面が、清らかで明るい朝の光に包まれます。"
 swatch: ["#F7F5EE", "#8FBF8A", "#5FA3C7", "#E9D8A6", "#3E5641"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ff8d4d7b"}
 ---

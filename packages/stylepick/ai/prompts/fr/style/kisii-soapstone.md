@@ -4,8 +4,6 @@ dimension: style
 name: "Stéatite de Kisii"
 summary: "De la stéatite rose pâle taillée en bols et boîtes polis, motifs incisés, certaines pièces teintes en noir puis grattées jusqu’à la pierre claire."
 swatch: ["#EAD9D0", "#D4B3A6", "#2A2523", "#B9A49A", "#F5EEEA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e1242e09"}
 ---

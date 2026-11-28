@@ -4,8 +4,6 @@ dimension: style
 name: "Studio de design"
 summary: "Une idée typographique démesurée, des grilles de projets strictes, du noir et blanc avec une couleur vive et du vide assumé."
 swatch: ["#F4F4F0", "#111111", "#FF4F1F", "#BDBDB5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"399e6c7d"}
 ---

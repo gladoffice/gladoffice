@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture de Tigua"
 summary: "Émail vif sur peau de mouton : champs andins en patchwork, volcan enneigé, fermes, lamas et condors minuscules et nets."
 swatch: ["#3E9B4F", "#F2C230", "#2F6DB5", "#D9452B", "#F5EFE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1114d810"}
 ---

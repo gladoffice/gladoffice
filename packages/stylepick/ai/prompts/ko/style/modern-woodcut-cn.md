@@ -4,8 +4,6 @@ dimension: style
 name: "중국 신흥 목판화 운동"
 summary: "거친 끌 자국과 강한 흑백 대비의 볼록판화로 일상 노동과 붐비는 도시 생활을 보여줘요."
 swatch: ["#EDE6D6", "#141414", "#5A5048", "#A33A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"74c36b6d"}
 ---

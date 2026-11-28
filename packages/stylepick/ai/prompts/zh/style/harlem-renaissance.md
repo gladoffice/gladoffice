@@ -4,8 +4,6 @@ dimension: style
 name: "哈莱姆文艺复兴"
 summary: "平涂的紫色剪影被同心光环穿过，带装饰艺术节奏和金色点缀。"
 swatch: ["#2B1F3A", "#5B3A7A", "#C9A24A", "#E8D9B0", "#7A6A8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"58c6adb1"}
 ---

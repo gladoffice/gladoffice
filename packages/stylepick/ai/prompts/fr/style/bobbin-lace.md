@@ -4,8 +4,6 @@ dimension: style
 name: "Dentelle aux fuseaux"
 summary: "De fins fils de lin blanc tressés en motifs denses sur un réseau ajouré, bords festonnés, posés à plat sur un velours sombre."
 swatch: ["#F4EFE3", "#E2D6BE", "#1E2433", "#7A6E5D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f9ad223a"}
 ---

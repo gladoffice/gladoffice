@@ -4,8 +4,6 @@ dimension: style
 name: "Confessional poetry"
 summary: "Intimate rooms in soft window light: an open diary, an unmade bed, quiet and unguarded."
 swatch: ["#EFE6DA", "#3A3A44", "#9C8E80", "#B66A5B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

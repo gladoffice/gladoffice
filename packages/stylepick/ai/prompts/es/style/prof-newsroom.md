@@ -4,8 +4,6 @@ dimension: style
 name: "Medios informativos"
 summary: "Retículas densas y jerarquizadas, titulares robustos en serif, fotos documentales con créditos y un color de señal reservado para la urgencia."
 swatch: ["#FFFFFF", "#121212", "#5C5C5C", "#E3E3E3", "#C8102E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9c960751"}
 ---

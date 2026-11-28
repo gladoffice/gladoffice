@@ -4,8 +4,6 @@ dimension: style
 name: "Novela detectivesca de la edad de oro"
 summary: "Una biblioteca de casa de campo con una puerta cerrada con llave, un reloj parado y una taza de té fría, en ilustración nítida de sobrecubierta de los años treinta."
 swatch: ["#EFE6D2", "#3E5B47", "#7A2E2E", "#C2A15A", "#2B2A28"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6bb3b81d"}
 ---

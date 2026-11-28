@@ -4,8 +4,6 @@ dimension: style
 name: "圆脸表情包"
 summary: "手绘熊猫头轮廓嵌入近似照片的虚构人脸，表情夸张，黑白加一抹廉价红。"
 swatch: ["#FFFFFF", "#111111", "#FF3B30", "#FFD60A", "#8E8E93"]
-winsBack: [basic-shape-clipart, emoji-icons]
-finish: [matte]
 tier: short
 source: {"prompt":"218ea4da"}
 ---

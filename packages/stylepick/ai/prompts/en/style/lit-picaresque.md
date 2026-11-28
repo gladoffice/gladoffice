@@ -4,8 +4,6 @@ dimension: style
 name: "Picaresque novel"
 summary: "Dusty roads, roadside inns and comic episodes, cut like early printed woodcuts and coloured by hand."
 swatch: ["#EFE4CC", "#2A2420", "#9C6B3F", "#B5462F", "#7D8456"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Cine negro"
 summary: "Blanco y negro de alto contraste, sombras de persianas y una noche llena de humo."
 swatch: ["#0C0C0C", "#EDEDED", "#6E6E6E", "#2A2A2A"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 source: {"prompt":"3c704420"}
 ---

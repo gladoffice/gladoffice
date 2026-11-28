@@ -4,8 +4,6 @@ dimension: style
 name: "食品小売"
 summary: "鮮やかな青果の色、明快な値札、親しみやすい太字で、週の買い物を見渡しやすくします。"
 swatch: ["#FFFFFF", "#1E7B3A", "#F2C200", "#E2412B", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6c589aa4"}
 ---

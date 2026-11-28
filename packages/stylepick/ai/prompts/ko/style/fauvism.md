@@ -4,8 +4,6 @@ dimension: style
 name: "야수파"
 summary: "거칠고 비자연적인 순색을 넓고 평평한 붓질로 칠해요. 빨간 나무, 초록 하늘, 주황 그림자가 특징이에요."
 swatch: ["#E23B2E", "#F2A93B", "#2E6FD1", "#3FA65A", "#D24FA0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3e90d895"}
 ---

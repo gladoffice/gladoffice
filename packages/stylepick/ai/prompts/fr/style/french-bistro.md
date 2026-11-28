@@ -4,8 +4,6 @@ dimension: style
 name: "Bistrot"
 summary: "Comptoir en zinc, chaises en rotin, guéridons de marbre et store rayé dans la lumière chaude de l’après-midi."
 swatch: ["#F2EADB", "#A8322D", "#2F3A33", "#9AA0A3", "#C4A574"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fcf13764"}
 ---

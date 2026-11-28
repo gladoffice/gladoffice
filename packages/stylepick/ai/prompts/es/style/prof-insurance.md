@@ -4,8 +4,6 @@ dimension: style
 name: "Seguros"
 summary: "Crema cálido, azul sereno y formas redondeadas suaves que acercan la cobertura a la vida cotidiana en casa."
 swatch: ["#FBF7F1", "#1E4A6B", "#E8A87C", "#7FA88E", "#5A5F66"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1a0e7a43"}
 ---

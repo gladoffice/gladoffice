@@ -4,8 +4,6 @@ dimension: style
 name: "Mochila wayuu"
 summary: "Sacs en coton au crochet serré, losanges, zigzags et grecques en gradins répétés, fond rond et bandoulière tressée."
 swatch: ["#E2483D", "#F2A93B", "#2F6DB5", "#1E1E1E", "#F5EFE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9bc7ebdd"}
 ---

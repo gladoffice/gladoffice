@@ -4,8 +4,6 @@ dimension: style
 name: "Ventanas de concha capiz"
 summary: "Marcos corredizos de madera dura con pequeños paneles cuadrados de concha translúcida que suavizan la luz del día y la vuelven nacarada."
 swatch: ["#F3EEE2", "#E4DCC8", "#4A2E1C", "#B89C78"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"5b1ff9fa"}
 ---

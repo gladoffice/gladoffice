@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura con laca"
 summary: "Capas de laca negra y cinabrio, lijadas y pulidas como un espejo, con mosaico de cáscara de huevo y pan de oro."
 swatch: ["#120D0B", "#9E1B14", "#C9962F", "#EFE6D2", "#5B3A22"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"7db6d5d4"}
 ---

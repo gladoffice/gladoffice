@@ -4,8 +4,6 @@ dimension: style
 name: "Reaction-diffusion pattern"
 summary: "Simulated labyrinth stripes and splitting spots, like coral or animal coats, filling the subject's silhouette."
 swatch: ["#F3EFE7", "#1F3A5F", "#E07A5F", "#0F1A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

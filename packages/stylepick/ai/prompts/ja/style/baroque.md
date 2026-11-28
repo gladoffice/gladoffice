@@ -4,8 +4,6 @@ dimension: style
 name: "バロックのテネブリズム"
 summary: "硬い一筋のスポットライト、深い黒の周囲、クリムゾンと金で、舞台のようなドラマ性を作ります。"
 swatch: ["#0E0B09", "#E8D3A8", "#8E1B1B", "#B8892E", "#3A2A1E"]
-winsBack: [pure-black]
-finish: [metallic]
 tier: full
 source: {"prompt":"3ba30587"}
 ---

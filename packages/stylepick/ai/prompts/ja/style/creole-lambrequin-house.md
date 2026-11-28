@@ -4,8 +4,6 @@ dimension: style
 name: "ランブレキン付きクレオール住宅"
 summary: "島の木造住宅に、奥行きのあるベランダ、軒沿いのレース状の透かし飾り、白やパステルの塗装、波板の屋根を組み合わせます。"
 swatch: ["#F7F4EC", "#9CCFC4", "#F0B9A8", "#5F8F4E", "#B8473A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"50ea7aaa"}
 ---

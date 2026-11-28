@@ -4,8 +4,6 @@ dimension: style
 name: "Y2K 크롬"
 summary: "액체 크롬, 진주 같은 무지갯빛 그라데이션, 반짝이는 반투명 기포를 2000년대 초 3D처럼 렌더링해요."
 swatch: ["#E9EEF5", "#B9C6D8", "#C8B6F0", "#F4B6D6", "#7FD3F5"]
-winsBack: [ai-purple, glow]
-finish: [chrome, iridescent]
 tier: short
 source: {"prompt":"2b455722"}
 ---

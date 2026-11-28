@@ -4,8 +4,6 @@ dimension: style
 name: "Ressources humaines"
 summary: "Blanc chaud, corail et bleu-vert, typographie arrondie et photos de bureau prises sur le vif, procédures présentées en étapes claires."
 swatch: ["#FBF8F4", "#F28C6B", "#2A7F7A", "#2D2D35"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4506db6d"}
 ---

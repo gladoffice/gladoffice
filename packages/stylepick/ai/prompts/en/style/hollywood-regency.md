@@ -4,8 +4,6 @@ dimension: style
 name: "Hollywood Regency"
 summary: "High-gloss black lacquer, mirrors and brass, black-and-white floors and tufted emerald or pink velvet in a symmetrical room."
 swatch: ["#111111", "#F5F1EA", "#1E6B52", "#E9A3B5", "#C9A14A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

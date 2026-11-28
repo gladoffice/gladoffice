@@ -4,8 +4,6 @@ dimension: style
 name: "Imagism"
 summary: "One precise image in hard, clear light: sharp edges, a plain ground, nothing ornamental."
 swatch: ["#F5F4F0", "#222222", "#7D8A8F", "#B23B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

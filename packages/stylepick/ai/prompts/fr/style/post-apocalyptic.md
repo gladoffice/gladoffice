@@ -4,8 +4,6 @@ dimension: style
 name: "Monde post-apocalyptique"
 summary: "Des ruines reprises par les herbes et la poussière, des machines rouillées et des abris de ferraille sous un ciel ocre voilé."
 swatch: ["#C9A46A", "#8A5A35", "#5D5A4E", "#9AA07A", "#E3D6B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2968b457"}
 ---

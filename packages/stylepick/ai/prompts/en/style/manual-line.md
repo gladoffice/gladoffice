@@ -4,8 +4,6 @@ dimension: style
 name: "Instruction-manual line art"
 summary: "Uniform outlines with no shading, simplified objects and a bold arrow showing each step on white."
 swatch: ["#FCFCFA", "#222222", "#D6D6D2", "#F2A93B"]
-winsBack: ["svg-illustration"]
-finish: [matte]
 tier: short
 ---
 

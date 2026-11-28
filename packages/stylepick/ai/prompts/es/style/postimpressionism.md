@@ -4,8 +4,6 @@ dimension: style
 name: "Posimpresionismo"
 summary: "Pinceladas gruesas y arremolinadas, contornos oscuros y colores complementarios intensos, con el espacio ligeramente aplanado."
 swatch: ["#2D4E9A", "#E8B931", "#3F7D4A", "#D9622B", "#1E2A44"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0f57546b"}
 ---

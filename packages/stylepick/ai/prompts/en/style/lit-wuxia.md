@@ -4,8 +4,6 @@ dimension: style
 name: "Wuxia"
 summary: "Bamboo in the wind, a roadside inn under misty peaks, ink and muted colour caught between stillness and speed."
 swatch: ["#E8E2D3", "#2A2E2B", "#5E7A5A", "#8C3B2E", "#A9A28F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

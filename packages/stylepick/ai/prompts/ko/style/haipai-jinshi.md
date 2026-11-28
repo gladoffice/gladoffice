@@ -4,8 +4,6 @@ dimension: style
 name: "상하이 화파의 금석 필법"
 summary: "새긴 돌처럼 가장자리가 거칠게 끊기는 굵고 뭉툭한 붓질에, 짙은 먹과 선명한 주홍색을 나란히 놓아요."
 swatch: ["#F1E8D4", "#1A1714", "#C8321E", "#A8243F", "#D9A53A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"70961404"}
 ---

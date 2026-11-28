@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura en aerosol"
 summary: "Pintura en aerosol sobre una pared rugosa: capas de colores planos, pulverización suave, algunos bordes nítidos de plantilla y unas pocas gotas escurridas."
 swatch: ["#2B2B2E", "#FF4F79", "#2FD3C6", "#FFD23F", "#8A8D91"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d97505f4"}
 ---

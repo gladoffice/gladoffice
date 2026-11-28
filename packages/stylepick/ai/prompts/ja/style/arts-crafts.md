@@ -4,8 +4,6 @@ dimension: style
 name: "アーツ・アンド・クラフツ"
 summary: "絡み合う植物と小鳥を、落ち着いた緑と藍で密に平面的に反復し、木版で刷ったように表します。"
 swatch: ["#2F4A3A", "#6E8B5A", "#2C3E6B", "#C9A86A", "#E9E1CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6a0b9dff"}
 ---

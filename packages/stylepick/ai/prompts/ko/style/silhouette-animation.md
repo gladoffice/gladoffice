@@ -4,8 +4,6 @@ dimension: style
 name: "실루엣 애니메이션"
 summary: "레이스처럼 섬세한 가장자리의 검정 종이 실루엣을 빛나는 컬러 배경 앞에 놓은 표현."
 swatch: ["#0E0E10", "#F2A541", "#E4572E", "#7DB4B5", "#F6E7C1"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"c4b7fe1a"}
 ---

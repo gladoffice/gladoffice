@@ -4,8 +4,6 @@ dimension: style
 name: "Laverie automatique"
 summary: "Rangées de machines à hublot, carrelage pastel, chrome et émail blanc, lettres d’enseigne rétro et panneaux simples des cycles et des prix."
 swatch: ["#F4F6F2", "#9ED8C9", "#F4B9B2", "#C9CED3", "#2B3440"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"eb3a58db"}
 ---

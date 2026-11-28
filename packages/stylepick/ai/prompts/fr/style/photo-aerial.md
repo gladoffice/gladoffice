@@ -4,8 +4,6 @@ dimension: style
 name: "Vue zénithale et aérienne"
 summary: "Prise à la verticale : objets et paysages deviennent des motifs plats aux longues ombres de soleil bas."
 swatch: ["#D8C7A3", "#6E8B5A", "#3B6E8F", "#B5633C", "#F0EBE0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29742527"}
 ---

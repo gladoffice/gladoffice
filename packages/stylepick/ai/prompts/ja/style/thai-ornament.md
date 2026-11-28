@@ -4,8 +4,6 @@ dimension: style
 name: "タイの装飾文様"
 summary: "深紅か黒の漆地に金箔の炎状唐草を置き、枠で囲んだ区画内で厳密に対称反復します。"
 swatch: ["#1A1414", "#8E1B1B", "#D4A537", "#F0D58A", "#1F3B2E"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"8bf432ea"}
 ---

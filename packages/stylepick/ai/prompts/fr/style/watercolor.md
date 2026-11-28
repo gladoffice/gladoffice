@@ -4,8 +4,6 @@ dimension: style
 name: "Aquarelle transparente"
 summary: "Des lavis humides et transparents sur papier blanc, avec auréoles, bords doux et papier laissé nu pour la lumière."
 swatch: ["#FBF8F2", "#3E5C76", "#C96F4A", "#8BAA8A", "#E8C27A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"4fbea83c"}
 ---

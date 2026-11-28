@@ -4,8 +4,6 @@ dimension: style
 name: "ボーホー"
 summary: "重ねたラグ、マクラメ、ラタン、テラコッタ、乾燥した草を、暖かな錆色、砂色、オリーブでまとめます。"
 swatch: ["#B6542E", "#E3CBA8", "#7A7A45", "#F3EBDD", "#5B3A29"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1b8b788a"}
 ---

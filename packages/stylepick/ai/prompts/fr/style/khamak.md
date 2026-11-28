@@ -4,8 +4,6 @@ dimension: style
 name: "Khamak"
 summary: "Des points lancés comptés très fins, d’une seule couleur de soie sur coton clair, formant médaillons, étoiles et triangles géométriques."
 swatch: ["#F7F4EE", "#B65A4A", "#D9A6A0", "#4C5C7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"172e642d"}
 ---

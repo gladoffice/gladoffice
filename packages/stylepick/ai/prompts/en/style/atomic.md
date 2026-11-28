@@ -4,8 +4,6 @@ dimension: style
 name: "Atomic age"
 summary: "Boomerangs, starbursts and kidney shapes in turquoise and tangerine, 1950s optimism."
 swatch: ["#F6EEDC", "#2B3A42", "#2FB5A9", "#F28C38", "#E8C547"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "ピンスクリーンアニメーション"
 summary: "横からの光で生まれる何千本ものピンの影で作る映像。粒子感のある灰色、ビロードのような黒、夢のようなモノクローム。"
 swatch: ["#F2F0EB", "#B8B5AE", "#6E6B66", "#2E2C2A", "#121110"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"99deca78"}
 ---

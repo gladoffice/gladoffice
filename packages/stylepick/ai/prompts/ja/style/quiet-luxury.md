@@ -4,8 +4,6 @@ dimension: style
 name: "クワイエット・ラグジュアリー"
 summary: "オールドマネーの控えめな美学です。クリーム、キャメル、ネイビー、カシミヤ、リネン、木の壁板、さりげない乗馬やセーリングの要素、柔らかな日光で表します。"
 swatch: ["#F3EDE3", "#D9C9AE", "#B08A5E", "#1F2A44", "#5A4332"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ea167628"}
 ---

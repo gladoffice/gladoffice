@@ -4,8 +4,6 @@ dimension: style
 name: "나자레파 회화"
 summary: "고른 낮빛 아래 또렷한 윤곽과 순수한 고유색으로 초기 프레스코의 차분하고 명료한 느낌을 표현해요."
 swatch: ["#E9E1CF", "#B23A2E", "#2E5A9A", "#6E8B4E", "#3A3026"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9f7f4e7e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "황금기 탐정소설"
 summary: "시골 저택 서재에 잠긴 문, 멈춘 시계, 식은 찻잔을 놓고 선명한 1930년대 책 표지 그림으로 그려요."
 swatch: ["#EFE6D2", "#3E5B47", "#7A2E2E", "#C2A15A", "#2B2A28"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6bb3b81d"}
 ---

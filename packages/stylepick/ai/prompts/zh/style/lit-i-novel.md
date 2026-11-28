@@ -4,8 +4,6 @@ dimension: style
 name: "私小说"
 summary: "狭小的出租榻榻米房间，矮桌上摊着稿纸，火盆已冷，雨打纸拉门。"
 swatch: ["#E6DFCF", "#B7AD98", "#5E5A52", "#2E2C29", "#8C6A4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b1dc8581"}
 ---

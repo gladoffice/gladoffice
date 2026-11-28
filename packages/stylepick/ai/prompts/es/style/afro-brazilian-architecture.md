@@ -4,8 +4,6 @@ dimension: style
 name: "Casa urbana afrobrasileña"
 summary: "Casas urbanas construidas por retornados a África Occidental: fachadas de estuco de dos plantas en rosa, ocre y lima, pilastras de yeso, contraventanas de lamas y balcones de hierro."
 swatch: ["#E7B9A8", "#D9A752", "#B9C98A", "#F3ECDD", "#5A4636"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b4742f67"}
 ---

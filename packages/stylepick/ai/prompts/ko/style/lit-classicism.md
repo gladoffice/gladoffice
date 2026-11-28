@@ -4,8 +4,6 @@ dimension: style
 name: "고전주의"
 summary: "고른 빛 아래 기둥이 있는 파사드 앞에 대칭적인 정형 정원을 놓고 모든 것을 제자리에 둬요."
 swatch: ["#ECE6DA", "#B7B0A2", "#4A5A6A", "#B89A5A", "#2C2C2C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1fbef91a"}
 ---

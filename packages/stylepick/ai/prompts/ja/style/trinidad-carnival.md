@@ -4,8 +4,6 @@ dimension: style
 name: "トリニダードのカーニバル"
 summary: "ワイヤーの骨組みに羽根とスパンコールを付け、ホットピンク、金、ターコイズの扇形を強い熱帯の日差しの下に広げます。"
 swatch: ["#FF2E7E", "#FFC21A", "#00A3E0", "#6A2BB8", "#FFFFFF"]
-winsBack: []
-finish: [metallic, iridescent]
 tier: short
 source: {"prompt":"7cdb09c2"}
 ---

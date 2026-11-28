@@ -4,8 +4,6 @@ dimension: style
 name: "Macro photo"
 summary: "One small detail fills the frame, a sliver of razor-thin focus floating in soft, creamy blur."
 swatch: ["#24361F", "#7FA34A", "#E8E1C6", "#B85A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "패션 도식화"
 summary: "옷의 앞뒤를 평면으로 그려 재단 형태를 유지해요. 깔끔한 검정 선과 점선 상침을 쓰고 몸은 그리지 않아요."
 swatch: ["#FFFFFF", "#111111", "#9A9A9A", "#D9D4CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0a733c97"}
 ---

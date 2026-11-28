@@ -4,8 +4,6 @@ dimension: style
 name: "Puertas tunecinas"
 summary: "Puertas de madera en arco pintadas en azul o amarillo saturados, con motivos de cabezas de clavo negras, en muros encalados."
 swatch: ["#F7F6F2", "#1F5FAE", "#F2C230", "#1A1A1A", "#8FB8DE"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ad0a07f0"}
 ---

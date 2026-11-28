@@ -4,8 +4,6 @@ dimension: style
 name: "아르테 마디"
 summary: "직사각형을 벗어나는 유쾌한 기하학으로, 홈과 비스듬한 변이 있는 변형 캔버스를 원색으로 평평하게 칠하고 경첩 패널을 흰 벽에 걸어요."
 swatch: ["#FFFFFF", "#D7262E", "#F4C20D", "#1F4FA0", "#1A1A1A"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"c0776567"}
 ---

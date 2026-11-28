@@ -4,8 +4,6 @@ dimension: style
 name: "포크 호러"
 summary: "대낮의 공포예요. 키 큰 풀, 기울어진 울타리 기둥, 빈 농가 의자, 부서진 밭 문을 1970년대 필름의 바랜 색으로 표현해요."
 swatch: ["#C9B26B", "#6F7A45", "#A9B79A", "#E8E0C8", "#4A3B2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f4c8c37d"}
 ---

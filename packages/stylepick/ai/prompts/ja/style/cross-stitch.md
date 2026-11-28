@@ -4,8 +4,6 @@ dimension: style
 name: "クロスステッチ"
 summary: "アイーダ布に小さなX字の目を格子状に刺し、少数の単色の糸で、粗いピクセルのような階段状の形を作ります。"
 swatch: ["#F7F4EC", "#B23A48", "#2F6E5B", "#E3A83B", "#2A3550"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6809ef16"}
 ---

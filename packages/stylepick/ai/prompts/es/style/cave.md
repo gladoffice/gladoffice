@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura rupestre"
 summary: "Animales en ocre y carbón sobre roca rugosa, con siluetas simplificadas que siguen los abultamientos de la pared de la cueva."
 swatch: ["#3A2A20", "#A8452B", "#C98A3E", "#1E1A17", "#D9C7A7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b3a398c5"}
 ---

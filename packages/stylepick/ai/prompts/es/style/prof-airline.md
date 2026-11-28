@@ -4,8 +4,6 @@ dimension: style
 name: "Aerolínea"
 summary: "Un fuselaje blanco, un diseño contundente en la cola, cuadrículas de tarjeta de embarque y finos arcos de rutas llevan la marca del avión a la app."
 swatch: ["#F5F6F8", "#14315E", "#D2492A", "#9AA3B2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aadcd423"}
 ---

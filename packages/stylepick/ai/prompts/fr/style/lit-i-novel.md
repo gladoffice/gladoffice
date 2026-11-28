@@ -4,8 +4,6 @@ dimension: style
 name: "Roman du je (shishōsetsu)"
 summary: "Une petite chambre louée à tatamis, une table basse et son papier à manuscrit, un brasero froid, la pluie sur les cloisons."
 swatch: ["#E6DFCF", "#B7AD98", "#5E5A52", "#2E2C29", "#8C6A4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b1dc8581"}
 ---

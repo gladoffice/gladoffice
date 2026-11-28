@@ -4,8 +4,6 @@ dimension: style
 name: "Affiches de cinéma cubaines"
 summary: "Des affiches sérigraphiées en quelques encres plates, bâties sur une métaphore visuelle inattendue et des formes simplifiées."
 swatch: ["#E63946", "#F1FAEE", "#1D3557", "#F4A261", "#111111"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5c12e457"}
 ---

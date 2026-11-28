@@ -4,8 +4,6 @@ dimension: style
 name: "1990년대 TV 애니메이션"
 summary: "굵고 조금 흔들리는 검은 윤곽선, 채도 높은 단색 면, 과장된 스쿼시 앤 스트레치가 특징이에요."
 swatch: ["#FFD400", "#FF5A1F", "#2EC4F1", "#7ED957", "#111111"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"13148130"}
 ---

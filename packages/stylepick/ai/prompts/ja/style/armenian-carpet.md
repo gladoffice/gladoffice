@@ -4,8 +4,6 @@ dimension: style
 name: "アルメニア絨毯"
 summary: "茜色の地に、大きな階段状のメダリオンと様式化した竜や鳥を、藍、象牙色、琥珀色のウールで描きます。"
 swatch: ["#8E1F24", "#1F2D55", "#E6D7B9", "#C98A3A", "#2E2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"43be72ba"}
 ---

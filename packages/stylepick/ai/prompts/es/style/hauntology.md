@@ -4,8 +4,6 @@ dimension: style
 name: "Hauntología"
 summary: "El recuerdo inquietante e incompleto de emisiones públicas y folletos escolares de los años setenta: mostaza y verde azulado desvaídos, emblemas sencillos, lugares vacíos."
 swatch: ["#C9A13B", "#2F6F6A", "#6B4A32", "#E6DCC3", "#3B3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"eb5796d4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Croquis de storyboard"
 summary: "Des cases rectangulaires en séquence, dessinées vite au crayon et au feutre gris, perspective marquée et flèches pour les mouvements de caméra."
 swatch: ["#FFFFFF", "#2B2B2B", "#9E9E9E", "#C9C9C9", "#D2453A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7bc34c42"}
 ---

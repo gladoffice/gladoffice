@@ -4,8 +4,6 @@ dimension: style
 name: "Colagrafía"
 summary: "Estampas de una plancha con cartulina, tela, cuerda y arena pegadas; cada material deja su propia textura y su borde en relieve."
 swatch: ["#EFE8DA", "#3A3530", "#8C6A4A", "#5F7266", "#C7B9A3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d95d4842"}
 ---

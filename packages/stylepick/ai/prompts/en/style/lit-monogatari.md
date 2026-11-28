@@ -4,8 +4,6 @@ dimension: style
 name: "Monogatari"
 summary: "Moonlit verandas seen from above, folding screens and layered silks: a wistful courtly world."
 swatch: ["#F1EADF", "#3C3A4A", "#A7445A", "#7C8F6E", "#C8A96B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

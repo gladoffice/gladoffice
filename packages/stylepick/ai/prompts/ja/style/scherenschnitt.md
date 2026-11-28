@@ -4,8 +4,6 @@ dimension: style
 name: "シェーレンシュニットの切り絵"
 summary: "1枚の黒い紙から、木、ハート、蔓、歩く動物の左右対称なアルプスの情景を切り出し、白い台紙に載せる切り絵。"
 swatch: ["#111111", "#FAF7F0", "#E8E1D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b069893d"}
 ---

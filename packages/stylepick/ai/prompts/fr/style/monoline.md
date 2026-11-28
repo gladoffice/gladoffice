@@ -4,8 +4,6 @@ dimension: style
 name: "Monoligne"
 summary: "Un dessin vectoriel d’un seul trait d’épaisseur constante, extrémités et angles arrondis, sans remplissage, aéré."
 swatch: ["#F7F5F0", "#22313F", "#E4572E", "#A3B1BD"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"8e289113"}
 ---

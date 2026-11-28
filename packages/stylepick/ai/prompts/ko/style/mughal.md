@@ -4,8 +4,6 @@ dimension: style
 name: "무굴 세밀화"
 summary: "섬세한 불투명 수채, 평평하게 기울어진 공간과 보석 같은 색을 자로 그은 선과 넓은 금빛 꽃 테두리로 감싸요."
 swatch: ["#26619C", "#D9472B", "#C9A04A", "#3D8C5A", "#F2E9D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"edee51fe"}
 ---

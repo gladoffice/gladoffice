@@ -4,8 +4,6 @@ dimension: style
 name: "Gótico internacional"
 summary: "Paisajes cortesanos de páginas de calendario: castillos con torretas, campos con patrones, cielos ultramarinos y oro punzonado, con delicadeza en cada detalle."
 swatch: ["#1E3C8C", "#C9A13B", "#B0302E", "#5E7A3A", "#F2E8D0"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"58cd26a7"}
 ---

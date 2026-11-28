@@ -4,8 +4,6 @@ dimension: style
 name: "Talla de esteatita de Kisii"
 summary: "Esteatita blanda rosa blanquecina tallada en cuencos y cajas pulidos, con motivos incisos; algunas piezas se tiñen de negro y se raspan hasta revelar la piedra clara."
 swatch: ["#EAD9D0", "#D4B3A6", "#2A2523", "#B9A49A", "#F5EEEA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e1242e09"}
 ---

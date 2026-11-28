@@ -4,8 +4,6 @@ dimension: style
 name: "미얀마 칠기"
 summary: "검은 칠에 가는 선을 새기고 빨강, 초록, 노랑을 채워, 덩굴과 작은 무늬를 겹친 띠로 둘러요."
 swatch: ["#141110", "#9B2A20", "#3C6B3A", "#D8A93A", "#5A3A22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f77b1526"}
 ---

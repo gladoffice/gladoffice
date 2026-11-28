@@ -4,8 +4,6 @@ dimension: style
 name: "무카르나스 볼트"
 summary: "작은 오목한 칸이 벌집처럼 층층이 올라가 돔을 이루며, 조각한 회벽에 겹겹의 그림자가 드리워져요."
 swatch: ["#EEE6D6", "#6F6A62", "#3E8E8A", "#C5A35A", "#2B4C8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5f38a9e4"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Pre-Raphaelite"
 summary: "Jewel-bright emerald, garnet and sapphire over a white ground, with every leaf and petal in sharp focus."
 swatch: ["#1F5E4A", "#7A1F3D", "#2C3F7A", "#D8B04A", "#EFE6D2"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

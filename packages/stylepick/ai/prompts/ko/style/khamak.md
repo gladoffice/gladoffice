@@ -4,8 +4,6 @@ dimension: style
 name: "카마크 자수"
 summary: "옅은 면 위에 한 가지 실크 색으로 아주 가는 새틴 스티치를 세어 놓아 기하학 메달리온, 별, 삼각형을 만드는 자수."
 swatch: ["#F7F4EE", "#B65A4A", "#D9A6A0", "#4C5C7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"172e642d"}
 ---

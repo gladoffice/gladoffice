@@ -4,8 +4,6 @@ dimension: style
 name: "玩具"
 summary: "単色背景の鮮やかな玩具色、遊び心のある角度の太く丸い書体、玩具自身のスケールで撮影した写真。"
 swatch: ["#FFFDF7", "#F0412E", "#FFC93C", "#2A6FDB", "#2DB36F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6b0294e5"}
 ---

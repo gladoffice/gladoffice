@@ -4,8 +4,6 @@ dimension: style
 name: "启蒙文学"
 summary: "一张百科全书图版：工具、仪器和剖面机械，用黑线刻在白色直纹纸上。"
 swatch: ["#F4EFE3", "#2A2A2A", "#7D6E5A", "#A8B5BE"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5f13ae0c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "アラビアのベドウィン銀細工"
 summary: "酸化した重い銀の腕輪や耳飾りに、粒状装飾、フィリグリー、下がる鈴を施し、サンゴ、カーネリアン、ターコイズを留めます。"
 swatch: ["#BFC2C4", "#4B4D50", "#C6463A", "#B5552B", "#3A9C9A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"ee1ed3a2"}
 ---

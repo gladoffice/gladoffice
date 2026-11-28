@@ -4,8 +4,6 @@ dimension: style
 name: "Yoga y meditación"
 summary: "Salvia, arena y arcilla sobre blanco cálido, estudios tranquilos con luz de mañana, tipografía fina y redondeada y amplios espacios vacíos."
 swatch: ["#F4F0E8", "#B7C3A8", "#C9A98A", "#5C5A4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9ff29b52"}
 ---

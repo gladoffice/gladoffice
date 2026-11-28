@@ -4,8 +4,6 @@ dimension: style
 name: "Thai ornament"
 summary: "Flame-like scrolls in gold leaf on deep red or black lacquer, repeated in strict symmetry inside framed panels."
 swatch: ["#1A1414", "#8E1B1B", "#D4A537", "#F0D58A", "#1F3B2E"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

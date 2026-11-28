@@ -4,8 +4,6 @@ dimension: style
 name: "Gráfica pop del sur de Asia"
 summary: "Gráfica contemporánea del sur de Asia que remezcla el kitsch de carretera: rosa intenso, azafrán y turquesa, collage de semitonos y marcos de pintor de rótulos."
 swatch: ["#FF2E88", "#FF9F1C", "#1FB5A8", "#7BC043", "#1A1A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d60ffada"}
 ---

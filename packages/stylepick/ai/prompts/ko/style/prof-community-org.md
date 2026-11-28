@@ -4,8 +4,6 @@ dimension: style
 name: "지역 공동체 단체"
 summary: "코르크 게시판의 2색 전단, 손으로 그린 동네 지도, 떼어 가는 탭으로 이웃이 이웃을 위해 저렴하게 만들어요."
 swatch: ["#F4F0E6", "#FF6F59", "#2D5DA8", "#F2C14E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c925800d"}
 ---

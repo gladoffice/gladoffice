@@ -4,8 +4,6 @@ dimension: style
 name: "マラジョアラ様式に着想を得た現代陶器"
 summary: "新しく作った磨き仕上げの鉢や皿に、クリーム色の化粧土を施し、赤と黒の迷路状の幾何学、らせん、階段状の雷文を描きます。"
 swatch: ["#EFE3CC", "#A83A24", "#1E1A17", "#C98B5A", "#6E4A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0e2679ab"}
 ---

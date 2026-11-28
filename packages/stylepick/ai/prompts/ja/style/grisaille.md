@@ -4,8 +4,6 @@ dimension: style
 name: "グリザイユ"
 summary: "全体をグレーだけで描き、石に彫った浮彫りのように立体感を付ける絵画。"
 swatch: ["#E4E2DD", "#B5B2AB", "#7D7A74", "#4A4844", "#26241F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"01df2096"}
 ---

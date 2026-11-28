@@ -4,8 +4,6 @@ dimension: style
 name: "Encadrements de fenêtres sculptés"
 summary: "Chambranles de bois ajourés, peints en blanc et bleu ciel, autour de petites fenêtres dans des murs de rondins sombres."
 swatch: ["#F5F3EE", "#5C8FC4", "#3D6B4A", "#4A3A2C", "#2B2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"71581a7d"}
 ---

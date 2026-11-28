@@ -4,8 +4,6 @@ dimension: style
 name: "그림 마케트리"
 summary: "색과 나뭇결을 골라 자른 얇은 나무판을 맞춰 그림을 만들고 가장자리를 그을려 음영을 넣어요."
 swatch: ["#E8D3A8", "#C08A4B", "#6B3F22", "#2A1C14", "#B57B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3352d2b4"}
 ---

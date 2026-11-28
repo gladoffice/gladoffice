@@ -4,8 +4,6 @@ dimension: style
 name: "Fitness"
 summary: "Photos d’action contrastées, capitales condensées massives et diagonales énergiques avec un accent criard."
 swatch: ["#111111", "#F4F4F2", "#D7FF3A", "#5E6166"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bd03815c"}
 ---

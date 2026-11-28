@@ -4,8 +4,6 @@ dimension: style
 name: "Salón de peluquería y uñas"
 summary: "Rubor, nude y lila sobre fondos claros, primeros planos de texturas de cabello y uñas, un nombre en serif moderna y una carta de servicios clara."
 swatch: ["#FBF4F1", "#E7B3AE", "#B98370", "#3A2F2D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"12ce233d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "电动车与出行"
 summary: "明亮的白和浅灰加一种电感强调色，日光街道上的流线车型，地图和续航像应用界面。"
 swatch: ["#F6F7F8", "#D9DDE1", "#1C1F24", "#21C7A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"316e1c2f"}
 ---

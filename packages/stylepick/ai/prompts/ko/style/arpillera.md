@@ -4,8 +4,6 @@ dimension: style
 name: "아르피예라"
 summary: "거친 삼베에 천 조각을 꿰맨 작은 그림으로, 산과 집, 해, 빨랫줄을 층층이 놓고 양모 실로 테두리를 둘러요."
 swatch: ["#C9B48A", "#2F6DB5", "#E2483D", "#F2C230", "#3E8E4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6f14f7a5"}
 ---

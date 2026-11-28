@@ -4,8 +4,6 @@ dimension: style
 name: "Gutai"
 summary: "Paint thrown, poured and smeared by body and action, thick bold colour with every trace of the act left visible."
 swatch: ["#F2EFE8", "#D62828", "#1A1A1A", "#F7B801", "#2F4F9F"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

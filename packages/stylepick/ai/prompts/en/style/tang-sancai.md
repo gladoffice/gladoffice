@@ -4,8 +4,6 @@ dimension: style
 name: "Tang sancai glaze"
 summary: "Amber, green and cream lead glazes running into each other over moulded earthenware, glossy, with bare clay at the foot."
 swatch: ["#C98A2E", "#3F7A3A", "#EFE3C4", "#8A4E22", "#F4EEE0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

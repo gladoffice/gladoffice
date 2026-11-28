@@ -4,8 +4,6 @@ dimension: style
 name: "Acuarela transparente"
 summary: "Aguadas húmedas y transparentes sobre papel blanco, con expansiones del pigmento, bordes suaves y papel sin pintar para la luz."
 swatch: ["#FBF8F2", "#3E5C76", "#C96F4A", "#8BAA8A", "#E8C27A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"4fbea83c"}
 ---

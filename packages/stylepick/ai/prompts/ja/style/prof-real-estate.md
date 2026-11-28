@@ -4,8 +4,6 @@ dimension: style
 name: "不動産"
 summary: "暖かな日光の中の明るい室内と外観、ゆとりあるレイアウト、検索と問い合わせに使う一貫した1色。"
 swatch: ["#FFFFFF", "#F3EEE6", "#2C3E50", "#C8A27A", "#7A8B6F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"20e6c867"}
 ---

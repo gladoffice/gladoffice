@@ -4,8 +4,6 @@ dimension: style
 name: "Fair Isle knitting"
 summary: "Stranded wool colourwork in horizontal bands of small and large geometric motifs, two colours per row, shading band by band."
 swatch: ["#2E3A55", "#B5562E", "#D9C7A1", "#6D7B3E", "#D9A53B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

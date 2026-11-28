@@ -4,8 +4,6 @@ dimension: style
 name: "Atmospheric horror"
 summary: "Suggest, don’t show: one dim light, long shadows, desaturated grey-green and one detail slightly wrong."
 swatch: ["#14161A", "#3B3F3A", "#6F726A", "#A39E8C", "#5A2A22"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

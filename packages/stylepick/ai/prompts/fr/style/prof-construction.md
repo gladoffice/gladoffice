@@ -4,8 +4,6 @@ dimension: style
 name: "BTP et chantier"
 summary: "Jaune haute visibilité et noir, capitales condensées et photos de chantier qui montrent le vrai travail en cours."
 swatch: ["#FFD100", "#111111", "#F2F2F0", "#8C8C88", "#E4572E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4694425c"}
 ---

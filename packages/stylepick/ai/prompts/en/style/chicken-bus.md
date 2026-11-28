@@ -4,8 +4,6 @@ dimension: style
 name: "Central American chicken bus"
 summary: "A retired school bus repainted in glossy stripes, swooshes and stars, with a polished chrome grille and roof rack."
 swatch: ["#E32B2B", "#F7C52A", "#1E63C6", "#2DA44E", "#C9CED6"]
-winsBack: []
-finish: [matte, chrome]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Pastel goth"
 summary: "Rose tendre, lavande et menthe cernés de noir, avec des chauves-souris, des crânes et des lunes mignons-macabres."
 swatch: ["#F7C6D9", "#CDB4F0", "#B8E3E0", "#2A2430", "#FFFFFF"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"7e624984"}
 ---

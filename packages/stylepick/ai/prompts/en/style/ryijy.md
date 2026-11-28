@@ -4,8 +4,6 @@ dimension: style
 name: "Ryijy rug"
 summary: "A long-pile knotted wool wall rug: big simple shapes in blended reds, blues and ochres whose edges blur into the pile."
 swatch: ["#8E2A2A", "#2C3E6B", "#C98B2E", "#4F6B3A", "#E7D7B5"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

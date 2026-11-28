@@ -4,8 +4,6 @@ dimension: style
 name: "キウィアナ"
 summary: "20世紀中頃のニュージーランドのキッチュ。パウア貝、ポフツカワの花、シダ、ビーチサンダル、浜辺の小屋を陽気なレトロ印刷で見せる表現。"
 swatch: ["#C8312B", "#2E8C8A", "#F2E2B8", "#3C5A3A", "#4A6FA5"]
-winsBack: []
-finish: [matte, iridescent]
 tier: short
 source: {"prompt":"bec933bc"}
 ---

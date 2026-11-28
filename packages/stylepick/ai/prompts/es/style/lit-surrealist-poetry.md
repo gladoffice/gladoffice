@@ -4,8 +4,6 @@ dimension: style
 name: "Poesía surrealista"
 summary: "Un cadáver exquisito sobre papel doblado en tres, con partes dispares unidas solo en los pliegues."
 swatch: ["#EFE9DC", "#232326", "#3E6FA8", "#C9583A", "#B9B2A2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"04c01346"}
 ---

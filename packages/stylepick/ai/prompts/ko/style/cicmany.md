@@ -4,8 +4,6 @@ dimension: style
 name: "치치마니 채색 가옥"
 summary: "어두운 통나무집에 흰 석회로 선명한 지그재그, 삼각형, 로제트 무늬, 점의 줄을 이음매를 따라 그려요."
 swatch: ["#3A2C22", "#F7F5EE", "#5E4836", "#8C8F86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"31ba503e"}
 ---

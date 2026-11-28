@@ -4,8 +4,6 @@ dimension: style
 name: "Baroque tenebrism"
 summary: "One hard spotlight, deep black surroundings, crimson and gold, and theatrical drama."
 swatch: ["#0E0B09", "#E8D3A8", "#8E1B1B", "#B8892E", "#3A2A1E"]
-winsBack: [pure-black]
-finish: [metallic]
 tier: full
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "실크스크린 공연 포스터"
 summary: "실크스크린 인쇄 느낌: 서너 가지 단색 잉크, 겹쳐 인쇄한 색, 살짝 어긋난 판 맞춤과 입자감."
 swatch: ["#F1E9D8", "#E4572E", "#1D3557", "#F2C14E", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4c99b74e"}
 ---

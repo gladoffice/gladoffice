@@ -4,8 +4,6 @@ dimension: style
 name: "은데벨레풍 채색"
 summary: "굵은 검은 윤곽선으로 흰 벽을 계단식 기하학 영역으로 나누고 밝은 색을 평평하게 채워요."
 swatch: ["#1A1A1A", "#F5F3EC", "#F2B90F", "#D2342B", "#2B6CB0"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"85305d85"}
 ---

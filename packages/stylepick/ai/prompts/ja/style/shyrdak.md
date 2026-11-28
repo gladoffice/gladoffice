@@ -4,8 +4,6 @@ dimension: style
 name: "シルダックのフェルト"
 summary: "対照的な2色のフェルトから切り出して組み合わせた羊の角の渦巻き。継ぎ目を紐で縁取り、赤と濃紺を対比させます。"
 swatch: ["#B3262E", "#1F3A6E", "#F0E6D2", "#E3A21A", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9b6055fe"}
 ---

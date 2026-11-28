@@ -4,8 +4,6 @@ dimension: style
 name: "West African studio portrait"
 summary: "Square black-and-white portraits posed frontally before loud patterned cloth backdrops, soft daylight and fine grain."
 swatch: ["#F1EEE8", "#9A968F", "#4A4744", "#141414"]
-winsBack: [pure-black]
-finish: [matte]
 tier: short
 ---
 

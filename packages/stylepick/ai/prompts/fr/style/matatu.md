@@ -4,8 +4,6 @@ dimension: style
 name: "Matatu peint"
 summary: "Des minibus couverts de fresques à l’aérographe, de bandes graphiques franches et d’accents fluo : bruyants, brillants et nés dans la rue."
 swatch: ["#0B0B12", "#FF2E88", "#00E0FF", "#F7E733", "#7CFC00"]
-winsBack: []
-finish: [fluorescent, gradient]
 tier: short
 source: {"prompt":"38eaed7a"}
 ---

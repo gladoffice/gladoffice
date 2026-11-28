@@ -4,8 +4,6 @@ dimension: style
 name: "Modernisme éthiopien"
 summary: "Plans semi-abstraits rouge, jaune, vert et indigo saturés, tenus par d’épais traits sombres sur une peinture grattée en couches."
 swatch: ["#B8322A", "#E8B530", "#2F7A45", "#23306B", "#1C1A18"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"86ffc95c"}
 ---

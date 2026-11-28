@@ -4,8 +4,6 @@ dimension: style
 name: "フェアアイル編み"
 summary: "大小の幾何学模様を横帯に配した、渡り糸のあるウールの編み込みです。1段に2色を使い、帯ごとに明暗を変えます。"
 swatch: ["#2E3A55", "#B5562E", "#D9C7A1", "#6D7B3E", "#D9A53B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"105fa708"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Affiche de cinéma peinte"
 summary: "Une affiche de cinéma peinte à la main et brillante : un collage de scènes dramatiques à plusieurs échelles, en rouge vif et bleu profond."
 swatch: ["#D62828", "#F28C28", "#1D3557", "#F6D743", "#141414"]
-winsBack: []
-finish: [matte, gradient]
 tier: short
 source: {"prompt":"8a209ac5"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Brocado maya de telar de cintura"
 summary: "Hileras de aves, rombos, zigzags y estrellas brocados sobre algodón rojo, con bandas moradas, amarillas y verdes y bastas en relieve."
 swatch: ["#B3202A", "#5B2A86", "#F2C12E", "#1E7B4F", "#F5EFE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"806066b7"}
 ---

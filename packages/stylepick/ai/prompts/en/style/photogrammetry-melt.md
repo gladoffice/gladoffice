@@ -4,8 +4,6 @@ dimension: style
 name: "Melted 3D map"
 summary: "The scene as a broken satellite photogrammetry mesh: blob trees, drooping roofs, textures smeared down walls, holes and cut tile edges."
 swatch: ["#6F7A5A", "#A79C86", "#3E4A3A", "#C9C4B8", "#8AA0B8"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

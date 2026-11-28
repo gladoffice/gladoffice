@@ -4,8 +4,6 @@ dimension: style
 name: "ZEROグループ"
 summary: "釘、穴、点による白一色の浮き彫りで、かすめる光と細い影だけで画像を作ります。"
 swatch: ["#F7F6F2", "#E4E2DC", "#C9C6BE", "#9A968C", "#5E5B55"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"20f4de3b"}
 ---

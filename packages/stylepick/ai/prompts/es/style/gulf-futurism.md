@@ -4,8 +4,6 @@ dimension: style
 name: "Futurismo del Golfo"
 summary: "Torres de espejo en la bruma del desierto, autopistas vacías y atrios fríos de oro y cromo bajo la luz polvorienta del crepúsculo."
 swatch: ["#E8DCC8", "#C8A96A", "#5FA4A8", "#1C2333", "#D9D4CF"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"2fd8e6e2"}
 ---

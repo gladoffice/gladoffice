@@ -4,8 +4,6 @@ dimension: style
 name: "Créatures sculptées d’Oaxaca"
 summary: "Des créatures fantastiques taillées dans le bois, peintes d’une couleur vive et couvertes de points et de rayures contrastés."
 swatch: ["#D81B60", "#00A6B4", "#F9C80E", "#F86624", "#662E9B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1b020694"}
 ---

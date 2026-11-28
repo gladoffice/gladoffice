@@ -4,8 +4,6 @@ dimension: style
 name: "分镜草图"
 summary: "按顺序排列的画框，铅笔和灰色马克笔快速画出，透视强烈，箭头标出镜头运动。"
 swatch: ["#FFFFFF", "#2B2B2B", "#9E9E9E", "#C9C9C9", "#D2453A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7bc34c42"}
 ---

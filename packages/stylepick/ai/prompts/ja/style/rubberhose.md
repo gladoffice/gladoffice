@@ -4,8 +4,6 @@ dimension: style
 name: "ラバーホース・アニメーション"
 summary: "1930年代のカートゥーンの弾む動き。麺のように曲がる手足、物の切れ込み入りの目、白黒フィルムの粒子。"
 swatch: ["#F2EDE3", "#141414", "#7A7A7A", "#C2BDB3"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"c09340aa"}
 ---

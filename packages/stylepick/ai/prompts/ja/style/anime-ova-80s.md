@@ -4,8 +4,6 @@ dimension: style
 name: "1980年代OVAのサイバーパンク"
 summary: "手描きセル画の夜景。重い黒い影、赤とシアンのネオン、光の軌跡、古い映像の粒子感。"
 swatch: ["#07070D", "#E0262E", "#E23A9B", "#2BC4D9", "#F2E9D0"]
-winsBack: [glow, pure-black]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"be8bee27"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Tintype"
 summary: "Silvery grey image on a dark metal plate, razor-thin focus, swirling edges and irregular pour marks."
 swatch: ["#1C1A17", "#4B463F", "#8F8A7F", "#D3CDBF", "#6B5437"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

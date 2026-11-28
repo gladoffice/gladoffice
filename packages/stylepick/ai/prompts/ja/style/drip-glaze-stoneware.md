@@ -4,8 +4,6 @@ dimension: style
 name: "流し釉の炻器"
 summary: "斑点のある炻器に厚い窯変釉をかけます。釉は稜線で淡くなり、滴となって流れ、釉のない高台の上にたまります。"
 swatch: ["#E8DFD2", "#B9A58A", "#2F4A54", "#6E8F7A", "#8A4B2F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4ebbc46b"}
 ---

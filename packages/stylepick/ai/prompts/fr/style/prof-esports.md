@@ -4,8 +4,6 @@ dimension: style
 name: "Esport"
 summary: "Formes anguleuses, accents néon sur noir et capitales condensées agressives, autour des couleurs d’équipe."
 swatch: ["#07080C", "#16181F", "#FF2E63", "#F5F5F5", "#FFD23F"]
-winsBack: [glow]
-finish: [matte, fluorescent]
 tier: short
 source: {"prompt":"c931eae4"}
 ---

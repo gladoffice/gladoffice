@@ -4,8 +4,6 @@ dimension: style
 name: "레이브 전단"
 summary: "검은 바탕에 떠 있는 크롬 덩어리와 광택 있는 3D 형태, 그 뒤의 사이키델릭한 애시드 그린과 마젠타 그라데이션."
 swatch: ["#0B0B12", "#39FF14", "#FF2BD6", "#C0C6D0", "#FF7A00"]
-winsBack: [glow, saturation-cap]
-finish: [chrome, fluorescent]
 tier: short
 source: {"prompt":"49e13546"}
 ---

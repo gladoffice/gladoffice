@@ -4,8 +4,6 @@ dimension: style
 name: "Papel recortado en capas"
 summary: "De cinco a siete hojas de cartulina de color con bordes nítidos y sombras suaves entre capas."
 swatch: ["#F6EFE6", "#2D4B5A", "#E07A5F", "#81B29A", "#F2CC8F"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"b2c5f382"}
 ---

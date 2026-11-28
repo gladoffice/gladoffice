@@ -4,8 +4,6 @@ dimension: style
 name: "ジャーリの透かし彫りスクリーン"
 summary: "組み合う六角形、星形、蔓の透かし模様を彫り抜いた石の格子。陽光が床に模様を投影する表現。"
 swatch: ["#B4573A", "#E9DCC6", "#F7F3EA", "#3A2C24"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d8b34e2b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ゴープコア"
 summary: "アウトドアの機能的な装備を普段のスタイルに。リップストップ、フリース、ウェビング、カラビナをオリーブ、石のグレー、バーントオレンジで表します。"
 swatch: ["#5E6B45", "#B8B2A3", "#D2622A", "#2E3A3F", "#D8F03A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2966a66a"}
 ---

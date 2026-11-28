@@ -4,8 +4,6 @@ dimension: style
 name: "トレンカディス"
 summary: "割れたタイルや食器のかけらを白いモルタルに埋め、曲面を鮮やかな青、黄、緑、赤で覆います。"
 swatch: ["#F4F0E6", "#2E7FC1", "#F2B51D", "#2E9E5B", "#D9472B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee8a6d7b"}
 ---

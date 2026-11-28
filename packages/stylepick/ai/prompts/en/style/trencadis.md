@@ -4,8 +4,6 @@ dimension: style
 name: "Trencadís"
 summary: "Shards of broken tile and crockery set in white mortar over curving surfaces, bright blue, yellow, green and red."
 swatch: ["#F4F0E6", "#2E7FC1", "#F2B51D", "#2E9E5B", "#D9472B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

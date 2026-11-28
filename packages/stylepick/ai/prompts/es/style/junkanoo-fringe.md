@@ -4,8 +4,6 @@ dimension: style
 name: "Flecos de papel crepé de Junkanoo"
 summary: "Miles de flecos de papel crepé cortados a mano y superpuestos como plumas sobre estructuras de cartón, en zonas geométricas de colores intensos."
 swatch: ["#E0218A", "#14B3C2", "#F2B705", "#F26B1D", "#1D3F9E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7e857f40"}
 ---

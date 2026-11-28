@@ -4,8 +4,6 @@ dimension: style
 name: "민예 공예"
 summary: "소박한 수제 스톤웨어, 쪽빛 천, 나무에 손자국을 남기고 옆 창의 부드러운 자연광으로 보여줘요."
 swatch: ["#EDE4D3", "#2C3E5C", "#8B5A3C", "#C9B48A", "#3B3B36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"982b6bc1"}
 ---

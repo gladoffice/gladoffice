@@ -4,8 +4,6 @@ dimension: style
 name: "뉴모피즘"
 summary: "바탕과 같은 색의 형태를 밝고 어두운 부드러운 그림자 하나씩으로 표면에서 밀려 나오거나 눌린 듯 보이게 해요."
 swatch: ["#E4E8EE", "#FFFFFF", "#A3B1C6", "#5B6B82"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"df19a9ee"}
 ---

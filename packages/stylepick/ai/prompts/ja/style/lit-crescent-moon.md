@@ -4,8 +4,6 @@ dimension: style
 name: "新月派"
 summary: "柳のある川と石橋の上に細い三日月を置き、1920年代の薄い本の表紙のように淡い青と銀で描きます。"
 swatch: ["#F1EEE6", "#B9C9D8", "#5C7A99", "#A8ADB3", "#2C3440"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"f959b6ee"}
 ---

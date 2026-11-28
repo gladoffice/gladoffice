@@ -4,8 +4,6 @@ dimension: style
 name: "Édition"
 summary: "La couverture en vedette, une typographie de livre avec vraie italique, des tons de papier non couché et les marges calmes de la page imprimée."
 swatch: ["#F3EEE3", "#1E1E1E", "#8C2F23", "#2E4A62", "#C9B994"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94ee17de"}
 ---

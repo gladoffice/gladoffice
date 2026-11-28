@@ -4,8 +4,6 @@ dimension: style
 name: "낭만주의적 숭고"
 summary: "광활한 폭풍 하늘 아래 작은 소재와, 높이 솟은 구름 틈 하나로 쏟아지는 금빛."
 swatch: ["#2E3440", "#6B7A8F", "#D9B46A", "#4C5A3C", "#E8E1D2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b48194fb"}
 ---

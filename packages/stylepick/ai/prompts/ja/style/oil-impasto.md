@@ -4,8 +4,6 @@ dimension: style
 name: "油彩の厚塗り"
 summary: "厚く彫り上げるような油絵具に、筆やナイフの跡と豊かな色の層を見せます。"
 swatch: ["#F1E7D2", "#2C3E63", "#D7892E", "#4F7A4A", "#B33A2C"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"92ee6371"}
 ---

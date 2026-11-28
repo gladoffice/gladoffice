@@ -4,8 +4,6 @@ dimension: style
 name: "Macramé"
 summary: "De la cordelette écrue nouée en treillis et en spirales, suspendue à une baguette de bois et terminée en franges."
 swatch: ["#F3EBDD", "#E2D3B8", "#B89B72", "#7A5C3E", "#C97B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dd6c30d1"}
 ---

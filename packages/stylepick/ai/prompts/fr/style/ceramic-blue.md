@@ -4,8 +4,6 @@ dimension: style
 name: "Porcelaine bleu et blanc"
 summary: "Un décor peint au bleu de cobalt sous une glaçure blanche brillante, sur une porcelaine courbe, du trait profond au lavis pâle."
 swatch: ["#F6F7F9", "#1E3F8F", "#4F6FB5", "#A9BCE0", "#E4E9F2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b740ee85"}
 ---

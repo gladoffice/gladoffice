@@ -4,8 +4,6 @@ dimension: style
 name: "Webtoon"
 summary: "Made for vertical scrolling: clean even digital line art, soft cel shading and bright screen colours."
 swatch: ["#FFFFFF", "#FFB4A2", "#7FC8F8", "#FFE66D", "#2B2D42"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

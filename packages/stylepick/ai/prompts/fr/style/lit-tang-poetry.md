@@ -4,8 +4,6 @@ dimension: style
 name: "Poésie des Tang"
 summary: "La lune sur les montagnes, une barque sur un large fleuve, une passe lointaine : encre et couleurs minérales sur un rouleau."
 swatch: ["#EFE7D6", "#2F3A3F", "#5E8C7A", "#B04A35", "#C9A35B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"340ecac0"}
 ---

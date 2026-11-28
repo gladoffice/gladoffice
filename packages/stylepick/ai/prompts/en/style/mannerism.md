@@ -4,8 +4,6 @@ dimension: style
 name: "Mannerism"
 summary: "Stretched, twisting forms in a cramped, unreal space, painted in acidic shot colours that change hue across each fold."
 swatch: ["#D86F8C", "#7FB3A3", "#E3C35A", "#4C5FA8", "#2A2630"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

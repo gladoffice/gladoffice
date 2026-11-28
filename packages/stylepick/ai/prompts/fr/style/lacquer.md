@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture laquée"
 summary: "Laques noire et cinabre superposées, poncées et polies comme un miroir, avec mosaïque de coquille d’œuf et feuille d’or."
 swatch: ["#120D0B", "#9E1B14", "#C9962F", "#EFE6D2", "#5B3A22"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"7db6d5d4"}
 ---

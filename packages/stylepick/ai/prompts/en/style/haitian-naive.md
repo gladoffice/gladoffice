@@ -4,8 +4,6 @@ dimension: style
 name: "Haitian naive painting"
 summary: "Dense tropical markets and landscapes in saturated flat colour, with every leaf, fruit and roof painted one by one."
 swatch: ["#2E7D32", "#FBC02D", "#E53935", "#1E88E5", "#F57C00"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

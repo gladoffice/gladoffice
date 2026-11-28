@@ -4,8 +4,6 @@ dimension: style
 name: "映画館"
 summary: "暗い地、ベルベットの赤、入口看板の金色、大胆なプログラムポスターの書体を使い、明快な上映時刻表を中心に置きます。"
 swatch: ["#14121A", "#B3202A", "#F2C14E", "#EDE6DA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fea28867"}
 ---

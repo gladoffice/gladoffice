@@ -4,8 +4,6 @@ dimension: style
 name: "구타 실크 페인팅"
 summary: "팽팽한 흰 비단 위의 빛나는 염료를 가는 방염 윤곽 안에 가두고 각 형태 안에서 부드럽게 섞는 기법."
 swatch: ["#F8F6F2", "#D63C6B", "#2E7FC0", "#F2B544", "#4FA36B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"93d25fe5"}
 ---

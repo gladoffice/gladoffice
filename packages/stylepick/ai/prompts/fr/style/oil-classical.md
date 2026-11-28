@@ -4,8 +4,6 @@ dimension: style
 name: "Huile classique en glacis"
 summary: "Des glacis fins, des transitions douces et l’éclat chaud d’un vernis, à la manière des maîtres anciens."
 swatch: ["#EFE3C8", "#2A2118", "#8B5A2B", "#5E6B4E", "#B08D57"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"163d73b9"}
 ---

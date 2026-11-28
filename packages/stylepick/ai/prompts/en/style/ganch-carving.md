@@ -4,8 +4,6 @@ dimension: style
 name: "Ganch plaster carving"
 summary: "White carved gypsum-and-clay plaster with deep-cut floral arabesques and rosettes, crisp shadows in the recesses and touches of pale blue and gold."
 swatch: ["#F4F1EA", "#D8D2C4", "#8FB3C9", "#C9A54A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "테즈힙 채식 장식"
 summary: "나선으로 뻗는 갈라진 잎과 꽃 덩굴의 금색·라피스 블루 프레임으로 차분한 크림색 패널을 둘러싸요."
 swatch: ["#C9A044", "#1F3F8A", "#F3E9D2", "#2A2A2A", "#B5463A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"29f6a66d"}
 ---

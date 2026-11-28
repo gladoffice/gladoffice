@@ -4,8 +4,6 @@ dimension: style
 name: "에트루리아 무덤 벽화"
 summary: "크림색 회벽 위에 빠른 적갈색 윤곽과 평면 흙빛을 써요. 뛰어오르는 돌고래, 새, 가느다란 나무가 특징이에요."
 swatch: ["#EDE0C4", "#9A4A2C", "#C98A3E", "#4E8C80", "#2B2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"56bbbaef"}
 ---

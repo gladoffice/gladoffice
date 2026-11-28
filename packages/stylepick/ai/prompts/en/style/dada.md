@@ -4,8 +4,6 @@ dimension: style
 name: "Dada"
 summary: "An absurd photomontage of cut-up halftones, engravings and machine parts at mismatched scales, pasted crooked."
 swatch: ["#E9E1CF", "#1C1C1C", "#C8372D", "#8A9A9E", "#D8B65A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

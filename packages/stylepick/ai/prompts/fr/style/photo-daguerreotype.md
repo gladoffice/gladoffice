@@ -4,8 +4,6 @@ dimension: style
 name: "Daguerréotype"
 summary: "Une plaque d’argent polie comme un miroir, un détail d’une netteté extrême, des gris froids et une oxydation irisée sur les bords."
 swatch: ["#C9C6BD", "#6E6A62", "#2F2D2A", "#8E6B3A", "#5C6E8A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"f7b29dfe"}
 ---

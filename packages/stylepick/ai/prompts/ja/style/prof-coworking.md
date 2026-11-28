@@ -4,8 +4,6 @@ dimension: style
 name: "コワーキング"
 summary: "日光の入る明るい室内に植物と共有テーブルを置き、クリーム色の地に1〜2色の陽気な色で太く親しみやすい文字を組みます。"
 swatch: ["#FFFDF7", "#FF6B3D", "#2B6E4F", "#1E1E1E", "#F7D046"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4fccd7dd"}
 ---

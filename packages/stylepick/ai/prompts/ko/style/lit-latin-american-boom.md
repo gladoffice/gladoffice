@@ -4,8 +4,6 @@ dimension: style
 name: "라틴아메리카 문학 붐"
 summary: "접힌 지도 같은 미로형 식민도시의 한 거리에 여러 시대를 겹치고 기와지붕에 비를 내려요."
 swatch: ["#E7D8B8", "#B5562F", "#2F5D4A", "#D9A441", "#2A2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"48a122b6"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ボザール建築"
 summary: "石灰岩の対称的な壮麗さを、中央のアーチ、対の柱、彫刻した花綱、緑青の銅板マンサード屋根で表します。"
 swatch: ["#E8DCC4", "#B9A27E", "#5E8C7A", "#3A3A36", "#C9A44C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"339bf0b8"}
 ---

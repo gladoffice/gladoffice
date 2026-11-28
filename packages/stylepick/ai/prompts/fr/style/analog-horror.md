@@ -4,8 +4,6 @@ dimension: style
 name: "Analog horror"
 summary: "Des lieux ordinaires sur une bande vidéo abîmée : lignes de tracking, bavures de couleur, bruit de bande, et un petit détail qui cloche."
 swatch: ["#1A1B1F", "#3D4A5C", "#7A8C7E", "#C9C2A8", "#B3261E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"89983312"}
 ---

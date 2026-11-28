@@ -4,8 +4,6 @@ dimension: style
 name: "몽골 주라그"
 summary: "조금 위에서 본 초원 파노라마에 작은 게르, 가축 떼, 일상 작업을 흩어 놓고 밝은 광물색으로 평평하게 칠해요."
 swatch: ["#7FB3D5", "#6E9A4E", "#D9B26A", "#C0392B", "#F2EAD8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"15c22fa7"}
 ---

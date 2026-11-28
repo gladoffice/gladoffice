@@ -4,8 +4,6 @@ dimension: style
 name: "Bohemian cut glass"
 summary: "Heavy crystal flashed in ruby or cobalt and cut through to clear in deep facets and stars, with fine engraved scrolls."
 swatch: ["#8E1B2B", "#1E3A8A", "#E8EEF2", "#B9C6D0", "#2A2F36"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

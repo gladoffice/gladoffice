@@ -4,8 +4,6 @@ dimension: style
 name: "트렌카디스"
 summary: "깨진 타일과 그릇 조각을 곡면 위 흰 모르타르에 박아 밝은 파랑, 노랑, 초록, 빨강으로 덮어요."
 swatch: ["#F4F0E6", "#2E7FC1", "#F2B51D", "#2E9E5B", "#D9472B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee8a6d7b"}
 ---

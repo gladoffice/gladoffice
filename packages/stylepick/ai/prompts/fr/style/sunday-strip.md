@@ -4,8 +4,6 @@ dimension: style
 name: "Planche du dimanche"
 summary: "Des rangées de cases en couleur, un encrage au pinceau assuré, des aplats primaires et des trames Ben-Day un peu décalées sur papier journal jauni."
 swatch: ["#F4E7C5", "#D8352A", "#2F5DA8", "#F2C230", "#1E1E1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b15eb1e6"}
 ---

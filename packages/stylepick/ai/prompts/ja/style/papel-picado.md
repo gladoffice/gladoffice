@@ -4,8 +4,6 @@ dimension: style
 name: "パペルピカド"
 summary: "レースのように切り抜いた鮮やかな薄紙をひもに連ね、光を透かす飾りです。"
 swatch: ["#E6007E", "#F28C28", "#00A6A6", "#FFD23F", "#8BC53F"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"70fac77e"}
 ---

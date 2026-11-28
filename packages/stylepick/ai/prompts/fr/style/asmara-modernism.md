@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture moderniste d’Asmara"
 summary: "Des immeubles profilés des années 1930, angles arrondis, ailes en porte-à-faux et hublots, stuc pastel sous un soleil d’altitude."
 swatch: ["#E8C98F", "#A9D3C1", "#E9B7AE", "#F4EFE6", "#3F7FB5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2bdd0e7b"}
 ---

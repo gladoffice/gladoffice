@@ -4,8 +4,6 @@ dimension: style
 name: "印象派"
 summary: "目に見える途切れた筆触、屋外の陽光、色彩を帯びた影を、その場で描く表現。"
 swatch: ["#F5EFDC", "#3B5B8C", "#E7A84B", "#8DB36A", "#C97B8E"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"1a971332"}
 ---

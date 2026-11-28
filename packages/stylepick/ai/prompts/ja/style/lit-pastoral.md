@@ -4,8 +4,6 @@ dimension: style
 name: "田園詩"
 summary: "柔らかな金色の光の下の草地、草を食む群れ、ゆっくり流れる小川。のどかで急がない静けさ。"
 swatch: ["#F2EEDC", "#8DAA6B", "#C9B26E", "#6E8FA8", "#5B6B3E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7aada423"}
 ---

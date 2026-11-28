@@ -4,8 +4,6 @@ dimension: style
 name: "사헬 흙 건축"
 summary: "손으로 바른 황토색 진흙 벽, 튀어나온 야자나무 들보, 원뿔형 꼭대기의 첨탑이 강한 빛에 선명한 그림자를 드리우는 건축."
 swatch: ["#C08A52", "#8E5B33", "#E9D3A8", "#F4EFE6", "#3A2A1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"64ac6d54"}
 ---

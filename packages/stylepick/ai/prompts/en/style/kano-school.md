@@ -4,8 +4,6 @@ dimension: style
 name: "Kanō school"
 summary: "Gold-leaf folding screens with massive pines and rocks in bold angular ink, mineral green and white."
 swatch: ["#D4AF37", "#2B2B2B", "#3E7D5A", "#F2EEE4", "#8A6A3A"]
-winsBack: []
-finish: [metallic, matte]
 tier: short
 ---
 

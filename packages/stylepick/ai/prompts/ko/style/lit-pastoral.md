@@ -4,8 +4,6 @@ dimension: style
 name: "전원시"
 summary: "부드러운 금빛 아래 초원, 풀을 뜯는 가축 떼, 느린 시냇물. 목가적이고 느긋한 평온."
 swatch: ["#F2EEDC", "#8DAA6B", "#C9B26E", "#6E8FA8", "#5B6B3E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7aada423"}
 ---

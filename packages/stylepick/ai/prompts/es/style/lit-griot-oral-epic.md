@@ -4,8 +4,6 @@ dimension: style
 name: "Épica oral de los griots mandé"
 summary: "Una kora contra un muro de adobe al anochecer, una hoguera nocturna bajo un baobab y el amplio horizonte del Sahel."
 swatch: ["#E2C08D", "#B5652F", "#6A3B22", "#2C2A26", "#D9B44A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0c44522b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Horror cósmico"
 summary: "Formas inmensas e imposibles en un cielo enfermizo, zarcillos y una escala aplastante, inquietantes pero sin sangre."
 swatch: ["#0E1410", "#7FA36B", "#2D3B2E", "#C9D6A3", "#4B3A5C"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"0791011d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "ガウシアンスプラッティング"
 summary: "3Dガウシアンスプラッティングのキャプチャです。中央は写実的で、縁は半透明の色付き楕円や浮遊片、にじみに崩れ、その先は虚空になります。"
 swatch: ["#101114", "#C9B79C", "#5E7A6A", "#B8C7D9", "#D9708F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7ed96cda"}
 ---

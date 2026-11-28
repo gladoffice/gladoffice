@@ -4,8 +4,6 @@ dimension: style
 name: "蛋白相纸印相"
 summary: "十九世纪的纸基相片：暖棕到紫褐的色调，高光褪成米色，裱在奶油色卡纸上。"
 swatch: ["#EADBC0", "#B48A5E", "#6B4A3A", "#3A2A26", "#D9C7A7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5d6b7632"}
 ---

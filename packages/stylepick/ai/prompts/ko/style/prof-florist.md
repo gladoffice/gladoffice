@@ -4,8 +4,6 @@ dimension: style
 name: "꽃집"
 summary: "밋밋한 종이 바탕에 계절 꽃이 모든 색을 더하고, 작업대에서 자연광으로 찍은 꽃다발과 섬세한 서체, 자유로운 레이아웃을 써요."
 swatch: ["#F7F3EE", "#D97C8A", "#7E9A6B", "#E6B65C", "#4A3B35"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d51d7d3a"}
 ---

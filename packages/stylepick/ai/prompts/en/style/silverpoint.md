@@ -4,8 +4,6 @@ dimension: style
 name: "Silverpoint"
 summary: "Hair-fine grey lines drawn with a metal stylus on a tinted ground, modelled by delicate parallel hatching and never reaching black."
 swatch: ["#EDE6D6", "#C9CDD2", "#8A8C8E", "#6E6352"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

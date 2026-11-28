@@ -4,8 +4,6 @@ dimension: style
 name: "Coquette"
 summary: "Lazos de satén, encaje, perlas y pequeñas flores en rosa rubor y marfil, suaves y algo anticuados."
 swatch: ["#F7E1E3", "#FBF6EE", "#E9B8C0", "#D7C3A8", "#B97C86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29df35a3"}
 ---

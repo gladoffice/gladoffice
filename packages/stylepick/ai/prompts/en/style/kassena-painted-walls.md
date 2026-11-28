@@ -4,8 +4,6 @@ dimension: style
 name: "Kassena painted walls"
 summary: "Rounded mud walls wrapped in hand-painted bands of triangles, chevrons and checks in red laterite, black graphite and white kaolin."
 swatch: ["#9E3B22", "#1C1A18", "#EFE6D6", "#C27A4A"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 ---
 

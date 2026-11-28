@@ -4,8 +4,6 @@ dimension: style
 name: "Mirror mosaic (aineh-kari)"
 summary: "Thousands of small cut mirror pieces set in white plaster into faceted stars and honeycomb vaults, breaking light into glitter."
 swatch: ["#F4F6F8", "#C9D3DC", "#8FA3B5", "#3E5566", "#E7D7B0"]
-winsBack: []
-finish: [chrome]
 tier: short
 ---
 

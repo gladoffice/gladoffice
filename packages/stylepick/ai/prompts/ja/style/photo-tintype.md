@@ -4,8 +4,6 @@ dimension: style
 name: "ティンタイプ"
 summary: "暗い金属板に銀灰色の像を作り、極薄のピント面、渦巻く縁、不規則な流し跡を見せます。"
 swatch: ["#1C1A17", "#4B463F", "#8F8A7F", "#D3CDBF", "#6B5437"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"21321207"}
 ---

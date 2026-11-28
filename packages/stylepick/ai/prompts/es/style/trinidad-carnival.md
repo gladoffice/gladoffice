@@ -4,8 +4,6 @@ dimension: style
 name: "Carnaval de Trinidad"
 summary: "Estructuras de plumas y lentejuelas sobre armazones de alambre, en rosa intenso, oro y turquesa, desplegadas bajo el sol tropical duro."
 swatch: ["#FF2E7E", "#FFC21A", "#00A3E0", "#6A2BB8", "#FFFFFF"]
-winsBack: []
-finish: [metallic, iridescent]
 tier: short
 source: {"prompt":"7cdb09c2"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Decadent movement"
 summary: "Hothouse orchids, overripe fruit and loose gems in an airless black-velvet room under one shaded lamp."
 swatch: ["#120E10", "#3A1F2E", "#5C6B2E", "#B8963E", "#D9C2B0"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "中国の年画"
 summary: "太い黒の輪郭、鮮やかな赤、緑、黄、ふくよかで縁起のよい形を木版で刷ります。"
 swatch: ["#FBF1DC", "#1C1C1C", "#D7262E", "#1E8E4E", "#F2B705"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"258cfedf"}
 ---

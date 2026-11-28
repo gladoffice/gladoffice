@@ -4,8 +4,6 @@ dimension: style
 name: "건축 사진"
 summary: "곧은 수직선, 깔끔한 기하학, 정확한 재질을 차분한 하늘 아래 고른 빛으로 보여 줘요."
 swatch: ["#E9E7E2", "#B9B5AC", "#5E6670", "#2D3238", "#9DB3C8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"27cd4bad"}
 ---

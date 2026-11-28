@@ -4,8 +4,6 @@ dimension: style
 name: "Plaque émaillée"
 summary: "Émail vitrifié sur acier : aplats brillants, coins arrondis, bord roulé et quelques éclats laissant voir le métal sombre."
 swatch: ["#F1ECDF", "#1C2430", "#1F4F8C", "#C8312B", "#F0C419"]
-winsBack: [svg-illustration]
-finish: [metallic]
 tier: short
 source: {"prompt":"f1e2121e"}
 ---

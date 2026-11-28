@@ -4,8 +4,6 @@ dimension: style
 name: "Cesta agaseke en espiral"
 summary: "Cestas altas de sisal enrollado con tapa puntiaguda, puntadas apretadas y finos zigzags negros y óxido sobre paja natural."
 swatch: ["#E3CFA0", "#C2A56B", "#1C1A18", "#9A4A2C", "#F5EEDD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3d9d97db"}
 ---

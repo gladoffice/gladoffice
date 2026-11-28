@@ -4,8 +4,6 @@ dimension: style
 name: "Song court painting"
 summary: "A small round fan or album leaf on aged silk: one precise bird, flower or corner of landscape, and mist filling the rest."
 swatch: ["#D9C7A0", "#B59A6A", "#3B3328", "#6E8A6A", "#A8442E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

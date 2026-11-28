@@ -4,8 +4,6 @@ dimension: style
 name: "Seapunk"
 summary: "Une esthétique web du début des années 2010 : textures d’eau turquoise, dauphins, coquillages et rendus 3D brillants en turquoise et vert fluo."
 swatch: ["#19E3D2", "#7FFFD4", "#39FF88", "#2A6BFF", "#F2F7FF"]
-winsBack: []
-finish: [iridescent]
 tier: short
 source: {"prompt":"5b520eff"}
 ---

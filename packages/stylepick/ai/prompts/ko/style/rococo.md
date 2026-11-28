@@ -4,8 +4,6 @@ dimension: style
 name: "로코코"
 summary: "파스텔 분홍과 파랑, 깃털 같은 붓질, 비대칭 조개 곡선과 가느다란 금빛 장식이 감싸는 가볍고 탁 트인 장면."
 swatch: ["#F2C9CF", "#B9D3E6", "#F4EDE0", "#C8A15A", "#A8C3A0"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"ece95ba4"}
 ---

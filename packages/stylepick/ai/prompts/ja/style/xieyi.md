@@ -4,8 +4,6 @@ dimension: style
 name: "写意の自由な筆遣い"
 summary: "生紙に大胆で濡れた筆致と墨の飛沫を使い、少し色を差し、紙の半分以上を余白にします。"
 swatch: ["#F2ECDD", "#1E1E1E", "#7A7A72", "#B8432F", "#6E8A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fd594bc6"}
 ---

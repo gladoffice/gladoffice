@@ -4,8 +4,6 @@ dimension: style
 name: "Hauntology"
 summary: "The eerie half-memory of 1970s public broadcasts and school booklets: faded mustard and teal, plain emblems, empty places."
 swatch: ["#C9A13B", "#2F6F6A", "#6B4A32", "#E6DCC3", "#3B3A36"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

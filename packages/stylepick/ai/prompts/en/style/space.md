@@ -4,8 +4,6 @@ dimension: style
 name: "Deep space"
 summary: "Deep blue-black space, one layered nebula and pinpoint stars, with a small object giving vast scale."
 swatch: ["#07091A", "#1E2A5A", "#7A3E8E", "#E7A86B", "#F4F1E8"]
-winsBack: [glow]
-finish: [gradient]
 tier: short
 ---
 

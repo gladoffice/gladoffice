@@ -4,8 +4,6 @@ dimension: style
 name: "大花柄のコットンプリント"
 summary: "高彩度の赤、緑、青の綿に大きな牡丹を平面的に刷った、キルトやカーテンに使う鮮やかな田舎風の布です。"
 swatch: ["#C8102E", "#1E7B4F", "#F28DB2", "#FFFFFF", "#1D4E9E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"69b63864"}
 ---

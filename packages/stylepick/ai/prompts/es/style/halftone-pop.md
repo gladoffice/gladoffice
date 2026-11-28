@@ -4,8 +4,6 @@ dimension: style
 name: "Impresión pop de semitonos"
 summary: "Grandes puntos de semitono visibles, color plano audaz y una línea de contorno gruesa, con la energía de un cómic impreso."
 swatch: ["#FFF6E5", "#111111", "#E63A2E", "#1E5BD8", "#FFD23F"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"31259e87"}
 ---

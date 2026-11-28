@@ -4,8 +4,6 @@ dimension: style
 name: "Campagne électorale"
 summary: "Panneaux plantés, badges et accroche-portes en deux ou trois aplats, un bandeau de nom massif et la date du scrutin."
 swatch: ["#F6F3EC", "#1F2F4F", "#E2662B", "#F3C548"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6d8795fc"}
 ---

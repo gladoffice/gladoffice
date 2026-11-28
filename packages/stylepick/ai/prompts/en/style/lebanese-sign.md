@@ -4,8 +4,6 @@ dimension: style
 name: "Beirut vintage signage"
 summary: "Faded hand-painted shop signs on sun-worn pastel stucco, triple-arched windows and curling iron balconies."
 swatch: ["#EADFC9", "#C97B63", "#7FA6A0", "#2F4858", "#E3B85B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

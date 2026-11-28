@@ -4,8 +4,6 @@ dimension: style
 name: "ジュンカヌーのクレープ紙フリンジ"
 summary: "手で細かく切った無数のクレープ紙のフリンジを、段ボールの骨組みに羽のように重ね、鮮やかな幾何学的色面を作る表現。"
 swatch: ["#E0218A", "#14B3C2", "#F2B705", "#F26B1D", "#1D3F9E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7e857f40"}
 ---

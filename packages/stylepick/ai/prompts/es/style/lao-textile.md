@@ -4,8 +4,6 @@ dimension: style
 name: "Tejido de seda lao"
 summary: "Rombos, motivos en gancho y volutas serpentinas de trama suplementaria, tejidos en oro sobre seda de color rojo profundo o índigo."
 swatch: ["#7A1C24", "#1F2A4E", "#C9A13B", "#E7DCC5", "#2A2420"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"d4044fa7"}
 ---

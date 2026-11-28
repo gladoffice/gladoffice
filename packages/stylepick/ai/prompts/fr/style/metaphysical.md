@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture métaphysique"
 summary: "Une place à arcades déserte sous un ciel vert profond, de longues ombres rasantes et des objets sans lien dans un silence inquiétant."
 swatch: ["#D9A458", "#2E4E5A", "#8E3B2A", "#E8D9B5", "#2A2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"280eb896"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Label de musique"
 summary: "Des pochettes en vedette sur fond presque noir, une police audacieuse et rare, des photos granuleuses et des numéros de catalogue en détail."
 swatch: ["#111111", "#EDEBE6", "#E4412B", "#6B6B6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"540f66f6"}
 ---

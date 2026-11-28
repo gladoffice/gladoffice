@@ -4,8 +4,6 @@ dimension: style
 name: "Continuous line"
 summary: "One unbroken line of even weight draws the whole subject, sometimes over a soft flat colour shape."
 swatch: ["#FAF8F3", "#1A1A1A", "#E8B4A0", "#9DB7C9"]
-winsBack: ["svg-illustration"]
-finish: [matte]
 tier: short
 ---
 

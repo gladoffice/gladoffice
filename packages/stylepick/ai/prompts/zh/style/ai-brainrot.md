@@ -4,8 +4,6 @@ dimension: style
 name: "AI脑腐风"
 summary: "物件变成一本正经的荒诞生物，带爆款AI图那种过分光滑的塑料光泽和戏剧光。"
 swatch: ["#1E5FD8", "#F2F3F6", "#FF7A1A", "#8AD8FF", "#1A1B24"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"a7287b2d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Boceto urbano con marcadores"
 summary: "Líneas rápidas de pluma con unas pocas capas de marcador de alcohol que se salen del trazo y se desvanecen hacia el papel desnudo en los bordes."
 swatch: ["#FBFAF6", "#2E2E2E", "#8FB8C9", "#E9A76B", "#B5C99A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3c06aa4f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Reparaciones del hogar"
 summary: "Naranja de seguridad y gris carbón, titulares robustos en slab serif y fotos honestas de trabajos reales, con servicios y teléfono siempre a mano."
 swatch: ["#F5F3EF", "#F26B1D", "#2F3337", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9d0d9657"}
 ---

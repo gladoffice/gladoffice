@@ -4,8 +4,6 @@ dimension: style
 name: "Constructivisme"
 summary: "Rouge, noir et crème sur des diagonales franches, avec des fragments de photos tramées découpés en coins et en cercles."
 swatch: ["#C8282A", "#1A1A1A", "#EFE6D2", "#8A8A84"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0077ef06"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "부동산"
 summary: "따뜻한 낮빛 속 밝은 실내와 외관, 여유로운 레이아웃, 검색과 연락에 일관되게 쓰는 색 하나."
 swatch: ["#FFFFFF", "#F3EEE6", "#2C3E50", "#C8A27A", "#7A8B6F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"20e6c867"}
 ---

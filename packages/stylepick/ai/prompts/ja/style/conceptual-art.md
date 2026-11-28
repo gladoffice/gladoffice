@@ -4,8 +4,6 @@ dimension: style
 name: "コンセプチュアル・アート"
 summary: "物体よりもアイデアを重視し、単純なルールの記録を、白い壁に並ぶ同じ大きさの記録写真として示します。"
 swatch: ["#FFFFFF", "#ECECEA", "#1A1A1A", "#8C8C8C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f7780b51"}
 ---

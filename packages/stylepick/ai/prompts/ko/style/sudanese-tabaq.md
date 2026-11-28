@@ -4,8 +4,6 @@ dimension: style
 name: "수단 타바크 바구니 공예"
 summary: "야자 잎을 감아 만든 덮개와 쟁반에 빨강, 보라, 초록, 주황의 선명한 동심원 지그재그를 넣어요."
 swatch: ["#D8BE8A", "#C2362F", "#5B2C6F", "#3C8A4A", "#E37B2D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"586fe16f"}
 ---

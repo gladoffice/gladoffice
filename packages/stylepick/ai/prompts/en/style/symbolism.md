@@ -4,8 +4,6 @@ dimension: style
 name: "Symbolism"
 summary: "A still, dreamlike twilight in indigo, violet and muted gold, with one pale light and stylised flowers."
 swatch: ["#2E2A4A", "#6E5C8A", "#B79A5A", "#9DB0A8", "#E6D8C0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

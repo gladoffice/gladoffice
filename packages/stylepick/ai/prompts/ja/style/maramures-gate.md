@@ -4,8 +4,6 @@ dimension: style
 name: "マラムレシュの彫刻門"
 summary: "小さな木瓦屋根の下に、風化した大きなオークの門を立て、柱全体に縄帯、太陽のロゼット、ジグザグを彫ります。"
 swatch: ["#6B5A45", "#A69378", "#3E3326", "#C7BBA4", "#5F6E4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"de826160"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Animation sur pellicule"
 summary: "Des traits grattés dans la pellicule noire et peints de teintures translucides : lignes qui tremblent, éclats, points, poussières et fines rayures."
 swatch: ["#141414", "#F24A2E", "#F2D43A", "#3AB5F2", "#7FE07A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8f4405a9"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Románico"
 summary: "Formas planas de contornos gruesos en ocres de fresco y azul pizarra, enmarcadas por arcos de medio punto y bandas de chevrones."
 swatch: ["#E8DCC4", "#A4472E", "#C99A3E", "#3E5C76", "#5B4A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7a9bf48f"}
 ---

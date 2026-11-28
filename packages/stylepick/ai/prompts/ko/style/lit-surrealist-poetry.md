@@ -4,8 +4,6 @@ dimension: style
 name: "초현실주의 시"
 summary: "세 부분으로 접은 종이의 “우아한 시체” 그림. 어울리지 않는 부분들이 접힌 선에서만 이어져요."
 swatch: ["#EFE9DC", "#232326", "#3E6FA8", "#C9583A", "#B9B2A2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"04c01346"}
 ---

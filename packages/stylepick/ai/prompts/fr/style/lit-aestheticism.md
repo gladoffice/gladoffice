@@ -4,8 +4,6 @@ dimension: style
 name: "Esthétisme"
 summary: "Un lys dans un vase bleu et blanc, une plume de paon et des panneaux à la feuille d’or, pour la seule beauté."
 swatch: ["#EFE7D2", "#9AA58A", "#2E5E6B", "#C8A85A", "#2B2A26"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"d888b822"}
 ---

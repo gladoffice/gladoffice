@@ -4,8 +4,6 @@ dimension: style
 name: "Musée et galerie"
 summary: "Du blanc, l’œuvre comme seule couleur, une typographie stricte sur grille et des légendes rédigées comme des cartels."
 swatch: ["#FAFAF7", "#1A1A1A", "#9A9893", "#D9D5CC", "#B23A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2fb992eb"}
 ---

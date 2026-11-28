@@ -4,8 +4,6 @@ dimension: style
 name: "아블라크 줄무늬 석조"
 summary: "옅은 석회암과 어두운 현무암을 번갈아 쌓은 벽과 아치에 두 색의 맞물린 쐐기돌을 써요."
 swatch: ["#E9DFC9", "#2B2A28", "#B7643F", "#C9B28F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ffbd8985"}
 ---

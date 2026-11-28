@@ -4,8 +4,6 @@ dimension: style
 name: "オプアート"
 summary: "精密な白黒の縞や格子を曲げたり膨らませたりして、表面が動くように見せます。"
 swatch: ["#111111", "#F5F5F2", "#8C8C8C", "#3A5BA0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"56fe0b61"}
 ---

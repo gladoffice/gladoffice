@@ -4,8 +4,6 @@ dimension: style
 name: "Song lyric, delicate school"
 summary: "Misty willows, rain on banana leaves, a small courtyard behind a half-drawn blind: soft, private melancholy."
 swatch: ["#EEF0EA", "#4A5A58", "#9DB3A8", "#C9A9A6", "#2E3436"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "雑誌風デザイン"
 summary: "雑誌のようなページ表現。セリフ体の大見出しを、しばしば斜体で使い、余白をたっぷり取った段組みグリッドに配置する。写真を主役にキャプションを添え、配色は控えめにする。"
 swatch: ["#F7F4EE", "#151515", "#8C2F1F", "#6B6B66", "#D9D2C5"]
-winsBack: [asymmetry-first, real-imagery]
-finish: [matte]
 tier: full
 source: {"prompt":"bb49e7f3"}
 ---

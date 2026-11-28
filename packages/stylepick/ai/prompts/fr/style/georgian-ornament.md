@@ -4,8 +4,6 @@ dimension: style
 name: "Ornement géorgien"
 summary: "Reliefs profonds dans un grès chaud : entrelacs sans fin, tresses et rinceaux de vigne chargés de grappes."
 swatch: ["#D9B98C", "#A9825A", "#6B4E35", "#EFE3CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f3bddd6"}
 ---

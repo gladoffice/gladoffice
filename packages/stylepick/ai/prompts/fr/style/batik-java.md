@@ -4,8 +4,6 @@ dimension: style
 name: "Batik javanais"
 summary: "Coton teint en réserve à la cire, tracé au canting : bandes diagonales parang et petites fleurs, indigo, brun soga et crème."
 swatch: ["#F0E6D2", "#1F2E4D", "#7A4A26", "#B98A55", "#2B1D14"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f1c3d3a0"}
 ---

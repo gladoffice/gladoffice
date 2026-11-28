@@ -4,8 +4,6 @@ dimension: style
 name: "Fotorrealismo"
 summary: "Una pintura que pasa por una fotografía nítida: cromo, vidrio y reflejos superpuestos de una calle cotidiana."
 swatch: ["#C0C4C8", "#2F3A44", "#D84A3A", "#E9E4DA", "#6A8AA6"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"44e035b8"}
 ---

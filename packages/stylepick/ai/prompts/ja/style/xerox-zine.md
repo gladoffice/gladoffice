@@ -4,8 +4,6 @@ dimension: style
 name: "コピー機のジン"
 summary: "高コントラストのトナー、斑点、切り貼りの縁を使い、コピー機で素早く安く作った見た目にします。"
 swatch: ["#F2F2EE", "#0A0A0A", "#8C8C8C", "#D7262E"]
-winsBack: [pure-black]
-finish: [matte]
 tier: full
 source: {"prompt":"0d38dd54"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Œufs à réserve de cire d’Europe centrale et orientale"
 summary: "Des traits de cire fins comme un cheveu sur des bains de teinture du blanc au noir : bandes d’étoiles, spirales, épis et méandres."
 swatch: ["#FFFFFF", "#F2C230", "#E07A1F", "#B5221F", "#151515"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2299c211"}
 ---

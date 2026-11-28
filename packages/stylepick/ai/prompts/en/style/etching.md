@@ -4,8 +4,6 @@ dimension: style
 name: "Etching"
 summary: "Fine hatching and stippling in warm black ink, with the precision of old scientific plates."
 swatch: ["#F5EFE2", "#2A2420", "#6E655C", "#B9AE9C"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

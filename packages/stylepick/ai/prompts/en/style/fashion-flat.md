@@ -4,8 +4,6 @@ dimension: style
 name: "Fashion technical flat"
 summary: "Garments drawn flat, front and back, in clean black lines with dashed stitching, preserving the cut without a body."
 swatch: ["#FFFFFF", "#111111", "#9A9A9A", "#D9D4CC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

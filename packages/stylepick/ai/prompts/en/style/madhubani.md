@@ -4,8 +4,6 @@ dimension: style
 name: "Madhubani"
 summary: "Double-line outlines filled with fine hatching, with fish, birds and vines filling every space."
 swatch: ["#F4E6C8", "#1E1A16", "#C8402E", "#2E6E4E", "#E5A93B"]
-winsBack: []
-finish: [matte]
 tier: full
 ---
 

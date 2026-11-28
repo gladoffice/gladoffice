@@ -4,8 +4,6 @@ dimension: style
 name: "Epic fantasy"
 summary: "Vast matte-painted lands: jagged mountains, a cliff citadel, hazy blue distance and one shaft of golden light."
 swatch: ["#2C3E50", "#5E7D6B", "#C9A66B", "#E8D9B5", "#8BB4D9"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

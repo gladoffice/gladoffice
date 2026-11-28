@@ -4,8 +4,6 @@ dimension: style
 name: "Mola guna"
 summary: "Des couches de coton découpées pour révéler les couleurs dessous, le motif cerné de canaux parallèles en labyrinthe."
 swatch: ["#C8202F", "#F07A1F", "#141414", "#F2D21B", "#2E7DC0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"335e1fd4"}
 ---

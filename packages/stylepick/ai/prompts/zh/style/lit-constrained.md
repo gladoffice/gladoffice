@@ -4,8 +4,6 @@ dimension: style
 name: "限制写作"
 summary: "把文字游戏变成图形：网格、置换，一条规则毫无例外地执行到底。"
 swatch: ["#F4F1EA", "#1E1E1E", "#D6402F", "#2C5AA0", "#E9B730"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d98a50c0"}
 ---

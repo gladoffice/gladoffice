@@ -4,8 +4,6 @@ dimension: style
 name: "ベントーグリッド"
 summary: "明るいグレーの画面に大小の角丸タイルをモザイク状に並べ、各タイルに1つの内容を載せ、間隔を揃えます。"
 swatch: ["#F2F2F0", "#FFFFFF", "#1C1C1E", "#8E8E93", "#FF6A3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3a0e9a44"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Caricature"
 summary: "Exaggerated proportions of a subject's most distinctive feature, rubbery ink lines and loose flat washes."
 swatch: ["#FBF6EC", "#1E1B18", "#E8B07A", "#D9534F", "#6FA8DC"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

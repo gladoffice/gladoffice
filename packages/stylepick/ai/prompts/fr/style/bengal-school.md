@@ -4,8 +4,6 @@ dimension: style
 name: "École du Bengale"
 summary: "Lavis superposés sur papier qui fondent les contours dans un ton brumeux d’ocre, de vert sauge et de rouge terre."
 swatch: ["#EFE6D2", "#C9A66B", "#8A9A7B", "#B5684A", "#6F5B4B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b10f75f7"}
 ---

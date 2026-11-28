@@ -4,8 +4,6 @@ dimension: style
 name: "CGI fotorrealista"
 summary: "Render 3D de producto impecable: iluminación de estudio perfecta, reflejos nítidos y una limpieza imposible en un objeto real."
 swatch: ["#EDEEF0", "#C9CDD3", "#8A929C", "#2B2F36", "#D8B48A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"abce5921"}
 ---

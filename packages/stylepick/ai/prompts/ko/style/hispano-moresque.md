@@ -4,8 +4,6 @@ dimension: style
 name: "히스파노무어 러스터 도기"
 summary: "크림빛 주석유 접시에 금빛 구리색 러스터와 약간의 코발트로 포도잎, 점무늬 바탕, 동심원 띠를 그려요."
 swatch: ["#F1E9D6", "#B07A2A", "#8A5520", "#24438A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"aee65acc"}
 ---

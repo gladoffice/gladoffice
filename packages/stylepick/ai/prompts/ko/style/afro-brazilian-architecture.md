@@ -4,8 +4,6 @@ dimension: style
 name: "아프로브라질 도시 주택"
 summary: "서아프리카 귀환자들이 지은 주택으로, 분홍·황토·라임색의 2층 스투코 입면에 석고 벽기둥, 루버 덧창, 철제 발코니를 두어요."
 swatch: ["#E7B9A8", "#D9A752", "#B9C98A", "#F3ECDD", "#5A4636"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b4742f67"}
 ---

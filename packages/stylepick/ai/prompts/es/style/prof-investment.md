@@ -4,8 +4,6 @@ dimension: style
 name: "Gestión de inversiones"
 summary: "Verde profundo o azul marino, titulares sobrios en serif y gráficos de trazo fino sobre una retícula estricta, con arquitectura serena en lugar de pantallas de negociación."
 swatch: ["#0E3B34", "#F2F2EE", "#5F6A6A", "#9DB5A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee69986e"}
 ---

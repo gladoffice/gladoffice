@@ -4,8 +4,6 @@ dimension: style
 name: "スーパーグラフィックス"
 summary: "鮮やかなオレンジ、赤、黄、青の巨大な帯や円弧が、角を越えて壁、天井、階段を横断します。"
 swatch: ["#F7F5F0", "#F26B1D", "#E0322B", "#F4C430", "#2456A6"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"cd331013"}
 ---

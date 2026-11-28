@@ -4,8 +4,6 @@ dimension: style
 name: "Xilografía de Đông Hồ"
 summary: "Colores planos de xilografía sobre papel nacarado recubierto de conchas: pigmentos naturales, animales rollizos y escenas sencillas de pueblo."
 swatch: ["#EDE3CC", "#C0392B", "#2E6B3F", "#E2B13C", "#1E1B18"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fd69803c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "소박한 낙서"
 summary: "흔들리는 마커 선과 휘갈긴 색칠로 스케치북 한 페이지처럼 즐겁고 자유롭게 표현해요."
 swatch: ["#FFFDF6", "#222222", "#FF6B5B", "#4DA3FF", "#FFD34E"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"b201fd9b"}
 ---

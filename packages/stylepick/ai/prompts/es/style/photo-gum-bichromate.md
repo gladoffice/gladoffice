@@ -4,8 +4,6 @@ dimension: style
 name: "Copia a la goma bicromatada"
 summary: "Fotografía impresa en capas de pigmento aplicadas con brocha sobre papel de acuarela, suave como pintura y con marcas en el borde recubierto."
 swatch: ["#E8DFCC", "#6F7A6B", "#A3613F", "#2E3540", "#C9B48C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cb6d85c7"}
 ---

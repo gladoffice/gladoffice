@@ -4,8 +4,6 @@ dimension: style
 name: "의료기기"
 summary: "옅은 회색 위의 정밀한 제품 렌더, 분해도, 청회색과 시그널 색 하나, 기술 사양서 같은 구성."
 swatch: ["#F4F6F8", "#1E3A5F", "#8A99A8", "#00A6A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"14c62e1c"}
 ---

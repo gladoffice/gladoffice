@@ -4,8 +4,6 @@ dimension: style
 name: "Verre soufflé d’Hébron"
 summary: "Verre soufflé à la main, cobalt, turquoise et ambre, plein de bulles, qui s’allume à contre-jour."
 swatch: ["#1D4FA3", "#2FA3B5", "#3E8E4B", "#D58A2E", "#F2EFE8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0354dda1"}
 ---

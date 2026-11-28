@@ -4,8 +4,6 @@ dimension: style
 name: "Plakatstil"
 summary: "Un solo objeto ampliado en dos o tres colores planos sobre un fondo liso de fuerte contraste, y casi nada más."
 swatch: ["#E8D9B0", "#D2361F", "#1A1A1A", "#2F5DA8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b02cb37c"}
 ---

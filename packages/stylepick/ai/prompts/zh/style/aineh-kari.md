@@ -4,8 +4,6 @@ dimension: style
 name: "镜面马赛克"
 summary: "成千上万片小镜子嵌在白灰泥里，拼成多面的星形和蜂窝穹顶，把光打碎成点点闪烁。"
 swatch: ["#F4F6F8", "#C9D3DC", "#8FA3B5", "#3E5566", "#E7D7B0"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"3a548acd"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Wycinanki"
 summary: "Symmetric cut-paper motifs layered in bright colours, with scissor-cut edges and slight paper shadows."
 swatch: ["#D7263D", "#2E9E4E", "#F4C430", "#2A6BB5", "#FAF8F2"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 ---
 

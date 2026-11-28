@@ -4,8 +4,6 @@ dimension: style
 name: "Bandhani"
 summary: "Un tissu noué-teint couvert de milliers de petits points pâles formant vagues, losanges et médaillons sur rouge, safran ou vert vifs."
 swatch: ["#C8102E", "#F2A900", "#B5175E", "#1E6B3C", "#FBEFD5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6b8cd9ae"}
 ---

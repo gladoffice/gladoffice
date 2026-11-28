@@ -4,8 +4,6 @@ dimension: style
 name: "Empire style"
 summary: "Dark mahogany with gilt-bronze laurel and palmette mounts, emerald and crimson silk, everything arranged in strict symmetry."
 swatch: ["#4A1F14", "#1E4D3A", "#9E1B23", "#C9A14A", "#EDE3CC"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

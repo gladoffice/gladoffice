@@ -4,8 +4,6 @@ dimension: style
 name: "二重露光"
 summary: "淡くほぼ空白の背景に単純なシルエットを置き、その中に葉、波、空など別の画像を重ねます。"
 swatch: ["#F1EEE8", "#2F3B45", "#8BA38A", "#C9B8A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1391ab84"}
 ---

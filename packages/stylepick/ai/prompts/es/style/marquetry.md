@@ -4,8 +4,6 @@ dimension: style
 name: "Marquetería pictórica"
 summary: "Una imagen ensamblada con chapas de madera elegidas por su color y veta, con sombras creadas al quemar los bordes."
 swatch: ["#E8D3A8", "#C08A4B", "#6B3F22", "#2A1C14", "#B57B4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3352d2b4"}
 ---

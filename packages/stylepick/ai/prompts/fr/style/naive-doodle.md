@@ -4,8 +4,6 @@ dimension: style
 name: "Gribouillage naïf"
 summary: "Des traits de feutre tremblés et des remplissages griffonnés, joyeux et libres comme une page de carnet."
 swatch: ["#FFFDF6", "#222222", "#FF6B5B", "#4DA3FF", "#FFD34E"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 source: {"prompt":"b201fd9b"}
 ---

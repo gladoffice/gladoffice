@@ -4,8 +4,6 @@ dimension: style
 name: "Servicios funerarios"
 summary: "Piedra pálida y pizarra, naturaleza en reposo, una serif serena para los nombres e información sencilla y abierta sobre pasos y precios."
 swatch: ["#F2F0EC", "#5E6B66", "#2F3437", "#A89F91", "#C9D1CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"752ef040"}
 ---

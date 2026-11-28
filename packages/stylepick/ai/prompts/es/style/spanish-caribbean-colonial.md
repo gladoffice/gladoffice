@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura de cascos antiguos del Caribe hispano"
 summary: "Fachadas de estuco de dos plantas en pasteles descascarados, arcadas de medio punto, puertas altas de madera y balcones de hierro forjado sobre adoquines."
 swatch: ["#9CC3D5", "#F2D16B", "#E8A0A8", "#F3EEE4", "#5C4A3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4fd98ea3"}
 ---

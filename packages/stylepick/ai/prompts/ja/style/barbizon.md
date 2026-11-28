@@ -4,8 +4,6 @@ dimension: style
 name: "バルビゾン派"
 summary: "普通の林縁や野原を、柔らかな曇天の光の下、土を思わせる緑と茶色で屋外写生したように描きます。"
 swatch: ["#C9C4B0", "#5E6B45", "#7A5A3A", "#3D3A2E", "#A9A48C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aa16eb62"}
 ---

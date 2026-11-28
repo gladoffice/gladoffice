@@ -4,8 +4,6 @@ dimension: style
 name: "Récits merveilleux des Tang (chuanqi)"
 summary: "Une capitale des Tang la nuit derrière les murs des quartiers, un pavillon éclairé, un poignard et une lettre de soie."
 swatch: ["#1B2238", "#2E3F66", "#B23A2A", "#D4A64A", "#E9DCC0"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"565b1050"}
 ---

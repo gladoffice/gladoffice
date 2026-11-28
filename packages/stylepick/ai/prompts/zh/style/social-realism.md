@@ -4,8 +4,6 @@ dimension: style
 name: "社会现实主义"
 summary: "日常劳动与城市街景，形体结实简练，像壁画般勾边，色调赭褐与石板灰。"
 swatch: ["#D8CFBE", "#5A5246", "#8A6A4A", "#3F4A52", "#A4473A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"bc2b689b"}
 ---

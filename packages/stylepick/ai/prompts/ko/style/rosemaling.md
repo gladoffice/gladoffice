@@ -4,8 +4,6 @@ dimension: style
 name: "로즈말링"
 summary: "흐르는 C자와 S자 소용돌이, 아칸서스 잎과 양식화한 꽃을 차분한 민속색으로 나무에 그린 장식화."
 swatch: ["#2F5D62", "#8E3B2F", "#C99A45", "#EADFC7", "#7C9CB5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e0a32e1a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura de la corte Song"
 summary: "Un pequeño abanico redondo o una hoja de álbum sobre seda envejecida: un ave, una flor o un rincón de paisaje precisos, y niebla en todo lo demás."
 swatch: ["#D9C7A0", "#B59A6A", "#3B3328", "#6E8A6A", "#A8442E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"10dfabdb"}
 ---

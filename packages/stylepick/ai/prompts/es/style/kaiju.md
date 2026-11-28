@@ -4,8 +4,6 @@ dimension: style
 name: "Efectos especiales kaiju"
 summary: "Películas de monstruos gigantes hechas con trajes y miniaturas: ciudades de maqueta, humo y chispas prácticos, luz de plató algo plana."
 swatch: ["#4A5A4E", "#7D8B91", "#E07A2E", "#2B2A2C", "#C9C6BD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dfe11464"}
 ---

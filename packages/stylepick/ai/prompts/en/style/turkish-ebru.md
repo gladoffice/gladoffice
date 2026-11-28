@@ -4,8 +4,6 @@ dimension: style
 name: "Ebru marbling"
 summary: "Pigment floated on thickened water, combed into waves and swirls and lifted onto paper: indigo, madder red and ochre."
 swatch: ["#F1E9D8", "#1F3F7A", "#B33A3A", "#D9A441", "#3F7F6B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

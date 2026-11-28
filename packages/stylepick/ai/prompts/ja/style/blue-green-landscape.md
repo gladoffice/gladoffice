@@ -4,8 +4,6 @@ dimension: style
 name: "青緑山水"
 summary: "暖かな色の絹地に、明瞭な輪郭の山々を群青と緑青で彩り、金の稜線と帯状の白雲を添えます。"
 swatch: ["#2E6E8E", "#3F8E6A", "#C9A24A", "#E7DCC4", "#7A5A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"059245d4"}
 ---

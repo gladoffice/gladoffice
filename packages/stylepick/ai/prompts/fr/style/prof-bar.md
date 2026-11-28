@@ -4,8 +4,6 @@ dimension: style
 name: "Bar"
 summary: "Lumière ambrée basse sur bois sombre et laiton, bouteilles rétroéclairées, vert profond et sang-de-bœuf, lettres d’enseigne et carte des boissons en vedette."
 swatch: ["#1A1715", "#B5833F", "#25402F", "#6E1F23", "#E8DCC6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"119d0a99"}
 ---

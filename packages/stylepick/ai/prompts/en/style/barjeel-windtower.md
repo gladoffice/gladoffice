@@ -4,8 +4,6 @@ dimension: style
 name: "Gulf wind-tower houses"
 summary: "Square coral-stone wind towers with tall slot openings rising over pale plaster lanes in bright coastal light."
 swatch: ["#E6DCC6", "#F4EFE4", "#7A5A3A", "#4F9AA0", "#BFD8E6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "呪われた画像"
 summary: "何気ない場面のどこかがおかしい、素人の下手なフラッシュ写真です。妙なフレーミング、場違いな物、背後の真っ暗闇で表します。"
 swatch: ["#0A0A0A", "#E6DFC8", "#9A8D62", "#56633A", "#B5482C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dcbf06c1"}
 ---

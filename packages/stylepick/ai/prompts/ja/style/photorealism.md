@@ -4,8 +4,6 @@ dimension: style
 name: "フォトリアリズム"
 summary: "鮮明な写真と見まがう絵画。クローム、ガラス、日常の街並みの反射が幾層にも重なります。"
 swatch: ["#C0C4C8", "#2F3A44", "#D84A3A", "#E9E4DA", "#6A8AA6"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"44e035b8"}
 ---

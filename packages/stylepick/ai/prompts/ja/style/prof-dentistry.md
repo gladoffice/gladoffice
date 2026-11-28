@@ -4,8 +4,6 @@ dimension: style
 name: "歯科"
 summary: "白と淡いミント、丸いサンセリフ、日光の中の穏やかな医院写真で、緊張した患者を安心させます。"
 swatch: ["#F8FBFA", "#8FD3C6", "#2E5E66", "#DDE6EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d26a8bd7"}
 ---

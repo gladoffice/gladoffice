@@ -4,8 +4,6 @@ dimension: style
 name: "Pintura con los dedos"
 summary: "Pintura espesa para carteles extendida con los dedos: puntos de huellas, remolinos untados, colores primarios y formas temblorosas."
 swatch: ["#FAF7F0", "#E63B2E", "#F7C531", "#2B6CC4", "#3FA34D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f54a38d"}
 ---

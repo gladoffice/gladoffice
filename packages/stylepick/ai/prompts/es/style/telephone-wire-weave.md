@@ -4,8 +4,6 @@ dimension: style
 name: "Cestería de cable telefónico"
 summary: "Platos y cuencos enrollados con cable telefónico de colores brillantes, con anillos, estrellas y zigzags radiales de color saturado."
 swatch: ["#E63946", "#F1C40F", "#1D7AC9", "#2DB36F", "#141414"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"702e5e52"}
 ---

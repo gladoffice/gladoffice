@@ -4,8 +4,6 @@ dimension: style
 name: "Modernisme littéraire"
 summary: "Une ville des années 1920 fragmentée en plans obliques, comme un flux de pensée, gris et crème avec une touche de rouille."
 swatch: ["#1E1E1E", "#5C6670", "#B8B2A6", "#E8E3D8", "#A0522D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6bc38d94"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Ornamentación victoriana"
 summary: "Flores de cromolitografía recortadas, cintas y marcos dorados con volutas, superpuestos densamente en intensos tonos de joyas."
 swatch: ["#F2E6CF", "#7A1F2B", "#1F4D3A", "#C9A445", "#2B2340"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"cfea3727"}
 ---

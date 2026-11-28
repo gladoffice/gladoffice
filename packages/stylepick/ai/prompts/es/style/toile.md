@@ -4,8 +4,6 @@ dimension: style
 name: "Toile de Jouy"
 summary: "Pequeñas escenas pastorales grabadas en una sola tinta, repetidas con desplazamiento de media altura sobre algodón crema."
 swatch: ["#F3EEE1", "#B23A3A", "#2E4A7A", "#6E3B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8e68060e"}
 ---

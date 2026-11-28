@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture warli"
 summary: "Triangles, cercles et traits blancs sur terre brun-rouge : petites figures, arbres et huttes en rangs rythmés et à plat."
 swatch: ["#7A3B26", "#A0522D", "#F2EDE4", "#5A2A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6d508788"}
 ---

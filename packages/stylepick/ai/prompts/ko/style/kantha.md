@@ -4,8 +4,6 @@ dimension: style
 name: "칸타 스티치"
 summary: "부드럽고 낡은 면을 여러 겹 겹쳐 촘촘한 작은 홈질로 누비고, 물결치는 표면에 꽃, 물고기, 덩굴을 수놓은 표현."
 swatch: ["#F1E6D0", "#B23A2E", "#2E4A7A", "#5E7F4F", "#D9A441"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e1cb7689"}
 ---

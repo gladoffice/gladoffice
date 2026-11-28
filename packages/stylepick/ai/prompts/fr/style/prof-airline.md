@@ -4,8 +4,6 @@ dimension: style
 name: "Compagnie aérienne"
 summary: "Un fuselage blanc, une livrée franche sur la dérive, des grilles de carte d’embarquement et de fines routes en arc."
 swatch: ["#F5F6F8", "#14315E", "#D2492A", "#9AA3B2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aadcd423"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Relieve en madera"
 summary: "Un bajorrelieve tallado en madera cálida, con facetas de cincel, veta visible y formas elevadas unos milímetros sobre el fondo."
 swatch: ["#E2C9A6", "#B3875A", "#7A5233", "#3F2A1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2e519c02"}
 ---

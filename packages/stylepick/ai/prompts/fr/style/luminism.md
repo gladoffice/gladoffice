@@ -4,8 +4,6 @@ dimension: style
 name: "Luminisme américain"
 summary: "Une eau immobile comme un miroir sous un immense ciel brumeux d’or pâle, une touche invisible, un calme total."
 swatch: ["#F3E6C4", "#E9C77E", "#BFC7C2", "#7F8C8A", "#3F4A4C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8a877be3"}
 ---

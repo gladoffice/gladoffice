@@ -4,8 +4,6 @@ dimension: style
 name: "本気の下手絵"
 summary: "白地に細く震える一本線で、幼児のなぐり描きのようにひどく描きます。マウスが滑ったり、利き手と逆の手で描いたりした感じです。"
 swatch: ["#FFFFFF", "#1A1A1A", "#BDBDBD", "#F5F5F5", "#3A7BD5"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"8d50d05e"}
 ---

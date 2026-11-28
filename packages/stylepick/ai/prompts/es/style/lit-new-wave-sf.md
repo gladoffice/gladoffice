@@ -4,8 +4,6 @@ dimension: style
 name: "Ciencia ficción de la nueva ola"
 summary: "El espacio interior en lugar del exterior: horizontes que se derriten, paisajes con lógica onírica y campos de color psicodélicos."
 swatch: ["#2B1B3F", "#D9483B", "#E8B04A", "#3F8F8A", "#F1E4D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9801f1a2"}
 ---

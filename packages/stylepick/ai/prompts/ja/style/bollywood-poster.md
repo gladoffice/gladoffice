@@ -4,8 +4,6 @@ dimension: style
 name: "手描きの映画ポスター"
 summary: "光沢のある手描きの映画ポスター。大きさの違う劇的な場面をコラージュし、熱い赤と深い青で照らします。"
 swatch: ["#D62828", "#F28C28", "#1D3557", "#F6D743", "#141414"]
-winsBack: []
-finish: [matte, gradient]
 tier: short
 source: {"prompt":"8a209ac5"}
 ---

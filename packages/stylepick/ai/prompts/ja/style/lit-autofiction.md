@@ -4,8 +4,6 @@ dimension: style
 name: "オートフィクション"
 summary: "賃貸の部屋の散らかった机、伏せたスマートフォン、食べかけの食事を、何気ないスナップのような平坦な日光で捉えます。"
 swatch: ["#E9E6DF", "#B9B4A9", "#6D6A64", "#7E93A3", "#C98F6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1fefce8b"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "黄金时刻逆光"
 summary: "太阳低低落在主体身后：暖色的薄雾、发亮的轮廓光、伸向镜头的长影子。"
 swatch: ["#F6C77A", "#E39A4B", "#B4673A", "#5B4636", "#F8E6C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"62a934c0"}
 ---

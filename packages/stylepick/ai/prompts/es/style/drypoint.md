@@ -4,8 +4,6 @@ dimension: style
 name: "Punta seca"
 summary: "Líneas rayadas y escasas suavizadas por una rebaba aterciopelada, oscuros ricos y difusos y una fina película de tono de plancha limpiada en las luces."
 swatch: ["#F5F2EA", "#1A1918", "#4E4A45", "#B9B2A6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"732683f8"}
 ---

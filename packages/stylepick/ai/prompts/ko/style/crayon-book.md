@@ -4,8 +4,6 @@ dimension: style
 name: "크레용 그림책"
 summary: "색연필과 왁스 크레용으로 그린 그림책이에요. 따뜻한 색, 소박한 형태와 곳곳에 드러나는 종이결을 사용해요."
 swatch: ["#FFF8EC", "#F2A541", "#E2574C", "#5BA4CF", "#7CB563"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"78a33885"}
 ---

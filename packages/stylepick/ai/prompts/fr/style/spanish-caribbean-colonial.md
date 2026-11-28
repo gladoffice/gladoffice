@@ -4,8 +4,6 @@ dimension: style
 name: "Vieilles villes de la Caraïbe hispanique"
 summary: "Façades en stuc à un étage aux pastels écaillés, arcades en plein cintre, hautes portes de bois et balcons de fer forgé."
 swatch: ["#9CC3D5", "#F2D16B", "#E8A0A8", "#F3EEE4", "#5C4A3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4fd98ea3"}
 ---

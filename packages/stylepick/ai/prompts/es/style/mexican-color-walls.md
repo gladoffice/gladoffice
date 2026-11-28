@@ -4,8 +4,6 @@ dimension: style
 name: "Arquitectura emocional mexicana"
 summary: "Muros altos de estuco casi vacíos alrededor de patios cerrados, planos saturados rosas, ocres y violetas, aberturas controladas y sombras profundas."
 swatch: ["#E5527A", "#D99A3E", "#6B4FA0", "#B5523B", "#EDE6DA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"26311617"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Boceto de storyboard"
 summary: "Secuencias de viñetas trazadas con regla y dibujadas rápidamente a lápiz y marcador gris, con perspectiva marcada y flechas para los movimientos de cámara."
 swatch: ["#FFFFFF", "#2B2B2B", "#9E9E9E", "#C9C9C9", "#D2453A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7bc34c42"}
 ---

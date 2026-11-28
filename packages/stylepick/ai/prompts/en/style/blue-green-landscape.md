@@ -4,8 +4,6 @@ dimension: style
 name: "Blue-green landscape"
 summary: "Crisply outlined mountains filled with azurite and malachite on warm silk, gold ridge lines and bands of white cloud."
 swatch: ["#2E6E8E", "#3F8E6A", "#C9A24A", "#E7DCC4", "#7A5A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

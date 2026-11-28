@@ -4,8 +4,6 @@ dimension: style
 name: "Intérieur de maison harari"
 summary: "Des pièces blanchies à la chaux, banquettes en gradins et niches, murs couverts de vanneries colorées et d’assiettes émaillées."
 swatch: ["#F4F1EA", "#C8242F", "#E8A33D", "#2A7F62", "#2D4E8A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4047f502"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "老钱风"
 summary: "老钱式的克制：奶油白、驼色和藏青，羊绒、亚麻、护墙板，若有若无的马术航海元素。"
 swatch: ["#F3EDE3", "#D9C9AE", "#B08A5E", "#1F2A44", "#5A4332"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ea167628"}
 ---

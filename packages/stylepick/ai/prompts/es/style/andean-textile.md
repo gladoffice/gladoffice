@@ -4,8 +4,6 @@ dimension: style
 name: "Textil andino"
 summary: "Tejido de lana de efecto de urdimbre con rombos escalonados y zigzags en bandas de rojo cochinilla, amarillo, azul y verde."
 swatch: ["#B3202A", "#F2B01E", "#1F3B73", "#2E8B57", "#1C1A18"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d6d1efe6"}
 ---

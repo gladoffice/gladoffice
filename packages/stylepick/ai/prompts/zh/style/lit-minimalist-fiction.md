@@ -4,8 +4,6 @@ dimension: style
 name: "极简主义小说"
 summary: "平常的厨房和停车场，平光的白天，画面里没有多余的东西。"
 swatch: ["#ECEAE4", "#5B6066", "#A9B0B5", "#C7A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1a1e7a4e"}
 ---

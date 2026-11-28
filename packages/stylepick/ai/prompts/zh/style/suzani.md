@@ -4,8 +4,6 @@ dimension: style
 name: "苏扎尼刺绣"
 summary: "本色棉布上的大圆盘团花和盛开花朵，丝线绣出红、粉、绿和深蓝。"
 swatch: ["#F1E6CF", "#C0272D", "#E07A8B", "#3E7D4F", "#1F2C5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d62ba81d"}
 ---

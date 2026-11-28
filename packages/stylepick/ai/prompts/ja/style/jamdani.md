@@ -4,8 +4,6 @@ dimension: style
 name: "ジャムダニ・モスリン"
 summary: "透ける手織りモスリンに織り込んだ小花と斜めの蔓。白、灰色、淡い藍色の半透明な地に浮かぶ模様。"
 swatch: ["#F2F0EA", "#C9CED6", "#3F4D73", "#B9A06A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dc7d9a7e"}
 ---

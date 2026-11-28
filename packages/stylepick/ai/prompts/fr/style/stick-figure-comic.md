@@ -4,8 +4,6 @@ dimension: style
 name: "BD de bonshommes allumettes"
 summary: "Bonshommes à tête ronde et trait fin dans des cases carrées, bulles tremblantes, flèches de tableau blanc : une blague en un minimum de traits."
 swatch: ["#FFFFFF", "#111111", "#E0362C", "#2A6FDB", "#E9E9E9"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"7e4e3db5"}
 ---

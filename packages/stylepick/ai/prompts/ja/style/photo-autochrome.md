@@ -4,8 +4,6 @@ dimension: style
 name: "オートクローム"
 summary: "初期のガラス乾板カラー写真です。染めた微粒子で柔らかなパステル色を作り、低コントラストで夢のように見せます。"
 swatch: ["#C9B9A0", "#8C9A6A", "#B67C7E", "#6E6488", "#3B3530"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2d5cbe10"}
 ---

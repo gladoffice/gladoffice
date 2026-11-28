@@ -4,8 +4,6 @@ dimension: style
 name: "レイジコミック風"
 summary: "お絵かきソフトで描いたような粗いリアクション顔を、太くて震える黒線と平らなグレーの影、傾いたコマで描き、最後は1つの大げさな顔で締めます。"
 swatch: ["#FFFFFF", "#111111", "#BDBDBD", "#E53935", "#F5F5F5"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"febc15de"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "사이버 보안"
 summary: "짙은 네이비 바탕, 차가운 파랑과 경고색 하나, 네트워크 도식을 쓰고 일러스트보다 데이터에 더 많은 공간을 줘요."
 swatch: ["#0A1628", "#13294B", "#2E6BE6", "#E8EDF4", "#F2B134"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"03d9b4d8"}
 ---

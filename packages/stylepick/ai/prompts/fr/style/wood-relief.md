@@ -4,8 +4,6 @@ dimension: style
 name: "Bas-relief en bois"
 summary: "Un bas-relief taillé dans un bois chaud, aux facettes de gouge visibles, au fil apparent et aux formes à peine saillantes."
 swatch: ["#E2C9A6", "#B3875A", "#7A5233", "#3F2A1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2e519c02"}
 ---

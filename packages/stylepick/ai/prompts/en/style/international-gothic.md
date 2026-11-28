@@ -4,8 +4,6 @@ dimension: style
 name: "International Gothic"
 summary: "Courtly calendar-page landscapes: turreted castles, patterned fields, ultramarine skies and punched gold, fine in every detail."
 swatch: ["#1E3C8C", "#C9A13B", "#B0302E", "#5E7A3A", "#F2E8D0"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

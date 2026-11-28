@@ -4,8 +4,6 @@ dimension: style
 name: "Sticker mème à visage rond"
 summary: "Un contour de tête de panda dessiné, avec un visage humain inventé quasi photographique collé dedans, très exagéré, en noir et blanc avec un rouge bon marché."
 swatch: ["#FFFFFF", "#111111", "#FF3B30", "#FFD60A", "#8E8E93"]
-winsBack: [basic-shape-clipart, emoji-icons]
-finish: [matte]
 tier: short
 source: {"prompt":"218ea4da"}
 ---

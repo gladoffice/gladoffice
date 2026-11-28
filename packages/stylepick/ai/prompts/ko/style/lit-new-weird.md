@@ -4,8 +4,6 @@ dimension: style
 name: "뉴 위어드"
 summary: "건물과 살아 있는 조직이 함께 자란 거대한 도시를 촘촘한 잉크 선과 병색 짙은 담채로 그려요."
 swatch: ["#2A2620", "#6B7A4A", "#C9C2A8", "#8E3B3B", "#4E5B66"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f05b8e3"}
 ---

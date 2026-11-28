@@ -4,8 +4,6 @@ dimension: style
 name: "Wire toy vehicles"
 summary: "Bent wire drawing vehicles in the air: open frames, bottle-cap wheels, long steering rods and coloured plastic wrapped on the joints."
 swatch: ["#9EA3A8", "#5B6066", "#D93A2B", "#2C6FB7", "#F2C12E"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

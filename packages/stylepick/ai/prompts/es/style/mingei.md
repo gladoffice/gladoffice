@@ -4,8 +4,6 @@ dimension: style
 name: "Artesanía popular mingei"
 summary: "Gres, tela índigo y madera humildes y hechos a mano, con huellas visibles del trabajo manual, bajo la luz suave de una ventana lateral."
 swatch: ["#EDE4D3", "#2C3E5C", "#8B5A3C", "#C9B48A", "#3B3B36"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"982b6bc1"}
 ---

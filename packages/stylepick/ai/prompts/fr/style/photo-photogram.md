@@ -4,8 +4,6 @@ dimension: style
 name: "Photogramme"
 summary: "Un tirage sans appareil : des objets posés sur le papier photo laissent des silhouettes blanches et grises sur un noir profond."
 swatch: ["#141414", "#F2F0EA", "#9A9894", "#4A4947"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"98b03cc9"}
 ---

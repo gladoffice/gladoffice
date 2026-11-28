@@ -4,8 +4,6 @@ dimension: style
 name: "Découpage alpin"
 summary: "Une seule feuille de papier noir découpée en scène alpine symétrique : arbres, cœurs, rinceaux et animaux en file sur carton blanc."
 swatch: ["#111111", "#FAF7F0", "#E8E1D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b069893d"}
 ---

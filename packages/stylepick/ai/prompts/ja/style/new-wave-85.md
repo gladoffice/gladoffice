@@ -4,8 +4,6 @@ dimension: style
 name: "85ニューウェーブの理性絵画"
 summary: "1980年代半ばの中国前衛美術の一潮流です。冷たい青灰色の理性的な絵画で、空の平原、彫刻的な形、哲学的な静けさを表します。"
 swatch: ["#8C9BAA", "#4E5D6C", "#C9CDD2", "#2B3138", "#B8A88A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6b09827d"}
 ---

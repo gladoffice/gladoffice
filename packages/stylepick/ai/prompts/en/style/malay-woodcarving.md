@@ -4,8 +4,6 @@ dimension: style
 name: "Malay woodcarving"
 summary: "Pierced hardwood panels of continuous curling vines and leaves, light passing through the openwork."
 swatch: ["#6B3F22", "#A86F3D", "#E9D9BC", "#2B1A10"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

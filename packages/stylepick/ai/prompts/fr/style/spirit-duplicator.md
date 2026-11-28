@@ -4,8 +4,6 @@ dimension: style
 name: "Duplicateur à alcool"
 summary: "Des traits violets doux sur un papier blanc bon marché, flous et pâlissant inégalement d’un bord à l’autre, comme un vieux polycopié d’école."
 swatch: ["#F7F6F2", "#5B3E8E", "#8F7BB8", "#C9BFDD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"76337369"}
 ---

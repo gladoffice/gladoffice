@@ -4,8 +4,6 @@ dimension: style
 name: "Batik javanés"
 summary: "Algodón de reserva a la cera dibujado con una herramienta de boquilla fina: bandas diagonales parang y flores pequeñas en índigo, marrón soga y crema."
 swatch: ["#F0E6D2", "#1F2E4D", "#7A4A26", "#B98A55", "#2B1D14"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f1c3d3a0"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "黑丝绒画"
 summary: "在黑丝绒上画出饱和的颜色，布料本身的深黑就是背景和阴影。"
 swatch: ["#0B0A0C", "#E8462E", "#F2B33D", "#2FA39A", "#F4EDE0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"874361b8"}
 ---

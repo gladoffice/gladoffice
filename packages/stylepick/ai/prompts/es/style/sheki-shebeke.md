@@ -4,8 +4,6 @@ dimension: style
 name: "Vidrio en celosía shebeke"
 summary: "Celosía estrellada de madera oscura rellena de pequeños vidrios de colores que proyectan luz con patrones."
 swatch: ["#5A3A22", "#C8322F", "#2A5DA8", "#3E8F4E", "#E8B83A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"83462aa2"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "청록산수"
 summary: "따뜻한 빛깔의 비단 위에 윤곽이 또렷한 산을 석청과 석록으로 채우고 금빛 능선과 띠처럼 흐르는 흰 구름을 더해요."
 swatch: ["#2E6E8E", "#3F8E6A", "#C9A24A", "#E7DCC4", "#7A5A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"059245d4"}
 ---

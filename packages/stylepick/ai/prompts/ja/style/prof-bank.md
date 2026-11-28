@@ -4,8 +4,6 @@ dimension: style
 name: "銀行"
 summary: "安定感のある濃い青か深緑、堅実な書体、石とガラスの静けさで、お金の安心感を伝えます。"
 swatch: ["#F5F3EE", "#14365C", "#1F4D3A", "#5C6670", "#C9B47C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ca243c46"}
 ---

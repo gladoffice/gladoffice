@@ -4,8 +4,6 @@ dimension: style
 name: "Deconstructivist architecture"
 summary: "Fractured planes and shard volumes colliding at unstable angles, in brushed steel, zinc and white plaster."
 swatch: ["#B8BCC0", "#5E6469", "#E9E7E2", "#1F2326", "#B3462C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

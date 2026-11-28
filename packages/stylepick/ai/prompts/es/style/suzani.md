@@ -4,8 +4,6 @@ dimension: style
 name: "Bordado suzani"
 summary: "Grandes discos solares y flores abiertas bordados en seda sobre algodón sin teñir, en rojo, rosa, verde y azul oscuro."
 swatch: ["#F1E6CF", "#C0272D", "#E07A8B", "#3E7D4F", "#1F2C5C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d62ba81d"}
 ---

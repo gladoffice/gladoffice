@@ -4,8 +4,6 @@ dimension: style
 name: "影絵芝居"
 summary: "模様を透かし彫りした半透明の染め革の人形を、暖かく光る幕の後ろから照らす表現。"
 swatch: ["#1A0F0A", "#F2B25C", "#B23A25", "#2E6B5A", "#E8D7A8"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"c2c36bba"}
 ---

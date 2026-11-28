@@ -4,8 +4,6 @@ dimension: style
 name: "Aquatint"
 summary: "Flat tonal areas of fine granular texture etched in steps from pale grey to black, like ink washes printed from a metal plate."
 swatch: ["#F1EADB", "#1E1B18", "#5B5650", "#A39C90", "#7A5C3E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

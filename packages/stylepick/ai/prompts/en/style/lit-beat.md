@@ -4,8 +4,6 @@ dimension: style
 name: "Beat Generation"
 summary: "Grainy black-and-white snapshots of the road and the late-night club, typewriter pages and restless, unfinished energy."
 swatch: ["#EDE8DD", "#1C1C1C", "#6E6A63", "#A8402E", "#C9A15B"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

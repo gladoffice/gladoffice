@@ -4,8 +4,6 @@ dimension: style
 name: "クロボのガラスビーズ"
 summary: "再生ガラスのビーズ。微粉から作る不透明な粒と大きな破片から作る半透明の粒に、点、縞、螺旋を描き、不揃いな列につなぐ表現。"
 swatch: ["#F2C53D", "#2A8C82", "#D64C3B", "#F4EEE2", "#2C3E7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"55ce6aa0"}
 ---

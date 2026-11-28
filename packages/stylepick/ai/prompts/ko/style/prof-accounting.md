@@ -4,8 +4,6 @@ dimension: style
 name: "회계"
 summary: "중립적인 회색, 신뢰감을 주는 한 가지 색, 표의 정밀함으로 이미 두 번 검토한 듯한 페이지를 만들어요."
 swatch: ["#F7F7F5", "#2E3A46", "#8A939B", "#1F6E5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7771fcf8"}
 ---

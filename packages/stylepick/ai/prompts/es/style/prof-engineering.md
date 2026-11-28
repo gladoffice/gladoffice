@@ -4,8 +4,6 @@ dimension: style
 name: "Ingeniería y fabricación"
 summary: "Grises acero, un acento amarillo o naranja de seguridad y dibujos técnicos que muestran cómo se construyen las cosas."
 swatch: ["#EEF0F2", "#2F3A44", "#7D8790", "#F2A900", "#1C2228"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dbc90c6f"}
 ---

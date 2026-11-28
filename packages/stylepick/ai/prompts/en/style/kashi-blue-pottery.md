@@ -4,8 +4,6 @@ dimension: style
 name: "South Asian blue pottery"
 summary: "Cobalt and turquoise floral arabesques brushed on a white ground under a clear glossy glaze, on tiles and rounded vases."
 swatch: ["#F6F3EC", "#1D3F8F", "#2BA3B5", "#7FB8D6", "#3B6E3A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

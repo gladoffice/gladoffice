@@ -4,8 +4,6 @@ dimension: style
 name: "Niello silverware"
 summary: "Bright silver scrolls standing out of a fused glossy black ground, engraved and polished to a crisp contrast."
 swatch: ["#141414", "#C9CCD1", "#8E9298", "#D9B45A"]
-winsBack: []
-finish: [metallic]
 tier: short
 ---
 

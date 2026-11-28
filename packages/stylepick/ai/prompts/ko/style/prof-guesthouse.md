@@ -4,8 +4,6 @@ dimension: style
 name: "게스트하우스"
 summary: "장소에서 가져온 흙빛 색상, 자연광으로 촬영한 각 객실, 손으로 그린 지도, 호스트의 짧은 편지."
 swatch: ["#F2ECE2", "#A9714B", "#6E7F5C", "#3A342E", "#D9C3A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1262c645"}
 ---

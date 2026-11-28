@@ -4,8 +4,6 @@ dimension: style
 name: "キューバの映画ポスター"
 summary: "少数の平坦なインク色で刷ったポスターです。意外な視覚的比喩1つと、大胆に単純化した形で構成します。"
 swatch: ["#E63946", "#F1FAEE", "#1D3557", "#F4A261", "#111111"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5c12e457"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "전성기 르네상스"
 summary: "차분한 피라미드형 균형, 일점 투시, 부드러운 스푸마토 입체 표현과 멀리 흐려지는 청회색 풍경."
 swatch: ["#8A6A44", "#C9A878", "#3E5A7A", "#6F7A4E", "#E6D7B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"598452f9"}
 ---

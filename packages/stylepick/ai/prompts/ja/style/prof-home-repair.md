@@ -4,8 +4,6 @@ dimension: style
 name: "住宅修理"
 summary: "安全色のオレンジとチャコール、頑丈なスラブセリフの見出し、実際の仕事の飾らない写真。サービスと電話番号は常に手近に置きます。"
 swatch: ["#F5F3EF", "#F26B1D", "#2F3337", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9d0d9657"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Beaux-Arts architecture"
 summary: "Symmetrical limestone grandeur: a central arch, paired columns, carved garlands and a green copper mansard roof."
 swatch: ["#E8DCC4", "#B9A27E", "#5E8C7A", "#3A3A36", "#C9A44C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

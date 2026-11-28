@@ -4,8 +4,6 @@ dimension: style
 name: "研究機関"
 summary: "余白、精密なサンセリフ、実際の科学画像とグラフ。色は装飾ではなくデータとして使用。"
 swatch: ["#FFFFFF", "#1B2733", "#2A7FBA", "#D8DEE4", "#E07A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b439b5a2"}
 ---

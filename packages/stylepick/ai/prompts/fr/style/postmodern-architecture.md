@@ -4,8 +4,6 @@ dimension: style
 name: "Architecture postmoderne"
 summary: "Des éléments classiques aplatis et agrandis : frontons découpés, colonnes géantes et clés d’arc en stuc rose, menthe et terre cuite."
 swatch: ["#F2B5A7", "#9BD3C2", "#C8643B", "#F4EBD9", "#3D5A80"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f4c3f446"}
 ---

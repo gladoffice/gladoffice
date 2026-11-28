@@ -4,8 +4,6 @@ dimension: style
 name: "Tejido de punto"
 summary: "El motivo trabajado con puntos visibles: lana gruesa, filas de punto jersey en V y colores suaves de lana."
 swatch: ["#EFE7DA", "#A63D40", "#3D5A6C", "#D8B26E", "#7C8B6F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7612cd40"}
 ---

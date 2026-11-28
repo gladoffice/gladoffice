@@ -4,8 +4,6 @@ dimension: style
 name: "迪斯科"
 summary: "七十年代夜店的闪光：镜面球把光斑洒在镀铬、金银丝布料和发光地砖上。"
 swatch: ["#2A0F3D", "#E0457B", "#F28C28", "#E8C35A", "#C9CCD6"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"34e59b2c"}
 ---

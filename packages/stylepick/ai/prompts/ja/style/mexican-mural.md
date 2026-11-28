@@ -4,8 +4,6 @@ dimension: style
 name: "メキシコ壁画運動"
 summary: "記念碑的な丸い形、暖かなアースカラー、壁画の大きな尺度を使います。"
 swatch: ["#EED9B7", "#3A2A1C", "#B4482A", "#2F6B5E", "#D9963A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"9aeef834"}
 ---

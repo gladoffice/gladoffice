@@ -4,8 +4,6 @@ dimension: style
 name: "巴西现代主义"
 summary: "膨胀圆润的热带形体，粉、橙、天蓝与绿：巨大的仙人掌、香蕉叶和梦境般平坦的大地。"
 swatch: ["#F08A9A", "#F28C28", "#3FA7D6", "#4F9A4A", "#F6E3C4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d66f3345"}
 ---

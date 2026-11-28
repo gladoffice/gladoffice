@@ -4,8 +4,6 @@ dimension: style
 name: "아이티 소박파 회화"
 summary: "빽빽한 열대 시장과 풍경을 채도 높은 평면색으로 그리고, 잎과 과일, 지붕을 하나씩 묘사해요."
 swatch: ["#2E7D32", "#FBC02D", "#E53935", "#1E88E5", "#F57C00"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aefb7312"}
 ---

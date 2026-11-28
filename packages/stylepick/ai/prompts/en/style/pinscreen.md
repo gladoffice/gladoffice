@@ -4,8 +4,6 @@ dimension: style
 name: "Pinscreen animation"
 summary: "Images built from the shadows of thousands of pins under side light: grainy greys, velvety blacks, a dreamlike monochrome."
 swatch: ["#F2F0EB", "#B8B5AE", "#6E6B66", "#2E2C2A", "#121110"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

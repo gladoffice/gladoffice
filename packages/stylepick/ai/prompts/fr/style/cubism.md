@@ -4,8 +4,6 @@ dimension: style
 name: "Cubisme"
 summary: "Des objets décomposés en facettes qui se chevauchent, vus de plusieurs angles à la fois, en ocres et gris assourdis."
 swatch: ["#E9E1D0", "#2E2A26", "#A47E4E", "#7D7A70", "#5B6E6A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"ee7d68bb"}
 ---

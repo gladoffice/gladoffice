@@ -4,8 +4,6 @@ dimension: style
 name: "네오안데스 촐레트 건축"
 summary: "거울 유리와 크롬으로 된 좁은 다층 정면 위에 애시드 그린, 푸크시아, 주황, 금색의 계단식 안데스 기하학을 겹쳐요."
 swatch: ["#7ED321", "#E0218A", "#F28C1E", "#D4AF37", "#1D1D2C"]
-winsBack: []
-finish: [matte, chrome]
 tier: short
 source: {"prompt":"a7805ec6"}
 ---

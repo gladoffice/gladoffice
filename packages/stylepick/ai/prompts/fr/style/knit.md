@@ -4,8 +4,6 @@ dimension: style
 name: "Tricot"
 summary: "Le sujet tricoté en mailles visibles : grosse laine, rangs de jersey en V et couleurs douces de laine."
 swatch: ["#EFE7DA", "#A63D40", "#3D5A6C", "#D8B26E", "#7C8B6F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7612cd40"}
 ---

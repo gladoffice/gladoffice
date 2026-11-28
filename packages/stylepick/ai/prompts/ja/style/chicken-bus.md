@@ -4,8 +4,6 @@ dimension: style
 name: "中米のチキンバス"
 summary: "引退したスクールバスに光沢のある縞、流線、星を塗り、磨いたクロームのグリルとルーフラックを付けます。"
 swatch: ["#E32B2B", "#F7C52A", "#1E63C6", "#2DA44E", "#C9CED6"]
-winsBack: []
-finish: [matte, chrome]
 tier: short
 source: {"prompt":"4df27201"}
 ---

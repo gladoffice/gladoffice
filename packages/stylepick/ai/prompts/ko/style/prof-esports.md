@@ -4,8 +4,6 @@ dimension: style
 name: "e스포츠"
 summary: "팀 컬러를 중심으로 한 각진 형태, 검정 위의 네온 포인트, 공격적인 압축 서체."
 swatch: ["#07080C", "#16181F", "#FF2E63", "#F5F5F5", "#FFD23F"]
-winsBack: [glow]
-finish: [matte, fluorescent]
 tier: short
 source: {"prompt":"c931eae4"}
 ---

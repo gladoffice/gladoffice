@@ -4,8 +4,6 @@ dimension: style
 name: "テズヒップの装飾写本"
 summary: "金とラピスブルーの枠に、割れた葉と花の渦巻く唐草を配し、静かなクリーム色の面を囲みます。"
 swatch: ["#C9A044", "#1F3F8A", "#F3E9D2", "#2A2A2A", "#B5463A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"29f6a66d"}
 ---

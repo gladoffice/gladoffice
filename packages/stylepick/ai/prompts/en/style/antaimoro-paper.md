@@ -4,8 +4,6 @@ dimension: style
 name: "Antaimoro flower paper"
 summary: "Handmade bark-fibre paper with dried flowers and leaves pressed into the sheet, deckle edges, cream and faded petal colours."
 swatch: ["#F2E8D2", "#E0CDA4", "#C98B5A", "#9C6B8E", "#7C8B4E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

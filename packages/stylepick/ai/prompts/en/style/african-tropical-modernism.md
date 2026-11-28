@@ -4,8 +4,6 @@ dimension: style
 name: "African tropical modernism"
 summary: "Concrete buildings before and after independence, with deep sun-screen grids, breeze-block walls and wide overhangs under hard tropical light."
 swatch: ["#E9E4DA", "#9C9A94", "#B8562F", "#5C9BC4", "#2F3A33"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

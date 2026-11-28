@@ -4,8 +4,6 @@ dimension: style
 name: "남아시아 팝 그래픽"
 summary: "길가의 키치를 재구성한 현대 남아시아 그래픽이에요. 핫핑크, 사프란색, 청록색, 망점 콜라주와 간판 화가식 프레임을 사용해요."
 swatch: ["#FF2E88", "#FF9F1C", "#1FB5A8", "#7BC043", "#1A1A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d60ffada"}
 ---

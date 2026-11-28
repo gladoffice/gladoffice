@@ -4,8 +4,6 @@ dimension: style
 name: "クロワゾニスムと総合主義"
 summary: "七宝や鉛線入りステンドグラスのように、彩度の高い平坦な色面を太い暗色の輪郭で囲みます。"
 swatch: ["#1F1F2A", "#D9A23B", "#2E4FA0", "#3E7B4E", "#C2452F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f7c1a614"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "크립티드코어"
 summary: "안개 낀 숲의 흐릿한 야생동물 카메라 화면, 나무 사이의 모호한 형체, 길가 야영장의 키치를 결합해요."
 swatch: ["#1E2A22", "#3F5240", "#7C8A6A", "#C77A3A", "#D9D3C0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3f852d7a"}
 ---

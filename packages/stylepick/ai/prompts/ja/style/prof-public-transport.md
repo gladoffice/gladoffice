@@ -4,8 +4,6 @@ dimension: style
 name: "公共交通"
 summary: "45度の路線図、路線ごとの鮮やかな1色、丸い乗換マーク、タイル壁のピクトグラム標識。"
 swatch: ["#FFFFFF", "#1A1A1A", "#E3242B", "#0072BC", "#FFD100"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2147cc51"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "치과"
 summary: "흰색과 옅은 민트, 둥근 산세리프, 자연광의 차분한 진료실 사진으로 긴장한 환자를 편안하게 해요."
 swatch: ["#F8FBFA", "#8FD3C6", "#2E5E66", "#DDE6EA"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d26a8bd7"}
 ---

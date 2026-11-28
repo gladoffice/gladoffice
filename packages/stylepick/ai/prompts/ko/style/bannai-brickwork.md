@@ -4,8 +4,6 @@ dimension: style
 name: "반나이 유약 벽돌 장식"
 summary: "담황갈색 벽돌 벽에 청록과 파란 유약 벽돌을 넣어 벽돌 줄을 따라 큰 계단형 회문과 마름모를 만들어요."
 swatch: ["#C9A77C", "#1FA3A8", "#1D3B78", "#F1E7D3", "#8A6A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"44dc2814"}
 ---

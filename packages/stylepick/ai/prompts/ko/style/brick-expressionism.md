@@ -4,8 +4,6 @@ dimension: style
 name: "벽돌 표현주의"
 summary: "낮게 깔린 북방 하늘 아래 어두운 클링커 벽돌을 물결, 지그재그, 계단식 띠, 둥근 모서리 탑으로 조각하듯 쌓아요."
 swatch: ["#4A2C2A", "#7A3B2E", "#B5652D", "#C9A46A", "#2F3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4f5dd080"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "잠다니 모슬린"
 summary: "반투명한 흰색, 회색, 옅은 쪽빛 바탕 위에 작은 꽃과 사선 덩굴을 짜 넣어 떠 있는 듯한 얇은 손직조 모슬린."
 swatch: ["#F2F0EA", "#C9CED6", "#3F4D73", "#B9A06A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"dc7d9a7e"}
 ---

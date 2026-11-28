@@ -4,8 +4,6 @@ dimension: style
 name: "Aprendizaje en línea"
 summary: "Interfaces limpias, elementos visuales de progreso e ilustraciones planas y alegres que hacen evidente la siguiente lección."
 swatch: ["#FFFFFF", "#F5F7FA", "#1D2B53", "#2BB673", "#FFB547"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c7262a9c"}
 ---

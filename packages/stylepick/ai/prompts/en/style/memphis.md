@@ -4,8 +4,6 @@ dimension: style
 name: "Memphis"
 summary: "Squiggles, confetti dots, terrazzo and clashing pastels and primaries on playful geometric objects."
 swatch: ["#FFF7EC", "#1B1B1B", "#FF5C8A", "#3DB6F2", "#FFD23F"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: full
 ---
 

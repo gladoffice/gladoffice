@@ -4,8 +4,6 @@ dimension: style
 name: "Platería rioplatense"
 summary: "Plata cincelada y repujada en mates, monedas de cinturón, vainas y estribos, con densas volutas de acanto y pequeños acentos dorados."
 swatch: ["#C9CCCF", "#8A8F94", "#C9A245", "#3A2A1E", "#1C1A17"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"838b2b3e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "킨츠기"
 summary: "어두운 무광 도자기의 실제 균열을 도톰한 금빛 옻칠로 수선하고 낮은 빛에서 가까이 보여주는 표현."
 swatch: ["#2E2B28", "#C8A24A", "#6E2A22", "#8B857C"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"12a5ed72"}
 ---

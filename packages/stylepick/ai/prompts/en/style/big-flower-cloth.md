@@ -4,8 +4,6 @@ dimension: style
 name: "Big-flower cotton print"
 summary: "Oversized peonies printed flat on saturated red, green or blue cotton: the bold country fabric of quilts and curtains."
 swatch: ["#C8102E", "#1E7B4F", "#F28DB2", "#FFFFFF", "#1D4E9E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

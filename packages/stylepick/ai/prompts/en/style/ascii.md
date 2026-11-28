@@ -4,8 +4,6 @@ dimension: style
 name: "ASCII art"
 summary: "The scene drawn with monospaced characters on a dark screen, the density of the glyphs standing in for tone."
 swatch: ["#0C0F0C", "#33FF66", "#1E8F3E", "#FFB000"]
-winsBack: [mono-costume]
-finish: [matte]
 tier: short
 ---
 

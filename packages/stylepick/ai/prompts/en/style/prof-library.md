@@ -4,8 +4,6 @@ dimension: style
 name: "Public library"
 summary: "Daylit reading rooms, call-number labels, catalogue drawers and colour-coded zones: a free public room for everyone."
 swatch: ["#F6F2E9", "#2B3A55", "#E4572E", "#7FB069", "#C9B79C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

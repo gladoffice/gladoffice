@@ -4,8 +4,6 @@ dimension: style
 name: "알라 키이즈 펠트"
 summary: "두껍게 압착한 양모 펠트에 색양모를 함께 펠팅해 윤곽이 흐리고 가장자리가 부드러운 나선과 뿔 덩굴무늬를 만들어요."
 swatch: ["#F0E6D2", "#A8322D", "#D9A23A", "#6B4A32", "#2F3A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"903700d2"}
 ---

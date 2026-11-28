@@ -4,8 +4,6 @@ dimension: style
 name: "아프로퓨처리즘 미술"
 summary: "우주 하늘 아래 상상 속 건축을 놓고 직물에서 가져온 기하학을 구리와 금으로 표현해 감싸요."
 swatch: ["#14121F", "#C99A3B", "#2E6E8E", "#B4472C", "#7A4FA3"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"12be1179"}
 ---

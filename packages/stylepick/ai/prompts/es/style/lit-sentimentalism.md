@@ -4,8 +4,6 @@ dimension: style
 name: "Sentimentalismo"
 summary: "Una carta sin sellar, una flor prensada y sauces sobre una urna de jardín, impresos en un suave punteado pastel."
 swatch: ["#F3EBDD", "#E3C7C2", "#A9B59B", "#9DB0C4", "#6E5848"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c154fb79"}
 ---

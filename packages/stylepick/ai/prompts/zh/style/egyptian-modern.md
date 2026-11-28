@@ -4,8 +4,6 @@ dimension: style
 name: "埃及当代平面"
 summary: "开罗街头的手绘招牌和褪色的老电影海报色，日晒后的松石绿、赭黄和砖红。"
 swatch: ["#2FA4A9", "#D9A23A", "#C8462C", "#F1E4C8", "#1D1D1D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"30c305cf"}
 ---

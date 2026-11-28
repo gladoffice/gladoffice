@@ -4,8 +4,6 @@ dimension: style
 name: "순수주의"
 summary: "기계처럼 정갈한 정물. 탁한 테라코타, 회색, 크림색, 파랑의 평면 실루엣으로 맞물린 병과 잔."
 swatch: ["#C46A4A", "#8C8C88", "#EFE6D4", "#8FA7B8", "#3A3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7f35c696"}
 ---

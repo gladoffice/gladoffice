@@ -4,8 +4,6 @@ dimension: style
 name: "セルアニメーション"
 summary: "1990年代のセル画の1コマです。明瞭な墨線、単色の硬い影を添えた平塗り、手描きの背景で構成します。"
 swatch: ["#8EC5E8", "#F4E3C9", "#7D7AA8", "#2A2A2A", "#D9473C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"518ba718"}
 ---

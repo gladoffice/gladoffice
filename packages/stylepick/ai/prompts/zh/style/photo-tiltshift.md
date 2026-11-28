@@ -4,8 +4,6 @@ dimension: style
 name: "移轴微缩"
 summary: "从高处俯视真实场景，一条窄清晰带加大片虚化，看起来像玩具模型。"
 swatch: ["#5FA8D3", "#F2C14E", "#E2574C", "#7DBB5A", "#EDEAE3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"041051e1"}
 ---

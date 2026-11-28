@@ -4,8 +4,6 @@ dimension: style
 name: "꿈결 같은 수중 풍경"
 summary: "청록에서 짙은 파랑으로 겹치는 물빛, 일렁이는 집광 무늬, 떠다니는 입자, 위에서 내려오는 부드러운 빛줄기로 표현해요."
 swatch: ["#0B2A4A", "#0F5E7A", "#2FA3A8", "#9FDCD6", "#E8F4EF"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"d177b1a0"}
 ---

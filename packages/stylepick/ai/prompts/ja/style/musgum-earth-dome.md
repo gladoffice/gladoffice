@@ -4,8 +4,6 @@ dimension: style
 name: "ムスグムの土のドーム"
 summary: "高い殻状の土の家を逆V字の隆起したリブが覆い、均一で明るい光の下に淡い黄土色を見せます。"
 swatch: ["#D8B07A", "#B07A45", "#EFE3CC", "#7FA7C9"]
-winsBack: [asymmetry-first]
-finish: [matte]
 tier: short
 source: {"prompt":"3b39a3de"}
 ---

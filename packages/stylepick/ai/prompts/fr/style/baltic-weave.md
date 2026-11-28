@@ -4,8 +4,6 @@ dimension: style
 name: "Tissage balte"
 summary: "Fins signes géométriques rouges tissés dans le lin blanc : losanges, étoiles à huit branches et soleils en bandes étroites."
 swatch: ["#F2EEE4", "#B22A2A", "#7A1F1F", "#D8CDB8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e7f2c417"}
 ---

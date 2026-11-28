@@ -4,8 +4,6 @@ dimension: style
 name: "Papel recortado rojo chino"
 summary: "Una hoja de papel rojo recortada en un motivo popular simétrico de líneas finas conectadas, colocada plana sobre un fondo claro."
 swatch: ["#F5EFE3", "#C8102E", "#8E0E1F", "#1F1A17"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"193daee6"}
 ---

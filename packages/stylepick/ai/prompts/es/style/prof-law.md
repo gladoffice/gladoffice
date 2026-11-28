@@ -4,8 +4,6 @@ dimension: style
 name: "Despacho de abogados"
 summary: "Azul marino profundo y gris carbón, tipografía serif contenida y márgenes amplios que transmiten cuidado y fiabilidad."
 swatch: ["#F6F4EF", "#1F2A44", "#4A4F57", "#B8A67E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f86be3b9"}
 ---

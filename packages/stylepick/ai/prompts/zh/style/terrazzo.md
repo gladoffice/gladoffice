@@ -4,8 +4,6 @@ dimension: style
 name: "水磨石"
 summary: "抛光的水泥地面撒满有棱角的石子和玻璃碎粒，用铜条分格。"
 swatch: ["#EEE9E1", "#D9826B", "#2F5D62", "#E8C27A", "#8E8A84"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"db10f0e7"}
 ---

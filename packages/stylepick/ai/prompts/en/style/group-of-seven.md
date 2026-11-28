@@ -4,8 +4,6 @@ dimension: style
 name: "Group of Seven"
 summary: "Northern wilderness in bold simplified rhythms: wind-bent pines, banded lakes, thick strokes in autumn red, gold and deep green."
 swatch: ["#C2452D", "#E2A93B", "#2F5D4E", "#3D6E9E", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

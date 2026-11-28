@@ -4,8 +4,6 @@ dimension: style
 name: "江南园林"
 summary: "粉墙黛瓦，月洞门和漏窗框出假山、池塘和回廊，烟雨般的柔光。"
 swatch: ["#F1EFE9", "#4A4E52", "#7E8C7A", "#A9B8A3", "#8A5E3B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"540c7f91"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "热成像"
 summary: "伪彩热成像：冷处是靛蓝和黑，热处从橙、黄一路亮到白。"
 swatch: ["#0B0A26", "#4B1170", "#C23B4E", "#F28C28", "#FFF3B0"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"857af262"}
 ---

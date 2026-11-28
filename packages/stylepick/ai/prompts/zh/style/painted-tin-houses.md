@@ -4,8 +4,6 @@ dimension: style
 name: "瓦尔帕莱索彩漆铁皮屋"
 summary: "瓦尔帕莱索港口陡坡上层叠的波纹铁皮房，每栋一种饱和色，配阶梯、缆车和壁画。"
 swatch: ["#D23A2E", "#2753A6", "#E3B23C", "#3C8D5A", "#E9E6DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8ff2cf6"}
 ---

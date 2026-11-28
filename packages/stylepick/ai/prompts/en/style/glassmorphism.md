@@ -4,8 +4,6 @@ dimension: style
 name: "Glassmorphism"
 summary: "A few translucent frosted-glass panels floating over softly blurred colour blobs, with depth carried by what shows through."
 swatch: ["#F4F6FB", "#7FB2FF", "#FF9A8B", "#9FE3C9", "#1E2A44"]
-winsBack: [glassmorphism]
-finish: [gradient]
 tier: short
 ---
 

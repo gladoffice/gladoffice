@@ -4,8 +4,6 @@ dimension: style
 name: "Lustre hispano-mauresque"
 summary: "Plats à émail stannifère crème peints de lustre or cuivré, avec quelques touches de cobalt : feuilles de vigne, fonds pointillés, bandes concentriques."
 swatch: ["#F1E9D6", "#B07A2A", "#8A5520", "#24438A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"aee65acc"}
 ---

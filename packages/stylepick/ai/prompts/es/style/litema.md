@@ -4,8 +4,6 @@ dimension: style
 name: "Patrones murales litema"
 summary: "Paredes enlucidas con barro y peinadas a mano en surcos, chevrones y líneas de campos arados, pintadas en ocre tierra, gris y blanco."
 swatch: ["#C9A27A", "#8E6B4E", "#E9DFCF", "#7D7A73", "#A4532E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b49ab7c1"}
 ---

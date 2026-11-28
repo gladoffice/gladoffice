@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture sur soie de l’école d’Indochine"
 summary: "Lavis doux et translucides sur soie fine : verts, roses et terre pâle éteints, étangs de lotus et bambous dans une lumière calme."
 swatch: ["#D8E0C8", "#E9C9C2", "#A89A7E", "#6E8A70", "#F3EEE2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"67b989fd"}
 ---

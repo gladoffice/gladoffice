@@ -4,8 +4,6 @@ dimension: style
 name: "스핀 페인팅"
 summary: "회전하는 표면에 떨어뜨린 물감이 바깥으로 퍼지며 만드는 방사형 줄, 튐과 중심 둘레의 고리."
 swatch: ["#F6F4EF", "#E6332A", "#1E5AA8", "#F5C518", "#1C1C1C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"66e9d346"}
 ---

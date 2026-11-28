@@ -4,8 +4,6 @@ dimension: style
 name: "巴索托毛毯"
 summary: "厚羊毛毯，中央四周排着左右对称的大纹样，四道竖向细条纹，酒红、芥黄、青绿和黑。"
 swatch: ["#6E1F2B", "#D9A62E", "#1F6F6B", "#1B1B1B", "#E8DCC4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0e6d72d0"}
 ---

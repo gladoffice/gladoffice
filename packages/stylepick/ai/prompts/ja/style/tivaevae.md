@@ -4,8 +4,6 @@ dimension: style
 name: "クック諸島のティヴァエヴァエ・アップリケ"
 summary: "手縫いのキルトです。鮮やかな布を大きな対称の花やつるに切り抜き、対照的な無地の上に縫い付けます。"
 swatch: ["#D7262E", "#FFF4E0", "#F2B705", "#1F7A4D", "#E46AA5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ee5310bd"}
 ---

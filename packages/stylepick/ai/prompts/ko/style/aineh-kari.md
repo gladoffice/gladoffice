@@ -4,8 +4,6 @@ dimension: style
 name: "거울 모자이크(아이네 카리)"
 summary: "작게 자른 수천 개 거울을 흰 석고에 넣어 다면 별과 벌집 볼트를 만들고 빛을 반짝임으로 쪼개요."
 swatch: ["#F4F6F8", "#C9D3DC", "#8FA3B5", "#3E5566", "#E7D7B0"]
-winsBack: []
-finish: [chrome]
 tier: short
 source: {"prompt":"3a548acd"}
 ---

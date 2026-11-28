@@ -4,8 +4,6 @@ dimension: style
 name: "Alfombra floral moldava"
 summary: "Lana de tejido plano con grandes rosas, tulipanes y guirnaldas rojas, rosas, ocres y verdes sobre negro, dentro de una cenefa floral ancha."
 swatch: ["#1A1512", "#9E1F2B", "#D96A7A", "#C99A3A", "#4E6B35"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"22aed1c7"}
 ---

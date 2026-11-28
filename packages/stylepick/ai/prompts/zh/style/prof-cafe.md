@@ -4,8 +4,6 @@ dimension: style
 name: "咖啡馆"
 summary: "温暖的木头与陶器、亲切或手写的字体和惬意的日光，像熟客的一个早晨。"
 swatch: ["#F6EFE4", "#3E2C23", "#B07A4F", "#7E8C6A", "#E9DCC7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ac40139e"}
 ---

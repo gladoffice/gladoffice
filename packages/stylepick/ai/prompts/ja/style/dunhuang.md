@@ -4,8 +4,6 @@ dimension: style
 name: "敦煌壁画"
 summary: "ひび割れて色あせた漆喰に、鉱物顔料の緑や黄土色で流れる帯、巻く雲、蓮の唐草を描きます。"
 swatch: ["#3F7A6A", "#B5562E", "#D9B47A", "#2E4A7A", "#E9DCC2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3b9ada8f"}
 ---

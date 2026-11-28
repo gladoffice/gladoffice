@@ -4,8 +4,6 @@ dimension: style
 name: "십자수"
 summary: "아이다 천 위에 작은 X자 수를 격자로 놓고, 몇 가지 단색 실로 모든 형태를 굵은 픽셀처럼 계단식으로 만들어요."
 swatch: ["#F7F4EC", "#B23A48", "#2F6E5B", "#E3A83B", "#2A3550"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6809ef16"}
 ---

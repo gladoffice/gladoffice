@@ -4,8 +4,6 @@ dimension: style
 name: "キアロスクーロ木版画"
 summary: "同じ色相の濃淡を持つ3〜4枚の木版で1つの画像を刷り、明部は彫り抜いて紙を残します。"
 swatch: ["#EDE3CC", "#2B2A22", "#6E6B45", "#A49D6A", "#F6F0DF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e47d87d4"}
 ---

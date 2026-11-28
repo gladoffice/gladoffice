@@ -4,8 +4,6 @@ dimension: style
 name: "アラビア古典の砂漠頌歌"
 summary: "風紋の砂に残る放棄された野営地の跡、黒ずんだ炉石、遠い稜線へ続くラクダの足跡を描きます。"
 swatch: ["#EBD7B0", "#C99A5B", "#8A5A35", "#B9C7D2", "#3A2F27"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4c42bb13"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "拿撒勒画派"
 summary: "清晰的轮廓线和纯净的固有色，均匀日光下有早期湿壁画般的明朗安静。"
 swatch: ["#E9E1CF", "#B23A2E", "#2E5A9A", "#6E8B4E", "#3A3026"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9f7f4e7e"}
 ---

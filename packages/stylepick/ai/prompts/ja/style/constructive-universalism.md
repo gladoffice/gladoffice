@@ -4,8 +4,6 @@ dimension: style
 name: "構成的普遍主義"
 summary: "土色の不規則な格子に、魚、太陽、時計、家、錨など、単純なピクトグラムを1区画ずつ収めます。"
 swatch: ["#B88A4A", "#6B4A2E", "#1E1B18", "#E6DCC6", "#8C7A5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0a6b7141"}
 ---

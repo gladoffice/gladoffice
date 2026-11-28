@@ -4,8 +4,6 @@ dimension: style
 name: "未来派詩"
 summary: "爆発したようなページに、黒と赤の不規則なベタの墨塊、罫線、矢印を急角度の対角線に投げ出します。"
 swatch: ["#F1ECE0", "#111111", "#D2261E", "#8C8C86"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"226fdaea"}
 ---

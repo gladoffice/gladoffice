@@ -4,8 +4,6 @@ dimension: style
 name: "Psychedelic"
 summary: "Melting liquid shapes, swirling patterns and vibrating complementary colours, 1960s poster style."
 swatch: ["#2B0F4C", "#FF6B35", "#F7C548", "#3EC1D3", "#E43F6F"]
-winsBack: []
-finish: [fluorescent]
 tier: full
 ---
 

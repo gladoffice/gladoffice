@@ -4,8 +4,6 @@ dimension: style
 name: "Mapa 3D derretido"
 summary: "Escena como una malla de fotogrametría satelital defectuosa: árboles amorfos, tejados caídos, texturas estiradas por las paredes, agujeros y bordes de tesela cortados."
 swatch: ["#6F7A5A", "#A79C86", "#3E4A3A", "#C9C4B8", "#8AA0B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"98153c9d"}
 ---

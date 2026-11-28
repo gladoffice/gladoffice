@@ -4,8 +4,6 @@ dimension: style
 name: "博尔加坦加草编篮"
 summary: "紧密绞编的象草，本色草秆配两三种染色，品红、靛蓝或橙成带，锯齿纹螺旋上升。"
 swatch: ["#D8B98A", "#C2306B", "#24508F", "#2E8A57", "#E8782A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"83a649ac"}
 ---

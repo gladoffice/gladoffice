@@ -4,8 +4,6 @@ dimension: style
 name: "スチームパンク小説"
 summary: "夕暮れの霧に包まれたヴィクトリア朝の都市。煙突に係留された飛行船を、古い雑誌の版画のように描きます。"
 swatch: ["#ECE3CF", "#2A2622", "#6E6458", "#A0743A", "#5B6E73"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"371f84f8"}
 ---

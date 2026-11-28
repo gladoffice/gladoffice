@@ -4,8 +4,6 @@ dimension: style
 name: "린파"
 summary: "금박 바탕에 광물성 초록과 파랑으로 평평하게 양식화한 파도와 식물, 넓게 비운 금색 공간."
 swatch: ["#C9A548", "#2E7D5B", "#2F4F8F", "#1B1B1B", "#9EA3A8"]
-winsBack: []
-finish: [metallic, matte]
 tier: short
 source: {"prompt":"1c03c681"}
 ---

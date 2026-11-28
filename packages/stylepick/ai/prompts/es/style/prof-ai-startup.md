@@ -4,8 +4,6 @@ dimension: style
 name: "Startup de IA"
 summary: "Fondos de blanco roto cálido, una forma de degradado suave y difuminado, una sans neutra y la interfaz real del producto mostrada en grande."
 swatch: ["#FAFAF8", "#111111", "#F3B88C", "#C7D3F5", "#7A7A7A"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"8bdeb178"}
 ---

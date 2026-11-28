@@ -4,8 +4,6 @@ dimension: style
 name: "ロードサイド・アメリカーナ"
 summary: "まっすぐな砂漠の道路沿いに立つ色あせた高いモーテルの看板、電球で縁取った矢印、夕暮れのネオン。"
 swatch: ["#E9D8B4", "#C8452C", "#2F6F8F", "#F2B33D", "#4A3B32"]
-winsBack: [glow]
-finish: [matte]
 tier: short
 source: {"prompt":"1ec28543"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Literatura de búsqueda de raíces"
 summary: "Barrancos de loess y viviendas excavadas, un árbol antiguo al borde de la aldea, como una xilografía tosca en amarillo tierra y negro."
 swatch: ["#E3CFA0", "#B98A4A", "#6B4A2E", "#1F1B17", "#9A9C8A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6a430fb2"}
 ---

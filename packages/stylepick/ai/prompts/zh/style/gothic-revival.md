@@ -4,8 +4,6 @@ dimension: style
 name: "哥特复兴建筑"
 summary: "十九世纪公共建筑：红砖与浅色石带相间，尖券窗，陡峭石板屋顶和铁花脊饰。"
 swatch: ["#8E3B2E", "#D8CFC0", "#4A5059", "#C08A3E", "#2A2622"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cdaaeb0d"}
 ---

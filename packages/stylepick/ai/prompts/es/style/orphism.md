@@ -4,8 +4,6 @@ dimension: style
 name: "Orfismo"
 summary: "Discos y anillos superpuestos de colores prismáticos puros, con tonos complementarios contiguos que vibran entre sí."
 swatch: ["#E4572E", "#F2B33D", "#3F6FB5", "#5BA35B", "#B43E8F"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"cc5e7420"}
 ---

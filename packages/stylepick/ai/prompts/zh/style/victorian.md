@@ -4,8 +4,6 @@ dimension: style
 name: "维多利亚装饰"
 summary: "彩色石印剪贴画般的花卉、缎带与烫金卷草框，深宝石色叠满画面。"
 swatch: ["#F2E6CF", "#7A1F2B", "#1F4D3A", "#C9A445", "#2B2340"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"cfea3727"}
 ---

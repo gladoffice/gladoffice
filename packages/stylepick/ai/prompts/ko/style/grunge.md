@@ -4,8 +4,6 @@ dimension: style
 name: "그런지"
 summary: "고대비 복사 질감, 찢은 종이와 테이프를 겹쳐 탁한 검정과 신문지 회색으로 표현해요."
 swatch: ["#1A1A18", "#5A5448", "#B9B2A1", "#8C2F1E", "#E3DCC8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5a6511b2"}
 ---

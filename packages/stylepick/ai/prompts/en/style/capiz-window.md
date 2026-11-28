@@ -4,8 +4,6 @@ dimension: style
 name: "Capiz shell windows"
 summary: "Sliding hardwood frames filled with small square panes of translucent shell, turning daylight soft and pearly."
 swatch: ["#F3EEE2", "#E4DCC8", "#4A2E1C", "#B89C78"]
-winsBack: []
-finish: [iridescent]
 tier: short
 ---
 

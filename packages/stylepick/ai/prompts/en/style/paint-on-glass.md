@@ -4,8 +4,6 @@ dimension: style
 name: "Paint-on-glass animation"
 summary: "Oil paint pushed around on lit glass: visible strokes and finger smears, forms melting into each other, colour glowing from behind."
 swatch: ["#1E3A5F", "#C8452C", "#E8B44A", "#5E8A4F", "#F2E3C6"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

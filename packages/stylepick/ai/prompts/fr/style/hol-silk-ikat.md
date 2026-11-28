@@ -4,8 +4,6 @@ dimension: style
 name: "Soie hol cambodgienne"
 summary: "Une soie ikat de trame aux minuscules losanges et treillis en rouge profond, ocre, vert et noir, aux contours légèrement décalés."
 swatch: ["#7A1E1E", "#C99A2E", "#2F4F3A", "#1C1A17", "#E6D3A3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"abf8c080"}
 ---

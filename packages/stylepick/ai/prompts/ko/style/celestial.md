@@ -4,8 +4,6 @@ dimension: style
 name: "천체 모티프"
 summary: "짙은 미드나이트 블루 위에 태양, 달, 별, 별자리를 가는 금선으로 그려요."
 swatch: ["#0F1A3A", "#1F2E5C", "#D4AF5A", "#F1E4C0", "#7C8DB5"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"9b4c02b9"}
 ---

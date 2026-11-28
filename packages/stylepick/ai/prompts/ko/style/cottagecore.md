@@ -4,8 +4,6 @@ dimension: style
 name: "코티지코어"
 summary: "들꽃, 리넨, 햇살 드는 시골 주방과 수제 빵으로 부드럽고 따뜻한 향수를 표현해요."
 swatch: ["#F7F1E5", "#4A3F35", "#C98B7A", "#9DB38A", "#E8CFA0"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"6d0fbea5"}
 ---

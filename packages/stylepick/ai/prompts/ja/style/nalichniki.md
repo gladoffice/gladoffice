@@ -4,8 +4,6 @@ dimension: style
 name: "木彫りの窓枠"
 summary: "暗い丸太壁の小さな窓を、白と空色に塗ったレースのような木彫りの窓飾りで囲みます。"
 swatch: ["#F5F3EE", "#5C8FC4", "#3D6B4A", "#4A3A2C", "#2B2420"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"71581a7d"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "タトゥースタジオ"
 summary: "太い黒線と赤、黄、緑のベタ塗りによるフラッシュシート、暗いスタジオ、清潔なスチールの作業台。"
 swatch: ["#151313", "#E8DCC3", "#C1272D", "#F2B705", "#2E7D4F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"cafe2f16"}
 ---

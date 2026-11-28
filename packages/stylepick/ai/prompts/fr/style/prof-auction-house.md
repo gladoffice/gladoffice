@@ -4,8 +4,6 @@ dimension: style
 name: "Maison de ventes aux enchères"
 summary: "Un objet sur fond gris sans raccord, un grand numéro de lot, des doubles pages de catalogue aux marges larges."
 swatch: ["#ECEAE5", "#1F1F1F", "#2F4A3E", "#8C7B63"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0c8bd08e"}
 ---

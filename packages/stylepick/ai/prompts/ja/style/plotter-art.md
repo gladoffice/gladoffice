@@ -4,8 +4,6 @@ dimension: style
 name: "ペンプロッターの線画"
 summary: "機械で紙に描いた何千本もの均一なインク線で、ハッチングの密度だけから明暗を生み出します。"
 swatch: ["#F6F3EC", "#1E1E24", "#D9483B", "#2F5DA8"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"2c4f514c"}
 ---

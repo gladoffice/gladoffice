@@ -4,8 +4,6 @@ dimension: style
 name: "루나펑크"
 summary: "솔라펑크의 밤을 보여줘요. 달 아래의 녹색 도시를 가로등 대신 빛나는 식물로 밝혀요."
 swatch: ["#0E1430", "#243A6B", "#3FD1C4", "#9B6BE0", "#C9D4E8"]
-winsBack: [cyan-neon-on-black, glow]
-finish: [matte]
 tier: short
 source: {"prompt":"90684581"}
 ---

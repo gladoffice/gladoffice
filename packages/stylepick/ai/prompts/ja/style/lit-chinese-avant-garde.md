@@ -4,8 +4,6 @@ dimension: style
 name: "中国の前衛小説"
 summary: "霧に包まれた湿った南方の小さな町で、同じ石橋をずらして二度描き、橋の道が別々の壁に行き着くようにします。"
 swatch: ["#C9CDCB", "#7D8A8E", "#3B4448", "#A8302A", "#E4E0D6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"16e81359"}
 ---

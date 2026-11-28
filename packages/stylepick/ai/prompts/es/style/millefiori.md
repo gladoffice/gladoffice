@@ -4,8 +4,6 @@ dimension: style
 name: "Vidrio millefiori veneciano"
 summary: "Secciones de varillas de vidrio con patrones, agrupadas como flores y estrellas diminutas y fundidas en una superficie brillante que deja pasar la luz."
 swatch: ["#1D3E9E", "#D23A2F", "#F5F3EE", "#2BB3B1", "#F2C230"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"77c4e419"}
 ---

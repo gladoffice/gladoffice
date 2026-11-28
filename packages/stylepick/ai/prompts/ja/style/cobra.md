@@ -4,8 +4,6 @@ dimension: style
 name: "CoBrA"
 summary: "チューブから直接出した鮮やかな絵の具を厚く塗り、粗い黒の輪郭とひしめく勢いで、子どもの絵のような生き物を描きます。"
 swatch: ["#F2EADB", "#E23A2B", "#F2C12E", "#2456A6", "#1B1B1B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1992d4d5"}
 ---

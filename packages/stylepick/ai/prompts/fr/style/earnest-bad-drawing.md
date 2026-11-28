@@ -4,8 +4,6 @@ dimension: style
 name: "Mauvais dessin sincère"
 summary: "Traits fins et tremblés sur fond blanc, si mal dessinés qu’on dirait un gribouillis de bambin, avec une souris qui dérape ou la mauvaise main."
 swatch: ["#FFFFFF", "#1A1A1A", "#BDBDBD", "#F5F5F5", "#3A7BD5"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"8d50d05e"}
 ---

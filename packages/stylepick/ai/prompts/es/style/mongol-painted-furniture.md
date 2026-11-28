@@ -4,8 +4,6 @@ dimension: style
 name: "Muebles pintados mongoles"
 summary: "Arcones y mesas bajas rojo anaranjado cubiertos de volutas simétricas y ornamentos de nubes en azul, verde, blanco y oro."
 swatch: ["#D2541E", "#1F4E8C", "#2E8B6A", "#F2EAD8", "#D8A93A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ffc3153e"}
 ---

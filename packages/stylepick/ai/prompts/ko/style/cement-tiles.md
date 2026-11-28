@@ -4,8 +4,6 @@ dimension: style
 name: "시멘트 패턴 타일"
 summary: "무광 시멘트에 색 무늬를 눌러 넣은 타일로, 여기서는 네 장을 모아 꽃무늬 하나를 만들어요."
 swatch: ["#EDE6D8", "#2B2B2B", "#C8853F", "#A84E3A", "#5B7186"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"29460279"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Winery"
 summary: "Vineyard landscapes, engraved-style labels, deep reds and muted gold on textured paper."
 swatch: ["#F3ECDF", "#4A1424", "#2E2A24", "#A88A4E", "#6B7A4B"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "学院派"
 summary: "瓷器般光滑的沙龙绘画：舞台式构图，精确的大理石、丝绸与青铜，冷银色光线。"
 swatch: ["#2B2621", "#EDE6DA", "#9C8F7E", "#5D6E7E", "#A33A2F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f70bd7ea"}
 ---

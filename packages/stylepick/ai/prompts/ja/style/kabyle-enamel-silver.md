@@ -4,8 +4,6 @@ dimension: style
 name: "カビールのエナメル銀細工"
 summary: "輝く銀に、コバルト、緑、黄の有線七宝と、丸く盛り上がった赤珊瑚を組み合わせる細工。"
 swatch: ["#C4C6C8", "#2A6FB0", "#3A9A55", "#E6C23A", "#C8443A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0172a667"}
 ---

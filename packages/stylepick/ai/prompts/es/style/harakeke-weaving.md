@@ -4,8 +4,6 @@ dimension: style
 name: "Tejido de lino harakeke"
 summary: "Lino de Nueva Zelanda trenzado en verde dorado, crema y negro, con cuadros diagonales y patrones de sarga escalonados."
 swatch: ["#C8A64A", "#7A7B3A", "#1E1B18", "#E8DDBF", "#8C5A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e61326bf"}
 ---

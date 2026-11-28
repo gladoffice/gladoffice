@@ -4,8 +4,6 @@ dimension: style
 name: "Double exposition"
 summary: "Une silhouette simple remplie d’une seconde image, feuillage, vagues ou ciel, sur un fond pâle et presque vide."
 swatch: ["#F1EEE8", "#2F3B45", "#8BA38A", "#C9B8A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1391ab84"}
 ---

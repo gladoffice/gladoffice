@@ -4,8 +4,6 @@ dimension: style
 name: "Pointillism"
 summary: "An image built entirely from small dots of pure colour that mix in the eye, sunny and still."
 swatch: ["#F2D16B", "#4E7FC0", "#E57A3C", "#6DAE5B", "#B58AC9"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "Craie sur tableau noir"
 summary: "Craie blanche et pastel sur tableau vert sombre : traits poudreux, larges aplats au flanc, fantômes effacés."
 swatch: ["#2F3E36", "#F2F0E6", "#E8C76A", "#E79A9A", "#9CC7E0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0f19e4d5"}
 ---

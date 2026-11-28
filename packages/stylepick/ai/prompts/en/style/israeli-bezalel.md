@@ -4,8 +4,6 @@ dimension: style
 name: "Bezalel school"
 summary: "Early twentieth-century filigree metalwork and ink borders of vines and pomegranates in sand, olive and aged brass."
 swatch: ["#EFE4CC", "#8A5A2B", "#3E5C4A", "#B08D57", "#6B2E2A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

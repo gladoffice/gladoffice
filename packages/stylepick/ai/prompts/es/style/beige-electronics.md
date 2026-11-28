@@ -4,8 +4,6 @@ dimension: style
 name: "Electrónica beige de los años ochenta"
 summary: "Carcasas de plástico color masilla y gris cálido, ranuras de ventilación acanaladas, teclas grises gruesas y un pequeño LED rojo."
 swatch: ["#D8CDB4", "#B9AF9A", "#8A8780", "#C93A2E", "#4B4A47"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d7a27607"}
 ---

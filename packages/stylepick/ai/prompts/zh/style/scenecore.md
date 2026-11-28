@@ -4,8 +4,6 @@ dimension: style
 name: "Scene潮流风"
 summary: "2000年代末的scene图像：荧光动物纹、像素爱心、棋盘格和黑底闪粉。"
 swatch: ["#0B0B0B", "#FF2EA6", "#A6FF00", "#1F7BFF", "#FFE600"]
-winsBack: [cyan-neon-on-black, basic-shape-clipart]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"f7088e74"}
 ---

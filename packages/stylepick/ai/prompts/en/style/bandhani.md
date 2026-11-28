@@ -4,8 +4,6 @@ dimension: style
 name: "Bandhani tie-dye"
 summary: "Tie-dyed cloth covered in thousands of tiny pale dots that form waves, diamonds and medallions on bright red, saffron or green."
 swatch: ["#C8102E", "#F2A900", "#B5175E", "#1E6B3C", "#FBEFD5"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

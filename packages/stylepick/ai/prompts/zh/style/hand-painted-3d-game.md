@@ -4,8 +4,6 @@ dimension: style
 name: "手绘贴图三维游戏"
 summary: "粗壮夸张的三维形体，手绘贴图，画上去的高光和阴影，超大道具，暖而饱和的配色。"
 swatch: ["#F2B84B", "#4FA36B", "#3A6FB0", "#C2553A", "#F5EBD7"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7e5fdb06"}
 ---

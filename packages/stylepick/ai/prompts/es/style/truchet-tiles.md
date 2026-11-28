@@ -4,8 +4,6 @@ dimension: style
 name: "Baldosas de Truchet"
 summary: "Una retícula de baldosas idénticas con arcos, giradas al azar para que los arcos formen caminos sinuosos sin fin."
 swatch: ["#F3EDE2", "#1D3557", "#E76F51", "#2A9D8F"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"700b47bf"}
 ---

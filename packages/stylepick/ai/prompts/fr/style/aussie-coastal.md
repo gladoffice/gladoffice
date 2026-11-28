@@ -4,8 +4,6 @@ dimension: style
 name: "Côte australienne"
 summary: "Bois blanchi au soleil, vert d’eucalyptus et ciel d’un bleu franc sous une lumière de midi dure et vive."
 swatch: ["#F5F0E6", "#D9CBB0", "#7E9C88", "#3E8EC4", "#E8A87C"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6e7e8d7b"}
 ---

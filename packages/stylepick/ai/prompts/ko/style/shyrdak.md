@@ -4,8 +4,6 @@ dimension: style
 name: "시르닥 펠트"
 summary: "대비되는 두 펠트에서 오린 숫양 뿔 나선을 서로 맞추고 이음새를 끈으로 두른, 빨강과 짙은 파랑의 조합."
 swatch: ["#B3262E", "#1F3A6E", "#F0E6D2", "#E3A21A", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9b6055fe"}
 ---

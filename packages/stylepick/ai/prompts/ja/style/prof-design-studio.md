@@ -4,8 +4,6 @@ dimension: style
 name: "デザインスタジオ"
 summary: "巨大なタイポグラフィのアイデア、厳密な事例紹介グリッド、白黒に鮮やかな1色、そして堂々とした余白。"
 swatch: ["#F4F4F0", "#111111", "#FF4F1F", "#BDBDB5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"399e6c7d"}
 ---

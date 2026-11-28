@@ -4,8 +4,6 @@ dimension: style
 name: "Chaussure"
 summary: "Une chaussure à la fois, de profil sur des aplats vifs, gros plans de semelles et de coutures, sans serif condensé sur une grille dynamique."
 swatch: ["#F0EFEC", "#16181B", "#FF5A1F", "#B7C4CF"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a7894aa6"}
 ---

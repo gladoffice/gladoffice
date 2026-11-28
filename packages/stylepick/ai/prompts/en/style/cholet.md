@@ -4,8 +4,6 @@ dimension: style
 name: "Neo-Andean cholet architecture"
 summary: "Narrow multi-storey facades of mirrored glass and chrome, overlaid with stepped Andean geometry in acid green, fuchsia, orange and gold."
 swatch: ["#7ED321", "#E0218A", "#F28C1E", "#D4AF37", "#1D1D2C"]
-winsBack: []
-finish: [matte, chrome]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "沃利画"
 summary: "红褐泥色底上用米浆白画三角、圆和线，小人、树和屋平铺成行。"
 swatch: ["#7A3B26", "#A0522D", "#F2EDE4", "#5A2A1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6d508788"}
 ---

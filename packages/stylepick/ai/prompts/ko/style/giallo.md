@@ -4,8 +4,6 @@ dimension: style
 name: "지알로"
 summary: "1970년대 이탈리아 스릴러의 현란한 분위기: 유광 검정, 거울, 모더니즘 실내에 빨강·파랑·초록 젤 조명을 비춰요."
 swatch: ["#0B0B0E", "#C1121F", "#1F3BB3", "#1E8C4E", "#E9C46A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7242032f"}
 ---

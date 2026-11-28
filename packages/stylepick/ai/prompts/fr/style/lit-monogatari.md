@@ -4,8 +4,6 @@ dimension: style
 name: "Monogatari"
 summary: "Vérandas sous la lune vues d’en haut, paravents et soies superposées : un monde de cour mélancolique."
 swatch: ["#F1EADF", "#3C3A4A", "#A7445A", "#7C8F6E", "#C8A96B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e96f104e"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Néo-géo"
 summary: "Panneaux géométriques à bords nets et objets de série sans marque : aplats saturés, surfaces synthétiques lisses, présentation froide de showroom."
 swatch: ["#9A9A9A", "#ECEAE6", "#FF4FA3", "#F7E94B", "#2A6FDB"]
-winsBack: [basic-shape-clipart]
-finish: [matte, fluorescent]
 tier: short
 source: {"prompt":"28f295d1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Sand animation"
 summary: "Finger-drawn images in sand on a backlit glass table: warm amber light through thin areas, dark grainy masses, soft edges."
 swatch: ["#1C140E", "#5A3A22", "#C98A3E", "#F2C46D", "#FFF1C9"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

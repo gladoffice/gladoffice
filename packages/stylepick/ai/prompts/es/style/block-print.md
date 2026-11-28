@@ -4,8 +4,6 @@ dimension: style
 name: "Estampación manual con bloques"
 summary: "Pequeños motivos tallados estampados en filas sobre algodón: índigo y rojo de granza sobre crudo, con un ligero desajuste de registro."
 swatch: ["#24426B", "#B23A2E", "#EDE3CF", "#2A2522", "#7C7A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94e480ca"}
 ---

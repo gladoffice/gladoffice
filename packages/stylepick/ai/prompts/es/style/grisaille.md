@@ -4,8 +4,6 @@ dimension: style
 name: "Grisalla"
 summary: "Una pintura enteramente en grises, modelada para parecer un relieve tallado en piedra."
 swatch: ["#E4E2DD", "#B5B2AB", "#7D7A74", "#4A4844", "#26241F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"01df2096"}
 ---

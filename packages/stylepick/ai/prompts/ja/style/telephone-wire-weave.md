@@ -4,8 +4,6 @@ dimension: style
 name: "電話線のかご細工"
 summary: "光沢のある色付き電話線を巻いた皿や鉢に、鮮やかな色の輪、星、ジグザグを放射状に配します。"
 swatch: ["#E63946", "#F1C40F", "#1D7AC9", "#2DB36F", "#141414"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"702e5e52"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "连续摄影"
 summary: "把一个动作拆成连续的阶段：排成一条逐格画面，或在测量网格前多次曝光叠在一起。"
 swatch: ["#141414", "#E9E4D8", "#8E8A80", "#C8B89A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ebd5ae39"}
 ---

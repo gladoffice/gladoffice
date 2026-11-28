@@ -4,8 +4,6 @@ dimension: style
 name: "Aire de jeux en mosaïque de Singapour"
 summary: "Des sculptures de jeu en béton couvertes de petites mosaïques carrées et de terrazzo, orange, rouge, jaune et blanc en plein soleil."
 swatch: ["#E8722C", "#C8352E", "#F2C230", "#F5F1E8", "#D8C3A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0712f1f0"}
 ---

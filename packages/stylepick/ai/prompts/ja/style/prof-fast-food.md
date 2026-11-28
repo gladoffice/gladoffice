@@ -4,8 +4,6 @@ dimension: style
 name: "ファストフード"
 summary: "高彩度の赤と黄、食欲をそそる大きな接写、通りの向こうからでも読める太い書体。"
 swatch: ["#DA291C", "#FFC72C", "#FFFFFF", "#2B2B2B", "#F7E9D7"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"471aefa8"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Symbolist poetry"
 summary: "Twilight, mirrors, lilies and veils dissolving in violet haze, suggestive rather than literal."
 swatch: ["#3B3550", "#6E5E8C", "#B7A9C9", "#E4DCE8", "#8A9A86"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

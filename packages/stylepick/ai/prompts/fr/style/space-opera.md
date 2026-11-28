@@ -4,8 +4,6 @@ dimension: style
 name: "Space opera"
 summary: "Le grand spectacle interstellaire romantique : vaisseaux colossaux ornés, planètes à anneaux, soleils jumeaux et nébuleuses peintes."
 swatch: ["#0D1440", "#3B2A7A", "#2F7FD0", "#E7B44C", "#F2E9D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7d7059f4"}
 ---

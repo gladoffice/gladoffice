@@ -4,8 +4,6 @@ dimension: style
 name: "Arte matatu"
 summary: "Minibuses cubiertos de murales con aerógrafo, franjas gráficas llamativas y acentos fluorescentes: estridentes, brillantes y callejeros."
 swatch: ["#0B0B12", "#FF2E88", "#00E0FF", "#F7E733", "#7CFC00"]
-winsBack: []
-finish: [fluorescent, gradient]
 tier: short
 source: {"prompt":"38eaed7a"}
 ---

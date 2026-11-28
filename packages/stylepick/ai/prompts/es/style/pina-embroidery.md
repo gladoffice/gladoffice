@@ -4,8 +4,6 @@ dimension: style
 name: "Bordado sobre tela piña"
 summary: "Tela marfileña translúcida de fibra de piña con bordado floral blanco sobre blanco y retículas caladas, casi ingrávida a contraluz."
 swatch: ["#F4EEDF", "#E3D7BC", "#FFFFFF", "#B9A98A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"78db6422"}
 ---

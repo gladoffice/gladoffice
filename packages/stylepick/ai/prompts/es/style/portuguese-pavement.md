@@ -4,8 +4,6 @@ dimension: style
 name: "Pavimento portugués"
 summary: "Pequeñas piedras blancas y negras talladas a mano y asentadas en arena forman ondas y patrones contundentes por toda una plaza."
 swatch: ["#EDEAE2", "#1E1E1E", "#BDB7AC", "#6E6A63"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"58774a5c"}
 ---

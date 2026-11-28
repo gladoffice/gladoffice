@@ -4,8 +4,6 @@ dimension: style
 name: "ベーカリー"
 summary: "クリーム色とパステル、小麦粉の質感、黄金色の皮、少しの手描きの要素。"
 swatch: ["#FBF3E6", "#E9C7A6", "#B7743A", "#5A3B26", "#F2D9D3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"295fb160"}
 ---

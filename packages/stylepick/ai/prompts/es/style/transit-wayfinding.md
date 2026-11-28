@@ -4,8 +4,6 @@ dimension: style
 name: "Señalización de transporte"
 summary: "Bandas de líneas codificadas por color, grandes flechas y pictogramas sobre paneles esmaltados oscuros, dentro de un sistema estricto de señales modulares."
 swatch: ["#1F2A44", "#FFFFFF", "#E03A2F", "#F2B705", "#0A8F5A"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"efffc9b4"}
 ---

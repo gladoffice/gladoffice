@@ -4,8 +4,6 @@ dimension: style
 name: "Malagasy lamba"
 summary: "Handwoven wild silk and raffia in stripes of varied widths, dyed tan, rust, dark brown and olive."
 swatch: ["#C9B48A", "#7A4A2B", "#3E4A2E", "#B0632F", "#E9DFC9"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

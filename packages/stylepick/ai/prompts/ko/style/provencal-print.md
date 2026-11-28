@@ -4,8 +4,6 @@ dimension: style
 name: "프로방스 프린트 면직물"
 summary: "사프란색, 꼭두서니 빨강, 올리브색, 짙은 파랑으로 작게 목판 날염한 페이즐리와 잔가지, 올리브 가지에 줄무늬 꽃 테두리를 두른 스타일."
 swatch: ["#E3A82B", "#B23A2E", "#6B7A3A", "#2F5D9E", "#F5EBD3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2a71ee46"}
 ---

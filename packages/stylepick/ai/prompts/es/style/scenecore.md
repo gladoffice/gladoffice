@@ -4,8 +4,6 @@ dimension: style
 name: "Scenecore"
 summary: "Gráficos scene de finales de los años 2000: estampados animales neón, corazones pixelados, dameros y purpurina sobre negro."
 swatch: ["#0B0B0B", "#FF2EA6", "#A6FF00", "#1F7BFF", "#FFE600"]
-winsBack: [cyan-neon-on-black, basic-shape-clipart]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"f7088e74"}
 ---

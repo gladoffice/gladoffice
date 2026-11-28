@@ -4,8 +4,6 @@ dimension: style
 name: "Curvas de nivel topográficas"
 summary: "La forma del sujeto descrita solo con líneas anidadas de igual altura, más juntas donde la pendiente es fuerte."
 swatch: ["#F4F0E6", "#8B5E3C", "#3E7CB1", "#C9B79C"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"a2933ed6"}
 ---

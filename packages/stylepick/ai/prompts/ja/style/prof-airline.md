@@ -4,8 +4,6 @@ dimension: style
 name: "航空会社"
 summary: "白い機体、尾翼の大胆な塗装、搭乗券のグリッド、細い航路の弧で、機体からアプリまでブランドをつなぎます。"
 swatch: ["#F5F6F8", "#14315E", "#D2492A", "#9AA3B2"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"aadcd423"}
 ---

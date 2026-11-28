@@ -4,8 +4,6 @@ dimension: style
 name: "명품"
 summary: "절제, 짙은 색이나 선명한 아이보리, 자간이 넓은 워드마크, 세심한 스튜디오 조명 속 물건 하나."
 swatch: ["#F4F0E8", "#14110F", "#3A2E25", "#A88B5A"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 source: {"prompt":"854516c4"}
 ---

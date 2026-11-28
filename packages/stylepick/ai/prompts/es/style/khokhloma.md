@@ -4,8 +4,6 @@ dimension: style
 name: "Khokhloma"
 summary: "Bayas, hojas y rizos de hierba arremolinados en rojo y negro sobre un fondo lacado de oro cálido."
 swatch: ["#D4A017", "#C1272D", "#161210", "#3B6E3B"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"e02ca716"}
 ---

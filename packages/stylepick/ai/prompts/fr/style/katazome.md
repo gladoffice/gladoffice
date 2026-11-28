@@ -4,8 +4,6 @@ dimension: style
 name: "Katazome"
 summary: "Coton teint au pochoir : des motifs nets découpés dans le papier, crème sur fond indigo, répétés en quinconce."
 swatch: ["#1F3A5F", "#EDE6D6", "#8FA9C4", "#A2512E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b2075a39"}
 ---

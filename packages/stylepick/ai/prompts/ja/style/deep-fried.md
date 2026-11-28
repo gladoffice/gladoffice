@@ -4,8 +4,6 @@ dimension: style
 name: "ディープフライド画像"
 summary: "再共有と再圧縮で劣化した画像です。極端な彩度で潰れた色、JPEGの四角いブロック、緑の縁、シャープ化のハロー、脈絡のないレンズフレアで表します。"
 swatch: ["#FF3B00", "#FFD400", "#18C21A", "#FF1FA8", "#2A1606"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"d25126ce"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Enseignes de Hong Kong"
 summary: "Néons et enseignes peintes empilés au-dessus de rues nocturnes denses, rouge et vert dominants, formes de lettres sans un seul caractère lisible."
 swatch: ["#120F14", "#E8323C", "#1FA35B", "#F6C445", "#F4EDE4"]
-winsBack: ["glow"]
-finish: [fluorescent]
 tier: short
 source: {"prompt":"54ebbca9"}
 ---

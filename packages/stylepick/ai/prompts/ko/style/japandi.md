@@ -4,8 +4,6 @@ dimension: style
 name: "재팬디"
 summary: "천연 소재로 만든 낮고 단정한 형태를 따뜻한 그레이지, 점토색, 차콜로 표현하고 넓은 여백 속에서 차분하게 균형 잡은 양식."
 swatch: ["#EFE9E1", "#B8A58C", "#6B5D4F", "#2F2C28", "#8A8F7A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"32160d4f"}
 ---

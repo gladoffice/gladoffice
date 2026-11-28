@@ -4,8 +4,6 @@ dimension: style
 name: "Der Blaue Reiter"
 summary: "Animals and hills melting into prismatic planes of cobalt, yellow and crimson, colour used as feeling, on the edge of abstraction."
 swatch: ["#1F3F9E", "#F2C230", "#B5233A", "#3E8E5A", "#F4EEDD"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

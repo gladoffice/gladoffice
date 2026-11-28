@@ -4,8 +4,6 @@ dimension: style
 name: "Photo of a screen"
 summary: "A phone snapshot of a monitor showing the picture: moiré waves, a visible RGB subpixel grid, glare, keystone tilt and a strip of bezel."
 swatch: ["#16181D", "#3C5BD9", "#D94AC8", "#3FD66A", "#D9DDE3"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

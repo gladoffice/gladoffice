@@ -4,8 +4,6 @@ dimension: style
 name: "ミャンマーのアチェイク織"
 summary: "うねる波と組み合う鉤形を絹で織り、段状の縁を持つ鮮やかな色帯を重ねます。"
 swatch: ["#7B1E3A", "#E0A526", "#2E6E8E", "#3F8A4A", "#F3E6D3"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1803229b"}
 ---

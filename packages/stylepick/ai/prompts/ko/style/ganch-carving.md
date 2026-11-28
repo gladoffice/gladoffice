@@ -4,8 +4,6 @@ dimension: style
 name: "간치 회벽 조각"
 summary: "석고와 점토를 섞은 흰 회벽에 꽃 아라베스크와 로제트를 깊게 새겨요. 홈의 선명한 그림자에 옅은 파랑과 금색을 조금 더해요."
 swatch: ["#F4F1EA", "#D8D2C4", "#8FB3C9", "#C9A54A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"097307f2"}
 ---

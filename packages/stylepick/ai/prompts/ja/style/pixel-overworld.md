@@ -4,8 +4,6 @@ dimension: style
 name: "見下ろしドット絵RPG"
 summary: "くっきりした正方形のドットで描く見下ろし型のタイルマップに草地や道、水辺、赤い瓦屋根の小さな家、木、柵、小さな人物が格子に沿って並び、画面下には会話ウィンドウがあります。"
 swatch: ["#4F9A48", "#E9C47C", "#4D93D0", "#C3473F", "#3D3654"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"cdbd9ae7"}
 ---

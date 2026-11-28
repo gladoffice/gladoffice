@@ -4,8 +4,6 @@ dimension: style
 name: "Brainrot con IA"
 summary: "Objetos convertidos en criaturas absurdas y solemnes, con el brillo plástico excesivamente liso y la luz dramática de las imágenes virales de IA."
 swatch: ["#1E5FD8", "#F2F3F6", "#FF7A1A", "#8AD8FF", "#1A1B24"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"a7287b2d"}
 ---

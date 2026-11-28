@@ -4,8 +4,6 @@ dimension: style
 name: "Mola guna"
 summary: "Capas de algodón recortadas para revelar los colores de debajo, con el motivo repetido en canales paralelos como un laberinto."
 swatch: ["#C8202F", "#F07A1F", "#141414", "#F2D21B", "#2E7DC0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"335e1fd4"}
 ---

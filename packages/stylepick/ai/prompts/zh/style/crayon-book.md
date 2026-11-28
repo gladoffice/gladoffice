@@ -4,8 +4,6 @@ dimension: style
 name: "彩铅蜡笔绘本"
 summary: "彩铅加蜡笔的绘本插画，暖色、稚拙的造型，纸纹处处透出来。"
 swatch: ["#FFF8EC", "#F2A541", "#E2574C", "#5BA4CF", "#7CB563"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"78a33885"}
 ---

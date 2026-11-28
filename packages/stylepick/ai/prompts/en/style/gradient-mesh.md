@@ -4,8 +4,6 @@ dimension: style
 name: "Gradient mesh"
 summary: "Smooth, blurred fields of colour melting into each other, with a few simple glowing forms floating in them."
 swatch: ["#FBE3D2", "#F59E85", "#C9B3E6", "#A8CBEF", "#FFF4E8"]
-winsBack: [gradient-as-image]
-finish: [gradient]
 tier: short
 ---
 

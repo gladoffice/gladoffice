@@ -4,8 +4,6 @@ dimension: style
 name: "Jali screen"
 summary: "Pierced stone lattice of interlocking hexagons, stars and vine tracery, with sunlight throwing the pattern across the floor."
 swatch: ["#B4573A", "#E9DCC6", "#F7F3EA", "#3A2C24"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

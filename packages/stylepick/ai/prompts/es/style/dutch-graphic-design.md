@@ -4,8 +4,6 @@ dimension: style
 name: "Diseño gráfico neerlandés"
 summary: "Una cuadrícula estricta rota a propósito, letras enormes recortadas y campos planos naranjas, azules y fluorescentes, con una sola broma visual impasible."
 swatch: ["#FFFFFF", "#FF5A1F", "#1A1A1A", "#2D5BFF", "#F2E600"]
-winsBack: []
-finish: [matte, fluorescent]
 tier: short
 source: {"prompt":"e29b7dc4"}
 ---

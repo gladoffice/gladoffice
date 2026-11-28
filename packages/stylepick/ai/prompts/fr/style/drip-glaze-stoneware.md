@@ -4,8 +4,6 @@ dimension: style
 name: "Grès à émail coulant"
 summary: "Du grès moucheté sous un émail épais qui s’éclaircit sur les arêtes, coule en larmes et s’accumule au-dessus du pied nu."
 swatch: ["#E8DFD2", "#B9A58A", "#2F4A54", "#6E8F7A", "#8A4B2F"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4ebbc46b"}
 ---

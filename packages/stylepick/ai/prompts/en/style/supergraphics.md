@@ -4,8 +4,6 @@ dimension: style
 name: "Supergraphics"
 summary: "Giant painted stripes and arcs in bright orange, red, yellow and blue that sweep across walls, ceilings and stairs, ignoring corners."
 swatch: ["#F7F5F0", "#F26B1D", "#E0322B", "#F4C430", "#2456A6"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

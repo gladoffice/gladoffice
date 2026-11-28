@@ -4,8 +4,6 @@ dimension: style
 name: "Cubismo"
 summary: "Objetos descompuestos en facetas superpuestas vistas desde varios ángulos a la vez, en ocres y grises apagados."
 swatch: ["#E9E1D0", "#2E2A26", "#A47E4E", "#7D7A70", "#5B6E6A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"ee7d68bb"}
 ---

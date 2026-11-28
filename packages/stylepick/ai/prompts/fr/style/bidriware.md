@@ -4,8 +4,6 @@ dimension: style
 name: "Bidri"
 summary: "Un métal noir de jais mat incrusté de fil et de feuille d’argent brillant : branches de pavot, rinceaux et bandes de chevrons."
 swatch: ["#1A1A1C", "#2C2C30", "#D9D9DC", "#A9A9AE"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"1e21f28b"}
 ---

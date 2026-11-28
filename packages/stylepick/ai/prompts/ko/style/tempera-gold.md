@@ -4,8 +4,6 @@ dimension: style
 name: "금 바탕 템페라"
 summary: "패널 위 에그 템페라로, 문질러 빛낸 금 바탕, 가는 해칭 명암, 평평하게 쌓인 공간, 미세한 균열이 특징이에요."
 swatch: ["#C9A13B", "#8C2F28", "#2F4A7A", "#E8DCC0", "#5A4630"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"36205cb1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Hand lettering"
 summary: "Words drawn rather than typed: bouncy brush and marker letters, mixed styles, banners, swashes and small doodles around them."
 swatch: ["#FBF6EC", "#26221F", "#E2563F", "#2F7D74", "#F2B33D"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 ---
 

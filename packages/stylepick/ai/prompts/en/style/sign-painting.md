@@ -4,8 +4,6 @@ dimension: style
 name: "Sign painting"
 summary: "Hand-painted shop signs: flat enamel colours, gold-leaf shading, drop shadows and flourishes, lettering shapes laid out by a brush."
 swatch: ["#F4EBD6", "#1E1B18", "#B5312A", "#1D4E6E", "#C9A23A"]
-winsBack: [hard-offset-shadow]
-finish: [metallic]
 tier: short
 ---
 

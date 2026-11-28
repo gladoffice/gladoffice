@@ -4,8 +4,6 @@ dimension: style
 name: "구성적 보편주의"
 summary: "흙빛의 불규칙한 격자 칸마다 물고기, 태양, 시계, 집, 닻 같은 단순한 픽토그램을 하나씩 넣어요."
 swatch: ["#B88A4A", "#6B4A2E", "#1E1B18", "#E6DCC6", "#8C7A5E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0a6b7141"}
 ---

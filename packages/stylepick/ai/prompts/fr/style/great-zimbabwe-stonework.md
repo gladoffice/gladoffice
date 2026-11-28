@@ -4,8 +4,6 @@ dimension: style
 name: "Murs en pierre sèche du Grand Zimbabwe"
 summary: "Des murs de granit sans mortier en longues assises courbes, bandes en chevrons et arêtes de poisson au sommet, pierre gris-ocre et lichens."
 swatch: ["#9B958A", "#C2A57A", "#6F6A60", "#D9D2C3", "#7E8B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"e773cc1b"}
 ---

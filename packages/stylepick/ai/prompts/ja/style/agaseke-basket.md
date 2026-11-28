@@ -4,8 +4,6 @@ dimension: style
 name: "アガセケの巻き編み籠"
 summary: "尖った蓋を持つ背の高いサイザルの巻き編み籠で、細かな縫い目と黒・錆色のジグザグを自然な藁色に配します。"
 swatch: ["#E3CFA0", "#C2A56B", "#1C1A18", "#9A4A2C", "#F5EEDD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3d9d97db"}
 ---

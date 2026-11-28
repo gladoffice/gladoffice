@@ -4,8 +4,6 @@ dimension: style
 name: "모노하"
 summary: "가공하지 않은 돌, 강철, 목재, 유리를 빈 방에 조용히 맞닿게 놓고 깎거나 칠하지 않아요."
 swatch: ["#E9E6DF", "#8A857C", "#4A4A48", "#B08B62", "#2B2B2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"69fabfa8"}
 ---

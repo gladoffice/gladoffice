@@ -4,8 +4,6 @@ dimension: style
 name: "Moe illustration"
 summary: "Cartoony light-novel illustration charm: big sparkling eyes, bold clean outlines, flat pastel cel shading, cute expressions."
 swatch: ["#FFF7FB", "#3B3550", "#FF8FB1", "#8EC5FF", "#FFD98E"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 ---
 

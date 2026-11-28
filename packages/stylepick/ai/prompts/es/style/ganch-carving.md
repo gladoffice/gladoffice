@@ -4,8 +4,6 @@ dimension: style
 name: "Talla de enlucido ganch"
 summary: "Enlucido blanco de yeso y arcilla tallado con arabescos florales y rosetas profundos, sombras nítidas en los huecos y toques de azul pálido y oro."
 swatch: ["#F4F1EA", "#D8D2C4", "#8FB3C9", "#C9A54A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"097307f2"}
 ---

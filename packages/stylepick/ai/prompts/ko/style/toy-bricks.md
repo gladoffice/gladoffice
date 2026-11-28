@@ -4,8 +4,6 @@ dimension: style
 name: "장난감 블록"
 summary: "플라스틱 장난감 블록으로 대상을 만들고, 윗면 돌기와 원색, 장난감 사진의 얕은 심도를 보여 줘요."
 swatch: ["#F4F4F2", "#D7261E", "#F6C21A", "#1F5FB4", "#2E8B3E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"92af88a2"}
 ---

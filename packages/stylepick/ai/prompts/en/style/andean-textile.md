@@ -4,8 +4,6 @@ dimension: style
 name: "Andean textile"
 summary: "Warp-faced wool weaving with stepped diamonds and zigzags in bands of cochineal red, yellow, blue and green."
 swatch: ["#B3202A", "#F2B01E", "#1F3B73", "#2E8B57", "#1C1A18"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

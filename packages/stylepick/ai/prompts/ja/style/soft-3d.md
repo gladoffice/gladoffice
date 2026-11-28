@@ -4,8 +4,6 @@ dimension: style
 name: "ソフト3D"
 summary: "丸く膨らんだ形をマットなパステルの素材で作り、親しみやすい玩具のように柔らかく照らす表現。"
 swatch: ["#F6F1FA", "#3D3A5C", "#F4A6B7", "#9FD3C7", "#FFD98E"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"75a18084"}
 ---

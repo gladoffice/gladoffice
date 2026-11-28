@@ -4,8 +4,6 @@ dimension: style
 name: "美拉德风"
 summary: "棕叠棕的焦糖、咖啡、栗子和吐司色，配麂皮、皮革、羊毛、针织和秋日暖光。"
 swatch: ["#2E1F14", "#5A3A22", "#8B5A2B", "#C08A57", "#E7D3B8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"045aec25"}
 ---

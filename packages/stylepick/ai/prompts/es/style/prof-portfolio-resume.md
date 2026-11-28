@@ -4,8 +4,6 @@ dimension: style
 name: "Portafolio personal y currículum"
 summary: "Una columna clara, un nombre destacado, un color de acento y unos pocos proyectos narrados como casos breves."
 swatch: ["#FFFFFF", "#1C1C1E", "#C2410C", "#E7E5E0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"10f1d3d3"}
 ---

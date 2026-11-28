@@ -4,8 +4,6 @@ dimension: style
 name: "ブルータリズム建築"
 summary: "板型枠の跡が残る打放しコンクリートを巨大な反復形で構成し、深いくぼみの影と曇天光か斜光で見せます。"
 swatch: ["#8E8C86", "#B5B2AA", "#5A5955", "#D9D6CF", "#3E4A3D"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f0a39612"}
 ---

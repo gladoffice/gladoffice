@@ -4,8 +4,6 @@ dimension: style
 name: "ケラガイの絹"
 summary: "小さな木版で蝋防染したしずく形のブタ模様を列に並べ、深紅、サフラン色、黒に染める正方形の絹スカーフ。"
 swatch: ["#8E1F2A", "#E0A43A", "#1E1B1C", "#F4EDE2", "#6E7F45"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fc80f375"}
 ---

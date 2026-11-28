@@ -4,8 +4,6 @@ dimension: style
 name: "精酿啤酒"
 summary: "丝网印风格的插画酒标，每款啤酒一个角色一种颜色，粗壮手写标题，用同一版式串起来。"
 swatch: ["#F4EBD9", "#E2A12B", "#2D6A4F", "#C8442D", "#1E2A33"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9a8f985c"}
 ---

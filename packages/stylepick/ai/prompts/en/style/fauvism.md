@@ -4,8 +4,6 @@ dimension: style
 name: "Fauvism"
 summary: "Wild, non-natural pure colour in wide flat strokes: a red tree, a green sky, an orange shadow."
 swatch: ["#E23B2E", "#F2A93B", "#2E6FD1", "#3FA65A", "#D24FA0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

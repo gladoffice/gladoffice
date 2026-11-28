@@ -4,8 +4,6 @@ dimension: style
 name: "苗绣"
 summary: "近黑靛青布上密密绣满蝴蝶、鱼和螺旋，线色鲜亮。"
 swatch: ["#1C1F33", "#C62A3A", "#E8B23A", "#2F8F5B", "#E05A9A"]
-winsBack: [saturation-cap]
-finish: [matte]
 tier: short
 source: {"prompt":"b286306e"}
 ---

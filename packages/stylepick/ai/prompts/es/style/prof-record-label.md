@@ -4,8 +4,6 @@ dimension: style
 name: "Sello discográfico"
 summary: "Portadas de álbumes como protagonistas sobre fondos casi negros, una tipografía audaz y poco común, fotografía con grano y números de catálogo como detalle."
 swatch: ["#111111", "#EDEBE6", "#E4412B", "#6B6B6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"540f66f6"}
 ---

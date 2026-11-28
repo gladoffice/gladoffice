@@ -4,8 +4,6 @@ dimension: style
 name: "어린이 그림(연필 한 자루)"
 summary: "다섯 살 아이가 연필 한 자루나 파란 볼펜으로 그린 그림이에요. 네모난 집, 삼각 지붕, 직선 햇살, 흔들리는 선과 떠 있는 물체로 표현해요."
 swatch: ["#FAFAF7", "#4A4A4A", "#9A9A9A", "#2B4FA3"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"f9e893b0"}
 ---

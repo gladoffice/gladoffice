@@ -4,8 +4,6 @@ dimension: style
 name: "巴勒斯坦十字绣"
 summary: "黑色或本色亚麻上的深红十字绣，八角星、柏树和阶梯菱形组成密集图块。"
 swatch: ["#1C1A1A", "#A3202A", "#E9E1D0", "#2F5D3A", "#C79A3B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"27b9f1a8"}
 ---

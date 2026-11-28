@@ -4,8 +4,6 @@ dimension: style
 name: "Rococo"
 summary: "Roses et bleus pastel, touche plumeuse, rocailles asymétriques et fins ornements dorés autour d’une scène légère et aérienne."
 swatch: ["#F2C9CF", "#B9D3E6", "#F4EDE0", "#C8A15A", "#A8C3A0"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"ece95ba4"}
 ---

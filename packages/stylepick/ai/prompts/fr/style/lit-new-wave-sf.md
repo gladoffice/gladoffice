@@ -4,8 +4,6 @@ dimension: style
 name: "Science-fiction New Wave"
 summary: "L’espace intérieur plutôt que l’espace : horizons qui fondent, paysages à logique de rêve, aplats psychédéliques."
 swatch: ["#2B1B3F", "#D9483B", "#E8B04A", "#3F8F8A", "#F1E4D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9801f1a2"}
 ---

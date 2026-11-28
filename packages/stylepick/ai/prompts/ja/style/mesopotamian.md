@@ -4,8 +4,6 @@ dimension: style
 name: "メソポタミアの施釉れんが"
 summary: "ラピスブルーのれんがに、黄と白の釉薬でライオンや雄牛を浮き上がらせ、ロゼットの帯と常に見える目地を添えます。"
 swatch: ["#1F3F8C", "#2C5BA8", "#E2B64A", "#F1EAD7", "#3A2A1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c3adc45a"}
 ---

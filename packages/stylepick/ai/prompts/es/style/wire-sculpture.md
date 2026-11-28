@@ -4,8 +4,6 @@ dimension: style
 name: "Escultura lineal de alambre"
 summary: "Un solo alambre negro doblado dibuja el motivo en el aire y su sombra nítida repite cada línea en una pared blanca."
 swatch: ["#F7F6F2", "#1C1C1C", "#BDBAB3", "#8C8A85"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"08d76684"}
 ---

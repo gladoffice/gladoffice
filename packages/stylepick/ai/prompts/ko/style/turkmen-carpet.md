@@ -4,8 +4,6 @@ dimension: style
 name: "투르크멘 카펫"
 summary: "짙은 꼭두서니색 바탕에 팔각형 굴 메달리온을 줄지어 반복하고 짙은 파랑, 상아색, 검정에 가까운 색을 더해요."
 swatch: ["#7E1A1C", "#A8322D", "#1C2440", "#EDE3CF", "#2B1E1A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1b494437"}
 ---

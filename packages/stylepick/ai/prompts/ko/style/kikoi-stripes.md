@@ -4,8 +4,6 @@ dimension: style
 name: "키코이 줄무늬"
 summary: "해안 지역의 손직조 면직물. 단순한 중앙 영역에 좁고 넓은 줄무늬 띠를 두르고 꼬아 만든 술로 마감해요."
 swatch: ["#F4EFE3", "#2C6E9B", "#E07A5F", "#D9C29C", "#1E3D59"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"fdfb0c3b"}
 ---

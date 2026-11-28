@@ -4,8 +4,6 @@ dimension: style
 name: "Constrained writing"
 summary: "Word games turned into graphics: grids, permutations and one rule applied without exception."
 swatch: ["#F4F1EA", "#1E1E1E", "#D6402F", "#2C5AA0", "#E9B730"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

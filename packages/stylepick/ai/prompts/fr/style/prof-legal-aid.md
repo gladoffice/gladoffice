@@ -4,8 +4,6 @@ dimension: style
 name: "Aide juridique et notariat"
 summary: "Formulaires simples, sceau gaufré et étapes numérotées dans une couleur sobre : le droit expliqué à tous."
 swatch: ["#F5F3EE", "#24343B", "#3F6E5E", "#B23A2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"a8b519f7"}
 ---

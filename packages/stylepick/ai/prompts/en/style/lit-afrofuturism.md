@@ -4,8 +4,6 @@ dimension: style
 name: "Afrofuturist fiction"
 summary: "Luminous future cities built from African textile geometry under a deep cosmic sky."
 swatch: ["#14122B", "#E0A526", "#C2452D", "#2A9D8F", "#6A4C93"]
-winsBack: []
-finish: [matte, metallic]
 tier: short
 ---
 

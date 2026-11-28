@@ -4,8 +4,6 @@ dimension: style
 name: "Collage multimédia"
 summary: "Papier déchiré, bouts de trame, traces de peinture et ruban adhésif, superposés à la main de biais."
 swatch: ["#F1EADF", "#262626", "#D9502F", "#3C6E91", "#E9C46A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"dcf6b333"}
 ---

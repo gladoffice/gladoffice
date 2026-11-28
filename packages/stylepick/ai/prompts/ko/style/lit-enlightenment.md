@@ -4,8 +4,6 @@ dimension: style
 name: "계몽주의 문학"
 summary: "도구, 기구, 단면 기계를 흰 레이드지에 검정으로 새긴 백과사전 도판이에요."
 swatch: ["#F4EFE3", "#2A2A2A", "#7D6E5A", "#A8B5BE"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5f13ae0c"}
 ---

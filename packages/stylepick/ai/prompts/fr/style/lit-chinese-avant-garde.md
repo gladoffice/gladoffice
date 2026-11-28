@@ -4,8 +4,6 @@ dimension: style
 name: "Fiction d’avant-garde chinoise"
 summary: "Une petite ville humide du Sud dans le brouillard, le même pont de pierre répété deux fois, décalé, sa route butant sur deux murs différents."
 swatch: ["#C9CDCB", "#7D8A8E", "#3B4448", "#A8302A", "#E4E0D6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"16e81359"}
 ---

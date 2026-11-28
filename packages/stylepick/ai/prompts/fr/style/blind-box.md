@@ -4,8 +4,6 @@ dimension: style
 name: "Figurine blind box"
 summary: "Les objets en figurines de collection en vinyle mat, sur socles, dans une vitrine en acrylique, photographiés comme des produits."
 swatch: ["#F3EEE8", "#F6B7C4", "#9BD3E0", "#FFE08A", "#B9A7E6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"df371d3e"}
 ---

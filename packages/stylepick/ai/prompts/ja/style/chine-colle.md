@@ -4,8 +4,6 @@ dimension: style
 name: "シン・コレ"
 summary: "白い紙に接着した薄い色紙の上に版画を刷り、線の背後に控えめな色の長方形を置きます。"
 swatch: ["#FAF8F3", "#1C1B1A", "#E8C9A0", "#B7C9C2", "#D9A3A0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"59366f80"}
 ---

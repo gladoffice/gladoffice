@@ -4,8 +4,6 @@ dimension: style
 name: "スペースエイジのインテリア"
 summary: "白い成形ガラス繊維のポッド、球形ランプ、曲線の造り付け座席、丸窓。橙と白にクロームを添える室内。"
 swatch: ["#F7F5F0", "#F26B1D", "#D9D9D9", "#E8C547", "#7A7F85"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3ece488b"}
 ---

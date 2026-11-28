@@ -4,8 +4,6 @@ dimension: style
 name: "물류"
 summary: "강한 색 하나, 컨테이너, 트럭, 지도, 이동을 보여 주는 화살표와 경로."
 swatch: ["#F5F5F2", "#1A1A1A", "#E8540E", "#5B6670"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4a5fbb89"}
 ---

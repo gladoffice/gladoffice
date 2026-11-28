@@ -4,8 +4,6 @@ dimension: style
 name: "Néo-chinois"
 summary: "Des espaces modernes et calmes, claustras de bois sombre, touches de lavis, céladon et rouge éteint, beaucoup de mur nu."
 swatch: ["#F3EFE6", "#3B2A20", "#A9C2B2", "#9E3B2E", "#2E2E2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"35f9cbf6"}
 ---

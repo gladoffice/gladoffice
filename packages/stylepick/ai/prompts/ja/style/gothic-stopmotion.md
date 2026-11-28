@@ -4,8 +4,6 @@ dimension: style
 name: "ゴシック・ストップモーション"
 summary: "細長い人形、縞模様、歪んだ建築、月明かりの青灰色のパレットで、風変わりで不気味な世界を作ります。"
 swatch: ["#1A1E26", "#9AA5B4", "#D8DEE6", "#5E4B6B", "#C9A24A"]
-winsBack: []
-finish: [matte]
 tier: full
 source: {"prompt":"41f57c97"}
 ---

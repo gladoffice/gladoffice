@@ -4,8 +4,6 @@ dimension: style
 name: "アディンクラの型押し布"
 summary: "櫛で引いた黒い帯で無地の綿布を四角に区切り、各区画に1つの文様を繰り返し押します。"
 swatch: ["#EDE3CF", "#1E1A17", "#8A6A3E", "#B23A2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"7c2328ca"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Plata esmaltada cabilia"
 summary: "Plata brillante con esmalte cloisonné en cobalto, verde y amarillo, engastada con coral rojo abombado."
 swatch: ["#C4C6C8", "#2A6FB0", "#3A9A55", "#E6C23A", "#C8443A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0172a667"}
 ---

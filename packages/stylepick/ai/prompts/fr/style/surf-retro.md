@@ -4,8 +4,6 @@ dimension: style
 name: "Surf rétro"
 summary: "La culture surf des années 1960, délavée par le soleil : longboards à bandes, vagues peintes qui s’enroulent, sarcelle, corail et sable."
 swatch: ["#3E9C9A", "#F08A6B", "#E9D8B4", "#F6F1E4", "#1F4E6B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"151e1b41"}
 ---

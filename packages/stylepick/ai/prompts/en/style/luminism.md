@@ -4,8 +4,6 @@ dimension: style
 name: "American luminism"
 summary: "Glassy still water under a vast hazy sky of pale gold, invisible brushwork and complete calm."
 swatch: ["#F3E6C4", "#E9C77E", "#BFC7C2", "#7F8C8A", "#3F4A4C"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

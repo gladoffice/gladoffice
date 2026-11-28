@@ -4,8 +4,6 @@ dimension: style
 name: "레이지 코믹"
 summary: "그림판으로 그린 듯한 거친 반응 얼굴을 굵고 떨리는 검은 윤곽선과 납작한 회색 음영, 삐뚤빼뚤한 칸으로 그리고, 과장된 얼굴 하나로 마무리해요."
 swatch: ["#FFFFFF", "#111111", "#BDBDBD", "#E53935", "#F5F5F5"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 source: {"prompt":"febc15de"}
 ---

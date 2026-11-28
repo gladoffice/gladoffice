@@ -4,8 +4,6 @@ dimension: style
 name: "Abalorios masáis"
 summary: "Pequeñas cuentas de vidrio en discos concéntricos planos y bandas, con bloques saturados de rojo, blanco, azul, naranja y verde."
 swatch: ["#C62828", "#F5F2EA", "#1F5FA8", "#F28C28", "#2E8B57"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"051c10de"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "高调"
 summary: "明亮、几乎无影的照片，白色占满画面，主体只保留必要的中间调细节。"
 swatch: ["#FBFBF9", "#EFEDE8", "#D6D3CC", "#A9B4BC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d6f0d14c"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "マグレブの手びねり陶器"
 summary: "赤土を紐状に積み上げた陶器に、クリーム色の化粧土と黒や赤の細い三角形、菱形を施します。"
 swatch: ["#B0563A", "#EADAC0", "#22201E", "#C98E3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"441f244a"}
 ---

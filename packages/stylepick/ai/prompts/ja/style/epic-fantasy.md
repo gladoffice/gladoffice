@@ -4,8 +4,6 @@ dimension: style
 name: "エピックファンタジー"
 summary: "マットペイントで描く広大な土地。険しい山、崖上の城塞、かすむ青い遠景、1筋の金色の光が特徴です。"
 swatch: ["#2C3E50", "#5E7D6B", "#C9A66B", "#E8D9B5", "#8BB4D9"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9f50c485"}
 ---

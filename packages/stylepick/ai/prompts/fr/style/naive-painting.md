@@ -4,8 +4,6 @@ dimension: style
 name: "Peinture naïve"
 summary: "Une couleur vive en aplat, une perspective appliquée mais sans école, chaque feuille peinte une à une sous une lumière égale."
 swatch: ["#3E7A3A", "#F2D04A", "#4A7FC0", "#D9442E", "#F4EEDD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2b0e9c34"}
 ---

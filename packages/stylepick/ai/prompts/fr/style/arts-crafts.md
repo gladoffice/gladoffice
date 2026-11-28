@@ -4,8 +4,6 @@ dimension: style
 name: "Arts and Crafts"
 summary: "Une répétition dense et plate de plantes entrelacées et de petits oiseaux en verts éteints et indigo, imprimée à la planche de bois."
 swatch: ["#2F4A3A", "#6E8B5A", "#2C3E6B", "#C9A86A", "#E9E1CC"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"6a0b9dff"}
 ---

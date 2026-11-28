@@ -4,8 +4,6 @@ dimension: style
 name: "Scratchboard"
 summary: "Fine white lines scratched out of solid black, engraved hatching that follows the form, stark contrast."
 swatch: ["#151515", "#F3F0E8", "#7A7A7A", "#B9452E"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

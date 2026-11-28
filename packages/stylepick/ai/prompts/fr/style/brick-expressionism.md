@@ -4,8 +4,6 @@ dimension: style
 name: "Expressionnisme de brique"
 summary: "La brique de clinker sombre modelée comme une sculpture : vagues, zigzags, redents et tours d’angle arrondies."
 swatch: ["#4A2C2A", "#7A3B2E", "#B5652D", "#C9A46A", "#2F3A3A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"4f5dd080"}
 ---

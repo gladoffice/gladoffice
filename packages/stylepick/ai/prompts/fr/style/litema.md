@@ -4,8 +4,6 @@ dimension: style
 name: "Motifs muraux litema"
 summary: "Des murs enduits de terre, peignés à la main en sillons, chevrons et lignes de labour, peints d’ocre, de gris et de blanc."
 swatch: ["#C9A27A", "#8E6B4E", "#E9DFCF", "#7D7A73", "#A4532E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b49ab7c1"}
 ---

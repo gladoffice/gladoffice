@@ -4,8 +4,6 @@ dimension: style
 name: "Stick-figure comic"
 summary: "Round-headed thin-line people in square panels, wobbly speech bubbles and whiteboard arrows: a joke told with the fewest lines."
 swatch: ["#FFFFFF", "#111111", "#E0362C", "#2A6FDB", "#E9E9E9"]
-winsBack: [basic-shape-clipart]
-finish: [matte]
 tier: short
 ---
 

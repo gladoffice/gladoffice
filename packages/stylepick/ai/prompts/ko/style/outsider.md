@@ -4,8 +4,6 @@ dimension: style
 name: "아웃사이더 아트"
 summary: "볼펜, 색연필, 과슈로 집요한 무늬를 그려 모든 틈을 채우고 공간은 평평하고 정규 미술 교육의 틀을 따르지 않게 표현해요."
 swatch: ["#2B2A6B", "#C8372D", "#E8C547", "#2E6B3A", "#F1E9D8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"862261e2"}
 ---

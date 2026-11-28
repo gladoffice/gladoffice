@@ -4,8 +4,6 @@ dimension: style
 name: "Teatro del absurdo"
 summary: "Un escenario desnudo, un camino rural y un solo árbol sin hojas bajo luz plana sin sombras, impasibles e inmóviles."
 swatch: ["#D9D4C7", "#A9A496", "#6E6A60", "#2F2E2B"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b8d66446"}
 ---

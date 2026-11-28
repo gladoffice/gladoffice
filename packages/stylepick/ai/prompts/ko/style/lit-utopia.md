@@ -4,8 +4,6 @@ dimension: style
 name: "유토피아 소설"
 summary: "정원 사이 조화로운 계획도시. 깨끗하고 밝은 아침빛 속 흰 건물과 물."
 swatch: ["#F7F5EE", "#8FBF8A", "#5FA3C7", "#E9D8A6", "#3E5641"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"ff8d4d7b"}
 ---

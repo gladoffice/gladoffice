@@ -4,8 +4,6 @@ dimension: style
 name: "トイカメラのロモグラフィー"
 summary: "安価なプラスチックカメラの質感に、暗い四隅、クロスプロセスの高彩度色、1つの光漏れ、柔らかな縁を使います。"
 swatch: ["#1E2B3A", "#E8C547", "#D9483B", "#3FA796", "#F2E6D0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"290c9336"}
 ---

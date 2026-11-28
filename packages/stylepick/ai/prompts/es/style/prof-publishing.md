@@ -4,8 +4,6 @@ dimension: style
 name: "Editorial"
 summary: "Portadas como protagonistas, tipografía clásica de libro con cursivas reales, tonos de papel sin estucar y márgenes serenos de página impresa."
 swatch: ["#F3EEE3", "#1E1E1E", "#8C2F23", "#2E4A62", "#C9B994"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"94ee17de"}
 ---

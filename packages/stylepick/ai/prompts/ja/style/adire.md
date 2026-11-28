@@ -4,8 +4,6 @@ dimension: style
 name: "アディレ・エレコのでんぷん防染布"
 summary: "深いインディゴの綿布に、でんぷん防染の淡い線と点を、キルトのような反復する四角のグリッドで配置します。"
 swatch: ["#1B2A4A", "#2F4F86", "#A9BCD8", "#F1EEE6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5484111c"}
 ---

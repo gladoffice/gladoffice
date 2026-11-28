@@ -4,8 +4,6 @@ dimension: style
 name: "Animación limitada de los años 1950"
 summary: "Formas planas, angulares y estilizadas, rellenos de color desplazados respecto a líneas sueltas y fondos escuetos de uno o dos campos de color."
 swatch: ["#F2E3C6", "#E05A3A", "#2F6E73", "#F2B134", "#1E1E1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"79a8d9d6"}
 ---

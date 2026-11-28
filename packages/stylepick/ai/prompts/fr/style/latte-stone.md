@@ -4,8 +4,6 @@ dimension: style
 name: "Piliers latte"
 summary: "Colonnes de béton coulé en forme de latte, fûts effilés sous de larges chapiteaux hémisphériques, intégrées à des bâtiments neufs."
 swatch: ["#B8B2A7", "#6E6A63", "#2E6B4F", "#2C6E9E", "#E7E1D4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"95eea555"}
 ---

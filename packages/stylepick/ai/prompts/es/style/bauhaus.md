@@ -4,8 +4,6 @@ dimension: style
 name: "Bauhaus"
 summary: "Círculo, cuadrado y triángulo en rojo, amarillo y azul con barras negras gruesas, sobre una retícula diagonal en papel blanco roto."
 swatch: ["#F1ECE0", "#D2342A", "#F2C12E", "#1F4E9C", "#1A1A1A"]
-winsBack: [basic-shape-clipart, svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"d9054934"}
 ---

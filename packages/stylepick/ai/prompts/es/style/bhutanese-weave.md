@@ -4,8 +4,6 @@ dimension: style
 name: "Tejido butanés de telar de cintura"
 summary: "Paños estrechos tejidos en telar de cintura y unidos borde con borde, llenos de rombos y cruces escalonadas en relieve entre rayas nítidas."
 swatch: ["#B3202A", "#F2C230", "#1F6E43", "#141414", "#F4EFE4"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"95f9808f"}
 ---

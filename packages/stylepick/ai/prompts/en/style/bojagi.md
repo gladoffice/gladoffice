@@ -4,8 +4,6 @@ dimension: style
 name: "Bojagi patchwork"
 summary: "Translucent ramie and silk pieced into small rectangles, light glowing through darker seam lines."
 swatch: ["#F4EFE4", "#E7D8C2", "#C9B8A0", "#9DB4A9", "#D9A6A0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

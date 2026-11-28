@@ -4,8 +4,6 @@ dimension: style
 name: "卡比利亚珐琅银饰"
 summary: "亮银掐丝珐琅，钴蓝、绿、黄三色，镶圆凸的红珊瑚。"
 swatch: ["#C4C6C8", "#2A6FB0", "#3A9A55", "#E6C23A", "#C8443A"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"0172a667"}
 ---

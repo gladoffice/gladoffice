@@ -4,8 +4,6 @@ dimension: style
 name: "Cut-out animation"
 summary: "Jointed cut-paper pieces, textured papers and fabric in brick red, bottle green and ochre, with folk whimsy."
 swatch: ["#D9C9A3", "#9C3D2E", "#4E6E58", "#C68A3A", "#2F2A26"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

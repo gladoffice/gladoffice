@@ -4,8 +4,6 @@ dimension: style
 name: "인도차이나풍 실내"
 summary: "짙은 옻칠 목재, 라탄, 무늬 있는 시멘트 타일과 루버 덧창, 띠 모양의 열대 햇빛이 드는 황토색 벽."
 swatch: ["#2E1F17", "#C89B4E", "#E8DCC2", "#5E7A5A", "#9CB8A8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"9471999f"}
 ---

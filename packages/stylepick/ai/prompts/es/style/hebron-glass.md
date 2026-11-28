@@ -4,8 +4,6 @@ dimension: style
 name: "Vidrio soplado de Hebrón"
 summary: "Vidrio soplado a mano en cobalto, turquesa y ámbar, lleno de burbujas atrapadas y luminoso a contraluz."
 swatch: ["#1D4FA3", "#2FA3B5", "#3E8E4B", "#D58A2E", "#F2EFE8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"0354dda1"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "折纸"
 summary: "单色纸折出的模型，折痕利落，柔光下每个面都是独立的平面。"
 swatch: ["#F2EFEA", "#D94F3D", "#2F5D8A", "#E8B647", "#BDB7AD"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5b976ec7"}
 ---

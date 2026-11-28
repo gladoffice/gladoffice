@@ -4,8 +4,6 @@ dimension: style
 name: "Faux marble and wood graining"
 summary: "Painted imitation of marble veins and wood grain: glazes dragged, combed and feathered over a base coat."
 swatch: ["#E9E4DA", "#9A8F7E", "#5B6E66", "#7A4E2E", "#C9A27A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

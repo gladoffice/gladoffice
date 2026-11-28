@@ -4,8 +4,6 @@ dimension: style
 name: "Liquid glass"
 summary: "Thick, clear glass capsules and lenses that bend and magnify what lies behind them at their edges, with bright rim highlights that shift as things move."
 swatch: ["#F3F5F9", "#0F1218", "#2E6BE6", "#F27D52", "#8FD6C8"]
-winsBack: [glassmorphism]
-finish: [gradient]
 tier: full
 ---
 

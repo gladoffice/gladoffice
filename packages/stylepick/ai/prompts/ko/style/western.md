@@ -4,8 +4,6 @@ dimension: style
 name: "서부 개척 시대"
 summary: "강한 햇빛 아래 펼쳐진 사막과 낡은 개척지 마을을 바랜 황갈색과 먼지 낀 주황으로 표현해요."
 swatch: ["#C98A4B", "#E8D3A9", "#7A4B2A", "#8FA3A6", "#3B2A1E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"5619bbac"}
 ---

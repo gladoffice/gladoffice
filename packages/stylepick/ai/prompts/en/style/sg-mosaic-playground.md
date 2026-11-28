@@ -4,8 +4,6 @@ dimension: style
 name: "Singapore mosaic playground"
 summary: "Concrete play sculptures clad in small square mosaic tiles and terrazzo, orange, red, yellow and white in hard sun."
 swatch: ["#E8722C", "#C8352E", "#F2C230", "#F5F1E8", "#D8C3A0"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

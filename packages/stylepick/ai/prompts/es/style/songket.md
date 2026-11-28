@@ -4,8 +4,6 @@ dimension: style
 name: "Brocado songket"
 summary: "Hilos de oro y plata flotan sobre seda oscura en bandas geométricas densas: el brocado festivo del mundo malayo."
 swatch: ["#5A1424", "#C9A24A", "#1F2F6B", "#E8D9A8", "#141414"]
-winsBack: []
-finish: [metallic]
 tier: short
 source: {"prompt":"97db39a0"}
 ---

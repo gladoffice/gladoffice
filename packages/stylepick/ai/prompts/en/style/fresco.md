@@ -4,8 +4,6 @@ dimension: style
 name: "Fresco"
 summary: "Chalky, matte earth colours on lime plaster, broad mural shapes, soft faded edges and fine cracks."
 swatch: ["#E9DFCC", "#C77B5A", "#8FA6A0", "#D9B56E", "#6E5A4A"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

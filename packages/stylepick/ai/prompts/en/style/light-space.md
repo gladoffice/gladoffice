@@ -4,8 +4,6 @@ dimension: style
 name: "Light and Space"
 summary: "Empty rooms and translucent forms filled with soft coloured light, edges glowing until surface and light merge."
 swatch: ["#F4F1EC", "#F2C6B4", "#B9C8E8", "#F2D49B", "#D9D2E6"]
-winsBack: [glow, gradient-as-image]
-finish: [gradient]
 tier: short
 ---
 

@@ -4,8 +4,6 @@ dimension: style
 name: "반려동물과 동물병원"
 summary: "따뜻하고 밝은 바탕, 명랑한 색 하나, 둥근 형태와 동물 눈높이에서 가까이 찍은 사진."
 swatch: ["#FFF6E9", "#F29E4C", "#3E8E7E", "#2D3142", "#FFD6A5"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"692d4578"}
 ---

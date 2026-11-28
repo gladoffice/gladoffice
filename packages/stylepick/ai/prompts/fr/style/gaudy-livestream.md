@@ -4,8 +4,6 @@ dimension: style
 name: "Live tape-à-l’œil"
 summary: "Le glamour d’un live de petite ville : beaucoup de rouge et d’or, feux d’artifice, bannières scintillantes, texte contouré clignotant et stickers empilés."
 swatch: ["#B3001B", "#FFF4D6", "#F7C531", "#FF2D6F", "#1A0A0A"]
-winsBack: [gradient-text, glow, emoji-icons]
-finish: [metallic]
 tier: short
 source: {"prompt":"f48bedc6"}
 ---

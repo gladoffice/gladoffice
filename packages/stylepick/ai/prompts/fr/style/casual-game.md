@@ -4,8 +4,6 @@ dimension: style
 name: "Jeu mobile grand public"
 summary: "Des volumes 3D trapus et brillants aux couleurs de bonbon, un objet rebondissant au centre, de l’air autour."
 swatch: ["#FFD23F", "#FF6B9A", "#4CC9F0", "#7BE07B", "#FFFFFF"]
-winsBack: []
-finish: [gradient]
 tier: short
 source: {"prompt":"3748440f"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Cerámica de barro negro"
 summary: "Arcilla negra cocida al humo, con zonas bruñidas y mates alternadas, calados y flores incisas bajo luz baja."
 swatch: ["#121212", "#2E2F31", "#5A5C5F", "#8E9093", "#D9D4CB"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1fb36dbd"}
 ---

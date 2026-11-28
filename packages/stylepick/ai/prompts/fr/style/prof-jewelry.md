@@ -4,8 +4,6 @@ dimension: style
 name: "Joaillerie"
 summary: "Photos macro au scintillement maîtrisé sur fonds neutres profonds, couleurs du métal et des pierres, typographie fine et grandes marges."
 swatch: ["#F3EEE8", "#1D1A19", "#C6A15B", "#8E3B46"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"84934e8f"}
 ---

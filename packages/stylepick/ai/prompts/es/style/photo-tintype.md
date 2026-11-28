@@ -4,8 +4,6 @@ dimension: style
 name: "Ferrotipo"
 summary: "Imagen gris plateada sobre metal oscuro, foco finísimo, bordes arremolinados y marcas irregulares de vertido."
 swatch: ["#1C1A17", "#4B463F", "#8F8A7F", "#D3CDBF", "#6B5437"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"21321207"}
 ---

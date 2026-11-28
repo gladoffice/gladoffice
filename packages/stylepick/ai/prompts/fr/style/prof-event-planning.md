@@ -4,8 +4,6 @@ dimension: style
 name: "Organisation d’événements"
 summary: "Planches d’ambiance, échantillons de tissu et plans vus de dessus, puis la salle montée dans la lumière chaude du soir."
 swatch: ["#F8F4EE", "#2F2A33", "#D9A38F", "#6B8F71"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"de326042"}
 ---

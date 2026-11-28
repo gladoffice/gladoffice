@@ -4,8 +4,6 @@ dimension: style
 name: "Modernismo etíope"
 summary: "Planos semiabstractos en rojo, amarillo, verde e índigo saturados, unidos por líneas oscuras gruesas sobre pintura raspada y superpuesta."
 swatch: ["#B8322A", "#E8B530", "#2F7A45", "#23306B", "#1C1A18"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"86ffc95c"}
 ---

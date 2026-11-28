@@ -4,8 +4,6 @@ dimension: style
 name: "걸프의 바람탑 주택"
 summary: "높은 세로 개구부가 있는 사각 산호석 바람탑을 밝은 해안 빛 아래 옅은 미장 골목 위로 세워요."
 swatch: ["#E6DCC6", "#F4EFE4", "#7A5A3A", "#4F9AA0", "#BFD8E6"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8665e932"}
 ---

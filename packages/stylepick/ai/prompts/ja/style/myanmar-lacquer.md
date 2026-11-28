@@ -4,8 +4,6 @@ dimension: style
 name: "ミャンマーの漆器"
 summary: "黒漆に細い線を刻んで赤、緑、黄を埋め込み、蔓や小さな文様を帯状に重ねます。"
 swatch: ["#141110", "#9B2A20", "#3C6B3A", "#D8A93A", "#5A3A22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f77b1526"}
 ---

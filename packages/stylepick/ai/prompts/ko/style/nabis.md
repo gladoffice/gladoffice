@@ -4,8 +4,6 @@ dimension: style
 name: "나비파"
 summary: "아늑한 실내를 차분한 보석빛 무늬가 나란히 놓인 평면으로 바꾸고, 판에 그린 아교 물감처럼 무광으로 표현해요."
 swatch: ["#E9DCC0", "#8C3B3B", "#5D6B3F", "#C79A4A", "#3B3A5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"1f39a87f"}
 ---

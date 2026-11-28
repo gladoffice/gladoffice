@@ -4,8 +4,6 @@ dimension: style
 name: "サイバーセキュリティ"
 summary: "濃いネイビーの地、寒色の青、警告色1色、ネットワーク図を使い、イラストよりデータに多くの面積を割きます。"
 swatch: ["#0A1628", "#13294B", "#2E6BE6", "#E8EDF4", "#F2B134"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"03d9b4d8"}
 ---

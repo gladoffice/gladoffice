@@ -4,8 +4,6 @@ dimension: style
 name: "누보 로망"
 summary: "바로 위에서 본 빈 테이블, 찻잔 자국, 타일 바닥을 가로질러 측정하듯 놓인 블라인드의 줄무늬 그림자."
 swatch: ["#E4E1DA", "#9B9890", "#4F5257", "#C8B27A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"22bcbe84"}
 ---

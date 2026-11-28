@@ -4,8 +4,6 @@ dimension: style
 name: "서정적 추상"
 summary: "묽은 물감을 생캔버스에 부어 스며들게 하고, 반투명한 색의 막이 가장자리에서 부드럽게 번지게 해요."
 swatch: ["#F1ECE2", "#E8A7A1", "#8FB3C9", "#E9C97A", "#9C8DB8"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"86d15e6a"}
 ---

@@ -4,8 +4,6 @@ dimension: style
 name: "Vertido acrílico"
 summary: "Pintura fluida vertida e inclinada por el lienzo: bandas brillantes que fluyen, celdas redondas y encaje fino, sin pinceladas."
 swatch: ["#14375E", "#2E8C8A", "#F2E9DC", "#D9A441", "#B23A48"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"b0232cfe"}
 ---

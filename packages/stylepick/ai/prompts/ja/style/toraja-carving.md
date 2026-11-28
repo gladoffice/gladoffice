@@ -4,8 +4,6 @@ dimension: style
 name: "トラジャの彫刻パネル"
 summary: "平板に絡み合う螺旋と無地の幾何学的な帯を浅く彫り、赤土色、黒、白、黄で彩色します。"
 swatch: ["#8E2B1E", "#151413", "#F0EBDD", "#D6A53A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f53b9f9e"}
 ---

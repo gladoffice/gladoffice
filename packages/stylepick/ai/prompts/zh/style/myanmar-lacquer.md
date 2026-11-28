@@ -4,8 +4,6 @@ dimension: style
 name: "缅甸漆器"
 summary: "黑漆面上细刻再填色，红、绿、黄的藤蔓和几何小纹排成一圈圈饰带。"
 swatch: ["#141110", "#9B2A20", "#3C6B3A", "#D8A93A", "#5A3A22"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"f77b1526"}
 ---

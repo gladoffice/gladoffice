@@ -4,8 +4,6 @@ dimension: style
 name: "法式茹伊印花"
 summary: "米白棉布上的单色铜版线刻田园小景，按半错位方式反复排布。"
 swatch: ["#F3EEE1", "#B23A3A", "#2E4A7A", "#6E3B2E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"8e68060e"}
 ---

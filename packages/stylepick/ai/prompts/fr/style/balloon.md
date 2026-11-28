@@ -4,8 +4,6 @@ dimension: style
 name: "Sculpture de ballons"
 summary: "Le sujet tordu dans de longs ballons brillants : segments en saucisse, couleurs bonbon vives, torsions serrées aux articulations."
 swatch: ["#FFF6EE", "#FF4F79", "#FFC93C", "#3FB8F0", "#6DD47E"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"2fb7139d"}
 ---

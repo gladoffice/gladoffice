@@ -4,8 +4,6 @@ dimension: style
 name: "Valparaíso painted corrugated-iron houses"
 summary: "Corrugated-metal houses stacked up Valparaíso's steep port hills, each a different saturated colour, linked by stairways and funiculars."
 swatch: ["#D23A2E", "#2753A6", "#E3B23C", "#3C8D5A", "#E9E6DF"]
-winsBack: []
-finish: [matte]
 tier: short
 ---
 

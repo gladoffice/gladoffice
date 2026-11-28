@@ -4,8 +4,6 @@ dimension: style
 name: "퀴라소 박공 파사드"
 summary: "흰 테두리의 곡선형과 계단형 박공을 얹은 좁은 집들을 선명한 노랑, 산호색, 민트, 파랑으로 칠하고 항구에 비춰요."
 swatch: ["#F4C430", "#F08A6C", "#9ED9C3", "#3D7CC9", "#F7F5F0"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"c6ef4643"}
 ---

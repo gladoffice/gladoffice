@@ -4,8 +4,6 @@ dimension: style
 name: "レトロなデスクトップOS"
 summary: "灰色のベベル付きパネル、小さなピクセルアイコン、ディザのグラデーション。1990年代のデスクトップコンピューターの見た目。"
 swatch: ["#C0C0C0", "#008080", "#000080", "#FFFFFF", "#808080"]
-winsBack: [mono-costume]
-finish: [matte]
 tier: short
 source: {"prompt":"0b87cba3"}
 ---

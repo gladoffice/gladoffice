@@ -4,8 +4,6 @@ dimension: style
 name: "Illustration corporate plate"
 summary: "Des personnages plats sans contour, aux longs membres souples et à la petite tête, quelques accessoires et beaucoup de blanc."
 swatch: ["#FFFFFF", "#4C6EF5", "#FF8A65", "#FFD166", "#2D3142"]
-winsBack: [svg-illustration]
-finish: [matte]
 tier: short
 source: {"prompt":"2bd8e8c9"}
 ---

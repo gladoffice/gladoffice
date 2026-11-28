@@ -4,8 +4,6 @@ dimension: style
 name: "Casas de tepes"
 summary: "Frontones bajos de madera encajados en muros de tepes y piedra apilados, con cubiertas de hierba, bajo un cielo septentrional amplio y suave."
 swatch: ["#5E7A3A", "#3E3427", "#F0EEE8", "#8E9AA3", "#2A2A2A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"46f95b93"}
 ---

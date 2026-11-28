@@ -4,8 +4,6 @@ dimension: style
 name: "イタリアのモダニズム・グラフィック"
 summary: "20世紀中頃のポスターやパッケージ。物を朱色、黒、黄土色の少数の平面形に絞り、軽い視覚的なユーモアを1つ添える表現。"
 swatch: ["#F2EDE3", "#D9381E", "#141414", "#D99A2B", "#2F5D8A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"d7fa2441"}
 ---

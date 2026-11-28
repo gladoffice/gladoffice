@@ -4,8 +4,6 @@ dimension: style
 name: "ファッハヴェルクの木骨造"
 summary: "ドイツやアルザスの町に見られる、淡い漆喰に暗いオークの骨組み、交差や曲線の筋交い、張り出した上階、急勾配の屋根を表します。"
 swatch: ["#3A2A1E", "#F1EADB", "#C98E4E", "#9C3B2C", "#6E7B5A"]
-winsBack: []
-finish: [matte]
 tier: short
 source: {"prompt":"3c8a727a"}
 ---
