@@ -1251,8 +1251,8 @@ its local name, shows it so, and the document keeps the English name` (`sections
   (**Frame the board** clears `view`; eye, look at and field of view numbers, the first edit
   writing the framing view with the change; Set from view with the orbit view), **Show other
   slides** (`show` all, or fade when off), Objects (Add from the model library, Add Earth, Add
-  Moon, Add Sun and, in the same row, Add Mercury … Add Neptune, one of each body; each body's
-  row shows its name; per object: pose here, Same as previous, motion; Remove), Environment (sky,
+  Moon, Add Sun and, in the same row, an **Add planet** menu (a native select of Mercury …
+  Neptune), one of each body; each body's row shows its name; per object: pose here, Same as previous, motion; Remove), Environment (sky,
   fog, stars, clouds, scenery theme), Globe stop (a city search, or latitude and longitude).
   Phase 1 ships the map, Board, Camera numbers, Show other slides and the scenery theme.
 - **The kind chooser** (4.1) offers 3D space with a still preview; choosing it sets a space
