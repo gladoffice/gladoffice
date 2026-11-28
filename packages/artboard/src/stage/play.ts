@@ -42,7 +42,8 @@ export function playStageMove(move: StageMove): Promise<void> {
       const elapsed = now() - start
       const done = elapsed >= duration || move.signal?.aborted === true
       const t = done && !move.signal?.aborted ? to : moveT(track, from, to, elapsed, opts)
-      layer.draw(t, !done, done ? undefined : jump)
+      if (jump && !done) layer.draw(t, true, jump)
+      else layer.draw(t, !done)
       const view = !done && jump ? jump : track
       move.onPlanes(kind.planes(view, t), t, view)
       if (done) resolve()
