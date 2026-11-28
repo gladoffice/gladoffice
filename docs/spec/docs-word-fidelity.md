@@ -619,6 +619,19 @@ Tests:
 - `apps/docs/tests/hf-strut-size.test.ts`: `a paragraph whose runs all declare a smaller size
 takes it`, `a paragraph with an inheriting run keeps the strip base`
 
+## 13. Font names
+
+- Arial's PostScript names (`ArialMT`, `Arial-BoldMT`, `Arial-ItalicMT`, and
+  `Arial-BoldItalicMT`) use Arial's fallback chain with the declared name first.
+  In `ds_survey_data_dictionary-fr`, `ArialMT` has no font table alternate name,
+  and the unknown-font fallback made the text taller than in Word. Courier New's
+  PostScript names already use the Courier New fallback chain.
+
+Tests:
+
+- `packages/docs-core/tests/css-font-family.test.ts`: `a PostScript Arial name takes Arial's chain`
+- `packages/docs-core/tests/css-font-family.test.ts`: `a PostScript Courier New name takes the monospace chain`
+
 ## Budgets
 
 The fixes above add about 6 KB Brotli to Docs' first open. To stay inside its budget, the chart

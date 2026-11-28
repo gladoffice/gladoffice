@@ -109,7 +109,10 @@ export function cssFontFamily(font: string, followAltName = true): string {
     return `${chain(font, 'Palatino Linotype', 'Palatino', 'Book Antiqua', BOX, CJK_SERIF)},serif`
   // a missing "Arial MT Black"-style name with a fontTable altName substitutes
   // like any unknown face (Word draws its Courier New alias)
-  if ((f === 'arial' || f.startsWith('arial ')) && !(followAltName && fontTableAltName(font)))
+  if (
+    (f === 'arial' || f.startsWith('arial ') || /^arial(?:-bold|-italic|-bolditalic)?mt$/.test(f)) &&
+    !(followAltName && fontTableAltName(font))
+  )
     return `${chain(font, 'Liberation Sans', CJK_SANS)},sans-serif`
   // Berlin Sans FB Demi ships with Office and Word renders it real, a bold
   // display cut 0.953x Arial Bold wide (probe 2026-09-17); the size-adjusted
