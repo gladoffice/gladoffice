@@ -103,8 +103,8 @@ export const COMMON_ACTIONS = Object.freeze([
   },
   {
     kind: 'sheets',
-    name: 'template preview of a staged template',
-    module: /\/packages\/artboard\/src\/stage\/shot\.ts$/,
+    name: 'template preview of a fly-through template',
+    module: /\/packages\/artboard\/src\/(?:fly-through|stage)\/shot\.ts$/,
   },
   {
     kind: 'email',

@@ -807,7 +807,7 @@ what the importing chunk already loaded and keeps the imported chunk's own`;
   file opened, Save As Markdown, HTML and PDF export, Print, the Insert tab, the Navigation
   pane, the equation parser, the AI panel; Slides' Present, Export, Print, Elements panel,
   template gallery and first page-turning wheel; Design's website parts; Sheets' preview of a
-  staged template; Email's HTML body), the files and Brotli KiB left to fetch after the
+  fly-through template; Email's HTML body), the files and Brotli KiB left to fetch after the
   opening and the shell, and again after the likely list, including each list's static
   imports. It fails nothing; a change that
   makes a common action dearer than before says why in its commit. The batch39 build 7
