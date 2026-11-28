@@ -133,7 +133,7 @@ const view = z.object({
 const name = z.string().max(256).optional()
 const globe = z.object({
   lat: z.number().min(-90).max(90).describe('latitude in degrees'),
-  lon: z.number().describe('longitude in degrees, wrapped to -180 through 180'),
+  lon: z.number().describe('longitude in degrees, any value, wrapped to -180 through 180'),
   alt: distance.optional().describe('height above the surface in world units'),
   name,
 })
@@ -145,13 +145,13 @@ const spaceEnvironment = z.object({
   theme: z.string().optional().describe('a road theme id'),
   field: lightField.optional().describe("a light field replacing the theme's"),
   sky: z.enum(['day', 'dusk', 'night', 'space']).optional(),
-  stars: z.number().min(0).max(1).optional().describe('star density, default 0'),
+  stars: z.number().min(0).max(1).optional().describe('star density, a fraction 0-1, default 0'),
   fog: nullable(fog).describe('near and far in world units, or null to turn fog off'),
   clouds: z
     .array(
       z.object({
         kind: z.enum(['puffs', 'particles']),
-        count: z.number().min(1).max(5000).optional(),
+        count: z.number().min(1).max(5000).optional().describe('number of clouds, 1 to 5000'),
         spread: worldPoint.optional(),
         at: worldPoint.optional(),
         color,
@@ -160,7 +160,10 @@ const spaceEnvironment = z.object({
     .max(8)
     .optional(),
   light: z
-    .object({ sun: worldPoint.optional(), intensity: z.number().min(0).max(10).optional() })
+    .object({
+      sun: worldPoint.optional(),
+      intensity: z.number().min(0).max(10).optional().describe('a multiplier, 0 to 10'),
+    })
     .optional()
     .describe('key light direction and intensity'),
 })
@@ -249,18 +252,20 @@ const lift = z
   .number()
   .min(0)
   .max(1000)
+  .describe(
+    'canvas: units above the plane (parallax and a shadow with depth), 0 to 1000, default 0',
+  )
   .optional()
-  .describe('canvas: units above the plane (parallax and a shadow with depth), default 0')
 const decorationElement = z
   .record(z.string(), z.unknown())
   .describe('canvas: an element as addElement takes it, its box in plane units')
 const fixedState = z.object({
-  x: z.number().min(-1e6).max(1e6).optional(),
-  y: z.number().min(-1e6).max(1e6).optional(),
-  width: z.number().min(0).max(1e6).optional(),
-  height: z.number().min(0).max(1e6).optional(),
+  x: z.number().min(-1e6).max(1e6).optional().describe('units, -1000000 to 1000000'),
+  y: z.number().min(-1e6).max(1e6).optional().describe('units, -1000000 to 1000000'),
+  width: z.number().min(0).max(1e6).optional().describe('units, 0 to 1000000'),
+  height: z.number().min(0).max(1e6).optional().describe('units, 0 to 1000000'),
   rotation: z.number().min(-3600).max(3600).optional().describe('degrees clockwise'),
-  opacity: z.number().min(0).max(1).optional(),
+  opacity: z.number().min(0).max(1).optional().describe('a fraction 0-1'),
   fill: z.string().max(64).optional().describe("a shape's fill colour here"),
   color: z.string().max(64).optional().describe("a text's colour here"),
 })
@@ -269,14 +274,14 @@ const canvasFields = {
   card: z
     .object({
       fill: z.string().max(64).optional(),
-      radius: z.number().min(0).max(2000).optional(),
+      radius: z.number().min(0).max(2000).optional().describe('corner radius in px, 0 to 2000'),
       shadow: z.boolean().optional(),
     })
     .nullable()
     .optional()
     .describe("canvas: the boards' cards; null: none"),
   depth: z
-    .object({ tilt: z.number().min(0).max(20).optional() })
+    .object({ tilt: z.number().min(0).max(20).optional().describe('degrees, 0 to 20') })
     .nullable()
     .optional()
     .describe('canvas: slight depth, the plane leaning up to tilt degrees in flight; null: flat'),

@@ -301,4 +301,5 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'html_folder',
   'option_ignored',
   'pictures_not_converted',
+  'stage_not_in_pptx',
 ] as const

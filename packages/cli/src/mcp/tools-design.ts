@@ -21,7 +21,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'apply',
     description:
-      'Edit a .glad design with a batch of ops (including element and page roles, section kinds, image alt and website posts). Read guide("design", <group>) for their fields. ' +
+      'Edit a .glad design with a batch of ops (including element and page roles, section kinds, image alt and website posts). Ops are listed in guide("design"); read guide("design", <group>) for their fields. ' +
       READ_THEN_APPLY +
       'detail.check holds the template validator verdict; ops that add validator errors are refused.',
     positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
