@@ -176,7 +176,9 @@ it('a header strip with only in-front text boxes keeps its stacking above the pa
     makeGapHfEl({ kind: 'header', value: props.value, pageNo: 2, pageTotal: 9, geom: boxGeom })
 
   for (const strip of [canvasStrip, gapStrip()]) {
-    expect(strip.querySelector('.page-hf-row .page-hf-textbox')?.textContent).toBe('Student and Date')
+    expect(strip.querySelector('.page-hf-row .page-hf-textbox')?.textContent).toBe(
+      'Student and Date',
+    )
     expect(strip.classList.contains('page-hf-has-boxes')).toBe(true)
     expect(strip.classList.contains('page-hf-has-behind-boxes')).toBe(false)
   }
