@@ -12742,6 +12742,9 @@
                                 },
                                 "marker": {
                                   "type": "object"
+                                },
+                                "rtl": {
+                                  "const": true
                                 }
                               }
                             },
@@ -13455,6 +13458,9 @@
                     },
                     "marker": {
                       "type": "object"
+                    },
+                    "rtl": {
+                      "const": true
                     }
                   }
                 },
