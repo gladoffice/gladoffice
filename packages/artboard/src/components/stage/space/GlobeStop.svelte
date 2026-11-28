@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { t } from '../../../i18n'
+  import { locale, t } from '../../../i18n'
   import { setStageStop, stageStops, type StageTarget } from '../../../stage/edit'
-  import { searchCities, type City } from '../../../stage/space/cities'
+  import { cityLabel, searchCities, type City, type CityNames } from '../../../stage/space/cities'
+  import { loadCityNames } from '../../../stage/space/city-names'
   import { OBJECT_SIZE, objectPoses } from '../../../stage/space/motion'
   import { GLOBE_ALTITUDE } from '../../../stage/space/resolve'
   import { stageTrack } from '../../../stage/track'
@@ -31,7 +32,16 @@
   const defaultAltitude = $derived((OBJECT_SIZE / 2) * scale * GLOBE_ALTITUDE)
   let search = $state<{ stop: string; text: string }>()
   const query = $derived(search?.stop === stop ? search?.text : undefined)
-  const results = $derived(searchCities(query ?? ''))
+  // the cities' names in the interface language; the document keeps the English name
+  let names = $state.raw<CityNames>()
+  $effect(() => {
+    let current = true
+    loadCityNames(locale.current).then((loaded) => {
+      if (current) names = loaded
+    })
+    return () => (current = false)
+  })
+  const results = $derived(searchCities(query ?? '', 8, names))
 
   function setGlobe(globe: SpaceGlobeStop | null) {
     if (!stop) return
@@ -64,14 +74,15 @@
         type="search"
         aria-label={t('Search a city|3D space')}
         placeholder={t('Search a city|3D space')}
-        value={query ?? globe?.name ?? ''}
+        value={query ?? (globe?.name ? cityLabel(globe.name, names) : '')}
         oninput={(e) => (search = { stop: id, text: e.currentTarget.value })}
       />
     </div>
     {#if results.length}
       <ul>
         {#each results as city (city.name)}
-          <li><button type="button" onclick={() => pickCity(city)}>{city.name}</button></li>
+          {@const label = cityLabel(city.name, names)}
+          <li><button type="button" onclick={() => pickCity(city)}>{label}</button></li>
         {/each}
       </ul>
     {/if}

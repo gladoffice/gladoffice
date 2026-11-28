@@ -1126,7 +1126,15 @@ interface SpaceStage extends StageBase {
   `alt` units above the surface (absent `0.6 × radius`), looking at the point, north up.
   `name` is the label the ops and the panel show. The city table (`stage/space/cities.ts`,
   about 250 capitals and large cities: English name, aliases, lat, lon; data from public
-  domain sources) is used by the panel's search and the ops, never by a runtime.
+  domain sources) is used by the panel's search and the ops, never by a runtime. The
+  document keeps the stable English `name`; the panel lists, searches and shows a city by
+  its name in the interface language (a set of its own, `stage/space/city-names/`, one
+  `<lang>.ts` per language, English name → local name, loaded with the panel through
+  `lazyStrings`; English has no table), and the search ranks with
+  `@gladoffice/i18n/search-rank` over the local name, the English name and the aliases.
+  The ops take the English name or an alias. Acceptance: `in zh the picker finds a city by
+its local name, shows it so, and the document keeps the English name` (`sections.test.ts`,
+  also ru and ar), `searchCities` by a local name (`city-names/index.test.ts`).
 
 ### 9.6 The editor (Stage mode, `components/stage/space/`)
 
