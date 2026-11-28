@@ -1267,7 +1267,7 @@ its local name, shows it so, and the document keeps the English name` (`sections
   within 2,500 km of it, so a country's far overseas parts do not widen the view); the
   continents' and oceans' extents are set by hand. It loads with the Globe stop panel and the
   ops, never in a first open or a runtime. Names: "Mainland China", "Hong Kong", "Macau" and
-  "Taiwan" are four entries of their own (zh 中国大陆, 香港, 澳门, 台湾); the rest use neutral
+  "Taiwan" are four entries of their own (their Simplified Chinese names are the owner's, checked in `place-names/index.test.ts`); the rest use neutral
   standard short names. The local names are a set of their own like the cities'
   (`stage/space/place-names/<lang>.ts`, English name → local name, through `lazyStrings`;
   English has no table). The document keeps the English `name`. The ops' `city` takes a
