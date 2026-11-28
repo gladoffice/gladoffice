@@ -41,7 +41,47 @@ export interface RibbonSlotHosts {
   quickActions: HTMLElement
   trailingActions: HTMLElement
 }
-export interface RibbonProps {
+
+export interface ReviewControlsProps {
+  /** A trusted dock preset ID (docs-core/ai/agent-presets). */
+  onAiPreset: (presetId: string) => void
+  commentCount: number
+  /** unresolved root comments; 0 disables the AI resolve-comments action */
+  openCommentCount: number
+  resolvedCommentCount: number
+  onShowComments: () => void
+  /** create a comment on the current selection (disabled when selection is empty) */
+  canComment: boolean
+  onNewComment: () => void
+  /** the caret sits in a comment anchor: Delete ▾ › Delete acts on that thread */
+  commentAtCaret: boolean
+  onDeleteComment: () => void
+  onDeleteAllComments: (resolvedOnly: boolean) => void
+  onGotoComment: (dir: 1 | -1) => void
+  trackChanges: boolean
+  onTrackChanges: (on: boolean) => void
+  /** native check-as-you-type spellcheck (red squiggle) */
+  spellcheck: boolean
+  onSpellcheck: (on: boolean) => void
+  revisionDisplay: RevisionDisplayMode
+  onRevisionDisplay: (mode: RevisionDisplayMode) => void
+  revisionCount: number
+  onAcceptRevision: (all: boolean) => void
+  onRejectRevision: (all: boolean) => void
+  onGotoRevision: (dir: 1 | -1) => void
+  /** an editing restriction or write lock makes the body read-only */
+  isProtected: boolean
+  /** comments restriction: adding comments stays allowed although the body is read-only */
+  commentsAllowed: boolean
+  /** trackedChanges restriction: the recorder is forced on (toggle and accept/reject disabled) */
+  trackChangesForced: boolean
+  /** any protection is configured (highlights the Protect Document button) */
+  protectActive: boolean
+  onProtectDoc: () => void
+  onCompare: () => void
+}
+
+export interface RibbonProps extends ReviewControlsProps {
   lang: Lang
   /** Only the active editor claims application-level ribbon shortcuts. */
   active?: boolean
@@ -150,8 +190,6 @@ export interface RibbonProps {
   onZoomDialog: () => void
   darkPage: boolean
   onDarkPage: (v: boolean) => void
-  /** A trusted dock preset ID (docs-core/ai/agent-presets). */
-  onAiPreset: (presetId: string) => void
   /** external request (e.g. native menu Page Setup) to switch to a specific tab */
   tabRequest?: { tab: string; nonce: number } | null
   /** a copy drawn off screen for command search (ribbon-drawer.ts): full height, no own keys */
@@ -176,38 +214,6 @@ export interface RibbonProps {
   /** Home > Styles > Styles Pane (Word for Mac) */
   showStylesPane?: boolean
   onShowStylesPane?: (v: boolean) => void
-  commentCount: number
-  /** unresolved root comments (drives the AI resolve-comments action) */
-  openCommentCount: number
-  resolvedCommentCount: number
-  onShowComments: () => void
-  /** Review → comments / revisions / compare / protection */
-  canComment: boolean
-  onNewComment: () => void
-  commentAtCaret: boolean
-  onDeleteComment: () => void
-  onDeleteAllComments: (resolvedOnly: boolean) => void
-  onGotoComment: (dir: 1 | -1) => void
-  trackChanges: boolean
-  onTrackChanges: (on: boolean) => void
-  /** native check-as-you-type spellcheck (red squiggle) */
-  spellcheck: boolean
-  onSpellcheck: (on: boolean) => void
-  revisionDisplay: RevisionDisplayMode
-  onRevisionDisplay: (mode: RevisionDisplayMode) => void
-  revisionCount: number
-  onAcceptRevision: (all: boolean) => void
-  onRejectRevision: (all: boolean) => void
-  onGotoRevision: (dir: 1 | -1) => void
-  isProtected: boolean
-  /** comments restriction: adding comments stays allowed although the body is read-only */
-  commentsAllowed: boolean
-  /** trackedChanges restriction: the recorder is forced on (toggle and accept/reject disabled) */
-  trackChangesForced: boolean
-  /** any protection is configured (highlights the Protect Document button) */
-  protectActive: boolean
-  onProtectDoc: () => void
-  onCompare: () => void
   /** current document path (View → New Window opens it in another window) */
   filePath: string | null
   viewMode: ViewMode

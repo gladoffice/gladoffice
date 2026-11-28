@@ -234,6 +234,40 @@ export function preventProtectedLineBreak(event: KeyboardEvent) {
   if (event.key === 'Enter') event.preventDefault()
 }
 
+function wireProtectedTextEditing(
+  dom: HTMLElement,
+  targets: HTMLElement[],
+  commitChanges: () => void,
+) {
+  const setEditable = (editable: boolean) => {
+    for (const target of targets)
+      target.setAttribute('contenteditable', editable ? 'true' : 'false')
+  }
+  // only user input may rewrite the cached result: re-reading untouched DOM
+  // text is lossy (innerText normalisation) and would dirty untouched content on save
+  let dirty = false
+  const markDirty = () => {
+    dirty = true
+  }
+  const commit = () => {
+    if (!dirty) return
+    dirty = false
+    commitChanges()
+  }
+  for (const target of targets) target.addEventListener('keydown', preventProtectedLineBreak)
+  dom.addEventListener('input', markDirty)
+  window.addEventListener('ai-docs-commit-tables', commit)
+  return {
+    setEditable,
+    commit,
+    cleanup: () => {
+      for (const target of targets) target.removeEventListener('keydown', preventProtectedLineBreak)
+      dom.removeEventListener('input', markDirty)
+      window.removeEventListener('ai-docs-commit-tables', commit)
+    },
+  }
+}
+
 /** Edit cached visible field results without exposing field instructions. */
 export function wireFieldEditing(
   dom: HTMLElement,
@@ -249,19 +283,7 @@ export function wireFieldEditing(
   )
   if (targets.length === 0) return null
 
-  const setEditable = (editable: boolean) => {
-    for (const target of targets)
-      target.setAttribute('contenteditable', editable ? 'true' : 'false')
-  }
-  // only user input may rewrite the cached result: re-reading untouched DOM
-  // text is lossy (innerText normalisation) and would dirty every field on save
-  let dirty = false
-  const markDirty = () => {
-    dirty = true
-  }
-  const commit = () => {
-    if (!dirty) return
-    dirty = false
+  return wireProtectedTextEditing(dom, targets, () => {
     const current = getNode()
     const currentField = current.attrs.fieldDisplay as FieldDisplay | null
     if (!currentField) return
@@ -284,19 +306,7 @@ export function wireFieldEditing(
     view.dispatch(
       view.state.tr.setNodeMarkup(pos, undefined, { ...current.attrs, fieldDisplay: next }),
     )
-  }
-  for (const target of targets) target.addEventListener('keydown', preventProtectedLineBreak)
-  dom.addEventListener('input', markDirty)
-  window.addEventListener('ai-docs-commit-tables', commit)
-  return {
-    setEditable,
-    commit,
-    cleanup: () => {
-      for (const target of targets) target.removeEventListener('keydown', preventProtectedLineBreak)
-      dom.removeEventListener('input', markDirty)
-      window.removeEventListener('ai-docs-commit-tables', commit)
-    },
-  }
+  })
 }
 
 /** hover button on display formulas whose LaTeX was recovered: full re-edit */
@@ -347,17 +357,7 @@ export function wireFormulaEditing(
   const targets = Array.from(dom.querySelectorAll<HTMLElement>('.doc-formula-token'))
   if (targets.length !== formula.tokens.length) return null
 
-  const setEditable = (editable: boolean) => {
-    for (const target of targets)
-      target.setAttribute('contenteditable', editable ? 'true' : 'false')
-  }
-  let dirty = false
-  const markDirty = () => {
-    dirty = true
-  }
-  const commit = () => {
-    if (!dirty) return
-    dirty = false
+  return wireProtectedTextEditing(dom, targets, () => {
     const current = getNode()
     const currentFormula = current.attrs.formulaDisplay as FormulaDisplay | null
     if (!currentFormula || currentFormula.tokens.length !== targets.length) return
@@ -376,19 +376,7 @@ export function wireFormulaEditing(
       attrs.genXml = patchMathTokens(String(current.attrs.genXml), tokens)
     }
     view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, attrs))
-  }
-  for (const target of targets) target.addEventListener('keydown', preventProtectedLineBreak)
-  dom.addEventListener('input', markDirty)
-  window.addEventListener('ai-docs-commit-tables', commit)
-  return {
-    setEditable,
-    commit,
-    cleanup: () => {
-      for (const target of targets) target.removeEventListener('keydown', preventProtectedLineBreak)
-      dom.removeEventListener('input', markDirty)
-      window.removeEventListener('ai-docs-commit-tables', commit)
-    },
-  }
+  })
 }
 
 /** node attrs equality ignoring one key (identity per key is enough here) */

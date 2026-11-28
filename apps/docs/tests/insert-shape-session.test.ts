@@ -67,3 +67,26 @@ it('Docs disposing an older shape mode leaves a newer mode cancellable', () => {
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
   expect(editor.view.dom.classList.contains('doc-shape-drawing')).toBe(false)
 })
+
+it('previews a Shift-constrained drag and inserts the final mouseup size', () => {
+  const { editor } = fixture()
+  const insert = vi.fn(() => null)
+  startShapeDrawMode(editor, 'rect', insert)
+  editor.view.dom.dispatchEvent(new MouseEvent('mousedown', { clientX: 10, clientY: 20 }))
+  window.dispatchEvent(new MouseEvent('mousemove', { clientX: 13, clientY: 20 }))
+  expect(document.querySelector('[style*="9999"]')).toBeNull()
+  window.dispatchEvent(new MouseEvent('mousemove', { clientX: 50, clientY: 30 }))
+  const ghost = document.querySelector<HTMLElement>('[style*="9999"]')!
+  expect(ghost.style.height).toBe('10px')
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift' }))
+  expect(ghost.style.height).toBe('40px')
+  window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift' }))
+  expect(ghost.style.height).toBe('10px')
+  window.dispatchEvent(new MouseEvent('mouseup', { clientX: 50, clientY: 40 }))
+  expect(ghost.isConnected).toBe(false)
+  expect(insert).toHaveBeenCalledExactlyOnceWith({
+    widthEmu: 381000,
+    heightEmu: 190500,
+    atPos: undefined,
+  })
+})

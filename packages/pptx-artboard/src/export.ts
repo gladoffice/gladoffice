@@ -401,6 +401,30 @@ export function writeLinks(
   }
 }
 
+export function writeSlideSettings(
+  opened: OpenedPptx,
+  index: number,
+  doc: ArtboardDocument,
+  page: Page,
+  written: Written,
+  notice: ExportNotice[],
+): void {
+  writeLinks(opened, index, doc, written)
+  const noteEffect = (effect: string) =>
+    notice.push({ page: index, kind: 'animation-effect', element: effect })
+  const animated = [
+    ...cameraAnimated(page, pageContext(doc, page), written, noteEffect),
+    ...written.flatMap(({ spid, el }) => animatedOf(spid, el)),
+  ]
+  if (animated.length) writeTiming(opened, index, animated, notice)
+  if (page.transition || page.transitionSound)
+    writeTransition(opened, index, page.transition, noteEffect, page.transitionSound)
+  if (page.advanceAfter !== undefined)
+    setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter)
+  if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)
+  if (page.notes) setSlideNotes(opened, index, page.notes)
+}
+
 export async function exportPptx(
   doc: ArtboardDocument,
   options: { loadImage?: LoadImage } = {},
@@ -449,26 +473,7 @@ export async function exportPptx(
       doc.pages.map((p) => p.id),
       part && slotsFor(page.elements, part),
     )
-    writeLinks(opened, index, doc, written)
-    const animated = [
-      ...cameraAnimated(page, pageContext(doc, page), written, (effect) =>
-        notice.push({ page: index, kind: 'animation-effect', element: effect }),
-      ),
-      ...written.flatMap(({ spid, el }) => animatedOf(spid, el)),
-    ]
-    if (animated.length) writeTiming(opened, index, animated, notice)
-    if (page.transition || page.transitionSound)
-      writeTransition(
-        opened,
-        index,
-        page.transition,
-        (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
-        page.transitionSound,
-      )
-    if (page.advanceAfter !== undefined)
-      setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter)
-    if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)
-    if (page.notes) setSlideNotes(opened, index, page.notes)
+    writeSlideSettings(opened, index, doc, page, written, notice)
     // where each element went, so the result can be the base of a save onto it
     const entry: PptxSource['pages'][string] = {
       slide: opened.deck.slides[index]!.path,

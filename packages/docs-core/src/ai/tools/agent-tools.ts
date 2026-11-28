@@ -11,6 +11,39 @@ import { PAGE_SETUP_TOOL, SECTION_BREAK_TOOL } from '../page-setup'
 import { INSERT_PICTURE_TOOL, INSERT_TEXT_BOX_TOOL, SET_WATERMARK_TOOL } from '../floating-ops'
 import { DEFINE_STYLE_TOOL, LIST_STYLES_TOOL } from '../style-ops'
 
+const revisionSelectorSchema: AgentToolDef['inputSchema'] = {
+  type: 'object',
+  properties: {
+    all: { type: 'boolean', description: 'true = every pending change' },
+    ids: {
+      type: 'array',
+      items: { type: 'string' },
+      description:
+        'revision ids from read_revisions (r1, r2, …); positional, so re-read after any edit',
+    },
+    author: { type: 'string', description: 'only changes by this author (case-insensitive)' },
+    type: {
+      type: 'string',
+      enum: ['insertion', 'deletion', 'formatting', 'move'],
+      description: 'only changes of this type',
+    },
+    blockIndex: {
+      type: 'integer',
+      minimum: 0,
+      description: 'only changes inside this block (0-based index)',
+    },
+    blockRange: {
+      type: 'array',
+      items: { type: 'integer', minimum: 0 },
+      minItems: 2,
+      maxItems: 2,
+      description: '[from, to] block indexes (0-based), inclusive',
+    },
+    before: { type: 'string', description: 'ISO date; only changes recorded before it' },
+  },
+  required: [],
+}
+
 export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'get_document_context',
@@ -26,8 +59,16 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        startBlockIndex: { type: 'integer', minimum: 0, description: 'start block index (0-based, inclusive)' },
-        endBlockIndex: { type: 'integer', minimum: 0, description: 'end block index (0-based, inclusive)' },
+        startBlockIndex: {
+          type: 'integer',
+          minimum: 0,
+          description: 'start block index (0-based, inclusive)',
+        },
+        endBlockIndex: {
+          type: 'integer',
+          minimum: 0,
+          description: 'end block index (0-based, inclusive)',
+        },
         offset: {
           type: 'integer',
           description:
@@ -95,8 +136,16 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        startBlockIndex: { type: 'integer', minimum: 0, description: 'start block index (0-based, inclusive)' },
-        endBlockIndex: { type: 'integer', minimum: 0, description: 'end block index (0-based, inclusive)' },
+        startBlockIndex: {
+          type: 'integer',
+          minimum: 0,
+          description: 'start block index (0-based, inclusive)',
+        },
+        endBlockIndex: {
+          type: 'integer',
+          minimum: 0,
+          description: 'end block index (0-based, inclusive)',
+        },
         html: { type: 'string', description: 'replacement restricted HTML fragment' },
       },
       required: ['startBlockIndex', 'endBlockIndex', 'html'],
@@ -150,67 +199,13 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     name: 'accept_changes',
     description:
       'Accept pending tracked changes: insertions become plain text, deleted text disappears, new formatting stays. Select with all: true, ids from read_revisions, or any combination of author / type / blockIndex / blockRange / before. Only when the user asks to accept changes.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        all: { type: 'boolean', description: 'true = every pending change' },
-        ids: {
-          type: 'array',
-          items: { type: 'string' },
-          description:
-            'revision ids from read_revisions (r1, r2, …); positional, so re-read after any edit',
-        },
-        author: { type: 'string', description: 'only changes by this author (case-insensitive)' },
-        type: {
-          type: 'string',
-          enum: ['insertion', 'deletion', 'formatting', 'move'],
-          description: 'only changes of this type',
-        },
-        blockIndex: { type: 'integer', minimum: 0, description: 'only changes inside this block (0-based index)' },
-        blockRange: {
-          type: 'array',
-          items: { type: 'integer', minimum: 0 },
-          minItems: 2,
-          maxItems: 2,
-          description: '[from, to] block indexes (0-based), inclusive',
-        },
-        before: { type: 'string', description: 'ISO date; only changes recorded before it' },
-      },
-      required: [],
-    },
+    inputSchema: revisionSelectorSchema,
   },
   {
     name: 'reject_changes',
     description:
       'Reject pending tracked changes: inserted text disappears, deleted text is restored, formatting goes back to what it was. Same selector as accept_changes. Only when the user asks to reject changes.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        all: { type: 'boolean', description: 'true = every pending change' },
-        ids: {
-          type: 'array',
-          items: { type: 'string' },
-          description:
-            'revision ids from read_revisions (r1, r2, …); positional, so re-read after any edit',
-        },
-        author: { type: 'string', description: 'only changes by this author (case-insensitive)' },
-        type: {
-          type: 'string',
-          enum: ['insertion', 'deletion', 'formatting', 'move'],
-          description: 'only changes of this type',
-        },
-        blockIndex: { type: 'integer', minimum: 0, description: 'only changes inside this block (0-based index)' },
-        blockRange: {
-          type: 'array',
-          items: { type: 'integer', minimum: 0 },
-          minItems: 2,
-          maxItems: 2,
-          description: '[from, to] block indexes (0-based), inclusive',
-        },
-        before: { type: 'string', description: 'ISO date; only changes recorded before it' },
-      },
-      required: [],
-    },
+    inputSchema: revisionSelectorSchema,
   },
   SET_TRACK_CHANGES_TOOL,
   {
@@ -251,7 +246,11 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        blockIndex: { type: 'integer', minimum: 0, description: 'block that gets the reference mark (0-based index)' },
+        blockIndex: {
+          type: 'integer',
+          minimum: 0,
+          description: 'block that gets the reference mark (0-based index)',
+        },
         afterText: {
           type: 'string',
           description: 'exact text in that block the mark follows; omitted = end of the block',
@@ -268,7 +267,11 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        blockIndex: { type: 'integer', minimum: 0, description: 'block that gets the reference mark (0-based index)' },
+        blockIndex: {
+          type: 'integer',
+          minimum: 0,
+          description: 'block that gets the reference mark (0-based index)',
+        },
         afterText: {
           type: 'string',
           description: 'exact text in that block the mark follows; omitted = end of the block',
@@ -324,7 +327,11 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        blockIndex: { type: 'integer', minimum: 0, description: 'block to annotate (0-based index)' },
+        blockIndex: {
+          type: 'integer',
+          minimum: 0,
+          description: 'block to annotate (0-based index)',
+        },
         text: {
           type: 'string',
           description:
@@ -416,7 +423,11 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        blockIndex: { type: 'integer', minimum: 0, description: 'block index of the chart (0-based)' },
+        blockIndex: {
+          type: 'integer',
+          minimum: 0,
+          description: 'block index of the chart (0-based)',
+        },
         title: { type: 'string', description: 'new title (omit to keep)' },
         categories: {
           type: 'array',

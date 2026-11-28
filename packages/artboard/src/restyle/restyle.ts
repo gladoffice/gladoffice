@@ -16,6 +16,7 @@ import type {
   TextElement,
 } from '../types'
 import { refreshGenerated } from '../utils/generated'
+import { forEachDocumentElement } from '../utils/pages'
 import type { DesignApplied, DesignApplyOptions, DesignItems, DesignService } from './service'
 
 /** What a restyle needs from the browser; tests replace it. */
@@ -30,18 +31,6 @@ export interface RestyleDeps {
     name: string,
     weight?: IconWeight,
   ) => Promise<IconGeometry | null>
-}
-
-/** every element of the document, pages then masters, groups depth-first */
-function eachElement(doc: ArtboardDocument, fn: (el: CanvasElement) => void) {
-  const walk = (els: CanvasElement[]) => {
-    for (const el of els) {
-      fn(el)
-      if (el.type === 'group') walk(el.children)
-    }
-  }
-  for (const page of doc.pages) walk(page.elements)
-  for (const master of doc.masters ?? []) walk(master.page.elements)
 }
 
 const defaultFonts = async (texts: TextElement[]) =>
@@ -64,13 +53,13 @@ export async function finishRestyle(
   if (refit.length) {
     const ids = new Set(refit)
     const texts: TextElement[] = []
-    eachElement(doc, (el) => {
+    forEachDocumentElement(doc, (el) => {
       if (el.type === 'text' && ids.has(el.id)) texts.push(el)
     })
     await (deps.loadFonts ?? defaultFonts)(texts)
     const measurer = await (deps.measurer ?? defaultMeasurer)()
     doc = produce(doc, (d) => {
-      eachElement(d as ArtboardDocument, (el) => {
+      forEachDocumentElement(d as ArtboardDocument, (el) => {
         if (el.type !== 'text' || !ids.has(el.id)) return
         if (measurer) refitText(el, measurer)
         else {
@@ -86,7 +75,7 @@ export async function finishRestyle(
     // the picture embeds the colour: an icon whose geometry was not found still takes it
     const ids = new Set(reicon)
     doc = produce(doc, (d) => {
-      eachElement(d as ArtboardDocument, (el) => {
+      forEachDocumentElement(d as ArtboardDocument, (el) => {
         if (el.type === 'image' && el.generated && ids.has(el.id)) refreshGenerated(el)
       })
     })

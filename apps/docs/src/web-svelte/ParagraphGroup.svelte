@@ -31,6 +31,7 @@
     type ParagraphGroupProps,
     type ParagraphMenu,
   } from '../renderer/paragraph-group'
+  import { subscribeEditorChanges } from './subscribe-editor-changes'
   import Icon from './ParagraphIcon.svelte'
   import Palette from './RibbonColorPalette.svelte'
 
@@ -156,28 +157,12 @@
     if (!session) session = { name: props.dropdown, valid: capture() }
     if (!session.valid()) close()
   })
-  $effect(() => {
-    const editors = new Set([props.editor, target])
-    const refresh = () => {
-      revision++
-    }
-    for (const editor of editors) {
-      editor.on('transaction', refresh)
-      editor.on('update', refresh)
-      editor.on('destroy', refresh)
-    }
-    return () => {
-      for (const editor of editors) {
-        editor.off('transaction', refresh)
-        editor.off('update', refresh)
-        editor.off('destroy', refresh)
-      }
-    }
-  })
+  function refresh() {
+    revision++
+  }
+  $effect(() => subscribeEditorChanges(props.editor, target, refresh))
   onMount(() => {
-    const unsubscribe = subscribeSubEditorState(() => {
-      revision++
-    })
+    const unsubscribe = subscribeSubEditorState(refresh)
     // The ribbon root closes menus on an outside press.
     return () => {
       disposed = true

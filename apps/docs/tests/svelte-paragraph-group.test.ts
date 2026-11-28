@@ -7,6 +7,7 @@ import { LANGS } from '@gladoffice/i18n'
 import { editorExtensions, textboxSubExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
+import { subscribeEditorChanges } from '../src/web-svelte/subscribe-editor-changes'
 import ParagraphGroup from '../src/web-svelte/ParagraphGroup.svelte'
 import type { ParagraphGroupProps } from '../src/renderer/paragraph-group'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
@@ -384,6 +385,26 @@ it.each([
     expect(v.props.dropdown).toBeNull()
   },
 )
+
+it('subscribes once per editor and stops refreshing after cleanup', () => {
+  const owner = editor()
+  const sub = editor(true)
+  const refresh = vi.fn()
+  const stopOwner = subscribeEditorChanges(owner, owner, refresh)
+  owner.commands.setTextSelection(3)
+  expect(refresh).toHaveBeenCalledTimes(1)
+  stopOwner()
+
+  const stopBoth = subscribeEditorChanges(owner, sub, refresh)
+  sub.setEditable(false)
+  owner.destroy()
+  expect(refresh).toHaveBeenCalledTimes(3)
+  stopBoth()
+  sub.commands.setTextSelection(3)
+  sub.setEditable(true)
+  sub.destroy()
+  expect(refresh).toHaveBeenCalledTimes(3)
+})
 
 it('Docs Paragraph preserves selection keyboard focus and releases listeners', async () => {
   const v = ui(),

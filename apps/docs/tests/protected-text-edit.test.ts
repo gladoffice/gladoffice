@@ -68,6 +68,30 @@ describe('protected field and formula editing', () => {
     editor.destroy()
   })
 
+  it('saving commits a field only after input and releases its old key handler', async () => {
+    const parsed = await parseDocx(await buildDocx({ bodyXml: TOC }))
+    const editor = new Editor({
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    try {
+      const title = editor.view.dom.querySelector<HTMLElement>('.doc-toc-title')!
+      title.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+      const enter = () => new KeyboardEvent('keydown', { key: 'Enter', cancelable: true })
+      expect(title.dispatchEvent(enter())).toBe(false)
+      title.textContent = 'Renamed chapter'
+      window.dispatchEvent(new Event('ai-docs-commit-tables'))
+      expect(editor.state.doc.firstChild!.attrs.fieldDisplay.left).toBe('Old title')
+
+      title.dispatchEvent(new Event('input', { bubbles: true }))
+      window.dispatchEvent(new Event('ai-docs-commit-tables'))
+      expect(editor.state.doc.firstChild!.attrs.fieldDisplay.left).toBe('Renamed chapter')
+      expect(title.dispatchEvent(enter())).toBe(true)
+    } finally {
+      editor.destroy()
+    }
+  })
+
   it('keeps untouched field and formula blocks byte-stable', async () => {
     const source = await buildDocx({ bodyXml: TOC + FORMULA })
     const parsed = await parseDocx(source)

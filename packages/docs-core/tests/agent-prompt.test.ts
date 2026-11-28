@@ -3,6 +3,27 @@ import { expect, it } from 'vitest'
 import { AGENT_SYSTEM_PROMPT } from '../src/ai/protocol'
 import { AGENT_TOOLS } from '../src/ai/tools'
 
+it.each(['accept_changes', 'reject_changes'])('%s offers all revision selectors', (name) => {
+  expect(AGENT_TOOLS.find((tool) => tool.name === name)?.inputSchema).toMatchObject({
+    type: 'object',
+    properties: {
+      all: { type: 'boolean' },
+      ids: { type: 'array', items: { type: 'string' } },
+      author: { type: 'string' },
+      type: { type: 'string', enum: ['insertion', 'deletion', 'formatting', 'move'] },
+      blockIndex: { type: 'integer', minimum: 0 },
+      blockRange: {
+        type: 'array',
+        items: { type: 'integer', minimum: 0 },
+        minItems: 2,
+        maxItems: 2,
+      },
+      before: { type: 'string' },
+    },
+    required: [],
+  })
+})
+
 it('the Docs agent prompt names only catalog tools', () => {
   const tools = new Set(AGENT_TOOLS.map((tool) => tool.name))
   const named = new Set(AGENT_SYSTEM_PROMPT.match(/\b[a-z]+(?:_[a-z]+)+\b/g))
