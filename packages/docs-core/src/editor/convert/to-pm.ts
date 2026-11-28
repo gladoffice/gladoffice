@@ -206,9 +206,6 @@ function cellRowSpan(model: TableModel, row: number, cell: number, positions: nu
 
 const cellBorderPx = borderDrawnPx
 
-/** Inner clip-box height (twips) for cells of hRule="exact" rows — Word clips overflow
- *  instead of growing the row. null = not exact, or the cell spans rows (its clip height
- *  would be the sum of the spanned rows; not handled yet). */
 /** collapsed left/right line widths (drawn px) a cell's text inset must absorb, the
  *  neighbours' lines included; null when both sides fall back to the table-level default */
 export function collapsedCellBw(
@@ -222,22 +219,29 @@ export function collapsedCellBw(
   return { ...(l !== undefined ? { l } : {}), ...(r !== undefined ? { r } : {}) }
 }
 
+/** Inner clip-box height (twips) for cells of hRule="exact" rows — Word clips overflow
+ *  instead of growing the row. A merged cell clips at its rows' summed height when every
+ *  row it spans is exact (docs-word-fidelity.md, 9). null = some row is not exact. */
 export function cellClipTwips(
   model: TableModel,
   rowIndex: number,
   cell: TableCell,
   rowSpan: number,
 ): number | null {
-  if (rowSpan > 1 || model.rowHeightRules?.[rowIndex] !== 'exact') return null
-  const h = model.rowHeightsTwips?.[rowIndex]
-  if (!h) return null
+  const last = rowIndex + Math.max(1, rowSpan) - 1
+  let h = 0
+  for (let r = rowIndex; r <= last; r++) {
+    const rowH = model.rowHeightsTwips?.[r]
+    if (model.rowHeightRules?.[r] !== 'exact' || !rowH) return null
+    h += rowH
+  }
   const padTop = cell.cellMarTwips?.top ?? model.cellMarTwips?.top ?? 0
   const padBottom = cell.cellMarTwips?.bottom ?? model.cellMarTwips?.bottom ?? 0
   // collapsed borders straddle the row edges: half of each eats into the row height
   const bTop = cell.borders?.top ?? (rowIndex === 0 ? model.borders?.top : model.borders?.insideH)
   const bBottom =
     cell.borders?.bottom ??
-    (rowIndex === model.rows.length - 1 ? model.borders?.bottom : model.borders?.insideH)
+    (last === model.rows.length - 1 ? model.borders?.bottom : model.borders?.insideH)
   const borderTwips = Math.round(((cellBorderPx(bTop) + cellBorderPx(bBottom)) / 2) * 15)
   return Math.max(0, h - padTop - padBottom - borderTwips)
 }

@@ -215,14 +215,14 @@ export function setPageGaps(
           // tables inside mixed-column regions are out of scope anyway (v1)
           if (gap.pullUp && kind !== 'cut' && kind !== 'table')
             el.style.marginTop = `-${gap.pullUp}px`
-          if (notes) el.appendChild(notes)
+          // table-row gaps position their notes and strips inside the absolutely-filled
+          // cell (paper coordinates, alignTableGapFills); zero-height cut markers carry none
+          const fill = kind === 'table' ? el.querySelector('.page-gap-table-fill') : null
+          if (notes) (fill ?? el).appendChild(notes)
           if (hfEls && (kind === 'block' || kind === 'inline' || kind === 'cell')) {
             for (const hf of hfEls) el.appendChild(hf)
-          } else if (hfEls && kind === 'table') {
-            // table-row gaps position their strips inside the absolutely-filled cell;
-            // only zero-height cut markers still can't carry them
-            const fill = el.querySelector('.page-gap-table-fill')
-            if (fill) for (const hf of hfEls) fill.appendChild(hf)
+          } else if (hfEls && fill) {
+            for (const hf of hfEls) fill.appendChild(hf)
           }
           return el
         },

@@ -261,6 +261,10 @@ keeps the selection it applies to`
   line (and its spacing) at the page bottom, as in Word; it is reserved and drawn like any
   other entry (`tdf90810short`: the line moves the last empty body paragraph of page 1 to
   page 2).
+- **A page that ends inside a table.** When the page turns between two rows of a table, the
+  page's footnotes are drawn at its bottom like on any other page, inside the in-table page
+  gap. They are not moved to the end of the document (`form_footnotes`: the note referenced
+  in the first table printed after the last page's text, Word draws it on page 1).
 - **Tracked deletions.** A note whose text is a tracked deletion (`w:delText`, its reference
   deleted with it) is not an empty entry: its text is shown struck through, as Word's
   markup view does; the note's editable text holds the live text only.
@@ -287,6 +291,8 @@ document, not a fixed strip`
 - `apps/docs/tests/last-page-footnotes.test.ts`:
   `the last page's footnote area ends at the bottom margin line`,
   `the anchored footnote area draws each entry in its own style`
+- `apps/docs/tests/pagination-gaps.test.ts`: `an in-table page gap draws the page's
+footnotes in its fill`
 
 ## 6. OMML equations
 
@@ -411,6 +417,13 @@ Tests (`apps/docs/tests/table-row-split-merged.test.ts`):
 - `a merged cell line below its first row does not lengthen that row`
 - `a split row opening a vMerge group ends at its own bottom; the group runs on`
 
+- **A merged cell over exact rows is clipped.** When every row a merged (vMerge) cell spans
+  has an exact height (`w:hRule="exact"`), the cell's text is clipped to the rows' summed
+  height, as a single cell in an exact row is; the rows keep their heights instead of
+  growing to the text (`tdf128959`: three exact 17 pt rows hold three lines of a numbered
+  paragraph, the fourth line is cut, and the table splits between its second and third row
+  like Word). Test (`packages/docs-core/tests/cell-clip.test.ts`):
+  `a merged cell over exact rows clips at their summed height`.
 - **Merged cells are measured at their own span.** On the canvas a merged cell's `rowspan`
   grows by the page-gap rows and repeated header rows drawn inside its span, so it still
   ends at its last row. While the pagination measures, those rows are hidden; the merged
