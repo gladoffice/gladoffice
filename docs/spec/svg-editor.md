@@ -728,8 +728,9 @@ never name the tracing library or any other tracer.
 - **Settings:** Preset (Automatic, the default, picks one of Logo & flat, Illustration,
   Photo, Line art from the picture, and turns Gradients on, with little smoothing, for a
   graphic that is mostly colour ramps, such as an icon (owner review, 2026-11-27); or Custom); Mode (Colour, Black & white); Colours
-  (Automatic, or 2–32); Detail 0–100 (40); Smoothness 0–100 (60); Corners (Smooth, Automatic,
-  Sharp); Layers (Stacked: shapes lie on the colour under them, no gaps; Cut out: shapes
+  (Automatic, or 2–32); Detail 0–100 (40); Smoothness 0–100 (60); Corners (Smooth: a turn
+  over 135° is a corner, Automatic: over 90°, Sharp: over 60°, so a gentle curve's pixel
+  steps never are); Layers (Stacked: shapes lie on the colour under them, no gaps; Cut out: shapes
   share their edges and do not overlap); Ignore background (Off; By colour: the corner
   colour, everywhere; Subject: what the subject model does not keep);
   Draw (Fill, Outline only, Centreline: line art only); Perfect shapes (on); Gradients

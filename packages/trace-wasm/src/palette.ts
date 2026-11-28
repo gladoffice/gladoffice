@@ -387,6 +387,9 @@ function offLine(r: number, g: number, b: number, [ar, ag, ab]: Rgb, [cr, cg, cb
   return (ar + t * vr - r) ** 2 + (ag + t * vg - g) ** 2 + (ab + t * vb - b) ** 2
 }
 
+/** a pixel this opaque or more is a blend of colours alone (snapMixed) */
+const OPAQUE = 250
+
 /** the share of a thin stroke's ink a pixel needs to be ink (snapMixed) */
 const THIN_INK = 0.35
 
@@ -397,7 +400,8 @@ function snapMixed(map: LabelMap, { data }: Rgba, flat: Uint8Array): LabelMap {
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
       const p = y * width + x
-      if (flat[p] === 1 || map.labels[p] === NONE) continue
+      // a see-through pixel (a rim on transparency) is no blend of two colours: it keeps its own
+      if (flat[p] === 1 || map.labels[p] === NONE || data[p * 4 + 3]! < OPAQUE) continue
       const top = Math.max(0, y - 2)
       const bottom = Math.min(height - 1, y + 2)
       const left = Math.max(0, x - 2)
@@ -423,7 +427,7 @@ function snapMixed(map: LabelMap, { data }: Rgba, flat: Uint8Array): LabelMap {
         for (let qy = top; qy <= bottom; qy++)
           for (let qx = left; qx <= right; qx++) {
             const q = qy * width + qx
-            if (map.labels[q] === NONE) continue
+            if (map.labels[q] === NONE || data[q * 4 + 3]! < OPAQUE) continue
             const d =
               (data[q * 4]! - ar) ** 2 + (data[q * 4 + 1]! - ag) ** 2 + (data[q * 4 + 2]! - ab) ** 2
             if (d > farthest) {

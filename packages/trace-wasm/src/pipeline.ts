@@ -228,7 +228,7 @@ function backgroundOf({ width, height, labels, palette }: LabelMap): number {
 /** the settings as the curve tracer's parameters, in label-map pixels */
 function coreOptions(settings: TraceSettings, scale: number) {
   // a turn sharper than this many degrees is a corner (90 keeps a square's corners)
-  const corner = { smooth: 135, auto: 90, sharp: 45 }[settings.corners]
+  const corner = { smooth: 135, auto: 90, sharp: 60 }[settings.corners]
   return {
     cutout: settings.layers === 'cutout',
     cornerThreshold: corner,
