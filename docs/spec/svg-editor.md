@@ -766,7 +766,15 @@ never name the tracing library or any other tracer.
   the picture or more whose inner pixels fit one gradient (a gently shaded background the
   palette caught as one colour) is filled with it, and Automatic counts it as a ramp
   (flat colours on such a background, as text on a shaded panel, trace as a flat picture
-  with Gradients on); sub-pixel edges for flat
+  with Gradients on); a **shine** (owner, 2026-11-28: the icon's white highlight over its
+  gradient background, pixels of the background's ramp blended towards white by an opacity
+  that itself fades along a line) is one shape filled with a white gradient whose stops
+  carry an opacity (`Stop.opacity`, 0–1, absent 1; written as `stop-opacity`, drawn by the
+  metric and carried into the editor's gradient stops), above the background's one
+  gradient, which is fitted to the pixels together with the fade (the ramp by least squares
+  on the observed colours taken as the ramp blended with white by the fade, not on the
+  shine's pixels alone), and kept only when the two together fit the pixels at least as
+  well as the bands do; otherwise the bands stay as they were; sub-pixel edges for flat
   pictures and illustrations (soft coverage of each colour, upsampled ×2: the 0.5
   iso-line, read from the bands before their ramps merge); each connected region becomes one
   shape, in paint order: the picture's background (a region along a quarter of its border)
@@ -798,9 +806,10 @@ counts none). The tests draw an icon, a logo and a scan in code (`tests/scenes.t
 checks every acceptance test; the real pictures (the logo and icon rendered from our own
 SVGs, a cartoon, a photo and a scan) stay outside git and run locally with
 `TRACE_FIXTURES` (`packages/trace-wasm/README.md`, Tests). Icon (owner review,
-2026-11-27): at most 8 shapes, the background one rounded rectangle with a gradient, the
-bars rounded rectangles with gradients, the sphere a circle with a radial gradient, MAE ≤
-2.5, a straight side within 0.5 px; logo ≤ 220 nodes with MAE < 0.55; photo ≤ 6,000 nodes
+2026-11-27, shine 2026-11-28): at most 7 shapes (it had 8 at MAE 1.94 before the shine):
+the page, the background one rounded rectangle with one linear gradient, the shine one shape
+with a white gradient that fades in opacity, the bars rounded rectangles with gradients, the
+sphere a circle with a radial gradient, MAE ≤ 2.0, a straight side within 0.5 px; logo ≤ 220 nodes with MAE < 0.55; photo ≤ 6,000 nodes
 with MAE ≤ 8.2; cartoon ≤ 9,000 nodes with MAE ≤ 9. `tests/quality.test.ts` holds them. Text logos (owner
 review, 2026-11-27; twelve, local with `TRACE_TEXT`, `tests/text.test.ts`): each within
 its MAE budget, and their small marks (i-dots, accents, full stops) kept in
@@ -811,7 +820,9 @@ their colour, at least 80 % (the first version kept 38 %).
 - `a flat logo traces to at most 450 nodes with a mean error under 2`
 - `a traced picture never exceeds the node warning limit without saying so`
 - `a gradient icon keeps its bars as linear gradients`
-- `the icon traces to at most 8 shapes: one gradient rounded rectangle behind, gradient rounded-rectangle bars and a circle with a radial gradient`
+- `the icon traces to at most 7 shapes: one gradient rounded rectangle behind, its shine as one white shape with an opacity fade, gradient rounded-rectangle bars and a circle with a radial gradient`
+- `a shine's opacity stops are drawn, written as stop-opacity and reach the editor's gradient`
+- `a picture with no shine traces as before`
 - `a snapped straight side strays at most half a pixel from the true edge`
 - `Automatic turns Gradients on for an icon made of colour ramps`
 - `a scan with uneven light traces to black shapes on a transparent background`
