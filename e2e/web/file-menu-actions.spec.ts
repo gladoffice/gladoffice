@@ -99,6 +99,24 @@ const artboardFormats = (stem: string): Record<string, File & { slow?: boolean }
 })
 
 /**
+ * An Astro project as the spec lays it out (editors/website-app.md, Export › Astro project):
+ * package.json with astro as the only dependency and the dev/build/preview scripts, the
+ * config, and a page per page file under src/pages.
+ */
+function astroZip(bytes: Uint8Array) {
+  const files = unzipSync(bytes)
+  const paths = Object.keys(files)
+  expect(paths).toContain('astro.config.mjs')
+  expect(paths).toContain('src/pages/index.astro')
+  const pkg = JSON.parse(new TextDecoder().decode(files['package.json']!)) as {
+    dependencies: Record<string, string>
+    scripts: Record<string, string>
+  }
+  expect(Object.keys(pkg.dependencies)).toEqual(['astro'])
+  expect(Object.keys(pkg.scripts).sort()).toEqual(['build', 'dev', 'preview'])
+}
+
+/**
  * A HyperFrames zip as the writer guarantees it (export/hyperframes/write.ts): `index.html`
  * with the root composition and a clip per scene, no script and no remote address, and
  * besides it only captions, media and fonts.
@@ -256,7 +274,18 @@ const targets: Record<string, Target> = {
     open: { link: /: New Website$/ },
     entries: {
       ...artboardShared,
-      'Export design': { exportFormats: artboardFormats('Untitled website') },
+      'Export design': {
+        exportFormats: {
+          ...artboardFormats('Untitled website'),
+          // websites and apps (docs/spec/editors/website-app.md, Export › Astro project)
+          'Astro project (.zip)': {
+            name: 'Untitled website-astro.zip',
+            magic: zip,
+            slow: true,
+            check: astroZip,
+          },
+        },
+      },
       // website documents only (docs/spec/editors/website-app.md, Website settings)
       'Website settings…': { dialog: /^Website settings/ },
     },
