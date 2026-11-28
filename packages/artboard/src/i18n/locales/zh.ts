@@ -3151,7 +3151,7 @@ export default {
   'the sky, stars and clouds in motion|fly-through pptx loss': '天空、星星和云的动效',
   'the flights over the globe|fly-through pptx loss': '飞越地球上空的镜头',
   // ── fly-through: fixed camera (docs/spec/fly-through.md, 13)
-  'Fixed camera|fly-through kind': '固定相机',
+  'Fixed camera|fly-through kind': '固定镜头',
   'Scene objects|fixed camera': '场景对象',
   'Move the selected elements into the scene|fixed camera': '将所选元素移入场景',
   'At this stop|fixed camera': '在此停靠点',
