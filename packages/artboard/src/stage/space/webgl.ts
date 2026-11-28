@@ -184,7 +184,7 @@ export async function spaceGl(
       scene.remove(orbits)
       disposeObject(orbits)
     }
-    orbits = orbitLines(stage, track)
+    orbits = orbitLines(stage, current)
     if (orbits) scene.add(orbits)
     const env = JSON.stringify([stage.environment ?? {}, stage.seed ?? 1])
     if (env !== sceneryOf) {

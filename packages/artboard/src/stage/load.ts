@@ -5,14 +5,18 @@ import type { StageKindModule } from './kind'
 
 const loaders: Record<StageKind, () => Promise<{ kind: StageKindModule }>> = {
   strip: () => import('./strip/index'),
-  // the editor redraws stale posters; the exported runtime (site/model.ts) does not
+  // the editor draws and redraws posters; the exported runtime (site/model.ts) does neither
   model: () =>
-    Promise.all([import('./model/index'), import('./model/layer'), import('./model/refresh')]).then(
-      ([kind, layer, refresh]) => {
-        layer.setStaleRefresh((stage, track) => void refresh.refreshStagePosters(stage, track))
-        return kind
-      },
-    ),
+    Promise.all([
+      import('./model/index'),
+      import('./model/layer'),
+      import('./model/refresh'),
+      import('./model/poster'),
+    ]).then(([kind, layer, refresh, poster]) => {
+      kind.setModelPoster(poster.stagePoster)
+      layer.setStaleRefresh((stage, track) => void refresh.refreshStagePosters(stage, track))
+      return kind
+    }),
   road: () => import('./road/index'),
   // three.js only when a space needs WebGL; the plain runtime (site/space.ts) has none
   space: () =>

@@ -6,7 +6,7 @@ import { span, type PlaneShot, type StageKindModule } from '../kind'
 import { mountModelLayer } from './layer'
 import { poseAt, stopPoses } from './motion'
 import { poseKey } from './pose'
-import { stagePoster } from './poster'
+import type { stagePoster } from './poster'
 import { layersPart } from '../layers/hook'
 import type { Track } from '../track'
 
@@ -18,6 +18,15 @@ const BLANK =
 const FADE = 0.4
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+
+/**
+ * How a still draws the object where its stored poster is stale: the editor, Present and the
+ * exports register `./poster` (`stage/load.ts`). The exported runtime (`js/stage-model.js`)
+ * does not: the poster drawing reaches the glTF decoders, whose WebAssembly and module
+ * addresses a self-contained runtime cannot hold (5), so it shows the stored posters.
+ */
+let drawPoster: typeof stagePoster | null = null
+export const setModelPoster = (draw: typeof stagePoster) => void (drawPoster = draw)
 
 /** the object at t: the stop's poster at rest while it is fresh, else drawn now */
 async function objectStill(model: ModelStage, track: Track, t: number): Promise<string> {
@@ -31,7 +40,8 @@ async function objectStill(model: ModelStage, track: Track, t: number): Promise<
   )
     return stop.stop.poster
   try {
-    return (await stagePoster(model, poseAt(track, t, { light: true }), track)).poster
+    if (!drawPoster) throw new Error('no poster drawing here')
+    return (await drawPoster(model, poseAt(track, t, { light: true }), track)).poster
   } catch {
     // no WebGL here (the CLI without a browser): the stored poster, stale or not, or nothing
     return stop?.stop.poster ?? BLANK
