@@ -10,7 +10,9 @@ import {
   generateTableModelXml,
   inlineRunsXml,
   mergePPrFormat,
+  patchTextboxContents,
   splitXmlChildren,
+  type TextboxParaPatch,
 } from './generate'
 import {
   NOTE_CONTENT_TYPE,
@@ -72,6 +74,8 @@ import type {
   WriteProtection,
   GeneratedBlock,
   HeaderFooter,
+  HfParagraph,
+  HfPartInfo,
   NewChart,
   NewImage,
   NewInkImage,
@@ -1103,7 +1107,7 @@ export async function saveDocx(
         : undefined)
     const rId = existing ? hfReferenceRId(existing) : undefined
     const target = rId ? relTargets.get(rId) : undefined
-    if (target) {
+    if (target && rId) {
       const path = resolveRelationshipTargetPath(docPath, target)
       if (!path) return
       const file = zip.file(path)
@@ -1117,7 +1121,9 @@ export async function saveDocx(
       if (watermarkOnly && kind === 'header' && originalXml && wmXml !== undefined) {
         partXml = patchWatermarkInPart(originalXml, wmXml)
       }
-      if (partXml === null) partXml = headerFooterPartXml(kind, hf, wmXml, originalXml)
+      if (partXml === null) {
+        partXml = headerFooterPartXml(kind, hf, wmXml, originalXml, parsed.hfParts?.[rId])
+      }
       hfParts.push({ path, xml: partXml })
     } else {
       let n = 1
@@ -1184,12 +1190,15 @@ export async function saveDocx(
         : undefined)
     const rId = existing ? hfReferenceRId(existing) : undefined
     const target = rId ? relTargets.get(rId) : undefined
-    if (target) {
+    if (target && rId) {
       const path = resolveRelationshipTargetPath(docPath, target)
       if (!path) continue
       const file = zip.file(path)
       const originalXml = file ? await file.async('string') : null
-      hfParts.push({ path, xml: headerFooterPartXml(edit.kind, edit.hf, undefined, originalXml) })
+      hfParts.push({
+        path,
+        xml: headerFooterPartXml(edit.kind, edit.hf, undefined, originalXml, parsed.hfParts?.[rId]),
+      })
     } else {
       const partXml = headerFooterPartXml(edit.kind, edit.hf)
       let n = 1
@@ -2103,12 +2112,58 @@ function patchWatermarkInPart(originalXml: string, watermarkXml: string): string
   return `${prefix}${rootOpen}${watermarkXml}${kept.map((c) => c.xml).join('')}</w:hdr>`
 }
 
+function hfBoxesByIndex(paras: HfParagraph[]): Map<number, HfParagraph[]> {
+  const boxes = new Map<number, HfParagraph[]>()
+  for (const para of paras) {
+    if (para.txbxIndex === undefined) continue
+    const group = boxes.get(para.txbxIndex)
+    if (group) group.push(para)
+    else boxes.set(para.txbxIndex, [para])
+  }
+  return boxes
+}
+
+function hfTextboxPatches(
+  edited: HfParagraph[],
+  original: HfParagraph[],
+): Array<Array<TextboxParaPatch | null> | undefined> | null {
+  const originals = hfBoxesByIndex(original)
+  const byIndex: Array<Array<TextboxParaPatch | null> | undefined> = []
+  for (const [index, paras] of hfBoxesByIndex(edited)) {
+    const before = originals.get(index)
+    if (!before) return null
+    const patches = paras.map((p, i) => {
+      if (
+        p.align === before[i]?.align &&
+        JSON.stringify(p.runs) === JSON.stringify(before[i]?.runs)
+      )
+        return null
+      const runs = p.runs.flatMap((run) => {
+        if (!run.text.includes(PAGE_MARK) && !run.text.includes(TOTAL_PAGES_MARK)) return [run]
+        return run.text
+          .split(/([\uE000\uE001])/)
+          .filter(Boolean)
+          .map((text) => {
+            if (text === PAGE_MARK || text === TOTAL_PAGES_MARK) {
+              return { ...run, text: '1', instrField: text === PAGE_MARK ? 'PAGE' : 'NUMPAGES' }
+            }
+            return { ...run, text }
+          })
+      })
+      return { runs, ...(p.align !== before[i]?.align ? { align: p.align ?? null } : {}) }
+    })
+    if (patches.length !== before.length || patches.some(Boolean)) byIndex[index] = patches
+  }
+  return byIndex
+}
+
 /** `watermarkXml`: undefined keeps the part's own watermark child, '' drops it, otherwise replaces it */
 function headerFooterPartXml(
   kind: 'header' | 'footer',
   hf: HeaderFooter,
   watermarkXml: string | undefined = undefined,
   originalXml: string | null = null,
+  originalPart?: HfPartInfo,
 ): string {
   const root = kind === 'header' ? 'w:hdr' : 'w:ftr'
   const textRun = (t: string) =>
@@ -2137,6 +2192,22 @@ function headerFooterPartXml(
       ),
     )
     let pageEmitted = !hf.pageNumber || hasPageMark
+    if (originalXml && originalPart) {
+      const patches = hfTextboxPatches(hf.paras, originalPart.paras)
+      const patched = patches && patchTextboxContents(originalXml, patches)
+      originalXml = patched?.complete ? patched.xml : null
+      // A box-only edit keeps the surrounding part verbatim,
+      // including any text sharing the protected drawing's anchor paragraph.
+      const flow = (paras: HfParagraph[]) => paras.filter((para) => !para.boxAnchored)
+      if (
+        originalXml &&
+        watermarkXml === undefined &&
+        pageEmitted &&
+        JSON.stringify(flow(hf.paras)) === JSON.stringify(flow(originalPart.paras))
+      ) {
+        return originalXml
+      }
+    }
     content = hf.paras
       // Table rows, floating-box contents and still-empty drawing-only lines
       // are already in the original w:tbl or drawing paragraph kept below.

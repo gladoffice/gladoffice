@@ -619,6 +619,11 @@ own w:ind, without the level ladder`
   In `test_segfault_while_save`, the first-page header's second row is 475 twips tall and
   carries the Student and Date line in a floating box. The first-page body starts below
   that header, at about 143 px from the top of the page in Word.
+- **Saving anchored text box edits.** The strip editor can edit the text of a box anchored in
+  either a table cell or a top-level paragraph. Saving keeps unedited boxes byte-identical
+  and writes edited paragraphs inside the original `w:txbxContent`, with any alternate
+  drawing representations in sync. Reopening shows the edited text once, in its box. If the
+  source box cannot be patched, the rebuilt strip includes its edited text once.
 
 Tests:
 
@@ -626,7 +631,14 @@ Tests:
 - `apps/docs/tests/hf-strut-size.test.ts`: `a paragraph whose runs all declare a smaller size
 takes it`, `a paragraph with an inheriting run keeps the strip base`
 - `packages/docx-engine/tests/hf-anchored-textbox.test.ts`:
-  `a text box anchored in a header table cell is surfaced at its row`
+  `a text box anchored in a header table cell is surfaced at its row`,
+  `an edited header text box saves its new text once`,
+  `an unedited header text box keeps the original part bytes`,
+  `an edited top-level header text box stays in its anchor paragraph`,
+  `editing one header text box keeps its table and neighboring box`,
+  `an edited footer text box saves its page-number field inside the box`
+- `apps/docs/tests/hf-editor.test.ts`:
+  `editing a text box in the strip commits its text to the same box`
 - `apps/docs/tests/hf-table-layout.test.ts`:
   `a header layout-table row keeps its declared height in the reserved header height`
 

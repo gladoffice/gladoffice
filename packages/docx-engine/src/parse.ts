@@ -672,6 +672,8 @@ interface BuildContext {
   mediaByRid?: Map<string, string>
   /** pre-fetched external textbox parts (wps:txbx r:txbx -> word/txbx*.xml content; extractTextboxes is sync) */
   externalTxbxByRid?: Map<string, string>
+  /** Word order of text box contents in a header/footer part, before layout reorders tables. */
+  hfTextboxIndices?: ReadonlyMap<XNode, number>
   /** comment ids anchored only by a bare w:commentReference (no range markers anywhere in document.xml, LibreOffice style) */
   referenceOnlyComments?: Set<string>
   /** page geometry of the section governing a document.xml byte offset (page/margin-anchored drawings) */
@@ -6654,6 +6656,8 @@ function hfParagraphs(
   }
   const root = parsed.find((n) => nameOf(n) === 'w:hdr' || nameOf(n) === 'w:ftr')
   if (!root) return []
+  const textboxes: XNode[] = []
+  collectTopNodes(childrenOf(root), 'w:txbxContent', textboxes)
   // header parts have their own rels; hyperlink targets are not resolved here
   const ctx = {
     rels: new Map(),
@@ -6661,6 +6665,7 @@ function hfParagraphs(
     themeColors: theme,
     themeFonts,
     styles,
+    hfTextboxIndices: new Map(textboxes.map((node, i) => [node, i])),
     xmlSpacePreserve: attrsOf(root)['xml:space'] === 'preserve',
   } as unknown as BuildContext
   const out: HfParagraph[] = []
@@ -7054,16 +7059,17 @@ function textboxParagraphs(pNode: XNode, ctx: BuildContext): HfParagraph[] {
   const walk = (node: XNode, box: HfTextBox | undefined) => {
     const name = nameOf(node)
     if (name === 'w:txbxContent') {
+      const txbxIndex = box ? ctx.hfTextboxIndices?.get(node) : undefined
       for (const inner of findChildren(node, 'w:p')) {
         const runs = extractRuns(inner, ctx)
-        if (runs.length === 0) continue
+        if (runs.length === 0 && txbxIndex === undefined) continue
         const pPr = findChild(inner, 'w:pPr')
         // content of a floating box draws at the anchor, not in the strip flow:
         // it must not push the body down (Word), only display does
         out.push({
           ...(pPr ? extractParaFormat(pPr, ctx.themeColors) : {}),
           runs,
-          ...(box ? { boxAnchored: true, box } : {}),
+          ...(box ? { boxAnchored: true, box, txbxIndex } : {}),
         })
       }
       return

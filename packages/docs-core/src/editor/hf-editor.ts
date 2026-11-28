@@ -4,8 +4,8 @@
  * Rich header/footer editing: a nested TipTap editor (textbox sub-editor
  * schema + tab stops) hosts the part's text paragraphs, so ribbon formatting
  * routes into it like a shape's text. PAGE / NUMPAGES field sentinels become
- * atom nodes showing the live number; layout-table rows and floating boxes
- * stay display-only and are spliced back around the edited paragraphs.
+ * atom nodes showing the live number. Box paragraphs keep their source box;
+ * layout-table rows stay display-only.
  */
 import { Editor, Extension, Node } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
@@ -136,9 +136,9 @@ export const hfSubExtensions = withHtmlInertAttributes([
   HfFieldNumbersExtension,
 ])
 
-/** paragraphs the editor takes over; rows and floating-box content stay display-only */
+/** Flow paragraphs and text box paragraphs with a source in the original part. */
 export function hfEditablePara(para: HfParagraph): boolean {
-  return !para.cells && !para.box && !para.boxAnchored
+  return !para.cells && (para.txbxIndex !== undefined || (!para.box && !para.boxAnchored))
 }
 
 function fieldSplit(nodes: PmNode[]): PmNode[] {
@@ -192,8 +192,6 @@ function paraFromNode(node: PmNode, template: HfParagraph): HfParagraph {
   const para: HfParagraph = { ...template, runs: inlineToRuns(fieldJoin(node.content ?? [])) }
   delete para.cells
   delete para.row
-  delete para.box
-  delete para.boxAnchored
   const attrs = node.attrs ?? {}
   for (const key of HF_PARA_KEYS) {
     const v = attrs[key]
@@ -214,25 +212,50 @@ function paraFromNode(node: PmNode, template: HfParagraph): HfParagraph {
   return para
 }
 
-/** editor doc → part paragraphs: rows/boxes go back to their original slots, like applyHfText */
-export function hfValueFromDoc(doc: PmNode, base: HeaderFooter): HeaderFooter {
+/** Put edited box paragraphs and protected rows back at their original slots. */
+export function hfValueFromDoc(
+  doc: PmNode,
+  base: HeaderFooter,
+  initialDoc = hfDocJson(base),
+): HeaderFooter {
   const paras = hfParasOf(base)
-  const editable = paras.filter(hfEditablePara)
-  const fallback: HfParagraph = editable[editable.length - 1] ?? { align: 'center', runs: [] }
-  const edited: HfParagraph[] = (doc.content ?? []).map((node) => {
+  const fallback: HfParagraph = paras
+    .filter((p) => hfEditablePara(p) && p.txbxIndex === undefined)
+    .at(-1) ?? { align: 'center', runs: [] }
+  const initial = new Map(
+    initialDoc.content?.map((node) => [node.attrs?.hfIndex, JSON.stringify(node)]),
+  )
+  const flow: HfParagraph[] = []
+  const boxes = new Map<number, HfParagraph[]>()
+  for (const node of doc.content ?? []) {
     const idx = node.attrs?.hfIndex
-    const template =
-      typeof idx === 'number' && paras[idx] && hfEditablePara(paras[idx]) ? paras[idx] : fallback
-    return paraFromNode(node, template)
-  })
+    const source = typeof idx === 'number' ? paras[idx] : undefined
+    const template = source && hfEditablePara(source) ? source : fallback
+    const para = JSON.stringify(node) === initial.get(idx) ? template : paraFromNode(node, template)
+    if (para.txbxIndex === undefined) flow.push(para)
+    else {
+      const group = boxes.get(para.txbxIndex)
+      if (group) group.push(para)
+      else boxes.set(para.txbxIndex, [para])
+    }
+  }
   const next: HfParagraph[] = []
-  let ei = 0
+  const placedBoxes = new Set<number>()
+  let fi = 0
   for (const p of paras) {
     if (!hfEditablePara(p)) next.push(p)
-    else if (ei < edited.length) next.push(edited[ei++])
+    else if (p.txbxIndex === undefined) {
+      if (fi < flow.length) next.push(flow[fi++])
+    } else if (!placedBoxes.has(p.txbxIndex)) {
+      placedBoxes.add(p.txbxIndex)
+      next.push(...(boxes.get(p.txbxIndex) ?? [{ ...p, runs: [] }]))
+    }
   }
-  next.push(...edited.slice(ei))
-  const text = edited.map((p) => p.runs.map((r: Run) => r.text).join('')).join('')
+  next.push(...flow.slice(fi))
+  const text = next
+    .filter(hfEditablePara)
+    .map((p) => p.runs.map((r: Run) => r.text).join(''))
+    .join('')
   // fields are atoms here, so the flag follows the marks: a removed field must not
   // come back as the save path's appended page-number paragraph
   const pageNumber = next.some((p) => p.runs.some((r) => r.text.includes(PAGE_MARK)))
@@ -305,11 +328,12 @@ export function mountHfEditor(
     editor.state.tr.setMeta(hfFieldNumbersKey, { page: opts.pageNo, total: opts.pageTotal }),
   )
   // compared after schema normalization, so untouched null attrs never read as an edit
-  const initialSig = JSON.stringify(editor.getJSON())
+  const initialDoc = editor.getJSON() as PmNode
+  const initialSig = JSON.stringify(initialDoc)
 
   const changed = (): HeaderFooter | null => {
     const doc = editor.getJSON() as PmNode
-    return JSON.stringify(doc) === initialSig ? null : hfValueFromDoc(doc, opts.value)
+    return JSON.stringify(doc) === initialSig ? null : hfValueFromDoc(doc, opts.value, initialDoc)
   }
   let exited = false
   const onCommitEvent = () => {
