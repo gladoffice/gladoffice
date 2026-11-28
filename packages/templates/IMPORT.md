@@ -487,7 +487,9 @@ the package's own `templates/` folder (the base) and only the two pages are take
 node tools/import-pages.mjs <folder holding delivery/> --base <the package's templates/> [--write] [--ids a,b]
 ```
 
-Without `--write` it only checks: `SHA256SUMS`; that each delivered template is its base plus
+Without `--write` it only checks: `SHA256SUMS` (its paths are relative to the folder holding
+`delivery/`, or to the delivery folder itself as in SP1b's extra zip, which has no `delivery/`
+folder: put a copy of its files under `<dir>/delivery/`); that each delivered template is its base plus
 two pages with the roles `article` and `archive` and nothing else (no other field, no changed
 page, no new colour); that each new page's `nav` and `footer` bands are the base home page's
 (then they become the stored home page's bands again, no link active, at the `y` the new page

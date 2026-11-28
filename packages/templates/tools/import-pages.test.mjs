@@ -356,6 +356,22 @@ describe('importing a delivery', () => {
     expect(run({ write: true }).imported).toEqual([])
   })
 
+  it('reads the sums of a delivery that lists its files without the delivery folder in front', () => {
+    const lines = ['templates/website-boat-g1.json', 'translations/fr/website-boat-g1.json'].map(
+      (f) =>
+        `${createHash('sha256')
+          .update(readFileSync(join(dir, 'delivery', f)))
+          .digest('hex')}  ${f}`,
+    )
+    put(join(dir, 'delivery', 'SHA256SUMS'), lines.join('\n') + '\n')
+    expect(checksumProblems(dir)).toEqual([])
+    writeFileSync(join(dir, 'delivery', 'templates', 'website-boat-g1.json'), '{}')
+    expect(checksumProblems(dir)).toEqual(['templates/website-boat-g1.json: checksum differs'])
+    put(join(dir, 'delivery', 'templates', 'website-boat-g1.json'), json(delivered()))
+    rmSync(join(dir, 'delivery', 'translations'), { recursive: true })
+    expect(checksumProblems(dir)).toEqual(['translations/fr/website-boat-g1.json: missing'])
+  })
+
   it('changes nothing without --write', () => {
     const before = readFileSync(join(root, 'templates', 'website-boat-g1.json'), 'utf8')
     expect(run().imported).toEqual(['website-boat-g1'])
