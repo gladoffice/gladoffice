@@ -2107,7 +2107,10 @@ prefetched for offline use and not part of its opening`).
     `localStorage['gladoffice.shell.editorUse']`, recorded when a tab is created (not when a
     session restores one); it never leaves the browser and holds no file names. Blocked
     storage means no history: nothing is prefetched.
-  - Tests: `a browser tab prefetches the main editors' openings after 10 s idle, once
+  - The preload works out its list of files once while the open editors and the history
+    stay the same, not again after each file it fetched (2026-11-28: the whole list each
+    time, a URL per file, was up to 1.4 s of main-thread work while a search ran).
+  - Tests: `the idle preload works out its files once, not again after each file`, `a browser tab prefetches the main editors' openings after 10 s idle, once
 loaded`, `the idle preload waits for the opened editor to mount and fetch its likely
 parts`, `the idle preload runs on an unmetered connection only`, `the idle preload skips
 the editors of open tabs`, `the idle preload adds the editors used before`, `user activity
