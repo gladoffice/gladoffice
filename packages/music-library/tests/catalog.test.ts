@@ -116,6 +116,14 @@ describe('library files', () => {
     expect(license).toContain('4. Limitations and Disclaimers.')
     const pkg = JSON.parse(readFileSync(join(root, '..', 'package.json'), 'utf8'))
     expect(pkg.license).toBe('Apache-2.0')
+    // the classical metadata is CC0-1.0 like the scores (owner decision, 2026-11-28)
+    const classical = join(root, '..', 'classical')
+    for (const name of readdirSync(classical).filter((n) => n.endsWith('.json'))) {
+      const { license } = JSON.parse(readFileSync(join(classical, name), 'utf8'))
+      // the Canon's hand-written repair log carries no label
+      if (name !== 'classical-pachelbel-canon.repairs.json')
+        expect(license, name).toBe('SPDX-License-Identifier: CC0-1.0')
+    }
     expect(catalog.pieces.some((piece) => piece.collection === 'classical')).toBe(true)
     expect(catalog.pieces.some((piece) => piece.collection !== 'classical')).toBe(true)
   })

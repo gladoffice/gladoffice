@@ -16,6 +16,9 @@ import { readRegistry } from './composers'
 import { PACKAGE } from './names'
 import { bpmOf, readOutsideScore } from './import-core'
 
+/** classical/*.json is score metadata, CC0-1.0 like the scores (owner decision, 2026-11-28) */
+export const CLASSICAL_LICENSE = 'SPDX-License-Identifier: CC0-1.0'
+
 type Batch = 'top200' | 'top500'
 interface BatchPiece {
   id: string
@@ -193,7 +196,7 @@ export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<
         'utf8',
       )
       const record = {
-        license: 'SPDX-License-Identifier: Apache-2.0',
+        license: CLASSICAL_LICENSE,
         work: row.work,
         composer,
         composerDeath: row.death_date,
@@ -228,10 +231,7 @@ export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<
       ] as const)
         writeFileSync(
           join(PACKAGE, 'classical', file),
-          await format(
-            JSON.stringify({ license: 'SPDX-License-Identifier: Apache-2.0', ...value }),
-            formatting,
-          ),
+          await format(JSON.stringify({ license: CLASSICAL_LICENSE, ...value }), formatting),
         )
       counts[batch]++
     }
