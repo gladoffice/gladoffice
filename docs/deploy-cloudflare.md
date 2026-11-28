@@ -197,5 +197,3 @@ by hand.
 - In each Worker's metrics, invocations should stay near zero, because static assets are
   free and unlimited, on path routes too. If the billing page shows invocations charged for
   the routes, tell the coordinator (architecture.md, Build and hosting, Later).
-- Add a `Cross-Origin-Resource-Policy` header to `/web-present*` if it is still missing (TODO,
-  Alpha).
