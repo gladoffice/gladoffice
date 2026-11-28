@@ -346,12 +346,71 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
       filling the tree stay one main-thread task of 0.8–1.3 s (before: 12 ms slices
       with the longest task 0.3–0.9 s), so the target of 1–2 s is not reached yet
       (TODO.md).
+      Since 2026-11-28 the parts are a category's (next item), not consecutive slices of
+      the catalogue.
       Acceptance: `workers stage the words, in parts, and
 the index answers like the full one`, `a worker that fails leaves the index to the
 main thread`, `the CJK words follow when only the words without CJK came from the
-workers` (`packages/artboard/src/search/templateSearch.test.ts`), `staged in parts as
-the workers stage it, the index answers like the full index`
-      (`packages/templates/src/search.multilingual.test.ts`).
+workers` (`packages/artboard/src/search/templateSearch.test.ts`).
+    - **A category at a time** (coordinator, 2026-11-27: a first
+      All search still took 10–13 s at load average 26–35; target: first results within
+      1.5 s on a mid-range laptop, all of them within 3 s). Measured before the change
+      (Chromium, production preview, "birthday" typed in All, load average 26–35, 10.5–12.9 s
+      to the results): the workers started only about 5 s after the keystrokes, since every
+      search file was awaited first and the catalogue's objects were then copied to the
+      workers in one main-thread task of 1–2 s; joining their parts and filling the tree
+      was a second task of 1.7–2.6 s. Now:
+      - Each category is staged as soon as its search file is in, while the others still
+        load (`arrivingTemplateSearch`, `getCatalogSearch`). The main thread turns its
+        templates into the index's text (`toIndexed`) and sends a worker only that text
+        and the templates' numbers in the scope's order, at most 1,000 templates a
+        request (a larger category in equal pieces). The pool (`stageInWorkers`,
+        stage-pool.ts) keeps up to eight workers, as before; a free worker takes the next
+        request waiting, and with none waiting stages the CJK words asked for of one it
+        has staged: they are asked for by the first query with CJK, or once the full index
+        is in, so no core counts CJK words while a query without CJK waits. A part's
+        words travel as one string, a word a line, and its CJK words as numbers in a
+        `Float64Array`: copying a part costs a message almost nothing.
+      - The parts are joined as they come (`Joined`, joined.ts), each into the words
+        joined so far. A word's first occurrence in the scope (its first template, then its
+        place in that template's part) orders the words into the tree once every part is
+        in, and a word's entries are merged in template order when a search first reads
+        it, so the index is the one a single pass in the scope's order builds and every
+        result list is the same. The CJK parts are kept as they come and joined, in
+        slices, for the first query with CJK. Adding the templates and filling the tree run
+        in 12 ms slices. The staging counts a field's words without making a list of them
+        first (`Stager.add`).
+      - Measured 2026-11-28, only on a loaded machine (load average 16–35): Chromium, the
+        development server reading the production preview's template files, the code before
+        and after alternated, "birthday" in All: median 8.5 → 7.4 s to the results (seven
+        rounds each), longest main-thread task 1.0–2.2 → 0.37–1.0 s; with the main thread
+        slowed four times (`--cpu-throttle 4`), 34.8 → 33.1 s, longest task 7.0 → 1.9 s.
+        Ranking unchanged: 30 queries in five languages give the same lists as before. The
+        targets wait for a measurement of a build on an idle machine (TODO.md).
+      - Rejected (2026-11-28): first results from the templates staged so far (a search
+        still waiting half a second after it started, with a quarter to three quarters of
+        them staged, answered once from an index of those). Its term tree is a second one
+        to build on the main thread, about half the full one's cost: with the main thread
+        slowed four times (DevTools' CPU emulation) the first search took 28.0 s against
+        16.1 s before, and in no measured run did those results show before the full ones
+        were nearly in. The search shows its results once, from the full index.
+      - Rejected (2026-11-28): joining the parts in a worker of its own, which also built
+        the term tree and sent it to the main thread as two flat lists. The main thread was
+        then nearly idle, but the one join worker became the slowest step (it also merged
+        every word's entries into one list to send them), and the first search took
+        9.0–12.6 s against 7.2–8.4 s before (development server, load average 16–20). On a
+        machine without free cores it only moves the work, and on one with free cores the
+        main thread's share (a few hundred milliseconds on an idle machine) is no longer
+        the bottleneck.
+        Acceptance: `stages each category as its search data arrives, in any order, and
+the index answers like the full one`, `sends the workers the templates' text, at most
+1,000 templates a request`, `a category's search data that fails fails the search`
+        (`packages/artboard/src/search/templateSearch.test.ts`), `joins parts in any order as
+one pass in document order would stage them`, `keeps the CJK words until they are asked
+for` (`packages/artboard/src/search/joined.test.ts`), `reports failed search data and
+retries next time` (`packages/artboard/src/gallery/catalogSearch.test.ts`), `staged a
+category at a time, in any order, the index answers like the full index`
+        (`packages/templates/src/search.multilingual.test.ts`).
     - Rejected (2026-11-10): an index built in advance and shipped with the search data
       (each category's words with their per-document counts) is 5,793 KiB Brotli over
       all categories against the 3,730 KiB of today's search files, Presentation's alone

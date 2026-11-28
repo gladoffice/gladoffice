@@ -3,11 +3,7 @@ import type { CategoryEntry, TemplateCatalog, TemplateLibrary } from '../host/ca
 import { trackCategories } from '../i18n/template-names'
 import type { Lexicon } from '../search/expand'
 import { lexiconQueryShards } from '../search/lexicon-shards.mjs'
-import {
-  lazyTemplateSearch,
-  type SearchResources,
-  type TemplateSearch,
-} from '../search/templateSearch'
+import { arrivingTemplateSearch, type TemplateSearch } from '../search/templateSearch'
 
 /**
  * Catalogue counts set display order; stable sorting keeps the previous order for ties. A
@@ -64,48 +60,47 @@ export async function loadCatalog(
   return library.index.flatMap(({ id }) => (byId.has(id) ? [byId.get(id)!] : []))
 }
 
-const engines = new WeakMap<TemplateCatalog, Map<string, Promise<TemplateSearch>>>()
+type CatalogEngine = ReturnType<typeof arrivingTemplateSearch>
+const engines = new WeakMap<TemplateCatalog, Map<string, Promise<CatalogEngine>>>()
 
-export function getCatalogSearch(
-  library: TemplateCatalog,
-  categories = catalogCategories(library),
-): Promise<TemplateSearch> {
+/**
+ * The scope's engine once its catalogue is in, its search data still loading, a category at
+ * a time (`arrivingTemplateSearch`): each category is staged as soon as its data is in. An
+ * engine whose catalogue or search data fails is dropped, and the next search loads it again.
+ */
+function catalogEngine(library: TemplateCatalog, categories: string[]): Promise<CatalogEngine> {
   let scopes = engines.get(library)
   if (!scopes) engines.set(library, (scopes = new Map()))
   const key = [...categories].sort().join(',')
   let engine = scopes.get(key)
   if (!engine) {
-    engine = Promise.all([
-      loadCatalog(library, categories),
-      Promise.all(
-        categories.map(
-          (category) => library.loadSearchResources?.(category) ?? ({} as SearchResources),
-        ),
-      ),
-    ]).then(([index, parts]) => {
-      const resources: SearchResources = {
-        extras: {},
-        lexicon: {},
-        categoryTerms: {},
-        styleWords: {},
-      }
-      // categories usually share one lexicon and one synonym table: copy each once
-      const copied = new Set<object>()
-      const merge = (into: object, from: object | undefined) => {
-        if (from && !copied.has(from)) Object.assign(into, from)
-        if (from) copied.add(from)
-      }
-      for (const part of parts) {
-        Object.assign(resources.extras!, part.extras)
-        Object.assign(resources.styleWords!, part.styleWords)
-        merge(resources.lexicon!, part.lexicon)
-        merge(resources.categoryTerms!, part.categoryTerms)
-      }
-      return lazyTemplateSearch(index, resources)
+    // the search data loads beside the catalogue, not after it
+    const sources = categories.map((category) => {
+      const resources = Promise.resolve(library.loadSearchResources?.(category) ?? {})
+      void resources.catch(() => undefined)
+      return { category, resources }
     })
+    const drop = () => {
+      if (scopes!.get(key) === engine) scopes!.delete(key)
+    }
+    engine = loadCatalog(library, categories).then((index) => {
+      const search = arrivingTemplateSearch(index, sources)
+      void search.loaded.catch(drop)
+      return search
+    })
+    void engine.catch(drop)
     scopes.set(key, engine)
-    void engine.catch(() => scopes!.delete(key))
   }
+  return engine
+}
+
+/** The scope's engine once all its search data is in. */
+export async function getCatalogSearch(
+  library: TemplateCatalog,
+  categories = catalogCategories(library),
+): Promise<TemplateSearch> {
+  const engine = await catalogEngine(library, categories)
+  await engine.loaded
   return engine
 }
 
@@ -229,18 +224,13 @@ export async function searchCatalog(
     library.index.flatMap(({ id, category }) => (scope.has(category) ? [id] : [])),
   )
   if (named.length && !/\s/.test(query.trim())) return named
-  const pending = getCatalogSearch(library, categories)
-  const indexed = pending.then((engine) => engine.prepare(query))
+  const pending: Promise<TemplateSearch> = catalogEngine(library, categories)
   const withNamed = (ids: string[]) => (named.length ? [...new Set([...named, ...ids])] : ids)
-  if (!library.loadLexicon) {
-    await indexed
-    return withNamed((await pending).search(query))
-  }
-  const [engine] = await Promise.all([
-    addLexicons(library, pending, queryLangs(query, lang), query),
-    indexed,
-  ])
-  if (engine.unknownWords(query).some((word) => LATIN.test(word)))
+  const expanded = library.loadLexicon
+    ? addLexicons(library, pending, queryLangs(query, lang), query)
+    : pending
+  const [engine] = await Promise.all([expanded, pending.then((engine) => engine.prepare(query))])
+  if (library.loadLexicon && engine.unknownWords(query).some((word) => LATIN.test(word)))
     await addLexicons(library, pending, LATIN_LANGS, query)
   return withNamed(engine.search(query))
 }
