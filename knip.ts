@@ -255,8 +255,6 @@ const config: KnipConfig = {
     'packages/artboard/src/{editor,theme,reset}.css',
     // Read by apps/web/config/site-pages.ts and imported by the style site's Astro layouts.
     'apps/web/site/{chrome,site}.css',
-    // Vitest file snapshots (toMatchFileSnapshot in packages/stylepick/tests/profiles.test.ts).
-    'packages/stylepick/tests/snapshots/**',
     // foliate-js, vendored as published (ASSET-MODIFICATIONS.md): its exports are its API.
     'packages/ebook/src/vendor/foliate-js/**',
     // the browser page of the speech model's WebAssembly check, served by its run.mjs: its

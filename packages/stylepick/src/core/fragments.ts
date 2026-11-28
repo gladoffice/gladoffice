@@ -17,7 +17,6 @@ export type FragmentDimension =
   | 'density'
   | 'shape'
   | 'motion'
-  | 'base'
 
 export type SectionKey =
   | 'how'
@@ -31,8 +30,6 @@ export type SectionKey =
   | 'howToUse'
   | 'tone'
   | 'composition'
-  | 'must'
-  | 'defaults'
 
 export interface Fragment {
   id: string
@@ -67,8 +64,6 @@ export const HEADINGS: Record<PromptLang, Record<SectionKey, string>> = {
     howToUse: 'How to use',
     tone: 'Tone and light',
     composition: 'Composition',
-    must: 'Must',
-    defaults: 'Defaults',
   },
   zh: {
     how: '做法',
@@ -82,8 +77,6 @@ export const HEADINGS: Record<PromptLang, Record<SectionKey, string>> = {
     howToUse: '怎么用',
     tone: '语气与光线',
     composition: '构图',
-    must: '必须',
-    defaults: '默认倾向',
   },
   fr: {
     how: 'Technique',
@@ -97,8 +90,6 @@ export const HEADINGS: Record<PromptLang, Record<SectionKey, string>> = {
     howToUse: 'Mode d’emploi',
     tone: 'Ton et lumière',
     composition: 'Composition',
-    must: 'Obligatoire',
-    defaults: 'Par défaut',
   },
   es: {
     how: 'Cómo funciona',
@@ -112,8 +103,6 @@ export const HEADINGS: Record<PromptLang, Record<SectionKey, string>> = {
     howToUse: 'Cómo usarlo',
     tone: 'Tono y luz',
     composition: 'Composición',
-    must: 'Obligatorio',
-    defaults: 'Por defecto',
   },
   ja: {
     how: '表現方法',
@@ -127,8 +116,6 @@ export const HEADINGS: Record<PromptLang, Record<SectionKey, string>> = {
     howToUse: '使い方',
     tone: 'トーンと光',
     composition: '構図',
-    must: '必須',
-    defaults: 'デフォルト',
   },
   ko: {
     how: '표현 방법',
@@ -142,8 +129,6 @@ export const HEADINGS: Record<PromptLang, Record<SectionKey, string>> = {
     howToUse: '사용 방법',
     tone: '톤과 빛',
     composition: '구성',
-    must: '필수',
-    defaults: '기본값',
   },
 }
 
@@ -167,8 +152,6 @@ export function requiredSections(
     }
     case 'temperament':
       return ['tone', 'composition', 'copyVoice']
-    case 'base':
-      return ['must', 'defaults']
     default:
       return ['howToUse', 'avoid']
   }

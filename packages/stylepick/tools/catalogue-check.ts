@@ -128,13 +128,6 @@ if (idsArg >= 0) {
   }
 }
 
-const bans = readJson<{
-  base: { id: string }[]
-  hard: { id: string }[]
-  conditional: { id: string }[]
-}>('data/bans.json')
-const winnable = new Set([...bans.base, ...bans.conditional].map((b) => b.id))
-const hard = new Set(bans.hard.map((b) => b.id))
 for (const id of ids) {
   const style = byId.get(id)
   const prompts = new Set<string>()
@@ -152,8 +145,6 @@ for (const id of ids) {
     for (const i of checkFragment(where, f, {
       copyVoice: Boolean(style?.copyVoice),
       profession: style?.family === 'profession',
-      winnable,
-      hard,
     }))
       (i.level === 'error' ? errors : warns).push(`${i.where}: ${i.message}`)
     prompts.add(f.sections.find((s) => s.key === 'prompt')?.body.trim() ?? '')

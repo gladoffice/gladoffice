@@ -15,7 +15,6 @@ import type { StrokeKind } from '../src/items/types'
 const PKG = join(import.meta.dirname, '..')
 /** the artboard-free entries: every subpath but the engine's, and the bundle export */
 const ENTRIES = [
-  'src/core/index.ts',
   'src/prompt/index.ts',
   'src/designmd/index.ts',
   'src/picker/index.ts',
