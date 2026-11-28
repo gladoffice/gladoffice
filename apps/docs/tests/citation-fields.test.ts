@@ -15,17 +15,24 @@ import {
 import { TABLE_TRAILING_SKIP, editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   CITATION_FIXTURE,
+  CITATION_FIXTURE_ALL,
   citationFields,
   citationFixtureDocx,
+  citationKind,
   pluginProperties,
 } from '../../../tools/corpus/citation-fields.mjs'
 
 type Parsed = Awaited<ReturnType<typeof parseDocx>>
 
-async function open(): Promise<{ parsed: Parsed; editor: Editor; bytes: Uint8Array }> {
-  const bytes = citationFixtureDocx()
+async function open(
+  allPlugins = false,
+): Promise<{ parsed: Parsed; editor: Editor; bytes: Uint8Array }> {
+  const bytes = citationFixtureDocx({ allPlugins })
   const parsed = await parseDocx(bytes)
-  const editor = new Editor({ element: document.createElement('div'), extensions: editorExtensions })
+  const editor = new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+  })
   editor
     .chain()
     .setMeta(TABLE_TRAILING_SKIP, true)
@@ -44,8 +51,8 @@ async function save(editor: Editor, parsed: Parsed) {
   }
 }
 
-const original = () => {
-  const entries = unzipSync(citationFixtureDocx())
+const original = (allPlugins = false) => {
+  const entries = unzipSync(citationFixtureDocx({ allPlugins }))
   return {
     fields: citationFields(strFromU8(entries['word/document.xml']!)),
     props: pluginProperties(strFromU8(entries['docProps/custom.xml']!)),
@@ -176,24 +183,30 @@ describe('plugin citation fields', () => {
     const picture =
       '<w:r><w:drawing><wp:inline><wp:extent cx="91440" cy="91440"/><wp:docPr id="9" name="P"/></wp:inline></w:drawing></w:r>'
     entries['word/document.xml'] = strToU8(
-      xml.replace(
-        '<w:p><w:r><w:t xml:space="preserve">Closing paragraph.</w:t></w:r></w:p>',
-        '',
-      ).replace(
-        '<w:bookmarkEnd w:id="2"/><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>',
-        '<w:bookmarkEnd w:id="2"/></w:p><w:p><w:r><w:fldChar w:fldCharType="end"/></w:r>' +
-          '<w:r><w:t xml:space="preserve">Closing paragraph.</w:t></w:r>' + picture + '</w:p>',
-      ),
+      xml
+        .replace('<w:p><w:r><w:t xml:space="preserve">Closing paragraph.</w:t></w:r></w:p>', '')
+        .replace(
+          '<w:bookmarkEnd w:id="2"/><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>',
+          '<w:bookmarkEnd w:id="2"/></w:p><w:p><w:r><w:fldChar w:fldCharType="end"/></w:r>' +
+            '<w:r><w:t xml:space="preserve">Closing paragraph.</w:t></w:r>' +
+            picture +
+            '</w:p>',
+        ),
     )
     const bytes = zipSync(entries)
     const was = citationFields(strFromU8(entries['word/document.xml']!))
     const parsed = await parseDocx(bytes)
-    const editor = new Editor({ element: document.createElement('div'), extensions: editorExtensions })
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+    })
     try {
       editor
         .chain()
         .setMeta(TABLE_TRAILING_SKIP, true)
-        .setContent(blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed)) as never)
+        .setContent(
+          blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed)) as never,
+        )
         .run()
       expect((await save(editor, parsed)).fields).toEqual(was)
       const { pos } = paragraph(editor.state.doc, 'Roe R.')
@@ -217,6 +230,50 @@ describe('plugin citation fields', () => {
       const { xml } = await save(editor, parsed)
       expect(xml).toMatch(/<w:hyperlink [^>]*w:anchor="_ENREF_1"/)
       expect(xml).toContain('w:name="_ENREF_1"')
+    } finally {
+      editor.destroy()
+    }
+  })
+
+  it('Mendeley and Citavi citations open as their result and keep every code through edits', async () => {
+    const { editor, parsed } = await open(true)
+    try {
+      const texts: string[] = []
+      editor.state.doc.forEach((node) => texts.push(node.textContent))
+      expect(texts).toEqual(CITATION_FIXTURE_ALL)
+      const was = original(true)
+      expect(was.fields.map((f) => citationKind(f.instr))).toEqual([
+        'ZOTERO_ITEM',
+        'EN.CITE',
+        'ZOTERO_ITEM',
+        'CSL_CITATION',
+        'CitaviPlaceholder',
+        'ZOTERO_BIBL',
+        'EN.REFLIST',
+        'Mendeley',
+      ])
+      expect(Object.keys(was.props)).toContain('Mendeley Document_1')
+      expect(await save(editor, parsed)).toMatchObject(was)
+      for (const start of ['Mendeley says', 'Citavi says', 'Roe, R. (2019). Mendeley']) {
+        const { pos } = paragraph(editor.state.doc, start)
+        editor.view.dispatch(editor.state.tr.insert(pos + 1, editor.schema.text('New ')))
+      }
+      for (const [start, inside] of [
+        ['New Mendeley says', 'Roe, 2019'],
+        ['New Citavi says', 'Poe'],
+      ] as const) {
+        const pos = positionOf(editor.state.doc, start, inside) + 1
+        editor.view.dispatch(
+          editor.state.tr.insert(pos, editor.schema.text('X', marksAt(editor, pos))),
+        )
+      }
+      const now = await save(editor, parsed)
+      expect(now.props).toEqual(was.props)
+      expect(now.fields.map((f) => f.code)).toEqual(was.fields.map((f) => f.code))
+      expect(now.fields.map((f) => f.result).filter((r) => r.includes('X'))).toEqual([
+        '(RXoe, 2019)',
+        '(PXoe, 2018)',
+      ])
     } finally {
       editor.destroy()
     }

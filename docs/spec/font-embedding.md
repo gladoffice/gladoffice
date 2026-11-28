@@ -367,7 +367,11 @@ UI and shell:
 - `Export HTML asks the font scope, Used slices first, and exports with the choice` (Docs)
 - `a docx saves with each font scope` (E2E, Chromium)
 - `an SVG exports its fonts with each scope` (E2E, Chromium)
-- `a docx saved with embedded fonts reopens and draws with them` (E2E, Chromium)
+- `a docx saved with embedded fonts reopens and draws with them` (E2E, Chromium;
+  `e2e/web/docs-font-embed.spec.ts`): a docx that carries a font under a made-up name opens and
+  draws with it; Save As lists it as stored and the hosted Outfit as hosted, and with both ticked the
+  file holds the carried face as it was and Outfit cut to its characters; on a fresh page the saved
+  file registers the carried face again, draws with it, and lists both families as stored
 
 Desktop (`apps/desktop/src-tauri`, Rust):
 
