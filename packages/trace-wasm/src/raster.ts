@@ -182,9 +182,10 @@ function shapeEdges(shape: TracedShape, scale: number, limit: number): Edge[] {
   return edges
 }
 
-type ColorAt = (x: number, y: number) => Rgb
+type PaintSample = [number, number, number, number]
+type ColorAt = (x: number, y: number) => PaintSample
 
-function gradientSampler(gradient: Gradient, scale: number): ColorAt {
+export function gradientSampler(gradient: Gradient, scale: number): ColorAt {
   let offsetAt: (x: number, y: number) => number
   if (gradient.type === 'linear') {
     const x1 = gradient.x1 * scale
@@ -209,17 +210,18 @@ function gradientSampler(gradient: Gradient, scale: number): ColorAt {
     offsets[i] = previous
   }
   const last = stops.length - 1
-  const color: Rgb = [0, 0, 0]
+  const colors = stops.map(({ color, opacity = 1 }): PaintSample => [...color, opacity])
+  const color: PaintSample = [0, 0, 0, 1]
   return (x, y) => {
     const t = offsetAt(x, y)
-    if (t < offsets[0]!) return stops[0]!.color
-    if (t >= offsets[last]!) return stops[last]!.color
+    if (t < offsets[0]!) return colors[0]!
+    if (t >= offsets[last]!) return colors[last]!
     let i = 0
     while (t >= offsets[i + 1]!) i++
     const f = (t - offsets[i]!) / (offsets[i + 1]! - offsets[i]!)
-    const start = stops[i]!.color
-    const end = stops[i + 1]!.color
-    for (let c = 0; c < 3; c++) color[c] = start[c]! + (end[c]! - start[c]!) * f
+    const start = colors[i]!
+    const end = colors[i + 1]!
+    for (let c = 0; c < 4; c++) color[c] = start[c]! + (end[c]! - start[c]!) * f
     return color
   }
 }
@@ -246,6 +248,7 @@ function paint(
 ): void {
   if (edges.length === 0) return
   const { data, width } = image
+  const solid: PaintSample = [...color, 1]
   edges.sort((a, b) => a.first - b.first)
   const first = edges[0]!.first
   let end = first
@@ -302,13 +305,13 @@ function paint(
     for (let x = left; x < right; x++, p += 4) {
       coverage += delta[x]!
       if (coverage === 0) continue
-      const fill = colorAt?.(x + 0.5, y + 0.5) ?? color
-      if (coverage === SAMPLES * SAMPLES) {
+      const fill = colorAt?.(x + 0.5, y + 0.5) ?? solid
+      if (coverage === SAMPLES * SAMPLES && fill[3] === 1) {
         data[p] = fill[0]
         data[p + 1] = fill[1]
         data[p + 2] = fill[2]
       } else {
-        const alpha = coverage / (SAMPLES * SAMPLES)
+        const alpha = (fill[3] * coverage) / (SAMPLES * SAMPLES)
         data[p] = data[p]! + (fill[0] - data[p]!) * alpha
         data[p + 1] = data[p + 1]! + (fill[1] - data[p + 1]!) * alpha
         data[p + 2] = data[p + 2]! + (fill[2] - data[p + 2]!) * alpha

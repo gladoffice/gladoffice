@@ -54,7 +54,11 @@ function dominantAngle(xx: number, yy: number, xy: number): number {
   return Math.atan2(2 * xy, xx - yy) / 2
 }
 
-function regionStats({ width, data }: Rgba, pixels: Uint32Array): RegionStats | undefined {
+export function regionStats(
+  { width, data }: Rgba,
+  pixels: Uint32Array,
+  chromaticity = false,
+): RegionStats | undefined {
   if (!hasColorRange(data, pixels)) return undefined
   let left = width
   let top = Infinity
@@ -82,9 +86,16 @@ function regionStats({ width, data }: Rgba, pixels: Uint32Array): RegionStats | 
     sumXX += x * x
     sumYY += y * y
     sumXY += x * y
-    const r = data[p * 4]!
-    const g = data[p * 4 + 1]!
-    const b = data[p * 4 + 2]!
+    let r = data[p * 4]!
+    let g = data[p * 4 + 1]!
+    let b = data[p * 4 + 2]!
+    if (chromaticity) {
+      // White laid over a colour scales its three distances from white equally.
+      const scale = 255 / Math.max(1, 765 - r - g - b)
+      r = (255 - r) * scale
+      g = (255 - g) * scale
+      b = (255 - b) * scale
+    }
     color[0] += r
     color[1] += g
     color[2] += b
@@ -180,15 +191,18 @@ function addSample(
   t: number,
   colors: Uint8ClampedArray | Float64Array,
   pixel: number,
+  opacity = 0,
 ): number {
-  sums[bin] = sums[bin]! + 1
-  sums[bin + 1] = sums[bin + 1]! + t
-  sums[bin + 2] = sums[bin + 2]! + t * t
+  const base = 1 - opacity
+  const weight = base * base
+  sums[bin] = sums[bin]! + weight
+  sums[bin + 1] = sums[bin + 1]! + weight * t
+  sums[bin + 2] = sums[bin + 2]! + weight * t * t
   let energy = 0
   for (let c = 0; c < 3; c++) {
-    const value = colors[pixel + c]!
-    sums[bin + 3 + c] = sums[bin + 3 + c]! + value
-    sums[bin + 6 + c] = sums[bin + 6 + c]! + t * value
+    const value = colors[pixel + c]! - 255 * opacity
+    sums[bin + 3 + c] = sums[bin + 3 + c]! + base * value
+    sums[bin + 6 + c] = sums[bin + 6 + c]! + base * t * value
     energy += value * value
   }
   return energy
@@ -306,6 +320,65 @@ function refineStops(samples: CurveSamples, fit: CurveFit): CurveFit {
   return fit
 }
 
+/** Least squares in observed RGB: each stop colour is multiplied by 1 - opacity. */
+export class RampSamples {
+  private sums = new Float64Array((CURVE_BINS + 1) * MOMENTS)
+  private count = 0
+  private energy = 0
+
+  add(position: number, data: Uint8ClampedArray, pixel: number, opacity = 0) {
+    const t = position * CURVE_BINS
+    const bucket = Math.min(CURVE_BINS - 1, Math.floor(t))
+    this.energy += addSample(this.sums, (bucket + 1) * MOMENTS, t - bucket, data, pixel, opacity)
+    this.count++
+  }
+
+  finish(maxRms: number) {
+    const { sums, count, energy } = this
+    // Bound the error using separate lines in each bin, then build prefix sums in global coordinates.
+    let unexplained = energy
+    for (let bucket = 0; bucket < CURVE_BINS; bucket++) {
+      const bin = (bucket + 1) * MOMENTS
+      const weight = sums[bin]!
+      const position = sums[bin + 1]!
+      const positionSquared = sums[bin + 2]!
+      unexplained -= linearEnergy(sums, bin)
+      sums[bin + 1] = (bucket * weight + position) / CURVE_BINS
+      sums[bin + 2] =
+        (bucket * bucket * weight + 2 * bucket * position + positionSquared) / CURVE_BINS ** 2
+      for (let c = 0; c < 3; c++)
+        sums[bin + 6 + c] = (sums[bin + 6 + c]! + bucket * sums[bin + 3 + c]!) / CURVE_BINS
+      for (let c = 0; c < MOMENTS; c++) sums[bin + c] = sums[bin + c]! + sums[bin + c - MOMENTS]!
+    }
+    if (unexplained > 3 * count * maxRms ** 2 + 1e-5) return undefined
+
+    const samples = { sums, energy, count }
+    const endpoints = fitStopColors(samples, [0, 1])
+    if (!endpoints) return undefined
+    let fit = endpoints
+    // Try each new breakpoint and keep the one that removes the most residual error.
+    while (fit.stops.length < 5 && fit.error > 1) {
+      let best = fit
+      const offsets = fit.stops.map((stop) => stop.offset)
+      let segment = 0
+      for (let i = 1; i < CURVE_BINS; i++) {
+        const position = i / CURVE_BINS
+        while (position >= offsets[segment + 1]!) segment++
+        if (position === offsets[segment]) continue
+        const candidate = offsets.slice()
+        candidate.splice(segment + 1, 0, position)
+        const trial = fitStopColors(samples, candidate)
+        if (trial && trial.error < best.error) best = trial
+      }
+      if (fit.error - best.error < 0.15) break
+      // A new breakpoint can change where an earlier one fits best.
+      fit = best.stops.length > 3 ? refineStops(samples, best) : best
+    }
+
+    return fit
+  }
+}
+
 function fitCurve(
   data: Uint8ClampedArray,
   pixels: Uint32Array,
@@ -317,62 +390,19 @@ function fitCurve(
 ): CurveFit | undefined {
   if (from === to) return undefined
   // Each bin stores the count, position and position squared, RGB sums, and position times RGB.
-  const sums = new Float64Array((CURVE_BINS + 1) * MOMENTS)
+  const samples = new RampSamples()
   const count = Math.min(8192, pixels.length)
   const step = pixels.length / count
   const maxRms = Math.min(maxError, flatError / 2)
   const span = to - from
-  let energy = 0
   for (let i = 0; i < count; i++) {
     const sample = Math.floor(i * step)
     const t = (positions[sample]! - from) / span
-    const bucket = Math.min(CURVE_BINS - 1, Math.floor(t * CURVE_BINS))
-    const bin = (bucket + 1) * MOMENTS
-    const u = t * CURVE_BINS - bucket
-    energy += addSample(sums, bin, u, data, pixels[sample]! * 4)
+    samples.add(t, data, pixels[sample]! * 4)
   }
-  // Bound the error using separate lines in each bin, then build prefix sums in global coordinates.
-  let unexplained = energy
-  for (let bucket = 0; bucket < CURVE_BINS; bucket++) {
-    const bin = (bucket + 1) * MOMENTS
-    const weight = sums[bin]!
-    const position = sums[bin + 1]!
-    const positionSquared = sums[bin + 2]!
-    unexplained -= linearEnergy(sums, bin)
-    sums[bin + 1] = (bucket * weight + position) / CURVE_BINS
-    sums[bin + 2] =
-      (bucket * bucket * weight + 2 * bucket * position + positionSquared) / CURVE_BINS ** 2
-    for (let c = 0; c < 3; c++)
-      sums[bin + 6 + c] = (sums[bin + 6 + c]! + bucket * sums[bin + 3 + c]!) / CURVE_BINS
-    for (let c = 0; c < MOMENTS; c++) sums[bin + c] = sums[bin + c]! + sums[bin + c - MOMENTS]!
-  }
-  // Allow for sampling variation before checking the fit against all the pixels.
-  const sampleMaxRms = count < pixels.length ? maxRms + 0.25 : maxRms
-  if (unexplained > 3 * count * sampleMaxRms ** 2 + 1e-5) return undefined
-
-  const samples = { sums, energy, count }
-  const endpoints = fitStopColors(samples, [0, 1])
-  if (!endpoints) return undefined
-  let fit = endpoints
-  // Try each new breakpoint and keep the one that removes the most residual error.
-  while (fit.stops.length < 5 && fit.error > 1) {
-    let best = fit
-    const offsets = fit.stops.map((stop) => stop.offset)
-    let segment = 0
-    for (let i = 1; i < CURVE_BINS; i++) {
-      const position = i / CURVE_BINS
-      while (position >= offsets[segment + 1]!) segment++
-      if (position === offsets[segment]) continue
-      const candidate = offsets.slice()
-      candidate.splice(segment + 1, 0, position)
-      const trial = fitStopColors(samples, candidate)
-      if (trial && trial.error < best.error) best = trial
-    }
-    if (fit.error - best.error < 0.15) break
-    // A new breakpoint can change where an earlier one fits best.
-    fit = best.stops.length > 3 ? refineStops(samples, best) : best
-  }
-
+  // Allow for sampling variation before checking all the pixels.
+  const fit = samples.finish(count < pixels.length ? maxRms + 0.25 : maxRms)
+  if (!fit) return undefined
   const { stops } = fit
   const low: Rgb = [255, 255, 255]
   const high: Rgb = [0, 0, 0]

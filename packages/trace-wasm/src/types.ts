@@ -45,6 +45,8 @@ export type SubPath = PathCommand[]
 export interface Stop {
   offset: number
   color: Rgb
+  /** 0–1, opaque when omitted */
+  opacity?: number
 }
 
 /** Linear gradient in picture pixels (userSpaceOnUse) */

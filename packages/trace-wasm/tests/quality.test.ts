@@ -14,6 +14,7 @@ import { toSvg } from '../src/svg'
 import type { Rgb, Rgba, TraceResult, TracedShape } from '../src/types'
 import { testCore } from './core'
 import { fixture, FIXTURES, REAL, scene } from './png'
+import { syntheticIcon } from './scenes'
 
 const REPORT = process.env.TRACE_REPORT
 
@@ -23,13 +24,14 @@ async function traced(tag: string, rgba: Rgba, change: Partial<TraceSettings> = 
   const result = tracePicture(await testCore(), rgba, settings)
   const ms = Math.round(performance.now() - start)
   const drawn = rasterize(result, rgba.width, rgba.height)
+  const error = mae(drawn, rgba)
   const figures = {
     kind: settings.preset,
     gradients: settings.gradients,
     nodes: countNodes(result),
     shapes: result.shapes.length,
     colors: new Set(result.shapes.map((s) => s.color)).size,
-    mae: Number(mae(drawn, rgba).toFixed(2)),
+    mae: Number(error.toFixed(2)),
     ms,
   }
   if (REPORT) {
@@ -38,7 +40,7 @@ async function traced(tag: string, rgba: Rgba, change: Partial<TraceSettings> = 
     writeFileSync(join(REPORT, `${name}.svg`), toSvg(result))
     writeFileSync(join(REPORT, `${name}.json`), JSON.stringify(figures))
   }
-  return { rgba, result, figures }
+  return { rgba, result, figures, error }
 }
 
 /** the share of pixels where the drawn trace shows the background colour through */
@@ -50,11 +52,15 @@ function gapShare(result: TraceResult, rgba: Rgba) {
   return gaps / (rgba.width * rgba.height)
 }
 
-/** The icon (owner review, 2026-11-27): five shapes on its page, each the right kind */
+/** The icon (owner review, 2026-11-27): six shapes on its page, each the right kind */
 async function expectIcon(tag: string, rgba: Rgba) {
-  const { result, figures } = await traced(tag, rgba)
+  const { result, figures, error } = await traced(tag, rgba)
   expect(figures.gradients).toBe(true)
-  expect(result.shapes.length).toBeLessThanOrEqual(8)
+  expect(result.shapes.length).toBeLessThanOrEqual(7)
+  expect(result.shapes[0]).toMatchObject({
+    shape: { type: 'rect', r: 0 },
+    color: result.background,
+  })
   const rect = (min: number, max: number) =>
     result.shapes.filter(
       (s) =>
@@ -66,6 +72,22 @@ async function expectIcon(tag: string, rgba: Rgba) {
     )
   // the background: one rounded rectangle 640 px wide with a gradient
   expect(rect(600, 700)).toHaveLength(1)
+  expect(result.shapes[1]).toBe(rect(600, 700)[0])
+  expect(result.shapes[1]!.gradient?.type).toBe('linear')
+  const shines = result.shapes.filter((s) =>
+    s.gradient?.stops.some((stop) => (stop.opacity ?? 1) < 1),
+  )
+  expect(shines).toHaveLength(1)
+  expect(result.shapes[2]).toBe(shines[0])
+  const gradient = shines[0]!.gradient!
+  expect(gradient.type).toBe('linear')
+  for (const stop of gradient.stops) expect(stop.color).toEqual([255, 255, 255])
+  expect(gradient.stops[0]!.opacity).toBeGreaterThan(gradient.stops.at(-1)!.opacity!)
+  // Both upper corners have the shine. The curved lower edge leaves the side clear.
+  const onBlack = rasterize({ ...result, shapes: shines }, rgba.width, rgba.height, [0, 0, 0])
+  const light = (x: number, y: number) => onBlack.data[(y * rgba.width + x) * 4]!
+  for (const x of [118, 649]) expect(light(x, 118)).toBeCloseTo(95, -1)
+  expect(light(86, 353)).toBe(0)
   // the bars: three rounded rectangles 90 px wide, their gradients running down
   const bars = rect(80, 260)
   expect(bars).toHaveLength(3)
@@ -83,7 +105,7 @@ async function expectIcon(tag: string, rgba: Rgba) {
       s.gradient?.type === 'radial',
   )
   expect(spheres).toHaveLength(1)
-  expect(figures.mae).toBeLessThanOrEqual(2.5)
+  expect(error).toBeLessThanOrEqual(2)
 }
 
 /** The icon's straight sides (scenes.ts): the background's and the three bars' */
@@ -178,8 +200,55 @@ describe('Trace image quality, on pictures drawn in code', () => {
     expect(autoSettings(scene('logo')).gradients).toBe(false)
   })
 
-  it('the icon traces to at most 8 shapes: one gradient rounded rectangle behind, gradient rounded-rectangle bars and a circle with a radial gradient', async () => {
+  it('the icon traces to at most 7 shapes: one gradient rounded rectangle behind, its shine as one white shape with an opacity fade, gradient rounded-rectangle bars and a circle with a radial gradient', async () => {
     await expectIcon('synthetic-icon', scene('icon'))
+  })
+
+  it("a shine's opacity stops are drawn, written as stop-opacity and reach the editor's gradient", () => {
+    const white: [number, number, number] = [255, 255, 255]
+    const result: TraceResult = {
+      width: 4,
+      height: 1,
+      palette: [white],
+      background: -1,
+      shapes: [
+        {
+          color: 0,
+          subpaths: [],
+          shape: { type: 'rect', x: 0, y: 0, width: 4, height: 1, r: 0, rotation: 0 },
+          gradient: {
+            type: 'linear',
+            x1: 1,
+            x2: 2,
+            y1: 0,
+            y2: 0,
+            stops: [
+              { offset: 0, color: white, opacity: 0.5 },
+              { offset: 1, color: white, opacity: 0 },
+            ],
+          },
+        },
+      ],
+    }
+    const image = rasterize(result, 4, 1, [15, 55, 95])
+    const pixel = (x: number) => Array.from(image.data.subarray(x * 4, x * 4 + 4))
+    expect.soft(pixel(0)).toEqual([135, 155, 175, 255])
+    expect.soft(pixel(1)).toEqual([75, 105, 135, 255])
+    expect.soft(pixel(2)).toEqual([15, 55, 95, 255])
+    expect
+      .soft(toSvg(result).match(/stop-opacity="[^"]+"/g))
+      .toEqual(['stop-opacity="0.5"', 'stop-opacity="0"'])
+  })
+
+  it('a picture with no shine traces as before', async () => {
+    for (const [name, picture, shapes, nodes, error] of [
+      ['icon-without-shine', syntheticIcon(false), 6, 0, 0.43],
+      ['logo', scene('logo'), 14, 53, 0.26],
+      ['scan', scene('scan'), 9, 169, 27.23],
+    ] as const) {
+      const { figures } = await traced(`synthetic-${name}`, picture)
+      expect(figures).toMatchObject({ shapes, nodes, mae: error })
+    }
   })
 
   it('a gradient icon keeps its bars as linear gradients', async () => {
@@ -232,7 +301,7 @@ describe('Trace image quality, on pictures drawn in code', () => {
 // The real pictures, kept outside git: local runs only (the reference tracer of the
 // research: logo 219 nodes, MAE 0.24; icon 904, 3.91; cartoon 6,111, 8.82; photo 7,386, 8.19)
 describe.skipIf(!REAL)('Trace image quality, on the real pictures (TRACE_FIXTURES)', () => {
-  it('the real icon traces to its five shapes like the drawn one', async () => {
+  it('the icon traces to at most 7 shapes: one gradient rounded rectangle behind, its shine as one white shape with an opacity fade, gradient rounded-rectangle bars and a circle with a radial gradient', async () => {
     await expectIcon('icon', fixture('icon'))
   })
 
@@ -268,6 +337,18 @@ describe.skipIf(!REAL)('Trace image quality, on the real pictures (TRACE_FIXTURE
       expect(figures.mae).toBeLessThan(error)
     },
   )
+
+  it('a picture with no shine traces as before', async () => {
+    for (const [name, shapes, error] of [
+      ['logo', 18, 0.29],
+      ['cartoon', 1101, 8.83],
+      ['photo', 371, 8.05],
+      ['scan', 49, 43.57],
+    ] as const) {
+      const { figures } = await traced(name, fixture(name))
+      expect(figures).toMatchObject({ shapes, mae: error })
+    }
+  })
 
   it.each(FIXTURES)('%s: traces under the node warning', async (name) => {
     const { figures } = await traced(name, fixture(name))

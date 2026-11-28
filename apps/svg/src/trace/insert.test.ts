@@ -104,6 +104,49 @@ describe('Trace image', () => {
     expect(editor.document.project).toBe(before)
   })
 
+  it("a shine's opacity stops are drawn, written as stop-opacity and reach the editor's gradient", () => {
+    const editor = editorWith(
+      [createImage({ id: 'img', width: 100, height: 50, href: 'data:,' })],
+      ['img'],
+    )
+    const white: [number, number, number] = [255, 255, 255]
+    const id = commitTrace(
+      editor,
+      'img',
+      {
+        ...RESULT,
+        shapes: [
+          {
+            color: 0,
+            subpaths: [square(0, 0, 50)],
+            gradient: {
+              type: 'linear',
+              x1: 0,
+              y1: 0,
+              x2: 0,
+              y2: 50,
+              stops: [
+                { offset: 0, color: white, opacity: 0.45 },
+                { offset: 1, color: white, opacity: 0 },
+              ],
+            },
+          },
+        ],
+      },
+      { keepOriginal: true, decimals: 2, name: 'Traced image' },
+    )!
+    const { nodes } = editor.document.project
+    const [group] = (nodes[id] as GroupNode).children
+    const [path] = (nodes[group!] as GroupNode).children
+    expect((nodes[path!] as PathNode).fill).toMatchObject({
+      kind: 'linear-gradient',
+      stops: [
+        { offset: 0, color: '#ffffff', opacity: 0.45 },
+        { offset: 1, color: '#ffffff', opacity: 0 },
+      ],
+    })
+  })
+
   it('a letter with counters is one path with even-odd holes', () => {
     const editor = editorWith(
       [createImage({ id: 'img', width: 100, height: 50, href: 'data:,' })],
