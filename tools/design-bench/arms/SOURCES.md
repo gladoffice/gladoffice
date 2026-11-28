@@ -21,10 +21,6 @@ No design prompt.
   (last commit touching it 4aebedfc14).
 - Licence: Apache-2.0 (GladOffice).
 
-## V1b, V1c, V1d: our guide variants
-
-- Candidate edits of OURS, committed as `arms/V1b.md`, `V1c.md`, `V1d.md` (Apache-2.0).
-
 ## IMP: Impeccable
 
 - Repo: https://github.com/pbakaus/impeccable, commit 924bbd194d02e5e15a227e75b5901fb0d7a4ecad. Licence: Apache-2.0.

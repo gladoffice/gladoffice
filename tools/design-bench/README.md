@@ -42,11 +42,11 @@ node tools/design-bench/arms.mjs                    # the arms and their sizes
 node tools/design-bench/arms.mjs OURS > /dev/null   # check one arm resolves
 
 # 1. generate: node run.mjs <round> <ARM> <slot>; slots in parallel are fine
-for arm in OURS V1d IMP; do for n in 1 2 3; do
+for arm in OURS P2 IMP; do for n in 1 2 3; do
   node tools/design-bench/run.mjs r22 $arm $n &
 done; done; wait
 
-# 2. render every run of the round (or name runs: OURS1 V1d_2 ...)
+# 2. render every run of the round (or name runs: OURS1 P2_2 ...)
 TMPDIR=~/.cache/gladoffice-e2e-tmp node tools/design-bench/render.mjs r22
 
 # 3. blind folder, key and the two filled-in reviewer prompts
@@ -66,7 +66,7 @@ node tools/design-bench/tally.mjs ../tmp/design-bench/r22/blind-key.json \
 Per run, `runs/<RUN>/` holds `deck.html`, `raw-answer.txt`, `reasoning.txt`, `meta.json`
 (finish reason, tokens, slide count, attempts), `png/`, `contact-sheet.png` and `render.json`
 (section sizes and the web fonts that loaded). Run ids are the arm plus the slot, with `_`
-when the arm name has a digit: `OURS2`, `V1c_3`.
+when the arm name has a digit: `OURS2`, `P2_3`.
 
 Settings, all optional:
 
@@ -147,6 +147,10 @@ SHEET_PAD=0` renders sheets like those of rounds 1-21.
 ## History
 
 Blind rounds 1-21 ran on 2026-11-08 and 2026-11-09. Variants V2-V8b of the guide were
-superseded by V1b-V1d and are not kept. A self-review
+superseded by V1b-V1d and are not kept. On 2026-11-28 the guide and the short rules were rewritten
+clean-room (docs/spec/ai.md, Design rules) and replaced the old ones after rounds gdeck, gpost,
+gsite, grule and grule2 (decks, posters, a five-screen website, the rules alone on decks; five
+slots per arm); the older variants P1 and V1b-V1d, which carried the old text, were deleted.
+A self-review
 experiment (render, measure, send the findings back for one fixing turn) used the same
 drafts; its proposal and scripts stay outside the repository until the owner decides on it.

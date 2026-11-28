@@ -780,8 +780,15 @@ are translated again (styles-site.md, Prompt; the stale guard). Acceptance
 (`packages/artboard/src/agent/surface-prompt.test.ts`): `the subject's object is drawn, never a
 token of basic shapes`, `a review fixes a crossing by moving or scaling, never by deleting the
 drawing`.
-**Language** (owner decisions, 2026-11-09). Both `DESIGN_RULES` and `DESIGN_GUIDE` (section 6,
-Copy) carry the same sentence: "Write the piece's text in the language the user names, else that
+**Clean-room text** (owner decision, 2026-11-28). `DESIGN_GUIDE` sections 1-10, `DESIGN_RULES`
+and `packages/templates/TASTE.md` sections 0-10 were rewritten from a topics-only brief of
+GladOffice's own principles by a writer that never saw the earlier text, which had been
+condensed from third-party design skills; the old and new texts share no 8-word run beyond the
+acceptance phrases the tests name. The review sheet (section 11) and TASTE.md sections 11-15 are
+GladOffice's own and were kept. The new guide replaced the old one after blind bench rounds on
+decks, posters and a website (tools/design-bench).
+**Language** (owner decisions, 2026-11-09). Both `DESIGN_RULES` and `DESIGN_GUIDE` (section 1)
+carry the same sentence: "Write the piece's text in the language the user names, else that
 of the copy they gave, else that of their request, even for a subject abroad; never switch
 language on your own." The subject's country never switches the language: in design bench round
 27 the earlier wording ("… Never default to English.") made two of three decks for an English
