@@ -1460,7 +1460,12 @@ posters in the template cache` (`apps/web/tests/service-worker-cache.test.ts`).
     lives in `catalog/<category>.json`, with the names in Traditional Chinese, Spanish,
     Japanese and Korean in `catalog/<category>.<lang>.json` (the reader's language
     only); descriptions, excerpts and facets live in
-    `search/<category>.json`, and the multilingual lexicon, the same for every category,
+    `search/<category>.json` (the text: the tag filter reads its translated tags, and it
+    makes the files below), the words of that text counted at build time in
+    `search/<category>.idx` and `search/<category>.cjk` (gzipped by us, since the host
+    compresses text types only; the format and the fallback to the text are in
+    editors/design.md, Templates › search index › Prebuilt; a search fetches the `.idx` of
+    its scope and the `.cjk` only for a query with CJK), and the multilingual lexicon, the same for every category,
     in numbered hash buckets, `search/lexicon.<lang>.<n>.json`, with each language's
     bucket count in `lexicon-shards.json`. Generation splits a language until every
     bucket fits its unchanged budget; the browser and CLI load only the buckets needed

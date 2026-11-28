@@ -324,107 +324,97 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
         for a first Chinese search and 5.8 s for a Latin one. Budget: a first search answers
         within about 1 s of CPU time on an idle machine in any script, and the first CJK
         search costs at most about 1.5 times the first Latin one.
-    - **Staged in Web Workers** (coordinator, 2026-11-26: a first All search took about 21 s
-      under the E2E load). The catalogue's words are counted off the main thread
-      (`stageInWorkers`, `stage.worker.ts`): up to eight workers, each at least 1,500
-      templates and one core fewer than the machine has, each a part of consecutive
-      templates with their search data. A worker answers its words without CJK first,
-      then its CJK words; the main thread joins the parts in document order (a word's
-      lists one after the other, the words in the order they first occurred), so the index
-      is the one the main thread would build, and only puts the words into the tree. A
-      query without CJK waits for the first answers only. The main thread stays free for
-      typing and the gallery, and on a machine with free cores the parts are counted at
-      once; a loaded machine gives each worker its share of the cores, where the slices
-      of one thread had one share. A catalogue under 1,500 templates (a category), a page
-      without workers (Node, the CLI, unit tests) or a worker that fails stages on the main
-      thread in slices, as before. The first search in All is measured with `node tools/measure-template-search.mjs
-<preview URL>` (the gallery's cards drawn, then a word typed; median of three runs).
-      Measured 2026-11-26 (12,102 templates, Chromium, production previews, "birthday" in
-      All, the build before and after alternated): at load average 21–30, 9.9 → 4.5 s
-      to the results; at 10–13, 4.6 and 5.3 s (noisy). The search files are in 0.6–0.9 s
-      after the keystrokes; the workers count for about 1.5 s. Joining their parts and
-      filling the tree stay one main-thread task of 0.8–1.3 s (before: 12 ms slices
-      with the longest task 0.3–0.9 s), so the target of 1–2 s is not reached yet
-      (TODO.md).
-      Since 2026-11-28 the parts are a category's (next item), not consecutive slices of
-      the catalogue.
-      Acceptance: `workers stage the words, in parts, and
-the index answers like the full one`, `a worker that fails leaves the index to the
-main thread`, `the CJK words follow when only the words without CJK came from the
-workers` (`packages/artboard/src/search/templateSearch.test.ts`).
-    - **A category at a time** (coordinator, 2026-11-27: a first
-      All search still took 10–13 s at load average 26–35; target: first results within
-      1.5 s on a mid-range laptop, all of them within 3 s). Measured before the change
-      (Chromium, production preview, "birthday" typed in All, load average 26–35, 10.5–12.9 s
-      to the results): the workers started only about 5 s after the keystrokes, since every
-      search file was awaited first and the catalogue's objects were then copied to the
-      workers in one main-thread task of 1–2 s; joining their parts and filling the tree
-      was a second task of 1.7–2.6 s. Now:
-      - Each category is staged as soon as its search file is in, while the others still
-        load (`arrivingTemplateSearch`, `getCatalogSearch`). The main thread turns its
-        templates into the index's text (`toIndexed`) and sends a worker only that text
-        and the templates' numbers in the scope's order, at most 1,000 templates a
-        request (a larger category in equal pieces). The pool (`stageInWorkers`,
-        stage-pool.ts) keeps up to eight workers, as before; a free worker takes the next
-        request waiting, and with none waiting stages the CJK words asked for of one it
-        has staged: they are asked for by the first query with CJK, or once the full index
-        is in, so no core counts CJK words while a query without CJK waits. A part's
-        words travel as one string, a word a line, and its CJK words as numbers in a
-        `Float64Array`: copying a part costs a message almost nothing.
-      - The parts are joined as they come (`Joined`, joined.ts), each into the words
-        joined so far. A word's first occurrence in the scope (its first template, then its
-        place in that template's part) orders the words into the tree once every part is
-        in, and a word's entries are merged in template order when a search first reads
-        it, so the index is the one a single pass in the scope's order builds and every
-        result list is the same. The CJK parts are kept as they come and joined, in
-        slices, for the first query with CJK. Adding the templates and filling the tree run
-        in 12 ms slices. The staging counts a field's words without making a list of them
-        first (`Stager.add`).
-      - Measured 2026-11-28, only on a loaded machine (load average 16–35): Chromium, the
-        development server reading the production preview's template files, the code before
-        and after alternated, "birthday" in All: median 8.5 → 7.4 s to the results (seven
-        rounds each), longest main-thread task 1.0–2.2 → 0.37–1.0 s; with the main thread
-        slowed four times (`--cpu-throttle 4`), 34.8 → 33.1 s, longest task 7.0 → 1.9 s.
-        Ranking unchanged: 30 queries in five languages give the same lists as before. The
-        targets wait for a measurement of a build on an idle machine (TODO.md).
-      - Rejected (2026-11-28): first results from the templates staged so far (a search
-        still waiting half a second after it started, with a quarter to three quarters of
-        them staged, answered once from an index of those). Its term tree is a second one
-        to build on the main thread, about half the full one's cost: with the main thread
-        slowed four times (DevTools' CPU emulation) the first search took 28.0 s against
-        16.1 s before, and in no measured run did those results show before the full ones
-        were nearly in. The search shows its results once, from the full index.
-      - Kept as it is (2026-11-28): reading a search file on the main thread
-        (`downloadJson`). Decoding its chunks once instead of growing a string costs the
-        same (259–350 against 301–393 ms of CPU for the 31 files, Node), and parsing it in a
-        worker saves nothing: the objects sent back cost as much to take in as the text to
-        parse (169–322 against 192–374 ms).
-      - Rejected (2026-11-28): joining the parts in a worker of its own, which also built
-        the term tree and sent it to the main thread as two flat lists. The main thread was
-        then nearly idle, but the one join worker became the slowest step (it also merged
-        every word's entries into one list to send them), and the first search took
-        9.0–12.6 s against 7.2–8.4 s before (development server, load average 16–20). On a
-        machine without free cores it only moves the work, and on one with free cores the
-        main thread's share (a few hundred milliseconds on an idle machine) is no longer
-        the bottleneck.
-        Acceptance: `stages each category as its search data arrives, in any order, and
-the index answers like the full one`, `sends the workers the templates' text, at most
-1,000 templates a request`, `a category's search data that fails fails the search`
-        (`packages/artboard/src/search/templateSearch.test.ts`), `joins parts in any order as
-one pass in document order would stage them`, `keeps the CJK words until they are asked
-for` (`packages/artboard/src/search/joined.test.ts`), `reports failed search data and
-retries next time` (`packages/artboard/src/gallery/catalogSearch.test.ts`), `staged a
-category at a time, in any order, the index answers like the full index`
-        (`packages/templates/src/search.multilingual.test.ts`).
-    - Rejected (2026-11-10): an index built in advance and shipped with the search data
-      (each category's words with their per-document counts) is 5,793 KiB Brotli over
-      all categories against the 3,730 KiB of today's search files, Presentation's alone
-      1,424 KiB, over its 1,024 KiB ceiling, and turning it into the index's maps still
-      cost 2.3–2.7 s, the maps being most of the cost; indexing each template's words
-      once instead of each occurrence leaves 2.9 of 3.3 million entries; a single Web
-      Worker would only move the same work (several count their parts at once: above), and
-      building it before the search would fetch the
-      search data on opening the gallery, which Template library forbids (quality.md).
+    - **Prebuilt** (coordinator, 2026-11-29: a first search in All still took 6–10 s on a
+      loaded machine after the staging in workers and a category at a time, 21 s before
+      them). The words are counted when the catalogue is built, not in the browser.
+      Measured with `node --import tsx tools/bench-template-search.mjs` (a fresh Node
+      process, every category, "birthday", the index staged on the main thread; load average
+      15–26, so read the CPU time): 12,258 templates, CPU 7.2–7.9 s, of it 1.0 s reading and
+      parsing 21 MB of search text; the profile of a run: counting the words (`Stager`,
+      `toIndexed`, folding and splitting) 2.4 s, joining the parts 0.5 s, filling the tree
+      0.45 s, garbage collection 0.4 s. A browser spreads the counting over up to eight
+      workers and still pays it in CPU time, which a loaded machine and a slow laptop
+      count in full; what is left on the main thread is joining and filling. Counting the words
+      is a function of the data alone, so it moves to the build (`writeCatalog`), and the
+      browser only reads the result:
+      - **Files.** Beside `search/<category>.json`, which stays as it is (the text; the
+        gallery's tag filter reads its `t`, and it is the source of the files below),
+        `writeCatalog` writes `search/<category>.idx`, the category's words without CJK,
+        and `search/<category>.cjk`, its CJK words. Each holds what `Stager` makes
+        (`StagedWords`, `StagedCjk`: each word's postings, (document, field, count)
+        triples in the order `Stager` meets them, the words in the order they first occur,
+        every document's field lengths), with documents numbered by their place among the
+        category's templates in the summary's order (`src/index.json`, which is also the
+        order of `catalog/<category>.json`), and is gzipped by us (level 9): the template
+        site's host compresses text types only, and a browser unzips with
+        `DecompressionStream('gzip')`. Unzipped, a file is one line of JSON, the header
+        (`v: 1`, `docs`, `fields` (10), `keys`, the byte length of each section after it,
+        and for `.idx` `styles`, the lowercased English names of the styles and looks the
+        category's templates have, which `styleWords` made of the text, and `ids`, a
+        fingerprint of the templates' ids in order), then its sections, all numbers
+        unsigned variable-length integers (seven bits a byte, low first): the words (`.idx`:
+        UTF-8, a line each; `.cjk`: each word's number as `cjkPairKey` gives it), the
+        field lengths (`.idx`), each word's number of postings, then the postings as two
+        columns that unzip better than three numbers in turn: the documents (each
+        relative to the word's previous posting) and the fields with the counts
+        (`field + 10 × (count − 1)`). One module, shared by the build and the
+        browser (`packages/artboard/src/search/staged-file.mjs`, beside `stage-core.mjs`,
+        the words' code moved out of `stage.ts` so that the plain Node build scripts import
+        it, as they do `lexicon-shards.mjs`), encodes and decodes it. Totals over the 31
+        categories (12,258 templates): `.idx` 2.9–3.3 MB gzip against the search
+        text's 3.7 MB Brotli, `.cjk` 2.0–2.5 MB gzip, fetched only by a query with CJK;
+        a category's `.idx` is at most 1,024 KiB (Presentation 0.75 MiB, Website 0.62
+        MiB), the same ceiling as its search text had.
+      - **The browser.** A search fetches the `.idx` of every category of its scope,
+        no text and no worker. A file is decoded as it comes (variable-length integers into the `Int32Array`s of `StagedWords`, the
+        documents renumbered into the scope's) and joined as before (`Joined`): the parts
+        join as they come, the tree is filled once all are in, a word's entries are read
+        when a search first looks it up. The index and every result list are the same as
+        from text. The `.cjk` files are fetched for the first query with CJK
+        only (no CJK file is fetched for another query, which the staging in workers did
+        once the index was in), joined in slices, and the index then answers every query,
+        as before. The library offers them as `loadSearchIndex(category)` (the template
+        site's files, the package's own files in dev servers and tests, the CLI's folder).
+      - **Falling back to text.** The prebuilt files are an optimisation, never a
+        requirement: a category whose `.idx` is missing, damaged, of another format version
+        or made for other templates than the app's summary lists (the fingerprint of the
+        ids, or the number of documents, differs: the template site is deployed first, and
+        an app that is cached or not yet deployed has an older summary) is staged from its
+        search text on the main thread in slices, as before, and a `.cjk` file that fails
+        leaves its category's CJK words to the same staging. A library without
+        `loadSearchIndex` (a test's, an embedder's) searches its `loadSearchResources` text the same way. The
+        search fails only when the text cannot be had either.
+      - **Removed.** The Web Worker pool (`stage-pool.ts`, `stage.worker.ts`,
+        `stageInWorkers`, `StageOffThread`): nothing is left to count in the browser, and a
+        worker per category part and eight of them were the load the staging added.
+      - Taken up again from the rejection of 2026-11-10 (an index in advance was 5,793 KiB
+        Brotli against the text's 3,730 KiB, and turning it into the index's maps still
+        cost 2.3–2.7 s): the words' lists are the staging's own output, not the maps, which
+        are built from a word's list when a search first looks it up, as they have been
+        since the staging was moved to lists; the words cost 2.9–3.3 MB gzip, not more than
+        the text, and the data is still fetched at a search, not on opening the gallery
+        (quality.md, Template library).
+      - Measured 2026-11-29: MEASURED
+      - Acceptance: `a prebuilt category file decodes to what the text stages`, `encodes
+and decodes words and CJK words, empty files and documents without words`
+        (`packages/artboard/src/search/staged-file.test.ts`), `the prebuilt files of every
+category are the ones the text makes` (`packages/templates/src/search-files.test.ts`),
+        `joins prebuilt categories, in any order, like the full index`, `a category's
+prebuilt file that does not match its templates is staged from the text`, `a damaged
+prebuilt file is staged from the text`, `fetches no CJK file for a query without
+CJK`, `a CJK file that fails leaves its CJK words to the text` (`packages/artboard/src/search/templateSearch.test.ts`),
+        `a search fetches each category's index file and no text` (`packages/artboard/src/gallery/catalogSearch.test.ts`),
+        `a search in All fetches each category's own index file and no combined file`
+        (`e2e/web/catalog-split.spec.ts`)
+    - Kept as it is (2026-11-28): reading a text search file on the main thread
+      (`downloadJson`), now only the fallback's and the tag filter's.
+    - Rejected (2026-11-28): first results from the templates staged so far (a second
+      term tree on the main thread, about half the full one's cost, never shown before the
+      full results were nearly in) and a worker of its own for joining the parts (the
+      main thread was nearly idle, but the one worker became the slowest step and the first
+      search took 9.0–12.6 s against 7.2–8.4 s). With the words prebuilt, joining and
+      filling the tree are what is left on the main thread (about 0.5 and 0.45 s of CPU at
+      load 15–26) and are the next place to look.
     - The lexicon shards a search needs (UI language, query's writing systems) are
       fetched while the catalogue's search data loads and its index builds.
   - With these, the index for a query without CJK takes 1.3 s in Bun and the full one
