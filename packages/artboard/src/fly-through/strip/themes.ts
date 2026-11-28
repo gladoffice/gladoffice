@@ -734,7 +734,7 @@ export const STRIP_THEMES: StripTheme[] = [
     pieces: {
       coin: ['objects-volleyball', 'symbols-star', 'objects-medal'],
       block: ['objects-sandcastle', 'objects-cooler-box'],
-      hazard: ['animals-crab', 'nature-seaweed-heap', 'nature-stones-pile'],
+      hazard: ['animals-shore-crab', 'nature-seaweed-heap', 'nature-stones-pile'],
       prop: [
         'objects-volleyball-net',
         'buildings-lifeguard-tower',
