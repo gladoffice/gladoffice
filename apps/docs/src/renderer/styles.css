@@ -4071,14 +4071,13 @@ th.cell-rev-del {
    its lines never stack into the strip flow. The strip opens its overflow so
    boxes can extend beyond it and centers by offset to avoid a stacking context
    from the transform. Inline left/transform from sizeGapHf / the edge pins and
-   the .pv-page rule below still take precedence. */
+   the .pv-page rule win; a behindDoc box (z -1) drops the stacking (rule below). */
 .page-hf.page-hf-has-boxes {
   overflow: visible;
   left: calc(50% - var(--section-content-w, calc(var(--page-w, 816px) - 120px)) / 2);
   transform: none;
 }
 
-/* Let a behindDoc box (z-index -1) paint under the body text. */
 .page-hf.page-hf-has-behind-boxes {
   z-index: auto;
 }
