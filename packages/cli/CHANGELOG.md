@@ -6,7 +6,6 @@
 
 ### Breaking
 
-- The continuous stage is the fly-through (docs/spec/fly-through.md, The names): the design ops `setStage`, `setStageStop`, `addStageItem`, `setStageItem` and `removeStageItem` (group `stage`) are `setFlyThrough`, `setFlyThroughStop`, `addFlyThroughItem`, `setFlyThroughItem` and `removeFlyThroughItem` (group `flyThrough`); the `.glad` field `stage` is `flyThrough` (`tools/migrate-flythrough.mjs json` moves old files); the warning `stage_not_in_pptx` is `fly_through_not_in_pptx`.
 - Website semantics (docs/spec/template-semantics.md, Semantic websites): the website page roles are `home`, `about`, `services`, `work`, `contact`, `events`, `article`, `archive`, `not-found` (a converted Page not found, the site's 404) and `other`; `pricing` (now `services`) and `blog` are gone. New text roles `tag`, `author`, `lead`, `legal`; new section kinds `intro`, `posts`, `article`, `newsletter`; an image's `alt`, a page's `post` and the site setting `standardPages` (`setSiteSettings`). The contract lists these id catalogues under `catalogues`.
 - API version 1. The error envelope is `{ status, tool, code, exit_code, message, suggestion?, detail? }`: `code` is the stable string (was `error`), `exit_code` the number (was `code`), and `tool` names the MCP tool or the CLI command path (was `command`). The success envelope says `tool` too.
 - A rejected op in `detail.failures` says `code` and `message` (was `reason` and `error`); `available` lists ids only.
@@ -93,6 +92,7 @@
 
 ### Changed
 
+- The continuous stage is the fly-through (docs/spec/fly-through.md, The names): the design ops `setStage`, `setStageStop`, `addStageItem`, `setStageItem` and `removeStageItem` (group `stage`) are `setFlyThrough`, `setFlyThroughStop`, `addFlyThroughItem`, `setFlyThroughItem` and `removeFlyThroughItem` (group `flyThrough`); the `.glad` field `stage` is `flyThrough` (`tools/migrate-flythrough.mjs json` moves old files); the warning `stage_not_in_pptx` is `fly_through_not_in_pptx`.
 - `design create`, `apply-template` and `write` with a template file outside the library read its `asset:<file>` pictures from beside the file, else from the checkout's image library; every command that reads a `.glad` (`convert`, `render`, `design *`, `info`) embeds the library's picture for a source that still names `asset:<file>` (the file reader keeps only data URLs, so they came out as empty frames). The file on disk is not changed by reading it.
 - Music and Sheets ops have camelCase canonical names. Their snake_case names remain accepted as aliases (`detail.aliased`). The API version stays at 1.
 - Design `setBackground` and `setImageFill` without a picture `mode` now fill the page or shape (`fill`), as Format Background and the shape's Image or texture menu do for a new picture; they stretched before.
