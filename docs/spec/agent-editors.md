@@ -1339,7 +1339,8 @@ returns layout and typography findings, each with page coordinates, element ids 
 short fix. The idea follows pxl's `lint` (github.com/uilianks/pxl, MIT): findings with
 coordinates and an overlay picture, run before a page is called done. The findings
 never block an edit: `valid` and the refusals of `design_apply` follow the validator
-only. The checks are pure (`packages/artboard/src/agent/critic.ts`) and take a text
+only. The checks are pure (`packages/artboard/src/agent/critic.ts` and the
+`critic-*.ts` modules beside it) and take a text
 layouter: in the app Pretext with the faces loaded (as `measure_text` and
 `write_content` measure), in the CLI each character's advance from the GladOffice font
 file that draws it (the run's font stack in order, the face of its weight and style, a
