@@ -154,7 +154,9 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
     // the boards' cards, where a stop sets a shape (9.1), behind their slides
     if (lastT !== null)
       for (const shot of spacePlanes(current, lastT, space)) {
-        const shape = boardShape(current.stops[shot.index]?.stop.shape, true)
+        // a camera stop has no board: no card, as shape none (11.2)
+        const own = current.stops[shot.index]?.stop
+        const shape = own?.camera ? 'none' : boardShape(own?.shape, true)
         if (shape === 'none') continue
         const { width, height } = shapeBox(shape, frame.width, frame.height)
         const card = doc.createElement('div')
@@ -307,7 +309,8 @@ async function still(
   }
   // at a stop, its board's card fills the frame (a circle's passes its corners, 9.1)
   const at = Math.round(t)
-  const shape = Math.abs(t - at) < 1e-6 ? boardShape(track.stops[at]?.stop.shape, true) : 'none'
+  const stop = track.stops[at]?.stop
+  const shape = Math.abs(t - at) < 1e-6 && !stop?.camera ? boardShape(stop?.shape, true) : 'none'
   if (shape !== 'none') {
     ctx.fillStyle = '#fff'
     ctx.beginPath()
