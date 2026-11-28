@@ -77,7 +77,7 @@ function sheetFor(host: HTMLElement, track: Track, tops: readonly number[], max:
 const BETWEEN = 7
 
 /**
- * The background layers' rules (11.6): each layer group under `host` animates on the scroll
+ * The background layers' rules (12.6): each layer group under `host` animates on the scroll
  * timeline, a keyframe at each section's offset and seven between it and the next, its matrix
  * at the driver value the scroll gives there (`scrollT`'s eased progress)
  */

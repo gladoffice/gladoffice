@@ -65,7 +65,7 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
   const boards = doc.createElement('div')
   boards.style.cssText = `${FILL};overflow:hidden`
   boards.setAttribute('aria-hidden', 'true')
-  // the background layers (11.3): the backdrop under the field, the other back ones over it,
+  // the background layers (12.3): the backdrop under the field, the other back ones over it,
   // the front ones over the boards' cards
   const layerBoxes = [layerBox(doc), layerBox(doc), layerBox(doc)]
   host.append(layerBoxes[0]!, canvas, layerBoxes[1]!, glBox, boards, layerBoxes[2]!)
@@ -102,18 +102,20 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
   }
   size(frame.width, frame.height)
 
+  /** a direct jump's view of the track while one plays (11.1) */
+  let jump: Track | undefined
   const paint = () => {
     if (gone || lastT === null) return
     const ctx = canvas.getContext('2d') as Ctx2D | null
     if (ctx) {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       if (draw && hasField(space))
-        paintSpace(draw, ctx, space, current, lastT, canvas.width, canvas.height, {
+        paintSpace(draw, ctx, space, jump ?? current, lastT, canvas.width, canvas.height, {
           light: frame.light,
           noSky: hasBackdrop(space),
         })
     }
-    gl?.draw(lastT, { still: frame.reduced })
+    gl?.draw(lastT, { still: frame.reduced, jump })
     placeBoards()
     backLayers?.draw(lastT)
   }
@@ -220,8 +222,9 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
 
   const layer: StageLayer = {
     ready,
-    draw(t) {
+    draw(t, _moving, jumpView) {
       lastT = frame.reduced ? Math.round(t) : t
+      jump = frame.reduced ? undefined : jumpView
       paint()
     },
     resize(width, height) {
@@ -272,7 +275,7 @@ async function still(
       ? new OffscreenCanvas(px.width, px.height)
       : Object.assign(document.createElement('canvas'), px)
   const ctx = canvas.getContext('2d') as Ctx2D
-  // the background layers (11.3): the backdrop, the field, the other back ones, the 3D scene, the front ones
+  // the background layers (12.3): the backdrop, the field, the other back ones, the 3D scene, the front ones
   const placed = spaceLayers(space, track)
   const mats = spaceLayerMatrices(space, track, placed, t, { light })
   const layersOf = (keep: (p: PlacedLayer) => boolean) => {

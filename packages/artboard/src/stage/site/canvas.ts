@@ -9,5 +9,5 @@ import { layersScrollCss } from './scroll-css'
 const art: Record<string, string> = {}
 for (const { data } of readStageBlocks()) Object.assign(art, data.art)
 setCanvasArt({ svg: (d) => art[d.element.id] ?? '' })
-// the background layers ride the scroll timeline where there is one (11.6)
+// the background layers ride the scroll timeline where there is one (12.6)
 startStage(kind, layersScrollCss, 'canvas')

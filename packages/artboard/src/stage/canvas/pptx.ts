@@ -54,7 +54,7 @@ export async function withCanvasPlane(
   const src = svgDataUrl(svg)
   const background = stage.plane ?? CANVAS_DEFAULTS.plane
   const stops = new Map(track.stops.map((s, i) => [s.id, i]))
-  // the background layers flattened into each slide's background picture, at its stop (11.6)
+  // the background layers flattened into each slide's background picture, at its stop (12.6)
   const layered = stage.layers?.length
     ? await Promise.all(
         track.stops.map(async (_, i) =>

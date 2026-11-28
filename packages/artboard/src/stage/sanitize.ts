@@ -112,6 +112,8 @@ function cleanStop(v: unknown): StageStop {
     posterOf: poster && typeof v.posterOf === 'string' ? v.posterOf : undefined,
     bend: ranged(v.bend, -1, 1),
     rise: ranged(v.rise, -3000, 3000),
+    camera: v.camera === true ? true : undefined,
+    reveal: v.reveal === true ? true : undefined,
     ...cleanSpaceStop(v),
   })
 }

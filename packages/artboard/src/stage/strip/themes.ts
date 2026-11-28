@@ -64,7 +64,7 @@ export interface StripTheme {
   backdrop?: string
   far?: StripBand
   mid?: StripBand
-  /** the background layers' scattered pieces (its preset, 11.4) */
+  /** the background layers' scattered pieces (its preset, 12.4) */
   scatter: StripScatter[]
   /** the lane's pieces on the ground, kept off steps and gaps (the strip's own, 3.1) */
   lane: Omit<StripScatter, 'layer'>[]

@@ -56,7 +56,7 @@ export function paintSpace(
 ): void {
   const own = spaceField(stage, track, t, opts.light)
   if (!own) return
-  // under a backdrop layer the field keeps no sky or background of its own (11.3)
+  // under a backdrop layer the field keeps no sky or background of its own (12.3)
   const field = opts.noSky ? { ...own, background: undefined } : own
   draw(ctx, field, sceneMs(t), w, h, opts.make)
   const theme = stage.environment?.theme

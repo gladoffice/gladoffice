@@ -5,6 +5,7 @@ import {
   normalizeText,
   NUMBER_STYLES,
   safeLinkUrl,
+  slideStep,
   warpDrawn,
   warpGlyphwise,
   type NumberStyle,
@@ -74,6 +75,13 @@ function runHref(target: string | undefined, pageIds: string[]): string {
     const page = pageIds[Number(slide[1])]
     return page ? `page:${page}` : ''
   }
+  // PowerPoint's first, last, next and previous slide actions are slide steps
+  const action = /^action:(\w+)slide$/.exec(target)
+  if (action) {
+    const step = slideStep(action[1])
+    return step ? `show:${step}` : ''
+  }
+  if (target.startsWith('action:')) return ''
   return safeLinkUrl(target) ?? ''
 }
 

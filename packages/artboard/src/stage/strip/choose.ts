@@ -52,7 +52,7 @@ export async function chooseTheme(
     ...(stage ?? {}),
     kind: 'strip',
     theme: theme.id,
-    // the theme is a preset of the background layers (11.4): it replaces them
+    // the theme is a preset of the background layers (12.4): it replaces them
     layers: themeLayers(theme),
     items: (stage?.items ?? []).map((item) =>
       item.asset && !ofStyle(item.asset, theme.style) ? { ...item, asset: undefined } : item,

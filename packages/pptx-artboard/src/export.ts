@@ -80,7 +80,7 @@ import {
   rotate,
   withOpacity,
 } from './export-paint'
-import { type PlaceholderSlot, paragraphs, text } from './export-text'
+import { type PlaceholderSlot, engineRunLink, paragraphs, text } from './export-text'
 import { addEffects, flatten, freeform, line, pictureGeometryXml, shape } from './export-shapes'
 import {
   animatedOf,
@@ -197,6 +197,8 @@ function frame(slide: Slide, el: ImageElement): void {
 export function linkTarget(doc: ArtboardDocument, link: ElementLink | undefined) {
   if (!link) return null
   if ('url' in link) return { kind: 'url' as const, url: link.url }
+  // a slide step as PowerPoint's show action (docs/spec/pptx-mapping.md, Hyperlinks)
+  if ('show' in link) return { kind: 'action' as const, action: `${link.show}slide` as const }
   const slideIndex = doc.pages.findIndex((p) => p.id === link.page)
   return slideIndex >= 0 ? { kind: 'slide' as const, slideIndex } : null
 }
@@ -319,12 +321,7 @@ export async function writeElements(
             tableXml(
               styleId && styleId !== el.styleId ? { ...el, styleId } : el,
               nextCNvPrId(slide),
-              (text) =>
-                paragraphs(text, (href) => {
-                  if (!href.startsWith('page:')) return href
-                  const at = pages.indexOf(href.slice(5))
-                  return at >= 0 ? `slide:${at}` : undefined
-                }),
+              (text) => paragraphs(text, (href) => engineRunLink(href, pages)),
               (runs) => {
                 ensureRunLinkRels(opened, index, runs)
               },

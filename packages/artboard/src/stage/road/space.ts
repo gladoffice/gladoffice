@@ -47,7 +47,7 @@ export function cameraAt(track: Track, t: number, road?: RoadStage): RoadCamera 
   return { x, y, z, yaw, travel }
 }
 
-/** the road's background layers laid out and their matrices at t, through its space (11.2) */
+/** the road's background layers laid out and their matrices at t, through its space (12.2) */
 export function roadLayers(track: Track, road: RoadStage) {
   const s = spaced(track, road)
   const stage = { ...s.stage, layers: road.layers, assets: road.assets }

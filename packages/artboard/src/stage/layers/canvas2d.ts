@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The background layers drawn on a 2D canvas (docs/spec/slides-stage.md, 11.3): the space
+// The background layers drawn on a 2D canvas (docs/spec/slides-stage.md, 12.3): the space
 // engine's PNG stills, through the same pieces and matrices as the live layer. DOM (pictures
 // decode through `Image`); without a document it draws the colours only.
 import type { Mat, PlacedLayer } from './place'

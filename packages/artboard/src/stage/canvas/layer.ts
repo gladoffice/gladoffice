@@ -52,7 +52,7 @@ export function mountCanvas(
   let boxes: SVGSVGElement[] = []
   let layers: ReturnType<typeof bindLayers> | null = null
 
-  /** the background layers: one SVG behind the cards, one over the decorations (11.3) */
+  /** the background layers: one SVG behind the cards, one over the decorations (12.3) */
   const layerSvg = (placed: PlacedLayer[], ids: StripIds, front: boolean) => {
     const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg')
     svg.setAttribute('viewBox', `0 0 ${current.width} ${current.height}`)

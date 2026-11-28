@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * A background layer in the space engine (docs/spec/slides-stage.md, 11.2), pure: depth 0
+ * A background layer in the space engine (docs/spec/slides-stage.md, 12.2), pure: depth 0
  * stands (the backdrop); a layer of depth d is a billboard at L = D / d in front of the first
  * stop's eye, facing it, L / D times the frame so it fills the frame there. It keeps its
  * distance as the camera travels along the first stop's line of sight (never passed) and stays

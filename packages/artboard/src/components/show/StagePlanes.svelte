@@ -4,6 +4,7 @@
   import type { PlaneShot } from '../../stage/kind'
   import type { StageStopRef } from '../../stage/track'
   import { pageHeight } from '../../utils/pages'
+  import { revealPage } from '../../stage/reveal'
   import PageRenderer from '../canvas/PageRenderer.svelte'
 
   /**
@@ -15,10 +16,13 @@
     doc,
     stops,
     planes,
+    reveal = () => 1,
   }: {
     doc: ArtboardDocument
     stops: readonly StageStopRef[]
     planes: readonly PlaneShot[]
+    /** how much of a stop's revealing content shows, by its stop index (zoom reveal, 11.3) */
+    reveal?: (index: number) => number
   } = $props()
 
   const pageAt = (index: number) => {
@@ -39,7 +43,11 @@
         style:z-index={plane.z}
       >
         <PageRenderer
-          page={{ ...page, background: 'transparent', backgroundImage: undefined }}
+          page={{
+            ...revealPage(page, reveal(plane.index)),
+            background: 'transparent',
+            backgroundImage: undefined,
+          }}
           width={doc.width}
           height={pageHeight(doc, page)}
           number={doc.pages.indexOf(page) + 1}

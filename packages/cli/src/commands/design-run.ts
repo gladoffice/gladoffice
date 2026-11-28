@@ -285,7 +285,7 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
     const speech = ops.some((op) => (op as { op?: unknown } | null)?.op === 'tts')
       ? await (await import('../formats/speech')).readSpeech(ops, ctx.env)
       : undefined
-    // a stage's layer preset copies its SVGs from the checkout's asset library (slides-stage.md 11.7)
+    // a stage's layer preset copies its SVGs from the checkout's asset library (slides-stage.md 12.7)
     const stagePresets = await prepareStagePresets(ops, readSvgAsset)
     const r = applyDesignOps(doc, ops, {
       audio,

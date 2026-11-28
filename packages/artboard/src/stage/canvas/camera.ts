@@ -6,7 +6,7 @@
  */
 import type { CanvasStage } from '../../types-stage'
 import type { PlaneShot } from '../kind'
-import type { Track } from '../track'
+import { trackStage, type Track } from '../track'
 
 /** plane units: one unit is one pixel of a 1080 px high frame */
 export const UNIT_FRAME = 1080
@@ -30,6 +30,8 @@ export interface Board {
   scale: number
   fill?: string
   shape?: string
+  /** a camera stop's frame: no card, no plane (11.2) */
+  camera?: boolean
 }
 
 export interface Camera {
@@ -69,31 +71,83 @@ const r4 = (v: number) => Math.round(v * 1e4) / 1e4 || 0
 /** CSS px per plane unit for a frame */
 export const unitPx = (frame: Size) => frame.height / UNIT_FRAME
 
-/** every stop's board in the track's order, defaults filled in (10.2) */
+/** a camera stop without a frame of its own frames every board with this margin (11.2) */
+const OVERVIEW_MARGIN = 1.05
+
+/**
+ * Every stop's board in the track's order, defaults filled in (10.2). A camera stop's board
+ * (`camera`, docs/spec/slides-stage.md, 11.2) is only the camera's frame: its own, else the
+ * overview of every other board; boards without a place lie below the last real board.
+ */
 export function canvasBoards(stage: CanvasStage, track: Track): Board[] {
   const out: Board[] = []
+  let prev: Board | undefined
+  const overviews: number[] = []
   for (const stop of track.stops) {
     const own = stage.boards?.[stop.id]
-    const prev = out[out.length - 1]
+    const camera = stop.stop.camera === true
+    let board: Board
     if (own)
-      out.push({
+      board = {
         x: own.x,
         y: own.y,
         rotation: own.rotation ?? 0,
         scale: own.scale ?? 1,
         ...(own.fill ? { fill: own.fill } : {}),
         ...(own.shape ? { shape: own.shape } : {}),
-      })
-    else if (prev) out.push({ x: prev.x, y: prev.y + BOARD_STEP, rotation: 0, scale: 1 })
+      }
+    else if (camera) {
+      overviews.push(out.length)
+      board = { x: 0, y: 0, rotation: 0, scale: 1 }
+    } else if (prev) board = { x: prev.x, y: prev.y + BOARD_STEP, rotation: 0, scale: 1 }
     else
-      out.push({
+      board = {
         x: track.width / unitPx(track) / 2,
         y: UNIT_FRAME / 2,
         rotation: 0,
         scale: 1,
-      })
+      }
+    if (camera) board.camera = true
+    else prev = board
+    out.push(board)
+  }
+  if (overviews.length) {
+    const box = overview(
+      out.filter((b) => !b.camera),
+      track.width / unitPx(track),
+    )
+    for (const i of overviews) out[i] = { ...box, camera: true }
   }
   return out
+}
+
+/** the frame that shows every board (their turned corners), turn 0, with a margin */
+function overview(boards: Board[], frameW: number): Board {
+  if (!boards.length) return { x: frameW / 2, y: UNIT_FRAME / 2, rotation: 0, scale: 1 }
+  const xs: number[] = []
+  const ys: number[] = []
+  for (const b of boards)
+    for (const [cx, cy] of [
+      [-1, -1],
+      [1, -1],
+      [-1, 1],
+      [1, 1],
+    ] as const) {
+      const [dx, dy] = rotate(
+        (cx * frameW * b.scale) / 2,
+        (cy * UNIT_FRAME * b.scale) / 2,
+        b.rotation,
+      )
+      xs.push(b.x + dx)
+      ys.push(b.y + dy)
+    }
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+  return {
+    x: (x0 + x1) / 2,
+    y: (y0 + y1) / 2,
+    rotation: 0,
+    scale: OVERVIEW_MARGIN * Math.max((x1 - x0) / frameW, (y1 - y0) / UNIT_FRAME),
+  }
 }
 
 /** the shortest turn from a to b, degrees */
@@ -230,32 +284,40 @@ export function rememberCanvas(track: Track, stage: CanvasStage): void {
  * at most six, the stop nearest t in front
  */
 export function canvasPlanes(track: Track, t: number): PlaneShot[] {
-  const stage = stages.get(track) ?? byStops.get(stopsKey(track)) ?? { kind: 'canvas' }
+  const made = trackStage(track)
+  const stage =
+    stages.get(track) ??
+    byStops.get(stopsKey(track)) ??
+    (made?.kind === 'canvas' ? made : { kind: 'canvas' })
   const cam = cameraAt(stage, track, t)
   const frame = { width: track.width, height: track.height }
   const mx = frame.width * 0.1
   const my = frame.height * 0.1
-  return canvasBoards(stage, track)
-    .map((board, index) => ({ board, index, far: Math.abs(index - t) }))
-    .filter(({ board }) => {
-      const m = nodeMatrix(cam, board, frame, frame)
-      const xs = [m[4], m[4] + m[0] * frame.width, m[4] + m[2] * frame.height]
-      const ys = [m[5], m[5] + m[1] * frame.width, m[5] + m[3] * frame.height]
-      xs.push(xs[1]! + xs[2]! - xs[0]!)
-      ys.push(ys[1]! + ys[2]! - ys[0]!)
-      return (
-        Math.max(...xs) > -mx &&
-        Math.min(...xs) < frame.width + mx &&
-        Math.max(...ys) > -my &&
-        Math.min(...ys) < frame.height + my
-      )
-    })
-    .sort((a, b) => a.far - b.far)
-    .slice(0, MAX_PLANES)
-    .map(({ board, index, far }) => ({
-      index,
-      transform: canvasTransform(cam, board),
-      opacity: 1,
-      z: Math.round(1000 - far * 100),
-    }))
+  return (
+    canvasBoards(stage, track)
+      .map((board, index) => ({ board, index, far: Math.abs(index - t) }))
+      // a camera stop has no slide to lay out (11.2)
+      .filter(({ board }) => !board.camera)
+      .filter(({ board }) => {
+        const m = nodeMatrix(cam, board, frame, frame)
+        const xs = [m[4], m[4] + m[0] * frame.width, m[4] + m[2] * frame.height]
+        const ys = [m[5], m[5] + m[1] * frame.width, m[5] + m[3] * frame.height]
+        xs.push(xs[1]! + xs[2]! - xs[0]!)
+        ys.push(ys[1]! + ys[2]! - ys[0]!)
+        return (
+          Math.max(...xs) > -mx &&
+          Math.min(...xs) < frame.width + mx &&
+          Math.max(...ys) > -my &&
+          Math.min(...ys) < frame.height + my
+        )
+      })
+      .sort((a, b) => a.far - b.far)
+      .slice(0, MAX_PLANES)
+      .map(({ board, index, far }) => ({
+        index,
+        transform: canvasTransform(cam, board),
+        opacity: 1,
+        z: Math.round(1000 - far * 100),
+      }))
+  )
 }

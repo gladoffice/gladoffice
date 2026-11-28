@@ -33,7 +33,7 @@ export interface RoadPaint {
   /** the slides ahead by stop index (edit mode): drawn as billboards on the road */
   faces?: ReadonlyMap<number, FacePicture>
   make?: MakeCanvas
-  /** a backdrop layer is the sky: no sky or field background of the road's own (11.3) */
+  /** a backdrop layer is the sky: no sky or field background of the road's own (12.3) */
   noSky?: boolean
 }
 
@@ -190,7 +190,7 @@ export function paintRoad(
   opts: RoadPaint,
 ): void {
   const own = sceneField(stage, track, t, opts.light)
-  // under a backdrop layer the field keeps no sky or background of its own (11.3)
+  // under a backdrop layer the field keeps no sky or background of its own (12.3)
   const field = opts.noSky ? { ...own, background: undefined } : own
   draw(ctx, field, sceneMs(t), w, h, opts.make)
   ctx.save()

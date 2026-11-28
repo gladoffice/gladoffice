@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * A canvas's background layers (docs/spec/slides-stage.md, 11.2), pure: a layer at depth d
+ * A canvas's background layers (docs/spec/slides-stage.md, 12.2), pure: a layer at depth d
  * pans by d of the camera's pan, turns by d of its turn and scales by its zoom to the power d,
  * all measured from the first stop's camera, about the frame's centre. Depth 1 moves exactly
  * with the plane; the lean is the layers' box's, as the plane's.

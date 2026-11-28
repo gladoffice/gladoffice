@@ -4,12 +4,18 @@
   import { editor } from '../../../store/editorStore.svelte'
   import type { CanvasElement } from '../../../types'
   import type { CanvasDecoration } from '../../../types-stage'
-  import { stageStops, type StageTarget } from '../../../stage/edit'
+  import { setStageStop, stageStops, type StageTarget } from '../../../stage/edit'
   import { stageTrack } from '../../../stage/track'
-  import { CANVAS_DEFAULTS, nodeMatrix, type Camera } from '../../../stage/canvas/camera'
+  import {
+    CANVAS_DEFAULTS,
+    UNIT_FRAME,
+    nodeMatrix,
+    type Camera,
+  } from '../../../stage/canvas/camera'
   import { artPrefix, canvasNodes, sizedSvg, type CanvasNode } from '../../../stage/canvas/paint'
   import { decorationSvg } from '../../../stage/canvas/art'
-  import { canvasOf, removeCanvasDecoration } from '../../../stage/canvas/edit'
+  import { canvasOf, removeCanvasDecoration, setCanvasBoard } from '../../../stage/canvas/edit'
+  import { createPage } from '../../../utils/factory'
   import { slideFace } from '../../../stage/slide-faces'
   import { stageView } from '../state.svelte'
   import { applyGesture, mapCamera, pickedPlace, toPlane, type Gesture, type MapPick } from './map'
@@ -54,8 +60,40 @@
   const cam = $derived(
     held ?? (stage && track && size ? mapCamera(stage, track, size, canvasMap.view) : null),
   )
-  // every board, a board without a card (shape none) as its outline
-  const nodes = $derived(stage && track ? canvasNodes(stage, track, { every: true }) : [])
+  // every board, a board without a card (shape none) as its outline, the camera stops' frames
+  const nodes = $derived(
+    stage && track ? canvasNodes(stage, track, { every: true, cameras: true }) : [],
+  )
+
+  /**
+   * Add camera stop here (docs/spec/slides-stage.md, 11.2): a slide after the current one, with
+   * no content, as a camera stop framing what the map shows; one undo step
+   */
+  function addCameraStop() {
+    if (!cam || !size || !track || target.page !== undefined) return
+    const k = cam.zoom * cam.unit
+    const centre = toPlane(cam, size, size.width / 2, size.height / 2)
+    const frameW = track.width / cam.unit
+    const scale = Math.max(size.width / k / frameW, size.height / k / UNIT_FRAME)
+    const r = (v: number) => Math.round(v * 100) / 100
+    const at = editor.pageIndex + 1
+    const page = createPage(
+      typeof editor.page.background === 'string' ? editor.page.background : '#ffffff',
+    )
+    editor.mapDocument((d) => {
+      const s = canvasOf(d, target)
+      if (!s) return
+      d.pages.splice(at, 0, page)
+      setStageStop(d, page.id, { camera: true }, target)
+      setCanvasBoard(s, page.id, {
+        x: r(centre.x),
+        y: r(centre.y),
+        ...(r(scale) !== 1 ? { scale: r(scale) } : {}),
+      })
+    })
+    editor.setPageIndex(at)
+    canvasMap.pick = { board: page.id }
+  }
   const current = $derived(
     target.page === undefined
       ? refs.findIndex((r) => r.id === editor.page.id)
@@ -296,8 +334,9 @@
     {#each nodes as box (box.key)}
       <div
         class="node"
-        class:card={!!box.card}
-        class:bare={box.card?.shape === 'none'}
+        class:card={!!box.card && !box.card.camera}
+        class:bare={box.card?.shape === 'none' && !box.card.camera}
+        class:camera={!!box.card?.camera}
         class:current={box.card?.index === current}
         class:selected={box.card && canvasMap.boards.includes(refs[box.card.index]!.id)}
         data-canvas-node={box.key}
@@ -309,7 +348,7 @@
         onpointerdown={(e) => start(e, 'move', pickOf(box))}
         role="presentation"
       >
-        {#if box.card}
+        {#if box.card && !box.card.camera}
           {#await face(box.card.index) then src}
             {#if src && box.card.shape === 'circle' && track}
               <!-- a circle's slide is the frame inscribed in it -->
@@ -338,6 +377,17 @@
         >
       {/if}
     {/each}
+    {#if target.page === undefined}
+      <button
+        type="button"
+        class="artboard-btn-ghost add-camera"
+        data-canvas-add="camera"
+        onpointerdown={(e) => e.stopPropagation()}
+        onclick={addCameraStop}
+      >
+        {t('Add camera stop here')}
+      </button>
+    {/if}
     {#if frame}
       <svg class="frame" width={size.width} height={size.height} aria-hidden="true">
         <polygon points={frame.corners.map((p) => p.join(',')).join(' ')} />
@@ -396,6 +446,18 @@
   }
   .node.selected {
     outline: 3px solid var(--color-brand-600);
+  }
+  /* a camera stop: a framing, not a card (slides-stage.md, 11.2) */
+  .node.camera {
+    border: 2px dashed var(--color-brand-600);
+    box-sizing: border-box;
+  }
+  .add-camera {
+    position: absolute;
+    left: 0.75rem;
+    top: 0.75rem;
+    z-index: 2;
+    background: var(--color-surface);
   }
   .node img {
     position: absolute;

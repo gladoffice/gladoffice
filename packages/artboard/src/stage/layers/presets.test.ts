@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The background layer presets (docs/spec/slides-stage.md, 11.4).
+// The background layer presets (docs/spec/slides-stage.md, 12.4).
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'

@@ -48,7 +48,7 @@ export function popTransform(piece: Piece, pop: { scale: number }): string {
   return `translate(${n(cx)} ${n(cy)}) scale(${n(pop.scale)}) translate(${n(-cx)} ${n(-cy)})`
 }
 
-/** the background layers behind (or in front of) the lane at a camera x (11.3) */
+/** the background layers behind (or in front of) the lane at a camera x (12.3) */
 export function backMarkup(
   scene: StripScene,
   ids: StripIds,

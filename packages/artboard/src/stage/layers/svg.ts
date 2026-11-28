@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The background layers written as SVG (docs/spec/slides-stage.md, 11.3): one group per
+// The background layers written as SVG (docs/spec/slides-stage.md, 12.3): one group per
 // layer with its 2D matrix, pictures through the strip's piece markup. Strings only, so the
 // stills are made without a canvas (in Node too).
 import { escapeMarkup } from '@gladoffice/platform/escape'

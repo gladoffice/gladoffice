@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// A space's background layers (docs/spec/slides-stage.md, 11.2 and 11.3), pure: laid out over
+// A space's background layers (docs/spec/slides-stage.md, 12.2 and 12.3), pure: laid out over
 // what the track's cameras show of each, and their billboards' matrices at t. The road and the
 // 3D object are drawn through the same functions (their tracks remember a space).
 import type { SpaceStage } from '../../types-stage'
@@ -47,6 +47,6 @@ export function spaceLayers(stage: SpaceStage, track: Track, still = false): Pla
   )
 }
 
-/** a stage drawn under layers keeps no sky of its own: the layers are its sky (11.3) */
+/** a stage drawn under layers keeps no sky of its own: the layers are its sky (12.3) */
 export const hasBackdrop = (stage: { layers?: { depth?: number }[] }) =>
   !!stage.layers?.some((l) => !l.depth)

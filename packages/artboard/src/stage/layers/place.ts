@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Where a stage's background layers lie (docs/spec/slides-stage.md, 11.2), pure and
+ * Where a stage's background layers lie (docs/spec/slides-stage.md, 12.2), pure and
  * Node-safe: each layer laid out once in layer space (the frame at the first stop at rest)
  * over its coverage, as pictures, a gradient or scattered pieces; each kind then gives the
  * layer's 2D matrix at t.

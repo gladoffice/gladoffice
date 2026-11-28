@@ -3068,6 +3068,14 @@ export const en = {
   'Go to stop {n}': 'Go to stop {n}',
   'Drag to change the distance': 'Drag to change the distance',
   'Transition to stop {n}': 'Transition to stop {n}',
+  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  'Zoom reveal': 'Zoom reveal',
+  "Hide this stop's content until the camera comes near":
+    "Hide this stop's content until the camera comes near",
+  'Add camera stop here': 'Add camera stop here',
+  'First slide': 'First slide',
+  'Last slide': 'Last slide',
+  'Previous slide': 'Previous slide',
   'Straight|stage motion': 'Straight|stage motion',
   'Spin 360|stage motion': 'Spin 360|stage motion',
   'Bounce|stage motion': 'Bounce|stage motion',
@@ -3147,7 +3155,7 @@ export const en = {
   'Rectangle|board shape': 'Rectangle|board shape',
   'Circle|board shape': 'Circle|board shape',
   'None|board shape': 'None|board shape',
-  // ── continuous stage: background layers (docs/spec/slides-stage.md, 11)
+  // ── continuous stage: background layers (docs/spec/slides-stage.md, 12)
   'Background layers|stage': 'Background layers|stage',
   'Far|layer depth': 'Far|layer depth',
   'Near|layer depth': 'Near|layer depth',

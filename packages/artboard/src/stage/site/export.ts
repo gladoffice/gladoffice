@@ -7,7 +7,8 @@
  * each slide by PageRenderer); a website page gets a sticky backdrop with its first
  * section's still, and every section's still for reduced motion. Loaded only on export.
  */
-import type { ArtboardDocument, DocKind } from '../../types'
+import type { ArtboardDocument, CanvasElement, DocKind } from '../../types'
+import { staysVisible } from '../reveal'
 import type { Stage } from '../../types-stage'
 import { stageRuntime, type StageRuntime } from '../space/needs'
 import { stageOf, stageStops } from '../edit'
@@ -38,6 +39,24 @@ const artData = async (stage: Stage): Promise<Pick<StageData, 'art'>> =>
   stage.kind === 'canvas' && stage.decorations?.length
     ? { art: (await import('../canvas/art')).canvasArtData(stage) }
     : {}
+
+/**
+ * Zoom reveal's elements for the runtime (11.3): by stop index, the ids of the elements of each
+ * revealing stop that do not stay (a deck's slide's elements, a website section's children)
+ */
+function revealData(
+  stage: Stage,
+  stops: readonly { id: string }[],
+  content: (id: string) => readonly CanvasElement[] | undefined,
+): Pick<StageData, 'reveal'> {
+  const reveal: Record<string, string[]> = {}
+  for (const [i, s] of stops.entries()) {
+    if (!stage.stops?.[s.id]?.reveal) continue
+    const ids = (content(s.id) ?? []).filter((el) => !staysVisible(el)).map((el) => el.id)
+    if (ids.length) reveal[i] = ids
+  }
+  return Object.keys(reveal).length ? { reveal } : {}
+}
 
 /** JSON safe inside a script element */
 const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
@@ -124,6 +143,11 @@ export async function withStage(
         ),
         ...(await assetsOf(doc.stage, single, out)),
         ...(await artData(doc.stage)),
+        ...revealData(
+          doc.stage,
+          stageStops(doc),
+          (id) => doc.pages.find((p) => p.id === id)?.elements,
+        ),
       }
       out.set(
         'index.html',
@@ -162,6 +186,10 @@ export async function withStage(
         stills,
         ...(await assetsOf(stage, single, out)),
         ...(await artData(stage)),
+        ...revealData(stage, rest.stops, (id) => {
+          const section = page.elements.find((el) => el.id === id)
+          return section?.type === 'group' ? section.children : undefined
+        }),
       }
       // the page's fill under the stage (page fill, stage, content, as in the editor)
       const fill = fillToCss(page.background).replace(/"/g, '&quot;')

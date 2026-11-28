@@ -56,7 +56,7 @@ export function mountModelLayer(
   img.dataset.stageModelPoster = ''
   img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
   box.append(img)
-  // the background layers stand: the 3D object's camera is fixed (11.2)
+  // the background layers stand: the 3D object's camera is fixed (12.2)
   const backs = [layerBox(doc), layerBox(doc)]
   const fillLayers = () =>
     fillLayerBoxes(
@@ -102,11 +102,14 @@ export function mountModelLayer(
 
   const layer: StageLayer = {
     ready: frame.mode === 'show' ? startLive() : Promise.resolve(),
-    draw(next) {
+    draw(next, _moving, jump) {
       t = next
       showPoster()
+      // a jump goes straight from the leaving pose to the arriving one (11.1)
       live?.draw(
-        poseAt(space(track), frame.reduced ? nearest(track, t) : t, { light: frame.light }),
+        poseAt(space(jump ?? track), frame.reduced ? nearest(track, t) : t, {
+          light: frame.light,
+        }),
       )
     },
     resize() {

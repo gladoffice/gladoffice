@@ -49,24 +49,30 @@ export interface CanvasNode {
     index: number
     scale: number
     shape: 'rounded' | 'rect' | 'circle' | 'none'
+    /** a camera stop's frame (the map's only, 11.2): drawn as a board of shape none */
+    camera?: boolean
   }
   decoration?: CanvasDecoration
 }
 
 /**
  * the cards (the larger first, so a detail board lying on an overview board shows on it; then
- * stop order), then the decorations (a higher lift later). `every`: boards without a card too
- * (shape none), for the map and the plane's extent.
+ * stop order), then the decorations (a higher lift later). `every`: the boards without a card
+ * too (shape none), for the map and the plane's extent; `cameras` (the Stage mode map): the
+ * camera stops' frames last, which draw as boards of shape none
  */
 export function canvasNodes(
   stage: CanvasStage,
   track: Track,
-  { every = false }: { every?: boolean } = {},
+  opts: { every?: boolean; cameras?: boolean } = {},
 ): CanvasNode[] {
   const unit = unitPx(track)
   const out: CanvasNode[] = []
   const card = stage.card
+  const every = !!opts.every
   for (const [index, board] of canvasBoards(stage, track).entries()) {
+    // a camera stop is a framing, not a card (docs/spec/slides-stage.md, 11.2)
+    if (board.camera) continue
     const shape = boardShape(board.shape, card === null)
     if (shape === 'none' && !every) continue
     // a circle passes through the frame's corners: the slide is the rectangle inscribed in it
@@ -108,6 +114,24 @@ export function canvasNodes(
       decoration: d,
     })
   }
+  if (opts.cameras)
+    for (const [index, board] of canvasBoards(stage, track).entries())
+      if (board.camera)
+        out.push({
+          key: `b:${track.stops[index]!.id}`,
+          node: { x: board.x, y: board.y, rotation: board.rotation },
+          width: track.width * board.scale,
+          height: track.height * board.scale,
+          card: {
+            fill: 'transparent',
+            radius: 0,
+            shadow: false,
+            index,
+            scale: board.scale,
+            shape: 'none',
+            camera: true,
+          },
+        })
   return out
 }
 
@@ -180,7 +204,7 @@ export async function canvasSvg(
   const defs: string[] = []
   const body: string[] = []
   const draw = art
-  // the background layers, under the cards and over the decorations (11.3)
+  // the background layers, under the cards and over the decorations (12.3)
   const placed = plane ? canvasLayers(stage, track) : []
   const ids = new StripIds('cl')
   const cam0 = cameraAt(stage, track, 0, { light })

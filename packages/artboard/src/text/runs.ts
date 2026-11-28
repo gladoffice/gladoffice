@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { safeLinkUrl } from '../utils/links'
+import { hrefLink, safeLinkUrl } from '../utils/links'
 import { isFontStretch } from './axes'
 import type { ParagraphProps, TextElement, TextParagraph, TextRun, TextRunStyle } from '../types'
 
@@ -533,7 +533,10 @@ function cleanOverride(k: RunStyleKey, v: unknown): unknown {
     case 'textTransform':
       return typeof v === 'string' && TRANSFORMS.has(v) ? v : undefined
     case 'href':
-      return typeof v === 'string' && (/^page:[\w-]+$/.test(v) || safeLinkUrl(v) === v)
+      return typeof v === 'string' &&
+        (/^page:[\w-]+$/.test(v) ||
+          /^show:(first|last|next|previous)$/.test(v) ||
+          safeLinkUrl(v) === v)
         ? v
         : undefined
     default:
@@ -580,11 +583,18 @@ export function sanitizeParagraphs(el: TextElement): void {
   setParagraphs(el, paragraphs)
 }
 
-/** a run link as the page reads it: `data-link-page` or `data-link-url` (present, HTML) */
-export function runLinkAttrs(el: TextElement, run: TextRunStyle): { page?: string; url?: string } {
+/** a run link as the page reads it: `data-link-page`, `data-link-show` or `data-link-url` (present, HTML) */
+export function runLinkAttrs(
+  el: TextElement,
+  run: TextRunStyle,
+): { page?: string; url?: string; show?: string } {
   const href = resolveStyle(el, run).href
   if (!href) return {}
   if (href.startsWith('page:')) return { page: href.slice(5) }
+  if (href.startsWith('show:')) {
+    const link = hrefLink(href)
+    return link && 'show' in link ? { show: link.show } : {}
+  }
   const url = safeLinkUrl(href)
   return url ? { url } : {}
 }

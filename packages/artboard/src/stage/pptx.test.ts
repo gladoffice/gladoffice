@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A deck with a stage as PowerPoint (docs/spec/slides-stage.md, 5), with a test kind.
 import { describe, expect, it, vi } from 'vitest'
-import { createDocument, createPage } from '../utils/factory'
+import { createDocument, createPage, createText } from '../utils/factory'
 import type { ArtboardDocument } from '../types'
 import * as models from './model/pptx'
 import { stagePptxLosses, withStagePptx } from './pptx'
@@ -59,6 +59,34 @@ describe('the stage in PowerPoint', () => {
     expect(spy).toHaveBeenCalledOnce()
     expect(spy.mock.calls[0]![2].stops).toHaveLength(3)
     expect(out.stage).toBeUndefined()
+  })
+
+  it('a revealing element gets a fade entrance in PowerPoint', async () => {
+    const doc = deck('strip')
+    const page = doc.pages[1]!
+    page.elements = [
+      createText({ id: 'title', text: 'Title', role: 'title' }),
+      createText({ id: 'body', text: 'Body' }),
+      {
+        ...createText({ id: 'own', text: 'Flies' }),
+        animation: { effect: 'fly-up', duration: 400, delay: 0, trigger: 'click', order: 0 },
+      },
+      {
+        ...createText({ id: 'pulse', text: 'Pulses' }),
+        animation: { effect: 'pulse', duration: 400, delay: 0, trigger: 'click', order: 0 },
+      },
+    ]
+    doc.stage!.stops = { ...doc.stage!.stops, [page.id]: { reveal: true } }
+    const out = await withStagePptx(doc)
+    const els = Object.fromEntries(out.pages[1]!.elements.map((e) => [e.id, e]))
+    expect(els.title!.animation).toBeUndefined()
+    expect(els.body!.animation).toMatchObject({ effect: 'fade', trigger: 'auto' })
+    // its own entrance stays; an emphasis plays after the fade
+    expect(els.own!.animation!.effect).toBe('fly-up')
+    expect(els.pulse!.animation!.effect).toBe('fade')
+    expect(els.pulse!.animations![0]!.effect).toBe('pulse')
+    // a stop without reveal is left alone
+    expect(out.pages[2]!.elements.every((e) => !e.animation)).toBe(true)
   })
 
   it('a deck without a stage is left as it is', async () => {

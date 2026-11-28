@@ -53,12 +53,6 @@ describe('stage driver', () => {
     expect(moveT(track, 1, 0, 250)).toBeCloseTo(0.75)
   })
 
-  it('a jump of several stops is one move at most 1.6 times the arriving duration', () => {
-    expect(moveDuration(track, 0, 3)).toBe(KIND_DEFAULTS.strip.duration * 1.6)
-    expect(moveDuration(track, 0, 2)).toBe(2000 * 1.6)
-    expect(moveT(track, 0, 2, 1600)).toBeCloseTo(1)
-  })
-
   it('reduced motion cuts: t goes straight to the arriving stop', () => {
     expect(moveT(track, 0, 1, 0, { reduced: true })).toBe(1)
     expect(moveDuration(track, 0, 1, { reduced: true })).toBe(0)

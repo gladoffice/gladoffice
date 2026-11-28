@@ -6,7 +6,7 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { flushSync, mount, unmount } from 'svelte'
 import PageRenderer from '../../components/canvas/PageRenderer.svelte'
 import type { ArtboardDocument, FormControlElement, Page } from '../../types'
-import { anchorId, safeLinkUrl } from '../../utils/links'
+import { anchorId, safeLinkUrl, slideStep } from '../../utils/links'
 import { forEachElement, pageHeight } from '../../utils/pages'
 import type { CanvasElement } from '../../types'
 import { embedExportHtml } from '../../embed/embed'
@@ -254,26 +254,26 @@ export function renderPageMarkup(
   }
   // a link that repeats the link around it (a button group and its label to the same page)
   // is dropped, so the element around it is an ordinary anchor (docs/spec/motion.md, 9.21)
-  const LINK_ATTRS = ['data-link-page', 'data-link-url', 'data-link-element']
+  const LINK_ATTRS = ['data-link-page', 'data-link-url', 'data-link-element', 'data-link-show']
+  const LINKED = '[data-link-page],[data-link-url],[data-link-show]'
   const sameLink = (a: Element, b: Element) =>
     LINK_ATTRS.every((k) => a.getAttribute(k) === b.getAttribute(k))
-  for (const el of Array.from(
-    tpl.content.querySelectorAll<HTMLElement>('[data-link-page],[data-link-url]'),
-  )) {
-    const outer = el.parentElement?.closest('[data-link-page],[data-link-url]')
+  for (const el of Array.from(tpl.content.querySelectorAll<HTMLElement>(LINKED))) {
+    const outer = el.parentElement?.closest(LINKED)
     if (outer && sameLink(el, outer)) for (const k of LINK_ATTRS) el.removeAttribute(k)
   }
   // innermost first: a link inside a linked element (a card's own button) stays the anchor,
   // and the element around it links without being one (docs/spec/motion.md, 9.21)
-  for (const el of Array.from(
-    tpl.content.querySelectorAll<HTMLElement>('[data-link-page],[data-link-url]'),
-  ).reverse()) {
+  for (const el of Array.from(tpl.content.querySelectorAll<HTMLElement>(LINKED)).reverse()) {
     const pageId = el.getAttribute('data-link-page')
     const url = el.getAttribute('data-link-url')
     const target = el.getAttribute('data-link-element')
+    // a slide step is an in-page anchor the deck's runtime follows (design-editing.md, Slide links)
+    const step = slideStep(el.getAttribute('data-link-show'))
     el.removeAttribute('data-link-element')
+    el.removeAttribute('data-link-show')
     const via = el.closest('[data-el-id]')?.getAttribute('data-el-id') ?? undefined
-    let href = pageId ? hrefFor(pageId, via) : safeLinkUrl(url)
+    let href = step ? `#${step}` : pageId ? hrefFor(pageId, via) : safeLinkUrl(url)
     // a link to an element: on this page an anchor, on another the page at the anchor (a
     // deck's slide link, `#n`, stays the slide's)
     if (href && pageId && target && !href.startsWith('#'))

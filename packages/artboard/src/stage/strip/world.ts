@@ -36,7 +36,7 @@ export const PARALLAX: Record<StripLayerName, number> = {
 export const layerShift = (layer: StripLayerName, camX: number, light = false) =>
   layer === 'far' && light ? 0 : -camX * PARALLAX[layer]
 
-/** a background layer's matrix for the camera at world x (11.2; light mode: it stands) */
+/** a background layer's matrix for the camera at world x (12.2; light mode: it stands) */
 export const backMatrix = (depth: number, camX: number, light = false): Mat =>
   light ? IDENTITY : [1, 0, 0, 1, -camX * depth || 0, 0]
 
@@ -73,7 +73,7 @@ export interface StripScene {
   max: number
   /** the lane's pieces by group: the items and the theme's lane pieces */
   layers: Record<Exclude<StripLayerName, 'sky'>, Piece[]>
-  /** the stage's background layers (11) */
+  /** the stage's background layers (12) */
   back: PlacedLayer[]
   ground: GroundRun[]
   /** images of the ground's tiles by role (pixel), with their art size */

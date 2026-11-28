@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // One mapping between a background layer's depth and a canvas decoration's lift
-// (docs/spec/slides-stage.md, 11.2): a decoration lifted by `lift` units under the canvas's
+// (docs/spec/slides-stage.md, 12.2): a decoration lifted by `lift` units under the canvas's
 // perspective (twice the frame's height, 2160 units) moves as a layer of `depthOfLift(lift)`.
 import type { StageBackLayer } from '../../types-stage'
 

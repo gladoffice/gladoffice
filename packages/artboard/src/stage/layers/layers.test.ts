@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The background layers (docs/spec/slides-stage.md, 11): the reader, the layout, each kind's
+// The background layers (docs/spec/slides-stage.md, 12): the reader, the layout, each kind's
 // matrix, the shared lift mapping, the light mode, the Fixed camera's drift and the order.
 import { describe, expect, it } from 'vitest'
 import type { CanvasStage, SpaceStage, StageBackLayer, StripStage } from '../../types-stage'

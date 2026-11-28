@@ -8,5 +8,5 @@ import { startStage } from './runtime'
 import { layersScrollCss } from './scroll-css'
 
 setSpaceGl(async () => gl)
-// the background layers ride the scroll timeline where there is one (11.6)
+// the background layers ride the scroll timeline where there is one (12.6)
 startStage(kind, layersScrollCss, 'space-3d')

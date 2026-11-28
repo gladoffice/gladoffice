@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// A stage's background layers and its boards' shapes (docs/spec/slides-stage.md, 11 and
+// A stage's background layers and its boards' shapes (docs/spec/slides-stage.md, 12 and
 // 10.1, Board shapes).
 
 /** a board's card: rounded (the default), square corners, the circle through the frame's

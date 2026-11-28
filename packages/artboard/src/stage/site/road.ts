@@ -5,5 +5,5 @@ import { kind } from '../road/index'
 import { startStage } from './runtime'
 import { layersScrollCss } from './scroll-css'
 
-// the background layers ride the scroll timeline where there is one (11.6)
+// the background layers ride the scroll timeline where there is one (12.6)
 startStage(kind, layersScrollCss, 'road')

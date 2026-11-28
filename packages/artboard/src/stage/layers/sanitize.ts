@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The reader's clean-up of a stage's background layers (docs/spec/slides-stage.md, 11.1):
+// The reader's clean-up of a stage's background layers (docs/spec/slides-stage.md, 12.1):
 // string tests only, no DOM. Unknown fields and names are kept as written.
 import type { StageBackLayer, StageStop } from '../../types-stage'
 import { isCatalogName } from '@gladoffice/platform/catalog-name'

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The background layers in a live stage layer (docs/spec/slides-stage.md, 11.3), DOM: the
+// The background layers in a live stage layer (docs/spec/slides-stage.md, 12.3), DOM: the
 // groups `svg.ts` wrote, each moved by its matrix on every draw, nothing laid out again. Each
 // group remembers how its matrix follows t, so an exported website can put it on the scroll
 // timeline (`stage/site/scroll-css.ts`).
@@ -65,7 +65,7 @@ export const layerFollower = (group: Element) => followers.get(group)
 
 /**
  * The layer groups under `root` bound to their placed layers: `draw(t)` writes each one's
- * matrix (`at`, the kind's, 11.2)
+ * matrix (`at`, the kind's, 12.2)
  */
 export function bindLayers(
   root: ParentNode,

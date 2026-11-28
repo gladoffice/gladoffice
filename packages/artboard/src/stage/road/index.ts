@@ -35,7 +35,7 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
   const canvas = doc.createElement('canvas')
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
   canvas.setAttribute('aria-hidden', 'true')
-  // the background layers (11.3): the backdrop under the scenery, the others over it
+  // the background layers (12.3): the backdrop under the scenery, the others over it
   const boxes = [layerBox(doc), layerBox(doc), layerBox(doc)]
   host.append(boxes[0]!, canvas, boxes[1]!, boxes[2]!)
   let road = asRoad(stage)
@@ -165,7 +165,7 @@ async function paintStill(
       ? new OffscreenCanvas(px.width, px.height)
       : Object.assign(document.createElement('canvas'), px)
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
-  // the backdrop, the scenery, the other layers (11.3)
+  // the backdrop, the scenery, the other layers (12.3)
   const { placed, at } = roadLayers(track, road)
   const mats = at(t, light)
   const k = px.width / track.width

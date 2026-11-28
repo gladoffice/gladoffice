@@ -144,4 +144,38 @@ describe('the stage runtime of an exported website', () => {
     expect(spreadTops([0, 500, 900], 2000)).toEqual([0, 500, 900])
     expect(spreadTops([0, 3000], 1000)).toEqual([0, 1000])
   })
+
+  it("an exported website reveals a stop's content with the scroll", async () => {
+    document.body.innerHTML =
+      '<div class="gladoffice-stage-backdrop"><img src="still-1.png"></div>' +
+      '<section data-el-id="a"><h2 data-el-id="a0"></h2><p data-el-id="a1" style="opacity:0.8"></p></section>' +
+      '<section data-el-id="b"><p data-el-id="b1"></p></section>'
+    window.matchMedia = (() => ({ matches: false })) as never
+    Object.defineProperty(window, 'innerWidth', { value: 1440, configurable: true })
+    globalThis.CSS ??= { escape: (v: string) => v, supports: () => false } as never
+    const data: StageData = {
+      host: 'site',
+      stage: { kind: 'strip', theme: 'meadow', stops: { a: { reveal: true } } },
+      stops: [{ id: 'a' }, { id: 'b' }],
+      width: 1440,
+      height: 900,
+      reveal: { 0: ['a1'] },
+    }
+    const mount = () => ({
+      ready: Promise.resolve(),
+      draw() {},
+      resize() {},
+      update() {},
+      destroy() {},
+    })
+    window.requestAnimationFrame = ((step: FrameRequestCallback) =>
+      setTimeout(() => step(0), 16)) as never
+    runSite({ ...placeholderKind, mount }, data)
+    const body = document.querySelector<HTMLElement>('[data-el-id="a1"]')!
+    // jsdom lays nothing out, so the page's scroll is past every top: the camera is at b, a
+    // whole move from a, whose text is hidden; its heading and b's text are as they were
+    await vi.waitFor(() => expect(body.style.opacity).toBe('0'))
+    expect(document.querySelector<HTMLElement>('[data-el-id="a0"]')!.style.opacity).toBe('')
+    expect(document.querySelector<HTMLElement>('[data-el-id="b1"]')!.style.opacity).toBe('')
+  })
 })

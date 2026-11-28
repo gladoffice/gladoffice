@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Background layer presets (docs/spec/slides-stage.md, 11.4): a few landscapes of the asset
+// Background layer presets (docs/spec/slides-stage.md, 12.4): a few landscapes of the asset
 // library's parallax sets, and every platformer theme's sky, backdrop, bands and pieces at
 // their old factors. Data, and the layers each preset fills.
 import type { StageBackLayer } from '../../types-stage'

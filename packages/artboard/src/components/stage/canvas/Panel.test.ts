@@ -116,6 +116,28 @@ describe('the canvas panel', () => {
     expect(canvas().boards?.a?.shape).toBe('circle')
   })
 
+  it('Add camera stop here adds an empty slide framed as the map shows, one undo step', async () => {
+    render(Panel, { props: { target: {}, stop: 'b' } })
+    const past = editor.past.length
+    await fireEvent.click(document.querySelector('[data-canvas-add="camera"]')!)
+    expect(editor.past.length).toBe(past + 1)
+    const pages = editor.doc.pages
+    expect(pages).toHaveLength(3)
+    const added = pages[2]!
+    expect(added.elements).toEqual([])
+    expect(editor.pageIndex).toBe(2)
+    expect(canvas().stops![added.id]).toEqual({ camera: true })
+    // the map fits the whole plane: the frame is its middle, as large as the view shows
+    const frame = canvas().boards![added.id]!
+    expect(frame.scale).toBeGreaterThan(1)
+    // the map draws it as a frame, not a card
+    expect(
+      document.querySelector(`[data-canvas-node="b:${added.id}"]`)!.classList.contains('camera'),
+    ).toBe(true)
+    editor.undo()
+    expect(editor.documentNow.pages).toHaveLength(2)
+  })
+
   it('adding a decoration puts it on the plane in view', async () => {
     const { container } = render(Panel, { props: { target: {}, stop: 'b' } })
     await fireEvent.click(container.querySelector('[data-canvas-add="shape"]')!)

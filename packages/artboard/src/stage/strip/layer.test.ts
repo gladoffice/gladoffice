@@ -19,7 +19,7 @@ describe.skipIf(!hasLibrary)('the platformer layer', () => {
     expect(host.querySelectorAll('svg')).toHaveLength(7)
     layer.draw(0.5, true)
     expect(shift('far')).toBe(`translate(${-960 * 0.15} 0)`)
-    // the theme's background layers at their old factors (11.4)
+    // the theme's background layers at their old factors (12.4)
     const back = (i: number) =>
       host.querySelector(`[data-back-layer="${i}"]`)!.getAttribute('transform')
     expect(back(0)).toBe('matrix(1 0 0 1 0 0)')

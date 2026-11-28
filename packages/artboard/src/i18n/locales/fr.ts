@@ -3316,7 +3316,15 @@ export default {
   // ── continuous stage: depth road (docs/spec/slides-stage.md, 3.3, Landscapes)
   'Snow|road scenery': 'Snow',
   'Circuit|road scenery': 'Circuit',
-  // ── continuous stage: board shapes and background layers (11)
+  // ── every stage kind: zoom reveal, camera stops, slide links (slides-stage.md, 11)
+  'Zoom reveal': 'Zoom reveal',
+  "Hide this stop's content until the camera comes near":
+    "Hide this stop's content until the camera comes near",
+  'Add camera stop here': 'Add camera stop here',
+  'First slide': 'First slide',
+  'Last slide': 'Last slide',
+  'Previous slide': 'Previous slide',
+  // ── continuous stage: board shapes and background layers (12)
   'Arrange in a circle|canvas boards': 'Arrange in a circle',
   'Shape|stage board': 'Shape',
   'Rounded|board shape': 'Rounded',

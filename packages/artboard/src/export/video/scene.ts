@@ -695,6 +695,7 @@ export function frameScene(
       at,
       (i, local) => sampleAt(plan, i, input(i), local),
       planes,
+      (i) => input(i).meta.layers.map((l) => l.chain),
     )
   }
   const out: PageDraw[] = []
