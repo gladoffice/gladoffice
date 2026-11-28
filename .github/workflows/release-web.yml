@@ -1,0 +1,142 @@
+# SPDX-License-Identifier: Apache-2.0
+# The web build of a release, with its file manifest and build provenance (docs/RELEASE.md,
+# The web build's manifest and provenance; docs/testing/ci.md, Release gate). On a v* tag,
+# behind the release gate (release-gate.yml, as desktop-release.yml): `build` builds the three
+# sites of gladoffice.com and the asset sites on GitHub's runners with the production
+# addresses of docs/deploy-cloudflare.md step 5, checks them, writes the SHA-256 manifest of
+# every deployed file and packs the deployed folders; `provenance` attests the manifest and
+# the tarball with GitHub artifact attestations and attaches the manifest to the release.
+# `gh attestation verify` proves who built a file; `node tools/release-manifest.mjs --check`
+# compares a live site with the manifest. Nothing is deployed from here: the owner deploys the
+# tarball of this run by hand. A run by hand without a tag builds and keeps the artifact and
+# attests nothing. Byte-for-byte reproducibility is not a goal (owner decision, 2026-11-28).
+name: Release web build
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      skip-release-suite:
+        description: 'Owner only, emergencies: release this tag without a release-suite record (run on the tag: gh workflow run release-web.yml --ref <tag> -f skip-release-suite=true)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: release-web-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: startsWith(github.ref, 'refs/tags/')
+    uses: ./.github/workflows/release-gate.yml
+    with:
+      owner-skip: ${{ github.event_name == 'workflow_dispatch' && inputs.skip-release-suite }}
+    permissions:
+      actions: read
+      contents: read
+  build:
+    needs: gate
+    # a dispatch without a tag skips the gate and builds a check build
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # the packs, the build and the tarball need more than the runner's free disk (not yet
+      # measured: a precaution; the sizes are in the log)
+      - name: Free disk space
+        shell: bash
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - name: Setup with every pack
+        uses: ./.github/actions/web-setup
+        with:
+          build: 'true'
+          packs: all
+      # the tag names the version the web shell shows (tools/ci/release-check.mjs)
+      - name: Version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: node tools/ci/release-check.mjs "$GITHUB_REF_NAME"
+      # the addresses of docs/deploy-cloudflare.md step 5 (tools/tests/release-web-workflow.test.mjs
+      # compares them): the build writes dist/ and one folder for each other site
+      - name: Build the sites
+        run: bun run build:site
+        env:
+          GLADOFFICE_SITE_URL: https://gladoffice.com/
+          GLADOFFICE_USERCONTENT_URL: https://usercontent.gladoffice.com/
+          GLADOFFICE_TEMPLATES_URL: https://tmpl0.gladoffice.com/
+          GLADOFFICE_IMAGES_URL: https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/
+          GLADOFFICE_FONTS_URL: https://font0.gladoffice.com/,https://font1.gladoffice.com/
+          GLADOFFICE_STYLES_THUMBS_URL: https://thumb0.gladoffice.com/
+          GLADOFFICE_STYLES_PREVIEWS_URL: https://preview0.gladoffice.com/
+      # the deploy guard: no sparse build, no local-review build, the bundle graph and budgets
+      # of check-web-build, every Worker's limits
+      - name: Deploy checks
+        run: node tools/check-deploy.mjs
+      # every deployed folder must be there (the tool names the missing one); the tarball holds
+      # the folders the manifest lists, at its root
+      - name: Manifest and tarball
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/release-manifest.mjs --out gladoffice-web-manifest.txt
+          folders=$(sed -E 's/^[0-9a-f]{64}  ([^/]+)\/.*/\1/' gladoffice-web-manifest.txt | uniq)
+          tar -cf - $folders | gzip -1 > gladoffice-web.tar.gz
+          ls -l gladoffice-web.tar.gz gladoffice-web-manifest.txt
+          df -h /
+      - name: Keep the build and its manifest
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gladoffice-web
+          path: |
+            gladoffice-web.tar.gz
+            gladoffice-web-manifest.txt
+          # WebP, WOFF2 and minified code: no gain from compressing the tarball again
+          compression-level: 0
+          retention-days: 90
+          if-no-files-found: error
+  provenance:
+    needs: [gate, build]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # the only job that signs (id-token) or writes to the release; it builds nothing
+    permissions:
+      attestations: write
+      contents: write
+      id-token: write
+    steps:
+      - name: The build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: gladoffice-web
+      - name: Attest the manifest and the tarball
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            gladoffice-web.tar.gz
+            gladoffice-web-manifest.txt
+      # the release may not exist yet: desktop-release.yml creates it the same way and one wins
+      - name: Attach the manifest to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # no checkout in this job: gh needs the repository by name
+          GH_REPO: ${{ github.repository }}
+          SKIPPED: ${{ needs.gate.outputs.skipped }}
+        run: |
+          set -euo pipefail
+          notes=""
+          if [ "$SKIPPED" = "true" ]; then
+            notes="Release suite skipped by owner (the skip-release-suite input of this run)."
+            echo "::warning::$notes"
+          fi
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --latest --title "GladOffice $GITHUB_REF_NAME" --notes "$notes" \
+            || gh release view "$GITHUB_REF_NAME" >/dev/null
+          gh release upload "$GITHUB_REF_NAME" gladoffice-web-manifest.txt --clobber

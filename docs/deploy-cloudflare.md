@@ -16,7 +16,9 @@ owner's existing account with its other projects and domains.
 2. Turn on two-factor authentication.
 3. In the account settings, turn off every optional analytics and tracking feature you can find
    (Web Analytics, Browser Insights and similar). They stay off for every zone and project
-   below.
+   below. In the gladoffice.com zone also keep Email Address Obfuscation and Rocket Loader
+   off (both rewrite the bytes of pages, which the release's file manifest check would
+   report: [RELEASE.md](RELEASE.md), The web build's manifest and provenance).
 4. Subscribe the new account to **Workers Paid** ($5 a month for each account). The $5 covers
    all three Workers of gladoffice.com (the app, the style site, the Knowledge site), each a
    static-assets Worker of up to 100,000 files a version; requests to static assets are free.
@@ -60,6 +62,14 @@ The desktop release assets and the secrets below need the repository.
   `../tmp/desktop-updates/keys/` offline first.
 
 ## 5. The deploy build
+
+A release is deployed from the build GitHub made: `release-web.yml` runs the command below, on
+the tag, with the same addresses, attests the result and attaches its file manifest to the
+GitHub Release ([RELEASE.md](RELEASE.md), step 6 and The web build's manifest and provenance).
+Download that build and deploy it; do not build the release yourself, as a local build is not
+the attested one and the live sites would not match the manifest. A local build is for a
+rehearsal or a deploy of a commit without a version tag. The addresses in the workflow are
+these (`tools/tests/release-web-workflow.test.mjs` compares them).
 
 Build on a machine that has the template pictures and fonts (`bun run assets:fetch` after a
 clone), from a clean checkout of `main`:
@@ -176,6 +186,9 @@ by hand.
    `gladoffice-styles`: three; `gladoffice-knowledge`: 149).
 5. `www.gladoffice.com`, if you want it: a proxied DNS record for `www` and a Redirect Rule
    to the bare domain.
+6. Check what was deployed against the release's manifest: `node tools/release-manifest.mjs
+--check https://gladoffice.com/ --manifest gladoffice-web-manifest.txt`, and each asset
+   site by its own address (RELEASE.md, step 8).
 
 ## 9. Desktop updates (apt repository)
 

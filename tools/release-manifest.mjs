@@ -1,0 +1,383 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The release's file manifest (docs/RELEASE.md, The web build's manifest and provenance):
+ * the SHA-256 of every file of every deployed folder, one line each (`<sha256>  <folder>/<path>`,
+ * sorted by bytes, as `sha256sum` reads it), and a check of a live site or a local copy
+ * against it. Node's standard library only, and no import of the repository: the tool runs
+ * alone from a copy of this file.
+ *
+ *   node tools/release-manifest.mjs [--root DIR] [--out FILE] [FOLDER ...]
+ *       Write the manifest of the deployed folders under DIR (the repository root) to FILE
+ *       (standard output). No folder named means all of SITES, and each must exist.
+ *   node tools/release-manifest.mjs --check <url-or-dir> ... [--manifest FILE] [--folder NAME ...]
+ *                                   [--concurrency N] [--sample N]
+ *       Compare each target with the manifest (default gladoffice-web-manifest.txt). A
+ *       directory holds the manifest's folders by name; an address is a site of SITES. With
+ *       --folder the target serves that folder's files at its root instead. --sample N
+ *       checks about N files spread over the sorted list. Prints one line per problem and a
+ *       summary; exits 1 on any problem.
+ */
+import { createHash } from 'node:crypto'
+import { readdirSync, statSync, writeFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
+import { dirname, join, resolve } from 'node:path'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
+
+/** the release asset's name (no version: `releases/latest/download/<name>`) */
+export const MANIFEST_NAME = 'gladoffice-web-manifest.txt'
+
+/**
+ * The deployed folders and the address that serves each (docs/deploy-cloudflare.md, steps 5, 6
+ * and 8; the table is compared with the runbook and the Workers' wrangler files by
+ * tools/tests/release-manifest.test.mjs). The three Workers answer on one address.
+ */
+export const SITES = Object.freeze({
+  dist: 'https://gladoffice.com/',
+  'dist-styles': 'https://gladoffice.com/',
+  'dist-knowledge': 'https://gladoffice.com/',
+  'dist-tmpl': 'https://tmpl0.gladoffice.com/',
+  'dist-img': 'https://img0.gladoffice.com/',
+  'dist-img1': 'https://img1.gladoffice.com/',
+  'dist-img2': 'https://img2.gladoffice.com/',
+  'dist-font': 'https://font0.gladoffice.com/',
+  'dist-font1': 'https://font1.gladoffice.com/',
+  'dist-styles-thumb': 'https://thumb0.gladoffice.com/',
+  'dist-styles-preview': 'https://preview0.gladoffice.com/',
+  'dist-usercontent': 'https://usercontent.gladoffice.com/',
+})
+export const DEPLOYED_FOLDERS = Object.keys(SITES)
+
+/** the files a host reads as configuration and never serves (at the root of a folder) */
+const NOT_SERVED = new Set(['_headers', '_redirects'])
+/** the problem lines printed for one target before "and N more" */
+const PROBLEM_LINES = 50
+const RETRIES = 2
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const sha256 = (data) => createHash('sha256').update(data).digest('hex')
+const byBytes = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b))
+const plural = (n, word) => `${n.toLocaleString('en')} ${word}${n === 1 ? '' : 's'}`
+/** what a caught value says: a system or network error's code, else its message */
+const why = (error) => {
+  const e = /** @type {any} */ (error)
+  return e?.cause?.code ?? e?.code ?? e?.message ?? String(error)
+}
+const isAddress = (target) => /^https?:\/\//i.test(target)
+const isDirectory = (path) => {
+  try {
+    return statSync(path).isDirectory()
+  } catch {
+    return false
+  }
+}
+
+/** every regular file under `dir`, as paths with `/` relative to it; refuses links and other kinds */
+function walk(dir, prefix = '') {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = `${prefix}${entry.name}`
+    if (entry.isDirectory()) return walk(join(dir, entry.name), `${path}/`)
+    if (entry.isFile()) return [path]
+    throw new Error(
+      `${join(dir, entry.name)} is ${entry.isSymbolicLink() ? 'a symbolic link' : 'not a regular file'}`,
+    )
+  })
+}
+
+/** run `task` on every item, `limit` at a time, and give the results in order */
+async function inParallel(items, limit, task) {
+  const results = new Array(items.length)
+  let next = 0
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++
+      results[i] = await task(items[i])
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker))
+  return results
+}
+
+/**
+ * The manifest entries `{ hash, path }` of the deployed `folders` under `root`, sorted by path.
+ * Every folder must exist, so a release cannot lose one unnoticed.
+ */
+export async function manifestOf(root, folders = DEPLOYED_FOLDERS, { concurrency = 8 } = {}) {
+  const missing = folders.filter((folder) => !isDirectory(join(root, folder)))
+  if (missing.length)
+    throw new Error(
+      `no folder ${missing.join(', ')} in ${root}: build with the production addresses ` +
+        '(docs/deploy-cloudflare.md, step 5), or name the folders to list',
+    )
+  const paths = folders.flatMap((folder) => walk(join(root, folder), `${folder}/`))
+  for (const path of paths)
+    if (/[\r\n]/.test(path))
+      throw new Error(`a line break in the file name ${JSON.stringify(path)}`)
+  const entries = await inParallel(paths, concurrency, async (path) => ({
+    hash: sha256(await readFile(join(root, path))),
+    path,
+  }))
+  return entries.sort((a, b) => byBytes(a.path, b.path))
+}
+
+/** The manifest text of `entries`: `<sha256>  <path>` lines, sorted by path, ending in a line break. */
+export function formatManifest(entries) {
+  return [...entries]
+    .sort((a, b) => byBytes(a.path, b.path))
+    .map((entry) => `${entry.hash}  ${entry.path}\n`)
+    .join('')
+}
+
+/** The entries of a manifest text; throws on a line that is not `<sha256>  <folder>/<path>`, on a path out of order or twice. */
+export function parseManifest(text) {
+  if (text === '') throw new Error('the manifest lists no files')
+  if (!text.endsWith('\n')) throw new Error('the manifest does not end with a line break')
+  const entries = text
+    .slice(0, -1)
+    .split('\n')
+    .map((line, i) => {
+      const match = /^([0-9a-f]{64}) {2}([^/]+\/.+)$/.exec(line)
+      if (!match || /(^|\/)\.\.?(\/|$)/.test(match[2]))
+        throw new Error(`line ${i + 1} is not "<sha256>  <folder>/<path>"`)
+      return { hash: match[1], path: match[2] }
+    })
+  entries.forEach((entry, i) => {
+    if (i && byBytes(entries[i - 1].path, entry.path) >= 0)
+      throw new Error(`line ${i + 1} is a duplicate or not in sorted order: ${entry.path}`)
+  })
+  return entries
+}
+
+const folderOf = (path) => path.slice(0, path.indexOf('/'))
+const restOf = (path) => path.slice(path.indexOf('/') + 1)
+
+/** the hash of the body at `url` (or why not): a 404 is `missing`; a server error or a dropped connection is tried again */
+async function readSite(fetchSite, url, retryDelayMs) {
+  for (let attempt = 0; ; attempt++) {
+    let detail
+    let again = true
+    try {
+      const response = await fetchSite(url, {
+        redirect: 'follow',
+        headers: { 'user-agent': 'gladoffice-release-manifest' },
+      })
+      if (response.ok) {
+        const hash = createHash('sha256')
+        for await (const chunk of response.body ?? []) hash.update(chunk)
+        return { state: 'ok', hash: hash.digest('hex') }
+      }
+      await response.body?.cancel()
+      if (response.status === 404) return { state: 'missing' }
+      detail = `HTTP ${response.status}`
+      again = response.status >= 500 || response.status === 429
+    } catch (error) {
+      detail = why(error)
+    }
+    if (!again || attempt >= RETRIES) return { state: 'error', detail }
+    await sleep(retryDelayMs * (attempt + 1))
+  }
+}
+
+/** the hash of a local file (or why not) */
+async function readLocal(path) {
+  try {
+    return { state: 'ok', hash: sha256(await readFile(path)) }
+  } catch (error) {
+    return why(error) === 'ENOENT' ? { state: 'missing' } : { state: 'error', detail: why(error) }
+  }
+}
+
+/**
+ * Compare the manifest `entries` with `target`, an address (a site of SITES, or the one that
+ * serves the `folders` named) or a directory (the manifest's folders by name, or the
+ * `folders` named, whose files it holds at its root). Options: `folders`, `concurrency`
+ * (16), `sample` (about N files, evenly), `fetch` (global fetch), `retryDelayMs` (500).
+ * Gives `{ target, folders, notChecked, checked, skipped, problems }`; a problem is
+ * `{ kind: 'differs' | 'missing' | 'extra' | 'error', path, detail? }`. Throws when the target
+ * cannot be read as a site or a directory at all.
+ */
+export async function checkManifest(entries, target, options = {}) {
+  const {
+    folders: named,
+    concurrency = 16,
+    sample,
+    fetch: fetchSite = fetch,
+    retryDelayMs = 500,
+  } = options
+  const inManifest = [...new Set(entries.map((entry) => folderOf(entry.path)))]
+  for (const folder of named ?? [])
+    if (!inManifest.includes(folder)) throw new Error(`the manifest has no folder ${folder}`)
+
+  let folders
+  let notChecked = []
+  let where // the place of an entry in the target: an address or a path
+  if (isAddress(target)) {
+    const base = new URL(target)
+    base.search = base.hash = ''
+    if (!base.pathname.endsWith('/')) base.pathname += '/'
+    folders =
+      named ??
+      inManifest.filter(
+        (folder) => Object.hasOwn(SITES, folder) && new URL(SITES[folder]).href === base.href,
+      )
+    if (!folders.length)
+      throw new Error(
+        `${base.href} is not a site of the manifest: name the folders it serves with --folder NAME`,
+      )
+    where = (entry) =>
+      new URL(restOf(entry.path).split('/').map(encodeURIComponent).join('/'), base).href
+  } else {
+    if (!isDirectory(target))
+      throw new Error(`${target} is neither a directory nor an http(s) address`)
+    folders = named ?? inManifest.filter((folder) => isDirectory(join(target, folder)))
+    notChecked = named ? [] : inManifest.filter((folder) => !folders.includes(folder))
+    if (!folders.length) throw new Error(`none of the folders of the manifest is in ${target}`)
+    where = (entry) => join(target, named ? restOf(entry.path) : entry.path)
+  }
+  folders.sort(byBytes)
+
+  const inSites = entries.filter((entry) => folders.includes(folderOf(entry.path)))
+  const served = (entry) => !isAddress(target) || !NOT_SERVED.has(restOf(entry.path))
+  const wanted = inSites.filter(served)
+  const step = sample ? Math.ceil(wanted.length / sample) : 1
+  const chosen = wanted.filter((_, i) => i % step === 0)
+
+  const answers = await inParallel(chosen, concurrency, (entry) =>
+    isAddress(target) ? readSite(fetchSite, where(entry), retryDelayMs) : readLocal(where(entry)),
+  )
+  const problems = []
+  chosen.forEach((entry, i) => {
+    const answer = answers[i]
+    if (answer.state === 'missing') problems.push({ kind: 'missing', path: entry.path })
+    else if (answer.state === 'error')
+      problems.push({ kind: 'error', path: entry.path, detail: answer.detail })
+    else if (answer.hash !== entry.hash)
+      problems.push({
+        kind: 'differs',
+        path: entry.path,
+        detail: `expected ${entry.hash.slice(0, 12)}, got ${answer.hash.slice(0, 12)}`,
+      })
+  })
+
+  // a directory can be listed: a file the manifest does not have is a file that was not built
+  if (!isAddress(target) && !sample) {
+    const known = new Set(inSites.map((entry) => where(entry)))
+    const roots = named ? [''] : folders.map((folder) => `${folder}/`)
+    for (const prefix of roots)
+      for (const path of walk(join(target, prefix), prefix))
+        if (!known.has(join(target, path))) problems.push({ kind: 'extra', path })
+  }
+  return {
+    target,
+    folders,
+    notChecked,
+    checked: chosen.length,
+    skipped: inSites.length - wanted.length,
+    problems,
+  }
+}
+
+const LABEL = { differs: 'DIFFERS', missing: 'MISSING', extra: 'EXTRA', error: 'ERROR' }
+
+/** the lines that report one target */
+function reportLines(report) {
+  const lines = report.problems.slice(0, PROBLEM_LINES).map((problem) => {
+    const detail = problem.detail ? ` (${problem.detail})` : ''
+    return `${LABEL[problem.kind]} ${problem.path}${detail}`
+  })
+  if (report.problems.length > PROBLEM_LINES)
+    lines.push(`... and ${report.problems.length - PROBLEM_LINES} more`)
+  if (report.notChecked.length)
+    lines.push(`not checked, not in ${report.target}: ${report.notChecked.join(', ')}`)
+  const counts = Object.entries(LABEL)
+    .map(([kind, label]) => [
+      report.problems.filter((p) => p.kind === kind).length,
+      label.toLowerCase(),
+    ])
+    .filter(([n]) => n)
+    .map(([n, label]) => `${n} ${label}`)
+  const skipped = report.skipped ? `, ${report.skipped} not served (_headers, _redirects)` : ''
+  lines.push(
+    `${report.target}: ${plural(report.checked, 'file')} of ${report.folders.join(', ')} checked` +
+      (report.problems.length
+        ? `, ${plural(report.problems.length, 'problem')} (${counts.join(', ')})`
+        : ', all match') +
+      skipped,
+  )
+  return lines
+}
+
+const USAGE = `usage: node tools/release-manifest.mjs [--root DIR] [--out FILE] [FOLDER ...]
+       node tools/release-manifest.mjs --check <url-or-dir> ... [--manifest FILE] [--folder NAME ...]
+                                       [--concurrency N] [--sample N]
+`
+
+/** The command line; gives the exit code (0 ok, 1 a difference or an error). */
+export async function main(argv, io = { out: process.stdout, err: process.stderr }) {
+  let args
+  try {
+    args = parseArgs({
+      args: argv,
+      allowPositionals: true,
+      options: {
+        check: { type: 'boolean' },
+        manifest: { type: 'string' },
+        folder: { type: 'string', multiple: true },
+        concurrency: { type: 'string' },
+        sample: { type: 'string' },
+        root: { type: 'string' },
+        out: { type: 'string' },
+        help: { type: 'boolean', short: 'h' },
+      },
+    })
+    if (args.values.help) {
+      io.out.write(USAGE)
+      return 0
+    }
+    const number = (name) => {
+      const value = args.values[name]
+      if (value === undefined) return undefined
+      if (!/^[1-9]\d*$/.test(value))
+        throw new Error(`--${name} takes a positive number, not ${value}`)
+      return Number(value)
+    }
+    const concurrency = number('concurrency')
+    const sample = number('sample')
+    const { positionals } = args
+
+    if (args.values.check) {
+      if (!positionals.length) throw new Error('--check takes an address or a directory')
+      const manifest = parseManifest(await readFile(args.values.manifest ?? MANIFEST_NAME, 'utf8'))
+      let failed = false
+      for (const target of positionals) {
+        const report = await checkManifest(manifest, target, {
+          folders: args.values.folder,
+          concurrency,
+          sample,
+        })
+        io.out.write(`${reportLines(report).join('\n')}\n`)
+        failed ||= report.problems.length > 0
+      }
+      return failed ? 1 : 0
+    }
+
+    const root = resolve(args.values.root ?? ROOT)
+    const folders = positionals.length ? positionals : DEPLOYED_FOLDERS
+    const entries = await manifestOf(root, folders, { concurrency })
+    const text = formatManifest(entries)
+    if (args.values.out) writeFileSync(args.values.out, text)
+    else io.out.write(text)
+    io.err.write(
+      `${plural(entries.length, 'file')} in ${plural(folders.length, 'folder')}, manifest sha256 ${sha256(text)}\n`,
+    )
+    return 0
+  } catch (error) {
+    io.err.write(`${error instanceof Error ? error.message : error}\n`)
+    return 1
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+  process.exitCode = await main(process.argv.slice(2))
