@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
-import type { HeaderFooter, HfTableCell, HfTableRow } from '@gladoffice/docx-engine'
+import { flushSync } from 'svelte'
+import {
+  parseDocx,
+  type HeaderFooter,
+  type HfTableCell,
+  type HfTableRow,
+} from '@gladoffice/docx-engine'
 import {
   hfCellGeometry,
   hfCellParaStyle,
@@ -11,6 +17,8 @@ import {
   makeGapHfEl,
 } from '@gladoffice/docs-core/editor/hf-dom'
 import { estimateHfHeight } from '@gladoffice/docs-core/line-metrics'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { nativeRetirementDocs } from './helpers/native-retirement-docs'
 
 const single = { style: 'single', szEighths: 12, color: 'auto' }
 
@@ -177,4 +185,57 @@ describe('gap strip DOM for a bordered fixed header table', () => {
     }
     expect(estimateHfHeight(atLeast, 680)).toBeGreaterThan(10)
   })
+})
+
+it('a header layout-table row keeps its declared height in the reserved header height', async () => {
+  const { target, controller } = await nativeRetirementDocs()
+  const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/header'
+  const contentType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml'
+  const hdr =
+    '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+    'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ' +
+    'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+    'xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><w:tbl>'
+  const title =
+    '<w:tr><w:trPr><w:trHeight w:val="950" w:hRule="exact"/></w:trPr>' +
+    '<w:tc><w:p><w:r><w:t>Title</w:t></w:r></w:p></w:tc></w:tr>'
+  const student =
+    '<w:tr><w:trPr><w:trHeight w:val="475"/></w:trPr><w:tc><w:p><w:r><w:drawing>' +
+    '<wp:anchor layoutInCell="1"><wp:positionH relativeFrom="column"><wp:posOffset>0</wp:posOffset></wp:positionH>' +
+    '<wp:positionV relativeFrom="paragraph"><wp:posOffset>-19050</wp:posOffset></wp:positionV>' +
+    '<wp:extent cx="914400" cy="762000"/><wp:wrapNone/><wp:docPr id="1" name="Student"/>' +
+    '<a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">' +
+    '<wps:wsp><wps:txbx><w:txbxContent><w:p><w:r><w:t>Student name</w:t></w:r></w:p></w:txbxContent>' +
+    '</wps:txbx></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p></w:tc></w:tr>'
+  const end = '</w:tbl></w:hdr>'
+  const bytes = await buildDocx({
+    bodyXml: '<w:p><w:r><w:t>Body text</w:t></w:r></w:p>',
+    extraRels:
+      `<Relationship Id="rId20" Type="${rel}" Target="header1.xml"/>` +
+      `<Relationship Id="rId21" Type="${rel}" Target="header2.xml"/>`,
+    sectPrExtra:
+      '<w:headerReference w:type="default" r:id="rId20"/>' +
+      '<w:headerReference w:type="first" r:id="rId21"/><w:titlePg/>',
+    extraParts: [
+      { path: 'word/header1.xml', xml: hdr + title + end, contentType },
+      { path: 'word/header2.xml', xml: hdr + title + student + end, contentType },
+    ],
+  })
+  expect(
+    await controller.initializeDocument({
+      file: { id: 'header-table.docx', name: 'Header table.docx' },
+      docxBytes: bytes,
+      parsed: await parseDocx(bytes),
+    }),
+  ).toBe(true)
+  flushSync()
+
+  const paper = target.querySelector<HTMLElement>('.doc-zoom')!
+  // The first-page header starts at 708 twips and reserves both rows. The
+  // 80px floating box is taller than its row and contributes no flow height.
+  expect(parseFloat(paper.style.getPropertyValue('--page-pad'))).toBeCloseTo((708 + 950 + 475) / 15)
+  const row = paper.querySelectorAll('.page-hf-header .page-hf-row')[1]
+  const studentBox = row.querySelector<HTMLElement>(':scope > .page-hf-textbox')!
+  expect(studentBox.textContent).toBe('Student name')
+  expect(studentBox.style.top).toBe('-2px')
 })

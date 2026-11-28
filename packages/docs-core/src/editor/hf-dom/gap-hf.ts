@@ -101,12 +101,14 @@ export function makeGapHfEl(opts: {
       boxHost = null
       const css = para.box && geom ? hfTextBoxStyle(para.box, kind, geom) : null
       if (css) {
+        const box = para.box!
         boxHost = document.createElement('div')
-        boxHost.className = hfTextBoxClass(para.box!)
+        boxHost.className = hfTextBoxClass(box)
         Object.assign(boxHost.style, css)
         wrap.classList.add('page-hf-has-boxes')
+        if (box.behind) wrap.classList.add('page-hf-has-behind-boxes')
         // a box sharing its paragraph with text hangs off that paragraph
-        const anchor = hfBoxAnchorEl(para.box!, paraEls)
+        const anchor = hfBoxAnchorEl(box, paraEls)
         if (anchor) anchor.classList.add('page-hf-anchor')
         ;(anchor ?? wrap).append(boxHost)
       }

@@ -87,6 +87,7 @@ export function measureBlocks(
   const colBreaksByBlock = bucketByBlock(pm, '.doc-col-br')
   const gapInlinesByBlock = bucketByBlock(pm, '.page-gap-inline')
   const relImgsByBlock = bucketByBlock(pm, '.doc-inline-img-anchor > img[data-page-rel-v="1"]')
+  const pictureBandsByBlock = bucketByBlock(pm, ':scope > * > .doc-inline-img-band')
   const imgsByBlock = bucketByBlock(pm, 'img')
   const tablesByBlock = bucketByBlock(pm, 'table')
   for (const el of Array.from(pm.children) as HTMLElement[]) {
@@ -261,14 +262,18 @@ export function measureBlocks(
     // page/margin-anchored floated table: strip the applied --tblp-dy shift so
     // the engine sees the natural flow position (float margins move only the
     // float's own box, so no gapAccum contribution)
-    // a page-relative top-and-bottom textbox shifts only the float inside its
-    // in-flow anchor paragraph: the paragraph's own top never moves
-    const pageBand = el.classList.contains('doc-protected-pageband')
-    const relVy = floated || pageBand ? parseFloat(el.dataset.tblpVy ?? '') : NaN
-    const relVAnchor = el.dataset.tblpVanchor
+    // Page bands shift the float inside the anchor paragraph. For a picture,
+    // measure its unshifted float origin, which follows the run's line.
+    const pictureBand = pictureBandsByBlock.get(el)?.[0]
+    const pageBand = !!pictureBand || el.classList.contains('doc-protected-pageband')
+    const anchor = pictureBand ?? el
+    const relVy = floated || pageBand ? parseFloat(anchor.dataset.tblpVy ?? '') : NaN
+    const relVAnchor = anchor.dataset.tblpVanchor
     const relVSpec = el.dataset.tblpVspec
-    const relVApplied =
-      floated && Number.isFinite(relVy) ? parseFloat(el.dataset.tblpDy ?? '') || 0 : 0
+    const appliedDy = parseFloat(el.dataset.tblpDy ?? '') || 0
+    const relVApplied = floated && Number.isFinite(relVy) ? appliedDy : 0
+    const pictureBandRect = pictureBand?.getBoundingClientRect()
+    const bandTop = pictureBandRect ? (pictureBandRect.top - origin - gapAccum) / zoomFactor : 0
     const emptyPara = !(el.textContent ?? '').trim() && !imgsByBlock.get(el)?.length
     // non-reflowable blocks keep their rendered width in any column (tables,
     // anchored/inline textbox shapes; protected text paragraphs still reflow)
@@ -293,7 +298,13 @@ export function measureBlocks(
             ...(pageBand
               ? {
                   pageBand: true,
-                  pageBandHeightPx: bandBoxHeight(el) / zoomFactor,
+                  ...(pictureBandRect
+                    ? {
+                        pageBandHeightPx:
+                          pictureBandRect.height / zoomFactor - Math.max(0, appliedDy),
+                        pageBandOffsetPx: bandTop - top - Math.min(0, appliedDy),
+                      }
+                    : { pageBandHeightPx: bandBoxHeight(el) / zoomFactor }),
                 }
               : {}),
             pageRelVyPx: relVy,
@@ -328,6 +339,8 @@ export function measureBlocks(
     // after it stack where they would without them
     if (!floated) gapAccum += innerGap
     totalHeight = Math.max(totalHeight, top + height)
+    if (pictureBandRect)
+      totalHeight = Math.max(totalHeight, bandTop + pictureBandRect.height / zoomFactor)
   }
   // inter-block CSS margin (space after): rect height excludes it, but it occupies
   // vertical layout space. Attribute it to the previous block's spaceAfterPx and add
@@ -352,6 +365,7 @@ export function measureBlocks(
     blocks[0].height += lead
     blocks[0].top = 0
     blocks[0].leadFoldPx = lead
+    if (first.pageBandOffsetPx !== undefined) first.pageBandOffsetPx += lead
   }
   return { blocks, totalHeight, floats, sectBreaks }
 }

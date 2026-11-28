@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0; Modified by GladOffice.
+// SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /** Picture watermark found in a header part (VML picture frame behind the body). */
 export interface PictureWatermarkInfo {
@@ -713,6 +713,8 @@ export interface HfParagraph extends ParaFormat {
   /** that textbox's placement; the strip draws the paragraph inside a box at
    *  the anchor position instead of stacking it (absent: stacked) */
   box?: HfTextBox
+  /** Index of the box's w:txbxContent in this part, excluding fallback copies. */
+  txbxIndex?: number
   /** w:ptab alignments indexed by overall tab order (regular w:tab slots are undefined); margin-relative, ignores tab stops */
   ptabAligns?: Array<'left' | 'center' | 'right' | undefined>
   runs: Run[]

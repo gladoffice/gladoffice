@@ -140,6 +140,7 @@
   class="page-hf page-hf-{kind}"
   class:page-hf-editing={editing}
   class:page-hf-has-boxes={hasBoxes}
+  class:page-hf-has-behind-boxes={rendered.classList.contains('page-hf-has-behind-boxes')}
   style={rootStyle}
   data-tip={tip}
   ondblclick={begin}

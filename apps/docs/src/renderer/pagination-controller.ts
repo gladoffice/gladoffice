@@ -197,9 +197,7 @@ export function mountPagination(context: PaginationContext): () => void {
     const scrollRect = scroller.getBoundingClientRect()
     const origin = pmRect.top + mTopPx * factor
     const midScreen = Math.min(scrollRect.top + scrollRect.height / 2, pmRect.bottom)
-    // slices use gapless virtual coordinates; subtract the page-gap height above the midpoint
-    // (including mid-paragraph inline gaps and repeated-header clone rows, which carry
-    // page-repeat-header but not page-gap)
+    // gapless slice coordinates: subtract the page gaps and repeated headers above the midpoint
     // page-turn gaps only, like the page frames: a split floating table's
     // in-table gaps count (they are page turns) while its carry spacer does
     // not — the two sums agree past the spacer, and inside the float's pages
@@ -207,7 +205,9 @@ export function mountPagination(context: PaginationContext): () => void {
     // repeated-header clones are float content (the carry covers only the
     // gap bands; the continuation's page starts at the gap's bottom)
     let gapAbove = 0
-    for (const gap of pm.querySelectorAll('.page-gap:not(.page-gap-carry), .page-repeat-header')) {
+    for (const gap of pm.querySelectorAll(
+      '.page-gap:not(.page-gap-carry), .page-repeat-header:not(.page-gap *)',
+    )) {
       if (gap.classList.contains('page-repeat-header') && insideFloatTable(gap)) continue
       const r = gap.getBoundingClientRect()
       if (r.top < midScreen) gapAbove += Math.min(r.height, midScreen - r.top)
@@ -485,6 +485,7 @@ export function mountPagination(context: PaginationContext): () => void {
             [
               {
                 contentHeight: contentH,
+                topPx: effTopSingle,
                 forceBreak: false,
                 ...(singleFirstContentH !== undefined
                   ? { firstContentHeight: singleFirstContentH }
@@ -617,6 +618,7 @@ export function mountPagination(context: PaginationContext): () => void {
           watermarkDirty,
           pm,
           factor,
+          canvasTop,
           pageLeftOf,
           mixedPaper,
           slices,
@@ -643,7 +645,7 @@ export function mountPagination(context: PaginationContext): () => void {
         tStage = now
       }
       const layoutBatch = new LayoutBatch(editor.view)
-      applyBlockPatches({
+      const pictureBandMoved = applyBlockPatches({
         blocks,
         blockIndex,
         editor,
@@ -680,8 +682,8 @@ export function mountPagination(context: PaginationContext): () => void {
       layoutBatch.commit()
       tCommit = performance.now() - tCommit0
       stage('commit')
-      // in-table gap bands live in the spanning cell's coordinate space:
-      // re-anchor them to the paper before the strips are measured/aligned
+      if (pictureBandMoved) followUp('picture-band')
+      // Align cell-relative gap fills to the page before measuring its strips.
       alignTableGapFills(pm, factor)
       stage('tableGapFills')
       if ((secWSpecs.length > 0 || mirrorMargins) && section) {
@@ -689,7 +691,6 @@ export function mountPagination(context: PaginationContext): () => void {
         alignGapHfStrips(pm, pageLeftOf(cSet) + twipsToPx(cSet.marginLeft), factor)
       }
       stage('hfStrips')
-      // after setPageGaps: widget insertion is synchronous, so anchor rects are final
       syncFloatShifts(
         pm,
         floats,

@@ -4068,18 +4068,18 @@ th.cell-rev-del {
 
 /* floating textbox in a header/footer part: drawn at its anchor's page position
    (strip-relative offsets from hfTextBoxStyle) like Word's anchored shapes, so
-   its lines never stack into the strip flow. The box can sit outside the strip's
-   own line box, so a strip hosting boxes opens its overflow and gives up its
-   stacking context (no z-index, and centering by offset instead of the
-   translate, which would keep one): behindDoc boxes (z-index -1) then paint
-   under the body like floating header images, in-front boxes stay above it.
-   Inline left/transform from sizeGapHf / the edge pins and the .pv-page rule
-   below still take precedence. */
+   its lines never stack into the strip flow. The strip opens its overflow so
+   boxes can extend beyond it and centers by offset to avoid a stacking context
+   from the transform. Inline left/transform from sizeGapHf / the edge pins and
+   the .pv-page rule win; a behindDoc box (z -1) drops the stacking (rule below). */
 .page-hf.page-hf-has-boxes {
   overflow: visible;
-  z-index: auto;
   left: calc(50% - var(--section-content-w, calc(var(--page-w, 816px) - 120px)) / 2);
   transform: none;
+}
+
+.page-hf.page-hf-has-behind-boxes {
+  z-index: auto;
 }
 
 .page-hf-textbox {
@@ -5902,9 +5902,8 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   display: none !important;
 }
 
-/* ProseMirror's caret separator before a paragraph's leading picture is line content:
-   Chromium then ignores a float with a shape-outside on the line it starts on, so the
-   first line ran under a tight-wrapped logo (Word sets it beside the picture) */
+/* ProseMirror's leading caret separator makes Chromium ignore shape-outside
+   on its first line. Hide the separator so the picture wraps that line. */
 .doc-page
   .ProseMirror-separator:first-child:has(
     + .doc-inline-img--wrap-square-left,
@@ -5912,7 +5911,8 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
     + .doc-inline-img--wrap-through-left,
     + .doc-inline-img--wrap-square-right,
     + .doc-inline-img--wrap-tight-right,
-    + .doc-inline-img--wrap-through-right
+    + .doc-inline-img--wrap-through-right,
+    + .doc-inline-img-band
   ) {
   display: none !important;
 }

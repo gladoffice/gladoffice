@@ -167,7 +167,9 @@ export function syncFloatShifts(
   // like top-level gap widgets: a float anchored after a multi-page table would
   // otherwise resolve one page too high (its virtual top already excludes them)
   for (const el of Array.from(
-    pm.querySelectorAll<HTMLElement>('.page-gap, .page-float-host, .page-repeat-header'),
+    pm.querySelectorAll<HTMLElement>(
+      '.page-gap, .page-float-host, .page-repeat-header:not(.page-gap *)',
+    ),
   )) {
     // gap rows inside a floating table grow only the float's own box
     if (insideFloatTable(el)) continue

@@ -158,6 +158,40 @@ describe('mountHfEditor', () => {
     expect(commits).toBe(0)
   })
 
+  it('editing a text box in the strip commits its text to the same box', () => {
+    const commits: HeaderFooter[] = []
+    const untouched = {
+      runs: [{ text: 'Title', rawRPr: '<w:rPr><w:noProof/></w:rPr>' }],
+      boxAnchored: true,
+      box: { id: 1, anchorPara: 0 },
+      txbxIndex: 0,
+    }
+    const box = { id: 2, anchorPara: 0 }
+    const row = RICH.paras![0]
+    const { handle, editor } = mount(
+      {
+        text: '',
+        paras: [row, untouched, { runs: [{ text: 'Name' }], boxAnchored: true, box, txbxIndex: 1 }],
+      },
+      (next) => commits.push(next),
+    )
+    const name = editor.state.doc.lastChild!
+    expect(name.textContent).toBe('Name')
+    const end = editor.state.doc.content.size - 1
+    editor.commands.insertContentAt({ from: end - name.content.size, to: end }, 'Student name')
+    handle.exit()
+    expect(commits).toHaveLength(1)
+    expect(commits[0].paras).toHaveLength(3)
+    expect(commits[0].paras![0]).toBe(row)
+    expect(commits[0].paras![1]).toBe(untouched)
+    expect(commits[0].paras![2]).toMatchObject({
+      boxAnchored: true,
+      box,
+      txbxIndex: 1,
+      runs: [{ text: 'Student name' }],
+    })
+  })
+
   it('stays open when its strip is detached under the caret, exits on a real blur', async () => {
     const { host, editor } = mount(RICH)
     const blur = () => editor.view.dom.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))

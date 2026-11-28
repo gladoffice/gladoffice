@@ -569,7 +569,7 @@ function xmlSegments(
     if (!hasOpen && !hasClose) break
     if (hasOpen && (!hasClose || o < c)) {
       const after = xml.charAt(o + openPrefix.length)
-      if (after !== '>' && after !== ' ' && after !== '/') {
+      if (after !== '>' && after !== '/' && !/\s/.test(after)) {
         i = o + openPrefix.length // prefix of a longer tag (w:tr vs w:trPr)
         continue
       }
@@ -845,27 +845,28 @@ function pPrWithJc(pPr: string, align: TextboxParaPatch['align']): string {
 function patchTxbxContent(
   segXml: string,
   paras: ReadonlyArray<TextboxParaPatch | null | undefined>,
-): string {
-  const open = /^<w:txbxContent(?: [^>]*)?>/.exec(segXml)?.[0]
-  if (!open) return segXml
-  const pSegs = xmlSegments(segXml, 'w:p', open.length, segXml.length - '</w:txbxContent>'.length)
-  if (pSegs.length === 0) return segXml
-  const originals = pSegs.map((s) => segXml.slice(s.start, s.end))
-  const parts: string[] = []
-  for (let i = 0; i < paras.length; i++) {
-    const patch = paras[i]
-    if (patch == null) {
-      if (i < originals.length) parts.push(originals[i])
-      continue
-    }
+): string | null {
+  const open = /^<w:txbxContent(?:\s[^>]*)?>/.exec(segXml)?.[0]
+  if (!open) return null
+  const children = splitXmlChildren(segXml.slice(open.length, -'</w:txbxContent>'.length))
+  const originals = children.filter((c) => c.name === 'w:p').map((c) => c.xml)
+  if (originals.length === 0) return null
+  const parts = paras.map((patch, i) => {
+    if (patch == null) return originals[i] ?? ''
     const template = originals[Math.min(i, originals.length - 1)]
     let pPr = /<w:pPr[\s\S]*?<\/w:pPr>|<w:pPr[^>]*\/>/.exec(template)?.[0] ?? ''
     if (patch.align !== undefined) pPr = pPrWithJc(pPr, patch.align)
     // no rel allocation inside textboxes: only links that already have an rId
     // survive re-generation, new links degrade to plain text
-    parts.push(`<w:p>${pPr}${runsXml(patch.runs, null)}</w:p>`)
-  }
-  return open + parts.join('') + '</w:txbxContent>'
+    return `<w:p>${pPr}${runsXml(patch.runs, null)}</w:p>`
+  })
+  let i = 0
+  const inner = children.map((child) => {
+    if (child.name !== 'w:p') return child.xml
+    const index = i++
+    return i === originals.length ? parts.slice(index).join('') : (parts[index] ?? '')
+  })
+  return open + inner.join('') + '</w:txbxContent>'
 }
 
 /**
@@ -882,40 +883,50 @@ export interface TextboxParasPatchSet {
 }
 
 /**
- * Replace textbox paragraphs inside a paragraph fragment that carries
- * anchored DrawingML textboxes. Word pairs every DrawingML shape with a VML
- * twin inside mc:Fallback whose w:txbxContent duplicates the content —
- * fallback copies are patched with the same paragraphs as the preceding
- * visible box so both renderings stay in sync.
+ * Replace textbox paragraphs and keep VML twins in the same AlternateContent
+ * in sync. Callers saving a whole part can rebuild when a requested box was
+ * missing from the source XML.
  */
-export function patchTextboxParas(paragraphXml: string, patches: TextboxParasPatchSet): string {
-  const byIndex = patches.byIndex ?? []
-  const segs = xmlSegments(paragraphXml, 'w:txbxContent', 0, paragraphXml.length)
-  let xml = paragraphXml
-  if (segs.length > 0 && byIndex.length > 0) {
-    const fallbacks: Array<{ start: number; end: number }> = []
-    const fbRe = /<mc:Fallback>[\s\S]*?<\/mc:Fallback>/g
-    let fb: RegExpExecArray | null
-    while ((fb = fbRe.exec(paragraphXml)) !== null) {
-      fallbacks.push({ start: fb.index, end: fb.index + fb[0].length })
+export function patchTextboxContents(
+  xml: string,
+  byIndex: NonNullable<TextboxParasPatchSet['byIndex']>,
+): { xml: string; complete: boolean } {
+  if (byIndex.length === 0) return { xml, complete: true }
+  const segs = xmlSegments(xml, 'w:txbxContent', 0, xml.length)
+  const alternates = xmlSegments(xml, 'mc:AlternateContent', 0, xml.length)
+  const fallbacks = xmlSegments(xml, 'mc:Fallback', 0, xml.length)
+  let out = ''
+  let cursor = 0
+  let ordinal = 0
+  let applied = 0
+  let group: (typeof alternates)[number] | undefined
+  let firstChoice = 0
+  let fallbackIndex = 0
+  for (const seg of segs) {
+    const contains = (range: { start: number; end: number }) =>
+      seg.start >= range.start && seg.end <= range.end
+    const alternate = alternates.find(contains)
+    if (alternate !== group) {
+      group = alternate
+      firstChoice = ordinal
+      fallbackIndex = 0
     }
-    const inFallback = (pos: number) => fallbacks.some((f) => pos >= f.start && pos < f.end)
-
-    let out = ''
-    let cursor = 0
-    let ordinal = -1
-    let current: ReadonlyArray<TextboxParaPatch | null | undefined> | null = null
-    for (const seg of segs) {
-      // a fallback twin repeats the preceding visible segment's patch
-      if (!inFallback(seg.start)) current = byIndex[++ordinal] ?? null
-      if (current == null) continue
-      out +=
-        paragraphXml.slice(cursor, seg.start) +
-        patchTxbxContent(paragraphXml.slice(seg.start, seg.end), current)
-      cursor = seg.end
-    }
-    xml = out + paragraphXml.slice(cursor)
+    const fallback = fallbacks.some(contains)
+    const index = fallback ? firstChoice + fallbackIndex++ : ordinal++
+    if (fallback && (!group || index >= ordinal)) continue
+    const paras = byIndex[index]
+    if (paras == null) continue
+    const patched = patchTxbxContent(xml.slice(seg.start, seg.end), paras)
+    if (patched === null) continue
+    if (!fallback) applied++
+    out += xml.slice(cursor, seg.start) + patched
+    cursor = seg.end
   }
+  return { xml: out + xml.slice(cursor), complete: applied === byIndex.filter(Boolean).length }
+}
+
+export function patchTextboxParas(paragraphXml: string, patches: TextboxParasPatchSet): string {
+  let { xml } = patchTextboxContents(paragraphXml, patches.byIndex ?? [])
   for (const entry of patches.inject ?? []) xml = injectShapeText(xml, entry)
   return xml
 }
@@ -940,10 +951,9 @@ function injectShapeText(
     if (shapeXml.includes('<wps:txbx')) {
       const content = xmlSegments(shapeXml, 'w:txbxContent', 0, shapeXml.length)[0]
       if (!content) return paragraphXml
-      shapeXml =
-        shapeXml.slice(0, content.start) +
-        patchTxbxContent(shapeXml.slice(content.start, content.end), entry.paras) +
-        shapeXml.slice(content.end)
+      const patched = patchTxbxContent(shapeXml.slice(content.start, content.end), entry.paras)
+      if (patched === null) return paragraphXml
+      shapeXml = shapeXml.slice(0, content.start) + patched + shapeXml.slice(content.end)
     } else {
       const body = entry.paras
         .map((p) => `<w:p>${pPrWithJc('', p.align)}${runsXml(p.runs, null)}</w:p>`)

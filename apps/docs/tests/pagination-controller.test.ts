@@ -168,6 +168,32 @@ it('Docs pagination measures the owning editor and preserves page slices after e
   expect(other.editor.getJSON()).toEqual(original)
 })
 
+it('a drawing in the first-page header keeps its page position when the header pushes the body', async () => {
+  const { context, editor } = await fixture(1)
+  const bodyTop = 140
+  // The first-page header reaches 140px from the page top. The default header
+  // fits within the declared 96px margin.
+  context.canvasTop = bodyTop
+  context.titlePg = true
+  context.singleHfPx = {
+    headerPx: 0,
+    footerPx: 0,
+    firstHeaderPx: bodyTop - (DEFAULT_SECTION.headerDist ?? 720) / 15,
+  }
+  const pageY = 200
+  context.hfResolveAt = (_section, kind, variant) => ({
+    value: null,
+    owner: 0,
+    images:
+      kind === 'header' && variant === 'first'
+        ? [{ dataUrl: 'data:,', floating: true, posVRel: 'page', posYPx: pageY }]
+        : undefined,
+  })
+  disposals.push(mountPagination(context))
+  const drawing = editor.view.dom.querySelector<HTMLElement>('.page-hf-float-img')!
+  expect(bodyTop + parseFloat(drawing.style.top)).toBe(pageY)
+})
+
 it('Docs pagination disposes listeners, timers and late font callbacks', async () => {
   const own = await fixture(3)
   const dispose = mountPagination(own.context)

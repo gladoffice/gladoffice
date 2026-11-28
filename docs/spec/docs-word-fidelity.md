@@ -330,8 +330,12 @@ their VML twins, as Word draws them.
 - **Top-and-bottom pictures at an offset.** A picture wrapped top and bottom with a numeric
   `wp:positionH` offset sits at that X (from the column, or from the page edge for
   `relativeFrom="page"`), not centred (`strict`: a page-anchored logo 1 in from the page edge
-  is drawn at the left margin). Not yet: its page-relative Y (the band stays at the anchor
-  paragraph's top).
+  is drawn at the left margin). A run-level picture with a numeric page- or margin-relative
+  Y uses the anchor paragraph's page. Lines above the exclusion band stay there and lines
+  intersecting it resume below it. The band reserves the picture height and its top and
+  bottom wrap distances once. Not yet: a band that would have to reflow text before its
+  drawing run, multiple bands in the same paragraph, or an anchor paragraph split across
+  pages.
 - **Line width and dash.** A line or connector shape draws its own `a:ln w` and `a:prstDash`
   (Word's patterns in line widths: `dash` 4-3, `lgDash` 8-3, `sysDash` 3-1, `dot` 1-3, `sysDot`
   1-1 and the dash-dot mixes), in the `a:ln` colour (scheme colours included) before the style's
@@ -357,7 +361,8 @@ Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 the mode out of the box fields`)
 - `a thick long-dashed connector keeps its width, dash and own colour`
 - `apps/docs/tests/image-page-relative.test.ts`: `a top-and-bottom picture sits at its
-page-relative X, not centred`
+page-relative X, not centred`, `a top-and-bottom picture at a page Y sits below the anchor
+paragraph's earlier lines`
 - `packages/docs-core/tests/textbox-wordart.test.ts`: `a line shape draws its own width and Word dash pattern`
 - `a vertical line in a group is drawn as a level line turned a quarter at its place`
 - `canvas children sit at their own offsets over the canvas background`
@@ -448,6 +453,13 @@ Tests (`apps/docs/tests/table-row-split-merged.test.ts`):
 Tests (`apps/docs/tests/pagination-gaps.test.ts`):
 
 - `while measuring, a merged cell spans its own rows again`
+
+- **A page turn inside a row repeats the table header.** At an in-cell page gap, the canvas
+  draws the leading `w:tblHeader` rows at their table columns, below the next page's header
+  strip and above the continued row. The copies fill the height the slicer reserved and are
+  display-only. When several cells continue, their text advances past the same gap
+  (`ds_survey_data_dictionary-fr`, pages 2 and 5). See
+  `an in-row page cut draws the table's repeated header rows` in `apps/docs/tests/pagination-gaps.test.ts`.
 
 - **A row's own cell margins.** A row's table property exception (`w:tblPrEx/w:tblCellMar`)
   replaces the table's cell margins for the cells of that row; a cell's own `w:tcMar` side still
@@ -612,12 +624,74 @@ own w:ind, without the level ladder`
   a 20 pt one, 12.2 pt apart in Word's PDF. Laid at the strip's 10.5 pt base they were
   3 px taller together, and the last body line moved to a second page. Shrink-only, like
   the strip base.
+- **Layout-table row heights and anchored text boxes.** A text box anchored in a header or
+  footer table cell draws at its row. The strip reserves the row's declared height, including
+  a row with only a floating box, and a wrap-none box adds no flow height of its own.
+  A strip with only in-front text boxes stays above the page, while a strip hosting a
+  behind-text box lets that box paint under the body text.
+  Saving edits to the strip keeps the box in its original table.
+  In `test_segfault_while_save`, the first-page header's second row is 475 twips tall and
+  carries the Student and Date line in a floating box. The first-page body starts below
+  that header, at about 143 px from the top of the page in Word.
+- **Floating header drawings.** The canvas positions a first-page header drawing using
+  that page's header and footer geometry and the actual canvas body origin. A drawing
+  anchored to the page edge keeps its page coordinate when the first-page header
+  changes the body inset.
+- **Saving anchored text box edits.** The strip editor can edit the text of a box anchored in
+  either a table cell or a top-level paragraph. Saving keeps unedited boxes byte-identical
+  and writes edited paragraphs inside the original `w:txbxContent`, with any alternate
+  drawing representations in sync. Reopening shows the edited text once, in its box. If the
+  source box cannot be patched, the rebuilt strip includes its edited text once.
+- **Decorative boxes and ordinary text.** Empty decorative VML boxes contribute no strip
+  paragraphs. Editable boxes with text keep their blank paragraphs in order. Ordinary rich
+  headers and footers use the standard save path, which serializes PAGE fields at their
+  markers and writes only the visible paragraph borders.
 
 Tests:
 
 - `apps/docs/tests/hf-page-background-phantom.test.ts`: `no phantom in Word 2007 mode or later`
 - `apps/docs/tests/hf-strut-size.test.ts`: `a paragraph whose runs all declare a smaller size
 takes it`, `a paragraph with an inheriting run keeps the strip base`
+- `packages/docx-engine/tests/hf-anchored-textbox.test.ts`:
+  `a text box anchored in a header table cell is surfaced at its row`,
+  `an edited header text box saves its new text once`,
+  `an unedited header text box keeps the original part bytes`,
+  `an edited top-level header text box stays in its anchor paragraph`,
+  `editing one header text box keeps its table and neighboring box`,
+  `an edited footer text box saves its page-number field inside the box`,
+  `editing a footer box preserves its blank line and the preceding decorative box`
+- `packages/docx-engine/tests/header-footer-rich.test.ts`:
+  `literal # before a PAGE field stays literal; the field parses to PAGE_MARK`,
+  `does not stamp rules the header never had when it is saved back`
+- `packages/docx-engine/tests/header-footer-textbox.test.ts`:
+  `an empty decorative textbox still contributes no footer paragraphs`
+- `apps/docs/tests/hf-editor.test.ts`:
+  `editing a text box in the strip commits its text to the same box`
+- `apps/docs/tests/hf-table-layout.test.ts`:
+  `a header layout-table row keeps its declared height in the reserved header height`
+- `apps/docs/tests/pagination-controller.test.ts`:
+  `a drawing in the first-page header keeps its page position when the header pushes the body`
+- `apps/docs/tests/svelte-header-footer.test.ts`:
+  `a header strip with only in-front text boxes keeps its stacking above the page`
+
+## 13. Font names
+
+- When Georgia is unavailable, Docs uses its hosted Gelasio family as the fallback,
+  preserving Georgia in the document. In HC061 the previous fallback fit each of two
+  body paragraphs on one fewer line than Word.
+  Test in `apps/docs/tests/gladoffice-fonts.test.ts`:
+  `choosing Georgia loads Gelasio as a fallback and keeps the font name`.
+
+- Arial's PostScript names (`ArialMT`, `Arial-BoldMT`, `Arial-ItalicMT`, and
+  `Arial-BoldItalicMT`) use Arial's fallback chain with the declared name first.
+  In `ds_survey_data_dictionary-fr`, `ArialMT` has no font table alternate name,
+  and the unknown-font fallback made the text taller than in Word. Courier New's
+  PostScript names already use the Courier New fallback chain.
+
+Tests:
+
+- `packages/docs-core/tests/css-font-family.test.ts`: `a PostScript Arial name takes Arial's chain`
+- `packages/docs-core/tests/css-font-family.test.ts`: `a PostScript Courier New name takes the monospace chain`
 
 ## Budgets
 

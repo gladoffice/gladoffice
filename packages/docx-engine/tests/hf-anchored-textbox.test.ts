@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { PAGE_MARK, parseDocx } from '../src/index'
+import { PAGE_MARK, parseDocx, saveDocx, type SaveBlock } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 
 /**
@@ -48,6 +50,148 @@ const PARAGRAPH_BOX = box(
   'Prepared by: A. Author',
 )
 
+function headerWithCellBox() {
+  const studentBox = box(
+    '<wp:positionH relativeFrom="column"><wp:posOffset>-40005</wp:posOffset></wp:positionH>' +
+      '<wp:positionV relativeFrom="paragraph"><wp:posOffset>-20320</wp:posOffset></wp:positionV>',
+    '<wp:wrapNone/>',
+    'Student name and date',
+  )
+  return (
+    XML_DECL +
+    `<w:hdr ${NS}><w:tbl><w:tblPr><w:tblpPr w:vertAnchor="text" w:tblpY="1"/></w:tblPr>` +
+    '<w:tr><w:tc><w:p><w:r><w:t>Title</w:t></w:r></w:p></w:tc></w:tr>' +
+    '<w:tr><w:trPr><w:trHeight w:val="475"/></w:trPr>' +
+    `<w:tc><w:p>${studentBox}</w:p></w:tc></w:tr></w:tbl>` +
+    '<w:p><w:r><w:t>Header lead</w:t></w:r></w:p></w:hdr>'
+  )
+}
+
+async function parseWithHeader(header: string) {
+  return parseDocx(
+    await buildDocx({
+      bodyXml: '<w:p><w:r><w:t>Body</w:t></w:r></w:p>',
+      extraRels:
+        '<Relationship Id="rId71" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>',
+      sectPrExtra: '<w:headerReference w:type="first" r:id="rId71"/><w:titlePg/>',
+      extraParts: [
+        {
+          path: 'word/header1.xml',
+          xml: header,
+          contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml',
+        },
+      ],
+    }),
+  )
+}
+
+const ORIGINAL_BODY: SaveBlock[] = [{ kind: 'original', docxIndex: 0 }]
+
+async function readSavedHeader(bytes: Uint8Array) {
+  return (await JSZip.loadAsync(bytes)).file('word/header1.xml')!.async('string')
+}
+
+it('a text box anchored in a header table cell is surfaced at its row', async () => {
+  const parsed = await parseWithHeader(headerWithCellBox())
+  const paras = parsed.hfParts?.rId71?.paras
+  expect(paras).toMatchObject([
+    { runs: [{ text: 'Header lead' }] },
+    { cells: [{ paras: [[{ text: 'Title' }]] }] },
+    { row: { heightTwips: 475, heightRule: 'atLeast' }, cells: [{ paras: [[]] }] },
+    {
+      runs: [{ text: 'Student name and date' }],
+      boxAnchored: true,
+      box: { anchorPara: 2, wrap: 'none', posVRel: 'paragraph', posYPx: -2 },
+    },
+  ])
+  const saved = await saveDocx(parsed, [{ kind: 'original', docxIndex: 0 }], {
+    headerFirst: {
+      text: 'Edited lead',
+      paras: [{ runs: [{ text: 'Edited lead' }] }, ...paras!.slice(1)],
+    },
+  })
+  const reopened = await parseDocx(saved)
+  expect(reopened.headerFirst?.paras.map((p) => p.runs.map((r) => r.text).join(''))).toEqual([
+    'Edited lead',
+    '',
+    '',
+    'Student name and date',
+  ])
+})
+
+it('an edited header text box saves its new text once', async () => {
+  const parsed = await parseWithHeader(headerWithCellBox())
+  const paras = parsed.hfParts!.rId71.paras.map((p) =>
+    p.boxAnchored ? { ...p, runs: p.runs.map((r) => ({ ...r, text: 'Student & class' })) } : p,
+  )
+  const saved = await saveDocx(parsed, ORIGINAL_BODY, {
+    headerFirst: { text: 'Header leadStudent & class', paras },
+  })
+  const reopened = await parseDocx(saved)
+  expect(reopened.headerFirst?.paras.map((p) => p.runs.map((r) => r.text).join(''))).toEqual([
+    'Header lead',
+    '',
+    '',
+    'Student & class',
+  ])
+  expect(reopened.headerFirst?.paras.at(-1)?.box).toMatchObject({ anchorPara: 2, wrap: 'none' })
+  const xml = await readSavedHeader(saved)
+  expect(xml).not.toContain('Student name and date')
+  expect(xml.match(/<w:txbxContent>[\s\S]*?<\/w:txbxContent>/g)).toEqual([
+    expect.stringContaining('Student &amp; class'),
+    expect.stringContaining('Student &amp; class'),
+  ])
+})
+
+it('an unedited header text box keeps the original part bytes', async () => {
+  const header = headerWithCellBox()
+  const parsed = await parseWithHeader(header)
+  const { text, paras } = parsed.headerFirst!
+  const saved = await saveDocx(parsed, ORIGINAL_BODY, { headerFirst: { text, paras } })
+  expect(await readSavedHeader(saved)).toBe(header)
+})
+
+it('an edited top-level header text box stays in its anchor paragraph', async () => {
+  const drawing = PARAGRAPH_BOX.replace(/<mc:Fallback>[\s\S]*?<\/mc:Fallback>/, '')
+  const parsed = await parseWithHeader(
+    XML_DECL + `<w:hdr ${NS}><w:p>${drawing}<w:r><w:t>draft</w:t></w:r></w:p></w:hdr>`,
+  )
+  const paras = parsed.headerFirst!.paras.map((p) =>
+    p.boxAnchored ? { ...p, runs: [{ text: 'Prepared by: B. Author' }] } : p,
+  )
+  const saved = await saveDocx(parsed, ORIGINAL_BODY, {
+    headerFirst: { text: 'draftPrepared by: B. Author', paras },
+  })
+  const reopened = await parseDocx(saved)
+  expect(reopened.headerFirst?.paras).toMatchObject([
+    { runs: [{ text: 'draft' }] },
+    { runs: [{ text: 'Prepared by: B. Author' }], box: { anchorPara: 0 } },
+  ])
+  const xml = await readSavedHeader(saved)
+  expect(xml).not.toContain('Prepared by: A. Author')
+  expect(xml.match(/Prepared by: B\. Author/g)).toHaveLength(1)
+})
+
+it('editing one header text box keeps its table and neighboring box', async () => {
+  const innerTable =
+    '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Box table</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
+  const drawing = PARAGRAPH_BOX.replace('<w:txbxContent>', `<w:txbxContent>${innerTable}`)
+  const header = headerWithCellBox().replace('</w:hdr>', `<w:p>${drawing}</w:p></w:hdr>`)
+  const parsed = await parseWithHeader(header)
+  const paras = parsed.headerFirst!.paras.map((p) =>
+    p.runs[0]?.text === 'Prepared by: A. Author' ? { ...p, runs: [{ text: 'Updated author' }] } : p,
+  )
+  const saved = await saveDocx(parsed, ORIGINAL_BODY, { headerFirst: { text: '', paras } })
+  const xml = await readSavedHeader(saved)
+  expect(xml).toContain(innerTable)
+  expect(xml).not.toContain('Prepared by: A. Author')
+  expect(xml.match(/Student name and date/g)).toHaveLength(2) // Choice and its VML twin
+  const reopened = await parseDocx(saved)
+  expect(
+    reopened.headerFirst?.paras.filter((p) => p.box).map((p) => p.runs.map((r) => r.text).join('')),
+  ).toEqual(['Student name and date', 'Updated author'])
+})
+
 /** footer: page-number paragraph, then a paragraph carrying the box next to a text run */
 const FOOTER_BOX_WITH_TEXT =
   XML_DECL +
@@ -79,6 +223,46 @@ async function parseWithFooter(footerXml: string, extraStylesXml?: string) {
   })
   return parseDocx(bytes)
 }
+
+it('an edited footer text box saves its page-number field inside the box', async () => {
+  const pict = /<w:pict>[\s\S]*?<\/w:pict>/.exec(PAGE_BOTTOM_BOX)![0]
+  const footer = XML_DECL + `<w:ftr ${NS}><w:p><w:r>${pict}</w:r></w:p></w:ftr>`
+  const parsed = await parseWithFooter(footer)
+  const text = `Page ${PAGE_MARK}`
+  const paras = parsed.footerParas!.map((p) => (p.boxAnchored ? { ...p, runs: [{ text }] } : p))
+  const saved = await saveDocx(parsed, ORIGINAL_BODY, { footer: { text, paras, pageNumber: true } })
+  const reopened = await parseDocx(saved)
+  expect(reopened.footerParas).toMatchObject([{ runs: [], lineOnly: true }, { boxAnchored: true }])
+  expect(reopened.footerParas![1].runs.map((r) => r.text).join('')).toBe(text)
+  const xml = await (await JSZip.loadAsync(saved)).file('word/footer1.xml')!.async('string')
+  expect(xml).not.toContain('Classified as Confidential.')
+  expect(xml).toMatch(/<w:txbxContent>[\s\S]*?<w:instrText[^>]*> PAGE <\/w:instrText>/)
+})
+
+it('editing a footer box preserves its blank line and the preceding decorative box', async () => {
+  const decorative =
+    '<w:p><w:r><w:pict><v:shape id="decoration" style="position:absolute">' +
+    '<v:textbox><w:txbxContent><w:p/></w:txbxContent></v:textbox></v:shape></w:pict></w:r></w:p>'
+  const drawing = PAGE_BOTTOM_BOX.replaceAll('<w:txbxContent>', '<w:txbxContent><w:p/>')
+  const parsed = await parseWithFooter(
+    XML_DECL + `<w:ftr ${NS}>${decorative}<w:p>${drawing}</w:p></w:ftr>`,
+  )
+  const text = 'Updated classification'
+  const paras = parsed.footerParas!.map((p) =>
+    p.runs[0]?.text === 'Classified as Confidential.' ? { ...p, runs: [{ text }] } : p,
+  )
+  const saved = await saveDocx(parsed, ORIGINAL_BODY, { footer: { text, paras } })
+  const reopened = await parseDocx(saved)
+  expect(reopened.footerParas).toMatchObject([
+    { runs: [], lineOnly: true },
+    { runs: [], boxAnchored: true },
+    { runs: [{ text }], boxAnchored: true },
+  ])
+  const xml = await (await JSZip.loadAsync(saved)).file('word/footer1.xml')!.async('string')
+  expect(xml).toContain(decorative)
+  expect(xml.match(/Updated classification/g)).toHaveLength(2)
+  expect(xml).not.toContain('Classified as Confidential.')
+})
 
 describe('anchored text boxes sharing a footer paragraph with text', () => {
   it('surfaces the box after its anchor paragraph, anchored to it', async () => {

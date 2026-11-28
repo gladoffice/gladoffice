@@ -148,6 +148,49 @@ it('renders page fields, tables, drawings and geometry exactly as the shared ren
   expect(strip.classList.contains('page-hf-has-boxes')).toBe(true)
   expect(strip.textContent).toContain('Unpositioned box')
 })
+it('a header strip with only in-front text boxes keeps its stacking above the page', () => {
+  const boxGeom = {
+    pageW: 600,
+    pageH: 800,
+    marginLeft: 72,
+    marginRight: 72,
+    marginTop: 72,
+    marginBottom: 72,
+    headerStripTop: 36,
+    footerDist: 36,
+  }
+  const header = (behind: boolean): HeaderFooter => ({
+    ...rich,
+    paras: [
+      ...rich.paras!,
+      {
+        boxAnchored: true,
+        box: { id: 1, anchorPara: 0, posVRel: 'paragraph', posYPx: 4, wrap: 'none', behind },
+        runs: [{ text: 'Student and Date' }],
+      },
+    ],
+  })
+  const { target, props } = setup({ value: header(false), boxGeom })
+  const canvasStrip = target.querySelector('.page-hf')!
+  const gapStrip = () =>
+    makeGapHfEl({ kind: 'header', value: props.value, pageNo: 2, pageTotal: 9, geom: boxGeom })
+
+  for (const strip of [canvasStrip, gapStrip()]) {
+    expect(strip.querySelector('.page-hf-row .page-hf-textbox')?.textContent).toBe(
+      'Student and Date',
+    )
+    expect(strip.classList.contains('page-hf-has-boxes')).toBe(true)
+    expect(strip.classList.contains('page-hf-has-behind-boxes')).toBe(false)
+  }
+
+  flushSync(() => {
+    props.value = header(true)
+  })
+  for (const strip of [canvasStrip, gapStrip()]) {
+    expect(strip.classList.contains('page-hf-has-boxes')).toBe(true)
+    expect(strip.classList.contains('page-hf-has-behind-boxes')).toBe(true)
+  }
+})
 it('edits rich content with the active core subeditor and commits once on exit', () => {
   const { target, onCommit, onEditingChange, open } = setup()
   const handle = open()
