@@ -23,12 +23,15 @@ export interface FlyThroughShot {
   frame?: { width: number; height: number }
   /** the picture at `t`, already made (`flyThroughStill`): shown at once, nothing loads */
   still?: string
-  /** a road (or space) on the canvas: a stop's slide as a picture, for the billboards ahead (setFlyThroughFaces) */
+  /** a stop's slide as a picture for edit-mode billboards and boards in stills */
   faces?: (index: number) => Promise<string | null>
 }
 
-/** a road deck's slide pictures, one function per pages array, so a re-render does not ask anew */
-const roadFaces = new WeakMap<Page[], NonNullable<FlyThroughShot['faces']>>()
+type Faces = NonNullable<FlyThroughShot['faces']>
+type FaceCache = { revealStops: FlyThrough['stops']; faces: Faces }
+/** One function per pages array, so a re-render does not ask anew. */
+const editFaces = new WeakMap<Page[], FaceCache>()
+const stillFaces = new WeakMap<Page[], FaceCache>()
 
 /**
  * The shot of a page of `doc` at rest: a deck's slide at its stop (a hidden slide shows the
@@ -53,16 +56,18 @@ export function pageShot(
     if (at < 0) return undefined // a master or layout page has no stop
     t = Math.max(0, doc.pages.slice(0, at + 1).filter((p) => ids.has(p.id)).length - 1)
   }
+  const editBoards =
+    mode === 'edit' &&
+    (flyThrough.kind === 'road' || flyThrough.kind === 'space' || flyThrough.kind === 'canvas')
+  const stillBoards = mode === 'still' && typeof document !== 'undefined'
   return {
     flyThrough,
     stops,
     t,
     mode,
     ...(light ? { light } : {}),
-    ...(mode === 'edit' &&
-    !site &&
-    (flyThrough.kind === 'road' || flyThrough.kind === 'space' || flyThrough.kind === 'canvas')
-      ? { faces: facesOf(doc, stops) }
+    ...(!site && (editBoards || stillBoards)
+      ? { faces: facesOf(doc, stops, flyThrough, stillBoards) }
       : {}),
     ...(site ? { frame: { width: doc.width, height: doc.height } } : {}),
   }
@@ -84,11 +89,20 @@ export function templateShot(
 function facesOf(
   doc: ArtboardDocument,
   stops: FlyThroughStopRef[],
-): NonNullable<FlyThroughShot['faces']> {
-  let faces = roadFaces.get(doc.pages)
-  if (!faces) {
-    faces = (i) => import('./slide-faces').then((m) => m.slideFace(doc, stops[i]?.id))
-    roadFaces.set(doc.pages, faces)
+  flyThrough: FlyThrough,
+  atRest: boolean,
+): Faces {
+  const cache = atRest ? stillFaces : editFaces
+  const revealStops = atRest ? flyThrough.stops : undefined
+  const cached = cache.get(doc.pages)
+  if (cached && cached.revealStops === revealStops) return cached.faces
+  const faces: Faces = async (i) => {
+    const id = stops[i]?.id
+    // At another stop, revealAt is zero for a revealing board.
+    const reveal = id !== undefined && revealStops?.[id]?.reveal ? 0 : undefined
+    const { slideFace } = await import('./slide-faces')
+    return slideFace(doc, id, { reveal })
   }
+  cache.set(doc.pages, { revealStops, faces })
   return faces
 }

@@ -204,7 +204,7 @@ export function cameraAt(
 }
 
 /** the box's offset from the frame's centre (px), its depth, turn and scale on the screen */
-function place(cam: Camera, node: PlaneNode) {
+export function place(cam: Camera, node: PlaneNode) {
   const [sx, sy] = rotate(node.x - cam.x, node.y - cam.y, -cam.rotation)
   const k = cam.zoom * cam.unit
   return {

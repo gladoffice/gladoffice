@@ -152,8 +152,6 @@ describe('the render hook', () => {
     const layer = { ready: Promise.resolve(), draw() {}, resize() {}, update() {}, destroy() {} }
     const mountSpy = vi.spyOn(kind, 'mount').mockReturnValue(layer)
     const doc = { ...deck(), flyThrough: { kind: 'road' as const, theme: 'neon' } }
-    // only the canvas's road shots carry the pictures
-    expect(pageShot(doc, doc.pages[0]!, 'still')!.faces).toBeUndefined()
     const strip = deck()
     expect(pageShot(strip, strip.pages[0]!, 'edit')!.faces).toBeUndefined()
     const shot = pageShot(doc, doc.pages[0]!, 'edit')!

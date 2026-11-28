@@ -109,7 +109,7 @@ describe('the canvas layer', () => {
     const out = await withCanvasPlane(doc, flyThrough, track)
     expect(out.flyThrough).toBeUndefined()
     const [p0, p1] = out.pages.map((p) => p.elements[0]!)
-    expect(p0).toMatchObject({ type: 'image', name: CANVAS_PLANE_NAME, rotation: -0 })
+    expect(p0).toMatchObject({ type: 'image', name: CANVAS_PLANE_NAME, rotation: 0 })
     expect(p1).toMatchObject({ type: 'image', name: CANVAS_PLANE_NAME, rotation: -15 })
     expect((p0 as { src: string }).src).toBe((p1 as { src: string }).src)
     // the first slide's board fills the slide: the picture lies so its board is at the frame

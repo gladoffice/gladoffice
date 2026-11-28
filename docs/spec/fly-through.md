@@ -1588,12 +1588,12 @@ desktop's wide one). The runtime: `js/fly-through-canvas.js`, at most **8 KiB** 
 
 ### 10.6 Outputs
 
-| Output                                    | The canvas                                                                                                                                                                                                                                                                                                                                                             |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Present, presenter, HTML                  | the move (2.4, 5) with the slides laid out by `canvasPlanes`                                                                                                                                                                                                                                                                                                           |
-| PNG, JPEG, PDF, print, SVG                | each slide's stop as a still behind its elements (5)                                                                                                                                                                                                                                                                                                                   |
-| Video                                     | as 5: the still at the frame's t under the planes (the lean drawn flat, as other 3-D turns)                                                                                                                                                                                                                                                                            |
-| PowerPoint (`fly-through/canvas/pptx.ts`) | the plane's colour as each slide's background, and the whole plane (cards and decorations, without lift) as one SVG picture named `!!canvas-plane`, first on every slide, placed and turned by that slide's camera, with **Morph** as the transition: PowerPoint pans, zooms and turns it between slides. The notice (5) names the lean and the lift when depth is on. |
+| Output                                    | The canvas                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Present, presenter, HTML                  | the move (2.4, 5) with the slides laid out by `canvasPlanes`                                                                                                                                                                                                                                                                                                                                                                                                                |
+| PNG, JPEG, PDF, print, SVG                | each slide's stop as a still behind its elements (5)                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Video                                     | as 5: the still at the frame's t under the planes (the lean drawn flat, as other 3-D turns)                                                                                                                                                                                                                                                                                                                                                                                 |
+| PowerPoint (`fly-through/canvas/pptx.ts`) | the plane's colour as each slide's background, and the whole plane (cards and decorations, without lift) as one SVG picture named `!!canvas-plane`, first on every slide, placed and turned by that slide's camera, with **Morph** as the transition: PowerPoint pans, zooms and turns it between slides; each board's slide as its own picture over it on the other slides (11.4, `!!canvas-face-<stop id>`). The notice (5) names the lean and the lift when depth is on. |
 
 ### 10.7 AI, the CLI and MCP
 
@@ -1740,7 +1740,7 @@ decoration, a pause that frames two topics. Data: `FlyThroughStop.camera?: true`
 
 - **In the deck** a camera stop is a slide like any other (in the rail, the sorter, the
   ribbon, hidden or not, reordered, linked to, a number to type), made with no content of its
-  own; its thumbnail is the fly-through's still at its stop (2.3). Whatever the author still puts
+  own; its thumbnail is the fly-through's still at its stop (2.3) with the boards in view (11.4). Whatever the author still puts
   on it shows over the fly-through, as any slide's content.
 - **Canvas:** the stop's `boards[id]` is the camera's frame (its place, turn and size), and
   nothing is drawn for it: no card, no plane, no picture in the map but a dashed frame. A
@@ -1833,6 +1833,24 @@ camera's place, never by a clock.
 `fly-through/*.test.ts` unless named:
 
 - `a direct jump goes straight from the leaving stop to the arriving one in at most 2.5 s` (`driver.test.ts`, `play.test.ts`)
+- **The pictures show them too** (owner, 2026-11-28): a slide's still at rest (thumbnails,
+  PNG, JPEG, PDF, print, SVG, the presenter's next slide, a non-canvas kind's PowerPoint
+  background) is the kind's still with the same boards in view drawn over it, each as its
+  slide's picture (`slideFace`, `fly-through/slide-faces.ts`, its own fill and background
+  picture left out) placed by its plane's transform flattened to a 2-D matrix (`planeMatrix`,
+  as the video export draws planes), at the plane's opacity, nearer in front, with zoom reveal
+  as the show draws them at rest (a revealing stop's board shows only what stays). The rule
+  is the show's (`restPlanes(kind, track, i)`, shared by the show and the stills): a canvas at
+  every stop, the other kinds at a camera stop. The still is one SVG (the kind's still as an
+  `<image>`, the faces as `<image>`s), cached with the slides' pictures it holds. Where no
+  slide can be drawn (the CLI in Node) the kind's still alone, as before. Websites are not
+  touched (their sections scroll in flow).
+- **PowerPoint, canvas** (10.6): each board's slide is one picture named
+  `!!canvas-face-<stop id>` (the same picture on every slide, so Morph pairs it), placed and
+  turned by that slide's camera as the plane picture is, over the plane picture and under
+  the slide's own elements, on every slide but the board's own (there its own elements are
+  the slide; Morph fades the picture out as they come in). A board of a revealing stop is
+  pictured with only what stays. A camera stop has no picture.
 - `a strip or road jump plays the moves on the way in order, compressed to at most 2.5 s, and back in reverse` (`driver.test.ts`)
 - `a canvas jump passes over the boards between in one move at most 1.6 times the arriving duration` (`driver.test.ts`)
 - `a model jump slerps the shortest way from the leaving pose to the arriving one` (`model/motion.test.ts`)
@@ -1855,6 +1873,9 @@ camera's place, never by a clock.
 - `a group that holds a title is left whole by the PowerPoint reveal fade` (`pptx.test.ts`)
 - `the Zoom reveal checkbox sets the stop's reveal in one undo step` (`components/fly-through/fly-through-mode.test.ts`)
 - E2E (`e2e/web/slides-fly-through.spec.ts`, Chromium): `typing a slide number on a fly-through deck flies there`, `a canvas camera stop shows the overview and a click flies to a board`
+- `a still at rest draws the boards in view as their slides' pictures, revealing as the show does` (`still.test.ts`)
+- `a camera stop's thumbnail shows the boards' slides; a website's still is the kind's alone` (`shot.test.ts`)
+- `a canvas deck in PowerPoint pictures every board's slide on the other slides, paired by Morph` (`canvas/pptx.test.ts`)
 
 ## 12. Background layers
 

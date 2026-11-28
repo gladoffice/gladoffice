@@ -1,13 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // A fly-through's still at a driver value (docs/spec/fly-through.md, 2.2): made by its kind once,
-// cached for the session by the fly-through's content hash, the stops, t and the size.
+// cached by the fly-through's content hash, the stops, t, the size and the slide pictures.
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import { fnv1a } from '../animation/random'
+import { perspectiveOf, planeMatrix } from '../export/video/fly-through-frames'
 import type { FlyThrough } from '../types-fly-through'
+import { svgDataUrl } from '../utils/generated-icon'
+import { restPlanes } from './kind'
 import { loadFlyThroughKindWithArt as loadFlyThroughKind } from './load-art'
 import type { FlyThroughShot } from './shot'
 import { flyThroughTrack, type Track } from './track'
 
 const hashes = new WeakMap<FlyThrough, number>()
+const faceKeys = new WeakMap<NonNullable<FlyThroughShot['faces']>, number>()
+let nextFaceKey = 0
 const stills = new Map<string, Promise<string>>()
 /** stills kept at most (a deck of thumbnails, its exports at a few sizes) */
 const KEEP = 400
@@ -24,24 +30,57 @@ export function shotTrack(shot: FlyThroughShot, size: { width: number; height: n
   return flyThroughTrack(shot.flyThrough, shot.stops, shot.frame ?? size)
 }
 
+async function drawStill(
+  shot: FlyThroughShot,
+  frame: { width: number; height: number },
+): Promise<string> {
+  const { flyThrough, t, faces } = shot
+  const kind = await loadFlyThroughKind(flyThrough.kind)
+  const track = shotTrack(shot, frame)
+  const background = await kind.still(flyThrough, track, t, frame)
+  if (!faces) return background
+  const planes = restPlanes(kind, track, t)
+  if (!planes.length) return background
+
+  const { width, height } = frame
+  const size = `width="${width}" height="${height}"`
+  const imageSize = `${size} preserveAspectRatio="none"`
+  const perspective = perspectiveOf({ flyThrough, track })
+  const pictures = await Promise.all(
+    planes
+      .sort((a, b) => a.z - b.z)
+      .map(async (plane) => {
+        const src = await faces(plane.index)
+        if (!src) return ''
+        const matrix = planeMatrix(plane.transform, width, height, perspective).join(' ')
+        return `<image href="${escapeMarkup(src)}" ${imageSize} transform="matrix(${matrix})" opacity="${plane.opacity}"/>`
+      }),
+  )
+  if (!pictures.some(Boolean)) return background
+  return svgDataUrl(
+    `<svg xmlns="http://www.w3.org/2000/svg" ${size} viewBox="0 0 ${width} ${height}"><image href="${escapeMarkup(background)}" ${imageSize}/>${pictures.join('')}</svg>`,
+  )
+}
+
 /** the picture of the shot's fly-through at its t, `size` the frame's CSS px */
 export function flyThroughStill(
   shot: FlyThroughShot,
   size: { width: number; height: number },
 ): Promise<string> {
   const frame = shot.frame ?? size
+  const { faces } = shot
+  if (faces && !faceKeys.has(faces)) faceKeys.set(faces, ++nextFaceKey)
   const key = [
     flyThroughHash(shot.flyThrough),
     shot.stops.map((s) => s.id).join(','),
     shot.t,
     frame.width,
     frame.height,
+    faces && faceKeys.get(faces),
   ].join('|')
   let still = stills.get(key)
   if (!still) {
-    still = loadFlyThroughKind(shot.flyThrough.kind).then((kind) =>
-      kind.still(shot.flyThrough, shotTrack(shot, frame), shot.t, frame),
-    )
+    still = drawStill(shot, frame)
     // a failed still is made again next time
     still.catch(() => stills.delete(key))
     if (stills.size >= KEEP) stills.delete(stills.keys().next().value!)

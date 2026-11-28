@@ -40,6 +40,7 @@ import { PATTERN_CELL, patternPath } from '../utils/patterns'
 import { t } from '../i18n'
 import { drawableDocument, unknownAppearance } from '../media/unknown-appearance'
 import { pageHeight } from '../utils/pages'
+import { pageShot } from '../fly-through/shot'
 import { pageSlugs } from './html/assets'
 import { inlineBlobImages } from './html/bundle'
 import { chartSvgNow, hasChart, loadChartRenderer } from '../chart/render'
@@ -92,6 +93,8 @@ interface SvgOptions {
   pageNumber?: number
   /** the prefix of every id the SVG defines; absent `p<page number>-` */
   prefix?: string
+  /** the fly-through behind the page's elements */
+  flyThroughStill?: string
 }
 
 const n = (v: number) => String(Math.round(v * 100) / 100)
@@ -863,7 +866,10 @@ export function pageToSvg(doc: ArtboardDocument, pageIndex: number, opts: SvgOpt
   const defs = new Defs(opts.prefix ?? `p${pageIndex + 1}-`)
   const background =
     `<rect width="${n(w)}" height="${n(h)}" fill="${paint(defs, page.background, { w, h })}"/>` +
-    backgroundImageSvg(defs, page.backgroundImage, w, h)
+    backgroundImageSvg(defs, page.backgroundImage, w, h) +
+    (opts.flyThroughStill
+      ? backgroundImageSvg(defs, { src: opts.flyThroughStill, mode: 'stretch' }, w, h)
+      : '')
   const numbered = { ...opts, pageNumber: pageIndex + 1 }
   const grain = page.grain ? `\n${grainSvg(page.grain, defs.id(), { x: 0, y: 0, w, h })}` : ''
   const body = page.elements.map((el) => elementSvg(el, defs, numbered)).join('\n') + grain
@@ -905,9 +911,19 @@ export async function exportSvg(
   const missing = new Set<string>()
   // each SVG stands alone: it carries the font files its own text needs
   const page = async (i: number) => {
-    const embedded = await collectFonts([ready.pages[i]], fontScope)
+    const source = ready.pages[i]!
+    const embedded = await collectFonts([source], fontScope)
     for (const family of embedded.missing) missing.add(family)
-    return pageToSvg(ready, i, { ...opts, fonts: embedded.fonts })
+    const shot = pageShot(ready, source, 'still')
+    const flyThroughStill = shot?.faces
+      ? await (
+          await import('../fly-through/still')
+        ).flyThroughStill(shot, {
+          width: ready.width,
+          height: pageHeight(ready, source),
+        })
+      : undefined
+    return pageToSvg(ready, i, { ...opts, fonts: embedded.fonts, flyThroughStill })
   }
   let blob: Blob
   if (pageIndexes.length === 1 && !zip) {
