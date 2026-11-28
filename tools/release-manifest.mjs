@@ -17,9 +17,15 @@
  *       --folder the target serves that folder's files at its root instead. --sample N
  *       checks about N files spread over the sorted list. Prints one line per problem and a
  *       summary; exits 1 on any problem.
+ *   node tools/release-manifest.mjs --carry-over PREVIOUS_MANIFEST --folder NAME [--from URL] [--root DIR]
+ *       Fetch the files of folder NAME that the previous release's manifest lists and the
+ *       folder under DIR (the repository root) lacks, from the live site (URL, default the
+ *       folder's site of SITES), check each against that manifest's hash and write it into
+ *       the folder, so a deploy of the folder keeps them. All or none; exits 1 on a page that
+ *       differs or cannot be read.
  */
 import { createHash } from 'node:crypto'
-import { readdirSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -66,13 +72,15 @@ const why = (error) => {
   return e?.cause?.code ?? e?.code ?? e?.message ?? String(error)
 }
 const isAddress = (target) => /^https?:\/\//i.test(target)
-const isDirectory = (path) => {
+const stat = (path) => {
   try {
-    return statSync(path).isDirectory()
+    return statSync(path)
   } catch {
-    return false
+    return undefined
   }
 }
+const isDirectory = (path) => stat(path)?.isDirectory() ?? false
+const isFile = (path) => stat(path)?.isFile() ?? false
 
 /** every regular file under `dir`, as paths with `/` relative to it; refuses links and other kinds */
 function walk(dir, prefix = '') {
@@ -153,8 +161,8 @@ export function parseManifest(text) {
 const folderOf = (path) => path.slice(0, path.indexOf('/'))
 const restOf = (path) => path.slice(path.indexOf('/') + 1)
 
-/** the hash of the body at `url` (or why not): a 404 is `missing`; a server error or a dropped connection is tried again */
-async function readSite(fetchSite, url, retryDelayMs) {
+/** the hash of the body at `url` (and the body when `keep`), or why not: a 404 is `missing`; a server error or a dropped connection is tried again */
+async function readSite(fetchSite, url, retryDelayMs, keep = false) {
   for (let attempt = 0; ; attempt++) {
     let detail
     let again = true
@@ -165,8 +173,12 @@ async function readSite(fetchSite, url, retryDelayMs) {
       })
       if (response.ok) {
         const hash = createHash('sha256')
-        for await (const chunk of response.body ?? []) hash.update(chunk)
-        return { state: 'ok', hash: hash.digest('hex') }
+        const chunks = []
+        for await (const chunk of response.body ?? []) {
+          hash.update(chunk)
+          if (keep) chunks.push(chunk)
+        }
+        return { state: 'ok', hash: hash.digest('hex'), body: Buffer.concat(chunks) }
       }
       await response.body?.cancel()
       if (response.status === 404) return { state: 'missing' }
@@ -179,6 +191,18 @@ async function readSite(fetchSite, url, retryDelayMs) {
     await sleep(retryDelayMs * (attempt + 1))
   }
 }
+
+/** an address as a site's base: without its query or fragment, with a closing slash */
+function siteBase(address) {
+  const base = new URL(address)
+  base.search = base.hash = ''
+  if (!base.pathname.endsWith('/')) base.pathname += '/'
+  return base
+}
+
+/** where a manifest entry is served under `base`: the path inside its folder, every segment escaped */
+const siteUrl = (base, entry) =>
+  new URL(restOf(entry.path).split('/').map(encodeURIComponent).join('/'), base).href
 
 /** the hash of a local file (or why not) */
 async function readLocal(path) {
@@ -214,9 +238,7 @@ export async function checkManifest(entries, target, options = {}) {
   let notChecked = []
   let where // the place of an entry in the target: an address or a path
   if (isAddress(target)) {
-    const base = new URL(target)
-    base.search = base.hash = ''
-    if (!base.pathname.endsWith('/')) base.pathname += '/'
+    const base = siteBase(target)
     folders =
       named ??
       inManifest.filter(
@@ -226,8 +248,7 @@ export async function checkManifest(entries, target, options = {}) {
       throw new Error(
         `${base.href} is not a site of the manifest: name the folders it serves with --folder NAME`,
       )
-    where = (entry) =>
-      new URL(restOf(entry.path).split('/').map(encodeURIComponent).join('/'), base).href
+    where = (entry) => siteUrl(base, entry)
   } else {
     if (!isDirectory(target))
       throw new Error(`${target} is neither a directory nor an http(s) address`)
@@ -279,6 +300,47 @@ export async function checkManifest(entries, target, options = {}) {
   }
 }
 
+/**
+ * Keep the files of `folder` that `previous` (the entries of the previous release's manifest)
+ * lists and the folder under `root` lacks: fetch each from the live site (`options.from`, the
+ * folder's site of SITES), check it against that manifest's hash and write it into the
+ * folder, so that a deploy that replaces the whole site (a Pages upload) keeps them
+ * (docs/deploy-cloudflare.md, step 6). A file the host never serves (`_headers`) or the new
+ * build writes is left alone; one that is not on the site is reported in `absent`; a file
+ * that differs from its hash or cannot be read throws, and then nothing is written. Options:
+ * `from`, `concurrency` (16), `fetch`, `retryDelayMs` (500). Gives `{ carried, absent }`.
+ */
+export async function carryOver(previous, folder, root, options = {}) {
+  const { concurrency = 16, fetch: fetchSite = fetch, retryDelayMs = 500 } = options
+  const from = options.from ?? SITES[folder]
+  if (!from) throw new Error(`${folder} has no site to fetch from: name one with --from`)
+  const base = siteBase(from)
+  const wanted = previous.filter(
+    (entry) =>
+      folderOf(entry.path) === folder &&
+      !NOT_SERVED.has(restOf(entry.path)) &&
+      !isFile(join(root, entry.path)),
+  )
+  const answers = await inParallel(wanted, concurrency, (entry) =>
+    readSite(fetchSite, siteUrl(base, entry), retryDelayMs, true),
+  )
+  const kept = []
+  const absent = []
+  wanted.forEach((entry, i) => {
+    const answer = answers[i]
+    if (answer.state === 'missing') absent.push(entry.path)
+    else if (answer.state === 'error') throw new Error(`${entry.path}: ${answer.detail}`)
+    else if (answer.hash !== entry.hash)
+      throw new Error(`${siteUrl(base, entry)} is not the file the previous manifest lists`)
+    else kept.push({ path: entry.path, body: answer.body })
+  })
+  for (const { path, body } of kept) {
+    mkdirSync(dirname(join(root, path)), { recursive: true })
+    writeFileSync(join(root, path), body)
+  }
+  return { carried: kept.map((file) => file.path), absent }
+}
+
 const LABEL = { differs: 'DIFFERS', missing: 'MISSING', extra: 'EXTRA', error: 'ERROR' }
 
 /** the lines that report one target */
@@ -312,6 +374,7 @@ function reportLines(report) {
 const USAGE = `usage: node tools/release-manifest.mjs [--root DIR] [--out FILE] [FOLDER ...]
        node tools/release-manifest.mjs --check <url-or-dir> ... [--manifest FILE] [--folder NAME ...]
                                        [--concurrency N] [--sample N]
+       node tools/release-manifest.mjs --carry-over PREVIOUS_MANIFEST --folder NAME [--from URL] [--root DIR]
 `
 
 /** The command line; gives the exit code (0 ok, 1 a difference or an error). */
@@ -323,6 +386,8 @@ export async function main(argv, io = { out: process.stdout, err: process.stderr
       allowPositionals: true,
       options: {
         check: { type: 'boolean' },
+        'carry-over': { type: 'string' },
+        from: { type: 'string' },
         manifest: { type: 'string' },
         folder: { type: 'string', multiple: true },
         concurrency: { type: 'string' },
@@ -346,6 +411,18 @@ export async function main(argv, io = { out: process.stdout, err: process.stderr
     const concurrency = number('concurrency')
     const sample = number('sample')
     const { positionals } = args
+
+    if (args.values['carry-over'] !== undefined) {
+      const [folder, ...more] = args.values.folder ?? []
+      if (!folder || more.length) throw new Error('--carry-over takes exactly one --folder NAME')
+      const previous = parseManifest(await readFile(args.values['carry-over'], 'utf8'))
+      const root = resolve(args.values.root ?? ROOT)
+      const from = args.values.from ?? SITES[folder]
+      const { carried, absent } = await carryOver(previous, folder, root, { from, concurrency })
+      for (const path of absent) io.out.write(`NOT ON THE SITE ${path} (not carried over)\n`)
+      io.out.write(`carried over ${plural(carried.length, 'file')} of ${folder} from ${from}\n`)
+      return 0
+    }
 
     if (args.values.check) {
       if (!positionals.length) throw new Error('--check takes an address or a directory')

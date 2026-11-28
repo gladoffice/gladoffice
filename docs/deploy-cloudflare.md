@@ -183,10 +183,12 @@ headers: `Content-Security-Policy` ends with `frame-ancestors https://gladoffice
 allow-scripts …`, and `Cross-Origin-Resource-Policy: cross-origin`. The pages are
 content-named and cached for a year: upload the folder of the build you deploy before (or
 with) `dist/`, and keep the old pages there, so a window open on the previous release keeps
-working. The release workflow uploads the build's `dist-usercontent/` as it is, and a Pages
-upload replaces the site's files: the previous release's pages that the new build does not
-write again are gone after a deploy from CI, and such a window loads them again only by
-reloading (TODO, Alpha).
+working. A Pages upload replaces the site's files, so the release workflow keeps them for you:
+before the upload it fetches the files that the previous release's manifest lists for
+`dist-usercontent/` and the new build does not write from the live site, checks each against
+that manifest's hashes and adds them to the folder (RELEASE.md, The web build's manifest and
+provenance). One release back only: a page two releases old is gone, and a deploy by hand
+keeps what you keep.
 
 ## 7. Large media (not in Alpha)
 

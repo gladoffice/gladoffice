@@ -6,9 +6,11 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
+import { createServer } from 'node:http'
 import {
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   symlinkSync,
@@ -24,8 +26,10 @@ import {
   DEPLOYED_FOLDERS,
   MANIFEST_NAME,
   SITES,
+  carryOver,
   checkManifest,
   formatManifest,
+  main,
   manifestOf,
   parseManifest,
 } from '../release-manifest.mjs'
@@ -336,6 +340,141 @@ test('--sample checks every n-th file of the sorted list', async () => {
     `${TMPL}f4.json`,
     `${TMPL}f8.json`,
   ])
+})
+
+const USER = 'https://usercontent.gladoffice.com/'
+/** the previous release's content pages: a page the new build writes again, three it does not, one folder and a file nobody serves */
+const PREVIOUS_PAGES = {
+  'show.a.html': 'page a',
+  'show.b.html': 'page b',
+  'embed.c.html': 'page c',
+  'sub/present.d.html': 'page d',
+}
+const previousEntries = () => [
+  ...Object.entries(PREVIOUS_PAGES).map(([name, body]) =>
+    entryOf(`dist-usercontent/${name}`, body),
+  ),
+  entryOf('dist-usercontent/_headers', 'the previous rules'),
+  entryOf('dist/index.html', 'the previous app'),
+]
+
+test("the previous release's pages that the new build does not write are carried over, verified against its manifest", async () => {
+  await withFiles(
+    {
+      'dist-usercontent/show.a.html': 'page a, this build',
+      'dist-usercontent/_headers': 'the new rules',
+    },
+    async (root) => {
+      const requests = []
+      const site = {
+        [`${USER}show.b.html`]: 'page b',
+        [`${USER}sub/present.d.html`]: 'page d',
+        // embed.c.html: not on the site (the previous deploy never reached it)
+      }
+      const report = await carryOver(previousEntries(), 'dist-usercontent', root, {
+        from: USER,
+        fetch: fakeFetch(site, requests),
+      })
+      assert.deepEqual(report.carried, [
+        'dist-usercontent/show.b.html',
+        'dist-usercontent/sub/present.d.html',
+      ])
+      assert.deepEqual(report.absent, ['dist-usercontent/embed.c.html'])
+      // only what the new build lacks is asked for: not its own page, not the rules, not the app
+      assert.deepEqual(requests.map((r) => r.url).sort(), [
+        `${USER}embed.c.html`,
+        `${USER}show.b.html`,
+        `${USER}sub/present.d.html`,
+      ])
+      const text = (path) => readFileSync(join(root, 'dist-usercontent', path), 'utf8')
+      assert.equal(text('show.b.html'), 'page b')
+      assert.equal(text('sub/present.d.html'), 'page d')
+      assert.equal(text('show.a.html'), 'page a, this build')
+      assert.equal(text('_headers'), 'the new rules')
+      assert.throws(() => text('embed.c.html'), /ENOENT/)
+    },
+  )
+})
+
+test('a page that differs from the previous manifest or cannot be read is not carried over, and nothing is written', async () => {
+  await withFiles({ 'dist-usercontent/show.a.html': 'page a, this build' }, async (root) => {
+    const options = (site) => ({ from: USER, fetch: fakeFetch(site), retryDelayMs: 0 })
+    const good = { [`${USER}show.b.html`]: 'page b', [`${USER}sub/present.d.html`]: 'page d' }
+    await assert.rejects(
+      carryOver(
+        previousEntries(),
+        'dist-usercontent',
+        root,
+        options({ ...good, [`${USER}show.b.html`]: 'tampered' }),
+      ),
+      /show\.b\.html/,
+    )
+    await assert.rejects(
+      carryOver(
+        previousEntries(),
+        'dist-usercontent',
+        root,
+        options({ ...good, [`${USER}sub/present.d.html`]: 500 }),
+      ),
+      /present\.d\.html.*HTTP 500/,
+    )
+    // the good pages were not written either: all or none
+    assert.deepEqual(readdirSync(join(root, 'dist-usercontent')), ['show.a.html'])
+    // a folder the previous manifest does not list has nothing to carry
+    const none = await carryOver(previousEntries(), 'dist-img', root, options({}))
+    assert.deepEqual(none, { carried: [], absent: [] })
+  })
+})
+
+test("the command line carries over the previous release's pages from the site and exits 1 on a page that differs", async () => {
+  const live = { '/show.b.html': 'page b', '/sub/present.d.html': 'page d' }
+  const server = createServer((request, response) => {
+    const body = live[request.url]
+    response.statusCode = body === undefined ? 404 : 200
+    response.end(body ?? 'not here')
+  })
+  await new Promise((done) => server.listen(0, '127.0.0.1', done))
+  const from = `http://127.0.0.1:${server.address().port}/`
+  try {
+    await withFiles(
+      {
+        'dist-usercontent/show.a.html': 'page a, this build',
+        'previous.txt': formatManifest(previousEntries()),
+      },
+      async (root) => {
+        const run = async (...args) => {
+          const out = []
+          const err = []
+          const code = await main(args, {
+            out: { write: (text) => out.push(text) },
+            err: { write: (text) => err.push(text) },
+          })
+          return { code, out: out.join(''), err: err.join('') }
+        }
+        const carry = ['--carry-over', join(root, 'previous.txt'), '--root', root]
+        const done = await run(...carry, '--folder', 'dist-usercontent', '--from', from)
+        assert.equal(done.code, 0, done.err)
+        assert.match(done.out, /carried over 2 files of dist-usercontent/)
+        assert.match(done.out, /NOT ON THE SITE dist-usercontent\/embed\.c\.html/)
+        assert.equal(readFileSync(join(root, 'dist-usercontent', 'show.b.html'), 'utf8'), 'page b')
+
+        live['/show.b.html'] = 'tampered'
+        rmSync(join(root, 'dist-usercontent', 'show.b.html'))
+        const bad = await run(...carry, '--folder', 'dist-usercontent', '--from', from)
+        assert.equal(bad.code, 1)
+        assert.match(bad.err, /show\.b\.html/)
+
+        // one folder, named
+        assert.match((await run(...carry)).err, /--folder/)
+        assert.match(
+          (await run(...carry, '--folder', 'dist-usercontent', '--folder', 'dist')).err,
+          /--folder/,
+        )
+      },
+    )
+  } finally {
+    server.close()
+  }
 })
 
 test("the tool's table of deployed folders is the runbook's and the Workers'", () => {

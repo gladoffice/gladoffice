@@ -113,7 +113,7 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
    the token's scopes). The concurrency group `production-deploy` lets one deploy run at a
    time across all tags and never cancels a waiting one. The job reads the repository and
    the attestations and writes nothing (`contents: read`, `attestations: read`). It runs only
-   the manifest tool, `gh attestation verify` and wrangler, pinned to 4.169.0 like the root
+   the manifest tool, `gh` and wrangler, pinned to 4.169.0 like the root
    deploy scripts, and no install, cache or build step. In order:
    1. check out the tag, without the token kept in git and sparse: `package.json`,
       `tools/release-manifest.mjs` and the three `wrangler*.toml` files only;
@@ -122,22 +122,31 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
       this tag (`--source-ref`) and this commit (`--source-digest`);
    3. unpack the tarball and run `release-manifest.mjs --check .` against the attested
       manifest: every file, and no extra file in a deployed folder;
-   4. in one step, which alone holds the two secrets: refuse to start unless all nine asset
+   4. keep the previous release's content pages: the newest other `v*` release is taken from
+      the Releases (none on a first release, and one without a manifest is skipped with a
+      warning), its manifest asset is downloaded and verified with `gh attestation verify`,
+      and `release-manifest.mjs --carry-over` fetches the files it lists for
+      `dist-usercontent/` that this build does not write from the live site, checks each
+      against that manifest's hash and adds them to the folder, all or none (a page that
+      differs fails the job; one not on the site is only reported). One release back, never
+      further: this is what keeps a window open on the previous release working, as step 6 of
+      [deploy-cloudflare.md](deploy-cloudflare.md) asks, since a Pages upload replaces the
+      site's files. These pages are not in this release's manifest (the live check lists no extra
+      file of a site); each is vouched for by the previous release's attested one;
+   5. in one step, which alone holds the two secrets: refuse to start unless all nine asset
       folders are there, then `wrangler pages deploy` each of `dist-font` → `dist-font1` →
       `dist-img` → `dist-img1` → `dist-img2` → `dist-tmpl` → `dist-styles-thumb` →
       `dist-styles-preview` → `dist-usercontent` to the Pages project
       `gladoffice-<subdomain>` with `--branch main` (the production deployment), then
       `wrangler deploy` the style site's, the Knowledge site's and the app's Worker, the
       order of `bun run deploy` ([deploy-cloudflare.md](deploy-cloudflare.md), steps 6 and 8);
-   5. check all ten live hosts against the manifest, up to three times 30 s apart (a site can
+   6. check all ten live hosts against the manifest, up to three times 30 s apart (a site can
       need a moment to serve the new files everywhere); the job fails loudly with the files
       that differ when the last try does not match.
 
 A run by hand without a tag (`gh workflow run release-web.yml --ref <branch>`) builds and keeps
 the artifact but attests and deploys nothing; `skip-release-suite` is the owner's emergency
-skip, as for `desktop-release.yml`. A Pages upload replaces the site's files: the
-`usercontent` site loses the previous release's pages that the new build does not write
-again ([deploy-cloudflare.md](deploy-cloudflare.md), step 6).
+skip, as for `desktop-release.yml`.
 
 **The manifest.** `gladoffice-web-manifest.txt` has one line for every file of every deployed
 folder (`dist`, `dist-styles`, `dist-knowledge`, the asset sites and `dist-usercontent`,
@@ -163,6 +172,9 @@ node tools/release-manifest.mjs --check https://gladoffice.com/ https://tmpl0.gl
   --manifest gladoffice-web-manifest.txt
 # check a local copy: a folder that holds the deployed folders by name
 node tools/release-manifest.mjs --check ./unpacked --manifest gladoffice-web-manifest.txt
+
+# add the previous release's pages of one folder to this build's (the deploy job does this)
+node tools/release-manifest.mjs --carry-over previous-manifest.txt --folder dist-usercontent
 ```
 
 `--check` takes any number of targets, each an `http(s)` address or a directory.
@@ -179,7 +191,12 @@ http://127.0.0.1:4179/ --folder dist`, `--check ./dist --folder dist`). `_header
 sorted list (a spot check of a site with tens of thousands of files), and `--manifest FILE`
 defaults to `gladoffice-web-manifest.txt`. It prints one line for each file that is missing,
 differs, is extra or could not be read (the first 50), then a summary, and exits 1 on any
-problem; a server error or a dropped connection is tried again twice before it counts.
+problem; a server error or a dropped connection is tried again twice before it counts. `--carry-over MANIFEST --folder NAME` (one folder; `--from URL`
+defaults to the folder's site, `--root DIR` to the repository) fetches the files of that
+previous manifest's folder that the folder under the root lacks, checks each against its hash
+and writes it there; a file that differs or cannot be read stops it with nothing written,
+one that is not on the site is listed and skipped, and `_headers` and `_redirects` are never
+fetched.
 
 **Anyone can verify a release:**
 
@@ -204,7 +221,11 @@ manifest`, `the manifest does not depend on the order files are read or the fold
 in`, `a missing deployed folder, a symbolic link and a file name with a line break are
 refused`, `a manifest is parsed back, and a malformed, duplicate or unsorted line is
 refused`, `a local copy that matches passes, one that changed, lacks or adds a file fails`,
-`a folder that is not unpacked is named and not checked`, `a site is checked file by file,
+`the previous release's pages that the new build does not write are carried over, verified
+against its manifest`, `a page that differs from the previous manifest or cannot be read is
+not carried over, and nothing is written`, `the command line carries over the previous
+release's pages from the site and exits 1 on a page that differs`, `a folder that is not
+unpacked is named and not checked`, `a site is checked file by file,
 with redirects followed and special characters in a path escaped`, `a changed file, a 404 and
 a failing server are found on a site; a flaky one is tried again`, `a site does not serve
 _headers and _redirects`, `a known site names its folders, an unknown one needs --folder`,
@@ -217,8 +238,9 @@ release`, `the tarball holds the folders the manifest lists`, `the deploy job ru
 tag on main, in the production environment, one at a time`, `the deploy job verifies the
 attestation and every file before it uploads anything, and runs nothing else`, `the
 Cloudflare secrets reach only the deploy step, and the targets follow the runbook's order`,
-`the live sites are checked after the deploy against the manifest, and a mismatch fails the
-job`, `the workflow and the root deploy scripts pin the same wrangler, and the runbook names
+`the previous release's content pages are kept: from one release back, attested, before the
+upload`, `the live sites are checked after the deploy against the manifest, and a mismatch
+fails the job`, `the workflow and the root deploy scripts pin the same wrangler, and the runbook names
 the projects`, `every action is pinned by commit`.
 
 ## What keeps a record valid

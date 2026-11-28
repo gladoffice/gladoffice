@@ -332,7 +332,8 @@ write; it builds nothing) attests the manifest and the tarball with
 `actions/attest-build-provenance` and attaches the manifest to the tag's release; `on-main`
 fails a tag whose commit is not in `main`; `deploy` (Environment `production`: the owner's
 approval and the Cloudflare secrets; one at a time; `contents` and `attestations` read only)
-verifies the attestation and every file of that artifact, deploys it with the pinned wrangler
+verifies the attestation and every file of that artifact, adds the previous release's
+`usercontent` pages (from its attested manifest, one release back) to it, deploys it with the pinned wrangler
 to the Pages asset sites and the three Workers, and checks the live sites against the
 manifest. It reruns none of the suites' checks. Format, tool, deploy and verification:
 [docs/RELEASE.md](../RELEASE.md) › The web build's manifest and provenance; the one-time

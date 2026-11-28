@@ -191,6 +191,7 @@ test('the deploy job verifies the attestation and every file before it uploads a
     'gh attestation verify',
     'tar -xzf gladoffice-web.tar.gz',
     'node tools/release-manifest.mjs --check . --manifest gladoffice-web-manifest.txt',
+    'node tools/release-manifest.mjs --carry-over',
     'pages deploy',
     'wrangler@4.169.0 deploy',
     'node tools/release-manifest.mjs --check https://',
@@ -253,6 +254,32 @@ test("the Cloudflare secrets reach only the deploy step, and the targets follow 
   // the owner creates the projects (step 6, 1) under these names, and the setup lists them
   for (const [, project] of sites.map((site) => site.split(':')))
     assert.ok(runbook.includes(`\`${project}\``), `${project} is named in the runbook`)
+})
+
+test("the previous release's content pages are kept: from one release back, attested, before the upload", () => {
+  const step = stepOf(deploy, "Keep the previous release's content pages")
+  // the newest other v* release only, taken from the Releases
+  assert.match(step, /gh release list --limit \d+ --json tagName/)
+  assert.match(step, /startswith\("v"\) and \. != env\.GITHUB_REF_NAME\)\] \| \.\[0\]/)
+  assert.equal(step.match(/gh release download/g).length, 1, 'one manifest, one release back')
+  // no manifest, no release: nothing to keep, and it says so
+  assert.match(step, /no previous release/)
+  assert.match(step, /::warning::\$previous has no file manifest/)
+  // that manifest is attested like this one's, then its hashes check what the live site serves
+  const verify = step.indexOf('gh attestation verify previous/gladoffice-web-manifest.txt')
+  const carry = step.indexOf(
+    'node tools/release-manifest.mjs --carry-over previous/gladoffice-web-manifest.txt --folder dist-usercontent',
+  )
+  assert.ok(step.indexOf('gh release download') < verify && verify < carry)
+  assert.match(
+    step,
+    /--signer-workflow "\$GITHUB_REPOSITORY\/\.github\/workflows\/release-web\.yml"/,
+  )
+  // only the usercontent folder, with no secret, between the check of the build and the uploads
+  assert.doesNotMatch(step, /secrets\./)
+  assert.ok(deploy.indexOf(step) > deploy.indexOf('--check . --manifest'))
+  assert.ok(deploy.indexOf(step) < deploy.indexOf(`- name: ${DEPLOY_STEP}`))
+  assert.ok(SITES['dist-usercontent'], 'the folder has a site to fetch from')
 })
 
 test('the live sites are checked after the deploy against the manifest, and a mismatch fails the job', () => {
