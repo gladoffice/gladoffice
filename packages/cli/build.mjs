@@ -6,7 +6,8 @@
 // every other command loads its engine chunks on first use (docs/spec/agent-connector.md#startup).
 // It writes the MCP tools' typed op schemas (dist/mcp-schemas.json), the chunk inputs
 // (dist/build-meta.json, for tests/startup.test.ts) and copies the runtime assets beside it: the PDFium and
-// spreadsheet WASM binaries, the Draco decoder, the music MP3 encoder and synthesizer data, the agent skills, the design catalog, the page script
+// spreadsheet WASM binaries, onnxruntime-web's speech runtime, the Draco decoder, the music
+// MP3 encoder and synthesizer data, the agent skills, the design catalog, the page script
 // that draws diagrams in a local browser (diagram-page.mjs), the one that draws designs and
 // decks with the canvas's renderer (design-page.mjs) and the licenses
 // (THIRD-PARTY-LICENSES.txt lists every bundled npm package).
@@ -164,8 +165,13 @@ const bravura = (file) =>
 /** Files copied next to the bundle: [source, path under dist/]. */
 function assets() {
   const require = createRequire(join(here, 'package.json'))
+  const ttsRequire = createRequire(join(repo, 'packages/tts/package.json'))
   return [
     [require.resolve('@embedpdf/pdfium/pdfium.wasm'), 'pdfium.wasm'],
+    ...['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm'].map((name) => [
+      ttsRequire.resolve(`onnxruntime-web/${name}`),
+      name,
+    ]),
     [
       join(repo, 'packages/xlsx-wasm/generated/gladoffice_xlsx_wasm_bg.wasm'),
       'gladoffice_xlsx_wasm_bg.wasm',

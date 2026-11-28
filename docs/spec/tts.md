@@ -63,7 +63,7 @@ global outside `src/worker.ts` and `src/client.ts`.
   at 24 kHz, 25 ms): each word's start and end are the frame edges of its first and last
   token, accurate to one frame. Punctuation and spaces belong to no word. Times are whole
   samples over the rate, so a word never ends past the audio (test: `a word's end never
-  passes the end of the audio before and with it`).
+passes the end of the audio before and with it`).
 - Output: mono 24 kHz float PCM; WAV (16-bit) through the existing WAV writer
   (`@gladoffice/audio-core`, never a new one), written where the model runs (the speech
   worker, or Node) and handed over as `SpeechResult.wav`: the Audio editor opens with that
@@ -166,7 +166,7 @@ enG2P(text, enData) }`); in English text a run of Han characters and CJK marks, 
   time (all its tokens zero frames) joins the next word's text (the last one the word
   before); a cue that would end within 200 ms of its start joins the next, so cues never
   overlap. Tests: `cues from speech never overlap and their words keep the caption word
-  rules` (platform), `keep every cue and its word times through fitCues`
+rules` (platform), `keep every cue and its word times through fitCues`
   (`packages/artboard/src/video/subtitles.test.ts`).
 
 - **As built:** `wordsToCues(words, lang, at = 0)` and `writeAss(cues, { width, height })` in
@@ -285,8 +285,10 @@ closes the dialog with null`.
   The client (`src/client.ts`) keeps one worker for the page and never terminates it on
   Cancel. `availability()` reads `files.json`: `ready` when the model's first piece is in the
   cache, or always in the desktop app (above). The Node entry (`src/node.ts`) runs the same `speakOpened` on onnxruntime-web's own
-  Node build (its WebAssembly), reading `packages/tts/files/` directly, with no new
-  dependency.
+  Node build (its WebAssembly), reading the speech files' folder directly, with no new
+  dependency. `nodeSpeech(dir?)` makes one engine, one model session, for `dir`; its default
+  is `files/` beside `src/`, which is right only where the sources run (tests), so a bundle
+  passes its folder (9).
 
 ## 7. Video editor: Voice lane
 
@@ -366,8 +368,21 @@ refuses it`.
   fields) writes a 16-bit WAV (24 kHz mono) and, with `--captions`, the captions in the
   format of its extension (`wordsToCues` and the subtitle writers of 5); `detail` gives the
   length, the voice, the language and the word times `{ t0, t1, text }` in seconds. `audio
-apply` takes the `tts` op as above. Without the speech files (`packages/tts/files/`
-  absent) both say so (`reason: unsupported`). In tests the engine is stubbed.
+apply` takes the `tts` op as above. Without the speech files both say so (`reason:
+unsupported`). In tests the engine is stubbed.
+- **Where the CLI finds the speech files** (`speechFilesDir` in `packages/cli/src/resources.ts`):
+  the folder `GLADOFFICE_TTS_DIR` names, else the checkout's `packages/tts/files/`, found from
+  the package root so the sources (tests) and the bundle's `dist/` agree; outside a checkout
+  there is no default. The npm package does not carry them (about 58 MB, as it carries no music
+  library), so an installed CLI needs `GLADOFFICE_TTS_DIR`. The CLI hands that folder to
+  `nodeSpeech(dir)`; it never relies on the Node entry's own default (6).
+- **One engine per folder:** the CLI keeps the engine it made for a folder for the rest of the
+  process, so a batch of `tts` ops, or a long MCP session, opens the model once; a session per
+  op is never freed and ends in `std::bad_alloc` after a few ops.
+- **The runtime beside the bundle:** onnxruntime-web's Node build loads
+  `ort-wasm-simd-threaded.mjs` and `.wasm` from the folder of the chunk that holds it, so
+  `packages/cli/build.mjs` copies both from the package into `dist/` (MIT, Microsoft; named in
+  `dist/THIRD-PARTY-LICENSES.txt` with the package).
 - `skills/gladoffice/SKILL.md` lists the command, the MCP tool and the audio op (`metadata.version`
   bumped); `apps/web/public/agents.md` describes the `.glad` format and lists no ops.
 - Acceptance: `packages/audio-core/tests/ops-tts.test.ts`: `tts inserts the speech at the
@@ -377,7 +392,12 @@ cursor as one undo step`, `tts without a speech engine is refused and changes no
 the speech download`; `packages/cli/tests/tts.test.ts`: `tts writes a WAV and returns
 word times`, `tts writes SRT, VTT and ASS captions`, `tts refuses an unknown voice`,
   `without speech files tts says so`, `audio_apply inserts speech`, `the tts tool is called
-through the MCP server`.
+through the MCP server`, `repeated tts calls open one engine per speech folder`;
+  `packages/cli/tests/speech-files.test.ts`: `the speech files are found from the sources and
+from the bundle`, `GLADOFFICE_TTS_DIR wins and an install outside a checkout has no default`;
+  `packages/cli/tests/dist.test.ts`: `the bundle carries onnxruntime's WebAssembly runtime beside
+its chunks`, `the built bundle speaks with the real model` (skipped without the speech files:
+  one `tts`, then twelve `tts` ops in one `audio apply` with `GLADOFFICE_TTS_DIR` set).
 
 ## 10. Acceptance
 
@@ -392,7 +412,7 @@ limit`, `never cuts inside a word`.
 - `apps/web/tests/service-worker-cache.test.ts`: `keeps speech files across releases and
 drops another release's folder`, `stores nothing of a speech file whose request the page
 cancelled`, `a cancelled download drops a piece whose cache write was still pending`;
-`tests/protocol.test.ts`: `a request after a cancelled first download waits until what was
+  `tests/protocol.test.ts`: `a request after a cancelled first download waits until what was
 stored is forgotten`; `apps/web/tests/offline-files.test.ts`: `measures and
 removes the speech cache`.
 - E2E (Chromium): `generate narration adds a voice clip and word-timed captions` (then Save
@@ -409,7 +429,7 @@ through the lead.
   `DownloadProgress`, `SpeakOptions`, `SpeechAvailability`, `SpeechEngine`), `VOICES`, the
   G2P (`src/g2p/`), tokenizer, chunking, timing and WAV helpers.
 - `@gladoffice/tts/client`: `speech: SpeechEngine` in the browser (a Worker; loaded on use).
-- `@gladoffice/tts/node`: a `SpeechEngine` for the CLI and MCP, reading `packages/tts/files/`.
+- `@gladoffice/tts/node`: `nodeSpeech(dir?)`, a `SpeechEngine` for the CLI and MCP reading the speech files in `dir` (default: `files/` beside `src/`); one engine is one model session.
 - `@gladoffice/tts-ui`: `openSpeechDialog({ mode: 'narration' | 'insert', lang, text?, target?,
 signal? }) → Promise<{ speech, text, voice, speed, speechLang } | null>`; the dialog holds
   the first-use download (size, progress, Cancel, Retry). Loaded only when opened.

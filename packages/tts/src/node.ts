@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Speech in Node for the CLI and MCP (docs/spec/tts.md, 11): the same synthesis on
- * onnxruntime-web's WebAssembly build, reading the files from `packages/tts/files/` (or
- * another folder with the same layout). Nothing is downloaded.
+ * onnxruntime-web's WebAssembly build, reading the speech files from disk.
  */
 import { existsSync, readFileSync, statSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -15,9 +14,6 @@ import { readVoice } from './synth'
 import { speakWhole } from './whole'
 import { VOICES } from './voices'
 
-/** the package's own files folder */
-const FILES = fileURLToPath(new URL('../files/', import.meta.url))
-
 function bytesUnder(dir: string): number {
   if (!existsSync(dir)) return 0
   return readdirSync(dir, { withFileTypes: true }).reduce(
@@ -27,8 +23,10 @@ function bytesUnder(dir: string): number {
   )
 }
 
-/** a speech engine reading its files from `dir` */
-export function nodeSpeech(dir = FILES): SpeechEngine {
+/** One model session per engine. The sources use files/ beside src/. A bundle passes its folder. */
+export function nodeSpeech(
+  dir = fileURLToPath(new URL('../files/', import.meta.url)),
+): SpeechEngine {
   let opened: Promise<OpenedSpeech> | null = null
   const read = async (name: string) => new Uint8Array(readFileSync(join(dir, name)))
   const open = async (): Promise<OpenedSpeech> => {
@@ -67,5 +65,3 @@ export function nodeSpeech(dir = FILES): SpeechEngine {
   }
   return engine
 }
-
-export const speech: SpeechEngine = nodeSpeech()

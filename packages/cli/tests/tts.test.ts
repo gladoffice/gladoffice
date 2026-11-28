@@ -7,6 +7,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { readWav, writeWav } from '@gladoffice/audio-core/wav'
+import { nodeSpeech } from '@gladoffice/tts/node'
 import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
@@ -25,21 +26,12 @@ const engine = vi.hoisted(() => ({
   })),
   availability: vi.fn(async () => ({ state: 'ready', bytes: 1 })),
 }))
-vi.mock('@gladoffice/tts/node', async () => {
-  const { VOICES } = await import('@gladoffice/tts')
-  const speech = {
-    voices: VOICES,
-    availability: engine.availability,
-    speak: vi.fn(),
-    speakAll: engine.speakAll,
-    storedBytes: async () => 0,
-    removeStored: async () => {},
-  }
-  return { speech, nodeSpeech: () => speech }
-})
+vi.mock('@gladoffice/tts/node', () => ({ nodeSpeech: vi.fn(() => engine) }))
 
-const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
-const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
+const env: NodeJS.ProcessEnv = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
+delete env.GLADOFFICE_TTS_DIR
+const cli = (argv: string[], cwd: string, callEnv = env) =>
+  run([...argv, '--json'], { cwd, env: callEnv })
 
 let ctx: McpContext
 let client: Client
@@ -80,6 +72,23 @@ describe('tts', () => {
     expect(wav.sampleRate).toBe(24000)
     expect(wav.channels).toHaveLength(1)
     expect(wav.channels[0]).toHaveLength(12000)
+    expect(nodeSpeech).toHaveBeenCalledWith(join(__dirname, '../../tts/files'))
+  })
+
+  it('repeated tts calls open one engine per speech folder', async () => {
+    const dirA = tempDir()
+    const dirB = tempDir()
+    const before = vi.mocked(nodeSpeech).mock.calls.length
+    for (const [i, folder] of [dirA, dirA, dirA, dirB, dirA].entries()) {
+      const r = await cli(['tts', '--text', 'Hello.', '--out', `speech-${i}.wav`], dir, {
+        ...env,
+        GLADOFFICE_TTS_DIR: folder,
+      })
+      expect(r.code, r.stderr).toBe(0)
+    }
+    expect(nodeSpeech).toHaveBeenCalledTimes(before + 2)
+    expect(nodeSpeech).toHaveBeenCalledWith(dirA)
+    expect(nodeSpeech).toHaveBeenCalledWith(dirB)
   })
 
   it('tts writes SRT, VTT and ASS captions', async () => {
