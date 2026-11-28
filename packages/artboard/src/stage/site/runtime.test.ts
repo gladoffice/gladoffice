@@ -168,8 +168,12 @@ describe('the stage runtime of an exported website', () => {
       update() {},
       destroy() {},
     })
-    window.requestAnimationFrame = ((step: FrameRequestCallback) =>
-      setTimeout(() => step(0), 16)) as never
+    const frames = new Set<ReturnType<typeof setTimeout>>()
+    window.requestAnimationFrame = ((step: FrameRequestCallback) => {
+      const id = setTimeout(() => step(0), 16)
+      frames.add(id)
+      return id
+    }) as never
     runSite({ ...placeholderKind, mount }, data)
     const body = document.querySelector<HTMLElement>('[data-el-id="a1"]')!
     // jsdom lays nothing out, so the page's scroll is past every top: the camera is at b, a
@@ -179,5 +183,6 @@ describe('the stage runtime of an exported website', () => {
     expect(document.querySelector<HTMLElement>('[data-el-id="b1"]')!.style.opacity).toBe('')
     // stop the frame loop, so no frame runs after this file's window is gone
     window.requestAnimationFrame = (() => 0) as never
+    for (const id of frames) clearTimeout(id)
   })
 })

@@ -252,7 +252,9 @@ export async function exportVideo(
           times: pageFrames(plan, i, opts.fps),
           // a deck's stage is drawn frame by frame under its fill-less pages (stage.ts); a
           // website page shows its first section's still (slides-stage.md, 5)
-          ...(plan.stage ? { backdrop: true } : { stage: pageShot(doc, page, 'still') }),
+          ...(plan.stage
+            ? { backdrop: true, reveal: plan.stage.reveal?.[planned.stop!] }
+            : { stage: pageShot(doc, page, 'still') }),
         }),
       )
       sessions.set(i, s)

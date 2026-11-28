@@ -344,6 +344,8 @@ export async function openPage(
      * own (`CapturedPage.backdrop`), every layer without it
      */
     backdrop?: boolean
+    /** element ids whose layers fade as the camera approaches this stop */
+    reveal?: readonly string[]
   },
 ): Promise<PageSession> {
   const clicks = opts.clicks ?? []
@@ -356,6 +358,7 @@ export async function openPage(
     opts.video,
     opts.glyphs === false ? false : scaledGlyphs() || 'moves',
     opts.strokes !== false,
+    opts.reveal,
   )
   const shot = await import('modern-screenshot')
   const { node: root, dispose } = await mountRenderedPage(

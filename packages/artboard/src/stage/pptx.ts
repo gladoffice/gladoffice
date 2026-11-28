@@ -13,7 +13,7 @@ import { stageStops } from './edit'
 import { withStageModels } from './model/pptx'
 import { withCanvasPlane } from './canvas/pptx'
 import { withFixedScene } from './fixed/pptx'
-import { staysVisible } from './reveal'
+import { revealing } from './reveal'
 import { pageShot } from './shot'
 import { withStill } from './still'
 import { stageTrack, type Track } from './track'
@@ -98,29 +98,27 @@ const REVEAL_FADE: ElementAnimation = {
  * whose stop reveals fades in first, with the slide; one with an entrance of its own keeps it
  */
 export function withRevealFades(doc: ArtboardDocument, track: Track): ArtboardDocument {
-  const revealing = new Set(track.stops.filter((s) => s.stop.reveal).map((s) => s.id))
-  if (!revealing.size) return doc
+  const stops = new Set(track.stops.filter((s) => s.stop.reveal).map((s) => s.id))
+  if (!stops.size) return doc
   const entering = (a?: ElementAnimation) => !!a && effectOf(a.effect).kind === 'entrance'
   return {
     ...doc,
-    pages: doc.pages.map((page) =>
-      !revealing.has(page.id)
-        ? page
-        : {
-            ...page,
-            elements: page.elements.map((el) =>
-              staysVisible(el) || entering(el.animation) || el.animations?.some(entering)
-                ? el
-                : {
-                    ...el,
-                    animation: REVEAL_FADE,
-                    ...(el.animation
-                      ? { animations: [el.animation, ...(el.animations ?? [])] }
-                      : {}),
-                  },
-            ),
-          },
-    ),
+    pages: doc.pages.map((page) => {
+      if (!stops.has(page.id)) return page
+      const fading = new Set(revealing(page.elements))
+      return {
+        ...page,
+        elements: page.elements.map((el) =>
+          !fading.has(el) || entering(el.animation) || el.animations?.some(entering)
+            ? el
+            : {
+                ...el,
+                animation: REVEAL_FADE,
+                ...(el.animation ? { animations: [el.animation, ...(el.animations ?? [])] } : {}),
+              },
+        ),
+      }
+    }),
   }
 }
 

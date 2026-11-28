@@ -2,9 +2,16 @@
 // The continuous stage in a video export (docs/spec/slides-stage.md, 5).
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, Page } from '../../types'
-import { createDocument, createPage, createShape } from '../../utils/factory'
+import {
+  createDocument,
+  createGroup,
+  createPage,
+  createShape,
+  createText,
+} from '../../utils/factory'
 import { frameTime, pageFrames, planVideo, videoAt } from './plan'
 import { frameScene, type PageMeta } from './scene'
+import { splitLayers } from './split'
 import { drawFrame, type Ctx2D, type DrawnPage, type Picture } from './draw'
 import { planeMatrix, stageDrive, stagePlanes } from './stage'
 
@@ -120,6 +127,41 @@ describe('the stage in a video export', () => {
     expect(alphaOf(3250)).toBe(0)
     expect(alphaOf(3950)).toBeGreaterThan(0.9)
     expect(alphaOf(4500)).toBe(1)
+  })
+
+  it("a video's zoom reveal fades a wrapped body, not the title beside it", async () => {
+    const doc = strip({ ...deck(), kind: 'video' })
+    for (const p of doc.pages) p.advanceAfter = 3000
+    const arriving = doc.pages[1]!
+    const time = { start: 0 }
+    const title = createText({ id: 'title', role: 'heading', time })
+    const body = createText({ id: 'body' })
+    const group = createGroup({ id: 'group', children: [title, body], time })
+    arriving.elements = [group]
+    doc.stage!.stops![arriving.id] = { duration: 1000, ease: 'linear', reveal: true }
+    const plan = planVideo(doc, { pages: [0, 1], perPage: 3000 })
+    expect(plan.stage!.reveal).toEqual({ 1: [body.id] })
+    const planned = plan.pages[1]!
+    const { meta: scene } = splitLayers(
+      arriving,
+      doc.width,
+      doc.height,
+      planned.timeline,
+      planned.clicks,
+      true,
+      true,
+      true,
+      plan.stage!.reveal![planned.stop!],
+    )
+    expect(scene.layers.map((l) => l.chain)).toEqual([
+      [],
+      [group.id, title.id],
+      [group.id, body.id],
+    ])
+    const planes = await stagePlanes(plan.stage!)
+    const input = (i: number) => ({ meta: i === 1 ? scene : meta })
+    const draw = frameScene(plan, 3250, input, 0, planes).find((d) => d.page === 1)!
+    expect(draw.ops.slice(1).map((op) => op.alpha)).toEqual([1, 0])
   })
 
   it('a video with a stage exports frames whose scene changes show the move', async () => {

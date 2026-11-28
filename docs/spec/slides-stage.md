@@ -1735,6 +1735,18 @@ camera's place, never by a clock.
   `title`, `heading` or `heading2`, stays visible; an element's own `reveal` (`true`: it
   reveals; `false`: it stays) overrides the default (the ops' `setElement` takes it; no UI in
   Alpha). The fill and the stage itself always show.
+  **Groups** are looked into (owner report, 2026-11-28: the website showcase templates wrap a
+  section's content in a group, and the whole section faded, heading included): a group
+  without a `reveal` of its own that holds, at any depth, an element that stays is not faded
+  as a unit; its children are judged one by one by these same rules, and the group's own
+  opacity is left as it is. A group that holds nothing that stays fades whole, as before; a
+  group's own `reveal` settles all it holds (`true`: all of it reveals; `false`: all of it
+  stays); a group that is itself a title or heading by role stays whole. One function,
+  `revealing(elements)` (`stage/reveal.ts`), names the elements that fade, and the page
+  draw (`revealPage`), the website's and deck's runtime data, the video's frames and the
+  PowerPoint fades all take them from it, so they agree. PowerPoint animates a group as
+  one shape and cannot fade part of it, so there a group that holds something that stays is
+  left whole (no fade is written for it).
 - **How much** (`revealAt(track, t, i)`, `stage/reveal.ts`, pure): with `d` the camera's
   distance to stop i in the driver's own units (`|t − i|`: the driver is the camera's place
   along its path in every kind, so in a canvas or a space it is the zoom and the distance, on
@@ -1787,10 +1799,14 @@ camera's place, never by a clock.
 - `Add camera stop here adds an empty slide framed as the map shows, one undo step` (`components/stage/canvas/Panel.test.ts`)
 - `zoom reveal hides a stop's content far from it and shows it whole at the stop; titles stay` (`reveal.test.ts`)
 - `zoom reveal measures a direct jump on the jump` (`reveal.test.ts`)
+- `zoom reveal looks into a group: what stays in it stays and the rest fades, a group without one fades whole, a group's own reveal settles it` (`reveal.test.ts`)
 - `the show draws the other boards in view at rest, revealing by the camera` (`components/show/StageShow.test.ts`)
 - `a click on another board in the show flies there and Previous comes back` (`dialogs/PresentMode.controls.test.ts`)
 - `a revealing element gets a fade entrance in PowerPoint` (`pptx.test.ts`)
 - `an exported website reveals a stop's content with the scroll` (`site/runtime.test.ts`)
+- `an exported website lists a wrapped section's revealing elements through the group` (`site/export.test.ts`)
+- `a video's zoom reveal fades a wrapped body, not the title beside it` (`export/video/stage.test.ts`)
+- `a group that holds a title is left whole by the PowerPoint reveal fade` (`pptx.test.ts`)
 - `the Zoom reveal checkbox sets the stop's reveal in one undo step` (`components/stage/stage-mode.test.ts`)
 - E2E (`e2e/web/slides-stage.spec.ts`, Chromium): `typing a slide number on a stage deck flies there`, `a canvas camera stop shows the overview and a click flies to a board`
 

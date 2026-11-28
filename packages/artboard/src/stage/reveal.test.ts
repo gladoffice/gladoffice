@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import type { CanvasElement, Page } from '../types'
-import { revealAt, revealPage, staysVisible } from './reveal'
+import { createGroup, createPage, createText } from '../utils/factory'
+import { revealAt, revealing, revealPage, staysVisible } from './reveal'
 import { jumpTrack, stageTrack } from './track'
 
 const frame = { width: 1920, height: 1080 }
@@ -53,6 +54,31 @@ describe('zoom reveal (docs/spec/slides-stage.md, 11.3)', () => {
     } as unknown as Page
     const half = revealPage(page, 0.5)
     expect(half.elements.map((e) => e.opacity)).toEqual([0.8, 0.4])
+    expect(revealPage(page, 1)).toBe(page)
+  })
+
+  it("zoom reveal looks into a group: what stays in it stays and the rest fades, a group without one fades whole, a group's own reveal settles it", () => {
+    const heading = createText({ role: 'heading', opacity: 0.8 })
+    const body = createText({ opacity: 0.6 })
+    const wrapper = createGroup({ children: [heading, body], opacity: 0.4 })
+    const nested = createGroup({ children: [wrapper], opacity: 0.7 })
+    const plain = createGroup({ children: [createText()], opacity: 0.8 })
+    const forced = createGroup({ reveal: true, children: [createText({ role: 'title' })] })
+    const kept = createGroup({ reveal: false, children: [createText()] })
+    const title = createGroup({ role: 'title', children: [createText()] })
+    const page = { ...createPage(), elements: [nested, plain, forced, kept, title] }
+
+    const half = revealPage(page, 0.5)
+    expect(half.elements[0]).toEqual({
+      ...nested,
+      children: [{ ...wrapper, children: [heading, { ...body, opacity: 0.3 }] }],
+    })
+    expect(half.elements[1]).toEqual({ ...plain, opacity: 0.4 })
+    expect(half.elements[2]).toEqual({ ...forced, opacity: 0.5 })
+    expect(half.elements[3]).toBe(kept)
+    expect(half.elements[4]).toBe(title)
+    expect(revealing([wrapper])).toEqual([body])
+    expect(revealing(page.elements)).toEqual([body, plain, forced])
     expect(revealPage(page, 1)).toBe(page)
   })
 
