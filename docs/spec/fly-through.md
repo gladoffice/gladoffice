@@ -512,6 +512,7 @@ level, a website on its pages` (`packages/templates/src/fly-through-validate.tes
     the theme's flat band and edge colours (no pixel tiles), their blocks, coins and props are
     that style's objects.
     ST1 adds Running track (`track`), Ski-jump hill (`ski-jump`), Winter forest (`snow-forest`), Alpine ridge (`alpine`) and Dirt track (`dirt-track`) in flat-cut; City street (`street`), Snowy town (`snow-town`) and Ski slope (`ski-slope`) in rounded-cartoon. Winter themes have near-white snow, cool blue shadows and appropriately dressed heroes. The edges of mirrored bands match and their bottom 12% is a solid colour.
+    ST2 adds Swimming pool (`pool`) and Beach (`beach`) in rounded-cartoon, and Gymnasium (`gym`) in flat-cut. The pool is an indoor tiled deck with bright rippled water, two-tone lane ropes, and a water-coloured gap. The gymnasium uses honey parquet and marked courts, not fitness machines or outdoor scenery. Beach pairs warm rippled sand with clear turquoise water, white surf and tide-pool gaps. Each theme has a matching hero and transparent-topped mirrored background strips. A template selects the matching theme, with at most two new templates per theme.
     Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
     open; choosing a pixel theme also sets `scale` to 6 when the fly-through has none, and items whose
     own asset is of another style fall back to the role's piece. Acceptance: `every theme's hero
@@ -998,6 +999,7 @@ Platformer (`fly-through/strip/*.test.ts`):
 - `a band ground draws its marks along each ground segment and none over a gap`
 - `setFlyThrough with a new strip theme copies its SVGs` (`agent/fly-through-ops.test.ts`)
 - `the picker lists a new theme by its name` (`components/fly-through/strip/Panel.test.ts`)
+- `setFlyThrough with the pool theme copies its SVGs` (`agent/fly-through-ops.test.ts`)
 
 ST1 ice road (`fly-through/road/landscape.test.ts`):
 
@@ -1984,8 +1986,10 @@ front pieces (1.25), with the theme's own heights and lifts. The theme's lane pi
 `near` scatter, kept off steps and gaps) stay the strip's (3.1). The three platformer
 templates are migrated to layers and keep their look (rendered before and after).
 All eight ST1 strip themes become `platformer-<id>` presets. Four additional flat-cut winter landscapes take their winter skies and layered SVGs from: `winter-forest` (`nature-winter-forest`), `alpine-ridge` (`nature-alpine-ridge`), `ski-jump` (`nature-ski-jump`) and `snowy-village` (`buildings-snowy-village`). The existing Snow mountains preset stays unchanged.
+ST2 adds automatic `platformer-pool`, `platformer-gym` and `platformer-beach` presets and uses the existing landscape recipe for three flat-cut sets: `swimming-pool` (`buildings-swimming-pool`), `gymnasium` (`buildings-gymnasium`), and `beach` (`nature-beach`). Each landscape draws only its own three bands at the existing depths and has its own sky. Existing presets are unchanged.
 Acceptance (`fly-through/layers/presets.test.ts`): `a platformer theme's preset draws its old
-layers at their old factors`, `every preset's assets exist in the library and share one style`.
+layers at their old factors`, `every preset's assets exist in the library and share one style`, and
+`the swimming-pool, gymnasium and beach presets draw only their set's layers`.
 
 ### 12.5 The editor (Fly-through mode)
 
