@@ -28,13 +28,26 @@ function segments(text: string): { text: string; upright: boolean }[] {
 /** how a piece is set: on a horizontal line, upright in a column, or on its side in a column (turned a quarter clockwise) */
 type Setting = 'line' | 'upright' | 'sideways'
 /** paints a piece in its run's style (font set already) at (x, y) as fillText takes them; `along`: its length */
-type Paint = (text: string, x: number, y: number, style: RunStyle, along: number, set: Setting) => void
+type Paint = (
+  text: string,
+  x: number,
+  y: number,
+  style: RunStyle,
+  along: number,
+  set: Setting,
+) => void
 
 /**
  * lays the runs out and paints each piece where it goes, in its own font. Vertical text: each
  * line is a column as wide as 1.25 times the largest size in it, the columns from the right
  */
-function layout(c: CanvasRenderingContext2D, spec: TextSpec, runs: readonly Run[], vertical: boolean, paint: Paint): void {
+function layout(
+  c: CanvasRenderingContext2D,
+  spec: TextSpec,
+  runs: readonly Run[],
+  vertical: boolean,
+  paint: Paint,
+): void {
   const fallback = baseStyle(spec)
   if (!vertical) {
     c.textAlign = 'left'
@@ -79,9 +92,16 @@ function layout(c: CanvasRenderingContext2D, spec: TextSpec, runs: readonly Run[
  * an underline's rectangle: below the baseline of a line; in a column down its left side
  * (a sideways piece is drawn turned, centred on y = 0, so its left is below it)
  */
-function underlineRect(x: number, y: number, style: RunStyle, along: number, set: Setting): [number, number, number, number] {
+function underlineRect(
+  x: number,
+  y: number,
+  style: RunStyle,
+  along: number,
+  set: Setting,
+): [number, number, number, number] {
   const u = underline(style.size)
-  if (set === 'upright') return [x - style.size / 2 - u.offset - u.thickness, y - style.size / 2, u.thickness, along]
+  if (set === 'upright')
+    return [x - style.size / 2 - u.offset - u.thickness, y - style.size / 2, u.thickness, along]
   return [x, y + (set === 'sideways' ? style.size / 2 : 0) + u.offset, along, u.thickness]
 }
 
@@ -92,7 +112,12 @@ function rgba(hex: string, opacity: number): string {
 }
 
 /** draws the text with its orientation, stroke and shadow onto `out` (the layer's canvas) */
-export function drawText(out: CanvasRenderingContext2D, spec: TextSpec, runs: readonly Run[], extra: TextExtra): void {
+export function drawText(
+  out: CanvasRenderingContext2D,
+  spec: TextSpec,
+  runs: readonly Run[],
+  extra: TextExtra,
+): void {
   const sheet = document.createElement('canvas')
   sheet.width = out.canvas.width
   sheet.height = out.canvas.height
@@ -113,10 +138,12 @@ export function drawText(out: CanvasRenderingContext2D, spec: TextSpec, runs: re
     if (style.underline) c.fillRect(...underlineRect(x, y, style, along, set))
   })
   if (extra.shadow) {
+    // Canvas shadow offsets and blur are measured in picture pixels.
+    const { a, b, c, d } = out.getTransform()
     out.shadowColor = rgba(extra.shadowColor, extra.shadowOpacity)
-    out.shadowBlur = extra.shadowBlur
-    out.shadowOffsetX = extra.shadowX
-    out.shadowOffsetY = extra.shadowY
+    out.shadowBlur = extra.shadowBlur * Math.sqrt(Math.abs(a * d - b * c))
+    out.shadowOffsetX = a * extra.shadowX + c * extra.shadowY
+    out.shadowOffsetY = b * extra.shadowX + d * extra.shadowY
   }
   out.drawImage(sheet, 0, 0)
 }
