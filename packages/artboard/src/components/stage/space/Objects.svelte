@@ -26,11 +26,23 @@
   const heading = $props.id()
   const MAX_OBJECTS = 24
   const MAX_GLB_CHARS = 30 * 1024 * 1024
+  /** the bodies with a button of their own */
   const BODIES = [
     ['earth', 'Earth|3D space', 'Add Earth|3D space'],
     ['moon', 'Moon|3D space', 'Add Moon|3D space'],
     ['sun', 'Sun|3D space', 'Add Sun|3D space'],
   ] as const
+  /** the other planets, in the Add planet menu */
+  const PLANETS = [
+    ['mercury', 'Mercury|3D space'],
+    ['venus', 'Venus|3D space'],
+    ['mars', 'Mars|3D space'],
+    ['jupiter', 'Jupiter|3D space'],
+    ['saturn', 'Saturn|3D space'],
+    ['uranus', 'Uranus|3D space'],
+    ['neptune', 'Neptune|3D space'],
+  ] as const
+  const NAMES: readonly (readonly [string, MessageKey, ...unknown[]])[] = [...BODIES, ...PLANETS]
   const POSITION = ['X|3D space', 'Y|3D space', 'Z|3D space'] as const
   const TURN = ['Turn X|3D space', 'Turn Y|3D space', 'Turn Z|3D space'] as const
   const MOTIONS: [StageMotion, MessageKey][] = [
@@ -170,7 +182,7 @@
 <section aria-labelledby={heading}>
   <h3 id={heading}>{t('Objects|3D space')}</h3>
   {#each objects as object (object.id)}
-    {@const bodyName = BODIES.find(([body]) => body === object.body)?.[1]}
+    {@const bodyName = NAMES.find(([body]) => body === object.body)?.[1]}
     <div class="object-row">
       <button
         type="button"
@@ -244,6 +256,24 @@
         {t(label)}
       </button>
     {/each}
+    <select
+      class="artboard-select add-planet"
+      aria-label={t('Add planet|3D space')}
+      disabled={!canAdd}
+      value=""
+      onchange={(e) => {
+        const body = e.currentTarget.value
+        e.currentTarget.value = ''
+        if (body) addObject({ body })
+      }}
+    >
+      <option value="" disabled>{t('Add planet|3D space')}</option>
+      {#each PLANETS as [body, label] (body)}
+        <option value={body} disabled={objects.some((object) => object.body === body)}>
+          {t(label)}
+        </option>
+      {/each}
+    </select>
   </div>
 </section>
 
@@ -273,6 +303,11 @@
     text-align: start;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .add-planet {
+    align-self: flex-start;
+    width: auto;
+    cursor: pointer;
   }
   .add-row,
   .motions :global(.segmented) {

@@ -113,6 +113,7 @@ export function sanitizeSpace(
         pose,
         poses: poses && Object.keys(poses).length ? poses : undefined,
         spin: ranged(v.spin, -TURN_LIMIT, TURN_LIMIT),
+        orbit: v.orbit === true || undefined,
       }),
     )
     objectIds.add(v.id)

@@ -4006,14 +4006,24 @@
             "properties": {
               "body": {
                 "enum": [
+                  "sun",
+                  "mercury",
+                  "venus",
                   "earth",
                   "moon",
-                  "sun"
+                  "mars",
+                  "jupiter",
+                  "saturn",
+                  "uranus",
+                  "neptune"
                 ],
                 "type": "string"
               },
               "name": {
                 "type": "string"
+              },
+              "orbit": {
+                "type": "boolean"
               },
               "pose": {
                 "properties": {

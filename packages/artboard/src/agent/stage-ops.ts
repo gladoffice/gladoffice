@@ -151,11 +151,26 @@ const spin = z
   .describe('degrees per second about its own Y')
 const spaceObject = z
   .object({
-    body: z.enum(['earth', 'moon', 'sun']).optional().describe('a built-in body, one of each'),
+    body: z
+      .enum([
+        'sun',
+        'mercury',
+        'venus',
+        'earth',
+        'moon',
+        'mars',
+        'jupiter',
+        'saturn',
+        'uranus',
+        'neptune',
+      ])
+      .optional()
+      .describe('a built-in body, one of each; the Sun lights the others'),
     src: z.string().optional().describe('a self-contained GLB data URL'),
     name,
     pose: spacePose,
     spin,
+    orbit: z.boolean().optional().describe('a body: draw its orbit about the Sun'),
   })
   .refine(({ body, src }) => (body === undefined) !== (src === undefined), {
     message: 'give exactly one of body or src',
@@ -667,13 +682,14 @@ function describeStage(stage: Stage, stops: { id: string }[]) {
           show: stage.show,
           follow: stage.follow,
           environment: stage.environment,
-          objects: stage.objects?.map(({ id, body, name, pose, poses, spin, src }) => ({
+          objects: stage.objects?.map(({ id, body, name, pose, poses, spin, orbit, src }) => ({
             id,
             body,
             name,
             pose,
             poses,
             spin,
+            orbit,
             ...(src
               ? { src: `${Math.round(((src.length - src.indexOf(',') - 1) * 0.75) / 1024)} KB` }
               : {}),
@@ -724,6 +740,7 @@ Recipes:
 - Depth road: setStage {kind:"road", theme:"neon"}; use theme:"snow" with foreground:"skis" for skiing or theme:"circuit" with foreground:"car" for racing. Per slide setStageStop {stop, bend: -0.4, rise: 300} to curve and raise the road, gap for a longer flight. Each slide flies in as a billboard on the road.
 - For 3D space, start with setStage {kind:"space"}. Per slide use setStageStop {stop, board:{at:[x,y,z], turn:[0,ry,0]}} to place its board in the world. A stop without a board stands 3000 units ahead of the previous one, turned as it is. The camera frames each board at rest unless the stop has a view {eye, target, fov}. Keep boards a few thousand units apart and turn them to make the flight curve.
 - For a globe flight, setStage {kind:"space", environment:{sky:"space", stars:0.6}} and addStageItem {object:{body:"earth", pose:{at:[0,0,-6000], scale:4}}}. Per slide use setStageStop {stop, city:"Paris"} to fly over the globe. Use addStageItem {object:{body:"moon", pose:{at:[9000,1500,-14000], scale:1.2}}} and a stop with view {eye, target} to fly to the Moon.
+- For a solar system, add a body:"sun" (it lights the others from where it stands) and the planets (mercury, venus, earth, mars, jupiter, saturn, uranus, neptune) with orbit:true, placed around the Sun at varied angles; tilt each with pose.turn [0,0,degrees] and give it a slow spin. Frame each planet with a stop's view {eye, target}.
 - Canvas: setStage {kind:"canvas", depth:{tilt:10}}; per slide setStageStop {stop, board:{x, y, rotation, scale}} to place its board on the plane (units: 1 = 1 px of a 1080 px high slide; a board of scale 1 is the slide's size; a stop without a board lies 1350 below the previous one); addStageItem {element:{type:"shape", x, y, width, height, fill}, lift: 200} for decorations between the boards. The camera pans, zooms and turns to frame each board.
 On a website give page (the page whose sections are the stops). design read shows the stage's kind, theme or environment, objects, and stops with their items, boards or views.`
 

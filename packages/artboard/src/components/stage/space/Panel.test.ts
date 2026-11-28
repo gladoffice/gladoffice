@@ -158,6 +158,27 @@ describe('3D space panel', () => {
     expect(editor.past.length).toBe(past + 2)
   })
 
+  it('the Add planet menu adds a planet once, named in the object list', async () => {
+    const { getByRole } = panel()
+    const select = getByRole('combobox', { name: 'Add planet' }) as HTMLSelectElement
+    expect([...select.options].map((o) => o.text)).toEqual([
+      'Add planet',
+      'Mercury',
+      'Venus',
+      'Mars',
+      'Jupiter',
+      'Saturn',
+      'Uranus',
+      'Neptune',
+    ])
+    await fireEvent.change(select, { target: { value: 'saturn' } })
+    expect(space().objects?.map((o) => o.body)).toEqual(['saturn'])
+    expect(select.value).toBe('')
+    expect(getByRole('button', { name: 'Saturn' })).toBeTruthy()
+    const saturn = [...select.options].find((o) => o.value === 'saturn')!
+    expect(saturn.disabled).toBe(true)
+  })
+
   it('the scenery select sets the theme', async () => {
     const { getByRole } = panel()
     const select = getByRole('combobox', { name: 'Scenery' }) as HTMLSelectElement

@@ -114,6 +114,19 @@ describe('space stages in the reader', () => {
     expect(unbound.objects![0]!.poses).toHaveProperty('gone', pose)
   })
 
+  it("sanitizeSpace keeps an object's orbit flag", () => {
+    const pose = { at: [0, 0, 0] }
+    const stage = sanitizeStage({
+      kind: 'space',
+      objects: [
+        { id: 'mars', body: 'mars', pose, orbit: true },
+        { id: 'venus', body: 'venus', pose, orbit: 'yes' },
+        { id: 'sun', body: 'sun', pose, orbit: false },
+      ],
+    }) as SpaceStage
+    expect(stage.objects!.map((o) => o.orbit)).toEqual([true, undefined, undefined])
+  })
+
   it('omits empty space fields, keeps null fog and caps clouds and objects', () => {
     expect(
       sanitizeStage({ kind: 'space', objects: [], environment: { fog: { near: 20, far: 10 } } }),

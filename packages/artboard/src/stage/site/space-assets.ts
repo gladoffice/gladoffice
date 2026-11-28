@@ -34,7 +34,7 @@ export async function spaceAssets(
         assets[name] = file
       }
     } catch {
-      // not reachable (the CLI without our origin): the body draws without its map
+      // not reachable: the body draws without its map (the CLI's page inlines the maps)
     }
   }
   return Object.keys(assets).length ? assets : undefined

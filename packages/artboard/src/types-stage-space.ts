@@ -35,7 +35,18 @@ export interface SpaceGlobeStop {
 }
 
 /** the built-in bodies (9.5); an unknown one is kept and drawn as nothing */
-export type SpaceBody = 'earth' | 'moon' | 'sun' | (string & {})
+export type SpaceBody =
+  | 'sun'
+  | 'mercury'
+  | 'venus'
+  | 'earth'
+  | 'moon'
+  | 'mars'
+  | 'jupiter'
+  | 'saturn'
+  | 'uranus'
+  | 'neptune'
+  | (string & {})
 
 export interface SpaceObject {
   id: string
@@ -52,6 +63,8 @@ export interface SpaceObject {
   poses?: Record<string, SpacePose & { motion?: string }>
   /** degrees a second about its own y; absent 0 */
   spin?: number
+  /** a body: draw its orbit about the stage's Sun; absent false */
+  orbit?: boolean
 }
 
 export interface SpaceClouds {

@@ -2,30 +2,36 @@
 /**
  * The space's environment and built-in bodies in WebGL (docs/spec/slides-stage.md, 9.4 and
  * 9.5): a sky dome, a seeded star sphere and cloud volumes that ride with or stand around the
- * camera, three's linear fog, and the Earth, Moon and Sun. Every picture is procedural except
- * the bodies' maps, which the host gives as addresses on our own origin (`BodyMaps`). three.js:
- * loaded with `./webgl` only.
+ * camera, three's linear fog, and the bodies: the Sun, the planets (Saturn and Uranus with
+ * rings) and the Moon. Every picture is procedural except the bodies' maps, which the host
+ * gives as addresses on our own origin (`BodyMaps`). three.js: loaded with `./webgl` only.
  */
 import {
   AdditiveBlending,
   BackSide,
   CanvasTexture,
   Color,
+  DataTexture,
+  DoubleSide,
   Fog,
   Group,
+  LinearFilter,
+  LinearMipmapLinearFilter,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
   Points,
   PointsMaterial,
   BufferGeometry,
   Float32BufferAttribute,
+  RGBAFormat,
+  RingGeometry,
   ShaderMaterial,
   SphereGeometry,
   Sprite,
   SpriteMaterial,
   SRGBColorSpace,
   TextureLoader,
+  Vector3,
   type Camera,
   type Object3D,
   type Scene,
@@ -33,6 +39,7 @@ import {
 } from 'three'
 import { mulberry32 } from '../../animation/random'
 import type { SpaceEnvironment, SpaceStage, Vec3 } from '../../types-stage'
+import { paintBody } from './bodies/procedural'
 
 /** a body's maps by name (`earth`, `earth-light`, `earth-night`, `moon`), our own addresses */
 export type BodyMaps = Readonly<Record<string, string>>
@@ -232,8 +239,17 @@ export function addScenery(
   }
 }
 
-/** an Earth's thin atmosphere: a rim of light on a slightly larger sphere */
-function atmosphere(): Mesh {
+/** the Sun's place in the world, for the shaders that light or shadow by it (9.5) */
+export type SunUniform = { value: Vector3 }
+
+/** the world-space varyings the body shaders share: the fragment, the body's centre, radius and axis */
+const WORLD_VARYINGS = 'varying vec3 vWP; varying vec3 vC; varying float vR; varying vec3 vAxis;'
+const WORLD_VERTEX =
+  'vWP = (modelMatrix * vec4(position, 1.0)).xyz; vC = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;' +
+  ' vR = length(modelMatrix[0].xyz); vAxis = normalize(modelMatrix[1].xyz);'
+
+/** a planet's thin atmosphere: a rim of light on a slightly larger sphere, on its day side */
+function atmosphere(color: string, strength: number, sun: SunUniform): Mesh {
   return new Mesh(
     new SphereGeometry(1.08, 48, 24),
     new ShaderMaterial({
@@ -241,24 +257,208 @@ function atmosphere(): Mesh {
       transparent: true,
       depthWrite: false,
       blending: AdditiveBlending,
+      uniforms: { uSun: sun, tint: { value: new Color(color).multiplyScalar(strength) } },
       vertexShader:
-        'varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 p = modelViewMatrix * vec4(position, 1.0); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }',
+        WORLD_VARYINGS +
+        ' varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 p = modelViewMatrix * vec4(position, 1.0); vV = normalize(-p.xyz); ' +
+        WORLD_VERTEX +
+        ' gl_Position = projectionMatrix * p; }',
       fragmentShader:
-        // brightest at the planet's limb, fading out to the shell's own edge
-        'varying vec3 vN; varying vec3 vV; void main(){ float f = pow(abs(dot(vN, vV)), 1.5); gl_FragColor = vec4(0.35, 0.6, 1.0, 1.0) * f * 1.6; }',
+        // brightest at the planet's limb, fading out to the shell's own edge, dark at night
+        'uniform vec3 uSun; uniform vec3 tint; ' +
+        WORLD_VARYINGS +
+        ' varying vec3 vN; varying vec3 vV; void main(){ float f = pow(abs(dot(vN, vV)), 1.5);' +
+        ' float day = smoothstep(-0.3, 0.4, dot(normalize(vWP - vC), normalize(uSun - vWP)));' +
+        ' gl_FragColor = vec4(tint * f * day, 1.0); }',
     }),
   )
 }
 
 /**
+ * The rings' radial profile in body radii: their opacity (x) and brightness (y). Saturn's C,
+ * B and A rings with the Cassini division and the Encke gap; Uranus's narrow dark rings.
+ */
+const RING_PROFILE = `
+float bump(float r, float at, float w) { float d = (r - at) / w; return exp(-d * d); }
+vec2 ringProfile(float r, float uranus) {
+  if (uranus > 0.5) {
+    float a = 0.18 * (bump(r, 1.637, 0.004) + bump(r, 1.652, 0.004) + bump(r, 1.666, 0.004))
+      + 0.22 * (bump(r, 1.750, 0.005) + bump(r, 1.786, 0.005)) + 0.15 * bump(r, 1.834, 0.004)
+      + 0.2 * (bump(r, 1.863, 0.004) + bump(r, 1.900, 0.005)) + 0.5 * bump(r, 2.003, 0.009);
+    return vec2(min(a, 0.6), 0.5);
+  }
+  float a = 0.0;
+  float b = 0.0;
+  if (r < 1.53) { a = 0.08 + 0.1 * smoothstep(1.24, 1.53, r); b = 0.45; }
+  else if (r < 1.95) { a = 0.78 + 0.17 * sin((r - 1.53) * 15.0); b = 1.0; }
+  else if (r < 2.03) { a = 0.07; b = 0.5; }
+  else { a = 0.52 - 0.6 * bump(r, 2.214, 0.004); b = 0.82; }
+  a *= (0.86 + 0.14 * sin(r * 431.0) * sin(r * 97.0)) * smoothstep(1.23, 1.26, r) * (1.0 - smoothstep(2.25, 2.27, r));
+  return vec2(clamp(a, 0.0, 1.0), b);
+}`
+
+/** a ring system in the body's equator (local y = 0), lit by the Sun and shadowed by the body */
+function rings(kind: 'saturn' | 'uranus', sun: SunUniform): Mesh {
+  const uranus = kind === 'uranus'
+  const geometry = new RingGeometry(uranus ? 1.6 : 1.22, uranus ? 2.05 : 2.28, 192, 1)
+  geometry.rotateX(-Math.PI / 2)
+  const mesh = new Mesh(
+    geometry,
+    new ShaderMaterial({
+      side: DoubleSide,
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        uSun: sun,
+        uranus: { value: uranus ? 1 : 0 },
+        tint: { value: new Color(uranus ? '#9aa3a8' : '#eedcb8') },
+        shade: { value: new Color(uranus ? '#5a5e62' : '#8d8478') },
+      },
+      vertexShader:
+        WORLD_VARYINGS +
+        ' varying float vLocalR; void main(){ vLocalR = length(position.xz); ' +
+        WORLD_VERTEX +
+        ' gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader:
+        'uniform vec3 uSun; uniform float uranus; uniform vec3 tint; uniform vec3 shade; ' +
+        WORLD_VARYINGS +
+        ' varying float vLocalR;' +
+        RING_PROFILE +
+        ' void main(){ vec2 p = ringProfile(vLocalR, uranus); if (p.x < 0.004) discard;' +
+        ' vec3 L = normalize(uSun - vWP); vec3 V = normalize(cameraPosition - vWP);' +
+        ' float ln = dot(vAxis, L); float vn = dot(vAxis, V);' +
+        // the unlit face lets less light through; a low Sun lights the rings less
+        ' float lit = (ln * vn > 0.0 ? 1.0 : 0.35) * (0.35 + 0.65 * sqrt(abs(ln)));' +
+        // the body's shadow: the ray to the Sun passes within its radius
+        ' vec3 toC = vC - vWP; float tc = dot(toC, L); float d = length(toC - L * tc);' +
+        ' float lightness = tc > 0.0 ? smoothstep(vR * 0.97, vR * 1.03, d) : 1.0;' +
+        ' vec3 c = mix(shade, tint, p.y) * (0.02 + 0.9 * lit * lightness);' +
+        ' gl_FragColor = vec4(c, p.x);' +
+        '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
+    }),
+  )
+  mesh.name = 'rings'
+  return mesh
+}
+
+/** the rings' shadow on the body: its lit colour darkened where the ray to the Sun crosses them */
+function shadowedByRings(
+  material: MeshStandardMaterial,
+  kind: 'saturn' | 'uranus',
+  sun: SunUniform,
+) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uSun = sun
+    shader.uniforms.uranus = { value: kind === 'uranus' ? 1 : 0 }
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${WORLD_VARYINGS}`)
+      .replace('#include <project_vertex>', `#include <project_vertex>\n${WORLD_VERTEX}`)
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>\nuniform vec3 uSun; uniform float uranus;\n${WORLD_VARYINGS}\n${RING_PROFILE}`,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        'vec3 sL = normalize(uSun - vWP); float sd = dot(sL, vAxis);' +
+          ' if (abs(sd) > 1e-4) { float st = dot(vC - vWP, vAxis) / sd;' +
+          ' if (st > 0.0) outgoingLight *= 1.0 - 0.85 * ringProfile(length(vWP + sL * st - vC) / vR, uranus).x; }\n' +
+          '#include <opaque_fragment>',
+      )
+  }
+  material.customProgramCacheKey = () => `rings-${kind}`
+}
+
+/** the planets: a colour without a map, an atmosphere rim and rings */
+const PLANETS: Record<
+  string,
+  { color: string; tint?: string; rim?: [string, number]; rings?: 'saturn' | 'uranus' }
+> = {
+  mercury: { color: '#8f8a84', tint: '#f4eee6' },
+  venus: { color: '#e6d3a4', rim: ['#ffe9b8', 0.9] },
+  mars: { color: '#b5623d', rim: ['#ffb08a', 0.35] },
+  jupiter: { color: '#c9a77e', rim: ['#ffe8c8', 0.25] },
+  saturn: { color: '#d8c08c', rim: ['#ffeccc', 0.2], rings: 'saturn' },
+  uranus: { color: '#a3d6de', rim: ['#c4f3ff', 0.8], rings: 'uranus' },
+  neptune: { color: '#4a72d4', rim: ['#86acff', 0.9] },
+}
+
+/** a procedural planet's picture (`./bodies/procedural`), as a texture with mipmaps */
+function paintedMap(body: string, light: boolean, seed: number): Texture | null {
+  const w = light ? 512 : 1024
+  const data = paintBody(body, w, w / 2, seed)
+  if (!data) return null
+  const texture = new DataTexture(data, w, w / 2, RGBAFormat)
+  // row 0 is the north pole, which three's sphere puts at the top of the picture
+  texture.flipY = true
+  texture.colorSpace = SRGBColorSpace
+  texture.magFilter = LinearFilter
+  texture.minFilter = LinearMipmapLinearFilter
+  texture.generateMipmaps = true
+  texture.anisotropy = 4
+  texture.needsUpdate = true
+  return texture
+}
+
+/** the Sun's face: a warm disc, darker and redder towards the limb, a faint granulation */
+function sunSurface(): ShaderMaterial {
+  return new ShaderMaterial({
+    fog: false,
+    vertexShader:
+      'varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vP = position; vN = normalize(normalMatrix * normal); vec4 p = modelViewMatrix * vec4(position, 1.0); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }',
+    fragmentShader:
+      'varying vec3 vN; varying vec3 vV; varying vec3 vP;' +
+      ' float h(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }' +
+      ' float n(vec3 p){ vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);' +
+      ' return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y),' +
+      ' mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z); }' +
+      ' void main(){ float mu = clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0);' +
+      ' float limb = 0.3 + 0.7 * pow(mu, 0.6);' +
+      ' float g = n(vP * 38.0) * 0.6 + n(vP * 90.0) * 0.4;' +
+      ' vec3 c = mix(vec3(1.0, 0.3, 0.03), vec3(1.0, 0.82, 0.45), pow(mu, 0.5)) * limb * (0.86 + 0.28 * g) * 1.4;' +
+      ' gl_FragColor = vec4(c, 1.0);' +
+      '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
+  })
+}
+
+/**
+ * The Sun's glow: a large shell lit by how near each sight line passes the Sun's centre, so the
+ * glow stays round wherever the Sun is in the frame (a sprite would lean in a wide view)
+ */
+function corona(): Mesh {
+  const mesh = new Mesh(
+    new SphereGeometry(6, 48, 24),
+    new ShaderMaterial({
+      side: BackSide,
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+      fog: false,
+      vertexShader:
+        'varying vec3 vP; varying vec3 vC; varying float vR; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.0); vP = p.xyz;' +
+        ' vC = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; vR = length(modelMatrix[0].xyz); gl_Position = projectionMatrix * p; }',
+      fragmentShader:
+        'varying vec3 vP; varying vec3 vC; varying float vR; void main(){ vec3 d = normalize(vP);' +
+        ' float b = length(vC - d * dot(vC, d)) / vR; float x = max(b - 1.0, 0.0);' +
+        ' float g = (0.45 * exp(-x * 2.2) + 0.2 * exp(-x * 0.8)) * smoothstep(6.0, 4.2, b);' +
+        ' gl_FragColor = vec4(vec3(1.0, 0.6, 0.22) * g, 1.0); }',
+    }),
+  )
+  mesh.renderOrder = 1
+  return mesh
+}
+
+/**
  * A built-in body as a unit sphere (radius 1, its north pole +y, longitude 0 at +x and 90° E
- * at −z, as three's sphere maps an equirectangular picture), or null for an unknown one
+ * at −z, as three's sphere maps an equirectangular picture), or null for an unknown one.
+ * `sun` is the Sun's place the atmosphere and ring shaders light by.
  */
 export async function bodyObject(
   body: string,
   maps: BodyMaps,
-  opts: { light: boolean; doc: Document },
+  opts: { light: boolean; doc: Document; sun?: SunUniform; seed?: number },
 ): Promise<Object3D | null> {
+  const sun = opts.sun ?? { value: new Vector3(-1e7, 1e7, 1e7) }
   const loader = new TextureLoader()
   // loaded before the first draw, so a still never shows a body without its map
   const load = async (name: string) => {
@@ -280,20 +480,37 @@ export async function bodyObject(
   if (body === 'earth') {
     const group = new Group()
     const night = opts.light ? null : map('earth-night')
-    group.add(
-      new Mesh(
-        sphere,
-        new MeshStandardMaterial({
-          map: map(opts.light ? 'earth-light' : 'earth'),
-          roughness: 0.85,
-          metalness: 0,
-          ...(night
-            ? { emissiveMap: night, emissive: new Color('#ffcf8a'), emissiveIntensity: 0.35 }
-            : {}),
-        }),
-      ),
-      atmosphere(),
+    const globe = new Mesh(
+      sphere,
+      new MeshStandardMaterial({
+        map: map(opts.light ? 'earth-light' : 'earth'),
+        roughness: 0.85,
+        metalness: 0,
+        ...(night
+          ? { emissiveMap: night, emissive: new Color('#ffcf8a'), emissiveIntensity: 0.35 }
+          : {}),
+      }),
     )
+    globe.name = 'globe'
+    group.add(globe, atmosphere('#5999ff', 1.6, sun))
+    return group
+  }
+  const planet = PLANETS[body]
+  if (planet) {
+    const group = new Group()
+    const texture = map(body) ?? paintedMap(body, opts.light, opts.seed ?? 1)
+    const material = new MeshStandardMaterial({
+      map: texture,
+      color: texture ? (planet.tint ?? 0xffffff) : planet.color,
+      roughness: 1,
+      metalness: 0,
+    })
+    if (planet.rings) shadowedByRings(material, planet.rings, sun)
+    const globe = new Mesh(sphere, material)
+    globe.name = 'globe'
+    group.add(globe)
+    if (planet.rim) group.add(atmosphere(planet.rim[0], planet.rim[1], sun))
+    if (planet.rings) group.add(rings(planet.rings, sun))
     return group
   }
   if (body === 'moon')
@@ -307,18 +524,7 @@ export async function bodyObject(
     )
   if (body === 'sun') {
     const group = new Group()
-    group.add(new Mesh(sphere, new MeshBasicMaterial({ color: '#fff1c2', fog: false })))
-    const glow = new Sprite(
-      new SpriteMaterial({
-        map: blob(opts.doc, 'rgba(255,214,140,0.9)', 'rgba(255,170,60,0)', false, 1),
-        transparent: true,
-        depthWrite: false,
-        blending: AdditiveBlending,
-        fog: false,
-      }),
-    )
-    glow.scale.set(5, 5, 1)
-    group.add(glow)
+    group.add(new Mesh(sphere, sunSurface()), corona())
     group.userData.sun = true
     return group
   }
