@@ -417,6 +417,13 @@ Tests (`apps/docs/tests/table-row-split-merged.test.ts`):
 - `a merged cell line below its first row does not lengthen that row`
 - `a split row opening a vMerge group ends at its own bottom; the group runs on`
 
+- **A merged cell over exact rows is clipped.** When every row a merged (vMerge) cell spans
+  has an exact height (`w:hRule="exact"`), the cell's text is clipped to the rows' summed
+  height, as a single cell in an exact row is; the rows keep their heights instead of
+  growing to the text (`tdf128959`: three exact 17 pt rows hold three lines of a numbered
+  paragraph, the fourth line is cut, and the table splits between its second and third row
+  like Word). Test (`packages/docs-core/tests/cell-clip.test.ts`):
+  `a merged cell over exact rows clips at their summed height`.
 - **Merged cells are measured at their own span.** On the canvas a merged cell's `rowspan`
   grows by the page-gap rows and repeated header rows drawn inside its span, so it still
   ends at its last row. While the pagination measures, those rows are hidden; the merged
