@@ -27,7 +27,7 @@
     },
     {
       "label": "المواصفة",
-      "value": "نسخة أولية من الوصف المنشور للتنسيق: [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
+      "value": "وصف منشور للتنسيق الذي أصبح مستقرًا بدءًا من إصدار Alpha (تقتصر التغييرات على إضافات تحافظ على التوافق، وتُفتح الملفات التي أُنشئت بإصدار فرعي أحدث للقراءة فقط في إصدارات GladOffice الأقدم): [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
     }
   ],
   "sections": [

@@ -32,12 +32,13 @@
     },
     {
       "label": "Specification",
-      "value": "A JSON Schema at [gladoffice.com/schema/glad.json](/schema/glad.json), and a public format description, in preview: [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)",
+      "value": "A JSON Schema at [gladoffice.com/schema/glad.json](/schema/glad.json), and a public format description, stable from the Alpha release on (changes are additive and compatible; a newer minor opens read-only): [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)",
       "src": [
         "docs/spec/architecture.md › Site metadata (The .glad JSON Schema)",
         "apps/web/public/agents.md",
         "docs/format/glad.md",
-        "apps/web/tests/format-docs.test.ts"
+        "apps/web/tests/format-docs.test.ts",
+        "docs/format/README.md › Status: compatible from Alpha on"
       ]
     }
   ],

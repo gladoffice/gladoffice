@@ -27,7 +27,7 @@
     },
     {
       "label": "规范",
-      "value": "JSON Schema：[gladoffice.com/schema/glad.json](/schema/glad.json)；公开格式说明（预览版）：[docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
+      "value": "JSON Schema：[gladoffice.com/schema/glad.json](/schema/glad.json)，公开格式说明（格式自Alpha版本起保持稳定，后续变更仅作增补并保持兼容，使用较新的次版本创建的文件在旧版GladOffice中会以只读方式打开）：[docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "sections": [

@@ -27,7 +27,7 @@
     },
     {
       "label": "Spesifikasi",
-      "value": "Deskripsi format yang tersedia untuk umum dalam versi pratinjau: [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
+      "value": "Deskripsi format yang tersedia untuk umum, stabil sejak rilis Alpha (perubahan terbatas pada penambahan yang menjaga kompatibilitas dan file yang dibuat dengan versi minor yang lebih baru dibuka dalam mode baca saja di GladOffice versi lama): [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
     }
   ],
   "sections": [

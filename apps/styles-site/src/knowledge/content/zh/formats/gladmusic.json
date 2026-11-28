@@ -27,7 +27,7 @@
     },
     {
       "label": "规范",
-      "value": "公开格式说明（预览版）：[docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
+      "value": "公开格式说明（格式自Alpha版本起保持稳定，后续变更仅作增补并保持兼容，使用较新的次版本创建的文件在旧版GladOffice中会以只读方式打开）：[docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
     }
   ],
   "sections": [

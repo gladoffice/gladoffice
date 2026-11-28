@@ -27,7 +27,7 @@
     },
     {
       "label": "Specificatie",
-      "value": "Een JSON-schema op [gladoffice.com/schema/glad.json](/schema/glad.json) en een openbare, voorlopige beschrijving van het bestandsformaat: [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
+      "value": "Een JSON-schema op [gladoffice.com/schema/glad.json](/schema/glad.json) en een openbare beschrijving van het bestandsformaat, dat vanaf de Alpha-release stabiel is (wijzigingen beperken zich tot compatibele toevoegingen, en bestanden die met een nieuwere minorversie zijn gemaakt, worden in oudere versies van GladOffice alleen-lezen geopend): [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "sections": [

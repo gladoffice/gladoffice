@@ -27,7 +27,7 @@
     },
     {
       "label": "विनिर्देश",
-      "value": "फ़ॉर्मैट का सार्वजनिक विवरण (पूर्वावलोकन): [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+      "value": "Alpha रिलीज़ से स्थिर फ़ॉर्मैट का सार्वजनिक विवरण (बदलाव संगतता बनाए रखते हुए सिर्फ़ नई चीज़ें जोड़ते हैं और नए माइनर संस्करण में बनी फ़ाइल GladOffice के पुराने संस्करण में सिर्फ़ पढ़ने के लिए खुलती है): [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
     }
   ],
   "sections": [

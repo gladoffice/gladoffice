@@ -27,7 +27,7 @@
     },
     {
       "label": "Đặc tả",
-      "value": "Bản xem trước của tài liệu công khai mô tả định dạng: [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
+      "value": "Bản mô tả công khai về định dạng ổn định kể từ bản Alpha (các thay đổi chỉ mở rộng định dạng và vẫn giữ tính tương thích, còn tệp được tạo bằng phiên bản phụ mới hơn sẽ mở ở chế độ chỉ đọc trong các bản GladOffice cũ hơn): [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
     }
   ],
   "sections": [
