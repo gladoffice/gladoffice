@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import { Joined, type TermData } from './joined'
+import { Stager, toIndexed, type StagedWords } from './stage'
+import type { TemplateMeta } from '../types'
+
+const metas = [
+  ['a', 'Birthday Party', ['birthday', 'party'], '生日派对'],
+  ['b', 'Bird Watching', ['birds', 'nature'], '观鸟'],
+  ['c', 'Birthdays at Sea', ['birthday', 'sea'], '海上生日'],
+  ['d', 'Party Night', ['party', 'night', 'b'], '派对之夜'],
+].map(([id, name, tags, zh]) => ({
+  id,
+  name,
+  category: 'poster',
+  tags,
+  width: 1,
+  height: 1,
+  palette: [],
+  i18n: { zh: { name: zh } },
+})) as never as TemplateMeta[]
+
+/** the documents of `numbers` staged in one part */
+const staged = (numbers: number[]) => {
+  const stager = new Stager()
+  for (const n of numbers) {
+    stager.add(toIndexed(metas[n]!), n)
+    stager.cjk(toIndexed(metas[n]!), n)
+  }
+  return { numbers, words: stager.packWords(), cjk: stager.packCjk() }
+}
+
+/** a word's data from one part's lists, as MiniSearch holds it */
+const dataOf = ({ keys, postings, offsets }: StagedWords, word: string): TermData => {
+  const k = keys.split('\n').indexOf(word)
+  const data: TermData = new Map()
+  for (let i = offsets[k]!; i < offsets[k + 1]!; i += 3) {
+    if (!data.has(postings[i + 1]!)) data.set(postings[i + 1]!, new Map())
+    data.get(postings[i + 1]!)!.set(postings[i]!, postings[i + 2]!)
+  }
+  return data
+}
+
+// docs/spec/editors/design.md, Templates › search index: a category at a time
+describe('Joined', () => {
+  const single = staged([0, 1, 2, 3])
+  // two parts that interleave, the later documents' part first: 1 and 3, then 0 and 2
+  const parts = [staged([1, 3]), staged([0, 2])]
+
+  it('joins parts in any order as one pass in document order would stage them', () => {
+    const joined = new Joined(metas.length)
+    for (const { words, numbers } of parts) joined.addWords(words, numbers)
+    expect(joined.ordered().map(([word]) => word)).toEqual(single.words.keys.split('\n'))
+    for (const [word, occurrences] of joined.ordered())
+      expect(joined.data(occurrences), word).toEqual(dataOf(single.words, word))
+    expect([...joined.lengths]).toEqual([...single.words.lengths])
+    expect(joined.docs).toBe(4)
+  })
+
+  it('keeps the CJK words until they are asked for', () => {
+    const joined = new Joined(metas.length)
+    for (const { cjk } of parts) joined.addCjk(cjk)
+    expect(joined.cjk.size).toBe(0)
+    for (const step of joined.joinCjk()) void step
+    expect([...joined.cjk.keys()].sort()).toEqual([...single.cjk.keys].sort())
+    // a character's bigrams: 生 starts 生日
+    const birth = '生'.charCodeAt(0)
+    expect(joined.bigrams.get(birth)).toEqual([0x10000 * (birth + 1) + '日'.charCodeAt(0)])
+  })
+})

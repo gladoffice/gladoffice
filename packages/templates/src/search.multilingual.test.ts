@@ -5,13 +5,14 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { TEST_INDEX, TEST_SEARCH } from './test-catalog'
 import { describe, expect, it } from 'vitest'
 import {
+  arrivingTemplateSearch,
   buildTemplateSearch,
   indexTokens,
   lazyTemplateSearch,
-  stageRequests,
+  type SearchResources,
   type StageOffThread,
 } from '@gladoffice/artboard/search/templateSearch'
-import { stageRequest, type StageReply } from '@gladoffice/artboard/search/stage'
+import { stageMessage, type StageReply, type StageRequest } from '@gladoffice/artboard/search/stage'
 import { CATEGORY_SYNONYMS } from './category-synonyms'
 import { readAliases, readStyleNames } from '../scripts/style-names.mjs'
 import { readOccasionNames } from '../scripts/occasion-names.mjs'
@@ -223,22 +224,46 @@ describe('the search index (real catalog)', () => {
   )
 
   it(
-    'staged in parts as the workers stage it, the index answers like the full index',
+    'staged a category at a time, in any order, the index answers like the full index',
     { timeout: 180_000 }, // indexes the whole catalogue; slow on a loaded machine
     async () => {
-      const resources = { ...TEST_SEARCH, categoryTerms: CATEGORY_SYNONYMS }
-      // `stageInWorkers` on this thread, in four parts, through copies as messages make them
-      const inParts: StageOffThread = (metas, res) => {
-        const replies = stageRequests(metas, res, 4).map((request) => {
-          const got: StageReply[] = []
-          stageRequest(structuredClone(request), (answer) => got.push(structuredClone(answer)))
-          return got
-        })
-        const pick = (key: 'words' | 'cjk') =>
-          Promise.resolve(replies.map((got) => got.find((reply) => key in reply)![key as never]))
-        return { words: pick('words'), cjk: pick('cjk') }
+      // each category's own search file, the lexicon and category terms shared
+      const categories = [...new Set(index.map((meta) => meta.category))]
+      const data = (category: string): SearchResources => ({
+        ...JSON.parse(readFileSync(new URL(`./search/${category}.json`, import.meta.url), 'utf8')),
+        lexicon: TEST_SEARCH.lexicon,
+        categoryTerms: CATEGORY_SYNONYMS,
+      })
+      // `stageInWorkers` on this thread, each request through copies as messages make them
+      const onThisThread: StageOffThread = () => ({
+        stage(request) {
+          const kept = new Map<number, StageRequest>()
+          const got: Record<string, never> = {}
+          const reply = (answer: StageReply) => Object.assign(got, structuredClone(answer))
+          stageMessage(kept, structuredClone({ id: 0, request }), reply)
+          stageMessage(kept, { id: 0 }, reply)
+          return { words: Promise.resolve(got.words), cjk: () => Promise.resolve(got.cjk) }
+        },
+        close() {},
+      })
+      const releases: (() => void)[] = []
+      const lazy = arrivingTemplateSearch(
+        index,
+        categories.map((category) => ({
+          category,
+          resources: new Promise<SearchResources>((resolve) =>
+            releases.push(() => resolve(data(category))),
+          ),
+        })),
+        onThisThread,
+      )
+      const ready = lazy.prepare('resume')
+      // the last category first, then every other one
+      for (const at of [...releases.keys()].sort((a, b) => (b % 2) - (a % 2) || b - a)) {
+        releases[at]!()
+        await new Promise((resolve) => setTimeout(resolve, 0))
       }
-      const lazy = lazyTemplateSearch(index, resources, inParts)
+      await ready
       for (const q of ['resume', 'pos', 'weding invitaton', '海报', 'ポスター', '婚礼邀请']) {
         await lazy.prepare(q)
         expect(lazy.search(q), q).toEqual(engine.search(q))

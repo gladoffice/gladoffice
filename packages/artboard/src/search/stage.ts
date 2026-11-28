@@ -40,18 +40,23 @@ function seaWords(run: string): string[] {
 
 const CJK_SPLIT_RE = /([぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+)/
 
+const WORD_SPLIT_RE = /[\s\-–—_,.;:!?'"()[\]{}/\\|@#$%^&*+=<>~`\x80-\x9f]+/
+
+/** the words of a run without CJK, in order, a list per piece of one script (empty words left in) */
+function otherWords(part: string): string[][] {
+  // most runs have no Thai, Lao, Myanmar or Khmer, nothing to split them for
+  return (SEA_RE.test(part) ? part.split(SEA_RUN_RE) : [part]).map((sub) =>
+    !sub
+      ? []
+      : SEA_RE.test(sub)
+        ? seaWords(sub)
+        : foldDiacritics(sub.toLowerCase()).split(WORD_SPLIT_RE),
+  )
+}
+
 /** the words of a run without CJK, appended to `tokens` */
 function otherTokens(part: string, tokens: string[]) {
-  for (const sub of part.split(SEA_RUN_RE)) {
-    if (!sub) continue
-    if (SEA_RE.test(sub)) tokens.push(...seaWords(sub))
-    else
-      tokens.push(
-        ...foldDiacritics(sub.toLowerCase())
-          .split(/[\s\-–—_,.;:!?'"()[\]{}/\\|@#$%^&*+=<>~`\x80-\x9f]+/)
-          .filter(Boolean),
-      )
-  }
+  for (const words of otherWords(part)) for (const word of words) if (word) tokens.push(word)
 }
 
 export function tokenize(text: string): string[] {
@@ -68,29 +73,6 @@ export function tokenize(text: string): string[] {
 /** a CJK bigram (`cjkTokens`) as a number; a unigram is its character code */
 const cjkPairKey = (run: string, i: number) =>
   0x10000 * (run.charCodeAt(i) + 1) + run.charCodeAt(i + 1)
-
-/**
- * `tokenize` for an index without CJK words (`quickIndex`): the words without CJK, and
- * how many different CJK words there are, counted by their character codes without
- * making a string of each.
- */
-function wordsBesideCjk(text: string): { words: string[]; cjk: number } {
-  const words: string[] = []
-  let cjk: Set<number> | undefined
-  for (const part of text.split(CJK_SPLIT_RE)) {
-    if (!part) continue
-    if (!CJK_RE.test(part)) {
-      otherTokens(part, words)
-      continue
-    }
-    cjk ??= new Set()
-    for (let i = 0; i < part.length; i++) {
-      cjk.add(part.charCodeAt(i))
-      if (i + 1 < part.length) cjk.add(cjkPairKey(part, i))
-    }
-  }
-  return { words, cjk: cjk?.size ?? 0 }
-}
 
 /**
  * The index stores each CJK character as four C1 control characters (U+0080–U+009F,
@@ -218,48 +200,44 @@ export function toIndexed(
 const CJK_RUN_RE = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+/g
 
 /**
- * A word's occurrences until it is first looked up: (document, field, count) triples in
- * the order MiniSearch would add them (`quickIndex`), in one piece or in a piece per part
- * of the catalogue that has the word.
- */
-export type Postings = Int32Array | Int32Array[]
-
-/**
- * Staged words, packed for a message: each key's postings are
+ * Staged words, packed for a message (`Joined`, joined.ts): the i-th key's postings,
+ * (document, field, count) triples in the order MiniSearch would add them, are
  * `postings[offsets[i]..offsets[i + 1]]`, keys in the order they first occurred.
  */
-export interface Packed<K> {
-  keys: K[]
+interface Packed {
   postings: Int32Array<ArrayBuffer>
   offsets: Int32Array<ArrayBuffer>
 }
 
 /** The words without CJK of some documents, and each document's field lengths. */
-export interface StagedWords extends Packed<string> {
+export interface StagedWords extends Packed {
+  /** the words, one per line: a single string costs a message almost nothing to copy */
+  keys: string
   /** different words of each document's fields, `FIELDS.length` per document */
   lengths: Int32Array<ArrayBuffer>
 }
 
-/** The CJK words of some documents by their numbers (`cjkPairKey`). */
-export type StagedCjk = Packed<number>
+/** The CJK words of some documents, by their numbers (`cjkPairKey`). */
+export interface StagedCjk extends Packed {
+  keys: Float64Array<ArrayBuffer>
+}
 
-function pack<K>(lists: Map<K, number[]>): Packed<K> {
+function pack(lists: Map<unknown, number[]>): Packed {
   let total = 0
   for (const list of lists.values()) total += list.length
   const postings = new Int32Array(total)
   const offsets = new Int32Array(lists.size + 1)
-  const keys: K[] = []
   let at = 0
-  for (const [key, list] of lists) {
+  let k = 0
+  for (const list of lists.values()) {
     postings.set(list, at)
-    at += list.length
-    offsets[keys.push(key)] = at
+    offsets[++k] = at += list.length
   }
-  return { keys, postings, offsets }
+  return { postings, offsets }
 }
 
 /** a word's list gains one occurrence; a word met again in the same field adds to its last entry */
-function occur(lists: Map<unknown, number[]>, key: unknown, doc: number, field: number): boolean {
+function occur<K>(lists: Map<K, number[]>, key: K, doc: number, field: number): boolean {
   let list = lists.get(key)
   if (!list) lists.set(key, (list = []))
   const n = list.length
@@ -273,7 +251,7 @@ function occur(lists: Map<unknown, number[]>, key: unknown, doc: number, field: 
 
 /**
  * Counts documents' words, by document number, into plain lists: each word's
- * occurrences (`Postings`) in the order MiniSearch would add them, and each field's
+ * occurrences (`Packed`) in the order MiniSearch would add them, and each field's
  * different words (CJK ones included, counted without making a string of each). The CJK
  * words are a pass of their own (`cjk`), made only when a query needs them.
  */
@@ -281,14 +259,34 @@ export class Stager {
   private readonly words = new Map<string, number[]>()
   private readonly lengths: number[] = []
   private readonly cjkWords = new Map<number, number[]>()
+  /** a field's different CJK words (`add`) */
+  private readonly cjkSeen = new Set<number>()
 
-  /** the words without CJK of document `doc` */
+  /**
+   * The words without CJK of document `doc` (`tokenize`'s, in its order), and each field's
+   * different words, its CJK ones counted by their character codes without making a string
+   * of each.
+   */
   add(text: IndexedTemplate, doc: number) {
+    const seen = this.cjkSeen
     for (let field = 0; field < FIELDS.length; field++) {
-      const { words, cjk } = wordsBesideCjk(text[FIELDS[field]])
-      let different = cjk
-      for (const word of words) if (occur(this.words, word, doc, field)) different++
-      this.lengths.push(different)
+      const value = text[FIELDS[field]]
+      let different = 0
+      seen.clear()
+      // the runs without CJK, then with, in turn
+      const parts = CJK_RE.test(value) ? value.split(CJK_SPLIT_RE) : [value]
+      for (let p = 0; p < parts.length; p++) {
+        const part = parts[p]!
+        if (p % 2)
+          for (let i = 0; i < part.length; i++) {
+            seen.add(part.charCodeAt(i))
+            if (i + 1 < part.length) seen.add(cjkPairKey(part, i))
+          }
+        else if (part)
+          for (const words of otherWords(part))
+            for (const word of words) if (word && occur(this.words, word, doc, field)) different++
+      }
+      this.lengths.push(different + seen.size)
     }
   }
 
@@ -303,36 +301,54 @@ export class Stager {
   }
 
   packWords(): StagedWords {
-    return { ...pack(this.words), lengths: Int32Array.from(this.lengths) }
+    return {
+      ...pack(this.words),
+      keys: [...this.words.keys()].join('\n'),
+      lengths: Int32Array.from(this.lengths),
+    }
   }
 
   packCjk(): StagedCjk {
-    return pack(this.cjkWords)
+    return { ...pack(this.cjkWords), keys: Float64Array.from(this.cjkWords.keys()) }
   }
 }
 
-/** What a staging worker gets: a part of the catalogue, its documents numbered from `start`. */
+/** Some templates' index text (`toIndexed`) and their numbers in the scope, in ascending order. */
 export interface StageRequest {
-  metas: TemplateMeta[]
-  extras: Record<string, SearchExtra>
-  styleWords: Record<string, string>
-  start: number
+  docs: IndexedTemplate[]
+  numbers: number[]
 }
 
-/** A staging worker's two answers: the words without CJK first, then the CJK words. */
-export type StageReply = { words: StagedWords } | { cjk: StagedCjk }
+/** A message to a staging worker: a request to stage under `id`, or `id` alone for its CJK words. */
+export interface StageMessage {
+  id: number
+  request?: StageRequest
+}
 
-/** Stages a request's documents, its words without CJK, then its CJK words (`stage.worker.ts`). */
-export function stageRequest(
-  { metas, extras, styleWords, start }: StageRequest,
+/** A staging worker's answer: a request's words without CJK, or, when asked, its CJK words. */
+export type StageReply = { id: number; words: StagedWords } | { id: number; cjk: StagedCjk }
+
+/**
+ * Answers a staging worker's message (`stage.worker.ts`): a request's words without CJK, the
+ * request kept in `kept` until its CJK words are asked for, so that every request's other
+ * words can come first.
+ */
+export function stageMessage(
+  kept: Map<number, StageRequest>,
+  { id, request }: StageMessage,
   reply: (answer: StageReply, transfer: ArrayBuffer[]) => void,
 ) {
-  const docs = metas.map((meta) => toIndexed(meta, extras[meta.id], styleWords))
   const stager = new Stager()
-  docs.forEach((doc, i) => stager.add(doc, start + i))
-  const words = stager.packWords()
-  reply({ words }, [words.postings.buffer, words.offsets.buffer, words.lengths.buffer])
-  docs.forEach((doc, i) => stager.cjk(doc, start + i))
+  if (request) {
+    kept.set(id, request)
+    request.docs.forEach((doc, i) => stager.add(doc, request.numbers[i]!))
+    const words = stager.packWords()
+    reply({ id, words }, [words.postings.buffer, words.offsets.buffer, words.lengths.buffer])
+    return
+  }
+  const { docs, numbers } = kept.get(id)!
+  kept.delete(id)
+  docs.forEach((doc, i) => stager.cjk(doc, numbers[i]!))
   const cjk = stager.packCjk()
-  reply({ cjk }, [cjk.postings.buffer, cjk.offsets.buffer])
+  reply({ id, cjk }, [cjk.postings.buffer, cjk.offsets.buffer, cjk.keys.buffer])
 }
