@@ -40,6 +40,21 @@ describe('presets', () => {
     expect(meadow.some((l) => l.pieces?.assets.includes('tiles-pf-fence-wood-pixel'))).toBe(false)
   })
 
+  it("the swimming-pool, gymnasium and beach presets draw only their set's layers", () => {
+    for (const [id, set, sky] of [
+      ['swimming-pool', 'buildings-swimming-pool', ['#a9dcee', '#eaf7f5']],
+      ['gymnasium', 'buildings-gymnasium', ['#e8edf1', '#f7f1e4']],
+      ['beach', 'nature-beach', ['#86cdee', '#f6f0da']],
+    ] as const) {
+      const preset = LAYER_PRESETS.find((candidate) => candidate.id === id)
+      expect(preset?.layers[0]).toEqual({ colors: sky, depth: 0 })
+      expect(layerAssetIds(preset!.layers)).toEqual(
+        ['back', 'mid', 'front'].map((band) => `${set}-layer-${band}-flat-cut`),
+      )
+      expect(preset!.layers.map((layer) => layer.depth)).toEqual([0, 0.2, 0.5, 1.3])
+    }
+  })
+
   it.runIf(hasLibrary)("every preset's assets exist in the library and share one style", () => {
     const index = JSON.parse(readFileSync(INDEX, 'utf8')) as {
       assets: { id: string; style?: string }[]
