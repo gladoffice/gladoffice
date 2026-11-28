@@ -197,9 +197,7 @@ export function mountPagination(context: PaginationContext): () => void {
     const scrollRect = scroller.getBoundingClientRect()
     const origin = pmRect.top + mTopPx * factor
     const midScreen = Math.min(scrollRect.top + scrollRect.height / 2, pmRect.bottom)
-    // slices use gapless virtual coordinates; subtract the page-gap height above the midpoint
-    // (including mid-paragraph inline gaps and repeated-header clone rows, which carry
-    // page-repeat-header but not page-gap)
+    // gapless slice coordinates: subtract the page gaps and repeated headers above the midpoint
     // page-turn gaps only, like the page frames: a split floating table's
     // in-table gaps count (they are page turns) while its carry spacer does
     // not — the two sums agree past the spacer, and inside the float's pages
