@@ -94,8 +94,7 @@ html{scroll-padding-bottom:88px}
 .al-pin::after{display:none}
 .al-pinned,.al-stick{position:relative!important;top:auto!important}
 .al-br{white-space:normal}
-.al-page [data-el-type="text"]{overflow-wrap:break-word}
-.al-page [data-el-type="text"].al-run{hyphens:auto;-webkit-hyphens:auto}
+.al-page [data-el-type="text"]{overflow-wrap:break-word}.al-page [data-el-type="text"].al-run{hyphens:auto;-webkit-hyphens:auto}
 }
 .al-page [data-el-type="text"]:lang(ko),.al-page [data-el-type="text"]:lang(ko) [style*="word-break"]{word-break:keep-all!important;overflow-wrap:anywhere}
 `
