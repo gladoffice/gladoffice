@@ -68,6 +68,17 @@ export function stageRuntimeChecks(report) {
         errors.push(
           `The ${kind} stage runtime holds three.js; only stage-model.js and stage-space-3d.js may`,
         )
+      // no glTF decoders: inlined, they compile WebAssembly and resolve their files against the
+      // module's address at load, which a presented page's policy and its blob: script refuse
+      const decoders = modules.filter((id) =>
+        /\/(?:meshopt_decoder\.module|KTX2Loader|DRACOLoader)\.js$|scene3d-core\/src\/io\/decoders\.ts$/.test(
+          id.replaceAll('\\', '/'),
+        ),
+      )
+      if (decoders.length)
+        errors.push(
+          `The ${kind} stage runtime holds the glTF decoders (${decoders.map((id) => id.split('/').pop()).join(', ')}); the exported runtime draws without them`,
+        )
       // one self-contained file: an exported page loads it alone (no chunk of its own to fetch)
       const loads = report.workerImports?.[chunk] ?? []
       if (loads.length)

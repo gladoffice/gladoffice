@@ -1426,6 +1426,21 @@ test('the stage runtimes stay within their budgets', () => {
     },
   })
   assert.match(three.errors.join(), /road stage runtime holds three\.js/)
+  const decoders = stageRuntimeChecks({
+    ...report,
+    modules: {
+      ...report.modules,
+      'worker:assets/model-c.js': [
+        site('model'),
+        '/r/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js',
+        '/r/node_modules/three/examples/jsm/loaders/KTX2Loader.js',
+      ],
+    },
+  })
+  assert.match(
+    decoders.errors.join(),
+    /model stage runtime holds the glTF decoders \(meshopt_decoder\.module\.js, KTX2Loader\.js\)/,
+  )
   const onPage = stageRuntimeChecks({
     ...report,
     modules: { ...report.modules, 'assets/artboard.js': [site('strip')] },
