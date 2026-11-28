@@ -2192,7 +2192,7 @@ function headerFooterPartXml(
       ),
     )
     let pageEmitted = !hf.pageNumber || hasPageMark
-    if (originalXml && originalPart) {
+    if (originalXml && originalPart && hf.paras.some((para) => para.txbxIndex !== undefined)) {
       const patches = hfTextboxPatches(hf.paras, originalPart.paras)
       const patched = patches && patchTextboxContents(originalXml, patches)
       originalXml = patched?.complete ? patched.xml : null

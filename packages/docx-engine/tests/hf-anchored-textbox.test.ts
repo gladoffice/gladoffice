@@ -239,6 +239,31 @@ it('an edited footer text box saves its page-number field inside the box', async
   expect(xml).toMatch(/<w:txbxContent>[\s\S]*?<w:instrText[^>]*> PAGE <\/w:instrText>/)
 })
 
+it('editing a footer box preserves its blank line and the preceding decorative box', async () => {
+  const decorative =
+    '<w:p><w:r><w:pict><v:shape id="decoration" style="position:absolute">' +
+    '<v:textbox><w:txbxContent><w:p/></w:txbxContent></v:textbox></v:shape></w:pict></w:r></w:p>'
+  const drawing = PAGE_BOTTOM_BOX.replaceAll('<w:txbxContent>', '<w:txbxContent><w:p/>')
+  const parsed = await parseWithFooter(
+    XML_DECL + `<w:ftr ${NS}>${decorative}<w:p>${drawing}</w:p></w:ftr>`,
+  )
+  const text = 'Updated classification'
+  const paras = parsed.footerParas!.map((p) =>
+    p.runs[0]?.text === 'Classified as Confidential.' ? { ...p, runs: [{ text }] } : p,
+  )
+  const saved = await saveDocx(parsed, ORIGINAL_BODY, { footer: { text, paras } })
+  const reopened = await parseDocx(saved)
+  expect(reopened.footerParas).toMatchObject([
+    { runs: [], lineOnly: true },
+    { runs: [], boxAnchored: true },
+    { runs: [{ text }], boxAnchored: true },
+  ])
+  const xml = await (await JSZip.loadAsync(saved)).file('word/footer1.xml')!.async('string')
+  expect(xml).toContain(decorative)
+  expect(xml.match(/Updated classification/g)).toHaveLength(2)
+  expect(xml).not.toContain('Classified as Confidential.')
+})
+
 describe('anchored text boxes sharing a footer paragraph with text', () => {
   it('surfaces the box after its anchor paragraph, anchored to it', async () => {
     const parsed = await parseWithFooter(FOOTER_BOX_WITH_TEXT)

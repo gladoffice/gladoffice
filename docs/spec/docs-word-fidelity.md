@@ -624,6 +624,10 @@ own w:ind, without the level ladder`
   and writes edited paragraphs inside the original `w:txbxContent`, with any alternate
   drawing representations in sync. Reopening shows the edited text once, in its box. If the
   source box cannot be patched, the rebuilt strip includes its edited text once.
+- **Decorative boxes and ordinary text.** Empty decorative VML boxes contribute no strip
+  paragraphs. Editable boxes with text keep their blank paragraphs in order. Ordinary rich
+  headers and footers use the standard save path, which serializes PAGE fields at their
+  markers and writes only the visible paragraph borders.
 
 Tests:
 
@@ -636,7 +640,13 @@ takes it`, `a paragraph with an inheriting run keeps the strip base`
   `an unedited header text box keeps the original part bytes`,
   `an edited top-level header text box stays in its anchor paragraph`,
   `editing one header text box keeps its table and neighboring box`,
-  `an edited footer text box saves its page-number field inside the box`
+  `an edited footer text box saves its page-number field inside the box`,
+  `editing a footer box preserves its blank line and the preceding decorative box`
+- `packages/docx-engine/tests/header-footer-rich.test.ts`:
+  `literal # before a PAGE field stays literal; the field parses to PAGE_MARK`,
+  `does not stamp rules the header never had when it is saved back`
+- `packages/docx-engine/tests/header-footer-textbox.test.ts`:
+  `an empty decorative textbox still contributes no footer paragraphs`
 - `apps/docs/tests/hf-editor.test.ts`:
   `editing a text box in the strip commits its text to the same box`
 - `apps/docs/tests/hf-table-layout.test.ts`:

@@ -7060,8 +7060,13 @@ function textboxParagraphs(pNode: XNode, ctx: BuildContext): HfParagraph[] {
     const name = nameOf(node)
     if (name === 'w:txbxContent') {
       const txbxIndex = box ? ctx.hfTextboxIndices?.get(node) : undefined
-      for (const inner of findChildren(node, 'w:p')) {
-        const runs = extractRuns(inner, ctx)
+      const paras = findChildren(node, 'w:p').map((inner) => ({
+        inner,
+        runs: extractRuns(inner, ctx),
+      }))
+      // Skip decorative boxes. Keep blank lines in editable boxes so save uses the same offsets.
+      if (paras.every(({ runs }) => runs.length === 0)) return
+      for (const { inner, runs } of paras) {
         if (runs.length === 0 && txbxIndex === undefined) continue
         const pPr = findChild(inner, 'w:pPr')
         // content of a floating box draws at the anchor, not in the strip flow:
