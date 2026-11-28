@@ -8,7 +8,7 @@
  * section's still, and every section's still for reduced motion. Loaded only on export.
  */
 import type { ArtboardDocument, CanvasElement, DocKind } from '../../types'
-import { staysVisible } from '../reveal'
+import { revealing } from '../reveal'
 import type { Stage } from '../../types-stage'
 import { needsLayersRuntime, stageRuntime, type StageRuntime } from '../space/needs'
 import { stageOf, stageStops } from '../edit'
@@ -59,7 +59,7 @@ function revealData(
   const reveal: Record<string, string[]> = {}
   for (const [i, s] of stops.entries()) {
     if (!stage.stops?.[s.id]?.reveal) continue
-    const ids = (content(s.id) ?? []).filter((el) => !staysVisible(el)).map((el) => el.id)
+    const ids = revealing(content(s.id) ?? []).map((el) => el.id)
     if (ids.length) reveal[i] = ids
   }
   return Object.keys(reveal).length ? { reveal } : {}

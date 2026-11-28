@@ -2,7 +2,13 @@
 // @vitest-environment jsdom
 // The stage in the HTML export (docs/spec/slides-stage.md, 5), with a test kind.
 import { describe, expect, it, vi } from 'vitest'
-import { createDocument, createPage, createShape, createText } from '../../utils/factory'
+import {
+  createDocument,
+  createGroup,
+  createPage,
+  createShape,
+  createText,
+} from '../../utils/factory'
 import type { ArtboardDocument } from '../../types'
 import { exportHtmlFiles, htmlPageFiles } from '../../export/html/bundle'
 import { withStage } from './export'
@@ -165,6 +171,27 @@ describe('the stage in the HTML export', () => {
       data.stills![0],
     )
     expect([...out.keys()]).toContain('js/stage-road.js')
+  })
+
+  it("an exported website lists a wrapped section's revealing elements through the group", async () => {
+    const doc = { ...createDocument({ width: 1440, height: 900 }), kind: 'site' as const }
+    const heading = createText({ id: 'heading', role: 'heading' })
+    const body = createText({ id: 'body' })
+    const wrapper = createGroup({ id: 'wrapper', children: [heading, body] })
+    const section = createGroup({ id: 'section', role: 'section', children: [wrapper] })
+    doc.pages[0]!.elements = [section]
+    doc.pages[0]!.stage = { kind: 'road', theme: 'neon', stops: { [section.id]: { reveal: true } } }
+    const files = await exportHtmlFiles(doc, 'site')
+    const out = await withStage(files, doc, 'site', false, htmlPageFiles(doc, 'site'), script)
+    const page = new DOMParser().parseFromString(out.get('index.html') as string, 'text/html')
+    const children = page.querySelectorAll(
+      '[data-el-id="section"] [data-el-id="wrapper"] [data-el-id]',
+    )
+    expect(Array.from(children, (el) => el.getAttribute('data-el-id'))).toEqual([
+      heading.id,
+      body.id,
+    ])
+    expect(readStageData(page)?.reveal).toEqual({ 0: [body.id] })
   })
 
   it("a website page's own fill is painted under its stage, never over it", async () => {

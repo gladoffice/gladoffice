@@ -261,6 +261,7 @@ export function splitLayers(
   glyphs: boolean | 'moves' = true,
   /** false: drawing strokes are captured frame by frame too (tests compare the two) */
   strokes = true,
+  reveal: readonly string[] = [],
 ): {
   meta: PageMeta
   units: Unit[][]
@@ -268,6 +269,7 @@ export function splitLayers(
   measured: Map<string, { id: string; index?: number; part?: string }>
 } {
   const { targets, clips } = animatedTargets(timeline)
+  for (const id of reveal) targets.add(id)
   const steps = allSteps(timeline)
   // the pictures in a plain frame, which move inside it from one picture of them
   const plain = new Set<string>()

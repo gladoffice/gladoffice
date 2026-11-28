@@ -10,7 +10,7 @@ import { docStaged, stageOf, stageStops } from '../../stage/edit'
 import { stageTrack, type Track } from '../../stage/track'
 import { moveDuration, moveT } from '../../stage/driver'
 import type { PlaneShot } from '../../stage/kind'
-import { revealAt, staysVisible } from '../../stage/reveal'
+import { revealAt, revealing } from '../../stage/reveal'
 import type { Mat, PageDraw } from './scene'
 
 /** a deck's or a video's stage as the video plays it: the stage and its track over the frame */
@@ -49,7 +49,7 @@ export function videoStage(doc: ArtboardDocument): VideoStage | undefined {
   for (const s of track.stops)
     if (s.stop.reveal) {
       const page = doc.pages.find((p) => p.id === s.id)
-      const ids = (page?.elements ?? []).filter((el) => !staysVisible(el)).map((el) => el.id)
+      const ids = revealing(page?.elements ?? []).map((el) => el.id)
       if (ids.length) reveal[s.index] = ids
     }
   return { stage, track, ...(Object.keys(reveal).length ? { reveal } : {}) }

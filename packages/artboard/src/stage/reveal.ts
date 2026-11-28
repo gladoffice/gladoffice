@@ -3,7 +3,7 @@
  * Zoom reveal (docs/spec/slides-stage.md, 11.3): a stop's content fades in as the camera comes
  * to it, by the camera's place (the driver), never by a clock. Pure and Node-safe.
  */
-import type { CanvasElement, Page } from '../types'
+import type { CanvasElement, GroupElement, Page } from '../types'
 import type { Track } from './track'
 
 /** whole within this many moves of the stop… */
@@ -47,13 +47,25 @@ export function staysVisible(el: CanvasElement): boolean {
   return !!placeholder && STAYING_PLACEHOLDERS.has(placeholder)
 }
 
+/** a group with no reveal of its own that holds something that stays */
+const opens = (el: CanvasElement): el is GroupElement =>
+  el.type === 'group' &&
+  el.reveal === undefined &&
+  el.children.some((c) => staysVisible(c) || opens(c))
+
+/** the elements that fade, looking through groups that open */
+export function revealing(els: readonly CanvasElement[]): CanvasElement[] {
+  return els.flatMap((el) => (staysVisible(el) ? [] : opens(el) ? revealing(el.children) : [el]))
+}
+
 /** the page with its revealing elements at `r` of their own opacity */
 export function revealPage(page: Page, r: number): Page {
   if (r >= 1) return page
-  return {
-    ...page,
-    elements: page.elements.map((el) =>
-      staysVisible(el) ? el : { ...el, opacity: (el.opacity ?? 1) * r },
-    ),
+  const fading = new Set(revealing(page.elements))
+  const fade = (el: CanvasElement): CanvasElement => {
+    if (fading.has(el)) return { ...el, opacity: (el.opacity ?? 1) * r }
+    if (el.type === 'group' && !staysVisible(el)) return { ...el, children: el.children.map(fade) }
+    return el
   }
+  return { ...page, elements: page.elements.map(fade) }
 }

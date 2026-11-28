@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A deck with a stage as PowerPoint (docs/spec/slides-stage.md, 5), with a test kind.
 import { describe, expect, it, vi } from 'vitest'
-import { createDocument, createPage, createText } from '../utils/factory'
+import { createDocument, createGroup, createPage, createText } from '../utils/factory'
 import type { ArtboardDocument } from '../types'
 import * as models from './model/pptx'
 import { stagePptxLosses, withStagePptx } from './pptx'
@@ -87,6 +87,19 @@ describe('the stage in PowerPoint', () => {
     expect(els.pulse!.animations![0]!.effect).toBe('pulse')
     // a stop without reveal is left alone
     expect(out.pages[2]!.elements.every((e) => !e.animation)).toBe(true)
+  })
+
+  it('a group that holds a title is left whole by the PowerPoint reveal fade', async () => {
+    const doc = deck('strip')
+    const page = doc.pages[1]!
+    const mixed = createGroup({ children: [createText({ role: 'heading' }), createText()] })
+    const plain = createGroup({ children: [createText()] })
+    page.elements = [mixed, plain]
+    doc.stage!.stops = { [page.id]: { reveal: true } }
+    const out = await withStagePptx(doc)
+    const [withHeading, bodyOnly] = out.pages[1]!.elements
+    expect(withHeading).toEqual(mixed)
+    expect(bodyOnly?.animation).toMatchObject({ effect: 'fade', trigger: 'auto' })
   })
 
   it('a deck without a stage is left as it is', async () => {
