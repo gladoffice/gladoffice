@@ -156,6 +156,25 @@ describe('phantom-row rowspan bridging', () => {
     expect(cell(root, 'a').hasAttribute('data-base-rowspan')).toBe(false)
   })
 
+  // Rec2013_035: the hidden phantom rows no longer take grid rows, so a grown rowspan
+  // would reach past the merged group and shift the cells below it
+  it('while measuring, a merged cell spans its own rows again', () => {
+    const root = rootOf(`
+      <tr><td id="a" rowspan="3"></td><td></td></tr>
+      <tr><td></td></tr>
+      <tr class="page-gap page-gap-inline"><td colspan="1000"></td></tr>
+      <tr><td></td></tr>
+      <tr><td></td><td></td></tr>`)
+    syncPhantomRowspans(root)
+    expect(cell(root, 'a').rowSpan).toBe(4)
+    root.classList.add('measuring-natural')
+    syncPhantomRowspans(root)
+    expect(cell(root, 'a').rowSpan).toBe(3)
+    root.classList.remove('measuring-natural')
+    syncPhantomRowspans(root)
+    expect(cell(root, 'a').rowSpan).toBe(4)
+  })
+
   it('leaves tables without phantom rows alone', () => {
     const root = rootOf(`
       <tr><td id="a" rowspan="2"></td><td></td></tr>
