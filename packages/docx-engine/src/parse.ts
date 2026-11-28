@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0; Modified by GladOffice.
+// SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import JSZip from 'jszip'
 import { readParagraphRevision } from './block-revision-xml'
@@ -6667,22 +6667,31 @@ function hfParagraphs(
   // floating tables (w:tblpPr) anchor to the paragraph that follows them in
   // markup; Word draws that paragraph first, so their rows are deferred past it
   const deferred: HfParagraph[] = []
+  const appendTableRows = (rows: HfParagraph[]) => {
+    let rowIndex = out.length
+    for (const para of rows) {
+      if (para.box) para.box.anchorPara = rowIndex
+      else rowIndex = out.length
+      out.push(para)
+    }
+  }
   const flushDeferred = () => {
-    out.push(...deferred)
+    appendTableRows(deferred)
     deferred.length = 0
   }
   // paragraphs may sit inside (nested) w:sdt content controls (OpenXML SDK footers)
   for (const node of childrenThroughSdt(root, ['w:tbl', 'w:p'])) {
     const name = nameOf(node)
     if (name === 'w:tbl') {
-      // layout tables (logo | title | date rows): one display paragraph per row
+      // Layout tables use one display paragraph per row, followed by its floating boxes.
       const rows = hfTableRowParagraphs(
         node,
         tableMedia ? ({ ...ctx, mediaByRid: tableMedia } as BuildContext) : ctx,
         compatibilityMode,
+        true,
       )
       if (findChild(findChild(node, 'w:tblPr') ?? {}, 'w:tblpPr')) deferred.push(...rows)
-      else out.push(...rows)
+      else appendTableRows(rows)
       continue
     }
     if (name !== 'w:p') continue
@@ -6840,6 +6849,7 @@ function hfTableRowParagraphs(
   tbl: XNode,
   ctx: BuildContext,
   compatibilityMode: number,
+  includeAnchoredBoxes = false,
 ): HfParagraph[] {
   const tblPr = findChild(tbl, 'w:tblPr')
   const styleId = attrsOf(findChild(tblPr ?? {}, 'w:tblStyle') ?? {})['w:val']
@@ -6908,8 +6918,9 @@ function hfTableRowParagraphs(
         : {}),
     }
     const total = raw.reduce((s, c) => s + c.widthTwips, 0)
+    const boxes: HfParagraph[] | undefined = includeAnchoredBoxes ? [] : undefined
     const cells = raw.map((rc, c): HfTableCell => {
-      const content = hfCellContent(rc.tc, ctx, styleTable?.paraSpacing)
+      const content = hfCellContent(rc.tc, ctx, styleTable?.paraSpacing, boxes)
       const vAlign = attrsOf(findChild(rc.tcPr ?? {}, 'w:vAlign') ?? {})['w:val']
       const tcMar = cellMarginsOf(findChild(rc.tcPr ?? {}, 'w:tcMar'))
       const mar = tblMar || tcMar ? { ...tblMar, ...tcMar } : undefined
@@ -6923,15 +6934,17 @@ function hfTableRowParagraphs(
         ...(mar ? { marTwips: mar } : {}),
       }
     })
-    // bordered / shaded-only rows still render (banner bars with no text)
+    // A row can carry a height, a floating box, or formatting without any flow text.
     if (
+      row.heightTwips ||
+      boxes?.length ||
       cells.some(
         (c) =>
           c.paras.some((rs) => rs.some((r) => r.text !== '' || r.image)) || c.fill || c.borders,
       )
     ) {
       const rowPara: HfParagraph = { runs: [], cells, row }
-      out.push(rowPara)
+      out.push(rowPara, ...(boxes ?? []))
       const ids = anchorDocPrIds(trs[r])
       if (ids.length > 0) hfRowAnchorIds.set(rowPara, ids)
     }
@@ -6945,6 +6958,7 @@ function hfCellContent(
   tc: XNode,
   ctx: BuildContext,
   styleSpacing?: TableStyleDisplay['paraSpacing'],
+  boxes?: HfParagraph[],
 ): {
   paras: Run[][]
   paraProps?: HfTableCell['paraProps']
@@ -6968,7 +6982,7 @@ function hfCellContent(
         : undefined
       for (const tr of childrenThroughSdt(node, 'w:tr')) {
         for (const inner of childrenThroughSdt(tr, 'w:tc')) {
-          const c = hfCellContent(inner, ctx, nestedSpacing)
+          const c = hfCellContent(inner, ctx, nestedSpacing, boxes)
           paras.push(...c.paras)
           paraProps.push(...(c.paraProps ?? c.paras.map(() => undefined)))
           align ??= c.align
@@ -6976,6 +6990,9 @@ function hfCellContent(
         }
       }
       continue
+    }
+    if (boxes && hasDeepChild(node, TXBX_CONTENT)) {
+      boxes.push(...textboxParagraphs(node, ctx).filter((p) => p.boxAnchored))
     }
     // anchored pictures stay in the part-level image list (page positioning);
     // a run carrying both text and an anchored drawing keeps its text

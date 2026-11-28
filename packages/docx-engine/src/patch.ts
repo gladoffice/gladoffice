@@ -2138,11 +2138,13 @@ function headerFooterPartXml(
     )
     let pageEmitted = !hf.pageNumber || hasPageMark
     content = hf.paras
-      // table rows and still-empty drawing-only lines are display-only: the
-      // part's original w:tbl / drawing paragraph bytes are kept below. Text
-      // typed into such a line, or a rebuild without the original part, is
-      // written out like any paragraph.
-      .filter((para) => !para.cells && !(para.lineOnly && originalXml && para.runs.length === 0))
+      // Table rows, floating-box contents and still-empty drawing-only lines
+      // are already in the original w:tbl or drawing paragraph kept below.
+      .filter(
+        (para) =>
+          !para.cells &&
+          !(originalXml && (para.boxAnchored || (para.lineOnly && para.runs.length === 0))),
+      )
       .map((para) => {
         // the parsed format, not just w:jc: hand-building it here dropped w:bidi and wrote
         // the visual align back as the logical one, flipping RTL headers to LTR

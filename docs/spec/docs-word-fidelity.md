@@ -612,12 +612,23 @@ own w:ind, without the level ladder`
   a 20 pt one, 12.2 pt apart in Word's PDF. Laid at the strip's 10.5 pt base they were
   3 px taller together, and the last body line moved to a second page. Shrink-only, like
   the strip base.
+- **Layout-table row heights and anchored text boxes.** A text box anchored in a header or
+  footer table cell draws at its row. The strip reserves the row's declared height, including
+  a row with only a floating box, and a wrap-none box adds no flow height of its own.
+  Saving edits to the strip keeps the box in its original table.
+  In `test_segfault_while_save`, the first-page header's second row is 475 twips tall and
+  carries the Student and Date line in a floating box. The first-page body starts below
+  that header, at about 143 px from the top of the page in Word.
 
 Tests:
 
 - `apps/docs/tests/hf-page-background-phantom.test.ts`: `no phantom in Word 2007 mode or later`
 - `apps/docs/tests/hf-strut-size.test.ts`: `a paragraph whose runs all declare a smaller size
 takes it`, `a paragraph with an inheriting run keeps the strip base`
+- `packages/docx-engine/tests/hf-anchored-textbox.test.ts`:
+  `a text box anchored in a header table cell is surfaced at its row`
+- `apps/docs/tests/hf-table-layout.test.ts`:
+  `a header layout-table row keeps its declared height in the reserved header height`
 
 ## 13. Font names
 

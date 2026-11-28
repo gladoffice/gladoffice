@@ -1,5 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { PAGE_MARK, parseDocx } from '../src/index'
+import { PAGE_MARK, parseDocx, saveDocx } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 
 /**
@@ -47,6 +48,62 @@ const PARAGRAPH_BOX = box(
   '<wp:wrapSquare wrapText="bothSides"/>',
   'Prepared by: A. Author',
 )
+
+it('a text box anchored in a header table cell is surfaced at its row', async () => {
+  const studentBox = box(
+    '<wp:positionH relativeFrom="column"><wp:posOffset>-40005</wp:posOffset></wp:positionH>' +
+      '<wp:positionV relativeFrom="paragraph"><wp:posOffset>-20320</wp:posOffset></wp:positionV>',
+    '<wp:wrapNone/>',
+    'Student name and date',
+  )
+  const header =
+    XML_DECL +
+    `<w:hdr ${NS}><w:tbl><w:tblPr><w:tblpPr w:vertAnchor="text" w:tblpY="1"/></w:tblPr>` +
+    '<w:tr><w:tc><w:p><w:r><w:t>Title</w:t></w:r></w:p></w:tc></w:tr>' +
+    '<w:tr><w:trPr><w:trHeight w:val="475"/></w:trPr>' +
+    `<w:tc><w:p>${studentBox}</w:p></w:tc></w:tr></w:tbl>` +
+    '<w:p><w:r><w:t>Header lead</w:t></w:r></w:p></w:hdr>'
+  const parsed = await parseDocx(
+    await buildDocx({
+      bodyXml: '<w:p><w:r><w:t>Body</w:t></w:r></w:p>',
+      extraRels:
+        '<Relationship Id="rId71" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>',
+      sectPrExtra: '<w:headerReference w:type="first" r:id="rId71"/><w:titlePg/>',
+      extraParts: [
+        {
+          path: 'word/header1.xml',
+          xml: header,
+          contentType:
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml',
+        },
+      ],
+    }),
+  )
+  const paras = parsed.hfParts?.rId71?.paras
+  expect(paras).toMatchObject([
+    { runs: [{ text: 'Header lead' }] },
+    { cells: [{ paras: [[{ text: 'Title' }]] }] },
+    { row: { heightTwips: 475, heightRule: 'atLeast' }, cells: [{ paras: [[]] }] },
+    {
+      runs: [{ text: 'Student name and date' }],
+      boxAnchored: true,
+      box: { anchorPara: 2, wrap: 'none', posVRel: 'paragraph', posYPx: -2 },
+    },
+  ])
+  const saved = await saveDocx(parsed, [{ kind: 'original', docxIndex: 0 }], {
+    headerFirst: {
+      text: 'Edited lead',
+      paras: [{ runs: [{ text: 'Edited lead' }] }, ...paras!.slice(1)],
+    },
+  })
+  const reopened = await parseDocx(saved)
+  expect(reopened.headerFirst?.paras.map((p) => p.runs.map((r) => r.text).join(''))).toEqual([
+    'Edited lead',
+    '',
+    '',
+    'Student name and date',
+  ])
+})
 
 /** footer: page-number paragraph, then a paragraph carrying the box next to a text run */
 const FOOTER_BOX_WITH_TEXT =
