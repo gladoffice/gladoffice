@@ -31,6 +31,7 @@ export default {
   versionHeading: 'Versi',
   version: 'Versi {version}',
   licensesPointer: 'Kod sumber, lesen dan kebenaran: {licenses}.',
+  footerLicence: 'Teks {text} · Imej {pictures} · Kod {code}',
   connectorPointer:
     'Alat AI pada komputer anda, seperti Claude Code atau Codex, boleh berfungsi dalam GladOffice melalui {connector}.',
   licenseLink: 'Lesen',
@@ -48,17 +49,24 @@ export default {
     'Lesen, kebenaran dan penghargaan untuk GladOffice, pustakanya dan karya yang anda hasilkan dengannya.',
   openSourceHeading: 'Sumber terbuka',
   openSourceText:
-    'GladOffice ialah perisian sumber terbuka di bawah lesen Apache-2.0: {license}. Kod sumber: {github}. Komponen pihak ketiga mengekalkan lesen masing-masing.',
+    'GladOffice ialah perisian sumber terbuka yang dilesenkan di bawah Apache License 2.0 ({license}). Kod sumber tersedia di {github}. Komponen pihak ketiga mengekalkan lesen masing-masing.',
   ownershipHeading: 'Fail anda milik anda',
   ownershipText:
     'Dokumen dan karya lain yang anda hasilkan ialah milik anda sendiri. Kami tidak menuntut sebarang hak terhadapnya.',
-  permissionHeading: 'Kebenaran tambahan di samping lesen Apache-2.0',
+  permissionHeading: 'Kebenaran tambahan untuk karya anda',
   permissionText:
-    'Selain lesen MIT, dokumen, slaid, laman, video, muzik dan karya lain yang anda hasilkan menggunakan templat, imej, ikon, muzik dan bunyi GladOffice boleh digunakan untuk apa-apa tujuan, termasuk kegunaan komersial, tanpa pengiktirafan dan tanpa menyertakan sebarang notis lesen.',
+    'Selain itu, dokumen, slaid, laman web, video, muzik dan karya lain yang anda hasilkan menggunakan templat, imej, ikon, muzik dan bunyi GladOffice boleh digunakan untuk apa-apa tujuan, termasuk kegunaan komersial, tanpa pengiktirafan dan tanpa menyertakan sebarang notis lesen.',
   permissionScope:
     'Kebenaran ini berkaitan dengan karya anda. Fon dan komponen pihak ketiga mengekalkan lesen masing-masing.',
   templatesHeading: 'Templat',
   templatesText: 'Templat GladOffice dihasilkan oleh penyumbangnya dengan bantuan AI.',
+  websiteTextHeading: 'Teks laman web dan prompt',
+  websiteText:
+    'Teks yang hanya terdapat di laman web GladOffice, iaitu huraian gaya di laman Gaya dan artikel di laman Panduan, dilesenkan di bawah {ccBySa}. Teks yang turut disertakan dalam apl atau alat baris perintah, seperti panduan AI dan bantuan dalam apl, dilesenkan bersama kod di bawah Apache License 2.0.',
+  promptsText:
+    'Prompt yang boleh anda salin daripada laman Gaya dan apl diserahkan kepada domain awam di bawah {cc0}.',
+  promptsCheck:
+    'Semak hasil yang dijana oleh AI daripada prompt sebelum menggunakannya, termasuk sama ada hasil itu melanggar hak sesiapa.',
   picturesHeading: 'Imej',
   picturesText:
     'Imej GladOffice dihasilkan oleh penyumbangnya dengan bantuan AI dan diserahkan kepada domain awam di bawah CC0 1.0 Universal.',
@@ -78,9 +86,9 @@ export default {
   musicSources:
     'Skor klasik berasal daripada bahan cetak dalam domain awam serta versi berkod di bawah CC0 atau dalam domain awam. Terima kasih kepada OpenScore, PDMX, Mutopia dan sumber lain yang disenaraikan dalam {notice}.',
   musicSynth:
-    'Bunyi dijana dalam pelayar anda oleh pensintesis GladOffice (kod Apache-2.0). Bunyi alat muzik ialah fail parameter pensintesis itu, sebahagian daripada perisian berlesen Apache-2.0, yang dipadankan dengan rakaman CC0 atau domain awam yang tidak disertakan. Sumber terdapat dalam {notice} dan {assets}.',
+    'Bunyi dijana dalam pelayar anda oleh pensintesis GladOffice (kod berlesen Apache-2.0). Bunyi alat muzik berbentuk fail parameter pensintesis itu, sebahagian daripada perisian berlesen Apache-2.0. Parameter ini dipadankan dengan rakaman berlesen CC0 atau rakaman dalam domain awam. Rakaman tersebut tidak disertakan. Sumber terdapat dalam {notice} dan {assets}.',
   musicEffects:
-    'Kesan bunyi dijana oleh pensintesis daripada parameter sintesis yang ditakrifkan dalam kod (MIT). Sesetengah parameter ini diperoleh dengan menganalisis rakaman rujukan yang tidak disertakan; lihat “Sound effects analysed from recordings” dalam {assets}.',
+    'Kesan bunyi dijana oleh pensintesis daripada parameter sintesis yang ditakrifkan dalam kod (Apache-2.0). Sesetengah parameter ini diperoleh dengan menganalisis rakaman rujukan yang tidak disertakan. Lihat bahagian “Sound effects analysed from recordings” dalam {assets}.',
   musicExports:
     'Muzik dan bunyi yang anda eksport atau masukkan ke dalam persembahan anda ialah karya anda di bawah kebenaran tambahan di atas. Ini termasuk MP3, WAV, FLAC, M4A, skor PDF/PNG/SVG dan video.',
   builtOnHeading: 'Teknologi asas dan kod sumber',

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // AGENTS.md, Licenses: a changed GenOffice file says Apache-2.0 and `Modified by GladOffice.`;
-// a new source file has an SPDX line.
+// a new source file says Apache-2.0 (a template MIT, third-party code its own licence).
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -73,16 +73,46 @@ test('withoutAddedHeader keeps a notice that explains the change, and the rest o
   assert.equal(withoutAddedHeader(`${APACHE}${upstream}`), upstream)
 })
 
-test('a GenOffice file rewritten with no upstream code left may be MIT', () => {
+test('a GenOffice file rewritten with no upstream code left needs no notice', () => {
   assert.equal(
-    problemOf('packages/cli/src/commands/image.ts', '// SPDX-License-Identifier: MIT\nx\n', 'y\n'),
+    problemOf(
+      'packages/cli/src/commands/image.ts',
+      '// SPDX-License-Identifier: Apache-2.0\nx\n',
+      'y\n',
+    ),
     '',
   )
 })
 
-test('a new file needs an SPDX line; vendored code, generated output and data are not checked', () => {
+test('a new file says Apache-2.0; a template may say MIT, third-party code its own licence', () => {
   assert.match(problemOf('b.ts', upstream, undefined), /new file without/)
-  assert.equal(problemOf('b.ts', `// SPDX-License-Identifier: MIT\n${upstream}`, undefined), '')
+  assert.equal(
+    problemOf('b.ts', `// SPDX-License-Identifier: Apache-2.0\n${upstream}`, undefined),
+    '',
+  )
+  assert.match(
+    problemOf('b.ts', `// SPDX-License-Identifier: MIT\n${upstream}`, undefined),
+    /new file that says MIT, not Apache-2\.0/,
+  )
+  assert.equal(
+    problemOf(
+      'packages/templates/src/b.ts',
+      `// SPDX-License-Identifier: MIT\n${upstream}`,
+      undefined,
+    ),
+    '',
+  )
+  assert.equal(
+    problemOf(
+      'b.ts',
+      `// SPDX-License-Identifier: MIT\n// Portions Copyright (c) Someone. MIT.\n${upstream}`,
+      undefined,
+    ),
+    '',
+  )
+})
+
+test('vendored code, generated output and data are not checked', () => {
   assert.equal(isChecked('apps/x/src/vendor/lucide/icons.ts'), false)
   assert.equal(isChecked('packages/x/generated/a.ts'), false)
   assert.equal(isChecked('packages/x/tests/fixtures/a.ts'), false)
@@ -128,6 +158,8 @@ test('the command compares with the base commit and names each problem', () => {
     'src/up.ts': `${APACHE}export const a = 2\n`,
     'src/new.ts': '// SPDX-License-Identifier: MIT\nx\n',
   })
+  assert.match(run().stderr, /src\/new\.ts: new file that says MIT, not Apache-2\.0/)
+  write({ 'src/new.ts': '// SPDX-License-Identifier: Apache-2.0\nx\n' })
   assert.equal(run().status, 0)
 })
 

@@ -88,7 +88,7 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   category `buildings` (scenes) at most 1.5 times that. Aim for half.
 - **Licence:** original work for GladOffice, dedicated to the public domain under CC0 1.0
   Universal (`CC0-1.0`, owner, 2026-11-17), like GladOffice's other pictures (the code that
-  reads, checks and places the assets stays Apache-2.0); nothing traced or copied, no third-party
+  reads, checks and places the assets is Apache-2.0); nothing traced or copied, no third-party
   asset, font or code. The library declares it in its `index.json` (`license`) and in its
   translation files (`license: "SPDX-License-Identifier: CC0-1.0"`, and the same SPDX line
   opens `pending.json`'s `$comment`); `ASSET-MODIFICATIONS.md` records who drew it.

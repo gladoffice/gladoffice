@@ -4,7 +4,7 @@ GladOffice music library scores
 
 The score files in library/pieces/*.gladmusic, including the original library pieces and classical score files, are dedicated to the public domain under CC0 1.0 Universal. These files contain note data (notes, rhythm and instrument choice), not recordings. Classical source credits and provenance remain in the score metadata and NOTICE.
 
-The library code, synthesizer, instrument parameter files and sound-effect recipes are software under the MIT licence, not covered by this score dedication. No recordings ship.
+The library code, synthesizer, instrument parameter files and sound-effect recipes are software under the Apache License 2.0, not covered by this score dedication. No recordings ship.
 
 The full CC0 legal text follows (https://creativecommons.org/publicdomain/zero/1.0/legalcode):
 

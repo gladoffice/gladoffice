@@ -117,6 +117,8 @@ export default {
   promptFontsDownload: 'Unduh file font',
   promptNote:
     'Setelah menyalin prompt, tempelkan ke obrolan AI, aplikasi, atau lingkungan kerja (alat pemrograman/agen) untuk menggunakannya.',
+  promptCheck:
+    'Periksa hasil yang dibuat AI dari prompt sebelum menggunakannya, termasuk apakah hasil tersebut melanggar hak orang lain.',
   promptSize: '{size} KB · ≈ {tokens} token',
   promptSizeNote:
     'Jumlah token hanyalah perkiraan; angka pastinya berbeda-beda tergantung model AI.',

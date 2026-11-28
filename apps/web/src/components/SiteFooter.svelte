@@ -5,9 +5,9 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { gladofficeLogo } from '../logo'
   import { plainClick } from '@gladoffice/ui/plain-click'
-  import type { SiteFooterProps } from '../site-footer'
+  import { licenceParts, type SiteFooterProps } from '../site-footer'
 
-  let { home, links, newTabHint, onHome }: SiteFooterProps = $props()
+  let { home, links, licence, newTabHint, onHome }: SiteFooterProps = $props()
   const HINT = 'site-footer-new-tab'
 </script>
 
@@ -35,5 +35,17 @@
       </li>
     {/each}
   </ul>
+  {#if licence}
+    <p class="site-footer-licence">
+      {#each licenceParts(licence) as part, i (i)}
+        {#if typeof part === 'string'}{part}{:else}<a
+            href={part.href}
+            target={part.newTab ? '_blank' : undefined}
+            rel={part.newTab ? 'noopener noreferrer' : undefined}
+            aria-describedby={part.newTab ? HINT : undefined}>{part.label}</a
+          >{/if}
+      {/each}
+    </p>
+  {/if}
   <span class="site-footer-hint" id={HINT}>{newTabHint}</span>
 </footer>

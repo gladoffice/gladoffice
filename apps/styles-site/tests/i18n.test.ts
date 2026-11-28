@@ -157,6 +157,19 @@ it("the prompt note is in every language, the Chinese the owner's own", async ()
   )
 })
 
+it('the prompt check line follows the note in every language', async () => {
+  expect(en.promptCheck).toBe(
+    'Check what AI makes from a prompt before you use it, including whether it infringes anyone’s rights.',
+  )
+  for (const lang of LANGS) {
+    const dictionary = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
+    expect(dictionary.promptCheck?.trim(), lang).toBeTruthy()
+    if (lang !== 'en') expect(dictionary.promptCheck, lang).not.toBe(en.promptCheck)
+  }
+  const page = readFileSync(new URL('../src/components/StylePrompt.astro', import.meta.url), 'utf8')
+  expect(page.indexOf('prompt-check')).toBeGreaterThan(page.indexOf('prompt-note'))
+})
+
 it('the page layout sets the reading direction for Arabic and Hebrew', () => {
   const layout = readFileSync(new URL('../src/layouts/Page.astro', import.meta.url), 'utf8')
   expect(layout).toContain('dir={htmlDir(lang)}')

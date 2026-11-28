@@ -1,19 +1,16 @@
 GladOffice licensing
 
-The original upstream Apache License text is preserved verbatim in
-LICENSE-APACHE. Upstream-derived code remains Apache-2.0.
-New original GladOffice code is Apache-2.0, under LICENSE-APACHE (Tom Chen & GladOffice contributors).
-Per-file SPDX notices identify the applicable license where the format supports
-comments; JSON package metadata uses license fields. Third-party notices and
-asset licenses retain their original terms. NOTICE retains upstream attribution.
-The enterprise ee/ sources are excluded from this distribution.
+GladOffice's code is licensed under the Apache License, Version 2.0 (LICENSE-APACHE), including the code derived from GenOffice. NOTICE carries the attribution that must accompany redistributions.
+Templates (packages/templates) are MIT (packages/templates/LICENSE). Pictures and music library scores are CC0-1.0. Fonts and third-party components keep their own licences (THIRD-PARTY-NOTICES.txt, ASSET-MODIFICATIONS.md).
 
-Binary artwork/font changes and retained asset terms are in ASSET-MODIFICATIONS.md.
+Website text, the prose that appears only on GladOffice's websites (the style descriptions on the Styles site and the articles on the Knowledge site), is licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/legalcode).
+
+Text that also ships inside the app or the command-line tool, such as the AI guides and the in-app help, is Apache-2.0 with the code.
+
+Prompts that the Styles site and the app give you to copy, such as the style prompts, are dedicated to the public domain under CC0 1.0 Universal (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/legalcode). Parts adapted from third-party projects keep their licences (packages/stylepick/NOTICE). Check what AI makes from a prompt before you use it, including whether it infringes anyone's rights.
+
+Per-file SPDX notices identify the applicable licence where the format supports comments; JSON package metadata uses licence fields.
 
 Additional permission for your works
 
-In addition to the Apache-2.0 licence, documents, slides, sites, videos, music and
-other works you make with GladOffice's templates, pictures, icons, music and
-sounds may be used for any purpose, including commercial use, without
-attribution and without including any licence notice. This permission is
-about your works. Fonts and third-party components keep their own licences.
+In addition, documents, slides, sites, videos, music and other works you make with GladOffice's templates, pictures, icons, music and sounds may be used for any purpose, including commercial use, without attribution and without including any licence notice. This permission is about your works. Fonts and third-party components keep their own licences.

@@ -122,6 +122,8 @@ export default {
   promptFontsDownload: 'Download font files',
   promptNote:
     'After copying the prompt, paste it into any AI chat, app, or harness (coding tool/agent) to use it.',
+  promptCheck:
+    'Check what AI makes from a prompt before you use it, including whether it infringes anyone’s rights.',
   promptSize: '{size} KB · ≈ {tokens} tokens',
   promptSizeNote: 'The token count is an estimate; the exact number varies by AI model.',
   filtersButton: 'Filters',

@@ -37,7 +37,7 @@ A malformed/empty graph, unresolvable package, missing full license, unreviewed
 font binary, or unavailable Cargo source is a build error. Output is replaced
 atomically only after the complete inventory succeeds. An SPDX identifier or a
 repository URL never substitutes for the full license. Original legal documents
-are copied verbatim; the MIT SPDX in this directory applies only to the new
+are copied verbatim; the Apache-2.0 SPDX in this directory applies only to the new
 script, tests, documentation and inventory metadata, not the reproduced texts.
 
 ## Browser assets and Rust
@@ -50,7 +50,7 @@ script, tests, documentation and inventory metadata, not the reproduced texts.
   Its name-table copyright/license records are reproduced and the full OFL or
   Apache text is included. These are independently licensed font assets, not
   licensed by the npm package that carries the stylesheet. The blank PUA font
-  is original upstream Apache-2.0 work, not GladOffice MIT or a third-party font.
+  is original upstream Apache-2.0 work, not GladOffice's own work or a third-party font.
 - Rust inventory uses `cargo metadata --locked --offline --filter-platform
 wasm32-unknown-unknown` for `packages/xlsx-wasm/rust/Cargo.toml`, then traverses
   resolved normal/build dependencies, excluding dev-only edges. It includes
@@ -66,7 +66,7 @@ wasm32-unknown-unknown` for `packages/xlsx-wasm/rust/Cargo.toml`, then traverses
   Apache texts. `bitcode_derive` 0.6.9 likewise uses its matching parent crate's
   MIT license (selected from its dual-license offer). Matching published Git
   revisions are verified before either fallback is used. Both bitcode packages' `.cargo_vcs_info.json` identify upstream
-  commit `f41da053c08178189aaee8c62f4c6e738add6eda`. Neither is GladOffice-owned Apache-2.0.
+  commit `f41da053c08178189aaee8c62f4c6e738add6eda`. Neither is GladOffice-owned code.
 
 Copied assets that no module imports are found by their emitted file name and bring in
 their package: `pdfjs/` files (PDF.js), `harfbuzz-subset*.wasm` (harfbuzzjs 1.5.0 with

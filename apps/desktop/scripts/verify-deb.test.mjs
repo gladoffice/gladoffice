@@ -20,7 +20,7 @@ import { readSources } from './preflight.mjs'
 import { debianVersion } from './deb-version.mjs'
 
 const config = readSources().config
-const mimeDefinition = `<!-- SPDX-License-Identifier: MIT -->
+const mimeDefinition = `<!-- SPDX-License-Identifier: Apache-2.0 -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/vnd.gladoffice.design+zip">
     <comment>GladOffice document</comment>
@@ -38,7 +38,6 @@ const licenseFiles = Object.fromEntries(
   [
     'LICENSE',
     'LICENSE-APACHE',
-    'LICENSE-MIT',
     'LICENSE-UNICODE.txt',
     'NOTICE',
     'ASSET-MODIFICATIONS.md',

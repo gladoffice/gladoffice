@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
 import type { ArtboardDocument, CanvasElement, Fill } from '../types'
 import { isGradient } from './fills'
 import { allRuns } from '../text/runs'

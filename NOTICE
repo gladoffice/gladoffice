@@ -1,3 +1,9 @@
+GladOffice
+Copyright 2026 Tom Chen and GladOffice contributors
+https://gladoffice.com
+
+This product includes software developed for GladOffice.
+
 GenOffice
 Copyright 2026 Mainfunc, Inc.
 
@@ -18,8 +24,9 @@ for harfbuzz-subset.wasm.
 
 PDF editor
 
-apps/pdf is by the author of GladOffice and is Apache-2.0 licensed (apps/pdf/LICENSE).
-Its in-place text editing core is derived from Stirling PDF (MIT). Its bundled
+apps/pdf is by the author of GladOffice and is Apache-2.0 licensed, like the rest of
+GladOffice's code (apps/pdf/LICENSE). Its in-place text editing core is derived from
+Stirling PDF (MIT), and those files keep the MIT licence. Its bundled
 fonts, OCR data and libraries are listed in apps/pdf/THIRD_PARTY_NOTICES.md.
 
 Office Open XML schemas
@@ -32,10 +39,10 @@ and development tooling and are not shipped in the application.
 
 Design editor and template library
 
-packages/artboard (the design editor and its template gallery components) and
-packages/templates (the template library, validator and search index) are by
-the author of GladOffice and are Apache-2.0 licensed, like the rest of the new
-GladOffice code (LICENSE-APACHE).
+packages/artboard (the design editor and its template gallery components) is by
+the author of GladOffice and is Apache-2.0 licensed, like the rest of GladOffice's
+code. packages/templates (the template library, validator and search index) is by
+the same author and is MIT licensed (packages/templates/LICENSE).
 
 Microsoft PowerPoint built-in table style XML
 
@@ -49,7 +56,7 @@ ed8b40a975535eed77f7f89040a805271d821e02. No third-party executable code was cop
 WOFF2 decoder
 
 packages/fonts turns the self-hosted WOFF2 fonts into TrueType/OpenType bytes for
-PDF output with its own decoder (packages/fonts/src/woff2.ts, MIT), written from the
+PDF output with its own decoder (packages/fonts/src/woff2.ts, Apache-2.0), written from the
 W3C WOFF2 specification. It reads the Brotli-compressed tables with the WOFF2 reader
 and Brotli decoder bundled in @pdf-lib/fontkit, which the bundle's
 licenses/THIRD-PARTY-NOTICES.txt already lists. Its tests compare the result with
@@ -110,7 +117,7 @@ libavif 1.0.1 (BSD-2-Clause) and libaom 3.7.0 (BSD-2-Clause, with the Alliance f
 Media Patent License 1.0). A page of a PDF is drawn by the PDF editor's PDFium build
 (@embedpdf/pdfium 2.15.1, https://github.com/embedpdf/embed-pdf-viewer, MIT, with PDFium's own
 licence). All are used unmodified. HEIC is read by GladOffice's own HEIF
-reader (MIT) and decoded by the browser's own HEVC decoder; no HEVC decoder is shipped.
+reader (Apache-2.0) and decoded by the browser's own HEVC decoder; no HEVC decoder is shipped.
 All are listed with their full licences in licenses/THIRD-PARTY-NOTICES.txt.
 
 SVG editor boolean operations
@@ -331,7 +338,7 @@ The music library ships note data (.gladmusic), not recordings. The original
 library pieces and classical score files are CC0 1.0 Universal; the dedication
 and full legal text are in packages/music-library/library/LICENSE-CONTENT.
 The library code, browser synthesizer, instrument parameter files and the 22
-slide sound-effect recipes are GladOffice software under the Apache-2.0 licence.
+slide sound-effect recipes are GladOffice software under the Apache License 2.0.
 No recordings ship. Five sound-effect recipes were analysed from reference
 recordings kept outside the repository; ASSET-MODIFICATIONS.md, "Sound effects
 analysed from recordings", credits those sources.

@@ -1895,7 +1895,7 @@ and its fonts`, `the export is deterministic`, `the command writes the folders a
 - Style, category, facet, option and interface names in the 21 interface languages,
   translated by Codex `gpt-6.1-sol` at xhigh and reviewed; zh-TW generated.
 - Style briefs (fragments) stay in six languages.
-- Code, style data, option libraries and fragments: MIT; pictures: CC0-1.0, recorded per
+- Code, style data, option libraries and fragments: Apache-2.0; pictures: CC0-1.0, recorded per
   picture. `data/bans.json` and the base fragments adapted from pbakaus/impeccable
   (Apache-2.0) and leonxlnx/taste-skill (MIT) keep both notices in
   `packages/stylepick/NOTICE`; the limited-colour paper and ink values come from

@@ -19,7 +19,7 @@ bun run --filter @gladoffice/trace-wasm build     # also part of `bun run build:
 It writes `generated/trace.wasm` (about 110 KB, 48 KB gzipped), which is not committed;
 build it before the web build and before the tests.
 
-- `rust/`: the wrapper crate (MIT): our frontend that turns the regions (largest first)
+- `rust/`: the wrapper crate (Apache-2.0): our frontend that turns the regions (largest first)
   into paint layers (stacked: inside its bounding box each region also covers the regions
   above it that it reaches through them, so it has no holes and no gap shows; cut-out:
   exact pixels), the curve options, and the text output.

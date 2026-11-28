@@ -33,6 +33,7 @@ export default {
   versionHeading: 'Versão',
   version: 'Versão {version}',
   licensesPointer: 'Código-fonte, licenças e permissões: {licenses}.',
+  footerLicence: 'Texto {text} · Imagens {pictures} · Código {code}',
   connectorPointer:
     'Ferramentas de IA no seu computador, como Claude Code ou Codex, podem trabalhar no GladOffice por meio do {connector}.',
   licenseLink: 'Licença',
@@ -50,17 +51,24 @@ export default {
     'Licenças, permissões e créditos do GladOffice, de suas bibliotecas e das obras que você cria com ele.',
   openSourceHeading: 'Código aberto',
   openSourceText:
-    'O GladOffice tem código aberto sob a licença Apache-2.0: {license}. Código-fonte: {github}. Os componentes de terceiros mantêm suas próprias licenças.',
+    'O GladOffice tem código aberto e é distribuído sob a Apache License 2.0 ({license}). O código-fonte está em {github}. Os componentes de terceiros mantêm suas próprias licenças.',
   ownershipHeading: 'Seus arquivos são seus',
   ownershipText:
     'Os documentos e outras obras que você cria são seus. Não reivindicamos nenhum direito sobre eles.',
-  permissionHeading: 'Permissão adicional à licença Apache-2.0',
+  permissionHeading: 'Permissão adicional para suas obras',
   permissionText:
-    'Além da licença MIT, documentos, slides, sites, vídeos, músicas e outras obras que você cria com os modelos, imagens, ícones, músicas e sons do GladOffice podem ser usados para qualquer finalidade, inclusive comercial, sem atribuição e sem incluir qualquer aviso de licença.',
+    'Além disso, os documentos, slides, sites, vídeos, músicas e outras obras que você cria com os modelos, imagens, ícones, músicas e sons do GladOffice podem ser usados para qualquer finalidade, inclusive comercial, sem atribuição nem aviso de licença.',
   permissionScope:
     'Esta permissão se refere às suas obras. Fontes e componentes de terceiros mantêm suas próprias licenças.',
   templatesHeading: 'Modelos',
   templatesText: 'Os modelos do GladOffice são feitos por seus colaboradores com a ajuda de IA.',
+  websiteTextHeading: 'Textos dos sites e prompts',
+  websiteText:
+    'Os textos que aparecem apenas nos sites do GladOffice (as descrições de estilos no site de estilos e os artigos no site de guias) são licenciados sob a {ccBySa}. Os textos distribuídos também com o aplicativo ou a ferramenta de linha de comando, como os guias de IA e a ajuda integrada ao aplicativo, são licenciados junto com o código sob a Apache License 2.0.',
+  promptsText:
+    'Os prompts que você pode copiar no site de estilos e no aplicativo são dedicados ao domínio público sob a {cc0}.',
+  promptsCheck:
+    'Confira o que a IA gera a partir de um prompt antes de usar o resultado. Verifique também se ele respeita os direitos de terceiros.',
   picturesHeading: 'Imagens',
   picturesText:
     'As imagens do GladOffice são feitas por seus colaboradores com a ajuda de IA e são dedicadas ao domínio público sob a CC0 1.0 Universal.',
@@ -80,9 +88,9 @@ export default {
   musicSources:
     'As partituras clássicas vêm de edições impressas em domínio público e de codificações sob CC0 ou em domínio público. Agradecemos a OpenScore, PDMX, Mutopia e às outras fontes listadas no {notice}.',
   musicSynth:
-    'O som é gerado no seu navegador pelo sintetizador do GladOffice (código sob a licença Apache-2.0). Os sons dos instrumentos são arquivos de parâmetros desse sintetizador, parte do software sob a licença Apache-2.0, ajustados a gravações sob CC0 ou em domínio público que não são distribuídas com ele. As fontes estão no {notice} e nas {assets}.',
+    'O som é gerado no seu navegador pelo sintetizador do GladOffice (código sob a licença Apache-2.0). Os sons dos instrumentos são definidos em arquivos de parâmetros do sintetizador que fazem parte do software sob a licença Apache-2.0. Esses parâmetros foram ajustados com base em gravações sob CC0 ou em domínio público que não acompanham o software. As fontes estão no {notice} e nas {assets}.',
   musicEffects:
-    'Os efeitos sonoros são gerados pelo sintetizador a partir de parâmetros de síntese definidos no código (MIT). Alguns desses parâmetros foram derivados da análise de gravações de referência, que não são distribuídas com o software; consulte “Sound effects analysed from recordings” nas {assets}.',
+    'Os efeitos sonoros são gerados pelo sintetizador a partir de parâmetros de síntese definidos no código (Apache-2.0). Alguns desses parâmetros foram obtidos pela análise de gravações de referência que não acompanham o software. Consulte a seção “Sound effects analysed from recordings” nas {assets}.',
   musicExports:
     'As músicas e os sons que você exporta ou coloca nas suas apresentações são suas obras nos termos da permissão adicional acima. Isso inclui MP3, WAV, FLAC, M4A, partituras em PDF/PNG/SVG e vídeos.',
   builtOnHeading: 'Tecnologias utilizadas e código-fonte',

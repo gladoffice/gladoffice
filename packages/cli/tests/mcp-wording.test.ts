@@ -353,7 +353,7 @@ describe('guides and hints per surface', () => {
 
   it('keeps one surface of a guide and rewrites the app tools for each', () => {
     const text =
-      '<!-- SPDX-License-Identifier: MIT -->\nA <!-- cli -->cli<!-- /cli --><!-- mcp -->mcp<!-- /mcp --> B'
+      '<!-- SPDX-License-Identifier: Apache-2.0 -->\nA <!-- cli -->cli<!-- /cli --><!-- mcp -->mcp<!-- /mcp --> B'
     expect(surfaceVariant(text, 'cli')).toBe('A cli B')
     expect(surfaceVariant(text, 'mcp')).toBe('A mcp B')
     expect(outsideApp('ids from `read_slide`', 'mcp')).toBe('ids from slides_read')

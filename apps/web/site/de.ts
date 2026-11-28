@@ -32,6 +32,7 @@ export default {
   versionHeading: 'Version',
   version: 'Version {version}',
   licensesPointer: 'Quellcode, Lizenzen und Nutzungsrechte: {licenses}.',
+  footerLicence: 'Text {text} · Bilder {pictures} · Code {code}',
   connectorPointer:
     'KI-Tools auf Ihrem Computer wie Claude Code oder Codex können über den {connector} in GladOffice arbeiten.',
   licenseLink: 'Lizenz',
@@ -49,18 +50,25 @@ export default {
     'Lizenzen, Nutzungsrechte und Danksagungen für GladOffice, seine Bibliotheken und die Werke, die Sie damit erstellen.',
   openSourceHeading: 'Open Source',
   openSourceText:
-    'GladOffice ist quelloffen und steht unter der Apache-2.0-Lizenz: {license}. Quellcode: {github}. Komponenten von Drittanbietern behalten ihre eigenen Lizenzen.',
+    'GladOffice ist quelloffen und steht unter der Apache License 2.0 ({license}). Den Quellcode finden Sie unter {github}. Komponenten von Drittanbietern behalten ihre eigenen Lizenzen.',
   ownershipHeading: 'Ihre Dateien gehören Ihnen',
   ownershipText:
     'Die Dokumente und anderen Werke, die Sie erstellen, gehören Ihnen. Wir beanspruchen keinerlei Rechte daran.',
-  permissionHeading: 'Zusätzliche Erlaubnis zur Apache-2.0-Lizenz',
+  permissionHeading: 'Zusätzliche Erlaubnis für Ihre Werke',
   permissionText:
-    'Über die MIT-Lizenz hinaus dürfen Sie Dokumente, Folien, Websites, Videos, Musik und andere Werke, die Sie mit den Vorlagen, Bildern, Symbolen, der Musik und den Klängen von GladOffice erstellen, für jeden Zweck nutzen, auch kommerziell, ohne Namensnennung und ohne einen Lizenzhinweis beizufügen.',
+    'Darüber hinaus dürfen Dokumente, Folien, Websites, Videos, Musik und andere Werke, die Sie mit den Vorlagen, Bildern, Symbolen, der Musik und den Klängen von GladOffice erstellen, für jeden Zweck genutzt werden, auch kommerziell, ohne Namensnennung und ohne Lizenzhinweis.',
   permissionScope:
     'Diese Erlaubnis betrifft Ihre Werke. Schriftarten und Komponenten von Drittanbietern behalten ihre eigenen Lizenzen.',
   templatesHeading: 'Vorlagen',
   templatesText:
     'Die Vorlagen von GladOffice werden von Mitwirkenden mit KI-Unterstützung erstellt.',
+  websiteTextHeading: 'Website-Texte und KI-Anweisungen',
+  websiteText:
+    'Texte, die ausschließlich auf den Websites von GladOffice erscheinen, also die Stilbeschreibungen auf der Stil-Website und die Artikel auf der Website „Wissen“, stehen unter {ccBySa}. Texte, die auch mit der App oder dem Befehlszeilenwerkzeug ausgeliefert werden, etwa die KI-Leitfäden und die Hilfe in der App, stehen zusammen mit dem Code unter der Apache License 2.0.',
+  promptsText:
+    'Die KI-Anweisungen, die Sie auf der Stil-Website und in der App kopieren können, sind unter {cc0} der Gemeinfreiheit gewidmet.',
+  promptsCheck:
+    'Kontrollieren Sie vor der Verwendung, was die KI aus einer Anweisung erstellt hat. Prüfen Sie dabei auch, ob das Ergebnis die Rechte anderer verletzt.',
   picturesHeading: 'Bilder',
   picturesText:
     'Die Bilder von GladOffice werden von Mitwirkenden mit KI-Unterstützung erstellt und unter CC0 1.0 Universal der Gemeinfreiheit gewidmet.',
@@ -80,9 +88,9 @@ export default {
   musicSources:
     'Klassische Partituren stammen aus gemeinfreien Druckausgaben und aus digitalen Notencodierungen unter CC0 oder in der Gemeinfreiheit. Vielen Dank an OpenScore, PDMX, Mutopia und die anderen in {notice} aufgeführten Quellen.',
   musicSynth:
-    'Der Klang wird in Ihrem Browser vom Synthesizer von GladOffice erzeugt (Apache-2.0-Code). Die Instrumentenklänge sind Parameterdateien dieses Synthesizers und Teil der Apache-2.0-Software. Sie wurden anhand von CC0- oder gemeinfreien Aufnahmen angepasst, die nicht mitgeliefert werden. Die Quellen finden Sie in {notice} und {assets}.',
+    'Der Synthesizer von GladOffice erzeugt den Klang in Ihrem Browser (Code unter Apache-2.0). Die Instrumentenklänge liegen als Parameterdateien dieses Synthesizers vor und sind Teil der unter Apache-2.0 lizenzierten Software. Die Parameter wurden anhand von CC0- oder gemeinfreien Aufnahmen angepasst, die nicht mitgeliefert werden. Die Quellen finden Sie in {notice} und {assets}.',
   musicEffects:
-    'Klangeffekte werden vom Synthesizer aus im Code definierten Syntheseparametern erzeugt (MIT). Einige dieser Parameter wurden durch Analyse von Referenzaufnahmen abgeleitet, die nicht mitgeliefert werden; siehe „Sound effects analysed from recordings“ in {assets}.',
+    'Der Synthesizer erzeugt Klangeffekte aus Syntheseparametern, die im Code definiert sind (Apache-2.0). Einige dieser Parameter wurden aus der Analyse von Referenzaufnahmen abgeleitet, die nicht mitgeliefert werden. Siehe den Abschnitt „Sound effects analysed from recordings“ in {assets}.',
   musicExports:
     'Musik und Klänge, die Sie exportieren oder in Ihre Präsentationen einfügen, sind Ihre Werke und fallen unter die oben genannte zusätzliche Erlaubnis. Dazu gehören MP3, WAV, FLAC, M4A, Partituren in PDF/PNG/SVG und Videos.',
   builtOnHeading: 'Verwendete Projekte und Quellcode',

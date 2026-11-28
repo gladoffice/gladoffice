@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 /**
  * Artboard document model (Apache-2.0). All coordinates are page-space pixels. `x`/`y` are the

@@ -39,7 +39,7 @@ The editors say a `LatexError` in the UI language with `@gladoffice/ui/svelte/la
 
 ## Rules
 
-- MIT, environment-free (no DOM): the CLI and the npm packages run it in Node
+- Apache-2.0, environment-free (no DOM): the CLI and the npm packages run it in Node
   (`bun run check:core-env`).
 - New LaTeX goes into `src/symbols.ts` or the parser with a corpus case, and must read back
   the same through `ommlToLatex`.

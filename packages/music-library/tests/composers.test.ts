@@ -52,7 +52,7 @@ describe('composer names', () => {
       const file = join(root, 'composers', 'i18n', `${lang}.json`)
       expect(existsSync(file), lang).toBe(true)
       const { license, composers } = translations(lang)
-      expect(license).toBe('SPDX-License-Identifier: MIT')
+      expect(license).toBe('SPDX-License-Identifier: Apache-2.0')
       expect(Object.keys(composers).sort(), lang).toEqual([...ids].sort())
       for (const [id, names] of Object.entries(composers)) {
         expect(names, `${lang} ${id}`).toHaveLength(2)

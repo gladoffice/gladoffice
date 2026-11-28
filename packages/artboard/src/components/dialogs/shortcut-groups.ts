@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
 // The Keyboard shortcuts list's rows (ShortcutsDialog.svelte), also read by command search
 // for its shortcut-only commands (command-search.ts).
 import { IS_MAC } from '@gladoffice/i18n'

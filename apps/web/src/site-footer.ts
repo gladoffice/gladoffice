@@ -57,10 +57,36 @@ export interface FooterLink {
   newTab?: boolean
 }
 
+/** a licence's link in the footer's licence line */
+export interface LicenceLink {
+  label: string
+  href: string
+  newTab?: boolean
+}
+
+/**
+ * The licence line of the Styles and Knowledge sites (docs/spec/shell.md, Site footer):
+ * `text` with `{name}` placeholders, each filled by the link of that name.
+ */
+export interface LicenceLine {
+  text: string
+  links: Record<string, LicenceLink>
+}
+
+/** The licence line as text runs and links, in order */
+export function licenceParts(line: LicenceLine): (string | LicenceLink)[] {
+  return line.text
+    .split(/\{(\w+)\}/)
+    .map((part, i) => (i % 2 ? (line.links[part] ?? `{${part}}`) : part))
+    .filter((part) => part !== '')
+}
+
 export interface SiteFooterProps {
   /** the logo with its wordmark, a link to the main site's home */
   home: { label: string; href: string; fileHref?: string; current?: boolean }
   links: FooterLink[]
+  /** the Styles and Knowledge sites' licence line, under the links */
+  licence?: LicenceLine
   /** "opens in a new tab", for the links that do */
   newTabHint: string
   /** a plain click on the logo, in the app */

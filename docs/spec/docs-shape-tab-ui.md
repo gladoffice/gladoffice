@@ -98,7 +98,7 @@ The adjacent body text remains selectable and returns the ribbon to Home.
 
 The extracted glyph paths come from the existing Apache-2.0 Docs icons module;
 alignment glyphs already migrated for Image Format are reused. New tests and the
-adapter are GladOffice Apache-2.0; extracted actions retain Apache-2.0. The integration owner records the global
+adapter are GladOffice's own (Apache-2.0); extracted actions retain Apache-2.0. The integration owner records the global
 progress and asset provenance entries after merging this independent block.
 
 ## Rounded callout pointer

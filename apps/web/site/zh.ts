@@ -31,6 +31,7 @@ export default {
   versionHeading: '版本',
   version: '版本{version}',
   licensesPointer: '源代码、许可证和使用授权：{licenses}。',
+  footerLicence: '文本{text} · 图片{pictures} · 代码{code}',
   connectorPointer:
     '你电脑上的AI工具（如Claude Code或Codex）可以通过{connector}在GladOffice中工作。',
   licenseLink: '许可证',
@@ -47,15 +48,20 @@ export default {
   licensesDescription: 'GladOffice、所用资源及你用它创作的作品的许可、使用授权与致谢。',
   openSourceHeading: '开源软件',
   openSourceText:
-    'GladOffice采用Apache-2.0许可证开源：{license}。源代码：{github}。第三方组件保留各自的许可证。',
+    'GladOffice是采用Apache License 2.0的开源软件，详见{license}。源代码见{github}。第三方组件适用各自的许可证。',
   ownershipHeading: '你的文件属于你',
   ownershipText: '你创作的文档和其他作品都属于你。我们不主张其中的任何权利。',
-  permissionHeading: 'Apache-2.0许可证附带的额外授权',
+  permissionHeading: '为你的作品提供的额外授权',
   permissionText:
-    '在MIT许可证之外，你使用GladOffice的模板、图片、图标、音乐和音效创作的文档、演示文稿、网站、视频、音乐及其他作品，可用于任何用途，包括商业用途，无需署名，也无需附带任何许可声明。',
+    '此外，你使用GladOffice的模板、图片、图标、音乐和音效创作的文档、幻灯片、网站、视频、音乐及其他作品，可用于任何用途，包括商业用途，无需署名，也无需附带任何许可声明。',
   permissionScope: '此授权针对你的作品。字体和第三方组件仍保留各自的许可证。',
   templatesHeading: '模板',
   templatesText: 'GladOffice的模板由其贡献者借助AI制作。',
+  websiteTextHeading: '网站文本与提示词',
+  websiteText:
+    '仅在GladOffice网站上发布的文本，如风格站点的风格说明和知识库中的文章，采用{ccBySa}。AI指南、应用内帮助等也随应用或命令行工具分发的文本，与代码一样采用Apache License 2.0。',
+  promptsText: '风格站点和应用中供你复制的提示词，依照{cc0}捐献至公共领域。',
+  promptsCheck: '在使用AI根据提示词生成的内容前，请先检查生成结果，包括是否侵犯他人的权利。',
   picturesHeading: '图片',
   picturesText:
     'GladOffice的图片由其贡献者借助AI制作，并依照CC0 1.0通用公共领域贡献声明捐献至公共领域。',
@@ -74,9 +80,9 @@ export default {
   musicSources:
     '古典乐谱来自公共领域的印刷谱，以及采用CC0或属于公共领域的数字编码。感谢OpenScore、PDMX、Mutopia及{notice}中列出的其他来源。',
   musicSynth:
-    '声音由GladOffice的合成器在你的浏览器中生成，合成器代码采用Apache-2.0许可证。乐器音色是合成器的参数文件，属于Apache-2.0软件的一部分；参数由CC0或公共领域录音拟合而来，这些录音不随软件提供。来源见{notice}和{assets}。',
+    '声音由GladOffice的合成器在你的浏览器中生成，合成器代码采用Apache-2.0许可证。定义乐器音色的参数文件是Apache-2.0软件的一部分。参数根据CC0或公共领域录音拟合，这些录音不随软件分发。来源见{notice}和{assets}。',
   musicEffects:
-    '音效由合成器按照代码中定义的合成参数实时生成，这些代码采用Apache-2.0许可证。部分音效的参数是通过分析参考录音得出的，这些录音不随软件提供；详见{assets}中的“Sound effects analysed from recordings”一节。',
+    '音效由合成器根据代码中定义的合成参数生成，代码采用Apache-2.0许可证。部分参数来自对参考录音的分析，这些录音不随软件分发。详见{assets}中的“Sound effects analysed from recordings”一节。',
   musicExports:
     '你导出或放入演示文稿的音乐和音效属于你的作品，适用前述的额外授权，包括MP3、WAV、FLAC、M4A、PDF/PNG/SVG乐谱和视频。',
   builtOnHeading: '所用项目与源代码',

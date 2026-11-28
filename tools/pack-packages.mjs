@@ -303,7 +303,8 @@ function copyNotices(pkgDir, pkg, target) {
   if (existsSync(join(pkgDir, 'README.md'))) files.push([join(pkgDir, 'README.md'), 'README.md'])
   const apache = /Apache-2\.0/.test(pkg.license ?? '')
   if (apache) files.push([join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'])
-  if (/Apache-2.0/.test(pkg.license ?? '')) files.push([join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'])
+  // only the templates are MIT (packages/templates/LICENSE): such a package ships its own text
+  if (/MIT/.test(pkg.license ?? '')) files.push([join(pkgDir, 'LICENSE'), 'LICENSE'])
   if (apache) files.push([join(repo, 'NOTICE'), 'NOTICE'])
   if (files.length === (existsSync(join(pkgDir, 'README.md')) ? 1 : 0))
     throw new Error(`${pkg.name}: license ${pkg.license} has no licence text`)

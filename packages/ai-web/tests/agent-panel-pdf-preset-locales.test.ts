@@ -58,7 +58,7 @@ describe('PDF preset label and composer prompt dictionaries', () => {
         new URL(`../src/agent-panel-pdf-preset-locales/${language}.ts`, import.meta.url),
         'utf8',
       )
-      expect(source).toMatch(/^\/\/ SPDX-License-Identifier: MIT\n/)
+      expect(source).toMatch(/^\/\/ SPDX-License-Identifier: Apache-2.0\n/)
       expect(source).toContain(
         "import type { AgentPanelPdfPresetStrings } from '../agent-panel-pdf-preset-strings'",
       )

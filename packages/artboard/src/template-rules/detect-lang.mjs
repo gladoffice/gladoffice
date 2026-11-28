@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
 // Moved from packages/templates/scripts/detect-lang.mjs, which keeps the template helpers
 // and re-exports these (docs/spec/architecture.md, Artboard layers).
 /**

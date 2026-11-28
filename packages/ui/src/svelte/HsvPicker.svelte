@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. -->
 <!-- The suite's one colour picker core (docs/spec/architecture.md, Colour picker core): a
      saturation and brightness square, hue and opacity bars, each a keyboard slider with the
      suite's focus ring. The editors' pickers wrap it with their own swatches, gradients and

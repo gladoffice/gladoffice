@@ -31,6 +31,7 @@ export default {
   versionHeading: 'Versie',
   version: 'Versie {version}',
   licensesPointer: 'Broncode, licenties en toestemmingen: {licenses}.',
+  footerLicence: 'Tekst {text} · Afbeeldingen {pictures} · Code {code}',
   connectorPointer:
     'AI-tools op je computer, zoals Claude Code of Codex, kunnen via de {connector} in GladOffice werken.',
   licenseLink: 'Licentie',
@@ -48,17 +49,24 @@ export default {
     'Licenties, toestemmingen en naamsvermeldingen voor GladOffice, de gebruikte bibliotheken en de werken die je ermee maakt.',
   openSourceHeading: 'Open source',
   openSourceText:
-    'GladOffice is opensourcesoftware onder de licentie Apache-2.0: {license}. Broncode: {github}. Componenten van derden behouden hun eigen licenties.',
+    'GladOffice is opensourcesoftware onder de Apache License 2.0 ({license}). De broncode vind je op {github}. Componenten van derden behouden hun eigen licenties.',
   ownershipHeading: 'Je bestanden zijn van jou',
   ownershipText:
     'De documenten en andere werken die je maakt, zijn van jou. Wij claimen er geen rechten op.',
-  permissionHeading: 'Aanvullende toestemming naast de licentie Apache-2.0',
+  permissionHeading: 'Aanvullende toestemming voor je werken',
   permissionText:
-    'Naast de licentie Apache-2.0 mogen documenten, dia’s, sites, video’s, muziek en andere werken die je maakt met de sjablonen, afbeeldingen, pictogrammen, muziek en geluiden van GladOffice voor elk doel worden gebruikt, ook commercieel, zonder naamsvermelding en zonder een licentiekennisgeving op te nemen.',
+    'Daarnaast mogen documenten, dia’s, sites, video’s, muziek en andere werken die je maakt met de sjablonen, afbeeldingen, pictogrammen, muziek en geluiden van GladOffice voor elk doel worden gebruikt, ook commercieel, zonder naamsvermelding en zonder licentiekennisgeving.',
   permissionScope:
     'Deze toestemming gaat over jouw werken. Lettertypen en componenten van derden behouden hun eigen licenties.',
   templatesHeading: 'Sjablonen',
   templatesText: 'De sjablonen van GladOffice worden door de bijdragers gemaakt met hulp van AI.',
+  websiteTextHeading: 'Websiteteksten en prompts',
+  websiteText:
+    'De teksten die alleen op de websites van GladOffice staan, namelijk de stijlomschrijvingen op de stijlensite en de artikelen in de Kennisbank, vallen onder {ccBySa}. Teksten die ook met de app of het opdrachtregelprogramma worden meegeleverd, zoals de AI-handleidingen en de hulp in de app, vallen samen met de code onder de Apache License 2.0.',
+  promptsText:
+    'De prompts die je op de stijlensite en in de app kunt kopiëren, zijn onder {cc0} in het publieke domein gebracht.',
+  promptsCheck:
+    'Controleer het resultaat van een AI-prompt voordat je het gebruikt. Kijk daarbij ook of het inbreuk maakt op de rechten van anderen.',
   picturesHeading: 'Afbeeldingen',
   picturesText:
     'De afbeeldingen van GladOffice worden door de bijdragers gemaakt met hulp van AI en onder CC0 1.0 Universal in het publieke domein gebracht.',
@@ -78,9 +86,9 @@ export default {
   musicSources:
     'Klassieke partituren zijn afkomstig van gedrukte uitgaven uit het publieke domein en digitale coderingen onder CC0 of uit het publieke domein. Dank aan OpenScore, PDMX, Mutopia en de andere bronnen die in {notice} worden vermeld.',
   musicSynth:
-    'Geluid wordt in je browser gegenereerd door de synthesizer van GladOffice (code onder Apache-2.0). Instrumentgeluiden zijn parameterbestanden van die synthesizer, onderdeel van de software onder Apache-2.0, afgestemd op opnamen onder CC0 of uit het publieke domein die niet worden meegeleverd. De bronnen staan in {notice} en {assets}.',
+    'De synthesizer van GladOffice genereert geluid in je browser (code onder Apache-2.0). Instrumentgeluiden worden opgeslagen als parameterbestanden van die synthesizer en maken deel uit van de software onder Apache-2.0. De parameters zijn afgestemd op opnamen onder CC0 of uit het publieke domein. Die opnamen worden niet meegeleverd. De bronnen staan in {notice} en {assets}.',
   musicEffects:
-    'Geluidseffecten worden door de synthesizer gegenereerd op basis van syntheseparameters die in code zijn vastgelegd (MIT). Sommige van deze parameters zijn afgeleid door analyse van referentieopnamen, die niet worden meegeleverd; zie “Sound effects analysed from recordings” in {assets}.',
+    'De synthesizer genereert geluidseffecten op basis van syntheseparameters die in de code zijn vastgelegd (Apache-2.0). Sommige van deze parameters zijn afgeleid door referentieopnamen te analyseren. Die opnamen worden niet meegeleverd. Zie “Sound effects analysed from recordings” in {assets}.',
   musicExports:
     'Muziek en geluiden die je exporteert of in je presentaties opneemt, zijn jouw werken onder de bovenstaande aanvullende toestemming. Dit omvat MP3, WAV, FLAC, M4A, partituren in PDF/PNG/SVG en video’s.',
   builtOnHeading: 'Bouwstenen en broncode',

@@ -14,7 +14,6 @@ export async function writeLicenses(moduleGraph: Record<string, string[]>): Prom
   for (const filename of [
     'LICENSE',
     'LICENSE-APACHE',
-    'LICENSE-APACHE',
     'NOTICE',
     'LICENSE-UNICODE.txt',
     'ASSET-MODIFICATIONS.md',
@@ -25,6 +24,7 @@ export async function writeLicenses(moduleGraph: Record<string, string[]>): Prom
   // notices of shipped data and assets that the root NOTICE names by repository path
   for (const filename of [
     'packages/music-library/library/LICENSE-CONTENT',
+    'packages/templates/LICENSE',
     'packages/stylepick/LICENSE',
     'packages/stylepick/NOTICE',
     'apps/pdf/THIRD_PARTY_NOTICES.md',

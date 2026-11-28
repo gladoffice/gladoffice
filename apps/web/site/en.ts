@@ -33,6 +33,8 @@ export const en = {
   versionHeading: 'Version',
   version: 'Version {version}',
   licensesPointer: 'Source code, licences and permissions: {licenses}.',
+  /** the licence line in the Styles and Knowledge sites' footer; each {…} is a licence's link */
+  footerLicence: 'Text {text} · Pictures {pictures} · Code {code}',
   connectorPointer:
     'AI tools on your computer, such as Claude Code or Codex, can work in GladOffice through the {connector}.',
   licenseLink: 'Licence',
@@ -50,16 +52,23 @@ export const en = {
     'Licences, permissions and credits for GladOffice, its libraries and the works you make with it.',
   openSourceHeading: 'Open source',
   openSourceText:
-    'GladOffice is open source under the MIT licence: {license}. Source code: {github}. Third-party components keep their own licences.',
+    'GladOffice is open source under the Apache License 2.0: {license}. Source code: {github}. Third-party components keep their own licences.',
   ownershipHeading: 'Your files are yours',
   ownershipText: 'The documents and other works you make are your own. We claim no rights in them.',
-  permissionHeading: 'Additional permission alongside the Apache-2.0 licence',
+  permissionHeading: 'Additional permission for your works',
   permissionText:
-    'Beyond the MIT licence, documents, slides, sites, videos, music and other works you make with GladOffice’s templates, images, icons, music and sounds may be used for any purpose, including commercial use, without attribution and without including any licence notice.',
+    'In addition, documents, slides, sites, videos, music and other works you make with GladOffice’s templates, images, icons, music and sounds may be used for any purpose, including commercial use, without attribution and without including any licence notice.',
   permissionScope:
     'This permission is about your works. Fonts and third-party components keep their own licences.',
   templatesHeading: 'Templates',
   templatesText: 'GladOffice’s templates are made by its contributors with the help of AI.',
+  websiteTextHeading: 'Website text and prompts',
+  websiteText:
+    'The text that appears only on GladOffice’s websites, the style descriptions on the Styles site and the articles on the Knowledge site, is licensed under {ccBySa}. Text that also ships in the app or the command-line tool, such as the AI guides and the in-app help, is under the Apache License 2.0 with the code.',
+  promptsText:
+    'The prompts that the Styles site and the app give you to copy are dedicated to the public domain under {cc0}.',
+  promptsCheck:
+    'Check what AI makes from a prompt before you use it, including whether it infringes anyone’s rights.',
   picturesHeading: 'Images',
   picturesText:
     'GladOffice’s images are made by its contributors with the help of AI and are dedicated to the public domain under CC0 1.0 Universal.',

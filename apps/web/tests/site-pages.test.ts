@@ -11,10 +11,13 @@ import { loadShellComponents } from '../config/topbar-renderer'
 import {
   decorateExternalLinks,
   CLOUDFLARE_PRIVACY,
+  CC0,
+  CC_BY_SA,
   CONTACT,
   CONVERTER_BUILD,
   CONNECTOR_COMMANDS,
   GITHUB,
+  knowledgeChrome,
   LIBREOFFICE_COMMIT,
   LIBREOFFICE_SOURCE,
   NAV_PAGES,
@@ -379,6 +382,66 @@ describe('site pages', () => {
     }
   })
 
+  it('the Styles and Knowledge footers end with the licence line, its Creative Commons links in a new tab', async () => {
+    const chrome = await siteChrome({
+      version: options.version,
+      langs: STYLE_SITE_LANGS as Lang[],
+      labels: () => {
+        throw new Error('every style-site language has static pages')
+      },
+      sectionName: () => 'GladOffice Styles',
+    })
+    const knowledge = await knowledgeChrome({
+      version: options.version,
+      langs: STYLE_SITE_LANGS as Lang[],
+      labels: () => {
+        throw new Error('every Knowledge language has static pages')
+      },
+      sectionName: () => 'GladOffice Knowledge',
+    })
+    for (const [lang, html] of (STYLE_SITE_LANGS as Lang[]).flatMap((code) => [
+      [code, chrome.bars[code]!.footer] as const,
+      [code, knowledge.bars[code]!.footer] as const,
+    ])) {
+      const footer = JSDOM.fragment(html).querySelector('footer')!
+      const line = footer.querySelector('.site-footer-licence')!
+      expect(footer.lastElementChild?.previousElementSibling, lang).toBe(line)
+      const template = SITE_DICTIONARIES[lang]!.footerLicence
+      expect(line.textContent, lang).toBe(
+        template
+          .replace('{text}', 'CC BY-SA 4.0')
+          .replace('{pictures}', 'CC0')
+          .replace('{code}', 'Apache-2.0'),
+      )
+      expect(
+        [...line.querySelectorAll('a')].map((a) => [
+          a.textContent,
+          a.getAttribute('href'),
+          a.getAttribute('target'),
+          a.getAttribute('rel'),
+          a.getAttribute('aria-describedby'),
+        ]),
+        lang,
+      ).toEqual([
+        [
+          'CC BY-SA 4.0',
+          'https://creativecommons.org/licenses/by-sa/4.0/legalcode',
+          '_blank',
+          'noopener noreferrer',
+          'site-footer-new-tab',
+        ],
+        [
+          'CC0',
+          'https://creativecommons.org/publicdomain/zero/1.0/legalcode',
+          '_blank',
+          'noopener noreferrer',
+          'site-footer-new-tab',
+        ],
+        ['Apache-2.0', '/licenses/LICENSE-APACHE', null, null, null],
+      ])
+    }
+  })
+
   it('the static pages and the style site share one footer with the same links in every language', async () => {
     const chrome = await siteChrome({
       version: options.version,
@@ -390,7 +453,7 @@ describe('site pages', () => {
     })
     /** a footer's links as absolute paths, labels, current marks and new-tab targets */
     const summary = (footer: Element, url: string) =>
-      [...footer.querySelectorAll<HTMLAnchorElement>('a')].map((a) => [
+      [...footer.querySelectorAll<HTMLAnchorElement>('a:not(.site-footer-licence a)')].map((a) => [
         new URL(a.getAttribute('href')!, url).href,
         a.textContent,
         a.getAttribute('aria-label'),
@@ -416,6 +479,8 @@ describe('site pages', () => {
       expect(styles.querySelector('.site-footer-hint')!.textContent).toBe(
         SITE_DICTIONARIES[lang]!.opensInNewTab,
       )
+      // the static pages carry no licence line (docs/spec/shell.md, Site footer)
+      expect(footer.querySelector('.site-footer-licence'), lang).toBeNull()
     }
     // Home's footer (the app's strings) says the same in every language
     for (const lang of siteLangs()) {
@@ -799,6 +864,9 @@ describe('site pages', () => {
       `${GITHUB}/releases`,
       LIBREOFFICE_SOURCE,
       `mailto:${CONTACT}`,
+      // the legal texts of the website text's and the prompts' licences (LICENSE)
+      CC_BY_SA,
+      CC0,
     ])
     for (const [file, html] of Object.entries(files)) {
       const depth = file.split('/').length - 1
@@ -1117,10 +1185,13 @@ describe('site pages', () => {
       expect(html, file).toContain(
         `<meta name="description" content="${strings.licensesDescription}">`,
       )
-      expect(html.match(/<h2>/g), file).toHaveLength(11)
+      expect(html.match(/<h2>/g), file).toHaveLength(12)
       for (const label of [
         'MIT',
         'CC0 1.0',
+        'CC BY-SA 4.0',
+        'https://creativecommons.org/licenses/by-sa/4.0/legalcode',
+        'https://creativecommons.org/publicdomain/zero/1.0/legalcode',
         '.gladmusic',
         'Phosphor Icons',
         'Octicons',
@@ -1162,6 +1233,9 @@ describe('site pages', () => {
     expect(html).toContain(
       'including commercial use, without attribution and without including any licence notice',
     )
+    expect(en.openSourceText).toContain('open source under the Apache License 2.0')
+    expect(html).not.toMatch(/under the MIT licence|alongside the MIT licence/)
+    expect(html).toContain('including whether it infringes anyone’s rights')
     expect(html).toContain('not as recordings')
     expect(html).toContain('synthesis parameters defined in code')
     expect(html).toContain('SIL Open Font License')

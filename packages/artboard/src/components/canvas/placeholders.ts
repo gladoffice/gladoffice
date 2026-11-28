@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
 import { editor, findElement } from '../../store/editorStore.svelte'
 import { importImageFile, pickFile } from '../../export/images'
 import { t } from '../../i18n'

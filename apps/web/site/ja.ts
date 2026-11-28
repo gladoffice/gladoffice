@@ -33,6 +33,7 @@ export default {
   versionHeading: 'バージョン',
   version: 'バージョン{version}',
   licensesPointer: 'ソースコード、ライセンス、利用許諾：{licenses}。',
+  footerLicence: 'テキスト{text} · 画像{pictures} · コード{code}',
   connectorPointer:
     'Claude CodeやCodexなど、コンピューター上のAIツールは、{connector}を介してGladOfficeで作業できます。',
   licenseLink: 'ライセンス',
@@ -50,17 +51,24 @@ export default {
     'GladOfficeとそのライブラリ、およびGladOfficeで作成した作品に関するライセンス、利用許諾、クレジット。',
   openSourceHeading: 'オープンソース',
   openSourceText:
-    'GladOfficeはApache-2.0ライセンスのオープンソースソフトウェアです：{license}。ソースコード：{github}。サードパーティー製コンポーネントには、それぞれのライセンスが適用されます。',
+    'GladOfficeはApache License 2.0の下で公開されているオープンソースソフトウェアです（{license}）。ソースコードは{github}で公開しています。サードパーティー製コンポーネントには、それぞれのライセンスが適用されます。',
   ownershipHeading: 'ファイルはあなたのものです',
   ownershipText:
     '作成した文書やその他の作品は、あなたのものです。当プロジェクトは、それらに対して一切の権利を主張しません。',
-  permissionHeading: 'Apache-2.0ライセンスに加えて付与される許諾',
+  permissionHeading: 'あなたの作品への追加許諾',
   permissionText:
-    'MITライセンスに加えて、GladOfficeのテンプレート、画像、アイコン、音楽、サウンドを使って作成した文書、スライド、サイト、動画、音楽、その他の作品は、商用利用を含むあらゆる目的に、クレジット表示やライセンス表記を付けずに利用できます。',
+    'また、GladOfficeのテンプレート、画像、アイコン、音楽、サウンドを使って作成した文書、スライド、サイト、動画、音楽、その他の作品は、商用利用を含むあらゆる目的に、クレジット表示やライセンス表記を付けずに利用できます。',
   permissionScope:
     'この許諾は、あなたの作品を対象としています。フォントとサードパーティー製コンポーネントには、それぞれのライセンスが引き続き適用されます。',
   templatesHeading: 'テンプレート',
   templatesText: 'GladOfficeのテンプレートは、貢献者がAIの支援を受けて作成しています。',
+  websiteTextHeading: 'Webサイトのテキストとプロンプト',
+  websiteText:
+    'スタイルサイトのスタイル解説やナレッジサイトの記事など、GladOfficeのWebサイトにのみ掲載されるテキストには{ccBySa}が適用されます。AIガイドやアプリ内ヘルプなど、アプリやコマンドラインツールにも同梱されるテキストには、コードと同じくApache License 2.0が適用されます。',
+  promptsText:
+    'スタイルサイトとアプリでコピーできるプロンプトは、{cc0}に基づいてパブリックドメインに提供されています。',
+  promptsCheck:
+    'プロンプトからAIが生成した内容を使う前に、他者の権利を侵害していないかも含めて確認してください。',
   picturesHeading: '画像',
   picturesText:
     'GladOfficeの画像は、貢献者がAIの支援を受けて作成し、CC0 1.0 Universalに基づいてパブリックドメインに提供しています。',
@@ -80,9 +88,9 @@ export default {
   musicSources:
     'クラシックの楽譜は、パブリックドメインの印刷譜と、CC0またはパブリックドメインの符号化データに由来します。OpenScore、PDMX、Mutopia、および{notice}に記載されたその他の提供元に感謝します。',
   musicSynth:
-    '音は、GladOfficeのシンセサイザー（Apache-2.0ライセンスのコード）がお使いのブラウザー内で生成します。楽器の音色はこのシンセサイザーのパラメーターファイルで、Apache-2.0ソフトウェアの一部です。パラメーターはCC0またはパブリックドメインの録音に合わせて調整したもので、録音自体は同梱されません。出典は{notice}と{assets}に記載されています。',
+    '音は、GladOfficeのシンセサイザー（Apache-2.0コード）がお使いのブラウザー内で生成します。楽器の音色を定義するシンセサイザーのパラメーターファイルも、Apache-2.0ソフトウェアの一部です。パラメーターはCC0またはパブリックドメインの録音に合わせて調整しており、その録音は同梱していません。出典は{notice}と{assets}に記載されています。',
   musicEffects:
-    '効果音は、コード内に定義された合成パラメーターからシンセサイザーが生成します（MIT）。一部のパラメーターは、参照用録音の分析から得られたもので、録音自体は同梱されません。{assets}の「Sound effects analysed from recordings」をご覧ください。',
+    'シンセサイザーは、コード（Apache-2.0）で定義された合成パラメーターから効果音を生成します。一部のパラメーターは参照用録音を分析して得たもので、その録音は同梱していません。{assets}の「Sound effects analysed from recordings」をご覧ください。',
   musicExports:
     '書き出した音楽やサウンド、またはプレゼンテーションに挿入した音楽やサウンドは、あなたの作品として上記の追加許諾の対象となります。MP3、WAV、FLAC、M4A、PDF/PNG/SVGの楽譜、動画も含まれます。',
   builtOnHeading: '使用しているプロジェクトとソースコード',

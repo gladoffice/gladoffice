@@ -23,7 +23,7 @@ No design prompt.
 
 ## V1b, V1c, V1d: our guide variants
 
-- Candidate edits of OURS, committed as `arms/V1b.md`, `V1c.md`, `V1d.md` (MIT).
+- Candidate edits of OURS, committed as `arms/V1b.md`, `V1c.md`, `V1d.md` (Apache-2.0).
 
 ## IMP: Impeccable
 

@@ -37,5 +37,5 @@
     "vite": "^7.3.7",
     "vitest": "^4.1.12"
   },
-  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; files moved from apps/docs stay Apache-2.0 and say so in their headers."
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; files moved from apps/docs keep their GenOffice headers."
 }

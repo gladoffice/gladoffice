@@ -33,6 +33,7 @@ export default {
   versionHeading: 'Phiên bản',
   version: 'Phiên bản {version}',
   licensesPointer: 'Mã nguồn, giấy phép và quyền được cấp: {licenses}.',
+  footerLicence: 'Văn bản {text} · Hình ảnh {pictures} · Mã {code}',
   connectorPointer:
     'Các công cụ AI trên máy tính của bạn, như Claude Code hoặc Codex, có thể làm việc trong GladOffice thông qua {connector}.',
   licenseLink: 'Giấy phép',
@@ -50,18 +51,25 @@ export default {
     'Giấy phép, quyền được cấp và ghi công cho GladOffice, các thư viện của ứng dụng và những tác phẩm bạn tạo bằng ứng dụng.',
   openSourceHeading: 'Nguồn mở',
   openSourceText:
-    'GladOffice có mã nguồn mở theo giấy phép Apache-2.0: {license}. Mã nguồn: {github}. Các thành phần của bên thứ ba vẫn giữ giấy phép riêng.',
+    'GladOffice là phần mềm mã nguồn mở được cấp phép theo Apache License 2.0 ({license}). Mã nguồn có tại {github}. Các thành phần của bên thứ ba vẫn giữ giấy phép riêng.',
   ownershipHeading: 'Tệp của bạn thuộc về bạn',
   ownershipText:
     'Các tài liệu và tác phẩm khác do bạn tạo thuộc về bạn. Chúng tôi không tuyên bố nắm giữ bất kỳ quyền nào đối với chúng.',
-  permissionHeading: 'Quyền được cấp bổ sung bên cạnh giấy phép Apache-2.0',
+  permissionHeading: 'Quyền bổ sung cho tác phẩm của bạn',
   permissionText:
-    'Ngoài giấy phép Apache-2.0, các tài liệu, trang chiếu, trang web, video, âm nhạc và tác phẩm khác mà bạn tạo bằng các mẫu, hình ảnh, biểu tượng, âm nhạc và âm thanh của GladOffice có thể được sử dụng cho bất kỳ mục đích nào, kể cả mục đích thương mại, mà không cần ghi công và không cần kèm theo bất kỳ thông báo giấy phép nào.',
+    'Ngoài ra, các tài liệu, trang chiếu, trang web, video, âm nhạc và tác phẩm khác mà bạn tạo bằng các mẫu, hình ảnh, biểu tượng, âm nhạc và âm thanh của GladOffice có thể được sử dụng cho bất kỳ mục đích nào, kể cả mục đích thương mại, mà không cần ghi công hay kèm theo bất kỳ thông báo giấy phép nào.',
   permissionScope:
     'Quyền được cấp này áp dụng cho các tác phẩm của bạn. Phông chữ và các thành phần của bên thứ ba vẫn giữ giấy phép riêng.',
   templatesHeading: 'Mẫu',
   templatesText:
     'Các mẫu của GladOffice được những người đóng góp cho ứng dụng tạo ra với sự hỗ trợ của AI.',
+  websiteTextHeading: 'Văn bản trên trang web và câu lệnh',
+  websiteText:
+    'Văn bản chỉ xuất hiện trên các trang web của GladOffice, gồm phần mô tả phong cách trên trang Phong cách và các bài viết trên trang Kiến thức, được cấp phép theo {ccBySa}. Những văn bản cũng được phát hành kèm ứng dụng hoặc công cụ dòng lệnh, chẳng hạn như hướng dẫn sử dụng AI và phần trợ giúp trong ứng dụng, được cấp phép theo Apache License 2.0 cùng với mã nguồn.',
+  promptsText:
+    'Các câu lệnh bạn có thể sao chép từ trang Phong cách và ứng dụng được đưa vào phạm vi công cộng theo {cc0}.',
+  promptsCheck:
+    'Hãy kiểm tra nội dung do AI tạo từ câu lệnh trước khi sử dụng, bao gồm việc xem nội dung đó có xâm phạm quyền của người khác hay không.',
   picturesHeading: 'Hình ảnh',
   picturesText:
     'Hình ảnh của GladOffice được những người đóng góp cho ứng dụng tạo ra với sự hỗ trợ của AI và được đưa vào phạm vi công cộng theo CC0 1.0 Universal.',
@@ -81,9 +89,9 @@ export default {
   musicSources:
     'Các bản nhạc cổ điển được lấy từ những bản in thuộc phạm vi công cộng và những bản mã hóa theo CC0 hoặc thuộc phạm vi công cộng. Xin cảm ơn OpenScore, PDMX, Mutopia và các nguồn khác được liệt kê trong {notice}.',
   musicSynth:
-    'Âm thanh được tạo trong trình duyệt của bạn bằng bộ tổng hợp âm thanh của GladOffice (mã được cấp phép theo Apache-2.0). Âm thanh nhạc cụ là các tệp tham số của bộ tổng hợp âm thanh đó, thuộc phần mềm được cấp phép theo Apache-2.0, được hiệu chỉnh theo các bản ghi âm theo CC0 hoặc thuộc phạm vi công cộng, và các bản ghi âm đó không được phân phối kèm. Các nguồn có trong {notice} và {assets}.',
+    'Âm thanh được tạo trong trình duyệt của bạn bằng bộ tổng hợp âm thanh của GladOffice (mã được cấp phép theo Apache-2.0). Âm thanh nhạc cụ được lưu dưới dạng tệp tham số của bộ tổng hợp, thuộc phần mềm được cấp phép theo Apache-2.0. Các tham số này được hiệu chỉnh dựa trên các bản ghi âm được cấp phép theo CC0 hoặc thuộc phạm vi công cộng. Các bản ghi âm đó không được phân phối kèm. Nguồn được ghi trong {notice} và {assets}.',
   musicEffects:
-    'Hiệu ứng âm thanh được bộ tổng hợp âm thanh tạo ra từ các tham số tổng hợp âm thanh được định nghĩa trong mã (MIT). Một số tham số này được rút ra bằng cách phân tích các bản ghi âm tham chiếu, vốn không được phân phối kèm; xem “Sound effects analysed from recordings” trong {assets}.',
+    'Bộ tổng hợp âm thanh tạo hiệu ứng âm thanh từ các tham số tổng hợp được định nghĩa trong mã (Apache-2.0). Một số tham số được xác định bằng cách phân tích các bản ghi âm tham chiếu không được phân phối kèm. Xem mục “Sound effects analysed from recordings” trong {assets}.',
   musicExports:
     'Âm nhạc và âm thanh bạn xuất hoặc đưa vào bản trình bày là tác phẩm của bạn theo quyền bổ sung nêu trên. Điều này bao gồm MP3, WAV, FLAC, M4A, các bản nhạc PDF/PNG/SVG và video.',
   builtOnHeading: 'Thành phần nền tảng và mã nguồn',

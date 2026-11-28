@@ -139,7 +139,7 @@ test('merge writes sorted files and takes a complete language off the pending li
     assert.equal(problems.length, 5)
     const text = readFileSync(join(dir, 'fr.json'), 'utf8')
     assert.deepEqual(JSON.parse(text), {
-      license: 'SPDX-License-Identifier: MIT',
+      license: 'SPDX-License-Identifier: Apache-2.0',
       names: { 'kenney-furniture-armchair': 'Fauteuil', 'kenney-furniture-lamp': 'Lampadaire' },
       source: {
         'kenney-furniture-armchair': sourceHash('Armchair'),

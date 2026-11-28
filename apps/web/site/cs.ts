@@ -32,6 +32,7 @@ export default {
   versionHeading: 'Verze',
   version: 'Verze {version}',
   licensesPointer: 'Zdrojový kód, licence a oprávnění: {licenses}.',
+  footerLicence: 'Text {text} · Obrázky {pictures} · Kód {code}',
   connectorPointer:
     'Nástroje AI ve vašem počítači, jako jsou Claude Code nebo Codex, mohou v GladOffice pracovat prostřednictvím nástroje {connector}.',
   licenseLink: 'Licence',
@@ -49,17 +50,24 @@ export default {
     'Licence, oprávnění a autorské údaje týkající se GladOffice, jeho knihoven a děl, která s ním vytváříte.',
   openSourceHeading: 'Otevřený zdrojový kód',
   openSourceText:
-    'GladOffice má otevřený zdrojový kód pod licencí Apache-2.0: {license}. Zdrojový kód: {github}. Komponenty třetích stran si zachovávají vlastní licence.',
+    'Otevřený zdrojový kód GladOffice je dostupný pod licencí Apache License 2.0 ({license}) a najdete ho na {github}. Komponenty třetích stran si zachovávají vlastní licence.',
   ownershipHeading: 'Vaše soubory jsou vaše',
   ownershipText:
     'Dokumenty a další díla, která vytváříte, jsou vaše. Nenárokujeme si na ně žádná práva.',
-  permissionHeading: 'Dodatečné oprávnění vedle licence Apache-2.0',
+  permissionHeading: 'Dodatečné oprávnění pro vaše díla',
   permissionText:
-    'Nad rámec licence MIT lze dokumenty, snímky, weby, videa, hudbu a další díla, která vytvoříte pomocí šablon, obrázků, ikon, hudby a zvuků GladOffice, používat k jakémukoli účelu, včetně komerčního využití, bez uvedení autora a bez přiložení jakéhokoli licenčního oznámení.',
+    'Navíc lze dokumenty, snímky, weby, videa, hudbu a další díla, která vytvoříte pomocí šablon, obrázků, ikon, hudby a zvuků GladOffice, používat k jakémukoli účelu, včetně komerčního využití, bez uvedení autora a bez přiložení licenčního oznámení.',
   permissionScope:
     'Toto oprávnění se týká vašich děl. Písma a komponenty třetích stran si zachovávají vlastní licence.',
   templatesHeading: 'Šablony',
   templatesText: 'Šablony GladOffice vytvářejí jeho přispěvatelé s pomocí AI.',
+  websiteTextHeading: 'Texty na webech a prompty',
+  websiteText:
+    'Texty, které najdete pouze na webech GladOffice, tedy popisy stylů na webu Styly GladOffice a články ve Znalostní bázi, jsou dostupné pod licencí {ccBySa}. Texty, které jsou také součástí aplikace nebo nástroje příkazového řádku, například návody k práci s AI a nápověda v aplikaci, jsou spolu s kódem pod licencí Apache License 2.0.',
+  promptsText:
+    'Prompty, které si můžete zkopírovat z webu Styly GladOffice a z aplikace, jsou uvolněny jako volná díla podle {cc0}.',
+  promptsCheck:
+    'Než použijete výsledek, který AI vytvořila podle promptu, zkontrolujte ho a ověřte, zda neporušuje něčí práva.',
   picturesHeading: 'Obrázky',
   picturesText:
     'Obrázky GladOffice vytvářejí jeho přispěvatelé s pomocí AI a uvolňují je jako volná díla podle CC0 1.0 Universal.',
@@ -79,9 +87,9 @@ export default {
   musicSources:
     'Notové zápisy klasických skladeb pocházejí z tištěných vydání, která jsou volnými díly, a z digitálních zápisů pod CC0 nebo z digitálních zápisů, které jsou volnými díly. Děkujeme projektům OpenScore, PDMX, Mutopia a dalším zdrojům uvedeným v dokumentu {notice}.',
   musicSynth:
-    'Zvuk ve vašem prohlížeči vytváří syntezátor GladOffice (kód pod licencí Apache-2.0). Zvuky nástrojů jsou soubory parametrů tohoto syntezátoru, součást softwaru pod licencí Apache-2.0, vyladěné podle nahrávek pod CC0 nebo nahrávek představujících volná díla; tyto nahrávky nejsou součástí distribuce. Zdroje jsou v dokumentech {notice} a {assets}.',
+    'Zvuk ve vašem prohlížeči vytváří syntezátor GladOffice (kód pod licencí Apache-2.0). Zvuky nástrojů jsou uloženy v souborech parametrů tohoto syntezátoru, které jsou součástí softwaru pod licencí Apache-2.0. Parametry byly vyladěny podle nahrávek pod CC0 nebo podle nahrávek, které jsou volnými díly. Tyto nahrávky nejsou součástí distribuce. Zdroje jsou uvedeny v dokumentech {notice} a {assets}.',
   musicEffects:
-    'Zvukové efekty vytváří syntezátor z parametrů syntézy definovaných v kódu (MIT). Některé z těchto parametrů byly odvozeny analýzou referenčních nahrávek, které nejsou součástí distribuce; viz „Sound effects analysed from recordings“ v dokumentu {assets}.',
+    'Zvukové efekty vytváří syntezátor z parametrů syntézy definovaných v kódu (Apache-2.0). Některé z těchto parametrů byly odvozeny analýzou referenčních nahrávek, které nejsou součástí distribuce. Viz oddíl „Sound effects analysed from recordings“ v dokumentu {assets}.',
   musicExports:
     'Hudba a zvuky, které exportujete nebo vložíte do svých prezentací, jsou vašimi díly podle výše uvedeného dodatečného oprávnění. To zahrnuje MP3, WAV, FLAC, M4A, notové zápisy ve formátech PDF/PNG/SVG a videa.',
   builtOnHeading: 'Použité technologie a zdrojový kód',

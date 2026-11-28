@@ -12,7 +12,7 @@ feature switch and the CLI and MCP tool names.
 
 Owner decisions, 2026-10-17 (first version), 2026-11-11 (Beta line) and 2026-11-12 (this
 file). A vector editor (Illustrator-like) that also animates its shapes on a keyframe
-timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into GladOffice.
+timeline. It is the owner's own earlier vector editor (Apache-2.0, like the rest of GladOffice), brought into GladOffice.
 
 - **On `next`, behind a switch.** `apps/svg` was copied from the archived `feat/svg` branch
   on 2026-11-12 and the shell integration was redone on today's shell. Since `beta` was
@@ -1386,7 +1386,7 @@ template files like the music and model libraries'.
   - at most 340 KiB (348,160 bytes) per file, all files together at most 6 MB. The
     per-file limit includes the git-friendly project JSON, which brings the scallop
     waves sample to 345,852 bytes;
-  - the artwork is GladOffice's own (Apache-2.0, like the repository): drawn for the library,
+  - the artwork is GladOffice's own (CC0-1.0, like its other pictures): drawn for the library,
     nothing copied from elsewhere.
 - **(c) The manifest** `apps/svg/samples/samples.json`:
   `{ "version": 1, "samples": [ … ] }`, the samples in gallery order. A sample:

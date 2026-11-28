@@ -14,7 +14,8 @@ import {
 } from '../../gen-web-notices.mjs'
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
-const mit = readFileSync(join(repo, 'LICENSE-MIT'), 'utf8')
+/** an MIT licence text for the fixture packages */
+const mit = readFileSync(join(repo, 'packages/templates/LICENSE'), 'utf8')
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'gladoffice-web-notices-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
@@ -33,24 +34,18 @@ function pkg(root, name, version = '1.0.0', license = mit) {
 }
 
 test("GladOffice's own licence files name the owner and the contributors", () => {
-  // owner decision, 2026-11-17: one line for every copyright line about GladOffice itself
-  const owner = 'Tom Chen & GladOffice contributors'
-  for (const file of [
-    'LICENSE-MIT',
-    'apps/pdf/LICENSE',
-    'packages/templates/LICENSE',
-    'packages/stylepick/LICENSE',
-  ]) {
-    const text = readFileSync(join(repo, file), 'utf8')
-    assert.match(text, new RegExp(`^Copyright \\(c\\) 2026 ${owner}$`, 'm'), file)
-  }
+  // owner decisions, 2026-11-17 (one line for every copyright line about GladOffice itself)
+  // and 2026-11-28 (the code is Apache-2.0, NOTICE names the owner; templates stay MIT)
+  const apache = /^Copyright 2026 Tom Chen and GladOffice contributors\.?$/m
+  for (const file of ['NOTICE', 'apps/pdf/LICENSE', 'packages/stylepick/LICENSE'])
+    assert.match(readFileSync(join(repo, file), 'utf8'), apache, file)
   assert.match(
-    readFileSync(join(repo, 'LICENSE'), 'utf8'),
-    /LICENSE-MIT \(Tom Chen & GladOffice contributors\)/,
+    readFileSync(join(repo, 'packages/templates/LICENSE'), 'utf8'),
+    /^Copyright \(c\) 2026 Tom Chen & GladOffice contributors$/m,
   )
   assert.match(
     readFileSync(join(repo, 'packages/stylepick/NOTICE'), 'utf8'),
-    /^Copyright \(c\) 2026 Tom Chen & GladOffice contributors\./m,
+    /^Copyright 2026 Tom Chen and GladOffice contributors\. Apache-2\.0/m,
   )
 })
 
