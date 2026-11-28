@@ -5,7 +5,7 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import JSZip from 'jszip'
 import type { JSONContent } from '@tiptap/core'
 import type { SaveFormat } from '@gladoffice/platform'
-import { exportMarkdownFile, type MarkdownDiagnostic } from '../renderer/markdown-files'
+import type { MarkdownDiagnostic } from '../renderer/markdown-files'
 import type { StyleMap } from '../renderer/style-gallery'
 import type { DocsExportFormat } from '../renderer/file-export'
 import {
@@ -163,6 +163,8 @@ export async function encodeDocsAs(
 }
 
 async function lossyMarkdown(document: JSONContent, styles?: StyleMap): Promise<DocsEncoded> {
+  // the Markdown writer loads on the first such save (docs-print chunk)
+  const { exportMarkdownFile } = await import('../renderer/markdown-files')
   const exported = await exportMarkdownFile(
     document,
     {

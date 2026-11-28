@@ -46,7 +46,6 @@ import { deletedBlockCount } from '@gladoffice/docs-core/ai/ops'
 import { describeStyles } from '@gladoffice/docs-core/ai/style-ops'
 import type { AiDocWriter } from '@gladoffice/docs-core/ai/doc-writer'
 import { t } from '@gladoffice/docs-core/i18n/locale'
-import { htmlToDocxBytes } from '../html-import'
 import {
   buildQueueInstruction,
   buildQueueSummary,
@@ -460,6 +459,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     const content = typeof input.content === 'string' ? input.content.trim() : ''
     if (!title) return refuse('title is required: the name of the new document.')
     if (!content) return refuse('content is required: the restricted HTML of the new document.')
+    const { htmlToDocxBytes } = await import('../html-import')
     const bytes = await htmlToDocxBytes(content, { unmergeCells: true })
     gate()
     if (!bytes)

@@ -170,10 +170,13 @@ export const pdfIdle =
  * first open without a chunk of its own (owner, 2026-11-25; docs/spec/docs-word-fidelity.md,
  * Budgets). A document without charts loads it only to print or export. The plain-text
  * session of Markdown, text and HTML files (`web/markdown-session.ts`,
- * `web/text-format-adapter.ts`) joins it: only such a file's opening loads it.
+ * `web/text-format-adapter.ts`) joins it: only such a file's opening loads it. So do the
+ * Markdown reader and writer and the HTML import (`renderer/markdown-files.ts`,
+ * `renderer/html-import.ts`), which Save As Markdown, an HTML `w:altChunk` part and the AI's
+ * create_document load on use.
  */
 export const docsPrintParts =
-  /\/(?:apps\/docs\/src\/web\/(?:pdf-export\/[^/]+|markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/html-export|packages\/docs-core\/src\/editor\/protected-render\/chart-(?:svg|axes|plots))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:pdf-export\/[^/]+|markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:html-export|markdown-files|html-import)|packages\/docs-core\/src\/editor\/protected-render\/chart-(?:svg|axes|plots))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,

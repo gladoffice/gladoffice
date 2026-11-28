@@ -59,15 +59,11 @@ import {
   type DocsConversionResult,
   type DocsLegacyConverter,
 } from './docs-formats'
-import {
-  FILE_TOO_COMPLEX,
-  FILE_TOO_LARGE,
-  type MarkdownDiagnostic,
-} from '../renderer/markdown-files'
+import type { MarkdownDiagnostic } from '../renderer/markdown-files'
+import { FILE_TOO_COMPLEX, FILE_TOO_LARGE } from '../renderer/markdown-metadata'
 import { MARKUP_LIMITS } from '@gladoffice/markdown-docx/off-thread'
 import { readDocxPartBase64 } from '@gladoffice/docx-engine'
 import { setDocsAltChunkHtmlConverter } from '../renderer/parse-off-thread'
-import { htmlToDocxBytes } from '../renderer/html-import'
 import { createDocsConverter } from './docs-converter'
 import { showConversionProgress, type ConversionProgress } from './convert-progress'
 import {
@@ -158,8 +154,13 @@ export async function mountEditor(
     if (failures.length) throw new AggregateError(failures, 'Failed to release the Docs editor')
   }
   try {
-    // HTML w:altChunk parts show through the HTML import (docs/spec/docs-alt-chunks.md)
-    setDocsAltChunkHtmlConverter((html) => htmlToDocxBytes(html, { unmergeCells: true }))
+    // HTML w:altChunk parts show through the HTML import (docs/spec/docs-alt-chunks.md),
+    // loaded for the first such part (docs-print chunk)
+    setDocsAltChunkHtmlConverter((html) =>
+      import('../renderer/html-import').then((m) =>
+        m.htmlToDocxBytes(html, { unmergeCells: true }),
+      ),
+    )
     cleanups.push(() => setDocsAltChunkHtmlConverter(null))
     const mime = docsMimeType(sourceFormat)
     const markdownFile = sourceFormat === 'md'

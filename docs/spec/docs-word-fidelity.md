@@ -614,3 +614,13 @@ it. No new chunk, no budget raised.
 
 Tests: `apps/web/tests/shared-helpers.test.ts`: `Docs loads the text-file session with its print
 parts, only for text files`
+
+Batch 39 (2026-11-28) left Docs within 200 B of its cap, where chunk-name hashing alone moves
+it by ±250 B. The Markdown reader and writer and the HTML import (`renderer/markdown-files.ts`,
+`renderer/html-import.ts`) leave the opening for the same `docs-print` chunk: Save As Markdown
+or text, an HTML `w:altChunk` part and the AI's create_document load them on use, and the
+limit codes the opening reports (`FILE_TOO_LARGE`, `FILE_TOO_COMPLEX`) live in
+`markdown-metadata.ts`. No new chunk, no budget raised.
+
+Tests: `apps/web/tests/shared-helpers.test.ts`: `Docs loads the Markdown reader and writer and
+the HTML import with its print parts, on use`
