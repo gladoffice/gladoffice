@@ -495,7 +495,7 @@ export const STRIP_THEMES: StripTheme[] = [
       lift: [0.02, 0.04],
     },
     lane: ['people-snowman', 'nature-snowy-shrub', 'objects-sled'],
-    ground: { fill: '#e8f0f7', edge: '#ffffff', edgeWidth: 0.03, line: '#30414b', deep: '#c6d6e5' },
+    ground: { fill: '#d3e1ee', edge: '#ffffff', edgeWidth: 0.03, line: '#30414b', deep: '#c6d6e5' },
     pieces: {
       coin: ['symbols-snowflake', 'symbols-star', 'objects-mitten'],
       block: ['objects-firewood-stack', 'objects-snow-block', 'objects-gift-box'],
@@ -519,7 +519,7 @@ export const STRIP_THEMES: StripTheme[] = [
     front: 'nature-snow-drift',
     lane: ['objects-piste-marker', 'nature-snowy-shrub'],
     ground: {
-      fill: '#eef4fa',
+      fill: '#d3e1ee',
       edge: '#ffffff',
       edgeWidth: 0.03,
       line: '#30414b',
@@ -548,7 +548,7 @@ export const STRIP_THEMES: StripTheme[] = [
     mid: 'nature-ski-jump-layer-mid',
     front: 'nature-snow-drift',
     lane: ['objects-distance-board', 'nature-snowy-shrub'],
-    ground: { fill: '#eaf1f8', edge: '#ffffff', edgeWidth: 0.022, deep: '#c4d4e4' },
+    ground: { fill: '#d3e1ee', edge: '#ffffff', edgeWidth: 0.022, deep: '#c4d4e4' },
     pieces: {
       coin: ['symbols-snowflake', 'symbols-star', 'objects-medal'],
       block: ['objects-snow-block', 'objects-padded-barrier'],
@@ -572,7 +572,7 @@ export const STRIP_THEMES: StripTheme[] = [
     front: 'nature-snow-drift',
     lane: ['objects-trail-marker-pole', 'nature-snowy-shrub'],
     ground: {
-      fill: '#e9f0f7',
+      fill: '#d3e1ee',
       edge: '#ffffff',
       edgeWidth: 0.022,
       deep: '#c2d3e3',
@@ -596,7 +596,7 @@ export const STRIP_THEMES: StripTheme[] = [
     front: 'nature-snow-drift',
     lane: ['objects-route-wand', 'nature-snowy-rock'],
     ground: {
-      fill: '#edf3f9',
+      fill: '#cbdbe9',
       edge: '#ffffff',
       edgeWidth: 0.022,
       deep: '#b9cbdc',
