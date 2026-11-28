@@ -7395,6 +7395,9 @@
       },
       "setStage": {
         "fields": {
+          "backdrop": {
+            "type": "string"
+          },
           "card": {
             "anyOf": [
               {
@@ -7580,7 +7583,8 @@
                   "model",
                   "road",
                   "space",
-                  "canvas"
+                  "canvas",
+                  "fixed"
                 ],
                 "type": "string"
               },
@@ -7624,10 +7628,22 @@
               "meadow",
               "city",
               "starry-sky",
+              "winter-forest",
+              "alpine-ridge",
+              "ski-jump",
+              "snowy-village",
               "platformer-meadow",
               "platformer-cave",
               "platformer-park",
-              "platformer-toytown"
+              "platformer-toytown",
+              "platformer-track",
+              "platformer-street",
+              "platformer-snow-town",
+              "platformer-ski-slope",
+              "platformer-ski-jump",
+              "platformer-snow-forest",
+              "platformer-alpine",
+              "platformer-dirt-track"
             ],
             "type": "string"
           },
@@ -7786,6 +7802,55 @@
             "minimum": -3600,
             "type": "number",
             "unit": "degrees"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "properties": {
+                  "color": {
+                    "type": "string"
+                  },
+                  "fill": {
+                    "type": "string"
+                  },
+                  "height": {
+                    "maximum": 1000000,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "opacity": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "rotation": {
+                    "maximum": 3600,
+                    "minimum": -3600,
+                    "type": "number"
+                  },
+                  "width": {
+                    "maximum": 1000000,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "x": {
+                    "maximum": 1000000,
+                    "minimum": -1000000,
+                    "type": "number"
+                  },
+                  "y": {
+                    "maximum": 1000000,
+                    "minimum": -1000000,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "px"
           },
           "stop": {
             "type": "string"
