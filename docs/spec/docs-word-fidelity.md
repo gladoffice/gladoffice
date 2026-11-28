@@ -330,8 +330,12 @@ their VML twins, as Word draws them.
 - **Top-and-bottom pictures at an offset.** A picture wrapped top and bottom with a numeric
   `wp:positionH` offset sits at that X (from the column, or from the page edge for
   `relativeFrom="page"`), not centred (`strict`: a page-anchored logo 1 in from the page edge
-  is drawn at the left margin). Not yet: its page-relative Y (the band stays at the anchor
-  paragraph's top).
+  is drawn at the left margin). A run-level picture with a numeric page- or margin-relative
+  Y uses the anchor paragraph's page. Lines above the exclusion band stay there and lines
+  intersecting it resume below it. The band reserves the picture height and its top and
+  bottom wrap distances once. Not yet: a band that would have to reflow text before its
+  drawing run, multiple bands in the same paragraph, or an anchor paragraph split across
+  pages.
 - **Line width and dash.** A line or connector shape draws its own `a:ln w` and `a:prstDash`
   (Word's patterns in line widths: `dash` 4-3, `lgDash` 8-3, `sysDash` 3-1, `dot` 1-3, `sysDot`
   1-1 and the dash-dot mixes), in the `a:ln` colour (scheme colours included) before the style's
@@ -357,7 +361,8 @@ Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 the mode out of the box fields`)
 - `a thick long-dashed connector keeps its width, dash and own colour`
 - `apps/docs/tests/image-page-relative.test.ts`: `a top-and-bottom picture sits at its
-page-relative X, not centred`
+page-relative X, not centred`, `a top-and-bottom picture at a page Y sits below the anchor
+paragraph's earlier lines`
 - `packages/docs-core/tests/textbox-wordart.test.ts`: `a line shape draws its own width and Word dash pattern`
 - `a vertical line in a group is drawn as a level line turned a quarter at its place`
 - `canvas children sit at their own offsets over the canvas background`

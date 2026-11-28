@@ -487,6 +487,7 @@ export function mountPagination(context: PaginationContext): () => void {
             [
               {
                 contentHeight: contentH,
+                topPx: effTopSingle,
                 forceBreak: false,
                 ...(singleFirstContentH !== undefined
                   ? { firstContentHeight: singleFirstContentH }
@@ -646,7 +647,7 @@ export function mountPagination(context: PaginationContext): () => void {
         tStage = now
       }
       const layoutBatch = new LayoutBatch(editor.view)
-      applyBlockPatches({
+      const pictureBandMoved = applyBlockPatches({
         blocks,
         blockIndex,
         editor,
@@ -683,8 +684,8 @@ export function mountPagination(context: PaginationContext): () => void {
       layoutBatch.commit()
       tCommit = performance.now() - tCommit0
       stage('commit')
-      // in-table gap bands live in the spanning cell's coordinate space:
-      // re-anchor them to the paper before the strips are measured/aligned
+      if (pictureBandMoved) followUp('picture-band')
+      // Align cell-relative gap fills to the page before measuring its strips.
       alignTableGapFills(pm, factor)
       stage('tableGapFills')
       if ((secWSpecs.length > 0 || mirrorMargins) && section) {
@@ -692,7 +693,6 @@ export function mountPagination(context: PaginationContext): () => void {
         alignGapHfStrips(pm, pageLeftOf(cSet) + twipsToPx(cSet.marginLeft), factor)
       }
       stage('hfStrips')
-      // after setPageGaps: widget insertion is synchronous, so anchor rects are final
       syncFloatShifts(
         pm,
         floats,

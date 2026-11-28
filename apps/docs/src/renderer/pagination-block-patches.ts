@@ -56,8 +56,8 @@ interface BlockPatchesInput {
   gaps: PageGapSpec[]
 }
 
-/** Resolve the slicer's row fills, oversize clips and float shifts to elements and set them. */
-export function applyBlockPatches(input: BlockPatchesInput): void {
+/** Apply the slicer's patches. A moved picture band needs another wrap measurement. */
+export function applyBlockPatches(input: BlockPatchesInput): boolean {
   const {
     blocks,
     blockIndex,
@@ -130,9 +130,16 @@ export function applyBlockPatches(input: BlockPatchesInput): void {
     }
   }
   const pageRelBlockAt = blockAtTop((bb) => bb.pageRelVyPx !== undefined)
+  let pictureBandMoved = false
   for (const f of floatVShifts) {
     const b = pageRelBlockAt(f.blockTop)
-    if (b?.el) floatVEls.push({ el: b.el, dyPx: f.dyPx })
+    if (!b?.el) continue
+    floatVEls.push({ el: b.el, dyPx: f.dyPx })
+    if (
+      b.pageBandOffsetPx !== undefined &&
+      Math.abs(f.dyPx - Number(b.el.dataset.tblpDy ?? 0)) >= 0.5
+    )
+      pictureBandMoved = true
   }
   const floatTableAt = blockAtTop((bb) => Boolean(bb.floatTable))
   for (const f of floatFlows) {
@@ -158,6 +165,7 @@ export function applyBlockPatches(input: BlockPatchesInput): void {
   }
   setFloatVShifts(editor.view, floatVEls, layoutBatch)
   stage('floatV')
+  return pictureBandMoved
 }
 
 /** What the per-block layout specs read from mountPagination and its pass. */

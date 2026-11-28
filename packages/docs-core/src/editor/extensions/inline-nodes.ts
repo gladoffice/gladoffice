@@ -60,6 +60,7 @@ import {
 import { MARKER_NATURAL_LINE_HEIGHT, substituteMarkerStyles } from './list-numbering'
 import { persistableImage, EMU_PER_PX } from './pictures'
 import { wrapSliverGuardCss } from './protected-node'
+import { PAGE_BAND_FLOAT_CSS } from './protected-box-spec'
 
 export const DocDocument = Node.create({
   name: 'doc',
@@ -358,6 +359,7 @@ export const DocInlineImage = Node.create({
       }
     }
     let sliverGuard: string | null = null
+    let pageBandY: number | undefined
     if (wrap) {
       const distancePx = (attr: string): number | null =>
         node.attrs[attr] != null ? Number(node.attrs[attr]) / EMU_PER_PX : null
@@ -367,6 +369,20 @@ export const DocInlineImage = Node.create({
       const right = distancePx('wrapDistRightEmu')
       if (top != null) margin.top = px(top + qt)
       if (bottom != null) margin.bottom = px(bottom + qt)
+      if (
+        wrap === 'topBottom' &&
+        pageRelV &&
+        node.attrs.offsetYEmu != null &&
+        /<wp:wrapTopAndBottom\b/.test(String(node.attrs.xml))
+      ) {
+        // The page offset places the picture. The exclusion starts above it by
+        // the top wrap distance and the overhang of a quarter turn.
+        const inset = (top ?? 0) + qt
+        pageBandY = Number(node.attrs.offsetYEmu) / EMU_PER_PX - inset
+        margin.top = px(inset)
+        margin.bottom = px((bottom ?? 0) + qt)
+        styles.push('pointer-events:auto')
+      }
       // the stylesheet's 12px text-side gap stands in for a missing distance
       if (wrap.endsWith('-right') && (left != null || qt)) margin.left = px((left ?? 12) - qt)
       if (wrap.endsWith('-left') && (right != null || qt)) margin.right = px((right ?? 12) - qt)
@@ -403,6 +419,17 @@ export const DocInlineImage = Node.create({
     }
     if (sliverGuard) styles.push(sliverGuard)
     if (styles.length) attrs.style = styles.join(';')
+    if (pageBandY !== undefined)
+      return [
+        'span',
+        {
+          class: 'doc-inline-img-band',
+          'data-tblp-vy': String(pageBandY),
+          'data-tblp-vanchor': relV!,
+          style: `${PAGE_BAND_FLOAT_CSS};position:relative;z-index:1;pointer-events:none`,
+        },
+        ['img', attrs],
+      ]
     return ['img', attrs]
   },
 })

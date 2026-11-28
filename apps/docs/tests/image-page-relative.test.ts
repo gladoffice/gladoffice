@@ -13,6 +13,12 @@ import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { setFloatVShifts } from '@gladoffice/docs-core/editor/pagination-gaps'
+import {
+  computeSectionedSlicesF2,
+  measureBlocks,
+  type SliceOutputs,
+} from '@gladoffice/docs-core/pagination'
 
 const PIC =
   '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
@@ -56,6 +62,82 @@ describe('run-level anchors (paragraph with text)', () => {
       'margin-left: calc(96.0px - var(--doc-margin-left,0px))',
     )
     editor.destroy()
+  })
+
+  it("a top-and-bottom picture at a page Y sits below the anchor paragraph's earlier lines", async () => {
+    const bandY = 148.8
+    const pageMargin = 96
+    const distTop = 4
+    const distBottom = 8
+    const lineHeight = 30
+    const bandStart = bandY - pageMargin - distTop
+    const geoms = [{ topPx: pageMargin, contentHeight: 210, forceBreak: false }]
+    for (const reference of ['page', 'margin']) {
+      const xml = anchor(reference, '<wp:wrapTopAndBottom/>', '0')
+        .replace(
+          '1417320',
+          String(Math.round((bandY - (reference === 'margin' ? pageMargin : 0)) * 9525)),
+        )
+        .replace('distT="0" distB="0"', 'distT="38100" distB="76200"')
+      const editor = await open(
+        `<w:p>${xml}${TEXT}<w:r><w:br/><w:t>More text</w:t></w:r></w:p><w:p>${TEXT}</w:p>`,
+      )
+      try {
+        const pm = editor.view.dom
+        const para = pm.firstElementChild as HTMLElement
+        const next = para.nextElementSibling!
+        const img = para.querySelector<HTMLImageElement>('img[data-inline-image]')!
+        const band = img.parentElement!
+        expect(band.style.cssFloat).toBe('left')
+        const bandHeight = Number.parseFloat(img.style.height) + distTop + distBottom
+        // jsdom does no layout. Supply the border boxes before the re-pin.
+        band.getBoundingClientRect = () => new DOMRect(0, pageMargin, 400, bandHeight)
+        para.getBoundingClientRect = () =>
+          new DOMRect(0, pageMargin, 400, bandHeight + 2 * lineHeight)
+        next.getBoundingClientRect = () =>
+          new DOMRect(0, para.getBoundingClientRect().bottom, 400, lineHeight)
+
+        const measure = () => measureBlocks(pm, pageMargin, 1)
+        const render = () => {
+          const { blocks, totalHeight } = measure()
+          const out: SliceOutputs = { floatVShifts: [] }
+          const slices = computeSectionedSlicesF2(blocks, geoms, totalHeight, out)
+          setFloatVShifts(
+            editor.view,
+            out.floatVShifts!.map(({ dyPx }) => ({ el: para, dyPx })),
+          )
+          return slices
+        }
+        expect(render()).toHaveLength(1)
+        const shift = Number(para.dataset.tblpDy)
+        expect(shift).toBeCloseTo(bandStart)
+        expect(shift + distTop + pageMargin).toBeCloseTo(bandY)
+        expect(shift).toBeGreaterThan(lineHeight)
+        expect(shift).toBeLessThan(lineHeight * 2)
+        // jsdom drops the shape's CSS functions when ProseMirror applies decorations.
+        const picture = editor.state.doc.firstChild!.firstChild!
+        const [, bandAttrs] = picture.type.spec.toDOM!(picture) as [
+          string,
+          { style: string },
+          unknown,
+        ]
+        expect(bandAttrs.style).toContain('shape-outside:inset(max(0px,var(--tblp-dy,0px)) 0 0 0)')
+        expect(img.style.marginTop).toBe('4px')
+        expect(img.style.marginBottom).toBe('8px')
+        expect(para.textContent).toContain('More text')
+
+        // With the applied padding, the first line fits above and the second is below.
+        const wrappedHeight = bandStart + bandHeight + lineHeight
+        band.getBoundingClientRect = () => new DOMRect(0, pageMargin, 400, bandStart + bandHeight)
+        para.getBoundingClientRect = () => new DOMRect(0, pageMargin, 400, wrappedHeight)
+        expect(measure().blocks[0].pageBandHeightPx).toBeCloseTo(bandHeight)
+        const slices = render()
+        expect(slices).toHaveLength(1)
+        expect(slices[0].end).toBeCloseTo(wrappedHeight + lineHeight)
+      } finally {
+        editor.destroy()
+      }
+    }
   })
 
   it('renders a page-relative behind-text logo in content-area coordinates and marks it for re-pin', async () => {

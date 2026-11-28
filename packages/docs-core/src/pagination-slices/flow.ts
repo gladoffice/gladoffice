@@ -468,7 +468,7 @@ export function computeSectionedSlicesF2(
       if (flowing) out.floatFlows.push({ blockTop: block.top })
     }
 
-    // page-relative top-and-bottom textbox: the float inside the anchor
+    // page-relative top-and-bottom drawing: the float inside the anchor
     // paragraph moves to the box's page Y on the page the paragraph lands on,
     // the paragraph itself flows like any other block. A float only pushes the
     // text after it: a box above its anchor would cover the lines before the
@@ -481,7 +481,8 @@ export function computeSectionedSlicesF2(
       // previous band float (page-relative content coords)
       const start = () =>
         Math.max(
-          colCount === 1 ? block.top - pageStart : regionTop + usedInCol,
+          (colCount === 1 ? block.top - pageStart : regionTop + usedInCol) +
+            (block.pageBandOffsetPx ?? 0),
           pageBandBottom - pageStart,
         )
       // nothing on the page above the anchor a hanging box could cover: empty

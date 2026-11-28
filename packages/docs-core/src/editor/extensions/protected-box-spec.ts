@@ -149,6 +149,13 @@ export function sideWrappedDrawingSpec(
  * A negative shift hangs the box above its anchor line: the margin box then
  * covers only the part below that line, which is what the text must clear.
  */
+// Padding carries the downward shift because WebKit omits the float's top margin
+// when placing shape-outside. The shape excludes text only from the band itself.
+export const PAGE_BAND_FLOAT_CSS =
+  'float:left;width:100%;padding-top:max(0px,var(--tblp-dy,0px));' +
+  'margin-top:min(0px,var(--tblp-dy,0px));' +
+  'shape-outside:inset(max(0px,var(--tblp-dy,0px)) 0 0 0)'
+
 export function pageBandBoxSpec(box: TextboxDisplay): DomSpec {
   // the box's X rides a variable: the textbox node view rewrites the box's own
   // style attribute (geometry) after mounting
@@ -157,13 +164,7 @@ export function pageBandBoxSpec(box: TextboxDisplay): DomSpec {
     'div',
     {
       class: 'doc-textbox-band',
-      style:
-        // the downward push is padding: WebKit places shape-outside without the top
-        // margin, so a margin push lets the text run under the box in Safari
-        'float:left;width:100%;padding-top:max(0px,var(--tblp-dy,0px));' +
-        'margin-top:min(0px,var(--tblp-dy,0px));' +
-        'shape-outside:inset(max(0px,var(--tblp-dy,0px)) 0 0 0)' +
-        (Math.abs(x) >= 0.05 ? `;--band-x:${x.toFixed(1)}px` : ''),
+      style: PAGE_BAND_FLOAT_CSS + (Math.abs(x) >= 0.05 ? `;--band-x:${x.toFixed(1)}px` : ''),
     },
     renderTextboxSpec(box),
   ]
