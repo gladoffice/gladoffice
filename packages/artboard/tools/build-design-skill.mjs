@@ -59,6 +59,7 @@ The GladOffice design guide, the one the GladOffice app's own AI designs with. I
    - none of these: draw the subject's object, or carry the page with type, colour fields or a pattern, and give the user the picture prompts in your answer.
 
    Leave an empty picture frame only when the user asks for one (to add their own picture later); label it with what goes there ("Harbor Notes on a phone in the field"), never with a note such as "insert photo".
+
 4. **Build** the piece. In GladOffice: \`gladoffice design create\` and \`design apply\` for a .glad design, deck, site or app (\`gladoffice guide design\` lists the ops); a PowerPoint deck from an outline and page specs with \`gladoffice create --type pptx --spec <dir> --outline <file>\` (MCP: \`deck_start\`, \`deck_page\`, \`deck_build\`; \`gladoffice guide slides design\`). The \`gladoffice\` skill, when installed, lists every command.
 5. **Review** once, as the guide's section 11 says, best by a fresh subagent without your transcript: render every page, look, fix, keep the better version.
    - Render: \`gladoffice render <file.glad|.pptx|.pdf> --out <dir> --grid\` (MCP: \`render\` with \`grid\`) writes one PNG per page and a contact sheet; for HTML, screenshot it in a browser at its widths. Look at the sheet, then at full size every page with a finding.
