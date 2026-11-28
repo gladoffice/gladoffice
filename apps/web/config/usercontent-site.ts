@@ -5,35 +5,53 @@
  * a second server on their own port + 10 that serves it (the dev server from the sources),
  * framed by that app only.
  */
-import { createServer, type Server } from 'node:http'
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
+import { createServer as createSecureServer, type ServerOptions } from 'node:https'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import { headersForPath, staticHeadersFile } from './static-headers'
 import { LOCAL_PORT_OFFSET, contentSite, writeContentSite, type ContentPage } from './usercontent'
 
-/** the app's origins a local content server lets frame its pages */
-const localAppOrigins = (port: number) => [`http://localhost:${port}`, `http://127.0.0.1:${port}`]
+/**
+ * The app's origins a local content server lets frame its pages: this machine's, and the
+ * address a request reached it by (`host`, its Host header) when that is an IP address, as
+ * for a preview on the LAN (the app derives its content origin the same way:
+ * @gladoffice/ui/content-frame). `scheme`: 'http:' or 'https:'.
+ */
+export function localAppOrigins(scheme: string, port: number, host?: string): string[] {
+  const origins = [`${scheme}//localhost:${port}`, `${scheme}//127.0.0.1:${port}`]
+  const address = /^((?:\d+\.){3}\d+|\[[\da-f:.]+\])(?::\d+)?$/i.exec(host ?? '')?.[1]
+  const own = address && `${scheme}//${address}:${port}`
+  return own && !origins.includes(own) ? [...origins, own] : origins
+}
 /** the local content origins an app on `port` frames */
-export const localContentOrigins = (port: number) => localAppOrigins(port + LOCAL_PORT_OFFSET)
+export const localContentOrigins = (scheme: string, port: number, host?: string) =>
+  localAppOrigins(scheme, port + LOCAL_PORT_OFFSET, host)
 
 /** the page names a dev server serves (plain) */
 export function devContentPages(): Record<ContentPage, string> {
   return contentSite([], false).pages
 }
 
+/** the content server beside an app server: on its host, over HTTPS when the app is */
 function listen(
-  host: string | boolean | undefined,
+  options: { host?: string | boolean; https?: ServerOptions },
   port: number,
-  answer: (path: string) => { status: number; headers: Record<string, string>; body?: string },
+  answer: (
+    path: string,
+    request: IncomingMessage,
+  ) => { status: number; headers: Record<string, string>; body?: string },
 ): Server {
-  const server = createServer((request, response) => {
+  const handle = (request: IncomingMessage, response: ServerResponse) => {
     const path = new URL(request.url ?? '/', 'http://localhost').pathname
-    const { status, headers, body } = answer(path)
+    const { status, headers, body } = answer(path, request)
     response.writeHead(status, headers)
     response.end(body)
-  })
-  server.listen(port, typeof host === 'string' ? host : '127.0.0.1')
+  }
+  const server = options.https ? createSecureServer(options.https, handle) : createServer(handle)
+  const { host } = options
+  server.listen(port, host === true ? '0.0.0.0' : typeof host === 'string' ? host : '127.0.0.1')
   return server
 }
 
@@ -54,14 +72,15 @@ export function usercontentSite(outDir: string, siteUrl: string): Plugin {
     },
     configureServer(server) {
       const port = server.config.server.port ?? 4173
+      const scheme = server.config.server.https ? 'https:' : 'http:'
       const site = contentSite([], false)
       servers.push(
-        listen(server.config.server.host, port + LOCAL_PORT_OFFSET, (path) => {
+        listen(server.config.server, port + LOCAL_PORT_OFFSET, (path, request) => {
           const file = path.slice(1)
           return site.files[file] !== undefined
             ? {
                 status: 200,
-                headers: site.headers(file, localAppOrigins(port)),
+                headers: site.headers(file, localAppOrigins(scheme, port, request.headers.host)),
                 body: site.files[file],
               }
             : { status: 404, headers: {} }
@@ -75,9 +94,9 @@ export function usercontentSite(outDir: string, siteUrl: string): Plugin {
       if (!existsSync(headersFile))
         throw new Error('Build the content site (dist-usercontent/) before previewing it.')
       const rules = staticHeadersFile(headersFile)
-      const ancestors = `frame-ancestors ${localAppOrigins(port).join(' ')}`
+      const scheme = server.config.preview.https ? 'https:' : 'http:'
       servers.push(
-        listen(server.config.preview.host, port + LOCAL_PORT_OFFSET, (path) => {
+        listen(server.config.preview, port + LOCAL_PORT_OFFSET, (path, request) => {
           const file = resolve(outDir, `.${path}`)
           if (
             !file.startsWith(outDir + '/') ||
@@ -89,8 +108,12 @@ export function usercontentSite(outDir: string, siteUrl: string): Plugin {
           const headers = headersForPath(rules(), path)
           // framed by this preview's app, not the production one
           const csp = headers['Content-Security-Policy']
+          const ancestors = localAppOrigins(scheme, port, request.headers.host).join(' ')
           if (csp)
-            headers['Content-Security-Policy'] = csp.replace(/frame-ancestors [^;]*/, ancestors)
+            headers['Content-Security-Policy'] = csp.replace(
+              /frame-ancestors [^;]*/,
+              `frame-ancestors ${ancestors}`,
+            )
           return { status: 200, headers, body: readFileSync(file, 'utf8') }
         }),
       )

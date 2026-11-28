@@ -112,8 +112,8 @@ export class SceneOpError extends Error {
 export interface SceneDocOptions {
   /** builds recipe nodes; by default `buildRecipe` of `./recipe`, loaded on first use */
   buildRecipe?: RecipeBuilder
-  /** `open`: a renderer for the file's KTX2 textures (`./io`'s `loadModel`) */
-  renderer?: LoadOptions['renderer']
+  renderer?: LoadOptions['renderer'] // `open`: KTX2 textures' renderer (`./io` loadModel)
+  onNewerMinor?(version: { schema: number; minor: number }): void // `open`: first Save copies
 }
 
 interface Undo {
@@ -236,7 +236,7 @@ export class SceneDoc {
   /** a document from a glb, gltf, obj or stl file */
   static async open(bytes: Uint8Array, name: string, options?: SceneDocOptions): Promise<SceneDoc> {
     const doc = new SceneDoc(options)
-    await openInto(doc, bytes, name, doc.buildRecipe, options?.renderer)
+    await openInto(doc, bytes, name, doc.buildRecipe, options)
     return doc
   }
 

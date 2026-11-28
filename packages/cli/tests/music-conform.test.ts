@@ -47,7 +47,7 @@ describe('music film timing', () => {
     for (const a of detail.anchors) expect(Math.abs(a.errorMs)).toBeLessThanOrEqual(0.1)
     // the starter's auto tracks rest in the gap
     expect(detail.ops).toContainEqual({
-      op: 'set_track_pattern',
+      op: 'setTrackPattern',
       track: 'pad',
       section: 'gap1',
       pattern: null,
@@ -117,13 +117,13 @@ describe('music film timing', () => {
     const dir = tempDir()
     const path = await song(dir)
     const ops = [
-      { op: 'add_track', kind: 'notes', id: 'ping+0.0', name: 'Ping' },
+      { op: 'addTrack', kind: 'notes', id: 'ping+0.0', name: 'Ping' },
       ...Array.from({ length: 5 }, (_, i) => ({
-        op: 'set_track_mix',
+        op: 'setTrackMix',
         track: 'ping+0.0',
         gainDb: -i,
       })),
-      { op: 'set_note', section: 'a', bar: 99, note: 1, pitch: 'C5' },
+      { op: 'setNote', section: 'a', bar: 99, note: 1, pitch: 'C5' },
     ]
     const r = await cli(['music', 'apply', path, '--ops', writeJson(dir, ops, 'ops.json')], dir)
     expect(r.code).toBe(1)
@@ -132,7 +132,7 @@ describe('music film timing', () => {
     expect(err.detail.failures[0].message).toContain(
       '5 later op(s) refer to it (1, 2, 3, 4, 5) and were rejected with it',
     )
-    expect(err.detail.failures[1]).toMatchObject({ index: 6, op: 'set_note' })
+    expect(err.detail.failures[1]).toMatchObject({ index: 6, op: 'setNote' })
     expect(err.detail.batch).toMatchObject({ total: 7, applied: 0, failed: 7 })
   })
 
@@ -142,15 +142,15 @@ describe('music film timing', () => {
     const ops = writeJson(
       dir,
       [
-        { op: 'set_bar', section: 'a', bar: 1, tempo: 90 },
-        { op: 'set_bar', section: 'a', bar: 2, tempo: 95 },
-        { op: 'set_meta', title: 'Cue' },
+        { op: 'setBar', section: 'a', bar: 1, tempo: 90 },
+        { op: 'setBar', section: 'a', bar: 2, tempo: 95 },
+        { op: 'setMeta', title: 'Cue' },
       ],
       'ops.json',
     )
     const r = await cli(['music', 'apply', path, '--ops', ops, '--quiet'], dir)
     expect(r.code, r.stdout).toBe(0)
     expect(r.json().detail.records).toBeUndefined()
-    expect(r.json().detail.applied).toEqual({ set_bar: 2, set_meta: 1 })
+    expect(r.json().detail.applied).toEqual({ setBar: 2, setMeta: 1 })
   })
 })

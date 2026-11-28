@@ -105,7 +105,10 @@ describe('gladoffice create --type xlsx / sheet', () => {
     [
       'an array formula',
       (sheet: string) =>
-        sheet.replace('</sheetData>', '<row r="9"><c r="C9"><f t="array" ref="C9">SUM(A1:A2)</f></c></row></sheetData>'),
+        sheet.replace(
+          '</sheetData>',
+          '<row r="9"><c r="C9"><f t="array" ref="C9">SUM(A1:A2)</f></c></row></sheetData>',
+        ),
       (rels: string) => rels,
     ],
     [
@@ -123,7 +126,14 @@ describe('gladoffice create --type xlsx / sheet', () => {
     async (_kind, patchSheet, patchRels) => {
       const dir = tempDir()
       const table = join(dir, 't.json')
-      writeFileSync(table, JSON.stringify([['n', 'label'], [1, 'one'], [2, 'two']]))
+      writeFileSync(
+        table,
+        JSON.stringify([
+          ['n', 'label'],
+          [1, 'one'],
+          [2, 'two'],
+        ]),
+      )
       const out = join(dir, 'book.xlsx')
       expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', out])).code).toBe(0)
       const zip = await JSZip.loadAsync(readFileSync(out))
@@ -256,14 +266,14 @@ describe('gladoffice create --type xlsx / sheet', () => {
     writeFileSync(
       ops,
       JSON.stringify([
-        { op: 'format_range', range: 'A1', format: { fillColor: 'accent1+40%', fontColor: 'lt1' } },
+        { op: 'formatRange', range: 'A1', format: { fillColor: 'accent1+40%', fontColor: 'lt1' } },
         {
-          op: 'format_range',
+          op: 'formatRange',
           range: 'B1',
           format: { fill: { pattern: 'lightGray', fg: { theme: 'accent2' }, bg: '#FFFFFF' } },
         },
         {
-          op: 'format_range',
+          op: 'formatRange',
           range: 'C1',
           format: {
             fill: {
@@ -277,7 +287,7 @@ describe('gladoffice create --type xlsx / sheet', () => {
             },
           },
         },
-        { op: 'format_range', range: 'D1', format: { fillColor: 'nope' } },
+        { op: 'formatRange', range: 'D1', format: { fillColor: 'nope' } },
       ]),
     )
     const rejected = await run(['sheet', 'apply', out, '--ops', ops, '--json'])
@@ -327,7 +337,7 @@ describe('gladoffice create --type xlsx / sheet', () => {
       ops,
       JSON.stringify([
         {
-          op: 'format_range',
+          op: 'formatRange',
           range: 'D1',
           format: {
             fill: {
@@ -372,7 +382,7 @@ describe('gladoffice create --type xlsx / sheet', () => {
     const ops = join(dir, 'ops.json')
     writeFileSync(
       ops,
-      JSON.stringify([{ op: 'format_range', range: 'A1', format: { fillColor: 'accent1+40%' } }]),
+      JSON.stringify([{ op: 'formatRange', range: 'A1', format: { fillColor: 'accent1+40%' } }]),
     )
     const applied = await run(['sheet', 'apply', out, '--ops', ops, '--json'])
     expect(applied.code).toBe(0)
@@ -615,8 +625,8 @@ describe('sheet guard rails', () => {
     writeFileSync(
       ops,
       JSON.stringify([
-        { op: 'sort_range', range: 'A1:A4', byColumn: 'A', order: 'asc', hasHeader: true },
-        { op: 'find_replace', range: 'A1:A4', find: 'c', replace: 'gamma' },
+        { op: 'sortRange', range: 'A1:A4', byColumn: 'A', order: 'asc', hasHeader: true },
+        { op: 'findReplace', range: 'A1:A4', find: 'c', replace: 'gamma' },
       ]),
     )
     expect((await run(['sheet', 'apply', xlsx, '--ops', ops, '--json'])).code).toBe(0)
@@ -629,7 +639,7 @@ describe('sheet guard rails', () => {
     ])
   })
 
-  it('sort_range moves row-local formulas with their rows and refuses cross-row ones', async () => {
+  it('sortRange moves row-local formulas with their rows and refuses cross-row ones', async () => {
     const dir = tempDir()
     const xlsx = await book(dir, [
       ['region', 'q1', 'q2', 'q3', 'total', 'share'],
@@ -642,7 +652,7 @@ describe('sheet guard rails', () => {
     writeFileSync(
       sort,
       JSON.stringify([
-        { op: 'sort_range', range: 'A1:F5', byColumn: 'E', order: 'desc', hasHeader: true },
+        { op: 'sortRange', range: 'A1:F5', byColumn: 'E', order: 'desc', hasHeader: true },
       ]),
     )
     const r = await run(['sheet', 'apply', xlsx, '--ops', sort, '--json'])
@@ -670,7 +680,7 @@ describe('sheet guard rails', () => {
     writeFileSync(
       sortRunning,
       JSON.stringify([
-        { op: 'sort_range', range: 'A1:B4', byColumn: 'A', order: 'asc', hasHeader: true },
+        { op: 'sortRange', range: 'A1:B4', byColumn: 'A', order: 'asc', hasHeader: true },
       ]),
     )
     const refused = await run(['sheet', 'apply', running, '--ops', sortRunning, '--json'])
@@ -692,7 +702,7 @@ describe('sheet guard rails', () => {
     const bad = await run(['sheet', 'apply', xlsx, '--cells', cells, '--json'])
     expect(bad.code).toBe(1)
     expect(bad.json().message).toContain('style.colour')
-    // format_range's names work too, as the tool says
+    // formatRange's names work too, as the tool says
     writeFileSync(
       cells,
       JSON.stringify([{ cell: 'A3', value: 2, style: { horizontalAlign: 'center' } }]),
@@ -717,7 +727,7 @@ describe('sheet guard rails', () => {
     const ops = join(dir, 'ops.json')
     writeFileSync(
       ops,
-      JSON.stringify([{ op: 'format_range', range: 'A1', format: { bold: true }, colour: 'red' }]),
+      JSON.stringify([{ op: 'formatRange', range: 'A1', format: { bold: true }, colour: 'red' }]),
     )
     const r = await run(['sheet', 'apply', xlsx, '--ops', ops, '--json'])
     expect(r.code).toBe(1)
@@ -731,7 +741,7 @@ describe('sheet guard rails', () => {
     writeFileSync(
       nested,
       JSON.stringify([
-        { op: 'format_range', range: 'A1', format: { bold: true, fontColour: '#ff0000' } },
+        { op: 'formatRange', range: 'A1', format: { bold: true, fontColour: '#ff0000' } },
       ]),
     )
     const n = await run(['sheet', 'apply', xlsx, '--ops', nested, '--json'])

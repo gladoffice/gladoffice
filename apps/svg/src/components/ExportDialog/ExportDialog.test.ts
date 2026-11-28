@@ -201,7 +201,7 @@ describe('ExportDialog', () => {
   it(
     'the text choice shows only for the SVG tabs and is remembered',
     async () => {
-      localStorage.removeItem('gladoffice-svg-export-text')
+      localStorage.removeItem('gladoffice.svg.exportText')
       const plain = open(animatedProject())
       expect(plain.container.querySelector('[aria-label="Text"]')).toBeNull()
       plain.unmount()
@@ -235,7 +235,7 @@ describe('ExportDialog', () => {
       await fireEvent.click(dialog.tab('Static SVG'))
       const outline = choice()!.querySelectorAll<HTMLInputElement>('input')[1]!
       await fireEvent.click(outline)
-      expect(localStorage.getItem('gladoffice-svg-export-text')).toBe('outline')
+      expect(localStorage.getItem('gladoffice.svg.exportText')).toBe('outline')
       dialog.unmount()
 
       const again = open(textProject())
@@ -244,7 +244,7 @@ describe('ExportDialog', () => {
           (radio) => radio.checked,
         ),
       ).toEqual([false, true, false])
-      localStorage.removeItem('gladoffice-svg-export-text')
+      localStorage.removeItem('gladoffice.svg.exportText')
     },
     SLOW,
   )
@@ -252,7 +252,7 @@ describe('ExportDialog', () => {
   it(
     'raster exports carry the embedded fonts',
     async () => {
-      localStorage.setItem('gladoffice-svg-export-text', 'names')
+      localStorage.setItem('gladoffice.svg.exportText', 'names')
       const dialog = open(textProject())
       await fireEvent.click(dialog.tab('Animated GIF'))
       await fireEvent.click(dialog.button('Download')!)
@@ -261,7 +261,7 @@ describe('ExportDialog', () => {
         expect.objectContaining({ fontCss: '@font-face{font-family:"Inter"}' }),
       )
       fakes.settle?.('done')
-      localStorage.removeItem('gladoffice-svg-export-text')
+      localStorage.removeItem('gladoffice.svg.exportText')
     },
     SLOW,
   )

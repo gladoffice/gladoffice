@@ -92,7 +92,7 @@ test('the workspace control undoes a Sheets user edit, then the AI edit, and eac
         tool: 'propose_operations',
         input: {
           summary: 'Write B1',
-          operations: [{ op: 'set_cell', sheetId, address: 'B1', value: 4242 }],
+          operations: [{ op: 'setCell', sheetId, address: 'B1', value: 4242 }],
         },
       }),
     textReply('Written.'),

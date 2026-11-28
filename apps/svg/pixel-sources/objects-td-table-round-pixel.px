@@ -3,7 +3,7 @@ id: objects-td-table-round-pixel
 name: Round table
 tags: table, round, cloth, wooden, furniture
 category: objects
-view: top-down
+view: top
 grid: 32x32
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

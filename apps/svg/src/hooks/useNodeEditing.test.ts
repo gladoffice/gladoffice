@@ -12,7 +12,7 @@ beforeEach(() => {
 
 function projectWith(nodes: SceneNode[]): Project {
   return {
-    version: 1,
+    schema: 1,
     id: 'node-keys-project',
     name: 'Node keys test',
     width: 800,

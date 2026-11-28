@@ -1,14 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /* global document, window, revealTheme */
-;(() => {
+export function installSiteTheme(themeKey, readThemeChoice) {
   const root = document.documentElement
   const scheme = window.matchMedia('(prefers-color-scheme: dark)')
-  let choice
-  try {
-    choice = window.localStorage.getItem('gladoffice-theme')
-  } catch {
-    // Local files and private modes may refuse storage.
-  }
+  let choice = readThemeChoice()
   function apply() {
     const dark = choice === 'dark' || (choice !== 'light' && scheme.matches)
     root.dataset.theme = dark ? 'dark' : 'light'
@@ -32,7 +27,7 @@
         async () => {
           choice = next
           try {
-            window.localStorage.setItem('gladoffice-theme', choice)
+            window.localStorage.setItem(themeKey, choice)
           } catch {
             // The toggle still works for this visit.
           }
@@ -47,4 +42,4 @@
     ])
       control.addEventListener('click', toggle)
   })
-})()
+}

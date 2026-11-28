@@ -3,7 +3,7 @@ id: tiles-td-stone-floor-pixel
 name: Stone floor tile
 tags: stone, floor, slabs, masonry, indoor, tile
 category: tiles
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: fill

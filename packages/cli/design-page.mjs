@@ -119,6 +119,8 @@ export async function bundleDesignPage() {
       '.woff2': 'empty',
       '.ttf': 'empty',
       '.png': 'empty',
+      // the space stage's body maps (`?url`): the page draws the bodies without them
+      '.webp': 'empty',
       '.svg': 'text',
     },
     plugins: [rawText, svelte, noNode, noWorker],

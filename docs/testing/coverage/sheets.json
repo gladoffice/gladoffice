@@ -856,7 +856,7 @@
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
         "apps/sheets/tests/op-executor-ui.test.ts › picks the lowest free SheetN, case-insensitively",
-        "apps/sheets/tests/shared-agent-ops.test.ts › protect_workbook records the structure lock for the save and undoes with the run",
+        "apps/sheets/tests/shared-agent-ops.test.ts › protectWorkbook records the structure lock for the save and undoes with the run",
         "apps/sheets/tests/ribbon-loaded-structure.test.ts › insert-sheet adds the next free SheetN, journals it and undoes"
       ],
       "status": "covered"
@@ -876,7 +876,7 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/shared-agent-table-filter.test.ts › undoing add_table drops the table from the save",
+        "apps/sheets/tests/shared-agent-table-filter.test.ts › undoing addTable drops the table from the save",
         "apps/sheets/tests/shared-agent-table-filter.test.ts › a failed plan drops the table it added, so the name and range are free again"
       ],
       "status": "covered"
@@ -948,7 +948,7 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/shared-agent-ops.test.ts › convert_to_values waits for a formula result the engine has not computed yet"
+        "apps/sheets/tests/shared-agent-ops.test.ts › convertToValues waits for a formula result the engine has not computed yet"
       ],
       "status": "covered"
     },
@@ -968,7 +968,7 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/shared-agent-ops.test.ts › delete_cells shifts the cells below up"
+        "apps/sheets/tests/shared-agent-ops.test.ts › deleteCells shifts the cells below up"
       ],
       "status": "covered"
     },
@@ -1108,7 +1108,7 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/shared-agent-ops.test.ts › goal_seek solves the input cell through the dialog solver and undoes with the run"
+        "apps/sheets/tests/shared-agent-ops.test.ts › goalSeek solves the input cell through the dialog solver and undoes with the run"
       ],
       "status": "covered"
     },
@@ -1136,7 +1136,7 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/shared-agent-ops.test.ts › insert_cells shifts the neighbours right on the op sheet",
+        "apps/sheets/tests/shared-agent-ops.test.ts › insertCells shifts the neighbours right on the op sheet",
         "e2e/web/sheets-agent-ops.spec.ts › editor operations an AI run applies survive Save As and reopening"
       ],
       "status": "covered"
@@ -1192,7 +1192,7 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/shared-agent-ops.test.ts › protect_workbook records the structure lock for the save and undoes with the run",
+        "apps/sheets/tests/shared-agent-ops.test.ts › protectWorkbook records the structure lock for the save and undoes with the run",
         "e2e/web/sheets-agent-ops.spec.ts › editor operations an AI run applies survive Save As and reopening"
       ],
       "status": "covered"
@@ -1223,7 +1223,7 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/shared-agent-ops.test.ts › set_allow_edit_ranges replaces the sheet ranges the save writes",
+        "apps/sheets/tests/shared-agent-ops.test.ts › setAllowEditRanges replaces the sheet ranges the save writes",
         "e2e/web/sheets-agent-ops.spec.ts › editor operations an AI run applies survive Save As and reopening"
       ],
       "status": "covered"
@@ -1847,7 +1847,7 @@
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
         "packages/cli/tests/xlsx-gateway-ops.test.ts › adds a chart, a picture, a shape and an Excel table",
-        "packages/cli/tests/xlsx-gateway-ops.test.ts › refuses editor-only ops with the reason and keeps edit_chart to file charts"
+        "packages/cli/tests/xlsx-gateway-ops.test.ts › refuses editor-only ops with the reason and keeps editChart to file charts"
       ],
       "status": "covered"
     },
@@ -1971,7 +1971,7 @@
       "tests": [
         "apps/sheets/tests/workbook-dsl.test.ts › expands clear_range into clear_cell primitives",
         "apps/sheets/tests/workbook-transactions.test.ts › clears every cell in a clear_range",
-        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › clear_cell removes a saved value and formula while keeping neighboring cells"
+        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › clearCell removes a saved value and formula while keeping neighboring cells"
       ],
       "status": "covered"
     },
@@ -2009,8 +2009,8 @@
       "surface": "ai-op",
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
-        "packages/cli/tests/xlsx-gateway-ops.test.ts › convert_to_values freezes formula results and keeps error formulas",
-        "packages/cli/tests/xlsx-gateway-ops.test.ts › convert_to_values refuses cells edited earlier in the same batch"
+        "packages/cli/tests/xlsx-gateway-ops.test.ts › convertToValues freezes formula results and keeps error formulas",
+        "packages/cli/tests/xlsx-gateway-ops.test.ts › convertToValues refuses cells edited earlier in the same batch"
       ],
       "status": "covered"
     },
@@ -2129,8 +2129,8 @@
       "surface": "ai-op",
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
-        "packages/cli/tests/xlsx-gateway-ops.test.ts › refuses editor-only ops with the reason and keeps edit_chart to file charts",
-        "packages/cli/tests/xlsx-gateway-ops.test.ts › edit_chart takes the chart id sheet read lists, and read lists the chart path"
+        "packages/cli/tests/xlsx-gateway-ops.test.ts › refuses editor-only ops with the reason and keeps editChart to file charts",
+        "packages/cli/tests/xlsx-gateway-ops.test.ts › editChart takes the chart id sheet read lists, and read lists the chart path"
       ],
       "status": "covered"
     },
@@ -2272,7 +2272,7 @@
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
         "packages/cli/tests/xlsx-gateway-ops.test.ts › manages defined names, protection and sheet tabs",
-        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › protect_sheet changes only the named Archive sheet and false removes saved protection"
+        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › protectSheet changes only the named Archive sheet and false removes saved protection"
       ],
       "status": "covered"
     },
@@ -2290,7 +2290,7 @@
       "surface": "ai-op",
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
-        "packages/cli/tests/xlsx-gateway-ops.test.ts › refuses editor-only ops with the reason and keeps edit_chart to file charts"
+        "packages/cli/tests/xlsx-gateway-ops.test.ts › refuses editor-only ops with the reason and keeps editChart to file charts"
       ],
       "status": "exempt",
       "note": "Refused headless by design (REFUSED_DSL_OPS in packages/cli/src/formats/xlsx-gateway-payloads.ts): sheet_apply answers \"not available headless\"; the effect lives in editor-op.refresh_pivot."
@@ -2339,7 +2339,7 @@
       "surface": "ai-op",
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
-        "packages/cli/tests/xlsx-dsl.test.ts › set_cell writes a string starting with \"=\" as a formula unless type is text",
+        "packages/cli/tests/xlsx-dsl.test.ts › setCell writes a string starting with \"=\" as a formula unless type is text",
         "packages/cli/tests/xlsx-mixed-batch.test.ts › addresses the grid right of a deleted column by its new letters"
       ],
       "status": "covered"
@@ -2497,7 +2497,7 @@
       "surface": "ai-op",
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
-        "packages/cli/tests/xlsx.test.ts › sort_range moves row-local formulas with their rows and refuses cross-row ones",
+        "packages/cli/tests/xlsx.test.ts › sortRange moves row-local formulas with their rows and refuses cross-row ones",
         "apps/sheets/tests/workbook-transactions.test.ts › sorts a range into per-cell changes with CAS protection"
       ],
       "status": "covered"
@@ -2528,7 +2528,7 @@
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
         "apps/sheets/tests/workbook-transactions.test.ts › rejects overlapping merges and unmerges intersecting ranges",
-        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › unmerge_cells removes the selected saved merge and keeps another merge and its anchor values"
+        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › unmergeCells removes the selected saved merge and keeps another merge and its anchor values"
       ],
       "status": "covered"
     },

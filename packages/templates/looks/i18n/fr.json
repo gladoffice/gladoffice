@@ -41,7 +41,7 @@
 "printmaking":["Estampe", "gravure", "arts de l’estampe"],
 "record-sleeve":["Pochette de disque", "pochette d’album", "pochette vinyle"],
 "screenshot-annotation":["Annotation de capture d’écran", "cercles et flèches rouges", "capture annotée"],
-"shaped-pictures":["Images découpées en formes", "recadrage en forme", "masque de forme"],
+"shaped-pictures":["Images rognées à la forme", "recadrer une image en forme", "photos rondes", "photos en arche", "rogner à la forme"],
 "split-layout":["Mise en page divisée", "écran partagé", "split layout", "mise en page scindée"],
 "starter-pack":["Starter pack", "kit de base", "objets typiques"],
 "still-life":["Nature morte", "composition d’objets"],

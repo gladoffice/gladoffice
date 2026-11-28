@@ -83,9 +83,10 @@ export const htmlOutputFor = (kind: DocKind): 'folder' | 'single' =>
  * current page), ZIP (every page as PNG), a deck's handouts (Word), PowerPoint (a deck or a
  * design, when the host can write it), Word (a design); then every page as JPEG (one zip),
  * every page as SVG (one zip), HTML, video (MP4, WebM), animated GIF, APNG and animated WebP
- * and HyperFrames where the document plays as video, a Video document's Remotion project, and
- * the Project file (.glad) of a deck opened from PowerPoint (`fromPptx`: a .glad's own save is
- * that file already). An APNG's first extension is `apng` and a bundle's its id: the
+ * and HyperFrames where the document plays as video, a Video document's Remotion project, a
+ * website or app's Astro project, and the Project file (.glad) of a deck opened from
+ * PowerPoint (`fromPptx`: a .glad's own save is that file already).
+ * An APNG's first extension is `apng` and a bundle's its id: the
  * conversion table names targets by it, and `png` and `zip` name other exports (10.7).
  */
 export const exportFormats = (kind: DocKind, pptx: boolean, fromPptx = false): SaveFormat[] => [
@@ -112,6 +113,9 @@ export const exportFormats = (kind: DocKind, pptx: boolean, fromPptx = false): S
     : []),
   ...(kind === 'video'
     ? [{ id: 'remotion', extensions: ['remotion', 'zip'], mimeType: 'application/zip' }]
+    : []),
+  ...(kind === 'site' || kind === 'app'
+    ? [{ id: 'astro', extensions: ['astro', 'zip'], mimeType: 'application/zip' }]
     : []),
   ...(fromPptx ? [{ id: 'glad', extensions: ['glad'], mimeType: GLADOFFICE_MIME }] : []),
 ]

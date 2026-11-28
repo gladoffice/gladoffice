@@ -5,7 +5,7 @@
  * the header/footer edit surfaces; on by default, matching Word. */
 import { readLocalPref } from '@gladoffice/platform/local-pref'
 
-export const SPELLCHECK_KEY = 'gladoffice-docs.spellcheck'
+export const SPELLCHECK_KEY = 'gladoffice.docs.spellcheck'
 
 export function spellcheckEnabled(): boolean {
   return readLocalPref(SPELLCHECK_KEY) !== '0'

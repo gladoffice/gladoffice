@@ -150,7 +150,7 @@ describe('offline files', () => {
         return request
       },
     }
-    const local = new Map([['gladoffice-theme', 'dark']])
+    const local = new Map([['gladoffice.ui.theme', 'dark']])
     const session = new Map([['x', 'y']])
     const unregistered: string[] = []
     const worker = {

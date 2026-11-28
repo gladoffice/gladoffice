@@ -2,13 +2,25 @@
 // The reader's clean-up of a continuous stage (docs/spec/slides-stage.md, 1, The file).
 // String tests only, no DOM: it runs in every reader, the CLI's included.
 import type { ArtboardDocument, Page } from '../types'
-import type { ModelPose, Stage, StageStop, StripHero, StripItem, StripRole } from '../types-stage'
+import type {
+  ModelPose,
+  ModelStage,
+  Stage,
+  StageStop,
+  StripHero,
+  StripItem,
+  StripRole,
+  Vec3,
+} from '../types-stage'
 import { isEasingId } from '../animation/easing'
+import { isCatalogName } from '@gladoffice/platform/catalog-name'
 import { GLB_DATA_URL } from '../model3d/glb-url'
 import { glbLoadsOutside } from '../model3d/glad'
 import { sanitizeField } from '../lightfield/params'
 import type { StageStopRef } from './track'
 import { MAX_STRIP_ITEMS } from './edit'
+import { cleanSpaceStop, sanitizeSpace } from './space/sanitize'
+import { sanitizeCanvas } from './canvas/sanitize'
 
 /** at most this much SVG in a strip's `assets` (chars) */
 const MAX_ASSET_CHARS = 2 * 1024 * 1024
@@ -19,15 +31,35 @@ const MOTIONS = new Set(['straight', 'spin', 'bounce', 'burst'])
 const POSTER = /^data:image\/(png|jpeg|webp);base64,/
 
 type Raw = Record<string, unknown>
-const obj = (v: unknown): v is Raw => !!v && typeof v === 'object' && !Array.isArray(v)
-const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
-const str = (v: unknown): v is string => typeof v === 'string' && v.length > 0
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+export const obj = (v: unknown): v is Raw => !!v && typeof v === 'object' && !Array.isArray(v)
+export const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+export const str = (v: unknown): v is string => typeof v === 'string' && v.length > 0
+export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 /** a number clamped into its range, or undefined */
-const ranged = (v: unknown, lo: number, hi: number) => (num(v) ? clamp(v, lo, hi) : undefined)
+export const ranged = (v: unknown, lo: number, hi: number) =>
+  num(v) ? clamp(v, lo, hi) : undefined
 /** the defined fields of `o` only */
-const defined = <T extends object>(o: T): T =>
+export const defined = <T extends object>(o: T): T =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T
+
+export const isVec3 = (v: unknown): v is Vec3 =>
+  Array.isArray(v) && v.length === 3 && num(v[0]) && num(v[1]) && num(v[2])
+
+export const cleanName = (v: unknown) => (typeof v === 'string' ? v.slice(0, 256) : undefined)
+
+/** model and space share the self-contained GLB rule (docs/spec/slides-stage.md, 1 and 9.1) */
+export function isStageGlb(v: unknown, maxChars = Infinity): v is string {
+  return (
+    typeof v === 'string' && v.length <= maxChars && GLB_DATA_URL.test(v) && !glbLoadsOutside(v)
+  )
+}
+
+export function cleanModelBounds(v: unknown): ModelStage['bounds'] {
+  const b = obj(v) ? v : {}
+  return isVec3(b.center) && num(b.radius) && b.radius > 0
+    ? { center: [...b.center], radius: b.radius }
+    : { center: [0, 0, 0], radius: 1 }
+}
 
 /**
  * Whether an SVG asset is safe to keep: SVG markup with no script, no event handler, no
@@ -67,12 +99,17 @@ function cleanStop(v: unknown): StageStop {
   return defined({
     gap: ranged(v.gap, 0, 1_000_000),
     duration: ranged(v.duration, 300, 6000),
-    ease: typeof v.ease === 'string' && isEasingId(v.ease) ? v.ease : undefined,
+    // an easing this version does not know is kept and runs linear
+    ease:
+      typeof v.ease === 'string' && (isEasingId(v.ease) || isCatalogName(v.ease))
+        ? v.ease
+        : undefined,
     motion: MOTIONS.has(v.motion as string) ? (v.motion as StageStop['motion']) : undefined,
     pose: cleanPose(v.pose),
     poster,
     posterOf: poster && typeof v.posterOf === 'string' ? v.posterOf : undefined,
     bend: ranged(v.bend, -1, 1),
+    ...cleanSpaceStop(v),
   })
 }
 
@@ -143,10 +180,26 @@ export function stageStopIds(holder: ArtboardDocument | Page): StageStopRef[] {
   return holder.elements.filter((el) => el.role === 'section').map((el) => ({ id: el.id }))
 }
 
+/** the kinds this version draws; a new kind is a type error here until it is handled */
+const KINDS: Record<Stage['kind'], true> = {
+  strip: true,
+  model: true,
+  road: true,
+  canvas: true,
+  space: true,
+}
+
+/**
+ * A stage of a kind this version does not know, whose kind is a name (docs/spec/slides-stage.md,
+ * 1): the reader keeps it verbatim as `unknownStage` and nothing draws it.
+ */
+export const isUnknownStage = (raw: unknown): raw is Raw =>
+  obj(raw) && isCatalogName(raw.kind) && !Object.hasOwn(KINDS, raw.kind)
+
 /**
  * A well-formed stage, or null: an unknown kind, a strip or road without a theme, or a model
  * whose GLB is missing or names a file outside it drops the stage. With `stops`, the entries
- * and strip items of any other stop are dropped too.
+ * and strip items or space poses of any other stop are dropped too.
  */
 export function sanitizeStage(raw: unknown, stops?: readonly StageStopRef[]): Stage | null {
   if (!obj(raw)) return null
@@ -159,10 +212,23 @@ export function sanitizeStage(raw: unknown, stops?: readonly StageStopRef[]): St
     case 'strip': {
       if (!str(raw.theme)) return null
       const assets = cleanAssets(raw.assets) ?? {}
-      const items = (Array.isArray(raw.items) ? raw.items : [])
+      const all = Array.isArray(raw.items) ? raw.items : []
+      const items = all
         .map((i) => cleanItem(i, assets, ids))
         .filter((i): i is StripItem => i !== null)
         .slice(0, MAX_STRIP_ITEMS)
+      // a role this version does not know: kept verbatim, not drawn
+      const unknownItems = all
+        .filter(
+          (i): i is Raw =>
+            obj(i) &&
+            str(i.id) &&
+            str(i.stop) &&
+            (!ids || ids.has(i.stop)) &&
+            isCatalogName(i.role) &&
+            !ROLES.has(i.role as StripRole),
+        )
+        .map((i) => structuredClone(i))
       return defined({
         kind: 'strip' as const,
         theme: raw.theme,
@@ -171,25 +237,18 @@ export function sanitizeStage(raw: unknown, stops?: readonly StageStopRef[]): St
         scale: num(raw.scale) ? clamp(Math.round(raw.scale), 2, 8) : undefined,
         hero: cleanHero(raw.hero, assets),
         items: items.length ? items : undefined,
+        unknownItems: unknownItems.length ? unknownItems : undefined,
         assets: Object.keys(assets).length ? assets : undefined,
       })
     }
     case 'model': {
-      if (typeof raw.src !== 'string' || !GLB_DATA_URL.test(raw.src) || glbLoadsOutside(raw.src))
-        return null
-      const b = obj(raw.bounds) ? raw.bounds : {}
-      const center = b.center
-      const okCenter = Array.isArray(center) && center.length === 3 && center.every(num)
-      const bounds =
-        okCenter && num(b.radius) && b.radius > 0
-          ? { center: [...center] as [number, number, number], radius: b.radius }
-          : { center: [0, 0, 0] as [number, number, number], radius: 1 }
+      if (!isStageGlb(raw.src)) return null
       return defined({
         kind: 'model' as const,
         src: raw.src,
-        bounds,
+        bounds: cleanModelBounds(raw.bounds),
         ...base,
-        name: typeof raw.name === 'string' ? raw.name.slice(0, 256) : undefined,
+        name: cleanName(raw.name),
       })
     }
     case 'road': {
@@ -202,28 +261,44 @@ export function sanitizeStage(raw: unknown, stops?: readonly StageStopRef[]): St
         width: num(raw.width) && raw.width > 0 ? Math.min(raw.width, 1_000_000) : undefined,
       })
     }
+    case 'space':
+      return sanitizeSpace(raw, base, ids)
+    case 'canvas':
+      return sanitizeCanvas(raw, base, ids)
     default:
       return null
   }
 }
 
+function rekeyStops<T>(entries: Record<string, T>, ids: ReadonlyMap<string, string>) {
+  return Object.fromEntries(
+    Object.entries(entries).flatMap(([id, entry]) => {
+      const to = ids.get(id)
+      return to === undefined ? [] : [[to, entry] as const]
+    }),
+  )
+}
+
 /**
- * A copy of `stage` with its stops (and strip items) under new ids: a template's stage on
- * the document made from it (`docFromTemplate`); an entry whose stop has no new id is dropped
+ * A copy of `stage` with its stops, strip items, space poses and canvas boards under new ids. Entries
+ * whose stop has no new id are dropped (docs/spec/slides-stage.md, 4.1 and 9.1).
  */
 export function rekeyStage(stage: Stage, ids: ReadonlyMap<string, string>): Stage {
   const copy = structuredClone(stage)
-  if (copy.stops)
-    copy.stops = Object.fromEntries(
-      Object.entries(copy.stops).flatMap(([id, stop]) => {
-        const to = ids.get(id)
-        return to === undefined ? [] : [[to, stop]]
-      }),
-    )
+  if (copy.stops) copy.stops = rekeyStops(copy.stops, ids)
+  if (copy.kind === 'canvas' && copy.boards) copy.boards = rekeyStops(copy.boards, ids)
   if (copy.kind === 'strip' && copy.items)
     copy.items = copy.items.flatMap((item) => {
       const to = ids.get(item.stop)
       return to === undefined ? [] : [{ ...item, stop: to }]
     })
+  if (copy.kind === 'strip' && copy.unknownItems)
+    copy.unknownItems = copy.unknownItems.flatMap((item) => {
+      const to = ids.get(item.stop as string)
+      return to === undefined ? [] : [{ ...item, stop: to }]
+    })
+  if (copy.kind === 'space')
+    for (const object of copy.objects ?? [])
+      if (object.poses) object.poses = rekeyStops(object.poses, ids)
   return copy
 }

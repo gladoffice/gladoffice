@@ -89,8 +89,8 @@ for (const profile of mobileProfiles) {
       page,
     }, info) => {
       await startMobile(page, profile.lang, {
-        'gladoffice-docs.navWidth': '560',
-        'gladoffice-docs.ribbonCollapsed': 'full',
+        'gladoffice.docs.navWidth': '560',
+        'gladoffice.docs.ribbonCollapsed': 'full',
       })
       const { frame, content, bytes } = await fixture(page)
       const t = (key: StringKey) => translate(profile.lang, key)
@@ -195,7 +195,7 @@ for (const profile of mobileProfiles) {
       // languages, four more dialogs): 1-3 minutes on a loaded machine with no
       // single slow step, so it needs more than the 60 s CLI budget.
       test.slow()
-      await startMobile(page, profile.lang, { 'gladoffice-docs.ribbonCollapsed': 'full' })
+      await startMobile(page, profile.lang, { 'gladoffice.docs.ribbonCollapsed': 'full' })
       const { frame, content, bytes } = await fixture(page)
       let lang: Lang = profile.lang
       const t = (key: StringKey) => translate(lang, key)

@@ -23,7 +23,7 @@
     },
     {
       "label": "版本",
-      "value": "架构版本1"
+      "value": "架构版本1，次版本号为0。用较新的次版本创建的文件会以只读方式打开。"
     },
     {
       "label": "规范",
@@ -59,7 +59,8 @@
       "h2": "用git管理文档",
       "paragraphs": [
         "在“另存为”中选择**GladOffice文档(.gladdoc)**来保存文档。如果想让git逐个追踪文件，请在Chrome、Edge或桌面应用中选择**GladOffice文档文件夹(.gladdoc)**，将文档保存为文件夹。以后保存时只会写入有改动的文件，绝不会改动`.git`。",
-        "git本身就能合并文档。如果两处修改涉及同一行，git会像处理代码一样在文本文件中标出冲突。修正冲突行后就能重新打开文档。"
+        "git本身就能合并文档。如果两处修改涉及同一行，git会像处理代码一样在文本文件中标出冲突。修正冲突行后就能重新打开文档。",
+        "文件夹内部不保存文件夹名称，因此你重命名文件夹时，其中的文件不会改变。只需在`.gitattributes`中加一行，就能让文本文件在每台机器上都使用LF换行符。即使Windows把文件夹中文件的换行符改成了CRLF，文件夹仍能打开。"
       ]
     }
   ],
@@ -70,36 +71,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "是否保留全部内容",
-      "可打开的平台",
-      "适合用途"
-    ],
+    "columns": ["格式", "是否保留全部内容", "可打开的平台", "适合用途"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "支持",
-          "GladOffice",
-          "用git管理文档"
-        ]
+        "cells": ["支持", "GladOffice", "用git管理文档"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "支持",
-          "Word和大多数文档应用",
-          "共享文档供他人编辑"
-        ]
+        "cells": ["支持", "Word和大多数文档应用", "共享文档供他人编辑"]
       },
       {
         "label": "Markdown",
-        "cells": [
-          "保留文本和标题，不保留版式",
-          "任何文本编辑器",
-          "笔记和README文件"
-        ]
+        "cells": ["保留文本和标题，不保留版式", "任何文本编辑器", "笔记和README文件"]
       }
     ]
   },
@@ -113,10 +97,5 @@
       "a": "不需要。git本身就能合并`.gladdoc`文件，无需安装合并驱动程序。"
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

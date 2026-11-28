@@ -3,7 +3,7 @@ id: objects-td-piano-pixel
 name: Upright piano
 tags: piano, upright, keys, pedals, music
 category: objects
-view: top-down
+view: top
 grid: 32x32
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

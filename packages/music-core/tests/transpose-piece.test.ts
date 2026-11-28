@@ -7,20 +7,22 @@ import { rejected, sample, undoable } from './helpers'
 const pitches = (doc: MusicDoc, track: string) =>
   doc.sections.flatMap((s) =>
     s.bars.flatMap((b) =>
-      (b.notes[track] ?? []).flatMap((e) => (e.pitch === null ? [] : [e.pitch, ...(e.chord ?? [])])),
+      (b.notes[track] ?? []).flatMap((e) =>
+        e.pitch === null ? [] : [e.pitch, ...(e.chord ?? [])],
+      ),
     ),
   )
 const chords = (doc: MusicDoc) =>
   doc.sections.flatMap((s) => s.bars.flatMap((b) => (b.chords ?? []).map((c) => c.symbol)))
 
-describe('music ops transpose_piece', () => {
-  it('music ops transpose_piece moves every note, chord symbol and key', () => {
+describe('music ops transposePiece', () => {
+  it('music ops transposePiece moves every note, chord symbol and key', () => {
     const doc = sample()
     const notes = doc.tracks.filter((t) => t.kind === 'notes').map((t) => t.id)
     const out = undoable(doc, [
-      { op: 'set_bar', section: doc.sections[0]!.id, bar: 2, key: 'B minor' },
-      { op: 'set_chord', section: doc.sections[0]!.id, bar: 2, beat: 1, symbol: 'D/F#' },
-      { op: 'transpose_piece', semitones: 3 },
+      { op: 'setBar', section: doc.sections[0]!.id, bar: 2, key: 'B minor' },
+      { op: 'setChord', section: doc.sections[0]!.id, bar: 2, beat: 1, symbol: 'D/F#' },
+      { op: 'transposePiece', semitones: 3 },
     ])
     expect(out.global.key).toBe('F major')
     expect(out.sections[0]!.bars[1]!.key).toBe('D minor')
@@ -32,11 +34,11 @@ describe('music ops transpose_piece', () => {
     expect(chords(out)).not.toContain('D')
   })
 
-  it('music ops transpose_piece spells the new key with the fewest accidentals', () => {
+  it('music ops transposePiece spells the new key with the fewest accidentals', () => {
     const key = (from: string, semitones: number) =>
       undoable(newScore(), [
-        { op: 'set_global', key: from },
-        { op: 'transpose_piece', semitones },
+        { op: 'setGlobal', key: from },
+        { op: 'transposePiece', semitones },
       ]).global.key
     expect(key('C major', 1)).toBe('Db major')
     expect(key('C major', -1)).toBe('B major')
@@ -46,17 +48,17 @@ describe('music ops transpose_piece', () => {
     expect(key('A minor', 12)).toBe('A minor')
   })
 
-  it('music ops transpose_piece leaves drum-voice notes tracks and rejects pitches out of range', () => {
+  it('music ops transposePiece leaves drum-voice notes tracks and rejects pitches out of range', () => {
     const doc = undoable(newScore(), [
-      { op: 'add_track', kind: 'notes', preset: 'kick', id: 'kit' },
-      { op: 'set_note', section: 'a', bar: 1, note: 1, track: 'kit', pitch: 36, dur: '4' },
-      { op: 'add_track', kind: 'notes', id: 'lead' },
-      { op: 'set_note', section: 'a', bar: 1, note: 1, track: 'lead', pitch: 120, dur: '4' },
+      { op: 'addTrack', kind: 'notes', preset: 'kick', id: 'kit' },
+      { op: 'setNote', section: 'a', bar: 1, note: 1, track: 'kit', pitch: 36, dur: '4' },
+      { op: 'addTrack', kind: 'notes', id: 'lead' },
+      { op: 'setNote', section: 'a', bar: 1, note: 1, track: 'lead', pitch: 120, dur: '4' },
     ])
-    const up = undoable(doc, [{ op: 'transpose_piece', semitones: 2 }])
+    const up = undoable(doc, [{ op: 'transposePiece', semitones: 2 }])
     expect(pitches(up, 'kit')).toEqual([36])
     expect(pitches(up, 'lead')).toEqual([122])
-    expect(rejected(doc, [{ op: 'transpose_piece', semitones: 12 }]).error).toMatch(/MIDI 0-127/)
-    expect(musicOpCatalogBody().ops.find((o) => o.op === 'transpose_piece')?.group).toBe('song')
+    expect(rejected(doc, [{ op: 'transposePiece', semitones: 12 }]).error).toMatch(/MIDI 0-127/)
+    expect(musicOpCatalogBody().ops.find((o) => o.op === 'transposePiece')?.group).toBe('song')
   })
 })

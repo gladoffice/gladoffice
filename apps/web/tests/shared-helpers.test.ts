@@ -245,4 +245,16 @@ describe("PDF's idle part", () => {
     expect(nodeView).toMatch(/import\('\.\.\/protected-render\/chart-svg'\)/)
     expect(nodeView).not.toMatch(/^import[^\n]*chart-svg/m)
   })
+
+  it('Docs loads the text-file session with its print parts, only for text files', () => {
+    for (const file of ['markdown-session', 'text-format-adapter'])
+      expect(sharedLibraryChunk(`/repo/apps/docs/src/web/${file}.ts`)).toBe('docs-print')
+    const mount = readFileSync(resolve(repo, 'apps/docs/src/web/mount.ts'), 'utf8')
+    expect(mount).toMatch(/import\('\.\/markdown-session'\)/)
+    expect(mount).toMatch(/import\('\.\/text-format-adapter'\)/)
+    // a type-only import is erased from the bundle
+    expect(mount).not.toMatch(
+      /^import (?!type )[^\n]*from '\.\/(?:markdown-session|text-format-adapter)'/m,
+    )
+  })
 })

@@ -10,6 +10,7 @@ import { overlays } from './components/overlays.svelte'
 import { createDocument, createPage } from './utils/factory'
 import { readGlad, writeGlad } from './export/glad-package'
 import { exportFormats } from './export/formats'
+import type { ArtboardDocument, DocKind } from './types'
 
 const calls = vi.hoisted(() => ({
   pictures: [] as { format?: string; scale?: number; quality?: number }[],
@@ -44,11 +45,28 @@ vi.mock('./export/svg', async (original) => ({
     },
   ),
 }))
-vi.mock('./export/html/bundle', () => ({
+vi.mock('./export/html/bundle', async (original) => ({
+  ...(await original<typeof import('./export/html/bundle')>()),
   exportHtml: vi.fn(async (_doc: unknown, kind: string, opts: { format?: string }) => {
     calls.html.push({ kind, format: opts.format })
     return new Blob(['<!doctype html>'], { type: 'text/html' })
   }),
+  htmlFolder: vi.fn(
+    async (
+      _doc: ArtboardDocument,
+      kind: DocKind,
+      opts: Parameters<typeof import('./export/html/bundle').htmlFolder>[2],
+    ) => {
+      calls.bundles.push({ id: 'astro', kind, uiLang: opts?.uiLang })
+      opts?.onMissingFonts?.(['Lora'])
+      return new Map([
+        [
+          'index.html',
+          '<!doctype html><html><head><title>Studio</title></head><body>Home</body></html>',
+        ],
+      ])
+    },
+  ),
 }))
 vi.mock('./export/video', () => ({
   exportVideo: vi.fn(
@@ -200,8 +218,8 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
     ])
     expect(ids('design')).toEqual(['pdf', 'png', 'zip', 'pptx', 'docx', ...dialog, ...motion])
     expect(ids('video')).toEqual(['pdf', 'png', 'zip', ...dialog, ...motion, 'remotion'])
-    expect(ids('site')).toEqual(['pdf', 'png', 'zip', ...dialog])
-    expect(ids('app')).toEqual(['pdf', 'png', 'zip', ...dialog])
+    expect(ids('site')).toEqual(['pdf', 'png', 'zip', ...dialog, 'astro'])
+    expect(ids('app')).toEqual(['pdf', 'png', 'zip', ...dialog, 'astro'])
   })
 
   it('the artboard exports every page as JPEG in one zip without its dialog', async () => {
@@ -336,5 +354,36 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
     expect(calls.bundles.at(-1)).toEqual({ id: 'remotion' })
     expect(remotion.notices).toEqual(['Exported. Some motion is left out: Logo'])
     video.dispose()
+  })
+
+  it('the artboard exports a website as an Astro project without its dialog', async () => {
+    const handle = await deck()
+    await expect(handle.exportAs!('astro')).rejects.toThrow('Unknown export format: astro')
+    handle.dispose()
+
+    const doc = {
+      ...createDocument({ name: 'Studio', width: 1200, height: 800 }),
+      kind: 'site' as const,
+    }
+    const site = await mountEditor(
+      container(),
+      context({
+        file: {
+          id: 's',
+          name: 'Studio.glad',
+          bytes: await writeGlad(doc),
+          mimeType: '',
+          lastModified: 1,
+        },
+      }),
+    )
+    const astro = (await site.exportAs!('astro')) as OfficeFile & { notices?: string[] }
+    expect(overlays.dialog).toBeNull()
+    expect(astro).toMatchObject({ name: 'Studio-astro.zip', mimeType: 'application/zip' })
+    expect(Object.keys(unzipSync(astro.bytes))).toContain('src/pages/index.astro')
+    expect(calls.bundles).toEqual([{ id: 'astro', kind: 'site', uiLang: 'en-US' }])
+    expect(astro.notices).toEqual([expect.stringContaining('Lora')])
+    await vi.dynamicImportSettled()
+    site.dispose()
   })
 })

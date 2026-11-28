@@ -7,7 +7,7 @@ import {
   parseRange,
   type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import type { SheetOperation } from '@gladoffice/sheets-core/op-catalog'
 import { outlineLevelRuns } from '@gladoffice/sheets-core/outline-subtotal'
 import type {
   WorkbookSnapshot,
@@ -75,7 +75,7 @@ export { editedCells } from './xlsx-gateway-wire'
 
 interface GatewayBuildInput {
   /** the batch, normalized (sheet names resolved to ids), in order; index = position in the batch */
-  ops: readonly (WorkbookOperation & { readonly __index: number })[]
+  ops: readonly (SheetOperation & { readonly __index: number })[]
   /** sheet id → the name the file uses */
   namesById: Map<string, string>
   /** the workbook as read from the file, before the batch */
@@ -154,7 +154,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   for (const op of ops) {
     const i = op.__index
     switch (op.op) {
-      case 'set_hyperlink': {
+      case 'setHyperlink': {
         const sheet = name(op.sheetId)
         const { row, column } = parseAddress(op.address)
         const list = hyperlinks.get(sheet) ?? []
@@ -162,7 +162,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         hyperlinks.set(sheet, list)
         break
       }
-      case 'set_note': {
+      case 'setNote': {
         const sheet = name(op.sheetId)
         const { row, column } = parseAddress(op.address)
         const list = (notes.get(sheet) ?? [...fileState(sheet).notes]).filter(
@@ -172,7 +172,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         notes.set(sheet, list)
         break
       }
-      case 'set_freeze': {
+      case 'setFreeze': {
         const sheet = name(op.sheetId)
         pageSetup.set(sheet, {
           ...pageSetup.get(sheet),
@@ -181,12 +181,12 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         })
         break
       }
-      case 'set_tab_color': {
+      case 'setTabColor': {
         const sheet = name(op.sheetId)
         pageSetup.set(sheet, { ...pageSetup.get(sheet), tabColor: op.color })
         break
       }
-      case 'set_page_setup': {
+      case 'setPageSetup': {
         const sheet = name(op.sheetId)
         const prior = pageSetup.get(sheet) ?? {}
         const patch: PageSetupPatch = { ...prior }
@@ -217,7 +217,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         pageSetup.set(sheet, patch)
         break
       }
-      case 'set_rows_hidden': {
+      case 'setRowsHidden': {
         const sheet = name(op.sheetId)
         const count = op.count ?? 1
         pushHidden(hidden, sheet, {
@@ -228,7 +228,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         })
         break
       }
-      case 'set_cols_hidden': {
+      case 'setColsHidden': {
         const sheet = name(op.sheetId)
         const start = columnIndex(op.column)
         pushHidden(hidden, sheet, {
@@ -239,13 +239,13 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         })
         break
       }
-      case 'group_rows':
-      case 'group_cols': {
+      case 'groupRows':
+      case 'groupCols': {
         // Data › Outline as the editor runs it (applyOutline): levels start from the file's
         // and follow earlier group ops of the batch.
         const sheet = name(op.sheetId)
-        const rows = op.op === 'group_rows'
-        const start = op.op === 'group_rows' ? op.row - 1 : columnIndex(op.column)
+        const rows = op.op === 'groupRows'
+        const start = op.op === 'groupRows' ? op.row - 1 : columnIndex(op.column)
         const end = start + op.count - 1
         const key = `${rows ? 'r' : 'c'}:${sheet}`
         const levels =
@@ -288,13 +288,13 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         }
         break
       }
-      case 'set_sheet_hidden':
+      case 'setSheetHidden':
         tabs.hidden.push({ name: name(op.sheetId), hidden: op.hidden })
         break
-      case 'move_sheet':
+      case 'moveSheet':
         tabs.moves.push({ name: name(op.sheetId), position: op.position })
         break
-      case 'duplicate_sheet': {
+      case 'duplicateSheet': {
         const source = name(op.sheetId)
         const taken = new Set([
           ...file.order,
@@ -306,45 +306,45 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         tabs.duplicates.push({ source, name: copy })
         break
       }
-      case 'protect_sheet':
+      case 'protectSheet':
         protections.set(name(op.sheetId), op.protected)
         break
-      case 'protect_workbook':
+      case 'protectWorkbook':
         workbookProtection = { lockStructure: op.protected }
         break
-      case 'set_filter': {
+      case 'setFilter': {
         const sheet = name(op.sheetId)
         filters.set(sheet, { range: parseRange(op.range), columns: new Map(), cleared: false })
         break
       }
-      case 'clear_filter': {
+      case 'clearFilter': {
         const sheet = name(op.sheetId)
         const current = filters.get(sheet)?.range ?? fileState(sheet).autoFilter?.range
         if (!current) {
-          warnings.push(`ops[${i}] (clear_filter): ${sheet} has no filter; nothing to clear`)
+          warnings.push(`ops[${i}] (clearFilter): ${sheet} has no filter; nothing to clear`)
           break
         }
         filters.set(sheet, { range: current, columns: new Map(), cleared: true })
         break
       }
-      case 'set_filter_criteria': {
+      case 'setFilterCriteria': {
         const sheet = name(op.sheetId)
         let draft = filters.get(sheet)
         if (draft?.cleared) {
           reject(
             i,
             op.op,
-            `${sheet}'s filter was cleared earlier in this batch; run set_filter first`,
+            `${sheet}'s filter was cleared earlier in this batch; run setFilter first`,
           )
         }
         if (!draft) {
           const existing = fileState(sheet).autoFilter
-          if (!existing) reject(i, op.op, `${sheet} has no filter; run set_filter first`)
+          if (!existing) reject(i, op.op, `${sheet} has no filter; run setFilter first`)
           if (existing!.hasCriteria) {
             reject(
               i,
               op.op,
-              `${sheet}'s filter already has criteria the CLI cannot re-save; run set_filter on the range first (it clears them) or use the GladOffice app`,
+              `${sheet}'s filter already has criteria the CLI cannot re-save; run setFilter on the range first (it clears them) or use the GladOffice app`,
             )
           }
           draft = { range: existing!.range, columns: new Map(), cleared: false }
@@ -358,17 +358,17 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         else draft.columns.set(colId, [...op.values])
         break
       }
-      case 'add_conditional_format': {
+      case 'addConditionalFormat': {
         const sheet = name(op.sheetId)
         const state = cf.get(sheet) ?? { rules: [], cleared: false }
         state.rules.push(cfWireRule(op.rule, parseRange(op.range)))
         cf.set(sheet, state)
         break
       }
-      case 'clear_conditional_formats':
+      case 'clearConditionalFormats':
         cf.set(name(op.sheetId), { rules: [], cleared: true })
         break
-      case 'set_data_validation': {
+      case 'setDataValidation': {
         const sheet = name(op.sheetId)
         const bounds = parseRange(op.range)
         const draft = dv.get(sheet) ?? { rules: [], remove: [] }
@@ -379,7 +379,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           if (fileState(sheet).dataValidations > 0) draft.remove.push(bounds)
           else if (draft.rules.length === before) {
             warnings.push(
-              `ops[${i}] (set_data_validation): ${sheet}!${op.range} has no validation; nothing to remove`,
+              `ops[${i}] (setDataValidation): ${sheet}!${op.range} has no validation; nothing to remove`,
             )
           }
         } else {
@@ -388,7 +388,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         dv.set(sheet, draft)
         break
       }
-      case 'add_defined_name': {
+      case 'addDefinedName': {
         names ??= [...file.definedNames]
         const existing = names.findIndex((n) => n.name === op.name && n.sheetIndex === undefined)
         const entry = { name: op.name, formula: op.ref.replace(/^=/, '') }
@@ -396,17 +396,17 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         else names.push(entry)
         break
       }
-      case 'delete_defined_name': {
+      case 'deleteDefinedName': {
         names ??= [...file.definedNames]
         const before = names.length
         names = names.filter((n) => n.name !== op.name)
         if (names.length === before) reject(i, op.op, `no defined name "${op.name}"`)
         break
       }
-      case 'add_chart':
+      case 'addChart':
         // built by the adapter into the snapshot; collected from the visuals below
         break
-      case 'edit_chart': {
+      case 'editChart': {
         if (!/^xl\/charts\//.test(op.chartPath)) {
           reject(
             i,
@@ -436,7 +436,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         chartEdits.push(edit as WorkbookChartEdit)
         break
       }
-      case 'add_image': {
+      case 'addImage': {
         const sheet = name(op.sheetId)
         const image = await loadImage(op.path, input.ctx, i)
         const base = parseAddress(op.anchorCell)
@@ -451,7 +451,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         })
         break
       }
-      case 'add_shape': {
+      case 'addShape': {
         const sheet = name(op.sheetId)
         const base = parseAddress(op.anchorCell)
         const isTextBox = op.shapeType === 'textbox'
@@ -470,7 +470,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         })
         break
       }
-      case 'add_table': {
+      case 'addTable': {
         const sheet = name(op.sheetId)
         const bounds = parseRange(op.range)
         const state = sheetAfter(op.sheetId)
@@ -505,7 +505,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         })
         break
       }
-      case 'add_sparkline': {
+      case 'addSparkline': {
         const sheet = name(op.sheetId)
         const bounds = parseRange(op.dataRange)
         const rows = bounds.endRow - bounds.startRow + 1
@@ -534,7 +534,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         })
         break
       }
-      case 'add_pivot': {
+      case 'addPivot': {
         const sourceName = name(op.sheetId)
         const targetId = op.targetSheetId ?? op.sheetId
         const targetName = name(targetId)

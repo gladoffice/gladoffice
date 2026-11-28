@@ -23,7 +23,7 @@
     },
     {
       "label": "Phiên bản",
-      "value": "Một phiên bản, lược đồ 1"
+      "value": "Một phiên bản, lược đồ 2"
     },
     {
       "label": "Đặc tả",
@@ -75,44 +75,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Nốt",
-      "Hợp âm điều khiển ban nhạc",
-      "Cài đặt nhạc cụ và bản phối"
-    ],
+    "columns": ["Định dạng", "Nốt", "Hợp âm điều khiển ban nhạc", "Cài đặt nhạc cụ và bản phối"],
     "rows": [
       {
         "label": "GLADMUSIC",
-        "cells": [
-          "Có",
-          "Có",
-          "Có"
-        ]
+        "cells": ["Có", "Có", "Có"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Có",
-          "Không",
-          "Không"
-        ]
+        "cells": ["Có", "Không", "Không"]
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Có, như khi trình diễn",
-          "Không",
-          "Chỉ số chương trình"
-        ]
+        "cells": ["Có, như khi trình diễn", "Không", "Chỉ số chương trình"]
       },
       {
         "label": "ABC",
-        "cells": [
-          "Có",
-          "Không",
-          "Chỉ số chương trình"
-        ]
+        "cells": ["Có", "Không", "Chỉ số chương trình"]
       }
     ]
   },
@@ -130,10 +109,5 @@
       "a": "Mỗi tệp ghi rõ phiên bản định dạng đang dùng. Nếu phiên bản chính của tệp mới hơn, ứng dụng sẽ từ chối mở và nhắc bạn cập nhật GladOffice. Nếu chỉ phiên bản phụ mới hơn, ứng dụng cũ sẽ mở tệp ở chế độ chỉ đọc và bỏ qua những phần không nhận ra. Bạn phải dùng Lưu thành để lưu một bản sao, nên tệp gốc không bị ghi đè bằng bản thiếu nội dung."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/abc",
-    "formats/glad"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/abc", "formats/glad"]
 }

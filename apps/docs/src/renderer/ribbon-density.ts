@@ -3,7 +3,7 @@
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 
 export type RibbonDensity = 'full' | 'compact' | 'collapsed'
-const STORAGE_KEY = 'gladoffice-docs.ribbonCollapsed'
+const STORAGE_KEY = 'gladoffice.docs.ribbonCollapsed'
 
 export function readRibbonDensity(): RibbonDensity {
   const value = readLocalPref(STORAGE_KEY)

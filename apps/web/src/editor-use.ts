@@ -7,7 +7,7 @@ import { currentKind } from './renamed-kinds'
  * app's metered prefetch (docs/spec/shell.md, No editor before the first open). A count and a time per editor kind, kept in this
  * browser only: never sent anywhere, and no file names.
  */
-const KEY = 'gladoffice-editor-use'
+const KEY = 'gladoffice.shell.editorUse'
 
 type EditorUse = Partial<Record<EditorKind, { n: number; at: number }>>
 

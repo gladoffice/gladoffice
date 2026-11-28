@@ -95,7 +95,8 @@ it("Home's SVG Vector count matches the list in the SVG assets dialog", async ({
   writeFileSync(
     index,
     JSON.stringify({
-      version: 1,
+      format: 'glad-svg-library',
+      schema: 1,
       assets: [
         {
           id: 'svg-library-desk',

@@ -1089,6 +1089,10 @@ converts each one, and changes nothing else:
   scaled by the kit's factor in `tools/model-library/picks.mjs` (for example 2 for the
   Furniture Kit, 0.4 for the Food Kit), so they come near real size in metres.
 - Poly Haven models are taken at their 1k texture resolution, as the API serves them.
+- The 40 models above 600 KB (all Poly Haven) had their pictures re-encoded on 2026-11-27
+  with `tools/model-library/lighten-glb.mjs` (at most 1024 px a side, JPEG quality 82 where
+  opaque, PNG where transparent, kept only when smaller): 45.1 MB → 33.1 MB in all, geometry
+  and materials unchanged (docs/spec/slides-stage.md, 4.1, Lighter library models).
 - Thumbnails (`files/thumbs/<id>.webp`, 256 px) are our own renders of the GLBs.
 - The sample scene `scene-character-hello` (`files/scenes/`, listed in `scenes.json`) embeds
   the library model `kenney-people-character-female-c` from Kenney Mini Characters
@@ -1119,3 +1123,25 @@ files.
 (MIT, Tiptap GmbH), copied so that no editor writes it with `innerHTML` (Trusted Types,
 `docs/spec/architecture.md`). One change: the gap cursor's border is `currentColor`
 instead of `black`, as the UI rules allow no raw colours.
+
+## 3D space bodies (packages/artboard/src/stage/space/bodies)
+
+The built-in Earth and Moon of the 3D space stage (docs/spec/slides-stage.md, 9.5) are
+textured with US government public domain maps, downloaded 2026-11-27, resized with
+ImageMagick and saved as WebP. No CC-BY or other licensed source is used; the Sun is drawn
+by a shader with no picture.
+
+- `earth-2k.webp` (2048 × 1024, quality 78) and `earth-1k.webp` (1024 × 512): NASA Earth
+  Observatory, Blue Marble Next Generation, April 2004, `world.200404.3x5400x2700.jpg`
+  (https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/april/world.200404.3x5400x2700.jpg,
+  from https://visibleearth.nasa.gov/images/74218/). Credit: NASA Earth Observatory
+  (Reto Stöckli).
+- `earth-night-2k.webp` (2048 × 1024, quality 70): NASA Earth Observatory, Black Marble 2012,
+  `dnb_land_ocean_ice.2012.3600x1800.jpg` (image record 79765). Credit: NASA Earth
+  Observatory / NOAA NGDC.
+- `moon-2k.webp` (2048 × 1024, greyscale, a 0.6 px blur, quality 55): the LRO LROC WAC
+  Global Morphology Mosaic 100 m (June 2013), USGS Astrogeology ("Access Constraints: public
+  domain"; https://astrogeology.usgs.gov/search/map/moon_lro_lroc_wac_global_morphology_mosaic_100m),
+  read as a 4096 × 2048 PNG from the USGS planetary WMS
+  (`planetarymaps.usgs.gov`, layer `LROC_WAC`). Credit: NASA/GSFC/Arizona State University
+  (LROC team), USGS Astrogeology Science Center.

@@ -2,7 +2,7 @@
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { ArtboardDocument, ColorScheme } from '../../types'
 import { toBase64 } from '@gladoffice/platform/base64'
-import { exportHtmlFiles, htmlPageFiles } from './bundle'
+import { exportedSite, htmlPageFiles, playedHtmlFiles } from './bundle'
 import { presentEmbed } from '../../embed/embed'
 
 /**
@@ -51,6 +51,7 @@ const MIME: Record<string, string> = {
   ogg: 'audio/ogg',
   weba: 'audio/webm',
   flac: 'audio/flac',
+  glb: 'model/gltf-binary',
   woff2: 'font/woff2',
   woff: 'font/woff',
   ttf: 'font/ttf',
@@ -93,7 +94,8 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
       const bytes = typeof body === 'string' ? new TextEncoder().encode(body) : body
       const ext = path.slice(path.lastIndexOf('.') + 1).toLowerCase()
       const type = MIME[ext] ?? 'application/octet-stream'
-      if (!download && bytes.length >= BLOB_BYTES) {
+      // a 3D model stays a data URL, which its viewer reads in memory (the frame connects to nothing)
+      if (!download && bytes.length >= BLOB_BYTES && ext !== 'glb') {
         // a big file: a token the frame swaps for a blob URL (`files`)
         url = `gladoffice-file:${blobs.size}:`
         blobs.set(url, new Blob([bytes as Uint8Array<ArrayBuffer>], { type }))
@@ -131,6 +133,8 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
       if (typeof html !== 'string') return null
       const doc = new DOMParser().parseFromString(trustedHtml(html), 'text/html')
       if (anchor) doc.documentElement.setAttribute('data-anchor', anchor)
+      // its runtime starts the first view's entrances when Present shows it (website-app.md, Reveal)
+      if (!download) doc.documentElement.setAttribute('data-present', '')
       for (const style of Array.from(doc.querySelectorAll('style')))
         style.textContent = inlineCss(style.textContent ?? '', '')
       for (const el of Array.from(doc.querySelectorAll<HTMLElement>('[style]'))) {
@@ -151,27 +155,39 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
       for (const [selector, attr] of [
         ['img[src], video[src], audio[src], source[src]', 'src'],
         ['video[poster]', 'poster'],
+        // a live 3D model's file (model3d/site/viewer.ts reads it in memory)
+        ['[data-model3d-src]', 'data-model3d-src'],
       ] as const)
         for (const el of Array.from(doc.querySelectorAll(selector))) {
           const path = fileOf(el.getAttribute(attr), '')
           if (path) el.setAttribute(attr, dataUrl(path))
         }
-      if (download)
-        for (const script of Array.from(doc.querySelectorAll('script'))) {
-          const path = fileOf(script.getAttribute('src'), '')
-          if (path) {
-            script.removeAttribute('src')
-            const body = files.get(path)!
-            script.textContent = typeof body === 'string' ? body : new TextDecoder().decode(body)
-          }
-          // Slide sounds live in the runtime's JSON map rather than in media elements.
+      for (const script of Array.from(doc.querySelectorAll('script'))) {
+        // a runtime the folder keeps in js/ (a stage's) comes inline
+        const path = fileOf(script.getAttribute('src'), '')
+        if (path) {
+          script.removeAttribute('src')
+          const body = files.get(path)!
+          script.textContent = typeof body === 'string' ? body : new TextDecoder().decode(body)
+        }
+        // a data script names export files by their paths (a stage's stills): their data
+        if (script.type === 'application/json')
+          script.textContent = (script.textContent ?? '').replace(
+            /"([\w./-]+)"/g,
+            (whole, ref: string) => {
+              const file = fileOf(ref, '')
+              return file && !file.endsWith('.html') ? JSON.stringify(dataUrl(file)) : whole
+            },
+          )
+        // Slide sounds live in the runtime's JSON map rather than in media elements.
+        if (download)
           for (const path of files.keys())
             if (path.startsWith('sounds/'))
               script.textContent = (script.textContent ?? '').replaceAll(
                 JSON.stringify(path),
                 JSON.stringify(dataUrl(path)),
               )
-        }
+      }
       // Present's own light/dark button stands in for the page's toggle (editors.md, Controls)
       if (!download)
         for (const toggle of Array.from(doc.querySelectorAll('[data-scheme-toggle]')))
@@ -309,7 +325,8 @@ export async function buildPresentedExport(
   /** both colour schemes (docs/spec/editors.md, Light and dark colours) */
   scheme?: ColorScheme | null,
 ): Promise<PresentedExport> {
-  const files = await exportHtmlFiles(doc, kind, { uiLang, ...(scheme ? { scheme } : {}) })
+  if (kind === 'site') doc = await exportedSite(doc, uiLang)
+  const files = await playedHtmlFiles(doc, kind, { uiLang, ...(scheme ? { scheme } : {}) })
   return presentedExport(files, htmlPageFiles(doc, kind))
 }
 

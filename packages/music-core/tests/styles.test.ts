@@ -24,28 +24,30 @@ const track = (doc: MusicDoc, id: string) => doc.tracks.find((t) => t.id === id)
 describe('accompaniment styles', () => {
   it("every accompaniment style sets the band's patterns, keeping registers, overrides and other drum voices", () => {
     const base = applied(newScore('Song'), [
-      { op: 'add_track', kind: 'notes', preset: 'clap', name: 'Clap notes' },
-      { op: 'add_track', kind: 'auto', role: 'drums', drum: 'hat', preset: 'shaker', id: 'shaker' },
+      { op: 'addTrack', kind: 'notes', preset: 'clap', name: 'Clap notes' },
+      { op: 'addTrack', kind: 'auto', role: 'drums', drum: 'hat', preset: 'shaker', id: 'shaker' },
       {
-        op: 'set_track_pattern',
+        op: 'setTrackPattern',
         track: 'kick',
         section: newScore().sections[0]!.id,
         pattern: null,
       },
     ])
     const lowArp = { ...(track(base, 'arp').pattern as ArpPattern), low: 72 }
-    const doc = applied(base, [{ op: 'set_track_pattern', track: 'arp', pattern: lowArp }])
+    const doc = applied(base, [{ op: 'setTrackPattern', track: 'arp', pattern: lowArp }])
     for (const style of ACCOMPANIMENT_STYLES.filter((s) => s.beats === 4)) {
       const ops = accompanimentStyleOps(doc, style.id)
       // only pattern defaults, never an override
-      expect(ops.every((op) => op.op === 'set_track_pattern' && !('section' in op))).toBe(true)
+      expect(ops.every((op) => op.op === 'setTrackPattern' && !('section' in op))).toBe(true)
       const after = applied(doc, ops)
       expect(track(after, 'arp').pattern).toMatchObject({
         role: 'arp',
         low: 72,
         rootLow: lowArp.rootLow,
       })
-      expect((track(after, 'bass').pattern as BassPattern).low).toBe((track(doc, 'bass').pattern as BassPattern).low)
+      expect((track(after, 'bass').pattern as BassPattern).low).toBe(
+        (track(doc, 'bass').pattern as BassPattern).low,
+      )
       expect((track(after, 'kick').pattern as DrumPattern).steps).toHaveLength(16)
       // the shaker (another drum voice) and the kick's override stay
       expect(track(after, 'shaker').pattern).toEqual(track(doc, 'shaker').pattern)
@@ -72,11 +74,11 @@ describe('accompaniment styles', () => {
     expect(ids([3, 4])).toEqual(['waltz'])
     expect(ids([6, 8])).toEqual([])
     expect(ids([5, 4])).toEqual([])
-    const waltz = applied(newScore('Song'), [{ op: 'set_global', timeSig: [3, 4] }])
+    const waltz = applied(newScore('Song'), [{ op: 'setGlobal', timeSig: [3, 4] }])
     const after = applied(waltz, accompanimentStyleOps(waltz, 'waltz'))
     for (const id of ['kick', 'snare', 'hat'])
       expect((track(after, id).pattern as DrumPattern).steps).toHaveLength(12)
-    const twoFour = applied(newScore('Song'), [{ op: 'set_global', timeSig: [2, 4] }])
+    const twoFour = applied(newScore('Song'), [{ op: 'setGlobal', timeSig: [2, 4] }])
     expect(
       (
         track(applied(twoFour, accompanimentStyleOps(twoFour, 'rock')), 'hat')

@@ -189,4 +189,50 @@ describe('inlineTemplateImages', () => {
     expect(els[1].fillImage).toBeUndefined()
     expect(out.pages[1].backgroundImage).toBeUndefined()
   })
+
+  it("a template's library model is inlined when the template opens", async () => {
+    const fetched: string[] = []
+    const fetchImpl = vi.fn(async (url: string) => {
+      fetched.push(url)
+      return url.includes('missing')
+        ? new Response('', { status: 404 })
+        : new Response(new Uint8Array([103, 108, 84, 70]))
+    }) as unknown as typeof fetch
+    const missing = vi.fn()
+    const model = (id: string, src: string) => ({ ...image(id, ''), type: 'model3d', src })
+    const t = {
+      stage: { kind: 'model', src: 'model:kenney-rover', bounds: { center: [0, 0, 0], radius: 1 } },
+      pages: [
+        {
+          id: 'p',
+          stage: {
+            kind: 'space',
+            objects: [
+              { id: 'a', src: 'model:kenney-rover', pose: { at: [0, 0, 0] } },
+              { id: 'b', src: 'model:missing-one', pose: { at: [0, 0, 0] } },
+              { id: 'c', body: 'moon', pose: { at: [0, 0, 0] } },
+            ],
+          },
+          elements: [model('m', 'model:kenney-rover'), model('n', 'model:missing-two')],
+        },
+      ] as unknown as Page[],
+    }
+    const out = (await inlineTemplateImages(t, fetchImpl, missing)) as unknown as {
+      stage: { src: string }
+      pages: { stage: { objects: { id: string; src?: string }[] }; elements: El[] }[]
+    }
+    const glb = 'data:model/gltf-binary;base64,Z2xURg=='
+    expect(out.stage.src).toBe(glb)
+    expect(out.pages[0]!.stage.objects.map((o) => [o.id, o.src])).toEqual([
+      ['a', glb],
+      ['c', undefined],
+    ])
+    expect(out.pages[0]!.elements.map((e) => e.src)).toEqual([glb])
+    // from our own origin, the same file once
+    expect(fetched.filter((u) => u.endsWith('models/kenney-rover.glb'))).toHaveLength(1)
+    expect(missing).toHaveBeenCalledWith([
+      expect.stringMatching(/models\/missing-(one|two)\.glb$/),
+      expect.stringMatching(/models\/missing-(one|two)\.glb$/),
+    ])
+  })
 })

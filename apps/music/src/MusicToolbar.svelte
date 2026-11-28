@@ -95,7 +95,7 @@
     panelSheet: boolean
     currentBar: { section: string; bar: number } | null
     openSelectedChord: () => void
-    editBar: (op: 'add_bar' | 'duplicate_bar' | 'delete_bar') => void
+    editBar: (op: 'addBar' | 'duplicateBar' | 'deleteBar') => void
     /** the bar menu (right-click): its rows' label keys, and opening it on the selected bar */
     barMenu: { keys: readonly MusicKey[]; open: () => void }
     canSuggest: boolean
@@ -451,7 +451,7 @@
       disabled={!currentBar}
       aria-label={t('addBar')}
       data-command="music.addBar"
-      onclick={() => editBar('add_bar')}
+      onclick={() => editBar('addBar')}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true"
         ><path d="M2 3.5v9M8 3.5v9M2 6h6M2 10h6M12 6v4M10 8h4" /></svg
@@ -465,7 +465,7 @@
       disabled={!currentBar}
       aria-label={t('duplicate')}
       data-command="music.duplicateBar"
-      onclick={() => editBar('duplicate_bar')}
+      onclick={() => editBar('duplicateBar')}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true"
         ><rect x="5.5" y="5.5" width="8" height="8" rx="1" /><path
@@ -481,7 +481,7 @@
       disabled={!currentBar}
       aria-label={t('delete')}
       data-command="music.deleteBar"
-      onclick={() => editBar('delete_bar')}
+      onclick={() => editBar('deleteBar')}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true"
         ><path

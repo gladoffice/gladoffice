@@ -480,6 +480,13 @@
           "docKind": ["design"]
         },
         {
+          "id": "astro",
+          "ext": "astro",
+          "file": "zip",
+          "via": "export",
+          "docKind": ["site", "app"]
+        },
+        {
           "id": "remotion",
           "ext": "remotion",
           "file": "zip",

@@ -3,7 +3,7 @@ id: tiles-td-flowers-pixel
 name: Flower meadow tile
 tags: flowers, meadow, wildflower, grass, petals
 category: tiles
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: fill

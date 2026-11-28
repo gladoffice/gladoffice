@@ -3,7 +3,7 @@ id: objects-td-fence-wood-v-pixel
 name: Wooden fence, vertical
 tags: wood, fence, vertical, rail, post, boundary
 category: objects
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: strip-y

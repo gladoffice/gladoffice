@@ -2,7 +2,8 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
-  import { tick } from 'svelte'
+  import { tick, untrack } from 'svelte'
+  import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import {
     readHomeLayout,
     writeHomeLayout,
@@ -66,6 +67,25 @@
   import { install, installHintShown, openInstall } from '../lib/install.svelte'
   import { openHomePage, ui } from '../lib/ui.svelte'
   import { homePageCards } from '../shell-registry'
+
+  // the app's Home: the heading paints alone first (docs/spec/shell.md, Home › Heading first)
+  let { staged = false }: { staged?: boolean } = $props()
+  // decided once, when Home mounts
+  const headingFirst = untrack(() => staged)
+  let painted = $state(!headingFirst)
+  if (headingFirst) void nextPaint().then(() => (painted = true))
+  // the room the panel keeps for its scrollbar (scrollbar-gutter), which styles.css takes off
+  // the inline-end gutter: the column is as wide as with no scrollbar (shell.md, Heading first)
+  let panel = $state<HTMLElement>()
+  $effect(() => {
+    const at = panel
+    if (!at || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() =>
+      at.style.setProperty('--home-scrollbar', `${at.offsetWidth - at.clientWidth}px`),
+    )
+    observer.observe(at)
+    return () => observer.disconnect()
+  })
 
   const openShortcut = $derived(platformShortcuts('⌘O', currentLang()))
 
@@ -423,6 +443,7 @@
 
 <section
   id="home-panel"
+  bind:this={panel}
   aria-label={t('home')}
   class="home-panel"
   class:no-card-descriptions={!ui.homeDescriptions}
@@ -453,6 +474,22 @@
         ></button
       >
     </div>{/if}
+  {#if painted}{@render belowHeading()}{/if}
+  {#if recentMenu}
+    <TabMenu
+      label={recentMenu.file.name}
+      items={recentMenuItems(recentMenu.file)}
+      at={recentMenu.at}
+      onClose={(refocus) => {
+        const from = recentMenu?.from
+        recentMenu = undefined
+        if (refocus) from?.focus()
+      }}
+    />
+  {/if}
+</section>
+
+{#snippet belowHeading()}
   <section class="create-section" aria-label={t('startNew')}>
     {#if hiddenItems.length}
       <div class="home-layout-bar">
@@ -790,22 +827,10 @@
       >
     </div>
   {/if}
-  {#if recentMenu}
-    <TabMenu
-      label={recentMenu.file.name}
-      items={recentMenuItems(recentMenu.file)}
-      at={recentMenu.at}
-      onClose={(refocus) => {
-        const from = recentMenu?.from
-        recentMenu = undefined
-        if (refocus) from?.focus()
-      }}
-    />
-  {/if}
   <SiteFooter
     home={{ label: t('brandHome'), href: './', current: true }}
     links={footerLinks()}
     newTabHint={t('opensInNewTab')}
     onHome={footerHome}
   />
-</section>
+{/snippet}

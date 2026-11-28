@@ -286,7 +286,7 @@ test('the active tab scrolls into view in a full strip without moving the page',
 for (const theme of ['light', 'dark'] as const) {
   test(`the failure panel's links use the accent colour in ${theme}`, async ({ page }) => {
     // docs/spec/quality.md, Bug reports › The addresses look like the app's links
-    await page.evaluate((t) => localStorage.setItem('gladoffice-theme', t), theme)
+    await page.evaluate((t) => localStorage.setItem('gladoffice.ui.theme', t), theme)
     await page.reload()
     await dropFile(
       page,

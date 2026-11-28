@@ -197,3 +197,26 @@ it('bytes no entry names are deleted by the next record or forget', async () => 
   await versions.forget(['unknown'])
   expect([...memory.store('files').keys()]).toEqual(['v1'])
 })
+
+it('the index is stored as { v: 1, entries }; a bare list from before reads and is written back wrapped', async () => {
+  await save(file('one'))
+  const stored = memory.store('settings').get('index') as { v: number; entries: unknown[] }
+  expect(stored.v).toBe(1)
+  expect(stored.entries).toHaveLength(1)
+  // an index written before the freeze: a bare list
+  memory.store('settings').set('index', stored.entries)
+  expect(await versions.list('report')).toHaveLength(1)
+  await save(file('two'))
+  expect(memory.store('settings').get('index')).toMatchObject({ v: 1, entries: [{}, {}] })
+})
+
+it('an index of a newer version lists nothing and is never written over', async () => {
+  const newer = { v: 2, entries: [{ id: 'x' }], more: true }
+  memory.store('settings').set('index', newer)
+  memory.store('files').set('x', new Uint8Array(2))
+  expect(await versions.list('report')).toEqual([])
+  await save(file('one'))
+  await versions.forget(['report'])
+  expect(memory.store('settings').get('index')).toEqual(newer)
+  expect([...memory.store('files').keys()]).toEqual(['x'])
+})

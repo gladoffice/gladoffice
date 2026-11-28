@@ -181,7 +181,9 @@ comparison table:
   ("installs the next time you start GladOffice").
 - **Updates**, three choices kept by the app (`updates.json` in its config folder):
   **Check and install automatically** (the default), **Check and tell me**, **Don't
-  check**. For a `.deb` a note says that it never updates itself.
+  check**. For a `.deb` a note says that it never updates itself. For the Microsoft Store
+  package the three choices are hidden and one line says "Updated automatically by the
+  Microsoft Store" (`appUpdatesStore`).
 - **Storage**: the Install dialog's section (`StorageSection.svelte`), measured and
   cleared by the app: "Used about {size}" is everything in the app's data, local data,
   cache and config folders (`app_storage`); **Clear cached templates, fonts, pictures and
@@ -199,6 +201,7 @@ comparison table:
 
 Acceptance (`apps/web/tests/components/app-updates-dialog.test.ts`): `Updates and
 storage shows the version, the update setting and how to uninstall this package`, `a
+Store install names Windows for uninstalling and the Store for updates`, `a
 .deb install names apt for uninstalling and its system updater for updates`, `the update
 setting and a check for updates go to the app, and an update found can be installed`,
 `clearing cached files asks the app and says how much it freed`. Native (`cargo test`):
@@ -229,6 +232,7 @@ The app updates itself with Tauri's updater plugin (owner decision, 2026-11-10):
   | Windows                    | downloads the installer in the background; the next start runs it (passive, `/P /UPDATE /R`), which reopens the app | a notice with **Download and install** |
   | `.deb` with our apt source | a notice: update with the system's software updater                                                                 | the same                               |
   | `.deb` without it          | a notice with **Download** (the release's `.deb` in the browser)                                                    | the same                               |
+  | Microsoft Store (MSIX)     | no automatic check: the Store updates it; a check by the button: update with the system's software updater          | the same                               |
 
   A `.deb` never updates itself: apt owns its files. A waiting Windows installer is taken
   off the list before it runs, so a failed install does not repeat at every start, and is
@@ -245,6 +249,7 @@ The app updates itself with Tauri's updater plugin (owner decision, 2026-11-10):
   Windows (TODO.md).
 
 Acceptance (`cargo test`): `the_appimage_and_windows_installer_update_themselves_only_when_set_to_install`,
+`a_store_install_never_updates_itself_nor_checks_by_itself`,
 `a_deb_install_never_updates_itself`, `checks_once_a_day_and_never_when_turned_off`,
 `the_setting_defaults_to_installing_automatically_and_survives_a_restart`,
 `a_downloaded_installer_runs_once_and_only_when_newer`,
@@ -319,15 +324,17 @@ installer with their signatures at the tag`.
 
 ## Packages
 
-| System  | Package              | Built                                               |
-| ------- | -------------------- | --------------------------------------------------- |
-| Linux   | AppImage (x86_64)    | `bunx tauri build --bundles deb,appimage` on Linux  |
-| Linux   | `.deb` (amd64)       | the same run                                        |
-| Windows | NSIS installer (x64) | on Windows, or cross-built on Linux (below)         |
-| macOS   | `.dmg`               | Beta; CI keeps building it as a check, not released |
+| System  | Package                             | Built                                                                                                     |
+| ------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Linux   | AppImage (x86_64)                   | `bunx tauri build --bundles deb,appimage` on Linux                                                        |
+| Linux   | `.deb` (amd64)                      | the same run                                                                                              |
+| Windows | NSIS installer (x64)                | on Windows, or cross-built on Linux (below)                                                               |
+| Windows | MSIX (x64), for the Microsoft Store | the NSIS run's `gladoffice.exe`, packed by `makeappx` on Windows ([below](#microsoft-store-package-msix)) |
+| macOS   | `.dmg`                              | Beta; CI keeps building it as a check, not released                                                       |
 
 All packages are unsigned for Alpha (no code signing); the update packages carry the
-updater's own signature ([Updates](#updates)).
+updater's own signature ([Updates](#updates)). The MSIX is signed by Microsoft when the
+Store publishes it.
 
 ### Unsigned Windows installer
 
@@ -341,6 +348,65 @@ exe and msi downloaded outside the Store are signed through SignPath Foundation 
 open source, from GitHub Actions). Their publisher shows as "SignPath Foundation", and the
 attribution line SignPath requires goes into README and NOTICE when it is set up. Until then
 the installer stays unsigned as above.
+
+### Microsoft Store package (MSIX)
+
+The Store build is the same `gladoffice.exe` the NSIS installer carries (one binary with the
+embedded web build; Tauri links the C runtime statically and WebView2's loader too, so the
+package needs nothing else), in an MSIX the Store signs. An unsigned MSIX cannot be
+installed outside the Store, so it is **not** attached to the GitHub Release: the release
+workflow keeps it as the workflow artifact `gladoffice-store-msix`, and the owner uploads it
+to Partner Center ([Owner steps for the Microsoft Store](#owner-steps-for-the-microsoft-store)).
+
+- **Layout**: `node apps/desktop/scripts/msix.mjs <gladoffice.exe> <layout dir>` writes
+  `gladoffice.exe`, `Assets/Square44x44Logo.png`, `Assets/Square150x150Logo.png`,
+  `Assets/StoreLogo.png` (from `src-tauri/icons`, which `scripts/icons.mjs` makes with the
+  other icons) and `AppxManifest.xml`. It runs anywhere (also on Linux from a cross-built
+  exe).
+- **Pack**: `makeappx pack /d <layout dir> /p GladOffice-windows-x64.msix /o`, the Windows
+  SDK's packer on the Windows runner; it checks the manifest against Microsoft's schema.
+  Linux has no packer: Microsoft's open-source `makemsix` would be a new tool and is not
+  used. The release suite's Windows job also registers the layout in developer mode
+  (`Add-AppxPackage -Register`), which checks the manifest the way an install does, and
+  removes it again.
+- **Identity** (`apps/desktop/store.json`): `identityName`, `publisher` and
+  `publisherDisplayName` are the three values of Partner Center's Product identity page;
+  they are not secret. While they are empty the package gets a check identity
+  (`GladOffice.Check`, `CN=GladOffice Check`) and the build warns: Partner Center refuses
+  such a package.
+- **Version**: the Store wants four numbers, each up to 65535, the first not 0 and the last
+  0, and ranks packages by them. `msixVersion` maps the semantic version
+  `X.Y.Z[-pre]` to `X.Y.(Z × 1000 + rank).0`, where rank is `N` for `alpha.N`, `300 + N` for
+  `beta.N`, `600 + N` for `rc.N` and 999 for a release (N from 1 to 299, Z up to 64): so
+  1.0.0-alpha.1 is 1.0.1.0, 1.0.0-beta.2 is 1.0.302.0, 1.0.0 is 1.0.999.0 and 1.0.1 is
+  1.0.1999.0. Any other version fails the build and the release check
+  (`tools/ci/release-check.mjs`) before anything is built.
+- **Manifest**: `ProcessorArchitecture="x64"`; display name `productName`, description
+  `shortDescription`; `TargetDeviceFamily` `Windows.Desktop`, `MinVersion` 10.0.17763.0,
+  `MaxVersionTested` 10.0.26100.0. One application, `Id="GladOffice"`,
+  `Executable="gladoffice.exe"`, `EntryPoint="Windows.FullTrustApplication"` (a full-trust
+  desktop app, as the NSIS install). **Capabilities**: `runFullTrust` only (a restricted
+  capability: Partner Center asks why, see the owner steps); a full-trust app needs no other
+  capability for the network, files or the keychain. **Languages** (`Resources`): the 21
+  interface languages, en-US first (`store.json` `languages`, kept equal to
+  `@gladoffice/i18n`'s by a test); Partner Center offers a Store listing for each language the
+  package names. **File associations**: one `uap:FileTypeAssociation` per entry of
+  `bundle.fileAssociations`, with the same extensions, name and MIME type as the NSIS
+  installer and the `.deb`; Windows passes the opened file on the command line, as for the
+  NSIS install ([Native integration](#native-integration)).
+- **At run time** the app knows it runs from a package (`GetCurrentPackageFullName`), whatever
+  bundle type the binary carries, and reports the package `store`: the Store updates it, so
+  the app never downloads or runs an installer and makes no automatic check. Updates and
+  storage shows "Updated automatically by the Microsoft Store" (`appUpdatesStore`) in place
+  of the three update choices (owner decision, 2026-11-27); a check by the button shows
+  "update it with your system's software updater" (the Store is that updater), and How to
+  uninstall shows the Windows line.
+- **AppData**: Windows redirects new folders a packaged app makes directly under
+  `%LOCALAPPDATA%` into the package's private copy. The app's own settings and data work
+  (it reads them back through the same redirection, and uninstalling removes them). The
+  agent bridge's manifests (`%LOCALAPPDATA%\GladOffice\run`) land there too, so clients also
+  look in every package's private copy (owner decision, 2026-11-27;
+  [browser-bridge.md](browser-bridge.md), Hop B, The Microsoft Store package).
 
 ### Cross-building the Windows installer on Linux
 
@@ -384,6 +450,9 @@ the newest:
 these names; the Install dialog's `DESKTOP_DOWNLOADS` (`apps/web/src/install-offer.ts`)
 links them, and a test keeps both lists equal. The script fails when a kind has more than one file (a stale bundle) or no bundle
 exists at all.
+The Store's MSIX is not a release asset (nobody can install it unsigned); its name,
+`GladOffice-windows-x64.msix`, is `asset` in `apps/desktop/store.json`
+([Microsoft Store package](#microsoft-store-package-msix)).
 
 ## Release workflow
 
@@ -397,7 +466,10 @@ installer also get their updater signatures (`*.sig`, `createUpdaterArtifacts` t
 by `--config` only then, so a pull request build needs no key), and an `updates` job
 writes `latest.json` (`scripts/latest-json.mjs`) to the release and builds the signed
 apt repository into the workflow artifact `gladoffice-apt-repository`. The `.deb` gets its
-debconf question (`deb-apt-source.mjs`) before `verify-deb.mjs`. The converter package is uploaded once by hand
+debconf question (`deb-apt-source.mjs`) before `verify-deb.mjs`. The Windows job also
+stages the Store layout from the built `gladoffice.exe` (`scripts/msix.mjs`), packs it with
+`makeappx` and keeps it as the workflow artifact `gladoffice-store-msix` (not on the
+release). The converter package is uploaded once by hand
 to that release (`gh release upload <tag> <asset>`); it changes only when the converter
 does. On 2026-11-20 the pin moved from `convert-20261015.tar.gz` (tag `assets-20261015`) to
 `convert-20261113.tar.gz` (tag `assets-20261113`, 108,602,949 B): the 2026-11-13 package the
@@ -409,7 +481,8 @@ push tier and the full suite) and is smoke-tested before it is attached: the tag
 app's version, the web build in the packages opens Home and a file of each family, the
 installed `.deb` passes `scripts/smoke.mjs` under Xvfb, and `latest.json` is checked
 (`docs/testing/ci.md` › Release gate). The release suites (`release-suite.yml`, started by hand) build every
-desktop package as a check, without the converter (`GLADOFFICE_CONVERT_DIR` empty).
+desktop package as a check, without the converter (`GLADOFFICE_CONVERT_DIR` empty); on
+Windows that includes the MSIX, whose layout is also registered in developer mode and removed.
 
 ## Sizes
 
@@ -452,6 +525,13 @@ Scripts (`node --test apps/desktop/scripts/*.test.mjs`):
 `the desktop and mobile apps build with the sites and allow only them in the CSP`,
 `the app page is cross-origin isolated for the converter`,
 `release asset names carry no version so the latest download links stay the same`,
+`the Store package names every file type the installers open`,
+`the Store package asks for full trust only and lists every interface language`,
+`the Store package version ranks pre-releases below their release`,
+`the Store package takes its identity from Partner Center or a check identity`,
+`the Store layout holds the app, its logos and the manifest`,
+`the release workflow packs the Store package on Windows and keeps it off the release`,
+(`tools/ci/tests/release-check.test.mjs`) `a version the Store package cannot carry is refused before anything is built`,
 `a build copies each bundle it made to its release asset name`,
 `a stale second bundle or no bundle at all fails instead of picking one`,
 `the Install dialog's download links name exactly the release assets`,
@@ -509,3 +589,57 @@ The public halves are in the repository: the updater key in `tauri.conf.json`
 `gladoffice-apt-repository` and deploy it to the Cloudflare Pages project for
 `apt.gladoffice.com` (`wrangler pages deploy dist-apt --project-name gladoffice-apt`, a
 project made once with the custom domain `apt.gladoffice.com`).
+
+## Owner steps for the Microsoft Store
+
+Everything else is in the repository; these steps need the owner's Microsoft account. Values
+in the manifest are case-sensitive: paste them exactly.
+
+1. **Developer account**: <https://storedeveloper.microsoft.com> › **Get started for free** ›
+   **Individual developer** (free for individuals; a company account costs a one-time fee),
+   then finish the identity check. The publisher display name chosen here is what the Store
+   shows as the publisher.
+2. **Reserve the name**: [Partner Center](https://partner.microsoft.com/dashboard) › **Apps
+   and games** › **New product** › **MSIX or PWA app**, name `GladOffice`.
+3. **Identity into the repository**: in the new product, **Product management** › **Product
+   identity**, copy the three values into `apps/desktop/store.json` and commit:
+
+   | Partner Center (Product identity)       | `apps/desktop/store.json` | Example form              |
+   | --------------------------------------- | ------------------------- | ------------------------- |
+   | Package/Identity/Name                   | `identityName`            | `12345TomChen.GladOffice` |
+   | Package/Identity/Publisher              | `publisher`               | `CN=1A2B3C4D-…`           |
+   | Package/Properties/PublisherDisplayName | `publisherDisplayName`    | the name from step 1      |
+
+   Nothing goes into GitHub secrets: the Store signs the package, so there is no key or
+   certificate to keep.
+
+4. **Build**: tag the release as usual. When the Desktop release run is done, download its
+   workflow artifact `gladoffice-store-msix` (run page › Artifacts); it holds
+   `GladOffice-windows-x64.msix`. Without a release, run the workflow by hand
+   (`gh workflow run desktop-release.yml --ref next`) for a package to upload.
+5. **First submission** (product › **Start your submission**):
+   - **Pricing and availability**: Free; markets: all; visibility: public.
+   - **Properties**: category Productivity, subcategory none; privacy policy URL
+     `https://gladoffice.com/privacy`; website `https://gladoffice.com`; support contact the
+     project's issue page or e-mail.
+   - **Age ratings**: the questionnaire (no violence, no user-to-user content, no purchases);
+     the result is usually "3+ / Everyone".
+   - **Packages**: drop `GladOffice-windows-x64.msix`. Device families: Windows 10/11
+     Desktop only. Partner Center checks that the identity matches step 3; it reports the
+     restricted capability `runFullTrust`.
+   - **Submission options** › **Restricted capabilities**, the reason for `runFullTrust`:
+     "GladOffice is a desktop office suite (Win32, Tauri with WebView2) packaged with the
+     Desktop Bridge. It runs as a full-trust desktop app to open and save the user's own
+     documents in place anywhere on disk, register its file types, keep one window per user
+     and read the user's AI key from Windows Credential Manager."
+   - **Store listings**: one per language you fill in (the package offers all 21 interface
+     languages; English is required, the rest optional). Per language: description (the
+     download page's text), at least one screenshot (1366 × 768 or larger, PNG), the Store
+     logos if asked (from `apps/desktop/scripts/app-icon.svg`), and the short description.
+   - **Submit**. Certification takes from hours to a few days; the Store signs and publishes
+     the package, and its page link (`https://apps.microsoft.com/detail/<Store ID>`, the Store
+     ID is on Product identity) can go on the download page and README.
+6. **Each later release**: product › **Update** (a new submission copied from the last),
+   **Packages**: remove the old MSIX, upload the new one, submit. The version always grows
+   with the app's ([Microsoft Store package](#microsoft-store-package-msix), Version), and
+   installed copies update through the Store.

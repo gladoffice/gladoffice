@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// `set_bar_notes` (docs/spec/music/format-ops.md, Op catalog): whole bars in the file's event
+// `setBarNotes` (docs/spec/music/format-ops.md, Op catalog): whole bars in the file's event
 // grammar, the text music_read prints, read with readEvents (../file-text.ts).
 import { MusicFileError, noteEventSchema, validateBarEvents } from '../file'
 import { Grammar, readEvents } from '../file-text'
@@ -17,7 +17,7 @@ import { rejected } from './catalog'
 import type { MusicOp } from './schemas'
 import { contextOf, findSection, findTrack, voiceList } from './helpers'
 
-type SetBarNotes = Extract<MusicOp, { op: 'set_bar_notes' }>
+type SetBarNotes = Extract<MusicOp, { op: 'setBarNotes' }>
 
 const VOICE_SEGMENT = /^v[2-8]:$/
 
@@ -79,7 +79,7 @@ export function setBarNotes(doc: MusicDoc, op: SetBarNotes): string {
   const last = op.bar + bars.length - 1
   if (last > section.bars.length)
     throw fail(
-      `bar ${op.bar}: section ${section.id} has ${section.bars.length} bars, and the text's ${bars.length} bars from bar ${op.bar} run to bar ${last}; add bars first (add_bar) or shorten the text`,
+      `bar ${op.bar}: section ${section.id} has ${section.bars.length} bars, and the text's ${bars.length} bars from bar ${op.bar} run to bar ${last}; add bars first (addBar) or shorten the text`,
     )
   bars.forEach((events, i) => {
     const b = op.bar + i

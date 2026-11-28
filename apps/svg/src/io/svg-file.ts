@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { formatJsonLines, type JsonLinesLayout } from '@gladoffice/platform/json-lines'
+import type { FormatVersion } from '@gladoffice/gladformat/version'
+import type { JsonLinesLayout } from '@gladoffice/platform/json-lines'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { TranslationMessage } from '../i18n'
 import { readAssetMetadata, rigAsset } from '../library/asset-import'
@@ -7,7 +8,7 @@ import { ASSET_NAMESPACE } from '../library/index'
 import type { Project } from '../model/types'
 import { measureMarkupBBox, releaseMarkupMeasurements } from '../utils/svg-measure'
 import { exportAnimatedSvg } from './animated-svg-export'
-import { deserializeProject } from './project-file'
+import { deserializeProject, NewerSvgSchemaError, serializeProject } from './project-file'
 import { exportStaticSvg } from './svg-export'
 import { importSvg } from './svg-import'
 import type { SvgText } from './svg-serialization'
@@ -22,7 +23,7 @@ import { prettySvg } from './svg-pretty'
  *
  *   <svg …>
  *     <metadata>
- *       <gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1">
+ *       <gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1">
  *   {project JSON}
  *       </gladoffice:svg>
  *     </metadata>
@@ -42,7 +43,6 @@ import { prettySvg } from './svg-pretty'
  */
 
 export const GLADOFFICE_SVG_NAMESPACE = 'https://gladoffice.com/ns/svg/1'
-const FORMAT_VERSION = '1'
 
 function jsonAsXmlText(json: string): string {
   return json.replace(
@@ -57,7 +57,7 @@ const METADATA_MARKUP =
 
 /** The model's JSON layout: what a node is first, its long lists last, an item per line. */
 const JSON_LAYOUT: JsonLinesLayout = {
-  head: ['version', 'id', 'type', 'name'],
+  head: ['format', 'schema', 'minor', 'id', 'type', 'name'],
   tail: ['nodes', 'rootIds', 'tracks', 'children', 'keyframes'],
   spread: ['rootIds', 'children', 'keyframes', 'boneOrder', 'ik'],
   items: ['nodes', 'tracks', 'bones'],
@@ -78,8 +78,8 @@ function artworkHash(artwork: string): string {
 
 /** The metadata element, laid out as it goes after the root's start tag. */
 function metadataMarkup(project: Project): string {
-  const json = jsonAsXmlText(formatJsonLines(project, JSON_LAYOUT))
-  return `<metadata>\n    <gladoffice:svg xmlns:gladoffice="${GLADOFFICE_SVG_NAMESPACE}" version="${FORMAT_VERSION}">\n${json}\n    </gladoffice:svg>\n  </metadata>`
+  const json = jsonAsXmlText(serializeProject(project, JSON_LAYOUT))
+  return `<metadata>\n    <gladoffice:svg xmlns:gladoffice="${GLADOFFICE_SVG_NAMESPACE}">\n${json}\n    </gladoffice:svg>\n  </metadata>`
 }
 
 /** True when a part is attached to a bone: its file carries the bone wrapper groups. */
@@ -114,7 +114,9 @@ export function serializeSvgFile(unsorted: Project): string {
   const artwork = savedArtwork(project)
   // The root start tag ends at the first `>`: attribute values escape theirs.
   const rootEnd = artwork.indexOf('>') + 1
-  return prettySvg(`${artwork.slice(0, rootEnd)}${metadataMarkup(project)}${artwork.slice(rootEnd)}`)
+  return prettySvg(
+    `${artwork.slice(0, rootEnd)}${metadataMarkup(project)}${artwork.slice(rootEnd)}`,
+  )
 }
 
 /** False when the markup is not the model's own (changed elsewhere, merged, older writer). */
@@ -130,6 +132,7 @@ function artworkMatches(text: string, element: Element, project: Project): boole
 interface OpenedSvg {
   project: Project
   warnings: Array<string | TranslationMessage>
+  newer?: FormatVersion
   /** True when the project came from GladOffice metadata, false when the SVG was imported. */
   fromMetadata: boolean
   /** True when the model opened although the markup differs from its own (say so). */
@@ -216,23 +219,21 @@ export function readSvgFile(text: string, fileName: string): OpenedSvg {
   const asset = document?.getElementsByTagNameNS(ASSET_NAMESPACE, 'asset')[0]
   if (document && !element && asset) return openedAsset(document, asset, text, fileName)
   if (!document || !element) return importedProject(text, fileName)
-  if (element.getAttribute('version') === FORMAT_VERSION) {
-    let result: ReturnType<typeof deserializeProject> | null = null
-    try {
-      result = deserializeProject(element.textContent ?? '')
-    } catch {
-      // Unreadable metadata: the drawing itself is still there to import.
-    }
-    if (result) {
-      let markup: OpenedSvg | undefined
-      return {
-        project: result.project,
-        warnings: result.warningMessages,
-        fromMetadata: true,
-        markupDiffers: !artworkMatches(text, element, result.project),
-        importMarkup: () => (markup ??= markupOnly(text, fileName)),
-      }
-    }
+  let result: ReturnType<typeof deserializeProject>
+  try {
+    result = deserializeProject(element.textContent ?? '', element.getAttribute('version') === '1')
+  } catch (error) {
+    if (error instanceof NewerSvgSchemaError) throw error
+    // Unreadable metadata: the drawing itself is still there to import.
+    return importedProject(withoutMetadata(document, element), fileName)
   }
-  return importedProject(withoutMetadata(document, element), fileName)
+  let markup: OpenedSvg | undefined
+  return {
+    project: result.project,
+    warnings: result.warningMessages,
+    fromMetadata: true,
+    markupDiffers: !artworkMatches(text, element, result.project),
+    importMarkup: () => (markup ??= markupOnly(text, fileName)),
+    ...(result.newer ? { newer: result.newer } : {}),
+  }
 }

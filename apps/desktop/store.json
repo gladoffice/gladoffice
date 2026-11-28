@@ -1,0 +1,30 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0. The Microsoft Store package (docs/spec/desktop.md, Microsoft Store package (MSIX)). identityName, publisher and publisherDisplayName are Partner Center's Product identity values (Owner steps for the Microsoft Store); while they are empty scripts/msix.mjs uses a check identity Partner Center refuses. languages: the interface languages (@gladoffice/i18n), en-US first; Partner Center offers a Store listing for each. asset: the packed MSIX's name; it is a workflow artifact, not a GitHub Release asset.",
+  "identityName": "",
+  "publisher": "",
+  "publisherDisplayName": "",
+  "asset": "GladOffice-windows-x64.msix",
+  "languages": [
+    "en-US",
+    "fr-FR",
+    "zh-CN",
+    "zh-TW",
+    "de-DE",
+    "es-ES",
+    "ja-JP",
+    "ko-KR",
+    "pt-BR",
+    "it-IT",
+    "ru-RU",
+    "ar-SA",
+    "hi-IN",
+    "id-ID",
+    "vi-VN",
+    "th-TH",
+    "nl-NL",
+    "pl-PL",
+    "cs-CZ",
+    "ms-MY",
+    "he-IL"
+  ]
+}

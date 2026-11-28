@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# The `.glad` format (schema 6, preview)
+# The `.glad` format (schema 6)
 
 A `.glad` file is a document of the GladOffice canvas apps: a design, a presentation, a
 website, a set of app screens or a video. It is a ZIP package (or a folder with the same
@@ -9,16 +9,16 @@ order of its pages, and one file per page. Every picture, sound, video, 3D model
 score the document uses is stored once beside them. Fonts are named by their family; a
 document may also carry the files of the fonts it uses (`fonts`, below).
 
-**Status: preview.** The format may change before GladOffice 1.0, and no backward
-compatibility is promised until then ([README.md](README.md)).
+**Status: compatible from Alpha on.** From Alpha on, changes are additive and compatible;
+a file of a newer minor version opens read-only ([README.md](README.md), Status).
 
 |                 |                                          |
 | --------------- | ---------------------------------------- |
 | Extension       | `.glad`                                  |
 | Media type      | `application/vnd.gladoffice.design+zip`  |
 | Container       | ZIP, or a folder with the same files     |
-| Version fields  | `"schema": 6` and `"minor"` (absent: 0) in `document.json` |
-| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-6.json](https://gladoffice.com/schema/glad-6.json)) |
+| Version fields  | `"format": "glad"`, `"schema": 6` and `"minor"` (absent: 0) in `document.json` |
+| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-6.0.json](https://gladoffice.com/schema/glad-6.0.json)) |
 | Reader, writer  | `readGlad`, `writeGlad` (`packages/artboard/src/export/glad-package.ts`) |
 | The JSON files  | `packageJson`, `assemblePackage` (`packages/artboard/src/export/glad-files.ts`) |
 | Folder form     | `readPackageFolder`, `writePackageFolder`, `packPackage` (`packages/platform/src/package-folder.ts`) |
@@ -238,8 +238,9 @@ change to a few lines, and two people's changes to different parts of it merge w
   `elements` and `children` are always one field or one item per line, so adding an element
   adds lines and changing a field changes that line only.
 - Numbers are JSON's shortest text that reads back as the same number.
-- No save times and no counters: GladOffice does not write `createdAt` or `updatedAt`
-  (two branches would always change that line), and every id it makes is a random
+- No save times and no counters: a document has no `createdAt` or `updatedAt` (a field the
+  format does not define: a reader ignores them; two branches would always
+  change that line), and every id it makes is a random
   10-character string, so two branches that each add things never make the same id.
 
 The same document always saves to the same bytes. The layout costs little: on our sample
@@ -252,6 +253,7 @@ times its minified size).
 
 | Field         | Required | Meaning |
 | ------------- | -------- | ------- |
+| `format`      | no | `"glad"`, the kind of file; GladOffice always writes it (a file from before Alpha may lack it) |
 | `schema`      | yes | `6`, the major version (Versions and extensions, below) |
 | `minor`       | no | the minor version, a whole number; absent: `0`. GladOffice writes it only above 0 |
 | `name`        | yes | the document's name, set by the person or the program that made it; never taken from the file's or folder's name |
@@ -259,18 +261,17 @@ times its minified size).
 | `pages`       | yes | the pages in order, as the names of their files: at least one (Pages, below); a video's pages are its scenes |
 | `id`          | written | a string that names the document |
 | `kind`        | no | `design`, `deck`, `site`, `app` or `video` (Kinds, below); another value is dropped |
-| `createdAt`, `updatedAt` | no | milliseconds since 1970; GladOffice reads and keeps them but does not write them (Layout, above) |
-| `layouts`     | no | a deck's slide layouts; absent: the built-in set |
+| `layouts`     | no | a deck's slide layouts when it has no `masters` (a deck imported from PowerPoint); with `masters` they are derived from the layout pages and not written; absent: the built-in set |
 | `masters`     | no | a deck's slide master and layouts, as pages (`{id, name, kind: "master" \| "layout", page, …}`), inline |
 | `sections`    | no | a deck's sections, in order: `{id, name, start}` (`start` is the page id of its first slide) |
-| `stage`       | no | a deck's continuous stage: its `kind` (`strip`, `model` or `road`), its `stops` keyed by page id, its items and settings; an unknown kind drops it ([docs/spec/slides-stage.md](../spec/slides-stage.md), 1) |
+| `stage`       | no | a deck's continuous stage: its `kind` (`strip`, `model` or `road`), its `stops` keyed by page id, its items and settings; an unknown kind is kept verbatim and not drawn ([docs/spec/slides-stage.md](../spec/slides-stage.md), 1) |
 | `theme`       | no | a deck's theme: `colors` (the twelve PowerPoint slots `dk1` … `folHlink` as `#rrggbb`) and `fonts` (`major`, `minor`) |
 | `customShows` | no | named runs of slides: `{id, name, pages}` (page ids) |
 | `audio`       | no | a video's sound clips, any number (Animation and time, below) |
 | `captions`    | no | a video's captions, at most 2000 cues (below) |
 | `film`        | no | a video's motion blur, grade and grain ([docs/spec/motion/film-post.md](../spec/motion/film-post.md)) |
 | `colorScheme` | no | the light and dark colour schemes by role ([docs/spec/editors/design-styles.md](../spec/editors/design-styles.md), Light and dark colours) |
-| `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form` |
+| `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form`, `standardPages` (`{article?: true, lists?: true}`: the standard pages that are on; absent: both off) |
 | `fonts`       | no | embedded fonts: `embed`, `subset` and `files` (Embedded fonts, below) |
 | `info`        | no | Document properties › Info: `title`, `author`, `subject`, `keywords`, `category`, `comments`, `company`, each a non-empty string ([docs/spec/document-info.md](../spec/document-info.md)) |
 | `app`         | no | GladOffice's own fields (App fields, below) |
@@ -323,6 +324,7 @@ A page file holds one page:
 | `grain`        | no | a print texture over the page |
 | `comments`     | no | review comments |
 | `autoLayout`, `responsive` | no | a website page's layout and its tablet and phone changes ([docs/spec/auto-layout.md](../spec/auto-layout.md)) |
+| `post`         | no | a website's `article` page as a post: `{date, author?, category?, tags?, excerpt?, draft?}`; `date` is an ISO 8601 day (`2026-11-27`), `tags` a list of strings, `draft: true` leaves it out of exports ([docs/spec/template-semantics.md](../spec/template-semantics.md), Semantic websites). Content, so a plain field, not in `app` |
 | `app`          | no | GladOffice's own fields (App fields, below) |
 | `extensions`   | no | data of other programs, kept verbatim and never interpreted |
 
@@ -356,8 +358,8 @@ Each type adds its own fields. The required ones decide whether the file opens:
 
 | Type         | Required besides the common fields | Main other fields |
 | ------------ | ---------------------------------- | ----------------- |
-| `text`       | (none) | `text` (`\n` between paragraphs), `paragraphs` (rich text runs; runs that do not join to `text` are dropped), `fontFamily`, `fontSize`, `fontWeight`, `color`, `align`, `lineHeight`, `letterSpacing`, `italic`, `underline`, `strike`, `verticalAlign`, `autoHeight` |
-| `image`      | (none) | `src`, `cropX`, `cropY`, `cropScale`, `radius` (px or `"circle"`), `flipH`, `flipV`, `filters`, `mask`, `living` (a Living Photo) |
+| `text`       | (none) | `text` (`\n` between paragraphs), `paragraphs` (rich text runs; runs that do not join to `text` are dropped. `text` is written even when `paragraphs` holds the same words, on purpose: a tool that knows only plain text reads, searches and diffs the words, and the reader checks the runs against it), `fontFamily`, `fontSize`, `fontWeight`, `color`, `align`, `lineHeight`, `letterSpacing`, `italic`, `underline`, `strike`, `verticalAlign`, `autoHeight` |
+| `image`      | (none) | `src`, `alt` (the picture's text alternative, at most 250 characters; `""` marks a decorative picture), `cropX`, `cropY`, `cropScale`, `radius` (px or `"circle"`), `flipH`, `flipV`, `filters`, `mask`, `living` (a Living Photo) |
 | `shape`      | (none) | `shapeId`, `fill` (a colour, `"transparent"` or a gradient), `stroke`, `strokeWidth`, `path` |
 | `line`       | (none) | `stroke`, `strokeWidth`, `strokeStyle`, `startCap`, `endCap` |
 | `group`      | `children` (a list of elements, at most 64 groups deep) | `autoLayout` |
@@ -366,7 +368,7 @@ Each type adds its own fields. The required ones decide whether the file opens:
 | `media`      | `kind` (`video` or `audio`), `src` (the file, from the package), `mimeType` | `poster`, `loop`, `volume`, `music` (a library piece, its score as a `.gladmusic` file, `edited: true` when edited in GladOffice) |
 | `embed`      | `kind` (`iframe` or `snippet`), `code` (the embed code a site gives) | the rest is filled from the code |
 | `form`       | `control`, `label` | ([docs/spec/editors/website-app.md](../spec/editors/website-app.md)) |
-| `model3d`    | `src` (a GLB file, from the package), `camera` (`azimuth`, `elevation`, `distance`, `fov`, `target`) | `poster` ([docs/spec/scene3d-embed.md](../spec/scene3d-embed.md)) |
+| `model3d`    | `src` (a GLB file, from the package: a `.glad` always carries the model itself, never a library reference), `camera` (`azimuth`, `elevation`, `distance`, `fov`, `target`) | `poster` ([docs/spec/scene3d-embed.md](../spec/scene3d-embed.md)) |
 | `lightfield` | `field` with 1 to 8 `layers` | `poster` ([docs/spec/video.md](../spec/video.md), 14) |
 
 An element that misses a required field, or whose `type` is not a string, makes the whole
@@ -426,14 +428,14 @@ it, is refused. The list is `APP_FIELDS` (`packages/artboard/src/export/glad-sch
 | document | `guides` | ruler guides: `{orient: "v" \| "h", pos}` |
 | document | `ramps` | colour shades in the colour picker: `{base, colors}`, at most 8 |
 | document | `defaultShape` | the look new shapes take: `fill`, `stroke`, `strokeWidth`, `strokeStyle`, `shadow` |
-| page | `role` | what the page is for ([docs/spec/template-semantics.md](../spec/template-semantics.md), Roles) |
+| page | `role` | what the page is for ([docs/spec/template-semantics.md](../spec/template-semantics.md), Roles; a website's roles are `home`, `about`, `services`, `work`, `contact`, `events`, `article`, `archive`, `not-found`, `other`) |
 | page | `custom` | what the user set by hand, which a visual style leaves |
-| element | `role`, `section` | what the element is for, which keeps content when a template or a style is applied; `section` names a web page's band ([docs/spec/template-semantics.md](../spec/template-semantics.md)) |
+| element | `role`, `section` | what the element is for, which keeps content when a template or a style is applied; `section` names a web page's band ([docs/spec/template-semantics.md](../spec/template-semantics.md)). The website text roles include `tag`, `author`, `lead` and `legal`; the band kinds include `intro`, `posts`, `article` and `newsletter` |
 | element | `deco`, `ornamentKind` | what a decoration is for a visual style |
 | element | `custom` | what the user set by hand, which a visual style leaves |
 | element | `picture`, `pictureOrigin`, `slot` | a picture's library name, the template picture it was made with, and an empty frame left for the user's material (images) |
 | element | `generated` | how GladOffice made a picture it can make again: an icon or a QR code (images) |
-| element | `assetId`, `assetPack` | the library asset an element came from |
+| element | `assetId`, `assetPack`, `assetIds` | the library asset an element came from; `assetIds`, the sorted ids a composed pixel map draws (it is no one asset) |
 
 ### Defaults
 
@@ -521,12 +523,14 @@ post 1080 × 1080.
   (`packages/artboard/src/template-rules/animation-effects.mjs`): entrances such as
   `fade`, `fly-up`, `zoom`, `wipe`, `typewriter`, exits such as `fade-out` and
   `zoom-out`, emphasis such as `pulse` and many more. An effect with an unknown name is
-  dropped, and the element stays.
+  kept and written back, and the element shows without motion (README, Names from a
+  growing list).
 - **Absolute starts.** `at` on an automatic step is milliseconds on the page's (the
   scene's) clock, 0 to 1 800 000: the step starts then, whatever its order and delay.
 - **Transitions.** A page's `transition` is `{effect, duration}` with an effect such as
   `fade`, `push`, `wipe`, `zoom`, `cover`, `uncover`, `dissolve`, `split`, `circle`,
-  `morph` and the others in `GLAD_TRANSITIONS` (`glad-transitions.ts`).
+  `morph` and the others in `GLAD_TRANSITIONS` (`glad-transitions.ts`). An unknown effect
+  is kept and plays as a fade.
 - **Scenes.** In a video, a scene lasts its page's `advanceAfter` exactly (5000 ms when
   absent; 500 to 600 000 ms; the whole video at most 30 minutes), and click steps play as
   automatic ones.
@@ -554,12 +558,31 @@ post 1080 × 1080.
 [docs/spec/video.md](../spec/video.md) and [docs/spec/motion.md](../spec/motion.md)
 specify the rest.
 
+### Reserved: a slide's timeline
+
+Reserved for animated presentations (Beta; [docs/spec/editors/design-animation.md](../spec/editors/design-animation.md),
+Animated presentations). This version neither writes nor reads it: it arrives with a higher
+minor, so a file that has it opens read-only here (Versions and extensions). A writer must
+not use the name for anything else.
+
+- **`timeline`** on a page: `{length, segments}`. The slide plays on a clock like a video
+  scene; its elements' `time` and their steps' `at` are on that clock.
+  - `length`: the clock's length in milliseconds.
+  - `segments`: `[{start, notes?}, …]`, sorted by `start`, the first at 0. A segment plays
+    from its `start` to the next one's: every later `start` is a **pause point**, where the
+    show stops and waits for a click (a click while it plays jumps to the pause point). After
+    the last segment the show waits for the click that leaves the slide. `notes` is the
+    segment's speaker notes (plain text), shown in the presenter view while it plays.
+- `advanceAfter` keeps its meaning, apart from `timeline`: the time after which a
+  self-running show moves on by itself. With a `timeline` it counts from the end of the
+  last segment. The page's `notes` stay the whole slide's notes.
+
 ## A minimal file
 
 `document.json`:
 
 ```json
-{"schema":6,"id":"hello","name":"Hello","width":1080,"height":1080,"pages":["p1"]}
+{"format":"glad","schema":6,"id":"hello","name":"Hello","width":1080,"height":1080,"pages":["p1"]}
 ```
 
 `pages/p1.json`:
@@ -597,6 +620,7 @@ Each JSON file exactly as GladOffice writes it (Layout, above). `document.json`:
 
 ```json
 {
+  "format": "glad",
   "schema": 6,
   "id": "harbour-teaser",
   "kind": "video",

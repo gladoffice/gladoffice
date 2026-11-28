@@ -69,7 +69,7 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
 
   if (fileMeta && fileMeta.pivotTables.length > 0) {
     lines.push(
-      `Pivot tables: ${fileMeta.pivotTables.length} (output region read-only; recompute from source data with refresh_pivot):`,
+      `Pivot tables: ${fileMeta.pivotTables.length} (output region read-only; recompute from source data with refreshPivot):`,
     )
     for (const pivot of fileMeta.pivotTables) {
       const definition = state?.pivotDefinitions.get(pivot.path)
@@ -148,7 +148,7 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
       lines.push('Conditional formatting: none')
     } else {
       lines.push(
-        `Conditional formatting: ${rules.length} rule(s) (clear_conditional_formats removes them all):`,
+        `Conditional formatting: ${rules.length} rule(s) (clearConditionalFormats removes them all):`,
       )
       for (const rule of rules.slice(0, 20)) {
         const detail = rule.rule as unknown as Record<string, unknown>
@@ -221,7 +221,7 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
       lines.push(`Shapes/images: ${visuals.length} (charts are listed in get_workbook_context):`)
       for (const visual of visuals.slice(0, 20)) {
         const origin = visual.id.startsWith('added-shape-')
-          ? `id=${visual.id}, editable via edit_shape`
+          ? `id=${visual.id}, editable via editShape`
           : visual.id.startsWith('added-')
             ? 'added this session'
             : 'came with the file, not modifiable by the AI'
@@ -358,7 +358,7 @@ export function getActiveSheetInfo(
       ...frozenFields,
       merges: worksheet.getMergedRanges().map((range) => range.getA1Notation()),
       // Session-added charts have no chart part yet; their visual id
-      // doubles as the edit_chart path.
+      // doubles as the editChart path.
       charts: [...state.file.visuals, ...state.editJournal.visualAdds]
         .filter((visual) => visual.kind === 'chart' && (visual.chartPath || visual.chart))
         .map((visual) => ({

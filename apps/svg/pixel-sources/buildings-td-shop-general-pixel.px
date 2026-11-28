@@ -3,7 +3,7 @@ id: buildings-td-shop-general-pixel
 name: General store
 tags: store, awning, porch, sacks, crates, shop
 category: buildings
-view: top-down
+view: top
 grid: 64x48
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

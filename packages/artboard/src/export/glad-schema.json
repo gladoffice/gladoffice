@@ -171,11 +171,6 @@
       },
       "additionalProperties": false
     },
-    "createdAt": {
-      "type": "number",
-      "minimum": -1.7976931348623157e308,
-      "maximum": 1.7976931348623157e308
-    },
     "customShows": {
       "type": "array",
       "items": {
@@ -333,7 +328,9 @@
               "required": ["role", "x", "y", "width", "height", "fontSize"],
               "properties": {
                 "role": {
-                  "enum": ["title", "subtitle", "body", "body2", "heading", "heading2"]
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                  "examples": ["title", "subtitle", "body", "body2", "heading", "heading2"]
                 },
                 "x": {
                   "type": "number",
@@ -501,6 +498,18 @@
             }
           },
           "additionalProperties": false
+        },
+        "standardPages": {
+          "type": "object",
+          "properties": {
+            "article": {
+              "const": true
+            },
+            "lists": {
+              "const": true
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
@@ -536,7 +545,9 @@
                   "ease": {
                     "anyOf": [
                       {
-                        "enum": [
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                        "examples": [
                           "settle",
                           "reveal",
                           "glide",
@@ -797,7 +808,9 @@
                   "ease": {
                     "anyOf": [
                       {
-                        "enum": [
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                        "examples": [
                           "settle",
                           "reveal",
                           "glide",
@@ -921,7 +934,9 @@
                   "ease": {
                     "anyOf": [
                       {
-                        "enum": [
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                        "examples": [
                           "settle",
                           "reveal",
                           "glide",
@@ -1116,15 +1131,13 @@
         }
       }
     },
-    "updatedAt": {
-      "type": "number",
-      "minimum": -1.7976931348623157e308,
-      "maximum": 1.7976931348623157e308
-    },
     "width": {
       "type": "number",
       "exclusiveMinimum": 0,
       "maximum": 1.7976931348623157e308
+    },
+    "format": {
+      "const": "glad"
     },
     "minor": {
       "description": "the minor version (absent: 0); this schema describes minor 0",
@@ -1430,7 +1443,9 @@
               "required": ["effect"],
               "properties": {
                 "effect": {
-                  "enum": [
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                  "examples": [
                     "fade",
                     "push",
                     "zoom",
@@ -1510,7 +1525,9 @@
       "required": ["effect", "duration", "delay", "order", "trigger"],
       "properties": {
         "effect": {
-          "enum": [
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+          "examples": [
             "fade",
             "fly-left",
             "fly-right",
@@ -1727,7 +1744,9 @@
         "easing": {
           "anyOf": [
             {
-              "enum": [
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+              "examples": [
                 "settle",
                 "reveal",
                 "glide",
@@ -1760,7 +1779,9 @@
         "sound": {
           "anyOf": [
             {
-              "enum": [
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+              "examples": [
                 "applause",
                 "arrow",
                 "breeze",
@@ -1907,7 +1928,9 @@
         "required": ["effect", "duration", "delay", "order", "trigger"],
         "properties": {
           "effect": {
-            "enum": [
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+            "examples": [
               "fade",
               "fly-left",
               "fly-right",
@@ -2124,7 +2147,9 @@
           "easing": {
             "anyOf": [
               {
-                "enum": [
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                "examples": [
                   "settle",
                   "reveal",
                   "glide",
@@ -2157,7 +2182,9 @@
           "sound": {
             "anyOf": [
               {
-                "enum": [
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                "examples": [
                   "applause",
                   "arrow",
                   "breeze",
@@ -3182,7 +3209,9 @@
           "required": ["move"],
           "properties": {
             "move": {
-              "enum": ["drift", "push-in", "pull-out", "depth-parallax"]
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+              "examples": ["drift", "push-in", "pull-out", "depth-parallax"]
             },
             "amount": {
               "type": "number",
@@ -3278,6 +3307,35 @@
         },
         "notes": {
           "type": "string"
+        },
+        "post": {
+          "type": "object",
+          "required": ["date"],
+          "properties": {
+            "date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "author": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "excerpt": {
+              "type": "string"
+            },
+            "draft": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
         },
         "responsive": {
           "type": "object",
@@ -3713,7 +3771,9 @@
                       "ease": {
                         "anyOf": [
                           {
-                            "enum": [
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                            "examples": [
                               "settle",
                               "reveal",
                               "glide",
@@ -3974,7 +4034,9 @@
                       "ease": {
                         "anyOf": [
                           {
-                            "enum": [
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                            "examples": [
                               "settle",
                               "reveal",
                               "glide",
@@ -4098,7 +4160,9 @@
                       "ease": {
                         "anyOf": [
                           {
-                            "enum": [
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                            "examples": [
                               "settle",
                               "reveal",
                               "glide",
@@ -4208,7 +4272,9 @@
           "required": ["effect", "duration"],
           "properties": {
             "effect": {
-              "enum": [
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+              "examples": [
                 "fade",
                 "push",
                 "zoom",
@@ -4272,7 +4338,9 @@
         "transitionSound": {
           "anyOf": [
             {
-              "enum": [
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+              "examples": [
                 "applause",
                 "arrow",
                 "breeze",
@@ -4417,7 +4485,9 @@
               "uniqueItems": true
             },
             "role": {
-              "enum": [
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+              "examples": [
                 "title",
                 "section",
                 "content",
@@ -4434,9 +4504,11 @@
                 "about",
                 "services",
                 "work",
-                "pricing",
                 "contact",
-                "blog",
+                "events",
+                "article",
+                "archive",
+                "not-found",
                 "other",
                 "onboarding",
                 "list",
@@ -4584,7 +4656,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -4598,10 +4672,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -4627,6 +4705,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -4640,7 +4722,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -4651,7 +4735,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 }
@@ -4894,7 +4982,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -4908,10 +4998,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -4937,6 +5031,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -4950,7 +5048,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -4961,7 +5061,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -5099,7 +5203,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -5113,10 +5219,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -5142,6 +5252,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -5155,7 +5269,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -5166,7 +5282,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -5357,7 +5477,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -5371,10 +5493,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -5400,6 +5526,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -5413,7 +5543,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -5424,7 +5556,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -5621,6 +5757,13 @@
                   "assetId": {
                     "type": "string"
                   },
+                  "assetIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "uniqueItems": true
+                  },
                   "assetPack": {
                     "type": "string"
                   },
@@ -5635,7 +5778,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -5649,10 +5794,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -5678,6 +5827,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -5691,7 +5844,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -5702,7 +5857,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -5744,6 +5903,10 @@
           },
           "then": {
             "properties": {
+              "alt": {
+                "type": "string",
+                "maxLength": 250
+              },
               "animation": {
                 "$ref": "#/$defs/element-animation"
               },
@@ -5864,7 +6027,9 @@
                 "$ref": "#/$defs/element-locked"
               },
               "mask": {
-                "enum": [
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                "examples": [
                   "rect",
                   "rounded-rect",
                   "prst:snip1Rect",
@@ -6216,6 +6381,13 @@
                   "assetId": {
                     "type": "string"
                   },
+                  "assetIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "uniqueItems": true
+                  },
                   "assetPack": {
                     "type": "string"
                   },
@@ -6230,7 +6402,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -6291,7 +6465,9 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "picture": {
                     "type": "string",
@@ -6302,7 +6478,9 @@
                     "pattern": "^[a-z0-9][a-z0-9-]*\\.(webp|svg|png|jpg)$"
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -6328,6 +6506,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -6341,7 +6523,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -6352,7 +6536,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   },
                   "slot": {
@@ -6490,7 +6678,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -6504,10 +6694,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -6533,6 +6727,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -6546,7 +6744,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -6557,7 +6757,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -6872,7 +7076,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -6886,10 +7092,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -6915,6 +7125,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -6928,7 +7142,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -6939,7 +7155,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -7123,7 +7343,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -7137,10 +7359,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -7166,6 +7392,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -7179,7 +7409,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -7190,7 +7422,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -7374,7 +7610,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -7388,10 +7626,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -7417,6 +7659,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -7430,7 +7676,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -7441,7 +7689,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -7914,7 +8166,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -7928,10 +8182,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -7957,6 +8215,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -7970,7 +8232,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -7981,7 +8245,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -8543,7 +8811,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -8557,10 +8827,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -8586,6 +8860,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -8599,7 +8877,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -8610,7 +8890,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },
@@ -8974,7 +9258,9 @@
                 "minItems": 1
               },
               "placeholder": {
-                "enum": ["title", "subtitle", "body", "body2", "heading", "heading2"]
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                "examples": ["title", "subtitle", "body", "body2", "heading", "heading2"]
               },
               "poster": {
                 "$ref": "#/$defs/element-poster"
@@ -9055,7 +9341,9 @@
                     "uniqueItems": true
                   },
                   "deco": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "ground",
                       "accent",
                       "card",
@@ -9069,10 +9357,14 @@
                     ]
                   },
                   "ornamentKind": {
-                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": ["corner", "divider", "sticker", "edge", "frame"]
                   },
                   "role": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "title",
                       "subtitle",
                       "eyebrow",
@@ -9098,6 +9390,10 @@
                       "role-title",
                       "page-number",
                       "blank",
+                      "tag",
+                      "author",
+                      "lead",
+                      "legal",
                       "picture",
                       "logo",
                       "icon",
@@ -9111,7 +9407,9 @@
                     ]
                   },
                   "section": {
-                    "enum": [
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                    "examples": [
                       "nav",
                       "hero",
                       "features",
@@ -9122,7 +9420,11 @@
                       "faq",
                       "cta",
                       "contact",
-                      "footer"
+                      "footer",
+                      "intro",
+                      "posts",
+                      "article",
+                      "newsletter"
                     ]
                   }
                 },

@@ -66,6 +66,91 @@ Part of [editors.md](../editors.md).
     design › HTML. Pages with auto layout export responsive (flexbox and media queries,
     docs/spec/auto-layout.md); other pages, or every page with **Exact layout** ticked,
     export pixel-accurate (absolute layout, CSS-scaled).
+  - **Astro project** (owner request, 2026-11-27): File › Export design › **Astro project
+    (.zip)**, a website's or app's tile under For developers (command search: "Export as Astro
+    project"), written as `<name>-astro.zip`. It is the website folder re-packaged, not a
+    second renderer: `astroProject` (`packages/artboard/src/export/html/astro.ts`) takes the
+    folder's own files (`htmlFolder`, the files the HTML zip holds, with the stage runtime,
+    live 3D models, fonts and stage stills) and lays them out as an Astro project; the packer
+    loads on use. The zip holds:
+    - `package.json`: `astro` as the only dependency, at an exact version (`ASTRO_VERSION`),
+      and the scripts `dev`, `build` and `preview`; `astro.config.mjs`: static output, pages
+      written as `<slug>.html` and the generated ones as folders (`build.format: 'preserve'`:
+      `about.astro` → `about.html`, `blog/[slug]/index.astro` → `blog/<slug>/`), so the
+      designed pages' relative paths and links work unchanged in `astro dev`, the build and on
+      any static host; `site` is the Website settings address when there is one; HTML and CSS not
+      minified (`compressHTML: false`, `cssMinify: false`: the pages stay as exported), no dev
+      toolbar; `.gitignore`.
+    - `src/pages/<slug>.astro`, one per page file of the folder (`index.astro` for the first
+      page; an app's overview and its `screen-<n>-<name>.astro`): the page's body markup, its
+      own head tags (description, share and icon tags, head scripts) in the layout's `head`
+      slot, its own CSS imported. Each text of the page (a text node that is not blank, outside
+      scripts and styles) is a value of `src/content/<slug>.json`, keyed by its element's role (else its type) and
+      id (`text-<id>`, a second text of one element `text-<id>-2`; texts outside an element
+      `text-1` …; and `title`), so editing one text moves no other key; the page reads it as
+      `{text["text-<id>"]}`: editing the JSON edits the site.
+      Inline formatting splits a text into several values.
+    - `src/layouts/Base.astro`: the shared head (charset, viewport, title, the fonts' link)
+      and imports of `src/styles/tokens.css` and `src/styles/site.css`; `src/styles/<slug>.css`
+      each page's own CSS. Their `url()`s point at `public/` from the root (`/assets/…`).
+    - `public/`: everything else of the folder at its own path: `assets/` (pictures, media,
+      GLB models, stage stills), `fonts/` (the embedded WOFF2 fonts, their licences and
+      `fonts.css`), `sounds/`, the share picture and favicon, and the scripts in `js/` (the
+      pages' runtime `site.js`, the stage runtimes, the 3D viewer) unchanged, each loaded by
+      `<script is:inline src>` as the folder loads it; every script and style of a page is
+      `is:inline`, so Astro neither bundles nor scopes them.
+    - `README.md`: how to run it (`npm install`, `npm run dev`, `npm run build`), deploying
+      `dist/` to static hosting, where to edit texts (`src/content/`) and pictures
+      (`public/assets/`), and that the content is the user's own; the folder's own README (the
+      design's pages, colours and fonts) beside it as `DESIGN.md`.
+    - The built pages make no request the website folder does not make (embeds as there).
+    - **Standard pages** (Phase 7 of the semantic websites work; `astro-blog.ts`), when
+      Article & text pages or List pages is on or the website has posts (`postsOf`; drafts and
+      the editor's generated previews are left out of the folder first):
+      - the posts are a content collection: `src/content.config.ts` (`posts`, a `glob` loader
+        over `src/content/posts`; title, date, author, category, tags, excerpt, lead, image,
+        imageAlt, draft) and `src/content/posts/<slug>.md`, one per post page, its metadata as
+        front matter and its article band as Markdown by role (heading `##`, subtitle `###`,
+        body paragraphs with bold, italic and links, list items, quote and attribution `>`,
+        pictures from `public/assets/`, caption in italics; the header and footer bands and
+        the metadata left out). A post page is no designed page of the project: links to it
+        point at `/blog/<slug>/`;
+      - one URL scheme: posts at `blog/<slug>/` (the HTML export's own paths from `pageSlugs`), the post list at `blog/` and
+        `blog/2/` … (10 a page), `category/<slug>/`, `tag/<slug>/` and `rss.xml` with List
+        pages on or posts, each category's and tag's address the HTML export's (`taxonomySlugs`,
+        written into `blog.json`; a name added later takes its slug); `404.html` with Article &
+        text pages on, unless a designed page has the role `not-found` (that page is the 404). A designed page whose
+        file a route takes (`blog`, `category`, `tag`, `404`) is `<name>-page`, as in the HTML export;
+      - `src/components/SiteHeader.astro` and `SiteFooter.astro`: the home page's header band
+        (`section: 'nav'`) and last footer band, each exported as a page of its own through
+        the same HTML export (`withBands`, `astro-bands.ts`; no second renderer) and written as
+        a component with its own CSS; the header keeps its runtime (the menu), the footer runs
+        none and keeps the colour scheme toggle. The generated pages show them around the
+        article; a home page without auto layout gives none, and the pages show a small header
+        (the site's title and the blog link). The designed pages keep their own bands;
+      - when the site has two colour schemes, the article's colours in the other one come
+        from the same article layout of the pages as that scheme draws them
+        (`otherSchemeCss`), under the export's scheme selectors (system setting or the
+        toggle's `data-theme`); a site with one scheme gets none;
+      - `src/layouts/Article.astro` (the shared Base, the header and footer, the feed link) and `src/styles/article.css`, written only from
+        `articleLayout(roleStyles(doc), width)` (`articleCss`): the generated pages and the
+        editor's cannot drift; `src/components/PostList.astro`, `src/lib/blog.ts` and
+        `src/content/blog.json` (the generated pages' texts in the site's language,
+        `standardStrings`); the feed is written by hand, no package besides `astro`.
+        Acceptance (`packages/artboard/src/export/html/astro-blog.test.ts`): `a website's posts
+are Markdown in the posts collection, with their metadata as front matter`, `the list, category
+and tag pages and the feed come with List pages or posts, the 404 with Article & text pages`,
+        `the article's CSS is articleLayout(roleStyles(doc)) and nothing of its own`, `a designed page
+named like a route gets "-page" and links to a post point at blog/<slug>/`, `the generated
+pages show the home page's header and footer bands as SiteHeader and SiteFooter`, `the article
+follows the site's other colour scheme only when the site has two`, `a post's address in the
+Astro project is the HTML export's`, `a designed page not found is the Astro project's 404`.
+        Acceptance (`packages/artboard/src/export/html/astro.test.ts`): `an Astro project has
+package.json with astro pinned, a static config, a layout and a page per page file`, `a page's
+texts move to its content JSON and the page reads them`, `scripts and styles stay inline files
+in public and CSS urls point at public`, `assets, fonts and the stage runtime move to public
+unchanged`; E2E (`e2e/web/export-astro.spec.ts`, Chromium): `a stage website exports as an
+Astro project`, `a plain website exports as an Astro project`.
   - **Website and app exports never use JavaScript for layout or scaling** (owner
     decision, 2026-10-22). The page's scale is CSS, right from the first paint, so a page
     never shows at its designed size and then jumps: the body is an inline-size container
@@ -237,7 +322,12 @@ ground colour exports one link that carries both, with no SVG`.
     (`exportHtmlFiles`, the function the zip is made from; no second renderer). Each page
     is turned into one self-contained document (`presentedExport`,
     `packages/artboard/src/export/html/present.ts`): its stylesheets inline, its
-    pictures, clips and font files as data URLs, its scripts as they are. A file of
+    pictures, clips and font files as data URLs, its scripts inline. The pages are the
+    export's as the website plays them (`playedHtmlFiles`): with a stage's data and runtime
+    ([slides-stage.md](../slides-stage.md), 5), its runtime from `js/stage-<kind>.js` inline
+    and the files its data names (the stills) as data (owner report, 2026-11-27: the stage
+    sites showed no backdrop and no motion); an interactive 3D model turns, its GLB a data
+    URL however big, which the viewer reads in memory ([scene3d-embed.md](../scene3d-embed.md)). A file of
     64 KB or more (a clip, a large picture) is not inlined: the page names it by a token
     (`gladoffice-file:<n>:`) and goes to the frame with the file as a `Blob`
     (`PresentedExport.files`); the frame makes a `blob:` URL of its own for each token
@@ -254,12 +344,26 @@ ground colour exports one link that carries both, with no SVG`.
     our own static page, the content origin's `present` page
     (`apps/web/usercontent/present.html`; [architecture.md](../architecture.md), Outside
     content), which receives each page by `postMessage` from the editor alone, turns its
-    inline scripts into `blob:` scripts and writes it. A `srcdoc` or `blob:` frame cannot be
+    inline scripts into `blob:` scripts (a module stays a module; a data script, such as a
+    stage's `application/json`, stays as it is) and writes it. A `srcdoc` or `blob:` frame cannot be
     used: it inherits the app's CSP, which forbids inline scripts, and the export's pages
     need theirs. The page has its own CSP (`apps/web/config/usercontent.ts`): `default-src
 'none'`, scripts only its own bootstrap (by hash) and `blob:`, styles inline, pictures,
     clips and fonts only `data:` and `blob:`, no connections, no forms, framed only by the
     app, `sandbox allow-scripts`.
+  - **Reveal** (owner report and decision, 2026-11-27: white, then elements popping in and
+    jumping). The wait spinner stays until the page is complete, and the page then shows at
+    once, as it will stay: the frame is transparent until its page has loaded (scripts,
+    pictures), its fonts are ready (no text paints in a fallback font that is seen) and the
+    pictures in view are decoded (at most 4 s); then the frame dispatches
+    `gladoffice-present-shown` in the page and tells the editor, which shows it. The first
+    view's designed entrances play from that moment (`data-present` on the page: the
+    runtime holds its first check until the event, motion.md 6.1), starting from their
+    hidden start state; everything else is drawn and does not shift. Below the fold the
+    scroll reveals play as they scroll in. Acceptance (Chromium
+    `e2e/web/web-present.spec.ts`): `a presented website shows its first view complete at
+once and nothing shifts after it shows`, `a presented website's stage is drawn and moves
+with the scroll` (strip, road, model).
   - **Links.** A link to another page of the site opens that page in the frame, from its
     top, or at the element it names; a link to an element of the same page scrolls there
     (docs/spec/motion/build-batches.md, 9.11, In-page links). A web, mail or phone link opens in a new tab, as in the export and the slide show
@@ -528,7 +632,7 @@ only`, `a click on a picture sets its focal point`; (`preview.test.ts`)
 preset's at the document's width`, `a switch button keeps the zoom`, `an app offers its phone
 sizes and a tablet, whose override starts at 600 px`, `is offered for websites and apps
 only`; (`WidthSwitch.test.ts`) `the size fields apply a typed width and height, clamped`,
-`Escape restores the size fields`; (`page-actions.test.ts`) `the height handle drags, steps,
+  `Escape restores the size fields`; (`page-actions.test.ts`) `the height handle drags, steps,
 clamps and goes back to the design height`, `the height handle sits left of the frame at the
 viewport's bottom edge`; E2E (`e2e/web/responsive-editor.spec.ts`, one browser): `the width switch previews
 a website at tablet and phone` (with the burger opening its menu), `the width switch keeps the
@@ -566,13 +670,16 @@ documents, and its dialog and the share picture's renderer load only when used.
   password, query or fragment, kept as its origin and path ending in one slash
   (`https://example.com` → `https://example.com/`; a folder such as
   `https://example.com/bakery/` is allowed). Spaces are collapsed; a malformed field is
-  dropped when the file opens; no keywords or analytics.
+  dropped when the file opens; no keywords or analytics. `standardPages` holds the two
+  switches of Standard pages (below): `{article?: true, lists?: true}`, absent: both off.
 - **File › Website settings…** (website documents only) opens a dialog with Site title (the
   document's name as its placeholder), Site address (refused with a note under the field
   when it is not one), Description, Share picture (First page, or a picture
   chosen from a file or the selected picture element, with Remove), Favicon (a file, with
-  Remove) and Language (Automatic, then the interface languages by name). Save is one undo
-  step; Cancel and Esc leave the document as it was.
+  Remove), Language (Automatic, then the interface languages by name) and Standard pages
+  (owner decision, 2026-11-27): the two switches Article & text pages and List pages (blog,
+  categories, tags), both off for a new document. Save is one undo step; Cancel and Esc leave
+  the document as it was.
 - **Export:** every page of a website's HTML export writes `<title>` as "<page> – <site
   title>" (the site title alone where the page has no name or the same one), `<html
 lang>` (and `dir` from it), `<meta name="description">`, `og:type` `website`,
@@ -586,8 +693,8 @@ rel="canonical">` with its own absolute address (the home page: the site address
   picture is the first shown page's top at 1200 × 630 as a JPEG, drawn when the site is
   exported (not when presented); where it cannot be drawn there is no `og:image`. Decks,
   designs, apps and videos export none of these tags.
-- **Agent:** `setSiteSettings {title?, description?, shareImage?, favicon?, lang?, url?}`
-  (the document group; pictures as `setImageFill` takes them: a data URL or an image
+- **Agent:** `setSiteSettings {title?, description?, shareImage?, favicon?, lang?, url?,
+standardPages?}` (the document group; pictures as `setImageFill` takes them: a data URL or an image
   element's picture; null clears a field; a language that is not a tag, or an address that
   is not one, is refused). It is taken on any
   document; only a website's export writes it.
@@ -629,3 +736,255 @@ there is no default service and no built-in endpoint of anyone else. Part of Web
 http or mailto: address` (with the CSP each one gives), `the exported forms send to the address set in the site
 settings`, `without an address the exported forms send nothing`; E2E
   `e2e/web/design-site-forms.spec.ts` (`Website settings set where the forms send`).
+
+## Standard pages
+
+Owner decisions, 2026-11-27 (Alpha): every website template can produce a fixed set of
+standard pages, unified in layout. Vocabulary, fields and the validator are in
+[../template-semantics.md](../template-semantics.md) (Semantic websites); the exported markup
+is in Semantic HTML export, below.
+
+### The standard page set
+
+| Page                                   | Source                                                                              | Every template can produce it                          |
+| -------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Home                                   | designed (`home`)                                                                   | yes, its first page                                    |
+| About, Services, Events, Work, Contact | designed, as the template has them                                                  | only the ones it has (3–4 per template); not generated |
+| Article & text page                    | the template's `article` page, else generated (Article & text page, below)          | yes, when the switch is on                             |
+| Post list, Category, Tag               | the template's `archive` page, else generated (List, category and tag pages, below) | yes, when the switch is on                             |
+| 404                                    | the text page layout with a fixed, translated message and a link home               | yes, with Article & text pages                         |
+| Search                                 | not planned: a static site has no search without a script or a service              | no                                                     |
+
+Two standard page types:
+
+- **Article & text page** (`article`): one type, one shared layout, one switch. A _post_ (a
+  page with `post` metadata) shows its date, author, category, tags and previous and next
+  links and belongs to the post collection; a _text page_ (About us, Imprint, Privacy, Terms, 404) is the same layout without that metadata.
+- **List pages** (`archive`): the post list (paged) and one view per category and per tag. A
+  taxonomy page is the list page filtered and titled ("Category: Workshops"). No other
+  taxonomy (author, year) and no search page.
+
+Generated pages take from the template: the header and footer bands of the home page (with
+the active state on no link), the page background and colour scheme of the first inner page,
+and the role styles (Role styles, below).
+
+### Switches, generated pages and conversion
+
+- **Off by default.** Many users want a landing page only. The document option
+  `site.standardPages` turns each type on: **Article & text pages** and **List pages (blog,
+  categories, tags)**, both off for a new document. A template's own `article` or `archive`
+  page is an ordinary page and shows regardless of the switches.
+- **Template-defined wins.** A template with a page of role `article` (or `archive`, or
+  `not-found`) uses that page's design for every page of that type; nothing is generated for
+  it. A `not-found` page is exported as `404.html` whatever the switches. Otherwise the
+  editor generates the page from rules (below).
+- **Shown in the editor, generated.** A standard page that is on appears in the Pages list
+  marked **Auto-generated**; it is drawn from the template's design and sample content and
+  cannot be edited in place. **Convert to ordinary page** turns it into a normal page (role
+  `article` or `archive`), which the user then edits; from then on it is the template-defined
+  page of its type and wins over generation.
+- **Taxonomy pages follow the same rule.** They only have real content where there are
+  posts, so in the editor they are a design preview with sample posts; the Astro project
+  export generates the real list, category and tag pages from the user's posts; the static
+  HTML export writes list and taxonomy pages only when List pages is on **and** the document
+  has posts.
+- **No Blog link in the designed header.** When List pages is on, the footer's links of the
+  generated pages include a link to the list page; the designed header is not changed (the
+  user adds a header link if they want one).
+- **Exports include only the pages that are on** (Semantic HTML export, below).
+
+### The Pages panel and File menu
+
+- **File › Website settings** has the two switches (Website settings, above).
+- **Pages panel:** a **Standard pages** block at the bottom mirrors the two switches, listing
+  Article & text pages and List pages with a toggle each. Pages that are on appear in the list
+  marked Auto-generated, with Convert to ordinary page. **New article** is in the Pages panel's
+  add menu (Posts, below).
+- **No role editing in Alpha** except **Alt text** on a selected picture and the post fields
+  (date, author, category, tags, excerpt, draft) on a post page (template-semantics.md,
+  Semantic websites, How roles are set).
+- **Agent:** `setSiteSettings {standardPages: {article?, lists?}}` (Website settings, above).
+
+### Role styles
+
+`roleStyles(doc)` (`packages/artboard/src/site/role-styles.ts`) reads the template once and
+returns:
+
+```ts
+{
+  text: { [textRole]: { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing,
+                        color, italic, textTransform?, tablet?, phone? } },
+  button?: { fill, radius, paddingX, paddingY, borderColor?, borderWidth? },
+  picture?: { radius, borderColor?, borderWidth?, shadow? },
+  background,
+  section: { padding, gap },
+}
+```
+
+- Each role is read from the first inner page, else the later pages, home last; the most
+  common value wins. `tablet` and `phone` are the font sizes at those breakpoints. `button` is
+  the ground of a frame holding a `cta`; for `tag` the chip is a `label` on a ground, else the
+  secondary button; `picture` is the frame of a `picture`; `section` is a band's padding and
+  gap.
+- The dark scheme is read by passing the page converted with `pageInScheme`.
+- One pure function, used by the generators below and by the Astro prose CSS (Astro project:
+  standard pages), so the two never drift.
+
+### Article & text page
+
+An auto-layout page: the header band (copied from home), an `article` band (eyebrow =
+category, `title`, a meta line with `date` and `author`, the lead picture with the template's
+picture treatment), a body column (680–760 px, about 70 characters at the body size,
+centred) with sample `heading`, `body`, `list`, `quote` and a captioned `figure`, a tag row,
+previous and next links, and the footer band. A text page hides the meta, the tags and the
+previous and next links. The sample text is a fixed set of strings in the document's language
+(translated as UI strings); the generic "Lorem" is not used.
+
+### List, category and tag pages
+
+The header, a title band ("Journal" or the category or tag name, in the title style), a row
+of category chips, a `posts` collection, pagination links and the footer. The card design is
+taken from the template when it has a collection whose items hold a picture and a heading (the
+donor: the one with the most such items, preferring ones with a `date`), else built from the
+role styles. Sample posts: three, with the template's own pictures.
+
+### Posts
+
+A post is an `article` page with `post` metadata `{date, author?, category?, tags?, excerpt?,
+draft?}`, made by **New article** (Pages panel add menu): an ordinary page with the article layout and
+its sample content to replace, dated today. The post collection is
+`postsOf(doc)` (`packages/artboard/src/site/posts.ts`): every page with `post`, drafts left
+out, newest first; categories and tags are those its posts name (`taxonomiesOf`).
+
+### Acceptance
+
+`standard pages are off by default and on per switch`, `a template's own article page wins
+over the generated one`, `convert to ordinary page keeps the generated look and makes it
+editable`, `list and taxonomy pages are exported only with posts`, `the footer of a generated
+page links to the list page when List pages is on`, `the post collection is the article pages
+with post metadata, newest first, no drafts` (`packages/artboard/src/site/role-styles.test.ts`),
+`reads each role from the first inner page, the most common value winning` (the same file).
+
+### In the editor and the export
+
+- **How generated pages are made** (`site/generate.ts`, loaded only when a switch is on, a
+  post is written or New article is used): an auto-layout page of the document's width built
+  from `roleStyles(doc)` and `articleLayout(styles, width)` (`site/article-layout.ts`: the
+  body column, the spacing, which role style each part takes, with fallbacks). The Astro
+  export's prose CSS reads the same `articleLayout`. The sample texts are UI strings in the
+  document's language (`site/standard-strings.ts`, `textIn`). The editor shows **Article** (a
+  sample post), **Page not found** (while Article & text pages is on) and **Blog** (the list
+  design; category and tag pages are the same design, so only Blog is shown).
+- **In memory only.** A generated page carries the in-memory field `generated` (its path:
+  `article`, `404`, `blog`; in the export also `blog/2`, `category/<slug>`, `tag/<slug>`) and
+  a plain id; `.glad` files never hold one (the document as saved, `documentNow`, leaves them out) and opening a file
+  makes them again from its switches. They are made again, without an undo step, when the
+  document opens, when a switch changes (inside that step) and when one is shown, so they
+  follow the template's header, footer and styles. They always come after the designed pages.
+- **Read-only.** An edit that would change only a generated page is refused, with a toast
+  "Auto-generated page" and the action **Convert to ordinary page**; a change to the whole
+  document (a colour scheme, a style) leaves them as they are and they follow it when made
+  again. Their thumbnails have no Duplicate or Delete and are not dragged; their context menu
+  holds only Convert to ordinary page.
+- **Convert to ordinary page** is one undo step: the page keeps its look, gets an ordinary id
+  (its elements keep theirs) and role `article` (a converted Article is a post with its sample
+  metadata), `archive` or `not-found` (a converted Page not found, which the export writes as
+  `404.html`).
+- **New article** (the pages bar's add menu of a website, beside Add page): adds an ordinary
+  post page with the article layout, dated today, after the current page, and shows it; one
+  undo step; it works whether the switch is on or off.
+- **Post details** (the context menu of an `article` page): Date, Author, Category, Tags
+  (comma separated) and Draft; Save is one undo step and rewrites the page's category, date,
+  author and tag texts (the article band's `eyebrow`, `date`, `author` and `tag` roles; one chip
+  per tag).
+- **Exports.** PNG, PDF, PPTX, SVG and `.glad` leave generated pages out. The website HTML
+  export and Present (`exportedSite`, `site/standard-export.ts`) write, besides the designed
+  pages: with Article & text pages on, `404.html`; with List pages on **and** at least one post
+  (drafts left out of the export entirely), `blog/index.html` (ten posts a page, then
+  `blog/2/index.html`…), `category/<slug>/index.html` and `tag/<slug>/index.html` for every
+  category and tag the posts name. The sample Article is never exported. In every exported
+  post the category, date, author and tags
+  (linked to their tag pages when those are written) follow its `post`, and previous/next (the
+  first and the last `nav` text of the article band) link the older and newer posts, hidden at
+  the ends. When List pages is on, the footer of every generated page gets a link to the list
+  page (the designed header is not changed).
+  Posts use `blog/<slug>/index.html`; a slug of digits only gets `post-` (`blog/post-2/`), since
+  `blog/2/` is the list's second page (`postSlug`, the same rule in the Astro project). Home uses `index.html` and other designed pages use
+  `<slug>.html`, with `blog-page.html`, `category-page.html`, `tag-page.html` and `404-page.html`
+  for the reserved names. A page in a folder names its links, pictures, fonts, stylesheets and
+  scripts relative to its folder (`../`), and its canonical address is the folder
+  (`blog/my-post/`).
+- **Acceptance** (`site/standard.test.ts`): `standard pages are off by default and on per
+switch`, `a template's own article page wins over the generated one`, `generated pages never
+reach a .glad file and come back from the switches`, `an edit of a generated page is
+refused`, `convert to ordinary page keeps the generated look and makes it editable`, `new
+article adds a post dated today`; (`site/generate.test.ts`) `the article page copies the home
+header and footer and takes the role styles`, `the article body column follows
+articleLayout`, `the list page shows three sample posts in the template's card design`, `the
+footer of a generated page links to the list page when List pages is on`;
+  (`site/standard-export.test.ts`) `list and taxonomy pages are exported only with posts`,
+  `the sample article is never exported`, `a 404 page is exported with Article & text pages`,
+  `an exported post's previous and next follow the collection`; (`site/settings.test.ts`) `a post
+is an Open Graph article with its publication day`; E2E
+  `e2e/web/site-standard-pages.spec.ts` (Chromium): `standard pages are off by default and
+turning them on shows Auto-generated pages`, `convert to ordinary page makes a generated page
+editable`, `a template's own article page wins over the generated one`, `the export holds only
+the standard pages that are on`.
+
+## Semantic HTML export
+
+A website's HTML export is semantic (owner decision, 2026-11-27, Alpha): landmarks, one
+`h1`, heading levels, lists, figures, button and link roles, alt text and BEM class names, by
+retagging the rendered page without moving a box. The mapping of every role to its tag and
+class, the heading rules, alt text and the fallback for a document without roles are in
+[../template-semantics.md](../template-semantics.md) (Semantic websites, Export mapping). It
+runs after Semantic boxes and links, on every page of a website, flow and exact layout. Apps
+(`kind: app`) get the same later, not now.
+
+- **Standard pages in the HTML export (zip).** The pages that are on are written: each post
+  as `blog/<slug>/index.html`; list, category and tag pages only when List pages is on and the
+  document has posts (`blog/index.html`, `blog/2/index.html`, `category/<slug>/index.html`,
+  `tag/<slug>/index.html`); a `404.html` when Article & text pages is on or the document has a
+  `not-found` page (that page, else the generated one; only one 404).
+  With the switch on and no posts, the generated sample article is not exported (owner
+  decision, 2026-11-27); a text page the user converted is an ordinary page and is exported.
+- **Head.** Posts get `og:type` `article` and `article:published_time`; text pages as today.
+- **Missing alt text.** The export dialog lists the pictures without alt text as a notice,
+  never blocking.
+- **Compatibility.**
+  - Semantic boxes and links run first and stay as they are; the semantic pass reads their
+    result (a button `<a>` gets `button` classes, a stretched-link card `li` / `article` keeps
+    its `data-gl-card`).
+  - Responsive flow: no box changes, so the breakpoint CSS, menus, accordions, swipe rows and
+    the sticky call to action are untouched; the reset covers the new tags.
+  - Continuous stage: the stops are the page's `section` groups top to bottom
+    (slides-stage.md, 1). The labelling pass adds `section` groups on pages that had none, so
+    it keeps a stage page's stop list (it maps old stop ids to the new band ids, or skips that
+    page). Generated pages carry no stage.
+  - Keeping content: matching bands by kind (template-semantics.md, Keeping content,
+    Sections) becomes possible; a follow-up, not part of this work.
+  - Generate semantic code (AI) keeps working; its description gains roles and kinds.
+  - Translations: retagging does not touch text; `alt` joins the translated strings.
+
+### Astro project: standard pages
+
+The Astro project export (a zip of a ready-to-build Astro project; fonts and pictures are
+files in it, so it makes no third-party request, and it needs only `astro`: we add no other
+dependency) writes the following for the standard pages. Its pages use the semantic markup
+above.
+
+- `src/content.config.ts` with a `posts` collection (title, date, author, category, tags,
+  excerpt, image, draft) and `src/content/posts/*.md`, one per post page: its title and meta
+  go to front matter, its body to Markdown by role (heading → `##` / `###`, body → paragraphs,
+  list → list, quote → `>`, figure → image with caption, run links → links).
+- `src/pages/blog/[...page].astro` (paginated), `blog/[slug].astro`,
+  `category/[category].astro`, `tag/[tag].astro`, `404.astro` (when Article & text pages is
+  on) and `rss.xml.ts`, written by hand, with no `@astrojs/rss`.
+- The article layout's prose CSS comes from `roleStyles` (`.article__body h2`, `p`, `ul`,
+  `blockquote`, `figure`), since Markdown has no element ids.
+- **Taxonomy pages** are generated when List pages is on or the document has posts: the Astro
+  project may generate real list, category and tag pages from posts in either case. With
+  neither, the project has the designed pages, the 404 and the layout ready for posts, but no
+  list pages.
+- Acceptance: `the Astro project builds and its post page matches the article layout` (the
+  build runs in CI with `astro` as a dev dependency of the test only).

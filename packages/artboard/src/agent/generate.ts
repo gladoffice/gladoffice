@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { fitScriptFonts } from './script-fonts'
+import { OpError } from '@gladoffice/platform/op-catalog'
+import { resolveKind } from '../export/html/kind'
 import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
 import { clearRunStyles } from '../text/runs'
 import { createPage } from '../utils/factory'
-import { newElementOf } from './design-ops'
+import { newElementOf } from './design-element-fields'
+import { pageSemantics, setPageSemantics } from './design-page-fields'
 import {
   designPalette,
   extendedPalette,
@@ -38,11 +41,13 @@ export const GENERATED_DESIGN_SCHEMA = {
         properties: {
           background: { type: 'string', description: 'a CSS color' },
           name: { type: 'string' },
+          role: { type: 'string' },
+          post: { type: 'object', description: 'website post metadata, as in setPage' },
           notes: { type: 'string', description: 'speaker notes of a slide' },
           elements: {
             type: 'array',
             description:
-              'text, shape, image or line elements: {type, x, y, width, height, …fields}; unset fields take the editor defaults',
+              '{type, x, y, width, height, …fields}; groups take children in group coordinates',
             items: { type: 'object' },
           },
         },
@@ -65,54 +70,56 @@ type BuiltDesign =
 const plainObject = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value)
 
-/**
- * The document a generated description makes, built with the editor's factory and
- * checked with the template validator. Images are placeholders; groups, ids and
- * unknown element types are not accepted. Schema errors reject the whole design.
- */
 /** an id a model may give its element: a short name of letters, digits, - and _ */
 const OWN_ID = /^[A-Za-z][\w-]{0,63}$/
 
+/** Build a generated description with the op schemas and check it with the template validator. */
 export function buildDesign(current: ArtboardDocument, input: unknown): BuiltDesign {
   if (!plainObject(input) || !Array.isArray(input.pages) || !input.pages.length)
     return { ok: false, errors: ['document.pages must be a non-empty array'] }
   if (input.pages.length > MAX_PAGES)
     return { ok: false, errors: [`a design has at most ${MAX_PAGES} pages`] }
   const errors: string[] = []
+  const kind = resolveKind(current)
   const deck = current.kind === 'deck'
   const size = (value: unknown, fallback: number) =>
     !deck && typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : fallback
   let count = 0
   const ids = new Set<string>()
+  const prepareElement = ({ id, src: _src, ...fields }: Record<string, unknown>) => {
+    count++
+    // Images start as placeholders. Usable, unique ids stay for the model's later edits.
+    if (typeof id === 'string' && OWN_ID.test(id) && !ids.has(id)) {
+      ids.add(id)
+      return { ...fields, id }
+    }
+    return fields
+  }
   const pages: Page[] = input.pages.map((raw, index) => {
     const spec = plainObject(raw) ? raw : {}
     const page = createPage(typeof spec.background === 'string' ? spec.background : '#ffffff')
     if (typeof spec.name === 'string' && spec.name.trim()) page.name = spec.name.trim()
     if (deck && typeof spec.notes === 'string' && spec.notes) page.notes = spec.notes
+    const semantics = pageSemantics.safeParse(spec)
+    if (semantics.success) {
+      try {
+        setPageSemantics(page, kind, semantics.data)
+      } catch (error) {
+        if (!(error instanceof OpError)) throw error
+        errors.push(`page ${index}: ${error.message}`)
+      }
+    } else {
+      const issue = semantics.error.issues[0]!
+      errors.push(`page ${index} ${issue.path.join('.')}: ${issue.message}`)
+    }
     const elements = Array.isArray(spec.elements) ? spec.elements : []
-    count += elements.length
     page.elements = elements.flatMap((value, k): CanvasElement[] => {
       const where = `page ${index} element ${k}`
-      if (!plainObject(value)) {
-        errors.push(`${where}: must be an object`)
-        return []
-      }
-      // images are placeholders until the user supplies a picture
-      const { type, id, src: _src, ...fields } = value
-      if (typeof type !== 'string' || !['text', 'shape', 'image', 'line'].includes(type)) {
-        errors.push(`${where}: type must be text, shape, image or line`)
-        return []
-      }
-      // the fields design_apply's addElement takes, checked the same way
-      const el = newElementOf(JSON.parse(JSON.stringify({ type, ...fields })))
+      const el = newElementOf(value, prepareElement)
       if (typeof el === 'string') {
         errors.push(`${where}: ${el}`)
         return []
       }
-      // the model's own id stays when usable and unique, so its later edits find the
-      // element by the name it chose; otherwise the editor's id
-      if (typeof id === 'string' && OWN_ID.test(id) && !ids.has(id)) el.id = id
-      ids.add(el.id)
       return [el]
     })
     return page

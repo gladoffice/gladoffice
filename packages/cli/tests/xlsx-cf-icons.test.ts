@@ -17,7 +17,7 @@ it('sheet apply writes icon sets and scale thresholds that survive a later batch
   const file = await book(tempDir(), [['n'], [1], [5], [9]])
   const result = await apply(file, [
     {
-      op: 'add_conditional_format',
+      op: 'addConditionalFormat',
       sheet: 'table',
       range: 'A2:A4',
       rule: {
@@ -31,7 +31,7 @@ it('sheet apply writes icon sets and scale thresholds that survive a later batch
       },
     },
     {
-      op: 'add_conditional_format',
+      op: 'addConditionalFormat',
       sheet: 'table',
       range: 'A2:A4',
       rule: {
@@ -45,7 +45,7 @@ it('sheet apply writes icon sets and scale thresholds that survive a later batch
       },
     },
     {
-      op: 'add_conditional_format',
+      op: 'addConditionalFormat',
       sheet: 'table',
       range: 'A2:A4',
       rule: { kind: 'dataBar', min: { type: 'percentile', value: 10 }, max: { type: 'max' } },
@@ -61,7 +61,7 @@ it('sheet apply writes icon sets and scale thresholds that survive a later batch
   for (const xml of expected) expect(await part(file, 'xl/worksheets/sheet1.xml')).toContain(xml)
 
   expect(
-    (await apply(file, [{ op: 'set_cell', sheet: 'table', address: 'B1', value: 'x' }])).code,
+    (await apply(file, [{ op: 'setCell', sheet: 'table', address: 'B1', value: 'x' }])).code,
   ).toBe(0)
   const after = await part(file, 'xl/worksheets/sheet1.xml')
   for (const xml of expected) expect(after).toContain(xml)
@@ -76,7 +76,7 @@ it('sheet apply refuses an icon set with the wrong number of thresholds', async 
   const file = await book(tempDir(), [['n'], [1]])
   const result = await apply(file, [
     {
-      op: 'add_conditional_format',
+      op: 'addConditionalFormat',
       sheet: 'table',
       range: 'A2:A2',
       rule: { kind: 'iconSet', icons: '4Arrows', thresholds: [{ type: 'num', value: 1 }] },

@@ -23,7 +23,7 @@
     },
     {
       "label": "Version",
-      "value": "Schéma 1"
+      "value": "Schéma 1, version mineure 0. Un fichier créé avec une version mineure plus récente s’ouvre en lecture seule"
     },
     {
       "label": "Spécification",
@@ -59,7 +59,8 @@
       "h2": "Conserver le document dans git",
       "paragraphs": [
         "Dans Enregistrer sous, choisissez **Document GladOffice (.gladdoc)**. Pour conserver le document dans un dossier dont git suit chaque fichier, choisissez **Dossier de document GladOffice (.gladdoc)** dans Chrome, Edge ou l’application de bureau. Les enregistrements suivants n’écrivent que les fichiers modifiés et ne touchent jamais à `.git`.",
-        "La fusion ne nécessite que git. Si deux modifications portent sur la même ligne, git signale un conflit dans le fichier texte, comme dans du code. Corrigez les lignes concernées pour pouvoir rouvrir le document."
+        "La fusion ne nécessite que git. Si deux modifications portent sur la même ligne, git signale un conflit dans le fichier texte, comme dans du code. Corrigez les lignes concernées pour pouvoir rouvrir le document.",
+        "Le nom du dossier n’est pas enregistré dans le dossier lui-même. Vous pouvez donc le renommer sans modifier aucun fichier. Une ligne dans `.gitattributes` conserve les fins de ligne LF dans les fichiers texte sur toutes les machines. Le dossier s’ouvre même si Windows a converti ces fins de ligne en CRLF."
       ]
     }
   ],
@@ -70,20 +71,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Conserve tout",
-      "S’ouvre dans",
-      "Idéal pour"
-    ],
+    "columns": ["Format", "Conserve tout", "S’ouvre dans", "Idéal pour"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "Oui",
-          "GladOffice",
-          "Un document suivi dans git"
-        ]
+        "cells": ["Oui", "GladOffice", "Un document suivi dans git"]
       },
       {
         "label": "DOCX",
@@ -113,10 +105,5 @@
       "a": "Non. Pour fusionner les fichiers `.gladdoc`, git n’a besoin d’aucun pilote de fusion supplémentaire."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

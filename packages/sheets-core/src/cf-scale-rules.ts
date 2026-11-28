@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-/// Color scales, data bars and icon sets of `add_conditional_format` as the conditional-format
+/// Color scales, data bars and icon sets of `addConditionalFormat` as the conditional-format
 /// rule model the editor installs and the gateway saves (docs/spec/sheets-agent.md, Icon sets
 /// and thresholds). One builder for the CLI's wire rule, the dock's op and the file reader's
 /// icon order, so the three agree with the save path.

@@ -428,7 +428,7 @@ state. Nothing hides again. Reduced motion, print and no JavaScript show everyth
 small button (two bars, bottom right, keyboard reachable) labelled with the existing
 `Pause` string in the document's language (the export loads that dictionary), pressed
 while paused; it pauses and resumes every loop and is remembered per site
-(`localStorage['gladoffice-motion-paused']`, ignored where storage is blocked).
+(`localStorage['gladoffice.export.motionPaused']`, ignored where storage is blocked).
 
 **Not built** (TODO.md): the Animate panel's labels for all of these (translations),
 `stamp`'s ink texture and page shake, `route-draw`'s `speed` and an element as follower,

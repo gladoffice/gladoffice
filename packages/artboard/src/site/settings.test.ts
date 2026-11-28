@@ -152,4 +152,17 @@ describe('website settings', () => {
     const page = buildHtmlFiles(design, 'design').get('index.html') as string
     expect(page).not.toContain('og:title')
   })
+
+  it('a post is an Open Graph article with its publication day', () => {
+    const d = site()
+    d.pages[1]!.role = 'article'
+    d.pages[1]!.post = { date: '2026-11-20' }
+    const files = buildHtmlFiles(d, 'site')
+    const post = files.get('blog/menu/index.html') as string
+    expect(post).toContain('<meta property="og:type" content="article">')
+    expect(post).toContain('<meta property="article:published_time" content="2026-11-20">')
+    const home = files.get('index.html') as string
+    expect(home).toContain('<meta property="og:type" content="website">')
+    expect(home).not.toContain('article:published_time')
+  })
 })

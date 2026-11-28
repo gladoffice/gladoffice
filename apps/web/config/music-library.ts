@@ -1,6 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import {
+  chmodSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { join, resolve } from 'node:path'
+import {
+  readLibraryIndex,
+  writeLibraryIndex,
+} from '../../../tools/svg-assets/lib/library-index.mjs'
 
 /**
  * Where a build writes the music library (docs/spec/music-library.md, Served files): with
@@ -43,17 +56,28 @@ export function writeSvgSamples(samplesFolder: string, outDir: string): number {
 }
 
 /**
- * The SVG asset library (`apps/svg/library`, the `svg-library` pack), copied as it is into
+ * The SVG asset library (`apps/svg/library`, the `svg-library` pack), copied into
  * `outDir`, the template files' `svg/library/` folder, after the samples
  * (docs/spec/svg-asset-library.md, 14); nothing while the pack is not fetched. Returns the
- * number of files.
+ * number of files. A legacy pack's index is written in the current format.
  */
 export function writeSvgLibrary(libraryFolder: string, outDir: string): number {
   if (!existsSync(libraryFolder) || !readdirSync(libraryFolder).length) {
     rmSync(outDir, { recursive: true, force: true })
     return 0
   }
-  return writeMusicLibrary(libraryFolder, outDir)
+  const count = writeMusicLibrary(libraryFolder, outDir)
+  const file = join(outDir, 'index.json')
+  const index = svgLibraryIndex(outDir)
+  if (index?.version === 1 && index.format === undefined) {
+    // The pack's files, including the copy, are read-only.
+    chmodSync(file, 0o644)
+    writeFileSync(
+      file,
+      `${JSON.stringify(writeLibraryIndex(index.assets, index.license), null, 2)}\n`,
+    )
+  }
+  return count
 }
 
 /**
@@ -80,10 +104,13 @@ export function svgLibraryPacks(repoRoot: string): Record<string, string> {
  * the samples, svg-editor.md, SVG assets); 0 without the pack or with a broken index.
  */
 export function svgLibraryCount(libraryFolder: string): number {
+  return svgLibraryIndex(libraryFolder)?.assets.length ?? 0
+}
+
+function svgLibraryIndex(libraryFolder: string) {
   try {
-    const index = JSON.parse(readFileSync(join(libraryFolder, 'index.json'), 'utf8'))
-    return Array.isArray(index?.assets) ? index.assets.length : 0
+    return readLibraryIndex(JSON.parse(readFileSync(join(libraryFolder, 'index.json'), 'utf8')))
   } catch {
-    return 0
+    return null
   }
 }

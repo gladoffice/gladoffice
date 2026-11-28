@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The Marks tools (docs/spec/music.md, Editing marks): each control as `set_expression`
+ * The Marks tools (docs/spec/music.md, Editing marks): each control as `setExpression`
  * ops on the selected events, the same ops the AI tool uses. Free of Svelte and VexFlow.
  */
 import {
@@ -88,7 +88,7 @@ function eventAt(doc: MusicDoc, track: string, a: Address): NoteEvent | undefine
 }
 
 const op = (target: MarkTarget, a: Address, marks: Marks): Op => ({
-  op: 'set_expression',
+  op: 'setExpression',
   section: a.section,
   bar: a.bar,
   note: a.note,
@@ -211,7 +211,7 @@ export function setTremolo(target: MarkTarget, choice: TremoloChoice): Op[] | nu
   return notes.map((a) => op(target, a, { trem }))
 }
 
-/** An ornament on every selected note; auxiliaries come from the key (set_expression). */
+/** An ornament on every selected note; auxiliaries come from the key (setExpression). */
 export function setOrnament(target: MarkTarget, choice: OrnamentChoice): Op[] | null {
   const notes = pitched(target)
   if (!notes.length) return null

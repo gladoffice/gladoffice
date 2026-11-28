@@ -14,6 +14,14 @@ export interface StageFrame {
   reduced: boolean
   /** phones and thumbnails (docs/spec/slides-stage.md, 2.6) */
   light: boolean
+  /**
+   * a website's design size, when the frame is its viewport, and whether its page is laid
+   * out by CSS: a kind placed in design px (a model's poses) is placed as the page places its
+   * content (`designPlace`, 2.5)
+   */
+  design?: { width: number; height: number; responsive?: boolean }
+  /** an export's addresses of the kind's built-in pictures by name (a space's body maps, 9.7) */
+  assets?: Readonly<Record<string, string>>
 }
 
 export interface StageLayer {
@@ -37,7 +45,12 @@ export interface PlaneShot {
   z: number
 }
 
+/** a phone-width window: a kind marked `stillsOnPhone` draws stills there (2.5, 2.6) */
+export const PHONE_QUERY = '(max-width: 639.98px)'
+
 export interface StageKindModule {
+  /** on a phone the stage shows stills, no live layer (2.5, Phones; 2.6, Stills on phones) */
+  stillsOnPhone?: boolean
   /** put the layer's own DOM into `host`, filling it, pointer-events none */
   mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame): StageLayer
   /** a picture of the stage at t, a PNG or SVG data URL */

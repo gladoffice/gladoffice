@@ -560,8 +560,10 @@ const PAGE_RUNTIME = `
         });
       };
       if (R) addEventListener('load', function () { measured = false; if (check) check(); });
+      var waiting = document.documentElement.hasAttribute('data-present');
       check = function () {
         queued = 0;
+        if (waiting) return;
         if (R && !measured) measure();
         var y = scrollY, vh = innerHeight, now = performance.now(), v = (y - top) / k;
         // at the end of the page everything left is in view: what is low in it can never
@@ -583,8 +585,10 @@ const PAGE_RUNTIME = `
       addEventListener('scroll', function () {
         if (!queued) queued = requestAnimationFrame(check);
       }, { passive: true });
-      check();
-      line = 0.85;
+      // on load the first view plays; in Present once the page shows, complete (editors/website-app.md, Reveal)
+      var first = function () { waiting = false; check(); line = 0.85; };
+      if (waiting) addEventListener('gladoffice-present-shown', first, { once: true });
+      else first();
     }
   }
   // in-page links scroll there smoothly, unless the viewer asks for less motion; Present
@@ -595,7 +599,17 @@ const PAGE_RUNTIME = `
     if (!to || (to !== root && !frame.contains(to))) return;
     e.preventDefault();
     var query = a.getAttribute('data-arrive');
-    go(to, MOTION === 'full' && !query);
+    if (a.classList.contains('gl-skip')) {
+      // The landmark has no box of its own. Start reading at its first rendered content.
+      var first = Array.prototype.find.call(to.children, function (el) {
+        return el.matches('[data-el-id],.r-sec') && el.getClientRects().length && !el.hasAttribute('aria-hidden');
+      });
+      if (first) {
+        first.tabIndex = -1;
+        first.focus({ preventScroll: true });
+        go(first, false);
+      }
+    } else go(to, MOTION === 'full' && !query);
     if (mode === 'app' && query) arrive(query);
     if (history.replaceState) try { history.replaceState(null, '', a.getAttribute('href')); } catch (x) {}
   });
@@ -613,7 +627,7 @@ const PAGE_RUNTIME = `
 const PAUSE_RUNTIME = `
 function artboardPause(label) {
   if (!document.getAnimations) return;
-  var KEY = 'gladoffice-motion-paused', paused = false, animate = Element.prototype.animate;
+  var KEY = 'gladoffice.export.motionPaused', paused = false, animate = Element.prototype.animate;
   var endless = function (a) { var t = a.effect && a.effect.getTiming(); return t && t.iterations === Infinity; };
   if (animate) Element.prototype.animate = function () {
     var a = animate.apply(this, arguments);

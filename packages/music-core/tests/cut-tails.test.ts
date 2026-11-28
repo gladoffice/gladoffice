@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Cut tails at a section's start (docs/spec/music/format-ops.md, set_section_mix cutTails).
+// Cut tails at a section's start (docs/spec/music/format-ops.md, setSectionMix cutTails).
 import { describe, expect, it } from 'vitest'
 import {
   MusicRenderer,
@@ -79,21 +79,21 @@ const maxDiff = (a: Float32Array, b: Float32Array, from = 0, to = Math.max(a.len
 }
 
 describe('music cut tails', () => {
-  it('set_section_mix cutTails sets and clears the cut for one track or the whole section', () => {
+  it('setSectionMix cutTails sets and clears the cut for one track or the whole section', () => {
     const doc = gapPiece()
-    const one = ok(doc, [{ op: 'set_section_mix', section: 'gap', track: 'pad', cutTails: true }])
+    const one = ok(doc, [{ op: 'setSectionMix', section: 'gap', track: 'pad', cutTails: true }])
     expect(one.sections[1]!.mix).toEqual({ pad: { cutTails: true } })
-    const all = ok(one, [{ op: 'set_section_mix', section: 'gap', cutTails: true }])
+    const all = ok(one, [{ op: 'setSectionMix', section: 'gap', cutTails: true }])
     expect(all.sections[1]!.cutTails).toBe(true)
-    const cleared = ok(all, [{ op: 'set_section_mix', section: 'gap', cutTails: false }])
+    const cleared = ok(all, [{ op: 'setSectionMix', section: 'gap', cutTails: false }])
     expect(cleared.sections[1]!.cutTails).toBeUndefined()
     expect(cleared.sections[1]!.mix).toBeUndefined()
-    const r = applyMusicOps(doc, [{ op: 'set_section_mix', section: 'gap', mute: true }])
+    const r = applyMusicOps(doc, [{ op: 'setSectionMix', section: 'gap', mute: true }])
     expect('failure' in r && r.failure.error).toMatch(/need a track/)
   })
 
   it('a gap section with cutTails after a ringing pad renders at digital silence after the fade', () => {
-    const doc = ok(gapPiece(), [{ op: 'set_section_mix', section: 'gap', cutTails: true }])
+    const doc = ok(gapPiece(), [{ op: 'setSectionMix', section: 'gap', cutTails: true }])
     const out = renderScore(doc, { sampleRate: SR })
     // sound before the 5 ms fade, none from the section's start to section b, sound after
     expect(peak(out.left, GAP - SR / 50, GAP - FADE)).toBeGreaterThan(1e-3)
@@ -114,9 +114,9 @@ describe('music cut tails', () => {
       return doc
     }
     const cut = dry(
-      ok(gapPiece(), [{ op: 'set_section_mix', section: 'gap', track: 'pad', cutTails: true }]),
+      ok(gapPiece(), [{ op: 'setSectionMix', section: 'gap', track: 'pad', cutTails: true }]),
     )
-    const noPad = dry(ok(gapPiece(), [{ op: 'set_track_mix', track: 'pad', mute: true }]))
+    const noPad = dry(ok(gapPiece(), [{ op: 'setTrackMix', track: 'pad', mute: true }]))
     const a = renderScore(cut, { sampleRate: SR })
     const b = renderScore(noPad, { sampleRate: SR })
     // after the fade only the piano rings, as with the pad muted
@@ -131,7 +131,7 @@ describe('music cut tails', () => {
       doc.sections[1]!.bars[0]!.notes = { keys: [whole(79)] }
       return doc
     }
-    const cut = quiet(ok(gapPiece(), [{ op: 'set_section_mix', section: 'gap', cutTails: true }]))
+    const cut = quiet(ok(gapPiece(), [{ op: 'setSectionMix', section: 'gap', cutTails: true }]))
     const alone = quiet(gapPiece())
     alone.sections[0]!.bars = alone.sections[0]!.bars.map(() => ({ notes: {} }))
     const a = renderScore(cut, { sampleRate: SR })
@@ -142,7 +142,7 @@ describe('music cut tails', () => {
   })
 
   it("the editor's renderer and its progressive render match renderScore with cut tails", () => {
-    const doc = ok(gapPiece(), [{ op: 'set_section_mix', section: 'gap', cutTails: true }])
+    const doc = ok(gapPiece(), [{ op: 'setSectionMix', section: 'gap', cutTails: true }])
     const reference = renderScore(doc, { sampleRate: SR })
     const renderer = new MusicRenderer(SR)
     const full = renderer.update(doc)
@@ -157,7 +157,7 @@ describe('music cut tails', () => {
     expect(maxDiff(left, full.left)).toBe(0)
     // a patch after the cut matches a fresh render
     const edited = ok(doc, [
-      { op: 'set_note', section: 'b', bar: 1, note: 1, track: 'keys', pitch: 'C6' },
+      { op: 'setNote', section: 'b', bar: 1, note: 1, track: 'keys', pitch: 'C6' },
     ])
     const patched = renderer.update(edited)
     expect(patched.stats.full).toBe(false)
@@ -169,8 +169,8 @@ describe('music cut tails', () => {
 
   it('a file with cutTails round-trips and a file without it reads unchanged', () => {
     const doc = ok(gapPiece(), [
-      { op: 'set_section_mix', section: 'gap', cutTails: true },
-      { op: 'set_section_mix', section: 'b', track: 'keys', cutTails: true },
+      { op: 'setSectionMix', section: 'gap', cutTails: true },
+      { op: 'setSectionMix', section: 'b', track: 'keys', cutTails: true },
     ])
     const text = serializeText(doc)
     const back = parseMusicFile(text)

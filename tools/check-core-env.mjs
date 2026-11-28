@@ -100,6 +100,8 @@ const ALLOWED_SUBPATHS = new Set([
   // the font-embedding types and their setting comparison (docs/spec/font-embedding.md)
   '@gladoffice/platform/font-embed',
   '@gladoffice/platform/json-lines',
+  // the name rule of a format's growing lists (docs/format/README.md)
+  '@gladoffice/platform/catalog-name',
   // the React-free subpaths of @gladoffice/ui (React-free subpaths of `@gladoffice/ui`)
   '@gladoffice/ui/color',
   '@gladoffice/ui/font-list',

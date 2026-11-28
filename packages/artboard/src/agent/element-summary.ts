@@ -27,6 +27,8 @@ export interface ElementSummary {
   name?: string
   /** its template role (title, subtitle, body, …) */
   role?: string
+  section?: CanvasElement['section']
+  alt?: string
   x: number
   y: number
   width: number
@@ -93,6 +95,7 @@ export function summarize(el: CanvasElement): ElementSummary {
     type: el.type,
     ...(el.name ? { name: el.name } : {}),
     ...(el.role ? { role: el.role } : {}),
+    ...(el.section ? { section: el.section } : {}),
     x: round(el.x),
     y: round(el.y),
     width: round(el.width),
@@ -149,6 +152,7 @@ export function summarize(el: CanvasElement): ElementSummary {
       if (el.connector?.kind === 'straight') out.ends = lineEnds(el)
       break
     case 'image': {
+      if (el.alt !== undefined) out.alt = el.alt
       out.src = isSlot(el) ? slotSummary(el, srcSummary(el.src)) : srcSummary(el.src)
       // only the filters that change the picture
       const filters = Object.entries(el.filters ?? {}).filter(

@@ -5467,131 +5467,158 @@
   },
   "shaped-pictures": {
     "ar": [
-      "صور مقصوصة بأشكال",
-      "صور داخل أشكال",
-      "إطارات صور هندسية"
+      "صور مقصوصة حسب الشكل",
+      "اقتصاص الصور إلى شكل",
+      "صور دائرية",
+      "صور مقصوصة على شكل قوس"
     ],
     "bn": [
-      "আকৃতিবদ্ধ ছবি",
-      "শেপড ইমেজ",
-      "শেপ মাস্ক"
+      "আকৃতি অনুযায়ী ছাঁটা ছবি",
+      "আকৃতি অনুযায়ী ছবি কাটা",
+      "গোল করে কাটা ছবি",
+      "খিলান আকৃতির ছবি"
     ],
     "cs": [
-      "Obrázky oříznuté do tvarů",
-      "tvarové ořezy",
-      "obrazové masky"
+      "Obrázky s tvarovým ořezem",
+      "oříznutí obrázku do tvaru",
+      "kulaté fotky",
+      "fotky ve tvaru oblouku"
     ],
     "de": [
-      "Bilder in Formmasken",
-      "bildmasken",
-      "formzuschnitt"
+      "Bilder mit Formzuschnitt",
+      "bild auf form zuschneiden",
+      "runde bilder",
+      "fotos in bogenform"
     ],
     "el": [
-      "Εικόνες σε σχήματα",
-      "σχηματικές μάσκες εικόνων",
-      "περικοπή σε σχήμα"
+      "Εικόνες κομμένες σε σχήματα",
+      "περικοπή εικόνας σε σχήμα",
+      "στρογγυλές φωτογραφίες",
+      "φωτογραφίες σε σχήμα τόξου"
     ],
     "en": "Shaped pictures",
     "es": [
-      "Imágenes con formas",
-      "fotos recortadas",
-      "máscaras de imagen"
+      "Imágenes recortadas en formas",
+      "recortar imagen en forma",
+      "fotos circulares",
+      "fotos en arco",
+      "recortar foto en círculo"
     ],
     "fa": [
-      "تصویر در قاب شکل‌دار",
-      "قاب هندسی عکس",
-      "برش شکل‌دار تصویر"
+      "تصاویر برش‌خورده به شکل دلخواه",
+      "برش عکس به شکل دلخواه",
+      "برش دایره‌ای عکس",
+      "عکس به شکل قوس"
     ],
     "fr": [
-      "Images découpées en formes",
-      "recadrage en forme",
-      "masque de forme"
+      "Images rognées à la forme",
+      "recadrer une image en forme",
+      "photos rondes",
+      "photos en arche",
+      "rogner à la forme"
     ],
     "he": [
-      "תמונות בצורות",
-      "חיתוך תמונה לצורה",
-      "מסכות תמונה"
+      "תמונות חתוכות לפי צורה",
+      "חיתוך תמונה לפי צורה",
+      "תמונות עגולות",
+      "חיתוך תמונה בצורת קשת"
     ],
     "hi": [
-      "आकृतियों में तस्वीरें",
-      "शेप्ड पिक्चर्स",
-      "आकारबद्ध तस्वीरें"
+      "आकृति में क्रॉप की गई तस्वीरें",
+      "आकृति में फोटो क्रॉप",
+      "गोल तस्वीर",
+      "मेहराब के आकार की फोटो",
+      "फोटो को गोल काटना"
     ],
     "id": [
-      "Foto dalam bingkai bentuk",
-      "gambar berbentuk",
-      "shape crop",
-      "foto potong bentuk"
+      "Gambar dipangkas sesuai bentuk",
+      "pangkas gambar sesuai bentuk",
+      "foto bulat",
+      "foto berbentuk lengkung",
+      "crop foto lingkaran"
     ],
     "it": [
-      "Immagini sagomate",
-      "foto sagomate",
-      "ritaglio sagomato"
+      "Immagini ritagliate in forme",
+      "ritaglio sagomato",
+      "foto ritagliate a cerchio",
+      "foto ad arco"
     ],
     "ja": [
-      "型抜き写真レイアウト",
-      "写真の型抜き",
-      "シェイプトリミング",
-      "写真マスク"
+      "図形で切り抜いた画像",
+      "画像を図形で切り抜き",
+      "画像の丸型トリミング",
+      "アーチ型の写真",
+      "写真の型抜き"
     ],
     "ko": [
-      "도형 프레임 이미지",
-      "도형 사진",
-      "이미지 마스킹"
+      "도형에 맞춰 자른 이미지",
+      "도형에 맞춰 사진 자르기",
+      "사진 원형 자르기",
+      "아치형 사진"
     ],
     "ms": [
-      "Gambar berbentuk",
-      "gambar potong bentuk",
-      "shaped pictures"
+      "Gambar dipangkas mengikut bentuk",
+      "pangkas gambar ikut bentuk",
+      "gambar bulat",
+      "gambar berbentuk gerbang"
     ],
     "nl": [
-      "Afbeeldingen in vormen",
-      "vormmasker",
-      "afbeeldingsmasker",
-      "foto in vorm"
+      "Op vorm bijgesneden afbeeldingen",
+      "afbeelding bijsnijden op vorm",
+      "ronde foto's",
+      "foto in boogvorm"
     ],
     "pl": [
-      "Kadry w różnych kształtach",
-      "zdjęcia w kształtach",
-      "ramki kształtowe"
+      "Zdjęcia przycięte do kształtu",
+      "przycinanie zdjęć do kształtu",
+      "okrągłe zdjęcia",
+      "zdjęcia w kształcie łuku"
     ],
     "pt": [
-      "Imagens em formas",
-      "fotos recortadas",
-      "máscaras de imagem"
+      "Imagens recortadas em formas",
+      "recortar imagem em forma",
+      "fotos redondas",
+      "fotos em arco",
+      "recortar foto em círculo"
     ],
     "ru": [
-      "Фигурные изображения",
-      "фото в фигурах",
-      "фигурное кадрирование"
+      "Изображения с фигурной обрезкой",
+      "обрезка фото по фигуре",
+      "круглые фото",
+      "фото в форме арки",
+      "обрезать фото по кругу"
     ],
     "sv": [
-      "Formbeskurna bilder",
-      "formbeskärning",
-      "bildmasker",
-      "maskerade bilder"
+      "Bilder med formbeskärning",
+      "beskära bild till form",
+      "runda bilder",
+      "bilder i bågform"
     ],
     "th": [
-      "ภาพในกรอบรูปทรง",
+      "ภาพครอปตามรูปทรง",
       "ครอปภาพตามรูปทรง",
-      "shaped pictures"
+      "รูปครอปวงกลม",
+      "ภาพครอปทรงซุ้มโค้ง"
     ],
     "tr": [
-      "Şekilli görseller",
-      "şekle kırpılmış görsel",
-      "şekilli fotoğraf"
+      "Şekle kırpılmış görseller",
+      "görseli şekle göre kırpma",
+      "yuvarlak fotoğraflar",
+      "kemer şeklinde fotoğraf"
     ],
     "uk": [
-      "Зображення у фігурах",
-      "фігурні фото",
-      "фігурне кадрування"
+      "Зображення, обрізані за формою",
+      "обрізання фото за формою",
+      "круглі фото",
+      "фото у формі арки"
     ],
     "vi": [
-      "Ảnh cắt theo hình",
-      "ảnh tạo hình",
-      "khung ảnh hình học"
+      "Ảnh cắt theo hình dạng",
+      "cắt ảnh theo hình dạng",
+      "ảnh cắt tròn",
+      "ảnh cắt hình vòm"
     ],
-    "zh": "异形图片"
+    "zh": "按形状裁切的图片"
   },
   "split-layout": {
     "ar": [

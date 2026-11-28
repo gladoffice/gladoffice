@@ -17,7 +17,8 @@ import type { DocMotion, FilmSettings, PageCamera } from './types-motion'
 export type { DocMotion, FilmBloom, FilmSettings, MotionPolicy, PageCamera } from './types-motion'
 import type { Grainy } from './textures/grain'
 export type { Grain } from './textures/grain'
-import type { SiteDoc } from './site/settings'
+import type { PagePost, SiteDoc } from './site/settings'
+export type { PagePost } from './site/settings'
 import type { AssetGroup, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 export type { AssetBone, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 import type { AudioClip, Captions, MusicTrim } from './types-video'
@@ -25,7 +26,7 @@ import type { FormControlElement, TextCalc } from './types-form'
 export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
 export type * from './types-video'
 import type { LightFieldElement } from './types-lightfield'
-import type { Stage } from './types-stage'
+import type { Stage, StageHolder } from './types-stage'
 export type * from './types-lightfield'
 import type { ImageFilters, ImageRecolor, ImageZoom, LivingImage } from './types-image'
 export * from './types-image'
@@ -1008,17 +1009,15 @@ export interface ImageElement extends ElementBase, Effects, AssetProvenance, Liv
   type: 'image'
   /** data URL, blob URL or https URL; empty string = placeholder frame */
   src: string
-  /**
-   * the template library picture it shows (its file name in the library), kept so the
-   * image library can offer pictures for its slot (docs/spec/editors.md, Pictures for a
-   * style); dropped when the picture is replaced by another source
-   */
+  /** the library picture it shows (file name), kept so the image library can offer pictures
+   * for its slot (editors.md, Pictures for a style); dropped when another source replaces it */
   picture?: string
   /**
    * the template picture its slot was made with: it stays while the pictures follow the
    * style, so the slot keeps the subject and kind of the template's picture
    */
   pictureOrigin?: string
+  alt?: string // its text alternative (<= 250 characters, "": decorative; template-semantics.md)
   /** a zoom: the picture of its target slide (`link`) or section, played as a zoom */
   zoom?: ImageZoom
   /** an equation: its LaTeX (the picture is the formula drawn) */
@@ -1506,7 +1505,7 @@ export type CanvasElement =
 
 export type ElementType = CanvasElement['type']
 
-export interface Page extends Grainy, Extensible {
+export interface Page extends Grainy, Extensible, StageHolder {
   id: string
   background: Fill
   elements: CanvasElement[]
@@ -1516,6 +1515,7 @@ export interface Page extends Grainy, Extensible {
   name?: string
   /** what the page is for (docs/spec/template-semantics.md, Roles) */
   role?: PageRole
+  post?: PagePost // an `article` page's post metadata, which makes it a post (website-app.md)
   transition?: PageTransition
   /**
    * the sound played when the page appears in the show, with or without a transition
@@ -1542,8 +1542,6 @@ export interface Page extends Grainy, Extensible {
   /** the page as a container of its sections (websites; docs/spec/auto-layout.md) */
   autoLayout?: AutoLayout
   responsive?: Responsive
-  /** a website page's continuous stage, its sections the stops (docs/spec/slides-stage.md) */
-  stage?: Stage
 }
 
 /** PowerPoint's colour scheme slots */
@@ -1585,7 +1583,7 @@ export interface DocDesign {
   imported?: Partial<Record<'colour' | 'fonts' | 'shapes', { id: string; values: unknown }>>
 }
 
-export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc {
+export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc, StageHolder {
   schema: 6 // the .glad file's schema version (GLAD_SCHEMA_VERSION, glad-schema.ts)
   id: string
   name: string
@@ -1633,8 +1631,6 @@ export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc
   /** both colour schemes by role (docs/spec/editors.md, Light and dark colours); absent:
    * worked out from the document's own colours when needed */
   colorScheme?: ColorScheme
-  /** the deck's continuous stage (docs/spec/slides-stage.md); decks only */
-  stage?: Stage
   createdAt: number
   updatedAt: number
 }

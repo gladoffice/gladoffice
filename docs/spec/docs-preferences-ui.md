@@ -38,11 +38,11 @@ selected options, query text and focused controls. These dialogs have no deferre
 settings draft: preferences apply immediately, and only the shortcut search is
 session-local.
 
-Docs keeps every browser preference (measurement unit, AutoCorrect, paste mode,
-ribbon density, navigation pane, auto-save and the rest) under keys that start with
-`gladoffice-docs.`; the unit-change event is `gladoffice-docs:measurement-unit` and the
-automation hook is `window.__gladofficeDocs`. The GenOffice-era `aidocs.*` names are not
-read or migrated: GladOffice was never released, so no stored value needs them. The
+Docs keeps its localStorage preferences (measurement unit, AutoCorrect, paste mode,
+ribbon density and navigation pane) under `gladoffice.docs.*`. The shell migrates the
+older GladOffice keys on startup (shell.md, Stored settings keys). The unit-change
+event is `gladoffice-docs:measurement-unit` and the automation hook is
+`window.__gladofficeDocs`. The
 `aidocs` ink names inside saved `.docx` files belong to the docx engine's file format
 and are unchanged; new pictures are named by their bytes (docs-source-roundtrip.md,
 Writer hygiene), and `aidocs<N>` pictures already in a file keep their names. Blocked or missing storage (a private window, a

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t } from '../../../i18n'
+  import { isVideo } from '../../../video/model'
   import type { MessageKey } from '../../../i18n/en'
   import { editor } from '../../../store/editorStore.svelte'
   import type { StageTarget } from '../../../stage/edit'
@@ -85,8 +86,14 @@
         ...found.map((a) => ({ role: 'prop' as const, asset: a.id })),
       ],
     },
-    { name: 'Hazards|platformer palette', pieces: theme.pieces.hazard.map((asset) => ({ role: 'hazard', asset })) },
-    { name: 'Coins|platformer palette', pieces: theme.pieces.coin.map((asset) => ({ role: 'coin', asset })) },
+    {
+      name: 'Hazards|platformer palette',
+      pieces: theme.pieces.hazard.map((asset) => ({ role: 'hazard', asset })),
+    },
+    {
+      name: 'Coins|platformer palette',
+      pieces: theme.pieces.coin.map((asset) => ({ role: 'coin', asset })),
+    },
   ])
 
   // the pictures the panel shows that the stage does not hold yet
@@ -116,7 +123,12 @@
   }
 </script>
 
-<div class="stage-panel strip-panel" data-stage-panel="strip" data-stop={stop} data-page={target.page}>
+<div
+  class="stage-panel strip-panel"
+  data-stage-panel="strip"
+  data-stop={stop}
+  data-page={target.page}
+>
   {#if stage}
     <label class="field">
       <span class="section">{t('Terrain|platformer stage')}</span>
@@ -171,7 +183,13 @@
       {/each}
     </div>
 
-    <input class="search" type="search" placeholder={t('Search')} aria-label={t('Search')} bind:value={query} />
+    <input
+      class="search"
+      type="search"
+      placeholder={t('Search')}
+      aria-label={t('Search')}
+      bind:value={query}
+    />
     {#each sections as section (section.name)}
       <div class="section">{t(section.name)}</div>
       <div class="grid">
@@ -197,7 +215,11 @@
         {/each}
       </div>
     {/each}
-    <p class="hint">{t('Drag a piece onto the slide to place it.|platformer palette')}</p>
+    <p class="hint">
+      {isVideo(editor.doc)
+        ? t('Drag a piece onto the scene to place it.|platformer palette')
+        : t('Drag a piece onto the slide to place it.|platformer palette')}
+    </p>
     <Overlay {target} {stop} />
   {/if}
 </div>

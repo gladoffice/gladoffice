@@ -40,6 +40,7 @@ import {
   mediaPath,
   obj,
   object,
+  named,
   oneOf,
   pattern,
   PLACEHOLDERS,
@@ -218,7 +219,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     field: oneOf(['slide-number', 'date']),
     fieldType: pattern(/^datetime(?:[1-9]|1[0-3])$/),
     footer: oneOf(['date', 'text', 'number']),
-    placeholder: oneOf(PLACEHOLDERS),
+    placeholder: named(PLACEHOLDERS),
     calc: object,
   },
   table: {
@@ -239,6 +240,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     rows: list(obj({ height: finite, cells: list(cell) })),
   },
   image: {
+    alt: { type: 'string', maxLength: 250 },
     src: {
       anyOf: [
         { type: 'string', pattern: `^(?![\\s\\S]*\\p{Cc})${flaglessPattern(IMAGE_SRC)}` },
@@ -256,7 +258,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
       [],
       true,
     ),
-    mask: oneOf(SHAPES.map((s) => s.id)),
+    mask: named(SHAPES.map((s) => s.id)),
     stretch: fourSides({ type: 'number', exclusiveMinimum: -1, exclusiveMaximum: 1 }),
     zoom: obj({ kind: oneOf(['slide', 'section']), section: str, return: bool }, ['kind']),
     equation: str,

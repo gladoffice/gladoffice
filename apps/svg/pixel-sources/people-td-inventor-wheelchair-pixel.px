@@ -3,7 +3,7 @@ id: people-td-inventor-wheelchair-pixel
 name: Inventor in a wheelchair, top-down
 tags: inventor, wheelchair, goggles, roll, engineer, rpg
 category: people
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 6

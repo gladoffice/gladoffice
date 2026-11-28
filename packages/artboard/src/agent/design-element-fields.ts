@@ -1,0 +1,424 @@
+// SPDX-License-Identifier: Apache-2.0
+import { z } from 'zod'
+import { OpError } from '@gladoffice/platform/op-catalog'
+import { isShapeId, resolveShapeId, SHAPE_NAMES } from '../data/shapes'
+import { newImageSource } from '../media/slot'
+import { ELEMENT_ROLES, SECTION_KINDS, type ElementRole } from '../roles'
+import { NUMBER_STYLES } from '../text/list'
+import { setParagraphs, setPlainText } from '../text/runs'
+import { NEUTRAL_FILTERS, type CanvasElement, type Fill, type NumberStyle } from '../types'
+import { createGroup, createImage, createLine, createShape, createText } from '../utils/factory'
+import { setShapeFill } from '../utils/fills'
+import { MAX_GROUP_DEPTH } from '../utils/group-depth'
+import { MASKS, RADIUS_HINT } from '../utils/mask'
+import { COMPOSITE_GUIDE, COMPOSITE_KEYS, COMPOSITE_SETTABLE } from './composite-fields'
+import { INTERACTIVE_GUIDE } from './interactive-ops'
+import { color, fill, fontStretch, fontVariation, paragraphs, styleValue } from './op-common'
+import * as strokes from './stroke-fields'
+
+const insets = z
+  .object({
+    l: z.number().min(0),
+    t: z.number().min(0),
+    r: z.number().min(0),
+    b: z.number().min(0),
+  })
+  .strict()
+const strokeStyle = z.enum(['solid', 'dashed', 'dotted', 'dash-dot'])
+const lineCap = z.enum(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
+const textStyle = {
+  fontFamily: styleValue,
+  fontSize: z.number().min(6).max(600).describe('px'),
+  fontWeight: z.number().min(1).max(1000).describe('CSS weight units'),
+  italic: z.boolean(),
+  underline: z.boolean(),
+  strike: z.boolean(),
+  align: z.enum(['left', 'center', 'right', 'justify']),
+  lineHeight: z.number().min(0.5).max(4).describe('× the font size'),
+  letterSpacing: z.number().min(-0.5).max(0.8).describe('em'),
+  color,
+}
+
+/**
+ * The fields updateElement and addElement may write, with their values checked; what
+ * needs more than a field (effects, animations, links, picture fills, table and chart
+ * contents) has an op of its own.
+ */
+/** the shape names of the guide and of an unknown name's error */
+const SHAPE_ID_NOTE = `shapeId takes ${SHAPE_NAMES.join(', ')}; or a PowerPoint preset as prst:<preset> (prst:star7, prst:flowChartDecision, prst:wedgeRectCallout, …)`
+
+const SETTABLE = {
+  x: z.number().describe('px, any'),
+  y: z.number().describe('px, any'),
+  width: z.number().positive().describe('px'),
+  height: z.number().positive().describe('px'),
+  rotation: z.number().describe('degrees'),
+  opacity: z.number().min(0).max(1),
+  name: z.string(),
+  role: z.enum(ELEMENT_ROLES),
+  hidden: z.boolean(),
+  locked: z.boolean().describe('locked elements cannot be selected or moved on the canvas'),
+  ...COMPOSITE_SETTABLE,
+  ...strokes.STROKE_SETTABLE,
+  // text (fontFamily … color also tables)
+  text: z.string().min(1),
+  ...textStyle,
+  fontStretch,
+  fontVariation,
+  textTransform: z.enum(['none', 'uppercase', 'lowercase', 'capitalize']),
+  listStyle: z.enum(['none', 'bullet', 'number']),
+  backgroundColor: color.describe('text highlight behind the box'),
+  strokeColor: color.describe('text outline'),
+  verticalAlign: z.enum(['top', 'middle', 'bottom']),
+  autoHeight: z.boolean(),
+  wrap: z.boolean(),
+  columns: z.number().int().min(1).max(16),
+  columnGap: z.number().min(0).describe('px'),
+  insets,
+  bulletChar: z.string().min(1).max(4),
+  bulletColor: color,
+  bulletSize: z.number().min(25).max(400).describe('% of the text'),
+  numberStyle: z.enum(NUMBER_STYLES as [NumberStyle, ...NumberStyle[]]),
+  numberStart: z.number().int().min(1),
+  vertical: z.enum(['vert', 'vert270', 'stacked']),
+  // shapes and lines
+  shapeId: z
+    .string()
+    .min(1)
+    .transform((name, ctx) => {
+      const id = resolveShapeId(name)
+      if (id) return id
+      ctx.addIssue({ code: 'custom', message: `unknown shape "${name}"; ${SHAPE_ID_NOTE}` })
+      return z.NEVER
+    }),
+  fill,
+  stroke: color,
+  strokeWidth: z.number().min(0).describe('px'),
+  strokeStyle,
+  startCap: lineCap,
+  endCap: lineCap,
+  flipH: z.boolean(),
+  flipV: z.boolean(),
+  // images
+  alt: z.string().max(250).describe('text alternative'),
+  src: z
+    .string()
+    .regex(/^(data:(image\/(png|jpeg|webp|gif|svg\+xml|bmp)|video\/(mp4|webm|quicktime));.*)?$/is)
+    .describe('an embedded data:image URL, "" for a placeholder, or a data:video URL (a video)'),
+  radius: z.union([z.number().min(0), z.literal('circle')]),
+  mask: z
+    .string()
+    .refine(isShapeId, 'not a shape of the library')
+    .nullable()
+    .describe(
+      `a shape id to cut the picture to, which wins over radius (e.g. ${MASKS.filter((id) => id !== 'circle' && id !== 'rounded-rect').join(', ')}); null removes it`,
+    ),
+  cropX: z.number().min(0).max(1),
+  cropY: z.number().min(0).max(1),
+  cropScale: z.number().min(1),
+  filters: z
+    .object({
+      grayscale: z.number().min(0).max(100),
+      sepia: z.number().min(0).max(100),
+      brightness: z.number().min(0).max(200),
+      contrast: z.number().min(0).max(200),
+      saturate: z.number().min(0).max(200),
+      blur: z.number().min(0).max(20),
+      hueRotate: z.number().min(0).max(360),
+    })
+    .partial()
+    .strict()
+    .describe('the picture filters to change; the others stay'),
+  borderColor: color,
+  borderWidth: z.number().min(0).describe('px'),
+  // tables
+  padding: z.number().min(0).describe('px'),
+  rtl: z.boolean(),
+  // video and audio
+  loop: z.boolean(),
+  volume: z.number().min(0).max(1),
+  section: z.enum(SECTION_KINDS),
+}
+type SettableKey = keyof typeof SETTABLE
+
+const COMMON_KEYS: SettableKey[] = [
+  'x',
+  'y',
+  'width',
+  'height',
+  'rotation',
+  'opacity',
+  'name',
+  'role',
+  'hidden',
+  'locked',
+  ...COMPOSITE_KEYS,
+]
+const TEXT_STYLE_KEYS = Object.keys(textStyle) as SettableKey[]
+/** each element type's own keys; a type with none has no entry */
+const TYPE_KEYS: Partial<Record<CanvasElement['type'], SettableKey[]>> = {
+  text: [
+    'text',
+    ...TEXT_STYLE_KEYS,
+    'fontStretch',
+    'fontVariation',
+    'textTransform',
+    'listStyle',
+    'backgroundColor',
+    'strokeColor',
+    'strokeWidth',
+    'verticalAlign',
+    'autoHeight',
+    'wrap',
+    'columns',
+    'columnGap',
+    'insets',
+    'bulletChar',
+    'bulletColor',
+    'bulletSize',
+    'numberStyle',
+    'numberStart',
+    'vertical',
+  ],
+  shape: ['shapeId', 'fill', 'stroke', 'strokeWidth', 'strokeStyle', 'flipH', 'flipV'],
+  line: ['stroke', 'strokeWidth', 'strokeStyle', 'startCap', 'endCap'],
+  image: [
+    'src',
+    'alt',
+    'radius',
+    'mask',
+    'cropX',
+    'cropY',
+    'cropScale',
+    'flipH',
+    'flipV',
+    'filters',
+    'borderColor',
+    'borderWidth',
+  ],
+  group: ['section'],
+  table: [...TEXT_STYLE_KEYS, 'padding', 'borderColor', 'borderWidth', 'rtl'],
+  media: ['loop', 'volume'],
+}
+for (const t of ['shape', 'line'] as const) TYPE_KEYS[t]!.push(...strokes.STROKE_KEYS[t])
+/** the op that writes a field updateElement does not */
+const OWN_OP: Record<string, string> = {
+  id: 'nothing (ids stay)',
+  type: 'nothing (add a new element instead)',
+  children: 'groupElements / ungroupElement',
+  animation: 'addAnimation / setAnimation / removeAnimation',
+  animations: 'addAnimation / setAnimation / removeAnimation',
+  shadow: 'setEffects',
+  glow: 'setEffects',
+  softEdge: 'setEffects',
+  reflection: 'setEffects',
+  fillImage: 'setImageFill',
+  link: 'setLink',
+  paragraphs: 'setRichText',
+  rows: 'setTableCell / tableStructure / tableMerge',
+  look: 'setTableStyle',
+  chart: 'setChartData',
+  calc: 'setInteractive',
+  fieldName: 'setInteractive (name)',
+  font: 'fontFamily, fontSize, fontWeight',
+}
+
+const NULLS = ['mask', 'clipShape', 'blend'] as const // the fields a null removes
+const settable = z
+  .object(Object.fromEntries(Object.entries(SETTABLE).map(([k, v]) => [k, v.optional()])))
+  .strict() as unknown as z.ZodType<Partial<{ [K in SettableKey]: z.infer<(typeof SETTABLE)[K]> }>>
+
+/** The fields of `set` an element of `type` does not take, as an error; none: null. */
+function foreignFields(type: CanvasElement['type'], set: object): string | null {
+  const own = new Set<string>([...COMMON_KEYS, ...(TYPE_KEYS[type] ?? [])])
+  if (type === 'group') own.delete('blend') // a group's parts would blend with each other
+  const bad = Object.keys(set).filter((k) => !own.has(k))
+  if (!bad.length) return null
+  return `a ${type} element takes no ${bad.join(', ')} (its fields: ${[...own].join(', ')})${bad.includes('radius') ? `; ${RADIUS_HINT}` : ''}`
+}
+
+function sectionError(section: unknown, role: ElementRole | undefined): string | undefined {
+  if (section !== undefined && role !== 'section') return 'section requires role "section"'
+}
+
+export function updateElementFields(el: CanvasElement, raw: unknown): void {
+  const set = settable.safeParse(raw)
+  if (!set.success) {
+    const issue = set.error.issues[0]!
+    throw new OpError(
+      `set${issue.path.map((k) => `.${String(k)}`).join('')}: ${issueMessage(issue)}`,
+    )
+  }
+  const { role, section } = set.data
+  const error = foreignFields(el.type, set.data) ?? sectionError(section, role ?? el.role)
+  if (error) throw new OpError(error)
+  if (role !== undefined && role !== 'section') delete el.section
+  strokes.writeWith(el, set.data, (rest) => writeFields(el, rest))
+}
+
+/** Write checked fields on an element: text and shape fills through the editor's own setters. */
+function writeFields(el: CanvasElement, set: Record<string, unknown>): void {
+  const { text, fill: shapeFill, filters, ...rest } = set
+  Object.assign(el, rest)
+  // filters change only the ones named, as the Filters sliders do
+  if (filters !== undefined && el.type === 'image')
+    el.filters = { ...el.filters, ...(filters as Partial<typeof el.filters>) }
+  // a picture's mask is a shape id, an element's clip a shape, its blend a mode; null: none
+  for (const k of NULLS) if (set[k] === null) delete (el as unknown as Record<string, unknown>)[k]
+  // not the library picture it showed nor a slot; a video makes it a video (video.md 11)
+  if (set.src !== undefined && el.type === 'image') newImageSource(el)
+  if (text !== undefined && el.type === 'text') setPlainText(el, text as string)
+  // an imported paragraph's own marker wins over the box's bullet colour: recolour it too
+  const bulletColor = set.bulletColor
+  if (typeof bulletColor === 'string' && el.type === 'text' && el.paragraphs?.some((p) => p.marker))
+    setParagraphs(
+      el,
+      el.paragraphs.map((p) =>
+        p.marker ? { ...p, marker: { ...p.marker, color: bulletColor } } : p,
+      ),
+    )
+  if (shapeFill !== undefined && el.type === 'shape') setShapeFill(el, shapeFill as Fill)
+}
+
+export const NEW_ELEMENT_TYPES = ['text', 'shape', 'image', 'line', 'group'] as const
+
+/** A new element: the fields of updateElement, text runs or a group's children. */
+const newElement = z
+  .object({
+    type: z.enum(NEW_ELEMENT_TYPES),
+    id: z.string().optional(),
+    ...Object.fromEntries(Object.entries(SETTABLE).map(([k, v]) => [k, v.optional()])),
+    paragraphs: paragraphs.optional(),
+    children: z.array(z.unknown()).optional(),
+  })
+  .strict() as unknown as z.ZodType<
+  {
+    type: (typeof NEW_ELEMENT_TYPES)[number]
+    id?: string
+    paragraphs?: z.infer<typeof paragraphs>
+    children?: unknown[]
+  } & Partial<{
+    [K in SettableKey]: z.infer<(typeof SETTABLE)[K]>
+  }>
+>
+
+/** a horizontal line given height 0 (as models write rules) gets its stroke width as height */
+function zeroHeightRule(raw: unknown): unknown {
+  const el = raw as { type?: unknown; height?: unknown; strokeWidth?: unknown } | null
+  if (el?.type !== 'line' || el.height !== 0) return raw
+  return {
+    ...el,
+    height: typeof el.strokeWidth === 'number' && el.strokeWidth > 0 ? el.strokeWidth : 1,
+  }
+}
+
+/**
+ * A new element from a model (addElement, write_design): built with the editor's factory
+ * from the checked fields only; a message when a field is unknown, foreign to its type or
+ * of a bad value.
+ */
+export function newElementOf(
+  raw: unknown,
+  prepare?: (raw: Record<string, unknown>) => Record<string, unknown>,
+  depth = 0,
+): CanvasElement | string {
+  if (prepare && raw && typeof raw === 'object' && !Array.isArray(raw))
+    raw = prepare(raw as Record<string, unknown>)
+  const parsed = newElement.safeParse(zeroHeightRule(raw))
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0]!
+    if (issue.path[0] === 'type') return 'type must be text, shape, image, line or group'
+    const where = issue.path.join('.')
+    return `${where ? `${where}: ` : ''}${issueMessage(issue)}`
+  }
+  const { type, id, paragraphs: runs, children, ...plain } = parsed.data
+  const error = foreignFields(type, plain) ?? sectionError(plain.section, plain.role)
+  if (error) return error
+  if (runs && type !== 'text') return `a ${type} element takes no paragraphs`
+  if (children && type !== 'group') return `a ${type} element takes no children`
+  if (type === 'group' && depth >= MAX_GROUP_DEPTH)
+    return `groups can nest at most ${MAX_GROUP_DEPTH} levels deep`
+  for (const k of NULLS) if (plain[k] === null) delete plain[k]
+  // a new picture's filters start neutral, with the ones named on top
+  if (plain.filters) plain.filters = { ...NEUTRAL_FILTERS, ...plain.filters }
+  // a new element has no runs or picture fill yet: the factory takes the fields as they are
+  const el = strokes.buildWith(plain, (rest) => FACTORY[type](rest as never))
+  if (typeof el === 'string') return el
+  if (children && el.type === 'group') {
+    for (const [index, child] of children.entries()) {
+      const built = newElementOf(child, prepare, depth + 1)
+      if (typeof built === 'string') return `children[${index}]: ${built}`
+      el.children.push(built)
+    }
+  }
+  if (runs && el.type === 'text') setParagraphs(el, runs)
+  if (id !== undefined) el.id = id
+  if (el.type === 'image' && el.src) newImageSource(el) // a video src: a video (video.md 11)
+  return el
+}
+
+/** a field's unit and range as the guide and the errors name them ("em, -1..2"); "" when none */
+function fieldNote(key: string): string {
+  const field = (SETTABLE as Record<string, z.ZodType>)[key]
+  if (!field) return ''
+  const schema = z.toJSONSchema(field, { io: 'input' }) as {
+    description?: string
+    minimum?: number
+    maximum?: number
+    exclusiveMinimum?: number
+  }
+  const parts: string[] = []
+  // units only: longer descriptions are in the field list's own text
+  if (schema.description && schema.description.length <= 24) parts.push(schema.description)
+  if (schema.minimum !== undefined && schema.maximum !== undefined)
+    parts.push(`${schema.minimum}..${schema.maximum}`)
+  else if (schema.minimum !== undefined) parts.push(`>= ${schema.minimum}`)
+  else if (schema.exclusiveMinimum !== undefined) parts.push(`> ${schema.exclusiveMinimum}`)
+  else if (schema.maximum !== undefined) parts.push(`<= ${schema.maximum}`)
+  return parts.join(', ')
+}
+
+/** a field with its unit and range, for the guide's field list */
+const fieldLabel = (key: string) => {
+  const note = fieldNote(key)
+  return note ? `${key} (${note})` : key
+}
+
+/** a schema issue as a message; a field updateElement does not write names the op that
+ * does, a refused value its field's unit and range */
+export function issueMessage(issue: z.core.$ZodIssue): string {
+  if (issue.code === 'unrecognized_keys')
+    return `cannot set ${issue.keys.map((k) => (OWN_OP[k] ? `${k} (use ${OWN_OP[k]})` : k)).join(', ')}`
+  const key = issue.path.at(-1)
+  const note = typeof key === 'string' ? fieldNote(key) : ''
+  return note ? `${issue.message} (${String(key)}: ${note})` : issue.message
+}
+
+/** The element field reference of `guide design`, after the op list. */
+export const designElementFields = (): string[] => [
+  'Element fields by type (updateElement.set / addElement.element):',
+  `  any: ${COMMON_KEYS.map(fieldLabel).join(', ')}`,
+  ...(['text', 'shape', 'line', 'image', 'group', 'table', 'media'] as const).map(
+    (type) => `  ${type}: ${TYPE_KEYS[type]!.map(fieldLabel).join(', ')}`,
+  ),
+  `  role: ${ELEMENT_ROLES.join(', ')}.`,
+  `  section: ${SECTION_KINDS.join(', ')}; group with role "section" only.`,
+  '  alt: up to 250 characters on images; empty for decoration.',
+  '  addElement groups take children described like elements, with positions relative to the group.',
+  `  ${SHAPE_ID_NOTE}. Everyday names (rectangle, square, oval, ellipse, roundRect, star) mean the closest of these; rounded corners are rounded-rect (radius is a picture's).`,
+  '  addElement: give element.id to name the new element yourself (unique); later ops of the same batch can target it. Each record answers in op order with the created id.',
+  '  image filters: {grayscale, sepia 0..100 (0 = none, 100 = full: grayscale 100 is black and white), brightness, contrast, saturate 0..200 (100 = unchanged), blur 0..20 px, hueRotate 0..360 degrees}; name only the ones to change, the others stay.',
+  COMPOSITE_GUIDE,
+  strokes.STROKE_GUIDE,
+  '  Effects, animations, links, picture fills, table cells and chart data have ops of their own.',
+  `  model3d: the fields of any element; its model comes with addModel3d, its camera with setModel3dCamera, and setModel3dInteractive makes it turn in the exported website (off: its picture only).`,
+  INTERACTIVE_GUIDE,
+]
+
+const FACTORY = {
+  text: createText,
+  shape: createShape,
+  image: createImage,
+  line: createLine,
+  group: createGroup,
+}

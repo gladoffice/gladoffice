@@ -91,7 +91,7 @@ export function schemeShaders(timeline: Timeline, page: Page, there: Page, other
 }
 
 /** where the visitor's choice is kept */
-export const SCHEME_KEY = 'gladoffice-color-scheme'
+export const SCHEME_KEY = 'gladoffice.export.colorScheme'
 
 /** a colour token in CSS text; `url(…)` is matched whole so nothing inside it changes */
 const TOKEN = /url\((?:"[^"]*"|'[^']*'|[^)]*)\)|(#[0-9a-f]{3,8}\b|rgba?\([^()]*\))/gi

@@ -3,7 +3,7 @@ id: people-td-nurse-pixel
 name: Nurse, top-down
 tags: nurse, scrubs, stethoscope, clinic, ponytail
 category: people
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 fps: 6

@@ -4,7 +4,7 @@ import { editor, fallbackFileApis } from './helpers'
 
 async function startLanguage(page: Page, lang: string) {
   await fallbackFileApis(page)
-  await page.addInitScript((value) => localStorage.setItem('gladoffice-lang', value), lang)
+  await page.addInitScript((value) => localStorage.setItem('gladoffice.ui.language', value), lang)
 }
 
 async function switchToRussian(page: Page) {

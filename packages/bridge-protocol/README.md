@@ -18,7 +18,7 @@ no transport and no tools: those live in the three users above.
   (`agentMessageProblem`, `pinAgentLine`, which pins a page's agent line to the host's MCP
   server and folder: docs/spec/ai-acp.md, Pinned lines).
 - `./node` (Node only): `endpointDirectory`, `ensureEndpointDirectory`, `endpointAddress`,
-  `writeEndpointManifest`, `removeEndpoint`, `listEndpoints`, `pickEndpoint`, `isProcessAlive`.
+  `writeEndpointManifest`, `removeEndpoint`, `listEndpoints`, `packagedEndpointDirectories` (the Store app's redirected copies on Windows), `pickEndpoint`, `isProcessAlive`.
 
 ## Layout
 

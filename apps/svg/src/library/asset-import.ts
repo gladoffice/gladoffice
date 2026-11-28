@@ -4,7 +4,7 @@
 // a pixel asset's clips (section 15).
 // Pure: the import has already made one group node per bone group (`boneId` set).
 import { addBone, addIk } from '../bones/edit'
-import { readAssetFrames, readSwatches } from '../io/project-file'
+import { readAssetFrames, readAssetView, readSwatches } from '../io/project-file'
 import type { AssetFrames, AssetInfo, Project, Swatch, Vec2 } from '../model/types'
 import { RIGS, type PoseValues } from './index'
 
@@ -45,7 +45,9 @@ export function readAssetMetadata(json: string): AssetMetadata | null {
   } catch {
     return null
   }
-  if (!isObject(value) || value.format !== 1 || !isObject(value.bones)) return null
+  if (!isObject(value) || !isObject(value.bones)) return null
+  const legacy = value.format === 1 && value.schema === undefined
+  if (!legacy && (value.format !== 'glad-svg-asset' || value.schema !== 1)) return null
   const bones: Record<string, AssetBone> = {}
   for (const [id, bone] of Object.entries(value.bones)) {
     if (!isObject(bone) || !isPoint(bone.pivot)) continue
@@ -69,7 +71,7 @@ export function readAssetMetadata(json: string): AssetMetadata | null {
   return {
     id: typeof value.id === 'string' ? value.id : '',
     name: typeof value.name === 'string' ? value.name : '',
-    view: typeof value.view === 'string' ? value.view : 'side',
+    view: readAssetView(value.view),
     rig: typeof value.rig === 'string' ? value.rig : 'none',
     bones,
     swatches: readSwatches(value.swatches),

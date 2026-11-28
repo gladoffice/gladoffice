@@ -3,7 +3,7 @@ id: nature-td-tree-snowy-pixel
 name: Snowy pine
 tags: pine, snow, evergreen, winter, conifer
 category: nature
-view: top-down
+view: top
 grid: 16x32
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

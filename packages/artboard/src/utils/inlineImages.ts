@@ -2,6 +2,11 @@
 // From the design editor (same author as GladOffice); see NOTICE.
 import type { CanvasElement, Page } from '../types'
 import { toBase64 } from '@gladoffice/platform/base64'
+import {
+  forEachModelSource,
+  modelRefId,
+  type ModelSource,
+} from '../template-rules/model-sources.mjs'
 
 function mimeFor(url: string, blobType: string): string {
   if (blobType) return blobType
@@ -94,5 +99,56 @@ export async function inlineTemplateImages<T extends { pages: Page[] }>(
     source.src = resolved.get(source.src) ?? ''
     if (!source.src) drop?.()
   })
+  await inlineLibraryModels(copy, fetchImpl, missing)
   return copy
+}
+
+/**
+ * The template's library models (`model:<id>`: a model stage's, a space object's or a 3D
+ * model element's `src`) fetched from our own origin and embedded as GLB data URLs
+ * (docs/spec/slides-stage.md, 4.1, Library models in templates); a model that cannot be
+ * loaded is taken out
+ */
+async function inlineLibraryModels(
+  t: { stage?: unknown; pages: Page[] },
+  fetchImpl: typeof fetch,
+  missing?: (urls: string[]) => void,
+): Promise<void> {
+  const sources: ModelSource[] = []
+  forEachModelSource(t, (source) => {
+    if (modelRefId(source.holder.src) !== undefined) sources.push(source)
+  })
+  if (!sources.length) return
+  const { modelUrl } = await import('@gladoffice/model-library/files')
+  const loaded = new Map<string, Promise<string>>()
+  const glb = (url: string) => {
+    let got = loaded.get(url)
+    if (!got) {
+      got = fetchImpl(url)
+        .then(async (res) => {
+          if (!res.ok) throw new Error(`${res.status}`)
+          const bytes = new Uint8Array(await res.arrayBuffer())
+          return `data:model/gltf-binary;base64,${toBase64(bytes)}`
+        })
+        .catch((e) => {
+          console.warn(`[artboard] could not load the library model ${url}:`, e)
+          return ''
+        })
+      loaded.set(url, got)
+    }
+    return got
+  }
+  const failed: string[] = []
+  await Promise.all(
+    sources.map(async (source) => {
+      const url = modelUrl({ file: `models/${modelRefId(source.holder.src)}.glb` })
+      const src = await glb(url)
+      if (src) source.holder.src = src
+      else {
+        failed.push(url)
+        source.remove()
+      }
+    }),
+  )
+  if (failed.length) missing?.([...new Set(failed)])
 }

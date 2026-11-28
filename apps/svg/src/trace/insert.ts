@@ -3,7 +3,7 @@
 // group at the picture's place, one group per colour inside, in the editor's own nodes.
 import {
   hex,
-  type Cmd,
+  type PathCommand,
   type Gradient,
   type TraceResult,
   type TracedShape,
@@ -147,7 +147,7 @@ function shapeNode(
 
 /** M/L/C/Z commands as editable anchors (each cubic's handles on its two ends) */
 function editable(
-  sub: Cmd[],
+  sub: PathCommand[],
   kx: number,
   ky: number,
   round: (v: number) => number,

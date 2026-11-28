@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { EditorContext } from '@gladoffice/platform'
 import { openContentPreview } from '@gladoffice/ui/content-preview'
 import { msg } from '../i18n'
 import { readSvgFile, serializeSvgFile } from '../io/svg-file'
@@ -22,10 +23,19 @@ function resetView(editor: Editor, mode: EditorMode): void {
  * markup instead, as one undoable step (docs/spec/svg-editor.md, When the markup and the
  * model disagree).
  */
-export function openSvgText(editor: Editor, text: string, fileName: string): void {
+export function openSvgText(
+  editor: Editor,
+  text: string,
+  fileName: string,
+  context: Pick<EditorContext, 'onSaveAsFirst' | 'onImportReport'>,
+): void {
   const opened = readSvgFile(text, fileName)
   editor.document.replaceProject(opened.project, true)
   resetView(editor, opened.fromMetadata ? defaultModeForProject(opened.project) : 'design')
+  if (opened.newer) {
+    context.onSaveAsFirst?.()
+    context.onImportReport?.({ compat: [], items: [], newer: opened.newer })
+  }
   editor.showToasts(opened.warnings)
   if (!opened.markupDiffers) return
   editor.showToast(msg('io.svg.markupDiffers'), 'info', {

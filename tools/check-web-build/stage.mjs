@@ -9,14 +9,28 @@ import { lazyErrors } from './viewers.mjs'
  * `edit.ts`), the hosts' shot (`shot.ts`) and the names (`names.ts`) are the exceptions.
  */
 const stageLazyModule =
-  /packages\/artboard\/src\/(?:stage\/(?!(?:sanitize|edit|shot|names)\.ts$)|components\/stage\/|components\/canvas\/StageBackdrop\.svelte|components\/show\/Stage(?:Show|Planes)\.svelte|agent\/stage-ops\.ts$)/
+  /packages\/artboard\/src\/(?:stage\/(?!(?:sanitize|edit|shot|names|canvas\/sanitize)\.ts$)|components\/stage\/|components\/canvas\/StageBackdrop\.svelte|components\/show\/Stage(?:Show|Planes)\.svelte|agent\/stage-ops\.ts$)/
 
 /** Errors for any part of the stage loaded on use in the shell or a first open */
 export const stageLazyErrors = (report) =>
   lazyErrors(report, stageLazyModule, 'the continuous stage')
 
 /** each kind's runtime of an exported deck or website, Brotli */
-export const STAGE_RUNTIME_BROTLI = { strip: 24 * 1024, road: 40 * 1024, model: 200 * 1024 }
+export const STAGE_RUNTIME_BROTLI = {
+  strip: 24 * 1024,
+  road: 40 * 1024,
+  model: 200 * 1024,
+  // boards and the light field only, as a road's
+  space: 40 * 1024,
+  // a space with 3D objects or a WebGL environment: three.js inlined (owner-approved,
+  // 2026-11-27: lazy, written only when a space needs WebGL; the model's 200 KiB plus the
+  // space's camera, environment and bodies)
+  'space-3d': 220 * 1024,
+  canvas: 8 * 1024,
+}
+
+/** the runtimes that may hold three.js */
+const WITH_THREE = new Set(['model', 'space-3d'])
 
 /**
  * The stage runtimes (`js/stage-<kind>.js`): each one chunk of the worker pipeline
@@ -37,12 +51,14 @@ export function stageRuntimeChecks(report) {
       errors.push(`The ${kind} stage runtime is in ${chunks.length} chunks; it must be one file`)
     let bytes = 0
     for (const [chunk, modules] of chunks) {
-      // three.js only in the 3D object's runtime
+      // three.js only in the 3D object's and the 3D space's runtimes
       if (
-        kind !== 'model' &&
+        !WITH_THREE.has(kind) &&
         modules.some((id) => /node_modules\/three\//.test(id.replaceAll('\\', '/')))
       )
-        errors.push(`The ${kind} stage runtime holds three.js; only stage-model.js may`)
+        errors.push(
+          `The ${kind} stage runtime holds three.js; only stage-model.js and stage-space-3d.js may`,
+        )
       // one self-contained file: an exported page loads it alone (no chunk of its own to fetch)
       const loads = report.workerImports?.[chunk] ?? []
       if (loads.length)

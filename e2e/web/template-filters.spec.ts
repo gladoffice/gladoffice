@@ -110,6 +110,48 @@ test('the gallery filters by size, style and looks, and All sizes, Any style and
   expect(await count(gallery)).toBe(all)
 })
 
+// docs/spec/shell.md, Gallery filters › Looks: the groups
+test('a Looks group heading chooses all its looks', async ({ page }) => {
+  await page
+    .locator('.templates-section')
+    .getByRole('link', { name: 'Poster', exact: true })
+    .click()
+  const gallery = page.getByRole('dialog', { name: 'Template library' })
+  const all = await count(gallery)
+  await gallery.getByRole('button', { name: 'Looks' }).click()
+  const panel = gallery.getByRole('dialog', { name: 'Looks' })
+  const headings = panel.locator('[data-look-group]')
+  await expect(headings.first()).toBeVisible({ timeout: 20_000 })
+  // the first group with looks in scope: its looks are the rows until the next heading
+  const heading = headings.first()
+  await expect(heading).toHaveAttribute('aria-pressed', 'false')
+  await heading.click()
+  await expect(heading).toHaveAttribute('aria-pressed', 'true')
+  const chosen = await gallery.locator('[data-filter-chip="look"]').count()
+  expect(chosen).toBeGreaterThan(0)
+  await expect(gallery.locator('[data-filter-badge]')).toHaveText(String(chosen))
+  expect(await count(gallery)).toBeLessThanOrEqual(all)
+  // pressed again: all of its looks are unchosen
+  await heading.click()
+  await expect(heading).toHaveAttribute('aria-pressed', 'false')
+  await expect(gallery.locator('[data-filter-chip]')).toHaveCount(0)
+  expect(await count(gallery)).toBe(all)
+  // chosen one by one, the heading shows pressed once the last of them is chosen
+  const rowsOfFirstGroup = await panel.evaluate((el) => {
+    const out: string[] = []
+    for (const node of el.querySelectorAll('[data-look-group], [data-look]')) {
+      if (node.hasAttribute('data-look-group') && out.length) break
+      if (node.hasAttribute('data-look')) out.push(node.getAttribute('data-look')!)
+    }
+    return out
+  })
+  for (const id of rowsOfFirstGroup) {
+    await expect(heading).toHaveAttribute('aria-pressed', 'false')
+    await panel.locator(`[data-look="${id}"]`).getByRole('checkbox').check()
+  }
+  await expect(heading).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('the gallery filters by use and keeps it in the address', async ({ page }) => {
   await page
     .locator('.templates-section')

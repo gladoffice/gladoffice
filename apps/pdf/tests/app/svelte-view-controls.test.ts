@@ -98,7 +98,7 @@ it('PDF sidebar keeps the stored width while its frame has no layout width', asy
   // A hidden editor frame mounts before layout: its window reports no width.
   vi.stubGlobal('innerWidth', 0);
   viewStore.setState({ sidebarWidth: 200 });
-  localStorage.setItem('gladoffice-pdf-view-preferences', JSON.stringify({ sidebarWidth: 200 }));
+  localStorage.setItem('gladoffice.pdf.viewPreferences', JSON.stringify({ sidebarWidth: 200 }));
   const state = watch(viewStore);
   const view = renderSvelte(SidebarResize, {
     lang: 'en',

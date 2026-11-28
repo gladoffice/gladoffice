@@ -28,8 +28,11 @@ export async function toPptx(doc: ArtboardDocument) {
   ])
   const previous = pictures
   pictures = new Map()
-  // a continuous stage: each slide's still and the transition that maps (slides-stage.md, 5)
-  const staged = doc.stage ? await (await import('../stage/pptx')).withStagePptx(doc) : doc
+  // a continuous stage: each slide's still and the transition that maps, and what it loses
+  // (slides-stage.md, 5)
+  const stage = doc.stage ? await import('../stage/pptx') : null
+  const staged = stage ? await stage.withStagePptx(doc) : doc
+  const stageLosses = stage ? stage.stagePptxLosses(doc.stage!).map((key) => t(key)) : []
   const { bytes, notice } = await exportPptx(await withStills(withShaderStills(staged)), {
     loadImage: (src) => {
       const picture = previous.get(src) ?? pictures.get(src) ?? loadPicture(src)
@@ -37,7 +40,7 @@ export async function toPptx(doc: ArtboardDocument) {
       return picture
     },
   })
-  return { bytes: await officeRepaired(bytes), skipped: notice.length }
+  return { bytes: await officeRepaired(bytes), skipped: notice.length, stageLosses }
 }
 
 /** Animated SVG pictures' still PNGs of earlier saves, by their still SVG. */

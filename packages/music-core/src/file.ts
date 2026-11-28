@@ -13,6 +13,7 @@ import {
   writeMusicText,
 } from './file-text'
 import { sectionMixFields } from './section-mix'
+import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 import {
   ARTICULATIONS,
   DURATION_BASES,
@@ -33,6 +34,7 @@ import {
   validDuration,
   voiceEvents,
   type Extensions,
+  type InstrumentPreset,
   type MusicDoc,
   type NoteEvent,
   type Tuplet,
@@ -263,7 +265,8 @@ const trackSchema = z.strictObject({
   role: z.enum(['pad', 'arp', 'bass', 'drums']).optional(),
   pattern: patternSchema.optional(),
   instrument: z.strictObject({
-    preset: z.enum(PRESET_NAMES as [string, ...string[]]),
+    // a preset this version does not know is kept (docs/format/README.md, Names from a growing list)
+    preset: z.string().regex(CATALOG_NAME) as unknown as z.ZodType<InstrumentPreset>,
     params: z.record(z.string(), finite),
   }),
   mix: z.strictObject({
@@ -280,6 +283,7 @@ const trackSchema = z.strictObject({
 const musicDocSchema = z.strictObject({
   format: z.literal('gladmusic'),
   schema: z.literal(FILE_SCHEMA),
+  synth: z.number().int().min(1).optional(),
   meta: z.strictObject({
     title: z.string().max(200),
     composer: z.string().max(200).optional(),
@@ -428,7 +432,7 @@ function validateVoice(events: NoteEvent[], at: (index: number) => string): void
 
 /**
  * One track's events in a bar (`at` is its path, such as `sections[0].bars[2].notes.melody`):
- * durations, ties, chords, marks and each voice's tuplet groups. `set_bar_notes` checks the
+ * durations, ties, chords, marks and each voice's tuplet groups. `setBarNotes` checks the
  * bars it writes with it.
  */
 export function validateBarEvents(events: NoteEvent[], at: string): void {
@@ -533,13 +537,15 @@ export function validateReferences(doc: MusicDoc): void {
           `${at}.pattern.role`,
         )
     }
+    // an unknown preset's parameters are its own: kept as written
     const specs = paramSpecs(track.instrument.preset)
-    for (const name of Object.keys(track.instrument.params))
-      if (!(name in specs))
-        throw new MusicFileError(
-          `"${name}" is not a parameter of ${track.instrument.preset} (${Object.keys(specs).join(', ')})`,
-          `${at}.instrument.params.${name}`,
-        )
+    if (PRESET_NAMES.includes(track.instrument.preset))
+      for (const name of Object.keys(track.instrument.params))
+        if (!(name in specs))
+          throw new MusicFileError(
+            `"${name}" is not a parameter of ${track.instrument.preset} (${Object.keys(specs).join(', ')})`,
+            `${at}.instrument.params.${name}`,
+          )
   })
   const checkOverrides = (overrides: Record<string, unknown> | undefined, at: string) => {
     for (const [trackId, pattern] of Object.entries(overrides ?? {})) {

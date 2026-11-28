@@ -14,11 +14,13 @@ import {
   designScale,
   fitCanvas,
   insertElements,
+  newPageAfter,
   nextPlaceholder,
   pasteStyleAction,
   startShow,
   textBoxWidth,
   textSize,
+  typeInShape,
 } from './actions'
 import { stepFont } from './toolbar/textStyle'
 import { resolveKind } from '../export/html/kind'
@@ -92,6 +94,12 @@ export function bindShortcuts(
     // ── Slide Show › Start, as PowerPoint: F5 from the beginning, Shift+F5 from here
     // (Ctrl too, as PowerPoint for the web); on a Mac ⌘Return and ⌘⇧Return below
     const deck = resolveKind(editor.doc) === 'deck'
+    // Alt+F5: the presenter view (a deck's), as PowerPoint
+    if (deck && e.key === 'F5' && e.altKey) {
+      e.preventDefault()
+      ui.presenter = true
+      return
+    }
     if (deck && e.key === 'F5' && !e.altKey) {
       e.preventDefault()
       startShow(e.shiftKey ? 'current' : 'beginning')
@@ -99,6 +107,25 @@ export function bindShortcuts(
     }
 
     if (isEditableTarget(e.target)) return
+    // the canvas (or the page body) has the focus: not the rail, the outline view or a panel
+    const target = e.target
+    const onCanvas =
+      !(target instanceof Element) ||
+      target === document.body ||
+      !!target.closest('.artboard-viewport')
+
+    // ── New page after the current one (PowerPoint's Ctrl/⌘+M), from the canvas or the rail
+    if (mod && !e.altKey && !e.shiftKey && (e.code === 'KeyM' || e.key.toLowerCase() === 'm')) {
+      e.preventDefault()
+      newPageAfter()
+      return
+    }
+    // ── Page Down and Page Up on the canvas: the next and previous page
+    if (onCanvas && !mod && !e.altKey && (e.key === 'PageDown' || e.key === 'PageUp')) {
+      e.preventDefault()
+      editor.setPageIndex(editor.pageIndex + (e.key === 'PageDown' ? 1 : -1))
+      return
+    }
 
     // PowerPoint for Mac: ⌘Return from the current slide, ⌘⇧Return from the beginning.
     // PowerPoint for Windows: Ctrl+Enter goes to the next placeholder (while a text box
@@ -245,6 +272,22 @@ export function bindShortcuts(
       return
     }
 
+    // ── Ctrl/⌘+] and [ with only text boxes selected: 1 pt larger or smaller (PowerPoint);
+    // with anything else selected the layer order below
+    const texts = editor.selectedElements
+    if (
+      mod &&
+      !e.shiftKey &&
+      !e.altKey &&
+      (e.key === ']' || e.key === '[') &&
+      texts.length &&
+      texts.every((el) => el.type === 'text')
+    ) {
+      e.preventDefault()
+      stepFont(editor.selection, e.key === ']' ? 1 : -1, true)
+      return
+    }
+
     // ── z-order
     if (mod && (e.key === ']' || e.key === '}')) {
       e.preventDefault()
@@ -321,13 +364,14 @@ export function bindShortcuts(
     }
 
     // ── Tab and Shift+Tab step through the page's elements in z-order (PowerPoint),
-    // only while the canvas has the focus; past either end, and anywhere else, Tab
-    // moves the keyboard focus as usual
-    const onCanvas = !!(e.target as HTMLElement).closest?.('.artboard-viewport')
-    if (e.key === 'Tab' && !mod && !e.altKey && onCanvas) {
+    // only while the canvas has the focus, wrapping past either end (F6 leaves the
+    // canvas); a page with nothing on it, and anywhere else, Tab moves the focus as usual
+    const inViewport = target instanceof Element && !!target.closest('.artboard-viewport')
+    if (e.key === 'Tab' && !mod && !e.altKey && inViewport) {
       const els = editor.page.elements.filter((el) => !el.hidden)
       const at = els.findIndex((el) => el.id === editor.selection.at(-1))
-      const next = at < 0 ? (e.shiftKey ? els.length - 1 : 0) : at + (e.shiftKey ? -1 : 1)
+      const n = els.length
+      const next = at < 0 ? (e.shiftKey ? n - 1 : 0) : (at + (e.shiftKey ? n - 1 : 1)) % n
       if (!els[next]) return
       e.preventDefault()
       editor.select([els[next].id])
@@ -348,6 +392,21 @@ export function bindShortcuts(
       return
     }
 
+    // ── Enter or F2 on a shape types in it (PowerPoint): its text, else a new one grouped
+    // with it (docs/spec/editors/design-editing.md, Typing in a shape)
+    if (
+      onCanvas &&
+      !mod &&
+      !e.altKey &&
+      !e.shiftKey &&
+      (e.key === 'Enter' || e.key === 'F2') &&
+      editor.selection.length === 1 &&
+      typeInShape(editor.selection[0]!)
+    ) {
+      e.preventDefault()
+      return
+    }
+
     // ── Figma: Enter selects a group's first child, Shift+Enter the selection's group
     if (e.key === 'Enter' && !mod && !e.altKey && editor.selection.length) {
       const into = e.shiftKey ? null : firstChild(editor.page, editor.selection)
@@ -364,6 +423,9 @@ export function bindShortcuts(
     const only = editor.selection.length === 1 ? editor.selectedElements[0] : undefined
     // a calculated result's text is its formula's value, never typed
     const editable = only?.type === 'text' && !only.field && !only.calc
+    // letters, Enter and F2 below act from the canvas only: never from the outline view,
+    // the notes, the rail or a panel's button
+    if (!onCanvas) return
     if (only && !only.locked && (editable || only.type === 'table')) {
       const target =
         only.type === 'text'

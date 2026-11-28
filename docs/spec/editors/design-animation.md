@@ -106,7 +106,7 @@ with a name, a one-line description, a live preview and its parameters.
 - **Picker** (selection): "Starts" picks the trigger first (the current effect's trigger;
   a trigger the effect does not allow only changes the list until an effect is picked).
   Then a search box and the grouped list: Recently used (the last eight effects picked
-  anywhere, `localStorage['gladoffice-motion-recent']`, ignored where storage is blocked),
+  anywhere, `localStorage['gladoffice.artboard.motionRecent']`, ignored where storage is blocked),
   then the groups in the order of the table above. Search matches the label and the
   description in the UI language and in English and the id, every word of the query,
   accents and case ignored. Each entry is a button with its label; hovering or focusing it
@@ -360,6 +360,16 @@ years, dates, times, phone numbers, versions or ranges`, `count-up is a function
 and ends on the original text`, `count-up plays in the show and the HTML export`,
   `count-up shows the final number with reduced motion`, `count-up exports to PowerPoint
 as a fade`.
+
+### Animated presentations (Beta): the file
+
+Fields reserved now (format freeze before Alpha, 2026-11-27) so that the Beta feature
+(TODO.md, Animated presentations) is an additive minor change: a page's `timeline`,
+`{length, segments: [{start, notes?}]}` (docs/format/glad.md, Reserved: a slide's
+timeline). A segment's end is the next segment's `start`, and every `start` after the first
+is a pause point; per-segment speaker notes live in the segment. `advanceAfter` stays
+separate: a self-running show's wait after the last segment. Nothing reads or writes
+`timeline` before Beta; the Beta version raises the `.glad` minor.
 
 ### Video and animated GIF export (Design and Slides)
 

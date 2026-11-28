@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { ZoomMode } from '@/app/stores/viewStore';
-export const READING_STORAGE_KEY = 'gladoffice-pdf-reading-v1';
+export const READING_STORAGE_KEY = 'gladoffice.pdf.readingPosition';
 interface ReadingPosition {
   page: number;
   fraction: number;

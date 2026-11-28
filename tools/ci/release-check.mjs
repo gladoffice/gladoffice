@@ -15,6 +15,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { compareDebianVersions, debianVersion } from '../../apps/desktop/scripts/deb-version.mjs'
+import { msixVersion } from '../../apps/desktop/scripts/msix.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const read = (path) => readFileSync(join(root, path), 'utf8')
@@ -101,6 +102,12 @@ export function versionProblems(tag, { previous, readFile = read } = {}) {
   problems.push(
     ...windowsInstallerProblems(JSON.parse(readFile('apps/desktop/src-tauri/tauri.conf.json'))),
   )
+  // the Microsoft Store's four-part version (docs/spec/desktop.md, Microsoft Store package)
+  try {
+    msixVersion(version)
+  } catch (error) {
+    problems.push(/** @type {Error} */ (error).message)
+  }
   const before = previous?.replace(/^v/, '')
   if (before && SEMVER.test(before) && compareVersions(version, before) <= 0)
     problems.push(`${version} is not newer than the published ${before}: no updater offers it`)

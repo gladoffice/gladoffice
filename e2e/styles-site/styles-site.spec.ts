@@ -1026,7 +1026,7 @@ test('the prompt can be edited, restored, and shown in another language or for a
   // every page language has its own prompt (docs/spec/styles-site.md, `every page language
   // gets its own prompt frame with the data language`); the choices above are remembered
   // (Remembered options), so forget them first
-  await page.evaluate(() => localStorage.removeItem('gladoffice-style-prompt'))
+  await page.evaluate(() => localStorage.removeItem('gladoffice.styles.promptOptions'))
   await page.goto('/styles/de/rubberhose')
   await page.locator('section.prompt').scrollIntoViewIfNeeded()
   await expect(page.locator('[data-prompt-copy]')).toBeVisible()
@@ -1255,7 +1255,7 @@ test("the top bar is the main site's: language menu, theme switch, Download & st
   // the theme switch, stored for the whole origin
   await bar.locator('#theme-button').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  expect(await page.evaluate(() => localStorage.getItem('gladoffice-theme'))).toBe('dark')
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice.ui.theme'))).toBe('dark')
   await expect(bar.locator('#github-link')).toHaveAttribute('target', '_blank')
 })
 
@@ -1724,7 +1724,7 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   await block.getByRole('button', { name: /^Back to today’s template “Easter”/ }).click()
   await expect(page.locator('html')).toHaveAttribute('data-today', 'easter')
   await expect(block.locator('.day-name')).toHaveText('Easter')
-  expect(await page.evaluate(() => localStorage.getItem('gladoffice-styles-occasion'))).toBeNull()
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice.styles.occasion'))).toBeNull()
   // the day in other calendars: Easter 2026 is 18 Nisan 5786, 17 Shawwal 1447, the second month's 18th
   await expect(block.locator('.day-row', { hasText: 'Hebrew' }).locator('dd')).toHaveText(
     /Nisan 5786/,

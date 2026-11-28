@@ -3,7 +3,7 @@ id: vehicles-td-train-car-pixel
 name: Train carriage
 tags: train, passenger, carriage, wagon, railway, wheels
 category: vehicles
-view: top-down
+view: top
 grid: 32x32
 palette: hearth-16
 fps: 8

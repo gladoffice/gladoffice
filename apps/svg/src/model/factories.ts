@@ -213,7 +213,7 @@ export function createDefaultProject(): Project {
   })
 
   return {
-    version: 1,
+    schema: 1,
     id: crypto.randomUUID(),
     name: 'Untitled document',
     width: 800,

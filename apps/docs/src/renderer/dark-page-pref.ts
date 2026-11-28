@@ -7,7 +7,7 @@
  * own. */
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 
-export const DARK_PAGE_KEY = 'gladoffice-docs.darkPage'
+export const DARK_PAGE_KEY = 'gladoffice.docs.darkPage'
 
 /** The user's explicit choice, or null when only the theme has spoken so far. */
 export function readDarkPagePref(): boolean | null {

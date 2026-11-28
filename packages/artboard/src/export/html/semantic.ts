@@ -213,7 +213,7 @@ const allSteps = (t: Timeline): Step[] => [
 ]
 
 /** a node again with another tag: its attributes and children kept */
-function retag(n: HTMLElement, tag: string): HTMLElement {
+export function retag(n: HTMLElement, tag: string): HTMLElement {
   const out = n.ownerDocument.createElement(tag)
   for (const a of Array.from(n.attributes)) out.setAttribute(a.name, a.value)
   while (n.firstChild) out.appendChild(n.firstChild)

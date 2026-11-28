@@ -15,7 +15,7 @@ const CATEGORIES = [
   'symbols',
   'tiles',
 ]
-const VIEWS = ['side', 'top-down', 'icon']
+const VIEWS = ['side', 'top', 'icon']
 const TILE_KINDS = ['fill', 'wrap-x', 'slice9', 'slice3', 'edge13', 'strip-y']
 const HEADER_KEYS = [
   'id',
@@ -358,7 +358,8 @@ function assetMetadata(asset, palette) {
   if (asset.tile) pixel.tile = asset.tile
   if (animated) pixel.frames = { fps: asset.fps, clips: asset.clips }
   return {
-    format: 1,
+    format: 'glad-svg-asset',
+    schema: 1,
     id: asset.id,
     name: asset.name,
     tags: asset.tags,

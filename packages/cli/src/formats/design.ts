@@ -38,7 +38,8 @@ import {
 } from '../op-catalog'
 import type { OpCatalogBody } from '@gladoffice/platform/op-catalog'
 import { DOC_INFO_OP, docInfoEntry } from './doc-info'
-import { pictureLibrary, templatesDir } from '../resources'
+import { modelLibraryDir, pictureLibrary, templatesDir } from '../resources'
+import { forEachModelSource, modelRefId } from '@gladoffice/artboard/template-rules/model-sources'
 import { CliError, EXIT, unavailable, type Warning } from '../result'
 import { didYouMean } from '../suggest'
 import { isEmptyFolder, isGladFolder, readInput, realizedPath, writeChecked } from '../fs'
@@ -55,7 +56,7 @@ import { readPackageFolder, writePackageFolder } from '../package-folder'
 
 // the video ops (docs/spec/video.md, 6): the CLI takes every kind, so they are always in its catalog
 registerVideoOps()
-// the continuous stage's ops (docs/spec/slides-stage.md, 6), for decks and websites
+// the continuous stage's ops (docs/spec/slides-stage.md, 6), for decks, videos and websites
 registerStageOps()
 
 export type { ArtboardDocument }
@@ -466,6 +467,21 @@ export function designFromTemplate(t: LoadedTemplate): {
     if (p.backgroundImage && !inline(p.backgroundImage)) delete p.backgroundImage
     visit(p.elements)
   }
+  // the library models (`model:<id>`) from the fetched model library, as the editor embeds
+  // them (docs/spec/slides-stage.md, 4.1); one that is not there is taken out
+  const models = modelLibraryDir()
+  forEachModelSource(doc, (source) => {
+    const id = modelRefId(source.holder.src)
+    if (id === undefined) return
+    const path =
+      models && /^[a-z0-9][a-z0-9-]*$/.test(id) ? join(models, 'models', `${id}.glb`) : null
+    if (path && existsSync(path))
+      source.holder.src = `data:model/gltf-binary;base64,${readFileSync(path).toString('base64')}`
+    else {
+      missingAssets.push(`model:${id}`)
+      source.remove()
+    }
+  })
   return { doc, missingAssets }
 }
 

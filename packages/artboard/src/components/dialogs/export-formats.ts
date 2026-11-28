@@ -30,6 +30,7 @@ export type Format =
   | 'gif'
   | 'hyperframes'
   | 'remotion'
+  | 'astro'
   | 'html'
   | 'svg'
   | 'gladoffice'
@@ -61,13 +62,20 @@ const FORMATS: FormatTile[] = [
     caption: 'React code to render with Remotion',
     icon: FolderCode,
   },
+  // docs/spec/editors/website-app.md, Export: an Astro project for a website or app
+  {
+    id: 'astro',
+    title: 'Astro project (.zip)',
+    caption: 'Website code to build with Astro',
+    icon: FolderCode,
+  },
   { id: 'html', title: 'HTML', caption: 'Web page', icon: Code2 },
   { id: 'svg', title: 'SVG', caption: 'Editable vector', icon: PenTool },
   { id: 'gladoffice', title: 'Project file', caption: 'Re-editable .glad', icon: FileBox },
 ]
 
-/** the formats for developers, apart at the end of the list (docs/spec/video.md, 4) */
-export const DEVELOPER: Format[] = ['hyperframes', 'remotion']
+/** the formats in For developers at the end of the list */
+export const DEVELOPER: Format[] = ['hyperframes', 'remotion', 'astro']
 
 /** what the HTML export becomes, by document kind */
 export const HTML_CAPTION: Record<DocKind, string> = {
@@ -102,16 +110,17 @@ const WORD: FormatTile = {
 /**
  * The tiles the Export dialog shows for a document (`kind`, `video`: a video document), in
  * order: video, GIF and HyperFrames only where it plays as video, Remotion for a video
- * document; a deck exports to PowerPoint first (when the host writes it, `toPptx`) and has
- * handouts, a design exports to PowerPoint and Word last. The dialog and the command search
- * (its "Export as <format>" entries) both read this list.
+ * document, and Astro for a website or app. A deck exports to PowerPoint first (when the host
+ * writes it, `toPptx`) and has handouts, a design exports to PowerPoint and Word last.
+ * The dialog and the command search (its "Export as <format>" entries) both read this list.
  */
 export function exportTiles(kind: DocKind, video: boolean, toPptx: boolean): FormatTile[] {
+  const websiteOrApp = kind === 'site' || kind === 'app'
   const shown = (
     playsAsVideo(kind)
       ? FORMATS
       : FORMATS.filter((f) => !['video', 'gif', 'hyperframes'].includes(f.id))
-  ).filter((f) => f.id !== 'remotion' || video)
+  ).filter((f) => (f.id !== 'remotion' || video) && (f.id !== 'astro' || websiteOrApp))
   if (kind === 'deck') return [...(toPptx ? [PPTX] : []), HANDOUTS, ...shown]
   if (kind === 'design') return [...shown, ...(toPptx ? [PPTX] : []), WORD]
   return shown

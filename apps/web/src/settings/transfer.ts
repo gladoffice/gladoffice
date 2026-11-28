@@ -6,6 +6,7 @@
  */
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import type { OfficeFile } from '@gladoffice/platform'
+import { renamedLocalKey } from './stored-keys'
 import {
   CATEGORIES,
   localCategory,
@@ -101,9 +102,13 @@ function parseSettings(value: unknown): SettingsFile | undefined {
     const clean: CategoryData = {}
     if (data.local !== undefined) {
       if (!isRecord(data.local)) return undefined
-      for (const [key, text] of Object.entries(data.local))
-        if (typeof text === 'string' && localCategory(key) === category)
-          (clean.local ??= {})[key] = text
+      for (const [name, text] of Object.entries(data.local)) {
+        const key = renamedLocalKey(name) ?? name
+        if (typeof text !== 'string' || localCategory(key) !== category) continue
+        if (key !== name && typeof data.local[key] === 'string') continue
+        const local = (clean.local ??= {})
+        local[key] = text
+      }
     }
     if (data.stored !== undefined) {
       if (!isRecord(data.stored)) return undefined

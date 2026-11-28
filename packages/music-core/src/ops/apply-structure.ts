@@ -28,33 +28,33 @@ export function applyStructureOp(
     MusicOp,
     {
       op:
-        | 'add_bar'
-        | 'delete_bar'
-        | 'duplicate_bar'
-        | 'add_section'
-        | 'rename_section'
-        | 'duplicate_section'
-        | 'delete_section'
-        | 'set_form'
-        | 'set_global'
-        | 'set_track_instrument'
-        | 'set_track_mix'
-        | 'set_section_mix'
-        | 'set_track_pattern'
-        | 'set_master'
-        | 'set_meta'
-        | 'add_track'
-        | 'delete_track'
-        | 'duplicate_track'
-        | 'move_track'
-        | 'set_track_name'
-        | 'set_track_clef'
-        | 'freeze_track'
+        | 'addBar'
+        | 'deleteBar'
+        | 'duplicateBar'
+        | 'addSection'
+        | 'renameSection'
+        | 'duplicateSection'
+        | 'deleteSection'
+        | 'setForm'
+        | 'setGlobal'
+        | 'setTrackInstrument'
+        | 'setTrackMix'
+        | 'setSectionMix'
+        | 'setTrackPattern'
+        | 'setMaster'
+        | 'setMeta'
+        | 'addTrack'
+        | 'deleteTrack'
+        | 'duplicateTrack'
+        | 'moveTrack'
+        | 'setTrackName'
+        | 'setTrackClef'
+        | 'freezeTrack'
     }
   >,
 ): string {
   switch (op.op) {
-    case 'add_bar': {
+    case 'addBar': {
       const section = findSection(doc, op.section)
       if (section.bars.length >= MAX_BARS)
         throw rejected(`a section keeps at most ${MAX_BARS} bars; delete a bar first`, op.op)
@@ -66,14 +66,14 @@ export function applyStructureOp(
       section.bars.splice(at - 1, 0, emptyBar())
       return `${section.name}: bar ${at} added`
     }
-    case 'delete_bar': {
+    case 'deleteBar': {
       const section = findSection(doc, op.section)
       findBar(section, op.bar)
       if (section.bars.length === 1) throw rejected('a section keeps at least one bar', op.op)
       section.bars.splice(op.bar - 1, 1)
       return `${section.name}: bar ${op.bar} deleted`
     }
-    case 'duplicate_bar': {
+    case 'duplicateBar': {
       const section = findSection(doc, op.section)
       const last = op.toBar ?? op.bar
       findBar(section, op.bar)
@@ -87,7 +87,7 @@ export function applyStructureOp(
         ? `${section.name}: bar ${op.bar} duplicated`
         : `${section.name}: bars ${op.bar}-${last} duplicated`
     }
-    case 'add_section': {
+    case 'addSection': {
       if (doc.sections.length >= MAX_SECTIONS)
         throw rejected(
           `a score keeps at most ${MAX_SECTIONS} sections; delete a section first`,
@@ -112,12 +112,12 @@ export function applyStructureOp(
       if (op.inForm !== false) doc.form.push(id)
       return `section "${op.name}" (${id}) added`
     }
-    case 'rename_section': {
+    case 'renameSection': {
       const section = findSection(doc, op.section)
       section.name = op.name
       return `section ${section.id} renamed "${op.name}"`
     }
-    case 'duplicate_section': {
+    case 'duplicateSection': {
       const section = findSection(doc, op.section)
       if (doc.sections.length >= MAX_SECTIONS)
         throw rejected(
@@ -138,21 +138,21 @@ export function applyStructureOp(
       if (op.inForm !== false) doc.form.push(id)
       return `section "${section.name}" duplicated as ${id}`
     }
-    case 'delete_section': {
+    case 'deleteSection': {
       const section = findSection(doc, op.section)
       if (doc.sections.length === 1) throw rejected('a score keeps at least one section', op.op)
       const form = doc.form.filter((id) => id !== section.id)
-      if (!form.length) throw rejected('the form would be empty; set_form first', op.op)
+      if (!form.length) throw rejected('the form would be empty; setForm first', op.op)
       doc.sections.splice(doc.sections.indexOf(section), 1)
       doc.form = form
       return `section "${section.name}" deleted`
     }
-    case 'set_form': {
+    case 'setForm': {
       for (const id of op.form) findSection(doc, id)
       doc.form = [...op.form]
       return `form: ${op.form.join(' ')}`
     }
-    case 'set_global': {
+    case 'setGlobal': {
       const parts: string[] = []
       if (op.bpm !== undefined) {
         doc.global.bpm = op.bpm
@@ -172,7 +172,7 @@ export function applyStructureOp(
       }
       return parts.join(', ') || 'no change'
     }
-    case 'set_track_instrument': {
+    case 'setTrackInstrument': {
       const track = findTrack(doc, op.track)
       if (op.preset !== undefined) {
         track.instrument = {
@@ -199,13 +199,13 @@ export function applyStructureOp(
       }
       return `${track.name}: ${track.instrument.preset}${op.params ? ` (${Object.keys(op.params).join(', ')})` : ''}`
     }
-    case 'set_track_mix': {
+    case 'setTrackMix': {
       const track = findTrack(doc, op.track)
       const { op: _op, track: _track, ...mix } = op
       Object.assign(track.mix, mix)
       return `${track.name}: mix ${Object.keys(mix).join(', ')}`
     }
-    case 'set_section_mix': {
+    case 'setSectionMix': {
       const section = findSection(doc, op.section)
       if (op.gainDb === undefined && op.mute === undefined && op.cutTails === undefined)
         throw rejected('give gainDb, mute, cutTails or more', op.op)
@@ -238,7 +238,7 @@ export function applyStructureOp(
       else delete section.mix
       return `${track.name} in ${section.name}: ${entry.mute ? 'muted' : 'plays'}${entry.gainDb ? ` ${entry.gainDb > 0 ? '+' : ''}${entry.gainDb} dB` : ''}${entry.cutTails ? ', tails cut at its start' : ''}`
     }
-    case 'set_track_pattern': {
+    case 'setTrackPattern': {
       const track = findTrack(doc, op.track, 'auto')
       if (op.pattern && op.pattern !== 'inherit') {
         if (op.pattern.role !== track.role)
@@ -271,7 +271,7 @@ export function applyStructureOp(
       const where = `${section.name}${op.bar !== undefined ? ` bar ${op.bar}` : ''}`
       return `${track.name} in ${where}: ${op.pattern === null ? 'silent' : op.pattern === 'inherit' ? 'inherits' : 'pattern'}`
     }
-    case 'set_master': {
+    case 'setMaster': {
       const { op: _op, reverb, ...rest } = op
       Object.assign(doc.master, rest)
       // the default is not stored, so the file stays as it was (schema 4 only when needed)
@@ -279,7 +279,7 @@ export function applyStructureOp(
       if (reverb) Object.assign(doc.master.reverb, reverb)
       return `master: ${[...Object.keys(rest), ...(reverb ? Object.keys(reverb).map((k) => `reverb ${k}`) : [])].join(', ')}`
     }
-    case 'set_meta': {
+    case 'setMeta': {
       if (op.title !== undefined) doc.meta.title = op.title
       if (op.composer !== undefined) {
         if (op.composer) doc.meta.composer = op.composer
@@ -287,7 +287,7 @@ export function applyStructureOp(
       }
       return 'title and composer'
     }
-    case 'add_track': {
+    case 'addTrack': {
       if (doc.tracks.length >= MAX_TRACKS)
         throw rejected(`a score keeps at most ${MAX_TRACKS} tracks; delete a track first`, op.op)
       const taken = doc.tracks.map((t) => t.id)
@@ -314,7 +314,7 @@ export function applyStructureOp(
       doc.tracks.splice(at - 1, 0, track)
       return `track "${track.name}" (${track.id}) added`
     }
-    case 'delete_track': {
+    case 'deleteTrack': {
       const track = findTrack(doc, op.track)
       if (doc.tracks.length === 1) throw rejected('a score keeps at least one track', op.op)
       doc.tracks.splice(doc.tracks.indexOf(track), 1)
@@ -328,7 +328,7 @@ export function applyStructureOp(
       dropOverrides(doc, track.id)
       return `track "${track.name}" deleted`
     }
-    case 'duplicate_track': {
+    case 'duplicateTrack': {
       const track = findTrack(doc, op.track)
       if (doc.tracks.length >= MAX_TRACKS)
         throw rejected(`a score keeps at most ${MAX_TRACKS} tracks; delete a track first`, op.op)
@@ -356,7 +356,7 @@ export function applyStructureOp(
       }
       return `track "${track.name}" duplicated as ${id}`
     }
-    case 'move_track': {
+    case 'moveTrack': {
       const track = findTrack(doc, op.track)
       if (op.to > doc.tracks.length)
         throw new OpError(`to ${op.to} out of range (1-${doc.tracks.length})`, 'out_of_range', {
@@ -366,13 +366,13 @@ export function applyStructureOp(
       doc.tracks.splice(op.to - 1, 0, track)
       return `track "${track.name}" moved to ${op.to}`
     }
-    case 'set_track_name': {
+    case 'setTrackName': {
       const track = findTrack(doc, op.track)
       const before = track.name
       track.name = op.name
       return `track "${before}" (${track.id}) renamed "${op.name}"`
     }
-    case 'set_track_clef': {
+    case 'setTrackClef': {
       const track = findTrack(doc, op.track)
       if (track.kind !== 'notes') throw rejected('only a notes track has a clef', op.op)
       if (DRUM_PRESETS.includes(track.instrument.preset))
@@ -381,7 +381,7 @@ export function applyStructureOp(
       else delete track.clef
       return `track "${track.name}" (${track.id}): ${op.clef ?? 'clef chosen from its notes'}`
     }
-    case 'freeze_track': {
+    case 'freezeTrack': {
       const track = findTrack(doc, op.track)
       try {
         const count = freezeTrack(doc, track.id)
@@ -394,7 +394,7 @@ export function applyStructureOp(
   }
 }
 
-/** `set_section_mix {section, cutTails}` without a track: the section's own cut (format-ops.md). */
+/** `setSectionMix {section, cutTails}` without a track: the section's own cut (format-ops.md). */
 function sectionCut(section: Section, cut: boolean): string {
   if (cut) section.cutTails = true
   else {

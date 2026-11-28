@@ -31,6 +31,22 @@ same text as `gladoffice guide <domain> [group]`), so each request and each harn
 loads a small tool list ([agent-editors.md](agent-editors.md#guides-and-the-token-budget)).
 Inputs are still validated against the full schema when they run.
 
+- **Design semantics** ([template-semantics.md](template-semantics.md#roles)). `addElement`
+  and `updateElement` take an element `role`, a `section` kind on a group with role
+  `section`, and `alt` on images (up to 250 characters, empty for decoration). Changing
+  a group's role away from `section` clears its kind. `addElement` can create a group
+  with `children` described like elements, with positions relative to the group.
+  `addPage {…, role?}` and `setPage {page, role?, post?}` take page roles from the deck,
+  website or app list for the document's kind. `setPage` also sets website post metadata
+  with a publication `date` (`YYYY-MM-DD`) and optional `author`, `category`, `tags`,
+  `excerpt` and `draft`. `post: null` removes the metadata. `design read` shows page and
+  element roles, section kinds, image alt text and post metadata when set.
+  `write_design` takes these fields on the same element and page descriptions.
+  On websites, make each band a `section` group with a kind (`nav` first, `footer` last),
+  give each page its role and one `title`, and add `alt` to pictures.
+  Acceptance: `a page created via the design ops gets roles`, `write_design keeps website
+semantics in responsive pages`, `design apply saves website semantics in a .glad file`.
+
 - **Interactive elements** (owner decision, 2026-11-17; editors/presentation.md,
   Interactive slides). The artboard ops (in the app, `design_apply` over MCP and
   `gladoffice design apply`) add and edit number inputs and calculated results:
@@ -315,10 +331,10 @@ editing another tab`).
     `pdf_redact_selection` (`redact`), `pdf_fields_flatten` (`flatten-form`) and
     `pdf_compress` (`compress`); Sheets `propose_operations` deleting a sheet
     (`delete-sheets`), 10 or more rows or columns (`delete-rows`, `delete-columns`), a
-    range of 100 or more cells (`delete_cells`, `clear_range`: `delete-cells`), or
+    range of 100 or more cells (`deleteCells`, `clearRange`: `delete-cells`), or
     writing over 10 or more cells that have content (`overwrite-cells`; at most 2,000
     cells read per written range), freezing 10 or more formulas to values
-    (`convert_to_values`, `overwrite-cells`: the step a model takes before a gated sheet
+    (`convertToValues`, `overwrite-cells`: the step a model takes before a gated sheet
     deletion is asked about itself, so Deny leaves the formulas; `freezing many formulas
 to values is asked about before anything changes`, T14 2026-11-05); Docs `apply_ops` deleting 10 or more blocks and
     `replace_blocks` replacing 10 or more blocks with nothing (`delete-content`),
@@ -1361,10 +1377,10 @@ apply-template|write`, `convert … --to glad`) writes it with `writeGlad`
     `.glad` under an Office name is named for what it is ("is a GladOffice design (.glad)")
     and `info` describes a renamed one as a design. Tests
     (`packages/cli/tests/design-glad.test.ts`): `design create writes a package whose
-    first entry is the stored mimetype`, `design apply saves pictures under media and reads
-    them back as data URLs`, `design read, info and render refuse a plain JSON .glad as not a
-    valid design`, `a design from a newer GladOffice is refused with its sentence and never
-    rewritten`, `info names a .glad saved under an Office name as the design it is`.
+first entry is the stored mimetype`, `design apply saves pictures under media and reads
+them back as data URLs`, `design read, info and render refuse a plain JSON .glad as not a
+valid design`, `a design from a newer GladOffice is refused with its sentence and never
+rewritten`, `info names a .glad saved under an Office name as the design it is`.
   - **The folder form** (owner decision, 2026-11-24; [editors/design.md](editors/design.md)
     › The folder form). Wherever a command or MCP tool takes a `.glad` file (`design *`,
     `info`, `render`, `convert`, `export`, the `design_*` tools) it also takes a `.glad`
@@ -1378,24 +1394,24 @@ apply-template|write`, `convert … --to glad`) writes it with `writeGlad`
     (`output_exists`). A folder open in a GladOffice tab is refused as a file is.
     `gladoffice design pack <folder> <file.glad>` zips a folder (`packPackage`, so a folder
     GladOffice wrote packs to the very bytes of the file) and `gladoffice design unpack
-    <file.glad> <folder>` writes a package's entries as a folder; both read the document
+<file.glad> <folder>` writes a package's entries as a folder; both read the document
     with the real reader first and write nothing when it is broken. `pack` refuses a folder
     without the `mimetype` file and an existing output without `--force`; `unpack` writes
     into a new or empty folder, or updates a `.glad` folder in place (only the changed
     files, its dot-files such as `.git` left, any other file not in the package removed), and refuses any other folder or a
     file. They are command-line verbs only (a git workflow), not MCP tools. Tests
     (`packages/cli/tests/design-folder.test.ts`): `pack then unpack is byte-identical with
-    the pages/ files`, `check warns on reset values`, `check warns on a newer minor and an
-    in-place write is refused while --out works`, `a renamed folder is written back
-    unchanged: the name is never the folder name`, `pack refuses a folder without the mimetype file`, `pack refuses an existing
-    output without --force`, `unpack refuses a folder that
-    holds other files`, `unpack updates a .glad folder in place and keeps its dot-files`,
+the pages/ files`, `check warns on reset values`, `check warns on a newer minor and an
+in-place write is refused while --out works`, `a renamed folder is written back
+unchanged: the name is never the folder name`, `pack refuses a folder without the mimetype file`, `pack refuses an existing
+output without --force`, `unpack refuses a folder that
+holds other files`, `unpack updates a .glad folder in place and keeps its dot-files`,
     `pack and unpack refuse a broken document and write nothing`, `design read, check and
-    info take a .glad folder`, `a folder whose name does not end in .glad is a design by its
-    mimetype`, `design apply on a folder writes the folder back as a folder`,
+info take a .glad folder`, `a folder whose name does not end in .glad is a design by its
+mimetype`, `design apply on a folder writes the folder back as a folder`,
     `design apply --out to a new path writes a folder from a folder and a file from a file`,
     `render opens a .glad folder as its design`, `the MCP design tools take a .glad folder and
-    keep it a folder`.
+keep it a folder`.
     `setText` replaces content in the base style and removes those overrides;
     `setRichText` takes paragraphs of styled runs and updates both the runs and the
     plain-text mirror through the artboard text helpers. Its typed schema is shared
@@ -1603,19 +1619,19 @@ path goes into a deck with addPicture and into a design as an image src`).
   `stale_kept_value` warning instead; Excel and the app recalculate it on open (the file
   is marked to recalculate). `OFFSET` and `INDIRECT` are caught only through their
   error. Formulas written by the batch are reported as before. Tests: `sheet apply keeps
-  Excel's stored result where the engine cannot compute it`, `sheet apply warns which
-  stored values were kept`, `a kept value whose inputs changed is reported as possibly
-  stale`, `sheet apply keeps the stored results of formulas over another workbook`,
+Excel's stored result where the engine cannot compute it`, `sheet apply warns which
+stored values were kept`, `a kept value whose inputs changed is reported as possibly
+stale`, `sheet apply keeps the stored results of formulas over another workbook`,
   `engine gaps: 3D references, other workbooks, locale-bound results and 1904 dates`,
   `engine gaps: two quoted sheet references are not a 3D reference`, `3D references are
-  followed on every sheet`, `references to another workbook are not cells of this one`.
+followed on every sheet`, `references to another workbook are not cells of this one`.
 - **Sheet ops.** `sheet apply` refuses a field an op does not have, also inside
   objects such as `format`, with the closest field (`did_you_mean`), as `design apply`
   does; `cells` entries and their `style` too. A `cells` style takes the style
-  delta's fields and format_range's `horizontalAlign`, `verticalAlign` and `border`;
-  `type: "text"` writes a value starting with "=" as text. `edit_chart` takes the
+  delta's fields and formatRange's `horizontalAlign`, `verticalAlign` and `border`;
+  `type: "text"` writes a value starting with "=" as text. `editChart` takes the
   chart id `sheet read` lists under `features.charts` (`visual-1`; the entry also
-  gives the part as `path`) or the chart part (`xl/charts/chart1.xml`). `sort_range`
+  gives the part as `path`) or the chart part (`xl/charts/chart1.xml`). `sortRange`
   over rows with formulas moves the formulas whose references stay in their own row
   (a row total `=SUM(B2:D2)`, absolute references outside the sorted rows) with their
   rows, shifted as Excel shifts them; a formula that refers to another row of the
@@ -1814,8 +1830,8 @@ The mobile app's are in [mobile.md](mobile.md#acceptance-test-names).
 - `sheet apply reports cached values when only independent unsupported formulas remain`
 - `sheet apply reports coordinate-dependent kept results as stale after inserting rows`
 - `sheet apply reports coordinate-dependent kept results as stale after inserting columns`
-- `edit_chart takes the chart id sheet read lists, and read lists the chart path`
-- `sort_range moves row-local formulas with their rows and refuses cross-row ones`
+- `editChart takes the chart id sheet read lists, and read lists the chart path`
+- `sortRange moves row-local formulas with their rows and refuses cross-row ones`
 - `sheet apply rejects an unknown op field with the closest one`
 - `cells write literal text with type text and refuse unknown fields`
 - `lists the picture ops with a local file path for bytes`

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// set_bar_notes from the command line (docs/spec/music/format-ops.md, Op catalog):
+// setBarNotes from the command line (docs/spec/music/format-ops.md, Op catalog):
 // the text music_read prints (the file's event grammar) goes back in unchanged.
 import { copyFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -10,7 +10,7 @@ import { run, tempDir } from './helpers'
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
 
-/** One set_bar_notes op per track line of each bar of the score text. */
+/** One setBarNotes op per track line of each bar of the score text. */
 function rewriteOps(text: string): unknown[] {
   const ops: unknown[] = []
   let section = ''
@@ -22,16 +22,16 @@ function rewriteOps(text: string): unknown[] {
     if (b) bar = Number(b[1])
     const notes = /^ {4}([\w-]+): (.*)$/.exec(line)
     if (notes && !notes[2]!.includes(' in this bar'))
-      ops.push({ op: 'set_bar_notes', section, bar, track: notes[1], notes: notes[2] })
+      ops.push({ op: 'setBarNotes', section, bar, track: notes[1], notes: notes[2] })
   }
   return ops
 }
 
 const library = musicLibraryDir(env)
 
-describe('music set_bar_notes', () => {
+describe('music setBarNotes', () => {
   it.skipIf(!library)(
-    "music_apply set_bar_notes round-trips the library pieces' bars",
+    "music_apply setBarNotes round-trips the library pieces' bars",
     async () => {
       const dir = tempDir()
       const pieces = join(library!, 'pieces')

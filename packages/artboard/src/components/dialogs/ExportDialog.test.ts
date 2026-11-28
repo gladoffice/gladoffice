@@ -5,12 +5,22 @@ import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
+import type { ArtboardDocument } from '../../types'
 import { createDocument, createPage } from '../../utils/factory'
 import { ui } from '../uiState.svelte'
 import ExportDialog from './ExportDialog.svelte'
 import { lastToast } from '../../../dev/src/toasts'
 
-vi.mock('../config', () => ({ getEditorConfig: () => ({ saveExport: vi.fn() }) }))
+const { saveExport } = vi.hoisted(() => ({ saveExport: vi.fn(async () => true) }))
+vi.mock('../config', () => ({ getEditorConfig: () => ({ saveExport }) }))
+// the packer itself is tested in export/html/astro.test.ts
+vi.mock('../../export/dialog-exports', async (original) => ({
+  ...(await original<typeof import('../../export/dialog-exports')>()),
+  astroExport: async (_doc: ArtboardDocument, name: string) => ({
+    blob: new Blob([], { type: 'application/zip' }),
+    file: `${name}-astro.zip`,
+  }),
+}))
 /** the video being made: its abort signal, and how to end it */
 const running: { signal?: AbortSignal; finish?: () => void } = {}
 vi.mock('../../export/video', () => ({
@@ -62,8 +72,16 @@ it('a design exports its current page by default', async () => {
   expect(await pagesChoice(undefined)).toEqual({ all: 'false', current: 'true' })
 })
 
-const openOn = async (kind: 'video' | undefined) => {
-  const doc = createDocument({ width: 1920, height: 1080 })
+const openOn = async (kind: 'site' | 'video' | undefined) => {
+  const doc = createDocument({ name: 'Project', width: 1920, height: 1080 })
+  if (kind === 'site')
+    doc.pages[0]!.autoLayout = {
+      direction: 'column',
+      gap: 0,
+      padding: { t: 0, r: 0, b: 0, l: 0 },
+      align: 'start',
+      justify: 'start',
+    }
   editor.loadDoc({
     ...doc,
     ...(kind ? { kind } : {}),
@@ -145,5 +163,25 @@ it('HyperFrames and Remotion sit under For developers at the end of the formats'
   expect(titles).toContain('png')
   expect(document.querySelector('[data-developer-formats]')?.textContent).toContain(
     'For developers',
+  )
+})
+
+it('a website exports an Astro project from For developers', async () => {
+  await openOn('site')
+  const group = document.querySelector('[data-developer-formats]')!
+  expect(group.textContent).toContain('For developers')
+  const tiles = [...group.querySelectorAll<HTMLElement>('[data-export-format]')]
+  expect(tiles.map((tile) => tile.dataset.exportFormat)).toEqual(['astro'])
+  await fireEvent.click(document.querySelector('[data-export-format="html"]')!)
+  expect(text()).toContain('Exact layout')
+  await fireEvent.click(tiles[0]!)
+  expect(text()).not.toContain('Exact layout')
+  expect(text()).not.toContain('Quality')
+  expect(pressed(/^All \(2\)$/)).toBeUndefined()
+  await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
+  await vi.waitFor(() => expect(ui.dialog).toBeNull())
+  expect(saveExport).toHaveBeenCalledWith(
+    expect.objectContaining({ type: 'application/zip' }),
+    'Project-astro.zip',
   )
 })

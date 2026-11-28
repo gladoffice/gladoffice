@@ -7,7 +7,7 @@
       "files": [
         "packages/artboard/src/components/dialogs/shortcut-groups.ts"
       ],
-      "pattern": "\\['[^']+', '([^']+)'\\]",
+      "pattern": "\\[(?:IS_MAC \\? '[^']+' : )?'[^']+', '([^']+)'\\]",
       "prefix": "shortcut.",
       "min": 30
     },
@@ -1166,7 +1166,9 @@
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
-        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › an Alt-drag moves a copy"
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › an Alt-drag moves a copy and leaves the original; one undo removes the copy",
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a Ctrl-drag (⌘ on a Mac) moves a copy and still snaps",
+        "e2e/web/design-ux-habits.spec.ts › Ctrl-drag and Alt-drag copy"
       ],
       "status": "covered"
     },
@@ -1215,12 +1217,15 @@
       "note": "via groupSelection/ungroupSelection"
     },
     {
-      "id": "shortcut.Edit text, crop image, fill photo frame",
-      "label": "Edit text, crop image, fill photo frame",
+      "id": "shortcut.Edit text, type in a shape, crop image, fill photo frame",
+      "label": "Edit text, type in a shape, crop image, fill photo frame",
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
-        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a double-click on a picture crops it",
+        "packages/artboard/src/components/canvas/habits.test.ts › Enter on a shape starts typing in a centred text grouped with it; left empty it leaves the shape as it was",
+        "packages/artboard/src/components/canvas/habits.test.ts › a double-click on a shape with text edits its text",
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a double-click on a picture crops it; on an empty photo frame it asks for a picture",
+        "packages/artboard/src/components/shortcuts-keys.test.ts › F2 edits the selected text box, and Enter or F2 on a table edits its first cell",
         "e2e/web/deep-select.spec.ts › double-clicks reach a text deep in a website section and edit it in place"
       ],
       "status": "covered"
@@ -1278,12 +1283,77 @@
       "status": "covered"
     },
     {
-      "id": "shortcut.Move without snapping",
-      "label": "Move without snapping",
+      "id": "shortcut.Keep or free the proportions",
+      "label": "Keep or free the proportions",
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
-        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a Ctrl-drag (⌘ on a Mac) moves without snapping"
+        "packages/artboard/src/components/canvas/habits.test.ts › a corner drag frees a shape and keeps a picture's proportions; Shift swaps them; Ctrl resizes about the centre",
+        "e2e/web/design-ux-habits.spec.ts › corner resizing follows the kind, Shift and Ctrl"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.Resize from the centre",
+      "label": "Resize from the centre",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
+      "tests": [
+        "packages/artboard/src/components/canvas/habits.test.ts › a corner drag frees a shape and keeps a picture's proportions; Shift swaps them; Ctrl resizes about the centre",
+        "e2e/web/design-ux-habits.spec.ts › corner resizing follows the kind, Shift and Ctrl"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.Rotate in 15° steps",
+      "label": "Rotate in 15° steps",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
+      "tests": [
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › turns in 15° steps with Shift held"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.Select the next / previous object",
+      "label": "Select the next / previous object",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
+      "tests": [
+        "packages/artboard/src/components/shortcuts.test.ts › Tab steps through the elements on the canvas and wraps past either end",
+        "e2e/web/slides-editing.spec.ts › Tab steps through the elements and the Format Painter paints"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.List level down / up",
+      "label": "List level down / up",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
+      "tests": [
+        "packages/artboard/src/components/canvas/habits.test.ts › Tab and Shift+Tab demote and promote a bullet while it is edited",
+        "e2e/web/design-ux-habits.spec.ts › Tab and Shift+Tab change a list level"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.Font size up / down 1 pt",
+      "label": "Font size up / down 1 pt",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
+      "tests": [
+        "packages/artboard/src/components/shortcuts-keys.test.ts › Ctrl+] and Ctrl+[ change a selected text box's size by 1 pt and keep the layer order for other elements",
+        "packages/artboard/src/components/canvas/habits.test.ts › Ctrl+] grows the edited text by 1 pt"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.Grow / shrink font",
+      "label": "Grow / shrink font",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
+      "tests": [
+        "packages/artboard/src/components/shortcuts.test.ts › Ctrl+Shift+> and < grow and shrink a deck's text along PowerPoint's sizes"
       ],
       "status": "covered"
     },
@@ -1385,6 +1455,18 @@
       "status": "covered"
     },
     {
+      "id": "shortcut.Next / previous page",
+      "label": "Next / previous page",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
+      "tests": [
+        "packages/artboard/src/components/shortcuts-keys.test.ts › Page Down and Page Up on the canvas go to the next and previous page",
+        "packages/artboard/src/components/canvas/habits.test.ts › the wheel turns the page at a fit and scrolls when zoomed in",
+        "e2e/web/design-ux-habits.spec.ts › Page Down and the wheel at a fit turn the page"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "shortcut.Present",
       "label": "Present",
       "surface": "shortcut",
@@ -1423,6 +1505,72 @@
       "tests": [
         "packages/artboard/src/components/shortcuts.test.ts › F5, Shift+F5 and Cmd+Return start the show on a Mac",
         "packages/artboard/src/components/shortcuts.test.ts › F5 and Shift+F5 start the show elsewhere"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.Presenter view",
+      "label": "Presenter view",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
+      "tests": [
+        "packages/artboard/src/components/shortcuts.test.ts › Alt+F5 opens the presenter view in a deck and leaves a design alone",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Alt+F5 in the show opens the presenter view at the slide on show"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.Next",
+      "label": "Next",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Right, Down, Space, PageDown and Enter show the next slide",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › N and P move like the arrows; with Ctrl they do nothing",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a click anywhere moves on"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.Previous",
+      "label": "Previous",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Left, Up, PageUp and Backspace show the previous slide",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › N and P move like the arrows; with Ctrl they do nothing"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.Pause or resume",
+      "label": "Pause or resume",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › S pauses an automatic show and resumes it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.Show the next hidden slide",
+      "label": "Show the next hidden slide",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › H shows the hidden slide after this one",
+        "packages/artboard/src/components/dialogs/PresenterView.test.ts › the presenter view takes N, P and H"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.Black / white screen",
+      "label": "Black / white screen",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
+      "tests": [
+        "packages/artboard/src/components/show/tools.test.ts › B and W blank the screen; any other key brings the slide back",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a click on a blanked screen only brings the slide back"
       ],
       "status": "covered"
     },
@@ -2004,6 +2152,17 @@
       "status": "covered"
     },
     {
+      "id": "context.Snapping",
+      "label": "Snapping",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
+      "tests": [
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › with View › Snapping off a drag lands where it is dropped, and the choice is kept",
+        "e2e/web/design-ux-habits.spec.ts › Snapping off in the View items lets a drag land off the snap line"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "context.Add vertical guide",
       "label": "Add vertical guide",
       "surface": "context-menu",
@@ -2396,6 +2555,18 @@
       "tests": [
         "packages/artboard/src/components/panels/panels.test.ts › Design exports Word from the Export dialog after loading its fonts",
         "e2e/web/artboard-export.nightly.spec.ts › a design exported to Word holds its text, the current page alone or every page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "export.astro",
+      "label": "astro",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/export-formats.ts",
+      "tests": [
+        "packages/artboard/src/export/html/astro.test.ts › an Astro project has package.json with astro pinned, a static config, a layout and a page per page file",
+        "packages/artboard/src/mount-exports.test.ts › the artboard exports a website as an Astro project without its dialog",
+        "e2e/web/export-astro.spec.ts › a plain website exports as an Astro project"
       ],
       "status": "covered"
     },
@@ -5294,7 +5465,7 @@
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/StatusBar.svelte",
       "tests": [
-        "packages/artboard/src/components/stage/stage-mode.test.ts › the Stage toggle shows for decks and website pages only",
+        "packages/artboard/src/components/stage/stage-mode.test.ts › the Stage toggle shows for decks, videos and website pages only",
         "packages/artboard/src/components/stage/stage-mode.test.ts › Stage switches between Page mode and Stage mode"
       ],
       "status": "covered"
@@ -6511,8 +6682,8 @@
       "surface": "canvas",
       "defined": "packages/artboard/src/components/canvas/SelectionLayer.svelte",
       "tests": [
-        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › turns the element, snapping to 15° stops",
-        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › turns freely with Shift held"
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › turns the element, snapping to 15° stops within 3°, in one undo step",
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › turns in 15° steps with Shift held"
       ],
       "status": "covered"
     },
@@ -7222,7 +7393,7 @@
       "defined": "packages/artboard/src/components/shortcuts.ts",
       "manual": true,
       "tests": [
-        "packages/artboard/src/components/shortcuts.test.ts › Tab steps through the elements on the canvas and leaves it past either end",
+        "packages/artboard/src/components/shortcuts.test.ts › Tab steps through the elements on the canvas and wraps past either end",
         "e2e/web/slides-editing.spec.ts › Tab steps through the elements and the Format Painter paints"
       ],
       "status": "covered"
@@ -7563,7 +7734,7 @@
       "manual": true,
       "tests": [
         "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a drag snaps to a sibling edge near it",
-        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a Ctrl-drag (⌘ on a Mac) moves without snapping"
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › with View › Snapping off a drag lands where it is dropped, and the choice is kept"
       ],
       "status": "covered"
     },
@@ -7769,6 +7940,15 @@
       "tests": [],
       "status": "exempt",
       "note": "the name of a group of controls (command search's path, docs/spec/command-search.md), not a command"
+    },
+    {
+      "id": "panel.status.View",
+      "label": "View",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/panels/StatusBar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "the name of the group of view buttons, which fold into More on a phone (command search's path, docs/spec/command-search.md), not a command; each button has its own entry"
     }
   ]
 }

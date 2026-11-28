@@ -15,7 +15,7 @@ beforeEach(async () => {
   viewStore.setState({ tool: 'edit', tab: 'home', sidebarWidth: 146 });
   annotationStore.setState({ selected: null });
   formStore.setState({ selected: null });
-  localStorage.setItem('gladoffice-pdf-view-preferences', JSON.stringify({ sidebarWidth: 146 }));
+  localStorage.setItem('gladoffice.pdf.viewPreferences', JSON.stringify({ sidebarWidth: 146 }));
 });
 const mounted: ReturnType<typeof mount>[] = [];
 function setup() {
@@ -38,7 +38,7 @@ it('PDF narrow properties collapse preserves focus and viewing preferences', () 
   const panel = view.getByTestId('properties-panel');
   const body = view.getByTestId('properties-body');
   const toggle = view.getByTestId('properties-toggle');
-  const preferences = localStorage.getItem('gladoffice-pdf-view-preferences');
+  const preferences = localStorage.getItem('gladoffice.pdf.viewPreferences');
   expect(panel).toHaveClass('properties');
   expect(toggle).toHaveAttribute('aria-expanded', 'true');
   toggle.focus();
@@ -60,5 +60,5 @@ it('PDF narrow properties collapse preserves focus and viewing preferences', () 
   expect(toggle).toHaveAttribute('aria-expanded', 'false');
   expect(toggle).toHaveFocus();
   expect(viewStore.getState().sidebarWidth).toBe(146);
-  expect(localStorage.getItem('gladoffice-pdf-view-preferences')).toBe(preferences);
+  expect(localStorage.getItem('gladoffice.pdf.viewPreferences')).toBe(preferences);
 });

@@ -6,6 +6,7 @@
   import { htmlLang } from '@gladoffice/i18n'
   import { locale, t } from '../../i18n'
   import {
+    astroExport,
     hasCaptionCues,
     htmlExport,
     motionDefaults,
@@ -19,6 +20,7 @@
   import { safeFileName } from '../../export/gladoffice-file'
   import { copiesPrompt } from '../../host/ai-mode'
   import { resolveKind } from '../../export/html/kind'
+  import { withoutGenerated } from '../../site/standard'
   import { ensureDocumentFonts, fontsSettled } from '../../fonts/loader'
   import { kindFamily, pageHeight } from '../../utils/pages'
   import { frameCount, gifEstimate, outputSize, planVideo } from '../../export/video/plan'
@@ -63,8 +65,9 @@
 
   /** the open document, or a document of its own the dialog was opened on (one living
    *  picture: docs/spec/living-photo.md, 5), whose only page is the current one */
-  const doc = $derived(ui.exportDoc ?? editor.doc)
-  const currentIndex = $derived(ui.exportDoc ? 0 : editor.pageIndex)
+  const doc = $derived(withoutGenerated(ui.exportDoc ?? editor.doc))
+  // a generated standard page shown is not exported: the last designed page stands for it
+  const currentIndex = $derived(ui.exportDoc ? 0 : Math.min(editor.pageIndex, doc.pages.length - 1))
   const multiPage = $derived(doc.pages.length > 1)
   const currentH = $derived(pageHeight(doc, doc.pages[currentIndex]))
   // that document is the dialog's while it is open
@@ -317,7 +320,7 @@
         if (!config.toPptx) return
         // one slide size: a design's pages of other heights fit the first page's
         const { pptxDocument } = await import('../../export/pptx-pages')
-        const { bytes, skipped } = await config.toPptx(pptxDocument(doc))
+        const { bytes, skipped, stageLosses } = await config.toPptx(pptxDocument(doc))
         saved = await save(
           new Blob([bytes.slice()], {
             type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -326,6 +329,11 @@
         )
         if (saved && skipped)
           toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
+        // the stage's moves PowerPoint does not play (docs/spec/slides-stage.md, 5)
+        if (saved && stageLosses?.length)
+          toast(
+            t('PowerPoint leaves out: {list}|stage pptx notice', { list: stageLosses.join(', ') }),
+          )
       } else if (format === 'docx') {
         // Design → Word (docs/spec/design-docx-export.md): the converter loads on this
         // export; the document's fonts load first, or text is measured in fallback faces
@@ -354,6 +362,14 @@
           onMissingFonts,
           uiLang: htmlLang(locale.current),
           exact: exactLayout,
+          loadScheme: () => editor.loadScheme(),
+        })
+        saved = await save(out.blob, out.file)
+        notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
+      } else if (format === 'astro') {
+        const out = await astroExport(doc, name, resolveKind(doc), {
+          onMissingFonts,
+          uiLang: htmlLang(locale.current),
           loadScheme: () => editor.loadScheme(),
         })
         saved = await save(out.blob, out.file)
@@ -567,7 +583,7 @@
     />
   {/if}
 
-  {#if !['gladoffice', 'html', 'svg', 'handouts', 'docx', 'hyperframes', 'remotion'].includes(format) && !animated}
+  {#if !['gladoffice', 'html', 'svg', 'handouts', 'docx', 'hyperframes', 'remotion', 'astro'].includes(format) && !animated}
     <div class="artboard-option-row quality-row">
       <span class="artboard-option-label">{t('Quality')}</span>
       <Segmented
@@ -614,7 +630,7 @@
     </label>
   {/if}
 
-  {#if !['gladoffice', 'html', 'handouts', 'hyperframes', 'remotion'].includes(format) && multiPage}
+  {#if !['gladoffice', 'html', 'handouts', 'hyperframes', 'remotion', 'astro'].includes(format) && multiPage}
     <div class="artboard-option-row pages-row">
       <span class="artboard-option-label">{isVideo(doc) ? t('Scenes') : t('Pages')}</span>
       <Segmented

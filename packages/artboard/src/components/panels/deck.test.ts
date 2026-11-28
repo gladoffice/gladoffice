@@ -86,7 +86,7 @@ describe('slides layout', () => {
     const first = await open(deck)
     fold(first.host)
     expect(first.host.querySelector('[data-slide-rail]')).toBeNull()
-    expect(localStorage.getItem('artboard:rail-collapsed')).toBeNull()
+    expect(localStorage.getItem('gladoffice.artboard.railCollapsed')).toBeNull()
     const next = await reopen(deck)
     expect(next.querySelector('[data-slide-rail]')).not.toBeNull()
   })
@@ -107,19 +107,19 @@ describe('slides layout', () => {
     const design = await open({ width: 1080, height: 1080 })
     fold(design.host)
     expect(design.host.querySelector('[data-page-strip]')).toBeNull()
-    expect(localStorage.getItem('artboard:pages-collapsed')).toBe('1')
+    expect(localStorage.getItem('gladoffice.artboard.pagesCollapsed')).toBe('1')
     const slides = await reopen(deck)
     expect(slides.querySelector('[data-slide-rail]')).not.toBeNull()
     fold(slides)
     const again = await reopen({ width: 1080, height: 1080 })
     expect(again.querySelector('[data-page-strip]')).toBeNull()
-    expect(localStorage.getItem('artboard:pages-collapsed')).toBe('1')
+    expect(localStorage.getItem('gladoffice.artboard.pagesCollapsed')).toBe('1')
     fold(again)
     expect(again.querySelector('[data-page-strip]')).not.toBeNull()
   })
 
   it('the rail handle resizes with the arrow keys and a double-click resets it', async () => {
-    localStorage.removeItem('artboard:rail-width:deck')
+    localStorage.removeItem('gladoffice.artboard.railWidth:deck')
     const { host } = await open(deck)
     const rail = host.querySelector<HTMLElement>('[data-slide-rail]')!
     const handle = host.querySelector<HTMLElement>('[data-rail-resize]')!
@@ -138,7 +138,7 @@ describe('slides layout', () => {
     expect(rail.querySelector<HTMLElement>('[data-page-thumb] [style*="width"]')!.style.width).toBe(
       '164px',
     )
-    expect(localStorage.getItem('artboard:rail-width:deck')).toBe('212')
+    expect(localStorage.getItem('gladoffice.artboard.railWidth:deck')).toBe('212')
     key('End')
     expect(rail.style.width).toBe('480px')
     key('ArrowRight')
@@ -146,7 +146,7 @@ describe('slides layout', () => {
     handle.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
     flushSync()
     expect(rail.style.width).toBe('196px')
-    expect(localStorage.getItem('artboard:rail-width:deck')).toBe('196')
+    expect(localStorage.getItem('gladoffice.artboard.railWidth:deck')).toBe('196')
     // a design has no rail and no handle
     dispose?.()
     document.body.replaceChildren()
@@ -155,7 +155,7 @@ describe('slides layout', () => {
   })
 
   it('the notes handle resizes by drag, arrow keys, Home and End, and a double-click resets it', async () => {
-    localStorage.removeItem('artboard:notes-height:deck')
+    localStorage.removeItem('gladoffice.artboard.notesHeight:deck')
     const { host } = await open(deck)
     const pane = host.querySelector<HTMLElement>('[data-notes-pane]')!
     const handle = host.querySelector<HTMLElement>('[data-notes-resize]')!
@@ -184,7 +184,7 @@ describe('slides layout', () => {
     expect(pane.style.height).toBe('400px')
     key('Home')
     expect(pane.style.height).toBe('64px')
-    expect(localStorage.getItem('artboard:notes-height:deck')).toBe('64')
+    expect(localStorage.getItem('gladoffice.artboard.notesHeight:deck')).toBe('64')
     handle.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
     flushSync()
     expect(pane.style.height).toBe('112px')
@@ -199,7 +199,7 @@ describe('slides layout', () => {
     pointer('pointermove', 440)
     expect(pane.style.height).toBe('172px')
     pointer('pointerup', 440)
-    expect(localStorage.getItem('artboard:notes-height:deck')).toBe('172')
+    expect(localStorage.getItem('gladoffice.artboard.notesHeight:deck')).toBe('172')
     // the next deck opens at the kept height
     dispose?.()
     document.body.replaceChildren()
@@ -208,7 +208,7 @@ describe('slides layout', () => {
   })
 
   it('the side panel resizes on its inner edge and keeps its width per kind', async () => {
-    localStorage.removeItem('artboard:panel-width:design')
+    localStorage.removeItem('gladoffice.artboard.panelWidth:design')
     const { host } = await open({ width: 1080, height: 1080 })
     editor.activePanel = 'elements'
     flushSync()
@@ -223,7 +223,7 @@ describe('slides layout', () => {
     handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
     flushSync()
     expect(panel.style.width).toBe('560px')
-    expect(localStorage.getItem('artboard:panel-width:design')).toBe('560')
+    expect(localStorage.getItem('gladoffice.artboard.panelWidth:design')).toBe('560')
     // a deck has its own width, and both a panel handle and a rail handle
     dispose?.()
     document.body.replaceChildren()

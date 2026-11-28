@@ -410,6 +410,7 @@
         "@gladoffice/artboard": "*",
         "@gladoffice/cutout": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/platform": "*",
@@ -1297,6 +1298,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/cutout": "*",
+        "@gladoffice/ui": "*",
       },
       "devDependencies": {
         "@types/node": "^24.10.1",

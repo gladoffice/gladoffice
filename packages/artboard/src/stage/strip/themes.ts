@@ -195,7 +195,13 @@ export const STRIP_THEMES: StripTheme[] = [
     mid: { asset: 'buildings-park-layer-mid-flat-cut', height: 0.34, lift: -0.1, mirror: true },
     scatter: [
       // a few low clouds over the hills' line, never up where slide titles sit
-      { layer: 'far', assets: ['nature-cloud-flat-cut'], every: 3400, height: 0.06, lift: [0.33, 0.38] },
+      {
+        layer: 'far',
+        assets: ['nature-cloud-flat-cut'],
+        every: 3400,
+        height: 0.06,
+        lift: [0.33, 0.38],
+      },
       {
         layer: 'near',
         assets: ['nature-grass-tuft-flat-cut', 'nature-mushroom-flat-cut', 'nature-bush-flat-cut'],

@@ -34,8 +34,8 @@ const response = (tool: boolean) =>
                         arguments: JSON.stringify({
                           summary: 'Update input',
                           operations: [
-                            { op: 'set_cell', sheetId: 'data', address: 'A1', value: 7 },
-                            { op: 'set_formula', sheetId: 'data', address: 'B1', formula: '=A1*3' },
+                            { op: 'setCell', sheetId: 'data', address: 'A1', value: 7 },
+                            { op: 'setFormula', sheetId: 'data', address: 'B1', formula: '=A1*3' },
                           ],
                         }),
                       },

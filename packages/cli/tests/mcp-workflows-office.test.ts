@@ -110,15 +110,15 @@ describe('Sheets over MCP', () => {
     await ok('sheet_apply', {
       file: xlsx,
       ops: [
-        { op: 'format_range', range: 'A1:E1', format: { bold: true, fillColor: '#FFF2CC' } },
-        { op: 'format_range', range: 'B2:E6', format: { numberFormat: '#,##0' } },
-        { op: 'add_chart', chartType: 'bar', dataRange: 'A1:D5', title: 'By quarter' },
+        { op: 'formatRange', range: 'A1:E1', format: { bold: true, fillColor: '#FFF2CC' } },
+        { op: 'formatRange', range: 'B2:E6', format: { numberFormat: '#,##0' } },
+        { op: 'addChart', chartType: 'bar', dataRange: 'A1:D5', title: 'By quarter' },
       ],
     })
     // the row-total column sorts with its rows
     const sorted = await ok('sheet_apply', {
       file: xlsx,
-      ops: [{ op: 'sort_range', range: 'A1:E5', byColumn: 'E', order: 'desc', hasHeader: true }],
+      ops: [{ op: 'sortRange', range: 'A1:E5', byColumn: 'E', order: 'desc', hasHeader: true }],
     })
     expect(sorted.detail.plan).toEqual(['Sort A1:E5 by E (desc), formulas moved with their rows'])
 
@@ -136,10 +136,10 @@ describe('Sheets over MCP', () => {
     const chart = read.features.charts[0]
     expect(chart).toMatchObject({ id: 'visual-1', title: 'By quarter' })
 
-    // the chart id sheet_read lists is what edit_chart takes
+    // the chart id sheet_read lists is what editChart takes
     await ok('sheet_apply', {
       file: xlsx,
-      ops: [{ op: 'edit_chart', chartPath: chart.id, title: 'Sales by quarter', legend: 'bottom' }],
+      ops: [{ op: 'editChart', chartPath: chart.id, title: 'Sales by quarter', legend: 'bottom' }],
     })
     expect((await ok('sheet_read', { file: xlsx })).detail.features.charts[0].title).toBe(
       'Sales by quarter',
@@ -148,7 +148,7 @@ describe('Sheets over MCP', () => {
     // a misspelt field is refused with the closest one, and nothing is written
     const typo = await call('sheet_apply', {
       file: xlsx,
-      ops: [{ op: 'format_range', range: 'A1', format: { fontColour: '#FF0000' } }],
+      ops: [{ op: 'formatRange', range: 'A1', format: { fontColour: '#FF0000' } }],
     })
     expect(typo.isError).toBe(true)
     expect(typo.json().detail.failures[0]).toMatchObject({

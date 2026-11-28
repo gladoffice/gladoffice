@@ -76,7 +76,7 @@ export async function loadCore(source: WebAssembly.Module | BufferSource): Promi
 }
 
 /** "<region> M x y L x y C … Z" a line, coordinates times `k` */
-export function parseShapes(text: string, k: number): TracedShape[] {
+function parseShapes(text: string, k: number): TracedShape[] {
   const shapes: TracedShape[] = []
   for (const line of text.split('\n')) {
     if (!line) continue

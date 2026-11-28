@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Fits exact shapes to traced outlines and straightens nearly straight path edges.
-import type { Cmd, PerfectShape, SubPath } from './types'
+import type { PathCommand, PerfectShape, SubPath } from './types'
 
 type Point = { x: number; y: number }
-type Cubic = Extract<Cmd, { type: 'C' }>
+type Cubic = Extract<PathCommand, { type: 'C' }>
 type Ellipse = Extract<PerfectShape, { type: 'ellipse' }>
 type Rectangle = Extract<PerfectShape, { type: 'rect' }>
 

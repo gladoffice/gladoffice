@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * add_image on the dock path (docs/spec/sheets-agent.md): `path` names a picture the
+ * addImage on the dock path (docs/spec/sheets-agent.md): `path` names a picture the
  * user attached to the run, `attachment:<index>` (0-based in the Send's attachment
  * list). The bytes come only from the shell host's `readAttachment`, are checked like
  * a picked picture (PNG/JPEG/GIF, at most 20 MB) and measured before the plan applies;
@@ -20,7 +20,7 @@ const MEDIA_TYPES: Record<string, string> = {
   gif: 'image/gif',
 }
 
-/** The attachment paths of a batch's add_image ops, or why the batch is refused. */
+/** The attachment paths of a batch's addImage ops, or why the batch is refused. */
 export function attachmentImagePaths(
   operations: readonly WorkbookOperation[],
 ): { ok: true; paths: string[] } | { ok: false; error: string } {
@@ -31,13 +31,12 @@ export function attachmentImagePaths(
       return {
         ok: false,
         error:
-          'add_image inserts a picture the user attached to this message: path "attachment:<index>" (0-based in the attachment list). Local paths and URLs are unavailable.',
+          'addImage inserts a picture the user attached to this message: path "attachment:<index>" (0-based in the attachment list). Local paths and URLs are unavailable.',
       }
     paths.add(op.path)
   }
   return { ok: true, paths: [...paths] }
 }
-
 
 /** Reads and measures the attached pictures; throws a model-facing reason. */
 export async function readAttachmentImages(

@@ -114,9 +114,9 @@ shape daily work:
   cannot check Svelte templates or format Markdown yet). Lint is Oxlint for TypeScript and
   JavaScript and ESLint for the `.svelte` files; the plain `tsc` checks run on TypeScript 7 and
   svelte-check on TypeScript 6 (2026-11-26; docs/spec/quality.md, Type checking and lint).
-- **Never released**, so renamed formats, settings keys and providers are not
-  migrated (`.oab` → `.glad`, `aidocs.*` → `gladoffice-docs.*`, the retired hosted
-  AI provider).
+- **Persisted formats and names are finalized before Alpha** (2026-11-27).
+  Later changes preserve compatibility. The pre-Alpha stored-key migration is in
+  `docs/spec/shell.md` under Stored settings keys.
 
 ## 3. Subsystems: what is not obvious from the code
 

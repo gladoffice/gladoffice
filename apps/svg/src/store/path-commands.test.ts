@@ -19,7 +19,7 @@ beforeEach(() => {
 
 function projectWith(nodes: SceneNode[], tracks: AnimTrack[] = []): Project {
   return {
-    version: 1,
+    schema: 1,
     id: 'path-commands-project',
     name: 'Path commands test',
     width: 800,

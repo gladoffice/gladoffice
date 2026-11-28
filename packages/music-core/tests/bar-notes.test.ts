@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// set_bar_notes and music_read's bars in the file's event grammar (docs/spec/music/format-ops.md,
+// setBarNotes and music_read's bars in the file's event grammar (docs/spec/music/format-ops.md,
 // Op catalog: one notation), and note names in a pasted clip (Clipboard).
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
@@ -25,7 +25,7 @@ const line = (doc: MusicDoc, bar: number, track = 'melody', section?: string) =>
 }
 
 /**
- * One set_bar_notes op per printed track line of the score: what an agent pasting the
+ * One setBarNotes op per printed track line of the score: what an agent pasting the
  * read output back would send.
  */
 function rewriteOps(doc: MusicDoc): unknown[] {
@@ -38,7 +38,7 @@ function rewriteOps(doc: MusicDoc): unknown[] {
       const notes = /^ {4}([\w-]+): (.*)$/.exec(l)
       if (notes && !notes[2]!.includes(' in this bar'))
         ops.push({
-          op: 'set_bar_notes',
+          op: 'setBarNotes',
           section: section.id,
           bar,
           track: notes[1],
@@ -63,9 +63,9 @@ function roundTrips(doc: MusicDoc) {
 }
 
 const write = (notes: string, bar = 1) =>
-  undoable(newScore(), [{ op: 'set_bar_notes', section: 'a', bar, notes }])
+  undoable(newScore(), [{ op: 'setBarNotes', section: 'a', bar, notes }])
 
-describe('music ops set_bar_notes', () => {
+describe('music ops setBarNotes', () => {
   it("music_read prints each bar's events as the file writes them", () => {
     const doc = sample()
     const text = scoreText(doc)
@@ -83,7 +83,7 @@ describe('music ops set_bar_notes', () => {
       expect(text).not.toContain(old)
   })
 
-  it('music ops set_bar_notes writes a melody across bars from compact text', () => {
+  it('music ops setBarNotes writes a melody across bars from compact text', () => {
     const doc = write(
       'G4/4 B4/4 D5/4 B4/4 | C5/2. r/4 | E5/8 D5/8 C5+E5/4~ C5+E5/2 | A4/8;acciaccatura G4/1',
     )
@@ -95,7 +95,7 @@ describe('music ops set_bar_notes', () => {
     expect(bar3[2]).toEqual({ pitch: 72, chord: [76], dur: { base: 4 }, tie: true })
   })
 
-  it("set_bar_notes reads the file grammar's examples, velocities and partial ties", () => {
+  it("setBarNotes reads the file grammar's examples, velocities and partial ties", () => {
     for (const notes of [
       'C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1)',
       'D5/16;acciaccatura C5/4 r/2.',
@@ -135,35 +135,35 @@ describe('music ops set_bar_notes', () => {
     expect(line(doc, 2)).toBe('C5/1')
   })
 
-  it('music ops set_bar_notes writes one voice and keeps the others', () => {
+  it('music ops setBarNotes writes one voice and keeps the others', () => {
     const doc = write('C5/2 E5/2 v2: G4/1')
     expect(line(doc, 1)).toBe('C5/2 E5/2 v2: G4/1')
     const after = undoable(doc, [
-      { op: 'set_bar_notes', section: 'a', bar: 1, voice: 2, notes: 'E4/2 F4/2' },
+      { op: 'setBarNotes', section: 'a', bar: 1, voice: 2, notes: 'E4/2 F4/2' },
     ])
     expect(line(after, 1)).toBe('C5/2 E5/2 v2: E4/2 F4/2')
     const voice1 = undoable(doc, [
-      { op: 'set_bar_notes', section: 'a', bar: 1, voice: 1, notes: 'D5/1' },
+      { op: 'setBarNotes', section: 'a', bar: 1, voice: 1, notes: 'D5/1' },
     ])
     expect(line(voice1, 1)).toBe('D5/1 v2: G4/1')
   })
 
-  it('set_bar_notes refuses a voice segment with the voice option', () => {
+  it('setBarNotes refuses a voice segment with the voice option', () => {
     const failure = rejected(newScore(), [
-      { op: 'set_bar_notes', section: 'a', bar: 2, voice: 2, notes: 'C4/1 | E4/2 v3: G4/2' },
+      { op: 'setBarNotes', section: 'a', bar: 2, voice: 2, notes: 'C4/1 | E4/2 v3: G4/2' },
     ])
     expect(failure.error).toContain('notes, bar 3')
     expect(failure.error).toContain('v3:')
     expect(failure.error).toContain('voice 2')
   })
 
-  it('music ops set_bar_notes pads a short bar with rests', () => {
+  it('music ops setBarNotes pads a short bar with rests', () => {
     expect(line(write('C5/4 D5/8'), 1)).toBe('C5/4 D5/8 r/2 r/8')
   })
 
-  it('music ops set_bar_notes refuses an overfull bar and says how many beats are free', () => {
+  it('music ops setBarNotes refuses an overfull bar and says how many beats are free', () => {
     const failure = rejected(newScore(), [
-      { op: 'set_bar_notes', section: 'a', bar: 1, notes: 'C5/4 | G4/4 B4/4 D5/4;mf C5/2;p' },
+      { op: 'setBarNotes', section: 'a', bar: 1, notes: 'C5/4 | G4/4 B4/4 D5/4;mf C5/2;p' },
     ])
     expect(failure.reason).toBe('op_rejected')
     expect(failure.error).toContain('notes')
@@ -171,10 +171,10 @@ describe('music ops set_bar_notes', () => {
     expect(failure.error).toContain('C5/2 needs 2 beats, 1 beat is free')
   })
 
-  it('music ops set_bar_notes refuses a bad pitch, duration or mark with field, expected and got', () => {
+  it('music ops setBarNotes refuses a bad pitch, duration or mark with field, expected and got', () => {
     const doc = newScore()
     const bad = (notes: string, bar = 1) =>
-      rejected(doc, [{ op: 'set_bar_notes', section: 'a', bar, notes }]).error
+      rejected(doc, [{ op: 'setBarNotes', section: 'a', bar, notes }]).error
     expect(bad('C5/4 H4/4')).toMatch(/^notes, bar 1: "H4" is not a pitch such as C4/)
     expect(bad('C5/3', 2)).toMatch(/^notes, bar 2: "3" is not a duration/)
     expect(bad('C5/4;loud')).toMatch(/^notes, bar 1: "loud" is not a mark/)
@@ -183,16 +183,16 @@ describe('music ops set_bar_notes', () => {
     expect(bad('C5/8;3:2/8 D5/8')).toMatch(/tuplet/)
   })
 
-  it("music ops set_bar_notes refuses text past the section's end", () => {
+  it("music ops setBarNotes refuses text past the section's end", () => {
     const doc = newScore()
     const bars = doc.sections[0]!.bars.length
     const failure = rejected(doc, [
-      { op: 'set_bar_notes', section: 'a', bar: bars, notes: 'C5/1 | D5/1' },
+      { op: 'setBarNotes', section: 'a', bar: bars, notes: 'C5/1 | D5/1' },
     ])
     expect(failure.error).toContain(`section a has ${bars} bars`)
   })
 
-  it('music score text round-trips through set_bar_notes over the test fixtures', async () => {
+  it('music score text round-trips through setBarNotes over the test fixtures', async () => {
     roundTrips(sample())
     for (const name of ['events.musicxml', 'directions.musicxml', 'openscore/lc6486443.mxl']) {
       const bytes = readFileSync(new URL(`./fixtures/musicxml/${name}`, import.meta.url))
@@ -200,7 +200,7 @@ describe('music ops set_bar_notes', () => {
     }
   })
 
-  it('music score text round-trips through set_bar_notes over library pieces', () => {
+  it('music score text round-trips through setBarNotes over library pieces', () => {
     // lyrics (Brahms), voices (Bach), the pedal and ornaments (Chopin), orchestral marks
     // (Mozart, Offenbach), a band (afrobeat)
     for (const id of [

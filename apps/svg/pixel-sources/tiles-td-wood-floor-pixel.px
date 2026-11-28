@@ -3,7 +3,7 @@ id: tiles-td-wood-floor-pixel
 name: Wooden floor tile
 tags: floor, timber, plank, interior, wood
 category: tiles
-view: top-down
+view: top
 grid: 16x16
 palette: hearth-16
 tile: fill

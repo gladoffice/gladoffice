@@ -28,7 +28,7 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { Model3dCamera } from '../../types'
 import { orbitEye } from '../camera'
-import { turnedCamera } from '@gladoffice/scene3d-core/embed'
+import { glbBytes, turnedCamera } from '@gladoffice/scene3d-core/embed'
 import { actionTime, clipPlan, clockSeconds, loopTime } from './clip-plan'
 import { clipLights, coverPoster } from './clip-lights'
 import { createOrbit, drag, key, rest, spread, step, zoom } from './orbit'
@@ -51,9 +51,12 @@ async function start(box: HTMLElement, src: string, config: ViewConfig, clip = f
   } catch {
     return null // no WebGL: the poster stays
   }
+  // a self-contained page (a single file, Present) carries the GLB as a data URL, read in
+  // memory as the model stage reads its own; a site's folder has it as a file
+  const bytes = glbBytes(src)
   const gltf = await new GLTFLoader().parseAsync(
-    await (await fetch(src)).arrayBuffer(),
-    new URL(src, document.baseURI).href,
+    bytes ? bytes.slice().buffer : await (await fetch(src)).arrayBuffer(),
+    bytes ? '' : new URL(src, document.baseURI).href,
   )
   renderer.setClearColor(0x000000, 0)
   renderer.toneMapping = NeutralToneMapping

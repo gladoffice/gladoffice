@@ -9,7 +9,7 @@ import { deletedBars } from '../src/agent/surface'
 function score(bars: number) {
   const added = applyMusicOps(
     newScore(),
-    Array.from({ length: bars }, () => ({ op: 'add_bar', section: 'a' })),
+    Array.from({ length: bars }, () => ({ op: 'addBar', section: 'a' })),
   )
   if ('failure' in added) throw new Error(JSON.stringify(added.failure))
   const size = added.doc.sections[0]!.bars.length
@@ -19,7 +19,7 @@ function score(bars: number) {
 }
 const melody = (from: number, to: number, pitch: string) =>
   Array.from({ length: to - from + 1 }, (_, i) => ({
-    op: 'set_note',
+    op: 'setNote',
     section: 'a',
     bar: from + i,
     note: 1,
@@ -32,7 +32,7 @@ describe('music destructive predicate', () => {
     const doc = score(12)
     const size = doc.sections.find((section) => section.id === 'a')!.bars.length
     const deleteAll = Array.from({ length: size - 1 }, () => ({
-      op: 'delete_bar',
+      op: 'deleteBar',
       section: 'a',
       bar: 1,
     }))
@@ -42,26 +42,24 @@ describe('music destructive predicate', () => {
       unit: 'bars',
     })
     expect(
-      deletedBars(doc, { ops: [{ op: 'clear_bars', section: 'a', bar: 1, toBar: 8 }] }),
+      deletedBars(doc, { ops: [{ op: 'clearBars', section: 'a', bar: 1, toBar: 8 }] }),
     ).toEqual({ kind: 'delete-content', count: 8, unit: 'bars' })
-    const two = applyMusicOps(doc, [{ op: 'add_section', name: 'B', id: 'b', bars: 1 }])
+    const two = applyMusicOps(doc, [{ op: 'addSection', name: 'B', id: 'b', bars: 1 }])
     if ('failure' in two) throw new Error(JSON.stringify(two.failure))
-    expect(deletedBars(two.doc, { ops: [{ op: 'delete_section', section: 'a' }] })).toEqual({
+    expect(deletedBars(two.doc, { ops: [{ op: 'deleteSection', section: 'a' }] })).toEqual({
       kind: 'delete-content',
       count: size,
       unit: 'bars',
     })
     // a bar or two of a long score runs at once
-    expect(deletedBars(doc, { ops: [{ op: 'delete_bar', section: 'a', bar: 2 }] })).toBeNull()
-    expect(
-      deletedBars(doc, { ops: [{ op: 'set_note', section: 'a', bar: 1, note: 1 }] }),
-    ).toBeNull()
+    expect(deletedBars(doc, { ops: [{ op: 'deleteBar', section: 'a', bar: 2 }] })).toBeNull()
+    expect(deletedBars(doc, { ops: [{ op: 'setNote', section: 'a', bar: 1, note: 1 }] })).toBeNull()
   })
 
   it('music asks before deleting every bar of a short score', () => {
     const doc = score(0)
     const size = doc.sections[0]!.bars.length
-    const ops = Array.from({ length: size - 1 }, () => ({ op: 'delete_bar', section: 'a', bar: 1 }))
+    const ops = Array.from({ length: size - 1 }, () => ({ op: 'deleteBar', section: 'a', bar: 1 }))
     expect(size).toBeGreaterThan(1)
     expect(deletedBars(doc, { ops })).toMatchObject({ kind: 'delete-content' })
   })
@@ -70,14 +68,14 @@ describe('music destructive predicate', () => {
     const doc = score(4)
     expect(doc.sections[0]!.bars).toHaveLength(8)
     // a new melody over all 8 bars: cleared, then written again in the same batch
-    const rewrite = [{ op: 'clear_bars', section: 'a', bar: 1, toBar: 8 }, ...melody(1, 8, 'E5')]
+    const rewrite = [{ op: 'clearBars', section: 'a', bar: 1, toBar: 8 }, ...melody(1, 8, 'E5')]
     expect(deletedBars(doc, { ops: rewrite })).toBeNull()
     // keep only the first four bars
-    const keepFour = Array.from({ length: 4 }, () => ({ op: 'delete_bar', section: 'a', bar: 5 }))
+    const keepFour = Array.from({ length: 4 }, () => ({ op: 'deleteBar', section: 'a', bar: 5 }))
     expect(deletedBars(doc, { ops: keepFour })).toBeNull()
     // clearing the melody of all 8 bars still asks
     expect(
-      deletedBars(doc, { ops: [{ op: 'clear_bars', section: 'a', bar: 1, toBar: 8 }] }),
+      deletedBars(doc, { ops: [{ op: 'clearBars', section: 'a', bar: 1, toBar: 8 }] }),
     ).toEqual({ kind: 'delete-content', count: 8, unit: 'bars' })
   })
 
@@ -85,11 +83,11 @@ describe('music destructive predicate', () => {
     // a score keeps at least one section, so deleting the only one is refused
     const doc = score(12)
     expect(doc.sections).toHaveLength(1)
-    const ops = [{ op: 'delete_section', section: 'a' }]
+    const ops = [{ op: 'deleteSection', section: 'a' }]
     expect(deletedBars(doc, { ops })).toBeNull()
     expect(applyMusicOps(doc, ops)).toHaveProperty('failure')
     // a later rejected op refuses the whole batch
-    const many = [{ op: 'clear_bars', section: 'a', bar: 1, toBar: 8 }, { op: 'nope' }]
+    const many = [{ op: 'clearBars', section: 'a', bar: 1, toBar: 8 }, { op: 'nope' }]
     expect(deletedBars(doc, { ops: many })).toBeNull()
   })
 })

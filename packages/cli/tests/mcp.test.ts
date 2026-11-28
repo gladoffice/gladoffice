@@ -18,6 +18,7 @@ import {
   VIDEO_RECIPES_GUIDE,
 } from '@gladoffice/artboard/agent/video-motion-guide'
 import { keyframesGuide } from '@gladoffice/artboard/agent/keyframes-guide'
+import { STAGE_GUIDE } from '@gladoffice/artboard/agent/stage-ops'
 import { VIDEO_EXPLAINER_GUIDE } from '@gladoffice/artboard/agent/video-explainer-guide'
 import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
 import {
@@ -863,9 +864,9 @@ describe('mcp server', () => {
     const opened = await call('music_library_open', { id, out: join(dir, 'lib.gladmusic') })
     expect(opened.isError, opened.text).toBe(false)
     const guide = await call('guide', { domain: 'music', topic: 'tracks' })
-    expect(guide.text).toContain('freeze_track')
+    expect(guide.text).toContain('freezeTrack')
     const resource = await client.readResource({ uri: 'gladoffice://guide/music' })
-    expect((resource.contents[0] as { text: string }).text).toContain('set_lyrics')
+    expect((resource.contents[0] as { text: string }).text).toContain('setLyrics')
   })
 
   it('music_library_search sorts the real catalogue through MCP', async () => {
@@ -898,6 +899,11 @@ describe('mcp server', () => {
     expect((recipes.contents[0] as { text: string }).text).toBe(VIDEO_RECIPES_GUIDE)
     expect((await call('guide', { domain: 'design', topic: 'video-recipes' })).text).toBe(
       VIDEO_RECIPES_GUIDE,
+    )
+    const stage = await client.readResource({ uri: 'gladoffice://guide/design/stage-recipes' })
+    expect((stage.contents[0] as { text: string }).text).toBe(STAGE_GUIDE)
+    expect((await call('guide', { domain: 'design', topic: 'stage-recipes' })).text).toBe(
+      STAGE_GUIDE,
     )
     const keyframes = await client.readResource({ uri: 'gladoffice://guide/design/keyframes' })
     expect((keyframes.contents[0] as { text: string }).text).toBe(keyframesGuide())

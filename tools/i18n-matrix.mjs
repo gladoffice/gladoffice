@@ -688,8 +688,8 @@ async function shoot(browser, lang, viewportName, name, screen) {
     try {
       if (!sessionStorage.getItem('matrix-init')) {
         sessionStorage.setItem('matrix-init', '1')
-        localStorage.setItem('gladoffice-lang', value)
-        localStorage.setItem('gladoffice-theme', 'light')
+        localStorage.setItem('gladoffice.ui.language', value)
+        localStorage.setItem('gladoffice.ui.theme', 'light')
       }
     } catch {}
     Object.defineProperty(window, 'showOpenFilePicker', { value: undefined, configurable: true })

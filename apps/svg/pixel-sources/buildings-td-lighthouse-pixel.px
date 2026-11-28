@@ -3,7 +3,7 @@ id: buildings-td-lighthouse-pixel
 name: Lighthouse
 tags: lighthouse, coast, beacon, gallery, lantern, striped
 category: buildings
-view: top-down
+view: top
 grid: 32x64
 palette: hearth-16
 author: GPT-6.2 Astra xhigh

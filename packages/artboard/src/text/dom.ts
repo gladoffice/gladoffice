@@ -98,6 +98,17 @@ export function writeEditorDom(host: HTMLElement, el: TextElement): void {
         div.dataset.para = data
         div.style.cssText = paragraphCss(JSON.parse(data) as ParagraphProps)
       }
+      const list = p.marker ? (p.marker.numType ? 'number' : 'bullet') : el.listStyle
+      if (list && list !== 'none' && !p.marker?.soft) {
+        div.dataset.listItem = list
+        // its marker while it is typed into, inline: no stylesheet in the editor's opening
+        div.style.display = 'list-item'
+        div.style.listStyleType = list === 'number' ? 'decimal' : 'disc'
+        div.style.listStylePosition = 'outside'
+        // Outside markers move with the paragraph's indent.
+        div.style.marginInlineStart = div.style.paddingInlineStart
+        div.style.paddingInlineStart = ''
+      }
       const runs = p.runs.filter((r) => r.text.length > 0)
       if (!runs.length) div.append(span(p.runs[0] ?? { text: '' }, doc.createElement('br')))
       else for (const r of runs) div.append(span(r, doc.createTextNode(r.text)))

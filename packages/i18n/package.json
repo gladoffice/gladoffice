@@ -10,7 +10,8 @@
     "./key-names": "./src/key-names.ts",
     "./lazy-strings": "./src/lazy-strings.ts",
     "./numbering": "./src/numbering.ts",
-    "./ocr-languages": "./src/ocr-languages.ts"
+    "./ocr-languages": "./src/ocr-languages.ts",
+    "./search-rank": "./src/search-rank.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

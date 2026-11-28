@@ -5,7 +5,7 @@
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 
 export interface PaneSize {
-  /** the localStorage key's middle part: `artboard:<name>:<kind>` */
+  /** the localStorage key's name: `gladoffice.artboard.<name>:<kind>` */
   name: string
   min: number
   max: number
@@ -15,22 +15,22 @@ export interface PaneSize {
 }
 
 /** the slide rail's width */
-export const RAIL: PaneSize = { name: 'rail-width', min: 120, max: 480, default: 196, step: 16 }
+export const RAIL: PaneSize = { name: 'railWidth', min: 120, max: 480, default: 196, step: 16 }
 /** the side panel's width (Templates, Design, Elements, Text…) */
 export const SIDE_PANEL: PaneSize = {
-  name: 'panel-width',
+  name: 'panelWidth',
   min: 260,
   max: 560,
   default: 300,
   step: 16,
 }
 /** the speaker notes' height, header included */
-export const NOTES: PaneSize = { name: 'notes-height', min: 64, max: 400, default: 112, step: 16 }
+export const NOTES: PaneSize = { name: 'notesHeight', min: 64, max: 400, default: 112, step: 16 }
 
 /** the rail's padding, the slide number and its gap: the thumbnail gets the rest */
 export const RAIL_CHROME = 48
 
-const key = (pane: PaneSize, kind: string) => `artboard:${pane.name}:${kind}`
+const key = (pane: PaneSize, kind: string) => `gladoffice.artboard.${pane.name}:${kind}`
 
 /** a whole size between the bounds; anything that is not a number is the default */
 export function clampSize(pane: PaneSize, size: number): number {

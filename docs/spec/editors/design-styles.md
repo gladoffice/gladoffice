@@ -374,7 +374,7 @@ replaces, and only colours switch.
   the shown page against the same element in the other, `pageInScheme`). A round toggle
   (sun and moon drawn in `currentColor`, its label "Switch between light and dark" in the
   document's language) sets `data-theme` and keeps the choice in
-  `localStorage['gladoffice-color-scheme']`, every access in try/catch; a script in the head
+  `localStorage['gladoffice.export.colorScheme']`, every access in try/catch; a script in the head
   applies a stored choice before the first paint. The toggle never covers the page (owner
   decision, 2026-11-01: it was fixed at the bottom left, 36 px, over text at 320 px): it
   sits in a row of its own after the page, `.gc-scheme-row`, in the colours of the page's
@@ -516,7 +516,7 @@ or English in a new tab`.
 - **Favourites shared with the style site** (owner decision, 2026-11-03). The app and the style
   site are one origin in production (`gladoffice.com/` and `gladoffice.com/styles/`), so both
   keep the viewer's favourite styles in one localStorage entry,
-  `localStorage['gladoffice-style-favourites']`: a JSON array of style ids, newest first,
+  `localStorage['gladoffice.styles.favourites']`: a JSON array of style ids, newest first,
   without repeats (`@gladoffice/ui/style-favourites`, used by `StyleLists` and by the style
   site; every access in try/catch; a broken entry reads as none). A change in one tab shows
   in the other open tabs and windows of the origin (the `storage` event), and within a page
@@ -778,8 +778,8 @@ few lines, no entry point of its own).
 - **Agent:** `setGrain {id | page, grain: {kind, amount, size?} | null}` (the format group);
   an element that is not a picture is refused.
 - **Acceptance:** `a grain is clamped to its ranges and seeded`, `setGrain puts a grain on a
-  picture and on a page`, `setGrain refuses an element that is not a picture`, `a grain
-  survives a .glad round trip`, `the page and its pictures draw their grain over them`,
+picture and on a page`, `setGrain refuses an element that is not a picture`, `a grain
+survives a .glad round trip`, `the page and its pictures draw their grain over them`,
   `the SVG export draws the grain`, `a picture with grain goes with its grain drawn in`;
   E2E `e2e/web/design-grain.spec.ts` (`Format Background puts film grain over the page`).
 

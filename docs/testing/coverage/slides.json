@@ -359,7 +359,7 @@
       "surface": "pointer",
       "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
       "tests": [
-        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a click on the right part moves on",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a click anywhere moves on",
         "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a click on a blanked screen only brings the slide back"
       ],
       "status": "covered",
@@ -818,6 +818,16 @@
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
       "tests": [
         "packages/artboard/src/components/panels/rail.test.ts › Change background image… fills the clicked slide with the picked picture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail-menu.Convert to ordinary page",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/StandardPagesBlock.test.ts › a generated page is marked Auto-generated and offers only Convert to ordinary page",
+        "e2e/web/site-standard-pages.spec.ts › convert to ordinary page makes a generated page editable"
       ],
       "status": "covered"
     },

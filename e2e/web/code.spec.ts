@@ -278,7 +278,7 @@ test('html preview cannot run scripts', async ({ page }) => {
 
 test('svg preview is sanitised', async ({ page }) => {
   // .svg opens in the SVG editor by default on beta; Code & Text is chosen here
-  await page.evaluate(() => localStorage.setItem('gladoffice-svg-editor', 'code'))
+  await page.evaluate(() => localStorage.setItem('gladoffice.shell.openWith:svg', 'code'))
   await dropFile(
     page,
     'logo.svg',
@@ -333,7 +333,7 @@ test('a WebP picture in Markdown exports to Word as a JPEG', async ({ page }) =>
 for (const theme of ['light', 'dark'] as const) {
   test(`the Find bar's fields and buttons follow the theme in ${theme}`, async ({ page }) => {
     // docs/spec/editors/code-text.md, Editor: never CodeMirror's stock white fields
-    await page.evaluate((t) => localStorage.setItem('gladoffice-theme', t), theme)
+    await page.evaluate((t) => localStorage.setItem('gladoffice.ui.theme', t), theme)
     await page.reload()
     await dropFile(page, 'find.txt', Buffer.from('alpha beta\n'), 'text/plain')
     const code = await editor(page, 'code')

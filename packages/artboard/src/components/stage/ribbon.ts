@@ -18,7 +18,9 @@ const defaultGap = (track: Track) => {
 export function ribbonLayout(track: Track): { xs: number[]; perUnit: number; width: number } {
   const perUnit = RIBBON_STEP / defaultGap(track)
   const xs = track.stops.map((stop, i) =>
-    track.kind === 'model' ? PAD + i * RIBBON_STEP : PAD + stop.at * perUnit,
+    track.kind === 'model' || track.kind === 'space'
+      ? PAD + i * RIBBON_STEP
+      : PAD + stop.at * perUnit,
   )
   const last = xs[xs.length - 1] ?? PAD
   return { xs, perUnit, width: last + RIBBON_STEP + PAD }

@@ -53,11 +53,26 @@ describe.skipIf(!hasLibrary)('the platformer stage', () => {
     for (const svg of Object.values(park.assets!)) expect(svg).toMatch(/^<svg/)
     // a humanoid hero's frames are sampled when it is chosen
     expect(Object.keys(park.hero!.frames!)).toEqual(
-      expect.arrayContaining(['walk-0', 'walk-7', 'jump-crouch', 'jump-up', 'jump-down', 'land', 'idle']),
+      expect.arrayContaining([
+        'walk-0',
+        'walk-7',
+        'jump-crouch',
+        'jump-up',
+        'jump-down',
+        'land',
+        'idle',
+      ]),
     )
     expect(park.hero!.frames!['walk-0']!['thigh-l']).toHaveLength(6)
     // another theme: its own pieces and hero, nothing left of the first
-    const cave = await chooseTheme({ ...park, items: [{ id: 'i', stop: 's1', dx: 0, role: 'block', asset: 'objects-toolbox-flat-cut' }] }, 'cave', readLibraryAsset)
+    const cave = await chooseTheme(
+      {
+        ...park,
+        items: [{ id: 'i', stop: 's1', dx: 0, role: 'block', asset: 'objects-toolbox-flat-cut' }],
+      },
+      'cave',
+      readLibraryAsset,
+    )
     expect(Object.keys(cave.assets!).every((id) => id.endsWith('-pixel'))).toBe(true)
     expect(cave.hero!.asset).toBe(stripTheme('cave').hero)
     expect(cave.items![0]!.asset).toBeUndefined()
@@ -75,9 +90,13 @@ describe.skipIf(!hasLibrary)('the platformer stage', () => {
       // the light mode's far layer stands still
       expect(layerShift('far', camX, true)).toBe(0)
       const svg = stripStill(stage, track, t, FRAME)
-      const shifts = [...svg.matchAll(/<g transform="translate\(([-\d.]+) 0\)">/g)].map((m) => Number(m[1]))
+      const shifts = [...svg.matchAll(/<g transform="translate\(([-\d.]+) 0\)">/g)].map((m) =>
+        Number(m[1]),
+      )
       expect(shifts).toEqual(
-        (['far', 'mid', 'near', 'front'] as const).map((l) => Math.round(-camX * PARALLAX[l] * 100) / 100 || 0),
+        (['far', 'mid', 'near', 'front'] as const).map(
+          (l) => Math.round(-camX * PARALLAX[l] * 100) / 100 || 0,
+        ),
       )
     }
     expect(PARALLAX).toEqual({ sky: 0, far: 0.15, mid: 0.45, near: 1, front: 1.25 })
@@ -91,7 +110,9 @@ describe.skipIf(!hasLibrary)('the platformer stage', () => {
       const url = await kind.still(stage, track, 0.5, { width: 960, height: 540 })
       expect(url).toMatch(/^data:image\/svg\+xml/)
       const svg = decodeURIComponent(url.slice(url.indexOf(',') + 1))
-      expect(svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" viewBox="0 0 1920 1080" width="960" height="540"/)
+      expect(svg).toMatch(
+        /^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" viewBox="0 0 1920 1080" width="960" height="540"/,
+      )
       // every asset drawn as an image, never inlined; the hero mid-way, pixel art pixelated
       expect(svg).not.toMatch(/<g[^>]*data-gladoffice-bone/)
       expect(svg).toMatch(/<image data-hero=""/)
@@ -104,7 +125,9 @@ describe.skipIf(!hasLibrary)('the platformer stage', () => {
 
   it('the planes fix each slide to its stop in the world', () => {
     const track = stageTrack({ kind: 'strip', theme: 'meadow' }, STOPS, FRAME)
-    expect(kind.planes(track, 0)).toEqual([{ index: 0, transform: 'translateX(0px)', opacity: 1, z: 1 }])
+    expect(kind.planes(track, 0)).toEqual([
+      { index: 0, transform: 'translateX(0px)', opacity: 1, z: 1 },
+    ])
     expect(kind.planes(track, 0.25)).toEqual([
       { index: 0, transform: 'translateX(-480px)', opacity: 1, z: 1 },
       { index: 1, transform: 'translateX(1440px)', opacity: 1, z: 2 },

@@ -34,6 +34,7 @@ import { Player } from './player.svelte'
 import { dropFinalStop, loadStrings, translate, type MusicMessage } from './strings'
 import { AUDIO_EXPORTS, EXPORT_FORMATS, SAVE_FORMATS } from './formats'
 import './music.css'
+import './zoom.css'
 
 const SCORE_EXPORTS = new Set(['pdf', 'svg', 'png'])
 const IMPORT_TYPES = ['.musicxml', '.xml', '.mxl', '.mid', '.midi', '.abc']
@@ -259,10 +260,10 @@ export async function mountEditor(
   }
 
   // showing the accompaniment is remembered per document in this browser (One score)
-  const accompanimentKey = `gladoffice-music-accompaniment:${original?.id ?? untitledId}`
+  const accompanimentKey = `gladoffice.music.accompaniment:${original?.id ?? untitledId}`
   const storedAccompaniment = readLocalPref(accompanimentKey) !== 'off'
   // so is showing the opening tempo mark, off by default (Tempo in the transport)
-  const tempoKey = `gladoffice-music-tempo-mark:${original?.id ?? untitledId}`
+  const tempoKey = `gladoffice.music.tempoMark:${original?.id ?? untitledId}`
   const storedTempo = readLocalPref(tempoKey) === 'on'
   const props = $state({
     /**

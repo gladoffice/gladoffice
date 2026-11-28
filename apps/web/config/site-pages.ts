@@ -6,6 +6,7 @@
  * The shared styles, logo, theme and language-menu enhancements are inline.
  */
 import { readFileSync } from 'node:fs'
+import { LEGACY_LOCAL_KEYS, LEGACY_THEME_KEY, THEME_KEY } from '../src/settings/stored-keys'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 // relative: the config bundle externalizes workspace packages, and Node cannot load their .ts
@@ -154,15 +155,57 @@ async function pageScript(...extras: string[]): Promise<string> {
   return inlineScript(`${code}${parts.join('')}`)
 }
 
+const themeChoice = `
+const themeKey = ${JSON.stringify(THEME_KEY)}
+function readMigratedChoice(key, oldKey) {
+  let choice = null
+  try {
+    const storage = window.localStorage
+    choice = storage.getItem(key)
+    const old = storage.getItem(oldKey)
+    if (old !== null) {
+      if (choice === null) {
+        choice = old
+        storage.setItem(key, old)
+      }
+      storage.removeItem(oldKey)
+    }
+  } catch {
+    // Keep the choice already read if storage refuses the move.
+  }
+  return choice
+}
+const readThemeChoice = () => readMigratedChoice(themeKey, ${JSON.stringify(LEGACY_THEME_KEY)})
+`
+
+/** The app applies the saved theme before its module loads. */
+export function withAppTheme(html: string): string {
+  return html.replace(
+    '<!-- GladOffice theme script -->',
+    inlineScript(`(() => {${themeChoice}
+const choice = readThemeChoice()
+const dark = choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+})()`),
+  )
+}
+
 /** Inline the same reveal function Home imports, without loading an app runtime. */
-async function themeScript(): Promise<string> {
+async function themeScript(withSitePreferences = false): Promise<string> {
+  // Styles and Knowledge share an origin with the app but can be a visitor's first page.
+  const siteKeys = [...LEGACY_LOCAL_KEYS].filter(([, key]) =>
+    /^gladoffice\.(?:styles|knowledge)\./.test(key),
+  )
+  const sitePreferences = withSitePreferences
+    ? `for (const [before, after] of ${JSON.stringify(siteKeys)}) readMigratedChoice(after, before)`
+    : ''
   const reveal = readFileSync(resolve(appRoot, 'src/lib/theme-reveal.ts'), 'utf8').replace(
     /^export /gm,
     '',
   )
-  const toggle = readFileSync(resolve(appRoot, 'site/theme.js'), 'utf8')
+  const toggle = readFileSync(resolve(appRoot, 'site/theme.js'), 'utf8').replace(/^export /gm, '')
   const { code } = await transformWithEsbuild(
-    `(() => {\n${reveal}\n${toggle}\n})()`,
+    `(() => {\n${themeChoice}\n${sitePreferences}\n${reveal}\n${toggle}\ninstallSiteTheme(themeKey, readThemeChoice)\n})()`,
     'site-theme.ts',
     {
       loader: 'ts',
@@ -664,7 +707,7 @@ export async function sitePageFiles(options: SiteOptions): Promise<Record<string
 
 /** The static pages' top bar and scripts, for the style site's pages. */
 interface SiteChrome {
-  /** the theme script, first in the head (the choice in `localStorage['gladoffice-theme']`) */
+  /** the theme script, first in the head (the choice in `localStorage['gladoffice.ui.theme']`) */
   theme: string
   /** the language menu script, last in the body */
   script: string
@@ -738,7 +781,7 @@ export async function siteChrome(options: {
     }
   }
   return {
-    theme: await themeScript(),
+    theme: await themeScript(true),
     script: await pageScript(),
     bars,
     searchSlot: SEARCH_SLOT,
@@ -837,13 +880,17 @@ export async function knowledgeChrome(options: {
   }
   // the Knowledge menu's few lines go only into the Knowledge pages' script, a file of its own
   // there, so the static pages' inline script keeps the hash their CSP names
-  return { theme: await themeScript(), script: await pageScript('site-menu.js'), bars }
+  return { theme: await themeScript(true), script: await pageScript('site-menu.js'), bars }
 }
 
 /** Emits the pages into the build and serves them from the dev server. */
 export function sitePages(options: SiteOptions): Plugin {
   return {
     name: 'gladoffice-site-pages',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: withAppTheme,
+    },
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {
         const pathname = new URL(request.url ?? '/', 'http://localhost').pathname

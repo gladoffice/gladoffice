@@ -146,6 +146,7 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
     bytes: number
     slides: number
     skipped: number
+    stageLosses?: string[]
   }>(input, ctx, 'gladofficeExportPptx', {})
   warnFonts(ctx, fonts)
   if (made.skipped)
@@ -153,6 +154,13 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
       code: 'elements_skipped',
       message: `${made.skipped} element(s) could not be exported to PowerPoint and were left out`,
       suggestion: 'export the pages as pictures (--to png) or as a PDF to keep them',
+    })
+  // the stage's moves PowerPoint does not play (docs/spec/slides-stage.md, 5)
+  if (made.stageLosses?.length)
+    ctx.warn({
+      code: 'stage_not_in_pptx',
+      message: `PowerPoint leaves out: ${made.stageLosses.join(', ')}`,
+      suggestion: 'export to HTML (--to html) or a video (--to mp4) to keep the stage moving',
     })
   return { bytes, detail: { format: 'pptx', slides: made.slides, skipped: made.skipped, fonts } }
 }

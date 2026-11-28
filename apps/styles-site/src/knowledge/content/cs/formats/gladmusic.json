@@ -23,7 +23,7 @@
     },
     {
       "label": "Verze",
-      "value": "Jedna verze, schéma 1"
+      "value": "Jedna verze, schéma 2"
     },
     {
       "label": "Specifikace",
@@ -75,44 +75,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Noty",
-      "Akordy řídí kapelu",
-      "Nastavení nástrojů a mix"
-    ],
+    "columns": ["Formát", "Noty", "Akordy řídí kapelu", "Nastavení nástrojů a mix"],
     "rows": [
       {
         "label": "GLADMUSIC",
-        "cells": [
-          "Ano",
-          "Ano",
-          "Ano"
-        ]
+        "cells": ["Ano", "Ano", "Ano"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Ano",
-          "Ne",
-          "Ne"
-        ]
+        "cells": ["Ano", "Ne", "Ne"]
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Ano, jak byly přehrány",
-          "Ne",
-          "Jen čísla programů"
-        ]
+        "cells": ["Ano, jak byly přehrány", "Ne", "Jen čísla programů"]
       },
       {
         "label": "ABC",
-        "cells": [
-          "Ano",
-          "Ne",
-          "Jen čísla programů"
-        ]
+        "cells": ["Ano", "Ne", "Jen čísla programů"]
       }
     ]
   },
@@ -130,10 +109,5 @@
       "a": "Každý soubor uvádí verzi formátu, kterou používá. Pokud je hlavní číslo verze vyšší, soubor se neotevře a zobrazí se výzva k aktualizaci GladOffice. Pokud je vyšší jen vedlejší číslo verze, soubor se otevře pouze pro čtení. Prvky, které starší aplikace nezná, se vynechají. Chcete-li soubor upravit, uložte kopii příkazem „Uložit jako“. Původní soubor se tak nepřepíše verzí, ve které něco chybí."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/abc",
-    "formats/glad"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/abc", "formats/glad"]
 }

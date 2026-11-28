@@ -404,6 +404,15 @@ Make it look intended:
 Children use coordinates RELATIVE to the group's top-left, validated against the group's box.
 Use sparingly (repeating units like calendar cells, pricing rows).
 
+### 3D models (model3d elements, model and space stages)
+
+A template never embeds a GLB: it names a model of the 3D model library
+(`packages/model-library/catalogue.json`) as `"src": "model:<library id>"`, with the model's
+`bounds` as the library reads them. The editor fetches the model from our own origin and
+embeds it when the template opens (docs/spec/slides-stage.md, 4.1, Library models in
+templates). `scripts/validate.mjs` refuses a `data:model/…` source and a reference to an id
+the library does not have.
+
 ## Roles
 
 Every element that is content says what it is with `"role"`, and every deck, site and app
@@ -414,23 +423,38 @@ role are decoration.
 - Text: `title`, `subtitle`, `eyebrow`, `heading`, `body`, `list`, `quote`, `attribution`,
   `stat`, `stat-label`, `date`, `time`, `location`, `cta`, `caption`, `label`, `nav`, `brand`,
   `contact`, `footer`, `price`, `name`, `role-title`, `page-number`, `blank` (a write-in line
-  of underscores). A calendar's day numbers are `date`, its weekday letters `label`; a phone
-  status bar's clock is `time`.
+  of underscores), `tag` (a tag or category chip), `author` (an article's byline name),
+  `lead` (a paragraph introducing a section or an article, larger than body) and `legal`
+  (copyright and small print). A calendar's day numbers are `date`, its weekday letters
+  `label`; a phone status bar's clock is `time`.
 - Media: `picture` (photos and empty photo frames), `logo`, `icon`, `chart`, `table`, `video`,
-  `qr`.
+  `qr`. Every `picture` of a website has `"alt"`, its text alternative (below).
 - Structure: a group of repeated cards is `collection`, each card `item`; a website band
   group is `"role": "section"` with `"section"`: `nav`, `hero`, `features`, `gallery`,
-  `testimonial`, `pricing`, `team`, `faq`, `cta`, `contact` or `footer`.
+  `testimonial`, `pricing`, `team`, `faq`, `cta`, `contact`, `footer`, `intro` (a story,
+  about or mission band: a heading and running text), `posts` (a list of posts), `article`
+  (the body of an article or text page) or `newsletter` (an email sign-up). A band that is a
+  steps, stats, schedule or logos row is `features`.
 - Page roles: decks `title`, `section`, `content`, `two-content`, `comparison`, `picture`,
   `quote`, `stats`, `agenda`, `team`, `timeline`, `closing`; websites `home`, `about`,
-  `services`, `work`, `pricing`, `contact`, `blog`, `other`; apps `onboarding`, `home`,
-  `list`, `detail`, `form`, `profile`, `settings`, `other`.
+  `services` (also prices and plans), `work`, `contact` (also visit, join, book), `events`
+  (a programme, sessions, fixtures, a calendar), `article`, `archive`, `other` (`pricing` and
+  `blog` are retired); apps `onboarding`, `home`, `list`, `detail`, `form`, `profile`,
+  `settings`, `other`.
 
 Put `role` right after `id`. One `title` per page (other big lines are `heading`); one box of
 bullets is a `list`. `node tools/infer-roles.mjs <slug> --write` proposes roles for a new
 template (roles already set are kept); check them with `node tools/render.mjs <slug> --roles`
 and correct what it got wrong. The validator requires an element with a text or media role on
-every page.
+every page. For the bands of a website, `node tools/infer-sections.mjs <slug> --write`
+proposes the `section` kinds and page roles the same way (docs/spec/template-semantics.md,
+Semantic websites, Labelling the templates).
+
+**Alt text** (websites): `alt` is a field of an `image`, at most 250 characters, in the
+template's language (it is translated with the template's text). Every `picture` has a
+non-empty `alt` that says what the picture shows or means in its place, in a plain phrase of
+125 characters or fewer, without "image of". A decorative picture (no `role`, or a `deco`)
+has no `alt`.
 
 **Decoration kinds** (optional for now; will become required for decoration): an element
 without a role may say what decoration it is with `"deco"`: `ground` (a page-filling
@@ -500,6 +524,36 @@ A website template is a small site: **3–4 pages that scroll** and link to each
   `nav-link-about` …), identical geometry, fonts and colors. Only the active link changes, and
   only through its nav state (below).
 - Every nav link carries a `link` to its page; the logo links home. Footer may repeat the links.
+- **First-view entrances end within 1.5 s; each entrance lasts at least 300 ms** (owner,
+  2026-11-27; docs/spec/motion/camera-and-web.md, 6.1). The elements that start in the first
+  1440 × 900 view play their entrances with the page: the last one must end within 1500 ms
+  of the page being shown (its section's start plus its delay plus its duration; a section's
+  stagger is capped at 1.2 s), and none lasts under 300 ms. In practice: no entrance in the
+  first view longer than 1.5 s (a slow reveal belongs below the first view or in a loop),
+  few long staggers. Loops, hovers and emphasis do not count. The validator fails a website
+  template that breaks it (`scripts/first-view-gate.mjs`; `node scripts/first-view-gate.mjs
+<id>` checks one); `node tools/first-view-fit.mjs <id>` shortens an existing one.
+- **Semantic structure** (owner decision, 2026-11-27; docs/spec/template-semantics.md,
+  Semantic websites, Checks). The export turns roles into HTML tags, so a website template is
+  authored to the same rules the validator checks (notes while the existing templates are
+  relabelled, errors after):
+  - the **first band** of every page is `nav` and the **last band** is `footer`;
+  - **every top-level band** is a `section` group with a kind (or pure decoration with a
+    `deco` kind); never leave a band as a bare frame;
+  - **one `title` per page**, in its first band after the nav (usually the `hero`), the largest
+    heading of the page; every other heading is a `heading`, and a smaller line under the title
+    is a `subtitle` (read as a lead);
+  - **every `picture` has `alt`** in the template's language; decorative pictures have none;
+  - a `collection` holds at least two `item`s; a post card in a `posts` band has a `heading`
+    and a `date`;
+  - the copyright line in the footer is `legal`; a tag chip is `tag`; an author's byline is
+    `author`.
+- **Optional standard pages.** A website may add an `article` page (one `article` band holding
+  a `title` and a `body`) and an `archive` page (one `posts` band holding a `collection` of
+  post cards). At most one of each. A template without them still gets generated ones when the
+  user turns Article & text pages or List pages on; one with them uses its own design
+  (docs/spec/editors/website-app.md, Standard pages). Both are optional and add to the 3–4
+  pages above.
 
 ### Nav states
 
@@ -1711,12 +1765,25 @@ Check with `bun tools/stage-check.ts <slug>` (the reader must keep the stage unc
 
 - **Kinds:** `strip` (platformer: `theme`, `hero`, `items`, `assets`), `model` (a 3D object posed
   per stop: `src` GLB data URL, `bounds`, each stop's `pose` and `motion`), `road` (billboards
-  on a light-field road: `theme`, each stop's `bend` and `gap`). Spec section 1 has every field.
+  on a light-field road: `theme`, each stop's `bend` and `gap`), `canvas` (Prezi-like: every
+  slide or section a board placed on one plane by `boards[stopId] = { x, y, rotation, scale }`
+  in plane units, one unit a pixel of a 1080 px high frame; `decorations` are ordinary elements
+  on the plane between the boards, each with an optional `lift`; `plane`, `card`, `depth`;
+  spec section 10). Spec section 1 has every field.
+- **Canvas.** Place the boards so each move tells something (a tilted board, a smaller board
+  zoomed into, a turn); keep at least half a board's height of plane between boards so the
+  zoom-out shows the path. A detail board lying on a larger board must sit on an empty part
+  of that slide: the larger slide's text is drawn over every card while it is in view.
+  Decorations belong between the boards, rarely over them. The card
+  is the slide's background (white unless `card.fill` or a board's `fill` says otherwise), so
+  the slide's own text needs contrast against the card, not the plane.
 - **Let the stage show.** A deck page with a stage has `"background": "transparent"` (a website
   page may keep a calm page colour: it is painted under the stage); section groups have no
   `background` field at all, and no full-bleed picture or band covers the stage. Text sits where the stage is calm
   (a road's dark centre band, a strip's sky above the ground line, the side of the frame the 3D
   object leaves free), with the contrast the text rules ask for; a card behind text is fine.
+- **Styles.** `styles` names the artwork you drew, as everywhere; to choose one, start from the
+  list for the stage's kind (docs/spec/slides-stage.md, 6.1).
 - **The move is the transition.** Pages of a deck with a stage have no `transition`.
 - **Review the moves too:** `node tools/render.mjs <slug>` shows each page at its stop;
   `node tools/render.mjs <slug> --stage-t 0.5,1.5,2.5` draws frames between stops (a website:
