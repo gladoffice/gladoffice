@@ -17,8 +17,7 @@ import { rememberSpace, spacePlanes, spaceUnitPx } from './planes'
 import { boardShape, shapeBox } from '../board-shape'
 import type { BodyMaps } from './scenery'
 import type { SpaceGl } from './webgl'
-import { drawLayers } from '../layers/canvas2d'
-import { bindLayers, fillLayerBoxes, layerBox, perT, spaceGroups } from '../layers/dom'
+import { layersPart } from '../layers/hook'
 import type { PlacedLayer } from '../layers/place'
 import { hasBackdrop, spaceLayerMatrices, spaceLayers } from './back'
 
@@ -66,20 +65,23 @@ function mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame)
   boards.style.cssText = `${FILL};overflow:hidden`
   boards.setAttribute('aria-hidden', 'true')
   // the background layers (12.3): the backdrop under the field, the other back ones over it,
-  // the front ones over the boards' cards
-  const layerBoxes = [layerBox(doc), layerBox(doc), layerBox(doc)]
-  host.append(layerBoxes[0]!, canvas, layerBoxes[1]!, glBox, boards, layerBoxes[2]!)
+  // the front ones over the boards' cards; only where the layers' code is (the hook)
+  const part = layersPart()
+  const layerBoxes = part ? [part.layerBox(doc), part.layerBox(doc), part.layerBox(doc)] : []
+  if (part) host.append(layerBoxes[0]!, canvas, layerBoxes[1]!, glBox, boards, layerBoxes[2]!)
+  else host.append(canvas, glBox, boards)
   let space = asSpace(stage)
-  let backLayers: ReturnType<typeof bindLayers> | null = null
+  let backLayers: { draw(t: number): void } | null = null
   const buildLayers = () => {
+    if (!part) return
     const placed = spaceLayers(space, current)
-    fillLayerBoxes(layerBoxes, spaceGroups(placed), current)
+    part.fillLayerBoxes(layerBoxes, part.spaceGroups(placed), current)
     const stage = space
     const track = current
-    backLayers = bindLayers(
+    backLayers = part.bindLayers(
       host,
       placed,
-      perT(placed, (t) => spaceLayerMatrices(stage, track, placed, t, { light: frame.light })),
+      part.perT(placed, (t) => spaceLayerMatrices(stage, track, placed, t, { light: frame.light })),
     )
   }
   let gl: SpaceGl | null = null
@@ -280,10 +282,11 @@ async function still(
   // the background layers (12.3): the backdrop, the field, the other back ones, the 3D scene, the front ones
   const placed = spaceLayers(space, track)
   const mats = spaceLayerMatrices(space, track, placed, t, { light })
-  const layersOf = (keep: (p: PlacedLayer) => boolean) => {
+  const layersOf = async (keep: (p: PlacedLayer) => boolean) => {
     const at = placed.flatMap((p, i) => (keep(p) ? [i] : []))
     const k = px.width / track.width
-    return drawLayers(
+    // `placed` is empty without the layers' code
+    return layersPart()?.drawLayers(
       ctx as CanvasRenderingContext2D,
       at.map((i) => placed[i]!),
       at.map((i) => mats[i]!),

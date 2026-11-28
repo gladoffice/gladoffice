@@ -9,7 +9,7 @@ import { lazyErrors } from './viewers.mjs'
  * `edit.ts`), the hosts' shot (`shot.ts`) and the names (`names.ts`) are the exceptions.
  */
 const stageLazyModule =
-  /packages\/artboard\/src\/(?:stage\/(?!(?:sanitize|edit|shot|names|canvas\/sanitize)\.ts$)|components\/stage\/|components\/canvas\/StageBackdrop\.svelte|components\/show\/Stage(?:Show|Planes)\.svelte|agent\/stage-ops\.ts$)/
+  /packages\/artboard\/src\/(?:stage\/(?!(?:sanitize|edit|shot|names|canvas\/sanitize|space\/sanitize|layers\/sanitize)\.ts$)|components\/stage\/|components\/canvas\/StageBackdrop\.svelte|components\/show\/Stage(?:Show|Planes)\.svelte|agent\/stage-ops\.ts$)/
 
 /** Errors for any part of the stage loaded on use in the shell or a first open */
 export const stageLazyErrors = (report) =>
@@ -27,6 +27,9 @@ export const STAGE_RUNTIME_BROTLI = {
   // space's camera, environment and bodies)
   'space-3d': 220 * 1024,
   canvas: 8 * 1024,
+  // the background layers' code (slides-stage.md, 12.6): written only for a stage with layers,
+  // run before its kind's runtime, so the kinds' runtimes carry none of it
+  layers: 8 * 1024,
 }
 
 /** the runtimes that may hold three.js */

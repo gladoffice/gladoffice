@@ -11,10 +11,8 @@ import type { Track } from '../track'
 import { onStageFaces, type StageFaces } from '../faces'
 import { CANVAS_DEFAULTS, cameraAt, canvasTransform, rememberCanvas } from './camera'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import { bindLayers } from '../layers/dom'
-import { IDENTITY, type PlacedLayer } from '../layers/place'
-import { layersMarkup } from '../layers/svg'
-import { StripIds } from '../strip/render'
+import { layersPart, type LayersPart } from '../layers/hook'
+import type { PlacedLayer } from '../layers/place'
 import { canvasLayerLean, canvasLayerMatrix, canvasLayers } from './back'
 import {
   artPrefix,
@@ -50,23 +48,21 @@ export function mountCanvas(
   let lastT = 0
   let back: SVGSVGElement | null = null
   let boxes: SVGSVGElement[] = []
-  let layers: ReturnType<typeof bindLayers> | null = null
+  let layers: { draw(t: number): void } | null = null
 
   /** the background layers: one SVG behind the cards, one over the decorations (12.3) */
-  const layerSvg = (placed: PlacedLayer[], ids: StripIds, front: boolean) => {
+  const layerSvg = (
+    part: LayersPart,
+    placed: PlacedLayer[],
+    ids: InstanceType<LayersPart['StripIds']>,
+    front: boolean,
+  ) => {
     const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg')
     svg.setAttribute('viewBox', `0 0 ${current.width} ${current.height}`)
     svg.setAttribute('preserveAspectRatio', 'none')
     svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;overflow:visible'
-    svg.innerHTML = trustedHtml(
-      layersMarkup(
-        placed,
-        placed.map(() => IDENTITY),
-        ids,
-        current.height,
-        front,
-      ),
-    )
+    const ident = placed.map(() => part.IDENTITY)
+    svg.innerHTML = trustedHtml(part.layersMarkup(placed, ident, ids, current.height, front))
     return svg
   }
 
@@ -74,20 +70,26 @@ export function mountCanvas(
     rememberCanvas(current, canvas)
     root.replaceChildren()
     root.style.background = canvas.plane ?? CANVAS_DEFAULTS.plane
-    const placed = canvasLayers(canvas, current)
-    const ids = new StripIds(`gcl${++mounted}-`)
-    back = placed.some((p) => !p.front) ? layerSvg(placed, ids, false) : null
-    const front = placed.some((p) => p.front) ? layerSvg(placed, ids, true) : null
+    // the layers' code is there only for a stage with layers (12.3, the hook)
+    const part = layersPart()
+    const placed = part ? canvasLayers(canvas, current) : []
+    const ids = part && new part.StripIds(`gcl${++mounted}-`)
+    back = part && ids && placed.some((p) => !p.front) ? layerSvg(part, placed, ids, false) : null
+    const front =
+      part && ids && placed.some((p) => p.front) ? layerSvg(part, placed, ids, true) : null
     if (back) root.append(back)
     const cam0 = cameraAt(canvas, current, 0)
     const light = frame.light
     const track = current
     const stage = canvas
-    layers = placed.length
-      ? bindLayers(root, placed, (p, t) =>
-          light ? IDENTITY : canvasLayerMatrix(cameraAt(stage, track, t), cam0, p.depth, track),
-        )
-      : null
+    layers =
+      part && placed.length
+        ? part.bindLayers(root, placed, (p, t) =>
+            light
+              ? part.IDENTITY
+              : canvasLayerMatrix(cameraAt(stage, track, t), cam0, p.depth, track),
+          )
+        : null
     boxes = [back, front].filter((el): el is SVGSVGElement => !!el)
     nodes = canvasNodes(canvas, current).map((box) => {
       const el = doc.createElement('div')
@@ -110,7 +112,7 @@ export function mountCanvas(
       return { box, el }
     })
     if (front) root.append(front)
-    if (placed.length) {
+    if (ids && placed.length) {
       // the pictures' symbols, once for both
       const defs = doc.createElementNS('http://www.w3.org/2000/svg', 'svg')
       defs.style.cssText = 'position:absolute;width:0;height:0'

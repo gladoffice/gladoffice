@@ -177,5 +177,7 @@ describe('the stage runtime of an exported website', () => {
     await vi.waitFor(() => expect(body.style.opacity).toBe('0'))
     expect(document.querySelector<HTMLElement>('[data-el-id="a0"]')!.style.opacity).toBe('')
     expect(document.querySelector<HTMLElement>('[data-el-id="b1"]')!.style.opacity).toBe('')
+    // stop the frame loop, so no frame runs after this file's window is gone
+    window.requestAnimationFrame = (() => 0) as never
   })
 })

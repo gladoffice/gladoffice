@@ -10,7 +10,9 @@
 import type { Vec3 } from '../../types-stage'
 import type { SpaceCamera } from '../space/path'
 import { focalPx, viewMatrix, type Mat4 } from '../view'
-import { IDENTITY, type Mat } from './place'
+import type { Mat } from './place'
+
+const IDENTITY: Mat = [1, 0, 0, 1, 0, 0]
 
 /** nearer than this many units in front of the camera, a billboard is not drawn */
 const NEAR = 1

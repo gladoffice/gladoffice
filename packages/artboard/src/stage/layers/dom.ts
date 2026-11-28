@@ -4,9 +4,8 @@
 // group remembers how its matrix follows t, so an exported website can put it on the scroll
 // timeline (`stage/site/scroll-css.ts`).
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import { StripIds } from '../strip/render'
 import { IDENTITY, type Mat, type PlacedLayer } from './place'
-import { layersMarkup, matrixAttr } from './svg'
+import { layersMarkup, matrixAttr, StripIds } from './svg'
 
 const SVG = 'http://www.w3.org/2000/svg'
 let filled = 0

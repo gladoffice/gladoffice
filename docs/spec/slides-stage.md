@@ -1817,6 +1817,16 @@ Each kind gives the layer's **matrix at t**, a 2D affine map from layer space to
 - **The live layer** writes each `<g>`'s matrix on every draw; nothing is laid out again.
 - **Stills:** the strip's and the canvas's SVG stills include the layers; the space engine's
   PNG stills draw them on the still's canvas through the same matrices.
+- **Loaded only with layers** (coordinator, 2026-11-28: budgets, lazy first): the kinds take
+  the layers' code (`stage/layers/part.ts`: layout, SVG, DOM, 2D drawing, the scroll rules)
+  from a tiny hook (`stage/layers/hook.ts`); without it a kind draws no layers. The editor
+  registers it with the kinds (`loadStageKind`, and the PowerPoint export of a stage with
+  layers). An exported page writes it as its own runtime, `js/stage-layers.js` (≤ 8 KiB
+  Brotli; inlined in a single file), only when its stage has layers, and runs it before its
+  kind's runtime, which finds it on the global object; so a runtime of a stage without layers
+  carries none of it. The platformer always has layers and carries its code itself.
+  Acceptance (`stage/site/export.test.ts`): `the layers runtime is written only for a stage
+with layers, before its kind`.
 
 ### 12.4 Presets (`stage/layers/presets.ts`, data)
 

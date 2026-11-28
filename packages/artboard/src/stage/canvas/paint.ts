@@ -6,9 +6,7 @@
  */
 import type { CanvasDecoration, CanvasStage } from '../../types-stage'
 import type { Track } from '../track'
-import { IDENTITY } from '../layers/place'
-import { layersMarkup } from '../layers/svg'
-import { StripIds } from '../strip/render'
+import { layersPart } from '../layers/hook'
 import { boardShape, shapeBox } from '../board-shape'
 import { canvasLayerMatrix, canvasLayers } from './back'
 import {
@@ -205,13 +203,16 @@ export async function canvasSvg(
   const body: string[] = []
   const draw = art
   // the background layers, under the cards and over the decorations (12.3)
+  const part = layersPart()
   const placed = plane ? canvasLayers(stage, track) : []
-  const ids = new StripIds('cl')
+  const ids = part && new part.StripIds('cl')
   const cam0 = cameraAt(stage, track, 0, { light })
-  const mats = placed.map((p) => (light ? IDENTITY : canvasLayerMatrix(cam, cam0, p.depth, track)))
+  const mats = placed.map((p) =>
+    light ? part!.IDENTITY : canvasLayerMatrix(cam, cam0, p.depth, track),
+  )
   const k = frame.width / track.width
   const layerAt = (front: boolean) => {
-    const markup = layersMarkup(placed, mats, ids, track.height, front)
+    const markup = part && ids ? part.layersMarkup(placed, mats, ids, track.height, front) : ''
     return markup ? `<g transform="scale(${n(k)})">${markup}</g>` : ''
   }
   if (plane) body.push(layerAt(false))
@@ -245,7 +246,7 @@ export async function canvasSvg(
   if (plane) body.push(layerAt(true))
   const css = draw?.css && stage.decorations?.length ? await draw.css(stage.decorations) : ''
   const style = css ? `<style>${css}</style>` : ''
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${n(frame.width)} ${n(frame.height)}" width="${n(size.width)}" height="${n(size.height)}" overflow="hidden"><defs>${style}${defs.join('')}${ids.defs()}</defs>${plane ? `<rect width="100%" height="100%" fill="${esc(stage.plane ?? CANVAS_DEFAULTS.plane)}"/>` : ''}${body.join('')}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${n(frame.width)} ${n(frame.height)}" width="${n(size.width)}" height="${n(size.height)}" overflow="hidden"><defs>${style}${defs.join('')}${ids?.defs() ?? ''}</defs>${plane ? `<rect width="100%" height="100%" fill="${esc(stage.plane ?? CANVAS_DEFAULTS.plane)}"/>` : ''}${body.join('')}</svg>`
 }
 
 /** the markup's root sized to its box (its viewBox stays), drawn unclipped */

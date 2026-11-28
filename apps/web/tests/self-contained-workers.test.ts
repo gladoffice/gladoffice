@@ -14,7 +14,7 @@ const run = (input: InputOptions['input']) => {
 
 describe('self-contained workers', () => {
   it('a stage runtime inlines its dynamic imports; another worker keeps its chunks', () => {
-    for (const kind of ['strip', 'road', 'model', 'canvas'])
+    for (const kind of ['strip', 'road', 'model', 'space', 'space-3d', 'canvas', 'layers'])
       expect(
         run(`/repo/packages/artboard/src/stage/site/${kind}.ts?worker_file&type=module`),
       ).toEqual({

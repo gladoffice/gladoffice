@@ -7,7 +7,7 @@ import { mountModelLayer } from './layer'
 import { poseAt, stopPoses } from './motion'
 import { poseKey } from './pose'
 import { stagePoster } from './poster'
-import { standingLayers } from '../layers/place'
+import { layersPart } from '../layers/hook'
 import type { Track } from '../track'
 
 /** a transparent 1 × 1 PNG */
@@ -44,10 +44,11 @@ export const kind: StageKindModule = {
   mount: mountModelLayer,
   async still(stage, track, t) {
     const model = stage as ModelStage
-    const placed = standingLayers(model, track)
-    if (!placed.length) return objectStill(model, track, t)
-    const { withStandingLayers } = await import('../layers/canvas2d')
-    return withStandingLayers(placed, await objectStill(model, track, t), track)
+    // the layers' code is there only for a stage with layers (12.3, the hook)
+    const part = layersPart()
+    const placed = part ? part.standingLayers(model, track) : []
+    if (!part || !placed.length) return objectStill(model, track, t)
+    return part.withStandingLayers(placed, await objectStill(model, track, t), track)
   },
   planes(track, t): PlaneShot[] {
     // a jump cross-fades the leaving slide into the arriving one (11.1)
