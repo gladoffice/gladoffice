@@ -52,13 +52,13 @@ describe('sound ops', () => {
     const clips = Object.values(read.video.audio).flat()
     expect(clips.find((c) => c.id === 'm')!.duck).toEqual({ amount: 10, attack: 150, release: 400 })
     expect(clips.find((c) => c.id === 'c')!.rate).toBe(1.06)
-    // null turns them off
-    const off = apply(doc, [
+    // null restores the default dip and playback speed
+    const reset = apply(doc, [
       { op: 'setAudioClip', id: 'm', duck: null },
       { op: 'setAudioClip', id: 'c', rate: null },
     ])
-    expect(off.audio!.find((c) => c.id === 'm')!.duck).toBeUndefined()
-    expect(off.audio!.find((c) => c.id === 'c')!.rate).toBeUndefined()
+    expect(reset.audio!.find((c) => c.id === 'm')!.duck).toBeUndefined()
+    expect(reset.audio!.find((c) => c.id === 'c')!.rate).toBeUndefined()
     // only a music clip ducks; rates and amounts in range
     expect(refused(doc, { op: 'setAudioClip', id: 'v', duck: {} })).toMatch(/only a music clip/)
     expect(refused(doc, { op: 'addAudioClip', sound: 'chime', duck: {} })).toMatch(

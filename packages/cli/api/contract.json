@@ -2783,6 +2783,10 @@
                 "type": "object"
               },
               {
+                "const": false,
+                "type": "boolean"
+              },
+              {
                 "type": "null"
               }
             ]
@@ -5228,6 +5232,10 @@
                 "type": "object"
               },
               {
+                "const": false,
+                "type": "boolean"
+              },
+              {
                 "type": "null"
               }
             ]
@@ -7395,6 +7403,9 @@
       },
       "setStage": {
         "fields": {
+          "backdrop": {
+            "type": "string"
+          },
           "card": {
             "anyOf": [
               {
@@ -7580,7 +7591,8 @@
                   "model",
                   "road",
                   "space",
-                  "canvas"
+                  "canvas",
+                  "fixed"
                 ],
                 "type": "string"
               },
@@ -7786,6 +7798,55 @@
             "minimum": -3600,
             "type": "number",
             "unit": "degrees"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "properties": {
+                  "color": {
+                    "type": "string"
+                  },
+                  "fill": {
+                    "type": "string"
+                  },
+                  "height": {
+                    "maximum": 1000000,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "opacity": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "rotation": {
+                    "maximum": 3600,
+                    "minimum": -3600,
+                    "type": "number"
+                  },
+                  "width": {
+                    "maximum": 1000000,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "x": {
+                    "maximum": 1000000,
+                    "minimum": -1000000,
+                    "type": "number"
+                  },
+                  "y": {
+                    "maximum": 1000000,
+                    "minimum": -1000000,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "px"
           },
           "stop": {
             "type": "string"

@@ -121,11 +121,9 @@ test("an audio clip's Speed and Duck under voice", async ({ page }) => {
   await expect(speed).toHaveCSS('cursor', 'pointer')
   await speed.selectOption('2')
   await expect(pop.locator('input[data-clip-rate]')).toHaveValue('2')
-  // Duck under voice: off by default; on shows its numbers with the defaults
+  // Music starts with the default dip.
   const duck = pop.locator('input[data-clip-duck]')
-  await expect(duck).not.toBeChecked()
-  await expect(pop.locator('[data-clip-duck-amount]')).toHaveCount(0)
-  await duck.check()
+  await expect(duck).toBeChecked()
   await expect(pop.locator('[data-clip-duck-amount]')).toHaveValue('12')
   await expect(pop.locator('[data-clip-duck-attack]')).toHaveValue('150')
   await expect(pop.locator('[data-clip-duck-release]')).toHaveValue('400')
@@ -133,11 +131,18 @@ test("an audio clip's Speed and Duck under voice", async ({ page }) => {
   // leaving the field commits it, and Ctrl+Z then reaches the editor, not the field's text
   await pop.locator('[data-clip-duck-amount]').blur()
   await expect(pop.locator('[data-clip-duck-amount]')).toHaveValue('18')
-  // each change one undo step: the amount, then ducking, then the speed
+  await duck.uncheck()
+  await expect(pop.locator('[data-clip-duck-amount]')).toHaveCount(0)
+  await duck.check()
+  await expect(pop.locator('[data-clip-duck-amount]')).toHaveValue('12')
+  // Undo restores off, the custom dip, the default dip, then the original speed.
+  await duck.blur()
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(duck).not.toBeChecked()
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(pop.locator('[data-clip-duck-amount]')).toHaveValue('18')
   await page.keyboard.press('ControlOrMeta+z')
   await expect(pop.locator('[data-clip-duck-amount]')).toHaveValue('12')
-  await page.keyboard.press('ControlOrMeta+z')
-  await expect(pop.locator('[data-clip-duck-amount]')).toHaveCount(0)
   await page.keyboard.press('ControlOrMeta+z')
   await expect(speed).toHaveValue('1')
 })

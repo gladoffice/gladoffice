@@ -214,6 +214,13 @@ describe('template JSON Schema', () => {
     expect(sorted(Object.keys(film.bloom.properties))).toEqual(sorted(BLOOM_KEYS))
   })
 
+  it('a template music clip can opt out of ducking', () => {
+    const validate = new Ajv2020({ strict: true }).compile(defs.audioClip)
+    const clip = { id: 'm', track: 'music', src: 'chime', name: 'Music', start: 0, duration: 500 }
+    expect(validate({ ...clip, duck: false })).toBe(true)
+    expect(validate({ ...clip, duck: true })).toBe(false)
+  })
+
   it('every template in the catalogue passes the schema', () => {
     const validate = new Ajv2020({ strict: true, allowUnionTypes: true }).compile(schema)
     const dir = join(here, '..', 'templates')

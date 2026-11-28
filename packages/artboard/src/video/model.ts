@@ -236,17 +236,17 @@ export function fitTempo<C extends AudioClip>(clip: C): C {
 export const validRate = (v: unknown): v is number => finite(v) && v >= RATE_MIN && v <= RATE_MAX
 
 /**
- * `clip` with its mix fields fitted (docs/spec/video.md, 4): a music clip's `duck` in range
- * (on another lane dropped), a `rate` in range and not 1 (else dropped)
+ * A music clip keeps a duck opt-out or fitted numbers. Other lanes drop duck.
+ * A rate in range other than 1 is kept (docs/spec/video.md, 4).
  */
 export function fitMix<C extends AudioClip>(clip: C): C {
-  // a key set to undefined (an editor patch turning it off) is removed too
+  // A patch with an undefined mix field restores its default.
   if (!('duck' in clip) && !('rate' in clip)) return clip
   const { duck, rate, ...rest } = clip
-  const fitted = clip.track === 'music' ? fitDuck(duck) : undefined
+  const fitted = duck === false ? false : fitDuck(duck)
   return {
     ...rest,
-    ...(fitted ? { duck: fitted } : {}),
+    ...(clip.track === 'music' && fitted !== undefined ? { duck: fitted } : {}),
     ...(validRate(rate) && rate !== 1 ? { rate } : {}),
   } as C
 }
@@ -507,4 +507,10 @@ export function fitDuck(v: unknown): AudioDuck | undefined {
     attack: Math.round(clampTo(o.attack, DUCK_ATTACK)),
     release: Math.round(clampTo(o.release, DUCK_RELEASE)),
   }
+}
+
+/** The dip a music clip uses during playback and export. */
+export function duckOf(v: unknown): AudioDuck | undefined {
+  if (v === false) return undefined
+  return fitDuck(v) ?? { amount: DUCK_AMOUNT[2], attack: DUCK_ATTACK[2], release: DUCK_RELEASE[2] }
 }

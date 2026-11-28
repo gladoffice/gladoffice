@@ -3,8 +3,8 @@
   import { tick } from 'svelte'
   import { AudioLines, Mic, Music, Plus, Repeat, Trash2 } from 'lucide'
   import { t } from '../../i18n'
-  import type { AudioClip } from '../../types'
-  import { DUCK_AMOUNT, DUCK_ATTACK, DUCK_RELEASE, fitDuck } from '../../video/model'
+  import type { AudioClip, AudioDuck } from '../../types'
+  import { DUCK_AMOUNT, DUCK_ATTACK, DUCK_RELEASE, duckOf, fitDuck } from '../../video/model'
   import { removeAudioClips, setAudioClip, setAudioClips } from '../../video/ops'
   import { snapBar, snapTime } from '../../video/retime'
   import { clipStack, type AudioLane } from '../../video/rows'
@@ -246,10 +246,10 @@
   const seconds = (ms: number | undefined) => Math.round((ms ?? 0) / 100) / 10
 
   /** a Music clip's duck with one field changed, fitted to its range (video.md, 4, Ducking) */
-  function setDuck(clip: AudioClip, key: 'amount' | 'attack' | 'release', value: string) {
+  function setDuck(id: string, current: AudioDuck, key: keyof AudioDuck, value: string) {
     const n = Number(value)
-    if (!clip.duck || value.trim() === '' || !Number.isFinite(n)) return
-    setAudioClip(clip.id, { duck: fitDuck({ ...clip.duck, [key]: n }) })
+    if (value.trim() === '' || !Number.isFinite(n)) return
+    setAudioClip(id, { duck: fitDuck({ ...current, [key]: n }) })
   }
   /**
    * the popover opens below its clip when the tracks above it have no room for it (a phone's
@@ -426,21 +426,22 @@
                 <Icon icon={Trash2} size={13} />
               </button>
               {#if clip.track === 'music'}
+                {@const duck = duckOf(clip.duck)}
                 <!-- ducking under the voice: a row of its own (video.md, 4, Ducking) -->
                 <div class="pop-duck">
                   <label class="check pop-field">
                     <input
                       type="checkbox"
-                      checked={!!clip.duck}
+                      checked={clip.duck !== false}
                       data-clip-duck
                       onchange={(e) =>
                         setAudioClip(clip.id, {
-                          duck: e.currentTarget.checked ? fitDuck({}) : undefined,
+                          duck: e.currentTarget.checked ? undefined : false,
                         })}
                     />
                     <span>{t('Duck under voice')}</span>
                   </label>
-                  {#if clip.duck}
+                  {#if duck}
                     {#each DUCK_FIELDS as f (f.key)}
                       <label class="pop-field">
                         <span class="pop-label">{t(f.label)}</span>
@@ -449,10 +450,10 @@
                           min={f.range[0]}
                           max={f.range[1]}
                           step={f.key === 'amount' ? 1 : 10}
-                          value={clip.duck[f.key]}
+                          value={duck[f.key]}
                           class="duck artboard-number"
                           {...{ [`data-clip-duck-${f.key}`]: '' }}
-                          onchange={(e) => setDuck(clip, f.key, e.currentTarget.value)}
+                          onchange={(e) => setDuck(clip.id, duck, f.key, e.currentTarget.value)}
                         />
                       </label>
                     {/each}

@@ -119,16 +119,15 @@ describe('preview audio', () => {
           src: 'pop',
           start: 0,
           duration: 5000,
-          duck: { amount: 12, attack: 100, release: 400 },
         }),
         clip({ id: 'v', src: 'chime', track: 'voice', start: 2000, duration: 1000, rate: 2 }),
       ],
       0,
     )
-    // the music dips from 1.9 s to 2 s and is back at 3.4 s (on the context's clock, from 10 s)
+    // the music dips from 1.85 s to 2 s and is back at 3.4 s (on the context's clock, from 10 s)
     const low = 10 ** (-12 / 20)
     expect(ramps.filter(([, at]) => at > 10)).toEqual([
-      [1, 11.9],
+      [1, 11.85],
       [low, 12],
       [low, 13],
       [1, 13.4],

@@ -90,7 +90,15 @@ describe('video ops', () => {
       { op: 'setElementTime', id: 'box', start: 500, end: 3500 },
       { op: 'retimeAnimation', id: 'title', index: 0, start: 1800, duration: 700 },
       { op: 'addAudioClip', sound: 'chime', start: 1000, id: 's1' },
-      { op: 'addAudioClip', piece: 'calm-sea', loop: true, start: 2000, id: 'm2', volume: 0.4 },
+      {
+        op: 'addAudioClip',
+        piece: 'calm-sea',
+        loop: true,
+        start: 2000,
+        id: 'm2',
+        volume: 0.4,
+        duck: false,
+      },
       { op: 'setAudioClip', id: 'm1', start: 500, fadeOut: 1000 },
       { op: 'removeAudioClip', id: 's1' },
       { op: 'addPage', after: 1 },
@@ -118,6 +126,7 @@ describe('video ops', () => {
       start: 2000,
       loop: true,
       volume: 0.4,
+      duck: false,
       // a loop fills the video from its start (4 + 6 s when it was added)
       duration: 8000,
     })
@@ -126,6 +135,49 @@ describe('video ops', () => {
     expect(value(await agent.undoRun({ runId: 'r' }))).toBe('undone')
     expect(editor.doc).toBe(before)
     agent.dispose()
+  })
+
+  it('setAudioClip duck false turns ducking off and duck null returns to the default', () => {
+    const off = applyDesignOps(video(), [{ op: 'setAudioClip', id: 'm1', duck: false }])
+    if ('failure' in off) throw new Error(off.failure.error)
+    expect(off.doc.audio![0]!.duck).toBe(false)
+    const reset = applyDesignOps(off.doc, [{ op: 'setAudioClip', id: 'm1', duck: null }])
+    if ('failure' in reset) throw new Error(reset.failure.error)
+    expect(reset.doc.audio![0]).not.toHaveProperty('duck')
+
+    const doc = video()
+    doc.audio![0]!.track = 'voice'
+    for (const op of [
+      { op: 'setAudioClip', id: 'm1', duck: false },
+      { op: 'addAudioClip', sound: 'chime', duck: false },
+    ]) {
+      expect(applyDesignOps(doc, [op])).toMatchObject({
+        failure: { error: expect.stringContaining('only a music clip ducks') },
+      })
+    }
+    expect(applyDesignOps(doc, [{ op: 'setAudioClip', id: 'm1', duck: null }])).toHaveProperty(
+      'doc',
+    )
+    for (const lane of ['music', 'sfx']) {
+      const added = applyDesignOps(doc, [{ op: 'addAudioClip', sound: 'chime', lane, duck: null }])
+      if ('failure' in added) throw new Error(added.failure.error)
+      const clip = added.doc.audio!.at(-1)!
+      expect(clip.track).toBe(lane)
+      expect(clip).not.toHaveProperty('duck')
+    }
+  })
+
+  it('design read shows duck false and a custom duck, and says nothing of the default', () => {
+    const doc = video()
+    const bed = doc.audio![0]!
+    const custom = { amount: 7, attack: 50, release: 200 }
+    doc.audio!.push({ ...bed, id: 'off', duck: false }, { ...bed, id: 'custom', duck: custom })
+    const { audio } = describeDesign(doc).video as {
+      audio: { music: { id: string; duck?: unknown }[] }
+    }
+    expect(audio.music.find((c) => c.id === 'm1')).not.toHaveProperty('duck')
+    expect(audio.music.find((c) => c.id === 'off')).toHaveProperty('duck', false)
+    expect(audio.music.find((c) => c.id === 'custom')).toHaveProperty('duck', custom)
   })
 
   it('design read shows scene lengths, element times, motions with absolute starts and audio clips without bytes', () => {

@@ -121,6 +121,33 @@ describe('planAudio', () => {
     )
   })
 
+  it('the export plans a default dip under voice only for music that ducks', () => {
+    const doc = createDocument({ width: 100, height: 100 })
+    doc.kind = 'video'
+    const bed = {
+      id: 'm',
+      track: 'music' as const,
+      src: WAV,
+      name: 'Bed',
+      start: 0,
+      duration: 5000,
+    }
+    doc.audio = [
+      bed,
+      { ...bed, id: 'off', name: 'Off', duck: false },
+      { ...bed, id: 'v', track: 'voice', name: 'Voice', start: 2000, duration: 1000 },
+    ]
+    const sounds = planAudio(doc, planVideo(doc, { pages: [0], perPage: 5000 }))
+    expect(sounds.find((s) => s.name === 'Bed')!.duck).toEqual([
+      [1850, 1],
+      [2000, 10 ** (-12 / 20)],
+      [3000, 10 ** (-12 / 20)],
+      [3400, 1],
+    ])
+    for (const name of ['Off', 'Voice'])
+      expect(sounds.find((s) => s.name === name)).not.toHaveProperty('duck')
+  })
+
   it('a step after a scene ends makes no sound and tracks need the whole document', () => {
     const page: Page = {
       ...createPage(),

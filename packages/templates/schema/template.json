@@ -266,15 +266,20 @@
           "exclusiveMinimum": 0
         },
         "duck": {
-          "description": "a music clip dips while a voice clip plays: dB down, ms down and back (docs/spec/video.md, 4, Ducking)",
-          "type": "object",
-          "required": ["amount", "attack", "release"],
-          "additionalProperties": false,
-          "properties": {
-            "amount": { "type": "number", "minimum": 1, "maximum": 40 },
-            "attack": { "type": "number", "minimum": 0, "maximum": 2000 },
-            "release": { "type": "number", "minimum": 0, "maximum": 2000 }
-          }
+          "description": "Music dips under voice by default. Use false to disable the dip or an object to set the amount in dB and attack and release in ms.",
+          "oneOf": [
+            { "const": false },
+            {
+              "type": "object",
+              "required": ["amount", "attack", "release"],
+              "additionalProperties": false,
+              "properties": {
+                "amount": { "type": "number", "minimum": 1, "maximum": 40 },
+                "attack": { "type": "number", "minimum": 0, "maximum": 2000 },
+                "release": { "type": "number", "minimum": 0, "maximum": 2000 }
+              }
+            }
+          ]
         },
         "rate": {
           "description": "played this many times as fast, the pitch following",

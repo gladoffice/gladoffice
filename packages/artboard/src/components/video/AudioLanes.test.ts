@@ -169,25 +169,23 @@ it("the popover's Speed sets the clip's rate and 1× removes it", async () => {
   view.unmount()
 })
 
-it('Duck under voice turns ducking on with the defaults, edits its numbers and turns it off', async () => {
+it('Duck under voice is on by default, edits its numbers and turns off as duck false and on again', async () => {
   const { view, refresh } = lanes()
   timeline.clip = 'tune'
   flushSync()
   const pop = () => view.container.querySelector<HTMLElement>('[data-clip-popover]')!
-  // off by default: no duck numbers shown, none in the document
-  expect(pop().querySelector('[data-clip-duck-amount]')).toBeNull()
-  const duck = pop().querySelector<HTMLInputElement>('input[data-clip-duck]')!
-  expect(duck.checked).toBe(false)
-  duck.checked = true
-  await fireEvent.change(duck)
-  await refresh()
-  expect(clip()!.duck).toEqual({ amount: 12, attack: 150, release: 400 })
+  const toggle = () => pop().querySelector<HTMLInputElement>('input[data-clip-duck]')!
+  expect(toggle().checked).toBe(true)
+  expect(clip()).not.toHaveProperty('duck')
   const field = (name: string) =>
     pop().querySelector<HTMLInputElement>(`input[data-clip-duck-${name}]`)!
   expect(field('amount').value).toBe('12')
+  expect(field('attack').value).toBe('150')
+  expect(field('release').value).toBe('400')
   field('amount').value = '18'
   await fireEvent.change(field('amount'))
   await refresh()
+  expect(clip()!.duck).toEqual({ amount: 18, attack: 150, release: 400 })
   field('attack').value = '80'
   await fireEvent.change(field('attack'))
   await refresh()
@@ -198,13 +196,23 @@ it('Duck under voice turns ducking on with the defaults, edits its numbers and t
   // out of range: fitted (fitDuck)
   field('amount').value = '99'
   await fireEvent.change(field('amount'))
-  expect(clip()!.duck!.amount).toBe(40)
-  const off = pop().querySelector<HTMLInputElement>('input[data-clip-duck]')!
-  off.checked = false
-  await fireEvent.change(off)
-  expect(clip()!.duck).toBeUndefined()
+  expect(clip()!.duck).toMatchObject({ amount: 40 })
+  toggle().checked = false
+  await fireEvent.change(toggle())
+  await refresh()
+  expect(clip()!.duck).toBe(false)
+  expect(toggle().checked).toBe(false)
+  expect(field('amount')).toBeNull()
+  toggle().checked = true
+  await fireEvent.change(toggle())
+  await refresh()
+  expect(clip()).not.toHaveProperty('duck')
+  expect(toggle().checked).toBe(true)
+  expect(field('amount').value).toBe('12')
+  expect(field('attack').value).toBe('150')
+  expect(field('release').value).toBe('400')
   editor.undo()
-  expect(clip()!.duck!.amount).toBe(40)
+  expect(clip()!.duck).toBe(false)
   view.unmount()
 })
 

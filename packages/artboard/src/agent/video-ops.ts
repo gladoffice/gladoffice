@@ -98,30 +98,36 @@ const clipFields = {
   fadeOut: z.number().min(0).optional().describe('ms'),
   loop: z.boolean().optional(),
   duck: z
-    .object({
-      amount: z
-        .number()
-        .min(DUCK_AMOUNT[0])
-        .max(DUCK_AMOUNT[1])
-        .optional()
-        .describe(`dB down (default ${DUCK_AMOUNT[2]})`),
-      attack: z
-        .number()
-        .min(DUCK_ATTACK[0])
-        .max(DUCK_ATTACK[1])
-        .optional()
-        .describe(`ms it goes down before the voice (default ${DUCK_ATTACK[2]})`),
-      release: z
-        .number()
-        .min(DUCK_RELEASE[0])
-        .max(DUCK_RELEASE[1])
-        .optional()
-        .describe(`ms it comes back after (default ${DUCK_RELEASE[2]})`),
-    })
-    .strict()
-    .nullable()
+    .union([
+      z
+        .object({
+          amount: z
+            .number()
+            .min(DUCK_AMOUNT[0])
+            .max(DUCK_AMOUNT[1])
+            .optional()
+            .describe(`dB down (default ${DUCK_AMOUNT[2]})`),
+          attack: z
+            .number()
+            .min(DUCK_ATTACK[0])
+            .max(DUCK_ATTACK[1])
+            .optional()
+            .describe(`ms it goes down before the voice (default ${DUCK_ATTACK[2]})`),
+          release: z
+            .number()
+            .min(DUCK_RELEASE[0])
+            .max(DUCK_RELEASE[1])
+            .optional()
+            .describe(`ms it comes back after (default ${DUCK_RELEASE[2]})`),
+        })
+        .strict(),
+      z.literal(false),
+      z.null(),
+    ])
     .optional()
-    .describe('a music clip dips under every voice clip ({} for the defaults; null: off)'),
+    .describe(
+      'Music dips under voice by default. An object sets the dip, false turns it off, and null restores the default. On addAudioClip, null is the same as omitting duck.',
+    ),
   rate: z
     .number()
     .min(RATE_MIN)
@@ -184,7 +190,9 @@ const SCHEMAS = {
   setAudioClip: z
     .object({ op: z.literal('setAudioClip'), id: z.string().describe('a clip id'), ...clipFields })
     .strict()
-    .describe('Move, trim, fade, loop or set the volume of an audio clip'),
+    .describe(
+      'Move, trim, fade or loop an audio clip, set its volume or speed, or change how music ducks under voice',
+    ),
   removeAudioClip: z
     .object({ op: z.literal('removeAudioClip'), id: z.string().describe('a clip id') })
     .strict()
@@ -294,7 +302,8 @@ function addAudioClip(
   const rate = op.rate ?? 1
   // a loop sound loops unless the op says otherwise (docs/spec/sound-effects.md, SFX1)
   const loop = op.loop ?? (op.sound !== undefined && sfxInfo(op.sound).loop === true)
-  if (op.duck && laneOf(op) !== 'music')
+  const track = laneOf(op)
+  if (op.duck != null && track !== 'music')
     throw new OpError('only a music clip ducks under the voice')
   // ms on the video's clock the source lasts at its rate
   const playable = known === undefined ? undefined : (known - offset) / rate
@@ -311,7 +320,6 @@ function addAudioClip(
     )
   const rest = Math.max(CLIP_MIN, length - start)
   const duration = op.duration ?? (loop || playable === undefined ? rest : Math.min(playable, rest))
-  const track = laneOf(op)
   // the clip as the timeline's pickers make it (video/clips.ts), then the op's own fields
   const seconds = (known ?? duration) / 1000
   const base = made(
@@ -343,7 +351,7 @@ function addAudioClip(
     fadeIn: op.fadeIn,
     fadeOut: op.fadeOut,
     loop: loop || undefined,
-    ...(op.duck ? { duck: fitDuck(op.duck) } : {}),
+    duck: op.duck === false ? false : fitDuck(op.duck),
     ...(op.rate != null ? { rate: op.rate } : {}),
   })
   doc.audio = addClip(doc, clip).audio
@@ -438,19 +446,14 @@ function applyVideoOp(
       if (patch.start !== undefined)
         inRange(patch.start, 0, Math.max(0, videoLength(doc) - 1), 'start')
       if (patch.duration !== undefined) inRange(patch.duration, CLIP_MIN, VIDEO_MAX, 'duration')
-      if (patch.duck && clip.track !== 'music')
+      if (patch.duck != null && clip.track !== 'music')
         throw new OpError(`clip "${clip.id}" is on the ${clip.track} lane: only a music clip ducks`)
-      // null turns ducking off and the rate back to 1
       const { duck, rate, ...rest } = patch
-      const next = updateClip(doc, clip.id, {
+      doc.audio = updateClip(doc, clip.id, {
         ...rest,
-        ...(duck ? { duck: fitDuck(duck) } : {}),
-        ...(rate != null ? { rate } : {}),
-      }).audio!
-      const i = next.findIndex((c) => c.id === clip.id)
-      if (duck === null) delete next[i]!.duck
-      if (rate === null) delete next[i]!.rate
-      doc.audio = next
+        ...(duck !== undefined ? { duck: duck === false ? false : fitDuck(duck) } : {}),
+        ...(rate !== undefined ? { rate: rate ?? undefined } : {}),
+      }).audio
       return { op: op.op, id: clip.id }
     }
     case 'removeAudioClip': {
@@ -478,7 +481,7 @@ function clipSummary(c: AudioClip) {
     ...(c.fadeIn ? { fadeIn: c.fadeIn } : {}),
     ...(c.fadeOut ? { fadeOut: c.fadeOut } : {}),
     ...(c.loop ? { loop: true } : {}),
-    ...(c.duck ? { duck: c.duck } : {}),
+    ...(c.duck !== undefined ? { duck: c.duck } : {}),
     ...(c.rate !== undefined ? { rate: c.rate } : {}),
     ...(c.piece ? { piece: c.piece } : {}),
     ...(c.bpm !== undefined ? { bpm: c.bpm } : {}),
@@ -575,7 +578,7 @@ const NOTES = [
   'A video: pages are scenes played in order; each lasts its length (default 5000 ms; the video at most 30 minutes). Add, copy, remove and move scenes with addPage, removePage and moveSlide.',
   "Times are ms. An element shows from start to end on its scene's clock (setElementTime); its effects without at count from its start; an effect's at is on the scene's clock, not the element's (guide keyframes).",
   "Triggers: With the page (auto) and loop only; a click step plays as an automatic one. retimeAnimation sets one step's absolute start; addAnimation, setAnimation and setTransition: guide animation.",
-  'Audio lanes music, sfx and voice on the video clock: addAudioClip with sound (built-in), piece (music library) or file (a local audio file, the CLI); setAudioClip; removeAudioClip. Audio bytes never come from you. A music clip under a voice: duck {} (12 dB down while the voice plays). A sound repeated several times: a rate per repeat (0.94, 1.06) so it never sounds like a machine gun. setFilm loudness -14 normalises the export to -14 LUFS with the true peak at most -1 dBTP.',
+  'Audio lanes music, sfx and voice on the video clock: addAudioClip with sound (built-in), piece (music library) or file (a local audio file, the CLI); setAudioClip; removeAudioClip. Audio bytes never come from you. Music dips under voice by default (12 dB, 150 ms attack, 400 ms release). A duck object sets the dip, false turns it off, and setAudioClip with duck null restores the default. A sound repeated several times: a rate per repeat (0.94, 1.06) so it never sounds like a machine gun. setFilm loudness -14 normalises the export to -14 LUFS with the true peak at most -1 dBTP.',
   'Narration: tts speaks text offline (Chinese and English) onto the Voice lane at `at` ms with word-timed captions, replacing the captions under it.',
   'A Music clip of a library piece has the tempo: design read shows video.beats { bpm, beatsPerBar, firstBeat } when one has; beat n is at firstBeat + n × 60000 / bpm ms on the video clock, so place cuts and hits on beats.',
   'design read shows video: { length, scenes: [{ page, start, length, transition, elements: [{ id, start, end, motions: [{ index, effect, trigger, start, duration }] }] }], audio: { music, sfx, voice }, captions? }.',

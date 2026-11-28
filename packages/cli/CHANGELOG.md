@@ -30,6 +30,7 @@
 
 ### Added
 
+- Video music now ducks under voice by default. `duck: false` turns ducking off. `duck: null`, which previously turned it off, restores the default.
 - `design apply` and MCP `design_apply` set element and page roles, section kinds on groups and image alt text. `setPage` edits a page's role and website post metadata, and `design read` and `design_read` show these fields.
 - The Music and Sheets JSON guides list the former op spellings in each renamed entry's `aliases` array.
 - Zotero, EndNote, Mendeley and Citavi citations (docs/spec/docs-citation-fields.md): `docs read --fields` lists each citation once with its whole result, `docs apply` edits keep every citation's field code and the plugin's document properties, and `docs check` gives the new note `plugin_citations` (how many, from which plugins; refresh them in Word).
