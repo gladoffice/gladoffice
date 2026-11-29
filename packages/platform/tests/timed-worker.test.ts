@@ -147,6 +147,24 @@ describe('timed worker', () => {
     }
   })
 
+  it('a worker that loaded before the timed worker took it runs calls at once', async () => {
+    vi.useFakeTimers()
+    try {
+      const handle = vi.fn(never)
+      const loaded = Object.assign(new FakeWorker<number, number>(handle), { loaded: true })
+      await vi.advanceTimersByTimeAsync(1)
+      const worker = createTimedWorker<number, number>({ create: () => loaded, inline: () => 0 })
+
+      const result = worker.run(1, 20).catch((error: unknown) => error)
+      await vi.advanceTimersByTimeAsync(20)
+      expect(handle).toHaveBeenCalledOnce()
+      expect(loaded.terminated).toBe(true)
+      expect(await result).toMatchObject({ name: 'WorkerTimeoutError', ms: 20 })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('a failed warm-up lets the first call start its own worker', async () => {
     const unloaded = workers((n) => n, false)
     const loaded = workers((n) => n * 2)

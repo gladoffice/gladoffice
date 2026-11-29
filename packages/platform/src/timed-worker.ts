@@ -16,6 +16,8 @@
 
 /** What the page needs of a Worker; tests pass a fake. */
 export interface WorkerLike {
+  /** the creator already received the worker's ready message */
+  loaded?: boolean
   onmessage: ((event: MessageEvent) => void) | null
   onerror: ((event: ErrorEvent) => void) | null
   postMessage(message: unknown, transfer?: Transferable[]): void
@@ -81,7 +83,7 @@ interface Pending {
 const LOAD_ALLOWANCE_MS = 60_000
 
 export interface TimedWorkerOptions<Request, Response> {
-  /** a new worker, or null where there is none */
+  /** a new or warmed worker, or null where there is none */
   create(): WorkerLike | null
   /** the same work on this thread */
   inline(request: Request, call: CallContext): Response | Promise<Response>
@@ -165,6 +167,7 @@ export function createTimedWorker<Request, Response>(
       return null
     }
     const own = created
+    ready = own.loaded === true
     own.onmessage = (event: MessageEvent<Reply>) => {
       const reply = event.data
       if ('ready' in reply) {

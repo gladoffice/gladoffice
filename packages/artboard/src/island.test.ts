@@ -16,11 +16,13 @@ vi.mock('@gladoffice/ai-web', async (original) => ({
 }))
 
 const boot = vi.hoisted(() => ({
+  warmGladWorker: vi.fn(),
   warmPptxImport: vi.fn(),
   loadPptx: vi.fn(),
   loadTemplates: vi.fn(),
   mountEditor: vi.fn(),
 }))
+vi.mock('./export/glad-worker', () => ({ warmGladWorker: boot.warmGladWorker }))
 vi.mock('./host/capabilities', async (original) => ({
   ...(await original<object>()),
   pptx: boot.loadPptx,
@@ -53,13 +55,14 @@ it('AI failures in Generate semantic code are told in the UI language, never the
   await expect(askAi(request)).resolves.toBe('<html></html>')
 })
 
-it('mountEditor warms the import worker for a PowerPoint file while the editor boots', async () => {
+it("mountEditor warms the file's worker while the editor boots", async () => {
   const twoMiB = 2 * 1024 * 1024
   boot.loadPptx.mockResolvedValue({ warmPptxImport: boot.warmPptxImport })
-  for (const [name, size, warm] of [
-    ['Deck.PPTM', 100, boot.warmPptxImport],
-    ['Design.glad', 100, undefined],
-    ['Picture.png', twoMiB, undefined],
+  for (const [name, size, mimeType, warm] of [
+    ['Deck.PPTM', 100, '', boot.warmPptxImport],
+    ['Design.GLAD', 100, '', boot.warmGladWorker],
+    ['Composition.glad', 100, 'text/html', undefined],
+    ['Picture.png', twoMiB, 'image/png', undefined],
   ] as const) {
     let finishBoot!: (result: { templateLibrary: object }) => void
     const templates = new Promise<{ templateLibrary: object }>((resolve) => {
@@ -68,7 +71,7 @@ it('mountEditor warms the import worker for a PowerPoint file while the editor b
     boot.loadTemplates.mockReturnValue(templates)
     const context = {
       lang: 'en',
-      file: { id: name, name, bytes: new Uint8Array(size), mimeType: '', lastModified: 0 },
+      file: { id: name, name, bytes: new Uint8Array(size), mimeType, lastModified: 0 },
     } as EditorContext
     const opened = mountEditor({} as HTMLElement, context)
     if (warm) await vi.waitFor(() => expect(warm).toHaveBeenCalledOnce())
@@ -78,6 +81,7 @@ it('mountEditor warms the import worker for a PowerPoint file while the editor b
     expect(boot.mountEditor).toHaveBeenCalledOnce()
     expect(boot.loadPptx).toHaveBeenCalledTimes(warm === boot.warmPptxImport ? 1 : 0)
     expect(boot.warmPptxImport).toHaveBeenCalledTimes(warm === boot.warmPptxImport ? 1 : 0)
+    expect(boot.warmGladWorker).toHaveBeenCalledTimes(warm === boot.warmGladWorker ? 1 : 0)
     vi.clearAllMocks()
   }
 })

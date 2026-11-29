@@ -5,6 +5,7 @@ import { packPackage, unpackPackage } from '@gladoffice/platform/package-folder'
 import {
   serveTimedWorker,
   type ServeHandle,
+  type WorkerLike,
   type WorkerScope,
 } from '@gladoffice/platform/timed-worker'
 import type { CanvasElement } from '../types'
@@ -54,14 +55,15 @@ function stateProxy<T>(value: T): T {
 
 /** Use the worker protocol and clone on both sides of the boundary. */
 function page(handle: ServeHandle<never, unknown>) {
-  const started = vi.fn()
+  const started = vi.fn<(worker: WorkerLike) => void>()
   const posted = vi.fn()
   const transferred = vi.fn()
   vi.stubGlobal('document', {})
   vi.stubGlobal(
     'Worker',
-    class {
+    class implements WorkerLike {
       onmessage: ((event: MessageEvent) => void) | null = null
+      onerror: ((event: ErrorEvent) => void) | null = null
       private readonly scope: WorkerScope = {
         onmessage: null,
         postMessage: (data, transfer) => {
@@ -71,7 +73,7 @@ function page(handle: ServeHandle<never, unknown>) {
         },
       }
       constructor() {
-        started()
+        started(this)
         serveTimedWorker(handle, this.scope)
       }
       postMessage(data: unknown, transfer?: Transferable[]) {
@@ -96,6 +98,46 @@ beforeEach(() => vi.resetModules())
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
+})
+
+it('warmGladWorker starts the .glad worker the next read or write uses', async () => {
+  const { warmGladWorker } = await import('./glad-worker')
+  const { readGlad } = await import('./glad-package')
+  const { started, posted } = page(await gladJob())
+  const bytes = futureFile(true)
+  vi.useFakeTimers()
+  try {
+    warmGladWorker()
+    warmGladWorker()
+    expect(started).toHaveBeenCalledOnce()
+    expect(posted).not.toHaveBeenCalled()
+    await Promise.resolve() // the worker's ready message arrives before the read
+
+    const opened = readGlad(bytes, { ignored: [] })
+    expect(vi.getTimerCount()).toBe(0)
+    await expect(opened).resolves.toMatchObject({ name: 'Future' })
+    expect(started).toHaveBeenCalledOnce()
+    expect(posted).toHaveBeenCalledOnce()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('a .glad worker that fails during warm-up is replaced on the next read', async () => {
+  const { warmGladWorker } = await import('./glad-worker')
+  const { readGlad } = await import('./glad-package')
+  const { started, posted } = page(await gladJob())
+  warmGladWorker()
+  const [warmed] = started.mock.calls[0]!
+  const terminate = vi.spyOn(warmed, 'terminate')
+  warmed.onerror?.(new Event('error', { cancelable: true }) as ErrorEvent)
+  expect(terminate).toHaveBeenCalledOnce()
+
+  await expect(readGlad(futureFile(true), { ignored: [] })).resolves.toMatchObject({
+    name: 'Future',
+  })
+  expect(started).toHaveBeenCalledTimes(2)
+  expect(posted).toHaveBeenCalledOnce()
 })
 
 it('writeGlad in a worker writes the bytes the page wrote', async () => {
