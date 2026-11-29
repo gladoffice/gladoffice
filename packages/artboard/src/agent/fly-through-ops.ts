@@ -234,6 +234,10 @@ const FLY_THROUGH_OP_SCHEMAS = {
       gap: nullable(z.number().min(0)).describe('strip px, road units from the previous stop'),
       duration: nullable(z.number().min(300).max(6000)).describe('ms of the move arriving here'),
       ease: nullable(z.string()).describe('an easing id (glide, settle, …)'),
+      camera: nullable(z.literal(true)).describe('Camera stop without a board. Use null to clear.'),
+      reveal: nullable(z.literal(true)).describe(
+        'Reveal content as the camera approaches. Use null to clear.',
+      ),
       motion: nullable(motion).describe('model: how the pose travels here'),
       pose: nullable(pose).describe("model: the object's pose at this stop"),
       board: nullable(z.union([board, spacePose])).describe(

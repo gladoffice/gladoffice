@@ -1816,7 +1816,8 @@ the editor view, one undo step`.
 
 A per-stop option: `FlyThroughStop.reveal?: true`. With it, that stop's slide content is hidden
 while the camera is far from the stop and fades in as the camera comes to it, driven by the
-camera's place, never by a clock.
+camera's place, never by a clock. The `setFlyThroughStop` op takes `reveal: true`, or
+`reveal: null` to clear it.
 
 - **What reveals:** every element of the slide (a website: of the section) except those that
   stay: by default an element whose `role` is `title` or `heading`, or whose `placeholder` is
@@ -1874,6 +1875,7 @@ camera's place, never by a clock.
 
 `fly-through/*.test.ts` unless named:
 
+- `setFlyThroughStop sets and clears camera and reveal` (`agent/fly-through-ops.test.ts`)
 - `a direct jump goes straight from the leaving stop to the arriving one in at most 2.5 s` (`driver.test.ts`, `play.test.ts`)
 - **The pictures show them too** (owner, 2026-11-28): a slide's still at rest (thumbnails,
   PNG, JPEG, PDF, print, SVG, the presenter's next slide, a non-canvas kind's PowerPoint

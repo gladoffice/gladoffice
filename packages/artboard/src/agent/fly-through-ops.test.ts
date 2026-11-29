@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Reply } from '@gladoffice/platform'
+import type { ArtboardDocument } from '../types'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { glbBounds } from '@gladoffice/scene3d-core/embed'
 import { serializeDoc } from '../export/gladoffice-file'
@@ -763,4 +764,25 @@ it('setFlyThrough sets slides and canvas ops act on the foreground canvas', asyn
   expect(editor.doc.flyThrough?.decorations).toBeUndefined()
   await apply('clear', [{ op: 'setFlyThrough', kind: 'strip', slides: null }])
   expect(editor.doc.flyThrough?.slides).toBeUndefined()
+})
+
+it('setFlyThroughStop sets and clears camera and reveal', () => {
+  const apply = (doc: ArtboardDocument, op: Record<string, unknown>) => {
+    const result = applyDesignOps(doc, [op])
+    if ('failure' in result) throw new Error(result.failure.error)
+    return result.doc
+  }
+  const made = apply(deck(), { op: 'setFlyThrough', kind: 'canvas' })
+  const stop = { op: 'setFlyThroughStop', stop: 's2' }
+  const set = apply(made, { ...stop, camera: true, reveal: true })
+  expect(set.flyThrough?.stops?.s2).toEqual({ camera: true, reveal: true })
+  const cleared = apply(set, { ...stop, camera: null, reveal: null })
+  expect(cleared.flyThrough?.stops?.s2).toEqual({})
+  expect(applyDesignOps(made, [{ ...stop, camera: false, reveal: false }])).toHaveProperty(
+    'failure',
+  )
+
+  const fields = designOpCatalogBody().ops.find((entry) => entry.op === stop.op)?.schema.properties
+  expect(fields).toHaveProperty('camera')
+  expect(fields).toHaveProperty('reveal')
 })
