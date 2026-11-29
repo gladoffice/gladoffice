@@ -700,14 +700,26 @@ per media part during a DOCX open. The cache belongs to the archive being parsed
 at most one result per existing part within the ZIP part limit. Each reference keeps its
 own display size and position.
 
+During progressive open, a tail append schedules another whole-document pagination pass
+only after the mounted prefix has doubled since the last pass. The first available pages
+are paginated while the tail loads. Follow-up passes caused by applying page geometry
+wait for the next eligible pass while the tail is loading. The outstanding pass runs
+as soon as the tail lands and can then follow up immediately to converge.
+
 In `4e810e8cda2b-imagedata_without_rid.docx`, 724 OLE previews refer to 101 media parts.
 Word 2024 (16.0.17932) exported 392 pages in 231 seconds. GladOffice must finish opening and
 paginating the entire file within the fidelity harness's 400-second run.
+The harness uses the per-file deadline for settling and capturing the layout.
+It applies the screenshot styles once per editor frame.
 
 Tests:
 
 - `packages/docx-engine/tests/metafile-render.test.ts`:
   `converts one metafile per part in each document and keeps each preview size`
+- `apps/docs/tests/pagination-controller.test.ts`:
+  `Docs paginates a growing tail when its mounted prefix doubles and when it finishes`
+- `apps/docs/tests/pagination-controller.test.ts`:
+  `Docs defers width follow-ups while the document tail is still streaming`
 
 ## Budgets
 

@@ -306,7 +306,7 @@ async function processFile(row, worker, signal) {
         timeout: 90_000,
       })
       result.ms.open = session.openMs
-      const settle = await waitSettled(session.frame, { signal })
+      const settle = await waitSettled(session.frame, { timeout: TIMEOUT_MS, signal })
       result.settled = settle.settled
       result.ms.settle = settle.ms
       t = Date.now()
