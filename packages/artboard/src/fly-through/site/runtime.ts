@@ -14,6 +14,7 @@ import { scrollT } from '../driver'
 import { playFlyThroughMove } from '../play'
 import { flyThroughTrack, type FlyThroughStopRef, type Track } from '../track'
 import { revealAt } from '../reveal'
+import type { SiteBoards } from './boards'
 
 /** what the export writes into `#gladoffice-fly-through` */
 export interface FlyThroughData {
@@ -276,6 +277,8 @@ export function runSite(
   linked?: ScrollLinked,
   /** a single file's page root holding this fly-through's backdrop and sections */
   root: Document | HTMLElement = doc,
+  /** the road's runtime: its sections laid out as its boards (2.5, `./boards`) */
+  boardsOf?: (sections: readonly HTMLElement[], win: Window) => SiteBoards,
 ) {
   const backdrop = root.querySelector<HTMLElement>('.gladoffice-fly-through-backdrop')
   const sections = data.stops
@@ -284,14 +287,22 @@ export function runSite(
   if (!backdrop || !sections.length) return
   const still = backdrop.querySelector<HTMLImageElement>('img')
   const win = doc.defaultView!
+  // a road's sections are its boards (2.5), unless it keeps them in flow (temporary field)
+  const boards =
+    boardsOf && !(data.flyThrough as { sectionsInFlow?: boolean }).sectionsInFlow
+      ? boardsOf(sections, win)
+      : null
   let tops: number[] = []
+  let ends: number[] = []
   let max = 0
   const measure = () => {
+    boards?.unlay()
     max = doc.documentElement.scrollHeight - win.innerHeight
     tops = spreadTops(
       sections.map((el) => el.getBoundingClientRect().top + win.scrollY),
       max,
     )
+    ends = boards ? boards.ends(tops, max) : tops
   }
   measure()
   const frame = () => ({ width: win.innerWidth, height: win.innerHeight })
@@ -346,14 +357,16 @@ export function runSite(
     queued = false
     if (!layer) {
       reveal?.(0, null)
+      boards?.unlay()
       return cut()
     }
     const scroll = win.scrollY
     if (scroll !== lastScroll) movedAt = performance.now()
     lastScroll = scroll
     const moving = performance.now() - movedAt < 150
-    const t = scrollT(track, scroll, tops)
+    const t = scrollT(track, scroll, tops, ends)
     layer.draw(t, moving)
+    boards?.lay(kind.planes(track, t), scroll)
     reveal?.(t, track)
     // once more after the scroll stops, so the hero stands
     if (moving) request()
@@ -397,10 +410,11 @@ export function startFlyThrough(
   linked?: ScrollLinked,
   name?: FlyThroughRuntime,
   doc: Document = document,
+  boardsOf?: (sections: readonly HTMLElement[], win: Window) => SiteBoards,
 ): void {
   for (const { data, root } of readFlyThroughBlocks(doc)) {
     if (name && flyThroughRuntime(data.flyThrough) !== name) continue
     if (data.host === 'deck') runDeck(kind, data, doc)
-    else runSite(kind, data, doc, linked, root)
+    else runSite(kind, data, doc, linked, root, boardsOf)
   }
 }

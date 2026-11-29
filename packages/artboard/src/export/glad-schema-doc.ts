@@ -260,6 +260,8 @@ export const FLY_THROUGH: Schema = {
         field: object,
         width: { type: 'number', exclusiveMinimum: 0, maximum: 1_000_000 },
         foreground: { enum: ['skis', 'car', null] },
+        // temporary (docs/spec/fly-through.md, 2.5): a website keeps its sections in flow
+        sectionsInFlow: { const: true },
       },
       ['kind', 'theme'],
       true,

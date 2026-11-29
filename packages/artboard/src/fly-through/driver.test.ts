@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import type { FlyThrough } from '../types-fly-through'
-import { JUMP_MAX, jumpWay, moveDuration, moveT } from './driver'
+import { JUMP_MAX, jumpWay, moveDuration, moveT, scrollT } from './driver'
 import { span } from './kind'
 import { jumpTrack, flyThroughTrack } from './track'
 
@@ -78,5 +78,25 @@ describe('jumps (docs/spec/fly-through.md, 11.1)', () => {
     expect(span(view, 3)).toEqual({ a: 0, b: 3, u: 1 })
     expect(span(jumpTrack(track, 3, 0), 2)).toEqual({ a: 0, b: 3, u: 2 / 3 })
     expect(span(track, 1.5)).toEqual({ a: 1, b: 2, u: 0.5 })
+  })
+})
+
+describe('the website scroll (docs/spec/fly-through.md, 2.5)', () => {
+  it('scrollT rests at a stop until its rest ends', () => {
+    const track = flyThroughTrack(
+      { kind: 'road', theme: 'neon', stops: { b: linear(800), c: linear(800) } } as FlyThrough,
+      refs('a', 'b', 'c'),
+      frame,
+    )
+    const tops = [0, 1000, 2000]
+    // without rest ends the move fills the segment, as before
+    expect(scrollT(track, 500, tops)).toBeCloseTo(0.5)
+    // stop 0 rests until 600 (a section 400 px taller than the viewport): the move is 600..1000
+    const ends = [600, 1000, 2000]
+    expect(scrollT(track, 300, tops, ends)).toBe(0)
+    expect(scrollT(track, 600, tops, ends)).toBe(0)
+    expect(scrollT(track, 800, tops, ends)).toBeCloseTo(0.5)
+    expect(scrollT(track, 1000, tops, ends)).toBe(1)
+    expect(scrollT(track, 1500, tops, ends)).toBeCloseTo(1.5)
   })
 })

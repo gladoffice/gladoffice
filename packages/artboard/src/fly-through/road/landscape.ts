@@ -49,8 +49,8 @@ export interface Landscape {
   }
   /** rows of trackside props */
   props?: PropRow[]
-  /** every billboard on two posts down to the ground (a gantry), its face a screen seen from afar */
-  posts?: { color: string; face?: string }
+  /** every billboard on two posts down to the ground (a gantry); the board itself is the slide or section */
+  posts?: { color: string }
   /** start lights on the first billboard: red before the move, green from it */
   start?: boolean
   /** a chequered banner on the last billboard and a stripe across the course under it */
@@ -432,8 +432,7 @@ export function paintLandscape(
     }))
       items.push({ z: p.z, draw: () => drawProp(v, p) })
   boards.forEach((b, i) => {
-    if (l.posts)
-      items.push({ z: b.z - 1, draw: () => drawPosts(v, b, l.posts!.color, l.posts!.face) })
+    if (l.posts) items.push({ z: b.z - 1, draw: () => drawPosts(v, b, l.posts!.color) })
     if (l.start && i === 0) items.push({ z: b.z + 3, draw: () => drawStartLights(v, b, t) })
     if (l.finish && i === boards.length - 1 && i > 0)
       items.push({ z: b.z + 3, draw: () => drawFinish(v, b, half) })

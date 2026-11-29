@@ -130,6 +130,12 @@ export interface RoadFlyThrough extends FlyThroughBase {
   width?: number
   /** a landscape theme's first-person view (3.3, Landscapes); absent: none; null: none */
   foreground?: 'skis' | 'car' | null
+  /**
+   * TEMPORARY (coordinator, 2026-11-29; docs/spec/fly-through.md, 2.5): a website keeps its
+   * sections in flow over the moving road instead of laying them out as its boards. Only
+   * Brakefield Push House sets it, until a planned backdrop option replaces this field.
+   */
+  sectionsInFlow?: true
 }
 
 /** a 3D world of boards, objects and an environment (docs/spec/fly-through.md, 9) */

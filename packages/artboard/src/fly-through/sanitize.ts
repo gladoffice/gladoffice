@@ -278,6 +278,7 @@ export function sanitizeFlyThrough(
           foreground === 'skis' || foreground === 'car' || foreground === null
             ? foreground
             : undefined,
+        sectionsInFlow: raw.sectionsInFlow === true ? true : undefined,
       })
     }
     case 'space':
