@@ -699,28 +699,40 @@ The fixes above add about 6 KB Brotli to Docs' first open. To stay inside its bu
 preview's SVG drawing (`chart-svg.ts`, `chart-axes.ts`, `chart-plots.ts` in docs-core's
 protected-render) no longer loads with the opening: a chart block renders its frame, title,
 data grid and a canvas of the plot's height at once, and draws the plot when the drawing has
-loaded. The drawing shares one chunk, `docs-print`, with Docs' print and export parts, which
-the opened editor fetches while idle anyway (owner, 2026-11-25; apps/web/config/shared-helpers.ts,
-`docsPrintParts`). No new chunk, no budget raised.
+loaded. The drawing first shared one chunk, `docs-print`, with Docs' print and export parts
+(owner, 2026-11-25); since the bundle regroup (owner, 2026-11-28) it is in `docs-text`, which
+imports no pdf-lib (below; apps/web/config/shared-helpers.ts, `docsTextParts`).
 
-Tests: `apps/web/tests/shared-helpers.test.ts`: `Docs keeps the chart preview drawing with its
-print parts, out of its first open`; the chart render tests wait for the plot
+Tests: `apps/web/tests/shared-helpers.test.ts`: `Docs draws a chart and opens a text file
+without pdf-lib in the chunk`; the chart render tests wait for the plot
 (`apps/docs/tests/chart-edit.test.ts`, `chart-insert.test.ts`, `chart-caption-render.test.ts`).
 
 Round 5 (2026-11-27) added about 0.7 KB more. The plain-text session of Markdown, text and
 HTML files (`apps/docs/src/web/markdown-session.ts`, `text-format-adapter.ts`) now loads only
-when such a file opens, from the same `docs-print` chunk; a Word file's opening never needs
-it. No new chunk, no budget raised.
+when such a file opens, from the same chunk as the chart drawing (now `docs-text`); a Word
+file's opening never needs it. No budget raised.
 
-Tests: `apps/web/tests/shared-helpers.test.ts`: `Docs loads the text-file session with its print
-parts, only for text files`
+Tests: `apps/web/tests/shared-helpers.test.ts`: `Docs loads the text-file session with the chart
+drawing, only for text files`
 
 Batch 39 (2026-11-28) left Docs within 200 B of its cap, where chunk-name hashing alone moves
 it by ±250 B. The Markdown reader and writer and the HTML import (`renderer/markdown-files.ts`,
-`renderer/html-import.ts`) leave the opening for the same `docs-print` chunk: Save As Markdown
+`renderer/html-import.ts`) leave the opening for the same chunk (now `docs-text`): Save As Markdown
 or text, an HTML `w:altChunk` part and the AI's create_document load them on use, and the
 limit codes the opening reports (`FILE_TOO_LARGE`, `FILE_TOO_COMPLEX`) live in
-`markdown-metadata.ts`. No new chunk, no budget raised.
+`markdown-metadata.ts`. No budget raised.
 
 Tests: `apps/web/tests/shared-helpers.test.ts`: `Docs loads the Markdown reader and writer and
-the HTML import with its print parts, on use`
+the HTML import with the chart drawing, on use`
+
+Bundle regroup (owner, 2026-11-28; architecture.md, Chunk grouping rules). One `docs-print`
+chunk made every part of it wait for pdf-lib: its PDF export imports pdf-lib statically, so a
+Word file with a chart, an .md file, Save As Markdown and the HTML export fetched about 208 KiB
+Brotli in 14 files before they could draw or run, unless the idle prefetch had finished. The
+chunk is now two: `docs-print` holds only the PDF export (`web/pdf-export/`, with pdf-lib,
+fetched while idle: `likelyAfterOpen`), and `docs-text` holds the chart drawing, the text-file
+session, the Markdown reader and writer, the HTML import and the HTML export, which import no
+pdf-lib (`likelyAfterOpen` too, so the offline copy holds them). First open unchanged, one
+chunk more. `tools/check-web-build.mjs` fails when pdf-lib enters `docs-text`'s static closure
+(`docsTextErrors`) and when any of these parts or the Navigation pane's session and outline
+enter Docs' first open (`docsOnUse`).

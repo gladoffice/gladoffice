@@ -5,6 +5,7 @@ import {
   dialogShared,
   editorHelpers,
   docsPrintParts,
+  docsTextParts,
   hiddenData,
   latexParser,
   lightfieldEdit,
@@ -59,9 +60,10 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (hiddenData.test(path)) return 'hidden-data'
   // the synthesizer's PRNG with its reverb: no request of its own in Music's opening (config/shared-helpers.ts)
   if (synthPrng.test(path)) return 'reverb'
-  // Docs' print and export parts with the chart preview's drawing (config/shared-helpers.ts)
+  // Docs' PDF export with pdf-lib, and its text parts without (config/shared-helpers.ts)
   if (docsPrintParts.test(path)) return 'docs-print'
-  // the shape gallery and its clip paths: one request for Sheets' opening (config/shared-helpers.ts)
+  if (docsTextParts.test(path)) return 'docs-text'
+  // the shape gallery and its clip paths: one request on use for Sheets and Docs (config/shared-helpers.ts)
   if (uiShapes.test(path)) return 'shapes'
   // the modal contract with its Tab wrap and the in-view attachments (config/shared-helpers.ts)
   if (dialogShared.test(path)) return 'dialog-tab'

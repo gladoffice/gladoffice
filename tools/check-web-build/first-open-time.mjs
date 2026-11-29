@@ -47,6 +47,25 @@ export function manifestGraph(viteManifest) {
   return graph
 }
 
+function visitStaticImports(files, graph, visit) {
+  const pending = [...files]
+  while (pending.length) {
+    const file = pending.pop()
+    if (visit(file)) pending.push(...(graph.get(file)?.imports ?? []))
+  }
+}
+
+/** The files and everything they statically import, including CSS. */
+export function staticClosure(files, graph) {
+  const closure = new Set()
+  visitStaticImports(files, graph, (file) => {
+    if (closure.has(file)) return false
+    closure.add(file)
+    return true
+  })
+  return closure
+}
+
 /**
  * The network levels of an opening, as the browser loads it: level 1 is editor-preload.json;
  * the shell then fetches `batch` all at once (prefetch.ts, downloadEditor: by default the
@@ -62,13 +81,11 @@ export function openingLevels(opening, graph, batch = opening) {
   const imports = (file) => graph.get(file)?.imports ?? []
   // a file and the static imports it brings along, at one level
   const assign = (file, level) => {
-    const pending = [file]
-    while (pending.length) {
-      const next = pending.pop()
-      if (levels.has(next)) continue
+    visitStaticImports([file], graph, (next) => {
+      if (levels.has(next)) return false
       levels.set(next, level)
-      pending.push(...imports(next))
-    }
+      return true
+    })
   }
   const batched = [...new Set(batch)].filter((file) => onPath.has(file))
   for (const file of batched) levels.set(file, 2)

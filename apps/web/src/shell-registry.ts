@@ -650,8 +650,8 @@ export interface KindBuild {
    * its first open's modelled time in ms on the reference profile (quality.md, Budgets,
    * First-open time; `editor-preload.json` → `opening`, the editor's own files after the
    * shell and the editor bootstrap). Set on 2026-11-21 at the batch36 build's value plus
-   * 3 %, rounded down to 10 ms; a change that pushes an editor over is trimmed or
-   * deferred, never budgeted in. Unset for a kind no build has measured yet (the 3D editor,
+   * 3 %, rounded down to 10 ms, and lowered (never raised) the same way on 2026-11-28 (bundle
+   * regroup: Docs, Slides, Design, Audio); an editor over is trimmed or deferred, never budgeted in. Unset for a kind no build has measured yet (the 3D editor,
    * off in every Alpha build): its first build with it on fails until it is set.
    */
   firstOpenMs?: number
@@ -720,10 +720,17 @@ const pptxWorkers: WorkerOnUseRule[] = [
 const artboardOnUse: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/ChartDataDialog|panels\/(?:(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|MyTemplates)|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/artboard\/src\/annotate\/AnnotateBar\.svelte$/,
-    why: 'the dialogs, the show, the sorter and outline views, the side panels but Templates, the bars of a mode and the colour picker',
+      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/ChartDataDialog|panels\/(?:(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|MyTemplates)|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/artboard\/src\/annotate\/AnnotateBar\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
+    why: 'the dialogs, the show, the sorter and outline views, the side panels but Templates, the bars of a mode, the colour picker and the wheel pager',
   },
 ]
+
+// Design's website parts (`onUseAfterOpen`): the idle on-use fetch and the offline copy
+const websiteOnUse: AfterOpenRule = {
+  module:
+    /\/packages\/artboard\/src\/components\/(?:panels\/(?:StandardPagesBlock|GeneratedBadge|SiteAddMenu)|dialogs\/PostDetailsDialog)\.svelte$/,
+  why: "a website's Standard pages block, Auto-generated mark, add menu and Post details",
+}
 
 /** the lazy parts that write an exported PDF (`likelyAfterOpen`) */
 const pdfOutput: AfterOpenRule[] = [
@@ -736,11 +743,12 @@ export const kindBuild = {
   docs: {
     source: '/apps/docs/src/web/index.ts',
     mount: 'island',
-    firstOpenMs: 5570,
+    firstOpenMs: 5560,
     likelyAfterOpen: [
       {
-        module: /\/apps\/docs\/src\/web\/pdf-export\//,
-        why: 'Print and Export as PDF (File menu)',
+        module:
+          /\/apps\/docs\/src\/web\/pdf-export\/|\/packages\/docs-core\/src\/editor\/protected-render\/chart-svg\.ts$|\/apps\/docs\/src\/renderer\/html-export\.ts$/,
+        why: 'Print and Export as PDF (`docs-print`); the chart drawing, text files, Save As Markdown and HTML export (`docs-text`)',
       },
       {
         module: /\/packages\/pdf-text\/src\/subset\.ts$/,
@@ -812,7 +820,7 @@ export const kindBuild = {
   slides: {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
-    firstOpenMs: 8440,
+    firstOpenMs: 6970,
     likelyAfterOpen: [
       {
         module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
@@ -841,7 +849,7 @@ export const kindBuild = {
   design: {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
-    firstOpenMs: 8440,
+    firstOpenMs: 6970,
     likelyAfterOpen: [
       {
         module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
@@ -849,7 +857,7 @@ export const kindBuild = {
       },
       ...pdfOutput,
     ],
-    onUseAfterOpen: artboardOnUse,
+    onUseAfterOpen: [...artboardOnUse, websiteOnUse],
     workersOnUse: pptxWorkers,
   },
   // Code & Text saves plain text, which needs nothing more
@@ -888,8 +896,8 @@ export const kindBuild = {
   audio: {
     source: '/apps/audio/src/index.ts',
     mount: 'page',
-    // 860 -> 865 ms: command search (button, key handler, command ids; owner-allowed 2026-11-20)
-    firstOpenMs: 865,
+    // 865 -> 810 ms: bundle regroup, lower-only re-set (measured 796 ms + 3 %, 2026-11-28)
+    firstOpenMs: 810,
     ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,
     firstOpenBrotli: 150 * 1024,
   },

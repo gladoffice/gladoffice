@@ -2,6 +2,7 @@
 // The module graph rules of quality.md (Budgets) and the patterns and budgets they share, split out of
 // tools/check-web-build.mjs.
 import { kindBuild } from '../../apps/web/src/shell-registry.ts'
+import { manifestGraph, staticClosure } from './first-open-time.mjs'
 
 const banned =
   /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|[/\\]src[/\\](?:main|preload)[/\\]|__vite-browser-external|node:/
@@ -51,13 +52,52 @@ export function slidesCssErrors(preload, sizeOf) {
     : []
 }
 
-/**
- * What Docs loads on use, never at its opening (editors.md, Docs, First open; quality.md,
- * Budgets): the picture decoders, the ribbon tabs but Home, the dialogs, the side panels,
- * React, the Markdown parser of a paste, the pptx writer and the language detector of the exports.
- */
-const docsOnUse =
-  /packages\/docx-engine\/src\/(?:metafile|tiff)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\/|apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab|Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel)\.svelte$|node_modules\/(?:react|marked)\/|packages\/pptx-engine\/src\/generate\.ts$|packages\/(?:templates\/scripts|artboard\/src\/template-rules)\/detect-lang\.mjs$/
+// Docs loads picture decoders, extra ribbon tabs, dialogs, side panels, navigation, text-file
+// and chart parts, React, the paste parser, the PPTX writer and the export language detector on use.
+const docsOnUse = new RegExp(
+  [
+    /packages\/docx-engine\/src\/(?:metafile|tiff)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\//,
+    /apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab)\.svelte$/,
+    /apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog)\.svelte$/,
+    /apps\/docs\/src\/web-svelte\/(?:PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel)\.svelte$/,
+    /apps\/docs\/src\/renderer\/(?:navigation-session|markdown-files|html-import|html-export)\.ts$/,
+    /apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)\.ts$/,
+    /packages\/docs-core\/src\/editor\/(?:nav-outline|protected-render\/chart-(?:svg|axes|plots))\.ts$/,
+    /node_modules\/(?:react|marked)\/|packages\/pptx-engine\/src\/generate\.ts$|packages\/(?:templates\/scripts|artboard\/src\/template-rules)\/detect-lang\.mjs$/,
+  ]
+    .map((pattern) => pattern.source)
+    .join('|'),
+)
+
+/** The chunks containing a module whose path matches the pattern. */
+export function chunksWithModule(report, pattern) {
+  return Object.entries(report.modules).flatMap(([file, ids]) =>
+    ids.some((id) => {
+      const path = id.replaceAll('\\', '/').split('?')[0]
+      // Give repository-relative paths the same root boundary as absolute paths.
+      return pattern.test(path) || (!path.startsWith('/') && pattern.test(`/${path}`))
+    })
+      ? [file]
+      : [],
+  )
+}
+
+/** Opening text files and drawing charts must leave PDF dependencies on use. */
+export function docsTextErrors(report, viteManifest) {
+  const text =
+    /\/apps\/docs\/src\/web\/markdown-session\.ts$|\/packages\/docs-core\/src\/editor\/protected-render\/chart-svg\.ts$/
+  const pdf = /(?:^|\/)(?:node_modules\/pdf-lib|apps\/docs\/src\/web\/pdf-export)\//
+  const graph = manifestGraph(viteManifest)
+  const errors = []
+  for (const file of chunksWithModule(report, text))
+    for (const dependency of staticClosure([file], graph))
+      for (const id of report.modules[dependency] ?? [])
+        if (pdf.test(id.replaceAll('\\', '/')))
+          errors.push(
+            `Docs' text and chart chunk ${file} statically loads ${id}; pdf-lib loads only with the PDF export.`,
+          )
+  return errors
+}
 
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
 const docsOtherLanguage =
