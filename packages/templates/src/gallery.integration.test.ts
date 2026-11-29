@@ -217,10 +217,12 @@ describe('TemplateGallery on the real catalog', () => {
         'website-chair-in-the-round-g35379',
       ],
       road: [
+        'presentation-the-apricot-loop-canvas-g35374c',
         'presentation-the-apricot-loop-g35374',
         'presentation-the-foley-room-g35375',
         'website-spindle-skate-hall-g35376',
       ],
+      'canvas-foreground': ['presentation-the-apricot-loop-canvas-g35374c'],
     }
     for (const [kind, ids] of Object.entries(first))
       expect(kinds[kind]).toEqual(expect.arrayContaining(ids))
@@ -233,6 +235,7 @@ describe('TemplateGallery on the real catalog', () => {
       model: '3D object',
       road: 'Depth road',
       canvas: '2D canvas',
+      'canvas-foreground': 'Slides on a 2D canvas',
       space: '3D space',
       fixed: 'Fixed camera',
     }
