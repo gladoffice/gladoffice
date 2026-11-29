@@ -891,6 +891,14 @@ canvas from the current section to the next one. App screens have no fly-through
   KTX2): inlined, they compile WebAssembly and resolve files against the module's address at
   load, which a presented page's policy (no `wasm-unsafe-eval`) and its `blob:` script refuse;
   `flyThroughRuntimeChecks` fails on them.
+  **The CLI writes the same files** (`convert --to html` and the MCP `convert`; conversions.md,
+  Headless exports). The export runs on the CLI's design page in a local browser, where `?worker&url`
+  has no app origin to point at: `design-page.mjs` gives each runtime entry an address under the
+  page's own origin (`/runtimes/<name>.js`) and the CLI answers it from `dist/site-runtimes/<name>.js`
+  of the package, which `build.mjs` writes with esbuild (one self-contained ES module per entry, the
+  worker pipeline's target; a checkout bundles the one asked for in memory), so a deck or website
+  exported from the CLI carries the same `js/fly-through-<kind>.js` within the same budgets. An
+  address nobody answers never turns into an empty file: the export fails.
   A deck's runtime (`fly-through/site/runtime.ts`) listens to the deck runtime's `gladoffice:slide`
   event (`{ from, to, how, hold(promise) }`, sent on every slide change; the slide's builds
   wait for the promises held): it plays the move with `playFlyThroughMove`, laying the exported
@@ -1093,6 +1101,7 @@ Exports and ops:
 - `a deck with a fly-through exports to pptx with each stop's still as the slide background and its transition`
 - `a model fly-through exports a 3D model on every slide with Morph`
 - `the HTML export writes the fly-through runtime for its kind only and stills behind every slide`
+- `convert glad→html writes each fly-through kind's runtime as the real script, not the export page` (`packages/cli/tests/design-site-runtimes.test.ts`; the built package carries them: `tests/dist.test.ts`)
 - `a deck with a fly-through exports video whose frames between two slides show the move` (`export/video/fly-through.test.ts`)
 - `an exported deck paints each slide's fill under the live fly-through` (`fly-through/site/runtime.test.ts`)
 - `a strip's parallax layers and ground follow the scroll by CSS where the browser has scroll timelines` (`fly-through/site/scroll-css.test.ts`)

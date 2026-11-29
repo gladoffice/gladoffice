@@ -31,8 +31,11 @@ export interface PageFile {
   bytes: Uint8Array
 }
 
-/** a local file a secure page asks for by its path (`/hosted/inter/faces.json`), or nothing */
-export type PageFiles = (path: string) => PageFile | undefined
+/**
+ * a local file a secure page asks for by its path (`/hosted/inter/faces.json`), or nothing;
+ * one that has to be made first (`/runtimes/strip.js` in a checkout) answers in a promise
+ */
+export type PageFiles = (path: string) => PageFile | undefined | Promise<PageFile | undefined>
 
 const FILE_TYPES: Record<string, string> = {
   '.js': 'text/javascript',
@@ -231,18 +234,22 @@ export class DiagramBrowser {
         : url.startsWith(SECURE_PAGE)
           ? this.files?.(decodeURIComponent(new URL(url).pathname))
           : undefined
-    if (file)
-      void this.send(
-        'Fetch.fulfillRequest',
-        {
-          requestId,
-          responseCode: 200,
-          responseHeaders: [{ name: 'Content-Type', value: file.type }],
-          body: Buffer.from(file.bytes).toString('base64'),
-        },
-        true,
+    void Promise.resolve(file)
+      .catch(() => undefined)
+      .then((found) =>
+        found
+          ? this.send(
+              'Fetch.fulfillRequest',
+              {
+                requestId,
+                responseCode: 200,
+                responseHeaders: [{ name: 'Content-Type', value: found.type }],
+                body: Buffer.from(found.bytes).toString('base64'),
+              },
+              true,
+            )
+          : this.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }, true),
       )
-    else void this.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }, true)
   }
 
   /** The top-left `width` × `height` CSS px of the page as a PNG, `scale` device px a CSS px. */
