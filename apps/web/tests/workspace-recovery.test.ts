@@ -86,6 +86,25 @@ let duringWrite: (() => void) | undefined
 let workspace: typeof import('../src/lib/workspace.svelte')
 /** every shell this file loaded: the tabs one of them left open are closed after its test */
 const loaded: (typeof import('../src/lib/workspace.svelte'))[] = []
+/**
+ * The timers the shells set (the session is saved 250 ms after a tab changes, a recovery copy
+ * 3 s after input rests). A page's timers die with the page, so a reload and the end of a
+ * test end them here: a shell an earlier test left behind must not write its session or its
+ * recovery copy into the storage of the test that runs 250 ms later.
+ */
+let shellTimers = new Set<ReturnType<typeof setTimeout>>()
+let clearShellTimer: typeof clearTimeout = clearTimeout
+function endShellTimers() {
+  for (const timer of shellTimers) clearShellTimer(timer)
+  shellTimers.clear()
+}
+/** Load a fresh shell, as a reload does: the one that was open is gone, and its timers with it. */
+async function loadShell() {
+  endShellTimers()
+  vi.resetModules()
+  workspace = await import('../src/lib/workspace.svelte')
+  loaded.push(workspace)
+}
 
 /** Mount a tab whose editor serializes whatever `content()` returns. */
 async function mount(
@@ -111,6 +130,14 @@ beforeEach(async () => {
     Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
   )
   vi.stubGlobal('requestAnimationFrame', (run: () => void) => setTimeout(run, 0))
+  const realSetTimeout = globalThis.setTimeout
+  clearShellTimer = globalThis.clearTimeout
+  shellTimers = new Set()
+  vi.stubGlobal('setTimeout', (...args: Parameters<typeof setTimeout>) => {
+    const timer = realSetTimeout(...args)
+    shellTimers.add(timer)
+    return timer
+  })
   storage = new MemoryStorage()
   disk = 'v0'
   duringWrite = undefined
@@ -145,6 +172,9 @@ afterEach(() => {
       tab.closed = true
       clearTimeout(tab.autosaveTimer)
     }
+  // a test that failed between useFakeTimers and useRealTimers must not leave them to the next
+  vi.useRealTimers()
+  endShellTimers()
   vi.unstubAllGlobals()
 })
 
@@ -191,9 +221,7 @@ it('session recovery follows the startup route or saved active tab without navig
     ['report-tab', 'report-tab'],
     ['unknown', 'notes-tab'],
   ] as const) {
-    vi.resetModules()
-    workspace = await import('../src/lib/workspace.svelte')
-    loaded.push(workspace)
+    await loadShell()
     await platform.settings.set('shell.session', {
       tabs: [
         { id: 'report-tab', kind: 'docs', fileId: 'report', title: 'Report.docx', dirty: false },
@@ -267,9 +295,7 @@ it('a successful save removes an older recovery copy so a reload opens the saved
     tabs: [{ id: tab.id, kind: 'docs', fileId: 'report', title: 'Report.docx', dirty: false }],
     active: tab.id,
   })
-  vi.resetModules()
-  workspace = await import('../src/lib/workspace.svelte')
-  loaded.push(workspace)
+  await loadShell()
   await workspace.restoreSession('home')
   const restored = workspace.workspace.tabs[0]!
   expect(text(restored.file)).toBe('v2')
@@ -311,9 +337,7 @@ it.each([
   expect(workspace.workspace.tabs).toEqual([])
   expect(await platform.autosave.get(id)).toBeUndefined()
 
-  vi.resetModules()
-  workspace = await import('../src/lib/workspace.svelte')
-  loaded.push(workspace)
+  await loadShell()
   await workspace.restoreSession('home')
   expect(notified()).not.toContain('recoveryAvailable')
 })
@@ -330,9 +354,7 @@ async function reload(tabs: { id: string; kind: string; fileId: string; dirty: b
     tabs: tabs.map((tab) => ({ ...tab, title: tab.fileId })),
     active: tabs[0]?.id ?? 'home',
   })
-  vi.resetModules()
-  workspace = await import('../src/lib/workspace.svelte')
-  loaded.push(workspace)
+  await loadShell()
   await workspace.restoreSession('home')
 }
 
@@ -484,9 +506,7 @@ it('a declined recovery copy is not restored after a reload', async () => {
   const { createPlatform } = await import('@gladoffice/platform/platform')
   platform = createPlatform({ storage, pickers: () => ({}), confirm: declined })
   f.platform = platform
-  vi.resetModules()
-  workspace = await import('../src/lib/workspace.svelte')
-  loaded.push(workspace)
+  await loadShell()
   await platform.autosave.put(officeFile('report', 'Report.docx', 'declined work'))
   await workspace.openFile((await platform.files.get('report'))!)
   expect(declined).toHaveBeenCalled()
@@ -543,10 +563,8 @@ it('recovery copies no tab claims are offered in one notice, to restore or disca
   // start has no tabs: the session the restored tabs saved is set aside)
   await new Promise((resolve) => setTimeout(resolve, 300))
   await platform.settings.set('shell.session', { tabs: [], active: 'home' })
-  vi.resetModules()
   vi.clearAllMocks()
-  workspace = await import('../src/lib/workspace.svelte')
-  loaded.push(workspace)
+  await loadShell()
   await workspace.restoreSession('home')
   const [, discardAll] = offer()
   await platform.autosave.put(officeFile('b', 'Untitled.md', 'newer'))
@@ -556,10 +574,8 @@ it('recovery copies no tab claims are offered in one notice, to restore or disca
   )
 
   // one copy is named
-  vi.resetModules()
   vi.clearAllMocks()
-  workspace = await import('../src/lib/workspace.svelte')
-  loaded.push(workspace)
+  await loadShell()
   await workspace.restoreSession('home')
   expect(f.notify.mock.calls.map(([m]: unknown[]) => (m as () => string)())).toContain(
     'recoveryAvailable',
@@ -848,9 +864,7 @@ it('an unsaved new document comes back after a crash', async () => {
   // the tab list follows the copy shortly after
   await new Promise((resolve) => setTimeout(resolve, 400))
   // a crash: no unload handler, no last capture; the next start reads what is stored
-  vi.resetModules()
-  workspace = await import('../src/lib/workspace.svelte')
-  loaded.push(workspace)
+  await loadShell()
   await workspace.restoreSession('home')
   const restored = workspace.workspace.tabs[0]!
   expect(restored.kind).toBe('code')
@@ -882,10 +896,8 @@ it('in Safari the restore notices say copies last 7 days unless installed', asyn
   await workspace.autosave(tab)
   await new Promise((resolve) => setTimeout(resolve, 400))
   for (const safari of [false, true]) {
-    vi.resetModules()
     f.notify.mockClear()
-    workspace = await import('../src/lib/workspace.svelte')
-    loaded.push(workspace)
+    await loadShell()
     const { install } = await import('../src/lib/install.svelte')
     install.copiesExpire = safari
     await workspace.restoreSession('home')
