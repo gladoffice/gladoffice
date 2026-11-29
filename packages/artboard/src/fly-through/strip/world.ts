@@ -208,7 +208,8 @@ export function stripScene(flyThrough: StripFlyThrough, track: Track): StripScen
     if (left === undefined) continue
     placeItem(scene, item, left, snap)
   }
-  scene.arcs = jumpArcs(scene.obstacles, heroH)
+  // a swimmer stays on the surface: no jumps (a step still raises the ground)
+  scene.arcs = theme.swim ? [] : jumpArcs(scene.obstacles, heroH)
   scene.ground = groundRuns(scene.obstacles, min, max)
   if (theme.ground.kind === 'tiles') {
     const url = (id: string) => (svgOf(flyThrough, id) ? assetUrl(svgOf(flyThrough, id)!) : '')

@@ -35,6 +35,7 @@ it('the picker lists a new theme by its name', () => {
     ['Swimming pool', 'pool'],
     ['Gymnasium', 'gym'],
     ['Beach', 'beach'],
+    ['Open-water surf', 'surf-sea'],
   ] as const)
     expect((getByRole('option', { name }) as HTMLOptionElement).value).toBe(id)
 })

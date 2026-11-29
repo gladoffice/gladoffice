@@ -66,6 +66,10 @@ export interface StripTheme {
   backdrop?: string
   far?: StripBand
   mid?: StripBand
+  /** the mirrored band in front of the lane and hero */
+  foreground?: StripBand
+  /** the hero swims: it never jumps, so it passes blocks, hazards and gaps on the surface */
+  swim?: true
   /** the background layers' scattered pieces (its preset, 12.4) */
   scatter: StripScatter[]
   /** the lane's pieces on the ground, kept off steps and gaps (the strip's own, 3.1) */
@@ -108,7 +112,9 @@ function sportTheme(data: {
   far: string
   farLift?: number
   mid: string
-  front: string
+  front?: string
+  foreground?: { asset: string; height: number; lift: number; opacity?: number }
+  swim?: true
   lane: string[]
   farPiece?: StripScatter
   ground: Omit<Extract<StripGround, { kind: 'band' }>, 'kind'>
@@ -126,15 +132,23 @@ function sportTheme(data: {
     pit,
     far: { asset: asset(data.far), height: 0.3, lift: data.farLift ?? 0.04, mirror: true },
     mid: { asset: asset(data.mid), height: 0.34, lift: -0.1, mirror: true },
+    ...(data.foreground
+      ? { foreground: { ...data.foreground, asset: asset(data.foreground.asset), mirror: true } }
+      : {}),
+    ...(data.swim ? { swim: true as const } : {}),
     scatter: [
       ...(data.farPiece ? [data.farPiece] : []),
-      {
-        layer: 'front',
-        assets: [asset(data.front)],
-        every: rounded ? 1800 : 1400,
-        height: rounded ? 0.08 : 0.07,
-        lift: [-0.13, -0.11],
-      },
+      ...(data.front
+        ? [
+            {
+              layer: 'front' as const,
+              assets: [asset(data.front)],
+              every: rounded ? 1800 : 1400,
+              height: rounded ? 0.08 : 0.07,
+              lift: [-0.13, -0.11] as [number, number],
+            },
+          ]
+        : []),
     ],
     lane: [{ assets: data.lane.map(asset), every: 1000, height: 0.06, lift: [-0.005, -0.005] }],
     ground: { kind: 'band', ...data.ground },
@@ -643,34 +657,35 @@ export const STRIP_THEMES: StripTheme[] = [
     id: 'pool',
     style: 'rounded-cartoon',
     sky: ['#a9dcee', '#eef8f6'],
-    pit: '#2f9fd2',
+    pit: '#12527f',
     far: 'buildings-aquatic-hall-layer-back',
-    mid: 'buildings-swimming-lanes-layer-mid',
-    front: 'objects-flip-flops',
-    lane: ['objects-kickboard', 'objects-swim-cap', 'objects-flip-flops'],
+    mid: 'buildings-lane-ropes-layer-mid',
+    foreground: {
+      asset: 'nature-pool-surface-layer-front',
+      height: 0.2,
+      lift: -0.14,
+      opacity: 0.5,
+    },
+    swim: true,
+    lane: ['objects-kickboard', 'objects-pull-buoy', 'objects-swim-cap'],
     ground: {
-      fill: '#e4e0d4',
-      edge: '#ffffff',
-      edgeWidth: 0.03,
-      line: '#30414b',
-      deep: '#cdc8b9',
+      fill: '#34a6d8',
+      edge: '#d9f3fb',
+      edgeWidth: 0.012,
+      line: '#1d6e9c',
+      deep: '#2183b8',
       marks: [
-        { at: 0.055, width: 0.003, color: '#d3cfc2' },
-        { at: 0.1, width: 0.003, color: '#d3cfc2' },
+        { at: 0.075, width: 0.01, color: '#1b5f86' },
+        { at: 0.03, width: 0.004, color: '#8fdcf5', dash: [0.07, 0.05] },
       ],
     },
     pieces: {
       coin: ['symbols-water-drop', 'objects-medal', 'symbols-star'],
-      block: ['objects-starting-block', 'objects-float-crate'],
-      hazard: ['objects-wet-floor-sign', 'nature-puddle'],
-      prop: [
-        'objects-lifeguard-chair',
-        'objects-pool-ladder',
-        'objects-diving-board',
-        'objects-trophy',
-      ],
+      block: ['objects-float-crate', 'objects-inflatable-ring'],
+      hazard: ['objects-inflatable-duck', 'objects-inflatable-crocodile'],
+      prop: ['objects-pool-ladder', 'objects-lane-end-wall', 'objects-backstroke-flags'],
     },
-    heroes: choices(['swimmer', 'diver', 'lifeguard'], roundedCast),
+    heroes: ['swimmer-crawl'],
   }),
   sportTheme({
     id: 'gym',
@@ -746,6 +761,43 @@ export const STRIP_THEMES: StripTheme[] = [
     },
     heroes: choices(['beach-volleyball-player', 'surfer', 'beachgoer', 'lifeguard'], roundedCast),
   }),
+  sportTheme({
+    id: 'surf-sea',
+    style: 'rounded-cartoon',
+    sky: ['#6fc8ef', '#eaf6f2'],
+    pit: '#0d5a86',
+    far: 'nature-open-water-horizon-layer-back',
+    farLift: -0.01,
+    mid: 'nature-open-water-swells-layer-mid',
+    foreground: { asset: 'nature-breaking-wave-layer-front', height: 0.17, lift: -0.14 },
+    lane: ['nature-foam-patch', 'nature-kelp-raft', 'objects-bodyboard'],
+    ground: {
+      fill: '#1f9bbf',
+      edge: '#eefcff',
+      edgeWidth: 0.02,
+      line: '#1b5372',
+      deep: '#157fa3',
+      marks: [
+        { at: 0.05, width: 0.004, color: '#7fdcf0', dash: [0.07, 0.05] },
+        { at: 0.09, width: 0.004, color: '#5bc6e3', dash: [0.07, 0.05] },
+      ],
+    },
+    pieces: {
+      coin: ['symbols-star', 'symbols-water-drop', 'objects-medal'],
+      block: ['objects-marker-buoy', 'nature-sea-rock'],
+      hazard: ['animals-shark-fin', 'animals-jellyfish', 'nature-whitecap-crest'],
+      prop: [
+        'objects-board-pontoon',
+        'objects-flag-buoy',
+        'objects-warning-buoy',
+        'vehicles-rescue-boat',
+        'nature-peeling-wave',
+        'vehicles-sailboat',
+        'buildings-lighthouse',
+      ],
+    },
+    heroes: choices(['surf-rider', 'surfer', 'beachgoer', 'lifeguard'], roundedCast),
+  }),
 ]
 
 /** the theme by id; an unknown id is the first theme */
@@ -759,6 +811,7 @@ export function themeAssetIds(theme: StripTheme): string[] {
     theme.backdrop,
     theme.far?.asset,
     theme.mid?.asset,
+    theme.foreground?.asset,
     ...[...theme.scatter, ...theme.lane].flatMap((s) => s.assets),
     ...(theme.ground.kind === 'tiles'
       ? [...theme.ground.top, theme.ground.fill, theme.ground.left, theme.ground.right]

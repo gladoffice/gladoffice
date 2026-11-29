@@ -904,7 +904,9 @@ Kinds: ${KINDS.map((k) => `${k} (${FLY_THROUGH_KIND_NAMES[k].split('|')[0]})`).j
 Recipes:
 - Platformer: setFlyThrough {kind:"strip", theme:"meadow"}; per slide setFlyThroughStop {stop, gap: 2400} for a longer walk; addFlyThroughItem {stop, dx: 600, role:"coin", y: 160} and {role:"block", dx: 900}; the hero jumps every block, hazard and gap on its own. Keep the slide's text off the lower fifth (the ground and the hero).
 - For sports platformers use track for athletics, street for skateboarding, dirt-track for BMX, snow-town for nordic combined, ski-slope for freestyle, ski-jump for jumping, snow-forest for biathlon and alpine for ski mountaineering. Set preset:"platformer-<theme>" with the theme to copy its background SVGs.
-- Use pool for swimming and diving, gym for gymnastics and basketball, and beach for beach volleyball and surfing. The matching landscape presets are swimming-pool, gymnasium and beach.
+- Use surf-sea for a rider on open-water waves; open-water-surf is the matching landscape preset.
+- Use pool for swimming in the water, gym for gymnastics and basketball, and beach for beach volleyball. Their landscape presets are swimming-pool, gymnasium and beach.
+- Use the lunar landscape preset for a Moon background with the Earth above it.
 - 3D object: setFlyThrough {kind:"model", src:"data:model/gltf-binary;base64,…"}; per slide setFlyThroughStop {stop, pose:{x, y, size, rx, ry, rz}, motion:"spin"}; a stop without a pose keeps the previous one. Leave room for the object beside the text.
 - Depth road: setFlyThrough {kind:"road", theme:"neon"}; use theme:"snow" with foreground:"skis" for skiing or theme:"circuit" with foreground:"car" for racing. Per slide setFlyThroughStop {stop, bend: -0.4, rise: 300} to curve and raise the road, gap for a longer flight. Each slide flies in as a billboard on the road.
 - For sled sports use ice-forest for wooded luge, ice-alpine for mountain bobsleigh or skeleton, and ice-night for a floodlit run; ice-oval is for speed skating.

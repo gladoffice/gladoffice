@@ -526,7 +526,7 @@ level, a website on its pages` (`packages/templates/src/fly-through-validate.tes
   gradient and bands as a layer preset, its default hero and the heroes it allows (the hero
   picker offers only those).
   At least four in Alpha (each theme lists its heroes: all eleven pixel characters, or twelve
-  `humanoid-v1` side views of its vector style):
+  `humanoid-v1` side views of its vector style, except a theme that restricts the motion):
   - **pixel** themes from the library's pixel platformer set (`tiles-pf-*`, `objects-pf-*`,
     `buildings-pf-backdrop-*`, palette `meadow-24`; docs/spec/svg-asset-library.md 15), with a
     pixel hero (`people-pf-*`, `rig: "frames"`, its own `walk`, `jump` and `idle` clips):
@@ -537,7 +537,10 @@ level, a website on its pages` (`packages/templates/src/fly-through-validate.tes
     the theme's flat band and edge colours (no pixel tiles), their blocks, coins and props are
     that style's objects.
     ST1 adds Running track (`track`), Ski-jump hill (`ski-jump`), Winter forest (`snow-forest`), Alpine ridge (`alpine`) and Dirt track (`dirt-track`) in flat-cut; City street (`street`), Snowy town (`snow-town`) and Ski slope (`ski-slope`) in rounded-cartoon. Winter themes have near-white snow, cool blue shadows and appropriately dressed heroes. The edges of mirrored bands match and their bottom 12% is a solid colour.
-    ST2 adds Swimming pool (`pool`) and Beach (`beach`) in rounded-cartoon, and Gymnasium (`gym`) in flat-cut. The pool is an indoor tiled deck with bright rippled water, two-tone lane ropes, and a water-coloured gap. The gymnasium uses honey parquet and marked courts, not fitness machines or outdoor scenery. Beach pairs warm rippled sand with clear turquoise water, white surf and tide-pool gaps. Each theme has a matching hero and transparent-topped mirrored background strips. A template selects the matching theme, with at most two new templates per theme.
+    ST2 adds Swimming pool (`pool`) and Beach (`beach`) in rounded-cartoon, and Gymnasium (`gym`) in flat-cut. The pool looks along a lane from water level, with the hall's back wall, lane ropes, and the water surface instead of a tiled deck. Only its front-crawl swimmer is offered: the stroke plays over the walk cycle, with a translucent surface across the lower body. The gymnasium uses honey parquet and marked courts, not fitness machines or outdoor scenery. Beach pairs warm rippled sand with clear turquoise water, white surf and tide-pool gaps. Each theme has a matching hero and transparent-topped mirrored background strips. A template selects the matching theme, with at most two new templates per theme.
+    **Open-water surf** (`surf-sea`) is rounded-cartoon: a rider balances on a board underfoot over an open-sea horizon, swells and breakers. The water surface, not a beach, is the track; a gap shows deep water.
+    A theme may set `foreground?: StripBand`. Its repeated, mirrored asset is the last layer, at front depth, ahead of the lane and its hero. The top sits `lift + height` frame heights above the ground line; opacity may reveal the hero through the water. The surf crest just reaches the board, while the pool's water crosses the swimmer. A theme without this band omits the key and keeps its existing layers.
+    A theme may set `swim: true`: its hero swims along the surface and never jumps, so it passes blocks, hazards and gaps (water there) on the ground line and the strip has no jump arcs; a step still raises the ground under it. The pool sets it; the surf rider still hops, as a board can.
     Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
     open; choosing a pixel theme also sets `scale` to 6 when the fly-through has none, and items whose
     own asset is of another style fall back to the role's piece. Acceptance: `every theme's hero
@@ -1026,6 +1029,10 @@ Platformer (`fly-through/strip/*.test.ts`):
 - `a band ground draws its marks along each ground segment and none over a gap`
 - `setFlyThrough with a new strip theme copies its SVGs` (`agent/fly-through-ops.test.ts`)
 - `the picker lists a new theme by its name` (`components/fly-through/strip/Panel.test.ts`)
+- `the pool theme offers only swimmers`
+- `a swimming theme's hero passes blocks, hazards and gaps without a jump`
+- `a theme without a foreground band has no foreground key`
+- `setFlyThrough with the surf-sea theme copies its SVGs` (`agent/fly-through-ops.test.ts`)
 - `setFlyThrough with the pool theme copies its SVGs` (`agent/fly-through-ops.test.ts`)
 
 ST1 ice road (`fly-through/road/landscape.test.ts`):
@@ -2102,6 +2109,7 @@ front pieces (1.25), with the theme's own heights and lifts. The theme's lane pi
 templates are migrated to layers and keep their look (rendered before and after).
 All eight ST1 strip themes become `platformer-<id>` presets. Four additional flat-cut winter landscapes take their winter skies and layered SVGs from: `winter-forest` (`nature-winter-forest`), `alpine-ridge` (`nature-alpine-ridge`), `ski-jump` (`nature-ski-jump`) and `snowy-village` (`buildings-snowy-village`). The existing Snow mountains preset stays unchanged.
 ST2 adds automatic `platformer-pool`, `platformer-gym` and `platformer-beach` presets and uses the existing landscape recipe for three flat-cut sets: `swimming-pool` (`buildings-swimming-pool`), `gymnasium` (`buildings-gymnasium`), and `beach` (`nature-beach`). Each landscape draws only its own three bands at the existing depths and has its own sky. Existing presets are unchanged.
+Open-water surf pairs the rounded `platformer-surf-sea` with the flat-cut `open-water-surf` landscape: a sky gradient and only the three mirrored `nature-open-water` bands. The reworked `platformer-pool` inherits its front water band; the separate flat-cut `swimming-pool` landscape does not change. **Lunar surface** (`lunar`) is a landscape for any fly-through kind, not a strip theme. In order it draws black sky, tiled stars, one Earth at the top, a distant grey horizon, cratered regolith and near rocks, with no scattered pieces.
 Acceptance (`fly-through/layers/presets.test.ts`): `a platformer theme's preset draws its old
 layers at their old factors`, `every preset's assets exist in the library and share one style`, and
 `the swimming-pool, gymnasium and beach presets draw only their set's layers`.
@@ -2151,6 +2159,9 @@ mention them.
 
 `fly-through/layers/*.test.ts` unless named:
 
+- `a theme's foreground band is the last layer, drawn in front of the hero`
+- `the open-water-surf preset draws only its set's layers`
+- `the lunar preset is a landscape of a black sky, stars, the Earth and three grey bands, with no scattered pieces`
 - `cleanLayers clamps numbers, drops pictures and assets it cannot draw and keeps unknown values`
 - `a picture layer is laid out by its height, edge, lift and repeat over the coverage`
 - `a strip layer at depth d moves at d of the camera`

@@ -3379,6 +3379,7 @@ export default {
   'Swimming pool|platformer theme': 'Piscina cubierta',
   'Gymnasium|platformer theme': 'Pabellón deportivo',
   'Beach|platformer theme': 'Playa',
+  'Open-water surf|platformer theme': 'Open-water surf',
   'Forest ice track|road scenery': 'Pista de hielo en el bosque',
   'Alpine ice track|road scenery': 'Pista de hielo alpina',
   'Floodlit ice track|road scenery': 'Pista de hielo iluminada',
@@ -3390,6 +3391,8 @@ export default {
   'Swimming pool|layer preset': 'Piscina cubierta',
   'Gymnasium|layer preset': 'Pabellón deportivo',
   'Beach|layer preset': 'Playa',
+  'Open-water surf|layer preset': 'Open-water surf',
+  'Lunar surface|layer preset': 'Lunar surface',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Ciudad',
   'Country or region|globe place type': 'País o región',
