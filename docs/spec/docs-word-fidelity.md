@@ -786,6 +786,23 @@ Tests:
 - `apps/docs/tests/pagination-controller.test.ts`:
   `Docs defers width follow-ups while the document tail is still streaming`
 
+## Harness results
+
+The 500-file sample (`tools/docs-fidelity`, `--sample 500 --seed 1`, Word's own PDFs as the
+reference, default font hinting), each round against a baseline on its own base. Load on the
+shared box makes single files drop now and then (text captured before its font, a streamed open
+captured early); every file that came out worse was run again on the same lane, before and after,
+and the numbers below use those reruns.
+
+| Round          | Pages = Word | Mean layout score                              | Files worse |
+| -------------- | ------------ | ---------------------------------------------- | ----------- |
+| 8 (2026-11-28) | 486 of 500   | 0.7224                                         | 0           |
+| 9 (2026-11-29) | 487 of 500   | 0.7232 (500 files; the 499 of round 8: 0.7239) | 0           |
+
+Round 9 also opens `imagedata_without_rid` (392 pages in Word) within the harness budget for the
+first time. With `--font-hinting none` (section 14) more files match Word; the default stays
+`full` so the rounds remain comparable.
+
 ## Budgets
 
 The fixes above add about 6 KB Brotli to Docs' first open. To stay inside its budget, the chart
