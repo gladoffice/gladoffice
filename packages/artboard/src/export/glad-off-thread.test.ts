@@ -1,0 +1,246 @@
+// SPDX-License-Identifier: Apache-2.0
+import { createHash } from 'node:crypto'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { packPackage, unpackPackage } from '@gladoffice/platform/package-folder'
+import {
+  serveTimedWorker,
+  type ServeHandle,
+  type WorkerScope,
+} from '@gladoffice/platform/timed-worker'
+import type { CanvasElement } from '../types'
+import { createDocument, createImage } from '../utils/factory'
+import { GLADOFFICE_MIME } from './formats'
+import type { GladReadNotes } from './glad-files'
+
+const picture =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+const media = new TextEncoder().encode('future format')
+const path = `media/${createHash('sha256').update(media).digest('hex').slice(0, 16)}.future`
+const box = { x: 10, y: 20, width: 100, height: 50 }
+const unknown = { ...box, id: 'future', type: 'future-element', details: { media: path } }
+
+function futureFile() {
+  const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value))
+  return packPackage(
+    new Map([
+      ['mimetype', new TextEncoder().encode(GLADOFFICE_MIME)],
+      [
+        'document.json',
+        encode({ schema: 6, minor: 1, name: 'Future', width: 100, height: 100, pages: ['p'] }),
+      ],
+      [
+        'pages/p.json',
+        encode({
+          id: 'p',
+          pauses: [1200],
+          elements: [
+            { ...box, id: 'g', type: 'group', children: [unknown] },
+            { ...box, id: 't', type: 'text', text: 'Hello', fontSize: 'huge' },
+          ],
+        }),
+      ],
+      [path, media],
+    ]),
+  )
+}
+
+function stateProxy<T>(value: T): T {
+  if (!value || typeof value !== 'object') return value
+  return new Proxy(value, {
+    get: (target, key, receiver) => stateProxy(Reflect.get(target, key, receiver)),
+  })
+}
+
+/** Use the worker protocol and clone on both sides of the boundary. */
+function page(handle: ServeHandle<never, unknown>) {
+  const posted = vi.fn()
+  const transferred = vi.fn()
+  vi.stubGlobal('document', {})
+  vi.stubGlobal(
+    'Worker',
+    class {
+      onmessage: ((event: MessageEvent) => void) | null = null
+      private readonly scope: WorkerScope = {
+        onmessage: null,
+        postMessage: (data, transfer) => {
+          const copy = structuredClone(data, { transfer })
+          if (transfer?.length) transferred(transfer)
+          queueMicrotask(() => this.onmessage?.({ data: copy } as MessageEvent))
+        },
+      }
+      constructor() {
+        serveTimedWorker(handle, this.scope)
+      }
+      postMessage(data: unknown, transfer?: Transferable[]) {
+        const copy = structuredClone(data, { transfer })
+        posted(copy)
+        queueMicrotask(() => this.scope.onmessage?.({ data: copy } as MessageEvent))
+      }
+      terminate() {
+        this.scope.onmessage = null
+      }
+    },
+  )
+  return { posted, transferred }
+}
+
+async function gladJob() {
+  const { createGladJob } = await import('./glad-jobs')
+  return createGladJob()
+}
+
+beforeEach(() => vi.resetModules())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+it('writeGlad in a worker writes the bytes the page wrote', async () => {
+  const { writeGlad } = await import('./glad-package')
+  const { opaqueElement } = await import('./glad-unknown')
+  const doc = createDocument({ name: 'Future', width: 100, height: 100 })
+  doc.pages[0]!.elements = [
+    createImage({ src: picture }),
+    {
+      ...unknown,
+      [opaqueElement]: {
+        original: unknown,
+        media: { [path]: Buffer.from(media).toString('base64') },
+      },
+    } as unknown as CanvasElement,
+  ]
+  const expected = await writeGlad(doc)
+  expect(unpackPackage(expected).get(path)).toEqual(media)
+  const { transferred } = page(await gladJob())
+  const cache = new Map()
+  const digest = vi.spyOn(crypto.subtle, 'digest')
+  const proxied = stateProxy(doc)
+  expect(await writeGlad(proxied, cache)).toEqual(expected)
+  expect(digest).toHaveBeenCalledTimes(1)
+  expect(transferred).toHaveBeenCalledTimes(1)
+  expect(transferred.mock.calls[0]![0][0].byteLength).toBe(0)
+  digest.mockClear()
+
+  expect(await writeGlad(proxied, cache)).toEqual(expected)
+  expect(digest).not.toHaveBeenCalled()
+  expect(cache.size).toBe(0)
+  expect(await writeGlad(proxied, new Map())).toEqual(expected)
+  expect(digest).toHaveBeenCalledTimes(1)
+})
+
+it('readGlad in a worker keeps unknown elements and the notes', async () => {
+  const { readGlad, writeGlad } = await import('./glad-package')
+  const bytes = futureFile()
+  const expectedNotes = { ignored: [], resets: [] }
+  const expected = await readGlad(bytes, expectedNotes)
+  const { posted } = page(await gladJob())
+  const ignored = ['already reported']
+  const notes: GladReadNotes = { ignored }
+
+  const opened = await readGlad(bytes, notes)
+  expect(opened).toEqual(expected)
+  expect(notes).toEqual({
+    newer: { schema: 6, minor: 1 },
+    ignored: ['already reported', 'pages/p.json: pauses'],
+  })
+  expect(notes.ignored).toBe(ignored)
+  expect(posted.mock.calls[0]![0].request.notes.resets).toBeUndefined()
+  const resets: string[] = []
+  const fullNotes = { ignored: [], resets }
+  expect(await readGlad(bytes, fullNotes)).toEqual(expected)
+  expect(fullNotes).toEqual(expectedNotes)
+  expect(fullNotes.resets).toBe(resets)
+  expect(resets).toContain('pages/p.json: elements[1].fontSize: "huge" was reset to 24')
+  expect(bytes).toEqual(futureFile())
+
+  const saved = unpackPackage(await writeGlad(opened))
+  expect(saved.get(path)).toEqual(media)
+  const pageJson = JSON.parse(new TextDecoder().decode(saved.get('pages/p.json')))
+  expect(pageJson.elements[0].children[0]).toEqual(unknown)
+})
+
+it('a worker error keeps its message', async () => {
+  const { readGlad, writeGlad } = await import('./glad-package')
+  const job = await gladJob()
+  page((request, call) => {
+    if ((request as { op: string }).op === 'write') throw new RangeError('The design is too large')
+    return job(request, call)
+  })
+  await expect(readGlad(new Uint8Array())).rejects.toMatchObject({
+    name: 'Error',
+    message: 'Not a valid .glad design file: not a GladOffice package',
+  })
+  await expect(
+    writeGlad(createDocument({ name: 'Design', width: 100, height: 100 })),
+  ).rejects.toMatchObject({ name: 'RangeError', message: 'The design is too large' })
+})
+
+it('writeGlad on the page only posts to the worker', async () => {
+  const { writeGlad } = await import('./glad-package')
+  const doc = createDocument({ name: 'Design', width: 100, height: 100 })
+  doc.pages[0]!.elements = [createImage({ src: picture })]
+  const digest = vi.spyOn(crypto.subtle, 'digest')
+  const reply = new Uint8Array([42])
+  const { posted } = page(() => reply)
+
+  expect(await writeGlad(doc)).toEqual(reply)
+  expect(posted).toHaveBeenCalledExactlyOnceWith({
+    id: expect.any(Number),
+    request: expect.objectContaining({ op: 'write' }),
+  })
+  expect(digest).not.toHaveBeenCalled()
+})
+
+it('readGlad on the page only posts to the worker', async () => {
+  const { readGlad } = await import('./glad-package')
+  const doc = createDocument({ name: 'Design', width: 100, height: 100 })
+  const bytes = new Uint8Array([42])
+  const { posted } = page(() => ({ doc: { doc, opaque: [] } }))
+
+  expect(await readGlad(bytes)).toEqual(doc)
+  expect(posted).toHaveBeenCalledExactlyOnceWith({
+    id: expect.any(Number),
+    request: expect.objectContaining({ op: 'read', bytes }),
+  })
+})
+
+it('a .glad read with a prepare hook runs inline on a page', async () => {
+  const { readGlad } = await import('./glad-package')
+  const { posted } = page(() => {
+    throw new Error('prepare must run inline')
+  })
+  const prepare = vi.fn((entries: ReturnType<typeof unpackPackage>) => {
+    const root = JSON.parse(new TextDecoder().decode(entries.get('document.json')))
+    entries.set(
+      'document.json',
+      new TextEncoder().encode(JSON.stringify({ ...root, name: 'Prepared' })),
+    )
+  })
+
+  const doc = await readGlad(futureFile(), { ignored: [] }, prepare)
+  expect(doc.name).toBe('Prepared')
+  expect(prepare).toHaveBeenCalledOnce()
+  expect(posted).not.toHaveBeenCalled()
+})
+
+it('a worker that cannot start uses the caller’s media cache', async () => {
+  const { writeGlad } = await import('./glad-package')
+  vi.stubGlobal('document', {})
+  vi.stubGlobal(
+    'Worker',
+    class {
+      constructor() {
+        throw new Error('Worker unavailable')
+      }
+    },
+  )
+  const doc = createDocument({ name: 'Photos', width: 100, height: 100 })
+  doc.pages[0]!.elements = [createImage({ src: picture })]
+  const cache = new Map()
+  const digest = vi.spyOn(crypto.subtle, 'digest')
+
+  const first = await writeGlad(doc, cache)
+  expect(cache.size).toBe(1)
+  expect(await writeGlad(doc, cache)).toEqual(first)
+  expect(digest).toHaveBeenCalledTimes(1)
+})

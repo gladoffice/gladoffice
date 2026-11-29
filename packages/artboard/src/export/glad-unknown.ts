@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { uid } from '../utils/id'
+import type { ArtboardDocument } from '../types'
 import { editableUnknownFields, type UnknownElement } from '../types-unknown'
 import { COMMON_ELEMENT_FIELDS } from './glad-fields'
 
@@ -7,11 +8,37 @@ type Json = Record<string, unknown>
 
 /** Marks only actual element objects at the file boundary. Never written as a JSON field. */
 export const opaqueElement = Symbol('unknown .glad element')
-export type OpaqueJson = Json & {
-  [opaqueElement]: { original: Json; media?: Record<string, string> }
-}
+type OpaquePayload = { original: Json; media?: Record<string, string> }
+export type OpaqueJson = Json & { [opaqueElement]: OpaquePayload }
 
 export const isOpaque = (value: object): value is OpaqueJson => opaqueElement in value
+
+export interface GladWireDocument {
+  doc: ArtboardDocument
+  opaque: { element: Json; payload: OpaquePayload }[]
+}
+
+/** Copy state proxies. Keep symbol payloads beside the tree so user keys stay untouched. */
+export function gladDocumentForWorker(doc: ArtboardDocument): GladWireDocument {
+  const opaque: GladWireDocument['opaque'] = []
+  const copy = (value: unknown): unknown => {
+    if (!value || typeof value !== 'object') return value
+    if (Array.isArray(value)) return value.map(copy)
+    const entries = Object.entries(value)
+    for (const entry of entries) entry[1] = copy(entry[1])
+    const element = Object.fromEntries(entries)
+    if (isOpaque(value))
+      opaque.push({ element, payload: copy(value[opaqueElement]) as OpaquePayload })
+    return element
+  }
+  return { doc: copy(doc) as ArtboardDocument, opaque }
+}
+
+/** Structured clone keeps each entry's reference to its element in the copied tree. */
+export function gladDocumentFromWorker({ doc, opaque }: GladWireDocument): ArtboardDocument {
+  for (const { element, payload } of opaque) Object.assign(element, { [opaqueElement]: payload })
+  return doc
+}
 
 export const POSTER_DATA = /^data:image\/(png|jpeg|webp|gif|avif|svg\+xml);base64,/i
 export const isPoster = (value: unknown): value is string =>
