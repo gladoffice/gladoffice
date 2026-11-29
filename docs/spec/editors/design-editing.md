@@ -98,8 +98,11 @@ circular`.
   that ends where it starts: such an arc draws nothing once the SVG export rounds its
   numbers, and a small circle or ring vanished. The silhouette is the same. A drawn kind
   (hand-drawn, yarn, …) on a circle follows the new path, so the golden "page" hashes of the
-  seven original kinds were regenerated (`utils/drawn.golden.test.ts`, 2026-11-28); their
-  stroke output for any given path is unchanged. Acceptance (`export/svg.test.ts`): `a small
+  seven original kinds were regenerated (`utils/drawn.golden.test.ts`, 2026-11-28), and so
+  were the PowerPoint export's, whose one slide holds the same circle
+  (`pptx-artboard/tests/drawn-golden.test.ts`, 2026-11-29); their stroke output for any
+  given path is unchanged (with the old circle path the old hashes come out again).
+  Acceptance (`export/svg.test.ts`): `a small
 circle or ring still draws: no arc ends where it starts once rounded`.
 - **Corner radius is a picture's field** (decided 2026-11-17): `radius` (px or
   `'circle'`) belongs to pictures (Design styles › Pictures cut to a shape) and form
