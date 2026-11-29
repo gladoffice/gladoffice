@@ -92,9 +92,12 @@ export const FEATURE_DEFINES = {
 
 /**
  * Workers the export never starts, left out: the Markdown parser (Markdown paste and files;
- * markdown-docx/off-thread.ts runs its jobs on the page when the worker cannot load).
+ * markdown-docx/off-thread.ts runs its jobs on the page when the worker cannot load) and
+ * Docs' .docx save build (the page never saves a .docx; docx-build-off-thread.ts builds on
+ * the page when the worker cannot load).
  */
-const UNSHIPPED_WORKER = /[\\/]markdown-docx[\\/]src[\\/]markup-worker\.ts$/
+const UNSHIPPED_WORKER =
+  /[\\/](markdown-docx[\\/]src[\\/]markup-worker|docs[\\/]src[\\/]renderer[\\/]docx-build\.worker)\.ts$/
 
 /** the page module of `kind`'s editor, under ASSET (exports/office.ts) */
 const officeEntry = (kind) => `office-page-${kind}.js`
