@@ -1591,7 +1591,14 @@ interface CanvasFlyThrough extends FlyThroughBase {
   `pageToSvg` (`fly-through/canvas/art.ts`, editor side, given to the kind with `setCanvasArt` as
   the model's poster refresh is: never in the runtime); the exported runtime reads the same
   markup from the fly-through data (`FlyThroughData.art`, by element id). The markup goes into the DOM as
-  inline SVG (the page's fonts apply), its ids prefixed per decoration. The HTML and website
+  inline SVG (the page's fonts apply), its ids prefixed per decoration, through `trustedHtml`
+  (architecture.md, Trusted Types) as every HTML sink. It is document data, outside content when
+  the file is someone else's: the reader keeps a decoration's or a fixed camera object's element
+  only when it passes `elementProblem` and resets its colours, fonts and picture addresses as a
+  page element's; `pageToSvg` escapes every text, colour, font name and address it writes, the
+  id prefixes keep only `[\w-]`. Acceptance (`fly-through/layer-markup.test.ts`): `a canvas
+decoration's text, picture and colours add no live markup`, `a fixed camera object's looks and
+state colours add no live markup`. The HTML and website
   export carries the decorations' fonts with the pages' own (`decorationPages`, `fly-through/edit.ts`,
   into the same font collection). Acceptance (`fonts/embed.test.ts`): `a decoration in a font no
 page text uses gets its @font-face in the website export`.
