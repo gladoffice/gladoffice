@@ -492,6 +492,10 @@ export function heightOf(el: CanvasElement, width: number, measure: MeasureText)
   - **fluid spacing**: gaps, line gaps, padding and margins are multiplied by
     `clamp(0.7, width / designWidth, 1)`.
     Body and UI type (22 px or less), fixed sizes, tablet and phone are not fluid.
+    A row of fixed-width boxes that fills the design's content width therefore runs past the
+    window below the design width; templates make such boxes fill the row in proportion to
+    their design widths, capped at them, and the template validator names any that remain
+    (template-semantics.md, Rows in the desktop range).
 
 Acceptance (`layout/resolve.test.ts`): `a column stacks children with gap and padding`,
 `fill children share free space by grow`, `hug groups take their content size`, `wrap moves
