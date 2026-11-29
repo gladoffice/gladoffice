@@ -3,6 +3,10 @@
   "t": 12800,
   "source": "plan"
  },
+ "mobile-video-back-to-school-bus-g35078": {
+  "t": 19000,
+  "source": "checked"
+ },
  "mobile-video-bike-repair-tips-g35067": {
   "t": 8600,
   "source": "plan"
@@ -23,9 +27,17 @@
   "t": 17600,
   "source": "plan"
  },
+ "mobile-video-eat-smart-in-25-seconds-g39508": {
+  "t": 22500,
+  "source": "checked"
+ },
  "mobile-video-episode-42-clip-g35318": {
   "t": 5600,
   "source": "plan"
+ },
+ "mobile-video-fire-station-open-house-g35079": {
+  "t": 4500,
+  "source": "checked"
  },
  "mobile-video-harbour-hotel-hiring-g35012": {
   "t": 7500,
@@ -45,6 +57,10 @@
  },
  "mobile-video-hollis-grill-route-g3351": {
   "t": 7500,
+  "source": "checked"
+ },
+ "mobile-video-home-office-setup-tips-g35080": {
+  "t": 3000,
   "source": "checked"
  },
  "mobile-video-how-a-solar-eclipse-lines-up-g35231": {
@@ -147,6 +163,10 @@
   "t": 22000,
   "source": "checked"
  },
+ "story-balloon-festival-weekend-g35081": {
+  "t": 20000,
+  "source": "checked"
+ },
  "story-bears-sixth-birthday-g35006": {
   "t": 14500,
   "source": "checked"
@@ -154,6 +174,14 @@
  "story-black-friday-3-days-left-g35303": {
   "t": 5600,
   "source": "plan"
+ },
+ "story-camper-van-weekend-hire-g35084": {
+  "t": 2500,
+  "source": "checked"
+ },
+ "story-congrats-graduate-g35083": {
+  "t": 2000,
+  "source": "checked"
  },
  "story-cyber-monday-sale-g35363": {
   "t": 13300,
@@ -255,9 +283,17 @@
   "t": 17600,
   "source": "plan"
  },
+ "video-3d-object-tour-v39b": {
+  "t": 2000,
+  "source": "checked"
+ },
  "video-acids-bases-ph-scale-g35214": {
   "t": 22200,
   "source": "plan"
+ },
+ "video-airport-calm-travel-tips-g35076": {
+  "t": 18500,
+  "source": "checked"
  },
  "video-alpine-hut-weekend-g35063": {
   "t": 6600,
@@ -327,6 +363,10 @@
   "t": 9900,
   "source": "plan"
  },
+ "video-corner-cafe-opening-g35073": {
+  "t": 8500,
+  "source": "checked"
+ },
  "video-corvane-automatic-watch-g35296": {
   "t": 8600,
   "source": "plan"
@@ -335,8 +375,16 @@
   "t": 21800,
   "source": "plan"
  },
+ "video-depth-road-launch-v39a": {
+  "t": 2000,
+  "source": "checked"
+ },
  "video-eastside-library-year-g35010": {
   "t": 8500,
+  "source": "checked"
+ },
+ "video-eat-smart-sugar-fats-salt-g39507": {
+  "t": 16000,
   "source": "checked"
  },
  "video-ember-trail-stove-launch-g35030": {
@@ -395,6 +443,10 @@
   "t": 21600,
   "source": "plan"
  },
+ "video-handful-helpers-launch-g35372": {
+  "t": 3000,
+  "source": "checked"
+ },
  "video-happy-thanksgiving-dinner-g35360": {
   "t": 22900,
   "source": "plan"
@@ -405,6 +457,10 @@
  },
  "video-heating-bill-explainer-g34336": {
   "t": 16500,
+  "source": "checked"
+ },
+ "video-hillcrest-farm-open-day-g35074": {
+  "t": 2000,
   "source": "checked"
  },
  "video-hillside-shelter-year-g35029": {
