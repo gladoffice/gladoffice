@@ -2,6 +2,7 @@
   "version": 1,
   "categories": ["furniture","office","electronics","kitchen","food","buildings","street","nature","vehicles","space","people","animals","props","shapes"],
   "packs": [
+    {"id":"gladoffice-originals","name":"GladOffice originals","source":"gladoffice","url":"https://github.com/gladoffice/gladoffice/tree/main/tools/model-library/sources","licence":"CC0-1.0","licenceFile":"licences/gladoffice-originals.txt","downloaded":"2026-11-29"},
     {"id":"kenney-car-kit","name":"Car Kit","source":"kenney","url":"https://kenney.nl/assets/car-kit","licence":"CC0-1.0","licenceFile":"licences/kenney-car-kit.txt","downloaded":"2026-11-12"},
     {"id":"kenney-city-kit-commercial","name":"City Kit (Commercial)","source":"kenney","url":"https://kenney.nl/assets/city-kit-commercial","licence":"CC0-1.0","licenceFile":"licences/kenney-city-kit-commercial.txt","downloaded":"2026-11-12"},
     {"id":"kenney-city-kit-suburban","name":"City Kit (Suburban)","source":"kenney","url":"https://kenney.nl/assets/city-kit-suburban","licence":"CC0-1.0","licenceFile":"licences/kenney-city-kit-suburban.txt","downloaded":"2026-11-12"},
@@ -14,6 +15,7 @@
     {"id":"polyhaven","name":"Poly Haven models","source":"polyhaven","url":"https://polyhaven.com/models","licence":"CC0-1.0","licenceFile":"licences/polyhaven.txt","downloaded":"2026-11-12"}
   ],
   "models": [
+    {"id":"gladoffice-originals-stoneware-bowl","name":"Stoneware bowl","tags":["bowl","ceramics","pottery","kitchen","stoneware"],"category":"kitchen","source":"gladoffice","pack":"gladoffice-originals","sourceId":"stoneware-bowl","sourceUrl":"https://github.com/gladoffice/gladoffice/tree/main/tools/model-library/sources","author":"GladOffice","licence":"CC0-1.0","file":"models/gladoffice-originals-stoneware-bowl.glb","bytes":371604,"triangles":16560,"size":[0.36,0.158,0.36],"thumb":"thumbs/gladoffice-originals-stoneware-bowl.webp"},
     {"id":"kenney-car-ambulance","name":"Ambulance","tags":["emergency","hospital","vehicle","car","traffic","low poly"],"category":"vehicles","source":"kenney","pack":"kenney-car-kit","sourceId":"ambulance","sourceUrl":"https://kenney.nl/assets/car-kit","author":"Kenney","licence":"CC0-1.0","file":"models/kenney-car-ambulance.glb","bytes":245872,"triangles":2804,"size":[2.4,2.88,5.2],"thumb":"thumbs/kenney-car-ambulance.webp"},
     {"id":"kenney-car-box","name":"Crate","tags":["box","cargo","vehicle","car","traffic","low poly"],"category":"props","source":"kenney","pack":"kenney-car-kit","sourceId":"box","sourceUrl":"https://kenney.nl/assets/car-kit","author":"Kenney","licence":"CC0-1.0","file":"models/kenney-car-box.glb","bytes":26580,"triangles":124,"size":[1.144,1.144,1.144],"thumb":"thumbs/kenney-car-box.webp"},
     {"id":"kenney-car-cone","name":"Traffic cone","tags":["road","safety","vehicle","car","traffic","low poly"],"category":"street","source":"kenney","pack":"kenney-car-kit","sourceId":"cone","sourceUrl":"https://kenney.nl/assets/car-kit","author":"Kenney","licence":"CC0-1.0","file":"models/kenney-car-cone.glb","bytes":29168,"triangles":172,"size":[0.762,0.952,0.762],"thumb":"thumbs/kenney-car-cone.webp"},

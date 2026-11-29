@@ -1,6 +1,7 @@
 {
   "license": "SPDX-License-Identifier: Apache-2.0",
   "names": {
+    "gladoffice-originals-stoneware-bowl": "Cuenco de gres",
     "kenney-car-ambulance": "Ambulancia",
     "kenney-car-box": "Caja de madera",
     "kenney-car-cone": "Cono de tráfico",
@@ -340,6 +341,7 @@
     "scene-windmill-hill": "Molino de viento en una colina"
   },
   "source": {
+    "gladoffice-originals-stoneware-bowl": "5e0e9937153f",
     "kenney-car-ambulance": "5db2f0ea0053",
     "kenney-car-box": "ef90fcddc4f0",
     "kenney-car-cone": "72d35e02e983",
@@ -737,6 +739,7 @@
     "bookshelf": "estantería",
     "botany": "botánica",
     "bottle": "botella",
+    "bowl": "cuenco",
     "box": "caja",
     "brass": "latón",
     "bread": "pan",
@@ -776,6 +779,7 @@
     "celebration": "celebración",
     "celler": "bodega",
     "ceramic vases": "jarrones de cerámica",
+    "ceramics": "cerámica",
     "chair": "silla",
     "chairs": "sillas",
     "chandelier": "lámpara de araña",
@@ -1082,6 +1086,7 @@
     "portable audio": "audio portátil",
     "pot": "olla",
     "potplant": "planta en maceta",
+    "pottery": "alfarería",
     "pouf": "puf",
     "power": "energía",
     "power tools": "herramientas eléctricas",
@@ -1178,6 +1183,7 @@
     "stone": "piedra",
     "stone sets": "conjuntos de piedras",
     "stones": "piedras",
+    "stoneware": "gres",
     "stool": "taburete",
     "storage": "almacenaje",
     "storage furniture": "mueble de almacenaje",

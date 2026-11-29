@@ -1,6 +1,7 @@
 {
   "license": "SPDX-License-Identifier: Apache-2.0",
   "names": {
+    "gladoffice-originals-stoneware-bowl": "炻器碗",
     "kenney-car-ambulance": "救护车",
     "kenney-car-box": "板条箱",
     "kenney-car-cone": "交通锥",
@@ -340,6 +341,7 @@
     "scene-windmill-hill": "山坡上的风车"
   },
   "source": {
+    "gladoffice-originals-stoneware-bowl": "5e0e9937153f",
     "kenney-car-ambulance": "5db2f0ea0053",
     "kenney-car-box": "ef90fcddc4f0",
     "kenney-car-cone": "72d35e02e983",
@@ -737,6 +739,7 @@
     "bookshelf": "书架",
     "botany": "植物学",
     "bottle": "瓶子",
+    "bowl": "碗",
     "box": "箱子",
     "brass": "黄铜",
     "bread": "面包",
@@ -776,6 +779,7 @@
     "celebration": "庆祝",
     "celler": "酒窖",
     "ceramic vases": "陶瓷花瓶",
+    "ceramics": "陶瓷",
     "chair": "椅子",
     "chairs": "椅子",
     "chandelier": "吊灯",
@@ -1082,6 +1086,7 @@
     "portable audio": "便携音频",
     "pot": "锅",
     "potplant": "盆栽",
+    "pottery": "陶器",
     "pouf": "软墩",
     "power": "电力",
     "power tools": "电动工具",
@@ -1178,6 +1183,7 @@
     "stone": "石头",
     "stone sets": "石头组合",
     "stones": "石头",
+    "stoneware": "炻器",
     "stool": "凳子",
     "storage": "收纳",
     "storage furniture": "收纳家具",

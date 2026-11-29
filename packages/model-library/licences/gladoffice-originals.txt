@@ -1,0 +1,9 @@
+GladOffice originals
+
+The models of this pack are made by GladOffice's own code
+(tools/model-library/sources/gladoffice.mjs), from no outside model, picture or scan.
+
+To the extent possible under law, the GladOffice authors have waived all copyright and
+related or neighbouring rights to these models, dedicating them to the public domain under
+Creative Commons Zero (CC0 1.0 Universal):
+https://creativecommons.org/publicdomain/zero/1.0/

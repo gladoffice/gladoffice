@@ -24,6 +24,8 @@ const listedPacks = new Set(
     .filter((id): id is string => !!id),
 )
 const HOSTS: Record<string, RegExp> = {
+  gladoffice:
+    /^https:\/\/github\.com\/gladoffice\/gladoffice\/tree\/main\/tools\/model-library\/sources$/,
   kenney: /^https:\/\/kenney\.nl\/assets\/[a-z0-9-]+$/,
   polyhaven: /^https:\/\/polyhaven\.com\/a\/[A-Za-z0-9_-]+$/,
 }
@@ -59,7 +61,7 @@ describe('catalogue', () => {
     const files = new Set<string>()
     const thumbs = new Set<string>()
     for (const entry of catalogue.models) {
-      expect(entry.id).toMatch(/^(kenney|polyhaven)-[a-z0-9]+(-[a-z0-9]+)*$/)
+      expect(entry.id).toMatch(/^(gladoffice|kenney|polyhaven)-[a-z0-9]+(-[a-z0-9]+)*$/)
       expect(entry.file, entry.id).toBe(`models/${entry.id}.glb`)
       expect(entry.thumb, entry.id).toBe(`thumbs/${entry.id}.webp`)
       for (const [set, value] of [

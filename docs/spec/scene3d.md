@@ -789,7 +789,18 @@ A library of **CC0** models, like the image library. Only CC0 (public domain
 dedication): no CC-BY, no "free with credit", no licence of the publisher's own, nothing
 unclear. Every model's source is recorded. Sources (2026-11-12): **Kenney** (each kit's
 `License.txt` says Creative Commons Zero) and **Poly Haven** (polyhaven.com/license: every
-asset CC0). **Quaternius is left out:** its pack pages still link CC0, but its licence page
+asset CC0), and **our own models** (owner, 2026-11-29: a bowl for the Bowl Library deck):
+the `gladoffice-originals` pack, made by our own code (`tools/model-library/sources/gladoffice.mjs`,
+`import.mjs gladoffice`: pure functions that write the same GLB bytes every run, from no
+outside model, picture or scan) and dedicated to the public domain with CC0 1.0 like the rest
+of the library (`licences/gladoffice-originals.txt`), source `gladoffice`, author GladOffice.
+The first is the **stoneware bowl** (`gladoffice-originals-stoneware-bowl`): a lathe of a
+thrown bowl's profile (0.36 m across, 0.16 m tall, a ring foot, a rounded lip, faint throwing
+rings), the unglazed clay of the foot and a deep blue glaze after the namako glazes, coloured per vertex (breaking
+to the body's iron at the rim, pooling deeper in the well, beading at its lower edge, seeded
+pale runs down the wall), under 400 KB. Acceptance (`tools/model-library/tests/gladoffice.test.mjs`):
+`the stoneware bowl is our own lathe: the same bytes every run, clay and glaze, a hollow bowl
+standing on its foot`. **Quaternius is left out:** its pack pages still link CC0, but its licence page
 (Quaternius Asset License 1.0, updated 2026-08-28) applies to its assets "regardless of the
 site" they come from and forbids redistributing them "as a standalone asset, asset pack,
 stock file, template, or similar product", which a model library is; its downloads are
@@ -797,7 +808,7 @@ Google Drive folders. Unclear, so out until the owner decides otherwise.
 
 - **Package:** `packages/model-library`, Apache-2.0 code, DOM-free, no dependency:
   - `catalogue.json`: `{ version: 1, categories, packs, models }`. A model: `id`,
-    `name` (English), `tags` (English, lower case), `category`, `source` (`kenney`,
+    `name` (English), `tags` (English, lower case), `category`, `source` (`gladoffice`, `kenney`,
     `polyhaven`), `pack` (a pack id), `sourceId` (the file or asset name at the source),
     `sourceUrl`, `author`, `licence: "CC0-1.0"`, `file` (`models/<id>.glb`), `bytes`,
     `triangles`, `size` (bounding box `[x, y, z]` in metres, Y up), `thumb`

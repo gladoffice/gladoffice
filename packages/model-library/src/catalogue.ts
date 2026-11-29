@@ -24,7 +24,7 @@ export const MODEL_CATEGORIES = [
 ] as const
 export type ModelCategory = (typeof MODEL_CATEGORIES)[number]
 
-export const MODEL_SOURCES = ['kenney', 'polyhaven'] as const
+export const MODEL_SOURCES = ['gladoffice', 'kenney', 'polyhaven'] as const
 export type ModelSource = (typeof MODEL_SOURCES)[number]
 
 export interface ModelEntry {

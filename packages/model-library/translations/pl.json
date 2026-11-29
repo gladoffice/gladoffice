@@ -1,6 +1,7 @@
 {
   "license": "SPDX-License-Identifier: Apache-2.0",
   "names": {
+    "gladoffice-originals-stoneware-bowl": "Miska kamionkowa",
     "kenney-car-ambulance": "Karetka",
     "kenney-car-box": "Skrzynia",
     "kenney-car-cone": "Pachołek drogowy",
@@ -340,6 +341,7 @@
     "scene-windmill-hill": "Wiatrak na wzgórzu"
   },
   "source": {
+    "gladoffice-originals-stoneware-bowl": "5e0e9937153f",
     "kenney-car-ambulance": "5db2f0ea0053",
     "kenney-car-box": "ef90fcddc4f0",
     "kenney-car-cone": "72d35e02e983",
@@ -737,6 +739,7 @@
     "bookshelf": "regał na książki",
     "botany": "botanika",
     "bottle": "butelka",
+    "bowl": "miska",
     "box": "skrzynia",
     "brass": "mosiądz",
     "bread": "chleb",
@@ -776,6 +779,7 @@
     "celebration": "świętowanie",
     "celler": "piwnica",
     "ceramic vases": "wazony ceramiczne",
+    "ceramics": "ceramika",
     "chair": "krzesło",
     "chairs": "krzesła",
     "chandelier": "żyrandol",
@@ -1082,6 +1086,7 @@
     "portable audio": "przenośne audio",
     "pot": "garnek",
     "potplant": "roślina doniczkowa",
+    "pottery": "garncarstwo",
     "pouf": "pufa",
     "power": "energia",
     "power tools": "elektronarzędzia",
@@ -1178,6 +1183,7 @@
     "stone": "kamień",
     "stone sets": "zestawy kamieni",
     "stones": "kamienie",
+    "stoneware": "kamionka",
     "stool": "stołek",
     "storage": "przechowywanie",
     "storage furniture": "meble do przechowywania",

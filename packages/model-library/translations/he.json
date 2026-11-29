@@ -1,6 +1,7 @@
 {
   "license": "SPDX-License-Identifier: Apache-2.0",
   "names": {
+    "gladoffice-originals-stoneware-bowl": "קערת קרמיקת גרס",
     "kenney-car-ambulance": "אמבולנס",
     "kenney-car-box": "ארגז",
     "kenney-car-cone": "קונוס תנועה",
@@ -340,6 +341,7 @@
     "scene-windmill-hill": "טחנת רוח על גבעה"
   },
   "source": {
+    "gladoffice-originals-stoneware-bowl": "5e0e9937153f",
     "kenney-car-ambulance": "5db2f0ea0053",
     "kenney-car-box": "ef90fcddc4f0",
     "kenney-car-cone": "72d35e02e983",
@@ -737,6 +739,7 @@
     "bookshelf": "כוננית ספרים",
     "botany": "בוטניקה",
     "bottle": "בקבוק",
+    "bowl": "קערה",
     "box": "קופסה",
     "brass": "פליז",
     "bread": "לחם",
@@ -776,6 +779,7 @@
     "celebration": "חגיגה",
     "celler": "מרתף יין",
     "ceramic vases": "אגרטלי קרמיקה",
+    "ceramics": "קרמיקה",
     "chair": "כיסא",
     "chairs": "כיסאות",
     "chandelier": "נברשת",
@@ -1082,6 +1086,7 @@
     "portable audio": "שמע נייד",
     "pot": "סיר",
     "potplant": "עציץ",
+    "pottery": "קדרות",
     "pouf": "פוף",
     "power": "חשמל",
     "power tools": "כלי עבודה חשמליים",
@@ -1178,6 +1183,7 @@
     "stone": "אבן",
     "stone sets": "סטים של אבנים",
     "stones": "אבנים",
+    "stoneware": "גרס",
     "stool": "שרפרף",
     "storage": "אחסון",
     "storage furniture": "רהיטי אחסון",

@@ -1094,6 +1094,10 @@ converts each one, and changes nothing else:
   opaque, PNG where transparent, kept only when smaller): 45.1 MB → 33.1 MB in all, geometry
   and materials unchanged (docs/spec/fly-through.md, 4.1, Lighter library models).
 - Thumbnails (`files/thumbs/<id>.webp`, 256 px) are our own renders of the GLBs.
+- The `gladoffice-originals` pack (the stoneware bowl) is not copied: our own code makes it
+  (`tools/model-library/sources/gladoffice.mjs`, `import.mjs gladoffice`), from no outside
+  model, picture or scan, dedicated to the public domain with CC0 1.0 like the rest of the
+  library (`licences/gladoffice-originals.txt`).
 - The sample scene `scene-character-hello` (`files/scenes/`, listed in `scenes.json`) embeds
   the library model `kenney-people-character-female-c` from Kenney Mini Characters
   (https://kenney.nl/assets/mini-characters, CC0 1.0, licence text

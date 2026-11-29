@@ -141,7 +141,7 @@ export function putModel(catalogue, glb, fields) {
   return entry
 }
 
-const SOURCE_NAMES = { kenney: 'Kenney', polyhaven: 'Poly Haven' }
+const SOURCE_NAMES = { gladoffice: 'GladOffice', kenney: 'Kenney', polyhaven: 'Poly Haven' }
 
 /** SOURCES.md from the catalogue: the packs taken, then the ones left out. */
 export async function writeSources(catalogue) {

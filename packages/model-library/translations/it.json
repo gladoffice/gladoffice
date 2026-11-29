@@ -1,6 +1,7 @@
 {
   "license": "SPDX-License-Identifier: Apache-2.0",
   "names": {
+    "gladoffice-originals-stoneware-bowl": "Ciotola in gres",
     "kenney-car-ambulance": "Ambulanza",
     "kenney-car-box": "Cassa",
     "kenney-car-cone": "Cono stradale",
@@ -340,6 +341,7 @@
     "scene-windmill-hill": "Mulino a vento su una collina"
   },
   "source": {
+    "gladoffice-originals-stoneware-bowl": "5e0e9937153f",
     "kenney-car-ambulance": "5db2f0ea0053",
     "kenney-car-box": "ef90fcddc4f0",
     "kenney-car-cone": "72d35e02e983",
@@ -737,6 +739,7 @@
     "bookshelf": "libreria",
     "botany": "botanica",
     "bottle": "bottiglia",
+    "bowl": "ciotola",
     "box": "scatola",
     "brass": "ottone",
     "bread": "pane",
@@ -776,6 +779,7 @@
     "celebration": "festeggiamento",
     "celler": "cantina",
     "ceramic vases": "vasi in ceramica",
+    "ceramics": "ceramica",
     "chair": "sedia",
     "chairs": "sedie",
     "chandelier": "lampadario",
@@ -1082,6 +1086,7 @@
     "portable audio": "audio portatile",
     "pot": "pentola",
     "potplant": "pianta in vaso",
+    "pottery": "vasellame",
     "pouf": "pouf",
     "power": "energia",
     "power tools": "elettroutensili",
@@ -1178,6 +1183,7 @@
     "stone": "pietra",
     "stone sets": "set di pietre",
     "stones": "pietre",
+    "stoneware": "gres",
     "stool": "sgabello",
     "storage": "contenitore",
     "storage furniture": "mobili contenitori",

@@ -41,7 +41,11 @@
   /** thumbnails a page of the grid adds as it scrolls */
   const PAGE = 60
   /** brand names: never translated */
-  const SOURCE_NAMES: Record<ModelSource, string> = { kenney: 'Kenney', polyhaven: 'Poly Haven' }
+  const SOURCE_NAMES: Record<ModelSource, string> = {
+    gladoffice: 'GladOffice',
+    kenney: 'Kenney',
+    polyhaven: 'Poly Haven',
+  }
 
   const t = (key: keyof LibraryStrings, params?: Params) =>
     format(
