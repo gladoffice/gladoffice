@@ -807,6 +807,11 @@ drops in its notes`, and `read(write(doc)) equals doc for templates of every kin
   model's `src` is a `media/<16 hex>.<ext>` path or a `data:` URL. The optional fields have
   their types and ranges, as the reader's checks accept them, so a value the reader would
   reset fails the schema (the reader stays lenient and names it, Resets are named, above).
+  Each element type's fields are a def of their own (`#/$defs/type-<type>`), so a common
+  validator with its default options checks deeply nested groups: inlined into every type,
+  the shared values made Ajv's element function too large for 13 levels of groups on Node's
+  stack, and real websites nest 15 (acceptance: `a validator with its default options checks
+groups nested 40 deep`, `glad-schema.test.ts`).
 - **Limits** (quality.md, Malformed files): the package is read through `unzipCapped`, at
   most 20 000 entries, 1 GiB an entry, 2 GiB in all; a file that is not a ZIP, has no
   `mimetype` entry with this type first, or has no `document.json` is refused as "Not a
