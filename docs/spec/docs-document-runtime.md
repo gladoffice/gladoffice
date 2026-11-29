@@ -49,8 +49,9 @@ blocks runs after the measured task).
 - `appends at least a few blocks per chunk however slow a block is`
 - `converts the tail chunk by chunk, not before the first paint`
 
-While the tail streams, the pagination paces its whole-document passes (one every few
-seconds on a long document). Once the stream has settled, the pass that is still due runs
+While the tail streams, pagination paces whole-document passes and schedules a new pass
+for tail appends once the mounted prefix has doubled since the preceding pass. Once the
+stream has settled, the pass that is still due runs
 at once instead of at the streaming pace: waiting for it left the last chunk unpaginated
 for seconds, without its section width (`Rec2013_035`: the last two paragraphs wrapped at
 the first section's width in about one open in three).

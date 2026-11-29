@@ -403,7 +403,8 @@ export async function parseDocx(
   )
 
   const scan = scanBody(documentXml)
-  const mediaByRid = await tableBlipMedia(scan.elements, documentXml, zip, rels, docPath)
+  const mediaCaps = pictureMediaCaps(documentXml)
+  const mediaByRid = await tableBlipMedia(scan.elements, documentXml, zip, rels, docPath, mediaCaps)
   const externalTxbxByRid = await externalTxbxParts(documentXml, zip, rels, docPath)
   // sections end at their w:sectPr: the one governing an offset is the first
   // sectPr at or after it (page/margin-anchored drawing placement)
@@ -438,6 +439,7 @@ export async function parseDocx(
     themeColors: theme.colors,
     themeFonts: theme.fonts,
     mediaByRid,
+    mediaCaps,
     externalTxbxByRid,
     referenceOnlyComments,
     sectionAt,
@@ -670,6 +672,7 @@ interface BuildContext {
   themeFonts?: ThemeFonts | null
   /** pre-resolved a:blip rId -> data/external URL for pictures inside w:tbl (extractCell is sync, media reads are async) */
   mediaByRid?: Map<string, string>
+  mediaCaps?: ReadonlyMap<string, number>
   /** pre-fetched external textbox parts (wps:txbx r:txbx -> word/txbx*.xml content; extractTextboxes is sync) */
   externalTxbxByRid?: Map<string, string>
   /** Word order of text box contents in a header/footer part, before layout reorders tables. */
@@ -1223,8 +1226,9 @@ async function buildBlock(
         return buildTextParagraph(base, xml, ctx, true, el.start)
       }
       const rId = /<v:imagedata[^>]*r:id="([^"]+)"/.exec(detect)?.[1]
+      const meta = vmlImageMeta(detect)
       const image = rId
-        ? await mediaDataUrl(ctx.zip, ctx.rels, rId, ctx.sourcePath ?? 'word/document.xml')
+        ? await mediaDataUrl(ctx.zip, ctx.rels, rId, ctx.sourcePath, metafileSideCap(meta))
         : null
       if (image) {
         return {
@@ -1232,7 +1236,7 @@ async function buildBlock(
           type: 'image',
           label: 'Image',
           imageDataUrl: image,
-          ...vmlImageMeta(detect),
+          ...meta,
         }
       }
     }
@@ -4505,11 +4509,9 @@ function buildRun(
       const dataUrl = rId ? mediaByRid.get(rId) : undefined
       if (dataUrl) {
         image = { dataUrl, xml: drawingXml }
-        const extentTag = /<wp:extent[^>]*\/?>/.exec(drawingXml)?.[0] ?? ''
-        const cx = Number(/\bcx\s*=\s*["'](\d+)["']/.exec(extentTag)?.[1] ?? NaN)
-        const cy = Number(/\bcy\s*=\s*["'](\d+)["']/.exec(extentTag)?.[1] ?? NaN)
-        if (cx > 0) image.widthPx = emuToPx(cx)
-        if (cy > 0) image.heightPx = emuToPx(cy)
+        const { imageWidthPx: widthPx, imageHeightPx: heightPx } = drawingPictureSize(drawingXml)
+        if (widthPx !== undefined) image.widthPx = widthPx
+        if (heightPx !== undefined) image.heightPx = heightPx
         const border = picBorderOf(drawingXml)
         if (border) image.border = border
         const xf = picTransformOf(drawingXml)
@@ -4562,17 +4564,9 @@ function buildRun(
         const dataUrl = rId ? mediaByRid.get(rId) : undefined
         if (dataUrl) {
           image = { dataUrl, xml: pictXml }
-          const style = /<v:shape [^>]*style="([^"]*)"/.exec(pictXml)?.[1] ?? ''
-          const w = parseFloat(/(?:^|;)width:([\d.]+)pt/.exec(style)?.[1] ?? '')
-          const h = parseFloat(/(?:^|;)height:([\d.]+)pt/.exec(style)?.[1] ?? '')
-          // w:object declares its size in twips when the v:shape style is absent
-          const objAttrs = /<w:object\b[^>]*>/.exec(pictXml)?.[0] ?? ''
-          const wTw = parseInt(/w:dxaOrig="(\d+)"/.exec(objAttrs)?.[1] ?? '', 10)
-          const hTw = parseInt(/w:dyaOrig="(\d+)"/.exec(objAttrs)?.[1] ?? '', 10)
-          if (w > 0) image.widthPx = Math.round((w / 72) * 96)
-          else if (wTw > 0) image.widthPx = Math.round(wTw / 15)
-          if (h > 0) image.heightPx = Math.round((h / 72) * 96)
-          else if (hTw > 0) image.heightPx = Math.round(hTw / 15)
+          const { imageWidthPx: widthPx, imageHeightPx: heightPx } = vmlPictureSize(pictXml)
+          if (widthPx !== undefined) image.widthPx = widthPx
+          if (heightPx !== undefined) image.heightPx = heightPx
           break
         }
         const hrRect = /<v:rect\b[^>]*\bo:hr="t"[^>]*>/.exec(pictXml)?.[0]
@@ -5797,20 +5791,18 @@ async function hfImages(zip: JSZip, partPath: string, partXml: string): Promise<
     }
     // mc:AlternateContent may hold several blips (mac Word: PDF Choice + PNG
     // Fallback); use the first one whose media resolves
+    const size = drawingPictureSize(frag)
     let dataUrl: string | null = null
     for (const b of frag.matchAll(/<a:blip[^>]*r:embed\s*=\s*["']([^"']+)["']/g)) {
-      dataUrl = await mediaDataUrl(zip, rels, b[1], partPath)
+      dataUrl = await mediaDataUrl(zip, rels, b[1], partPath, metafileSideCap(size))
       if (dataUrl) break
     }
     // textless vector decorations (wpg group of custGeom shapes) render as one SVG
     if (!dataUrl) dataUrl = hfShapeDrawingSvg(frag)
     if (!dataUrl) continue
     const image: HfImage = { dataUrl }
-    const extent = /<wp:extent[^>]*\/?>/.exec(frag)?.[0] ?? ''
-    const cx = parseInt(/\bcx\s*=\s*["'](\d+)["']/.exec(extent)?.[1] ?? '', 10)
-    const cy = parseInt(/\bcy\s*=\s*["'](\d+)["']/.exec(extent)?.[1] ?? '', 10)
-    if (Number.isFinite(cx) && cx > 0) image.widthPx = emuToPx(cx)
-    if (Number.isFinite(cy) && cy > 0) image.heightPx = emuToPx(cy)
+    if (size.imageWidthPx !== undefined) image.widthPx = size.imageWidthPx
+    if (size.imageHeightPx !== undefined) image.heightPx = size.imageHeightPx
     // a:srcRect source crop: two same-image anchors cropped to different
     // regions read as duplicated pictures without it (prod100r1 sample 90)
     const srcRect = /<a:srcRect\s[^>]*\/>/.exec(frag)?.[0]
@@ -5879,15 +5871,13 @@ async function hfImages(zip: JSZip, partPath: string, partXml: string): Promise<
       out.push(image)
       continue
     }
-    const dataUrl = await mediaDataUrl(zip, rels, rId, partPath)
+    const style = tagAttr(frag, 'v:shape', 'style') ?? ''
+    const size = vmlPictureSize(frag, style)
+    const dataUrl = await mediaDataUrl(zip, rels, rId, partPath, metafileSideCap(size))
     if (!dataUrl) continue
-    // VML dimensions live in the v:shape style attribute (pt, in, cm...)
-    const style = /<v:shape[^>]*style="([^"]*)"/.exec(frag)?.[1] ?? ''
     const image: HfImage = { dataUrl }
-    const w = vmlStyleDimPx(style, 'width')
-    const h = vmlStyleDimPx(style, 'height')
-    if (w) image.widthPx = w
-    if (h) image.heightPx = h
+    if (size.imageWidthPx !== undefined) image.widthPx = size.imageWidthPx
+    if (size.imageHeightPx !== undefined) image.heightPx = size.imageHeightPx
     // absolute-positioned shapes (picture watermarks): must not stack into the
     // header strip nor count toward the header height estimate
     if (/position:absolute/.test(style)) {
@@ -5995,7 +5985,8 @@ async function hfGroupPictures(
     const cy = (attrNum(size, 'cy') ?? 0) * sy
     if (cx <= 0 || cy <= 0) return null
     const rId = /<a:blip[^>]*r:embed\s*=\s*["']([^"']+)["']/.exec(pic)?.[1]
-    const dataUrl = rId ? await mediaDataUrl(zip, rels, rId, sourcePath) : null
+    const sizeCap = metafileSideCap({ imageWidthPx: emuToPx(cx), imageHeightPx: emuToPx(cy) })
+    const dataUrl = rId ? await mediaDataUrl(zip, rels, rId, sourcePath, sizeCap) : null
     if (!dataUrl) continue
     const image: HfImage = {
       dataUrl,
@@ -6178,6 +6169,7 @@ async function hfTableMedia(
   if (!partXml.includes('<a:blip') && !partXml.includes('<v:imagedata')) return undefined
   const rels = await parseRels(zip, partPath.replace(/([^/]+)$/, '_rels/$1.rels'))
   const out = new Map<string, string>()
+  const mediaCaps = pictureMediaCaps(partXml)
   for (const [start, end] of hfTblRanges(partXml)) {
     const slice = partXml.slice(start, end)
     const refs = [
@@ -6193,7 +6185,7 @@ async function hfTableMedia(
         out.set(rId, LINKED_PICTURE_PLACEHOLDER)
         continue
       }
-      const dataUrl = await mediaDataUrl(zip, rels, rId, partPath)
+      const dataUrl = await mediaDataUrl(zip, rels, rId, partPath, mediaCaps.get(rId))
       if (dataUrl) out.set(rId, dataUrl)
     }
   }
@@ -7388,13 +7380,7 @@ function imageMeta(xml: string): ImageMeta {
     meta.imageParagraphSpaceBefore = spacingTwips('before')
     meta.imageParagraphSpaceAfter = spacingTwips('after')
   }
-  const extent = /<wp:extent[^>]*\/?>/.exec(xml)?.[0]
-  if (extent) {
-    const cx = parseInt(/\bcx\s*=\s*["'](\d+)["']/.exec(extent)?.[1] ?? '', 10)
-    const cy = parseInt(/\bcy\s*=\s*["'](\d+)["']/.exec(extent)?.[1] ?? '', 10)
-    if (Number.isFinite(cx) && cx > 0) meta.imageWidthPx = emuToPx(cx)
-    if (Number.isFinite(cy) && cy > 0) meta.imageHeightPx = emuToPx(cy)
-  }
+  Object.assign(meta, drawingPictureSize(xml))
   const effect = /<wp:inline\b[^>]*>[\s\S]*?<wp:effectExtent\b([^>]*)\/?>/.exec(xml)?.[1]
   if (effect) {
     const px = (name: string): number => {
@@ -7537,12 +7523,8 @@ function imageMeta(xml: string): ImageMeta {
  * behind-text z-index, and margin-relative centering.
  */
 function vmlImageMeta(xml: string): ImageMeta {
-  const meta: ImageMeta = {}
-  const style = /<v:shape [^>]*style="([^"]*)"/.exec(xml)?.[1] ?? ''
-  const w = parseFloat(/(?:^|;)width:([\d.]+)pt/.exec(style)?.[1] ?? '')
-  const h = parseFloat(/(?:^|;)height:([\d.]+)pt/.exec(style)?.[1] ?? '')
-  if (w > 0) meta.imageWidthPx = Math.round((w / 72) * 96)
-  if (h > 0) meta.imageHeightPx = Math.round((h / 72) * 96)
+  const style = tagAttr(xml, 'v:shape', 'style') ?? ''
+  const meta: ImageMeta = vmlPictureSize(xml, style)
   const jc = /<w:jc w:val="([^"]+)"/.exec(xml)?.[1]
   if (jc === 'center') meta.imageAlign = 'center'
   else if (jc === 'right' || jc === 'end') meta.imageAlign = 'right'
@@ -7569,40 +7551,100 @@ function vmlImageMeta(xml: string): ImageMeta {
   return meta
 }
 
+type PictureSize = Pick<Block, 'imageWidthPx' | 'imageHeightPx'>
+
+function drawingPictureSize(xml: string): PictureSize {
+  const extent = /<wp:extent\b[^>]*>/.exec(xml)?.[0] ?? ''
+  const cx = Number(/\bcx\s*=\s*["'](\d+)["']/.exec(extent)?.[1])
+  const cy = Number(/\bcy\s*=\s*["'](\d+)["']/.exec(extent)?.[1])
+  return {
+    ...(Number.isFinite(cx) && cx > 0 ? { imageWidthPx: emuToPx(cx) } : {}),
+    ...(Number.isFinite(cy) && cy > 0 ? { imageHeightPx: emuToPx(cy) } : {}),
+  }
+}
+
+function vmlPictureSize(xml: string, style = tagAttr(xml, 'v:shape', 'style') ?? ''): PictureSize {
+  const wTw = Number(tagAttr(xml, 'w:object', 'w:dxaOrig'))
+  const hTw = Number(tagAttr(xml, 'w:object', 'w:dyaOrig'))
+  const w = vmlStyleDimPx(style, 'width') ?? (wTw > 0 ? Math.round(wTw / 15) : undefined)
+  const h = vmlStyleDimPx(style, 'height') ?? (hTw > 0 ? Math.round(hTw / 15) : undefined)
+  return {
+    ...(w !== undefined ? { imageWidthPx: w } : {}),
+    ...(h !== undefined ? { imageHeightPx: h } : {}),
+  }
+}
+
+const DEFAULT_METAFILE_SIDE_PX = 2048
+
+function metafileSideCap({ imageWidthPx = 0, imageHeightPx = 0 }: PictureSize): number {
+  return Math.ceil(2 * Math.max(imageWidthPx, imageHeightPx)) || DEFAULT_METAFILE_SIDE_PX
+}
+
+/** Run pictures share their relationship's URL. Size it for every use in this part,
+ * including body pictures that reuse a relationship resolved first for a table. */
+function pictureMediaCaps(xml: string): Map<string, number> {
+  const caps = new Map<string, number>()
+  for (const [fragment, kind] of xml.matchAll(
+    /<w:(drawing|pict|object)\b[^>]*>[\s\S]*?<\/w:\1>/g,
+  )) {
+    const refs = fragment.matchAll(
+      kind === 'drawing'
+        ? /<a:blip[^>]*r:embed\s*=\s*["']([^"']+)["']/g
+        : /<v:imagedata[^>]*r:id\s*=\s*["']([^"']+)["']/g,
+    )
+    const size = kind === 'drawing' ? drawingPictureSize(fragment) : vmlPictureSize(fragment)
+    const cap = metafileSideCap(size)
+    for (const [, rId] of refs) caps.set(rId, Math.max(caps.get(rId) ?? 0, cap))
+  }
+  return caps
+}
+
 /** resolve an image relationship id to a data URL (embedded parts only) */
 async function mediaDataUrl(
   zip: JSZip,
   rels: Map<string, RelInfo>,
   rId: string,
   sourcePath = 'word/document.xml',
+  maxSidePx?: number,
 ): Promise<string | null> {
   const rel = rels.get(rId)
   if (!rel || rel.targetMode === 'External') return null
   const partPath = resolveRelationshipTargetPath(sourcePath, rel.target)
-  return partPath ? mediaPartDataUrl(zip, partPath) : null
+  return partPath ? mediaPartDataUrl(zip, partPath, maxSidePx) : null
 }
 
-/** one string per media part: a picture anchored on thousands of paragraphs
- * (pdf2docx output) otherwise holds thousands of base64 copies and OOMs the renderer */
+/** Repeated anchors share their data URL. A metafile may be used at several sizes.
+ * The archive owns the cached conversions. */
 const mediaDataUrlCache = new WeakMap<JSZip, Map<string, Promise<string | null>>>()
 
-function mediaPartDataUrl(zip: JSZip, partPath: string): Promise<string | null> {
-  let cache = mediaDataUrlCache.get(zip)
-  if (!cache) mediaDataUrlCache.set(zip, (cache = new Map()))
-  let pending = cache.get(partPath)
-  if (!pending) {
-    pending = readMediaPartDataUrl(zip, partPath)
-    cache.set(partPath, pending)
-  }
-  return pending
-}
-
-async function readMediaPartDataUrl(zip: JSZip, partPath: string): Promise<string | null> {
+async function mediaPartDataUrl(
+  zip: JSZip,
+  partPath: string,
+  maxSidePx = DEFAULT_METAFILE_SIDE_PX,
+): Promise<string | null> {
   const file = zip.file(partPath)
   if (!file) return null
   const mime = await imagePartMime(zip, partPath)
   if (!mime) return null
-  if (isMetafileMime(mime)) return metafileToDataUrl(await file.async('arraybuffer'), mime)
+  const key = isMetafileMime(mime) ? partPath + '\0' + maxSidePx : partPath
+  let cache = mediaDataUrlCache.get(zip)
+  const cached = cache?.get(key)
+  if (cached) return cached
+  const pending = readMediaPartDataUrl(zip, file, partPath, mime, maxSidePx)
+  if (!cache) mediaDataUrlCache.set(zip, (cache = new Map()))
+  cache.set(key, pending)
+  return pending
+}
+
+async function readMediaPartDataUrl(
+  zip: JSZip,
+  file: JSZipObject,
+  partPath: string,
+  mime: string,
+  maxSidePx: number,
+): Promise<string | null> {
+  if (isMetafileMime(mime))
+    return metafileToDataUrl(await file.async('arraybuffer'), mime, { maxSidePx })
   if (isTiffMime(mime)) return tiffToDataUrlAsync(await file.async('arraybuffer'))
   return mediaPartSrc(zip, file, partPath, mime)
 }
@@ -7688,7 +7730,8 @@ async function tableBlipMedia(
   documentXml: string,
   zip: JSZip,
   rels: Map<string, RelInfo>,
-  sourcePath = 'word/document.xml',
+  sourcePath: string,
+  mediaCaps: ReadonlyMap<string, number>,
 ): Promise<Map<string, string>> {
   const out = new Map<string, string>()
   const rIds = new Set<string>()
@@ -7712,7 +7755,7 @@ async function tableBlipMedia(
       out.set(rId, LINKED_PICTURE_PLACEHOLDER)
       continue
     }
-    const dataUrl = await mediaDataUrl(zip, rels, rId, sourcePath)
+    const dataUrl = await mediaDataUrl(zip, rels, rId, sourcePath, mediaCaps.get(rId))
     if (dataUrl) out.set(rId, dataUrl)
   }
   return out
@@ -7761,7 +7804,8 @@ async function resolveBlipMedia(xml: string, ctx: BuildContext): Promise<void> {
       ctx.zip,
       ctx.rels,
       rId,
-      ctx.sourcePath ?? 'word/document.xml',
+      ctx.sourcePath,
+      ctx.mediaCaps?.get(rId),
     )
     if (dataUrl) media.set(rId, dataUrl)
   }
@@ -7781,7 +7825,7 @@ async function extractImage(xml: string, ctx: BuildContext): Promise<string | nu
   if (isLinkedTarget(rel)) return LINKED_PICTURE_PLACEHOLDER
 
   const path = resolveRelationshipTargetPath(ctx.sourcePath ?? 'word/document.xml', rel.target)
-  return path ? mediaPartDataUrl(ctx.zip, path) : null
+  return path ? mediaPartDataUrl(ctx.zip, path, metafileSideCap(drawingPictureSize(xml))) : null
 }
 
 /** the first picture's Office 2016 SVG (`asvg:svgBlip` inside its a:blip) as a data URL, or null */
@@ -8078,7 +8122,7 @@ async function extractDiagramDrawing(
   // picture fills resolve through the drawing part's own rels (../media/...)
   const relsPath = drawingPath.replace(/([^/]+)$/, '_rels/$1.rels')
   const rels = await parseRels(ctx.zip, relsPath)
-  const mediaOf = async (rId: string): Promise<string | null> => {
+  const mediaOf = async (rId: string, maxSidePx: number): Promise<string | null> => {
     const rel = rels.get(rId)
     if (!rel || rel.targetMode === 'External') return null
     const path = resolveRelationshipTargetPath(drawingPath, rel.target)
@@ -8087,7 +8131,7 @@ async function extractDiagramDrawing(
     if (!f) return null
     const mime = await imagePartMime(ctx.zip, path)
     if (!mime) return null
-    if (isMetafileMime(mime)) return metafileToDataUrl(await f.async('arraybuffer'), mime)
+    if (isMetafileMime(mime)) return mediaPartDataUrl(ctx.zip, path, maxSidePx)
     return mediaPartSrc(ctx.zip, f, path, mime)
   }
   const sps: XNode[] = []
@@ -8126,7 +8170,8 @@ async function extractDiagramDrawing(
     const blipFill = findChild(spPr, 'a:blipFill')
     if (blipFill) {
       const rId = attrsOf(findChild(blipFill, 'a:blip') ?? {})['r:embed']
-      const dataUrl = rId ? await mediaOf(rId) : null
+      const maxSidePx = metafileSideCap({ imageWidthPx: shape.wPx, imageHeightPx: shape.hPx })
+      const dataUrl = rId ? await mediaOf(rId, maxSidePx) : null
       if (dataUrl) {
         shape.imageDataUrl = dataUrl
         const fr = /<a:fillRect\s[^>]*\/>/.exec(serializeXNode(blipFill))?.[0]
@@ -8201,7 +8246,7 @@ async function oleDisplay(
   const out: Pick<
     Block,
     'imageDataUrl' | 'oleProgId' | 'imageWidthPx' | 'imageHeightPx' | 'imageAlign'
-  > = {}
+  > = vmlPictureSize(xml)
   const progId = /<o:OLEObject[^>]*ProgID="([^"]+)"/.exec(xml)?.[1]
   if (progId) out.oleProgId = progId
   const path = relPartPath(ctx, /<v:imagedata[^>]*r:id="([^"]+)"/.exec(xml)?.[1])
@@ -8209,25 +8254,12 @@ async function oleDisplay(
   if (file && path) {
     const mime = await imagePartMime(ctx.zip, path)
     if (isMetafileMime(mime)) {
-      const converted = await metafileToDataUrl(await file.async('arraybuffer'), mime)
+      const converted = await mediaPartDataUrl(ctx.zip, path, metafileSideCap(out))
       if (converted) out.imageDataUrl = converted
     } else if (mime) {
       out.imageDataUrl = await mediaPartSrc(ctx.zip, file, path, mime)
     }
   }
-  // Word draws the preview at the declared size — v:shape style (pt), falling
-  // back to w:object dxaOrig/dyaOrig (twips). Without it the metafile preview's
-  // intrinsic pixels (2x dpiScale) blow up to the full content width.
-  const style = /<v:shape [^>]*style="([^"]*)"/.exec(xml)?.[1] ?? ''
-  const wPt = parseFloat(/(?:^|;)width:([\d.]+)pt/.exec(style)?.[1] ?? '')
-  const hPt = parseFloat(/(?:^|;)height:([\d.]+)pt/.exec(style)?.[1] ?? '')
-  const objAttrs = /<w:object\b[^>]*>/.exec(xml)?.[0] ?? ''
-  const wTw = parseInt(/w:dxaOrig="(\d+)"/.exec(objAttrs)?.[1] ?? '', 10)
-  const hTw = parseInt(/w:dyaOrig="(\d+)"/.exec(objAttrs)?.[1] ?? '', 10)
-  const w = wPt > 0 ? (wPt / 72) * 96 : wTw > 0 ? wTw / 15 : 0
-  const h = hPt > 0 ? (hPt / 72) * 96 : hTw > 0 ? hTw / 15 : 0
-  if (w > 0) out.imageWidthPx = Math.round(w)
-  if (h > 0) out.imageHeightPx = Math.round(h)
   const jc = /<w:jc w:val="([^"]+)"/.exec(xml)?.[1]
   if (jc === 'center') out.imageAlign = 'center'
   else if (jc === 'right' || jc === 'end') out.imageAlign = 'right'

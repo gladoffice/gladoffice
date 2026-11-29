@@ -281,7 +281,12 @@ async function processFile(row, worker, signal) {
         timeout: 90_000,
       })
       result.ms.open = session.openMs
-      const settle = await waitSettled(session.frame, { signal })
+      // a long streamed open may settle late; half the file's budget leaves the other half to
+      // capture a file that never settles (it is then captured unsettled, not timed out)
+      const settle = await waitSettled(session.frame, {
+        timeout: Math.max(60_000, TIMEOUT_MS / 2),
+        signal,
+      })
       result.settled = settle.settled
       result.ms.settle = settle.ms
       t = Date.now()

@@ -57,6 +57,7 @@ import { bumpHfProbeFontEpoch } from '@gladoffice/docs-core/editor/hf-dom'
 import { FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
 import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
 import { setBodyFieldResults } from '@gladoffice/docs-core/editor/layout-field-decos'
+import { PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
 import { NO_LAYOUT_FIELDS, passLayoutFields } from './layout-fields-pass'
 import { applyTocPageDisplays } from '@gladoffice/docs-core/editor/toc-refresh'
 import { BlockIndex } from '@gladoffice/docs-core/pagination-index'
@@ -75,19 +76,9 @@ import { buildPrintPageGaps } from './pagination-print-gaps'
 import { lastPageFootnoteAreaOf } from './last-page-footnotes'
 import { applyBlockPatches, applyLayoutSpecs } from './pagination-block-patches'
 import { publishPageDebug } from './pagination-debug'
+import { editPassDelay, streamingPassDelay } from './pagination-schedule'
 import type { PaginationContext } from './pagination-context'
 
-/** min gap between whole-document pagination passes while a phased open streams its tail */
-const STREAMING_PASS_GAP_MS = 1500
-/** passes wait at least this many times their own duration while streaming */
-const STREAMING_PASS_DUTY = 4
-const STREAMING_PASS_GAP_MAX_MS = 15_000
-/** after an edit, the pass waits this many times its own last duration (300 ms floor) */
-const EDIT_PASS_DUTY = 3
-const EDIT_PASS_DEBOUNCE_MAX_MS = 2000
-/** a pass re-running for its own late-applied widths / suppression: nobody is
- *  typing, so it only waits for the previous pass's DOM writes to commit */
-const FOLLOW_UP_PASS_DELAY_MS = 100
 /** consecutive follow-up passes a pass may schedule for itself */
 const MAX_FOLLOW_UP_PASSES = 6
 
@@ -178,7 +169,6 @@ export function mountPagination(context: PaginationContext): () => void {
   const followUpAt = (why: string, dirtyIndex: number | null) => {
     retrigger.push(why)
     if (followUps >= MAX_FOLLOW_UP_PASSES) return
-    selfScheduled = true
     onUpdate(null, dirtyIndex, true)
   }
   const followUp = (why: string) => followUpAt(why, null)
@@ -885,37 +875,26 @@ export function mountPagination(context: PaginationContext): () => void {
     fastIndex: number | null = null,
     dirtyIndex: number | null = fastIndex,
     isFollowUp = false,
+    isAppend = false,
   ) => {
     if (disposed || editor?.isDestroyed) return
     if (fastIndex === null) fastEdits = null
     else fastEdits?.add(fastIndex)
     dirtyFrom = dirtyIndex === null || dirtyFrom === null ? null : Math.min(dirtyFrom, dirtyIndex)
-    // while the tail streams, chunks land every few frames: a plain debounce
-    // would either never fire (dense chunks) or pay a whole-document pass
-    // per chunk (sparse ones); keep the pass already due and pace new ones
     if (isPhasedContentPending(editor?.view)) {
-      if (timer) return
-      // a whole-document pass grows with the streamed content; keep it to a
-      // fraction of the streaming time so the tail lands sooner
-      const gap = Math.min(
-        STREAMING_PASS_GAP_MAX_MS,
-        Math.max(STREAMING_PASS_GAP_MS, lastPassMs * STREAMING_PASS_DUTY),
+      if (timer || isFollowUp) return
+      const delay = streamingPassDelay(
+        performance.now() - lastPassAt,
+        lastPassMs,
+        lastPassChildCount,
+        isAppend ? editor?.state.doc.childCount : undefined,
       )
-      const delay = Math.max(300, gap - (performance.now() - lastPassAt))
-      timer = window.setTimeout(remeasure, delay)
+      if (delay !== null) timer = window.setTimeout(remeasure, delay)
       return
     }
+    selfScheduled ||= isFollowUp
     if (timer) window.clearTimeout(timer)
-    // a whole-document pass after every pause blocks typing on long
-    // documents: wait longer when the last pass was slow (Word paginates in
-    // the background too); short documents keep the 300 ms feel. A typed
-    // edit arriving after a follow-up re-arms the timer with the edit delay.
-    timer = window.setTimeout(
-      remeasure,
-      isFollowUp
-        ? FOLLOW_UP_PASS_DELAY_MS
-        : Math.min(EDIT_PASS_DEBOUNCE_MAX_MS, Math.max(300, lastPassMs * EDIT_PASS_DUTY)),
-    )
+    timer = window.setTimeout(remeasure, editPassDelay(lastPassMs, isFollowUp))
   }
   // while a phased open streams its tail, this effect re-runs as the section
   // state fills in: a synchronous whole-document pass per run made a long
@@ -946,7 +925,12 @@ export function mountPagination(context: PaginationContext): () => void {
   scroller.addEventListener('scroll', locate, { passive: true })
   const onDocUpdate = ({ transaction }: { transaction: Transaction }) => {
     resetWidthPassHistory(colWidthPass)
-    onUpdate(singleInlineEditIndex(transaction), firstChangedTopLevelIndex(transaction))
+    onUpdate(
+      singleInlineEditIndex(transaction),
+      firstChangedTopLevelIndex(transaction),
+      false,
+      transaction.getMeta(PHASED_APPEND) === true,
+    )
   }
   editor?.on('update', onDocUpdate)
   // justify-shrink re-decides via decoration-only transactions that move the
@@ -980,8 +964,9 @@ export function mountPagination(context: PaginationContext): () => void {
   editor?.on('transaction', onShrinkTr)
   // a streamed open settled: the due pass runs now, not at the streaming pace (runtime spec)
   const onPhasedSettled = () => {
-    if (disposed || editor?.isDestroyed || !timer || isPhasedContentPending(editor?.view)) return
-    window.clearTimeout(timer)
+    if (disposed || editor?.isDestroyed || isPhasedContentPending(editor?.view)) return
+    if (!timer && dirtyFrom === Infinity) return
+    if (timer) window.clearTimeout(timer)
     remeasure()
   }
   document.addEventListener(PHASED_CONTENT_SETTLED_EVENT, onPhasedSettled)
