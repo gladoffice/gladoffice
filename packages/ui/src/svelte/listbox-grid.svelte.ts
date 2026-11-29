@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-/** Keyboard focus for the model and scene listboxes, in the rendered tile order. */
-export class LibraryGrid {
+/**
+ * Arrow, Home, End and Enter keys for a grid of `role="option"` tiles, in their rendered
+ * order (the 3D model and scene browsers); columns are counted from the first row.
+ */
+export class ListboxGrid {
   element = $state<HTMLDivElement>()
   active = $state(0)
 

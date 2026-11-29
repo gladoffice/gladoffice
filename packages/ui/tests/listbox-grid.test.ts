@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
 import { expect, it, vi } from 'vitest'
-import { LibraryGrid } from '../src/library/grid-navigation.svelte'
+import { ListboxGrid } from '../src/svelte/listbox-grid.svelte'
 
 it('focuses the latest tile when another move happens before the page renders', async () => {
   const reveal = vi.fn()
-  const grid = new LibraryGrid(reveal)
+  const grid = new ListboxGrid(reveal)
   const element = document.body.appendChild(document.createElement('div'))
   grid.element = element
   try {
