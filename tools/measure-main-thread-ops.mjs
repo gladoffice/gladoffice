@@ -4,8 +4,9 @@
  * quality.md, Long actions › Saves and opens off the page): each operation runs in
  * Chromium on a page of the web app's development server, once on the page (the inline
  * path, the code the page ran before) and once through its worker entry, on the same
- * file. For each run it prints the wall time, the page's long tasks (over 50 ms) summed,
- * the longest one, and the blocking time past 50 ms of each (total blocking time).
+ * file. For each run it prints the wall time, the page's main-thread task time (busy, short
+ * tasks included; DevTools protocol `TaskDuration`), its long tasks (over 50 ms) summed, the
+ * longest one, and the blocking time past 50 ms of each (total blocking time).
  *
  *   node tools/measure-main-thread-ops.mjs <dev-server-url> [--glad deck.glad]
  *     [--pptx deck.pptx] [--docx big.docx] [--only page|worker] [--json out.json]
@@ -89,13 +90,14 @@ await page.evaluate(() => {
   globalThis.__measure = {
     bytes: async (name) =>
       new Uint8Array(await (await fetch(`/__measure/${encodeURIComponent(name)}`)).arrayBuffer()),
-    /** runs `work`, then waits for the long tasks it caused to be reported */
+    /** runs `work` in a task of its own, then waits for its long tasks to be reported */
     async time(work) {
+      await new Promise((done) => setTimeout(done, 100))
       const from = performance.now()
       await work()
       const to = performance.now()
       await new Promise((done) => setTimeout(done, 500))
-      const mine = tasks.filter((t) => t.startTime >= from - 1 && t.startTime < to)
+      const mine = tasks.filter((t) => t.startTime + t.duration > from && t.startTime < to)
       const sum = mine.reduce((total, t) => total + t.duration, 0)
       return {
         wallMs: Math.round(to - from),
@@ -108,11 +110,25 @@ await page.evaluate(() => {
   }
 })
 
+const cdp = await page.context().newCDPSession(page)
+await cdp.send('Performance.enable')
+/** the page's main-thread task time so far, in ms (short tasks included) */
+const taskTime = async () =>
+  1000 *
+  (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration').value
+
 const results = []
-const report = (operation, path, result) => {
+/** `prepare` (untimed) leaves the operation in `globalThis.__job`; then it is timed */
+const report = async (operation, path, prepare, args) => {
+  await page.evaluate(prepare, args)
+  const before = await taskTime()
+  const result = await page.evaluate(() => globalThis.__measure.time(globalThis.__job))
+  // the 0.6 s of waiting around the work is idle, so it adds next to nothing
+  result.busyMs = Math.round((await taskTime()) - before)
   results.push({ operation, path, ...result })
   console.log(
     `${operation.padEnd(12)} ${path.padEnd(7)} wall ${String(result.wallMs).padStart(6)} ms  ` +
+      `busy ${String(result.busyMs).padStart(6)} ms  ` +
       `long tasks ${String(result.longTaskMs).padStart(6)} ms (${result.tasks})  ` +
       `longest ${String(result.longestMs).padStart(5)} ms  blocking ${result.blockingMs} ms`,
   )
@@ -120,92 +136,84 @@ const report = (operation, path, result) => {
 
 if (files.pptx)
   for (const path of paths)
-    report(
+    await report(
       'importPptx',
       path,
-      await page.evaluate(
-        async ({ M, name, path }) => {
-          const bytes = await globalThis.__measure.bytes(name)
-          const index = await import(M.pptxArtboard)
-          const inline = await import(M.pptxImport)
-          return globalThis.__measure.time(async () => {
-            if (path === 'worker') return index.importPptxOffThread(bytes, { name: 'deck' })
-            // as Slides opened a deck before: the embedded fonts were decoded in a worker of
-            // their own, so their decode is left out here; the rest ran on the page
-            return inline.importPptx(bytes, { name: 'deck', decodeFonts: async (files) => files })
-          })
-        },
-        { M: MODULES, name: basename(files.pptx), path },
-      ),
+      async ({ M, name, path }) => {
+        const bytes = await globalThis.__measure.bytes(name)
+        const index = await import(M.pptxArtboard)
+        const inline = await import(M.pptxImport)
+        globalThis.__job = () =>
+          path === 'worker'
+            ? index.importPptxOffThread(bytes, { name: 'deck' })
+            : // as Slides opened a deck before: the embedded fonts were decoded in a worker
+              // of their own, so their decode is left out here; the rest ran on the page
+              inline.importPptx(bytes, { name: 'deck', decodeFonts: async (files) => files })
+      },
+      { M: MODULES, name: basename(files.pptx), path },
     )
 
 if (files.glad || files.pptx)
   for (const operation of ['readGlad', 'writeGlad']) {
     if (operation === 'readGlad' && !files.glad) continue
     for (const path of paths)
-      report(
+      await report(
         operation,
         path,
-        await page.evaluate(
-          async ({ M, glad, pptx, operation, path }) => {
-            const [pack, codec] = await Promise.all([import(M.gladPackage), import(M.gladCodec)])
-            const api = path === 'worker' ? pack : codec
-            const bytes = glad ? await globalThis.__measure.bytes(glad) : null
-            if (operation === 'readGlad')
-              return globalThis.__measure.time(() => api.readGlad(bytes))
-            const doc = bytes
-              ? await codec.readGlad(bytes)
-              : (
-                  await (
-                    await import(M.pptxImport)
-                  ).importPptx(await globalThis.__measure.bytes(pptx))
-                ).doc
-            // a fresh media cache: a first save, every medium packed
-            return globalThis.__measure.time(() => api.writeGlad(doc, new Map()))
-          },
-          {
-            M: MODULES,
-            glad: files.glad && basename(files.glad),
-            pptx: files.pptx && basename(files.pptx),
-            operation,
-            path,
-          },
-        ),
+        async ({ M, glad, pptx, operation, path }) => {
+          const [pack, codec] = await Promise.all([import(M.gladPackage), import(M.gladCodec)])
+          const api = path === 'worker' ? pack : codec
+          const bytes = glad ? await globalThis.__measure.bytes(glad) : null
+          if (operation === 'readGlad') return void (globalThis.__job = () => api.readGlad(bytes))
+          const doc = bytes
+            ? await codec.readGlad(bytes)
+            : (
+                await (
+                  await import(M.pptxImport)
+                ).importPptx(await globalThis.__measure.bytes(pptx))
+              ).doc
+          // a fresh media cache: a first save, every medium packed
+          globalThis.__job = () => api.writeGlad(doc, new Map())
+        },
+        {
+          M: MODULES,
+          glad: files.glad && basename(files.glad),
+          pptx: files.pptx && basename(files.pptx),
+          operation,
+          path,
+        },
       )
   }
 
 if (files.docx)
   for (const path of paths)
-    report(
+    await report(
       'docx build',
       path,
-      await page.evaluate(
-        async ({ M, name, path }) => {
-          const [{ parseDocxOffThread }, build, jobs] = await Promise.all([
-            import(M.docxParse),
-            import(M.docxBuild),
-            import(M.docxJobs),
-          ])
-          const parsed = await parseDocxOffThread(await globalThis.__measure.bytes(name))
-          // every tenth paragraph edited, the rest kept: a save after a round of edits
-          const saveBlocks = parsed.blocks
-            .filter((b) => !b.hidden)
-            .map((b, i) =>
-              i % 10 === 0 && b.type === 'paragraph'
-                ? {
-                    kind: 'generated',
-                    docxIndex: b.docxIndex,
-                    block: { type: 'paragraph', runs: [{ text: `edited ${i}` }] },
-                  }
-                : { kind: 'original', docxIndex: b.docxIndex },
-            )
-          const request = { parsed, saveBlocks, options: {}, pmJson: { type: 'doc', content: [] } }
-          return globalThis.__measure.time(() =>
-            path === 'worker' ? build.buildDocxOffThread(request) : jobs.runDocxBuild(request),
+      async ({ M, name, path }) => {
+        const [{ parseDocxOffThread }, build, jobs] = await Promise.all([
+          import(M.docxParse),
+          import(M.docxBuild),
+          import(M.docxJobs),
+        ])
+        const parsed = await parseDocxOffThread(await globalThis.__measure.bytes(name))
+        // every tenth paragraph edited, the rest kept: a save after a round of edits
+        const saveBlocks = parsed.blocks
+          .filter((b) => !b.hidden)
+          .map((b, i) =>
+            i % 10 === 0 && b.type === 'paragraph'
+              ? {
+                  kind: 'generated',
+                  docxIndex: b.docxIndex,
+                  block: { type: 'paragraph', runs: [{ text: `edited ${i}` }] },
+                }
+              : { kind: 'original', docxIndex: b.docxIndex },
           )
-        },
-        { M: MODULES, name: basename(files.docx), path },
-      ),
+        const request = { parsed, saveBlocks, options: {}, pmJson: { type: 'doc', content: [] } }
+        globalThis.__job = () =>
+          path === 'worker' ? build.buildDocxOffThread(request) : jobs.runDocxBuild(request)
+      },
+      { M: MODULES, name: basename(files.docx), path },
     )
 
 await browser.close()
