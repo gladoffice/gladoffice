@@ -135,3 +135,23 @@ describe('space layer', () => {
     expect(drawn.at(-1)).toMatchObject({ w: 320, h: 180 })
   })
 })
+
+it('a scenery space draws no board cards', async () => {
+  const scenery: SpaceFlyThrough = {
+    ...flyThrough,
+    slides: 'canvas',
+    stops: { a: { shape: 'circle' }, b: { shape: 'rect' } },
+  }
+  const host = document.createElement('div')
+  const track = flyThroughTrack(scenery, refs, frame())
+  const layer = kind.mount(host, scenery, track, frame({ mode: 'edit' }))
+  const faces = vi.fn(async () => 'data:image/png;base64,AA')
+  setFlyThroughFaces(layer, faces)
+  await layer.ready
+  layer.draw(0)
+  layer.draw(1)
+  expect(drawn.map(({ z }) => Math.round(z))).toEqual([1407, 1407 - 3000])
+  expect(host.querySelector('[data-board-card], img')).toBeNull()
+  expect(faces).not.toHaveBeenCalled()
+  layer.destroy()
+})

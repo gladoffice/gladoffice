@@ -25,6 +25,7 @@
   import { CalcLive, fieldKey, provideCalcLive } from '../../calc/live.svelte'
   import { EscapeLock, fullScreenLeft, showEscapeDown, showEscapeUp } from '../show/escape-lock'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
+  import { slidesOf } from '../../fly-through/slides'
   import type FlyThroughShow from '../show/FlyThroughShow.svelte'
   import { pageShot } from '../../fly-through/shot'
   import { fillToCss } from '../../utils/fills'
@@ -80,6 +81,8 @@
    * start once it has arrived (docs/spec/fly-through.md, 2.4)
    */
   const hasFlyThrough = $derived(!!doc.flyThrough && doc.kind === 'deck')
+  const flatSlides = $derived(slidesOf(doc.flyThrough) === 'flat')
+  const flyThroughPlanes = $derived(hasFlyThrough && !flatSlides)
   let flyThroughShow = $state<FlyThroughShow>()
   let arrival: Promise<void> | null = null
   let flyThroughMoving = $state(false)
@@ -89,6 +92,7 @@
    * viewer's own (docs/spec/motion.md, 1.5 and 9.26)
    */
   const motion = policyMotionLevel(editor.doc.motion?.policy)
+  const transitionMotion = $derived(flatSlides && motion !== 'full' ? 'off' : motion)
   // light fields play live at that level (docs/spec/editors/design-objects.md, Light fields)
   provideLiveLightFields(() => motion)
   /** shows started in this session: `random` transitions pick from it (motion.md, 1.7) */
@@ -189,17 +193,23 @@
     const next = Math.max(0, Math.min(count - 1, i))
     ended = false
     morphFrom =
-      how === 'forward' && next !== index && doc.pages[next]?.transition?.effect === 'morph'
+      how === 'forward' &&
+      next !== index &&
+      !(flatSlides && transitionMotion === 'off') &&
+      doc.pages[next]?.transition?.effect === 'morph'
         ? page
         : null
     if (next !== index) lastViewed = index
     nav = how
     zooming = false
     if (hasFlyThrough && flyThroughShow && next !== index) {
-      morphFrom = null
-      const done = (arrival = flyThroughShow.move(index, next))
-      flyThroughMoving = true
-      void done.then(() => arrival === done && (flyThroughMoving = false))
+      const done = flyThroughShow.move(index, next)
+      if (flyThroughPlanes) {
+        morphFrom = null
+        arrival = done
+        flyThroughMoving = true
+        void done.then(() => arrival === done && (flyThroughMoving = false))
+      }
     }
     index = next
   }
@@ -539,17 +549,17 @@
         style:position="relative"
         style:width="{doc.width * scale}px"
         style:height="{ph * scale}px"
-        style:visibility={flyThroughMoving ? 'hidden' : undefined}
-        style:animation={zooming && !hasFlyThrough
-          ? transitionAnimation('zoom', 700, motion)
+        style:visibility={flyThroughPlanes && flyThroughMoving ? 'hidden' : undefined}
+        style:animation={zooming && !flyThroughPlanes
+          ? transitionAnimation('zoom', 700, transitionMotion)
           : page.transition &&
-              !hasFlyThrough &&
+              !flyThroughPlanes &&
               nav === 'forward' &&
               !(page.transition.effect === 'morph' && morphFrom)
             ? transitionAnimation(
                 page.transition.effect,
                 page.transition.duration,
-                motion,
+                transitionMotion,
                 `${documentSeed(doc)}:${page.id}:${show}`,
                 page.transition.params,
               )

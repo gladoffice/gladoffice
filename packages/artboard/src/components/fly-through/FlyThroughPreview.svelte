@@ -3,12 +3,20 @@
   import { onMount, untrack } from 'svelte'
   import { editor } from '../../store/editorStore.svelte'
   import type { Page } from '../../types'
+  import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
+  import { documentSeed } from '../../animation/random'
+  import { policyMotionLevel } from '../../animation/reduce'
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
+  import { fillToCss } from '../../utils/fills'
   import { pageHeight } from '../../utils/pages'
   import { flyThroughOf } from '../../fly-through/edit'
   import type { PlaneShot } from '../../fly-through/kind'
-  import { loadFlyThroughKindWithArt as loadFlyThroughKind } from '../../fly-through/load-art'
+  import { loadFlyThroughStack } from '../../fly-through/stack'
+  import { sceneFlyThrough, slidesOf } from '../../fly-through/slides'
+  import { resolveKind } from '../../export/html/kind'
+  import { revealAt, revealPage } from '../../fly-through/reveal'
   import { playFlyThroughMove } from '../../fly-through/play'
-  import { flyThroughTrack } from '../../fly-through/track'
+  import { flyThroughTrack, type Track } from '../../fly-through/track'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { currentStop, flyThroughFrame, flyThroughTarget, flyThroughView } from './state.svelte'
 
@@ -26,7 +34,9 @@
   const doc = untrack(() => editor.doc)
   const pageId = untrack(() => editor.page.id)
   const target = flyThroughTarget(doc, pageId)
-  const flyThrough = flyThroughOf(doc, target)
+  const own = flyThroughOf(doc, target)
+  const flyThrough = own && resolveKind(doc) === 'video' ? sceneFlyThrough(own) : own
+  const slides = slidesOf(flyThrough)
   const { stops, index: from } = currentStop(doc, pageId)
   const to = Math.min(from + 1, stops.length - 1)
   const frame = flyThroughFrame(doc)
@@ -49,6 +59,9 @@
   let boxHeight = $state(0)
   let shots = $state.raw<PlaneShot[]>([{ index: from, transform: 'none', opacity: 1, z: 1 }])
   let t = $state(from)
+  let planeTrack = $state.raw<Track>()
+  let entering = $state(false)
+  let animation = $state<string>()
 
   const scale = $derived(
     boxWidth && boxHeight ? Math.min(boxWidth / frame.width, boxHeight / frame.height) * 0.94 : 1,
@@ -65,6 +78,12 @@
     return at < 0 ? undefined : { page: doc.pages[at]!, number: at + 1 }
   }
 
+  const flatPage = $derived(slides === 'flat' && !site ? pageOf(entering ? to : from) : undefined)
+
+  const background = $derived(
+    slides === 'scene' ? undefined : (sitePage ?? flatPage?.page ?? pageOf(Math.round(t))?.page),
+  )
+
   const finish = () => {
     if (flyThroughView.previewing === controller) flyThroughView.previewing = null
   }
@@ -72,10 +91,13 @@
   onMount(() => {
     if (!flyThrough || !track || !host || to === from) return finish()
     const reduced =
-      typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+      slides === 'flat'
+        ? policyMotionLevel(doc.motion?.policy) !== 'full'
+        : typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
     let layer: { destroy(): void } | undefined
+    let timer: ReturnType<typeof setTimeout> | undefined
     void (async () => {
-      const kind = await loadFlyThroughKind(flyThrough.kind)
+      const kind = await loadFlyThroughStack(flyThrough.kind, slides)
       if (controller.signal.aborted) return finish()
       const shown = kind.mount(host!, flyThrough, track, {
         ...frame,
@@ -85,7 +107,25 @@
       })
       layer = shown
       await shown.ready
-      await playFlyThroughMove({
+      if (controller.signal.aborted) return finish()
+      const next = slides === 'flat' && !site ? pageOf(to)?.page : undefined
+      const tr = !reduced ? next?.transition : undefined
+      if (tr) {
+        animation = transitionAnimation(
+          tr.effect,
+          tr.duration,
+          'full',
+          `${documentSeed(doc)}:${next?.id}`,
+          tr.params,
+        )
+      }
+      entering = true
+      const duration = tr
+        ? new Promise<void>((resolve) => {
+            timer = setTimeout(resolve, tr.duration)
+          })
+        : undefined
+      const move = playFlyThroughMove({
         track,
         kind,
         layer: shown,
@@ -93,16 +133,27 @@
         to,
         reduced,
         signal: controller.signal,
-        onPlanes(next, now) {
+        onPlanes(next, now, view) {
+          planeTrack = view
           shots = next
           t = now
         },
       })
+      await Promise.all([move, duration])
       finish()
     })()
-    return () => layer?.destroy()
+    return () => {
+      clearTimeout(timer)
+      layer?.destroy()
+    }
   })
 </script>
+
+<svelte:head>
+  {#if slides === 'flat' && !site}
+    {@html trustedHtml(`<style>${ANIMATION_CSS}</style>`)}
+  {/if}
+</svelte:head>
 
 <div
   class="preview"
@@ -115,17 +166,31 @@
     style:width="{frame.width}px"
     style:height="{frame.height}px"
     style:transform="translate(-50%, -50%) scale({scale})"
+    style:background={background ? fillToCss(background.background) : undefined}
   >
     <div class="layer" bind:this={host}></div>
     {#if sitePage}
       <div class="plane" style:transform="translateY({-scroll}px)">
         <PageRenderer
-          page={sitePage}
+          page={slides === 'scene'
+            ? sitePage
+            : { ...sitePage, background: 'transparent', backgroundImage: undefined }}
           width={frame.width}
           height={pageHeight(doc, sitePage)}
           number={doc.pages.indexOf(sitePage) + 1}
         />
       </div>
+    {:else if flatPage}
+      {#key flatPage.page.id}
+        <div class="plane" style:animation>
+          <PageRenderer
+            page={{ ...flatPage.page, background: 'transparent', backgroundImage: undefined }}
+            width={frame.width}
+            height={frame.height}
+            number={flatPage.number}
+          />
+        </div>
+      {/key}
     {:else}
       {#each shots as shot (shot.index)}
         {@const shown = pageOf(shot.index)}
@@ -138,7 +203,13 @@
             style:z-index={shot.z}
           >
             <PageRenderer
-              page={shown.page}
+              page={slides === 'canvas'
+                ? {
+                    ...revealPage(shown.page, planeTrack ? revealAt(planeTrack, t, shot.index) : 1),
+                    background: 'transparent',
+                    backgroundImage: undefined,
+                  }
+                : shown.page}
               width={frame.width}
               height={frame.height}
               number={shown.number}

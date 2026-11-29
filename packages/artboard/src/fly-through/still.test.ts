@@ -14,7 +14,10 @@ const { background, planes } = vi.hoisted(() => ({
   ]),
 }))
 vi.mock('./load-art', () => ({
-  loadFlyThroughKindWithArt: async () => ({ still: async () => background, planes }),
+  loadFlyThroughKindWithArt: async (name: string) =>
+    name === 'canvas'
+      ? (await import('./canvas/index')).kind
+      : { still: async () => background, planes },
 }))
 
 it("a still at rest draws the boards in view as their slides' pictures, revealing as the show does", async () => {
@@ -59,4 +62,29 @@ it("a still at rest draws the boards in view as their slides' pictures, revealin
   expect(await flyThroughStill({ ...shot, faces: async () => null }, frame)).toBe(background)
   expect(await flyThroughStill({ ...shot, t: 0.5 }, frame)).toBe(background)
   expect(await flyThroughStill({ ...shot, t: 1 }, frame)).toBe(background)
+})
+
+it("a stack's still is the world's still under the canvas's", async () => {
+  const url = await flyThroughStill(
+    {
+      flyThrough: {
+        kind: 'road',
+        theme: 'neon',
+        slides: 'canvas',
+        stops: { overview: { camera: true } },
+      },
+      stops: [{ id: 'overview' }, { id: 'b' }],
+      t: 0,
+      mode: 'still',
+      faces: async () => 'data:image/png;base64,Yg==',
+    },
+    { width: 200, height: 100 },
+  )
+  const svg = decodeURIComponent(url.slice(url.indexOf(',') + 1))
+  const images = svg.match(/<image\b[^>]*>/g)!
+  expect(images).toHaveLength(3)
+  expect(images[0]).toContain(background)
+  expect(images[1]).toContain('data:image/svg+xml')
+  expect(decodeURIComponent(images[1]!)).toContain('fill="transparent"')
+  expect(images[2]).toContain('data:image/png;base64,Yg==')
 })

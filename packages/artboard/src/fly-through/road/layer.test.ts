@@ -6,6 +6,7 @@ import type { FlyThroughFrame } from '../kind'
 import { flyThroughTrack } from '../track'
 import { setFlyThroughFaces } from '../faces'
 import { kind } from './index'
+import * as props from './landscape-props'
 
 /** the light field's drawings (the scenery's cameras), recorded instead of drawn */
 const drawn = vi.hoisted(() => [] as { z: number; layers: number; w: number; h: number }[])
@@ -27,7 +28,7 @@ const ctx = new Proxy(
     get: (_t, key) =>
       key === 'drawImage'
         ? (img: unknown) => images.push(img)
-        : key === 'createLinearGradient'
+        : key === 'createLinearGradient' || key === 'createRadialGradient'
           ? () => ({ addColorStop() {} })
           : () => {},
     set: () => true,
@@ -115,4 +116,37 @@ describe('depth road layer', () => {
     // drawn at the still's size
     expect(drawn.at(-1)).toMatchObject({ w: 320, h: 180 })
   })
+})
+
+it('a scenery road draws no billboards, posts or faces', async () => {
+  const host = document.createElement('div')
+  const callbacks = vi.fn(async () => 'data:image/png;base64,AA')
+  const scene = { ...flyThrough, theme: 'circuit' }
+  const scenery = { ...scene, slides: 'flat' }
+  const posts = vi.spyOn(props, 'drawPosts')
+  const start = vi.spyOn(props, 'drawStartLights')
+  const finish = vi.spyOn(props, 'drawFinish')
+  const layer = kind.mount(
+    host,
+    scenery,
+    flyThroughTrack(scenery, refs, frame()),
+    frame({ mode: 'edit' }),
+  )
+  setFlyThroughFaces(layer, callbacks)
+  await layer.ready
+  layer.draw(0)
+  layer.draw(1)
+  expect(drawn.map(({ z }) => Math.round(z))).toEqual([1407, 1407 - 3000])
+  expect(callbacks).not.toHaveBeenCalled()
+  expect(images).toEqual([])
+  expect(posts).not.toHaveBeenCalled()
+  expect(start).not.toHaveBeenCalled()
+  expect(finish).not.toHaveBeenCalled()
+  layer.update(scene, flyThroughTrack(scene, refs, frame()))
+  expect(posts).toHaveBeenCalled()
+  expect(start).toHaveBeenCalled()
+  expect(finish).toHaveBeenCalled()
+  const track = flyThroughTrack(scenery, refs, frame())
+  expect(kind.planes(track, 0.5)).toEqual([])
+  layer.destroy()
 })

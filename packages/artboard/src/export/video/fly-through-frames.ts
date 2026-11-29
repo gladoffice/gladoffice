@@ -4,6 +4,8 @@
 // any moment, and the frames between two slides (the fly-through at `t = moveT(...)` under the
 // slides laid out by the kind's planes). Nothing here draws or loads a kind: fly-through.ts does,
 // on the page or in the worker.
+import { sceneFlyThrough } from '../../fly-through/slides'
+import { resolveKind } from '../html/kind'
 import type { ArtboardDocument } from '../../types'
 import type { FlyThrough } from '../../types-fly-through'
 import { docHoldsFlyThrough, flyThroughOf, flyThroughStops } from '../../fly-through/edit'
@@ -40,9 +42,10 @@ export interface FlyThroughUnder {
 /** the deck's or video's fly-through over its frame; undefined for any other document or without one */
 export function videoFlyThrough(doc: ArtboardDocument): VideoFlyThrough | undefined {
   if (!docHoldsFlyThrough(doc)) return undefined
-  const flyThrough = flyThroughOf(doc)
+  const own = flyThroughOf(doc)
   const stops = flyThroughStops(doc)
-  if (!flyThrough || !stops.length) return undefined
+  if (!own || !stops.length) return undefined
+  const flyThrough = resolveKind(doc) === 'video' ? sceneFlyThrough(own) : own
   const track = flyThroughTrack(flyThrough, stops, { width: doc.width, height: doc.height })
   // zoom reveal (fly-through.md, 11.3): each revealing stop's elements that do not stay
   const reveal: Record<number, string[]> = {}

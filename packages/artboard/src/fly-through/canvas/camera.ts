@@ -79,7 +79,7 @@ const OVERVIEW_MARGIN = 1.05
  * (`camera`, docs/spec/fly-through.md, 11.2) is only the camera's frame: its own, else the
  * overview of every other board; boards without a place lie below the last real board.
  */
-export function canvasBoards(flyThrough: CanvasFlyThrough, track: Track): Board[] {
+export function canvasBoards(flyThrough: Pick<CanvasFlyThrough, 'boards'>, track: Track): Board[] {
   const out: Board[] = []
   let prev: Board | undefined
   const overviews: number[] = []
@@ -284,6 +284,7 @@ export function rememberCanvas(track: Track, flyThrough: CanvasFlyThrough): void
  * at most six, the stop nearest t in front
  */
 export function canvasPlanes(track: Track, t: number): PlaneShot[] {
+  if (track.scenery) return []
   const made = trackFlyThrough(track)
   const flyThrough =
     flyThroughs.get(track) ??

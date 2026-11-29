@@ -7,6 +7,7 @@ import { createDocument, createPage, createText } from '../../utils/factory'
 import type { ArtboardDocument } from '../../types'
 import { loadFlyThroughKind } from '../../fly-through/load'
 import FlyThroughShow from './FlyThroughShow.svelte'
+import { ui } from '../uiState.svelte'
 
 afterEach(() => {
   document.body.replaceChildren()
@@ -134,4 +135,38 @@ describe('the fly-through in a show', () => {
     expect(draw.mock.calls.some((c) => c[1] === true)).toBe(false)
     void unmount(app)
   })
+})
+
+it('flat slides play their own transition while the world moves', async () => {
+  const { default: PresentMode } = await import('../dialogs/PresentMode.svelte')
+  const { editor } = await import('../../store/editorStore.svelte')
+  const doc = deck()
+  doc.flyThrough!.slides = 'flat'
+  doc.pages[1]!.transition = { effect: 'dissolve', duration: 400 }
+  doc.motion = { policy: 'always' }
+  editor.loadDoc(doc)
+  ui.presenting = true
+  const target = document.body.appendChild(document.createElement('div'))
+  const app = mount(PresentMode, { target })
+  try {
+    const scenery = await vi.waitFor(
+      () => {
+        const lane = target.querySelector('[data-fly-through-strip] [data-layer="near"]')
+        expect(lane?.getAttribute('transform')).toBe('translate(0 0)')
+        return lane!
+      },
+      { timeout: 15000 },
+    )
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    flushSync()
+    const slide = target.querySelector<HTMLElement>('.artboard-tr')!
+    expect(slide.textContent).toContain('Slide 2')
+    expect(slide.style.animation).toContain('400ms')
+    expect(slide.style.visibility).not.toBe('hidden')
+    await vi.waitFor(() => expect(scenery.getAttribute('transform')).not.toBe('translate(0 0)'))
+    expect(target.querySelector('[data-fly-through-plane]')).toBeNull()
+  } finally {
+    await unmount(app)
+    ui.presenting = false
+  }
 })

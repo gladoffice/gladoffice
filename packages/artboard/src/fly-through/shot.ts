@@ -6,6 +6,7 @@ import type { ArtboardDocument, DocKind, Page, Template } from '../types'
 import type { FlyThrough } from '../types-fly-through'
 import { resolveKind } from '../export/html/kind'
 import { flyThroughOf, flyThroughStops } from './edit'
+import { sceneFlyThrough, slidesOf } from './slides'
 import type { FlyThroughStopRef } from './track'
 
 export interface FlyThroughShot {
@@ -44,9 +45,11 @@ export function pageShot(
   mode: FlyThroughShot['mode'],
   light = false,
 ): FlyThroughShot | undefined {
-  const site = resolveKind(doc) === 'site'
-  const flyThrough = flyThroughOf(doc, site ? { page: page.id } : {})
-  if (!flyThrough) return undefined
+  const kind = resolveKind(doc)
+  const site = kind === 'site'
+  const own = flyThroughOf(doc, site ? { page: page.id } : {})
+  if (!own) return undefined
+  const flyThrough = kind === 'video' ? sceneFlyThrough(own) : own
   const stops = flyThroughStops(doc, site ? { page: page.id } : {})
   if (!stops.length) return undefined
   let t = 0
@@ -56,9 +59,14 @@ export function pageShot(
     if (at < 0) return undefined // a master or layout page has no stop
     t = Math.max(0, doc.pages.slice(0, at + 1).filter((p) => ids.has(p.id)).length - 1)
   }
+  const slides = slidesOf(flyThrough)
   const editBoards =
     mode === 'edit' &&
-    (flyThrough.kind === 'road' || flyThrough.kind === 'space' || flyThrough.kind === 'canvas')
+    (slides === 'canvas' ||
+      (slides === 'scene' &&
+        (flyThrough.kind === 'road' ||
+          flyThrough.kind === 'space' ||
+          flyThrough.kind === 'canvas')))
   const stillBoards = mode === 'still' && typeof document !== 'undefined'
   return {
     flyThrough,

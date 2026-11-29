@@ -67,7 +67,10 @@ export function canvasNodes(
   const out: CanvasNode[] = []
   const card = flyThrough.card
   const every = !!opts.every
-  for (const [index, board] of canvasBoards(flyThrough, track).entries()) {
+  for (const [index, board] of (track.scenery && !every
+    ? []
+    : canvasBoards(flyThrough, track)
+  ).entries()) {
     // a camera stop is a framing, not a card (docs/spec/fly-through.md, 11.2)
     if (board.camera) continue
     const shape = boardShape(board.shape, card === null)
