@@ -218,6 +218,7 @@ describe('the fly-through runtime of an exported website', () => {
       height: 450,
     }
     const json = document.createElement('script')
+    json.type = 'application/json'
     json.id = 'gladoffice-fly-through'
     json.textContent = JSON.stringify(data)
     document.body.append(json)

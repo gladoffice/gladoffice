@@ -8,7 +8,7 @@
 import type { CanvasFlyThrough, FlyThrough } from '../../types-fly-through'
 import type { FlyThroughFrame, FlyThroughLayer } from '../kind'
 import type { Track } from '../track'
-import { CANVAS_DEFAULTS, cameraAt, canvasTransform, rememberCanvas } from './camera'
+import { CANVAS_DEFAULTS, cameraAt, canvasTransform } from './camera'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { layersPart, type LayersPart } from '../layers/hook'
 import {
@@ -53,7 +53,6 @@ export function mountCanvas(
   let layers: ReturnType<LayersPart['canvasLayerDom']>
 
   const build = () => {
-    rememberCanvas(current, canvas)
     root.replaceChildren()
     root.style.background = canvas.plane ?? CANVAS_DEFAULTS.plane
     const track = current

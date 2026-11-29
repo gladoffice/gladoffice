@@ -128,7 +128,9 @@ describe('Fly-through mode in a video', () => {
     await shown('[data-fly-through-panel="road"]')
     expect(editor.doc.flyThrough).toEqual({ kind: 'road', theme: 'neon' })
     expect(editor.past.length).toBe(before + 1)
-    expect(document.querySelector('[data-fly-through-slides]')).toBeNull()
+    expect(document.querySelector<HTMLSelectElement>('[data-fly-through-slides]')?.value).toBe(
+      'scene',
+    )
     // the ribbon has a marker per scene; the timeline keeps its place
     await shown('[data-fly-through-ribbon]')
     expect(document.querySelectorAll('[data-fly-through-marker]').length).toBe(2)

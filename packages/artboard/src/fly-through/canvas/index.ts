@@ -6,7 +6,7 @@
 import type { CanvasFlyThrough } from '../../types-fly-through'
 import type { FlyThroughKindModule } from '../kind'
 import { svgDataUrl } from '../../utils/generated-icon'
-import { canvasPlanes, rememberCanvas } from './camera'
+import { canvasPlanes } from './camera'
 import { onFlyThroughFaces, type FlyThroughFaces } from '../faces'
 import { mountCanvas, type CanvasLayerFaces } from './layer'
 import { canvasStillSvg } from './paint'
@@ -69,7 +69,6 @@ export const kind: FlyThroughKindModule = {
   },
   async still(flyThrough, track, t, size) {
     const canvas = flyThrough as CanvasFlyThrough
-    rememberCanvas(track, canvas)
     const light = Math.max(size.width, size.height) <= LIGHT_STILL
     return svgDataUrl(await canvasStillSvg(canvas, track, t, size, light))
   },

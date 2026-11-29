@@ -2396,9 +2396,9 @@ interface FlyThroughBase {
 | Website                    | During live playback, the world and foreground canvas follow the scroll in one sticky backdrop. Each section's picture moves with its board's card while the section keeps its space in the scroll flow.                                | the world's runtime alone, the sections in flow                                                                                                                                             |
 | PowerPoint                 | each slide's background the stack's still at its stop; the world kind's transition mapping; the notice names the 2D canvas's camera moves                                                                                               | each slide's background the world's still; the slide's own transition                                                                                                                       |
 
-- **Runtimes:** no runtime grows by more than the stack's few lines; every byte cap of 5, 9.7,
-  10.5, 12.3 and 13.5 holds (`tools/check-web-build.mjs`). A world's runtime holds no canvas
-  code: it finds the canvas on the global object or draws without it.
+- **Runtimes:** every byte cap of 5, 9.7, 10.5, 12.3 and 13.5 holds (`tools/check-web-build.mjs`).
+  The world's runtime finds the foreground renderer on the global object. On a website it uses
+  that renderer's planes to place sections in the viewport.
 - **The CLI** (`convert`, `render`): as for the world's kind (5); a canvas foreground's still is
   SVG made in Node like any canvas still.
 

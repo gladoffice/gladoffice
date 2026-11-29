@@ -18,7 +18,9 @@ export async function flyThroughPlanes(vs: VideoFlyThrough): Promise<(t: number)
   const mode = slidesOf(vs.flyThrough)
   if (mode === 'flat') return () => []
   const flyThrough = mode === 'canvas' ? canvasOf(vs.flyThrough)! : vs.flyThrough
-  const track = mode === 'canvas' ? flyThroughTrack(flyThrough, vs.track.stops, vs.track) : vs.track
+  // The worker receives the plan by value, so rebind the canvas track to its boards there too.
+  const track =
+    flyThrough.kind === 'canvas' ? flyThroughTrack(flyThrough, vs.track.stops, vs.track) : vs.track
   const kind = await loadFlyThroughKind(flyThrough.kind)
   // a road reads its half width from the fly-through its track was last given
   if (flyThrough.kind === 'road')
@@ -26,8 +28,5 @@ export async function flyThroughPlanes(vs: VideoFlyThrough): Promise<(t: number)
   // a space reads which boards show from its fly-through
   if (flyThrough.kind === 'space')
     (await import('../../fly-through/space/planes')).rememberSpace(track, flyThrough)
-  // a canvas's planes read its boards the same way
-  if (flyThrough.kind === 'canvas')
-    (await import('../../fly-through/canvas/camera')).rememberCanvas(track, flyThrough)
   return (t) => kind.planes(track, t)
 }

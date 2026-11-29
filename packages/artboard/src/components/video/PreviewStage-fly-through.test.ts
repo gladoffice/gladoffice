@@ -292,6 +292,7 @@ it('the preview draws a video on a 2D canvas as the export does, and a flat one 
   editor.loadDoc(structuredClone(doc))
   timeline.seek(3500)
   const view = render(PreviewStage, { full: true })
+  await mounted()
   await vi.waitFor(
     () => {
       flushSync()

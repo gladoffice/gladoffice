@@ -782,7 +782,7 @@ it('setFlyThroughStop sets and clears camera and reveal', () => {
     'failure',
   )
 
-  const fields = designOpCatalogBody().ops.find((entry) => entry.op === stop.op)?.schema.properties
+  const fields = designOpCatalogBody().ops.find((entry) => entry.op === stop.op)?.schema?.properties
   expect(fields).toHaveProperty('camera')
   expect(fields).toHaveProperty('reveal')
 })

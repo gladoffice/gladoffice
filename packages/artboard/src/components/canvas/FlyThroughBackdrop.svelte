@@ -109,7 +109,7 @@
       if (phoneStills) return
       const { width: w, height: h } = untrack(() => frame)
       const t = untrack(() => track)
-      layer = kind.mount(
+      const mounted = kind.mount(
         el,
         untrack(() => shot.flyThrough),
         t,
@@ -121,7 +121,8 @@
           light: !!light,
         },
       )
-      layer.draw(untrack(() => shot.t))
+      layer = mounted
+      untrack(() => mounted.draw(shot.t, !!shot.moving))
       // a road in edit mode draws the slides ahead as billboards (3.3)
       const faces = untrack(() => shot.faces)
       if (faces) setFlyThroughFaces(layer, faces)

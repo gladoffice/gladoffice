@@ -16,7 +16,7 @@ import { drawFrame, type Ctx2D, type DrawnPage, type Picture } from './draw'
 import { planeMatrix, flyThroughDrive, flyThroughPlanes } from './fly-through'
 import { canvasOf } from '../../fly-through/slides'
 import { flyThroughTrack } from '../../fly-through/track'
-import { canvasPlanes, rememberCanvas } from '../../fly-through/canvas/camera'
+import { canvasPlanes } from '../../fly-through/canvas/camera'
 
 const page = (): Page => ({ ...createPage(), elements: [createShape({ x: 100, y: 100 })] })
 
@@ -122,7 +122,7 @@ describe('the fly-through in a video export', () => {
     ],
   ] as const)('%s', async (_name, kind) => {
     const doc = { ...deck(), kind }
-    const [a, b] = doc.pages
+    const [a, b, c] = doc.pages
     a!.advanceAfter = b!.advanceAfter = 3000
     doc.flyThrough = {
       kind: 'road',
@@ -130,7 +130,12 @@ describe('the fly-through in a video export', () => {
       slides: 'canvas',
       depth: { tilt: 8 },
       tiltAtRest: true,
-      boards: { [a!.id]: { x: 0, y: 0 }, [b!.id]: { x: 1300, y: -300, rotation: 10, scale: 0.8 } },
+      boards: {
+        [a!.id]: { x: 0, y: 0 },
+        [b!.id]: { x: 1300, y: -300, rotation: 10, scale: 0.8 },
+        // The unexported third board is outside the viewport during this move.
+        [c!.id]: { x: 6000, y: 6000 },
+      },
       stops: { [b!.id]: { duration: 1000, ease: 'linear' } },
     }
     const plan = planVideo(doc, { pages: [0, 1], perPage: 3000 })
@@ -138,8 +143,7 @@ describe('the fly-through in a video export', () => {
     expect(vs.track.scenery).toBe(true)
     const canvas = canvasOf(vs.flyThrough)!
     const track = flyThroughTrack(canvas, vs.track.stops, vs.track)
-    rememberCanvas(track, canvas)
-    const planes = await flyThroughPlanes(vs)
+    const planes = await flyThroughPlanes(structuredClone(vs))
     const at = (ms: number) => frameScene(plan, ms, () => ({ meta }), 0, planes)
     const mid = at(3500)
     expect(mid[0]!.under).toEqual({

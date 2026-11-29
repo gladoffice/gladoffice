@@ -121,7 +121,9 @@ it('a video frame keeps the road sky under the foreground canvas still', async (
     'createImageBitmap',
     vi.fn(async () => ({})),
   )
-  onTestFinished(() => vi.unstubAllGlobals())
+  onTestFinished(() => {
+    vi.unstubAllGlobals()
+  })
   const flyThrough: RoadFlyThrough = {
     kind: 'road',
     theme: 'sunset',

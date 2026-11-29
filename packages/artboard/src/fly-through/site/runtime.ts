@@ -9,7 +9,12 @@
  */
 import type { FlyThrough } from '../../types-fly-through'
 import { flyThroughRuntime, type FlyThroughRuntime } from '../space/needs'
-import { PHONE_QUERY, type FlyThroughKindModule, type FlyThroughLayer } from '../kind'
+import {
+  PHONE_QUERY,
+  type FlyThroughKindModule,
+  type FlyThroughLayer,
+  type PlaneShot,
+} from '../kind'
 import { scrollT } from '../driver'
 import { playFlyThroughMove } from '../play'
 import { flyThroughTrack, type FlyThroughStopRef, type Track } from '../track'
@@ -165,7 +170,7 @@ export function runDeck(
   const placement = slidesOf(data.flyThrough)
   const flat = placement === 'flat'
   if (flat) kind = { ...kind, planes: () => [] }
-  else if (placement === 'canvas') kind = canvasRuntime()?.stack(kind) ?? kind
+  else if (placement === 'canvas') kind = canvasRuntime()?.(kind) ?? kind
   const track = flyThroughTrack(data.flyThrough, data.stops, data)
   const reduced = reducedMotion()
   const layer = kind.mount(
@@ -274,18 +279,68 @@ export function spreadTops(tops: readonly number[], max: number): number[] {
   return tops.map((top, i) => (i < reach ? top : from + ((max - from) * (i - reach + 1)) / tail))
 }
 
-/** a website page: a sticky backdrop the viewport's size, the camera on the scroll */
+/** Move the section's picture with its board while the section reserves its normal scroll space. */
+function sitePlanes(sections: HTMLElement[], win: Window) {
+  const placed = sections.map(({ style }) => {
+    const { transform, transformOrigin, visibility, zIndex } = style
+    return { style, own: { transform, transformOrigin, visibility, zIndex } }
+  })
+  let boxes: { top: number; left: number; scale: number }[]
+  const clear = () => {
+    for (const { style, own } of placed) Object.assign(style, own)
+  }
+  return {
+    clear,
+    measure() {
+      clear()
+      boxes = sections.map((section) => {
+        const { top, left, width } = section.getBoundingClientRect()
+        return {
+          top: top + win.scrollY,
+          left,
+          scale: section.offsetWidth ? width / section.offsetWidth || 1 : 1,
+        }
+      })
+      return boxes.map(({ top }) => top)
+    },
+    draw(shots: PlaneShot[]) {
+      const scroll = win.scrollY
+      for (const [i, { style, own }] of placed.entries()) {
+        const shot = shots.find(({ index }) => index === i)
+        style.visibility = shot ? own.visibility : 'hidden'
+        if (!shot) continue
+        const { top, left, scale } = boxes[i]!
+        const k = 1 / scale
+        style.transformOrigin = `${(win.innerWidth / 2 - left) * k}px ${(win.innerHeight / 2) * k}px`
+        style.transform = `translateY(${(scroll - top) * k}px) scale3d(${k},${k},${k}) ${shot.transform} scale3d(${scale},${scale},${scale})${own.transform && own.transform !== 'none' ? ` ${own.transform}` : ''}`
+        style.zIndex = String(shot.z)
+      }
+    },
+  }
+}
+
 export function runSite(
   kind: FlyThroughKindModule,
   data: FlyThroughData,
   doc: Document = document,
   linked?: ScrollLinked,
-  /** a single file's page root holding this fly-through's backdrop and sections */
   root: Document | HTMLElement = doc,
-) {
-  const placement = slidesOf(data.flyThrough)
-  const canvas = placement === 'canvas' ? canvasRuntime() : undefined
-  if (canvas) kind = canvas.stack(kind)
+): FlyThroughLayer | null | undefined {
+  return runSitePage(kind, data, doc, linked, root, sitePlanes)
+}
+
+/** a website page: a sticky backdrop the viewport's size, the camera on the scroll */
+export function runSitePage(
+  kind: FlyThroughKindModule,
+  data: FlyThroughData,
+  doc: Document,
+  linked: ScrollLinked | undefined,
+  /** a single file's page root holding this fly-through's backdrop and sections */
+  root: Document | HTMLElement,
+  placeSections?: typeof sitePlanes,
+): FlyThroughLayer | null | undefined {
+  const stack = slidesOf(data.flyThrough) === 'canvas' ? canvasRuntime() : undefined
+  if (stack) kind = stack(kind)
   const backdrop = root.querySelector<HTMLElement>('.gladoffice-fly-through-backdrop')
   const sections = data.stops
     .map((s) => root.querySelector<HTMLElement>(`[data-el-id="${CSS.escape(s.id)}"]`))
@@ -293,7 +348,7 @@ export function runSite(
   if (!backdrop || !sections.length) return
   const still = backdrop.querySelector<HTMLImageElement>('img')
   const win = doc.defaultView!
-  const layout = canvas?.sitePlanes(sections, win)
+  const layout = stack ? placeSections?.(sections, win) : undefined
   let tops: number[] = []
   let max = 0
   const measure = () => {
