@@ -4,7 +4,7 @@
 // layout and visual traits (template-semantics.md, Styles and looks).
 import { t } from '../i18n'
 import { FLY_THROUGH_KIND_NAMES } from '../fly-through/names'
-import { flyThroughLookId } from '../fly-through/looks'
+import { CANVAS_FOREGROUND_LOOK, flyThroughLookId } from '../fly-through/looks'
 import { LOOK_GROUPS } from './look-groups'
 import type { TemplateMeta } from '../types'
 
@@ -30,9 +30,12 @@ export function withLooks(list: TemplateMeta[], looks: readonly string[]): Templ
  * mode shows for the kind, in the interface's language (fly-through/looks.ts).
  */
 export function flyThroughLookNames(): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(FLY_THROUGH_KIND_NAMES).map(([kind, key]) => [flyThroughLookId(kind), t(key)]),
-  )
+  return {
+    ...Object.fromEntries(
+      Object.entries(FLY_THROUGH_KIND_NAMES).map(([kind, key]) => [flyThroughLookId(kind), t(key)]),
+    ),
+    [CANVAS_FOREGROUND_LOOK]: t('Slides on a 2D canvas'),
+  }
 }
 
 /**

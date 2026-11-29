@@ -4,7 +4,7 @@
 // look of the vocabulary (packages/templates/looks/looks.json) is data here: a test fails
 // for a look that has none, so a new look is grouped when it is added.
 import type { MessageKey } from '../i18n/en'
-import { flyThroughLookId } from '../fly-through/looks'
+import { CANVAS_FOREGROUND_LOOK, flyThroughLookId } from '../fly-through/looks'
 import { FLY_THROUGH_KIND_NAMES } from '../fly-through/names'
 
 interface LookGroup {
@@ -20,7 +20,7 @@ export const LOOK_GROUPS: readonly LookGroup[] = [
   {
     id: 'fly-through',
     name: 'Fly-through|look group',
-    looks: Object.keys(FLY_THROUGH_KIND_NAMES).map(flyThroughLookId),
+    looks: [...Object.keys(FLY_THROUGH_KIND_NAMES).map(flyThroughLookId), CANVAS_FOREGROUND_LOOK],
   },
   {
     id: 'layout',

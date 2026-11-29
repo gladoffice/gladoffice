@@ -116,6 +116,7 @@ describe('gallery filters', () => {
       'fly-through-space': '3D space',
       'fly-through-canvas': '2D canvas',
       'fly-through-fixed': 'Fixed camera',
+      'fly-through-canvas-foreground': 'Slides on a 2D canvas',
     })
     const withFlyThrough = [
       meta(
