@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createTimedWorker } from '@gladoffice/platform/timed-worker'
 import { PartTooLargeError } from '@gladoffice/platform/zip-parts'
-import type { ImportProgress, ImportReply, ImportRequest, ImportResult } from './import-jobs'
+// static, as the importer was: the page's chunks stay as they were
+import {
+  runImportInline,
+  type ImportProgress,
+  type ImportReply,
+  type ImportRequest,
+  type ImportResult,
+} from './import-jobs'
 import { applyRaster, reportKey } from './import-pictures'
 import { rasterizeOnPage } from './import-raster'
 
@@ -19,7 +26,7 @@ export async function importPptxOffThread(
       typeof Worker !== 'undefined' && typeof document !== 'undefined'
         ? new Worker(new URL('./pptxImport.worker.ts', import.meta.url), { type: 'module' })
         : null,
-    inline: async (request, call) => (await import('./import-jobs')).runImportInline(request, call),
+    inline: runImportInline,
   })
   let reply: ImportReply
   try {

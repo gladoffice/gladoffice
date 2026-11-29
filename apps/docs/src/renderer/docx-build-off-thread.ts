@@ -2,7 +2,13 @@
 import type { ParsedDocFull } from '@gladoffice/docx-engine'
 import { createTimedWorker } from '@gladoffice/platform/timed-worker'
 import { snapshotDocxBuildInput } from './docx-build-input.svelte'
-import type { DocxBuildRequest, DocxBuildResult, PostedDocxBuild } from './docx-build-jobs'
+// static, as saveDocx and the 3D pass were in file-actions: no lazy chunk of its own
+import {
+  runDocxBuild,
+  type DocxBuildRequest,
+  type DocxBuildResult,
+  type PostedDocxBuild,
+} from './docx-build-jobs'
 
 const documents = new WeakMap<ParsedDocFull, { id: number; generation?: number }>()
 let nextId = 0
@@ -19,10 +25,7 @@ const worker = createTimedWorker<PostedDocxBuild, DocxBuildResult | null>({
   inline: () => null,
 })
 
-async function buildInline(request: DocxBuildRequest): Promise<Uint8Array> {
-  const { runDocxBuild } = await import('./docx-build-jobs')
-  return runDocxBuild(request)
-}
+const buildInline = (request: DocxBuildRequest): Promise<Uint8Array> => runDocxBuild(request)
 
 export async function buildDocxOffThread(request: DocxBuildRequest): Promise<Uint8Array> {
   if (typeof Worker === 'undefined' || typeof document === 'undefined') return buildInline(request)
