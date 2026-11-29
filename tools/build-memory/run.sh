@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # One instrumented web build: /usr/bin/time -v, memory log, process-tree RSS sampler, plugin timing.
 # usage: tools/build-memory/run.sh <label> [heap_mb]   (output in $BUILD_MEM_OUT/<label>/)
 set -e
