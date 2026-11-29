@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { PAGE_MARK, parseDocx, saveDocx, type SaveBlock } from '../src/index'
