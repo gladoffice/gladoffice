@@ -642,7 +642,7 @@ async function search(
   }
 }
 
-function pictures(query: string, args: ParsedArgs): CommandResult {
+async function pictures(query: string, args: ParsedArgs): Promise<CommandResult> {
   const files = pictureLibrary()
   if (!files)
     throw unavailable('this installation has no picture library', 'library:pictures', {
@@ -680,7 +680,7 @@ function pictures(query: string, args: ParsedArgs): CommandResult {
     throw new CliError(EXIT.usage, '--aspect is width/height: 1.5, 16:9 or 4/3', undefined, {
       reason: 'invalid_argument',
     })
-  const { pictures, previews } = searchLibrary(files, query, {
+  const { pictures, previews } = await searchLibrary(files, query, {
     limit,
     ...(orientation ? { orientation: orientation as (typeof ORIENTATIONS)[number] } : {}),
     ...(aspect ? { aspect } : {}),

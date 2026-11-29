@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { CategoryEntry, TemplateCatalog, TemplateLibrary } from '../host/catalog-types'
 import { trackCategories } from '../i18n/template-names'
-import type { Lexicon } from '../search/expand'
-import { lexiconQueryShards } from '../search/lexicon-shards.mjs'
+import { LATIN_LANGS, isLatin, lexiconBuckets, queryLangs, type Lexicon } from '../search/expand'
 import { arrivingTemplateSearch, type TemplateSearch } from '../search/templateSearch'
 
 /**
@@ -112,32 +111,6 @@ export async function getCatalogSearch(
   return engine
 }
 
-// ── lexicon shards: the languages a query needs ────────────────────────────────
-/** writing systems → the lexicon languages written in them */
-const SCRIPT_LANGS: [RegExp, string[]][] = [
-  [/[぀-ヿ㐀-鿿豈-﫿가-힯ᄀ-ᇿ]/, ['zh', 'zh-TW', 'ja', 'ko']],
-  [/[Ѐ-ӿ]/, ['ru', 'uk']],
-  [/[؀-ۿ]/, ['ar', 'fa']],
-  [/[֐-׿]/, ['he']],
-  [/[ऀ-ॿ]/, ['hi']],
-  [/[ঀ-৿]/, ['bn']],
-  [/[฀-๿]/, ['th']],
-  [/[Ͱ-Ͽ]/, ['el']],
-]
-const LATIN_LANGS = ['cs', 'de', 'es', 'fr', 'id', 'it', 'ms', 'nl', 'pl', 'pt', 'sv', 'tr', 'vi']
-const LATIN = /[a-zÀ-ɏ]/i
-
-/**
- * The languages whose lexicon a query needs: the UI language's, English's for a Latin query
- * (style and look terms beyond their names, template-semantics.md) and those of the
- * query's writing systems.
- */
-const queryLangs = (query: string, lang: string): string[] => [
-  lang,
-  ...(LATIN.test(query) ? ['en'] : []),
-  ...SCRIPT_LANGS.flatMap(([script, langs]) => (script.test(query) ? langs : [])),
-]
-
 /**
  * The numbered lexicon buckets of `langs` that `query` needs and `done` does not hold yet
  * (`<lang>.<n>`), loaded; each is added to `done` once loaded.
@@ -148,14 +121,9 @@ async function lexiconTables(
   query: string,
   done: Set<string>,
 ): Promise<Lexicon[]> {
-  const wanted = [...new Set(langs)].flatMap((lang) => {
-    const count = library.lexiconShards?.[lang]
-    return count
-      ? lexiconQueryShards(query, count)
-          .map((n) => ({ lang, n, key: `${lang}.${n}` }))
-          .filter(({ key }) => !done.has(key))
-      : []
-  })
+  const wanted = lexiconBuckets(query, langs, library.lexiconShards ?? {}).filter(
+    ({ key }) => !done.has(key),
+  )
   const tables = await Promise.all(wanted.map(({ lang, n }) => library.loadLexicon!(lang, n)))
   return wanted.flatMap(({ key }, i) => {
     if (done.has(key)) return []
@@ -238,7 +206,7 @@ export async function searchCatalog(
     ? addLexicons(library, pending, queryLangs(query, lang), query)
     : pending
   const [engine] = await Promise.all([expanded, pending.then((engine) => engine.prepare(query))])
-  if (library.loadLexicon && engine.unknownWords(query).some((word) => LATIN.test(word)))
+  if (library.loadLexicon && engine.unknownWords(query).some(isLatin))
     await addLexicons(library, pending, LATIN_LANGS, query)
   return withNamed(engine.search(query))
 }

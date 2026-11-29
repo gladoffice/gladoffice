@@ -741,6 +741,7 @@ export function createArtboardAgentSurface(
           if (query)
             hits = await lib.search(query, {
               n,
+              lang: locale.current,
               exclude,
               ...(frame ? { slot: { width: frame.el.width, height: frame.el.height } } : {}),
             })

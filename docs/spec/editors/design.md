@@ -239,7 +239,10 @@ or single-size filter` (`e2e/web/slides-layouts.spec.ts`).
     language at a time (`searchCatalog`): the UI language's, those of the query's writing
     systems, English's (style and look terms beyond their names, template-semantics.md) for
     a query with a Latin letter, and every Latin-script language once a Latin word matches
-    nothing, so a word typed in another language than the UI's is still found. Acceptance: `loads
+    nothing, so a word typed in another language than the UI's is still found. These
+    languages and buckets are chosen in one place, `@gladoffice/artboard/search/expand`
+    (`queryLangs`, `lexiconBuckets`, `LATIN_LANGS`), which the picture library's search uses
+    too (`lexiconExpander`; IMAGES.md §12, Searching). Acceptance: `loads
 the shards of the query's writing system`, `a Latin word that matches nothing loads
 the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
   - A search reads the index of each category in its scope (`search/<category>.idx`),

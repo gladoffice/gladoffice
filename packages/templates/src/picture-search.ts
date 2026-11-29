@@ -4,10 +4,13 @@
 // DOM and no fetch: the in-app agent runs it on the index the browser loads, the CLI and MCP
 // server on the checkout's files.
 import type { PictureChoice, PictureHit } from '@gladoffice/artboard/model'
+import type { Slot } from '@gladoffice/artboard/search/expand'
+import { foldDiacritics } from '@gladoffice/artboard/search/lexicon-shards.mjs'
 import {
   INDEX_FLAGS,
   type ColourName,
   type IndexHead,
+  type IndexNames,
   type IndexRow,
 } from '../scripts/picture-records.mjs'
 import { STYLE_PICTURE_NAME_RE } from '../scripts/picture-library.mjs'
@@ -100,46 +103,140 @@ export const choice = ({ name, aspect, textSide, thumb }: PictureEntry): Picture
   thumb,
 })
 
+/** a text folded as the lexicon folds it */
+const lower = (text: string) => foldDiacritics(text.toLowerCase())
 const words = (text: string) =>
-  text
-    .toLowerCase()
+  lower(text)
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean)
+/** a plural's singular: textures → texture */
+const single = (word: string) => (word.length > 3 && word.endsWith('s') ? word.slice(0, -1) : word)
 
-/** An index entry with its subject sentence (`library.json`'s `subjectSentence`), where the host has it. */
+/**
+ * An index entry with what a search may also know of it: its subject sentence
+ * (`library.json`'s `subjectSentence`, the sentence files), its kind, colours and keywords.
+ */
 export type DescribedEntry = PictureEntry & {
   sentence?: string
   kind?: PictureKind
   suggested?: boolean
+  colours?: readonly ColourName[]
+  keywords?: readonly string[]
+}
+
+/** What one picture is searched by (IMAGES.md §12, Searching). */
+export interface PictureTerms {
+  /** its subject id's words and its subject and group names' */
+  subject: Set<string>
+  subjectText: string
+  sentence: Set<string>
+  /** its styles' id words and names' */
+  styles: Set<string>
+  styleText: string
+  /** its keywords (lexicon concepts and a typical picture's tags) and their words */
+  keywords: Set<string>
 }
 
 /**
- * How well a picture matches the query words: its name exactly, a word of its subject
- * (`business/finance`), a word of its subject sentence, and, for a picture that is not a
- * picture of a subject, its kind (`texture`). A word of one of its styles counts only where
- * nothing else matched the word, and a picture that needed a style name ranks just below the
- * same score without one: "nature" shows nature photos before the "Nature print" style's
- * pictures (libraries.md, 6).
+ * The terms of each picture, built once per picture: the subject and style ids, with the
+ * names of `names` (`names.<lang>.json` files of the index) where given.
  */
-function pictureScore(entry: DescribedEntry, query: string): number {
-  if (entry.name === query.trim()) return 100
-  const subject = new Set(words(entry.subject ?? ''))
-  const styles = new Set(entry.styles.flatMap(words))
-  const sentence = new Set(words(entry.sentence ?? ''))
-  const kind = entry.kind && entry.kind !== 'picture' ? entry.kind : undefined
-  let score = 0
-  let styled = false
-  for (const word of words(query)) {
-    let found = 0
-    if (subject.has(word)) found += 3
-    else if ([...subject].some((s) => s.startsWith(word) && word.length >= 3)) found += 2
-    if (sentence.has(word)) found += 1
-    if (kind && (word === kind || word === `${kind}s`)) found += 1
-    if (!found && styles.has(word)) found = 1
-    if (styles.has(word)) styled = true
-    score += found
+export function pictureTerms(
+  index?: Pick<IndexHead, 'subjects' | 'styles'>,
+  names: readonly IndexNames[] = [],
+): (entry: DescribedEntry) => PictureTerms {
+  const text = (list: string[]) => list.filter(Boolean).map(lower).join(' | ')
+  const named = (ids: readonly string[], of: (names: IndexNames, i: number) => string[]) =>
+    new Map(
+      ids.map((id, i) => {
+        const list = [id, ...names.flatMap((file) => of(file, i))].filter(Boolean)
+        return [id, { words: new Set(list.flatMap(words)), text: text(list) }]
+      }),
+    )
+  const subjectOf = named(index?.subjects ?? [], (file, i) => {
+    const group = index!.subjects[i]!.split('/')[0]!
+    return [file.subjects[i]!, file.groups[group]!]
+  })
+  const styleOf = named(index?.styles ?? [], (file, i) => [file.styles[i]!])
+  const own = (id: string) => ({ words: new Set(words(id)), text: lower(id) })
+  const cache = new Map<string, PictureTerms>()
+  return (entry) => {
+    let found = cache.get(entry.name)
+    if (!found) {
+      const subject = entry.subject
+        ? (subjectOf.get(entry.subject) ?? own(entry.subject))
+        : undefined
+      const styles = entry.styles.map((id) => styleOf.get(id) ?? own(id))
+      found = {
+        subject: subject?.words ?? new Set(),
+        subjectText: subject?.text ?? '',
+        sentence: new Set(words(entry.sentence ?? '')),
+        styles: new Set(styles.flatMap((s) => [...s.words])),
+        styleText: styles.map((s) => s.text).join(' | '),
+        keywords: new Set((entry.keywords ?? []).flatMap((k) => [k, ...k.split(' ')])),
+      }
+      cache.set(entry.name, found)
+    }
+    return found
   }
-  return score ? score * 2 - Number(styled) : 0
+}
+
+/** A query position: the typed text and the English concepts it stands for (`Slot`, expand.ts). */
+export type QueryPosition = Pick<Slot, 'concepts'>
+
+/** a query's words as positions of their own, for a search without the lexicon */
+const plainPositions = (query: string): QueryPosition[] =>
+  words(query).map((word) => ({ concepts: [word] }))
+
+const CJK = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]/
+
+/** how well one concept of a position matches a picture; whether only a style name did */
+function termScore(entry: DescribedEntry, find: PictureTerms, raw: string) {
+  const term = lower(raw)
+  // a phrase, a hyphenated word or CJK text is looked for in the names
+  const phrase = /[^\p{L}\p{N}]/u.test(term) || CJK.test(term)
+  let score = 0
+  if (find.subject.has(term) || (phrase && find.subjectText.includes(term))) score += 3
+  else if (term.length >= 3 && [...find.subject].some((s) => s.startsWith(term))) score += 2
+  if (find.keywords.has(term) || find.keywords.has(single(term))) score += 2
+  if (find.sentence.has(term)) score += 1
+  if (entry.colours?.includes(term === 'gray' ? 'grey' : (term as ColourName))) score += 1
+  const kind = entry.kind && entry.kind !== 'picture' ? entry.kind : undefined
+  if (kind && (kind === term || kind === single(term))) score += 1
+  const style = find.styles.has(term) || (phrase && find.styleText.includes(term))
+  return { score: score || (style ? 1 : 0), style }
+}
+
+/**
+ * How well a picture matches the query's positions (IMAGES.md §12, Searching): per
+ * position its best concept, by subject 3 (a word starting a subject word 2), keyword 2,
+ * a word of its sentence 1, a colour name or its kind 1 each, and a style name 1 only where
+ * nothing else matched; `matched` counts the positions that matched. A picture that matched a
+ * style name ranks just below the same score without one, so "nature" shows nature photos
+ * before the "Nature print" style's pictures (libraries.md, 6). Its file name matches every
+ * position, first.
+ */
+export function matchPicture(
+  entry: DescribedEntry,
+  find: PictureTerms,
+  positions: readonly QueryPosition[],
+  query = '',
+): { score: number; matched: number } {
+  if (query && entry.name === query.trim()) return { score: 1000, matched: positions.length }
+  let total = 0
+  let matched = 0
+  let styled = false
+  for (const position of positions) {
+    let best = 0
+    for (const concept of position.concepts) {
+      const { score, style } = termScore(entry, find, concept)
+      if (style) styled = true
+      best = Math.max(best, score)
+    }
+    if (best) matched++
+    total += best
+  }
+  return { score: total ? total * 2 - Number(styled) : 0, matched }
 }
 
 /**
@@ -152,7 +249,12 @@ export function ofKinds(entry: DescribedEntry, kinds?: readonly PictureKind[]): 
   return kinds.includes(entry.kind ?? 'picture')
 }
 
-/** Pictures matching `query`, best first; a slot's shape breaks ties. */
+/**
+ * Pictures matching `query`, best first (`picture_search`, the CLI's `design pictures`):
+ * those any position matches, more positions and a higher score first; a slot's shape breaks
+ * ties. `positions` are the query's lexicon positions (its plain words without them), `terms`
+ * what each picture is searched by (its ids without it).
+ */
 export function searchPictures(
   entries: Iterable<DescribedEntry>,
   query: string,
@@ -161,19 +263,24 @@ export function searchPictures(
     slot?: { width: number; height: number }
     exclude?: string[]
     kinds?: readonly PictureKind[]
+    positions?: readonly QueryPosition[]
+    terms?: (entry: DescribedEntry) => PictureTerms
   },
 ): PictureHit[] {
   const exclude = new Set(options.exclude ?? [])
   const aspect = options.slot ? options.slot.width / Math.max(1, options.slot.height) : undefined
   const off = (e: PictureEntry) => (aspect ? Math.abs(Math.log(e.aspect / aspect)) : 0)
+  const positions = options.positions ?? plainPositions(query)
+  const terms = options.terms ?? pictureTerms()
   return [...entries]
     .filter((e) => !exclude.has(e.name) && ofKinds(e, options.kinds))
-    .map((entry) => ({ entry, score: pictureScore(entry, query) }))
+    .map((entry) => ({ entry, ...matchPicture(entry, terms(entry), positions, query) }))
     .filter((hit) => hit.score > 0)
     .sort(
       (a, b) =>
         // the style samples after the real photos and illustrations
         Number(isStyleSample(a.entry.name)) - Number(isStyleSample(b.entry.name)) ||
+        b.matched - a.matched ||
         b.score - a.score ||
         off(a.entry) - off(b.entry) ||
         a.entry.name.localeCompare(b.entry.name),

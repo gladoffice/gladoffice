@@ -2,7 +2,7 @@
 // Multilingual query expansion over the search lexicon (concept → terms), shared by the
 // template search, the style picker and the style site (editors.md, Templates and Style
 // picker; styles-site.md, Search). Pure: no search engine, no data.
-import { CJK_RE, MAX_CJK_WORD, foldDiacritics } from './lexicon-shards.mjs'
+import { CJK_RE, MAX_CJK_WORD, foldDiacritics, lexiconQueryShards } from './lexicon-shards.mjs'
 
 /** concept (English) → its terms in one or more languages */
 export type Lexicon = Record<string, string[]>
@@ -179,5 +179,107 @@ export function queryExpansion(lexicon?: Lexicon): Expansion {
     has: (word) => rev.has(word),
     slots: (query) => expandQuery(query, rev, maxWords),
     synonyms: (concepts) => [...new Set(concepts.flatMap((c) => [...(terms.get(c) ?? [])]))],
+  }
+}
+
+// ── the lexicon languages a query needs (editors/design.md, Templates › Search) ──────────
+/** writing systems → the lexicon languages written in them */
+const SCRIPT_LANGS: [RegExp, string[]][] = [
+  [/[぀-ヿ㐀-鿿豈-﫿가-힯ᄀ-ᇿ]/, ['zh', 'zh-TW', 'ja', 'ko']],
+  [/[Ѐ-ӿ]/, ['ru', 'uk']],
+  [/[؀-ۿ]/, ['ar', 'fa']],
+  [/[֐-׿]/, ['he']],
+  [/[ऀ-ॿ]/, ['hi']],
+  [/[ঀ-৿]/, ['bn']],
+  [/[฀-๿]/, ['th']],
+  [/[Ͱ-Ͽ]/, ['el']],
+]
+/** the Latin-script lexicon languages besides English: loaded once a Latin word matches nothing */
+export const LATIN_LANGS = [
+  'cs',
+  'de',
+  'es',
+  'fr',
+  'id',
+  'it',
+  'ms',
+  'nl',
+  'pl',
+  'pt',
+  'sv',
+  'tr',
+  'vi',
+]
+const LATIN = /[a-zÀ-ɏ]/i
+
+/** whether a text has a Latin letter */
+export const isLatin = (text: string): boolean => LATIN.test(text)
+
+/**
+ * The languages whose lexicon a query needs: the UI language's, English's for a Latin query
+ * (style and look terms beyond their names, template-semantics.md) and those of the
+ * query's writing systems.
+ */
+export const queryLangs = (query: string, lang: string): string[] => [
+  lang,
+  ...(isLatin(query) ? ['en'] : []),
+  ...SCRIPT_LANGS.flatMap(([script, langs]) => (script.test(query) ? langs : [])),
+]
+
+/** a numbered lexicon bucket of a language (`<lang>.<n>`) */
+export interface LexiconBucket {
+  lang: string
+  n: number
+  key: string
+}
+
+/** The numbered lexicon buckets of `langs` that `query` needs, given each language's count. */
+export function lexiconBuckets(
+  query: string,
+  langs: readonly string[],
+  counts: Readonly<Record<string, number>>,
+): LexiconBucket[] {
+  return [...new Set(langs)].flatMap((lang) => {
+    const count = counts[lang]
+    return count
+      ? lexiconQueryShards(query, count).map((n) => ({ lang, n, key: `${lang}.${n}` }))
+      : []
+  })
+}
+
+/**
+ * A query's positions over the lexicon it needs, as the template search loads it: the
+ * buckets of `queryLangs`, then those of every Latin-script language when a Latin word is
+ * no term of them. One expansion grows as queries need more buckets, each loaded once with
+ * `load` (a failed load is tried again next time). The image library's search, in the app
+ * and the CLI (IMAGES.md §12, Searching).
+ */
+export function lexiconExpander(
+  counts: Readonly<Record<string, number>>,
+  load: (lang: string, n: number) => Lexicon | Promise<Lexicon>,
+): (query: string, lang: string) => Promise<Slot[]> {
+  const expansion = queryExpansion()
+  const added = new Map<string, Promise<void>>()
+  const add = (query: string, langs: readonly string[]) =>
+    Promise.all(
+      lexiconBuckets(query, langs, counts).map(({ lang, n, key }) => {
+        let pending = added.get(key)
+        if (!pending) {
+          pending = Promise.resolve(load(lang, n)).then((table) => expansion.extend(table))
+          pending.catch(() => added.delete(key))
+          added.set(key, pending)
+        }
+        return pending
+      }),
+    )
+  return async (query, lang) => {
+    await add(query, queryLangs(query, lang))
+    const slots = expansion.slots(query)
+    const missed = slots.some(
+      (slot) => slot.concepts.length === 1 && isLatin(slot.text) && !expansion.has(slot.text),
+    )
+    if (!missed) return slots
+    await add(query, LATIN_LANGS)
+    return expansion.slots(query)
   }
 }

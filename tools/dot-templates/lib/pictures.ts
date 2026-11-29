@@ -17,6 +17,8 @@ const files = {
   index: join(TEMPLATES, 'src', 'library'),
   records: join(TEMPLATES, 'assets', 'library.json'),
   subjects: join(ROOT, 'packages', 'stylepick', 'data', 'subjects.json'),
+  lexicon: join(TEMPLATES, 'src', 'search'),
+  lexiconShards: join(TEMPLATES, 'src', 'lexicon-shards.json'),
 }
 const STOP = new Set(['a', 'an', 'the', 'and', 'of', 'on', 'in', 'with', 'at', 'for', 'to', 'by'])
 const words = (s: string) =>
@@ -49,7 +51,7 @@ const out: Record<string, unknown[]> = {}
 for (const q of queries) {
   const kind =
     q.kind === 'texture' || q.kind === 'pattern' || q.kind === 'graphic' ? q.kind : undefined
-  const { pictures } = searchLibrary(files, q.query, {
+  const { pictures } = await searchLibrary(files, q.query, {
     limit: 40,
     aspect: q.aspect,
     ...(kind ? { kind } : {}),

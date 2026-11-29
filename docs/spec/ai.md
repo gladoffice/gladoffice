@@ -1461,11 +1461,13 @@ apply-template report partial when content found no slot`).
     MCP `design_pictures {query, orientation?, aspect?, limit?, previews?}` search the
     GladOffice image library the in-app agent's `picture_search` searches
     ([agent-editors.md](agent-editors.md), Library pictures), with the same ranking
-    (`searchPictures`, `packages/templates/src/picture-search.ts`: subject words first,
-    then style words; `aspect` breaks ties towards that shape) over the same browser index
-    (`packages/templates/src/library/`, IMAGES.md §12), every picture once. The query is a
-    topic in any language: besides the words the in-app search matches, a picture's
-    subject sentence counts (`library.json`'s `subjectSentence`), and a query with no word
+    (`searchPictures` and its matcher `matchPicture`, `packages/templates/src/picture-search.ts`:
+    subject, keywords and tags, the subject sentence, colour and kind, style words last;
+    `aspect` breaks ties towards that shape; IMAGES.md §12, Searching) over the same browser
+    index (`packages/templates/src/library/`, IMAGES.md §12), every picture once, with the
+    same lexicon languages, read from the checkout's `packages/templates/src/search/`. The
+    query is a topic in any language: the subject sentence comes from `library.json`'s
+    `subjectSentence`, and a query with no word
     of a subject id (`coffee cup`, a topic in another language) gets the subjects it names,
     by their English keywords (stylepick's `subjectOf`) or by their name in any UI language
     (`subjectsNamed`), added to it; a query with such words (`team meeting office`) is
