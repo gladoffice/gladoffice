@@ -19,6 +19,7 @@ import { trimPreloads } from './config/preload-deps'
 import { sharedLibraryChunk } from './config/shared-library-chunk'
 import { workspaceAliases } from './config/workspace-aliases'
 import { ownLucideIcons } from './config/own-lucide-icons'
+import { fluentIconsWithoutSizes } from './config/fluent-icons-without-sizes'
 import { mediabunnyWithoutNode } from './config/mediabunny-without-node'
 import { dracoGltfOnly } from './config/draco-gltf-only'
 import { webBoundary } from './config/web-boundary'
@@ -87,6 +88,7 @@ export default defineConfig(({ command }) => ({
     mediabunnyWithoutNode(),
     dracoGltfOnly(),
     ownLucideIcons(),
+    fluentIconsWithoutSizes(),
     webBoundary(),
     precomputedCjkRegex(),
     html2docxExtractor(),
@@ -201,6 +203,9 @@ export default defineConfig(({ command }) => ({
     emptyOutDir: true,
     target: ['es2022', 'chrome120', 'firefox120', 'safari17'],
     assetsInlineLimit: 0,
+    // Vite's own size table gzips every chunk and asset at once as the files are written
+    // (0.4 GB more resident at that moment); config/static-output.ts measures the sizes it needs
+    reportCompressedSize: false,
     sourcemap: false,
     manifest: true,
     modulePreload: { resolveDependencies: preloads.resolveDependencies },

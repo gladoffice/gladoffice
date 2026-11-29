@@ -772,7 +772,10 @@ anything`), since the
     `ownLucideIcons`, `?lucide-for=<package>`): an icon shared between two packages became
     a chunk of a few dozen bytes, one more request in every first open that needs it, each
     time another editor or viewer started using it (Audio and the video and 3D viewers took
-    Slides and Design from 126 to 138 files and PDF from 41 to 48 on 2026-11-12). The
+    Slides and Design from 126 to 138 files and PDF from 41 to 48 on 2026-11-12). The copy
+    holds only the icons that package's sources import by name: a whole barrel per package was
+    1,869 modules the build parsed for nothing, 22,500 across the 12 packages
+    (docs/spec/architecture.md, Build memory). The
     Background music dialog's vendored Upload (`packages/artboard/src/vendor/lucide/`) and
     the image editor's vendored icons did this by hand;
     Tried and rejected: Rollup's global merge of small chunks
