@@ -540,6 +540,7 @@ level, a website on its pages` (`packages/templates/src/fly-through-validate.tes
     ST2 adds Swimming pool (`pool`) and Beach (`beach`) in rounded-cartoon, and Gymnasium (`gym`) in flat-cut. The pool looks along a lane from water level, with the hall's back wall, lane ropes, and the water surface instead of a tiled deck. Only its front-crawl swimmer is offered: the stroke plays over the walk cycle, with a translucent surface across the lower body. The gymnasium uses honey parquet and marked courts, not fitness machines or outdoor scenery. Beach pairs warm rippled sand with clear turquoise water, white surf and tide-pool gaps. Each theme has a matching hero and transparent-topped mirrored background strips. A template selects the matching theme, with at most two new templates per theme.
     **Open-water surf** (`surf-sea`) is rounded-cartoon: a rider balances on a board underfoot over an open-sea horizon, swells and breakers. The water surface, not a beach, is the track; a gap shows deep water.
     A theme may set `foreground?: StripBand`. Its repeated, mirrored asset is the last layer, at front depth, ahead of the lane and its hero. The top sits `lift + height` frame heights above the ground line; opacity may reveal the hero through the water. The surf crest just reaches the board, while the pool's water crosses the swimmer. A theme without this band omits the key and keeps its existing layers.
+    A theme may set `swim: true`: its hero swims along the surface and never jumps, so it passes blocks, hazards and gaps (water there) on the ground line and the strip has no jump arcs; a step still raises the ground under it. The pool sets it; the surf rider still hops, as a board can.
     Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
     open; choosing a pixel theme also sets `scale` to 6 when the fly-through has none, and items whose
     own asset is of another style fall back to the role's piece. Acceptance: `every theme's hero
@@ -1029,6 +1030,7 @@ Platformer (`fly-through/strip/*.test.ts`):
 - `setFlyThrough with a new strip theme copies its SVGs` (`agent/fly-through-ops.test.ts`)
 - `the picker lists a new theme by its name` (`components/fly-through/strip/Panel.test.ts`)
 - `the pool theme offers only swimmers`
+- `a swimming theme's hero passes blocks, hazards and gaps without a jump`
 - `a theme without a foreground band has no foreground key`
 - `setFlyThrough with the surf-sea theme copies its SVGs` (`agent/fly-through-ops.test.ts`)
 - `setFlyThrough with the pool theme copies its SVGs` (`agent/fly-through-ops.test.ts`)
