@@ -125,8 +125,10 @@ export function actionCost(action, { report, preload, graph }) {
     ],
     graph,
   )
-  const cold = staticClosure(chunks, graph).difference(opening)
-  const afterLikely = cold.difference(staticClosure(preload.likely?.[action.kind] ?? [], graph))
+  // Set.prototype.difference is newer than the tools' TypeScript lib
+  const without = (set, other) => new Set([...set].filter((file) => !other.has(file)))
+  const cold = without(staticClosure(chunks, graph), opening)
+  const afterLikely = without(cold, staticClosure(preload.likely?.[action.kind] ?? [], graph))
   const sizes = new Map(report.sizes.map(({ file, brotli }) => [file, brotli]))
   const brotliOf = (files) => [...files].reduce((total, file) => total + (sizes.get(file) ?? 0), 0)
   return {
