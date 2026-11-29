@@ -188,9 +188,13 @@ describe('gallery filters', () => {
     expect(vocabulary.filter((id) => !grouped.includes(id))).toEqual([])
     expect(grouped.filter((id) => !vocabulary.includes(id))).toEqual([])
     expect(grouped.filter((id, i) => grouped.indexOf(id) !== i)).toEqual([])
-    // the first group is the fly-through kinds, whichever the editor has, then the two features
+    // the first group is the fly-through kinds, whichever the editor has, then the three features
     expect(LOOK_GROUPS[0]!.looks).toEqual(Object.keys(flyThroughLookNames()))
-    expect(LOOK_GROUPS[0]!.looks.slice(-2)).toEqual(['fly-through-reveal', 'fly-through-layers'])
+    expect(LOOK_GROUPS[0]!.looks.slice(-3)).toEqual([
+      'fly-through-reveal',
+      'fly-through-layers',
+      'fly-through-canvas-foreground',
+    ])
   })
 
   it('lists the looks under headings in the fixed order, most used first within a group', () => {
