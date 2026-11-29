@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// A template's fly-through as the reader keeps it (docs/spec/fly-through.md, 4.1): every
+// A template's fly-through as the reader keeps it (docs/spec/fly-through.md, 4.1 and 12.1): every
 // fly-through, its library models read from disk as the editor embeds them, must come through
 // `sanitizeFlyThrough` unchanged, its stops a deck's pages or a website page's sections. Prints one
 // line per problem and exits 1 when there is one.
@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { sanitizeFlyThrough, flyThroughStopIds } from '@gladoffice/artboard/fly-through/sanitize'
+import { notSkyLayers } from '@gladoffice/artboard/fly-through/layers/sky'
 import type { ArtboardDocument, Page, Template } from '@gladoffice/artboard/types'
 import { inlineModelsFromDisk } from '../scripts/model-sources.mjs'
 
@@ -25,6 +26,9 @@ export function flyThroughCheck(raw: Template): string[] {
     const kept = sanitizeFlyThrough(flyThrough, flyThroughStopIds(holder))
     if (!isDeepStrictEqual(kept, flyThrough))
       out.push(`${t.id}.json: ${where}: the reader would change it (sanitizeFlyThrough)`)
+    // the road and the 3D object draw their own world: sky layers only (12.1)
+    for (const i of notSkyLayers(flyThrough as { kind: string }))
+      out.push(`${t.id}.json: ${where}: layer ${i + 1} is not a sky layer (12.1)`)
   }
   if (t.flyThrough) check(t.flyThrough, t as unknown as ArtboardDocument, 'flyThrough')
   for (const page of t.pages)
@@ -40,7 +44,7 @@ if (import.meta.main) {
   const problems = files.flatMap((f) => {
     const text = readFileSync(join(TEMPLATES_DIR, f), 'utf8')
     // most templates have no fly-through: skip parsing them
-    return text.includes('"fly-through"') ? flyThroughCheck(JSON.parse(text) as Template) : []
+    return text.includes('"flyThrough"') ? flyThroughCheck(JSON.parse(text) as Template) : []
   })
   for (const line of problems) console.log(line)
   process.exit(problems.length ? 1 : 0)

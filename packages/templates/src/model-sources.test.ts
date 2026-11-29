@@ -72,4 +72,19 @@ describe('library models in templates', () => {
     expect(left.moved).toEqual([])
     expect(left.left).toHaveLength(3)
   })
+
+  it('a road or 3D object template with a layer that is not a sky layer is refused', () => {
+    const sky = { colors: ['#03050f', '#1a2150'] }
+    const ground = { colors: ['#00ff00'], depth: 0.5 }
+    const road = (layers: object[]) =>
+      ({
+        id: 'road-deck',
+        pages: [{ id: 'a', elements: [] }],
+        flyThrough: { kind: 'road', theme: 'neon', layers },
+      }) as unknown as Template
+    expect(flyThroughCheck(road([sky]))).toEqual([])
+    expect(flyThroughCheck(road([sky, ground]))).toEqual([
+      'road-deck.json: flyThrough: layer 2 is not a sky layer (12.1)',
+    ])
+  })
 })
