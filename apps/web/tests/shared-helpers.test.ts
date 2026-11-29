@@ -217,8 +217,13 @@ describe('the version history chunk', () => {
       'components/VersionHistoryDialog.svelte?svelte&type=style&lang.css',
     ])
       expect(sharedLibraryChunk(`/repo/apps/web/src/${file}`), file).toBe('version-history')
-    for (const file of ['content-digest.ts', 'lib/workspace/save.ts', 'lib/workspace/tabs.ts'])
+    for (const file of ['lib/workspace/save.ts', 'lib/workspace/tabs.ts'])
       expect(sharedLibraryChunk(`/repo/apps/web/src/${file}`), file).toBeUndefined()
+    // a file's SHA-256 is in the shell's chunk, its worker part on use with the timed worker
+    expect(sharedLibraryChunk('/repo/packages/platform/src/content-digest.ts')).toBe('svelte')
+    expect(sharedLibraryChunk('/repo/packages/platform/src/content-digest-off-page.ts')).toBe(
+      'off-thread',
+    )
   })
 })
 

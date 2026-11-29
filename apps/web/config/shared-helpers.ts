@@ -7,12 +7,14 @@
  * runner the Audio, Music and Image editors open with (about 1 KB) and the menu placement
  * every right-click menu uses (about 3 KB, the shell's tab menu included), and the stored
  * preferences' reads and writes that blocked storage cannot break (`local-pref`, the shell's
- * Home choices and Settings, Docs, the author name, the middle-click rule). Each has no
- * imports, so it takes nothing else into that chunk. No editor code, and nothing the shell
+ * Home choices and Settings, Docs, the author name, the middle-click rule), and a file's
+ * SHA-256 (`content-digest` with its job, about 0.4 KB: the shell's open and versions, Docs'
+ * and Sheets' saves; its worker part loads on use). Each has no imports beyond these, so it
+ * takes nothing else into that chunk. No editor code, and nothing the shell
  * does not need at once: that chunk is in the shell's initial JavaScript.
  */
 export const sharedHelpers =
-  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref))\.ts$/
+  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref|content-digest|content-digest-job))\.ts$/
 
 /**
  * The reuse helpers that the editors' openings share, each well under 1 KB: markup escaping

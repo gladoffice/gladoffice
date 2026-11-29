@@ -43,7 +43,7 @@ import {
   openWith,
   stopLoading,
 } from './tabs'
-import { captureEditor } from '../../capture-editor'
+import { captureEditor, createCaptureKeeper } from '../../capture-editor'
 import { focusWithoutRing } from '../../focus-guard'
 import { createEditorAgentEndpoint } from '../../agent-endpoint'
 import { currentLang, t } from '../../i18n/runtime.svelte'
@@ -382,6 +382,7 @@ export async function mountInPage(
     (links ??= import('../../linked-bridge').then(({ createLinkBridge }) =>
       createLinkBridge({ send: receiveMounted, undo: () => handle?.undo?.() }),
     ))
+  const captures = createCaptureKeeper()
   tab.channel = {
     postMessage(message: ShellToEditor) {
       if (endpoint.receive(message)) return
@@ -391,13 +392,11 @@ export async function mountInPage(
         void (async () => {
           try {
             if (!handle) throw new Error(t('editorNotReady'))
-            receiveMounted({
-              type: 'serialized',
-              requestId: message.requestId,
-              file: await captureEditor(handle, message, () =>
-                receiveMounted({ type: 'capture-progress', requestId: message.requestId }),
-              ),
-            })
+            const file = await captureEditor(handle, message, () =>
+              receiveMounted({ type: 'capture-progress', requestId: message.requestId }),
+            )
+            captures.keep(message.requestId, message.background, file)
+            receiveMounted({ type: 'serialized', requestId: message.requestId, file })
           } catch (error) {
             receiveMounted(captureFailure(error, message.requestId, messageForError(error)))
           }
@@ -411,7 +410,10 @@ export async function mountInPage(
           .then((state) =>
             receiveMounted({ type: 'font-embedding', requestId, ...(state ? { state } : {}) }),
           )
-      } else if (message.type === 'saved') handle?.saved?.(message.file)
+      } else if (message.type === 'saved') {
+        const file = captures.savedFile(message)
+        if (file) handle?.saved?.(file)
+      }
       // an item a library chose for this tab (docs/spec/libraries.md, 5)
       else if (message.type === 'library-insert') void handle?.insertLibraryItem?.(message.item)
       else if (message.type === 'rename') handle?.rename?.(message.name)
@@ -502,4 +504,4 @@ export async function mountInPage(
   }
 }
 
-export { contentDigest } from '../../content-digest'
+export { contentDigest } from '@gladoffice/platform/content-digest'

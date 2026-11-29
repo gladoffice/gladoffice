@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { PlatformError, platformError } from './errors'
+import { sameBytes } from './same-bytes'
 import type { OfficeFile, StorageMutation, StoreName, TransactionalStorage } from './types'
 
 /** Compare recovery content, not timestamps: a later identical recovery is still redundant. */
@@ -12,12 +13,9 @@ export function equalFileContent(left: OfficeFile | undefined, right: OfficeFile
     left.bytes.length !== right.bytes.length
   )
     return false
-  // a plain loop: `every` with a callback per byte took 0.5 s on a 24 MB workbook's save
-  // (spreadsheet.md, Large CSVs), the loop about 20 ms
-  const a = left.bytes
-  const b = right.bytes
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false
-  return true
+  // `every` with a callback per byte took 0.5 s on a 24 MB workbook's save (spreadsheet.md,
+  // Large CSVs); `sameBytes` compares four bytes a step
+  return sameBytes(left.bytes, right.bytes)
 }
 
 /** Every write resolves after transaction completion, never just after a request succeeds. */

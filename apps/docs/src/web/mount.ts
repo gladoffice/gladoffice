@@ -33,6 +33,7 @@ import { onShellLanguageChanged } from '@gladoffice/ui/shell-language'
 import {
   commonApi,
   createSession,
+  digestOnce,
   exactBuffer,
   isByteBuffer,
   applyBrowserPreferences,
@@ -606,10 +607,7 @@ export async function mountEditor(
     }
     const captures = new Map<string, Capture>()
     cleanups.push(() => captures.clear())
-    const digest = async (bytes: Uint8Array) => {
-      const hash = await crypto.subtle.digest('SHA-256', bytes.slice().buffer)
-      return [...new Uint8Array(hash)].map((value) => value.toString(16).padStart(2, '0')).join('')
-    }
+    const digest = digestOnce()
     const remember = async (file: OfficeFile, capture: Capture) => {
       const key = await digest(file.bytes)
       if (disposed) throw closedError()

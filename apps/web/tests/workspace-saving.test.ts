@@ -22,6 +22,7 @@ const f = vi.hoisted(() => ({
     recent: vi.fn(async () => []),
     lastSaveResult: vi.fn(),
     get: vi.fn(async () => undefined),
+    fromFile: vi.fn(),
   },
   askSaveFormat: vi.fn(),
   notify: vi.fn(),
@@ -54,12 +55,13 @@ const source: OfficeFile = {
   lastModified: 1,
 }
 let finish: ((file: EditorCapture) => void) | undefined
-async function mounted() {
+async function mounted(saved?: EditorHandle['saved']) {
   const tab = workspace.createTab('docs', source)
   await workspace.mountInPage(tab, document.createElement('div'), async () => ({
     mountEditor: async (): Promise<EditorHandle> => ({
       save: () => new Promise((resolve) => (finish = resolve)),
       dispose: vi.fn(),
+      ...(saved ? { saved } : {}),
     }),
   }))
   expect(tab.mounted).toBe(true)
@@ -165,4 +167,51 @@ it('a second save is refused while the save type or the file picker is open', as
   expect(await first).toBe(true)
   expect(f.askSaveFormat).toHaveBeenCalledOnce()
   expect(f.files.save).toHaveBeenCalledOnce()
+})
+
+/** a platform save that writes a copy under a new name, as the browser's does */
+const writesCopy = (file: unknown) => {
+  const written = file as OfficeFile
+  return Promise.resolve({ ...written, name: 'Saved.docx', bytes: written.bytes.slice() })
+}
+
+it("a Save's saved message names the capture instead of sending its bytes", async () => {
+  // docs/spec/quality.md, Saves and opens off the page: the editor's host keeps the bytes
+  const tab = await mounted()
+  const send = vi.spyOn(tab, 'send')
+  f.files.save.mockImplementationOnce(writesCopy)
+  const saving = workspace.saveTab(tab)
+  await vi.waitFor(() => expect(finish).toBeDefined())
+  finish!({ ...source, bytes: new Uint8Array([1, 2, 3]) })
+  expect(await saving).toBe(true)
+  const saved = send.mock.calls.map(([message]) => message).find((m) => m.type === 'saved')
+  expect(saved).toEqual({
+    type: 'saved',
+    file: { id: 'report', name: 'Saved.docx', mimeType: 'application/docx', lastModified: 1 },
+    capture: expect.any(String),
+    clean: true,
+  })
+})
+
+it('an editor in the shell page gets its own captured bytes with the saved file', async () => {
+  const saved = vi.fn()
+  const tab = await mounted(saved)
+  f.files.save.mockImplementationOnce(writesCopy)
+  const saving = workspace.saveTab(tab)
+  await vi.waitFor(() => expect(finish).toBeDefined())
+  const bytes = new Uint8Array([1, 2, 3])
+  finish!({ ...source, bytes })
+  expect(await saving).toBe(true)
+  expect(saved).toHaveBeenCalledOnce()
+  expect(saved.mock.calls[0]![0]).toMatchObject({ id: 'report', name: 'Saved.docx' })
+  expect(saved.mock.calls[0]![0].bytes).toBe(bytes)
+})
+
+it("an outside tool's save still sends its bytes", async () => {
+  const tab = await mounted()
+  const send = vi.spyOn(tab, 'send')
+  const stored: OfficeFile = { ...source, id: 'outside', bytes: new Uint8Array([9]) }
+  f.files.fromFile.mockResolvedValueOnce(stored)
+  await workspace.markTabSaved(tab, stored, tab.generation)
+  expect(send).toHaveBeenCalledWith({ type: 'saved', file: stored, clean: true })
 })

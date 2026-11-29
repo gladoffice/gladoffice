@@ -458,7 +458,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     } catch (error) {
       throw new SavePersistenceError(result, error)
     }
-    return copyOfficeFile(file)
+    // the save's own snapshot, which nothing here keeps: no further copy of the bytes
+    return file
   }
 
   /** The file's handle and stored copy take the new name (docs/spec/shell.md, Tabs › Names). */

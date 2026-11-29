@@ -8,11 +8,11 @@ import { MessageChannel } from 'node:worker_threads'
 import { afterAll, expect, it, vi } from 'vitest'
 import type { OfficeFile } from '@gladoffice/platform'
 
-const state = vi.hoisted(() => ({ saved: vi.fn(), mounted: false }))
+const state = vi.hoisted(() => ({ saved: vi.fn(), save: vi.fn(), mounted: false }))
 vi.mock('../src/artboard-island.ts', () => ({
   mountEditor: async () => {
     state.mounted = true
-    return { save: vi.fn(), saved: state.saved, dispose: vi.fn() }
+    return { save: state.save, saved: state.saved, dispose: vi.fn() }
   },
 }))
 vi.mock('../src/focus-guard', () => ({
@@ -85,4 +85,62 @@ it('the saving message reaches the editor frame as an event', async () => {
   channel.port1.postMessage({ type: 'saving' })
   await vi.waitFor(() => expect(events).toHaveLength(2))
   expect(events).toEqual([{ status: 'Saving…' }, {}])
+})
+
+/** the shell's end of the channel: the editor's answer to `serialize` */
+function serialized(requestId: string): Promise<unknown> {
+  return new Promise((resolve) => {
+    // a Node port hands its listeners the message itself
+    const listen = (data: { type: string; requestId?: string }) => {
+      if (data.type !== 'serialized' || data.requestId !== requestId) return
+      channel.port1.off('message', listen)
+      resolve(data)
+    }
+    channel.port1.on('message', listen)
+  })
+}
+
+it('the island gives the editor its own captured bytes with the saved file', async () => {
+  // docs/spec/quality.md, Saves and opens off the page: `saved` names the capture
+  await initialized()
+  state.saved.mockClear()
+  const events: { file: OfficeFile }[] = []
+  window.addEventListener('gladoffice-save-complete', (event) =>
+    events.push((event as CustomEvent).detail),
+  )
+  const bytes = new Uint8Array([1, 2, 3])
+  state.save.mockResolvedValueOnce({
+    id: 'poster',
+    name: 'Poster.glad',
+    bytes,
+    mimeType: 'application/json',
+    lastModified: 1,
+  })
+  const answer = serialized('save-1')
+  channel.port1.postMessage({ type: 'serialize', requestId: 'save-1' })
+  await answer
+  const file = {
+    id: 'poster',
+    name: 'Poster v3.glad',
+    mimeType: 'application/json',
+    lastModified: 2,
+  }
+  channel.port1.postMessage({ type: 'saved', file, capture: 'save-1', clean: true })
+  await vi.waitFor(() => expect(state.saved).toHaveBeenCalledOnce())
+  expect(state.saved.mock.calls[0]![0]).toEqual({ ...file, bytes })
+  expect(state.saved.mock.calls[0]![0].bytes).toBe(bytes)
+  expect(events.at(-1)?.file.bytes).toBe(bytes)
+})
+
+it('a saved message for a capture the island no longer keeps reaches no editor', async () => {
+  await initialized()
+  state.saved.mockClear()
+  const events: unknown[] = []
+  window.addEventListener('gladoffice-saving', (event) => events.push(event))
+  const file = { id: 'poster', name: 'Poster.glad', mimeType: 'application/json', lastModified: 2 }
+  channel.port1.postMessage({ type: 'saved', file, capture: 'gone', clean: true })
+  channel.port1.postMessage({ type: 'saving' })
+  // the message after it arrives, so this one has been handled
+  await vi.waitFor(() => expect(events).toHaveLength(1))
+  expect(state.saved).not.toHaveBeenCalled()
 })

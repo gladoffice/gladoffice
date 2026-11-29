@@ -13,7 +13,6 @@ import type {
   ImportSummary,
   OfficeFile,
   SaveFormat,
-  SaveResult,
 } from '@gladoffice/platform'
 import type { AgentHostRequest, AgentHostResponse, AgentHostLaunch } from './agent-host-rpc'
 import type { AgentWriterEvent, AgentWriterRequest } from './agent-writer-rpc'
@@ -75,7 +74,12 @@ export type ShellToEditor =
     }
   /** Save As asks for the document's fonts and their embedding (`EditorHandle.fontEmbedding`) */
   | { type: 'font-embedding'; requestId: string }
-  | { type: 'saved'; file: OfficeFile; result?: SaveResult; clean: boolean }
+  | { type: 'saved'; file: OfficeFile; clean: boolean }
+  /**
+   * The file a Save wrote from the editor's capture `capture` (its `serialize` request id):
+   * the bytes stay with the editor's host, which hands its own back (`savedFile`)
+   */
+  | { type: 'saved'; file: Omit<OfficeFile, 'bytes'>; capture: string; clean: boolean }
   /**
    * A save running past 1 s: `status` ("Saving…" in the user's language) for the editor's
    * status line, then no `status` when it ends (docs/spec/shell.md, Saving shows on the tab)

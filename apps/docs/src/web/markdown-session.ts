@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { JSONContent } from '@tiptap/core'
 import type { OfficeFile } from '@gladoffice/platform'
+import { sameBytes } from '@gladoffice/platform/same-bytes'
 import {
   importMarkdownFile,
   exportMarkdownFile,
@@ -61,8 +62,6 @@ interface CapturedState {
 }
 const copyFile = (file: OfficeFile): OfficeFile => ({ ...file, bytes: file.bytes.slice() })
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
-const sameBytes = (a: Uint8Array, b: Uint8Array) =>
-  a.length === b.length && a.every((value, index) => value === b[index])
 const failure = (
   reason: MarkdownSessionFailure['reason'],
   diagnostics: MarkdownDiagnostic[] = [],
