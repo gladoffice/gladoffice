@@ -190,9 +190,13 @@ describe('the canvas panel', () => {
   })
 })
 
-it('on a 2D canvas the canvas panel moves a board on the same fly-through', async () => {
+it.each([
+  ['on a 2D canvas the canvas panel moves a board on the same fly-through', 'deck'],
+  ["on a 2D canvas the canvas panel moves a board on a video's fly-through", 'video'],
+] as const)('%s', async (_name, kind) => {
   editor.loadDoc({
     ...editor.documentNow,
+    kind,
     flyThrough: {
       kind: 'road',
       theme: 'night',

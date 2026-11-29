@@ -2,7 +2,6 @@
 <script lang="ts">
   import { t } from '../../i18n'
   import { slidesOf } from '../../fly-through/slides'
-  import { resolveKind } from '../../export/html/kind'
   import { flyThroughOf } from '../../fly-through/edit'
   import { editor } from '../../store/editorStore.svelte'
   import { flyThroughTarget, flyThroughView } from './state.svelte'
@@ -37,7 +36,7 @@
   role="presentation"
   onwheel={wheel}
 >
-  {#if flyThrough?.kind === 'space' && (slidesOf(flyThrough) !== 'canvas' || resolveKind(editor.doc) === 'video')}
+  {#if flyThrough?.kind === 'space' && slidesOf(flyThrough) !== 'canvas'}
     {#key page}
       {#await import('./space/OrbitView.svelte') then { default: OrbitView }}
         <OrbitView {flyThrough} {target} hidden={!orbit || !!flyThroughView.previewing} />

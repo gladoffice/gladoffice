@@ -5,18 +5,13 @@
 import type { ArtboardDocument, CanvasElement } from '../../types'
 import type { CanvasBoard, CanvasDecoration, CanvasForegroundFields } from '../../types-fly-through'
 import { flyThroughOf, type FlyThroughTarget } from '../edit'
-import { resolveKind } from '../../export/html/kind'
 import { slidesOf } from '../slides'
 import { MAX_DECORATIONS } from './sanitize'
 
 /** The real fly-through whose canvas fields the editor can write. */
 export const editableCanvas = (doc: ArtboardDocument, target: FlyThroughTarget = {}) => {
   const flyThrough = flyThroughOf(doc, target)
-  if (
-    flyThrough?.kind === 'canvas' ||
-    (slidesOf(flyThrough) === 'canvas' && resolveKind(doc) !== 'video')
-  )
-    return flyThrough
+  if (flyThrough?.kind === 'canvas' || slidesOf(flyThrough) === 'canvas') return flyThrough
 }
 
 /** place a stop's board (null: back to its default place) */
