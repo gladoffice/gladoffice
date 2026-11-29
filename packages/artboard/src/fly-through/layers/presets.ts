@@ -72,24 +72,26 @@ export const LAYER_PRESETS: LayerPreset[] = [
   landscape('beach', 'nature-beach', ['#86cdee', '#f6f0da']),
   landscape('open-water-surf', 'nature-open-water', ['#7fcff0', '#eaf6f2']),
   {
+    // a static Moon backdrop: every layer stands (depth 0), so it fits every kind that takes
+    // standing layers, a 3D object included (fit.ts); not a road, whose ground layers it has
     id: 'lunar',
     group: 'landscape',
     layers: [
       { colors: ['#000000', '#0a0d16'], depth: 0 },
-      { asset: 'nature-lunar-stars-flat-cut', depth: 0.03, repeat: 'both' },
+      { asset: 'nature-lunar-stars-flat-cut', depth: 0, repeat: 'both' },
       {
         asset: 'nature-earth-crescent-flat-cut',
-        depth: 0.06,
+        depth: 0,
         repeat: 'none',
         align: 'top',
         height: 0.2,
         lift: -0.1,
       },
-      { asset: 'nature-lunar-surface-layer-back-flat-cut', depth: 0.2, height: 0.5, mirror: true },
-      { asset: 'nature-lunar-surface-layer-mid-flat-cut', depth: 0.5, height: 0.45, mirror: true },
+      { asset: 'nature-lunar-surface-layer-back-flat-cut', depth: 0, height: 0.5, mirror: true },
+      { asset: 'nature-lunar-surface-layer-mid-flat-cut', depth: 0, height: 0.45, mirror: true },
       {
         asset: 'nature-lunar-surface-layer-front-flat-cut',
-        depth: 1.3,
+        depth: 0,
         height: 0.3,
         lift: -0.2,
         mirror: true,
