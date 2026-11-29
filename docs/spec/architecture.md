@@ -773,6 +773,17 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   7. The runtimes of exported sites are self-contained files with their own byte caps, not
      tiers.
   8. Every split logged in `TODO.md` names the chunk, the tier and the cold cost of the action.
+- **Compressed sizes.** `gladoffice-build.json` records, for every `.js`, `.css`, `.wasm`,
+  `.html`, `.json` and `.svg` file the build hashes into its version (not the style site),
+  the raw size, the gzip size at level 9 and the Brotli size at quality 11 (`sizes`), which
+  the budgets in `tools/check-web-build.mjs` read. They are measured only: no `.br` or `.gz`
+  file is written, since Cloudflare compresses responses itself and compressed copies would
+  double the deployed file count. Other types (pictures, fonts, video, archives) are not
+  measured. `config/compressed-sizes.ts` measures in worker threads, the largest files
+  first, half the machine's cores at most (`GLADOFFICE_SIZE_JOBS` sets another count, 1 for
+  one thread); the report is the same, byte for byte, at any count:
+  `sizes only the text, script and WebAssembly files`, `runs no more jobs than its limit`,
+  `measures the same sizes in worker threads`.
 - **Service worker.** It precaches the shell and the lazy template-shelf script/CSS
   dependencies, so the first visit can reopen Home and its used categories offline
   even when the shelf loaded before the worker took control (`a loaded category can
