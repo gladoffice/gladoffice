@@ -2298,8 +2298,8 @@ slides (a website: the sections) are:
 | `'canvas'`        | On a 2D canvas                      | boards on a 2D canvas (10) drawn over the world, which shows through; the world is scenery only |
 | `'flat'`          | Normal transitions                  | each slide changes with its own page transition (a website scrolls as usual); scenery only      |
 
-The control is labelled **Slides** on decks and **Sections** on website pages. It is not
-offered on a video in Alpha (a video draws every `slides` value as `scene`).
+The control is labelled **Slides** on decks, **Sections** on website pages and **Scenes** on
+videos (owner, 2026-11-29; video.md, 2, Words), with the same three options.
 
 ### 14.1 The model
 
@@ -2372,6 +2372,14 @@ interface FlyThroughBase {
   transition cuts while the world moves. The page fill stays under the world (2.3).
 - **Websites:** the sections scroll in their flow, as 2.5 already says; the world follows the
   scroll as scenery. This is what the website roads want (owner, 2026-11-29: Brakefield).
+- **Videos** (2.7; owner, 2026-11-29): the video driver reads the same `t` (`flyThroughDrive`).
+  With `'flat'` the scene's own `transition` plays as on a video without a fly-through (the
+  timeline's scene strip draws its wedge again, the Animate panel shows the picker) and the
+  world moves behind it over the move's time: the transition's duration when the scene has
+  one, else the stop's (at most the scene's length). With `'canvas'` the scenes are boards
+  on the canvas, laid out by the canvas's planes. The preview, Play full screen and every
+  frame export (MP4, WebM, GIF, APNG, animated WebP; PNG and the other stills at each scene's
+  stop) composite the world under the canvas, as 14.5 says for a deck.
 - **Reduced motion:** a cut, as every move.
 
 ### 14.5 Outputs
@@ -2394,7 +2402,7 @@ interface FlyThroughBase {
 ### 14.6 The editor (Fly-through mode)
 
 - **One control:** a native select **Slides** (website: **Sections**) under the panel's heading,
-  shown when there is a fly-through and not on a video: In the scene, On a 2D canvas, Normal
+  (video: **Scenes**) shown when there is a fly-through: In the scene, On a 2D canvas, Normal
   transitions; on a 2D canvas kind only In the scene and Normal transitions. One undo step
   (`setFlyThroughSlides`, `fly-through/edit.ts`: `'scene'` removes the field). The kind
   picker is unchanged.
@@ -2446,6 +2454,10 @@ untouched).
 - `a stack's still is the world's still under the canvas's` (`still.test.ts`)
 - `flat slides play their own transition while the world moves` (`components/show/FlyThroughShow.test.ts`)
 - `a deck on a 2D canvas over a road exports video frames that show both moves` (`export/video/fly-through.test.ts`)
+- `a video on a 2D canvas exports frames with the world under the canvas and its scenes laid out by the canvas's planes` (`export/video/fly-through.test.ts`)
+- `a flat video plays its scene's own transition while the world moves behind it over the transition's time` (`export/video/fly-through.test.ts`)
+- `the preview draws a video on a 2D canvas as the export does, and a flat one with its scene transition` (`components/video/PreviewStage-fly-through.test.ts`)
+- `the Scenes control is offered on a video` (`components/fly-through/fly-through-mode.test.ts`)
 - `an exported deck on a 2D canvas writes the world's and the canvas's runtimes, the canvas over the world` (`site/export.test.ts`)
 - `a flat website's road runtime lays out no slides and draws no boards` (`site/runtime.test.ts`)
 - `the Slides control sets slides in one undo step and offers no 2D canvas on a canvas kind` (`components/fly-through/fly-through-mode.test.ts`)
