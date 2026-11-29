@@ -22,12 +22,12 @@ import {
   readPageColor,
   readSections,
   readSectionSettings,
-  saveDocx,
   type CommentInfo,
   type DocProtection,
   type DefaultFonts,
   type HeaderFooter,
   type NoteInfo,
+  type SaveOptions,
   type SectionInfo,
   type SectionSettings,
   type SourceInfo,
@@ -50,7 +50,7 @@ import {
   type PendingNumbering,
 } from './doc-state'
 import { hfSaveOptions } from './hf-sections'
-import { savePass } from './model3d-open'
+import { buildDocxOffThread } from './docx-build-off-thread'
 import { docStyleCss } from './doc-style-css'
 import type { CompareEntry } from '@gladoffice/docs-core/editor/compare'
 import {
@@ -440,7 +440,7 @@ export async function buildDocBytes(
     edits: ctx.sectionHfEdits,
     links: ctx.hfLinks,
   })
-  const bytes = await saveDocx(doc.parsed, saveBlocks, {
+  const saveOptions: SaveOptions = {
     section: ctx.sectionDirty && ctx.section ? ctx.section : undefined,
     sectionStartType: ctx.trailingStartType ?? undefined,
     pgNumType: ctx.pgNumEdit ?? undefined,
@@ -478,18 +478,14 @@ export async function buildDocBytes(
     sources: ctx.sourcesDirty ? ctx.sources : undefined,
     themeFonts: ctx.themeFontsDirty && ctx.themeFonts ? ctx.themeFonts : undefined,
     themeColors: ctx.themeColorsDirty && ctx.themeColors ? ctx.themeColors : undefined,
+  }
+  const repaired = await buildDocxOffThread({
+    parsed: doc.parsed,
+    saveBlocks,
+    options: saveOptions,
+    pmJson,
+    docInfo: ctx.docInfo,
   })
-  // 3D pictures as Word 365's am3d:model3d (docs/spec/docs-model3d.md, Storage in DOCX)
-  const withModels = await savePass(bytes, pmJson)
-  // the last step: what Word would refuse or repair is fixed (architecture.md, Office compatibility on save)
-  const { repairPackage } = await import('@gladoffice/ooxml-repair')
-  const fixed = await repairPackage(withModels, 'docx')
-  // the Info chosen in this session (docs/spec/document-info.md, Editors)
-  const repaired = ctx.docInfo
-    ? await (
-        await import('@gladoffice/ooxml-repair/doc-info-write')
-      ).writeDocInfo(fixed, 'docx', ctx.docInfo)
-    : fixed
   if (options.embedFonts === false) return repaired
   // the fonts the document's setting embeds (docs/spec/font-embedding.md, 5)
   const { applyDocsFontEmbedding } = await import('./font-embed-save')
