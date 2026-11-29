@@ -28,7 +28,8 @@ tool list without loading an engine; every other command loads its engine chunks
 use, and `dist/mcp-schemas.json` holds the MCP tools' op schemas computed at build time.
 The assets are `pdfium.wasm`, the spreadsheet engine `gladoffice_xlsx_wasm_bg.wasm`,
 onnxruntime-web's speech runtime (`ort-wasm-simd-threaded.mjs` and `.wasm`), the skill, the design
-validator's catalog (`design-catalog.json`), the licenses and
+validator's catalog (`design-catalog.json`), the website runtimes the HTML export writes
+(`site-runtimes/`: the fly-through runtimes and the 3D model viewer, one ES module each), the licenses and
 `THIRD-PARTY-LICENSES.txt`. jsdom (needed for Word and Markdown) is the only
 runtime dependency. Mermaid and WaveDrom fences in Markdown become pictures in Word
 (SVG with a PNG fallback): Mermaid needs a browser's text layout and the PNG a canvas, so

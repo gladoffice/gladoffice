@@ -1270,11 +1270,15 @@ Chromium or Edge (and `CHROME_PATH` in `detail.install_hint`); `.svg` → `pdf` 
 A `.glad` design and a `.pptx` deck (opened through the Slides import, as `render` opens
 it) are exported by the Export dialog's own functions (`packages/artboard/src/export/`:
 `exportPdf`, `pagesZip`, `htmlExport`, the PowerPoint writer of `export/pptx-file.ts`, the
-HyperFrames writer) through `headlessExport`. The design page is given two kinds of local
+HyperFrames writer) through `headlessExport`. The design page is given three kinds of local
 file: the GladOffice fonts (`/hosted/<family>/<file>` from `packages/fonts/hosted` or
 `GLADOFFICE_FONTS_DIR`), so the PDF embeds real text and the website carries its fonts as
-the app's do, and the font subsetter (`harfbuzz-subset.wasm`, copied beside the published
-bundle).
+the app's do, the font subsetter (`harfbuzz-subset.wasm`, copied beside the published
+bundle), and the website runtimes the HTML export writes into `js/` (`/runtimes/<name>.js`:
+the fly-through runtimes, fly-through.md 5, and the 3D model viewer, scene3d-embed.md; built
+from the same entries as the app's, `dist/site-runtimes/` in the package, bundled in memory
+in a checkout). The page's bundle names each one where the app's build has a `?worker&url`
+import; an address the CLI does not answer fails the export.
 
 **A deck as a project file** (2026-11-18, parity audit). `.pptx`, `.pptm`, `.ppsx` and
 `.potx` → `glad` writes what Slides' Export › Project file (`exportAs('glad')` of a deck

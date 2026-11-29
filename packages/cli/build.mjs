@@ -9,7 +9,8 @@
 // spreadsheet WASM binaries, onnxruntime-web's speech runtime, the Draco decoder, the music
 // MP3 encoder and synthesizer data, the agent skills, the design catalog, the page script
 // that draws diagrams in a local browser (diagram-page.mjs), the one that draws designs and
-// decks with the canvas's renderer (design-page.mjs) and the licenses
+// decks with the canvas's renderer (design-page.mjs), the website runtimes its HTML export
+// writes (site-runtimes/) and the licenses
 // (THIRD-PARTY-LICENSES.txt lists every bundled npm package).
 // jsdom stays external (it reads its own files at run time) and is
 // the package's only runtime dependency.
@@ -30,7 +31,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { loadCatalog } from '@gladoffice/templates/validate-core'
 import { bundleDiagramPage } from './diagram-page.mjs'
-import { bundleDesignPage } from './design-page.mjs'
+import { bundleDesignPage, bundleSiteRuntime } from './design-page.mjs'
 import { bundleOfficePages, FEATURE_DEFINES } from './office-page.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -356,6 +357,17 @@ async function bundle() {
   // (src/formats/design-render.ts)
   const designPage = await bundleDesignPage()
   writeFileSync(join(dist, 'design-page.js'), designPage.code)
+  // the website runtimes that page names: the fly-through runtimes and the 3D model viewer, one
+  // self-contained module each, which the HTML export writes into a site (src/resources.ts)
+  const runtimes = join(dist, 'site-runtimes')
+  rmSync(runtimes, { recursive: true, force: true })
+  mkdirSync(runtimes, { recursive: true })
+  const runtimeInputs = {}
+  for (const [name, entry] of designPage.runtimes) {
+    const runtime = await bundleSiteRuntime(entry)
+    writeFileSync(join(runtimes, `${name}.js`), runtime.code)
+    Object.assign(runtimeInputs, runtime.metafile.inputs)
+  }
   // the Docs and Sheets editors for Word and Excel to PDF (src/exports/office.ts): their
   // page modules, chunks and the files they fetch by name in office-files/ (none of a file
   // dist/ already has, such as harfbuzz-subset.wasm)
@@ -380,6 +392,7 @@ async function bundle() {
         ...metafile.inputs,
         ...page.metafile.inputs,
         ...designPage.metafile.inputs,
+        ...runtimeInputs,
         ...officeInputs,
         // harfbuzz-subset.wasm, copied beside the bundle
         [relative(here, join(repo, 'node_modules/harfbuzzjs/package.json'))]: {},

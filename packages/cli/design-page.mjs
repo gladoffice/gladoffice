@@ -5,7 +5,7 @@
 // running the sources builds it in memory on first use (src/resources.ts).
 import { build, transform } from 'esbuild'
 import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { basename, dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { compile, compileModule } from 'svelte/compiler'
 
@@ -89,26 +89,68 @@ export const noNode = {
 }
 
 /**
- * Vite's worker imports (`?worker`, `?worker&url`): the page starts no worker of ours (the
- * video export draws its frames on the page when its worker cannot start), so an empty
- * address; a 3-D clip's viewer is the one that names one.
+ * The website runtimes' `?worker&url` imports (the fly-through runtimes and the 3D model
+ * viewer, `site/asset.ts`): Vite builds each entry as one file the app serves, and the HTML
+ * export fetches it to write into the site. This page has no app origin, so each entry gets
+ * an address under the page's own (`/runtimes/<name>.js`, the entry's file name), which the
+ * CLI answers with the file `bundleSiteRuntime` builds from the entry (src/resources.ts,
+ * `siteRuntime`). `runtimes` collects name → entry for build.mjs. The page starts no
+ * other worker through Vite's imports.
+ * @param {Map<string, string>} runtimes
  */
-const noWorker = {
-  name: 'no-worker',
+const siteRuntimes = (runtimes) => ({
+  name: 'site-runtimes',
   setup(b) {
-    b.onResolve({ filter: /\?worker(&url)?$/ }, (args) => ({
-      path: args.path,
-      namespace: 'no-worker',
+    b.onResolve({ filter: /\?worker&url$/ }, (args) => ({
+      path: resolve(args.resolveDir, args.path.slice(0, -'?worker&url'.length)),
+      namespace: 'site-runtime',
     }))
-    b.onLoad({ filter: /.*/, namespace: 'no-worker' }, () => ({
-      contents: "export default ''",
-      loader: 'js',
-    }))
+    b.onLoad({ filter: /.*/, namespace: 'site-runtime' }, (args) => {
+      const name = basename(args.path, extname(args.path))
+      if (runtimes.get(name) && runtimes.get(name) !== args.path)
+        throw new Error(`two website runtimes are named ${name}: ${args.path}`)
+      runtimes.set(name, args.path)
+      return {
+        contents: `export default new URL(${JSON.stringify(`../runtimes/${name}.js`)}, import.meta.url).href`,
+        loader: 'js',
+      }
+    })
   },
+})
+
+/**
+ * One website runtime (an entry of `bundleDesignPage`'s `runtimes`): a single self-contained
+ * ES module for the browser, as the app's worker pipeline builds it (its `import()`s
+ * inlined, the app's build target), for the exported site to load alone
+ * (docs/spec/fly-through.md, 5).
+ * @param {string} entry
+ * @returns {Promise<{ code: string, metafile: import('esbuild').Metafile }>}
+ */
+export async function bundleSiteRuntime(entry) {
+  const { outputFiles, metafile } = await build({
+    entryPoints: [entry],
+    absWorkingDir: here,
+    bundle: true,
+    write: false,
+    outfile: 'runtime.js',
+    platform: 'browser',
+    format: 'esm',
+    target: ['es2022', 'chrome120', 'firefox120', 'safari17'],
+    minify: true,
+    legalComments: 'none',
+    metafile: true,
+    logLevel: 'error',
+    loader: { '.css': 'empty', '.webp': 'empty', '.svg': 'text' },
+  })
+  return { code: outputFiles[0].text, metafile }
 }
 
-/** @returns {Promise<{ code: string, metafile: import('esbuild').Metafile }>} */
+/**
+ * @returns {Promise<{ code: string, metafile: import('esbuild').Metafile, runtimes: Map<string, string> }>}
+ *   `runtimes`: the website runtimes the page names (`siteRuntimes`), by name, with their entries
+ */
 export async function bundleDesignPage() {
+  const runtimes = new Map()
   const { outputFiles, metafile } = await build({
     entryPoints: [join(here, 'src', 'design-page.ts')],
     absWorkingDir: here,
@@ -145,7 +187,7 @@ export async function bundleDesignPage() {
       '.webp': 'empty',
       '.svg': 'text',
     },
-    plugins: [rawText, bodyMaps, svelte, noNode, noWorker],
+    plugins: [rawText, bodyMaps, svelte, noNode, siteRuntimes(runtimes)],
   })
-  return { code: outputFiles[0].text, metafile }
+  return { code: outputFiles[0].text, metafile, runtimes }
 }

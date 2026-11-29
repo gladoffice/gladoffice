@@ -10,7 +10,7 @@
 import { mkdirSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
 import { assertAllowed, extension, readInput, writeChecked, type PathContext } from '../fs'
-import { designPageScript, hostedFontsDir, subsetWasmPath } from '../resources'
+import { designPageScript, hostedFontsDir, siteRuntime, subsetWasmPath } from '../resources'
 import { CliError, EXIT, unavailable, BROWSER_INSTALL_HINT } from '../result'
 import { codePoints, FONT_FALLBACK, hostedFaceRules, type FontReport } from './design-fonts'
 import { readDesignFile } from './design'
@@ -18,7 +18,7 @@ import { frameAt, frameTimes } from './design-video'
 import { isVideo } from '@gladoffice/artboard/video/model'
 import { flyThroughOf } from '@gladoffice/artboard/fly-through/edit'
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
-import { DiagramBrowser, findBrowser, localFile, type PageFiles } from './diagrams'
+import { DiagramBrowser, fileType, findBrowser, localFile, type PageFiles } from './diagrams'
 import type { RenderedFile, RenderOptions } from './render'
 
 /**
@@ -243,7 +243,8 @@ async function useFonts(
 /**
  * The local files a secure design page may fetch (docs/spec/conversions.md, Headless
  * exports), by the addresses its bundle gives them (design-page.mjs): the GladOffice fonts
- * under `/hosted/` and the font subsetter the PDF export embeds text with. Nothing else.
+ * under `/hosted/`, the font subsetter the PDF export embeds text with and the website
+ * runtimes the HTML export writes into a site under `/runtimes/`. Nothing else.
  */
 function pageFiles(env: NodeJS.ProcessEnv): PageFiles {
   const fonts = hostedFontsDir(env)
@@ -252,6 +253,10 @@ function pageFiles(env: NodeJS.ProcessEnv): PageFiles {
     if (path === '/node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm')
       return wasm ? localFile(dirname(wasm), basename(wasm)) : undefined
     if (path.startsWith('/hosted/')) return localFile(fonts, path.slice('/hosted/'.length))
+    if (path.startsWith('/runtimes/'))
+      return siteRuntime(path.slice('/runtimes/'.length)).then(
+        (bytes) => bytes && { type: fileType(path), bytes },
+      )
     return undefined
   }
 }

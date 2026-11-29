@@ -287,6 +287,29 @@ export async function diagramPageScript(): Promise<string> {
   return (await bundleDiagramPage()).code
 }
 
+/** the design page built from the sources: its script and the website runtimes it names */
+interface DesignPageBuild {
+  code: string
+  runtimes: Map<string, string>
+  bundleSiteRuntime(entry: string): Promise<{ code: string }>
+}
+
+let designPageBuild: Promise<DesignPageBuild> | undefined
+
+/** a checkout's design page, bundled in memory on first use (design-page.mjs) */
+function builtDesignPage(): Promise<DesignPageBuild> {
+  designPageBuild ??= (async () => {
+    const builder = pathToFileURL(join(packageRoot(), 'design-page.mjs')).href
+    const mod = (await import(/* @vite-ignore */ builder)) as {
+      bundleDesignPage(): Promise<Omit<DesignPageBuild, 'bundleSiteRuntime'>>
+      bundleSiteRuntime: DesignPageBuild['bundleSiteRuntime']
+    }
+    return { ...(await mod.bundleDesignPage()), bundleSiteRuntime: mod.bundleSiteRuntime }
+  })()
+  designPageBuild.catch(() => (designPageBuild = undefined))
+  return designPageBuild
+}
+
 let designPage: Promise<string> | undefined
 
 /**
@@ -297,14 +320,25 @@ export function designPageScript(): Promise<string> {
   designPage ??= (async () => {
     const bundled = firstExisting([join(scriptDir(), 'design-page.js')])
     if (bundled) return readFileSync(bundled, 'utf8')
-    const builder = pathToFileURL(join(packageRoot(), 'design-page.mjs')).href
-    const { bundleDesignPage } = (await import(/* @vite-ignore */ builder)) as {
-      bundleDesignPage(): Promise<{ code: string }>
-    }
-    return (await bundleDesignPage()).code
+    return (await builtDesignPage()).code
   })()
   designPage.catch(() => (designPage = undefined))
   return designPage
+}
+
+/**
+ * A website runtime the design page's HTML export fetches by name (`fly-through-strip`'s
+ * `strip.js`, the 3D viewer's `viewer.js`; design-page.mjs, `siteRuntimes`):
+ * `dist/site-runtimes/<name>` in the package; a checkout bundles the one asked for in memory.
+ * Nothing for a name the page does not use.
+ */
+export async function siteRuntime(name: string): Promise<Uint8Array | undefined> {
+  if (!/^[\w-]+\.js$/.test(name)) return undefined
+  const bundled = firstExisting([join(scriptDir(), 'site-runtimes', name)])
+  if (bundled) return readFileSync(bundled)
+  const page = await builtDesignPage()
+  const entry = page.runtimes.get(name.slice(0, -'.js'.length))
+  return entry ? Buffer.from((await page.bundleSiteRuntime(entry)).code) : undefined
 }
 
 /**
