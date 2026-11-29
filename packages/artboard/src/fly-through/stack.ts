@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The world and its transparent foreground canvas (docs/spec/fly-through.md, 14.3).
-import type { FlyThrough, FlyThroughKind } from '../types-fly-through'
+import type { FlyThrough } from '../types-fly-through'
 import type { FlyThroughKindModule, FlyThroughLayer } from './kind'
-import { onFlyThroughFaces, setFlyThroughFaces } from './faces'
-import { loadFlyThroughKindWithArt } from './load-art'
-import { canvasOf, type FlyThroughSlides } from './slides'
+import { canvasOf } from './slides'
 import { baseTrack, flyThroughTrack, trackFlyThrough, type Track } from './track'
 
 const canvasTracks = new WeakMap<Track, Track>()
@@ -24,18 +22,11 @@ function planeTrack(track: Track): Track {
   return foreground(trackFlyThrough(base)!, base).view
 }
 
-export async function loadFlyThroughStack(
-  kind: FlyThroughKind,
-  slides: FlyThroughSlides,
-): Promise<FlyThroughKindModule> {
-  if (slides !== 'canvas') {
-    const world = await loadFlyThroughKindWithArt(kind)
-    return slides === 'flat' ? { ...world, planes: () => [] } : world
-  }
-  const [world, front] = await Promise.all([
-    loadFlyThroughKindWithArt(kind),
-    loadFlyThroughKindWithArt('canvas'),
-  ])
+export function stackFlyThrough(
+  world: FlyThroughKindModule,
+  front: FlyThroughKindModule,
+  linkFaces?: (stack: FlyThroughLayer, canvas: FlyThroughLayer) => void,
+): FlyThroughKindModule {
   return {
     ...world,
     planeTrack,
@@ -71,7 +62,7 @@ export async function loadFlyThroughStack(
           for (const el of hosts) el.remove()
         },
       }
-      onFlyThroughFaces(layer, (faces) => setFlyThroughFaces(over, faces))
+      linkFaces?.(layer, over)
       return layer
     },
   }

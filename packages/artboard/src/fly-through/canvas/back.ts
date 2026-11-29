@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * A canvas's background layers (docs/spec/fly-through.md, 12.2), pure: a layer at depth d
+ * A canvas's background layers (docs/spec/fly-through.md, 12.2): a layer at depth d
  * pans by d of the camera's pan, turns by d of its turn and scales by its zoom to the power d,
  * all measured from the first stop's camera, about the frame's centre. Depth 1 moves exactly
  * with the plane; the lean is the layers' box's, as the plane's. Part of the layers' code
  * (`fly-through/layers/part.ts`): the canvas gives its camera (`at`), so none of it is in the
  * canvas runtime of a fly-through without layers.
  */
+import { bindLayers, fillLayerBoxes, layerBox } from '../layers/dom'
 import type { CanvasFlyThrough } from '../../types-fly-through'
 import { coverageOf, IDENTITY, placeLayers, type Mat, type PlacedLayer } from '../layers/place'
 import type { Track } from '../track'
@@ -81,8 +82,47 @@ export function canvasLayerMatrices(
 }
 
 /** the CSS lean of the layers' box at t (none when flat or in the light mode) */
-export function canvasLayerLean(cam: Camera): string {
+function canvasLayerLean(cam: Camera): string {
   if (!cam.perspective || (!cam.tiltX && !cam.tiltY)) return ''
   const r = (v: number) => Math.round(v * 1e4) / 1e4
   return `perspective(${r(cam.perspective)}px) rotateX(${r(cam.tiltX)}deg) rotateY(${r(cam.tiltY)}deg)`
+}
+
+/** The live back and front boxes are part of the optional layers runtime (12.3). */
+export function canvasLayerDom(
+  doc: Document,
+  flyThrough: CanvasFlyThrough,
+  track: Track,
+  at: CameraAt,
+  light: boolean,
+) {
+  const placed = canvasLayers(flyThrough, track, at)
+  if (!placed.length) return
+  const groups = [placed.filter((p) => !p.front), placed.filter((p) => p.front)]
+  const [back, front] = groups.map((group) => {
+    if (!group.length) return null
+    const svg = layerBox(doc)
+    svg.setAttribute('preserveAspectRatio', 'none')
+    svg.style.overflow = 'visible'
+    return svg
+  })
+  const boxes = [back, front].filter((box): box is SVGSVGElement => !!box)
+  fillLayerBoxes(
+    boxes,
+    groups.filter((group) => group.length),
+    track,
+  )
+  const cam0 = at(0)
+  const matrix = (layer: PlacedLayer, t: number) =>
+    light ? IDENTITY : canvasLayerMatrix(at(t), cam0, layer.depth, track)
+  const layers = boxes.map((box) => bindLayers(box, placed, matrix))
+  return {
+    back,
+    front,
+    draw(t: number, cam: Camera) {
+      const lean = canvasLayerLean(cam)
+      for (const box of boxes) box.style.transform = lean
+      for (const layer of layers) layer.draw(t)
+    },
+  }
 }

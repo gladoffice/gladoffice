@@ -3,7 +3,7 @@
 import { expect, it } from 'vitest'
 import type { FlyThrough } from '../types-fly-through'
 import { moveDuration, moveT } from './driver'
-import { loadFlyThroughStack } from './stack'
+import { loadFlyThroughStack } from './load-art'
 import { canvasOf } from './slides'
 import { flyThroughTrack, jumpTrack } from './track'
 

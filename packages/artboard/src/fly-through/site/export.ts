@@ -10,7 +10,8 @@
 import type { ArtboardDocument, CanvasElement, DocKind } from '../../types'
 import { revealing } from '../reveal'
 import type { FlyThrough } from '../../types-fly-through'
-import { needsLayersRuntime, flyThroughRuntime, type FlyThroughRuntime } from '../space/needs'
+import { flyThroughRuntimeOrder, flyThroughRuntimes, type FlyThroughRuntime } from '../space/needs'
+import { canvasOf } from '../slides'
 import { flyThroughOf, flyThroughStops } from '../edit'
 import { pageShot, type FlyThroughShot } from '../shot'
 import { withStill } from '../still'
@@ -40,15 +41,19 @@ async function assetsOf(
 
 /** a canvas's decorations or a fixed camera's looks as markup for the runtime (10.4, 13.4) */
 async function artData(flyThrough: FlyThrough): Promise<Pick<FlyThroughData, 'art'>> {
-  if (flyThrough.kind === 'canvas' && flyThrough.decorations?.length)
-    return { art: (await import('../canvas/art')).canvasArtData(flyThrough) }
-  if (flyThrough.kind !== 'fixed' || !flyThrough.objects?.length) return {}
+  const canvas = canvasOf(flyThrough)
+  const art = canvas?.decorations?.length
+    ? (await import('../canvas/art')).canvasArtData(canvas)
+    : undefined
+  if (flyThrough.kind !== 'fixed' || !flyThrough.objects?.length) return art ? { art } : {}
   const [{ decorationSvg }, { flyThroughLooks }] = await Promise.all([
     import('../canvas/art'),
     import('../fixed/paint'),
   ])
   const looks = flyThroughLooks(flyThrough)
-  return { art: Object.fromEntries(looks.map((l) => [l.key, decorationSvg(l, l.key)])) }
+  return {
+    art: { ...Object.fromEntries(looks.map((l) => [l.key, decorationSvg(l, l.key)])), ...art },
+  }
 }
 
 /**
@@ -139,12 +144,8 @@ export async function withFlyThrough(
     used.add(k)
     return single ? { inline: await script(k) } : { src: `js/fly-through-${k}.js` }
   }
-  /** a fly-through's runtimes in order: the layers' code (only with layers), then its kind's */
-  const runtimesOf = (flyThrough: FlyThrough): FlyThroughRuntime[] => [
-    ...(needsLayersRuntime(flyThrough) ? (['layers'] as const) : []),
-    flyThroughRuntime(flyThrough),
-  ]
-  const scriptsOf = (flyThrough: FlyThrough) => Promise.all(runtimesOf(flyThrough).map(runtime))
+  const scriptsOf = (flyThrough: FlyThrough) =>
+    Promise.all(flyThroughRuntimes(flyThrough).map(runtime))
   if (kind === 'deck' && doc.flyThrough) {
     const html = out.get('index.html')
     if (typeof html === 'string') {
@@ -214,7 +215,7 @@ export async function withFlyThrough(
         if (!root) continue
         const at = root.index + root[0].length
         out.set(path, html.slice(0, at) + backdrop + dataScript(data, false) + html.slice(at))
-        for (const name of runtimesOf(flyThrough))
+        for (const name of flyThroughRuntimes(flyThrough))
           if (!scripts.has(name)) scripts.set(name, runScript(await runtime(name)))
         continue
       }
@@ -230,9 +231,9 @@ export async function withFlyThrough(
       before(
         html,
         /<\/body>/i,
-        // the layers' code before every kind's runtime that takes it
+        // Register the layers and the canvas before the worlds that use them.
         `<style>${FLY_THROUGH_CSS}</style>${[...scripts]
-          .sort(([a], [b]) => Number(b === 'layers') - Number(a === 'layers'))
+          .sort(([a], [b]) => flyThroughRuntimeOrder(a) - flyThroughRuntimeOrder(b))
           .map(([, s]) => s)
           .join('')}`,
       ),

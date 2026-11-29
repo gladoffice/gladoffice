@@ -11,8 +11,16 @@ import {
 } from '../../utils/factory'
 import type { ArtboardDocument } from '../../types'
 import { exportHtmlFiles, htmlPageFiles } from '../../export/html/bundle'
+import { placeholderKind } from '../placeholder'
 import { withFlyThrough } from './export'
-import { readFlyThroughBlocks, readFlyThroughData, type FlyThroughData } from './runtime'
+import {
+  readFlyThroughBlocks,
+  readFlyThroughData,
+  startFlyThrough,
+  type FlyThroughData,
+  type SlideEventDetail,
+} from './runtime'
+import type { FlyThroughKindModule } from '../kind'
 
 // the kinds' own stills need a canvas (the road) or are SVG kept inline (the strip)
 vi.mock('../load', async () => {
@@ -103,6 +111,68 @@ describe('the fly-through in the HTML export', () => {
       '<script type="module">/* fly-through-strip */</script>',
     )
     expect([...single.keys()]).toEqual(['index.html'])
+  })
+
+  it("an exported deck on a 2D canvas writes the world's and the canvas's runtimes, the canvas over the world", async () => {
+    const doc = deck()
+    doc.flyThrough = {
+      kind: 'road',
+      theme: 'sunset',
+      slides: 'canvas',
+      stops: { [doc.pages[2]!.id]: { duration: 300 } },
+      decorations: [{ element: createShape({ id: 'sun', shapeId: 'circle' }) }],
+    }
+    const files = await exportHtmlFiles(doc, 'deck')
+    const out = await withFlyThrough(files, doc, 'deck', false, ['index.html'], script)
+    for (const name of ['canvas', 'road']) expect(out.has(`js/fly-through-${name}.js`)).toBe(true)
+    const html = new DOMParser().parseFromString(out.get('index.html') as string, 'text/html')
+    expect(
+      [...html.querySelectorAll('script[src*="fly-through-"]')].map((el) => el.getAttribute('src')),
+    ).toEqual(['js/fly-through-canvas.js', 'js/fly-through-road.js'])
+    const data = readFlyThroughData(html)!
+    expect(data.art?.sun).toContain('<svg')
+
+    // Load the exported canvas module first, then start a world in the exported deck.
+    document.body.replaceChildren(...html.body.childNodes)
+    await import('./canvas')
+    const world: FlyThroughKindModule = {
+      ...placeholderKind,
+      mount(host, ...args) {
+        host.dataset.testWorld = 'road'
+        return placeholderKind.mount(host, ...args)
+      },
+    }
+    startFlyThrough(world, undefined, 'road')
+    const layer = document.querySelector('.gladoffice-fly-through-layer')!
+    const [back, front] = [...layer.children]
+    expect(back?.getAttribute('data-test-world')).toBe('road')
+    expect(front?.querySelector('[data-decoration="sun"] svg')).toBeTruthy()
+    const cards = [...front!.querySelectorAll<HTMLElement>('[data-board]')]
+    expect(cards).toHaveLength(2)
+    const before = cards[0]!.style.transform
+    const held: Promise<unknown>[] = []
+    const detail: SlideEventDetail = { from: 0, to: 1, how: 'forward', hold: (p) => held.push(p) }
+    document.dispatchEvent(new CustomEvent('gladoffice:slide', { detail }))
+    const slide = document.querySelector<HTMLElement>('.artboard-slide')!
+    await vi.waitFor(() => {
+      expect(cards[0]!.style.transform).not.toBe(before)
+      expect(slide.style.transform).toBe(cards[0]!.style.transform)
+    })
+    await Promise.all(held)
+  })
+
+  it('an exported flat deck retains its transitions and paints its fills under the live layer', async () => {
+    const doc = deck()
+    doc.flyThrough!.slides = 'flat'
+    const files = await exportHtmlFiles(doc, 'deck')
+    const out = await withFlyThrough(files, doc, 'deck', false, ['index.html'], script)
+    const html = out.get('index.html') as string
+    expect(html).toContain('data-transition="artboard-tr-fade 500ms')
+    expect(html).toContain('.gladoffice-fly-through-live [data-fly-through-still]{display:none}')
+    expect(html).toContain(
+      '.gladoffice-fly-through-live [data-artboard-page]{background:transparent!important}',
+    )
+    expect(out.has('js/fly-through-canvas.js')).toBe(false)
   })
 
   it('the layers runtime is written only for a fly-through with layers, before its kind', async () => {

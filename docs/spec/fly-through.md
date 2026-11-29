@@ -353,8 +353,9 @@ arriving slide's builds start (automatic steps, then clicks), as after a transit
 
 A website page with a fly-through shows the fly-through as a fixed backdrop behind its sections (a
 `position: sticky` box the size of the viewport at the top of the page, the page's content
-over it). The sections scroll in their flow; only the camera follows the scroll. `planes` is
-not used.
+over it). The sections scroll in their flow; only the camera follows the scroll. A foreground
+2D canvas (14.5) uses the sections' flow positions for the scroll stops and its planes for
+their visible placement.
 
 - **The scroll runtime** (`fly-through/site/runtime.ts`, our own, no third-party code): reads the
   sections' tops at load and on resize (`ResizeObserver`), maps the scroll to `t` with
@@ -2464,6 +2465,8 @@ untouched).
 - `the Scenes control is offered on a video` (`components/fly-through/fly-through-mode.test.ts`)
 - `an exported deck on a 2D canvas writes the world's and the canvas's runtimes, the canvas over the world` (`site/export.test.ts`)
 - `a flat website's road runtime lays out no slides and draws no boards` (`site/runtime.test.ts`)
+- `a website scrolls the world and foreground canvas together and places sections on the cards` (`site/runtime.test.ts`)
+- `an exported flat deck retains its transitions and paints its fills under the live layer` (`site/export.test.ts`)
 - `a deck on a 2D canvas exports the stack's still and the world's transition to PowerPoint` (`pptx.test.ts`)
 - `a flat deck exports the world's still and keeps the slides' transitions in PowerPoint` (`pptx.test.ts`)
 - `the Slides control sets slides in one undo step and offers no 2D canvas on a canvas kind` (`components/fly-through/fly-through-mode.test.ts`)

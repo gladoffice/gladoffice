@@ -20,7 +20,7 @@
   } from '../../../fly-through/canvas/camera'
   import {
     artPrefix,
-    canvasNodes,
+    canvasMapNodes,
     sizedSvg,
     type CanvasNode,
   } from '../../../fly-through/canvas/paint'
@@ -83,9 +83,7 @@
       (flyThrough && track && size ? mapCamera(flyThrough, track, size, canvasMap.view) : null),
   )
   // every board, a board without a card (shape none) as its outline, the camera stops' frames
-  const nodes = $derived(
-    flyThrough && track ? canvasNodes(flyThrough, track, { every: true, cameras: true }) : [],
-  )
+  const nodes = $derived(flyThrough && track ? canvasMapNodes(flyThrough, track) : [])
 
   /**
    * Add camera stop here (docs/spec/fly-through.md, 11.2): a slide after the current one, with

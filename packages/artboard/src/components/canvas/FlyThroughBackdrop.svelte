@@ -8,7 +8,7 @@
     type FlyThroughLayer,
   } from '../../fly-through/kind'
   import type { Track } from '../../fly-through/track'
-  import { loadFlyThroughStack } from '../../fly-through/stack'
+  import { loadFlyThroughStack } from '../../fly-through/load-art'
   import { slidesOf } from '../../fly-through/slides'
   import { flyThroughStill } from '../../fly-through/still'
   import { flyThroughTrack } from '../../fly-through/track'

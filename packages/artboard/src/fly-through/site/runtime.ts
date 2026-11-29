@@ -14,6 +14,8 @@ import { scrollT } from '../driver'
 import { playFlyThroughMove } from '../play'
 import { flyThroughTrack, type FlyThroughStopRef, type Track } from '../track'
 import { revealAt } from '../reveal'
+import { slidesOf } from '../slides'
+import { canvasRuntime } from './canvas-hook'
 
 /** what the export writes into `#gladoffice-fly-through` */
 export interface FlyThroughData {
@@ -160,6 +162,10 @@ export function runDeck(
   const flyThroughBox = doc.querySelector<HTMLElement>('.artboard-stage')
   if (!flyThroughBox) return
   const slides = [...doc.querySelectorAll<HTMLElement>('.artboard-slide')]
+  const placement = slidesOf(data.flyThrough)
+  const flat = placement === 'flat'
+  if (flat) kind = { ...kind, planes: () => [] }
+  else if (placement === 'canvas') kind = canvasRuntime()?.stack(kind) ?? kind
   const track = flyThroughTrack(data.flyThrough, data.stops, data)
   const reduced = reducedMotion()
   const layer = kind.mount(
@@ -198,7 +204,7 @@ export function runDeck(
   doc.addEventListener('gladoffice:slide', (event) => {
     const { from, to, hold } = (event as CustomEvent<SlideEventDetail>).detail
     abort?.abort()
-    clear()
+    if (!flat) clear()
     const start = from >= 0 ? at : to
     at = to
     if (reduced || start === to) {
@@ -218,12 +224,12 @@ export function runDeck(
         signal: controller.signal,
         onPlanes(shots, t, view) {
           fill?.(t)
+          if (flat) return
           reveal?.(t, view)
-          const shown = new Set(shots.map((p) => p.index))
           for (const [i, s] of slides.entries()) {
             const shot = shots.find((p) => p.index === i)
             if (!shot) {
-              if (!shown.has(i)) s.style.removeProperty('display')
+              s.style.removeProperty('display')
               continue
             }
             s.style.display = 'block'
@@ -233,7 +239,7 @@ export function runDeck(
           }
         },
       }).then(() => {
-        if (abort !== controller) return
+        if (flat || abort !== controller) return
         clear()
         reveal?.(to, null)
       }),
@@ -277,6 +283,9 @@ export function runSite(
   /** a single file's page root holding this fly-through's backdrop and sections */
   root: Document | HTMLElement = doc,
 ) {
+  const placement = slidesOf(data.flyThrough)
+  const canvas = placement === 'canvas' ? canvasRuntime() : undefined
+  if (canvas) kind = canvas.stack(kind)
   const backdrop = root.querySelector<HTMLElement>('.gladoffice-fly-through-backdrop')
   const sections = data.stops
     .map((s) => root.querySelector<HTMLElement>(`[data-el-id="${CSS.escape(s.id)}"]`))
@@ -284,14 +293,14 @@ export function runSite(
   if (!backdrop || !sections.length) return
   const still = backdrop.querySelector<HTMLImageElement>('img')
   const win = doc.defaultView!
+  const layout = canvas?.sitePlanes(sections, win)
   let tops: number[] = []
   let max = 0
   const measure = () => {
+    const positions =
+      layout?.measure() ?? sections.map((el) => el.getBoundingClientRect().top + win.scrollY)
     max = doc.documentElement.scrollHeight - win.innerHeight
-    tops = spreadTops(
-      sections.map((el) => el.getBoundingClientRect().top + win.scrollY),
-      max,
-    )
+    tops = spreadTops(positions, max)
   }
   measure()
   const frame = () => ({ width: win.innerWidth, height: win.innerHeight })
@@ -317,6 +326,7 @@ export function runSite(
       layer?.destroy()
       host?.remove()
       layer = host = null
+      layout?.clear()
       if (still) still.style.visibility = ''
       return cut()
     }
@@ -354,7 +364,8 @@ export function runSite(
     const moving = performance.now() - movedAt < 150
     const t = scrollT(track, scroll, tops)
     layer.draw(t, moving)
-    reveal?.(t, track)
+    if (layout) layout.draw(kind.planes(track, t))
+    reveal?.(t, kind.planeTrack?.(track) ?? track)
     // once more after the scroll stops, so the hero stands
     if (moving) request()
   }

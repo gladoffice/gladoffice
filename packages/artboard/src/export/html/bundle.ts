@@ -18,6 +18,7 @@ import { t, textIn } from '../../i18n'
 import { collectFonts, embeddedFontCss, type ExportFonts } from '../../fonts/embed'
 import { decorationPages } from '../../fly-through/edit'
 import type { ArtboardDocument, CanvasElement, ColorScheme, DocKind, Page } from '../../types'
+import { slidesOf } from '../../fly-through/slides'
 import type { FlyThroughShot } from '../../fly-through/shot'
 import { overrideAt } from '../../layout/breakpoints'
 import { fillToCss } from '../../utils/fills'
@@ -256,7 +257,7 @@ export function buildHtmlFiles(
             ...(p.transitionSound ? { sound: soundKey(p.transitionSound) } : {}),
             // a fly-through's move replaces the slides' transitions (fly-through.md, 2.4)
             transition:
-              p.transition && !stills?.size
+              p.transition && (!stills?.size || slidesOf(doc.flyThrough) === 'flat')
                 ? transitionAnimation(
                     p.transition.effect,
                     p.transition.duration,

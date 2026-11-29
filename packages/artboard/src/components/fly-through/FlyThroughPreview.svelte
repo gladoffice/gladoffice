@@ -13,7 +13,7 @@
   import { isVideo, sceneLength } from '../../video/model'
   import { flyThroughOf } from '../../fly-through/edit'
   import type { PlaneShot } from '../../fly-through/kind'
-  import { loadFlyThroughStack } from '../../fly-through/stack'
+  import { loadFlyThroughStack } from '../../fly-through/load-art'
   import { slidesOf } from '../../fly-through/slides'
   import { revealAt, revealPage } from '../../fly-through/reveal'
   import { playFlyThroughMove } from '../../fly-through/play'

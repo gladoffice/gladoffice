@@ -3071,7 +3071,7 @@ export const en = {
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
   Sections: 'Sections',
   'In the scene': 'In the scene',
-  'Scenes|fly-through placement': 'Scenes',
+  'Scenes|fly-through placement': 'Scenes|fly-through placement',
   'On a 2D canvas': 'On a 2D canvas',
   'Normal transitions': 'Normal transitions',
   'Slides on a 2D canvas': 'Slides on a 2D canvas',
@@ -3224,7 +3224,8 @@ export const en = {
   "the hero's walk and jumps|fly-through pptx loss":
     "the hero's walk and jumps|fly-through pptx loss",
   'the parallax layers|fly-through pptx loss': 'the parallax layers|fly-through pptx loss',
-  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
+  'the 2D canvas camera moves|fly-through pptx loss':
+    'the 2D canvas camera moves|fly-through pptx loss',
   'the flight along the road|fly-through pptx loss':
     'the flight along the road|fly-through pptx loss',
   'the bounce and burst moves|fly-through pptx loss':
