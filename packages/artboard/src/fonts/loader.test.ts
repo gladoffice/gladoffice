@@ -2,6 +2,7 @@
 // @vitest-environment jsdom
 // Device fonts in Design, Website & App and Slides (docs/spec/fonts.md, Rendering and saving).
 import { resetDeviceFonts } from '@gladoffice/fonts'
+import { needsFontNotice } from '@gladoffice/fonts/substitution'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createText } from '../utils/factory'
 import { deckFontSubstitutions, ensureFont, retryDocumentFonts, retryRule } from './loader'
@@ -56,10 +57,10 @@ describe('device fonts', () => {
       { family: 'Aptos', face: null, sameWidths: false },
       { family: 'Cambria', face: 'Caladea', sameWidths: true },
     ])
-    // an Office family with a face of its own that is not metric-compatible names its face
-    expect(await deckFontSubstitutions(doc('Calibri Light'))).toEqual([
-      { family: 'Calibri Light', face: 'Carlito', sameWidths: false },
-    ])
+    // Calibri Light is drawn in Carlito like Calibri: same widths, no notice (owner decision, 2026-11-29)
+    const light = await deckFontSubstitutions(doc('Calibri Light'))
+    expect(light).toEqual([{ family: 'Calibri Light', face: 'Carlito', sameWidths: true }])
+    expect(needsFontNotice(light)).toBe(false)
     // an installed Office family is not declared over with its metric-compatible face
     await ensureFont('Calibri')
     await ensureFont('Cambria')

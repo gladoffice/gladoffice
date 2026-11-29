@@ -71,6 +71,29 @@ describe('the font substitution resolver', () => {
     expect(mixed.map((s) => s.family)).toEqual(['Foo Sans', 'Calibri'])
   })
 
+  it('Calibri Light is drawn in Carlito with the same widths and needs no notice', () => {
+    // owner decision, 2026-11-29: Calibri Light is treated as Calibri
+    expect(substituteFor('Calibri Light', nothingHere)).toEqual({
+      family: 'Calibri Light',
+      face: 'Carlito',
+      sameWidths: true,
+    })
+    expect(substituteFor('calibri light', nothingHere)?.sameWidths).toBe(true)
+    // an installed Calibri Light draws itself
+    expect(substituteFor('Calibri Light', { own: (f) => f === 'Calibri Light' })).toBeNull()
+    // the default Office theme's two fonts: no notice; a real different look still shows it
+    const officeTheme = fontSubstitutions(['Calibri Light', 'Calibri'], nothingHere)
+    expect(officeTheme).toHaveLength(2)
+    expect(needsFontNotice(officeTheme)).toBe(false)
+    expect(fontNoticeKey(officeTheme)).toBe('')
+    expect(needsFontNotice(fontSubstitutions(['Calibri Light', 'Foo Sans'], nothingHere))).toBe(
+      true,
+    )
+    // the other cuts and look-alikes are not grouped with it
+    for (const family of ['Cambria Math', 'Arial Narrow', 'Aptos Narrow', 'Calibri Bold'])
+      expect(substituteFor(family, nothingHere)?.sameWidths, family).toBe(false)
+  })
+
   it('the notice key changes only with the different-look families', () => {
     const key = (...families: string[]) => fontNoticeKey(fontSubstitutions(families, nothingHere))
     expect(key('Foo Sans', 'Bar Serif')).toBe(key('Bar Serif', 'foo sans', 'Calibri'))
@@ -98,8 +121,9 @@ describe('own faces here', () => {
       }
     }
     vi.stubGlobal('FontFace', FakeFace)
-    const own = await ownFaces(['Lato', 'Segoe UI', 'Foo Sans', 'Deck Font'], (f) =>
-      f === 'Deck Font',
+    const own = await ownFaces(
+      ['Lato', 'Segoe UI', 'Foo Sans', 'Deck Font'],
+      (f) => f === 'Deck Font',
     )
     expect(['Lato', 'Segoe UI', 'Foo Sans', 'Deck Font'].map(own)).toEqual([
       true,

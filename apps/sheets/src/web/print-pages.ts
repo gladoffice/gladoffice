@@ -311,12 +311,12 @@ async function fontFaceRules(families: readonly string[]): Promise<string> {
   return rules.join('\n')
 }
 
-/** The families the grid draws in Carlito when they are not installed (styles.css). */
-const OFFICE_ALIASES = ['Calibri', 'Aptos'] as const
+/** The families the grid draws in Carlito when not installed (styles.css, cell-font-fallback.ts). */
+const OFFICE_ALIASES = ['Calibri', 'Calibri Light', 'Aptos'] as const
 
 /**
- * The grid's aliases for Calibri and Aptos, for the print frame: the installed face,
- * else the bundled Carlito (docs/spec/fonts.md, Sheets). Without them a machine
+ * The grid's aliases for Calibri, Calibri Light and Aptos, for the print frame: the installed
+ * face, else the bundled Carlito (docs/spec/fonts.md, Sheets). Without them a machine
  * lacking Calibri lays the pages out in Arial's wider metrics, so the printed text no
  * longer has the widths the grid and the run-on measure (print-html.ts) use.
  */
