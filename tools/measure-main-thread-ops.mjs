@@ -55,7 +55,7 @@ const MODULES = {
 const browser = await chromium.launch()
 const page = await browser.newPage()
 await page.route('**/__measure/*', (route) => {
-  const name = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop())
+  const name = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop() ?? '')
   const path = Object.values(files).find((file) => file && basename(file) === name)
   if (!path) return route.fulfill({ status: 404 })
   return route.fulfill({ body: readFileSync(path), contentType: 'application/octet-stream' })
@@ -115,7 +115,8 @@ await cdp.send('Performance.enable')
 /** the page's main-thread task time so far, in ms (short tasks included) */
 const taskTime = async () =>
   1000 *
-  (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration').value
+  ((await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration')
+    ?.value ?? 0)
 
 const results = []
 /** `prepare` (untimed) leaves the operation in `globalThis.__job`; then it is timed */
