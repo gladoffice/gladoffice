@@ -108,6 +108,42 @@ describe('gallery filters', () => {
     ])
   })
 
+  // owner decision, 2026-11-29: two looks for what a fly-through does, after the kinds
+  it('a stop that reveals gives the Zoom reveal look, a layer that draws the Background layers look', () => {
+    const page = {}
+    const stops = { p1: {}, p2: { reveal: true as const } }
+    expect(flyThroughLooks({ flyThrough: { kind: 'canvas', stops }, pages: [page] })).toEqual([
+      'fly-through-canvas',
+      'fly-through-reveal',
+    ])
+    // a website's: on a page; once, however many fly-throughs reveal
+    expect(
+      flyThroughLooks({
+        pages: [
+          { flyThrough: { kind: 'road', stops } },
+          { flyThrough: { kind: 'strip', stops, layers: [{ colors: ['#88ccff'] }] } },
+        ],
+      }),
+    ).toEqual(['fly-through-road', 'fly-through-strip', 'fly-through-reveal', 'fly-through-layers'])
+    // stops that do not reveal, and no layers, give neither
+    expect(
+      flyThroughLooks({ flyThrough: { kind: 'space', stops: { p1: {} }, layers: [] }, pages: [] }),
+    ).toEqual(['fly-through-space'])
+    // any content draws: a picture, an asset, colours, a theme's pieces
+    for (const layer of [
+      { src: 'data:image/png;base64,AA==' },
+      { asset: 'layer-back', depth: 0.2 },
+      { pieces: { assets: ['tree'], every: 200, lift: [0, 0.1] } },
+    ])
+      expect(
+        flyThroughLooks({ flyThrough: { kind: 'fixed', layers: [layer] }, pages: [] }),
+      ).toEqual(['fly-through-fixed', 'fly-through-layers'])
+    // a layer with none of them is kept in the file but not drawn
+    expect(
+      flyThroughLooks({ flyThrough: { kind: 'fixed', layers: [{ depth: 0.5 }] }, pages: [] }),
+    ).toEqual(['fly-through-fixed'])
+  })
+
   it('names the fly-through looks with the Fly-through mode names, and filters by them', () => {
     expect(flyThroughLookNames()).toEqual({
       'fly-through-strip': 'Platformer',
@@ -116,6 +152,8 @@ describe('gallery filters', () => {
       'fly-through-space': '3D space',
       'fly-through-canvas': '2D canvas',
       'fly-through-fixed': 'Fixed camera',
+      'fly-through-reveal': 'Zoom reveal',
+      'fly-through-layers': 'Background layers',
     })
     const withFlyThrough = [
       meta(
@@ -149,8 +187,9 @@ describe('gallery filters', () => {
     expect(vocabulary.filter((id) => !grouped.includes(id))).toEqual([])
     expect(grouped.filter((id) => !vocabulary.includes(id))).toEqual([])
     expect(grouped.filter((id, i) => grouped.indexOf(id) !== i)).toEqual([])
-    // the first group is the fly-through kinds, whichever the editor has
+    // the first group is the fly-through kinds, whichever the editor has, then the two features
     expect(LOOK_GROUPS[0]!.looks).toEqual(Object.keys(flyThroughLookNames()))
+    expect(LOOK_GROUPS[0]!.looks.slice(-2)).toEqual(['fly-through-reveal', 'fly-through-layers'])
   })
 
   it('lists the looks under headings in the fixed order, most used first within a group', () => {

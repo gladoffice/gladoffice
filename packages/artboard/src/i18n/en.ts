@@ -787,6 +787,8 @@ export const en = {
   'Pictures|look group': 'Pictures|look group',
   'Inspired by|look group': 'Inspired by|look group',
   'Memes & jokes|look group': 'Memes & jokes|look group',
+  // the fly-through looks for what it does; the kinds' looks use the kind names
+  'Zoom reveal|fly-through look': 'Zoom reveal|fly-through look',
   'Use|what a template is for': 'Use|what a template is for',
   'Search uses': 'Search uses',
   'Loading uses…': 'Loading uses…',

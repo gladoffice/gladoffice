@@ -3106,6 +3106,7 @@ export default {
   'Pictures|look group': 'Hình ảnh',
   'Inspired by|look group': 'Nguồn cảm hứng',
   'Memes & jokes|look group': 'Meme và trò đùa',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'Bài viết',

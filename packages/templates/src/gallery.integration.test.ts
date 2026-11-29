@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // @vitest-environment jsdom
 import { TEST_INDEX as TEMPLATE_INDEX } from './test-catalog'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { templateLibrary } from './index'
 import { formatOf } from '../../artboard/src/gallery/sizes'
@@ -200,9 +200,13 @@ describe('TemplateGallery on the real catalog', () => {
     const withFlyThrough = TEMPLATE_INDEX.filter((m) =>
       m.looks?.some((id) => id.startsWith('fly-through-')),
     )
+    // the kinds' looks; the features' (`fly-through-reveal`, `fly-through-layers`) have a test of their own
+    const features = new Set(['fly-through-reveal', 'fly-through-layers'])
     const kinds: Record<string, string[]> = {}
     for (const m of withFlyThrough)
-      for (const look of m.looks!.filter((id) => id.startsWith('fly-through-')))
+      for (const look of m.looks!.filter(
+        (id) => id.startsWith('fly-through-') && !features.has(id),
+      ))
         (kinds[look.slice('fly-through-'.length)] ??= []).push(m.id)
     // the first nine fly-through templates (g35374 … g35382) keep their kinds
     const first: Record<string, string[]> = {
@@ -270,6 +274,55 @@ describe('TemplateGallery on the real catalog', () => {
       expect(cards().every((card) => ids.includes(card.textContent!.trim()))).toBe(true)
       await fireEvent.click(box)
     }
+  }, 60_000)
+  // owner decision, 2026-11-29 (docs/spec/shell.md, Looks): what a fly-through does, as looks
+  it('the Looks filter keeps the zoom reveal and background layer templates', async () => {
+    const having = (look: string) =>
+      TEMPLATE_INDEX.filter((m) => m.looks?.includes(look)).map((m) => m.id)
+    const reveal = having('fly-through-reveal')
+    const layers = having('fly-through-layers')
+    // FT1's showcase: Rover reveals and has star layers; the platformer templates carry their
+    // theme's layers; Lantern Slot Darts does not reveal
+    expect(reveal).toEqual(expect.arrayContaining(['presentation-rough-ground-rover-g35377']))
+    expect(layers).toEqual(
+      expect.arrayContaining([
+        'presentation-rough-ground-rover-g35377',
+        'presentation-the-lantern-below-g35380',
+        'website-pocket-post-parade-g35382',
+      ]),
+    )
+    expect(reveal).not.toContain('presentation-lantern-slot-darts-g39272')
+    await renderGallery()
+    await fireEvent.click(screen.getByRole('button', { name: 'Looks' }))
+    const panel = await screen.findByRole('dialog', { name: 'Looks' })
+    for (const [look, name, ids] of [
+      ['fly-through-reveal', 'Zoom reveal', reveal],
+      ['fly-through-layers', 'Background layers', layers],
+    ] as const) {
+      const row = await waitFor(() => {
+        const found = panel.querySelector(`[data-look="${look}"]`)
+        expect(found).toBeTruthy()
+        return found!
+      })
+      expect(row.textContent).toContain(name)
+      expect(row.textContent).toContain(String(ids.length))
+      const box = row.querySelector('input')!
+      await fireEvent.click(box)
+      await waitFor(() =>
+        expect(count()).toBe(`${ids.length} template${ids.length === 1 ? '' : 's'}`),
+      )
+      expect(cards().every((card) => ids.includes(card.textContent!.trim()))).toBe(true)
+      await fireEvent.click(box)
+    }
+    // the popover's search finds them by name
+    await fireEvent.input(within(panel).getByRole('searchbox', { name: 'Search looks' }), {
+      target: { value: 'zoom rev' },
+    })
+    await waitFor(() =>
+      expect(
+        [...panel.querySelectorAll('[data-look]')].map((r) => r.getAttribute('data-look')),
+      ).toEqual(['fly-through-reveal']),
+    )
   }, 60_000)
   it(
     "cards show names in the reader's language from the catalogue's names files",

@@ -3003,6 +3003,7 @@ export default {
   'Pictures|look group': '图片',
   'Inspired by|look group': '灵感来源',
   'Memes & jokes|look group': '梗图与恶搞',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: '文章',
