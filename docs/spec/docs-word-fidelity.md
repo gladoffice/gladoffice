@@ -128,6 +128,15 @@ Tests:
 
 Tests (`apps/docs/tests/keepnext-chain-overlong.test.ts`): `an overlong keepNext chain starts on a fresh page`
 
+- **A single-line keep-with-next anchor may spill its space after.** The
+  anchor fits at the foot of a page if its line fits. Its space after may
+  extend into the margin, as for an ordinary paragraph. In `Rec2015_018`, Word keeps
+  the logos and the one-line "In collaboration" paragraph on the cover. The line's
+  PDF text box spans 1046.5–1058.7 px at 96 dpi, above the 1065.9 px body bottom.
+
+Tests (`apps/docs/tests/keepnext-chain-overlong.test.ts`):
+`a keepNext chain fits with a single-line anchor whose space after spills`
+
 - **A paragraph ending in a page break has one line**, also when run marks nest around the
   break (`<em><span><br></span></em>`, an italic run): the editor's phantom line after it is
   hidden, so a break-only paragraph at the bottom of a cover fits there as in Word instead of
@@ -259,8 +268,13 @@ keeps the selection it applies to`
   reservation is blank space above it.
 - **Empty notes.** A note whose paragraph holds no text and no number mark still takes its
   line (and its spacing) at the page bottom, as in Word; it is reserved and drawn like any
-  other entry (`tdf90810short`: the line moves the last empty body paragraph of page 1 to
-  page 2).
+  other entry. In `tdf90810short`, note 3 has no runs and inherits 1.15 line spacing and
+  200 twips of space after. The three entries end at the 1046.9 px bottom margin on Word's
+  first page, with note 1's text at 968.9 px.
+- **Consecutive empty body paragraphs above notes.** An empty paragraph followed by
+  another empty paragraph needs its full line box and spacing before the footnote area.
+  In `tdf90810short`, Word moves both empty body paragraphs after “blasphemy
+  (evil-speaking).” to page 2. The next visible text starts at 171.6 px on Word's page 2.
 - **A page that ends inside a table.** When the page turns between two rows of a table, the
   page's footnotes are drawn at its bottom like on any other page, inside the in-table page
   gap. They are not moved to the end of the document (`form_footnotes`: the note referenced
@@ -285,7 +299,8 @@ style and direct spacing`, `a separator paragraph without properties takes Norma
 - `packages/docs-core/tests/note-style.test.ts`: `the separator line is sized by its
 paragraph: Normal with its spacing, or its direct spacing`
 - `apps/docs/tests/footnote-separator.test.ts`: `the page reserves the separator line of the
-document, not a fixed strip`
+document, not a fixed strip`, `consecutive empty body paragraphs move when the first
+cannot fit above footnotes`
 - `apps/docs/tests/note-indent.test.ts`: `a note entry draws its hanging indent`,
   `an empty note entry keeps its line`
 - `apps/docs/tests/last-page-footnotes.test.ts`:

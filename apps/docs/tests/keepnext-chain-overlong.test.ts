@@ -18,7 +18,7 @@ const lineBlock = (top: number, heights: number[], extra?: Partial<BlockBox>): B
   return { top, height: offset, lineBoxes, ...extra }
 }
 
-describe('keep-with-next chains taller than a page (docs-word-fidelity 4)', () => {
+describe('keep-with-next chain fit (docs-word-fidelity 4)', () => {
   it('an overlong keepNext chain starts on a fresh page', () => {
     // Rec2013_023: Word moves the head of a chain taller than a page to the next page
     // even when the head alone fits below the text already there
@@ -28,5 +28,14 @@ describe('keep-with-next chains taller than a page (docs-word-fidelity 4)', () =
     const anchor = lineBlock(280, [50], { widowControl: false })
     const slices = computeSectionedSlicesF2([before, a, b, anchor], geoms1, 330)
     expect(slices.map((s) => s.start)).toEqual([0, 40, 220])
+  })
+
+  it('a keepNext chain fits with a single-line anchor whose space after spills', () => {
+    const authors = block(0, 100)
+    const logos = block(100, 70, { keepNext: true })
+    const caption = block(170, 38, { spaceAfterPx: 12 })
+    const verso = block(208, 20, { breakBefore: true })
+    const slices = computeSectionedSlicesF2([authors, logos, caption, verso], geoms1, 228)
+    expect(slices.map((s) => s.start)).toEqual([0, 208])
   })
 })
