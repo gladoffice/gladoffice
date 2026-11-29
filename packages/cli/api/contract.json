@@ -6358,6 +6358,8 @@
               "swimming-pool",
               "gymnasium",
               "beach",
+              "open-water-surf",
+              "lunar",
               "platformer-meadow",
               "platformer-cave",
               "platformer-park",
@@ -6372,7 +6374,8 @@
               "platformer-dirt-track",
               "platformer-pool",
               "platformer-gym",
-              "platformer-beach"
+              "platformer-beach",
+              "platformer-surf-sea"
             ],
             "type": "string"
           },
