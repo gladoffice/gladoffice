@@ -2400,10 +2400,9 @@ registration rejects with an error naming the capability. The roots:
   page of the template tools), which artboard's unit tests load as a Vitest setup file;
 - the CLI's page renderer (`packages/cli/src/design-page.ts`, the chart only).
 
-The PowerPoint workers (embedded-font decoding, saving onto the original) run in realms
-of their own, so their entries live in pptx-artboard (`src/fontDecode.worker.ts`,
-`src/pptxSave.worker.ts`) and `pptx()` creates them (`createFontDecodeWorker`,
-`createPptxSaveWorker`). Test files may import these packages directly (a dev edge);
+The PowerPoint workers (the import, saving onto the original) run in realms of their own,
+so their entries live in pptx-artboard (`src/pptxImport.worker.ts`, `src/pptxSave.worker.ts`)
+and `pptx()` reaches them (`importPptxOffThread`, `createPptxSaveWorker`). Test files may import these packages directly (a dev edge);
 non-test code may not, and none of the four is in artboard's `dependencies` (they are
 `devDependencies`, for the dev harness and the tests). Acceptance (`packages/artboard/tests/capabilities.test.ts`):
 `artboard reaches templates, PowerPoint, SVG and the image editor only through registered capabilities`,

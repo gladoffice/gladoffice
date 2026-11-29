@@ -44,12 +44,12 @@ export interface PptxModule {
     options?: { loadImage?: PptxLoadImage },
   ): Promise<{ bytes: Uint8Array; notice: unknown[] }>
   loadDataUrl: PptxLoadImage
-  importPptx(
+  importPptxOffThread(
     bytes: Uint8Array,
     options?: {
       name?: string
-      rasterize?: (bytes: Uint8Array, ext: string) => Promise<string | null>
-      decodeFonts?: (files: PptxEmbeddedFont[]) => Promise<PptxEmbeddedFont[]>
+      progress?: (n: number, count: number) => void
+      signal?: AbortSignal
     },
   ): Promise<{
     doc: ArtboardDocument
@@ -65,8 +65,6 @@ export interface PptxModule {
     base: PptxBase,
     options?: { loadImage?: PptxLoadImage },
   ): Promise<{ bytes: Uint8Array; notice: unknown[]; source: unknown }>
-  /** the worker that decodes a deck's embedded fonts; null where there are no workers */
-  createFontDecodeWorker(): Worker | null
   /** the worker that saves a deck onto its .pptx; null where there are no workers */
   createPptxSaveWorker(): Worker | null
 }

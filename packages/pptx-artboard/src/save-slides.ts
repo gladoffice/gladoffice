@@ -36,7 +36,8 @@ import {
   type PlaceholderSlot,
   type Written,
 } from './export'
-import { placeholderRoles, type PptxSource } from './import'
+import type { PptxSource } from './import'
+import { placeholderRoles } from './placeholder-roles'
 import { canonical, moveFrame, placementOf, same } from './save-elements'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */

@@ -12,7 +12,10 @@ import type { CompatReason } from './compat'
 import type { TableStyleContext } from './table-styles'
 import type { CommentRef } from './comments'
 import type { EmbeddedFont } from './embedded-fonts'
+import type { ImportPicture } from './import-pictures'
 import { frameMarkers } from './frame'
+
+export { note } from './import-pictures'
 
 export interface ImportReportItem {
   /** e.g. 'text.vertical-align', 'picture.stretched-crop' */
@@ -107,13 +110,8 @@ export interface SlideContext {
   byId: Map<string, SlideElement>
   pageIds: string[]
   report: Map<string, ImportReportItem>
-  /** metafiles to rasterize once every page exists, shared by slides and master pages: a
-   * picture's bytes and extension, and what to do with the raster (null: a miss) */
-  pictures: Array<{
-    bytes: () => Uint8Array | undefined
-    ext: string
-    done: (url: string | null) => void
-  }>
+  /** Pictures to rasterize once every slide and master page exists. */
+  pictures: ImportPicture[]
   /** imported elements by their pptx shape id, for animations */
   bySpid: Map<number, CanvasElement>
   /** the children of a slide's groups by element id: their shape id in the group */
@@ -142,13 +140,6 @@ export interface SlideContext {
   frames?: Map<string, string>
   /** connectors glued to shapes, resolved once the slide's elements exist */
   glue?: Array<{ line: LineElement; connection: NonNullable<PptxText['connection']> }>
-}
-
-export function note(ctx: SlideContext, code: string, severity: ImportReportItem['severity']) {
-  const key = `${ctx.index}|${code}`
-  const item = ctx.report.get(key)
-  if (item) item.count += 1
-  else ctx.report.set(key, { code, severity, slide: ctx.index, count: 1 })
 }
 
 export function indexElements(els: SlideElement[] | undefined, into: Map<string, SlideElement>) {

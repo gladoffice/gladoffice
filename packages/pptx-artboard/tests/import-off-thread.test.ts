@@ -1,0 +1,198 @@
+// SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
+import { afterEach, expect, it, vi } from 'vitest'
+import {
+  serveTimedWorker,
+  type WorkerLike,
+  type WorkerScope,
+} from '@gladoffice/platform/timed-worker'
+import { MAX_XML_PART_BYTES, PartTooLargeError } from '@gladoffice/platform/zip-parts'
+import { runImportJob } from '../src/import-jobs'
+import { importPptx, importPptxOffThread } from '../src/index'
+
+class ImportWorker implements WorkerLike {
+  onmessage: WorkerLike['onmessage'] = null
+  onerror: WorkerLike['onerror'] = null
+  private terminated = false
+  private readonly scope: WorkerScope = {
+    onmessage: null,
+    postMessage: (data, transfer = []) => {
+      const copy = structuredClone(data, { transfer })
+      queueMicrotask(() => {
+        if (!this.terminated) this.onmessage?.({ data: copy } as MessageEvent)
+      })
+    },
+  }
+
+  constructor() {
+    serveTimedWorker(runImportJob, this.scope)
+  }
+
+  postMessage(data: unknown, transfer: Transferable[] = []) {
+    const copy = structuredClone(data, { transfer })
+    queueMicrotask(() => {
+      if (!this.terminated) this.scope.onmessage?.({ data: copy } as MessageEvent)
+    })
+  }
+
+  terminate() {
+    this.terminated = true
+  }
+}
+
+const png = 'data:image/png;base64,iVBORw0KGgo='
+const { tiffInWorker, tiffOnPage } = vi.hoisted(() => ({
+  tiffInWorker: vi.fn<() => Promise<string | null>>(),
+  tiffOnPage: vi.fn<() => string | null>(),
+}))
+vi.mock('@gladoffice/docx-engine/tiff', () => ({
+  tiffToDataUrlAsync: tiffInWorker,
+  tiffToDataUrl: tiffOnPage,
+}))
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  tiffInWorker.mockReset()
+  tiffOnPage.mockReset()
+})
+
+function fixture(path: string): Uint8Array {
+  return new Uint8Array(readFileSync(new URL(path, import.meta.url)))
+}
+
+// Keep ID references in the equality check, including the keys used for saving.
+function repeatableDocument() {
+  vi.spyOn(Date, 'now').mockReturnValue(1_790_000_000_000)
+  let id = 0
+  vi.spyOn(crypto, 'getRandomValues').mockImplementation((values) => {
+    const bytes = values as Uint8Array
+    let n = ++id
+    for (let i = 0; i < bytes.length; i++) {
+      bytes[i] = n % 62
+      n = Math.floor(n / 62)
+    }
+    return values
+  })
+  return () => {
+    id = 0
+  }
+}
+
+it("the PowerPoint import in a worker gives the page's deck", async () => {
+  vi.stubGlobal('Worker', ImportWorker)
+  vi.stubGlobal('document', {})
+  const restartIds = repeatableDocument()
+  for (const path of [
+    '../../../fixtures/slides/07-images-crop-rotate-mask.pptx',
+    '../../../fixtures/slides/10-notes-sections-links.pptx',
+  ]) {
+    const bytes = fixture(path)
+    const progress = vi.fn()
+    const inline = await importPptx(bytes, { name: 'Opening', progress })
+    restartIds()
+    const workerProgress = vi.fn()
+    const imported = await importPptxOffThread(bytes, { name: 'Opening', progress: workerProgress })
+    expect(imported).toEqual(inline)
+    expect(workerProgress.mock.calls).toEqual(progress.mock.calls)
+    restartIds()
+  }
+})
+
+it('the PowerPoint import on the page only posts to the worker', async () => {
+  const postMessage = vi.spyOn(ImportWorker.prototype, 'postMessage')
+  vi.stubGlobal('Worker', ImportWorker)
+  vi.stubGlobal('document', {})
+  const bytes = fixture('../../../fixtures/slides/10-notes-sections-links.pptx')
+  const copy = bytes.slice()
+  const ids = vi.spyOn(crypto, 'getRandomValues')
+  const promise = importPptxOffThread(bytes, { name: 'Notes' })
+  expect(postMessage).toHaveBeenCalledExactlyOnceWith(
+    { id: 1, request: { bytes, name: 'Notes' } },
+    [],
+  )
+  expect(ids).not.toHaveBeenCalled()
+  expect((await promise).doc.name).toBe('Notes')
+  expect(bytes).toEqual(copy)
+})
+
+it('draws deferred TIFF pictures on the page and preserves the report if a picture fails', async () => {
+  vi.stubGlobal('Worker', ImportWorker)
+  vi.stubGlobal('document', {})
+  tiffInWorker.mockResolvedValue(null)
+  const restartIds = repeatableDocument()
+  const bytes = fixture('./fixtures/group-tiff.pptx')
+  for (const raster of [png, null]) {
+    tiffOnPage.mockReturnValue(raster)
+    const inline = await importPptx(bytes, { rasterize: async () => raster })
+    restartIds()
+    expect(await importPptxOffThread(bytes)).toEqual(inline)
+    restartIds()
+  }
+  expect(tiffInWorker).toHaveBeenCalled()
+  expect(tiffOnPage).toHaveBeenCalled()
+})
+
+it('a TIFF drawn by the worker needs no page rasterization', async () => {
+  vi.stubGlobal('Worker', ImportWorker)
+  vi.stubGlobal('document', {})
+  const restartIds = repeatableDocument()
+  const bytes = fixture('./fixtures/group-tiff.pptx')
+  tiffInWorker.mockResolvedValue(png)
+  const inline = await importPptx(bytes, { rasterize: async () => png })
+  restartIds()
+  expect(await importPptxOffThread(bytes)).toEqual(inline)
+  expect(tiffInWorker).toHaveBeenCalled()
+  expect(tiffOnPage).not.toHaveBeenCalled()
+})
+
+it('the import runs inline without a page even when Worker is available', async () => {
+  const postMessage = vi.spyOn(ImportWorker.prototype, 'postMessage')
+  vi.stubGlobal('Worker', ImportWorker)
+  const progress = vi.fn()
+  const { doc } = await importPptxOffThread(fixture('./fixtures/group-tiff.pptx'), { progress })
+  expect(postMessage).not.toHaveBeenCalled()
+  expect(doc.pages).toHaveLength(1)
+  expect(progress).toHaveBeenCalledWith(1, 1)
+})
+
+it('worker import errors retain their messages and the XML limit used by the editor', async () => {
+  vi.stubGlobal('Worker', ImportWorker)
+  vi.stubGlobal('document', {})
+  const malformed = new Uint8Array([1, 2, 3])
+  const originalError = await importPptx(malformed).catch((error: Error) => error)
+  expect(originalError).toBeInstanceOf(Error)
+  await expect(importPptxOffThread(malformed)).rejects.toMatchObject({
+    name: (originalError as Error).name,
+    message: (originalError as Error).message,
+  })
+
+  const deck = readFileSync(new URL('./fixtures/group-tiff.pptx', import.meta.url))
+  const part = 'ppt/slides/slide1.xml'
+  const declared = MAX_XML_PART_BYTES + 1
+  // The last entry for this path is in the ZIP central directory.
+  deck.writeUInt32LE(declared, deck.lastIndexOf(part) - 46 + 24)
+  const error = await importPptxOffThread(new Uint8Array(deck)).catch((error: Error) => error)
+  expect(error).toBeInstanceOf(PartTooLargeError)
+  const expected = new PartTooLargeError(part, declared, MAX_XML_PART_BYTES)
+  expect(error).toMatchObject({
+    part,
+    bytes: declared,
+    limit: MAX_XML_PART_BYTES,
+    name: expected.name,
+    message: expected.message,
+  })
+})
+
+it('aborting the import terminates its worker and rejects with the signal reason', async () => {
+  vi.stubGlobal('Worker', ImportWorker)
+  vi.stubGlobal('document', {})
+  const terminate = vi.spyOn(ImportWorker.prototype, 'terminate')
+  const controller = new AbortController()
+  const promise = importPptxOffThread(fixture('./fixtures/group-tiff.pptx'), {
+    signal: controller.signal,
+  })
+  controller.abort()
+  await expect(promise).rejects.toBe(controller.signal.reason)
+  expect(terminate).toHaveBeenCalledOnce()
+})
