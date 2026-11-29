@@ -142,6 +142,7 @@ describe('model library browser', () => {
     ])
     expect(optionTexts('[data-library-source]')).toEqual([
       'All (150)',
+      'GladOffice (0)',
       'Kenney (120)',
       'Poly Haven (30)',
     ])
@@ -150,6 +151,7 @@ describe('model library browser', () => {
     expect(items()).toHaveLength(15)
     expect(optionTexts('[data-library-source]')).toEqual([
       'All (15)',
+      'GladOffice (0)',
       'Kenney (12)',
       'Poly Haven (3)',
     ])
@@ -172,6 +174,7 @@ describe('model library browser', () => {
     expect(optionTexts('[data-library-category]')).toContain('Food (60)')
     expect(optionTexts('[data-library-source]')).toEqual([
       'All (60)',
+      'GladOffice (0)',
       'Kenney (48)',
       'Poly Haven (12)',
     ])
