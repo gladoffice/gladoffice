@@ -695,10 +695,18 @@ Tests:
 
 ## 14. Large files
 
-Repeated references to an embedded metafile, including OLE previews, share one conversion
-per media part during a DOCX open. The cache belongs to the archive being parsed and holds
-at most one result per existing part within the ZIP part limit. Each reference keeps its
-own display size and position.
+Metafiles, including OLE previews, keep the converter's 2× raster whenever it fits the
+original 8192-pixel side limit. A placeable WMF that would hit that limit uses a 1× raster
+if both sides fit and its area is at most 12 million pixels. This keeps the replay at an
+integer scale. Otherwise, it scales proportionally to at most twice the longest displayed
+side and at most 3464 pixels per side, keeping the raster within the pixel budget. DrawingML
+uses the drawing extent. VML uses the shape style, with the OLE object's original dimensions
+as a fallback. When neither side is known, this last step caps the longest side at 2048 pixels.
+Each reference keeps its own display size and position.
+
+Repeated references to an embedded metafile share one conversion per media part and raster
+cap during a DOCX open. Run pictures resolved together by relationship use the largest cap
+needed by that relationship in the part. The archive owns the cache and releases it after parsing.
 
 During progressive open, a tail append schedules another whole-document pagination pass
 only after the mounted prefix has doubled since the last pass. The first available pages
@@ -707,15 +715,31 @@ wait for the next eligible pass while the tail is loading. The outstanding pass 
 as soon as the tail lands and can then follow up immediately to converge.
 
 In `4e810e8cda2b-imagedata_without_rid.docx`, 724 OLE previews refer to 101 media parts.
-Word 2024 (16.0.17932) exported 392 pages in 231 seconds. GladOffice must finish opening and
-paginating the entire file within the fidelity harness's 400-second run.
+Word 2024 (16.0.17932) exported 392 pages in 231 seconds. The Word PDF keeps the pictures
+within their placed boxes, including the small previews on page 24. GladOffice must finish
+opening and paginating the entire file within the fidelity harness's 400-second run.
+Twenty-eight placeable WMF media parts exceed the original side limit at 2×, accounting
+for 895 million pixels before repeated placements. The 12-million-pixel budget keeps 11 of
+those parts at 1× and bounds the other 17 by their displayed size.
 The harness uses the per-file deadline for settling and capturing the layout.
 It applies the screenshot styles once per editor frame.
+Word exported nine pages for `complex2010.docx` and keeps the embedded PowerPoint preview
+in its authored 480 × 360 CSS-pixel box on page 9. The preview is a 2880 × 2160 placeable
+WMF. Applying the 960-pixel display cap introduced antialiased seams between one-unit
+gradient strips in GladOffice. Its 5760 × 4320 raster fits the original limit. Compare
+pages 8 and 9 at 100% zoom with the prior 2× images to guard against the added seams and
+other picture changes.
 
 Tests:
 
 - `packages/docx-engine/tests/metafile-render.test.ts`:
-  `converts one metafile per part in each document and keeps each preview size`
+  `keeps the legacy raster or steps down when a placeable WMF exceeds its budget`
+- `packages/docx-engine/tests/metafile-render.test.ts`:
+  `rasterizes oversized DrawingML, VML and OLE pictures at display density and shares equal caps`
+- `packages/docx-engine/tests/metafile-render.test.ts`:
+  `caps an oversized metafile without a declared display size at 2048 pixels`
+- `packages/docx-engine/tests/metafile-render.test.ts`:
+  `keeps enough pixels for the largest run picture that reuses a relationship`
 - `apps/docs/tests/pagination-controller.test.ts`:
   `Docs paginates a growing tail when its mounted prefix doubles and when it finishes`
 - `apps/docs/tests/pagination-controller.test.ts`:
