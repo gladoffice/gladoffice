@@ -68,6 +68,8 @@ export interface StripTheme {
   mid?: StripBand
   /** the mirrored band in front of the lane and hero */
   foreground?: StripBand
+  /** the hero swims: it never jumps, so it passes blocks, hazards and gaps on the surface */
+  swim?: true
   /** the background layers' scattered pieces (its preset, 12.4) */
   scatter: StripScatter[]
   /** the lane's pieces on the ground, kept off steps and gaps (the strip's own, 3.1) */
@@ -112,6 +114,7 @@ function sportTheme(data: {
   mid: string
   front?: string
   foreground?: { asset: string; height: number; lift: number; opacity?: number }
+  swim?: true
   lane: string[]
   farPiece?: StripScatter
   ground: Omit<Extract<StripGround, { kind: 'band' }>, 'kind'>
@@ -132,6 +135,7 @@ function sportTheme(data: {
     ...(data.foreground
       ? { foreground: { ...data.foreground, asset: asset(data.foreground.asset), mirror: true } }
       : {}),
+    ...(data.swim ? { swim: true as const } : {}),
     scatter: [
       ...(data.farPiece ? [data.farPiece] : []),
       ...(data.front
@@ -662,6 +666,7 @@ export const STRIP_THEMES: StripTheme[] = [
       lift: -0.14,
       opacity: 0.5,
     },
+    swim: true,
     lane: ['objects-kickboard', 'objects-pull-buoy', 'objects-swim-cap'],
     ground: {
       fill: '#34a6d8',
