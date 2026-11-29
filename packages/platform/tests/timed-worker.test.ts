@@ -122,6 +122,60 @@ describe('timed worker', () => {
     }
   })
 
+  it('a warmed timed worker loads before its first call', async () => {
+    vi.useFakeTimers()
+    try {
+      const handle = vi.fn(never)
+      const fake = workers<number, number>(handle)
+      const worker = createTimedWorker<number, number>({ create: fake.create, inline: () => 0 })
+      worker.warm()
+      worker.warm()
+      expect(fake.created).toHaveLength(1)
+      await vi.advanceTimersByTimeAsync(1)
+      expect(handle).not.toHaveBeenCalled()
+
+      const refused = expect(worker.run(1, 20)).rejects.toMatchObject({ ms: 20 })
+      await vi.advanceTimersByTimeAsync(20)
+      await refused
+      expect(handle).toHaveBeenCalledOnce()
+      expect(fake.created).toHaveLength(1)
+      worker.dispose()
+      worker.warm()
+      expect(fake.created).toHaveLength(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a worker that loaded before the timed worker took it runs calls at once', async () => {
+    vi.useFakeTimers()
+    try {
+      const handle = vi.fn(never)
+      const loaded = Object.assign(new FakeWorker<number, number>(handle), { loaded: true })
+      await vi.advanceTimersByTimeAsync(1)
+      const worker = createTimedWorker<number, number>({ create: () => loaded, inline: () => 0 })
+
+      const result = worker.run(1, 20).catch((error: unknown) => error)
+      await vi.advanceTimersByTimeAsync(20)
+      expect(handle).toHaveBeenCalledOnce()
+      expect(loaded.terminated).toBe(true)
+      expect(await result).toMatchObject({ name: 'WorkerTimeoutError', ms: 20 })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a failed warm-up lets the first call start its own worker', async () => {
+    const unloaded = workers((n) => n, false)
+    const loaded = workers((n) => n * 2)
+    const create = vi.fn(loaded.create).mockImplementationOnce(unloaded.create)
+    const worker = createTimedWorker<number, number>({ create, inline: () => 0 })
+    worker.warm()
+    unloaded.created[0]!.crash()
+    await expect(worker.run(7, {})).resolves.toBe(14)
+    worker.dispose()
+  })
+
   it('carries a thrown error back with its name', async () => {
     const fake = workers(() => {
       throw new RangeError('nope')

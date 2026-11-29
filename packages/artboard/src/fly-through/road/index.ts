@@ -16,6 +16,7 @@ import type { Track } from '../track'
 import { rememberFlyThrough } from './camera'
 import { roadLayers, roadPlanes } from './space'
 import { layersPart } from '../layers/hook'
+import { drawnLayers } from '../layers/fit'
 import type { PlacedLayer } from '../layers/place'
 import { hasBackdrop, paintOverBackdrop, stillCanvas } from '../space/back'
 import { onFlyThroughFaces, type FlyThroughFaces } from '../faces'
@@ -88,7 +89,7 @@ function mount(
     paintRoad(draw, ctx, road, current, lastT, canvas.width, canvas.height, {
       light: frame.light,
       faces: shown,
-      noSky: hasBackdrop(road),
+      noSky: hasBackdrop({ layers: drawnLayers(road) }),
     })
     backLayers?.draw(lastT)
   }
@@ -186,7 +187,7 @@ async function paintStill(
     )
   }
   await some((p) => p.depth === 0)
-  const backdrop = hasBackdrop(road)
+  const backdrop = hasBackdrop({ layers: drawnLayers(road) })
   paintOverBackdrop(ctx as unknown as Ctx2D, px, backdrop, (c) =>
     paintRoad(draw, c, road, track, t, px.width, px.height, { light, noSky: backdrop }),
   )

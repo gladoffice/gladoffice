@@ -19,6 +19,9 @@ const WMF_MIMES = new Set(['image/wmf', 'image/x-wmf'])
 // gzip-compressed metafiles (.emz/.wmz)
 const EMZ_MIMES = new Set(['image/emz', 'image/x-emz'])
 const WMZ_MIMES = new Set(['image/wmz', 'image/x-wmz'])
+const PLACEABLE_WMF_MAGIC = 0x9ac6cdd7
+const CONVERTER_SIDE_LIMIT = 8192
+const OVERSIZED_WMF_PIXEL_BUDGET = 12_000_000
 
 export function isMetafileMime(mime: string | undefined): mime is string {
   return (
@@ -73,9 +76,32 @@ function looksLikeEmf(bytes: Uint8Array): boolean {
 function looksLikeWmf(bytes: Uint8Array): boolean {
   if (bytes.length < 18) return false
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  if (dv.getUint32(0, true) === 0x9ac6cdd7) return true
+  if (dv.getUint32(0, true) === PLACEABLE_WMF_MAGIC) return true
   const type = dv.getUint16(0, true)
   return (type === 1 || type === 2) && dv.getUint16(2, true) === 9
+}
+
+export interface MetafileRasterOptions {
+  /** Display-based side limit in device pixels for oversized placeable WMFs. */
+  maxSidePx?: number
+}
+
+function wmfRasterOptions(buffer: ArrayBuffer, maxSidePx: number | undefined) {
+  if (maxSidePx === undefined || buffer.byteLength < 22) return { dpiScale: 2 }
+  const view = new DataView(buffer)
+  if (view.getUint32(0, true) !== PLACEABLE_WMF_MAGIC) return { dpiScale: 2 }
+
+  const width = view.getInt16(10, true) - view.getInt16(6, true)
+  const height = view.getInt16(12, true) - view.getInt16(8, true)
+  const longestSide = Math.max(width, height)
+  if (2 * longestSide <= CONVERTER_SIDE_LIMIT) return { dpiScale: 2 }
+
+  // Integer scales keep adjacent gradient strips from acquiring antialiased seams.
+  if (longestSide <= CONVERTER_SIDE_LIMIT && width * height <= OVERSIZED_WMF_PIXEL_BUDGET) {
+    return { dpiScale: 1 }
+  }
+  const cap = Math.min(maxSidePx, Math.floor(Math.sqrt(OVERSIZED_WMF_PIXEL_BUDGET)))
+  return { dpiScale: 1, maxWidth: cap, maxHeight: cap }
 }
 
 /**
@@ -84,11 +110,6 @@ function looksLikeWmf(bytes: Uint8Array): boolean {
  * (non-renderer environments), so callers keep their existing empty-frame
  * degrade. Failures are logged instead of silently swallowed.
  */
-export interface MetafileRasterOptions {
-  /** Longest raster side in device px; the converter scales down preserving the aspect ratio */
-  maxSidePx?: number
-}
-
 export async function metafileToDataUrl(
   bytes: ArrayBuffer | Uint8Array,
   mime: string,
@@ -105,14 +126,12 @@ export async function metafileToDataUrl(
     if (looksLikeEmf(u8)) isEmf = true
     else if (looksLikeWmf(u8)) isEmf = false
     else isEmf = EMF_MIMES.has(mime) || EMZ_MIMES.has(mime)
-    const opts = {
-      dpiScale: 2,
-      fontFamilyMap: FONT_FAMILY_MAP,
-      ...(raster.maxSidePx ? { maxWidth: raster.maxSidePx, maxHeight: raster.maxSidePx } : {}),
-    }
     const result = isEmf
-      ? await convertEmfToDataUrl(buffer, opts)
-      : await convertWmfToDataUrl(buffer, opts)
+      ? await convertEmfToDataUrl(buffer, { dpiScale: 2, fontFamilyMap: FONT_FAMILY_MAP })
+      : await convertWmfToDataUrl(buffer, {
+          ...wmfRasterOptions(buffer, raster.maxSidePx),
+          fontFamilyMap: FONT_FAMILY_MAP,
+        })
     if (result === null) {
       console.warn(`metafileToDataUrl: converter returned null (${mime}, ${u8.byteLength} bytes)`)
     }

@@ -3171,6 +3171,7 @@ export default {
   'Pictures|look group': 'Images',
   'Inspired by|look group': 'Inspirations',
   'Memes & jokes|look group': 'Mèmes et blagues',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'Article',
@@ -3394,6 +3395,7 @@ export default {
   'Swimming pool|platformer theme': 'Piscine couverte',
   'Gymnasium|platformer theme': 'Gymnase',
   'Beach|platformer theme': 'Plage',
+  'Open-water surf|platformer theme': 'Open-water surf',
   'Forest ice track|road scenery': 'Piste de glace en forêt',
   'Alpine ice track|road scenery': 'Piste de glace alpine',
   'Floodlit ice track|road scenery': 'Piste de glace éclairée',
@@ -3405,6 +3407,8 @@ export default {
   'Swimming pool|layer preset': 'Piscine couverte',
   'Gymnasium|layer preset': 'Gymnase',
   'Beach|layer preset': 'Plage',
+  'Open-water surf|layer preset': 'Open-water surf',
+  'Lunar surface|layer preset': 'Lunar surface',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Ville',
   'Country or region|globe place type': 'Pays ou région',

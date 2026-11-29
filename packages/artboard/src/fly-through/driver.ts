@@ -87,13 +87,19 @@ export function moveT(
 
 /**
  * t for a website's scroll: `tops[i]` is the scroll at which section i's top reaches the
- * viewport's top; within a segment the arriving stop's ease shapes the progress
+ * viewport's top; the camera rests at stop i until `ends[i]` (a road's tall section, 2.5;
+ * absent: its top), and from there to the next top the arriving stop's ease shapes the progress
  */
-export function scrollT(track: Track, scroll: number, tops: readonly number[]): number {
+export function scrollT(
+  track: Track,
+  scroll: number,
+  tops: readonly number[],
+  ends: readonly number[] = tops,
+): number {
   const n = Math.min(tops.length, track.stops.length)
   if (n === 0 || scroll <= tops[0]!) return 0
   for (let i = 0; i < n - 1; i++) {
-    const a = tops[i]!
+    const a = ends[i] ?? tops[i]!
     const b = tops[i + 1]!
     if (scroll < b) {
       const p = b > a ? (scroll - a) / (b - a) : 1

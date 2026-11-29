@@ -21,3 +21,24 @@ it('the page reserves the separator line of the document, not a fixed strip', ()
   )
   expect(own.map((s) => s.start)).toEqual([0, 100])
 })
+
+it('consecutive empty body paragraphs move when the first cannot fit above footnotes', () => {
+  const page = [{ contentHeight: 200, forceBreak: false }]
+  const body = { top: 0, height: 162, footnoteExtraPx: 32 }
+  const paragraph = { top: 130, height: 32, lineLeadPx: 7, spaceAfterPx: 10 }
+  const empty = { ...paragraph, emptyPara: true }
+  const nextEmpty = { ...empty, top: 162 }
+
+  expect(computeSectionedSlicesF2([body, empty, nextEmpty], page, 194).map((s) => s.start)).toEqual(
+    [0, 130],
+  )
+  expect(computeSectionedSlicesF2([body, empty], page, 162).map((s) => s.start)).toEqual([0])
+  expect(
+    computeSectionedSlicesF2([body, paragraph, nextEmpty], page, 194).map((s) => s.start),
+  ).toEqual([0, 162])
+  expect(
+    computeSectionedSlicesF2([{ top: 0, height: 130 }, empty, nextEmpty], page, 194).map(
+      (s) => s.start,
+    ),
+  ).toEqual([0])
+})

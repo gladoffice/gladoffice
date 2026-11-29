@@ -134,6 +134,32 @@ describe('road landscapes', () => {
     expect(finish - count(bare)).toBeGreaterThanOrEqual(48)
   })
 
+  it('a gantry holds no dark screen: only its posts are drawn, nothing over the board', () => {
+    for (const theme of ['circuit', 'ice-night']) {
+      const l = roadTheme(theme).landscape!
+      const r = recorder()
+      // a board far ahead, wholly above the ground: its posts and nothing where the board is
+      paintLandscape(
+        r.ctx,
+        { ...l, props: [], finish: false, start: false },
+        cam(1407),
+        1920,
+        1080,
+        {
+          ...opts,
+          course,
+          boards: [{ x: 0, y: 0, z: -6000 }],
+          foreground: null,
+        },
+      )
+      const quads = r.calls.filter((c) => c.name === 'fill' && c.fill === l.posts!.color).length
+      // the dark screens the gantries once held (owner report, 2026-11-29: stray dark boxes)
+      const other = r.calls.filter((c) => ['#23262c', '#202b40'].includes(String(c.fill)))
+      expect(quads).toBe(2)
+      expect(other).toEqual([])
+    }
+  })
+
   it('each prop kind draws, and the light mode draws one row a side', () => {
     for (const kind of ['pine', 'tyres', 'armco', 'grandstand', 'cone'] as PropKind[]) {
       const l = { ...circuit, props: [{ kind, spacing: 800, offset: 200, rows: 2, skip: 0 }] }

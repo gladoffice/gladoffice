@@ -185,14 +185,15 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * files (`web/markdown-session.ts`, `web/text-format-adapter.ts`), which only such a file's
  * opening loads; the Markdown reader and writer and the HTML import
  * (`renderer/markdown-files.ts`, `renderer/html-import.ts`), which Save As Markdown, an HTML
- * `w:altChunk` part and the AI's create_document load on use; and the HTML export writer
- * (`renderer/html-export.ts`). ONE chunk, `docs-text`, fetched while idle (shell-registry.ts,
+ * `w:altChunk` part and the AI's create_document load on use; the HTML export writer
+ * (`renderer/html-export.ts`); and the inline save's chart patcher. ONE chunk,
+ * `docs-text`, fetched while idle (shell-registry.ts,
  * `likelyAfterOpen`), so they stay out of Docs' first open without waiting for pdf-lib
  * (owner, 2026-11-28; docs/spec/docs-word-fidelity.md, Budgets). They were in `docs-print`
  * from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:html-export|markdown-files|html-import)|packages\/docs-core\/src\/editor\/protected-render\/chart-(?:svg|axes|plots))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:html-export|markdown-files|html-import)|packages\/docs-core\/src\/(?:chart-part-patches|editor\/protected-render\/chart-(?:svg|axes|plots)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,

@@ -3142,6 +3142,7 @@ export default {
   'Pictures|look group': 'Gambar',
   'Inspired by|look group': 'Inspirasi',
   'Memes & jokes|look group': 'Meme dan lelucon',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'Artikel',
@@ -3363,6 +3364,7 @@ export default {
   'Swimming pool|platformer theme': 'Kolam renang dalam ruangan',
   'Gymnasium|platformer theme': 'Gedung olahraga',
   'Beach|platformer theme': 'Pantai',
+  'Open-water surf|platformer theme': 'Open-water surf',
   'Forest ice track|road scenery': 'Lintasan es di hutan',
   'Alpine ice track|road scenery': 'Lintasan es pegunungan',
   'Floodlit ice track|road scenery': 'Lintasan es berlampu sorot',
@@ -3374,6 +3376,8 @@ export default {
   'Swimming pool|layer preset': 'Kolam renang dalam ruangan',
   'Gymnasium|layer preset': 'Gedung olahraga',
   'Beach|layer preset': 'Pantai',
+  'Open-water surf|layer preset': 'Open-water surf',
+  'Lunar surface|layer preset': 'Lunar surface',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Kota',
   'Country or region|globe place type': 'Negara atau wilayah',

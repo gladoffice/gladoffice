@@ -128,6 +128,15 @@ Tests:
 
 Tests (`apps/docs/tests/keepnext-chain-overlong.test.ts`): `an overlong keepNext chain starts on a fresh page`
 
+- **A single-line keep-with-next anchor may spill its space after.** The
+  anchor fits at the foot of a page if its line fits. Its space after may
+  extend into the margin, as for an ordinary paragraph. In `Rec2015_018`, Word keeps
+  the logos and the one-line "In collaboration" paragraph on the cover. The line's
+  PDF text box spans 1046.5–1058.7 px at 96 dpi, above the 1065.9 px body bottom.
+
+Tests (`apps/docs/tests/keepnext-chain-overlong.test.ts`):
+`a keepNext chain fits with a single-line anchor whose space after spills`
+
 - **A paragraph ending in a page break has one line**, also when run marks nest around the
   break (`<em><span><br></span></em>`, an italic run): the editor's phantom line after it is
   hidden, so a break-only paragraph at the bottom of a cover fits there as in Word instead of
@@ -259,8 +268,17 @@ keeps the selection it applies to`
   reservation is blank space above it.
 - **Empty notes.** A note whose paragraph holds no text and no number mark still takes its
   line (and its spacing) at the page bottom, as in Word; it is reserved and drawn like any
-  other entry (`tdf90810short`: the line moves the last empty body paragraph of page 1 to
-  page 2).
+  other entry. In `tdf90810short`, note 3 has no runs and inherits 1.15 line spacing and
+  200 twips of space after. The three entries end at the 1046.9 px bottom margin on Word's
+  first page, with note 1's text at 968.9 px.
+- **Consecutive empty body paragraphs above notes.** An empty paragraph followed by
+  another empty paragraph needs its full line box and spacing before the footnote area.
+  In `tdf90810short`, Word moves both empty body paragraphs after “blasphemy
+  (evil-speaking).” to page 2. The next visible text starts at 171.6 px on Word's page 2.
+  The rule is deliberately narrow, a measured stopgap rather than Word's general rule:
+  applied to every empty paragraph above notes it also moved an isolated empty paragraph at
+  the foot of page 7 of `9b06c41cc198-correctional_services…` (90 pages either way, score
+  0.8508 to 0.8502), and which of the two Word does there is not measured yet.
 - **A page that ends inside a table.** When the page turns between two rows of a table, the
   page's footnotes are drawn at its bottom like on any other page, inside the in-table page
   gap. They are not moved to the end of the document (`form_footnotes`: the note referenced
@@ -285,7 +303,8 @@ style and direct spacing`, `a separator paragraph without properties takes Norma
 - `packages/docs-core/tests/note-style.test.ts`: `the separator line is sized by its
 paragraph: Normal with its spacing, or its direct spacing`
 - `apps/docs/tests/footnote-separator.test.ts`: `the page reserves the separator line of the
-document, not a fixed strip`
+document, not a fixed strip`, `consecutive empty body paragraphs move when the first
+cannot fit above footnotes`
 - `apps/docs/tests/note-indent.test.ts`: `a note entry draws its hanging indent`,
   `an empty note entry keeps its line`
 - `apps/docs/tests/last-page-footnotes.test.ts`:
@@ -692,6 +711,97 @@ Tests:
 
 - `packages/docs-core/tests/css-font-family.test.ts`: `a PostScript Arial name takes Arial's chain`
 - `packages/docs-core/tests/css-font-family.test.ts`: `a PostScript Courier New name takes the monospace chain`
+
+## 14. Font hinting in the fidelity harness
+
+Full font hinting in headless Chromium on the harness's Linux host can round glyph
+advances to whole pixels. In `3c3a60e1a60f-test_segfault_while_save`, this wraps `to`
+onto the line after “What did Timbuktu have to offer geographically”, which fits
+with `to` on the same line in Word's PDF. The quoted words measure 331 px with full
+hinting in Carlito Bold at 16 px, 318.5 px from that font's TrueType advances, and
+318.4 px in Word's PDF in Calibri Bold at 12 pt. With hinting disabled, Chromium
+measures 316.3 px and the wrap matches Word's.
+
+The harness accepts `--font-hinting full|none` and passes the value to Chromium as
+`--font-render-hinting=<value>`. Use the default `full` for comparison with historical
+runs, or `none` when investigating line wrapping or pagination with fractional glyph
+advances. Each result records `fontHinting` and the summary header shows the modes
+recorded in the results.
+
+Tests:
+
+- `tools/docs-fidelity/tests/ours.test.mjs`: `the harness defaults to full font hinting in Chromium`,
+  `the harness passes disabled font hinting to Chromium`, `the harness rejects unsupported font hinting`
+- `tools/docs-fidelity/tests/report.test.mjs`: `the summary header shows the font hinting recorded with the results`
+
+## 15. Large files
+
+Metafiles, including OLE previews, keep the converter's 2× raster whenever it fits the
+original 8192-pixel side limit. A placeable WMF that would hit that limit uses a 1× raster
+if both sides fit and its area is at most 12 million pixels. This keeps the replay at an
+integer scale. Otherwise, it scales proportionally to at most twice the longest displayed
+side and at most 3464 pixels per side, keeping the raster within the pixel budget. DrawingML
+uses the drawing extent. VML uses the shape style, with the OLE object's original dimensions
+as a fallback. When neither side is known, this last step caps the longest side at 2048 pixels.
+Each reference keeps its own display size and position.
+
+Repeated references to an embedded metafile share one conversion per media part and raster
+cap during a DOCX open. Run pictures resolved together by relationship use the largest cap
+needed by that relationship in the part. The archive owns the cache and releases it after parsing.
+
+During progressive open, a tail append schedules another whole-document pagination pass
+only after the mounted prefix has doubled since the last pass. The first available pages
+are paginated while the tail loads. Follow-up passes caused by applying page geometry
+wait for the next eligible pass while the tail is loading. The outstanding pass runs
+as soon as the tail lands and can then follow up immediately to converge.
+
+In `4e810e8cda2b-imagedata_without_rid.docx`, 724 OLE previews refer to 101 media parts.
+Word 2024 (16.0.17932) exported 392 pages in 231 seconds. The Word PDF keeps the pictures
+within their placed boxes, including the small previews on page 24. GladOffice must finish
+opening and paginating the entire file within the fidelity harness's 400-second run.
+Twenty-eight placeable WMF media parts exceed the original side limit at 2×, accounting
+for 895 million pixels before repeated placements. The 12-million-pixel budget keeps 11 of
+those parts at 1× and bounds the other 17 by their displayed size.
+The harness uses the per-file deadline for settling and capturing the layout.
+It applies the screenshot styles once per editor frame.
+Word exported nine pages for `complex2010.docx` and keeps the embedded PowerPoint preview
+in its authored 480 × 360 CSS-pixel box on page 9. The preview is a 2880 × 2160 placeable
+WMF. Applying the 960-pixel display cap introduced antialiased seams between one-unit
+gradient strips in GladOffice. Its 5760 × 4320 raster fits the original limit. Compare
+pages 8 and 9 at 100% zoom with the prior 2× images to guard against the added seams and
+other picture changes.
+
+Tests:
+
+- `packages/docx-engine/tests/metafile-render.test.ts`:
+  `keeps the legacy raster or steps down when a placeable WMF exceeds its budget`
+- `packages/docx-engine/tests/metafile-render.test.ts`:
+  `rasterizes oversized DrawingML, VML and OLE pictures at display density and shares equal caps`
+- `packages/docx-engine/tests/metafile-render.test.ts`:
+  `caps an oversized metafile without a declared display size at 2048 pixels`
+- `packages/docx-engine/tests/metafile-render.test.ts`:
+  `keeps enough pixels for the largest run picture that reuses a relationship`
+- `apps/docs/tests/pagination-controller.test.ts`:
+  `Docs paginates a growing tail when its mounted prefix doubles and when it finishes`
+- `apps/docs/tests/pagination-controller.test.ts`:
+  `Docs defers width follow-ups while the document tail is still streaming`
+
+## Harness results
+
+The 500-file sample (`tools/docs-fidelity`, `--sample 500 --seed 1`, Word's own PDFs as the
+reference, default font hinting), each round against a baseline on its own base. Load on the
+shared box makes single files drop now and then (text captured before its font, a streamed open
+captured early); every file that came out worse was run again on the same lane, before and after,
+and the numbers below use those reruns.
+
+| Round          | Pages = Word | Mean layout score                              | Files worse |
+| -------------- | ------------ | ---------------------------------------------- | ----------- |
+| 8 (2026-11-28) | 486 of 500   | 0.7224                                         | 0           |
+| 9 (2026-11-29) | 487 of 500   | 0.7232 (500 files; the 499 of round 8: 0.7239) | 0           |
+
+Round 9 also opens `imagedata_without_rid` (392 pages in Word) within the harness budget for the
+first time. With `--font-hinting none` (section 14) more files match Word; the default stays
+`full` so the rounds remain comparable.
 
 ## Budgets
 

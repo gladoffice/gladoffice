@@ -44,6 +44,8 @@ export interface PptxModule {
     options?: { loadImage?: PptxLoadImage },
   ): Promise<{ bytes: Uint8Array; notice: unknown[] }>
   loadDataUrl: PptxLoadImage
+  /** starts the import worker the next `importPptxOffThread` uses, while the editor boots */
+  warmPptxImport(): void
   importPptxOffThread(
     bytes: Uint8Array,
     options?: {

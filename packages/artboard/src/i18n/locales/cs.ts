@@ -3116,6 +3116,7 @@ export default {
   'Pictures|look group': 'Obrázky',
   'Inspired by|look group': 'Inspirace',
   'Memes & jokes|look group': 'Memy a vtipy',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'Článek',
@@ -3335,6 +3336,7 @@ export default {
   'Swimming pool|platformer theme': 'Krytý bazén',
   'Gymnasium|platformer theme': 'Sportovní hala',
   'Beach|platformer theme': 'Pláž',
+  'Open-water surf|platformer theme': 'Open-water surf',
   'Forest ice track|road scenery': 'Ledová dráha v lese',
   'Alpine ice track|road scenery': 'Ledová dráha v horách',
   'Floodlit ice track|road scenery': 'Osvětlená ledová dráha',
@@ -3346,6 +3348,8 @@ export default {
   'Swimming pool|layer preset': 'Krytý bazén',
   'Gymnasium|layer preset': 'Sportovní hala',
   'Beach|layer preset': 'Pláž',
+  'Open-water surf|layer preset': 'Open-water surf',
+  'Lunar surface|layer preset': 'Lunar surface',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Město',
   'Country or region|globe place type': 'Země nebo region',

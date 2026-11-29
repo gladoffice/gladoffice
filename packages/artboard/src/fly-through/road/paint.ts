@@ -225,6 +225,8 @@ export function paintRoad(
       ms: sceneMs(t),
       seed: flyThrough.seed ?? theme.field.seed ?? 1,
       light: opts.light,
+      // under sky layers the landscape keeps no sky of its own (12.3)
+      noSky: opts.noSky,
     })
   else if (!field.background && !opts.noSky) drawSky(ctx, flyThrough, w, h)
   drawFaces(ctx, flyThrough, track, t, w, h, opts)

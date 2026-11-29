@@ -246,7 +246,7 @@ export const ROAD_THEMES: RoadTheme[] = [
         },
         { kind: 'cone', spacing: 900, offset: 60, skip: 0.6 },
       ],
-      posts: { color: '#4a4f57', face: '#23262c' },
+      posts: { color: '#4a4f57' },
       start: true,
       finish: true,
     },
@@ -348,7 +348,7 @@ export const ROAD_THEMES: RoadTheme[] = [
         colors: ['#785446', '#aabdd1'],
       },
     ],
-    posts: { color: '#657791', face: '#202b40' },
+    posts: { color: '#657791' },
   }),
   iceTheme('ice-oval', 61, {
     ...iceNight,

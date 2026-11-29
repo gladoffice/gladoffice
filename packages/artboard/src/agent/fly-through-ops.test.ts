@@ -159,6 +159,84 @@ describe('fly-through ops', () => {
     expect(serializeDoc(editor.documentNow)).toBe(before)
   })
 
+  it('setFlyThrough refuses a layer that does not fit a road or a 3D object', async () => {
+    const sky = { colors: ['#03050f', '#1a2150'], depth: 0 }
+    const hills = { colors: ['#00ff00'], depth: 0.5 }
+    const road = applyDesignOps(deck(), [
+      { op: 'setFlyThrough', kind: 'road', theme: 'neon', layers: [sky, hills] },
+    ])
+    expect('failure' in road && road.failure.error).toMatch(/sky/)
+    const ok = applyDesignOps(deck(), [
+      { op: 'setFlyThrough', kind: 'road', theme: 'neon', layers: [sky] },
+    ])
+    if ('failure' in ok) throw new Error(ok.failure.error)
+    expect(ok.doc.flyThrough?.layers).toEqual([sky])
+    // a landscape preset brings cut-out ground
+    const ops = [{ op: 'setFlyThrough', kind: 'road', theme: 'neon', preset: 'meadow' }]
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>'
+    const flyThroughPresets = await prepareFlyThroughPresets(ops, async () => svg)
+    const preset = applyDesignOpsInPlace(deck(), ops, { flyThroughPresets })
+    expect('failure' in preset && preset.failure.error).toMatch(/sky/)
+    // a 3D object takes a standing ground, not a moving layer
+    const ground = { colors: ['#777777'], depth: 0 }
+    const model = (layers: unknown[]) =>
+      applyDesignOps(deck(), [
+        {
+          op: 'setFlyThrough',
+          kind: 'model',
+          src: bytesToDataUrl(
+            readFileSync(
+              new URL(
+                '../../../../e2e/fixtures/conversion-matrix/viewers/cube.glb',
+                import.meta.url,
+              ),
+            ),
+            'model/gltf-binary',
+          ),
+          layers,
+        },
+      ])
+    const stands = model([sky, ground])
+    if ('failure' in stands) throw new Error(stands.failure.error)
+    expect(stands.doc.flyThrough?.layers).toEqual([sky, ground])
+    const moves = model([sky, hills])
+    expect('failure' in moves && moves.failure.error).toMatch(/standing/)
+    // the same layers are fine on a 2D canvas
+    const canvas = applyDesignOps(deck(), [
+      { op: 'setFlyThrough', kind: 'canvas', layers: [sky, hills] },
+    ])
+    expect('failure' in canvas).toBe(false)
+  })
+
+  it('setFlyThrough takes the lunar preset on a 3D object, whose layers all stand, and refuses it on a road', async () => {
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>'
+    const cube = bytesToDataUrl(
+      readFileSync(
+        new URL('../../../../e2e/fixtures/conversion-matrix/viewers/cube.glb', import.meta.url),
+      ),
+      'model/gltf-binary',
+    )
+    const apply = async (flyThrough: object) => {
+      const ops = [{ op: 'setFlyThrough', preset: 'lunar', ...flyThrough }]
+      const flyThroughPresets = await prepareFlyThroughPresets(ops, async () => svg)
+      const doc = deck()
+      return { doc, result: applyDesignOpsInPlace(doc, ops, { flyThroughPresets }) }
+    }
+    const lunar = layerPreset('lunar')!
+    const model = await apply({ kind: 'model', src: cube })
+    if ('failure' in model.result) throw new Error(model.result.failure.error)
+    expect(model.doc.flyThrough?.layers).toEqual(lunar.layers)
+    expect(Object.keys(model.doc.flyThrough?.assets ?? {})).toEqual(
+      expect.arrayContaining(layerAssetIds(lunar.layers)),
+    )
+    for (const kind of ['canvas', 'fixed', 'space'])
+      expect('failure' in (await apply({ kind })).result, kind).toBe(false)
+    const road = (await apply({ kind: 'road', theme: 'neon' })).result
+    expect('failure' in road && road.failure.error).toMatch(/sky/)
+  })
+
   it('setFlyThrough with a new strip theme copies its SVGs', async () => {
     const ops = [{ op: 'setFlyThrough', kind: 'strip', theme: 'track', preset: 'platformer-track' }]
     const svg =
@@ -173,19 +251,23 @@ describe('fly-through ops', () => {
     expect(flyThrough.assets?.['buildings-stadium-layer-mid-flat-cut']).toBe(svg)
   })
 
-  it('setFlyThrough with the pool theme copies its SVGs', async () => {
-    const ops = [{ op: 'setFlyThrough', kind: 'strip', theme: 'pool', preset: 'platformer-pool' }]
-    const svg =
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>'
-    const flyThroughPresets = await prepareFlyThroughPresets(ops, async () => svg)
-    const doc = deck()
-    const result = applyDesignOpsInPlace(doc, ops, { flyThroughPresets })
-    if ('failure' in result) throw new Error(result.failure.error)
-    const flyThrough = doc.flyThrough as StripFlyThrough
-    expect(flyThrough.theme).toBe('pool')
-    expect(flyThrough.assets?.['buildings-aquatic-hall-layer-back-rounded-cartoon']).toBe(svg)
-    expect(flyThrough.assets?.['buildings-swimming-lanes-layer-mid-rounded-cartoon']).toBe(svg)
-  })
+  for (const [theme, background, foreground] of [
+    ['pool', 'buildings-lane-ropes-layer-mid', 'nature-pool-surface-layer-front'],
+    ['surf-sea', 'nature-open-water-swells-layer-mid', 'nature-breaking-wave-layer-front'],
+  ] as const)
+    it(`setFlyThrough with the ${theme} theme copies its SVGs`, async () => {
+      const ops = [{ op: 'setFlyThrough', kind: 'strip', theme, preset: `platformer-${theme}` }]
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>'
+      const flyThroughPresets = await prepareFlyThroughPresets(ops, async () => svg)
+      const doc = deck()
+      const result = applyDesignOpsInPlace(doc, ops, { flyThroughPresets })
+      if ('failure' in result) throw new Error(result.failure.error)
+      const flyThrough = doc.flyThrough as StripFlyThrough
+      expect(flyThrough.theme).toBe(theme)
+      expect(flyThrough.assets?.[`${background}-rounded-cartoon`]).toBe(svg)
+      expect(flyThrough.assets?.[`${foreground}-rounded-cartoon`]).toBe(svg)
+    })
 
   it('setFlyThrough refuses to replace an unknown fly-through and removes it with kind null', () => {
     const doc = { ...deck(), unknownFlyThrough: { kind: 'future-space', stops: {} } }

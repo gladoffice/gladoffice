@@ -36,15 +36,15 @@ export function mountFixed(
 
   // the background layers stand (the camera never moves), the back ones under the objects and
   // the front ones over them; a drifting layer slides on its own clock (13.4)
-  let drifting: { group: SVGGElement; layer: FlyThroughBackLayer }[] = []
+  let drifting: { group: SVGGElement; layer: FlyThroughBackLayer; period: number }[] = []
   const started = performance.now()
   let part: LayersPart | null = null
   const drift = () => {
     const seconds = frame.reduced ? 0 : (performance.now() - started) / 1000
-    for (const { group, layer } of drifting)
+    for (const { group, layer, period } of drifting)
       group.setAttribute(
         'transform',
-        `matrix(${part!.driftMatrix(layer, seconds, current).join(' ')})`,
+        `matrix(${part!.driftMatrix(layer, seconds, current, period).join(' ')})`,
       )
   }
   let ticking = 0
@@ -59,9 +59,7 @@ export function mountFixed(
     // the layers' code is there only for a fly-through with layers (12.3, the hook)
     part = layersPart()
     const layers = (part && scene.layers) || []
-    const moves = layers.some((l) => l.drift)
-    const placed =
-      part && layers.length ? part.standingLayers(scene, current, moves ? 1 : undefined) : []
+    const placed = part && layers.length ? part.standingLayers(scene, current) : []
     const backs = part && placed.length ? [part.layerBox(doc), part.layerBox(doc)] : []
     if (backs.length)
       part!.fillLayerBoxes(
@@ -69,9 +67,14 @@ export function mountFixed(
         [placed.filter((p) => !p.front), placed.filter((p) => p.front)],
         current,
       )
-    drifting = [...backs.flatMap((b) => [...b.querySelectorAll<SVGGElement>('[data-back-layer]')])]
-      .map((group) => ({ group, layer: layers[Number(group.dataset.backLayer)]! }))
-      .filter(({ layer }) => layer?.drift)
+    // a layer slides by its drift on its own period; one with no period stands (12.2)
+    drifting = [
+      ...backs.flatMap((b) => [...b.querySelectorAll<SVGGElement>('[data-back-layer]')]),
+    ].flatMap((group) => {
+      const index = Number(group.dataset.backLayer)
+      const period = placed.find((p) => p.index === index)?.period
+      return period ? [{ group, layer: layers[index]!, period }] : []
+    })
     if (backs[0]) root.append(backs[0])
     nodes = (scene.objects ?? []).map((object) => {
       const box = doc.createElement('div')

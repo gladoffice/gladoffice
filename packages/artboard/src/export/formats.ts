@@ -3,12 +3,21 @@
  * What the artboard editor saves and exports (docs/spec/editors.md, Save as type; Export),
  * as data: the mount offers them, the conversion table lists them (conversions.md, 10.1).
  */
-import type { SaveFormat } from '@gladoffice/platform'
+import type { OfficeFile, SaveFormat } from '@gladoffice/platform'
+import { isGladPackage } from '@gladoffice/platform/zip-head'
 import type { DocKind } from '../types'
 
 export const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+/** PowerPoint files Slides opens: a deck, a macro-enabled deck, a show */
+export const isPptx = (file: OfficeFile) => /\.(pptx|pptm|ppsx)$/i.test(file.name)
+
 /** Media type of `.glad` files: a ZIP package (docs/spec/editors/design.md, The .glad file). */
 export const GLADOFFICE_MIME = 'application/vnd.gladoffice.design+zip'
+export const ZIP_MIME = 'application/zip'
+/** A composition the shell names `.glad` and gives its own media type. */
+export const isCompositionFile = (file: OfficeFile) =>
+  file.mimeType === 'text/html' || (file.mimeType === ZIP_MIME && !isGladPackage(file.bytes))
+
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const PPTX_TYPES: Record<string, string> = {
   pptm: 'application/vnd.ms-powerpoint.presentation.macroEnabled.12',

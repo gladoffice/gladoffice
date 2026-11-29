@@ -16,8 +16,9 @@
     setLayerDepth,
     setLayers,
   } from '../../../fly-through/layers/edit'
-  import { LAYER_PRESETS } from '../../../fly-through/layers/presets'
+  import { presetsFor } from '../../../fly-through/layers/presets'
   import { cleanLayers, MAX_LAYERS } from '../../../fly-through/layers/sanitize'
+  import { newPictureLayer, standsOnly } from '../../../fly-through/layers/fit'
   import { assetUrl } from '../../../fly-through/strip/assets'
   import { STRIP_THEMES, type StripTheme } from '../../../fly-through/strip/themes'
   import { editor } from '../../../store/editorStore.svelte'
@@ -48,6 +49,7 @@
     pool: 'Swimming pool|platformer theme',
     gym: 'Gymnasium|platformer theme',
     beach: 'Beach|platformer theme',
+    'surf-sea': 'Open-water surf|platformer theme',
   }
   const LANDSCAPE_NAMES: Record<string, MessageKey> = {
     'snow-mountains': 'Snow mountains|layer preset',
@@ -61,13 +63,18 @@
     'swimming-pool': 'Swimming pool|layer preset',
     gymnasium: 'Gymnasium|layer preset',
     beach: 'Beach|layer preset',
+    'open-water-surf': 'Open-water surf|layer preset',
+    lunar: 'Lunar surface|layer preset',
   }
-  const LANDSCAPES = LAYER_PRESETS.filter(({ group }) => group === 'landscape')
-  const PLATFORMERS = LAYER_PRESETS.filter(({ group }) => group === 'platformer')
   const LAYER_MIME = 'application/x-gladoffice-fly-through-layer'
 
   const flyThrough = $derived(flyThroughOf(editor.doc, target))
   const layers = $derived(flyThrough?.layers ?? [])
+  // a road takes sky layers, a 3D object standing ones (docs/spec/fly-through.md, 12.1 and 12.5)
+  const standing = $derived(standsOnly(flyThrough?.kind))
+  const presets = $derived(presetsFor(flyThrough?.kind))
+  const landscapes = $derived(presets.filter(({ group }) => group === 'landscape'))
+  const platformers = $derived(presets.filter(({ group }) => group === 'platformer'))
   let menu = $state<'choices' | 'picture' | 'gradient' | 'pieces' | null>(null)
   let fileInput = $state<HTMLInputElement>()
   let query = $state('')
@@ -148,9 +155,9 @@
     const file = input.files?.[0]
     input.value = ''
     if (!file) return
-    void load(file.name, async () => {
+    void load(file.name, async (before) => {
       const src = await blobToDataUrl(file)
-      const layer = cleanLayers([{ src, depth: 0.3, name: file.name }])?.[0]
+      const layer = cleanLayers([newPictureLayer(before.kind, { src, name: file.name })])?.[0]
       if (!layer) throw new Error('Choose a PNG, JPEG or WebP picture')
       return (draft) => addLayer(draft, layer)
     })
@@ -265,32 +272,34 @@
               (colors.length > 1 ? `linear-gradient(${colors.join(', ')})` : colors[0])}
           ></div>
         {/if}
-        <div class="depth">
-          <input
-            type="range"
-            class="artboard-range"
-            min="0"
-            max={MAX_PANEL_DEPTH}
-            step="0.05"
-            value={flyThroughView.layerPreview?.index === index
-              ? flyThroughView.layerPreview.depth
-              : layerDepth(layer)}
-            data-layer-depth
-            aria-label={t('Depth of {name}|layer depth', { name })}
-            oninput={(e) =>
-              (flyThroughView.layerPreview = { index, depth: e.currentTarget.valueAsNumber })}
-            onchange={(e) => {
-              const depth = e.currentTarget.valueAsNumber
-              edit((draft) => setLayerDepth(draft, index, depth))
-              flyThroughView.layerPreview = null
-            }}
-            onblur={() => (flyThroughView.layerPreview = null)}
-          />
-          <div class="ends" aria-hidden="true">
-            <span>{t('Far|layer depth')}</span>
-            <span>{t('Near|layer depth')}</span>
+        {#if !standing}
+          <div class="depth">
+            <input
+              type="range"
+              class="artboard-range"
+              min="0"
+              max={MAX_PANEL_DEPTH}
+              step="0.05"
+              value={flyThroughView.layerPreview?.index === index
+                ? flyThroughView.layerPreview.depth
+                : layerDepth(layer)}
+              data-layer-depth
+              aria-label={t('Depth of {name}|layer depth', { name })}
+              oninput={(e) =>
+                (flyThroughView.layerPreview = { index, depth: e.currentTarget.valueAsNumber })}
+              onchange={(e) => {
+                const depth = e.currentTarget.valueAsNumber
+                edit((draft) => setLayerDepth(draft, index, depth))
+                flyThroughView.layerPreview = null
+              }}
+              onblur={() => (flyThroughView.layerPreview = null)}
+            />
+            <div class="ends" aria-hidden="true">
+              <span>{t('Far|layer depth')}</span>
+              <span>{t('Near|layer depth')}</span>
+            </div>
           </div>
-        </div>
+        {/if}
         <button
           type="button"
           class="remove"
@@ -332,9 +341,11 @@
       <button type="button" onclick={() => (menu = 'gradient')}
         >{t('Gradient|fly-through layer')}</button
       >
-      <button type="button" onclick={() => (menu = 'pieces')}
-        >{t('Theme pieces|fly-through layer')}</button
-      >
+      {#if !standing}
+        <button type="button" onclick={() => (menu = 'pieces')}
+          >{t('Theme pieces|fly-through layer')}</button
+        >
+      {/if}
     </div>
   {:else if menu === 'picture'}
     <input
@@ -350,7 +361,7 @@
           type="button"
           aria-label={name}
           title={name}
-          onclick={() => add({ asset: id, depth: 0.3, name }, { [id]: svg })}
+          onclick={() => add(newPictureLayer(flyThrough?.kind, { asset: id, name }), { [id]: svg })}
         >
           <img src={assetUrl(svg)} alt="" />
         </button>
@@ -381,23 +392,27 @@
       {/each}
     </select>
   {/if}
-  <select
-    class="artboard-select"
-    data-layer-preset
-    aria-label={t('Presets|fly-through layers')}
-    disabled={busy}
-    onchange={(e) => choosePreset(e.currentTarget)}
-  >
-    <option value="">{t('Presets|fly-through layers')}</option>
-    {#each LANDSCAPES as { id } (id)}
-      <option value={id}>{t(LANDSCAPE_NAMES[id]!)}</option>
-    {/each}
-    <optgroup label={t('Platformer|fly-through kind')}>
-      {#each PLATFORMERS as { id } (id)}
-        <option value={id}>{t(THEME_NAMES[id.slice('platformer-'.length)]!)}</option>
+  {#if landscapes.length || platformers.length}
+    <select
+      class="artboard-select"
+      data-layer-preset
+      aria-label={t('Presets|fly-through layers')}
+      disabled={busy}
+      onchange={(e) => choosePreset(e.currentTarget)}
+    >
+      <option value="">{t('Presets|fly-through layers')}</option>
+      {#each landscapes as { id } (id)}
+        <option value={id}>{t(LANDSCAPE_NAMES[id]!)}</option>
       {/each}
-    </optgroup>
-  </select>
+      {#if platformers.length}
+        <optgroup label={t('Platformer|fly-through kind')}>
+          {#each platformers as { id } (id)}
+            <option value={id}>{t(THEME_NAMES[id.slice('platformer-'.length)]!)}</option>
+          {/each}
+        </optgroup>
+      {/if}
+    </select>
+  {/if}
 </section>
 
 <style>
@@ -476,6 +491,8 @@
 
   .remove {
     display: grid;
+    /* the last column, also without a depth slider (a standing layer, 12.5) */
+    grid-column: 3;
     width: 1.75rem;
     padding: 0;
     place-items: center;

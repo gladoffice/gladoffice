@@ -247,13 +247,98 @@ describe('each kind moves its layers', () => {
     expect(driftMatrix(layer, 2, { width: 1000 })[4]).toBeCloseTo(-200)
     expect(driftMatrix(layer, 12, { width: 1000 })[4]).toBeCloseTo(-200)
     expect(driftMatrix({ ...layer, drift: -0.1 }, 2, { width: 1000 })[4]).toBeCloseTo(-800)
-    // the standing layout leaves room for it
-    const placed = standingLayers(
-      { layers: [layer], assets: { band: BAND } },
-      { width: 1000, height: 500 },
-      1,
-    )
-    expect(Math.min(...placed[0]!.pieces.map((p) => p.x))).toBeLessThanOrEqual(-1000)
+    // it wraps at the period it is given
+    expect(driftMatrix(layer, 5, { width: 1000 }, 300)[4]).toBeCloseTo(-200)
+    expect(driftMatrix({ ...layer, drift: -0.1 }, 2, { width: 1000 }, 300)[4]).toBeCloseTo(-100)
+  })
+
+  describe('a drifting layer', () => {
+    const frame = { width: 1000, height: 500 }
+    // 0.2 of the height: the band is 100 px tall and 400 px wide
+    const band: FlyThroughBackLayer = { asset: 'band', height: 0.2, drift: 0.1 }
+    const lay = (layer: FlyThroughBackLayer) =>
+      standingLayers({ kind: 'fixed', layers: [layer], assets: { band: BAND }, seed: 7 }, frame)[0]
+
+    it("'s period is its tile, twice its tile mirrored, the frame plus its picture drawn once, or the frame for pieces", () => {
+      expect(lay(band)!.period).toBe(400)
+      expect(lay({ ...band, repeat: 'both' })!.period).toBe(400)
+      expect(lay({ ...band, mirror: true })!.period).toBe(800)
+      // drawn once: it has left on one side when its copy comes in on the other
+      expect(lay({ ...band, repeat: 'none' })!.period).toBe(1400)
+      expect(lay({ ...band, repeat: 'y' })!.period).toBe(1400)
+      const pieces = lay({ pieces: { assets: ['band'], every: 150, lift: [0, 0] }, drift: 0.1 })!
+      expect(pieces.period).toBe(1000)
+      // no period: a colour, a picture covering the frame, a layer that does not drift
+      expect(lay({ colors: ['#123456'], drift: 0.1 })!.period).toBeUndefined()
+      expect(lay({ asset: 'band', repeat: 'none', drift: 0.1 })!.period).toBeUndefined()
+      expect(lay({ ...band, drift: 0 })!.period).toBeUndefined()
+      // only the Fixed camera drifts its layers
+      const model = { kind: 'model', layers: [band], assets: { band: BAND } }
+      expect(standingLayers(model, frame)[0]!.period).toBeUndefined()
+    })
+
+    /** where the layer's pictures stand in the frame at `seconds`, those in view, left to right */
+    const inView = (layer: FlyThroughBackLayer, seconds: number) => {
+      const placed = lay(layer)!
+      const offset = driftMatrix(layer, seconds, frame, placed.period)[4]
+      return placed.pieces
+        .map((p) => ({ x: p.x + offset, w: p.w, flip: !!p.flip }))
+        .filter((p) => p.x + p.w > 0 && p.x < frame.width)
+        .sort((a, b) => a.x - b.x)
+    }
+
+    it('stays continuous and bounded over hours of show time', () => {
+      const tiled: FlyThroughBackLayer[] = [band, { ...band, mirror: true }]
+      const others: FlyThroughBackLayer[] = [
+        { ...band, repeat: 'none' },
+        { ...band, drift: -0.013, repeat: 'none' },
+        { pieces: { assets: ['band'], every: 150, lift: [0, 0] }, drift: 0.07 },
+      ]
+      const step = 1 / 16
+      // 1000 steps from the start, from four hours and from twelve, each across several wraps
+      const times = [0, 4 * 3600, 12 * 3600 + 1 / 7].flatMap((from) =>
+        Array.from({ length: 1000 }, (_, i) => from + i * step),
+      )
+      for (const layer of [...tiled, ...others]) {
+        const period = lay(layer)!.period!
+        const moved = layer.drift! * frame.width * step
+        for (const seconds of times) {
+          const offset = driftMatrix(layer, seconds, frame, period)[4]
+          // bounded: within one period, however long the show has run
+          expect(offset).toBeLessThanOrEqual(0)
+          expect(offset).toBeGreaterThan(-period)
+          // continuous: every picture still in view a step later stands where it stood, less
+          // the distance moved; across the wrap, the same picture a period on, so it looks the same
+          const now = inView(layer, seconds)
+          const later = inView(layer, seconds + step)
+          for (const p of now) {
+            const x = p.x - moved
+            if (x + p.w <= 0 || x >= frame.width) continue
+            expect(later.some((q) => Math.abs(q.x - x) < 1e-6 && q.flip === p.flip)).toBe(true)
+          }
+          // a tiled layer has no edge in view
+          if (tiled.includes(layer)) {
+            let reach = 0
+            for (const p of now) {
+              expect(p.x).toBeLessThanOrEqual(reach + 1e-6)
+              reach = Math.max(reach, p.x + p.w)
+            }
+            expect(reach).toBeGreaterThanOrEqual(frame.width)
+          }
+        }
+      }
+    })
+
+    it('shows the same picture after a whole period, hours on', () => {
+      const placed = lay(band)!
+      const lap = placed.period! / (band.drift! * frame.width)
+      for (const hours of [0, 1, 7, 24]) {
+        const t = hours * 3600 + 5.25
+        const a = inView(band, t)
+        const b = inView(band, t + lap)
+        expect(b.map((p) => p.x)).toEqual(a.map((p) => expect.closeTo(p.x, 6)))
+      }
+    })
   })
 })
 

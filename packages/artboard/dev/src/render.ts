@@ -162,15 +162,26 @@ window.__renderFlyThrough = async (t, driver, pageIndex = 0) => {
     const { scrollT } = await import('../../src/fly-through/driver')
     const height = pageHeight(doc, page)
     const max = Math.max(0, height - t.height)
-    const tops = shot.stops.map((s) =>
-      Math.min(max, page.elements.find((el) => el.id === s.id)?.y ?? 0),
-    )
+    const sections = shot.stops.map((s) => page.elements.find((el) => el.id === s.id))
+    const tops = sections.map((el) => Math.min(max, el?.y ?? 0))
+    // a road's sections are its boards, as the website runtime lays them out (fly-through.md, 2.5);
+    // with normal transitions or on a 2D canvas they are not (14.4, 14.5)
+    const boards = shot.flyThrough.kind === 'road' && !shot.flyThrough.slides
+    const { boardTransform, restEnds } = await import('../../src/fly-through/site/boards')
+    const ends = boards
+      ? restEnds(
+          tops,
+          sections.map((el) => el?.height ?? 0),
+          t.height,
+          max,
+        )
+      : tops
     // the scroll whose t is the driver (scrollT eases within a segment): bisection
     let lo = 0
     let hi = max
     for (let i = 0; i < 40; i++) {
       const mid = (lo + hi) / 2
-      if (scrollT(track, mid, tops) < driver) lo = mid
+      if (scrollT(track, mid, tops, ends) < driver) lo = mid
       else hi = mid
     }
     const content = document.createElement('div')
@@ -184,6 +195,24 @@ window.__renderFlyThrough = async (t, driver, pageIndex = 0) => {
         height,
       },
     })
+    flushSync()
+    if (boards) {
+      const shots = kind.planes(track, driver)
+      for (const [i, el] of sections.entries()) {
+        const node = el && content.querySelector<HTMLElement>(`[data-el-id="${CSS.escape(el.id)}"]`)
+        if (!node) continue
+        const plane = shots.find((p) => p.index === i)
+        if (!plane) {
+          node.style.visibility = 'hidden'
+          continue
+        }
+        const box = { top: el.y, left: 0, height: el.height, scale: 1 }
+        node.style.transformOrigin = '0 0'
+        node.style.transform = boardTransform(box, tops[i]!, ends[i]!, hi, size, plane.transform)
+        node.style.opacity = String(plane.opacity)
+        node.style.zIndex = String(plane.z)
+      }
+    }
   } else
     rendered = mount(FlyThroughPlanes, {
       target: frame,

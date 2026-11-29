@@ -18,6 +18,7 @@ import { slidesOf } from './slides'
 import { pageShot } from './shot'
 import { withStill } from './still'
 import { flyThroughTrack, type Track } from './track'
+import { drawnLayers } from './layers/fit'
 
 /** the PowerPoint transition each kind's move maps to (a space's flight is not mapped: a fade) */
 const TRANSITION = {
@@ -36,7 +37,7 @@ const TRANSITION = {
 export function flyThroughPptxLosses(flyThrough: FlyThrough): MessageKey[] {
   const own = kindLosses(flyThrough)
   // the background layers are flattened into each slide's background (12.6)
-  const moving = flyThrough.layers?.some((l) => (l.depth ?? 0) > 0)
+  const moving = drawnLayers(flyThrough)?.some((l) => (l.depth ?? 0) > 0)
   const layers = 'the parallax layers|fly-through pptx loss' as const
   if (moving && flyThrough.kind !== 'model' && !own.includes(layers)) own.push(layers)
   if (slidesOf(flyThrough) === 'canvas')

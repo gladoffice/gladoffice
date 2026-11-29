@@ -6,11 +6,12 @@ import { readGlad as readInline, writeGlad as writeInline, type GladMediaCache }
 import type { GladReadNotes } from './glad-files'
 import type { GladJob, GladReadReply, GladReply } from './glad-jobs'
 import { gladDocumentForWorker, gladDocumentFromWorker } from './glad-unknown'
+import { canUseGladWorker, createGladWorker } from './glad-worker'
 
 export { embedGladFonts, gladEntries, gladJsonEntries, readGladEntries } from './glad-codec'
 export type { GladMediaCache } from './glad-codec'
 
-const canUseWorker = () => typeof Worker !== 'undefined' && typeof document !== 'undefined'
+const GLAD_OFF_THREAD_MIN_BYTES = 2 * 1024 * 1024
 
 const cacheIds = new WeakMap<GladMediaCache, number>()
 let lastCacheId = 0
@@ -25,7 +26,7 @@ function idOf(cache: GladMediaCache) {
 // Keep caller-side notes and caches available if the worker fails to load.
 const fallbacks = new WeakMap<GladJob, () => Promise<GladReply>>()
 const worker = createTimedWorker<GladJob, GladReply>({
-  create: () => new Worker(new URL('./glad.worker.ts', import.meta.url), { type: 'module' }),
+  create: createGladWorker,
   inline: (request) => fallbacks.get(request)!(),
 })
 
@@ -39,7 +40,7 @@ export async function writeGlad(
   doc: ArtboardDocument,
   cache?: GladMediaCache,
 ): Promise<Uint8Array> {
-  if (!canUseWorker()) return writeInline(doc, cache)
+  if (!canUseGladWorker()) return writeInline(doc, cache)
   const wire = gladDocumentForWorker(doc)
   return run({ op: 'write', doc: wire, cacheId: cache && idOf(cache) }, () =>
     writeInline(gladDocumentFromWorker(wire), cache),
@@ -52,7 +53,8 @@ export async function readGlad(
   notes?: GladReadNotes,
   prepare?: (entries: PackageFiles) => void,
 ): Promise<ArtboardDocument> {
-  if (prepare || !canUseWorker()) return readInline(bytes, notes, prepare)
+  if (bytes.byteLength < GLAD_OFF_THREAD_MIN_BYTES || prepare || !canUseGladWorker())
+    return readInline(bytes, notes, prepare)
   const requested = notes && {
     newer: notes.newer,
     ignored: notes.ignored && [],

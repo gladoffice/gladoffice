@@ -716,6 +716,18 @@ export function computeSectionedSlicesF2(
     const spaceAfterPx = block.spaceAfterPx ?? 0
 
     const placeParagraph = () => {
+      // The first of consecutive empty paragraphs needs its full box above the notes.
+      if (
+        pageNoteSepPx > 0 &&
+        block.emptyPara &&
+        blocks[bi + 1]?.emptyPara &&
+        !hasLines &&
+        !colEmpty() &&
+        block.height <= freshColH() &&
+        !fits(block.height)
+      ) {
+        advance(block.top, curSection)
+      }
       const view = colView(block)
       _placeParaBlock(
         view.block,
@@ -821,7 +833,8 @@ export function computeSectionedSlicesF2(
           anchorNeedH = anchorBlock.spaceBeforePx ?? 0
           for (let li = 0; li < need; li++) anchorNeedH += aLines[li].height
         } else {
-          anchorNeedH = anchorBlock.height // no line data yet (first pass): conservative
+          // Single-line anchors have no line cuts. Their space after can spill.
+          anchorNeedH = anchorBlock.height - (anchorBlock.spaceAfterPx ?? 0)
         }
       }
       const chainPlusAnchorH = chainH + anchorNeedH

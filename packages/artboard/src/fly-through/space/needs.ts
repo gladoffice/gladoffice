@@ -4,6 +4,7 @@
 // not (`fly-through-space.js`). Tiny and pure: the exports read it without loading the kind.
 import type { SpaceFlyThrough, FlyThrough, FlyThroughKind } from '../../types-fly-through'
 import { slidesOf } from '../slides'
+import { drawnLayers } from '../layers/fit'
 
 /** a runtime's name: `js/fly-through-<name>.js`; `layers` runs before a kind's (12.6) */
 export type FlyThroughRuntime = FlyThroughKind | 'space-3d' | 'layers'
@@ -25,7 +26,7 @@ export function flyThroughRuntimes(flyThrough: FlyThrough): FlyThroughRuntime[] 
  * a kind that takes their code from the hook (the platformer carries its own, 12.3)
  */
 export const needsLayersRuntime = (flyThrough: FlyThrough) =>
-  !!flyThrough.layers?.length && flyThrough.kind !== 'strip'
+  !!drawnLayers(flyThrough)?.length && flyThrough.kind !== 'strip'
 
 /** whether a space draws anything with WebGL */
 export function spaceNeedsGl(flyThrough: SpaceFlyThrough): boolean {

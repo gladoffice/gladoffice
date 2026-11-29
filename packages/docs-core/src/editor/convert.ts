@@ -19,7 +19,12 @@ export {
   pmTableToModel,
 } from './convert/pm-table-model'
 export { runsToInline } from './convert/to-pm-inline'
-export { normalizeZoteroFieldParts, altChunkGroups, pmDocToSavePlan } from './convert/save-plan'
+export {
+  normalizeZoteroFieldParts,
+  altChunkGroups,
+  pmDocToSavePlan,
+  pmDocToSavePlanInSteps,
+} from './convert/save-plan'
 export type { SavePlan, ElementRanges } from './convert/save-plan'
 export { textboxParaSignature } from './convert/save-patches'
 export { pmNodeToGeneratedBlock, inlineToRuns } from './convert/generated-blocks'

@@ -471,32 +471,13 @@ const BOARD_HALF_H = 540
 const CHECKS = 12
 
 /**
- * The two posts under a billboard, from its bottom edge to the ground, and the board's face
- * (`face`): seen from afar it is a screen on its gantry; it fades as the camera comes to rest
- * before it, so the slide at its stop shows the landscape behind it
+ * The two posts under a billboard, from its bottom edge to the ground; the board is the slide
+ * or section itself, so nothing is drawn where it stands (no screen: an empty dark box where
+ * the content is not laid out, owner report 2026-11-29)
  */
-export function drawPosts(v: View, b: Board, color: string, face?: string): void {
+export function drawPosts(v: View, b: Board, color: string): void {
   const g = groundAt(v, b.z)
   const bottom = b.y - BOARD_HALF_H
-  const middle = project(v, b.x, b.y, b.z)
-  if (face && middle) {
-    const rest = (BOARD_HALF_H * v.f) / (v.h / 2)
-    const alpha = Math.min(1, Math.max(0, (middle[2] - rest * 1.3) / (rest * 1.5)))
-    if (alpha > 0) {
-      v.ctx.globalAlpha = alpha
-      quad(
-        v,
-        [
-          [b.x - BOARD_HALF, b.y - BOARD_HALF_H, b.z - 2],
-          [b.x + BOARD_HALF, b.y - BOARD_HALF_H, b.z - 2],
-          [b.x + BOARD_HALF, b.y + BOARD_HALF_H, b.z - 2],
-          [b.x - BOARD_HALF, b.y + BOARD_HALF_H, b.z - 2],
-        ],
-        face,
-      )
-      v.ctx.globalAlpha = 1
-    }
-  }
   if (bottom <= g) return
   for (const side of [-1, 1]) {
     const x = b.x + side * (BOARD_HALF - 90)

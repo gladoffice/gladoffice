@@ -67,7 +67,7 @@ const paragraph = (text: string) => ({
   content: [{ type: 'text', text }],
 })
 
-async function fixture(count: number) {
+async function fixture(count: number, blockHeight = 500) {
   const scroller = document.body.appendChild(document.createElement('div'))
   scroller.className = 'editor-scroll'
   const wrap = scroller.appendChild(document.createElement('div'))
@@ -85,14 +85,14 @@ async function fixture(count: number) {
   const rect = (top: number, height: number) => new DOMRect(0, top, 624, height)
   vi.spyOn(scroller, 'getBoundingClientRect').mockImplementation(() => rect(0, 500))
   vi.spyOn(pm, 'getBoundingClientRect').mockImplementation(() =>
-    rect(0, pm.children.length * 500 + 192),
+    rect(0, pm.children.length * blockHeight + 192),
   )
   const onMeasure = vi.fn()
   const measureSingleFlow = <T>(element: HTMLElement, fn: () => T): T => {
     onMeasure()
     for (const [index, child] of [...element.children].entries()) {
       if (child instanceof HTMLElement && child.tagName === 'P') {
-        child.getBoundingClientRect = () => rect(96 + index * 500, 500)
+        child.getBoundingClientRect = () => rect(96 + index * blockHeight, blockHeight)
       }
     }
     return fn()
@@ -249,6 +249,80 @@ it('Docs pagination measures the whole document as soon as a streamed open settl
   expect(isPhasedContentPending(editor.view)).toBe(false)
   await vi.advanceTimersByTimeAsync(0)
   expect(own.context.pageLayoutRef.current?.blocks).toHaveLength(200)
+})
+
+it.each([
+  ['Docs paginates a growing tail when its mounted prefix doubles and when it finishes', false],
+  ['Docs defers width follow-ups while the document tail is still streaming', true],
+])('%s', async (_name, mixedWidths) => {
+  const { context, editor } = await fixture(1, 24)
+  if (mixedWidths) {
+    const section = {
+      startType: 'nextPage' as const,
+      titlePg: false,
+      sectPrXml: '',
+      headerRefs: {},
+      footerRefs: {},
+    }
+    context.sections = [
+      { ...section, firstBlockIndex: 0, lastBlockIndex: 55, settings: DEFAULT_SECTION },
+      {
+        ...section,
+        firstBlockIndex: 56,
+        lastBlockIndex: 199,
+        settings: { ...DEFAULT_SECTION, marginLeft: DEFAULT_SECTION.marginLeft + 720 },
+      },
+    ]
+  }
+  disposals.push(mountPagination(context))
+  const queued: (() => void)[] = []
+  let clock = 0
+  setContentPhased(
+    {
+      owner: editor.view,
+      setContent: (doc) => editor.commands.setContent(doc as never),
+      appendNodes: (nodes) => appendStreamedNodes(editor, nodes),
+      isDestroyed: () => editor.isDestroyed,
+      resetHistory: () => {},
+      setLoading: () => {},
+      getDirty: () => false,
+      setDirty: () => {},
+    },
+    {
+      type: 'doc',
+      content: Array.from({ length: 200 }, (_, i) => ({
+        ...paragraph(`Page ${i + 1}`),
+        attrs: { docxIndex: i },
+      })),
+    },
+    (cb) => queued.push(cb),
+    () => (clock += 1000),
+  )
+  const advanceTail = (count: number) => {
+    while (editor.state.doc.childCount < count) queued.shift()!()
+  }
+  advanceTail(72)
+  await vi.advanceTimersByTimeAsync(301)
+  expect(context.pageLayoutRef.current?.blocks).toHaveLength(72)
+  if (mixedWidths) {
+    const first = editor.view.dom.querySelector<HTMLElement>('[data-idx="0"]')
+    const second = editor.view.dom.querySelector<HTMLElement>('[data-idx="56"]')
+    const wide = parseFloat(first?.style.getPropertyValue('--doc-content-w') ?? '')
+    const narrow = parseFloat(second?.style.getPropertyValue('--doc-content-w') ?? '')
+    expect(wide - narrow).toBe(48)
+  }
+
+  advanceTail(80)
+  await vi.advanceTimersByTimeAsync(2000)
+  expect(context.pageLayoutRef.current?.blocks).toHaveLength(72)
+
+  advanceTail(144)
+  await vi.advanceTimersByTimeAsync(2000)
+  expect(context.pageLayoutRef.current?.blocks).toHaveLength(144)
+
+  advanceTail(200)
+  expect(context.pageLayoutRef.current?.blocks).toHaveLength(200)
+  expect(editor.getText()).toContain('Page 200')
 })
 
 it('Docs Svelte pagination shares canvas layout and releases it on disposal', async () => {

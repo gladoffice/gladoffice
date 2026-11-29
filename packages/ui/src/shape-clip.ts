@@ -2,7 +2,9 @@
 // Modified by GladOffice. Moved from the former packages/ui/src/shape-gallery.tsx so
 // React-free code (packages/docs-core) can import it.
 import { isPillPreset, presetPath, presetPolygon } from '@gladoffice/pptx-render/preset-geometry'
-import { round2 } from './shape-paths'
+// By its subpath name, not './shape-paths': packages/docs-core imports this module, and its
+// boundary test accepts only an allowed subpath that imports no relative file.
+import { round2 } from '@gladoffice/ui/shape-paths'
 
 /**
  * CSS clip for rendering a filled prstGeom shape as a plain DOM box (docs

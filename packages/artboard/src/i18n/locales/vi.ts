@@ -3106,6 +3106,7 @@ export default {
   'Pictures|look group': 'Hình ảnh',
   'Inspired by|look group': 'Nguồn cảm hứng',
   'Memes & jokes|look group': 'Meme và trò đùa',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'Bài viết',
@@ -3326,6 +3327,7 @@ export default {
   'Swimming pool|platformer theme': 'Bể bơi trong nhà',
   'Gymnasium|platformer theme': 'Nhà thi đấu',
   'Beach|platformer theme': 'Bãi biển',
+  'Open-water surf|platformer theme': 'Open-water surf',
   'Forest ice track|road scenery': 'Đường trượt băng trong rừng',
   'Alpine ice track|road scenery': 'Đường trượt băng vùng núi',
   'Floodlit ice track|road scenery': 'Đường trượt băng dưới đèn',
@@ -3337,6 +3339,8 @@ export default {
   'Swimming pool|layer preset': 'Bể bơi trong nhà',
   'Gymnasium|layer preset': 'Nhà thi đấu',
   'Beach|layer preset': 'Bãi biển',
+  'Open-water surf|layer preset': 'Open-water surf',
+  'Lunar surface|layer preset': 'Lunar surface',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Thành phố',
   'Country or region|globe place type': 'Quốc gia hoặc khu vực',

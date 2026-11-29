@@ -126,6 +126,7 @@ export function summarize(results) {
   return {
     overall: {
       ...groupStats(results),
+      fontHinting: tally(results.map((r) => r.fontHinting ?? 'unrecorded')),
       pageCounts: pageCounts(results),
       wordPageCounts: wordPageCounts(results),
       deletionsHidden: results.filter((r) => r.loDeletionsHidden).length,
@@ -188,8 +189,13 @@ const groupTable = (title, groups) =>
 /** summary.md: the tables, lowest score first. */
 export function summaryMarkdown(summary, worst) {
   const o = summary.overall
+  const fontHinting = Object.entries(o.fontHinting)
+    .map(([mode, count]) => `${mode} (${count})`)
+    .join(', ')
   return [
     '# Docs fidelity summary',
+    '',
+    `Chromium font hinting: ${fontHinting || 'no results'}.`,
     '',
     `Files ${o.files}, scored ${o.scored}, failed ${o.failed}, layout not settled ${o.unsettled}. Score ${num(o.scoreMean)} mean, ${num(o.scoreMedian)} median, ${num(o.scoreP10)} p10 (mean layout score over the pages; a page one side lacks counts 0).`,
     '',

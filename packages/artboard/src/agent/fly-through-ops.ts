@@ -51,6 +51,7 @@ import { layerDepth } from '../fly-through/layers/depth'
 import { applyPreset, setLayers } from '../fly-through/layers/edit'
 import { LAYER_PRESETS, layerAssetIds } from '../fly-through/layers/presets'
 import { cleanLayers } from '../fly-through/layers/sanitize'
+import { misfitLayers } from '../fly-through/layers/fit'
 import type { ReadAsset } from '../fly-through/strip/choose'
 import { elementProblem } from '../export/glad-strict'
 import { FLY_THROUGH_KIND_NAMES } from '../fly-through/names'
@@ -216,7 +217,7 @@ const FLY_THROUGH_OP_SCHEMAS = {
       ),
       ...canvasFields,
       layers: nullable(z.array(z.record(z.string(), z.unknown()))).describe(
-        'replace the background layers, back to front (up to 12); null removes them. Give each layer one of src (PNG, JPEG or WebP data URL), asset (an SVG id already in the fly-through), colors (one colour or a gradient) or pieces ({assets, every, height?, lift}), with depth (0–2), repeat and align as needed.',
+        'replace the background layers, back to front (up to 12); null removes them. Give each layer one of src (PNG, JPEG or WebP data URL), asset (an SVG id already in the fly-through), colors (one colour or a gradient) or pieces ({assets, every, height?, lift}), with depth (0–2), repeat and align as needed. A road takes sky layers only (depth 0: colors, or a picture with align top whose height minus lift is at most 0.5); a model takes any layer at depth 0 without pieces.',
       ),
       preset: z
         .enum(PRESET_IDS)
@@ -582,6 +583,14 @@ function applyFlyThroughOp(
     } else if (op.layers !== undefined) {
       setLayers(next, cleanLayers(op.layers, next.assets) ?? null)
     }
+    // a road takes sky layers only, a 3D object standing ones (12.1)
+    const misfit = op.preset || op.layers ? misfitLayers(next) : []
+    if (misfit.length)
+      throw new OpError(
+        next.kind === 'road'
+          ? `layers: a road takes sky layers only (depth 0: a gradient, or a picture with align "top" whose height minus lift is at most 0.5); layer ${misfit[0]! + 1} is not one`
+          : `layers: a model takes standing layers only (depth 0, a gradient or a picture, no pieces); layer ${misfit[0]! + 1} is not one`,
+      )
     setFlyThrough(doc, next, target)
     if (op.slides !== undefined) setFlyThroughSlides(doc, op.slides ?? 'scene', target)
     return { op: op.op }
@@ -869,7 +878,9 @@ Kinds: ${KINDS.map((k) => `${k} (${FLY_THROUGH_KIND_NAMES[k].split('|')[0]})`).j
 Recipes:
 - Platformer: setFlyThrough {kind:"strip", theme:"meadow"}; per slide setFlyThroughStop {stop, gap: 2400} for a longer walk; addFlyThroughItem {stop, dx: 600, role:"coin", y: 160} and {role:"block", dx: 900}; the hero jumps every block, hazard and gap on its own. Keep the slide's text off the lower fifth (the ground and the hero).
 - For sports platformers use track for athletics, street for skateboarding, dirt-track for BMX, snow-town for nordic combined, ski-slope for freestyle, ski-jump for jumping, snow-forest for biathlon and alpine for ski mountaineering. Set preset:"platformer-<theme>" with the theme to copy its background SVGs.
-- Use pool for swimming and diving, gym for gymnastics and basketball, and beach for beach volleyball and surfing. The matching landscape presets are swimming-pool, gymnasium and beach.
+- Use surf-sea for a rider on open-water waves; open-water-surf is the matching landscape preset.
+- Use pool for swimming in the water, gym for gymnastics and basketball, and beach for beach volleyball. Their landscape presets are swimming-pool, gymnasium and beach.
+- Use the lunar landscape preset for a Moon background with the Earth above it.
 - 3D object: setFlyThrough {kind:"model", src:"data:model/gltf-binary;base64,…"}; per slide setFlyThroughStop {stop, pose:{x, y, size, rx, ry, rz}, motion:"spin"}; a stop without a pose keeps the previous one. Leave room for the object beside the text.
 - Depth road: setFlyThrough {kind:"road", theme:"neon"}; use theme:"snow" with foreground:"skis" for skiing or theme:"circuit" with foreground:"car" for racing. Per slide setFlyThroughStop {stop, bend: -0.4, rise: 300} to curve and raise the road, gap for a longer flight. Each slide flies in as a billboard on the road.
 - For sled sports use ice-forest for wooded luge, ice-alpine for mountain bobsleigh or skeleton, and ice-night for a floodlit run; ice-oval is for speed skating.
@@ -881,7 +892,7 @@ Recipes:
 - In the scene: setFlyThrough {kind, slides:"scene"} uses the world's own slide layout.
 - On a 2D canvas: setFlyThrough {kind, slides:"canvas"} puts canvas boards and decorations over the world.
 - Normal transitions: setFlyThrough {kind, slides:"flat"} plays the slides' own transitions over the moving world.
-In setFlyThrough, use layers:[...] to replace the background layers or preset:"snow-mountains" to fill them from a landscape or platformer preset.
+In setFlyThrough, use layers:[...] to replace the background layers or preset:"snow-mountains" to fill them from a landscape or platformer preset. A road takes sky layers only (a gradient, or a picture with align "top" in the upper half, depth 0) and a model layers at depth 0 only: no landscape preset there.
 On a website give page (the page whose sections are the stops). design read shows the fly-through's kind, theme or environment, objects, and stops with their items, boards or views.`
 
 const TOPICS: GuideTopic[] = [

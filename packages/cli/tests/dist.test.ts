@@ -80,6 +80,23 @@ describe('the built package', () => {
     for (const file of files) expect(packed).toContain(`dist/skills/${file}`)
   }, 120_000)
 
+  it('the bundle carries the website runtimes its HTML export writes, as scripts', () => {
+    // docs/spec/fly-through.md, 5: the CLI answers the export page's runtime addresses from here
+    const runtimes = join(dist, 'site-runtimes')
+    const names = readdirSync(runtimes).sort()
+    expect(names).toEqual(
+      ['canvas', 'fixed', 'layers', 'model', 'road', 'space-3d', 'space', 'strip', 'viewer'].map(
+        (name) => `${name}.js`,
+      ),
+    )
+    for (const name of names) {
+      const text = readFileSync(join(runtimes, name), 'utf8')
+      expect(text.slice(0, 15), name).not.toMatch(/^<!doctype/i)
+      // the smallest is 15 KB; the export page the browser would answer for a missing file is 62 bytes
+      expect(text.length, name).toBeGreaterThan(10_000)
+    }
+  })
+
   it("the bundle carries onnxruntime's WebAssembly runtime beside its chunks", () => {
     const require = createRequire(join(tts, 'package.json'))
     for (const name of ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']) {

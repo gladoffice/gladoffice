@@ -45,6 +45,8 @@ function fakeContext(canvas: HTMLCanvasElement) {
       const g = { first: '', addColorStop: (_at: number, c: string) => void (g.first ||= c) }
       return g
     },
+    // a landscape's clouds and lights
+    createRadialGradient: () => ({ first: 'glow', addColorStop: () => {} }),
   }
   return new Proxy(own, {
     get: (t, key) => (key in t ? t[key as string] : key === 'fillStyle' ? fill : () => {}),
@@ -83,6 +85,22 @@ describe('a space engine still under a backdrop layer', () => {
     const png = JSON.parse(await road.still(flyThrough, track, 0.5, FRAME)) as string[]
     expect(png[0]).toBe('#8ec9ee')
     expect(png).toContain('light')
+  })
+
+  it('a road still draws a sky layer under its scenery and leaves out a ground layer', async () => {
+    const ground: FlyThroughBackLayer = { colors: ['#00ff00'], depth: 0.5 }
+    const flyThrough: RoadFlyThrough = { kind: 'road', theme: 'sunset', layers: [SKY, ground] }
+    const track = flyThroughTrack(flyThrough, refs, FRAME)
+    const png = JSON.parse(await road.still(flyThrough, track, 0.5, FRAME)) as string[]
+    expect(png[0]).toBe('#8ec9ee')
+    expect(png).toContain('light')
+    expect(png).not.toContain('#00ff00')
+    // a landscape's own sky gives way to the sky layer; its ground stays
+    const circuit: RoadFlyThrough = { kind: 'road', theme: 'circuit', layers: [SKY] }
+    const lap = flyThroughTrack(circuit, refs, FRAME)
+    const shot = JSON.parse(await road.still(circuit, lap, 0.5, FRAME)) as string[]
+    expect(shot[0]).toBe('#8ec9ee')
+    expect(shot).not.toContain('#2f7bd6')
   })
 
   it('a space still keeps its backdrop under the light field', async () => {

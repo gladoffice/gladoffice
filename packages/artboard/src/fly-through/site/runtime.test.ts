@@ -6,6 +6,7 @@ import { kind as road } from '../road/index'
 import * as props from '../road/landscape-props'
 import { placeholderKind } from '../placeholder'
 import { runDeck, runSite, spreadTops, type SlideEventDetail, type FlyThroughData } from './runtime'
+import { siteBoards } from './boards'
 
 describe('the fly-through runtime of an exported deck', () => {
   it('a slide change plays the move, lays the slides out by the planes and holds the builds until it arrives', async () => {
@@ -304,5 +305,61 @@ describe('the fly-through runtime of an exported website', () => {
     // stop the frame loop, so no frame runs after this file's window is gone
     window.requestAnimationFrame = (() => 0) as never
     for (const id of frames) clearTimeout(id)
+  })
+
+  it('a road website lays its sections out by the planes, held in the viewport, and hides the others', async () => {
+    const page = (inFlow: boolean) => {
+      document.body.innerHTML =
+        '<div class="gladoffice-fly-through-backdrop"><img src="still-1.png"></div>' +
+        '<section data-el-id="a" style="opacity:1"></section><section data-el-id="b"></section>'
+      window.matchMedia = (() => ({ matches: false })) as never
+      Object.defineProperty(window, 'innerWidth', { value: 1440, configurable: true })
+      globalThis.CSS ??= { escape: (v: string) => v, supports: () => false } as never
+      window.requestAnimationFrame = ((step: FrameRequestCallback) =>
+        setTimeout(() => step(0), 16)) as never
+      const data: FlyThroughData = {
+        host: 'site',
+        flyThrough: {
+          kind: 'road',
+          theme: 'neon',
+          stops: {},
+          ...(inFlow ? { slides: 'flat' } : {}),
+        },
+        stops: [{ id: 'a' }, { id: 'b' }],
+        width: 1440,
+        height: 900,
+      }
+      const mount = () => ({
+        ready: Promise.resolve(),
+        draw() {},
+        resize() {},
+        update() {},
+        destroy() {},
+      })
+      const planes = () => [{ index: 1, transform: 'translateZ(-10px)', opacity: 0.5, z: 1 }]
+      runSite(
+        { ...placeholderKind, mount, planes },
+        data,
+        document,
+        undefined,
+        document,
+        siteBoards,
+      )
+      return [...document.querySelectorAll<HTMLElement>('section')]
+    }
+    const [a, b] = page(false)
+    await vi.waitFor(() => expect(a!.style.visibility).toBe('hidden'))
+    // the section in the planes carries its plane, held in the viewport; the other is hidden
+    expect(b!.style.transform).toContain('translateZ(-10px)')
+    expect(b!.style.opacity).toBe('0.5')
+    expect(b!.style.zIndex).toBe('1')
+    expect(b!.style.visibility).toBe('')
+    expect(a!.style.visibility).toBe('hidden')
+    // temporary: a road that keeps its sections in flow lays nothing out (Brakefield, 2.5)
+    const [a2, b2] = page(true)
+    await new Promise((r) => setTimeout(r, 50))
+    expect(b2!.style.transform).toBe('')
+    expect(a2!.style.visibility).toBe('')
+    window.requestAnimationFrame = (() => 0) as never
   })
 })
