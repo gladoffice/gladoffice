@@ -1940,6 +1940,14 @@ the picture site`, `a picture's name gives its picture site`).
     imports so the site build can load it). They describe the fields of the reader's minor: a field
     a newer minor added is rejected by the schema and still opens, read-only
     (docs/spec/gladdoc.md, one forward-compatibility rule).
+  - **The `.gladmusic` JSON Schema** of the envelope: `schema/gladmusic.json` and
+    `schema/gladmusic-2.0.json` (`application/schema+json`, JSON Schema 2020-12), made by
+    `gladmusicSchema()` (`packages/music-core/src/file-schema.ts`) and kept as data in
+    `file-schema.json` (`bun run gen:gladmusic-schema`; a test keeps it current), which the build
+    publishes (the schema's code reaches packages Node cannot load with the Vite config; the
+    version constants are in `file-version.ts`, which has no imports, docs/spec/music/format-ops.md,
+    File format). The build configuration reaches no bare `@gladoffice/*` import through its
+    relative imports (`apps/web/tests/config-imports.test.ts`).
   - **JSON-LD** in the home page's head (`index.html` only; the app has one address for
     every language): a `WebApplication` with name, url, description,
     `applicationCategory: BusinessApplication`, `operatingSystem: "Any (web browser)"`, a

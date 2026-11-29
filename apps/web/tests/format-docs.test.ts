@@ -61,7 +61,10 @@ function packageOf(json: Record<string, string>, media: Record<string, Uint8Arra
   const kind = (JSON.parse(json['document.json']!) as { kind?: string }).kind
   const files: Zippable = { mimetype: [bytes(GLADOFFICE_MIME), { level: 0 }] }
   if (kind) files.kind = [bytes(kind), { level: 0 }]
-  const named = { ...Object.fromEntries(Object.entries(json).map(([n, t]) => [n, bytes(t)])), ...media }
+  const named = {
+    ...Object.fromEntries(Object.entries(json).map(([n, t]) => [n, bytes(t)])),
+    ...media,
+  }
   for (const name of Object.keys(named).sort()) files[name] = [named[name]!, { level: 6 }]
   return zipSync(files)
 }
@@ -203,7 +206,11 @@ describe('docs/format/glad.md', () => {
     /** a level's fields in the file: its own fields with GladOffice's in `app` */
     const inFile = (all: readonly string[], app: readonly string[], more: string[] = []) =>
       [...all.filter((field) => !app.includes(field)), 'app', ...more].sort()
-    expect(fields('### The document')).toEqual(inFile(DOC_FIELDS, APP_FIELDS.doc, ['minor']))
+    // `format` and `minor` name the file: the model has neither (docs/format/README.md, Versions
+    // and extensions: format + schema + minor in every format)
+    expect(fields('### The document')).toEqual(
+      inFile(DOC_FIELDS, APP_FIELDS.doc, ['format', 'minor']),
+    )
     expect(fields('### Pages')).toEqual(inFile(PAGE_FIELDS, APP_FIELDS.page))
     const lists = Object.values(ELEMENT_FIELDS)
     const shared = lists[0]!.filter((field) => lists.every((list) => list.includes(field)))

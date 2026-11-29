@@ -25,6 +25,7 @@
     "gen:conversions": "bun tools/gen-conversions.ts",
     "gen:glad-fields": "bun tools/gen-glad-fields.ts && prettier --write packages/artboard/src/export/glad-fields.ts",
     "gen:glad-schema": "bun tools/gen-glad-schema.ts && prettier --write packages/artboard/src/export/glad-schema.json",
+    "gen:gladmusic-schema": "bun tools/gen-gladmusic-schema.ts && prettier --write packages/music-core/src/file-schema.json",
     "check:core-env": "node tools/check-core-env.mjs",
     "check:file-size": "node tools/check-file-size.mjs",
     "check:english-comments": "node tools/check-english-comments.mjs",

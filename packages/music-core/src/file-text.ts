@@ -6,6 +6,7 @@
  * `writeMusicText` writes a score in the file's fixed order and layout.
  */
 import { readVersion } from '@gladoffice/gladformat/version'
+import { FILE_MINOR, FILE_SCHEMA } from './file-version'
 import {
   ARTICULATIONS,
   DYNAMICS,
@@ -30,10 +31,6 @@ import {
 } from './model'
 import { parseKey, pitchName } from './theory'
 
-/** The file's major version (format-ops.md, File format › Versions). */
-export const FILE_SCHEMA = 2
-/** The minor version this app writes and reads in full; a file's absent `minor` is 0. */
-export const FILE_MINOR = 0
 /** The synth version this app plays and writes (docs/format/gladmusic.md, `synth`). */
 export const SYNTH_VERSION = 1
 

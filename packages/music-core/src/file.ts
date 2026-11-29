@@ -4,14 +4,8 @@
  * the score `readMusicText` reads, and `serialize`, which writes with `writeMusicText`.
  */
 import { z } from 'zod'
-import {
-  BAR_KEY,
-  FILE_MINOR,
-  FILE_SCHEMA,
-  MusicFileError,
-  readMusicFileText,
-  writeMusicText,
-} from './file-text'
+import { BAR_KEY, MusicFileError, readMusicFileText, writeMusicText } from './file-text'
+import { FILE_MINOR, FILE_SCHEMA } from './file-version'
 import { sectionMixFields } from './section-mix'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 import {

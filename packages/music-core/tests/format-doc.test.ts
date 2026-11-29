@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { checkScore } from '../src/check'
 import { parseMusicFile, serializeText } from '../src/file'
-import { FILE_SCHEMA, readEvents, readPattern, writeEvents, writePattern } from '../src/file-text'
+import { readEvents, readPattern, writeEvents, writePattern } from '../src/file-text'
+import { FILE_SCHEMA } from '../src/file-version'
 import { ARTICULATIONS, DYNAMICS, MUSIC_MIME, ORNAMENTS, OTTAVAS } from '../src/model'
 
 const doc = readFileSync(new URL('../../../docs/format/gladmusic.md', import.meta.url), 'utf8')

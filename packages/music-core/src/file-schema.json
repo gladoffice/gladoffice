@@ -1,0 +1,442 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GladOffice music score (.gladmusic, schema 2)",
+  "description": "A .gladmusic file (https://gladoffice.com/agents.md): a song or score as UTF-8 JSON whose sections hold one object per bar, with each track's notes, the chord symbols and the accompaniment patterns as compact text strings. This schema checks the envelope of a file of minor version 0; the strings follow the grammar of docs/format/gladmusic.md.",
+  "type": "object",
+  "required": [
+    "format",
+    "schema",
+    "meta",
+    "global",
+    "seed",
+    "form",
+    "tracks",
+    "master",
+    "sections"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "gladmusic"
+    },
+    "schema": {
+      "const": 2
+    },
+    "minor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "synth": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "meta": {
+      "type": "object",
+      "required": ["title"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "composer": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "source": {
+          "type": "object",
+          "required": ["url", "license", "deviations"],
+          "additionalProperties": false,
+          "properties": {
+            "url": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "edition": {
+              "type": "string",
+              "maxLength": 400
+            },
+            "license": {
+              "enum": ["CC0", "public-domain"]
+            },
+            "deviations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["kind", "what"],
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": ["dropped", "approximated", "repaired", "differs", "corrected"]
+                  },
+                  "part": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "measure": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "what": {
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "explained": {
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                }
+              }
+            },
+            "others": {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "required": ["url", "license"],
+                "additionalProperties": false,
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "edition": {
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "license": {
+                    "enum": ["CC0", "public-domain"]
+                  }
+                }
+              }
+            },
+            "record": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        }
+      }
+    },
+    "global": {
+      "type": "object",
+      "required": ["bpm", "key", "timeSig"],
+      "additionalProperties": false,
+      "properties": {
+        "bpm": {
+          "type": "number"
+        },
+        "key": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "timeSig": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            {
+              "enum": [2, 4, 8]
+            }
+          ],
+          "items": false,
+          "minItems": 2
+        }
+      }
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "form": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,40}$"
+      }
+    },
+    "tracks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "kind", "instrument", "mix"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$",
+            "not": {
+              "const": "bar"
+            }
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "kind": {
+            "enum": ["notes", "auto"]
+          },
+          "role": {
+            "enum": ["pad", "arp", "bass", "drums"]
+          },
+          "pattern": {
+            "type": "string",
+            "description": "a pattern string (docs/format/gladmusic.md)"
+          },
+          "instrument": {
+            "type": "object",
+            "required": ["preset", "params"],
+            "additionalProperties": false,
+            "properties": {
+              "preset": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                "examples": [
+                  "epiano",
+                  "pluck",
+                  "pad",
+                  "bass",
+                  "kick",
+                  "snare",
+                  "hat",
+                  "organ",
+                  "bell",
+                  "squareLead",
+                  "stringPad",
+                  "harpsichord",
+                  "celesta",
+                  "musicBox",
+                  "vibraphone",
+                  "marimba",
+                  "xylophone",
+                  "glockenspiel",
+                  "nylonGuitar",
+                  "steelGuitar",
+                  "cleanGuitar",
+                  "distortionGuitar",
+                  "fingerBass",
+                  "slapBass",
+                  "harp",
+                  "banjo",
+                  "mandolin",
+                  "ukulele",
+                  "oud",
+                  "kora",
+                  "charango",
+                  "sitar",
+                  "koto",
+                  "guzheng",
+                  "pipa",
+                  "violin",
+                  "cello",
+                  "erhu",
+                  "fiddle",
+                  "flute",
+                  "dizi",
+                  "shakuhachi",
+                  "quena",
+                  "ney",
+                  "clarinet",
+                  "saxophone",
+                  "harmonica",
+                  "trumpet",
+                  "brassSection",
+                  "frenchHorn",
+                  "trombone",
+                  "tuba",
+                  "accordion",
+                  "bandoneon",
+                  "bagpipe",
+                  "sawLead",
+                  "supersaw",
+                  "sub808",
+                  "fmBass",
+                  "choir",
+                  "clap",
+                  "shaker",
+                  "tambourine",
+                  "toms",
+                  "kickDrum",
+                  "snareDrum",
+                  "crash",
+                  "ride",
+                  "hiHat",
+                  "cowbell",
+                  "woodblock",
+                  "triangle",
+                  "congas",
+                  "bongos",
+                  "djembe",
+                  "cajon",
+                  "tabla",
+                  "taiko",
+                  "timpani",
+                  "gong",
+                  "steelpan",
+                  "piano",
+                  "viola",
+                  "doubleBass",
+                  "stringSection"
+                ]
+              },
+              "params": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "mix": {
+            "type": "object",
+            "required": ["gainDb", "pan", "reverbSend", "mute", "solo"],
+            "additionalProperties": false,
+            "properties": {
+              "gainDb": {
+                "type": "number"
+              },
+              "pan": {
+                "type": "number"
+              },
+              "reverbSend": {
+                "type": "number"
+              },
+              "mute": {
+                "type": "boolean"
+              },
+              "solo": {
+                "type": "boolean"
+              }
+            }
+          },
+          "clef": {
+            "enum": ["treble", "bass", "alto", "tenor"]
+          },
+          "extensions": {
+            "type": "object",
+            "description": "another program's data, kept verbatim and never interpreted"
+          }
+        }
+      }
+    },
+    "master": {
+      "type": "object",
+      "required": ["reverb", "driveDb", "gainDb", "limiter"],
+      "additionalProperties": false,
+      "properties": {
+        "reverb": {
+          "type": "object",
+          "required": ["decay", "preDelayMs", "damping", "wet"],
+          "additionalProperties": false,
+          "properties": {
+            "decay": {
+              "type": "number"
+            },
+            "preDelayMs": {
+              "type": "number"
+            },
+            "damping": {
+              "type": "number"
+            },
+            "wet": {
+              "type": "number"
+            }
+          }
+        },
+        "driveDb": {
+          "type": "number"
+        },
+        "gainDb": {
+          "type": "number"
+        },
+        "limiter": {
+          "type": "boolean"
+        },
+        "compression": {
+          "type": "number"
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "bars"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "patterns": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "mix": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": [],
+              "additionalProperties": false,
+              "properties": {
+                "gainDb": {
+                  "type": "number",
+                  "minimum": -24,
+                  "maximum": 12
+                },
+                "mute": {
+                  "const": true
+                },
+                "cutTails": {
+                  "const": true
+                }
+              }
+            }
+          },
+          "cutTails": {
+            "const": true
+          },
+          "bars": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4096,
+            "items": {
+              "type": "object",
+              "description": "a bar: per track id the track's event or pattern string, and \"bar\", the bar string",
+              "propertyNames": {
+                "pattern": "^[A-Za-z0-9_-]{1,40}$"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "extensions": {
+            "type": "object",
+            "description": "another program's data, kept verbatim and never interpreted"
+          }
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "another program's data, kept verbatim and never interpreted"
+    }
+  }
+}

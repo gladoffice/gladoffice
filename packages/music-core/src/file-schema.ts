@@ -6,7 +6,8 @@
  * and pattern strings are checked by the grammar and the strict gate (`readMusicFile`).
  */
 import { MAX_BARS, MAX_FORM, MAX_SECTIONS, MAX_TRACKS } from './file'
-import { BAR_KEY, FILE_SCHEMA } from './file-text'
+import { BAR_KEY } from './file-text'
+import { FILE_SCHEMA } from './file-version'
 import { PRESET_NAMES, TRACK_CLEFS } from './model'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 
