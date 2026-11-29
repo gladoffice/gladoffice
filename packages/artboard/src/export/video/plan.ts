@@ -6,6 +6,7 @@
 import type { ArtboardDocument, Page } from '../../types'
 import { buildTimeline, groupEnd, pageContext, type Timeline } from '../../animation/timeline'
 import { playedTransition } from '../../animation/transition-frame'
+import { slidesOf } from '../../fly-through/slides'
 import { documentSeed } from '../../animation/random'
 import { VIDEO_MAX, isVideo, sceneLength } from '../../video/model'
 import {
@@ -97,6 +98,7 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
   const notes = new Set<string>()
   const pages: PlannedPage[] = []
   const flyThrough = videoFlyThrough(doc)
+  const flat = slidesOf(flyThrough?.flyThrough) === 'flat'
   let start = 0
   for (const index of settings.pages) {
     const page = doc.pages[index]
@@ -110,15 +112,7 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
     if (isVideo(doc) && duration <= 0) break
     const planned: PlannedPage = { index, start, duration, clicks, timeline }
     const tr = page.transition
-    if (flyThrough) {
-      // the fly-through's move is the transition; a slide's own is kept but not played
-      const stop = stopOf(flyThrough, page.id)
-      const before = pages.at(-1)?.stop
-      if (stop >= 0) planned.stop = stop
-      const move =
-        before === undefined ? undefined : flyThroughMove(flyThrough, before, stop, duration)
-      if (move) planned.move = move
-    } else if (pages.length && tr && tr.duration > 0) {
+    if ((!flyThrough || flat) && pages.length && tr && tr.duration > 0) {
       if (tr.effect === 'morph') notes.add('morph')
       planned.transition = {
         // the show's first run picks a random transition from the same seed
@@ -126,6 +120,19 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
         duration: Math.min(tr.duration, duration),
         ...(tr.params ? { params: tr.params } : {}),
       }
+    }
+    if (flyThrough) {
+      const stop = stopOf(flyThrough, page.id)
+      const before = pages.at(-1)?.stop
+      if (stop >= 0) planned.stop = stop
+      if (before !== undefined)
+        planned.move = flyThroughMove(
+          flyThrough,
+          before,
+          stop,
+          duration,
+          planned.transition?.duration,
+        )
     }
     pages.push(planned)
     start += duration
@@ -165,7 +172,11 @@ const LAST = 1e-3
  * to a frame before it (a dive's full cover, a step that lands as the scene ends); a page
  * that a transition follows runs on under it as before.
  */
-export function videoAt(plan: Pick<VideoPlan, 'pages'>, t: number, frame = 0): VideoMoment {
+export function videoAt(
+  plan: Pick<VideoPlan, 'pages' | 'flyThrough'>,
+  t: number,
+  frame = 0,
+): VideoMoment {
   let current = 0
   for (let i = 1; i < plan.pages.length; i++) if (plan.pages[i]!.start <= t) current = i
   const page = plan.pages[current]!
@@ -175,7 +186,8 @@ export function videoAt(plan: Pick<VideoPlan, 'pages'>, t: number, frame = 0): V
     const end = page.start + page.duration
     // where this page's frames stop: the next page's start, or the video's last frame
     const stop = next ? next.start : Math.max(1, Math.round(end / frame)) * frame
-    if (!next?.transition && !next?.move && t + frame >= stop - 1e-6)
+    const movesPages = next?.move && slidesOf(plan.flyThrough?.flyThrough) !== 'flat'
+    if (!next?.transition && !movesPages && t + frame >= stop - 1e-6)
       local = Math.max(local, page.duration - LAST)
   }
   const out: VideoMoment = { current, local }
@@ -196,11 +208,16 @@ export function videoAt(plan: Pick<VideoPlan, 'pages'>, t: number, frame = 0): V
  * The ms on page `i`'s clock of every frame that draws it (`videoAt`: as the current page,
  * or as the page before under a transition), in order
  */
-export function pageFrames(plan: Pick<VideoPlan, 'pages'>, i: number, fps: number): number[] {
+export function pageFrames(
+  plan: Pick<VideoPlan, 'pages' | 'flyThrough'>,
+  i: number,
+  fps: number,
+): number[] {
   const page = plan.pages[i]
   if (!page) return []
   const next = plan.pages[i + 1]
-  const end = page.start + page.duration + (next?.transition?.duration ?? next?.move?.duration ?? 0)
+  const move = slidesOf(plan.flyThrough?.flyThrough) === 'flat' ? undefined : next?.move
+  const end = page.start + page.duration + (next?.transition?.duration ?? move?.duration ?? 0)
   const out: number[] = []
   for (let n = Math.max(0, Math.floor((page.start * fps) / 1000)); ; n++) {
     const t = frameTime(n, fps)

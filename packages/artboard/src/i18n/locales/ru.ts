@@ -3304,6 +3304,7 @@ export default {
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
   Sections: 'Sections',
   'In the scene': 'In the scene',
+  'Scenes|fly-through placement': 'Scenes',
   'On a 2D canvas': 'On a 2D canvas',
   'Normal transitions': 'Normal transitions',
   'Slides on a 2D canvas': 'Slides on a 2D canvas',

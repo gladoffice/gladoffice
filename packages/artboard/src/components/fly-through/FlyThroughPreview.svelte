@@ -9,11 +9,12 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { fillToCss } from '../../utils/fills'
   import { pageHeight } from '../../utils/pages'
+  import { moveDuration } from '../../fly-through/driver'
+  import { isVideo, sceneLength } from '../../video/model'
   import { flyThroughOf } from '../../fly-through/edit'
   import type { PlaneShot } from '../../fly-through/kind'
   import { loadFlyThroughStack } from '../../fly-through/stack'
-  import { sceneFlyThrough, slidesOf } from '../../fly-through/slides'
-  import { resolveKind } from '../../export/html/kind'
+  import { slidesOf } from '../../fly-through/slides'
   import { revealAt, revealPage } from '../../fly-through/reveal'
   import { playFlyThroughMove } from '../../fly-through/play'
   import { flyThroughTrack, type Track } from '../../fly-through/track'
@@ -34,14 +35,14 @@
   const doc = untrack(() => editor.doc)
   const pageId = untrack(() => editor.page.id)
   const target = flyThroughTarget(doc, pageId)
-  const own = flyThroughOf(doc, target)
-  const flyThrough = own && resolveKind(doc) === 'video' ? sceneFlyThrough(own) : own
+  const flyThrough = flyThroughOf(doc, target)
   const slides = slidesOf(flyThrough)
   const { stops, index: from } = currentStop(doc, pageId)
   const to = Math.min(from + 1, stops.length - 1)
   const frame = flyThroughFrame(doc)
   const track = flyThrough ? flyThroughTrack(flyThrough, stops, frame) : null
   const site = target.page !== undefined
+  const video = isVideo(doc)
   const sitePage = site ? doc.pages.find((p) => p.id === target.page) : undefined
 
   /** a website page's sections' tops, as scroll positions within the page's scroll range */
@@ -79,6 +80,7 @@
   }
 
   const flatPage = $derived(slides === 'flat' && !site ? pageOf(entering ? to : from) : undefined)
+  const leaving = $derived(video && entering && animation ? pageOf(from) : undefined)
 
   const background = $derived(
     slides === 'scene' ? undefined : (sitePage ?? flatPage?.page ?? pageOf(Math.round(t))?.page),
@@ -110,21 +112,26 @@
       if (controller.signal.aborted) return finish()
       const next = slides === 'flat' && !site ? pageOf(to)?.page : undefined
       const tr = !reduced ? next?.transition : undefined
-      if (tr) {
+      const videoDuration =
+        video && next
+          ? Math.min(sceneLength(next), tr?.duration || moveDuration(track, from, to))
+          : undefined
+      if (tr && tr.duration > 0) {
         animation = transitionAnimation(
           tr.effect,
-          tr.duration,
+          videoDuration ?? tr.duration,
           'full',
           `${documentSeed(doc)}:${next?.id}`,
           tr.params,
         )
       }
       entering = true
-      const duration = tr
-        ? new Promise<void>((resolve) => {
-            timer = setTimeout(resolve, tr.duration)
-          })
-        : undefined
+      const duration =
+        tr && videoDuration === undefined
+          ? new Promise<void>((resolve) => {
+              timer = setTimeout(resolve, tr.duration)
+            })
+          : undefined
       const move = playFlyThroughMove({
         track,
         kind,
@@ -132,6 +139,7 @@
         from,
         to,
         reduced,
+        duration: videoDuration,
         signal: controller.signal,
         onPlanes(next, now, view) {
           planeTrack = view
@@ -181,6 +189,16 @@
         />
       </div>
     {:else if flatPage}
+      {#if leaving}
+        <div class="plane">
+          <PageRenderer
+            page={{ ...leaving.page, background: 'transparent', backgroundImage: undefined }}
+            width={frame.width}
+            height={frame.height}
+            number={leaving.number}
+          />
+        </div>
+      {/if}
       {#key flatPage.page.id}
         <div class="plane" style:animation>
           <PageRenderer

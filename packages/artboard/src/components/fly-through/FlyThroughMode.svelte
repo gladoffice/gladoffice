@@ -85,7 +85,7 @@
   const at = $derived(currentStop(editor.doc, editor.page.id))
   const kind = $derived(flyThrough?.kind ?? flyThroughView.pending)
   const video = $derived(resolveKind(editor.doc) === 'video')
-  const slides = $derived(video ? 'scene' : slidesOf(flyThrough))
+  const slides = $derived(slidesOf(flyThrough))
   const frame = $derived(flyThroughFrame(editor.doc))
   const thumb = $derived({ width: 160, height: Math.round((160 * frame.height) / frame.width) })
 
@@ -129,9 +129,9 @@
 >
   <header class="head">
     <h2>{kind ? t(FLY_THROUGH_KIND_NAMES[kind]) : t('Choose a fly-through')}</h2>
-    {#if flyThrough && !video}
+    {#if flyThrough}
       <label class="slides">
-        {site ? t('Sections') : t('Slides')}
+        {site ? t('Sections') : video ? t('Scenes|fly-through placement') : t('Slides')}
         <select
           data-fly-through-slides
           value={slides}

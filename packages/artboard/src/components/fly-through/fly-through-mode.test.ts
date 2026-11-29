@@ -400,3 +400,18 @@ it('Preview transition plays a flat slide transition over the moving fly-through
   expect(editor.page.id).toBe('a')
   expect(document.querySelector('[data-fly-through-preview]')).toBeNull()
 })
+
+it('the Scenes control is offered on a video', async () => {
+  await openEditor([], { kind: 'video', width: W, height: H })
+  editor.mapDocument((doc) => {
+    doc.flyThrough = strip()
+  })
+  await enterFlyThrough()
+  const select = (await shown('[data-fly-through-slides]')) as HTMLSelectElement
+  expect(select.labels?.[0]?.textContent?.trim()).toMatch(/^Scenes/)
+  expect([...select.options].map((option) => option.value)).toEqual(['scene', 'canvas', 'flat'])
+  select.value = 'flat'
+  select.dispatchEvent(new Event('change', { bubbles: true }))
+  flushSync()
+  expect(editor.doc.flyThrough?.slides).toBe('flat')
+})

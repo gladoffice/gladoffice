@@ -11,7 +11,8 @@ import type { MaskPlan } from '../../animation/pieces'
 import type { BlendMode } from '../../animation/clip-shape'
 import { videoAt, type VideoPlan } from './plan'
 import { layerTint } from './tint'
-import { flyThroughScene, type FlyThroughUnder } from './fly-through-frames'
+import { slidesOf } from '../../fly-through/slides'
+import { flyThroughDrive, flyThroughScene, type FlyThroughUnder } from './fly-through-frames'
 import type { PlaneShot } from '../../fly-through/kind'
 
 /** a 2D affine matrix as canvas `setTransform(a, b, c, d, e, f)` takes it */
@@ -687,7 +688,8 @@ export function frameScene(
   planes?: (t: number) => PlaneShot[],
 ): PageDraw[] {
   const at = videoAt(plan, t, frame)
-  if (plan.flyThrough && planes) {
+  const flat = slidesOf(plan.flyThrough?.flyThrough) === 'flat'
+  if (plan.flyThrough && planes && !flat) {
     const stops = plan.pages.map((p) => p.stop)
     return flyThroughScene(
       plan.flyThrough,
@@ -699,7 +701,7 @@ export function frameScene(
     )
   }
   const out: PageDraw[] = []
-  if (at.previous)
+  if (at.previous && (!flat || at.transition))
     out.push(sampleAt(plan, at.previous.index, input(at.previous.index), at.previous.local))
   const current = sampleAt(plan, at.current, input(at.current), at.local)
   if (at.transition) {
@@ -713,5 +715,21 @@ export function frameScene(
     if (origin) current.origin = origin
   }
   out.push(current)
+  if (flat && plan.flyThrough) {
+    const { t, u } = flyThroughDrive(
+      plan.flyThrough,
+      plan.pages.map((p) => p.stop),
+      at,
+    )
+    out[0]!.under = {
+      t,
+      fills: at.previous
+        ? [
+            { page: at.previous.index, alpha: 1 },
+            { page: at.current, alpha: u },
+          ]
+        : [{ page: at.current, alpha: 1 }],
+    }
+  }
   return out
 }

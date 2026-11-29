@@ -2456,6 +2456,8 @@ untouched).
 - `a stack's still is the world's still under the canvas's` (`still.test.ts`)
 - `flat slides play their own transition while the world moves` (`components/show/FlyThroughShow.test.ts`)
 - `a deck on a 2D canvas over a road exports video frames that show both moves` (`export/video/fly-through.test.ts`)
+- `a flat deck exports its own transitions over the moving world` (`export/video/fly-through.test.ts`)
+- `a video frame keeps the road sky under the foreground canvas still` (`space/backdrop-still.test.ts`)
 - `a video on a 2D canvas exports frames with the world under the canvas and its scenes laid out by the canvas's planes` (`export/video/fly-through.test.ts`)
 - `a flat video plays its scene's own transition while the world moves behind it over the transition's time` (`export/video/fly-through.test.ts`)
 - `the preview draws a video on a 2D canvas as the export does, and a flat one with its scene transition` (`components/video/PreviewStage-fly-through.test.ts`)

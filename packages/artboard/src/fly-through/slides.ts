@@ -53,7 +53,3 @@ export function canvasOf(ft: FlyThrough | undefined): CanvasFlyThrough | undefin
 
 export const canvasTiming = (ft: FlyThrough): FlyThroughKind | undefined =>
   ft.kind === 'canvas' ? worldKinds.get(ft) : undefined
-
-/** Video compositions use the scene during Alpha. */
-export const sceneFlyThrough = (ft: FlyThrough): FlyThrough =>
-  sceneryOnly(ft) ? { ...ft, slides: undefined } : ft

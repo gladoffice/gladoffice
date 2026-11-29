@@ -12,6 +12,8 @@ export interface FlyThroughMove {
   from: number
   to: number
   reduced: boolean
+  /** ms of playback, when the host fits the world move to a video scene */
+  duration?: number
   /**
    * lay out the stops' contents for this frame (the host renders each shot's page); `view`:
    * the track the planes were read on (a direct jump's jump view, 11.1; zoom reveal reads it)
@@ -30,7 +32,8 @@ export function playFlyThroughMove(move: FlyThroughMove): Promise<void> {
   const frame = move.frame ?? ((step) => void requestAnimationFrame(step))
   const { track, kind, layer, from, to } = move
   const opts = { reduced: move.reduced }
-  const duration = moveDuration(track, from, to, opts)
+  const full = moveDuration(track, from, to, opts)
+  const duration = full ? (move.duration ?? full) : 0
   // a direct kind plays a jump of several stops on the jump view (docs/spec/fly-through.md, 11.1)
   const jump =
     Math.abs(to - from) > 1 && jumpWay(track.timing ?? track.kind) === 'direct'
@@ -41,7 +44,8 @@ export function playFlyThroughMove(move: FlyThroughMove): Promise<void> {
     const step = () => {
       const elapsed = now() - start
       const done = elapsed >= duration || move.signal?.aborted === true
-      const t = done && !move.signal?.aborted ? to : moveT(track, from, to, elapsed, opts)
+      const onTrack = duration === full ? elapsed : (elapsed / duration) * full
+      const t = done && !move.signal?.aborted ? to : moveT(track, from, to, onTrack, opts)
       if (jump && !done) layer.draw(t, true, jump)
       else layer.draw(t, !done)
       const view = !done && jump ? jump : track

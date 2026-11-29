@@ -2,7 +2,7 @@
 // The fly-through's picture in a video export, drawn on the page (docs/spec/fly-through.md,
 // 5): the kind's still, with a canvas fly-through's decorations (`loadFlyThroughKindWithArt`). The worker
 // only lays the slides out by the kind's planes (./fly-through.ts).
-import { loadFlyThroughKindWithArt } from '../../fly-through/load-art'
+import { drawStill } from '../../fly-through/still'
 import type { Picture } from './draw'
 import type { VideoFlyThrough } from './fly-through-frames'
 
@@ -16,8 +16,11 @@ export async function flyThroughPicture(
   scale: number,
 ): Promise<Picture> {
   const { width, height } = vs.track
-  const kind = await loadFlyThroughKindWithArt(vs.flyThrough.kind)
-  const url = await kind.still(vs.flyThrough, vs.track, t, { width, height })
+  const url = await drawStill(
+    { flyThrough: vs.flyThrough, stops: vs.track.stops, t, mode: 'still' },
+    { width, height },
+    vs.track,
+  )
   const image = new Image()
   image.src = url
   await image.decode()

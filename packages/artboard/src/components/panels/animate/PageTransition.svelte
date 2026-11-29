@@ -52,9 +52,7 @@
     editPage((p) => setTransitionParam(p, key, value))
   /** the fly-through's move is the transition (a deck's or a video's fly-through) */
   const flyThrough = $derived(flyThroughOf(editor.doc))
-  const hasFlyThrough = $derived(
-    !!flyThrough && (isVideo(editor.doc) || slidesOf(flyThrough) !== 'flat'),
-  )
+  const hasFlyThrough = $derived(!!flyThrough && slidesOf(flyThrough) !== 'flat')
 </script>
 
 {#if hasFlyThrough}

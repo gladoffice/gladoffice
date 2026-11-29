@@ -6,7 +6,7 @@ import type { ArtboardDocument, DocKind, Page, Template } from '../types'
 import type { FlyThrough } from '../types-fly-through'
 import { resolveKind } from '../export/html/kind'
 import { flyThroughOf, flyThroughStops } from './edit'
-import { sceneFlyThrough, slidesOf } from './slides'
+import { slidesOf } from './slides'
 import type { FlyThroughStopRef } from './track'
 
 export interface FlyThroughShot {
@@ -47,9 +47,8 @@ export function pageShot(
 ): FlyThroughShot | undefined {
   const kind = resolveKind(doc)
   const site = kind === 'site'
-  const own = flyThroughOf(doc, site ? { page: page.id } : {})
-  if (!own) return undefined
-  const flyThrough = kind === 'video' ? sceneFlyThrough(own) : own
+  const flyThrough = flyThroughOf(doc, site ? { page: page.id } : {})
+  if (!flyThrough) return undefined
   const stops = flyThroughStops(doc, site ? { page: page.id } : {})
   if (!stops.length) return undefined
   let t = 0

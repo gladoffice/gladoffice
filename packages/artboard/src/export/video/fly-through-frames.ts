@@ -4,8 +4,7 @@
 // any moment, and the frames between two slides (the fly-through at `t = moveT(...)` under the
 // slides laid out by the kind's planes). Nothing here draws or loads a kind: fly-through.ts does,
 // on the page or in the worker.
-import { sceneFlyThrough } from '../../fly-through/slides'
-import { resolveKind } from '../html/kind'
+import { slidesOf } from '../../fly-through/slides'
 import type { ArtboardDocument } from '../../types'
 import type { FlyThrough } from '../../types-fly-through'
 import { docHoldsFlyThrough, flyThroughOf, flyThroughStops } from '../../fly-through/edit'
@@ -29,7 +28,7 @@ export interface FlyThroughMove {
   to: number
   /** ms of the page's time the move takes */
   duration: number
-  /** ms the move lasts in a show (`moveDuration`); a page shorter than it plays it faster */
+  /** ms the move lasts on the world's track, before fitting it to the page or its transition */
   full: number
 }
 
@@ -42,10 +41,9 @@ export interface FlyThroughUnder {
 /** the deck's or video's fly-through over its frame; undefined for any other document or without one */
 export function videoFlyThrough(doc: ArtboardDocument): VideoFlyThrough | undefined {
   if (!docHoldsFlyThrough(doc)) return undefined
-  const own = flyThroughOf(doc)
+  const flyThrough = flyThroughOf(doc)
   const stops = flyThroughStops(doc)
-  if (!own || !stops.length) return undefined
-  const flyThrough = resolveKind(doc) === 'video' ? sceneFlyThrough(own) : own
+  if (!flyThrough || !stops.length) return undefined
   const track = flyThroughTrack(flyThrough, stops, { width: doc.width, height: doc.height })
   // zoom reveal (fly-through.md, 11.3): each revealing stop's elements that do not stay
   const reveal: Record<number, string[]> = {}
@@ -92,10 +90,11 @@ export function flyThroughMove(
   from: number,
   to: number,
   page: number,
+  transition?: number,
 ): FlyThroughMove | undefined {
   if (from < 0 || to < 0 || from === to) return undefined
   const full = moveDuration(vs.track, from, to)
-  return full > 0 ? { from, to, duration: Math.min(full, page), full } : undefined
+  return full > 0 ? { from, to, duration: Math.min(transition ?? full, page), full } : undefined
 }
 
 const RAD = Math.PI / 180
@@ -173,7 +172,9 @@ export function planeMatrix(transform: string, w: number, h: number, perspective
 
 /** the perspective a kind lays its planes out in (FlyThroughPlanes: a road's fov 42°) */
 export const perspectiveOf = (vs: VideoFlyThrough) =>
-  vs.flyThrough.kind === 'road' ? vs.track.height / (2 * Math.tan(21 * RAD)) : undefined
+  vs.flyThrough.kind === 'road' && slidesOf(vs.flyThrough) === 'scene'
+    ? vs.track.height / (2 * Math.tan(21 * RAD))
+    : undefined
 
 /** the moment `videoAt` gives, as far as the fly-through needs it */
 interface FlyThroughMoment {
@@ -216,9 +217,21 @@ export function flyThroughScene(
 ): PageDraw[] {
   const current = sample(at.current, at.local)
   const { t, u } = flyThroughDrive(vs, stops, at)
+  const onPlane = (draw: PageDraw, plane: PlaneShot): PageDraw => ({
+    ...draw,
+    plane: {
+      matrix: planeMatrix(plane.transform, vs.track.width, vs.track.height),
+      opacity: Math.min(1, Math.max(0, plane.opacity)),
+    },
+  })
   if (!at.move || !at.previous) {
-    current.under = { t, fills: [{ page: at.current, alpha: 1 }] }
-    return [current]
+    const plane =
+      slidesOf(vs.flyThrough) === 'canvas'
+        ? planes(t).find((p) => p.index === stops[at.current])
+        : undefined
+    const draw = plane ? onPlane(current, plane) : current
+    draw.under = { t, fills: [{ page: at.current, alpha: 1 }] }
+    return [draw]
   }
   const { from, to } = at.move
   const prev = at.previous
@@ -229,13 +242,7 @@ export function flyThroughScene(
   const out = planes(t)
     .filter((p) => pages.has(p.index))
     .sort((a, b) => a.z - b.z)
-    .map((p) => ({
-      ...revealed(vs, pages.get(p.index)!(), p.index, t, chains),
-      plane: {
-        matrix: planeMatrix(p.transform, vs.track.width, vs.track.height),
-        opacity: Math.min(1, Math.max(0, p.opacity)),
-      },
-    }))
+    .map((p) => onPlane(revealed(vs, pages.get(p.index)!(), p.index, t, chains), p))
   // no page of the move in view: the fly-through alone
   if (!out.length)
     out.push({ page: at.current, ops: [], plane: { matrix: [1, 0, 0, 1, 0, 0], opacity: 0 } })
