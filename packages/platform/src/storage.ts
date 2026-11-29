@@ -23,10 +23,15 @@ export function equalFileContent(left: OfficeFile | undefined, right: OfficeFile
 /** Every write resolves after transaction completion, never just after a request succeeds. */
 export class IndexedDbStorage implements TransactionalStorage {
   private database: Promise<IDBDatabase> | undefined
+  private readonly name: string
+  private readonly factory: () => IDBFactory | undefined
   constructor(
-    private readonly name = 'gladoffice-browser-v1',
-    private readonly factory: () => IDBFactory | undefined = () => globalThis.indexedDB,
-  ) {}
+    name = 'gladoffice-browser-v1',
+    factory: () => IDBFactory | undefined = () => globalThis.indexedDB,
+  ) {
+    this.name = name
+    this.factory = factory
+  }
 
   private open(): Promise<IDBDatabase> {
     if (this.database) return this.database

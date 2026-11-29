@@ -102,12 +102,16 @@ export interface OpFailure {
 
 /** A rejected op inside a batch; the batch runner turns it into an `OpFailure`. */
 export class OpError extends Error {
+  readonly reason: OpFailureReason
+  readonly extra: Partial<OpFailure>
   constructor(
     message: string,
-    readonly reason: OpFailureReason = 'op_rejected',
-    readonly extra: Partial<OpFailure> = {},
+    reason: OpFailureReason = 'op_rejected',
+    extra: Partial<OpFailure> = {},
   ) {
     super(message)
+    this.reason = reason
+    this.extra = extra
   }
 }
 

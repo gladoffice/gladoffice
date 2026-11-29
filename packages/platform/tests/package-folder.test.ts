@@ -22,7 +22,10 @@ class MemoryDirectory implements PackageDirectory {
   readonly entries = new Map<string, Uint8Array | MemoryDirectory>()
   writes: string[] = []
   removes: string[] = []
-  constructor(readonly name = 'root') {}
+  readonly name: string
+  constructor(name = 'root') {
+    this.name = name
+  }
   async list() {
     return [...this.entries].map(([name, value]) => ({
       name,
@@ -137,7 +140,9 @@ describe('package folders', () => {
     const mixed = new Map(next)
     mixed.set('media/0123456789abcdef.png', strToU8('a\nb'))
     await writePackageFolder(dir, mixed)
-    expect(strFromU8(await (await dir.directory('media')).read('0123456789abcdef.png'))).toBe('a\nb')
+    expect(strFromU8(await (await dir.directory('media')).read('0123456789abcdef.png'))).toBe(
+      'a\nb',
+    )
     const lf = new MemoryDirectory()
     await writePackageFolder(lf, first)
     await writePackageFolder(lf, next)

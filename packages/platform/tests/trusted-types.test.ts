@@ -3,10 +3,12 @@
 import { afterEach, expect, it, vi } from 'vitest'
 
 class Wrapped {
-  constructor(
-    readonly kind: string,
-    readonly value: string,
-  ) {}
+  readonly kind: string
+  readonly value: string
+  constructor(kind: string, value: string) {
+    this.kind = kind
+    this.value = value
+  }
 }
 
 /** A stand-in for the browser's `trustedTypes`, recording the policies created. */

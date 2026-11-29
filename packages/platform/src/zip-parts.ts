@@ -16,14 +16,16 @@ export const MAX_XML_PART_BYTES = 64 * 1024 * 1024
 const XML_PART = /\.(?:xml|rels|vml|musicxml)$/i
 
 export class PartTooLargeError extends Error {
-  constructor(
-    readonly part: string,
-    readonly bytes: number,
-    readonly limit: number,
-  ) {
+  readonly part: string
+  readonly bytes: number
+  readonly limit: number
+  constructor(part: string, bytes: number, limit: number) {
     // worded like zip-gate's refusals, which callers and logs already know
     super(`zip rejected: XML part ${part} declares ${bytes} uncompressed bytes (limit ${limit})`)
     this.name = 'PartTooLargeError'
+    this.part = part
+    this.bytes = bytes
+    this.limit = limit
   }
 }
 
