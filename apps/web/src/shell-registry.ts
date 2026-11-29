@@ -697,19 +697,24 @@ export interface AfterOpenRule {
 }
 
 /**
- * the PowerPoint workers of the artboard editor (`workersOnUse`; packages/pptx-artboard/src/
- * workers.ts): the PowerPoint capability that names them is in Design's and Slides' openings,
- * but the save worker starts with the first save of a .pptx and the font worker when an
- * opened deck has embedded fonts
+ * the file workers of the artboard editor (`workersOnUse`; packages/pptx-artboard/src/
+ * workers.ts and import-off-thread.ts, packages/artboard/src/export/glad-package.ts): code in
+ * Design's and Slides' openings names them, but the save worker starts with the first save
+ * of a .pptx, the import worker when a .pptx is opened and the .glad worker when a .glad
+ * file is opened or saved (docs/spec/quality.md, Long actions › Saves and opens off the page)
  */
-const pptxWorkers: WorkerOnUseRule[] = [
+const artboardWorkers: WorkerOnUseRule[] = [
   {
     worker: /(?:^|\/)pptxSave\.worker-[^/]+\.js$/,
     why: 'saves a deck onto its .pptx, from the first save',
   },
   {
-    worker: /(?:^|\/)fontDecode\.worker-[^/]+\.js$/,
-    why: "decodes an opened deck's embedded fonts",
+    worker: /(?:^|\/)pptxImport\.worker-[^/]+\.js$/,
+    why: 'opens a .pptx, its embedded fonts decoded there',
+  },
+  {
+    worker: /(?:^|\/)glad\.worker-[^/]+\.js$/,
+    why: 'reads and writes a .glad file',
   },
 ]
 
@@ -780,6 +785,12 @@ export const kindBuild = {
         why: 'the Markdown parser of a plain-text paste that looks like Markdown (markdown-paste.ts)',
       },
     ],
+    workersOnUse: [
+      {
+        worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/,
+        why: 'builds the .docx of a Save (quality.md, Long actions › Saves and opens off the page)',
+      },
+    ],
   },
   sheets: {
     source: '/apps/sheets/src/web/index.ts',
@@ -829,7 +840,7 @@ export const kindBuild = {
       ...pdfOutput,
     ],
     onUseAfterOpen: artboardOnUse,
-    workersOnUse: pptxWorkers,
+    workersOnUse: artboardWorkers,
   },
   pdf: {
     source: '/apps/pdf/src/web/index.ts',
@@ -858,7 +869,7 @@ export const kindBuild = {
       ...pdfOutput,
     ],
     onUseAfterOpen: [...artboardOnUse, websiteOnUse],
-    workersOnUse: pptxWorkers,
+    workersOnUse: artboardWorkers,
   },
   // Code & Text saves plain text, which needs nothing more
   code: {
