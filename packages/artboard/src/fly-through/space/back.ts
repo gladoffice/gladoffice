@@ -66,3 +66,25 @@ export function spaceLayers(
 /** a fly-through drawn under layers keeps no sky of its own: the layers are its sky (12.3) */
 export const hasBackdrop = (flyThrough: { layers?: { depth?: number }[] }) =>
   !!flyThrough.layers?.some((l) => !l.depth)
+
+/** a still's canvas of `px`: off the page where it can be */
+export const stillCanvas = (px: { width: number; height: number }) =>
+  typeof OffscreenCanvas !== 'undefined'
+    ? new OffscreenCanvas(px.width, px.height)
+    : Object.assign(document.createElement('canvas'), px)
+
+/**
+ * `paint` (a light field, which clears the canvas it draws on) over what a still's `ctx` of
+ * `px` already shows: under a backdrop on a canvas of its own, laid over it (12.3)
+ */
+export function paintOverBackdrop<C>(
+  ctx: C,
+  px: { width: number; height: number },
+  backdrop: boolean,
+  paint: (ctx: C) => void,
+): void {
+  if (!backdrop) return paint(ctx)
+  const own = stillCanvas(px)
+  paint(own.getContext('2d') as C)
+  ;(ctx as CanvasRenderingContext2D).drawImage(own, 0, 0)
+}

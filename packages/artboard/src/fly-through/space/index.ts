@@ -19,7 +19,13 @@ import type { BodyMaps } from './scenery'
 import type { SpaceGl } from './webgl'
 import { layersPart } from '../layers/hook'
 import type { PlacedLayer } from '../layers/place'
-import { hasBackdrop, spaceLayerMatrices, spaceLayers } from './back'
+import {
+  hasBackdrop,
+  paintOverBackdrop,
+  spaceLayerMatrices,
+  spaceLayers,
+  stillCanvas,
+} from './back'
 
 const loadDraw = () => import('../../lightfield/draw').then((m) => m.drawField)
 
@@ -282,10 +288,7 @@ async function still(
   const draw = await loadDraw()
   const px = pictureSize(size)
   const light = Math.max(size.width, size.height) <= LIGHT_STILL
-  const canvas =
-    typeof OffscreenCanvas !== 'undefined'
-      ? new OffscreenCanvas(px.width, px.height)
-      : Object.assign(document.createElement('canvas'), px)
+  const canvas = stillCanvas(px)
   const ctx = canvas.getContext('2d') as Ctx2D
   // the background layers (12.3): the backdrop, the field, the other back ones, the 3D scene, the front ones
   const placed = spaceLayers(space, track)
@@ -303,7 +306,10 @@ async function still(
     )
   }
   await layersOf((p) => p.depth === 0)
-  paintSpace(draw, ctx, space, track, t, px.width, px.height, { light, noSky: hasBackdrop(space) })
+  const backdrop = hasBackdrop(space)
+  paintOverBackdrop(ctx, px, backdrop, (c) =>
+    paintSpace(draw, c, space, track, t, px.width, px.height, { light, noSky: backdrop }),
+  )
   await layersOf((p) => p.depth > 0 && !p.front)
   if (spaceNeedsGl(space) && loadGl && typeof document !== 'undefined') {
     // the 3D scene drawn once off the page, over the field

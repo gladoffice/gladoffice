@@ -17,7 +17,7 @@ import { rememberFlyThrough } from './camera'
 import { roadLayers, roadPlanes } from './space'
 import { layersPart } from '../layers/hook'
 import type { PlacedLayer } from '../layers/place'
-import { hasBackdrop } from '../space/back'
+import { hasBackdrop, paintOverBackdrop, stillCanvas } from '../space/back'
 import { onFlyThroughFaces, type FlyThroughFaces } from '../faces'
 import { facesAhead, paintRoad, type FacePicture } from './paint'
 
@@ -168,10 +168,7 @@ async function paintStill(
   const draw = await loadDraw()
   const px = pictureSize(size)
   const light = Math.max(size.width, size.height) <= LIGHT_STILL
-  const canvas =
-    typeof OffscreenCanvas !== 'undefined'
-      ? new OffscreenCanvas(px.width, px.height)
-      : Object.assign(document.createElement('canvas'), px)
+  const canvas = stillCanvas(px)
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
   // the backdrop, the scenery, the other layers (12.3)
   const { placed, at } = roadLayers(track, road)
@@ -189,10 +186,10 @@ async function paintStill(
     )
   }
   await some((p) => p.depth === 0)
-  paintRoad(draw, ctx as unknown as Ctx2D, road, track, t, px.width, px.height, {
-    light,
-    noSky: hasBackdrop(road),
-  })
+  const backdrop = hasBackdrop(road)
+  paintOverBackdrop(ctx as unknown as Ctx2D, px, backdrop, (c) =>
+    paintRoad(draw, c, road, track, t, px.width, px.height, { light, noSky: backdrop }),
+  )
   await some((p) => p.depth > 0)
   return 'toDataURL' in canvas
     ? canvas.toDataURL('image/png')
