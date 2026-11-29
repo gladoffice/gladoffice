@@ -5,7 +5,6 @@
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, relative, resolve, sep } from 'node:path'
-import { brotliCompressSync, gzipSync, constants } from 'node:zlib'
 import type { Plugin } from 'vite'
 import type { OutputChunk } from 'rollup'
 import { findSourceChunk } from './chunk-graph'
@@ -13,6 +12,7 @@ import { serviceWorkerSource } from './service-worker'
 import { converterFolders } from './convert-files'
 import { writeOfflinePlan } from './offline-plan'
 import { chunksFor, walk } from './bundle-files'
+import { compressedSizes, sizedFile } from './compressed-sizes'
 import { moduleProvenance, workerImportGraph, workerModuleGraph } from './capture-worker-graph'
 import { editorPreload } from './editor-preload'
 import { writeAssetSites, writeLastFiles } from './asset-sites'
@@ -165,23 +165,12 @@ export function staticOutput(): Plugin {
           },
         ),
       )
-      const sizes = files
-        .filter((file) => /\.(?:js|css|wasm|html|json|svg)$/.test(file))
-        .map((file) => {
-          const bytes = readFileSync(file)
-          const brotli = brotliCompressSync(bytes, {
-            params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
-          })
-          // Measured only: Cloudflare Pages compresses responses itself, and
-          // compressed copies would double the deployed file count.
-          const gzip = gzipSync(bytes, { level: 9 })
-          return {
-            file: relative(outDir, file),
-            raw: bytes.length,
-            gzip: gzip.length,
-            brotli: brotli.length,
-          }
-        })
+      // measured only: Cloudflare Pages compresses responses itself, and compressed copies
+      // would double the deployed file count (config/compressed-sizes.ts)
+      const sizes = (await compressedSizes(files.filter(sizedFile))).map((entry) => ({
+        ...entry,
+        file: relative(outDir, entry.file),
+      }))
       const initialJavaScript = sizes.filter(
         (entry) => initialAssets.includes(entry.file) && entry.file.endsWith('.js'),
       )
