@@ -16,6 +16,8 @@
 
 /** What the page needs of a Worker; tests pass a fake. */
 export interface WorkerLike {
+  /** the creator already received the worker's ready message */
+  loaded?: boolean
   onmessage: ((event: MessageEvent) => void) | null
   onerror: ((event: ErrorEvent) => void) | null
   postMessage(message: unknown, transfer?: Transferable[]): void
@@ -81,13 +83,15 @@ interface Pending {
 const LOAD_ALLOWANCE_MS = 60_000
 
 export interface TimedWorkerOptions<Request, Response> {
-  /** a new worker, or null where there is none */
+  /** a new or warmed worker, or null where there is none */
   create(): WorkerLike | null
   /** the same work on this thread */
   inline(request: Request, call: CallContext): Response | Promise<Response>
 }
 
 export interface TimedWorker<Request, Response> {
+  /** Start loading the worker without posting a call. */
+  warm(): void
   /** `limit` is a time limit in ms, or the call's options */
   run(request: Request, limit: number | RunOptions): Promise<Response>
   dispose(): void
@@ -104,6 +108,7 @@ export function createTimedWorker<Request, Response>(
   let ready = false
   /** no worker here, or it failed to load: everything runs inline from now on */
   let inlineOnly = false
+  let disposed = false
   let nextId = 0
   const pending = new Map<number, Pending>()
 
@@ -148,12 +153,13 @@ export function createTimedWorker<Request, Response>(
   const runInline = async (request: Request, call: RunOptions): Promise<Response> =>
     options.inline(request, context(call.progress))
 
-  const start = (): WorkerLike | null => {
+  const start = (warming = false): WorkerLike | null => {
     if (worker) return worker
     let created: WorkerLike | null
     try {
       created = options.create()
     } catch {
+      if (warming) return null
       created = null
     }
     if (!created) {
@@ -161,6 +167,7 @@ export function createTimedWorker<Request, Response>(
       return null
     }
     const own = created
+    ready = own.loaded === true
     own.onmessage = (event: MessageEvent<Reply>) => {
       const reply = event.data
       if ('ready' in reply) {
@@ -183,6 +190,7 @@ export function createTimedWorker<Request, Response>(
       if (worker !== own) return
       const loaded = ready
       stop()
+      if (!pending.size) return
       if (!loaded) {
         // the module never loaded: this engine cannot run it, so run inline
         inlineOnly = true
@@ -230,6 +238,9 @@ export function createTimedWorker<Request, Response>(
   }
 
   return {
+    warm() {
+      if (!disposed && !inlineOnly) start(true)
+    },
     run(request, limit) {
       const call: RunOptions = typeof limit === 'number' ? { timeoutMs: limit } : limit
       const { signal } = call
@@ -252,6 +263,7 @@ export function createTimedWorker<Request, Response>(
       })
     },
     dispose() {
+      disposed = true
       stop()
       settleAll((entry) => entry.reject(new Error('The worker was disposed.')))
     },

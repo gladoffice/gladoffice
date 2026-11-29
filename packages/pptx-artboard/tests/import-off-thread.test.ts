@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
+import { unzipSync, zipSync } from 'fflate'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
   serveTimedWorker,
@@ -8,7 +9,7 @@ import {
 } from '@gladoffice/platform/timed-worker'
 import { MAX_XML_PART_BYTES, PartTooLargeError } from '@gladoffice/platform/zip-parts'
 import { runImportJob } from '../src/import-jobs'
-import { importPptx, importPptxOffThread } from '../src/index'
+import { importPptx, importPptxOffThread, warmPptxImport } from '../src/index'
 
 class ImportWorker implements WorkerLike {
   onmessage: WorkerLike['onmessage'] = null
@@ -61,6 +62,14 @@ function fixture(path: string): Uint8Array {
   return new Uint8Array(readFileSync(new URL(path, import.meta.url)))
 }
 
+const twoMiB = 2 * 1024 * 1024
+function largeDeck(path: string): Uint8Array {
+  return zipSync({
+    ...unzipSync(fixture(path)),
+    'ppt/media/padding.bin': [new Uint8Array(twoMiB), { level: 0 }],
+  })
+}
+
 // Keep ID references in the equality check, including the keys used for saving.
 function repeatableDocument() {
   vi.spyOn(Date, 'now').mockReturnValue(1_790_000_000_000)
@@ -87,7 +96,7 @@ it("the PowerPoint import in a worker gives the page's deck", async () => {
     '../../../fixtures/slides/07-images-crop-rotate-mask.pptx',
     '../../../fixtures/slides/10-notes-sections-links.pptx',
   ]) {
-    const bytes = fixture(path)
+    const bytes = largeDeck(path)
     const progress = vi.fn()
     const inline = await importPptx(bytes, { name: 'Opening', progress })
     restartIds()
@@ -103,7 +112,7 @@ it('the PowerPoint import on the page only posts to the worker', async () => {
   const postMessage = vi.spyOn(ImportWorker.prototype, 'postMessage')
   vi.stubGlobal('Worker', ImportWorker)
   vi.stubGlobal('document', {})
-  const bytes = fixture('../../../fixtures/slides/10-notes-sections-links.pptx')
+  const bytes = largeDeck('../../../fixtures/slides/10-notes-sections-links.pptx')
   const copy = bytes.slice()
   const ids = vi.spyOn(crypto, 'getRandomValues')
   const promise = importPptxOffThread(bytes, { name: 'Notes' })
@@ -116,12 +125,59 @@ it('the PowerPoint import on the page only posts to the worker', async () => {
   expect(bytes).toEqual(copy)
 })
 
+it('without a worker the import runs on the page, with progress and cancel', async () => {
+  const progress = vi.fn()
+  const bytes = fixture('./fixtures/group-tiff.pptx')
+  const { doc } = await importPptxOffThread(bytes, { name: 'Pictures', progress })
+  expect(doc.name).toBe('Pictures')
+  expect(doc.pages).toHaveLength(1)
+  expect(progress).toHaveBeenCalledWith(1, 1)
+
+  const controller = new AbortController()
+  const reason = new Error('Opening cancelled')
+  await expect(
+    importPptxOffThread(bytes, {
+      progress: () => controller.abort(reason),
+      signal: controller.signal,
+    }),
+  ).rejects.toBe(reason)
+})
+
+it('warmPptxImport starts the worker the next import uses', async () => {
+  const started = vi.fn()
+  const postMessage = vi.spyOn(ImportWorker.prototype, 'postMessage')
+  const terminate = vi.spyOn(ImportWorker.prototype, 'terminate')
+  vi.stubGlobal('document', {})
+  vi.stubGlobal(
+    'Worker',
+    class extends ImportWorker {
+      constructor() {
+        super()
+        started(this)
+      }
+    },
+  )
+  warmPptxImport()
+  expect(started).toHaveBeenCalledOnce()
+  expect(postMessage).not.toHaveBeenCalled()
+
+  const bytes = largeDeck('./fixtures/group-tiff.pptx')
+  expect((await importPptxOffThread(bytes, { name: 'First' })).doc.name).toBe('First')
+  expect(postMessage.mock.contexts[0]).toBe(started.mock.calls[0]![0])
+  expect(started).toHaveBeenCalledOnce()
+  expect(terminate).toHaveBeenCalledOnce()
+
+  expect((await importPptxOffThread(bytes, { name: 'Second' })).doc.name).toBe('Second')
+  expect(started).toHaveBeenCalledTimes(2)
+  expect(terminate).toHaveBeenCalledTimes(2)
+})
+
 it('draws deferred TIFF pictures on the page and preserves the report if a picture fails', async () => {
   vi.stubGlobal('Worker', ImportWorker)
   vi.stubGlobal('document', {})
   tiffInWorker.mockResolvedValue(null)
   const restartIds = repeatableDocument()
-  const bytes = fixture('./fixtures/group-tiff.pptx')
+  const bytes = largeDeck('./fixtures/group-tiff.pptx')
   for (const raster of [png, null]) {
     tiffOnPage.mockReturnValue(raster)
     const inline = await importPptx(bytes, { rasterize: async () => raster })
@@ -137,7 +193,7 @@ it('a TIFF drawn by the worker needs no page rasterization', async () => {
   vi.stubGlobal('Worker', ImportWorker)
   vi.stubGlobal('document', {})
   const restartIds = repeatableDocument()
-  const bytes = fixture('./fixtures/group-tiff.pptx')
+  const bytes = largeDeck('./fixtures/group-tiff.pptx')
   tiffInWorker.mockResolvedValue(png)
   const inline = await importPptx(bytes, { rasterize: async () => png })
   restartIds()
@@ -150,7 +206,7 @@ it('the import runs inline without a page even when Worker is available', async 
   const postMessage = vi.spyOn(ImportWorker.prototype, 'postMessage')
   vi.stubGlobal('Worker', ImportWorker)
   const progress = vi.fn()
-  const { doc } = await importPptxOffThread(fixture('./fixtures/group-tiff.pptx'), { progress })
+  const { doc } = await importPptxOffThread(largeDeck('./fixtures/group-tiff.pptx'), { progress })
   expect(postMessage).not.toHaveBeenCalled()
   expect(doc.pages).toHaveLength(1)
   expect(progress).toHaveBeenCalledWith(1, 1)
@@ -159,7 +215,7 @@ it('the import runs inline without a page even when Worker is available', async 
 it('worker import errors retain their messages and the XML limit used by the editor', async () => {
   vi.stubGlobal('Worker', ImportWorker)
   vi.stubGlobal('document', {})
-  const malformed = new Uint8Array([1, 2, 3])
+  const malformed = new Uint8Array(twoMiB)
   const originalError = await importPptx(malformed).catch((error: Error) => error)
   expect(originalError).toBeInstanceOf(Error)
   await expect(importPptxOffThread(malformed)).rejects.toMatchObject({
@@ -167,7 +223,7 @@ it('worker import errors retain their messages and the XML limit used by the edi
     message: (originalError as Error).message,
   })
 
-  const deck = readFileSync(new URL('./fixtures/group-tiff.pptx', import.meta.url))
+  const deck = Buffer.from(largeDeck('./fixtures/group-tiff.pptx'))
   const part = 'ppt/slides/slide1.xml'
   const declared = MAX_XML_PART_BYTES + 1
   // The last entry for this path is in the ZIP central directory.
@@ -189,7 +245,7 @@ it('aborting the import terminates its worker and rejects with the signal reason
   vi.stubGlobal('document', {})
   const terminate = vi.spyOn(ImportWorker.prototype, 'terminate')
   const controller = new AbortController()
-  const promise = importPptxOffThread(fixture('./fixtures/group-tiff.pptx'), {
+  const promise = importPptxOffThread(largeDeck('./fixtures/group-tiff.pptx'), {
     signal: controller.signal,
   })
   controller.abort()
