@@ -8,11 +8,9 @@
 import type { CanvasFlyThrough, FlyThrough } from '../../types-fly-through'
 import type { FlyThroughFrame, FlyThroughLayer } from '../kind'
 import type { Track } from '../track'
-import { onFlyThroughFaces, type FlyThroughFaces } from '../faces'
-import { CANVAS_DEFAULTS, cameraAt, canvasTransform, rememberCanvas } from './camera'
+import { CANVAS_DEFAULTS, cameraAt, canvasTransform } from './camera'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { layersPart, type LayersPart } from '../layers/hook'
-import type { PlacedLayer } from '../layers/place'
 import {
   artPrefix,
   canvasArt,
@@ -26,13 +24,21 @@ import {
 const asCanvas = (flyThrough: FlyThrough): CanvasFlyThrough =>
   flyThrough.kind === 'canvas' ? flyThrough : { kind: 'canvas' }
 
-let mounted = 0
+type CanvasLayerNode = { box: CanvasNode; el: HTMLElement }
+
+/** Used by the editor's board pictures (10.4). The exported layer has none. */
+export interface CanvasLayerFaces {
+  register(layer: FlyThroughLayer, rebuild: () => void): void
+  show(nodes: CanvasLayerNode[], track: Track, time: () => number): void
+  draw(node: CanvasLayerNode, t: number): void
+}
 
 export function mountCanvas(
   host: HTMLElement,
   flyThrough: FlyThrough,
   track: Track,
   frame: FlyThroughFrame,
+  faces?: CanvasLayerFaces,
 ): FlyThroughLayer {
   const doc = host.ownerDocument
   const root = doc.createElement('div')
@@ -42,56 +48,23 @@ export function mountCanvas(
   host.append(root)
   let canvas = asCanvas(flyThrough)
   let current = track
-  let nodes: { box: CanvasNode; el: HTMLElement }[] = []
-  let faces: FlyThroughFaces | null = null
+  let nodes: CanvasLayerNode[] = []
   let lastT = 0
-  let back: SVGSVGElement | null = null
-  let boxes: SVGSVGElement[] = []
-  let layers: { draw(t: number): void } | null = null
-
-  /** the background layers: one SVG behind the cards, one over the decorations (12.3) */
-  const layerSvg = (
-    part: LayersPart,
-    placed: PlacedLayer[],
-    ids: InstanceType<LayersPart['StripIds']>,
-    front: boolean,
-  ) => {
-    const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg')
-    svg.setAttribute('viewBox', `0 0 ${current.width} ${current.height}`)
-    svg.setAttribute('preserveAspectRatio', 'none')
-    svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;overflow:visible'
-    const ident = placed.map(() => part.IDENTITY)
-    svg.innerHTML = trustedHtml(part.layersMarkup(placed, ident, ids, current.height, front))
-    return svg
-  }
+  let layers: ReturnType<LayersPart['canvasLayerDom']>
 
   const build = () => {
-    rememberCanvas(current, canvas)
     root.replaceChildren()
     root.style.background = canvas.plane ?? CANVAS_DEFAULTS.plane
-    // the layers' code is there only for a fly-through with layers (12.3, the hook)
-    const part = layersPart()
-    const placed = part
-      ? part.canvasLayers(canvas, current, (t) => cameraAt(canvas, current, t))
-      : []
-    const ids = part && new part.StripIds(`gcl${++mounted}-`)
-    back = part && ids && placed.some((p) => !p.front) ? layerSvg(part, placed, ids, false) : null
-    const front =
-      part && ids && placed.some((p) => p.front) ? layerSvg(part, placed, ids, true) : null
-    if (back) root.append(back)
-    const cam0 = cameraAt(canvas, current, 0)
-    const light = frame.light
     const track = current
     const flyThrough = canvas
-    layers =
-      part && placed.length
-        ? part.bindLayers(root, placed, (p, t) =>
-            light
-              ? part.IDENTITY
-              : part.canvasLayerMatrix(cameraAt(flyThrough, track, t), cam0, p.depth, track),
-          )
-        : null
-    boxes = [back, front].filter((el): el is SVGSVGElement => !!el)
+    layers = layersPart()?.canvasLayerDom(
+      doc,
+      canvas,
+      track,
+      (t) => cameraAt(flyThrough, track, t),
+      frame.light,
+    )
+    if (layers?.back) root.append(layers.back)
     nodes = canvasNodes(canvas, current).map((box) => {
       const el = doc.createElement('div')
       el.style.cssText = `position:absolute;left:${(current.width - box.width) / 2}px;top:${(current.height - box.height) / 2}px;width:${box.width}px;height:${box.height}px;transform-origin:50% 50%`
@@ -115,55 +88,19 @@ export function mountCanvas(
       root.append(el)
       return { box, el }
     })
-    if (front) root.append(front)
-    if (ids && placed.length) {
-      // the pictures' symbols, once for both
-      const defs = doc.createElementNS('http://www.w3.org/2000/svg', 'svg')
-      defs.style.cssText = 'position:absolute;width:0;height:0'
-      defs.innerHTML = trustedHtml(`<defs>${ids.defs()}</defs>`)
-      root.append(defs)
-    }
-    showFaces()
+    if (layers?.front) root.append(layers.front)
+    faces?.show(nodes, current, () => lastT)
     draw(lastT)
-  }
-
-  /** the other boards' slides on their cards (edit mode, not light) */
-  const showFaces = () => {
-    if (frame.mode !== 'edit' || frame.light || !faces) return
-    const asked = faces
-    for (const { box, el } of nodes) {
-      const i = box.card?.index
-      if (i === undefined) continue
-      void asked(i).then((url) => {
-        if (!url || faces !== asked) return
-        const img = doc.createElement('img')
-        img.alt = ''
-        img.src = url
-        // a circle's slide is the frame inscribed in it
-        const w = current.width * box.card!.scale
-        const h = current.height * box.card!.scale
-        img.style.cssText =
-          box.card!.shape === 'circle'
-            ? `position:absolute;left:${(box.width - w) / 2}px;top:${(box.height - h) / 2}px;width:${w}px;height:${h}px`
-            : 'position:absolute;inset:0;width:100%;height:100%'
-        el.replaceChildren(img)
-        draw(lastT)
-      })
-    }
   }
 
   const draw = (t: number) => {
     lastT = frame.reduced ? Math.round(t) : t
     const cam = cameraAt(canvas, current, lastT, { light: frame.light })
-    const at = Math.round(lastT)
-    layers?.draw(lastT)
-    const lean = boxes.length ? (layersPart()?.canvasLayerLean(cam) ?? '') : ''
-    for (const box of boxes) box.style.transform = lean
-    for (const { box, el } of nodes) {
+    layers?.draw(lastT, cam)
+    for (const node of nodes) {
+      const { box, el } = node
       el.style.transform = canvasTransform(cam, box.node)
-      // the current board's slide is the page itself: its picture steps aside
-      const face = box.card && (el.firstElementChild as HTMLElement | null)
-      if (face) face.style.visibility = box.card!.index === at ? 'hidden' : ''
+      faces?.draw(node, lastT)
       const shadow = box.decoration && liftShadow(cam, box.decoration.lift, frame.light)
       el.style.filter = shadow
         ? `drop-shadow(0 ${shadow.dy}px ${shadow.blur}px rgba(0,0,0,.28))`
@@ -186,10 +123,7 @@ export function mountCanvas(
       root.remove()
     },
   }
-  onFlyThroughFaces(layer, (next) => {
-    faces = next
-    build()
-  })
+  faces?.register(layer, build)
   build()
   return layer
 }

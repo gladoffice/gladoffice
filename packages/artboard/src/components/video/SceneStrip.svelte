@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { slidesOf } from '../../fly-through/slides'
   import { Plus } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -21,7 +22,7 @@
    */
   let { blocks, px }: { blocks: SceneBlock[]; px: (ms: number) => number } = $props()
   /** a video with a fly-through plays its moves, not the scenes' transitions (fly-through.md, 2.7) */
-  const wedges = $derived(!editor.doc.flyThrough)
+  const wedges = $derived(!editor.doc.flyThrough || slidesOf(editor.doc.flyThrough) === 'flat')
 
   const THUMB_H = 34
   const thumbW = $derived(Math.round((THUMB_H * editor.doc.width) / editor.doc.height))

@@ -133,10 +133,34 @@ const flyThroughLayer = obj({
   name: flyThroughName,
 })
 const flyThroughBase = {
+  slides: named(['scene', 'canvas', 'flat']),
   stops: { type: 'object', additionalProperties: flyThroughStop },
   seed: int(0, 2 ** 32 - 1),
   layers: list(flyThroughLayer, { maxItems: 12 }),
   assets: { type: 'object', additionalProperties: pattern(/<svg[\s>]/) },
+  boards: {
+    type: 'object',
+    additionalProperties: obj(
+      {
+        x: at(1e6),
+        y: at(1e6),
+        rotation: at(180),
+        scale: range(0.05, 20),
+        fill: str,
+        shape: str,
+      },
+      ['x', 'y'],
+    ),
+  },
+  decorations: list(
+    obj({ element: { $ref: '#/$defs/element' }, lift: range(0, 1000) }, ['element']),
+    { maxItems: 200 },
+  ),
+  card: {
+    anyOf: [{ type: 'null' }, obj({ fill: str, radius: range(0, 2000), shadow: bool })],
+  },
+  depth: { anyOf: [{ type: 'null' }, obj({ tilt: range(0, 20) })] },
+  tiltAtRest: bool,
 }
 const stripItem = obj(
   {
@@ -260,8 +284,6 @@ export const FLY_THROUGH: Schema = {
         field: object,
         width: { type: 'number', exclusiveMinimum: 0, maximum: 1_000_000 },
         foreground: { enum: ['skis', 'car', null] },
-        // temporary (docs/spec/fly-through.md, 2.5): a website keeps its sections in flow
-        sectionsInFlow: { const: true },
       },
       ['kind', 'theme'],
       true,
@@ -283,30 +305,7 @@ export const FLY_THROUGH: Schema = {
       {
         kind: { const: 'canvas' },
         ...flyThroughBase,
-        boards: {
-          type: 'object',
-          additionalProperties: obj(
-            {
-              x: at(1e6),
-              y: at(1e6),
-              rotation: at(180),
-              scale: range(0.05, 20),
-              fill: str,
-              shape: str,
-            },
-            ['x', 'y'],
-          ),
-        },
-        decorations: list(
-          obj({ element: { $ref: '#/$defs/element' }, lift: range(0, 1000) }, ['element']),
-          { maxItems: 200 },
-        ),
         plane: str,
-        card: {
-          anyOf: [{ type: 'null' }, obj({ fill: str, radius: range(0, 2000), shadow: bool })],
-        },
-        depth: { anyOf: [{ type: 'null' }, obj({ tilt: range(0, 20) })] },
-        tiltAtRest: bool,
       },
       ['kind'],
     ),

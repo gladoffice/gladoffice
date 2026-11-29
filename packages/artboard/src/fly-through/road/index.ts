@@ -203,7 +203,12 @@ export const kind: FlyThroughKindModule = {
     const road = asRoad(flyThrough)
     rememberFlyThrough(track, road)
     const stops = track.stops.map((s) => [s.at, s.stop.bend ?? 0])
-    const json = canonicalJson({ road, stops, frame: [track.width, track.height] })
+    const json = canonicalJson({
+      road,
+      stops,
+      ...(track.scenery ? { scenery: true } : {}),
+      frame: [track.width, track.height],
+    })
     const key = `${fnv1a(json).toString(36)}.${json.length}|${t}|${size.width}x${size.height}`
     let still = stills.get(key)
     if (!still) {

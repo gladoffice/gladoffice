@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Reply } from '@gladoffice/platform'
+import type { ArtboardDocument } from '../types'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { glbBounds } from '@gladoffice/scene3d-core/embed'
 import { serializeDoc } from '../export/gladoffice-file'
@@ -790,4 +791,80 @@ describe('fly-through ops', () => {
     expect(recipes).toContain('setFlyThroughStop {stop, city:"Paris"}')
     expect(recipes).toContain('addFlyThroughItem {object:{body:"moon"')
   })
+})
+
+it('setFlyThrough sets slides and canvas ops act on the foreground canvas', async () => {
+  const { call } = deckAgent()
+  const apply = async (id: string, ops: Record<string, unknown>[]) => {
+    const result = await call(id, 'design_apply', { ops })
+    expect(result.isError, result.output).toBeFalsy()
+  }
+  await apply('foreground', [
+    {
+      op: 'setFlyThrough',
+      kind: 'strip',
+      theme: 'meadow',
+      slides: 'canvas',
+      card: null,
+      depth: { tilt: 5 },
+      tiltAtRest: true,
+    },
+    { op: 'setFlyThroughStop', stop: 's2', board: { x: 4000, y: 1000 } },
+    { op: 'arrangeBoards', stops: ['s1', 's2'], mode: 'align', align: 'top' },
+    { op: 'addFlyThroughItem', stop: 's1', dx: 60, role: 'coin', id: 'coin' },
+    {
+      op: 'addFlyThroughItem',
+      element: { type: 'shape', shapeId: 'rect', x: 0, y: 0, width: 40, height: 40 },
+      id: 'deco',
+    },
+    { op: 'setFlyThroughItem', id: 'deco', lift: 250 },
+  ])
+  expect(describeDesign(editor.documentNow)).toMatchObject({
+    flyThrough: {
+      slides: 'canvas',
+      decorations: [{ id: 'deco', lift: 250 }],
+      stops: [
+        { stop: 's1', items: [{ id: 'coin' }] },
+        { stop: 's2', board: { x: 4000, y: 540 } },
+      ],
+    },
+  })
+  await apply('hide', [{ op: 'setFlyThrough', kind: 'strip', slides: 'flat' }])
+  expect(editor.doc.flyThrough).toMatchObject({
+    slides: 'flat',
+    card: null,
+    depth: { tilt: 5 },
+    tiltAtRest: true,
+  })
+  expect(editor.doc.flyThrough?.decorations).toHaveLength(1)
+  await apply('restore', [
+    { op: 'setFlyThrough', kind: 'strip', slides: 'canvas' },
+    { op: 'removeFlyThroughItem', id: 'deco' },
+    { op: 'setFlyThrough', kind: 'strip' },
+  ])
+  expect(editor.doc.flyThrough?.slides).toBe('canvas')
+  expect(editor.doc.flyThrough?.decorations).toBeUndefined()
+  await apply('clear', [{ op: 'setFlyThrough', kind: 'strip', slides: null }])
+  expect(editor.doc.flyThrough?.slides).toBeUndefined()
+})
+
+it('setFlyThroughStop sets and clears camera and reveal', () => {
+  const apply = (doc: ArtboardDocument, op: Record<string, unknown>) => {
+    const result = applyDesignOps(doc, [op])
+    if ('failure' in result) throw new Error(result.failure.error)
+    return result.doc
+  }
+  const made = apply(deck(), { op: 'setFlyThrough', kind: 'canvas' })
+  const stop = { op: 'setFlyThroughStop', stop: 's2' }
+  const set = apply(made, { ...stop, camera: true, reveal: true })
+  expect(set.flyThrough?.stops?.s2).toEqual({ camera: true, reveal: true })
+  const cleared = apply(set, { ...stop, camera: null, reveal: null })
+  expect(cleared.flyThrough?.stops?.s2).toEqual({})
+  expect(applyDesignOps(made, [{ ...stop, camera: false, reveal: false }])).toHaveProperty(
+    'failure',
+  )
+
+  const fields = designOpCatalogBody().ops.find((entry) => entry.op === stop.op)?.schema?.properties
+  expect(fields).toHaveProperty('camera')
+  expect(fields).toHaveProperty('reveal')
 })

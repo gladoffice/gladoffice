@@ -3273,6 +3273,7 @@ export default {
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint не сохраняет: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'ходьбу и прыжки героя',
   'the parallax layers|fly-through pptx loss': 'слои с параллаксом',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': 'пролёт вдоль дороги',
   'the bounce and burst moves|fly-through pptx loss': 'движения с отскоком и разлётом',
   "the plane's lean|fly-through pptx loss": 'наклон плоскости',
@@ -3303,6 +3304,12 @@ export default {
   'Snow|road scenery': 'Снег',
   'Circuit|road scenery': 'Гоночная трасса',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'Scenes|fly-through placement': 'Scenes',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': 'Появление при приближении',
   "Hide this stop's content until the camera comes near":
     'Скрывать содержимое этой остановки, пока камера не приблизится',

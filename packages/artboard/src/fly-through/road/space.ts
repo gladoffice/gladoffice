@@ -65,6 +65,7 @@ export function roadLayers(track: Track, road: RoadFlyThrough) {
 
 /** the stops' contents at t (2.4): the space's planes, each with the road's perspective */
 export function roadPlanes(track: Track, t: number, road?: RoadFlyThrough): PlaneShot[] {
+  if (track.scenery) return []
   const s = spaced(track, road)
   return spacePlanes(s.track, t, s.flyThrough)
 }

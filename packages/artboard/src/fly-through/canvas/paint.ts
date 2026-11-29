@@ -54,20 +54,22 @@ export interface CanvasNode {
 
 /**
  * the cards (the larger first, so a detail board lying on an overview board shows on it; then
- * stop order), then the decorations (a higher lift later). `every`: the boards without a card
- * too (shape none), for the map and the plane's extent; `cameras` (the Fly-through mode map): the
- * camera stops' frames last, which draw as boards of shape none
+ * stop order), then the decorations (a higher lift later). `every` includes the boards without
+ * a card (shape none), for the map and the plane's extent.
  */
 export function canvasNodes(
   flyThrough: CanvasFlyThrough,
   track: Track,
-  opts: { every?: boolean; cameras?: boolean } = {},
+  opts: { every?: boolean } = {},
 ): CanvasNode[] {
   const unit = unitPx(track)
   const out: CanvasNode[] = []
   const card = flyThrough.card
   const every = !!opts.every
-  for (const [index, board] of canvasBoards(flyThrough, track).entries()) {
+  for (const [index, board] of (track.scenery && !every
+    ? []
+    : canvasBoards(flyThrough, track)
+  ).entries()) {
     // a camera stop is a framing, not a card (docs/spec/fly-through.md, 11.2)
     if (board.camera) continue
     const shape = boardShape(board.shape, card === null)
@@ -113,24 +115,29 @@ export function canvasNodes(
       decoration: d,
     })
   }
-  if (opts.cameras)
-    for (const [index, board] of canvasBoards(flyThrough, track).entries())
-      if (board.camera)
-        out.push({
-          key: `b:${track.stops[index]!.id}`,
-          node: { x: board.x, y: board.y, rotation: board.rotation },
-          width: track.width * board.scale,
-          height: track.height * board.scale,
-          card: {
-            fill: 'transparent',
-            radius: 0,
-            shadow: false,
-            index,
-            scale: board.scale,
-            shape: 'none',
-            camera: true,
-          },
-        })
+  return out
+}
+
+/** The Fly-through mode map also shows each camera stop's frame. */
+export function canvasMapNodes(flyThrough: CanvasFlyThrough, track: Track): CanvasNode[] {
+  const out = canvasNodes(flyThrough, track, { every: true })
+  for (const [index, board] of canvasBoards(flyThrough, track).entries())
+    if (board.camera)
+      out.push({
+        key: `b:${track.stops[index]!.id}`,
+        node: { x: board.x, y: board.y, rotation: board.rotation },
+        width: track.width * board.scale,
+        height: track.height * board.scale,
+        card: {
+          fill: 'transparent',
+          radius: 0,
+          shadow: false,
+          index,
+          scale: board.scale,
+          shape: 'none',
+          camera: true,
+        },
+      })
   return out
 }
 

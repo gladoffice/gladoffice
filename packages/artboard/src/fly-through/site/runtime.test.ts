@@ -2,6 +2,8 @@
 // @vitest-environment jsdom
 // The exported deck's fly-through runtime (docs/spec/fly-through.md, 5), with the placeholder kind.
 import { describe, expect, it, vi } from 'vitest'
+import { kind as road } from '../road/index'
+import * as props from '../road/landscape-props'
 import { placeholderKind } from '../placeholder'
 import { runDeck, runSite, spreadTops, type SlideEventDetail, type FlyThroughData } from './runtime'
 import { siteBoards } from './boards'
@@ -123,6 +125,124 @@ describe('the fly-through runtime of an exported website', () => {
     }
   }
 
+  it("a flat website's road runtime lays out no slides and draws no boards", async () => {
+    document.body.innerHTML =
+      '<div class="gladoffice-fly-through-backdrop"><img src="still-1.png"></div>' +
+      '<section data-el-id="a"></section><section data-el-id="b"></section>'
+    globalThis.CSS ??= { escape: (v: string) => v, supports: () => false } as never
+    window.matchMedia = (() => ({ matches: false })) as never
+    const frames: FrameRequestCallback[] = []
+    const raf = vi
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((step) => frames.push(step))
+    const ctx = new Proxy(
+      {},
+      {
+        get: (_target, key) =>
+          key === 'canvas'
+            ? { width: 800, height: 450 }
+            : key === 'createLinearGradient' || key === 'createRadialGradient'
+              ? () => ({ addColorStop() {} })
+              : () => {},
+      },
+    ) as CanvasRenderingContext2D
+    const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx)
+    const posts = vi.spyOn(props, 'drawPosts')
+    const planes = vi.spyOn(road, 'planes')
+    const data: FlyThroughData = {
+      host: 'site',
+      flyThrough: { kind: 'road', theme: 'circuit', slides: 'flat' },
+      stops: [{ id: 'a' }, { id: 'b' }],
+      width: 800,
+      height: 450,
+    }
+    const layer = runSite(road, data)!
+    try {
+      await layer.ready
+      window.dispatchEvent(new Event('scroll'))
+      const draw = frames.at(-1)!
+      draw(0)
+      expect(document.querySelector('.gladoffice-fly-through-backdrop canvas')).toBeTruthy()
+      expect(context).toHaveBeenCalled()
+      expect(posts).not.toHaveBeenCalled()
+      expect(planes).not.toHaveBeenCalled()
+      expect(
+        [...document.querySelectorAll<HTMLElement>('section')].map((el) => el.style.transform),
+      ).toEqual(['', ''])
+    } finally {
+      layer.destroy()
+      raf.mockRestore()
+      context.mockRestore()
+      posts.mockRestore()
+      planes.mockRestore()
+    }
+  })
+
+  it('a website scrolls the world and foreground canvas together and places sections on the cards', async () => {
+    document.body.innerHTML =
+      '<div class="gladoffice-fly-through-backdrop"><img src="still-1.png"></div>' +
+      '<section data-el-id="a"></section><section data-el-id="b"></section>'
+    globalThis.CSS ??= { escape: (v: string) => v, supports: () => false } as never
+    window.matchMedia = (() => ({ matches: false })) as never
+    const [first, second] = [...document.querySelectorAll<HTMLElement>('section')]
+    const top = vi
+      .spyOn(second!, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 400, 800, 400))
+    const scroll = Object.getOwnPropertyDescriptor(window, 'scrollY')!
+    Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true })
+    const height = vi
+      .spyOn(document.documentElement, 'scrollHeight', 'get')
+      .mockReturnValue(window.innerHeight + 800)
+    const frames: FrameRequestCallback[] = []
+    const raf = vi
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((step) => frames.push(step))
+    const draw = vi.fn()
+    const world = {
+      ...placeholderKind,
+      mount: (...args: Parameters<typeof placeholderKind.mount>) => ({
+        ...placeholderKind.mount(...args),
+        draw,
+      }),
+    }
+    const data: FlyThroughData = {
+      host: 'site',
+      flyThrough: {
+        kind: 'strip',
+        theme: 'meadow',
+        slides: 'canvas',
+        stops: { b: { ease: 'linear' } },
+        boards: { a: { x: 0, y: 0 }, b: { x: 1000, y: 0 } },
+      },
+      stops: [{ id: 'a' }, { id: 'b' }],
+      width: 800,
+      height: 450,
+    }
+    const json = document.createElement('script')
+    json.type = 'application/json'
+    json.id = 'gladoffice-fly-through'
+    json.textContent = JSON.stringify(data)
+    document.body.append(json)
+    await import('./canvas')
+    const layer = runSite(world, data)!
+    try {
+      await layer.ready
+      const card = document.querySelector<HTMLElement>('.gladoffice-canvas [data-board="0"]')!
+      const rest = card.style.transform
+      Object.defineProperty(window, 'scrollY', { value: 200 })
+      frames.at(-1)!(0)
+      expect(draw).toHaveBeenLastCalledWith(0.5, true, undefined)
+      expect(card.style.transform).not.toBe(rest)
+      expect(first!.style.transform).toContain(card.style.transform)
+    } finally {
+      layer.destroy()
+      top.mockRestore()
+      Object.defineProperty(window, 'scrollY', scroll)
+      height.mockRestore()
+      raf.mockRestore()
+    }
+  })
+
   it("a phone shows the sections' stills and makes no live layer; wider, the live layer in the design's space", () => {
     // fly-through.md, 2.5, Phones (owner decision, 2026-11-27)
     const phone = site(390)
@@ -203,7 +323,7 @@ describe('the fly-through runtime of an exported website', () => {
           kind: 'road',
           theme: 'neon',
           stops: {},
-          ...(inFlow ? { sectionsInFlow: true as const } : {}),
+          ...(inFlow ? { slides: 'flat' } : {}),
         },
         stops: [{ id: 'a' }, { id: 'b' }],
         width: 1440,

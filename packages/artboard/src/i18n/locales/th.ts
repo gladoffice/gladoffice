@@ -3209,6 +3209,7 @@ export default {
     'PowerPoint จะไม่เก็บรายการต่อไปนี้: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'การเดินและการกระโดดของตัวละครหลัก',
   'the parallax layers|fly-through pptx loss': 'เลเยอร์พารัลแลกซ์',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': 'การบินของกล้องตามแนวถนน',
   'the bounce and burst moves|fly-through pptx loss': 'การเคลื่อนไหวแบบเด้งและแตกกระจาย',
   "the plane's lean|fly-through pptx loss": 'การเอียงของระนาบ',
@@ -3238,6 +3239,12 @@ export default {
   'Snow|road scenery': 'หิมะ',
   'Circuit|road scenery': 'สนามแข่งรถ',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'Scenes|fly-through placement': 'Scenes',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': 'แสดงเมื่อกล้องเข้าใกล้',
   "Hide this stop's content until the camera comes near":
     'ซ่อนเนื้อหาที่จุดหยุดนี้จนกว่ากล้องจะเข้าใกล้',

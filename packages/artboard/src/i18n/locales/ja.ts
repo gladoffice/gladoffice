@@ -3247,6 +3247,7 @@ export default {
     'PowerPointでは次の要素が省略されます：{list}',
   "the hero's walk and jumps|fly-through pptx loss": 'キャラクターの歩行とジャンプ',
   'the parallax layers|fly-through pptx loss': '視差レイヤー',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': '道路に沿ったカメラの飛行',
   'the bounce and burst moves|fly-through pptx loss': 'バウンドと飛散の動き',
   "the plane's lean|fly-through pptx loss": '平面の傾き',
@@ -3276,6 +3277,12 @@ export default {
   'Snow|road scenery': '雪',
   'Circuit|road scenery': 'サーキット',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'Scenes|fly-through placement': 'Scenes',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': '近づくと表示',
   "Hide this stop's content until the camera comes near":
     'カメラが近づくまで、この停止位置のコンテンツを非表示にする',

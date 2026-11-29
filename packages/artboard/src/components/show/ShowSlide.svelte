@@ -11,6 +11,7 @@
   import { pageHeight } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { showTimeline, type ShowStep } from './stage'
+  import { slidesOf } from '../../fly-through/slides'
   import type FlyThroughShow from './FlyThroughShow.svelte'
   import { fillToCss } from '../../utils/fills'
 
@@ -59,6 +60,8 @@
    * transition, in every window from the same step; the builds start once it has arrived
    */
   const hasFlyThrough = $derived(!!step.doc.flyThrough && step.doc.kind === 'deck')
+  const flatSlides = $derived(slidesOf(step.doc.flyThrough) === 'flat')
+  const flyThroughPlanes = $derived(hasFlyThrough && !flatSlides)
   let flyThroughShow = $state<FlyThroughShow>()
   let arrival: Promise<void> | null = null
   let flyThroughMoving = $state(false)
@@ -69,9 +72,12 @@
       const from = shownIndex
       shownIndex = to
       if (!hasFlyThrough || !flyThroughShow || from === to) return
-      const done = (arrival = flyThroughShow.move(from, to))
-      flyThroughMoving = true
-      void done.then(() => arrival === done && (flyThroughMoving = false))
+      const done = flyThroughShow.move(from, to)
+      if (flyThroughPlanes) {
+        arrival = done
+        flyThroughMoving = true
+        void done.then(() => arrival === done && (flyThroughMoving = false))
+      }
     })
   })
 
@@ -143,12 +149,12 @@
       style:position="relative"
       style:width="{step.doc.width * scale}px"
       style:height="{height * scale}px"
-      style:visibility={flyThroughMoving ? 'hidden' : undefined}
-      style:animation={page.transition && !hasFlyThrough && step.nav === 'forward'
+      style:visibility={flyThroughPlanes && flyThroughMoving ? 'hidden' : undefined}
+      style:animation={page.transition && !flyThroughPlanes && step.nav === 'forward'
         ? transitionAnimation(
             page.transition.effect,
             page.transition.duration,
-            motion,
+            flatSlides && motion !== 'full' ? 'off' : motion,
             `${documentSeed(step.doc)}:${page.id}:${show}`,
             page.transition.params,
           )

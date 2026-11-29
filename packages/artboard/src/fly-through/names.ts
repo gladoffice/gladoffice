@@ -19,6 +19,7 @@ export const FLY_THROUGH_FEATURE_NAMES: Record<(typeof FLY_THROUGH_FEATURES)[num
   {
     reveal: 'Zoom reveal|fly-through look',
     layers: 'Background layers|fly-through',
+    'canvas-foreground': 'Slides on a 2D canvas',
   }
 
 /** the Fly-through toggle's name, and the website note that its sections are the stops */

@@ -9,11 +9,18 @@
  */
 import type { FlyThrough } from '../../types-fly-through'
 import { flyThroughRuntime, type FlyThroughRuntime } from '../space/needs'
-import { PHONE_QUERY, type FlyThroughKindModule, type FlyThroughLayer } from '../kind'
+import {
+  PHONE_QUERY,
+  type FlyThroughKindModule,
+  type FlyThroughLayer,
+  type PlaneShot,
+} from '../kind'
 import { scrollT } from '../driver'
 import { playFlyThroughMove } from '../play'
 import { flyThroughTrack, type FlyThroughStopRef, type Track } from '../track'
 import { revealAt } from '../reveal'
+import { slidesOf } from '../slides'
+import { canvasRuntime } from './canvas-hook'
 import type { SiteBoards } from './boards'
 
 /** what the export writes into `#gladoffice-fly-through` */
@@ -161,6 +168,10 @@ export function runDeck(
   const flyThroughBox = doc.querySelector<HTMLElement>('.artboard-stage')
   if (!flyThroughBox) return
   const slides = [...doc.querySelectorAll<HTMLElement>('.artboard-slide')]
+  const placement = slidesOf(data.flyThrough)
+  const flat = placement === 'flat'
+  if (flat) kind = { ...kind, planes: () => [] }
+  else if (placement === 'canvas') kind = canvasRuntime()?.(kind) ?? kind
   const track = flyThroughTrack(data.flyThrough, data.stops, data)
   const reduced = reducedMotion()
   const layer = kind.mount(
@@ -199,7 +210,7 @@ export function runDeck(
   doc.addEventListener('gladoffice:slide', (event) => {
     const { from, to, hold } = (event as CustomEvent<SlideEventDetail>).detail
     abort?.abort()
-    clear()
+    if (!flat) clear()
     const start = from >= 0 ? at : to
     at = to
     if (reduced || start === to) {
@@ -219,12 +230,12 @@ export function runDeck(
         signal: controller.signal,
         onPlanes(shots, t, view) {
           fill?.(t)
+          if (flat) return
           reveal?.(t, view)
-          const shown = new Set(shots.map((p) => p.index))
           for (const [i, s] of slides.entries()) {
             const shot = shots.find((p) => p.index === i)
             if (!shot) {
-              if (!shown.has(i)) s.style.removeProperty('display')
+              s.style.removeProperty('display')
               continue
             }
             s.style.display = 'block'
@@ -234,7 +245,7 @@ export function runDeck(
           }
         },
       }).then(() => {
-        if (abort !== controller) return
+        if (flat || abort !== controller) return
         clear()
         reveal?.(to, null)
       }),
@@ -269,17 +280,72 @@ export function spreadTops(tops: readonly number[], max: number): number[] {
   return tops.map((top, i) => (i < reach ? top : from + ((max - from) * (i - reach + 1)) / tail))
 }
 
-/** a website page: a sticky backdrop the viewport's size, the camera on the scroll */
+/** Move the section's picture with its board while the section reserves its normal scroll space. */
+function sitePlanes(sections: HTMLElement[], win: Window) {
+  const placed = sections.map(({ style }) => {
+    const { transform, transformOrigin, visibility, zIndex } = style
+    return { style, own: { transform, transformOrigin, visibility, zIndex } }
+  })
+  let boxes: { top: number; left: number; scale: number }[]
+  const clear = () => {
+    for (const { style, own } of placed) Object.assign(style, own)
+  }
+  return {
+    clear,
+    measure() {
+      clear()
+      boxes = sections.map((section) => {
+        const { top, left, width } = section.getBoundingClientRect()
+        return {
+          top: top + win.scrollY,
+          left,
+          scale: section.offsetWidth ? width / section.offsetWidth || 1 : 1,
+        }
+      })
+      return boxes.map(({ top }) => top)
+    },
+    draw(shots: PlaneShot[]) {
+      const scroll = win.scrollY
+      for (const [i, { style, own }] of placed.entries()) {
+        const shot = shots.find(({ index }) => index === i)
+        style.visibility = shot ? own.visibility : 'hidden'
+        if (!shot) continue
+        const { top, left, scale } = boxes[i]!
+        const k = 1 / scale
+        style.transformOrigin = `${(win.innerWidth / 2 - left) * k}px ${(win.innerHeight / 2) * k}px`
+        style.transform = `translateY(${(scroll - top) * k}px) scale3d(${k},${k},${k}) ${shot.transform} scale3d(${scale},${scale},${scale})${own.transform && own.transform !== 'none' ? ` ${own.transform}` : ''}`
+        style.zIndex = String(shot.z)
+      }
+    },
+  }
+}
+
 export function runSite(
   kind: FlyThroughKindModule,
   data: FlyThroughData,
   doc: Document = document,
   linked?: ScrollLinked,
-  /** a single file's page root holding this fly-through's backdrop and sections */
   root: Document | HTMLElement = doc,
   /** the road's runtime: its sections laid out as its boards (2.5, `./boards`) */
   boardsOf?: (sections: readonly HTMLElement[], win: Window) => SiteBoards,
-) {
+): FlyThroughLayer | null | undefined {
+  return runSitePage(kind, data, doc, linked, root, sitePlanes, boardsOf)
+}
+
+/** a website page: a sticky backdrop the viewport's size, the camera on the scroll */
+export function runSitePage(
+  kind: FlyThroughKindModule,
+  data: FlyThroughData,
+  doc: Document,
+  linked: ScrollLinked | undefined,
+  /** a single file's page root holding this fly-through's backdrop and sections */
+  root: Document | HTMLElement,
+  placeSections?: typeof sitePlanes,
+  /** the road's runtime: its sections laid out as its boards (2.5, `./boards`) */
+  boardsOf?: (sections: readonly HTMLElement[], win: Window) => SiteBoards,
+): FlyThroughLayer | null | undefined {
+  const stack = slidesOf(data.flyThrough) === 'canvas' ? canvasRuntime() : undefined
+  if (stack) kind = stack(kind)
   const backdrop = root.querySelector<HTMLElement>('.gladoffice-fly-through-backdrop')
   const sections = data.stops
     .map((s) => root.querySelector<HTMLElement>(`[data-el-id="${CSS.escape(s.id)}"]`))
@@ -287,21 +353,20 @@ export function runSite(
   if (!backdrop || !sections.length) return
   const still = backdrop.querySelector<HTMLImageElement>('img')
   const win = doc.defaultView!
-  // a road's sections are its boards (2.5), unless it keeps them in flow (temporary field)
+  // on a 2D canvas the sections ride the canvas's boards (14.5); in the scene a road's sections
+  // are its boards (2.5); with normal transitions they stay in flow (14.4)
+  const layout = stack ? placeSections?.(sections, win) : undefined
   const boards =
-    boardsOf && !(data.flyThrough as { sectionsInFlow?: boolean }).sectionsInFlow
-      ? boardsOf(sections, win)
-      : null
+    !layout && boardsOf && slidesOf(data.flyThrough) === 'scene' ? boardsOf(sections, win) : null
   let tops: number[] = []
   let ends: number[] = []
   let max = 0
   const measure = () => {
     boards?.unlay()
+    const positions =
+      layout?.measure() ?? sections.map((el) => el.getBoundingClientRect().top + win.scrollY)
     max = doc.documentElement.scrollHeight - win.innerHeight
-    tops = spreadTops(
-      sections.map((el) => el.getBoundingClientRect().top + win.scrollY),
-      max,
-    )
+    tops = spreadTops(positions, max)
     ends = boards ? boards.ends(tops, max) : tops
   }
   measure()
@@ -328,6 +393,7 @@ export function runSite(
       layer?.destroy()
       host?.remove()
       layer = host = null
+      layout?.clear()
       if (still) still.style.visibility = ''
       return cut()
     }
@@ -366,8 +432,9 @@ export function runSite(
     const moving = performance.now() - movedAt < 150
     const t = scrollT(track, scroll, tops, ends)
     layer.draw(t, moving)
+    if (layout) layout.draw(kind.planes(track, t))
     boards?.lay(kind.planes(track, t), scroll)
-    reveal?.(t, track)
+    reveal?.(t, kind.planeTrack?.(track) ?? track)
     // once more after the scroll stops, so the hero stands
     if (moving) request()
   }

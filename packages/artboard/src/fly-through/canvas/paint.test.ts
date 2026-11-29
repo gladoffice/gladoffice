@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CanvasFlyThrough } from '../../types-fly-through'
 import { flyThroughTrack } from '../track'
-import { canvasExtent, canvasNodes, canvasStillSvg } from './paint'
+import { canvasExtent, canvasMapNodes, canvasNodes, canvasStillSvg } from './paint'
 
 const FRAME = { width: 1920, height: 1080 }
 const STOPS = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id }))
@@ -51,9 +51,10 @@ describe('board shapes', () => {
     expect(canvasNodes(framed, ftrack, { every: true }).some((n) => n.card?.index === 4)).toBe(
       false,
     )
-    expect(
-      canvasNodes(framed, ftrack, { cameras: true }).find((n) => n.card?.index === 4)?.card,
-    ).toMatchObject({ shape: 'none', camera: true })
+    expect(canvasMapNodes(framed, ftrack).find((n) => n.card?.index === 4)?.card).toMatchObject({
+      shape: 'none',
+      camera: true,
+    })
     // the still draws the circle as a round card
     const svg = await canvasStillSvg(flyThrough, track, 2, FRAME, true)
     expect(svg).toContain(`rx="${Math.round((diagonal / 2) * 100) / 100}"`)

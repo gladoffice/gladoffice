@@ -6,6 +6,8 @@
 // here the kinds load for their planes (in the worker or on the page); the fly-through's pictures
 // are drawn on the page (./fly-through-picture.ts).
 import { loadFlyThroughKind } from '../../fly-through/load'
+import { canvasOf, slidesOf } from '../../fly-through/slides'
+import { flyThroughTrack } from '../../fly-through/track'
 import type { PlaneShot } from '../../fly-through/kind'
 import type { VideoFlyThrough } from './fly-through-frames'
 
@@ -13,15 +15,18 @@ export * from './fly-through-frames'
 
 /** the kind's planes, loaded once (in the worker or on the page) */
 export async function flyThroughPlanes(vs: VideoFlyThrough): Promise<(t: number) => PlaneShot[]> {
-  const kind = await loadFlyThroughKind(vs.flyThrough.kind)
+  const mode = slidesOf(vs.flyThrough)
+  if (mode === 'flat') return () => []
+  const flyThrough = mode === 'canvas' ? canvasOf(vs.flyThrough)! : vs.flyThrough
+  // The worker receives the plan by value, so rebind the canvas track to its boards there too.
+  const track =
+    flyThrough.kind === 'canvas' ? flyThroughTrack(flyThrough, vs.track.stops, vs.track) : vs.track
+  const kind = await loadFlyThroughKind(flyThrough.kind)
   // a road reads its half width from the fly-through its track was last given
-  if (vs.flyThrough.kind === 'road')
-    (await import('../../fly-through/road/camera')).rememberFlyThrough(vs.track, vs.flyThrough)
+  if (flyThrough.kind === 'road')
+    (await import('../../fly-through/road/camera')).rememberFlyThrough(track, flyThrough)
   // a space reads which boards show from its fly-through
-  if (vs.flyThrough.kind === 'space')
-    (await import('../../fly-through/space/planes')).rememberSpace(vs.track, vs.flyThrough)
-  // a canvas's planes read its boards the same way
-  if (vs.flyThrough.kind === 'canvas')
-    (await import('../../fly-through/canvas/camera')).rememberCanvas(vs.track, vs.flyThrough)
-  return (t) => kind.planes(vs.track, t)
+  if (flyThrough.kind === 'space')
+    (await import('../../fly-through/space/planes')).rememberSpace(track, flyThrough)
+  return (t) => kind.planes(track, t)
 }

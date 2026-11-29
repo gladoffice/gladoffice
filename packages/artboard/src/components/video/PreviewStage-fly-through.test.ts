@@ -31,6 +31,7 @@ vi.mock('../../fly-through/load', async () => {
     loadFlyThroughKind: async () => ({
       ...placeholderKind,
       mount: (host: HTMLElement, ...rest: unknown[]) => {
+        host.dataset.testWorld = (rest[0] as { kind: string }).kind
         const layer = (placeholderKind.mount as (...a: unknown[]) => object)(host, ...rest)
         return { ...layer, draw: (t: number, moving = false) => drawn.push({ t, moving }) }
       },
@@ -268,8 +269,8 @@ it('a video with a fly-through shows no transition wedge on its scenes', () => {
   const doc = load()
   doc.pages[1]!.transition = { effect: 'fade', duration: 500 }
   editor.loadDoc(structuredClone(doc))
-  const blocks = (hasFlyThrough: boolean) => {
-    if (!hasFlyThrough) editor.loadDoc({ ...structuredClone(doc), flyThrough: undefined })
+  const blocks = (slides?: 'flat') => {
+    editor.loadDoc({ ...structuredClone(doc), flyThrough: { ...doc.flyThrough!, slides } })
     const pages = editor.doc.pages
     const view = render(SceneStrip, {
       blocks: pages.map((page, index) => ({ page, index, start: index * 3000, length: 3000 })),
@@ -280,6 +281,50 @@ it('a video with a fly-through shows no transition wedge on its scenes', () => {
     view.unmount()
     return n
   }
-  expect(blocks(true)).toBe(0)
-  expect(blocks(false)).toBe(1)
+  expect(blocks()).toBe(0)
+  expect(blocks('flat')).toBe(1)
+})
+
+it('the preview draws a video on a 2D canvas as the export does, and a flat one with its scene transition', async () => {
+  const doc = load()
+  doc.flyThrough!.slides = 'canvas'
+  doc.pages[1]!.transition = { effect: 'push', duration: 500 }
+  editor.loadDoc(structuredClone(doc))
+  timeline.seek(3500)
+  const view = render(PreviewStage, { full: true })
+  await mounted()
+  await vi.waitFor(
+    () => {
+      flushSync()
+      const layers = [...view.container.querySelectorAll<HTMLElement>('[data-test-world]')]
+      expect(layers.map((el) => el.dataset.testWorld)).toEqual(['strip', 'canvas'])
+      expect(planes(view.container)).toEqual([
+        { scene: doc.pages[0]!.id, transform: 'matrix(1, 0, 0, 1, -50, 0)' },
+        { scene: doc.pages[1]!.id, transform: 'matrix(1, 0, 0, 1, 50, 0)' },
+      ])
+    },
+    { timeout: 10_000 },
+  )
+  expect(drawn.slice(-2)).toEqual([
+    { t: 0.5, moving: true },
+    { t: 0.5, moving: true },
+  ])
+  view.unmount()
+
+  doc.flyThrough!.slides = 'flat'
+  editor.loadDoc(structuredClone(doc))
+  timeline.seek(3250)
+  const flat = render(PreviewStage, { full: true })
+  await vi.waitFor(
+    () => {
+      flushSync()
+      const scenes = [...flat.container.querySelectorAll<HTMLElement>('[data-stage-scene]')]
+      expect(scenes.map((el) => el.style.transform)).toEqual(['', ''])
+      expect(scenes[1]!.style.animation).toMatch(/500ms .*?-250ms/)
+      expect(drawn.at(-1)).toEqual({ t: 0.5, moving: true })
+      expect(flat.container.querySelectorAll('[data-test-world]')).toHaveLength(1)
+    },
+    { timeout: 10_000 },
+  )
+  flat.unmount()
 })

@@ -8,11 +8,12 @@
 export const flyThroughLookId = (kindOrFeature: string) => `fly-through-${kindOrFeature}`
 
 /** the features that give a look, in their order after the kinds (owner decision, 2026-11-29) */
-export const FLY_THROUGH_FEATURES = ['reveal', 'layers'] as const
+export const FLY_THROUGH_FEATURES = ['reveal', 'layers', 'canvas-foreground'] as const
 
 interface HasFlyThrough {
   flyThrough?: {
     kind: string
+    slides?: string
     stops?: Record<string, { reveal?: unknown }>
     layers?: {
       src?: unknown
@@ -32,6 +33,8 @@ const HAS: Record<(typeof FLY_THROUGH_FEATURES)[number], (f: FlyThroughData) => 
   // a layer that draws: a picture, an asset, colours or pieces (12.1); a theme fills such layers
   layers: (f) =>
     (f.layers ?? []).some((l) => !!l && (!!l.src || !!l.asset || !!l.colors || !!l.pieces)),
+  // the slides on a 2D canvas over another kind's world (14.8)
+  'canvas-foreground': (f) => f.slides === 'canvas' && f.kind !== 'canvas',
 }
 
 /**

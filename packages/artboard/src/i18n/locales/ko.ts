@@ -3242,6 +3242,7 @@ export default {
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint에서 제외되는 항목: {list}',
   "the hero's walk and jumps|fly-through pptx loss": '캐릭터의 걷기와 점프',
   'the parallax layers|fly-through pptx loss': '시차 레이어',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': '도로를 따라 날아가는 카메라 움직임',
   'the bounce and burst moves|fly-through pptx loss': '튕기기와 폭발 동작',
   "the plane's lean|fly-through pptx loss": '평면 기울기',
@@ -3272,6 +3273,12 @@ export default {
   'Snow|road scenery': '설경',
   'Circuit|road scenery': '레이싱 서킷',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'Scenes|fly-through placement': 'Scenes',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': '가까워지면 표시',
   "Hide this stop's content until the camera comes near":
     '카메라가 가까워질 때까지 이 정지 지점의 콘텐츠 숨기기',

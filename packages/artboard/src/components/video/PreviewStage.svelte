@@ -12,7 +12,7 @@
     flyThroughDrive,
   } from '../../export/video/fly-through-frames'
   import type { PlaneShot } from '../../fly-through/kind'
-  import { flyThroughStops } from '../../fly-through/edit'
+  import { slidesOf } from '../../fly-through/slides'
   import { revealAt } from '../../fly-through/reveal'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { createSoundPlayer } from '../../sound/player'
@@ -69,7 +69,9 @@
   const reduced = media('(prefers-reduced-motion: reduce)')
   const light = media('(max-width: 639px)')
   const vs = $derived(plan.flyThrough)
-  const stops = $derived(vs ? flyThroughStops(doc) : [])
+  const placement = $derived(slidesOf(vs?.flyThrough))
+  const flat = $derived(placement === 'flat')
+  const stops = $derived(vs?.track.stops ?? [])
   const drive = $derived(
     vs && moment
       ? flyThroughDrive(
@@ -83,11 +85,12 @@
   /** in a move (not cut): the scene before is drawn too */
   const moving = $derived(!!drive && !!moment?.move && !reduced && drive.u < 1)
   const revealShare = (stop: number | undefined) =>
-    moving && vs && drive && stop !== undefined ? revealAt(vs.track, drive.t, stop) : 1
+    moving && !flat && vs && drive && stop !== undefined ? revealAt(vs.track, drive.t, stop) : 1
   let planesOf = $state.raw<((t: number) => PlaneShot[]) | null>(null)
   $effect(() => {
     const v = vs
-    if (!v) return
+    planesOf = null
+    if (!v || flat) return
     let live = true
     void import('../../export/video/fly-through')
       .then((m) => m.flyThroughPlanes(v))
@@ -98,12 +101,12 @@
   })
   /** each drawn scene's place in a move: the export's matrix of its plane, by plan index */
   const placed = $derived.by(() => {
-    if (!vs || !drive || !moving || !moment?.move || !planesOf) return null
-    const { from, to } = moment.move
+    if (!vs || !drive || !planesOf || flat) return null
+    if (!moving && placement !== 'canvas') return null
     const byStop = new Map(planesOf(drive.t).map((p) => [p.index, p]))
-    const at = (stop: number) => {
-      const p = byStop.get(stop)
-      if (!p) return { transform: 'none', opacity: 0, z: 0 }
+    const at = (stop: number | undefined) => {
+      const p = stop === undefined ? undefined : byStop.get(stop)
+      if (!p) return moving ? { transform: 'none', opacity: 0, z: 0 } : undefined
       const [a, b, c, d, e, f] = planeMatrix(p.transform, doc.width, doc.height, perspectiveOf(vs))
       return {
         transform: `matrix(${a}, ${b}, ${c}, ${d}, ${e * scale}, ${f * scale})`,
@@ -111,7 +114,7 @@
         z: p.z,
       }
     }
-    return { under: at(from), shown: at(to) }
+    return { under: at(moment?.move?.from), shown: at(shown?.planned.stop) }
   })
   /**
    * a scene over the fly-through without its fill, and its fill alone under the fly-through: one object
@@ -137,7 +140,7 @@
   /** the transition placed at the moment, paused there (set again on every frame it plays) */
   const animation = $derived.by(() => {
     const tr = moment?.transition
-    if (!tr) return undefined
+    if (!tr || (flat && reduced)) return undefined
     const css = transitionAnimation(
       tr.effect as TransitionEffect,
       tr.duration,
@@ -291,7 +294,7 @@
             {/await}
           </div>
         {/if}
-        {#if under && (!vs || moving)}
+        {#if under && (flat ? !!animation : !vs || moving)}
           {#key under.page.id}
             <StageScene
               page={bare(under.page)}

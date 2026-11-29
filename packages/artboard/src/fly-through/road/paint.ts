@@ -39,6 +39,7 @@ export interface RoadPaint {
 
 /** the stops ahead of t whose billboards an edit-mode picture draws (light: the next only) */
 export function facesAhead(track: Track, t: number, light: boolean): number[] {
+  if (track.scenery) return []
   const from = Math.floor(Math.max(0, t)) + 1
   const out: number[] = []
   for (let i = from; i < track.stops.length && out.length < (light ? 1 : AHEAD); i++) out.push(i)
@@ -219,6 +220,7 @@ export function paintRoad(
         z: b.z,
       })),
       t,
+      scenery: track.scenery,
       foreground: flyThrough.foreground,
       ms: sceneMs(t),
       seed: flyThrough.seed ?? theme.field.seed ?? 1,

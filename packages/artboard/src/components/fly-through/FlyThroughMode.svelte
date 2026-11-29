@@ -4,7 +4,14 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { setFlyThrough, setFlyThroughStop, flyThroughOf } from '../../fly-through/edit'
+  import {
+    setFlyThrough,
+    setFlyThroughSlides,
+    setFlyThroughStop,
+    flyThroughOf,
+  } from '../../fly-through/edit'
+  import { slidesOf, type FlyThroughSlides } from '../../fly-through/slides'
+  import { resolveKind } from '../../export/html/kind'
   import { SITE_STOPS_NOTE, FLY_THROUGH_KIND_NAMES } from '../../fly-through/names'
   import { flyThroughTrack } from '../../fly-through/track'
   import type { FlyThrough, FlyThroughKind } from '../../types-fly-through'
@@ -77,6 +84,8 @@
   const flyThrough = $derived(flyThroughOf(editor.doc, target))
   const at = $derived(currentStop(editor.doc, editor.page.id))
   const kind = $derived(flyThrough?.kind ?? flyThroughView.pending)
+  const video = $derived(resolveKind(editor.doc) === 'video')
+  const slides = $derived(slidesOf(flyThrough))
   const frame = $derived(flyThroughFrame(editor.doc))
   const thumb = $derived({ width: 160, height: Math.round((160 * frame.height) / frame.width) })
 
@@ -120,6 +129,25 @@
 >
   <header class="head">
     <h2>{kind ? t(FLY_THROUGH_KIND_NAMES[kind]) : t('Choose a fly-through')}</h2>
+    {#if flyThrough}
+      <label class="slides">
+        {site ? t('Sections') : video ? t('Scenes|fly-through placement') : t('Slides')}
+        <select
+          data-fly-through-slides
+          value={slides}
+          onchange={(event) => {
+            const mode = event.currentTarget.value as FlyThroughSlides
+            editor.mapDocument((doc) => setFlyThroughSlides(doc, mode, target))
+          }}
+        >
+          <option value="scene">{t('In the scene')}</option>
+          {#if flyThrough.kind !== 'canvas'}
+            <option value="canvas">{t('On a 2D canvas')}</option>
+          {/if}
+          <option value="flat">{t('Normal transitions')}</option>
+        </select>
+      </label>
+    {/if}
     {#if site}<p class="note">{t(SITE_STOPS_NOTE)}</p>{/if}
   </header>
 
@@ -151,6 +179,11 @@
         </button>
       </div>
     {:else}
+      {#if slides === 'canvas'}
+        {#await flyThroughPanels.canvas() then panel}
+          <panel.default {target} stop={at.stops[at.index]?.id} />
+        {/await}
+      {/if}
       {#await flyThroughPanels[kind]() then panel}
         <panel.default {target} stop={at.stops[at.index]?.id} />
       {/await}
@@ -224,6 +257,22 @@
     font-size: 0.8125rem;
     font-weight: 600;
     color: var(--color-ink-900);
+  }
+
+  .slides {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+  }
+
+  .slides select {
+    width: 100%;
+    border: 1px solid var(--color-ink-200);
+    border-radius: 0.375rem;
+    background: var(--color-surface);
+    color: var(--color-ink-800);
+    padding: 0.25rem;
+    cursor: pointer;
   }
 
   .note {

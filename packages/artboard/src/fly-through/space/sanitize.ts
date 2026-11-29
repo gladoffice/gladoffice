@@ -75,7 +75,7 @@ export function cleanSpaceStop(v: Record<string, unknown>): SpaceStopFields {
 
 export function sanitizeSpace(
   raw: Record<string, unknown>,
-  base: Pick<SpaceFlyThrough, 'stops' | 'seed' | 'layers' | 'assets'>,
+  base: Omit<SpaceFlyThrough, 'kind' | 'objects' | 'environment' | 'show' | 'follow'>,
   ids?: ReadonlySet<string>,
 ): SpaceFlyThrough {
   const objects: SpaceObject[] = []

@@ -2,7 +2,6 @@
 // The reader's clean-up of a fixed camera fly-through (docs/spec/fly-through.md, 13.1): string tests
 // only, no DOM. Unknown fields are kept as written; known ones are checked, clamped or dropped.
 import type { FixedObject, FixedFlyThrough, FixedState } from '../../types-fly-through'
-import type { FlyThroughBaseFields } from '../layers/sanitize'
 import { MAX_DECORATIONS, safeColor } from '../canvas/sanitize'
 
 /** at most this many scene objects (a canvas's decorations' limit) */
@@ -54,16 +53,8 @@ function cleanObject(v: unknown, ids: ReadonlySet<string> | undefined): FixedObj
 }
 
 /** a well-formed fixed camera fly-through; `ids`: the stops whose states are kept */
-export function sanitizeFixed(
-  raw: Raw,
-  base: FlyThroughBaseFields,
-  ids?: ReadonlySet<string>,
-): FixedFlyThrough {
+export function sanitizeFixed(raw: Raw, ids?: ReadonlySet<string>): FixedFlyThrough {
   const out: Raw = { ...raw, kind: 'fixed' }
-  // the fields every kind shares, as the reader cleaned them (absent: dropped)
-  for (const key of ['stops', 'seed', 'layers', 'assets'] as const)
-    if (base[key] === undefined) delete out[key]
-    else out[key] = base[key]
   if (!safeColor(raw.backdrop)) delete out.backdrop
   delete out.objects
   if (Array.isArray(raw.objects)) {

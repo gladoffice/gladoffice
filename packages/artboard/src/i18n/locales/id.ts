@@ -3284,6 +3284,7 @@ export default {
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint tidak menyertakan: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'langkah dan lompatan tokoh utama',
   'the parallax layers|fly-through pptx loss': 'lapisan paralaks',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': 'lintasan terbang kamera di sepanjang jalan',
   'the bounce and burst moves|fly-through pptx loss': 'gerakan memantul dan pecah',
   "the plane's lean|fly-through pptx loss": 'kemiringan bidang',
@@ -3315,6 +3316,12 @@ export default {
   'Snow|road scenery': 'Salju',
   'Circuit|road scenery': 'Sirkuit balap',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'Scenes|fly-through placement': 'Scenes',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': 'Tampilkan saat kamera mendekat',
   "Hide this stop's content until the camera comes near":
     'Sembunyikan konten titik henti ini hingga kamera mendekat',

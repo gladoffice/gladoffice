@@ -17,6 +17,7 @@ import {
 const STRIP = 'presentation-the-lantern-below-g35380'
 const MODEL = 'presentation-rough-ground-rover-g35377'
 const ROAD = 'presentation-the-apricot-loop-g35374'
+const CANVAS_ROAD = 'presentation-the-apricot-loop-canvas-g35374c'
 /** a deck without a fly-through (a 3D space is chosen for it) */
 const PLAIN = 'presentation-a-balcony-for-one-pot-g12009'
 /** a 3D space deck over the Earth's cities to the Moon */
@@ -278,6 +279,47 @@ test('a depth road deck exports to HTML and the next slide flies in', async ({
     )
     .toBe('')
   expect(errors).toEqual([])
+})
+
+test('a road deck on a 2D canvas plays in Present: the board and the road move together', async ({
+  page,
+}) => {
+  const { frame, inner } = await openTemplate(page, CANVAS_ROAD)
+  await enterFlyThrough(frame)
+  await expect(frame.locator('[data-fly-through-slides]')).toHaveValue('canvas')
+  await frame.locator('[data-command="fly-through.done"]').click()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+
+  const slide = '.present-mode .artboard-tr'
+  await startProbes(inner, {
+    road: { selector: '.fly-through-show [data-fly-through="road"] canvas', read: 'pixels' },
+    // The deck's cardless board carries its slide on the foreground canvas's plane.
+    board: {
+      selector: '.fly-through-show [data-fly-through-plane="1"]',
+      read: 'style:transform',
+    },
+    slide: { selector: slide, read: 'style:visibility' },
+  })
+  await expect
+    .poll(async () => seen(await probeRows(inner), 'road').size, { timeout: 30_000 })
+    .toBeGreaterThan(0)
+  await page.keyboard.press('ArrowRight')
+
+  await expect
+    .poll(
+      async () => {
+        const moving = (await probeRows(inner)).filter(
+          (row) => row.slide === 'hidden' && row.board && row.road,
+        )
+        const first = moving[0]
+        return !!first && moving.some((row) => row.board !== first.board && row.road !== first.road)
+      },
+      { message: 'the board and road change between the same two frames', timeout: 15_000 },
+    )
+    .toBe(true)
+  await expect(frame.locator('.present-mode .page-count')).toContainText('2 /')
+  await expect(frame.locator(slide).getByText('The valley circuit', { exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
 })
 
 test('a 3D space deck flies to the next board in Present and exports to HTML', async ({

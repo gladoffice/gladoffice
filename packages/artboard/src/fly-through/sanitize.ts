@@ -21,9 +21,9 @@ import { sanitizeField } from '../lightfield/params'
 import type { FlyThroughStopRef } from './track'
 import { MAX_STRIP_ITEMS } from './edit'
 import { cleanSpaceStop, sanitizeSpace } from './space/sanitize'
-import { sanitizeCanvas } from './canvas/sanitize'
+import { safeColor, sanitizeCanvas } from './canvas/sanitize'
 import { sanitizeFixed } from './fixed/sanitize'
-import { cleanLayers, type FlyThroughBaseFields } from './layers/sanitize'
+import { cleanLayers } from './layers/sanitize'
 
 /** at most this much SVG in a strip's `assets` (chars) */
 const MAX_ASSET_CHARS = 2 * 1024 * 1024
@@ -218,12 +218,14 @@ export function sanitizeFlyThrough(
   if (!obj(raw)) return null
   const ids = stops ? new Set(stops.map((s) => s.id)) : undefined
   const assets = cleanAssets(raw.assets) ?? {}
-  const base: FlyThroughBaseFields = defined({
+  const base = {
     stops: cleanStops(raw.stops, ids),
     seed: num(raw.seed) ? Math.round(Math.abs(raw.seed)) % 2 ** 32 : undefined,
     layers: cleanLayers(raw.layers, assets),
     assets: Object.keys(assets).length ? assets : undefined,
-  })
+    slides: isCatalogName(raw.slides) ? raw.slides : undefined,
+    ...sanitizeCanvas(raw, ids),
+  }
   switch (raw.kind) {
     case 'strip': {
       if (!str(raw.theme)) return null
@@ -278,15 +280,19 @@ export function sanitizeFlyThrough(
           foreground === 'skis' || foreground === 'car' || foreground === null
             ? foreground
             : undefined,
-        sectionsInFlow: raw.sectionsInFlow === true ? true : undefined,
       })
     }
     case 'space':
       return sanitizeSpace(raw, base, ids)
     case 'canvas':
-      return sanitizeCanvas(raw, base, ids)
+      return defined({
+        ...raw,
+        ...base,
+        kind: 'canvas' as const,
+        plane: safeColor(raw.plane) ? raw.plane : undefined,
+      })
     case 'fixed':
-      return sanitizeFixed(raw, base, ids)
+      return sanitizeFixed(defined({ ...raw, ...base }), ids)
     default:
       return null
   }
@@ -311,7 +317,7 @@ export function rekeyFlyThrough(
 ): FlyThrough {
   const copy = structuredClone(flyThrough)
   if (copy.stops) copy.stops = rekeyStops(copy.stops, ids)
-  if (copy.kind === 'canvas' && copy.boards) copy.boards = rekeyStops(copy.boards, ids)
+  if (copy.boards) copy.boards = rekeyStops(copy.boards, ids)
   if (copy.kind === 'strip' && copy.items)
     copy.items = copy.items.flatMap((item) => {
       const to = ids.get(item.stop)

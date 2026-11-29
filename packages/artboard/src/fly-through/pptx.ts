@@ -14,13 +14,21 @@ import { withFlyThroughModels } from './model/pptx'
 import { withCanvasPlane } from './canvas/pptx'
 import { withFixedScene } from './fixed/pptx'
 import { revealing } from './reveal'
+import { slidesOf } from './slides'
 import { pageShot } from './shot'
 import { withStill } from './still'
 import { flyThroughTrack, type Track } from './track'
 import { drawnLayers } from './layers/fit'
 
 /** the PowerPoint transition each kind's move maps to (a space's flight is not mapped: a fade) */
-const TRANSITION = { strip: 'push', road: 'zoom', model: 'fade', space: 'fade' } as const
+const TRANSITION = {
+  strip: 'push',
+  road: 'zoom',
+  model: 'morph',
+  space: 'fade',
+  canvas: 'morph',
+  fixed: 'morph',
+} as const
 
 /**
  * What of the fly-through PowerPoint does not play, for the export's notice (5): one line per kind,
@@ -31,7 +39,10 @@ export function flyThroughPptxLosses(flyThrough: FlyThrough): MessageKey[] {
   // the background layers are flattened into each slide's background (12.6)
   const moving = drawnLayers(flyThrough)?.some((l) => (l.depth ?? 0) > 0)
   const layers = 'the parallax layers|fly-through pptx loss' as const
-  return moving && flyThrough.kind !== 'model' && !own.includes(layers) ? [...own, layers] : own
+  if (moving && flyThrough.kind !== 'model' && !own.includes(layers)) own.push(layers)
+  if (slidesOf(flyThrough) === 'canvas')
+    own.push('the 2D canvas camera moves|fly-through pptx loss')
+  return own
 }
 
 function kindLosses(flyThrough: FlyThrough): MessageKey[] {
@@ -136,28 +147,26 @@ async function flyThroughPages(
 ): Promise<ArtboardDocument> {
   const { flyThrough: _flyThrough, ...rest } = doc
   const frame = { width: doc.width, height: doc.height }
-  if (flyThrough.kind === 'model') return withFlyThroughModels(rest, flyThrough, track)
-  if (flyThrough.kind === 'canvas') return withCanvasPlane(rest, flyThrough, track)
-  if (flyThrough.kind === 'fixed') return withFixedScene(rest, flyThrough, track)
+  const slides = slidesOf(flyThrough)
+  if (slides === 'scene') {
+    if (flyThrough.kind === 'model') return withFlyThroughModels(rest, flyThrough, track)
+    if (flyThrough.kind === 'canvas') return withCanvasPlane(rest, flyThrough, track)
+    if (flyThrough.kind === 'fixed') return withFixedScene(rest, flyThrough, track)
+  }
   const pages = await Promise.all(
     doc.pages.map(async (page) => {
       const shot = pageShot(doc, page, 'still')
       if (!shot) return page
       const { still } = await withStill(shot, frame)
       const stop = track.stops[shot.t]
-      // the fly-through's move replaces the slide's own transition
+      const backgroundImage = { src: still!, mode: 'stretch' as const }
+      if (slides === 'flat') return { ...page, backgroundImage }
       const { transition: _own, ...base } = page
       return {
         ...base,
-        backgroundImage: { src: still!, mode: 'stretch' as const },
-        // the move arriving at this slide; the first slide has none
+        backgroundImage,
         ...(stop && stop.index > 0
-          ? {
-              transition: {
-                effect: TRANSITION[flyThrough.kind],
-                duration: stop.duration,
-              },
-            }
+          ? { transition: { effect: TRANSITION[flyThrough.kind], duration: stop.duration } }
           : {}),
       }
     }),

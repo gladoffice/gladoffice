@@ -2,7 +2,7 @@
 // The fly-through: a scene behind a whole deck or website page, with a camera stop per
 // slide or section (docs/spec/fly-through.md, 1).
 import type { LightField } from './types-lightfield'
-import type { CanvasFlyThroughFields } from './types-fly-through-canvas'
+import type { CanvasFlyThroughFields, CanvasForegroundFields } from './types-fly-through-canvas'
 import type { FixedFlyThroughFields } from './types-fly-through-fixed'
 import type { SpaceEnvironment, SpaceObject, SpaceStopFields } from './types-fly-through-space'
 import type { FlyThroughBackLayer } from './types-fly-through-layers'
@@ -54,8 +54,10 @@ export interface FlyThroughStop extends SpaceStopFields {
   reveal?: true
 }
 
-interface FlyThroughBase {
+interface FlyThroughBase extends CanvasForegroundFields {
   kind: FlyThroughKind
+  /** Where the slides are: scene (default), canvas or flat (section 14). */
+  slides?: string
   /** by stop id (a slide's page id, a section's element id) */
   stops?: Record<string, FlyThroughStop>
   /** absent: the document's motion seed */
@@ -130,12 +132,6 @@ export interface RoadFlyThrough extends FlyThroughBase {
   width?: number
   /** a landscape theme's first-person view (3.3, Landscapes); absent: none; null: none */
   foreground?: 'skis' | 'car' | null
-  /**
-   * TEMPORARY (coordinator, 2026-11-29; docs/spec/fly-through.md, 2.5): a website keeps its
-   * sections in flow over the moving road instead of laying them out as its boards. Only
-   * Brakefield Push House sets it, until a planned backdrop option replaces this field.
-   */
-  sectionsInFlow?: true
 }
 
 /** a 3D world of boards, objects and an environment (docs/spec/fly-through.md, 9) */

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { CanvasElement, Page } from '../../types'
-import type { CanvasFlyThrough } from '../../types-fly-through'
+import type { CanvasForegroundFields } from '../../types-fly-through'
 import { alignElements, distributeElements, type AlignOp } from '../../utils/arrange'
 import { aabbOf, rectCenter, unionRects, type Rect } from '../../utils/geometry'
 import type { Track } from '../track'
@@ -66,7 +66,7 @@ function alignedCentres(
 
 /** Arrange the selected board frames on the plane (docs/spec/fly-through.md, 10.8). */
 export function arrangeBoards(
-  flyThrough: CanvasFlyThrough,
+  flyThrough: CanvasForegroundFields,
   track: Track,
   stops: string[],
   mode: Mode,
