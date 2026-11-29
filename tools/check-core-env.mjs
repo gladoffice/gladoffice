@@ -109,6 +109,7 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/ui/safe-external-url',
   '@gladoffice/ui/scroll-into-view',
   '@gladoffice/ui/shape-clip',
+  '@gladoffice/ui/shape-paths',
   '@gladoffice/ui/wordart-presets',
   '@gladoffice/ui/toast-bus',
   // the artboard model's font fallbacks, script tables and hosted-font list, and the

@@ -7,7 +7,7 @@
  * div (textbox sub-editors replaceChildren() the box on mount).
  */
 import { isPillPreset, presetPath, presetPolygon } from '@gladoffice/pptx-render/preset-geometry'
-import { arrowHeadD, polygonPathD, round2, roundRectPathD } from '@gladoffice/ui/shape-clip'
+import { arrowHeadD, polygonPathD, round2, roundRectPathD } from '@gladoffice/ui/shape-paths'
 
 interface ShapePaths {
   /** fill + stroke */

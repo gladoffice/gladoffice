@@ -2513,7 +2513,7 @@ checked by the same rule:
 `@gladoffice/platform/{op-catalog, agent-surface, base64, zip-parts, trusted-types,
 timed-worker, features, text, text-legacy, escape, part-path}` (base64's `blobToDataUrl`
 alone uses the browser's `FileReader`) and the React-free `@gladoffice/ui` subpaths
-`font-list`, `pasted-html`, `safe-external-url`, `scroll-into-view`, `shape-clip`,
+`font-list`, `pasted-html`, `safe-external-url`, `scroll-into-view`, `shape-clip`, `shape-paths`,
 `wordart-presets` and `toast-bus`, and the root of `@gladoffice/living-photo` (Living Photo's
 data model: types, clean, plan; its runtime, analyse and brush subpaths stay out). A relative import stays in the package or reaches another core
 package. A browser global (`window`, `document`, `navigator`, `localStorage`, `DOMParser`,
@@ -2588,7 +2588,8 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/color`                                       | The suite's one colour parser (`parseColor`, `formatColor`, CSS names) and the HSV    |
 | `@gladoffice/ui/color-palette`                               | The Word palette rows, `swatchGridMove` (its arrow keys), `normalizeSwatchHex`        |
 | `@gladoffice/ui/shape-library`                               | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                         |
-| `@gladoffice/ui/shape-clip`                                  | `shapeClipCss`, `resolveDrawRect`, `listenForShapeDraw`, shape path builders          |
+| `@gladoffice/ui/shape-clip`                                  | `shapeClipCss`, `resolveDrawRect`, `listenForShapeDraw`                               |
+| `@gladoffice/ui/shape-paths`                                 | `round2`, `polygonPathD`, `roundRectPathD`, `arrowHeadD` (shape path builders)        |
 | `@gladoffice/ui/linked-picture`                              | `openLinkedPicture`: a Docs or Sheets picture in a linked Image tab                   |
 | `@gladoffice/ui/symbol-fonts`                                | `isSymbolFontFamily`                                                                  |
 | `@gladoffice/ui/wheel-zoom`                                  | Wheel zoom and paging classifiers                                                     |

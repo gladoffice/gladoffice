@@ -70,6 +70,14 @@ export const artboardShared = /\/packages\/artboard\/src\/(?:host\/capabilities|
 export const uiShapes = /\/packages\/ui\/src\/shape-(?:clip|library)\.ts$/
 
 /**
+ * The preset geometry with the shape path builders (`@gladoffice/ui/shape-paths`): Docs draws
+ * a document's shapes with both at its first open, so one request, and the shapes chunk
+ * stays on use (docs/spec/quality.md, Budgets).
+ */
+export const shapeGeometry =
+  /\/packages\/(?:pptx-render\/src\/preset-geometry|ui\/src\/shape-paths)\.ts$/
+
+/**
  * The shared MenuSelect (`@gladoffice/ui/svelte/MenuSelect.svelte`, about 1.4 KB Brotli) and its
  * option helpers (`svelte/menu.ts`, which imports nothing; otherwise the chunk would pull in
  * the chunk of Sheets' ribbon parts that holds them) with the renamed-kinds table: the shell lists its Save As formats with it and Sheets opens with

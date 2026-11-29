@@ -12,6 +12,7 @@ import {
   middleClick,
   opCatalog,
   pdfIdle,
+  shapeGeometry,
   sharedHelpers,
   shellEditorShared,
   synthPrng,
@@ -65,6 +66,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (docsTextParts.test(path)) return 'docs-text'
   // the shape gallery and its clip paths: one request on use for Sheets and Docs (config/shared-helpers.ts)
   if (uiShapes.test(path)) return 'shapes'
+  // the preset geometry with the shape path builders, which Docs' first open draws with
+  if (shapeGeometry.test(path)) return 'preset-geometry'
   // the modal contract with its Tab wrap and the in-view attachments (config/shared-helpers.ts)
   if (dialogShared.test(path)) return 'dialog-tab'
   // the File menu, the quick-access group beside it with its icons (Search commands' own and

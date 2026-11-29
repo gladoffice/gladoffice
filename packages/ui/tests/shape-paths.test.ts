@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
-import { arrowHeadD, polygonPathD, round2, roundRectPathD } from '../src/shape-clip'
+import { arrowHeadD, polygonPathD, round2, roundRectPathD } from '../src/shape-paths'
 import { shapePreviewPath } from '../src/shape-library'
 
 it.each([

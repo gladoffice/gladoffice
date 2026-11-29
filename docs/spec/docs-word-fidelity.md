@@ -736,3 +736,16 @@ pdf-lib (`likelyAfterOpen` too, so the offline copy holds them). First open unch
 chunk more. `tools/check-web-build.mjs` fails when pdf-lib enters `docs-text`'s static closure
 (`docsTextErrors`) and when any of these parts or the Navigation pane's session and outline
 enter Docs' first open (`docsOnUse`).
+
+Shape paths (2026-11-29). The shared shape path builders (`@gladoffice/ui/shape-paths`) draw a
+document's shapes at first open; they join the preset geometry's chunk (`preset-geometry`,
+`shapeGeometry` in apps/web/config/shared-helpers.ts). The shape gallery and the draw gesture
+(`@gladoffice/ui/shape-library`, `shape-clip`: the `shapes` chunk) load with the Insert tab, on
+use; when the path builders lived in `shape-clip`, the whole `shapes` chunk entered Docs' first
+open and took it 207 B over its cap. No budget raised. `docsOnUse` fails the build when
+`shape-clip` or `shape-library` enter Docs' first open.
+
+Tests: `apps/web/tests/shared-helpers.test.ts`: `the shape path builders join the preset
+geometry, which Docs opens with, never the shapes chunk`; `tools/tests/check-web-build-lazy.test.mjs`:
+`Docs fails the build when its navigation pane, text-file, chart or shape-gallery parts enter the
+opening`.
