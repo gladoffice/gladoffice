@@ -833,7 +833,8 @@ export function computeSectionedSlicesF2(
           anchorNeedH = anchorBlock.spaceBeforePx ?? 0
           for (let li = 0; li < need; li++) anchorNeedH += aLines[li].height
         } else {
-          anchorNeedH = anchorBlock.height // no line data yet (first pass): conservative
+          // Single-line anchors have no line cuts. Their space after can spill.
+          anchorNeedH = anchorBlock.height - (anchorBlock.spaceAfterPx ?? 0)
         }
       }
       const chainPlusAnchorH = chainH + anchorNeedH

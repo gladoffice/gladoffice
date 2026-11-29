@@ -128,6 +128,15 @@ Tests:
 
 Tests (`apps/docs/tests/keepnext-chain-overlong.test.ts`): `an overlong keepNext chain starts on a fresh page`
 
+- **A single-line keep-with-next anchor may spill its space after.** The
+  anchor fits at the foot of a page if its line fits. Its space after may
+  extend into the margin, as for an ordinary paragraph. In `Rec2015_018`, Word keeps
+  the logos and the one-line "In collaboration" paragraph on the cover. The line's
+  PDF text box spans 1046.5–1058.7 px at 96 dpi, above the 1065.9 px body bottom.
+
+Tests (`apps/docs/tests/keepnext-chain-overlong.test.ts`):
+`a keepNext chain fits with a single-line anchor whose space after spills`
+
 - **A paragraph ending in a page break has one line**, also when run marks nest around the
   break (`<em><span><br></span></em>`, an italic run): the editor's phantom line after it is
   hidden, so a break-only paragraph at the bottom of a cover fits there as in Word instead of
