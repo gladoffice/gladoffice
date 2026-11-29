@@ -122,6 +122,20 @@ test('groupStats averages the scored files and counts the failed ones', () => {
   assert.equal(stats.dyMedian, 5)
 })
 
+test('the summary header shows the font hinting recorded with the results', () => {
+  const summary = summarize([
+    result('docx/a.docx', 0.9, { fontHinting: 'none' }),
+    { ...results[3], fontHinting: 'none' },
+    result('docx/b.docx', 0.5, { fontHinting: 'full' }),
+    result('docx/c.docx', 0.7),
+  ])
+  assert.deepEqual(summary.overall.fontHinting, { none: 2, full: 1, unrecorded: 1 })
+  assert.match(
+    summaryMarkdown(summary, []),
+    /^# Docs fidelity summary\n\nChromium font hinting: none \(2\), full \(1\), unrecorded \(1\)\./,
+  )
+})
+
 test('summarize groups by flag, lowest score first, and classes the errors', () => {
   const summary = summarize(results)
   assert.deepEqual(

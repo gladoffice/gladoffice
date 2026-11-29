@@ -708,6 +708,28 @@ Tests:
 - `packages/docs-core/tests/css-font-family.test.ts`: `a PostScript Arial name takes Arial's chain`
 - `packages/docs-core/tests/css-font-family.test.ts`: `a PostScript Courier New name takes the monospace chain`
 
+## 14. Font hinting in the fidelity harness
+
+Full font hinting in headless Chromium on the harness's Linux host can round glyph
+advances to whole pixels. In `3c3a60e1a60f-test_segfault_while_save`, this wraps `to`
+onto the line after “What did Timbuktu have to offer geographically”, which fits
+with `to` on the same line in Word's PDF. The quoted words measure 331 px with full
+hinting in Carlito Bold at 16 px, 318.5 px from that font's TrueType advances, and
+318.4 px in Word's PDF in Calibri Bold at 12 pt. With hinting disabled, Chromium
+measures 316.3 px and the wrap matches Word's.
+
+The harness accepts `--font-hinting full|none` and passes the value to Chromium as
+`--font-render-hinting=<value>`. Use the default `full` for comparison with historical
+runs, or `none` when investigating line wrapping or pagination with fractional glyph
+advances. Each result records `fontHinting` and the summary header shows the modes
+recorded in the results.
+
+Tests:
+
+- `tools/docs-fidelity/tests/ours.test.mjs`: `the harness defaults to full font hinting in Chromium`,
+  `the harness passes disabled font hinting to Chromium`, `the harness rejects unsupported font hinting`
+- `tools/docs-fidelity/tests/report.test.mjs`: `the summary header shows the font hinting recorded with the results`
+
 ## Budgets
 
 The fixes above add about 6 KB Brotli to Docs' first open. To stay inside its budget, the chart
