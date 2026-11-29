@@ -25,7 +25,6 @@ import { ui } from './components/uiState.svelte'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
 import { annotate } from './annotate/state.svelte'
 import { safeFileName } from './export/gladoffice-file'
-import { isGladPackage } from '@gladoffice/platform/zip-head'
 import { fillDeco } from './utils/deco'
 import type { SemanticRequest } from './export/semantic'
 import type { GladMediaCache } from './export/glad-package'
@@ -53,8 +52,11 @@ import {
   GLADOFFICE_MIME,
   GLAD_SAVE_FORMATS,
   PPTX_MIME,
+  ZIP_MIME,
   exportFormats,
   exportsToSlides,
+  isCompositionFile,
+  isPptx,
   playsAsVideo,
   pptxSaveFormats,
   pptxType,
@@ -89,8 +91,6 @@ export interface PptxImport {
   save(doc: ArtboardDocument): Promise<{ bytes: Uint8Array; skipped: number }>
 }
 
-/** PowerPoint files Slides opens: a deck, a macro-enabled deck, a show */
-const isPptx = (file: OfficeFile) => /\.(pptx|pptm|ppsx)$/i.test(file.name)
 /**
  * PowerPoint 97 and OpenDocument presentations, and Keynote, which only opens
  * (docs/spec/viewers.md, More formats): each through the office converter
@@ -366,12 +366,6 @@ async function openDrawing(
     convertible: [],
   }
 }
-
-const ZIP_MIME = 'application/zip'
-/** the shell gives a composition a `.glad` name and its own type: HTML or a zip */
-/** a composition named `.glad` by the shell; a real `.glad` package typed as a ZIP is not one */
-const isCompositionFile = (file: OfficeFile) =>
-  file.mimeType === 'text/html' || (file.mimeType === ZIP_MIME && !isGladPackage(file.bytes))
 
 /** The converted formats the converter can write here, asked once, at most PROBE_MS. */
 async function writableFormats(context: ArtboardEditorContext): Promise<ConvertedFormat[]> {

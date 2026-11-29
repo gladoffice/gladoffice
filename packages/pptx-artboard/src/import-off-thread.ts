@@ -12,6 +12,24 @@ import {
 import { applyRaster, reportKey } from './import-pictures'
 import { rasterizeOnPage } from './import-raster'
 
+function createImportWorker() {
+  return createTimedWorker<ImportRequest, ImportReply>({
+    create: () =>
+      typeof Worker !== 'undefined' && typeof document !== 'undefined'
+        ? new Worker(new URL('./pptxImport.worker.ts', import.meta.url), { type: 'module' })
+        : null,
+    inline: runImportInline,
+  })
+}
+
+let warmedWorker: ReturnType<typeof createImportWorker> | undefined
+
+/** Start loading the import worker while the editor boots. */
+export function warmPptxImport(): void {
+  warmedWorker ??= createImportWorker()
+  warmedWorker.warm()
+}
+
 /** Open a deck in a worker where available, keeping the source bytes for in-place saves. */
 export async function importPptxOffThread(
   bytes: Uint8Array,
@@ -21,13 +39,8 @@ export async function importPptxOffThread(
     signal,
   }: { name?: string; progress?: (n: number, count: number) => void; signal?: AbortSignal } = {},
 ): Promise<ImportResult> {
-  const worker = createTimedWorker<ImportRequest, ImportReply>({
-    create: () =>
-      typeof Worker !== 'undefined' && typeof document !== 'undefined'
-        ? new Worker(new URL('./pptxImport.worker.ts', import.meta.url), { type: 'module' })
-        : null,
-    inline: runImportInline,
-  })
+  const worker = warmedWorker ?? createImportWorker()
+  warmedWorker = undefined
   let reply: ImportReply
   try {
     reply = await worker.run(

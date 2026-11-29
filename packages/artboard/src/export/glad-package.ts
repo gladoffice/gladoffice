@@ -10,6 +10,7 @@ import { gladDocumentForWorker, gladDocumentFromWorker } from './glad-unknown'
 export { embedGladFonts, gladEntries, gladJsonEntries, readGladEntries } from './glad-codec'
 export type { GladMediaCache } from './glad-codec'
 
+const GLAD_OFF_THREAD_MIN_BYTES = 2 * 1024 * 1024
 const canUseWorker = () => typeof Worker !== 'undefined' && typeof document !== 'undefined'
 
 const cacheIds = new WeakMap<GladMediaCache, number>()
@@ -28,6 +29,11 @@ const worker = createTimedWorker<GladJob, GladReply>({
   create: () => new Worker(new URL('./glad.worker.ts', import.meta.url), { type: 'module' }),
   inline: (request) => fallbacks.get(request)!(),
 })
+
+/** Start loading the worker for a package read, save or recovery copy. */
+export function warmGladWorker(): void {
+  if (canUseWorker()) worker.warm()
+}
 
 function run<R extends GladReply>(request: GladJob, fallback: () => Promise<R>): Promise<R> {
   fallbacks.set(request, fallback)
@@ -52,7 +58,8 @@ export async function readGlad(
   notes?: GladReadNotes,
   prepare?: (entries: PackageFiles) => void,
 ): Promise<ArtboardDocument> {
-  if (prepare || !canUseWorker()) return readInline(bytes, notes, prepare)
+  if (bytes.byteLength < GLAD_OFF_THREAD_MIN_BYTES || prepare || !canUseWorker())
+    return readInline(bytes, notes, prepare)
   const requested = notes && {
     newer: notes.newer,
     ignored: notes.ignored && [],

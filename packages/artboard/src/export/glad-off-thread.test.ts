@@ -18,30 +18,31 @@ const media = new TextEncoder().encode('future format')
 const path = `media/${createHash('sha256').update(media).digest('hex').slice(0, 16)}.future`
 const box = { x: 10, y: 20, width: 100, height: 50 }
 const unknown = { ...box, id: 'future', type: 'future-element', details: { media: path } }
+const twoMiB = 2 * 1024 * 1024
 
-function futureFile() {
+function futureFile(large = false) {
   const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value))
-  return packPackage(
-    new Map([
-      ['mimetype', new TextEncoder().encode(GLADOFFICE_MIME)],
-      [
-        'document.json',
-        encode({ schema: 6, minor: 1, name: 'Future', width: 100, height: 100, pages: ['p'] }),
-      ],
-      [
-        'pages/p.json',
-        encode({
-          id: 'p',
-          pauses: [1200],
-          elements: [
-            { ...box, id: 'g', type: 'group', children: [unknown] },
-            { ...box, id: 't', type: 'text', text: 'Hello', fontSize: 'huge' },
-          ],
-        }),
-      ],
-      [path, media],
-    ]),
-  )
+  const entries = new Map([
+    ['mimetype', new TextEncoder().encode(GLADOFFICE_MIME)],
+    [
+      'document.json',
+      encode({ schema: 6, minor: 1, name: 'Future', width: 100, height: 100, pages: ['p'] }),
+    ],
+    [
+      'pages/p.json',
+      encode({
+        id: 'p',
+        pauses: [1200],
+        elements: [
+          { ...box, id: 'g', type: 'group', children: [unknown] },
+          { ...box, id: 't', type: 'text', text: 'Hello', fontSize: 'huge' },
+        ],
+      }),
+    ],
+    [path, media],
+  ])
+  if (large) entries.set('media/padding.png', new Uint8Array(twoMiB))
+  return packPackage(entries)
 }
 
 function stateProxy<T>(value: T): T {
@@ -53,6 +54,7 @@ function stateProxy<T>(value: T): T {
 
 /** Use the worker protocol and clone on both sides of the boundary. */
 function page(handle: ServeHandle<never, unknown>) {
+  const started = vi.fn()
   const posted = vi.fn()
   const transferred = vi.fn()
   vi.stubGlobal('document', {})
@@ -69,6 +71,7 @@ function page(handle: ServeHandle<never, unknown>) {
         },
       }
       constructor() {
+        started()
         serveTimedWorker(handle, this.scope)
       }
       postMessage(data: unknown, transfer?: Transferable[]) {
@@ -81,7 +84,7 @@ function page(handle: ServeHandle<never, unknown>) {
       }
     },
   )
-  return { posted, transferred }
+  return { started, posted, transferred }
 }
 
 async function gladJob() {
@@ -130,7 +133,7 @@ it('writeGlad in a worker writes the bytes the page wrote', async () => {
 
 it('readGlad in a worker keeps unknown elements and the notes', async () => {
   const { readGlad, writeGlad } = await import('./glad-package')
-  const bytes = futureFile()
+  const bytes = futureFile(true)
   const expectedNotes = { ignored: [], resets: [] }
   const expected = await readGlad(bytes, expectedNotes)
   const { posted } = page(await gladJob())
@@ -151,7 +154,7 @@ it('readGlad in a worker keeps unknown elements and the notes', async () => {
   expect(fullNotes).toEqual(expectedNotes)
   expect(fullNotes.resets).toBe(resets)
   expect(resets).toContain('pages/p.json: elements[1].fontSize: "huge" was reset to 24')
-  expect(bytes).toEqual(futureFile())
+  expect(Buffer.compare(bytes, futureFile(true))).toBe(0)
 
   const saved = unpackPackage(await writeGlad(opened))
   expect(saved.get(path)).toEqual(media)
@@ -166,7 +169,7 @@ it('a worker error keeps its message', async () => {
     if ((request as { op: string }).op === 'write') throw new RangeError('The design is too large')
     return job(request, call)
   })
-  await expect(readGlad(new Uint8Array())).rejects.toMatchObject({
+  await expect(readGlad(new Uint8Array(twoMiB))).rejects.toMatchObject({
     name: 'Error',
     message: 'Not a valid .glad design file: not a GladOffice package',
   })
@@ -194,14 +197,38 @@ it('writeGlad on the page only posts to the worker', async () => {
 it('readGlad on the page only posts to the worker', async () => {
   const { readGlad } = await import('./glad-package')
   const doc = createDocument({ name: 'Design', width: 100, height: 100 })
-  const bytes = new Uint8Array([42])
+  const bytes = new Uint8Array(twoMiB)
   const { posted } = page(() => ({ doc: { doc, opaque: [] } }))
 
   expect(await readGlad(bytes)).toEqual(doc)
   expect(posted).toHaveBeenCalledExactlyOnceWith({
     id: expect.any(Number),
-    request: expect.objectContaining({ op: 'read', bytes }),
+    request: expect.objectContaining({ op: 'read', bytes: expect.any(Uint8Array) }),
   })
+  expect(Buffer.compare(posted.mock.calls[0]![0].request.bytes, bytes)).toBe(0)
+})
+
+it('a .glad file under 2 MiB is read on the page', async () => {
+  const { readGlad } = await import('./glad-package')
+  const { started } = page(await gladJob())
+  const notes: GladReadNotes = { ignored: [] }
+  const doc = await readGlad(futureFile(), notes)
+  expect(doc.name).toBe('Future')
+  expect(notes.ignored).toEqual(['pages/p.json: pauses'])
+  expect(started).not.toHaveBeenCalled()
+})
+
+it('warmGladWorker starts the .glad worker', async () => {
+  const { warmGladWorker, writeGlad } = await import('./glad-package')
+  const { started, posted } = page(await gladJob())
+  warmGladWorker()
+  expect(started).toHaveBeenCalledOnce()
+  expect(posted).not.toHaveBeenCalled()
+
+  const doc = createDocument({ name: 'Design', width: 100, height: 100 })
+  expect(unpackPackage(await writeGlad(doc)).get('document.json')).toBeDefined()
+  expect(posted).toHaveBeenCalledOnce()
+  expect(started).toHaveBeenCalledOnce()
 })
 
 it('a .glad read with a prepare hook runs inline on a page', async () => {
@@ -217,7 +244,7 @@ it('a .glad read with a prepare hook runs inline on a page', async () => {
     )
   })
 
-  const doc = await readGlad(futureFile(), { ignored: [] }, prepare)
+  const doc = await readGlad(futureFile(true), { ignored: [] }, prepare)
   expect(doc.name).toBe('Prepared')
   expect(prepare).toHaveBeenCalledOnce()
   expect(posted).not.toHaveBeenCalled()

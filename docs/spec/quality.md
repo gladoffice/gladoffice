@@ -1368,16 +1368,32 @@ errors. A worker's error comes back with its name and message, so the user sees 
 message as before ("Not a valid .glad design file: …", the import's and the save's own
 failures); cancelling an import terminates its worker. The document an open builds is a
 new object, as before, so undo history starts the same way. Where there is no Worker (the
-CLI, Node tests, a worker that fails to load) the same function runs inline. Measured
+CLI, Node tests, a worker that fails to load) the same function runs inline. A `.glad`
+read under 2 MiB runs on the page: the worker's start would cost more than the read. A
+`.pptx` of any size goes to the worker (a 65 KB deck in a built preview: wall time about
+even, main-thread time 1.7–2.0 s inline, 1.0 s with the worker). The editor starts the PowerPoint import worker or the `.glad` worker as soon as it has
+the file, so the worker loads while the editor boots. Measured
 with `node tools/measure-main-thread-ops.mjs` (Chromium, the development server; the
 inline path and the worker path of each operation on the same file, the page's long tasks
-summed). Acceptance: `writeGlad in a worker writes the bytes the page wrote`, `readGlad in a
-worker keeps unknown elements and the notes`, `a worker error keeps its message`
-(`packages/artboard/src/export/glad-off-thread.test.ts`); `the PowerPoint import in a worker
-gives the page's deck` (`packages/pptx-artboard/tests/import-off-thread.test.ts`); `the Docs
-save build in a worker writes the page's bytes`, `the parsed document goes to the save worker
-once` (`apps/docs/tests/docx-build-off-thread.test.ts`); and for each, `… on the page only
-posts to the worker` (same files).
+summed).
+
+Acceptance tests
+
+- `writeGlad in a worker writes the bytes the page wrote`, `readGlad in a worker keeps unknown
+elements and the notes`, `a worker error keeps its message`, `writeGlad on the page only
+posts to the worker`, `readGlad on the page only posts to the worker`, `a .glad file under
+2 MiB is read on the page`, `warmGladWorker starts the .glad worker`
+  (`packages/artboard/src/export/glad-off-thread.test.ts`).
+- `the PowerPoint import in a worker gives the page's deck`, `the PowerPoint import on the
+page only posts to the worker`, `without a worker the import runs on the page, with progress and cancel`, `warmPptxImport
+starts the worker the next import uses` (`packages/pptx-artboard/tests/import-off-thread.test.ts`).
+- `a warmed timed worker loads before its first call`, `a failed warm-up lets the first call
+start its own worker` (`packages/platform/tests/timed-worker.test.ts`).
+- `mountEditor warms the worker for a PowerPoint or a .glad file while the editor boots`
+  (`packages/artboard/src/island.test.ts`).
+- `the Docs save build in a worker writes the page's bytes`, `the parsed document goes to the
+save worker once`, `the Docs save build on the page only posts to the worker`
+  (`apps/docs/tests/docx-build-off-thread.test.ts`).
 
 ## Web platform
 
