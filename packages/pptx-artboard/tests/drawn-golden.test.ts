@@ -5,6 +5,10 @@
 // before that change; regenerate them only for an intended change: GOLDEN_UPDATE=1.
 // Updated 2026-11-02: the rounded rectangle saves as roundRect adj 12000 with circular
 // corners (docs/spec/editors.md, Rounded corners stay circular), so its outline changed.
+// Updated 2026-11-29: all seven hashes, because the one slide holds a circle, which the
+// library now writes as two half circles (docs/spec/editors/design-editing.md, A small
+// circle still draws; f2639624fa); the kinds' own output is unchanged: with the old circle
+// path the old hashes come out again.
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
