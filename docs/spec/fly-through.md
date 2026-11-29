@@ -357,7 +357,8 @@ a road, whose sections are its boards (below).
 
 - **A road's sections are its boards** (owner report, 2026-11-29: on Brakefield Push House the
   sections slid up in 2D like ordinary scrolling while the camera flew on; a road website flies
-  as a deck does). A kind marked `boardsOnSite` (the road) lays the page's sections out by
+  as a deck does). The road's runtime (`js/fly-through-road.js`, which alone carries `fly-through/site/boards.ts`, so the
+  other runtimes keep their budgets) lays the page's sections out by
   `planes(track, t)` as an exported deck lays out its slides (2.4): each section in the planes is
   held in the viewport (its scroll undone by a translation) and carries its plane's transform
   about the viewport's middle, its opacity and its stacking order, so as the page scrolls the

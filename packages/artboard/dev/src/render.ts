@@ -166,7 +166,8 @@ window.__renderFlyThrough = async (t, driver, pageIndex = 0) => {
     const tops = sections.map((el) => Math.min(max, el?.y ?? 0))
     // a road's sections are its boards, as the website runtime lays them out (fly-through.md, 2.5)
     const boards =
-      !!kind.boardsOnSite && !(shot.flyThrough as { sectionsInFlow?: boolean }).sectionsInFlow
+      shot.flyThrough.kind === 'road' &&
+      !(shot.flyThrough as { sectionsInFlow?: boolean }).sectionsInFlow
     const { boardTransform, restEnds } = await import('../../src/fly-through/site/boards')
     const ends = boards
       ? restEnds(

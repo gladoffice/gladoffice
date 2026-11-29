@@ -4,6 +4,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { placeholderKind } from '../placeholder'
 import { runDeck, runSite, spreadTops, type SlideEventDetail, type FlyThroughData } from './runtime'
+import { siteBoards } from './boards'
 
 describe('the fly-through runtime of an exported deck', () => {
   it('a slide change plays the move, lays the slides out by the planes and holds the builds until it arrives', async () => {
@@ -216,7 +217,14 @@ describe('the fly-through runtime of an exported website', () => {
         destroy() {},
       })
       const planes = () => [{ index: 1, transform: 'translateZ(-10px)', opacity: 0.5, z: 1 }]
-      runSite({ ...placeholderKind, boardsOnSite: true, mount, planes }, data)
+      runSite(
+        { ...placeholderKind, mount, planes },
+        data,
+        document,
+        undefined,
+        document,
+        siteBoards,
+      )
       return [...document.querySelectorAll<HTMLElement>('section')]
     }
     const [a, b] = page(false)

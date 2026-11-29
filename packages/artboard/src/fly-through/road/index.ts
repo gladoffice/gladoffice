@@ -215,5 +215,4 @@ export const kind: FlyThroughKindModule = {
     return still
   },
   planes: (track, t) => roadPlanes(track, t),
-  boardsOnSite: true,
 }

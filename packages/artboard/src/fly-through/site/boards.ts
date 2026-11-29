@@ -2,8 +2,9 @@
 /**
  * A road website's sections as its boards (docs/spec/fly-through.md, 2.5): where each stop's
  * rest ends on the scroll, and the transform that holds a section in the viewport at its plane.
- * Pure: the runtime measures, these place.
+ * Only the road's runtime (`./road.ts`) brings this module, so the other runtimes stay small.
  */
+import type { PlaneShot } from '../kind'
 
 /** a section as the runtime measures it, without the transform it lays on it */
 export interface SectionBox {
@@ -55,4 +56,68 @@ export function boardTransform(
   const s = box.scale
   const body = `translate(${px(ox)}, ${px(lift + oy)}) ${plane} translate(${px(-ox)}, ${px(-oy)})`
   return s === 1 ? body : `scale(${1 / s}) ${body} scale(${s})`
+}
+
+/** a road website's sections laid out as its boards, for the scroll runtime (2.5) */
+export interface SiteBoards {
+  /** the sections back in flow, as the page wrote them */
+  unlay(): void
+  /** measured with the sections in flow: each stop's rest end, kept for `lay` */
+  ends(tops: readonly number[], max: number): number[]
+  /** the sections in `shots` held in the viewport at their planes, the others hidden */
+  lay(shots: readonly PlaneShot[], scroll: number): void
+}
+
+/** the boards of `sections` (in stop order) on the page of `win` */
+export function siteBoards(sections: readonly HTMLElement[], win: Window): SiteBoards {
+  const own = sections.map((el) => el.style.opacity)
+  let boxes: SectionBox[] = []
+  let tops: readonly number[] = []
+  let ends: number[] = []
+  return {
+    unlay() {
+      sections.forEach((el, i) => {
+        for (const k of ['transform', 'transform-origin', 'visibility', 'z-index'])
+          el.style.removeProperty(k)
+        el.style.opacity = own[i]!
+      })
+    },
+    ends(at, max) {
+      tops = at
+      boxes = sections.map((el) => {
+        const r = el.getBoundingClientRect()
+        const scale = el.offsetWidth ? r.width / el.offsetWidth : 1
+        return { top: r.top + win.scrollY, left: r.left, height: r.height, scale }
+      })
+      ends = restEnds(
+        tops,
+        boxes.map((b) => b.height),
+        win.innerHeight,
+        max,
+      )
+      return ends
+    },
+    lay(shots, scroll) {
+      const frame = { width: win.innerWidth, height: win.innerHeight }
+      sections.forEach((el, i) => {
+        const shot = shots.find((p) => p.index === i)
+        if (!shot) {
+          el.style.visibility = 'hidden'
+          return
+        }
+        el.style.removeProperty('visibility')
+        el.style.transformOrigin = '0 0'
+        el.style.transform = boardTransform(
+          boxes[i]!,
+          tops[i]!,
+          ends[i]!,
+          scroll,
+          frame,
+          shot.transform,
+        )
+        el.style.opacity = String((own[i] === '' ? 1 : Number(own[i])) * shot.opacity)
+        el.style.zIndex = String(shot.z)
+      })
+    },
+  }
 }
