@@ -78,24 +78,20 @@ async function fromPptx(
   progress?: (n: number, count: number) => void,
 ): Promise<PptxImport> {
   const [
-    { importPptx, createFontDecodeWorker, createPptxSaveWorker },
+    { importPptxOffThread, createPptxSaveWorker },
     { pptxSaver },
     { deckFontSubstitutions },
     { registerDeckFonts },
-    { decodeFontsOffPage },
     { fillDeco },
   ] = await Promise.all([
     pptx(),
     import('./pptx/pptxSaver'),
     import('./fonts/loader'),
     import('./fonts/deck-fonts'),
-    import('./pptx/decodeFonts'),
     import('./utils/deco'),
   ])
-  const { doc, report, source, fonts } = await importPptx(bytes, {
+  const { doc, report, source, fonts } = await importPptxOffThread(bytes, {
     name,
-    rasterize: rasterizeMetafile,
-    decodeFonts: decodeFontsOffPage(createFontDecodeWorker),
     ...(progress ? { progress } : {}),
   })
   // decoration kinds where the inference is sure, so a visual style can restyle the deck
@@ -122,21 +118,6 @@ async function fromPptx(
     },
     // the font pass of the same import, for the font notice (fonts.md)
     fonts: await deckFontSubstitutions(doc),
-  }
-}
-
-/** EMF, WMF and TIFF, which browsers cannot show, as PNG data URLs. */
-async function rasterizeMetafile(bytes: Uint8Array, ext: string): Promise<string | null> {
-  if (/^tiff?$/.test(ext)) {
-    const { tiffToDataUrl } = await import('@gladoffice/docx-engine/tiff')
-    return tiffToDataUrl(bytes)
-  }
-  if (!/^(emf|wmf|emz|wmz)$/.test(ext)) return null
-  try {
-    const { metafileToDataUrl } = await import('@gladoffice/docx-engine/metafile')
-    return await metafileToDataUrl(bytes, `image/x-${ext}`)
-  } catch {
-    return null
   }
 }
 

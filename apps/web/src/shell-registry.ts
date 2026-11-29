@@ -697,20 +697,17 @@ export interface AfterOpenRule {
 }
 
 /**
- * the PowerPoint workers of the artboard editor (`workersOnUse`; packages/pptx-artboard/src/
- * workers.ts): the PowerPoint capability that names them is in Design's and Slides' openings,
- * but the save worker starts with the first save of a .pptx and the font worker when an
- * opened deck has embedded fonts
+ * the file workers of the artboard editor and Docs (`workersOnUse`): their openings name them,
+ * but each starts on use, with a .pptx save or open, a .glad open or save, a .docx save
+ * (docs/spec/quality.md, Long actions › Saves and opens off the page)
  */
-const pptxWorkers: WorkerOnUseRule[] = [
-  {
-    worker: /(?:^|\/)pptxSave\.worker-[^/]+\.js$/,
-    why: 'saves a deck onto its .pptx, from the first save',
-  },
-  {
-    worker: /(?:^|\/)fontDecode\.worker-[^/]+\.js$/,
-    why: "decodes an opened deck's embedded fonts",
-  },
+const artboardWorkers: WorkerOnUseRule[] = [
+  { worker: /(?:^|\/)pptxSave\.worker-[^/]+\.js$/, why: 'saves a deck onto its .pptx' },
+  { worker: /(?:^|\/)pptxImport\.worker-[^/]+\.js$/, why: 'opens a .pptx' },
+  { worker: /(?:^|\/)glad\.worker-[^/]+\.js$/, why: 'reads and writes a .glad file' },
+]
+const docsWorkers: WorkerOnUseRule[] = [
+  { worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/, why: 'builds the .docx of a Save' },
 ]
 
 /**
@@ -780,6 +777,7 @@ export const kindBuild = {
         why: 'the Markdown parser of a plain-text paste that looks like Markdown (markdown-paste.ts)',
       },
     ],
+    workersOnUse: docsWorkers,
   },
   sheets: {
     source: '/apps/sheets/src/web/index.ts',
@@ -829,7 +827,7 @@ export const kindBuild = {
       ...pdfOutput,
     ],
     onUseAfterOpen: artboardOnUse,
-    workersOnUse: pptxWorkers,
+    workersOnUse: artboardWorkers,
   },
   pdf: {
     source: '/apps/pdf/src/web/index.ts',
@@ -858,7 +856,7 @@ export const kindBuild = {
       ...pdfOutput,
     ],
     onUseAfterOpen: [...artboardOnUse, websiteOnUse],
-    workersOnUse: pptxWorkers,
+    workersOnUse: artboardWorkers,
   },
   // Code & Text saves plain text, which needs nothing more
   code: {

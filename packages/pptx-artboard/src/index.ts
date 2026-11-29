@@ -7,7 +7,8 @@ export {
   type ImportReportItem,
   type PptxSource,
 } from './import'
+export { importPptxOffThread } from './import-off-thread'
 export { compatReasons, type CompatCode, type CompatReason } from './compat'
 export { savePptxOnto, type PptxBase } from './save'
 export { decodeEmbeddedFont, type EmbeddedFont } from './embedded-fonts'
-export { createFontDecodeWorker, createPptxSaveWorker } from './workers'
+export { createPptxSaveWorker } from './workers'

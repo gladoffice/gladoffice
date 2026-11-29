@@ -13,6 +13,12 @@ agent dock needs it too.
 No `exports`: the shell loads `src/web/index.ts` (`mountEditor`; named in
 `kindBuild` in `apps/web/src/shell-registry.ts`, read by `apps/web/config/build-env.ts`). `save()` only serializes (`src/web/README.md`).
 
+DOCX saves prepare the editor's save plan on the page. A module worker builds the package,
+writes 3D pictures, repairs it for Office and writes any chosen document Info. It keeps up
+to three parsed sources, so later saves send only the save blocks, settings and 3D pictures.
+The page handles chart and section edits, rasterizes ink with its canvas and embeds fonts
+through its font sources. Without a worker, the same package build runs inline.
+
 ## Layout
 
 - `src/web/`: the browser entry (`mount.ts`, `host.ts`), Save As, the Markdown session,

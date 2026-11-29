@@ -14,6 +14,12 @@ editor UI is `packages/artboard`; slide ops for AI and the CLI are `@gladoffice/
 Exports `.`, `./chart`, `./embedded-fonts`, `./model3d`, `./model3d-camera`:
 
 - `importPptx` (`ImportReport`), `exportPptx` (`ExportNotice`), `savePptxOnto`.
+- `importPptxOffThread(bytes, { name, progress, signal })` opens a deck in a module
+  worker, with an inline fallback. The editor keeps its original PPTX bytes for
+  in-place saves and sends a copy to the worker. The worker reports progress after
+  each slide, transfers the decoded font buffers and draws TIFF pictures with
+  OffscreenCanvas. Metafiles (EMF, WMF) are drawn on the page once the deck is back,
+  with the page's fonts; one the converter cannot draw is reported as lost.
 - `compatReasons`: what Slides cannot edit yet in a deck (one reason per predicate).
 - `chartModel`, `chartToSvg`, `chartData` (`./chart`): editable charts, laid out by pptx-render.
 - `decodeEmbeddedFont` (`./embedded-fonts`): EOT/MTX fonts embedded in a deck.

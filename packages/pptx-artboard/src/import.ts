@@ -69,6 +69,8 @@ import {
 import { filledPicture, fill, ownBackground, pictureFill } from './import-fill'
 import { forEachImage, glueConnectors, nodeElement } from './import-nodes'
 import { importAnimations, transition } from './import-motion'
+import { applyRaster, type ImportPicture } from './import-pictures'
+import { placeholderRoles } from './placeholder-roles'
 
 export {
   type ImportReportItem,
@@ -76,6 +78,7 @@ export {
   type PptxSource,
   type ImportOptions,
 } from './import-context'
+export { placeholderRoles } from './placeholder-roles'
 
 /** the six theme accents of the deck's first theme, or Office's */
 function themePalette(entries: Map<string, Uint8Array>): string[] | undefined {
@@ -86,39 +89,6 @@ function themePalette(entries: Map<string, Uint8Array>): string[] | undefined {
     (i) => new RegExp(`<a:accent${i}>\\s*<a:srgbClr val="([0-9A-Fa-f]{6})"`).exec(xml)?.[1] ?? null,
   )
   return accents.every(Boolean) ? accents.map((c) => `#${c!.toUpperCase()}`) : undefined
-}
-
-// ── animations ──────────────────────────────────────────────────────────
-
-const TITLES = new Set(['title', 'ctrTitle'])
-
-const BODIES = new Set(['body', 'obj', ''])
-
-/**
- * The roles of a layout's text placeholders, in reading order: title, subtitle, then the
- * bodies (Comparison's two short ones on top are headings).
- */
-export function placeholderRoles(
-  types: { type: string; x: number; y: number; cy: number }[],
-  slideH: number,
-) {
-  const out = new Map<number, PlaceholderRole>()
-  types.forEach((p, i) => {
-    if (TITLES.has(p.type)) out.set(i, 'title')
-    else if (p.type === 'subTitle') out.set(i, 'subtitle')
-  })
-  const bodies = types
-    .map((p, i) => ({ ...p, i }))
-    .filter((p) => BODIES.has(p.type))
-    .sort((a, b) => a.y - b.y || a.x - b.x)
-  const short = bodies.length >= 4 ? bodies.filter((p) => p.cy < slideH * 0.15).slice(0, 2) : []
-  short.sort((a, b) => a.x - b.x).forEach((p, k) => out.set(p.i, k ? 'heading2' : 'heading'))
-  bodies
-    .filter((p) => !short.includes(p))
-    .sort((a, b) => a.x - b.x || a.y - b.y)
-    .slice(0, 2)
-    .forEach((p, k) => out.set(p.i, k ? 'body2' : 'body'))
-  return out
 }
 
 /** the deck's own layouts as artboard layouts (placeholder boxes in px) */
@@ -208,9 +178,23 @@ async function model3dReader() {
   return { isModel3d, readModel3d, model3dElementOf }
 }
 
-export async function importPptx(
+export function importPptx(bytes: Uint8Array, opts: ImportOptions = {}) {
+  return importPptxWithPictures(bytes, opts, async (pictures) => {
+    for (const { bytes, ext, target, context } of pictures) {
+      const data = bytes()
+      applyRaster(target, data && opts.rasterize ? await opts.rasterize(data, ext) : null, context)
+    }
+  })
+}
+
+/** Let the import worker finish pictures that need the page's canvas. */
+export async function importPptxWithPictures(
   bytes: Uint8Array,
-  opts: ImportOptions = {},
+  opts: ImportOptions,
+  finishPictures: (
+    pictures: ImportPicture[],
+    report: Map<string, ImportReportItem>,
+  ) => Promise<void>,
 ): Promise<{
   doc: ArtboardDocument
   report: ImportReport
@@ -479,10 +463,7 @@ export async function importPptx(
   const info = readDocInfo(archive.entries)
   if (Object.keys(info).length) doc.info = info
 
-  for (const { bytes, ext, done } of pictures) {
-    const data = bytes()
-    done(data && opts.rasterize ? await opts.rasterize(data, ext) : null)
-  }
+  await finishPictures(pictures, report)
   return {
     doc,
     report: { compat: compatReasons(opened), items: [...report.values()] },

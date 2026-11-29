@@ -16,6 +16,9 @@ Svelte 5, mounted directly in the shell page.
   `@gladoffice/templates`) and an `onOpen` callback.
 - `@gladoffice/artboard/model`: the document model without Svelte (PowerPoint import and
   export, the CLI).
+- `@gladoffice/artboard/export/glad-package`: `readGlad(bytes, notes?, prepare?)` and
+  `writeGlad(doc, cache?)` run in a browser worker, with an inline codec for Node, environments
+  without a worker, and reads that use a `prepare` hook.
 - `@gladoffice/artboard`: the editor contract and the types the template library uses.
 
 ## Styles

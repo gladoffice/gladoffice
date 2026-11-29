@@ -167,13 +167,8 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     ctx.pictures.push({
       bytes: () => fromBase64(url.slice(url.indexOf(',') + 1)),
       ext: RASTER_URL.exec(url)![1]!,
-      done: (raster) => {
-        if (raster) shape.fillImage = { ...picture, src: raster }
-        else {
-          delete shape.fillImage
-          note(ctx, 'fill.picture', 'lost')
-        }
-      },
+      target: shape,
+      context: ctx,
     })
   }
   const sh = shadow(node.shadow)
@@ -482,8 +477,8 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
     ctx.pictures.push({
       bytes: () => ctx.media.get(mediaRef),
       ext: extOf(mediaRef),
-      // a miss is noted in the report of the page's own context
-      done: (url) => (url ? (el.src = url) : note(ctx, 'picture.metafile', 'lost')),
+      target: el,
+      context: ctx,
     })
   // PowerPoint stretches the visible part over the box. When that part already has the
   // box's shape, the editable cover-fit crop draws the same; otherwise it is a stretch
