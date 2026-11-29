@@ -51,7 +51,7 @@ a short DNS gap does no harm.
 ## 4. GitHub repository and first push
 
 These are the separate TODO items: create the empty repository `gladoffice/gladoffice`, then
-the first push (filter-repo runbook: `../tmp/push-rehearsal/REPORT.md`, outside the repository).
+the first push (the step still to run is in `../tmp/cutover/RUNBOOK.md`, outside the repository).
 The desktop release assets and the secrets below need the repository.
 
 - Create a Cloudflare API token for deploys, scoped to the new account only: Workers Scripts
