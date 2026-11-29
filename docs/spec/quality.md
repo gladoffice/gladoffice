@@ -1422,11 +1422,11 @@ worker patches an edited chart's part and workbook`, `the save worker reads the 
 file's font embedding`, `a save that embeds no fonts runs no font pass on the page`
   (`apps/docs/tests/docx-build-off-thread.test.ts`).
 - `the save plan in steps equals the plan in one go`, `the save plan in steps gives the page
-  back between blocks` (`packages/docs-core/tests/save-plan-steps.test.ts`).
+back between blocks` (`packages/docs-core/tests/save-plan-steps.test.ts`).
 - `chartPartPatches patches the chart part and its workbook`
   (`packages/docs-core/tests/chart-part-patches.test.ts`).
 - `a save that keeps the file's name leaves the document state as it is`, `a save that
-  renames the file updates the document state` (`apps/docs/tests/document-runtime.test.ts`).
+renames the file updates the document state` (`apps/docs/tests/document-runtime.test.ts`).
 
 ## Web platform
 

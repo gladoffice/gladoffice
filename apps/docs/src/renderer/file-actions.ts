@@ -13,12 +13,7 @@ import {
   applySectionSettings,
   applyTitlePg,
   applySectionStartType,
-  findChartWorkbookPath,
-  parseChartPartXml,
   parseDocx,
-  patchChartPartXml,
-  patchChartWorkbookXlsxBase64,
-  readDocxPartBase64,
   readPageColor,
   readSections,
   readSectionSettings,
@@ -56,7 +51,7 @@ import type { CompareEntry } from '@gladoffice/docs-core/editor/compare'
 import {
   blocksToPmDoc,
   pmDocOptions,
-  pmDocToSavePlan,
+  pmDocToSavePlanInSteps,
   type PmNode,
 } from '@gladoffice/docs-core/editor/convert'
 import { setLazyMediaHashes } from '@gladoffice/docs-core/editor/extensions'
@@ -372,44 +367,23 @@ export async function buildDocBytes(
   const { doc, editor } = ctx
   if (!doc || !editor) return null
   const pmJson = editor.getJSON() as PmNode
-  const plan = pmDocToSavePlan(pmJson, doc.parsed.blocks, doc.parsed.extras.elements)
-  // chart data edits patch the chart's own zip part, not the body XML
-  const partXml: Record<string, string> = {}
-  const partBinary: Record<string, string> = {}
-  for (const { partPath, patch } of plan.chartPatches) {
-    const originalPart = doc.parsed.extras.chartParts[partPath]
-    if (originalPart) {
-      const patchedXml = patchChartPartXml(originalPart, patch)
-      partXml[partPath] = patchedXml
-      // Also update the embedded workbook so Word's "Edit Data" shows correct data
-      const wbPath = await findChartWorkbookPath(doc.parsed.internal.originalBytes, partPath)
-      if (wbPath) {
-        const existingBase64 = await readDocxPartBase64(doc.parsed.internal.originalBytes, wbPath)
-        if (existingBase64) {
-          const display = parseChartPartXml(patchedXml, partPath)
-          if (display) {
-            const namedSeries = display.series.map((s, i) => ({
-              name: s.name ?? `Series${i + 1}`,
-              values: s.values as (number | null)[],
-            }))
-            const updated = await patchChartWorkbookXlsxBase64(
-              existingBase64,
-              display.categories,
-              namedSeries,
-            )
-            if (updated) partBinary[wbPath] = updated
-          }
-        }
-      }
-    }
-  }
+  const { yieldToMain } = await import('@gladoffice/platform/yield-to-main')
+  const plan = await pmDocToSavePlanInSteps(
+    pmJson,
+    doc.parsed.blocks,
+    doc.parsed.extras.elements,
+    yieldToMain,
+  )
   // Ink must be passed whenever any annotation exists (not only when
   // dirty): a regenerated anchor paragraph loses its ink run, and the
   // engine re-injects the full layer from this list.
+  const hasInk = ctx.inkAnnotations.length > 0
+  if (hasInk) await yieldToMain()
   const inks =
-    ctx.inksDirty || ctx.inkAnnotations.length > 0
+    ctx.inksDirty || hasInk
       ? buildInkImages(ctx.inkAnnotations, plan.saveBlockIndexByDocx)
       : undefined
+  if (hasInk) await yieldToMain()
   // page-setup edits for non-final sections: rewrite the sectPr inside their section-break paragraphs (the final section uses options.section)
   let saveBlocks = plan.saveBlocks
   const dirtySectionIdxs = [...new Set([...ctx.sectionsDirty, ...ctx.pgNumDirtySections])]
@@ -462,8 +436,6 @@ export async function buildDocBytes(
     titlePg: ctx.titlePgDirty ? ctx.titlePg : undefined,
     evenAndOddHeaders: ctx.evenOddHfDirty ? ctx.evenOddHf : undefined,
     mirrorMargins: ctx.mirrorMarginsDirty ? ctx.mirrorMargins : undefined,
-    partXml: Object.keys(partXml).length > 0 ? partXml : undefined,
-    partBinary: Object.keys(partBinary).length > 0 ? partBinary : undefined,
     comments: ctx.commentsDirty ? ctx.comments : undefined,
     protection: ctx.protectionDirty ? ctx.protection : undefined,
     writeProtection: ctx.writeProtectionDirty ? ctx.writeProtection : undefined,
@@ -479,17 +451,21 @@ export async function buildDocBytes(
     themeFonts: ctx.themeFontsDirty && ctx.themeFonts ? ctx.themeFonts : undefined,
     themeColors: ctx.themeColorsDirty && ctx.themeColors ? ctx.themeColors : undefined,
   }
-  const repaired = await buildDocxOffThread({
+  const { bytes, fontEmbedding } = await buildDocxOffThread({
     parsed: doc.parsed,
     saveBlocks,
     options: saveOptions,
     pmJson,
+    chartPatches: plan.chartPatches,
     docInfo: ctx.docInfo,
   })
-  if (options.embedFonts === false) return repaired
+  if (options.embedFonts === false) return bytes
+  const chosen = ctx.fontEmbedding ?? null
+  if (fontEmbedding && !(chosen ?? fontEmbedding.setting).embed && !fontEmbedding.stored.length)
+    return bytes
   // the fonts the document's setting embeds (docs/spec/font-embedding.md, 5)
   const { applyDocsFontEmbedding } = await import('./font-embed-save')
-  return (await applyDocsFontEmbedding(repaired, doc.parsed, ctx.fontEmbedding ?? null)).bytes
+  return (await applyDocsFontEmbedding(bytes, doc.parsed, chosen, fontEmbedding)).bytes
 }
 
 /**

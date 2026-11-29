@@ -210,7 +210,13 @@ if (files.docx)
                 }
               : { kind: 'original', docxIndex: b.docxIndex },
           )
-        const request = { parsed, saveBlocks, options: {}, pmJson: { type: 'doc', content: [] } }
+        const request = {
+          parsed,
+          saveBlocks,
+          options: {},
+          pmJson: { type: 'doc', content: [] },
+          chartPatches: [],
+        }
         globalThis.__job = () =>
           path === 'worker' ? build.buildDocxOffThread(request) : jobs.runDocxBuild(request)
       },

@@ -63,8 +63,7 @@ export interface SavePlan {
   saveBlocks: SaveBlock[]
   /**
    * Chart data edits. These patch the chart's own zip part, not the body
-   * paragraph (which stays byte-identical); App applies patchChartPartXml
-   * and hands the result to saveDocx via options.partXml.
+   * paragraph, which stays byte-identical. See chartPartPatches.
    */
   chartPatches: Array<{ partPath: string; patch: ChartPatch }>
   /**
@@ -256,8 +255,38 @@ export function pmDocToSavePlan(
   inputDoc: PmNode,
   originalBlocks: Block[],
   elements?: ElementRanges,
-): SavePlan & { materializedNumIds?: string[] } {
-  const plan = planSave(inputDoc, originalBlocks)
+) {
+  const steps = savePlanSteps(inputDoc, originalBlocks, elements)
+  let step = steps.next()
+  while (!step.done) step = steps.next()
+  return step.value
+}
+
+/** Build the same plan, giving other tasks time between top-level blocks. */
+export async function pmDocToSavePlanInSteps(
+  inputDoc: PmNode,
+  originalBlocks: Block[],
+  elements: ElementRanges | undefined,
+  between: () => Promise<void>,
+  budgetMs = 12,
+) {
+  const steps = savePlanSteps(inputDoc, originalBlocks, elements)
+  let start = performance.now()
+  for (let step = steps.next(); ; step = steps.next()) {
+    if (step.done) return step.value
+    if (performance.now() - start >= budgetMs) {
+      await between()
+      start = performance.now()
+    }
+  }
+}
+
+function* savePlanSteps(
+  inputDoc: PmNode,
+  originalBlocks: Block[],
+  elements?: ElementRanges,
+): Generator<void, SavePlan & { materializedNumIds?: string[] }, void> {
+  const plan = yield* planSave(inputDoc, originalBlocks)
   const groups = elements ? altChunkGroups(originalBlocks, elements) : []
   const keptAt = (idx: number) =>
     plan.saveBlocks.findIndex((block) => block.kind === 'original' && block.docxIndex === idx)
@@ -282,10 +311,10 @@ export function pmDocToSavePlan(
       return { ...node, attrs: { ...node.attrs, docxIndex: null } }
     }),
   }
-  return { ...planSave(doc, originalBlocks), materializedNumIds: [...numIds] }
+  return { ...(yield* planSave(doc, originalBlocks)), materializedNumIds: [...numIds] }
 }
 
-function planSave(inputDoc: PmNode, originalBlocks: Block[]): SavePlan {
+function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, SavePlan, void> {
   const doc = normalizeZoteroFieldParts(inputDoc)
   const originalByIndex = new Map<number, Block>()
   for (const block of originalBlocks) {
@@ -385,7 +414,7 @@ function planSave(inputDoc: PmNode, originalBlocks: Block[]): SavePlan {
     emits.push({ at, idx, open, close })
   }
 
-  for (const node of doc.content ?? []) {
+  const planNode = (node: PmNode) => {
     const revision = node.attrs?.blockRevision as {
       kind: 'ins' | 'del'
       author: string
@@ -420,7 +449,7 @@ function planSave(inputDoc: PmNode, originalBlocks: Block[]): SavePlan {
               }
             : {}),
         })
-        continue
+        return
       }
       if (original?.type === 'table') {
         usedIndexes.add(idx!)
@@ -438,7 +467,7 @@ function planSave(inputDoc: PmNode, originalBlocks: Block[]): SavePlan {
         ) {
           changedCount++
           pushBlock({ kind: 'xml', xml: unwrapBlockRevisionXml(original.originalXml) })
-          continue
+          return
         }
         // only the cells' character formatting changed: the cell patch writes it
         const runsOnly =
@@ -480,7 +509,7 @@ function planSave(inputDoc: PmNode, originalBlocks: Block[]): SavePlan {
         changedCount++
         pushBlock({ kind: 'xml', xml: generateTableModelXml(model) })
       }
-      continue
+      return
     }
     if (node.type === 'docProtected') {
       const idx = node.attrs?.docxIndex as number | null
@@ -491,7 +520,7 @@ function planSave(inputDoc: PmNode, originalBlocks: Block[]): SavePlan {
         if (original.blockRevision && !revision && original.originalXml) {
           changedCount++
           pushBlock({ kind: 'xml', xml: unwrapBlockRevisionXml(original.originalXml) })
-          continue
+          return
         }
         const imagePatch = imagePatchOf(node, original)
         const tableTexts = tableTextsPatch(node, original)
@@ -800,7 +829,7 @@ function planSave(inputDoc: PmNode, originalBlocks: Block[]): SavePlan {
         }
       }
       // any other protected node without an anchor or generated payload cannot be regenerated; drop it
-      continue
+      return
     }
 
     const generated = pmNodeToGeneratedBlock(node)
@@ -843,6 +872,11 @@ function planSave(inputDoc: PmNode, originalBlocks: Block[]): SavePlan {
         ...(replacesOriginal ? { docxIndex: idx! } : {}),
       })
     }
+  }
+
+  for (const node of doc.content ?? []) {
+    planNode(node)
+    yield
   }
 
   const attachShell = (emit: { at: number; idx: number }, side: 'open' | 'close') => {

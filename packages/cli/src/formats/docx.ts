@@ -3,14 +3,10 @@
 import { clipText } from '../preview'
 import { formulaLatexOf } from './formula-latex'
 import type { Editor } from '@tiptap/core'
+import { chartPartPatches } from '@gladoffice/docs-core/chart-part-patches'
 import {
   buildBlankDocx,
-  findChartWorkbookPath,
-  parseChartPartXml,
   parseDocx,
-  patchChartPartXml,
-  patchChartWorkbookXlsxBase64,
-  readDocxPartBase64,
   readSections,
   saveDocx,
   type CommentInfo,
@@ -293,47 +289,13 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
     ...(side.themeColors ? { themeColors: side.themeColors } : {}),
     footnotes: side.notesDirty ? side.footnotes : undefined,
     endnotes: side.notesDirty ? side.endnotes : undefined,
-    ...(await chartPartPatches(doc, plan.chartPatches)),
+    ...(await chartPartPatches(doc.parsed, plan.chartPatches)),
   }
   const bytes = await saveDocx(doc.parsed, sectionEdits.saveBlocks, options)
   // 3D pictures as Word 365's am3d:model3d; a camera set here is written stale (no rendering in Node)
   const { hasModel3dPictures } = await import('@gladoffice/docs-core/model3d/picture')
   if (!hasModel3dPictures(pmJson as never)) return bytes
   return (await model3dPasses()).saveModel3dDocx(bytes, pmJson as never)
-}
-
-/** edit_chart changes live in the chart's own part and its embedded workbook, not in the body XML */
-async function chartPartPatches(
-  doc: OpenDocument,
-  patches: ReturnType<Modules['convert']['pmDocToSavePlan']>['chartPatches'],
-): Promise<Pick<SaveOptions, 'partXml' | 'partBinary'>> {
-  const partXml: Record<string, string> = {}
-  const partBinary: Record<string, string> = {}
-  const original = doc.parsed.internal.originalBytes
-  for (const { partPath, patch } of patches) {
-    const part = doc.parsed.extras.chartParts[partPath]
-    if (!part) continue
-    const patched = patchChartPartXml(part, patch)
-    partXml[partPath] = patched
-    const wbPath = await findChartWorkbookPath(original, partPath)
-    const wb = wbPath ? await readDocxPartBase64(original, wbPath) : null
-    const display = wb ? parseChartPartXml(patched, partPath) : null
-    if (wbPath && wb && display) {
-      const updated = await patchChartWorkbookXlsxBase64(
-        wb,
-        display.categories,
-        display.series.map((s, i) => ({
-          name: s.name ?? `Series${i + 1}`,
-          values: s.values as (number | null)[],
-        })),
-      )
-      if (updated) partBinary[wbPath] = updated
-    }
-  }
-  return {
-    ...(Object.keys(partXml).length ? { partXml } : {}),
-    ...(Object.keys(partBinary).length ? { partBinary } : {}),
-  }
 }
 
 export function closeDocument(doc: OpenDocument): void {
