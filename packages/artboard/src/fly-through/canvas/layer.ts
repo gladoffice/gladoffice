@@ -106,7 +106,10 @@ export function mountCanvas(
         el.dataset.board = String(box.card.index)
       } else {
         const d = box.decoration!
-        el.innerHTML = sizedSvg(canvasArt()?.svg(d, artPrefix(d)) ?? '', box.width, box.height)
+        // pageToSvg's markup: every document value in it is escaped (art.ts; docs/spec/fly-through.md, 10.4)
+        el.innerHTML = trustedHtml(
+          sizedSvg(canvasArt()?.svg(d, artPrefix(d)) ?? '', box.width, box.height),
+        )
         el.dataset.decoration = d.element.id
       }
       root.append(el)

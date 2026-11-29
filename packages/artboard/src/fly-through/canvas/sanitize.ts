@@ -4,6 +4,7 @@
 import type { CanvasElement } from '../../types'
 import type { CanvasBoard, CanvasDecoration, CanvasFlyThrough } from '../../types-fly-through'
 import { isCatalogName } from '@gladoffice/platform/catalog-name'
+import { parseColor } from '@gladoffice/ui/color'
 import type { FlyThroughBaseFields } from '../layers/sanitize'
 
 /** at most this many decorations */
@@ -14,9 +15,15 @@ const obj = (v: unknown): v is Raw => !!v && typeof v === 'object' && !Array.isA
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
-/** a CSS colour as a plain value: no url, no second declaration, no markup */
+/**
+ * a CSS colour the editors read (`parseColor`: hex, rgb()/rgba(), hsl()/hsla() of numbers and
+ * percentages, a CSS name) or `transparent`: nothing a stylesheet or markup could read as syntax
+ */
 export const safeColor = (v: unknown): v is string =>
-  typeof v === 'string' && v.length > 0 && v.length <= 64 && !/url\(|[;{}<>\\]/i.test(v)
+  typeof v === 'string' &&
+  v.length <= 64 &&
+  v === v.trim() &&
+  (v.toLowerCase() === 'transparent' || parseColor(v) !== null)
 
 /** `o` with `key` set to `value`, or without it when `value` is undefined */
 function put(o: Raw, key: string, value: unknown) {

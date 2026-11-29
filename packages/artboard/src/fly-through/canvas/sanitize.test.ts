@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { sanitizeFlyThrough, rekeyFlyThrough } from '../sanitize'
 import { pruneFlyThrough } from '../edit'
+import { safeColor } from './sanitize'
 
 const rect = (id: string) => ({
   id,
@@ -71,5 +72,35 @@ describe('sanitizeCanvas', () => {
       kind: 'canvas',
       boards: { B: { x: 3, y: 4 } },
     })
+  })
+
+  it('safeColor takes a hex, rgb(), hsl() or named colour and nothing else', () => {
+    for (const ok of [
+      '#fff',
+      '#12345678',
+      'rgb(1, 2, 3)',
+      'rgba(0 0 0 / 50%)',
+      'hsl(120 50% 40%)',
+      'Teal',
+      'transparent',
+    ])
+      expect(safeColor(ok), ok).toBe(true)
+    for (const bad of [
+      'red" onload=x',
+      "red' x",
+      'red;}<',
+      '<b>',
+      'red>',
+      'url(x)',
+      'rgb(1,2,3)"',
+      'rgb(1,2,3);x:y',
+      'calc(1px)',
+      'var(--x)',
+      'expression(alert(1))',
+      'notacolour',
+      '',
+      7,
+    ])
+      expect(safeColor(bad), String(bad)).toBe(false)
   })
 })

@@ -7,6 +7,7 @@
 import type { FixedFlyThrough, FlyThrough, FlyThroughBackLayer } from '../../types-fly-through'
 import type { FlyThroughFrame, FlyThroughLayer } from '../kind'
 import type { Track } from '../track'
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { sizedSvg } from '../canvas/paint'
 import { layersPart, type LayersPart } from '../layers/hook'
 import { fixedBackdropCss, fixedBox, fixedPlace, lookSvg } from './paint'
@@ -81,7 +82,8 @@ export function mountFixed(
         const el = doc.createElement('div')
         el.dataset.look = look.key
         el.style.cssText = 'position:absolute;inset:0'
-        el.innerHTML = sizedSvg(lookSvg(look), look.element.width, look.element.height)
+        // pageToSvg's markup, as a canvas decoration's (docs/spec/fly-through.md, 10.4)
+        el.innerHTML = trustedHtml(sizedSvg(lookSvg(look), look.element.width, look.element.height))
         const svg = el.firstElementChild as HTMLElement | null
         if (svg) svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
         box.append(el)

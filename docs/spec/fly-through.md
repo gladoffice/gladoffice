@@ -1530,7 +1530,12 @@ interface CanvasFlyThrough extends FlyThroughBase {
   stops that are not stops are dropped (and on saving, `pruneFlyThrough`); a decoration is kept
   only when its element has an id, a type and a box, element ids unique; the `.glad` reader
   then drops a decoration whose element fails its element check (`elementProblem`) and
-  cleans the rest as page elements; colours are strings of at most 64 characters without `url(`, `;`, `{` or `<`.
+  cleans the rest as page elements; a colour (`safeColor`) is at most 64 characters and a colour
+  the editors read (`parseColor`, `@gladoffice/ui/color`: hex, `rgb()`/`rgba()` and `hsl()`/`hsla()`
+  of numbers and percentages, a CSS name) or `transparent`; anything else is dropped when the file is
+  read. Acceptance: `safeColor takes a hex, rgb(), hsl() or named colour and nothing else`
+  (`canvas/sanitize.test.ts`), `a hostile state colour is reset when the file is read, not only
+escaped later` (`fixed/sanitize.test.ts`).
   The JSON Schema describes it (a decoration's element is the schema's element). Templates:
   `tools/fly-through-check.ts` as for the other kinds.
 - Slides keep their own fill in the file, but on a canvas deck the board's card is what
@@ -1591,7 +1596,14 @@ interface CanvasFlyThrough extends FlyThroughBase {
   `pageToSvg` (`fly-through/canvas/art.ts`, editor side, given to the kind with `setCanvasArt` as
   the model's poster refresh is: never in the runtime); the exported runtime reads the same
   markup from the fly-through data (`FlyThroughData.art`, by element id). The markup goes into the DOM as
-  inline SVG (the page's fonts apply), its ids prefixed per decoration. The HTML and website
+  inline SVG (the page's fonts apply), its ids prefixed per decoration, through `trustedHtml`
+  (architecture.md, Trusted Types) as every HTML sink. It is document data, outside content when
+  the file is someone else's: the reader keeps a decoration's or a fixed camera object's element
+  only when it passes `elementProblem` and resets its colours, fonts and picture addresses as a
+  page element's; `pageToSvg` escapes every text, colour, font name and address it writes, the
+  id prefixes keep only `[\w-]`. Acceptance (`fly-through/layer-markup.test.ts`): `a canvas
+decoration's text, picture and colours add no live markup`, `a fixed camera object's looks and
+state colours add no live markup`. The HTML and website
   export carries the decorations' fonts with the pages' own (`decorationPages`, `fly-through/edit.ts`,
   into the same font collection). Acceptance (`fonts/embed.test.ts`): `a decoration in a font no
 page text uses gets its @font-face in the website export`.
@@ -1944,8 +1956,7 @@ interface FlyThroughBackLayer {
   `safeFlyThroughSvg`, 2 MB in all).
 - **The file.** `cleanLayers` (`fly-through/layers/sanitize.ts`, string tests only): numbers
   clamped into their ranges; a `src` that is not a PNG, JPEG or WebP data URL is dropped, an
-  `asset` or a piece not in `assets` is dropped; colours are strings of at most 64 characters
-  without `url(`, `;`, `{` or `<`. **Unknown values are preserved** (format decision,
+  `asset` or a piece not in `assets` is dropped; colours follow `safeColor` (10.1). **Unknown values are preserved** (format decision,
   2026-11-27): an unknown `repeat` or `align` name is kept and drawn as its default, unknown
   fields of a layer are kept as written, and a layer with none of the four contents is kept
   verbatim and not drawn. The JSON Schema describes it. Templates: `tools/fly-through-check.ts`.
