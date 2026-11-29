@@ -1342,6 +1342,32 @@ type` (`sections.test.ts`), `the city op takes a country and writes its altitude
 - **Gizmos** (`@gladoffice/scene3d-core/view/gizmo`, move, rotate, scale): on the current
   board (sets the stop's `board`), on a selected object (sets its pose at the current stop),
   and on the camera (sets `view`; **Frame the board** clears it). One undo step a drag.
+- **The camera gizmo** (owner, 2026-11-29, Alpha; `components/fly-through/space/orbit.ts`
+  and `OrbitView.svelte`). Each stop's camera shows in the orbit view as its marker (the
+  frustum lines from its eye). A click on a marker (within 6 px of its lines) selects that
+  stop's camera and goes to that stop, as a click on a board does; the selection follows
+  the current stop, and Escape or a click on empty space clears it. The gizmo sits at the
+  eye, turned as the camera looks (its −z the line of sight, its +y the camera's up):
+  **Move** moves the eye and the look-at point together; **Turn** turns the camera about
+  its eye, the look-at point keeping its distance, a turn about the line of sight setting
+  `roll` (relative to the stop's own board's up, else world up, as 9.1 reads it); **Resize**
+  is not offered for a camera (the tool row shows Move and Turn, and R does nothing). While
+  the drag runs the stop's marker follows it; the release writes the stop's whole `view`
+  (eye, target, the fov it had, roll) through `setFlyThroughStop`, as the Camera numbers do,
+  one undo step; a stop over the globe or a camera stop takes a `view` the same way, and
+  Frame the board clears it. As with the numbers, a stop without a board of its own then
+  stands its board where the new view frames it (9.2). It works for every stop, a camera stop (11.2) included. No new
+  control and no new string: the tool row reuses Move and Turn. Keyboard: the Camera numbers
+  (eye, look at, field of view) and Frame the board edit the same `view` and are the
+  keyboard path (accessibility.md, Reachable); in the focused orbit view W and E pick the
+  tool and Escape clears the selection, as for a board, and Ctrl+Z and Ctrl+Y (⌘ on a Mac)
+  reach the editor's undo and redo there, whatever is selected. Acceptance (`orbit.test.ts`): `the
+camera gizmo stands at the eye and looks down the view, roll included`, `a moved camera
+keeps its line of sight: eye and target move together, one undo step`, `a turned camera
+keeps its eye and distance and writes its roll`; E2E (`e2e/web/slides-fly-through.spec.ts`):
+  `the camera gizmo moves a stop's camera in the orbit view, and undo puts it back` (it finds
+  the marker by the orbit view's `data-orbit-camera`, the current stop's eye in CSS px from the
+  view's top left, written at each frame; absent when the eye is behind the orbit camera).
 - **Panel:** a **map** (a top-down view of the world, x across and z down the panel, each
   board a numbered dot with a tick for the way it faces, the current one marked, and the
   camera's path through the eyes; dragging a dot moves that board in x and z, one undo step a

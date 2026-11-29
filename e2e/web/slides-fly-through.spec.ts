@@ -319,6 +319,45 @@ test('a 3D space deck flies to the next board in Present and exports to HTML', a
   expect(errors).toEqual([])
 })
 
+test("the camera gizmo moves a stop's camera in the orbit view, and undo puts it back", async ({
+  page,
+}) => {
+  const { frame } = await openTemplate(page, PLAIN)
+  await frame.locator('[data-command="panel.status.fly-through"]').click()
+  await frame.locator('[data-fly-through-mode] [data-fly-through-kind="space"]').click()
+  const panel = frame.locator('[data-fly-through-panel="space"]')
+  await expect(panel).toBeVisible()
+  const frameBoard = panel.getByRole('button', { name: 'Frame the board', exact: true })
+  const eye = panel.locator('[data-command="fly-through.space.camera.eye.x"]')
+  await expect(frameBoard).toBeDisabled()
+  const before = await eye.inputValue()
+
+  const marker = frame.locator('[data-space-orbit][data-orbit-camera]')
+  await expect(marker).toHaveAttribute('data-orbit-camera', /^\d+ \d+$/, { timeout: 30_000 })
+  const [x, y] = (await marker.getAttribute('data-orbit-camera'))!.split(' ').map(Number) as [
+    number,
+    number,
+  ]
+  // the orbit view's own canvas is the focusable one (the light field's lies behind it)
+  const canvas = frame.locator('[data-space-orbit] canvas[tabindex="0"]')
+  await canvas.click({ position: { x, y } })
+  const tools = frame.locator('[data-space-orbit] .tools').and(frame.getByRole('group'))
+  await expect(tools.getByRole('button')).toHaveText(['Move', 'Turn'])
+  await canvas.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)))
+
+  const box = (await canvas.boundingBox())!
+  await page.mouse.move(box.x + x, box.y + y)
+  await page.mouse.down()
+  await page.mouse.move(box.x + x + 80, box.y + y, { steps: 8 })
+  await page.mouse.up()
+  await expect(frameBoard).toBeEnabled()
+  await expect(eye).not.toHaveValue(before)
+
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(eye).toHaveValue(before)
+  await expect(frameBoard).toBeDisabled()
+})
+
 test('a globe deck flies over its cities in Present', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
