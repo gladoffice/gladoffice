@@ -275,6 +275,10 @@ keeps the selection it applies to`
   another empty paragraph needs its full line box and spacing before the footnote area.
   In `tdf90810short`, Word moves both empty body paragraphs after “blasphemy
   (evil-speaking).” to page 2. The next visible text starts at 171.6 px on Word's page 2.
+  The rule is deliberately narrow, a measured stopgap rather than Word's general rule:
+  applied to every empty paragraph above notes it also moved an isolated empty paragraph at
+  the foot of page 7 of `9b06c41cc198-correctional_services…` (90 pages either way, score
+  0.8508 to 0.8502), and which of the two Word does there is not measured yet.
 - **A page that ends inside a table.** When the page turns between two rows of a table, the
   page's footnotes are drawn at its bottom like on any other page, inside the in-table page
   gap. They are not moved to the end of the document (`form_footnotes`: the note referenced
