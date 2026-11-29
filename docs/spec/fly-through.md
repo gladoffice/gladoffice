@@ -1360,7 +1360,8 @@ type` (`sections.test.ts`), `the city op takes a country and writes its altitude
   control and no new string: the tool row reuses Move and Turn. Keyboard: the Camera numbers
   (eye, look at, field of view) and Frame the board edit the same `view` and are the
   keyboard path (accessibility.md, Reachable); in the focused orbit view W and E pick the
-  tool and Escape clears the selection, as for a board. Acceptance (`orbit.test.ts`): `the
+  tool and Escape clears the selection, as for a board, and Ctrl+Z and Ctrl+Y (⌘ on a Mac)
+  reach the editor's undo and redo there, whatever is selected. Acceptance (`orbit.test.ts`): `the
 camera gizmo stands at the eye and looks down the view, roll included`, `a moved camera
 keeps its line of sight: eye and target move together, one undo step`, `a turned camera
 keeps its eye and distance and writes its roll`; E2E (`e2e/web/slides-fly-through.spec.ts`):

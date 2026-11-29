@@ -113,8 +113,8 @@
 
   function keydown(e: KeyboardEvent) {
     if (e.key === 'Escape' && !selection) return
-    if (selection?.kind === 'camera' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z')
-      return
+    // Undo and redo reach the editor, so a gizmo drag can be taken back from the orbit view.
+    if ((e.ctrlKey || e.metaKey) && ['z', 'y'].includes(e.key.toLowerCase())) return
     e.stopPropagation()
     if (e.key === 'Escape') {
       e.preventDefault()
