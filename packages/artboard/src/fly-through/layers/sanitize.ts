@@ -1,20 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The reader's clean-up of a fly-through's background layers (docs/spec/fly-through.md, 12.1):
 // string tests only, no DOM. Unknown fields and names are kept as written.
-import type { FlyThroughBackLayer, FlyThroughStop } from '../../types-fly-through'
+import type { FlyThroughBackLayer } from '../../types-fly-through'
 import { isCatalogName } from '@gladoffice/platform/catalog-name'
 import { safeColor } from '../canvas/sanitize'
 
 /** at most this many layers */
 export const MAX_LAYERS = 12
-
-/** the fields every kind's fly-through shares, cleaned once by `sanitizeFlyThrough` */
-export interface FlyThroughBaseFields {
-  stops?: Record<string, FlyThroughStop>
-  seed?: number
-  layers?: FlyThroughBackLayer[]
-  assets?: Record<string, string>
-}
 
 type Raw = Record<string, unknown>
 const obj = (v: unknown): v is Raw => !!v && typeof v === 'object' && !Array.isArray(v)

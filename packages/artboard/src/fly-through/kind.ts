@@ -70,13 +70,16 @@ export interface FlyThroughKindModule {
   ): Promise<string>
   /** which stops' contents show at t and how (2.4); a direct jump passes its jump view (11.1) */
   planes(track: Track, t: number): PlaneShot[]
+  /** The foreground canvas has its own track for boards in view and zoom reveal. */
+  planeTrack?(track: Track): Track
 }
 
 /** Other boards at rest (11.4): on a canvas at every stop, on other kinds at camera stops. */
 export function restPlanes(kind: FlyThroughKindModule, track: Track, t: number): PlaneShot[] {
-  if (!Number.isInteger(t)) return []
+  if (!Number.isInteger(t) || (track.scenery && !kind.planeTrack)) return []
   const stop = track.stops[t]
-  if (!stop || (track.kind !== 'canvas' && !stop.stop.camera)) return []
+  const planeTrack = kind.planeTrack?.(track) ?? track
+  if (!stop || (planeTrack.kind !== 'canvas' && !stop.stop.camera)) return []
   return kind.planes(track, t).filter((p) => p.index !== t)
 }
 

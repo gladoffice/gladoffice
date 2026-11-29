@@ -32,7 +32,7 @@ const moveStop = (track: Track, from: number, to: number) =>
 
 /** a strip's or a road's run: the durations of the moves on the way, from the lower stop */
 const runMoves = (track: Track, from: number, to: number): number[] | null => {
-  if (!RUN_JUMP.has(track.kind) || Math.abs(to - from) < 2) return null
+  if (!RUN_JUMP.has(track.timing ?? track.kind) || Math.abs(to - from) < 2) return null
   const lo = clamp(Math.min(from, to), 0, last(track))
   const hi = clamp(Math.max(from, to), 0, last(track))
   return track.stops.slice(lo + 1, hi + 1).map((s) => s.duration)

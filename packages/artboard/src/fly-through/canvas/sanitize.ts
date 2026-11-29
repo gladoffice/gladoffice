@@ -2,10 +2,9 @@
 // The reader's clean-up of a canvas fly-through (docs/spec/fly-through.md, 10.1): string tests
 // only, no DOM. Unknown fields are kept as written; known ones are checked, clamped or dropped.
 import type { CanvasElement } from '../../types'
-import type { CanvasBoard, CanvasDecoration, CanvasFlyThrough } from '../../types-fly-through'
+import type { CanvasBoard, CanvasDecoration, CanvasForegroundFields } from '../../types-fly-through'
 import { isCatalogName } from '@gladoffice/platform/catalog-name'
 import { parseColor } from '@gladoffice/ui/color'
-import type { FlyThroughBaseFields } from '../layers/sanitize'
 
 /** at most this many decorations */
 export const MAX_DECORATIONS = 200
@@ -62,13 +61,14 @@ function cleanDecorations(v: unknown): CanvasDecoration[] | undefined {
 }
 
 /** a well-formed canvas fly-through; `ids`: the stops whose boards are kept */
-export function sanitizeCanvas(
-  raw: Raw,
-  base: FlyThroughBaseFields,
-  ids?: ReadonlySet<string>,
-): CanvasFlyThrough {
-  const out: Raw = { ...raw, kind: 'canvas' }
-  for (const key of ['stops', 'seed', 'layers', 'assets'] as const) put(out, key, base[key])
+export function sanitizeCanvas(raw: Raw, ids?: ReadonlySet<string>): CanvasForegroundFields {
+  const out: Raw = {
+    boards: undefined,
+    decorations: undefined,
+    card: raw.card,
+    depth: raw.depth,
+    tiltAtRest: undefined,
+  }
   let boards: Record<string, CanvasBoard> | undefined
   if (obj(raw.boards)) {
     boards = {}
@@ -78,9 +78,8 @@ export function sanitizeCanvas(
     }
     if (!Object.keys(boards).length) boards = undefined
   }
-  put(out, 'boards', boards)
-  put(out, 'decorations', cleanDecorations(raw.decorations))
-  put(out, 'plane', safeColor(raw.plane) ? raw.plane : undefined)
+  out.boards = boards
+  out.decorations = cleanDecorations(raw.decorations)
   if (raw.card !== null) {
     const card = obj(raw.card) ? ({ ...raw.card } as Raw) : undefined
     if (card) {
@@ -88,13 +87,13 @@ export function sanitizeCanvas(
       put(card, 'radius', num(card.radius) ? clamp(card.radius, 0, 2000) : undefined)
       put(card, 'shadow', typeof card.shadow === 'boolean' ? card.shadow : undefined)
     }
-    put(out, 'card', card)
+    out.card = card
   }
   if (raw.depth !== null) {
     const depth = obj(raw.depth) ? ({ ...raw.depth } as Raw) : undefined
     if (depth) put(depth, 'tilt', num(depth.tilt) ? clamp(depth.tilt, 0, 20) : undefined)
-    put(out, 'depth', depth)
+    out.depth = depth
   }
-  put(out, 'tiltAtRest', typeof raw.tiltAtRest === 'boolean' ? raw.tiltAtRest : undefined)
-  return out as unknown as CanvasFlyThrough
+  out.tiltAtRest = typeof raw.tiltAtRest === 'boolean' ? raw.tiltAtRest : undefined
+  return out as CanvasForegroundFields
 }

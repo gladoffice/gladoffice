@@ -49,3 +49,8 @@ export interface CanvasFlyThroughFields {
   /** with depth: the plane keeps leaning by `tilt` at rest too (templates, AI); absent false */
   tiltAtRest?: boolean
 }
+
+/** The canvas fields a foreground can use over another kind (section 14). */
+export type CanvasForegroundFields = Partial<
+  Pick<CanvasFlyThroughFields, 'boards' | 'decorations' | 'card' | 'depth' | 'tiltAtRest'>
+>

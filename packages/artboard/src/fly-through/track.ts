@@ -2,8 +2,10 @@
 // The fly-through's stops in the host's order, with their world positions and moves
 // (docs/spec/fly-through.md, 2.1). Framework-free and Node-safe.
 import type { FlyThrough, FlyThroughKind, FlyThroughStop } from '../types-fly-through'
+import { canvasTiming, sceneryOnly } from './slides'
 
 /** a stop as the host lists it: a slide's page id, a section's element id */
+
 export interface FlyThroughStopRef {
   id: string
 }
@@ -24,6 +26,8 @@ export interface TrackStop {
 }
 
 export interface Track {
+  scenery?: true
+  timing?: FlyThroughKind
   kind: FlyThroughKind
   /** the frame, CSS px */
   width: number
@@ -86,18 +90,15 @@ export function flyThroughTrack(
   refs: readonly FlyThroughStopRef[],
   frame: { width: number; height: number },
 ): Track {
-  const defaults = KIND_DEFAULTS[flyThrough.kind]
-  const defaultGap = defaults.gap === 'width' ? frame.width : defaults.gap
+  const timing = canvasTiming(flyThrough)
+  const defaults = KIND_DEFAULTS[timing ?? flyThrough.kind]
+  const gapForKind = KIND_DEFAULTS[flyThrough.kind].gap
+  const defaultGap = gapForKind === 'width' ? frame.width : gapForKind
   let at = 0
   const stops = refs.map(({ id }, index): TrackStop => {
     const stop = flyThrough.stops?.[id] ?? {}
     // a model's, a space's, a canvas's and a fixed camera's stops are their indices (a space measures its own path)
-    const gap =
-      index === 0
-        ? 0
-        : KIND_DEFAULTS[flyThrough.kind].gap === 1
-          ? 1
-          : Math.max(0, stop.gap ?? defaultGap)
+    const gap = index === 0 ? 0 : gapForKind === 1 ? 1 : Math.max(0, stop.gap ?? defaultGap)
     at += gap
     return {
       id,
@@ -111,6 +112,8 @@ export function flyThroughTrack(
   })
   const track: Track = {
     kind: flyThrough.kind,
+    ...(sceneryOnly(flyThrough) ? { scenery: true as const } : {}),
+    ...(timing ? { timing } : {}),
     width: frame.width,
     height: frame.height,
     stops,

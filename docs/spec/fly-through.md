@@ -2331,7 +2331,7 @@ interface FlyThroughBase {
   `slidesOf(ft)` (`'scene' | 'canvas' | 'flat'`, the canvas kind's `'canvas'` read as `'scene'`),
   `canvasOf(ft)` (with `'canvas'`: the fly-through seen as a `CanvasFlyThrough`, `kind: 'canvas'`,
   `plane: 'transparent'`, no `layers` or `assets`, the shared `stops`; memoised per object, so
-  stills cache) and `sceneryOnly(ft)` (`'canvas'` or `'flat'` on a kind that is not the canvas).
+  stills cache) and `sceneryOnly(ft)` (a world behind a foreground canvas, or any kind with normal transitions).
 
 ### 14.2 The world as scenery
 

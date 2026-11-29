@@ -33,7 +33,7 @@ export function playFlyThroughMove(move: FlyThroughMove): Promise<void> {
   const duration = moveDuration(track, from, to, opts)
   // a direct kind plays a jump of several stops on the jump view (docs/spec/fly-through.md, 11.1)
   const jump =
-    Math.abs(to - from) > 1 && jumpWay(track.kind) === 'direct'
+    Math.abs(to - from) > 1 && jumpWay(track.timing ?? track.kind) === 'direct'
       ? jumpTrack(track, from, to)
       : undefined
   const start = now()
@@ -45,7 +45,7 @@ export function playFlyThroughMove(move: FlyThroughMove): Promise<void> {
       if (jump && !done) layer.draw(t, true, jump)
       else layer.draw(t, !done)
       const view = !done && jump ? jump : track
-      move.onPlanes(kind.planes(view, t), t, view)
+      move.onPlanes(kind.planes(view, t), t, kind.planeTrack?.(view) ?? view)
       if (done) resolve()
       else frame(step)
     }

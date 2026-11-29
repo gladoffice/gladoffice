@@ -1059,8 +1059,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
     sanitizeLayout(page as unknown as Record<string, unknown>, 'page')
     visit(page.elements)
   }
-  // a canvas fly-through's decorations and a fixed camera's scene objects are elements too
-  // (docs/spec/fly-through.md, 10.1 and 13.1)
+  // Canvas decorations and fixed camera scene objects are elements too
+  // (docs/spec/fly-through.md, 10.1, 13.1 and 14.1).
   for (const { flyThrough } of [doc, ...doc.pages]) {
     const kept = flyThroughElements(flyThrough, (el) => elementProblem(el) === null)
     if (kept.length) visit(kept)

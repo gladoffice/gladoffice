@@ -85,3 +85,15 @@ describe('fly-through edits', () => {
     expect(doc.flyThrough).toBeUndefined()
   })
 })
+
+it('pruneFlyThrough drops stray boards on any kind', () => {
+  const doc = deck()
+  setFlyThrough(doc, {
+    kind: 'road',
+    theme: 'night',
+    slides: 'flat',
+    boards: { a: { x: 10, y: 20 }, gone: { x: 30, y: 40 } },
+  })
+  pruneFlyThrough(doc.flyThrough!, flyThroughStops(doc))
+  expect(doc.flyThrough?.boards).toEqual({ a: { x: 10, y: 20 } })
+})

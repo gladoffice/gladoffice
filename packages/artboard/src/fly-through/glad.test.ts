@@ -309,3 +309,21 @@ describe('the fly-through in the .glad file', () => {
     })
   })
 })
+
+it('round-trips a road with foreground boards and validates its decorations as page elements', async () => {
+  const doc = deck()
+  const shape = createShape({ id: 'good' })
+  doc.flyThrough = {
+    kind: 'road',
+    theme: 'night',
+    slides: 'canvas',
+    boards: { s1: { x: 100, y: 200 }, gone: { x: 300, y: 400 } },
+    decorations: [{ element: shape }],
+  }
+  expect(schemaErrors(await writeGlad(doc))).toEqual([])
+  doc.flyThrough.decorations!.push({ element: { ...shape, id: 'bad', type: 'group' } as never })
+  const read = await readGlad(await writeGlad(doc))
+  expect(read.flyThrough?.slides).toBe('canvas')
+  expect(read.flyThrough?.boards).toEqual({ s1: { x: 100, y: 200 } })
+  expect(read.flyThrough?.decorations?.map(({ element }) => element.id)).toEqual(['good'])
+})

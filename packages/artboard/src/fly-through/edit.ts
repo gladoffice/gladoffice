@@ -6,6 +6,7 @@ import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import type { FlyThrough, FlyThroughStop, StripItem, StripFlyThrough } from '../types-fly-through'
 import { resolveKind } from '../export/html/kind'
 import type { FlyThroughStopRef } from './track'
+import { slidesOf, type FlyThroughSlides } from './slides'
 
 /** the page that holds a website's fly-through; a deck's fly-through is the document's */
 export interface FlyThroughTarget {
@@ -81,6 +82,17 @@ export function setFlyThrough(
     // removing is the one edit a fly-through of an unknown kind takes (fly-through.md, 1)
     delete holder.unknownFlyThrough
   }
+}
+
+export function setFlyThroughSlides(
+  doc: ArtboardDocument,
+  mode: FlyThroughSlides,
+  target: FlyThroughTarget = {},
+): void {
+  const flyThrough = flyThroughOf(doc, target)
+  if (!flyThrough) return
+  if (mode === 'scene') delete flyThrough.slides
+  else flyThrough.slides = mode
 }
 
 /** merge `patch` into a stop's entry; a null field is cleared */
@@ -168,7 +180,7 @@ export function pruneFlyThrough(flyThrough: FlyThrough, stops: readonly FlyThrou
       for (const id of Object.keys(object.poses)) if (!ids.has(id)) delete object.poses[id]
     }
   }
-  if (flyThrough.kind === 'canvas' && flyThrough.boards)
+  if (flyThrough.boards)
     for (const id of Object.keys(flyThrough.boards)) if (!ids.has(id)) delete flyThrough.boards[id]
   if (flyThrough.kind === 'fixed')
     for (const object of flyThrough.objects ?? []) {
@@ -179,21 +191,29 @@ export function pruneFlyThrough(flyThrough: FlyThrough, stops: readonly FlyThrou
 
 /**
  * A fly-through's own elements: a canvas's decorations (10.1), a fixed camera's scene objects (13.1);
- * with `keep`, the others are dropped from the fly-through first. None for the other kinds.
+ * with `keep`, validate dormant decorations too and drop rejected elements.
  */
 export function flyThroughElements(
   flyThrough: FlyThrough | undefined,
   keep?: (el: CanvasElement) => boolean,
 ): CanvasElement[] {
-  const key =
-    flyThrough?.kind === 'canvas' ? 'decorations' : flyThrough?.kind === 'fixed' ? 'objects' : null
-  const holder = flyThrough as unknown as Record<string, { element: CanvasElement }[] | undefined>
-  const list = key ? holder[key] : undefined
-  if (!key || !list) return []
-  const kept = keep ? list.filter((d) => keep(d.element)) : list
-  if (!kept.length) delete holder[key]
-  else if (keep) holder[key] = kept
-  return kept.map((d) => d.element)
+  if (!flyThrough) return []
+  if (keep) {
+    if (flyThrough.decorations) {
+      flyThrough.decorations = flyThrough.decorations.filter(({ element }) => keep(element))
+      if (!flyThrough.decorations.length) delete flyThrough.decorations
+    }
+    if (flyThrough.kind === 'fixed' && flyThrough.objects) {
+      flyThrough.objects = flyThrough.objects.filter(({ element }) => keep(element))
+      if (!flyThrough.objects.length) delete flyThrough.objects
+    }
+  }
+  const decorations =
+    keep || flyThrough.kind === 'canvas' || slidesOf(flyThrough) === 'canvas'
+      ? (flyThrough.decorations ?? [])
+      : []
+  const objects = flyThrough.kind === 'fixed' ? (flyThrough.objects ?? []) : []
+  return [...decorations, ...objects].map(({ element }) => element)
 }
 
 /**
