@@ -208,6 +208,34 @@ describe('fly-through ops', () => {
     expect('failure' in canvas).toBe(false)
   })
 
+  it('setFlyThrough takes the lunar preset on a 3D object, whose layers all stand, and refuses it on a road', async () => {
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>'
+    const cube = bytesToDataUrl(
+      readFileSync(
+        new URL('../../../../e2e/fixtures/conversion-matrix/viewers/cube.glb', import.meta.url),
+      ),
+      'model/gltf-binary',
+    )
+    const apply = async (flyThrough: object) => {
+      const ops = [{ op: 'setFlyThrough', preset: 'lunar', ...flyThrough }]
+      const flyThroughPresets = await prepareFlyThroughPresets(ops, async () => svg)
+      const doc = deck()
+      return { doc, result: applyDesignOpsInPlace(doc, ops, { flyThroughPresets }) }
+    }
+    const lunar = layerPreset('lunar')!
+    const model = await apply({ kind: 'model', src: cube })
+    if ('failure' in model.result) throw new Error(model.result.failure.error)
+    expect(model.doc.flyThrough?.layers).toEqual(lunar.layers)
+    expect(Object.keys(model.doc.flyThrough?.assets ?? {})).toEqual(
+      expect.arrayContaining(layerAssetIds(lunar.layers)),
+    )
+    for (const kind of ['canvas', 'fixed', 'space'])
+      expect('failure' in (await apply({ kind })).result, kind).toBe(false)
+    const road = (await apply({ kind: 'road', theme: 'neon' })).result
+    expect('failure' in road && road.failure.error).toMatch(/sky/)
+  })
+
   it('setFlyThrough with a new strip theme copies its SVGs', async () => {
     const ops = [{ op: 'setFlyThrough', kind: 'strip', theme: 'track', preset: 'platformer-track' }]
     const svg =

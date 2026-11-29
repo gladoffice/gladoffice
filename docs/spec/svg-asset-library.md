@@ -645,13 +645,20 @@ pulled suitcase must clear the ground on both sides; owner, 2026-11-17); fix the
   rises, the swing leg reaches), `wave` (near arm raised, front or side: the upper arm 45° above horizontal (front
   view 30°), the elbow bent 60° (front 70°), the forearm near vertical, the hand above the head, the head tilted 6°
   toward it; owner, 2026-11-17, replacing a nearly straight raised arm; a big-headed
-  side-view character ships its own wave values so the hand clears the face), `sit`.
+  side-view character ships its own wave values so the hand clears the face), `sit`; the
+  platformer hero's rest and jump poses (fly-through.md, 3.1): `idle` (the setup pose: no values; side, front and
+  three-quarter) and, for the side and three-quarter views, `jump-crouch`, `jump-up`,
+  `jump-down` and `land` (the `jump` motion's keys at 300, 450, 650 and 1000 ms: the crouch,
+  the push, the flight, the landing). An asset ships one when its body does not rest or jump
+  like the rig's: a swimmer lying along the water ships all five as its stroke, so the hero it
+  becomes rests flat. An asset that ships none has the rig's, as it has the rig's `wave`.
 - quadruped-v1: `trot-reach` (near front and far hind legs forward), `trot-passing`,
   `sit`.
 
 Each standard pose lists its **contact** feet (`contact` in the rig file): the feet or
-paws on the ground in that pose. humanoid-v1: `walk-contact`, `walk-down`, `wave` and `sit`
-both feet, `walk-passing` and `walk-up` the support foot `foot-r`; quadruped-v1:
+paws on the ground in that pose. humanoid-v1: `walk-contact`, `walk-down`, `wave`, `sit`,
+`idle`, `jump-crouch`, `jump-up` and `land` both feet, `walk-passing` and `walk-up` the support
+foot `foot-r`, `jump-down` none (the flight); quadruped-v1:
 `trot-reach` and `sit` all four paws, `trot-passing` the two stance paws `paw-front-r` and
 `paw-hind-l`. After the preview's grounding, each contact foot's lowest point is within 3
 units of the ground (checker `contact`); an asset meets it with pose values for its own
@@ -991,6 +998,11 @@ The motions (view lists; a motion is offered only for the asset's view):
 | quadruped-v1 | `walk` | side                       | loop 1 s, mirrored, travels: a trot at walking pace      |
 | quadruped-v1 | `run`  | side                       | loop 0.6 s, mirrored, travels: a fast trot with flight   |
 | quadruped-v1 | `sit`  | side                       | once 1.2 s: to the rig's (or the asset's) `sit`          |
+
+The `jump` motion's keys at 300, 450, 650 and 1000 ms are the rig's poses `jump-crouch`,
+`jump-up`, `jump-down` and `land` (section 6, Poses), so an asset's own values for them play
+in the editor as they do in the platformer. The other keys of `jump` and the whole of `idle`
+(a slight breathing about the setup pose) are values.
 
 **Applying a motion** (`applyMotion` in `apps/svg/src/library/motion.ts`, pure) to a
 document opened from an asset (section 11):
@@ -1896,6 +1908,7 @@ The motion library (`apps/svg/src/library/motion.test.ts`,
 `apps/svg/src/components/BonesPanel/BonesPanel.test.ts`):
 
 - `the Motion menu offers the rig's motions for the asset's view`
+- `the jump motion's keys are the rig's jump poses, and an asset's own values play in them`
 - `a standard walk applies to every humanoid in the pilot`
 - `every motion of both rigs applies at the playhead and gives finite poses`
 - `sit keeps the dog's paws planted with its own values`

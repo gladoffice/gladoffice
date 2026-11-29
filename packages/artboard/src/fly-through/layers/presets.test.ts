@@ -90,10 +90,10 @@ describe('presets', () => {
     expect(preset?.group).toBe('landscape')
     const layers = preset!.layers
     expect(layers[0]).toEqual({ colors: ['#000000', '#0a0d16'], depth: 0 })
-    expect(layers[1]).toEqual({ asset: 'nature-lunar-stars-flat-cut', depth: 0.03, repeat: 'both' })
+    expect(layers[1]).toEqual({ asset: 'nature-lunar-stars-flat-cut', depth: 0, repeat: 'both' })
     expect(layers[2]).toEqual({
       asset: 'nature-earth-crescent-flat-cut',
-      depth: 0.06,
+      depth: 0,
       repeat: 'none',
       align: 'top',
       height: 0.2,
@@ -103,11 +103,22 @@ describe('presets', () => {
       ['back', 'mid', 'front'].map((band) => `nature-lunar-surface-layer-${band}-flat-cut`),
     )
     expect(layers.slice(3).map((l) => [l.depth, l.height, l.mirror])).toEqual([
-      [0.2, 0.5, true],
-      [0.5, 0.45, true],
-      [1.3, 0.3, true],
+      [0, 0.5, true],
+      [0, 0.45, true],
+      [0, 0.3, true],
     ])
     expect(layers.some((l) => l.pieces)).toBe(false)
+  })
+
+  it("the lunar preset's layers all stand, so a 3D object is offered it and a road is not", () => {
+    const lunar = LAYER_PRESETS.find((p) => p.id === 'lunar')!
+    expect(lunar.layers.every((layer) => (layer.depth ?? 0) === 0)).toBe(true)
+    for (const kind of ['model', 'strip', 'canvas', 'space', 'fixed'])
+      expect(presetsFor(kind), kind).toContain(lunar)
+    // the road takes sky layers only, and the horizon, regolith and rocks are ground
+    expect(presetsFor('road')).not.toContain(lunar)
+    // no other landscape stands, so a 3D object is offered the Moon alone
+    expect(presetsFor('model').map((p) => p.id)).toEqual(['lunar'])
   })
 
   it.runIf(hasLibrary)("every preset's assets exist in the library and share one style", () => {
@@ -124,15 +135,17 @@ describe('presets', () => {
   })
 
   it('a road is offered the all-sky presets and a 3D object the all-standing ones', () => {
-    const lunar = {
-      id: 'lunar',
+    const craters = {
+      id: 'craters',
       group: 'landscape' as const,
       layers: [{ colors: ['#000000', '#1a1a2e'] }, { asset: 'craters', height: 0.4 }],
     }
     const night = { id: 'night', group: 'landscape' as const, layers: [{ colors: ['#000'] }] }
-    const list = [...LAYER_PRESETS, lunar, night]
+    const moon = LAYER_PRESETS.find((p) => p.id === 'lunar')!
+    const list = [...LAYER_PRESETS, craters, night]
     expect(presetsFor('canvas', list)).toEqual(list)
-    expect(presetsFor('model', list)).toEqual([lunar, night])
+    // the Moon's layers all stand too
+    expect(presetsFor('model', list)).toEqual([moon, craters, night])
     expect(presetsFor('road', list)).toEqual([night])
   })
 })

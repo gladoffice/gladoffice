@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // The platformer's hero (docs/spec/fly-through.md, 3.1): a humanoid-v1 character's frames as
-// bone matrices sampled from its rig's `walk`, `jump` and `idle` motions (the posing maths of
-// `rig/pose.ts`, one copy), and one picture per frame drawn from the asset with each bone
-// group's matrix, cached; a pixel character plays its own clips instead.
+// bone matrices: the walk cycle sampled from the rig's `walk` motion, and the rest and jump frames
+// taken from the rig's poses `idle`, `jump-crouch`, `jump-up`, `jump-down` and `land`, each with
+// the asset's own poses laid over the rig's (the posing maths of `rig/pose.ts`, one copy); one
+// picture per frame is drawn from the asset with each bone group's matrix, cached. A pixel
+// character plays its own clips instead.
 import {
   boneMatrices,
   cycleKeys,
+  keyValues,
   motionAt,
   multiply,
   translate,
   withMatrices,
   type Mat,
   type MotionLibrary,
+  type PoseValues,
   type Rig,
 } from '../../rig/pose'
 import type { StripHero } from '../../types-fly-through'
@@ -22,20 +26,19 @@ import { svgDataUrl } from '../../utils/generated-icon'
 /** the walk cycle's frames of a humanoid hero */
 export const WALK_FRAMES = 8
 
-/** the jump's frames, as shares of the rig's `jump` motion: crouch, push, flight, landing */
-const JUMP_AT: Record<string, number> = {
-  'jump-crouch': 0.21,
-  'jump-up': 0.32,
-  'jump-down': 0.46,
-  land: 0.71,
-}
+/** the frames that are one pose of the rig each: the jump's crouch, push, flight and landing, and rest */
+const POSE_FRAMES = ['jump-crouch', 'jump-up', 'jump-down', 'land', 'idle']
 
 const round = (m: Mat) => m.map((n) => Math.round(n * 1e4) / 1e4)
 
 /**
  * The frames `hero.frames` keeps (`walk-0` … `walk-7`, `jump-crouch`, `jump-up`, `jump-down`,
  * `land`, `idle`), each the bone matrices of that moment with the lowest foot on the asset's
- * ground line; null when the asset is not on this rig.
+ * ground line; null when the asset is not on this rig. The walk's are the rig's `walk` motion,
+ * the others the rig's pose of the frame's name; the asset's own `poses` are laid over both. A
+ * bone the rig does not have and that hangs on the root (a board) is not carried by the pose: it
+ * keeps the place it has in the setup pose with the lowest foot on the ground line, so it stays
+ * under the feet in every frame.
  */
 export function sampleHeroFrames(
   svg: string,
@@ -55,38 +58,43 @@ export function sampleHeroFrames(
   const ground = typeof meta.ground === 'number' ? meta.ground : null
   const asset = { view: meta.view ?? 'side', poses: meta.poses }
   const feet = ['foot-l', 'foot-r'].filter((id) => tree[id])
-  const sample = (motionId: string, share: number): Record<string, number[]> => {
-    const motion = library.motions[motionId]
-    let matrices: Record<string, Mat> = boneMatrices(tree, ground, {})
-    if (motion) {
-      const keys = cycleKeys(motion, rig, asset)
-      const names = [...new Set(keys.flatMap((key) => Object.keys(key.values)))]
-      matrices = boneMatrices(
-        tree,
-        ground,
-        motionAt(keys, motion, names, share * motion.duration).values,
-      )
-    }
-    // the lowest foot on the ground line: the arc, not the motion, lifts the hero
-    if (ground !== null && feet.length) {
-      const lowest = Math.max(
-        ...feet.flatMap((id) =>
-          [meta.bones![id]!.pivot!, meta.bones![id]!.tip ?? meta.bones![id]!.pivot!].map(
-            ([x, y]) => matrices[id]![1]! * x! + matrices[id]![3]! * y! + matrices[id]![5]!,
-          ),
+  // the drop that puts the lowest foot on the ground line: the arc, not the motion, lifts the hero
+  const drop = (matrices: Record<string, Mat>): Mat => {
+    const lowest = Math.max(
+      ...feet.flatMap((id) =>
+        [meta.bones![id]!.pivot!, meta.bones![id]!.tip ?? meta.bones![id]!.pivot!].map(
+          ([x, y]) => matrices[id]![1]! * x! + matrices[id]![3]! * y! + matrices[id]![5]!,
         ),
-      )
-      const shift = translate(0, ground - lowest)
+      ),
+    )
+    return translate(0, ground! - lowest)
+  }
+  const standing = ground !== null && feet.length > 0
+  // the board's drop: the setup pose's, whatever the pose
+  const setup = standing ? drop(boneMatrices(tree, ground, {})) : null
+  const onRoot = (id: string): boolean => {
+    const parent = tree[id]?.parent
+    return !rig.bones[id] && (!parent || parent === 'root' || onRoot(parent))
+  }
+  const frame = (values: PoseValues): Record<string, number[]> => {
+    let matrices: Record<string, Mat> = boneMatrices(tree, ground, values)
+    if (standing) {
+      const down = drop(matrices)
       matrices = Object.fromEntries(
-        Object.entries(matrices).map(([id, m]) => [id, multiply(shift, m)]),
+        Object.entries(matrices).map(([id, m]) => [id, multiply(onRoot(id) ? setup! : down, m)]),
       )
     }
     return Object.fromEntries(Object.entries(matrices).map(([id, m]) => [id, round(m)]))
   }
   const frames: Record<string, Record<string, number[]>> = {}
-  for (let i = 0; i < WALK_FRAMES; i++) frames[`walk-${i}`] = sample('walk', i / WALK_FRAMES)
-  for (const [name, share] of Object.entries(JUMP_AT)) frames[name] = sample('jump', share)
-  frames.idle = sample('idle', 0)
+  const walk = library.motions.walk
+  const keys = walk ? cycleKeys(walk, rig, asset) : []
+  const names = [...new Set(keys.flatMap((key) => Object.keys(key.values)))]
+  for (let i = 0; i < WALK_FRAMES; i++)
+    frames[`walk-${i}`] = frame(
+      walk ? motionAt(keys, walk, names, (i / WALK_FRAMES) * walk.duration).values : {},
+    )
+  for (const pose of POSE_FRAMES) frames[pose] = frame(keyValues(rig, asset, { time: 0, pose }))
   return frames
 }
 

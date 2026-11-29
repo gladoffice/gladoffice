@@ -274,57 +274,18 @@
         },
         {
           "time": 300,
-          "values": {
-            "thigh-l": -45,
-            "thigh-r": -45,
-            "shin-l": 80,
-            "shin-r": 80,
-            "foot-l": -35,
-            "foot-r": -35,
-            "spine": 15,
-            "head": -6,
-            "upper-arm-l": 40,
-            "upper-arm-r": 40,
-            "forearm-l": -20,
-            "forearm-r": -20,
-            "hips.y": 0.22
-          },
+          "pose": "jump-crouch",
           "contact": ["foot-l", "foot-r"],
           "ease": "inOut"
         },
         {
           "time": 450,
-          "values": {
-            "thigh-l": 5,
-            "thigh-r": 5,
-            "shin-l": 5,
-            "shin-r": 5,
-            "foot-l": 35,
-            "foot-r": 35,
-            "spine": 3,
-            "upper-arm-l": -100,
-            "upper-arm-r": -100,
-            "forearm-l": -20,
-            "forearm-r": -20,
-            "hips.y": -0.05
-          },
+          "pose": "jump-up",
           "contact": ["foot-l", "foot-r"]
         },
         {
           "time": 650,
-          "values": {
-            "thigh-l": -35,
-            "thigh-r": -35,
-            "shin-l": 60,
-            "shin-r": 60,
-            "foot-l": 10,
-            "foot-r": 10,
-            "upper-arm-l": -130,
-            "upper-arm-r": -130,
-            "forearm-l": -20,
-            "forearm-r": -20,
-            "hips.y": -0.4
-          },
+          "pose": "jump-down",
           "contact": []
         },
         {
@@ -346,21 +307,7 @@
         },
         {
           "time": 1000,
-          "values": {
-            "thigh-l": -40,
-            "thigh-r": -40,
-            "shin-l": 70,
-            "shin-r": 70,
-            "foot-l": -30,
-            "foot-r": -30,
-            "spine": 12,
-            "head": -5,
-            "upper-arm-l": 10,
-            "upper-arm-r": 10,
-            "forearm-l": -20,
-            "forearm-r": -20,
-            "hips.y": 0.18
-          },
+          "pose": "land",
           "contact": ["foot-l", "foot-r"],
           "ease": "inOut"
         },

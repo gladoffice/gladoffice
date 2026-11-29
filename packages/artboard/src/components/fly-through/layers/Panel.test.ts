@@ -185,12 +185,12 @@ it('the panel offers a road only sky layers and a 3D object only standing ones',
   // both rows, so the one the road does not draw can be removed; no depth: a sky layer stands
   expect(container.querySelectorAll('[data-fly-through-layer]')).toHaveLength(2)
   expect(container.querySelector('[data-layer-depth]')).toBeNull()
-  // no preset is all sky today
+  // no preset is all sky (the Moon's horizon and ground are not)
   expect(container.querySelector('[data-layer-preset]')).toBeNull()
   await fireEvent.click(getByRole('button', { name: '+ Add layer' }))
   expect(queryByRole('button', { name: 'Theme pieces' })).toBeNull()
   expect(getByRole('button', { name: 'Gradient' })).toBeTruthy()
-  // a 3D object: standing layers, no depth either; still no preset is all standing today
+  // a 3D object: standing layers, no depth either; the Moon's layers all stand
   editor.loadDoc(
     deck({
       kind: 'model',
@@ -202,5 +202,9 @@ it('the panel offers a road only sky layers and a 3D object only standing ones',
   )
   flushSync()
   expect(container.querySelector('[data-layer-depth]')).toBeNull()
-  expect(container.querySelector('[data-layer-preset]')).toBeNull()
+  const presets = container.querySelector<HTMLSelectElement>('[data-layer-preset]')!
+  expect([...presets.options].map((option) => [option.value, option.textContent])).toEqual([
+    ['', 'Presets'],
+    ['lunar', 'Lunar surface'],
+  ])
 })

@@ -566,14 +566,25 @@ and world assets share one style`, `the hero picker offers only the theme's styl
   to whole multiples of that), so it never mixes pixel sizes with the tiles. It is an original rigged
   character of our SVG library in the theme's style: in a vector theme a `people-*` asset on the `humanoid-v1` rig (side view; about 155
   ship the walk poses). Choosing a hero samples the rig's `walk` motion (1000 ms, mirrored)
-  into 8 frames and its `jump` motion (crouch, push, flight, land) into 4, plus `idle`, as
-  bone matrices (`hero.frames`, `fly-through/strip/hero.ts`, the same forward kinematics as
-  `tools/svg-assets/lib/pose.mjs`, moved into a shared module rather than copied); the
-  drawing makes one picture per frame from the asset's SVG with each bone group's matrix,
-  cached, so neither the editor nor the runtime needs the rig library. Each frame stands its
-  lowest foot on the asset's ground line (the arc, not the motion, lifts the hero); the jump's
-  frames are the motion at 0.21 (crouch), 0.32 (push), 0.46 (flight) and 0.71 (landing) of its
-  length. The rigs, their motions and the posing maths are one module,
+  into 8 frames and takes the rig's poses `jump-crouch`, `jump-up`, `jump-down` and `land`
+  (the `jump` motion's keys at 300, 450, 650 and 1000 ms: crouch, push, flight, landing) and
+  `idle` as five more, all as bone matrices (`hero.frames`, `fly-through/strip/hero.ts`, the
+  same forward kinematics as `tools/svg-assets/lib/pose.mjs`, moved into a shared module
+  rather than copied); the drawing makes one picture per frame from the asset's SVG with each
+  bone group's matrix, cached, so neither the editor nor the runtime needs the rig library.
+  Each frame stands its lowest foot on the asset's ground line (the arc, not the motion, lifts
+  the hero).
+  **The asset's own poses.** Every one of those poses is the rig's with the asset's `poses`
+  entry of the same id laid over it, bone by bone (svg-asset-library.md, 6), the rest and jump
+  poses as the walk's: an asset that lies its body down (a swimmer) or crouches on a board
+  ships its own `idle` and jump poses, so a re-picked hero rests and jumps in its own attitude;
+  an asset that ships none gets the rig's. A hero picked again samples its frames afresh from its
+  asset, so no template needs its saved frames patched by hand.
+  **Extra bones.** A bone the asset adds to the rig (an `x-` id) is carried by its parent, as the
+  rig's bones are. One hung on the `root` (a board, a ball, a stroller) is not carried by the
+  pose: it keeps the place the setup pose has it in once the lowest foot stands on the ground
+  line, in every frame, so a board stays under the feet through a jump and never falls away
+  from them. The rigs, their motions and the posing maths are one module,
   `@gladoffice/artboard/rig` (svg-asset-library.md, 6). In a pixel theme the hero is a pixel character
   (`people-pf-*`, `rig: "frames"`) that plays its own `walk`, `jump` and `idle` clips instead.
   Never a copy of a known game's character, item or level (the library's not-like rule).
@@ -1031,6 +1042,9 @@ Platformer (`fly-through/strip/*.test.ts`):
 - `the picker lists a new theme by its name` (`components/fly-through/strip/Panel.test.ts`)
 - `the pool theme offers only swimmers`
 - `a swimming theme's hero passes blocks, hazards and gaps without a jump`
+- `a hero's idle and jump frames are the rig's poses with the asset's own laid over them`
+- `a hero picked again rests in its asset's own idle pose: the swimmer lies flat` (needs the library)
+- `an extra bone on the root stays under the lowest foot in every frame: the surf rider's board` (needs the library)
 - `a theme without a foreground band has no foreground key`
 - `setFlyThrough with the surf-sea theme copies its SVGs` (`agent/fly-through-ops.test.ts`)
 - `setFlyThrough with the pool theme copies its SVGs` (`agent/fly-through-ops.test.ts`)
@@ -2116,7 +2130,7 @@ front pieces (1.25), with the theme's own heights and lifts. The theme's lane pi
 templates are migrated to layers and keep their look (rendered before and after).
 All eight ST1 strip themes become `platformer-<id>` presets. Four additional flat-cut winter landscapes take their winter skies and layered SVGs from: `winter-forest` (`nature-winter-forest`), `alpine-ridge` (`nature-alpine-ridge`), `ski-jump` (`nature-ski-jump`) and `snowy-village` (`buildings-snowy-village`). The existing Snow mountains preset stays unchanged.
 ST2 adds automatic `platformer-pool`, `platformer-gym` and `platformer-beach` presets and uses the existing landscape recipe for three flat-cut sets: `swimming-pool` (`buildings-swimming-pool`), `gymnasium` (`buildings-gymnasium`), and `beach` (`nature-beach`). Each landscape draws only its own three bands at the existing depths and has its own sky. Existing presets are unchanged.
-Open-water surf pairs the rounded `platformer-surf-sea` with the flat-cut `open-water-surf` landscape: a sky gradient and only the three mirrored `nature-open-water` bands. The reworked `platformer-pool` inherits its front water band; the separate flat-cut `swimming-pool` landscape does not change. **Lunar surface** (`lunar`) is a landscape for any fly-through kind, not a strip theme. In order it draws black sky, tiled stars, one Earth at the top, a distant grey horizon, cratered regolith and near rocks, with no scattered pieces.
+Open-water surf pairs the rounded `platformer-surf-sea` with the flat-cut `open-water-surf` landscape: a sky gradient and only the three mirrored `nature-open-water` bands. The reworked `platformer-pool` inherits its front water band; the separate flat-cut `swimming-pool` landscape does not change. **Lunar surface** (`lunar`) is a landscape, not a strip theme: a static Moon backdrop. In order it draws black sky, tiled stars, one Earth at the top, a distant grey horizon, cratered regolith and near rocks, with no scattered pieces, all six at depth 0 (they stand, whatever the camera does). Every layer standing, it fits the kinds that take standing layers (12.1): a 3D object (`model`), a platformer (`strip`), a canvas, a 3D space and a fixed camera, and the editor offers it there. A road (`road`) takes only sky layers, so it is not offered there (the horizon, regolith and rocks are ground; the sky and the Earth alone would fit).
 Acceptance (`fly-through/layers/presets.test.ts`): `a platformer theme's preset draws its old
 layers at their old factors`, `every preset's assets exist in the library and share one style`, and
 `the swimming-pool, gymnasium and beach presets draw only their set's layers`.
@@ -2134,9 +2148,10 @@ every kind's side panel (owner-approved UI, 2026-11-28; nothing else visible):
 
 On a road or a 3D object (12.1) the panel offers only what fits: no depth slider (their layers
 stand), no theme pieces, a picture added at depth 0 (on a road hung from the top over the upper
-half, `align: 'top'`, `height: 0.5`), and only the presets whose every layer fits the kind (none
-of 12.4's today, all of which move; the select is hidden while none fits). A layer the kind does
-not draw keeps its row, so it can be removed.
+half, `align: 'top'`, `height: 0.5`), and only the presets whose every layer fits the kind (on a
+3D object the Lunar surface, whose layers all stand; on a road none, as every other preset of
+12.4 moves; the select is hidden while none fits). A layer the kind does not draw keeps its row,
+so it can be removed.
 
 Every change is one undo step; while a slider is dragged the canvas previews the parallax
 live: the fly-through is drawn at the move from the current stop to the next, at its middle,
@@ -2169,6 +2184,9 @@ mention them.
 - `a theme's foreground band is the last layer, drawn in front of the hero`
 - `the open-water-surf preset draws only its set's layers`
 - `the lunar preset is a landscape of a black sky, stars, the Earth and three grey bands, with no scattered pieces`
+- `the lunar preset's layers all stand, so a 3D object is offered it and a road is not`
+- `the panel offers a 3D object the lunar preset and a road no preset` (`components/fly-through/layers/Panel.test.ts`)
+- `setFlyThrough takes the lunar preset on a 3D object, whose layers all stand, and refuses it on a road` (`agent/fly-through-ops.test.ts`)
 - `cleanLayers clamps numbers, drops pictures and assets it cannot draw and keeps unknown values`
 - `a picture layer is laid out by its height, edge, lift and repeat over the coverage`
 - `a strip layer at depth d moves at d of the camera`
