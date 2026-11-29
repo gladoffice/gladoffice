@@ -41,7 +41,7 @@ export async function mapLimited<T, R>(
   return results
 }
 
-export interface CompressedSize {
+interface CompressedSize {
   file: string
   raw: number
   gzip: number
