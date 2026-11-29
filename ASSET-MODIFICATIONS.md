@@ -389,6 +389,14 @@ The seven came back redrawn in Dot's package TR18 (part PX4-FIX, 2026-11-24; sam
 `pack: PX4`, local pack `img-20261124px4fix-01.tar`), each checked against the delivery's
 SHA-256 list and looked at full size, so all 249 PX4 pictures are in the library.
 
+The 526 typical pictures of Dot's package PX5 (2026-11-29, imported the same day on picture
+site 2) were made and are recorded the same way (`pack: PX5`), from the 14 PX5 batch zips,
+each checked against Dot's report and the SHA-256 list inside it. Of the 547 delivered, 21 were
+left out after the visual review (vans, cars, a water bottle and a headset that copy known
+products, pasted flat planes and an outpaint seam, a missing arm, a mirror that shows the backs
+of the people facing it, an impossible flight deck and road, a mandolin held back to front,
+brand-like marks on shoes, a drum head and a life vest, a number plate, a busy text side).
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
