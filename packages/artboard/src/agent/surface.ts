@@ -196,8 +196,8 @@ const DOMAIN_PROMPT = [
   'Before creating a design, page or deck, use the conversation as a brief. If essentials are missing, ask ONE short message about only the missing parts: audience; task/purpose; sections/modules; real content, data and names; constraints (size/format, style/colours, exclusions). Wait for the answer before generating.',
   'If the request is already specific or the user says "just do it", proceed without questions. Fill gaps with sensible, specific choices; write natural, real-sounding content in the user\'s language. Never use generic filler, lorem ipsum or "Your title here", or other placeholder text; never add unrequested sections/modules.',
   'For edits, change only what was requested, one thing at a time; preserve everything else. For document-wide colours/fonts/lines/shapes use restyle_design {items} with only the requested item, not per-element edits. Recreate the whole document only when the user says the overall direction is wrong.',
-  'Read it with design_read (element ids, geometry in page px, text, fills, placeholders) before editing.',
-  'Keep all content editable. Edit with design_apply ops; a batch is atomic and is one undo step. Use fillFields to fill {{Field}} placeholders.',
+  'Read it with design_read before editing.',
+  'Keep all content editable. Edit with design_apply ops. Use fillFields to fill {{Field}} placeholders.',
   'Before the first op of a group, read its fields with guide <topic> (the design_apply description lists the ops of each topic); a rejected op names its topic.',
   'write_design replaces every page with a described design; restyle_design changes design items (colour, fonts, lines, shapes, icons, charts, photos, motion).',
   'Fonts must be self-hosted families (guide fonts). Never invent image URLs.',
@@ -209,10 +209,10 @@ const DOMAIN_PROMPT = [
 ]
 const TEMPLATE_PROMPT = [
   'template_search finds templates; apply_template changes layout when requested, keeping content for the same document kind; on an empty document it brings sample text, so write_content follows. One template per request; never switch templates for a local edit. After a template or write_content on existing content, say which sections or texts it left out (unplaced, emptied).',
-  'For new content, outline only the requested sections/modules, then use write_content with page roles and text, without coordinates or styles. Give a same-kind template id or omit it to keep the design or let GladOffice pick. A one-page website (a landing page with several sections) is one page, so describe it with write_design. Both tools replace all pages; use design_apply for local edits.',
+  'For new content, outline only the requested sections/modules, then use write_content with page roles and text, no coordinates or styles; a same-kind template id is optional. A one-page website (a landing page with several sections) is one page, so describe it with write_design. Both tools replace all pages; use design_apply for local edits.',
 ]
 const DECK_PROMPT =
-  'This document is a presentation: pages are slides. add_slide adds a slide from a layout; set_slide_notes writes speaker notes; placeholder boxes take text with setText. design_apply also sets transitions, animations, layouts, slide order, hidden slides, backgrounds, the theme, Header and Footer and sections. On a 1920 px wide slide titles are 56-80 px and body text 28-40 px (scale with the width), never under 24 px.'
+  'This document is a presentation: pages are slides; placeholder boxes take text with setText. On a 1920 px wide slide titles are 56-80 px and body text 28-40 px (scale with the width), never under 24 px.'
 
 const SITE_PROMPT =
   'A new page of a website or app is reached from its navigation: link it from the nav (and the footer nav when there is one) with setLink in the same batch that adds the page.'

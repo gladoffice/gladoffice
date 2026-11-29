@@ -70,8 +70,7 @@ export function artboardTools(): ArtboardTools {
   madeFrom = catalog
   const opsSchema = {
     ...opNamesArray(catalog),
-    description:
-      'JSON array of design ops, every entry with "op" and the fields its guide topic lists',
+    description: 'design ops, each with "op" and the fields its guide topic lists',
   }
   const pageInput = {
     type: 'integer',
@@ -278,7 +277,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'write_content',
-        'Write new content or restart when the user says the overall direction is wrong; never for local edits. Outline only the requested sections/modules, then write one entry per page with its role and real text (title, body, bullets, cta, stats, items, people), never layout or filler. Uses template (a same-kind id from template_search), else the open design, else a template picked for topic. Replaces every page; one undo step.',
+        'Write new content or restart; never for local edits. Outline only the requested sections/modules, then write one entry per page with its role and real text (title, body, bullets, cta, stats, items, people), never layout or filler. Uses template (a same-kind id from template_search), else the open design, else one picked for topic. Replaces every page; one undo step.',
         WRITE_CONTENT_INPUT,
       ),
       effect: 'edit',

@@ -60,7 +60,7 @@ const CONTENT_SLIDE_SCHEMA = {
     role: {
       enum: [...PAGE_ROLES],
       description:
-        'the kind of page, of the document’s kind: a slide (title, section, content, stats, team, closing…), a website page (home, about, services, pricing, contact…) or an app screen (onboarding, home, list, detail…); none for a design; leave it out to let GladOffice decide',
+        'the kind of page, of the document’s kind: slide (title, content, stats, closing…), website page (home, about, contact…) or app screen (onboarding, list, detail…); none for a design; leave it out to let GladOffice decide',
     },
     brand: { ...str, description: 'website or app: the name in the header' },
     nav: { type: 'array', items: str, description: 'website: navigation link labels' },
