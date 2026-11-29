@@ -813,8 +813,16 @@ loaded. The drawing first shared one chunk, `docs-print`, with Docs' print and e
 (owner, 2026-11-25); since the bundle regroup (owner, 2026-11-28) it is in `docs-text`, which
 imports no pdf-lib (below; apps/web/config/shared-helpers.ts, `docsTextParts`).
 
+Because the drawing loads on its own, it may be the first editor module evaluated, so it stays
+outside the editor's import cycle: `chart.ts`, `chart-axes.ts`, `chart-plots.ts` and
+`chart-svg.ts` import nothing from the editor's extensions or from `protected-render.ts`. The
+in-place editing of a chart's cells (`wireChartEditing`, which needs the protected-editing
+helpers) lives in `chart-editing.ts`, exported through `protected-render.ts` as before.
+
 Tests: `apps/web/tests/shared-helpers.test.ts`: `Docs draws a chart and opens a text file
-without pdf-lib in the chunk`; the chart render tests wait for the plot
+without pdf-lib in the chunk`; `packages/docs-core/tests/chart-svg-load.test.ts`: `the chart
+drawing loads first in a fresh module graph`, `the chart drawing modules import nothing from
+the editor extensions`; the chart render tests wait for the plot
 (`apps/docs/tests/chart-edit.test.ts`, `chart-insert.test.ts`, `chart-caption-render.test.ts`).
 
 Round 5 (2026-11-27) added about 0.7 KB more. The plain-text session of Markdown, text and
