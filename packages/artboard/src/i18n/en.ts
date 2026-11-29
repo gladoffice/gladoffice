@@ -3224,6 +3224,7 @@ export const en = {
   "the hero's walk and jumps|fly-through pptx loss":
     "the hero's walk and jumps|fly-through pptx loss",
   'the parallax layers|fly-through pptx loss': 'the parallax layers|fly-through pptx loss',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss':
     'the flight along the road|fly-through pptx loss',
   'the bounce and burst moves|fly-through pptx loss':

@@ -3246,6 +3246,7 @@ export default {
     'PowerPointでは次の要素が省略されます：{list}',
   "the hero's walk and jumps|fly-through pptx loss": 'キャラクターの歩行とジャンプ',
   'the parallax layers|fly-through pptx loss': '視差レイヤー',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': '道路に沿ったカメラの飛行',
   'the bounce and burst moves|fly-through pptx loss': 'バウンドと飛散の動き',
   "the plane's lean|fly-through pptx loss": '平面の傾き',

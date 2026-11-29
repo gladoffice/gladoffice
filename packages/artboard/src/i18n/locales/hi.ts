@@ -3254,6 +3254,7 @@ export default {
     'PowerPoint में ये शामिल नहीं होंगे: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'मुख्य पात्र की चाल और छलाँगें',
   'the parallax layers|fly-through pptx loss': 'पैरेलैक्स परतें',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': 'सड़क के साथ कैमरे की उड़ान',
   'the bounce and burst moves|fly-through pptx loss': 'उछलने और बिखरने की गतियाँ',
   "the plane's lean|fly-through pptx loss": 'सतह का झुकाव',

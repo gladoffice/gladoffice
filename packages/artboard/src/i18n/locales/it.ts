@@ -3303,6 +3303,7 @@ export default {
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint omette: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'la camminata e i salti del personaggio',
   'the parallax layers|fly-through pptx loss': 'i livelli di parallasse',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': 'il volo della camera lungo la strada',
   'the bounce and burst moves|fly-through pptx loss': 'i movimenti di rimbalzo ed esplosione',
   "the plane's lean|fly-through pptx loss": 'l’inclinazione del piano',

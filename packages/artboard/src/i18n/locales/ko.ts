@@ -3241,6 +3241,7 @@ export default {
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint에서 제외되는 항목: {list}',
   "the hero's walk and jumps|fly-through pptx loss": '캐릭터의 걷기와 점프',
   'the parallax layers|fly-through pptx loss': '시차 레이어',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': '도로를 따라 날아가는 카메라 움직임',
   'the bounce and burst moves|fly-through pptx loss': '튕기기와 폭발 동작',
   "the plane's lean|fly-through pptx loss": '평면 기울기',

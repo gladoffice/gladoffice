@@ -3202,6 +3202,7 @@ export default {
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'يحذف PowerPoint ما يلي: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'مشي الشخصية الرئيسية وقفزاتها',
   'the parallax layers|fly-through pptx loss': 'طبقات اختلاف المنظر',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': 'التحليق على امتداد الطريق',
   'the bounce and burst moves|fly-through pptx loss': 'حركتا الارتداد والتفتّت',
   "the plane's lean|fly-through pptx loss": 'ميل السطح',

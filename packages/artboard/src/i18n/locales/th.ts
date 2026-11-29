@@ -3208,6 +3208,7 @@ export default {
     'PowerPoint จะไม่เก็บรายการต่อไปนี้: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'การเดินและการกระโดดของตัวละครหลัก',
   'the parallax layers|fly-through pptx loss': 'เลเยอร์พารัลแลกซ์',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': 'การบินของกล้องตามแนวถนน',
   'the bounce and burst moves|fly-through pptx loss': 'การเคลื่อนไหวแบบเด้งและแตกกระจาย',
   "the plane's lean|fly-through pptx loss": 'การเอียงของระนาบ',

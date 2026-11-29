@@ -2464,6 +2464,8 @@ untouched).
 - `the Scenes control is offered on a video` (`components/fly-through/fly-through-mode.test.ts`)
 - `an exported deck on a 2D canvas writes the world's and the canvas's runtimes, the canvas over the world` (`site/export.test.ts`)
 - `a flat website's road runtime lays out no slides and draws no boards` (`site/runtime.test.ts`)
+- `a deck on a 2D canvas exports the stack's still and the world's transition to PowerPoint` (`pptx.test.ts`)
+- `a flat deck exports the world's still and keeps the slides' transitions in PowerPoint` (`pptx.test.ts`)
 - `the Slides control sets slides in one undo step and offers no 2D canvas on a canvas kind` (`components/fly-through/fly-through-mode.test.ts`)
 - `on a 2D canvas the canvas panel moves a board on the same fly-through` (`components/fly-through/canvas/Panel.test.ts`)
 - `setFlyThrough sets slides and canvas ops act on the foreground canvas` (`agent/fly-through-ops.test.ts`)

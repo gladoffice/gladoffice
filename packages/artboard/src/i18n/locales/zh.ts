@@ -3141,6 +3141,7 @@ export default {
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint会省略：{list}',
   "the hero's walk and jumps|fly-through pptx loss": '角色的行走和跳跃',
   'the parallax layers|fly-through pptx loss': '视差图层',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': '沿道路飞行的镜头',
   'the bounce and burst moves|fly-through pptx loss': '弹跳和爆裂动效',
   "the plane's lean|fly-through pptx loss": '平面倾斜效果',

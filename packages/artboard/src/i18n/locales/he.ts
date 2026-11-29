@@ -3186,6 +3186,7 @@ export default {
     'PowerPoint משמיט את הפריטים הבאים: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'ההליכה והקפיצות של הדמות הראשית',
   'the parallax layers|fly-through pptx loss': 'שכבות הפרלקסה',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': 'מעוף המצלמה לאורך הדרך',
   'the bounce and burst moves|fly-through pptx loss': 'תנועות הניתור וההתפרקות',
   "the plane's lean|fly-through pptx loss": 'הטיית המשטח',

@@ -3246,6 +3246,7 @@ export default {
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint sẽ bỏ qua: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'bước đi và cú nhảy của nhân vật chính',
   'the parallax layers|fly-through pptx loss': 'các lớp thị sai',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': 'đường bay của máy quay dọc theo con đường',
   'the bounce and burst moves|fly-through pptx loss': 'chuyển động nảy và tách tung',
   "the plane's lean|fly-through pptx loss": 'độ nghiêng của mặt phẳng',

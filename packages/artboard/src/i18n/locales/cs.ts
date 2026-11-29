@@ -3257,6 +3257,7 @@ export default {
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint vynechá: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'chůzi a skoky hlavní postavy',
   'the parallax layers|fly-through pptx loss': 'vrstvy s paralaxou',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': 'průlet po silnici',
   'the bounce and burst moves|fly-through pptx loss': 'pohyby s odskokem a rozpadem',
   "the plane's lean|fly-through pptx loss": 'naklonění roviny',
