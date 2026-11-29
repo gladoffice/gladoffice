@@ -146,7 +146,8 @@ export const ROAD_THEMES: RoadTheme[] = [
     id: 'night',
     field: {
       seed: 5,
-      background: '#02040c',
+      // lifted from #02040c (owner, 2026-11-29): boards over the default space stay readable
+      background: '#08122a',
       bloom: 0.8,
       layers: [
         {
@@ -176,7 +177,7 @@ export const ROAD_THEMES: RoadTheme[] = [
           alpha: 1,
           twinkle: 0.7,
         },
-        { kind: 'glow', colors: ['#3a5cff'], size: 2400, z: -16000, alpha: 0.2 },
+        { kind: 'glow', colors: ['#3a5cff'], size: 2400, z: -16000, alpha: 0.35 },
       ],
     },
     band: { color: '#02040c', alpha: 0.45 },

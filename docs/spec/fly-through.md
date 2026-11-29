@@ -676,7 +676,9 @@ stays hidden under an exported page's img{display:block}`).
   whose camera is the road's (`fieldCamera`: at the camera, looking `D` ahead along its yaw,
   fov 42°): themes are recipes of its `grid` and `tunnel` forms, dust and glows (`neon`: a
   grid tunnel in magenta and cyan; `sunset`: a grid floor running to a low sun over a sky
-  gradient; `night`: strand tunnel with dust). A theme's layers are written relative to the
+  gradient; `night`: strand tunnel with dust over a deep blue `#08122a`, its far glow at alpha
+  0.35; owner, 2026-11-29, from the video audit: lifted from `#02040c` and 0.2 so boards over
+  the default space, whose field this is (9.2), stay readable). A theme's layers are written relative to the
   camera and ride with it, while their content stays still in the world: a grid's `phase`
   is the distance travelled (its rings stand), a tunnel's `phase` and `spin` follow its
   move (its waves stand), and a dust layer is drawn as three cells of the road ahead (cell
@@ -1063,6 +1065,7 @@ ST1 ice road (`fly-through/road/landscape.test.ts`):
 
 - `the ice channel's walls follow the course and the outer wall rises in a bend`
 - `floodlights glow only in a night landscape`
+- `the night field, the default space's, is lifted so boards stay readable` (`fly-through/road/scene.test.ts`)
 - `stars stand still in reduced motion`
 - `the ice oval draws lane lines and no walls`
 - `the light mode draws one row of props a side in the ice themes`
