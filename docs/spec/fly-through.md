@@ -2083,8 +2083,17 @@ Each kind gives the layer's **matrix at t**, a 2D affine map from layer space to
   corners as a 2D matrix (as the video draws turned planes); a billboard behind the camera
   draws nothing. The 3D object's camera is fixed: its layers stand.
 - **Fixed camera** (`fixed`, its own branch): the layers stand; a layer with `drift` slides
-  sideways by `drift × W` a second, wrapping (`driftMatrix(layer, seconds, frame)`, the hook
-  that kind calls with its own clock).
+  sideways by `drift × W` a second (`driftMatrix(layer, seconds, frame, period)`, the hook
+  that kind calls with its own clock) and wraps at **its own period**, the distance after which
+  the layer looks as it did, so the wrap is never seen, however long the show runs
+  (`PlacedLayer.period`, set by `placeLayers` for a layer with `drift`): a repeating picture
+  (`repeat` `x` or `both`) has its tile's width, twice that with `mirror` (the copies
+  alternate); a picture drawn once (`none` with a `height`, or `y`) the frame's width plus its
+  own, so it has left on one side when its copy comes in on the other; scattered pieces the
+  frame's width (one scatter, made over one period and repeated). A layer with no such period
+  (a colour, a picture covering the frame) stands. Its tiles, copies and pieces are made over
+  `[0, period + W]`, so no offset shows an edge. The offset is the distance modulo the period,
+  so it stays in `[0, period)` and as exact after hours as at the start.
 - **The light mode** (2.6; phones, thumbnails) and **reduced motion:** every layer stands
   (its matrix at the first stop), so a phone draws them once; reduced motion cuts as the kind
   does.
@@ -2204,6 +2213,8 @@ mention them.
 - `a space layer is a billboard at D over d that is never passed and shifts by d sideways`
 - `in the light mode every layer stands`
 - `the fixed camera's drift slides a layer and wraps`
+- `a drifting layer's period is its tile, twice its tile mirrored, the frame plus its picture drawn once, or the frame for pieces`
+- `a drifting layer stays continuous and bounded over hours of show time`
 - `layers of depth one or less draw behind the content and deeper ones in front`
 - `a strip's and a canvas's still include the layers` (the space engine's PNG stills draw them
   through `drawLayers`, checked in the visual pass)
@@ -2320,13 +2331,14 @@ leaves to the one it arrives at` (`fly-through/fixed/scene.test.ts`).
   slide with opacity `1 − u` and the arriving one with `u`, untransformed, the arriving in
   front (Morph's fade of the unshared elements).
 - **Background layers** (12) stand, as a 3D object's do, through the layers hook (`layersPart()`,
-  12.3; nothing of them in `js/fly-through-fixed.js`): `standingLayers` (a margin of one frame
-  each side when a layer drifts), the back ones over the backdrop and under the objects, the
+  12.3; nothing of them in `js/fly-through-fixed.js`): `standingLayers` (a drifting layer
+  is made over its period, 12.2), the back ones over the backdrop and under the objects, the
   front ones over them (`fillLayerBoxes`). A layer with `drift` slides by `driftMatrix` on the
   layer's own clock (a `requestAnimationFrame` loop in `show` mode only, still under reduced
   motion). Stills draw them round the scene with `withStandingLayers` over the backdrop (the
   CLI, without a document, draws the scene and its backdrop alone). Acceptance (`fly-through/fixed/layer.test.ts`):
-  `the background layers stand behind and in front of the objects, a drifting one on its clock`.
+  `the background layers stand behind and in front of the objects, a drifting one on its clock`
+  and `a drifting picture slides on its clock and wraps at its own period, hours on`.
 - **The light mode** draws the same (nothing in it is heavy). **Phones** keep the live layer:
   the kind is not `stillsOnPhone`; its layer is a few DOM boxes.
 - **Reduced motion:** a cut (2.4), as every kind.
