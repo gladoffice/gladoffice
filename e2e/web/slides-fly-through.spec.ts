@@ -338,7 +338,8 @@ test("the camera gizmo moves a stop's camera in the orbit view, and undo puts it
     number,
     number,
   ]
-  const canvas = frame.locator('[data-space-orbit] canvas')
+  // the orbit view's own canvas is the focusable one (the light field's lies behind it)
+  const canvas = frame.locator('[data-space-orbit] canvas[tabindex="0"]')
   await canvas.click({ position: { x, y } })
   const tools = frame.locator('[data-space-orbit] .tools').and(frame.getByRole('group'))
   await expect(tools.getByRole('button')).toHaveText(['Move', 'Turn'])
