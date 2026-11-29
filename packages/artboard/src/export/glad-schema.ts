@@ -177,6 +177,27 @@ export function gladSchema(id?: string): Record<string, unknown> {
     },
     $defs: {
       ...Object.fromEntries(Object.entries(ELEMENT_VALUES).map(([f, v]) => [`element-${f}`, v])),
+      // each element type's fields as a def of its own, so a validator checks them in a
+      // function of their own and the element's, called once per level of nested groups,
+      // stays small (Ajv copies a def without a $ref into every place that refers to it:
+      // inlined into each type, the shared values made the element's function too large for
+      // 13 levels of groups on Node's stack)
+      ...Object.fromEntries(
+        Object.entries(ELEMENT_FIELDS).map(([type, fields]) => {
+          const app = ownApp(fields, APP_FIELDS.element)
+          const values = { ...SHARED_REFS, ...TYPE_VALUES[type] }
+          return [
+            `type-${type}`,
+            {
+              type: 'object',
+              properties: {
+                ...known(withoutApp(fields, APP_FIELDS.element), values),
+                ...(app.length ? { app: appOf(app, APP_ELEMENT_VALUES, APP_ELEMENT_RULES) } : {}),
+              },
+            },
+          ]
+        }),
+      ),
       page: {
         type: 'object',
         required: ['id', 'elements'],
@@ -220,16 +241,9 @@ export function gladSchema(id?: string): Record<string, unknown> {
               additionalProperties: true,
             },
           },
-          ...Object.entries(ELEMENT_FIELDS).map(([type, fields]) => {
-            const app = ownApp(fields, APP_FIELDS.element)
-            const values = { ...SHARED_REFS, ...TYPE_VALUES[type] }
-            return when(type, {
-              properties: {
-                ...known(withoutApp(fields, APP_FIELDS.element), values),
-                ...(app.length ? { app: appOf(app, APP_ELEMENT_VALUES, APP_ELEMENT_RULES) } : {}),
-              },
-            })
-          }),
+          ...Object.keys(ELEMENT_FIELDS).map((type) =>
+            when(type, { $ref: `#/$defs/type-${type}` }),
+          ),
           when('image', {
             description:
               'a picture; living, optional, makes it a Living Photo (docs/spec/living-photo.md, 2): {v: 1, seed, layers, masks?, horizon?, sun?}; a malformed one is cleaned or dropped, and it is kept as it is where Living Photo is off',

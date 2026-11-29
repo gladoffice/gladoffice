@@ -163,6 +163,21 @@ describe('.glad JSON Schema values', () => {
     expect(valid({ ...el, type: 'text' })).toBe(false)
   })
 
+  it('a validator with its default options checks groups nested 40 deep', () => {
+    // the library's deepest website nests 15 groups; each level is one call of the
+    // validator's element function, which stays small when each type is a def of its own
+    let element: object = { ...box(), type: 'text', text: 'Hi' }
+    for (let depth = 0; depth < 40; depth++)
+      element = { ...box(), id: `g${depth}`, type: 'group', children: [element] }
+    const fresh = new Ajv2020({ strict: true, allowUnionTypes: true })
+    fresh.addSchema(gladSchema(ID))
+    const valid = fresh.compile({ $ref: `${ID}#/$defs/page` })
+    expect(valid({ id: 'p', elements: [element] })).toBe(true)
+    expect(
+      valid({ id: 'p', elements: [{ ...element, children: [{ ...box(), type: 'text', no: 1 }] }] }),
+    ).toBe(false)
+  })
+
   it('glad-schema.json is the generated schema', async () => {
     const written = await import('./glad-schema.json')
     // run `bun run gen:glad-schema` when this fails
