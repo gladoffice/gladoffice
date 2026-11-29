@@ -693,6 +693,22 @@ Tests:
 - `packages/docs-core/tests/css-font-family.test.ts`: `a PostScript Arial name takes Arial's chain`
 - `packages/docs-core/tests/css-font-family.test.ts`: `a PostScript Courier New name takes the monospace chain`
 
+## 14. Large files
+
+Repeated references to an embedded metafile, including OLE previews, share one conversion
+per media part during a DOCX open. The cache belongs to the archive being parsed and holds
+at most one result per existing part within the ZIP part limit. Each reference keeps its
+own display size and position.
+
+In `4e810e8cda2b-imagedata_without_rid.docx`, 724 OLE previews refer to 101 media parts.
+Word 2024 (16.0.17932) exported 392 pages in 231 seconds. GladOffice must finish opening and
+paginating the entire file within the fidelity harness's 400-second run.
+
+Tests:
+
+- `packages/docx-engine/tests/metafile-render.test.ts`:
+  `converts one metafile per part in each document and keeps each preview size`
+
 ## Budgets
 
 The fixes above add about 6 KB Brotli to Docs' first open. To stay inside its budget, the chart

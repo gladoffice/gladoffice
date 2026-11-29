@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Replay-level regression tests for the vendored emf-converter, driven by real
  * metafile bytes from the POI corpus:
@@ -12,8 +14,10 @@
 import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { parseDocx } from '../src/index'
 import { convertEmfToDataUrl, convertWmfToDataUrl } from '../src/vendor/emf-converter/index.mjs'
 import { isMetafileMime, MAX_METAFILE_GUNZIP_BYTES, metafileToDataUrl } from '../src/metafile'
+import { buildDocx } from './helpers/build-docx'
 
 interface Call {
   method: string
@@ -557,6 +561,55 @@ function plusDrawDriverString(fontId: number, text: string, pos: number[][]): Ui
   }
   return plusRecord(0x4036, 0x8000 | fontId, payload)
 }
+
+it('converts one metafile per part in each document and keeps each preview size', async () => {
+  const pic =
+    '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="457200"/>' +
+    '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+    '<pic:pic><pic:blipFill><a:blip r:embed="rId10"/></pic:blipFill></pic:pic>' +
+    '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'
+  const ole =
+    '<w:p><w:r><w:object>' +
+    '<v:shape xmlns:v="urn:schemas-microsoft-com:vml" style="width:36pt;height:18pt">' +
+    '<v:imagedata r:id="rId11"/></v:shape>' +
+    '<o:OLEObject xmlns:o="urn:schemas-microsoft-com:office:office" ProgID="Excel.Sheet.12"/>' +
+    '</w:object></w:r></w:p>'
+  const bytes = await buildDocx({
+    bodyXml: pic + ole.repeat(4),
+    extraRels: [10, 11]
+      .map(
+        (id) =>
+          `<Relationship Id="rId${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/shared.emf"/>`,
+      )
+      .join(''),
+    binaryParts: [
+      {
+        path: 'word/media/shared.emf',
+        extension: 'emf',
+        contentType: 'image/x-emf',
+        base64: Buffer.from(assembleEmf(emfPenLine(1))).toString('base64'),
+      },
+    ],
+  })
+
+  reset()
+  for (let open = 1; open <= 2; open++) {
+    const { blocks } = await parseDocx(bytes)
+    const pictured = blocks.filter((block) => block.imageDataUrl)
+    expect(pictured).toHaveLength(5)
+    const [picture, ...previews] = pictured
+    expect(picture.imageDataUrl).toMatch(/^data:image\/png;base64,/)
+    expect(picture).toMatchObject({ imageWidthPx: 96, imageHeightPx: 48 })
+    for (const preview of previews) {
+      expect(preview).toMatchObject({
+        imageDataUrl: picture.imageDataUrl,
+        imageWidthPx: 48,
+        imageHeightPx: 24,
+      })
+    }
+    expect(canvases).toHaveLength(open)
+  }
+})
 
 function assembleEmf(records: Uint8Array[]): ArrayBuffer {
   const eof = emfEof()

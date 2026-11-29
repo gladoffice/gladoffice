@@ -7582,24 +7582,27 @@ async function mediaDataUrl(
   return partPath ? mediaPartDataUrl(zip, partPath) : null
 }
 
-/** one string per media part: a picture anchored on thousands of paragraphs
- * (pdf2docx output) otherwise holds thousands of base64 copies and OOMs the renderer */
+/** One result per existing media part, bounded by the archive's part limit and
+ * released with the archive. Repeated anchors share the same base64 string. */
 const mediaDataUrlCache = new WeakMap<JSZip, Map<string, Promise<string | null>>>()
 
 function mediaPartDataUrl(zip: JSZip, partPath: string): Promise<string | null> {
   let cache = mediaDataUrlCache.get(zip)
+  const cached = cache?.get(partPath)
+  if (cached) return cached
+  const file = zip.file(partPath)
+  if (!file) return Promise.resolve(null)
+  const pending = readMediaPartDataUrl(zip, file, partPath)
   if (!cache) mediaDataUrlCache.set(zip, (cache = new Map()))
-  let pending = cache.get(partPath)
-  if (!pending) {
-    pending = readMediaPartDataUrl(zip, partPath)
-    cache.set(partPath, pending)
-  }
+  cache.set(partPath, pending)
   return pending
 }
 
-async function readMediaPartDataUrl(zip: JSZip, partPath: string): Promise<string | null> {
-  const file = zip.file(partPath)
-  if (!file) return null
+async function readMediaPartDataUrl(
+  zip: JSZip,
+  file: JSZipObject,
+  partPath: string,
+): Promise<string | null> {
   const mime = await imagePartMime(zip, partPath)
   if (!mime) return null
   if (isMetafileMime(mime)) return metafileToDataUrl(await file.async('arraybuffer'), mime)
@@ -8087,7 +8090,7 @@ async function extractDiagramDrawing(
     if (!f) return null
     const mime = await imagePartMime(ctx.zip, path)
     if (!mime) return null
-    if (isMetafileMime(mime)) return metafileToDataUrl(await f.async('arraybuffer'), mime)
+    if (isMetafileMime(mime)) return mediaPartDataUrl(ctx.zip, path)
     return mediaPartSrc(ctx.zip, f, path, mime)
   }
   const sps: XNode[] = []
@@ -8209,7 +8212,7 @@ async function oleDisplay(
   if (file && path) {
     const mime = await imagePartMime(ctx.zip, path)
     if (isMetafileMime(mime)) {
-      const converted = await metafileToDataUrl(await file.async('arraybuffer'), mime)
+      const converted = await mediaPartDataUrl(ctx.zip, path)
       if (converted) out.imageDataUrl = converted
     } else if (mime) {
       out.imageDataUrl = await mediaPartSrc(ctx.zip, file, path, mime)
