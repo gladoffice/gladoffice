@@ -1355,7 +1355,8 @@ type` (`sections.test.ts`), `the city op takes a country and writes its altitude
   the drag runs the stop's marker follows it; the release writes the stop's whole `view`
   (eye, target, the fov it had, roll) through `setFlyThroughStop`, as the Camera numbers do,
   one undo step; a stop over the globe or a camera stop takes a `view` the same way, and
-  Frame the board clears it. It works for every stop, a camera stop (11.2) included. No new
+  Frame the board clears it. As with the numbers, a stop without a board of its own then
+  stands its board where the new view frames it (9.2). It works for every stop, a camera stop (11.2) included. No new
   control and no new string: the tool row reuses Move and Turn. Keyboard: the Camera numbers
   (eye, look at, field of view) and Frame the board edit the same `view` and are the
   keyboard path (accessibility.md, Reachable); in the focused orbit view W and E pick the
