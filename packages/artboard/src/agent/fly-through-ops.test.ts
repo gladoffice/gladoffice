@@ -18,7 +18,6 @@ import type {
   SpaceFlyThrough,
   StripFlyThrough,
 } from '../types-fly-through'
-import type { ArtboardDocument } from '../types'
 import { createDocument, createPage, createShape } from '../utils/factory'
 import {
   applyDesignOps,

@@ -152,6 +152,7 @@ describe('the fly-through in a video export', () => {
         { page: 0, alpha: 1 },
         { page: 1, alpha: 0.5 },
       ],
+      moving: 1,
     })
     const shots = canvasPlanes(track, 0.5).sort((a, b) => a.z - b.z)
     expect(shots).toHaveLength(2)

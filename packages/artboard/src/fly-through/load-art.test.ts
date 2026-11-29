@@ -30,8 +30,12 @@ describe('canvas art', () => {
     expect(source('../export/video/run.ts')).not.toMatch(
       /from '[^']*(fly-through-picture|load-art)'/,
     )
-    // the page side: the fly-through's picture is the kind's still with the decorations
-    expect(source('../export/video/fly-through-picture.ts')).toMatch(/loadFlyThroughKindWithArt/)
+    // the page side: the fly-through's picture is the stills' drawing, which loads the kinds with
+    // the decorations
+    expect(source('../export/video/fly-through-picture.ts')).toMatch(
+      /from '\.\.\/\.\.\/fly-through\/still'/,
+    )
+    expect(source('./still.ts')).toMatch(/loadFlyThroughKindWithArt/)
     expect(source('../export/video/index.ts')).toMatch(/from '\.\/fly-through-picture'/)
   })
 })
