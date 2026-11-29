@@ -9,7 +9,7 @@ import { poseAt } from './motion'
 import { designPlace } from './pose'
 import type { FlyThroughLive } from './live'
 import { layersPart } from '../layers/hook'
-import { drawnLayers } from '../layers/sky'
+import { drawnLayers } from '../layers/fit'
 
 /**
  * The editor's redrawing of stale stop posters (`./refresh`), given by `loadFlyThroughKind`: an
@@ -64,7 +64,7 @@ export function mountModelLayer(
   const backs = part ? [part.layerBox(doc), part.layerBox(doc)] : []
   const fillLayers = () => {
     if (!part) return
-    // sky layers only (12.1)
+    // standing layers only (12.1)
     const placed = part.standingLayers({ ...flyThrough, layers: drawnLayers(flyThrough) }, track)
     part.fillLayerBoxes(
       backs,

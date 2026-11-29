@@ -158,7 +158,7 @@ describe('fly-through ops', () => {
     expect(serializeDoc(editor.documentNow)).toBe(before)
   })
 
-  it('setFlyThrough refuses a layer that is not a sky layer on a road or a 3D object', async () => {
+  it('setFlyThrough refuses a layer that does not fit a road or a 3D object', async () => {
     const sky = { colors: ['#03050f', '#1a2150'], depth: 0 }
     const hills = { colors: ['#00ff00'], depth: 0.5 }
     const road = applyDesignOps(deck(), [
@@ -177,6 +177,30 @@ describe('fly-through ops', () => {
     const flyThroughPresets = await prepareFlyThroughPresets(ops, async () => svg)
     const preset = applyDesignOpsInPlace(deck(), ops, { flyThroughPresets })
     expect('failure' in preset && preset.failure.error).toMatch(/sky/)
+    // a 3D object takes a standing ground, not a moving layer
+    const ground = { colors: ['#777777'], depth: 0 }
+    const model = (layers: unknown[]) =>
+      applyDesignOps(deck(), [
+        {
+          op: 'setFlyThrough',
+          kind: 'model',
+          src: bytesToDataUrl(
+            readFileSync(
+              new URL(
+                '../../../../e2e/fixtures/conversion-matrix/viewers/cube.glb',
+                import.meta.url,
+              ),
+            ),
+            'model/gltf-binary',
+          ),
+          layers,
+        },
+      ])
+    const stands = model([sky, ground])
+    if ('failure' in stands) throw new Error(stands.failure.error)
+    expect(stands.doc.flyThrough?.layers).toEqual([sky, ground])
+    const moves = model([sky, hills])
+    expect('failure' in moves && moves.failure.error).toMatch(/standing/)
     // the same layers are fine on a 2D canvas
     const canvas = applyDesignOps(deck(), [
       { op: 'setFlyThrough', kind: 'canvas', layers: [sky, hills] },

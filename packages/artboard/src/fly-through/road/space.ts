@@ -11,7 +11,7 @@ import type { RoadFlyThrough, SpaceFlyThrough } from '../../types-fly-through'
 import { spaceOfRoad } from '../space/from-road'
 import { spacePlanes, spaceShot } from '../space/planes'
 import { spaceLayerMatrices, spaceLayers } from '../space/back'
-import { drawnLayers } from '../layers/sky'
+import { drawnLayers } from '../layers/fit'
 import { REST_DISTANCE, roadOf, type RoadCamera } from './camera'
 
 /** each track's space, made once for the road it was made from */

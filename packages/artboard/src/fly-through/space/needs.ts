@@ -3,7 +3,7 @@
 // WebGL environment needs three.js (`fly-through-space-3d.js`); one of boards and a light field does
 // not (`fly-through-space.js`). Tiny and pure: the exports read it without loading the kind.
 import type { SpaceFlyThrough, FlyThrough, FlyThroughKind } from '../../types-fly-through'
-import { drawnLayers } from '../layers/sky'
+import { drawnLayers } from '../layers/fit'
 
 /** a runtime's name: `js/fly-through-<name>.js`; `layers` runs before a kind's (12.6) */
 export type FlyThroughRuntime = FlyThroughKind | 'space-3d' | 'layers'

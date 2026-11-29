@@ -5,6 +5,7 @@
 import type { FlyThroughBackLayer } from '../../types-fly-through'
 import { PARALLAX } from '../strip/world'
 import { STRIP_THEMES, type StripTheme } from '../strip/themes'
+import { layerFits } from './fit'
 
 export interface LayerPreset {
   id: string
@@ -77,6 +78,10 @@ export const LAYER_PRESETS: LayerPreset[] = [
 
 /** the preset by id */
 export const layerPreset = (id: string) => LAYER_PRESETS.find((p) => p.id === id)
+
+/** the presets a kind is offered: those whose every layer fits it (12.1 and 12.5) */
+export const presetsFor = (kind: string | undefined, presets = LAYER_PRESETS): LayerPreset[] =>
+  presets.filter(({ layers }) => layers.every((layer) => layerFits(kind, layer)))
 
 /** every library asset a set of layers draws */
 export const layerAssetIds = (layers: readonly FlyThroughBackLayer[]) => [

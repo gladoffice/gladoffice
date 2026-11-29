@@ -17,7 +17,7 @@ import { revealing } from './reveal'
 import { pageShot } from './shot'
 import { withStill } from './still'
 import { flyThroughTrack, type Track } from './track'
-import { drawnLayers } from './layers/sky'
+import { drawnLayers } from './layers/fit'
 
 /** the PowerPoint transition each kind's move maps to (a space's flight is not mapped: a fade) */
 const TRANSITION = { strip: 'push', road: 'zoom', model: 'fade', space: 'fade' } as const

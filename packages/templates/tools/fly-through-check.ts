@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { sanitizeFlyThrough, flyThroughStopIds } from '@gladoffice/artboard/fly-through/sanitize'
-import { notSkyLayers } from '@gladoffice/artboard/fly-through/layers/sky'
+import { misfitLayers } from '@gladoffice/artboard/fly-through/layers/fit'
 import type { ArtboardDocument, Page, Template } from '@gladoffice/artboard/types'
 import { inlineModelsFromDisk } from '../scripts/model-sources.mjs'
 
@@ -26,9 +26,10 @@ export function flyThroughCheck(raw: Template): string[] {
     const kept = sanitizeFlyThrough(flyThrough, flyThroughStopIds(holder))
     if (!isDeepStrictEqual(kept, flyThrough))
       out.push(`${t.id}.json: ${where}: the reader would change it (sanitizeFlyThrough)`)
-    // the road and the 3D object draw their own world: sky layers only (12.1)
-    for (const i of notSkyLayers(flyThrough as { kind: string }))
-      out.push(`${t.id}.json: ${where}: layer ${i + 1} is not a sky layer (12.1)`)
+    // a road takes sky layers only, a 3D object standing ones (12.1)
+    const kind = (flyThrough as { kind: string }).kind
+    for (const i of misfitLayers(flyThrough as { kind: string }))
+      out.push(`${t.id}.json: ${where}: layer ${i + 1} does not fit a ${kind} (12.1)`)
   }
   if (t.flyThrough) check(t.flyThrough, t as unknown as ArtboardDocument, 'flyThrough')
   for (const page of t.pages)

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { PARALLAX } from '../strip/world'
 import { STRIP_THEMES, stripTheme } from '../strip/themes'
 import { hasLibrary } from '../strip/testing'
-import { LAYER_PRESETS, layerAssetIds, themeLayers } from './presets'
+import { LAYER_PRESETS, layerAssetIds, presetsFor, themeLayers } from './presets'
 
 const INDEX = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -66,5 +66,18 @@ describe('presets', () => {
       expect(new Set(ids.map((id) => style.get(id))).size, preset.id).toBeLessThanOrEqual(1)
     }
     expect(LAYER_PRESETS.filter((p) => p.group === 'platformer')).toHaveLength(STRIP_THEMES.length)
+  })
+
+  it('a road is offered the all-sky presets and a 3D object the all-standing ones', () => {
+    const lunar = {
+      id: 'lunar',
+      group: 'landscape' as const,
+      layers: [{ colors: ['#000000', '#1a1a2e'] }, { asset: 'craters', height: 0.4 }],
+    }
+    const night = { id: 'night', group: 'landscape' as const, layers: [{ colors: ['#000'] }] }
+    const list = [...LAYER_PRESETS, lunar, night]
+    expect(presetsFor('canvas', list)).toEqual(list)
+    expect(presetsFor('model', list)).toEqual([lunar, night])
+    expect(presetsFor('road', list)).toEqual([night])
   })
 })

@@ -16,9 +16,9 @@
     setLayerDepth,
     setLayers,
   } from '../../../fly-through/layers/edit'
-  import { LAYER_PRESETS } from '../../../fly-through/layers/presets'
+  import { presetsFor } from '../../../fly-through/layers/presets'
   import { cleanLayers, MAX_LAYERS } from '../../../fly-through/layers/sanitize'
-  import { isSkyLayer, newPictureLayer, skyOnly } from '../../../fly-through/layers/sky'
+  import { newPictureLayer, standsOnly } from '../../../fly-through/layers/fit'
   import { assetUrl } from '../../../fly-through/strip/assets'
   import { STRIP_THEMES, type StripTheme } from '../../../fly-through/strip/themes'
   import { editor } from '../../../store/editorStore.svelte'
@@ -63,18 +63,15 @@
     gymnasium: 'Gymnasium|layer preset',
     beach: 'Beach|layer preset',
   }
-  const LANDSCAPES = LAYER_PRESETS.filter(({ group }) => group === 'landscape')
-  const PLATFORMERS = LAYER_PRESETS.filter(({ group }) => group === 'platformer')
-  /** the presets whose every layer is a sky layer, for the road and the 3D object (12.1) */
-  const fitsSky = ({ layers }: { layers: FlyThroughBackLayer[] }) => layers.every(isSkyLayer)
   const LAYER_MIME = 'application/x-gladoffice-fly-through-layer'
 
   const flyThrough = $derived(flyThroughOf(editor.doc, target))
   const layers = $derived(flyThrough?.layers ?? [])
-  // the road and the 3D object take sky layers only (docs/spec/fly-through.md, 12.1 and 12.5)
-  const sky = $derived(skyOnly(flyThrough?.kind))
-  const landscapes = $derived(sky ? LANDSCAPES.filter(fitsSky) : LANDSCAPES)
-  const platformers = $derived(sky ? PLATFORMERS.filter(fitsSky) : PLATFORMERS)
+  // a road takes sky layers, a 3D object standing ones (docs/spec/fly-through.md, 12.1 and 12.5)
+  const standing = $derived(standsOnly(flyThrough?.kind))
+  const presets = $derived(presetsFor(flyThrough?.kind))
+  const landscapes = $derived(presets.filter(({ group }) => group === 'landscape'))
+  const platformers = $derived(presets.filter(({ group }) => group === 'platformer'))
   let menu = $state<'choices' | 'picture' | 'gradient' | 'pieces' | null>(null)
   let fileInput = $state<HTMLInputElement>()
   let query = $state('')
@@ -272,7 +269,7 @@
               (colors.length > 1 ? `linear-gradient(${colors.join(', ')})` : colors[0])}
           ></div>
         {/if}
-        {#if !sky}
+        {#if !standing}
           <div class="depth">
             <input
               type="range"
@@ -341,7 +338,7 @@
       <button type="button" onclick={() => (menu = 'gradient')}
         >{t('Gradient|fly-through layer')}</button
       >
-      {#if !sky}
+      {#if !standing}
         <button type="button" onclick={() => (menu = 'pieces')}
           >{t('Theme pieces|fly-through layer')}</button
         >
@@ -491,7 +488,7 @@
 
   .remove {
     display: grid;
-    /* the last column, also without a depth slider (a sky layer, 12.5) */
+    /* the last column, also without a depth slider (a standing layer, 12.5) */
     grid-column: 3;
     width: 1.75rem;
     padding: 0;

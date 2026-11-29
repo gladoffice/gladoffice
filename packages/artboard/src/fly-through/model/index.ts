@@ -8,7 +8,7 @@ import { poseAt, stopPoses } from './motion'
 import { poseKey } from './pose'
 import type { flyThroughPoster } from './poster'
 import { layersPart } from '../layers/hook'
-import { drawnLayers } from '../layers/sky'
+import { drawnLayers } from '../layers/fit'
 import type { Track } from '../track'
 
 /** a transparent 1 × 1 PNG */
@@ -57,7 +57,7 @@ export const kind: FlyThroughKindModule = {
     const model = flyThrough as ModelFlyThrough
     // the layers' code is there only for a fly-through with layers (12.3, the hook)
     const part = layersPart()
-    // sky layers only (12.1)
+    // standing layers only (12.1)
     const placed = part ? part.standingLayers({ ...model, layers: drawnLayers(model) }, track) : []
     if (!part || !placed.length) return objectStill(model, track, t)
     return part.withStandingLayers(placed, await objectStill(model, track, t), track)
