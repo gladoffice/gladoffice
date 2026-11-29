@@ -2010,7 +2010,12 @@ Each kind gives the layer's **matrix at t**, a 2D affine map from layer space to
   under the slides, as every fly-through layer is (2.3).
 - **The live layer** writes each `<g>`'s matrix on every draw; nothing is laid out again.
 - **Stills:** the strip's and the canvas's SVG stills include the layers; the space engine's
-  PNG stills draw them on the still's canvas through the same matrices.
+  (the road's and the space's) PNG stills draw them on the still's canvas through the same
+  matrices. The light field clears the canvas it draws on, so under a backdrop it is drawn on a
+  canvas of its own and laid over it: the still shows the backdrop where the live layer does
+  (the video export draws every frame from the still).
+  Acceptance (`fly-through/space/backdrop-still.test.ts`): `a road still keeps its backdrop
+under the light field`, `a space still keeps its backdrop under the light field`.
 - **Loaded only with layers** (coordinator, 2026-11-28: budgets, lazy first): the kinds take
   the layers' code (`fly-through/layers/part.ts`: layout, SVG, DOM, 2D drawing, the scroll rules)
   from a tiny hook (`fly-through/layers/hook.ts`); without it a kind draws no layers. The editor
