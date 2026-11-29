@@ -7,7 +7,7 @@
 // first (apps/web/src/artboard-island.ts; docs/spec/architecture.md, Artboard capabilities).
 import type { agentPanelErrorKey } from '@gladoffice/ai-web/agent-panel'
 import type { EditorContext } from '@gladoffice/platform'
-import { isCompositionFile, isPptx } from './export/formats'
+import { isPptx } from './export/formats'
 import type { SemanticRequest } from './export/semantic'
 import { pptx, templates } from './host/capabilities'
 import { loadPicture, officeRepaired, toPptx, withStills } from './export/pptx-file'
@@ -18,13 +18,12 @@ export async function mountEditor(
   context: EditorContext & Pick<ArtboardEditorContext, 'design' | 'stylePicker'>,
 ): Promise<ArtboardEditorHandle> {
   const { file } = context
-  // the file's worker loads while the editor boots (quality.md, Saves and opens off the page)
+  // the import worker loads while the editor boots (quality.md, Saves and opens off the
+  // page); no import() of the island's own here: each one counts in Slides' first open
   if (file && isPptx(file)) {
     void pptx()
       .then((m) => m.warmPptxImport())
       .catch(() => {})
-  } else if (file && /\.glad$/i.test(file.name) && !isCompositionFile(file)) {
-    void import('./export/glad-package').then((m) => m.warmGladWorker()).catch(() => {})
   }
   const [{ mountEditor: mount }, { templateLibrary }] = await Promise.all([
     import('./mount'),

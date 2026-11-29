@@ -218,19 +218,6 @@ it('a .glad file under 2 MiB is read on the page', async () => {
   expect(started).not.toHaveBeenCalled()
 })
 
-it('warmGladWorker starts the .glad worker', async () => {
-  const { warmGladWorker, writeGlad } = await import('./glad-package')
-  const { started, posted } = page(await gladJob())
-  warmGladWorker()
-  expect(started).toHaveBeenCalledOnce()
-  expect(posted).not.toHaveBeenCalled()
-
-  const doc = createDocument({ name: 'Design', width: 100, height: 100 })
-  expect(unpackPackage(await writeGlad(doc)).get('document.json')).toBeDefined()
-  expect(posted).toHaveBeenCalledOnce()
-  expect(started).toHaveBeenCalledOnce()
-})
-
 it('a .glad read with a prepare hook runs inline on a page', async () => {
   const { readGlad } = await import('./glad-package')
   const { posted } = page(() => {

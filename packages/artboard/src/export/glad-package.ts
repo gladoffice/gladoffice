@@ -30,11 +30,6 @@ const worker = createTimedWorker<GladJob, GladReply>({
   inline: (request) => fallbacks.get(request)!(),
 })
 
-/** Start loading the worker for a package read, save or recovery copy. */
-export function warmGladWorker(): void {
-  if (canUseWorker()) worker.warm()
-}
-
 function run<R extends GladReply>(request: GladJob, fallback: () => Promise<R>): Promise<R> {
   fallbacks.set(request, fallback)
   return worker.run(request, {}) as Promise<R>
