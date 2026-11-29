@@ -6355,6 +6355,9 @@
               "alpine-ridge",
               "ski-jump",
               "snowy-village",
+              "swimming-pool",
+              "gymnasium",
+              "beach",
               "platformer-meadow",
               "platformer-cave",
               "platformer-park",
@@ -6366,7 +6369,10 @@
               "platformer-ski-jump",
               "platformer-snow-forest",
               "platformer-alpine",
-              "platformer-dirt-track"
+              "platformer-dirt-track",
+              "platformer-pool",
+              "platformer-gym",
+              "platformer-beach"
             ],
             "type": "string"
           },

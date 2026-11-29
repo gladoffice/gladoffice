@@ -172,6 +172,20 @@ describe('fly-through ops', () => {
     expect(flyThrough.assets?.['buildings-stadium-layer-mid-flat-cut']).toBe(svg)
   })
 
+  it('setFlyThrough with the pool theme copies its SVGs', async () => {
+    const ops = [{ op: 'setFlyThrough', kind: 'strip', theme: 'pool', preset: 'platformer-pool' }]
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>'
+    const flyThroughPresets = await prepareFlyThroughPresets(ops, async () => svg)
+    const doc = deck()
+    const result = applyDesignOpsInPlace(doc, ops, { flyThroughPresets })
+    if ('failure' in result) throw new Error(result.failure.error)
+    const flyThrough = doc.flyThrough as StripFlyThrough
+    expect(flyThrough.theme).toBe('pool')
+    expect(flyThrough.assets?.['buildings-aquatic-hall-layer-back-rounded-cartoon']).toBe(svg)
+    expect(flyThrough.assets?.['buildings-swimming-lanes-layer-mid-rounded-cartoon']).toBe(svg)
+  })
+
   it('setFlyThrough refuses to replace an unknown fly-through and removes it with kind null', () => {
     const doc = { ...deck(), unknownFlyThrough: { kind: 'future-space', stops: {} } }
     const out = applyDesignOps(doc, [{ op: 'setFlyThrough', kind: 'strip', theme: 'meadow' }])

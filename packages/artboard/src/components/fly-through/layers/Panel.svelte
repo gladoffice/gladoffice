@@ -45,6 +45,9 @@
     'snow-forest': 'Winter forest|platformer theme',
     alpine: 'Alpine ridge|platformer theme',
     'dirt-track': 'Dirt track|platformer theme',
+    pool: 'Swimming pool|platformer theme',
+    gym: 'Gymnasium|platformer theme',
+    beach: 'Beach|platformer theme',
   }
   const LANDSCAPE_NAMES: Record<string, MessageKey> = {
     'snow-mountains': 'Snow mountains|layer preset',
@@ -55,6 +58,9 @@
     'alpine-ridge': 'Alpine ridge|layer preset',
     'ski-jump': 'Ski-jump hill|layer preset',
     'snowy-village': 'Snowy village|layer preset',
+    'swimming-pool': 'Swimming pool|layer preset',
+    gymnasium: 'Gymnasium|layer preset',
+    beach: 'Beach|layer preset',
   }
   const LANDSCAPES = LAYER_PRESETS.filter(({ group }) => group === 'landscape')
   const PLATFORMERS = LAYER_PRESETS.filter(({ group }) => group === 'platformer')
