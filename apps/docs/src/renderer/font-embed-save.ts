@@ -16,7 +16,7 @@ import { embedDocxFonts, readDocxFontEmbedding } from '@gladoffice/docs-core/fon
 import { docxFontUses } from '@gladoffice/docs-core/font-embed/docx-font-uses'
 import { unzipSync } from 'fflate'
 
-interface OpenedFontEmbedding {
+export interface OpenedFontEmbedding {
   setting: FontEmbedSetting
   stored: StoredFace[]
 }
@@ -62,7 +62,9 @@ export async function applyDocsFontEmbedding(
   docx: Uint8Array,
   parsed: ParsedDocFull,
   chosen: FontEmbedSetting | null,
+  fontEmbedding?: OpenedFontEmbedding,
 ): Promise<{ bytes: Uint8Array; kept: KeptFamily[] }> {
+  if (fontEmbedding) opened.set(parsed, fontEmbedding)
   const { setting: own, stored } = openedFontEmbedding(parsed)
   const setting = chosen ?? own
   if (!setting.embed && stored.length === 0) return { bytes: docx, kept: [] }

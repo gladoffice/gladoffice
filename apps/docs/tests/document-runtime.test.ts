@@ -141,6 +141,46 @@ it('Docs rune controller does not hydrate a disposed editor after the boot settl
   expect(instance.controller.doc).toBeNull()
 })
 
+it("a save that keeps the file's name leaves the document state as it is", async () => {
+  const id = 'current-file'
+  const name = 'Current.docx'
+  const { controller, serialize } = runtime({
+    initialFile: {
+      path: id,
+      hash: id,
+      name,
+      bytes: new Uint8Array(
+        readFileSync(join(__dirname, '../../../fixtures/docs/01-styles-headings.docx')),
+      ),
+    },
+  })
+  await vi.waitFor(() => expect(controller.doc?.fileName).toBe(name))
+  controller.editor.commands.insertContent('Saved text')
+  flushSync()
+  expect(controller.hasUnsavedChanges).toBe(true)
+  const saved = await serialize()
+  const before = controller.doc
+  expect(controller.adoptSavedFile({ ...saved, id, name }, { receipt: saved.receipt })).toBe(true)
+  flushSync()
+  expect(controller.doc).toBe(before)
+  expect(controller.hasUnsavedChanges).toBe(false)
+})
+
+it('a save that renames the file updates the document state', async () => {
+  const { controller, serialize } = runtime()
+  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+  const before = controller.doc
+  const saved = await serialize()
+  const name = 'Renamed.docx'
+  expect(
+    controller.adoptSavedFile({ ...saved, id: 'renamed-file', name }, { receipt: saved.receipt }),
+  ).toBe(true)
+  flushSync()
+  expect(controller.doc).not.toBe(before)
+  expect(controller.doc?.fileName).toBe(name)
+  expect(controller.fieldValue('FILENAME')).toBe(name)
+})
+
 it('Docs saved adoption preserves undo and accumulated OOXML patches across repeated saves', async () => {
   const { controller, serialize } = runtime()
   await vi.waitFor(() => expect(controller.doc).not.toBeNull())

@@ -1361,7 +1361,28 @@ parsing, hashing, zipping or base64 of its own:
   recovery copy): the page takes the editor's JSON and the save plan, as before; the
   engine's `saveDocx`, the 3D-model pass, the Office repair and the document Info run in
   the worker. The parsed document is sent once per document and worker and kept there for
-  the next saves; a worker that lost it (restarted) asks for it again.
+  the next saves; a worker that lost it (restarted) asks for it again. What the page still
+  does is kept short (2026-11-29, perf/docs-save-offpage; profiled on a built preview):
+  - the save plan (`pmDocToSavePlanInSteps`, the same plan as `pmDocToSavePlan`) gives the
+    page back between top-level blocks once 12 ms have passed, so a large document's plan
+    is several short tasks, not one (the editor's JSON stays on the page: for a 19.8 MB file
+    it is 55 MB, mostly picture data URLs and the tables' original rows, so copying it to
+    the worker would cost more than the plan);
+  - an edited chart's own part and embedded workbook are patched in the worker (one helper,
+    `chartPartPatches` in `@gladoffice/docs-core/chart-part-patches`, for the app and the
+    CLI), so the page no longer unzips the original file for them;
+  - the opened file's font embedding (its setting and embedded faces) is read in the worker
+    from the parsed document's original bytes and comes back with the bytes; when the
+    setting in force embeds nothing and the file embedded nothing, the page does no font
+    pass at all (no unzip, no font code loaded). Only an embedding save runs the font pass
+    on the page, as before (the desktop app's font reader is a page API);
+  - ink strokes are drawn on the page (a canvas), after a yield, and the worker places
+    them by the plan's block map, as before;
+  - a save that keeps the file's name, id and hash leaves the document state as it is, so
+    the pagination is not mounted again after the save (it was the longest task after the
+    download: 0.2–0.3 s on a quiet machine, 0.7 s at a 4× CPU slowdown). A save that
+    renames the file (Save As, a first save) updates it, as before, so a FILENAME field
+    shows the new name.
 
 The work is the same code the page ran: the same bytes, the same document, the same
 errors. A worker's error comes back with its name and message, so the user sees the same
@@ -1396,8 +1417,16 @@ start its own worker`, `a worker that loaded before the timed worker took it run
 - `mountEditor warms the file's worker while the editor boots`
   (`packages/artboard/src/island.test.ts`).
 - `the Docs save build in a worker writes the page's bytes`, `the parsed document goes to the
-save worker once`, `the Docs save build on the page only posts to the worker`
+save worker once`, `the Docs save build on the page only posts to the worker`, `the save
+worker patches an edited chart's part and workbook`, `the save worker reads the opened
+file's font embedding`, `a save that embeds no fonts runs no font pass on the page`
   (`apps/docs/tests/docx-build-off-thread.test.ts`).
+- `the save plan in steps equals the plan in one go`, `the save plan in steps gives the page
+back between blocks` (`packages/docs-core/tests/save-plan-steps.test.ts`).
+- `chartPartPatches patches the chart part and its workbook`
+  (`packages/docs-core/tests/chart-part-patches.test.ts`).
+- `a save that keeps the file's name leaves the document state as it is`, `a save that
+renames the file updates the document state` (`apps/docs/tests/document-runtime.test.ts`).
 
 ## Web platform
 

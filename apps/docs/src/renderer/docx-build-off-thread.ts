@@ -2,6 +2,7 @@
 import type { ParsedDocFull } from '@gladoffice/docx-engine'
 import { createTimedWorker } from '@gladoffice/platform/timed-worker'
 import { snapshotDocxBuildInput } from './docx-build-input.svelte'
+import type { OpenedFontEmbedding } from './font-embed-save'
 // static, as saveDocx and the 3D pass were in file-actions: no lazy chunk of its own
 import {
   runDocxBuild,
@@ -25,9 +26,11 @@ const worker = createTimedWorker<PostedDocxBuild, DocxBuildResult | null>({
   inline: () => null,
 })
 
-const buildInline = (request: DocxBuildRequest): Promise<Uint8Array> => runDocxBuild(request)
+const buildInline = async (request: DocxBuildRequest) => ({ bytes: await runDocxBuild(request) })
 
-export async function buildDocxOffThread(request: DocxBuildRequest): Promise<Uint8Array> {
+export async function buildDocxOffThread(
+  request: DocxBuildRequest,
+): Promise<{ bytes: Uint8Array; fontEmbedding?: OpenedFontEmbedding }> {
   if (typeof Worker === 'undefined' || typeof document === 'undefined') return buildInline(request)
 
   const { parsed, ...input } = request
@@ -48,5 +51,5 @@ export async function buildDocxOffThread(request: DocxBuildRequest): Promise<Uin
   if (result?.kind === 'missing') result = await sendParsed()
   if (!result) return buildInline({ ...plain, parsed })
   if (result.kind === 'missing') throw new Error('The save worker did not receive the document.')
-  return result.bytes
+  return { bytes: result.bytes, fontEmbedding: result.fontEmbedding }
 }

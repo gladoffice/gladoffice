@@ -297,7 +297,8 @@ export function createDocumentLifecycle(
     // Acknowledgment never replaces the editor content or its undo history.
     // Accumulated patches still apply to the original parsed archive on the next save.
     acknowledgedSave = snapshot
-    setDoc({ ...st.doc, fileName: file.name, filePath: file.id, hash: file.id })
+    if (st.doc.fileName !== file.name || st.doc.filePath !== file.id || st.doc.hash !== file.id)
+      setDoc({ ...st.doc, fileName: file.name, filePath: file.id, hash: file.id })
     if (
       result.clean !== false &&
       documentSaveSnapshotsEqual(snapshot, snapshotFor(fileCtxRef.current))
