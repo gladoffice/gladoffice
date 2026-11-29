@@ -1336,6 +1336,49 @@ the result, and that it stays visible until the download, the written file or th
 shell's "Your file is ready" dialog. No test asserts a 100 ms bound; the shared machine
 runs at a load of about 40.
 
+**Saves and opens off the page** (owner decision, 2026-11-29; the second stages of the
+worker audit). Four file operations that held the page's thread for seconds on a large
+file run in a module Worker over `@gladoffice/platform/timed-worker` with no time limit
+(only its load allowance); the page posts the request and takes the answer, and does no
+parsing, hashing, zipping or base64 of its own:
+
+- **`.glad` write** (`writeGlad`, `@gladoffice/artboard/export/glad-package`; Design,
+  Slides, Web, Video and every kind saved as `.glad`: the save, the recovery copy, a copy
+  opened as a new document): the page sends a plain copy of the document (no state
+  proxies; an unknown element's kept JSON travels as data, never lost), the worker
+  decodes, hashes and packs the media and deflates the JSON, and the bytes come back
+  transferred. A document's media cache (design.md, Media) lives in the worker, one per
+  page-side cache; a fresh worker starts with an empty one, which only costs time.
+- **`.glad` read** (`readGlad`, same module; the open, file thumbnails, My templates, the
+  export kind check): the bytes are copied in, the document and the reader's notes come
+  back. A read with a `prepare` hook (the CLI) runs inline.
+- **The PowerPoint import** (`importPptxOffThread`, `@gladoffice/pptx-artboard`; Slides and
+  Design open a `.pptx`): the parse, the conversion, the embedded fonts' decode and the
+  TIFF pictures (OffscreenCanvas) run in the worker; its progress drives "Opening slide n of
+  count…" as before. A picture the worker cannot draw (a metafile, whose converter needs the
+  page's canvas) is drawn on the page once the deck is back, as before.
+- **The Docs save build** (`buildDocxOffThread`, apps/docs; Save, Save As `.docx`, the
+  recovery copy): the page takes the editor's JSON and the save plan, as before; the
+  engine's `saveDocx`, the 3D-model pass, the Office repair and the document Info run in
+  the worker. The parsed document is sent once per document and worker and kept there for
+  the next saves; a worker that lost it (restarted) asks for it again.
+
+The work is the same code the page ran: the same bytes, the same document, the same
+errors. A worker's error comes back with its name and message, so the user sees the same
+message as before ("Not a valid .glad design file: …", the import's and the save's own
+failures); cancelling an import terminates its worker. The document an open builds is a
+new object, as before, so undo history starts the same way. Where there is no Worker (the
+CLI, Node tests, a worker that fails to load) the same function runs inline. Measured
+with `node tools/measure-main-thread-ops.mjs` (Chromium, the development server; the
+inline path and the worker path of each operation on the same file, the page's long tasks
+summed). Acceptance: `writeGlad in a worker writes the bytes the page wrote`, `readGlad in a
+worker keeps unknown elements and the notes`, `a worker error keeps its message`
+(`packages/artboard/src/export/glad-off-thread.test.ts`); `the PowerPoint import in a worker
+gives the page's deck` (`packages/pptx-artboard/tests/import-off-thread.test.ts`); `the Docs
+save build in a worker writes the page's bytes`, `the parsed document goes to the save worker
+once` (`apps/docs/tests/docx-build-off-thread.test.ts`); and for each, `… on the page only
+posts to the worker` (same files).
+
 ## Web platform
 
 Native browser features over hand-written ones, from the Modern Web Guidance scan of
