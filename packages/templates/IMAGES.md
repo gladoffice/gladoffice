@@ -305,8 +305,9 @@ health, money and technology, food and drink, hobbies and sport, everyday object
 547 left out for Dot's rework); the sixth, PX6 (2026-11-29), has 1,313 more for 498 subjects
 of the broad gap list (activities, concepts, viewpoints, observances in a secular reading,
 weather and climate, foods and dishes, buildings and vehicles, landscapes, animals, plants,
-everyday articles; 26 of the 1,339 left out for Dot's rework); each was reviewed by eye
-before the import.
+everyday articles; 26 of the 1,339 left out for Dot's rework); 43 of the 47 PX5 and PX6
+pictures left out came back redrawn in Dot's package PXR1 the same day (same ids, `pack:
+PXR1`); each was reviewed by eye before the import.
 
 - **Files**: `assets/img/img2-typical-<id>.webp` on picture site 2, the open site (`<id>` is
   the package's item id, `people-work-001`; a picture imported before 2026-11-19 keeps its

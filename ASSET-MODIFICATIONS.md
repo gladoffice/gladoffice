@@ -406,6 +406,12 @@ a chessboard, Go board, crab, erhu, dishwasher, water wheel and welding mask tha
 exist, a pasted panel, artificial-looking bacteria, an eclipse that reads as a day moon, a
 massage that does not read as one).
 
+The 47 PX5 and PX6 pictures left out came back redrawn in Dot's package PXR1 (2026-11-29; same
+ids, `pack: PXR1`, local pack `img-20261129pxr1-01.tar`), checked against the delivery's SHA-256
+list and looked at full size against each original reason: 43 are in the library; 4 were left
+out again (a dishwasher and an erhu that still could not work, an SUV that copies a known front,
+a busy text side).
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
