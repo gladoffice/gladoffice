@@ -397,6 +397,15 @@ products, pasted flat planes and an outpaint seam, a missing arm, a mirror that 
 of the people facing it, an impossible flight deck and road, a mandolin held back to front,
 brand-like marks on shoes, a drum head and a life vest, a number plate, a busy text side).
 
+The 1,313 typical pictures of Dot's package PX6 (2026-11-29, imported the same day on picture
+site 2) were made and are recorded the same way (`pack: PX6`), from the 33 PX6 batch zips,
+each checked against Dot's report and the SHA-256 list inside it. Of the 1,339 delivered, 26
+were left out after the visual review (cars, a jeep, a coach and laptops that copy known
+products or are not the subject, a swoosh-like shoe mark, malformed bodies and animal limbs,
+a chessboard, Go board, crab, erhu, dishwasher, water wheel and welding mask that could not
+exist, a pasted panel, artificial-looking bacteria, an eclipse that reads as a day moon, a
+massage that does not read as one).
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
