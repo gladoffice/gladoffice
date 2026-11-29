@@ -1888,6 +1888,9 @@ camera's place, never by a clock.
 - **UI:** one checkbox, **Zoom reveal**, in Fly-through mode's side panel under the kind's own
   panel, for the current stop (every kind, every stop, the first included: the transition
   chip belongs to the move arriving at a stop, so the first stop has none). One undo step.
+- **Gallery:** a template with a stop that reveals has the `fly-through-reveal` look (Zoom
+  reveal) in the gallery's Looks filter, derived when the catalogue is indexed (shell.md,
+  Gallery filters › Looks; owner decision, 2026-11-29).
 
 ### 11.4 Boards in view
 
@@ -2018,6 +2021,10 @@ interface FlyThroughBackLayer {
 - **Minimal:** a fly-through without `layers` draws no background layers: the other kinds as
   before; a platformer then shows its lane over the page fill (choosing a theme fills the
   layers, 3.1, and the three platformer templates carry theirs).
+- **Gallery:** a template with a layer that draws (one with a picture, an asset, colours or
+  pieces, a theme's included) has the `fly-through-layers` look (Background layers) in the
+  gallery's Looks filter, derived when the catalogue is indexed (shell.md, Gallery filters ›
+  Looks; owner decision, 2026-11-29).
 
 ### 12.2 Where a layer is (`fly-through/layers/place.ts`, pure)
 

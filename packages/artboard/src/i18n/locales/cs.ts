@@ -3116,6 +3116,7 @@ export default {
   'Pictures|look group': 'Obrázky',
   'Inspired by|look group': 'Inspirace',
   'Memes & jokes|look group': 'Memy a vtipy',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'Článek',

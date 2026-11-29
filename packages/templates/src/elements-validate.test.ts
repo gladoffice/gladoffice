@@ -414,6 +414,10 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     )
     expect(check(undefined, ['woodcut'], withLooks)).toMatch(/"woodcut" is a style, not a look/)
     expect(check(undefined, ['wobbly'], withLooks)).toMatch(/unknown look "wobbly"/)
+    // the fly-through looks are derived by the index build, never written in a template
+    // (docs/spec/shell.md, Looks)
+    for (const id of ['fly-through-road', 'fly-through-reveal', 'fly-through-layers'])
+      expect(check(undefined, [id], withLooks)).toMatch(`unknown look "${id}"`)
   })
 
   it('template occasions come from the occasion vocabulary', () => {

@@ -3113,6 +3113,7 @@ export default {
   'Pictures|look group': 'तस्वीरें',
   'Inspired by|look group': 'प्रेरणा',
   'Memes & jokes|look group': 'मीम और चुटकुले',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'लेख',

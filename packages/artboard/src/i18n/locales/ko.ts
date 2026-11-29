@@ -3103,6 +3103,7 @@ export default {
   'Pictures|look group': '이미지',
   'Inspired by|look group': '영감의 원천',
   'Memes & jokes|look group': '밈과 유머',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: '글',

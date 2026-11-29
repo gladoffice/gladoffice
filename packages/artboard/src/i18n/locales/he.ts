@@ -3046,6 +3046,7 @@ export default {
   'Pictures|look group': 'תמונות',
   'Inspired by|look group': 'השראה',
   'Memes & jokes|look group': 'ממים ובדיחות',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'מאמר',

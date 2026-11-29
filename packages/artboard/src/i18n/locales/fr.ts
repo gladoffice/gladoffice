@@ -3171,6 +3171,7 @@ export default {
   'Pictures|look group': 'Images',
   'Inspired by|look group': 'Inspirations',
   'Memes & jokes|look group': 'Mèmes et blagues',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'Article',
