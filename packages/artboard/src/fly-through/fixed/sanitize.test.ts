@@ -55,6 +55,30 @@ describe('sanitizeFixed', () => {
     })
   })
 
+  it('a hostile state colour is reset when the file is read, not only escaped later', () => {
+    const flyThrough = sanitizeFlyThrough(
+      {
+        kind: 'fixed',
+        backdrop: 'red" onload="x',
+        objects: [
+          {
+            element: rect('o1'),
+            states: {
+              a: { fill: 'red" onload=x', color: 'rgb(1,2,3)"><script>' },
+              b: { fill: 'hsl(120 50% 40% / .5)', color: 'rgba(0, 0, 0, 0.5)' },
+            },
+          },
+        ],
+      },
+      [{ id: 'a' }, { id: 'b' }],
+    ) as FixedFlyThrough
+    expect(flyThrough.backdrop).toBeUndefined()
+    expect(flyThrough.objects![0]!.states).toEqual({
+      a: {},
+      b: { fill: 'hsl(120 50% 40% / .5)', color: 'rgba(0, 0, 0, 0.5)' },
+    })
+  })
+
   it('a stop that leaves takes its states, and a copy rekeys them', () => {
     const flyThrough: FixedFlyThrough = {
       kind: 'fixed',

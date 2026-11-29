@@ -99,7 +99,7 @@ describe('a fly-through from an outside .glad', () => {
     const host = mount(fixedKind, flyThrough)
     expect(host.querySelectorAll('[data-look] svg').length).toBeGreaterThan(0)
     expect(live(host)).toEqual([])
-    // its own look and its state's colour look, each with the text as text
-    expect(text(host, '[data-fixed-object="t"]')).toBe(HOSTILE.repeat(2))
+    // the reader dropped the hostile state colours (safeColor): its own look alone, the text as text
+    expect(text(host, '[data-fixed-object="t"]')).toBe(HOSTILE)
   })
 })

@@ -1530,7 +1530,12 @@ interface CanvasFlyThrough extends FlyThroughBase {
   stops that are not stops are dropped (and on saving, `pruneFlyThrough`); a decoration is kept
   only when its element has an id, a type and a box, element ids unique; the `.glad` reader
   then drops a decoration whose element fails its element check (`elementProblem`) and
-  cleans the rest as page elements; colours are strings of at most 64 characters without `url(`, `;`, `{` or `<`.
+  cleans the rest as page elements; a colour (`safeColor`) is at most 64 characters and a colour
+  the editors read (`parseColor`, `@gladoffice/ui/color`: hex, `rgb()`/`rgba()` and `hsl()`/`hsla()`
+  of numbers and percentages, a CSS name) or `transparent`; anything else is dropped when the file is
+  read. Acceptance: `safeColor takes a hex, rgb(), hsl() or named colour and nothing else`
+  (`canvas/sanitize.test.ts`), `a hostile state colour is reset when the file is read, not only
+escaped later` (`fixed/sanitize.test.ts`).
   The JSON Schema describes it (a decoration's element is the schema's element). Templates:
   `tools/fly-through-check.ts` as for the other kinds.
 - Slides keep their own fill in the file, but on a canvas deck the board's card is what
@@ -1951,8 +1956,7 @@ interface FlyThroughBackLayer {
   `safeFlyThroughSvg`, 2 MB in all).
 - **The file.** `cleanLayers` (`fly-through/layers/sanitize.ts`, string tests only): numbers
   clamped into their ranges; a `src` that is not a PNG, JPEG or WebP data URL is dropped, an
-  `asset` or a piece not in `assets` is dropped; colours are strings of at most 64 characters
-  without `url(`, `;`, `{` or `<`. **Unknown values are preserved** (format decision,
+  `asset` or a piece not in `assets` is dropped; colours follow `safeColor` (10.1). **Unknown values are preserved** (format decision,
   2026-11-27): an unknown `repeat` or `align` name is kept and drawn as its default, unknown
   fields of a layer are kept as written, and a layer with none of the four contents is kept
   verbatim and not drawn. The JSON Schema describes it. Templates: `tools/fly-through-check.ts`.
