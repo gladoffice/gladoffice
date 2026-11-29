@@ -670,9 +670,11 @@ stays hidden under an exported page's img{display:block}`).
     Seeded `stars?: { count: number; alpha: number }` stay still in reduced motion;
     floodlights glow only with `night?: { glow: string }`. Light mode draws one row per side.
   - **gantries** (`posts`): every billboard stands on two posts from its bottom edge to the
-    ground, the boards held beside or over the course; with a `face` colour each board is a
-    screen seen from afar, fading as the camera comes to rest before it (so the slide at its
-    stop shows the landscape behind it); with `start`, the first board
+    ground, the boards held beside or over the course. Nothing is drawn where the board
+    itself stands: the board is its slide or section (owner report, 2026-11-29: the dark
+    "screen" faces read as stray semi-transparent boxes wherever the content was not laid out
+    on its board, on a website always; acceptance `a gantry holds no dark screen: only its
+posts are drawn, nothing over the board`); with `start`, the first board
     carries a row of five start lights inside its top band (the first slide keeps its top 20 %
     free), red while the driver is below 0.05 and green from there (the move from the first slide to the second turns them green and the camera
     launches); with `finish`, the last board carries a chequered banner inside its top band
