@@ -716,6 +716,18 @@ export function computeSectionedSlicesF2(
     const spaceAfterPx = block.spaceAfterPx ?? 0
 
     const placeParagraph = () => {
+      // The first of consecutive empty paragraphs needs its full box above the notes.
+      if (
+        pageNoteSepPx > 0 &&
+        block.emptyPara &&
+        blocks[bi + 1]?.emptyPara &&
+        !hasLines &&
+        !colEmpty() &&
+        block.height <= freshColH() &&
+        !fits(block.height)
+      ) {
+        advance(block.top, curSection)
+      }
       const view = colView(block)
       _placeParaBlock(
         view.block,
