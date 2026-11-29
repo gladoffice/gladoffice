@@ -2009,8 +2009,8 @@ sitemap index lists the app's sitemap and the style sitemaps present`,
 types`, `llms.txt has a title, a summary and links only to pages the site has`, `the
 published schema files are the schema, each with its own address`, `the schema accepts
 real templates as .glad files, as the reader does` (about 50 templates from across the
-    library), `the schema rejects broken files, as the reader does`, `the schema and the
-reader agree on damaged templates` (seeded single-value damage), `every agents.md
+    library), `the schema rejects broken files, as the reader does`, `a damaged template
+the schema accepts opens with nothing reset` (seeded single-value damage), `every agents.md
 example opens, and each full example passes the validator`, `the shortest agents.md
 file opens with the defaults it names`, `agents.md names only fonts, shapes, effects
 and transitions GladOffice has`.

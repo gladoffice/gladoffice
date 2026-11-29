@@ -807,6 +807,11 @@ drops in its notes`, and `read(write(doc)) equals doc for templates of every kin
   model's `src` is a `media/<16 hex>.<ext>` path or a `data:` URL. The optional fields have
   their types and ranges, as the reader's checks accept them, so a value the reader would
   reset fails the schema (the reader stays lenient and names it, Resets are named, above).
+  It checks values, not relations between them: the page list against the page files, and a
+  text's runs against its `text` (Rich text, Reading files), which the reader still resets.
+  Acceptance (`apps/web/tests/site-meta.test.ts`): `a damaged template the schema accepts
+opens with nothing reset`, but for runs that no longer join to their text, whose drop is
+  the one reset named.
   Each element type's fields are a def of their own (`#/$defs/type-<type>`), so a common
   validator with its default options checks deeply nested groups: inlined into every type,
   the shared values made Ajv's element function too large for 13 levels of groups on Node's
@@ -869,8 +874,10 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
   .glad file, above; `serializeDoc` and `parseGladOfficeFile` are the model's JSON with
   every page inline, for round trips without a package).
   Malformed run overrides are dropped. If the runs do not join to `text` (an outside tool
-  rewrote `text`), the runs are discarded and `text` wins. Template runs set at most a
-  font family, weight and width (a display face for the digits, a bolder word) and a
+  rewrote `text`), the runs are discarded and `text` wins; the reader names the dropped
+  `paragraphs` as a reset (The .glad file, Resets are named). Each value of such a file is
+  well formed, so it passes the published JSON Schema, which cannot compare two strings.
+  Template runs set at most a font family, weight and width (a display face for the digits, a bolder word) and a
   contact link (`mailto:`/`tel:`, template-semantics.md, Contact details are links), and
   template paragraphs at most an alignment and a right-to-left direction (`rtl`, which also
   reaches PowerPoint exports); a translation replaces the whole text and drops its runs,

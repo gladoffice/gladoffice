@@ -217,14 +217,46 @@ function templateFile(name: string): GladFiles {
 /** whether GladOffice opens a package of these JSON files */
 /** the reader opens the files as they are: no refusal and no value reset (the schema's
  * verdict; a file with a reset still opens, and the design check names the reset) */
-const opens = async (files: GladFiles) => {
+const opens = async (files: GladFiles) => (await resetsOf(files))?.length === 0
+
+/** the values the reader resets while it opens these files; undefined when it refuses them */
+const resetsOf = async (files: GladFiles) => {
   const entries = new Map(
     Object.entries(files).map(([path, value]) => [path, strToU8(JSON.stringify(value))]),
   )
   const notes = newNotes()
   return readGladEntries(entries, notes).then(
-    () => notes.resets!.length === 0,
-    () => false,
+    () => notes.resets!,
+    () => undefined,
+  )
+}
+
+/**
+ * the reset of a relation no schema of values can see (docs/spec/editors/design.md, The
+ * published JSON Schema): a text whose runs no longer join to its `text` drops its runs
+ */
+const runsAgainstText = (files: GladFiles, path: (string | number)[], resets: string[]) => {
+  // the damage is the text itself, or a value inside its paragraphs
+  const at = path.indexOf('paragraphs')
+  if (at < 0 && path.at(-1) !== 'text') return false
+  const elementPath = path.slice(0, at < 0 ? -1 : at)
+  let element = files as Record<string | number, unknown>
+  for (const key of elementPath) element = element[key] as Record<string | number, unknown>
+  const { text, paragraphs } = element as { text?: unknown; paragraphs?: unknown }
+  if (typeof text !== 'string' || !Array.isArray(paragraphs)) return false
+  const joined = paragraphs
+    .map((p: { runs: { text: string }[] }) => p.runs.map((r) => r.text).join(''))
+    .join('\n')
+  const where = `${elementPath[0]}: ${elementPath
+    .slice(1)
+    .map((key) => (typeof key === 'number' ? `[${key}]` : `.${key}`))
+    .join('')
+    .replace(/^\./, '')}.paragraphs: `
+  return (
+    joined !== text &&
+    resets.length === 1 &&
+    resets[0]!.startsWith(where) &&
+    resets[0]!.endsWith(' was dropped')
   )
 }
 
@@ -426,7 +458,7 @@ describe('.glad JSON Schema', () => {
       }
       const damage = [undefined, null, 'x', [], {}, 0, -1, 1.5, true]
       const disagreements: string[] = []
-      const verdicts = { opens: 0, refused: 0 }
+      const verdicts = { opens: 0, refused: 0, related: 0 }
       for (const name of sample.slice(0, 20)) {
         const file = templateFile(name)
         const paths: (string | number)[][] = []
@@ -455,8 +487,11 @@ describe('.glad JSON Schema', () => {
           const valid = validate(JSON.parse(JSON.stringify(copy)))
           verdicts[valid ? 'opens' : 'refused']++
           // the schema may be stricter than the reader (a field typed by the model the reader keeps)
-          if (valid && !(await opens(copy)))
-            disagreements.push(`${name} ${path.join('.')} = ${JSON.stringify(value)}`)
+          if (!valid) continue
+          const resets = await resetsOf(copy)
+          if (resets?.length === 0) continue
+          if (resets && runsAgainstText(copy, path, resets)) verdicts.related++
+          else disagreements.push(`${name} ${path.join('.')} = ${JSON.stringify(value)}`)
         }
       }
       expect(disagreements).toEqual([])
