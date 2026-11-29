@@ -489,10 +489,6 @@ async function main() {
   const summary = decodeSummary(
     JSON.parse(readFileSync(resolve(root, 'packages/templates/src/index.json'), 'utf8')),
   )
-  for (const category of new Set(summary.map((m) => m.category)))
-    for (const folder of ['catalog', 'search'])
-      if (!existsSync(resolve(templateRoot, folder, `${category}.json`)))
-        errors.push(`Missing template ${folder}/${category}.json`)
   for (const [lang, count] of Object.entries(
     JSON.parse(readFileSync(resolve(root, 'packages/templates/src/lexicon-shards.json'), 'utf8')),
   ))
@@ -517,16 +513,20 @@ async function main() {
     `template shards: ${shardPaths.length}, largest ${(Math.max(0, ...shardSizes) / 1024).toFixed(0)} KiB, ${(shardSizes.reduce((a, b) => a + b, 0) / 1024 / 1024).toFixed(0)} MiB together.`,
   )
   const templateData = await measureTemplateData(templateRoot)
-  errors.push(...templateDataErrors(templateData))
+  errors.push(...templateDataErrors(templateData, new Set(summary.map((m) => m.category))))
   const sizes = templateDataSizes(templateData)
   const kib = (size) =>
     `${(size.brotli / 1024).toFixed(1)} KiB Brotli (${(size.gzip / 1024).toFixed(1)} gzip)`
+  const gzipSize = (bytes) => `${(bytes / 1024).toFixed(1)} KiB gzip`
   console.log(
-    `template data per category, catalogue / search:\n${sizes.categories
-      .map((c) => `  ${c.category}: ${kib(c.catalogue)} / ${kib(c.search)}`)
+    `template data per category, catalogue / search text / index / CJK:\n${sizes.categories
+      .map(
+        (c) =>
+          `  ${c.category}: ${kib(c.catalogue)} / ${kib(c.search)} / ${gzipSize(c.idx)} / ${gzipSize(c.cjk)}`,
+      )
       .join(
         '\n',
-      )}\nTemplate library: catalogue ${kib(sizes.all.catalogue)}, search ${kib(sizes.all.search)}; ${sizes.shards.count} lexicon shards, ${(sizes.shards.brotli / 1024).toFixed(1)} KiB Brotli together, largest ${(sizes.shards.largest / 1024).toFixed(1)}.`,
+      )}\nTemplate library: catalogue ${kib(sizes.all.catalogue)}, search text ${kib(sizes.all.search)}, index ${gzipSize(sizes.all.idx)}, CJK ${gzipSize(sizes.all.cjk)}; ${sizes.shards.count} lexicon shards, ${(sizes.shards.brotli / 1024).toFixed(1)} KiB Brotli together, largest ${(sizes.shards.largest / 1024).toFixed(1)}.`,
   )
   // the music library: on its own origin (dist-music/, an R2 bucket), else with the templates
   const musicFolder = report.musicSite

@@ -35,7 +35,9 @@ const hanPaths = [...lexiconPaths('海报', ['ja', 'ko', 'zh-TW', 'zh']), ...uiP
 const categoryPaths = (page: Page) => {
   const paths = new Set<string>()
   page.on('request', (request) => {
-    const match = new URL(request.url()).pathname.match(/\/(catalog|search)\/[^/]+\.json$/)
+    const match = new URL(request.url()).pathname.match(
+      /\/(?:catalog|search)(?:\/[^/]+)?\.(?:json|idx|cjk)$/,
+    )
     if (match) paths.add(match[0])
   })
   return paths
@@ -77,7 +79,12 @@ test('a category gallery searches and opens a template without other categories'
   expect([...paths]).toEqual(['/catalog/poster.json'])
   await searchPosters(page)
   // a Chinese query under the English UI: the shards of the Han-script languages and the UI's
-  expect([...paths].sort()).toEqual(['/catalog/poster.json', ...hanPaths, '/search/poster.json'])
+  expect([...paths].sort()).toEqual([
+    '/catalog/poster.json',
+    ...hanPaths,
+    '/search/poster.cjk',
+    '/search/poster.idx',
+  ])
   await useTemplate(gallery(page).getByTestId('template-card').first())
   const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
   await expect(frame.locator('.artboard-page-shell').first()).toBeVisible()
@@ -96,12 +103,7 @@ test('Thai gallery search loads only the required numbered shard', async ({ page
   expect(needed).toHaveLength(1)
   expect(lexiconShards.th).toBeGreaterThan(1)
   expect([...paths].sort()).toEqual(
-    [
-      '/catalog/invitation.json',
-      ...needed,
-      ...uiPaths('วันเกิด'),
-      '/search/invitation.json',
-    ].sort(),
+    ['/catalog/invitation.json', ...needed, ...uiPaths('วันเกิด'), '/search/invitation.idx'].sort(),
   )
   await useTemplate(gallery(page).getByTestId('template-card').first())
   await expect(
@@ -113,23 +115,24 @@ test('Thai gallery search loads only the required numbered shard', async ({ page
   ).toBeVisible()
 })
 
-test('Home search finds posters across categories', async ({ page }) => {
+test("a search in All fetches each category's own index file and no combined file", async ({
+  page,
+}) => {
   const paths = categoryPaths(page)
   await page.goto('/')
-  await page.locator('#template-search').fill('海报')
+  await page.locator('#template-search').fill('birthday')
   expect([...paths]).toEqual([])
   await page.locator('#template-search').press('Enter')
   await expect(gallery(page).getByTestId('template-card').first()).toBeVisible({ timeout: 60_000 })
   await expect(gallery(page).getByTestId('template-count')).toContainText(/\d+ templates/)
-  // an All-templates search loads every category's own files (quality.md, Budgets): no
-  // combined file, nothing but the category files and the query's lexicon shards
-  const own = (folder: string) =>
-    [...paths].filter((path) => new RegExp(`^/${folder}/[a-z-]+\\.json$`).test(path)).sort()
-  expect(own('catalog')).toEqual(categories.map((c) => `/catalog/${c}.json`))
-  expect(own('search')).toEqual(categories.map((c) => `/search/${c}.json`))
-  expect(
-    [...paths].filter((path) => !/^\/(catalog|search)\/[a-z-]+\.json$/.test(path)).sort(),
-  ).toEqual(hanPaths)
+  const latin = [
+    ...categories.flatMap((c) => [`/catalog/${c}.json`, `/search/${c}.idx`]),
+    ...uiPaths('birthday'),
+  ]
+  expect([...paths].sort()).toEqual([...latin].sort())
+  await searchPosters(page)
+  const han = new Set([...latin, ...hanPaths, ...categories.map((c) => `/search/${c}.cjk`)])
+  await expect.poll(() => [...paths].sort()).toEqual([...han].sort())
   await useTemplate(gallery(page).getByTestId('template-card').first())
   await expect(
     page
@@ -163,7 +166,7 @@ test('editor template panels load only their category scope', async ({ page }) =
       '/catalog/mobile-app.json',
       '/catalog/website.json',
       ...uiPaths('app'),
-      '/search/mobile-app.json',
+      '/search/mobile-app.idx',
     ].sort(),
   )
   await frame.locator('button.template-tile[title]').first().click()
@@ -228,7 +231,8 @@ test('a loaded category can be searched again offline', async ({ page, baseURL, 
             const paths = (await cache.keys()).map((r) => new URL(r.url).pathname)
             return (
               paths.some((p) => p.endsWith('/catalog/poster.json')) &&
-              paths.some((p) => p.endsWith('/search/poster.json')) &&
+              paths.some((p) => p.endsWith('/search/poster.idx')) &&
+              paths.some((p) => p.endsWith('/search/poster.cjk')) &&
               lexiconFiles.every((file) => paths.some((p) => p.endsWith(file)))
             )
           },
@@ -310,8 +314,8 @@ for (const kind of ['slides', 'design'] as const) {
     const searchPaths = [...paths].filter((path) => path.startsWith('/search/')).sort()
     expect(searchPaths).toEqual(
       kind === 'slides'
-        ? [...uiPaths('annual report'), '/search/presentation.json'].sort()
-        : [...hanPaths, '/search/poster.json'],
+        ? [...uiPaths('annual report'), '/search/presentation.idx'].sort()
+        : [...hanPaths, '/search/poster.cjk', '/search/poster.idx'],
     )
     if (kind === 'slides')
       expect([...paths].filter((path) => path.startsWith('/catalog/'))).toEqual([

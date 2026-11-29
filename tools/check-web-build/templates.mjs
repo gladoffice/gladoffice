@@ -33,19 +33,34 @@ const catalogueIndex = /packages\/templates\/src\/index\.json(?:$|\?)/
 
 /**
  * quality.md (Budgets): each file of the template catalogue and search data within its
- * own Brotli ceiling (`categoryFileBudget`), counted per category; `files` as
- * `{ path, brotli }` below the template files (`catalog/…`, `search/…`). No ceiling covers
- * every category: Template library is their sum (`templateDataSizes`).
+ * own ceiling (`categoryFileBudget`), counted per category. Binary indexes use their
+ * served gzip size, JSON its Brotli size. No ceiling covers
+ * every category: Template library is their sum (`templateDataSizes`). `categories` are the
+ * categories whose files must all be there.
+ * @param {Iterable<string>} [categories]
  */
-export function templateDataErrors(files) {
-  if (!files.some((file) => file.path.startsWith('catalog/')))
-    return ['Missing the template catalogue (catalog/<category>.json)']
+export function templateDataErrors(files, categories = []) {
   const errors = []
-  for (const { path, brotli } of files) {
+  const have = new Set(files.map((file) => file.path))
+  if (!files.some((file) => file.path.startsWith('catalog/')))
+    errors.push('Missing the template catalogue (catalog/<category>.json)')
+  for (const category of categories) {
+    for (const path of [
+      `catalog/${category}.json`,
+      `search/${category}.json`,
+      `search/${category}.idx`,
+      `search/${category}.cjk`,
+    ])
+      if (!have.has(path)) errors.push(`Missing template ${path}`)
+  }
+  for (const { path, brotli, gzip } of files) {
     const budget = categoryFileBudget(path)
-    if (budget !== undefined && brotli >= budget)
+    if (budget === undefined) continue
+    const binary = /\.(idx|cjk)$/.test(path)
+    const size = binary ? gzip : brotli
+    if (binary ? size > budget : size >= budget)
       errors.push(
-        `${path} is ${(brotli / 1024).toFixed(1)} KiB Brotli, over its budget of ${budget / 1024} KiB.`,
+        `${path} is ${(size / 1024).toFixed(1)} KiB ${binary ? 'gzip' : 'Brotli'}, over its budget of ${budget / 1024} KiB.`,
       )
   }
   return errors
@@ -59,7 +74,8 @@ export function templateDataErrors(files) {
 export function templateDataSizes(files) {
   const zero = () => ({ brotli: 0, gzip: 0 })
   const byCategory = new Map()
-  const all = { catalogue: zero(), search: zero() }
+  const totals = () => ({ catalogue: zero(), search: zero(), idx: 0, cjk: 0 })
+  const all = totals()
   const shards = { count: 0, brotli: 0, largest: 0 }
   for (const { path, brotli, gzip } of files) {
     if (/^search\/lexicon\.[a-zA-Z-]+\.\d+\.json$/.test(path)) {
@@ -68,13 +84,19 @@ export function templateDataSizes(files) {
       shards.largest = Math.max(shards.largest, brotli)
       continue
     }
-    const match = path.match(/^(catalog|search)\/([a-z-]+)\.json$/)
+    const match = path.match(/^(catalog|search)\/([a-z-]+)\.(json|idx|cjk)$/)
     if (!match) continue
     const kind = match[1] === 'catalog' ? 'catalogue' : 'search'
     const category = match[2]
-    if (!byCategory.has(category))
-      byCategory.set(category, { category, catalogue: zero(), search: zero() })
-    byCategory.get(category)[kind] = { brotli, gzip }
+    if (!byCategory.has(category)) byCategory.set(category, { category, ...totals() })
+    const row = byCategory.get(category)
+    const ext = match[3]
+    if (ext !== 'json') {
+      row[ext] = gzip
+      all[ext] += gzip
+      continue
+    }
+    row[kind] = { brotli, gzip }
     all[kind].brotli += brotli
     all[kind].gzip += gzip
   }
@@ -111,7 +133,7 @@ export async function measureTemplateData(root) {
   const paths = ['catalog', 'search'].flatMap((folder) =>
     existsSync(resolve(root, folder))
       ? readdirSync(resolve(root, folder))
-          .filter((name) => name.endsWith('.json'))
+          .filter((name) => /\.(json|idx|cjk)$/.test(name))
           .map((name) => `${folder}/${name}`)
       : [],
   )
@@ -119,6 +141,7 @@ export async function measureTemplateData(root) {
   return Promise.all(
     paths.map(async (path) => {
       const bytes = readFileSync(resolve(root, path))
+      if (!path.endsWith('.json')) return { path, gzip: bytes.length }
       const brotli = await brotli11(bytes, {
         params: {
           [constants.BROTLI_PARAM_QUALITY]: 11,

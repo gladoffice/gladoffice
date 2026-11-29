@@ -2,6 +2,10 @@
 // From the design editor (MIT, same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import { readFileSync, readdirSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+import { fileURLToPath } from 'node:url'
+import type { TemplateMeta } from '@gladoffice/artboard/model'
+import { buildSearchIndexFiles } from '../scripts/search-index.mjs'
 import { TEST_INDEX, TEST_SEARCH } from './test-catalog'
 import { describe, expect, it } from 'vitest'
 import {
@@ -10,9 +14,7 @@ import {
   indexTokens,
   lazyTemplateSearch,
   type SearchResources,
-  type StageOffThread,
 } from '@gladoffice/artboard/search/templateSearch'
-import { stageMessage, type StageReply, type StageRequest } from '@gladoffice/artboard/search/stage'
 import { CATEGORY_SYNONYMS } from './category-synonyms'
 import { readAliases, readStyleNames } from '../scripts/style-names.mjs'
 import { readOccasionNames } from '../scripts/occasion-names.mjs'
@@ -229,23 +231,21 @@ describe('the search index (real catalog)', () => {
     async () => {
       // each category's own search file, the lexicon and category terms shared
       const categories = [...new Set(index.map((meta) => meta.category))]
-      const data = (category: string): SearchResources => ({
-        ...JSON.parse(readFileSync(new URL(`./search/${category}.json`, import.meta.url), 'utf8')),
-        lexicon: TEST_SEARCH.lexicon,
-        categoryTerms: CATEGORY_SYNONYMS,
-      })
-      // `stageInWorkers` on this thread, each request through copies as messages make them
-      const onThisThread: StageOffThread = () => ({
-        stage(request) {
-          const kept = new Map<number, StageRequest>()
-          const got: Record<string, never> = {}
-          const reply = (answer: StageReply) => Object.assign(got, structuredClone(answer))
-          stageMessage(kept, structuredClone({ id: 0, request }), reply)
-          stageMessage(kept, { id: 0 }, reply)
-          return { words: Promise.resolve(got.words), cjk: () => Promise.resolve(got.cjk) }
-        },
-        close() {},
-      })
+      const files = buildSearchIndexFiles(fileURLToPath(new URL('.', import.meta.url)))
+      const data = (category: string): SearchResources => {
+        const metas: TemplateMeta[] = JSON.parse(
+          readFileSync(new URL(`./catalog/${category}.json`, import.meta.url), 'utf8'),
+        )
+        return {
+          staged: {
+            fileIds: metas.map((m) => m.id),
+            index: gunzipSync(files.get(category + '.idx')!),
+            cjk: async () => gunzipSync(files.get(category + '.cjk')!),
+          },
+          lexicon: TEST_SEARCH.lexicon,
+          categoryTerms: CATEGORY_SYNONYMS,
+        }
+      }
       const releases: (() => void)[] = []
       const lazy = arrivingTemplateSearch(
         index,
@@ -255,7 +255,6 @@ describe('the search index (real catalog)', () => {
             releases.push(() => resolve(data(category))),
           ),
         })),
-        onThisThread,
       )
       const ready = lazy.prepare('resume')
       // the last category first, then every other one

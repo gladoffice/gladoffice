@@ -1,0 +1,258 @@
+// SPDX-License-Identifier: Apache-2.0
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
+/** Shared tokenization and posting lists for the catalogue builder and browser text fallback. */
+import { CJK_RE, foldDiacritics } from './lexicon-shards.mjs'
+
+function cjkTokens(run) {
+  const tokens = []
+  for (let i = 0; i < run.length; i++) {
+    tokens.push(run[i])
+    if (i + 1 < run.length) tokens.push(run.slice(i, i + 2))
+  }
+  return tokens
+}
+
+// Thai, Lao, Myanmar and Khmer write without spaces between words
+const SEA_RE = /[฀-໿က-႟ក-៿]/
+const SEA_RUN_RE = /([฀-໿က-႟ក-៿]+)/
+
+const segmenters = new Map()
+function seaWords(run) {
+  const lang = /[฀-๿]/.test(run) ? 'th' : /[຀-໿]/.test(run) ? 'lo' : /[က-႟]/.test(run) ? 'my' : 'km'
+  if (!segmenters.has(lang))
+    segmenters.set(
+      lang,
+      typeof Intl.Segmenter === 'function'
+        ? new Intl.Segmenter(lang, { granularity: 'word' })
+        : null,
+    )
+  const seg = segmenters.get(lang)
+  if (!seg) return cjkTokens(run) // no segmenter: unigrams + bigrams still match substrings
+  return [...seg.segment(run)].filter((s) => s.isWordLike).map((s) => s.segment)
+}
+
+const CJK_SPLIT_RE = /([぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+)/
+
+const WORD_SPLIT_RE = /[\s\-–—_,.;:!?'"()[\]{}/\\|@#$%^&*+=<>~`\x80-\x9f]+/
+
+/** the words of a run without CJK, in order, a list per piece of one script (empty words left in) */
+function otherWords(part) {
+  // most runs have no Thai, Lao, Myanmar or Khmer, nothing to split them for
+  return (SEA_RE.test(part) ? part.split(SEA_RUN_RE) : [part]).map((sub) =>
+    !sub
+      ? []
+      : SEA_RE.test(sub)
+        ? seaWords(sub)
+        : foldDiacritics(sub.toLowerCase()).split(WORD_SPLIT_RE),
+  )
+}
+
+/** the words of a run without CJK, appended to `tokens` */
+function otherTokens(part, tokens) {
+  for (const words of otherWords(part)) for (const word of words) if (word) tokens.push(word)
+}
+
+export function tokenize(text) {
+  const tokens = []
+  // split into CJK runs and non-CJK runs
+  for (const part of text.split(CJK_SPLIT_RE)) {
+    if (!part) continue
+    if (CJK_RE.test(part)) tokens.push(...cjkTokens(part))
+    else otherTokens(part, tokens)
+  }
+  return tokens
+}
+
+/** a CJK bigram (`cjkTokens`) as a number; a unigram is its character code */
+const cjkPairKey = (run, i) => 0x10000 * (run.charCodeAt(i) + 1) + run.charCodeAt(i + 1)
+
+/**
+ * The index stores each CJK character as four C1 control characters (U+0080–U+009F,
+ * which `tokenize` never leaves in a word): its offset from U+3040 in base 32. The
+ * radix tree compares a key's first character with every child of a node in turn, and
+ * the thousands of different CJK characters that start the catalogue's unigrams and
+ * bigrams made the root node thousands of children wide: indexing took seconds, three
+ * times longer in Safari (JavaScriptCore), which also allocates a string for each
+ * non-Latin-1 character it compares. Coded, no node has more than 32 CJK children.
+ * Lengths are four times the characters', so the prefix-match weight (length over
+ * length plus 0.3 x distance) is unchanged.
+ */
+export const CJK_CODE_LENGTH = 4
+export const CJK_CODED_RE = /^[\x80-\x9f]/
+
+export function codeCjk(token) {
+  if (!CJK_RE.test(token[0])) return token
+  let out = ''
+  for (let i = 0; i < token.length; i++) {
+    const o = token.charCodeAt(i) - 0x3040
+    out += String.fromCharCode(
+      0x80 + ((o >> 15) & 31),
+      0x80 + ((o >> 10) & 31),
+      0x80 + ((o >> 5) & 31),
+      0x80 + (o & 31),
+    )
+  }
+  return out
+}
+
+/** the index's tokens: `tokenize`, with CJK words coded */
+export const indexTokens = (text) => tokenize(text).map(codeCjk)
+
+/** whether an index token is a coded CJK word (`indexTokens`) */
+export const isCodedCjk = (term) => CJK_CODED_RE.test(term)
+
+/** characters of the word a token stands for */
+export const wordLength = (term) =>
+  CJK_CODED_RE.test(term) ? term.length / CJK_CODE_LENGTH : term.length
+
+/** the index's fields, in the order of their numbers in the index */
+export const FIELDS = [
+  'names',
+  'tagsText',
+  'category',
+  'facets',
+  'styles',
+  'uses',
+  'styleWords',
+  'descriptions',
+  'text',
+  'author',
+]
+
+export function toIndexed(meta, extra, styleWords) {
+  const names = [meta.name]
+  const tags = [...meta.tags]
+  const descriptions = [meta.description ?? '']
+  for (const loc of Object.values(meta.i18n ?? {})) {
+    if (loc.name) names.push(loc.name)
+    if (loc.tags) tags.push(...loc.tags)
+    if (loc.description) descriptions.push(loc.description)
+  }
+  if (extra?.t) tags.push(...extra.t)
+  if (extra?.d) descriptions.push(...extra.d)
+  return {
+    id: meta.id,
+    names: names.join(' '),
+    tagsText: tags.join(' '),
+    category: meta.category.replace(/-/g, ' '),
+    facets: (extra?.f ?? []).join(' '),
+    styles: (extra?.s ?? []).join(' '),
+    uses: (extra?.u ?? []).join(' '),
+    // one line per style, so a phrase never spans two of them
+    styleWords: (meta.styles ?? []).flatMap((id) => styleWords?.[id] ?? []).join('\n'),
+    descriptions: descriptions.join(' '),
+    text: extra?.x ?? '',
+    author: meta.author ?? '',
+  }
+}
+
+const CJK_RUN_RE = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+/g
+
+function pack(lists) {
+  let total = 0
+  for (const list of lists.values()) total += list.length
+  const postings = new Int32Array(total)
+  const offsets = new Int32Array(lists.size + 1)
+  let at = 0
+  let k = 0
+  for (const list of lists.values()) {
+    postings.set(list, at)
+    offsets[++k] = at += list.length
+  }
+  return { postings, offsets }
+}
+
+/** a word's list gains one occurrence; a word met again in the same field adds to its last entry */
+function occur(lists, key, doc, field) {
+  let list = lists.get(key)
+  if (!list) lists.set(key, (list = []))
+  const n = list.length
+  if (n && list[n - 3] === doc && list[n - 2] === field) {
+    list[n - 1]++
+    return false
+  }
+  list.push(doc, field, 1)
+  return true
+}
+
+/**
+ * Counts documents' words, by document number, into plain lists: each word's
+ * occurrences (`Packed`) in the order MiniSearch would add them, and each field's
+ * different words (CJK ones included, counted without making a string of each). The CJK
+ * words are a separate pass (`cjk`) for the builder's CJK file or a fallback CJK query.
+ */
+export class Stager {
+  words = new Map()
+  lengths = []
+  cjkWords = new Map()
+  /** a field's different CJK words (`add`) */
+  cjkSeen = new Set()
+
+  /**
+   * The words without CJK of document `doc` (`tokenize`'s, in its order), and each field's
+   * different words, its CJK ones counted by their character codes without making a string
+   * of each.
+   */
+  add(text, doc) {
+    const seen = this.cjkSeen
+    for (let field = 0; field < FIELDS.length; field++) {
+      const value = text[FIELDS[field]]
+      let different = 0
+      seen.clear()
+      // the runs without CJK, then with, in turn
+      const parts = CJK_RE.test(value) ? value.split(CJK_SPLIT_RE) : [value]
+      for (let p = 0; p < parts.length; p++) {
+        const part = parts[p]
+        if (p % 2)
+          for (let i = 0; i < part.length; i++) {
+            seen.add(part.charCodeAt(i))
+            if (i + 1 < part.length) seen.add(cjkPairKey(part, i))
+          }
+        else if (part)
+          for (const words of otherWords(part))
+            for (const word of words) if (word && occur(this.words, word, doc, field)) different++
+      }
+      this.lengths.push(different + seen.size)
+    }
+  }
+
+  /** the CJK words of document `doc`, in the order `cjkTokens` gives them */
+  cjk(text, doc) {
+    for (let field = 0; field < FIELDS.length; field++)
+      for (const [run] of text[FIELDS[field]].matchAll(CJK_RUN_RE))
+        for (let i = 0; i < run.length; i++) {
+          occur(this.cjkWords, run.charCodeAt(i), doc, field)
+          if (i + 1 < run.length) occur(this.cjkWords, cjkPairKey(run, i), doc, field)
+        }
+  }
+
+  packWords() {
+    return {
+      ...pack(this.words),
+      keys: [...this.words.keys()].join('\n'),
+      lengths: Int32Array.from(this.lengths),
+    }
+  }
+
+  packCjk() {
+    return { ...pack(this.cjkWords), keys: Float64Array.from(this.cjkWords.keys()) }
+  }
+}
+
+/** profession and literary styles name a subject ("Bakery", "Haiku"), never a condition */
+const SUBJECT_STYLE = /^(prof|lit)-/
+
+/**
+ * The lowercased English names of the styles and looks the templates have (their `s`,
+ * named in the order of their `styles` then `looks`), less the subject styles.
+ */
+export function styleWords(metas, resources) {
+  const out = new Set()
+  for (const m of metas) {
+    const ids = [...(m.styles ?? []), ...(m.looks ?? [])]
+    for (const [i, name] of (resources?.extras?.[m.id]?.s ?? []).entries())
+      if (!SUBJECT_STYLE.test(ids[i] ?? '')) out.add(name.toLowerCase())
+  }
+  return out
+}

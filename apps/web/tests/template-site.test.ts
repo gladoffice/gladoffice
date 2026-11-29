@@ -9,6 +9,8 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+import { decodeWords, decodeCjk, idsFingerprint } from '@gladoffice/artboard/search/staged-file.mjs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, onTestFinished } from 'vitest'
@@ -454,7 +456,8 @@ it('writes category catalogues, search data and the picture index in either buil
   const pkg = join(root, 'package')
   for (const folder of ['templates', 'assets/img', 'src/catalog', 'src/search', 'src/library'])
     mkdirSync(join(pkg, folder), { recursive: true })
-  writeFileSync(join(pkg, 'src/catalog/poster.json'), '[{"id":"poster-a"}]')
+  const poster = { id: 'poster-a', name: '茶', category: 'poster', tags: [] }
+  writeFileSync(join(pkg, 'src/catalog/poster.json'), JSON.stringify([poster]))
   writeFileSync(join(pkg, 'src/search/poster.json'), '{"extras":{"poster-a":{"x":"Hello"}}}')
   writeFileSync(join(pkg, 'src/library/index.json'), '{"version":1}')
   for (const [name, write] of [
@@ -462,13 +465,16 @@ it('writes category catalogues, search data and the picture index in either buil
     ['site', writeTemplateSite],
   ] as const) {
     const out = join(root, name)
-    write(pkg, out)
-    expect(JSON.parse(readFileSync(join(out, 'catalog/poster.json'), 'utf8'))).toEqual([
-      { id: 'poster-a' },
-    ])
+    expect(write(pkg, out)).toBe(TEMPLATE_SHARDS + 5 + Number(name === 'site'))
+    expect(JSON.parse(readFileSync(join(out, 'catalog/poster.json'), 'utf8'))).toEqual([poster])
     expect(
       JSON.parse(readFileSync(join(out, 'search/poster.json'), 'utf8')).extras['poster-a'].x,
     ).toBe('Hello')
+    const words = decodeWords(gunzipSync(readFileSync(join(out, 'search/poster.idx'))))
+    expect(words.ids).toBe(idsFingerprint([poster.id]))
+    expect(words.keys.split('\n')).toContain('hello')
+    const cjk = decodeCjk(gunzipSync(readFileSync(join(out, 'search/poster.cjk'))))
+    expect(cjk.keys).toContain('茶'.charCodeAt(0))
     expect(JSON.parse(readFileSync(join(out, 'library/index.json'), 'utf8'))).toEqual({
       version: 1,
     })

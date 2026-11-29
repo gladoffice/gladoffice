@@ -913,7 +913,8 @@ layout`, `Sheets first open excludes the workbook visuals`.
 - Template catalogue and search data are budgeted **per category** (owner, 2026-10-21), the
   way the browser loads them: a category gallery fetches `catalog/<category>.json` (and the
   reader's names file, `catalog/<category>.<lang>.json`), a search in it adds
-  `search/<category>.json` and the lexicon shards the query needs, and each file is
+  `search/<category>.idx`, its `.cjk` for a CJK query and the lexicon shards the query needs.
+  The search text in `search/<category>.json` is the fallback. Each file is
   compressed, cached and reused on its own. The ceilings, Brotli quality 11, each file
   alone (`CATALOGUE_BUDGETS` in `packages/templates/scripts/catalog-files.mjs`): a category
   catalogue or names file below 500 KiB (512,000 bytes), a category search file below
@@ -939,7 +940,7 @@ layout`, `Sheets first open excludes the workbook visuals`.
   rejects category data bundled as JavaScript and missing category files in either mode.
   Acceptance: `category files cover every template without duplicate metadata`,
   `catalogue payloads stay within their Brotli budgets` (unit), `each category's template
-data stays within its Brotli budget` (`tools/tests/check-web-build.test.mjs`).
+data stays within its Brotli budget` and `each category needs both prebuilt files within the served size ceiling` (`tools/tests/check-web-build.test.mjs`).
 - Lexicon terms use stable hash buckets within each language, numbered from zero in
   `search/lexicon.<lang>.<n>.json`. `lexicon-shards.json` records each language's bucket
   count. Generation starts with one bucket and doubles the count until every file is
@@ -955,11 +956,14 @@ data stays within its Brotli budget` (`tools/tests/check-web-build.test.mjs`).
   `CLI search reads only numbered lexicon shards needed by its query`,
   `Thai gallery search loads only the required numbered shard` (Chromium E2E).
 - **Template library** is the sum of its categories and has no budget of its own: browsing it
-  fetches the 31 category catalogues, and a search in it the 31 category search files,
-  in parallel, only when the reader chooses All or searches from Home (never on Home's
+  fetches the 32 category catalogues, and a search in it the 32 category index files
+  (`search/<category>.idx`, the words counted at build time; the search text only as a
+  fallback), in parallel, only when the reader chooses All or searches from Home (never on Home's
   load or when the search box takes focus); a category file already fetched for a
   category view is reused, and the template service worker keeps each one for offline
-  use. With 7,214 templates (2026-10-21) browsing All fetches 935.8 KiB Brotli
+  use. Numbers below are of the search text, which a search fetched until 2026-11-29; the
+  index files, which a search fetches now, are in editors/design.md, Templates › search
+  index › Prebuilt, and their budget is below. With 7,214 templates (2026-10-21) browsing All fetches 935.8 KiB Brotli
   (1,209.7 KiB gzip) of catalogue, and its first search 2,104.7 KiB Brotli (2,835.3 KiB
   gzip) of search data plus the lexicon shards of the query (69–101 KiB each; none for
   an English word under the English interface, 352.9 KiB for a Chinese one): 3.0 to
@@ -973,9 +977,21 @@ data stays within its Brotli budget` (`tools/tests/check-web-build.test.mjs`).
   search within about 1 s on an idle machine, a first CJK search at most about 1.5 times a
   first Latin one (editors.md, Templates › search index; compare CPU time or alternated
   runs, since wall-clock time on a loaded machine says little). Search
-  data costs about 300 bytes Brotli per template. Acceptance: `Home search finds posters
-across categories`, which checks that an All search fetches each category's own files and
-  no combined file (`e2e/web/catalog-split.spec.ts`).
+  data costs about 300 bytes Brotli per template. Both template-site build modes generate the
+  64 index files in 10–20 s of one core from the catalogue and search text. Dev checkouts and
+  the CLI search the text. The prebuilt index (design.md, Templates ›
+  search index › Prebuilt) costs about 246 bytes gzip per template in `.idx` (12,258
+  templates, 32 categories: 3,016,713 bytes, Presentation the largest with 673,719) and
+  181 in `.cjk` (2,215,572 bytes, fetched only by a query with CJK); a category's `.idx` and
+  `.cjk` each stay under 1,024 KiB (`tools/check-web-build.mjs` fails over it, as it did for the
+  search text). A first search in All is bounded by CPU time, not by bytes: first results
+  within 1.5 s and all of them within 3 s on a mid-range laptop (owner, 2026-11-26;
+  `node tools/measure-template-search.mjs <preview URL> --runs 3`, also with
+  `--cpu-throttle 4`, on an idle machine and the final build). `node --import tsx
+tools/bench-template-search.mjs` compares two builds in a Node process by CPU time
+  (2026-11-29, load 15–17: "birthday" in All 10.1 s → 3.3 s, the Chinese word for birthday 9.3 s → 3.5 s).
+  Acceptance: `a search in All
+fetches each category's own index file and no combined file` (`e2e/web/catalog-split.spec.ts`).
 - Search data never repeats what the catalogue already holds: a translated tag equal to
   one of the template's own tags (ignoring case) is left out, since search puts both in
   the same field (2026-10-21: 12,071 tags, 1,831.1 KiB → 1,799.5 KiB of merged search

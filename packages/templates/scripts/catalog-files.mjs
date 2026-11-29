@@ -9,8 +9,8 @@ import { decodeSummary, encodeShelf, encodeSummary } from './summary-core.mjs'
 import { readStyleWords } from './style-names.mjs'
 
 /**
- * docs/spec/quality.md (Budgets): Brotli (quality 11) ceilings, in bytes, of the files the
- * browser fetches, each file alone and counted per category; no ceiling covers every
+ * docs/spec/quality.md (Budgets): ceilings in bytes (gzip files as served, JSON at Brotli 11). The
+ * browser fetches each file separately and counts it per category. No ceiling covers every
  * category (All templates is their sum). `summary` is `index.json` and `shelf.json`
  * together.
  */
@@ -23,7 +23,7 @@ export const CATALOGUE_BUDGETS = {
 
 /**
  * The ceiling of one file below the template files by its path (`catalog/<category>.json`
- * and its names files, `search/<category>.json`, the per-language `search/lexicon.<lang>.<n>.json`,
+ * and its names files, `search/<category>.json|idx|cjk`, the per-language `search/lexicon.<lang>.<n>.json`,
  * `search/looks.<lang>.json` and `search/uses.<lang>.json`), or undefined for any other file.
  * @param {string} path
  * @returns {number | undefined}
@@ -32,7 +32,7 @@ export function categoryFileBudget(path) {
   if (/^catalog\/[a-z-]+(\.[a-zA-Z-]+)?\.json$/.test(path)) return CATALOGUE_BUDGETS.catalogue
   if (/^search\/(lexicon\.[a-zA-Z-]+\.\d+|(?:looks|uses)\.[a-zA-Z-]+)\.json$/.test(path))
     return CATALOGUE_BUDGETS.shard
-  if (/^search\/[a-z-]+\.json$/.test(path)) return CATALOGUE_BUDGETS.search
+  if (/^search\/[a-z-]+\.(json|idx|cjk)$/.test(path)) return CATALOGUE_BUDGETS.search
   return undefined
 }
 
@@ -130,7 +130,8 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
   // the words of the styles (template-semantics.md, Styles and looks), once per category
   const words = readStyleWords()
   const usedWords = {}
-  for (const category of new Set(metas.map((m) => m.category))) {
+  const categories = new Set(metas.map((m) => m.category))
+  for (const category of categories) {
     const index = metas.filter((m) => m.category === category)
     write(`catalog/${category}.json`, index)
     for (const [lang, table] of Object.entries(names ?? {})) {

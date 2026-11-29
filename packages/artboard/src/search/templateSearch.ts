@@ -10,6 +10,7 @@ import {
   CJK_CODED_RE,
   FIELDS,
   Stager,
+  styleWords,
   codeCjk,
   indexTokens,
   toIndexed,
@@ -21,17 +22,10 @@ import {
   type StagedWords,
 } from './stage'
 import { Joined, type Occurrences, type TermData } from './joined'
-import {
-  REQUEST_TEMPLATES,
-  settle,
-  stageInWorkers,
-  type StageOffThread,
-  type StagePool,
-} from './stage-pool'
+import { decodeWords, decodeCjk, idsFingerprint } from './staged-file.mjs'
 export { foldDiacritics } from './lexicon-shards.mjs'
 export { indexTokens, isCodedCjk, tokenize, wordLength } from './stage'
 export type { SearchResources } from './stage'
-export type { StageOffThread } from './stage-pool'
 
 /**
  * One search engine for everywhere templates are searched (web gallery and the
@@ -251,10 +245,10 @@ function memoizeTerms(mini: MiniSearch<IndexedTemplate>): () => void {
  * (`arriving`). MiniSearch adds each occurrence of a word on its own: a walk down the
  * radix tree and three map updates, 3.2 million times for the catalogue, with a set of
  * each field's words to count them. Here the documents' words are staged (`Stager`,
- * stage.ts: each word's occurrences in a plain list), on the main thread or in Web
- * Workers, a part of the scope each, and joined as the parts come (`Joined`, joined.ts);
- * the words go into the tree only once all documents are in (`fill`), in the order they
- * first occur in the scope, which gives the tree the same shape. A word's data is built from
+ * stage-core.mjs) into posting lists at build time or from the text fallback.
+ * `Joined` collects the lists as each category arrives. Once all documents are in,
+ * `fill` inserts the words by first document in the scope, then by key order in its
+ * category. A word's data is built from
  * its parts' lists when a search first looks it up, with its fields and documents in
  * MiniSearch's order: a search reads a handful of words, never most of the 2.9 million
  * (word, field, document) entries.
@@ -272,7 +266,7 @@ function quickIndex(mini: MiniSearch<IndexedTemplate>, joined: Joined, cjkBeside
   /** a coded CJK word's number, if it has one or two characters */
   const cjkKey = (term: string) => {
     if (term.length !== CJK_CODE_LENGTH && term.length !== 2 * CJK_CODE_LENGTH) return -1
-    const codes = []
+    const codes: number[] = []
     for (let i = 0; i < term.length; i += CJK_CODE_LENGTH) {
       let offset = 0
       for (let k = 0; k < CJK_CODE_LENGTH; k++) offset = offset * 32 + term.charCodeAt(i + k) - 0x80
@@ -296,7 +290,7 @@ function quickIndex(mini: MiniSearch<IndexedTemplate>, joined: Joined, cjkBeside
   return {
     /**
      * Adds the scope's documents (`ids`, numbered from 0) with their field lengths, then
-     * the words joined so far in the order they first occur; a step between yields (`inSlices`).
+     * the words in `Joined.ordered` order, yielding between batches (`inSlices`).
      */
     *fill(ids: string[]): Generator<void, void> {
       const lengths = joined.lengths.slice()
@@ -360,23 +354,6 @@ function quickIndex(mini: MiniSearch<IndexedTemplate>, joined: Joined, cjkBeside
 
 /** the index for a query: with the CJK words when the query has CJK */
 type Indexes = (cjk: boolean) => MiniSearch<IndexedTemplate>
-
-/** profession and literary styles name a subject ("Bakery", "Haiku"), never a condition */
-const SUBJECT_STYLE = /^(prof|lit)-/
-
-/**
- * The lowercased English names of the styles and looks the templates have (their `s`,
- * named in the order of their `styles` then `looks`), less the subject styles.
- */
-function styleWords(metas: TemplateMeta[], resources?: SearchResources): Set<string> {
-  const out = new Set<string>()
-  for (const m of metas) {
-    const ids = [...(m.styles ?? []), ...(m.looks ?? [])]
-    for (const [i, name] of (resources?.extras?.[m.id]?.s ?? []).entries())
-      if (!SUBJECT_STYLE.test(ids[i] ?? '')) out.add(name.toLowerCase())
-  }
-  return out
-}
 
 function searcher(
   index: Indexes,
@@ -516,298 +493,253 @@ function atOnce<T>(steps: Generator<void, T>): T {
   }
 }
 
-/** A part of a scope's search data, in or still loading: a category's (`getCatalogSearch`). */
+/** A category's data, with its text available on demand if a prebuilt file fails. */
 export interface SearchSource {
-  /** the category whose templates it covers; every template when left out */
+  /** The category this source covers. Omit it for a source covering the whole scope. */
   category?: string
   resources: SearchResources | Promise<SearchResources>
+  text?: () => Promise<SearchResources>
+}
+
+interface SearchPart {
+  numbers: number[]
+  resources?: SearchResources
+  loadText?: SearchSource['text']
+  fileNumbers?: number[]
+  cjkFile?: () => Promise<Uint8Array>
+  docs: IndexedTemplate[]
+  words?: Generator<void, void>
+  cjk?: Generator<void, void>
+  cjkIn?: boolean
+  loadingCjk?: Promise<void>
+}
+
+/** A file's postings use category-local document numbers. */
+function renumber<T extends StagedWords | StagedCjk>(
+  part: T & { docs: number },
+  numbers: number[],
+): T {
+  if (part.docs !== numbers.length) throw new Error('Template search document count changed')
+  for (let i = 0; i < part.postings.length; i += 3) part.postings[i] = numbers[part.postings[i]!]!
+  if (numbers.some((n, i) => i > 0 && n < numbers[i - 1]!)) {
+    // Each word's documents now follow the ranked summary. Keep its fields in order.
+    const { postings, offsets } = part
+    for (let k = 0; k + 1 < offsets.length; k++) {
+      const start = offsets[k]!,
+        end = offsets[k + 1]!
+      let i = start + 3
+      while (i < end && postings[i]! >= postings[i - 3]!) i += 3
+      if (i >= end) continue
+      const before = postings.slice(start, end)
+      const order = Int32Array.from({ length: before.length / 3 }, (_, j) => j * 3)
+      order.sort((a, b) => before[a]! - before[b]!)
+      let at = start
+      for (const j of order) {
+        postings[at++] = before[j]!
+        postings[at++] = before[j + 1]!
+        postings[at++] = before[j + 2]!
+      }
+    }
+  }
+  return part
 }
 
 /**
- * Same engine, indexed when a query needs it, from search data that may still be loading,
- * a source (category) at a time. As a source comes in, its templates are staged, in Web
- * Workers (`stageInWorkers`, at most `REQUEST_TEMPLATES` a request) or on the main thread
- * in slices of time that yield to the event loop, since indexing the multilingual
- * catalogue takes a second or more, which would freeze typing; the parts are joined as
- * they come (`Joined`), and once every part is in, the index is filled in slices
- * (`quickIndex`). The index starts without the CJK words (half of the catalogue's): the
- * workers stage them for the first query with CJK or once the full index is in, the main
- * thread only for a query with CJK; they are joined for the first query with CJK, and the
- * index then answers every query. `prepare` resolves once the index answers its query; `search`
- * without `prepare` indexes synchronously, which needs every source in. `loaded` settles
- * once every source is in, or one failed.
+ * Joins each source's prebuilt words as they arrive, mapping its postings to the scope's
+ * document order. A missing or unusable file is staged from that source's text in slices.
+ * `loaded` settles when every source's word data has arrived or one has failed.
+ * `prepare(query)` fills the tree and waits for the words the query needs. Only a CJK
+ * query needs the separate CJK postings, so other queries skip their download and join.
+ * A search without `prepare` finishes indexing synchronously. All sources must already
+ * be in, and a CJK query that needs a file must have prepared it first.
  */
 function arriving(
   metas: TemplateMeta[],
   given: SearchSource[],
   multilingual: boolean,
-  offThread: StageOffThread,
 ): TemplateSearch & { loaded: Promise<void> } {
-  const ids = metas.map((meta) => meta.id)
-  const of = (category?: string) =>
-    metas.flatMap((meta, i) => (category === undefined || meta.category === category ? [i] : []))
-  const sources = given.map(({ category, resources }) => ({ numbers: of(category), resources }))
-  // the templates of a category no source names have no search data
-  const named = new Set(given.map(({ category }) => category))
-  if (!named.has(undefined)) {
-    const rest = metas.flatMap((meta, i) => (named.has(meta.category) ? [] : [i]))
-    if (rest.length || !sources.length) sources.push({ numbers: rest, resources: {} })
-  }
-  /** each source's search data, once it is in */
-  const came = sources.map(({ resources }) =>
-    resources instanceof Promise ? undefined : resources,
-  )
-  sources.forEach(({ resources }, s) => {
-    if (resources instanceof Promise)
-      void resources.then(
-        (value) => (came[s] = value),
-        () => undefined,
-      )
-  })
-  /** whether a source's templates have gone to be staged */
-  const queued = sources.map(() => false)
-  interface Part {
-    numbers: number[]
-    resources: SearchResources
-    docs: IndexedTemplate[]
-    words?: boolean
-    cjk?: boolean
-    /** asks its worker for its CJK words */
-    askCjk?: () => void
-  }
-  const parts: Part[] = []
-  const text = (part: Part, i: number) => {
-    const meta = metas[part.numbers[i]!]!
-    return (part.docs[i] ??= toIndexed(
-      meta,
-      part.resources.extras?.[meta.id],
-      part.resources.styleWords,
-    ))
-  }
+  const ids = metas.map((m) => m.id)
   const joined = new Joined(metas.length)
-  /** the CJK words staged without the multilingual data, for `addCjkTerms` */
-  const cjkTerms: StagedCjk[] = []
   const styles = new Set<string>()
-  const words = settle<void>()
-  const cjkWords = settle<void>()
-  const loaded = Promise.all(sources.map(({ resources }) => resources)).then(() => undefined)
-  void loaded.catch(() => undefined)
-  let pool: StagePool | null = null
-  let started = false
-  let final:
-    | {
-        mini: MiniSearch<IndexedTemplate>
-        quick: ReturnType<typeof quickIndex>
-        forget: () => void
-      }
-    | undefined
-  let filling: { steps: Generator<void, void>; done: () => void } | undefined
-  let cjkWanted = false
-  let cjkJoining = false
-  let cjkIn = false
-  /** the parts the main thread stages */
-  const onMain: Part[] = []
-
-  const newIndex = () => {
-    const mini = createIndex(multilingual ? {} : undefined, false)
-    return { mini, quick: quickIndex(mini, joined, multilingual) }
+  const parts: SearchPart[] = []
+  const sources = given.map((source) => ({
+    ...source,
+    numbers: metas.flatMap((m, i) =>
+      source.category === undefined || m.category === source.category ? [i] : [],
+    ),
+  }))
+  const named = new Set(given.map((s) => s.category))
+  if (!named.has(undefined)) {
+    const numbers = metas.flatMap((m, i) => (named.has(m.category) ? [] : [i]))
+    if (numbers.length) sources.push({ numbers, resources: {} })
   }
-  const allQueued = () => queued.every(Boolean)
-  /** the CJK words are in the full index */
-  const cjkInNow = () => {
-    if (cjkIn) return
-    cjkIn = true
-    for (const staged of cjkTerms.splice(0)) final!.quick.addCjkTerms(staged)
-    // a CJK word looked up before was not indexed yet
-    final!.forget()
-    // every part staged: its text is no longer needed
-    for (const part of parts) part.docs = []
-    cjkWords.resolve()
-  }
-  /** for a query with CJK, once every part's CJK words are staged: joined, in slices */
-  const cjkDone = () => {
-    if (!final || cjkIn || cjkJoining || !cjkWanted) return
-    if (!allQueued() || parts.some((part) => !part.cjk)) return
-    if (!multilingual) return cjkInNow()
-    cjkJoining = true
-    void inSlices(joined.joinCjk()).then(cjkInNow)
-  }
-  /** the full index, once every part's words are joined; `sliced` unless a search waits */
-  const finish = (sliced: boolean) => {
-    if (final || !allQueued() || parts.some((part) => !part.words)) return
-    if (!filling) {
-      const { mini, quick } = newIndex()
-      filling = {
-        steps: quick.fill(ids),
-        done: () => {
-          if (final) return
-          const forget = memoizeTerms(mini)
-          quick.lookUp()
-          final = { mini, quick, forget }
-          words.resolve()
-          askCjk()
-          cjkDone()
-        },
-      }
-      if (sliced) void inSlices(filling.steps).then(filling.done)
-    }
-    if (!sliced) {
-      atOnce(filling.steps)
-      filling.done()
-    }
-  }
-  const joinWords = (part: Part, staged: StagedWords, sliced: boolean) => {
-    if (part.words) return
-    part.words = true
-    joined.addWords(staged, part.numbers)
-    finish(sliced)
-  }
-  const joinCjk = (part: Part, staged: StagedCjk) => {
-    if (part.cjk) return
-    part.cjk = true
-    if (multilingual) joined.addCjk(staged)
-    else cjkTerms.push(staged)
-    cjkDone()
-  }
-  function* stageWords(part: Part): Generator<void, StagedWords> {
-    const stager = new Stager()
-    for (let i = 0; i < part.numbers.length; i++) {
-      stager.add(text(part, i), part.numbers[i]!)
-      yield
-    }
-    return stager.packWords()
-  }
-  function* stageCjk(part: Part): Generator<void, StagedCjk> {
-    const stager = new Stager()
-    for (let i = 0; i < part.numbers.length; i++) {
-      stager.cjk(text(part, i), part.numbers[i]!)
-      yield
-    }
-    return stager.packCjk()
-  }
-  /** the workers stage the CJK words: for a query with CJK, or once the full index is in */
-  const askCjk = () => {
-    for (const part of parts) {
-      const ask = part.askCjk
-      part.askCjk = undefined
-      ask?.()
-    }
-  }
-  /** the main thread's parts, their words first, their CJK words once a query has CJK */
-  let pumping = false
-  const pump = async () => {
-    if (pumping) return
-    pumping = true
-    try {
-      for (;;) {
-        const part =
-          onMain.find((each) => !each.words) ??
-          (cjkWanted ? onMain.find((each) => !each.cjk) : undefined)
-        if (!part) return
-        if (!part.words) joinWords(part, await inSlices(stageWords(part)), true)
-        else joinCjk(part, await inSlices(stageCjk(part)))
-      }
-    } finally {
-      pumping = false
-    }
-  }
-  const toMain = (part: Part) => {
-    if (!onMain.includes(part)) onMain.push(part)
-    void pump()
-  }
-  /** a source's search data is in: its templates go to be staged, a request at a time */
-  const arrive = (s: number, resources: SearchResources) => {
-    if (queued[s]) return
-    queued[s] = true
-    came[s] = resources
-    const { numbers } = sources[s]!
+  function setText(part: SearchPart, resources: SearchResources) {
+    part.resources = resources
     for (const name of styleWords(
-      numbers.map((i) => metas[i]!),
+      part.numbers.map((i) => metas[i]!),
       resources,
     ))
       styles.add(name)
-    const pieces = pool ? Math.ceil(numbers.length / REQUEST_TEMPLATES) : 1
-    const size = Math.ceil(numbers.length / pieces)
-    for (let at = 0; at < numbers.length; at += size) {
-      const part: Part = { numbers: numbers.slice(at, at + size), resources, docs: [] }
-      parts.push(part)
-      if (!pool) {
-        onMain.push(part)
-        continue
+  }
+  function fallback(part: SearchPart, resources: SearchResources, error: unknown) {
+    if (resources.extras || resources.styleWords) return setText(part, resources)
+    if (!part.loadText) throw error
+    return part
+      .loadText()
+      .then((text) => setText(part, { ...resources, ...text, staged: undefined }))
+  }
+  function arrive(part: SearchPart, resources: SearchResources) {
+    if (!resources.staged) return setText(part, resources)
+    try {
+      const words = decodeWords(resources.staged.index)
+      const scopeIds = part.numbers.map((i) => ids[i]!)
+      const fileIds = resources.staged.fileIds ?? scopeIds
+      if (fileIds.length !== scopeIds.length || words.ids !== idsFingerprint(fileIds))
+        throw new Error('Template search ids changed')
+      let numbers = part.numbers
+      if (fileIds !== scopeIds) {
+        const scope = new Map(scopeIds.map((id, i) => [id, part.numbers[i]!]))
+        numbers = fileIds.map((id) => {
+          const n = scope.get(id)
+          if (n === undefined) throw new Error('Template search ids changed')
+          return n
+        })
       }
-      const docs = part.numbers.map((_, i) => text(part, i))
-      const reply = pool.stage({ docs, numbers: part.numbers })
-      reply.words.then(
-        (staged) => joinWords(part, staged, true),
-        () => toMain(part),
-      )
-      part.askCjk = () =>
-        void reply.cjk().then(
-          (staged) => joinCjk(part, staged),
-          () => toMain(part),
-        )
+      joined.addWords(renumber(words, numbers), numbers)
+      part.fileNumbers = numbers
+      for (const name of words.styles) styles.add(name)
+      part.resources = resources
+      part.cjkFile = resources.staged.cjk
+    } catch (error) {
+      return fallback(part, resources, error)
     }
-    if (cjkWanted || final) askCjk()
-    if (allQueued()) pool?.close()
-    // a search without `prepare` stages at once (`index`)
-    if (started) void pump()
-    finish(true)
-    cjkDone()
   }
-  const failed = (error: unknown) => {
-    words.reject(error)
-    cjkWords.reject(error)
+  const arrivals = sources.map(({ numbers, resources, text }) => {
+    const part: SearchPart = { numbers, docs: [], loadText: text }
+    parts.push(part)
+    return resources instanceof Promise
+      ? resources.then((r) => arrive(part, r))
+      : arrive(part, resources)
+  })
+  const loaded = Promise.all(arrivals).then(() => undefined)
+  void loaded.catch(() => undefined)
+
+  const mini = createIndex(multilingual ? {} : undefined, false)
+  const quick = quickIndex(mini, joined, multilingual)
+  let forget: (() => void) | undefined
+  let cjkIn = false
+  const treeCjk: StagedCjk[] = []
+  function joinCjk(part: SearchPart, staged: StagedCjk) {
+    if (multilingual) joined.addCjk(staged)
+    else treeCjk.push(staged)
+    part.cjkIn = true
+    part.docs = []
   }
-  const start = () => {
-    if (started) return
-    started = true
-    pool = multilingual ? offThread(metas.length) : null
-    sources.forEach(({ resources }, s) => {
-      if (resources instanceof Promise) resources.then((value) => arrive(s, value), failed)
-      else arrive(s, resources)
-    })
+  /** Text fallback, one document per step. Synchronous callers can finish the same generator. */
+  function* stage(part: SearchPart, cjk: boolean): Generator<void, void> {
+    const resources = part.resources
+    if (!resources) throw new Error('The search data is still loading.')
+    const stager = new Stager()
+    for (let i = 0; i < part.numbers.length; i++) {
+      const n = part.numbers[i]!
+      const m = metas[n]!
+      const doc = (part.docs[i] ??= toIndexed(m, resources.extras?.[m.id], resources.styleWords))
+      if (cjk) stager.cjk(doc, n)
+      else stager.add(doc, n)
+      yield
+    }
+    if (cjk) joinCjk(part, stager.packCjk())
+    else joined.addWords(stager.packWords(), part.numbers)
   }
-  /** the index for a query, built at once if need be */
+  const wordSteps = (part: SearchPart) => (part.words ??= stage(part, false))
+  const cjkSteps = (part: SearchPart) => (part.cjk ??= stage(part, true))
+  // Keep only one text stager's postings live across slices.
+  let staging = Promise.resolve()
+  function pump(steps: Generator<void, void>) {
+    const ready = staging.then(() => inSlices(steps))
+    staging = ready.catch(() => undefined)
+    return ready
+  }
+  function* fill() {
+    yield* quick.fill(ids)
+    forget = memoizeTerms(mini)
+    quick.lookUp()
+  }
+  const filling = fill()
+  function* finishCjk() {
+    yield* joined.joinCjk()
+    for (const staged of treeCjk.splice(0)) quick.addCjkTerms(staged)
+    forget!()
+    cjkIn = true
+  }
+  const joining = finishCjk()
+  async function prepareCjk(part: SearchPart) {
+    if (part.cjkIn) return
+    if (part.fileNumbers) {
+      try {
+        if (!part.cjkFile) throw new Error('Missing template CJK index')
+        const file = decodeCjk(await part.cjkFile())
+        joinCjk(part, renumber(file, part.fileNumbers))
+        return
+      } catch (error) {
+        await fallback(part, part.resources!, error)
+      }
+    }
+    await pump(cjkSteps(part))
+  }
+  let wordsReady: Promise<void> | undefined
+  const prepare = async (query: string) => {
+    wordsReady ??= Promise.all(
+      parts.map(async (part, i) => {
+        await arrivals[i]
+        if (!part.fileNumbers) await pump(wordSteps(part))
+      }),
+    ).then(() => inSlices(filling))
+    if (!CJK_RE.test(query) || cjkIn) return wordsReady
+    await Promise.all([
+      wordsReady,
+      ...parts.map(async (part, i) => {
+        await arrivals[i]
+        part.loadingCjk ??= prepareCjk(part).catch((error) => {
+          part.loadingCjk = undefined
+          throw error
+        })
+        await part.loadingCjk
+      }),
+    ])
+    await inSlices(joining)
+  }
   const index: Indexes = (cjk) => {
-    if (!final) {
-      sources.forEach((_, s) => {
-        if (!came[s]) throw new Error('The search data is still loading.')
-        arrive(s, came[s])
-      })
-      for (const part of parts) if (!part.words) joinWords(part, atOnce(stageWords(part)), false)
-      finish(false)
+    if (!forget) {
+      for (const part of parts) {
+        if (!part.resources) throw new Error('The search data is still loading.')
+        if (!part.fileNumbers) atOnce(wordSteps(part))
+      }
+      atOnce(filling)
     }
     if (cjk && !cjkIn) {
-      cjkWanted = true
-      for (const part of parts) if (!part.cjk) joinCjk(part, atOnce(stageCjk(part)))
-      if (multilingual) atOnce(joined.joinCjk())
-      cjkInNow()
+      for (const part of parts) {
+        if (part.cjkIn) continue
+        if (part.fileNumbers && !part.resources?.extras)
+          throw new Error('Prepare the CJK search data first.')
+        atOnce(cjkSteps(part))
+      }
+      atOnce(joining)
     }
-    return final!.mini
-  }
-  const prepare = async (query: string) => {
-    start()
-    if (CJK_RE.test(query) && !cjkWanted) {
-      cjkWanted = true
-      askCjk()
-      void pump()
-      cjkDone()
-    }
-    await words.promise
-    if (CJK_RE.test(query)) await cjkWords.promise
+    return mini
   }
   // the query expansion of the search data in so far, in the sources' order, with the lexicons added since
   const extensions: Lexicon[] = []
   const tables = new Set<object>()
   let current: { engine: TemplateSearch; tables: number } | undefined
   const engine = () => {
-    for (const resources of came)
+    for (const { resources } of parts)
       for (const table of [resources?.lexicon, resources?.categoryTerms])
         if (table) tables.add(table)
     if (current?.tables !== tables.size) {
       const merged: SearchResources = { lexicon: {}, categoryTerms: {} }
       const copied = new Set<object>()
-      for (const resources of came)
+      for (const { resources } of parts)
         for (const key of ['lexicon', 'categoryTerms'] as const) {
           const table = resources?.[key]
           if (table && !copied.has(table)) Object.assign(merged[key]!, table)
@@ -832,25 +764,19 @@ function arriving(
 }
 
 /**
- * Same engine, indexed when a query needs it (`arriving`): a first search stages the
- * catalogue's words in Web Workers, or on the main thread in slices, never freezing typing.
+ * Same engine, built when a query needs it, with text staged in slices.
  */
 export function lazyTemplateSearch(
   metas: TemplateMeta[],
   resources?: SearchResources,
-  offThread: StageOffThread = stageInWorkers,
 ): TemplateSearch {
-  return arriving(metas, [{ resources: resources ?? {} }], !!resources, offThread)
+  return arriving(metas, [{ resources: resources ?? {} }], !!resources)
 }
 
-/**
- * Same engine, from search data still loading a category at a time (`arriving`): each
- * category is staged as soon as its data is in.
- */
+/** A multilingual search over sources that can still be loading when the query starts. */
 export function arrivingTemplateSearch(
   metas: TemplateMeta[],
   sources: SearchSource[],
-  offThread: StageOffThread = stageInWorkers,
 ): TemplateSearch & { loaded: Promise<void> } {
-  return arriving(metas, sources, true, offThread)
+  return arriving(metas, sources, true)
 }

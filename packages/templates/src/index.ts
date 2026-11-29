@@ -72,8 +72,8 @@ export const FEATURED = featured as {
   more: string[]
 }
 
-/** Download template JSON while bytes arrive; abort and release a stalled request. */
-async function downloadJson<T>(url: URL, label: string): Promise<T> {
+/** Download while bytes arrive. A stalled header or body aborts and releases the reader. */
+async function download(url: URL, label: string, chunk: (bytes: Uint8Array<ArrayBuffer>) => void) {
   const controller = new AbortController()
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
   let timer: ReturnType<typeof setTimeout>
@@ -92,29 +92,42 @@ async function downloadJson<T>(url: URL, label: string): Promise<T> {
     }
     restart()
   })
-  const download = async () => {
+  const read = async () => {
     const response = await fetch(url, { signal: controller.signal })
     if (!response.ok) throw new Error(`${label}: HTTP ${response.status}`)
-    reader = response.body!.getReader()
-    const decoder = new TextDecoder()
-    let text = ''
+    const body = response.body!.getReader()
+    reader = body
     try {
       for (;;) {
-        const { value, done } = await reader.read()
+        const { value, done } = await body.read()
         if (done) break
         if (value.byteLength) restart()
-        text += decoder.decode(value, { stream: true })
+        chunk(value)
       }
-      return JSON.parse(text + decoder.decode()) as T
     } finally {
-      reader.releaseLock()
+      body.releaseLock()
     }
   }
   try {
-    return await Promise.race([download(), stalled])
+    await Promise.race([read(), stalled])
   } finally {
     clearTimeout(timer!)
   }
+}
+
+async function downloadJson<T>(url: URL, label: string): Promise<T> {
+  const decoder = new TextDecoder()
+  let text = ''
+  await download(url, label, (bytes) => {
+    text += decoder.decode(bytes, { stream: true })
+  })
+  return JSON.parse(text + decoder.decode()) as T
+}
+
+async function downloadBytes(url: URL, label: string): Promise<Blob> {
+  const chunks: BlobPart[] = []
+  await download(url, label, (bytes) => chunks.push(bytes))
+  return new Blob(chunks)
 }
 
 /**
@@ -266,6 +279,43 @@ export function loadSearchResources(category: string): Promise<SearchResources> 
   return pending
 }
 
+async function indexFile(path: string) {
+  const bytes = await downloadBytes(new URL(path, filesBase()), path)
+  const inflated = bytes.stream().pipeThrough(new DecompressionStream('gzip'))
+  return new Uint8Array(await new Response(inflated).arrayBuffer())
+}
+
+async function categoryIndex(category: string) {
+  const [index, { CATEGORY_SYNONYMS }] = await Promise.all([
+    indexFile(`search/${category}.idx`),
+    import('./category-synonyms'),
+  ])
+  let cjk: Promise<Uint8Array<ArrayBuffer>> | undefined
+  return {
+    index,
+    cjk: () =>
+      (cjk ??= indexFile(`search/${category}.cjk`).catch((error) => {
+        cjk = undefined
+        throw error
+      })),
+    categoryTerms: CATEGORY_SYNONYMS,
+    fileIds: TEMPLATE_INDEX.filter((m) => m.category === category).map((m) => m.id),
+  }
+}
+
+const indexes = new Map<string, ReturnType<typeof categoryIndex>>()
+
+export function loadSearchIndex(category: string) {
+  if (!import.meta.env.GLADOFFICE_TEMPLATES_URL) return Promise.resolve(undefined)
+  let pending = indexes.get(category)
+  if (!pending) {
+    pending = categoryIndex(category)
+    indexes.set(category, pending)
+    void pending.catch(() => indexes.delete(category))
+  }
+  return pending
+}
+
 const lookNames = new Map<string, Promise<Record<string, string>>>()
 
 /** look id → name in one language's file (`search/looks.<lang>.json`), or nothing. */
@@ -355,6 +405,7 @@ export const templateLibrary: TemplateLibrary = {
   }),
   categoryLabel,
   loadSearchResources,
+  loadSearchIndex: import.meta.env.GLADOFFICE_TEMPLATES_URL ? loadSearchIndex : undefined,
   loadLookNames,
   loadUseNames,
   loadNames,

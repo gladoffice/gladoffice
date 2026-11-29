@@ -10,53 +10,11 @@ import {
   indexTokens,
   lazyTemplateSearch,
   tokenize,
-  type StageOffThread,
+  type SearchResources,
 } from './templateSearch'
-import {
-  FIELDS,
-  Stager,
-  stageMessage,
-  type StageReply,
-  type StageRequest,
-  type StagedCjk,
-  type StagedWords,
-} from './stage'
-
-/** a request's two answers as a staging worker gives them, through copies as messages make them */
-const stagedAsWorkers = (request: StageRequest) => {
-  const kept = new Map<number, StageRequest>()
-  const got: Partial<Record<'words' | 'cjk', unknown>> = {}
-  const reply = (answer: StageReply) => Object.assign(got, structuredClone(answer))
-  stageMessage(kept, structuredClone({ id: 0, request }), reply)
-  stageMessage(kept, { id: 0 }, reply)
-  return { words: got.words as StagedWords, cjk: got.cjk as StagedCjk }
-}
-
-/**
- * `stageInWorkers` on this thread: each request through copies as messages make them, its
- * two answers as `answer` gives them (staged by default), the requests kept in `requests`
- */
-const onThisThread =
-  (
-    requests: StageRequest[] = [],
-    answer: (
-      words: StagedWords,
-      cjk: StagedCjk,
-    ) => {
-      words: Promise<StagedWords>
-      cjk: Promise<StagedCjk>
-    } = (words, cjk) => ({ words: Promise.resolve(words), cjk: Promise.resolve(cjk) }),
-  ): StageOffThread =>
-  () => ({
-    stage(request) {
-      requests.push(request)
-      const staged = stagedAsWorkers(request)
-      const { words, cjk } = answer(staged.words, staged.cjk)
-      void cjk.catch(() => undefined)
-      return { words, cjk: () => cjk }
-    },
-    close() {},
-  })
+import { Stager, styleWords, toIndexed } from './stage'
+import { encodeStaged, idsFingerprint } from './staged-file.mjs'
+import type { TemplateMeta } from '../types'
 
 /** a promise and its resolve */
 const held = <T>() => {
@@ -359,46 +317,6 @@ describe('lazyTemplateSearch', () => {
       expect(lazy.search('港口')).toEqual(full.search('港口'))
       expect(lazy.search('harbour')).toEqual(full.search('harbour'))
     })
-
-    // docs/spec/editors/design.md, Templates › search index: staged in Web Workers
-    it('workers stage the words, in parts, and the index answers like the full one', async () => {
-      const stage = vi.spyOn(Stager.prototype, 'add')
-      const requests: StageRequest[] = []
-      const lazy = lazyTemplateSearch(metas, resources, onThisThread(requests))
-      for (const q of [...queries, 'ライト']) {
-        await lazy.prepare(q)
-        expect(lazy.search(q), q).toEqual(full.search(q))
-        expect(lazy.unknownWords(q), q).toEqual(full.unknownWords(q))
-      }
-      // each document staged once, in its request, and never again by the index itself
-      expect(requests).toHaveLength(1)
-      expect(stage).toHaveBeenCalledTimes(4)
-      stage.mockRestore()
-    })
-
-    it('a worker that fails leaves the index to the main thread', async () => {
-      const failing = onThisThread([], () => ({
-        words: Promise.reject(new Error('no worker')),
-        cjk: Promise.reject(new Error('no worker')),
-      }))
-      const lazy = lazyTemplateSearch(metas, resources, failing)
-      for (const q of ['night', '港口']) {
-        await lazy.prepare(q)
-        expect(lazy.search(q), q).toEqual(full.search(q))
-      }
-    })
-
-    it('the CJK words follow when only the words without CJK came from the workers', async () => {
-      const wordsOnly = onThisThread([], (words) => ({
-        words: Promise.resolve(words),
-        cjk: Promise.reject(new Error('no worker')),
-      }))
-      const lazy = lazyTemplateSearch(metas, resources, wordsOnly)
-      for (const q of ['night', '夜', 'tea 茶']) {
-        await lazy.prepare(q)
-        expect(lazy.search(q), q).toEqual(full.search(q))
-      }
-    })
   })
 
   // docs/spec/editors/design.md, Templates › search index: a category at a time, first results early
@@ -457,58 +375,146 @@ describe('lazyTemplateSearch', () => {
       'ni',
     ]
 
+    function prebuilt(rows: TemplateMeta[], data: SearchResources) {
+      const stager = new Stager()
+      rows.forEach((m, i) => {
+        const text = toIndexed(m, data.extras?.[m.id], data.styleWords)
+        stager.add(text, i)
+        stager.cjk(text, i)
+      })
+      const docs = rows.length
+      return {
+        index: encodeStaged(stager.packWords(), {
+          docs,
+          styles: [...styleWords(rows, data)],
+          ids: idsFingerprint(rows.map((m) => m.id)),
+        }),
+        cjk: vi.fn(async () => encodeStaged(stager.packCjk(), { docs })),
+      }
+    }
+    const rows = metas.filter((m) => m.category === 'flyer')
+    const resources = dataOf('flyer')
+    const text = () => vi.fn(async () => resources)
+    const expected = buildTemplateSearch(rows, resources)
+    const source = (staged: NonNullable<SearchResources['staged']>, fallback = text()) =>
+      arrivingTemplateSearch(rows, [{ resources: { staged, ...shared }, text: fallback }])
+
     it('stages each category as its search data arrives, in any order, and the index answers like the full one', async () => {
-      for (const offThread of [onThisThread(), () => null])
-        for (const order of [
-          [0, 1, 2],
-          [2, 0, 1],
-          [1, 2, 0],
-        ]) {
-          const data = categories.map(() => held<object>())
-          const lazy = arrivingTemplateSearch(
-            metas,
-            categories.map((category, i) => ({ category, resources: data[i]!.promise })),
-            offThread,
-          )
-          const ready = lazy.prepare('night')
-          for (const i of order) {
-            data[i]!.release(dataOf(categories[i]!))
-            await new Promise((resolve) => setTimeout(resolve, 0))
-          }
-          await ready
-          for (const q of queries) {
-            await lazy.prepare(q)
-            expect(lazy.search(q), `${order} ${q}`).toEqual(full.search(q))
-            expect(lazy.unknownWords(q), `${order} ${q}`).toEqual(full.unknownWords(q))
-          }
+      for (const order of [
+        [0, 1, 2],
+        [2, 0, 1],
+        [1, 2, 0],
+      ]) {
+        const data = categories.map(() => held<object>())
+        const lazy = arrivingTemplateSearch(
+          metas,
+          categories.map((category, i) => ({ category, resources: data[i]!.promise })),
+        )
+        const ready = lazy.prepare('night')
+        for (const i of order) {
+          data[i]!.release(dataOf(categories[i]!))
+          await new Promise((resolve) => setTimeout(resolve, 0))
         }
+        await ready
+        for (const q of queries) {
+          await lazy.prepare(q)
+          expect(lazy.search(q), `${order} ${q}`).toEqual(full.search(q))
+          expect(lazy.unknownWords(q), `${order} ${q}`).toEqual(full.unknownWords(q))
+        }
+      }
     })
 
-    it("sends the workers the templates' text, at most 1,000 templates a request", async () => {
-      const many = Array.from({ length: 2800 }, (_, i) => ({
-        id: `t${i}`,
-        name: `Plain ${i}`,
-        category: i % 10 ? 'poster' : 'flyer',
-        tags: ['x'],
-        width: 1,
-        height: 1,
-        palette: [],
-      })) as never as import('../types').TemplateMeta[]
-      const requests: StageRequest[] = []
-      const lazy = arrivingTemplateSearch(
-        many,
-        ['poster', 'flyer'].map((category) => ({ category, resources: Promise.resolve({}) })),
-        onThisThread(requests),
-      )
-      await lazy.prepare('plain')
-      // Poster's 2,520 templates in three equal requests, Flyer's 280 in one
-      expect(requests.map(({ numbers }) => numbers.length)).toEqual([840, 840, 840, 280])
-      for (const { docs, numbers } of requests) {
-        expect(Object.keys(docs[0]!).sort()).toEqual(['id', ...FIELDS].sort())
-        expect(docs.map(({ id }) => id)).toEqual(numbers.map((n) => many[n]!.id))
-        expect(numbers).toEqual([...numbers].sort((a, b) => a - b))
+    it('stages the text fallback one category at a time across slices', async () => {
+      let time = 0
+      const clock = vi.spyOn(performance, 'now').mockImplementation(() => (time += 13))
+      const added = vi.spyOn(Stager.prototype, 'add')
+      try {
+        const search = arrivingTemplateSearch(
+          metas,
+          categories.map((category) => ({ category, resources: dataOf(category) })),
+        )
+        await search.prepare('夜')
+        expect(search.search('夜')).toEqual(full.search('夜'))
+        const staged = added.mock.calls.map(([, n]) => metas[n]!.category)
+        expect(staged.filter((c, i) => c !== staged[i - 1]).sort()).toEqual([...categories].sort())
+      } finally {
+        added.mockRestore()
+        clock.mockRestore()
       }
-      expect(lazy.search('plain 2799')).toEqual(buildTemplateSearch(many, {}).search('plain 2799'))
+    })
+
+    it('joins prebuilt categories, in any order, like the full index', async () => {
+      for (const order of [
+        [0, 1, 2],
+        [2, 0, 1],
+        [1, 2, 0],
+      ]) {
+        const data = categories.map(() => held<object>())
+        const lazy = arrivingTemplateSearch(
+          metas,
+          categories.map((category, i) => ({ category, resources: data[i]!.promise })),
+        )
+        const ready = lazy.prepare('night')
+        for (const i of order) {
+          const category = categories[i]!
+          data[i]!.release({
+            ...shared,
+            staged: prebuilt(
+              metas.filter((m) => m.category === category),
+              dataOf(category),
+            ),
+          })
+          await new Promise((resolve) => setTimeout(resolve, 0))
+        }
+        await ready
+        for (const q of queries) {
+          await lazy.prepare(q)
+          expect(lazy.search(q), `${order} ${q}`).toEqual(full.search(q))
+          expect(lazy.unknownWords(q), `${order} ${q}`).toEqual(full.unknownWords(q))
+        }
+      }
+    })
+
+    it("a category's prebuilt file that does not match its templates is staged from the text", async () => {
+      for (const stale of [[...rows].reverse(), rows.slice(1)]) {
+        const fallback = text()
+        const search = source(prebuilt(stale, resources), fallback)
+        await search.prepare('paint')
+        expect(search.search('paint')).toEqual(expected.search('paint'))
+        expect(fallback).toHaveBeenCalledTimes(1)
+      }
+    })
+
+    it('a damaged prebuilt file is staged from the text', async () => {
+      const fallback = text()
+      const search = source({ index: Uint8Array.of(42) }, fallback)
+      await search.prepare('paint')
+      expect(search.search('paint')).toEqual(expected.search('paint'))
+      expect(fallback).toHaveBeenCalledTimes(1)
+    })
+
+    it('fetches no CJK file for a query without CJK', async () => {
+      const staged = prebuilt(rows, resources)
+      const fallback = text()
+      const search = source(staged, fallback)
+      await search.prepare('paint')
+      expect(search.search('paint')).toEqual(expected.search('paint'))
+      expect(staged.cjk).not.toHaveBeenCalled()
+      await Promise.all([search.prepare('夜'), search.prepare('市')])
+      expect(search.search('夜')).toEqual(expected.search('夜'))
+      expect(staged.cjk).toHaveBeenCalledTimes(1)
+      expect(fallback).not.toHaveBeenCalled()
+    })
+
+    it('a CJK file that fails leaves its CJK words to the text', async () => {
+      const staged = prebuilt(rows, resources)
+      staged.cjk.mockRejectedValueOnce(new Error('offline'))
+      const fallback = text()
+      const search = source(staged, fallback)
+      await search.prepare('夜市')
+      expect(search.search('夜市')).toEqual(expected.search('夜市'))
+      expect(fallback).toHaveBeenCalledTimes(1)
+      expect(search.search('paint')).toEqual(expected.search('paint'))
     })
 
     it("a category's search data that fails fails the search", async () => {
@@ -519,7 +525,6 @@ describe('lazyTemplateSearch', () => {
           resources:
             i === 1 ? Promise.reject(new Error('offline')) : Promise.resolve(dataOf(category)),
         })),
-        () => null,
       )
       await expect(lazy.prepare('night')).rejects.toThrow('offline')
       await expect(lazy.loaded).rejects.toThrow('offline')
