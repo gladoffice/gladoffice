@@ -1,66 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
-// A space's background layers (docs/spec/fly-through.md, 12.2 and 12.3), pure: laid out over
-// what the track's cameras show of each, and their billboards' matrices at t. The road and the
-// 3D object are drawn through the same functions (their tracks remember a space).
+// A space's background layers (docs/spec/fly-through.md, 12.2 and 12.3), pure: they stand
+// (12.1: the space engine's kinds take standing layers only), laid out over the frame and drawn
+// with the identity at every t, whatever the camera does. The road is drawn through the same
+// functions (its track remembers a space).
 import type { SpaceFlyThrough } from '../../types-fly-through'
-import { billboardMatrix } from '../layers/billboard'
 import { layersPart } from '../layers/hook'
 import type { Mat, PlacedLayer } from '../layers/place'
+import type { Track } from '../track'
 
 const IDENTITY: Mat = [1, 0, 0, 1, 0, 0]
-import type { Track } from '../track'
-import { spaceShot, spaceUnitPx } from './planes'
 
-/** a matrix that draws nothing (a billboard behind the camera) */
-const HIDDEN: Mat = [0, 0, 0, 0, 0, 0]
-
-/** every layer's matrix at t; `still`: the fly-through's camera never moves (a 3D object) */
-export function spaceLayerMatrices(
-  flyThrough: SpaceFlyThrough,
-  track: Track,
-  placed: readonly PlacedLayer[],
-  t: number,
-  { light = false, still = false }: { light?: boolean; still?: boolean } = {},
-): Mat[] {
-  if (light || still || !track.stops.length) return placed.map(() => IDENTITY)
-  const cam = spaceShot(track, t, flyThrough).camera
-  const cam0 = spaceShot(track, 0, flyThrough).camera
-  const unit = spaceUnitPx(track)
-  return placed.map((p) => billboardMatrix(cam, cam0, p.depth, track, unit) ?? HIDDEN)
-}
+/** every layer's matrix at any t: the layers stand */
+export const standingMatrices = (placed: readonly PlacedLayer[]): Mat[] =>
+  placed.map(() => IDENTITY)
 
 /**
- * The fly-through's layers laid out over every camera of the track; none without the layers' code
- * (a runtime of a fly-through without layers, 12.3)
+ * The fly-through's layers laid out over the frame; none without the layers' code (a runtime of
+ * a fly-through without layers, 12.3)
  */
-export function spaceLayers(
-  flyThrough: SpaceFlyThrough,
-  track: Track,
-  still = false,
-): PlacedLayer[] {
+export function spaceLayers(flyThrough: SpaceFlyThrough, track: Track): PlacedLayer[] {
   const part = layersPart()
   if (!flyThrough.layers?.length || !part) return []
-  const { coverageOf, placeLayers } = part
-  const frame = { width: track.width, height: track.height }
-  const ts: number[] = []
-  for (let t = 0; t <= Math.max(0, track.stops.length - 1) + 1e-9; t += 0.25) ts.push(t)
-  const cams = still ? [] : ts.map((t) => spaceShot(track, t, flyThrough).camera)
-  const cam0 = cams[0]
-  const unit = spaceUnitPx(track)
-  return placeLayers(
-    flyThrough.layers,
-    flyThrough.assets,
-    { ...frame, seed: flyThrough.seed },
-    (d) =>
-      coverageOf(
-        cam0
-          ? cams
-              .map((cam) => billboardMatrix(cam, cam0, d, frame, unit))
-              .filter((m): m is Mat => m !== null)
-          : [IDENTITY],
-        frame,
-      ),
-  )
+  return part.standingLayers(flyThrough, { width: track.width, height: track.height })
 }
 
 /** a fly-through drawn under layers keeps no sky of its own: the layers are its sky (12.3) */

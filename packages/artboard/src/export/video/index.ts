@@ -268,8 +268,10 @@ export async function exportVideo(
     artwork: (i, id, ms) => session(i).then((s) => s.artwork(id, ms)),
     ...(plan.flyThrough
       ? {
-          flyThrough: (t: number) =>
-            serial(() => flyThroughPicture(plan.flyThrough!, t, job.placements[0]!.scale)),
+          flyThrough: (t: number, moving?: -1 | 1) =>
+            serial(() =>
+              flyThroughPicture(plan.flyThrough!, t, job.placements[0]!.scale, { moving, doc }),
+            ),
         }
       : {}),
     release: (i) => {
@@ -411,7 +413,7 @@ function inWorker(
       else if (msg.type === 'artwork')
         answer(msg.id, source.artwork!(msg.index, msg.element, msg.ms))
       else if (msg.type === 'caption') answer(msg.id, source.caption!(msg.cue, msg.read))
-      else if (msg.type === 'flyThrough') answer(msg.id, source.flyThrough!(msg.t))
+      else if (msg.type === 'flyThrough') answer(msg.id, source.flyThrough!(msg.t, msg.moving))
       else if (msg.type === 'release') source.release(msg.index)
       else if (msg.type === 'progress') hooks.onProgress(msg.done, msg.total, false)
       else if (msg.type === 'note') note(msg.note)

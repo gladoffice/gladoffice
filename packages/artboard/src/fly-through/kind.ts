@@ -61,12 +61,16 @@ export interface FlyThroughKindModule {
     track: Track,
     frame: FlyThroughFrame,
   ): FlyThroughLayer
-  /** a picture of the fly-through at t, a PNG or SVG data URL */
+  /**
+   * a picture of the fly-through at t, a PNG or SVG data URL; `moving`: a frame inside a move and
+   * its way (1 on, -1 back), so a strip's hero walks (docs/spec/fly-through.md, 3.1)
+   */
   still(
     flyThrough: FlyThrough,
     track: Track,
     t: number,
     size: { width: number; height: number },
+    moving?: -1 | 1,
   ): Promise<string>
   /** which stops' contents show at t and how (2.4); a direct jump passes its jump view (11.1) */
   planes(track: Track, t: number): PlaneShot[]

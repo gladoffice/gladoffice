@@ -31,6 +31,33 @@ function keptAssets(flyThrough: StripFlyThrough, theme: StripTheme, read: Record
   return Object.fromEntries([...ids].filter((id) => all[id]).map((id) => [id, all[id]!]))
 }
 
+/** what choosing a theme reads from the library: the SVGs it draws and its own hero */
+export interface ThemeRead {
+  /** SVGs by id, those not already held */
+  assets: Record<string, string>
+  /** the theme's own hero, its frames sampled; absent when the library has no such asset */
+  hero?: StripHero
+}
+
+/** the theme's SVGs and its own hero read from the library (those in `held` are not read again) */
+export async function readTheme(
+  themeId: string,
+  read: ReadAsset,
+  held: Readonly<Record<string, string>> = {},
+): Promise<ThemeRead> {
+  const theme = stripTheme(themeId)
+  const assets: Record<string, string> = {}
+  await Promise.all(
+    [...new Set([...themeAssetIds(theme), theme.hero])].map(async (id) => {
+      if (held[id]) return
+      const svg = await read(id)
+      if (svg) assets[id] = svg
+    }),
+  )
+  const heroSvg = assets[theme.hero] ?? held[theme.hero]
+  return { assets, ...(heroSvg ? { hero: await heroFor(theme.hero, heroSvg) } : {}) }
+}
+
 /**
  * The fly-through with the theme `themeId`: its pieces copied in, the hero kept when it is of the
  * theme's style (else the theme's own), items' pieces of another style back to the role's.
@@ -40,14 +67,16 @@ export async function chooseTheme(
   themeId: string,
   read: ReadAsset,
 ): Promise<StripFlyThrough> {
+  return withTheme(flyThrough, themeId, await readTheme(themeId, read, flyThrough?.assets))
+}
+
+/** `chooseTheme` from what `readTheme` read: synchronous, as the ops run (fly-through.md, 6) */
+export function withTheme(
+  flyThrough: StripFlyThrough | undefined,
+  themeId: string,
+  got: ThemeRead,
+): StripFlyThrough {
   const theme = stripTheme(themeId)
-  const fetched: Record<string, string> = {}
-  const fetch = async (id: string) => {
-    if (flyThrough?.assets?.[id] || fetched[id]) return
-    const svg = await read(id)
-    if (svg) fetched[id] = svg
-  }
-  await Promise.all(themeAssetIds(theme).map(fetch))
   const next: StripFlyThrough = {
     ...(flyThrough ?? {}),
     kind: 'strip',
@@ -63,12 +92,10 @@ export async function chooseTheme(
   const hero = flyThrough?.hero
   if (hero === null) next.hero = null
   else if (!hero || !ofStyle(hero.asset, theme.style)) {
-    await fetch(theme.hero)
-    const svg = fetched[theme.hero] ?? flyThrough?.assets?.[theme.hero]
-    next.hero = svg ? await heroFor(theme.hero, svg) : undefined
-    if (!next.hero) delete next.hero
+    if (got.hero) next.hero = got.hero
+    else delete next.hero
   }
-  next.assets = keptAssets(next, theme, fetched)
+  next.assets = keptAssets(next, theme, got.assets)
   return next
 }
 

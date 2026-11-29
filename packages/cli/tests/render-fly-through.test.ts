@@ -114,4 +114,33 @@ describe.skipIf(!findBrowser() || !hasFfmpeg)('the fly-through in render', () =>
     // and as the export draws it, within the MP4's and the scaling's error
     expect(fromExport, numbers).toBeLessThan(Math.min(10, fromRest / 2))
   }, 600_000)
+
+  it("a rendered frame mid-move fades a revealing scene's body and is black under a transparent fill", async () => {
+    // a fixed camera without a backdrop draws nothing of its own: only the scenes paint
+    const doc: ArtboardDocument = { ...createDocument({ width: W, height: H }), kind: 'video' }
+    const scene = (id: string, elements: ArtboardDocument['pages'][number]['elements']) => ({
+      ...doc.pages[0]!,
+      id,
+      advanceAfter: 2000,
+      background: 'transparent',
+      elements,
+    })
+    const heading = { ...createShape({ x: 40, y: 50, width: 120, height: 120 }), fill: '#ff3030' }
+    const body = { ...createShape({ x: 240, y: 50, width: 120, height: 120 }), fill: '#30c0ff' }
+    doc.pages = [scene('one', []), scene('two', [{ ...heading, role: 'heading' as const }, body])]
+    doc.flyThrough = {
+      kind: 'fixed',
+      stops: { two: { duration: 1000, ease: 'linear', reveal: true } },
+    }
+    const file = join(tempDir(), 'reveal.glad')
+    writeFileSync(file, await serializeDesign(doc))
+    // 40 % into the move: scene two shows at 40 %, its body still hidden by zoom reveal
+    const px = await frame(file, 2400)
+    const at = (x: number, y: number) => [...px.slice((y * W + x) * 4, (y * W + x) * 4 + 3)]
+    const [r, g, b] = at(100, 110)
+    expect(r, 'the heading stays').toBeGreaterThan(60)
+    expect(Math.max(g!, b!)).toBeLessThan(30)
+    expect(Math.max(...at(300, 110)), 'the body is hidden').toBeLessThan(30)
+    expect(Math.max(...at(5, 5)), 'black where nothing paints').toBeLessThan(10)
+  }, 300_000)
 })

@@ -61,8 +61,11 @@ export interface PageSource {
   caption?(cue: number, read?: number): Promise<Picture | null>
   /** an SVG editor picture `id` drawn at `ms` on its own clock (docs/spec/svg-editor.md) */
   artwork?(planIndex: number, id: string, ms: number): Promise<Picture | null>
-  /** a deck's fly-through at driver `t` over the page's frame (fly-through-picture.ts `flyThroughPicture`) */
-  flyThrough?(t: number): Promise<Picture | null>
+  /**
+   * a deck's fly-through at driver `t` over the page's frame, drawn moving the way `moving` goes
+   * in a move (fly-through-picture.ts `flyThroughPicture`)
+   */
+  flyThrough?(t: number, moving?: -1 | 1): Promise<Picture | null>
 }
 
 /** a playing clip's frames by time (Mediabunny's decoder), or none when it cannot decode */
@@ -291,7 +294,7 @@ export async function runFrames(
   // a deck's fly-through (fly-through.ts): its kind's planes, and its picture at the frame's t, kept
   // while t stays (a slide at rest)
   const planes = job.plan.flyThrough ? await flyThroughPlanes(job.plan.flyThrough) : undefined
-  let flyThrough = null as { t: number; picture: Picture | null } | null
+  let flyThrough = null as { t: number; moving?: -1 | 1; picture: Picture | null } | null
   // the bloom's code loads only for a film with bloom (11.8)
   const bloom = film?.bloom ? (await import('./bloom')).bloomPass() : null
   /** the scene at `s` ms (inside the video), or null while one of its pages is not loaded */
@@ -325,9 +328,14 @@ export async function runFrames(
 
       const scene = frameScene(job.plan, t, (i) => loaded.get(i)!.input, 1000 / job.fps, planes)
       const under = scene[0]?.under
-      if (under && source.flyThrough && flyThrough?.t !== under.t) {
+      if (
+        under &&
+        source.flyThrough &&
+        (flyThrough?.t !== under.t || flyThrough.moving !== under.moving)
+      ) {
         close(flyThrough?.picture?.image)
-        flyThrough = { t: under.t, picture: await source.flyThrough(under.t) }
+        const { t, moving } = under
+        flyThrough = { t, moving, picture: await source.flyThrough(t, moving) }
       }
       if (film?.blur) blurScene(scene, t, film.blur, sceneAt, blurLayers)
       for (const draw of scene) {

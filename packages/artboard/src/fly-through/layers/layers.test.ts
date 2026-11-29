@@ -12,13 +12,11 @@ import { flyThroughTrack } from '../track'
 import { cameraAt, canvasTransform } from '../canvas/camera'
 import { canvasLayerMatrix, canvasLayerMatrices, canvasLayers } from '../canvas/back'
 import { canvasStillSvg } from '../canvas/paint'
-import { spaceShot, spaceUnitPx } from '../space/planes'
-import { rememberSpace } from '../space/planes'
-import { spaceLayerMatrices } from '../space/back'
+import { standingMatrices } from '../space/back'
+import { drawnLayers } from './fit'
 import { stripScene } from '../strip/world'
 import { stillSvg } from '../strip/render'
 import { stripShot } from '../strip/world'
-import { billboardMatrix } from './billboard'
 import { depthOfLift, liftOfDepth } from './depth'
 import { cleanLayers } from './sanitize'
 import { driftMatrix, placeLayers, standingLayers, type Mat } from './place'
@@ -194,43 +192,20 @@ describe('each kind moves its layers', () => {
     expect(seen / x).toBeCloseTo(depthOfLift(lift), 6)
   })
 
-  it('a space layer is a billboard at D over d that is never passed and shifts by d sideways', () => {
+  it("a space's layers stand: the identity at every t, whatever the camera does", () => {
     const space: SpaceFlyThrough = {
       kind: 'space',
-      stops: { b: { board: { at: [500, 0, -3000] } } },
+      stops: { b: { board: { at: [500, 0, -3000], turn: [0, 40, 0] } } },
       layers: [{ colors: ['#000'] }, { colors: ['#fff'], depth: 0.25 }],
     }
-    const track = flyThroughTrack(space, STOPS.slice(0, 2), FRAME)
-    rememberSpace(track, space)
-    const cam0 = spaceShot(track, 0, space).camera
-    const unit = spaceUnitPx(track)
-    // at the first stop it fills the frame
-    const m0 = billboardMatrix(cam0, cam0, 0.25, FRAME, unit)!
-    expect(m0.map((v) => Math.round(v * 1e6) / 1e6)).toEqual([1, 0, 0, 1, 0, 0])
-    // sideways by 400 units: a board at the rest distance shifts by s px, the layer by s / 4
-    const side = {
-      ...cam0,
-      eye: [cam0.eye[0] + 400, cam0.eye[1], cam0.eye[2]] as typeof cam0.eye,
-      target: [cam0.target[0] + 400, cam0.target[1], cam0.target[2]] as typeof cam0.eye,
-    }
-    const board = 400 * unit
-    const m = billboardMatrix(side, cam0, 0.25, FRAME, unit)!
-    expect(apply(m, 960, 540)[0] - 960).toBeCloseTo(-board / 4, 3)
-    // forward 100 000 units: still in front, the same size
-    const ahead = {
-      ...cam0,
-      eye: [cam0.eye[0], cam0.eye[1], cam0.eye[2] - 1e5] as typeof cam0.eye,
-      target: [cam0.target[0], cam0.target[1], cam0.target[2] - 1e5] as typeof cam0.eye,
-    }
-    const far = billboardMatrix(ahead, cam0, 0.25, FRAME, unit)!
-    expect(far[0]).toBeCloseTo(1, 6)
-    // the backdrop stands; the light mode stands
-    expect(spaceLayerMatrices(space, track, [], 1)).toEqual([])
+    // a deeper layer is no billboard any more: a space draws only its standing ones (12.1)
+    expect(drawnLayers(space)).toEqual([{ colors: ['#000'] }])
     const placed = placeLayers(space.layers, {}, FRAME, () => ({ x: 0, y: 0, w: 1, h: 1 }))
-    expect(spaceLayerMatrices(space, track, placed, 1)[0]).toEqual([1, 0, 0, 1, 0, 0])
-    expect(spaceLayerMatrices(space, track, placed, 1, { light: true })[1]).toEqual([
-      1, 0, 0, 1, 0, 0,
+    expect(standingMatrices(placed)).toEqual([
+      [1, 0, 0, 1, 0, 0],
+      [1, 0, 0, 1, 0, 0],
     ])
+    expect(standingMatrices([])).toEqual([])
   })
 
   it('in the light mode every layer stands', () => {

@@ -58,6 +58,12 @@ async function rewrite(
   editor.mapDocument((d) => setFlyThrough(d, changed, target))
 }
 
+/** a new platformer of `theme`, chosen as the theme picker chooses it (3.1, 4.1; one undo step) */
+export async function newStrip(target: FlyThroughTarget, theme: string) {
+  const next = await chooseTheme(undefined, theme, readAsset)
+  editor.mapDocument((d) => setFlyThrough(d, next, target))
+}
+
 export const setTheme = (target: FlyThroughTarget, theme: string) =>
   rewrite(target, (flyThrough) => chooseTheme(flyThrough, theme, readAsset))
 
