@@ -4,7 +4,7 @@
  * camera (the whole plane fitted to the view, then the user's zoom and pan), screen points to
  * plane units, and the gestures (move, scale, turn) applied to a board or a decoration.
  */
-import type { CanvasFlyThrough } from '../../../types-fly-through'
+import type { CanvasFlyThrough, CanvasForegroundFields } from '../../../types-fly-through'
 import type { Track } from '../../../fly-through/track'
 import { canvasBoards, unitPx, type Camera } from '../../../fly-through/canvas/camera'
 import { canvasExtent } from '../../../fly-through/canvas/paint'
@@ -90,7 +90,7 @@ const round = (v: number) => Math.round(v * 100) / 100
  * element is moved, scaled about its centre and turned
  */
 export function applyGesture(
-  flyThrough: CanvasFlyThrough,
+  flyThrough: CanvasForegroundFields,
   pick: MapPick,
   base: { x: number; y: number; rotation: number; scale: number; width?: number; height?: number },
   g: Gesture,

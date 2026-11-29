@@ -787,6 +787,8 @@ export const en = {
   'Pictures|look group': 'Pictures|look group',
   'Inspired by|look group': 'Inspired by|look group',
   'Memes & jokes|look group': 'Memes & jokes|look group',
+  // the fly-through looks for what it does; the kinds' looks use the kind names
+  'Zoom reveal|fly-through look': 'Zoom reveal|fly-through look',
   'Use|what a template is for': 'Use|what a template is for',
   'Search uses': 'Search uses',
   'Loading uses…': 'Loading uses…',
@@ -3069,6 +3071,12 @@ export const en = {
   'Drag to change the distance': 'Drag to change the distance',
   'Transition to stop {n}': 'Transition to stop {n}',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'Scenes|fly-through placement': 'Scenes|fly-through placement',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': 'Zoom reveal',
   "Hide this stop's content until the camera comes near":
     "Hide this stop's content until the camera comes near",
@@ -3196,6 +3204,7 @@ export const en = {
   'Swimming pool|platformer theme': 'Swimming pool|platformer theme',
   'Gymnasium|platformer theme': 'Gymnasium|platformer theme',
   'Beach|platformer theme': 'Beach|platformer theme',
+  'Open-water surf|platformer theme': 'Open-water surf|platformer theme',
   'Forest ice track|road scenery': 'Forest ice track|road scenery',
   'Alpine ice track|road scenery': 'Alpine ice track|road scenery',
   'Floodlit ice track|road scenery': 'Floodlit ice track|road scenery',
@@ -3207,6 +3216,8 @@ export const en = {
   'Swimming pool|layer preset': 'Swimming pool|layer preset',
   'Gymnasium|layer preset': 'Gymnasium|layer preset',
   'Beach|layer preset': 'Beach|layer preset',
+  'Open-water surf|layer preset': 'Open-water surf|layer preset',
+  'Lunar surface|layer preset': 'Lunar surface|layer preset',
   'Snow mountains|layer preset': 'Snow mountains|layer preset',
   'Meadow|layer preset': 'Meadow|layer preset',
   'City|layer preset': 'City|layer preset',
@@ -3218,6 +3229,8 @@ export const en = {
   "the hero's walk and jumps|fly-through pptx loss":
     "the hero's walk and jumps|fly-through pptx loss",
   'the parallax layers|fly-through pptx loss': 'the parallax layers|fly-through pptx loss',
+  'the 2D canvas camera moves|fly-through pptx loss':
+    'the 2D canvas camera moves|fly-through pptx loss',
   'the flight along the road|fly-through pptx loss':
     'the flight along the road|fly-through pptx loss',
   'the bounce and burst moves|fly-through pptx loss':

@@ -3067,6 +3067,7 @@ export default {
   'Pictures|look group': 'ภาพ',
   'Inspired by|look group': 'แรงบันดาลใจ',
   'Memes & jokes|look group': 'มีมและมุกตลก',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'บทความ',
@@ -3208,6 +3209,7 @@ export default {
     'PowerPoint จะไม่เก็บรายการต่อไปนี้: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'การเดินและการกระโดดของตัวละครหลัก',
   'the parallax layers|fly-through pptx loss': 'เลเยอร์พารัลแลกซ์',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': 'การบินของกล้องตามแนวถนน',
   'the bounce and burst moves|fly-through pptx loss': 'การเคลื่อนไหวแบบเด้งและแตกกระจาย',
   "the plane's lean|fly-through pptx loss": 'การเอียงของระนาบ',
@@ -3237,6 +3239,12 @@ export default {
   'Snow|road scenery': 'หิมะ',
   'Circuit|road scenery': 'สนามแข่งรถ',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'Scenes|fly-through placement': 'Scenes',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': 'แสดงเมื่อกล้องเข้าใกล้',
   "Hide this stop's content until the camera comes near":
     'ซ่อนเนื้อหาที่จุดหยุดนี้จนกว่ากล้องจะเข้าใกล้',
@@ -3279,6 +3287,7 @@ export default {
   'Swimming pool|platformer theme': 'สระว่ายน้ำในร่ม',
   'Gymnasium|platformer theme': 'อาคารกีฬาในร่ม',
   'Beach|platformer theme': 'ชายหาด',
+  'Open-water surf|platformer theme': 'Open-water surf',
   'Forest ice track|road scenery': 'ลู่น้ำแข็งในป่า',
   'Alpine ice track|road scenery': 'ลู่น้ำแข็งกลางภูเขา',
   'Floodlit ice track|road scenery': 'ลู่น้ำแข็งใต้แสงไฟ',
@@ -3290,6 +3299,8 @@ export default {
   'Swimming pool|layer preset': 'สระว่ายน้ำในร่ม',
   'Gymnasium|layer preset': 'อาคารกีฬาในร่ม',
   'Beach|layer preset': 'ชายหาด',
+  'Open-water surf|layer preset': 'Open-water surf',
+  'Lunar surface|layer preset': 'Lunar surface',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'เมือง',
   'Country or region|globe place type': 'ประเทศหรือภูมิภาค',

@@ -4,23 +4,12 @@ import type { CanvasFlyThrough } from '../../types-fly-through'
 import { flyThroughTrack } from '../track'
 import { planeMatrix } from '../../export/video/fly-through-frames'
 import { flyThroughPlanes } from '../../export/video/fly-through'
-import {
-  cameraAt,
-  canvasBoards,
-  canvasPlanes,
-  canvasTransform,
-  nodeMatrix,
-  rememberCanvas,
-} from './camera'
+import { cameraAt, canvasBoards, canvasPlanes, canvasTransform, nodeMatrix } from './camera'
 import { canvasNodes } from './paint'
 
 const frame = { width: 1920, height: 1080 }
 const refs = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
-const track = (flyThrough: CanvasFlyThrough) => {
-  const tr = flyThroughTrack(flyThrough, refs, frame)
-  rememberCanvas(tr, flyThrough)
-  return tr
-}
+const track = (flyThrough: CanvasFlyThrough) => flyThroughTrack(flyThrough, refs, frame)
 
 describe('canvas camera', () => {
   it('a board without a place lies below the previous one, and the first fills the frame', () => {
@@ -44,7 +33,6 @@ describe('canvas camera', () => {
       boards: { a: { x: 960, y: 540 }, c: { x: 2880, y: 1620 }, d: { x: 100, y: 200, scale: 0.5 } },
     }
     const tr = flyThroughTrack(flyThrough, four, frame)
-    rememberCanvas(tr, flyThrough)
     const boards = canvasBoards(flyThrough, tr)
     // b frames the overview of a and c: from (0, 0) to (3840, 2160), 5 % margin
     expect(boards[1]).toMatchObject({ x: 1920, y: 1080, rotation: 0, camera: true })
@@ -206,13 +194,17 @@ describe('canvas camera', () => {
     ).toEqual([1, 0, 0, 1, 0, 0])
   }, 120_000)
 
-  it("a host's own track of the same stops finds the fly-through its still was drawn with", () => {
+  it('canvas planes use their own track even when another canvas draws the same stop IDs', async () => {
     const flyThrough: CanvasFlyThrough = {
       kind: 'canvas',
       boards: { a: { x: 0, y: 0, rotation: 30 } },
     }
-    track(flyThrough)
     const own = flyThroughTrack(flyThrough, refs, frame)
+    const other: CanvasFlyThrough = { kind: 'canvas', boards: { b: { x: 6000, y: 6000 } } }
+    const planes = await flyThroughPlanes(
+      structuredClone({ flyThrough: other, track: track(other) }),
+    )
+    expect(planes(0.5).find((p) => p.index === 1)?.transform).toContain('rotate(0deg)')
     expect(canvasPlanes(own, 0)[0]!.transform).toBe(
       'translate3d(0px, 0px, 0px) rotate(0deg) scale(1)',
     )

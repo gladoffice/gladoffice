@@ -3,19 +3,20 @@
 // draft document, run by the ops inside their batch and by Fly-through mode inside
 // `editor.mapDocument` (one undo step each).
 import type { ArtboardDocument, CanvasElement } from '../../types'
-import type { CanvasBoard, CanvasDecoration, CanvasFlyThrough } from '../../types-fly-through'
+import type { CanvasBoard, CanvasDecoration, CanvasForegroundFields } from '../../types-fly-through'
 import { flyThroughOf, type FlyThroughTarget } from '../edit'
+import { slidesOf } from '../slides'
 import { MAX_DECORATIONS } from './sanitize'
 
-/** the target's canvas fly-through, or undefined */
-export const canvasOf = (doc: ArtboardDocument, target: FlyThroughTarget = {}) => {
+/** The real fly-through whose canvas fields the editor can write. */
+export const editableCanvas = (doc: ArtboardDocument, target: FlyThroughTarget = {}) => {
   const flyThrough = flyThroughOf(doc, target)
-  return flyThrough?.kind === 'canvas' ? flyThrough : undefined
+  if (flyThrough?.kind === 'canvas' || slidesOf(flyThrough) === 'canvas') return flyThrough
 }
 
 /** place a stop's board (null: back to its default place) */
 export function setCanvasBoard(
-  flyThrough: CanvasFlyThrough,
+  flyThrough: CanvasForegroundFields,
   stop: string,
   board: CanvasBoard | null,
 ): void {
@@ -28,7 +29,7 @@ export function setCanvasBoard(
 
 /** add a decoration; false when the fly-through is full or the id is taken */
 export function addCanvasDecoration(
-  flyThrough: CanvasFlyThrough,
+  flyThrough: CanvasForegroundFields,
   decoration: CanvasDecoration,
 ): boolean {
   const list = flyThrough.decorations ?? []
@@ -40,7 +41,7 @@ export function addCanvasDecoration(
 
 /** merge fields into a decoration's element and set its lift (null: on the plane); false when there is none */
 export function setCanvasDecoration(
-  flyThrough: CanvasFlyThrough,
+  flyThrough: CanvasForegroundFields,
   id: string,
   patch: { element?: Partial<CanvasElement>; lift?: number | null },
 ): boolean {
@@ -53,7 +54,7 @@ export function setCanvasDecoration(
 }
 
 /** remove a decoration; false when there is none */
-export function removeCanvasDecoration(flyThrough: CanvasFlyThrough, id: string): boolean {
+export function removeCanvasDecoration(flyThrough: CanvasForegroundFields, id: string): boolean {
   const before = flyThrough.decorations?.length ?? 0
   flyThrough.decorations = (flyThrough.decorations ?? []).filter((d) => d.element.id !== id)
   if (!flyThrough.decorations.length) delete flyThrough.decorations

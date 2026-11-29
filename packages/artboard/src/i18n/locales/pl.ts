@@ -3145,6 +3145,7 @@ export default {
   'Pictures|look group': 'Obrazy',
   'Inspired by|look group': 'Inspiracje',
   'Memes & jokes|look group': 'Memy i żarty',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'Artykuł',
@@ -3286,6 +3287,7 @@ export default {
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint pomija: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'chód i skoki postaci',
   'the parallax layers|fly-through pptx loss': 'warstwy paralaksy',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': 'przelot kamery wzdłuż drogi',
   'the bounce and burst moves|fly-through pptx loss': 'ruchy odbicia i rozpadu',
   "the plane's lean|fly-through pptx loss": 'nachylenie płaszczyzny',
@@ -3315,6 +3317,12 @@ export default {
   'Snow|road scenery': 'Śnieg',
   'Circuit|road scenery': 'Tor wyścigowy',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'Scenes|fly-through placement': 'Scenes',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': 'Pokaż przy zbliżeniu',
   "Hide this stop's content until the camera comes near":
     'Ukryj zawartość tego przystanku, dopóki kamera się nie zbliży',
@@ -3357,6 +3365,7 @@ export default {
   'Swimming pool|platformer theme': 'Kryta pływalnia',
   'Gymnasium|platformer theme': 'Hala sportowa',
   'Beach|platformer theme': 'Plaża',
+  'Open-water surf|platformer theme': 'Open-water surf',
   'Forest ice track|road scenery': 'Tor lodowy w lesie',
   'Alpine ice track|road scenery': 'Tor lodowy w górach',
   'Floodlit ice track|road scenery': 'Oświetlony tor lodowy',
@@ -3368,6 +3377,8 @@ export default {
   'Swimming pool|layer preset': 'Kryta pływalnia',
   'Gymnasium|layer preset': 'Hala sportowa',
   'Beach|layer preset': 'Plaża',
+  'Open-water surf|layer preset': 'Open-water surf',
+  'Lunar surface|layer preset': 'Lunar surface',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Miasto',
   'Country or region|globe place type': 'Kraj lub region',

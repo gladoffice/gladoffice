@@ -3106,6 +3106,7 @@ export default {
   'Pictures|look group': '画像',
   'Inspired by|look group': 'インスピレーション',
   'Memes & jokes|look group': 'ミームとジョーク',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: '記事',
@@ -3246,6 +3247,7 @@ export default {
     'PowerPointでは次の要素が省略されます：{list}',
   "the hero's walk and jumps|fly-through pptx loss": 'キャラクターの歩行とジャンプ',
   'the parallax layers|fly-through pptx loss': '視差レイヤー',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': '道路に沿ったカメラの飛行',
   'the bounce and burst moves|fly-through pptx loss': 'バウンドと飛散の動き',
   "the plane's lean|fly-through pptx loss": '平面の傾き',
@@ -3275,6 +3277,12 @@ export default {
   'Snow|road scenery': '雪',
   'Circuit|road scenery': 'サーキット',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'Scenes|fly-through placement': 'Scenes',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': '近づくと表示',
   "Hide this stop's content until the camera comes near":
     'カメラが近づくまで、この停止位置のコンテンツを非表示にする',
@@ -3317,6 +3325,7 @@ export default {
   'Swimming pool|platformer theme': '屋内プール',
   'Gymnasium|platformer theme': '体育館',
   'Beach|platformer theme': '砂浜',
+  'Open-water surf|platformer theme': 'Open-water surf',
   'Forest ice track|road scenery': '森の氷上コース',
   'Alpine ice track|road scenery': '雪山の氷上コース',
   'Floodlit ice track|road scenery': '照明付き氷上コース',
@@ -3328,6 +3337,8 @@ export default {
   'Swimming pool|layer preset': '屋内プール',
   'Gymnasium|layer preset': '体育館',
   'Beach|layer preset': '砂浜',
+  'Open-water surf|layer preset': 'Open-water surf',
+  'Lunar surface|layer preset': 'Lunar surface',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': '都市',
   'Country or region|globe place type': '国または地域',

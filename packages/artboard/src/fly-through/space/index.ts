@@ -163,6 +163,7 @@ function mount(
 
   /** edit mode: the other boards in view as pictures, where the show would lay them out */
   const placeBoards = () => {
+    if (current.scenery) return boards.replaceChildren()
     const shown: HTMLElement[] = []
     // the boards' cards, where a stop sets a shape (9.1), behind their slides
     if (lastT !== null)
@@ -328,7 +329,10 @@ async function still(
   // at a stop, its board's card fills the frame (a circle's passes its corners, 9.1)
   const at = Math.round(t)
   const stop = track.stops[at]?.stop
-  const shape = Math.abs(t - at) < 1e-6 && !stop?.camera ? boardShape(stop?.shape, true) : 'none'
+  const shape =
+    !track.scenery && Math.abs(t - at) < 1e-6 && !stop?.camera
+      ? boardShape(stop?.shape, true)
+      : 'none'
   if (shape !== 'none') {
     ctx.fillStyle = '#fff'
     ctx.beginPath()

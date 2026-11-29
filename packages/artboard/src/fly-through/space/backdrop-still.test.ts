@@ -3,6 +3,7 @@
 // The space engine's PNG stills under a backdrop layer (docs/spec/fly-through.md, 12.3): the
 // light field clears the canvas it draws on, yet the still (every video frame) keeps the sky.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flyThroughPicture } from '../../export/video/fly-through-picture'
 import type { FlyThroughBackLayer, RoadFlyThrough, SpaceFlyThrough } from '../../types-fly-through'
 import { flyThroughTrack } from '../track'
 import * as part from '../layers/part'
@@ -113,4 +114,50 @@ describe('a space engine still under a backdrop layer', () => {
     expect(png[0]).toBe('#8ec9ee')
     expect(png).toContain('light')
   })
+})
+
+it('a video frame keeps the road sky under the foreground canvas still', async ({
+  onTestFinished,
+}) => {
+  const png = 'data:image/png;base64,'
+  vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(function (
+    this: HTMLCanvasElement,
+  ) {
+    return png + btoa(JSON.stringify(paintOf(this)))
+  })
+  const images: string[] = []
+  vi.stubGlobal(
+    'Image',
+    class {
+      src = ''
+      async decode() {
+        images.push(this.src)
+      }
+    },
+  )
+  vi.stubGlobal(
+    'createImageBitmap',
+    vi.fn(async () => ({})),
+  )
+  onTestFinished(() => {
+    vi.unstubAllGlobals()
+  })
+  const flyThrough: RoadFlyThrough = {
+    kind: 'road',
+    theme: 'sunset',
+    layers: [SKY],
+    slides: 'canvas',
+    card: { fill: '#f1ba92' },
+  }
+  const track = flyThroughTrack(flyThrough, refs, FRAME)
+  await flyThroughPicture({ flyThrough, track }, 0.25, 0.5)
+  await flyThroughPicture({ flyThrough, track }, 0.75, 0.5)
+  expect(images).toHaveLength(2)
+  const svg = (url: string) => decodeURIComponent(url.slice(url.indexOf(',') + 1))
+  const layers = (url: string) => [...svg(url).matchAll(/<image href="([^"]+)"/g)].map((m) => m[1]!)
+  const [world, front] = layers(images[0]!)
+  expect(world).toMatch(/^data:image\/png/)
+  expect(JSON.parse(atob(world!.slice(png.length)))[0]).toBe('#8ec9ee')
+  expect(svg(front!)).toContain('#f1ba92')
+  expect(layers(images[1]!)[1]).not.toBe(front)
 })

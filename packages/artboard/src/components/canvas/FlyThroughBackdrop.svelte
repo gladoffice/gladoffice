@@ -8,7 +8,8 @@
     type FlyThroughLayer,
   } from '../../fly-through/kind'
   import type { Track } from '../../fly-through/track'
-  import { loadFlyThroughKindWithArt as loadFlyThroughKind } from '../../fly-through/load-art'
+  import { loadFlyThroughStack } from '../../fly-through/load-art'
+  import { slidesOf } from '../../fly-through/slides'
   import { flyThroughStill } from '../../fly-through/still'
   import { flyThroughTrack } from '../../fly-through/track'
   import { setFlyThroughFaces } from '../../fly-through/faces'
@@ -64,6 +65,7 @@
   const shotMode = $derived(shot.mode)
   const shotLight = $derived(!!shot.light)
   const shotKind = $derived(shot.flyThrough.kind)
+  const slides = $derived(slidesOf(shot.flyThrough))
   const shotFlyThrough = $derived(shot.flyThrough)
   const shotStops = $derived(shot.stops)
   const track = $derived(flyThroughTrack(shotFlyThrough, shotStops, frame))
@@ -94,11 +96,12 @@
     const mode = shotMode
     const light = shotLight
     const kindName = shotKind
+    const placement = slides
     if (!el || mode === 'still') return
     let live = true
     const reduced =
       typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-    void loadFlyThroughKind(kindName).then((kind) => {
+    void loadFlyThroughStack(kindName, placement).then((kind) => {
       if (!live) return
       phoneStills =
         !!kind.stillsOnPhone &&
@@ -106,7 +109,7 @@
       if (phoneStills) return
       const { width: w, height: h } = untrack(() => frame)
       const t = untrack(() => track)
-      layer = kind.mount(
+      const mounted = kind.mount(
         el,
         untrack(() => shot.flyThrough),
         t,
@@ -118,7 +121,8 @@
           light: !!light,
         },
       )
-      layer.draw(untrack(() => shot.t))
+      layer = mounted
+      untrack(() => mounted.draw(shot.t, !!shot.moving))
       // a road in edit mode draws the slides ahead as billboards (3.3)
       const faces = untrack(() => shot.faces)
       if (faces) setFlyThroughFaces(layer, faces)

@@ -237,7 +237,9 @@ saved in `.glad` (`interactive`, `autoRotate`; a value that is not `true` is dro
   and kept by the service worker like every built file. The exporter (`site/export.ts`,
   loaded only when a folder export has an interactive model) fetches that file and writes
   it as `js/model-viewer.js`. Budget: within 200 KiB Brotli (`tools/check-web-build.mjs`,
-  `model3dViewerChecks`), and never in the initial shell or a first open.
+  `model3dViewerChecks`), and never in the initial shell or a first open. The CLI's HTML
+  export fetches the same file from `dist/site-runtimes/viewer.js` (conversions.md, Headless
+  exports), built by esbuild from the same entry.
 
 ## AI and outside agents
 
@@ -312,6 +314,7 @@ Shell (`apps/web/tests/linked-tabs.test.ts`):
 Live 3D on exported websites (`packages/artboard/src/model3d/site/site.test.ts`):
 
 - `an interactive 3D model exports its GLB file, the viewer script and the viewer's markup over the poster`
+- `convert glad→html writes an interactive 3D model's viewer as the real script` (`packages/cli/tests/design-site-runtimes.test.ts`)
 - `a 3D model that is not interactive exports as its poster only`
 - `a compressed model exports as its poster only and the README says so`
 - `the single HTML file and Present turn the model, its GLB in the page`

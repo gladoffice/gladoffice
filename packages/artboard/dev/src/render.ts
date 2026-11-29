@@ -164,10 +164,9 @@ window.__renderFlyThrough = async (t, driver, pageIndex = 0) => {
     const max = Math.max(0, height - t.height)
     const sections = shot.stops.map((s) => page.elements.find((el) => el.id === s.id))
     const tops = sections.map((el) => Math.min(max, el?.y ?? 0))
-    // a road's sections are its boards, as the website runtime lays them out (fly-through.md, 2.5)
-    const boards =
-      shot.flyThrough.kind === 'road' &&
-      !(shot.flyThrough as { sectionsInFlow?: boolean }).sectionsInFlow
+    // a road's sections are its boards, as the website runtime lays them out (fly-through.md, 2.5);
+    // with normal transitions or on a 2D canvas they are not (14.4, 14.5)
+    const boards = shot.flyThrough.kind === 'road' && !shot.flyThrough.slides
     const { boardTransform, restEnds } = await import('../../src/fly-through/site/boards')
     const ends = boards
       ? restEnds(

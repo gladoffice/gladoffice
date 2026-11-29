@@ -3106,6 +3106,7 @@ export default {
   'Pictures|look group': 'Hình ảnh',
   'Inspired by|look group': 'Nguồn cảm hứng',
   'Memes & jokes|look group': 'Meme và trò đùa',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'Bài viết',
@@ -3246,6 +3247,7 @@ export default {
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint sẽ bỏ qua: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'bước đi và cú nhảy của nhân vật chính',
   'the parallax layers|fly-through pptx loss': 'các lớp thị sai',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': 'đường bay của máy quay dọc theo con đường',
   'the bounce and burst moves|fly-through pptx loss': 'chuyển động nảy và tách tung',
   "the plane's lean|fly-through pptx loss": 'độ nghiêng của mặt phẳng',
@@ -3277,6 +3279,12 @@ export default {
   'Snow|road scenery': 'Tuyết',
   'Circuit|road scenery': 'Đường đua',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'Scenes|fly-through placement': 'Scenes',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': 'Hiện khi máy quay đến gần',
   "Hide this stop's content until the camera comes near":
     'Ẩn nội dung ở điểm dừng này cho đến khi máy quay đến gần',
@@ -3319,6 +3327,7 @@ export default {
   'Swimming pool|platformer theme': 'Bể bơi trong nhà',
   'Gymnasium|platformer theme': 'Nhà thi đấu',
   'Beach|platformer theme': 'Bãi biển',
+  'Open-water surf|platformer theme': 'Open-water surf',
   'Forest ice track|road scenery': 'Đường trượt băng trong rừng',
   'Alpine ice track|road scenery': 'Đường trượt băng vùng núi',
   'Floodlit ice track|road scenery': 'Đường trượt băng dưới đèn',
@@ -3330,6 +3339,8 @@ export default {
   'Swimming pool|layer preset': 'Bể bơi trong nhà',
   'Gymnasium|layer preset': 'Nhà thi đấu',
   'Beach|layer preset': 'Bãi biển',
+  'Open-water surf|layer preset': 'Open-water surf',
+  'Lunar surface|layer preset': 'Lunar surface',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Thành phố',
   'Country or region|globe place type': 'Quốc gia hoặc khu vực',

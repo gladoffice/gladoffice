@@ -5,7 +5,7 @@
 // for a look that has none, so a new look is grouped when it is added.
 import type { MessageKey } from '../i18n/en'
 import { flyThroughLookId } from '../fly-through/looks'
-import { FLY_THROUGH_KIND_NAMES } from '../fly-through/names'
+import { FLY_THROUGH_FEATURE_NAMES, FLY_THROUGH_KIND_NAMES } from '../fly-through/names'
 
 interface LookGroup {
   id: string
@@ -16,11 +16,13 @@ interface LookGroup {
 }
 
 export const LOOK_GROUPS: readonly LookGroup[] = [
-  // the fly-through kinds, whatever kinds there are (fly-through/looks.ts)
+  // the fly-through kinds, whatever kinds there are, then its features (fly-through/looks.ts)
   {
     id: 'fly-through',
     name: 'Fly-through|look group',
-    looks: Object.keys(FLY_THROUGH_KIND_NAMES).map(flyThroughLookId),
+    looks: [...Object.keys(FLY_THROUGH_KIND_NAMES), ...Object.keys(FLY_THROUGH_FEATURE_NAMES)].map(
+      flyThroughLookId,
+    ),
   },
   {
     id: 'layout',

@@ -106,7 +106,7 @@ function facing(plane: Mat4, eye: readonly number[]): boolean {
 }
 
 export function spacePlanes(track: Track, t: number, flyThrough = spaceOf(track)): PlaneShot[] {
-  if (!track.stops.length) return []
+  if (track.scenery || !track.stops.length) return []
   const { stops, camera, view, travel, at } = spaceShot(track, t, flyThrough)
   const k = spaceUnitPx(track)
   const perspective = `perspective(${r2(focalPx(track.height, camera.fov))}px) `

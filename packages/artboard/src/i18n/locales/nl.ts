@@ -3144,6 +3144,7 @@ export default {
   'Pictures|look group': 'Afbeeldingen',
   'Inspired by|look group': 'Inspiratie',
   'Memes & jokes|look group': 'Memes en grappen',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'Artikel',
@@ -3285,6 +3286,7 @@ export default {
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint laat weg: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'het lopen en springen van het personage',
   'the parallax layers|fly-through pptx loss': 'de parallaxlagen',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': 'de cameravlucht langs de weg',
   'the bounce and burst moves|fly-through pptx loss': 'het stuiteren en uiteenvallen',
   "the plane's lean|fly-through pptx loss": 'de kanteling van het vlak',
@@ -3316,6 +3318,12 @@ export default {
   'Snow|road scenery': 'Sneeuw',
   'Circuit|road scenery': 'Racecircuit',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'Scenes|fly-through placement': 'Scenes',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': 'Tonen bij nadering',
   "Hide this stop's content until the camera comes near":
     'De inhoud van dit stoppunt verbergen totdat de camera dichterbij komt',
@@ -3358,6 +3366,7 @@ export default {
   'Swimming pool|platformer theme': 'Binnenzwembad',
   'Gymnasium|platformer theme': 'Sporthal',
   'Beach|platformer theme': 'Strand',
+  'Open-water surf|platformer theme': 'Open-water surf',
   'Forest ice track|road scenery': 'IJsbaan in het bos',
   'Alpine ice track|road scenery': 'IJsbaan in de bergen',
   'Floodlit ice track|road scenery': 'IJsbaan met schijnwerpers',
@@ -3369,6 +3378,8 @@ export default {
   'Swimming pool|layer preset': 'Binnenzwembad',
   'Gymnasium|layer preset': 'Sporthal',
   'Beach|layer preset': 'Strand',
+  'Open-water surf|layer preset': 'Open-water surf',
+  'Lunar surface|layer preset': 'Lunar surface',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Stad',
   'Country or region|globe place type': 'Land of regio',

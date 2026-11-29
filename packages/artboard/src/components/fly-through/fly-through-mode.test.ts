@@ -139,6 +139,9 @@ describe('Fly-through mode in a video', () => {
     await shown('[data-fly-through-panel="road"]')
     expect(editor.doc.flyThrough).toEqual({ kind: 'road', theme: 'neon' })
     expect(editor.past.length).toBe(before + 1)
+    expect(document.querySelector<HTMLSelectElement>('[data-fly-through-slides]')?.value).toBe(
+      'scene',
+    )
     // the ribbon has a marker per scene; the timeline keeps its place
     await shown('[data-fly-through-ribbon]')
     expect(document.querySelectorAll('[data-fly-through-marker]').length).toBe(2)
@@ -233,6 +236,8 @@ describe('the ribbon', () => {
       d.pages[0]!.flyThrough = strip()
     })
     await enterFlyThrough()
+    const select = (await shown('[data-fly-through-slides]')) as HTMLSelectElement
+    expect(select.labels?.[0]?.textContent?.trim()).toMatch(/^Sections/)
     expect(document.querySelector('[data-fly-through-mode]')!.textContent).toContain(
       'Sections are the stops',
     )
@@ -366,4 +371,69 @@ describe('Preview transition', () => {
     flushSync()
     expect(cmd<HTMLButtonElement>('fly-through.preview')!.disabled).toBe(true)
   })
+})
+
+it('the Slides control sets slides in one undo step and offers no 2D canvas on a canvas kind', async () => {
+  await openDeck([page('a'), page('b')], { kind: 'road', theme: 'night' })
+  await enterFlyThrough()
+  const select = (await shown('[data-fly-through-slides]')) as HTMLSelectElement
+  expect(Array.from(select.options, (option) => option.textContent)).toEqual([
+    'In the scene',
+    'On a 2D canvas',
+    'Normal transitions',
+  ])
+  const past = editor.past.length
+  select.value = 'canvas'
+  select.dispatchEvent(new Event('change', { bubbles: true }))
+  flushSync()
+  const map = await shown('[data-canvas-map]')
+  expect(map.querySelectorAll('.map-world')).toHaveLength(1)
+  expect(editor.doc.flyThrough).toMatchObject({ kind: 'road', slides: 'canvas' })
+  expect(editor.past.length).toBe(past + 1)
+  editor.undo()
+  flushSync()
+  expect(editor.doc.flyThrough?.slides).toBeUndefined()
+  expect(select.value).toBe('scene')
+
+  editor.mapDocument((d) => {
+    d.flyThrough = { kind: 'canvas' }
+  })
+  flushSync()
+  expect([...select.options].map((o) => o.value)).toEqual(['scene', 'flat'])
+})
+
+it('Preview transition plays a flat slide transition over the moving fly-through', async () => {
+  const title = createShape({ id: 'next-content', x: 30, y: 40, width: 100, height: 60 })
+  await openDeck(
+    [
+      page('a'),
+      page('b', { elements: [title], transition: { effect: 'dissolve', duration: 600 } }),
+    ],
+    { ...strip({ b: { duration: 300 } }), slides: 'flat' },
+  )
+  await enterFlyThrough()
+  cmd<HTMLButtonElement>('fly-through.preview')!.click()
+  const content = await shown('[data-fly-through-preview] [data-el-id="next-content"]')
+  const preview = content.closest('[data-fly-through-preview]')!
+  expect(content.closest<HTMLElement>('.plane')?.style.animation).toContain('600ms')
+  expect(preview.querySelector('[data-fly-through-plane]')).toBeNull()
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  flushSync()
+  expect(editor.page.id).toBe('a')
+  expect(document.querySelector('[data-fly-through-preview]')).toBeNull()
+})
+
+it('the Scenes control is offered on a video', async () => {
+  await openEditor([], { kind: 'video', width: W, height: H })
+  editor.mapDocument((doc) => {
+    doc.flyThrough = strip()
+  })
+  await enterFlyThrough()
+  const select = (await shown('[data-fly-through-slides]')) as HTMLSelectElement
+  expect(select.labels?.[0]?.textContent?.trim()).toMatch(/^Scenes/)
+  expect([...select.options].map((option) => option.value)).toEqual(['scene', 'canvas', 'flat'])
+  select.value = 'flat'
+  select.dispatchEvent(new Event('change', { bubbles: true }))
+  flushSync()
+  expect(editor.doc.flyThrough?.slides).toBe('flat')
 })

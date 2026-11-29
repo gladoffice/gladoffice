@@ -10,6 +10,7 @@
   import type { EffectSound, Page, TransitionEffect } from '../../../types'
   import { isVideo } from '../../../video/model'
   import { flyThroughOf } from '../../../fly-through/edit'
+  import { slidesOf } from '../../../fly-through/slides'
   import NumberField from '../../ui/NumberField.svelte'
   import SoundPicker from '../SoundPicker.svelte'
   import PrintNote from './PrintNote.svelte'
@@ -50,7 +51,8 @@
   const setTransitionOption = (key: string, value: ParamValue | undefined) =>
     editPage((p) => setTransitionParam(p, key, value))
   /** the fly-through's move is the transition (a deck's or a video's fly-through) */
-  const hasFlyThrough = $derived(!!flyThroughOf(editor.doc))
+  const flyThrough = $derived(flyThroughOf(editor.doc))
+  const hasFlyThrough = $derived(!!flyThrough && slidesOf(flyThrough) !== 'flat')
 </script>
 
 {#if hasFlyThrough}

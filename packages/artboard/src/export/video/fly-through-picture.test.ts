@@ -7,12 +7,8 @@ import type { ArtboardDocument } from '../../types'
 import { createDocument, createPage, createShape } from '../../utils/factory'
 import { videoFlyThrough } from './fly-through-frames'
 
-const still = vi.fn(async (..._args: unknown[]) => 'data:kind-still')
-const stillWithFaces = vi.fn(async (..._args: unknown[]) => 'data:still-with-faces')
-vi.mock('../../fly-through/load-art', () => ({
-  loadFlyThroughKindWithArt: async () => ({ still }),
-}))
-vi.mock('../../fly-through/still', () => ({ flyThroughStill: stillWithFaces }))
+const drawStill = vi.fn(async (..._args: unknown[]) => 'data:still')
+vi.mock('../../fly-through/still', () => ({ drawStill }))
 
 const { flyThroughStillUrl, restShot } = await import('./fly-through-picture')
 
@@ -28,10 +24,7 @@ function canvasVideo(): ArtboardDocument {
 }
 
 describe("the fly-through's picture in a video export", () => {
-  beforeEach(() => {
-    still.mockClear()
-    stillWithFaces.mockClear()
-  })
+  beforeEach(() => drawStill.mockClear())
 
   it('a rest frame pictures the boards in view as the stills do; a move frame does not', async () => {
     const doc = canvasVideo()
@@ -42,22 +35,20 @@ describe("the fly-through's picture in a video export", () => {
     expect(shot.faces).toBeTypeOf('function')
     expect(restShot(doc, vs, 0.5)).toBeUndefined()
 
-    expect(await flyThroughStillUrl(vs, 1, { doc })).toBe('data:still-with-faces')
-    expect(stillWithFaces).toHaveBeenCalledWith(shot, { width: 1920, height: 1080 })
-    expect(still).not.toHaveBeenCalled()
+    expect(await flyThroughStillUrl(vs, 1, { doc })).toBe('data:still')
+    expect(drawStill).toHaveBeenCalledWith(shot, { width: 1920, height: 1080 }, vs.track, undefined)
   })
 
-  it('a move frame draws the kind still moving the way the move goes', async () => {
+  it('a move frame draws the still moving the way the move goes', async () => {
     const doc = canvasVideo()
     const vs = videoFlyThrough(doc)!
-    expect(await flyThroughStillUrl(vs, 0.5, { doc, moving: -1 })).toBe('data:kind-still')
-    expect(still).toHaveBeenCalledWith(
-      vs.flyThrough,
-      vs.track,
-      0.5,
+    expect(await flyThroughStillUrl(vs, 0.5, { doc, moving: -1 })).toBe('data:still')
+    // no faces in a move: the world and its foreground at t, drawn moving
+    expect(drawStill).toHaveBeenCalledWith(
+      { flyThrough: vs.flyThrough, stops: vs.track.stops, t: 0.5, mode: 'still' },
       { width: 1920, height: 1080 },
+      vs.track,
       -1,
     )
-    expect(stillWithFaces).not.toHaveBeenCalled()
   })
 })

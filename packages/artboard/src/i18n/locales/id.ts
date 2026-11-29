@@ -3142,6 +3142,7 @@ export default {
   'Pictures|look group': 'Gambar',
   'Inspired by|look group': 'Inspirasi',
   'Memes & jokes|look group': 'Meme dan lelucon',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'Artikel',
@@ -3283,6 +3284,7 @@ export default {
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint tidak menyertakan: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'langkah dan lompatan tokoh utama',
   'the parallax layers|fly-through pptx loss': 'lapisan paralaks',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': 'lintasan terbang kamera di sepanjang jalan',
   'the bounce and burst moves|fly-through pptx loss': 'gerakan memantul dan pecah',
   "the plane's lean|fly-through pptx loss": 'kemiringan bidang',
@@ -3314,6 +3316,12 @@ export default {
   'Snow|road scenery': 'Salju',
   'Circuit|road scenery': 'Sirkuit balap',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'Scenes|fly-through placement': 'Scenes',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': 'Tampilkan saat kamera mendekat',
   "Hide this stop's content until the camera comes near":
     'Sembunyikan konten titik henti ini hingga kamera mendekat',
@@ -3356,6 +3364,7 @@ export default {
   'Swimming pool|platformer theme': 'Kolam renang dalam ruangan',
   'Gymnasium|platformer theme': 'Gedung olahraga',
   'Beach|platformer theme': 'Pantai',
+  'Open-water surf|platformer theme': 'Open-water surf',
   'Forest ice track|road scenery': 'Lintasan es di hutan',
   'Alpine ice track|road scenery': 'Lintasan es pegunungan',
   'Floodlit ice track|road scenery': 'Lintasan es berlampu sorot',
@@ -3367,6 +3376,8 @@ export default {
   'Swimming pool|layer preset': 'Kolam renang dalam ruangan',
   'Gymnasium|layer preset': 'Gedung olahraga',
   'Beach|layer preset': 'Pantai',
+  'Open-water surf|layer preset': 'Open-water surf',
+  'Lunar surface|layer preset': 'Lunar surface',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Kota',
   'Country or region|globe place type': 'Negara atau wilayah',

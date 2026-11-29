@@ -31,7 +31,7 @@ export async function openTemplate(
   return { frame, inner }
 }
 
-/** what a probe reads: an attribute, or `style:<property>` for an inline style */
+/** reads an attribute, `style:<property>` for an inline style, or `pixels` for a canvas */
 interface Probe {
   selector: string
   read: string
@@ -50,15 +50,31 @@ export async function startProbes(target: Page | Frame, probes: Record<string, P
     const w = window as unknown as { __flyThroughProbe?: Rec }
     if (w.__flyThroughProbe) cancelAnimationFrame(w.__flyThroughProbe.id)
     const rec: Rec = (w.__flyThroughProbe = { rows: [], last: '', id: 0 })
+    const pixels = Object.values(probes).some(({ read }) => read === 'pixels')
+      ? document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+      : null
+    const size = 16
+    if (pixels) {
+      pixels.canvas.width = size
+      pixels.canvas.height = size
+    }
     const tick = () => {
       const row: Record<string, string | null> = {}
       for (const [name, p] of Object.entries(probes)) {
         const el = document.querySelectorAll(p.selector)[p.index ?? 0] as HTMLElement | undefined
-        row[name] = !el
-          ? null
-          : p.read.startsWith('style:')
-            ? el.style.getPropertyValue(p.read.slice(6))
-            : el.getAttribute(p.read)
+        if (pixels && p.read === 'pixels' && el instanceof HTMLCanvasElement) {
+          // Keep the frame samples small and skip the empty canvas while the renderer loads.
+          pixels.clearRect(0, 0, size, size)
+          pixels.drawImage(el, 0, 0, size, size)
+          const data = pixels.getImageData(0, 0, size, size).data
+          row[name] = data.some((channel) => channel !== 0) ? data.toString() : null
+        } else {
+          row[name] = !el
+            ? null
+            : p.read.startsWith('style:')
+              ? el.style.getPropertyValue(p.read.slice(6))
+              : el.getAttribute(p.read)
+        }
       }
       const key = JSON.stringify(row)
       if (key !== rec.last) rec.rows.push(row)

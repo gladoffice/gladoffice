@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // A deck with a fly-through as PowerPoint (docs/spec/fly-through.md, 5), with a test kind.
+import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it, vi } from 'vitest'
 import { createDocument, createGroup, createPage, createText } from '../utils/factory'
+import { toPptx } from '../export/pptx-file'
 import type { ArtboardDocument } from '../types'
 import * as models from './model/pptx'
 import { flyThroughPptxLosses, withFlyThroughPptx } from './pptx'
@@ -45,6 +47,35 @@ describe('the fly-through in PowerPoint', () => {
     ])
     const road = await withFlyThroughPptx(deck('road'))
     expect(road.pages[1]!.transition).toEqual({ effect: 'zoom', duration: 1500 })
+  })
+
+  it("a deck on a 2D canvas exports the stack's still and the world's transition to PowerPoint", async () => {
+    const doc = deck('road')
+    doc.flyThrough!.slides = 'canvas'
+    const out = await withFlyThroughPptx(doc)
+    const bg = out.pages[1]!.backgroundImage!
+    const svg = decodeURIComponent(bg.src.slice(bg.src.indexOf(',') + 1))
+    expect(svg.match(/<image href="data:image\//g)).toHaveLength(2)
+    expect(out.pages[1]!.transition).toEqual({ effect: 'zoom', duration: 1500 })
+    expect(flyThroughPptxLosses(doc.flyThrough!)).toEqual([
+      'the flight along the road|fly-through pptx loss',
+      'the 2D canvas camera moves|fly-through pptx loss',
+    ])
+  })
+
+  it("a flat deck exports the world's still and keeps the slides' transitions in PowerPoint", async () => {
+    const doc = deck('road')
+    doc.flyThrough!.slides = 'flat'
+    doc.pages[1]!.transition = { effect: 'wipe', duration: 700 }
+    const out = await withFlyThroughPptx(doc)
+    expect(out.pages.map((p) => p.transition)).toEqual(doc.pages.map((p) => p.transition))
+    for (const page of out.pages) expect(page.backgroundImage?.src).toMatch(/^data:image\/png/)
+    const file = await toPptx(doc)
+    const parts = unzipSync(file.bytes)
+    const slide = strFromU8(parts['ppt/slides/slide2.xml']!)
+    expect(slide).toMatch(/<p:bg>[\s\S]*?<a:blip\b/)
+    expect(slide).toMatch(/<p:wipe\b/)
+    expect(file.flyThroughLosses).toEqual(['the flight along the road'])
   })
 
   it('a model fly-through goes through withFlyThroughModels', async () => {

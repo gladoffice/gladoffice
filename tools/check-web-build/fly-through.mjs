@@ -6,14 +6,14 @@ import { lazyErrors } from './viewers.mjs'
  * Nothing of the fly-through but its types enters the initial shell or a first open: the kinds,
  * the engine's drawing and moves, FlyThroughBackdrop, the show's and Fly-through mode's components and
  * the website runtimes load with `import()`. The file's reader and writer (`sanitize.ts`,
- * `edit.ts`), the hosts' shot (`shot.ts`) and the names (`names.ts`) are the exceptions, with
+ * `edit.ts`), the slide placement reader (`slides.ts`), the hosts' shot (`shot.ts`) and the names (`names.ts`) are the exceptions, with
  * the parts of the reader it calls synchronously for every file with a fly-through (the .glad
  * reader's `sanitizeFlyThroughs` runs inside its synchronous clean-up): `canvas/sanitize.ts`
  * (0.8 KiB Brotli), `space/sanitize.ts` (1.1 KiB; every stop's entry goes through
  * `cleanSpaceStop`) and `layers/sanitize.ts` (0.7 KiB; every kind's `layers`).
  */
 const flyThroughLazyModule =
-  /packages\/artboard\/src\/(?:fly-through\/(?!(?:sanitize|edit|shot|names|canvas\/sanitize|space\/sanitize|layers\/sanitize|fixed\/sanitize)\.ts$)|components\/fly-through\/|components\/canvas\/FlyThroughBackdrop\.svelte|components\/show\/FlyThrough(?:Show|Planes)\.svelte|agent\/fly-through-ops\.ts$)/
+  /packages\/artboard\/src\/(?:fly-through\/(?!(?:sanitize|edit|slides|shot|names|canvas\/sanitize|space\/sanitize|layers\/sanitize|fixed\/sanitize)\.ts$)|components\/fly-through\/|components\/canvas\/FlyThroughBackdrop\.svelte|components\/show\/FlyThrough(?:Show|Planes)\.svelte|agent\/fly-through-ops\.ts$)/
 
 /** Errors for any part of the fly-through loaded on use in the shell or a first open */
 export const flyThroughLazyErrors = (report) =>

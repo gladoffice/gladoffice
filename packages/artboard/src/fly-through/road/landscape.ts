@@ -393,6 +393,7 @@ export function paintLandscape(
     light: boolean
     course?: (z: number) => { x: number; y: number }
     boards?: Board[]
+    scenery?: true
     foreground?: Foreground | null
     /** leave out the sky and the sun: sky layers stand behind the landscape (12.3) */
     noSky?: boolean
@@ -431,12 +432,13 @@ export function paintLandscape(
       stops: boards,
     }))
       items.push({ z: p.z, draw: () => drawProp(v, p) })
-  boards.forEach((b, i) => {
-    if (l.posts) items.push({ z: b.z - 1, draw: () => drawPosts(v, b, l.posts!.color) })
-    if (l.start && i === 0) items.push({ z: b.z + 3, draw: () => drawStartLights(v, b, t) })
-    if (l.finish && i === boards.length - 1 && i > 0)
-      items.push({ z: b.z + 3, draw: () => drawFinish(v, b, half) })
-  })
+  if (!opts.scenery)
+    boards.forEach((b, i) => {
+      if (l.posts) items.push({ z: b.z - 1, draw: () => drawPosts(v, b, l.posts!.color) })
+      if (l.start && i === 0) items.push({ z: b.z + 3, draw: () => drawStartLights(v, b, t) })
+      if (l.finish && i === boards.length - 1 && i > 0)
+        items.push({ z: b.z + 3, draw: () => drawFinish(v, b, half) })
+    })
   items.sort((a, b) => b.z - a.z)
   for (const item of items) item.draw()
   if (l.course && !ice) course(v, l.course, half)

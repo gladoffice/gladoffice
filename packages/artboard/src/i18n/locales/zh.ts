@@ -3003,6 +3003,7 @@ export default {
   'Pictures|look group': '图片',
   'Inspired by|look group': '灵感来源',
   'Memes & jokes|look group': '梗图与恶搞',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: '文章',
@@ -3141,6 +3142,7 @@ export default {
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint会省略：{list}',
   "the hero's walk and jumps|fly-through pptx loss": '角色的行走和跳跃',
   'the parallax layers|fly-through pptx loss': '视差图层',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': '沿道路飞行的镜头',
   'the bounce and burst moves|fly-through pptx loss': '弹跳和爆裂动效',
   "the plane's lean|fly-through pptx loss": '平面倾斜效果',
@@ -3170,6 +3172,12 @@ export default {
   'Snow|road scenery': '雪地',
   'Circuit|road scenery': '赛车赛道',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'Scenes|fly-through placement': 'Scenes',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': '拉近时显示',
   "Hide this stop's content until the camera comes near": '相机靠近前隐藏此停靠点的内容',
   'Add camera stop here': '在此添加相机停靠点',
@@ -3211,6 +3219,7 @@ export default {
   'Swimming pool|platformer theme': '游泳馆',
   'Gymnasium|platformer theme': '体育馆',
   'Beach|platformer theme': '海滩',
+  'Open-water surf|platformer theme': 'Open-water surf',
   'Forest ice track|road scenery': '林间冰道',
   'Alpine ice track|road scenery': '高山冰道',
   'Floodlit ice track|road scenery': '灯光冰道',
@@ -3222,6 +3231,8 @@ export default {
   'Swimming pool|layer preset': '游泳馆',
   'Gymnasium|layer preset': '体育馆',
   'Beach|layer preset': '海滩',
+  'Open-water surf|layer preset': 'Open-water surf',
+  'Lunar surface|layer preset': 'Lunar surface',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': '城市',
   'Country or region|globe place type': '国家或地区',

@@ -47,6 +47,7 @@ import {
 } from '@gladoffice/artboard/export/video/fly-through-frames'
 import { pageShot } from '@gladoffice/artboard/fly-through/shot'
 import { revealAt, revealPage } from '@gladoffice/artboard/fly-through/reveal'
+import { slidesOf } from '@gladoffice/artboard/fly-through/slides'
 import { PER_PAGE_MS } from '@gladoffice/artboard/export/dialog-exports'
 import { exportAnimationCss, transitionAnimation } from '@gladoffice/artboard/animation/keyframes'
 import type { ParamValue } from '@gladoffice/artboard/animation/registry'
@@ -205,16 +206,7 @@ async function drawMoment(
   const size = await renderFrame(doc, index, at.local)
   const tr = at.transition
   if (!tr || !at.previous || !shown) return { ...size, index, local: at.local }
-  const css = transitionAnimation(
-    tr.effect as TransitionEffect,
-    tr.duration,
-    'full',
-    '',
-    tr.params as Record<string, ParamValue> | undefined,
-  )
-  const style = document.createElement('style')
-  style.textContent = exportAnimationCss([css])
-  document.head.append(style)
+  const style = placeTransition(shown.host, tr)
   const before = doc.pages[plan.pages[at.previous.index]!.index]!
   const { node, dispose } = await mountRenderedPage(
     before,
@@ -236,13 +228,27 @@ async function drawMoment(
     },
   }
   shown.host.style.zIndex = '1'
-  shown.host.style.animation = css.replace(
-    / both$/,
-    ` ${-Math.round(tr.local)}ms 1 normal both paused`,
-  )
   flushSync()
   await new Promise((resolve) => setTimeout(resolve, 50))
   return { ...size, index, local: at.local }
+}
+
+function placeTransition(
+  host: HTMLElement,
+  tr: NonNullable<ReturnType<typeof videoAt>['transition']>,
+): HTMLStyleElement {
+  const css = transitionAnimation(
+    tr.effect as TransitionEffect,
+    tr.duration,
+    'full',
+    '',
+    tr.params as Record<string, ParamValue> | undefined,
+  )
+  const style = document.createElement('style')
+  style.textContent = exportAnimationCss([css])
+  document.head.append(style)
+  host.style.animation = css.replace(/ both$/, ` ${-Math.round(tr.local)}ms 1 normal both paused`)
+  return style
 }
 
 /**
@@ -257,6 +263,7 @@ async function renderFlyThroughMove(
   at: ReturnType<typeof videoAt>,
 ): Promise<{ width: number; height: number; index: number; local: number }> {
   const vs = plan.flyThrough!
+  const mode = slidesOf(vs.flyThrough)
   const { t, u } = flyThroughDrive(
     vs,
     plan.pages.map((p) => p.stop),
@@ -311,6 +318,15 @@ async function renderFlyThroughMove(
   await img.decode().catch(() => undefined)
   img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
   backdrop.append(img)
+  const dispose = shown!.dispose
+  shown!.dispose = () => {
+    for (const m of mounted) m.dispose()
+    backdrop.remove()
+    dispose()
+  }
+  place(shown!.host, 2)
+  if (mode === 'flat' && !at.transition) return { ...size, index, local: at.local }
+
   // the page before, at its own moment, as the transitions path mounts it
   const page = bare.pages[before]!
   const under = await mountRenderedPage(page, width, height, before + 1)
@@ -319,34 +335,36 @@ async function renderFlyThroughMove(
   player.reset()
   void player.playAuto()
   player.seek(at.previous!.local)
+  place(underHost, 1)
+  const style = at.transition && placeTransition(shown!.host, at.transition)
   shown!.under = {
     player,
     dispose: () => {
       under.dispose()
-      for (const m of mounted) m.dispose()
-      backdrop.remove()
+      style?.remove()
     },
   }
-  // the kind's planes, as the export lays the two pages out
-  const { flyThroughPlanes } = await import('@gladoffice/artboard/export/video/fly-through')
-  const planes = (await flyThroughPlanes(vs))(t)
-  const persp = perspectiveOf(vs)
-  for (const [stop, host] of [
-    [from, underHost],
-    [to, shown!.host],
-  ] as const) {
-    place(host, 1)
-    const plane = planes.find((p) => p.index === stop)
-    if (!plane) {
-      host.style.opacity = '0'
-      continue
+  if (mode !== 'flat') {
+    // the kind's planes, as the export lays the two pages out
+    const { flyThroughPlanes } = await import('@gladoffice/artboard/export/video/fly-through')
+    const planes = (await flyThroughPlanes(vs))(t)
+    const persp = perspectiveOf(vs)
+    for (const [stop, host] of [
+      [from, underHost],
+      [to, shown!.host],
+    ] as const) {
+      const plane = planes.find((p) => p.index === stop)
+      if (!plane) {
+        host.style.opacity = '0'
+        continue
+      }
+      const [a, b, c, d, e, f] = planeMatrix(plane.transform, width, height, persp)
+      host.style.transformOrigin = '0 0'
+      host.style.transform = `matrix(${a}, ${b}, ${c}, ${d}, ${e}, ${f})`
+      host.style.opacity = String(Math.min(1, Math.max(0, plane.opacity)))
+      // nearer in front, every page over the fly-through
+      host.style.zIndex = String(10 + plane.z)
     }
-    const [a, b, c, d, e, f] = planeMatrix(plane.transform, width, height, persp)
-    host.style.transformOrigin = '0 0'
-    host.style.transform = `matrix(${a}, ${b}, ${c}, ${d}, ${e}, ${f})`
-    host.style.opacity = String(Math.min(1, Math.max(0, plane.opacity)))
-    // nearer in front, every page over the fly-through
-    host.style.zIndex = String(10 + plane.z)
   }
   flushSync()
   await new Promise((resolve) => setTimeout(resolve, 50))

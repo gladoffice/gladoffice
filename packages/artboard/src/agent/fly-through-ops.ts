@@ -10,6 +10,7 @@ import { glbBounds, glbBytes, glbJson } from '@gladoffice/scene3d-core/embed'
 import type { ArtboardDocument, CanvasElement } from '../types'
 import type {
   CanvasDecoration,
+  CanvasForegroundFields,
   CanvasFlyThrough,
   FixedFlyThrough,
   SpaceFlyThrough,
@@ -24,12 +25,14 @@ import {
   removeStripItem,
   setFlyThrough,
   setFlyThroughStop,
+  setFlyThroughSlides,
   setStripItem,
   flyThroughOf,
   flyThroughStops,
   unknownFlyThroughOf,
   type FlyThroughTarget,
 } from '../fly-through/edit'
+import { canvasOf, slidesOf } from '../fly-through/slides'
 import { defined, isFlyThroughGlb, sanitizeFlyThrough } from '../fly-through/sanitize'
 import { arrangeBoards } from '../fly-through/canvas/arrange'
 import {
@@ -80,6 +83,8 @@ import {
   spin,
   view,
 } from './fly-through-space-fields'
+
+import { board, canvasFields, decorationElement, lift } from './fly-through-canvas-fields'
 
 const page = pageRef
   .optional()
@@ -152,29 +157,6 @@ function flyThroughStyleLines(): string {
     .join('; ')
 }
 
-const board = z.object({
-  x: z
-    .number()
-    .min(-1e6)
-    .max(1e6)
-    .describe("the board's centre on the plane, units (1 unit = 1 px of a 1080 px high slide)"),
-  y: z.number().min(-1e6).max(1e6),
-  rotation: z.number().min(-180).max(180).optional().describe('degrees clockwise'),
-  scale: z.number().min(0.05).max(20).optional().describe("of the slide's size, default 1"),
-  fill: z.string().max(64).optional().describe("the board's card colour"),
-  shape: z.string().optional().describe('the board card: rounded, rect, circle or none'),
-})
-const lift = z
-  .number()
-  .min(0)
-  .max(1000)
-  .describe(
-    'canvas: units above the plane (parallax and a shadow with depth), 0 to 1000, default 0',
-  )
-  .optional()
-const decorationElement = z
-  .record(z.string(), z.unknown())
-  .describe('canvas: an element as addElement takes it, its box in plane units')
 const fixedState = z.object({
   x: z.number().min(-1e6).max(1e6).optional().describe('units, -1000000 to 1000000'),
   y: z.number().min(-1e6).max(1e6).optional().describe('units, -1000000 to 1000000'),
@@ -185,25 +167,6 @@ const fixedState = z.object({
   fill: z.string().max(64).optional().describe("a shape's fill colour here"),
   color: z.string().max(64).optional().describe("a text's colour here"),
 })
-const canvasFields = {
-  plane: z.string().max(64).optional().describe("canvas: the plane's colour"),
-  card: z
-    .object({
-      fill: z.string().max(64).optional(),
-      radius: z.number().min(0).max(2000).optional().describe('corner radius in px, 0 to 2000'),
-      shadow: z.boolean().optional(),
-    })
-    .nullable()
-    .optional()
-    .describe("canvas: the boards' cards; null: none"),
-  depth: z
-    .object({ tilt: z.number().min(0).max(20).optional().describe('degrees, 0 to 20') })
-    .nullable()
-    .optional()
-    .describe('canvas: slight depth, the plane leaning up to tilt degrees in flight; null: flat'),
-  tiltAtRest: z.boolean().optional().describe('canvas: keep the lean at the stops too'),
-}
-
 const FLY_THROUGH_OP_SCHEMAS = {
   setFlyThrough: z
     .object({
@@ -250,6 +213,9 @@ const FLY_THROUGH_OP_SCHEMAS = {
         .max(64)
         .optional()
         .describe('fixed: the colour behind the scene objects'),
+      slides: nullable(z.enum(['scene', 'canvas', 'flat'])).describe(
+        'scene or null: slides in the world; canvas: slides on a transparent 2D canvas over it; flat: normal page transitions over the moving world',
+      ),
       ...canvasFields,
       layers: nullable(z.array(z.record(z.string(), z.unknown()))).describe(
         'replace the background layers, back to front (up to 12); null removes them. Give each layer one of src (PNG, JPEG or WebP data URL), asset (an SVG id already in the fly-through), colors (one colour or a gradient) or pieces ({assets, every, height?, lift}), with depth (0–2), repeat and align as needed. A road takes sky layers only (depth 0: colors, or a picture with align top whose height minus lift is at most 0.5); a model takes any layer at depth 0 without pieces.',
@@ -261,7 +227,7 @@ const FLY_THROUGH_OP_SCHEMAS = {
       page,
     })
     .describe(
-      `Add, replace or remove the fly-through: a scene behind the whole deck (or website page) with a camera stop per slide (section); the same kind keeps its stops and items (one undo step). Styles that suit a kind (style ids, best fit first; advice, any style works): ${flyThroughStyleLines()}. Recipes per kind: guide topic fly-through-recipes.`,
+      `Add, replace or remove the fly-through: a scene behind the whole deck (or website page) with a camera stop per slide (section); the same kind keeps its stops, items and slides placement (one undo step). Styles that suit a kind (style ids, best fit first; advice, any style works): ${flyThroughStyleLines()}. Recipes per kind: guide topic fly-through-recipes.`,
     ),
   setFlyThroughStop: z
     .object({
@@ -270,6 +236,10 @@ const FLY_THROUGH_OP_SCHEMAS = {
       gap: nullable(z.number().min(0)).describe('strip px, road units from the previous stop'),
       duration: nullable(z.number().min(300).max(6000)).describe('ms of the move arriving here'),
       ease: nullable(z.string()).describe('an easing id (glide, settle, …)'),
+      camera: nullable(z.literal(true)).describe('Camera stop without a board. Use null to clear.'),
+      reveal: nullable(z.literal(true)).describe(
+        'Reveal content as the camera approaches. Use null to clear.',
+      ),
       motion: nullable(motion).describe('model: how the pose travels here'),
       pose: nullable(pose).describe("model: the object's pose at this stop"),
       board: nullable(z.union([board, spacePose])).describe(
@@ -407,11 +377,7 @@ function newFlyThrough(
   }
   if (kind === 'canvas') {
     const prev = same?.kind === 'canvas' ? same : undefined
-    const { plane, card, depth, tiltAtRest } = op
-    const fields = Object.entries({ plane, card, depth, tiltAtRest }).filter(
-      ([, v]) => v !== undefined,
-    )
-    return { ...prev, kind, ...Object.fromEntries(fields) }
+    return { ...prev, kind, ...(op.plane !== undefined ? { plane: op.plane } : {}) }
   }
   if (kind === 'model') {
     const prev = same?.kind === 'model' ? same : undefined
@@ -608,7 +574,13 @@ function applyFlyThroughOp(
       throw new OpError(
         `the fly-through is a ${String(unknown.kind)} fly-through of a newer GladOffice, which this version keeps but cannot edit: remove it first (kind null)`,
       )
-    let next = sanitizeFlyThrough(newFlyThrough(op, op.kind, flyThroughOf(doc, target), presets))
+    const raw = newFlyThrough(op, op.kind, flyThroughOf(doc, target), presets)
+    if (op.slides !== undefined) raw.slides = op.slides ?? 'scene'
+    if (raw.kind === 'canvas' || slidesOf(raw) === 'canvas') {
+      const { card, depth, tiltAtRest } = op
+      Object.assign(raw, defined({ card, depth, tiltAtRest }))
+    }
+    let next = sanitizeFlyThrough(raw)
     if (!next) throw new OpError('the fly-through is not well formed')
     if (op.preset) {
       const preset = presets?.get(op.preset)
@@ -633,14 +605,15 @@ function applyFlyThroughOp(
           : `layers: a ${next.kind === 'space' ? 'space' : 'model'} takes standing layers only (depth 0, a gradient or a picture, no pieces); layer ${misfit[0]! + 1} is not one`,
       )
     setFlyThrough(doc, next, target)
+    if (op.slides !== undefined) setFlyThroughSlides(doc, op.slides ?? 'scene', target)
     return { op: op.op }
   }
   const flyThrough = flyThroughOf(doc, target)
   if (!flyThrough) throw new OpError('there is no fly-through: add one with setFlyThrough')
   const stops = flyThroughStops(doc, target)
+  const canvas = canvasOf(flyThrough)
   if (op.op === 'arrangeBoards') {
-    if (flyThrough.kind !== 'canvas')
-      throw new OpError('arranging boards needs a canvas fly-through')
+    if (!canvas) throw new OpError('arranging boards needs a canvas fly-through')
     const ids = new Set(op.stops)
     for (const id of ids) knownStop(stops, id)
     if (ids.size < 2) throw new OpError('stops: give two or more distinct stops')
@@ -651,7 +624,7 @@ function applyFlyThroughOp(
     }
     if (op.center !== undefined && !ids.has(op.center))
       throw new OpError('center: name one of the selected stops')
-    arrangeBoards(flyThrough, flyThroughTrack(flyThrough, stops, doc), op.stops, op.mode, op)
+    arrangeBoards(flyThrough, flyThroughTrack(canvas, stops, doc), op.stops, op.mode, op)
     return { op: op.op }
   }
   if (op.op === 'setFlyThroughStop') {
@@ -681,14 +654,14 @@ function applyFlyThroughOp(
     // a canvas keeps its boards on the fly-through, a space on each stop (10.1, 9.1)
     let board: unknown
     if (place !== undefined) {
-      if (flyThrough.kind === 'canvas') {
-        if (place && !('x' in place))
-          throw new OpError('board: a canvas board is {x, y, rotation?, scale?, fill?, shape?}')
-        setCanvasBoard(flyThrough, id, place as Parameters<typeof setCanvasBoard>[2])
-      } else if (flyThrough.kind === 'space') {
+      if (flyThrough.kind === 'space' && (!canvas || (place && 'at' in place))) {
         if (place && !('at' in place))
           throw new OpError('board: a space board is {at, turn?, scale?}')
         board = place
+      } else if (canvas) {
+        if (place && !('x' in place))
+          throw new OpError('board: a canvas board is {x, y, rotation?, scale?, fill?, shape?}')
+        setCanvasBoard(flyThrough, id, place)
       } else throw new OpError('board: boards belong to a canvas or a 3D space fly-through')
     }
     const stopPatch = {
@@ -700,7 +673,12 @@ function applyFlyThroughOp(
       setFlyThroughStop(doc, id, stopPatch as Parameters<typeof setFlyThroughStop>[2], target)
     return { op: op.op, id }
   }
-  if (flyThrough.kind === 'canvas') return applyDecorationOp(flyThrough, op)
+  const decoration =
+    op.op === 'addFlyThroughItem'
+      ? op.element && !op.role && !op.object
+      : flyThrough.decorations?.some(({ element }) => element.id === op.id)
+  if (flyThrough.kind === 'canvas' || (canvas && decoration))
+    return applyDecorationOp(flyThrough, op)
   if (flyThrough.kind === 'fixed') return applyFixedOp(flyThrough, op, stops)
   if (flyThrough.kind === 'space') return applySpaceItemOp(doc, flyThrough, op, stops)
   if (flyThrough.kind !== 'strip')
@@ -751,13 +729,7 @@ function applyFlyThroughOp(
 }
 
 /** a decoration op on a canvas (10.7) */
-function applyDecorationOp(
-  flyThrough: CanvasFlyThrough,
-  op: Extract<
-    FlyThroughOp,
-    { op: 'addFlyThroughItem' | 'setFlyThroughItem' | 'removeFlyThroughItem' }
-  >,
-): OpRecord {
+function applyDecorationOp(flyThrough: CanvasForegroundFields, op: ItemOp): OpRecord {
   if (op.op === 'addFlyThroughItem') {
     if (!op.element) throw new OpError('element: a canvas decoration is an element')
     const element = newElementOf({ ...op.element, ...(op.id ? { id: op.id } : {}) })
@@ -816,8 +788,10 @@ function applyFixedOp(
 /** what `design read` shows of a fly-through and its stops */
 function describeFlyThrough(flyThrough: FlyThrough, stops: { id: string }[]) {
   const items = flyThrough.kind === 'strip' ? (flyThrough.items ?? []) : []
+  const canvas = canvasOf(flyThrough)
   return {
     kind: flyThrough.kind,
+    slides: flyThrough.slides ?? 'scene',
     ...('theme' in flyThrough ? { theme: flyThrough.theme } : {}),
     ...(flyThrough.kind === 'model' && flyThrough.name ? { name: flyThrough.name } : {}),
     ...(flyThrough.layers?.length
@@ -860,7 +834,7 @@ function describeFlyThrough(flyThrough: FlyThrough, stops: { id: string }[]) {
     stops: stops.map(({ id }) => {
       const { poster: _p, posterOf: _o, ...entry } = flyThrough.stops?.[id] ?? {}
       const own = items.filter((i) => i.stop === id)
-      const board = flyThrough.kind === 'canvas' ? flyThrough.boards?.[id] : undefined
+      const board = canvas?.boards?.[id]
       return {
         stop: id,
         ...entry,
@@ -868,9 +842,9 @@ function describeFlyThrough(flyThrough: FlyThrough, stops: { id: string }[]) {
         ...(board ? { board } : {}),
       }
     }),
-    ...(flyThrough.kind === 'canvas' && flyThrough.decorations?.length
+    ...(canvas?.decorations?.length
       ? {
-          decorations: flyThrough.decorations.map(({ element: e, lift }) => ({
+          decorations: canvas.decorations.map(({ element: e, lift }) => ({
             id: e.id,
             type: e.type,
             box: [e.x, e.y, e.width, e.height],
@@ -910,14 +884,16 @@ function describe(doc: ArtboardDocument): Record<string, unknown> {
 }
 
 /** the `fly-through-recipes` guide topic: one recipe per kind (the CLI and MCP guide print it too) */
-export const FLY_THROUGH_GUIDE = `The fly-through (docs/spec/fly-through.md): one scene behind a whole deck, or behind a website page, with a camera stop per slide (per section on a website, top to bottom). Moving to the next slide moves the camera; scrolling a website moves it continuously. The slides' own elements stay ordinary elements. Everything about a move belongs to the stop it arrives at (as a transition is the arriving slide's); the fly-through's move replaces the slides' transitions.
+export const FLY_THROUGH_GUIDE = `The fly-through (docs/spec/fly-through.md): one scene behind a whole deck, or behind a website page, with a camera stop per slide (per section on a website, top to bottom). Moving to the next slide moves the camera; scrolling a website moves it continuously. The slides' own elements stay ordinary elements. Everything about a move belongs to the stop it arrives at (as a transition is the arriving slide's); by default the fly-through's move replaces the slides' transitions.
 
 Kinds: ${KINDS.map((k) => `${k} (${FLY_THROUGH_KIND_NAMES[k].split('|')[0]})`).join(', ')}. Defaults: strip gap = the slide's width, 1600 ms, glide; model 1400 ms, settle; road gap 3000, 1500 ms, glide; space 1800 ms, glide; canvas 1500 ms, glide; fixed 1500 ms, glide.
 
 Recipes:
 - Platformer: setFlyThrough {kind:"strip", theme:"meadow"}; per slide setFlyThroughStop {stop, gap: 2400} for a longer walk; addFlyThroughItem {stop, dx: 600, role:"coin", y: 160} and {role:"block", dx: 900}; the hero jumps every block, hazard and gap on its own. Keep the slide's text off the lower fifth (the ground and the hero).
 - For sports platformers use track for athletics, street for skateboarding, dirt-track for BMX, snow-town for nordic combined, ski-slope for freestyle, ski-jump for jumping, snow-forest for biathlon and alpine for ski mountaineering. Set preset:"platformer-<theme>" with the theme to copy its background SVGs.
-- Use pool for swimming and diving, gym for gymnastics and basketball, and beach for beach volleyball and surfing. The matching landscape presets are swimming-pool, gymnasium and beach.
+- Use surf-sea for a rider on open-water waves; open-water-surf is the matching landscape preset.
+- Use pool for swimming in the water, gym for gymnastics and basketball, and beach for beach volleyball. Their landscape presets are swimming-pool, gymnasium and beach.
+- Use the lunar landscape preset for a Moon background with the Earth above it.
 - 3D object: setFlyThrough {kind:"model", src:"data:model/gltf-binary;base64,…"}; per slide setFlyThroughStop {stop, pose:{x, y, size, rx, ry, rz}, motion:"spin"}; a stop without a pose keeps the previous one. Leave room for the object beside the text.
 - Depth road: setFlyThrough {kind:"road", theme:"neon"}; use theme:"snow" with foreground:"skis" for skiing or theme:"circuit" with foreground:"car" for racing. Per slide setFlyThroughStop {stop, bend: -0.4, rise: 300} to curve and raise the road, gap for a longer flight. Each slide flies in as a billboard on the road.
 - For sled sports use ice-forest for wooded luge, ice-alpine for mountain bobsleigh or skeleton, and ice-night for a floodlit run; ice-oval is for speed skating.
@@ -926,6 +902,9 @@ Recipes:
 - For a solar system, add a body:"sun" (it lights the others from where it stands) and the planets (mercury, venus, earth, mars, jupiter, saturn, uranus, neptune) with orbit:true, placed around the Sun at varied angles; tilt each with pose.turn [0,0,degrees] and give it a slow spin. Frame each planet with a stop's view {eye, target}.
 - Canvas: setFlyThrough {kind:"canvas", depth:{tilt:10}}; per slide setFlyThroughStop {stop, board:{x, y, rotation, scale}} to place its board on the plane (units: 1 = 1 px of a 1080 px high slide; a board of scale 1 is the slide's size; a stop without a board lies 1350 below the previous one); addFlyThroughItem {element:{type:"shape", x, y, width, height, fill}, lift: 200} for decorations between the boards. The camera pans, zooms and turns to frame each board.
 - Fixed camera: setFlyThrough {kind:"fixed", backdrop:"#0b1020"}; addFlyThroughItem {element:{type:"shape", shapeId:"circle", x, y, width, height, fill}, id:"sun"} for each scene object (units: 1 = 1 px of a 1080 px high slide); per slide setFlyThroughItem {id:"sun", stop, state:{x, y, width?, height?, rotation?, opacity?, fill?}} to key where it is there. The first slide shows the element as it is; a slide without a key lies between the keys around it, so key only the slides where something changes. The objects tween between slides as Morph tweens; the slides' own text cross-fades. PowerPoint gets native shapes named !!fixed-<id> with Morph.
+- In the scene: setFlyThrough {kind, slides:"scene"} uses the world's own slide layout.
+- On a 2D canvas: setFlyThrough {kind, slides:"canvas"} puts canvas boards and decorations over the world.
+- Normal transitions: setFlyThrough {kind, slides:"flat"} plays the slides' own transitions over the moving world.
 In setFlyThrough, use layers:[...] to replace the background layers or preset:"snow-mountains" to fill them from a landscape or platformer preset. A road takes sky layers only (a gradient, or a picture with align "top" in the upper half, depth 0) and a model layers at depth 0 only: no landscape preset there.
 On a website give page (the page whose sections are the stops). design read shows the fly-through's kind, theme or environment, objects, and stops with their items, boards or views.`
 

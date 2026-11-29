@@ -3,9 +3,17 @@
 // the sticky backdrop follows the scroll at desktop, tablet and phone widths, the phone in the
 // light mode (the far layer stands), and with reduced motion the sections' stills cut.
 import { expect, test, type Page } from '@playwright/test'
-import { exportHtml, openTemplate, serveFolder } from './fly-through-helpers'
+import {
+  exportHtml,
+  openTemplate,
+  probeRows,
+  seen,
+  serveFolder,
+  startProbes,
+} from './fly-through-helpers'
 
 const SITE = 'website-pocket-post-parade-g35382'
+const FLAT_ROAD = 'website-brakefield-push-house-g39404'
 
 test.describe.configure({ timeout: 180_000 })
 
@@ -89,4 +97,40 @@ test("an exported website's fly-through follows the scroll at desktop, tablet an
   await scrollPage(still, 1e7)
   await expect(img).toHaveAttribute('src', stills.at(-1)!)
   await expect(still.locator('.gladoffice-fly-through-layer')).toHaveCount(0)
+})
+
+test('a flat website road follows the scroll with no boards', async ({
+  page,
+  context,
+}, testInfo) => {
+  const { frame } = await openTemplate(page, FLAT_ROAD)
+  const dir = await exportHtml(page, frame, testInfo, 'flat-road')
+  const base = await serveFolder(context, dir, 'fly-through-flat-road.test')
+  const site = await context.newPage()
+  const errors: string[] = []
+  site.on('pageerror', (e) => errors.push(e.message))
+  await site.setViewportSize({ width: 1440, height: 900 })
+  await site.goto(base)
+
+  const road = '.gladoffice-fly-through-backdrop .gladoffice-fly-through-layer canvas'
+  const boards = site.locator('[data-fly-through-plane], [data-board]')
+  await startProbes(site, { road: { selector: road, read: 'pixels' } })
+  const roadFrames = async () => seen(await probeRows(site), 'road').size
+  await expect.poll(roadFrames, { timeout: 30_000 }).toBeGreaterThan(0)
+  await expect(boards).toHaveCount(0)
+  const { tops } = await sectionTops(site)
+  const next = tops[1]!
+  expect(next).toBeGreaterThan(0)
+  const before = await roadFrames()
+
+  await scrollPage(site, next)
+  await expect.poll(roadFrames).toBeGreaterThan(before)
+  await expect(boards).toHaveCount(0)
+  // The sections keep their positions in the document as the backdrop moves.
+  const scrolled = await sectionTops(site)
+  for (const [index, top] of tops.entries()) {
+    expect(scrolled.tops[index]).toBeCloseTo(top!, 0)
+  }
+  expect(errors).toEqual([])
+  await site.close()
 })

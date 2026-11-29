@@ -151,3 +151,39 @@ describe('sanitizeFlyThrough', () => {
     expect(safeFlyThroughSvg('not svg')).toBe(false)
   })
 })
+
+it('sanitizeFlyThrough keeps slides and cleans the canvas fields on any kind', () => {
+  const element = { id: 'flag', type: 'shape', x: 20, y: 40, width: 80, height: 30 }
+  for (const world of [
+    { kind: 'strip', theme: 'meadow' },
+    { kind: 'model', src: glb() },
+    { kind: 'road', theme: 'night' },
+    { kind: 'space' },
+    { kind: 'fixed' },
+    { kind: 'canvas' },
+  ]) {
+    const ft = sanitizeFlyThrough(
+      {
+        ...world,
+        slides: 'future-mode',
+        boards: { a: { x: 40, y: 60, scale: 30 }, gone: { x: 0, y: 0 } },
+        decorations: [{ element, lift: 1200 }, { element: { id: 'bad' } }],
+        card: { fill: 'url(outside)', shadow: false },
+        depth: { tilt: 30 },
+        tiltAtRest: true,
+      },
+      [{ id: 'a' }],
+    )
+    expect(ft).toMatchObject({
+      slides: 'future-mode',
+      boards: { a: { x: 40, y: 60, scale: 20 } },
+      decorations: [{ element, lift: 1000 }],
+      card: { shadow: false },
+      depth: { tilt: 20 },
+      tiltAtRest: true,
+    })
+    expect(ft?.boards?.gone).toBeUndefined()
+    expect(ft?.card?.fill).toBeUndefined()
+    expect(sanitizeFlyThrough({ ...world, slides: 'bad name' })?.slides).toBeUndefined()
+  }
+})

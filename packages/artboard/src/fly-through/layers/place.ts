@@ -45,6 +45,8 @@ export interface LayerFrame {
   pixelScale?: number
   /** the fly-through's seed */
   seed?: number
+  /** the kind slides its layers by their `drift` (the Fixed camera): they get a period (12.2) */
+  drifts?: boolean
 }
 
 /** one layer laid out */
@@ -57,6 +59,14 @@ export interface PlacedLayer {
   pieces: Piece[]
   /** a colour or gradient over the coverage */
   fill?: { colors: string[]; box: Box }
+  /** a drifting layer: the distance (px) after which it looks as it did, where it wraps (12.2) */
+  period?: number
+}
+
+/** a picture layer's pieces, and the period of its drift */
+interface Made {
+  pieces: Piece[]
+  period?: number
 }
 
 export const IDENTITY: Mat = [1, 0, 0, 1, 0, 0]
@@ -155,9 +165,9 @@ function picturePieces(
   assets: Readonly<Record<string, string>>,
   frame: LayerFrame,
   box: Box,
-): Piece[] {
+): Made {
   const pic = pictureOf(layer, assets)
-  if (!pic) return []
+  if (!pic) return { pieces: [] }
   const { width: W, height: H } = frame
   const scale = frame.pixelScale ?? 4
   const repeat = ['y', 'both', 'none'].includes(layer.repeat ?? '') ? layer.repeat! : 'x'
@@ -176,21 +186,30 @@ function picturePieces(
     w *= k
     h *= k
     const y = align === 'top' ? -(layer.lift ?? 0) * H : align === 'center' ? (H - h) / 2 : H - h
-    return [{ url: pic.url, x: (W - w) / 2, y, w, h, pixel, opacity: layer.opacity }]
+    return { pieces: [{ url: pic.url, x: (W - w) / 2, y, w, h, pixel, opacity: layer.opacity }] }
   }
   const top = align === 'top' ? edge : align === 'center' ? edge - h / 2 : edge - h
   const across = repeat === 'x' || repeat === 'both'
   const down = repeat === 'y' || repeat === 'both'
-  const xs: number[] = []
-  if (across) for (let i = Math.floor(box.x / w); i * w < box.x + box.w; i++) xs.push(i)
-  else xs.push(NaN)
+  // a drifting layer wraps at its period (12.2): a tile, two when mirrored, a picture drawn once
+  // the frame and itself; it is made over `[0, period + W]`, so no offset shows an edge
+  const pitch = across ? w : W + w
+  const period = frame.drifts && layer.drift ? pitch * (across && layer.mirror ? 2 : 1) : undefined
+  const to = period ? Math.max(box.x + box.w, period + W) : box.x + box.w
+  const xs: { x: number; odd: boolean }[] = []
+  const x0 = (W - w) / 2
+  if (across)
+    for (let i = Math.floor(box.x / w); i * w < to; i++) xs.push({ x: i * w, odd: i % 2 !== 0 })
+  else if (period)
+    for (let k = Math.ceil((box.x - x0 - w) / pitch); x0 + k * pitch < to; k++)
+      xs.push({ x: x0 + k * pitch, odd: false })
+  else xs.push({ x: x0, odd: false })
   const ys: number[] = []
   if (down) for (let j = Math.floor((box.y - top) / h); top + j * h < box.y + box.h; j++) ys.push(j)
   else ys.push(0)
   const out: Piece[] = []
   for (const j of ys)
-    for (const i of xs) {
-      const x = Number.isNaN(i) ? (W - w) / 2 : i * w
+    for (const { x, odd } of xs)
       out.push({
         url: pic.url,
         x,
@@ -199,11 +218,10 @@ function picturePieces(
         w: across && !pixel ? w + 1 : w,
         h: down && !pixel ? h + 1 : h,
         pixel,
-        flip: layer.mirror && !Number.isNaN(i) && i % 2 !== 0,
+        flip: layer.mirror && across && odd,
         opacity: layer.opacity,
       })
-    }
-  return out
+  return { pieces: out, period }
 }
 
 function scatteredPieces(
@@ -212,16 +230,20 @@ function scatteredPieces(
   assets: Readonly<Record<string, string>>,
   frame: LayerFrame,
   box: Box,
-): Piece[] {
+): Made {
   const set = layer.pieces
-  if (!set) return []
+  if (!set) return { pieces: [] }
   const svgs = set.assets.map((id) => assets[id]).filter((s): s is string => !!s)
-  if (!svgs.length) return []
+  if (!svgs.length) return { pieces: [] }
   const random = mulberry32(fnv1a(`${frame.seed ?? 1}:layer${index}`))
   const scale = frame.pixelScale ?? 4
   const out: Piece[] = []
   const every = Math.max(20, set.every)
-  for (let x = box.x + random() * every; x < box.x + box.w; x += every * (0.6 + random() * 0.8)) {
+  // a drifting scatter is made over one period, the frame's width, and repeated (12.2)
+  const period = frame.drifts && layer.drift ? frame.width : undefined
+  const from = period ? 0 : box.x
+  const end = period ?? box.x + box.w
+  for (let x = from + random() * every; x < end; x += every * (0.6 + random() * 0.8)) {
     const svg = svgs[Math.floor(random() * svgs.length)]!
     const lift = set.lift[0] + random() * (set.lift[1] - set.lift[0])
     const size = sized(svg, scale, set.height && set.height * frame.height)
@@ -229,7 +251,12 @@ function scatteredPieces(
     const y = align === 'top' ? edge : align === 'center' ? edge - size.h / 2 : edge - size.h
     out.push({ url: assetUrl(svg), x, y, ...size, opacity: layer.opacity })
   }
-  return out
+  if (!period) return { pieces: out }
+  const to = Math.max(box.x + box.w, 2 * period)
+  const copies: Piece[] = []
+  for (let k = Math.floor(box.x / period); k * period < to; k++)
+    for (const p of out) copies.push({ ...p, x: p.x + k * period })
+  return { pieces: copies, period }
 }
 
 /** a coverage at most 200 frames from the frame each way (a camera turned edge-on to a layer) */
@@ -261,8 +288,13 @@ export function placeLayers(
     const box = clampBox(cover(depth, index), frame)
     const placed: PlacedLayer = { index, layer, depth, front: inFront(layer), pieces: [] }
     if (layer.colors?.length) placed.fill = { colors: layer.colors, box }
-    else if (layer.pieces) placed.pieces = scatteredPieces(layer, index, assets ?? {}, frame, box)
-    else placed.pieces = picturePieces(layer, assets ?? {}, frame, box)
+    else {
+      const made = layer.pieces
+        ? scatteredPieces(layer, index, assets ?? {}, frame, box)
+        : picturePieces(layer, assets ?? {}, frame, box)
+      placed.pieces = made.pieces
+      if (made.period) placed.period = made.period
+    }
     if (placed.fill || placed.pieces.length) out.push(placed)
   }
   return out
@@ -270,29 +302,37 @@ export function placeLayers(
 
 /**
  * A fly-through's layers when its camera never moves (a 3D object, the Fixed camera): laid out over
- * the frame, plus `margin` frames each side (a drifting layer's room)
+ * the frame; the Fixed camera's drifting layers get their period and the room it needs (12.2)
  */
 export function standingLayers(
-  flyThrough: { layers?: FlyThroughBackLayer[]; assets?: Record<string, string>; seed?: number },
+  flyThrough: {
+    kind?: string
+    layers?: FlyThroughBackLayer[]
+    assets?: Record<string, string>
+    seed?: number
+  },
   frame: { width: number; height: number },
-  margin = 0.1,
 ): PlacedLayer[] {
   return placeLayers(
     flyThrough.layers,
     flyThrough.assets,
-    { ...frame, seed: flyThrough.seed },
-    () => coverageOf([IDENTITY], frame, margin),
+    { ...frame, seed: flyThrough.seed, drifts: flyThrough.kind === 'fixed' },
+    () => coverageOf([IDENTITY], frame),
   )
 }
 
-/** the Fixed camera's drift: a layer slides by `drift × width` a second, wrapping at `wrap` px */
+/**
+ * The Fixed camera's drift: a layer slides by `drift × width` a second, wrapping at its `period`
+ * px (`PlacedLayer.period`, 12.2; absent: the frame's width), so the offset stays within one
+ * period however long the show runs
+ */
 export function driftMatrix(
   layer: FlyThroughBackLayer,
   seconds: number,
   frame: { width: number },
-  wrap = frame.width,
+  period = frame.width,
 ): Mat {
   const shift = (layer.drift ?? 0) * frame.width * seconds
-  const w = Math.max(1, wrap)
+  const w = Math.max(1, period)
   return [1, 0, 0, 1, -(((shift % w) + w) % w), 0]
 }

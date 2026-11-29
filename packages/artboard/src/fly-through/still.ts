@@ -8,6 +8,7 @@ import type { FlyThrough } from '../types-fly-through'
 import { svgDataUrl } from '../utils/generated-icon'
 import { restPlanes } from './kind'
 import { loadFlyThroughKindWithArt as loadFlyThroughKind } from './load-art'
+import { canvasOf, slidesOf } from './slides'
 import type { FlyThroughShot } from './shot'
 import { flyThroughTrack, type Track } from './track'
 
@@ -30,35 +31,49 @@ export function shotTrack(shot: FlyThroughShot, size: { width: number; height: n
   return flyThroughTrack(shot.flyThrough, shot.stops, shot.frame ?? size)
 }
 
-async function drawStill(
+/**
+ * Draw a still using the supplied track when the output is smaller than the design frame;
+ * `moving`: a frame inside a move and its way, so the world is drawn moving (a strip's hero walks, 3.1)
+ */
+export async function drawStill(
   shot: FlyThroughShot,
   frame: { width: number; height: number },
+  track = shotTrack(shot, frame),
+  moving?: -1 | 1,
 ): Promise<string> {
   const { flyThrough, t, faces } = shot
-  const kind = await loadFlyThroughKind(flyThrough.kind)
-  const track = shotTrack(shot, frame)
-  const background = await kind.still(flyThrough, track, t, frame)
-  if (!faces) return background
-  const planes = restPlanes(kind, track, t)
-  if (!planes.length) return background
+  const front = slidesOf(flyThrough) === 'canvas' ? canvasOf(flyThrough) : undefined
+  const [world, canvas] = await Promise.all([
+    loadFlyThroughKind(flyThrough.kind),
+    front && loadFlyThroughKind('canvas'),
+  ])
+  const faceTrack = front ? flyThroughTrack(front, shot.stops, track) : track
+  const [background, foreground] = await Promise.all([
+    world.still(flyThrough, track, t, frame, moving),
+    front && canvas?.still(front, faceTrack, t, frame, moving),
+  ])
+  const planes = faces ? restPlanes(canvas ?? world, faceTrack, t) : []
+  if (!foreground && !planes.length) return background
 
   const { width, height } = frame
   const size = `width="${width}" height="${height}"`
   const imageSize = `${size} preserveAspectRatio="none"`
-  const perspective = perspectiveOf({ flyThrough, track })
+  const perspective = perspectiveOf({ flyThrough: front ?? flyThrough, track: faceTrack })
   const pictures = await Promise.all(
     planes
       .sort((a, b) => a.z - b.z)
       .map(async (plane) => {
-        const src = await faces(plane.index)
+        const src = await faces?.(plane.index)
         if (!src) return ''
         const matrix = planeMatrix(plane.transform, width, height, perspective).join(' ')
         return `<image href="${escapeMarkup(src)}" ${imageSize} transform="matrix(${matrix})" opacity="${plane.opacity}"/>`
       }),
   )
-  if (!pictures.some(Boolean)) return background
+  if (!foreground && !pictures.some(Boolean)) return background
+  const image = (src: string) => `<image href="${escapeMarkup(src)}" ${imageSize}/>`
+  const layers = image(background) + (foreground ? image(foreground) : '')
   return svgDataUrl(
-    `<svg xmlns="http://www.w3.org/2000/svg" ${size} viewBox="0 0 ${width} ${height}"><image href="${escapeMarkup(background)}" ${imageSize}/>${pictures.join('')}</svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" ${size} viewBox="0 0 ${width} ${height}">${layers}${pictures.join('')}</svg>`,
   )
 }
 

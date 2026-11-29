@@ -5,6 +5,8 @@ import type { ArtboardDocument } from '../../types'
 import type { CanvasFlyThrough } from '../../types-fly-through'
 import { createDocument, createPage, createShape } from '../../utils/factory'
 import { setFlyThroughFaces } from '../faces'
+import { setLayersPart } from '../layers/hook'
+import * as layers from '../layers/part'
 import { flyThroughTrack } from '../track'
 import { kind } from './index'
 import { canvasNodes, setCanvasArt } from './paint'
@@ -25,6 +27,7 @@ const flyThrough: CanvasFlyThrough = {
   ],
 }
 setCanvasArt(canvasArt)
+setLayersPart(layers)
 
 describe('the canvas layer', () => {
   it('draws the plane, a card per board and the decorations, moved on draw', async () => {
@@ -59,6 +62,33 @@ describe('the canvas layer', () => {
     layer.destroy()
     cut.destroy()
     expect(host.children).toHaveLength(0)
+  })
+
+  it('background layers move behind and in front of the canvas cards and decoration', () => {
+    const host = document.createElement('div')
+    const layered: CanvasFlyThrough = {
+      ...flyThrough,
+      layers: [
+        { colors: ['#223344'], depth: 0.5 },
+        { colors: ['#556677'], depth: 2 },
+      ],
+    }
+    const layer = kind.mount(host, layered, flyThroughTrack(layered, refs, frame), {
+      ...frame,
+      mode: 'show',
+      reduced: false,
+      light: false,
+    })
+    const root = host.firstElementChild!
+    const back = root.firstElementChild!.querySelector('[data-back-layer="0"]')!
+    const front = root.lastElementChild!.querySelector('[data-back-layer="1"]')!
+    expect(root.children[1]?.hasAttribute('data-board')).toBe(true)
+    expect(root.children[root.children.length - 2]?.hasAttribute('data-decoration')).toBe(true)
+    const atRest = [back, front].map((el) => el.getAttribute('transform'))
+    layer.draw(0.5, true)
+    for (const [i, el] of [back, front].entries())
+      expect(el.getAttribute('transform')).not.toBe(atRest[i])
+    layer.destroy()
   })
 
   it('a detail board lying on a larger one is drawn over it', () => {

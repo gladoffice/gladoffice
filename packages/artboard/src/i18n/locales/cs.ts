@@ -3116,6 +3116,7 @@ export default {
   'Pictures|look group': 'Obrázky',
   'Inspired by|look group': 'Inspirace',
   'Memes & jokes|look group': 'Memy a vtipy',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'Článek',
@@ -3257,6 +3258,7 @@ export default {
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint vynechá: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'chůzi a skoky hlavní postavy',
   'the parallax layers|fly-through pptx loss': 'vrstvy s paralaxou',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': 'průlet po silnici',
   'the bounce and burst moves|fly-through pptx loss': 'pohyby s odskokem a rozpadem',
   "the plane's lean|fly-through pptx loss": 'naklonění roviny',
@@ -3286,6 +3288,12 @@ export default {
   'Snow|road scenery': 'Sníh',
   'Circuit|road scenery': 'Závodní okruh',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'Scenes|fly-through placement': 'Scenes',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': 'Zobrazení při přiblížení',
   "Hide this stop's content until the camera comes near":
     'Skrýt obsah této zastávky, dokud se kamera nepřiblíží',
@@ -3328,6 +3336,7 @@ export default {
   'Swimming pool|platformer theme': 'Krytý bazén',
   'Gymnasium|platformer theme': 'Sportovní hala',
   'Beach|platformer theme': 'Pláž',
+  'Open-water surf|platformer theme': 'Open-water surf',
   'Forest ice track|road scenery': 'Ledová dráha v lese',
   'Alpine ice track|road scenery': 'Ledová dráha v horách',
   'Floodlit ice track|road scenery': 'Osvětlená ledová dráha',
@@ -3339,6 +3348,8 @@ export default {
   'Swimming pool|layer preset': 'Krytý bazén',
   'Gymnasium|layer preset': 'Sportovní hala',
   'Beach|layer preset': 'Pláž',
+  'Open-water surf|layer preset': 'Open-water surf',
+  'Lunar surface|layer preset': 'Lunar surface',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Město',
   'Country or region|globe place type': 'Země nebo region',

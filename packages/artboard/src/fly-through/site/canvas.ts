@@ -5,11 +5,15 @@ import type { FlyThroughKindModule } from '../kind'
 import { canvasPlanes } from '../canvas/camera'
 import { mountCanvas } from '../canvas/layer'
 import { setCanvasArt } from '../canvas/paint'
-import { readFlyThroughBlocks, startFlyThrough } from './runtime'
+import { readFlyThroughBlocks, runDeck, runSitePage } from './runtime'
 import { linkedLayers } from '../layers/hook'
+import { setCanvasRuntime } from './canvas-hook'
+import { stackFlyThrough } from '../stack'
+import { slidesOf } from '../slides'
 
+const blocks = readFlyThroughBlocks()
 const art: Record<string, string> = {}
-for (const { data } of readFlyThroughBlocks()) Object.assign(art, data.art)
+for (const { data } of blocks) Object.assign(art, data.art)
 setCanvasArt({ svg: (d) => art[d.element.id] ?? '' })
 
 /**
@@ -24,4 +28,10 @@ const kind: FlyThroughKindModule = {
 
 // the background layers ride the scroll timeline where there is one (12.6), when the page runs
 // js/fly-through-layers.js before this runtime
-startFlyThrough(kind, linkedLayers, 'canvas')
+if (blocks.some(({ data }) => slidesOf(data.flyThrough) === 'canvas'))
+  setCanvasRuntime((world) => stackFlyThrough(world, kind))
+for (const { data, root } of blocks) {
+  if (data.flyThrough.kind !== 'canvas') continue
+  if (data.host === 'deck') runDeck(kind, data)
+  else runSitePage(kind, data, document, linkedLayers, root)
+}

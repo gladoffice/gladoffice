@@ -3063,6 +3063,7 @@ export default {
   'Pictures|look group': 'الصور',
   'Inspired by|look group': 'مصادر الإلهام',
   'Memes & jokes|look group': 'الميمات والنكات',
+  'Zoom reveal|fly-through look': 'Zoom reveal',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'مقال',
@@ -3202,6 +3203,7 @@ export default {
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'يحذف PowerPoint ما يلي: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'مشي الشخصية الرئيسية وقفزاتها',
   'the parallax layers|fly-through pptx loss': 'طبقات اختلاف المنظر',
+  'the 2D canvas camera moves|fly-through pptx loss': 'the 2D canvas camera moves',
   'the flight along the road|fly-through pptx loss': 'التحليق على امتداد الطريق',
   'the bounce and burst moves|fly-through pptx loss': 'حركتا الارتداد والتفتّت',
   "the plane's lean|fly-through pptx loss": 'ميل السطح',
@@ -3231,6 +3233,12 @@ export default {
   'Snow|road scenery': 'ثلج',
   'Circuit|road scenery': 'حلبة سباق',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'Scenes|fly-through placement': 'Scenes',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': 'إظهار عند الاقتراب',
   "Hide this stop's content until the camera comes near":
     'إخفاء محتوى نقطة التوقف هذه حتى تقترب الكاميرا',
@@ -3273,6 +3281,7 @@ export default {
   'Swimming pool|platformer theme': 'مسبح داخلي',
   'Gymnasium|platformer theme': 'صالة رياضية مغطاة',
   'Beach|platformer theme': 'شاطئ',
+  'Open-water surf|platformer theme': 'Open-water surf',
   'Forest ice track|road scenery': 'مضمار جليدي في الغابة',
   'Alpine ice track|road scenery': 'مضمار جليدي بين الجبال',
   'Floodlit ice track|road scenery': 'مضمار جليدي مضاء',
@@ -3284,6 +3293,8 @@ export default {
   'Swimming pool|layer preset': 'مسبح داخلي',
   'Gymnasium|layer preset': 'صالة رياضية مغطاة',
   'Beach|layer preset': 'شاطئ',
+  'Open-water surf|layer preset': 'Open-water surf',
+  'Lunar surface|layer preset': 'Lunar surface',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'مدينة',
   'Country or region|globe place type': 'بلد أو منطقة',

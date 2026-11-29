@@ -1383,14 +1383,28 @@ their editors` (`e2e/web/template-groups.spec.ts`).
       The index build merges them into `looks` from the template's fly-through data (`flyThroughLooks`,
       `fly-through/looks.ts`; never tagged by hand, and the template validator rejects them), and
       the gallery names them with the Fly-through mode's names for the kinds (`FLY_THROUGH_KIND_NAMES`,
-      translated with the interface) as the look files do not hold them. Acceptance: `every
+      translated with the interface) as the look files do not hold them. Two more looks of the
+      group, after the kinds (owner decision, 2026-11-29), name what a fly-through does rather than
+      its kind, derived the same way: `fly-through-reveal`, **Zoom reveal**, when any stop of any of
+      the template's fly-throughs has `reveal: true` (fly-through.md, 11.3; an element's own
+      `reveal` only chooses what fades on such a stop, so alone it gives no look), and
+      `fly-through-layers`, **Background layers**, when any of its fly-throughs has a background
+      layer that draws (fly-through.md, 12.1: a layer of `layers` with a picture, an asset, colours
+      or pieces; a layer with none of them is kept in the file but not drawn, so it does not count).
+      A platformer theme counts through the layers it fills: the theme presets write their layers
+      into `layers` (12.4), and the strip's own `theme` draws only its lane (3.1), no background. Their names
+      are interface strings (`Zoom reveal|fly-through look`, and Fly-through mode's
+      `Background layers|fly-through`), so the popover's search finds them by name as it finds
+      the kinds. Acceptance: `every
 look of the vocabulary is in exactly one group, and every grouped look exists`, `lists the
 looks under headings in the fixed order, most used first within a group`, `a fly-through gives its
-template one look per kind; no fly-through, none`, `names the fly-through looks with the Fly-through mode names,
+template one look per kind; no fly-through, none`, `a stop that reveals gives the Zoom reveal look,
+a layer that draws the Background layers look`, `names the fly-through looks with the Fly-through mode names,
 and filters by them` (`packages/artboard/src/gallery/looks.test.ts`), `a look group heading
 chooses its looks together, and shows when all of them are chosen`
       (`packages/artboard/src/gallery/filters.test.ts`), `the Looks filter has a look per fly-through
-kind that keeps that kind's fly-through templates`
+kind that keeps that kind's fly-through templates`, `the Looks filter keeps the zoom reveal and
+background layer templates`
       (`packages/templates/src/gallery.integration.test.ts`); end to end (Chromium,
       `e2e/web/template-filters.spec.ts`): `a Looks group heading chooses all its looks`.
     - **Use** (owner decision, 2026-11-01; template-semantics.md, Uses): a "Use" button (with

@@ -52,7 +52,7 @@
 
   const atRest = (t: number) => {
     planes = live ? restPlanes(live.kind, live.track, t) : []
-    planesAt = { t, track: live?.track }
+    planesAt = { t, track: live?.kind.planeTrack?.(live.track) ?? live?.track }
   }
 
   /** the page of the other stop's plane under a point of the window, topmost first (11.4) */

@@ -79,7 +79,7 @@ const OVERVIEW_MARGIN = 1.05
  * (`camera`, docs/spec/fly-through.md, 11.2) is only the camera's frame: its own, else the
  * overview of every other board; boards without a place lie below the last real board.
  */
-export function canvasBoards(flyThrough: CanvasFlyThrough, track: Track): Board[] {
+export function canvasBoards(flyThrough: Pick<CanvasFlyThrough, 'boards'>, track: Track): Board[] {
   const out: Board[] = []
   let prev: Board | undefined
   const overviews: number[] = []
@@ -265,30 +265,13 @@ export function nodeMatrix(cam: Camera, node: PlaneNode, box: Size, frame: Size)
   ]
 }
 
-/** the fly-through a track was last drawn with (planes get only the track) */
-const flyThroughs = new WeakMap<Track, CanvasFlyThrough>()
-/** and by its stops, for a host that made its own track of the same stops (a still's, a render's) */
-const byStops = new Map<string, CanvasFlyThrough>()
-const stopsKey = (track: Track) => track.stops.map((s) => s.id).join('\n')
-export function rememberCanvas(track: Track, flyThrough: CanvasFlyThrough): void {
-  flyThroughs.set(track, flyThrough)
-  const key = stopsKey(track)
-  byStops.delete(key)
-  byStops.set(key, flyThrough)
-  // a few fly-throughs at once (a deck, a website's pages)
-  if (byStops.size > 32) byStops.delete(byStops.keys().next().value!)
-}
-
 /**
  * The slides laid out at t (10.4): every board whose box meets the frame (with a 10 % margin),
  * at most six, the stop nearest t in front
  */
 export function canvasPlanes(track: Track, t: number): PlaneShot[] {
-  const made = trackFlyThrough(track)
-  const flyThrough =
-    flyThroughs.get(track) ??
-    byStops.get(stopsKey(track)) ??
-    (made?.kind === 'canvas' ? made : { kind: 'canvas' })
+  const flyThrough = trackFlyThrough(track)
+  if (track.scenery || flyThrough?.kind !== 'canvas') return []
   const cam = cameraAt(flyThrough, track, t)
   const frame = { width: track.width, height: track.height }
   const mx = frame.width * 0.1

@@ -34,6 +34,7 @@ export function themeLayers(theme: StripTheme): FlyThroughBackLayer[] {
   }
   for (const s of theme.scatter.filter((s) => s.layer === 'front'))
     out.push({ pieces: pieceSet(s), depth: PARALLAX.front })
+  if (theme.foreground) out.push({ ...theme.foreground, mirror: true, depth: PARALLAX.front })
   return out
 }
 
@@ -69,6 +70,34 @@ export const LAYER_PRESETS: LayerPreset[] = [
   landscape('swimming-pool', 'buildings-swimming-pool', ['#a9dcee', '#eaf7f5']),
   landscape('gymnasium', 'buildings-gymnasium', ['#e8edf1', '#f7f1e4']),
   landscape('beach', 'nature-beach', ['#86cdee', '#f6f0da']),
+  landscape('open-water-surf', 'nature-open-water', ['#7fcff0', '#eaf6f2']),
+  {
+    // a static Moon backdrop: every layer stands (depth 0), so it fits every kind that takes
+    // standing layers, a 3D object included (fit.ts); not a road, whose ground layers it has
+    id: 'lunar',
+    group: 'landscape',
+    layers: [
+      { colors: ['#000000', '#0a0d16'], depth: 0 },
+      { asset: 'nature-lunar-stars-flat-cut', depth: 0, repeat: 'both' },
+      {
+        asset: 'nature-earth-crescent-flat-cut',
+        depth: 0,
+        repeat: 'none',
+        align: 'top',
+        height: 0.2,
+        lift: -0.1,
+      },
+      { asset: 'nature-lunar-surface-layer-back-flat-cut', depth: 0, height: 0.5, mirror: true },
+      { asset: 'nature-lunar-surface-layer-mid-flat-cut', depth: 0, height: 0.45, mirror: true },
+      {
+        asset: 'nature-lunar-surface-layer-front-flat-cut',
+        depth: 0,
+        height: 0.3,
+        lift: -0.2,
+        mirror: true,
+      },
+    ],
+  },
   ...STRIP_THEMES.map((theme) => ({
     id: `platformer-${theme.id}`,
     group: 'platformer' as const,

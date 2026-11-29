@@ -189,3 +189,30 @@ describe('the canvas panel', () => {
     expect(canvas().depth).toEqual({})
   })
 })
+
+it.each([
+  ['on a 2D canvas the canvas panel moves a board on the same fly-through', 'deck'],
+  ["on a 2D canvas the canvas panel moves a board on a video's fly-through", 'video'],
+] as const)('%s', async (_name, kind) => {
+  editor.loadDoc({
+    ...editor.documentNow,
+    kind,
+    flyThrough: {
+      kind: 'road',
+      theme: 'night',
+      slides: 'canvas',
+      boards: { b: { x: 4000, y: 540 } },
+    },
+  })
+  render(Panel, { props: { target: {}, stop: 'b' } })
+  const board = document.querySelector('[data-canvas-node="b:b"]')!
+  const past = editor.past.length
+  await fireEvent.pointerDown(board, { button: 0, clientX: 600, clientY: 300, pointerId: 1 })
+  await fireEvent.pointerMove(board, { clientX: 630, clientY: 310, pointerId: 1 })
+  await fireEvent.pointerUp(board, { clientX: 630, clientY: 310, pointerId: 1 })
+  expect(editor.doc.flyThrough).toMatchObject({ kind: 'road', theme: 'night', slides: 'canvas' })
+  expect(editor.doc.flyThrough?.boards?.b?.x).toBeGreaterThan(4000)
+  expect(editor.past.length).toBe(past + 1)
+  editor.undo()
+  expect(editor.doc.flyThrough?.boards?.b?.x).toBe(4000)
+})

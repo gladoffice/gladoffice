@@ -5,7 +5,8 @@ import type { CanvasFlyThrough } from '../../../types-fly-through'
 import { editor } from '../../../store/editorStore.svelte'
 import { createDocument, createPage, createShape, createText } from '../../../utils/factory'
 import { flyThroughTrack } from '../../../fly-through/track'
-import { canvasOf } from '../../../fly-through/canvas/edit'
+import { editableCanvas } from '../../../fly-through/canvas/edit'
+import { canvasOf } from '../../../fly-through/slides'
 import { applyGesture, mapCamera, pickedPlace, toPlane, toView } from './map'
 import { onPlane } from './place'
 
@@ -41,20 +42,21 @@ describe('the canvas map', () => {
   it('the overview map moves, turns and scales a board in one undo step', () => {
     editor.loadDoc(deck({ kind: 'canvas' }))
     const target = {}
-    const track = flyThroughTrack(canvasOf(editor.doc, target)!, refs, frame)
-    const base = pickedPlace(canvasOf(editor.doc, target)!, track, { board: 'b' })!
+    const canvas = canvasOf(editableCanvas(editor.doc, target))!
+    const track = flyThroughTrack(canvas, refs, frame)
+    const base = pickedPlace(canvas, track, { board: 'b' })!
     expect(base).toEqual({ x: 960, y: 1890, rotation: 0, scale: 1 })
     editor.beginGesture()
     for (const g of [{ dx: 10 }, { dx: 100, dy: -50, turn: 200, scale: 1.5 }])
-      editor.mapDocument((d) => applyGesture(canvasOf(d, target)!, { board: 'b' }, base, g), {
+      editor.mapDocument((d) => applyGesture(editableCanvas(d, target)!, { board: 'b' }, base, g), {
         transient: true,
       })
     editor.endGesture()
-    expect(canvasOf(editor.documentNow, target)!.boards).toEqual({
+    expect(editableCanvas(editor.documentNow, target)!.boards).toEqual({
       b: { x: 1060, y: 1840, rotation: -160, scale: 1.5 },
     })
     editor.undo()
-    expect(canvasOf(editor.documentNow, target)!.boards).toBeUndefined()
+    expect(editableCanvas(editor.documentNow, target)!.boards).toBeUndefined()
   })
 
   it('a decoration scales about its centre and turns', () => {

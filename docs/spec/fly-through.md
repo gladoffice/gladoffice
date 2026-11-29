@@ -68,6 +68,7 @@ interface FlyThroughBase {
   seed?: number // for anything seeded (scattered props, dust); absent: the document's motion seed
   layers?: FlyThroughBackLayer[] // the background layers, back to front, at most 12 (section 12)
   assets?: Record<string, string> // library asset id → its SVG, every asset the fly-through draws (self-contained)
+  slides?: string // where the slides are: 'scene' (absent), 'canvas' or 'flat' (section 14)
 }
 
 interface StripFlyThrough extends FlyThroughBase {
@@ -371,9 +372,9 @@ a road, whose sections are its boards (below).
   next section's top (`restEnds`, `fly-through/site/boards.ts`, and `scrollT`'s rest ends). A page
   scaled to the viewport's width is held in its own layout px (the transform wrapped in its
   scale). Reduced motion, no JavaScript and the stills keep the sections in flow, as before;
-  the other kinds' sections scroll in flow. **Temporary** (coordinator, 2026-11-29): a road with
-  `sectionsInFlow: true` keeps its sections in flow under the moving road (Brakefield Push House,
-  kept as it is until a planned backdrop option replaces this field). Acceptance:
+  the other kinds' sections scroll in flow. A road whose `slides` is `'flat'` keeps its sections
+  in flow under the moving road (14.4; Brakefield Push House), and on a 2D canvas (`'canvas'`)
+  the sections ride the canvas's boards instead (14.5). Acceptance:
   `a road website lays its sections out by the planes, held in the viewport, and hides the others`
   (`fly-through/site/runtime.test.ts`), `a section taller than the viewport rests while it
 scrolls, then the move plays before the next top` and `a board is held in the viewport about
@@ -501,7 +502,7 @@ t)` as the export's 2-D matrices (`planeMatrix`), nearer in front, each scene's 
 move a scene enters with`, `a video with a fly-through exports frames whose scene changes show the
 move`, `a move's frames draw the fly-through moving the way the move goes, a rest frame standing`
   (`export/video/fly-through.test.ts`), `a rest frame pictures the boards in view as the stills
-do; a move frame does not`, `a move frame draws the kind still moving the way the move goes`
+do; a move frame does not`, `a move frame draws the still moving the way the move goes`
   (`export/video/fly-through-picture.test.ts`), `a strip's still in a move walks the hero; at rest it
 stands` (`fly-through/strip/strip.test.ts`), `the preview draws the fly-through at the playhead's driver
 and lays a move's scenes out by planes`, `the preview fades a moving scene's revealing elements by the camera, as the export does`, `reduced motion cuts a video's fly-through to the
@@ -534,7 +535,7 @@ level, a website on its pages` (`packages/templates/src/fly-through-validate.tes
   gradient and bands as a layer preset, its default hero and the heroes it allows (the hero
   picker offers only those).
   At least four in Alpha (each theme lists its heroes: all eleven pixel characters, or twelve
-  `humanoid-v1` side views of its vector style):
+  `humanoid-v1` side views of its vector style, except a theme that restricts the motion):
   - **pixel** themes from the library's pixel platformer set (`tiles-pf-*`, `objects-pf-*`,
     `buildings-pf-backdrop-*`, palette `meadow-24`; docs/spec/svg-asset-library.md 15), with a
     pixel hero (`people-pf-*`, `rig: "frames"`, its own `walk`, `jump` and `idle` clips):
@@ -545,7 +546,10 @@ level, a website on its pages` (`packages/templates/src/fly-through-validate.tes
     the theme's flat band and edge colours (no pixel tiles), their blocks, coins and props are
     that style's objects.
     ST1 adds Running track (`track`), Ski-jump hill (`ski-jump`), Winter forest (`snow-forest`), Alpine ridge (`alpine`) and Dirt track (`dirt-track`) in flat-cut; City street (`street`), Snowy town (`snow-town`) and Ski slope (`ski-slope`) in rounded-cartoon. Winter themes have near-white snow, cool blue shadows and appropriately dressed heroes. The edges of mirrored bands match and their bottom 12% is a solid colour.
-    ST2 adds Swimming pool (`pool`) and Beach (`beach`) in rounded-cartoon, and Gymnasium (`gym`) in flat-cut. The pool is an indoor tiled deck with bright rippled water, two-tone lane ropes, and a water-coloured gap. The gymnasium uses honey parquet and marked courts, not fitness machines or outdoor scenery. Beach pairs warm rippled sand with clear turquoise water, white surf and tide-pool gaps. Each theme has a matching hero and transparent-topped mirrored background strips. A template selects the matching theme, with at most two new templates per theme.
+    ST2 adds Swimming pool (`pool`) and Beach (`beach`) in rounded-cartoon, and Gymnasium (`gym`) in flat-cut. The pool looks along a lane from water level, with the hall's back wall, lane ropes, and the water surface instead of a tiled deck. Only its front-crawl swimmer is offered: the stroke plays over the walk cycle, with a translucent surface across the lower body. The gymnasium uses honey parquet and marked courts, not fitness machines or outdoor scenery. Beach pairs warm rippled sand with clear turquoise water, white surf and tide-pool gaps. Each theme has a matching hero and transparent-topped mirrored background strips. A template selects the matching theme, with at most two new templates per theme.
+    **Open-water surf** (`surf-sea`) is rounded-cartoon: a rider balances on a board underfoot over an open-sea horizon, swells and breakers. The water surface, not a beach, is the track; a gap shows deep water.
+    A theme may set `foreground?: StripBand`. Its repeated, mirrored asset is the last layer, at front depth, ahead of the lane and its hero. The top sits `lift + height` frame heights above the ground line; opacity may reveal the hero through the water. The surf crest just reaches the board, while the pool's water crosses the swimmer. A theme without this band omits the key and keeps its existing layers.
+    A theme may set `swim: true`: its hero swims along the surface and never jumps, so it passes blocks, hazards and gaps (water there) on the ground line and the strip has no jump arcs; a step still raises the ground under it. The pool sets it; the surf rider still hops, as a board can.
     Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
     open (and fills the layers and the hero, below); the theme picker, the kind chooser's
     Platformer (4.1) and `setFlyThrough` with a new strip theme (6) all choose it through one
@@ -579,14 +583,25 @@ pieces, layers and hero` (`components/fly-through/fly-through-mode.test.ts`).
   to whole multiples of that), so it never mixes pixel sizes with the tiles. It is an original rigged
   character of our SVG library in the theme's style: in a vector theme a `people-*` asset on the `humanoid-v1` rig (side view; about 155
   ship the walk poses). Choosing a hero samples the rig's `walk` motion (1000 ms, mirrored)
-  into 8 frames and its `jump` motion (crouch, push, flight, land) into 4, plus `idle`, as
-  bone matrices (`hero.frames`, `fly-through/strip/hero.ts`, the same forward kinematics as
-  `tools/svg-assets/lib/pose.mjs`, moved into a shared module rather than copied); the
-  drawing makes one picture per frame from the asset's SVG with each bone group's matrix,
-  cached, so neither the editor nor the runtime needs the rig library. Each frame stands its
-  lowest foot on the asset's ground line (the arc, not the motion, lifts the hero); the jump's
-  frames are the motion at 0.21 (crouch), 0.32 (push), 0.46 (flight) and 0.71 (landing) of its
-  length. The rigs, their motions and the posing maths are one module,
+  into 8 frames and takes the rig's poses `jump-crouch`, `jump-up`, `jump-down` and `land`
+  (the `jump` motion's keys at 300, 450, 650 and 1000 ms: crouch, push, flight, landing) and
+  `idle` as five more, all as bone matrices (`hero.frames`, `fly-through/strip/hero.ts`, the
+  same forward kinematics as `tools/svg-assets/lib/pose.mjs`, moved into a shared module
+  rather than copied); the drawing makes one picture per frame from the asset's SVG with each
+  bone group's matrix, cached, so neither the editor nor the runtime needs the rig library.
+  Each frame stands its lowest foot on the asset's ground line (the arc, not the motion, lifts
+  the hero).
+  **The asset's own poses.** Every one of those poses is the rig's with the asset's `poses`
+  entry of the same id laid over it, bone by bone (svg-asset-library.md, 6), the rest and jump
+  poses as the walk's: an asset that lies its body down (a swimmer) or crouches on a board
+  ships its own `idle` and jump poses, so a re-picked hero rests and jumps in its own attitude;
+  an asset that ships none gets the rig's. A hero picked again samples its frames afresh from its
+  asset, so no template needs its saved frames patched by hand.
+  **Extra bones.** A bone the asset adds to the rig (an `x-` id) is carried by its parent, as the
+  rig's bones are. One hung on the `root` (a board, a ball, a stroller) is not carried by the
+  pose: it keeps the place the setup pose has it in once the lowest foot stands on the ground
+  line, in every frame, so a board stays under the feet through a jump and never falls away
+  from them. The rigs, their motions and the posing maths are one module,
   `@gladoffice/artboard/rig` (svg-asset-library.md, 6). In a pixel theme the hero is a pixel character
   (`people-pf-*`, `rig: "frames"`) that plays its own `walk`, `jump` and `idle` clips instead.
   Never a copy of a known game's character, item or level (the library's not-like rule).
@@ -898,6 +913,14 @@ canvas from the current section to the next one. App screens have no fly-through
   KTX2): inlined, they compile WebAssembly and resolve files against the module's address at
   load, which a presented page's policy (no `wasm-unsafe-eval`) and its `blob:` script refuse;
   `flyThroughRuntimeChecks` fails on them.
+  **The CLI writes the same files** (`convert --to html` and the MCP `convert`; conversions.md,
+  Headless exports). The export runs on the CLI's design page in a local browser, where `?worker&url`
+  has no app origin to point at: `design-page.mjs` gives each runtime entry an address under the
+  page's own origin (`/runtimes/<name>.js`) and the CLI answers it from `dist/site-runtimes/<name>.js`
+  of the package, which `build.mjs` writes with esbuild (one self-contained ES module per entry, the
+  worker pipeline's target; a checkout bundles the one asked for in memory), so a deck or website
+  exported from the CLI carries the same `js/fly-through-<kind>.js` within the same budgets. An
+  address nobody answers never turns into an empty file: the export fails.
   A deck's runtime (`fly-through/site/runtime.ts`) listens to the deck runtime's `gladoffice:slide`
   event (`{ from, to, how, hold(promise) }`, sent on every slide change; the slide's builds
   wait for the promises held): it plays the move with `playFlyThroughMove`, laying the exported
@@ -916,7 +939,7 @@ canvas from the current section to the next one. App screens have no fly-through
   caption pictures; a slide at rest reuses it. In a move the still is told the move's way
   (`moving`, the frame's `under.moving`), so a strip's hero walks and jumps; at rest it is the
   slide's still with the boards in view (11.5, The pictures show them too: `restShot`,
-  `fly-through-picture.ts`, the stills' own `flyThroughStill`), so a camera stop's overview
+  `fly-through-picture.ts`, the stills' own `drawStill`, which also lays a 2D canvas or flat foreground over the world), so a camera stop's overview
   shows the boards' slides, not blank cards, as the deck's stills and the show do (11.4). The planes run wherever the frames run (the
   worker or the page). A road's billboards past the arriving one are not drawn in the video
   (their slides are not loaded). Acceptance (`export/video/fly-through.test.ts`):
@@ -1059,6 +1082,13 @@ Platformer (`fly-through/strip/*.test.ts`):
 - `a band ground draws its marks along each ground segment and none over a gap`
 - `setFlyThrough with a new strip theme copies its SVGs` (`agent/fly-through-ops.test.ts`)
 - `the picker lists a new theme by its name` (`components/fly-through/strip/Panel.test.ts`)
+- `the pool theme offers only swimmers`
+- `a swimming theme's hero passes blocks, hazards and gaps without a jump`
+- `a hero's idle and jump frames are the rig's poses with the asset's own laid over them`
+- `a hero picked again rests in its asset's own idle pose: the swimmer lies flat` (needs the library)
+- `an extra bone on the root stays under the lowest foot in every frame: the surf rider's board` (needs the library)
+- `a theme without a foreground band has no foreground key`
+- `setFlyThrough with the surf-sea theme copies its SVGs` (`agent/fly-through-ops.test.ts`)
 - `setFlyThrough with the pool theme copies its SVGs` (`agent/fly-through-ops.test.ts`)
 
 ST1 ice road (`fly-through/road/landscape.test.ts`):
@@ -1106,6 +1136,7 @@ Exports and ops:
 - `a deck with a fly-through exports to pptx with each stop's still as the slide background and its transition`
 - `a model fly-through exports a 3D model on every slide with Morph`
 - `the HTML export writes the fly-through runtime for its kind only and stills behind every slide`
+- `convert glad→html writes each fly-through kind's runtime as the real script, not the export page` (`packages/cli/tests/design-site-runtimes.test.ts`; the built package carries them: `tests/dist.test.ts`)
 - `a deck with a fly-through exports video whose frames between two slides show the move` (`export/video/fly-through.test.ts`)
 - `an exported deck paints each slide's fill under the live fly-through` (`fly-through/site/runtime.test.ts`)
 - `a strip's parallax layers and ground follow the scroll by CSS where the browser has scroll timelines` (`fly-through/site/scroll-css.test.ts`)
@@ -1875,7 +1906,8 @@ the editor view, one undo step`.
 
 A per-stop option: `FlyThroughStop.reveal?: true`. With it, that stop's slide content is hidden
 while the camera is far from the stop and fades in as the camera comes to it, driven by the
-camera's place, never by a clock.
+camera's place, never by a clock. The `setFlyThroughStop` op takes `reveal: true`, or
+`reveal: null` to clear it.
 
 - **What reveals:** every element of the slide (a website: of the section) except those that
   stay: by default an element whose `role` is `title` or `heading`, or whose `placeholder` is
@@ -1915,6 +1947,9 @@ camera's place, never by a clock.
 - **UI:** one checkbox, **Zoom reveal**, in Fly-through mode's side panel under the kind's own
   panel, for the current stop (every kind, every stop, the first included: the transition
   chip belongs to the move arriving at a stop, so the first stop has none). One undo step.
+- **Gallery:** a template with a stop that reveals has the `fly-through-reveal` look (Zoom
+  reveal) in the gallery's Looks filter, derived when the catalogue is indexed (shell.md,
+  Gallery filters › Looks; owner decision, 2026-11-29).
 
 ### 11.4 Boards in view
 
@@ -1933,6 +1968,7 @@ camera's place, never by a clock.
 
 `fly-through/*.test.ts` unless named:
 
+- `setFlyThroughStop sets and clears camera and reveal` (`agent/fly-through-ops.test.ts`)
 - `a direct jump goes straight from the leaving stop to the arriving one in at most 2.5 s` (`driver.test.ts`, `play.test.ts`)
 - **The pictures show them too** (owner, 2026-11-28): a slide's still at rest (thumbnails,
   PNG, JPEG, PDF, print, SVG, the presenter's next slide, a non-canvas kind's PowerPoint
@@ -2050,6 +2086,10 @@ interface FlyThroughBackLayer {
 - **Minimal:** a fly-through without `layers` draws no background layers: the other kinds as
   before; a platformer then shows its lane over the page fill (choosing a theme fills the
   layers, 3.1, and the three platformer templates carry theirs).
+- **Gallery:** a template with a layer that draws (one with a picture, an asset, colours or
+  pieces, a theme's included) has the `fly-through-layers` look (Background layers) in the
+  gallery's Looks filter, derived when the catalogue is indexed (shell.md, Gallery filters ›
+  Looks; owner decision, 2026-11-29).
 
 ### 12.2 Where a layer is (`fly-through/layers/place.ts`, pure)
 
@@ -2079,8 +2119,17 @@ Each kind gives the layer's **matrix at t**, a 2D affine map from layer space to
   backdrop under the field, whatever the camera does. (Until 2026-11-29 a deeper layer was a
   billboard in front of the first stop's eye; a turning camera skewed it.)
 - **Fixed camera** (`fixed`, its own branch): the layers stand; a layer with `drift` slides
-  sideways by `drift × W` a second, wrapping (`driftMatrix(layer, seconds, frame)`, the hook
-  that kind calls with its own clock).
+  sideways by `drift × W` a second (`driftMatrix(layer, seconds, frame, period)`, the hook
+  that kind calls with its own clock) and wraps at **its own period**, the distance after which
+  the layer looks as it did, so the wrap is never seen, however long the show runs
+  (`PlacedLayer.period`, set by `placeLayers` for a layer with `drift`): a repeating picture
+  (`repeat` `x` or `both`) has its tile's width, twice that with `mirror` (the copies
+  alternate); a picture drawn once (`none` with a `height`, or `y`) the frame's width plus its
+  own, so it has left on one side when its copy comes in on the other; scattered pieces the
+  frame's width (one scatter, made over one period and repeated). A layer with no such period
+  (a colour, a picture covering the frame) stands. Its tiles, copies and pieces are made over
+  `[0, period + W]`, so no offset shows an edge. The offset is the distance modulo the period,
+  so it stays in `[0, period)` and as exact after hours as at the start.
 - **The light mode** (2.6; phones, thumbnails) and **reduced motion:** every layer stands
   (its matrix at the first stop), so a phone draws them once; reduced motion cuts as the kind
   does.
@@ -2135,6 +2184,7 @@ front pieces (1.25), with the theme's own heights and lifts. The theme's lane pi
 templates are migrated to layers and keep their look (rendered before and after).
 All eight ST1 strip themes become `platformer-<id>` presets. Four additional flat-cut winter landscapes take their winter skies and layered SVGs from: `winter-forest` (`nature-winter-forest`), `alpine-ridge` (`nature-alpine-ridge`), `ski-jump` (`nature-ski-jump`) and `snowy-village` (`buildings-snowy-village`). The existing Snow mountains preset stays unchanged.
 ST2 adds automatic `platformer-pool`, `platformer-gym` and `platformer-beach` presets and uses the existing landscape recipe for three flat-cut sets: `swimming-pool` (`buildings-swimming-pool`), `gymnasium` (`buildings-gymnasium`), and `beach` (`nature-beach`). Each landscape draws only its own three bands at the existing depths and has its own sky. Existing presets are unchanged.
+Open-water surf pairs the rounded `platformer-surf-sea` with the flat-cut `open-water-surf` landscape: a sky gradient and only the three mirrored `nature-open-water` bands. The reworked `platformer-pool` inherits its front water band; the separate flat-cut `swimming-pool` landscape does not change. **Lunar surface** (`lunar`) is a landscape, not a strip theme: a static Moon backdrop. In order it draws black sky, tiled stars, one Earth at the top, a distant grey horizon, cratered regolith and near rocks, with no scattered pieces, all six at depth 0 (they stand, whatever the camera does). Every layer standing, it fits the kinds that take standing layers (12.1): a 3D object (`model`), a platformer (`strip`), a canvas, a 3D space and a fixed camera, and the editor offers it there. A road (`road`) takes only sky layers, so it is not offered there (the horizon, regolith and rocks are ground; the sky and the Earth alone would fit).
 Acceptance (`fly-through/layers/presets.test.ts`): `a platformer theme's preset draws its old
 layers at their old factors`, `every preset's assets exist in the library and share one style`, and
 `the swimming-pool, gymnasium and beach presets draw only their set's layers`.
@@ -2152,9 +2202,10 @@ every kind's side panel (owner-approved UI, 2026-11-28; nothing else visible):
 
 On a road, a 3D object or a 3D space (12.1) the panel offers only what fits: no depth slider (their layers
 stand), no theme pieces, a picture added at depth 0 (on a road hung from the top over the upper
-half, `align: 'top'`, `height: 0.5`), and only the presets whose every layer fits the kind (none
-of 12.4's today, all of which move; the select is hidden while none fits). A layer the kind does
-not draw keeps its row, so it can be removed.
+half, `align: 'top'`, `height: 0.5`), and only the presets whose every layer fits the kind (on a
+3D object the Lunar surface, whose layers all stand; on a road none, as every other preset of
+12.4 moves; the select is hidden while none fits). A layer the kind does not draw keeps its row,
+so it can be removed.
 
 Every change is one undo step; while a slider is dragged the canvas previews the parallax
 live: the fly-through is drawn at the move from the current stop to the next, at its middle,
@@ -2184,6 +2235,12 @@ mention them.
 
 `fly-through/layers/*.test.ts` unless named:
 
+- `a theme's foreground band is the last layer, drawn in front of the hero`
+- `the open-water-surf preset draws only its set's layers`
+- `the lunar preset is a landscape of a black sky, stars, the Earth and three grey bands, with no scattered pieces`
+- `the lunar preset's layers all stand, so a 3D object is offered it and a road is not`
+- `the panel offers a 3D object the lunar preset and a road no preset` (`components/fly-through/layers/Panel.test.ts`)
+- `setFlyThrough takes the lunar preset on a 3D object, whose layers all stand, and refuses it on a road` (`agent/fly-through-ops.test.ts`)
 - `cleanLayers clamps numbers, drops pictures and assets it cannot draw and keeps unknown values`
 - `a picture layer is laid out by its height, edge, lift and repeat over the coverage`
 - `a strip layer at depth d moves at d of the camera`
@@ -2192,6 +2249,8 @@ mention them.
 - `a space's layers stand: the identity at every t, whatever the camera does`
 - `in the light mode every layer stands`
 - `the fixed camera's drift slides a layer and wraps`
+- `a drifting layer's period is its tile, twice its tile mirrored, the frame plus its picture drawn once, or the frame for pieces`
+- `a drifting layer stays continuous and bounded over hours of show time`
 - `layers of depth one or less draw behind the content and deeper ones in front`
 - `a strip's and a canvas's still include the layers` (the space engine's PNG stills draw them
   through `drawLayers`, checked in the visual pass)
@@ -2308,13 +2367,14 @@ leaves to the one it arrives at` (`fly-through/fixed/scene.test.ts`).
   slide with opacity `1 − u` and the arriving one with `u`, untransformed, the arriving in
   front (Morph's fade of the unshared elements).
 - **Background layers** (12) stand, as a 3D object's do, through the layers hook (`layersPart()`,
-  12.3; nothing of them in `js/fly-through-fixed.js`): `standingLayers` (a margin of one frame
-  each side when a layer drifts), the back ones over the backdrop and under the objects, the
+  12.3; nothing of them in `js/fly-through-fixed.js`): `standingLayers` (a drifting layer
+  is made over its period, 12.2), the back ones over the backdrop and under the objects, the
   front ones over them (`fillLayerBoxes`). A layer with `drift` slides by `driftMatrix` on the
   layer's own clock (a `requestAnimationFrame` loop in `show` mode only, still under reduced
   motion). Stills draw them round the scene with `withStandingLayers` over the backdrop (the
   CLI, without a document, draws the scene and its backdrop alone). Acceptance (`fly-through/fixed/layer.test.ts`):
-  `the background layers stand behind and in front of the objects, a drifting one on its clock`.
+  `the background layers stand behind and in front of the objects, a drifting one on its clock`
+  and `a drifting picture slides on its clock and wraps at its own period, hours on`.
 - **The light mode** draws the same (nothing in it is heavy). **Phones** keep the live layer:
   the kind is not `stillsOnPhone`; its layer is a few DOM boxes.
 - **Reduced motion:** a cut (2.4), as every kind.
@@ -2387,3 +2447,191 @@ them scene objects`.
 
 E2E (Chromium): `a fixed camera deck plays in Present: the objects tween to the next stop`
 (`e2e/web/fixed-fly-through.spec.ts`). Template: `presentation-eclipse-luxor-2027-fixed-g1`.
+
+## 14. Where the slides are (`slides`)
+
+Owner decision, 2026-11-29 (Alpha; the UX settled with the coordinator the same day): the kind
+picker stays as it is and chooses the **world** (the backdrop). One new choice says where the
+slides (a website: the sections) are:
+
+| `slides`          | UI name (a website: the same words) | The slides                                                                                      |
+| ----------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------- |
+| absent, `'scene'` | In the scene                        | in the kind's scene, as sections 1–13 say (today's behaviour, unchanged)                        |
+| `'canvas'`        | On a 2D canvas                      | boards on a 2D canvas (10) drawn over the world, which shows through; the world is scenery only |
+| `'flat'`          | Normal transitions                  | each slide changes with its own page transition (a website scrolls as usual); scenery only      |
+
+The control is labelled **Slides** on decks, **Sections** on website pages and **Scenes** on
+videos (owner, 2026-11-29; video.md, 2, Words), with the same three options.
+
+### 14.1 The model
+
+```ts
+interface FlyThroughBase {
+  // …the existing fields…
+  slides?: string // 'scene' | 'canvas' | 'flat'; absent 'scene'; an unknown name is kept and drawn as 'scene'
+}
+// with slides 'canvas', the canvas kind's own fields (10.1) on the same fly-through, whatever its kind:
+//   boards?, decorations?, card?, depth?, tiltAtRest?   (no `plane`: the world shows through)
+```
+
+- **No second fly-through.** `kind` stays the world's kind; the foreground canvas reuses the
+  canvas kind's model on the same object (no field of another kind has these names). The
+  stops' map is shared: a stop's `duration`, `ease`, `camera` (11.2) and `reveal` (11.3) are
+  the foreground's and the world's at once. Existing files are unchanged: without `slides`
+  every fly-through draws as before (`a fly-through without slides draws exactly as before`).
+- **On a 2D canvas kind** `slides: 'canvas'` is the scene (the canvas's boards are the slides);
+  the UI does not offer it there. On a strip, road, model, space or fixed kind the canvas
+  fields are kept while `slides` is another value (switching back finds the boards where they
+  were) and drawn only with `'canvas'`.
+- **The file.** `sanitizeFlyThrough` keeps `slides` as a name (docs/format/README.md, Names
+  from a growing list) and cleans the canvas fields on any kind with the canvas's own rules
+  (`sanitizeCanvas`: boards of stops that are not stops dropped, decorations through the
+  element check, colours through `safeColor`); `pruneFlyThrough` drops stray boards on any
+  kind; `rekeyFlyThrough` rekeys them. The JSON Schema describes `slides` and lets the canvas
+  fields sit on every kind. Templates: `tools/fly-through-check.ts` as before.
+- **Two views of one object** (`fly-through/slides.ts`, pure, tiny, in the reader's chunk):
+  `slidesOf(ft)` (`'scene' | 'canvas' | 'flat'`, the canvas kind's `'canvas'` read as `'scene'`),
+  `canvasOf(ft)` (with `'canvas'`: the fly-through seen as a `CanvasFlyThrough`, `kind: 'canvas'`,
+  `plane: 'transparent'`, no `layers` or `assets`, the shared `stops`; memoised per object, so
+  stills cache) and `sceneryOnly(ft)` (a world behind a foreground canvas, or any kind with normal transitions).
+
+### 14.2 The world as scenery
+
+- `flyThroughTrack` marks the track `scenery: true` when `sceneryOnly(ft)`. A kind reads the
+  flag and draws **no boards**: the road no billboards, edit-mode faces, gantry posts, start
+  lights or finish banner (its course, landscape, light field and layers stay); the space no
+  board cards and no edit-mode faces (objects, bodies, environment and layers stay); the canvas
+  as a world under flat slides no cards and no faces (plane, decorations and layers stay, its
+  camera still framing its boards' places). The strip, the model and the fixed camera have no
+  boards: they draw as before. The kind's `planes` are not used with scenery.
+- **The driver is shared.** The world's track times every move: `moveDuration`, `moveT` and
+  `jumpWay` are the world kind's (its defaults, its jump rule, 11.1); the foreground canvas
+  reads the same `t` on its own track (`flyThroughTrack(canvasOf(ft), …)`, whose `timing` is the
+  world's kind, so a runtime that times the canvas alone times it the same). So the world
+  moves through its track in step with the slides' stops.
+
+### 14.3 On a 2D canvas (`slides: 'canvas'`)
+
+- **The stack** (`fly-through/stack.ts`, DOM through the kinds only): the world's layer, then
+  the canvas's layer of `canvasOf(ft)` over it in its own host, then the slides. One layer
+  object draws both at `t` (`draw`, `resize`, `update`, `destroy` reach both); the planes are the
+  canvas's (`canvasPlanes` on the canvas's track, whatever view the world plays). The canvas's
+  plane is transparent; its cards, decorations, lean (depth) and board shapes are the canvas's.
+- **Moves, jumps, links, back:** as the world's time says; the canvas camera passes over the
+  boards between on a jump (its own rule, 10.3) while a direct world goes straight (11.1); back
+  plays the move in reverse. **Camera stops** are the canvas's (11.2: a frame of its own, or the
+  overview); **boards in view** at rest and a click on one are the canvas's (11.4, `restPlanes`
+  of the canvas kind); **zoom reveal** reads the canvas's track (`revealAt(canvasTrack, t, i)`).
+- **Where:** `FlyThroughBackdrop` mounts the stack for every host (Page mode, the show, the
+  presenter view, the video preview); the show lays the slides out by the stack's planes.
+
+### 14.4 Normal transitions (`slides: 'flat'`)
+
+- **Decks (Present, the presenter view, the audience window, Preview transition):** the slide's
+  own `transition` plays as on a deck without a fly-through (the Animate panel shows the
+  transition picker again); at the same moment the world plays its move from the leaving
+  stop to the arriving one (the world's duration and ease); no planes. A slide with no
+  transition cuts while the world moves. The page fill stays under the world (2.3).
+- **Websites:** the sections scroll in their flow, as 2.5 already says; the world follows the
+  scroll as scenery. This is what the website roads want (owner, 2026-11-29: Brakefield).
+- **Videos** (2.7; owner, 2026-11-29): the video driver reads the same `t` (`flyThroughDrive`).
+  With `'flat'` the scene's own `transition` plays as on a video without a fly-through (the
+  timeline's scene strip draws its wedge again, the Animate panel shows the picker) and the
+  world moves behind it over the move's time: the transition's duration when the scene has
+  one, else the stop's (at most the scene's length). With `'canvas'` the scenes are boards
+  on the canvas, laid out by the canvas's planes. The preview, Play full screen and every
+  frame export (MP4, WebM, GIF, APNG, animated WebP; PNG and the other stills at each scene's
+  stop) composite the world under the canvas, as 14.5 says for a deck.
+- **Reduced motion:** a cut, as every move.
+
+### 14.5 Outputs
+
+| Output                     | `canvas`                                                                                                                                                                                                                                | `flat`                                                                                                                                                                                      |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Canvas, thumbnails, stills | the world's still with the canvas's still over it (one SVG: two `<image>`s, then the boards in view, 11.5), at the stop                                                                                                                 | the world's scenery still                                                                                                                                                                   |
+| PNG, JPEG, PDF, print, SVG | that still behind each slide                                                                                                                                                                                                            | that still behind each slide                                                                                                                                                                |
+| MP4, WebM, GIF, APNG       | every frame: the stack's still at the frame's `t` (the world's still under the canvas's, as 12.3 lays the field over its backdrop: never a transparent sky flattened to black), the slides by the canvas's planes                       | the world's still at `t`, the slides by their own transition as a deck without a fly-through exports them; the move lasts the transition's duration when the slide has one, else the stop's |
+| HTML (deck)                | the world's runtime and `js/fly-through-canvas.js`; the canvas runtime registers its layer on the global object (as the layers runtime does, 12.3) and the world's runtime mounts it over its own and lays the slides out by its planes | the world's runtime alone; it lays out no slides, and the deck runtime plays each slide's transition                                                                                        |
+| Website                    | During live playback, the world and foreground canvas follow the scroll in one sticky backdrop. Each section's picture moves with its board's card while the section keeps its space in the scroll flow.                                | the world's runtime alone, the sections in flow                                                                                                                                             |
+| PowerPoint                 | each slide's background the stack's still at its stop; the world kind's transition mapping; the notice names the 2D canvas's camera moves                                                                                               | each slide's background the world's still; the slide's own transition                                                                                                                       |
+
+- **Runtimes:** every byte cap of 5, 9.7, 10.5, 12.3 and 13.5 holds (`tools/check-web-build.mjs`).
+  The world's runtime finds the foreground renderer on the global object. On a website it uses
+  that renderer's planes to place sections in the viewport.
+- **The CLI** (`convert`, `render`): as for the world's kind (5); a canvas foreground's still is
+  SVG made in Node like any canvas still.
+
+### 14.6 The editor (Fly-through mode)
+
+- **One control:** a native select **Slides** (website: **Sections**) under the panel's heading,
+  (video: **Scenes**) shown when there is a fly-through: In the scene, On a 2D canvas, Normal
+  transitions; on a 2D canvas kind only In the scene and Normal transitions. One undo step
+  (`setFlyThroughSlides`, `fly-through/edit.ts`: `'scene'` removes the field). The kind
+  picker is unchanged.
+- **On a 2D canvas:** the canvas kind's editing is reused, not copied: the overview map takes
+  the canvas's place (10.8) over the world's still, and the canvas panel (boards, shapes,
+  decorations, Add camera stop here, Slight depth, Arrange) shows above the world kind's own
+  panel. Both edit the one fly-through: the canvas code reads `canvasOf(ft)` and writes the
+  canvas fields on it. The world kind's panel stays for the scenery (theme, layers, poses).
+- **Normal transitions:** the world's panel only; the Animate panel's transition picker is back.
+
+### 14.7 AI, the CLI and MCP
+
+- `setFlyThrough` takes `slides?` (`'scene'`, `'canvas'`, `'flat'`; `null` clears it, as
+  `'scene'`) and keeps it, and the canvas fields, when the kind stays. With `slides: 'canvas'`
+  the canvas fields it takes (`card?`, `depth?`, `tiltAtRest?`) apply on any kind.
+- The canvas ops (10.7: `setFlyThroughStop` `board`, `arrangeBoards`, `addFlyThroughItem`
+  `element`/`lift`, `setFlyThroughItem`, `removeFlyThroughItem`) act on the foreground canvas
+  when `slides` is `'canvas'` and the item is a decoration (a road or a space item keeps its
+  own meaning: a space object by `src`/`body`, a strip item by `role`).
+- `design read` prints `slides` and, with a canvas, the boards and decorations; the
+  fly-through recipes add one recipe per mode.
+
+### 14.8 Gallery looks
+
+`flyThroughLooks` keeps the world kind's look and adds `fly-through-canvas-foreground`
+(UI name "Slides on a 2D canvas") for a template whose fly-through has `slides: 'canvas'` on a
+kind that is not the canvas. Derived, never tagged (the change is additive; other looks are
+untouched).
+
+### 14.9 Templates
+
+- `website-brakefield-push-house-g39404`: its road on `slides: 'flat'` (its look kept, the
+  boards gone).
+- One demo deck: a road or space deck with `slides: 'canvas'`, made from an existing deck.
+
+### 14.10 Acceptance
+
+`fly-through/*.test.ts` unless named:
+
+- `a fly-through without slides draws exactly as before` (`slides.test.ts`)
+- `slidesOf reads the canvas kind's canvas as the scene and keeps an unknown name as the scene` (`slides.test.ts`)
+- `canvasOf sees the fly-through as a transparent canvas sharing its stops` (`slides.test.ts`)
+- `sanitizeFlyThrough keeps slides and cleans the canvas fields on any kind` (`sanitize.test.ts`)
+- `pruneFlyThrough drops stray boards on any kind` (`edit.test.ts`)
+- `a scenery road draws no billboards, posts or faces` (`road/layer.test.ts`)
+- `a scenery space draws no board cards` (`space/layer.test.ts`)
+- `the stack draws the world and the canvas at one t, the canvas in front, and lays the slides out by the canvas's planes` (`stack.test.ts`)
+- `the canvas's track times its moves as the world's` (`stack.test.ts`)
+- `a stack's still is the world's still under the canvas's` (`still.test.ts`)
+- `flat slides play their own transition while the world moves` (`components/show/FlyThroughShow.test.ts`)
+- `a deck on a 2D canvas over a road exports video frames that show both moves` (`export/video/fly-through.test.ts`)
+- `a flat deck exports its own transitions over the moving world` (`export/video/fly-through.test.ts`)
+- `a video frame keeps the road sky under the foreground canvas still` (`space/backdrop-still.test.ts`)
+- `a video on a 2D canvas exports frames with the world under the canvas and its scenes laid out by the canvas's planes` (`export/video/fly-through.test.ts`)
+- `a flat video plays its scene's own transition while the world moves behind it over the transition's time` (`export/video/fly-through.test.ts`)
+- `the preview draws a video on a 2D canvas as the export does, and a flat one with its scene transition` (`components/video/PreviewStage-fly-through.test.ts`)
+- `the Scenes control is offered on a video` (`components/fly-through/fly-through-mode.test.ts`)
+- `an exported deck on a 2D canvas writes the world's and the canvas's runtimes, the canvas over the world` (`site/export.test.ts`)
+- `a flat website's road runtime lays out no slides and draws no boards` (`site/runtime.test.ts`)
+- `a website scrolls the world and foreground canvas together and places sections on the cards` (`site/runtime.test.ts`)
+- `an exported flat deck retains its transitions and paints its fills under the live layer` (`site/export.test.ts`)
+- `a deck on a 2D canvas exports the stack's still and the world's transition to PowerPoint` (`pptx.test.ts`)
+- `a flat deck exports the world's still and keeps the slides' transitions in PowerPoint` (`pptx.test.ts`)
+- `the Slides control sets slides in one undo step and offers no 2D canvas on a canvas kind` (`components/fly-through/fly-through-mode.test.ts`)
+- `on a 2D canvas the canvas panel moves a board on the same fly-through` (`components/fly-through/canvas/Panel.test.ts`)
+- `on a 2D canvas the canvas panel moves a board on a video's fly-through` (`components/fly-through/canvas/Panel.test.ts`)
+- `setFlyThrough sets slides and canvas ops act on the foreground canvas` (`agent/fly-through-ops.test.ts`)
+- `a template on a 2D canvas gets the canvas-foreground look` (`looks.test.ts`)
+- `the fly-through runtimes stay within their budgets` (`tools/tests/check-web-build-lazy.test.mjs`)
+- E2E (Chromium): `a road deck on a 2D canvas plays in Present: the board and the road move together` (`e2e/web/slides-fly-through.spec.ts`), `a flat website road follows the scroll with no boards` (`e2e/web/site-fly-through.spec.ts`)

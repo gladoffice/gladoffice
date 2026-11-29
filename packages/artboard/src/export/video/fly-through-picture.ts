@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The fly-through's picture in a video export, drawn on the page (docs/spec/fly-through.md,
-// 5): the kind's still, with a canvas fly-through's decorations (`loadFlyThroughKindWithArt`); in a
-// move drawn moving (a strip's hero walks), at rest with the boards in view as the stills draw
-// them (11.4, 11.5). The worker only lays the slides out by the kind's planes (./fly-through.ts).
+// 5): the stills' own drawing (`drawStill`: the world, a 2D canvas or flat foreground over it, the
+// boards in view); in a move drawn moving (a strip's hero walks), at rest with the boards in view as
+// the stills draw them (11.4, 11.5). The worker only lays the slides out by the kind's planes
+// (./fly-through.ts).
 import type { ArtboardDocument } from '../../types'
-import { loadFlyThroughKindWithArt } from '../../fly-through/load-art'
 import { pageShot, type FlyThroughShot } from '../../fly-through/shot'
+import { drawStill } from '../../fly-through/still'
 import type { Picture } from './draw'
 import type { VideoFlyThrough } from './fly-through-frames'
 
@@ -31,21 +32,24 @@ export function restShot(
 }
 
 /** the fly-through at `t` as a data URL of the page's frame: in a move moving, at rest with its boards */
-export async function flyThroughStillUrl(
+export function flyThroughStillUrl(
   vs: VideoFlyThrough,
   t: number,
   { moving, doc }: StillAt = {},
 ): Promise<string> {
   const size = { width: vs.track.width, height: vs.track.height }
-  const shot = !moving && doc ? restShot(doc, vs, t) : undefined
-  if (shot) return (await import('../../fly-through/still')).flyThroughStill(shot, size)
-  const kind = await loadFlyThroughKindWithArt(vs.flyThrough.kind)
-  return kind.still(vs.flyThrough, vs.track, t, size, moving)
+  const shot = (!moving && doc && restShot(doc, vs, t)) || {
+    flyThrough: vs.flyThrough,
+    stops: vs.track.stops,
+    t,
+    mode: 'still' as const,
+  }
+  return drawStill(shot, size, vs.track, moving)
 }
 
 /**
  * The fly-through at `t` as a picture of the page's frame (page px) at `scale` output px per page
- * px: the kind's still, drawn on the page (a still may need the DOM or WebGL)
+ * px: drawn on the page (a still may need the DOM or WebGL)
  */
 export async function flyThroughPicture(
   vs: VideoFlyThrough,

@@ -2,6 +2,7 @@
 // Small stills of a fly-through for Fly-through mode's chooser and ribbon (docs/spec/fly-through.md, 4.1),
 // cached per fly-through object: an edit makes a new fly-through object, so its stills are drawn again.
 import { loadFlyThroughKindWithArt as loadFlyThroughKind } from '../../fly-through/load-art'
+import { slidesOf } from '../../fly-through/slides'
 import type { Track } from '../../fly-through/track'
 import type { FlyThrough } from '../../types-fly-through'
 
@@ -19,9 +20,13 @@ export function flyThroughStill(
   const key = `${t}:${size.width}x${size.height}`
   let still = stills.get(key)
   if (!still) {
-    still = loadFlyThroughKind(flyThrough.kind)
-      .then((kind) => kind.still(flyThrough, track, t, size))
-      .catch(() => '')
+    const drawing =
+      slidesOf(flyThrough) === 'canvas'
+        ? import('../../fly-through/still').then(({ drawStill }) =>
+            drawStill({ flyThrough, stops: track.stops, t, mode: 'still' }, size, track),
+          )
+        : loadFlyThroughKind(flyThrough.kind).then((kind) => kind.still(flyThrough, track, t, size))
+    still = drawing.catch(() => '')
     stills.set(key, still)
   }
   return still

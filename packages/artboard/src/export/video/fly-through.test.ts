@@ -14,6 +14,9 @@ import { frameScene, type PageMeta } from './scene'
 import { splitLayers } from './split'
 import { drawFrame, type Ctx2D, type DrawnPage, type Picture } from './draw'
 import { planeMatrix, flyThroughDrive, flyThroughPlanes } from './fly-through'
+import { canvasOf } from '../../fly-through/slides'
+import { flyThroughTrack } from '../../fly-through/track'
+import { canvasPlanes } from '../../fly-through/canvas/camera'
 
 const page = (): Page => ({ ...createPage(), elements: [createShape({ x: 100, y: 100 })] })
 
@@ -109,6 +112,102 @@ describe('the fly-through in a video export', () => {
     // the slide after the move rests on its own stop
     expect(frameScene(plan, 4500, input, 0, planes)[0]!.under!.t).toBe(1)
     expect(frameTime(45, 10)).toBe(4500)
+  })
+
+  it.each([
+    ['a deck on a 2D canvas over a road exports video frames that show both moves', 'deck'],
+    [
+      "a video on a 2D canvas exports frames with the world under the canvas and its scenes laid out by the canvas's planes",
+      'video',
+    ],
+  ] as const)('%s', async (_name, kind) => {
+    const doc = { ...deck(), kind }
+    const [a, b, c] = doc.pages
+    a!.advanceAfter = b!.advanceAfter = 3000
+    doc.flyThrough = {
+      kind: 'road',
+      theme: 'sunset',
+      slides: 'canvas',
+      depth: { tilt: 8 },
+      tiltAtRest: true,
+      boards: {
+        [a!.id]: { x: 0, y: 0 },
+        [b!.id]: { x: 1300, y: -300, rotation: 10, scale: 0.8 },
+        // The unexported third board is outside the viewport during this move.
+        [c!.id]: { x: 6000, y: 6000 },
+      },
+      stops: { [b!.id]: { duration: 1000, ease: 'linear' } },
+    }
+    const plan = planVideo(doc, { pages: [0, 1], perPage: 3000 })
+    const vs = plan.flyThrough!
+    expect(vs.track.scenery).toBe(true)
+    const canvas = canvasOf(vs.flyThrough)!
+    const track = flyThroughTrack(canvas, vs.track.stops, vs.track)
+    const planes = await flyThroughPlanes(structuredClone(vs))
+    const at = (ms: number) => frameScene(plan, ms, () => ({ meta }), 0, planes)
+    const mid = at(3500)
+    expect(mid[0]!.under).toEqual({
+      t: 0.5,
+      fills: [
+        { page: 0, alpha: 1 },
+        { page: 1, alpha: 0.5 },
+      ],
+    })
+    const shots = canvasPlanes(track, 0.5).sort((a, b) => a.z - b.z)
+    expect(shots).toHaveLength(2)
+    expect(mid.map(({ page, plane }) => ({ page, matrix: plane?.matrix }))).toEqual(
+      shots.map(({ index, transform }) => ({
+        page: index,
+        matrix: planeMatrix(transform, doc.width, doc.height),
+      })),
+    )
+    const rest = canvasPlanes(track, 1).find((p) => p.index === 1)!
+    expect(at(4500)[0]).toMatchObject({
+      page: 1,
+      under: { t: 1 },
+      plane: { matrix: planeMatrix(rest.transform, doc.width, doc.height) },
+    })
+  })
+
+  it.each([
+    ['a flat deck exports its own transitions over the moving world', 'deck'],
+    [
+      "a flat video plays its scene's own transition while the world moves behind it over the transition's time",
+      'video',
+    ],
+  ] as const)('%s', async (_name, kind) => {
+    const doc = strip({ ...deck(), kind })
+    doc.flyThrough!.slides = 'flat'
+    for (const p of doc.pages) p.advanceAfter = 3000
+    doc.pages[1]!.transition = { effect: 'push', duration: 500 }
+    const plan = planVideo(doc, { pages: [0, 1, 2], perPage: 3000 })
+    const planes = await flyThroughPlanes(plan.flyThrough!)
+    const input = () => ({ meta })
+    const mid = frameScene(plan, 3250, input, 0, planes)
+    const plain = frameScene(
+      planVideo(
+        { ...doc, flyThrough: undefined },
+        {
+          pages: [0, 1, 2],
+          perPage: 3000,
+        },
+      ),
+      3250,
+      input,
+    )
+    expect(mid[0]!.under?.t).toBeCloseTo(0.5)
+    expect(mid.map(({ under: _under, ...draw }) => draw)).toEqual(plain)
+    expect(frameScene(plan, 3600, input, 0, planes)[0]!.under?.t).toBe(1)
+    const afterCut = frameScene(plan, 6500, input, 0, planes)
+    expect(afterCut).toHaveLength(1)
+    expect(afterCut[0]!.under!.t).toBeGreaterThan(1)
+    expect(afterCut[0]!.under!.t).toBeLessThan(2)
+    doc.pages[1]!.transition = { effect: 'push', duration: 1800 }
+    expect(planVideo(doc, { pages: [0, 1, 2], perPage: 3000 }).pages[1]!.move?.duration).toBe(1800)
+    doc.pages[1]!.advanceAfter = 600
+    const short = planVideo(doc, { pages: [0, 1, 2], perPage: 3000 })
+    expect(short.pages[1]!.move?.duration).toBe(600)
+    expect(short.pages[1]!.transition?.duration).toBe(600)
   })
 
   it('a video follows zoom reveal: the arriving slide content fades in by t', async () => {

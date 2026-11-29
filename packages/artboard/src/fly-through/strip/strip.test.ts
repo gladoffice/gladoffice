@@ -10,6 +10,41 @@ import { hasLibrary, readLibraryAsset, STOPS, FRAME, themedFlyThrough } from './
 import { ofStyle, STRIP_THEMES, stripTheme, themeAssetIds } from './themes'
 import { layerShift, PARALLAX, stripScene, stripShot } from './world'
 
+it('the pool theme offers only swimmers', () => {
+  const theme = stripTheme('pool')
+  expect(theme.heroes).toEqual(['people-swimmer-crawl-rounded-cartoon'])
+  expect(theme.hero).toBe(theme.heroes[0])
+})
+
+it("a swimming theme's hero passes blocks, hazards and gaps without a jump", () => {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>'
+  const items = [
+    { id: 'float', stop: 's1', dx: 700, role: 'block' as const, asset: 'float' },
+    { id: 'duck', stop: 's2', dx: 700, role: 'hazard' as const, asset: 'duck' },
+    { id: 'deep', stop: 's3', dx: 700, w: 200, role: 'gap' as const },
+  ]
+  const scene = (theme: string) => {
+    const flyThrough = { kind: 'strip' as const, theme, items, assets: { float: svg, duck: svg } }
+    return stripScene(flyThrough, flyThroughTrack(flyThrough, STOPS, FRAME))
+  }
+  expect(stripTheme('pool').swim).toBe(true)
+  expect(stripTheme('surf-sea').swim).toBeUndefined()
+  const pool = scene('pool')
+  expect(pool.obstacles.filter((o) => o.role !== 'coin')).toHaveLength(3)
+  expect(pool.arcs).toEqual([])
+  expect(scene('surf-sea').arcs.length).toBeGreaterThan(0)
+})
+
+it('a theme without a foreground band has no foreground key', () => {
+  for (const theme of STRIP_THEMES) {
+    if (theme.id === 'pool' || theme.id === 'surf-sea') {
+      expect(theme.foreground).toBeDefined()
+      expect(themeAssetIds(theme)).toContain(theme.foreground!.asset)
+    } else expect(theme).not.toHaveProperty('foreground')
+  }
+})
+
 describe.skipIf(!hasLibrary)('the platformer fly-through', () => {
   it("every theme's hero and world assets share one style", async () => {
     for (const theme of STRIP_THEMES) {
