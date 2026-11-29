@@ -39,16 +39,27 @@
   import { SPACE_FOV, type ResolvedStop } from '../../../fly-through/space/resolve'
   import { spaceGl, type SpaceGl } from '../../../fly-through/space/webgl'
   import { flyThroughTrack, type TrackStop } from '../../../fly-through/track'
-  import { placeMatrix, viewMatrix } from '../../../fly-through/view'
+  import { focalPx, placeMatrix, viewMatrix } from '../../../fly-through/view'
   import { editor } from '../../../store/editorStore.svelte'
   import type { ArtboardDocument, Page } from '../../../types'
   import type { SpaceFlyThrough } from '../../../types-fly-through'
-  import type { SpacePose } from '../../../types-fly-through-space'
+  import type { SpacePose, SpaceView, Vec3 } from '../../../types-fly-through-space'
   import { host } from '../../host.svelte'
   import Segmented from '../../ui/Segmented.svelte'
   import { currentStop, flyThroughFrame, flyThroughView } from '../state.svelte'
-  import { boardSize, commitOrbitPose, fitOrbit, placeOrbitPose, poseFromTransform } from './orbit'
-  import type { OrbitSelection } from './orbit'
+  import {
+    boardSize,
+    cameraUp,
+    commitOrbitPose,
+    commitOrbitView,
+    fitOrbit,
+    placeOrbitCamera,
+    placeOrbitPose,
+    poseFromTransform,
+    viewFromTransform,
+    type OrbitPoseSelection,
+    type OrbitSelection,
+  } from './orbit'
 
   /** The space's editor view (docs/spec/fly-through.md, 9.6). Its world shares the show renderer. */
   let {
@@ -88,19 +99,22 @@
   let surface: HTMLDivElement
   let mode = $state<GizmoMode>('move')
   let selection = $state.raw<OrbitSelection | null>(null)
+  const activeMode = $derived(selection?.kind === 'camera' && mode === 'scale' ? 'move' : mode)
   let unavailable = $state(false)
   let sync = $state.raw<(next: World, selected: OrbitSelection | null, mode: GizmoMode) => void>()
 
   $effect(() => {
     const update = sync
     const next = world
-    const tool = mode
+    const tool = activeMode
     const selected = selection
     untrack(() => update?.(next, selected, tool))
   })
 
   function keydown(e: KeyboardEvent) {
     if (e.key === 'Escape' && !selection) return
+    if (selection?.kind === 'camera' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z')
+      return
     e.stopPropagation()
     if (e.key === 'Escape') {
       e.preventDefault()
@@ -109,7 +123,7 @@
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return
     const tool = modes.find(({ key }) => key === e.key.toUpperCase())
-    if (tool) {
+    if (tool && !(selection?.kind === 'camera' && tool.mode === 'scale')) {
       e.preventDefault()
       mode = tool.mode
     }
@@ -223,6 +237,7 @@
     const textures = new TextureLoader()
     const ray = new Raycaster()
     const ndc = new Vector2()
+    const marker = new Vector3()
     let size = boardSize(first.track)
     let plane = new PlaneGeometry(size.width, size.height)
     let edges = new EdgesGeometry(plane)
@@ -235,21 +250,41 @@
     let frame = 0
     let framed = false
 
-    let attached: { selected: OrbitSelection; stop: TrackStop; pose: SpacePose } | undefined
+    let attached:
+      | { selected: OrbitPoseSelection; stop: TrackStop; pose: SpacePose }
+      | { stop: TrackStop; view: Required<SpaceView>; up: Vec3 }
+      | undefined
     let drag: typeof attached
     let draft: SpacePose | undefined
+    let draftView: { index: number; view: Required<SpaceView> } | undefined
     const modelMatrix = new Matrix4()
 
     function render() {
       if (!active || frame) return
       frame = requestAnimationFrame(() => {
         frame = 0
-        if (!el.clientWidth || !el.clientHeight) return
+        const { clientWidth: width, clientHeight: height } = canvas
+        if (!width || !height) {
+          el.removeAttribute('data-orbit-camera')
+          return
+        }
         const object =
-          drag?.selected.kind === 'object' && draft
+          drag && 'pose' in drag && drag.selected.kind === 'object' && draft
             ? { id: drag.selected.id, matrix: modelMatrix.fromArray(placeMatrix(draft)) }
             : undefined
         gl.draw(current.index, { still: true, object })
+        const eye =
+          draftView?.index === current.index ? draftView.view.eye : stops[current.index]?.view.eye
+        if (eye && marker.set(...eye).applyMatrix4(camera.matrixWorldInverse).z < 0) {
+          marker.applyMatrix4(camera.projectionMatrix)
+          const x = ((marker.x + 1) * width) / 2
+          const y = ((1 - marker.y) * height) / 2
+          if (x >= 0 && x < width && y >= 0 && y < height) {
+            el.setAttribute('data-orbit-camera', `${Math.floor(x)} ${Math.floor(y)}`)
+            return
+          }
+        }
+        el.removeAttribute('data-orbit-camera')
       })
     }
 
@@ -260,15 +295,23 @@
         pointer = undefined
       } else controls.enabled = true
       if (!drag) return
-      const { selected, stop, pose: start } = drag
-      if (!done) {
-        draft = poseFromTransform(value, start.scale ?? 1)
-        const board = selected.kind === 'board' ? boards.get(selected.id) : undefined
+      const { stop } = drag
+      if ('view' in drag) {
+        const view = viewFromTransform(value, drag.view, drag.up, pivot.rotation.order)
+        if (done) commitOrbitView(editor, target, stop.id, view)
+        else {
+          draftView = { index: stop.index, view }
+          syncCameras(draftView)
+        }
+      } else if (!done) {
+        draft = poseFromTransform(value, drag.pose.scale ?? 1)
+        const board = drag.selected.kind === 'board' ? boards.get(drag.selected.id) : undefined
         if (board) placeOrbitPose(board.root, draft)
-      } else {
-        if (draft) commitOrbitPose(editor, target, selected, stop, draft)
+      } else if (draft) commitOrbitPose(editor, target, drag.selected, stop, draft)
+      if (done) {
         drag = undefined
         draft = undefined
+        draftView = undefined
       }
       render()
     }
@@ -452,10 +495,18 @@
       }
       path.geometry.dispose()
       path.geometry = new BufferGeometry().setFromPoints(eyes)
+      syncCameras()
+    }
 
+    function syncCameras(override?: typeof draftView) {
       const points: Vector3[] = []
       const depth = 320
-      for (const { view, up } of stops) {
+      for (const [index, stop] of stops.entries()) {
+        const isDraft = override?.index === index
+        const view = isDraft ? override.view : stop.view
+        const up = isDraft
+          ? cameraUp(current.flyThrough.stops?.[current.track.stops[index]!.id], stop)
+          : stop.up
         const toWorld = new Matrix4()
           .fromArray(viewMatrix(view.eye, view.target, up, view.roll))
           .invert()
@@ -481,24 +532,31 @@
         1 - (2 * (e.clientY - box.top)) / box.height,
       )
       ray.setFromCamera(ndc, camera)
+      ray.params.Line.threshold =
+        (6 * camera.position.distanceTo(focus)) / focalPx(box.height, camera.fov)
       const hit = ray
         .intersectObjects(
-          [...Array.from(boards.values(), ({ face }) => face), ...objects.children],
+          [...Array.from(boards.values(), ({ face }) => face), ...objects.children, cameras],
           true,
         )
-        .find(({ object }) => object.type !== 'Sprite')?.object
+        .find(({ object }) => object.type !== 'Sprite')
       if (!hit) {
         selection = null
         return
       }
-      if (hit.parent?.parent === boardGroup) {
+      const { object } = hit
+      if (object === cameras || object.parent?.parent === boardGroup) {
+        const kind = object === cameras ? 'camera' : 'board'
+        // Each frustum contributes 16 vertices to the camera's line segments.
+        const id =
+          kind === 'camera' ? current.track.stops[Math.floor(hit.index! / 16)]!.id : object.name
         // Use the ribbon's navigation for both slides and website sections.
         el.closest('.artboard-root')
-          ?.querySelector<HTMLButtonElement>(`[data-fly-through-marker="${CSS.escape(hit.name)}"]`)
+          ?.querySelector<HTMLButtonElement>(`[data-fly-through-marker="${CSS.escape(id)}"]`)
           ?.click()
-        selection = { kind: 'board', id: hit.name }
+        selection = { kind, id }
       } else {
-        let root = hit
+        let root = object
         while (root.parent && root.parent !== objects) root = root.parent
         selection = { kind: 'object', id: root.name }
       }
@@ -565,27 +623,42 @@
       applied = next
 
       const stop = next.track.stops[next.index]
-      if (selected?.kind === 'board' && stop) selected = { kind: 'board', id: stop.id }
+      if (selected && selected.kind !== 'object' && stop)
+        selected = { kind: selected.kind, id: stop.id }
       for (const [id, board] of boards) {
         board.outline.material = id === stop?.id ? selectedMaterial : outlineMaterial
       }
       if (drag && !selected) {
-        if (drag.selected.kind === 'board') {
+        if ('view' in drag) syncCameras()
+        else if (drag.selected.kind === 'board') {
           const board = boards.get(drag.selected.id)
           if (board) placeOrbitPose(board.root, drag.pose)
         }
         drag = undefined
         draft = undefined
+        draftView = undefined
         controls.enabled = true
       }
       if (!drag) {
-        const object = next.flyThrough.objects?.find(({ id }) => id === selected?.id)
-        const pose =
-          selected?.kind === 'board'
-            ? stops[next.index]?.board
-            : object && objectPoses(object, next.track)[next.index]
-        attached = selected && stop && pose ? { selected, stop, pose } : undefined
-        if (attached) placeOrbitPose(pivot, attached.pose)
+        const resolved = stops[next.index]
+        attached = undefined
+        if (selected?.kind === 'camera') {
+          if (stop && resolved) {
+            const { view, up } = resolved
+            attached = { stop, view, up: cameraUp(next.flyThrough.stops?.[stop.id], resolved) }
+            placeOrbitCamera(pivot, view, up)
+          }
+        } else {
+          const object = next.flyThrough.objects?.find(({ id }) => id === selected?.id)
+          const pose =
+            selected?.kind === 'board'
+              ? resolved?.board
+              : object && objectPoses(object, next.track)[next.index]
+          if (selected && stop && pose) {
+            attached = { selected, stop, pose }
+            placeOrbitPose(pivot, pose)
+          }
+        }
         viewer.select(attached ? [pivotId] : [])
         void viewer.gizmo(attached ? tool : null)
       }
@@ -624,7 +697,13 @@
   {/if}
   {#if selection}
     <div class="tools" role="group" aria-label={t('Orbit view|3D space')}>
-      <Segmented {options} value={mode} onChange={(value) => (mode = value)} />
+      <Segmented
+        options={selection.kind === 'camera'
+          ? options.filter(({ value }) => value !== 'scale')
+          : options}
+        value={activeMode}
+        onChange={(value) => (mode = value)}
+      />
     </div>
   {/if}
 </div>

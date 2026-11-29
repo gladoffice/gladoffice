@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { Box3, MathUtils, Matrix4, Vector3, type Object3D } from 'three'
+import { Box3, MathUtils, Matrix4, Object3D, Vector3 } from 'three'
 import type { Transform } from '@gladoffice/scene3d-core/view'
 import {
   setFlyThrough,
@@ -8,13 +8,15 @@ import {
   type FlyThroughTarget,
 } from '../../../fly-through/edit'
 import { spaceUnitPx } from '../../../fly-through/space/planes'
-import { SPACE_FOV } from '../../../fly-through/space/resolve'
+import { SPACE_FOV, type ResolvedStop } from '../../../fly-through/space/resolve'
 import type { TrackStop } from '../../../fly-through/track'
-import { placeMatrix } from '../../../fly-through/view'
+import { placeMatrix, viewMatrix } from '../../../fly-through/view'
 import type { editor } from '../../../store/editorStore.svelte'
-import type { SpacePose, SpaceView } from '../../../types-fly-through-space'
+import type { FlyThroughStop } from '../../../types-fly-through'
+import type { SpacePose, SpaceView, Vec3 } from '../../../types-fly-through-space'
 
-export type OrbitSelection = { kind: 'board' | 'object'; id: string }
+export type OrbitPoseSelection = { kind: 'board' | 'object'; id: string }
+export type OrbitSelection = OrbitPoseSelection | { kind: 'camera'; id: string }
 
 type Frame = { width: number; height: number }
 
@@ -69,11 +71,56 @@ export function poseFromTransform(transform: Transform, startScale: number): Req
   }
 }
 
+export function cameraUp(stop: FlyThroughStop | undefined, resolved: ResolvedStop): Vec3 {
+  return stop?.board ? resolved.up : [0, 1, 0]
+}
+
+export function placeOrbitCamera(object: Object3D, view: Required<SpaceView>, up: Vec3): void {
+  new Matrix4()
+    .fromArray(viewMatrix(view.eye, view.target, up, view.roll))
+    .invert()
+    .decompose(object.position, object.quaternion, object.scale)
+  object.scale.setScalar(1)
+  object.updateMatrix()
+}
+
+export function viewFromTransform(
+  transform: Transform,
+  start: Required<SpaceView>,
+  up: Vec3,
+  order: Object3D['rotation']['order'],
+): Required<SpaceView> {
+  const [x, y, z] = transform.rotation
+  const { rotation, quaternion } = new Object3D()
+  rotation.set(MathUtils.degToRad(x), MathUtils.degToRad(y), MathUtils.degToRad(z), order)
+  const back = new Vector3(0, 0, 1).applyQuaternion(quaternion)
+  const turnedUp = new Vector3(0, 1, 0).applyQuaternion(quaternion)
+  const distance = new Vector3(...start.eye).distanceTo(new Vector3(...start.target))
+  const eye = transform.position
+  const target = new Vector3(...eye).addScaledVector(back, -distance).toArray()
+  const unrolled = new Matrix4().fromArray(viewMatrix(eye, target, up, 0)).invert()
+  const unrolledUp = new Vector3().setFromMatrixColumn(unrolled, 1)
+  const cosine = unrolledUp.dot(turnedUp)
+  // viewMatrix applies roll about the camera's +z.
+  const sine = unrolledUp.cross(turnedUp).dot(back)
+  const roll = MathUtils.radToDeg(Math.atan2(sine, cosine))
+  return { eye, target, fov: start.fov, roll: roll === -180 ? 180 : roll }
+}
+
+export function commitOrbitView(
+  store: Pick<typeof editor, 'mapDocument'>,
+  target: FlyThroughTarget,
+  stopId: string,
+  view: Required<SpaceView>,
+): void {
+  store.mapDocument((doc) => setFlyThroughStop(doc, stopId, { view }, target))
+}
+
 /** A release is one document edit. An object keeps the motion already assigned to this stop. */
 export function commitOrbitPose(
   store: Pick<typeof editor, 'mapDocument'>,
   target: FlyThroughTarget,
-  selected: OrbitSelection,
+  selected: OrbitPoseSelection,
   stop: Pick<TrackStop, 'id' | 'index'>,
   pose: SpacePose,
 ): void {
