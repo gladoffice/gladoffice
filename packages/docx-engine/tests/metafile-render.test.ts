@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Replay-level regression tests for the vendored emf-converter, driven by real
  * metafile bytes from the POI corpus:
@@ -12,8 +14,10 @@
 import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { parseDocx } from '../src/index'
 import { convertEmfToDataUrl, convertWmfToDataUrl } from '../src/vendor/emf-converter/index.mjs'
 import { isMetafileMime, MAX_METAFILE_GUNZIP_BYTES, metafileToDataUrl } from '../src/metafile'
+import { buildDocx } from './helpers/build-docx'
 
 interface Call {
   method: string
@@ -557,6 +561,146 @@ function plusDrawDriverString(fontId: number, text: string, pos: number[][]): Ui
   }
   return plusRecord(0x4036, 0x8000 | fontId, payload)
 }
+
+function placeableWmf(width: number, height: number): ArrayBuffer {
+  const buffer = new ArrayBuffer(46)
+  const view = new DataView(buffer)
+  view.setUint32(0, 0x9ac6cdd7, true) // placeable header signature
+  view.setInt16(10, width, true)
+  view.setInt16(12, height, true)
+  view.setUint16(14, 96, true) // units per inch
+  view.setUint16(22, 1, true) // META_HEADER type
+  view.setUint16(24, 9, true) // META_HEADER length in words
+  view.setUint16(26, 0x0300, true) // version
+  view.setUint32(28, 12, true) // file length in words, excluding placeable header
+  view.setUint32(34, 3, true) // largest record in words
+  view.setUint32(40, 3, true) // META_EOF length in words
+  return buffer
+}
+
+function metafileDocx(bodyXml: string, wmf = placeableWmf(8000, 4000)) {
+  return buildDocx({
+    bodyXml,
+    extraRels: [10, 11]
+      .map(
+        (id) =>
+          `<Relationship Id="rId${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/shared.wmf"/>`,
+      )
+      .join(''),
+    binaryParts: [
+      {
+        path: 'word/media/shared.wmf',
+        extension: 'wmf',
+        contentType: 'image/x-wmf',
+        base64: Buffer.from(wmf).toString('base64'),
+      },
+    ],
+  })
+}
+
+function canvasSizes() {
+  return canvases.map(({ width, height }) => [width, height])
+}
+
+it('keeps the legacy raster or steps down when a placeable WMF exceeds its budget', async () => {
+  for (const [width, height, maxSidePx, expected] of [
+    [2880, 2160, 960, [5760, 4320]],
+    [4096, 4096, 960, [8192, 8192]],
+    [6000, 2000, 960, [6000, 2000]],
+    [6001, 2000, 960, [960, 320]],
+    [2000, 6001, 10000, [1154, 3464]],
+    [1000, 9000, 900, [100, 900]],
+  ] as const) {
+    reset()
+    const png = await metafileToDataUrl(placeableWmf(width, height), 'image/x-wmf', { maxSidePx })
+    expect(png).toMatch(/^data:image\/png;base64,/)
+    expect(canvasSizes()).toEqual([expected])
+  }
+
+  reset()
+  const png = await metafileToDataUrl(assembleEmf(emfPenLine(1)), 'image/x-emf', { maxSidePx: 100 })
+  expect(png).toMatch(/^data:image\/png;base64,/)
+  expect(canvasSizes()).toEqual([[400, 200]])
+})
+
+it('rasterizes oversized DrawingML, VML and OLE pictures at display density and shares equal caps', async () => {
+  const pic =
+    '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="457200"/>' +
+    '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+    '<pic:pic><pic:blipFill><a:blip r:embed="rId10"/></pic:blipFill></pic:pic>' +
+    '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'
+  const ole =
+    '<w:p><w:r><w:object w:dxaOrig="720" w:dyaOrig="360">' +
+    '<v:shape xmlns:v="urn:schemas-microsoft-com:vml">' +
+    '<v:imagedata r:id="rId11"/></v:shape>' +
+    '<o:OLEObject xmlns:o="urn:schemas-microsoft-com:office:office" ProgID="Excel.Sheet.12"/>' +
+    '</w:object></w:r></w:p>'
+  const vml =
+    '<w:p><w:r><w:pict>' +
+    '<v:shape xmlns:v="urn:schemas-microsoft-com:vml" style="width:72pt;height:36pt">' +
+    '<v:imagedata r:id="rId11"/></v:shape></w:pict></w:r></w:p>'
+  const bytes = await metafileDocx(pic + ole.repeat(2) + vml)
+
+  reset()
+  for (let open = 1; open <= 2; open++) {
+    const { blocks } = await parseDocx(bytes)
+    const pictured = blocks.filter((block) => block.imageDataUrl)
+    expect(pictured).toHaveLength(4)
+    const [picture, ...previews] = pictured.slice(0, 3)
+    expect(picture.imageDataUrl).toMatch(/^data:image\/png;base64,/)
+    expect(picture).toMatchObject({ imageWidthPx: 96, imageHeightPx: 48 })
+    for (const preview of previews) {
+      expect(preview).toMatchObject({
+        imageDataUrl: picture.imageDataUrl,
+        imageWidthPx: 48,
+        imageHeightPx: 24,
+      })
+    }
+    expect(pictured[3]).toMatchObject({ imageWidthPx: 96, imageHeightPx: 48 })
+    expect(canvasSizes()).toEqual(
+      Array.from({ length: open }, () => [
+        [192, 96],
+        [96, 48],
+      ]).flat(),
+    )
+  }
+})
+
+it('caps an oversized metafile without a declared display size at 2048 pixels', async () => {
+  const bytes = await metafileDocx(
+    '<w:p><w:r><w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml">' +
+      '<v:imagedata r:id="rId10"/></v:shape></w:pict></w:r></w:p>',
+  )
+
+  reset()
+  const { blocks } = await parseDocx(bytes)
+  expect(blocks[0].imageDataUrl).toMatch(/^data:image\/png;base64,/)
+  expect(canvasSizes()).toEqual([[2048, 1024]])
+})
+
+it('keeps enough pixels for the largest run picture that reuses a relationship', async () => {
+  const picture = (size: string) =>
+    '<w:p><w:r><w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml" ' +
+    `style="${size}"><v:imagedata r:id="rId10"/></v:shape></w:pict></w:r></w:p>`
+  const bytes = await metafileDocx(
+    '<w:tbl><w:tr><w:tc>' +
+      picture('width:36pt;height:18pt') +
+      '</w:tc></w:tr></w:tbl>' +
+      picture('width:72pt;height:36pt').replace('<w:p>', '<w:p><w:r><w:t>Caption</w:t></w:r>'),
+  )
+
+  reset()
+  const { blocks } = await parseDocx(bytes)
+  expect(blocks[0].table?.rows[0][0].richParas?.[0].runs[0].image).toMatchObject({
+    widthPx: 48,
+    heightPx: 24,
+  })
+  expect(blocks[1].runs?.find((run) => run.image)?.image).toMatchObject({
+    widthPx: 96,
+    heightPx: 48,
+  })
+  expect(canvasSizes()).toEqual([[192, 96]])
+})
 
 function assembleEmf(records: Uint8Array[]): ArrayBuffer {
   const eof = emfEof()

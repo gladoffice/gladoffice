@@ -1,7 +1,32 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { parseRunOptions } from '../options.mjs'
 import { HomePageError, openInEditor, pageAt } from '../ours.mjs'
+
+test('the harness defaults to full font hinting in Chromium', () => {
+  for (const argv of [[], ['--font-hinting', 'full']]) {
+    const { fontHinting, launchOptions } = parseRunOptions(argv)
+    assert.equal(fontHinting, 'full')
+    assert.deepEqual(launchOptions, { headless: true, args: ['--font-render-hinting=full'] })
+  }
+})
+
+test('the harness passes disabled font hinting to Chromium', () => {
+  const { fontHinting, launchOptions, positionals } = parseRunOptions([
+    '--font-hinting',
+    'none',
+    'sample.docx',
+  ])
+  assert.equal(fontHinting, 'none')
+  assert.deepEqual(launchOptions, { headless: true, args: ['--font-render-hinting=none'] })
+  assert.deepEqual(positionals, ['sample.docx'])
+})
+
+test('the harness rejects unsupported font hinting', () => {
+  assert.throws(() => parseRunOptions(['--font-hinting', 'medium']), /--font-hinting.*full.*none/)
+  assert.throws(() => parseRunOptions(['--font-hinting']), /--font-hinting/)
+})
 
 const later = (ms, make) =>
   new Promise((resolve, reject) => setTimeout(() => make(resolve, reject), ms))

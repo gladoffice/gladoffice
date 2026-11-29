@@ -308,7 +308,9 @@ export async function captureDocument(
       height: Math.round(box.height),
     }
     const path = join(outDir, `ours-${String(i + 1).padStart(3, '0')}.png`)
-    await page.screenshot({ path, clip, animations: 'disabled', caret: 'hide' })
+    // openInEditor already hides the caret and disables CSS animations in the frame.
+    // The caller owns the file deadline and closes the page on abort.
+    await page.screenshot({ path, clip, caret: 'initial', timeout: signal ? 0 : undefined })
     files.push(path)
   }
   const status = /(\d+)\s*$/.exec(layout.status.trim())

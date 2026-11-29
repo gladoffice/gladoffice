@@ -18,12 +18,12 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileS
 import { homedir, setPriority } from 'node:os'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
 import { corpusFiles, CorpusTimeout, noteProgress, withTimeout } from '../corpus/corpus.mjs'
 import { readDocx } from './docx.mjs'
 import { checkFontconfig, writeFontconfig } from './fonts.mjs'
 import { convertToPdf, pdfFonts, pdfPages, pdfWords, renderPages, run } from './lo.mjs'
+import { parseRunOptions } from './options.mjs'
 import { readWordReference, wordReferenceDir } from './word-ref.mjs'
 import { captureDocument, openInEditor, waitSettled } from './ours.mjs'
 import { readResults, writeReport } from './report.mjs'
@@ -57,6 +57,7 @@ run
                       every file Word converted, LibreOffice for the others (default
                       DOCS_FIDELITY_WORD_PDFS, else the newest fixtures/corpus/word-pdf/*; none: off)
   --url URL           the web app (default http://127.0.0.1:4179/)
+  --font-hinting MODE Chromium font hinting: full (default) or none
   --workers N         files at a time, each with its own browser (default 1)
   --timeout S         seconds per file (default 240)
   --dpi N             page pictures at N dpi (default 96, the editor's own scale)
@@ -64,33 +65,7 @@ run
   --nice N            niceness for the run and its children (default 10)
 `
 
-const { values: args, positionals } = parseArgs({
-  allowPositionals: true,
-  options: {
-    manifest: { type: 'string', default: join(TMP, 'office-corpus/MANIFEST.tsv') },
-    dir: { type: 'string', multiple: true },
-    confidence: { type: 'string', default: 'high' },
-    flag: { type: 'string', multiple: true },
-    sample: { type: 'string' },
-    seed: { type: 'string', default: '1' },
-    limit: { type: 'string' },
-    'max-bytes': { type: 'string' },
-    out: { type: 'string', default: join(TMP, 'docs-fidelity/run') },
-    images: { type: 'string', default: 'worst' },
-    'retry-errors': { type: 'boolean', default: false },
-    'keep-work': { type: 'boolean', default: false },
-    'no-report': { type: 'boolean', default: false },
-    worst: { type: 'string', default: '40' },
-    url: { type: 'string', default: 'http://127.0.0.1:4179/' },
-    'word-pdfs': { type: 'string' },
-    workers: { type: 'string', default: '1' },
-    timeout: { type: 'string', default: '240' },
-    dpi: { type: 'string', default: '96' },
-    'max-pages': { type: 'string', default: '30' },
-    nice: { type: 'string', default: '10' },
-    help: { type: 'boolean', default: false },
-  },
-})
+const { args, positionals, fontHinting, launchOptions } = parseRunOptions()
 if (args.help) {
   console.log(HELP)
   process.exit(0)
@@ -306,7 +281,12 @@ async function processFile(row, worker, signal) {
         timeout: 90_000,
       })
       result.ms.open = session.openMs
-      const settle = await waitSettled(session.frame, { signal })
+      // a long streamed open may settle late; half the file's budget leaves the other half to
+      // capture a file that never settles (it is then captured unsettled, not timed out)
+      const settle = await waitSettled(session.frame, {
+        timeout: Math.max(60_000, TIMEOUT_MS / 2),
+        signal,
+      })
       result.settled = settle.settled
       result.ms.settle = settle.ms
       t = Date.now()
@@ -424,7 +404,7 @@ async function runWorker(index, queue, controllers, progress) {
     async newContext(signal) {
       // a file that timed out is still running in the background: it must not start a browser
       if (signal.aborted) throw new Error('aborted')
-      if (!browser?.isConnected()) browser = await chromium.launch({ headless: true })
+      if (!browser?.isConnected()) browser = await chromium.launch(launchOptions)
       if (signal.aborted) throw new Error('aborted')
       const context = await browser.newContext({
         viewport: { width: 1600, height: 1400 },
@@ -475,7 +455,7 @@ async function runWorker(index, queue, controllers, progress) {
       } finally {
         controllers.delete(controller)
       }
-      appendFileSync(join(OUT, 'results.jsonl'), JSON.stringify(result) + '\n')
+      appendFileSync(join(OUT, 'results.jsonl'), JSON.stringify({ ...result, fontHinting }) + '\n')
       progress(row, result)
     }
   } finally {

@@ -67,6 +67,19 @@ identical metrics. Nothing is installed and no other process sees the file.
   Tahoma, Verdana, Consolas, CJK) are still substituted differently by the two sides.
 - `tests/fonts.test.mjs` keeps the alias list in step with `packages/fonts/src/metric-compatible.ts`.
 
+Headless Chromium on Linux can round glyph advances to whole pixels under full font hinting.
+In `test_segfault_while_save`, this makes “What did Timbuktu have to offer geographically”
+331 px wide in Carlito Bold at 16 px. The TrueType advances measured with ImageMagick give
+318.5 px, and Word's PDF gives 318.4 px in Calibri Bold at 12 pt. With hinting disabled,
+Chromium measures 316.3 px and fits the following `to` on the same line, as Word does.
+
+Use `--font-hinting full` (the default) to compare with historical runs. Use
+`--font-hinting none` to investigate line wraps and pagination with fractional advances,
+as on Windows and macOS browsers and the desktop app's webviews. For a comparison, give
+each mode its own `--out` directory so resuming a run does not skip files already measured
+in the other mode. Each result records `fontHinting`; the summary header shows the modes
+recorded in the results.
+
 ## Tracked changes
 
 The editor opens a file that has tracked changes in Simple Markup (deleted text hidden, like Word),
@@ -158,6 +171,7 @@ node tools/docs-fidelity/report.mjs s500 --worst 60
 `--help` lists every option. The ones that matter: `--url` (another build), `--workers N`
 (files at a time, each with its own Chromium; default 1), `--timeout S` (per file, default
 240), `--max-pages N` (pages compared per file, default 30; more are counted only),
+`--font-hinting full|none` (Chromium's font hinting, default `full`),
 `--confidence high|medium|any`, `--images worst|all|none`, `--keep-work` (also keeps
 `ours-words.json`, our words with their page, and `page-debug.json`, the editor's
 `window.__pageDebug`, to find the first page where a long file parts from Word's), `--nice N`
@@ -202,6 +216,7 @@ node tools/docs-fidelity/report.mjs s500 --worst 60
   "size": 0,
   "flags": ["tables"],
   "confidence": "high",
+  "fontHinting": "full",
   "wordPages": 3,
   "wordSource": "baseline|markers",
   "loDeletionsHidden": true,
@@ -253,5 +268,6 @@ bar's count.
 ## Tests
 
 `node --test tools/docs-fidelity/tests/*.test.mjs` (the scoring, the alignment, the sampling,
-the report, the fonts, the `.docx` reading, the open's failures and the Word reference kit; part of `test:web:unit`).
+the report, the fonts, the launch options, the `.docx` reading, the open's failures and the Word
+reference kit; part of `test:web:unit`).
 The browser and soffice parts have no unit test beyond that: smoke them with `--limit 3`.
