@@ -5,7 +5,7 @@
      own host with its progress; when the files are not published the browser says so. -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { LibraryGrid } from './grid-navigation.svelte'
+  import { ListboxGrid } from '@gladoffice/ui/svelte/listbox-grid'
   import { format, type Lang, type Params } from '@gladoffice/i18n'
   import {
     MODEL_CATEGORIES,
@@ -60,7 +60,7 @@
   let adding = $state.raw<{ entry: ModelEntry; progress: number } | null>(null)
   let failure = $state('')
   let box: HTMLInputElement | undefined = $state()
-  const grid = new LibraryGrid((index) => {
+  const grid = new ListboxGrid((index) => {
     if (index >= shown) shown = Math.ceil((index + 1) / PAGE) * PAGE
   })
   let aborter: AbortController | null = null

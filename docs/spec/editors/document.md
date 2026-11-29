@@ -48,13 +48,15 @@ Part of [editors.md](../editors.md).
   password prompt of an encrypted file loads with its decryption. While a dialog loads
   nothing shows; a failed load is reported. The side panels load when they first open
   (`docs-panels.ts`): Navigation, Comments, Styles, Compare, and the Markdown tools of a
-  Markdown file; Find stays in the first open. Acceptance:
+  Markdown file; Find stays in the first open. The Ask AI popover loads the same way, and
+  only once an AI provider is configured. Acceptance:
   `a ribbon tab other than Home loads on first use and renders as before`,
   `the ribbon keeps its height while a tab loads`,
   `a dialog loads when it first opens and shows the same content once loaded`,
   `no first-open module imports a dialog statically`,
   `a panel loads when it first opens and shows the same content once loaded`,
   `no first-open module imports a side panel statically`,
+  `the Ask AI popover loads only once an AI provider is configured`,
   `Docs loads the dictionaries of the UI language on demand`,
   `Docs live language switch relabels the ribbon without an edit`,
   `Docs first open holds no other language's dictionaries`,

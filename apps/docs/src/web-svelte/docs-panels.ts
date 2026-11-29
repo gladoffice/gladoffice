@@ -2,8 +2,8 @@
 import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
 
 /**
- * Docs' side panels, each loaded when it first opens (editors.md, Docs, First open);
- * Find stays in the first open. The idle preload fetches them for an open Docs tab
+ * Docs' side panels, each loaded when it first opens (editors.md, Docs, First open), and the
+ * Ask AI popover, loaded only once an AI provider is configured; Find stays in the first open. The idle preload fetches them for an open Docs tab
  * (`onUseAfterOpen` of `kindBuild` in apps/web/src/shell-registry.ts).
  */
 export const docsPanels = {
@@ -12,6 +12,7 @@ export const docsPanels = {
   comments: lazyPart(() => import('./CommentsPanel.svelte')),
   styles: lazyPart(() => import('./StylesPane.svelte')),
   compare: lazyPart(() => import('./ComparePanel.svelte')),
+  ask: lazyPart(() => import('./AiAskPopover.svelte')),
 }
 
 /** Load every panel: for a host or a test that needs them all at once. */

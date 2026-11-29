@@ -4,7 +4,6 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
   import { EDIT_QUEUE_MAX } from '@gladoffice/docs-core/ai/edit-queue'
-  import AiAskPopover from './AiAskPopover.svelte'
   import type { Lang } from '@gladoffice/i18n'
   import type { DocsHost } from '../web/host'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
@@ -80,6 +79,7 @@
   const CommentsPanel = $derived(docsPanels.comments.component)
   const StylesPane = $derived(docsPanels.styles.component)
   const ComparePanel = $derived(docsPanels.compare.component)
+  const AiAskPopover = $derived(docsPanels.ask.component)
   const need = (part: LazyPart<unknown>) => part.need(showStatusError)
   let rootClick: MouseEvent | undefined
   let readModeFocusRequest: Element | null | undefined
@@ -307,7 +307,7 @@
               pageInfo={vm.pageInfo}
               onClose={vm.closeNav}
               {lang}
-            />{/if}{/if}{#if vm.doc && aiAvailable}{#key vm.aiPanelKey}<AiAskPopover
+            />{/if}{/if}{#if vm.doc && aiAvailable && need(docsPanels.ask) && AiAskPopover}{#key vm.aiPanelKey}<AiAskPopover
               editor={editorIdentity}
               {lang}
               queueFull={vm.editQueue.length >= EDIT_QUEUE_MAX}

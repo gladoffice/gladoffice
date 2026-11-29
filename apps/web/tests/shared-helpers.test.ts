@@ -7,6 +7,7 @@ import {
   editorHelpers,
   opCatalog,
   sharedHelpers,
+  shapeGeometry,
   uiShapes,
 } from '../config/shared-helpers'
 import { sharedLibraryChunk } from '../config/shared-library-chunk'
@@ -116,6 +117,13 @@ describe('the shapes chunk', () => {
     expect(uiShapes.test('/repo/packages/ui/src/shape-library.test.ts')).toBe(false)
     expect(uiShapes.test('/repo/packages/pptx-render/src/preset-geometry.ts')).toBe(false)
     expect(sharedHelpers.test('/repo/packages/ui/src/shape-clip.ts')).toBe(false)
+  })
+
+  it('the shape path builders join the preset geometry, which Docs opens with, never the shapes chunk', () => {
+    expect(shapeGeometry.test('/repo/packages/ui/src/shape-paths.ts')).toBe(true)
+    expect(shapeGeometry.test('/repo/packages/pptx-render/src/preset-geometry.ts')).toBe(true)
+    expect(uiShapes.test('/repo/packages/ui/src/shape-paths.ts')).toBe(false)
+    expect(shapeGeometry.test('/repo/packages/ui/src/shape-clip.ts')).toBe(false)
   })
 })
 

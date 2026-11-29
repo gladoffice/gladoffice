@@ -35,7 +35,7 @@ import {
   flyThroughRuntimeChecks,
 } from '../check-web-build.mjs'
 
-test('Docs fails the build when its navigation pane, text-file or chart parts enter the opening', () => {
+test('Docs fails the build when its navigation pane, text-file, chart, shape-gallery or Ask AI parts enter the opening', () => {
   const parts = [
     '/r/apps/docs/src/renderer/navigation-session.ts',
     '/r/packages/docs-core/src/editor/nav-outline.ts',
@@ -47,6 +47,9 @@ test('Docs fails the build when its navigation pane, text-file or chart parts en
     '/r/packages/docs-core/src/editor/protected-render/chart-svg.ts',
     '/r/packages/docs-core/src/editor/protected-render/chart-axes.ts',
     '/r/packages/docs-core/src/editor/protected-render/chart-plots.ts',
+    '/r/packages/ui/src/shape-clip.ts',
+    '/r/packages/ui/src/shape-library.ts',
+    '/r/apps/docs/src/web-svelte/AiAskPopover.svelte',
   ]
   const report = {
     modules: {

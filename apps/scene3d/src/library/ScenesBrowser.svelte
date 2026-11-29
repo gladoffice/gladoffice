@@ -5,7 +5,7 @@
      our own host with its progress; when the files are not published the list says so. -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { LibraryGrid } from './grid-navigation.svelte'
+  import { ListboxGrid } from '@gladoffice/ui/svelte/listbox-grid'
   import { format, type Lang, type Params } from '@gladoffice/i18n'
   import { normalize, thumbUrl } from '@gladoffice/model-library'
   import {
@@ -48,7 +48,7 @@
   let opening = $state.raw<{ entry: SceneEntry; progress: number } | null>(null)
   let failure = $state('')
   let box: HTMLInputElement | undefined = $state()
-  const grid = new LibraryGrid()
+  const grid = new ListboxGrid()
   let dialog: HTMLDivElement | undefined = $state()
   let aborter: AbortController | null = null
 

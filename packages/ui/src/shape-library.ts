@@ -12,7 +12,7 @@
 // Deep import: preset-geometry is dependency-free, keeping the heavy render/engine
 // sources out of every consumer app's type graph
 import { isPillPreset, presetPath, presetPolygon } from '@gladoffice/pptx-render/preset-geometry'
-import { arrowHeadD, polygonPathD, round2, roundRectPathD } from './shape-clip'
+import { arrowHeadD, polygonPathD, round2, roundRectPathD } from './shape-paths'
 
 export interface ShapeGalleryShape {
   prst: string
