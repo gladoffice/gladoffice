@@ -54,6 +54,8 @@ export const PHONE_QUERY = '(max-width: 639.98px)'
 export interface FlyThroughKindModule {
   /** on a phone the fly-through shows stills, no live layer (2.5, Phones; 2.6, Stills on phones) */
   stillsOnPhone?: boolean
+  /** a website's sections are laid out by `planes` as the kind's boards (the road, 2.5) */
+  boardsOnSite?: boolean
   /** put the layer's own DOM into `host`, filling it, pointer-events none */
   mount(
     host: HTMLElement,

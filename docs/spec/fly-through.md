@@ -352,8 +352,31 @@ arriving slide's builds start (automatic steps, then clicks), as after a transit
 
 A website page with a fly-through shows the fly-through as a fixed backdrop behind its sections (a
 `position: sticky` box the size of the viewport at the top of the page, the page's content
-over it). The sections scroll in their flow; only the camera follows the scroll. `planes` is
-not used.
+over it). The sections scroll in their flow and only the camera follows the scroll, except on
+a road, whose sections are its boards (below).
+
+- **A road's sections are its boards** (owner report, 2026-11-29: on Brakefield Push House the
+  sections slid up in 2D like ordinary scrolling while the camera flew on; a road website flies
+  as a deck does). A kind marked `boardsOnSite` (the road) lays the page's sections out by
+  `planes(track, t)` as an exported deck lays out its slides (2.4): each section in the planes is
+  held in the viewport (its scroll undone by a translation) and carries its plane's transform
+  about the viewport's middle, its opacity and its stacking order, so as the page scrolls the
+  camera moves along the road and the next section comes toward it in depth; a section not in
+  the planes is hidden (`visibility: hidden`, so the page keeps its length, its anchors and its
+  scroll). At rest at stop i only section i shows, where its flow puts it. A section taller
+  than the viewport (a phone's or a tablet's reflowed section) rests while its extra height
+  scrolls past in flow, and the move to the next stop plays over the scroll left before the
+  next section's top (`restEnds`, `fly-through/site/boards.ts`, and `scrollT`'s rest ends). A page
+  scaled to the viewport's width is held in its own layout px (the transform wrapped in its
+  scale). Reduced motion, no JavaScript and the stills keep the sections in flow, as before;
+  the other kinds' sections scroll in flow. **Temporary** (coordinator, 2026-11-29): a road with
+  `sectionsInFlow: true` keeps its sections in flow under the moving road (Brakefield Push House,
+  kept as it is until a planned backdrop option replaces this field). Acceptance:
+  `a road website lays its sections out by the planes, held in the viewport, and hides the others`
+  (`fly-through/site/runtime.test.ts`), `a section taller than the viewport rests while it
+scrolls, then the move plays before the next top` and `a board is held in the viewport about
+its middle, in the page's own scale` (`fly-through/site/boards.test.ts`), `scrollT rests at a
+stop until its rest ends` (`fly-through/driver.test.ts`).
 
 - **The scroll runtime** (`fly-through/site/runtime.ts`, our own, no third-party code): reads the
   sections' tops at load and on resize (`ResizeObserver`), maps the scroll to `t` with

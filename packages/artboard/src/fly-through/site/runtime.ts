@@ -14,6 +14,7 @@ import { scrollT } from '../driver'
 import { playFlyThroughMove } from '../play'
 import { flyThroughTrack, type FlyThroughStopRef, type Track } from '../track'
 import { revealAt } from '../reveal'
+import { boardTransform, restEnds, type SectionBox } from './boards'
 
 /** what the export writes into `#gladoffice-fly-through` */
 export interface FlyThroughData {
@@ -284,17 +285,61 @@ export function runSite(
   if (!backdrop || !sections.length) return
   const still = backdrop.querySelector<HTMLImageElement>('img')
   const win = doc.defaultView!
+  // a road's sections are its boards (2.5), unless it keeps them in flow (temporary field)
+  const boards =
+    !!kind.boardsOnSite && !(data.flyThrough as { sectionsInFlow?: boolean }).sectionsInFlow
+  const own = sections.map((el) => el.style.opacity)
+  /** the sections back in flow, as the page wrote them */
+  const unlay = () =>
+    sections.forEach((el, i) => {
+      for (const k of ['transform', 'transform-origin', 'visibility', 'z-index'])
+        el.style.removeProperty(k)
+      el.style.opacity = own[i]!
+    })
+  let boxes: SectionBox[] = []
   let tops: number[] = []
+  let ends: number[] = []
   let max = 0
   const measure = () => {
+    if (boards) unlay()
     max = doc.documentElement.scrollHeight - win.innerHeight
+    boxes = sections.map((el) => {
+      const r = el.getBoundingClientRect()
+      const scale = el.offsetWidth ? r.width / el.offsetWidth : 1
+      return { top: r.top + win.scrollY, left: r.left, height: r.height, scale }
+    })
     tops = spreadTops(
-      sections.map((el) => el.getBoundingClientRect().top + win.scrollY),
+      boxes.map((b) => b.top),
       max,
     )
+    ends = boards
+      ? restEnds(
+          tops,
+          boxes.map((b) => b.height),
+          win.innerHeight,
+          max,
+        )
+      : tops
   }
   measure()
   const frame = () => ({ width: win.innerWidth, height: win.innerHeight })
+  /** the sections laid out by the planes at t, held in the viewport; the others hidden */
+  const lay = (t: number, scroll: number) => {
+    const shots = kind.planes(track, t)
+    const f = frame()
+    sections.forEach((el, i) => {
+      const shot = shots.find((p) => p.index === i)
+      if (!shot) {
+        el.style.visibility = 'hidden'
+        return
+      }
+      el.style.removeProperty('visibility')
+      el.style.transformOrigin = '0 0'
+      el.style.transform = boardTransform(boxes[i]!, tops[i]!, ends[i]!, scroll, f, shot.transform)
+      el.style.opacity = String((own[i] === '' ? 1 : Number(own[i])) * shot.opacity)
+      el.style.zIndex = String(shot.z)
+    })
+  }
   let track: Track = flyThroughTrack(data.flyThrough, data.stops, frame())
   // section stills, cut as each section's top passes the middle of the viewport: reduced
   // motion, and a kind that draws no live layer on phones (2.5, Phones)
@@ -346,14 +391,16 @@ export function runSite(
     queued = false
     if (!layer) {
       reveal?.(0, null)
+      if (boards) unlay()
       return cut()
     }
     const scroll = win.scrollY
     if (scroll !== lastScroll) movedAt = performance.now()
     lastScroll = scroll
     const moving = performance.now() - movedAt < 150
-    const t = scrollT(track, scroll, tops)
+    const t = scrollT(track, scroll, tops, ends)
     layer.draw(t, moving)
+    if (boards) lay(t, scroll)
     reveal?.(t, track)
     // once more after the scroll stops, so the hero stands
     if (moving) request()
