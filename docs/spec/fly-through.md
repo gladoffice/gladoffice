@@ -817,9 +817,13 @@ opens` (`utils/inlineImages.test.ts`), `the validator refuses a GLB embedded in 
   pictures smaller (each at most 1024 px a side by default, JPEG where the picture is opaque,
   PNG where it has transparency), geometry and everything else untouched, our own code over
   ImageMagick (a tool of the authoring machine). Run over the library's models above 600 KB
-  where their renders keep their look (ASSET-MODIFICATIONS.md, Model library). Acceptance
-  (`tools/tests/lighten-glb.test.mjs`): `a lightened GLB keeps its geometry and gets smaller
-pictures with the right types`.
+  where their renders keep their look (ASSET-MODIFICATIONS.md, Model library). A library
+  run also writes each file's new size into `catalogue.json` (`bytes`, which the catalogue
+  test compares with the fetched file), and `--sync` does only that, for a library whose
+  files changed without the catalogue (`syncBytes`, `tools/model-library/lib/catalogue.mjs`).
+  Acceptance (`tools/tests/lighten-glb.test.mjs`):
+  `a lightened GLB keeps its geometry and gets smaller pictures with the right types`,
+  `the catalogue's bytes follow the files`.
 
 ### 4.2 Page mode details
 

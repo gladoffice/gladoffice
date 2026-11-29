@@ -8,12 +8,17 @@
  * the authoring machine (as the picture tools use it); nothing here runs in the app.
  *   node tools/model-library/lighten-glb.mjs <in.glb> <out.glb> [--max 1024] [--quality 82]
  *   node tools/model-library/lighten-glb.mjs --library [--over 600] [--max 1024] [--dry]
+ *   node tools/model-library/lighten-glb.mjs --sync
+ * A library run writes each lighter file's size into catalogue.json too (`bytes`); `--sync`
+ * only does that, for files that changed without it (fetch the files at their pins first:
+ * `node tools/packs/packs.mjs fetch --replace --only models`).
  */
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { readCatalogue, syncBytes, writeCatalogue } from './lib/catalogue.mjs'
 import { packGlb, parseGlb } from './lib/glb.mjs'
 import { writeFileUnshared } from '../packs/unshared.mjs'
 
@@ -92,7 +97,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     return i >= 0 ? Number(args[i + 1]) : fallback
   }
   const options = { max: opt('max', 1024), quality: opt('quality', 82) }
-  if (args.includes('--library')) {
+  const syncCatalogue = () => {
+    const catalogue = readCatalogue()
+    const changed = syncBytes(catalogue)
+    if (changed.length) writeCatalogue(catalogue)
+    console.log(`catalogue.json: ${changed.length} size(s) updated`)
+  }
+  if (args.includes('--sync')) {
+    syncCatalogue()
+  } else if (args.includes('--library')) {
     const over = opt('over', 600) * 1024
     for (const f of readdirSync(MODELS).filter((f) => f.endsWith('.glb'))) {
       const path = join(MODELS, f)
@@ -105,6 +118,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         writeFileUnshared(path, after)
       }
     }
+    if (!args.includes('--dry')) syncCatalogue()
   } else {
     const [input, output] = args.filter(
       (a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'),
