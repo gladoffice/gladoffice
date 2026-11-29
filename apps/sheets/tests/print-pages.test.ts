@@ -348,13 +348,13 @@ describe('GladOffice fonts in the print frame', () => {
     expect(gladofficeFamilies(html, { Pacifico: {}, Inter: {} })).toEqual(['Pacifico'])
   })
 
-  it('the print frame lays Calibri and Aptos out in Carlito when they are not installed', () => {
+  it('the print frame lays Calibri, Calibri Light and Aptos out in Carlito when they are not installed', () => {
     // docs/spec/fonts.md, Sheets: the grid's aliases (styles.css), so printed text has the
     // widths the grid draws and the run-on measure uses
     const rules = officeAliasRules('https://example.test/app/')
     const faces = rules.match(/@font-face\s*\{[^}]*\}/g) ?? []
     const of = (family: string) => faces.filter((face) => face.includes(`font-family:'${family}'`))
-    for (const family of ['Calibri', 'Aptos']) {
+    for (const family of ['Calibri', 'Calibri Light', 'Aptos']) {
       const own = of(family)
       // regular, bold, italic, bold italic
       expect(own).toHaveLength(4)

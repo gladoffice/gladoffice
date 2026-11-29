@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/fonts.md, Font substitution notice (Sheets)
 import { resetDeviceFonts } from '@gladoffice/fonts/device'
+import { needsFontNotice } from '@gladoffice/fonts/substitution'
 import { afterEach, expect, it, vi } from 'vitest'
 import { cellFontReport } from '../src/renderer/font-report'
 
@@ -48,4 +49,20 @@ it('Sheets reports cell fonts against its alias table', async () => {
   ])
   // a GladOffice font and an installed one draw themselves; no names, no report
   expect(await cellFontReport(['Lato', 'Segoe UI', ''])).toEqual([])
+})
+
+it('Calibri Light draws in Carlito like Calibri and needs no notice', async () => {
+  // owner decision, 2026-11-29: a workbook's Title style (Calibri Light) is not a different look
+  installedFonts('Segoe UI')
+  const report = await cellFontReport(['Calibri Light', 'Calibri'])
+  expect(report).toEqual([
+    { family: 'Calibri', face: 'Carlito', sameWidths: true },
+    { family: 'Calibri Light', face: 'Carlito', sameWidths: true },
+  ])
+  expect(needsFontNotice(report)).toBe(false)
+})
+
+it('an installed Calibri Light draws itself', async () => {
+  installedFonts('Calibri Light')
+  expect(await cellFontReport(['Calibri Light'])).toEqual([])
 })

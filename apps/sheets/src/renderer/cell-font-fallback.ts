@@ -623,6 +623,15 @@ export const CELL_FONT_ALIASES: readonly CellFontAlias[] = [
     boldSizeAdjust: '96%',
     skipIfLocal: ['Aptos Narrow', 'AptosNarrow'],
   },
+  // Calibri Light is Calibri's light weight: Carlito draws it at the regular weight and its
+  // own widths, so the font notice counts it as metric-compatible (docs/spec/fonts.md, Font
+  // substitution notice, owner decision 2026-11-29)
+  {
+    family: 'Calibri Light',
+    regular: CARLITO_SRC,
+    bold: CARLITO_BOLD_SRC,
+    skipIfLocal: ['Calibri Light', 'CalibriLight', 'Calibri-Light'],
+  },
   // Excel maps the Demi/Light family names onto the base family's bold and
   // regular when they are missing, so the substitutes mirror that weight
   // mapping; Helvetica Neue already matches LT Pro widths within 0.5%.

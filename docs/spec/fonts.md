@@ -595,8 +595,8 @@ script fallbacks).
     Univer's measurements in that font, resets every sheet's cell layout and redraws.
   - xlsx stores the name (unchanged).
   - The print frame carries `@font-face` rules for the GladOffice fonts the printed range
-    uses, and the grid's aliases for Calibri and Aptos (the installed face, else the
-    bundled Carlito, 2026-11-12). The printed text then has the widths the grid draws
+    uses, and the grid's aliases for Calibri, Calibri Light (2026-11-29) and Aptos (the
+    installed face, else the bundled Carlito, 2026-11-12). The printed text then has the widths the grid draws
     and the print layout measures with (Text running past the last column); without
     them a machine lacking Calibri laid the page out in Arial's wider metrics, so a
     run-on tail lost its last letters and Export PDF stretched Carlito to Arial's widths.
@@ -669,7 +669,7 @@ Acceptance:
 - `Sheets redraws cells in a GladOffice font once it has loaded`
 - `a cell pasted in a GladOffice font draws in that font`
 - `a workbook naming a GladOffice font prints in that font`
-- `the print frame lays Calibri and Aptos out in Carlito when they are not installed`
+- `the print frame lays Calibri, Calibri Light and Aptos out in Carlito when they are not installed`
   (unit, `apps/sheets/tests/print-pages.test.ts`)
 - `a design may use a device font with a warning; a template may not`
 - `an installed family draws in its device face and is not reported missing`
@@ -689,16 +689,34 @@ itself the line says "a similar font" instead of a face.
   editor uses, also for embedding fonts):
   1. Its own face: a GladOffice font, an installed font (probed, or listed once access
      is granted) or the document's own embedded font. Not a substitution.
-  2. A metric-compatible face (`metricCompatible`: Calibri → Carlito, Cambria →
-     Caladea, Arial and Helvetica → Liberation Sans, Times New Roman and Times →
+  2. A metric-compatible face (`metricCompatible`: Calibri and Calibri Light → Carlito,
+     Cambria → Caladea, Arial and Helvetica → Liberation Sans, Times New Roman and Times →
      Liberation Serif, Courier New and Courier → Liberation Mono): same widths, so the
      layout is unchanged.
   3. Anything else: the editor's alias or fallback face (Sheets' cell aliases, Docs'
-     fallback chain, Calibri Light's Carlito in Slides) or the browser's own choice. A
-     different look.
+     fallback chain) or the browser's own choice. A different look.
 
   CSS generic families (`sans-serif`, `serif`…) are never listed.
 
+- **Calibri Light is Calibri** (owner decision, 2026-11-29). Calibri Light, the major font
+  of the default Office theme (a default deck's headings, a workbook's Title style), is
+  drawn in Carlito like Calibri, so it counts as metric-compatible: "Calibri Light →
+  Carlito (same widths)", and a file whose only substitutions are Calibri and Calibri
+  Light shows no notice. Carlito has no light weight, so the text draws at the regular
+  weight; the owner accepts that. Every editor really draws it in Carlito: Docs by its
+  Carlito GO chain, Slides by the Office alias, and Sheets by the grid alias
+  (`CELL_FONT_ALIASES`; Calibri Light was drawn in the browser's sans before, so its
+  cells now keep Calibri's widths). An installed Calibri Light still draws itself and is
+  no substitution. The rule is one entry in `metricCompatible`, so it also keeps the
+  family out of the export notice (Exports) and lets the PDF editor embed Carlito for it.
+  It is not an Office family row: the Office families under GladOffice fonts stay as
+  listed (Two groups); Calibri Light appears in a picker only where it did before, when
+  the device has it or the document names it.
+  Other weight-named or look-alike families are **not** grouped by this rule and stay a
+  different look: Cambria Math (STIX Two Math, then Caladea), Arial Narrow and Aptos
+  Narrow (no narrow metric-compatible face is bundled; Sheets stands in Carlito at a
+  size-adjusted 96 %) and the Avenir Next LT Pro Light and Demi cuts (Helvetica Neue
+  stand-ins). A new weight cut joins only on an owner decision.
 - **When it shows (the rule):** only when at least one substitution has a different look.
   When every substitution is metric-compatible there is no notice, since the layout is
   identical. When the notice shows, Details lists the metric-compatible substitutions
@@ -734,6 +752,10 @@ Acceptance:
 - `a family is drawn by its own face, a metric-compatible face or a different look`
   (unit, `packages/fonts/tests/substitution.test.ts`)
 - `only metric-compatible substitutions need no notice; a real one lists them all`
+- `Calibri Light is drawn in Carlito with the same widths and needs no notice`
+  (unit, `packages/fonts/tests/substitution.test.ts`; Slides:
+  `packages/artboard/src/fonts/loader.test.ts`; Sheets: `apps/sheets/tests/font-report.test.ts`
+  and `apps/sheets/tests/cell-font-fallback.test.ts`)
 - `the notice key changes only with the different-look families`
 - `a dismissed notice stays dismissed for that file until its substitutions change`
   (unit, `apps/web/tests/font-notice.test.ts`)
@@ -902,7 +924,7 @@ names` (E2E, Chromium, Firefox and WebKit).
   `packages/artboard/src/export/pdf.test.ts`: `a text box that overlaps a later element
 only below its lines keeps its text real`).
 - The notice leaves out a font drawn in its metric-compatible face, since the text
-  keeps its layout: Calibri (Carlito), Cambria (Caladea), Arial and Helvetica
+  keeps its layout: Calibri and Calibri Light (Carlito), Cambria (Caladea), Arial and Helvetica
   (Liberation Sans), Times New Roman and Times (Liberation Serif), Courier New and
   Courier (Liberation Mono). `metricCompatible` in `packages/fonts` holds the list. A
   similar but not metric-compatible stand-in (Verdana, Georgia, Aptos) is named.

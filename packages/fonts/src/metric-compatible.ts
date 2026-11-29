@@ -11,8 +11,19 @@ const METRIC_COMPATIBLE: readonly [face: string, names: readonly string[]][] = [
   ['Liberation Mono', ['Courier New', 'Courier']],
 ]
 
+/**
+ * Weight-named cuts the editors draw in the same face as their family, at the regular
+ * weight (owner decision, 2026-11-29, docs/spec/fonts.md, Font substitution notice):
+ * Calibri Light in Carlito. They count as metric-compatible, but are no Office family rows.
+ */
+const WEIGHT_CUTS: readonly [face: string, names: readonly string[]][] = [
+  ['Carlito', ['Calibri Light']],
+]
+
 const BY_NAME = new Map(
-  METRIC_COMPATIBLE.flatMap(([face, names]) => names.map((name) => [name.toLowerCase(), face])),
+  [...METRIC_COMPATIBLE, ...WEIGHT_CUTS].flatMap(([face, names]) =>
+    names.map((name) => [name.toLowerCase(), face]),
+  ),
 )
 
 /** The metric-compatible face for `family`, if it has one. */

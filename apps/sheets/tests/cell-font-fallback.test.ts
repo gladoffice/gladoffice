@@ -158,6 +158,15 @@ describe('CELL_FONT_ALIASES', () => {
     }
   })
 
+  it('draws Calibri Light in the bundled Carlito, never over an installed Calibri Light', () => {
+    // docs/spec/fonts.md, Font substitution notice: Calibri Light is Calibri (2026-11-29)
+    const alias = CELL_FONT_ALIASES.find((a) => a.family === 'Calibri Light')
+    expect(alias?.regular.some((src) => src.includes('Carlito-Regular'))).toBe(true)
+    expect(alias?.bold?.some((src) => src.includes('Carlito-Bold'))).toBe(true)
+    expect(alias?.skipIfLocal).toContain('Calibri Light')
+    expect(alias?.sizeAdjust).toBeUndefined()
+  })
+
   it('pairs every size-adjusted substitute with a genuine-font gate', () => {
     for (const alias of CELL_FONT_ALIASES) {
       const adjusted =
