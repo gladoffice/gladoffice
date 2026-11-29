@@ -10,6 +10,21 @@ import { hasLibrary, readLibraryAsset, STOPS, FRAME, themedFlyThrough } from './
 import { ofStyle, STRIP_THEMES, stripTheme, themeAssetIds } from './themes'
 import { layerShift, PARALLAX, stripScene, stripShot } from './world'
 
+it('the pool theme offers only swimmers', () => {
+  const theme = stripTheme('pool')
+  expect(theme.heroes).toEqual(['people-swimmer-crawl-rounded-cartoon'])
+  expect(theme.hero).toBe(theme.heroes[0])
+})
+
+it('a theme without a foreground band has no foreground key', () => {
+  for (const theme of STRIP_THEMES) {
+    if (theme.id === 'pool' || theme.id === 'surf-sea') {
+      expect(theme.foreground).toBeDefined()
+      expect(themeAssetIds(theme)).toContain(theme.foreground!.asset)
+    } else expect(theme).not.toHaveProperty('foreground')
+  }
+})
+
 describe.skipIf(!hasLibrary)('the platformer fly-through', () => {
   it("every theme's hero and world assets share one style", async () => {
     for (const theme of STRIP_THEMES) {
