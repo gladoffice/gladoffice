@@ -68,6 +68,7 @@ interface FlyThroughBase {
   seed?: number // for anything seeded (scattered props, dust); absent: the document's motion seed
   layers?: FlyThroughBackLayer[] // the background layers, back to front, at most 12 (section 12)
   assets?: Record<string, string> // library asset id → its SVG, every asset the fly-through draws (self-contained)
+  slides?: string // where the slides are: 'scene' (absent), 'canvas' or 'flat' (section 14)
 }
 
 interface StripFlyThrough extends FlyThroughBase {
@@ -2284,3 +2285,172 @@ them scene objects`.
 
 E2E (Chromium): `a fixed camera deck plays in Present: the objects tween to the next stop`
 (`e2e/web/fixed-fly-through.spec.ts`). Template: `presentation-eclipse-luxor-2027-fixed-g1`.
+
+## 14. Where the slides are (`slides`)
+
+Owner decision, 2026-11-29 (Alpha; the UX settled with the coordinator the same day): the kind
+picker stays as it is and chooses the **world** (the backdrop). One new choice says where the
+slides (a website: the sections) are:
+
+| `slides`          | UI name (a website: the same words) | The slides                                                                                      |
+| ----------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------- |
+| absent, `'scene'` | In the scene                        | in the kind's scene, as sections 1–13 say (today's behaviour, unchanged)                        |
+| `'canvas'`        | On a 2D canvas                      | boards on a 2D canvas (10) drawn over the world, which shows through; the world is scenery only |
+| `'flat'`          | Normal transitions                  | each slide changes with its own page transition (a website scrolls as usual); scenery only      |
+
+The control is labelled **Slides** on decks and **Sections** on website pages. It is not
+offered on a video in Alpha (a video draws every `slides` value as `scene`).
+
+### 14.1 The model
+
+```ts
+interface FlyThroughBase {
+  // …the existing fields…
+  slides?: string // 'scene' | 'canvas' | 'flat'; absent 'scene'; an unknown name is kept and drawn as 'scene'
+}
+// with slides 'canvas', the canvas kind's own fields (10.1) on the same fly-through, whatever its kind:
+//   boards?, decorations?, card?, depth?, tiltAtRest?   (no `plane`: the world shows through)
+```
+
+- **No second fly-through.** `kind` stays the world's kind; the foreground canvas reuses the
+  canvas kind's model on the same object (no field of another kind has these names). The
+  stops' map is shared: a stop's `duration`, `ease`, `camera` (11.2) and `reveal` (11.3) are
+  the foreground's and the world's at once. Existing files are unchanged: without `slides`
+  every fly-through draws as before (`a fly-through without slides draws exactly as before`).
+- **On a 2D canvas kind** `slides: 'canvas'` is the scene (the canvas's boards are the slides);
+  the UI does not offer it there. On a strip, road, model, space or fixed kind the canvas
+  fields are kept while `slides` is another value (switching back finds the boards where they
+  were) and drawn only with `'canvas'`.
+- **The file.** `sanitizeFlyThrough` keeps `slides` as a name (docs/format/README.md, Names
+  from a growing list) and cleans the canvas fields on any kind with the canvas's own rules
+  (`sanitizeCanvas`: boards of stops that are not stops dropped, decorations through the
+  element check, colours through `safeColor`); `pruneFlyThrough` drops stray boards on any
+  kind; `rekeyFlyThrough` rekeys them. The JSON Schema describes `slides` and lets the canvas
+  fields sit on every kind. Templates: `tools/fly-through-check.ts` as before.
+- **Two views of one object** (`fly-through/slides.ts`, pure, tiny, in the reader's chunk):
+  `slidesOf(ft)` (`'scene' | 'canvas' | 'flat'`, the canvas kind's `'canvas'` read as `'scene'`),
+  `canvasOf(ft)` (with `'canvas'`: the fly-through seen as a `CanvasFlyThrough`, `kind: 'canvas'`,
+  `plane: 'transparent'`, no `layers` or `assets`, the shared `stops`; memoised per object, so
+  stills cache) and `sceneryOnly(ft)` (`'canvas'` or `'flat'` on a kind that is not the canvas).
+
+### 14.2 The world as scenery
+
+- `flyThroughTrack` marks the track `scenery: true` when `sceneryOnly(ft)`. A kind reads the
+  flag and draws **no boards**: the road no billboards, edit-mode faces, gantry posts, start
+  lights or finish banner (its course, landscape, light field and layers stay); the space no
+  board cards and no edit-mode faces (objects, bodies, environment and layers stay); the canvas
+  as a world under flat slides no cards and no faces (plane, decorations and layers stay, its
+  camera still framing its boards' places). The strip, the model and the fixed camera have no
+  boards: they draw as before. The kind's `planes` are not used with scenery.
+- **The driver is shared.** The world's track times every move: `moveDuration`, `moveT` and
+  `jumpWay` are the world kind's (its defaults, its jump rule, 11.1); the foreground canvas
+  reads the same `t` on its own track (`flyThroughTrack(canvasOf(ft), …)`, whose `timing` is the
+  world's kind, so a runtime that times the canvas alone times it the same). So the world
+  moves through its track in step with the slides' stops.
+
+### 14.3 On a 2D canvas (`slides: 'canvas'`)
+
+- **The stack** (`fly-through/stack.ts`, DOM through the kinds only): the world's layer, then
+  the canvas's layer of `canvasOf(ft)` over it in its own host, then the slides. One layer
+  object draws both at `t` (`draw`, `resize`, `update`, `destroy` reach both); the planes are the
+  canvas's (`canvasPlanes` on the canvas's track, whatever view the world plays). The canvas's
+  plane is transparent; its cards, decorations, lean (depth) and board shapes are the canvas's.
+- **Moves, jumps, links, back:** as the world's time says; the canvas camera passes over the
+  boards between on a jump (its own rule, 10.3) while a direct world goes straight (11.1); back
+  plays the move in reverse. **Camera stops** are the canvas's (11.2: a frame of its own, or the
+  overview); **boards in view** at rest and a click on one are the canvas's (11.4, `restPlanes`
+  of the canvas kind); **zoom reveal** reads the canvas's track (`revealAt(canvasTrack, t, i)`).
+- **Where:** `FlyThroughBackdrop` mounts the stack for every host (Page mode, the show, the
+  presenter view, the video preview); the show lays the slides out by the stack's planes.
+
+### 14.4 Normal transitions (`slides: 'flat'`)
+
+- **Decks (Present, the presenter view, the audience window, Preview transition):** the slide's
+  own `transition` plays as on a deck without a fly-through (the Animate panel shows the
+  transition picker again); at the same moment the world plays its move from the leaving
+  stop to the arriving one (the world's duration and ease); no planes. A slide with no
+  transition cuts while the world moves. The page fill stays under the world (2.3).
+- **Websites:** the sections scroll in their flow, as 2.5 already says; the world follows the
+  scroll as scenery. This is what the website roads want (owner, 2026-11-29: Brakefield).
+- **Reduced motion:** a cut, as every move.
+
+### 14.5 Outputs
+
+| Output                     | `canvas`                                                                                                                                                                                                                                | `flat`                                                                                                                                                                                      |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Canvas, thumbnails, stills | the world's still with the canvas's still over it (one SVG: two `<image>`s, then the boards in view, 11.5), at the stop                                                                                                                 | the world's scenery still                                                                                                                                                                   |
+| PNG, JPEG, PDF, print, SVG | that still behind each slide                                                                                                                                                                                                            | that still behind each slide                                                                                                                                                                |
+| MP4, WebM, GIF, APNG       | every frame: the stack's still at the frame's `t` (the world's still under the canvas's, as 12.3 lays the field over its backdrop: never a transparent sky flattened to black), the slides by the canvas's planes                       | the world's still at `t`, the slides by their own transition as a deck without a fly-through exports them; the move lasts the transition's duration when the slide has one, else the stop's |
+| HTML (deck)                | the world's runtime and `js/fly-through-canvas.js`; the canvas runtime registers its layer on the global object (as the layers runtime does, 12.3) and the world's runtime mounts it over its own and lays the slides out by its planes | the world's runtime alone; it lays out no slides, and the deck runtime plays each slide's transition                                                                                        |
+| Website                    | the same pair: two sticky layers, the canvas over the world, both on the scroll; at rest section i lies over board i's card (10.5)                                                                                                      | the world's runtime alone, the sections in flow                                                                                                                                             |
+| PowerPoint                 | each slide's background the stack's still at its stop; the world kind's transition mapping; the notice names the 2D canvas's camera moves                                                                                               | each slide's background the world's still; the slide's own transition                                                                                                                       |
+
+- **Runtimes:** no runtime grows by more than the stack's few lines; every byte cap of 5, 9.7,
+  10.5, 12.3 and 13.5 holds (`tools/check-web-build.mjs`). A world's runtime holds no canvas
+  code: it finds the canvas on the global object or draws without it.
+- **The CLI** (`convert`, `render`): as for the world's kind (5); a canvas foreground's still is
+  SVG made in Node like any canvas still.
+
+### 14.6 The editor (Fly-through mode)
+
+- **One control:** a native select **Slides** (website: **Sections**) under the panel's heading,
+  shown when there is a fly-through and not on a video: In the scene, On a 2D canvas, Normal
+  transitions; on a 2D canvas kind only In the scene and Normal transitions. One undo step
+  (`setFlyThroughSlides`, `fly-through/edit.ts`: `'scene'` removes the field). The kind
+  picker is unchanged.
+- **On a 2D canvas:** the canvas kind's editing is reused, not copied: the overview map takes
+  the canvas's place (10.8) over the world's still, and the canvas panel (boards, shapes,
+  decorations, Add camera stop here, Slight depth, Arrange) shows above the world kind's own
+  panel. Both edit the one fly-through: the canvas code reads `canvasOf(ft)` and writes the
+  canvas fields on it. The world kind's panel stays for the scenery (theme, layers, poses).
+- **Normal transitions:** the world's panel only; the Animate panel's transition picker is back.
+
+### 14.7 AI, the CLI and MCP
+
+- `setFlyThrough` takes `slides?` (`'scene'`, `'canvas'`, `'flat'`; `null` clears it, as
+  `'scene'`) and keeps it, and the canvas fields, when the kind stays. With `slides: 'canvas'`
+  the canvas fields it takes (`card?`, `depth?`, `tiltAtRest?`) apply on any kind.
+- The canvas ops (10.7: `setFlyThroughStop` `board`, `arrangeBoards`, `addFlyThroughItem`
+  `element`/`lift`, `setFlyThroughItem`, `removeFlyThroughItem`) act on the foreground canvas
+  when `slides` is `'canvas'` and the item is a decoration (a road or a space item keeps its
+  own meaning: a space object by `src`/`body`, a strip item by `role`).
+- `design read` prints `slides` and, with a canvas, the boards and decorations; the
+  fly-through recipes add one recipe per mode.
+
+### 14.8 Gallery looks
+
+`flyThroughLooks` keeps the world kind's look and adds `fly-through-canvas-foreground`
+(UI name "Slides on a 2D canvas") for a template whose fly-through has `slides: 'canvas'` on a
+kind that is not the canvas. Derived, never tagged (the change is additive; other looks are
+untouched).
+
+### 14.9 Templates
+
+- `website-brakefield-push-house-g39404`: its road on `slides: 'flat'` (its look kept, the
+  boards gone).
+- One demo deck: a road or space deck with `slides: 'canvas'`, made from an existing deck.
+
+### 14.10 Acceptance
+
+`fly-through/*.test.ts` unless named:
+
+- `a fly-through without slides draws exactly as before` (`slides.test.ts`)
+- `slidesOf reads the canvas kind's canvas as the scene and keeps an unknown name as the scene` (`slides.test.ts`)
+- `canvasOf sees the fly-through as a transparent canvas sharing its stops` (`slides.test.ts`)
+- `sanitizeFlyThrough keeps slides and cleans the canvas fields on any kind` (`sanitize.test.ts`)
+- `pruneFlyThrough drops stray boards on any kind` (`edit.test.ts`)
+- `a scenery road draws no billboards, posts or faces` (`road/layer.test.ts`)
+- `a scenery space draws no board cards` (`space/layer.test.ts`)
+- `the stack draws the world and the canvas at one t, the canvas in front, and lays the slides out by the canvas's planes` (`stack.test.ts`)
+- `the canvas's track times its moves as the world's` (`stack.test.ts`)
+- `a stack's still is the world's still under the canvas's` (`still.test.ts`)
+- `flat slides play their own transition while the world moves` (`components/show/FlyThroughShow.test.ts`)
+- `a deck on a 2D canvas over a road exports video frames that show both moves` (`export/video/fly-through.test.ts`)
+- `an exported deck on a 2D canvas writes the world's and the canvas's runtimes, the canvas over the world` (`site/export.test.ts`)
+- `a flat website's road runtime lays out no slides and draws no boards` (`site/runtime.test.ts`)
+- `the Slides control sets slides in one undo step and offers no 2D canvas on a canvas kind` (`components/fly-through/fly-through-mode.test.ts`)
+- `on a 2D canvas the canvas panel moves a board on the same fly-through` (`components/fly-through/canvas/Panel.test.ts`)
+- `setFlyThrough sets slides and canvas ops act on the foreground canvas` (`agent/fly-through-ops.test.ts`)
+- `a template on a 2D canvas gets the canvas-foreground look` (`looks.test.ts`)
+- `the fly-through runtimes stay within their budgets` (`tools/tests/check-web-build-lazy.test.mjs`)
+- E2E (Chromium): `a road deck on a 2D canvas plays in Present: the board and the road move together` (`e2e/web/slides-fly-through.spec.ts`), `a flat website road follows the scroll with no boards` (`e2e/web/site-fly-through.spec.ts`)
