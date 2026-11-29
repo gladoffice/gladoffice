@@ -742,10 +742,14 @@ document's shapes at first open; they join the preset geometry's chunk (`preset-
 `shapeGeometry` in apps/web/config/shared-helpers.ts). The shape gallery and the draw gesture
 (`@gladoffice/ui/shape-library`, `shape-clip`: the `shapes` chunk) load with the Insert tab, on
 use; when the path builders lived in `shape-clip`, the whole `shapes` chunk entered Docs' first
-open and took it 207 B over its cap. No budget raised. `docsOnUse` fails the build when
-`shape-clip` or `shape-library` enter Docs' first open.
+open and took it about 600 B over its cap (build 11). The Ask AI popover
+(`web-svelte/AiAskPopover.svelte`) leaves the opening too: it loads as a lazy part of
+`docs-panels.ts`, only once an AI provider is configured, and the idle on-use fetch holds it
+(`onUseAfterOpen`); this leaves Docs at least 2 KiB under its cap. No budget raised. `docsOnUse` fails the build when
+`shape-clip`, `shape-library` or the Ask AI popover enter Docs' first open.
 
 Tests: `apps/web/tests/shared-helpers.test.ts`: `the shape path builders join the preset
 geometry, which Docs opens with, never the shapes chunk`; `tools/tests/check-web-build-lazy.test.mjs`:
-`Docs fails the build when its navigation pane, text-file, chart or shape-gallery parts enter the
-opening`.
+`Docs fails the build when its navigation pane, text-file, chart, shape-gallery or Ask AI parts
+enter the opening`; `apps/docs/tests/docs-lazy-panels.test.ts`: `the Ask AI popover loads only
+once an AI provider is configured`.

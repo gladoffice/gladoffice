@@ -772,8 +772,8 @@ export const kindBuild = {
       },
       {
         module:
-          /\/apps\/docs\/src\/web-svelte\/(?:NavigationPane|CommentsPanel|StylesPane|ComparePanel)\.svelte$/,
-        why: 'the side panels (docs-panels.ts); not Markdown tools, which only a Markdown file shows',
+          /\/apps\/docs\/src\/web-svelte\/(?:NavigationPane|CommentsPanel|StylesPane|ComparePanel|AiAskPopover)\.svelte$/,
+        why: 'the side panels and the Ask AI popover (docs-panels.ts); not Markdown tools, which only a Markdown file shows',
       },
       {
         module: /\/node_modules\/marked\/lib\/marked\.esm\.js$/,
