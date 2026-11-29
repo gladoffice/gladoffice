@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The fixed camera's layer and stills (docs/spec/fly-through.md, 13.4).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { FixedFlyThrough } from '../../types-fly-through'
 import { createShape } from '../../utils/factory'
 import { setCanvasArt } from '../canvas/paint'
@@ -81,6 +81,53 @@ describe('the fixed camera layer', () => {
     expect(parts).toEqual(['layers', 'sun', 'layers'])
     const front = host.firstElementChild!.lastElementChild!.querySelector('[data-back-layer="1"]')!
     expect(front.getAttribute('transform')).toMatch(/^matrix\(1 0 0 1 /)
+  })
+
+  it('a drifting picture slides on its clock and wraps at its own period, hours on', () => {
+    const band =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100"><rect width="400" height="100"/></svg>'
+    // 0.2 of the 1080 px frame is 216 px tall, 864 wide: its tile; one picture drawn once is 1920 + 216 × 4
+    const layered: FixedFlyThrough = {
+      ...flyThrough,
+      assets: { band },
+      layers: [
+        { asset: 'band', height: 0.2, drift: 0.01 },
+        { asset: 'band', height: 0.2, repeat: 'none', drift: 0.01, depth: 1.5 },
+      ],
+    }
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => frames.push(f))
+    vi.stubGlobal('cancelAnimationFrame', () => undefined)
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    try {
+      const host = document.createElement('div')
+      const track = flyThroughTrack(layered, refs, frame)
+      kind.mount(host, layered, track, { ...frame, mode: 'show', reduced: false, light: false })
+      const offset = (index: number, seconds: number) => {
+        now = 1000 + seconds * 1000
+        frames.splice(0).forEach((f) => f(now))
+        const g = host.querySelector(`[data-back-layer="${index}"]`)!
+        return Number(g.getAttribute('transform')!.split(' ')[4])
+      }
+      // 19.2 px a second; the tile is 864 px wide (the band's 4 : 1 at 216 px tall), the other
+      // layer's picture is drawn once: its period is the frame and the picture, 2784 px
+      expect(offset(0, 10)).toBeCloseTo(-192)
+      expect(offset(0, 45)).toBeCloseTo(-0)
+      expect(offset(1, 10)).toBeCloseTo(-192)
+      expect(offset(1, 145)).toBeCloseTo(0)
+      for (const hours of [1, 9, 40]) {
+        const e0 = offset(0, hours * 3600 + 7)
+        const e1 = offset(1, hours * 3600 + 7)
+        expect(e0).toBeLessThanOrEqual(0)
+        expect(e0).toBeGreaterThan(-864)
+        expect(e1).toBeLessThanOrEqual(0)
+        expect(e1).toBeGreaterThan(-2784)
+      }
+    } finally {
+      vi.restoreAllMocks()
+      vi.unstubAllGlobals()
+    }
   })
 
   it('a fixed still is SVG made without a canvas, the objects at their states', async () => {
