@@ -18,9 +18,11 @@ describe.skipIf(!folder || !hasLibrary)('platformer stills', () => {
     for (const theme of STRIP_THEMES) {
       const { flyThrough, track } = await themedFlyThrough(theme.id)
       const scene = stripScene(flyThrough, track)
-      // the first arc's top: the hero over the block
-      const arc = scene.arcs[0]!
-      const jumpT = ((arc.x0 + arc.x1) / 2 - FRAME.width / 2) / FRAME.width
+      // the first arc's top: the hero over the block (a swimming theme has no arc: it passes it)
+      const over = scene.arcs[0]
+        ? { left: scene.arcs[0].x0, right: scene.arcs[0].x1 }
+        : scene.obstacles.find((o) => o.role !== 'coin')!
+      const jumpT = ((over.left + over.right) / 2 - FRAME.width / 2) / FRAME.width
       for (const [name, t] of [
         ['rest', 0],
         ['jump', jumpT],
