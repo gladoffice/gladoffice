@@ -3314,6 +3314,11 @@ export default {
   'Snow|road scenery': 'Salju',
   'Circuit|road scenery': 'Sirkuit balap',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': 'Tampilkan saat kamera mendekat',
   "Hide this stop's content until the camera comes near":
     'Sembunyikan konten titik henti ini hingga kamera mendekat',

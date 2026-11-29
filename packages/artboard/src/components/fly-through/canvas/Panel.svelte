@@ -7,12 +7,13 @@
   import type { CanvasElement } from '../../../types'
   import type { BoardShape, CanvasBoard } from '../../../types-fly-through'
   import { flyThroughStops, type FlyThroughTarget } from '../../../fly-through/edit'
+  import { canvasOf } from '../../../fly-through/slides'
   import { flyThroughTrack } from '../../../fly-through/track'
   import { arrangeBoards } from '../../../fly-through/canvas/arrange'
   import { canvasBoards } from '../../../fly-through/canvas/camera'
   import {
     addCanvasDecoration,
-    canvasOf,
+    editableCanvas,
     removeCanvasDecoration,
     setCanvasBoard,
     setCanvasDecoration,
@@ -32,7 +33,7 @@
    */
   let { target, stop }: { target: FlyThroughTarget; stop: string | undefined } = $props()
 
-  const canvas = $derived(canvasOf(editor.doc, target))
+  const canvas = $derived(canvasOf(editableCanvas(editor.doc, target)))
   const track = $derived(
     canvas && flyThroughTrack(canvas, flyThroughStops(editor.doc, target), editor.doc),
   )
@@ -66,7 +67,7 @@
       y: c.y - element.height / 2,
     } as CanvasElement
     editor.mapDocument((d) => {
-      const s = canvasOf(d, target)
+      const s = editableCanvas(d, target)
       if (s) addCanvasDecoration(s, { element: el })
     })
     canvasMap.pick = { decoration: el.id }
@@ -104,7 +105,7 @@
     const ids = new Set(selected.map((e) => e.id))
     const moved = selected.map((el) => onPlane(el, board, editor.doc))
     editor.mapDocument((d) => {
-      const s = canvasOf(d, target)
+      const s = editableCanvas(d, target)
       const page = d.pages.find((p) => p.id === editor.page.id)
       if (!s || !page) return
       page.elements = page.elements.filter((e) => !ids.has(e.id))
@@ -117,7 +118,7 @@
     const id = picked?.element.id
     if (!id) return
     editor.mapDocument((d) => {
-      const s = canvasOf(d, target)
+      const s = editableCanvas(d, target)
       if (s) setCanvasDecoration(s, id, { lift: lift > 0 ? lift : null })
     })
   }
@@ -126,7 +127,7 @@
     const id = picked?.element.id
     if (!id) return
     editor.mapDocument((d) => {
-      const el = canvasOf(d, target)?.decorations?.find((x) => x.element.id === id)?.element
+      const el = editableCanvas(d, target)?.decorations?.find((x) => x.element.id === id)?.element
       if (el?.type !== 'text') return
       el.text = text
       delete el.paragraphs
@@ -137,7 +138,7 @@
     const id = picked?.element.id
     if (!id) return
     editor.mapDocument((d) => {
-      const s = canvasOf(d, target)
+      const s = editableCanvas(d, target)
       if (s) removeCanvasDecoration(s, id)
     })
     canvasMap.pick = null
@@ -145,7 +146,7 @@
 
   function setDepth(on: boolean) {
     editor.mapDocument((d) => {
-      const flyThrough = canvasOf(d, target)
+      const flyThrough = editableCanvas(d, target)
       if (!flyThrough) return
       if (on) flyThrough.depth = {}
       else delete flyThrough.depth
@@ -158,7 +159,7 @@
   ) {
     if (!track) return
     editor.mapDocument((d) => {
-      const s = canvasOf(d, target)
+      const s = editableCanvas(d, target)
       if (s) arrangeBoards(s, track, canvasMap.boards, mode, opts)
     })
   }
@@ -166,7 +167,7 @@
   function setShape(id: string, shape: BoardShape) {
     if (!track) return
     editor.mapDocument((d) => {
-      const s = canvasOf(d, target)
+      const s = editableCanvas(d, target)
       if (!s) return
       const index = track.stops.findIndex((stop) => stop.id === id)
       const place = s.boards?.[id] ?? canvasBoards(s, track)[index]

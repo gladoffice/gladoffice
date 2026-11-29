@@ -3337,6 +3337,11 @@ export default {
   'Snow|road scenery': 'Nieve',
   'Circuit|road scenery': 'Circuito de carreras',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': 'Mostrar al acercarse',
   "Hide this stop's content until the camera comes near":
     'Ocultar el contenido de esta parada hasta que se acerque la cámara',

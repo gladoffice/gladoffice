@@ -9,6 +9,8 @@
     flyThroughStops,
     type FlyThroughTarget,
   } from '../../../fly-through/edit'
+  import FlyThroughStill from '../FlyThroughStill.svelte'
+  import { canvasOf } from '../../../fly-through/slides'
   import { flyThroughTrack } from '../../../fly-through/track'
   import {
     CANVAS_DEFAULTS,
@@ -24,7 +26,7 @@
   } from '../../../fly-through/canvas/paint'
   import { decorationSvg } from '../../../fly-through/canvas/art'
   import {
-    canvasOf,
+    editableCanvas,
     removeCanvasDecoration,
     setCanvasBoard,
   } from '../../../fly-through/canvas/edit'
@@ -63,8 +65,11 @@
   })
   $effect(() => () => canvasMap.reset())
 
-  const flyThrough = $derived(canvasOf(editor.doc, target))
+  const own = $derived(editableCanvas(editor.doc, target))
+  const flyThrough = $derived(canvasOf(own))
+  const world = $derived(own && own.kind !== 'canvas' ? { ...own, slides: 'flat' } : undefined)
   const refs = $derived(flyThroughStops(editor.doc, target))
+  const worldTrack = $derived(world && flyThroughTrack(world, refs, editor.doc))
   const track = $derived(
     flyThrough
       ? flyThroughTrack(flyThrough, refs, { width: editor.doc.width, height: editor.doc.height })
@@ -98,7 +103,7 @@
       typeof editor.page.background === 'string' ? editor.page.background : '#ffffff',
     )
     editor.mapDocument((d) => {
-      const s = canvasOf(d, target)
+      const s = editableCanvas(d, target)
       if (!s) return
       d.pages.splice(at, 0, page)
       setFlyThroughStop(d, page.id, { camera: true }, target)
@@ -267,7 +272,7 @@
     }
     editor.mapDocument(
       (d) => {
-        const s = canvasOf(d, target)
+        const s = editableCanvas(d, target)
         if (s) applyGesture(s, pick, base, g)
       },
       { transient: true },
@@ -298,7 +303,7 @@
     if ((e.key === 'Delete' || e.key === 'Backspace') && 'decoration' in pick) {
       e.preventDefault()
       editor.mapDocument((d) => {
-        const s = canvasOf(d, target)
+        const s = editableCanvas(d, target)
         if (s) removeCanvasDecoration(s, pick.decoration)
       })
       canvasMap.pick = null
@@ -316,7 +321,7 @@
     if (!g || !base) return
     e.preventDefault()
     editor.mapDocument((d) => {
-      const s = canvasOf(d, target)
+      const s = editableCanvas(d, target)
       if (s) applyGesture(s, pick, base, g)
     })
   }
@@ -344,7 +349,7 @@
     style:top="{view.top}px"
     style:width="{view.width}px"
     style:height="{view.height}px"
-    style:background={flyThrough.plane ?? CANVAS_DEFAULTS.plane}
+    style:background={world ? 'var(--color-ink-100)' : (flyThrough.plane ?? CANVAS_DEFAULTS.plane)}
     onpointerdown={(e) => start(e, 'pan', null)}
     onpointermove={moveTo}
     onpointerup={end}
@@ -352,6 +357,17 @@
     onwheel={wheel}
     onkeydown={key}
   >
+    {#if world && worldTrack}
+      <div class="map-world" aria-hidden="true">
+        <FlyThroughStill
+          flyThrough={world}
+          track={worldTrack}
+          t={Math.max(0, current)}
+          width={editor.doc.width}
+          height={editor.doc.height}
+        />
+      </div>
+    {/if}
     {#each nodes as box (box.key)}
       <div
         class="node"
@@ -446,6 +462,11 @@
     touch-action: none;
     cursor: grab;
     outline: none;
+  }
+  .map-world {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
   .node {
     position: absolute;

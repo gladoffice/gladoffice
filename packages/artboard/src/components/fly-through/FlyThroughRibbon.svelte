@@ -4,6 +4,8 @@
   import { t } from '../../i18n'
   import { setFlyThroughStop, flyThroughOf } from '../../fly-through/edit'
   import { KIND_DEFAULTS, flyThroughTrack } from '../../fly-through/track'
+  import { sceneFlyThrough } from '../../fly-through/slides'
+  import { isVideo } from '../../video/model'
   import type { Track } from '../../fly-through/track'
   import { currentStop, flyThroughFrame, flyThroughTarget, flyThroughView } from './state.svelte'
   import FlyThroughStill from './FlyThroughStill.svelte'
@@ -20,7 +22,8 @@
   const STILL_HEIGHT = 56
 
   const target = $derived(flyThroughTarget(editor.doc, editor.page.id))
-  const flyThrough = $derived(flyThroughOf(editor.doc, target))
+  const own = $derived(flyThroughOf(editor.doc, target))
+  const flyThrough = $derived(own && isVideo(editor.doc) ? sceneFlyThrough(own) : own)
   const at = $derived(currentStop(editor.doc, editor.page.id))
   const frame = $derived(flyThroughFrame(editor.doc))
   const track = $derived<Track | null>(

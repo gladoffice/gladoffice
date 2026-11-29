@@ -3277,6 +3277,11 @@ export default {
   'Snow|road scenery': 'Tuyết',
   'Circuit|road scenery': 'Đường đua',
   // ── every fly-through kind: zoom reveal, camera stops, slide links (fly-through.md, 11)
+  Sections: 'Sections',
+  'In the scene': 'In the scene',
+  'On a 2D canvas': 'On a 2D canvas',
+  'Normal transitions': 'Normal transitions',
+  'Slides on a 2D canvas': 'Slides on a 2D canvas',
   'Zoom reveal': 'Hiện khi máy quay đến gần',
   "Hide this stop's content until the camera comes near":
     'Ẩn nội dung ở điểm dừng này cho đến khi máy quay đến gần',
