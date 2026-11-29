@@ -697,25 +697,17 @@ export interface AfterOpenRule {
 }
 
 /**
- * the file workers of the artboard editor (`workersOnUse`; packages/pptx-artboard/src/
- * workers.ts and import-off-thread.ts, packages/artboard/src/export/glad-package.ts): code in
- * Design's and Slides' openings names them, but the save worker starts with the first save
- * of a .pptx, the import worker when a .pptx is opened and the .glad worker when a .glad
- * file is opened or saved (docs/spec/quality.md, Long actions › Saves and opens off the page)
+ * the file workers of the artboard editor and Docs (`workersOnUse`): their openings name them,
+ * but each starts on use, with a .pptx save or open, a .glad open or save, a .docx save
+ * (docs/spec/quality.md, Long actions › Saves and opens off the page)
  */
 const artboardWorkers: WorkerOnUseRule[] = [
-  {
-    worker: /(?:^|\/)pptxSave\.worker-[^/]+\.js$/,
-    why: 'saves a deck onto its .pptx, from the first save',
-  },
-  {
-    worker: /(?:^|\/)pptxImport\.worker-[^/]+\.js$/,
-    why: 'opens a .pptx, its embedded fonts decoded there',
-  },
-  {
-    worker: /(?:^|\/)glad\.worker-[^/]+\.js$/,
-    why: 'reads and writes a .glad file',
-  },
+  { worker: /(?:^|\/)pptxSave\.worker-[^/]+\.js$/, why: 'saves a deck onto its .pptx' },
+  { worker: /(?:^|\/)pptxImport\.worker-[^/]+\.js$/, why: 'opens a .pptx' },
+  { worker: /(?:^|\/)glad\.worker-[^/]+\.js$/, why: 'reads and writes a .glad file' },
+]
+const docsWorkers: WorkerOnUseRule[] = [
+  { worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/, why: 'builds the .docx of a Save' },
 ]
 
 /**
@@ -785,12 +777,7 @@ export const kindBuild = {
         why: 'the Markdown parser of a plain-text paste that looks like Markdown (markdown-paste.ts)',
       },
     ],
-    workersOnUse: [
-      {
-        worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/,
-        why: 'builds the .docx of a Save (quality.md, Long actions › Saves and opens off the page)',
-      },
-    ],
+    workersOnUse: docsWorkers,
   },
   sheets: {
     source: '/apps/sheets/src/web/index.ts',
