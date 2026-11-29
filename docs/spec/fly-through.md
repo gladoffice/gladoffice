@@ -1954,6 +1954,28 @@ interface FlyThroughBackLayer {
 - **On every kind** (`FlyThroughBase.layers`, at most 12, back to front); their SVGs live in the
   fly-through's `assets`, which every kind now has (the strip's moved there; the same gate,
   `safeFlyThroughSvg`, 2 MB in all).
+- **Sky only on the road, standing only on the 3D object** (owner direction, 2026-11-29, after
+  two road templates showed a road and a platformer mixed; the 3D object's rule a coordinator
+  decision of the same day, reversible): the kinds never mix, so layers must not bring a second
+  world into a kind that draws its own. The road draws its sky, horizon and ground in perspective
+  (3.3); a full-bleed landscape cut-out covers its ground, and a billboard (depth above 0) seen by
+  its turning camera is drawn sheared, a tilted band across the frame. So on `road` a layer is
+  allowed only when it is a **sky layer** (`isSkyLayer`, `fly-through/layers/fit.ts`, pure): it
+  stands (depth 0, absent counts), it has no theme pieces, and it is either colours (a sky
+  gradient) or a picture hung from the frame's top (`align: 'top'`, `repeat` `x` or `none`)
+  whose bottom stays in the upper half, above the road's horizon at rest (`height − lift ≤
+0.5`): stars, a moon, a planet, far clouds, a far skyline drawn in the upper half. The 3D
+  object draws only its object and has no world of its own, and its camera never moves, so a
+  backdrop cannot make a second world there: on `model` a layer is allowed when it is a
+  **standing layer** (`isStandingLayer`): depth 0, no theme pieces, colours or a picture, ground
+  included (a static backdrop, no parallax). `layerFits(kind, layer)` says which rule a kind
+  takes (every other kind: any layer). A layer that does not fit is not drawn on that kind (live,
+  stills, video, export): the file keeps it (unknown values are preserved, below; choosing
+  another kind shows it again). Enforcement, the KISS one: `setFlyThrough` refuses `layers` or a
+  `preset` with a layer that does not fit a road or a 3D object (12.7); the templates' validator
+  refuses such a template (`tools/fly-through-check.ts`, run by `validate.mjs`); the `.glad`
+  reader keeps such a layer and the kind leaves it out, as it does every layer it cannot draw.
+  The editor offers on those two kinds only what fits (12.5).
 - **The file.** `cleanLayers` (`fly-through/layers/sanitize.ts`, string tests only): numbers
   clamped into their ranges; a `src` that is not a PNG, JPEG or WebP data URL is dropped, an
   `asset` or a piece not in `assets` is dropped; colours follow `safeColor` (10.1). **Unknown values are preserved** (format decision,
@@ -1987,7 +2009,8 @@ Each kind gives the layer's **matrix at t**, a 2D affine map from layer space to
   far layer barely changes, depth 1 moves exactly with the plane, a near one pans and zooms
   more. The plane's lean (10.3, depth) applies to the layers as to the plane: the layers' box
   is under the same `perspective() rotateX() rotateY()`.
-- **3D space, road, 3D object (the space engine):** depth 0 is the backdrop: it stands, as
+- **3D space, road, 3D object (the space engine):** (the road's and the 3D object's layers
+  stand, 12.1) depth 0 is the backdrop: it stands, as
   the sky. A layer of depth `d > 0` is a large **billboard** at distance `L = D / d` in front
   of the first stop's eye (`D` the rest distance, 9.1), facing it, `L / D` times the frame's
   size so at the first stop it fills the frame. It keeps its distance as the camera travels
@@ -2016,8 +2039,10 @@ Each kind gives the layer's **matrix at t**, a 2D affine map from layer space to
   ones in front of it, in their order. Platformer: behind and in front of the lane (3.1).
   Canvas: over the plane's colour and under the cards, and over the decorations. Space
   engine: the backdrop and the back billboards over the light field (whose sky and background
-  the backdrop replaces when there is a depth-0 layer) and under the 3D scene (whose sky dome
-  is left out while there are layers), the front ones over the boards' cards. Everything is
+  the backdrop replaces when there is a depth-0 layer; on a road with a landscape theme, the
+  landscape's sky (its gradient and sun) is left out the same way, its mountains, clouds and ground drawn over
+  the layers) and under the 3D scene (whose sky dome is left out while there are layers), the
+  front ones over the boards' cards. Everything is
   under the slides, as every fly-through layer is (2.3).
 - **The live layer** writes each `<g>`'s matrix on every draw; nothing is laid out again.
 - **Stills:** the strip's and the canvas's SVG stills include the layers; the space engine's
@@ -2066,6 +2091,12 @@ every kind's side panel (owner-approved UI, 2026-11-28; nothing else visible):
   colours) or theme pieces (a platformer theme's piece set);
 - **Presets**: the list of 12.4, filling the layers.
 
+On a road or a 3D object (12.1) the panel offers only what fits: no depth slider (their layers
+stand), no theme pieces, a picture added at depth 0 (on a road hung from the top over the upper
+half, `align: 'top'`, `height: 0.5`), and only the presets whose every layer fits the kind (none
+of 12.4's today, all of which move; the select is hidden while none fits). A layer the kind does
+not draw keeps its row, so it can be removed.
+
 Every change is one undo step; while a slider is dragged the canvas previews the parallax
 live: the fly-through is drawn at the move from the current stop to the next, at its middle,
 without an undo step, and the release writes the depth (one undo step).
@@ -2084,7 +2115,9 @@ without an undo step, and the release writes the depth (one undo step).
 ### 12.7 AI, the CLI and MCP
 
 `setFlyThrough` takes `layers?` (the array, replacing the layers; `null` removes them) and
-`preset?` (a preset id of 12.4, filling the layers and copying its assets on the CLI too).
+`preset?` (a preset id of 12.4, filling the layers and copying its assets on the CLI too). On
+a road or a 3D object either is refused when it would give a layer that does not fit the kind
+(12.1: a sky layer on a road, a standing layer on a 3D object), the error naming the layer.
 `design read` lists the layers (content kind, depth, repeat, align). The fly-through recipes
 mention them.
 
@@ -2105,6 +2138,17 @@ mention them.
   through `drawLayers`, checked in the visual pass)
 - `layers ride the scroll timeline in an exported website` (`fly-through/site/scroll-css.test.ts`)
 - `setFlyThrough sets layers and a preset in one undo step` (`agent/fly-through-ops.test.ts`)
+- `a sky layer stands, has no pieces and is a gradient or a picture in the upper half` (`fly-through/layers/fit.test.ts`)
+- `a standing layer is any gradient or picture at depth 0, ground included` (`fly-through/layers/fit.test.ts`)
+- `a road draws only its sky layers and a 3D object only its standing layers` (`fly-through/layers/fit.test.ts`)
+- `a road still draws a sky layer under its scenery and leaves out a ground layer`
+  (`fly-through/space/backdrop-still.test.ts`)
+- `setFlyThrough refuses a layer that does not fit a road or a 3D object` (`agent/fly-through-ops.test.ts`)
+- `a road or 3D object template with a layer that does not fit the kind is refused`
+  (`packages/templates/src/model-sources.test.ts`)
+- `a road is offered the all-sky presets and a 3D object the all-standing ones` (`fly-through/layers/presets.test.ts`, `presetsFor`)
+- `the panel offers a road only sky layers and a 3D object only standing ones`
+  (`components/fly-through/layers/Panel.test.ts`)
 - `the panel adds, reorders, removes and sets the depth of a layer, one undo step each`
   (`components/fly-through/layers/Panel.test.ts`)
 - `a fly-through's layers save to .glad and open as they were` (`fly-through/glad.test.ts`)

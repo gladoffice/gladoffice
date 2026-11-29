@@ -11,6 +11,7 @@ import type { RoadFlyThrough, SpaceFlyThrough } from '../../types-fly-through'
 import { spaceOfRoad } from '../space/from-road'
 import { spacePlanes, spaceShot } from '../space/planes'
 import { spaceLayerMatrices, spaceLayers } from '../space/back'
+import { drawnLayers } from '../layers/fit'
 import { REST_DISTANCE, roadOf, type RoadCamera } from './camera'
 
 /** each track's space, made once for the road it was made from */
@@ -50,10 +51,10 @@ export function cameraAt(track: Track, t: number, road?: RoadFlyThrough): RoadCa
   return { x, y, z, yaw, travel }
 }
 
-/** the road's background layers laid out and their matrices at t, through its space (12.2) */
+/** the road's sky layers (12.1) laid out and their matrices at t, through its space (12.2) */
 export function roadLayers(track: Track, road: RoadFlyThrough) {
   const s = spaced(track, road)
-  const flyThrough = { ...s.flyThrough, layers: road.layers, assets: road.assets }
+  const flyThrough = { ...s.flyThrough, layers: drawnLayers(road), assets: road.assets }
   const placed = spaceLayers(flyThrough, s.track)
   return {
     placed,

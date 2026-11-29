@@ -175,3 +175,32 @@ it('a picture file is embedded as a background layer in one undo step', async ()
   )
   expect(editor.past).toHaveLength(1)
 })
+
+it('the panel offers a road only sky layers and a 3D object only standing ones', async () => {
+  const sky = { colors: ['#03050f', '#1a2150'], depth: 0 }
+  editor.loadDoc(
+    deck({ kind: 'road', theme: 'neon', layers: [sky, layer], assets: { hills: svg } }),
+  )
+  const { container, getByRole, queryByRole } = render(Panel, { props: { target: {} } })
+  // both rows, so the one the road does not draw can be removed; no depth: a sky layer stands
+  expect(container.querySelectorAll('[data-fly-through-layer]')).toHaveLength(2)
+  expect(container.querySelector('[data-layer-depth]')).toBeNull()
+  // no preset is all sky today
+  expect(container.querySelector('[data-layer-preset]')).toBeNull()
+  await fireEvent.click(getByRole('button', { name: '+ Add layer' }))
+  expect(queryByRole('button', { name: 'Theme pieces' })).toBeNull()
+  expect(getByRole('button', { name: 'Gradient' })).toBeTruthy()
+  // a 3D object: standing layers, no depth either; still no preset is all standing today
+  editor.loadDoc(
+    deck({
+      kind: 'model',
+      src: 'data:model/gltf-binary;base64,Z2xURgIAAAA=',
+      bounds: { center: [0, 0, 0], radius: 1 },
+      layers: [sky, layer],
+      assets: { hills: svg },
+    }),
+  )
+  flushSync()
+  expect(container.querySelector('[data-layer-depth]')).toBeNull()
+  expect(container.querySelector('[data-layer-preset]')).toBeNull()
+})

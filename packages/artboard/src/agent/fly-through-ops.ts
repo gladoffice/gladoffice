@@ -48,6 +48,7 @@ import { layerDepth } from '../fly-through/layers/depth'
 import { applyPreset, setLayers } from '../fly-through/layers/edit'
 import { LAYER_PRESETS, layerAssetIds } from '../fly-through/layers/presets'
 import { cleanLayers } from '../fly-through/layers/sanitize'
+import { misfitLayers } from '../fly-through/layers/fit'
 import type { ReadAsset } from '../fly-through/strip/choose'
 import { elementProblem } from '../export/glad-strict'
 import { FLY_THROUGH_KIND_NAMES } from '../fly-through/names'
@@ -250,7 +251,7 @@ const FLY_THROUGH_OP_SCHEMAS = {
         .describe('fixed: the colour behind the scene objects'),
       ...canvasFields,
       layers: nullable(z.array(z.record(z.string(), z.unknown()))).describe(
-        'replace the background layers, back to front (up to 12); null removes them. Give each layer one of src (PNG, JPEG or WebP data URL), asset (an SVG id already in the fly-through), colors (one colour or a gradient) or pieces ({assets, every, height?, lift}), with depth (0–2), repeat and align as needed.',
+        'replace the background layers, back to front (up to 12); null removes them. Give each layer one of src (PNG, JPEG or WebP data URL), asset (an SVG id already in the fly-through), colors (one colour or a gradient) or pieces ({assets, every, height?, lift}), with depth (0–2), repeat and align as needed. A road takes sky layers only (depth 0: colors, or a picture with align top whose height minus lift is at most 0.5); a model takes any layer at depth 0 without pieces.',
       ),
       preset: z
         .enum(PRESET_IDS)
@@ -610,6 +611,14 @@ function applyFlyThroughOp(
     } else if (op.layers !== undefined) {
       setLayers(next, cleanLayers(op.layers, next.assets) ?? null)
     }
+    // a road takes sky layers only, a 3D object standing ones (12.1)
+    const misfit = op.preset || op.layers ? misfitLayers(next) : []
+    if (misfit.length)
+      throw new OpError(
+        next.kind === 'road'
+          ? `layers: a road takes sky layers only (depth 0: a gradient, or a picture with align "top" whose height minus lift is at most 0.5); layer ${misfit[0]! + 1} is not one`
+          : `layers: a model takes standing layers only (depth 0, a gradient or a picture, no pieces); layer ${misfit[0]! + 1} is not one`,
+      )
     setFlyThrough(doc, next, target)
     return { op: op.op }
   }
@@ -904,7 +913,7 @@ Recipes:
 - For a solar system, add a body:"sun" (it lights the others from where it stands) and the planets (mercury, venus, earth, mars, jupiter, saturn, uranus, neptune) with orbit:true, placed around the Sun at varied angles; tilt each with pose.turn [0,0,degrees] and give it a slow spin. Frame each planet with a stop's view {eye, target}.
 - Canvas: setFlyThrough {kind:"canvas", depth:{tilt:10}}; per slide setFlyThroughStop {stop, board:{x, y, rotation, scale}} to place its board on the plane (units: 1 = 1 px of a 1080 px high slide; a board of scale 1 is the slide's size; a stop without a board lies 1350 below the previous one); addFlyThroughItem {element:{type:"shape", x, y, width, height, fill}, lift: 200} for decorations between the boards. The camera pans, zooms and turns to frame each board.
 - Fixed camera: setFlyThrough {kind:"fixed", backdrop:"#0b1020"}; addFlyThroughItem {element:{type:"shape", shapeId:"circle", x, y, width, height, fill}, id:"sun"} for each scene object (units: 1 = 1 px of a 1080 px high slide); per slide setFlyThroughItem {id:"sun", stop, state:{x, y, width?, height?, rotation?, opacity?, fill?}} to key where it is there. The first slide shows the element as it is; a slide without a key lies between the keys around it, so key only the slides where something changes. The objects tween between slides as Morph tweens; the slides' own text cross-fades. PowerPoint gets native shapes named !!fixed-<id> with Morph.
-In setFlyThrough, use layers:[...] to replace the background layers or preset:"snow-mountains" to fill them from a landscape or platformer preset.
+In setFlyThrough, use layers:[...] to replace the background layers or preset:"snow-mountains" to fill them from a landscape or platformer preset. A road takes sky layers only (a gradient, or a picture with align "top" in the upper half, depth 0) and a model layers at depth 0 only: no landscape preset there.
 On a website give page (the page whose sections are the stops). design read shows the fly-through's kind, theme or environment, objects, and stops with their items, boards or views.`
 
 const TOPICS: GuideTopic[] = [

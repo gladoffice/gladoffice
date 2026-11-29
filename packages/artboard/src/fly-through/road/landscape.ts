@@ -394,6 +394,8 @@ export function paintLandscape(
     course?: (z: number) => { x: number; y: number }
     boards?: Board[]
     foreground?: Foreground | null
+    /** leave out the sky and the sun: sky layers stand behind the landscape (12.3) */
+    noSky?: boolean
   },
 ): void {
   const v: View = {
@@ -443,7 +445,7 @@ export function paintLandscape(
   if (l.mountains) mountains(v, l.mountains, opts.seed)
   if (l.clouds) clouds(v, l.clouds, opts.ms, opts.seed)
   if (l.stars) stars(v, l.stars, opts.seed)
-  sky(v, l)
+  if (!opts.noSky) sky(v, l)
   ctx.restore()
   const fore = opts.foreground === undefined ? l.foreground : opts.foreground
   if (fore) paintForeground(ctx, fore, w, h, t, opts.ms)

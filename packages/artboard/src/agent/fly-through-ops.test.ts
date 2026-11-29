@@ -158,6 +158,56 @@ describe('fly-through ops', () => {
     expect(serializeDoc(editor.documentNow)).toBe(before)
   })
 
+  it('setFlyThrough refuses a layer that does not fit a road or a 3D object', async () => {
+    const sky = { colors: ['#03050f', '#1a2150'], depth: 0 }
+    const hills = { colors: ['#00ff00'], depth: 0.5 }
+    const road = applyDesignOps(deck(), [
+      { op: 'setFlyThrough', kind: 'road', theme: 'neon', layers: [sky, hills] },
+    ])
+    expect('failure' in road && road.failure.error).toMatch(/sky/)
+    const ok = applyDesignOps(deck(), [
+      { op: 'setFlyThrough', kind: 'road', theme: 'neon', layers: [sky] },
+    ])
+    if ('failure' in ok) throw new Error(ok.failure.error)
+    expect(ok.doc.flyThrough?.layers).toEqual([sky])
+    // a landscape preset brings cut-out ground
+    const ops = [{ op: 'setFlyThrough', kind: 'road', theme: 'neon', preset: 'meadow' }]
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>'
+    const flyThroughPresets = await prepareFlyThroughPresets(ops, async () => svg)
+    const preset = applyDesignOpsInPlace(deck(), ops, { flyThroughPresets })
+    expect('failure' in preset && preset.failure.error).toMatch(/sky/)
+    // a 3D object takes a standing ground, not a moving layer
+    const ground = { colors: ['#777777'], depth: 0 }
+    const model = (layers: unknown[]) =>
+      applyDesignOps(deck(), [
+        {
+          op: 'setFlyThrough',
+          kind: 'model',
+          src: bytesToDataUrl(
+            readFileSync(
+              new URL(
+                '../../../../e2e/fixtures/conversion-matrix/viewers/cube.glb',
+                import.meta.url,
+              ),
+            ),
+            'model/gltf-binary',
+          ),
+          layers,
+        },
+      ])
+    const stands = model([sky, ground])
+    if ('failure' in stands) throw new Error(stands.failure.error)
+    expect(stands.doc.flyThrough?.layers).toEqual([sky, ground])
+    const moves = model([sky, hills])
+    expect('failure' in moves && moves.failure.error).toMatch(/standing/)
+    // the same layers are fine on a 2D canvas
+    const canvas = applyDesignOps(deck(), [
+      { op: 'setFlyThrough', kind: 'canvas', layers: [sky, hills] },
+    ])
+    expect('failure' in canvas).toBe(false)
+  })
+
   it('setFlyThrough with a new strip theme copies its SVGs', async () => {
     const ops = [{ op: 'setFlyThrough', kind: 'strip', theme: 'track', preset: 'platformer-track' }]
     const svg =
