@@ -58,13 +58,18 @@ file, the CLI, MCP and the in-app AI (owner decision, 2026-11-25).
 The envelope has a JSON Schema (2020-12), `gladmusicSchema()` in
 `packages/music-core/src/file-schema.ts`, published at `gladoffice.com/schema/gladmusic.json`
 (the current version) and `schema/gladmusic-2.0.json` (pinned). It checks the envelope's
-structure and value types; the strings inside are checked by the grammar and the gate.
+structure and value types; the strings inside are checked by the grammar and the gate. The
+schema is also kept as data in `packages/music-core/src/file-schema.json`
+(`bun run gen:gladmusic-schema`), which the site build publishes: the schema's code reaches
+packages Node cannot load while Vite loads its config. `FILE_SCHEMA` and `FILE_MINOR` live in
+`file-version.ts`, which has no imports, for the same reason.
 
 Tests (`packages/music-core/tests/file-version.test.ts`): `a newer major is refused and an
 older schema is refused`, `gladmusic refuses and accepts versions exactly as readVersion does`,
 `a newer minor opens with unknown keys and marks ignored and says
 so`, `unknown keys stay errors at minor 0`, `the JSON Schema accepts every library piece
-and the spec's examples and refuses a broken envelope`, `a bar added on one branch and a
+and the spec's examples and refuses a broken envelope`, `file-schema.json is the generated
+schema`, `a bar added on one branch and a
 track added on another merge in git into a valid file`; (`tools/tests/gladmusic-schema1.test.mjs`):
 `the converter turns a schema 1 file into schema 2 with the same score`.
 

@@ -350,6 +350,7 @@ Every element has these fields:
 | `motionBlur` | no | `false`: never motion-blurred in a video's export |
 | `chrome`   | no | `"status-bar"`: a phone's status bar drawn in an app design |
 | `depth`    | no | −1 (far) to 1 (near), or `null` (fixed), for camera moves |
+| `reveal`   | no | on a fly-through stop with zoom reveal ([docs/spec/fly-through.md](../spec/fly-through.md), 11.3): `true` fades the element in as the camera arrives, `false` keeps it visible; absent: a title or heading stays and the rest reveals |
 | `layout`, `responsive` | no | auto layout and breakpoints (websites) |
 | `clipShape`, `blend` | no | a mask shape and a blend mode |
 | `app`      | no | GladOffice's own fields (App fields, below) |

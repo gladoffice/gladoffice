@@ -9,7 +9,8 @@ import Ajv2020 from 'ajv/dist/2020'
 import { describe, expect, it } from 'vitest'
 import { applyMusicOps, parseMusicFile, readMusicFile, serializeText, type MusicDoc } from '../src'
 import { gladmusicSchema } from '../src/file-schema'
-import { FILE_MINOR, FILE_SCHEMA, readMusicFileText } from '../src/file-text'
+import { readMusicFileText } from '../src/file-text'
+import { FILE_MINOR, FILE_SCHEMA } from '../src/file-version'
 import { sample } from './helpers'
 
 const json = () => JSON.parse(serializeText(sample()))
@@ -113,6 +114,12 @@ describe('gladmusic versions', () => {
     at((f) => (f.sections[1].bars[0].bar += ' swing=0.6'), /"swing" is not a bar mark/)
     at((f) => (f.tracks[3].pattern += ' groove=late'), /"groove" is not a field of a arp pattern/)
     at((f) => (f.tracks[0].id = 'bar'), /"bar" is the bar string's key, not a track id/)
+  })
+
+  it('file-schema.json is the generated schema', async () => {
+    const written = await import('../src/file-schema.json')
+    // run `bun run gen:gladmusic-schema` when this fails
+    expect(JSON.parse(JSON.stringify(written.default))).toEqual(gladmusicSchema())
   })
 
   it("the JSON Schema accepts every library piece and the spec's examples and refuses a broken envelope", () => {

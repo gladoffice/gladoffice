@@ -1,17 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Machine-readable site metadata (docs/spec/architecture.md, Site metadata): the
- * home page's JSON-LD, the sitemaps and the JSON Schemas of `.glad`, `.gladdoc` and
- * `.gladsheet`, all made at build time from the code they describe. `llms.txt` and `agents.md`
+ * home page's JSON-LD, the sitemaps and the JSON Schemas of `.glad`, `.gladmusic`, `.gladdoc`
+ * and `.gladsheet`, all made at build time from the code they describe. `llms.txt` and `agents.md`
  * are plain files in `public/`.
  */
 import type { Plugin } from 'vite'
 // relative: the config bundle externalizes workspace packages, and Node cannot load their .ts
 import { LANGS } from '../../../packages/i18n/src/index'
-// the schema as data (tools/gen-glad-schema.ts): its code reaches packages Node cannot load
+// the schemas as data (tools/gen-glad-schema.ts, tools/gen-gladmusic-schema.ts): their code
+// reaches packages Node cannot load
 import GLAD_SCHEMA from '../../../packages/artboard/src/export/glad-schema.json'
-import { gladmusicSchema } from '../../../packages/music-core/src/file-schema'
-import { FILE_MINOR, FILE_SCHEMA } from '../../../packages/music-core/src/file-text'
+import GLADMUSIC_SCHEMA from '../../../packages/music-core/src/file-schema.json'
+// no imports of their own: Node loads it as it is
+import { FILE_MINOR, FILE_SCHEMA } from '../../../packages/music-core/src/file-version'
 // no imports of their own: Node loads them as they are
 import { GLADDOC_MINOR, GLADDOC_SCHEMA } from '../../../packages/gladdoc/src/fields'
 import { gladdocSchema } from '../../../packages/gladdoc/src/schema'
@@ -34,11 +36,15 @@ const schemaFiles = (name: string, major: number, minor: number) => [
 
 export const GLAD_SCHEMA_FILES = schemaFiles('glad', GLAD_SCHEMA_VERSION, GLAD_MINOR)
 
-/** the schema a published file holds, with the file's own address as its id (as `gladSchema(id)`) */
-export function gladSchemaFile(siteUrl: string, file: string): Record<string, unknown> {
-  const { $schema, ...rest } = GLAD_SCHEMA
+/** a schema kept as data, with the file's own address as its id (as `gladSchema(id)`) */
+const withId = <T extends { $schema: string }>(schema: T, siteUrl: string, file: string) => {
+  const { $schema, ...rest } = schema
   return { $schema, $id: siteUrl + file, ...rest }
 }
+
+/** the schema a published `.glad` file holds, with the file's own address as its id */
+export const gladSchemaFile = (siteUrl: string, file: string): Record<string, unknown> =>
+  withId(GLAD_SCHEMA, siteUrl, file)
 
 /** the `.gladmusic` envelope's schema: the current version, and pinned */
 export const GLADMUSIC_SCHEMA_FILES = schemaFiles('gladmusic', FILE_SCHEMA, FILE_MINOR)
@@ -159,7 +165,7 @@ export function siteMetaFiles(siteUrl: string): Record<string, string> {
     ...Object.fromEntries(
       GLADMUSIC_SCHEMA_FILES.map((file) => [
         file,
-        `${JSON.stringify(gladmusicSchema(siteUrl + file), null, 2)}\n`,
+        `${JSON.stringify(withId(GLADMUSIC_SCHEMA, siteUrl, file), null, 2)}\n`,
       ]),
     ),
     ...Object.fromEntries(
