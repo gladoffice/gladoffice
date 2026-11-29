@@ -3273,6 +3273,7 @@ export default {
   'Swimming pool|platformer theme': 'مسبح داخلي',
   'Gymnasium|platformer theme': 'صالة رياضية مغطاة',
   'Beach|platformer theme': 'شاطئ',
+  'Open-water surf|platformer theme': 'Open-water surf',
   'Forest ice track|road scenery': 'مضمار جليدي في الغابة',
   'Alpine ice track|road scenery': 'مضمار جليدي بين الجبال',
   'Floodlit ice track|road scenery': 'مضمار جليدي مضاء',
@@ -3284,6 +3285,8 @@ export default {
   'Swimming pool|layer preset': 'مسبح داخلي',
   'Gymnasium|layer preset': 'صالة رياضية مغطاة',
   'Beach|layer preset': 'شاطئ',
+  'Open-water surf|layer preset': 'Open-water surf',
+  'Lunar surface|layer preset': 'Lunar surface',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'مدينة',
   'Country or region|globe place type': 'بلد أو منطقة',

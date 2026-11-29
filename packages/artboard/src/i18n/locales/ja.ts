@@ -3317,6 +3317,7 @@ export default {
   'Swimming pool|platformer theme': '屋内プール',
   'Gymnasium|platformer theme': '体育館',
   'Beach|platformer theme': '砂浜',
+  'Open-water surf|platformer theme': 'Open-water surf',
   'Forest ice track|road scenery': '森の氷上コース',
   'Alpine ice track|road scenery': '雪山の氷上コース',
   'Floodlit ice track|road scenery': '照明付き氷上コース',
@@ -3328,6 +3329,8 @@ export default {
   'Swimming pool|layer preset': '屋内プール',
   'Gymnasium|layer preset': '体育館',
   'Beach|layer preset': '砂浜',
+  'Open-water surf|layer preset': 'Open-water surf',
+  'Lunar surface|layer preset': 'Lunar surface',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': '都市',
   'Country or region|globe place type': '国または地域',

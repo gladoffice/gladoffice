@@ -49,6 +49,7 @@
     pool: 'Swimming pool|platformer theme',
     gym: 'Gymnasium|platformer theme',
     beach: 'Beach|platformer theme',
+    'surf-sea': 'Open-water surf|platformer theme',
   }
   const LANDSCAPE_NAMES: Record<string, MessageKey> = {
     'snow-mountains': 'Snow mountains|layer preset',
@@ -62,6 +63,8 @@
     'swimming-pool': 'Swimming pool|layer preset',
     gymnasium: 'Gymnasium|layer preset',
     beach: 'Beach|layer preset',
+    'open-water-surf': 'Open-water surf|layer preset',
+    lunar: 'Lunar surface|layer preset',
   }
   const LAYER_MIME = 'application/x-gladoffice-fly-through-layer'
 

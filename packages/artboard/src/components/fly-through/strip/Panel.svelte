@@ -46,6 +46,7 @@
     pool: 'Swimming pool|platformer theme',
     gym: 'Gymnasium|platformer theme',
     beach: 'Beach|platformer theme',
+    'surf-sea': 'Open-water surf|platformer theme',
   }
 
   const flyThrough = $derived(stripOf(editor.doc, target))

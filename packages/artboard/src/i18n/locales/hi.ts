@@ -3325,6 +3325,7 @@ export default {
   'Swimming pool|platformer theme': 'इनडोर स्विमिंग पूल',
   'Gymnasium|platformer theme': 'इनडोर खेल हॉल',
   'Beach|platformer theme': 'समुद्र तट',
+  'Open-water surf|platformer theme': 'Open-water surf',
   'Forest ice track|road scenery': 'जंगल का बर्फ़ीला ट्रैक',
   'Alpine ice track|road scenery': 'पहाड़ों का बर्फ़ीला ट्रैक',
   'Floodlit ice track|road scenery': 'रोशन बर्फ़ीला ट्रैक',
@@ -3336,6 +3337,8 @@ export default {
   'Swimming pool|layer preset': 'इनडोर स्विमिंग पूल',
   'Gymnasium|layer preset': 'इनडोर खेल हॉल',
   'Beach|layer preset': 'समुद्र तट',
+  'Open-water surf|layer preset': 'Open-water surf',
+  'Lunar surface|layer preset': 'Lunar surface',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'शहर',
   'Country or region|globe place type': 'देश या क्षेत्र',
