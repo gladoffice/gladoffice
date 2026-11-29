@@ -564,6 +564,8 @@ describe('artboard agent template tools', () => {
     // addModel3d offered without the 3D switch (owner approval, 2026-11-25, fly-through.md 3.2);
     // 39,324 with the merged website page roles (events, article, archive; owner, 2026-11-27);
     // 39,336 with the not-found page role (a converted Page not found, website-app.md).
+    // 39,759 with the clean-room design guide (2026-11-28), back to 39,264 by dropping prompt and
+    // tool wording the tool texts already say (2026-11-29); the budget is unchanged.
     expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_336)
   })
 })
