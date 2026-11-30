@@ -243,6 +243,18 @@ export function formatIssue(issue: Issue, doc: MusicDoc, strings: MusicStrings):
     case 'empty-form':
       text = t('issueEmptyForm')
       break
+    case 'unknown-preset':
+      text = t('issueUnknownPreset', {
+        preset: issue.preset!,
+        fallback: presetLabel(issue.value as InstrumentPreset, strings),
+      })
+      break
+    case 'unused-param':
+      text = t('issueUnusedParam', {
+        parameter: issue.parameter!,
+        preset: presetLabel(issue.preset!, strings),
+      })
+      break
     case 'param-range': {
       const labels: Record<string, MusicKey> = {
         gainDb: 'gain',

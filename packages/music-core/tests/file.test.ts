@@ -49,10 +49,6 @@ describe('gladmusic file', () => {
     rejectText((f) => (f.sections[1].extra = 1), /extra|Unrecognized/i)
     reject((d) => (d.sections[1].bars[0].chords[0].beat = 5), /past the bar/)
     reject((d) => (d.form = ['nope']), /unknown section "nope"/)
-    reject(
-      (d) => (d.tracks[0].instrument.params.wobble = 1),
-      /"wobble" is not a parameter of epiano/,
-    )
     reject((d) => (d.sections[0].patterns.melody = null), /"melody" is not an auto track/)
     reject((d) => (d.tracks[3].pattern = { role: 'pad', low: 50 }), /pattern is for "pad"/)
     expect(() => parseMusicFile('{')).toThrow(/not JSON/)

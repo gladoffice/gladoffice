@@ -63,14 +63,16 @@ describe('music presets', () => {
       )
   })
 
-  it('every preset parses with its parameters and rejects unknown ones', () => {
+  it('every preset parses with its parameters and keeps an unknown one, which check reports', () => {
     for (const preset of PRESET_NAMES) {
       const text = serializeText(withPreset(preset, defaultParams(preset)))
       expect(parseMusicFile(text).tracks[0]!.instrument.params).toEqual(defaultParams(preset))
-      const bad = serializeText(withPreset(preset, { notAParam: 1 }))
-      expect(() => parseMusicFile(bad), preset).toThrow(
-        `"notAParam" is not a parameter of ${preset}`,
-      )
+      const old = parseMusicFile(serializeText(withPreset(preset, { notAParam: 1 })))
+      expect(old.tracks[0]!.instrument.params, preset).toEqual({ notAParam: 1 })
+      expect(
+        checkScore(old).find((i) => i.code === 'unused-param'),
+        preset,
+      ).toMatchObject({ parameter: 'notAParam', preset })
     }
   })
 

@@ -3,11 +3,12 @@ import { describe, expect, it } from 'vitest'
 import {
   PRESET_GROUP_NAMES,
   PRESET_NAMES,
+  checkScore,
   newScore,
   paramSpecs,
   type Track,
 } from '@gladoffice/music-core'
-import { trackName } from '../src/names'
+import { formatIssue, trackName } from '../src/names'
 import { en } from '../src/strings'
 import { INSTRUMENT_NAMES } from '@gladoffice/music-library/instrument-names'
 
@@ -20,6 +21,21 @@ describe('music names', () => {
       for (const param of Object.keys(paramSpecs(preset)))
         expect(keys.has(`param_${param}`), `${preset}.${param}`).toBe(true)
     }
+  })
+})
+
+describe('music issue list', () => {
+  it('the issue list explains an unknown preset and an unused parameter', () => {
+    const doc = newScore()
+    doc.tracks[0]!.instrument = { preset: 'epiano', params: { wobble: 1 } }
+    doc.tracks[1]!.instrument = { preset: 'gone' as Track['instrument']['preset'], params: {} }
+    const texts = checkScore(doc)
+      .filter((i) => i.code === 'unused-param' || i.code === 'unknown-preset')
+      .map((i) => formatIssue(i, doc, en))
+    expect(texts).toEqual([
+      `${trackName(doc.tracks[0]!, en)}: The setting “wobble” of ${en.preset_epiano} is no longer used.`,
+      `${trackName(doc.tracks[1]!, en)}: This version has no instrument “gone”; the track plays as ${en.preset_pad}.`,
+    ])
   })
 })
 

@@ -100,7 +100,7 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | `kind`       | `"notes"` (written notes) or `"auto"` (plays a pattern from the chord symbols) |
 | `role`       | auto tracks only, required there: `pad`, `arp`, `bass` or `drums` |
 | `pattern`    | auto tracks only, required there: a pattern string of the track's role (below) |
-| `instrument` | `preset` (an instrument name such as `piano`, `violin`, `flute`, `fingerBass`, `kick`; the list is `PRESET_NAMES` in `packages/music-core/src/model.ts`; a name this version does not know is kept with its `params` and plays as the piano: README, Names from a growing list) and `params` (an object of that preset's parameter names to numbers; `{}` keeps the preset's defaults) |
+| `instrument` | `preset` (an instrument name such as `piano`, `violin`, `flute`, `fingerBass`, `kick`; the list is `PRESET_NAMES` in `packages/music-core/src/model.ts`; a renamed preset opens under its new name; a name this version does not know is kept with its `params` and plays as a fallback: the nearest preset for a removed one, else its role's preset for an auto track, else the piano: README, Names from a growing list) and `params` (an object of that preset's parameter names to numbers; `{}` keeps the preset's defaults; a name the preset no longer has is kept but does not play) |
 | `mix`        | `gainDb`, `pan`, `reverbSend` (numbers), `mute`, `solo` (booleans); all five are written |
 | `clef`       | notes tracks only, optional: `treble`, `bass`, `alto` or `tenor`; absent, the app chooses |
 | `extensions` | optional; data of other programs, kept verbatim and never interpreted |
@@ -475,8 +475,8 @@ file (`sections[0].bars[3].melody`) and the token. It refuses:
   bar object key that is neither a track nor `bar`, ids in a section's `patterns` that are
   not auto tracks, and ids in a section's `mix` that are not tracks;
 - a pattern that does not fit its track's role, a notes track with a `role` or `pattern`,
-  an auto track without them or with a `clef`, and a parameter name a known preset does not
-  have;
+  and an auto track without them or with a `clef` (a parameter name a known preset does not
+  have opens: it is kept, does not play, and the checker reports it);
 - a duration outside the allowed set (one dot on whole to 32nd, two dots on whole to
   16th), a tuplet group that does not close or nests, a grace note that is a rest, tied or
   starts a tuplet, a tie on a rest, an ornament without the auxiliary its type needs, `hairpinText`

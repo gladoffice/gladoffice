@@ -15,6 +15,7 @@ import {
   type Section,
   type Track,
 } from '../model'
+import { knownPreset } from '../preset-compat'
 import { FreezeError, dropOverrides, freezeTrack, newTrack } from '../tracks'
 import { keyName, parseKey } from '../theory'
 import type { MusicOp } from './schemas'
@@ -180,6 +181,12 @@ export function applyStructureOp(
           params: defaultParams(op.preset as InstrumentPreset),
         }
       }
+      // an old file's unknown preset keeps its own parameters (format-ops.md, File format)
+      if (op.params && !knownPreset(track.instrument.preset))
+        throw rejected(
+          `${track.name} plays "${track.instrument.preset}", which this version does not have: choose a preset first`,
+          op.op,
+        )
       const specs = paramSpecs(track.instrument.preset)
       for (const [name, value] of Object.entries(op.params ?? {})) {
         const spec = specs[name]

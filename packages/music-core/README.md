@@ -20,7 +20,7 @@ runs in the browser, Workers and Node, with no DOM and no Web Audio. The editor 
 
 ## Layout
 
-- `src/`: `model.ts`, `file-text.ts` (the grammar), `file.ts` (the strict gate), `file-version.ts` (the version, no imports), `file-schema.ts` (the JSON Schema; `file-schema.json` is its generated copy, `bun run gen:gladmusic-schema`), `ops.ts`, `check.ts`, `arrange.ts`, `harmonize.ts`, `styles.ts`, …
+- `src/`: `model.ts`, `file-text.ts` (the grammar), `file.ts` (the strict gate), `file-version.ts` (the version, no imports), `preset-compat.ts` (renamed and removed presets and parameters: the alias tables, the fallback preset, `effectiveParams`), `file-schema.ts` (the JSON Schema; `file-schema.json` is its generated copy, `bun run gen:gladmusic-schema`), `ops.ts`, `check.ts`, `arrange.ts`, `harmonize.ts`, `styles.ts`, …
 - `src/interchange/`: MusicXML, MIDI, ABC. `src/synth/`: engine, instruments, master. `src/sfx/`.
 - `models/`: per-preset data files (`.bin` spectral models, `.json` body responses), fetched on use.
 - `tests/`: unit tests.

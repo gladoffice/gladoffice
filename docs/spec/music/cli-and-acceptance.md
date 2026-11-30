@@ -588,7 +588,7 @@ Decided by the owner, not built yet:
 - `every preset is in exactly one menu family`
 - `every preset declares whether it is monophonic`
 - `every preset has an author`
-- `every preset parses with its parameters and rejects unknown ones`
+- `every preset parses with its parameters and keeps an unknown one, which check reports`
 - `check reports a preset parameter outside its range`
 - `the schema file lists every preset`
 - `a family voice renders through renderVoice as its family tests render it`

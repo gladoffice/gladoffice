@@ -81,6 +81,8 @@ interface Track {
   kind: 'notes' | 'auto'
   role?: 'pad' | 'arp' | 'bass' | 'drums' // auto tracks only
   pattern?: AutoPattern // auto tracks only: the default for every bar
+  // as the file wrote it: an unknown preset or parameter name is kept, not played
+  // (format-ops.md, File format › Renamed and removed instruments)
   instrument: { preset: InstrumentPreset; params: Record<string, number> }
   mix: { gainDb: number; pan: number; reverbSend: number; mute: boolean; solo: boolean }
   clef?: 'treble' | 'bass' | 'alto' | 'tenor' // schema 4, notes tracks: none = chosen (Tracks › Clef)

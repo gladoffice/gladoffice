@@ -14,6 +14,7 @@
     TRACK_CLEFS,
     accompanimentStyleOps,
     effectiveParams,
+    knownPreset,
     fittingStyles,
     notesTracks,
     paramSpecs,
@@ -334,7 +335,9 @@
         </select>
       </label>
       {#each doc.tracks as track, index (track.id)}
-        {@const specs = paramSpecs(track.instrument.preset)}
+        {@const specs = knownPreset(track.instrument.preset)
+          ? paramSpecs(track.instrument.preset)
+          : {}}
         {@const params = effectiveParams(track)}
         {@const level = levelOf(track)}
         <section class="music-track" data-track={track.id}>

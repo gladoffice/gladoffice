@@ -7,7 +7,8 @@
  */
 import { checkScore } from './check'
 import { writeBar, writeEvents, writePattern } from './file-text'
-import { effectiveParams, sectionContexts, type MusicDoc, type Section } from './model'
+import { sectionContexts, type MusicDoc, type Section } from './model'
+import { effectiveParams } from './preset-compat'
 
 /** The score as compact text: settings, tracks, then each section's bars. */
 export function scoreText(doc: MusicDoc, only?: string): string {
