@@ -262,6 +262,23 @@
       "flags": "m",
       "prefix": "agent-tool.",
       "min": 10
+    },
+    {
+      "id": "ribbon-chrome",
+      "files": [
+        "apps/sheets/src/chrome/Chrome.svelte"
+      ],
+      "pattern": "((?<=data-command=\\{`)tab(?=\\.\\$\\{tab\\.id\\}`)|(?<=class=\"ribbon-tool ribbon-)group-fold(?=\"))",
+      "prefix": "chrome.",
+      "min": 2
+    },
+    {
+      "id": "status-shortcuts",
+      "files": [
+        "apps/sheets/src/chrome/StatusBar.svelte"
+      ],
+      "pattern": "class=\"status-(shortcuts)\"",
+      "prefix": "status."
     }
   ],
   "commands": [
@@ -5263,6 +5280,39 @@
       "tests": [
         "apps/sheets/tests/panel-close.test.ts › the chart Format pane close button closes the pane",
         "apps/sheets/tests/panel-close.test.ts › Select Data Cancel closes the Select Data dialog"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "chrome.tab",
+      "label": "Ribbon tabs (the selected tab collapses / expands the ribbon)",
+      "surface": "ribbon",
+      "defined": "apps/sheets/src/chrome/Chrome.svelte",
+      "tests": [
+        "apps/sheets/tests/chrome-tabs-shortcuts.test.ts › a ribbon tab shows its groups; the selected tab collapses the band and any tab expands it",
+        "e2e/web/command-search-sheets.spec.ts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "chrome.group-fold",
+      "label": "Folded ribbon group",
+      "surface": "ribbon",
+      "defined": "apps/sheets/src/chrome/Chrome.svelte",
+      "tests": [
+        "apps/sheets/tests/ribbon-fold.test.ts › a folded group opens its full contents and closes after a command",
+        "e2e/web/sheets.spec.ts › a narrow window folds ribbon groups instead of scrolling them away"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "status.shortcuts",
+      "label": "Keyboard shortcuts",
+      "surface": "status-bar",
+      "defined": "apps/sheets/src/chrome/StatusBar.svelte",
+      "tests": [
+        "apps/sheets/tests/chrome-tabs-shortcuts.test.ts › the status bar Keyboard shortcuts button opens the shortcuts list",
+        "apps/sheets/tests/shortcuts-mac.test.ts › Sheets shows Mac keys on a Mac"
       ],
       "status": "covered"
     }
