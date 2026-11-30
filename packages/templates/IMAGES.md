@@ -339,7 +339,8 @@ PXR1`); each was reviewed by eye before the import.
   and R5 tags on 2026-11-23 (Dot TR15), the other 541 PX4 tags on 2026-11-24 (Dot TR18); of PX5's 1,615 tags, the 933 with terms
   already were concepts, the other 682 got terms in the lexicon job TR29 (Dot, 2026-11-30); of PX6's 3,590 tags, 1,268 were
   concepts and the 2,322 others got terms in TR29 too (2,912 distinct tags of PX5 and PX6 in all, now 14,312
-  lexicon concepts). The 54 tags that only the PXR1 redraws carry wait for the next lexicon job (TODO.md).
+  lexicon concepts). The 54 tags that only the PXR1 redraws carry got terms in the lexicon job TR30 (Dot, 2026-11-30;
+  now 14,366 lexicon concepts); only the older concept `spectators` has no terms yet (TODO.md).
 - **Import**, idempotent, after the visual review:
 
   ```bash

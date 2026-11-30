@@ -1,4 +1,8 @@
 {
+ "group_game": [
+  "muzik permainan video",
+  "muzik game"
+ ],
  "mood_bright": [
   "Bercahaya",
   "Berseri",
@@ -17,6 +21,10 @@
  "mood_cool": [
   "Lancar",
   "Moden dan kemas"
+ ],
+ "mood_cozy": [
+  "nyaman",
+  "selesa"
  ],
  "mood_dark": [
   "Murung"
@@ -42,6 +50,10 @@
   "Gagah",
   "Penuh kemenangan",
   "Berjiwa kembara"
+ ],
+ "mood_festive": [
+  "suasana perayaan",
+  "keraian"
  ],
  "mood_flowing": [
   "Puitis"
@@ -74,6 +86,10 @@
  "mood_mysterious": [
   "Menarik"
  ],
+ "mood_nostalgic": [
+  "nostalgia",
+  "kenangan lama"
+ ],
  "mood_playful": [
   "Seronok",
   "Menawan"
@@ -87,6 +103,10 @@
  "mood_relaxed": [
   "Mendamaikan",
   "Bersahaja"
+ ],
+ "mood_retro": [
+  "gaya lama",
+  "vintaj"
  ],
  "mood_steady": [
   "Mantap"
@@ -111,16 +131,79 @@
  "mood_wistful": [
   "Pahit manis"
  ],
+ "style_ambient": [
+  "muzik ambien",
+  "ambient"
+ ],
+ "style_baroque": [
+  "muzik barok",
+  "klasik"
+ ],
+ "style_c-pop": [
+  "mandopop",
+  "pop mandarin"
+ ],
+ "style_chillout": [
+  "muzik santai",
+  "chill out"
+ ],
+ "style_chinese-festive": [
+  "muzik tahun baru cina",
+  "lagu tahun baharu cina"
+ ],
+ "style_chiptune": [
+  "muzik 8-bit",
+  "chiptune"
+ ],
+ "style_cinematic": [
+  "muzik filem",
+  "skor filem"
+ ],
+ "style_corporate": [
+  "muzik korporat",
+  "muzik pembentangan"
+ ],
+ "style_country-bluegrass": [
+  "country",
+  "bluegrass"
+ ],
  "style_documentary": [
   "muzik dokumentari",
   "dokumentari alam",
   "dokumentari sains",
   "iringan narasi dokumentari"
  ],
+ "style_east-asian": [
+  "muzik asia timur"
+ ],
+ "style_game-adventure": [
+  "muzik pengembaraan",
+  "fantasi rpg"
+ ],
+ "style_game-battle": [
+  "muzik pertempuran",
+  "muzik aksi"
+ ],
+ "style_game-cozy": [
+  "simulasi kehidupan",
+  "permainan santai"
+ ],
  "style_game-dungeon": [
   "muzik penjara bawah tanah",
   "muzik penerokaan penjara",
   "tema gua"
+ ],
+ "style_game-jingles": [
+  "jingel permainan",
+  "stinger game"
+ ],
+ "style_game-menu": [
+  "muzik menu",
+  "muzik lobi"
+ ],
+ "style_game-puzzle": [
+  "muzik teka-teki",
+  "permainan puzzle"
  ],
  "style_game-racing": [
   "permainan lumba",
@@ -145,10 +228,72 @@
   "tema kedai",
   "pekan fantasi"
  ],
+ "style_gospel-organ": [
+  "gospel",
+  "muzik gereja"
+ ],
+ "style_hip-hop": [
+  "hip hop",
+  "rap",
+  "boom bap"
+ ],
+ "style_holiday": [
+  "muzik krismas",
+  "lagu krismas"
+ ],
+ "style_house": [
+  "muzik house",
+  "edm"
+ ],
  "style_inspirational": [
   "muzik motivasi",
   "muzik anugerah",
   "muzik pembakar semangat"
+ ],
+ "style_j-pop-anime": [
+  "lagu anime",
+  "jpop"
+ ],
+ "style_jazz-lounge": [
+  "jazz santai",
+  "lounge jazz"
+ ],
+ "style_k-pop": [
+  "kpop",
+  "pop korea"
+ ],
+ "style_kids": [
+  "lagu kanak-kanak",
+  "muzik kanak-kanak"
+ ],
+ "style_light-electronic": [
+  "elektronik ringan",
+  "synth pop"
+ ],
+ "style_lofi": [
+  "lofi",
+  "rentak lofi"
+ ],
+ "style_meditation": [
+  "muzik meditasi",
+  "zen"
+ ],
+ "style_music-box": [
+  "kotak muzik",
+  "lagu dodoi"
+ ],
+ "style_neo-soul": [
+  "neo soul",
+  "rnb"
+ ],
+ "style_pastoral": [
+  "folk desa",
+  "muzik rakyat desa"
+ ],
+ "style_polka-waltz": [
+  "polka",
+  "waltz Vienna",
+  "wals Vienna"
  ],
  "style_presentation-underscore": [
   "muzik webinar",
@@ -156,10 +301,44 @@
   "iringan suara latar",
   "iringan ceramah"
  ],
+ "style_reggaeton": [
+  "reggaeton",
+  "urban latin"
+ ],
+ "style_rock-indie": [
+  "rock indie",
+  "pop rock"
+ ],
+ "style_solo-keys": [
+  "solo piano",
+  "piano solo",
+  "persembahan piano solo"
+ ],
+ "style_suspense": [
+  "muzik misteri",
+  "thriller"
+ ],
+ "style_swing-big-band": [
+  "swing",
+  "big band"
+ ],
+ "style_synthwave": [
+  "synthwave",
+  "retrowave",
+  "synth 80-an"
+ ],
+ "style_tropical-house": [
+  "tropical house",
+  "house tropika"
+ ],
  "style_upbeat-pop": [
   "pop ceria",
   "pop riang",
   "muzik pop bertenaga"
+ ],
+ "style_warm-acoustic": [
+  "gitar akustik",
+  "folk pop"
  ],
  "tag_arcade": [
   "Arked",
@@ -234,17 +413,66 @@
   "jenaka",
   "lawak"
  ],
+ "tag_game-battle": [
+  "Pertempuran",
+  "perlawanan"
+ ],
+ "tag_game-boss": [
+  "Lawan bos",
+  "bos terakhir"
+ ],
+ "tag_game-cutscene": [
+  "Adegan sinematik dan cerita",
+  "cutscene"
+ ],
+ "tag_game-dungeon": [
+  "Penjara bawah tanah dan gua",
+  "dungeon",
+  "gua"
+ ],
  "tag_game-festival": [
   "Pesta",
   "perayaan"
+ ],
+ "tag_game-life-sim": [
+  "Simulasi kehidupan santai",
+  "permainan santai"
+ ],
+ "tag_game-menu": [
+  "Skrin tajuk dan menu",
+  "menu utama"
+ ],
+ "tag_game-over": [
+  "Permainan tamat",
+  "game over"
+ ],
+ "tag_game-overworld": [
+  "Peta dunia dan penjelajahan",
+  "jelajah dunia"
  ],
  "tag_game-puzzle": [
   "Teka-teki",
   "puzzle"
  ],
+ "tag_game-romance": [
+  "Adegan romantik",
+  "kisah cinta"
+ ],
+ "tag_game-stealth": [
+  "Aksi menyelinap",
+  "penyusupan"
+ ],
+ "tag_game-stinger": [
+  "Jingel dan selingan pendek",
+  "bunyi notifikasi"
+ ],
  "tag_game-town": [
   "Kampung",
   "desa"
+ ],
+ "tag_game-victory": [
+  "Kemenangan dan keputusan",
+  "tamat tahap"
  ],
  "tag_graduation": [
   "Konvokesyen",
@@ -306,6 +534,10 @@
   "grafik piksel",
   "lukisan piksel"
  ],
+ "tag_platformer": [
+  "Permainan platform",
+  "platformer"
+ ],
  "tag_racing": [
   "Perlumbaan"
  ],
@@ -329,6 +561,10 @@
   "pilu",
   "hiba",
   "sayu"
+ ],
+ "tag_sci-fi": [
+  "Fiksyen sains",
+  "sci-fi"
  ],
  "tag_sleep": [
   "Tidur",
@@ -395,5 +631,69 @@
  "tag_workout": [
   "Senaman",
   "latihan"
+ ],
+ "use_ad": [
+  "muzik iklan",
+  "promosi"
+ ],
+ "use_animation": [
+  "kartun",
+  "filem animasi"
+ ],
+ "use_background": [
+  "muzik latar",
+  "bgm"
+ ],
+ "use_event": [
+  "majlis",
+  "persidangan"
+ ],
+ "use_game": [
+  "untuk permainan",
+  "permainan video"
+ ],
+ "use_intro": [
+  "muzik pembukaan",
+  "intro"
+ ],
+ "use_kids": [
+  "untuk kanak-kanak",
+  "budak kecil"
+ ],
+ "use_meditation": [
+  "yoga",
+  "meditasi berpandu"
+ ],
+ "use_outro": [
+  "muzik penutup",
+  "outro"
+ ],
+ "use_product-demo": [
+  "video produk",
+  "demo aplikasi"
+ ],
+ "use_slides": [
+  "pembentangan",
+  "tayangan slaid"
+ ],
+ "use_social-media": [
+  "video pendek",
+  "reels"
+ ],
+ "use_study": [
+  "muzik belajar",
+  "tumpuan"
+ ],
+ "use_trailer": [
+  "treler filem",
+  "teaser"
+ ],
+ "use_video": [
+  "muzik untuk video",
+  "muzik latar video"
+ ],
+ "use_vlog": [
+  "muzik vlog",
+  "vlogging"
  ]
 }

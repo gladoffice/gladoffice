@@ -1,4 +1,9 @@
 {
+ "group_game": [
+  "게임 음악",
+  "게임 브금",
+  "VGM"
+ ],
  "mood_bright": [
   "은은히 빛나는",
   "찬란한",
@@ -18,6 +23,10 @@
  "mood_cool": [
   "매끄러운",
   "깔끔한"
+ ],
+ "mood_cozy": [
+  "포근한",
+  "아늑함"
  ],
  "mood_dark": [
   "음울한"
@@ -42,6 +51,10 @@
   "영웅적인",
   "승리감 넘치는",
   "모험적인"
+ ],
+ "mood_festive": [
+  "축제 느낌",
+  "흥겨운"
  ],
  "mood_flowing": [
   "서정적인"
@@ -76,6 +89,10 @@
  "mood_mysterious": [
   "흥미로운"
  ],
+ "mood_nostalgic": [
+  "추억",
+  "향수"
+ ],
  "mood_playful": [
   "경쾌한",
   "매력적인"
@@ -89,6 +106,10 @@
  "mood_relaxed": [
   "감미로운",
   "느긋한"
+ ],
+ "mood_retro": [
+  "복고",
+  "레트로"
  ],
  "mood_steady": [
   "안정감 있는"
@@ -114,14 +135,83 @@
  "mood_wistful": [
   "달콤쌉싸름한"
  ],
+ "style_ambient": [
+  "앰비언트",
+  "사운드스케이프",
+  "드론 음악"
+ ],
+ "style_baroque": [
+  "바로크 음악",
+  "하프시코드",
+  "클래식"
+ ],
+ "style_c-pop": [
+  "중국어 팝",
+  "씨팝",
+  "C-pop"
+ ],
+ "style_chillout": [
+  "칠아웃",
+  "다운템포",
+  "칠 음악"
+ ],
+ "style_chinese-festive": [
+  "춘절 음악",
+  "중국 설날"
+ ],
+ "style_chiptune": [
+  "칩튠",
+  "8비트 음악",
+  "칩뮤직"
+ ],
+ "style_cinematic": [
+  "영화 음악",
+  "영화 스코어"
+ ],
+ "style_corporate": [
+  "기업 홍보",
+  "비즈니스 음악"
+ ],
+ "style_country-bluegrass": [
+  "컨트리",
+  "블루그래스"
+ ],
  "style_documentary": [
   "다큐 음악",
   "자연 다큐",
   "과학 다큐"
  ],
+ "style_east-asian": [
+  "동아시아풍",
+  "동아시아 음악"
+ ],
+ "style_game-adventure": [
+  "판타지 모험",
+  "RPG 음악"
+ ],
+ "style_game-battle": [
+  "게임 전투곡",
+  "액션 게임 음악"
+ ],
+ "style_game-cozy": [
+  "힐링 게임",
+  "생활 시뮬레이션 음악"
+ ],
  "style_game-dungeon": [
   "던전 탐험곡",
   "던전 배경음악"
+ ],
+ "style_game-jingles": [
+  "게임 징글",
+  "게임 효과음"
+ ],
+ "style_game-menu": [
+  "메뉴 루프",
+  "대기 음악"
+ ],
+ "style_game-puzzle": [
+  "퍼즐 게임",
+  "캐주얼 게임"
  ],
  "style_game-racing": [
   "레이싱 게임",
@@ -139,17 +229,117 @@
   "마을 배경음악",
   "선술집 음악"
  ],
+ "style_gospel-organ": [
+  "가스펠",
+  "교회 오르간",
+  "찬송가"
+ ],
+ "style_hip-hop": [
+  "힙합",
+  "랩",
+  "붐뱁"
+ ],
+ "style_holiday": [
+  "크리스마스 음악",
+  "캐럴"
+ ],
+ "style_house": [
+  "하우스",
+  "댄스 음악",
+  "EDM"
+ ],
  "style_inspirational": [
   "동기 부여 음악",
   "용기를 주는 음악"
+ ],
+ "style_j-pop-anime": [
+  "제이팝",
+  "애니송",
+  "J-pop"
+ ],
+ "style_jazz-lounge": [
+  "라운지 재즈",
+  "칵테일 재즈"
+ ],
+ "style_k-pop": [
+  "케이팝",
+  "K-pop"
+ ],
+ "style_kids": [
+  "동요",
+  "키즈송"
+ ],
+ "style_light-electronic": [
+  "일렉트로니카",
+  "신스팝"
+ ],
+ "style_lofi": [
+  "로파이",
+  "lofi",
+  "칠합"
+ ],
+ "style_meditation": [
+  "명상곡",
+  "힐링 음악"
+ ],
+ "style_music-box": [
+  "오르골",
+  "자장가"
+ ],
+ "style_neo-soul": [
+  "네오 소울",
+  "네오솔",
+  "neo soul"
+ ],
+ "style_pastoral": [
+  "전원풍 포크",
+  "포크 음악"
+ ],
+ "style_polka-waltz": [
+  "폴카",
+  "빈 왈츠"
  ],
  "style_presentation-underscore": [
   "프레젠테이션 배경음악",
   "발표 반주"
  ],
+ "style_reggaeton": [
+  "레게톤",
+  "라틴 어반"
+ ],
+ "style_rock-indie": [
+  "인디 록",
+  "팝 록"
+ ],
+ "style_solo-keys": [
+  "피아노 독주",
+  "피아노 솔로"
+ ],
+ "style_suspense": [
+  "미스터리",
+  "스릴러",
+  "추리 음악"
+ ],
+ "style_swing-big-band": [
+  "스윙 재즈",
+  "빅밴드"
+ ],
+ "style_synthwave": [
+  "신스웨이브",
+  "레트로웨이브",
+  "80년대풍 신스 음악"
+ ],
+ "style_tropical-house": [
+  "트로피컬 하우스",
+  "여름 하우스"
+ ],
  "style_upbeat-pop": [
   "신나는 팝",
   "발랄한 팝"
+ ],
+ "style_warm-acoustic": [
+  "어쿠스틱 기타",
+  "통기타"
  ],
  "tag_arcade": [
   "아케이드",
@@ -229,16 +419,75 @@
   "밈",
   "짤"
  ],
+ "tag_game-battle": [
+  "전투",
+  "대전",
+  "교전"
+ ],
+ "tag_game-boss": [
+  "보스전",
+  "최종 보스"
+ ],
+ "tag_game-cutscene": [
+  "컷신과 스토리",
+  "컷신",
+  "스토리 장면"
+ ],
+ "tag_game-dungeon": [
+  "던전과 동굴",
+  "지하 던전",
+  "동굴 탐험"
+ ],
  "tag_game-festival": [
   "축제",
   "페스티벌"
  ],
+ "tag_game-life-sim": [
+  "힐링 생활 시뮬레이션",
+  "생활 시뮬",
+  "일상 게임"
+ ],
+ "tag_game-menu": [
+  "타이틀과 메뉴",
+  "타이틀 화면",
+  "메뉴 음악"
+ ],
+ "tag_game-over": [
+  "게임 오버",
+  "패배",
+  "전멸"
+ ],
+ "tag_game-overworld": [
+  "월드맵과 필드",
+  "월드맵",
+  "필드 탐험"
+ ],
  "tag_game-puzzle": [
   "퍼즐"
+ ],
+ "tag_game-romance": [
+  "로맨스 장면",
+  "연애 시뮬",
+  "연애 이벤트"
+ ],
+ "tag_game-stealth": [
+  "잠입",
+  "은신",
+  "스텔스"
+ ],
+ "tag_game-stinger": [
+  "징글과 효과음",
+  "스팅어",
+  "알림음"
  ],
  "tag_game-town": [
   "마을",
   "시골 마을"
+ ],
+ "tag_game-victory": [
+  "승리와 결과",
+  "스테이지 클리어",
+  "승리 팡파르"
  ],
  "tag_graduation": [
   "졸업",
@@ -303,6 +552,11 @@
   "도트 아트",
   "8비트"
  ],
+ "tag_platformer": [
+  "플랫포머",
+  "플랫폼 액션",
+  "횡스크롤 액션"
+ ],
  "tag_racing": [
   "레이싱",
   "경주"
@@ -328,6 +582,11 @@
   "서글픈",
   "애수",
   "멜랑콜리"
+ ],
+ "tag_sci-fi": [
+  "공상 과학",
+  "SF",
+  "미래 세계"
  ],
  "tag_sleep": [
   "수면",
@@ -394,5 +653,75 @@
   "운동",
   "워크아웃",
   "운동하기"
+ ],
+ "use_ad": [
+  "광고 음악",
+  "광고 영상"
+ ],
+ "use_animation": [
+  "애니메이션 음악",
+  "만화 영화"
+ ],
+ "use_background": [
+  "배경음악",
+  "브금",
+  "BGM"
+ ],
+ "use_event": [
+  "행사용 음악",
+  "시상식",
+  "갈라"
+ ],
+ "use_game": [
+  "게임용 음악",
+  "게임 제작"
+ ],
+ "use_intro": [
+  "오프닝",
+  "도입부"
+ ],
+ "use_kids": [
+  "유아용",
+  "어린이용"
+ ],
+ "use_meditation": [
+  "명상용",
+  "마음챙김",
+  "요가"
+ ],
+ "use_outro": [
+  "엔딩",
+  "마무리"
+ ],
+ "use_product-demo": [
+  "제품 소개",
+  "시연 영상"
+ ],
+ "use_slides": [
+  "발표 자료",
+  "프레젠테이션",
+  "슬라이드 쇼"
+ ],
+ "use_social-media": [
+  "숏폼",
+  "쇼츠",
+  "릴스"
+ ],
+ "use_study": [
+  "집중",
+  "공부 음악",
+  "독서"
+ ],
+ "use_trailer": [
+  "티저",
+  "트레일러"
+ ],
+ "use_video": [
+  "영상용 음악",
+  "영화 영상"
+ ],
+ "use_vlog": [
+  "일상 브이로그",
+  "브이로그 음악"
  ]
 }

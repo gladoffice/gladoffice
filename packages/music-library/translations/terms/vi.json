@@ -1,4 +1,8 @@
 {
+ "group_game": [
+  "nhạc game",
+  "nhạc trò chơi"
+ ],
  "mood_bright": [
   "Lung linh",
   "Rạng rỡ",
@@ -18,6 +22,10 @@
  "mood_cool": [
   "Mượt mà",
   "Bóng bẩy"
+ ],
+ "mood_cozy": [
+  "ấm áp",
+  "ấm cúng"
  ],
  "mood_dark": [
   "U uất"
@@ -43,6 +51,10 @@
   "Hào hùng",
   "Khải hoàn",
   "Phiêu lưu"
+ ],
+ "mood_festive": [
+  "ăn mừng",
+  "tưng bừng"
  ],
  "mood_flowing": [
   "Trữ tình"
@@ -77,6 +89,10 @@
  "mood_mysterious": [
   "Gợi tò mò"
  ],
+ "mood_nostalgic": [
+  "nhớ xưa",
+  "hoài niệm"
+ ],
  "mood_playful": [
   "Nhí nhảnh",
   "Duyên dáng"
@@ -90,6 +106,10 @@
  "mood_relaxed": [
   "Êm ái",
   "Thư thái"
+ ],
+ "mood_retro": [
+  "phong cách xưa",
+  "retro"
  ],
  "mood_steady": [
   "Vững vàng"
@@ -115,14 +135,78 @@
  "mood_wistful": [
   "Vui buồn đan xen"
  ],
+ "style_ambient": [
+  "ambient",
+  "âm thanh không gian"
+ ],
+ "style_baroque": [
+  "nhạc baroque",
+  "nhạc cổ điển"
+ ],
+ "style_c-pop": [
+  "nhạc pop Hoa ngữ",
+  "cpop",
+  "mandopop"
+ ],
+ "style_chillout": [
+  "nhạc chill",
+  "chill out"
+ ],
+ "style_chinese-festive": [
+  "nhạc Tết Trung Hoa",
+  "nhạc Tết Trung Quốc"
+ ],
+ "style_chiptune": [
+  "nhạc 8-bit",
+  "chiptune"
+ ],
+ "style_cinematic": [
+  "nhạc phim",
+  "nhạc điện ảnh"
+ ],
+ "style_corporate": [
+  "nhạc doanh nghiệp",
+  "nhạc thuyết trình"
+ ],
+ "style_country-bluegrass": [
+  "country",
+  "bluegrass"
+ ],
  "style_documentary": [
   "nhạc phim tài liệu",
   "phim thiên nhiên",
   "phim khoa học"
  ],
+ "style_east-asian": [
+  "nhạc Đông Á"
+ ],
+ "style_game-adventure": [
+  "nhạc game phiêu lưu",
+  "nhạc nhập vai"
+ ],
+ "style_game-battle": [
+  "nhạc chiến đấu",
+  "nhạc đánh trận"
+ ],
+ "style_game-cozy": [
+  "nhạc game đời thường",
+  "game thư giãn"
+ ],
  "style_game-dungeon": [
   "nhạc thám hiểm hầm ngục",
   "nhạc hang động"
+ ],
+ "style_game-jingles": [
+  "nhạc hiệu game",
+  "stinger"
+ ],
+ "style_game-menu": [
+  "nhạc menu",
+  "nhạc chờ game"
+ ],
+ "style_game-puzzle": [
+  "nhạc game giải đố",
+  "game trí tuệ"
  ],
  "style_game-racing": [
   "nhạc game đua xe",
@@ -142,17 +226,112 @@
   "nhạc quán rượu",
   "nhạc cửa hàng trong game"
  ],
+ "style_gospel-organ": [
+  "nhạc thánh ca",
+  "gospel"
+ ],
+ "style_hip-hop": [
+  "hip hop",
+  "rap",
+  "boom bap"
+ ],
+ "style_holiday": [
+  "nhạc Giáng sinh",
+  "noel"
+ ],
+ "style_house": [
+  "nhạc house",
+  "edm"
+ ],
  "style_inspirational": [
   "nhạc truyền động lực",
   "nhạc lễ trao giải"
+ ],
+ "style_j-pop-anime": [
+  "nhạc anime",
+  "jpop"
+ ],
+ "style_jazz-lounge": [
+  "jazz phòng trà",
+  "lounge jazz"
+ ],
+ "style_k-pop": [
+  "kpop",
+  "nhạc pop Hàn"
+ ],
+ "style_kids": [
+  "nhạc thiếu nhi",
+  "nhạc trẻ em"
+ ],
+ "style_light-electronic": [
+  "nhạc điện tử nhẹ",
+  "synthpop"
+ ],
+ "style_lofi": [
+  "lofi",
+  "nhạc lofi",
+  "lofi hip hop"
+ ],
+ "style_meditation": [
+  "nhạc thiền",
+  "thiền định"
+ ],
+ "style_music-box": [
+  "hộp nhạc",
+  "nhạc ru"
+ ],
+ "style_neo-soul": [
+  "neo soul",
+  "rnb"
+ ],
+ "style_pastoral": [
+  "dân ca đồng quê",
+  "nhạc đồng quê mộc mạc"
+ ],
+ "style_polka-waltz": [
+  "điệu valse",
+  "polka"
  ],
  "style_presentation-underscore": [
   "nhạc nền hội thảo",
   "nhạc nền bài giảng"
  ],
+ "style_reggaeton": [
+  "reggaeton",
+  "nhạc đô thị Latinh"
+ ],
+ "style_rock-indie": [
+  "indie rock",
+  "pop rock"
+ ],
+ "style_solo-keys": [
+  "piano độc tấu",
+  "solo piano"
+ ],
+ "style_suspense": [
+  "nhạc trinh thám",
+  "nhạc hồi hộp"
+ ],
+ "style_swing-big-band": [
+  "swing",
+  "big band"
+ ],
+ "style_synthwave": [
+  "synthwave",
+  "retrowave",
+  "synth thập niên 80"
+ ],
+ "style_tropical-house": [
+  "tropical house",
+  "house nhiệt đới"
+ ],
  "style_upbeat-pop": [
   "nhạc pop vui tươi",
   "pop tươi sáng"
+ ],
+ "style_warm-acoustic": [
+  "guitar mộc",
+  "acoustic"
  ],
  "tag_arcade": [
   "Máy chơi game",
@@ -226,17 +405,70 @@
   "hài",
   "ảnh chế"
  ],
+ "tag_game-battle": [
+  "Chiến đấu",
+  "giao tranh"
+ ],
+ "tag_game-boss": [
+  "Đấu trùm",
+  "đánh boss",
+  "trùm cuối"
+ ],
+ "tag_game-cutscene": [
+  "Cảnh phim và cốt truyện",
+  "đoạn phim trong game",
+  "cutscene"
+ ],
+ "tag_game-dungeon": [
+  "Hầm ngục và hang động",
+  "hầm ngục",
+  "hang động"
+ ],
  "tag_game-festival": [
   "Lễ hội",
   "hội chợ"
+ ],
+ "tag_game-life-sim": [
+  "Mô phỏng đời sống thư giãn",
+  "game đời thường"
+ ],
+ "tag_game-menu": [
+  "Màn hình tiêu đề và menu",
+  "menu chính",
+  "nhạc menu"
+ ],
+ "tag_game-over": [
+  "Thua cuộc",
+  "game over"
+ ],
+ "tag_game-overworld": [
+  "Bản đồ thế giới",
+  "khám phá bản đồ"
  ],
  "tag_game-puzzle": [
   "Câu đố",
   "xếp hình"
  ],
+ "tag_game-romance": [
+  "Cảnh lãng mạn",
+  "cảnh tình yêu"
+ ],
+ "tag_game-stealth": [
+  "Lén lút",
+  "đột nhập"
+ ],
+ "tag_game-stinger": [
+  "Nhạc hiệu ngắn",
+  "âm báo game"
+ ],
  "tag_game-town": [
   "Làng",
   "thôn quê"
+ ],
+ "tag_game-victory": [
+  "Chiến thắng và kết quả",
+  "qua màn",
+  "thắng trận"
  ],
  "tag_graduation": [
   "Tốt nghiệp",
@@ -297,6 +529,10 @@
   "đồ họa pixel",
   "tranh pixel"
  ],
+ "tag_platformer": [
+  "Game đi cảnh",
+  "game platformer"
+ ],
  "tag_racing": [
   "Đua xe",
   "cuộc đua"
@@ -323,6 +559,10 @@
   "ưu tư",
   "sầu muộn",
   "buồn bã"
+ ],
+ "tag_sci-fi": [
+  "Khoa học viễn tưởng",
+  "sci-fi"
  ],
  "tag_sleep": [
   "Giấc ngủ",
@@ -387,5 +627,69 @@
  "tag_workout": [
   "Bài tập",
   "tập thể dục"
+ ],
+ "use_ad": [
+  "nhạc quảng cáo",
+  "quảng bá"
+ ],
+ "use_animation": [
+  "phim hoạt hình"
+ ],
+ "use_background": [
+  "nhạc nền",
+  "bgm"
+ ],
+ "use_event": [
+  "nhạc sự kiện",
+  "hội nghị"
+ ],
+ "use_game": [
+  "làm game",
+  "trò chơi điện tử"
+ ],
+ "use_intro": [
+  "nhạc mở đầu",
+  "intro"
+ ],
+ "use_kids": [
+  "nhạc cho bé",
+  "trẻ em"
+ ],
+ "use_meditation": [
+  "ngồi thiền",
+  "yoga"
+ ],
+ "use_outro": [
+  "nhạc kết",
+  "outro"
+ ],
+ "use_product-demo": [
+  "video sản phẩm",
+  "demo ứng dụng"
+ ],
+ "use_slides": [
+  "thuyết trình",
+  "trình chiếu"
+ ],
+ "use_social-media": [
+  "video ngắn",
+  "reels"
+ ],
+ "use_study": [
+  "học bài",
+  "tập trung",
+  "đọc sách"
+ ],
+ "use_trailer": [
+  "nhạc trailer",
+  "teaser"
+ ],
+ "use_video": [
+  "nhạc cho video",
+  "dựng phim"
+ ],
+ "use_vlog": [
+  "nhạc vlog",
+  "làm vlog"
  ]
 }
