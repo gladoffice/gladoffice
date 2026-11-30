@@ -464,12 +464,6 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
   background: var(--border);
 }
 
-/* The AI group leads the band in every app: 4px side padding like the
-   docs/slides .ribbon-group, so the first group sits at the same x. */
-.ribbon-group:has(.ai-entry) {
-  padding: 2px 4px;
-}
-
 .ribbon-group:last-child::after {
   display: none;
 }
@@ -478,9 +472,7 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
    opens the whole group below it (Excel's narrow-window behaviour). */
 /* A narrow window first drops the labels under large buttons;
    they stay the buttons' accessible names and appear in the tooltip. */
-/* The AI buttons keep their names until nothing else is left to fold. */
-.ribbon.compact .ribbon-tool.large:not(.ai-entry) > span:not(.tool-icon-row),
-.ribbon.compact-ai .ribbon-tool.ai-entry > span:not(.tool-icon-row) {
+.ribbon.compact .ribbon-tool.large > span:not(.tool-icon-row) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -639,45 +631,6 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
 
 .ribbon-tool.accent {
   min-width: 96px;
-}
-
-/* AI feature buttons next to the entry: purple glyphs, label below */
-.ribbon-tool.ai-entry .ai-feature-icon {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  color: var(--color-brand-secondary);
-}
-
-.ribbon-tool.ai-entry .ai-feature-icon svg {
-  /* 24px renders the 24-unit viewBox 1:1, so the 1.5 stroke paints 1.5px,
-     keeping the 1:16 stroke standard */
-  width: 24px;
-  height: 24px;
-}
-
-/* The AI entry buttons read as one piece: hover/press tint the whole button
-   (icon + label together), unlike the other tall buttons where only the icon
-   row is painted. */
-.ribbon-tool.large.ai-entry:not(:disabled):hover {
-  background: var(--ribbon-hover);
-}
-
-/* 4px matches the docs/slides .rb-big.ai-entry radius so the open-state plate
-   reads identically across the three apps. */
-.ribbon-tool.large.as-button.ai-entry {
-  border-radius: 4px;
-}
-
-.ribbon-tool.large.as-button.ai-entry.active {
-  /* neutral gray, shared with the Docs entries */
-  background: var(--ribbon-active);
-}
-
-.ribbon-tool.large.ai-entry:hover .tool-icon-row,
-.ribbon-tool.large.as-button.ai-entry.active .tool-icon-row {
-  background: transparent;
 }
 
 /* Bare colored ribbon glyphs — no chip background.

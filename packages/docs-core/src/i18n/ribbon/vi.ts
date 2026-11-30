@@ -830,8 +830,6 @@ export const vi = {
   ribbonWholePage: 'Một trang',
   ribbonWholePageTip: 'Thu phóng sao cho toàn bộ trang vừa khít trong cửa sổ',
   ribbonGroupZoom: 'Thu phóng',
-  ribbonAiPanel: 'Ngăn AI',
-  ribbonAiPanelTip: 'Hiện/ẩn ngăn AI',
   ribbonDarkMode: 'Chế độ tối',
   ribbonDarkModeTip: 'Hiển thị vùng chỉnh sửa với màu tối mà không làm thay đổi tài liệu',
   ribbonGroupShow: 'Hiển thị',

@@ -111,5 +111,4 @@ export default {
   'ribbon.chart-format-pane': 'จัดรูปแบบแผนภูมิ, ตัวเลือกแผนภูมิ, แผงรูปแบบกราฟ',
   'ribbon.menu:appAddChartElement':
     'ชื่อแผนภูมิ, คำอธิบายแผนภูมิ, คำอธิบายสัญลักษณ์, ชื่อแกน, ป้ายข้อมูล',
-  'ribbon.ai:toggle': 'ผู้ช่วย ai, แชตกับ ai, เปิดผู้ช่วย',
 }

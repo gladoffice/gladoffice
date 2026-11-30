@@ -22,6 +22,7 @@ import {
   homeCardName,
 } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
+import { configureProvider } from './agent-helpers'
 import { listHomeCards } from '../../apps/web/src/home-layout'
 import { GLAD_MIME, gladBytes, gladDocument } from './glad-file'
 
@@ -539,13 +540,7 @@ test.describe('the mocked provider', () => {
     await expect(frame.getByRole('button', { name: 'Generate semantic code' })).toBeHidden()
     await page.keyboard.press('Escape')
 
-    await page.getByRole('button', { name: 'AI settings', exact: true }).click()
-    const panel = page.locator('#ai-panel')
-    await panel.locator('#provider').selectOption('anthropic')
-    await panel.locator('#model').fill('test-model')
-    await panel.locator('#key').fill('fake-gladoffice-test-key')
-    await panel.getByRole('button', { name: 'Use these settings' }).click()
-    await page.getByRole('button', { name: 'Close AI settings' }).click()
+    await configureProvider(page)
 
     frame = await designReady(page)
     await frame.locator('.gladoffice-file-menu-trigger').click()

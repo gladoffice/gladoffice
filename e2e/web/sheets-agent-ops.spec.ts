@@ -202,7 +202,7 @@ test('editor operations an AI run applies survive Save As and reopening', async 
     }),
     textReply('Done.'),
   ])
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   const composer = dock(page).getByRole('textbox', { name: 'Your message' })
   await composer.fill('Tidy up this workbook.')
   await composer.press('Enter')
@@ -307,7 +307,7 @@ test('an AI run edits a saved pivot table and the new layout survives reopening'
     }),
     textReply('Pivot added.'),
   ])
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   const composer = dock(page).getByRole('textbox', { name: 'Your message' })
   await composer.fill('Summarize sales by region.')
   await composer.press('Enter')
@@ -337,7 +337,7 @@ test('an AI run edits a saved pivot table and the new layout survives reopening'
     }),
     textReply('Pivot edited.'),
   ])
-  if (!(await dock(page).isVisible())) await page.locator('#agent-dock-button').click()
+  if (!(await dock(page).isVisible())) await page.locator('#ai-button').click()
   const reopenedComposer = dock(page).getByRole('textbox', { name: 'Your message' })
   await reopenedComposer.fill('Show the best sale per rep instead.')
   await reopenedComposer.press('Enter')

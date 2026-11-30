@@ -1140,21 +1140,26 @@ saves its drawing and undoes`.
   Background workbook initialization and selection updates must not take focus from
   shell controls or another tab. Explicitly returning to the grid still permits
   normal cell editing.
-  AI controls keep the `ai-entry` and `gladoffice-ai` classes that hide them until a
-  provider is configured. A folded group whose controls are all AI (Home's AI assistant,
-  and Language with its Translate menu) folds into a "group ▾" button that carries
-  `gladoffice-ai` too, so a phone without a provider shows no empty AI group.
+  AI controls keep the `gladoffice-ai` class that hides them until a provider is
+  configured. A folded group whose controls are all AI (Review's Language, with its
+  Translate menu) folds into a "group ▾" button that carries `gladoffice-ai` too, so a
+  phone without a provider shows no empty AI group.
+- **AI (owner decision, 2026-11-30).** Home has no AI group: the AI panel opens from the
+  shell's AI button (shell.md, Header), and its suggested-prompt chips carry AI Check and
+  AI Analyze, with the prompts the ribbon buttons sent (`sheets.check`, `sheets.analyze`;
+  shell.md, Agent dock). Translate (Review) and Ask AI on a selection stay where they are
+  and show the AI mark (ai.md, AI mark). Acceptance (`apps/sheets/tests/ribbon-home-ai.test.ts`):
+  `Home has no AI group: the panel opens from the shell and its chips carry Check and
+Analyze`; (`apps/web/tests/components/agent-dock.test.ts`) `the sheets dock chips are the
+whole-document actions and send the prompts the ribbon sent`.
   Acceptance: `a folded group of AI controls is hidden until a provider is configured`,
   `sheets at phone width shows no AI group until a provider is configured` (E2E).
 - **Narrow windows.** Groups that do not fit fold from the right into a "group ▾"
   button that opens the whole group below it, as in Excel; the band never scrolls a
   command out of reach. The open group keeps 8px inside the window: it moves left
   as far as the window's left edge, and a group wider than the window wraps onto more
-  rows. Before folding, large buttons drop their labels, except the AI buttons (AI
-  assistant, AI Check, AI Analyze), which keep theirs until every other group is
-  folded. Acceptance: `a folded group wider than the window clamps to the left edge
-without an effect loop`, `keeps the AI button labels until every other group is
-folded`. A new workbook (and a new deck) starts clean.
+  rows. Before folding, large buttons drop their labels. Acceptance: `a folded group wider
+than the window clamps to the left edge without an effect loop`. A new workbook (and a new deck) starts clean.
   On a phone a dialog card fits the window: below its 420px floor it takes the window's
   width less 8px each side, and a tab row that does not fit wraps (Format Cells: Number,
   Alignment, Font, Border, Fill, Protection) instead of pushing the buttons past the

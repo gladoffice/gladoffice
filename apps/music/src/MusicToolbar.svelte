@@ -4,6 +4,7 @@
   import FileMenu, { type FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
+  import AiMark from '@gladoffice/ui/svelte/AiMark.svelte'
   import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   import type { Params } from '@gladoffice/i18n'
   import { BPM_RANGE } from '@gladoffice/music-core'
@@ -546,7 +547,7 @@
             stroke="none"
           />
         </svg>
-        <span class="music-tool-label">{t('ai')}</span>
+        <span class="music-tool-label">{t('ai')}</span><AiMark {lang} />
       </button>
     </span>
   {/if}

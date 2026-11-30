@@ -108,5 +108,4 @@ export default {
   'ribbon.chart-switch-row-col': 'swap rows and columns, transpose chart',
   'ribbon.chart-format-pane': 'format chart, chart options',
   'ribbon.menu:appAddChartElement': 'chart title, legend, axis title, data labels',
-  'ribbon.ai:toggle': 'assistant, chat, copilot, ai',
 } satisfies Record<string, string>

@@ -137,9 +137,6 @@ export function createDocumentRibbonActions(
     onOpen: () => void openFile(),
     onSave: () => void save(false),
     onSaveAs: () => void save(true),
-    onToggleAi: () => {
-      launchAgent('compose')
-    },
     onSection: (next: SectionSettings) =>
       withStoreUndo(() => {
         // layout applies to the cursor's section; the final section's sectPr goes through SaveOptions.section (also drives canvas geometry)

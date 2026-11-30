@@ -835,8 +835,6 @@ export const pt = {
   ribbonWholePage: 'Uma Página',
   ribbonWholePageTip: 'Aplicar zoom para que a página inteira caiba na janela',
   ribbonGroupZoom: 'Zoom',
-  ribbonAiPanel: 'Painel de IA',
-  ribbonAiPanelTip: 'Mostrar/ocultar o painel de IA',
   ribbonDarkMode: 'Modo Escuro',
   ribbonDarkModeTip: 'Exibir a área de edição em cores escuras sem alterar o documento',
   ribbonGroupShow: 'Mostrar',

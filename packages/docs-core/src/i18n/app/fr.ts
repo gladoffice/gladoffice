@@ -332,7 +332,6 @@ export const fr = {
     'Quels sont de meilleurs synonymes ou expressions proches pour « {text} » ? Listez-en 3 à 5 avec une brève explication des différences, sans modifier le document.',
   appTranslateSelectionPrompt:
     "Traduisez le passage actuellement sélectionné en {lang}, remplacez l'original par la traduction en conservant la mise en forme : « {text} »",
-  appAiBadgeTip: "Utilise l'IA",
   appTranslate: 'Traduire',
   appTranslateTo: 'Traduire en {lang}',
   appLangEnglish: 'anglais',

@@ -3,6 +3,8 @@ import type { AiPanelStrings } from './en'
 
 export default {
   settingsSummary: 'Provedor de IA e configurações da chave local',
+  statusKeyRemembered: 'key remembered',
+  statusKeySession: 'key for this session only',
   byokTitle: 'Use sua própria chave',
   byokNote:
     'O GladOffice não tem servidor de IA, conta nem créditos. Só Enviar e Testar conexão contatam o provedor escolhido, que pode cobrar pelo uso.',

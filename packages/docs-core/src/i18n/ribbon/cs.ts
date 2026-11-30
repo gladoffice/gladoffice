@@ -829,8 +829,6 @@ export const cs = {
   ribbonWholePage: 'Jedna stránka',
   ribbonWholePageTip: 'Přiblížit tak, aby se do okna vešla celá stránka',
   ribbonGroupZoom: 'Přiblížení',
-  ribbonAiPanel: 'Panel AI',
-  ribbonAiPanelTip: 'Zobrazit/skrýt panel AI',
   ribbonDarkMode: 'Tmavý režim',
   ribbonDarkModeTip: 'Zobrazit oblast úprav v tmavých barvách beze změny dokumentu',
   ribbonGroupShow: 'Zobrazit',

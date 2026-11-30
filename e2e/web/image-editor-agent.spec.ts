@@ -35,10 +35,10 @@ test('the assistant applies levels and a crop to a picture as undoable steps', a
   const canvas = root.locator('[data-pe-canvas]')
   await expect(canvas).toBeVisible()
   await expect.poll(() => centre(canvas)).toEqual([255, 255, 255])
-  // hidden until a provider is configured
-  await expect(page.locator('#agent-dock-button')).toHaveCount(0)
+  // the dock is not there until a provider is configured or the AI button opens it
+  await expect(page.locator('#agent-dock')).toHaveCount(0)
   await configureProvider(page)
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   const dock = page.locator('#agent-dock')
   await expect(dock).toBeVisible()
   await expect(dock).not.toContainText('not available in this editor')
@@ -79,7 +79,7 @@ test('the assistant clones and dodges a picture as undoable steps', async ({ pag
   await expect(canvas).toBeVisible()
   await expect.poll(() => centre(canvas)).toEqual([255, 255, 255])
   await configureProvider(page)
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   const dock = page.locator('#agent-dock')
   const composer = dock.getByRole('textbox', { name: 'Your message' })
   await composer.fill('Stamp the square into the middle, then lighten it.')

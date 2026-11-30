@@ -53,7 +53,6 @@ export function registryCommands(c: RibbonContext): string[] {
         item.items.forEach(visit)
         break
       case 'widget':
-      case 'ai-button':
         break
     }
   }

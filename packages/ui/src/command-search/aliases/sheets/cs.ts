@@ -119,5 +119,4 @@ export default {
     'prohodit řádky a sloupce, změnit orientaci dat grafu, prohodit datové řady',
   'ribbon.chart-format-pane': 'formát grafu, možnosti grafu, panel formátování grafu',
   'ribbon.menu:appAddChartElement': 'název grafu, legenda, název osy, popisky dat',
-  'ribbon.ai:toggle': 'asistent ai, chat s ai, otevřít asistenta',
 }

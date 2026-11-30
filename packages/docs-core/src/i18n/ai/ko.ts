@@ -3,12 +3,10 @@
 import type { zh } from './zh'
 
 export const ko = {
-  aiOpenAssistant: 'AI 도우미 열기',
   aiSummarizeBtn: 'AI 요약',
   aiSummarizePrompt: '이 문서의 주요 내용과 핵심 사항을 요약해 주세요',
   aiPolishBtn: 'AI 다듬기',
   aiPolishPrompt: '문서 전체를 다듬어 더 명확하고 매끄럽게 만들어 주세요',
-  aiPolishSelectionPrompt: '선택한 내용을 다듬어 더 명확하고 매끄럽게 만들어 주세요',
   aiAskBtn: 'AI에게 묻기',
   aiAskTitle: 'AI에게 선택 영역에 대해 묻기',
   aiAskEditTitle: '이 수정 지시 편집',

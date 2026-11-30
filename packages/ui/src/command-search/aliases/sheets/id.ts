@@ -137,5 +137,4 @@ export default {
   'ribbon.chart-format-pane': 'format bagan, pengaturan bagan, panel format bagan',
   'ribbon.menu:appAddChartElement':
     'tambah elemen bagan, judul bagan, legenda, judul sumbu, label data',
-  'ribbon.ai:toggle': 'asisten AI, chat AI, buka obrolan AI',
 }

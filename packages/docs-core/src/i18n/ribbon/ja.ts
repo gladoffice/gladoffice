@@ -846,8 +846,6 @@ export const ja = {
   ribbonWholePage: '1ページ',
   ribbonWholePageTip: 'ページ全体がウィンドウに収まるように拡大/縮小',
   ribbonGroupZoom: 'ズーム',
-  ribbonAiPanel: 'AIパネル',
-  ribbonAiPanelTip: 'AIパネルの表示/非表示',
   ribbonDarkMode: 'ダーク モード',
   ribbonDarkModeTip: 'ドキュメントの内容は変えずに、編集領域を暗い配色で表示',
   ribbonGroupShow: '表示',

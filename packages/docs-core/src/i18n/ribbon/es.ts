@@ -840,8 +840,6 @@ export const es = {
   ribbonWholePage: 'Una página',
   ribbonWholePageTip: 'Ajustar el zoom para que la página completa quepa en la ventana',
   ribbonGroupZoom: 'Zoom',
-  ribbonAiPanel: 'Panel de IA',
-  ribbonAiPanelTip: 'Mostrar u ocultar el panel de IA',
   ribbonDarkMode: 'Modo oscuro',
   ribbonDarkModeTip: 'Mostrar el área de edición en colores oscuros sin cambiar el documento',
   ribbonGroupShow: 'Mostrar',

@@ -57,11 +57,7 @@ afterEach(() => {
 })
 
 async function mountSheets(selectedChart: SelectedChartRibbon | null = chart) {
-  mounted = mountChromePart(
-    Chrome,
-    {},
-    { snapshot: { selectedChart, sheetHasContent: true, canSave: true } },
-  )
+  mounted = mountChromePart(Chrome, {}, { snapshot: { selectedChart, canSave: true } })
   const header = mounted.target.querySelector<HTMLElement>('.excel-header')!
   return { header, search: await source(mounted.chrome, () => header) }
 }
@@ -175,13 +171,13 @@ describe('command search in Sheets', () => {
     const { header, search } = await mountSheets(null)
     const ids = (await search.commands()).map((command) => command.id)
     expect(ids).not.toContain('ribbon.chart-delete')
-    expect(ids).toContain('ribbon.ai:toggle')
+    expect(ids.some((id) => id.startsWith('ribbon.menu:appTranslate'))).toBe(true)
+    // Home has no AI group: the shell's AI button opens the panel
+    expect(ids.some((id) => id.startsWith('ribbon.ai:'))).toBe(false)
     document.documentElement.dataset.gladofficeAi = 'off'
-    // the AI buttons are drawn on Home, hidden by the gate's CSS (none in jsdom): another tab
     header.querySelector<HTMLButtonElement>('[data-command="tab.Insert"]')!.click()
     flushSync()
     const off = (await search.commands()).map((command) => command.id)
-    expect(off).not.toContain('ribbon.ai:toggle')
     expect(off.some((id) => id.startsWith('ribbon.menu:appTranslate'))).toBe(false)
   })
 
@@ -303,9 +299,6 @@ describe('command search in Sheets', () => {
 
 /** Run clicks these controls (docs/spec/command-search.md, Run): commands, not pickers. */
 const DIRECT: readonly string[] = [
-  'ribbon.ai:sheets.analyze',
-  'ribbon.ai:sheets.check',
-  'ribbon.ai:toggle',
   'ribbon.align:center',
   'ribbon.align:left',
   'ribbon.align:right',

@@ -776,7 +776,6 @@ export const ru = {
   appFormatPaneDetail: 'Оси, боковой зазор, вырезание',
   appGroupChartActions: 'Действия с диаграммой',
   appRemoveFromSheet: 'Удалить с листа',
-  appGroupAiAssistant: 'ИИ-помощник',
   appGroupTables: 'Таблицы',
   appFromSelection: 'Из текущего выделения',
   appEditPivotTable: 'Изменить сводную таблицу',

@@ -57,10 +57,11 @@ test('Shell phone palette and Install keep settings and dismissal reachable', as
 })
 
 test('Shell phone AI settings apply and forget a custom provider', async ({ page }) => {
-  // AI settings is a row of the bar's Menu on a phone (shell.md, Header › Narrow bar)
+  // the AI button is a row of the bar's Menu on a phone (shell.md, Header › Narrow bar); it
+  // opens the agent dock, a bottom sheet, as the AI settings
   await clickReachable(page.locator('#bar-menu-button'))
   await clickReachable(page.locator('#bar-menu-list a[href="#/ai-settings"]'))
-  const dialog = page.locator('#ai-dialog')
+  const dialog = page.locator('#agent-dock')
   await expect(dialog.locator('#provider')).toBeVisible()
   await dialog.locator('#provider').selectOption('custom')
   await inspectPhoneDialog(dialog)
@@ -76,7 +77,7 @@ test('Shell phone AI settings apply and forget a custom provider', async ({ page
   await clickReachable(dialog.locator('#forget'))
   await expect(dialog.locator('#key')).toHaveValue('')
   await expect(dialog.locator('#instructions')).toBeHidden()
-  await dismissPhoneDialog(dialog, 'Close AI settings')
+  await dismissPhoneDialog(dialog, 'Close AI assistant')
   await noPageScroll(page)
 })
 

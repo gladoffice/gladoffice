@@ -60,7 +60,7 @@ afterEach(async () => {
 function strip(kinds: ('docs' | 'sheets' | 'code' | 'pdf')[]) {
   const tabs = kinds.map((kind) => workspace.createTab(kind, undefined, undefined, false))
   workspace.activate(tabs[0]!.id, false)
-  component = mount(Header, { target: document.body, props: { onAiSettings() {} } })
+  component = mount(Header, { target: document.body })
   flushSync()
   return tabs
 }

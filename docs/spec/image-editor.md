@@ -598,7 +598,9 @@ preview finds the selection's box and runs once per selection, not at every offs
   copies the pixel of each pixel's own match instead of an average, so grass, gravel,
   fabric and grain keep their detail. The same input always gives the same fill (a fixed
   random seed).
-- **Content-aware fill, AI mode** (owner, 2026-11-20; Alpha): an **AI** checkbox in the
+- **Content-aware fill, AI mode** (owner, 2026-11-20; Alpha): a **Smart** checkbox (`smartFill`;
+  named "AI" until the owner's decision of 2026-11-30: it runs a model on the device and needs
+  no AI provider, so it carries no AI mark, ai.md, AI mark) in the
   options of Content-aware fill and of the Spot healing brush (`data-pe-ai-fill`, one choice
   for both while the page is open, off by default; its tooltip says "Remove an object or
   blemish with an AI model. The first use downloads it (about 14 MB)."; in the desktop app,
@@ -630,7 +632,7 @@ browser, none in the desktop app, which carries the model`, `tests/ai-fill-mode.
     files on use), so a runtime either tool downloaded serves the other. The model file is not
     in git: it is the `inpaint` release pack (`packages/cutout/inpaint/`, `tools/packs`, fetched
     by `bun run assets:fetch`; optional until the pack is published, as speech's `tts` pack). A
-    build without it warns, serves no model and hides the AI option (`GLADOFFICE_AI_FILL` is
+    build without it warns, serves no model and hides the Smart option (`GLADOFFICE_AI_FILL` is
     `off`); its licence, `packages/cutout/assets/inpaint/LICENSE-MI-GAN`, stays in git.
     Backends: WebGPU on a real adapter, else WebAssembly, and WebAssembly when the GPU
     cannot open or run the model. Nothing of it is in the editor's first open: `src/ai-fill.ts`
@@ -936,7 +938,7 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
 - **Spot healing brush:** painting marks an area (shown as a tint); on release it is
   filled from the pixels round it by the content-aware fill (the patch worker), searching
   only the area near the stroke, with the fill's "Filling… 40%" notice and Cancel. Options:
-  Size, AI (Content-aware fill, AI mode). One undo step.
+  Size, Smart (Content-aware fill, AI mode). One undo step.
 
 ## Adjustments (owner, 2026-11-11)
 

@@ -322,7 +322,6 @@ export const cs = {
     'Jaká jsou lepší synonyma nebo blízké výrazy pro „{text}“? Uveďte 3–5 s krátkým vysvětlením rozdílů; dokument neupravujte.',
   appTranslateSelectionPrompt:
     'Přeložte aktuálně vybranou pasáž do jazyka {lang}, nahraďte originál překladem a zachovejte formátování: „{text}“',
-  appAiBadgeTip: 'Používá AI',
   appTranslate: 'Přeložit',
   appTranslateTo: 'Přeložit do jazyka {lang}',
   appLangEnglish: 'angličtina',

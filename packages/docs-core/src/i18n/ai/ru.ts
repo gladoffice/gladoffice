@@ -3,12 +3,10 @@
 import type { zh } from './zh'
 
 export const ru = {
-  aiOpenAssistant: 'Открыть ИИ-помощника',
   aiSummarizeBtn: 'ИИ-резюме',
   aiSummarizePrompt: 'Кратко изложите основное содержание и ключевые моменты этого документа',
   aiPolishBtn: 'ИИ-редактура',
   aiPolishPrompt: 'Отредактируйте весь документ, чтобы текст стал яснее и плавнее',
-  aiPolishSelectionPrompt: 'Отредактируйте выделенный текст, чтобы он стал яснее и плавнее',
   aiAskBtn: 'Спросить ИИ',
   aiAskTitle: 'Спросить ИИ о выделенном',
   aiAskEditTitle: 'Изменить эту инструкцию в очереди',

@@ -24,7 +24,7 @@ import {
 import type { SheetsChrome } from '../chrome/store.svelte'
 import type { ChromeActions, ChromeSnapshot } from '../chrome/types'
 
-import { type ICellData, type IStyleData } from '@univerjs/core'
+import { type IStyleData } from '@univerjs/core'
 import { IFindReplaceService } from '@univerjs/find-replace'
 import '@univerjs/preset-sheets-conditional-formatting/lib/index.css'
 import '@univerjs/preset-sheets-data-validation/lib/index.css'
@@ -184,32 +184,6 @@ export function App({
       window.desktopApi?.notifyPendingEdits?.(Math.max(1, count))
     }
   }, [])
-  /// Whether any cell in the workbook has content — the ribbon's one-click AI
-  /// action buttons are greyed out on a fully empty sheet.
-  const [sheetHasContent, setSheetHasContent] = useState(false)
-  const recomputeSheetContent = useCallback(() => {
-    setSheetHasContent(() => {
-      // A file opened from disk always counts as having content.
-      if (lazyWorkbookRef.current) return true
-      const workbook = univerRef.current?.univerAPI.getActiveWorkbook()
-      if (!workbook) return false
-      const snapshot = workbook.getSnapshot()
-      for (const sheet of Object.values(snapshot.sheets ?? {})) {
-        for (const row of Object.values(sheet.cellData ?? {})) {
-          for (const cell of Object.values(row ?? {}) as (ICellData | null | undefined)[]) {
-            if (!cell) continue
-            if (cell.f || cell.p) return true
-            if (cell.v !== undefined && cell.v !== null && String(cell.v) !== '') return true
-          }
-        }
-      }
-      return false
-    })
-  }, [])
-  // Open/close of a real file swaps the whole data source; re-evaluate then too.
-  useEffect(() => {
-    recomputeSheetContent()
-  }, [workbookFile, recomputeSheetContent])
   useEffect(() => listenSaveComplete({ setNeedsSave, setMessage }), [])
   useEffect(() => listenSaving({ setMessage }), [])
   /// Streaming-mode filter gate: the filter panel builds
@@ -526,7 +500,6 @@ export function App({
         closeSaveRef,
         visualContext,
         selectionDragRef,
-        recomputeSheetContent,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the mount effect runs once per workbook: the deps object is read when the original closure read it (docs/spec/architecture.md, Dependency rules)
     [setPendingEdits, chrome, initialWorkbook],
@@ -878,7 +851,6 @@ export function App({
     statusMessage: openingWorkbook ? t('appOpeningWorkbook') : message,
     selectionFormat,
     formatPainterActive,
-    sheetHasContent,
     zoomPercent,
     statusBarFuncs,
     canSave: needsSave,
@@ -921,7 +893,6 @@ export function App({
     lazyWorkbookRef,
     toggleStatusBarStat,
     isCellEditing,
-    launchAi,
     runAiPreset,
     sortColumnOptions,
     definedNameRows,

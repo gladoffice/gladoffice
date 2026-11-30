@@ -3,12 +3,10 @@
 import type { zh } from './zh'
 
 export const cs = {
-  aiOpenAssistant: 'Otevřít asistenta AI',
   aiSummarizeBtn: 'Shrnutí AI',
   aiSummarizePrompt: 'Shrňte hlavní obsah a klíčové body tohoto dokumentu',
   aiPolishBtn: 'Vylepšení AI',
   aiPolishPrompt: 'Vylepšete celý dokument tak, aby byl text jasnější a plynulejší',
-  aiPolishSelectionPrompt: 'Vylepšete vybraný obsah tak, aby byl text jasnější a plynulejší',
   aiAskBtn: 'Zeptat se AI',
   aiAskTitle: 'Zeptat se AI na výběr',
   aiAskEditTitle: 'Upravit tento pokyn ve frontě',

@@ -100,7 +100,7 @@ async function newDoc(page: Page) {
   return editor(page, 'docs')
 }
 async function openDock(page: Page) {
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   await expect(dock(page)).toBeVisible()
   await expect(composer(page)).toBeFocused()
 }
@@ -110,23 +110,25 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-test('no agent dock or toggle exists until a provider is configured', async ({ page }) => {
+test('no agent dock loads until a provider is configured or the AI button opens it', async ({
+  page,
+}) => {
   const requests = await mockProvider(page, [])
   await newDoc(page)
   await page.waitForTimeout(500)
-  await expect(page.locator('#agent-dock-button')).toHaveCount(0)
   await expect(dock(page)).toHaveCount(0)
   await configureProvider(page)
-  await expect(page.locator('#agent-dock-button')).toBeVisible()
-  await expect(page.locator('#agent-dock-button')).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('#ai-button')).toHaveAttribute('aria-pressed', 'false')
   await openDock(page)
-  await expect(page.locator('#agent-dock-button')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('#ai-button')).toHaveAttribute('aria-pressed', 'true')
   // Escape while idle closes the dock.
   await composer(page).press('Escape')
   await expect(dock(page)).toBeHidden()
-  // Home has no dock and no toggle.
+  // On Home the AI button opens the AI settings: there is no editor to assist.
   await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await expect(page.locator('#agent-dock-button')).toHaveCount(0)
+  await page.locator('#ai-button').click()
+  await expect(page.locator('#ai-panel #provider')).toBeVisible()
+  await expect(composer(page)).toHaveCount(0)
   expect(requests).toHaveLength(0)
 })
 
@@ -267,8 +269,8 @@ test('the agent dock fits a phone screen as a bottom sheet', async ({ page }) =>
   await mockProvider(page, [])
   await configureProvider(page)
   await newDoc(page)
-  // on a phone the dock's toggle is a row of the bar's Menu (shell.md, Header › Narrow bar)
-  await expect(page.locator('#agent-dock-button')).toBeHidden()
+  // on a phone the AI button is a row of the bar's Menu (shell.md, Header › Narrow bar)
+  await expect(page.locator('#ai-button')).toBeHidden()
   const toggle = (await openBarMenu(page)).getByRole('menuitemcheckbox')
   await expect(toggle).toHaveAttribute('aria-checked', 'false')
   await toggle.click()
@@ -391,14 +393,21 @@ test('the Docs batch edit queue is shown and sent from the dock', async ({ page 
   await expect(queue).toHaveCount(0)
 })
 
-test('a Docs ribbon AI preset opens the dock and sends its trusted prompt', async ({ page }) => {
+test('the Docs dock chip AI Summarize sends its trusted prompt', async ({ page }) => {
   const requests = await mockProvider(page, [text('Here is the summary.')])
   await configureProvider(page)
   const frame = await newDoc(page)
   await frame.locator('.tiptap').first().click()
   await page.keyboard.type('Tide pools hold small worlds.')
-  await frame.locator('.ai-entry', { hasText: 'AI Summarize' }).click()
-  await expect(dock(page)).toBeVisible()
+  await openDock(page)
+  await dock(page)
+    .getByRole('group', { name: 'Suggested prompts' })
+    .getByRole('button', { name: 'AI Summarize' })
+    .click()
+  await expect(composer(page)).toHaveValue(
+    'Summarize the main content and key points of this document',
+  )
+  await composer(page).press('Enter')
   await expect(transcript(page)).toContainText('Here is the summary.')
   expect(requests).toHaveLength(1)
   expect(requests[0]).toContain('Summarize the main content and key points of this document')
@@ -458,7 +467,7 @@ test('a citation in a Docs answer selects the cited paragraph; Copy reply copies
   )
 })
 
-test('a Sheets ribbon AI Check opens the dock and sends its trusted prompt', async ({ page }) => {
+test('the Sheets dock chip AI Check sends its trusted prompt', async ({ page }) => {
   const requests = await mockProvider(page, [text('No problems found.')])
   await configureProvider(page)
   await page.locator('.create-card.sheets').click()
@@ -480,10 +489,13 @@ test('a Sheets ribbon AI Check opens the dock and sends its trusted prompt', asy
       .getRange('B2')
       .setValue('42'),
   )
-  const check = frame.locator('.ai-entry', { hasText: 'AI Check' })
-  await expect(check).toBeEnabled()
-  await check.click()
-  await expect(dock(page)).toBeVisible()
+  // the dock's AI Check chip puts the trusted prompt in the composer; Send sends it
+  await openDock(page)
+  await dock(page)
+    .getByRole('group', { name: 'Suggested prompts' })
+    .getByRole('button', { name: 'AI Check' })
+    .click()
+  await composer(page).press('Enter')
   await expect(transcript(page)).toContainText('No problems found.')
   expect(requests).toHaveLength(1)
   expect(requests[0]).toContain('Check this sheet for problems')
@@ -502,7 +514,7 @@ test('the dock merges attached spreadsheets into the open workbook', async ({ pa
   await configureProvider(page)
   await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   await expect(dock(page)).toBeVisible()
   const chooser = page.waitForEvent('filechooser')
   await dock(page).getByRole('button', { name: 'Attach files' }).click()

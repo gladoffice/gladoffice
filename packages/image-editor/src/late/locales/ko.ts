@@ -21,7 +21,7 @@ export default {
   ocrFailed: '텍스트를 인식하지 못했습니다. 연결 상태를 확인한 뒤 다시 시도하세요.',
   ocrCopied: '복사됨',
   ocrAddLayers: '텍스트 레이어로 추가',
-  aiFill: 'AI',
+  smartFill: 'Smart',
   aiFillHint: 'AI 모델로 물체나 잡티를 제거합니다. 처음 사용할 때 모델(약 14 MB)을 다운로드합니다.',
   aiFillHintInApp: 'AI 모델로 물체나 잡티를 제거합니다.',
   searchCommands: '명령 검색',

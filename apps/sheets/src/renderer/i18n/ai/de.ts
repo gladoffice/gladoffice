@@ -3,7 +3,6 @@
 import type { zh } from './zh'
 
 export const de = {
-  aiOpenAssistant: 'KI-Assistenten öffnen',
   aiAskBtn: 'KI fragen',
   aiCheckBtn: 'KI-Prüfung',
   aiCheckPrompt:

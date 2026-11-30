@@ -3,7 +3,6 @@
 import type { zh } from './zh'
 
 export const it = {
-  aiOpenAssistant: "Apri l'assistente AI",
   aiAskBtn: "Chiedi all'AI",
   aiCheckBtn: 'Verifica AI',
   aiCheckPrompt:

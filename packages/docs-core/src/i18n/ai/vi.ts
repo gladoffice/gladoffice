@@ -3,12 +3,10 @@
 import type { zh } from './zh'
 
 export const vi = {
-  aiOpenAssistant: 'Mở trợ lý AI',
   aiSummarizeBtn: 'Tóm tắt bằng AI',
   aiSummarizePrompt: 'Tóm tắt nội dung chính và các ý quan trọng của tài liệu này',
   aiPolishBtn: 'Trau chuốt bằng AI',
   aiPolishPrompt: 'Trau chuốt toàn bộ tài liệu để văn phong rõ ràng và trôi chảy hơn',
-  aiPolishSelectionPrompt: 'Trau chuốt nội dung đã chọn để văn phong rõ ràng và trôi chảy hơn',
   aiAskBtn: 'Hỏi AI',
   aiAskTitle: 'Hỏi AI về phần đã chọn',
   aiAskEditTitle: 'Chỉnh sửa yêu cầu đang chờ này',

@@ -569,23 +569,23 @@ it('Docs browser entry changes language and AI availability without replacing th
   expect(view.target.querySelector('.rb-font-family')?.getAttribute('aria-label')).toBe(
     translate('fr', 'ribbonFontFamilyTip'),
   )
-  // The AI assistant is the shell's dock; Docs renders only the entries that open it.
+  // The AI assistant is the shell's dock, opened from the shell's AI button; the Review tab's
+  // AI controls follow the AI availability.
+  const reviewTab = view.target.querySelector<HTMLButtonElement>('[data-ribbon-tab="review"]')!
+  reviewTab.click()
   const aiEntries = () =>
-    [...view.target.querySelectorAll<HTMLButtonElement>('.ai-entry')].map((button) =>
-      button.textContent?.trim(),
+    [...view.target.querySelectorAll<HTMLButtonElement>('.gladoffice-ai')].map(
+      (button) => button.getAttribute('aria-label') ?? button.textContent?.trim(),
     )
+  await vi.waitFor(() =>
+    expect(view.target.querySelector('[data-command^="review."]')).not.toBeNull(),
+  )
   expect(aiEntries()).toEqual([])
   flushSync(() => view.handle.setAi!(true))
   await vi.waitFor(() =>
-    expect(aiEntries()).toEqual(
-      expect.arrayContaining([
-        translate('fr', 'ribbonAiPanel'),
-        translate('fr', 'aiSummarizeBtn'),
-        translate('fr', 'aiPolishBtn'),
-        translate('fr', 'aiTidyBtn'),
-      ]),
-    ),
+    expect(aiEntries()).toEqual(expect.arrayContaining([translate('fr', 'ribbonEditorBtn')])),
   )
+  expect(view.target.querySelector('.ai-entry')).toBeNull()
   flushSync(() => view.handle.setAi!(false))
   expect(aiEntries()).toEqual([])
   expect(bridge()!.editor).toBe(editor)

@@ -84,6 +84,24 @@ describe("the editors' shared helpers", () => {
         ),
       ).toBe(true)
     }
+    // the one AI mark (ai.md, AI mark), which the editors' AI controls show: in this chunk, not
+    // a request of its own; it imports only @gladoffice/i18n and the Trusted Types policy, both
+    // in the svelte chunk
+    for (const file of ['packages/ui/src/ai-mark.ts', 'packages/ui/src/svelte/AiMark.svelte']) {
+      expect(editorHelpers.test(`/repo/${file}`), file).toBe(true)
+      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('FileMenu')
+      const imports = [
+        ...readFileSync(resolve(repo, file), 'utf8').matchAll(
+          /^\s*import\s(?!type\s)[^'"]*['"]([^'"]+)['"]/gm,
+        ),
+      ].map((match) => match[1])
+      expect(
+        imports.every((name) =>
+          ['@gladoffice/i18n', '@gladoffice/platform/trusted-types', '../ai-mark'].includes(name!),
+        ),
+        file,
+      ).toBe(true)
+    }
     // the app's rule for middle, Ctrl and ⌘ clicks: one lazy chunk the shell and every editor
     // frame load after their first paint (docs/spec/shell.md, Links to routes; coordinator,
     // owner-delegated, 2026-11-20); it imports only the platform and its own rule

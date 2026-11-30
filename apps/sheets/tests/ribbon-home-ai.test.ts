@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// The ribbon's AI entries at the command layer, from the ribbon model to the dock request:
-// Home › AI assistant (toggleAi), Home › AI Analyze (runAiPreset sheets.analyze) and
-// Review › Translate (ai-run:<language>). The controller's actions are the App's own
-// (createChromeActions), and the dock request comes from the real agent binding.
+// The ribbon's AI entries at the command layer, from the ribbon model to the dock request.
+// The AI panel opens from the shell's AI button and its chips carry AI Check and AI Analyze
+// (docs/spec/editors.md, Sheets): Home has no AI group; Review › Translate (ai-run:<language>)
+// stays. The controller's actions are the App's own (createChromeActions), and the dock
+// request comes from the real agent binding.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { runChromeCommand } from '../src/chrome/commands'
 import { HOME } from '../src/chrome/ribbon/home-insert'
@@ -18,48 +19,24 @@ afterEach(() => fixtures.splice(0).forEach((fixture) => fixture.dispose()))
 /** The App's chrome actions, whose AI launch is recorded. */
 function actions() {
   const launches: { presetId?: string; instruction?: string }[] = []
-  const launchAi = (options: { presetId?: string; instruction?: string } = {}) =>
-    void launches.push(options)
   const chromeActions = createChromeActions({
-    launchAi,
-    runAiPreset: (presetId: string) => launchAi({ presetId }),
+    runAiPreset: (presetId: string) => void launches.push({ presetId }),
   } as unknown as Parameters<typeof createChromeActions>[0])
   return { launches, chromeActions }
 }
 
-/** The Home tab's AI buttons, as the ribbon renders them (RibbonItem.svelte runs `run`). */
-const aiButtons = () => {
-  const context = {
-    lang: 'en',
-    s: { ...EMPTY_SNAPSHOT, openingWorkbook: false, sheetHasContent: true },
-    t: translator('en'),
-    colors: { font: '#c00000', fill: '#fff2cc', border: '#000000' },
-    formulaNames: () => [],
-  } as never
-  return HOME.groups(context)
-    .flatMap((group) => group.items)
-    .flatMap((item) => (item.kind === 'ai-button' ? [item.run] : []))
-}
-
-/** What RibbonItem.svelte does on an AI button click. */
-const click = (run: string, chromeActions: ReturnType<typeof actions>['chromeActions']) =>
-  run === 'toggle' ? chromeActions.toggleAi() : chromeActions.runAiPreset(run)
-
 describe('the ribbon AI entries reach the agent dock', () => {
-  it('the Home AI group holds the assistant, AI Check and AI Analyze', () => {
-    expect(aiButtons()).toEqual(['toggle', 'sheets.check', 'sheets.analyze'])
-  })
-
-  it('Home › AI assistant (toggle) launches the dock with the selection and no preset', () => {
-    const { launches, chromeActions } = actions()
-    click('toggle', chromeActions)
-    expect(launches).toEqual([{}])
-  })
-
-  it('Home › AI Analyze sends the sheets.analyze preset', () => {
-    const { launches, chromeActions } = actions()
-    click('sheets.analyze', chromeActions)
-    expect(launches).toEqual([{ presetId: 'sheets.analyze' }])
+  it('Home has no AI group: the panel opens from the shell and its chips carry Check and Analyze', () => {
+    const context = {
+      lang: 'en',
+      s: { ...EMPTY_SNAPSHOT, openingWorkbook: false },
+      t: translator('en'),
+      colors: { font: '#c00000', fill: '#fff2cc', border: '#000000' },
+      formulaNames: () => [],
+    } as never
+    const groups = HOME.groups(context)
+    expect(groups[0]!.label).toBe('appGroupClipboard')
+    expect(JSON.stringify(groups)).not.toMatch(/sheets\.(check|analyze)/)
   })
 
   it('Review › Translate (ai-run:<language>) sends the sheets.translate preset', () => {

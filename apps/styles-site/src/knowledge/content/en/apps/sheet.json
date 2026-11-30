@@ -145,9 +145,9 @@
     {
       "glyph": "sparkles",
       "title": "AI assistant",
-      "text": "After you add your own AI provider's key, AI Check and AI Analyze appear on the Home tab and Translate on the Review tab. The assistant, or an agent you connect over MCP or the command line, can also set a chart's axis step, move a series to a secondary axis or add a linear trendline.",
+      "text": "After you add your own AI provider's key, the AI button in the top bar opens the assistant, which offers AI Check and AI Analyze, and Translate appears on the Review tab. The assistant, or an agent you connect over MCP or the command line, can also set a chart's axis step, move a series to a secondary axis or add a linear trendline.",
       "src": [
-        "apps/sheets/src/chrome/ribbon/home-insert.ts appGroupAiAssistant",
+        "apps/web/src/components/AgentDock.svelte chipIds",
         "apps/sheets/src/renderer/i18n/ai/en.ts aiCheckBtn aiAnalyzeBtn",
         "AGENTS.md › UI rules › AI",
         "docs/spec/sheets-agent.md › Chart axes"

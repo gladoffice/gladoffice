@@ -748,7 +748,6 @@ export const vi = {
   appFormatPaneDetail: 'Trục, độ rộng khoảng cách, tách điểm',
   appGroupChartActions: 'Hành động biểu đồ',
   appRemoveFromSheet: 'Xóa khỏi trang tính',
-  appGroupAiAssistant: 'Trợ lý AI',
   appGroupTables: 'Bảng',
   appFromSelection: 'Từ vùng chọn',
   appEditPivotTable: 'Chỉnh sửa PivotTable',

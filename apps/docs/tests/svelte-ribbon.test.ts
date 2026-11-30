@@ -428,17 +428,18 @@ it('reuses injected File commands and preserves their error reporting', async ()
 })
 it('hides AI without a provider and cancels stale actions after removal in every tab', async () => {
   const onAiPreset = vi.fn()
-  const onToggleAi = vi.fn()
-  const view = ui({ onAiPreset, onToggleAi })
+  const view = ui({ onAiPreset })
   for (const tab of ['home', 'review', 'view']) {
     if (tab !== 'home') await view.select(tab)
     expect(view.target.querySelector('.gladoffice-ai, .ai-entry')).toBeNull()
   }
   view.props.aiAvailable = true
-  await view.select('home')
-  view.button('aiSummarizeBtn').click()
-  expect(onAiPreset).toHaveBeenCalledWith('docs.summarize')
-  expect(await presetPrompt('docs.summarize')).toBe(translate('en', 'aiSummarizePrompt'))
+  // the panel opens from the shell's AI button and its chips carry Summarize, Polish and
+  // Format: Home and View have no AI control of their own (docs/spec/editors.md, Docs)
+  for (const tab of ['home', 'view']) {
+    await view.select(tab)
+    expect(view.target.querySelector('.gladoffice-ai, .ai-entry'), tab).toBeNull()
+  }
   await view.select('review')
   view.button('ribbonTranslate').click()
   await settle()
@@ -449,15 +450,6 @@ it('hides AI without a provider and cancels stale actions after removal in every
   await settle()
   expect(view.target.querySelector('[data-rb-panel]')).toBeNull()
   expect(onAiPreset).toHaveBeenCalledTimes(before)
-  view.props.aiAvailable = true
-  await view.select('view')
-  const toggle = view.button('ribbonAiPanel')
-  toggle.click()
-  expect(onToggleAi).toHaveBeenCalledOnce()
-  view.props.aiAvailable = false
-  toggle.click()
-  await settle()
-  expect(onToggleAi).toHaveBeenCalledOnce()
   expect(view.target.querySelector('.gladoffice-ai')).toBeNull()
 })
 it('uses injected Insert image and View window capabilities without desktop globals', async () => {

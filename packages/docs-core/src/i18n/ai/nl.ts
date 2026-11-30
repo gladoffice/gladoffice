@@ -3,14 +3,11 @@
 import type { zh } from './zh'
 
 export const nl = {
-  aiOpenAssistant: 'AI-assistent openen',
   aiSummarizeBtn: 'AI-samenvatting',
   aiSummarizePrompt: 'Vat de hoofdinhoud en kernpunten van dit document samen',
   aiPolishBtn: 'AI-tekstverbetering',
   aiPolishPrompt:
     'Verbeter de tekst van het hele document zodat deze duidelijker en vloeiender wordt',
-  aiPolishSelectionPrompt:
-    'Verbeter de geselecteerde tekst zodat deze duidelijker en vloeiender wordt',
   aiAskBtn: 'Vraag AI',
   aiAskTitle: 'Vraag AI over de selectie',
   aiAskEditTitle: 'Bewerk deze instructie in de wachtrij',

@@ -90,7 +90,7 @@ it('a saving tab shows a busy mark in place of the unsaved dot and aria-busy', a
   }))
   expect(tab.mounted).toBe(true)
   tab.dirty = true
-  component = mount(Header, { target: document.body, props: { onAiSettings() {} } })
+  component = mount(Header, { target: document.body })
   flushSync()
   const button = () => document.getElementById(`tab-${tab.id}`)!
   expect(button().getAttribute('aria-busy')).toBe('false')
@@ -132,7 +132,7 @@ it('the tab shows no busy ring while the save type or the file picker is open', 
       dispose: vi.fn(),
     }),
   }))
-  component = mount(Header, { target: document.body, props: { onAiSettings() {} } })
+  component = mount(Header, { target: document.body })
   let chooseType!: (format: (typeof formats)[number]) => void
   f.askSaveFormat.mockImplementationOnce(() => {
     seen.type = ring()

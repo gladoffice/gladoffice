@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { Sparkles } from 'lucide'
   import { t } from '../../i18n'
+  import { locale } from '../../i18n/locale.svelte'
   import type { DocKind } from '../../types'
-  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import AiMark from '@gladoffice/ui/svelte/AiMark.svelte'
   import Segmented from '../ui/Segmented.svelte'
 
   /** The Export dialog's HTML options: what the export becomes, and Generate semantic code */
@@ -52,8 +52,9 @@
       title={t('Responsive HTML and CSS written by your AI provider, opened as code')}
       class="gladoffice-ai gladoffice-ai-direct export-code"
     >
-      <Icon icon={Sparkles} size={14} />
-      {generating ? t('Generating code…') : t('Generate semantic code')}
+      {generating ? t('Generating code…') : t('Generate semantic code')}<AiMark
+        lang={locale.current}
+      />
     </button>
   {/if}
 </div>

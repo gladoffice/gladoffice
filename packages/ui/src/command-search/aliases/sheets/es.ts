@@ -123,5 +123,4 @@ export default {
   'ribbon.chart-format-pane':
     'opciones de gráfico, formato de gráfico, panel de formato del gráfico',
   'ribbon.menu:appAddChartElement': 'título de gráfico, leyenda, título de eje, etiquetas de datos',
-  'ribbon.ai:toggle': 'asistente de ia, chat de ia, abrir asistente',
 }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Mocked AI providers for the shell agent dock: nothing leaves the machine.
-import type { Page } from '@playwright/test'
-import { openAiSettings } from './bar-menu-helpers'
+import { expect, type Page } from '@playwright/test'
+import { closeAiDock, openAiSettings } from './bar-menu-helpers'
 
 const ANTHROPIC = 'https://api.anthropic.com/v1/messages'
 
@@ -53,7 +53,8 @@ export async function configureProvider(page: Page): Promise<void> {
   // Memory only; every provider request is answered by a mock.
   await panel.locator('#key').fill('fake-gladoffice-test-key')
   await panel.getByRole('button', { name: 'Use these settings' }).click()
-  await page.getByRole('button', { name: 'Close AI settings' }).click()
+  await expect(panel.locator('#settings-status')).not.toBeEmpty()
+  await closeAiDock(page)
 }
 
 type Stream = {

@@ -140,5 +140,4 @@ export default {
     'mettre en forme le graphique, volet de mise en forme, options de graphique',
   'ribbon.menu:appAddChartElement':
     'titre du graphique, légende, titre des axes, étiquettes de données',
-  'ribbon.ai:toggle': 'assistant IA, chat IA, ouvrir le chat, copilote',
 }

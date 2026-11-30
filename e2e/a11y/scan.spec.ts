@@ -29,7 +29,7 @@ import {
   type Kind,
 } from '../web/helpers'
 import { configureProvider } from '../web/agent-helpers'
-import { openAiSettings } from '../web/bar-menu-helpers'
+import { closeAiDock, openAiSettings } from '../web/bar-menu-helpers'
 import { pictographs } from '../web/label-in-name-helpers'
 
 const axeSource = readFileSync(createRequire(__filename).resolve('axe-core/axe.min.js'), 'utf8')
@@ -177,13 +177,13 @@ test('the AI settings and the AI dock have no axe violations', async ({ page }) 
   await editor(page, 'docs')
   await openAiSettings(page)
   await expect(page.locator('#ai-panel')).toBeVisible()
-  const found = await scan(page, 'ai settings', '#ai-panel')
-  await page.getByRole('button', { name: 'Close AI settings' }).click()
+  const found = await scan(page, 'ai settings', '#agent-dock, #ai-button')
+  await closeAiDock(page)
   // memory only, and nothing is sent: the dock opens, nothing runs
   await configureProvider(page)
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   await expect(page.locator('#agent-dock')).toBeVisible()
-  found.push(...(await scan(page, 'ai dock', '#agent-dock, #agent-dock-button')))
+  found.push(...(await scan(page, 'ai dock', '#agent-dock, #ai-button')))
   expect(summary(found)).toEqual([])
 })
 

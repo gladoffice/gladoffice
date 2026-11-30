@@ -74,7 +74,6 @@ interface ChromeActionDeps {
   readonly lazyWorkbookRef: RefObject<LazyWorkbookState | null>
   readonly toggleStatusBarStat: (func: StatusBarFunc) => void
   readonly isCellEditing: () => boolean
-  readonly launchAi: (options?: { presetId?: string; instruction?: string }) => void
   readonly runAiPreset: (presetId: string) => void
   readonly sortColumnOptions: () => { label: string; colIndex: number }[]
   readonly definedNameRows: () => {
@@ -125,7 +124,6 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     lazyWorkbookRef,
     toggleStatusBarStat,
     isCellEditing,
-    launchAi,
     runAiPreset,
     sortColumnOptions,
     definedNameRows,
@@ -213,10 +211,6 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     toggleStatusBarFunc: toggleStatusBarStat,
     isCellEditing,
     routeShortcut: (event) => routeChromeShortcut(univerRef.current, event),
-    // The ribbon AI assistant opens the shell's agent dock with the selection.
-    toggleAi: () => {
-      launchAi()
-    },
     runAiPreset,
     sortColumns: sortColumnOptions,
     definedNames: definedNameRows,

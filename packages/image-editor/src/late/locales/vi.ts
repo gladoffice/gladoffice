@@ -22,7 +22,7 @@ export default {
   ocrFailed: 'Không thể nhận dạng văn bản. Kiểm tra kết nối rồi thử lại.',
   ocrCopied: 'Đã sao chép',
   ocrAddLayers: 'Thêm dưới dạng lớp văn bản',
-  aiFill: 'AI',
+  smartFill: 'Smart',
   aiFillHint:
     'Xóa vật thể hoặc khuyết điểm bằng mô hình AI. Mô hình được tải xuống ở lần dùng đầu tiên (khoảng 14 MB).',
   aiFillHintInApp: 'Xóa vật thể hoặc khuyết điểm bằng mô hình AI.',

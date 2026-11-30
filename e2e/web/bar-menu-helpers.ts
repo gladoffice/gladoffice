@@ -41,9 +41,30 @@ export async function openLanguageList(page: Page): Promise<Locator> {
   return list
 }
 
-/** opens AI settings: the bar's button, or on a narrow bar the Menu's row */
-export async function openAiSettings(page: Page): Promise<void> {
+/** the AI button: the bar's, or on a narrow bar the Menu's row (docs/spec/shell.md, Header) */
+async function pressAiButton(page: Page): Promise<void> {
   if (await narrowBar(page))
     await (await openBarMenu(page)).locator('a[href="#/ai-settings"]').click()
-  else await page.getByRole('button', { name: 'AI settings', exact: true }).click()
+  else await page.locator('#ai-button').click()
+}
+
+/**
+ * Opens the agent dock with its AI settings expanded: the AI button, then the settings'
+ * summary where a provider is configured and they sit collapsed over the assistant.
+ */
+export async function openAiSettings(page: Page): Promise<void> {
+  const dock = page.locator('#agent-dock')
+  if (!(await dock.isVisible())) await pressAiButton(page)
+  await expect(dock).toBeVisible()
+  const details = page.locator('#ai-panel #settings-details')
+  await expect(details).toBeAttached()
+  if ((await details.getAttribute('open')) === null) await details.locator('summary').click()
+  await expect(page.locator('#ai-panel #provider')).toBeVisible()
+}
+
+/** Closes the agent dock with the AI button, as a person would. */
+export async function closeAiDock(page: Page): Promise<void> {
+  const dock = page.locator('#agent-dock')
+  if (await dock.isVisible()) await pressAiButton(page)
+  await expect(dock).toBeHidden()
 }

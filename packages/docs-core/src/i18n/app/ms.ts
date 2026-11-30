@@ -326,7 +326,6 @@ export const ms = {
     'Apakah sinonim atau ungkapan hampir sama yang lebih baik untuk "{text}"? Senaraikan 3-5 dengan penjelasan ringkas tentang perbezaannya; jangan ubah dokumen.',
   appTranslateSelectionPrompt:
     'Terjemahkan teks yang sedang dipilih ke {lang}, gantikan teks asal dengan terjemahan dan kekalkan formatnya: "{text}"',
-  appAiBadgeTip: 'Menggunakan AI',
   appTranslate: 'Terjemah',
   appTranslateTo: 'Terjemah ke {lang}',
   appLangEnglish: 'Bahasa Inggeris',

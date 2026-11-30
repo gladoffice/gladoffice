@@ -113,5 +113,4 @@ export default {
   'ribbon.chart-format-pane': 'चार्ट फ़ॉर्मैट, चार्ट सेटिंग, चार्ट विकल्प',
   'ribbon.menu:appAddChartElement':
     'चार्ट एलिमेंट जोड़ें, चार्ट का शीर्षक, लीजेंड, अक्ष का शीर्षक, डेटा लेबल',
-  'ribbon.ai:toggle': 'AI असिस्टेंट, AI चैट, लिखने का सहायक',
 }

@@ -118,12 +118,27 @@ export interface AiPanelOptions {
    * extension's), for the Status line's probe; undefined without one (docs/spec/ai-acp.md).
    */
   agentHost?: () => AgentHost | undefined | Promise<AgentHost | undefined>
+  /**
+   * Whether the settings start expanded (the default). The agent dock collapses them to
+   * their summary line once a provider is configured (docs/spec/shell.md, Agent dock).
+   */
+  open?: boolean
+}
+
+export interface AiPanelHandle {
+  dispose(): void
+  /** expand or collapse the settings under their summary line */
+  setOpen(open: boolean): void
+  /** whether the settings are expanded now */
+  readonly open: boolean
+  /** focus the first field (the provider menu) */
+  focus(): void
 }
 
 export async function mountAiPanel(
   container: HTMLElement,
   options: AiPanelOptions = {},
-): Promise<{ dispose(): void }> {
+): Promise<AiPanelHandle> {
   const strings = await aiSettingsStrings(options.lang)
   const wording: Wording = isMobileAi() ? MOBILE : isDesktopAi() ? DESKTOP : {}
   const t = (key: AiPanelKey, params?: Record<string, string>) => {
@@ -144,12 +159,13 @@ export async function mountAiPanel(
     button[type=submit] {border-color:var(--accent,ButtonBorder);background:var(--accent,ButtonFace);color:var(--surface,ButtonText)}
     .buttons {display:flex;gap:8px;flex-wrap:wrap} .muted {font-size:12px;color:var(--text-secondary,GrayText)} [role=status] {white-space:pre-wrap;margin:10px 0}
     details {border-bottom:1px solid var(--border,ButtonBorder)} summary {padding:12px 16px;cursor:pointer}
+    .summary-status {display:block;overflow-wrap:anywhere} .summary-status:empty {display:none}
     fieldset {border:1px solid var(--border,ButtonBorder);border-radius:6px;margin:12px 0;padding:8px 12px} legend {padding:0 4px} fieldset[hidden],label[hidden] {display:none}
     textarea {display:block;width:100%;margin-top:4px;resize:vertical}
     .acp-status p {margin:4px 0} .acp-line {display:flex;gap:8px;align-items:center;flex-wrap:wrap} .acp-line code {overflow-wrap:anywhere} .acp-copy {padding:2px 8px}
     .acp-local h3 {font-size:15px;margin:16px 0 4px} .acp-local label {margin:6px 0} .acp-notice {border:1px solid var(--border,ButtonBorder);border-radius:6px;padding:4px 12px;margin:6px 0} .acp-notice ul {margin:4px 0;padding-inline-start:20px} .acp-local [hidden] {display:none}
   </style>
-  <details open><summary>${h('settingsSummary')}</summary><form id="settings" class="gladoffice-form">
+  <details id="settings-details"${options.open === false ? '' : ' open'}><summary>${h('settingsSummary')}<span id="summary-status" class="muted summary-status"></span></summary><form id="settings" class="gladoffice-form">
     <h2>${h('byokTitle')}</h2>
     <p class="muted">${h('byokNote')}</p>
     <label>${h('provider')}<select id="provider"></select></label>
@@ -257,6 +273,48 @@ export async function mountAiPanel(
     }
   })
   const stopListening = onConfigurationChange(showInstructionsSection)
+  /** The summary's one line: provider · model · whether the key is remembered (docs/spec/ai.md, Settings). */
+  const summaryStatus = get('summary-status')
+  const summaryLine = (saved: AiConfiguration): string => {
+    const choice = choiceOf(saved)
+    const keyless = saved.provider === 'acp' || saved.provider === 'prompt'
+    let host = ''
+    try {
+      host = choice === 'custom' && saved.baseUrl ? new URL(saved.baseUrl).host : ''
+    } catch {
+      /* an address the form refused shows the provider's name */
+    }
+    const name =
+      NAMES[choice] ??
+      (host ||
+        t(
+          choice === 'acp'
+            ? 'localAgent'
+            : choice === 'prompt'
+              ? 'copyPromptProvider'
+              : 'customProvider',
+        ))
+    const detail =
+      saved.provider === 'acp'
+        ? saved.agent === 'custom'
+          ? t('acpCustomAgent')
+          : (acpAgent(saved.agent ?? '')?.name ?? '')
+        : saved.model
+    const kept = keyless ? '' : t(saved.remember ? 'statusKeyRemembered' : 'statusKeySession')
+    return [name, detail, kept].filter(Boolean).join(' · ')
+  }
+  let summaryRevision = 0
+  const refreshSummary = () => {
+    const revision = ++summaryRevision
+    void getConfiguration().then(
+      (saved) => {
+        if (revision === summaryRevision)
+          summaryStatus.textContent = saved ? summaryLine(saved) : ''
+      },
+      () => {},
+    )
+  }
+  const stopSummary = onConfigurationChange(refreshSummary)
   // the mobile app has no agent host and no live tools (docs/spec/ai-acp.md, Settings;
   // docs/spec/ai-copy-prompt.md)
   for (const id of CHOICES) {
@@ -374,6 +432,7 @@ export async function mountAiPanel(
       pictures.checked = modelReadsPictures(saved) !== false
       remember.checked = saved.remember
       acpChosen = saved.agent ?? ''
+      summaryStatus.textContent = summaryLine(saved)
     }
   } catch {
     status.textContent = t('storageUnavailable')
@@ -518,11 +577,22 @@ export async function mountAiPanel(
       status.textContent = t('forgetFailed')
     }
   })
+  const details = get<HTMLDetailsElement>('settings-details')
   return {
     dispose() {
       stopListening()
+      stopSummary()
       key.value = ''
       host.remove()
+    },
+    setOpen(open: boolean) {
+      details.open = open
+    },
+    get open() {
+      return details.open
+    },
+    focus() {
+      provider.focus()
     },
   }
 }

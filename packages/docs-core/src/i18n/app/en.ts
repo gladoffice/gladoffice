@@ -320,7 +320,6 @@ export const en = {
     'What are better synonyms or near-synonym expressions for "{text}"? List 3-5 with brief notes on the differences; do not modify the document.',
   appTranslateSelectionPrompt:
     'Translate the currently selected passage into {lang}, replace the original with the translation, and keep the formatting unchanged: "{text}"',
-  appAiBadgeTip: 'Uses AI',
   appTranslate: 'Translate',
   appTranslateTo: 'Translate to {lang}',
   appLangEnglish: 'English',

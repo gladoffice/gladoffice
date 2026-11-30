@@ -317,7 +317,6 @@ export const ar = {
     'ما المرادفات أو التعبيرات القريبة الأفضل لـ "{text}"؟ اذكر 3-5 مع شرح موجز للفروق، ولا تعدّل المستند.',
   appTranslateSelectionPrompt:
     'ترجم النص المحدد حاليًا إلى {lang}، واستبدل النص الأصلي بالترجمة مع الحفاظ على التنسيق: "{text}"',
-  appAiBadgeTip: 'يستخدم الذكاء الاصطناعي',
   appTranslate: 'ترجمة',
   appTranslateTo: 'ترجمة إلى {lang}',
   appLangEnglish: 'الإنجليزية',

@@ -13,6 +13,8 @@
   import { copiesPrompt } from '../../host/ai-mode'
   import { toast } from '../overlays.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import AiMark from '@gladoffice/ui/svelte/AiMark.svelte'
+  import { locale } from '../../i18n/locale.svelte'
   import Popover from '../ui/Popover.svelte'
 
   /**
@@ -69,7 +71,7 @@
           class="artboard-tool-btn {open ? 'open' : ''}"
         >
           <Icon icon={SpellCheck} size={14} />
-          {busy ? t('Working…') : t('AI review')}
+          {busy ? t('Working…') : t('AI review')}<AiMark lang={locale.current} />
         </button>
       {/snippet}
       {#snippet children(close)}

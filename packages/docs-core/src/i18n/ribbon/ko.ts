@@ -845,8 +845,6 @@ export const ko = {
   ribbonWholePage: '한 페이지',
   ribbonWholePageTip: '전체 페이지가 창에 맞도록 확대/축소',
   ribbonGroupZoom: '확대/축소',
-  ribbonAiPanel: 'AI 패널',
-  ribbonAiPanelTip: 'AI 패널 표시/숨기기',
   ribbonDarkMode: '다크 모드',
   ribbonDarkModeTip: '문서 내용은 바꾸지 않고 편집 영역을 어두운 색으로 표시',
   ribbonGroupShow: '표시',

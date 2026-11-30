@@ -844,8 +844,6 @@ export const it = {
   ribbonWholePage: 'Una pagina',
   ribbonWholePageTip: "Esegui lo zoom in modo che l'intera pagina rientri nella finestra",
   ribbonGroupZoom: 'Zoom',
-  ribbonAiPanel: 'Pannello AI',
-  ribbonAiPanelTip: 'Mostra/nascondi il pannello AI',
   ribbonDarkMode: 'Modalità scura',
   ribbonDarkModeTip: "Mostra l'area di modifica con colori scuri senza cambiare il documento",
   ribbonGroupShow: 'Mostra',

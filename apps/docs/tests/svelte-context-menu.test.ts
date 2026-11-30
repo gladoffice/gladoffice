@@ -505,7 +505,7 @@ it('Svelte context menu retains the complete text and AI command catalogue', asy
     'link',
     'comment',
   ])
-  expect(view.target.querySelectorAll('.copilot-badge')).toHaveLength(2)
+  expect(view.target.querySelectorAll('.gladoffice-ai-mark')).toHaveLength(2)
   click(view.target, 'translate')
   await settle()
   expect(view.target.querySelectorAll('.ctx-submenu [data-menu-id]')).toHaveLength(21)

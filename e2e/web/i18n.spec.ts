@@ -38,7 +38,7 @@ test.describe('a Chinese browser', () => {
 
   test('sees the AI settings in Chinese', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'AI设置', exact: true }).click()
+    await page.locator('#ai-button').click()
     await expect(page.locator('#ai-panel').getByText('AI服务商与本地密钥设置')).toBeVisible()
   })
 })

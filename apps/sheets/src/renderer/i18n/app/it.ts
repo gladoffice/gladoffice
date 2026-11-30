@@ -797,7 +797,6 @@ export const it = {
   appFormatPaneDetail: 'Assi, distanza tra le barre, separazione fette',
   appGroupChartActions: 'Azioni grafico',
   appRemoveFromSheet: 'Rimuovi dal foglio',
-  appGroupAiAssistant: 'Assistente AI',
   appGroupTables: 'Tabelle',
   appFromSelection: 'Dalla selezione',
   appEditPivotTable: 'Modifica tabella pivot',

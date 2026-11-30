@@ -792,7 +792,6 @@ export const nl = {
   appFormatPaneDetail: 'Assen, tussenruimte, uitlichten',
   appGroupChartActions: 'Grafiekacties',
   appRemoveFromSheet: 'Van werkblad verwijderen',
-  appGroupAiAssistant: 'AI-assistent',
   appGroupTables: 'Tabellen',
   appFromSelection: 'Op basis van selectie',
   appEditPivotTable: 'Draaitabel bewerken',

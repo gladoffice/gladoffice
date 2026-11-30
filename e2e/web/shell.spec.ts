@@ -426,11 +426,13 @@ test('settings stay local and AI settings require explicit intent', async ({ pag
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await page.getByRole('button', { name: 'AI settings', exact: true }).click()
-  await expect(page.locator('#ai-dialog')).toBeVisible()
-  await expect(page.locator('#ai-panel')).not.toContainText('could not load')
-  await page.getByRole('button', { name: 'Close AI settings' }).click()
-  await expect(page.locator('#ai-dialog')).not.toBeVisible()
+  // the AI button opens the agent dock as the AI settings (no modal)
+  await page.locator('#ai-button').click()
+  await expect(page.locator('#agent-dock')).toBeVisible()
+  await expect(page.locator('#ai-panel #provider')).toBeVisible()
+  await expect(page.locator('#agent-dock')).not.toContainText('could not load')
+  await page.getByRole('button', { name: 'Close AI assistant' }).click()
+  await expect(page.locator('#agent-dock')).not.toBeVisible()
 })
 
 /** Save the active design by download and read its size. */

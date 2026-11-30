@@ -3,6 +3,8 @@ import type { AiPanelStrings } from './en'
 
 export default {
   settingsSummary: 'KI-Anbieter und lokale Schlüsseleinstellungen',
+  statusKeyRemembered: 'key remembered',
+  statusKeySession: 'key for this session only',
   byokTitle: 'Eigenen Schlüssel verwenden',
   byokNote:
     'GladOffice hat keinen KI-Server, kein Konto und kein Guthaben. Nur Senden und Verbindung testen nehmen Kontakt zu Ihrem gewählten Anbieter auf, der für die Nutzung Kosten berechnen kann.',

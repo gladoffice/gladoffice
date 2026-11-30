@@ -29,7 +29,9 @@ describe('AI fill option', () => {
     const view = render(AiFillOption, { lang: 'en' })
     const box = view.container.querySelector<HTMLInputElement>('[data-pe-ai-fill]')!
     expect(box.checked).toBe(false)
-    expect(view.container.querySelector('label')!.textContent!.trim()).toBe('AI')
+    // "Smart": a model on this device, no AI provider, so no AI mark (docs/spec/ai.md, AI mark)
+    expect(view.container.querySelector('label')!.textContent!.trim()).toBe('Smart')
+    expect(view.container.querySelector('.gladoffice-ai-mark')).toBeNull()
     expect(view.container.querySelector('label')!.title).toMatch(/^Remove an object or blemish/)
     await fireEvent.click(box)
     expect(fillMode.ai).toBe(true)

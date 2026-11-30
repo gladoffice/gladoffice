@@ -32,11 +32,9 @@ test.beforeEach(async ({ page }) => {
 test('the dock is hidden in a viewer until AI is configured', async ({ page }) => {
   await openEmail(page)
   await page.waitForTimeout(500)
-  await expect(page.locator('#agent-dock-button')).toHaveCount(0)
   await expect(page.locator('#agent-dock')).toHaveCount(0)
   await configureProvider(page)
-  await expect(page.locator('#agent-dock-button')).toBeVisible()
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   const dock = page.locator('#agent-dock')
   await expect(dock).toBeVisible()
   await expect(dock.getByRole('textbox', { name: 'Your message' })).toBeFocused()
