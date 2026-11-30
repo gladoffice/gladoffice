@@ -15,6 +15,7 @@
  * the bit; from a later place it warms the reverb and the compressor up first.
  */
 import { arrange } from '../arrange'
+import { playedScore } from '../played-track'
 import type { Master, MusicDoc } from '../model'
 import { reverbPlan, type ReverbPlan } from './reverb'
 import { CutReverb, tailCuts } from './cuts'
@@ -79,6 +80,8 @@ const sameGains = (a: TrackGains, b: TrackGains) =>
   a.dryL === b.dryL && a.dryR === b.dryR && a.sendL === b.sendL && a.sendR === b.sendR
 
 interface Prepared {
+  /** the score given; `doc` is it as it plays (`playedScore`) */
+  source: MusicDoc
   doc: MusicDoc
   specs: SegmentSpec[]
   plan: ReverbPlan
@@ -114,17 +117,18 @@ export class MusicRenderer {
    * `progressive` call on the same document right after it; any other call computes
    * them afresh (a caller may change a document in place between renders).
    */
-  private prepare(doc: MusicDoc, keep = false): Prepared {
+  private prepare(source: MusicDoc, keep = false): Prepared {
     const kept = this.prepared
     this.prepared = null
-    if (kept?.doc === doc) return keep ? (this.prepared = kept) : kept
+    if (kept?.source === source) return keep ? (this.prepared = kept) : kept
+    const doc = playedScore(source)
     const sr = this.sampleRate
     const arrangement = arrange(doc)
     const specs = segmentSpecs(doc, arrangement, sr)
     const cuts = tailCuts(doc, arrangement, sr).reverb
     const plan = reverbPlan(doc.master.reverb, sr)
     const length = renderLength(specs, plan.tail)
-    // a zero tempo puts notes at infinity: refuse it as a full render's buffers would
+    // a tempo that is not a number puts notes nowhere: refuse it as a full render's buffers would
     if (!Number.isSafeInteger(length) || length < 0)
       throw new RangeError(`Invalid typed array length: ${length}`)
     const next = new Map<string, Placement>()
@@ -135,6 +139,7 @@ export class MusicRenderer {
         gains: trackGains(doc, spec.track, spec.section),
       })
     const prepared: Prepared = {
+      source,
       doc,
       specs,
       plan,
@@ -185,7 +190,7 @@ export class MusicRenderer {
     const used = new Set<string>()
     for (const spec of specs) {
       if (!this.segments.has(spec.key)) {
-        this.segments.set(spec.key, renderSegment(spec, doc.seed, sr))
+        this.segments.set(spec.key, renderSegment(spec, p.doc.seed, sr))
         rendered++
       } else reused++
       used.add(spec.key)
@@ -203,9 +208,9 @@ export class MusicRenderer {
       this.outL = new Float32Array(length)
       this.outR = new Float32Array(length)
       this.levels = new Float32Array(length)
-      this.output(doc.master, 0, length)
+      this.output(p.doc.master, 0, length)
       changed = [0, length]
-    } else if (changed) changed = [changed[0], this.output(doc.master, changed[0], changed[1])]
+    } else if (changed) changed = [changed[0], this.output(p.doc.master, changed[0], changed[1])]
     this.outputKey = p.outputKey
     return {
       left: this.outL.slice(),

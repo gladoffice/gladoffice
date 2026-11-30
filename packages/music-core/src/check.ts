@@ -74,12 +74,16 @@ export function checkScore(doc: MusicDoc): Issue[] {
     message: string,
     extra: Partial<Issue> = {},
   ) => {
-    if (value < r.min || value > r.max)
+    // a value out of range plays clamped; one that is not a number cannot play
+    // (format-ops.md, File format)
+    const finite = Number.isFinite(value)
+    if (!finite || value < r.min || value > r.max)
       issues.push({
-        // an instrument parameter plays clamped (format-ops.md, File format)
-        severity: extra.scope === 'instrument' ? 'warning' : 'error',
+        severity: finite ? 'warning' : 'error',
         code: 'param-range',
-        message: `${message} ${value} is outside ${r.min}-${r.max}`,
+        message: finite
+          ? `${message} ${value} is outside ${r.min}-${r.max}`
+          : `${message} is not a number`,
         value,
         min: r.min,
         max: r.max,

@@ -133,15 +133,27 @@ track added on another merge in git into a valid file`; (`tools/tests/gladmusic-
   - The editor lists both in its issue list (Check), the CLI's `music check` reports them,
     and the music library's gate refuses a delivery that has them (music-library.md,
     Gate).
-  - _A parameter out of its range_ (owner decision, 2026-11-30): the file opens and keeps
-    the value as written; it plays clamped to the preset's range (`effectiveParams`), and
-    `check` reports `param-range` as a warning (`scope: 'instrument'`). The editor's
-    player plays it. A tempo, mix, reverb or master value out of range stays a
-    `param-range` error, which still keeps the player from synthesising until it is
-    corrected (editor.md). Test (`packages/music-core/tests/preset-compat.test.ts`): `a
-parameter out of range plays clamped to the range, and the file keeps its value`;
-    (`apps/music/tests/player.test.ts`): `the player plays a score whose instrument
-parameter is out of range`.
+  - _A value out of its range_ (owner decisions, 2026-11-30): an instrument parameter, the
+    tempo (the song's, a bar's `tempo`, `tempoAt` or ramp target), a track's gain, pan or
+    reverb send, the reverb or a master setting. The file opens and keeps the value as
+    written; it plays clamped to its range (`clampTo`: instrument parameters in
+    `effectiveParams`, the mix, reverb and master in `playedScore`, which the renderer
+    applies, the tempo in the arranger), and `check` reports `param-range` as a warning,
+    measured on the written value. The tempo plays as written from 10 to 1000 BPM
+    (`playedBpm`), wider than the editor's 20 to 300: the classical library writes 10 to
+    550 and a bar's `tempo` takes up to 1000, so `check` warns outside 20 to 300 while only
+    a tempo past 10 to 1000 (such as 0) plays clamped. The editor's player plays it. Only a value
+    that is not a finite number (which the file gate already refuses, so only a score
+    changed in memory can hold one) is a `param-range` error and keeps the player from
+    synthesising until it is corrected (editor.md). Tests
+    (`packages/music-core/tests/preset-compat.test.ts`): `a parameter out of range plays
+clamped to the range, and the file keeps its value`, `a tempo out of range plays
+clamped, and the file keeps its value`, `a track mix out of range plays clamped, and the
+file keeps its value`, `a reverb setting out of range plays clamped, and the file keeps
+its value`, `a master setting out of range plays clamped, and the file keeps its value`;
+    (`apps/music/tests/player.test.ts`): `the player plays a score whose settings are out
+of range`, `a setting that is not a number blocks synthesis and recovers after
+correction`.
 
   Tests (`packages/music-core/tests/preset-compat.test.ts`): `a file with a parameter the
 preset no longer has opens, drops it and says so`, `a file with a renamed preset opens
@@ -723,7 +735,7 @@ length are in sixteenths), for the UI and phase 2's `music_check`: bars under- o
 time signature (`bar-underfull`, `bar-overfull`), notes outside the instrument's range
 (`out-of-range`), unknown chord symbols (`unknown-chord`), unknown keys, also of a bar's
 key change (`unknown-key`), parameters out of range, also a bar's tempo or ramp
-(`param-range`; a warning for an instrument parameter, which plays clamped), an instrument preset this version does not know (`unknown-preset`,
+(`param-range`: a warning, the value plays clamped; an error only for a value that is not a finite number), an instrument preset this version does not know (`unknown-preset`,
 warning) and a parameter its preset no longer has (`unused-param`, warning; File format,
 Renamed and removed instruments), a form that is empty, a grace note with no note after it
 (`grace-dangling`, warning), a hairpin with no end (`hairpin-open`, warning) and a
