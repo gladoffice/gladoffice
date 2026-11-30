@@ -198,6 +198,26 @@ answer "not available headless … use the GladOffice app".
   its value. **setCalculationMode** `{mode}` and **calculate** `{sheetId?}` run Formulas ›
   Calculation Options and Calculate Now / Sheet (`calc-options.ts`); the mode is session state
   (never saved), and its change now notifies the ribbon's echo. Headless all three are refused.
+- **autofitColWidth** `{sheetId, column, count?}` and **autofitRowHeight**
+  `{sheetId, row, count?}` (2026-12-01, AI gaps item 10) run Home › Format › AutoFit Column
+  Width and AutoFit Row Height on whole columns or rows, as the ribbon does
+  (`fullColumnSpans`, `fullRowSpans`): Univer's `sheet.command.set-col-auto-width` measures
+  the text the grid lays out, and `sheet.command.set-row-is-auto-height` turns the rows back
+  to automatic height. The model cannot measure text, so these are the way to size to the
+  content; `setColWidth` and `setRowHeight` stay for fixed sizes. They are layout ops (they
+  may share a batch with content ops; ops apply in order, so text written earlier in the
+  batch is measured). The
+  op's sheet becomes active first (the measuring command reads the shown sheet's layout); the
+  command's mutations are the ribbon's, so the save writes the sizes and the run's undo
+  reverts them. Like the ribbon, a workbook that is still streaming measures the rows it has
+  loaded. Headless both are refused: only the editor lays out text.
+- **sortRange** takes `thenBy` (2026-12-01, AI gaps item 10): up to 63 more keys
+  `[{column, order}]`, as the Sort dialog's "Then by" levels (Excel's 64 levels in all). Rows
+  that tie on `byColumn` are ordered by the first `thenBy` key, and so on; each key keeps the
+  one-key rules (blanks last in both directions, numbers before text before booleans, a
+  stable sort). Every key must lie inside `range` and name a different column. The same
+  comparator (`computeSortedRowOrder`) serves the per-cell preview path, the range-level
+  executor and the CLI's sort with row-local formulas, so all three order rows alike.
 - **addImage** in the dock inserts a picture the user attached to the Send:
   `path: "attachment:<index>"` (0-based, as for `merge_attached_workbooks`). The bytes come
   only from the shell host's `readAttachment` (PNG, JPEG or GIF, at most 20 MB, measured before
@@ -402,6 +422,13 @@ editable and the shell host can read run attachments.
 - `refuses a cell outside any pivot and a pivot with report filters`
 - `manual mode holds results until calculate, and undo returns to automatic`
 - `goalSeek solves the input cell through the dialog solver and undoes with the run`
+- `autofitColWidth sends the ribbon's column autofit over whole columns of the op's sheet`
+- `autofitRowHeight turns whole rows back to automatic height and undoes with the run`
+- `refuses the autofit ops headless: only the editor measures text`
+- `sortRange sorts ties on byColumn by the thenBy keys in order`
+- `sortRange refuses a thenBy key outside the range or used twice`
+- `a large sortRange orders rows by every key, as the per-cell path does`
+- `sortRange with thenBy moves row-local formulas with their rows headless`
 - `inserts an attached picture through the picture insert and undoes with the run`
 - `refuses local paths, URLs and attachments that are not pictures`
 - `shared Sheets Send applies real DSL cells and recalculates cross-sheet formulas`

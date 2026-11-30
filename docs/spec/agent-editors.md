@@ -972,7 +972,10 @@ subject and for a frame`, `picture_replace puts a library picture into a frame`)
   its description says to pick people from them first, owner decision 2026-11-21,
   svg-asset-library.md 4), and `svg_asset_insert {asset, id?, width?}`
   (edit) places one as an SVG picture, into an image element or as a new centred picture,
-  one undo step. In-app only for now (`packages/cli/tests/catalog-parity.ts`).
+  one undo step. In-app only for now (`packages/cli/tests/catalog-parity.ts`). The SVG
+  Vector agent offers the same two tools from the same module
+  (`@gladoffice/artboard/agent/svg-asset-tools`); its insert adds editable shapes
+  (svg-editor.md, AI).
 - **Fonts.** The context names the fonts the document uses; `guide fonts` lists the
   self-hosted families by script (Latin, Chinese, Japanese, Korean, others), most used
   first, so the context stays short (`the context names the document's fonts and guide

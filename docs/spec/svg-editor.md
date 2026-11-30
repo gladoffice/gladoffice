@@ -1007,6 +1007,29 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   editor's dictionaries ("Edited the drawing (5 operations)", "Read the drawing"), never
   the tool name ([ai.md](ai.md)); the prompt sends saving and exporting to the workspace
   tools (`SAVE_THROUGH_WORKSPACE`).
+- **Trace and assets in the app** (2026-12-01, AI gaps item 12). Three more in-app tools,
+  each one undo step in the editor's history like an `svg_apply` batch, undone with the run:
+  - `svg_trace {image, preset?, colors?, keepOriginal?}` traces a picture with the Trace
+    image engine (`@gladoffice/trace-wasm`, its worker) and inserts the result as Trace
+    image › Trace does (`commitTrace`: one group per colour above the picture, named as the
+    dialog names it, the picture hidden unless `keepOriginal`). `image` is an image layer of
+    the drawing. `preset` is `auto` (the default: the settings Automatic picks for the
+    picture), `flat`, `illustration`, `photo` or `lineart` (the dialog's presets); `colors`
+    fixes the colour count (2-32). The answer names the new group and its shape and colour
+    counts. `image: "attachment:<index>"` is the hook for the pictures the Send carries
+    (feat/ai-attachments-design adds attachments to this agent): the surface resolves the
+    source in one function (`traceSource`), which refuses an attachment for now, with a
+    reason that says no attachment can be read here yet; that branch fills it in by placing
+    the attached picture as an image layer and tracing it the same way.
+  - `svg_asset_search {query, limit?}` and `svg_asset_insert {asset}` are the design
+    agent's tools (SVG assets below): the same search (names and tags in the reader's
+    language or English, the lexicon, the set styles' assets first), the same hits and the
+    same description, from one module of `@gladoffice/artboard`
+    (`agent/svg-asset-tools.ts`), which both agents use. Here the insert is the Assets
+    button's (`insertAsset`): one group of editable shapes, centred, at most 80 % of the
+    artboard, selected; the answer gives the group's id for `svg_apply`.
+  - None of the three is an MCP tool: the trace needs the browser's worker and the assets
+    the editor's picker data (`packages/cli/tests/catalog-parity.ts`, in-app only).
 - **Outside agents** (`packages/cli`): MCP tools
   `svg_read {file, ids?, time?}`, `svg_apply {file, ops, dry_run?, out?, force?}` and
   `svg_create {out, width, height, background?, force?}` (`out`, as every create tool
@@ -1035,6 +1058,10 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   `guide svg lists the op groups and a group's fields`,
   `a plain SVG from another tool is imported, edited and saved`,
   `the svg agent surface loads on first use and stays out of the editor's first chunk`,
+  `svg_trace traces an image layer into one group per colour as one undo step`,
+  `svg_trace refuses a layer that is not an image and an attachment for now`,
+  `svg_asset_search finds the same assets as the design agent`,
+  `svg_asset_insert inserts an asset as one group, undone with the run`,
   `the dock is available in an SVG tab once AI is configured` (E2E).
 
 ## Look
