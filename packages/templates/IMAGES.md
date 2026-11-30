@@ -309,7 +309,8 @@ everyday articles; 26 of the 1,339 left out for Dot's rework); 43 of the 47 PX5 
 pictures left out came back redrawn in Dot's package PXR1 the same day (same ids, `pack:
 PXR1`); the seventh, PX7 (2026-11-30), has 2,554 more for 1,267 subjects of the 2026-11-29 gap
 audit (2,633 delivered, 79 left out for Dot's rework; 3 of the 4 earlier redraws came back in
-its batch PX7-R): classic stock and everyday subjects,
+its batch PX7-R; the 79 pictures left out came back redrawn in Dot's package PX7RW the same
+day, same ids, `pack: PX7RW`, all kept): classic stock and everyday subjects,
 animals, plants, food and drink, objects, places, buildings and vehicles, people at work and in
 activities, weather, science and money concepts, holidays, backgrounds and viewpoints, space
 and science fiction, and 74 cartoon, anime, manga and comic illustrations (`kind` `illustration`,
@@ -346,8 +347,8 @@ the new categories `toon` and `cosmos`); each was reviewed by eye before the imp
   already were concepts, the other 682 got terms in the lexicon job TR29 (Dot, 2026-11-30); of PX6's 3,590 tags, 1,268 were
   concepts and the 2,322 others got terms in TR29 too (2,912 distinct tags of PX5 and PX6 in all, now 14,312
   lexicon concepts). The 54 tags that only the PXR1 redraws carry got terms in the lexicon job TR30 (Dot, 2026-11-30;
-  now 14,366 lexicon concepts); only the older concept `spectators` has no terms yet (TODO.md). Of PX7's 8,772 tags, 2,433 were concepts, 39 more became concepts at the import
-  (terms in every language already) and the other 6,300 wait for a Dot lexicon job (TODO.md; now 14,405 lexicon concepts).
+  now 14,366 lexicon concepts); only the older concept `spectators` has no terms yet (TODO.md). Of the 8,989 tags of PX7 and PX7RW, 2,507 were concepts, 39 more became concepts at the imports
+  (terms in every language already) and the other 6,443 wait for a Dot lexicon job (TODO.md; now 14,405 lexicon concepts).
 - **Import**, idempotent, after the visual review:
 
   ```bash
